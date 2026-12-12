@@ -44,10 +44,9 @@ theorem pmod_congr {x x' y y' : PTm k} (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ �
 theorem pmod_of_zero {x y : PTm k} (hx : Γ ⊢[PRAAx] x ≐ zero) : Γ ⊢[PRAAx] pmod x y ≐ zero :=
   (congrMonus hx (.eqRefl _)).eqTrans (zero_monus _)
 
-theorem pquo_zero_left (b : PTm k) : Γ ⊢[PRAAx] ap2 quotientR zero b ≐ zero := by
-  refine .orE (zero_or_succ b) ?_ ?_
-  · exact (congrAp2 quotientR (.eqRefl _) Prf.hyp0).eqTrans (quotient_zero zero)
-  · exact (quotient_eq_at zero Prf.hyp0).eqTrans (quo_zero _)
+theorem pquo_zero_left (b : PTm k) : Γ ⊢[PRAAx] ap2 quotientR zero b ≐ zero :=
+  .orE (zero_or_succ b) ((congrAp2 quotientR (.eqRefl _) Prf.hyp0).eqTrans (quotient_zero zero))
+    ((quotient_eq_at zero Prf.hyp0).eqTrans (quo_zero _))
 
 theorem pmod_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
     Γ ⊢[PRAAx] pmod x y ≐ x :=
@@ -108,26 +107,13 @@ theorem res_term_zero (e : Fin 5 → PTm k) (h1 : e 1 = zero) (h2 : e 2 = zero)
     (h3 : e 3 = succ zero) (hp : Γ ⊢[PRAAx] le (num 2) (e 4)) :
     Γ ⊢[PRAAx] resVal e zero ≐ monus (e 4) (succ zero) := by
   simp only [resVal, h1, h2, h3]
-  have hB1 : Γ ⊢[PRAAx] le (succ zero) (zero + num 2) :=
-    le_congr (.eqRefl _) two_base.eqSymm (Order.succ_le_succ (zero_le _))
-  have h1B : Γ ⊢[PRAAx] lt (succ zero) (zero + num 2) :=
-    le_congr (.eqRefl _) two_base.eqSymm (le_refl _)
   have hp1 : Γ ⊢[PRAAx] le (succ zero) (e 4) := le_trans le_one_two hp
-  have du : Γ ⊢[PRAAx] pmod (ap2 quotientR zero (pw (zero + num 2) zero)) (zero + num 2) ≐ zero :=
-    pmod_of_zero (pquo_zero_left _)
-  have dvq : Γ ⊢[PRAAx] ap2 quotientR (succ zero) (pw (zero + num 2) zero) ≐ succ zero :=
-    (congrAp2 quotientR (.eqRefl _) (pw_zero _)).eqTrans pquo_one_one
-  have dvB : Γ ⊢[PRAAx] pmod (ap2 quotientR (succ zero) (pw (zero + num 2) zero)) (zero + num 2) ≐
-      succ zero := (pmod_congr dvq (.eqRefl _)).eqTrans (pmod_of_lt hB1 h1B)
-  have dvp := (pmod_congr dvB (.eqRefl (e 4))).eqTrans (pmod_of_lt hp1 hp)
-  have inner := congrMonus ((congrAdd du (.eqRefl (e 4))).eqTrans (zero_add _)) dvp
-  have mp : Γ ⊢[PRAAx] monus (e 4) (succ zero) ≐ pred (e 4) :=
-    (monus_succ _ _).eqTrans (congrPred (monus_zero _))
-  have hpp : Γ ⊢[PRAAx] e 4 ≐ succ (pred (e 4)) := Common.pos_of_one_le hp1
-  have hlt : Γ ⊢[PRAAx] lt (monus (e 4) (succ zero)) (e 4) :=
-    lt_congr mp.eqSymm (.eqRefl _) (le_congr (.eqRefl _) hpp.eqSymm (le_refl _))
-  have c0 := (pmod_congr inner (.eqRefl (e 4))).eqTrans (pmod_of_lt hp1 hlt)
-  exact (congrMul c0 (pw_zero _)).eqTrans
+  exact (congrMul ((pmod_congr (congrMonus ((congrAdd (pmod_of_zero (pquo_zero_left _)) (.eqRefl (e 4))).eqTrans (zero_add _))
+        ((pmod_congr ((pmod_congr ((congrAp2 quotientR (.eqRefl _) (pw_zero _)).eqTrans pquo_one_one) (.eqRefl _)).eqTrans
+          (pmod_of_lt (le_congr (.eqRefl _) two_base.eqSymm (Order.succ_le_succ (zero_le _)))
+            (le_congr (.eqRefl _) two_base.eqSymm (le_refl _)))) (.eqRefl (e 4))).eqTrans (pmod_of_lt hp1 hp))) (.eqRefl (e 4))).eqTrans
+      (pmod_of_lt hp1 (lt_congr ((monus_succ _ _).eqTrans (congrPred (monus_zero _))).eqSymm (.eqRefl _)
+        (le_congr (.eqRefl _) (Common.pos_of_one_le hp1).eqSymm (le_refl _))))) (pw_zero _)).eqTrans
     ((mul_succ _ _).eqTrans ((congrAdd (mul_zero _) (.eqRefl _)).eqTrans (zero_add _)))
 
 /-- The higher coefficients: `(0 + p − 0) mod p = 0`. -/
@@ -135,24 +121,12 @@ theorem res_term_succ (e : Fin 5 → PTm k) (i : PTm k) (h1 : e 1 = zero) (h2 : 
     (h3 : e 3 = succ zero) (hp : Γ ⊢[PRAAx] le (num 2) (e 4)) :
     Γ ⊢[PRAAx] resVal e (succ i) ≐ zero := by
   simp only [resVal, h1, h2, h3]
-  have hB1 : Γ ⊢[PRAAx] le (succ zero) (zero + num 2) :=
-    le_congr (.eqRefl _) two_base.eqSymm (Order.succ_le_succ (zero_le _))
-  have hp1 : Γ ⊢[PRAAx] le (succ zero) (e 4) := le_trans le_one_two hp
   have hP2 : Γ ⊢[PRAAx] le (num 2) (pw (zero + num 2) (succ i)) :=
     le_congr ((one_mul _).eqTrans two_base) (pw_succ _ _).eqSymm
-      (mul_le_mul_right (zero + num 2) (pw_one_le hB1 i))
-  have hP1 : Γ ⊢[PRAAx] le (succ zero) (pw (zero + num 2) (succ i)) := le_trans le_one_two hP2
-  have du : Γ ⊢[PRAAx] pmod (ap2 quotientR zero (pw (zero + num 2) (succ i))) (zero + num 2) ≐ zero :=
-    pmod_of_zero (pquo_zero_left _)
-  have dvq : Γ ⊢[PRAAx] ap2 quotientR (succ zero) (pw (zero + num 2) (succ i)) ≐ zero :=
-    pquo_of_lt hP1 hP2
-  have dvp : Γ ⊢[PRAAx]
-      pmod (pmod (ap2 quotientR (succ zero) (pw (zero + num 2) (succ i))) (zero + num 2)) (e 4) ≐ zero :=
-    pmod_of_zero (pmod_of_zero dvq)
-  have inner := (congrMonus ((congrAdd du (.eqRefl (e 4))).eqTrans (zero_add _)) dvp).eqTrans
-    (monus_zero _)
-  have c := (pmod_congr inner (.eqRefl (e 4))).eqTrans (pmod_self hp1)
-  exact (congrMul c (.eqRefl _)).eqTrans (zero_mul _)
+      (mul_le_mul_right (zero + num 2) (pw_one_le (le_congr (.eqRefl _) two_base.eqSymm (Order.succ_le_succ (zero_le _))) i))
+  exact (congrMul ((pmod_congr ((congrMonus ((congrAdd (pmod_of_zero (pquo_zero_left _)) (.eqRefl (e 4))).eqTrans (zero_add _))
+        (pmod_of_zero (pmod_of_zero (pquo_of_lt (le_trans le_one_two hP2) hP2)))).eqTrans (monus_zero _)) (.eqRefl (e 4))).eqTrans
+      (pmod_self (le_trans le_one_two hp))) (.eqRefl _)).eqTrans (zero_mul _)
 
 /-! ## Sums whose terms vanish after the first -/
 
@@ -165,33 +139,24 @@ theorem agg_sum_from_one {name : String} (body : E (name :: ctx)) (w : Fin ctx.l
   let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
   let P : Fm PTm (k + 1) :=
     aggAt .total body (succ (var 0)) ws ≐ Syn.shift (aggAt .total body (succ zero) w)
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift]
-    exact .eqRefl _
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        aggAt .total body (succ (var 0)) ws ≐ Syn.shift (aggAt .total body (succ zero) w) := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        bodyAt body (succ (var 0)) ws ≐ zero :=
-      hf.weaken (List.subset_cons_of_subset _ (List.subset_cons_self _ _))
-    exact (agg_sum_succ body (succ (var 0)) ws).eqTrans
-      ((congrAdd (.eqRefl _) hb).eqTrans ((add_zero _).eqTrans ih))
   simpa only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using qfIndUpTo (P := P) N trivial base step
+    Syn.inst_zero, Syn.subst_inst_shift] using qfIndUpTo (P := P) N trivial
+    (by simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+          Syn.inst_zero, Syn.subst_inst_shift]; exact .eqRefl _)
+    (by simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+          Syn.repl_zero, subst_repl_shift]
+        exact .impI ((agg_sum_succ body (succ (var 0)) ws).eqTrans
+          ((congrAdd (.eqRefl _) (hf.weaken (List.subset_cons_of_subset _ (List.subset_cons_self _ _)))).eqTrans
+            ((add_zero _).eqTrans Prf.hyp1))))
 
 /-- A nonempty sum whose later terms vanish is its term at zero. -/
 theorem agg_sum_first {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) {J : PTm k}
     (hJ : Γ ⊢[PRAAx] le (succ zero) J)
     (hf : (Γ.map Fm.shift) ⊢[PRAAx] bodyAt body (succ (var 0)) (fun i => Syn.shift (w i)) ≐ zero) :
-    Γ ⊢[PRAAx] aggAt .total body J w ≐ bodyAt body zero w := by
-  refine (aggAt_bound_congr .total body w (Common.pos_of_one_le hJ)).eqTrans
-    ((agg_sum_from_one body w (pred J) hf).eqTrans ((agg_sum_succ body zero w).eqTrans ?_))
-  exact (congrAdd (agg_zero_total body w) (.eqRefl _)).eqTrans (zero_add _)
+    Γ ⊢[PRAAx] aggAt .total body J w ≐ bodyAt body zero w :=
+  (aggAt_bound_congr .total body w (Common.pos_of_one_le hJ)).eqTrans
+    ((agg_sum_from_one body w (pred J) hf).eqTrans ((agg_sum_succ body zero w).eqTrans
+      ((congrAdd (agg_zero_total body w) (.eqRefl _)).eqTrans (zero_add _))))
 
 /-! ## The word of `X^m − 1` -/
 
@@ -199,19 +164,14 @@ theorem agg_sum_first {name : String} (body : E (name :: ctx)) (w : Fin ctx.leng
 theorem residue_eq (m p : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) (hp : Γ ⊢[PRAAx] le (num 2) p) :
     Γ ⊢[PRAAx] residueTm m p ≐ monus p (succ zero) := by
   let e5 : Fin 5 → PTm k := five m zero zero (succ zero) p
-  have r : Γ ⊢[PRAAx] residueTm m p ≐ aggAt .total resBody m e5 :=
-    readAgg .total "i" resBody (readVar _ _)
   have hp' : (Γ.map Fm.shift) ⊢[PRAAx] le (num 2) (Syn.shift p) := by
-    have h := Order.shift_le hp
-    rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h
-  have hf : (Γ.map Fm.shift) ⊢[PRAAx]
-      bodyAt resBody (succ (var 0)) (fun i => Syn.shift (e5 i)) ≐ zero :=
-    (readResBody _ _).eqTrans (res_term_succ (fun i => Syn.shift (e5 i)) (var 0)
+    have h := Order.shift_le hp; rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h
+  exact (readAgg .total "i" resBody (readVar _ _)).eqTrans
+    ((agg_sum_first resBody e5 hm ((readResBody _ _).eqTrans (res_term_succ (fun i => Syn.shift (e5 i)) (var 0)
       (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
       (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
-      (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hp')
-  exact r.eqTrans ((agg_sum_first resBody e5 hm hf).eqTrans
-    ((readResBody zero e5).eqTrans (res_term_zero e5 rfl rfl rfl hp)))
+      (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hp'))).eqTrans
+      ((readResBody zero e5).eqTrans (res_term_zero e5 rfl rfl rfl hp)))
 
 /-! ## The factor count without the word -/
 
@@ -239,33 +199,15 @@ theorem factor_core {Δ : List (Fm PTm 3)} (hw : Δ ⊢[PRAAx] factorWordBound)
     (hj : Δ ⊢[PRAAx] le (succ zero) (var 0)) :
     Δ ⊢[PRAAx] le (factorTm (var 2) (var 1) (var 0)) (var 2) := by
   refine .orE (zero_or_succ (var 2)) ?_ ?_
-  · -- `m = 0`: an empty sum.
-    have hm : ((var 2 ≐ zero : Fm PTm 3) :: Δ) ⊢[PRAAx] var 2 ≐ zero := Prf.hyp0
-    have e : ((var 2 ≐ zero : Fm PTm 3) :: Δ) ⊢[PRAAx] factorTm (var 2) (var 1) (var 0) ≐ zero := by
-      refine (congrApp PacketPolynomial.factorSum (us := four (var 1) (var 0) zero
-        (residueTm (var 2) (var 1))) ?_).eqTrans (factor_zero_degree _ _ _)
-      intro i; rcases casesFour i with h | h | h | h <;> subst i
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact hm
-      · exact .eqRefl _
-    exact le_congr e.eqSymm hm.eqSymm (le_refl _)
-  · -- `m ≥ 1`: the word is `p ∸ 1`.
-    have hm : ((var 2 ≐ succ (pred (var 2)) : Fm PTm 3) :: Δ) ⊢[PRAAx] var 2 ≐ succ (pred (var 2)) :=
-      Prf.hyp0
-    have hm1 : ((var 2 ≐ succ (pred (var 2)) : Fm PTm 3) :: Δ) ⊢[PRAAx] le (succ zero) (var 2) :=
-      le_congr (.eqRefl _) hm.eqSymm (Order.succ_le_succ (zero_le _))
-    have ew := residue_eq (var 2) (var 1) hm1 hp.wk
-    have e : ((var 2 ≐ succ (pred (var 2)) : Fm PTm 3) :: Δ) ⊢[PRAAx]
-        factorTm (var 2) (var 1) (var 0) ≐
-          app PacketPolynomial.factorSum (four (var 1) (var 0) (var 2) (monus (var 1) (succ zero))) := by
-      refine congrApp PacketPolynomial.factorSum ?_
-      intro i; rcases casesFour i with h | h | h | h <;> subst i
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact ew
-    exact le_congr e.eqSymm (.eqRefl _)
+  · have hm : ((var 2 ≐ zero : Fm PTm 3) :: Δ) ⊢[PRAAx] var 2 ≐ zero := Prf.hyp0
+    exact le_congr ((congrApp PacketPolynomial.factorSum (us := four (var 1) (var 0) zero (residueTm (var 2) (var 1)))
+      (fun i => by rcases casesFour i with h | h | h | h <;> subst i <;> first | exact .eqRefl _ | exact hm)).eqTrans
+      (factor_zero_degree _ _ _)).eqSymm hm.eqSymm (le_refl _)
+  · have hm1 : ((var 2 ≐ succ (pred (var 2)) : Fm PTm 3) :: Δ) ⊢[PRAAx] le (succ zero) (var 2) :=
+      le_congr (.eqRefl _) (Prf.hyp0 (φ := var 2 ≐ succ (pred (var 2)))).eqSymm (Order.succ_le_succ (zero_le _))
+    exact le_congr (congrApp PacketPolynomial.factorSum (us := four (var 1) (var 0) (var 2) (monus (var 1) (succ zero)))
+      (fun i => by rcases casesFour i with h | h | h | h <;> subst i <;>
+        first | exact .eqRefl _ | exact residue_eq (var 2) (var 1) hm1 hp.wk)).eqSymm (.eqRefl _)
       (.impE (.impE (.impE (.impE hw.wk hpc.wk) hp.wk) hj.wk) hm1)
 
 theorem factor_of_word (hw : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorWordBound) :

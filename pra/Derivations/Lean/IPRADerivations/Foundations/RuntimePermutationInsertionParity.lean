@@ -36,31 +36,25 @@ theorem appended_maximum (m d : PTm n) : Γ ⊢[PRAAx] digit (succ m) (insertedW
 numerical bases differ. No permutation or code-horizon law is needed. -/
 theorem inversion_digits (m q w v i j : PTm n)
     (hi : Γ ⊢[PRAAx] digit m w i ≐ digit q v i) (hj : Γ ⊢[PRAAx] digit m w j ≐ digit q v j) : Γ ⊢[PRAAx]
-    inversionBit m w i j ≐ inversionBit q v i j := by
-  apply RuntimeAdjacentPermutationSwap.bits_equal _ _ (RuntimePermutationWords.inversion_cases _ _ _ _) (RuntimePermutationWords.inversion_cases _ _ _ _)
-  refine .iffI (.impI ?_) (.impI ?_)
-  · have h : (inversionBit m w i j ≐ one) :: Γ ⊢[PRAAx] lt i j ⋏ lt (digit m w j) (digit m w i) :=
-      (RuntimePermutationWords.inversion_reflection (Γ := Γ) m w i j).wk.iffMp Prf.hyp0
-    exact (RuntimePermutationWords.inversion_reflection q v i j).wk.iffMpr
-      (.andI (.andE₁ h) (lt_congr hj.wk hi.wk (.andE₂ h)))
-  · have h : (inversionBit q v i j ≐ one) :: Γ ⊢[PRAAx] lt i j ⋏ lt (digit q v j) (digit q v i) :=
-      (RuntimePermutationWords.inversion_reflection (Γ := Γ) q v i j).wk.iffMp Prf.hyp0
-    exact (RuntimePermutationWords.inversion_reflection m w i j).wk.iffMpr
-      (.andI (.andE₁ h) (lt_congr hj.wk.eqSymm hi.wk.eqSymm (.andE₂ h)))
+    inversionBit m w i j ≐ inversionBit q v i j :=
+  RuntimeAdjacentPermutationSwap.bits_equal _ _ (RuntimePermutationWords.inversion_cases _ _ _ _)
+    (RuntimePermutationWords.inversion_cases _ _ _ _) (.iffI
+      (.impI (let h := (RuntimePermutationWords.inversion_reflection (Γ := Γ) m w i j).wk.iffMp Prf.hyp0
+        (RuntimePermutationWords.inversion_reflection q v i j).wk.iffMpr (.andI h.andE₁ (lt_congr hj.wk hi.wk h.andE₂))))
+      (.impI (let h := (RuntimePermutationWords.inversion_reflection (Γ := Γ) q v i j).wk.iffMp Prf.hyp0
+        (RuntimePermutationWords.inversion_reflection m w i j).wk.iffMpr
+          (.andI h.andE₁ (lt_congr hj.wk.eqSymm hi.wk.eqSymm h.andE₂)))))
 
 theorem appended_inversion (m d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     inversionBit (succ m) (insertedWord m m d) i j ≐ inversionBit m d i j :=
   inversion_digits _ _ _ _ _ _ (appended_digit m d i hi) (appended_digit m d j hj)
 
 theorem appended_last_column (m d i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
-    inversionBit (succ m) (insertedWord m m d) i m ≐ zero := by
-  refine .orE (RuntimePermutationWords.inversion_cases _ _ _ _) Prf.hyp0 ?_
-  have h : (inversionBit (succ m) (insertedWord m m d) i m ≐ one) :: Γ ⊢[PRAAx]
-      lt i m ⋏ lt (digit (succ m) (insertedWord m m d) m) (digit (succ m) (insertedWord m m d) i) :=
-    (RuntimePermutationWords.inversion_reflection (Γ := Γ) (succ m) (insertedWord m m d) i m).wk.iffMp Prf.hyp0
-  have bad : (inversionBit (succ m) (insertedWord m m d) i m ≐ one) :: Γ ⊢[PRAAx] lt m (digit m d i) :=
-    lt_congr (appended_maximum m d) (appended_digit m d i hi.wk) (.andE₂ h)
-  exact le_lt_absurd _ (le_of_lt (RuntimePermutationWords.digit_bound m d i hi.wk)) bad
+    inversionBit (succ m) (insertedWord m m d) i m ≐ zero :=
+  .orE (RuntimePermutationWords.inversion_cases _ _ _ _) Prf.hyp0
+    (le_lt_absurd _ (le_of_lt (RuntimePermutationWords.digit_bound m d i hi.wk))
+      (lt_congr (appended_maximum m d) (appended_digit m d i hi.wk)
+        ((RuntimePermutationWords.inversion_reflection (Γ := Γ) (succ m) (insertedWord m m d) i m).wk.iffMp Prf.hyp0).andE₂))
 
 theorem appended_last_row_bit (m d j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ m)) : Γ ⊢[PRAAx]
     inversionBit (succ m) (insertedWord m m d) m j ≐ zero :=
@@ -68,44 +62,28 @@ theorem appended_last_row_bit (m d j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ m))
 
 theorem appended_row (m d i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
     rowPrefix (succ m) (insertedWord m m d) i (succ m) ≐ rowPrefix m d i m := by
-  have sumBridge : Γ ⊢[PRAAx] rowPrefix (succ m) (insertedWord m m d) i m ≐ rowPrefix m d i m := by
-    apply sum_congr_bounded
-    ipra_enter [hin] with [hi' := hi] using [subst_lt]
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have out : Δ ⊢[PRAAx]
-        inst2 RuntimePermutationWords.inversionColumn (var 0) (pairT (Syn.shift i)
-          (RuntimePermutationWords.data (succ (Syn.shift m)) (insertedWord (Syn.shift m) (Syn.shift m) (Syn.shift d)))) ≐
-        inst2 RuntimePermutationWords.inversionColumn (var 0) (pairT (Syn.shift i) (RuntimePermutationWords.data (Syn.shift m) (Syn.shift d))) :=
-      (RuntimePermutationWords.inversion_column_at _ _ _ _).eqTrans
-        ((appended_inversion _ _ _ _ hi' Prf.hyp0).eqTrans (RuntimePermutationWords.inversion_column_at _ _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,subst_pairT,RuntimePermutationWords.subst_data,RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using out
-  exact (RuntimePermutationWords.row_succ _ _ _ _).eqTrans
-    ((congrAdd sumBridge (appended_last_column m d i hi)).eqTrans (add_zero _))
+  refine (RuntimePermutationWords.row_succ _ _ _ _).eqTrans ((congrAdd ?_ (appended_last_column m d i hi)).eqTrans (add_zero _))
+  apply sum_congr_bounded
+  ipra_enter [hin] with [hi' := hi] using [subst_lt]
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  simpa only [Δ,Syn.shift,subst_pairT,RuntimePermutationWords.subst_data,RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using
+    (RuntimePermutationWords.inversion_column_at (Γ := Δ) _ _ _ _).eqTrans
+      ((appended_inversion _ _ _ _ hi' Prf.hyp0).eqTrans (RuntimePermutationWords.inversion_column_at _ _ _ _).eqSymm)
 
 theorem appended_last_row (m d : PTm n) : Γ ⊢[PRAAx] rowPrefix (succ m) (insertedWord m m d) m (succ m) ≐ zero := by
-  apply sum_zero_of_bounded
-  refine .allI (.impI ?_)
+  apply sum_zero_of_bounded; refine .allI (.impI ?_)
   let Δ := lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift
-  have out : Δ ⊢[PRAAx] inst2 RuntimePermutationWords.inversionColumn (var 0)
-      (pairT (Syn.shift m) (RuntimePermutationWords.data (succ (Syn.shift m)) (insertedWord (Syn.shift m) (Syn.shift m) (Syn.shift d)))) ≐ zero :=
-    (RuntimePermutationWords.inversion_column_at _ _ _ _).eqTrans (appended_last_row_bit _ _ _ Prf.hyp0)
-  simpa only [Δ,Syn.shift,subst_pairT,RuntimePermutationWords.subst_data,RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using out
+  simpa only [Δ,Syn.shift,subst_pairT,RuntimePermutationWords.subst_data,RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using
+    (RuntimePermutationWords.inversion_column_at (Γ := Δ) _ _ _ _).eqTrans (appended_last_row_bit _ _ _ Prf.hyp0)
 
 /-- The terminal insertion is proved from the two genuine original finite sums. -/
 theorem appended_inversions (m d : PTm n) : Γ ⊢[PRAAx] inversions (succ m) (insertedWord m m d) ≐ inversions m d := by
-  have sumBridge : Γ ⊢[PRAAx] inversionPrefix (succ m) (insertedWord m m d) m ≐ inversionPrefix m d m := by
-    apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have out : Δ ⊢[PRAAx]
-        inst2 RuntimePermutationWords.inversionRow (var 0) (RuntimePermutationWords.data (succ (Syn.shift m))
-          (insertedWord (Syn.shift m) (Syn.shift m) (Syn.shift d))) ≐
-        inst2 RuntimePermutationWords.inversionRow (var 0) (RuntimePermutationWords.data (Syn.shift m) (Syn.shift d)) :=
-      (RuntimePermutationWords.inversion_row_at _ _ _).eqTrans
-        ((appended_row _ _ _ Prf.hyp0).eqTrans (RuntimePermutationWords.inversion_row_at _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,RuntimePermutationWords.subst_data,RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using out
-  exact (RuntimePermutationWords.inversion_prefix_succ _ _ _).eqTrans
-    ((congrAdd sumBridge (appended_last_row m d)).eqTrans (add_zero _))
+  refine (RuntimePermutationWords.inversion_prefix_succ _ _ _).eqTrans ((congrAdd ?_ (appended_last_row m d)).eqTrans (add_zero _))
+  apply sum_congr_bounded; refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  simpa only [Δ,Syn.shift,RuntimePermutationWords.subst_data,RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using
+    (RuntimePermutationWords.inversion_row_at (Γ := Δ) _ _ _).eqTrans
+      ((appended_row _ _ _ Prf.hyp0).eqTrans (RuntimePermutationWords.inversion_row_at _ _ _).eqSymm)
 
 theorem inserted_here (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx]
     digit (succ m) (insertedWord m p d) p ≐ m :=
@@ -119,13 +97,12 @@ theorem inserted_after (m p d i : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hi 
   (digit_congr (.eqRefl _) (.eqRefl _) (slot_after p i hi).eqSymm).eqTrans (inserted_skip_digit m p d i hp him)
 
 theorem compressed_move (p k : PTm n) (hne : Γ ⊢[PRAAx] neg (k ≐ p)) : Γ ⊢[PRAAx]
-    compressed p k ≐ compressed (succ p) k := by
-  refine .orE (Order.lt_or_gt_of_ne hne) ?_ ?_
-  · have below : lt k p :: Γ ⊢[PRAAx] lt k (succ p) := lt_of_lt_of_le Prf.hyp0 (le_succ_self _)
-    exact (GuardedTotalization.sel_one (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqTrans
-      (GuardedTotalization.sel_one (AnalyticNumberTheory.Totatives.sg_lt below)).eqSymm
-  · exact (GuardedTotalization.sel_zero (AnalyticNumberTheory.Totatives.sg_le (le_of_lt Prf.hyp0))).eqTrans
-      (GuardedTotalization.sel_zero (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqSymm
+    compressed p k ≐ compressed (succ p) k :=
+  .orE (Order.lt_or_gt_of_ne hne)
+    ((GuardedTotalization.sel_one (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqTrans
+      (GuardedTotalization.sel_one (AnalyticNumberTheory.Totatives.sg_lt (lt_of_lt_of_le Prf.hyp0 (le_succ_self _)))).eqSymm)
+    ((GuardedTotalization.sel_zero (AnalyticNumberTheory.Totatives.sg_le (le_of_lt Prf.hyp0))).eqTrans
+      (GuardedTotalization.sel_zero (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqSymm)
 
 theorem moving_digit (m p d k : PTm n) (hp : Γ ⊢[PRAAx] lt p m) (hk : Γ ⊢[PRAAx] lt k (succ m)) : Γ ⊢[PRAAx]
     digit (succ m) (RuntimeAdjacentPermutationSwap.swapWord (succ m) (insertedWord m p d) p) k ≐
@@ -160,11 +137,11 @@ theorem moving_word (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p m) : Γ ⊢[PRAAx]
     (RuntimePermutationInsertion.inserted_word_bound _ _ _ nextP)
   ipra_enter [hin] with [ps := hp] using [subst_lt]
   let Δ := lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift
-  have out := (RuntimePermutationWords.word_lookup (Γ := Δ) _ _ _ Prf.hyp0).eqTrans
-    ((moving_digit (Syn.shift m) (Syn.shift p) (Syn.shift d) (var 0) ps Prf.hyp0).eqTrans
-      (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm)
   simpa only [Δ,Syn.shift,RuntimePermutationWords.subst_word,RuntimeAdjacentPermutationSwap.subst_swapWord,
-    RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using out
+    RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using
+    (RuntimePermutationWords.word_lookup (Γ := Δ) _ _ _ Prf.hyp0).eqTrans
+      ((moving_digit (Syn.shift m) (Syn.shift p) (Syn.shift d) (var 0) ps Prf.hyp0).eqTrans
+        (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm)
 
 theorem moving_inversions (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p m) : Γ ⊢[PRAAx]
     inversions (succ m) (insertedWord m p d) ≐ inversions (succ m) (insertedWord m (succ p) d)+one := by
@@ -172,15 +149,13 @@ theorem moving_inversions (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p m) : Γ ⊢[P
   have nextP : Γ ⊢[PRAAx] lt (succ p) (succ m) := Order.lt_succ_of_le hp
   have down : Γ ⊢[PRAAx] lt (digit (succ m) (insertedWord m p d) (succ p)) (digit (succ m) (insertedWord m p d) p) :=
     lt_congr (inserted_after m p d p oldP (le_refl _) hp).eqSymm (inserted_here m p d oldP).eqSymm (RuntimePermutationWords.digit_bound m d p hp)
-  have oldOne := RuntimeAdjacentPermutationSwap.old_pair_one (Γ := Γ) _ _ _ down
-  have newZero : Γ ⊢[PRAAx] inversionBit (succ m) (RuntimeAdjacentPermutationSwap.swapWord (succ m) (insertedWord m p d) p) p (succ p) ≐ zero := by
-    refine .orE (RuntimePermutationWords.inversion_cases _ _ _ _) Prf.hyp0 ?_
-    have up := RuntimeAdjacentPermutationSwap.new_pair_lt (succ m) (insertedWord m p d) p nextP.wk Prf.hyp0
-    exact le_lt_absurd _ (le_of_lt down.wk) up
-  have balance := RuntimeAdjacentPermutationSwap.inversion_balance (Γ := Γ) (succ m) (insertedWord m p d) p nextP
-  have count := RuntimeWordSorting.inversions_congr (Γ := Γ) (.eqRefl (succ m)) (moving_word m p d hp)
-  exact ((congrAdd count oldOne).eqSymm.eqTrans
-    (balance.eqTrans ((congrAdd (.eqRefl _) newZero).eqTrans (add_zero _)))).eqSymm
+  exact ((congrAdd (RuntimeWordSorting.inversions_congr (.eqRefl (succ m)) (moving_word m p d hp))
+      (RuntimeAdjacentPermutationSwap.old_pair_one _ _ _ down)).eqSymm.eqTrans
+    ((RuntimeAdjacentPermutationSwap.inversion_balance (succ m) (insertedWord m p d) p nextP).eqTrans
+      ((congrAdd (.eqRefl _) (.orE (RuntimePermutationWords.inversion_cases _ _ _ _) Prf.hyp0
+        (le_lt_absurd _ (le_of_lt down.wk)
+          (RuntimeAdjacentPermutationSwap.new_pair_lt (succ m) (insertedWord m p d) p nextP.wk Prf.hyp0)))).eqTrans
+        (add_zero _)))).eqSymm
 
 def countBalance (m p d : PTm n) : Fm PTm n := inversions (succ m) (insertedWord m p d)+p ≐ inversions m d+m
 def countSyntax (m p d : PTm n) : BFm n := .eq (inversions (succ m) (insertedWord m p d)+p) (inversions m d+m)
@@ -195,21 +170,18 @@ theorem balance_backward (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p m) (hn : Γ �
 backward induction, with its terminal and local premises discharged here. -/
 theorem all_count_balances (m p d : PTm n) (hp : Γ ⊢[PRAAx] le p m) : Γ ⊢[PRAAx] countBalance m p d := by
   let S := countSyntax (Syn.shift m) (var 0) (Syn.shift d)
-  have terminal : Γ ⊢[PRAAx] (BoundedSyntax.formula S).subst (Syn.inst m) := by
-    have base : Γ ⊢[PRAAx] countBalance m m d := congrAdd (appended_inversions (Γ := Γ) m d) (.eqRefl m)
-    simpa only [S,count_formula,subst_countBalance,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using base
-  have step : Γ ⊢[PRAAx] BoundedSyntaxBackwardInduction.localStep S m := by
-    simp only [BoundedSyntaxBackwardInduction.localStep,S,count_formula,subst_countBalance,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-    exact .allI (.impI (.impI (balance_backward _ _ _ Prf.hyp1 Prf.hyp0)))
   simpa only [S,count_formula,subst_countBalance,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    BoundedSyntaxBackwardInduction.backward_induction_at S m p terminal step hp
+    BoundedSyntaxBackwardInduction.backward_induction_at S m p
+      (by simp only [S,count_formula,subst_countBalance,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
+          exact congrAdd (appended_inversions (Γ := Γ) m d) (.eqRefl m))
+      (by simp only [BoundedSyntaxBackwardInduction.localStep,S,count_formula,subst_countBalance,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
+          exact .allI (.impI (.impI (balance_backward _ _ _ Prf.hyp1 Prf.hyp0)))) hp
 
 /-- Exact insertion contribution. It is valid even for repeated smaller
 digits: all decoded smaller labels are strictly below the inserted maximum. -/
 theorem inserted_inversions (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx]
     inversions (succ m) (insertedWord m p d) ≐ inversions m d+monus m p := by
-  have pm : Γ ⊢[PRAAx] le p m := Order.le_of_lt_succ hp
-  ipra_lc natEq (all_count_balances m p d pm)+natEq (eq_add_of_le pm)
+  ipra_lc natEq (all_count_balances m p d (Order.le_of_lt_succ hp))+natEq (eq_add_of_le (Order.le_of_lt_succ hp))
 
 theorem inserted_parity (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx]
     parity (succ m) (insertedWord m p d) ≐ par (inversions m d+monus m p) := congrAp1 parF (inserted_inversions m p d hp)
@@ -219,11 +191,10 @@ theorem inserted_parity_add (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) :
 
 /-- The literal last-row cofactor exponent m+p has the same parity. -/
 theorem inserted_parity_plus (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx]
-    parity (succ m) (insertedWord m p d) ≐ par (inversions m d+(m+p)) := by
-  have pm : Γ ⊢[PRAAx] le p m := Order.le_of_lt_succ hp
-  have exponent : Γ ⊢[PRAAx] inversions m d+(m+p) ≐ (inversions m d+monus m p)+two*p := by
-    ipra_lc natEq (eq_add_of_le pm)
-  exact (inserted_parity m p d hp).eqTrans ((congrAp1 parF exponent).eqTrans (par_add_two _ _)).eqSymm
+    parity (succ m) (insertedWord m p d) ≐ par (inversions m d+(m+p)) :=
+  (inserted_parity m p d hp).eqTrans ((congrAp1 parF
+    (show Γ ⊢[PRAAx] inversions m d+(m+p) ≐ (inversions m d+monus m p)+two*p by
+      ipra_lc natEq (eq_add_of_le (Order.le_of_lt_succ hp)))).eqTrans (par_add_two _ _)).eqSymm
 
 theorem inserted_parity_plus_add (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx]
     parity (succ m) (insertedWord m p d) ≐ par (parity m d+par (m+p)) :=

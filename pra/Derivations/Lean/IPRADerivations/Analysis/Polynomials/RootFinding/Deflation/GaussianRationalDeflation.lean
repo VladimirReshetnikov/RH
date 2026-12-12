@@ -58,33 +58,27 @@ ipra_subst rootAt
 
 theorem singleton_length (z : PTm n) : Γ ⊢[PRAAx] length (singleton z) ≐ one := sequence_length _ _ _
 theorem singleton_entry (z : PTm n) : Γ ⊢[PRAAx] entry (singleton z) zero ≐ z := by
-  have h := sequence_decode (Γ := Γ) (var 1 : PTm 2) (x := z) (zero_lt_succ zero)
-  simpa only [singleton,inst2,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero] using h
+  simpa only [singleton,inst2,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero] using
+    sequence_decode (Γ := Γ) (var 1 : PTm 2) (x := z) (zero_lt_succ zero)
 
 theorem state_zero (step : PR 3) (C N e f : PTm n) : Γ ⊢[PRAAx]
-    state step C N e f zero ≐ pairT C empty := by
-  have h := rec2_zero (Γ := Γ) initialBody (stepBody step) (data C N e f)
-  have input : Γ ⊢[PRAAx] fstT (sndT (data C N e f)) ≐ C :=
-    (snd_pair _ _).fstE
-  exact h.eqTrans (by
-    simpa only [initialBody,subst_pairT,subst_fstT,subst_sndT,subst_empty,Syn.subst_var,
-      Matrix.cons_val_zero] using congrPairT input (.eqRefl (empty : PTm n)))
+    state step C N e f zero ≐ pairT C empty :=
+  (rec2_zero initialBody (stepBody step) (data C N e f)).eqTrans (by
+    simpa only [data,initialBody,subst_pairT,subst_fstT,subst_sndT,subst_empty,Syn.subst_var,
+      Matrix.cons_val_zero] using congrPairT (snd_pair _ _).fstE (.eqRefl (empty : PTm n)))
 
 theorem step_body_at (step : PR 3) (j s C N e f : PTm n) : Γ ⊢[PRAAx]
     Syn.subst ![j,s,data C N e f] (stepBody step) ≐ next step j s N e f := by
-  have h := Prf.eqCongr (Ax := PRAAx) (Γ := Γ)
-    (next step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    (σ := ![j,s,fstT (data C N e f),fstT (sndT (sndT (data C N e f))),sndT (sndT (sndT (data C N e f)))])
-    (σ' := ![j,s,N,e,f]) (fun i => by
-      fin_cases i
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact fst_pair _ _
-      · exact (congrFst (congrSnd (snd_pair _ _))).eqTrans (snd_pair _ _).fstE
-      · exact (congrSnd (congrSnd (snd_pair _ _))).eqTrans (snd_pair _ _).sndE)
   simpa only [stepBody,subst_next,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
-    Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using h
+    Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using
+    Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (next step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      (σ := ![j,s,fstT (data C N e f),fstT (sndT (sndT (data C N e f))),sndT (sndT (sndT (data C N e f)))])
+      (σ' := ![j,s,N,e,f]) (fun i => by
+        fin_cases i <;> first
+          | exact .eqRefl _ | exact fst_pair _ _
+          | exact (congrFst (congrSnd (snd_pair _ _))).eqTrans (snd_pair _ _).fstE
+          | exact (congrSnd (congrSnd (snd_pair _ _))).eqTrans (snd_pair _ _).sndE)
 
 theorem state_succ (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
     state step C N e f (succ j) ≐ next step j (state step C N e f j) N e f :=
@@ -104,9 +98,8 @@ theorem roots_succ (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
 
 /-- The remaining degree decreases by exactly one at every active stage. -/
 theorem remaining_step (N j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] remaining N j ≐ succ (remaining N (succ j)) := by
-  have h : Γ ⊢[PRAAx] N ≐ j+succ (monus N (succ j)) := (eq_add_of_le hj).eqTrans (by ipra_ring)
-  exact (congrMonus h (.eqRefl _)).eqTrans (add_monus' _ _)
+    Γ ⊢[PRAAx] remaining N j ≐ succ (remaining N (succ j)) :=
+  (congrMonus ((eq_add_of_le hj).eqTrans (by unfold remaining; ipra_ring)) (.eqRefl _)).eqTrans (add_monus' _ _)
 
 theorem remaining_positive (N j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] le one (remaining N j) :=
@@ -129,13 +122,12 @@ theorem invariant_step (step : PR 3) (C N e f j : PTm n) (hj : Γ ⊢[PRAAx] lt 
     (ih : Γ ⊢[PRAAx] length (polynomial step C N e f j) ≐ succ (remaining N j) ⋏
       (entry (polynomial step C N e f j) zero ≐ qone)) : Γ ⊢[PRAAx]
     length (polynomial step C N e f (succ j)) ≐ succ (remaining N (succ j)) ⋏
-      (entry (polynomial step C N e f (succ j)) zero ≐ qone) := by
-  have monic := GaussianRationalSyntheticDivision.quotient_monic
-    (polynomial step C N e f j) (rootAt step C N e f j) (remaining N j) (remaining_positive N j hj) (Prf.andE₂ ih)
-  exact .andI
-    ((congrFst (polynomial_succ step C N e f j)).eqTrans
+      (entry (polynomial step C N e f (succ j)) zero ≐ qone) :=
+  .andI ((congrFst (polynomial_succ step C N e f j)).eqTrans
       ((GaussianRationalSyntheticDivision.quotient_length _ _ _).eqTrans (remaining_step N j hj)))
-    ((entry_congr (polynomial_succ step C N e f j) (.eqRefl _)).eqTrans (Prf.andE₂ monic))
+    ((entry_congr (polynomial_succ step C N e f j) (.eqRefl _)).eqTrans
+      (GaussianRationalSyntheticDivision.quotient_monic (polynomial step C N e f j)
+        (rootAt step C N e f j) (remaining N j) (remaining_positive N j hj) ih.andE₂).andE₂)
 
 theorem polynomial_invariant (step : PR 3) (C N e f j : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ N) (hm : Γ ⊢[PRAAx] entry C zero ≐ qone)
@@ -145,12 +137,9 @@ theorem polynomial_invariant (step : PR 3) (C N e f j : PTm n)
   have all : Γ ⊢[PRAAx] .all (invariant step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (var 0)) := by
     ipra_qfind (⟨le_QF _ _,⟨trivial,trivial⟩⟩) [subst_invariant]
     · exact .impI (invariant_zero step C N e f hC.wk hm.wk)
-    · refine .impI ?_
-      let I := invariant step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (var 0)
-      exact invariant_step _ _ _ _ _ _ Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
-  have rule : Γ ⊢[PRAAx] invariant step C N e f j := by
-    simpa only [subst_invariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j all
-  exact .impE rule hj
+    · exact .impI (invariant_step _ _ _ _ _ _ Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
+  exact Prf.impE (show Γ ⊢[PRAAx] invariant step C N e f j by
+    simpa only [subst_invariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j all) hj
 
 /-- The actual accumulated root list has exactly one entry per stage,
 even outside the active-degree range where no polynomial claim is made. -/
@@ -165,19 +154,16 @@ theorem roots_length (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
 
 theorem coefficients_congr {C D : PTm n} (h : Γ ⊢[PRAAx] C ≐ D)
     (hd : Γ ⊢[PRAAx] canonicalCoefficients D) : Γ ⊢[PRAAx] canonicalCoefficients C := by
-  have p := Prf.eqSubst (canonicalCoefficients (var 0) : Fm PTm 1) ![D] ![C]
+  simpa using Prf.eqSubst (canonicalCoefficients (var 0) : Fm PTm 1) ![D] ![C]
     (fun i => by fin_cases i; exact h.eqSymm) (by simpa using hd)
-  simpa using p
 
 /-- Canonical quotient storage follows from the actual preceding stage,
 without induction on the bounded universal storage guard. -/
 theorem polynomial_canonical (step : PR 3) (C N e f j : PTm n)
-    (hj : Γ ⊢[PRAAx] le one j) : Γ ⊢[PRAAx] canonicalCoefficients (polynomial step C N e f j) := by
-  have counter := congrFst (congrAp2 (stateF step) (RationalIntegerNormalization.positive_form hj) (.eqRefl (data C N e f)))
-  have p : Γ ⊢[PRAAx] polynomial step C N e f j ≐
-      quotient (polynomial step C N e f (pred j)) (rootAt step C N e f (pred j)) (remaining N (pred j)) :=
-    counter.eqTrans (polynomial_succ step C N e f (pred j))
-  exact coefficients_congr p (GaussianRationalSyntheticDivision.quotient_canonical _ _ _)
+    (hj : Γ ⊢[PRAAx] le one j) : Γ ⊢[PRAAx] canonicalCoefficients (polynomial step C N e f j) :=
+  coefficients_congr ((congrFst (congrAp2 (stateF step) (RationalIntegerNormalization.positive_form hj)
+      (.eqRefl (data C N e f)))).eqTrans (polynomial_succ step C N e f (pred j)))
+    (GaussianRationalSyntheticDivision.quotient_canonical _ _ _)
 
 theorem root_canonical (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalHorner.canonical (rootAt step C N e f j) :=
@@ -185,14 +171,11 @@ theorem root_canonical (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
 
 /-- The newly stored point is literally the computed approximate root. -/
 theorem roots_new_entry (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
-    entry (roots step C N e f (succ j)) j ≐ rootAt step C N e f j := by
-  have pos : Γ ⊢[PRAAx] lt zero (length (singleton (rootAt step C N e f j))) :=
-    lt_congr (.eqRefl _) (singleton_length _).eqSymm (le_refl one)
-  have index : Γ ⊢[PRAAx] j ≐ length (roots step C N e f j)+zero :=
-    (roots_length step C N e f j).eqSymm.eqTrans (add_zero _).eqSymm
-  exact (entry_congr (roots_succ step C N e f j) (.eqRefl _)).eqTrans
-    ((entry_congr (.eqRefl _) index).eqTrans
-      ((append_right (a := roots step C N e f j) pos).eqTrans (singleton_entry _)))
+    entry (roots step C N e f (succ j)) j ≐ rootAt step C N e f j :=
+  (entry_congr (roots_succ step C N e f j) (.eqRefl _)).eqTrans
+    ((entry_congr (.eqRefl _) ((roots_length step C N e f j).eqSymm.eqTrans (add_zero _).eqSymm)).eqTrans
+      ((append_right (a := roots step C N e f j)
+        (lt_congr (.eqRefl _) (singleton_length _).eqSymm (le_refl one))).eqTrans (singleton_entry _)))
 
 theorem roots_preserve_entry (step : PR 3) (C N e f j i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
@@ -214,22 +197,18 @@ theorem final_shape (step : PR 3) (C N e f : PTm n)
 literal singleton-one polynomial, not just a list with equal decoded values. -/
 theorem constant_quotient (C z : PTm n) (hm : Γ ⊢[PRAAx] entry C zero ≐ qone) :
     Γ ⊢[PRAAx] quotient C z one ≐ singleton qone := by
-  have agree : Γ ⊢[PRAAx] Foundations.SequenceEquality.agree
-      GaussianRationalSyntheticDivision.quotientBody (var 1 : PTm 2) one (pairT C z) qone := by
-    ipra_enter [hin] with [monic := hm] using [Fm.subst_eq, subst_entry,
-      GaussianRationalSyntheticDivision.subst_qone, ConciseIPRA.PTm.subst_zero]
-    let Δ := lt (var 0) one :: Γ.map Fm.shift
-    have index : Δ ⊢[PRAAx] var 0 ≐ zero := le_antisymm
-      ((succ_monus_succ (var 0) zero).eqSymm.eqTrans Prf.hyp0) (zero_le _)
-    have leading := Prf.andE₂ (GaussianRationalSyntheticDivision.quotient_monic (Syn.shift C) (Syn.shift z) one (le_refl one) monic)
-    have first : Δ ⊢[PRAAx] GaussianRationalHorner.horner (Syn.shift C) (Syn.shift z) (succ zero) ≐ qone :=
-      (GaussianRationalSyntheticDivision.quotient_lookup _ _ _ zero (le_refl one)).eqSymm.eqTrans leading
-    have value : Δ ⊢[PRAAx] inst2 GaussianRationalSyntheticDivision.quotientBody (var 0) (pairT (Syn.shift C) (Syn.shift z)) ≐ qone :=
-      (GaussianRationalSyntheticDivision.quotient_body_at _ _ _).eqTrans
-        ((congrAp3 GaussianRationalHorner.hornerF (congrSucc index) (.eqRefl _) (.eqRefl _)).eqTrans first)
-    simpa only [Δ,Syn.shift,subst_pairT,GaussianRationalSyntheticDivision.subst_qone,
-      inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using value
-  exact Foundations.SequenceEquality.sequence_equal _ _ _ _ _ agree
+  refine Foundations.SequenceEquality.sequence_equal _ _ _ _ _ ?_
+  ipra_enter [hin] with [monic := hm] using [Fm.subst_eq, subst_entry,
+    GaussianRationalSyntheticDivision.subst_qone, ConciseIPRA.PTm.subst_zero]
+  let Δ := lt (var 0) one :: Γ.map Fm.shift
+  simpa only [Δ,Syn.shift,subst_pairT,GaussianRationalSyntheticDivision.subst_qone,
+    inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
+    ((GaussianRationalSyntheticDivision.quotient_body_at (Γ := Δ) _ _ _).eqTrans
+      ((congrAp3 GaussianRationalHorner.hornerF
+          (congrSucc (le_antisymm ((succ_monus_succ (var 0) zero).eqSymm.eqTrans Prf.hyp0) (zero_le _)))
+          (.eqRefl _) (.eqRefl _)).eqTrans
+        ((GaussianRationalSyntheticDivision.quotient_lookup _ _ _ zero (le_refl one)).eqSymm.eqTrans
+          (GaussianRationalSyntheticDivision.quotient_monic (Syn.shift C) (Syn.shift z) one (le_refl one) monic).andE₂)))
 
 /-- The final monic constant is literally the canonical singleton-one
 sequence. Positivity ensures the last polynomial was actually constructed;
@@ -238,28 +217,25 @@ theorem final_polynomial_one (step : PR 3) (C N e f : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ N) (hm : Γ ⊢[PRAAx] entry C zero ≐ qone)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] polynomial step C N e f N ≐ singleton qone := by
   have pos := RationalIntegerNormalization.positive_form hN
-  have bound : Γ ⊢[PRAAx] le (pred N) N := le_congr (.eqRefl _) pos.eqSymm (le_succ_self _)
-  have leading := Prf.andE₂ (polynomial_invariant step C N e f (pred N) hC hm bound)
-  have rem : Γ ⊢[PRAAx] remaining N (pred N) ≐ one :=
-    (congrMonus (pos.eqTrans (by ipra_ring)) (.eqRefl _)).eqTrans (add_monus' one (pred N))
-  have counter : Γ ⊢[PRAAx] polynomial step C N e f N ≐ polynomial step C N e f (succ (pred N)) :=
-    congrFst (congrAp2 (stateF step) pos (.eqRefl _))
-  have q := Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (quotient (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![polynomial step C N e f (pred N),rootAt step C N e f (pred N),remaining N (pred N)])
-    (σ' := ![polynomial step C N e f (pred N),rootAt step C N e f (pred N),one])
-    (fun i => by fin_cases i; exact .eqRefl _; exact .eqRefl _; exact rem)
+  have leading := (polynomial_invariant step C N e f (pred N) hC hm
+    (le_congr (.eqRefl _) pos.eqSymm (le_succ_self _))).andE₂
   have reduced : Γ ⊢[PRAAx]
       quotient (polynomial step C N e f (pred N)) (rootAt step C N e f (pred N)) (remaining N (pred N)) ≐
-      quotient (polynomial step C N e f (pred N)) (rootAt step C N e f (pred N)) one := by simpa using q
-  exact counter.eqTrans ((polynomial_succ _ _ _ _ _ _).eqTrans (reduced.eqTrans (constant_quotient _ _ leading)))
+      quotient (polynomial step C N e f (pred N)) (rootAt step C N e f (pred N)) one := by
+    simpa using Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (quotient (var 0) (var 1) (var 2) : PTm 3)
+      (σ := ![polynomial step C N e f (pred N),rootAt step C N e f (pred N),remaining N (pred N)])
+      (σ' := ![polynomial step C N e f (pred N),rootAt step C N e f (pred N),one])
+      (fun i => by fin_cases i <;> first | exact .eqRefl _ | exact (congrMonus (pos.eqTrans (by ipra_ring)) (.eqRefl _)).eqTrans (add_monus' one (pred N)))
+  exact (congrFst (congrAp2 (stateF step) pos (.eqRefl _))).eqTrans
+    ((polynomial_succ _ _ _ _ _ _).eqTrans (reduced.eqTrans (constant_quotient _ _ leading)))
 
 /-- Every stored root retains its exact stage index and actual computation. -/
 theorem rootAt_congr (step : PR 3) (C N e f : PTm n) {i j : PTm n}
     (h : Γ ⊢[PRAAx] i ≐ j) : Γ ⊢[PRAAx] rootAt step C N e f i ≐ rootAt step C N e f j := by
-  have p := Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (rootAt step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    (σ := ![C,N,e,f,i]) (σ' := ![C,N,e,f,j]) (fun k => by fin_cases k <;> first | exact h | exact .eqRefl _)
   simpa only [subst_rootAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using p
+    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using
+    Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (rootAt step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      (σ := ![C,N,e,f,i]) (σ' := ![C,N,e,f,j]) (fun k => by fin_cases k <;> first | exact h | exact .eqRefl _)
 
 def lookupLaw (step : PR 3) (C N e f i j : PTm n) : Fm PTm n := lt i j ⟶
   (entry (roots step C N e f j) i ≐ rootAt step C N e f i)
@@ -281,9 +257,8 @@ theorem roots_lookup (step : PR 3) (C N e f j i : PTm n) (hi : Γ ⊢[PRAAx] lt 
     ipra_qfind (⟨lt_QF _ _,trivial⟩) [subst_lookupLaw]
     · exact .impI (lt_zero_absurd _ Prf.hyp0)
     · exact .impI (roots_lookup_step _ _ _ _ _ _ _ Prf.hyp0 Prf.hyp1)
-  have rule : Γ ⊢[PRAAx] lookupLaw step C N e f i j := by
-    simpa only [subst_lookupLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j all
-  exact .impE rule hi
+  exact Prf.impE (show Γ ⊢[PRAAx] lookupLaw step C N e f i j by
+    simpa only [subst_lookupLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j all) hi
 
 theorem roots_canonical (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
     canonicalCoefficients (roots step C N e f j) := by
@@ -292,11 +267,10 @@ theorem roots_canonical (step : PR 3) (C N e f j : PTm n) : Γ ⊢[PRAAx]
   have input : Δ ⊢[PRAAx] lt (var 0) (length (roots step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (Syn.shift j))) := by
     simpa only [Δ,Syn.shift,subst_roots] using Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift)
       (φ := lt (var 0) (length (Syn.shift (roots step C N e f j))))
-  have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift j) := lt_congr (.eqRefl _) (roots_length _ _ _ _ _ _) input
-  have h := GaussianRationalHorner.canonical_congr
-    (roots_lookup step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (Syn.shift j) (var 0) range)
+  simpa only [Δ,Syn.shift,subst_roots] using GaussianRationalHorner.canonical_congr
+    (roots_lookup step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (Syn.shift j) (var 0)
+      (lt_congr (.eqRefl _) (roots_length _ _ _ _ _ _) input))
     (root_canonical step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (var 0))
-  simpa only [Δ,Syn.shift,subst_roots] using h
 
 /-- Each active actual stage satisfies the exact synthetic-division identity;
 this is derived from the computed quotient, not a deflation-law assumption. -/
@@ -307,19 +281,18 @@ theorem stage_division (step : PR 3) (C N e f j y : PTm n)
       GaussianRationalHorner.qadd
         (GaussianRationalHorner.qmul (GaussianRationalMetric.qsub y (rootAt step C N e f j))
           (GaussianRationalHorner.evaluate (polynomial step C N e f (succ j)) y))
-        (GaussianRationalHorner.evaluate (polynomial step C N e f j) (rootAt step C N e f j)) := by
-  have shape := Prf.andE₁ (polynomial_invariant step C N e f j hC hm (le_trans (le_succ_self _) hj))
-  have division := GaussianRationalSyntheticDivision.division_evaluation
-    (polynomial step C N e f j) (rootAt step C N e f j) y (remaining N j) shape
-  have eval := Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (GaussianRationalHorner.evaluate (var 0) (var 1) : PTm 2)
-    (σ := ![quotient (polynomial step C N e f j) (rootAt step C N e f j) (remaining N j),y])
-    (σ' := ![polynomial step C N e f (succ j),y])
-    (fun i => by fin_cases i; exact (polynomial_succ step C N e f j).eqSymm; exact .eqRefl _)
-  have eqEval : Γ ⊢[PRAAx]
-      GaussianRationalHorner.evaluate (quotient (polynomial step C N e f j) (rootAt step C N e f j) (remaining N j)) y ≐
-      GaussianRationalHorner.evaluate (polynomial step C N e f (succ j)) y := by simpa using eval
-  exact division.eqTrans (GaussianRationalSyntheticDivision.qadd_congr
-    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) eqEval) (.eqRefl _))
+        (GaussianRationalHorner.evaluate (polynomial step C N e f j) (rootAt step C N e f j)) :=
+  (GaussianRationalSyntheticDivision.division_evaluation (polynomial step C N e f j)
+    (rootAt step C N e f j) y (remaining N j)
+    (polynomial_invariant step C N e f j hC hm (le_trans (le_succ_self _) hj)).andE₁).eqTrans
+    (GaussianRationalSyntheticDivision.qadd_congr (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _)
+      (show Γ ⊢[PRAAx] GaussianRationalHorner.evaluate (quotient (polynomial step C N e f j)
+          (rootAt step C N e f j) (remaining N j)) y ≐
+        GaussianRationalHorner.evaluate (polynomial step C N e f (succ j)) y by
+        simpa using Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (GaussianRationalHorner.evaluate (var 0) (var 1) : PTm 2)
+          (σ := ![quotient (polynomial step C N e f j) (rootAt step C N e f j) (remaining N j),y])
+          (σ' := ![polynomial step C N e f (succ j),y])
+          (fun i => by fin_cases i; exact (polynomial_succ step C N e f j).eqSymm; exact .eqRefl _))) (.eqRefl _))
 
 def outputF (step : PR 3) : PR 4 := PTm.toPR (state step (var 0) (var 1) (var 2) (var 3) (var 1))
 def run (step : PR 3) (C N e f : PTm n) : PTm n := PTm.app (outputF step) ![C,N,e,f]

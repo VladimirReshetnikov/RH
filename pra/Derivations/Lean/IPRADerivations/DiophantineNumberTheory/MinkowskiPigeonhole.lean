@@ -38,10 +38,9 @@ def prefixRange (f : PR 2) (H x : PTm n) : Fm PTm n :=
     Syn.subst_var, Syn.up_zero, Syn.up_succ, Syn.subst_shift, Syn.shift_subst]
 
 theorem prefixRange_at (f : PR 2) {H x : PTm n} (h : Γ ⊢[PRAAx] prefixRange f H x)
-    (i : PTm n) (hi : Γ ⊢[PRAAx] le i H) : Γ ⊢[PRAAx] lt (ap2 f i x) H := by
-  have contract : Γ ⊢[PRAAx] le i H ⟶ lt (ap2 f i x) H := by
-    ipra_simpa_inst [prefixRange, Fm.subst_imp, subst_le, subst_lt, subst_ap2] using Prf.allE i h
-  exact Prf.impE contract hi
+    (i : PTm n) (hi : Γ ⊢[PRAAx] le i H) : Γ ⊢[PRAAx] lt (ap2 f i x) H :=
+  Prf.impE (show Γ ⊢[PRAAx] le i H ⟶ lt (ap2 f i x) H by
+    ipra_simpa_inst [prefixRange, Fm.subst_imp, subst_le, subst_lt, subst_ap2] using Prf.allE i h) hi
 
 private alias positive_successor := Common.pos_of_one_le
 
@@ -58,9 +57,9 @@ theorem totalBody_at (f : PR 2) (i H x : PTm n) :
 theorem total_range (f : PR 2) (H x : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
     Γ ⊢[PRAAx] Permutation.rangeAll (totalBody f) H (pairT H x) := by
   ipra_enter with [positive := hH] using [subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  have ranged := rem_lt' (positive_successor positive) (ap2 f (var 0) (Syn.shift x))
   simpa only [Syn.shift, subst_pairT] using
-    lt_congr (totalBody_at f (var 0) (Syn.shift H) (Syn.shift x)).eqSymm (.eqRefl _) ranged
+    lt_congr (totalBody_at f (var 0) (Syn.shift H) (Syn.shift x)).eqSymm (.eqRefl _)
+      (rem_lt' (positive_successor positive) (ap2 f (var 0) (Syn.shift x)))
 
 /-- The actual bounded searches on the totalized color program. -/
 def first (f : PR 2) (H x : PTm n) : PTm n := Pigeonhole.phpI (totalBody f) H (pairT H x)
@@ -98,12 +97,9 @@ theorem bounded_collision (f : PR 2) (H x : PTm n) (hH : Γ ⊢[PRAAx] le one H)
     Γ ⊢[PRAAx] lt (first f H x) (second f H x) ⋏
       (le (second f H x) H ⋏ (ap2 f (first f H x) x ≐ ap2 f (second f H x) x)) := by
   have found := Pigeonhole.pigeonhole (total_range f H x hH)
-  have ij : Γ ⊢[PRAAx] lt (first f H x) (second f H x) := Prf.andE₁ found
-  have jH : Γ ⊢[PRAAx] le (second f H x) H := Prf.andE₁ (Prf.andE₂ found)
-  have iH := le_trans (le_of_lt ij) jH
-  have original := (prefix_preserved f H x (first f H x) hH hr iH).eqSymm.eqTrans
-    ((Prf.andE₂ (Prf.andE₂ found)).eqTrans (prefix_preserved f H x (second f H x) hH hr jH))
-  exact .andI ij (.andI jH original)
+  exact .andI found.andE₁ (.andI found.andE₂.andE₁
+    ((prefix_preserved f H x (first f H x) hH hr (le_trans (le_of_lt found.andE₁) found.andE₂.andE₁)).eqSymm.eqTrans
+      (found.andE₂.andE₂.eqTrans (prefix_preserved f H x (second f H x) hH hr found.andE₂.andE₁))))
 
 /-- Actual exported PR symbols; their definitions do not inspect any proof. -/
 def firstF (f : PR 2) : PR 2 := PTm.toPR (first f (var 0) (var 1))
@@ -111,16 +107,16 @@ def secondF (f : PR 2) : PR 2 := PTm.toPR (second f (var 0) (var 1))
 def searchF (f : PR 2) : PR 2 := PTm.toPR (pairSearch f (var 0) (var 1))
 
 theorem first_at (f : PR 2) (H x : PTm n) : Γ ⊢[PRAAx] ap2 (firstF f) H x ≐ first f H x := by
-  have h := toPR_eq (Γ := Γ) (first f (var 0) (var 1)) ![H,x]
-  simpa only [firstF, ap2, subst_first, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa only [firstF, ap2, subst_first, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    toPR_eq (Γ := Γ) (first f (var 0) (var 1)) ![H,x]
 
 theorem second_at (f : PR 2) (H x : PTm n) : Γ ⊢[PRAAx] ap2 (secondF f) H x ≐ second f H x := by
-  have h := toPR_eq (Γ := Γ) (second f (var 0) (var 1)) ![H,x]
-  simpa only [secondF, ap2, subst_second, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa only [secondF, ap2, subst_second, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    toPR_eq (Γ := Γ) (second f (var 0) (var 1)) ![H,x]
 
 theorem search_at (f : PR 2) (H x : PTm n) : Γ ⊢[PRAAx] ap2 (searchF f) H x ≐ pairSearch f H x := by
-  have h := toPR_eq (Γ := Γ) (pairSearch f (var 0) (var 1)) ![H,x]
-  simpa only [searchF, ap2, subst_pairSearch, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa only [searchF, ap2, subst_pairSearch, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    toPR_eq (Γ := Γ) (pairSearch f (var 0) (var 1)) ![H,x]
 
 theorem search_first (f : PR 2) (H x : PTm n) :
     Γ ⊢[PRAAx] fstT (ap2 (searchF f) H x) ≐ first f H x :=
@@ -136,9 +132,9 @@ theorem search_collision (f : PR 2) (H x : PTm n) (hH : Γ ⊢[PRAAx] le one H)
       (le (sndT (ap2 (searchF f) H x)) H ⋏
         (ap2 f (fstT (ap2 (searchF f) H x)) x ≐ ap2 f (sndT (ap2 (searchF f) H x)) x)) := by
   have found := bounded_collision f H x hH hr
-  exact .andI (lt_congr (search_first f H x).eqSymm (search_second f H x).eqSymm (.andE₁ found))
-    (.andI (le_congr (search_second f H x).eqSymm (.eqRefl _) (.andE₁ (.andE₂ found)))
-      (((congrAp2 f (search_first f H x) (.eqRefl _)).eqTrans (.andE₂ (.andE₂ found))).eqTrans
+  exact .andI (lt_congr (search_first f H x).eqSymm (search_second f H x).eqSymm found.andE₁)
+    (.andI (le_congr (search_second f H x).eqSymm (.eqRefl _) found.andE₂.andE₁)
+      (((congrAp2 f (search_first f H x) (.eqRefl _)).eqTrans found.andE₂.andE₂).eqTrans
         (congrAp2 f (search_second f H x).eqSymm (.eqRefl _))))
 
 /-- Variables are the number of colors and all persistent numerical input data. -/
@@ -168,9 +164,9 @@ def totalColorF (f : PR 2) : PR 3 := PTm.toPR (rem (ap2 f (var 0) (var 2)) (var 
 
 theorem totalColor_at (f : PR 2) (i H x : PTm n) :
     Γ ⊢[PRAAx] ap3 (totalColorF f) i H x ≐ rem (ap2 f i x) H := by
-  have h := toPR_eq (Γ := Γ) (rem (ap2 f (var 0) (var 2)) (var 1) : PTm 3) ![i,H,x]
   simpa only [totalColorF, ap3, subst_ap2, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using
+    toPR_eq (Γ := Γ) (rem (ap2 f (var 0) (var 2)) (var 1) : PTm 3) ![i,H,x]
 
 /-- Totalization is globally bounded, and agrees with every in-range original color. -/
 theorem total_color_closed (f : PR 2) :
@@ -178,11 +174,9 @@ theorem total_color_closed (f : PR 2) :
       (le one (var 1) ⟶
         (lt (ap3 (totalColorF f) (var 0) (var 1) (var 2)) (var 1) ⋏
           (lt (ap2 f (var 0) (var 2)) (var 1) ⟶
-            (ap3 (totalColorF f) (var 0) (var 1) (var 2) ≐ ap2 f (var 0) (var 2))))) := by
-  refine closeUniv 3 (.impI (.andI ?_ (.impI ?_)))
-  · exact lt_congr (totalColor_at f _ _ _).eqSymm (.eqRefl _)
-      (rem_lt' (positive_successor Prf.hyp0) _)
-  · exact (totalColor_at f _ _ _).eqTrans (remainder_original f _ _ _ Prf.hyp1 Prf.hyp0)
+            (ap3 (totalColorF f) (var 0) (var 1) (var 2) ≐ ap2 f (var 0) (var 2))))) :=
+  closeUniv 3 (.impI (.andI (lt_congr (totalColor_at f _ _ _).eqSymm (.eqRefl _) (rem_lt' (positive_successor Prf.hyp0) _))
+    (.impI ((totalColor_at f _ _ _).eqTrans (remainder_original f _ _ _ Prf.hyp1 Prf.hyp0)))))
 
 /-! ## Literal source specialization to an actual finite sequence code -/
 
@@ -190,9 +184,8 @@ theorem total_color_closed (f : PR 2) :
 def sequenceColorF : PR 2 := PTm.toPR (entry (var 1) (var 0))
 
 theorem sequenceColor_at (i S : PTm n) : Γ ⊢[PRAAx] ap2 sequenceColorF i S ≐ entry S i := by
-  have h := toPR_eq (Γ := Γ) (entry (var 1) (var 0) : PTm 2) ![i,S]
   simpa only [sequenceColorF, ap2, subst_entry, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one] using h
+    Matrix.cons_val_zero, Matrix.cons_val_one] using toPR_eq (Γ := Γ) (entry (var 1) (var 0) : PTm 2) ![i,S]
 
 def sequenceRange (H S : PTm n) : Fm PTm n :=
   .all (le (var 0) (Syn.shift H) ⟶ lt (entry (Syn.shift S) (var 0)) (Syn.shift H))
@@ -203,11 +196,8 @@ def sequenceRange (H S : PTm n) : Fm PTm n :=
     Syn.subst_var, Syn.up_zero, Syn.up_succ, Syn.subst_shift, Syn.shift_subst]
 
 theorem sequence_range_adapter (H S : PTm n) (h : Γ ⊢[PRAAx] sequenceRange H S) :
-    Γ ⊢[PRAAx] prefixRange sequenceColorF H S := by
-  refine .allI (.impI ?_)
-  have original : (le (var 0) (Syn.shift H) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (entry (Syn.shift S) (var 0)) (Syn.shift H) := .impE h.allOpen.wk Prf.hyp0
-  exact lt_congr (sequenceColor_at _ _).eqSymm (.eqRefl _) original
+    Γ ⊢[PRAAx] prefixRange sequenceColorF H S :=
+  .allI (.impI (lt_congr (sequenceColor_at _ _).eqSymm (.eqRefl _) (.impE h.allOpen.wk Prf.hyp0)))
 
 /-- `lem:php`: actual bounded pair search on the first `H+1` supplied sequence entries. -/
 theorem sequence_collision (H S : PTm n) (hH : Γ ⊢[PRAAx] le one H)
@@ -217,8 +207,8 @@ theorem sequence_collision (H S : PTm n) (hH : Γ ⊢[PRAAx] le one H)
         (entry S (fstT (ap2 (searchF sequenceColorF) H S)) ≐
           entry S (sndT (ap2 (searchF sequenceColorF) H S)))) := by
   have found := search_collision sequenceColorF H S hH (sequence_range_adapter H S hr)
-  exact .andI (.andE₁ found) (.andI (.andE₁ (.andE₂ found))
-    ((sequenceColor_at _ S).eqSymm.eqTrans ((Prf.andE₂ (.andE₂ found)).eqTrans (sequenceColor_at _ S))))
+  exact .andI found.andE₁ (.andI found.andE₂.andE₁
+    ((sequenceColor_at _ S).eqSymm.eqTrans (found.andE₂.andE₂.eqTrans (sequenceColor_at _ S))))
 
 /-- Fully closed source lemma; horizon, list code and selected indices are numerical. -/
 theorem sequence_collision_closed :

@@ -39,11 +39,8 @@ theorem common_quotient_upper (c d : PTm n) (a b : ZT n) (L K : PTm n)
   apply RationalCubeInfimumIntervals.upper_of_representations c d a b (fact L) (fact L) one K
     (factorial_positive L) (factorial_positive L) hc hd
   apply zle_of_toZ (K*fact L*LeanProofs.IPRA.PTm.monus (a.neg+b.pos+quo (fact L) K) (a.pos+b.neg))
-  have e := natEq (eq_add_of_le h)
-  have q := natEq (factorial_quotient K L hK hL)
-  simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-  simp only [ZT.toZ]
-  ipra_simps
+  have e := natEq (eq_add_of_le h); have q := natEq (factorial_quotient K L hK hL)
+  simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]; simp only [ZT.toZ]; ipra_simps
   linear_combination -𝔞 K*𝔞 (fact L)*e+𝔞 (fact L)*q
 
 /-- Comparing the SAME N at two independently computed meshes. -/
@@ -51,40 +48,29 @@ theorem cross_mesh (N K J : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hK : Γ ⊢[PRAAx] le one K) (hJ : Γ ⊢[PRAAx] le one J) : Γ ⊢[PRAAx]
     upper (sample N K) (sample N J) one K ⋏ upper (sample N J) (sample N K) one J := by
   let L := J*(K*N)
-  have hkN : Γ ⊢[PRAAx] le (K*N) L := by dsimp only [L]; ipra_le 𝔞 (K*N)*sl hJ
-  have hjN : Γ ⊢[PRAAx] le (J*N) L := by dsimp only [L]; ipra_le 𝔞 (J*N)*sl hK
-  have kL : Γ ⊢[PRAAx] le K L := by dsimp only [L]; ipra_le 𝔞 K*sl hN+𝔞 (K*N)*sl hJ
-  have jL : Γ ⊢[PRAAx] le J L := by dsimp only [L]; ipra_le 𝔞 J*sl hN+𝔞 (J*N)*sl hK
   have a := mesh_pair hK hN hJ (le_refl L)
   have b := mesh_pair (L := L) hJ hN hK (le_of_eq_add (d := zero) (by simp only [L]; ipra_ring))
-  have ep : Γ ⊢[PRAAx] S (K*J) (fact L) ≐ S (J*K) (fact L) :=
-    congrAp2 (sumF hB) (mul_comm _ _) (.eqRefl _)
-  have ef : Γ ⊢[PRAAx] S (K*(J*N)) (fact L) ≐ S L (fact L) :=
-    congrAp2 (sumF hB) (by simp only [L]; ipra_ring) (.eqRefl _)
-  have b1 := le_congr (congrAdd (.eqRefl _) ep) (congrAdd ef (.eqRefl _)) b.andE₁
-  have b2 := le_congr (congrAdd ef (.eqRefl _)) (congrAdd (congrAdd ep (.eqRefl _)) (.eqRefl _)) b.andE₂
-  have first : Γ ⊢[PRAAx] upper (commonSample N K L) (commonSample N J L) one K := by
-    apply common_quotient_upper _ _ _ _ L K hK kL (common_value N K L) (common_value N J L)
-    dsimp only [numerator]
-    ipra_le sl a.andE₂+sl b1
-  have second : Γ ⊢[PRAAx] upper (commonSample N J L) (commonSample N K L) one J := by
-    apply common_quotient_upper _ _ _ _ L J hJ jL (common_value N J L) (common_value N K L)
-    dsimp only [numerator]
-    ipra_le sl a.andE₁+sl b2
-  have ea := sample_at_common N K L hN hK hkN
-  have eb := sample_at_common N J L hN hJ hjN
-  exact .andI (RationalValueBounds.upper_congr ea eb (.eqRefl _) (.eqRefl _) first)
-    (RationalValueBounds.upper_congr eb ea (.eqRefl _) (.eqRefl _) second)
+  have ep : Γ ⊢[PRAAx] S (K*J) (fact L) ≐ S (J*K) (fact L) := congrAp2 (sumF hB) (mul_comm _ _) (.eqRefl _)
+  have ef : Γ ⊢[PRAAx] S (K*(J*N)) (fact L) ≐ S L (fact L) := congrAp2 (sumF hB) (by simp only [L]; ipra_ring) (.eqRefl _)
+  have ea := sample_at_common N K L hN hK (by dsimp only [L]; ipra_le 𝔞 (K*N)*sl hJ)
+  have eb := sample_at_common N J L hN hJ (by dsimp only [L]; ipra_le 𝔞 (J*N)*sl hK)
+  exact .andI
+    (RationalValueBounds.upper_congr ea eb (.eqRefl _) (.eqRefl _)
+      (common_quotient_upper _ _ _ _ L K hK (by dsimp only [L]; ipra_le 𝔞 K*sl hN+𝔞 (K*N)*sl hJ)
+        (common_value N K L) (common_value N J L)
+        (by dsimp only [numerator]; ipra_le sl a.andE₂+sl (le_congr (congrAdd (.eqRefl _) ep) (congrAdd ef (.eqRefl _)) b.andE₁))))
+    (RationalValueBounds.upper_congr eb ea (.eqRefl _) (.eqRefl _)
+      (common_quotient_upper _ _ _ _ L J hJ (by dsimp only [L]; ipra_le 𝔞 J*sl hN+𝔞 (J*N)*sl hK)
+        (common_value N J L) (common_value N K L)
+        (by dsimp only [numerator]; ipra_le sl a.andE₁+sl (le_congr (congrAdd ef (.eqRefl _)) (congrAdd (congrAdd ep (.eqRefl _)) (.eqRefl _)) b.andE₂))))
 
 theorem relaxed_synchronous (N M K : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hNM : Γ ⊢[PRAAx] le N M) (hK : Γ ⊢[PRAAx] le one K) :
-    Γ ⊢[PRAAx] upper (sample N K) (sample M K) one N := by
-  have hM := le_trans hN hNM
-  have h := (synchronous_samples N M K hN hNM hK).andE₂
-  have d : Γ ⊢[PRAAx] le (LeanProofs.IPRA.PTm.monus M N) M :=
-    le_congr (.eqRefl _) (eq_add_of_le hNM).eqSymm (le_add_left _ _)
-  exact upper_mono _ _ _ _ _ _ (RationalAlgebra.positive_product hN hM) h
-    (le_congr (.eqRefl _) (by ipra_ring) (le_mul_mono d (le_refl N)))
+    Γ ⊢[PRAAx] upper (sample N K) (sample M K) one N :=
+  upper_mono _ _ _ _ _ _ (RationalAlgebra.positive_product hN (le_trans hN hNM))
+    (synchronous_samples N M K hN hNM hK).andE₂
+    (le_congr (.eqRefl _) (by ipra_ring)
+      (le_mul_mono (le_congr (.eqRefl _) (eq_add_of_le hNM).eqSymm (le_add_left _ _)) (le_refl N)))
 
 /-- Finite C2 with independent N, diagonal cutoff M and mesh K. -/
 theorem fixed_against_diagonal (N M K : PTm n) (hN : Γ ⊢[PRAAx] le one N)
@@ -92,20 +78,21 @@ theorem fixed_against_diagonal (N M K : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     upper (sample N K) (sample M M) (N+K) (N*K) ⋏
       upper (sample M M) (sample N K) two M := by
   refine .orE (le_total N M) ?_ ?_
-  · have sync := synchronous_samples N M M hN.wk Prf.hyp0 hM.wk
-    have mesh := cross_mesh (Γ := le N M :: Γ) N K M hN.wk hK.wk hM.wk
-    have f := upper_triangle _ _ _ one K one N mesh.andE₁
-      (relaxed_synchronous N M M hN.wk Prf.hyp0 hM.wk)
-    have b := upper_order_left _ _ _ _ _ sync.andE₁ mesh.andE₂
-    exact .andI (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (mul_comm _ _) f)
-      (upper_mono _ _ _ _ _ _ hM.wk b (le_of_eq_add (d := M) (by ipra_ring)))
-  · have sync := synchronous_samples M N K hM.wk Prf.hyp0 hK.wk
-    have mesh := cross_mesh (Γ := le M N :: Γ) M K M hM.wk hK.wk hM.wk
-    have f := upper_order_left _ _ _ _ _ sync.andE₁ mesh.andE₁
-    have b := RationalValueBounds.upper_triangle_same hM.wk mesh.andE₂
-      (relaxed_synchronous M N K hM.wk Prf.hyp0 hK.wk)
-    exact .andI (upper_mono _ _ _ _ _ _ hK.wk f (le_of_eq_add (d := K*K) (by ipra_ring)))
-      (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) b)
+  · have mesh := cross_mesh (Γ := le N M :: Γ) N K M hN.wk hK.wk hM.wk
+    exact .andI
+      (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (mul_comm _ _)
+        (upper_triangle _ _ _ one K one N mesh.andE₁ (relaxed_synchronous N M M hN.wk Prf.hyp0 hM.wk)))
+      (upper_mono _ _ _ _ _ _ hM.wk
+        (upper_order_left _ _ _ _ _ (synchronous_samples N M M hN.wk Prf.hyp0 hM.wk).andE₁ mesh.andE₂)
+        (le_of_eq_add (d := M) (by ipra_ring)))
+  · have mesh := cross_mesh (Γ := le M N :: Γ) M K M hM.wk hK.wk hM.wk
+    exact .andI
+      (upper_mono _ _ _ _ _ _ hK.wk
+        (upper_order_left _ _ _ _ _ (synchronous_samples M N K hM.wk Prf.hyp0 hK.wk).andE₁ mesh.andE₁)
+        (le_of_eq_add (d := K*K) (by ipra_ring)))
+      (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+        (RationalValueBounds.upper_triangle_same hM.wk mesh.andE₂
+          (relaxed_synchronous M N K hM.wk Prf.hyp0 hK.wk)))
 
 def unit (p : PTm n) : PTm n := pw two p
 def mesh (p : PTm n) : PTm n := num 4*unit p
@@ -120,17 +107,16 @@ ipra_subst gammaValue
 theorem unit_positive (p : PTm n) : Γ ⊢[PRAAx] le one (unit p) :=
   GaussianFactorBudget.power_positive two p (le_succ_self one)
 theorem mesh_positive (p : PTm n) : Γ ⊢[PRAAx] le one (mesh p) := by
-  unfold mesh
-  ipra_le 4*sl (unit_positive p)+3
+  unfold mesh; ipra_le 4*sl (unit_positive p)+3
 
 theorem fixed_regularity (s t N : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     radius (fixedValue s N) (fixedValue t N) (unit s+unit t) (unit s*unit t) := by
   have both := cross_mesh N (mesh s) (mesh t) hN (mesh_positive s) (mesh_positive t)
-  apply radius_of_upper _ _ _ _
-  · exact upper_mono _ _ _ _ _ _ (mesh_positive s) both.andE₁
-      (le_of_eq_add (d := num 4*unit s*unit s+num 3*unit s*unit t) (by unfold mesh; ipra_ring))
-  · exact upper_mono _ _ _ _ _ _ (mesh_positive t) both.andE₂
-      (le_of_eq_add (d := num 4*unit t*unit t+num 3*unit s*unit t) (by unfold mesh; ipra_ring))
+  exact radius_of_upper _ _ _ _
+    (upper_mono _ _ _ _ _ _ (mesh_positive s) both.andE₁
+      (le_of_eq_add (d := num 4*unit s*unit s+num 3*unit s*unit t) (by unfold mesh; ipra_ring)))
+    (upper_mono _ _ _ _ _ _ (mesh_positive t) both.andE₂
+      (le_of_eq_add (d := num 4*unit t*unit t+num 3*unit s*unit t) (by unfold mesh; ipra_ring)))
 
 theorem diagonal_upper (N M : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] upper (sample N N) (sample M M) two N :=
@@ -138,14 +124,12 @@ theorem diagonal_upper (N M : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[
     (fixed_against_diagonal N M N hN hM hN).andE₁ (le_of_eq_add (d := zero) (by ipra_ring))
 
 theorem gamma_regularity (s t : PTm n) : Γ ⊢[PRAAx]
-    radius (gammaValue s) (gammaValue t) (unit s+unit t) (unit s*unit t) := by
-  apply radius_of_upper _ _ _ _
-  · exact upper_mono _ _ _ _ _ _ (mesh_positive s)
-      (diagonal_upper _ _ (mesh_positive s) (mesh_positive t))
-      (le_of_eq_add (d := num 4*unit s*unit s+two*unit s*unit t) (by unfold mesh; ipra_ring))
-  · exact upper_mono _ _ _ _ _ _ (mesh_positive t)
-      (diagonal_upper _ _ (mesh_positive t) (mesh_positive s))
-      (le_of_eq_add (d := num 4*unit t*unit t+two*unit s*unit t) (by unfold mesh; ipra_ring))
+    radius (gammaValue s) (gammaValue t) (unit s+unit t) (unit s*unit t) :=
+  radius_of_upper _ _ _ _
+    (upper_mono _ _ _ _ _ _ (mesh_positive s) (diagonal_upper _ _ (mesh_positive s) (mesh_positive t))
+      (le_of_eq_add (d := num 4*unit s*unit s+two*unit s*unit t) (by unfold mesh; ipra_ring)))
+    (upper_mono _ _ _ _ _ _ (mesh_positive t) (diagonal_upper _ _ (mesh_positive t) (mesh_positive s))
+      (le_of_eq_add (d := num 4*unit t*unit t+two*unit s*unit t) (by unfold mesh; ipra_ring)))
 
 /-- Ordinary cross-observation C2, with its exact constant 1/N. -/
 theorem C2_values (N p q : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
@@ -153,11 +137,11 @@ theorem C2_values (N p q : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
       upper (fixedValue p N) (gammaValue q)
         (unit p*unit q+N*(unit p+unit q)) (N*unit p*unit q) := by
   have bounds := fixed_against_diagonal N (mesh q) (mesh p) hN (mesh_positive q) (mesh_positive p)
-  refine .andI ?_ ?_
-  · exact upper_mono _ _ _ _ _ _ (mesh_positive q) bounds.andE₂
-      (le_of_eq_add (d := two*unit p*unit q+num 4*unit q*unit q) (by unfold mesh; ipra_ring))
-  · exact upper_mono _ _ _ _ _ _ (RationalAlgebra.positive_product hN (mesh_positive p)) bounds.andE₁
-      (le_of_eq_add (d := num 4*N*N*unit p*unit p+num 3*N*N*unit p*unit q) (by unfold mesh; ipra_ring))
+  exact .andI
+    (upper_mono _ _ _ _ _ _ (mesh_positive q) bounds.andE₂
+      (le_of_eq_add (d := two*unit p*unit q+num 4*unit q*unit q) (by unfold mesh; ipra_ring)))
+    (upper_mono _ _ _ _ _ _ (RationalAlgebra.positive_product hN (mesh_positive p)) bounds.andE₁
+      (le_of_eq_add (d := num 4*N*N*unit p*unit p+num 3*N*N*unit p*unit q) (by unfold mesh; ipra_ring)))
 
 def fixedF : PR 2 := PTm.toPR (fixedValue (var 0) (var 1))
 def fixedSample (p N : PTm n) : PTm n := ap2 fixedF p N
@@ -230,18 +214,16 @@ def C1At (N M p q : PTm n) : Fm PTm n :=
 /-- Sharp C1 survives independent observations of the two fixed-N names. -/
 theorem C1_samples (N M p q : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hNM : Γ ⊢[PRAAx] le N M) : Γ ⊢[PRAAx] C1At N M p q := by
-  have hM := le_trans hN hNM
   have sync := synchronous_samples N M (mesh q) hN hNM (mesh_positive q)
   have both := cross_mesh N (mesh p) (mesh q) hN (mesh_positive p) (mesh_positive q)
-  have lower := upper_order_left _ _ _ _ _ sync.andE₁ both.andE₂
-  have upper := upper_triangle _ _ _ one (mesh p) (LeanProofs.IPRA.PTm.monus M N) (N*M) both.andE₁ sync.andE₂
-  refine .andI ?_ ?_
-  · exact RationalValueBounds.upper_congr (fixed_at q M).eqSymm (fixed_at p N).eqSymm (.eqRefl _) (.eqRefl _)
-      (upper_mono _ _ _ _ _ _ (mesh_positive q) lower
-        (le_of_eq_add (d := num 4*unit q*unit q+num 3*unit p*unit q) (by unfold mesh; ipra_ring)))
-  · exact RationalValueBounds.upper_congr (fixed_at p N).eqSymm (fixed_at q M).eqSymm (.eqRefl _) (.eqRefl _)
-      (upper_mono _ _ _ _ _ _ (RationalAlgebra.positive_product (mesh_positive p) (RationalAlgebra.positive_product hN hM)) upper
-        (le_of_eq_add (d := num 4*N*N*M*M*unit p*unit p+num 3*N*N*M*M*unit p*unit q) (by unfold mesh; ipra_ring)))
+  exact .andI
+    (RationalValueBounds.upper_congr (fixed_at q M).eqSymm (fixed_at p N).eqSymm (.eqRefl _) (.eqRefl _)
+      (upper_mono _ _ _ _ _ _ (mesh_positive q) (upper_order_left _ _ _ _ _ sync.andE₁ both.andE₂)
+        (le_of_eq_add (d := num 4*unit q*unit q+num 3*unit p*unit q) (by unfold mesh; ipra_ring))))
+    (RationalValueBounds.upper_congr (fixed_at p N).eqSymm (fixed_at q M).eqSymm (.eqRefl _) (.eqRefl _)
+      (upper_mono _ _ _ _ _ _ (RationalAlgebra.positive_product (mesh_positive p) (RationalAlgebra.positive_product hN (le_trans hN hNM)))
+        (upper_triangle _ _ _ one (mesh p) (LeanProofs.IPRA.PTm.monus M N) (N*M) both.andE₁ sync.andE₂)
+        (le_of_eq_add (d := num 4*N*N*M*M*unit p*unit p+num 3*N*N*M*M*unit p*unit q) (by unfold mesh; ipra_ring))))
 
 theorem actual_mesh_cross_comparison_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (le one (var 0) ⟶ le one (var 1) ⟶ le one (var 2) ⟶

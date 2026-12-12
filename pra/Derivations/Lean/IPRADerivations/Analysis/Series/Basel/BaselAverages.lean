@@ -50,8 +50,7 @@ abbrev C (d N L : PTm n) : PTm n := monus (H N L) (H (monus N d) L)
 abbrev b (d N L : PTm n) : PTm n := quo (fact L) d * C d N L
 
 theorem H_succ (M L : PTm n) : Γ ⊢[PRAAx] H (succ M) L ≐ H M L + g M L := by
-  have h := sum_succ' (Γ := Γ) tB M (fact L)
-  rwa [inst2_t] at h
+  simpa only [inst2_t] using sum_succ' (Γ := Γ) tB M (fact L)
 
 theorem H_le (P d L : PTm n) : Γ ⊢[PRAAx] le (H P L) (H (P + d) L) :=
   le_congr (.eqRefl _) (sum_split tB P d (fact L)).eqSymm (le_add_right _ _)
@@ -74,35 +73,30 @@ theorem monus_succ_eq {d N : PTm n} (h : Γ ⊢[PRAAx] le (succ d) N) :
 theorem C_succ {d N L : PTm n} (h : Γ ⊢[PRAAx] le (succ d) N) :
     Γ ⊢[PRAAx] C (succ d) N L ≐ C d N L + g (monus N (succ d)) L := by
   have a := natEq (C_split (Γ := Γ) d N L); have a' := natEq (C_split (Γ := Γ) (succ d) N L)
-  have e := natEq ((congrAp2 (sumF tB) (monus_succ_eq h) (.eqRefl (fact L))).eqTrans
-    (H_succ (Γ := Γ) (monus N (succ d)) L))
-  apply deriveNat; ipra_simps
-  linear_combination a - a' + e
+  have e := natEq ((congrAp2 (sumF tB) (monus_succ_eq h) (.eqRefl (fact L))).eqTrans (H_succ (Γ := Γ) (monus N (succ d)) L))
+  apply deriveNat; ipra_simps; linear_combination a - a' + e
 
 /-- `C(d) ≤ d g_{N−d}` for `d ≤ N`. -/
 theorem C_le {d N L : PTm n} (h : Γ ⊢[PRAAx] le d N) :
-    Γ ⊢[PRAAx] le (C d N L) (d * g (monus N d) L) := by
-  have bu := block_up (Γ := Γ) (monus N d) d (fact L)
-  have e : Γ ⊢[PRAAx] monus N d + d ≐ N := ((eq_add_of_le h).eqTrans (add_comm _ _)).eqSymm
-  have bu' := natEq (eq_add_of_le (le_congr (congrAp2 (sumF tB) e (.eqRefl _)) (.eqRefl _) bu))
-  refine le_of_eq_add (d := monus (H (monus N d) L + d * g (monus N d) L) (H N L)) ?_
-  ipra_lc bu' + natEq (C_split (Γ := Γ) d N L)
+    Γ ⊢[PRAAx] le (C d N L) (d * g (monus N d) L) :=
+  le_of_eq_add (d := monus (H (monus N d) L + d * g (monus N d) L) (H N L)) (by
+    ipra_lc natEq (eq_add_of_le (le_congr
+      (congrAp2 (sumF tB) ((eq_add_of_le h).eqTrans (add_comm _ _)).eqSymm (.eqRefl _)) (.eqRefl _)
+      (block_up (Γ := Γ) (monus N d) d (fact L)))) + natEq (C_split (Γ := Γ) d N L))
 
 /-! ## Increasing averages -/
 
 /-- `lem:average`, cleared: `b(d) ≤ b(d + 1)` for `d = d₀ + 1`, `d + 1 ≤ N`, `d + 1 ≤ L`. -/
 theorem average {d₀ N L : PTm n} (hN : Γ ⊢[PRAAx] le (succ (succ d₀)) N) (hL : Γ ⊢[PRAAx] le (succ (succ d₀)) L) :
-    Γ ⊢[PRAAx] le (b (succ d₀) N L) (b (succ (succ d₀)) N L) := by
-  have cl := C_le (L := L) (le_trans (le_succ_self _) hN)
-  have hq := quo_anti (Γ := Γ) (F := fact L) (odd_pos (two * monus N (succ (succ d₀))))
-    (le_of_eq_add (d := two) ((congrSucc (congrMul (.eqRefl two) (monus_succ_eq hN))).eqTrans
-      (by ipra_ring)))
-  refine mul_le_cancel (d' := d₀) (mul_le_cancel (d' := succ d₀) ?_)
-  refine le_of_eq_add (d := fact L * monus (succ d₀ * g (monus N (succ (succ d₀))) L) (C (succ d₀) N L)) ?_
-  ipra_lc 𝔞 (fact L) * natEq (eq_add_of_le (le_trans cl (le_mul_mono (le_refl (succ d₀)) hq))) +
-    (𝔞 d₀ + 1) * 𝔞 (fact L) * natEq (C_succ (L := L) hN) -
-    (𝔞 d₀ + 1) * 𝔞 (C (succ (succ d₀)) N L) * natEq (fact_eq hL) +
-    (𝔞 d₀ + 2) * 𝔞 (C (succ d₀) N L) * natEq (fact_eq (le_trans (le_succ_self _) hL))
+    Γ ⊢[PRAAx] le (b (succ d₀) N L) (b (succ (succ d₀)) N L) :=
+  mul_le_cancel (d' := d₀) (mul_le_cancel (d' := succ d₀)
+    (le_of_eq_add (d := fact L * monus (succ d₀ * g (monus N (succ (succ d₀))) L) (C (succ d₀) N L)) (by
+      ipra_lc 𝔞 (fact L) * natEq (eq_add_of_le (le_trans (C_le (L := L) (le_trans (le_succ_self _) hN))
+          (le_mul_mono (le_refl (succ d₀)) (quo_anti (Γ := Γ) (F := fact L) (odd_pos (two * monus N (succ (succ d₀))))
+            (le_of_eq_add (d := two) ((congrSucc (congrMul (.eqRefl two) (monus_succ_eq hN))).eqTrans (by ipra_ring))))))) +
+        (𝔞 d₀ + 1) * 𝔞 (fact L) * natEq (C_succ (L := L) hN) -
+        (𝔞 d₀ + 1) * 𝔞 (C (succ (succ d₀)) N L) * natEq (fact_eq hL) +
+        (𝔞 d₀ + 2) * 𝔞 (C (succ d₀) N L) * natEq (fact_eq (le_trans (le_succ_self _) hL)))))
 
 /-! ## The last average and the boundary term -/
 
@@ -111,26 +105,22 @@ theorem quo_one' (F : PTm n) : Γ ⊢[PRAAx] quo F (succ (two * zero)) ≐ F :=
     (le_of_eq_add (d := two * zero) (by ipra_ring))
 
 /-- `H(N) ≤ N F`: every `g_j ≤ F`. -/
-theorem H_le_N (N L : PTm n) : Γ ⊢[PRAAx] le (H N L) (N * fact L) := by
-  have bu := block_up (Γ := Γ) zero N (fact L)
-  refine le_of_eq_add (d := monus (T zero (fact L) + N * quo (fact L) (succ (two * zero))) (T (zero + N) (fact L))) ?_
-  ipra_lc natEq (eq_add_of_le bu) + natEq (congrAp2 (sumF tB) (zero_add N) (.eqRefl (fact L)) (Γ := Γ)) -
-    natEq (sum_zero (Γ := Γ) tB (fact L)) - 𝔞 N * natEq (quo_one' (Γ := Γ) (fact L))
+theorem H_le_N (N L : PTm n) : Γ ⊢[PRAAx] le (H N L) (N * fact L) :=
+  le_of_eq_add (d := monus (T zero (fact L) + N * quo (fact L) (succ (two * zero))) (T (zero + N) (fact L))) (by
+    ipra_lc natEq (eq_add_of_le (block_up (Γ := Γ) zero N (fact L))) +
+      natEq (congrAp2 (sumF tB) (zero_add N) (.eqRefl (fact L)) (Γ := Γ)) -
+      natEq (sum_zero (Γ := Γ) tB (fact L)) - 𝔞 N * natEq (quo_one' (Γ := Γ) (fact L)))
 
 /-- `N b(N − 1) ≤ F H(N)` for `N = m + 2 ≤ L`, i.e. `b_{N−1} = (H_N − 1)/(N − 1) ≤ H_N/N`. -/
 theorem last_bound {m N L : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (succ m)) (hL : Γ ⊢[PRAAx] le N L) :
-    Γ ⊢[PRAAx] le (N * b (succ m) N L) (fact L * H N L) := by
-  have hL' : Γ ⊢[PRAAx] le (succ m) L :=
-    le_trans (le_succ_self _) (le_congr hN (.eqRefl _) hL)
-  have e1 : Γ ⊢[PRAAx] monus N (succ m) ≐ succ zero :=
-    monus_of_eq (hN.eqTrans (by ipra_ring))
-  have h1 := natEq ((congrAp2 (sumF tB) e1 (.eqRefl (fact L))).eqTrans ((H_succ (Γ := Γ) zero L).eqTrans
-    ((congrAdd (sum_zero _ _) (quo_one' _)).eqTrans (zero_add _))))
-  refine mul_le_cancel (d' := m) ?_
-  refine le_of_eq_add (d := fact L * monus (N * fact L) (H N L)) ?_
-  ipra_lc 𝔞 (fact L) * natEq (eq_add_of_le (H_le_N (Γ := Γ) N L)) - 𝔞 (fact L) * 𝔞 (H N L) * natEq hN +
-    𝔞 N * 𝔞 (fact L) * h1 + 𝔞 N * 𝔞 (fact L) * natEq (C_split (Γ := Γ) (succ m) N L) +
-    𝔞 N * 𝔞 (C (succ m) N L) * natEq (fact_eq hL')
+    Γ ⊢[PRAAx] le (N * b (succ m) N L) (fact L * H N L) :=
+  mul_le_cancel (d' := m) (le_of_eq_add (d := fact L * monus (N * fact L) (H N L)) (by
+    ipra_lc 𝔞 (fact L) * natEq (eq_add_of_le (H_le_N (Γ := Γ) N L)) - 𝔞 (fact L) * 𝔞 (H N L) * natEq hN +
+      𝔞 N * 𝔞 (fact L) * natEq ((congrAp2 (sumF tB)
+        (show Γ ⊢[PRAAx] monus N (succ m) ≐ succ zero from monus_of_eq (hN.eqTrans (by ipra_ring))) (.eqRefl (fact L))).eqTrans
+        ((H_succ (Γ := Γ) zero L).eqTrans ((congrAdd (sum_zero _ _) (quo_one' _)).eqTrans (zero_add _)))) +
+      𝔞 N * 𝔞 (fact L) * natEq (C_split (Γ := Γ) (succ m) N L) +
+      𝔞 N * 𝔞 (C (succ m) N L) * natEq (fact_eq (le_trans (le_succ_self _) (le_congr hN (.eqRefl _) hL)))))
 
 /-- The weight `b(i + 1)` over `0 = i`, `1 = ⟨N, L⟩`. -/
 abbrev wB : PTm 2 := quo (fact (sndT (var 1))) (succ (var 0)) *
@@ -139,26 +129,19 @@ abbrev wB : PTm 2 := quo (fact (sndT (var 1))) (succ (var 0)) *
 theorem inst2_w (i x : PTm n) : inst2 wB i x = b (succ i) (fstT x) (sndT x) := by simp [inst2]
 
 theorem shift_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) := by
-  have e := h.shift
-  simp only [Fm.shift, subst_le] at e
-  exact e
+  simpa only [Fm.shift, Syn.shift, subst_le] using h.shift
 
 /-- The weights `b(i + 1)`, `i ≤ m`, increase for `N = m + 2 ≤ L` (`lem:average`). -/
 theorem inc_w {m L : PTm n} (hL : Γ ⊢[PRAAx] le (succ (succ m)) L) :
     Γ ⊢[PRAAx] Inc wB (succ m) (pairT (succ (succ m)) L) := by
   refine .allI (.impI ?_)
-  rw [inst2_w, inst2_w, shift_pairT]
   have es : Syn.shift (succ (succ m)) = succ (succ (Syn.shift m)) := by simp [Syn.shift]
-  have es1 : Syn.shift (succ m) = succ (Syn.shift m) := by simp [Syn.shift]
-  rw [es]
-  have h0 : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ (succ (var 0))) (succ (Syn.shift m)) := by
-    have h := (Prf.hyp0 : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-    rwa [es1] at h
+  rw [inst2_w, inst2_w, shift_pairT, es]
   have hN : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ (succ (var 0))) (succ (succ (Syn.shift m))) := le_trans h0 (le_succ_self _)
-  have hLs := (shift_le hL).wk (ψ := lt (succ (var 0)) (Syn.shift (succ m)))
-  rw [es] at hLs
+      le (succ (succ (var 0))) (succ (succ (Syn.shift m))) :=
+    le_trans (by have h := (Prf.hyp0 : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
+                 rwa [show Syn.shift (succ m) = succ (Syn.shift m) by simp [Syn.shift]] at h) (le_succ_self _)
+  have hLs := (shift_le hL).wk (ψ := lt (succ (var 0)) (Syn.shift (succ m))); rw [es] at hLs
   exact average (le_congr (.eqRefl _) (fst_pair _ _).eqSymm hN)
     (le_congr (.eqRefl _) (snd_pair _ _).eqSymm (le_trans hN hLs))
 
@@ -169,29 +152,19 @@ theorem boundary_E {m L : PTm n} (hL : Γ ⊢[PRAAx] le (succ (succ m)) L) :
         (succ (succ m) * Od wB (succ m) (pairT (succ (succ m)) L) + fact L * H (succ (succ m)) L) ⋏
       le (succ (succ m) * Od wB (succ m) (pairT (succ (succ m)) L))
         (succ (succ m) * Ev wB (succ m) (pairT (succ (succ m)) L) + fact L * H (succ (succ m)) L) := by
-  have a := alt_increasing wB (inc_w hL)
-  rw [inst2_w] at a
-  have lb := last_bound (m := m) (N := fstT (pairT (succ (succ m)) L)) (L := sndT (pairT (succ (succ m)) L))
-    (fst_pair _ _) (le_congr (fst_pair _ _).eqSymm (snd_pair _ _).eqSymm hL)
+  let P := pairT (succ (succ m)) L
+  have a := alt_increasing wB (inc_w hL); rw [inst2_w] at a
+  have lb := last_bound (m := m) (N := fstT P) (L := sndT P) (fst_pair _ _) (le_congr (fst_pair _ _).eqSymm (snd_pair _ _).eqSymm hL)
   have efh := natEq (congrMul (congrAp2 factF (snd_pair (Γ := Γ) (succ (succ m)) L) (.eqRefl zero))
-    (congrAp2 (sumF tB) (fst_pair (Γ := Γ) (succ (succ m)) L)
-      (congrAp2 factF (snd_pair (Γ := Γ) (succ (succ m)) L) (.eqRefl zero))))
-  have j1 := natEq (eq_add_of_le (Prf.andE₁ a)); have j2 := natEq (eq_add_of_le (Prf.andE₂ a))
-  refine .andI (le_of_eq_add (d := succ (succ m) * monus (Od wB (succ m) (pairT (succ (succ m)) L) +
-      b (succ m) (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L)))
-      (Ev wB (succ m) (pairT (succ (succ m)) L)) +
-    monus (fact (sndT (pairT (succ (succ m)) L)) * H (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L)))
-      (fstT (pairT (succ (succ m)) L) * b (succ m) (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L))))
-    ?_)
-    (le_of_eq_add (d := succ (succ m) * monus (Ev wB (succ m) (pairT (succ (succ m)) L) +
-      b (succ m) (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L)))
-      (Od wB (succ m) (pairT (succ (succ m)) L)) +
-    monus (fact (sndT (pairT (succ (succ m)) L)) * H (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L)))
-      (fstT (pairT (succ (succ m)) L) * b (succ m) (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L))))
-    ?_)
-  · ipra_lc (𝔞 m + 2) * j1 + natEq (eq_add_of_le lb) - efh +
-      𝔞 (quo (fact (sndT (pairT (succ (succ m)) L))) (succ m)) * 𝔞 (C (succ m) (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L))) * natEq (fst_pair (Γ := Γ) (succ (succ m)) L)
-  · ipra_lc (𝔞 m + 2) * j2 + natEq (eq_add_of_le lb) - efh +
-      𝔞 (quo (fact (sndT (pairT (succ (succ m)) L))) (succ m)) * 𝔞 (C (succ m) (fstT (pairT (succ (succ m)) L)) (sndT (pairT (succ (succ m)) L))) * natEq (fst_pair (Γ := Γ) (succ (succ m)) L)
+    (congrAp2 (sumF tB) (fst_pair (Γ := Γ) (succ (succ m)) L) (congrAp2 factF (snd_pair (Γ := Γ) (succ (succ m)) L) (.eqRefl zero))))
+  exact .andI
+    (le_of_eq_add (d := succ (succ m) * monus (Od wB (succ m) P + b (succ m) (fstT P) (sndT P)) (Ev wB (succ m) P) +
+      monus (fact (sndT P) * H (fstT P) (sndT P)) (fstT P * b (succ m) (fstT P) (sndT P))) (by
+      ipra_lc (𝔞 m + 2) * natEq (eq_add_of_le a.andE₁) + natEq (eq_add_of_le lb) - efh +
+        𝔞 (quo (fact (sndT P)) (succ m)) * 𝔞 (C (succ m) (fstT P) (sndT P)) * natEq (fst_pair (Γ := Γ) (succ (succ m)) L)))
+    (le_of_eq_add (d := succ (succ m) * monus (Ev wB (succ m) P + b (succ m) (fstT P) (sndT P)) (Od wB (succ m) P) +
+      monus (fact (sndT P) * H (fstT P) (sndT P)) (fstT P * b (succ m) (fstT P) (sndT P))) (by
+      ipra_lc (𝔞 m + 2) * natEq (eq_add_of_le a.andE₂) + natEq (eq_add_of_le lb) - efh +
+        𝔞 (quo (fact (sndT P)) (succ m)) * 𝔞 (C (succ m) (fstT P) (sndT P)) * natEq (fst_pair (Γ := Γ) (succ (succ m)) L)))
 
 end LeanProofs.IPRA.Analysis.BaselAverages
