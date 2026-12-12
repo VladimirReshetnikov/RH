@@ -10,7 +10,7 @@ uses the source and the preprint. We have not run the external comparator.
 
 **Recommendation.** Retain the determinant proof as the main route. Test
 Gaussian smoothing at the existing finite root cut as a separate route.
-Three finite steps of that experiment are checked below. The main
+The finite calculations below identify what can be reused. The main
 question is whether the prime excess can be detected before the
 errors in the approximations become too large.
 
@@ -41,7 +41,7 @@ zero to it requires a separate argument. In particular, the paper's use of a gen
 with real part below one cannot be deduced solely from a failed cut,
 whose rectangle extends rightward to two.
 
-## Three finite simplifications
+## Finite simplifications
 
 ### An explicit Gaussian parameter
 
@@ -134,18 +134,18 @@ ordinate of the crossed entry. Write $f_i$ for the rates above.
 For a list indexed by $0\le i\le k$, on a common grid with
 $0\le\beta_i\le2$ and $\gamma_i$ the absolute ordinate, [select](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianSelect.lean)
 
-$
+$$
 \star \in \operatorname{argmax}_i
 \left(f_i(1)+\frac{\beta_i^2}{2C}\right),
 \qquad w_0=1+\frac{\beta_{\star}}{C}.
-$
+$$
 
 Completing the square gives
 
-$
+$$
 d_i=2C\big(f_{\star}(w_0)-f_i(w_0)\big)
 \ \ge\ (\beta_{\star}-\beta_i)^2 .
-$
+$$
 
 The [computed loss](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakLoss.lean) is exactly the integer $D^2d_i$.
 For any positive inverse radius $r$, take
@@ -160,9 +160,9 @@ For a nondecreasing schedule of positive integers
 $r_0,\ldots,r_{k+1}$, [cluster_at](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianCluster.lean) constructs one
 $j\le k$ such that, for every $i$,
 
-$
+$$
 d_i r_j^2\ge1\quad\text{or}\quad d_i r_{j+1}^2<1 .
-$
+$$
 
 Indeed the threshold test for each point changes at most once.
 The winner's test never changes. [Finite counting](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianAnnulus.lean)
@@ -184,9 +184,9 @@ throughout the **same** window, with $w\le2$.
   $\phi_i(w)=\gamma_i(w+(\beta_i-1)/C)$, the
   [imaginary exponent per unit log scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakPhase.lean) satisfies
 
-$
+$$
 |\phi_i(w)-\phi_{\star}(w)|\le\frac{2C+H_{\star}+3}{Cm}.
-$
+$$
 
 The order of choices matters. After fixing $r_j$, choose a target
 log scale $L_j$ large enough for the distant terms to decay. Then
@@ -201,12 +201,146 @@ This proves a finite alternative to isolating every pair of
 approximations. To use it in the explicit formula, we need a uniform
 bound on the number of relevant entries, a link from the computed
 list to the zero contributions with multiplicities, and errors small
-enough at the selected scale. We also need a lower bound on the
-interval transform, its variation across the group, control of
-the summed tail, and intervals where the common oscillation has
-the required sign. The peak can shift the center of the dilation
+enough at the selected scale. The next two calculations address
+the interval transform and common phase. The summed tail still
+requires a bound. The peak can shift the center of the dilation
 window. Its location and width must fit the truncation and dilation
 bounds in the prime argument.
+
+### Two candidate periods suffice for a quantitative interval bound
+
+The [Gaussian weight](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1874-L1934)
+includes the interval transform
+
+$$
+F_b(z)=\int_0^b e^{zv}\,dv,\qquad z=\beta-1+i\gamma.
+$$
+
+For exact zeros in the open strip its nonvanishing is enough
+asymptotically. For finite approximations we want an explicit
+lower bound even at $\beta=1$. Fix any two sufficiently large
+primes $p<q$ allowed by the rest of the construction. Choose an
+fresh integer $H\ge1$ bounding the peak's absolute ordinate and put
+$n=Hq$ and $U=q^n$. These choices can precede the choice of grid.
+
+**Checked integer step.** The iPRA theorem
+[nearby](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerNearby.lean)
+computes $1\le a\le n$ and $0\le b'\le n$ with $x=p^a\ne y=q^{b'}$
+and $Hx<(H+1)y$, $Hy<(H+1)x$. For $0\le i\le n$ compute
+[the exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerScale.lean)
+$j_i$ with $1\le p^i/q^{j_i}<q$. Two indices have the
+[same integer part](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerColors.lean)
+after multiplication by $H$. Since the ratios are at least one,
+the [strict relative bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerBins.lean)
+survive [cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerCancel.lean)
+of the common powers. Distinctness follows from
+[uniqueness of prime powers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerGap.lean).
+
+**Analytic consequence, still to formalize in iPRA.** Uniformly
+for $|\operatorname{Re} z|\le1$ and $|\operatorname{Im}z|\le H$,
+
+$$
+\max\bigl(|F_{\log p}(z)|,|F_{\log q}(z)|\bigr)
+\ \ge\ \eta=\frac{1}{4nU^2}.
+$$
+
+Indeed write $A=\log x$, $B=\log y$ and $\sigma=\operatorname{Re} z$.
+The endpoints have distance $\Delta$ with $1/U\le\Delta<1/H$.
+The lower bound follows by integrating $1/t$ between distinct
+integers at most $U$. Over the short interval from the smaller
+logarithm to the larger one, the argument of the integrand varies
+by at most one radian. Rotate by the negative initial phase
+and take real parts. This gives
+
+$$
+|F_A(z)-F_B(z)|\ge \tfrac12\Delta\min(1,U^\sigma).
+$$
+
+On the other hand, split $[0,A]$ into $a$ translates of $[0,\log p]$
+and do the same for $B$ with $\log q$. The triangle inequality
+bounds the same difference by $2n\max(1,U^\sigma)$ times the
+larger of the two transforms. The ratio of the minimum to the
+maximum is $U^{-|\sigma|}\ge1/U$, proving the claim.
+
+Choose the better period **once at the peak**. For two points
+in the stated strip, integrating the derivative along the segment
+between them gives
+
+$$
+|F_b(z)-F_b(z')|\le \tfrac12 q(\log q)^2 |z-z'|.
+$$
+
+Use the folded ordinates in the preceding cluster estimate.
+Within the close group $|z_i-z_\star|\le2/m$, so
+$m\ge32nU^2 q^3$ makes the variation at most $\eta/8$.
+Also choose $m$ so that the relative phase drift at log scale
+$L_j$ is at most $1/8$. After applying the phases, each complex
+coefficient then differs from the peak coefficient by at most
+one quarter of the peak modulus. Wherever the signed real part of
+the peak is at least three quarters of its modulus, each such
+term therefore contributes at least $\eta/2$ before multiplication
+by its positive exponential weight. This calculation concerns
+the interval and phase factors only.
+
+This choice bounds the interval factor without a lower bound
+on $|1-\beta|$ or a spacing assumption on the zeros. Both primes
+must be admissible for the subsequent arithmetic argument.
+The bound can be very small. We still have to fit the increased
+precision into the schedule and find enough dilations with the
+required common phase.
+
+### Keeping the common oscillation away from zero frequency
+
+For ordinary RH there is an elementary finite estimate that
+complements the period choice. The [peak comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerPeak.lean)
+proves $\beta_\star>1/2$ from the same crossed entry and bound
+on its ordinate as above. If $|\gamma_\star|\le1/16$, it gives
+$64|s-1|^2\le65\beta_\star^2$ for $s=\beta_\star+i\gamma_\star$.
+
+Here is a sufficient way to exclude that case. For an integer
+$N\ge2$ and $1/2<\beta=\operatorname{Re}s\le2$, use the finite sum
+
+$$
+P_N(s)=(s-1)\sum_{k=1}^N k^{-s}+N^{1-s}.
+$$
+
+Partial summation gives
+
+$$
+P_N(s)/s=1-(s-1)\int_1^N \{t\}\,t^{-1-s}\,dt .
+$$
+
+Bounding the fractional part by one loses a useful margin.
+On $[1,3/2]$ it is at most $1/2$, and $t^{-1-\beta}\ge8/27$.
+This saves at least $2/27$ in the integral bound. Hence
+
+$$
+|1-P_N(s)/s|\le |s-1|\left(1/\beta-2/27\right)
+\le \frac{26|s-1|}{27\beta}.
+$$
+
+The [rational implication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerFloor.lean)
+is checked in iPRA. Given a rational error bound $E/Z$ satisfying
+the squared upper estimate, it is at most $39/40$ at low height.
+A rational upper bound $W/B$ on $|P_N(s)|$ satisfying
+$\beta\le\beta E/Z+W/B$ must therefore be at least $1/80$.
+The partial summation estimate and the comparison between the
+actual Taylor report and this finite sum still need proofs in iPRA.
+The certificate allows rounding slack because
+$1/\beta-2/27<26/(27\beta)$ for $\beta>1/2$.
+
+If that comparison gives $W/B<1/80$, then
+$1/16<|\gamma_\star|\le H$. In a log dilation window of length
+$L$, the signed peak phase varies linearly with slope of magnitude
+$|\gamma_\star|$. Keep the full phase intervals
+$[2\pi k-1/2,2\pi k+1/2]$ inside the window. The cosine exceeds
+$3/4$ on them. Their log lengths are between $1/H$ and $16$,
+and their gaps are between $(2\pi-1)/H$ and $16(2\pi-1)$.
+There are at least $L/(32\pi)-2$ such intervals. This gives
+the component count required for the dilation band when the
+available window has length comparable to the log scale and
+the height bound is fixed. One must still implement the phase
+selection with finite precision and verify that the window fits.
 
 ### Separate all the prime samples at once
 
