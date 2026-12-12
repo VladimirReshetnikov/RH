@@ -5273,35 +5273,52 @@ smoothed prime remainders, with opposite signs collected in
 [`T` and `W`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean).
 A direct proof of the scalar inequalities would settle this milestone.
 
-For the corrected determinant approach, start with
-[`OrdinaryInvolutionBounded.rh_of_generators`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeneratorEndpoint.lean).
-**Both witnesses remain open.** Each `GeneratorWitness` consists of
-a finite plan and a derivation of [its requirements](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorComparison.lean)
-under the actual cofinal guard. The two plans may use different
-generators, scales and local bases. The guard supplies both sources
-and the cutoff. Here is what to prove for each plan.
+The current determinant route is
+[`OrdinaryInvolutionBounded.rh_of_levels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLevelEndpoint.lean).
+**Both witnesses remain open.** At each input a `LevelWitness` gives a
+finite program and an iPRA derivation of `LevelProgram.tests` under the
+guard for that input. The programs may use different scales and bases.
+The [guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean)
+supplies both sources and enough room to select a prime before the later
+precision choices. Here is what each derivation must establish.
 
-1. Choose a positive logarithm scale and an exceptional prime at least
-   as large as the far cutoff. The other six source bounds follow from
-   the guard and scale.
-2. Verify [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
-   for the actual translation matrices. Construct the stable compression
-   and two projections. Bound the characters and the energy lost at
-   each prime, the Gram deviation before projection and the second moment.
-3. At the rank selected from these columns, give the [trace observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorProducer.lean)
-   for one generator. These include separated labels, sufficiently
-   accurate samples and the bounds on the reference rows. The estimate
-   uses a single grid for the Gram, gamma and volume factors.
-4. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
-   for multiplication by the corrected element. For that same matrix,
-   verify the [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
-   at every prime below the computed limit. The power trace matrix
-   and the corrected multiplication matrix have distinct rank tests.
-5. Prove positivity of the exponent and denominator. Show that the
-   norm estimates fit the proposed rates and that the [gain covers
-   the losses and corrections](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedHeight.lean)
+1. Supply a positive logarithm scale, the two level actions and the
+   retained rows. Verify [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+   for the actual matrices. Construct the stable compression and both
+   projections. Bound the character and energy lost at each prime, the
+   Gram deviation before projection and the second moment.
+2. At the rank selected from those columns, provide the
+   [readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean)
+   for one generator. These include separated labels, accurate traces,
+   the rational filling matrix, both sets of source rows and bounds for
+   the gamma and volume factors. The common precision is computed.
+3. Give a positive exponent and denominator. Prove
+   [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
+   for multiplication by the corrected element. Verify the
+   [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
+   for this same matrix at every prime below the computed limit.
+   The power trace matrix and the corrected multiplication matrix have
+   distinct rank tests.
+4. Prove [`RateProgram.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRateEndpoint.lean).
+   Verify the budget constraints and the charges for index, gamma and
+   volume at the chosen mesh and horizon. Show that the signed gain
+   covers the total, including the extra numerator unit for rounding,
    at the computed target.
 
+The [exceptional prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevel.lean)
+is computed from a normalized discriminant input. The prime and its
+window bounds no longer require separate proofs from the caller.
+Normalization preserves every positive input in range. An application
+using the discriminant of a specific field must still justify that choice.
+The [rates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateBudget.lean)
+use a denominator refined by `6(u+1)` for `u` auxiliary columns. This
+pays for the strict margins in all four bounds. The
+[precision choices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSchedule.lean)
+cover the numerical approximations. The actual estimates and final
+balance above remain to be proved.
+
+The [generator criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeneratorEndpoint.lean)
+also remains available with explicit prime and precision data.
 The valuation, residue and column criteria below give alternative
 ways of reaching the same scalar estimate. One successful route for
 each input suffices.
