@@ -83,10 +83,10 @@ theorem coefficient_nondivisor (side : Bool) (P d : PTm n) (hd : Γ ⊢[PRAAx] n
   have zeroMask := (congrMul (.eqRefl (LeanProofs.IPRA.Signum.sg d)) (eqb_of_ne hd)).eqTrans (mul_zero _)
   exact (congrMul zeroMask (.eqRefl _)).eqTrans (zero_mul _)
 
-private theorem column_error (side : Bool) (P k d t : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] distanceBounded (column (matrix (mobius side)) d P (data (phase P t) P k))
+private theorem column_error (side : Bool) (p P k d t : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (late : Γ ⊢[PRAAx] le (phase P t) p) :
+    Γ ⊢[PRAAx] distanceBounded (column (matrix (mobius side)) d P (data p P k))
       (naturalPoint (contribution side P k d)) (charge P) (unit (errorBits P t)) := by
-  let p := phase P t
   let s := errorBits P t
   let f := mobius side
   let F := quo P d
@@ -115,7 +115,7 @@ private theorem column_error (side : Bool) (P k d t : PTm n) (hP : Γ ⊢[PRAAx]
       have he : Ω ⊢[PRAAx] rem P d ≐ zero := Prf.hyp0
       have fits := fitting_divisor P d hP.wk.wk hd.wk he
       have separation := (paid F P t fits.andE₂.andE₁).andE₁
-      have cycle := comparison p P F d k s fits.andE₁ hd.wk fits.andE₂.andE₂ separation (le_refl _)
+      have cycle := comparison p P F d k s fits.andE₁ hd.wk fits.andE₂.andE₂ separation late.wk.wk
       have coeff := bounded_radius_mono_one (coefficient_cap (Γ := Ω) side P d)
         (GaussianNamedNaturalScale.natural_point_bound w)
       have action := distance_mul_left_one hu.wk.wk coeff cycle
@@ -127,46 +127,53 @@ private theorem column_error (side : Bool) (P k d t : PTm n) (hP : Γ ⊢[PRAAx]
         exact distance_congr (.eqRefl _) (.eqRefl _) (one_mul _) (.eqRefl _) scaled)
     · exact vanish (coefficient_nondivisor side P d Prf.hyp0)
 
-private theorem part_error (side : Bool) (P k t : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] distanceBounded (columnFirst (matrix (mobius side)) P (succ P) (data (phase P t) P k))
+private theorem part_error (side : Bool) (p P k t : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (late : Γ ⊢[PRAAx] le (phase P t) p) :
+    Γ ⊢[PRAAx] distanceBounded (columnFirst (matrix (mobius side)) P (succ P) (data p P k))
       (naturalPoint (part side P k)) (succ P*charge P) (unit (errorBits P t)) := by
-  let p := phase P t
   let s := errorBits P t
   let C := charge P
   let x := pairT P k
   let basis := partBody side
   have values := SpreadClassMass.count (Γ := Γ) basis (succ P) x
   refine distance_congr (.eqRefl _) values (.eqRefl _) (.eqRefl _) ?_
-  ipra_qsum_dist C (unit s) [_hi] with [hP] using [p,s,C,x,basis,subst_data,one,TerminalVacuumRamanujanSchedule.subst_phase,
+  ipra_qsum_dist C (unit s) [_hi] with [hP,late] using [s,C,x,basis,subst_data,one,TerminalVacuumRamanujanSchedule.subst_phase,
     TerminalVacuumRamanujanSchedule.subst_errorBits,TerminalVacuumRamanujanSchedule.subst_charge,
     GaussianCoefficientNameBounds.subst_unit]
   let S (v : PTm n) := Syn.shift v
   let d : PTm (n+1) := var 0
   let Δ := lt d (succ (S P)) :: Γ.map Fm.shift
-  have row := column_error side (S P) (S k) d (S t) hP
+  have row := column_error side (S p) (S P) (S k) d (S t) hP late
   have equal : Δ ⊢[PRAAx] inst2 (SpreadClassMass.lift basis) d (pairT (S P) (S k)) ≐
       naturalPoint (contribution side (S P) (S k) d) := by
     rw [SpreadClassMass.lift_at]
     ipra_congr (naturalPoint (var 0) : PTm 1) with [part_at side (S P) (S k) d] using [subst_naturalPoint]
   exact distance_congr (.eqRefl _) equal.eqSymm (.eqRefl _) (.eqRefl _) row
 
-/-- At the computed common phase precision the sampled cyclotomic
-trace is within 2^-t of the signed integer Möbius divisor sum. -/
-theorem observed (P k t : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] distanceBounded (trace (phase P t) P k)
+/-- At any sufficiently late phase precision the sampled trace is
+within 2^-t of the signed integer Möbius divisor sum. -/
+theorem observed_at (p P k t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+    (late : Γ ⊢[PRAAx] le (phase P t) p) :
+    Γ ⊢[PRAAx] distanceBounded (trace p P k)
       (qsub (naturalPoint (part true P k)) (naturalPoint (part false P k))) one (unit t) := by
   let s := errorBits P t
   let E := succ P*charge P
   have hU := unit_positive (Γ := Γ) s
-  have plus := part_error true P k t hP
-  have minus := part_error false P k t hP
+  have plus := part_error true p P k t hP late
+  have minus := part_error false p P k t hP late
   have both := distance_difference_same _ _ _ _ E E (unit s) hU plus minus
-  have value := divisor_expansion (phase P t) P k hP
+  have value := divisor_expansion p P k hP
   have comparison := distance_congr value.eqSymm (.eqRefl _) (.eqRefl (E+E)) (.eqRefl _) both
   have pay : Γ ⊢[PRAAx] le ((E+E)*unit t) (one*unit s) :=
     le_congr (by dsimp only [E]; ipra_ring) (one_mul _).eqSymm ((paid P P t (le_refl P)).andE₂)
   exact distance_radius_mono _ _ _ _ _ _ hU (unit_positive t) pay comparison
 
-#print axioms observed
+/-- Specialize the sampled trace estimate to its computed phase clock. -/
+theorem observed (P k t : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
+    Γ ⊢[PRAAx] distanceBounded (trace (phase P t) P k)
+      (qsub (naturalPoint (part true P k)) (naturalPoint (part false P k))) one (unit t) :=
+  observed_at (phase P t) P k t hP (le_refl _)
+
+#print axioms observed_at
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumRamanujanTrace
