@@ -28,7 +28,14 @@ local notation "C" => pw (num 3) (num 8)
 def head (E : PTm n) := succ (succ ((num 36*C)*E))
 def bits (E : PTm n) := binaryLength (head E*rowBudget*E)
 
-private theorem head_tail (p q N c d K E : PTm n) (a b : ZT n)
+theorem head_mono (E F : PTm n) (h : Γ ⊢[PRAAx] le E F) :
+    Γ ⊢[PRAAx] le (head E) (head F) := by
+  unfold head
+  ipra_le 36*Groth.ι (Q.mk Γ (C))*sl h
+
+/-- Cutting a paid window back to the common head has error at most one
+reciprocal accuracy unit. -/
+theorem head_tail (p q N c d K E : PTm n) (a b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one d) (hc : Γ ⊢[PRAAx] le d c)
     (hE : Γ ⊢[PRAAx] le one E) (hK : Γ ⊢[PRAAx] le (head E) K)
     (hour : Γ ⊢[PRAAx] le (two*c*(K*K)) (unit q)) :
