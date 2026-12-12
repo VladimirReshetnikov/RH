@@ -4458,9 +4458,24 @@ the two scalar inequalities. A direct proof of the inequalities would suffice as
 | Construct two compatible polynomial tables and a monic polynomial `F`. Verify the inverses of `X F′` and the reduced determinant modulo `F`. Bound the selected and auxiliary columns at the computed allowance. | [The polynomial pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossPair.lean) gives the determinant matrix and exact entries at the solver samples. [The selected allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossAllowance.lean) is maximal for the given auxiliary exponent. [Coefficient bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossCoefficient.lean) or [power reductions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossReduced.lean) suffice for the row checks. |
 | Supply compatible prime weights and [local lattices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean). For each active prime prove full rank of the change of basis, the intertwining equation and integrality of the transformed matrix. | The local tests give the signed valuation bounds. [The ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainCeiling.lean) puts those bounds and the determinant estimate on the same scale. |
 
-There is also a sufficient [strict remainder test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossStrict.lean)
-for the determinant bound. It adapts the solver precision after the polynomial
-reductions. This is an alternative to the fixed sample inspections in `checks`.
+**Coefficient criterion.** [`rh_of_coefficients`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionCoefficientEndpoint.lean)
+uses two [coefficient comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCoefficientComparison.lean).
+They keep the full action tests and use the same polynomial pair at every place.
+They replace the sampled row proofs and supplied lattices with the following
+sufficient tests.
+
+* At infinity, bound the coefficients of the remainders of positive powers of
+  the entries modulo `F`. The [strict remainder test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossStrict.lean)
+  pays for root approximation by adapting the solver precision. The two groups
+  of columns must still meet their price inequalities.
+* At every active prime `p`, the [power-basis criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalBasis.lean)
+  requires integral coefficients of `F`. For a nonnegative signed cap `e`,
+  integrality of the reduced determinant `G` suffices. For either sign,
+  it suffices to verify integrality of the coefficients of
+  [`p^e G^S mod F`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalRemainder.lean) at the chosen power `S`.
+  Primes at which this basis fails may require the more general lattice argument.
+
+Neither of the two coefficient witnesses has been constructed.
 
 The main construction problem is simultaneous. The selected rank fixes the column split
 and the multiplicity of the prime gains. The same determinant must satisfy both the
@@ -4506,6 +4521,12 @@ are sums of squared absolute values of entries.
 2. The [discarded part](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadGramPythagoras.lean) `Y − R*R Y` has squared norm at most `d w`.
 3. For `G` translates `Y_g`, the [reference moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedPayment.lean) satisfies
    `L ∑_g ‖Y*Y_g‖² ≤ G d² A (A+1) H²`.
+
+For a projection obtained from two level primes,
+[`SpreadInducedRequest.of_levels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadOriginalLevels.lean) bounds the second
+item by the two separate losses. For each factor give a Hermitian approximation
+to the discarded Gram matrix, bound its trace and control the squared norm of
+the normalized difference.
 
 **Reading the prime contributions.** For the original arithmetic source,
 [the class-one balance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassNumerator.lean) uses the near and far
