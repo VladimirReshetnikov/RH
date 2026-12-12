@@ -5970,9 +5970,10 @@ determinant argument.
   and the [totient bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTotient.lean).
   The [selected field](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSelection.lean) uses
   the [maximal-order word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean) as its generator.
-  Prove the irreducibility search succeeds and apply the
-  [fixed-point test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PrimeField.lean) to the coefficients of
-  the conjugate product to obtain descent. The connection to
+  [Descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldDescent.lean) gives the
+  coefficient word by applying the [fixed-point test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PrimeField.lean)
+  to each digit of the conjugate product. Prove the
+  irreducibility search succeeds. The connection to
   primitive types, retained dimension,
   choice of seeds, numerical thresholds and split and rescaling of
   the original reduction remain open.
@@ -6038,7 +6039,13 @@ determinant argument.
   rank. [Triangular factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFactorCertificate.lean)
   supply the certificates for the successive basis products.
   A [decodable subfamily](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSampleDimension.lean)
-  suffices for the weighted lower count. Construct the integral
+  suffices for the weighted lower count. The
+  [centered box](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDimension.lean)
+  provides such a family by filtering on the quadratic trace
+  equations. For integral data, [one modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxModulus.lean)
+  suffices to detect every equation. The [weighted counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborModularMass.lean)
+  agree exactly, leaving a lower density bound for simultaneous
+  congruences. Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
@@ -6099,10 +6106,16 @@ determinant argument.
   keeps the matching mode and bounds every other frequency by
   additive cancellation. [Summing the signed trace numerators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanSynthesis.lean)
   approximates the original polynomial times the conductor at
-  each primitive phase. We still need monic reduction, exact
-  coefficient recovery, integral trace data for the chosen
-  representatives, the torsion values, embedding bounds and
-  a common generator.
+  each primitive phase. A [monic reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanMonic.lean)
+  and [Cramer's rule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanCramer.lean)
+  give arbitrarily small errors for each fixed coefficient.
+  Hence [exact recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanCoefficientRecovery.lean)
+  holds when the coefficient length equals the cyclotomic degree
+  and the conductor is at least two. Integral shifted moments
+  [clear the coefficient denominators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDenominators.lean)
+  with a single factor of the conductor. Prove those moment tests
+  and the integral quadratic traces for the chosen representatives.
+  We also need the torsion values, embedding bounds and a common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -6158,9 +6171,11 @@ determinant argument.
   signed floor of the projected column target, so the diagram
   cancels from the other rate comparison. For `x≥2` and
   `m²≤4x`, the [rounding bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchMargin.lean)
-  is `J x^6`. The actual matrices, growth, sampling errors,
-  arithmetic class estimates and signed branch margin are
-  required inputs. Apply the rate at all the selected labels.
+  is `J x^6`. The [computed allowances](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
+  cover this margin. The [uniform lift comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
+  uses both families of local observations, one for the original
+  and one for the conjugate data. Supply the actual matrices,
+  growth, sampling errors and arithmetic class estimates.
 * **Finite primes.** [The Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean)
   recovers sorted valuations from local partial product data aligned
   with the final polynomial. A separate [local basis test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalConjugation.lean)
