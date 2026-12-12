@@ -32,13 +32,13 @@ open TerminalVacuumCyclotomicResidualClock (clock reserve factorDenominator prod
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_factorDenominator {m : ℕ} (σ : Fin n → PTm m) (P : PTm n) :
+theorem subst_factorDenominator {m : ℕ} (σ : Fin n → PTm m) (P : PTm n) :
     Syn.subst σ (factorDenominator P) = factorDenominator (Syn.subst σ P) := by
   simp only [factorDenominator,TerminalVacuumCyclotomicSeparation.denominator,separationDenominator,
     CharacterRootQuarterSeparation.halfTurnDenominator,CharacterRootQuarterFactors.separationFactor,
     pw,subst_ap2,PTm.subst_mul,subst_uniformCap,two,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
-private theorem subst_clock {m : ℕ} (σ : Fin n → PTm m) (P t : PTm n) :
+theorem subst_clock {m : ℕ} (σ : Fin n → PTm m) (P t : PTm n) :
     Syn.subst σ (clock P t) = clock (Syn.subst σ P) (Syn.subst σ t) := by
   simp only [clock,TerminalVacuumCyclotomicSeparation.clock,TerminalVacuumCyclotomicPowers.subst_clock,
     TerminalVacuumCyclotomicSeparation.precision,TerminalVacuumCyclotomicSeparation.denominator,
