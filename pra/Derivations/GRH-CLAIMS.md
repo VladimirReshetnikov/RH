@@ -7457,8 +7457,9 @@ determinant argument.
   the last power. [Commutation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCommuting.lean)
   preserves the earlier integral actions. The [prime binder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimes.lean)
   uses the resulting maps for the scaled Gram determinant and
-  both cofactors. Prove the three integral recurrences on their
-  respective starting bases, construct the frames and verify the
+  both cofactors. [Right multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeTransfer.lean)
+  transports the three integral recurrences to each starting
+  basis. Prove them on the identity, construct the frames and verify the
   polynomial identities and the loss estimates.
 
 These are steps toward the comparison below. The direct scalar
