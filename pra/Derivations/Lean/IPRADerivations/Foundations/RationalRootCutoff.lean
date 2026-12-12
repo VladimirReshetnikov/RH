@@ -76,4 +76,32 @@ theorem round_up_factor_two (U V E : PTm n)
     exact le_trans (le_congr (.eqRefl _) expanded (mul_le_mul_left V (pw_le_pw E twice)))
       (mul_le_mul_left (pw two E) (le_of_lt below))
 
+/-- The greatest integer whose E-th power is at most U/V. Searching
+at succ U includes the exact boundary when U/V is a perfect power. -/
+def roundDown (U V E : PTm n) := offset (succ U) V E
+
+ipra_subst roundDown [offset,mu,pack]
+
+theorem round_down_bounds (U V E : PTm n) (hV : Γ ⊢[PRAAx] le one V)
+    (hE : Γ ⊢[PRAAx] le one E) :
+    let j := roundDown U V E
+    Γ ⊢[PRAAx] le (V*pw j E) U ⋏ lt U (V*pw (succ j) E) := by
+  intro j
+  refine .andI ?_ (round_up_lower (succ U) V E hV hE)
+  refine .orE (zero_or_succ j) ?_ ?_
+  · have hz : (j ≐ zero)::Γ ⊢[PRAAx] j ≐ zero := .hyp0
+    have p := (congrAp2 powF (Common.pos_of_one_le hE.wk) hz).eqTrans
+      ((pw_succ _ _).eqTrans (mul_zero _))
+    exact le_congr ((congrMul (.eqRefl V) p).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+  let Δ := (j ≐ succ (pred j))::Γ
+  have hj : Δ ⊢[PRAAx] j ≐ succ (pred j) := .hyp0
+  have earlier := search_minimal (f := test) (N := succ (succ U)) (x := pack (succ U) V E)
+    (Common.pred_lt hj)
+  refine .orE (lt_or_le U (V*pw j E)) ?_ .hyp0
+  have read := (test_at (Γ := lt U (V*pw j E)::Δ) (pred j) (succ U) V E).eqTrans
+    (congrMonus (.eqRefl _) (congrMul (.eqRefl _) (congrAp2 powF (.eqRefl _) hj.wk.eqSymm)))
+  exact .botE _ (.impE earlier.wk (read.eqTrans Prf.hyp0))
+
+#print axioms round_down_bounds
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelRationalCutoff
