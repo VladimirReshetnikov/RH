@@ -76,18 +76,25 @@ theorem row_at_hit (target weight : PTm 2) (i j C x A : PTm n)
 
 /-- Allocated charges sum to at most the available weight. This
 uses one finite Fubini exchange, allowing repeated target primes. -/
+theorem paid_params (cost target weight : PTm 2) (P C x y : PTm n)
+    (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift P) ⟶
+      le (inst2 cost (var 0) (Syn.shift x))
+        (inst2 (oB (allocation target weight)) (var 0) (Syn.shift (pairT C y))))) :
+    Γ ⊢[PRAAx] le (ap2 (sumF cost) P x) (ap2 (sumF weight) C y) := by
+  refine le_trans (sum_le_params cost _ x (pairT C y) P rows) ?_
+  refine le_congr (fubini (allocation target weight) P C y).eqSymm (.eqRefl _)
+    (sum_le_params _ weight (pairT P y) y C ?_)
+  ipra_enter [inside]
+  exact column target weight (Syn.shift P) (var 0) (Syn.shift y)
+
 theorem paid (cost target weight : PTm 2) (P C x : PTm n)
     (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift P) ⟶
       le (inst2 cost (var 0) (Syn.shift x))
         (inst2 (oB (allocation target weight)) (var 0) (Syn.shift (pairT C x))))) :
-    Γ ⊢[PRAAx] le (ap2 (sumF cost) P x) (ap2 (sumF weight) C x) := by
-  refine le_trans (sum_le_params cost _ x (pairT C x) P rows) ?_
-  refine le_congr (fubini (allocation target weight) P C x).eqSymm (.eqRefl _)
-    (sum_le_params _ weight (pairT P x) x C ?_)
-  ipra_enter [inside]
-  exact column target weight (Syn.shift P) (var 0) (Syn.shift x)
+    Γ ⊢[PRAAx] le (ap2 (sumF cost) P x) (ap2 (sumF weight) C x) :=
+  paid_params cost target weight P C x x rows
 
 #print axioms row_at_hit
-#print axioms paid
+#print axioms paid_params
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalPrimeLossFiniteSum
