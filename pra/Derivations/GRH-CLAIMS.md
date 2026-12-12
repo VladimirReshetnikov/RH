@@ -4198,6 +4198,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadTranslatedTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedTable.lean) | Read one raw translated block from the signed coordinates using a common denominator. |
 | [`GRH/Completion/SpreadTranslatedGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedGram.lean) | Read a cross Gram entry of two translated blocks at the squared common scale. |
 | [`GRH/Completion/SpreadTranslatedNorm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedNorm.lean) | Transfer a rational squared norm comparison to the signed Gram energy. |
+| [`GRH/Completion/SpreadTranslatedReference`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedReference.lean) | Compute the reference table at the identity translate with empty history. |
+| [`GRH/Completion/SpreadTranslatedCovariance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedCovariance.lean) | Transfer invariance of cross Gram magnitudes to the integer covariance estimate. |
 | [`GRH/Completion/SpreadMatrixTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMatrixTrace.lean) | Exchange the factors under the trace for rectangular Gaussian matrices. |
 | [`GRH/Completion/SpreadMatrixEquality`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMatrixEquality.lean) | Transport entrywise equality on a bounded rectangle through products, adjoints and traces. |
 | [`GRH/Completion/SpreadProjectionPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionPairing.lean) | Identify the four Frobenius pairings of P Y and Y Q given P Y Q = Y Q. |
