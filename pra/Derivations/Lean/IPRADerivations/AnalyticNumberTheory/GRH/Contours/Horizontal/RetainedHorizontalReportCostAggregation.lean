@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReportCellTransport
 import IPRADerivations.Core.BlockRepeat
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostFold
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Aggregate the literal horizontal cost over the report's real-coordinate blocks. -/
 
@@ -76,21 +78,10 @@ theorem marked_row_cost_le_report (q J R N a m atop abot A j : PTm n) (top : Boo
       (RetainedHorizontalCostSample.roundedNumerator (sh W)
         (RetainedSelectedMeshSchedule.safetyDenominator (sh R)) (GaussianRationalMetric.qsub (sh v) (entry (sh R) k))+two) := by
     -- The already checked cell transport applies with the fresh root index.
-    have l' : Δ ⊢[PRAAx] le (sh A*leftNumerator (sh N) (reportHeightDivisions (sh R)) (sh a))
-        (two*(sh A*meshDenominator (sh N) (reportHeightDivisions (sh R)))) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,
-        subst_leftNumerator,subst_meshDenominator,subst_reportHeightDivisions] using hL.shift.wk
-    have j' : Δ ⊢[PRAAx] lt (sh j)
-        (rowCount (sh A*meshDenominator (sh N) (reportHeightDivisions (sh R)))
-          (sh A*leftNumerator (sh N) (reportHeightDivisions (sh R)) (sh a))) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,PTm.subst_mul,subst_rowCount,
-        subst_leftNumerator,subst_meshDenominator,subst_reportHeightDivisions] using hj.shift.wk
-    have b' : Δ ⊢[PRAAx] le (findMark (sh q) (sh J) (sh R) (sh atop) (sh abot))
-        (reportHeightDivisions (sh R)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_findMark,subst_reportHeightDivisions] using hb.shift.wk
+    ipra_wk [hA, hN, hL, hj, hb] using [sh, Syn.shift, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero,
+      subst_leftNumerator, subst_meshDenominator, subst_reportHeightDivisions, subst_rowCount, subst_findMark]
     have point := (marked_actual_pole_cost_le_report (sh q) (sh J) (sh R) (sh N) (sh a)
-      (sh atop) (sh abot) (sh A) (sh j) k top (Order.shift_one_le hA).wk
-        (Order.shift_one_le hN).wk l' j' hk b').andE₂
+      (sh atop) (sh abot) (sh A) (sh j) k top hA hN hL hj hk hb).andE₂
     simpa only [Δ,W,z,v,V,S,L,U,M,b,i,sh,subst_valueRounding,subst_entry,subst_reportPoint,
       subst_quadratureCount,subst_coarseIndex,subst_queryRows,subst_query_ready,Syn.shift,
       PTm.subst_mul,PTm.subst_zero,subst_meshDenominator,subst_leftNumerator,subst_heightNumerator,
@@ -185,25 +176,19 @@ theorem marked_rows_cost_le_report (q J R N a m atop abot A : PTm n) (top : Bool
   let f := PairedSum.mixB (reportCostBody top) t
   let E := two*diskCount J R m top
   let y := pairT (pairT (diskData J R m) b) E
-  have hF : Γ ⊢[PRAAx] le one F := GaussianRationalHorner.positive_product _ _
-    (GaussianRationalHorner.positive_product _ _ hA (le_succ_self one)) hN
-  have hD : Γ ⊢[PRAAx] le one D :=
-    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ (num 6)) hF
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
   have len : Γ ⊢[PRAAx] le (C+T) (Q*D) := by
-    apply le_of_add_le_add_right (c := F*M)
-    have start : Γ ⊢[PRAAx] (C+T)+F*M ≐ L+T := by unfold C F L leftNumerator; ipra_ring
-    have end' : Γ ⊢[PRAAx] two*S ≐ (Q*D)+F*M :=
-      (by simp only [S,F,D,meshDenominator]; ipra_ring : Γ ⊢[PRAAx] two*S ≐ (M*D)+F*M).eqTrans
-        (congrAdd (congrMul (RetainedHorizontalCostGridBounds.quadrature_count_eq_height_divisions R).eqSymm
-          (.eqRefl _)) (.eqRefl _))
-    exact le_congr start.eqSymm end' (
-      le_congr (.eqRefl _) (eq_add_of_le hL).eqSymm (le_refl (L+T)))
+    have qm := congrMul
+      (RetainedHorizontalCostGridBounds.quadrature_count_eq_height_divisions (Γ := Γ) R) (.eqRefl D)
+    have hl := eq_add_of_le hL
+    dsimp only [C, D, F, S, L, T, rowCount, meshDenominator, leftNumerator] at qm hl ⊢
+    ipra_le! with [qm, hl]
   have step : Γ ⊢[PRAAx] le (actualRowsCost J R m V T top)
       (ap2 (sumF (repeatOffsetBody f)) T (repeatOffsetData D C y)) := by
     unfold actualRowsCost
     refine sum_le_params _ _ _ _ _ ?_
-    ipra_enter [hin] with [l' := hL, b' := hb] using [subst_le, PTm.subst_mul, PTm.subst_succ,
-      PTm.subst_zero, subst_leftNumerator, subst_meshDenominator, subst_reportHeightDivisions,
+    ipra_enter [hin] with [l' := hL, b' := hb, hA' := hA, hN' := hN] using [subst_le, PTm.subst_mul,
+      PTm.subst_succ, PTm.subst_zero, subst_leftNumerator, subst_meshDenominator, subst_reportHeightDivisions,
       subst_findMark]
     let sh (u : PTm n) := Syn.shift u
     let j : PTm (n+1) := var 0
@@ -232,7 +217,7 @@ theorem marked_rows_cost_le_report (q J R N a m atop abot A : PTm n) (top : Bool
         rowTotal (sh J) (sh R) (sh m) (valueRounding (sh R))
           (reportPoint (sh J) (sh R) (sh b) (quadratureCount (sh R)) I top) top+sh E)
     have core := marked_row_cost_le_report (sh q) (sh J) (sh R) (sh N) (sh a) (sh m)
-      (sh atop) (sh abot) (sh A) j top (Order.shift_one_le hA).wk (Order.shift_one_le hN).wk l' j' b'
+      (sh atop) (sh abot) (sh A) j top hA' hN' l' j' b'
     have core' : Δ ⊢[PRAAx] le (rowTotal (sh J) (sh R) (sh m) (valueRounding (sh R)) (entry (sh V) j) top)
         (rowTotal (sh J) (sh R) (sh m) (valueRounding (sh R))
           (reportPoint (sh J) (sh R) (sh b) (quadratureCount (sh R)) I top) top+sh E) := by

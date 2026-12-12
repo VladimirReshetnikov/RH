@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightLiteralEulerFold
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The original weighted principal Taylor window compared with the exact finite Euler window. -/
 
@@ -12,9 +14,9 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
@@ -97,16 +99,7 @@ ipra_subst rowNumerator [subst_reportDen,subst_eulerDen,subst_sourcePhaseClock,s
 
 theorem row_denominator_positive (q J L S X p Y : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le one X) (hY : Γ ⊢[PRAAx] le one Y) :
-    Γ ⊢[PRAAx] le one (rowDenominator q J L S X p Y) := by
-  have hp := unit_positive (Γ := Γ) p
-  have hReport : Γ ⊢[PRAAx] le one (reportDen q J L) :=
-    positive_product _ _ (Common.one_le_succ (num 15)) (unit_positive _)
-  have hPrefix : Γ ⊢[PRAAx] le one (prefixDen q J L X) :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 63)) (hX)) (unit_positive _)
-  have hEuler : Γ ⊢[PRAAx] le one (eulerDen S p Y) :=
-    positive_product _ _ (positive_product _ _ hS hp)
-      (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 255)) hY) (positive_product _ _ hp hp))
-  exact positive_product _ _ (positive_product _ _ hS hReport) (positive_product _ _ hPrefix hEuler)
+    Γ ⊢[PRAAx] le one (rowDenominator q J L S X p Y) := by ipra_pos
 
 theorem right_window_against_finite_euler (K y h q J L S H U r p Y : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
@@ -123,30 +116,19 @@ theorem right_window_against_finite_euler (K y h q J L S H U r p Y : PTm n)
       ((two*U)*(weightNumerator y h*rowNumerator q J L S X p Y))
       (weightDenominator h S*rowDenominator q J L S X p Y) := by
   intro X
-  have hD := row_denominator_positive q J L S X p Y hS (Common.one_le_succ r) hY
+  have hD := row_denominator_positive q J L S X p Y hS (by ipra_pos) hY
   refine scheduled_window_against_euler K y h q J L S H U X p _ _ hy hh hS hU hD (.allI (.impI ?_))
   let s (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let j := monus (s S*s H) (s U)+i
   let Δ := lt i (two*s U) :: Γ.map Fm.shift
   have hi : Δ ⊢[PRAAx] lt i (two*s U) := Prf.hyp0
-  have hu : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk
-  have hj : Δ ⊢[PRAAx] le j (two*(s S*s H)) := le_of_lt (window_index _ _ _ _ hu hi)
-  have hl : Δ ⊢[PRAAx] le (num 8) (s L) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_num] using (Order.shift_le hL).wk
-  have hsH : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_add,PTm.subst_num] using (Order.shift_le hH).wk
-  have hx : Δ ⊢[PRAAx] le (succ (s r)) (cutoff (s q) (s J) (s L)) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_succ,subst_cutoff] using (Order.shift_le hX).wk
-  have hb : Δ ⊢[PRAAx] le (binaryLength (succ (s r))) (s S) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_succ,subst_binaryLength] using (Order.shift_le hB).wk
-  have hc : Δ ⊢[PRAAx] le (sourceWeightClock (s q) (s J) (s L) (s S)) (s p) := by
-    simpa only [s,Δ,Syn.shift,subst_sourceWeightClock] using (Order.shift_le hClock).wk
-  have hyy : Δ ⊢[PRAAx] le (s Y*s Y) (succ (s r)) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul,PTm.subst_succ] using (Order.shift_le hYY).wk
+  ipra_wk [hq, hL, hS, hU, hH, hX, hB, hClock, hY, hYY] using [s, Syn.shift, PTm.subst_mul,
+    PTm.subst_num, PTm.subst_add, PTm.subst_succ, PTm.subst_zero, subst_cutoff,
+    subst_binaryLength, subst_sourceWeightClock]
+  have hj : Δ ⊢[PRAAx] le j (two*(s S*s H)) := le_of_lt (window_index _ _ _ _ hU hi)
   have near := scheduled_corrected_row_against_euler (s q) (s J) (s L) (s S) (s H) j (s r) (s p) (s Y)
-    (Order.shift_one_le hq).wk hl (Order.shift_one_le hS).wk hj hsH hx hb hc (Order.shift_one_le hY).wk hyy
+    hq hL hS hj hH hX hB hClock hY hYY
   simp only [X,Syn.shift,subst_source,subst_reportSplitStage,subst_pole,
     subst_rowNumerator,subst_rowDenominator,PTm.subst_succ]
   simpa only [s,j,i,Syn.shift,scheduledPrincipalRow,modelValue,rowNumerator,rowDenominator,
@@ -178,12 +160,9 @@ theorem returned_window_against_finite_euler (K y h q J L S H U r p Y : PTm n)
       (qsub (perRootFold Q V W M) (qmul (radiusPoint two one) (rootContribution Q V W M (length R))))
       (modelWindow K y h q J L S H U X p) (A*D+E*B) (B*D) := by
   intro X t R Q V W M A B E D
-  have hB₀ : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 5)) hh) (unit_positive (succ t))
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (weight_denominator_positive h S hh hS)
-      (row_denominator_positive q J L S X p Y hS (Common.one_le_succ r) hY)
-  exact distance_triangle _ _ _ A B E D hB₀ hD
+  exact distance_triangle _ _ _ A B E D (by ipra_pos)
+    (by ipra_pos with [weight_denominator_positive h S hh hS,
+      row_denominator_positive q J L S X p Y hS (by ipra_pos) hY])
     (principal_right_fold_against_schedule K y h q J L S H U hy hh hq hL hS hH hU)
     (right_window_against_finite_euler K y h q J L S H U r p Y hy hh hq hL hS hU hH hX hB hClock hY hYY)
 

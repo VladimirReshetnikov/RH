@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedRightPerronRamp
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianReciprocalSquareMixedTail
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Sum scalar Perron errors against the actual sampled prime-power coefficients. -/
 
@@ -12,14 +14,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightPerronSmoothedAv
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexQuarticDyadicTail (dyadic subst_dyadic)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical sum_multiply sum_shift_first
   multiplyBody multiply_body_at)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical qmul qzero positive_product zero_represents)
+open GaussianRationalHorner (canonical_unique ofGaussian_canonical qmul qzero zero_represents)
 open GaussianRationalMatrixFiniteSums (negative_as_minusOne sum_zero_of_terms zeroTerms)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -192,8 +194,8 @@ theorem scalar_mixed_row_error_at (p s y h S H U Z A D E F i : PTm n)
 theorem mixed_denominator_positive (D F i : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] le one (rowDenominator D F (succ i)) := by
-  have hi : Γ ⊢[PRAAx] le one (succ i) := Common.one_le_succ i
-  exact positive_product _ _ (positive_product _ _ hD (positive_product _ _ hi hi)) hF
+  unfold rowDenominator
+  ipra_pos
 
 /-- Mixed errors for a single cutoff at all positive indices in the
 literal Euler sample. Both cutoffs use the same report window and turn. -/
@@ -251,13 +253,13 @@ private theorem prime_power_successor_error (p s y h q o S H U Z A D E F i : PTm
         (pairT (perronData p s y h q o S H U) (targetData Z s y h q o)))
       (rowNumerator (B*A) (num 64*D) (B*E) (num 64*F) (succ i))
       (rowDenominator (num 64*D) (num 64*F) (succ i)) := by
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := by ipra_pos
   have den := mixed_denominator_positive D F i hD hF
   have coeff := coefficient_bound q o (charClock s) (clock s) (succ i)
     (dyadic (shell s)) hq ho (le_add_left _ _) hi
   have weighted := distance_mul_left h64 den (bounded_negative _ _ _ h64 coeff)
     (scalar_mixed_row_error_at p s y h S H U Z A D E F i rows hi)
-  have scaled := distance_radius_scale (positive_product _ _ h64 den) h64 weighted
+  have scaled := distance_radius_scale (by ipra_pos : Γ ⊢[PRAAx] le one (num 64*rowDenominator D F (succ i))) h64 weighted
   have read := (difference_body_at (Γ := Γ) RetainedRightPerronSeparation.coefficientBody targetBody i
     (perronData p s y h q o S H U) (targetData Z s y h q o)).eqTrans
     (qsub_congr (perron_summand_at p s y h q o S H U i) (target_at Z s y h q o i))
@@ -309,26 +311,22 @@ theorem prime_power_perron_average_mixed_error (p s y h q o S H U Z A D E F : PT
   let Q := targetData Z s y h q o
   let t := differenceBody f targetBody
   let x := pairT P Q
-  have Xeq : Γ ⊢[PRAAx] X ≐ succ L := Common.pos_of_one_le (unit_positive (two*shell s))
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have hD' : Γ ⊢[PRAAx] le one D' := positive_product _ _ h64 hD
-  have hF' : Γ ⊢[PRAAx] le one F' := positive_product _ _ h64 hF
+  have Xeq : Γ ⊢[PRAAx] X ≐ succ L := Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one X)
+  have hD' : Γ ⊢[PRAAx] le one D' := by ipra_pos
+  have hF' : Γ ⊢[PRAAx] le one F' := by ipra_pos
   have range : Γ ⊢[PRAAx] rowsBounded (shiftBody t) one L (B*A) D' (B*E) F' x := by
-    ipra_enter [hin] with [ho' := ho, rows' := rows] using [subst_lt, subst_count,
-      subst_scalarMixedRowErrors]
+    ipra_enter [hin] with [ho' := ho, rows' := rows, hq' := hq, hD' := hD, hF' := hF, len := Xeq] using
+      [X, subst_lt, subst_count, subst_scalarMixedRowErrors, Fm.subst_eq, subst_dyadic, subst_shell,
+       PTm.subst_succ, PTm.subst_zero]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let N := succ (succ i)
     let Δ := lt i (sh L) :: Γ.map Fm.shift
-    have len : Δ ⊢[PRAAx] dyadic (shell (sh s)) ≐ succ (sh L) := by
-      simpa only [Δ,sh,X,Fm.shift,Syn.shift,Fm.subst_eq,subst_dyadic,subst_shell,PTm.subst_succ]
-        using Xeq.shift.wk
     have hi : Δ ⊢[PRAAx] lt (succ i) (dyadic (shell (sh s))) :=
       lt_congr (.eqRefl _) len.eqSymm (Order.succ_le_succ Prf.hyp0)
     have err := prime_power_successor_error
       (sh p) (sh s) (sh y) (sh h) (sh q) (sh o) (sh S) (sh H) (sh U) (sh Z)
-      (sh A) (sh D) (sh E) (sh F) (succ i) (Order.shift_one_le hq).wk ho'
-      (Order.shift_one_le hD).wk (Order.shift_one_le hF).wk hi rows'
+      (sh A) (sh D) (sh E) (sh F) (succ i) hq' ho' hD' hF' hi rows'
     have idx : Δ ⊢[PRAAx] N ≐ succ (one+i) := by dsimp only [N]; ipra_ring
     have final := bound_congr (.eqRefl _)
       (congrAdd (.eqRefl _) (congrMul (.eqRefl _)
@@ -362,9 +360,6 @@ theorem prime_power_perron_average_mixed_paid (p s y h q o S H U Z A D E F v : P
   let F' := num 64*F
   let C := B*A
   let L := B*E*pred X
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have hD' := positive_product _ _ h64 hD
-  have hF' := positive_product _ _ h64 hF
   have doubled := Common.add_le_add (mul_le_mul_right F' square) (mul_le_mul_right D' fixed)
   have u : Γ ⊢[PRAAx] unit (succ v) ≐ unit v*two := pw_succ two v
   have factor : Γ ⊢[PRAAx] C*unit (succ v)*F'+L*unit (succ v)*D' ≐
@@ -373,7 +368,7 @@ theorem prime_power_perron_average_mixed_paid (p s y h q o S H U Z A D E F v : P
       (congrMul (congrMul (.eqRefl L) u) (.eqRefl D'))).eqTrans (by ipra_ring)
   have paid : Γ ⊢[PRAAx] le ((C*F'+L*D')*unit v) (one*(D'*F')) :=
     mul_le_cancel (le_congr factor (by dsimp only [D',F']; ipra_ring) doubled)
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hD' hF') (unit_positive v) paid
+  exact distance_radius_mono _ _ _ (D'*F') one (unit v) (by ipra_pos) (by ipra_pos) paid
     (prime_power_perron_average_mixed_error p s y h q o S H U Z A D E F hq ho hh hD hF hX rows)
 
 /-- Sum the original inverse-square scalar comparison as the zero
@@ -391,18 +386,14 @@ theorem prime_power_perron_average_error (p s y h q o S H U Z A D : PTm n)
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (dyadic (shell (sh s))) :: Γ.map Fm.shift
-    have shifted : Δ ⊢[PRAAx] scalarRowErrors (sh p) (sh s) (sh y) (sh h) (sh S) (sh H)
-        (sh U) (sh Z) (sh A) (sh D) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_scalarRowErrors] using rows.shift.wk
+    ipra_wk [rows] using [sh, Syn.shift, subst_scalarRowErrors]
     have c := scalar_row_error_at (sh p) (sh s) (sh y) (sh h) (sh S) (sh H) (sh U)
-      (sh Z) (sh A) (sh D) i shifted Prf.hyp0
+      (sh Z) (sh A) (sh D) i rows Prf.hyp0
     exact distance_congr (.eqRefl _) (.eqRefl _)
       (by simp only [rowNumerator,sh,Syn.shift,one,PTm.subst_succ,PTm.subst_zero]; ipra_ring)
       (by simp only [rowDenominator,sh,i,Syn.shift,one,PTm.subst_succ,PTm.subst_zero]; ipra_ring) c
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have den := positive_product _ _ h64 hD
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ den (positive_product _ _ h64 (le_refl one)))
-    den (le_of_eq_add (d := zero) (by ipra_ring))
+  exact distance_radius_mono _ _ _ ((num 64*D)*(num 64*one)) _ (num 64*D)
+    (by ipra_pos) (by ipra_pos) (by ipra_le!)
     (prime_power_perron_average_mixed_error p s y h q o S H U Z A D zero one hq ho hh hD (le_refl one) hX mixed)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightPerronSmoothedAverage

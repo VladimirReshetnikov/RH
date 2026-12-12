@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalMeanFreeShell
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalDyadicVariationBudget
+import IPRADerivations.Core.OrderTactics
 
 /-! The actual mean-free raw prefix stays within the grouped dyadic
 variation budget at a common weight and phase clock. -/
@@ -11,9 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalMeanFreeDyadicBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_radius_scale)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -63,9 +63,8 @@ theorem adjacent_of_shell
   let B := scale V i
   let D := two*unit J
   let u := weight d J i
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (unit_positive _)
-  have advance : Γ ⊢[PRAAx] le B (scale V (succ i)) :=
-    le_congr (.eqRefl _) (scale_next V i).eqSymm (le_add_right _ _)
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have advance : Γ ⊢[PRAAx] le B (scale V (succ i)) := by ipra_le! with [scale_next (Γ := Γ) V i]
   refine (le_total M B).orE ?_ ?_
   · let Δ := le M B :: Γ
     have hM : Δ ⊢[PRAAx] le M B := Prf.hyp0
@@ -81,16 +80,15 @@ theorem adjacent_of_shell
       · exact le_congr (.eqRefl _) (clipped_done M V (succ i) Prf.hyp0).eqSymm hM.wk
       · exact le_congr (.eqRefl _) (clipped_active M V (succ i) Prf.hyp0).eqSymm advance.wk.wk
     have bEq : Δ ⊢[PRAAx] clipped M V (succ i) ≐ B+L := eq_add_of_le bh
-    have small : Δ ⊢[PRAAx] le (B+L) (B+B) :=
-      le_congr bEq (scale_next V i) (clipped_upper M V (succ i))
-    have lSmall : Δ ⊢[PRAAx] le L B := le_of_add_le_add_right (le_congr (add_comm _ _) (.eqRefl _) small)
+    have lSmall : Δ ⊢[PRAAx] le L B := by
+      ipra_le! with [bEq, scale_next (Γ := Δ) V i, clipped_upper (Γ := Δ) M V (succ i)]
     have endLe : Δ ⊢[PRAAx] le (B+L) M := le_congr bEq (.eqRefl _) (Common.monus_le_self _ _)
-    have ht' : Δ ⊢[PRAAx] le (d*t) i :=
-      le_congr (.eqRefl _) (div_mod_at (x := i) (Common.pos_of_one_le hd'.wk)).andE₁.eqSymm (le_add_right _ _)
+    have ht' : Δ ⊢[PRAAx] le (d*t) i := by
+      ipra_le! with [(div_mod_at (x := i) (Common.pos_of_one_le hd'.wk)).andE₁]
     have below : Δ ⊢[PRAAx] le (unit i) B :=
       le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit i) hV.wk)
     have VB : Δ ⊢[PRAAx] le V B :=
-      le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V (unit_positive i))
+      le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V (by ipra_pos))
     have hTJ : Δ ⊢[PRAAx] le t J :=
       le_trans (PrincipalDyadicVariationBudget.quotient_le d i hd'.wk) (le_of_lt hi.wk)
     have raw := hshell hM lSmall endLe (le_trans (GaussianExponentialReference.unit_monotone ht') below) VB hTJ
@@ -101,8 +99,8 @@ theorem adjacent_of_shell
       exact (congrMul (.eqRefl _) ((congrAp2 powF (eq_add_of_le hTJ) (.eqRefl _)).eqTrans
         (pw_add two t (monus J t)))).eqTrans (mul_assoc _ _ _).eqSymm
     exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) denominators.eqSymm
-      (distance_radius_scale (positive_product _ _ Common.one_le_two (unit_positive t))
-        (unit_positive (monus J t)) r)
+      (distance_radius_scale (by ipra_pos : Δ ⊢[PRAAx] le one (two*unit t))
+        (by ipra_pos : Δ ⊢[PRAAx] le one u) r)
 
 theorem dyadic_path_bound
     (eval : PTm n → PTm n)
@@ -186,13 +184,13 @@ theorem aligned_tail_unit (M V q K p a b tpos tneg den R d : PTm n)
   let z := stateData M V q K p a b tpos tneg den
   let C := q*(num 3*R+num 5)
   have rows : Γ ⊢[PRAAx] pathRows stateBody z d J C := by
-    ipra_enter [hin] with [hR' := hR, rs := hRs, hab' := hab, hp' := hp]
+    ipra_enter [hin] with [hR' := hR, rs := hRs, hab' := hab, hp' := hp, hq' := hq, hV' := hV,
+      hb' := hb, hd1 := hd, hd2 := hd'] using [PTm.subst_succ, PTm.subst_zero]
     let sh (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh J) :: Γ.map Fm.shift
     have step := adjacent (sh M) (sh V) (sh q) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
-      (sh R) (sh d) (sh J) i (Order.shift_one_le hq).wk (Order.shift_one_le hV).wk (Order.shift_one_le hb).wk
-      hab' (Order.shift_one_le hd).wk (Order.shift_one_le hd').wk hR' rs hp' (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh J))
+      (sh R) (sh d) (sh J) i hq' hV' hb' hab' hd1 hd2 hR' rs hp' (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh J))
     have at0 := state_at (Γ := Δ) (sh M) (sh V) (sh q) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) i
     have at1 := state_at (Γ := Δ) (sh M) (sh V) (sh q) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (succ i)
     simpa only [Δ,i,sh,Syn.shift,z,C,subst_stateData,PTm.subst_mul,PTm.subst_num,PTm.subst_add] using
@@ -211,8 +209,7 @@ theorem aligned_tail (M V q K p a b tpos tneg den R d : PTm n)
     (hRs : Γ ⊢[PRAAx] le R (q*V)) (hp : Γ ⊢[PRAAx] le (q*M) (unit p)) :
     Γ ⊢[PRAAx] distanceBounded (centeredHead (q*M) q K p a b tpos tneg den)
       (centeredHead (q*V) q K p a b tpos tneg den) (d*(q*(num 9*R+num 5))) one := by
-  exact distance_radius_mono_same (le_refl one)
-    (le_of_eq_add (d := num 6*d*q*R) (by ipra_ring))
+  exact distance_radius_mono_same (le_refl one) (by ipra_le!)
     (aligned_tail_unit M V q K p a b tpos tneg den R d hq hV hVM hb hab hd hd' hR hRs hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalMeanFreeDyadicBound

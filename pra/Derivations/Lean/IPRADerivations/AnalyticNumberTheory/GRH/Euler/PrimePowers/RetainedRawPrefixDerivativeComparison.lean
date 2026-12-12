@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedPhaseI
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerSummedConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedRightOrdinateDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
+import IPRADerivations.Core.OrderTactics
 
 /-! Identify the normalized increment of the actual truncated raw evaluator with the signed Dirichlet derivative. -/
 
@@ -18,12 +19,12 @@ open ChangedLevelCharacterSamples (sample)
 open ComplexPhase (coefficient logSample subst_coefficient)
 open ComplexLogarithmRemainder (scale oneCode)
 open ComplexQuarticVariation (weight)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianInverseBinomialRows (negative_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiberRightInverse (multiply_negative_right)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_multiply)
-open GaussianRationalHorner (ofGaussian positive_product qmul)
+open GaussianRationalHorner (ofGaussian qmul)
 open GaussianRationalMetric (distanceBounded qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
@@ -70,7 +71,8 @@ private theorem scale_linear_row (q o c K s p l v b tpos tneg D N B : PTm n)
         (qmul_congr (.eqRefl _) (qmul_associative A f g).eqSymm))
   have hA := amplitude_bound q o c K (two*b) b N hq ho hc hb (le_refl _) hN
   have retimed := linear_sample_retime s p l v N tpos tneg D B hN hD hB hvp hvl hps hls
-  have near := distance_mul_left (positive_product _ _ hN hN) (positive_product _ _ hD (unit_positive v)) hA retimed
+  have near := distance_mul_left (by ipra_pos : Γ ⊢[PRAAx] le one (N*N))
+    (by ipra_pos : Γ ⊢[PRAAx] le one (D*unit v)) hA retimed
   exact distance_congr (.eqRefl _) (factors.eqTrans (qmul_congr (.eqRefl _) (qmul_congr hf (.eqRefl _))))
     (.eqRefl _) (mul_comm (N*N) (D*unit v)) near
 
@@ -90,21 +92,16 @@ theorem linear_prefix_retime (q o c K s p l v b tpos tneg D r B : PTm n)
   let f := multiplyBody derivativeBody
   let C := two*(B+num 6)
   let E := D*unit v
-  have hE := positive_product D (unit v) hD (unit_positive v)
   have rows : Γ ⊢[PRAAx] liveRows linearBody f (succ r) C E x (pairT k y) := by
-    ipra_enter [hi] with [hqs := hq] using [Fm.subst_eq, PTm.subst_succ, PTm.subst_pred]
+    ipra_enter [hi] with [hqs := hq, hos := ho, hcs := hc, hbs := hb, hDs := hD, hBs := hB,
+      hvps := hvp, hvls := hvl, hpss := hps, hlss := hls] using
+      [Fm.subst_eq, PTm.subst_succ, PTm.subst_pred, PTm.subst_num, PTm.subst_zero, subst_count, subst_unit]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (succ (sh r)) :: Γ.map Fm.shift
-    have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-      simpa only [Δ,sh,Syn.shift,subst_count] using (Order.shift_lt ho).wk
-    have hcs : Δ ⊢[PRAAx] le (num 552) (sh c) := by
-      simpa only [Δ,sh,Syn.shift,PTm.subst_num] using (Order.shift_le hc).wk
-    have hBs : Δ ⊢[PRAAx] le (succ (sh r)) (unit (sh B)) := by
-      simpa only [Δ,sh,Syn.shift,PTm.subst_succ,subst_unit] using (Order.shift_le hB).wk
     have near := scale_linear_row (sh q) (sh o) (sh c) (sh K) (sh s) (sh p) (sh l) (sh v) (sh b)
-      (sh tpos) (sh tneg) (sh D) (succ i) (sh B) hqs hos hcs (Order.shift_one_le hb).wk (Common.one_le_succ _) (Order.shift_one_le hD).wk
-      (le_trans hi hBs) (Order.shift_le hvp).wk (Order.shift_le hvl).wk (Order.shift_le hps).wk (Order.shift_le hls).wk
+      (sh tpos) (sh tneg) (sh D) (succ i) (sh B) hqs hos hcs hbs (by ipra_pos) hDs
+      (le_trans hi hBs) hvps hvls hpss hlss
     let z := coefficient one zero (sh D)
     let packet := data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh D)
     have read := (multiply_body_at (Γ := Δ) derivativeBody z i packet).eqTrans
@@ -113,8 +110,9 @@ theorem linear_prefix_retime (q o c K s p l v b tpos tneg D r B : PTm n)
       subst_unit,PTm.subst_mul,PTm.subst_add,PTm.subst_num,PTm.subst_succ,PTm.subst_zero] using
       distance_congr (linear_body_at (sh q) (sh o) (sh c) (sh K) (sh s) (two*sh b) (sh b) (sh tpos) (sh tneg) (sh D) i).eqSymm
         read.eqSymm (.eqRefl _) (.eqRefl _) near
-  exact distance_congr (.eqRefl _) (sum_multiply derivativeBody k (succ r) y)
-    (by dsimp only [C]; ipra_ring) (.eqRefl _) (prefix_distance linearBody f r C E x (pairT k y) hE rows)
+  exact distance_congr (.eqRefl _) (sum_multiply derivativeBody k (succ r) y) (by
+    dsimp only [C]
+    ipra_ring) (.eqRefl _) (prefix_distance linearBody f r C E x (pairT k y) (by ipra_pos) rows)
 
 private theorem inverse_step_cancels (D d : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hd : Γ ⊢[PRAAx] GaussianRationalHorner.canonical d) :
@@ -146,23 +144,21 @@ theorem raw_prefix_derivative (q o c K p s l v b tpos tneg D r B : PTm n)
   let M := num 4*(B+num 6)
   let V := cutoffDerivative q o c l K p tpos tneg D (succ r)
   have hSize := inverse_ordinate_step_bound (Γ := Γ) D
-  have hv := unit_positive (Γ := Γ) v
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (positive_product _ _ hD (unit_positive p)) (unit_positive s)
-  have hDE : Γ ⊢[PRAAx] le one (errorDenominator D p s) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hD hD) (unit_positive p)) (unit_positive s)
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
+  have hDE : Γ ⊢[PRAAx] le one (errorDenominator D p s) := by ipra_pos
+  have hDv : Γ ⊢[PRAAx] le one (D*unit v) := by ipra_pos
   have increment := prefix_increment q o c K p s (two*b) b tpos tneg D r B hq ho hc hb (le_refl _) hD hB hBD
   have retimed := linear_prefix_retime q o c K s p l v b tpos tneg D r B hq ho hc hb hD hB hvp hvl hps hls
   have first := distance_mul_left_one hDE hSize increment
-  have second := distance_mul_left_one (positive_product _ _ hD hv) hSize retimed
+  have second := distance_mul_left_one hDv hSize retimed
   have firstPaid := distance_radius_mono _ _ _ _ C E hDE hE
     (le_of_eq_add (d := zero) (by dsimp only [E,C,errorDenominator]; ipra_ring)) first
-  have secondPaid := distance_radius_mono _ _ _ _ M (unit v) (positive_product _ _ hD hv) hv
+  have secondPaid := distance_radius_mono _ _ _ _ M (unit v) hDv (by ipra_pos)
     (le_of_eq_add (d := zero) (by dsimp only [M]; ipra_ring)) second
   have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical V := by
     unfold V cutoffDerivative
     exact GaussianRationalFiniteSum.sum_canonical _ _ _
   exact distance_congr (.eqRefl _) (inverse_step_cancels D V hD can) (.eqRefl _) (.eqRefl _)
-    (distance_triangle _ _ _ C E M (unit v) hE hv firstPaid secondPaid)
+    (distance_triangle _ _ _ C E M (unit v) hE (by ipra_pos) firstPaid secondPaid)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRawPrefixDerivativeComparison

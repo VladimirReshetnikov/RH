@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Kernel.RetainedPerronUnif
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronOuterSideArgument
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronOuterSideSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Kernel.RetainedPerronRightNumeratorWindow
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The uniform polynomial estimate holds on the three actual outer
 sides of either original Perron closure, for any positive refinement. -/
@@ -15,7 +17,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronOuterSideCaps
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono_den bounded_radius_mono_one)
-open GaussianFactorBudget (power_positive)
 open GaussianRationalHorner (qadd canonical)
 open GaussianRationalMetric (bounded qsub_canonical)
 open GaussianRationalReciprocal (bound_congr)
@@ -102,21 +103,11 @@ private theorem shifted_grid_numerator_cap (p B N G J M H S₀ U A D : PTm n) (l
   let s (q : PTm n) := Syn.shift q
   have ord : Δ ⊢[PRAAx] if left then le (s N) (s B) else le (s B) (s N) := by
     cases left <;> exact (Order.shift_le order).wk
+  ipra_wk [hB, hN, hBG, hNG, hM, hS₀, hA, hU, hD, hDN, pay] using
+    [s, Syn.shift, PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ,
+      PTm.subst_zero, pw, subst_ap2, subst_unit, subst_outerSideRadius]
   have exactCap := grid_numerator_cap (Γ := Δ) (s p) (s B) (s N) (s G) (s J) (s M) (s H) (s S₀)
-    (s U) (s A) x j (s D) left
-    (Order.shift_one_le hB).wk
-    (Order.shift_one_le hN).wk
-    (by simpa only [s,Syn.shift,subst_unit] using (Order.shift_le hBG).wk (ψ := P))
-    (by simpa only [s,Syn.shift,subst_unit] using (Order.shift_le hNG).wk (ψ := P))
-    (by simpa only [s,Syn.shift,PTm.subst_succ,PTm.subst_zero] using (Order.shift_le hM).wk (ψ := P))
-    (Order.shift_one_le hS₀).wk
-    (Order.shift_one_le hA).wk
-    (by simpa only [s,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk (ψ := P))
-    hj hl hr ord (Order.shift_one_le hD).wk
-    (by simpa only [s,Syn.shift,pw,subst_ap2,PTm.subst_succ,PTm.subst_zero] using
-      (Order.shift_le hDN).wk (ψ := P))
-    (by simpa only [s,Syn.shift,PTm.subst_add,PTm.subst_mul,PTm.subst_num,pw,subst_ap2,subst_outerSideRadius,
-      subst_unit] using (Order.shift_le pay).wk (ψ := P))
+    (s U) (s A) x j (s D) left hB hN hBG hNG hM hS₀ hA hU hj hl hr ord hD hDN pay
   simpa only [s,Δ,Syn.shift,subst_numeratorBuffer,subst_mesh,subst_degreeCount,subst_outerSideRadius,
     PTm.subst_add,PTm.subst_mul,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,pw,subst_ap2] using exactCap
 
@@ -182,14 +173,10 @@ private theorem closure_numerator_caps_at_denominator (p B N G J M H S₀ U A D 
       exact hspan
     have ordinate : Δ ⊢[PRAAx] le (s j) (two*(s A*s U)) := by
       cases top
-      · have zeroShift : s j = zero := by simp only [s,j,Syn.shift,Bool.false_eq_true,if_false,PTm.subst_zero]
-        rw [zeroShift]
+      · simp only [s, j, Syn.shift, Bool.false_eq_true, if_false, PTm.subst_zero]
         exact zero_le _
-      · have topShift : s j = zero+two*(s A*s U) := by
-          change s (zero+two*Q) = _
-          rw [show s (zero+two*Q) = zero+s (two*Q) by simp only [s,Syn.shift,PTm.subst_add,PTm.subst_zero],s2Q]
-        rw [topShift]
-        exact le_congr (zero_add _).eqSymm (.eqRefl _) (le_refl _)
+      · simp only [s, j, Q, Syn.shift, if_true, PTm.subst_add, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero]
+        ipra_le!
     exact shifted_grid_numerator_cap p B N G J M H S₀ U A D left P (s L+i) (s j)
       hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order hD hDN pay
   have vert : Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator C M S₀ U A K D left := by
@@ -202,12 +189,10 @@ private theorem closure_numerator_caps_at_denominator (p B N G J M H S₀ U A D 
       rw [← s2Q]
       exact le_of_lt h0
     have hlo : Δ ⊢[PRAAx] le (s A*chartLeft (s M) (s S₀)) (s X) := by
-      rw [← sL]
-      exact (Order.shift_le far.andE₁).wk
+      simpa only [s,Syn.shift,PTm.subst_mul,subst_chartLeft] using (Order.shift_le far.andE₁).wk
     have hhi : Δ ⊢[PRAAx] le (s X) (two*(s A*chartDenominator (s M) (s S₀) left)) := by
-      have rwS : s (two*S) = two*(s S) := by simp only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
-      rw [← sS, ← rwS]
-      exact (Order.shift_le far.andE₂).wk
+      simpa only [s,Syn.shift,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,subst_chartDenominator] using
+        (Order.shift_le far.andE₂).wk
     exact shifted_grid_numerator_cap p B N G J M H S₀ U A D left P (s X) i
       hB hN hBG hNG hM hS₀ hA hU ordinate hlo hhi order hD hDN pay
   exact .andI (horiz false) (.andI (horiz true) vert)
@@ -229,7 +214,7 @@ theorem closure_numerator_caps_with_denominator (p B N G J M H S₀ U A : PTm n)
       horizontalNumeratorCapWithDenominator C M S₀ U A K P left true ⋏
       verticalNumeratorCapWithDenominator C M S₀ U A K P left :=
   closure_numerator_caps_at_denominator p B N G J M H S₀ U A (pw N two) left
-    hB hN hBG hNG hM hS₀ hA hU order (power_positive N two hN) (le_refl _) pay
+    hB hN hBG hNG hM hS₀ hA hU order (by ipra_pos) (le_refl _) pay
 
 /-- Every original outer side gets the same numerator cap at the
 same paid precision, independently of the size of its refinement. -/
@@ -246,6 +231,6 @@ theorem closure_numerator_caps (p B N G J M H S₀ U A : PTm n) (left : Bool)
     Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U A K left false ⋏
       horizontalNumeratorCap C M S₀ U A K left true ⋏ verticalNumeratorCap C M S₀ U A K left :=
   closure_numerator_caps_at_denominator p B N G J M H S₀ U A one left
-    hB hN hBG hNG hM hS₀ hA hU order (le_refl one) (power_positive N two hN) pay
+    hB hN hBG hNG hM hS₀ hA hU order (le_refl one) (by ipra_pos) pay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronOuterSideCaps

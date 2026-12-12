@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterDyadicRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Logarithm-weighted rows and dyadic blocks at a varying rational real part. -/
 
@@ -14,8 +16,8 @@ open LeanProofs.IPRA.Analysis
 open ChangedLevelPrimeFactor (primeSample subst_primeSample)
 open GeneratedExponentTables (count subst_count)
 open ComplexPhase (logSample subst_logSample)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_den)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono bounded_radius_mono_den)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (power subst_power bounded_product_one_left bound_congr)
 open GaussianRationalPowerDifference (bounded_power_integer)
@@ -58,13 +60,11 @@ theorem weighted_factor_bound_at_gap (z q ordinal c K p N a b d u v den B k r : 
   let C := pw (stride k d) k
   have height : Γ ⊢[PRAAx] le (unit (J*d)) N :=
     le_congr (congrAp2 powF (by unfold J stride; ipra_ring) (.eqRefl _)) (.eqRefl _) hN
-  have hn := le_trans (unit_positive (J*d)) height
+  have hn : Γ ⊢[PRAAx] le one N := le_trans (b := unit (J*d)) (by ipra_pos) height
   have row := RawCharacterRightStripTail.factor_of_weight (N*unit J) q ordinal c K p N a b u v den
-    (Common.pos_of_one_le hq) ho hc hp hn (positive_product _ _ hn (unit_positive J))
+    (Common.pos_of_one_le hq) ho hc hp hn (by ipra_pos)
     (RawCharacterDyadicRate.weight J d K a b N hb hgap height) hd
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have denPos (i : PTm n) : Γ ⊢[PRAAx] le one (num 16*(N*unit i)) :=
-    positive_product _ _ h16 (positive_product _ _ hn (unit_positive i))
+  have denPos (i : PTm n) : Γ ⊢[PRAAx] le one (num 16*(N*unit i)) := by ipra_pos
   have small := bounded_product_one_left (denPos J) hz row
   have exp : Γ ⊢[PRAAx] unit (r*k)*unit r ≐ unit J :=
     (pw_add two (r*k) r).eqSymm.eqTrans (congrAp2 powF (by unfold J; ipra_ring) (.eqRefl _))
@@ -119,7 +119,7 @@ theorem term_bound_at_gap (q ordinal c K p l N a b g u v den B k r : PTm n)
     Γ ⊢[PRAAx] bounded (term q ordinal c K p l N a b u v den k)
       (pw (stride k g) k*num 17) (num 16*(N*unit r)) :=
   weighted_factor_bound_at_gap _ q ordinal c K p N a b g u v den B k r hq ho hc hp hb hgap hd hN hB
-    (bounded_power_integer _ B k (log_sample_bounded l N B (le_trans (unit_positive _) hN) hNB))
+    (bounded_power_integer _ B k (log_sample_bounded l N B (le_trans (b := unit (r*stride k g)) (by ipra_pos) hN) hNB))
 
 theorem term_bound (q ordinal c K p l N a b u v den B k r : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
@@ -176,9 +176,8 @@ theorem block_bound_at_gap (q ordinal c K p l a b g u v den M L B k r P : PTm n)
   let x := data q ordinal c K p l a b u v den k
   let A := pw (stride k g) k*num 17
   let E := num 16*(M*unit r)
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have hn := le_trans (unit_positive _) hM
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ h16 (positive_product _ _ hn (unit_positive r))
+  have hn : Γ ⊢[PRAAx] le one M := le_trans (b := unit (r*stride k g)) (by ipra_pos) hM
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
   have rows : Γ ⊢[PRAAx] termsBounded (offB body) L (pairT M x) A E := by
     refine .allI (.impI ?_)
     simp only [x,A,E,Syn.shift,subst_pairT,subst_data,subst_stride,subst_unit,
@@ -189,37 +188,25 @@ theorem block_bound_at_gap (q ordinal c K p l a b g u v den M L B k r P : PTm n)
     let N := succ (sh M+i)
     let y := data (sh q) (sh ordinal) (sh c) (sh K) (sh p) (sh l) (sh a) (sh b)
       (sh u) (sh v) (sh den) (sh k)
-    have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-    have ho' : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by
-      simpa only [sh,Syn.shift,subst_count] using (Order.shift_lt ho).wk
-    have hc' : Δ ⊢[PRAAx] le (num 552) (sh c) := by
-      simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hc).wk
-    have hp' : Δ ⊢[PRAAx] le (num 7) (sh p) := by
-      simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp).wk
-    have hM' : Δ ⊢[PRAAx] le (unit (sh r*stride (sh k) (sh g))) (sh M) := by
-      simpa only [sh,Syn.shift,subst_unit,subst_stride,PTm.subst_mul] using (Order.shift_le hM).wk
-    have hCap' : Δ ⊢[PRAAx] le (sh M+sh L) (unit (sh B)) := by
-      simpa only [sh,Syn.shift,subst_unit,PTm.subst_add] using (Order.shift_le hCap).wk
-    have hB' : Δ ⊢[PRAAx] le (sh B) (stride (sh k) (sh g)*succ (sh r)) := by
-      simpa only [sh,Syn.shift,subst_stride,PTm.subst_mul,PTm.subst_succ] using (Order.shift_le hB).wk
+    ipra_wk [hq, ho, hc, hp, hb, hgap, hd, hM, hCap, hB, hn] using
+      [sh, Syn.shift, PTm.subst_num, PTm.subst_mul, PTm.subst_add, PTm.subst_succ, PTm.subst_zero,
+       subst_count, subst_unit, subst_stride, RawCharacterDyadicRate.subst_gap]
     have lower : Δ ⊢[PRAAx] le (sh M) N := le_trans (le_add_right _ _) (le_succ_self _)
     have top : Δ ⊢[PRAAx] le N (unit (sh B)) := le_trans
-      (le_congr (add_succ (sh M) i) (.eqRefl _) (add_le_add_left (sh M) Prf.hyp0)) hCap'
-    have gap' : Δ ⊢[PRAAx] RawCharacterDyadicRate.gap (sh g) (sh a) (sh b) := by
-      simpa only [sh,Syn.shift,Fm.shift,RawCharacterDyadicRate.subst_gap] using hgap.shift.wk
+      (le_congr (add_succ (sh M) i) (.eqRefl _) (add_le_add_left (sh M) Prf.hyp0)) hCap
     have actual := term_bound_at_gap (sh q) (sh ordinal) (sh c) (sh K) (sh p) (sh l) N (sh a) (sh b) (sh g)
-      (sh u) (sh v) (sh den) (sh B) (sh k) (sh r) hq' ho' hc' hp' (Order.shift_one_le hb).wk
-      gap' (Order.shift_one_le hd).wk (le_trans hM' lower) top hB'
-    have h16' : Δ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
+      (sh u) (sh v) (sh den) (sh B) (sh k) (sh r) hq ho hc hp hb hgap hd (le_trans hM lower) top hB
     have common := bounded_radius_mono_den
-      (positive_product _ _ h16' (positive_product _ _ (le_trans (unit_positive _) hM') (unit_positive _)))
+      (by
+        dsimp only [sh, Syn.shift]
+        ipra_pos with [hn] : Δ ⊢[PRAAx] le one (num 16*(sh M*unit (sh r))))
       (mul_le_mul_left (num 16) (mul_le_mul_right (unit (sh r)) lower)) actual
     have read := (offset_at (Γ := Δ) body (sh M) i y).eqTrans
       (body_at (sh q) (sh ordinal) (sh c) (sh K) (sh p) (sh l) (sh a) (sh b)
-        (sh u) (sh v) (sh den) (sh k) (sh M+i) hq')
+        (sh u) (sh v) (sh den) (sh k) (sh M+i) hq)
     simpa only [sh,Δ,i,y,Syn.shift,pw] using
       bound_congr read.eqSymm (.eqRefl _) (.eqRefl (num 16*(sh M*unit (sh r)))) common
-  exact bounded_radius_mono _ _ _ _ _ hE (positive_product _ _ h16 (unit_positive r))
+  exact bounded_radius_mono _ _ _ _ (num 16*unit r) hE (by ipra_pos)
     (le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [A,E]; ipra_ring)
       (mul_le_mul_right (A*(num 16*unit r)) hL))
     (sum_bound (offB body) L (pairT M x) A E hE rows)

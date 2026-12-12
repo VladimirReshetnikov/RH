@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalExteriorFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalDiskRadius
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalWideChart
+import IPRADerivations.Core.OrderTactics
 
 /-! The original signed horizontal strip stays inside each marked disk. -/
 
@@ -13,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code scale normSq normSq_code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_sub im_sub)
-open GaussianRationalHorner (positive_product represents_congr represents_rescale ofGaussian_represents)
+open GaussianRationalHorner (represents_congr represents_rescale ofGaussian_represents)
 open GaussianRationalMetric (bounded qsub qsub_represents bounded_of_cleared)
 open GaussianRationalReciprocal (bound_congr)
 open RetainedHorizontalContourGeometry (centered)
@@ -44,8 +45,8 @@ private theorem bin_displacement (J j x S U : PTm n) (top : Bool)
   let b := code ⟨num 4,two*anchor J⟩ (verticalNumerator C top)
   let u := scale (num 4) a
   let v := scale (two*S) b
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 3)) hS
-  have htwo : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_two
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have htwo : Γ ⊢[PRAAx] le one (two : PTm n) := by ipra_pos
   have point := represents_rescale p a S (num 4) (ofGaussian_represents a S hS)
   have middle := represents_rescale (binCenter J j top) b two (two*S) (ofGaussian_represents b two htwo)
   have point' := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm S (num 4)) point
@@ -105,21 +106,19 @@ theorem bin_center_distance (J j x S U : PTm n) (top : Bool)
   let y := (num 4*j+two)*S
   let R := num 7*S
   let I := two*S
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 3)) hS
-  have h128 : Γ ⊢[PRAAx] le one (num 128 : PTm n) := Common.one_le_succ (num 127)
-  have hx : Γ ⊢[PRAAx] le (ad (num 4*x) (num 8*S)) R :=
-    ad_le_of₁ (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (num 4) hx₁))
-      (le_congr (by dsimp only [R]; ipra_ring) (.eqRefl _) (add_le_add_right R hx₀))
-  have hy : Γ ⊢[PRAAx] le (ad (num 4*U) y) I :=
-    ad_le_of (le_congr (.eqRefl _) (by dsimp only [y,I]; ipra_ring) (mul_le_mul_left (num 4) hy₁))
-      (le_congr (by dsimp only [y,I]; ipra_ring) (.eqRefl _)
-        (add_le_add_right I (mul_le_mul_left (num 4) hy₀)))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have hx : Γ ⊢[PRAAx] le (ad (num 4*x) (num 8*S)) R := by
+    dsimp only [R]
+    exact ad_le_of₁ (by ipra_le! with [hx₁]) (by ipra_le! with [hx₀])
+  have hy : Γ ⊢[PRAAx] le (ad (num 4*U) y) I := by
+    dsimp only [y, I]
+    exact ad_le_of (by ipra_le! with [hy₁]) (by ipra_le! with [hy₀])
   have hnorm : Γ ⊢[PRAAx] le (normSq g) (num 53*(S*S)) :=
     le_congr (displacement_norm x S U j top).eqSymm (by dsimp only [R,I]; ipra_ring)
       (Common.add_le_add (Common.mul_le_mul hx hx) (Common.mul_le_mul hy hy))
   have outer : Γ ⊢[PRAAx] le ((num 128*num 128)*(num 53*(S*S))) ((num 233*num 233)*(D*D)) :=
     le_of_eq_add (d := num 272*(S*S)) (by unfold D; ipra_ring)
-  exact bounded_of_cleared _ _ _ _ _ hD h128 (bin_displacement J j x S U top hS)
+  exact bounded_of_cleared _ _ _ _ (num 128 : PTm n) hD (by ipra_pos) (bin_displacement J j x S U top hS)
     (le_trans (mul_le_mul_left (num 128*num 128) hnorm) outer)
 
 
@@ -158,9 +157,7 @@ theorem outside_center_lower (c R a r : PTm n)
   let A := radiusNumerator R a
   let B := radiusDenominator R
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive z
-  have h64 : Γ ⊢[PRAAx] le one (num 64 : PTm n) := Common.one_le_succ (num 63)
-  have hC : Γ ⊢[PRAAx] le one C := positive_product _ _ (Common.one_le_succ (num 4))
-    (le_trans Common.one_le_two (le_add_left two (length R)))
+  have hC : Γ ⊢[PRAAx] le one C := by ipra_pos
   have eu : Γ ⊢[PRAAx] B ≐ num 64*C := by unfold B C radiusDenominator; ipra_ring
   have scale : Γ ⊢[PRAAx] num 615*(length R+two) ≐ num 123*C := by unfold C; ipra_ring
   have ea : Γ ⊢[PRAAx] le (num 123*C) A :=
@@ -169,8 +166,8 @@ theorem outside_center_lower (c R a r : PTm n)
     have left := mul_le_mul_right (D*D) (Common.mul_le_mul ea ea)
     exact le_congr (by ipra_ring)
       ((congrMul (congrMul eu eu) (.eqRefl _)).eqTrans (by ipra_ring)) (le_trans left outer)
-  exact lower_from_representation _ _ _ _ _ hD h64 (raw_represents z)
-    (Common.mul_cancel_le (positive_product _ _ hC hC) scaled)
+  exact lower_from_representation _ _ _ _ (num 64) hD (by ipra_pos) (raw_represents z)
+    (Common.mul_cancel_le (by ipra_pos : Γ ⊢[PRAAx] le one (C*C)) scaled)
 
 /-- A rejected occurrence is at least 123/64 from the original disk center.
 The conclusion holds at the boundary as well. -/
@@ -201,37 +198,30 @@ theorem pole_lower_of_center (c p r : PTm n)
   let M := normSq (rawGaussian z)
   let L := one*one*(D*D)
   let B := num 10*num 10*N
-  have h10 : Γ ⊢[PRAAx] le one (num 10 : PTm n) := Common.one_le_succ (num 9)
-  have h128 : Γ ⊢[PRAAx] le one (num 128 : PTm n) := Common.one_le_succ (num 127)
-  have h64 : Γ ⊢[PRAAx] le one (num 64 : PTm n) := Common.one_le_succ (num 63)
-  have h1280 : Γ ⊢[PRAAx] le one (num 1280 : PTm n) := Common.one_le_succ (num 1279)
   have hE : Γ ⊢[PRAAx] le one E := raw_den_positive z
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive x
   have out := lower_to_cleared z (rawGaussian z) E (num 123) (num 64)
-    hE h64 (raw_represents z) hm
+    hE (by ipra_pos) (raw_represents z) hm
   have safe : Γ ⊢[PRAAx] le L B := by
     refine .orE (lt_or_le B L) ?_ Prf.hyp0
     let Δ := lt B L :: Γ
     have main : Δ ⊢[PRAAx] le B L := le_of_lt Prf.hyp0
     have hx : Δ ⊢[PRAAx] bounded x one (num 10) :=
-      (bounded_iff x (rawGaussian x) D one (num 10) hD.wk h10.wk (raw_represents x)).iffMpr main
+      (bounded_iff x (rawGaussian x) D one (num 10) hD.wk (by ipra_pos) (raw_represents x)).iffMpr main
     have hc : Δ ⊢[PRAAx] bounded (qsub c p) (num 233) (num 128) :=
-      distance_symmetric p c (num 233) (num 128) h128.wk hd.wk
+      distance_symmetric p c (num 233) (num 128) (by ipra_pos) hd.wk
     have combine := bounded_sum (qsub c p) (qsub p r) (num 233) (num 128) one (num 10)
-      h128.wk h10.wk hc hx
+      (by ipra_pos) (by ipra_pos) hc hx
     have e : Δ ⊢[PRAAx] GaussianRationalHorner.qadd (qsub c p) (qsub p r) ≐ z :=
       GaussianReconstructionRoots.difference_chain c p r
     have small : Δ ⊢[PRAAx] bounded z (num 2458) (num 1280) :=
       bound_congr e (by ipra_ring) (by ipra_ring) combine
     have bound := bounded_to_cleared z (rawGaussian z) E (num 2458) (num 1280)
-      hE.wk h1280.wk (raw_represents z) small
-    have big : Δ ⊢[PRAAx] le ((num 2460*num 2460)*(E*E)) ((num 1280*num 1280)*M) :=
-      le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 400) out.wk)
-    have hsep : Δ ⊢[PRAAx] lt (num 2458*num 2458) (num 2460*num 2460) :=
-      le_of_eq_add (d := num 9835) (by ipra_ring)
+      hE.wk (by ipra_pos) (raw_represents z) small
+    have big : Δ ⊢[PRAAx] le ((num 2460*num 2460)*(E*E)) ((num 1280*num 1280)*M) := by ipra_le! with [out.wk]
     exact le_lt_absurd _ (le_trans big bound)
-      (Order.mul_lt_mul_right (positive_product _ _ hE.wk hE.wk) hsep)
-  exact lower_from_representation _ _ _ _ _ hD h10 (raw_represents x) safe
+      (Order.mul_lt_mul_right (by ipra_pos with [hE.wk] : Δ ⊢[PRAAx] le one (E*E)) (by ipra_le!))
+  exact lower_from_representation _ _ _ _ (num 10) hD (by ipra_pos) (raw_represents x) safe
 
 
 /-- The original horizontal rows use this same center clearance. -/
@@ -285,8 +275,7 @@ theorem marked_row_center_bound (q J R N a atop abot A j : PTm n) (top : Bool)
   intro b M S L U
   let tpos := if top then U else zero
   let tneg := if top then zero else U
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA (positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 7)) hN) (height_mesh_positive R))
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos with [height_mesh_positive (Γ := Γ) R]
   have hx : Γ ⊢[PRAAx] le S (num 4*L) :=
     le_of_eq_add (d := A*num 4*a*M) (by unfold S L meshDenominator leftNumerator; ipra_ring)
   have h := (row_index_bounds S L j hL hj)
@@ -377,10 +366,9 @@ theorem marked_horizontal_exterior_degree_bound (p y h q J R N a m atop abot A :
   let K := num 3*(pw (y+h) (num 3)+pw y (num 3))
   let D := h*(J*J)
   let E := length R*num 10
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA (positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 7)) hN) (height_mesh_positive R))
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh (positive_product _ _ hJ hJ)
-  have hSD := positive_product _ _ hS hD
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos with [height_mesh_positive (Γ := Γ) R]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have hSD : Γ ⊢[PRAAx] le one (S*D) := by ipra_pos
   have height : Γ ⊢[PRAAx] le (S*J) (ad tpos tneg) := by
     have h := (marked_height_interval J R N b A hb).andE₁
     cases top
@@ -388,8 +376,9 @@ theorem marked_horizontal_exterior_degree_bound (p y h q J R N a m atop abot A :
     · exact le_congr (.eqRefl _) (top_span U).eqSymm h
   have weights := horizontal_weight_bounds p y h S J L tpos tneg hy hh hS hJ height
   have cap : Γ ⊢[PRAAx] physicalRowCaps J R m V T E one top := by
-    ipra_enter [hin] with [b' := hb, l' := hL] using [subst_le, subst_findMark, subst_reportHeightDivisions,
-      PTm.subst_mul, PTm.subst_succ, PTm.subst_zero, subst_leftNumerator, subst_meshDenominator]
+    ipra_enter [hin] with [b' := hb, l' := hL, hA' := hA, hN' := hN] using [subst_le, subst_findMark,
+      subst_reportHeightDivisions, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero, subst_leftNumerator,
+      subst_meshDenominator]
     let sh (u : PTm n) := Syn.shift u
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh T) :: Γ.map Fm.shift
@@ -399,7 +388,7 @@ theorem marked_horizontal_exterior_degree_bound (p y h q J R N a m atop abot A :
       simpa only [T,S,L,M,sh,Syn.shift,PTm.subst_mul,subst_rowCount,subst_leftNumerator,
         subst_meshDenominator,subst_reportHeightDivisions] using k
     have centerCap := marked_row_center_bound (sh q) (sh J) (sh R) (sh N) (sh a) (sh atop) (sh abot) (sh A) j top
-      (Order.shift_one_le hA).wk (Order.shift_one_le hN).wk b' l' j'
+      hA' hN' b' l' j'
     have near : Δ ⊢[PRAAx] bounded (qsub (entry (sh V) j) (center (sh J) top)) (num 233) (num 128) := by
       simpa only [Δ,V,tpos,tneg,S,L,U,M,b,sh,Syn.shift,subst_queryRows,subst_split_coordinate,
         PTm.subst_mul,PTm.subst_zero,subst_meshDenominator,subst_leftNumerator,subst_heightNumerator,
@@ -411,6 +400,6 @@ theorem marked_horizontal_exterior_degree_bound (p y h q J R N a m atop abot A :
   have pay : Γ ⊢[PRAAx] le ((T*(K*E))*D)
       ((num 60*length R*(pw (y+h) (num 3)+pw y (num 3)))*((S*D)*one)) :=
     le_congr (by ipra_ring) (by unfold K E; ipra_ring) (mul_le_mul_right (K*E*D) narrow)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hSD (le_refl one)) hD pay ext
+  exact bounded_radius_mono _ _ ((S*D)*one) _ _ (by ipra_pos) hD pay ext
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalExteriorClearance
