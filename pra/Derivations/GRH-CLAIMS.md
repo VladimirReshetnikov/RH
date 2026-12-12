@@ -5137,9 +5137,13 @@ determinant argument.
   finds these witnesses and leaves at least half the words when
   `2s ≤ p−1`. At a prime the [survivor list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularEnumeration.lean)
   enumerates exactly the tuples acting by permutations at every place.
-  We still need to identify this action with the split translations,
-  construct the relative frames and admissible lists, and prove the
-  global count comparison and the trace averaging identity.
+  The [split action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPermutations.lean)
+  computes conjugation and right translation on these indices, with
+  the identity at zero. The [level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLevel.lean)
+  uses the correlation formula and basis counts. It still needs the
+  actual projections and characters, the phase-trace identity, the
+  admissible lists and relative frames, the global product bound
+  and the comparison of correlations with the dual count.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5150,10 +5154,13 @@ determinant argument.
   work with finite candidate lists. For [descending lists](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDescendingDimension.lean)
   we need coverage at the upper endpoint and only a one-sided
   count at the lower endpoint. The [slot transfer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSlotTransfer.lean)
-  moves a given split to its chosen representative. We still need
-  the endpoint counts, admissible lattice data, the actual marked
-  splits, orientation and local chart identities, and a lower bound
-  on the weighted number of marked vectors.
+  moves a given split to its chosen representative. Given
+  [one isometry per owner and mark](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborRawDescent.lean),
+  the program computes the oriented map, its inverse and the
+  reference map. We still need the lattice candidates and frames,
+  these isometries, the reverse label and modular chart identities,
+  the endpoint counts and a lower bound on the weighted number of
+  marked vectors.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5166,6 +5173,11 @@ determinant argument.
   bounds for the actual conjugates, including the corresponding
   integral mixed traces for the source entries. Full rank alone
   does not prove irreducibility of the recovered polynomial.
+  For the cyclotomic part, the [identity trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDegree.lean)
+  is `φ(P)`. The [scaled coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumZetaCoordinate.lean)
+  has error at most `NA/(P·2^t)` for `N` coefficients bounded by `A`
+  at any fixed coprime phase. The identification with the original
+  power basis remains open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -5174,9 +5186,12 @@ determinant argument.
   covolume as one factor and charges auxiliary lengths individually.
   The [common generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceGram.lean)
   supplies the selected and auxiliary columns for this comparison.
-  The two sets of sample bounds at the computed roots, the inverse
-  used to prove separability and the bound on their combined cost
-  remain hypotheses. The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
+  [Both projected class coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorClass.lean)
+  have bounds at the actual solver samples given labelled embeddings,
+  trace accuracy and source bounds. We must provide these inputs,
+  transfer the estimates through the rational filling matrix and
+  bound their combined cost. The inverse proving separability is
+  also required. The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
   computes both global certificates given a quotient with no zero
   divisors, a nonzero constant coefficient and a nonzero corrected
   element. Constructing the field and proving the actual nonvanishing,
