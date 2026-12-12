@@ -4898,11 +4898,18 @@ the scalar inequalities.
 
 **Alternative using a rational norm.** The same two-level estimates
 can also be used with [one nonzero rational number](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedComparison.lean)
-at the selected rank. The intended number is the field norm of the
-determinant. This route needs a bound on its absolute value, the prime
-bounds and the comparison of costs. It allows signed corrections for
-the index, denominators and change of volume. When deriving a local
-bound by [averaging over embeddings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalEmbeddingMean.lean),
+at the selected rank. When following the
+[twisted lattice proof](../../grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean),
+take the field norm of the determinant **with all height multipliers**.
+For instance, if the index bound has multiplier one, the element is
+`Gram(1) · Hγ^u · HZ`, where `u` is the auxiliary rank and `Hγ` and
+`HZ` witness the bounds for the inverse squared denominator and the
+volume ratio. The [height product rule](../../grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean)
+includes the costs of the multipliers at the complex embeddings as
+well as at the finite primes. Using the bare determinant would need a
+separate justification.
+
+When deriving a local bound by [averaging over embeddings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalEmbeddingMean.lean),
 the multiplicities must sum to the field degree and the weighted
 valuations must recover the valuation of this very rational number.
 The common field, norm and bounds still have to be constructed.
