@@ -1137,6 +1137,87 @@ the same squared error budget of one applies. The theorem
 combines this bound with the class test, moment estimate and
 projection calculation. It gives both conclusions at one prime.
 
+### Combining the class and moment computations
+
+When the classes are permuted there is a shorter test. Supply a
+permutation $\pi_i$ with its inverse and an isometry $M_{i,c}$ of
+width $\ell$ for each selected address $i$ and class $c$. The
+[generated matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTile.lean) has blocks
+
+$$
+(V_i)_{c,b}=
+\begin{cases}
+M_{i,c} & b=\pi_i(c),\\
+0 & \text{otherwise}.
+\end{cases}
+$$
+
+Two columns from different classes have disjoint supports. In
+the same class their inner product reduces to one of the small
+Gram entries. This gives [$V_i^*V_i=I$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTileColumns.lean).
+Write $A[c]$ for the $d\times\ell$ slice of columns of $A$ in
+class $c$. The [short product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTileLaw.lean)
+gives $(AV_i^*)[c]=A[\pi_i(c)]M_{i,c}^*$. Applying this to both
+inverse tables gives the [two slice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeTiles.lean).
+
+One can instead store just their difference
+$\mathcal E_j=\widehat R_j-d\widehat S_j$ at every address $j$.
+At the addresses of the split group, define
+
+$$
+U_g=(H_g-\mathcal E_g^*)/d.
+$$
+
+The [calculation with the remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRemainder.lean)
+gives $T_g=\mathcal E_g^*$. It now suffices to prove **one** slice law
+
+$$
+\mathcal E_{m(i,g)}[c]=\mathcal E_g[\pi_i(c)]M_{i,c}^* .
+$$
+
+[Taking adjoints](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRemainderOrbit.lean) gives
+$\mathcal E_{m(i,g)}^*=V_i T_g$. The
+[second moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRemainderMoment.lean) is unchanged.
+For $J$ selected addresses the required bound on the full table is
+$\sum_{j<CG}\|\mathcal E_j\|_F^2\le Jd/b^{12}$.
+With the preceding representation, projection and selection data,
+[before_remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeRemainder.lean) gives
+$\|(A-B)/32\|_F^2\le d$ for $A=X^*X$ and the original Hermitian
+model $B=16d(S+S^*)$.
+
+### A single trace test
+
+Let $C'$ denote the corrected Hermitian model built from the
+normalized matrices $U'_g$. The coefficient identity and the
+two size inequalities give $\operatorname{tr} C'\le64d$.
+The [extra test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTraceCost.lean) is just
+
+$$
+\operatorname{tr} B-\operatorname{tr} C'\le32d.
+$$
+
+In scalar notation, for positive $d$ this says
+$\operatorname{Re}(K\sum_g w_g\operatorname{tr}(U_g-U'_g))\le1$.
+Discrepancies can cancel across both coordinates and group elements.
+Only an upper bound is needed.
+
+The [one-prime theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeTrace.lean)
+keeps the approximation to $B$ at scale $32$ and allows
+$\operatorname{tr} B\le96d$. [Equality of Gram tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTracePaid.lean)
+transfers the two estimates to the actual removed columns, even
+when the ambient dimensions differ. The approximation contributes
+at most $32d$ to the trace. Thus [both levels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTraceLevels.lean)
+still cost at most $2(96+32)d=256d$ in total. This argument makes
+no claim about the squared error for $C'$.
+
+[Full.traceTests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceAction.lean) uses these estimates
+alongside the remaining action and Gram hypotheses. For ordinary RH,
+[rh_of_traces](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionTraceEndpoint.lean)
+requires a program at each of the base and doubled cutoffs. Each
+program must prove the tests, positivity of its log scale and the
+corrected height checks under the corresponding cofinal guard.
+The two guarded derivations are still open.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -1150,7 +1231,10 @@ projection calculation. It gives both conclusions at one prime.
 * Choose the off-diagonal entries and relate the normalized
   matrices to the actual projected columns. At each prime, supply
   the unitary representation and frame, the allowed blocks and the
-  selected addresses with a left inverse. Verify the class tests,
-  bound the weighted diagonal and prove the original moment estimate.
+  selected addresses with a left inverse. For the trace route,
+  construct the class permutations and local isometries, prove the
+  slice law and the full moment bound, bound the trace difference
+  and identify the removed Gram tables. The weighted diagonal
+  criterion above remains an alternative.
 
 The unprojected Gram and second-moment bounds also remain open.
