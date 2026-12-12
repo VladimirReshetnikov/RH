@@ -59,43 +59,34 @@ theorem sign_bit_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx]
 theorem sign_bit_even (b : PTm n) (h : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] signBit b ≐ qone := sel_zero h
 theorem sign_bit_odd (b : PTm n) (h : Γ ⊢[PRAAx] b ≐ one) : Γ ⊢[PRAAx] signBit b ≐ qnegative qone := sel_one h
 
-theorem unit_sign_canonical (k : PTm n) : Γ ⊢[PRAAx] canonical (unitSign k) := by
-  refine .orE (par_cases k) ?_ ?_
-  · exact GaussianRationalHorner.canonical_congr (sign_bit_even (par k) Prf.hyp0) qone_canonical
-  · exact GaussianRationalHorner.canonical_congr (sign_bit_odd (par k) Prf.hyp0)
-      (qnegative_canonical _)
+theorem unit_sign_canonical (k : PTm n) : Γ ⊢[PRAAx] canonical (unitSign k) :=
+  .orE (par_cases k)
+    (GaussianRationalHorner.canonical_congr (sign_bit_even (par k) Prf.hyp0) qone_canonical)
+    (GaussianRationalHorner.canonical_congr (sign_bit_odd (par k) Prf.hyp0) (qnegative_canonical _))
 
-private theorem par_twice (a : PTm n) : Γ ⊢[PRAAx] par (par a) ≐ par a := by
-  refine .orE (par_cases a) ?_ ?_
-  · exact ((congrAp1 parF Prf.hyp0).eqTrans par_zero).eqTrans Prf.hyp0.eqSymm
-  · have oddOne : (par a ≐ one) :: Γ ⊢[PRAAx] par one ≐ one :=
-      (par_succ zero).eqTrans ((congrMonus (.eqRefl one) par_zero).eqTrans (monus_zero one))
-    exact ((congrAp1 parF Prf.hyp0).eqTrans oddOne).eqTrans Prf.hyp0.eqSymm
+private theorem par_twice (a : PTm n) : Γ ⊢[PRAAx] par (par a) ≐ par a :=
+  .orE (par_cases a)
+    (((congrAp1 parF Prf.hyp0).eqTrans par_zero).eqTrans Prf.hyp0.eqSymm)
+    (((congrAp1 parF Prf.hyp0).eqTrans
+      ((par_succ zero).eqTrans ((congrMonus (.eqRefl one) par_zero).eqTrans (monus_zero one)))).eqTrans Prf.hyp0.eqSymm)
 
 theorem unit_sign_add (a b : PTm n) : Γ ⊢[PRAAx] unitSign (a+b) ≐ qmul (unitSign a) (unitSign b) := by
-  refine .orE (par_cases b) ?_ ?_
-  · have hb : (par b ≐ zero) :: Γ ⊢[PRAAx] par b ≐ zero := Prf.hyp0
-    exact (sign_bit_congr (par_add_even a hb)).eqTrans
+  refine .orE (par_cases b)
+    ((sign_bit_congr (par_add_even a Prf.hyp0)).eqTrans
       ((qmul_one_right (unitSign a) (unit_sign_canonical a)).eqSymm.eqTrans
-        (qmul_congr (.eqRefl _) (sign_bit_even (par b) hb).eqSymm))
-  · let Δ := (par b ≐ one) :: Γ
-    have hb : Δ ⊢[PRAAx] par b ≐ one := Prf.hyp0
-    have flip : Δ ⊢[PRAAx] par (a+b) ≐ monus one (par a) :=
-      (par_add a b).eqTrans ((congrAp1 parF ((congrAdd (.eqRefl (par a)) hb).eqTrans (succ_eq_add_one _).eqSymm)).eqTrans
-        ((par_succ _).eqTrans (congrMonus (.eqRefl one) (par_twice a))))
-    refine .orE (par_cases a) ?_ ?_
-    · have ha : (par a ≐ zero) :: Δ ⊢[PRAAx] par a ≐ zero := Prf.hyp0
-      have p := flip.wk.eqTrans ((congrMonus (.eqRefl one) ha).eqTrans (monus_zero one))
-      have negativeCanonical := qnegative_canonical (Γ := (par a ≐ zero) :: Δ) (qone : PTm n)
-      have identity := (qmul_commutative qone (qnegative qone)).eqTrans (qmul_one_right _ negativeCanonical)
-      exact (sign_bit_odd _ p).eqTrans (identity.eqSymm.eqTrans
-        (qmul_congr (sign_bit_even _ ha).eqSymm (sign_bit_odd _ hb.wk).eqSymm))
-    · have ha : (par a ≐ one) :: Δ ⊢[PRAAx] par a ≐ one := Prf.hyp0
-      have p := flip.wk.eqTrans ((congrMonus (.eqRefl one) ha).eqTrans (monus_self one))
-      have square : (par a ≐ one) :: Δ ⊢[PRAAx] qmul (qnegative qone) (qnegative qone) ≐ qone :=
-        (GaussianScalarColumnSelection.negative_both_product qone qone).eqTrans (qmul_one_right _ qone_canonical)
-      exact (sign_bit_even _ p).eqTrans (square.eqSymm.eqTrans
-        (qmul_congr (sign_bit_odd _ ha).eqSymm (sign_bit_odd _ hb.wk).eqSymm))
+        (qmul_congr (.eqRefl _) (sign_bit_even (par b) Prf.hyp0).eqSymm))) ?_
+  let Δ := (par b ≐ one) :: Γ
+  have hb : Δ ⊢[PRAAx] par b ≐ one := Prf.hyp0
+  have flip : Δ ⊢[PRAAx] par (a+b) ≐ monus one (par a) :=
+    (par_add a b).eqTrans ((congrAp1 parF ((congrAdd (.eqRefl (par a)) hb).eqTrans (succ_eq_add_one _).eqSymm)).eqTrans
+      ((par_succ _).eqTrans (congrMonus (.eqRefl one) (par_twice a))))
+  exact .orE (par_cases a)
+    ((sign_bit_odd _ (flip.wk.eqTrans ((congrMonus (.eqRefl one) Prf.hyp0).eqTrans (monus_zero one)))).eqTrans
+      (((qmul_commutative qone (qnegative qone)).eqTrans (qmul_one_right _ (qnegative_canonical _))).eqSymm.eqTrans
+        (qmul_congr (sign_bit_even _ Prf.hyp0).eqSymm (sign_bit_odd _ hb.wk).eqSymm)))
+    ((sign_bit_even _ (flip.wk.eqTrans ((congrMonus (.eqRefl one) Prf.hyp0).eqTrans (monus_self one)))).eqTrans
+      (((GaussianScalarColumnSelection.negative_both_product qone qone).eqTrans (qmul_one_right _ qone_canonical)).eqSymm.eqTrans
+        (qmul_congr (sign_bit_odd _ Prf.hyp0).eqSymm (sign_bit_odd _ hb.wk).eqSymm)))
 
 theorem inserted_sign (m p d : PTm n)
     (h : Γ ⊢[PRAAx] parity (succ m) (insertedWord m p d) ≐ par (inversions m d+(m+p))) : Γ ⊢[PRAAx]
@@ -105,24 +96,20 @@ theorem inserted_sign (m p d : PTm n)
 theorem term_factored (A m p r : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hr : Γ ⊢[PRAAx] lt r (count m))
     (h : Γ ⊢[PRAAx] parity (succ m) (insertedWord m p (entry (words m) r)) ≐ par (inversions m (entry (words m) r)+(m+p))) :
     Γ ⊢[PRAAx] inst2 (reorderedBody signedBody) (count m*p+r) (pairT m (pairT A (succ m))) ≐
-      qmul (rowWeight A m p) (signedTerm (minorTable A m p) m r) := by
+      qmul (rowWeight A m p) (signedTerm (minorTable A m p) m r) :=
   let d := entry (words m) r
-  have product := last_row_product A m p d hp
-  have sign := inserted_sign m p d h
-  exact (signed_grouped_term A m p r hp hr).eqTrans
-    ((qmul_congr sign product).eqTrans (qmul_shuffle (unitSign (m+p)) (signPoint m d) (cell A m p) (rawProduct (minorTable A m p) m d)))
+  (signed_grouped_term A m p r hp hr).eqTrans
+    ((qmul_congr (inserted_sign m p d h) (last_row_product A m p d hp)).eqTrans
+      (qmul_shuffle (unitSign (m+p)) (signPoint m d) (cell A m p) (rawProduct (minorTable A m p) m d)))
 
 theorem sign_term_at (m p r : PTm n) (h : Γ ⊢[PRAAx] signTerms m p) (hr : Γ ⊢[PRAAx] lt r (count m)) :
-    Γ ⊢[PRAAx] parity (succ m) (insertedWord m p (entry (words m) r)) ≐ par (inversions m (entry (words m) r)+(m+p)) := by
-  have rule : Γ ⊢[PRAAx] lt r (count m) ⟶ parity (succ m) (insertedWord m p (entry (words m) r)) ≐
-      par (inversions m (entry (words m) r)+(m+p)) := by
-    simpa [signTerms,par] using h.allE r
-  exact .impE rule hr
+    Γ ⊢[PRAAx] parity (succ m) (insertedWord m p (entry (words m) r)) ≐ par (inversions m (entry (words m) r)+(m+p)) :=
+  .impE (show Γ ⊢[PRAAx] lt r (count m) ⟶ parity (succ m) (insertedWord m p (entry (words m) r)) ≐
+    par (inversions m (entry (words m) r)+(m+p)) by simpa [signTerms,par] using h.allE r) hr
 
 theorem sign_block_at (m p : PTm n) (h : Γ ⊢[PRAAx] allSigns m) (hp : Γ ⊢[PRAAx] lt p (succ m)) :
-    Γ ⊢[PRAAx] signTerms m p := by
-  have rule : Γ ⊢[PRAAx] lt p (succ m) ⟶ signTerms m p := by simpa [allSigns] using h.allE p
-  exact .impE rule hp
+    Γ ⊢[PRAAx] signTerms m p :=
+  .impE (show Γ ⊢[PRAAx] lt p (succ m) ⟶ signTerms m p by simpa [allSigns] using h.allE p) hp
 
 theorem expansion_body_at (A m p : PTm n) : Γ ⊢[PRAAx] inst2 expansionBody p (pairT A m) ≐ summand A m p := by
   ipra_congr (summand (var 0) (var 1) (var 2) : PTm 3) with
@@ -130,45 +117,37 @@ theorem expansion_body_at (A m p : PTm n) : Γ ⊢[PRAAx] inst2 expansionBody p 
 
 theorem block_expansion (A m p : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (h : Γ ⊢[PRAAx] signTerms m p) :
     Γ ⊢[PRAAx] inst2 (blockBody (reorderedBody signedBody)) p (pairT (count m) (pairT m (pairT A (succ m)))) ≐ summand A m p := by
-  let t := reorderedBody signedBody
-  let x := pairT m (pairT A (succ m))
-  let y := pairT (minorTable A m p) m
-  let a := rowWeight A m p
+  let t := reorderedBody signedBody; let x := pairT m (pairT A (succ m))
+  let y := pairT (minorTable A m p) m; let a := rowWeight A m p
   have terms : Γ ⊢[PRAAx] termsEqual (offB t) (multiplyBody signedBody) (count m) (pairT (count m*p) x) (pairT a y) := by
     ipra_enter [hr] with [hp' := hp, h' := h] using [subst_lt, ConciseIPRA.PTm.subst_succ, subst_signTerms]
-    let A' := Syn.shift A
-    let m' := Syn.shift m
-    let p' := Syn.shift p
+    let A' := Syn.shift A; let m' := Syn.shift m; let p' := Syn.shift p
     let Δ := lt (var 0) (count m') :: Γ.map Fm.shift
-    have cellEq := term_factored A' m' p' (var 0) hp' hr (sign_term_at m' p' (var 0) h' hr)
-    have left := GaussianRationalFiniteProduct.offset_at (Γ := Δ) t (count m'*p') (var 0) (pairT m' (pairT A' (succ m')))
-    have right := (multiply_body_at (Γ := Δ) signedBody (rowWeight A' m' p') (var 0) (pairT (minorTable A' m' p') m')).eqTrans
-      (qmul_congr (.eqRefl _) (GaussianScalarDeterminant.signed_body_at (minorTable A' m' p') m' (var 0)))
-    simpa [Δ,t,x,y,a,A',m',p',rowWeight,Syn.shift] using left.eqTrans (cellEq.eqTrans right.eqSymm)
-  have inner := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms
-  exact (block_body_at t (count m) p x).eqTrans (inner.eqTrans
+    simpa [Δ,t,x,y,a,A',m',p',rowWeight,Syn.shift] using
+      (GaussianRationalFiniteProduct.offset_at (Γ := Δ) t (count m'*p') (var 0) (pairT m' (pairT A' (succ m')))).eqTrans
+        ((term_factored A' m' p' (var 0) hp' hr (sign_term_at m' p' (var 0) h' hr)).eqTrans
+          ((multiply_body_at (Γ := Δ) signedBody (rowWeight A' m' p') (var 0) (pairT (minorTable A' m' p') m')).eqTrans
+            (qmul_congr (.eqRefl _) (GaussianScalarDeterminant.signed_body_at (minorTable A' m' p') m' (var 0)))).eqSymm)
+  exact (block_body_at t (count m) p x).eqTrans ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
     ((sum_multiply signedBody a (count m) y).eqTrans (qmul_congr (.eqRefl a)
       (GaussianScalarDeterminant.scalar_leibniz (minorTable A m p) m).eqSymm)))
 
 theorem expansion_from_signs (A m : PTm n) (h : Γ ⊢[PRAAx] allSigns m) : Γ ⊢[PRAAx] scalarDet A (succ m) ≐ expansion A m := by
   refine (determinant_grouped A m).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
   ipra_enter [hp] with [sign := h] using [subst_allSigns]
-  let m' := Syn.shift m
-  let A' := Syn.shift A
+  let m' := Syn.shift m; let A' := Syn.shift A
   let Δ := lt (var 0) (succ m') :: Γ.map Fm.shift
-  have block := block_expansion A' m' (var 0) hp (sign_block_at m' (var 0) sign hp)
   simpa only [Δ,A',m',Syn.shift,subst_pairT,LeanProofs.IPRA.Foundations.RuntimePermutationWords.subst_count,ConciseIPRA.PTm.subst_succ] using
-    block.eqTrans (expansion_body_at A' m' (var 0)).eqSymm
+    (block_expansion A' m' (var 0) hp (sign_block_at m' (var 0) sign hp)).eqTrans (expansion_body_at A' m' (var 0)).eqSymm
 
 theorem original_signs (m : PTm n) : Γ ⊢[PRAAx] allSigns m := by
   refine .allI (.impI (.allI (.impI ?_)))
   let m' := Syn.shift (Syn.shift m)
   let Δ := lt (var 0) (count m') :: (lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift).map Fm.shift
-  have hp : Δ ⊢[PRAAx] lt (var 1) (succ m') := by
-    simpa only [Δ,m',List.map_cons,Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (succ (Syn.shift m))).shift)
   exact LeanProofs.IPRA.Foundations.RuntimePermutationInsertionParity.inserted_parity_plus m' (var 1)
-    (entry (words m') (var 0)) hp
+    (entry (words m') (var 0)) (show Δ ⊢[PRAAx] lt (var 1) (succ m') by
+      simpa only [Δ,m',List.map_cons,Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using
+        (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (succ (Syn.shift m))).shift))
 
 theorem last_row_expansion (A m : PTm n) : Γ ⊢[PRAAx] scalarDet A (succ m) ≐ expansion A m :=
   expansion_from_signs A m (original_signs m)

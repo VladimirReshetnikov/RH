@@ -98,35 +98,31 @@ theorem from_integer_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PR
 theorem normalized_lookup (P d R C i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (count (length P) R))
     (hj : Γ ⊢[PRAAx] lt j (count d C)) : Γ ⊢[PRAAx]
     cell (normalized P d R C) i j ≐ normalize
-      (coordinate (entry (normalizedList P d) (index (length P) R i)) (index d C j)) one := by
-  have e : Γ ⊢[PRAAx] cell (normalized P d R C) i j ≐
-      fromInteger (cell (selected (normalizedList P d) (length P) d R C) i j) := by
+      (coordinate (entry (normalizedList P d) (index (length P) R i)) (index d C j)) one :=
+  (show Γ ⊢[PRAAx] cell (normalized P d R C) i j ≐
+    fromInteger (cell (selected (normalizedList P d) (length P) d R C) i j) by
     simpa [normalized,presentIntegers,integerBody] using
       table_lookup (Γ := Γ) integerBody (count (length P) R) (count d C)
-        (selected (normalizedList P d) (length P) d R C) i j hi hj
-  exact e.eqTrans (from_integer_congr (selected_lookup _ _ _ _ _ _ _ hi hj))
+        (selected (normalizedList P d) (length P) d R C) i j hi hj).eqTrans
+    (from_integer_congr (selected_lookup _ _ _ _ _ _ _ hi hj))
 
 theorem normalized_cell_scale (P d R C i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (count (length P) R))
     (hj : Γ ⊢[PRAAx] lt j (count d C)) : Γ ⊢[PRAAx]
     embed (cell (normalized P d R C) i j) ≐
       GaussianRationalHorner.qmul (embed (GaussianRationalSyntheticBounds.natCode (commonDenominator P d)))
-        (embed (cell (original P d R C) i j)) := by
-  let D := commonDenominator P d
-  let r := index (length P) R i
-  let c := index d C j
-  let q := cell P r c
-  let a := coordinate (entry (normalizedList P d) r) c
+        (embed (cell (original P d R C) i j)) :=
+  let D := commonDenominator P d; let r := index (length P) R i; let c := index d C j
+  let q := cell P r c; let a := coordinate (entry (normalizedList P d) r) c
   let s := GaussianRationalSyntheticBounds.natCode D
-  have hD : Γ ⊢[PRAAx] le one D := RationalSupMetric.commonDenominator_one_le P d
-  have scaled := RationalRepresentations.represents_multiply (Γ := Γ) s q (ZT.ofNat D) a one D
-    (GaussianRationalSyntheticBounds.natCode_represents D) (cleared_representation P d r c (index_bound _ _ _ hi) (index_bound _ _ _ hj))
-  have value : Γ ⊢[PRAAx] RationalArithmetic.multiply s q ≐ normalize a one := by
-    apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
-      (RationalNormalForm.normalize_well_formed a one (le_refl one)) scaled
+  (embed_congr ((normalized_lookup P d R C i j hi hj).eqTrans
+    (RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
+      (RationalNormalForm.normalize_well_formed a one (le_refl one))
+      (RationalRepresentations.represents_multiply s q (ZT.ofNat D) a one D
+        (GaussianRationalSyntheticBounds.natCode_represents D)
+        (cleared_representation P d r c (index_bound _ _ _ hi) (index_bound _ _ _ hj)))
       (RationalIntegerNormalization.normalize_preserves_value a one (le_refl one))
-      (GaussianRationalHorner.positive_product _ _ (le_refl one) hD) (le_refl one)
-    ipra_lc
-  exact (embed_congr ((normalized_lookup P d R C i j hi hj).eqTrans value.eqSymm)).eqTrans
+      (GaussianRationalHorner.positive_product _ _ (le_refl one) (RationalSupMetric.commonDenominator_one_le P d))
+      (le_refl one) (by ipra_lc)).eqSymm)).eqTrans
     ((embed_multiply _ _).eqTrans (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _)
       (embed_congr (selected_lookup P (length P) d R C i j hi hj)).eqSymm))
 
@@ -146,76 +142,65 @@ ipra_subst scale
 theorem normalized_embedded_cell (P d R C k i j : PTm n) (hR : Γ ⊢[PRAAx] k ≐ count (length P) R)
     (hC : Γ ⊢[PRAAx] k ≐ count d C) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) : Γ ⊢[PRAAx]
     cell (matrix (normalized P d R C) k k) i j ≐
-      cell (matrixProduct (diagonal (scale P d) k k) (matrix (original P d R C) k k) k) i j := by
-  have l := (matrix_lookup (normalized P d R C) k k i j hi hj).eqTrans
-    (normalized_cell_scale P d R C i j (lt_congr (.eqRefl _) hR hi) (lt_congr (.eqRefl _) hC hj))
-  have r := (diagonal_left_action (scale P d) k k (matrix (original P d R C) k k) i j hi hj).eqTrans
-    (qmul_congr (weight_upper _ _ _ hi) (matrix_lookup (original P d R C) k k i j hi hj))
-  exact l.eqTrans r.eqSymm
+      cell (matrixProduct (diagonal (scale P d) k k) (matrix (original P d R C) k k) k) i j :=
+  ((matrix_lookup (normalized P d R C) k k i j hi hj).eqTrans
+    (normalized_cell_scale P d R C i j (lt_congr (.eqRefl _) hR hi) (lt_congr (.eqRefl _) hC hj))).eqTrans
+    ((diagonal_left_action (scale P d) k k (matrix (original P d R C) k k) i j hi hj).eqTrans
+      (qmul_congr (weight_upper _ _ _ hi) (matrix_lookup (original P d R C) k k i j hi hj))).eqSymm
 
 theorem normalized_embedded_cells (P d R C k : PTm n) (hR : Γ ⊢[PRAAx] k ≐ count (length P) R)
     (hC : Γ ⊢[PRAAx] k ≐ count d C) : Γ ⊢[PRAAx]
     scalarCellsEqual (matrix (normalized P d R C) k k)
       (matrixProduct (diagonal (scale P d) k k) (matrix (original P d R C) k k) k) k := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let shift2 (a : PTm n) := Syn.shift (Syn.shift a)
-  let K := shift2 k
+  let shift2 (a : PTm n) := Syn.shift (Syn.shift a); let K := shift2 k
   let Δ := lt (var 0) K :: lt (var 1) K :: (Γ.map Fm.shift).map Fm.shift
   have r : Δ ⊢[PRAAx] K ≐ count (length (shift2 P)) (shift2 R) := by
     simpa only [Δ,K,shift2,Fm.shift,Fm.subst_eq,subst_count,Foundations.SequenceComposition.subst_length,Syn.shift] using
       hR.shift.shift.wk.wk
   have c : Δ ⊢[PRAAx] K ≐ count (shift2 d) (shift2 C) := by
     simpa only [Δ,K,shift2,Fm.shift,Fm.subst_eq,subst_count,Syn.shift] using hC.shift.shift.wk.wk
-  have values := GaussianRationalValueEquality.value_equal_of_code
+  simpa [Δ,K,shift2,Fm.shift,Syn.shift] using GaussianRationalValueEquality.value_equal_of_code
     (normalized_embedded_cell (shift2 P) (shift2 d) (shift2 R) (shift2 C) K (var 1) (var 0) r c Prf.hyp1 Prf.hyp0)
-  simpa [Δ,K,shift2,Fm.shift,Syn.shift] using values
 
 theorem normalized_determinant_scale (P d R C k : PTm n) (hR : Γ ⊢[PRAAx] k ≐ count (length P) R)
     (hC : Γ ⊢[PRAAx] k ≐ count d C) : Γ ⊢[PRAAx]
     embed (determinant (normalized P d R C) k) ≐ qmul (power (scale P d) k)
-      (embed (determinant (original P d R C) k)) := by
-  let A := matrix (original P d R C) k k
-  let D := diagonal (scale P d) k k
-  exact (determinant_embedding _ _).eqTrans ((scalar_det_congr _ _ _ (normalized_embedded_cells P d R C k hR hC)).eqTrans
-    ((GaussianScalarDeterminantMultiplication.scalar_det_multiply D A k).eqTrans
+      (embed (determinant (original P d R C) k)) :=
+  (determinant_embedding _ _).eqTrans ((scalar_det_congr _ _ _ (normalized_embedded_cells P d R C k hR hC)).eqTrans
+    ((GaussianScalarDeterminantMultiplication.scalar_det_multiply (diagonal (scale P d) k k)
+      (matrix (original P d R C) k k) k).eqTrans
       (qmul_congr (diagonal_det _ _ _ (le_refl _)) (determinant_embedding _ _).eqSymm)))
 
 theorem positive_scale_nonzero (P d : PTm n) : Γ ⊢[PRAAx] neg (scale P d ≐ qzero) := by
   refine .impI ?_
-  let D := commonDenominator P d
-  let s := GaussianRationalSyntheticBounds.natCode D
+  let D := commonDenominator P d; let s := GaussianRationalSyntheticBounds.natCode D
   let Δ := (scale P d ≐ qzero) :: Γ
-  have eq : Δ ⊢[PRAAx] embed s ≐ embed scalarZero := Prf.hyp0.eqTrans RationalGaussianEmbedding.embed_zero.eqSymm
-  have original : Δ ⊢[PRAAx] s ≐ scalarZero :=
-    RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding s scalarZero
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one)) eq
-  have zeroValue := GaussianRationalHorner.scalar_congr original.eqSymm (ZT.derive rfl) (.eqRefl one)
-    (RationalGaussianEmbedding.scalar_zero_represents one)
-  have cross := GaussianDominantPairAlgebra.scalar_representation_cross s (ZT.ofNat D) (ZT.ofNat zero) one one
-    (GaussianRationalSyntheticBounds.natCode_represents D) zeroValue
   have hz : Δ ⊢[PRAAx] D ≐ zero := by
     apply deriveNat
-    simpa only [ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_one,map_one,mul_one] using ZT.toZ_eq cross
+    simpa only [ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_one,map_one,mul_one] using ZT.toZ_eq
+      (GaussianDominantPairAlgebra.scalar_representation_cross (Γ := Δ) s (ZT.ofNat D) (ZT.ofNat zero) one one
+        (GaussianRationalSyntheticBounds.natCode_represents D)
+        (GaussianRationalHorner.scalar_congr
+          (RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding s scalarZero
+            (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
+            (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
+            (Prf.hyp0.eqTrans RationalGaussianEmbedding.embed_zero.eqSymm)).eqSymm
+          (ZT.derive rfl) (.eqRefl one) (RationalGaussianEmbedding.scalar_zero_represents one)))
   exact le_lt_absurd _ ((le_congr (.eqRefl _) hz (RationalSupMetric.commonDenominator_one_le _ _)) : Δ ⊢[PRAAx] le one zero)
     (zero_lt_succ zero)
 
 theorem normalized_determinant_zero_iff (P d R C k : PTm n) (hR : Γ ⊢[PRAAx] k ≐ count (length P) R)
     (hC : Γ ⊢[PRAAx] k ≐ count d C) : Γ ⊢[PRAAx]
-    Fm.iff (embed (determinant (normalized P d R C) k) ≐ qzero) (embed (determinant (original P d R C) k) ≐ qzero) := by
-  let a := embed (determinant (original P d R C) k)
-  let u := power (scale P d) k
-  have equation := normalized_determinant_scale P d R C k hR hC
-  have hc := RationalGaussianEmbedding.embed_canonical (Γ := Γ) (determinant (original P d R C) k)
-  have hu := GaussianRationalReciprocal.power_canonical (Γ := Γ) (scale P d) k
-  have hn : Γ ⊢[PRAAx] neg (u ≐ qzero) := GaussianRationalPowerNonzero.power_nonzero _ _
-    (RationalGaussianEmbedding.embed_canonical _) (positive_scale_nonzero _ _)
-  refine .andI (.impI (.orE (eq_or_ne a qzero) Prf.hyp0 ?_)) (.impI ?_)
-  · let Δ := neg (a ≐ qzero) :: (embed (determinant (normalized P d R C) k) ≐ qzero) :: Γ
-    have nz : Δ ⊢[PRAAx] neg (qmul u a ≐ qzero) :=
-      GaussianRationalPolynomialProductDegree.multiply_nonzero u a hu.wk.wk hc.wk.wk hn.wk.wk Prf.hyp0
-    exact .botE _ (.impE nz (equation.wk.wk.eqSymm.eqTrans Prf.hyp1))
-  · exact equation.wk.eqTrans ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))
+    Fm.iff (embed (determinant (normalized P d R C) k) ≐ qzero) (embed (determinant (original P d R C) k) ≐ qzero) :=
+  let a := embed (determinant (original P d R C) k); let u := power (scale P d) k
+  let equation := normalized_determinant_scale P d R C k hR hC
+  .andI (.impI (.orE (eq_or_ne a qzero) Prf.hyp0
+    (.botE _ (.impE (GaussianRationalPolynomialProductDegree.multiply_nonzero u a
+      (GaussianRationalReciprocal.power_canonical (scale P d) k) (RationalGaussianEmbedding.embed_canonical _)
+      (GaussianRationalPowerNonzero.power_nonzero _ _ (RationalGaussianEmbedding.embed_canonical _)
+        (positive_scale_nonzero _ _)) Prf.hyp0) (equation.wk.wk.eqSymm.eqTrans Prf.hyp1)))))
+    (.impI (equation.wk.eqTrans ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))))
 
 theorem actual_minor_lookup_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     (lt (var 5) (count (var 1) (var 3)) ⟶ lt (var 6) (count (var 2) (var 4)) ⟶

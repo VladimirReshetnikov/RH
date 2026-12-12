@@ -212,42 +212,37 @@ theorem raw_top_split (x : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R (succ
     Γ ⊢[PRAAx] le (pw (succ T) (pairT u m)) x ⋏
       (rawCoefficient E (succ T) (succ m) x ≐
         rawCoefficient E (succ T) m (monus x (pw (succ T) (pairT u m)))) := by
-  let b := succ T; let t := coefficientWord E b (succ m) x; let W := wordCode (succ m) t
-  let k := preimage (succ m) W m; let x₀ := termAddress E b (succ m) W m
-  let P := pw b (pairT u m); let L := horizon E b (succ m); let L' := horizon E b m
+  let b := succ T; let W := wordCode (succ m) (coefficientWord E b (succ m) x)
+  let x₀ := termAddress E b (succ m) W m; let P := pw b (pairT u m)
   have word := raw_support E b (succ m) x support
-  have ht := word.andE₂.andE₁
-  have perm := (checker_reflection (succ m) W).iffMpr (retained_valid (succ m) t ht)
+  have perm := (checker_reflection (succ m) W).iffMpr (retained_valid (succ m) _ word.andE₂.andE₁)
   have found := top_word E R m T N u B x paired distinctRows below radix target support
   have hm := Order.lt_succ_of_le (le_refl (Γ := Γ) m)
-  have keq : Γ ⊢[PRAAx] k ≐ m :=
+  have keq : Γ ⊢[PRAAx] preimage (succ m) W m ≐ m :=
     .orE (lt_or_eq_of_le (Order.le_of_lt_succ found.andE₁))
-      (lt_irrefl _ _ (lt_congr (found.andE₂.andE₂.wk.eqSymm.eqTrans top.wk) (.eqRefl _)
-        (pw_lt_exp hB.wk Prf.hyp0))) Prf.hyp0
-  have lastDigit : Γ ⊢[PRAAx] digit (succ m) W m ≐ m := by
-    refine Prf.eqTrans ?_ found.andE₂.andE₁
-    ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), .eqRefl W, keq.eqSymm]
-  have lastExponent : Γ ⊢[PRAAx] exponentAt E b (digit (succ m) W m) m ≐ exponentAt E b m m := by
-    ipra_congr (exponentAt (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl E, .eqRefl b, lastDigit, .eqRefl m]
-  have stepAddress := (term_address_succ E b (succ m) W m).eqTrans (congrAdd (.eqRefl _) lastExponent)
+      (lt_irrefl _ _ (lt_congr (found.andE₂.andE₂.wk.eqSymm.eqTrans top.wk) (.eqRefl _) (pw_lt_exp hB.wk Prf.hyp0))) Prf.hyp0
+  have lastDigit : Γ ⊢[PRAAx] digit (succ m) W m ≐ m :=
+    (show Γ ⊢[PRAAx] digit (succ m) W m ≐ digit (succ m) W (preimage (succ m) W m) by
+      ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), .eqRefl W, keq.eqSymm]).eqTrans found.andE₂.andE₁
+  have stepAddress := (term_address_succ E b (succ m) W m).eqTrans (congrAdd (.eqRefl _)
+    (show Γ ⊢[PRAAx] exponentAt E b (digit (succ m) W m) m ≐ exponentAt E b m m by
+      ipra_congr (exponentAt (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl E, .eqRefl b, lastDigit, .eqRefl m]))
   have degree := word.andE₂.andE₂.eqSymm.eqTrans stepAddress
   have split := degree.eqTrans (congrAdd (.eqRefl x₀) (congrAp2 powF (restored_label E R m u paired target) (.eqRefl b)))
   have ha := row_labels_below_at R (succ m) N m m below hm hm
-  have range := word_label_range E R (succ m) W N paired below
-  have wanted := (congrAp2 remF (congrAp2 quoF stepAddress.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
-    ((row_label_digit E R (succ m) W m k m T N perm found.andE₂.andE₁ found.andE₁ paired distinctRows
-      range radix hm ha).eqTrans (eqb_of_eq keq))
   have parentLe := le_congr degree (.eqRefl _) word.andE₁
   have childLe := prefix_address_bound E b m W perm lastDigit
-  have entries := minor_coefficient_at_top_digit E R m T N L L' x₀ paired distinctRows
-    (retained_label_range E R (succ m) N paired below) radix ha wanted (horizon_covers E b (succ m))
-    (horizon_covers E b m) parentLe childLe
-  have rest := (congrMonus split (.eqRefl P)).eqTrans (add_monus x₀ P)
   exact .andI (le_congr (.eqRefl P) ((add_comm P x₀).eqTrans split.eqSymm) (le_add_right P x₀))
     ((raw_coefficient_congr E b (.eqRefl (succ m)) degree).eqTrans
-      ((exponent_inside _ _ _ parentLe).eqTrans (entries.eqTrans
-        ((exponent_inside _ _ _ childLe).eqSymm.eqTrans (raw_coefficient_congr E b (.eqRefl m) rest.eqSymm)))))
+      ((exponent_inside _ _ _ parentLe).eqTrans
+        ((minor_coefficient_at_top_digit E R m T N (horizon E b (succ m)) (horizon E b m) x₀ paired distinctRows
+          (retained_label_range E R (succ m) N paired below) radix ha
+          ((congrAp2 remF (congrAp2 quoF stepAddress.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
+            ((row_label_digit E R (succ m) W m (preimage (succ m) W m) m T N perm found.andE₂.andE₁ found.andE₁
+              paired distinctRows (word_label_range E R (succ m) W N paired below) radix hm ha).eqTrans (eqb_of_eq keq)))
+          (horizon_covers E b (succ m)) (horizon_covers E b m) parentLe childLe).eqTrans
+          ((exponent_inside _ _ _ childLe).eqSymm.eqTrans
+            (raw_coefficient_congr E b (.eqRefl m) ((congrMonus split (.eqRefl P)).eqTrans (add_monus x₀ P)).eqSymm)))))
 
 /-- A degree with a nonzero coefficient in the prefix minor lifts to the degree with the restored
 box in the last position: the coefficients agree and the row projection is `B ^ m`. -/
@@ -258,36 +253,34 @@ theorem raw_top_lift (x' : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R (succ
     Γ ⊢[PRAAx] (rawCoefficient E (succ T) (succ m) (x' + pw (succ T) (pairT u m)) ≐
         rawCoefficient E (succ T) m x') ⋏
       (degreeRowProjection (succ T) (x' + pw (succ T) (pairT u m)) N u B ≐ pw B m) := by
-  let b := succ T; let t := coefficientWord E b m x'; let V := wordCode m t; let e := termAddress E b m V m
-  let k := appendedRank m t; let W := wordCode (succ m) k; let P := pw b (pairT u m)
-  let L := horizon E b (succ m); let L' := horizon E b m
+  let b := succ T; let t := coefficientWord E b m x'; let V := wordCode m t
+  let k := appendedRank m t; let W := wordCode (succ m) k
   have word := raw_support E b m x' support
   have address := word.andE₂.andE₂
   have rank := appended_rank_spec m t word.andE₂.andE₁
-  have reads := rank.andE₂
   have hm := Order.lt_succ_of_le (le_refl (Γ := Γ) m)
-  have chosen : Γ ⊢[PRAAx] digit (succ m) W m ≐ m := by
-    refine Prf.eqTrans ?_ (appended_maximum m V)
-    ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), reads, .eqRefl m]
-  have perm := (checker_reflection (succ m) W).iffMpr (retained_valid (succ m) k rank.andE₁)
-  have degree : Γ ⊢[PRAAx] termAddress E b (succ m) W (succ m) ≐ parentDegree E b m e := by
-    refine Prf.eqTrans ?_ (appended_address E b m V)
-    ipra_congr (termAddress (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-      [.eqRefl E, .eqRefl b, .eqRefl (succ m), reads, .eqRefl (succ m)]
+  have chosen : Γ ⊢[PRAAx] digit (succ m) W m ≐ m :=
+    (show Γ ⊢[PRAAx] digit (succ m) W m ≐ digit (succ m) (insertedWord m m V) m by
+      ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), rank.andE₂, .eqRefl m]).eqTrans
+      (appended_maximum m V)
+  have degree : Γ ⊢[PRAAx] termAddress E b (succ m) W (succ m) ≐ parentDegree E b m (termAddress E b m V m) :=
+    (show Γ ⊢[PRAAx] termAddress E b (succ m) W (succ m) ≐ termAddress E b (succ m) (insertedWord m m V) (succ m) by
+      ipra_congr (termAddress (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
+        [.eqRefl E, .eqRefl b, .eqRefl (succ m), rank.andE₂, .eqRefl (succ m)]).eqTrans (appended_address E b m V)
   have lifted := congrAdd address (congrAp2 powF (restored_label E R m u paired target) (.eqRefl b))
-  have parentLe := le_congr degree (.eqRefl _) (term_address_bound E b (succ m) L W (succ m)
+  have parentLe := le_congr degree (.eqRefl _) (term_address_bound E b (succ m) (horizon E b (succ m)) W (succ m)
     (horizon_covers E b (succ m)) (le_refl _))
   have childLe := le_congr address.eqSymm (.eqRefl _) word.andE₁
-  have entries := minor_coefficient_at_appended_word E R m T N t word.andE₂.andE₁ paired distinctRows
-    (retained_label_range E R (succ m) N paired below) radix (row_labels_below_at R (succ m) N m m below hm hm)
   exact .andI
     ((raw_coefficient_congr E b (.eqRefl (succ m)) lifted.eqSymm).eqTrans
-      ((exponent_inside _ _ _ parentLe).eqTrans (entries.eqTrans
-        ((exponent_inside _ _ _ childLe).eqSymm.eqTrans (raw_coefficient_congr E b (.eqRefl m) address)))))
+      ((exponent_inside _ _ _ parentLe).eqTrans
+        ((minor_coefficient_at_appended_word E R m T N t word.andE₂.andE₁ paired distinctRows
+          (retained_label_range E R (succ m) N paired below) radix (row_labels_below_at R (succ m) N m m below hm hm)).eqTrans
+          ((exponent_inside _ _ _ childLe).eqSymm.eqTrans (raw_coefficient_congr E b (.eqRefl m) address)))))
     ((projection_congr b N u B (lifted.eqSymm.eqTrans degree.eqSymm)).eqTrans
       ((address_projection E T (succ m) W N u B (word_label_range E R (succ m) W N paired below) radix).eqTrans
-        (word_row_projection_at_selected_column E R (succ m) W m m u B paired distinctRows perm chosen hm
-          target)))
+        (word_row_projection_at_selected_column E R (succ m) W m m u B paired distinctRows
+          ((checker_reflection (succ m) W).iffMpr (retained_valid (succ m) k rank.andE₁)) chosen hm target)))
 
 end Top
 
