@@ -47,21 +47,13 @@ private theorem floor_cross (K i N : PTm k) (hi : Γ ⊢[PRAAx] lt i N) :
     let H := quo F (succ i)
     Γ ⊢[PRAAx] le (F * W) (D * H) ⋏ le (D * H) (F * W + F) := by
   intro D F W
-  let n := succ i
-  let H := quo F n
-  let R := quo D n
-  have hF := fact_quo hi
-  have hW := root_weight_at_one (Γ := Γ) K i
-  have h := natEq hF
-  have hw := natEq hW
-  have e : Γ ⊢[PRAAx] H * (n * R) ≐ F * W := by
-    ipra_lc [R, H, n, F, W, D] -𝔞 R * h - 𝔞 F * hw
-  have es : Γ ⊢[PRAAx] H * (n * succ R) ≐ F * W + F := by
-    ipra_lc [R, H, n, F, W, D] -𝔞 (succ R) * h - 𝔞 F * hw
+  let n := succ i; let H := quo F n; let R := quo D n
+  have h := natEq (fact_quo hi)
+  have hw := natEq (root_weight_at_one (Γ := Γ) K i)
   exact .andI
-    (le_congr ((mul_comm (n * R) H).eqTrans e) (.eqRefl _)
+    (le_congr ((mul_comm (n * R) H).eqTrans (by ipra_lc [R, H, n, F, W, D] -𝔞 R * h - 𝔞 F * hw)) (.eqRefl _)
       (mul_le_mul_right H (Division.mul_quo_le (x := D) (Common.succ_pos i))))
-    (le_congr (mul_comm H D) es
+    (le_congr (mul_comm H D) (by ipra_lc [R, H, n, F, W, D] -𝔞 (succ R) * h - 𝔞 F * hw)
       (mul_le_mul_left H (le_of_lt (Division.lt_mul_succ_quo (x := D) (Common.succ_pos i)))))
 
 /-- The table parameter for the compiled evaluator at exponent one. -/
@@ -90,10 +82,9 @@ private theorem evaluator_support_at (χ : PTm 2) {q t : PTm k}
     (hq : Γ ⊢[PRAAx] le one q) (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) (n : PTm k) :
     Γ ⊢[PRAAx] inst2 χ (rem n q) t ≐ eqb (gcd n q) one * inst2 χ (rem n q) t := by
   have hp := Common.pos_of_one_le hq
-  have hc := hu.allE (rem n q)
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_mul,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hc
-  have h := Prf.impE hc (Multiplicative.rem_lt' hp n)
+  have h := Prf.impE (by
+    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_mul,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hu.allE (rem n q)) (Multiplicative.rem_lt' hp n)
   rw [inst2_gaUnitB] at h
   exact h.eqTrans (congrMul (Common.congrEqb (Multiplicative.gcd_rem hp n) (.eqRefl _)) (.eqRefl _))
 
@@ -102,15 +93,11 @@ theorem real_one_table_series_at (χ : PTm 2) {q t : PTm k}
     (hq : Γ ⊢[PRAAx] le one q) (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) (i K : PTm k) :
     Γ ⊢[PRAAx] inst2 (tabSerB rwG χ) i (pairT q (pairT (oneWeightParam K) t)) ≐
       inst2 (perB χ) (succ i) (pairT q t) * rootWeight K one one (succ i) := by
-  let n := succ i
-  let C := inst2 χ (rem n q) t
-  let A := eqb (gcd n q) one
-  let W := rootWeight K one one n
-  have rearrange : Γ ⊢[PRAAx] (A * W) * C ≐ (A * C) * W := by ipra_ring
+  let n := succ i; let C := inst2 χ (rem n q) t; let A := eqb (gcd n q) one; let W := rootWeight K one one n
   exact (et_ser_at rwG χ i q (oneWeightParam K) t).eqTrans
     ((congrMul (congrMul (.eqRefl _) (rwG_at K one one n)) (.eqRefl _)).eqTrans
-      (rearrange.eqTrans (congrMul ((evaluator_support_at χ hq hu n).eqSymm.eqTrans
-        (perB_at χ n q t).eqSymm) (.eqRefl _))))
+      ((by ipra_ring : Γ ⊢[PRAAx] (A * W) * C ≐ (A * C) * W).eqTrans
+        (congrMul ((evaluator_support_at χ hq hu n).eqSymm.eqTrans (perB_at χ n q t).eqSymm) (.eqRefl _))))
 
 private theorem row_rounding (χ χ' : PTm 2) {N q K t : PTm k}
     (hq : Γ ⊢[PRAAx] le one q)
@@ -131,34 +118,29 @@ private theorem row_rounding (χ χ' : PTm 2) {N q K t : PTm k}
         le (Syn.shift D * inst2 (reciprocalCharacterBody χ) (var 0) (Syn.shift recip))
           (Syn.shift F * inst2 (tabSerB rwG χ) (var 0) (Syn.shift names) + Syn.shift F))) := by
     refine .allI (.impI ?_)
-    let N' := Syn.shift N
-    let K' := Syn.shift K
-    let q' := Syn.shift q
-    let t' := Syn.shift t
+    let N' := Syn.shift N; let K' := Syn.shift K; let q' := Syn.shift q; let t' := Syn.shift t
     let Ctx := lt (var 0) N' :: Γ.map Fm.shift
     let i : PTm (k + 1) := var 0
     let a := inst2 (perB χ) (succ i) (pairT q' t')
     let W := rootWeight K' one one (succ i)
     let H := quo (fact N') (succ i)
     have atBound := floor_cross (Γ := Ctx) K' i N' Prf.hyp0
-    have bound := real_periodic_bound_at (Γ := Ctx) χ χ' (Order.shift_one_le hq).wk (etl_shift_bound χ χ' hb).wk (succ i)
-    have ha : Ctx ⊢[PRAAx] le a one := le_trans (le_add_right _ _) bound
-    have hw := real_one_table_series_at (Γ := Ctx) χ (Order.shift_one_le hq).wk
-      (shift_char_carries_units χ hu).wk i K'
-    have hh := reciprocal_character_at (Γ := Ctx) χ i N' (pairT q' t')
-    have es : Ctx ⊢[PRAAx] fact N' * (a * W) ≐ a * (fact N' * W) := by ipra_ring
-    have et : Ctx ⊢[PRAAx] pw two K' * (a * H) ≐ a * (pw two K' * H) := by ipra_ring
-    have eS := (congrMul (.eqRefl (fact N')) hw).eqTrans es
-    have eT := (congrMul (.eqRefl (pw two K')) hh).eqTrans et
-    have hF : Syn.shift F = fact N' := by simp [Syn.shift, F, N', fact]
-    have hD : Syn.shift D = pw two K' := by simp [Syn.shift, D, K', pw, two]
-    have h1 : Syn.shift (one : PTm k) = one := by simp [Syn.shift]
-    simp only [names, recip, oneWeightParam, shift_pairT, hF, hD, h1]
-    refine .andI (le_congr eS.eqSymm eT.eqSymm (mul_le_mul_left a atBound.andE₁)) ?_
-    refine le_congr eT.eqSymm (congrAdd eS.eqSymm (.eqRefl _)) ?_
-    refine le_trans (mul_le_mul_left a atBound.andE₂) ?_
-    exact le_congr (mul_add _ _ _).eqSymm (.eqRefl _)
-      (add_le_add_left _ (le_congr (.eqRefl _) (one_mul _) (mul_le_mul_right _ ha)))
+    have ha : Ctx ⊢[PRAAx] le a one := le_trans (le_add_right _ _)
+      (real_periodic_bound_at (Γ := Ctx) χ χ' (Order.shift_one_le hq).wk (etl_shift_bound χ χ' hb).wk (succ i))
+    have eS := (congrMul (.eqRefl (fact N'))
+      (real_one_table_series_at (Γ := Ctx) χ (Order.shift_one_le hq).wk (shift_char_carries_units χ hu).wk i K')).eqTrans
+      (show Ctx ⊢[PRAAx] fact N' * (a * W) ≐ a * (fact N' * W) by ipra_ring)
+    have eT := (congrMul (.eqRefl (pw two K')) (reciprocal_character_at (Γ := Ctx) χ i N' (pairT q' t'))).eqTrans
+      (show Ctx ⊢[PRAAx] pw two K' * (a * H) ≐ a * (pw two K' * H) by ipra_ring)
+    simp only [names, recip, oneWeightParam, shift_pairT,
+      show Syn.shift F = fact N' by simp [Syn.shift, F, N', fact],
+      show Syn.shift D = pw two K' by simp [Syn.shift, D, K', pw, two],
+      show Syn.shift (one : PTm k) = one by simp [Syn.shift]]
+    exact .andI (le_congr eS.eqSymm eT.eqSymm (mul_le_mul_left a atBound.andE₁))
+      (le_congr eT.eqSymm (congrAdd eS.eqSymm (.eqRefl _))
+        (le_trans (mul_le_mul_left a atBound.andE₂)
+          (le_congr (mul_add _ _ _).eqSymm (.eqRefl _)
+            (add_le_add_left _ (le_congr (.eqRefl _) (one_mul _) (mul_le_mul_right _ ha))))))
   have lo := sum_scaled_le_weighted_pair (tabSerB rwG χ) (reciprocalCharacterBody χ) (var 1 : PTm 2)
     F D zero names recip one N (.allI (.impI (by
       refine le_congr (.eqRefl _) ?_ (Prf.impE point.allOpen.wk Prf.hyp0).andE₁
@@ -190,16 +172,12 @@ abbrev realOnePrecision (q : PTm k) : PTm k :=
 theorem real_one_precision (q : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 64 * q * realOneCutoff q) (pw two (realOnePrecision q)) := by
   let L := succ (blog q)
-  let P := pw two L
   have hq' := Common.pos_of_one_le hq
-  have h : Γ ⊢[PRAAx] le q P := le_of_lt
-    (lt_congr hq'.eqSymm (congrAp2 powF (congrSucc (congrAp1 logCode hq').eqSymm) (.eqRefl _))
-      (lt_blog (pred q)))
-  have h6 : Γ ⊢[PRAAx] pw two (num 6) ≐ num 64 := pw_numeral 2 6
-  have h12 := (pw_add (Γ := Γ) two (num 6) (num 6)).eqTrans (congrMul h6 h6)
-  have h3 : Γ ⊢[PRAAx] pw two (L + (L + L)) ≐ P * (P * P) :=
-    (pw_add two L (L + L)).eqTrans (congrMul (.eqRefl _) (pw_add two L L))
-  have scale := (pw_add (Γ := Γ) two (num 6 + num 6) (L + (L + L))).eqTrans (congrMul h12 h3)
+  have h : Γ ⊢[PRAAx] le q (pw two L) := le_of_lt
+    (lt_congr hq'.eqSymm (congrAp2 powF (congrSucc (congrAp1 logCode hq').eqSymm) (.eqRefl _)) (lt_blog (pred q)))
+  have scale := (pw_add (Γ := Γ) two (num 6 + num 6) (L + (L + L))).eqTrans
+    (congrMul ((pw_add two (num 6) (num 6)).eqTrans (congrMul (pw_numeral 2 6) (pw_numeral 2 6)))
+      ((pw_add two L (L + L)).eqTrans (congrMul (.eqRefl _) (pw_add two L L))))
   exact le_congr (by dsimp only [realOneCutoff]; ipra_ring) scale.eqSymm
     (mul_le_mul_left (num 64 * num 64) (Common.mul_le_mul h (Common.mul_le_mul h h)))
 
@@ -217,28 +195,21 @@ theorem real_one_table_rounding (χp χm : PTm 2) {N q K t : PTm k}
     let D := pw two K
     Γ ⊢[PRAAx] le (absd (F * U.pos + D * T.neg) (D * T.pos + F * U.neg)) (F * N) := by
   intro T U F D
-  let A := F * U.pos + D * T.neg
-  let B := D * T.pos + F * U.neg
-  have hswap : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      le (inst2 χm (var 0) (Syn.shift t) + inst2 χp (var 0) (Syn.shift t)) one) :=
-    .allI (.impI (le_congr (add_comm _ _) (.eqRefl _) (Prf.impE hb.allOpen.wk Prf.hyp0)))
   have hp := row_rounding χp χm (K := K) (N := N) hq hb hup
-  have hm := row_rounding χm χp (K := K) (N := N) hq hswap hum
-  have eP := Prf.andE₁ (tab_eval rwG χp χm (N := N) (y := oneWeightParam K) (t := t) hq)
-  have eM := Prf.andE₂ (tab_eval rwG χp χm (N := N) (y := oneWeightParam K) (t := t) hq)
-  have p := congrMul (.eqRefl F) eP
-  have m := congrMul (.eqRefl F) eM
-  refine AbsDiff.absd_le ?_ ?_
-  · have e : Γ ⊢[PRAAx] D * T.pos + (F * U.neg + F * N) ≐ B + F * N := by
-      dsimp only [B]
-      ipra_ring
-    exact le_congr (congrAdd p.eqSymm (.eqRefl _)) ((congrAdd (.eqRefl _) (congrAdd m.eqSymm (.eqRefl _))).eqTrans e)
-      (add_le_add₂ hp.andE₁ hm.andE₂)
-  · have e : Γ ⊢[PRAAx] (F * U.pos + F * N) + D * T.neg ≐ A + F * N := by
-      dsimp only [A]
-      ipra_ring
-    exact le_congr (congrAdd (.eqRefl _) m.eqSymm) ((congrAdd (congrAdd p.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans e)
-      (add_le_add₂ hp.andE₂ hm.andE₁)
+  have hm := row_rounding χm χp (K := K) (N := N) hq
+    (.allI (.impI (le_congr (add_comm _ _) (.eqRefl _) (Prf.impE hb.allOpen.wk Prf.hyp0)))) hum
+  have ev := tab_eval rwG χp χm (N := N) (y := oneWeightParam K) (t := t) hq
+  have p := congrMul (.eqRefl F) ev.andE₁
+  have m := congrMul (.eqRefl F) ev.andE₂
+  exact AbsDiff.absd_le
+    (le_congr (congrAdd p.eqSymm (.eqRefl _))
+      ((congrAdd (.eqRefl _) (congrAdd m.eqSymm (.eqRefl _))).eqTrans
+        (show Γ ⊢[PRAAx] D * T.pos + (F * U.neg + F * N) ≐ (D * T.pos + F * U.neg) + F * N by ipra_ring))
+      (add_le_add₂ hp.andE₁ hm.andE₂))
+    (le_congr (congrAdd (.eqRefl _) m.eqSymm)
+      ((congrAdd (congrAdd p.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
+        (show Γ ⊢[PRAAx] (F * U.pos + F * N) + D * T.neg ≐ (F * U.pos + D * T.neg) + F * N by ipra_ring))
+      (add_le_add₂ hp.andE₂ hm.andE₁))
 
 /-- Carry an exact reciprocal margin of (3/(8q)) through the rounding
 comparison when the dyadic precision spends at most (1/(64q)). -/
@@ -248,21 +219,17 @@ private theorem rounded_margin (q N K : PTm k) (T U : ZT k)
       (absd (fact N * U.pos + pw two K * T.neg) (pw two K * T.pos + fact N * U.neg)) (fact N * N))
     (hK : Γ ⊢[PRAAx] le (num 64 * q * N) (pw two K)) :
     Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
-  let F := fact N
-  let D := pw two K
-  let A := F * U.pos + D * T.neg
-  let B := D * T.pos + F * U.neg
-  let L := num 23 * D + num 64 * q * U.neg
-  let R := num 64 * q * U.pos
-  have h := le_trans (AbsDiff.le_absd_r A B) (add_le_add_left A hR)
+  let F := fact N; let D := pw two K
+  let A := F * U.pos + D * T.neg; let B := D * T.pos + F * U.neg
+  let L := num 23 * D + num 64 * q * U.neg; let R := num 64 * q * U.pos
   have eT := natEq (eq_add_of_le hT)
-  have eR := natEq (eq_add_of_le h)
+  have eR := natEq (eq_add_of_le (le_trans (AbsDiff.le_absd_r A B) (add_le_add_left A hR)))
   have eK := natEq (eq_add_of_le hK)
-  have e : Γ ⊢[PRAAx] F * R ≐ F * L +
-      (num 8 * D * monus (num 8 * q * T.pos) (num 3 * F + num 8 * q * T.neg) +
-        num 64 * q * monus (A + F * N) B + F * monus D (num 64 * q * N)) := by
-    ipra_lc [A, B, F, D, L, R] 8 * 𝔞 D * eT + 64 * 𝔞 q * eR + 𝔞 F * eK
-  exact le_cancel_pos (Primes.fact_pos N) (le_of_eq_add e)
+  exact le_cancel_pos (Primes.fact_pos N) (le_of_eq_add (by
+    ipra_lc [A, B, F, D, L, R] 8 * 𝔞 D * eT + 64 * 𝔞 q * eR + 𝔞 F * eK :
+      Γ ⊢[PRAAx] F * R ≐ F * L +
+        (num 8 * D * monus (num 8 * q * T.pos) (num 3 * F + num 8 * q * T.neg) +
+          num 64 * q * monus (A + F * N) B + F * monus D (num 64 * q * N))))
 
 /-- Transfer a checked exact reciprocal margin directly to the compiled signed
 table, using the fixed cutoff and the proved sufficient dyadic precision. -/
@@ -290,16 +257,12 @@ at the fixed cutoff. The receiver allows (4/(64q)) for the tail. -/
 theorem real_one_tail_budget (q K : PTm k) :
     Γ ⊢[PRAAx] le
       (num 64 * q * (two * q * rootWeight K one one (succ (realOneCutoff q))))
-      (two * pw two K) := by
+      (two * pw two K) :=
   let N := realOneCutoff q
-  let W := rootWeight K one one (succ N)
-  let D := pw two K
-  have hw := root_weight_at_one (Γ := Γ) K N
-  have h := le_congr (congrMul (.eqRefl _) hw.eqSymm) (.eqRefl _)
-    (Division.mul_quo_le (x := D) (Common.succ_pos N))
-  have h' := le_trans (mul_le_mul_right W (le_succ_self N)) h
-  exact le_congr (by dsimp only [N, realOneCutoff]; ipra_ring) (.eqRefl _)
-    (mul_le_mul_left two h')
+  le_congr (by dsimp only [N, realOneCutoff]; ipra_ring) (.eqRefl _) (mul_le_mul_left two
+    (le_trans (mul_le_mul_right (rootWeight K one one (succ N)) (le_succ_self N))
+      (le_congr (congrMul (.eqRefl _) (root_weight_at_one (Γ := Γ) K N).eqSymm) (.eqRefl _)
+        (Division.mul_quo_le (x := pw two K) (Common.succ_pos N)))))
 
 /-- At the fixed Z1 cutoff and precision, the compiled signed table has value
 at least (23/(64q)). This leaves (18/(64q)) after subtracting the
@@ -315,8 +278,8 @@ theorem real_one_table_margin (χp χm : PTm 2) {u q t : PTm k}
     (huP : Γ ⊢[PRAAx] inst2 χp u t ≐ zero) (huM : Γ ⊢[PRAAx] inst2 χm u t ≐ one) :
     let K := realOnePrecision q
     let U := realOneTable χp χm (realOneCutoff q) q K t
-    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
-  have hT := real_char_finite_reciprocal_margin χp χm hq hp hm hb h1P h1M hu huq huP huM (real_one_cutoff_ge q)
-  exact real_one_table_margin_from_exact χp χm (le_trans Common.one_le_two hq) hb hup hum hT
+    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) :=
+  real_one_table_margin_from_exact χp χm (le_trans Common.one_le_two hq) hb hup hum
+    (real_char_finite_reciprocal_margin χp χm hq hp hm hb h1P h1M hu huq huP huM (real_one_cutoff_ge q))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

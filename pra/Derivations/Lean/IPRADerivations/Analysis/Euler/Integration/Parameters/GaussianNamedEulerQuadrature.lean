@@ -69,16 +69,13 @@ theorem parameter_budget (f : PR 2) (p x A : PTm n) :
     (GaussianExponentialReference.unit_monotone (le_add_left _ _))
 
 theorem row_budget (p R A : PTm n) :
-    Γ ⊢[PRAAx] le ((two*two)*top p A R*unit p) (unit (evaluationPrecision p A R)) := by
+    Γ ⊢[PRAAx] le ((two*two)*top p A R*unit p) (unit (evaluationPrecision p A R)) :=
   let T := top p A R
-  have ep : Γ ⊢[PRAAx] unit (p+num 2) ≐ unit p*(two*two) :=
-    (pw_add two p (num 2)).eqTrans (congrMul (.eqRefl _)
-      ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))))
-  have later : Γ ⊢[PRAAx] le (p+num 2) (p+num 6) := le_of_eq_add (d := num 4) (by ipra_ring)
-  have first := GaussianExponentialReference.unit_monotone later
-  have rest := GaussianCompactRiemannName.precision_lower (Γ := Γ) p T
-  exact le_trans (le_congr ((congrMul ep (.eqRefl T)).eqTrans (by ipra_ring))
-    (.eqRefl _) (mul_le_mul_right T first)) (le_trans rest
+  le_trans (le_congr ((congrMul ((pw_add two p (num 2)).eqTrans (congrMul (.eqRefl _)
+      ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))))) (.eqRefl T)).eqTrans
+        (by dsimp only [T, unit]; ipra_ring))
+    (.eqRefl _) (mul_le_mul_right T (GaussianExponentialReference.unit_monotone (le_of_eq_add (d := num 4) (by ipra_ring)))))
+    (le_trans (GaussianCompactRiemannName.precision_lower (Γ := Γ) p T)
       (GaussianExponentialReference.unit_monotone (le_of_eq_add (d := num 4)
         (by unfold GaussianCompactRiemannName.precision evaluationPrecision T; ipra_ring))))
 
@@ -114,29 +111,23 @@ private theorem original_grid_from_rows (f : PR 2) (p x A : PTm n) (h : Γ ⊢[P
   let d := rateDenominator U q q
   let z := GaussianEulerIntegrandName.fixedData (numerator f r x) (denominator f r x)
   have hE : Γ ⊢[PRAAx] le one E := eta_den_positive p m R
-  have hM : Γ ⊢[PRAAx] le one M := GaussianCompactRiemannName.mesh_positive _ _ _
   have hd : Γ ⊢[PRAAx] le one d := denominator_positive _ _ _ (unit_positive r)
-  have rows := GaussianCompactScalarMajorant.common_mesh_distance
-    (sampleBody (GaussianNamedEulerIntegrand.evaluatorF f)) (sampleBody GaussianEulerIntegrandName.evaluatorF)
-    M (sampleData q M one C E x) (sampleData q M one C E z) C E a d hM hE hd h
-  have out := GaussianEulerImproperName.actual_sampler (Γ := Γ) p (numerator f r x) R (denominator f r x) m
   have whole : Γ ⊢[PRAAx] distanceBounded (original f p x A) (frozen f p x A) (C*a) (E*d) :=
-    distance_congr (.eqRefl _) out.eqSymm (.eqRefl _) (.eqRefl _) rows
-  have first : Γ ⊢[PRAAx] le (two*T*K*W) U :=
-    le_congr (by dsimp only [W,K,T,E,parameterGain]; ipra_ring) (.eqRefl _) (parameter_budget f p x A)
-  have second : Γ ⊢[PRAAx] le ((two*two)*T*W) V := row_budget p R m
-  have twoHalves := add_le_add₂ (mul_le_mul_right (V*V) first) (mul_le_mul_right (U*V) second)
+    distance_congr (.eqRefl _) (GaussianEulerImproperName.actual_sampler (Γ := Γ) p (numerator f r x) R (denominator f r x) m).eqSymm
+      (.eqRefl _) (.eqRefl _) (GaussianCompactScalarMajorant.common_mesh_distance
+        (sampleBody (GaussianNamedEulerIntegrand.evaluatorF f)) (sampleBody GaussianEulerIntegrandName.evaluatorF)
+        M (sampleData q M one C E x) (sampleData q M one C E z) C E a d (GaussianCompactRiemannName.mesh_positive _ _ _) hE hd h)
   have heightBudget : Γ ⊢[PRAAx] le (T*a*W) d :=
     RationalValueBounds.positive_cancel RationalAlgebra.two_positive
-      (le_congr (by dsimp only [a,V,rateNumerator]; ipra_ring)
-        (by dsimp only [d,V,rateDenominator]; ipra_ring) twoHalves)
-  have scaleWidth := mul_le_mul_right (a*W) (width_bound (Γ := Γ) p m R)
-  have scaleBound := mul_le_mul_right E heightBudget
-  have weighted : Γ ⊢[PRAAx] le ((C*a)*W) (T*a*W*E) :=
-    le_congr (by dsimp only [C]; ipra_ring) (by dsimp only [T,E]; ipra_ring) scaleWidth
-  have enough : Γ ⊢[PRAAx] le ((C*a)*W) (one*(E*d)) :=
-    le_trans weighted (le_congr (.eqRefl _) (by ipra_ring) scaleBound)
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hE hd) (unit_positive p) enough whole
+      (le_congr (by dsimp only [a, V, T, W, K, rateNumerator]; ipra_ring) (by dsimp only [d, V, rateDenominator]; ipra_ring)
+        (add_le_add₂
+          (mul_le_mul_right (V*V) (show Γ ⊢[PRAAx] le (two*T*K*W) U from
+            le_congr (by dsimp only [W, K, T, E, parameterGain]; ipra_ring) (.eqRefl _) (parameter_budget f p x A)))
+          (mul_le_mul_right (U*V) (row_budget p R m))))
+  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hE hd) (unit_positive p)
+    (le_trans (le_congr (by dsimp only [C]; ipra_ring) (by dsimp only [T, E]; ipra_ring)
+        (mul_le_mul_right (a*W) (width_bound (Γ := Γ) p m R)))
+      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right E heightBudget))) whole
 
 
 ipra_subst original [width, etaDen, top, GaussianGammaIntegralCutoffs.height, GaussianGammaIntegralCutoffs.tailCoefficient]
@@ -173,32 +164,27 @@ private theorem cell (f : PR 2) (i p x A : PTm n)
   let b := E*M
   let F := GaussianNamedEulerIntegrand.evaluatorF f
   let G := GaussianEulerIntegrandName.evaluatorF
-  have hM : Γ ⊢[PRAAx] le one M := GaussianCompactRiemannName.mesh_positive _ _ _
   have hE : Γ ⊢[PRAAx] le one E := eta_den_positive p m R
-  have hend : Γ ⊢[PRAAx] le (one+C) (E*T) :=
-    le_congr (exact_right_endpoint p m R).eqSymm (.eqRefl _) (le_refl _)
-  have domain := GaussianBetaKernelGridComparison.grid_domain i M C E T hM hE (le_of_lt hi) hend
   have native := (frozen_margin f p x A h).andE₁.andE₂.andE₁
-  have src : Γ ⊢[PRAAx] GaussianNamedEulerIntegrandParameterContinuity.input f x z B E T a b one (unit r) :=
-    .andI h.andE₁ (.andI (.andI native.andE₁ (.andI hE native.andE₂))
-      (.andI domain (.andI (unit_positive r) (GaussianNamedRationalApproximation.frozen_constant_rate f x r h.andE₁))))
-  have close := GaussianNamedEulerIntegrandParameterContinuity.original_observations f q q x z B E T a b one (unit r) src
   have grid : Γ ⊢[PRAAx] GaussianCompactRiemannName.grid i M one C E ≐ pairT a b :=
     congrPairT (by dsimp only [a]; ipra_ring) (.eqRefl b)
-  have left := (sample_body_at F i q M one C E x).eqTrans
-    (congrAp3 F (.eqRefl q) grid (.eqRefl x))
-  have right := (sample_body_at G i q M one C E (GaussianEulerIntegrandName.fixedData z B)).eqTrans
-    (congrAp3 G (.eqRefl q) grid (.eqRefl _))
-  exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) close
+  exact distance_congr ((sample_body_at F i q M one C E x).eqTrans (congrAp3 F (.eqRefl q) grid (.eqRefl x))).eqSymm
+    ((sample_body_at G i q M one C E (GaussianEulerIntegrandName.fixedData z B)).eqTrans
+      (congrAp3 G (.eqRefl q) grid (.eqRefl _))).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianNamedEulerIntegrandParameterContinuity.original_observations f q q x z B E T a b one (unit r)
+      (.andI h.andE₁ (.andI (.andI native.andE₁ (.andI hE native.andE₂))
+        (.andI (GaussianBetaKernelGridComparison.grid_domain i M C E T (GaussianCompactRiemannName.mesh_positive _ _ _)
+            hE (le_of_lt hi) (le_congr (exact_right_endpoint p m R).eqSymm (.eqRefl _) (le_refl _)))
+          (.andI (unit_positive r) (GaussianNamedRationalApproximation.frozen_constant_rate f x r h.andE₁))))))
 
 private theorem original_rows (f : PR 2) (p x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
-    Γ ⊢[PRAAx] comparisonRows f p x A := by
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source f (Syn.shift x) (Syn.shift A) := by
-    simpa only [Fm.shift,Syn.shift,GaussianNamedRightHalfPlane.subst_source] using h.shift
-  simpa [comparisonRows,termsDistance,Syn.shift,width,etaDen,top,
-    GaussianGammaIntegralCutoffs.height,GaussianGammaIntegralCutoffs.tailCoefficient] using
-    cell f (var 0) (Syn.shift p) (Syn.shift x) (Syn.shift A) hs.wk Prf.hyp0
+    Γ ⊢[PRAAx] comparisonRows f p x A :=
+  .allI (.impI (by
+    simpa [comparisonRows, termsDistance, Syn.shift, width, etaDen, top,
+      GaussianGammaIntegralCutoffs.height, GaussianGammaIntegralCutoffs.tailCoefficient] using
+      cell f (var 0) (Syn.shift p) (Syn.shift x) (Syn.shift A)
+        (by simpa only [Fm.shift, Syn.shift, GaussianNamedRightHalfPlane.subst_source] using h.shift :
+          Γ.map Fm.shift ⊢[PRAAx] _).wk Prf.hyp0))
 
 theorem original_grid_comparison (f : PR 2) (p x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
     Γ ⊢[PRAAx] distanceBounded (original f p x A) (frozen f p x A) one (unit p) :=
@@ -232,32 +218,26 @@ theorem original_diagonal (f : PR 2) (p x A : PTm n) (h : Γ ⊢[PRAAx] source f
     distance_radius_mono _ _ _ _ _ _ hp hk
       (le_congr (one_mul V).eqSymm (mul_comm _ _) (le_congr dp.eqSymm (.eqRefl _) (le_refl _)))
       (original_grid_comparison f p x A h)
-  have old := cross_at _ _ _ _ p k
-    (GaussianEulerIntegralGammaIdentification.original_Euler_integral_is_Gamma z R B m hn)
-  have budget : Γ ⊢[PRAAx] (U+V)*V ≐ num 3*(U*V) :=
-    (congrMul (congrAdd (.eqRefl U) dp) (.eqRefl V)).eqTrans (by ipra_ring)
-  have compare : Γ ⊢[PRAAx] le ((U+V)*V) (num 3*(U*V)) :=
-    le_congr budget.eqSymm (.eqRefl _) (le_refl _)
   have middle : Γ ⊢[PRAAx] distanceBounded J G (num 3) V :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hp hk) hk compare old
+    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hp hk) hk
+      (le_congr ((congrMul (congrAdd (.eqRefl U) dp) (.eqRefl V)).eqTrans
+        (show Γ ⊢[PRAAx] (U+U*two)*V ≐ num 3*(U*V) by ipra_ring)).eqSymm (.eqRefl _) (le_refl _))
+      (cross_at _ _ _ _ p k (GaussianEulerIntegralGammaIdentification.original_Euler_integral_is_Gamma z R B m hn))
   have cap := GaussianNamedGamma.clock_demand f p x A k (le_refl (Γ := Γ) k)
-  have close := GaussianNamedGamma.input_observations f x r t
-    (GaussianGammaHalfPlaneInputContinuity.modulus k R m) h.andE₁ (le_trans cap (le_add_right _ _)) cap
-  have wSource := GaussianNamedRightHalfPlane.actual_late_source f x A t h
-    (GaussianNamedGamma.clock_margin f p x A)
-  have mixed := GaussianGammaHalfPlaneInputContinuity.original_gamma_observations k k k z w R B D m hn
-    (.andI wSource (GaussianNameBounds.U_positive f x)) close
   have right : Γ ⊢[PRAAx] distanceBounded G H (num 3) V :=
     distance_radius_mono _ _ _ _ _ _ (denominator_positive _ _ _ hk) hk
-      (le_of_eq_add (d := zero) (by dsimp only [rateNumerator,rateDenominator,V]; ipra_ring)) mixed
-  have sum := distance_triangle_same I G H (two+num 3) (num 3) V hk
-    (distance_triangle_same I J G two (num 3) V hk left middle) right
-  have e : Γ ⊢[PRAAx] (two+num 3+num 3)*U ≐ num 4*V :=
-    (by ipra_ring : Γ ⊢[PRAAx] (two+num 3+num 3)*U ≐ num 4*(U*two)).eqTrans
-      (congrMul (.eqRefl _) dp.eqSymm)
-  have final : Γ ⊢[PRAAx] distanceBounded I H (num 4) U :=
-    distance_radius_mono _ _ _ _ _ _ hk hp (le_congr e.eqSymm (.eqRefl _) (le_refl _)) sum
-  exact distance_congr (.eqRefl _) (GaussianNamedGamma.name_at f p x A).eqSymm (.eqRefl _) (.eqRefl _) final
+      (le_of_eq_add (d := zero) (by dsimp only [rateNumerator, rateDenominator, V]; ipra_ring))
+      (GaussianGammaHalfPlaneInputContinuity.original_gamma_observations k k k z w R B D m hn
+        (.andI (GaussianNamedRightHalfPlane.actual_late_source f x A t h (GaussianNamedGamma.clock_margin f p x A))
+          (GaussianNameBounds.U_positive f x))
+        (GaussianNamedGamma.input_observations f x r t
+          (GaussianGammaHalfPlaneInputContinuity.modulus k R m) h.andE₁ (le_trans cap (le_add_right _ _)) cap))
+  exact distance_congr (.eqRefl _) (GaussianNamedGamma.name_at f p x A).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono _ _ _ _ _ _ hk hp
+      (le_congr (((by ipra_ring : Γ ⊢[PRAAx] (two+num 3+num 3)*U ≐ num 4*(U*two)).eqTrans
+        (congrMul (.eqRefl _) dp.eqSymm))).eqSymm (.eqRefl _) (le_refl _))
+      (distance_triangle_same I G H (two+num 3) (num 3) V hk
+        (distance_triangle_same I J G two (num 3) V hk left middle) right))
 
 def retimed (p : PTm n) : PTm n := p+num 3
 def body (f : PR 2) : PTm 2 := original f (retimed (var 0)) (fstT (var 1)) (sndT (var 1))
@@ -281,21 +261,20 @@ theorem independent_observations (f : PR 2) (p q x A : PTm n) (h : Γ ⊢[PRAAx]
   let V := unit q
   let W := unit t
   have eq : Γ ⊢[PRAAx] W ≐ U*num 8 :=
-    (pw_add two p (num 3)).eqTrans (congrMul (.eqRefl _) (by
-      exact (pw_succ two (num 2)).eqTrans ((congrMul
+    (pw_add two p (num 3)).eqTrans (congrMul (.eqRefl _)
+      ((pw_succ two (num 2)).eqTrans ((congrMul
         ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))) (.eqRefl two)).eqTrans (by ipra_ring))))
-  have cap : Γ ⊢[PRAAx] le (num 5*U) W :=
-    le_of_eq_add (d := num 3*U) (eq.eqTrans (by ipra_ring))
   have pos : Γ ⊢[PRAAx] le one (W*V) := positive_product _ _ (unit_positive t) (unit_positive q)
-  have left := distance_radius_mono _ _ _ _ (num 4*V) (W*V) (unit_positive t) pos
-    (le_of_eq_add (d := zero) (by ipra_ring)) (original_diagonal f t x A h)
-  have right := GaussianNameEquivalence.point_at H a t q (GaussianNamedGamma.name_regular f x A h)
-  have total := distance_triangle_same (original f t x A) (ap2 H t a) (ap2 H q a) (num 4*V) (W+V) (W*V) pos left right
-  have bound := add_le_add₂ (mul_le_mul_right (V*V) cap) (le_refl (Γ := Γ) (W*U*V))
-  have final : Γ ⊢[PRAAx] distanceBounded (original f t x A) (ap2 H q a) (U+V) (U*V) :=
-    distance_radius_mono _ _ _ _ _ _ pos (positive_product _ _ (unit_positive p) (unit_positive q))
-      (le_congr (by ipra_ring) (by ipra_ring) bound) total
-  exact distance_congr (name_at f p x A).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) final
+  exact distance_congr (name_at f p x A).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono _ _ _ _ _ _ pos (positive_product _ _ (unit_positive p) (unit_positive q))
+      (le_congr (by dsimp only [U, V]; ipra_ring) (by dsimp only [U, V]; ipra_ring)
+        (add_le_add₂ (mul_le_mul_right (V*V) (show Γ ⊢[PRAAx] le (num 5*U) W from
+            le_of_eq_add (d := num 3*U) (eq.eqTrans (by ipra_ring))))
+          (le_refl (Γ := Γ) (W*U*V))))
+      (distance_triangle_same (original f t x A) (ap2 H t a) (ap2 H q a) (num 4*V) (W+V) (W*V) pos
+        (distance_radius_mono _ _ _ _ (num 4*V) (W*V) (unit_positive t) pos
+          (le_of_eq_add (d := zero) (by ipra_ring)) (original_diagonal f t x A h))
+        (GaussianNameEquivalence.point_at H a t q (GaussianNamedGamma.name_regular f x A h))))
 
 theorem original_named_Euler_integral_is_Gamma (f : PR 2) (x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (GaussianNamedGamma.nameF f)

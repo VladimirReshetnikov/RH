@@ -26,11 +26,9 @@ private noncomputable def power (N : ℕ) (T x : ℝ) : ℂ := (N : ℂ)^(line T
 
 private theorem power_cap (N : ℕ) (hN : 0 < N) (T x : ℝ) (hx : x ≤ 2) :
     ‖power N T x‖ ≤ (N : ℝ)^3 := by
-  have hn : (0 : ℝ) < N := by exact_mod_cast hN
-  have hn₁ : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hre : (line T x+1).re = x+1 := by rw [line_eq]; simp [Complex.add_re]
-  rw [power,← Complex.ofReal_natCast,Complex.norm_cpow_eq_rpow_re_of_pos hn,hre]
-  exact (Real.rpow_le_rpow_of_exponent_le hn₁ (show x+1 ≤ (3 : ℝ) by linarith)).trans_eq
+  rw [power, ← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos (by exact_mod_cast hN),
+    show (line T x+1).re = x+1 by rw [line_eq]; simp [Complex.add_re] ]
+  exact (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN) (show x+1 ≤ (3 : ℝ) by linarith)).trans_eq
     (Real.rpow_natCast _ 3)
 
 private theorem power_change (N : ℕ) (hN : 0 < N) (T x u : ℝ)
@@ -38,56 +36,46 @@ private theorem power_change (N : ℕ) (hN : 0 < N) (T x u : ℝ)
     ‖power N T x-power N T u‖ ≤ (N : ℝ)^4*|x-u| := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hN
   have hn' : (0 : ℝ) < N := by exact_mod_cast hN
-  have hn₁ : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hd (v : ℝ) : HasDerivAt (power N T) (power N T v*Complex.log (N : ℂ)) v := by
     have a : HasDerivAt (fun x : ℝ => (x : ℂ)) 1 v := by
-      simpa only [Complex.ofRealCLM_apply,Complex.ofReal_one] using! Complex.ofRealCLM.hasDerivAt (x := v)
-    have c := (((a.add_const ((T : ℂ)*Complex.I)).add_const (1 : ℂ)).const_mul
-      (Complex.log (N : ℂ))).cexp
-    have eq : power N T = fun x : ℝ => Complex.exp (Complex.log (N : ℂ)*((x : ℂ)+(T : ℂ)*Complex.I+1)) := by
-      funext x
-      rw [power,Complex.cpow_def_of_ne_zero hn,line]
-    rw [eq]
-    simpa only [mul_one] using c
+      simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one] using! Complex.ofRealCLM.hasDerivAt (x := v)
+    rw [show power N T = fun x : ℝ => Complex.exp (Complex.log (N : ℂ)*((x : ℂ)+(T : ℂ)*Complex.I+1)) from
+      funext fun x => by rw [power, Complex.cpow_def_of_ne_zero hn, line] ]
+    simpa only [mul_one] using (((a.add_const ((T : ℂ)*Complex.I)).add_const (1 : ℂ)).const_mul (Complex.log (N : ℂ))).cexp
   have hlog : ‖Complex.log (N : ℂ)‖ ≤ (N : ℝ) := by
-    rw [← Complex.ofReal_natCast,← Complex.ofReal_log hn'.le,Complex.norm_real,Real.norm_eq_abs,
-      abs_of_nonneg (Real.log_nonneg hn₁)]
+    rw [← Complex.ofReal_natCast, ← Complex.ofReal_log hn'.le, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hN))]
     linarith [Real.log_le_sub_one_of_pos hn']
-  have cap (v : ℝ) (hv : v ∈ Icc 0 2) :
-      ‖power N T v*Complex.log (N : ℂ)‖ ≤ (N : ℝ)^4 := by
-    rw [norm_mul]
-    exact (mul_le_mul (power_cap N hN T v hv.2) hlog (norm_nonneg _) (by positivity)).trans_eq
-      (by ring)
   simpa only [Real.norm_eq_abs] using
     (convex_Icc (0 : ℝ) 2).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun v _ => (hd v).hasDerivWithinAt) cap hu hx
+      (fun v _ => (hd v).hasDerivWithinAt)
+      (fun v hv => by rw [norm_mul]; exact (mul_le_mul (power_cap N hN T v hv.2) hlog (norm_nonneg _) (by positivity)).trans_eq (by ring))
+      hu hx
 
 private noncomputable def reciprocalPair (T x : ℝ) : ℂ := (line T x)⁻¹*(line T x+1)⁻¹
 
 private theorem line_lower (T x : ℝ) :
     |T| ≤ ‖line T x‖ ∧ |T| ≤ ‖line T x+1‖ := by
   rw [line_eq]
-  refine ⟨Complex.abs_im_le_norm (⟨x,T⟩ : ℂ),?_⟩
-  simpa only [Complex.add_im,Complex.one_im,_root_.add_zero] using Complex.abs_im_le_norm ((⟨x,T⟩ : ℂ)+1)
+  exact ⟨Complex.abs_im_le_norm (⟨x,T⟩ : ℂ),
+    by simpa only [Complex.add_im, Complex.one_im, _root_.add_zero] using Complex.abs_im_le_norm ((⟨x,T⟩ : ℂ)+1)⟩
 
 private theorem reciprocal_caps (T x : ℝ) (hT : T ≠ 0) :
     ‖(line T x)⁻¹‖ ≤ 1/|T| ∧ ‖(line T x+1)⁻¹‖ ≤ 1/|T| :=
-  ⟨inv_cap _ _ (abs_pos.2 hT) (line_lower T x).1,inv_cap _ _ (abs_pos.2 hT) (line_lower T x).2⟩
+  ⟨inv_cap _ _ (abs_pos.2 hT) (line_lower T x).1, inv_cap _ _ (abs_pos.2 hT) (line_lower T x).2⟩
 
 private theorem reciprocal_pair_cap (T x : ℝ) (hT : T ≠ 0) :
     ‖reciprocalPair T x‖ ≤ 1/(|T|^2) := by
-  rw [reciprocalPair,norm_mul]
-  have h := reciprocal_caps T x hT
-  exact (mul_le_mul h.1 h.2 (norm_nonneg _) (by positivity)).trans_eq
-    (by rw [pow_two,one_div_mul_one_div])
+  rw [reciprocalPair, norm_mul]
+  exact (mul_le_mul (reciprocal_caps T x hT).1 (reciprocal_caps T x hT).2 (norm_nonneg _) (by positivity)).trans_eq
+    (by rw [pow_two, one_div_mul_one_div])
 
 private theorem reciprocal_pair_change (T x u : ℝ) (hT : T ≠ 0) :
     ‖reciprocalPair T x-reciprocalPair T u‖ ≤ (2/(|T|^3))*|x-u| := by
-  have ht := abs_pos.2 hT
-  have a := inv_difference (line T x) (line T u) _ ht (line_lower T x).1 (line_lower T u).1
-  have b := inv_difference (line T x+1) (line T u+1) _ ht (line_lower T x).2 (line_lower T u).2
+  have a := inv_difference (line T x) (line T u) _ (abs_pos.2 hT) (line_lower T x).1 (line_lower T u).1
+  have b := inv_difference (line T x+1) (line T u+1) _ (abs_pos.2 hT) (line_lower T x).2 (line_lower T u).2
   rw [line_diff_norm] at a
-  rw [show line T x+1-(line T u+1) = line T x-line T u by ring,line_diff_norm] at b
+  rw [show line T x+1-(line T u+1) = line T x-line T u by ring, line_diff_norm] at b
   calc
     _ ≤ ‖(line T x)⁻¹-(line T u)⁻¹‖*‖(line T x+1)⁻¹‖+
       ‖(line T u)⁻¹‖*‖(line T x+1)⁻¹-(line T u+1)⁻¹‖ := mul_difference _ _ _ _
@@ -99,8 +87,7 @@ private theorem reciprocal_pair_change (T x u : ℝ) (hT : T ≠ 0) :
 private theorem kernel_split (y h : ℕ) (T x : ℝ) :
     smoothingKernel y (y+h : ℕ) h (line T x) =
       ((power (y+h) T x-power y T x)*reciprocalPair T x)/(h : ℂ) := by
-  simp only [smoothingKernel,power,reciprocalPair,Complex.ofReal_natCast,div_eq_mul_inv,mul_inv_rev]
-  ring
+  simp only [smoothingKernel, power, reciprocalPair, Complex.ofReal_natCast, div_eq_mul_inv, mul_inv_rev]; ring
 
 /-- Kernel amplitude on one complete horizontal edge. -/
 noncomputable def kernelCap (y h : ℕ) (T : ℝ) : ℝ :=
@@ -113,15 +100,12 @@ noncomputable def kernelSlope (y h : ℕ) (T : ℝ) : ℝ :=
 
 theorem kernel_cap (y h : ℕ) (hy : 0 < y) (T x : ℝ) (hT : T ≠ 0) (hx : x ≤ 2) :
     ‖smoothingKernel y (y+h : ℕ) h ⟨x,T⟩‖ ≤ kernelCap y h T := by
-  rw [← line_eq,kernel_split,norm_div,norm_mul,Complex.norm_natCast]
-  have hY := Nat.add_pos_left hy h
-  have cap := (norm_sub_le (power (y+h) T x) (power y T x)).trans
-    (add_le_add (power_cap _ hY T x hx) (power_cap _ hy T x hx))
-  calc
-    _ ≤ ((((y+h : ℕ) : ℝ)^3+(y : ℝ)^3)*(1/|T|^2))/(h : ℝ) := by
-      exact div_le_div_of_nonneg_right
-        (mul_le_mul cap (reciprocal_pair_cap T x hT) (norm_nonneg _) (by positivity)) (by positivity)
-    _ = _ := by dsimp only [kernelCap]; ring
+  rw [← line_eq, kernel_split, norm_div, norm_mul, Complex.norm_natCast]
+  exact (div_le_div_of_nonneg_right (mul_le_mul
+    ((norm_sub_le (power (y+h) T x) (power y T x)).trans
+      (add_le_add (power_cap _ (Nat.add_pos_left hy h) T x hx) (power_cap _ hy T x hx)))
+    (reciprocal_pair_cap T x hT) (norm_nonneg _) (by positivity)) (by positivity)).trans_eq
+    (by dsimp only [kernelCap]; ring)
 
 theorem kernel_change (y h : ℕ) (hy : 0 < y) (T x u : ℝ) (hT : T ≠ 0)
     (hx : x ∈ Icc 0 2) (hu : u ∈ Icc 0 2) :
@@ -187,17 +171,15 @@ theorem pole_cap (R J a b S : PTm n) (e : Fin n → ℕ) (x η : ℝ) (hη : 0 <
     ‖horizontalPoleSum R J a b S e x‖ ≤ (termValue (length R) e : ℝ)/η := by
   let T := imaginaryArgument (termValue a e) (termValue b e) (termValue S e)
   let A := QuarticTaylorApproximation.anchor (termValue J e)
-  let z := line T x
   let r := fun i => readGaussian (entry R (num i)) e+(A : ℂ)
   let N := termValue (length R) e
-  have hline : (⟨x,T⟩ : ℂ) = z := (line_eq T x).symm
   change ‖∑ i ∈ Finset.range N, ((⟨x,T⟩ : ℂ)-r i)⁻¹‖ ≤ _
-  rw [hline]
+  rw [← line_eq]
   calc
-    _ ≤ ∑ i ∈ Finset.range N, ‖(z-r i)⁻¹‖ := norm_sum_le _ _
+    _ ≤ ∑ i ∈ Finset.range N, ‖(line T x-r i)⁻¹‖ := norm_sum_le _ _
     _ ≤ ∑ _i ∈ Finset.range N, 1/η := Finset.sum_le_sum fun i hi =>
       inv_cap _ _ hη (root_distance R J a b S e x η i (hc i (Finset.mem_range.1 hi)))
-    _ = _ := by simp [nsmul_eq_mul,div_eq_mul_inv,N]
+    _ = _ := by simp [nsmul_eq_mul, div_eq_mul_inv, N]
 
 theorem pole_change (R J a b S : PTm n) (e : Fin n → ℕ) (x u η : ℝ) (hη : 0 < η)
     (hc : ∀ i < termValue (length R) e,
@@ -260,22 +242,17 @@ theorem sampled_horizontal_poles_error (p y h R J S L a b : PTm n) (e : Fin n �
   have hleft : 0 ≤ left := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hg (x : ℝ) (_ : x ∈ Icc left 2) : ‖g x‖ ≤ P := pole_cap R J a b S e x η hη hex
   have lip (x : ℝ) (hx : x ∈ Icc left 2) (u : ℝ) (hu : u ∈ Icc left 2) :
-      ‖F x-F u‖ ≤ C*|x-u| := by
-    have hx' : x ∈ Icc 0 2 := ⟨hleft.trans hx.1,hx.2⟩
-    have hu' : u ∈ Icc 0 2 := ⟨hleft.trans hu.1,hu.2⟩
-    calc
-      _ ≤ ‖K x-K u‖*‖g x‖+‖K u‖*‖g x-g u‖ := mul_difference _ _ _ _
-      _ ≤ (c*|x-u|)*P+d*(((termValue (length R) e : ℝ)/η^2)*|x-u|) := add_le_add
-        (mul_le_mul (kernel_change _ _ hy t x u ht' hx' hu') (hg x hx) (norm_nonneg _) (mul_nonneg hc (abs_nonneg _)))
-        (mul_le_mul (kernel_cap _ _ hy t u ht' hu.2) (pole_change R J a b S e x u η hη hex)
-          (norm_nonneg _) hd)
-      _ = _ := by dsimp only [C]; ring
-  have continuous : ContinuousOn F (Icc left 2) := by
-    apply (show LipschitzOnWith ⟨C,hC⟩ F (Icc left 2) from ?_).continuousOn
-    exact lipschitzOnWith_iff_dist_le_mul.2 (fun x hx u hu => by
-      change dist (F x) (F u) ≤ C*dist x u
-      simpa only [dist_eq_norm,Real.norm_eq_abs] using lip x hx u hu)
-  exact sampled_horizontal_error p y h S L a b e g P C hy hh hS hL ht hC continuous lip hg
+      ‖F x-F u‖ ≤ C*|x-u| := calc
+    _ ≤ ‖K x-K u‖*‖g x‖+‖K u‖*‖g x-g u‖ := mul_difference _ _ _ _
+    _ ≤ (c*|x-u|)*P+d*(((termValue (length R) e : ℝ)/η^2)*|x-u|) := add_le_add
+      (mul_le_mul (kernel_change _ _ hy t x u ht' ⟨hleft.trans hx.1, hx.2⟩ ⟨hleft.trans hu.1, hu.2⟩) (hg x hx)
+        (norm_nonneg _) (mul_nonneg hc (abs_nonneg _)))
+      (mul_le_mul (kernel_cap _ _ hy t u ht' hu.2) (pole_change R J a b S e x u η hη hex) (norm_nonneg _) hd)
+    _ = _ := by dsimp only [C]; ring
+  exact sampled_horizontal_error p y h S L a b e g P C hy hh hS hL ht hC
+    ((lipschitzOnWith_iff_dist_le_mul (K := ⟨C, hC⟩).2 fun x hx u hu => by
+      change dist (F x) (F u) ≤ C*dist x u; simpa only [dist_eq_norm, Real.norm_eq_abs] using lip x hx u hu).continuousOn)
+    lip hg
 
 /-- The actual horizontal quotient fold approximates the smoothing
 integral of the returned pole sum. The signed height clearance pays both
@@ -312,18 +289,13 @@ theorem horizontal_quotient_error (p y h q ordinal J k S L a b A B : PTm n) (e :
         2*P*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           ((termValue h e : ℝ)*s*t^2*(2 : ℝ)^(termValue p e))) := by
   intro T R
-  let η := (termValue A e : ℝ)/termValue B e
-  have hs' : 0 < termValue S e := (holds_le _ _ e).1 (naturalTerms_sound hS e valid)
-  have ha' : 0 < termValue A e := (holds_le _ _ e).1 (naturalTerms_sound hA e valid)
-  have hb' : 0 < termValue B e := (holds_le _ _ e).1 (naturalTerms_sound hB e valid)
-  have hL' : termValue L e ≤ 2*termValue S e := by
-    have h := (holds_le _ _ e).1 (naturalTerms_sound hL e valid)
-    simpa only [eval_mul,eval_two] using h
-  have hη : 0 < η := div_pos (by exact_mod_cast ha') (by exact_mod_cast hb')
-  have quad := sampled_horizontal_poles_error p y h R J S L a b e η hη hy hh hs' hL' ht hex
   have read := read_retained_horizontal_quotientFold p y h q ordinal J k S L a b A B e valid hS hA hB hs hex
   dsimp only at read ⊢
   rw [read]
-  exact quad
+  exact sampled_horizontal_poles_error p y h R J S L a b e ((termValue A e : ℝ)/termValue B e)
+    (div_pos (Nat.cast_pos.2 ((holds_le _ _ e).1 (naturalTerms_sound hA e valid)))
+      (Nat.cast_pos.2 ((holds_le _ _ e).1 (naturalTerms_sound hB e valid))))
+    hy hh ((holds_le _ _ e).1 (naturalTerms_sound hS e valid))
+    (by simpa only [eval_mul, eval_two] using (holds_le _ _ e).1 (naturalTerms_sound hL e valid)) ht hex
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourPoleQuadrature
