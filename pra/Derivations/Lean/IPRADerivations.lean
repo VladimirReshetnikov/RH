@@ -2543,6 +2543,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkPanel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkPayment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjection
