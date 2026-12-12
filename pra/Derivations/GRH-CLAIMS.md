@@ -5084,12 +5084,13 @@ determinant argument.
   The [singular count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCount.lean)
   gives `(p−1)D ≤ s p^(s n²)` for `D` distinct tuples, each with a
   normalized kernel vector at a designated place. The
-  [filtered comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularFilter.lean)
-  computes both list sizes and proves that at least half the words
-  remain when `2s ≤ p−1` and each rejected tuple has such a witness.
-  We still need a test whose survivors form the intended group,
-  the actual split matrices and relative frames, the admissible
-  lists and global count comparison, and the averaging identity.
+  [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularDetection.lean)
+  finds these witnesses and leaves at least half the words when
+  `2s ≤ p−1`. At a prime the [survivor list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularEnumeration.lean)
+  enumerates exactly the tuples acting by permutations at every place.
+  We still need to identify this action with the split translations,
+  construct the relative frames and admissible lists, and prove the
+  global count comparison and the trace averaging identity.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5097,24 +5098,36 @@ determinant argument.
   computes a list of the marked vectors with coverage and uniqueness.
   [Choosing one representative per class](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborQuotient.lean)
   and [computing the weights across ranks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborProgramSeries.lean)
-  work with finite candidate lists. We need lists covering all the
-  intended lattices, compatible charts and a lower bound on the
-  weighted number of marked vectors.
+  work with finite candidate lists. For [descending lists](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDescendingDimension.lean)
+  we need coverage at the upper endpoint and only a one-sided
+  count at the lower endpoint. The [slot transfer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSlotTransfer.lean)
+  moves a given split to its chosen representative. We still need
+  the endpoint counts, admissible lattice data, the actual marked
+  splits, orientation and local chart identities, and a lower bound
+  on the weighted number of marked vectors.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
   gives a common precision for recovering integer traces. The
   [theta tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTracePacket.lean)
-  use the same ordering of generator images. We must construct
-  that generator, label the conjugates consistently, and prove
-  the trace, full-rank and approximation hypotheses.
+  use the same ordering of generator images. The [generator calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorIntegral.lean)
+  gives full rank and recovers the integer power traces from bounded,
+  separated tuples, close samples in the same order and reference
+  sums close to integers. We still need these labelled tuples and
+  bounds for the actual conjugates, including the corresponding
+  integral mixed traces for the source entries. Full rank alone
+  does not prove irreducibility of the recovered polynomial.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
   [Gram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGramSamples.lean)
   uses the computed polynomial roots. It keeps the selected
   covolume as one factor and charges auxiliary lengths individually.
-  The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
+  The [common generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceGram.lean)
+  supplies the selected and auxiliary columns for this comparison.
+  The two sets of sample bounds at the computed roots, the inverse
+  used to prove separability and the bound on their combined cost
+  remain hypotheses. The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
   computes both global certificates given a quotient with no zero
   divisors, a nonzero constant coefficient and a nonzero corrected
   element. Constructing the field and proving the actual nonvanishing,
