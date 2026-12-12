@@ -5491,10 +5491,14 @@ determinant argument.
   The [product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitImageProduct.lean)
   uses the actual projected lists. We [compute both references](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainEndpoints.lean)
   and [prove separation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnSeparation.lean)
-  for the relative matrices. The [chain estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainLevel.lean)
-  needs the remaining matrix identities and orbit recurrences,
-  the projection tests and the phase-trace identity. Identifying
-  the actual character also needs the split and rescaling.
+  for the relative matrices. The [computed charts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitComputedCharts.lean)
+  discharge the matrix identities and both orbit recurrences.
+  The [mean energy bound of two](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitNormalizedMass.lean)
+  for the normalized phase needs only primality and `2s ≤ p−1`.
+  For the actual character the [entry criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPhaseLevel.lean)
+  still needs the projection conditions and the conjugated trace
+  entries for one scalar table. Constructing them requires the
+  split and rescaling of the original reduction.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5521,10 +5525,14 @@ determinant argument.
   of a split basis and the scaled inverse map. The
   [generator test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGeneratorDescent.lean)
   checks vanishing products against forward columns and cleared
-  inverse rows. We still need the two split basis identities,
-  integrality and generator tests on these matrices, the lattice
-  candidates and frames, marked isometries, shell estimates and
-  endpoint counts.
+  inverse rows. The [source adjoint](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceAdjoint.lean)
+  and [integral combinations of columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceLift.lean)
+  give a [dimension criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceDescent.lean)
+  with generator tests only on forward columns. We still need
+  integrality of the forward matrix and the inverse cleared by
+  `p²`, the target basis trace agreement, and a left inverse of
+  the source trace form modulo `p²`. The lattice lists, marked
+  isometries, frames, shell estimates and endpoint counts remain.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5556,9 +5564,12 @@ determinant argument.
   clock for error at most `2⁻ᵗ` at a unit label. The
   [embedding trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicEmbeddingTrace.lean)
   agrees with the signed Ramanujan sum of the coefficients to
-  the requested precision. We still need to identify this value
-  with the trace of the stored multiplication matrix and connect
-  the cyclotomic basis to the generator data.
+  the requested precision. The [primitive Vandermonde inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicPrimitiveInverse.lean)
+  and the [matrix residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicMatrixResidual.lean)
+  give an [exact multiplication trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicMultiplicationTrace.lean)
+  for every positive conductor and rational scalar coefficient row.
+  We still need to connect this formula to the original conjugate
+  coordinates and the common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
