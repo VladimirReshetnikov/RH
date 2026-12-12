@@ -2466,6 +2466,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestrictedTrans
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadAmbientPreimage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadAdjoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSignedCauchy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedySelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionConsumers
