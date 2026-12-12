@@ -2917,6 +2917,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularGroup
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularChange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularPairing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDual
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDifference
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitSlope
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFourier
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBlocks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAffine
@@ -2937,6 +2939,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPermutatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitSlots
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitRestriction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitCounting
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitMean
