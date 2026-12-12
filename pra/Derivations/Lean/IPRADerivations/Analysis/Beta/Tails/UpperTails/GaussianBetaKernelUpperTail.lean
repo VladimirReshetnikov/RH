@@ -61,20 +61,17 @@ theorem reference_error (s k a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢
   GaussianNameEquivalence.cross_at positiveF decayF _ _ s k (original_decay_nonnegative_representative a b hb)
 
 theorem kernel_below_upper_reference (s a b N : PTm n) (h : Γ ⊢[PRAAx] GaussianBetaKernelRefinement.source a b N) : Γ ⊢[PRAAx]
-    RationalArgmin.rationalLE (fstT (kernel a b N)) (fstT (upperReference s a b)) := by
-  let U := unit s
-  have hu : Γ ⊢[PRAAx] le one U := unit_positive s
-  have hd := positive_product _ _ hu hu
-  have near := distance_radius_mono _ _ (U+U) (U*U) two U hd hu
-    (le_of_eq_add (d := zero) (by ipra_ring)) (reference_error s s a b h.andE₁)
-  have scalar := RationalValueBounds.upper_of_radius _ _ _ _
-    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ hu
-      (distance_symmetric _ _ _ _ hu near))
-  have up : Γ ⊢[PRAAx] RationalValueBounds.upper (fstT (kernel a b N)) (fstT (positiveReference s a b)) (num 3) U :=
-    RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (RationalValueBounds.upper_triangle_same hu (GaussianBetaKernelDomination.original_kernel_upper s a b N h) scalar)
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) (upper_reference_real s a b).eqSymm
-    (RationalConvexEndpointBudget.order_of_upper _ _ _ _ hu up)
+    RationalArgmin.rationalLE (fstT (kernel a b N)) (fstT (upperReference s a b)) :=
+  let U := unit s; let hu : Γ ⊢[PRAAx] le one U := unit_positive s
+  RationalArgmin.rationalLE_congr (.eqRefl _) (upper_reference_real s a b).eqSymm
+    (RationalConvexEndpointBudget.order_of_upper _ _ _ _ hu
+      (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+        (RationalValueBounds.upper_triangle_same hu (GaussianBetaKernelDomination.original_kernel_upper s a b N h)
+          (RationalValueBounds.upper_of_radius _ _ _ _
+            (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ hu
+              (distance_symmetric _ _ _ _ hu
+                (distance_radius_mono _ _ (U+U) (U*U) two U (positive_product _ _ hu hu) hu
+                  (le_of_eq_add (d := zero) (by ipra_ring)) (reference_error s s a b h.andE₁))))))))
 
 theorem upper_reference_sum (s a b : PTm n) : Γ ⊢[PRAAx]
     upperReference s a b ≐ qadd (positiveReference s a b) (embed (fraction (num 3) (unit s))) :=
@@ -84,105 +81,75 @@ theorem upper_reference_sum (s a b : PTm n) : Γ ⊢[PRAAx]
 
 theorem upper_reference_error (s k a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
     distanceBounded (upperReference s a b) (ap2 decayF k (decayData a b))
-      (num 4*unit k+unit s) (unit s*unit k) := by
-  have hu := unit_positive (Γ := Γ) s
-  have hk := unit_positive (Γ := Γ) k
-  have frac : Γ ⊢[PRAAx] embed (fraction (num 3) (unit s)) ≐ GaussianDominantPairAlgebra.radiusPoint (num 3) (unit s) :=
-    (GaussianEulerDecayOrder.fraction_embedding _ _ hu).eqTrans
-      (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hu)
-  have small : Γ ⊢[PRAAx] bounded (embed (fraction (num 3) (unit s))) (num 3) (unit s) :=
-    bound_congr frac.eqSymm (.eqRefl _) (.eqRefl _) (GaussianDominantPairAlgebra.radius_bounded _ _ hu)
-  have first : Γ ⊢[PRAAx] distanceBounded (upperReference s a b) (positiveReference s a b) (num 3) (unit s) :=
-    bound_congr ((qsub_congr (upper_reference_sum s a b) (.eqRefl _)).eqTrans
-      (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (RationalGaussianEmbedding.embed_canonical _))).eqSymm
-      (.eqRefl _) (.eqRefl _) small
-  have both := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hu (positive_product _ _ hu hk)
-    first (reference_error s k a b hb)
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu (positive_product _ _ hu hk))
-    (positive_product _ _ hu hk) (le_of_eq_add (d := zero) (by ipra_ring)) both
+      (num 4*unit k+unit s) (unit s*unit k) :=
+  let hu := unit_positive (Γ := Γ) s; let hk := unit_positive (Γ := Γ) k
+  distance_radius_mono _ _ _ _ (num 4*unit k+unit s) (unit s*unit k)
+    (positive_product _ _ hu (positive_product _ _ hu hk)) (positive_product _ _ hu hk)
+    (le_of_eq_add (d := zero) (by ipra_ring))
+    (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hu (positive_product _ _ hu hk)
+      (bound_congr ((qsub_congr (upper_reference_sum s a b) (.eqRefl _)).eqTrans
+        (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (RationalGaussianEmbedding.embed_canonical _))).eqSymm
+        (.eqRefl _) (.eqRefl _)
+        (bound_congr ((GaussianEulerDecayOrder.fraction_embedding _ _ hu).eqTrans
+          (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hu)).eqSymm (.eqRefl _) (.eqRefl _)
+          (GaussianDominantPairAlgebra.radius_bounded _ _ hu)))
+      (reference_error s k a b hb))
 
 theorem power_clock_budget (p z B a b : PTm n) : Γ ⊢[PRAAx]
-    le (powerBudget z B a b*unit p) (unit (clock p z B a b)) := by
-  have first := mul_le_mul_right (Γ := Γ) (unit p)
-    (le_add_right (GaussianNameBounds.U powerF (powerData z B a b)) (GaussianNameBounds.U decayF (decayData a b)))
-  exact le_trans first (GaussianFastValueCut.query_budget _ _)
+    le (powerBudget z B a b*unit p) (unit (clock p z B a b)) :=
+  le_trans (mul_le_mul_right (unit p) (le_add_right _ _)) (GaussianFastValueCut.query_budget _ _)
 
 theorem upper_product_error (p s z R B a b : PTm n) (h : Γ ⊢[PRAAx] source z R B a b) : Γ ⊢[PRAAx]
     distanceBounded
       (qmul (ap2 powerF (clock p z B a b) (powerData z B a b)) (upperReference s a b))
       (ap2 productF p (productData z B a b))
-      (num 4*powerBudget z B a b*unit p+unit s) (unit s*unit p) := by
-  let k := clock p z B a b
-  let U := powerBudget z B a b
-  let x := ap2 powerF k (powerData z B a b)
-  have hs := unit_positive (Γ := Γ) s
-  have hk := unit_positive (Γ := Γ) k
-  have hp := unit_positive (Γ := Γ) p
-  have hd := positive_product _ _ hs hk
-  have estimate := GaussianApproximateInverseDistance.multiply_distance x (upperReference s a b)
-    (ap2 decayF k (decayData a b)) U (num 4*unit k+unit s) (unit s*unit k) hd
-    (GaussianNameBounds.sample_bound powerF (powerData z B a b) k
-      (GaussianEulerIntegrandName.power_regular z B a b (old_source z R B a b h)))
-    (upper_reference_error s k a b h.andE₂.andE₁.andE₂)
-  have lifted := mul_le_mul_right (unit s*unit s) (power_clock_budget (Γ := Γ) p z B a b)
-  have compare : Γ ⊢[PRAAx] le
-      ((U*(num 4*unit k+unit s))*(unit s*unit p))
-      ((num 4*U*unit p+unit s)*(unit s*unit k)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add_right (num 4*U*unit k*unit s*unit p) lifted)
-  exact distance_congr (.eqRefl _) (original_product p z B a b).eqSymm (.eqRefl _) (.eqRefl _)
-    (distance_radius_mono _ _ _ _ _ _ hd (positive_product _ _ hs hp) compare estimate)
+      (num 4*powerBudget z B a b*unit p+unit s) (unit s*unit p) :=
+  let k := clock p z B a b; let U := powerBudget z B a b
+  let hs := unit_positive (Γ := Γ) s; let hd := positive_product _ _ hs (unit_positive k)
+  distance_congr (.eqRefl _) (original_product p z B a b).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono _ _ _ _ (num 4*U*unit p+unit s) (unit s*unit p) hd (positive_product _ _ hs (unit_positive p))
+      (le_congr (by ipra_ring) (by ipra_ring)
+        (add_le_add_right (num 4*U*unit k*unit s*unit p) (mul_le_mul_right (unit s*unit s) (power_clock_budget p z B a b))))
+      (GaussianApproximateInverseDistance.multiply_distance (ap2 powerF k (powerData z B a b)) (upperReference s a b)
+        (ap2 decayF k (decayData a b)) U (num 4*unit k+unit s) (unit s*unit k) hd
+        (GaussianNameBounds.sample_bound powerF (powerData z B a b) k
+          (GaussianEulerIntegrandName.power_regular z B a b (old_source z R B a b h)))
+        (upper_reference_error s k a b h.andE₂.andE₁.andE₂)))
 
 theorem original_product_bound (p q z R B a b : PTm n) (h : Γ ⊢[PRAAx] source z R B a b) : Γ ⊢[PRAAx]
     bounded (ap2 productF p (productData z B a b))
-      (majorant R*referenceTop q a b*unit p+num 3*referenceBottom q a b) (bottom p q a b) := by
-  let P := unit p
-  let D := referenceBottom q a b
-  let A := majorant R*referenceTop q a b
-  have hp := unit_positive (Γ := Γ) p
-  have hd := reference_bottom_positive (Γ := Γ) q a b
-  have both := GaussianEulerIntegrandName.original_power_times_decay z B a b (old_source z R B a b h)
-  have metric := GaussianNameEquivalence.cross_at _ _ _ _ p p both
-  have near : Γ ⊢[PRAAx] distanceBounded (ap2 productF p (productData z B a b)) (sample p z B a b) two P :=
-    distance_congr (.eqRefl _) (sample_at p z B a b).eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono _ _ (P+P) (P*P) two P (positive_product _ _ hp hp) hp
-        (le_of_eq_add (d := zero) (by ipra_ring)) metric)
-  have target := GaussianEulerUpperTailPointwise.original_upper_tail_pointwise p q z R B a b h
-  have result := GaussianReconstructionRoots.norm_from_distance _ _ two P (A*P+D) (D*P)
-    hp (positive_product _ _ hd hp) near target
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hp (positive_product _ _ hd hp))
-    (positive_product _ _ hd hp) (le_of_eq_add (d := zero) (by dsimp only [bottom,A,D,P]; ipra_ring)) result
+      (majorant R*referenceTop q a b*unit p+num 3*referenceBottom q a b) (bottom p q a b) :=
+  let P := unit p; let D := referenceBottom q a b; let A := majorant R*referenceTop q a b
+  let hp := unit_positive (Γ := Γ) p; let hd := reference_bottom_positive (Γ := Γ) q a b
+  bounded_radius_mono _ _ _ (A*P+num 3*D) (bottom p q a b) (positive_product _ _ hp (positive_product _ _ hd hp))
+    (positive_product _ _ hd hp) (le_of_eq_add (d := zero) (by dsimp only [bottom,A,D,P]; ipra_ring))
+    (GaussianReconstructionRoots.norm_from_distance _ _ two P (A*P+D) (D*P) hp (positive_product _ _ hd hp)
+      (distance_congr (.eqRefl _) (sample_at p z B a b).eqSymm (.eqRefl _) (.eqRefl _)
+        (distance_radius_mono _ _ (P+P) (P*P) two P (positive_product _ _ hp hp) hp
+          (le_of_eq_add (d := zero) (by ipra_ring))
+          (GaussianNameEquivalence.cross_at _ _ _ _ p p (GaussianEulerIntegrandName.original_power_times_decay z B a b (old_source z R B a b h)))))
+      (GaussianEulerUpperTailPointwise.original_upper_tail_pointwise p q z R B a b h))
 
 theorem beta_row_slack (p q s z R B a b N : PTm n)
     (h : Γ ⊢[PRAAx] source z R B a b) (hN : Γ ⊢[PRAAx] le one N) (ht : Γ ⊢[PRAAx] le a (b*N)) : Γ ⊢[PRAAx]
     GaussianRationalSlackRemoval.slack (row p z B a b N) (top p q R a b) (bottom p q a b)
-      (num 4*powerBudget z B a b) s := by
-  let k := clock p z B a b
-  let x := ap2 powerF k (powerData z B a b)
-  let v := upperReference s a b
-  let P := unit p
-  let S := unit s
-  let D := referenceBottom q a b
-  let A := majorant R*referenceTop q a b
-  let U := powerBudget z B a b
-  have hp := unit_positive (Γ := Γ) p
-  have hs := unit_positive (Γ := Γ) s
-  have hd := reference_bottom_positive (Γ := Γ) q a b
-  have hf : Γ ⊢[PRAAx] GaussianBetaKernelRefinement.source a b N := .andI h.andE₂.andE₁.andE₂ (.andI hN ht)
-  have result := GaussianReconstructionRoots.norm_from_distance (qmul x v) (ap2 productF p (productData z B a b))
-    (num 4*U*P+S) (S*P) (A*P+num 3*D) (D*P)
-    (positive_product _ _ hs hp) (positive_product _ _ hd hp)
-    (upper_product_error p s z R B a b h) (original_product_bound p q z R B a b h)
-  have larger : Γ ⊢[PRAAx] bounded (qmul x v)
-      ((top p q R a b)*S+(num 4*U)*(bottom p q a b)) ((bottom p q a b)*S) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product _ _ hs hp) (positive_product _ _ hd hp))
-      (positive_product _ _ (positive_product _ _ hd hp) hs)
-      (le_of_eq_add (d := zero) (by dsimp only [top,bottom,A,D,P,S,U]; ipra_ring)) result
-  exact GaussianPositiveScalarProductBound.product_bound_monotone x (kernel a b N) v _ _
+      (num 4*powerBudget z B a b) s :=
+  let x := ap2 powerF (clock p z B a b) (powerData z B a b); let v := upperReference s a b
+  let P := unit p; let S := unit s; let D := referenceBottom q a b; let A := majorant R*referenceTop q a b; let U := powerBudget z B a b
+  let hp := unit_positive (Γ := Γ) p; let hs := unit_positive (Γ := Γ) s; let hd := reference_bottom_positive (Γ := Γ) q a b
+  let hf : Γ ⊢[PRAAx] GaussianBetaKernelRefinement.source a b N := .andI h.andE₂.andE₁.andE₂ (.andI hN ht)
+  GaussianPositiveScalarProductBound.product_bound_monotone x (kernel a b N) v _ _
     (positive_product _ _ (positive_product _ _ hd hp) hs)
     (GaussianRationalReciprocal.power_canonical _ _) (RationalGaussianEmbedding.embed_canonical _)
     (GaussianBetaKernelRefinement.kernel_positive a b N hf) (RationalGaussianEmbedding.embed_axis _)
-    (kernel_below_upper_reference s a b N hf) larger
+    (kernel_below_upper_reference s a b N hf)
+    (bounded_radius_mono _ _ _ ((top p q R a b)*S+(num 4*U)*(bottom p q a b)) ((bottom p q a b)*S)
+      (positive_product _ _ (positive_product _ _ hs hp) (positive_product _ _ hd hp))
+      (positive_product _ _ (positive_product _ _ hd hp) hs)
+      (le_of_eq_add (d := zero) (by dsimp only [top,bottom,A,D,P,S,U]; ipra_ring))
+      (GaussianReconstructionRoots.norm_from_distance (qmul x v) (ap2 productF p (productData z B a b))
+        (num 4*U*P+S) (S*P) (A*P+num 3*D) (D*P) (positive_product _ _ hs hp) (positive_product _ _ hd hp)
+        (upper_product_error p s z R B a b h) (original_product_bound p q z R B a b h)))
 
 /-- The exact original beta row has the same factorial half-decay
 majorant as the Euler row, with four ordinary observation errors. -/

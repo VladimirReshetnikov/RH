@@ -47,72 +47,59 @@ theorem denominator_positive (p b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ �
 theorem original_power_error (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
     bounded (error (point p z B (a+c) b) (point p z B a b) (slopeTerm p z B a b c))
-      (powerCurvature R E T*c*c*unit p+num 6*(b*b)) (denominator p b) := by
-  have hb := source_b_pos h
-  have hp := unit_positive (Γ := Γ) p
-  have raw := GaussianEulerPowerIncrement.compact_power_increment p p z R B E T a b c h.andE₁
-  have old := positive_product _ _ (positive_product b b hb hb) (positive_product _ _ hp hp)
-  apply bounded_radius_mono _ _ _ _ _ old (denominator_positive p b hb) _ raw
-  exact le_of_eq_add (d := zero) (by
-    dsimp only [GaussianEulerPowerIncrement.compactNumerator,GaussianEulerPowerIncrement.remainderDenominator,
-      GaussianEulerPowerIncrement.curvature,GaussianEulerPowerIncrement.productRemainder,GaussianEulerPowerExponentialShift.coefficient,
-      GaussianEulerPowerShiftRate.numerator,powerCurvature,denominator]
-    ipra_ring)
+      (powerCurvature R E T*c*c*unit p+num 6*(b*b)) (denominator p b) :=
+  let hb := source_b_pos h; let hp := unit_positive (Γ := Γ) p
+  bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product b b hb hb) (positive_product _ _ hp hp))
+    (denominator_positive p b hb)
+    (le_of_eq_add (d := zero) (by
+      dsimp only [GaussianEulerPowerIncrement.compactNumerator,GaussianEulerPowerIncrement.remainderDenominator,
+        GaussianEulerPowerIncrement.curvature,GaussianEulerPowerIncrement.productRemainder,GaussianEulerPowerExponentialShift.coefficient,
+        GaussianEulerPowerShiftRate.numerator,powerCurvature,denominator]
+      ipra_ring))
+    (GaussianEulerPowerIncrement.compact_power_increment p p z R B E T a b c h.andE₁)
 
 theorem original_decay_error (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
     bounded (error (decay p (a+c) b) (decay p a b) (decayLinear p a b c))
-      (num 3*c*c*unit p+num 20*(b*b)) (denominator p b) := by
-  have old := GaussianEulerDecayIncrement.decay_linear_increment a b c b p (source_a_pos h) (source_b_pos h) h.andE₂.andE₁ (source_b_pos h) h.andE₂.andE₂
-  have input := (GaussianEulerDecayMesh.observation_numerator_congr (Γ := Γ) _ _ (b*b) p
-      (by ipra_ring : Γ ⊢[PRAAx] a*b+c*b ≐ (a+c)*b)).eqTrans
-    (GaussianEulerDecayMesh.observation_rescale (a+c) b b p (source_b_pos h) (source_b_pos h))
-  have canon := GaussianRadiusExponentialName.sample_canonical (Γ := Γ) GaussianGammaCanonicalExponent.constantF
-    (GaussianNameBounds.U GaussianGammaCanonicalExponent.constantF (GaussianEulerIntegrandName.decayPoint a b)) p (GaussianEulerIntegrandName.decayPoint a b)
-  have rhs : Γ ⊢[PRAAx] qmul (decay p a b) (qadd qone (GaussianEulerIntegrandName.decayPoint c b)) ≐
-      qadd (decay p a b) (decayLinear p a b c) :=
-    (GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (GaussianReciprocalHorner.qmul_one_right _ canon) (.eqRefl _))
-  have near : Γ ⊢[PRAAx] distanceBounded (decay p (a+c) b) (qadd (decay p a b) (decayLinear p a b c))
       (num 3*c*c*unit p+num 20*(b*b)) (denominator p b) :=
-    GaussianRationalDistanceOrder.distance_congr input rhs (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _) old
-  exact bound_congr (GaussianEulerPowerShiftRate.displaced_difference _ _ _ (qmul_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _) near
+  bound_congr (GaussianEulerPowerShiftRate.displaced_difference _ _ _ (qmul_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianRationalDistanceOrder.distance_congr
+      ((GaussianEulerDecayMesh.observation_numerator_congr _ _ (b*b) p (by ipra_ring : Γ ⊢[PRAAx] a*b+c*b ≐ (a+c)*b)).eqTrans
+        (GaussianEulerDecayMesh.observation_rescale (a+c) b b p (source_b_pos h) (source_b_pos h)))
+      ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
+        (qadd_congr (GaussianReciprocalHorner.qmul_one_right _ (GaussianRadiusExponentialName.sample_canonical _ _ _ _)) (.eqRefl _)))
+      (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _)
+      (GaussianEulerDecayIncrement.decay_linear_increment a b c b p (source_a_pos h) (source_b_pos h) h.andE₂.andE₁ (source_b_pos h) h.andE₂.andE₂))
 
 theorem decay_linear_bound (p a b c : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
-    bounded (decayLinear p a b c) (num 3*c) b := by
-  have time := bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point c b hb).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianDominantPairAlgebra.radius_bounded c b hb)
-  have neg := bounded_negative _ c b hb time
-  exact bound_congr (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (by ipra_ring)
-    (bounded_product _ _ _ _ _ _ (le_refl one) hb (GaussianEulerDecayIncrement.decay_observation_uniform_bound a b p ha hb) neg)
+    bounded (decayLinear p a b c) (num 3*c) b :=
+  bound_congr (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (by ipra_ring)
+    (bounded_product _ _ _ _ _ _ (le_refl one) hb (GaussianEulerDecayIncrement.decay_observation_uniform_bound a b p ha hb)
+      (bounded_negative _ c b hb (bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point c b hb).eqSymm (.eqRefl _) (.eqRefl _)
+        (GaussianDominantPairAlgebra.radius_bounded c b hb))))
 
 theorem original_decay_variation (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
-    bounded (qsub (decay p (a+c) b) (decay p a b)) (num 6*c*b*unit p+num 20*(b*b)) (denominator p b) := by
-  let D := denominator p b
-  let P := unit p
-  let Y := qsub (decay p (a+c) b) (decay p a b)
-  let L := decayLinear p a b c
-  have hb := source_b_pos h
-  have hD := denominator_positive p b hb
-  have lin : Γ ⊢[PRAAx] bounded L (num 3*c*b*P) D := bounded_radius_mono _ _ _ _ _ hb hD
-    (le_of_eq_add (d := zero) (by dsimp only [D,P,denominator]; ipra_ring))
-    (decay_linear_bound p a b c (source_a_pos h) hb)
-  have rem : Γ ⊢[PRAAx] bounded (qsub Y L) (num 3*c*b*P+num 20*(b*b)) D :=
-    bounded_radius_mono _ _ _ _ _ hD hD
-      (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (num 20*(b*b)*D)
-        (mul_le_mul_right (num 3*c*P*D) h.andE₂.andE₂))) (original_decay_error p z R B E T a b c h)
-  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) (GaussianRationalDistanceOrder.norm_from_distance_same hD rem lin)
+    bounded (qsub (decay p (a+c) b) (decay p a b)) (num 6*c*b*unit p+num 20*(b*b)) (denominator p b) :=
+  let D := denominator p b; let P := unit p; let hb := source_b_pos h; let hD := denominator_positive p b hb
+  bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianRationalDistanceOrder.norm_from_distance_same hD
+      (bounded_radius_mono _ _ _ (num 3*c*b*P+num 20*(b*b)) D hD hD
+        (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (num 20*(b*b)*D) (mul_le_mul_right (num 3*c*P*D) h.andE₂.andE₂)))
+        (original_decay_error p z R B E T a b c h))
+      (bounded_radius_mono _ _ _ (num 3*c*b*P) D hb hD
+        (le_of_eq_add (d := zero) (by dsimp only [D,P,denominator]; ipra_ring))
+        (decay_linear_bound p a b c (source_a_pos h) hb)))
 
 theorem original_power_linear_bound (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
-    bounded (slopeTerm p z B a b c) (linearBound R E T*c) b := by
-  have raw := GaussianEulerPowerExponentIncrement.linear_bound z R B a c h.andE₁.andE₁.andE₁ h.andE₁.andE₁.andE₂.andE₂ (source_a_pos h)
-  have enlarged : Γ ⊢[PRAAx] bounded (GaussianEulerPowerExponentIncrement.linear z B a c) ((R+one)*E*c) b := bounded_radius_mono _ _ _ _ _ (source_a_pos h) (source_b_pos h)
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right ((R+one)*c) h.andE₁.andE₂.andE₁.andE₂.andE₁)) raw
-  exact bound_congr (.eqRefl _) (by unfold linearBound; ipra_ring) (by ipra_ring)
+    bounded (slopeTerm p z B a b c) (linearBound R E T*c) b :=
+  bound_congr (.eqRefl _) (by unfold linearBound; ipra_ring) (by ipra_ring)
     (bounded_product _ _ _ _ _ _ (le_refl one) (source_b_pos h)
-      (original_power_observation p z R B E T a b h.andE₁.andE₁ h.andE₁.andE₂.andE₁) enlarged)
+      (original_power_observation p z R B E T a b h.andE₁.andE₁ h.andE₁.andE₂.andE₁)
+      (bounded_radius_mono _ _ _ ((R+one)*E*c) b (source_a_pos h) (source_b_pos h)
+        (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right ((R+one)*c) h.andE₁.andE₂.andE₁.andE₂.andE₁))
+        (GaussianEulerPowerExponentIncrement.linear_bound z R B a c h.andE₁.andE₁.andE₁ h.andE₁.andE₁.andE₂.andE₂ (source_a_pos h))))
 
 /-- The actual original product observations have a genuine uniform
 quadratic step residual, with an explicit independent sampling cost. -/
@@ -120,43 +107,24 @@ theorem original_product_error (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
     bounded (productError (point p z B (a+c) b) (point p z B a b) (decay p (a+c) b) (decay p a b)
       (slopeTerm p z B a b c) (decayLinear p a b c)) (numerator p R E T b c) (denominator p b) := by
-  let D := denominator p b
-  let P := unit p
-  let M := majorant R E T
-  let L := linearBound R E T
-  let K := powerCurvature R E T
-  let X := point p z B a b
-  let Y := decay p (a+c) b
-  let A := slopeTerm p z B a b c
-  let V := qsub (decay p (a+c) b) (decay p a b)
-  have hb := source_b_pos h
-  have hD := denominator_positive p b hb
-  have full := positive_product _ _ hb hD
-  have first := bounded_product _ _ _ _ _ _ hD (le_refl one)
-    (original_power_error p z R B E T a b c h)
-    (GaussianEulerDecayIncrement.decay_observation_uniform_bound (a+c) b p
-      (le_trans (source_a_pos h) (le_add_right a c)) hb)
-  have f : Γ ⊢[PRAAx] bounded
-      (qmul (error (point p z B (a+c) b) X A) Y) ((K*c*c*P+num 6*(b*b))*num 3*b) (b*D) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD (le_refl one)) full
-      (le_of_eq_add (d := zero) (by unfold GaussianNameRingLaws.three; ipra_ring)) first
-  have second := bounded_product _ _ _ _ _ _ (le_refl one) hD
-    (original_power_observation p z R B E T a b h.andE₁.andE₁ h.andE₁.andE₂.andE₁)
-    (original_decay_error p z R B E T a b c h)
-  have g : Γ ⊢[PRAAx] bounded (qmul X (error (decay p (a+c) b) (decay p a b) (decayLinear p a b c)))
-      (M*(num 3*c*c*P+num 20*(b*b))*b) (b*D) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hD) full
-      (le_of_eq_add (d := zero) (by ipra_ring)) second
-  have third := bounded_product A V (L*c) b (num 6*c*b*P+num 20*(b*b)) D hb hD
-    (original_power_linear_bound p z R B E T a b c h) (original_decay_variation p z R B E T a b c h)
-  have sum := bounded_sum_same _ _ _ _ _ full (bounded_sum_same _ _ _ _ _ full f g) third
-  have native : Γ ⊢[PRAAx] le
-      ((((K*c*c*P+num 6*(b*b))*num 3*b+M*(num 3*c*c*P+num 20*(b*b))*b)+(L*c)*(num 6*c*b*P+num 20*(b*b)))*D)
-      (numerator p R E T b c*(b*D)) := by
-    dsimp only [numerator,curvature,observationCost,K,L,M,P]
-    ipra_le (20*𝔞 (linearBound R E T)*𝔞 b*𝔞 b*𝔞 D)*sl h.andE₂.andE₂
-  exact bounded_radius_mono _ _ _ _ _ full hD native
-    (bound_congr (GaussianRationalFirstOrderProductError.product_error_identity _ _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _) sum)
+  let D := denominator p b; let P := unit p; let M := majorant R E T; let L := linearBound R E T; let K := powerCurvature R E T
+  have hb := source_b_pos h; have hD := denominator_positive p b hb; have full := positive_product _ _ hb hD
+  exact bounded_radius_mono _ _ _ (numerator p R E T b c) D full hD
+    (by dsimp only [numerator,curvature,observationCost,K,L,M,P]
+        ipra_le (20*𝔞 (linearBound R E T)*𝔞 b*𝔞 b*𝔞 D)*sl h.andE₂.andE₂)
+    (bound_congr (GaussianRationalFirstOrderProductError.product_error_identity _ _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_sum_same _ _ _ _ _ full
+        (bounded_sum_same _ _ _ _ _ full
+          (bounded_radius_mono _ _ _ ((K*c*c*P+num 6*(b*b))*num 3*b) (b*D) (positive_product _ _ hD (le_refl one)) full
+            (le_of_eq_add (d := zero) (by unfold GaussianNameRingLaws.three; ipra_ring))
+            (bounded_product _ _ _ _ _ _ hD (le_refl one) (original_power_error p z R B E T a b c h)
+              (GaussianEulerDecayIncrement.decay_observation_uniform_bound (a+c) b p (le_trans (source_a_pos h) (le_add_right a c)) hb)))
+          (bounded_radius_mono _ _ _ (M*(num 3*c*c*P+num 20*(b*b))*b) (b*D) (positive_product _ _ (le_refl one) hD) full
+            (le_of_eq_add (d := zero) (by ipra_ring))
+            (bounded_product _ _ _ _ _ _ (le_refl one) hD
+              (original_power_observation p z R B E T a b h.andE₁.andE₁ h.andE₁.andE₂.andE₁) (original_decay_error p z R B E T a b c h))))
+        (bounded_product (slopeTerm p z B a b c) (qsub (decay p (a+c) b) (decay p a b)) (L*c) b (num 6*c*b*P+num 20*(b*b)) D hb hD
+          (original_power_linear_bound p z R B E T a b c h) (original_decay_variation p z R B E T a b c h))))
 
 theorem original_product_increment (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]

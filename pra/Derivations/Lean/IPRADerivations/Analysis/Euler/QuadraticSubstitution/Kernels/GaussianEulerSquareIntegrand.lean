@@ -50,91 +50,74 @@ def query (p z B a b c d : PTm n) : PTm n :=
 
 private theorem double_scale (z B c d : PTm n) (h : Γ ⊢[PRAAx] le one B ⋏ (le one c ⋏ le one d)) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF powerF) factorF
-      (multiplyData constantF powerF (fraction (two*c) d) (powerData z B c d)) (factorData z B c d) := by
-  let t : PTm n := fraction two one
-  let α := fraction c d
-  let w := fraction (two*c) d
-  let v := powerData z B c d
-  have fractions : Γ ⊢[PRAAx] GaussianRationalHorner.qmul t α ≐ w :=
-    (GaussianEulerDampedTimeRate.fraction_product two one c d (le_refl one) h.andE₂.andE₂).eqTrans
-      (GaussianCompactRiemannName.fraction_congr _ _ _ _ (.eqRefl _) (one_mul d))
-  have ht := constant_regular (Γ := Γ) t
-  have ha := constant_regular (Γ := Γ) α
-  have hv := power_regular z B c d h
-  have prod := cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross t α)
-    (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ fractions)
-  have step := multiply_cross constantF (multiplyF constantF constantF) powerF powerF w
-    (multiplyData constantF constantF t α) v v (constant_regular w) (multiply_fast _ _ _ _ ht ha) hv hv
-    (cross_symm _ _ _ _ prod) (cross_refl _ _ hv)
-  exact cross_trans _ _ _ _ _ _ step (multiply_associative constantF constantF powerF t α v ht ha hv)
+      (multiplyData constantF powerF (fraction (two*c) d) (powerData z B c d)) (factorData z B c d) :=
+  let t : PTm n := fraction two one; let α := fraction c d; let w := fraction (two*c) d; let v := powerData z B c d
+  let ht := constant_regular (Γ := Γ) t; let ha := constant_regular (Γ := Γ) α; let hv := power_regular z B c d h
+  cross_trans _ _ _ _ _ _
+    (multiply_cross constantF (multiplyF constantF constantF) powerF powerF w
+      (multiplyData constantF constantF t α) v v (constant_regular w) (multiply_fast _ _ _ _ ht ha) hv hv
+      (cross_symm _ _ _ _ (cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross t α)
+        (GaussianGammaWeierstrassApproximant.constant_data_cross _ _
+          ((GaussianEulerDampedTimeRate.fraction_product two one c d (le_refl one) h.andE₂.andE₂).eqTrans
+            (GaussianCompactRiemannName.fraction_congr _ _ _ _ (.eqRefl _) (one_mul d))))))
+      (cross_refl _ _ hv))
+    (multiply_associative constantF constantF powerF t α v ht ha hv)
 
 theorem original_quadratic_integrand (z B a b c d : PTm n) (h : Γ ⊢[PRAAx] source B a b c d) :
     Γ ⊢[PRAAx] crossEquivalent jacobianF factoredKernelF
-      (jacobianData z B a b c d) (factoredKernelData z B a b c d) := by
-  let w := fraction (two*c) d
-  let t := fraction a b
-  let v := powerData z B c d
+      (jacobianData z B a b c d) (factoredKernelData z B a b c d) :=
+  let w := fraction (two*c) d; let t := fraction a b; let v := powerData z B c d
   let k := kernelData (GaussianEulerSquarePower.doubledMinusOne z B) B a b c d
-  let e := data z B (c*(a*a)) (d*(b*b))
-  let j := jacobianValue a b c d
-  let wv := multiplyData constantF powerF w v
-  let tk := weightedData z B a b c d
-  have hc : Γ ⊢[PRAAx] GaussianEulerPositiveScalingConstant.source B c d := .andI h.andE₁ h.andE₂.andE₁
-  have hw := constant_regular (Γ := Γ) w
-  have ht := constant_regular (Γ := Γ) t
-  have hv := power_regular z B c d hc
-  have hk := kernel_regular (GaussianEulerSquarePower.doubledMinusOne z B) B a b c d h
-  have he := GaussianEulerIntegrandName.name_regular z B (c*(a*a)) (d*(b*b))
-    (GaussianEulerPositiveScalingIntegrand.scaled_source z B (a*a) (b*b) c d
-      (GaussianEulerSquareKernel.square_source B a b c d h))
-  have htk := multiply_fast constantF kernelF t k ht hk
-  have rawJacobian :
-      Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF constantF) constantF
-        (multiplyData constantF constantF w t) j :=
-    cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross w t)
-      (GaussianGammaWeierstrassApproximant.constant_data_cross _ _
-        (GaussianEulerDampedTimeRate.fraction_product (two*c) d a b hc.andE₂.andE₂ h.andE₂.andE₂.andE₂))
-  have start := multiply_cross constantF (multiplyF constantF constantF) nameF factoredF j
-    (multiplyData constantF constantF w t) e (factoredData z B a b c d)
-    (constant_regular j) (multiply_fast _ _ _ _ hw ht) he (multiply_fast powerF kernelF v k hv hk)
-    (cross_symm _ _ _ _ rawJacobian) (GaussianEulerSquareKernel.original_square_scaling z B a b c d h)
-  have reassociate := multiply_associative constantF constantF factoredF w t
-    (factoredData z B a b c d) hw ht (multiply_fast powerF kernelF v k hv hk)
-  have permute := multiply_cross constantF constantF (multiplyF constantF factoredF) (multiplyF powerF weightedF)
-    w w (multiplyData constantF factoredF t (factoredData z B a b c d))
-    (multiplyData powerF weightedF v tk) hw hw
-    (multiply_fast constantF factoredF t _ ht (multiply_fast powerF kernelF v k hv hk))
-    (multiply_fast powerF weightedF v tk hv htk) (cross_refl _ _ hw) (commute_left constantF powerF kernelF t v k ht hv hk)
-  have grouped := multiply_associative constantF powerF weightedF w v tk hw hv htk
-  have hfactor := multiply_fast constantF scaleF (fraction two one) (scaleData z B c d)
-    (constant_regular _) (GaussianEulerPositiveScalingCancellation.scale_regular z B c d hc)
-  have finish := multiply_cross (multiplyF constantF powerF) factorF weightedF kernelF
-    wv (factorData z B c d) tk (kernelData (doubled z B) B a b c d)
-    (multiply_fast constantF powerF w v hw hv) hfactor htk (kernel_regular (doubled z B) B a b c d h)
-    (double_scale z B c d hc) (GaussianEulerSquareKernel.original_weighted_kernel z B a b c d h)
-  exact cross_trans _ _ _ _ _ _ start (cross_trans _ _ _ _ _ _ reassociate
-    (cross_trans _ _ _ _ _ _ permute (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ grouped) finish)))
+  let j := jacobianValue a b c d; let tk := weightedData z B a b c d
+  let hc : Γ ⊢[PRAAx] GaussianEulerPositiveScalingConstant.source B c d := .andI h.andE₁ h.andE₂.andE₁
+  let hw := constant_regular (Γ := Γ) w; let ht := constant_regular (Γ := Γ) t
+  let hv := power_regular z B c d hc; let hk := kernel_regular (GaussianEulerSquarePower.doubledMinusOne z B) B a b c d h
+  let htk := multiply_fast constantF kernelF t k ht hk
+  cross_trans _ _ _ _ _ _
+    (multiply_cross constantF (multiplyF constantF constantF) nameF factoredF j
+      (multiplyData constantF constantF w t) (data z B (c*(a*a)) (d*(b*b))) (factoredData z B a b c d)
+      (constant_regular j) (multiply_fast _ _ _ _ hw ht)
+      (GaussianEulerIntegrandName.name_regular z B (c*(a*a)) (d*(b*b))
+        (GaussianEulerPositiveScalingIntegrand.scaled_source z B (a*a) (b*b) c d (GaussianEulerSquareKernel.square_source B a b c d h)))
+      (multiply_fast powerF kernelF v k hv hk)
+      (cross_symm _ _ _ _ (cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross w t)
+        (GaussianGammaWeierstrassApproximant.constant_data_cross _ _
+          (GaussianEulerDampedTimeRate.fraction_product (two*c) d a b hc.andE₂.andE₂ h.andE₂.andE₂.andE₂))))
+      (GaussianEulerSquareKernel.original_square_scaling z B a b c d h))
+    (cross_trans _ _ _ _ _ _
+      (multiply_associative constantF constantF factoredF w t (factoredData z B a b c d) hw ht (multiply_fast powerF kernelF v k hv hk))
+      (cross_trans _ _ _ _ _ _
+        (multiply_cross constantF constantF (multiplyF constantF factoredF) (multiplyF powerF weightedF)
+          w w (multiplyData constantF factoredF t (factoredData z B a b c d))
+          (multiplyData powerF weightedF v tk) hw hw
+          (multiply_fast constantF factoredF t _ ht (multiply_fast powerF kernelF v k hv hk))
+          (multiply_fast powerF weightedF v tk hv htk) (cross_refl _ _ hw) (commute_left constantF powerF kernelF t v k ht hv hk))
+        (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (multiply_associative constantF powerF weightedF w v tk hw hv htk))
+          (multiply_cross (multiplyF constantF powerF) factorF weightedF kernelF
+            (multiplyData constantF powerF w v) (factorData z B c d) tk (kernelData (doubled z B) B a b c d)
+            (multiply_fast constantF powerF w v hw hv)
+            (multiply_fast constantF scaleF (fraction two one) (scaleData z B c d)
+              (constant_regular _) (GaussianEulerPositiveScalingCancellation.scale_regular z B c d hc))
+            htk (kernel_regular (doubled z B) B a b c d h)
+            (double_scale z B c d hc) (GaussianEulerSquareKernel.original_weighted_kernel z B a b c d h)))))
 
 theorem jacobian_sample (p z B a b c d : PTm n) : Γ ⊢[PRAAx]
     ap2 jacobianF p (jacobianData z B a b c d) ≐
       ap3 (GaussianRationalQuadratureSquareJacobian.jacobianF evaluatorF) (query p z B a b c d)
-        (pairT a b) (pullData c d (fixedData z B)) := by
+        (pairT a b) (pullData c d (fixedData z B)) :=
   let k := query p z B a b c d
-  have jt : Γ ⊢[PRAAx] jacobian c d (pairT a b) ≐ jacobianValue a b c d :=
-    GaussianCompactRiemannName.fraction_congr _ _ _ _ (congrMul (.eqRefl _) (fst_pair a b))
-      (congrMul (.eqRefl _) (snd_pair a b))
-  have et : Γ ⊢[PRAAx] timeMap c d (pairT a b) ≐ pairT (c*(a*a)) (d*(b*b)) :=
-    congrPairT ((congrMul (congrMul (.eqRefl _) (fst_pair a b)) (fst_pair a b)).eqTrans (by ipra_ring))
-      ((congrMul (congrMul (.eqRefl _) (snd_pair a b)) (snd_pair a b)).eqTrans (by ipra_ring))
-  have raw := GaussianRationalQuadratureSquareJacobian.jacobian_at (Γ := Γ) evaluatorF k (pairT a b) c d (fixedData z B)
-  have sample := (congrAp3 evaluatorF (.eqRefl k) et (.eqRefl _)).eqTrans
-    (GaussianEulerIntegrandName.sample_at k z B (c*(a*a)) (d*(b*b)))
-  have original := (GaussianNameArithmetic.multiply_at (Γ := Γ) constantF nameF (jacobianValue a b c d)
-    (data z B (c*(a*a)) (d*(b*b))) p).eqTrans
+  ((GaussianNameArithmetic.multiply_at (Γ := Γ) constantF nameF (jacobianValue a b c d)
+      (data z B (c*(a*a)) (d*(b*b))) p).eqTrans
     (GaussianNameArithmetic.recode_congr
-      (GaussianRationalSyntheticDivision.qmul_congr (constant_at k (jacobianValue a b c d)) (.eqRefl _)))
-  exact original.eqTrans ((GaussianExponentialReference.recode_fixed _ (GaussianRationalHorner.qmul_canonical _ _)).eqTrans
-    ((GaussianRationalSyntheticDivision.qmul_congr jt sample).eqSymm.eqTrans raw.eqSymm))
+      (GaussianRationalSyntheticDivision.qmul_congr (constant_at k (jacobianValue a b c d)) (.eqRefl _)))).eqTrans
+    ((GaussianExponentialReference.recode_fixed _ (GaussianRationalHorner.qmul_canonical _ _)).eqTrans
+      ((GaussianRationalSyntheticDivision.qmul_congr
+        (GaussianCompactRiemannName.fraction_congr _ _ _ _ (congrMul (.eqRefl _) (fst_pair a b)) (congrMul (.eqRefl _) (snd_pair a b)))
+        ((congrAp3 evaluatorF (.eqRefl k)
+          (congrPairT ((congrMul (congrMul (.eqRefl _) (fst_pair a b)) (fst_pair a b)).eqTrans (by ipra_ring))
+            ((congrMul (congrMul (.eqRefl _) (snd_pair a b)) (snd_pair a b)).eqTrans (by ipra_ring)))
+          (.eqRefl _)).eqTrans (GaussianEulerIntegrandName.sample_at k z B (c*(a*a)) (d*(b*b))))).eqSymm.eqTrans
+        (GaussianRationalQuadratureSquareJacobian.jacobian_at (Γ := Γ) evaluatorF k (pairT a b) c d (fixedData z B)).eqSymm))
 
 theorem actual_original_quadratic_integrand_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (source (var 1) (var 2) (var 3) (var 4) (var 5) ⟶ crossEquivalent jacobianF factoredKernelF

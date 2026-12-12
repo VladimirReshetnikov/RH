@@ -47,98 +47,86 @@ theorem exponent_input (e f d h Q S E T a b : PTm n) (hs : Γ ⊢[PRAAx] source 
   have ss : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift e) (Syn.shift f) (Syn.shift d) (Syn.shift h)
       (Syn.shift Q) (Syn.shift S) (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b) := by
     simpa [Fm.shift,Syn.shift] using hs.shift
-  have point := GaussianEulerCompactPowerMajorant.exponent_sample (var 0) (argument (Syn.shift e) (Syn.shift f))
-    (Syn.shift Q+one) (Syn.shift f) (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b)
-    (power_source _ _ _ _ _ _ _ _ _ _ ss) ss.andE₂.andE₂
   simpa only [GaussianRadiusExponentialName.boundedSamples,Syn.shift,GaussianEulerIntegrandName.subst_powerExponentData,
     GaussianEulerPositivePowerChart.subst_argument,subst_exponentRadius,exponentRadius,
     GaussianEulerCompactPowerMajorant.exponentRadius,GaussianCompactLogarithmBounds.radius,PTm.subst_add,PTm.subst_mul,
-    GaussianCompactLogarithmBounds.subst_radius,PTm.subst_num,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using point
+    GaussianCompactLogarithmBounds.subst_radius,PTm.subst_num,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
+    GaussianEulerCompactPowerMajorant.exponent_sample (var 0) (argument (Syn.shift e) (Syn.shift f))
+      (Syn.shift Q+one) (Syn.shift f) (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b)
+      (power_source _ _ _ _ _ _ _ _ _ _ ss) ss.andE₂.andE₂
 
 theorem exponent_real_samples (e f a b : PTm n) (hf : Γ ⊢[PRAAx] le one f) : Γ ⊢[PRAAx]
     realSamples powerExponentF (powerExponentData (argument e f) f a b) := by
   ipra_enter with [fs := hf] using [one]
-  let z := argument (Syn.shift e) (Syn.shift f)
-  let B := Syn.shift f
-  let A := Syn.shift a
-  let D := Syn.shift b
-  let t := GaussianEulerIntegrandName.powerClock (var 0) z B A D
-  have caxis := RationalGaussianEmbedding.axis_congr
-    (GaussianEulerPositivePowerChart.coefficient_exact (Syn.shift e) B fs).eqSymm
-    (GaussianEulerPositivePowerChartOrder.fraction_positive (Syn.shift e) B fs).andE₁
+  let z := argument (Syn.shift e) (Syn.shift f); let B := Syn.shift f; let A := Syn.shift a; let D := Syn.shift b
   have read := GaussianEulerIntegrandName.power_exponent_at (Γ := Γ.map Fm.shift) (var 0) z B A D
-  have r := Prf.andI (GaussianRationalHorner.canonical_congr read (GaussianRationalHorner.qmul_canonical _ _))
-    (RationalGaussianEmbedding.axis_congr read.eqSymm
-      (RationalGaussianEmbedding.axis_multiply _ _ caxis (GaussianPositiveRationalLogarithm.sample_axis t A D)))
   simpa only [realSamples,Syn.shift,GaussianEulerIntegrandName.subst_powerExponentData,
-    GaussianEulerPositivePowerChart.subst_argument,z,B,A,D] using r
+    GaussianEulerPositivePowerChart.subst_argument,z,B,A,D] using
+    Prf.andI (GaussianRationalHorner.canonical_congr read (GaussianRationalHorner.qmul_canonical _ _))
+      (RationalGaussianEmbedding.axis_congr read.eqSymm
+        (RationalGaussianEmbedding.axis_multiply _ _
+          (RationalGaussianEmbedding.axis_congr (GaussianEulerPositivePowerChart.coefficient_exact (Syn.shift e) B fs).eqSymm
+            (GaussianEulerPositivePowerChartOrder.fraction_positive (Syn.shift e) B fs).andE₁)
+          (GaussianPositiveRationalLogarithm.sample_axis (GaussianEulerIntegrandName.powerClock (var 0) z B A D) A D)))
 
 /-- The exact original chart outputs are canonical real rational codes. -/
 theorem original_sample_real (p e f d h S a b : PTm n)
     (hf : Γ ⊢[PRAAx] le one f) (hh : Γ ⊢[PRAAx] le one h) : Γ ⊢[PRAAx]
     GaussianRationalHorner.canonical (ap2 nameF p (data e f d h S a b)) ⋏
-      RationalGaussianEmbedding.axis (ap2 nameF p (data e f d h S a b)) := by
-  have powerReal := GaussianEulerVerticalRealSamples.original_exponential_real_at powerExponentF (powerRadius (argument e f) f a b)
-    (powerExponentData (argument e f) f a b) (clock p S) (exponent_real_samples e f a b hf)
-  have scaleReal := (GaussianEulerPositivePowerChartOrder.fraction_positive (Γ := Γ) d h hh).andE₁
-  have read := GaussianEulerPositivePowerChart.sample_at (Γ := Γ) p e f d h S a b
-  exact .andI (GaussianRationalHorner.canonical_congr read (GaussianRationalHorner.qmul_canonical _ _))
-    (RationalGaussianEmbedding.axis_congr read.eqSymm (RationalGaussianEmbedding.axis_multiply _ _ scaleReal powerReal.andE₂))
+      RationalGaussianEmbedding.axis (ap2 nameF p (data e f d h S a b)) :=
+  let read := GaussianEulerPositivePowerChart.sample_at (Γ := Γ) p e f d h S a b
+  .andI (GaussianRationalHorner.canonical_congr read (GaussianRationalHorner.qmul_canonical _ _))
+    (RationalGaussianEmbedding.axis_congr read.eqSymm (RationalGaussianEmbedding.axis_multiply _ _
+      (GaussianEulerPositivePowerChartOrder.fraction_positive (Γ := Γ) d h hh).andE₁
+      (GaussianEulerVerticalRealSamples.original_exponential_real_at powerExponentF (powerRadius (argument e f) f a b)
+        (powerExponentData (argument e f) f a b) (clock p S) (exponent_real_samples e f a b hf)).andE₂))
 
 theorem original_power_lower (p e f d h Q S E T a b : PTm n) (hs : Γ ⊢[PRAAx] source e f d h Q S E T a b) : Γ ⊢[PRAAx]
-    upper (fraction one (powerDenominator Q E T)) (fstT (ap2 powerF p (powerData (argument e f) f a b))) one (unit p) := by
-  let K := exponentRadius Q E T
-  let X := powerExponentData (argument e f) f a b
-  let R := powerRadius (argument e f) f a b
-  let c := fraction (one : PTm n) (powerDenominator Q E T)
-  let y := fstT (ap2 powerF p (powerData (argument e f) f a b))
+    upper (fraction one (powerDenominator Q E T)) (fstT (ap2 powerF p (powerData (argument e f) f a b))) one (unit p) :=
+  let K := exponentRadius Q E T; let X := powerExponentData (argument e f) f a b
+  let c := fraction (one : PTm n) (powerDenominator Q E T); let y := fstT (ap2 powerF p (powerData (argument e f) f a b))
   let t := GaussianNamedRealOrderTransport.precision c y (unit p) two
-  have hi := exponent_input e f d h Q S E T a b hs
-  have hr := exponent_real_samples e f a b hs.andE₁.andE₁.andE₂
-  have old := GaussianEulerIntegrandName.power_input (argument e f) f a b (.andI hs.andE₁.andE₁.andE₂ hs.andE₂.andE₂.andE₁)
-  have cross := GaussianExponentialRadiusIndependence.same_input_cross powerExponentF K R X hi old
-  have lower := GaussianRealExponentialCompactLower.original_observation_lower powerExponentF t K X hi hr
-  have near := GaussianNameEquivalence.cross_at _ _ _ _ t p cross
-  have scalar := RationalValueBounds.upper_of_radius _ _ _ _
-    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ (positive_product _ _ (unit_positive t) (unit_positive p)) near)
-  have joined := RationalValueBounds.upper_triangle _ _ _ _ _ _ _ lower scalar
-  have budget : Γ ⊢[PRAAx] GaussianNamedRealOrderTransport.upperSlack c y one (unit p) two t :=
-    RationalValueBounds.upper_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive t)
-      (positive_product _ _ (unit_positive t) (unit_positive p))) joined (le_of_eq_add (d := zero) (by ipra_ring))
-  exact GaussianNamedRealOrderTransport.remove_upper_slack _ _ _ _ two budget
+  let hi := exponent_input e f d h Q S E T a b hs
+  GaussianNamedRealOrderTransport.remove_upper_slack _ _ _ _ two
+    (RationalValueBounds.upper_mono _ _ _ _ _ _
+      (positive_product _ _ (unit_positive t) (positive_product _ _ (unit_positive t) (unit_positive p)))
+      (RationalValueBounds.upper_triangle _ _ _ _ _ _ _
+        (GaussianRealExponentialCompactLower.original_observation_lower powerExponentF t K X hi
+          (exponent_real_samples e f a b hs.andE₁.andE₁.andE₂))
+        (RationalValueBounds.upper_of_radius _ _ _ _
+          (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _
+            (positive_product _ _ (unit_positive t) (unit_positive p))
+            (GaussianNameEquivalence.cross_at _ _ _ _ t p
+              (GaussianExponentialRadiusIndependence.same_input_cross powerExponentF K (powerRadius (argument e f) f a b) X hi
+                (GaussianEulerIntegrandName.power_input (argument e f) f a b (.andI hs.andE₁.andE₁.andE₂ hs.andE₂.andE₂.andE₁)))))))
+      (le_of_eq_add (d := zero) (by ipra_ring)))
 
 /-- Exact source-only lower envelope at the unchanged actual chart query. -/
 theorem original_observation_lower (p e f d h Q S E T a b : PTm n) (hs : Γ ⊢[PRAAx] source e f d h Q S E T a b) : Γ ⊢[PRAAx]
     upper (fraction one (denominator h Q E T)) (fstT (ap2 nameF p (data e f d h S a b))) one (unit p) := by
-  let M := powerDenominator Q E T
-  let u := clock p S
-  let x := GaussianPositiveRationalLogarithm.fraction one M
-  let y := ap2 powerF u (powerData (argument e f) f a b)
-  let c := GaussianPositiveRationalLogarithm.fraction d h
-  have hh := hs.andE₁.andE₂.andE₁.andE₂
-  have hd := hs.andE₁.andE₂.andE₁.andE₁
+  let M := powerDenominator Q E T; let u := clock p S; let x := GaussianPositiveRationalLogarithm.fraction one M
+  have hh := hs.andE₁.andE₂.andE₁.andE₂; have hd := hs.andE₁.andE₂.andE₁.andE₁
   have hM := power_denominator_positive (Γ := Γ) Q E T
-  have px := GaussianEulerDecayFactorBounds.fraction_is_radius_point one M hM
-  have repx := GaussianRationalHorner.scalar_congr (congrFst px).eqSymm (ZT.derive rfl) (.eqRefl _)
-    (GaussianPositiveExponentialOrder.radius_real_representation one M hM)
-  have small : Γ ⊢[PRAAx] RationalArgmin.rationalLE (fstT x) (fraction one M) :=
-    GaussianRationalMetric.comparison_of_cleared _ _ one one M M hM hM repx (fraction_represents one M hM) (le_of_eq_add (d := zero) (by ipra_ring))
-  have lower := upper_order_left _ _ _ _ _ small (original_power_lower u e f d h Q S E T a b hs)
-  have scaled := GaussianEulerPositivePowerChartOrder.scale_upper d h x y one (unit u) hh lower
-  have factor := GaussianEulerDampedTimeRate.fraction_product d h one M hh hM
-  have productRep := GaussianRationalHorner.scalar_congr (congrFst factor).eqSymm (ZT.derive rfl) (.eqRefl _)
-    (GaussianRationalHorner.scalar_congr
-      (congrFst (GaussianEulerDecayFactorBounds.fraction_is_radius_point (d*one) (h*M) (positive_product _ _ hh hM))).eqSymm
-      (ZT.derive rfl) (.eqRefl _) (GaussianPositiveExponentialOrder.radius_real_representation (d*one) (h*M) (positive_product _ _ hh hM)))
-  have leading : Γ ⊢[PRAAx] RationalArgmin.rationalLE (fraction one (h*M)) (fstT (GaussianRationalHorner.qmul c x)) :=
-    GaussianRationalMetric.comparison_of_cleared _ _ one (d*one) (h*M) (h*M) (positive_product _ _ hh hM) (positive_product _ _ hh hM)
-      (fraction_represents one (h*M) (positive_product _ _ hh hM)) productRep
-      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (h*M) hd))
-  have scaledLower := upper_order_left _ _ _ _ _ leading scaled
   have clockBudget : Γ ⊢[PRAAx] le (S*unit p) (unit u) := GaussianFastValueCut.query_budget S p
-  have error := RationalValueBounds.upper_mono _ _ _ _ one (unit p) (positive_product _ _ hh (unit_positive u)) scaledLower (by
-    ipra_le 𝔞 h*sl clockBudget+𝔞 (unit p)*sl hs.andE₁.andE₂.andE₂.andE₂.andE₂)
-  exact upper_congr (.eqRefl _) (congrFst (GaussianEulerPositivePowerChart.sample_at p e f d h S a b)).eqSymm (.eqRefl _) (.eqRefl _) error
+  exact upper_congr (.eqRefl _) (congrFst (GaussianEulerPositivePowerChart.sample_at p e f d h S a b)).eqSymm (.eqRefl _) (.eqRefl _)
+    (RationalValueBounds.upper_mono _ _ _ _ one (unit p) (positive_product _ _ hh (unit_positive u))
+      (upper_order_left _ _ _ _ _
+        (GaussianRationalMetric.comparison_of_cleared _ _ one (d*one) (h*M) (h*M)
+          (positive_product _ _ hh hM) (positive_product _ _ hh hM)
+          (fraction_represents one (h*M) (positive_product _ _ hh hM))
+          (GaussianRationalHorner.scalar_congr (congrFst (GaussianEulerDampedTimeRate.fraction_product d h one M hh hM)).eqSymm (ZT.derive rfl) (.eqRefl _)
+            (GaussianRationalHorner.scalar_congr
+              (congrFst (GaussianEulerDecayFactorBounds.fraction_is_radius_point (d*one) (h*M) (positive_product _ _ hh hM))).eqSymm
+              (ZT.derive rfl) (.eqRefl _) (GaussianPositiveExponentialOrder.radius_real_representation (d*one) (h*M) (positive_product _ _ hh hM))))
+          (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (h*M) hd)))
+        (GaussianEulerPositivePowerChartOrder.scale_upper d h x (ap2 powerF u (powerData (argument e f) f a b)) one (unit u) hh
+          (upper_order_left _ _ _ _ _
+            (GaussianRationalMetric.comparison_of_cleared _ _ one one M M hM hM
+              (GaussianRationalHorner.scalar_congr (congrFst (GaussianEulerDecayFactorBounds.fraction_is_radius_point one M hM)).eqSymm (ZT.derive rfl) (.eqRefl _)
+                (GaussianPositiveExponentialOrder.radius_real_representation one M hM))
+              (fraction_represents one M hM) (le_of_eq_add (d := zero) (by ipra_ring)))
+            (original_power_lower u e f d h Q S E T a b hs))))
+      (by ipra_le 𝔞 h*sl clockBudget+𝔞 (unit p)*sl hs.andE₁.andE₂.andE₂.andE₂.andE₂))
 
 /-- Actual sufficiently late rational chart samples have an exact positive
 real margin. This is a numerical query guard, not a value assumption. -/

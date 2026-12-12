@@ -39,16 +39,11 @@ def minimumPrecision (t z R B A N M : PTm n) : PTm n :=
 theorem degree_budgets (t R A N : PTm n) (h : Γ ⊢[PRAAx] le (minimumDegree t R A) N) :
     Γ ⊢[PRAAx] le (two*R) N ⋏
       le (GaussianGammaPerturbationExponent.numerator R) N ⋏
-      le (coefficientNumerator R A*unit (slack t)) N := by
-  let L := two*R
-  let C := GaussianGammaPerturbationExponent.numerator R
-  let D := coefficientNumerator R A*unit (slack t)
-  have hL : Γ ⊢[PRAAx] le L ((L+C)+D) := le_trans (le_add_right _ _) (le_add_right _ _)
-  have hC : Γ ⊢[PRAAx] le C ((L+C)+D) :=
-    le_congr (.eqRefl _) (by ipra_ring) (le_add_right C (L+D))
-  have hD : Γ ⊢[PRAAx] le D ((L+C)+D) :=
-    le_congr (.eqRefl _) (by ipra_ring) (le_add_right D (L+C))
-  exact .andI (le_trans hL h) (.andI (le_trans hC h) (le_trans hD h))
+      le (coefficientNumerator R A*unit (slack t)) N :=
+  let L := two*R; let C := GaussianGammaPerturbationExponent.numerator R; let D := coefficientNumerator R A*unit (slack t)
+  .andI (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) h)
+    (.andI (le_trans (le_congr (.eqRefl _) (by dsimp only [minimumDegree,L,C,D]; ipra_ring) (le_add_right C (L+D))) h)
+      (le_trans (le_congr (.eqRefl _) (by dsimp only [minimumDegree,L,C,D]; ipra_ring) (le_add_right D (L+C))) h))
 
 /-- Compare any actual point within two observation units of the
 original finite Euler reciprocal to the original Gamma observation. -/
@@ -57,53 +52,29 @@ theorem from_finite_euler_error (t q z R B A N Q : PTm n)
     (near : Γ ⊢[PRAAx] distanceBounded Q
       (ap2 eulerF (slack t) (eulerData z R B A N)) two (unit (slack t))) :
     Γ ⊢[PRAAx] distanceBounded Q (ap2 gammaF q (gammaData z R B A)) (unit t+unit q) (unit t*unit q) := by
-  let j := slack t
-  let U := unit j
-  let V := unit q
-  let D := coefficientDenominator R one N
-  let S := coefficientNumerator R A
-  let X := ap2 eulerF j (eulerData z R B A N)
-  let Y := ap2 gammaF q (gammaData z R B A)
+  let j := slack t; let U := unit j; let V := unit q; let D := coefficientDenominator R one N
+  let S := coefficientNumerator R A; let X := ap2 eulerF j (eulerData z R B A N); let Y := ap2 gammaF q (gammaData z R B A)
   have degree := degree_budgets t R A N hN
-  have bits : Γ ⊢[PRAAx] GaussianBetaFiniteEulerComparison.source z R B A N :=
-    .andI h.andE₁ (.andI h.andE₂ degree.andE₁)
-  have positive_degree := GaussianBetaFiniteEulerComparison.degree_positive z R B A N bits
-  have hU := unit_positive (Γ := Γ) j
-  have hV := unit_positive (Γ := Γ) q
+  have hU := unit_positive (Γ := Γ) j; have hV := unit_positive (Γ := Γ) q
   have hUV : Γ ⊢[PRAAx] le one (U*V) := positive_product _ _ hU hV
-  have lam := (lambda_positive R one A (le_refl one) h.andE₁.andE₁).andE₁
-  have square := positive_product _ _ lam lam
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ square positive_degree
-  have qNear : Γ ⊢[PRAAx] distanceBounded Q X (two*V) (U*V) :=
-    distance_radius_mono _ _ _ _ _ _ hU hUV (le_of_eq_add (d := zero) (by ipra_ring)) near
-  have s0 : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B :=
-    .andI h.andE₂ h.andE₁.andE₂.andE₁
-  have rate := GaussianGammaRightHalfPlane.original_right_half_plane_euler_rate z R B A N s0
-    h.andE₁.andE₁ h.andE₁.andE₂.andE₂ (.andI degree.andE₁ degree.andE₂.andE₁)
-  have obs := GaussianNamedInverseRate.rate_at _ _ _ _ _ _ j q rate
-  have budget : Γ ⊢[PRAAx] le (S*U) D :=
-    le_trans degree.andE₂.andE₂
-      (le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N square))
-  have growth :
-      Γ ⊢[PRAAx] le (GaussianNamedInverseRate.rateNumerator S D j q*(U*V))
-        ((two*V+U)*GaussianNamedInverseRate.rateDenominator D j q) := by
-    change Γ ⊢[PRAAx] le ((S*U*V+D*(U+V))*(U*V)) ((two*V+U)*(D*U*V))
-    exact le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add_right (D*(U+V)*(U*V)) (mul_le_mul_right (U*V*V) budget))
-  have next : Γ ⊢[PRAAx] distanceBounded X Y (two*V+U) (U*V) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (positive_product _ _ hD hU) hV) hUV growth obs
-  have both := distance_triangle_same Q X Y (two*V) (two*V+U) (U*V) hUV qNear next
-  have units : Γ ⊢[PRAAx] U ≐ num 4*unit t := by
-    change Γ ⊢[PRAAx] pw two (succ (succ t)) ≐ num 4*pw two t
-    exact (pw_succ two (succ t)).eqTrans ((congrMul (pw_succ two t) (.eqRefl _)).eqTrans (by ipra_ring))
-  have exactRate : Γ ⊢[PRAAx] le ((two*V+(two*V+U))*(unit t*V)) ((unit t+V)*(U*V)) := by
-    let W := num 4*unit t
-    have lhs : Γ ⊢[PRAAx] (two*V+(two*V+U))*(unit t*V) ≐ (two*V+(two*V+W))*(unit t*V) :=
-      congrMul (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) units)) (.eqRefl _)
-    have rhs : Γ ⊢[PRAAx] (unit t+V)*(U*V) ≐ (unit t+V)*(W*V) :=
-      congrMul (.eqRefl _) (congrMul units (.eqRefl _))
-    exact le_congr lhs.eqSymm rhs.eqSymm (le_of_eq_add (d := zero) (by dsimp only [W]; ipra_ring))
-  exact distance_radius_mono _ _ _ _ _ _ hUV (positive_product _ _ (unit_positive t) hV) exactRate both
+  have square := positive_product _ _ (lambda_positive R one A (le_refl one) h.andE₁.andE₁).andE₁ (lambda_positive R one A (le_refl one) h.andE₁.andE₁).andE₁
+  have units : Γ ⊢[PRAAx] U ≐ num 4*unit t :=
+    (pw_succ two (succ t)).eqTrans ((congrMul (pw_succ two t) (.eqRefl _)).eqTrans (by unfold unit; ipra_ring))
+  exact distance_radius_mono _ _ _ _ (unit t+V) (unit t*V) hUV (positive_product _ _ (unit_positive t) hV)
+    (le_congr (congrMul (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) units)) (.eqRefl _)).eqSymm
+      (congrMul (.eqRefl _) (congrMul units (.eqRefl _))).eqSymm (le_of_eq_add (d := zero) (by ipra_ring)))
+    (distance_triangle_same Q X Y (two*V) (two*V+U) (U*V) hUV
+      (distance_radius_mono _ _ _ _ (two*V) (U*V) hU hUV (le_of_eq_add (d := zero) (by ipra_ring)) near)
+      (distance_radius_mono _ _ _ _ (two*V+U) (U*V)
+        (positive_product _ _ (positive_product _ _ (positive_product _ _ square
+          (GaussianBetaFiniteEulerComparison.degree_positive z R B A N (.andI h.andE₁ (.andI h.andE₂ degree.andE₁)))) hU) hV) hUV
+        (le_congr (by dsimp only [GaussianNamedInverseRate.rateNumerator,coefficientDenominator,U,V,D,j]; ipra_ring)
+          (by dsimp only [GaussianNamedInverseRate.rateDenominator,coefficientDenominator,U,V,D,j]; ipra_ring)
+          (add_le_add_right (D*(U+V)*(U*V)) (mul_le_mul_right (U*V*V)
+            (le_trans degree.andE₂.andE₂ (le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N square))))))
+        (GaussianNamedInverseRate.rate_at _ _ _ _ _ _ j q
+          (GaussianGammaRightHalfPlane.original_right_half_plane_euler_rate z R B A N (.andI h.andE₂ h.andE₁.andE₂.andE₁)
+            h.andE₁.andE₁ h.andE₁.andE₂.andE₂ (.andI degree.andE₁ degree.andE₂.andE₁)))))
 
 theorem original_quadrature_gamma_error (t p q z R B A N M : PTm n)
     (h : Γ ⊢[PRAAx] source z R B A)
@@ -111,15 +82,13 @@ theorem original_quadrature_gamma_error (t p q z R B A N M : PTm n)
     (hM : Γ ⊢[PRAAx] le (minimumCells t z R B A N) M)
     (hp : Γ ⊢[PRAAx] le (minimumPrecision t z R B A N M) p) :
     Γ ⊢[PRAAx] distanceBounded (observation (slack t) p z R B A N M)
-      (ap2 gammaF q (gammaData z R B A)) (unit t+unit q) (unit t*unit q) := by
-  let j := slack t
-  have bits : Γ ⊢[PRAAx] GaussianBetaFiniteEulerComparison.source z R B A N :=
-    .andI h.andE₁ (.andI h.andE₂ (degree_budgets t R A N hN).andE₁)
-  have hU := unit_positive (Γ := Γ) j
-  have raw := GaussianBetaFiniteEulerComparison.original_quadrature_euler_error j p j z R B A N M bits hM hp
-  exact from_finite_euler_error t q z R B A N _ h hN
-    (distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hU hU) hU
-      (le_of_eq_add (d := zero) (by ipra_ring)) raw)
+      (ap2 gammaF q (gammaData z R B A)) (unit t+unit q) (unit t*unit q) :=
+  let j := slack t; let hU := unit_positive (Γ := Γ) j
+  from_finite_euler_error t q z R B A N _ h hN
+    (distance_radius_mono _ _ _ _ two (unit j) (positive_product _ _ hU hU) hU
+      (le_of_eq_add (d := zero) (by ipra_ring))
+      (GaussianBetaFiniteEulerComparison.original_quadrature_euler_error j p j z R B A N M
+        (.andI h.andE₁ (.andI h.andE₂ (degree_budgets t R A N hN).andE₁)) hM hp))
 
 theorem computed_quadrature_gamma_error (t q z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) :
     Γ ⊢[PRAAx]
