@@ -82,35 +82,22 @@ theorem finite_sample_error (p N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd 
   let q := query p N c d
   let U := unit q
   let V := unit p
-  let A := ap2 halfF p (GaussianEvenMomentIntegral.data N c d)
-  let B := GaussianCompactRiemannName.quadrature (GaussianEvenMomentSymmetricGrid.evaluatorF false) q M one W E
-    (GaussianEvenMomentSymmetricGrid.momentData N c d)
   have eq : Γ ⊢[PRAAx] one+W ≐ E*T := GaussianEulerQuadraticCutoffGeometry.exact_right_endpoint j two (radius N) d hd
   have hE : Γ ⊢[PRAAx] le one E := GaussianGammaIntegralCutoffs.eta_den_positive j two (radius N)
-  have hM : Γ ⊢[PRAAx] le one M := GaussianCompactRiemannName.mesh_positive _ _ _
-  have source : Γ ⊢[PRAAx] GaussianEvenMomentSymmetricGrid.source one W E T c d :=
-    .andI (.andI hE (.andI (le_refl _) (le_congr eq.eqSymm (.eqRefl _) (le_refl _)))) (.andI hc hd)
-  have comparison := GaussianEvenMomentSymmetricGrid.original_grid_distance q q M one W E T N c d source hM
   have hU : Γ ⊢[PRAAx] le one U := unit_positive q
   have hV : Γ ⊢[PRAAx] le one V := unit_positive p
-  have scale : Γ ⊢[PRAAx] le (unit (succ p+num 6)*T) U :=
-    GaussianCompactRiemannName.precision_lower (succ p) T
-  have wider : Γ ⊢[PRAAx] le (unit (succ p)) (unit (succ p+num 6)) :=
-    dyadic_monotone (succ p) (succ p+num 6) (le_add_right _ _)
-  have succUnit : Γ ⊢[PRAAx] unit (succ p) ≐ two*V :=
-    (pw_succ two p).eqTrans (mul_comm V two)
-  have queryRate : Γ ⊢[PRAAx] le (two*V*T) U :=
-    le_trans (mul_le_mul_right T (le_congr succUnit (.eqRefl _) wider)) scale
-  have hW : Γ ⊢[PRAAx] le W (E*T) :=
-    le_trans (le_add_left W one) (le_congr eq.eqSymm (.eqRefl _) (le_refl _))
-  have budget : Γ ⊢[PRAAx] le ((W*(U+U))*V) (one*(E*(U*U))) := by
-    ipra_le 2*𝔞 V*𝔞 U*sl hW+𝔞 E*𝔞 U*sl queryRate
-  have single : Γ ⊢[PRAAx] distanceBounded A B one V :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hE (positive_product _ _ hU hU)) hV budget
-      (distance_congr (GaussianEvenMomentIntegral.actual_quadrature p N c d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) comparison)
-  have doubled := sum_distance A B A B one one V hV single single
+  have queryRate : Γ ⊢[PRAAx] le (two*V*T) U := le_trans (mul_le_mul_right T (le_congr
+    ((pw_succ two p).eqTrans (mul_comm V two)) (.eqRefl _) (dyadic_monotone (succ p) (succ p+num 6) (le_add_right _ _))))
+    (GaussianCompactRiemannName.precision_lower (succ p) T)
+  have hW : Γ ⊢[PRAAx] le W (E*T) := le_trans (le_add_left W one) (le_congr eq.eqSymm (.eqRefl _) (le_refl _))
+  have single := distance_radius_mono _ _ _ _ one V (positive_product _ _ hE (positive_product _ _ hU hU)) hV
+    (by ipra_le 2*𝔞 V*𝔞 U*sl hW+𝔞 E*𝔞 U*sl queryRate)
+    (distance_congr (GaussianEvenMomentIntegral.actual_quadrature p N c d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (GaussianEvenMomentSymmetricGrid.original_grid_distance q q M one W E T N c d
+        (.andI (.andI hE (.andI (le_refl _) (le_congr eq.eqSymm (.eqRefl _) (le_refl _)))) (.andI hc hd))
+        (GaussianCompactRiemannName.mesh_positive _ _ _)))
   exact distance_congr (GaussianEvenMomentSymmetricGrid.symmetric_grid_at q M one W E N c d).eqSymm (.eqRefl _)
-    (by ipra_ring) (.eqRefl _) (distance_symmetric _ _ _ _ hV doubled)
+    (by ipra_ring) (.eqRefl _) (distance_symmetric _ _ _ _ hV (sum_distance _ _ _ _ one one V hV single single))
 
 private theorem unit_clock (p : PTm n) : Γ ⊢[PRAAx] unit (clock p) ≐ num 8*unit p := by
   unfold clock unit
@@ -126,32 +113,22 @@ theorem whole_at (p q N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[
   let P := unit p
   let Q := unit q
   let H := GaussianEvenMomentIntegral.data N c d
-  let A := sample p N c d
-  let B := qadd (ap2 halfF s H) (ap2 halfF s H)
-  let C := ap2 doubledF s (doubledData N c d)
-  let D := ap2 doubledF q (doubledData N c d)
   have hU : Γ ⊢[PRAAx] le one U := unit_positive s
   have hP : Γ ⊢[PRAAx] le one P := unit_positive p
   have hQ : Γ ⊢[PRAAx] le one Q := unit_positive q
   have hUQ := positive_product (Γ := Γ) _ _ hU hQ
   have reg : Γ ⊢[PRAAx] pointCN halfF H := GaussianEvenMomentIntegral.name_regular N c d hc hd
-  have full : Γ ⊢[PRAAx] pointCN doubledF (doubledData N c d) := add_fast _ _ _ _ reg reg
-  have first : Γ ⊢[PRAAx] distanceBounded A B two U := finite_sample_error s N c d hc hd
-  have middle : Γ ⊢[PRAAx] distanceBounded B C (num 3) U :=
-    distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _)
-      (distance_symmetric _ _ _ _ hU (GaussianNameRingLaws.add_sample_error halfF halfF H H s reg reg))
-  have initial : Γ ⊢[PRAAx] distanceBounded A C (num 5) U :=
+  have initial : Γ ⊢[PRAAx] distanceBounded (sample p N c d) (ap2 doubledF s (doubledData N c d)) (num 5) U :=
     distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (distance_triangle_same A B C two (num 3) U hU first middle)
-  have corrected : Γ ⊢[PRAAx] distanceBounded A C (num 5*Q) (U*Q) :=
-    distance_radius_mono _ _ _ _ _ _ hU hUQ (by ipra_le 0) initial
-  have distance : Γ ⊢[PRAAx] distanceBounded C D (U+Q) (U*Q) :=
-    point_at doubledF (doubledData N c d) s q full
-  have total := distance_triangle_same A C D (num 5*Q) (U+Q) (U*Q) hUQ corrected distance
-  have final : Γ ⊢[PRAAx] distanceBounded A D (P+Q) (P*Q) :=
-    distance_radius_mono _ _ _ _ _ _ hUQ (positive_product _ _ hP hQ)
-      (by ipra_le 2*(𝔞 P)*(𝔞 Q)^2 with (𝔞 Q)^2*natEq (unit_clock (Γ := Γ) p)) total
-  exact distance_congr (sample_at p N c d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) final
+      (distance_triangle_same _ _ _ two (num 3) U hU (finite_sample_error s N c d hc hd)
+        (distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _)
+          (distance_symmetric _ _ _ _ hU (GaussianNameRingLaws.add_sample_error halfF halfF H H s reg reg))))
+  exact distance_congr (sample_at p N c d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono _ _ _ _ _ _ hUQ (positive_product _ _ hP hQ)
+      (by ipra_le 2*(𝔞 P)*(𝔞 Q)^2 with (𝔞 Q)^2*natEq (unit_clock (Γ := Γ) p))
+      (distance_triangle_same _ _ _ (num 5*Q) (U+Q) (U*Q) hUQ
+        (distance_radius_mono _ _ _ _ (num 5*Q) (U*Q) hU hUQ (by ipra_le 0) initial)
+        (point_at doubledF (doubledData N c d) s q (add_fast _ _ _ _ reg reg))))
 
 theorem original_literal_whole (N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx]
     crossEquivalent nameF doubledF (data N c d) (doubledData N c d) := by
@@ -162,16 +139,13 @@ theorem original_literal_whole (N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd
 theorem original_even_whole_value (N c d x : PTm n) (hc : Γ ⊢[PRAAx] le one c)
     (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx]
     crossEquivalent nameF valueF (data N c d) (valueData N c d x) := by
-  let H := GaussianEvenMomentIntegral.data N c d
-  let F := GaussianGammaHalfSqrtValues.momentF
-  let Y := GaussianGammaHalfSqrtValues.momentData N c d x
   have hH := GaussianEvenMomentIntegral.name_regular N c d hc hd
   have h := GaussianGammaHalfSqrtValues.original_even_moment N c d x hc hd
-  have yy : Γ ⊢[PRAAx] pointCN F Y :=
-    cross_trans F halfF F Y H Y (cross_symm _ _ _ _ h) h
-  have replacement := GaussianNameArithmetic.add_equivalent halfF F halfF F H Y H Y
-    hH yy hH yy (cross_to_diagonal _ _ _ _ h) (cross_to_diagonal _ _ _ _ h)
-  exact cross_trans _ _ _ _ _ _ (original_literal_whole N c d hc hd) replacement
+  have yy : Γ ⊢[PRAAx] pointCN GaussianGammaHalfSqrtValues.momentF (GaussianGammaHalfSqrtValues.momentData N c d x) :=
+    cross_trans _ halfF _ _ _ _ (cross_symm _ _ _ _ h) h
+  exact cross_trans _ _ _ _ _ _ (original_literal_whole N c d hc hd)
+    (GaussianNameArithmetic.add_equivalent halfF _ halfF _ _ _ _ _ hH yy hH yy
+      (cross_to_diagonal _ _ _ _ h) (cross_to_diagonal _ _ _ _ h))
 
 theorem actual_even_Gaussian_whole_endpoints_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4

@@ -79,35 +79,32 @@ private theorem direct_error (p r s d m x : PTm n) (hr : Γ ⊢[PRAAx] source r 
     (hd : Γ ⊢[PRAAx] source d m) (e : Γ ⊢[PRAAx] r+d ≐ s) :
     Γ ⊢[PRAAx] distanceBounded (sample p s m x) (qmul (sample p r m x) (sample p d m x)) budget (unit p) := by
   have hp := unit_positive (Γ := Γ) p
-  have hs' : Γ ⊢[PRAAx] source (r+d) m := .andI hr.andE₁ (le_congr e.eqSymm (.eqRefl _) hs.andE₂)
-  have eq := product_index_cross r d m x hr hd hs'
-  have first := distance_symmetric _ _ _ _ hp
-    (distance_congr (.eqRefl _) (sample_index_congr p m x e) (.eqRefl _) (.eqRefl _)
-      (cross_diagonal_at p eq))
-  have last := distance_triangle_same _ _ _ _ _ _ hp first (root_product_error p r d m x hr hd)
   exact distance_radius_mono _ _ _ _ _ _ hp hp
-    (by unfold budget; ipra_le 6*Groth.ι (Q.mk Γ (sampleRadius : PTm n))*Groth.ι (Q.mk Γ (unit p))) last
+    (by unfold budget; ipra_le 6*Groth.ι (Q.mk Γ (sampleRadius : PTm n))*Groth.ι (Q.mk Γ (unit p)))
+    (distance_triangle_same _ _ _ _ _ _ hp
+      (distance_symmetric _ _ _ _ hp (distance_congr (.eqRefl _) (sample_index_congr p m x e) (.eqRefl _) (.eqRefl _)
+        (cross_diagonal_at p (product_index_cross r d m x hr hd (.andI hr.andE₁ (le_congr e.eqSymm (.eqRefl _) hs.andE₂))))))
+      (root_product_error p r d m x hr hd))
 
 private theorem wrapped_error (p r s d m x : PTm n) (hr : Γ ⊢[PRAAx] source r m) (hs : Γ ⊢[PRAAx] source s m)
     (hd : Γ ⊢[PRAAx] source d m) (e : Γ ⊢[PRAAx] r+m ≐ s+d) :
     Γ ⊢[PRAAx] distanceBounded (sample p r m x) (qmul (sample p s m x) (sample p d m x)) budget (unit p) := by
-  let H : PTm n := sampleRadius
   let a := sample p r m x
-  let b := sample p m m x
   have hm : Γ ⊢[PRAAx] source m m := .andI hr.andE₁ (le_refl m)
   have hp := unit_positive (Γ := Γ) p
-  have last := root_product_error p s d m x hs hd
-  have mid := cross_diagonal_at p (product_equal_cross r m s d m x hr hm hs hd e)
-  have prev := distance_symmetric _ _ _ _ hp (root_product_error p r m m x hr hm)
-  have bdist : Γ ⊢[PRAAx] distanceBounded b qone two (unit p) :=
-    distance_congr (.eqRefl _) (constant_at p qone) (.eqRefl _) (.eqRefl _)
-      (cross_diagonal_at p (endpoint_root_cross m x hr.andE₁))
-  have hC := GaussianRadiusExponentialName.sample_canonical (Γ := Γ) angleF fullTurnRadius p (angleData r m x)
-  have start := distance_symmetric _ _ _ _ hp (distance_congr (.eqRefl _) (qmul_one_right a hC)
-    (.eqRefl _) (.eqRefl _) (multiply_distance a b qone H two (unit p) hp (sample_bound p r m x hr) bdist))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold budget; dsimp only [H]; ipra_ring) (.eqRefl _)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold budget; ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hp
-      (distance_triangle_same _ _ _ _ _ _ hp (distance_triangle_same _ _ _ _ _ _ hp start prev) mid) last)
+      (distance_triangle_same _ _ _ _ _ _ hp
+        (distance_triangle_same _ _ _ _ _ _ hp
+          (distance_symmetric _ _ _ _ hp (distance_congr (.eqRefl _)
+            (qmul_one_right a (GaussianRadiusExponentialName.sample_canonical angleF fullTurnRadius p (angleData r m x)))
+            (.eqRefl _) (.eqRefl _)
+            (multiply_distance a (sample p m m x) qone sampleRadius two (unit p) hp (sample_bound p r m x hr)
+              (distance_congr (.eqRefl _) (constant_at p qone) (.eqRefl _) (.eqRefl _)
+                (cross_diagonal_at p (endpoint_root_cross m x hr.andE₁))))))
+          (distance_symmetric _ _ _ _ hp (root_product_error p r m m x hr hm)))
+        (cross_diagonal_at p (product_equal_cross r m s d m x hr hm hs hd e)))
+      (root_product_error p s d m x hs hd))
 
 private theorem perturbed_chord (p r s d m x : PTm n) (hs : Γ ⊢[PRAAx] source s m)
     (half : Γ ⊢[PRAAx] GaussianArctangentDivisionAngles.source d m) (hd : Γ ⊢[PRAAx] le one d)
@@ -116,43 +113,32 @@ private theorem perturbed_chord (p r s d m x : PTm n) (hs : Γ ⊢[PRAAx] source
     Γ ⊢[PRAAx] lower (qsub (sample p r m x) (sample p s m x)) one (denominator m) := by
   let a := sample p s m x
   let b := sample p d m x
-  let q := qsub (sample p r m x) a
   let U := unit p
-  let H : PTm n := sampleRadius
   have hU := unit_positive (Γ := Γ) p
-  have guard : Γ ⊢[PRAAx] le (two*inverseBudget fullTurnRadius) U :=
-    le_trans (le_of_eq_add (d := GaussianCyclicRootChord.reserve m+denominator m*budget) (by unfold reserve; ipra_ring)) hp
-  have hHalf : Γ ⊢[PRAAx] le (GaussianCyclicRootChord.reserve m) U :=
-    le_trans (le_of_eq_add (d := two*inverseBudget fullTurnRadius+denominator m*budget) (by unfold reserve; ipra_ring)) hp
-  have hError : Γ ⊢[PRAAx] le (denominator m*budget) (one*U) :=
-    le_congr (.eqRefl _) (one_mul U).eqSymm (le_trans (le_add_left _ _) hp)
-  have aLow : Γ ⊢[PRAAx] lower a one (two*H) := exponential_lower angleF fullTurnRadius _ p (angle_input s m x hs) guard
-  have hA : Γ ⊢[PRAAx] le one (two*H) :=
-    positive_product _ _ (le_succ_self _) (RationalNonnegativePowers.denominator_positive _ _ (by ipra_le 2))
-  have hD := GaussianCyclicRootChord.denominator_positive m hs.andE₁
-  have low : Γ ⊢[PRAAx] lower (qmul a (qsub b qone)) one (chordDenominator m) :=
-    GaussianRationalLowerBounds.lower_congr (.eqRefl _) (one_mul one) (.eqRefl _)
-      (product_lower _ _ _ _ _ _ hA hD aLow (GaussianCyclicRootChord.root_minus_one_margin p d m x half hd hHalf))
-  have can := GaussianRadiusExponentialName.sample_canonical (Γ := Γ) angleF fullTurnRadius p (angleData s m x)
-  have coe : Γ ⊢[PRAAx] qsub (qmul a b) a ≐ qmul a (qsub b qone) :=
-    (qsub_congr (.eqRefl _) (qmul_one_right a can).eqSymm).eqTrans
-      (GaussianRationalRoundedPower.multiplication_difference a b qone)
-  have near := distance_congr (.eqRefl _) coe (add_zero _) (.eqRefl _)
-    (GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hU he (distance_refl_zero a U hU))
-  exact lower_under_half_error q _ one _ _ U (chord_denominator_positive m hs.andE₁) hU low near hError
+  exact lower_under_half_error (qsub (sample p r m x) a) _ one _ _ U (chord_denominator_positive m hs.andE₁) hU
+    (GaussianRationalLowerBounds.lower_congr (.eqRefl _) (one_mul one) (.eqRefl _)
+      (product_lower _ _ _ _ _ _
+        (positive_product _ _ (le_succ_self _) (RationalNonnegativePowers.denominator_positive _ _ (by ipra_le 2)))
+        (GaussianCyclicRootChord.denominator_positive m hs.andE₁)
+        (exponential_lower angleF fullTurnRadius _ p (angle_input s m x hs)
+          (le_trans (le_of_eq_add (d := GaussianCyclicRootChord.reserve m+denominator m*budget) (by unfold reserve; ipra_ring)) hp))
+        (GaussianCyclicRootChord.root_minus_one_margin p d m x half hd
+          (le_trans (le_of_eq_add (d := two*inverseBudget fullTurnRadius+denominator m*budget) (by unfold reserve; ipra_ring)) hp))))
+    (distance_congr (.eqRefl _)
+      ((qsub_congr (.eqRefl _) (qmul_one_right a (GaussianRadiusExponentialName.sample_canonical angleF fullTurnRadius p (angleData s m x))).eqSymm).eqTrans
+        (GaussianRationalRoundedPower.multiplication_difference a b qone)) (add_zero _) (.eqRefl _)
+      (GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hU he (distance_refl_zero a U hU)))
+    (le_congr (.eqRefl _) (one_mul U).eqSymm (le_trans (le_add_left _ _) hp))
 
 private theorem reverse_lower (q r D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] lower (qsub q r) one D) :
     Γ ⊢[PRAAx] lower (qsub r q) one D := by
   let a := qsub q r
-  let z := rawGaussian a
-  let E := rawDen a
   have hE := raw_den_positive (Γ := Γ) a
-  have hh := lower_to_cleared _ _ _ _ _ hE hD (raw_represents a) h
-  exact lower_from_representation _ _ E _ _ hE hD
-    (represents_congr (reversed_difference q r) (GaussianRootAlgebra.equal_refl _)
-      (.eqRefl _) (qnegative_represents _ _ _ (raw_represents a)))
-    (le_congr (.eqRefl _) (congrMul (.eqRefl _) (ComplexLogarithmRemainder.normSq_neg z).eqSymm) hh)
+  exact lower_from_representation _ _ (rawDen a) _ _ hE hD
+    (represents_congr (reversed_difference q r) (GaussianRootAlgebra.equal_refl _) (.eqRefl _) (qnegative_represents _ _ _ (raw_represents a)))
+    (le_congr (.eqRefl _) (congrMul (.eqRefl _) (ComplexLogarithmRemainder.normSq_neg (rawGaussian a)).eqSymm)
+      (lower_to_cleared _ _ _ _ _ hE hD (raw_represents a) h))
 
 private alias positive_gap := Common.one_le_monus_of_lt
 
@@ -164,31 +150,22 @@ theorem pair_margin_at (p r s m x : PTm n) (hrs : Γ ⊢[PRAAx] lt r s)
   have hm : Γ ⊢[PRAAx] le one m := le_trans (zero_lt_succ s) hs
   have hr : Γ ⊢[PRAAx] source r m := .andI hm (le_trans (le_of_lt hrs) (le_of_lt hs))
   have hs' : Γ ⊢[PRAAx] source s m := .andI hm (le_of_lt hs)
-  have d_lt : Γ ⊢[PRAAx] lt d m :=
-    lt_of_le_of_lt (GaussianMonicResidualRadius.monus_le_left s r) hs
+  have d_lt : Γ ⊢[PRAAx] lt d m := lt_of_le_of_lt (GaussianMonicResidualRadius.monus_le_left s r) hs
   have de : Γ ⊢[PRAAx] s ≐ r+d := eq_add_of_le (le_of_lt hrs)
   have ee : Γ ⊢[PRAAx] m ≐ d+e := eq_add_of_le (le_of_lt d_lt)
-  refine .orE (le_total (two*d) m) ?_ ?_
-  · have c : le (two*d) m :: Γ ⊢[PRAAx] GaussianArctangentDivisionAngles.source d m := .andI hm.wk Prf.hyp0
-    have gap := perturbed_chord p s r d m x hr.wk c (positive_gap r s hrs.wk) hp.wk
-      (direct_error p r s d m x hr.wk hs'.wk (.andI hm.wk (le_of_lt d_lt.wk)) de.eqSymm.wk)
-    exact reverse_lower _ _ _ (denominator_positive m hm.wk) gap
-  · let Δ := le m (two*d) :: Γ
-    have off : Δ ⊢[PRAAx] le (two*e) m := by
-      have b : Δ ⊢[PRAAx] le (e+d) (d+d) :=
-        le_congr (ee.wk.eqTrans (add_comm _ _)) (by ipra_ring) Prf.hyp0
-      have le' := le_of_add_le_add_right b
-      exact le_congr (by ipra_ring) ee.wk.eqSymm
-        (le_congr (.eqRefl _) (add_comm _ _) (add_le_add₂ (le_refl e) le'))
-    have c : Δ ⊢[PRAAx] GaussianArctangentDivisionAngles.source e m := .andI hm.wk off
-    have sum : Δ ⊢[PRAAx] r+m ≐ s+e := by
-      have d₁ := natEq (de.wk : Δ ⊢[PRAAx] s ≐ r+d)
-      have d₂ := natEq (ee.wk : Δ ⊢[PRAAx] m ≐ d+e)
-      apply deriveNat
-      ipra_simps
-      linear_combination d₂-d₁
-    exact perturbed_chord p r s e m x hs'.wk c (positive_gap d m d_lt.wk) hp.wk
-      (wrapped_error p r s e m x hr.wk hs'.wk (GaussianCyclicRootHalfAngle.cyclic_source e m c) sum)
+  refine .orE (le_total (two*d) m)
+    (reverse_lower _ _ _ (denominator_positive m hm.wk)
+      (perturbed_chord p s r d m x hr.wk (.andI hm.wk Prf.hyp0) (positive_gap r s hrs.wk) hp.wk
+        (direct_error p r s d m x hr.wk hs'.wk (.andI hm.wk (le_of_lt d_lt.wk)) de.eqSymm.wk))) ?_
+  have c : le m (two*d) :: Γ ⊢[PRAAx] GaussianArctangentDivisionAngles.source e m := .andI hm.wk
+    (le_congr (by ipra_ring) ee.wk.eqSymm (le_congr (.eqRefl _) (add_comm _ _)
+      (add_le_add₂ (le_refl e) (le_of_add_le_add_right
+        (le_congr (ee.wk.eqTrans (add_comm _ _)) (by ipra_ring : _ ⊢[PRAAx] two*d ≐ d+d) Prf.hyp0)))))
+  exact perturbed_chord p r s e m x hs'.wk c (positive_gap d m d_lt.wk) hp.wk
+    (wrapped_error p r s e m x hr.wk hs'.wk (GaussianCyclicRootHalfAngle.cyclic_source e m c) (by
+      have d₁ := natEq (de.wk : le m (two*d) :: Γ ⊢[PRAAx] s ≐ r+d)
+      have d₂ := natEq (ee.wk : le m (two*d) :: Γ ⊢[PRAAx] m ≐ d+e)
+      apply deriveNat; ipra_simps; linear_combination d₂-d₁))
 
 theorem pair_margin (p r s m x : PTm n) (hrs : Γ ⊢[PRAAx] lt r s) (hs : Γ ⊢[PRAAx] lt s m) :
     Γ ⊢[PRAAx] lower (qsub (sample (clock m p) r m x) (sample (clock m p) s m x)) one (denominator m) :=

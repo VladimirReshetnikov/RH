@@ -62,20 +62,15 @@ def nameF : PR 2 := PTm.toPR (reader (var 0) (var 1))
 
 theorem sample_program (p z R B a C E T : PTm n) : Γ ⊢[PRAAx]
     PTm.app sampleF ![p,z,R,B,a,C,E,T] ≐ observation p z R B a C E T := by
-  have decode : Syn.subst (![p,z,R,B,a,C,E,T] : Fin 8 → PTm n) body = observation p z R B a C E T := by
-    simp only [body,subst_observation,Syn.subst_var]
-    rfl
-  simpa only [sampleF,decode] using toPR_eq (Γ := Γ) body ![p,z,R,B,a,C,E,T]
+  simpa [sampleF,body] using toPR_eq (Γ := Γ) body ![p,z,R,B,a,C,E,T]
 
 theorem name_at (p z R B a C E T : PTm n) : Γ ⊢[PRAAx]
-    ap2 nameF p (data z R B a C E T) ≐ observation p z R B a C E T := by
-  have read : Γ ⊢[PRAAx] ap2 nameF p (data z R B a C E T) ≐ PTm.app sampleF ![p,z,R,B,a,C,E,T] := by
+    ap2 nameF p (data z R B a C E T) ≐ observation p z R B a C E T :=
+  (show Γ ⊢[PRAAx] ap2 nameF p (data z R B a C E T) ≐ PTm.app sampleF ![p,z,R,B,a,C,E,T] by
     simpa [nameF, reader, data, sampleData, field0, field1, field2, field3, field4, field5,
       pairVector, pairVectorField] using
-      (toPR_pairVector_eq (Γ := Γ) (k := 6)
-        (PTm.app sampleF var)
-        p ![z, R, B, a, C, E, T])
-  exact read.eqTrans (sample_program p z R B a C E T)
+      (toPR_pairVector_eq (Γ := Γ) (k := 6) (PTm.app sampleF var) p ![z, R, B, a, C, E, T])).eqTrans
+    (sample_program p z R B a C E T)
 
 theorem refinement_positive (p R C E T : PTm n) : Γ ⊢[PRAAx] le one (refinement p R C E T) :=
   le_trans (le_add_right one C) (le_add_right _ _)
@@ -84,23 +79,18 @@ theorem count_positive (p R C E T : PTm n) : Γ ⊢[PRAAx] le one (count p R C E
   positive_product _ _ (refinement_positive p R C E T) (GaussianCompactRiemannName.mesh_positive _ _ _)
 
 theorem count_budget (p R C E T : PTm n) : Γ ⊢[PRAAx]
-    le (num 3*majorant R E T*C*C*unit (stage p)) (count p R C E T) := by
-  have base := GaussianCompactRiemannName.mesh_positive (Γ := Γ) (stage p) (GaussianEulerCompactModulus.lipschitz R E T) T
-  have first : Γ ⊢[PRAAx] le (num 3*majorant R E T*C*C*unit (stage p)) (refinement p R C E T) := le_add_left _ _
-  have last : Γ ⊢[PRAAx] le (refinement p R C E T) (count p R C E T) :=
-    le_congr (one_mul _) (mul_comm _ _) (mul_le_mul_right (refinement p R C E T) base)
-  exact le_trans first last
+    le (num 3*majorant R E T*C*C*unit (stage p)) (count p R C E T) :=
+  le_trans (le_add_left _ _) (le_congr (one_mul _) (mul_comm _ _)
+    (mul_le_mul_right (refinement p R C E T)
+      (GaussianCompactRiemannName.mesh_positive (stage p) (GaussianEulerCompactModulus.lipschitz R E T) T)))
 
 theorem finite_source (p z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] source z R B a C E T) : Γ ⊢[PRAAx]
-    GaussianEulerUnitSubstitutionDensity.source z R B a C E T (count p R C E T) := by
-  have hE := hs.andE₁.andE₁.andE₂.andE₁
-  have base := GaussianCompactRiemannName.mesh_positive (Γ := Γ) (stage p) (GaussianEulerCompactModulus.lipschitz R E T) T
-  have first : Γ ⊢[PRAAx] le C (refinement p R C E T) := le_trans (le_add_left C one) (le_add_right _ _)
-  have last : Γ ⊢[PRAAx] le C (count p R C E T) := le_trans first
-    (le_congr (one_mul _) (mul_comm _ _) (mul_le_mul_right (refinement p R C E T) base))
-  have scaled : Γ ⊢[PRAAx] le C (E*count p R C E T) := le_trans last
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (count p R C E T) hE))
-  exact .andI hs.andE₁ (.andI (count_positive _ _ _ _ _) (.andI hs.andE₂ scaled))
+    GaussianEulerUnitSubstitutionDensity.source z R B a C E T (count p R C E T) :=
+  .andI hs.andE₁ (.andI (count_positive _ _ _ _ _) (.andI hs.andE₂
+    (le_trans (le_trans (le_trans (le_add_left C one) (le_add_right _ _))
+      (le_congr (one_mul _) (mul_comm _ _) (mul_le_mul_right (refinement p R C E T)
+        (GaussianCompactRiemannName.mesh_positive (stage p) (GaussianEulerCompactModulus.lipschitz R E T) T))))
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (count p R C E T) hs.andE₁.andE₁.andE₂.andE₁)))))
 
 theorem finite_budget (p z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] source z R B a C E T) : Γ ⊢[PRAAx]
     le (numerator (rowQuery p R C E T) R E T C (count p R C E T)*unit (stage p))
@@ -122,35 +112,35 @@ theorem finite_budget (p z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] source z R B
 theorem observation_to_old (p z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] source z R B a C E T) : Γ ⊢[PRAAx]
     distanceBounded (observation p z R B a C E T)
       (ap2 GaussianEulerCompactAdditivity.nameF (stage p) (GaussianEulerCompactAdditivity.data z R B a C E T))
-      (num 5) (unit (stage p)) := by
+      (num 5) (unit (stage p)) :=
   let r := stage p
   let N := count p R C E T
   let s := rowQuery p R C E T
-  have hE := hs.andE₁.andE₁.andE₂.andE₁
-  have hN := count_positive (Γ := Γ) p R C E T
-  have hd := positive_product _ _ (positive_product _ _ (positive_product _ _ hE hE) hN) (unit_positive s)
-  have finite := GaussianEulerUnitSubstitutionDensity.original_finite_bound s z R B a C E T N (finite_source p z R B a C E T hs)
-  have first := distance_symmetric _ _ _ _ (unit_positive r)
-    (distance_radius_mono _ _ _ _ two (unit r) hd (unit_positive r) (finite_budget p z R B a C E T hs) finite)
-  have old := GaussianCompactMeshIndependence.arbitrary_refinement GaussianEulerIntegrandName.evaluatorF r s
-    (refinement p R C E T) a C E (GaussianEulerCompactModulus.lipschitz R E T) T (GaussianEulerIntegrandName.fixedData z B)
-    (GaussianEulerCompactAdditivity.compact_input z R B a C E T hs.andE₁) (refinement_positive p R C E T) (le_add_right _ _)
-  have grown : Γ ⊢[PRAAx] le (unit r) (unit (r+num 6)) := GaussianExponentialReference.unit_monotone (le_add_right _ _)
-  have second := distance_congr (.eqRefl _)
-    (GaussianCompactRiemannName.name_at GaussianEulerIntegrandName.evaluatorF r a C E
-      (GaussianEulerCompactModulus.lipschitz R E T) T (GaussianEulerIntegrandName.fixedData z B)).eqSymm (.eqRefl _) (.eqRefl _)
-    (distance_radius_mono _ _ _ _ (num 3) (unit r) (unit_positive _) (unit_positive r) (le_congr (mul_comm _ _) (mul_comm _ _) (mul_le_mul_right (num 3) grown)) old)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive r) first second)
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive r)
+      (distance_symmetric _ _ _ _ (unit_positive r)
+        (distance_radius_mono _ _ _ _ two (unit r)
+          (positive_product _ _ (positive_product _ _ (positive_product _ _ hs.andE₁.andE₁.andE₂.andE₁ hs.andE₁.andE₁.andE₂.andE₁) (count_positive p R C E T)) (unit_positive s))
+          (unit_positive r) (finite_budget p z R B a C E T hs)
+          (GaussianEulerUnitSubstitutionDensity.original_finite_bound s z R B a C E T N (finite_source p z R B a C E T hs))))
+      (distance_congr (.eqRefl _)
+        (GaussianCompactRiemannName.name_at GaussianEulerIntegrandName.evaluatorF r a C E
+          (GaussianEulerCompactModulus.lipschitz R E T) T (GaussianEulerIntegrandName.fixedData z B)).eqSymm (.eqRefl _) (.eqRefl _)
+        (distance_radius_mono _ _ _ _ (num 3) (unit r) (unit_positive _) (unit_positive r)
+          (le_congr (mul_comm _ _) (mul_comm _ _) (mul_le_mul_right (num 3) (GaussianExponentialReference.unit_monotone (le_add_right _ _))))
+          (GaussianCompactMeshIndependence.arbitrary_refinement GaussianEulerIntegrandName.evaluatorF r s
+            (refinement p R C E T) a C E (GaussianEulerCompactModulus.lipschitz R E T) T (GaussianEulerIntegrandName.fixedData z B)
+            (GaussianEulerCompactAdditivity.compact_input z R B a C E T hs.andE₁) (refinement_positive p R C E T) (le_add_right _ _)))))
 
 theorem stage_budget (p : PTm n) : Γ ⊢[PRAAx] le (num 6*unit p) (unit (stage p)) := by
   have twoBit (r : PTm n) : Γ ⊢[PRAAx] unit (r+num 2) ≐ num 4*unit r :=
     (pw_add two r (num 2)).eqTrans ((congrMul (.eqRefl _) ((pw_succ two one).eqTrans
       (congrMul (pw_one two) (.eqRefl two)))).eqTrans (by dsimp only [unit]; ipra_ring))
-  have four : Γ ⊢[PRAAx] unit (stage p) ≐ num 16*unit p :=
-    (congrAp2 powF (by dsimp only [stage]; ipra_ring : Γ ⊢[PRAAx] stage p ≐ (p+num 2)+num 2) (.eqRefl two)).eqTrans
-      ((twoBit (p+num 2)).eqTrans ((congrMul (.eqRefl _) (twoBit p)).eqTrans (by ipra_ring)))
-  exact le_congr (.eqRefl _) four.eqSymm (le_of_eq_add (d := num 10*unit p) (by ipra_ring))
+  exact le_congr (.eqRefl _)
+    ((congrAp2 powF (by dsimp only [stage]; ipra_ring : Γ ⊢[PRAAx] stage p ≐ (p+num 2)+num 2) (.eqRefl two)).eqTrans
+      ((twoBit (p+num 2)).eqTrans ((congrMul (.eqRefl _) (twoBit p)).eqTrans
+        (by ipra_ring : Γ ⊢[PRAAx] num 4*(num 4*unit p) ≐ num 16*unit p)))).eqSymm
+    (le_of_eq_add (d := num 10*unit p) (by ipra_ring))
 
 theorem original_observations (p q z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] source z R B a C E T) : Γ ⊢[PRAAx]
     distanceBounded (ap2 nameF p (data z R B a C E T))
@@ -160,14 +150,14 @@ theorem original_observations (p q z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] so
   have hp := unit_positive (Γ := Γ) p
   have hq := unit_positive (Γ := Γ) q
   have hr := unit_positive (Γ := Γ) r
-  have first := distance_radius_mono _ _ _ _ (num 5*unit q) (unit r*unit q) hr (positive_product _ _ hr hq)
-    (le_of_eq_add (d := zero) (by ipra_ring)) (observation_to_old p z R B a C E T hs)
-  have second := GaussianNameEquivalence.point_at GaussianEulerCompactAdditivity.nameF
-    (GaussianEulerCompactAdditivity.data z R B a C E T) r q (GaussianEulerCompactAdditivity.name_regular z R B a C E T hs.andE₁)
-  have joined := distance_triangle_same _ _ _ _ _ _ (positive_product _ _ hr hq) first second
-  apply distance_congr (name_at p z R B a C E T).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hr hq) (positive_product _ _ hp hq)
-    (by ipra_le (𝔞(unit q)*𝔞(unit q))*sl (stage_budget (Γ := Γ) p)) joined
+  exact distance_congr (name_at p z R B a C E T).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hr hq) (positive_product _ _ hp hq)
+      (by ipra_le (𝔞(unit q)*𝔞(unit q))*sl (stage_budget (Γ := Γ) p))
+      (distance_triangle_same _ _ _ _ _ _ (positive_product _ _ hr hq)
+        (distance_radius_mono _ _ _ _ (num 5*unit q) (unit r*unit q) hr (positive_product _ _ hr hq)
+          (le_of_eq_add (d := zero) (by ipra_ring)) (observation_to_old p z R B a C E T hs))
+        (GaussianNameEquivalence.point_at GaussianEulerCompactAdditivity.nameF
+          (GaussianEulerCompactAdditivity.data z R B a C E T) r q (GaussianEulerCompactAdditivity.name_regular z R B a C E T hs.andE₁))))
 
 theorem original_compact_cross (z R B a C E T : PTm n) (hs : Γ ⊢[PRAAx] source z R B a C E T) : Γ ⊢[PRAAx]
     crossEquivalent nameF GaussianEulerCompactAdditivity.nameF (data z R B a C E T)

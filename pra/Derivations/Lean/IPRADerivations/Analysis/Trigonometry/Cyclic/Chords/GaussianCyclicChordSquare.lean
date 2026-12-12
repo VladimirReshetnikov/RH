@@ -65,17 +65,13 @@ ipra_subst chord
 private theorem multiplier_bound : Γ ⊢[PRAAx] bounded (multiplier : PTm n) one one := by
   let a := ComplexLogarithmRemainder.neg (GaussianArctangentCayleyValues.imaginaryCode : PTm n)
   have e : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq a ≐ one := by
-    dsimp only [a]
-    apply deriveNat
-    rw [ComplexLogarithmRemainder.normSq_eval]
+    dsimp only [a]; apply deriveNat; rw [ComplexLogarithmRemainder.normSq_eval]
     simp only [GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg,GaussianArctangentCayleyValues.imaginaryCode,
-      ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+      ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]; ipra_simps; ring
   have h2 : Γ ⊢[PRAAx] le one two := le_succ_self _
-  apply bounded_of_cleared multiplier a two one one h2 (le_refl _) (ofGaussian_represents _ _ h2)
-  exact le_congr ((congrMul (.eqRefl _) e).eqTrans (by ipra_ring)).eqSymm (by ipra_ring)
-    (by ipra_le 3 : Γ ⊢[PRAAx] le one (two*two))
+  exact bounded_of_cleared multiplier a two one one h2 (le_refl _) (ofGaussian_represents _ _ h2)
+    (le_congr ((congrMul (.eqRefl _) e).eqTrans (by ipra_ring)).eqSymm (by ipra_ring)
+      (by ipra_le 3 : Γ ⊢[PRAAx] le one (two*two)))
 
 theorem real_sine_bound (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] bounded (realSine p r m x) sampleRadius one :=
@@ -95,80 +91,64 @@ private theorem conjugate_error (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m)
     Γ ⊢[PRAAx] distanceBounded
       (ap2 (GaussianRadiusExponentialName.nameF (negativeF angleF)) p
         (GaussianRadiusExponentialName.data fullTurnRadius (negativeData (angleData r m x))))
-      (point (sample p r m x)) two (unit p) := by
-  let a := angleData r m x
-  have hi := angle_input r m x h
-  have hc := GaussianImaginaryNameConjugation.negative_exponential_conjugate_cross angleF fullTurnRadius a hi
-    (imaginary_samples r m x h.andE₁)
-  exact distance_congr (.eqRefl _) (GaussianNameConjugation.sample_at rootF p (rootData r m x))
-    (.eqRefl _) (.eqRefl _) (cross_diagonal_at p hc)
+      (point (sample p r m x)) two (unit p) :=
+  distance_congr (.eqRefl _) (GaussianNameConjugation.sample_at rootF p (rootData r m x)) (.eqRefl _) (.eqRefl _)
+    (cross_diagonal_at p (GaussianImaginaryNameConjugation.negative_exponential_conjugate_cross angleF fullTurnRadius
+      (angleData r m x) (angle_input r m x h) (imaginary_samples r m x h.andE₁)))
 
 theorem sine_error (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] distanceBounded (sineSample p r m x) (realSine p r m x) (num 10) (unit p) := by
   let M := two*m
   let a := angleData r M x
-  let S := differenceF angleF
-  let y := differenceData fullTurnRadius a
-  let b := rootData r M x
-  let G := GaussianRadiusExponentialName.nameF (negativeF angleF)
-  let c := GaussianRadiusExponentialName.data fullTurnRadius (negativeData a)
   let u := sample p r M x
-  let v := ap2 G p c
-  let t := productClock constantF S multiplier y p
+  let t := productClock constantF (differenceF angleF) multiplier (differenceData fullTurnRadius a) p
   have hM := half_source r m h
-  have hi := angle_input r M x hM
   have hf := root_regular r M x hM
   have hg := GaussianRadiusExponentialName.name_regular _ _ _
-    (GaussianExponentialInverse.negative_input _ _ _ hi)
-  have hs := GaussianNamedDifference.name_regular _ _ _ _ hf hg
+    (GaussianExponentialInverse.negative_input _ _ _ (angle_input r M x hM))
   have hp := unit_positive (Γ := Γ) p
-  have s' : Γ ⊢[PRAAx] sineSample p r m x ≐ qmul multiplier (ap2 S t y) :=
-    (product_at constantF S multiplier y p).eqTrans (qmul_congr (constant_at t _) (.eqRefl _))
-  have late := common_late_distance S y p t p hs (le_add_right _ _) (le_refl _)
-  have first := distance_congr s'.eqSymm (.eqRefl _) (one_mul two) (.eqRefl _)
-    (multiply_distance multiplier _ _ one two (unit p) hp multiplier_bound late)
-  have step := GaussianNamedDifference.sample_error rootF G b c p hf hg
-  have diff := distance_congr (.eqRefl _) (.eqRefl _) (zero_add two) (.eqRefl _)
-    (GaussianNamedDifference.difference_distance u u v (point u) _ _ _ hp
-      (distance_refl_zero u (unit p) hp) (conjugate_error p r M x hM))
-  have mid := distance_triangle_same _ _ _ _ _ _ hp step diff
-  have last := distance_congr (.eqRefl _) (sine_recode u) (one_mul _) (.eqRefl _)
-    (multiply_distance multiplier _ _ one _ (unit p) hp multiplier_bound mid)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hp first last)
+    (distance_triangle_same _ _ _ _ _ _ hp
+      (distance_congr ((product_at constantF (differenceF angleF) multiplier (differenceData fullTurnRadius a) p).eqTrans
+          (qmul_congr (constant_at t _) (.eqRefl _))).eqSymm (.eqRefl _) (one_mul two) (.eqRefl _)
+        (multiply_distance multiplier _ _ one two (unit p) hp multiplier_bound
+          (common_late_distance (differenceF angleF) (differenceData fullTurnRadius a) p t p
+            (GaussianNamedDifference.name_regular _ _ _ _ hf hg) (le_add_right _ _) (le_refl _))))
+      (distance_congr (.eqRefl _) (sine_recode u) (one_mul _) (.eqRefl _)
+        (multiply_distance multiplier _ _ one _ (unit p) hp multiplier_bound
+          (distance_triangle_same _ _ _ _ _ _ hp
+            (GaussianNamedDifference.sample_error rootF (GaussianRadiusExponentialName.nameF (negativeF angleF))
+              (rootData r M x) (GaussianRadiusExponentialName.data fullTurnRadius (negativeData a)) p hf hg)
+            (distance_congr (.eqRefl _) (.eqRefl _) (zero_add two) (.eqRefl _)
+              (GaussianNamedDifference.difference_distance u u _ (point u) _ _ _ hp
+                (distance_refl_zero u (unit p) hp) (conjugate_error p r M x hM)))))))
 
 private theorem raw_unit_error (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] distanceBounded (value (sample p r m x)) qone unitError (unit p) := by
-  let u := sample p r m x
   let a := angleData r m x
-  let v := ap2 (GaussianRadiusExponentialName.nameF (negativeF angleF)) p
-    (GaussianRadiusExponentialName.data fullTurnRadius (negativeData a))
   have hp := unit_positive (Γ := Γ) p
-  have d := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hp
-    (conjugate_error p r m x h)
-  have first := multiply_distance u (point u) v sampleRadius two (unit p) hp (sample_bound p r m x h) d
-  have inv := inverse_error angleF fullTurnRadius a p (angle_input r m x h)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold unitError inverseBudget sampleRadius sampleBound; ipra_ring)
-    (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hp first inv)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold unitError inverseBudget sampleRadius sampleBound; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hp
+      (multiply_distance (sample p r m x) (point (sample p r m x)) _ sampleRadius two (unit p) hp
+        (sample_bound p r m x h) (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hp (conjugate_error p r m x h)))
+      (inverse_error angleF fullTurnRadius a p (angle_input r m x h)))
 
 private theorem raw_chord_error (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] distanceBounded (qsub (sample p r m x) qone)
       (qmul (sample p r (two*m) x) (qsub (sample p r (two*m) x) (point (sample p r (two*m) x))))
       chordError (unit p) := by
   let M := two*m
-  let b := rootData r M x
-  let u := sample p r M x
   have hM := half_source r m h
   have hr := root_regular r M x hM
   have hp := unit_positive (Γ := Γ) p
-  have sq := cross_diagonal_at p (exponential_square r m x h)
-  have approx := product_error rootF rootF b b p sampleRadius sampleRadius hr hr
-    (fun t => sample_bound t r M x hM) (fun t => sample_bound t r M x hM)
-  have near := distance_triangle_same _ _ _ _ _ _ hp (distance_symmetric _ _ _ _ hp sq) approx
-  have inv := distance_symmetric _ _ _ _ hp (raw_unit_error p r M x hM)
-  exact distance_congr (.eqRefl _) (GaussianRationalRoundedPower.multiplication_difference u u (point u))
+  exact distance_congr (.eqRefl _) (GaussianRationalRoundedPower.multiplication_difference (sample p r M x) (sample p r M x) (point (sample p r M x)))
     (by unfold chordError unitError; ipra_ring) (.eqRefl _)
-    (GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hp near inv)
+    (GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hp
+      (distance_triangle_same _ _ _ _ _ _ hp
+        (distance_symmetric _ _ _ _ hp (cross_diagonal_at p (exponential_square r m x h)))
+        (product_error rootF rootF (rootData r M x) (rootData r M x) p sampleRadius sampleRadius hr hr
+          (fun t => sample_bound t r M x hM) (fun t => sample_bound t r M x hM)))
+      (distance_symmetric _ _ _ _ hp (raw_unit_error p r M x hM)))
 
 theorem square_error (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] distanceBounded (value (chord p r m x))
@@ -176,32 +156,24 @@ theorem square_error (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
   let M := two*m
   let u := sample p r M x
   let v := qsub u (point u)
-  let d := qsub (sample p r m x) qone
-  let H := sampleRadius (n := n)
   let Q := qmul (doubledSine p r m x) (doubledSine p r m x)
   have hp := unit_positive (Γ := Γ) p
   have hu := sample_bound p r M x (half_source r m h)
-  have hd : Γ ⊢[PRAAx] bounded d chordRadius one :=
-    bound_congr (.eqRefl _) (add_comm _ _) (.eqRefl _)
-      (bounded_difference_one (sample_bound p r m x h) qone_bounded)
-  have hv : Γ ⊢[PRAAx] bounded v (H+H) one :=
-    bounded_difference_one hu (point_bound _ _ _ (le_refl one) hu)
-  have hcomp : Γ ⊢[PRAAx] bounded (qmul u v) compareRadius one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hu hv)
   have twice := doubled_sine_bound p r m x h
-  have hQ : Γ ⊢[PRAAx] bounded Q sineSquareRadius one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) twice twice)
-  have norm_eq : Γ ⊢[PRAAx] value (qmul u v) ≐ qmul Q (value u) :=
-    (product_value u v).eqTrans ((qmul_congr (.eqRefl _) (conjugate_chord_square u)).eqTrans
-      (GaussianRationalPowerAlgebra.qmul_commutative _ _))
-  have first := distance_congr (reverse_chord_square (sample p r m x) qone) norm_eq (.eqRefl _) (.eqRefl _)
-    (GaussianRationalNormSquareTransport.distance _ _ _ _ _ _ hp hd hcomp (raw_chord_error p r m x h))
-  have last := distance_congr (.eqRefl _) (GaussianReciprocalHorner.qmul_one_right Q (qmul_canonical _ _))
-    (.eqRefl _) (.eqRefl _)
-    (multiply_distance Q _ _ sineSquareRadius unitError (unit p) hp hQ (raw_unit_error p r M x (half_source r m h)))
-  exact distance_triangle_same _ _ _ _ _ _ hp first last
+  exact distance_triangle_same _ _ _ _ _ _ hp
+    (distance_congr (reverse_chord_square (sample p r m x) qone)
+      ((product_value u v).eqTrans ((qmul_congr (.eqRefl _) (conjugate_chord_square u)).eqTrans
+        (GaussianRationalPowerAlgebra.qmul_commutative _ _))) (.eqRefl _) (.eqRefl _)
+      (GaussianRationalNormSquareTransport.distance _ _ _ _ _ _ hp
+        (bound_congr (.eqRefl _) (add_comm _ _) (.eqRefl _) (bounded_difference_one (sample_bound p r m x h) qone_bounded))
+        (bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
+          (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hu (bounded_difference_one hu (point_bound _ _ _ (le_refl one) hu))))
+        (raw_chord_error p r m x h)))
+    (distance_congr (.eqRefl _) (GaussianReciprocalHorner.qmul_one_right Q (qmul_canonical _ _)) (.eqRefl _) (.eqRefl _)
+      (multiply_distance Q _ _ sineSquareRadius unitError (unit p) hp
+        (bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
+          (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) twice twice))
+        (raw_unit_error p r M x (half_source r m h))))
 
 theorem actual_cyclic_chord_square_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4

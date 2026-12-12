@@ -94,69 +94,61 @@ theorem fixed_left_error (p z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B
     distanceBounded (leftRaw p z R B m a d) (ap2 fixedLeftF p (fixedLeftData z R B m d (cutoff p R m a d)))
       (fixedLeftBudget R m d) (unit p) := by
   let N := cutoff p R m a d
-  let L := GaussianGaussMultiplicationCofinalRows.scaledCutoff p R m a d
   let x := shiftedData z R B m d N
   let y := unitEulerData m N
-  have hm := h.andE₁.andE₁
-  have sh := GaussianGaussMultiplicationCofinalRows.shifted_cutoff p R m a d hm
-  have un := GaussianGaussMultiplicationCofinalRows.unit_cutoff p R m a d hm
+  have sh := GaussianGaussMultiplicationCofinalRows.shifted_cutoff p R m a d h.andE₁.andE₁
+  have un := GaussianGaussMultiplicationCofinalRows.unit_cutoff p R m a d h.andE₁.andE₁
   have hu := GaussianGammaNormalization.unit_gamma_source (Γ := Γ)
   have bx := GaussianGaussMultiplicationFixedProducts.shifted_row_bounds p z R B m a d N h sh
-  have rx := GaussianGaussMultiplicationFixedProducts.shifted_row_regular p z R B m a d N h sh
-  have cx : Γ ⊢[PRAAx] pointCN shiftedF x := GaussianGaussMultiplicationFixedProducts.shifted_regular p z R B m a d N h sh
-  have cy : Γ ⊢[PRAAx] pointCN eulerF y := GaussianGaussEulerCutoffUniform.euler_regular p oneCode one one one one L hu un
-  have bx' : Γ ⊢[PRAAx] pointBounds shiftedF (shiftCap R m d) x := normalized_bounds _ _ _ _ _ bx
+  have cy : Γ ⊢[PRAAx] pointCN eulerF y :=
+    GaussianGaussEulerCutoffUniform.euler_regular p oneCode one one one one (GaussianGaussMultiplicationCofinalRows.scaledCutoff p R m a d) hu un
   have by' : Γ ⊢[PRAAx] pointBounds eulerF unitBound y :=
-    GaussianGaussMultiplicationFixedFactors.euler_bounds p oneCode one one one one L hu un
-  have dx := normalized_error _ p m _ _ bx rx
-  have dy := GaussianNamedBoundedProductObservation.later_sample_error eulerF p (succ p) y cy (le_succ_self p)
-  exact align_product shiftedF eulerF p x y _ _ _ _ _ _ _ cx cy bx' by' dx dy
+    GaussianGaussMultiplicationFixedFactors.euler_bounds p oneCode one one one one (GaussianGaussMultiplicationCofinalRows.scaledCutoff p R m a d) hu un
+  exact align_product shiftedF eulerF p x y _ _ _ _ _ _ _
+    (GaussianGaussMultiplicationFixedProducts.shifted_regular p z R B m a d N h sh) cy
+    (normalized_bounds _ _ _ _ _ bx) by'
+    (normalized_error _ p m _ _ bx (GaussianGaussMultiplicationFixedProducts.shifted_row_regular p z R B m a d N h sh))
+    (GaussianNamedBoundedProductObservation.later_sample_error eulerF p (succ p) y cy (le_succ_self p))
     (GaussianRadiusExponentialName.bounded_samples_at eulerF unitBound y (succ p) by')
 
 theorem fixed_right_error (p z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d) : Γ ⊢[PRAAx]
     distanceBounded (rightRaw p z R B m a d) (ap2 fixedRightF p (fixedRightData z R B m d (cutoff p R m a d)))
       (fixedRightBudget z R B m d) (unit p) := by
   let N := cutoff p R m a d
-  let L := GaussianGaussMultiplicationCofinalRows.scaledCutoff p R m a d
   let x := rowData z R B m N
   let y := scaledEulerData z R B m d N
   let v := referenceData m N
   let W := powerBound R m
   let G := scaledBound z R B m d
   let V := refCap m
-  let i := fixedInnerData z R B m d N
-  have hm := h.andE₁.andE₁
-  have hn := GaussianGaussMultiplicationCofinalRows.cutoff_positive p R m a d hm
-  have hs := GaussianGaussMultiplicationCofinalRows.scaled_cutoff p R m a d hm
-  have hr := GaussianGaussMultiplicationCofinalRows.reference_cutoff p R m a d hm
+  have hn := GaussianGaussMultiplicationCofinalRows.cutoff_positive p R m a d h.andE₁.andE₁
+  have hs := GaussianGaussMultiplicationCofinalRows.scaled_cutoff p R m a d h.andE₁.andE₁
+  have hr := GaussianGaussMultiplicationCofinalRows.reference_cutoff p R m a d h.andE₁.andE₁
   have cx := GaussianGaussMultiplicationFixedFactors.power_regular z R B m a d N h hn
   have bx := GaussianGaussMultiplicationFixedFactors.power_bounds z R B m a d N h hn
   have cy : Γ ⊢[PRAAx] pointCN eulerF y :=
-    GaussianGaussEulerCutoffUniform.euler_regular p (scale m z) (scaledRadius R m) B a d L h.andE₂ hs
+    GaussianGaussEulerCutoffUniform.euler_regular p (scale m z) (scaledRadius R m) B a d (GaussianGaussMultiplicationCofinalRows.scaledCutoff p R m a d) h.andE₂ hs
   have by' : Γ ⊢[PRAAx] pointBounds eulerF G y :=
-    GaussianGaussMultiplicationFixedFactors.euler_bounds p (scale m z) (scaledRadius R m) B a d L h.andE₂ hs
-  have cr := GaussianGaussMultiplicationFixedProducts.reference_regular p m N hr
+    GaussianGaussMultiplicationFixedFactors.euler_bounds p (scale m z) (scaledRadius R m) B a d (GaussianGaussMultiplicationCofinalRows.scaledCutoff p R m a d) h.andE₂ hs
   have rb := GaussianGaussMultiplicationFixedProducts.reference_row_bounds p m N hr
-  have rr := GaussianGaussMultiplicationFixedProducts.reference_row_regular p m N hr
-  have br : Γ ⊢[PRAAx] pointBounds referenceF V v := normalized_bounds _ _ _ _ _ rb
-  have ci := GaussianNameArithmetic.multiply_fast powerF eulerF x y cx cy
-  have bi : Γ ⊢[PRAAx] pointBounds fixedInnerF (W*G) i :=
-    GaussianNamedBoundedProductObservation.sample_bounds powerF eulerF x y W G bx by'
-  have dy := GaussianNamedBoundedProductObservation.later_sample_error eulerF p (succ p) y cy (le_succ_self p)
-  have inner := align_product powerF eulerF p x y _ _ W G G zero two cx cy bx by'
-    (GaussianRationalPowerDifference.distance_refl_zero (ap2 powerF p x) (unit p) (unit_positive p)) dy
-    (GaussianRadiusExponentialName.bounded_samples_at eulerF G y (succ p) by')
-  have dr := normalized_error _ p m _ _ rb rr
-  have rawBound := GaussianGammaGaussReferenceEulerProduct.sample_bound p m N hr
-  exact align_product fixedInnerF referenceF p i v _ _ (W*G) V V _ _ ci cr bi br inner dr rawBound
+  exact align_product fixedInnerF referenceF p (fixedInnerData z R B m d N) v _ _ (W*G) V V _ _
+    (GaussianNameArithmetic.multiply_fast powerF eulerF x y cx cy)
+    (GaussianGaussMultiplicationFixedProducts.reference_regular p m N hr)
+    (GaussianNamedBoundedProductObservation.sample_bounds powerF eulerF x y W G bx by')
+    (normalized_bounds _ _ _ _ _ rb)
+    (align_product powerF eulerF p x y _ _ W G G zero two cx cy bx by'
+      (GaussianRationalPowerDifference.distance_refl_zero (ap2 powerF p x) (unit p) (unit_positive p))
+      (GaussianNamedBoundedProductObservation.later_sample_error eulerF p (succ p) y cy (le_succ_self p))
+      (GaussianRadiusExponentialName.bounded_samples_at eulerF G y (succ p) by'))
+    (normalized_error _ p m _ _ rb (GaussianGaussMultiplicationFixedProducts.reference_row_regular p m N hr))
+    (GaussianGammaGaussReferenceEulerProduct.sample_bound p m N hr)
 
 theorem m2_error (p z R B m a d : PTm n) (hs : Γ ⊢[PRAAx] source z R B m a d)
     (hm : Γ ⊢[PRAAx] m2At (cutoff p R m a d) z R B m d) : Γ ⊢[PRAAx]
     distanceBounded (leftRaw p z R B m a d) (rightRaw p z R B m a d) (m2Budget z R B m d) (unit p) := by
   have U := unit_positive (Γ := Γ) p
-  have paid := GaussianNameEquivalence.cross_diagonal_at p hm
   exact distance_triangle_same _ _ _ _ _ _ U
-    (distance_triangle_same _ _ _ _ _ _ U (fixed_left_error p z R B m a d hs) paid)
+    (distance_triangle_same _ _ _ _ _ _ U (fixed_left_error p z R B m a d hs) (GaussianNameEquivalence.cross_diagonal_at p hm))
     (distance_symmetric _ _ _ _ U (fixed_right_error p z R B m a d hs))
 
 theorem finite_agreement_from_m2 (z R B m a d : PTm n) (hs : Γ ⊢[PRAAx] source z R B m a d)

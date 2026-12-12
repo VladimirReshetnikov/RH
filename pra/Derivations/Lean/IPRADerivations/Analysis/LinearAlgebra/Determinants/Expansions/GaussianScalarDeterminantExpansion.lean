@@ -80,21 +80,21 @@ theorem row_at (A B m w j : PTm n) : Γ ⊢[PRAAx]
           (Syn.shift j) (var 0)).eqSymm)
 
 theorem product_word_expansion (A B m w : PTm n) : Γ ⊢[PRAAx]
-    GaussianScalarDeterminant.rawProduct (GaussianRationalMatrixFiniteSums.matrixProduct A B m) m w ≐ GaussianRationalTupleExpansion.tupleSum dotEntry m m (GaussianRationalMatrixFiniteSums.scalarData A B m w) := by
-  have h : Γ ⊢[PRAAx] termsEqual GaussianScalarDeterminant.factorBody (GaussianRationalFubini.rowSumBody dotEntry) m
-      (GaussianScalarDeterminant.factorData (GaussianRationalMatrixFiniteSums.matrixProduct A B m) m w) (pairT m (GaussianRationalMatrixFiniteSums.scalarData A B m w)) := by
+    GaussianScalarDeterminant.rawProduct (GaussianRationalMatrixFiniteSums.matrixProduct A B m) m w ≐ GaussianRationalTupleExpansion.tupleSum dotEntry m m (GaussianRationalMatrixFiniteSums.scalarData A B m w) :=
+  (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ (by
     ipra_enter [hj]
     let A' := Syn.shift A
     let B' := Syn.shift B
     let m' := Syn.shift m
     let w' := Syn.shift w
-    have hr := Foundations.RuntimePermutationWords.digit_bound m' w' (var 0) hj
-    have e := (GaussianScalarDeterminant.factor_body_at (GaussianRationalMatrixFiniteSums.matrixProduct A' B' m') m' w' (var 0)).eqTrans
-      ((GaussianRationalMatrixFiniteSums.product_lookup A' B' m' (Foundations.RuntimePermutationWords.digit m' w' (var 0)) (var 0) hr hj).eqTrans
-        ((row_at A' B' m' w' (var 0)).eqSymm.eqTrans
-          (GaussianRationalFubini.row_sum_at dotEntry (var 0) m' (GaussianRationalMatrixFiniteSums.scalarData A' B' m' w')).eqSymm))
-    simpa [A',B',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,GaussianRationalMatrixFiniteSums.subst_matrixProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
-  exact (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ h).eqTrans (GaussianRationalTupleExpansion.full_expansion dotEntry m _)
+    simpa [A',B',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,GaussianRationalMatrixFiniteSums.subst_matrixProduct,
+      GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using
+      (GaussianScalarDeterminant.factor_body_at (GaussianRationalMatrixFiniteSums.matrixProduct A' B' m') m' w' (var 0)).eqTrans
+        ((GaussianRationalMatrixFiniteSums.product_lookup A' B' m' (Foundations.RuntimePermutationWords.digit m' w' (var 0)) (var 0)
+          (Foundations.RuntimePermutationWords.digit_bound m' w' (var 0) hj) hj).eqTrans
+          ((row_at A' B' m' w' (var 0)).eqSymm.eqTrans
+            (GaussianRationalFubini.row_sum_at dotEntry (var 0) m' (GaussianRationalMatrixFiniteSums.scalarData A' B' m' w')).eqSymm)))).eqTrans
+    (GaussianRationalTupleExpansion.full_expansion dotEntry m _)
 
 theorem product_word_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (GaussianScalarDeterminant.rawProduct (GaussianRationalMatrixFiniteSums.matrixProduct (var 0) (var 1) (var 2)) (var 2) (var 3) ≐
@@ -135,13 +135,11 @@ theorem signed_choice_at (A B m t u : PTm n) : Γ ⊢[PRAAx]
       (congrPairT (scalar_fields_at _ _ _ _ 1) (congrPairT hm hw))
 
 theorem signed_choice_row (A B m t : PTm n) : Γ ⊢[PRAAx]
-    row signedChoiceEntry t (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m) ≐ signedTerm (matrixProduct A B m) m t := by
+    row signedChoiceEntry t (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m) ≐ signedTerm (matrixProduct A B m) m t :=
   let w := wordCode m t
   let sign := signPoint m w
   let x := scalarData A B m w
-  have h : Γ ⊢[PRAAx] termsEqual (rowBody signedChoiceEntry) (multiplyBody (tupleBody dotEntry))
-      (Foundations.RuntimePermutationWords.horizon m) (pairT t (scalarData A B m m)) (pairT sign (tupleData m m x)) := by
-    refine .allI (.impI ?_)
+  (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI (by
     let A' := Syn.shift A
     let B' := Syn.shift B
     let m' := Syn.shift m
@@ -150,38 +148,30 @@ theorem signed_choice_row (A B m t : PTm n) : Γ ⊢[PRAAx]
     let x' := scalarData A' B' m' w'
     let sign' := signPoint m' w'
     let Δ := lt (var 0) (Foundations.RuntimePermutationWords.horizon m') :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (rowBody signedChoiceEntry) (var 0) (pairT t' (scalarData A' B' m' m')) ≐
-        inst2 (multiplyBody (tupleBody dotEntry)) (var 0) (pairT sign' (tupleData m' m' x')) :=
-      (row_entry _ _ _ _).eqTrans ((signed_choice_at A' B' m' t' (var 0)).eqTrans
-        ((multiply_body_at (tupleBody dotEntry) sign' (var 0) (tupleData m' m' x')).eqTrans
-          (qmul_congr (.eqRefl _) (tuple_body_at dotEntry m' m' x' (var 0)))).eqSymm)
     simpa only [Δ,A',B',m',t',w',x',sign',w,sign,x,Syn.shift,subst_pairT,subst_scalarData,
-      GaussianRationalTupleExpansion.subst_tupleData,subst_wordCode,subst_signPoint,Foundations.RuntimePermutationWords.subst_horizon] using e
-  have first := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h
-  have second := sum_multiply (Γ := Γ) (tupleBody dotEntry) sign (Foundations.RuntimePermutationWords.horizon m) (tupleData m m x)
-  have third := qmul_congr (Prf.eqRefl (Γ := Γ) sign) (product_word_expansion (Γ := Γ) A B m w).eqSymm
-  exact first.eqTrans (second.eqTrans third)
+      GaussianRationalTupleExpansion.subst_tupleData,subst_wordCode,subst_signPoint,Foundations.RuntimePermutationWords.subst_horizon] using
+      (row_entry (Γ := Δ) signedChoiceEntry t' (var 0) (scalarData A' B' m' m')).eqTrans
+        ((signed_choice_at A' B' m' t' (var 0)).eqTrans
+          ((multiply_body_at (tupleBody dotEntry) sign' (var 0) (tupleData m' m' x')).eqTrans
+            (qmul_congr (.eqRefl _) (tuple_body_at dotEntry m' m' x' (var 0)))).eqSymm))))).eqTrans
+    ((sum_multiply (tupleBody dotEntry) sign (Foundations.RuntimePermutationWords.horizon m) (tupleData m m x)).eqTrans
+      (qmul_congr (Prf.eqRefl sign) (product_word_expansion A B m w).eqSymm))
 
 /-- Move the arbitrary-choice sum outside the original retained-rank sum. -/
 theorem determinant_choice_sum (A B m : PTm n) : Γ ⊢[PRAAx]
-    scalarDet (matrixProduct A B m) m ≐ columnFirst signedChoiceEntry (Foundations.RuntimePermutationWords.count m) (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m) := by
-  have h : Γ ⊢[PRAAx] termsEqual signedBody (rowSumBody signedChoiceEntry)
-      (Foundations.RuntimePermutationWords.count m) (pairT (matrixProduct A B m) m) (pairT (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m)) := by
-    refine .allI (.impI ?_)
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let m' := Syn.shift m
-    let Δ := lt (var 0) (Foundations.RuntimePermutationWords.count m') :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (rowSumBody signedChoiceEntry) (var 0)
-        (pairT (Foundations.RuntimePermutationWords.horizon m') (scalarData A' B' m' m')) ≐ inst2 signedBody (var 0) (pairT (matrixProduct A' B' m') m') :=
-      (row_sum_at _ _ _ _).eqTrans ((signed_choice_row A' B' m' (var 0)).eqTrans (signed_body_at _ _ _).eqSymm)
-    simpa only [Δ,A',B',m',Syn.shift,subst_pairT,subst_matrixProduct,Foundations.RuntimePermutationWords.subst_horizon,subst_scalarData,
-      Foundations.RuntimePermutationWords.subst_count] using e.eqSymm
-  have first := scalar_leibniz (Γ := Γ) (matrixProduct A B m) m
-  have second := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h
-  have third := GaussianRationalFubini.fubini (Γ := Γ) signedChoiceEntry
-    (Foundations.RuntimePermutationWords.count m) (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m)
-  exact first.eqTrans (second.eqTrans third)
+    scalarDet (matrixProduct A B m) m ≐ columnFirst signedChoiceEntry (Foundations.RuntimePermutationWords.count m) (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m) :=
+  (scalar_leibniz (matrixProduct A B m) m).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI (by
+      let A' := Syn.shift A
+      let B' := Syn.shift B
+      let m' := Syn.shift m
+      let Δ := lt (var 0) (Foundations.RuntimePermutationWords.count m') :: Γ.map Fm.shift
+      simpa only [Δ,A',B',m',Syn.shift,subst_pairT,subst_matrixProduct,Foundations.RuntimePermutationWords.subst_horizon,subst_scalarData,
+        Foundations.RuntimePermutationWords.subst_count] using
+        ((row_sum_at (Γ := Δ) signedChoiceEntry (var 0) (Foundations.RuntimePermutationWords.horizon m') (scalarData A' B' m' m')).eqTrans
+          ((signed_choice_row A' B' m' (var 0)).eqTrans (signed_body_at (matrixProduct A' B' m') m' (var 0)).eqSymm)).eqSymm)))).eqTrans
+      (GaussianRationalFubini.fubini signedChoiceEntry
+        (Foundations.RuntimePermutationWords.count m) (Foundations.RuntimePermutationWords.horizon m) (scalarData A B m m)))
 
 theorem determinant_choice_sum_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (scalarDet (matrixProduct (var 0) (var 1) (var 2)) (var 2) ≐

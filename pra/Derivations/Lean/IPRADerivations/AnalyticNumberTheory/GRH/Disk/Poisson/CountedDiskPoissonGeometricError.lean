@@ -49,39 +49,32 @@ ipra_subst target
 private theorem earlier_moment (a T e j : PTm n)
     (h : Γ ⊢[PRAAx] lt j e) (he : Γ ⊢[PRAAx] lt e (sampleCount a))
     (hf : Γ ⊢[PRAAx] le (num 4*unit a*unit a) (unit T)) :
-    Γ ⊢[PRAAx] bounded (mixedSum (samples a T) (sampleCount a) e j) (momentError a) (unit T) := by
-  let d := monus e j
-  have split : Γ ⊢[PRAAx] e ≐ d+j := (eq_add_of_le (le_of_lt h)).eqTrans (add_comm j d)
-  have paid := dyadic_mixed_bounds a T d j (Common.one_le_monus_of_lt j e h)
-    (lt_of_le_of_lt (Common.monus_le_self e j) he) hf
-  have read : Γ ⊢[PRAAx] mixedSum (samples a T) (sampleCount a) (d+j) j ≐
-      mixedSum (samples a T) (sampleCount a) e j := by
+    Γ ⊢[PRAAx] bounded (mixedSum (samples a T) (sampleCount a) e j) (momentError a) (unit T) :=
+  bound_congr (show Γ ⊢[PRAAx] mixedSum (samples a T) (sampleCount a) (monus e j+j) j ≐
+      mixedSum (samples a T) (sampleCount a) e j by
     ipra_congr (mixedSum (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl _, .eqRefl _, split.eqSymm, .eqRefl _]
-  exact bound_congr read (.eqRefl _) (.eqRefl _) paid.andE₁
+      with [.eqRefl _, .eqRefl _, ((eq_add_of_le (le_of_lt h)).eqTrans (add_comm j _)).eqSymm, .eqRefl _]) (.eqRefl _) (.eqRefl _)
+    (dyadic_mixed_bounds a T (monus e j) j (Common.one_le_monus_of_lt j e h)
+      (lt_of_le_of_lt (Common.monus_le_self e j) he) hf).andE₁
 
 private theorem later_moment (a T e j : PTm n)
     (h : Γ ⊢[PRAAx] lt e j) (hj : Γ ⊢[PRAAx] lt j (sampleCount a))
     (hf : Γ ⊢[PRAAx] le (num 4*unit a*unit a) (unit T)) :
-    Γ ⊢[PRAAx] bounded (mixedSum (samples a T) (sampleCount a) e j) (momentError a) (unit T) := by
-  let d := monus j e
-  have split : Γ ⊢[PRAAx] j ≐ d+e := (eq_add_of_le (le_of_lt h)).eqTrans (add_comm e d)
-  have paid := dyadic_mixed_bounds a T d e (Common.one_le_monus_of_lt e j h)
-    (lt_of_le_of_lt (Common.monus_le_self j e) hj) hf
-  have read : Γ ⊢[PRAAx] mixedSum (samples a T) (sampleCount a) e (d+e) ≐
-      mixedSum (samples a T) (sampleCount a) e j := by
+    Γ ⊢[PRAAx] bounded (mixedSum (samples a T) (sampleCount a) e j) (momentError a) (unit T) :=
+  bound_congr (show Γ ⊢[PRAAx] mixedSum (samples a T) (sampleCount a) e (monus j e+e) ≐
+      mixedSum (samples a T) (sampleCount a) e j by
     ipra_congr (mixedSum (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl _, .eqRefl _, .eqRefl _, split.eqSymm]
-  exact bound_congr read (.eqRefl _) (.eqRefl _) paid.andE₂
+      with [.eqRefl _, .eqRefl _, .eqRefl _, ((eq_add_of_le (le_of_lt h)).eqTrans (add_comm e _)).eqSymm]) (.eqRefl _) (.eqRefl _)
+    (dyadic_mixed_bounds a T (monus j e) e (Common.one_le_monus_of_lt e j h)
+      (lt_of_le_of_lt (Common.monus_le_self j e) hj) hf).andE₂
 
 private theorem weighted_small (a T w e j : PTm n) (hw : Γ ⊢[PRAAx] bounded w one one)
     (h : Γ ⊢[PRAAx] bounded (mixedSum (samples a T) (sampleCount a) e j) (momentError a) (unit T)) :
     Γ ⊢[PRAAx] bounded (column gridBody j (sampleCount a) (gridData (samples a T) w e))
-      (momentError a) (unit T) := by
-  have p : Γ ⊢[PRAAx] bounded (power w j) one one :=
-    bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power w one one j (le_refl one) hw)
-  exact bound_congr (grid_column (samples a T) w e j (sampleCount a)).eqSymm (one_mul _) (.eqRefl _)
-    (bounded_product_one_left (unit_positive T) p h)
+      (momentError a) (unit T) :=
+  bound_congr (grid_column (samples a T) w e j (sampleCount a)).eqSymm (one_mul _) (.eqRefl _)
+    (bounded_product_one_left (unit_positive T)
+      (bound_congr (.eqRefl _) (pw_base_one j) (pw_base_one j) (bounded_power w one one j (le_refl one) hw)) h)
 
 /-- Each column differs from its single matching-frequency contribution
 by at most the same rational orbit moment error. -/
@@ -97,25 +90,21 @@ theorem column_error (a T w e j : PTm n) (hw : Γ ⊢[PRAAx] bounded w one one)
       Δ ⊢[PRAAx] distanceBounded C (slot j e W) (momentError a) (unit T) :=
     distance_congr (.eqRefl _) (slot_miss j e W hne).eqSymm (.eqRefl _) (.eqRefl _)
       ((distance_zero_iff _ _ _ (unit_positive T)).iffMpr small)
-  refine .orE (lt_or_le e j) ?_ ?_
-  · have hne : (lt e j :: Γ) ⊢[PRAAx] neg (j ≐ e) :=
-      .impI (lt_irrefl e _ (lt_congr (.eqRefl e) Prf.hyp0 Prf.hyp1))
-    exact omitSlot hne (weighted_small a T w e j hw.wk (later_moment a T e j Prf.hyp0 hj.wk hf.wk))
-  · refine .orE (lt_or_eq_of_le (Prf.hyp0 : (le j e :: Γ) ⊢[PRAAx] le j e)) ?_ ?_
-    · have hne : (lt j e :: le j e :: Γ) ⊢[PRAAx] neg (j ≐ e) :=
-        .impI (lt_irrefl e _ (lt_congr Prf.hyp0 (.eqRefl e) Prf.hyp1))
-      exact omitSlot hne (weighted_small a T w e j hw.wk.wk (earlier_moment a T e j Prf.hyp0 he.wk.wk hf.wk.wk))
-    · let Δ := (j ≐ e) :: le j e :: Γ
-      have eq : Δ ⊢[PRAAx] j ≐ e := Prf.hyp0
-      have read : Δ ⊢[PRAAx] qmul (power w j) (mixedSum (samples a T) (sampleCount a) e j) ≐
-          qmul (power w e) (mixedSum (samples a T) (sampleCount a) e e) := by
+  refine .orE (lt_or_le e j)
+    (omitSlot (.impI (lt_irrefl e _ (lt_congr (.eqRefl e) Prf.hyp0 Prf.hyp1)))
+      (weighted_small a T w e j hw.wk (later_moment a T e j Prf.hyp0 hj.wk hf.wk)))
+    (.orE (lt_or_eq_of_le (Prf.hyp0 : (le j e :: Γ) ⊢[PRAAx] le j e))
+      (omitSlot (.impI (lt_irrefl e _ (lt_congr Prf.hyp0 (.eqRefl e) Prf.hyp1)))
+        (weighted_small a T w e j hw.wk.wk (earlier_moment a T e j Prf.hyp0 he.wk.wk hf.wk.wk))) ?_)
+  exact distance_congr
+    ((grid_column (samples a T) w e j (sampleCount a)).eqTrans
+      ((show ((j ≐ e) :: le j e :: Γ) ⊢[PRAAx] qmul (power w j) (mixedSum (samples a T) (sampleCount a) e j) ≐
+          qmul (power w e) (mixedSum (samples a T) (sampleCount a) e e) by
         ipra_congr (qmul (power (var 0) (var 1)) (mixedSum (var 2) (var 3) (var 4) (var 1)) : PTm 5)
-          with [.eqRefl _, eq, .eqRefl _, .eqRefl _, .eqRefl _]
-      have hC : Δ ⊢[PRAAx] C ≐ W :=
-        (grid_column (samples a T) w e j (sampleCount a)).eqTrans (read.eqTrans
-          (qmul_congr (.eqRefl _) (orbit_mixed_diagonal (rotation a T) (sampleCount a) e (rotation_unit a T))))
-      exact distance_congr hC.eqSymm (slot_hit j e W eq).eqSymm (.eqRefl _) (.eqRefl _)
-        (distance_radius_mono_same (unit_positive T) (zero_le _) (distance_refl_zero W (unit T) (unit_positive T)))
+          with [.eqRefl _, Prf.hyp0, .eqRefl _, .eqRefl _, .eqRefl _]).eqTrans
+        (qmul_congr (.eqRefl _) (orbit_mixed_diagonal (rotation a T) (sampleCount a) e (rotation_unit a T))))).eqSymm
+    (slot_hit j e W Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono_same (unit_positive T) (zero_le _) (distance_refl_zero W (unit T) (unit_positive T)))
 
 /-- The geometric circle fold reproduces the target monomial with the
 actual accumulated dyadic orbit error. The sample count is larger
@@ -137,15 +126,12 @@ theorem geometric_sum_error (a T w e M : PTm n) (hw : Γ ⊢[PRAAx] bounded w on
     let B := Syn.shift T
     let W := Syn.shift w
     let E := Syn.shift e
-    have es : Δ ⊢[PRAAx] lt E (Syn.shift M) := by
-      simpa only [Fm.shift] using (Order.shift_lt he).wk
-    have row := column_error A B W E (var 0) sw (lt_of_lt_of_le es sh)
-      (lt_of_lt_of_le Prf.hyp0 sh) sf
-    have move := distance_congr
-      (column_sum_at (Γ := Δ) gridBody (var 0) (sampleCount A) (gridData (samples A B) W E)).eqSymm
-      (slot_at (Γ := Δ) E (var 0) (target A W E)).eqSymm (.eqRefl _) (.eqRefl _) row
+    have es : Δ ⊢[PRAAx] lt E (Syn.shift M) := by simpa only [Fm.shift] using (Order.shift_lt he).wk
     simpa [Δ, x, y, S, N, A, B, W, E, Syn.shift, subst_pairT, subst_gridData, subst_samples,
-      subst_sampleCount, subst_target, subst_momentError, subst_unit] using move
+      subst_sampleCount, subst_target, subst_momentError, subst_unit] using
+      distance_congr (column_sum_at (Γ := Δ) gridBody (var 0) (sampleCount A) (gridData (samples A B) W E)).eqSymm
+        (slot_at (Γ := Δ) E (var 0) (target A W E)).eqSymm (.eqRefl _) (.eqRefl _)
+        (column_error A B W E (var 0) sw (lt_of_lt_of_le es sh) (lt_of_lt_of_le Prf.hyp0 sh) sf)
   exact distance_congr (geometric_sum_by_degree S w e N M).eqSymm
     (sum_slot e M (target a w e) (qmul_canonical _ _) he)
     (.eqRefl _) (.eqRefl _) (sum_distance _ _ M x y _ _ (unit_positive T) rows)
@@ -161,13 +147,11 @@ theorem geometric_mean_error (a T w e M : PTm n) (hw : Γ ⊢[PRAAx] bounded w o
       (M*momentError a) (sampleCount a*unit T) := by
   let N := sampleCount a
   let x := power w e
-  let c := inversePoint N
   have hN : Γ ⊢[PRAAx] le one N := unit_positive _
-  have targetValue : Γ ⊢[PRAAx] qmul c (target a w e) ≐ x :=
-    (qmul_congr (.eqRefl c)
-      ((qmul_commutative x (naturalPoint N)).eqTrans (natScale_as_product N x).eqSymm)).eqTrans
-      (scale_recovery N x hN (GaussianRationalReciprocal.power_canonical w e))
-  exact distance_congr (.eqRefl _) targetValue (one_mul _) (.eqRefl _)
+  exact distance_congr (.eqRefl _)
+    ((qmul_congr (.eqRefl (inversePoint N)) ((qmul_commutative x (naturalPoint N)).eqTrans (natScale_as_product N x).eqSymm)).eqTrans
+      (scale_recovery N x hN (GaussianRationalReciprocal.power_canonical w e)))
+    (one_mul _) (.eqRefl _)
     (distance_mul_left hN (unit_positive T) (GaussianRationalDivisionByNatural.inverse_bound N hN)
       (geometric_sum_error a T w e M hw he hM hf))
 
@@ -183,14 +167,11 @@ theorem paid_geometric_mean (a w e M k : PTm n) (hw : Γ ⊢[PRAAx] bounded w on
   let T := precision a M k
   let N := sampleCount a
   have hN : Γ ⊢[PRAAx] le one N := unit_positive _
-  have hT : Γ ⊢[PRAAx] le one (unit T) := unit_positive T
   have large : Γ ⊢[PRAAx] le (A+C) (unit T) := (binary_length_correct (A+C)).andE₁
-  have hA : Γ ⊢[PRAAx] le A (unit T) := le_trans (le_add_right A C) large
-  have hC : Γ ⊢[PRAAx] le C (N*unit T) :=
-    le_trans (le_trans (le_add_left C A) large)
-      (le_congr (one_mul (unit T)) (.eqRefl _) (mul_le_mul_right (unit T) hN))
   exact GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-    (GaussianRationalHorner.positive_product _ _ hN hT) (unit_positive k)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm hC) (geometric_mean_error a T w e M hw he hM hA)
+    (GaussianRationalHorner.positive_product _ _ hN (unit_positive T)) (unit_positive k)
+    (le_congr (.eqRefl _) (one_mul _).eqSymm
+      (le_trans (le_trans (le_add_left C A) large) (le_congr (one_mul (unit T)) (.eqRefl _) (mul_le_mul_right (unit T) hN))))
+    (geometric_mean_error a T w e M hw he hM (le_trans (le_add_right A C) large))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPoissonGeometricError
