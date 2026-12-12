@@ -76,17 +76,10 @@ theorem shifted_at (r z B m K : PTm n) : Γ ⊢[PRAAx]
   let X := shiftedData z B m K
   have p := snd_pair (Γ := Γ) K (pairT m (pairT z B))
   have v := p.sndE
-  have e := Prf.eqCongr (Γ := Γ) (Ax := PRAAx)
+  simpa [shiftedBody,shiftedNumerator,inst2,X] using Prf.eqCongr (Γ := Γ) (Ax := PRAAx)
     (denominator (shiftedNumerator (var 0) (var 1) (var 2) (var 3)) (var 1*var 2) (var 4) : PTm 5)
-    (σ := ![fstT (sndT (sndT X)),sndT (sndT (sndT X)),fstT (sndT X),r,fstT X])
-    (σ' := ![z,B,m,r,K]) (fun i => by
-      fin_cases i
-      · exact v.fstE
-      · exact v.sndE
-      · exact p.fstE
-      · exact .eqRefl _
-      · exact fst_pair _ _)
-  simpa [shiftedBody,shiftedNumerator,inst2,X] using e
+    (σ := ![fstT (sndT (sndT X)),sndT (sndT (sndT X)),fstT (sndT X),r,fstT X]) (σ' := ![z,B,m,r,K])
+    (fun i => by fin_cases i; exact v.fstE; exact v.sndE; exact p.fstE; exact .eqRefl _; exact fst_pair _ _)
 
 theorem translated_shift (z B m r j : PTm n) : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
     (translated (shiftedNumerator z B m r) (B*m) j) (translated (scale m z) B (m*j+r)) := by
@@ -96,28 +89,23 @@ theorem translated_shift (z B m r j : PTm n) : Γ ⊢[PRAAx] GaussianRootAlgebra
 theorem factor_group (z B m r j : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] qmul (naturalPoint m) (linear (shiftedNumerator z B m r) (B*m) j) ≐
       linear (scale m z) B (m*j+r) := by
-  let a := translated (shiftedNumerator z B m r) (B*m) j
-  let b := translated (scale m z) B (m*j+r)
   let q := linear (shiftedNumerator z B m r) (B*m) j
-  let v := linear (scale m z) B (m*j+r)
   have hd := positive_product B m hB hm
-  have lhs := natScale_represents m q a (B*m) hd (ofGaussian_represents _ _ hd)
-  have rhs := represents_rescale v b B m (ofGaussian_represents _ _ hB)
-  have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale m a) (scale m b) := by
-    have h := translated_shift (Γ := Γ) z B m r j
-    exact equal_of_values (by rw [re_scale,re_scale,GaussianRootAlgebra.equal_re h])
-      (by rw [im_scale,im_scale,GaussianRootAlgebra.equal_im h])
   exact (natScale_as_product m q).eqSymm.eqTrans
     (canonical_unique _ _ _ _ (natScale_canonical _ _) (ofGaussian_canonical _ _ hB) hd
-      (represents_congr (.eqRefl _) eq (.eqRefl _) lhs) rhs)
+      (represents_congr (.eqRefl _)
+        (equal_of_values (by rw [re_scale,re_scale,GaussianRootAlgebra.equal_re (translated_shift z B m r j)])
+          (by rw [im_scale,im_scale,GaussianRootAlgebra.equal_im (translated_shift z B m r j)])) (.eqRefl _)
+        (natScale_represents m q _ (B*m) hd (ofGaussian_represents _ _ hd)))
+      (represents_rescale (linear (scale m z) B (m*j+r)) _ B m (ofGaussian_represents _ _ hB)))
 
 theorem column_group (z B m r K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] row (swap (blockEntry linearBody)) r K (pairT m (pairT (scale m z) B)) ≐
-      qmul (power (naturalPoint m) K) (denominator (shiftedNumerator z B m r) (B*m) K) := by
+      qmul (power (naturalPoint m) K) (denominator (shiftedNumerator z B m r) (B*m) K) :=
   let v := swap (blockEntry linearBody)
   let Q := pairT m (pairT (scale m z) B)
   let W := pairT (shiftedNumerator z B m r) (B*m)
-  have same : Γ ⊢[PRAAx] termsEqual (rowBody v) (scaledBody linearBody) K (pairT r Q) (pairT (naturalPoint m) W) := by
+  (product_congr_bounded _ _ _ _ _ (by
     ipra_enter [hin] with [hb := hB, hM := hm] using [one]
     let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
     let a := Syn.shift z
@@ -126,39 +114,32 @@ theorem column_group (z B m r K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ 
     let j := Syn.shift r
     have entry : Δ ⊢[PRAAx] inst3 v j (var 0) (pairT M (pairT (scale M a) b)) ≐
         inst2 linearBody (M*var 0+j) (pairT (scale M a) b) := by
-      dsimp only [v]
-      rw [swap_at]
-      exact block_entry_at linearBody M (var 0) j (pairT (scale M a) b)
-    have e := (row_at (Γ := Δ) v j (var 0) (pairT M (pairT (scale M a) b))).eqTrans
-      (entry.eqTrans (linear_at _ _ _))
-    have f := (scaled_at (Γ := Δ) linearBody (var 0) (naturalPoint M) (pairT (shiftedNumerator a b M j) (b*M))).eqTrans
-      ((qmul_congr (.eqRefl _) (linear_at _ _ _)).eqTrans (factor_group a b M j (var 0) hb hM))
-    simpa [termsEqual,Syn.shift,Δ,Q,W,shiftedNumerator,a,b,M,j] using e.eqTrans f.eqSymm
-  exact (product_congr_bounded _ _ _ _ _ same).eqTrans (scaled_product linearBody K (naturalPoint m) W)
+      dsimp only [v]; rw [swap_at]; exact block_entry_at linearBody M (var 0) j (pairT (scale M a) b)
+    simpa [termsEqual,Syn.shift,Δ,Q,W,shiftedNumerator,a,b,M,j] using
+      ((row_at (Γ := Δ) v j (var 0) (pairT M (pairT (scale M a) b))).eqTrans (entry.eqTrans (linear_at _ _ _))).eqTrans
+        ((scaled_at (Γ := Δ) linearBody (var 0) (naturalPoint M) (pairT (shiftedNumerator a b M j) (b*M))).eqTrans
+          ((qmul_congr (.eqRefl _) (linear_at _ _ _)).eqTrans (factor_group a b M j (var 0) hb hM))).eqSymm)).eqTrans
+    (scaled_product linearBody K (naturalPoint m) W)
 
 theorem denominator_grouping (z B m K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] denominator (scale m z) B (m*K) ≐ qmul (power (naturalPoint m) (m*K)) (grouped z B m K) := by
+    Γ ⊢[PRAAx] denominator (scale m z) B (m*K) ≐ qmul (power (naturalPoint m) (m*K)) (grouped z B m K) :=
   let t := blockEntry linearBody
   let Q := pairT m (pairT (scale m z) B)
   let c := power (naturalPoint m) K
-  have same : Γ ⊢[PRAAx] termsEqual (rectangleBody (swap t)) (scaledBody shiftedBody) m (pairT K Q)
-      (pairT c (shiftedData z B m K)) := by
-    ipra_enter [hin] with [hb := hB, hM := hm] using [one]
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let a := Syn.shift z
-    let b := Syn.shift B
-    let M := Syn.shift m
-    let L := Syn.shift K
-    have e := (rectangle_at (Γ := Δ) (swap t) (var 0) L (pairT M (pairT (scale M a) b))).eqTrans
-      (column_group a b M (var 0) L hb hM)
-    have f := (scaled_at (Γ := Δ) shiftedBody (var 0) (power (naturalPoint M) L) (shiftedData a b M L)).eqTrans
-      (qmul_congr (.eqRefl _) (shifted_at _ _ _ _ _))
-    simpa [termsEqual,Syn.shift,Δ,Q,c,power,a,b,M,L] using e.eqTrans f.eqSymm
-  have exponent := (power_composition (Γ := Γ) (naturalPoint m) K m).eqTrans
-    (congrAp2 powerF (mul_comm K m) (.eqRefl _))
-  exact (blocks linearBody m K (pairT (scale m z) B)).eqSymm.eqTrans
-    ((transpose t K m Q).eqTrans ((product_congr_bounded _ _ _ _ _ same).eqTrans
-      ((scaled_product shiftedBody m c (shiftedData z B m K)).eqTrans (qmul_congr exponent (.eqRefl _)))))
+  (blocks linearBody m K (pairT (scale m z) B)).eqSymm.eqTrans
+    ((transpose t K m Q).eqTrans ((product_congr_bounded _ _ _ _ _ (by
+      ipra_enter [hin] with [hb := hB, hM := hm] using [one]
+      let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+      let a := Syn.shift z
+      let b := Syn.shift B
+      let M := Syn.shift m
+      let L := Syn.shift K
+      simpa [termsEqual,Syn.shift,Δ,Q,c,power,a,b,M,L] using
+        ((rectangle_at (Γ := Δ) (swap t) (var 0) L (pairT M (pairT (scale M a) b))).eqTrans (column_group a b M (var 0) L hb hM)).eqTrans
+          ((scaled_at (Γ := Δ) shiftedBody (var 0) (power (naturalPoint M) L) (shiftedData a b M L)).eqTrans
+            (qmul_congr (.eqRefl _) (shifted_at _ _ _ _ _))).eqSymm)).eqTrans
+      ((scaled_product shiftedBody m c (shiftedData z B m K)).eqTrans
+        (qmul_congr ((power_composition (naturalPoint m) K m).eqTrans (congrAp2 powerF (mul_comm K m) (.eqRefl _))) (.eqRefl _)))))
 
 theorem original_Gauss_Euler_denominator_grouping_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (le one (var 1) ⟶ le one (var 2) ⟶ denominator (scale (var 2) (var 0)) (var 1) (var 2*var 3) ≐

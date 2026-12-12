@@ -63,23 +63,20 @@ theorem right_source (z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] source z R B
 theorem cutoff_left (t a C E T : PTm ℓ) : Γ ⊢[PRAAx] le (GaussianEulerIncompleteCutoff.clock t a E) (cutoff t a C E T) :=
   le_of_eq_add (d := T+GaussianEulerIncompleteCutoff.clock t (a+C) E) (by unfold cutoff; ipra_ring)
 theorem cutoff_right (t a C E T : PTm ℓ) : Γ ⊢[PRAAx] le (GaussianEulerIncompleteCutoff.clock t (a+C) E) (cutoff t a C E T) := le_add_left _ _
-theorem cutoff_top (t a C E T A R : PTm ℓ) : Γ ⊢[PRAAx] le T (top (cutoff t a C E T) A R) := by
-  have first : Γ ⊢[PRAAx] le T (height (cutoff t a C E T) A R) :=
-    le_of_eq_add (d := GaussianEulerIncompleteCutoff.clock t a E+GaussianEulerIncompleteCutoff.clock t (a+C) E+A+GaussianGammaIntegralCutoffs.tailCoefficient R+num 10)
-      (by unfold height cutoff; ipra_ring)
-  exact le_trans first (le_of_eq_add (d := height (cutoff t a C E T) A R) (by unfold top; ipra_ring))
+theorem cutoff_top (t a C E T A R : PTm ℓ) : Γ ⊢[PRAAx] le T (top (cutoff t a C E T) A R) :=
+  le_trans (b := height (cutoff t a C E T) A R)
+    (le_of_eq_add (d := GaussianEulerIncompleteCutoff.clock t a E+GaussianEulerIncompleteCutoff.clock t (a+C) E+A+GaussianGammaIntegralCutoffs.tailCoefficient R+num 10)
+      (by unfold height cutoff; ipra_ring)) (le_of_eq_add (d := height (cutoff t a C E T) A R) (by unfold top; ipra_ring))
 
 theorem middle_alignment (t z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] source z R B A a C E T) : Γ ⊢[PRAAx]
     crossEquivalent nameF nameF (intervalData z R B a C E T) (middleData (cutoff t a C E T) z R B A a C E) := by
   let m := cutoff t a C E T
-  let F := etaDen m A R
   have old := original_interval_source z R B A a C E T h
-  have endp : Γ ⊢[PRAAx] le (a+C) (E*top m A R) :=
-    le_trans old.andE₂.andE₂ (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right E (cutoff_top t a C E T A R)))
-  have align := GaussianEulerCompactAlignment.aligned_names z R B a C E T (top m A R) F
-    (.andI old.andE₁ (.andI old.andE₂.andE₁ (.andI (GaussianGammaIntegralCutoffs.eta_den_positive m A R) (.andI old.andE₂.andE₂ endp))))
   exact GaussianGammaCompactCutoffAlignment.cross_data_congr _ _ _ _ _ _ (.eqRefl _)
-    (GaussianGammaCompactCutoffSplit.euler_data_congr z R B _ _ _ _ _ _ _ _ (by ipra_ring) (by ipra_ring) (by ipra_ring) (.eqRefl _)) align
+    (GaussianGammaCompactCutoffSplit.euler_data_congr z R B _ _ _ _ _ _ _ _ (by ipra_ring) (by ipra_ring) (by ipra_ring) (.eqRefl _))
+    (GaussianEulerCompactAlignment.aligned_names z R B a C E T (top m A R) (etaDen m A R)
+      (.andI old.andE₁ (.andI old.andE₂.andE₁ (.andI (GaussianGammaIntegralCutoffs.eta_den_positive m A R)
+        (.andI old.andE₂.andE₂ (le_trans old.andE₂.andE₂ (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right E (cutoff_top t a C E T A R)))))))))
 
 theorem later_additivity (t z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] source z R B A a C E T) : Γ ⊢[PRAAx]
     crossEquivalent nameF (addF nameF nameF)
@@ -103,32 +100,24 @@ theorem later_additivity (t z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] source
       (eq_add_of_le (le_of_lt interior.andE₂)).eqSymm
   have width : Γ ⊢[PRAAx] upperWidth m A R a E ≐ V+U :=
     (congrMonus endpoint.eqSymm (.eqRefl x)).eqTrans (add_monus' (V+U) x)
-  have native := (GaussianEulerIncompleteCutoffParts.piece_sources t m z R B A (a+C) E hr (cutoff_right t a C E T)).andE₂
-  have hs : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.source z R B x V U D S :=
-    .andI (.andI native.andE₁ (.andI (positive_product _ _ h.andE₂.andE₁ (GaussianGammaIntegralCutoffs.eta_den_positive m A R))
-      (le_congr endpoint.eqSymm (.eqRefl _) (le_refl _))))
-      (.andI (positive_product _ _ h.andE₂.andE₂.andE₁ (GaussianGammaIntegralCutoffs.eta_den_positive m A R))
-        (GaussianGammaCompactCutoffGeometry.gap_positive _ _ interior.andE₂))
-  have exactFull : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.data z R B x (V+U) D S ≐
-      GaussianEulerIncompleteCutoffParts.upperData z R B m A a E :=
-    GaussianGammaCompactCutoffSplit.euler_data_congr z R B _ _ _ _ _ _ _ _ (.eqRefl _) width.eqSymm (.eqRefl _) (.eqRefl _)
-  have exactRight : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.data z R B (x+V) U D S ≐
-      GaussianEulerIncompleteCutoffParts.upperData z R B m A (a+C) E :=
-    GaussianGammaCompactCutoffSplit.euler_data_congr z R B _ _ _ _ _ _ _ _
-    (by dsimp only [x,V,F,splitPoint]; ipra_ring) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-  exact GaussianGammaCompactCutoffAlignment.cross_data_congr _ _ _ _ _ _ exactFull
-    (GaussianGammaCompactCutoffSplit.add_data_congr _ _ _ _ (.eqRefl _) exactRight)
-    (GaussianEulerCompactAdditivity.name_additivity z R B x V U D S hs)
+  exact GaussianGammaCompactCutoffAlignment.cross_data_congr _ _ _ _ _ _
+    (GaussianGammaCompactCutoffSplit.euler_data_congr z R B _ _ _ _ _ _ _ _ (.eqRefl _) width.eqSymm (.eqRefl _) (.eqRefl _))
+    (GaussianGammaCompactCutoffSplit.add_data_congr _ _ _ _ (.eqRefl _)
+      (GaussianGammaCompactCutoffSplit.euler_data_congr z R B _ _ _ _ _ _ _ _ (by dsimp only [x,V,F,splitPoint]; ipra_ring) (.eqRefl _) (.eqRefl _) (.eqRefl _)))
+    (GaussianEulerCompactAdditivity.name_additivity z R B x V U D S
+      (.andI (.andI (GaussianEulerIncompleteCutoffParts.piece_sources t m z R B A (a+C) E hr (cutoff_right t a C E T)).andE₂.andE₁
+        (.andI (positive_product _ _ h.andE₂.andE₁ (GaussianGammaIntegralCutoffs.eta_den_positive m A R)) (le_congr endpoint.eqSymm (.eqRefl _) (le_refl _))))
+        (.andI (positive_product _ _ h.andE₂.andE₂.andE₁ (GaussianGammaIntegralCutoffs.eta_den_positive m A R))
+          (GaussianGammaCompactCutoffGeometry.gap_positive _ _ interior.andE₂))))
 
 private theorem cross_diagonal (F G : PR 2) (x y t : PTm ℓ) (he : Γ ⊢[PRAAx] crossEquivalent F G x y) : Γ ⊢[PRAAx]
     distanceBounded (ap2 F t x) (ap2 G t y) two (unit t) :=
   distance_two_errors_same (unit_positive t) (cross_at _ _ _ _ t t he)
 
 private theorem cutoff_budget (t a C E T A R : PTm ℓ) : Γ ⊢[PRAAx]
-    le (GaussianEulerCutoffCauchyComparison.combined A R*unit t) (unit (height (cutoff t a C E T) A R)) := by
-  have later := le_trans (GaussianEulerIncompleteCutoff.clock_later (Γ := Γ) t a E) (cutoff_left t a C E T)
-  exact le_trans (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl _) (GaussianExponentialReference.unit_monotone
-    (le_add_right (Γ := Γ) t (num 4)))) (GaussianEulerIncompleteCofinalRate.cutoff_budget t _ A R later)
+    le (GaussianEulerCutoffCauchyComparison.combined A R*unit t) (unit (height (cutoff t a C E T) A R)) :=
+  le_trans (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl _) (GaussianExponentialReference.unit_monotone (le_add_right t (num 4))))
+    (GaussianEulerIncompleteCofinalRate.cutoff_budget t _ A R (le_trans (GaussianEulerIncompleteCutoff.clock_later t a E) (cutoff_left t a C E T)))
 
 private theorem rate_diagonal (F G : PR 2) (x y K J t : PTm ℓ) (hJ : Γ ⊢[PRAAx] le one J)
     (budget : Γ ⊢[PRAAx] le (K*unit t) J) (hr : Γ ⊢[PRAAx] GaussianNamedInverseRate.independentRate F G x y K J) : Γ ⊢[PRAAx]
@@ -146,77 +135,59 @@ theorem original_diagonal (t z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] sourc
   let M := middleData m z R B A a C E
   let V := intervalData z R B a C E T
   let W := rightData z R B A a C E
-  let Z := ap2 upperF t (leftData z R B A a E)
-  let S := ap2 (addF nameF nameF) t (addData M Y)
-  let Q := ap2 (addF nameF upperF) t (sumData z R B A a C E T)
   have ut := unit_positive (Γ := Γ) t
-  have leftRate := (GaussianEulerIncompleteFixedCutoff.original_cutoff_rates t m z R B A a E
-    (.andI (left_source z R B A a C E T h) (cutoff_left t a C E T))).andE₂
-  have rightRate := (GaussianEulerIncompleteFixedCutoff.original_cutoff_rates t m z R B A (a+C) E
-    (.andI (right_source z R B A a C E T h) (cutoff_right t a C E T))).andE₂
   have bud := cutoff_budget (Γ := Γ) t a C E T A R
   have jp := unit_positive (Γ := Γ) (height m A R)
-  have left : Γ ⊢[PRAAx] distanceBounded Z (ap2 nameF t X) (num 3) (unit t) := rate_diagonal _ _ _ _ _ _ _ jp bud leftRate
-  have right := rate_diagonal _ _ _ _ _ _ _ jp bud rightRate
-  have addition : Γ ⊢[PRAAx] distanceBounded (ap2 nameF t X) S two (unit t) :=
-    cross_diagonal _ _ _ _ t (later_additivity t z R B A a C E T h)
   have midCross := middle_alignment t z R B A a C E T h
-  have mid : Γ ⊢[PRAAx] distanceBounded (ap2 nameF t M) (ap2 nameF t V) two (unit t) :=
-    distance_symmetric _ _ _ _ ut (cross_diagonal _ _ _ _ t midCross)
-  have midCN : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN nameF M :=
-    GaussianNameEquivalence.cross_trans _ _ _ _ _ _ (GaussianNameEquivalence.cross_symm _ _ _ _ midCross) midCross
-  have rightCN : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN nameF Y :=
-    GaussianEulerCompactAdditivity.name_regular z R B _ _ _ _
-      (GaussianEulerIncompleteCutoffParts.piece_sources t m z R B A (a+C) E
-        (.andI h.andE₁.andE₁.andE₂.andE₁ (.andI h.andE₁.andE₁.andE₁
-          (.andI (le_trans h.andE₂.andE₁ (le_add_right _ _)) h.andE₂.andE₂.andE₂.andE₁))) (cutoff_right t a C E T)).andE₂
-  have oldCN := GaussianEulerCompactAdditivity.name_regular z R B a C E T (original_interval_source z R B A a C E T h)
-  have upperCN := (GaussianEulerIncompleteName.original_regular_names z R B A (a+C) E (right_source z R B A a C E T h)).andE₂
-  have rawLeft := GaussianNameRingLaws.add_sample_error nameF nameF M Y t midCN rightCN
-  have rawMiddle := GaussianNameArithmetic.sum_distance _ _ _ _ two (num 3) (unit t) ut mid
-    (distance_symmetric _ _ _ _ ut right)
-  have rawRight := distance_symmetric _ _ _ _ ut (GaussianNameRingLaws.add_sample_error nameF upperF V W t oldCN upperCN)
-  have joined := distance_triangle_same Z (ap2 nameF t X) Q _ _ _ ut left
-    (distance_triangle_same _ S Q _ _ _ ut addition
-      (distance_triangle_same _ _ Q _ _ _ ut rawLeft
-        (distance_triangle_same _ _ Q _ _ _ ut rawMiddle rawRight)))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _) joined
-
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ (ap2 nameF t X) _ _ _ _ ut
+      (rate_diagonal _ _ _ _ _ _ _ jp bud (GaussianEulerIncompleteFixedCutoff.original_cutoff_rates t m z R B A a E
+        (.andI (left_source z R B A a C E T h) (cutoff_left t a C E T))).andE₂)
+      (distance_triangle_same _ (ap2 (addF nameF nameF) t (addData M Y)) _ _ _ _ ut
+        (cross_diagonal _ _ _ _ t (later_additivity t z R B A a C E T h))
+        (distance_triangle_same _ _ _ _ _ _ ut
+          (GaussianNameRingLaws.add_sample_error nameF nameF M Y t
+            (GaussianNameEquivalence.cross_trans _ _ _ _ _ _ (GaussianNameEquivalence.cross_symm _ _ _ _ midCross) midCross)
+            (GaussianEulerCompactAdditivity.name_regular z R B _ _ _ _
+              (GaussianEulerIncompleteCutoffParts.piece_sources t m z R B A (a+C) E
+                (.andI h.andE₁.andE₁.andE₂.andE₁ (.andI h.andE₁.andE₁.andE₁
+                  (.andI (le_trans h.andE₂.andE₁ (le_add_right _ _)) h.andE₂.andE₂.andE₂.andE₁))) (cutoff_right t a C E T)).andE₂))
+          (distance_triangle_same _ _ _ _ _ _ ut
+            (GaussianNameArithmetic.sum_distance _ _ _ _ two (num 3) (unit t) ut
+              (distance_symmetric _ _ _ _ ut (cross_diagonal _ _ _ _ t midCross))
+              (distance_symmetric _ _ _ _ ut (rate_diagonal _ _ _ _ _ _ _ jp bud
+                (GaussianEulerIncompleteFixedCutoff.original_cutoff_rates t m z R B A (a+C) E
+                  (.andI (right_source z R B A a C E T h) (cutoff_right t a C E T))).andE₂)))
+            (distance_symmetric _ _ _ _ ut (GaussianNameRingLaws.add_sample_error nameF upperF V W t
+              (GaussianEulerCompactAdditivity.name_regular z R B a C E T (original_interval_source z R B A a C E T h))
+              (GaussianEulerIncompleteName.original_regular_names z R B A (a+C) E (right_source z R B A a C E T h)).andE₂))))))
 
 theorem original_interval_decomposition (z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] source z R B A a C E T) : Γ ⊢[PRAAx]
     crossEquivalent upperF (addF nameF upperF) (leftData z R B A a E) (sumData z R B A a C E T) := by
-  have leftCN := (GaussianEulerIncompleteName.original_regular_names z R B A a E (left_source z R B A a C E T h)).andE₂
-  have oldCN := GaussianEulerCompactAdditivity.name_regular z R B a C E T (original_interval_source z R B A a C E T h)
-  have rightCN := (GaussianEulerIncompleteName.original_regular_names z R B A (a+C) E (right_source z R B A a C E T h)).andE₂
-  have sumCN := GaussianNameArithmetic.add_fast nameF upperF (intervalData z R B a C E T) (rightData z R B A a C E) oldCN rightCN
-  have envelope : Γ ⊢[PRAAx] GaussianNamedLipschitzRate.diagonalEnvelope upperF (addF nameF upperF)
-      (leftData z R B A a E) (sumData z R B A a C E T) zero one (num 16) := by
-    have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A)
-        (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T) := by simpa [Fm.shift,Syn.shift] using h.shift
-    refine .allI ?_
-    have d : Γ.map Fm.shift ⊢[PRAAx] distanceBounded
-        (ap2 upperF (var 0) (leftData (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) (Syn.shift a) (Syn.shift E)))
-        (ap2 (addF nameF upperF) (var 0) (sumData (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T)))
-        (GaussianNamedLipschitzRate.diagonalNumerator zero one (num 16) (var 0))
-        (GaussianNamedLipschitzRate.diagonalDenominator one (var 0)) :=
-      distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNamedLipschitzRate.diagonalNumerator; ipra_ring)
-        (by unfold GaussianNamedLipschitzRate.diagonalDenominator; ipra_ring)
-        (original_diagonal (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T) hs)
-    simpa only [GaussianNamedLipschitzRate.diagonalEnvelope,subst_leftData,subst_sumData,
-      ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,PTm.subst_num,Syn.shift] using d
   have rate := GaussianNamedLipschitzRate.independent_rate upperF (addF nameF upperF)
-    (leftData z R B A a E) (sumData z R B A a C E T) zero one (num 16) (le_refl one) leftCN sumCN envelope
+    (leftData z R B A a E) (sumData z R B A a C E T) zero one (num 16) (le_refl one)
+    (GaussianEulerIncompleteName.original_regular_names z R B A a E (left_source z R B A a C E T h)).andE₂
+    (GaussianNameArithmetic.add_fast nameF upperF (intervalData z R B a C E T) (rightData z R B A a C E)
+      (GaussianEulerCompactAdditivity.name_regular z R B a C E T (original_interval_source z R B A a C E T h))
+      (GaussianEulerIncompleteName.original_regular_names z R B A (a+C) E (right_source z R B A a C E T h)).andE₂) (by
+      have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A)
+          (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T) := by simpa [Fm.shift,Syn.shift] using h.shift
+      refine .allI ?_
+      simpa only [GaussianNamedLipschitzRate.diagonalEnvelope,subst_leftData,subst_sumData,
+        ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,PTm.subst_num,Syn.shift] using
+        (show Γ.map Fm.shift ⊢[PRAAx] distanceBounded
+            (ap2 upperF (var 0) (leftData (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) (Syn.shift a) (Syn.shift E)))
+            (ap2 (addF nameF upperF) (var 0) (sumData (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T)))
+            (GaussianNamedLipschitzRate.diagonalNumerator zero one (num 16) (var 0))
+            (GaussianNamedLipschitzRate.diagonalDenominator one (var 0)) from
+          distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNamedLipschitzRate.diagonalNumerator; ipra_ring)
+            (by unfold GaussianNamedLipschitzRate.diagonalDenominator; ipra_ring)
+            (original_diagonal (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T) hs)))
   have rs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianNamedInverseRate.independentRate upperF (addF nameF upperF)
       (Syn.shift (Syn.shift (leftData z R B A a E))) (Syn.shift (Syn.shift (sumData z R B A a C E T))) zero one := by
     simpa only [Fm.shift,GaussianNamedInverseRate.subst_independentRate,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using rate.shift.shift
-  refine .allI (.allI ?_)
-  have d : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] distanceBounded
-      (ap2 upperF (var 1) (Syn.shift (Syn.shift (leftData z R B A a E))))
-      (ap2 (addF nameF upperF) (var 0) (Syn.shift (Syn.shift (sumData z R B A a C E T))))
-      (unit (var 1)+unit (var 0)) (unit (var 1)*unit (var 0)) :=
-    distance_congr (.eqRefl _) (.eqRefl _) (by unfold rateNumerator; ipra_ring) (by unfold rateDenominator; ipra_ring)
-      (rate_at _ _ _ _ _ _ (var 1) (var 0) rs)
-  exact d
+  exact .allI (.allI (distance_congr (.eqRefl _) (.eqRefl _) (by unfold rateNumerator; ipra_ring)
+    (by unfold rateDenominator; ipra_ring) (rate_at _ _ _ _ _ _ (var 1) (var 0) rs)))
 
 theorem original_observations (p q z R B A a C E T : PTm ℓ) (h : Γ ⊢[PRAAx] source z R B A a C E T) : Γ ⊢[PRAAx]
     distanceBounded (ap2 upperF p (leftData z R B A a E))

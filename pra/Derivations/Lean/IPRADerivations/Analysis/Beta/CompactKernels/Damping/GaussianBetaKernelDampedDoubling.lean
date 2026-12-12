@@ -29,29 +29,16 @@ theorem relative_power_error (P Q G H j : PTm n)
     (hPQ : Γ ⊢[PRAAx] le P Q) (hGap : Γ ⊢[PRAAx] Q ≐ P+G)
     (hHQ : Γ ⊢[PRAAx] le H Q) : Γ ⊢[PRAAx]
     le (H*pw Q j) (H*pw P j+j*G*pw Q j) := by
-  have gapBound : Γ ⊢[PRAAx] le (one*Q) (one*P+G) :=
-    le_congr (one_mul Q).eqSymm (by ipra_ring) (le_congr (.eqRefl Q) hGap (le_refl Q))
-  have term := RationalIntervalArithmeticPrecision.natural_power_perturbation Q P Q G one j
-    (le_refl Q) hPQ gapBound
-  have raw : Γ ⊢[PRAAx] le (Q*pw Q j) (Q*pw P j+j*G*pw Q j) := by
-    apply le_congr (by ipra_ring)
-      (by
-        have e := (natEq (GaussianRationalHornerPerturbation.weighted_power (Γ := Γ) Q j))
-        apply deriveNat
-        dsimp only [GaussianRationalPowerDifference.budget]
-        ipra_simps
-        linear_combination 𝔞 G*e)
-      (mul_le_mul_right Q term)
-  let powerGap := monus (pw Q j) (pw P j)
-  let factorGap := monus Q H
-  let errorGap := monus (Q*pw P j+j*G*pw Q j) (Q*pw Q j)
+  have raw : Γ ⊢[PRAAx] le (Q*pw Q j) (Q*pw P j+j*G*pw Q j) := le_congr (by ipra_ring)
+    (by have e := natEq (GaussianRationalHornerPerturbation.weighted_power (Γ := Γ) Q j)
+        apply deriveNat; dsimp only [GaussianRationalPowerDifference.budget]; ipra_simps; linear_combination 𝔞 G*e)
+    (mul_le_mul_right Q (RationalIntervalArithmeticPrecision.natural_power_perturbation Q P Q G one j
+      (le_refl Q) hPQ (le_congr (one_mul Q).eqSymm (by ipra_ring) (le_congr (.eqRefl Q) hGap (le_refl Q)))))
   have powerEq := natEq (eq_add_of_le (pw_le_pw j hPQ))
   have factorEq := natEq (eq_add_of_le hHQ)
   have errorEq := natEq (eq_add_of_le raw)
-  apply le_of_eq_add (d := errorGap+factorGap*powerGap)
-  apply deriveNat
-  dsimp only [powerGap,factorGap,errorGap]
-  ipra_simps
+  apply le_of_eq_add (d := monus (Q*pw P j+j*G*pw Q j) (Q*pw Q j)+monus Q H*monus (pw Q j) (pw P j))
+  apply deriveNat; ipra_simps
   linear_combination errorEq+(𝔞 Q-𝔞 H)*powerEq+𝔞(monus (pw Q j) (pw P j))*factorEq
 
 def smaller (a D : PTm n) : PTm n := monus D a*(num 4*D)
@@ -61,29 +48,19 @@ def larger (a D : PTm n) : PTm n := pw (monus (two*D) a) two
 theorem quadratic_surplus (a D : PTm n) (h : Γ ⊢[PRAAx] le a D) : Γ ⊢[PRAAx]
     larger a D ≐ smaller a D+a*a := by
   have twice : Γ ⊢[PRAAx] le a (two*D) := le_trans h (le_of_eq_add (d := D) (by ipra_ring))
-  have e := natEq (eq_add_of_le h)
-  have f := natEq (eq_add_of_le twice)
-  have square := natEq ((pw_succ (Γ := Γ) (monus (two*D) a) one).eqTrans
-    (congrMul (pw_one _) (.eqRefl _)))
-  apply deriveNat
-  dsimp only [larger,smaller]
-  ipra_simps
-  rw [square]
+  have e := natEq (eq_add_of_le h); have f := natEq (eq_add_of_le twice)
+  have square := natEq ((pw_succ (Γ := Γ) (monus (two*D) a) one).eqTrans (congrMul (pw_one _) (.eqRefl _)))
+  apply deriveNat; dsimp only [larger,smaller]; ipra_simps; rw [square]
   linear_combination -(𝔞(monus (two*D) a)+2*𝔞 D-𝔞 a)*f+4*𝔞 D*e
 
 theorem larger_lower (a D : PTm n) (h : Γ ⊢[PRAAx] le (two*a) D) : Γ ⊢[PRAAx]
     le (two*D*D) (larger a D) := by
-  have aSmall : Γ ⊢[PRAAx] le a D := le_trans (le_of_eq_add (d := a) (by ipra_ring)) h
-  have twice : Γ ⊢[PRAAx] le a (two*D) := le_trans aSmall (le_of_eq_add (d := D) (by ipra_ring))
-  have e := natEq (eq_add_of_le h)
-  have f := natEq (eq_add_of_le twice)
-  have square := natEq ((pw_succ (Γ := Γ) (monus (two*D) a) one).eqTrans
-    (congrMul (pw_one _) (.eqRefl _)))
+  have twice : Γ ⊢[PRAAx] le a (two*D) :=
+    le_trans (le_trans (le_of_eq_add (d := a) (by ipra_ring)) h) (le_of_eq_add (d := D) (by ipra_ring))
+  have e := natEq (eq_add_of_le h); have f := natEq (eq_add_of_le twice)
+  have square := natEq ((pw_succ (Γ := Γ) (monus (two*D) a) one).eqTrans (congrMul (pw_one _) (.eqRefl _)))
   apply le_of_eq_add (d := two*D*monus D (two*a)+a*a)
-  apply deriveNat
-  dsimp only [larger]
-  ipra_simps
-  rw [square]
+  apply deriveNat; dsimp only [larger]; ipra_simps; rw [square]
   linear_combination -(𝔞(monus (two*D) a)+2*𝔞 D-𝔞 a)*f+2*𝔞 D*e
 
 /-- Exact cleared relative error for the SAME two original kernels.
@@ -104,29 +81,22 @@ def relativeDenominator (b N : PTm n) : PTm n := two*b*b*N*commonDenominator (b*
 theorem first_common (a b N : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     RationalArithmetic.represents (value a b N) (ZT.ofNat (pw (smaller a (b*N)) N)) (commonDenominator (b*N) N) := by
   let D := b*N
-  have hd := positive_product (Γ := Γ) b N hb hN
-  have scaled := GaussianRationalHorner.scalar_rescale (value a b N) _ _ (pw (num 4*D) N)
-    (RationalNonnegativePowers.power_represents (monus D a) D N hd)
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ ?_ scaled
-  · apply ZT.derive
-    have e := natEq (AnalyticNumberTheory.LocalFactor.pw_mul_base (Γ := Γ) (monus D a) (num 4*D) N)
-    simp only [ZT.toZ_mul,ZT.toZ_ofNat]
-    dsimp only [smaller,D] at e ⊢
-    ipra_simps
-    linear_combination -e
-  · exact (mul_comm _ _).eqTrans (GaussianBetaKernelRefinement.doubling_denominator D N).eqSymm
+  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_
+    ((mul_comm _ _).eqTrans (GaussianBetaKernelRefinement.doubling_denominator D N).eqSymm)
+    (GaussianRationalHorner.scalar_rescale (value a b N) _ _ (pw (num 4*D) N)
+      (RationalNonnegativePowers.power_represents (monus D a) D N (positive_product b N hb hN)))
+  apply ZT.derive
+  have e := natEq (AnalyticNumberTheory.LocalFactor.pw_mul_base (Γ := Γ) (monus D a) (num 4*D) N)
+  simp only [ZT.toZ_mul,ZT.toZ_ofNat]; dsimp only [smaller,D] at e ⊢; ipra_simps; linear_combination -e
 
 theorem second_common (a b N : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     RationalArithmetic.represents (value a b (two*N)) (ZT.ofNat (pw (larger a (b*N)) N)) (commonDenominator (b*N) N) := by
-  have hd := positive_product (Γ := Γ) b (two*N) hb (positive_product _ _ (le_succ_self one) hN)
-  have rep := RationalNonnegativePowers.power_represents (Γ := Γ) (monus (b*(two*N)) a) (b*(two*N)) (two*N) hd
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ ?_ rep
-  · apply ZT.derive
-    have e := natEq ((congrAp2 powF (.eqRefl (two*N)) (congrMonus (by ipra_ring : Γ ⊢[PRAAx] b*(two*N) ≐ two*(b*N)) (.eqRefl a))).eqTrans
-      (AnalyticNumberTheory.RSA.pw_mul (monus (two*(b*N)) a) two N).eqSymm)
-    simp only [ZT.toZ_ofNat]
-    exact e
-  · exact congrAp2 powF (.eqRefl _) (by ipra_ring)
+  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (congrAp2 powF (.eqRefl _) (by ipra_ring))
+    (RationalNonnegativePowers.power_represents (monus (b*(two*N)) a) (b*(two*N)) (two*N)
+      (positive_product b (two*N) hb (positive_product _ _ (le_succ_self one) hN)))
+  apply ZT.derive; simp only [ZT.toZ_ofNat]
+  exact natEq ((congrAp2 powF (.eqRefl (two*N)) (congrMonus (by ipra_ring : Γ ⊢[PRAAx] b*(two*N) ≐ two*(b*N)) (.eqRefl a))).eqTrans
+    (AnalyticNumberTheory.RSA.pw_mul (monus (two*(b*N)) a) two N).eqSymm)
 
 /-- At the actual original scalar outputs, the one-step difference is
 at most a²/(2b²N) times the later kernel. The numerator/denominator are
@@ -151,10 +121,8 @@ theorem original_doubling_relative_error (a b N : PTm n)
     (second_common a b N h.andE₁ h.andE₂.andE₁) (first_common a b N h.andE₁ h.andE₂.andE₁)
   apply zle_of_toZ (K*K*monus (H*V+a*a*U) (H*U))
   have e := natEq (eq_add_of_le native)
-  simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-  dsimp only [relativeNumerator,relativeDenominator,D,U,V,H,K] at e ⊢
-  ipra_simps
-  linear_combination -𝔞(commonDenominator (b*N) N)*𝔞(commonDenominator (b*N) N)*e
+  simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]; dsimp only [relativeNumerator,relativeDenominator,D,U,V,H,K] at e ⊢
+  ipra_simps; linear_combination -𝔞(commonDenominator (b*N) N)*𝔞(commonDenominator (b*N) N)*e
 
 theorem original_kernel_doubling_relative_error (a b N : PTm n)
     (h : Γ ⊢[PRAAx] GaussianBetaKernelLogarithm.source a b N) : Γ ⊢[PRAAx]
@@ -162,13 +130,12 @@ theorem original_kernel_doubling_relative_error (a b N : PTm n)
       (fstT (GaussianBetaKernelExponential.kernel a b N))
       (relativeNumerator a b N) (relativeDenominator b N) := by
   have small : Γ ⊢[PRAAx] le a (b*N) := le_trans (le_of_eq_add (d := a) (by ipra_ring)) h.andE₂.andE₂
-  have old : Γ ⊢[PRAAx] GaussianBetaKernelRefinement.source a b N := .andI h.andE₁ (.andI h.andE₂.andE₁ small)
-  have later : Γ ⊢[PRAAx] GaussianBetaKernelRefinement.source a b (two*N) :=
-    .andI h.andE₁ (.andI (positive_product _ _ (le_succ_self one) h.andE₂.andE₁)
-      (le_trans small (le_of_eq_add (d := b*N) (by ipra_ring))))
-  exact RationalValueBounds.upper_congr (GaussianBetaKernelRefinement.kernel_real_part a b (two*N) later).eqSymm
-    (GaussianBetaKernelRefinement.kernel_real_part a b N old).eqSymm (.eqRefl _) (.eqRefl _)
-    (original_doubling_relative_error a b N h)
+  exact RationalValueBounds.upper_congr
+    (GaussianBetaKernelRefinement.kernel_real_part a b (two*N)
+      (.andI h.andE₁ (.andI (positive_product _ _ (le_succ_self one) h.andE₂.andE₁)
+        (le_trans small (le_of_eq_add (d := b*N) (by ipra_ring)))))).eqSymm
+    (GaussianBetaKernelRefinement.kernel_real_part a b N (.andI h.andE₁ (.andI h.andE₂.andE₁ small))).eqSymm
+    (.eqRefl _) (.eqRefl _) (original_doubling_relative_error a b N h)
 
 theorem genuine_native_relative_power_error_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     ((le (var 0) (var 1) ⋏ (var 1 ≐ var 0+var 2 ⋏ le (var 3) (var 1))) ⟶

@@ -48,30 +48,25 @@ theorem original_C7_mixed_rate (s z w R B D : PTm n)
       one (unit (GaussianGammaInputContinuity.modulus s R))) :
     Γ ⊢[PRAAx] independentRate GaussianGammaC7Name.nameF GaussianGammaC7Name.nameF
       (GaussianGammaC7Name.data z R B) (GaussianGammaC7Name.data w R D) one (unit s) := by
-  let Z := scale D z
-  let W := scale B w
   let H := D*B
-  let F := GaussianGammaC7Name.nameF
   have hB := hz.andE₂.andE₁
   have hD := hw.andE₂.andE₁
   have hzH := rescaled_source z R B D hz hD
   have hwBD := rescaled_source w R D B hw hB
   have swap := mul_comm (Γ := Γ) B D
   have hwH := canonical_denominator hwBD swap
-  have left : Γ ⊢[PRAAx] ofGaussian Z H ≐ ofGaussian z B := fraction_rescale z B D hB hD
-  have right : Γ ⊢[PRAAx] ofGaussian W H ≐ ofGaussian w D :=
-    (fraction_denominator_congr W H (B*D) swap.eqSymm).eqTrans (fraction_rescale w D B hD hB)
-  have close := distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) hd
-  have rescaled := GaussianGammaInputContinuity.original_C7_independent_rate s Z W R H hzH hwH close
-  have dataEq := GaussianGammaRepeatedShift.C7_data_congr (.eqRefl W) (.eqRefl R) swap
-  have rightReindex := GaussianGammaInputProperness.code_data_cross F _ _
-    (GaussianGammaC7Name.name_regular W R (B*D) hwBD)
-    (GaussianGammaC7Name.name_regular W R H hwH) dataEq
-  have leftCross := cross_symm _ _ _ _ (original_C7_rescale z R B D hz hD)
-  have rightCross := cross_trans _ _ _ _ _ _
-    (cross_symm _ _ _ _ (original_C7_rescale w R D B hw hB)) rightReindex
-  exact GaussianNamedRateTransport.transport F F F F _ _ _ _ one (unit s)
-    (unit_positive s) rescaled leftCross rightCross
+  exact GaussianNamedRateTransport.transport GaussianGammaC7Name.nameF GaussianGammaC7Name.nameF
+    GaussianGammaC7Name.nameF GaussianGammaC7Name.nameF _ _ _ _ one (unit s) (unit_positive s)
+    (GaussianGammaInputContinuity.original_C7_independent_rate s (scale D z) (scale B w) R H hzH hwH
+      (distance_congr (fraction_rescale z B D hB hD).eqSymm
+        ((fraction_denominator_congr (scale B w) H (B*D) swap.eqSymm).eqTrans (fraction_rescale w D B hD hB)).eqSymm
+        (.eqRefl _) (.eqRefl _) hd))
+    (cross_symm _ _ _ _ (original_C7_rescale z R B D hz hD))
+    (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (original_C7_rescale w R D B hw hB))
+      (GaussianGammaInputProperness.code_data_cross GaussianGammaC7Name.nameF _ _
+        (GaussianGammaC7Name.name_regular (scale B w) R (B*D) hwBD)
+        (GaussianGammaC7Name.name_regular (scale B w) R H hwH)
+        (GaussianGammaRepeatedShift.C7_data_congr (.eqRefl (scale B w)) (.eqRefl R) swap)))
 
 /-- The original disk and an actual rational real margin of at least 1/A. -/
 def source (z R B A : PTm n) : Fm PTm n :=
@@ -106,14 +101,11 @@ private theorem observation_budget (p q s R A : PTm n) (hA : Γ ⊢[PRAAx] le on
   let N := K*K*U
   let C := unit p*unit q
   have hK := (lambda_positive R one A (le_refl (Γ := Γ) one) hA).andE₁
-  have grow := mul_le_mul_right U (positive_product _ _ hK hK)
-  have query : Γ ⊢[PRAAx] le (L*L*unit s) U := GaussianFastValueCut.query_budget (L*L) s
-  have clear : Γ ⊢[PRAAx] le (L*L*unit s) N :=
-    le_trans query (le_congr (one_mul U) (.eqRefl _) grow)
-  have weighted := mul_le_mul_right (C*C) clear
-  have total := add_le_add₂ weighted (le_refl (Γ := Γ) (N*(unit p+unit q)*unit s*C))
   exact le_congr (by dsimp only [C,N,L,K,U,rateNumerator,rateDenominator]; ipra_ring)
-    (by dsimp only [C,N,K,U,rateNumerator,rateDenominator]; ipra_ring) total
+    (by dsimp only [C,N,K,U,rateNumerator,rateDenominator]; ipra_ring)
+    (add_le_add₂ (mul_le_mul_right (C*C) (le_trans (GaussianFastValueCut.query_budget (L*L) s)
+      (le_congr (one_mul U) (.eqRefl _) (mul_le_mul_right U (positive_product _ _ hK hK)))))
+      (le_refl (N*(unit p+unit q)*unit s*C)))
 
 /-- Both observations are from the verified original Gamma reciprocal
 programs. The distance is bounded by 2^-p + 2^-q + 2^-s. -/
@@ -123,11 +115,6 @@ theorem original_gamma_observations (p q s z w R B D A : PTm n)
       one (unit (modulus s R A))) :
     Γ ⊢[PRAAx] distanceBounded (ap2 gammaF p (gammaData z R B A))
       (ap2 gammaF q (gammaData w R D A)) (rateNumerator one (unit s) p q) (rateDenominator (unit s) p q) := by
-  let F := GaussianGammaC7Name.nameF
-  let x := GaussianGammaC7Name.data z R B
-  let y := GaussianGammaC7Name.data w R D
-  let u := inverseData z R B
-  let v := inverseData w R D
   let L := lambdaDenominator R A
   let K := lambdaNumerator R one
   let M := unit (inverseClock s R A)
@@ -135,21 +122,19 @@ theorem original_gamma_observations (p q s z w R B D A : PTm n)
   have wr := reciprocal_source w R D A hw
   have hK := (lambda_positive R one A (le_refl (Γ := Γ) one) hz.andE₁.andE₁).andE₁
   have hM : Γ ⊢[PRAAx] le one M := unit_positive _
-  have c7 := original_C7_mixed_rate (inverseClock s R A) z w R B D zr.andE₁ wr.andE₁ hd
-  have hin : Γ ⊢[PRAAx] GaussianNamedInverseRate.input F F inverseF inverseF x y u v L K one M :=
-    .andI hK (.andI hM
-      (.andI (.andI (GaussianGammaC7Name.name_regular z R B zr.andE₁)
-        (GaussianGammaC7Name.name_regular w R D wr.andE₁))
-        (.andI (.andI (inverse_regular z R B zr.andE₁) (inverse_regular w R D wr.andE₁))
-          (.andI (.andI (inverse_disk z R B one A zr) (inverse_disk w R D one A wr))
-            (.andI (.andI (inverse_product z R B one A zr) (inverse_product w R D one A wr)) c7)))))
-  have inv := GaussianNamedInverseRate.inverse_rate F F inverseF inverseF x y u v L K one M hin
   have pos : Γ ⊢[PRAAx] le one (K*K*M) := positive_product _ _ (positive_product _ _ hK hK) hM
-  have old := GaussianNamedRateTransport.observation_error inverseF inverseF gammaF gammaF u v
-    (gammaData z R B A) (gammaData w R D A) (L*L*one) (K*K*M) p q pos inv
-    (original_gamma_inverse z R B one A zr).andE₂ (original_gamma_inverse w R D one A wr).andE₂
   exact distance_radius_mono _ _ _ _ _ _ (denominator_positive _ _ _ pos)
-    (denominator_positive _ _ _ (unit_positive s)) (observation_budget p q s R A hz.andE₁.andE₁) old
+    (denominator_positive _ _ _ (unit_positive s)) (observation_budget p q s R A hz.andE₁.andE₁)
+    (GaussianNamedRateTransport.observation_error inverseF inverseF gammaF gammaF (inverseData z R B) (inverseData w R D)
+      (gammaData z R B A) (gammaData w R D A) (L*L*one) (K*K*M) p q pos
+      (GaussianNamedInverseRate.inverse_rate GaussianGammaC7Name.nameF GaussianGammaC7Name.nameF inverseF inverseF
+        (GaussianGammaC7Name.data z R B) (GaussianGammaC7Name.data w R D) (inverseData z R B) (inverseData w R D) L K one M
+        (.andI hK (.andI hM (.andI (.andI (GaussianGammaC7Name.name_regular z R B zr.andE₁) (GaussianGammaC7Name.name_regular w R D wr.andE₁))
+          (.andI (.andI (inverse_regular z R B zr.andE₁) (inverse_regular w R D wr.andE₁))
+            (.andI (.andI (inverse_disk z R B one A zr) (inverse_disk w R D one A wr))
+              (.andI (.andI (inverse_product z R B one A zr) (inverse_product w R D one A wr))
+                (original_C7_mixed_rate (inverseClock s R A) z w R B D zr.andE₁ wr.andE₁ hd))))))))
+      (original_gamma_inverse z R B one A zr).andE₂ (original_gamma_inverse w R D one A wr).andE₂)
 
 theorem original_gamma_mixed_half_plane_input_continuity_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 9

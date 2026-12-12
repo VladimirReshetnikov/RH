@@ -55,41 +55,34 @@ ipra_subst monicOrbit [subst_weighted,subst_monicValues,ConciseIPRA.PTm.subst_su
 /-- The expanded finite sum at shift zero is the already verified original
 monic action on the constant vector. -/
 theorem monic_orbit_zero_cell (F m c x r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
-    cell (monicOrbit F m c x zero) r zero ≐ monicAction F m c x r := by
+    cell (monicOrbit F m c x zero) r zero ≐ monicAction F m c x r :=
   let A := orbitTable F m c x (succ m) zero
   let W := monicValues F m x
   let C := column W (succ m)
   let X := scalarData A C r zero
-  have head : Γ ⊢[PRAAx] inst2 scalarBody zero X ≐ entry (orbit F m c x m) r := by
-    have j : Γ ⊢[PRAAx] zero+slot (succ m) zero ≐ m := by
-      unfold slot
-      exact (zero_add _).eqTrans ((succ_monus_succ m zero).eqTrans (monus_zero m))
-    exact (weighted_term_at F m c x (succ m) zero W r zero hr (zero_lt_succ m)).eqTrans
-      ((qmul_congr (orbit_index_congr F m c x r j) (monic_head F m x)).eqTrans
-        (GaussianReciprocalHorner.qmul_one_right _ (orbit_canonical F m c x m r hr)))
-  have tail : Γ ⊢[PRAAx] sum (shiftBody scalarBody) m X ≐ sum lowerBody m (productData F x m c r) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let r' := Syn.shift r
-    let W' := monicValues F' m' x'
-    let k : PTm (n+1) := var 0
-    have hk : Δ ⊢[PRAAx] lt k m' := Prf.hyp0
-    have hj : Δ ⊢[PRAAx] zero+slot (succ m') (succ k) ≐ slot m' k := by
-      unfold slot
-      exact (zero_add _).eqTrans (succ_monus_succ m' (succ k))
-    have e := (weighted_term_at (Γ := Δ) F' m' c' x' (succ m') zero W' r' (succ k)
-      (Order.shift_lt hr).wk (Order.succ_le_succ hk)).eqTrans
-      ((qmul_congr (orbit_index_congr F' m' c' x' r' hj) (monic_tail F' m' x' k hk)).eqTrans
-        (lower_body_at F' x' m' c' r' k).eqSymm)
-    simpa only [Δ,A,W,C,X,F',m',c',x',r',W',k,Syn.shift,subst_scalarData,subst_productData,
-      subst_column,subst_monicValues,subst_orbitTable,inst2_shiftBody,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
-  exact (weighted_cell F m c x (succ m) zero W r hr).eqTrans
-    ((sum_shift_first scalarBody m X).eqTrans (qadd_congr head tail))
+  (weighted_cell F m c x (succ m) zero W r hr).eqTrans
+    ((sum_shift_first scalarBody m X).eqTrans (qadd_congr
+      ((weighted_term_at F m c x (succ m) zero W r zero hr (zero_lt_succ m)).eqTrans
+        ((qmul_congr (orbit_index_congr F m c x r (show Γ ⊢[PRAAx] zero+slot (succ m) zero ≐ m from
+            (zero_add _).eqTrans ((succ_monus_succ m zero).eqTrans (monus_zero m)))) (monic_head F m x)).eqTrans
+          (GaussianReciprocalHorner.qmul_one_right _ (orbit_canonical F m c x m r hr))))
+      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI (by
+        let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+        let F' := Syn.shift F
+        let m' := Syn.shift m
+        let c' := Syn.shift c
+        let x' := Syn.shift x
+        let r' := Syn.shift r
+        let W' := monicValues F' m' x'
+        let k : PTm (n+1) := var 0
+        simpa only [Δ,A,W,C,X,F',m',c',x',r',W',k,Syn.shift,subst_scalarData,subst_productData,
+          subst_column,subst_monicValues,subst_orbitTable,inst2_shiftBody,
+          ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
+          (weighted_term_at (Γ := Δ) F' m' c' x' (succ m') zero W' r' (succ k)
+            (Order.shift_lt hr).wk (Order.succ_le_succ (Prf.hyp0 : Δ ⊢[PRAAx] lt k m'))).eqTrans
+            ((qmul_congr (orbit_index_congr F' m' c' x' r' (show Δ ⊢[PRAAx] zero+slot (succ m') (succ k) ≐ slot m' k from
+                (zero_add _).eqTrans (succ_monus_succ m' (succ k))))
+              (monic_tail F' m' x' k Prf.hyp0)).eqTrans (lower_body_at F' x' m' c' r' k).eqSymm)))))))
 
 private def vanish (F m c x j : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶
@@ -105,29 +98,24 @@ private theorem vanish_formula (F m c x j : PTm n) : formula (vanishSyntax F m c
 
 private theorem vanish_at (F m c x j r : PTm n)
     (h : Γ ⊢[PRAAx] vanish F m c x j) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
-    cell (monicOrbit F m c x j) r zero ≐ qzero := by
-  have gate : Γ ⊢[PRAAx] lt r m ⟶ cell (monicOrbit F m c x j) r zero ≐ qzero := by
+    cell (monicOrbit F m c x j) r zero ≐ qzero :=
+  .impE (show Γ ⊢[PRAAx] lt r m ⟶ cell (monicOrbit F m c x j) r zero ≐ qzero by
     simpa only [vanish,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_cell,subst_monicOrbit,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,ConciseIPRA.PTm.subst_zero,subst_qzero] using h.allE r
-  exact .impE gate hr
+      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,ConciseIPRA.PTm.subst_zero,subst_qzero] using h.allE r) hr
 
 private theorem vanish_step (F m c x j r : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hF : Γ ⊢[PRAAx] rowShape F m c)
     (hr : Γ ⊢[PRAAx] lt r m) (h : Γ ⊢[PRAAx] vanish F m c x j) : Γ ⊢[PRAAx]
-    cell (monicOrbit F m c x (succ j)) r zero ≐ qzero := by
-  let T := scalarCompanion (monicValues F m x) m
-  let W := monicOrbit F m c x j
-  have zeroDot : Γ ⊢[PRAAx] scalarDot T W m r zero ≐ qzero := by
-    apply sum_zero_of_terms
+    cell (monicOrbit F m c x (succ j)) r zero ≐ qzero :=
+  (weighted_succ F m c x (succ m) j (monicValues F m x) r hm hF hr).eqTrans (sum_zero_of_terms _ _ _ (by
     ipra_enter [hin] with [hs := h] using [subst_vanish]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e := vanish_at (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
-      (Syn.shift j) (var 0) hs Prf.hyp0
     let W' := monicOrbit (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (Syn.shift j)
-    simpa only [Δ,W,W',subst_monicOrbit,Syn.shift,subst_scalarData,ConciseIPRA.PTm.subst_zero,subst_qzero] using
-      (scalar_body_at (Γ := Δ) (Syn.shift T) W' (Syn.shift r) zero (var 0)).eqTrans
-        ((qmul_congr (.eqRefl _) e).eqTrans (qmul_zero_right _))
-  exact (weighted_succ F m c x (succ m) j (monicValues F m x) r hm hF hr).eqTrans zeroDot
+    let C' := scalarCompanion (monicValues (Syn.shift F) (Syn.shift m) (Syn.shift x)) (Syn.shift m)
+    simpa only [Δ,W',C',monicOrbit,Syn.shift,subst_scalarData,ConciseIPRA.PTm.subst_zero,subst_qzero] using
+      (scalar_body_at (Γ := Δ) C' W' (Syn.shift r) zero (var 0)).eqTrans
+        ((qmul_congr (.eqRefl _) (vanish_at (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
+          (Syn.shift j) (var 0) hs Prf.hyp0)).eqTrans (qmul_zero_right _))))
 
 private theorem vanish_all (F m c x j : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hF : Γ ⊢[PRAAx] rowShape F m c) :
@@ -149,15 +137,10 @@ private theorem vanish_all (F m c x j : PTm n)
       let E := lt (var 0) (Syn.shift (Syn.shift m)) :: Δ.map Fm.shift
       have ih : E ⊢[PRAAx] vanish (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift m))
           (Syn.shift (Syn.shift c)) (Syn.shift (Syn.shift x)) (var 1) := by
-        have h : Δ ⊢[PRAAx] IH := Prf.hyp0
-        simpa only [E,IH,Fm.shift,subst_vanish,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using h.shift.wk
-      have mm : E ⊢[PRAAx] le one (Syn.shift (Syn.shift m)) := by
-        have mh : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using hm.shift.wk
-        simpa [E,Fm.shift,Syn.shift] using mh.shift.wk
+        simpa only [E,Δ,IH,Fm.shift,subst_vanish,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using (Prf.hyp0 : Δ ⊢[PRAAx] IH).shift.wk
+      have mm : E ⊢[PRAAx] le one (Syn.shift (Syn.shift m)) := by simpa [E,Δ,Fm.shift,Syn.shift] using hm.shift.wk.shift.wk
       have ff : E ⊢[PRAAx] rowShape (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift c)) := by
-        have fh : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-          simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
-        simpa only [E,Fm.shift,Syn.shift,subst_rowShape] using fh.shift.wk
+        simpa only [E,Δ,Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk.shift.wk
       simpa only [E,Δ,IH,Syn.shift,subst_cell,subst_monicOrbit,subst_qzero,
         ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Fin.succ_zero_eq_one] using
         vanish_step (Γ := E) _ _ _ _ (var 1) (var 0) mm ff Prf.hyp0 ih
@@ -212,13 +195,12 @@ theorem monic_matrix_annihilates (F m c x W r : PTm n)
   apply sum_zero_of_terms
   ipra_enter [hin] with [mm := hm, ff := hF] using [subst_rowShape]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have e := monic_matrix_zero (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
-    (Syn.shift r) (var 0) mm ff (Order.shift_lt hr).wk Prf.hyp0
   simpa only [Δ,Syn.shift,subst_scalarData,subst_monicMatrix,subst_column,
     ConciseIPRA.PTm.subst_zero,subst_qzero] using
     (scalar_body_at (Γ := Δ) (monicMatrix (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x))
       (column (Syn.shift W) (Syn.shift m)) (Syn.shift r) zero (var 0)).eqTrans
-      ((qmul_congr e (.eqRefl _)).eqTrans (qmul_zero_left _))
+      ((qmul_congr (monic_matrix_zero (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
+        (Syn.shift r) (var 0) mm ff (Order.shift_lt hr).wk Prf.hyp0) (.eqRefl _)).eqTrans (qmul_zero_left _))
 
 theorem actual_monic_matrix_annihilates_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (le one (var 1) ⟶ rowShape (var 0) (var 1) (var 2) ⟶ lt (var 5) (var 1) ⟶
