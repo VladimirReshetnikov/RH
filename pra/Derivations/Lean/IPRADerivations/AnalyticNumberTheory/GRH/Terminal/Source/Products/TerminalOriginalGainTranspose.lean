@@ -17,22 +17,22 @@ open TerminalPrimeGainTranspose (placeFirst row_sum exchange)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def gainData (s : SourceData) (p y : PTm n) :=
+def gainData (s : SourceData) (p y : PTm n) :=
   data (scalarAt s.twist y) p (scalarAt s.conductor y) (scalarAt s.places y)
     (scalarAt s.near y) (scalarAt s.far y) (scalarAt s.base y)
 
-private def aData (s : SourceData) (p y : PTm n) :=
+def aData (s : SourceData) (p y : PTm n) :=
   pairT (gainData s p y) (pairT (scalarAt s.modulus y) (scalarAt s.near y*scalarAt s.base y))
 
-private def aParameters (s : SourceData) : PTm 2 := aData s (var 0) (var 1)
-private def totalParameters (s : SourceData) : PTm 2 := gainData s (var 0) (var 1)
+def aParameters (s : SourceData) : PTm 2 := aData s (var 0) (var 1)
+def totalParameters (s : SourceData) : PTm 2 := gainData s (var 0) (var 1)
 
-private theorem a_at (s : SourceData) (p y : PTm n) :
+theorem a_at (s : SourceData) (p y : PTm n) :
     inst2 (aParameters s) p y = aData s p y := by
   simp only [aParameters,aData,gainData,inst2,subst_pairT,subst_data,subst_scalarAt,
     PTm.subst_mul,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
 
-private theorem total_at (s : SourceData) (p y : PTm n) :
+theorem total_at (s : SourceData) (p y : PTm n) :
     inst2 (totalParameters s) p y = gainData s p y := by
   simp only [totalParameters,gainData,inst2,subst_data,subst_scalarAt,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]

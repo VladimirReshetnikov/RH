@@ -142,7 +142,7 @@ private theorem subst_unitMask {m : ℕ} (σ : Fin n → PTm m) (Q τ : PTm n) :
   simp only [unitMask,subst_eqb,subst_gcd,PTm.subst_succ,PTm.subst_zero,one]
 ipra_subst classOneMask [rem,subst_ap2]
 
-private theorem a_body_at (d p q Q places x N b τ : PTm n) :
+theorem a_body_at (d p q Q places x N b τ : PTm n) :
     Γ ⊢[PRAAx] inst2 aBody τ (pairT (data d p Q places x N b) (pairT q (x*b))) ≐
       unitMask Q τ*classOneMask q τ*localSum N (data d p Q places x N b) (x*b) τ := by
   simp only [inst2,aBody,PTm.subst_mul,subst_unitMask,subst_classOneMask,subst_localSum,subst_fstT,subst_sndT,
@@ -165,7 +165,7 @@ private theorem a_body_at (d p q Q places x N b τ : PTm n) :
       localSum (var 3) (var 4) (var 5) (var 1) : PTm 6)
     with [QRead,.eqRefl τ,qRead,NRead,zRead,yRead] using [subst_unitMask,subst_classOneMask,subst_localSum]
 
-private theorem total_body_at (d p Q places x N b τ : PTm n) :
+theorem total_body_at (d p Q places x N b τ : PTm n) :
     Γ ⊢[PRAAx] inst2 totalBody τ (data d p Q places x N b) ≐
       unitMask Q τ*localSum N (data d p Q places x N b)
         (PrimeRemainderPlaceWeights.placeWeight (selected places τ) x N b) τ := by
