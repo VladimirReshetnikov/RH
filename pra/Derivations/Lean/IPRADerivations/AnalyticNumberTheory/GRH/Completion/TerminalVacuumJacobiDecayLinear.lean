@@ -19,8 +19,8 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distanc
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
-open GaussianRationalRoundedPower (distance_mul_left)
+open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qone)
 open MetricTactics (bounded_difference_same)
 
@@ -58,12 +58,14 @@ theorem increasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small :
   distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (one_mul _)
     (increasing_step_weighted p a h b two one hb small (le_refl one) (observation_bound p a b hb))
 
-/-- Reversing a small radial increment changes the sign of the
-linear term and preserves a uniform quadratic remainder. -/
-theorem decreasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le h b) :
+/-- Reversing the step keeps the smaller-time sample's radius in
+the quadratic term. -/
+theorem decreasing_step_weighted (p a h b R S : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le h b)
+    (hS : Γ ⊢[PRAAx] le one S) (weight : Γ ⊢[PRAAx] bounded (observation a b p) R S) :
     Γ ⊢[PRAAx] distanceBounded (observation a b p)
       (qmul (observation (a+h) b p) (qsub qone (decayPoint h b)))
-      (num 6*(h*h)*unit p+num 28*(b*b)) ((b*b)*unit p) := by
+      (R*(num 3*(h*h)*unit p+num 4*(b*b))+S*(num 20*(b*b))) (S*((b*b)*unit p)) := by
   let D := b*b
   let U := unit p
   let X := observation a b p
@@ -75,22 +77,33 @@ theorem decreasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small :
   have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hb hb
   have hU := unit_positive (Γ := Γ) p
   have hDU := Common.one_le_mul _ _ hD hU
+  have hSDU := Common.one_le_mul _ _ hS hDU
   have sBound := decay_point_bounded h b hb
   have sUnit := GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hb (le_refl one)
     (le_congr (Common.mul_one_right h).eqSymm (one_mul b).eqSymm small) sBound
   have oneBound := GaussianRationalReciprocal.qone_bounded (Γ := Γ)
   have gBound := bounded_difference_same (le_refl one) oneBound sUnit
   have drift := distance_congr (qmul_commutative G Y) (qmul_commutative G L) (.eqRefl _) (.eqRefl _)
-    (GaussianRationalRoundedPower.distance_mul_left_one hDU gBound (increasing_step p a h b hb small))
+    (distance_mul_left_one hSDU gBound (increasing_step_weighted p a h b R S hb small hS weight))
   have square := bounded_product _ _ _ _ _ _ hb hb sBound sBound
-  have moment := bounded_product_one_left hD (observation_bound p a b hb) square
-  have localBound : Γ ⊢[PRAAx] distanceBounded X W (two*(h*h)) D :=
+  have moment := bounded_product _ _ _ _ _ _ hS hD weight square
+  have localBound : Γ ⊢[PRAAx] distanceBounded X W (R*(h*h)) (S*D) :=
     bound_congr (by unfold W L G; ipra_gauss_eq) (.eqRefl _) (.eqRefl _) moment
-  have raised := distance_radius_scale hD hU localBound
+  have raised := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (mul_assoc S D U) (distance_radius_scale (Common.one_le_mul _ _ hS hD) hU localBound)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hDU raised (distance_symmetric _ _ _ _ hDU drift))
+    (distance_triangle_same _ _ _ _ _ _ hSDU raised (distance_symmetric _ _ _ _ hSDU drift))
+
+/-- The unit-denominator bound follows from the uniform Gaussian cap. -/
+theorem decreasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le h b) :
+    Γ ⊢[PRAAx] distanceBounded (observation a b p)
+      (qmul (observation (a+h) b p) (qsub qone (decayPoint h b)))
+      (num 6*(h*h)*unit p+num 28*(b*b)) ((b*b)*unit p) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (one_mul _)
+    (decreasing_step_weighted p a h b two one hb small (le_refl one) (observation_bound p a b hb))
 
 #print axioms increasing_step_weighted
+#print axioms decreasing_step_weighted
 #print axioms increasing_step
 #print axioms decreasing_step
 
