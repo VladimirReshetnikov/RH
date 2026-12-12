@@ -18,7 +18,6 @@ open AgreementChainModel (modelCap modelRadius)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianRationalExponentialTail (last_successor)
-open RHContourContinuation (L)
 open RHContourMellinTaylor (order radius)
 open RHContourShiftContinuation (degree seedPrecision)
 open RHContourSweepBudget (turns)
@@ -76,7 +75,7 @@ theorem quadratic (M l m e : PTm n) (hr : Γ ⊢[PRAAx] le (radius M l) (unit e)
     using [order,GaussianRationalExponentialTail.cutoff,ExponentialTail.Nt,u]
 
 def level (w : Window n) (B : PTm n) :=
-  height (B+modelCap w.Ru w.Rt one w.S w.Bc (L w)) (binaryLength (modelRadius w.Ru w.Rt w.S w.Bc))
+  height (B+modelCap w.Ru w.Rt one w.S w.Bc B) (binaryLength (modelRadius w.Ru w.Rt w.S w.Bc))
     (succ (T w)) (RHContourSweepExit.bits w.D)
 
 def floor (M A t : PTm n) := unit (two*margin M A (num 9*turns (succ t)))
@@ -92,13 +91,13 @@ theorem pays (w : Window n) (B M A l m : PTm n)
   let e := level w B
   let P := scale w B
   have hg := RetainedReportRadiusBudget.binary_length_ge_of_unit _ _ (le_trans hc
-    (le_add_right B (modelCap w.Ru w.Rt one w.S w.Bc (L w))))
+    (le_add_right B (modelCap w.Ru w.Rt one w.S w.Bc B)))
   have he : Γ ⊢[PRAAx] le (two*margin M A Z) e := by
     unfold e level height
     exact le_trans hg (by ipra_le!)
   have h : Γ ⊢[PRAAx] le (charge M A*P) (unit e) :=
     absorb M A Z (seedPrecision w B) e he
-      (RHContourShiftOrder.precision w.Ru w.Rt w.S w.Bc (L w) B (T w) w.D)
+      (RHContourShiftOrder.precision w.Ru w.Rt w.S w.Bc B B (T w) w.D)
   refine quadratic M l m e (le_trans ?_ h) (le_trans hm (le_trans ?_ h))
   · have pos : Γ ⊢[PRAAx] le one P := le_add_left _ _
     ipra_le! with [mul_le_mul_left M hl,mul_le_mul_left M pos] using [radius,charge]

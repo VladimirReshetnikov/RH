@@ -65,6 +65,7 @@ def plan : Plan n :=
 
 def window := (r.plan N y).model zero
 def polynomial := table r.g (r.window N y) r.size r.x r.p r.B
+def regular := RHContourShiftContinuation.regular (r.window N y) (r.plan N y).B
 def covers := OrdinaryInvolutionMellinTable.covers r.g (r.window N y) r.size r.x r.p r.B
 def samples := OrdinaryInvolutionMellinTable.samples r.g (r.window N y) r.size r.x r.p r.B
 
@@ -103,13 +104,14 @@ theorem geometry (hN : Γ ⊢[PRAAx] le (num 100) N) :
       (OrdinaryInvolutionBaseClear.clear c r.K r.κ zero hT h8 a.late)
 
 theorem upper (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (poly : Γ ⊢[PRAAx] r.regular N y)
     (h : Γ ⊢[PRAAx] r.covers N y) (s : Γ ⊢[PRAAx] r.samples N y) :
     let a := r.plan N y
     Γ ⊢[PRAAx] analytic (a.model (r.polynomial N y)) a.B := by
   intro a
   let w := r.window N y
   ipra_rcases r.geometry N y hN as ⟨hE,hES,hC,left,hX,hU,_⟩
-  exact estimates r.g w r.size r.x r.p r.B hE hES hC left hX hU (natural_inverse _) h s
+  exact estimates r.g w r.size r.x r.p r.B hE hES hC left hX hU (natural_inverse _) poly h s
 
 theorem high_cut_of_analytic (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (h : Γ ⊢[PRAAx] analytic ((r.plan N y).model (r.polynomial N y)) (r.plan N y).B) :
@@ -120,15 +122,17 @@ theorem high_cut_of_analytic (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PR
     hN hy a.length_paid a.late (table_length r.g (r.window N y) r.size r.x r.p r.B) h
 
 theorem high_cut (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (poly : Γ ⊢[PRAAx] r.regular N y)
     (h : Γ ⊢[PRAAx] r.covers N y) (s : Γ ⊢[PRAAx] r.samples N y) :
     HighStageCut Γ N y one (reportSplitStage one (reportJT one y) (r.plan N y).L)
       (num 15) (gapDenominator (reportLT N)) := by
-  exact r.high_cut_of_analytic N y hN hy (r.upper N y hN h s)
+  exact r.high_cut_of_analytic N y hN hy (r.upper N y hN poly h s)
 
 end Rule
 
 structure Inputs (y : PTm 1) where
   rule : Rule 1
+  regular : unitContext ⊢[PRAAx] rule.regular cutoff y
   covers : unitContext ⊢[PRAAx] rule.covers cutoff y
   samples : unitContext ⊢[PRAAx] rule.samples cutoff y
 
@@ -149,8 +153,8 @@ theorem rh_of_analytic (a b : Rule 1)
 theorem rh_of_mellin_estimates (a : Inputs cutoff) (b : Inputs (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
   have hn : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
-  exact rh_of_analytic a.rule b.rule (a.rule.upper _ _ hn a.covers a.samples)
-    (b.rule.upper _ _ hn b.covers b.samples)
+  exact rh_of_analytic a.rule b.rule (a.rule.upper _ _ hn a.regular a.covers a.samples)
+    (b.rule.upper _ _ hn b.regular b.covers b.samples)
 
 #print axioms Rule.geometry
 #print axioms Rule.upper

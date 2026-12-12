@@ -78,7 +78,7 @@ structure Inputs (y : PTm 1) where
 
 def Inputs.vertex {y : PTm 1} (a : Inputs y) : OrdinaryInvolutionVertexEndpoint.Inputs y :=
   let hn : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
-  ⟨(a.s.request cutoff y).rule,
+  ⟨(a.s.request cutoff y).rule, a.s.regular cutoff y,
     a.s.on_contour cutoff y a.G hn a.realK a.realκ a.start a.refinement a.disks,
     a.s.on_vertices cutoff y hn a.realK a.realκ⟩
 

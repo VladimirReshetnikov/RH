@@ -39,7 +39,7 @@ open RHContourWindow (Window)
 
 theorem precision_eq (w : Window n) (B : PTm n) :
     seedPrecision w B =
-      RHContourShiftOrder.digits w.Ru w.Rt w.S w.Bc (RHContourContinuation.L w) B
+      RHContourShiftOrder.digits w.Ru w.Rt w.S w.Bc B B
         (RHContourShiftContinuation.degree w B + (one+one)) (T w) w.D := rfl
 
 namespace Plan
@@ -52,7 +52,7 @@ def frame : Chart n := ⟨p.J,p.width,zero,zero⟩
 def reserve := lengthFloor p.N p.y+p.frame.r.split+p.R
 def k :=
   let w := window p.frame p.K p.κ zero
-  stage (slope modulus p.frame.d p.J) w.S w.Bc (RHContourContinuation.L w) p.B (T w) w.D p.reserve
+  stage (slope modulus p.frame.d p.J) w.S w.Bc p.B p.B (T w) w.D p.reserve
 def L := unit p.k
 def chart : Chart n := ⟨p.J,p.width,p.L,p.k⟩
 def model (Pw : PTm n) := window p.chart p.K p.κ Pw
@@ -60,12 +60,12 @@ def digits := seedPrecision (p.model zero) p.B
 
 theorem paid : Γ ⊢[PRAAx] le (succ p.reserve*succ p.digits) p.k := by
   let w := window p.frame p.K p.κ zero
-  have h := both_lists (Γ := Γ) modulus p.frame.d p.J w.S w.Bc (RHContourContinuation.L w) p.B
+  have h := both_lists (Γ := Γ) modulus p.frame.d p.J w.S w.Bc p.B p.B
     (T w) w.D p.reserve (by ipra_le! using [modulus])
   simpa only [digits,precision_eq,RHContourShiftContinuation.degree,model,w,window,
     OrdinaryInvolutionCompactEndpoint.window,OrdinaryInvolutionTubeEndpoint.model,
     RHContourTubeContradiction.window,Window.Bc,Window.D,Window.Mw,Window.R,Window.rb,
-    Window.r0,RHContourContinuation.L,T,OrdinaryInvolutionCompactEndpoint.total,
+    Window.r0,T,OrdinaryInvolutionCompactEndpoint.total,
     OrdinaryInvolutionCompactEndpoint.reserve,OrdinaryInvolutionSingleCover.budget,
     Chart.Ru,Chart.Rt,Chart.d,Chart.r,chart,frame,L,k] using h
 

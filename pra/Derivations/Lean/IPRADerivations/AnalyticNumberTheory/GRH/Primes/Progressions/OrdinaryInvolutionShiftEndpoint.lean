@@ -44,7 +44,7 @@ open RHContourContinuation (P)
 open RHContourControl (caps)
 open RHContourPrincipalCut (subst_crossingCount)
 open RHContourSeed (seed)
-open RHContourShiftContinuation (degree sized seedPrecision estimates nodes_of_separated)
+open RHContourShiftContinuation (degree sized seedPrecision regular estimates nodes_of_separated)
 open RHContourShiftedSeed (rightCentre)
 open RHContourTowerContext (context count_in_context)
 open RHContourTubeContradiction (of_continuation)
@@ -60,7 +60,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def analytic (w : Window n) (B : PTm n) :=
   let table := P (sized w B)
   let right := rightCentre w.J w.S
-  caps w.J w.S w.X w.U table w.S B ⋏
+  regular w B ⋏ caps w.J w.S w.X w.U table w.S B ⋏
     centreCap table right one (two*w.S) B one ⋏
     seed table w.K w.rb w.κ w.f w.r0 w.Ru w.Rt right w.S (seedPrecision w B)
 
@@ -92,11 +92,13 @@ theorem contradiction (c : Chart n) (K κ Pw B : PTm n)
   have countU := le_trans p (count_le_append_right c.J w.S w.X w.U (untwistedRoots modulus c.J c.k) _)
   have gu := covered c m hT hL late
   have gt := selected_separation c (reserve c m) W hT short' late ok
+  unfold analytic at given
+  ipra_rcases given as ⟨poly,upper,right⟩
   have ready : Γ ⊢[PRAAx] estimates w B :=
-    .andI given.andE₁ (.andI (clear c K κ Pw hT hL late) given.andE₂)
+    .andI upper (.andI (clear c K κ Pw hT hL late) right)
   exact of_continuation c.J c.T M W c.Ru c.Rt K κ (naturalPoint (succ (count modulus))) Pw
     (degree w B) hT hW gu none.andE₂ gt (natural_inverse _) (natural_lower _) table
-    (fun hs hx hu hh iu it gap => nodes_of_separated w B hs hx hu hh iu it gap ready)
+    (fun hs hx hu hh iu it gap => nodes_of_separated w B hs hx hu hh iu it gap poly ready)
     countU none.andE₁
 
 structure Inputs (y : PTm 1) where

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionQueryChoice
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionRealSchedule
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourPolyCap
 
 /-! Choose the unweighted cap first, the final real precision next
 and the kernel clock last. The optional increments allow extra mesh
@@ -20,6 +21,42 @@ open RationalGaussianEmbedding (axis)
 open RHContourMellinSlacks (slacks)
 open RHContourQueryWeights (radius)
 open RHContourRealShares (shares)
+open RHContourRowBound (size big)
+
+open GaussianRationalMetric (bounded)
+
+def priorCost (N y U V : PTm 1) :=
+  let w := (OrdinaryInvolutionQueryChoice.frame N y zero zero).initial
+  RHContourPolyCap.cap w.J w.H w.rb w.f w.r0 U V
+
+private theorem regular_at {Γ : List (Fm PTm 1)} (w : RHContourWindow.Window 1) (U V B : PTm 1)
+    (hK : Γ ⊢[PRAAx] bounded w.K U one) (hκ : Γ ⊢[PRAAx] bounded w.κ V one)
+    (room : Γ ⊢[PRAAx] le (RHContourPolyCap.cap w.J w.H w.rb w.f w.r0 U V) B) :
+    Γ ⊢[PRAAx] RHContourShiftContinuation.regular w (OrdinaryInvolutionMellinTable.limit w B) := by
+  have step : Γ ⊢[PRAAx] le B (OrdinaryInvolutionMellinTable.limit w B) :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left B
+      (RHContourWindowWeight.cost_positive w.J w.H w.f w.r0))
+  exact AgreementChainModel.disk_cap_mono _ _ _ _ _ _ _ (le_refl _) (le_refl _)
+    (mul_le_mul_right _ (le_trans room step)) (RHContourPolyCap.bound w.J w.H
+      w.K w.rb w.κ w.f w.r0 U V hK hκ)
+
+private theorem prior_eq (r : Request) (U V : PTm 1) :
+    let w := r.rule.window r.N r.y
+    priorCost r.N r.y U V = RHContourPolyCap.cap w.J w.H w.rb w.f w.r0 U V := by
+  simp only [priorCost,OrdinaryInvolutionQueryChoice.frame,Request.initial,Request.frame,
+    Request.rule,OrdinaryInvolutionMellinEndpoint.Rule.window,OrdinaryInvolutionMellinEndpoint.Rule.plan,
+    OrdinaryInvolutionSchedule.Plan.model,OrdinaryInvolutionSchedule.Plan.frame,
+    OrdinaryInvolutionSchedule.Plan.chart,OrdinaryInvolutionSchedule.Plan.J,
+    OrdinaryInvolutionSchedule.Plan.width,OrdinaryInvolutionFixedScale.window,
+    OrdinaryInvolutionCompactEndpoint.window,OrdinaryInvolutionTubeEndpoint.model,
+    RHContourTubeContradiction.window,RHContourWindow.Window.rb,RHContourWindow.Window.r0]
+
+theorem regular_of_bounds {Γ : List (Fm PTm 1)} (r : Request) (U V : PTm 1)
+    (hK : Γ ⊢[PRAAx] bounded r.K U one) (hκ : Γ ⊢[PRAAx] bounded r.κ V one)
+    (room : Γ ⊢[PRAAx] le (priorCost r.N r.y U V) r.B) :
+    Γ ⊢[PRAAx] r.rule.regular r.N r.y := by
+  rw [prior_eq r U V] at room
+  exact regular_at (r.rule.window r.N r.y) U V r.B hK hκ room
 
 structure Parameters where
   K : PTm 1
@@ -36,7 +73,9 @@ namespace Parameters
 
 variable {Γ : List (Fm PTm 1)} (s : Parameters) (N y : PTm 1)
 
-def B := floor N y s.K s.κ + (two*(one+s.A)+one)
+def polyCost := priorCost N y (size s.K) (size s.κ)
+
+def B := floor N y s.K s.κ + (two*(one+s.A)+one+s.polyCost N y)
 def base := choice N y s.K s.κ (s.B N y) s.meshExtra zero
 
 def P :=
@@ -65,11 +104,16 @@ theorem budget :
   rw [hc]
   ipra_split!
   · exact le_add_right _ _
-  · exact le_add_left _ _
+  · exact le_trans (le_add_right _ _) (le_add_left _ _)
   · exact le_trans (le_add_right _ _) (le_add_right _ _)
   · exact le_trans (le_add_left _ _) (le_trans (le_add_right _ _) (le_add_right _ _))
   · exact le_trans (le_add_left _ _) (le_add_right _ _)
   · exact le_trans (le_add_left _ _) (le_add_right _ _)
+
+theorem regular :
+    Γ ⊢[PRAAx] (s.request N y).rule.regular N y :=
+  regular_of_bounds (s.request N y) (size s.K) (size s.κ) (big _) (big _)
+    (le_trans (le_add_left _ _) (le_add_left _ _))
 
 def test (g : Grid) (G : PTm 3) :=
   (s.request N y).diskTest s.W s.D s.c (s.P N y) g G s.A
@@ -91,6 +135,7 @@ end Parameters
 
 #print axioms Parameters.barrier
 #print axioms Parameters.budget
+#print axioms Parameters.regular
 #print axioms Parameters.cover
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionRealChoice

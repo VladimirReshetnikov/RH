@@ -17,7 +17,6 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open ModelGermPole (unit_succ)
 open RetainedReportRadiusBudget (binary_length_le_of_unit)
-open RHContourContinuation (L)
 open RHContourDiskVariation (rate)
 open RHContourSeedTransfer (resolution)
 open RHContourShiftContinuation (seedPrecision)
@@ -50,7 +49,7 @@ private theorem bound (F A M p : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
     512*sl (mul_le_mul_left (F*unit p) hl)+472*sl (zero_le (F*U*unit p))
 
 def mesh (w : Window n) (B : PTm n) :=
-  resolution w.S B w.Ru w.Rt w.Bc (L w) (seedPrecision w B)
+  resolution w.S B w.Ru w.Rt w.Bc B (seedPrecision w B)
 
 theorem large (w : Window n) (B : PTm n) (hS : Γ ⊢[PRAAx] le one w.S) :
     Γ ⊢[PRAAx] le two (mesh w B) := by
@@ -59,7 +58,7 @@ theorem large (w : Window n) (B : PTm n) (hS : Γ ⊢[PRAAx] le one w.S) :
 
 theorem bit_length (w : Window n) (B : PTm n) (hS : Γ ⊢[PRAAx] le one w.S) :
     Γ ⊢[PRAAx] le (binaryLength (mesh w B)) (binaryLength w.S+scale w B+num 9) := by
-  have h := binary_length_le_of_unit _ _ (bound w.S B (modelCap w.Ru w.Rt one w.S w.Bc (L w))
+  have h := binary_length_le_of_unit _ _ (bound w.S B (modelCap w.Ru w.Rt one w.S w.Bc B)
     (seedPrecision w B) hS)
   exact le_trans h (by ipra_le! using [scale,level,RHContourSweepOrder.height])
 
