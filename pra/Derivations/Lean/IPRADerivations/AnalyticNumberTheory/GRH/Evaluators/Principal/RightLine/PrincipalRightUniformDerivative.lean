@@ -128,6 +128,43 @@ private theorem model_value (q J k z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
   exact (dilation_evaluation C N (quarterScale J) w (source_length q J k)).eqTrans
     (evaluate_congr (.eqRefl _) read)
 
+/-- Allow either orientation of a mesh segment. The argument of the derivative
+is always the first point, and the inverse step is supplied explicitly. -/
+theorem scheduled_derivative_error_at_step (q J k z w t u S : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S)
+    (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 8))
+    (hw : Γ ⊢[PRAAx] bounded w (innerNumerator J) (num 8))
+    (cz : Γ ⊢[PRAAx] canonical z) (cw : Γ ⊢[PRAAx] canonical w)
+    (step : Γ ⊢[PRAAx] qsub w z ≐ t) (ht : Γ ⊢[PRAAx] bounded t one S)
+    (hu : Γ ⊢[PRAAx] qmul u t ≐ GaussianRationalReciprocal.qone) :
+    let C := source q J k
+    let R := outerNumerator J
+    Γ ⊢[PRAAx] distanceBounded (qmul u (qsub (evaluate C w) (evaluate C z)))
+      (GaussianRationalHornerDerivative.evaluate C z) (derivativeCap q J*R) S := by
+  intro C R
+  let E := quarterTable q J k
+  let ir := inverse R (num 8)
+  let a := ratio R (num 8) z
+  let b := ratio R (num 8) w
+  let v := dividedValue E a b
+  have inv := inverse_unit (Γ := Γ) R (num 8) (Common.one_le_succ (num 7)) (eight_le_outer J)
+  have delta := (multiplication_difference ir w z).eqTrans (qmul_congr (.eqRefl _) step)
+  have gap : Γ ⊢[PRAAx] distanceBounded b a one S :=
+    bound_congr delta.eqSymm (by ipra_ring) (by ipra_ring)
+      (bounded_product _ _ _ _ _ _ (le_refl one) hS inv ht)
+  have slope := divided_derivative_bound E a b (innerNumerator J) (sourceCoefficientCap q J) one S
+    (source_coefficients_bounded q J k hq) (model_query J z hz) (model_query J w hw) hS gap
+  have diff := (qsub_congr (model_value q J k w cw).eqSymm (model_value q J k z cz).eqSymm).eqTrans
+    ((value_increment E a b).eqTrans (qmul_congr delta (.eqRefl _)))
+  have group : Γ ⊢[PRAAx] qmul (qmul ir t) v ≐ qmul t (qmul ir v) :=
+    (qmul_congr (qmul_commutative ir t) (.eqRefl _)).eqTrans (qmul_associative t ir v)
+  have read := (qmul_congr (.eqRefl u) (diff.eqTrans group)).eqTrans
+    (qmul_roundtrip _ _ _ hu (qmul_canonical _ _))
+  have perturb := bounded_product _ _ _ _ _ _ (le_refl one) hS inv slope
+  exact bound_congr ((qsub_congr read (model_derivative q J k z).eqSymm).eqTrans
+    (multiplication_difference ir v (GaussianRationalHornerDerivative.evaluate E a))).eqSymm
+    (by dsimp only [derivativeCap,R,outerNumerator]; ipra_ring) (by ipra_ring) perturb
+
 /-- The original source difference quotient has a uniform finite-mesh
 error at any pair in the inner disk separated by one real mesh step. -/
 theorem scheduled_adjacent_derivative_error (q J k z w S : PTm n)
@@ -140,31 +177,8 @@ theorem scheduled_adjacent_derivative_error (q J k z w S : PTm n)
     let R := outerNumerator J
     Γ ⊢[PRAAx] distanceBounded (adjacentQuotient (evaluate C z) (evaluate C w) S)
       (GaussianRationalHornerDerivative.evaluate C z) (derivativeCap q J*R) S := by
-  intro C R
-  let E := quarterTable q J k
-  let ir := inverse R (num 8)
-  let a := ratio R (num 8) z
-  let b := ratio R (num 8) w
-  let v := dividedValue E a b
-  let t := radiusPoint one S
-  let u := radiusPoint S one
-  have inv := inverse_unit (Γ := Γ) R (num 8) (Common.one_le_succ (num 7)) (eight_le_outer J)
-  have delta := (multiplication_difference ir w z).eqTrans (qmul_congr (.eqRefl _) step)
-  have gap : Γ ⊢[PRAAx] distanceBounded b a one S :=
-    bound_congr delta.eqSymm (by ipra_ring) (by ipra_ring)
-      (bounded_product _ _ _ _ _ _ (le_refl one) hS inv (radius_bounded one S hS))
-  have slope := divided_derivative_bound E a b (innerNumerator J) (sourceCoefficientCap q J) one S
-    (source_coefficients_bounded q J k hq) (model_query J z hz) (model_query J w hw) hS gap
-  have diff := (qsub_congr (model_value q J k w cw).eqSymm (model_value q J k z cz).eqSymm).eqTrans
-    ((value_increment E a b).eqTrans (qmul_congr delta (.eqRefl _)))
-  have group : Γ ⊢[PRAAx] qmul (qmul ir t) v ≐ qmul t (qmul ir v) :=
-    (qmul_congr (qmul_commutative ir t) (.eqRefl _)).eqTrans (qmul_associative t ir v)
-  have read := (qmul_congr (.eqRefl u) (diff.eqTrans group)).eqTrans
-    (qmul_roundtrip _ _ _ (inverse_radius one S (le_refl one) hS) (qmul_canonical _ _))
-  have perturb := bounded_product _ _ _ _ _ _ (le_refl one) hS inv slope
-  exact bound_congr ((qsub_congr read (model_derivative q J k z).eqSymm).eqTrans
-    (multiplication_difference ir v (GaussianRationalHornerDerivative.evaluate E a))).eqSymm
-    (by dsimp only [derivativeCap,R,outerNumerator]; ipra_ring) (by ipra_ring) perturb
+  exact scheduled_derivative_error_at_step q J k z w (radiusPoint one S) (radiusPoint S one) S
+    hq hS hz hw cz cw step (radius_bounded one S hS) (inverse_radius one S (le_refl _) hS)
 
 def normCap (q J : PTm n) := sourceCoefficientCap q J*outerNumerator J
 
