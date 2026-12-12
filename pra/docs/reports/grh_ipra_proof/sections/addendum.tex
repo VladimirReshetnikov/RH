@@ -1,0 +1,108 @@
+\section{Addendum: developments after the pinned revision}
+\label{sec:addendum}
+
+The body of this report describes the repository at the pinned commit {\small\ttfamily\RepoShortPin} of 8 December 2026. This addendum was written on 12 December 2026 at commit {\small\ttfamily\AmendShortPin}. Links in this section point to that later commit. The addendum records where the body is out of date, states which fields and which trace form the lattice route of Section~\ref{sec:determinant-branch} uses, and lists the fragments checked after the pin that bear on work packages A1--A2 and B2. \textbf{It changes the status of no work package}, and the registry of Appendix~\ref{sec:appendix-registry} is unchanged. No closed derivation of \code{RiemannIPRA.RH} or \code{RiemannIPRA.GRH} exists at the addendum commit.
+
+\subsection{Where the body is out of date}
+\label{sec:addendum-stale}
+
+\begin{itemize}
+\item \textbf{First target.} The live ledger \code{pra/Derivations/GRH-CLAIMS.md} now takes the ordinary Riemann hypothesis \code{RiemannIPRA.RH} (modulus one) as the first milestone; see Section~\ref{sec:addendum-rh}. The body speaks only of \code{RiemannIPRA.GRH}.
+\item \textbf{Source census.} The counts of Section~\ref{sec:atlas} hold at the pin. At the addendum commit the umbrella file \code{IPRADerivations.lean} imports 12{,}192 modules and \code{GRH/Completion} contains 3{,}902 Lean files (313 at the pin).
+\item \textbf{CM jets.} Section~\ref{sec:det-cm-jets} says that no theta jets are formalized in \code{IPRADerivations}. The ledger's section ``Remaining work for ordinary RH'' lists later modules on finite Jacobi sums, a normalized evaluator and its lattice phase. They are not reviewed here. The identification with the normalized theta section and the recovery of its algebraic values are listed there as open.
+\item \textbf{Moved statements.} A later deduplication moved three statements cited by the body out of \code{GRH/Completion}. \code{SpreadDecayLogBinomial.binomial_third} is now \amod{Analysis/Inequalities/NonnegativeArithmetic/BinomialCubicLower}{BinomialCubicLower.binomial_third}, \code{SpreadDecayLogBase.monus_base} is now \amod{Analysis/Inequalities/NonnegativeArithmetic/GeometricDecayBase}{GeometricDecayBase.monus_base} (both cited in Section~\ref{sec:det-branch-b}), and \code{ActualLaplaceFarNode.harmonic_doublings} is now \amod{AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLower}{HarmonicLower.harmonic_doublings}. The body's links point to the pinned commit and still resolve there. The script \code{scripts/check_completion_refs.py}, run against the addendum commit, reports exactly these three names as unresolved.
+\item \textbf{An independent proof.} The note \code{pra/Derivations/RH-PRIME-BANDS.md} compares the present route with a proof of the extended Riemann hypothesis for Dedekind zeta functions made public on 11 December 2026. It recommends keeping the determinant route as the main one and lists what a finite version of the other argument would need: a finite explicit formula, a quantitative tensor comparison and a common scale. That note is not reviewed here.
+\item \textbf{Lattice route.} The ledger organizes the second moment (B2) around integer trace forms of Hermitian lattices, neighbours at split primes and weighted counts of lattice vectors (ledger subsection ``The finite matrix comparison''). Section~\ref{sec:det-branch-a} does not describe these objects. Sections~\ref{sec:addendum-fields} and~\ref{sec:addendum-block} supply the missing definitions.
+\end{itemize}
+
+\subsection{The ordinary RH milestone}
+\label{sec:addendum-rh}
+
+The sentence \code{RiemannIPRA.RH}\asrc{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{42}{44} is the case of modulus one of the same compiled excess as \code{RiemannIPRA.GRH}. Two checked endpoints return the closed judgment \code{Prf PRAAx [] RiemannIPRA.RH}; both take two witnesses, one at the cutoff $N=t+100$ and one at $2N$.
+
+\begin{itemize}
+\item \textbf{Scalar route.} \amod{AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint}{OrdinaryInvolutionBounded.rh_of_scalar11}\asrc{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean}{38}{49} takes, at each cutoff $y$, a term $M$ and a derivation of \code{scalarEstimate y M}: under the computed cofinal guard, $1\le M$ and the scalar comparison at constant~$11$. According to the ledger this comparison is $T\le W+11\,U$ for the signed prime remainders of Section~\ref{sec:det-scalar}. The body's chain $T\le W+10\,U\Rightarrow\code{terminalComparisons}\Rightarrow T\le W+11\,U$ is still valid; the milestone consumes the last form directly.
+\item \textbf{Determinant route.} \amod{AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalEndpoint}{OrdinaryInvolutionBounded.rh_of_local}\asrc{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalEndpoint.lean}{60}{73} takes, at each cutoff, a \code{LocalWitness}: an index program and a derivation of its \code{residualTests} under the supply guard.
+\end{itemize}
+
+The ledger states that both witnesses are open on either route, and lists four groups of tasks for the determinant route: the finite matrices and their moments, the readings in one number field, nonvanishing and the finite primes, and the joint allowances. Work packages A1--C4 of this report correspond to those tasks, with the correspondence left to the ledger.
+
+\subsection{The fields behind the lattice route}
+\label{sec:addendum-fields}
+
+The body names ``the CM field'' without defining it. In the reference proof\asrc{grh/Lean/grh/src/New/Reduction/Data/FieldsAndPlaces.lean}{57}{109} the data are as follows.
+
+\begin{itemize}
+\item \textbf{Parameters.} A multiple $q_0$ of $18480=16\cdot3\cdot5\cdot7\cdot11$ and a prime $d$ with $d\equiv q_0/2-1\pmod{q_0}$, stated as $q_0\mid 2(d+1)$ and $q_0\nmid d+1$. Then $d\equiv7\pmod 8$.
+\item \textbf{Fields.} $K=\Q(\sqrt{-d})$ and $E=K(\zeta)$ with $\zeta$ of order $q_1=q_0\cdot3^{\lfloor\log_3 s\rfloor+5}2^{s}$, where $s$ is the scale parameter. The cyclotomic polynomial of order $q_1$ is irreducible over $K$\asrc{grh/Lean/grh/src/New/Reduction/Data/FieldsAndPlaces.lean}{210}{210}, so $\operatorname{Gal}(E/K)=(\Z/q_1)^\times$ and $[E:\Q]=2\varphi(q_1)$.
+\item \textbf{Places.} $E$ has $\varphi(q_1)=3^{\lfloor\log_3 s\rfloor+5}2^{s}\varphi(q_0)$ infinite places\asrc{grh/Lean/grh/src/New/Reduction/Data/FieldsAndPlaces.lean}{352}{352}. This is the number $f$ of Section~\ref{sec:det-branch-a}; it grows with the scale.
+\item \textbf{Integers.} The ring of integers of $E$ is $\Z[\beta,\zeta]$ with $\beta=(1+\sqrt{-d})/2$\asrc{grh/Lean/grh/src/New/Derivatives/Field/PrimeDecomposition.lean}{230}{236}. Thus $\beta^2-\beta+(d+1)/4=0$ and $\mathcal{O}_E=\mathcal{O}_K[\zeta]$ is free over $\mathcal{O}_K=\Z\oplus\Z\beta$ on $1,\zeta,\dots,\zeta^{\varphi(q_1)-1}$.
+\end{itemize}
+
+For the ordinary sources the ledger uses the moduli $18480$ and $1$ and the class $9239=18480/2-1$, which is prime. With $q_0=18480$ and $d=9239$ one has $(d+1)/4=2310$, so $\beta^2-\beta+2310=0$.
+
+\subsection{The trace form of one summand}
+\label{sec:addendum-block}
+
+\paragraph{Paper-level remark (not formalized).}
+Let $h(x,y)=x\bar y$ on $\mathcal{O}_E$, the Hermitian lattice of rank one. Complex conjugation fixes $\Q(\zeta)\cap\R$, inverts $\zeta$ and is the nontrivial automorphism of $K$. Since $\operatorname{Gal}(E/K)$ restricts isomorphically to $\operatorname{Gal}(\Q(\zeta)/\Q)$, for $u\in K$ and $z\in\Q(\zeta)$
+\[
+ \operatorname{Tr}_{E/\Q}(uz)=\operatorname{Tr}_{K/\Q}(u)\operatorname{Tr}_{\Q(\zeta)/\Q}(z).
+\]
+In the $\Z$-basis $\beta^a\zeta^k$ ($a\in\{0,1\}$, $0\le k<\varphi(q_1)$) the integer form $\operatorname{Tr}_{E/\Q}h$ is therefore the Kronecker product
+\[
+ T_K\otimes C,\qquad
+ T_K=\begin{pmatrix}2&1\\1&\tfrac{d+1}{2}\end{pmatrix},\qquad
+ C_{kl}=\operatorname{Tr}_{\Q(\zeta)/\Q}\bigl(\zeta^{k-l}\bigr)=c_{q_1}(k-l),
+\]
+where $c_n(j)=\mu(n/g)\varphi(n)/\varphi(n/g)$, $g=\gcd(n,j)$, is the Ramanujan sum. Here $\det T_K=d$. For a prime power $n=p^e$ the value $c_n(j)$ is $\varphi(p^e)$ if $p^e\mid j$, it is $-p^{e-1}$ if $p^{e-1}\mid j$ and $p^e\nmid j$, and it is $0$ otherwise; for $n=2^e$ the table $C$ is $2^{e-1}$ times the identity. The form $\operatorname{Tr}_{E/\Q}(\alpha h)$ is symmetric exactly when $\alpha$ is fixed by complex conjugation.
+
+Both factors are Gram tables of explicit integral frames. For $T_K$ this needs a representation of an integer depending on $d$ as a sum of squares; for $d=9239$ one frame is given below. For the cyclotomic factor at a prime $p$ the identity $p\sum_i x_i^2-(\sum_i x_i)^2=\sum_{i<j}(x_i-x_j)^2+\sum_i x_i^2$ in $p-1$ variables exhibits $pI-J$ as the Gram table of the rows $e_i-e_j$ and $e_i$. The Gram table of a Kronecker product of frames is the Kronecker product of the Gram tables.
+
+\paragraph{Checked instance.}
+For $d=9239$ and the factor $T_K$ alone, \amod{AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryBlock}{SpreadNeighborOrdinaryBlock.block_gram} is an object derivation: the generated table \code{block} with rows $(2,1)$ and $(1,4620)$ equals, on the two by two square, the Gram table of the generated frame \code{primal} with three rows and columns $(1,i,0)$ and $(1+9i,\,9,\,64+19i)$. This is the form in which a trace family receives its reference block: \code{dimension_of_metric}\asrc{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricDimension.lean}{26}{44} asks for an integral reference table equal to the Gram table of a frame.
+
+\paragraph{Open.} The cyclotomic factor $C$ and its frame, the Kronecker product of coded tables, the installation of the block as the \code{reference} of a \code{SpreadNeighborTraceFamily.Family}, and all data of that family beyond one summand (split primes, bases, local maps, shells, cardinalities). Whether the summand used by a completed construction is $(\mathcal{O}_E,x\bar y)$ in this basis has not been checked against the remaining modules.
+
+\subsection{Fragments checked after the pin}
+\label{sec:addendum-fragments}
+
+The modules below were added after the pin. Each was compiled alone with Lean 4.32.0 against previously compiled imports, and \code{#print axioms} on the main statements reports \code{propext}, \code{Classical.choice} and \code{Quot.sound} only. No module of the determinant route consumes them yet.
+
+\paragraph{Matrices of fixed size over the order $\omega^2=a+b\omega$.} Paths are under \code{IPRADerivations/}. The size is a numeral of the metatheory, so these statements are templates for, and not instances of, the coded statements of variable rank.
+
+\begin{longtable}{P{0.33\textwidth}P{0.61\textwidth}}
+\toprule
+Module and statement & Content \\
+\midrule\endfirsthead
+\toprule Module and statement & Content \\\midrule\endhead
+\amod{Combinatorics/CentralBinomialConvolution}{CentralBinomialConvolution.central_convolution}, \amod{Combinatorics/CentralBinomialSeries}{CentralBinomialSeries.inverse_sqrt_truncation} & $\sum_{i\le k}\binom{2i}{i}\binom{2(k-i)}{k-i}=4^k$, and the truncation of $(1-4x)B(x)^2=1$ for $B(x)=\sum_j\binom{2j}{j}x^j$, written without subtraction. This is the series of the Hensel square root of Section~\ref{sec:det-branch-a}. \\
+\amod{Algebra/IsometryNewtonStep}{IsometryNewtonStep.isometry_newton_step}, \amod{Algebra/HermitianNewtonStep}{HermitianNewtonStep.hermitian_newton_step} & One Newton step for an approximate isometry: if $F^{*}G'F=G+cE$ with $G$, $E$ Hermitian and $c$ real, the corrected map $F(2\det G-c\operatorname{adj}(G)E)$ has defect divisible by $c^2$. \\
+\amod{Algebra/QuadraticOrder}{QuadraticOrder}, \amod{Algebra/HermitianForms}{HermitianForms.det_isometry} & Pairs of integer terms as elements of the order; matrices with conjugate transpose, determinant and adjugate; the determinant of an isometry. \\
+\amod{Algebra/TraceForm}{TraceForm.trace_form_isometry}, \amod{Algebra/TraceFormExact}{TraceFormExact.isometry_of_trace_form_exact}, \amod{Algebra/TraceFamily}{TraceFamily.cm_hermitian_of_trace_family} & A Hermitian isometry preserves the integer trace form; an order-linear map preserving the trace form is a Hermitian isometry; an integer map preserving $\operatorname{Tr}(h)$ and $\operatorname{Tr}(\omega h)$ of nondegenerate forms is order-linear and a Hermitian isometry. \\
+\amod{Algebra/SplitNeighbor}{SplitNeighbor.split_neighbor_det_exact} & The Gram table and determinant of a neighbour at a split prime under row and column divisibility. \\
+\amod{Algebra/NormDefinite}{NormDefinite.norm_eq_zero}, \amod{Algebra/GramNonsingular}{GramNonsingular.gram_positive_definite} & For $\omega^2-\omega+D=0$, $D\ge1$: the norm form is positive definite, and $x^{*}(B^{*}B)x=0$ forces $x=0$ when $\det B\ne0$. \\
+\amod{Algebra/GramBounds}{GramBounds.gram_coordinate_bounds}, \amod{Algebra/ShellBounds}{ShellBounds.shell_bound}, \amod{Algebra/IsometryBounds}{IsometryBounds.isometry_entry_bounds} & Explicit boxes: the coordinates of $Bx$, the vector $x$, and the entries of an isometry into a Gram lattice are bounded by the Hermitian norm or the source diagonal. \\
+\amod{Algebra/IsometryGroupoid}{IsometryGroupoid.automorphism_det_norm} & Isometries compose and invert; an automorphism of a nondegenerate lattice has determinant of norm one. \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Coded Gaussian rational tables of any size.} Paths are under \code{IPRADerivations/AnalyticNumberTheory/GRH/Completion/}. These use the tables, products, adjoints and Frobenius pairing of the lattice modules themselves.
+
+\begin{longtable}{P{0.33\textwidth}P{0.61\textwidth}}
+\toprule
+Module and statement & Content \\
+\midrule\endfirsthead
+\toprule Module and statement & Content \\\midrule\endhead
+\adecl{SpreadNeighborPullAdjoint}{pull_adjoint}, \adecl{SpreadNeighborScaleAdjoint}{scaled_pull_self_adjoint} & The adjoint of a transported form $X^{*}TX$ is the transport of the adjoint; rational multiples of transports of self-adjoint forms are self-adjoint. \\
+\adecl{SpreadRealSymmetric}{symmetric_of_pull} & Real tables are closed under adjoints, products and transport; a real self-adjoint table satisfies $A_{ji}=A_{ij}$ literally. This is the entry statement of the symmetry hypothesis of the Gauss sum modules. \\
+\adecl{SpreadIsometryPairing}{pairing_coisometry}, \adecl{SpreadIsometryProjector}{frame_pull} & The Frobenius pairing is invariant under $U^{*}U=1$ on the left and $VV^{*}=1$ on the right; traces, orthogonal projectors and the dimension of a frame projector are preserved by a change of coordinates with $XX^{*}=1$. \\
+\adecl{SpreadPairingPositive}{energy_positive}, \adecl{SpreadPairingSchwarz}{schwarz}, \adecl{SpreadPairingCaps}{schwarz_caps} & The pairing is positive Hermitian; Cauchy--Schwarz in cleared form; with natural caps $a$, $b\ge1$ on the two energies the squared pairing is at most $ab$, and $uv(\langle X,Y\rangle+\langle Y,X\rangle)\le u^2a+v^2b$ for natural weights. \\
+\adecl{SpreadCoisometryComposition}{coisometry_projector} & Coisometries and orthonormal column frames compose and are exchanged by the adjoint; $R^{*}R$ is an orthogonal projector of trace the number of rows of $R$. \\
+\adecl{SpreadNeighborOrdinaryBlock}{block_gram} & The block of Section~\ref{sec:addendum-block}. \\
+\bottomrule
+\end{longtable}
+
+\subsection{How this addendum was checked}
+
+The Lean statements cited above were read at the addendum commit, and the listed modules were compiled one at a time. No build of the whole library was run for this addendum, and the endpoints of Section~\ref{sec:addendum-rh} were read but not compiled here. The paper-level remark of Section~\ref{sec:addendum-block} is not formalized. The arithmetic $9239=4\cdot2310-1$, the primality of $9239$, and $82+81+64^2+19^2=4620$ were recomputed outside Lean.

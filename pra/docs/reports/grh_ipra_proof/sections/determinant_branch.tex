@@ -6,6 +6,8 @@ Throughout this section we keep three proof tiers explicitly separated:
 (b) \emph{reference Lean theorems} in the standalone analytic proof under \code{grh/Lean/grh/src/}, and
 (c) \emph{paper-level finite reductions} that specify concrete algorithms and bounds for the open work packages A1--A2, B1--B2, and C0--C2 without yet being formalized in \IPRA{}.
 
+The CM field $E$, its subfield $K$ and the integer trace form of one summand of the definite lattices are defined in Sections~\ref{sec:addendum-fields} and~\ref{sec:addendum-block} of the addendum. Section~\ref{sec:addendum-fragments} lists object derivations added after the pinned revision that bear on Branch~A and on the second moment of Branch~B.
+
 \subsection{The terminal comparison is one scalar inequality}
 \label{sec:det-scalar}
 
@@ -72,7 +74,7 @@ To instantiate the abstract \code{classCount}, \code{groupScale}, and local-gaug
 \[
  S = (I+D)^{-1/2} = \sum_{j\ge 0}(-1)^j\binom{2j}{j}4^{-j} D^j
 \]
-converges even at $p=2$, with its $j$-th term divisible by $p^{j(u+1)}$.
+converges even at $p=2$, with its $j$-th term divisible by $p^{j(u+1)}$. After the pinned revision the convolution identity behind this series and one Newton step of the lifting were derived in \IPRA{} for matrices of fixed size (Section~\ref{sec:addendum-fragments}); the lifting for coded tables of variable rank is not formalized.
 \item \textbf{Bounded rational isometry test.} Over a full order of rank $d$ with coordinate norm $|\cdot|_c$ and multiplication constant $M=d^2\max(1,\max|m_{ij}^k|)$, a Hermitian form $B$ with $H=\max(1,|B|_c)$ and $T=2+3n^2M^3H$ has a nonzero isotropic vector iff it has one with $0<|x|_c\le 2T^{nd}$ (via pigeonhole and reflection $z=Q(y)x-2B(x,y)y$). Iterating Hermitian Gram--Schmidt via $h_W(x,x)-at^2=0$ and unitary reflections $y\mapsto y - d_0 h(d_0,y)/h(d_0,u)$ decides rational isometry in bounded arithmetic.
 \item \textbf{Exact double-class table.} Combining the ambient bound, rational isometry test, and local Hensel gauges $F_0 S$ at $p\mid ab$ ($bL_0\subset L\subset b^{-1}L_0$) yields exact double-class representatives, finite stabilizers $\operatorname{Aut}(L)$, and ambient dimensions $\sum \dim W^{\operatorname{Stab}}$ ($w\cdot\#\text{classes}$ at free level).
 \end{itemize}

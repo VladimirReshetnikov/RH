@@ -18,6 +18,17 @@ This unified document describes both the existing Lean formalization under [`pra
 
 For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.md`](../../../Derivations/GRH-CLAIMS.md).
 
+## Addendum of 12 December 2026
+
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), was added at commit `3354adc0a` and has its own links to that commit. It records:
+
+- where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
+- the ordinary RH milestone and its two checked endpoints, `rh_of_scalar11` and `rh_of_local`, both of whose witnesses are open;
+- the fields used by the lattice route, `K = Q(sqrt(-d))` and `E = K(zeta)`, with the reference citations, and the integer trace form of one summand as a Kronecker product (paper-level), with the checked instance for `d = 9239`;
+- the fragments checked after the pin that bear on work packages A1-A2 and B2.
+
+The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, whose targets were checked by hand at the addendum commit.
+
 ## Layout
 
 | Path | Contents |
