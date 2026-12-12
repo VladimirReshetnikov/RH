@@ -69,6 +69,7 @@ import IPRADerivations.Algebra.GramNonsingular
 import IPRADerivations.Algebra.GramBounds
 import IPRADerivations.Algebra.IsometryGroupoid
 import IPRADerivations.Algebra.IsometryBounds
+import IPRADerivations.Algebra.ShellBounds
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
