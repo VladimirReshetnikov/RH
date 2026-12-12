@@ -32,7 +32,7 @@ private theorem enlarge (G : PTm 3) (T P u v : PTm 1)
   ipra_rcases data as ⟨len,can,cap⟩
   exact .andI len (.andI can (by ipra_radius_mono cap))
 
-private theorem run (r : Request) (W D c P t m I A B F M A0 AR U V Z : PTm 1) (det a b : PTm 2)
+theorem runWithMargin (r : Request) (W D c P t m I A B F M A0 AR U V Z : PTm 1) (det a b : PTm 2)
     (hN : Γ ⊢[PRAAx] le (num 100) r.N)
     (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ)
     (hP : Γ ⊢[PRAAx] le (r.finalFloor W D c) P) (hk : Γ ⊢[PRAAx] le (r.kernelFloor W D c P) r.p)
@@ -100,7 +100,7 @@ theorem joint (A B M A0 AR U V : PTm 1) (det a b : PTm 2)
   have hκ := (real_centre N y s.A s.W s.D s.c s.t s.F s.P₀ hN).andE₁
   have hK := (barrier (Γ := Γ)).andE₁
   have paid := s.clocks (Γ := Γ) N y
-  exact run r s.W s.D s.c P t m I A B s.F M A0 AR U V s.A det a b hN hK hκ
+  exact runWithMargin r s.W s.D s.c P t m I A B s.F M A0 AR U V s.A det a b hN hK hκ
     paid.andE₁ paid.andE₂ hw hd size margin base fixed hr hs step finish
 
 #print axioms clocks
