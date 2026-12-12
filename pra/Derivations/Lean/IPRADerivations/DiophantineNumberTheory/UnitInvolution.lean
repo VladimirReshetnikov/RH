@@ -43,39 +43,30 @@ theorem subst_res {m : ℕ} (σ : Fin n → PTm m) (D q b : PTm n) :
 /-- `res` over `0 = D`, `1 = q`, `2 = b`. -/
 abbrev res3 : PTm 3 := res (var 0) (var 1) (var 2)
 
-theorem inst3_res3 (D q b : PTm n) : inst3 res3 D q b = res D q b := by
-  simp only [inst3, subst_res]
-  simp
+theorem inst3_res3 (D q b : PTm n) : inst3 res3 D q b = res D q b := by simp only [inst3, subst_res]; simp
 
 theorem congrRes {D D' q q' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] D ≐ D') (h₂ : Γ ⊢[PRAAx] q ≐ q')
     (h₃ : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx] res D q b ≐ res D' q' b' := by
-  have e := congrInst3 res3 h₁ h₂ h₃
-  rwa [inst3_res3 D q b, inst3_res3 D' q' b'] at e
+  simpa only [inst3_res3] using congrInst3 res3 h₁ h₂ h₃
 
 /-! ## Units below a prime -/
 
 /-- `gcd(x, p) = 1` for a prime `p` and `1 ≤ x < p`. -/
 theorem unit_of_lt {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hx1 : Γ ⊢[PRAAx] x ≐ succ (pred x))
-    (hxp : Γ ⊢[PRAAx] lt x p) : Γ ⊢[PRAAx] gcd x p ≐ one := by
-  have nd : Γ ⊢[PRAAx] neg (dvd p x) :=
-    .impI (succ_ne_zero' _ (hx1.wk.eqSymm.eqTrans ((rem_small hxp.wk).eqSymm.eqTrans Prf.hyp0)))
-  exact gcd_comm_one hx1 (gcd_prime hp nd)
+    (hxp : Γ ⊢[PRAAx] lt x p) : Γ ⊢[PRAAx] gcd x p ≐ one :=
+  gcd_comm_one hx1 (gcd_prime hp (.impI (succ_ne_zero' _ (hx1.wk.eqSymm.eqTrans ((rem_small hxp.wk).eqSymm.eqTrans Prf.hyp0)))))
 
 alias mul_one_r := Common.mul_one_right
 
 /-- `T(x) ≥ 1` for a unit `x`, when `gcd(p, a) = 1`. -/
 theorem T_pos {p a x : PTm n} (hq : Γ ⊢[PRAAx] le two p) (hc : Γ ⊢[PRAAx] gcd p a ≐ one)
-    (hu : Γ ⊢[PRAAx] gcd x p ≐ one) : Γ ⊢[PRAAx] res x p a ≐ succ (pred (res x p a)) := by
-  have hp1 := p_pos hq
-  refine .orE (zero_or_succ (res x p a)) ?_ Prf.hyp0
-  have s : ((res x p a ≐ zero) :: Γ) ⊢[PRAAx] rem (x * res x p a) p ≐ rem a p := res_spec hq.wk hu.wk
-  have z : ((res x p a ≐ zero) :: Γ) ⊢[PRAAx] rem a p ≐ zero :=
-    s.eqSymm.eqTrans ((congrAp2 remF (mul_eq_zero_of_right Prf.hyp0) (.eqRefl _)).eqTrans
-      (rem_zero _))
-  have d : ((res x p a ≐ zero) :: Γ) ⊢[PRAAx] dvd p (a * one) :=
-    (congrAp2 remF (mul_one_r a) (.eqRefl _)).eqTrans z
-  have e := eq_one_of_dvd_one hp1.wk (gauss hp1.wk hc.wk d)
-  exact not_succ_le_self one _ (le_congr (.eqRefl _) e hq.wk)
+    (hu : Γ ⊢[PRAAx] gcd x p ≐ one) : Γ ⊢[PRAAx] res x p a ≐ succ (pred (res x p a)) :=
+  let hp1 := p_pos hq
+  .orE (zero_or_succ (res x p a))
+    (not_succ_le_self one _ (le_congr (.eqRefl _) (eq_one_of_dvd_one hp1.wk (gauss hp1.wk hc.wk
+      ((congrAp2 remF (mul_one_r a) (.eqRefl _)).eqTrans ((res_spec hq.wk hu.wk).eqSymm.eqTrans
+        ((congrAp2 remF (mul_eq_zero_of_right Prf.hyp0) (.eqRefl _)).eqTrans (rem_zero _)))))) hq.wk))
+    Prf.hyp0
 
 /-- `T(T(x)) = x` for a unit `x < p`. -/
 theorem T_T {p a x : PTm n} (hq : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] gcd a p ≐ one)
@@ -88,15 +79,11 @@ theorem T_T {p a x : PTm n} (hq : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] gc
 
 /-- `t − 1 < p − 1` for `t < p`, `p ≥ 2`. -/
 theorem pred_lt_pred {t p : PTm n} (hq : Γ ⊢[PRAAx] le two p) (ht : Γ ⊢[PRAAx] lt t p) :
-    Γ ⊢[PRAAx] lt (pred t) (pred p) := by
-  have hp1 := p_pos hq
-  have l : Γ ⊢[PRAAx] le two (succ (pred p)) := le_congr (.eqRefl _) hp1 hq
-  refine .orE (zero_or_succ t) ?_ ?_
-  · exact lt_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm (.eqRefl _)
-      (Order.le_of_lt_succ l.wk)
-  · have h : ((t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] le (succ (succ (pred t))) (succ (pred p)) :=
-      lt_congr Prf.hyp0 hp1.wk ht.wk
-    exact Order.le_of_lt_succ h
+    Γ ⊢[PRAAx] lt (pred t) (pred p) :=
+  let hp1 := p_pos hq
+  .orE (zero_or_succ t)
+    (lt_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm (.eqRefl _) (Order.le_of_lt_succ (le_congr (.eqRefl _) hp1 hq).wk))
+    (Order.le_of_lt_succ (lt_congr Prf.hyp0 hp1.wk ht.wk))
 
 /-- `i + 1 < p` for `i < p − 1`. -/
 theorem succ_lt_of {i p : PTm n} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hi : Γ ⊢[PRAAx] lt i (pred p)) :
@@ -119,20 +106,16 @@ include hc ha
 
 /-- `σ(σ(i)) = i` for `i < p − 1`. -/
 theorem round {i : PTm n} (hi : Γ ⊢[PRAAx] lt i (pred p)) :
-    Γ ⊢[PRAAx] pred (res (succ (pred (res (succ i) p a))) p a) ≐ i := by
-  have hq := prime_two hp
-  have hu := unit_idx hp hi
-  have tp := T_pos hq hc hu
-  have tt := T_T hq ha hu (succ_lt_of (p_pos hq) hi)
-  exact (congrPred ((congrRes tp.eqSymm (.eqRefl _) (.eqRefl _)).eqTrans tt)).eqTrans (pred_succ _)
+    Γ ⊢[PRAAx] pred (res (succ (pred (res (succ i) p a))) p a) ≐ i :=
+  let hq := prime_two hp; let hu := unit_idx hp hi
+  (congrPred ((congrRes (T_pos hq hc hu).eqSymm (.eqRefl _) (.eqRefl _)).eqTrans (T_T hq ha hu (succ_lt_of (p_pos hq) hi)))).eqTrans (pred_succ _)
 
 omit ha in
 /-- `(i + 1)(σ(i) + 1) ≡ a (mod p)` for `i < p − 1`. -/
 theorem pair_mul {i : PTm n} (hi : Γ ⊢[PRAAx] lt i (pred p)) :
-    Γ ⊢[PRAAx] rem (succ i * succ (pred (res (succ i) p a))) p ≐ rem a p := by
-  have hq := prime_two hp
-  have hu := unit_idx hp hi
-  exact (congrAp2 remF (congrMul (.eqRefl _) (T_pos hq hc hu).eqSymm) (.eqRefl _)).eqTrans (res_spec hq hu)
+    Γ ⊢[PRAAx] rem (succ i * succ (pred (res (succ i) p a))) p ≐ rem a p :=
+  let hq := prime_two hp; let hu := unit_idx hp hi
+  (congrAp2 remF (congrMul (.eqRefl _) (T_pos hq hc hu).eqSymm) (.eqRefl _)).eqTrans (res_spec hq hu)
 
 omit ha in
 /-- A fixed point of `σ` is a square root of `a`: `σ(i) = i` gives `(i + 1)² ≡ a (mod p)`. -/
@@ -148,12 +131,10 @@ end Index
 abbrev sB : PTm 2 := pred (res (succ (var 0)) (fstT (var 1)) (sndT (var 1)))
 
 theorem inst2_sB (i y : PTm n) : inst2 sB i y = pred (res (succ i) (fstT y) (sndT y)) := by
-  simp only [inst2, subst_res, LeanProofs.IPRA.PTm.subst_pred]
-  simp
+  simp only [inst2, subst_res, LeanProofs.IPRA.PTm.subst_pred]; simp
 
 theorem s_at (i p a : PTm n) : Γ ⊢[PRAAx] inst2 sB i (pairT p a) ≐ pred (res (succ i) p a) := by
-  rw [inst2_sB]
-  exact congrPred (congrRes (.eqRefl _) (fst_pair _ _) (snd_pair _ _))
+  rw [inst2_sB]; exact congrPred (congrRes (.eqRefl _) (fst_pair _ _) (snd_pair _ _))
 
 /-- `σ(σ(i)) = i` for the body. -/
 theorem s_round {p a i : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx] gcd p a ≐ one)
@@ -169,25 +150,12 @@ theorem unit_perm {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx]
       (Γ ⊢[PRAAx] Permutation.invAll sB sB (pred p) (pairT p a)) ∧
       (Γ ⊢[PRAAx] Permutation.retAll sB sB (pred p) (pairT p a)) := by
   have hp' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift p) := by simpa [Fm.shift, Syn.shift] using hp.shift
-  have hq' := prime_two hp'
-  have hc' := shift_cop hc
-  have ha' := shift_cop ha
+  have hq' := prime_two hp'; have hc' := shift_cop hc; have ha' := shift_cop ha
   have sM : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-  refine ⟨?_, ?_, ?_⟩
-  · refine .allI ?_
-    simp only [shift_pairT]
-    rw [sM]
-    exact lt_congr (s_at _ _ _).eqSymm (.eqRefl _) (pred_lt_pred hq' (res_lt hq'))
-  · refine .allI (.impI (.andI ?_ ?_))
-    · simp only [shift_pairT]
-      rw [sM]
-      exact lt_congr (s_at _ _ _).eqSymm (.eqRefl _) (pred_lt_pred hq'.wk (res_lt hq'.wk))
-    · simp only [shift_pairT]
-      rw [sM]
-      exact s_round hp'.wk hc'.wk ha'.wk Prf.hyp0
-  · refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    rw [sM]
-    exact s_round hp'.wk hc'.wk ha'.wk Prf.hyp0
+  refine ⟨.allI ?_, .allI (.impI (.andI ?_ ?_)), .allI (.impI ?_)⟩
+  · simp only [shift_pairT]; rw [sM]; exact lt_congr (s_at _ _ _).eqSymm (.eqRefl _) (pred_lt_pred hq' (res_lt hq'))
+  · simp only [shift_pairT]; rw [sM]; exact lt_congr (s_at _ _ _).eqSymm (.eqRefl _) (pred_lt_pred hq'.wk (res_lt hq'.wk))
+  · simp only [shift_pairT]; rw [sM]; exact s_round hp'.wk hc'.wk ha'.wk Prf.hyp0
+  · simp only [shift_pairT]; rw [sM]; exact s_round hp'.wk hc'.wk ha'.wk Prf.hyp0
 
 end LeanProofs.IPRA.DiophantineNumberTheory.UnitInvolution

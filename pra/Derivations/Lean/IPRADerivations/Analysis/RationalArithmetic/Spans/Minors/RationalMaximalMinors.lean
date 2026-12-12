@@ -49,15 +49,13 @@ theorem score_valid (P d R C : PTm n) (h : Γ ⊢[PRAAx] valid P d R C) :
     (RationalArithmetic.select_zero _ _ _ (eqb_of_ne (.andE₂ h)))
 
 theorem score_cases (P d R C : PTm n) : Γ ⊢[PRAAx]
-    (score P d R C ≐ zero) ⋎ (valid P d R C ⋏ score P d R C ≐ succ (rowSize P R)) := by
-  refine .orE (eq_or_ne (rowSize P R) (columnSize d C)) ?_ ?_
-  · refine .orE (eq_or_ne (value P d R C) qzero) ?_ ?_
-    · exact .orI₁ ((RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp1)).eqTrans
-        (RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp0)))
-    · have good : neg (value P d R C ≐ qzero) :: (rowSize P R ≐ columnSize d C) :: Γ ⊢[PRAAx] valid P d R C :=
-        .andI Prf.hyp1 Prf.hyp0
-      exact .orI₂ (.andI good (score_valid _ _ _ _ good))
-  · exact .orI₁ (RationalArithmetic.select_zero _ _ _ (eqb_of_ne Prf.hyp0))
+    (score P d R C ≐ zero) ⋎ (valid P d R C ⋏ score P d R C ≐ succ (rowSize P R)) :=
+  .orE (eq_or_ne (rowSize P R) (columnSize d C))
+    (.orE (eq_or_ne (value P d R C) qzero)
+      (.orI₁ ((RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp1)).eqTrans (RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp0))))
+      (let good : neg (value P d R C ≐ qzero) :: (rowSize P R ≐ columnSize d C) :: Γ ⊢[PRAAx] valid P d R C := .andI Prf.hyp1 Prf.hyp0
+       .orI₂ (.andI good (score_valid _ _ _ _ good))))
+    (.orI₁ (RationalArithmetic.select_zero _ _ _ (eqb_of_ne Prf.hyp0)))
 
 theorem positive_score_valid (P d R C : PTm n) (hp : Γ ⊢[PRAAx] le one (score P d R C)) :
     Γ ⊢[PRAAx] valid P d R C :=
@@ -68,28 +66,20 @@ theorem zero_mask_count (N : PTm n) : Γ ⊢[PRAAx] count N zero ≐ zero := by
   have all : Γ ⊢[PRAAx] .all (count (var 0) zero ≐ zero) := by
     ipra_qfind [subst_count]
     · exact Foundations.FilteredEnumeration.rank_zero bitBody zero
-    · let Δ := (count (var 0) zero ≐ zero) :: Γ.map Fm.shift
-      have b : Δ ⊢[PRAAx] bit zero (var 0) ≐ zero :=
-        (congrAp2 remF (quo_zero _) (.eqRefl two)).eqTrans (rem_zero two)
-      have be : Δ ⊢[PRAAx] inst2 bitBody (var 0) zero ≐ zero := by rw [bit_body_at]; exact b
-      have s : Δ ⊢[PRAAx] Signum.sg (inst2 bitBody (var 0) zero) ≐ zero :=
-        (congrMonus (.eqRefl one) (congrMonus (.eqRefl one) be)).eqTrans Signum.sg_zero
-      exact (Foundations.FilteredEnumeration.rank_succ bitBody (var 0) zero).eqTrans
-        ((congrAdd Prf.hyp0 s).eqTrans (add_zero zero))
+    · exact (Foundations.FilteredEnumeration.rank_succ bitBody (var 0) zero).eqTrans
+        ((congrAdd Prf.hyp0 ((congrMonus (.eqRefl one) (congrMonus (.eqRefl one)
+          (show ((count (var 0) zero ≐ zero) :: Γ.map Fm.shift) ⊢[PRAAx] inst2 bitBody (var 0) zero ≐ zero by
+            rw [bit_body_at]; exact (congrAp2 remF (quo_zero _) (.eqRefl two)).eqTrans (rem_zero two)))).eqTrans Signum.sg_zero)).eqTrans (add_zero zero))
   simpa only [Fm.subst_eq,subst_count,Syn.subst_var,Syn.inst_zero,ConciseIPRA.PTm.subst_zero] using all.allE N
 
-theorem empty_valid (P d : PTm n) : Γ ⊢[PRAAx] valid P d zero zero := by
-  have hk := zero_mask_count (Γ := Γ) (length P)
-  refine .andI (hk.eqTrans (zero_mask_count d).eqSymm) (.impI ?_)
-  have ev : (value P d zero zero ≐ qzero) :: Γ ⊢[PRAAx] value P d zero zero ≐ GaussianRationalSyntheticDivision.qone := by
-    let A := original P d zero zero
-    have h : (value P d zero zero ≐ qzero) :: Γ ⊢[PRAAx] determinant A (rowSize P zero) ≐ determinant A zero :=
-      (RationalScalarDeterminantGaussianEmbedding.determinant_at A (rowSize P zero)).eqSymm.eqTrans
-      ((congrAp2 RationalScalarDeterminantGaussianEmbedding.determinantF (.eqRefl A) hk.wk).eqTrans
-        (RationalScalarDeterminantGaussianEmbedding.determinant_at A zero))
-    exact (embed_congr h).eqTrans ((RationalGaussianEmbedding.embed_equal _ _
-      (RationalScalarDeterminantGaussianEmbedding.empty_determinant A)).eqTrans RationalGaussianEmbedding.embed_one)
-  exact .impE GaussianRationalCurveFibers.gaussian_one_nonzero (ev.eqSymm.eqTrans Prf.hyp0)
+theorem empty_valid (P d : PTm n) : Γ ⊢[PRAAx] valid P d zero zero :=
+  let hk := zero_mask_count (Γ := Γ) (length P); let A := original P d zero zero
+  .andI (hk.eqTrans (zero_mask_count d).eqSymm) (.impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
+    (((embed_congr ((RationalScalarDeterminantGaussianEmbedding.determinant_at A (rowSize P zero)).eqSymm.eqTrans
+        ((congrAp2 RationalScalarDeterminantGaussianEmbedding.determinantF (.eqRefl A) hk.wk).eqTrans
+          (RationalScalarDeterminantGaussianEmbedding.determinant_at A zero)))).eqTrans
+      ((RationalGaussianEmbedding.embed_equal _ _ (RationalScalarDeterminantGaussianEmbedding.empty_determinant A)).eqTrans
+        RationalGaussianEmbedding.embed_one)).eqSymm.eqTrans Prf.hyp0)))
 
 def maskLimit (d : PTm n) : PTm n := pw two d
 def address (d R C : PTm n) : PTm n := maskLimit d*R+C
@@ -113,10 +103,8 @@ theorem limit_one_le (d : PTm n) : Γ ⊢[PRAAx] le one (maskLimit d) :=
   le_congr (.eqRefl _) (limit_positive d).eqSymm ((succ_monus_succ zero _).eqTrans (zero_le _))
 
 theorem address_bound (P d R C : PTm n) (hr : Γ ⊢[PRAAx] lt R (maskLimit (length P)))
-    (hc : Γ ⊢[PRAAx] lt C (maskLimit d)) : Γ ⊢[PRAAx] lt (address d R C) (horizon P d) := by
-  have first := add_lt_left (maskLimit d*R) hc
-  refine lt_of_lt_of_le first (le_congr ?_ (.eqRefl _) (le_mul_mono (le_refl (maskLimit d)) hr))
-  ipra_ring
+    (hc : Γ ⊢[PRAAx] lt C (maskLimit d)) : Γ ⊢[PRAAx] lt (address d R C) (horizon P d) :=
+  lt_of_lt_of_le (add_lt_left (maskLimit d*R) hc) (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (le_refl (maskLimit d)) hr))
 
 theorem address_decode (d R C : PTm n) (hc : Γ ⊢[PRAAx] lt C (maskLimit d)) : Γ ⊢[PRAAx]
     rowMask d (address d R C) ≐ R ⋏ columnMask d (address d R C) ≐ C :=
@@ -136,9 +124,8 @@ theorem candidate_score_at (P d z : PTm n) : Γ ⊢[PRAAx] inst2 scoreBody z (pa
     [fst_pair _ _, snd_pair _ _, .eqRefl z] using [scoreBody, inst2]
 
 theorem candidate_address_score (P d R C : PTm n) (hc : Γ ⊢[PRAAx] lt C (maskLimit d)) :
-    Γ ⊢[PRAAx] candidateScore P d (address d R C) ≐ score P d R C := by
-  have h := address_decode d R C hc
-  exact score_congr P d (.andE₁ h) (.andE₂ h)
+    Γ ⊢[PRAAx] candidateScore P d (address d R C) ≐ score P d R C :=
+  let h := address_decode d R C hc; score_congr P d (.andE₁ h) (.andE₂ h)
 
 theorem best_address_bound (P d : PTm n) : Γ ⊢[PRAAx] lt (bestAddress P d) (horizon P d) :=
   lt_congr (.eqRefl _) (horizon_positive P d).eqSymm
@@ -150,42 +137,37 @@ theorem best_mask_bounds (P d : PTm n) : Γ ⊢[PRAAx]
     (AnalyticNumberTheory.Multiplicative.rem_lt' (limit_positive d) (bestAddress P d))
 
 theorem best_score (P d z : PTm n) (hz : Γ ⊢[PRAAx] lt z (horizon P d)) :
-    Γ ⊢[PRAAx] le (candidateScore P d z) (candidateScore P d (bestAddress P d)) := by
-  have h := Probability.UnionUtility.argmax scoreBody (x := pairT P d)
-    (lt_congr (.eqRefl _) (horizon_positive P d) hz)
-  exact le_congr (candidate_score_at _ _ _) (candidate_score_at _ _ _) (.andE₂ h)
+    Γ ⊢[PRAAx] le (candidateScore P d z) (candidateScore P d (bestAddress P d)) :=
+  le_congr (candidate_score_at _ _ _) (candidate_score_at _ _ _)
+    (.andE₂ (Probability.UnionUtility.argmax scoreBody (x := pairT P d) (lt_congr (.eqRefl _) (horizon_positive P d) hz)))
 
-theorem best_valid (P d : PTm n) : Γ ⊢[PRAAx] valid P d (bestRow P d) (bestColumn P d) := by
-  have hb := candidate_address_score (Γ := Γ) P d zero zero (limit_one_le d)
-  have hz := address_bound (Γ := Γ) P d zero zero (limit_one_le (length P)) (limit_one_le d)
-  have hs := best_score P d (address d zero zero) hz
-  have scoreOne := (hb.eqTrans (score_valid P d zero zero (empty_valid P d))).eqTrans
-    (congrSucc (zero_mask_count (length P)))
-  exact positive_score_valid _ _ _ _ (le_congr scoreOne (.eqRefl _) hs)
+theorem best_valid (P d : PTm n) : Γ ⊢[PRAAx] valid P d (bestRow P d) (bestColumn P d) :=
+  positive_score_valid _ _ _ _ (le_congr
+    (((candidate_address_score P d zero zero (limit_one_le d)).eqTrans (score_valid P d zero zero (empty_valid P d))).eqTrans
+      (congrSucc (zero_mask_count (length P))))
+    (.eqRefl _) (best_score P d (address d zero zero) (address_bound P d zero zero (limit_one_le (length P)) (limit_one_le d))))
 
 theorem rank_maximal (P d R C : PTm n) (hR : Γ ⊢[PRAAx] lt R (maskLimit (length P)))
     (hC : Γ ⊢[PRAAx] lt C (maskLimit d)) (h : Γ ⊢[PRAAx] valid P d R C) :
-    Γ ⊢[PRAAx] le (rowSize P R) (rank P d) := by
-  have l := (candidate_address_score P d R C hC).eqTrans (score_valid P d R C h)
-  have r := score_valid (Γ := Γ) P d (bestRow P d) (bestColumn P d) (best_valid P d)
-  have bounds := best_score P d (address d R C) (address_bound P d R C hR hC)
-  exact (succ_monus_succ _ _).eqSymm.eqTrans (le_congr l r bounds)
+    Γ ⊢[PRAAx] le (rowSize P R) (rank P d) :=
+  (succ_monus_succ _ _).eqSymm.eqTrans (le_congr
+    ((candidate_address_score P d R C hC).eqTrans (score_valid P d R C h))
+    (score_valid P d (bestRow P d) (bestColumn P d) (best_valid P d))
+    (best_score P d (address d R C) (address_bound P d R C hR hC)))
 
 theorem larger_minor_zero (P d R C : PTm n) (hR : Γ ⊢[PRAAx] lt R (maskLimit (length P)))
     (hC : Γ ⊢[PRAAx] lt C (maskLimit d)) (h : Γ ⊢[PRAAx] rowSize P R ≐ columnSize d C)
-    (hk : Γ ⊢[PRAAx] lt (rank P d) (rowSize P R)) : Γ ⊢[PRAAx] clearedValue P d R C ≐ qzero := by
-  have hv : Γ ⊢[PRAAx] value P d R C ≐ qzero := .orE (eq_or_ne _ _) Prf.hyp0
-    (le_lt_absurd _ (rank_maximal P d R C hR.wk hC.wk (.andI h.wk Prf.hyp0)) hk.wk)
-  exact (RationalSelectedMinors.normalized_determinant_zero_iff P d R C (rowSize P R) (.eqRefl _) h).iffMpr hv
+    (hk : Γ ⊢[PRAAx] lt (rank P d) (rowSize P R)) : Γ ⊢[PRAAx] clearedValue P d R C ≐ qzero :=
+  (RationalSelectedMinors.normalized_determinant_zero_iff P d R C (rowSize P R) (.eqRefl _) h).iffMpr
+    (.orE (eq_or_ne _ _) Prf.hyp0 (le_lt_absurd _ (rank_maximal P d R C hR.wk hC.wk (.andI h.wk Prf.hyp0)) hk.wk))
 
 theorem horizon_exact (P d : PTm n) : Γ ⊢[PRAAx] horizon P d ≐ pw two (length P+d) :=
   (mul_comm (maskLimit d) (maskLimit (length P))).eqTrans (pw_add two (length P) d).eqSymm
 
-theorem best_cleared_nonzero (P d : PTm n) : Γ ⊢[PRAAx] neg (clearedValue P d (bestRow P d) (bestColumn P d) ≐ qzero) := by
-  have h := best_valid (Γ := Γ) P d
-  have e := RationalSelectedMinors.normalized_determinant_zero_iff P d (bestRow P d) (bestColumn P d)
-    (rank P d) (.eqRefl _) (.andE₁ h)
-  exact .impI (.impE (Prf.andE₂ h).wk (e.wk.iffMp Prf.hyp0))
+theorem best_cleared_nonzero (P d : PTm n) : Γ ⊢[PRAAx] neg (clearedValue P d (bestRow P d) (bestColumn P d) ≐ qzero) :=
+  let h := best_valid (Γ := Γ) P d
+  .impI (.impE (Prf.andE₂ h).wk
+    ((RationalSelectedMinors.normalized_determinant_zero_iff P d (bestRow P d) (bestColumn P d) (rank P d) (.eqRefl _) (.andE₁ h)).wk.iffMp Prf.hyp0))
 
 theorem rank_le_columns (P d : PTm n) : Γ ⊢[PRAAx] le (rank P d) d :=
   le_congr (Prf.andE₁ (best_valid P d)).eqSymm (.eqRefl _) (RationalSelectedMinors.count_bound d (bestColumn P d))

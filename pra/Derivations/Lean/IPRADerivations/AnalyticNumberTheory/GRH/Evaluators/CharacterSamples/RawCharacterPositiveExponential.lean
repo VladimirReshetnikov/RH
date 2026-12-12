@@ -52,13 +52,13 @@ private theorem product_sample (f g : PR 2) (p x y : PTm n) : Γ ⊢[PRAAx]
 private theorem product_fixed (f g : PR 2) (p x y : PTm n)
     (hf : Γ ⊢[PRAAx] point (ap2 f (productClock f g p x y) x) ≐ ap2 f (productClock f g p x y) x)
     (hg : Γ ⊢[PRAAx] point (ap2 g (productClock f g p x y) y) ≐ ap2 g (productClock f g p x y) y) :
-    Γ ⊢[PRAAx] point (ap2 (multiplyF f g) p (multiplyData f g x y)) ≐ ap2 (multiplyF f g) p (multiplyData f g x y) := by
-  have read := product_sample (Γ := Γ) f g p x y
-  exact (point_congr read).eqTrans ((point_mul _ _).eqTrans ((qmul_congr hf hg).eqTrans read.eqSymm))
+    Γ ⊢[PRAAx] point (ap2 (multiplyF f g) p (multiplyData f g x y)) ≐ ap2 (multiplyF f g) p (multiplyData f g x y) :=
+  let read := product_sample (Γ := Γ) f g p x y
+  (point_congr read).eqTrans ((point_mul _ _).eqTrans ((qmul_congr hf hg).eqTrans read.eqSymm))
 
-private theorem log_fixed (p N : PTm n) : Γ ⊢[PRAAx] point (ap2 logF p N) ≐ ap2 logF p N := by
-  have read := log_sample_at (Γ := Γ) p N
-  exact (point_congr read).eqTrans ((GaussianRationalConjugation.point_embed _).eqTrans read.eqSymm)
+private theorem log_fixed (p N : PTm n) : Γ ⊢[PRAAx] point (ap2 logF p N) ≐ ap2 logF p N :=
+  let read := log_sample_at (Γ := Γ) p N
+  (point_congr read).eqTrans ((GaussianRationalConjugation.point_embed _).eqTrans read.eqSymm)
 
 private theorem minus_one_fixed : Γ ⊢[PRAAx] point (minusOne : PTm n) ≐ minusOne :=
   (GaussianRationalConjugation.point_negative _).eqTrans
@@ -73,14 +73,12 @@ private theorem negative_log_fixed (p N : PTm n) :
   product_fixed logF constantF p N minusOne (log_fixed _ _) (constant_fixed _ _ minus_one_fixed)
 
 private theorem coordinate_fixed (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] point (weightCoordinate a b) ≐ weightCoordinate a b := by
-  let z := weightCoordinate a b
-  let q := radiusNumerator a
-  have representation := radius_represents a b hb
-  exact canonical_unique _ _ _ _ (GaussianRationalConjugation.point_canonical z)
+    Γ ⊢[PRAAx] point (weightCoordinate a b) ≐ weightCoordinate a b :=
+  let representation := radius_represents a b hb
+  canonical_unique _ _ _ _ (GaussianRationalConjugation.point_canonical (weightCoordinate a b))
     (GaussianRationalHorner.ofGaussian_canonical _ _ hb) hb
     (represents_congr (.eqRefl _) (GaussianRationalConjugation.native_real (ZT.ofNat a)) (.eqRefl _)
-      (GaussianRationalConjugation.point_represents z q b hb representation)) representation
+      (GaussianRationalConjugation.point_represents (weightCoordinate a b) (radiusNumerator a) b hb representation)) representation
 
 private theorem exponent_fixed (p N a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] point (ap2 exponentF p (exponentData N (weightCoordinate a b))) ≐
@@ -91,58 +89,46 @@ private theorem exponent_fixed (p N a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 private theorem conjugate_exponent (N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] crossEquivalent (GaussianNameConjugation.nameF exponentF) exponentF
       (exponentData N (weightCoordinate a b)) (exponentData N (weightCoordinate a b)) := by
-  let x := exponentData N (weightCoordinate a b)
-  have hx := exponent_regular N (weightCoordinate a b) hN
+  let x := exponentData N (weightCoordinate a b); have hx := exponent_regular N (weightCoordinate a b) hN
   refine GaussianNameConjugation.equal_samples_cross _ _ x x (GaussianNameConjugation.regular _ _ hx) hx (.allI ?_)
-  let y := exponentData (Syn.shift N) (weightCoordinate (Syn.shift a) (Syn.shift b))
-  have sample := GaussianNameConjugation.sample_at (Γ := Γ.map Fm.shift) exponentF (var 0) y
-  have fixed := exponent_fixed (var 0) (Syn.shift N) (Syn.shift a) (Syn.shift b) (Order.shift_one_le hb)
-  simpa only [GaussianNameConjugation.pointwiseEqual, Syn.shift, x, y, weightCoordinate,
+  simpa only [GaussianNameConjugation.pointwiseEqual, Syn.shift, x, weightCoordinate,
     RawCharacterNamedAnchorExponential.subst_exponentData, GaussianDominantPairAlgebra.subst_radiusPoint] using
-    sample.eqTrans fixed
+    (GaussianNameConjugation.sample_at exponentF (var 0) (exponentData (Syn.shift N) (weightCoordinate (Syn.shift a) (Syn.shift b)))).eqTrans
+      (exponent_fixed (var 0) (Syn.shift N) (Syn.shift a) (Syn.shift b) (Order.shift_one_le hb))
 
 private theorem conjugate_weight (N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] crossEquivalent (GaussianNameConjugation.nameF nameF) nameF (weightData N a b) (weightData N a b) := by
-  let x := exponentData N (weightCoordinate a b)
-  let R := exponentRadius N a b
-  have hx := exponential_input _ _ (exponent_regular N (weightCoordinate a b) hN)
-  have conjugated := GaussianNameConjugation.exponential_cross exponentF R x hx
-  have aligned := GaussianExponentialRadiusIndependence.independent_radii_proper
-    (GaussianNameConjugation.nameF exponentF) exponentF R R x x
-    (GaussianNameConjugation.exponential_input exponentF R x hx) hx (conjugate_exponent N a b hN hb)
-  exact cross_trans _ _ _ _ _ _ conjugated aligned
+    Γ ⊢[PRAAx] crossEquivalent (GaussianNameConjugation.nameF nameF) nameF (weightData N a b) (weightData N a b) :=
+  let x := exponentData N (weightCoordinate a b); let R := exponentRadius N a b
+  let hx := exponential_input _ _ (exponent_regular N (weightCoordinate a b) hN)
+  cross_trans _ _ _ _ _ _ (GaussianNameConjugation.exponential_cross exponentF R x hx)
+    (GaussianExponentialRadiusIndependence.independent_radii_proper (GaussianNameConjugation.nameF exponentF) exponentF R R x x
+      (GaussianNameConjugation.exponential_input exponentF R x hx) hx (conjugate_exponent N a b hN hb))
 
 private theorem coordinate_double (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] qadd (weightCoordinate a (b*two)) (weightCoordinate a (b*two)) ≐ weightCoordinate a b := by
-  let h := weightCoordinate a (b*two)
-  let u := radiusNumerator a
-  have hE := positive_product _ _ hb (le_succ_self one)
-  have half := radius_represents a (b*two) hE
-  have whole := GaussianRationalSyntheticDivision.rescale_to (weightCoordinate a b) u b two (b*two)
-    (radius_represents a b hb) (.eqRefl _)
-  have lhs := GaussianRationalHorner.qadd_represents h h u u (b*two) hE half half
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add u u) (ComplexLogarithmRemainder.scale two u) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;>
-      ipra_simps <;> ring
-  exact canonical_unique _ _ _ _ (GaussianRationalHorner.qadd_canonical _ _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hb) hE
-    (represents_congr (.eqRefl _) e (.eqRefl _) lhs) whole
+    Γ ⊢[PRAAx] qadd (weightCoordinate a (b*two)) (weightCoordinate a (b*two)) ≐ weightCoordinate a b :=
+  let h := weightCoordinate a (b*two); let u := radiusNumerator a; let hE := positive_product _ _ hb (le_succ_self one)
+  let half := radius_represents a (b*two) hE
+  canonical_unique _ _ _ _ (GaussianRationalHorner.qadd_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hb) hE
+    (represents_congr (.eqRefl _)
+      (show Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add u u) (ComplexLogarithmRemainder.scale two u) by
+        apply GaussianRootAlgebra.equal_of_values <;>
+          simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;>
+          ipra_simps <;> ring)
+      (.eqRefl _) (GaussianRationalHorner.qadd_represents h h u u (b*two) hE half half))
+    (GaussianRationalSyntheticDivision.rescale_to (weightCoordinate a b) u b two (b*two) (radius_represents a b hb) (.eqRefl _))
 
 /-- Exact nonnegative observations of the same object exponential. -/
 theorem positive_cross (N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] crossEquivalent positiveF nameF (positiveData N a b) (weightData N a b) := by
-  let h := weightCoordinate a (b*two)
-  let x := weightData N a (b*two)
-  have hx := name_regular N h hN
-  have hc := conjugate_weight N a (b*two) hN (positive_product _ _ hb (le_succ_self one))
-  have square := GaussianGammaAdjacentCutoff.multiply_cross nameF nameF (GaussianNameConjugation.nameF nameF) nameF
-    x x x x hx hx (GaussianNameConjugation.regular _ _ hx) hx (cross_refl _ _ hx) hc
-  have sum := exponential_add N h h hN
-  have exactDatum : Γ ⊢[PRAAx] data N (qadd h h) ≐ data N (weightCoordinate a b) := by
-    ipra_congr (data (var 0) (var 1) : PTm 2) with [.eqRefl _, coordinate_double a b hb]
-  exact GaussianNameEquivalence.cross_data_congr _ _ _ _ _ _ (.eqRefl _) exactDatum
-    (cross_trans _ _ _ _ _ _ square sum)
+    Γ ⊢[PRAAx] crossEquivalent positiveF nameF (positiveData N a b) (weightData N a b) :=
+  let h := weightCoordinate a (b*two); let x := weightData N a (b*two); let hx := name_regular N h hN
+  GaussianNameEquivalence.cross_data_congr _ _ _ _ _ _ (.eqRefl _)
+    (show Γ ⊢[PRAAx] data N (qadd h h) ≐ data N (weightCoordinate a b) by
+      ipra_congr (data (var 0) (var 1) : PTm 2) with [.eqRefl _, coordinate_double a b hb])
+    (cross_trans _ _ _ _ _ _
+      (GaussianGammaAdjacentCutoff.multiply_cross nameF nameF (GaussianNameConjugation.nameF nameF) nameF x x x x
+        hx hx (GaussianNameConjugation.regular _ _ hx) hx (cross_refl _ _ hx)
+        (conjugate_weight N a (b*two) hN (positive_product _ _ hb (le_succ_self one))))
+      (exponential_add N h h hN))
 
 theorem positive_regular (N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] pointCN positiveF (positiveData N a b) :=

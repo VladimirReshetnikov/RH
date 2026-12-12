@@ -47,26 +47,20 @@ abbrev freeIndex (A N V k : PTm n) : PTm n := sel zeroBody k V (finalHistory A N
 theorem free_count (A N V : PTm n) : Γ ⊢[PRAAx] freeCount A N V ≐ zeroCount (finalHistory A N V) V := by
   unfold freeCount Foundations.FilteredEnumeration.rank zeroCount
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [inst2_sgB, zero_body_at]
-  exact Foundations.FiniteFiberGrouping.sg_eqb _ _
+  rw [inst2_sgB, zero_body_at]; exact Foundations.FiniteFiberGrouping.sg_eqb _ _
 
 theorem free_index_spec (A N V k : PTm n) (hk : Γ ⊢[PRAAx] lt k (freeCount A N V)) :
-    Γ ⊢[PRAAx] lt (freeIndex A N V k) V ⋏ (entry (finalHistory A N V) (freeIndex A N V k) ≐ zero) := by
-  have chosen := sel_spec zeroBody hk
-  have kept := chosen.andE₂.andE₁
-  rw [zero_body_at] at kept
-  exact .andI chosen.andE₁ (eq_of_eqb_ne kept)
+    Γ ⊢[PRAAx] lt (freeIndex A N V k) V ⋏ (entry (finalHistory A N V) (freeIndex A N V k) ≐ zero) :=
+  let chosen := sel_spec zeroBody hk
+  .andI chosen.andE₁ (eq_of_eqb_ne (by simpa only [zero_body_at] using chosen.andE₂.andE₁))
 
 private theorem locate_free_index (A N V j : PTm n)
     (hj : Γ ⊢[PRAAx] lt j V) (hz : Γ ⊢[PRAAx] entry (finalHistory A N V) j ≐ zero) :
     let k := Foundations.FilteredEnumeration.rank zeroBody j (finalHistory A N V)
-    Γ ⊢[PRAAx] lt k (freeCount A N V) ⋏ (freeIndex A N V k ≐ j) := by
-  have bit : Γ ⊢[PRAAx] inst2 zeroBody j (finalHistory A N V) ≐ one := by
-    rw [zero_body_at]
-    exact eqb_of_eq hz
-  have present : Γ ⊢[PRAAx] neg (inst2 zeroBody j (finalHistory A N V) ≐ zero) :=
-    .impI (one_ne_zero _ (bit.wk.eqSymm.eqTrans Prf.hyp0))
-  exact .andI (rank_lt_size zeroBody hj present) (sel_rank zeroBody hj present)
+    Γ ⊢[PRAAx] lt k (freeCount A N V) ⋏ (freeIndex A N V k ≐ j) :=
+  let present : Γ ⊢[PRAAx] neg (inst2 zeroBody j (finalHistory A N V) ≐ zero) :=
+    .impI (one_ne_zero _ ((show Γ ⊢[PRAAx] inst2 zeroBody j (finalHistory A N V) ≐ one by rw [zero_body_at]; exact eqb_of_eq hz).wk.eqSymm.eqTrans Prf.hyp0))
+  .andI (rank_lt_size zeroBody hj present) (sel_rank zeroBody hj present)
 
 private def freeRowBody : PTm 2 :=
   unit (fstT (var 1)) (sel zeroBody (var 0) (fstT (var 1)) (sndT (var 1)))
@@ -80,9 +74,7 @@ def frame (A N V : PTm n) : PTm n := append A (freeRows A N V)
 
 ipra_subst frame [subst_append, subst_freeRows]
 
-private theorem free_rows_length (A N V : PTm n) :
-    Γ ⊢[PRAAx] length (freeRows A N V) ≐ freeCount A N V :=
-  sequence_length _ _ _
+private theorem free_rows_length (A N V : PTm n) : Γ ⊢[PRAAx] length (freeRows A N V) ≐ freeCount A N V := sequence_length _ _ _
 
 private theorem free_row_at (A N V k : PTm n) (hk : Γ ⊢[PRAAx] lt k (freeCount A N V)) :
     Γ ⊢[PRAAx] entry (freeRows A N V) k ≐ unit V (freeIndex A N V k) := by
@@ -103,10 +95,9 @@ theorem frame_original_row (A N V i : PTm n)
 /-- The row at each appended position is the actual standard coordinate vector. -/
 theorem frame_coordinate_row (A N V k : PTm n)
     (hLen : Γ ⊢[PRAAx] length A ≐ N) (hk : Γ ⊢[PRAAx] lt k (freeCount A N V)) :
-    Γ ⊢[PRAAx] entry (frame A N V) (N + k) ≐ unit V (freeIndex A N V k) := by
-  have shiftIndex := entry_congr (Γ := Γ) (.eqRefl (frame A N V)) (congrAdd hLen.eqSymm (.eqRefl k))
-  exact shiftIndex.eqTrans ((append_right (lt_congr (.eqRefl _) (free_rows_length A N V).eqSymm hk)).eqTrans
-    (free_row_at A N V k hk))
+    Γ ⊢[PRAAx] entry (frame A N V) (N + k) ≐ unit V (freeIndex A N V k) :=
+  (entry_congr (.eqRefl (frame A N V)) (congrAdd hLen.eqSymm (.eqRefl k))).eqTrans
+    ((append_right (lt_congr (.eqRefl _) (free_rows_length A N V).eqSymm hk)).eqTrans (free_row_at A N V k hk))
 
 theorem frame_original_cell (A N V i j : PTm n)
     (hLen : Γ ⊢[PRAAx] length A ≐ N) (hi : Γ ⊢[PRAAx] lt i N) :
@@ -127,13 +118,12 @@ private theorem frame_count_eq (A N V : PTm n) (hRank : Γ ⊢[PRAAx] rank A N V
   (congrAdd hRank.eqSymm (free_count A N V)).eqTrans (count_partition (finalHistory A N V) V)
 
 private theorem row_length_at (A N V i : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
-    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] length (entry A i) ≐ V := by
-  ipra_elim hA.andE₂ at i with [hi]
+    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] length (entry A i) ≐ V := by ipra_elim hA.andE₂ at i with [hi]
 
 private theorem suffix_index_lt {a i d : PTm n} (ha : Γ ⊢[PRAAx] le a i) (hi : Γ ⊢[PRAAx] lt i (a + d)) :
-    Γ ⊢[PRAAx] lt (monus i a) d := by
-  have expanded := lt_congr ((eq_add_of_le ha).eqTrans (add_comm _ _)) (add_comm _ _) hi
-  exact le_of_add_le_add_right (c := a) (le_congr (succ_add _ _).eqSymm (.eqRefl _) expanded)
+    Γ ⊢[PRAAx] lt (monus i a) d :=
+  le_of_add_le_add_right (c := a) (le_congr (succ_add _ _).eqSymm (.eqRefl _)
+    (lt_congr ((eq_add_of_le ha).eqTrans (add_comm _ _)) (add_comm _ _) hi))
 
 /-- Full original row rank makes the appended frame an actual square table. -/
 theorem frame_square_shape (A N V : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
@@ -141,20 +131,16 @@ theorem frame_square_shape (A N V : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
   have width := frame_count_eq A N V hRank
   refine .andI ((frame_length A N V hA.andE₁).eqTrans width) ?_
   ipra_enter [hi] with [hA, width]
-  refine .orE (lt_or_le (var 0) (Syn.shift N)) ?_ ?_
-  · exact (congrFst (frame_original_row _ _ _ _ hA.wk.andE₁ Prf.hyp0)).eqTrans
-      (row_length_at _ _ _ _ hA.wk Prf.hyp0)
-  · have hk := suffix_index_lt Prf.hyp0 (lt_congr (.eqRefl _) width.wk.eqSymm hi.wk)
-    exact (congrFst ((entry_congr (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans
-      (frame_coordinate_row _ _ _ _ hA.wk.andE₁ hk))).eqTrans (unit_length _ _)
+  exact .orE (lt_or_le (var 0) (Syn.shift N))
+    ((congrFst (frame_original_row _ _ _ _ hA.wk.andE₁ Prf.hyp0)).eqTrans (row_length_at _ _ _ _ hA.wk Prf.hyp0))
+    ((congrFst ((entry_congr (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans
+      (frame_coordinate_row _ _ _ _ hA.wk.andE₁ (suffix_index_lt Prf.hyp0 (lt_congr (.eqRefl _) width.wk.eqSymm hi.wk))))).eqTrans (unit_length _ _))
 
 private theorem row_dot_same_row (A B V C i j : PTm n) (read : Γ ⊢[PRAAx] entry A i ≐ entry B j) :
     Γ ⊢[PRAAx] rowDot A V C i ≐ rowDot B V C j := by
-  unfold rowDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  unfold rowDot; refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   ipra_enter [_hk] with [read]
-  exact (dot_body_at _ _ _ (var 0)).eqTrans
-    ((qmul_congr (entry_congr read (.eqRefl _)) (.eqRefl _)).eqTrans (dot_body_at _ _ _ _).eqSymm)
+  exact (dot_body_at _ _ _ (var 0)).eqTrans ((qmul_congr (entry_congr read (.eqRefl _)) (.eqRefl _)).eqTrans (dot_body_at _ _ _ _).eqSymm)
 
 private theorem frame_null_original (A N V C : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
     (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) (h : Γ ⊢[PRAAx] nullRows (frame A N V) V V C) :
@@ -167,18 +153,14 @@ private theorem frame_null_original (A N V C : PTm n) (hA : Γ ⊢[PRAAx] shape 
 private theorem frame_null_free_at (A N V C j : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
     (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) (h : Γ ⊢[PRAAx] nullRows (frame A N V) V V C)
     (hj : Γ ⊢[PRAAx] lt j V) (hz : Γ ⊢[PRAAx] entry (finalHistory A N V) j ≐ zero) :
-    Γ ⊢[PRAAx] recode (entry C j) ≐ qzero := by
+    Γ ⊢[PRAAx] recode (entry C j) ≐ qzero :=
   let k := Foundations.FilteredEnumeration.rank zeroBody j (finalHistory A N V)
-  let s := freeIndex A N V k
-  have located := locate_free_index A N V j hj hz
-  have hk : Γ ⊢[PRAAx] lt k (freeCount A N V) := located.andE₁
-  have inside := lt_congr (.eqRefl _) (frame_count_eq A N V hRank) (add_lt_left N hk)
-  have sBound := (free_index_spec A N V k hk).andE₁
-  have original := frame_coordinate_row A N V k hA.andE₁ hk
-  have same := row_dot_same_row (frame A N V) (singleton (unit V s)) V C (N + k) zero
-    (original.eqTrans (singleton_lookup _).eqSymm)
-  have selects := (same.eqTrans (unit_dot V s C sBound)).eqTrans (recode_congr (entry_congr (.eqRefl _) located.andE₂))
-  exact selects.eqSymm.eqTrans (null_at (frame A N V) V V C (N + k) h inside)
+  let located := locate_free_index A N V j hj hz; let hk : Γ ⊢[PRAAx] lt k (freeCount A N V) := located.andE₁
+  (((row_dot_same_row (frame A N V) (singleton (unit V (freeIndex A N V k))) V C (N + k) zero
+      ((frame_coordinate_row A N V k hA.andE₁ hk).eqTrans (singleton_lookup _).eqSymm)).eqTrans
+    (unit_dot V (freeIndex A N V k) C (free_index_spec A N V k hk).andE₁)).eqTrans
+    (recode_congr (entry_congr (.eqRefl _) located.andE₂))).eqSymm.eqTrans
+    (null_at (frame A N V) V V C (N + k) h (lt_congr (.eqRefl _) (frame_count_eq A N V hRank) (add_lt_left N hk)))
 
 /-- The vector is zero as a field value at each unmarked column. -/
 def zeroOnFree (A N V C : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift V) ⟶
@@ -195,8 +177,7 @@ private theorem zero_on_free_at (A N V C j : PTm n)
 private theorem frame_null_free (A N V C : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
     (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) (h : Γ ⊢[PRAAx] nullRows (frame A N V) V V C) :
     Γ ⊢[PRAAx] zeroOnFree A N V C := by
-  ipra_enter [hj, hz] with [hA, hRank, h]
-  exact frame_null_free_at _ _ _ _ (var 0) hA hRank h hj hz
+  ipra_enter [hj, hz] with [hA, hRank, h]; exact frame_null_free_at _ _ _ _ (var 0) hA hRank h hj hz
 
 /-- When all free coordinates vanish, a marked pivot row reads the corresponding coordinate. -/
 theorem marked_dot_of_free_zero (A N V C j : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
@@ -210,31 +191,27 @@ theorem frame_null_zero (A N V C : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
     (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) (h : Γ ⊢[PRAAx] nullRows (frame A N V) V V C) :
     Γ ⊢[PRAAx] zeroVector C V := by
   have free := frame_null_free A N V C hA hRank h
-  have reduced := (GaussianRationalEliminationLoop.final_null_equivalence A N V C hA).iffMp
-    (frame_null_original A N V C hA hRank h)
+  have reduced := (GaussianRationalEliminationLoop.final_null_equivalence A N V C hA).iffMp (frame_null_original A N V C hA hRank h)
   ipra_enter [hj] with [hA, free, reduced]
-  refine .orE (eq_or_ne (entry (finalHistory (Syn.shift A) (Syn.shift N) (Syn.shift V)) (var 0)) zero)
-    (zero_on_free_at _ _ _ _ _ free.wk hj.wk Prf.hyp0) ?_
-  exact (marked_dot_of_free_zero _ _ _ _ _ hA.wk free.wk hj.wk Prf.hyp0).eqSymm.eqTrans
-    (null_at _ _ _ _ _ reduced.wk (tag_row_bound _ _ _ _ hj.wk Prf.hyp0))
+  exact .orE (eq_or_ne (entry (finalHistory (Syn.shift A) (Syn.shift N) (Syn.shift V)) (var 0)) zero)
+    (zero_on_free_at _ _ _ _ _ free.wk hj.wk Prf.hyp0)
+    ((marked_dot_of_free_zero _ _ _ _ _ hA.wk free.wk hj.wk Prf.hyp0).eqSymm.eqTrans
+      (null_at _ _ _ _ _ reduced.wk (tag_row_bound _ _ _ _ hj.wk Prf.hyp0)))
 
 /-- The square frame has full computed rank. -/
 theorem frame_rank (A N V : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
-    (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) : Γ ⊢[PRAAx] rank (frame A N V) V V ≐ V := by
-  let F := frame A N V
-  refine .orE (lt_or_eq_of_le (rank_bound F V V)) ?_ Prf.hyp0
-  let Δ := lt (rank F V V) V :: Γ
-  let C := GaussianRationalAnnihilatorVector.run F V V
-  have cert := GaussianRationalAnnihilatorVector.returned_certificate (Γ := Δ) F V V
-    (.andI (frame_square_shape A N V hA.wk hRank.wk) Prf.hyp0)
-  exact .botE _ (zero_nonzero_absurd C V (frame_null_zero A N V C hA.wk hRank.wk cert.andE₂.andE₂) cert.andE₂.andE₁)
+    (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) : Γ ⊢[PRAAx] rank (frame A N V) V V ≐ V :=
+  let F := frame A N V; let C := GaussianRationalAnnihilatorVector.run F V V
+  .orE (lt_or_eq_of_le (rank_bound F V V))
+    (let cert := GaussianRationalAnnihilatorVector.returned_certificate (Γ := lt (rank F V V) V :: Γ) F V V
+       (.andI (frame_square_shape A N V hA.wk hRank.wk) Prf.hyp0)
+     .botE _ (zero_nonzero_absurd C V (frame_null_zero A N V C hA.wk hRank.wk cert.andE₂.andE₂) cert.andE₂.andE₁))
+    Prf.hyp0
 
 theorem frame_trivial_kernel (A N V : PTm n) (hA : Γ ⊢[PRAAx] shape A N V)
-    (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) : Γ ⊢[PRAAx] neg (hasNonzeroNull (frame A N V) V V) := by
-  have square := frame_square_shape A N V hA hRank
-  have full := frame_rank A N V hA hRank
-  refine .impI (lt_irrefl V Fm.bot (lt_congr full.wk (.eqRefl _) ?_))
-  exact has_nonzero_null_implies_deficit _ _ _ square.wk Prf.hyp0
+    (hRank : Γ ⊢[PRAAx] rank A N V ≐ N) : Γ ⊢[PRAAx] neg (hasNonzeroNull (frame A N V) V V) :=
+  .impI (lt_irrefl V Fm.bot (lt_congr (frame_rank A N V hA hRank).wk (.eqRefl _)
+    (has_nonzero_null_implies_deficit _ _ _ (frame_square_shape A N V hA hRank).wk Prf.hyp0)))
 
 theorem actual_frame_rank_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (shape (var 0) (var 1) (var 2) ⟶ rank (var 0) (var 1) (var 2) ≐ var 1 ⟶
