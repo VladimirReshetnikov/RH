@@ -5428,12 +5428,13 @@ determinant argument.
   [normalized chain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainForm.lean),
   acceptance forces the [flag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainFlag.lean)
   and [unit multipliers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainUnits.lean).
-  The [local count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainList.lean)
-  uses original orbit recurrences, accepted representatives,
-  matrix identities, endpoint tests and separation. The new columns
-  are computed. We need these local lists and checks, the product
-  comparison for the tally, the split and rescaling for the actual
-  character, and the projection and phase-trace identities.
+  The [product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitImageProduct.lean)
+  uses the actual projected lists. We [compute both references](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainEndpoints.lean)
+  and [prove separation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnSeparation.lean)
+  for the relative matrices. The [chain estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainLevel.lean)
+  needs the remaining matrix identities and orbit recurrences,
+  the projection tests and the phase-trace identity. Identifying
+  the actual character also needs the split and rescaling.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5457,11 +5458,13 @@ determinant argument.
   to two congruences per place and column. The
   [coordinate calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSplitDescent.lean)
   computes the inverse trace matrix and the lifts from the two sides
-  of a split basis and the scaled inverse map. We still need the
-  basis identities, integral forward and scaled inverse matrices,
-  line congruences for the forward map and computed lifts, the
-  lattice candidates and frames, marked isometries, shell estimates
-  and endpoint counts.
+  of a split basis and the scaled inverse map. The
+  [generator test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGeneratorDescent.lean)
+  checks vanishing products against forward columns and cleared
+  inverse rows. We still need the two split basis identities,
+  integrality and generator tests on these matrices, the lattice
+  candidates and frames, marked isometries, shell estimates and
+  endpoint counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5490,8 +5493,12 @@ determinant argument.
   discharges the exactness premise of the [residual estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicNativeResidual.lean).
   The [product estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicComputedProduct.lean)
   computes the coefficient, value and quotient bounds and gives a
-  clock for error at most `2⁻ᵗ` at a unit label. We still need the
-  connection to the actual basis and the trace data of the generator.
+  clock for error at most `2⁻ᵗ` at a unit label. The
+  [embedding trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicEmbeddingTrace.lean)
+  agrees with the signed Ramanujan sum of the coefficients to
+  the requested precision. We still need to identify this value
+  with the trace of the stored multiplication matrix and connect
+  the cyclotomic basis to the generator data.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
