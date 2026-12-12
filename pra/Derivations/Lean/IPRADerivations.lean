@@ -3069,6 +3069,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockNodesLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockNodesGuard
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockNodesPole
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicFactorPrimeDivisor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicBinomialValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicFactorPrimeExact
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SubstPairLemmas
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SubstPairPole
