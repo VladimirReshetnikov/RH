@@ -61,22 +61,63 @@ context whenever $C\ge 1+32Ty^2$. Indeed, the possible loss
 $\gamma^2/(2C)$ is at most $1/(64T)$, whereas the cut gives a
 margin greater than $1/(16T)$.
 
-There is an explicit alternative to avoiding all ties by a generic
-real choice. For a **fixed finite list** clear the coordinates to
-one positive denominator $D$. Choose $C$ above the preceding floors
-and at least $1+(D-x)^2+v^2$ for every pair $(x,y),(u,v)$.
-The same module proves two pointwise comparisons for $w=W/V\ge1/2$,
-$V>0$. A larger $u$ wins. At equal abscissa the smaller absolute
-ordinate wins. In either strict comparison the gap is at least
-$1/(2CD^2)$. These are `larger_real` and `lower_ordinate`.
-Occurrences with identical abscissa and absolute ordinate still have
-to be combined with their phases and multiplicities.
+**Choosing the scale before choosing the grid.** A direct way to break
+ties on a finite list is to make $C$ large enough to dominate the sums of
+squared numerators in the comparisons. The bounds in the same module,
+`larger_real` and `lower_ordinate`, implement this with an explicit
+pairwise threshold. Refining the grid can then raise $C$ and weaken
+the Gaussian decay at high ordinates.
 
-This does not justify truncation to that list. As $C$ grows, Gaussian
-decay at high ordinates weakens. Enlarging the list can in turn raise
-$D$ and $C$. A usable proof must choose a consistent height, variance
-and precision and bound the resulting tail. Very close roots may need
-to be estimated together.
+The following choice avoids this dependence. Let $J$ be the height
+index of the report and put
+
+$$
+H=J+1,\quad C_0=1+128T+32TH^2,\quad
+P=8D^2,\quad A=C_0P+1,\quad C=A/P .
+$$
+
+Here $D$ is any positive common denominator for the grid. Throughout
+
+$$
+|w-1|\le 1/(2A)
+$$
+
+we have three estimates in iPRA. Each is stated with denominators
+cleared and $w=W/V$ with $V>0$.
+
+* **The crossed entry.** [The report geometry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianReport.lean)
+  bounds its absolute ordinate by $H$. The [rational window bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianWindow.lean)
+  then gives $f(w)>-1/2+8\delta$. The theorem `report_window` uses
+  only the upper endpoint of the window and works even if the entry
+  is written with a different denominator.
+* **Competing entries.** For grid points $0\le x\le2D$ and $y\ge0$,
+  [compare_scores and score_gap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianTilt.lean)
+  order distinct pairs $(x,y)$ independently of $w$. The winning
+  rate exceeds the other by at least $1/(2AD)$.
+* **High ordinates.** For any $0\le\beta\le2$ and
+  $\gamma^2\ge1+12(C_0+1)$, [tilted_tail](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianShared.lean)
+  gives $f(w)\le-1-(\gamma^2-1)/(4C)$. This follows from a
+  [quadratic estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianTail.lean) valid for every
+  $0<C\le C_0+1$. The cutoff is independent of $D$.
+
+To see the ordering, add $w$ to the rate and multiply by $AD$.
+The result is
+
+$$
+4D\big(2DC_0 x+(D-x)^2-y^2\big) + \big(1+A(w-1)\big)x.
+$$
+
+The first term is a multiple of $4D$. The second lies between
+$x/2$ and $3x/2$, hence between zero and $3D$. It preserves every
+strict comparison of the first terms. At a tie it separates distinct
+abscissas by at least $1/2$. If the abscissas agree, equality of the
+first terms also forces equal absolute ordinates.
+
+This separates **rational data**. The gap and window can shrink as
+$D$ grows. A root approximation accurate to $1/D$ alone would not
+justify resolving a gap of order $1/D^3$. We still need a bound on
+the total tail, control of approximation errors and a phase argument
+for coincident or very close contributions.
 
 ### Separate all the prime samples at once
 
@@ -107,8 +148,8 @@ estimate and simultaneous choice over a finite dilation net to prove.
 1. **A finite explicit formula.** Starting from the failed Taylor cut,
    obtain a common family of dilations with the required weighted excess.
    Budget the error in the roots, their phases, the omitted ordinates,
-   higher powers and trimming. The two checked calculations above
-   address only the rate and the separation.
+   higher powers and trimming. The checked calculations above
+   give rate, separation and pointwise tail bounds.
 2. **Quantitative tensor comparison.** Replace the simultaneous choice
    of [tensor functionals](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2342-L2378) and the
    [limiting construction of certificates](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L5501-L5566)
