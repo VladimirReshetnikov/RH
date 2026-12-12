@@ -2762,6 +2762,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovSilent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovAuxiliary
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovPivot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovRow
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovUnique
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovIntertwine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovMeasured
