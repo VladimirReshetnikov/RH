@@ -54,16 +54,14 @@ theorem unit_shape (m : PTm n) : Γ ⊢[PRAAx] rowShape (unitRows m) m zero := b
     (congrFst (unit_row (Syn.shift m) (var 0) Prf.hyp0)).eqTrans (singleton_length _)
 
 theorem orbit_zero (F m c x r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
-    entry (orbit F m c x zero) r ≐ basis m zero r := by
-  have e := GaussianPolynomialMultiplicationMatrix.stage_zero (Γ := Γ) F (unitRows m) m zero c
-  have start := entry_congr (GaussianPolynomialMonicCompanion.values_congr e (.eqRefl m) (.eqRefl x))
-      (.eqRefl r)
-  have initial := (GaussianPolynomialMultiplicationMatrix.normalized_values_entry (unitRows m) m r x hr).eqTrans
-    (GaussianPolynomialMonicCompanion.values_lookup (unitRows m) m x r hr)
-  have unit := (GaussianPolynomialMonicCompanion.evaluation_congr (unit_row m r hr) (.eqRefl x)).eqTrans
-      ((singleton_evaluation _ _).eqTrans (GaussianTranslatedNonconstant.recode_eq _ (delta_canonical _ _)))
-  exact start.eqTrans (initial.eqTrans (unit.eqTrans
-    (delta_congr (a := succ r) (b := r+succ zero) (by ipra_ring) (.eqRefl m))))
+    entry (orbit F m c x zero) r ≐ basis m zero r :=
+  (entry_congr (GaussianPolynomialMonicCompanion.values_congr
+      (GaussianPolynomialMultiplicationMatrix.stage_zero F (unitRows m) m zero c) (.eqRefl m) (.eqRefl x)) (.eqRefl r)).eqTrans
+    (((GaussianPolynomialMultiplicationMatrix.normalized_values_entry (unitRows m) m r x hr).eqTrans
+        (GaussianPolynomialMonicCompanion.values_lookup (unitRows m) m x r hr)).eqTrans
+      (((GaussianPolynomialMonicCompanion.evaluation_congr (unit_row m r hr) (.eqRefl x)).eqTrans
+          ((singleton_evaluation _ _).eqTrans (GaussianTranslatedNonconstant.recode_eq _ (delta_canonical _ _)))).eqTrans
+        (delta_congr (a := succ r) (b := r+succ zero) (by ipra_ring) (.eqRefl m))))
 
 /-- Same cyclic orbit of the already-certified matrix, in two-coordinate
 form convenient for proving which basis vector is reached. -/
@@ -73,16 +71,14 @@ theorem orbit_succ (F m c x j r : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       qsub (padded (orbit F m c x j) m (succ r))
         (qmul (entry (orbit F m c x j) zero) (entry (monicValues F m x) (succ r))) := by
   let R := orbit F m c x j
-  have prev := multiplication_stage_succ F (unitRows m) m zero c j x r hm hF (unit_shape m) hr
-  have dot := scalar_dot (monicValues F m x) (GaussianMonicCompanionAction.column R m) m r zero hm hr
-  refine prev.eqTrans (dot.eqTrans (qsub_congr ?_ (qmul_congr (GaussianMonicCompanionAction.column_lookup R m zero hm) (.eqRefl _))))
+  refine (multiplication_stage_succ F (unitRows m) m zero c j x r hm hF (unit_shape m) hr).eqTrans
+    ((scalar_dot (monicValues F m x) (GaussianMonicCompanionAction.column R m) m r zero hm hr).eqTrans
+      (qsub_congr ?_ (qmul_congr (GaussianMonicCompanionAction.column_lookup R m zero hm) (.eqRefl _))))
   unfold GaussianMonicCompanionAction.next
-  refine .orE (lt_or_le (succ r) m) ?_ ?_
-  · exact (RationalArithmetic.select_one _ _ _ (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqTrans
-      ((GaussianMonicCompanionAction.column_lookup R m (succ r) Prf.hyp0).eqTrans
-        (padded_inside _ _ _ Prf.hyp0).eqSymm)
-  · exact (RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqTrans
-      (padded_outside _ _ _ Prf.hyp0).eqSymm
+  exact .orE (lt_or_le (succ r) m)
+    ((RationalArithmetic.select_one _ _ _ (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqTrans
+      ((GaussianMonicCompanionAction.column_lookup R m (succ r) Prf.hyp0).eqTrans (padded_inside _ _ _ Prf.hyp0).eqSymm))
+    ((RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqTrans (padded_outside _ _ _ Prf.hyp0).eqSymm)
 
 private def atBasis (F m c x j : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶
@@ -96,11 +92,9 @@ ipra_subst basisLaw
 
 private theorem read_basis (F m c x j r : PTm n)
     (h : Γ ⊢[PRAAx] atBasis F m c x j) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
-    entry (orbit F m c x j) r ≐ basis m j r := by
-  have rule : Γ ⊢[PRAAx] lt r m ⟶ entry (orbit F m c x j) r ≐ basis m j r := by
-    simpa only [atBasis,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_entry,subst_basis,subst_orbit,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE r
-  exact .impE rule hr
+    entry (orbit F m c x j) r ≐ basis m j r :=
+  .impE (by simpa only [atBasis,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_entry,subst_basis,subst_orbit,
+    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE r) hr
 
 private theorem basis_miss {m j r : PTm n}
     (ne : Γ ⊢[PRAAx] neg (r+succ j ≐ m)) : Γ ⊢[PRAAx] basis m j r ≐ qzero :=
@@ -113,24 +107,18 @@ private theorem basis_hit {m j r : PTm n}
 private theorem basis_step (F m c x j r : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hF : Γ ⊢[PRAAx] rowShape F m c)
     (h : Γ ⊢[PRAAx] atBasis F m c x j) (hj : Γ ⊢[PRAAx] lt (succ j) m)
-    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] entry (orbit F m c x (succ j)) r ≐ basis m (succ j) r := by
-  have topZero : Γ ⊢[PRAAx] basis m j zero ≐ qzero := basis_miss (.impI
-    (lt_irrefl m _ (lt_congr ((by ipra_ring : Γ ⊢[PRAAx] zero+succ j ≐ succ j).eqSymm.wk.eqTrans
-      Prf.hyp0) (.eqRefl _) hj.wk)))
-  have shift : Γ ⊢[PRAAx] padded (orbit F m c x j) m (succ r) ≐ basis m (succ j) r := by
-    refine .orE (lt_or_le (succ r) m) ?_ ?_
-    · exact (padded_inside _ _ _ Prf.hyp0).eqTrans
-        ((read_basis F m c x j (succ r) h.wk Prf.hyp0).eqTrans
-          (delta_congr (a := succ r+succ j) (b := r+succ (succ j)) (by ipra_ring) (.eqRefl m)))
-    · have below : le m (succ r) :: Γ ⊢[PRAAx] lt m (r+succ (succ j)) :=
-        lt_of_le_of_lt Prf.hyp0
-          (lt_congr (.eqRefl _) (by ipra_ring : _ ⊢[PRAAx] succ (succ r+j) ≐ r+succ (succ j))
-            (Order.lt_succ_of_le (le_add_right (succ r) j)))
-      exact (padded_outside _ _ _ Prf.hyp0).eqTrans
-        (basis_miss (.impI (lt_irrefl m _ (lt_congr (.eqRefl _) Prf.hyp0 below.wk)))).eqSymm
-  exact (orbit_succ _ _ _ _ _ _ hm hF hr).eqTrans
-    ((qsub_congr shift ((qmul_congr ((read_basis F m c x j zero h hm).eqTrans topZero) (.eqRefl _)).eqTrans
-      (GaussianRationalSyntheticDivision.qmul_zero_left _))).eqTrans
+    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] entry (orbit F m c x (succ j)) r ≐ basis m (succ j) r :=
+  (orbit_succ _ _ _ _ _ _ hm hF hr).eqTrans
+    ((qsub_congr
+      (.orE (lt_or_le (succ r) m)
+        ((padded_inside _ _ _ Prf.hyp0).eqTrans ((read_basis F m c x j (succ r) h.wk Prf.hyp0).eqTrans
+          (delta_congr (a := succ r+succ j) (b := r+succ (succ j)) (by ipra_ring) (.eqRefl m))))
+        ((padded_outside _ _ _ Prf.hyp0).eqTrans (basis_miss (.impI (lt_irrefl m _ (lt_congr (.eqRefl _) Prf.hyp0
+          (lt_of_le_of_lt Prf.hyp0 (lt_congr (.eqRefl _) (by ipra_ring : _ ⊢[PRAAx] succ (succ r+j) ≐ r+succ (succ j))
+            (Order.lt_succ_of_le (le_add_right (succ r) j))) : le m (succ r) :: Γ ⊢[PRAAx] lt m (r+succ (succ j))).wk)))).eqSymm))
+      ((qmul_congr ((read_basis F m c x j zero h hm).eqTrans (basis_miss (.impI
+          (lt_irrefl m _ (lt_congr ((by ipra_ring : Γ ⊢[PRAAx] zero+succ j ≐ succ j).eqSymm.wk.eqTrans Prf.hyp0) (.eqRefl _) hj.wk)))))
+        (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _))).eqTrans
       (GaussianRationalReconstruction.qsub_zero_right _ (delta_canonical _ _)))
 
 private def basisSyntax (F m c x j : PTm n) : BFm n :=
@@ -157,24 +145,16 @@ private theorem basis_all (F m c x j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       refine .impI (.allI (.impI ?_))
       let E := lt (var 0) (Syn.shift (Syn.shift m)) :: Δ.map Fm.shift
       have j' : E ⊢[PRAAx] lt (succ (var 1)) (Syn.shift (Syn.shift m)) := by
-        have h : Δ ⊢[PRAAx] lt (succ (var 0)) (Syn.shift m) := Prf.hyp0
-        simpa [Fm.shift, Syn.shift] using h.shift.wk
+        simpa [E, Δ, Fm.shift, Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (succ (var 0)) (Syn.shift m)).shift.wk
       have ih : E ⊢[PRAAx] basisLaw (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift m))
           (Syn.shift (Syn.shift c)) (Syn.shift (Syn.shift x)) (var 1) := by
-        have h : Δ ⊢[PRAAx] IH := Prf.hyp1
-        simpa only [IH,Fm.shift,subst_basisLaw,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using h.shift.wk
+        simpa only [E, Δ, IH, List.map_cons, Fm.shift, subst_basisLaw, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using (Prf.hyp1 : Δ ⊢[PRAAx] IH).shift.wk
       have mm : E ⊢[PRAAx] le one (Syn.shift (Syn.shift m)) := by
-        have h : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift.wk.wk
-        simpa [Fm.shift,Syn.shift] using h.shift.wk
-      have hhF : E ⊢[PRAAx] rowShape (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift m))
-          (Syn.shift (Syn.shift c)) := by
-        have h : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-          simpa [Fm.shift,Syn.shift] using hF.shift.wk.wk
-        simpa [Fm.shift,Syn.shift] using h.shift.wk
+        simpa [E, Δ, Fm.shift, Syn.shift] using (by simpa [Δ, Fm.shift, Syn.shift] using hm.shift.wk.wk : Δ ⊢[PRAAx] le one (Syn.shift m)).shift.wk
+      have hhF : E ⊢[PRAAx] rowShape (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift c)) := by
+        simpa [E, Δ, Fm.shift, Syn.shift] using (by simpa [Δ, Fm.shift, Syn.shift] using hF.shift.wk.wk : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c)).shift.wk
       exact basis_step _ _ _ _ _ _ mm hhF (.impE ih (lt_of_le_of_lt (le_succ_self _) j')) j' Prf.hyp0
-  have atJ : Γ ⊢[PRAAx] basisLaw F m c x j := by
-    simpa only [subst_basisLaw,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero] using all.allE j
-  exact .impE atJ hj
+  exact .impE (by simpa only [subst_basisLaw,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero] using all.allE j : Γ ⊢[PRAAx] basisLaw F m c x j) hj
 
 theorem orbit_basis (F m c x j r : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hj : Γ ⊢[PRAAx] lt j m) (hr : Γ ⊢[PRAAx] lt r m) :
@@ -190,38 +170,28 @@ theorem orbit_wrap (F m c x r : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   let j := pred m
   have size := RationalIntegerNormalization.positive_form hm
   have hj : Γ ⊢[PRAAx] lt j m := lt_congr (.eqRefl _) size.eqSymm (le_refl (succ j))
-  have lead : Γ ⊢[PRAAx] entry (orbit F m c x j) zero ≐ qone :=
-    (orbit_basis _ _ _ _ _ _ hm hF hj hm).eqTrans
-      (basis_hit ((by ipra_ring : Γ ⊢[PRAAx] zero+succ j ≐ succ j).eqTrans size.eqSymm))
-  have nextZero : Γ ⊢[PRAAx] padded (orbit F m c x j) m (succ r) ≐ qzero := by
-    refine .orE (lt_or_le (succ r) m) ?_ (padded_outside _ _ _ Prf.hyp0)
-    have neq : lt (succ r) m :: Γ ⊢[PRAAx] neg (succ r+succ j ≐ m) := .impI (succ_ne_zero
-      (add_right_cancel (Prf.hyp0.eqTrans (size.wk.wk.eqTrans (by ipra_ring)))))
-    exact (padded_inside _ _ _ Prf.hyp0).eqTrans
-      ((orbit_basis _ _ _ _ _ _ hm.wk hF.wk hj.wk Prf.hyp0).eqTrans (basis_miss neq))
   have e : Γ ⊢[PRAAx] orbit F m c x m ≐ orbit F m c x (succ j) := by
     ipra_congr (orbit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [Prf.eqRefl F, Prf.eqRefl m, Prf.eqRefl c, Prf.eqRefl x, size]
-  have can := GaussianRationalHorner.horner_canonical (Γ := Γ) (entry F r) x (length (entry F r))
-  have product := (qmul_congr lead (GaussianPolynomialMonicCompanion.monic_tail F m x r hr)).eqTrans
-    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-      (GaussianReciprocalHorner.qmul_one_right _ can))
-  exact (entry_congr e (.eqRefl _)).eqTrans
-    ((orbit_succ _ _ _ _ _ _ hm hF hr).eqTrans
-      ((qsub_congr nextZero product).eqTrans
-        (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalMetric.qnegative_canonical _))))
+  exact (entry_congr e (.eqRefl _)).eqTrans ((orbit_succ _ _ _ _ _ _ hm hF hr).eqTrans
+    ((qsub_congr (.orE (lt_or_le (succ r) m)
+        ((padded_inside _ _ _ Prf.hyp0).eqTrans ((orbit_basis _ _ _ _ _ _ hm.wk hF.wk hj.wk Prf.hyp0).eqTrans
+          (basis_miss (.impI (succ_ne_zero (add_right_cancel (Prf.hyp0.eqTrans (size.wk.wk.eqTrans (by ipra_ring)))))))))
+        (padded_outside _ _ _ Prf.hyp0))
+      ((qmul_congr ((orbit_basis _ _ _ _ _ _ hm hF hj hm).eqTrans
+          (basis_hit ((by ipra_ring : Γ ⊢[PRAAx] zero+succ j ≐ succ j).eqTrans size.eqSymm)))
+        (GaussianPolynomialMonicCompanion.monic_tail F m x r hr)).eqTrans
+        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+          (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.horner_canonical (Γ := Γ) (entry F r) x (length (entry F r))))))).eqTrans
+      (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalMetric.qnegative_canonical _))))
 
 theorem basis_slot (m k r : PTm n) (hk : Γ ⊢[PRAAx] lt k m) : Γ ⊢[PRAAx]
     basis m (slot m k) r ≐ delta r k := by
   have position : Γ ⊢[PRAAx] k+succ (slot m k) ≐ m :=
-    (by unfold slot; ipra_ring : Γ ⊢[PRAAx] k+succ (slot m k) ≐ succ k+monus m (succ k)).eqTrans
-      (eq_add_of_le hk).eqSymm
-  refine .orE (eq_or_ne r k) ?_ ?_
-  · exact (basis_hit ((congrAdd Prf.hyp0 (.eqRefl (succ (slot m k)))).eqTrans position.wk)).eqTrans
-      (delta_equal _ _ Prf.hyp0).eqSymm
-  · have no : neg (r ≐ k) :: Γ ⊢[PRAAx] neg (r+succ (slot m k) ≐ m) :=
-      .impI (.impE Prf.hyp1 (add_right_cancel (Prf.hyp0.eqTrans (position.wk.wk.eqSymm))))
-    exact (basis_miss no).eqTrans (delta_unequal _ _ Prf.hyp0).eqSymm
+    (by unfold slot; ipra_ring : Γ ⊢[PRAAx] k+succ (slot m k) ≐ succ k+monus m (succ k)).eqTrans (eq_add_of_le hk).eqSymm
+  exact .orE (eq_or_ne r k)
+    ((basis_hit ((congrAdd Prf.hyp0 (.eqRefl (succ (slot m k)))).eqTrans position.wk)).eqTrans (delta_equal _ _ Prf.hyp0).eqSymm)
+    ((basis_miss (.impI (.impE Prf.hyp1 (add_right_cancel (Prf.hyp0.eqTrans position.wk.wk.eqSymm))))).eqTrans (delta_unequal _ _ Prf.hyp0).eqSymm)
 
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalMatrixFiniteSums (deltaSum)
@@ -257,22 +227,18 @@ theorem lower_body_at (F x m c r k : PTm n) : Γ ⊢[PRAAx]
 private theorem orbit_lower_sum (F m c x r : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     sum lowerBody m (productData F x m c r) ≐ evaluate (entry F r) x := by
-  have deltaForm : Γ ⊢[PRAAx] sum lowerBody m (productData F x m c r) ≐ deltaSum coeffBody m r (pairT F x) := by
-    unfold deltaSum
-    apply GaussianRationalFiniteSum.sum_congr_bounded
-    ipra_enter [k] with [hm' := hm, hF' := hF, r' := hr]
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have read := (orbit_basis (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
-      (slot (Syn.shift m) (var 0)) (Syn.shift r) hm' hF'
-      (GaussianPolynomialMultiplicationMatrix.slot_range _ _ k) r').eqTrans (basis_slot _ _ _ k)
-    have e := (lower_body_at (Γ := Δ) (Syn.shift F) (Syn.shift x) (Syn.shift m) (Syn.shift c) (Syn.shift r)
-      (var 0)).eqTrans ((qmul_congr read (coeff_body_at (Syn.shift F) (Syn.shift x) (var 0)).eqSymm).eqTrans
-        (GaussianRationalMatrixFiniteSums.delta_body_at coeffBody (Syn.shift r) (var 0)
-          (pairT (Syn.shift F) (Syn.shift x))).eqSymm)
-    simpa only [Δ,Syn.shift,subst_productData,subst_pairT] using e
-  have can := GaussianRationalHorner.horner_canonical (Γ := Γ) (entry F r) x (length (entry F r))
-  exact deltaForm.eqTrans ((GaussianRationalMatrixFiniteSums.sum_delta_canonical _ _ _ _ hr
-    (GaussianRationalHorner.canonical_congr (coeff_body_at F x r) can)).eqTrans (coeff_body_at F x r))
+  refine Prf.eqTrans ?_ ((GaussianRationalMatrixFiniteSums.sum_delta_canonical _ _ _ _ hr
+    (GaussianRationalHorner.canonical_congr (coeff_body_at F x r)
+      (GaussianRationalHorner.horner_canonical (Γ := Γ) (entry F r) x (length (entry F r))))).eqTrans (coeff_body_at F x r))
+  unfold deltaSum; apply GaussianRationalFiniteSum.sum_congr_bounded
+  ipra_enter [k] with [hm' := hm, hF' := hF, r' := hr]
+  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+  simpa only [Δ,Syn.shift,subst_productData,subst_pairT] using
+    (lower_body_at (Γ := Δ) (Syn.shift F) (Syn.shift x) (Syn.shift m) (Syn.shift c) (Syn.shift r) (var 0)).eqTrans
+      ((qmul_congr ((orbit_basis (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
+          (slot (Syn.shift m) (var 0)) (Syn.shift r) hm' hF' (GaussianPolynomialMultiplicationMatrix.slot_range _ _ k) r').eqTrans (basis_slot _ _ _ k))
+        (coeff_body_at (Syn.shift F) (Syn.shift x) (var 0)).eqSymm).eqTrans
+        (GaussianRationalMatrixFiniteSums.delta_body_at coeffBody (Syn.shift r) (var 0) (pairT (Syn.shift F) (Syn.shift x))).eqSymm)
 
 def monicAction (F m c x r : PTm n) : PTm n :=
   qadd (entry (orbit F m c x m) r) (sum lowerBody m (productData F x m c r))

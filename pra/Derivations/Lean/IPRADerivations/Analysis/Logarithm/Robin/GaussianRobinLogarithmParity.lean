@@ -51,27 +51,16 @@ ipra_subst realPowerLaw
 theorem real_power_zero (a : PTm n) : Γ ⊢[PRAAx] realPowerLaw a zero := by
   have hp := values_of_code (ComplexLogarithmRemainder.power_zero (Γ := Γ) (native a))
   apply equal_of_values
-  · rw [hp.1,re_one]
-    simp only [native,re_scale,re_one,natEq (pw_zero (Γ := Γ) a),Q.mk_one,map_one]
-    ring
-  · rw [hp.2,im_one]
-    simp only [native,im_scale,im_one]
-    ring
+  · rw [hp.1,re_one]; simp only [native,re_scale,re_one,natEq (pw_zero (Γ := Γ) a),Q.mk_one,map_one]; ring
+  · rw [hp.2,im_one]; simp only [native,im_scale,im_one]; ring
 
 theorem real_power_step (a j : PTm n) (ih : Γ ⊢[PRAAx] realPowerLaw a j) :
     Γ ⊢[PRAAx] realPowerLaw a (succ j) := by
   have h := values_of_code (ComplexLogarithmRemainder.power_succ (Γ := Γ) (native a) j)
-  have hr := equal_re ih
-  have hi := equal_im ih
+  have hr := equal_re ih; have hi := equal_im ih
   apply equal_of_values
-  · rw [h.1,re_mul,hr,hi]
-    simp only [native,re_scale,im_scale,re_one,im_one]
-    rw [natEq (pw_succ (Γ := Γ) a j)]
-    ipra_simps
-    ring
-  · rw [h.2,im_mul,hr,hi]
-    simp only [native,re_scale,im_scale,re_one,im_one]
-    ring
+  · rw [h.1,re_mul,hr,hi]; simp only [native,re_scale,im_scale,re_one,im_one]; rw [natEq (pw_succ (Γ := Γ) a j)]; ipra_simps; ring
+  · rw [h.2,im_mul,hr,hi]; simp only [native,re_scale,im_scale,re_one,im_one]; ring
 
 theorem real_power (a j : PTm n) : Γ ⊢[PRAAx] realPowerLaw a j := by
   have formula : Γ ⊢[PRAAx] .all (realPowerLaw (Syn.shift a) (var 0)) := by
@@ -108,31 +97,23 @@ theorem even_twice (K : PTm n) : Γ ⊢[PRAAx] evenLaw K := by
   simpa only [subst_evenLaw,Syn.subst_var,Syn.inst_zero] using hall.allE K
 
 theorem parity_even (K : PTm n) : Γ ⊢[PRAAx] equal (parityScalar (two*K)) oneCode := by
-  have p := even_twice (Γ := Γ) K
-  rw [evenLaw] at p
+  have p := even_twice (Γ := Γ) K; rw [evenLaw] at p
   apply equal_of_values
-  · rw [parity_scalar_re,re_one,natEq p.andE₁,natEq p.andE₂]
-    ipra_simps
-    ring
+  · rw [parity_scalar_re,re_one,natEq p.andE₁,natEq p.andE₂]; ipra_simps; ring
   · rw [parity_scalar_im,im_one]
 
 theorem parity_odd (K : PTm n) : Γ ⊢[PRAAx]
     equal (parityScalar (oddIndex K)) (ComplexLogarithmRemainder.neg oneCode) := by
-  have h := parity_scalar_succ (Γ := Γ) (two*K)
-  have e := parity_even (Γ := Γ) K
-  unfold oddIndex
+  have h := parity_scalar_succ (Γ := Γ) (two*K); have e := parity_even (Γ := Γ) K; unfold oddIndex
   apply equal_of_values
   · rw [equal_re h,re_neg,re_neg,equal_re e]
   · rw [equal_im h,im_neg,im_neg,equal_im e]
 
 theorem parity_even_next (K : PTm n) : Γ ⊢[PRAAx] equal (parityScalar (succ (oddIndex K))) oneCode := by
-  have h := parity_scalar_succ (Γ := Γ) (oddIndex K)
-  have e := parity_odd (Γ := Γ) K
+  have h := parity_scalar_succ (Γ := Γ) (oddIndex K); have e := parity_odd (Γ := Γ) K
   apply equal_of_values
-  · rw [equal_re h,re_neg,equal_re e,re_neg]
-    ring
-  · rw [equal_im h,im_neg,equal_im e,im_neg]
-    ring
+  · rw [equal_re h,re_neg,equal_re e,re_neg]; ring
+  · rw [equal_im h,im_neg,equal_im e,im_neg]; ring
 
 theorem negative_even_power (a j : PTm n) (h : Γ ⊢[PRAAx] equal (parityScalar j) oneCode) :
     Γ ⊢[PRAAx] equal
@@ -140,133 +121,93 @@ theorem negative_even_power (a j : PTm n) (h : Γ ⊢[PRAAx] equal (parityScalar
       (ComplexLogarithmRemainder.power (native a) j) := by
   have s := negative_power (Γ := Γ) (native a) j
   apply equal_of_values
-  · rw [equal_re s,re_mul,equal_re h,equal_im h,re_one,im_one]
-    ring
-  · rw [equal_im s,im_mul,equal_re h,equal_im h,re_one,im_one]
-    ring
+  · rw [equal_re s,re_mul,equal_re h,equal_im h,re_one,im_one]; ring
+  · rw [equal_im s,im_mul,equal_re h,equal_im h,re_one,im_one]; ring
 
 theorem negative_odd_power (a K : PTm n) : Γ ⊢[PRAAx] equal
     (ComplexLogarithmRemainder.power (ComplexLogarithmRemainder.neg (native a)) (oddIndex K))
     (ComplexLogarithmRemainder.neg (native (AnalyticNumberTheory.RobinGamma.Pv K a))) := by
   let j := oddIndex K
-  have s := negative_power (Γ := Γ) (native a) j
-  have hp := parity_odd (Γ := Γ) K
-  have u := real_power (Γ := Γ) a j
+  have s := negative_power (Γ := Γ) (native a) j; have hp := parity_odd (Γ := Γ) K; have u := real_power (Γ := Γ) a j
   apply equal_of_values
-  · rw [equal_re s,re_mul,equal_re hp,equal_im hp,re_neg,im_neg,re_one,im_one,equal_re u]
-    rw [re_neg]
-    change _ = -ZT.toZ Γ (re (native (pw a j)))
-    ring
-  · rw [equal_im s,im_mul,equal_re hp,equal_im hp,re_neg,im_neg,re_one,im_one,equal_im u]
-    rw [im_neg]
-    change _ = -ZT.toZ Γ (im (native (pw a j)))
-    ring
+  · rw [equal_re s,re_mul,equal_re hp,equal_im hp,re_neg,im_neg,re_one,im_one,equal_re u,re_neg]
+    change _ = -ZT.toZ Γ (re (native (pw a j))); ring
+  · rw [equal_im s,im_mul,equal_re hp,equal_im hp,re_neg,im_neg,re_one,im_one,equal_im u,im_neg]
+    change _ = -ZT.toZ Γ (im (native (pw a j))); ring
 
 def logTerm (w k : PTm n) : PTm n := qmul (coefficient k) (power w (succ k))
 
 theorem even_term_cancel (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
     qsub (logTerm (plusArgument a b) (oddIndex K)) (logTerm (minusArgument a b) (oddIndex K)) ≐ qzero := by
   let j := succ (oddIndex K)
-  let u := ComplexLogarithmRemainder.power (native a) j
-  have hd := ComplexLogarithmCauchy.power_positive b j hb
-  have pa := power_represents (native a) b j hb
-  have pb := power_represents (ComplexLogarithmRemainder.neg (native a)) b j hb
-  have same : Γ ⊢[PRAAx] power (plusArgument a b) j ≐ power (minusArgument a b) j :=
-    canonical_unique _ _ u (pw b j) (GaussianRationalReciprocal.power_canonical _ _)
-      (GaussianRationalReciprocal.power_canonical _ _) hd pa
-      (represents_congr (.eqRefl _) (negative_even_power a j (parity_even_next K)) (.eqRefl _) pb)
-  exact (qsub_congr (.eqRefl _) (qmul_congr (.eqRefl _) same.eqSymm)).eqTrans
+  exact (qsub_congr (.eqRefl _) (qmul_congr (.eqRefl _) (canonical_unique _ _ (ComplexLogarithmRemainder.power (native a) j) (pw b j)
+    (GaussianRationalReciprocal.power_canonical _ _) (GaussianRationalReciprocal.power_canonical _ _)
+    (ComplexLogarithmCauchy.power_positive b j hb) (power_represents (native a) b j hb)
+    (represents_congr (.eqRefl _) (negative_even_power a j (parity_even_next K)) (.eqRefl _)
+      (power_represents (ComplexLogarithmRemainder.neg (native a)) b j hb))).eqSymm)).eqTrans
     (GaussianCoefficientNormOrder.qsub_self _)
 
 theorem odd_term_value (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
     qsub (logTerm (plusArgument a b) (two*K)) (logTerm (minusArgument a b) (two*K)) ≐ term a b K := by
-  let j := oddIndex K
-  let A := AnalyticNumberTheory.RobinGamma.Pv K a
-  let D := j*AnalyticNumberTheory.RobinGamma.Pv K b
-  let v := native A
-  let s := parityScalar (two*K)
+  let j := oddIndex K; let A := AnalyticNumberTheory.RobinGamma.Pv K a; let D := j*AnalyticNumberTheory.RobinGamma.Pv K b
+  let v := native A; let s := parityScalar (two*K)
   have he := parity_even (Γ := Γ) K
   have hpos := ComplexLogarithmCauchy.power_positive b j hb
   have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ (zero_lt_succ _) hpos
   have c := coefficient_represents (Γ := Γ) (two*K)
-  have plus := qmul_represents _ _ _ _ _ _ (zero_lt_succ _) hpos c (power_represents (native a) b j hb)
-  have minu := qmul_represents _ _ _ _ _ _ (zero_lt_succ _) hpos c
-    (power_represents (ComplexLogarithmRemainder.neg (native a)) b j hb)
-  have hpa : Γ ⊢[PRAAx] equal
-      (ComplexLogarithmRemainder.mul s (ComplexLogarithmRemainder.power (native a) j)) v := by
+  have hpa : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul s (ComplexLogarithmRemainder.power (native a) j)) v := by
     have h := real_power (Γ := Γ) a j
     apply equal_of_values
-    · rw [re_mul,equal_re he,equal_im he,re_one,im_one,equal_re h]
-      change 1*ZT.toZ Γ (re v)-0*_ = ZT.toZ Γ (re v)
-      ring
-    · rw [im_mul,equal_re he,equal_im he,re_one,im_one,equal_im h]
-      change 1*ZT.toZ Γ (im v)+0*_ = ZT.toZ Γ (im v)
-      ring
-  have hmb : Γ ⊢[PRAAx] equal
-      (ComplexLogarithmRemainder.mul s
-        (ComplexLogarithmRemainder.power (ComplexLogarithmRemainder.neg (native a)) j))
-      (ComplexLogarithmRemainder.neg v) := by
+    · rw [re_mul,equal_re he,equal_im he,re_one,im_one,equal_re h]; change 1*ZT.toZ Γ (re v)-0*_ = ZT.toZ Γ (re v); ring
+    · rw [im_mul,equal_re he,equal_im he,re_one,im_one,equal_im h]; change 1*ZT.toZ Γ (im v)+0*_ = ZT.toZ Γ (im v); ring
+  have hmb : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul s
+      (ComplexLogarithmRemainder.power (ComplexLogarithmRemainder.neg (native a)) j)) (ComplexLogarithmRemainder.neg v) := by
     have h := negative_odd_power (Γ := Γ) a K
     apply equal_of_values
-    · rw [re_mul,equal_re he,equal_im he,re_one,im_one,equal_re h]
-      ring
-    · rw [im_mul,equal_re he,equal_im he,re_one,im_one,equal_im h]
-      ring
-  have difference := qsub_represents _ _ _ _ D hd
-    (represents_congr (.eqRefl _) hpa (.eqRefl _) plus) (represents_congr (.eqRefl _) hmb (.eqRefl _) minu)
+    · rw [re_mul,equal_re he,equal_im he,re_one,im_one,equal_re h]; ring
+    · rw [im_mul,equal_re he,equal_im he,re_one,im_one,equal_im h]; ring
   apply canonical_unique _ _ (native (two*A)) D (GaussianRationalMetric.qsub_canonical _ _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ hd) hd ?_ (ofGaussian_represents _ _ hd)
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) difference
+  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) (qsub_represents _ _ _ _ D hd
+    (represents_congr (.eqRefl _) hpa (.eqRefl _) (qmul_represents _ _ _ _ _ _ (zero_lt_succ _) hpos c (power_represents (native a) b j hb)))
+    (represents_congr (.eqRefl _) hmb (.eqRefl _) (qmul_represents _ _ _ _ _ _ (zero_lt_succ _) hpos c (power_represents (ComplexLogarithmRemainder.neg (native a)) b j hb))))
   apply equal_of_values <;> simp only [native,v,re_sub,im_sub,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;>
     (try ipra_simps) <;> ring
 
 theorem log_two_steps (w K : PTm n) : Γ ⊢[PRAAx]
     value (two*succ K) w ≐ qadd (qadd (value (two*K) w) (logTerm w (two*K))) (logTerm w (oddIndex K)) := by
-  have e : Γ ⊢[PRAAx] two*succ K ≐ succ (oddIndex K) := by unfold oddIndex; ipra_ring
-  have once : Γ ⊢[PRAAx] value (oddIndex K) w ≐ qadd (value (two*K) w) (logTerm w (two*K)) := by
-    simpa only [value,oddIndex,source_term_at,logTerm] using
-      GaussianRationalFiniteSum.sum_succ (Γ := Γ) sourceTerm (two*K) w
   have twice := GaussianRationalFiniteSum.sum_succ (Γ := Γ) sourceTerm (oddIndex K) w
   rw [source_term_at] at twice
-  exact (GaussianRationalFiniteSum.sum_index_congr sourceTerm e (.eqRefl _)).eqTrans
-    (twice.eqTrans (qadd_congr once (.eqRefl _)))
+  exact (GaussianRationalFiniteSum.sum_index_congr sourceTerm (by unfold oddIndex; ipra_ring : Γ ⊢[PRAAx] two*succ K ≐ succ (oddIndex K)) (.eqRefl _)).eqTrans
+    (twice.eqTrans (qadd_congr (by simpa only [value,oddIndex,source_term_at,logTerm] using
+      GaussianRationalFiniteSum.sum_succ (Γ := Γ) sourceTerm (two*K) w) (.eqRefl _)))
 
 def parityLaw (a b K : PTm n) : Fm PTm n :=
   qsub (value (two*K) (plusArgument a b)) (value (two*K) (minusArgument a b)) ≐ oddSum a b K
 ipra_subst parityLaw
 
 theorem parity_zero (a b : PTm n) : Γ ⊢[PRAAx] parityLaw a b zero := by
-  have e : Γ ⊢[PRAAx] two*zero ≐ zero := by ipra_ring
   have h (w : PTm n) : Γ ⊢[PRAAx] value (two*zero) w ≐ qzero :=
-    (GaussianRationalFiniteSum.sum_index_congr sourceTerm e (.eqRefl _)).eqTrans
+    (GaussianRationalFiniteSum.sum_index_congr sourceTerm (by ipra_ring) (.eqRefl _)).eqTrans
       (GaussianRationalFiniteSum.sum_zero sourceTerm w)
   exact (qsub_congr (h _) (h _)).eqTrans ((GaussianCoefficientNormOrder.qsub_self _).eqTrans
     (GaussianRationalFiniteSum.sum_zero GaussianRobinOddLogarithm.body (pairT a b)).eqSymm)
 
 theorem parity_step (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ih : Γ ⊢[PRAAx] parityLaw a b K) :
     Γ ⊢[PRAAx] parityLaw a b (succ K) := by
-  let w := plusArgument a b
-  let v := minusArgument a b
-  let A := value (two*K) w
-  let B := value (two*K) v
-  let c := logTerm w (two*K)
-  let d := logTerm v (two*K)
-  let e := logTerm w (oddIndex K)
-  let f := logTerm v (oddIndex K)
-  have h := qsub_congr (Γ := Γ) (log_two_steps w K) (log_two_steps v K)
-  have eA := GaussianNameArithmetic.sum_difference (Γ := Γ) (qadd A c) (qadd B d) e f
-  have eB := GaussianNameArithmetic.sum_difference (Γ := Γ) A B c d
-  have eC := qadd_congr (qadd_congr ih (odd_term_value a b K hb)) (even_term_cancel a b K hb)
-  have base := GaussianReciprocalHorner.qadd_zero_right (Γ := Γ) _ (GaussianRationalHorner.qadd_canonical (oddSum a b K) (term a b K))
-  exact h.eqTrans (eA.eqTrans ((qadd_congr eB (.eqRefl _)).eqTrans
-    (eC.eqTrans (base.eqTrans (GaussianRobinOddLogarithm.returned_sum_step a b K).eqSymm))))
+  let w := plusArgument a b; let v := minusArgument a b
+  exact (qsub_congr (log_two_steps w K) (log_two_steps v K)).eqTrans
+    ((GaussianNameArithmetic.sum_difference _ _ _ _).eqTrans
+      ((qadd_congr (GaussianNameArithmetic.sum_difference _ _ _ _) (.eqRefl _)).eqTrans
+        ((qadd_congr (qadd_congr ih (odd_term_value a b K hb)) (even_term_cancel a b K hb)).eqTrans
+          ((GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalHorner.qadd_canonical (oddSum a b K) (term a b K))).eqTrans
+            (GaussianRobinOddLogarithm.returned_sum_step a b K).eqSymm))))
 
 theorem parity_identity (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] parityLaw a b K := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hb.shift
   have all : Γ ⊢[PRAAx] .all (parityLaw (Syn.shift a) (Syn.shift b) (var 0)) := by
     ipra_qfind [subst_parityLaw]
     · exact parity_zero a b
-    · exact parity_step _ _ _ hs.wk Prf.hyp0
+    · exact parity_step _ _ _ (by simpa [Fm.shift,Syn.shift] using hb.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk Prf.hyp0
   simpa only [subst_parityLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE K
 
 theorem original_Robin_logarithm_parity_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3

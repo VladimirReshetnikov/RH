@@ -31,14 +31,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem radius_norm1 (A : PTm n) : Γ ⊢[PRAAx] GaussianL1.norm1 (radiusNumerator A) ≐ A := by
-  have r : Γ ⊢[PRAAx] Foundations.GapDecision.zabs (ComplexLogarithmRemainder.re (radiusNumerator A)) ≐ A :=
-    (Foundations.GapDecision.zabs_congr (v := ZT.ofNat A) (by
-      simp only [radiusNumerator,ComplexLogarithmRemainder.eval_re_code])).eqTrans (GaussianL1.abs_ofNat A)
-  have i : Γ ⊢[PRAAx] Foundations.GapDecision.zabs (ComplexLogarithmRemainder.im (radiusNumerator A)) ≐ zero :=
-    (Foundations.GapDecision.zabs_congr (v := ZT.ofNat zero) (by
-      simp only [radiusNumerator,ComplexLogarithmRemainder.eval_im_code])).eqTrans (GaussianL1.abs_ofNat zero)
-  exact (congrAdd r i).eqTrans (add_zero A)
+theorem radius_norm1 (A : PTm n) : Γ ⊢[PRAAx] GaussianL1.norm1 (radiusNumerator A) ≐ A :=
+  (congrAdd ((Foundations.GapDecision.zabs_congr (v := ZT.ofNat A) (by simp only [radiusNumerator,ComplexLogarithmRemainder.eval_re_code])).eqTrans (GaussianL1.abs_ofNat A))
+    ((Foundations.GapDecision.zabs_congr (v := ZT.ofNat zero) (by simp only [radiusNumerator,ComplexLogarithmRemainder.eval_im_code])).eqTrans (GaussianL1.abs_ofNat zero))).eqTrans (add_zero A)
 
 theorem sign_norm1 (k : PTm n) : Γ ⊢[PRAAx] GaussianL1.norm1 (signNumerator k) ≐ one := by
   have all : Γ ⊢[PRAAx] .all (GaussianL1.norm1 (signNumerator (var 0)) ≐ one) := by
@@ -69,12 +64,13 @@ theorem radius_power_norm (A B e : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
 
 theorem coefficient_power_bound (A B k e : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     rationalLE (qL1 (qmul (coefficient k) (power (radiusPoint A B) e)))
-      (fraction (pw A e) (succ k*pw B e)) := by
-  have factor := (RationalAlgebra.multiply_congr (coefficient_norm (Γ := Γ) k) (radius_power_norm A B e hB)).eqTrans
-    ((RationalNonnegativePowers.fraction_multiply one (succ k) (pw A e) (pw B e)
-      (zero_lt_succ k) (GaussianFactorBudget.power_positive B e hB)).eqTrans
-        (RationalNonnegativePowers.fraction_congr (one_mul _) (.eqRefl _)))
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) factor (GaussianRationalL1Algebra.qL1_multiply _ _)
+      (fraction (pw A e) (succ k*pw B e)) :=
+  RationalArgmin.rationalLE_congr (.eqRefl _)
+    ((RationalAlgebra.multiply_congr (coefficient_norm (Γ := Γ) k) (radius_power_norm A B e hB)).eqTrans
+      ((RationalNonnegativePowers.fraction_multiply one (succ k) (pw A e) (pw B e)
+        (zero_lt_succ k) (GaussianFactorBudget.power_positive B e hB)).eqTrans
+          (RationalNonnegativePowers.fraction_congr (one_mul _) (.eqRefl _))))
+    (GaussianRationalL1Algebra.qL1_multiply _ _)
 
 def point : PTm n := radiusPoint (num 5) (num 9)
 def buffer (d : PTm n) : PTm n := GaussianRationalPolynomialDilation.dilated (polynomial d) d point
@@ -98,73 +94,53 @@ theorem high_coefficient_bound (e : PTm n) (he : Γ ⊢[PRAAx] le two e) : Γ �
       (fraction (pw (num 5) e) (two*pw (num 9) e)) := by
   have h1 : Γ ⊢[PRAAx] le one e := le_trans (le_succ_self one) he
   have shape := RationalIntegerNormalization.positive_form h1
-  have source := (GaussianFiniteLogarithmPolynomial.source_congr shape).eqTrans
-    (GaussianFiniteLogarithmPolynomial.source_succ (PTm.pred e))
-  have first := RationalArgmin.rationalLE_congr
-    (GaussianCoefficientL1.qL1_congr (GaussianRationalSyntheticDivision.qmul_congr source.eqSymm (.eqRefl _)))
-    (RationalNonnegativePowers.fraction_congr (.eqRefl _) (congrMul shape.eqSymm (.eqRefl _)))
-      (coefficient_power_bound (num 5) (num 9) (PTm.pred e) e nine_positive)
   have hp := GaussianFactorBudget.power_positive (Γ := Γ) (num 9) e nine_positive
-  have comparison := GaussianEuclideanDistanceName.fraction_order (pw (num 5) e) (e*pw (num 9) e)
-    (pw (num 5) e) (two*pw (num 9) e)
-    (GaussianRationalHorner.positive_product _ _ h1 hp) (GaussianRationalHorner.positive_product _ _ (le_succ_self one) hp)
-      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (pw (num 9) e*pw (num 5) e) he))
-  exact RationalArgmin.transitive first comparison
+  exact RationalArgmin.transitive
+    (RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr (GaussianRationalSyntheticDivision.qmul_congr
+        ((GaussianFiniteLogarithmPolynomial.source_congr shape).eqTrans (GaussianFiniteLogarithmPolynomial.source_succ (PTm.pred e))).eqSymm (.eqRefl _)))
+      (RationalNonnegativePowers.fraction_congr (.eqRefl _) (congrMul shape.eqSymm (.eqRefl _)))
+      (coefficient_power_bound (num 5) (num 9) (PTm.pred e) e nine_positive))
+    (GaussianEuclideanDistanceName.fraction_order (pw (num 5) e) (e*pw (num 9) e) (pw (num 5) e) (two*pw (num 9) e)
+      (GaussianRationalHorner.positive_product _ _ h1 hp) (GaussianRationalHorner.positive_product _ _ (le_succ_self one) hp)
+      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (pw (num 9) e*pw (num 5) e) he)))
 
 theorem majorant_step (e : PTm n) : Γ ⊢[PRAAx]
     RationalArithmetic.add (majorant (succ e)) (fraction (pw (num 5) (succ e)) (two*pw (num 9) (succ e))) ≐ majorant e := by
-  have hp := GaussianFactorBudget.power_positive (Γ := Γ) (num 9) (succ e) nine_positive
-  have hd := GaussianRationalHorner.positive_product (Γ := Γ) _ _ (le_succ_self one) hp
-  have hsum := RationalRepresentations.represents_add (Γ := Γ) (majorant (succ e))
-    (fraction (pw (num 5) (succ e)) (two*pw (num 9) (succ e)))
-    (ZT.ofNat (pw (num 5) (succ (succ e)))) (ZT.ofNat (pw (num 5) (succ e)))
-    (num 8*pw (num 9) (succ e)) (two*pw (num 9) (succ e))
-    (fraction_represents _ _ (den_positive (succ e))) (fraction_represents _ _ hd)
+  have hd := GaussianRationalHorner.positive_product (Γ := Γ) _ _ (le_succ_self one) (GaussianFactorBudget.power_positive (Γ := Γ) (num 9) (succ e) nine_positive)
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ (den_positive e)) hsum
+    (RationalNormalForm.normalize_well_formed _ _ (den_positive e))
+    (RationalRepresentations.represents_add (Γ := Γ) (majorant (succ e)) (fraction (pw (num 5) (succ e)) (two*pw (num 9) (succ e)))
+      (ZT.ofNat (pw (num 5) (succ (succ e)))) (ZT.ofNat (pw (num 5) (succ e))) (num 8*pw (num 9) (succ e)) (two*pw (num 9) (succ e))
+      (fraction_represents _ _ (den_positive (succ e))) (fraction_represents _ _ hd))
     (fraction_represents _ _ (den_positive e))
     (GaussianRationalHorner.positive_product _ _ (den_positive (succ e)) hd) (den_positive e)
-  apply ZT.derive
-  simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat]
-  ipra_simps
-  rw [natEq (pw_succ (Γ := Γ) (num 5) (succ e)),natEq (pw_succ (Γ := Γ) (num 9) e)]
-  ipra_simps
-  ring
+  apply ZT.derive; simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat]; ipra_simps
+  rw [natEq (pw_succ (Γ := Γ) (num 5) (succ e)),natEq (pw_succ (Γ := Γ) (num 9) e)]; ipra_simps; ring
 
 def prefixLaw (d i : PTm n) : Fm PTm n := le (succ i) d ⟶ rationalLE (prefixNorm (buffer d) i) (majorant (monus d i))
 ipra_subst prefixLaw
 
-theorem prefix_zero (d : PTm n) : Γ ⊢[PRAAx] prefixLaw d zero := by
-  refine .impI ?_
-  exact RationalArgmin.rationalLE_congr
-    ((GaussianCoefficientL1.prefix_zero _).eqTrans GaussianRationalLinearProduct.scalar_zero_code.eqSymm).eqSymm
-    (.eqRefl _)
+theorem prefix_zero (d : PTm n) : Γ ⊢[PRAAx] prefixLaw d zero :=
+  .impI (RationalArgmin.rationalLE_congr
+    ((GaussianCoefficientL1.prefix_zero _).eqTrans GaussianRationalLinearProduct.scalar_zero_code.eqSymm).eqSymm (.eqRefl _)
     (GaussianEuclideanDistanceName.fraction_order zero one (pw (num 5) (succ (monus d zero)))
-      (num 8*pw (num 9) (monus d zero)) (le_refl _) (den_positive _)
-        (le_congr (mul_zero _).eqSymm (by ipra_ring) (zero_le _)))
+      (num 8*pw (num 9) (monus d zero)) (le_refl _) (den_positive _) (le_congr (mul_zero _).eqSymm (by ipra_ring) (zero_le _))))
 
 theorem prefix_step (d i : PTm n) (hi : Γ ⊢[PRAAx] le (succ (succ i)) d)
     (ih : Γ ⊢[PRAAx] prefixLaw d i) : Γ ⊢[PRAAx]
     rationalLE (prefixNorm (buffer d) (succ i)) (majorant (monus d (succ i))) := by
   have prev : Γ ⊢[PRAAx] le (succ i) d := le_trans (le_succ_self _) hi
-  have old := Prf.impE ih prev
   have rem : Γ ⊢[PRAAx] monus d i ≐ succ (monus d (succ i)) :=
-    (GaussianRationalPowerExpansion.remaining_succ d i).eqSymm.eqTrans
-      (GaussianRationalPowerExpansion.remaining_before d (succ i) prev)
-  have e2 : Γ ⊢[PRAAx] le two (monus d i) := by
-    apply le_of_eq_add (d := monus d (succ (succ i)))
-    ipra_lc natEq (eq_add_of_le hi)-natEq (eq_add_of_le (le_trans (le_succ_self i) prev))
-  have hEntry := RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr (entry_at d i (le_trans (le_succ_self i) prev))).eqSymm
-    (.eqRefl _) (high_coefficient_bound (monus d i) e2)
-  have added := GaussianRationalSyntheticBounds.add_monotone _ _ _ _ old hEntry
-  have hRem := congrAp2 powF rem (.eqRefl (num 5))
-  have termEq : Γ ⊢[PRAAx] fraction (pw (num 5) (monus d i)) (two*pw (num 9) (monus d i)) ≐
-      fraction (pw (num 5) (succ (monus d (succ i)))) (two*pw (num 9) (succ (monus d (succ i)))) :=
-    RationalNonnegativePowers.fraction_congr hRem (congrMul (.eqRefl _) (congrAp2 powF rem (.eqRefl _)))
+    (GaussianRationalPowerExpansion.remaining_succ d i).eqSymm.eqTrans (GaussianRationalPowerExpansion.remaining_before d (succ i) prev)
   have budgetEq : Γ ⊢[PRAAx] majorant (monus d i) ≐ majorant (succ (monus d (succ i))) := by
     ipra_congr (majorant (var 0) : PTm 1) with [rem]
   exact RationalArgmin.rationalLE_congr (GaussianCoefficientL1.prefix_succ _ _).eqSymm
-    ((RationalAlgebra.add_congr budgetEq termEq).eqTrans (majorant_step (monus d (succ i)))) added
+    ((RationalAlgebra.add_congr budgetEq (RationalNonnegativePowers.fraction_congr (congrAp2 powF rem (.eqRefl (num 5)))
+      (congrMul (.eqRefl _) (congrAp2 powF rem (.eqRefl _))))).eqTrans (majorant_step (monus d (succ i))))
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ (Prf.impE ih prev)
+      (RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr (entry_at d i (le_trans (le_succ_self i) prev))).eqSymm (.eqRefl _)
+        (high_coefficient_bound (monus d i) (le_of_eq_add (d := monus d (succ (succ i)))
+          (by ipra_lc natEq (eq_add_of_le hi)-natEq (eq_add_of_le (le_trans (le_succ_self i) prev)))))))
 
 theorem prefix_bound (d i : PTm n) (hi : Γ ⊢[PRAAx] le (succ i) d) : Γ ⊢[PRAAx]
     rationalLE (prefixNorm (buffer d) i) (majorant (monus d i)) := by
@@ -172,60 +148,45 @@ theorem prefix_bound (d i : PTm n) (hi : Γ ⊢[PRAAx] le (succ i) d) : Γ ⊢[P
     ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_prefixLaw]
     · exact prefix_zero d
     · exact .impI (prefix_step _ _ Prf.hyp0 Prf.hyp1)
-  have rule : Γ ⊢[PRAAx] prefixLaw d i := by
-    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
-  exact .impE rule hi
+  exact .impE (by simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i : Γ ⊢[PRAAx] prefixLaw d i) hi
 
-theorem majorant_one : Γ ⊢[PRAAx] majorant (one : PTm n) ≐ fraction (num 25) (num 72) := by
-  have a : Γ ⊢[PRAAx] pw (num 5) (succ one) ≐ num 25 :=
-    (pw_succ (num 5) one).eqTrans ((congrMul (pw_one (num 5)) (.eqRefl _)).eqTrans (by ipra_ring))
-  have b : Γ ⊢[PRAAx] num 8*pw (num 9) one ≐ num 72 :=
-    (congrMul (.eqRefl _) (pw_one (num 9))).eqTrans (by ipra_ring)
-  exact RationalNonnegativePowers.fraction_congr a b
+theorem majorant_one : Γ ⊢[PRAAx] majorant (one : PTm n) ≐ fraction (num 25) (num 72) :=
+  RationalNonnegativePowers.fraction_congr
+    ((pw_succ (num 5) one).eqTrans ((congrMul (pw_one (num 5)) (.eqRefl _)).eqTrans (by ipra_ring)))
+    ((congrMul (.eqRefl _) (pw_one (num 9))).eqTrans (by ipra_ring))
 
 theorem high_prefix (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx]
     rationalLE (prefixNorm (buffer d) (monus d one)) (fraction (num 25) (num 72)) := by
-  have shape : Γ ⊢[PRAAx] succ (monus d one) ≐ d :=
-    (show Γ ⊢[PRAAx] succ (monus d one) ≐ one+monus d one by ipra_ring).eqTrans (eq_add_of_le hd).eqSymm
-  have bound : Γ ⊢[PRAAx] le (succ (monus d one)) d := le_congr (.eqRefl _) shape (le_refl _)
   have normalized : Γ ⊢[PRAAx] majorant (monus d (monus d one)) ≐ majorant one := by
     ipra_congr (majorant (var 0) : PTm 1) with [GaussianRationalMonicReconstruction.complement d one hd]
-  have majorantEq := normalized.eqTrans majorant_one
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) majorantEq (prefix_bound d _ bound)
+  exact RationalArgmin.rationalLE_congr (.eqRefl _) (normalized.eqTrans majorant_one)
+    (prefix_bound d _ (le_congr (.eqRefl _) ((show Γ ⊢[PRAAx] succ (monus d one) ≐ one+monus d one by ipra_ring).eqTrans (eq_add_of_le hd).eqSymm) (le_refl _)))
 
 theorem linear_entry (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx]
     rationalLE (qL1 (entry (buffer d) (monus d one))) (fraction (num 5) (num 9)) := by
   have e := GaussianRationalMonicReconstruction.complement (Γ := Γ) d one hd
-  have value := (entry_at d (monus d one) (GaussianRationalMonicReconstruction.monus_le_left _ _)).eqTrans
-    (GaussianRationalSyntheticDivision.qmul_congr
-      ((GaussianFiniteLogarithmPolynomial.source_congr e).eqTrans (GaussianFiniteLogarithmPolynomial.source_succ zero))
-      (congrAp2 GaussianRationalReciprocal.powerF e (.eqRefl _)))
-  have rhs : Γ ⊢[PRAAx] fraction (pw (num 5) one) (succ zero*pw (num 9) one) ≐ fraction (num 5) (num 9) :=
-    RationalNonnegativePowers.fraction_congr (pw_one _)
-      ((congrMul (.eqRefl _) (pw_one _)).eqTrans (one_mul _))
-  exact RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr value).eqSymm rhs
+  exact RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr ((entry_at d (monus d one)
+      (GaussianRationalMonicReconstruction.monus_le_left _ _)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_congr ((GaussianFiniteLogarithmPolynomial.source_congr e).eqTrans
+        (GaussianFiniteLogarithmPolynomial.source_succ zero)) (congrAp2 GaussianRationalReciprocal.powerF e (.eqRefl _))))).eqSymm
+    (RationalNonnegativePowers.fraction_congr (pw_one _) ((congrMul (.eqRefl _) (pw_one _)).eqTrans (one_mul _)))
     (coefficient_power_bound (num 5) (num 9) zero one nine_positive)
 
 theorem small_sum : Γ ⊢[PRAAx]
     RationalArithmetic.add (fraction (num 25) (num 72)) (fraction (num 5) (num 9)) ≐ fraction (num 65) (num 72) := by
   have h72 : Γ ⊢[PRAAx] le one (num 72 : PTm n) := le_of_eq_add (d := num 71) (by ipra_ring)
-  have rep := RationalRepresentations.represents_add (Γ := Γ)
-    (fraction (num 25) (num 72)) (fraction (num 5) (num 9)) (ZT.ofNat (num 25)) (ZT.ofNat (num 5)) (num 72) (num 9)
-    (fraction_represents _ _ h72) (fraction_represents _ _ nine_positive)
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ h72) rep (fraction_represents _ _ h72)
-    (GaussianRationalHorner.positive_product _ _ h72 nine_positive) h72
+    (RationalNormalForm.normalize_well_formed _ _ h72)
+    (RationalRepresentations.represents_add (Γ := Γ) (fraction (num 25) (num 72)) (fraction (num 5) (num 9))
+      (ZT.ofNat (num 25)) (ZT.ofNat (num 5)) (num 72) (num 9) (fraction_represents _ _ h72) (fraction_represents _ _ nine_positive))
+    (fraction_represents _ _ h72) (GaussianRationalHorner.positive_product _ _ h72 nine_positive) h72
   ipra_lc
 
 theorem through_linear (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx]
-    rationalLE (prefixNorm (buffer d) d) (fraction (num 65) (num 72)) := by
-  have shape : Γ ⊢[PRAAx] succ (monus d one) ≐ d :=
-    (show Γ ⊢[PRAAx] succ (monus d one) ≐ one+monus d one by ipra_ring).eqTrans (eq_add_of_le hd).eqSymm
-  have step : Γ ⊢[PRAAx] prefixNorm (buffer d) d ≐
-      RationalArithmetic.add (prefixNorm (buffer d) (monus d one)) (qL1 (entry (buffer d) (monus d one))) :=
-    (GaussianCoefficientNormOrder.prefixNorm_congr (.eqRefl _) shape.eqSymm).eqTrans
-      (GaussianCoefficientL1.prefix_succ _ _)
-  exact RationalArgmin.rationalLE_congr step.eqSymm small_sum
+    rationalLE (prefixNorm (buffer d) d) (fraction (num 65) (num 72)) :=
+  RationalArgmin.rationalLE_congr ((GaussianCoefficientNormOrder.prefixNorm_congr (.eqRefl _)
+      ((show Γ ⊢[PRAAx] succ (monus d one) ≐ one+monus d one by ipra_ring).eqTrans (eq_add_of_le hd).eqSymm).eqSymm).eqTrans
+      (GaussianCoefficientL1.prefix_succ _ _)).eqSymm small_sum
     (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ (high_prefix d hd) (linear_entry d hd))
 
 theorem constant_entry (d : PTm n) : Γ ⊢[PRAAx]
@@ -245,19 +206,14 @@ theorem constant_removed (d : PTm n) : Γ ⊢[PRAAx] coefficientNorm (buffer d) 
 /-- Original H_d has a uniform auxiliary-radius weighted coefficient norm,
 including the zero-degree computation; the budget is derived, not input. -/
 theorem logarithm_bound (d : PTm n) : Γ ⊢[PRAAx]
-    rationalLE (GaussianRationalPolynomialDilation.weightedNorm (polynomial d) d point) (fraction (num 65) (num 72)) := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have small : ((d ≐ zero) :: Γ) ⊢[PRAAx]
-        prefixNorm (buffer d) d ≐ fraction zero one :=
-      (GaussianCoefficientNormOrder.prefixNorm_congr (.eqRefl _) Prf.hyp0).eqTrans
-        ((GaussianCoefficientL1.prefix_zero _).eqTrans GaussianRationalLinearProduct.scalar_zero_code.eqSymm)
-    have h72 : ((d ≐ zero) :: Γ) ⊢[PRAAx] le one (num 72 : PTm n) := le_of_eq_add (d := num 71) (by ipra_ring)
-    exact RationalArgmin.rationalLE_congr ((constant_removed d).eqTrans small).eqSymm (.eqRefl _)
-      (GaussianEuclideanDistanceName.fraction_order zero one (num 65) (num 72) (le_refl _) h72
-        (le_congr (mul_zero _).eqSymm (by ipra_ring) (zero_le (num 65))))
-  · have h1 : ((d ≐ succ (PTm.pred d)) :: Γ) ⊢[PRAAx] le one d :=
-      le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_of_eq_add (d := PTm.pred d) (by ipra_ring))
-    exact RationalArgmin.rationalLE_congr (constant_removed d).eqSymm (.eqRefl _) (through_linear d h1)
+    rationalLE (GaussianRationalPolynomialDilation.weightedNorm (polynomial d) d point) (fraction (num 65) (num 72)) :=
+  .orE (zero_or_succ d)
+    (RationalArgmin.rationalLE_congr ((constant_removed d).eqTrans ((GaussianCoefficientNormOrder.prefixNorm_congr (.eqRefl _) Prf.hyp0).eqTrans
+        ((GaussianCoefficientL1.prefix_zero _).eqTrans GaussianRationalLinearProduct.scalar_zero_code.eqSymm))).eqSymm (.eqRefl _)
+      (GaussianEuclideanDistanceName.fraction_order zero one (num 65) (num 72) (le_refl _) (le_of_eq_add (d := num 71) (by ipra_ring))
+        (le_congr (mul_zero _).eqSymm (by ipra_ring) (zero_le (num 65)))))
+    (RationalArgmin.rationalLE_congr (constant_removed d).eqSymm (.eqRefl _)
+      (through_linear d (le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_of_eq_add (d := PTm.pred d) (by ipra_ring)))))
 
 /-! Actual PR1 output retains the original H_d, its real weighted buffer,
 the computed rational norm and the actual auxiliary-radius point. -/

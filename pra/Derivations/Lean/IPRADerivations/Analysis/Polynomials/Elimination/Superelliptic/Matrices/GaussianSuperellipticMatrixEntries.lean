@@ -64,77 +64,53 @@ theorem stored_inside (f G m a c j h x : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hf : Γ ⊢[PRAAx] length f ≐ succ c)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hh : Γ ⊢[PRAAx] lt h (pred m)) : Γ ⊢[PRAAx]
     storedValue f G m a c (succ j) h x ≐ storedValue f G m a c j (succ h) x := by
-  let S := stage (tailRows f m c) G m a c j
-  let b := GaussianPolynomialMultiplicationMatrix.bound a c j
-  have hnext : Γ ⊢[PRAAx] lt (succ h) m := lt_of_le_of_lt hh (positive_last _ hm)
   have hr : Γ ⊢[PRAAx] lt h m := lt_of_lt_of_le hh (le_of_lt (positive_last _ hm))
-  have step := (evaluate_congr (entry_congr (GaussianPolynomialMultiplicationMatrix.stage_succ (Γ := Γ)
-    (tailRows f m c) G m a c j) (.eqRefl h)) (.eqRefl x)).eqTrans
-      ((evaluate_congr (companion_lookup _ _ _ _ _ _ hr) (.eqRefl _)).eqTrans
-        (output_evaluation _ _ _ _ _ _ _ hm (GaussianSuperellipticTail.tail_shape _ _ _ hf)
-          (GaussianPolynomialMultiplicationMatrix.stage_shape _ _ _ _ _ _ hG) hr))
-  have hn : Γ ⊢[PRAAx] evaluate (nextRow S m b h) x ≐ storedValue f G m a c j (succ h) x :=
-    (evaluate_congr (next_inside _ _ _ _ hnext) (.eqRefl _)).eqTrans (normalized_evaluation _ _)
-  have hz : Γ ⊢[PRAAx] evaluate (entry (tailRows f m c) h) x ≐ qzero :=
-    (evaluate_congr (GaussianSuperellipticTail.upper_row _ _ _ _ hh) (.eqRefl _)).eqTrans
-      (GaussianRationalPolynomialBuffers.zeros_evaluation _ _)
-  exact step.eqTrans ((qsub_congr hn (qmul_congr (.eqRefl _) hz)).eqTrans
-    ((qsub_congr (.eqRefl _) (qmul_zero_right _)).eqTrans
-      (GaussianRationalReconstruction.qsub_zero_right _ (GaussianRationalHorner.horner_canonical _ _ _))))
+  exact ((evaluate_congr (entry_congr (GaussianPolynomialMultiplicationMatrix.stage_succ (Γ := Γ) (tailRows f m c) G m a c j) (.eqRefl h)) (.eqRefl x)).eqTrans
+    ((evaluate_congr (companion_lookup _ _ _ _ _ _ hr) (.eqRefl _)).eqTrans
+      (output_evaluation _ _ _ _ _ _ _ hm (GaussianSuperellipticTail.tail_shape _ _ _ hf)
+        (GaussianPolynomialMultiplicationMatrix.stage_shape _ _ _ _ _ _ hG) hr))).eqTrans
+    ((qsub_congr ((evaluate_congr (next_inside _ _ _ _ (lt_of_le_of_lt hh (positive_last _ hm))) (.eqRefl _)).eqTrans (normalized_evaluation _ _))
+        (qmul_congr (.eqRefl _) ((evaluate_congr (GaussianSuperellipticTail.upper_row _ _ _ _ hh) (.eqRefl _)).eqTrans
+          (GaussianRationalPolynomialBuffers.zeros_evaluation _ _)))).eqTrans
+      ((qsub_congr (.eqRefl _) (qmul_zero_right _)).eqTrans
+        (GaussianRationalReconstruction.qsub_zero_right _ (GaussianRationalHorner.horner_canonical _ _ _))))
 
 /-- The actual last stored row is oldTop*f; the two minus signs cancel. -/
 theorem stored_last (f G m a c j x : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hf : Γ ⊢[PRAAx] length f ≐ succ c)
     (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]
     storedValue f G m a c (succ j) (pred m) x ≐ qmul (storedValue f G m a c j zero x) (evaluate f x) := by
-  let S := stage (tailRows f m c) G m a c j
-  let b := GaussianPolynomialMultiplicationMatrix.bound a c j
   have hr := positive_last _ hm
-  have he := Foundations.RuntimeWordAppend.positive_form (Γ := Γ) m hm
-  have outside : Γ ⊢[PRAAx] le m (succ (pred m)) := le_congr he.eqSymm (.eqRefl _) (le_refl _)
-  have step := (evaluate_congr (entry_congr (GaussianPolynomialMultiplicationMatrix.stage_succ (Γ := Γ)
-    (tailRows f m c) G m a c j) (.eqRefl (pred m))) (.eqRefl x)).eqTrans
-      ((evaluate_congr (companion_lookup _ _ _ _ _ _ hr) (.eqRefl _)).eqTrans
-        (output_evaluation _ _ _ _ _ _ _ hm (GaussianSuperellipticTail.tail_shape _ _ _ hf)
-          (GaussianPolynomialMultiplicationMatrix.stage_shape _ _ _ _ _ _ hG) hr))
-  have hn : Γ ⊢[PRAAx] evaluate (nextRow S m b (pred m)) x ≐ qzero :=
-    (evaluate_congr (next_outside _ _ _ _ outside) (.eqRefl _)).eqTrans (GaussianRationalPolynomialBuffers.zeros_evaluation _ _)
-  have hv : Γ ⊢[PRAAx] evaluate (entry (tailRows f m c) (pred m)) x ≐ qnegative (evaluate f x) :=
-    (evaluate_congr (GaussianSuperellipticTail.last_row _ _ _) (.eqRefl _)).eqTrans
-      (GaussianRationalGridCoefficientEquality.negative_evaluation _ _)
-  exact step.eqTrans ((qsub_congr hn (qmul_congr (.eqRefl _) hv)).eqTrans (negative_product_subtraction _ _))
+  exact ((evaluate_congr (entry_congr (GaussianPolynomialMultiplicationMatrix.stage_succ (Γ := Γ) (tailRows f m c) G m a c j) (.eqRefl (pred m))) (.eqRefl x)).eqTrans
+    ((evaluate_congr (companion_lookup _ _ _ _ _ _ hr) (.eqRefl _)).eqTrans
+      (output_evaluation _ _ _ _ _ _ _ hm (GaussianSuperellipticTail.tail_shape _ _ _ hf)
+        (GaussianPolynomialMultiplicationMatrix.stage_shape _ _ _ _ _ _ hG) hr))).eqTrans
+    ((qsub_congr ((evaluate_congr (next_outside _ _ _ _ (le_congr (Foundations.RuntimeWordAppend.positive_form (Γ := Γ) m hm).eqSymm (.eqRefl _) (le_refl _))) (.eqRefl _)).eqTrans
+          (GaussianRationalPolynomialBuffers.zeros_evaluation _ _))
+        (qmul_congr (.eqRefl _) ((evaluate_congr (GaussianSuperellipticTail.last_row _ _ _) (.eqRefl _)).eqTrans
+          (GaussianRationalGridCoefficientEquality.negative_evaluation _ _)))).eqTrans (negative_product_subtraction _ _))
 
 theorem next_no_wrap (m i j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] lt (succ (rotation m i j)) m) : Γ ⊢[PRAAx]
-    (wrap m i (succ j) ≐ wrap m i j) ⋏ (rotation m i (succ j) ≐ succ (rotation m i j)) := by
-  have e : Γ ⊢[PRAAx] succ j+i ≐ m*wrap m i j+succ (rotation m i j) :=
-    (by ipra_ring : Γ ⊢[PRAAx] succ j+i ≐ succ (j+i)).eqTrans
-      ((congrSucc (.andE₁ (Foundations.RuntimeCyclicPermutation.rotation_spec m i j hm))).eqTrans (by ipra_ring))
-  exact Foundations.RuntimeWordAppend.divide_unique _ _ _ _ hm e h
+    (wrap m i (succ j) ≐ wrap m i j) ⋏ (rotation m i (succ j) ≐ succ (rotation m i j)) :=
+  Foundations.RuntimeWordAppend.divide_unique _ _ _ _ hm
+    ((by ipra_ring : Γ ⊢[PRAAx] succ j+i ≐ succ (j+i)).eqTrans
+      ((congrSucc (.andE₁ (Foundations.RuntimeCyclicPermutation.rotation_spec m i j hm))).eqTrans (by ipra_ring))) h
 theorem next_wrap (m i j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] succ (rotation m i j) ≐ m) : Γ ⊢[PRAAx]
-    (wrap m i (succ j) ≐ succ (wrap m i j)) ⋏ (rotation m i (succ j) ≐ zero) := by
-  have e : Γ ⊢[PRAAx] succ j+i ≐ m*wrap m i j+succ (rotation m i j) :=
-    (by ipra_ring : Γ ⊢[PRAAx] succ j+i ≐ succ (j+i)).eqTrans
-      ((congrSucc (.andE₁ (Foundations.RuntimeCyclicPermutation.rotation_spec m i j hm))).eqTrans (by ipra_ring))
-  have e' : Γ ⊢[PRAAx] succ j+i ≐ m*succ (wrap m i j)+zero :=
-    e.eqTrans ((congrAdd (.eqRefl _) h).eqTrans (by ipra_ring))
-  exact Foundations.RuntimeWordAppend.divide_unique _ _ _ _ hm e' hm
+    (wrap m i (succ j) ≐ succ (wrap m i j)) ⋏ (rotation m i (succ j) ≐ zero) :=
+  Foundations.RuntimeWordAppend.divide_unique m (succ j + i) (succ (wrap m i j)) zero hm
+    (by
+      have h1 := natEq (.andE₁ (Foundations.RuntimeCyclicPermutation.rotation_spec m i j hm))
+      have h2 := natEq h; apply deriveNat; ipra_simps; linear_combination h1 + h2) hm
 
 theorem slot_no_wrap (m r : PTm n) (h : Γ ⊢[PRAAx] lt (succ r) m) : Γ ⊢[PRAAx]
-    succ (slot m (succ r)) ≐ slot m r := by
-  have span := eq_add_of_le h
-  have e : Γ ⊢[PRAAx] m ≐ succ r+succ (slot m (succ r)) :=
-    span.eqTrans (by unfold slot; ipra_ring)
-  exact ((congrMonus e (.eqRefl (succ r))).eqTrans (add_monus' _ _)).eqSymm
+    succ (slot m (succ r)) ≐ slot m r :=
+  ((congrMonus ((eq_add_of_le h).eqTrans (by unfold slot; ipra_ring)) (.eqRefl (succ r))).eqTrans (add_monus' _ _)).eqSymm
 theorem slot_before_last (m r : PTm n) (h : Γ ⊢[PRAAx] lt (succ r) m) : Γ ⊢[PRAAx]
-    lt (slot m (succ r)) (pred m) := by
-  have span : Γ ⊢[PRAAx] m ≐ succ (succ r+slot m (succ r)) :=
-    (eq_add_of_le h).eqTrans (by unfold slot; ipra_ring)
-  have e : Γ ⊢[PRAAx] pred m ≐ succ r+slot m (succ r) := (congrPred span).eqTrans (pred_succ _)
-  have bound : Γ ⊢[PRAAx] lt (slot m (succ r)) (succ r+slot m (succ r)) :=
-    lt_congr (add_zero _) (add_comm _ _) (Foundations.SequenceComposition.add_lt_left _ (zero_lt_succ r))
-  exact lt_congr (.eqRefl _) e.eqSymm bound
+    lt (slot m (succ r)) (pred m) :=
+  lt_congr (.eqRefl _) ((congrPred ((eq_add_of_le h).eqTrans (by unfold slot; ipra_ring))).eqTrans (pred_succ _)).eqSymm
+    (lt_congr (add_zero _) (add_comm _ _) (Foundations.SequenceComposition.add_lt_left _ (zero_lt_succ r)))
 theorem slot_wrap (m r : PTm n) (h : Γ ⊢[PRAAx] succ r ≐ m) : Γ ⊢[PRAAx] slot m r ≐ zero :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_self m)
 theorem slot_zero (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx] slot m zero ≐ pred m :=
@@ -145,16 +121,12 @@ theorem stage_base (f G m a c i x : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     stage_value f G m a c i zero x ≐ qmul (A G m i x) (power (evaluate f x) (wrap m i zero)) := by
   have d : Γ ⊢[PRAAx] (wrap m i zero ≐ zero) ⋏ (rotation m i zero ≐ i) :=
     Foundations.RuntimeWordAppend.divide_unique m (zero+i) zero i hm (by ipra_ring) hi
-  have first : Γ ⊢[PRAAx] stage_value f G m a c i zero x ≐ storedValue f G m a c zero (slot m i) x :=
-    stored_index_congr _ _ _ _ _ _ _ (congrMonus (.eqRefl _) (congrSucc (.andE₂ d)))
-  have initial : Γ ⊢[PRAAx] storedValue f G m a c zero (slot m i) x ≐ A G m i x :=
-    (evaluate_congr (entry_congr (GaussianPolynomialMultiplicationMatrix.stage_zero _ _ _ _ _) (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((evaluate_congr (GaussianPolynomialMultiplicationMatrix.normalized_rows_lookup _ _ _
-        (GaussianPolynomialMultiplicationMatrix.slot_range _ _ hi)) (.eqRefl _)).eqTrans (normalized_evaluation _ _))
-  have rhs : Γ ⊢[PRAAx] qmul (A G m i x) (power (evaluate f x) (wrap m i zero)) ≐ A G m i x :=
-    (qmul_congr (.eqRefl _) ((congrAp2 powerF (.andE₁ d) (.eqRefl _)).eqTrans (power_zero _))).eqTrans
-      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.horner_canonical _ _ _))
-  exact first.eqTrans (initial.eqTrans rhs.eqSymm)
+  exact (stored_index_congr _ _ _ _ _ _ _ (congrMonus (.eqRefl _) (congrSucc d.andE₂))).eqTrans
+    (((evaluate_congr (entry_congr (GaussianPolynomialMultiplicationMatrix.stage_zero _ _ _ _ _) (.eqRefl _)) (.eqRefl _)).eqTrans
+        ((evaluate_congr (GaussianPolynomialMultiplicationMatrix.normalized_rows_lookup _ _ _
+          (GaussianPolynomialMultiplicationMatrix.slot_range _ _ hi)) (.eqRefl _)).eqTrans (normalized_evaluation _ _))).eqTrans
+      ((qmul_congr (.eqRefl _) ((congrAp2 powerF d.andE₁ (.eqRefl _)).eqTrans (power_zero _))).eqTrans
+        (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.horner_canonical _ _ _))).eqSymm)
 
 /-- The only incoming equality is the local QF induction hypothesis. -/
 theorem stage_step (f G m a c i j x : PTm n)
@@ -163,30 +135,22 @@ theorem stage_step (f G m a c i j x : PTm n)
     (h : Γ ⊢[PRAAx] stage_value f G m a c i j x ≐ qmul (A G m i x) (power (evaluate f x) (wrap m i j))) : Γ ⊢[PRAAx]
     stage_value f G m a c i (succ j) x ≐ qmul (A G m i x) (power (evaluate f x) (wrap m i (succ j))) := by
   let r := rotation m i j
-  have range : Γ ⊢[PRAAx] le (succ r) m := .andE₂ (Foundations.RuntimeCyclicPermutation.rotation_spec _ _ _ hm)
-  refine .orE (lt_or_eq_of_le range) ?_ ?_
+  refine .orE (lt_or_eq_of_le (Prf.andE₂ (Foundations.RuntimeCyclicPermutation.rotation_spec m i j hm))) ?_ ?_
   · let Δ := lt (succ r) m :: Γ
     have noWrap := next_no_wrap (Γ := Δ) m i j hm.wk Prf.hyp0
-    have first : Δ ⊢[PRAAx] stage_value f G m a c i (succ j) x ≐
-        storedValue f G m a c (succ j) (slot m (succ r)) x :=
-      stored_index_congr _ _ _ _ _ _ _ (congrMonus (.eqRefl _) (congrSucc (.andE₂ noWrap)))
-    have shift := stored_inside (Γ := Δ) f G m a c j (slot m (succ r)) x hm.wk hf.wk hG.wk
-      (slot_before_last _ _ Prf.hyp0)
-    have old := stored_index_congr (Γ := Δ) f G m a c j x (slot_no_wrap _ _ Prf.hyp0)
-    exact first.eqTrans (shift.eqTrans (old.eqTrans (h.wk.eqTrans
-      (qmul_congr (.eqRefl _) (congrAp2 powerF (Prf.andE₁ noWrap).eqSymm (.eqRefl _))))))
+    exact (stored_index_congr _ _ _ _ _ _ _ (congrMonus (.eqRefl _) (congrSucc noWrap.andE₂))).eqTrans
+      ((stored_inside (Γ := Δ) f G m a c j (slot m (succ r)) x hm.wk hf.wk hG.wk (slot_before_last _ _ Prf.hyp0)).eqTrans
+        ((stored_index_congr (Γ := Δ) f G m a c j x (slot_no_wrap _ _ Prf.hyp0)).eqTrans
+          (h.wk.eqTrans (qmul_congr (.eqRefl _) (congrAp2 powerF noWrap.andE₁.eqSymm (.eqRefl _))))))
   · let Δ := (succ r ≐ m) :: Γ
     have carry := next_wrap (Γ := Δ) m i j hm.wk Prf.hyp0
-    have first : Δ ⊢[PRAAx] stage_value f G m a c i (succ j) x ≐ storedValue f G m a c (succ j) (slot m zero) x :=
-      stored_index_congr _ _ _ _ _ _ _ (congrMonus (.eqRefl _) (congrSucc (.andE₂ carry)))
-    have last := stored_index_congr (Γ := Δ) f G m a c (succ j) x (slot_zero _ hm.wk)
-    have old : Δ ⊢[PRAAx] storedValue f G m a c j zero x ≐ stage_value f G m a c i j x :=
-      stored_index_congr _ _ _ _ _ _ _ (slot_wrap m r Prf.hyp0).eqSymm
-    exact first.eqTrans (last.eqTrans ((stored_last _ _ _ _ _ _ _ hm.wk hf.wk hG.wk).eqTrans
-      ((qmul_congr (old.eqTrans h.wk) (.eqRefl _)).eqTrans
-        ((GaussianReciprocalHorner.qmul_associative _ _ _).eqTrans
-          ((qmul_congr (.eqRefl _) (power_succ _ _).eqSymm).eqTrans
-            (qmul_congr (.eqRefl _) (congrAp2 powerF (Prf.andE₁ carry).eqSymm (.eqRefl _))))))))
+    exact (stored_index_congr _ _ _ _ _ _ _ (congrMonus (.eqRefl _) (congrSucc carry.andE₂))).eqTrans
+      ((stored_index_congr (Γ := Δ) f G m a c (succ j) x (slot_zero _ hm.wk)).eqTrans
+        ((stored_last _ _ _ _ _ _ _ hm.wk hf.wk hG.wk).eqTrans
+          ((qmul_congr ((stored_index_congr _ _ _ _ _ _ _ (slot_wrap m r Prf.hyp0).eqSymm).eqTrans h.wk) (.eqRefl _)).eqTrans
+            ((GaussianReciprocalHorner.qmul_associative _ _ _).eqTrans
+              ((qmul_congr (.eqRefl _) (power_succ _ _).eqSymm).eqTrans
+                (qmul_congr (.eqRefl _) (congrAp2 powerF carry.andE₁.eqSymm (.eqRefl _))))))))
 
 /-- All numerical stages are covered; only the original coefficient
 index needs a bound. No curve equation or stage formula is a premise. -/
@@ -201,13 +165,10 @@ theorem stage_specialization (f G m a c i j x : PTm n)
     ipra_qfind [subst_stage_value, subst_A, GaussianRationalHorner.subst_qmul, GaussianRationalHorner.subst_evaluate,
         GaussianRationalReciprocal.subst_power, Foundations.RuntimeCyclicPermutation.subst_wrap]
     · exact stage_base _ _ _ _ _ _ _ hm hi
-    · have ms : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by
-        simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hm.shift
-      have fs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift f) ≐ succ (Syn.shift c) := by
-        simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hf.shift
-      have gs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-        simpa only [Fm.shift,GaussianPolynomialMonicCompanion.subst_rowShape,Syn.shift] using hG.shift
-      exact stage_step _ _ _ _ _ _ _ _ ms.wk fs.wk gs.wk Prf.hyp0
+    · exact stage_step _ _ _ _ _ _ _ _
+        (by simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hm.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+        (by simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hf.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+        (by simpa only [Fm.shift,GaussianPolynomialMonicCompanion.subst_rowShape,Syn.shift] using hG.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk Prf.hyp0
   simpa only [Fm.subst_eq,subst_stage_value,subst_A,GaussianRationalHorner.subst_qmul,
     GaussianRationalHorner.subst_evaluate,GaussianRationalReciprocal.subst_power,
     Foundations.RuntimeCyclicPermutation.subst_wrap,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
@@ -300,13 +261,10 @@ ipra_subst expected
 ipra_subst certificate
 
 theorem matrix_entry_correct (f G m a c r j x : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j) : Γ ⊢[PRAAx]
-    certificate f G m a c r j x := by
-  have rows := Prf.andE₁ h
-  have hr := Prf.andE₁ (Prf.andE₂ h)
-  have hj := Prf.andE₂ (Prf.andE₂ h)
-  exact .andI (.andE₁ (Foundations.RuntimeCyclicPermutation.inverse_correct _ _ _ hj hr))
-    (.andI (index_equation _ _ _ hr hj) (.andI (matrix_entry_wrap_cases _ _ _ hr hj)
-      (matrix_entry _ _ _ _ _ _ _ _ (.andE₁ rows) (.andE₁ (.andE₂ rows)) (.andE₂ (.andE₂ rows)) hr hj)))
+    certificate f G m a c r j x :=
+  .andI (.andE₁ (Foundations.RuntimeCyclicPermutation.inverse_correct _ _ _ h.andE₂.andE₂ h.andE₂.andE₁))
+    (.andI (index_equation _ _ _ h.andE₂.andE₁ h.andE₂.andE₂) (.andI (matrix_entry_wrap_cases _ _ _ h.andE₂.andE₁ h.andE₂.andE₂)
+      (matrix_entry _ _ _ _ _ _ _ _ h.andE₁.andE₁ h.andE₁.andE₂.andE₁ h.andE₁.andE₂.andE₂ h.andE₂.andE₁ h.andE₂.andE₂)))
 
 /-! Six actual fields retain the original matrix, the computed original
 coefficient index, wrap, original cell polynomial, and both scalar values. -/

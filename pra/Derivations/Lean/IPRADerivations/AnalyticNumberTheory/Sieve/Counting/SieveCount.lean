@@ -53,12 +53,9 @@ theorem inst2_fB (t p : PTm n) : inst2 fB t p =
 theorem fB_at (t q l a : PTm n) :
     Γ ⊢[PRAAx] inst2 fB t (pairT q (pairT l a)) ≐ eqb (rem t q) (rem a q) * eqb (rem t l) zero := by
   rw [inst2_fB]
-  have f1 := fst_pair (Γ := Γ) q (pairT l a)
-  have s1 := snd_pair (Γ := Γ) q (pairT l a)
-  have sl : Γ ⊢[PRAAx] fstT (sndT (pairT q (pairT l a))) ≐ l := Prf.fstE s1
-  have sa : Γ ⊢[PRAAx] sndT (sndT (pairT q (pairT l a))) ≐ a := Prf.sndE s1
-  exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) f1) (congrAp2 remF sa f1))
-    (congrEqb' (congrAp2 remF (.eqRefl _) sl) (.eqRefl _))
+  have f1 := fst_pair (Γ := Γ) q (pairT l a); have s1 := snd_pair (Γ := Γ) q (pairT l a)
+  exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) f1) (congrAp2 remF s1.sndE f1))
+    (congrEqb' (congrAp2 remF (.eqRefl _) s1.fstE) (.eqRefl _))
 
 /-- `[l j ≡ a (mod q)]` over `0 = j`, `1 = ⟨l, ⟨q, a⟩⟩`. -/
 abbrev hB : PTm 2 :=
@@ -71,11 +68,8 @@ theorem inst2_hB (j x : PTm n) : inst2 hB j x =
 theorem hB_at (j l q a : PTm n) :
     Γ ⊢[PRAAx] inst2 hB j (pairT l (pairT q a)) ≐ eqb (rem (l * j) q) (rem a q) := by
   rw [inst2_hB]
-  have f1 := fst_pair (Γ := Γ) l (pairT q a)
   have s1 := snd_pair (Γ := Γ) l (pairT q a)
-  have sq : Γ ⊢[PRAAx] fstT (sndT (pairT l (pairT q a))) ≐ q := Prf.fstE s1
-  have sa : Γ ⊢[PRAAx] sndT (sndT (pairT l (pairT q a))) ≐ a := Prf.sndE s1
-  exact congrEqb' (congrAp2 remF (congrMul f1 (.eqRefl _)) sq) (congrAp2 remF sa sq)
+  exact congrEqb' (congrAp2 remF (congrMul (fst_pair _ _) (.eqRefl _)) s1.fstE) (congrAp2 remF s1.sndE s1.fstE)
 
 /-- The parameter of the count. -/
 abbrev par (q l a : PTm n) : PTm n := pairT q (pairT l a)
@@ -108,41 +102,28 @@ theorem one_fold' {C D R : PTm n} (h : Γ ⊢[PRAAx] R ≐ one) : Γ ⊢[PRAAx] 
 theorem cls_pt {q l a D : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l))
     (hD : Γ ⊢[PRAAx] D ≐ q * l) (t : PTm n) :
     Γ ⊢[PRAAx] inst2 (gB fB) t (pairT D (par q l a)) ≐ eqb (rem t q) (rem a q) * eqb (rem t l) zero := by
-  refine (g_at fB t D _).eqTrans ((fB_at _ q l a).eqTrans ?_)
   have rr := rem_rem_mul hq hl t
-  have c1 : Γ ⊢[PRAAx] rem (rem t D) q ≐ rem t q :=
-    (congrAp2 remF (congrAp2 remF (.eqRefl _) hD) (.eqRefl _)).eqTrans (Prf.andE₁ rr)
-  have c2 : Γ ⊢[PRAAx] rem (rem t D) l ≐ rem t l :=
-    (congrAp2 remF (congrAp2 remF (.eqRefl _) hD) (.eqRefl _)).eqTrans (Prf.andE₂ rr)
-  exact congrMul (congrEqb' c1 (.eqRefl _)) (congrEqb' c2 (.eqRefl _))
+  exact (g_at fB t D _).eqTrans ((fB_at _ q l a).eqTrans
+    (congrMul (congrEqb' ((congrAp2 remF (congrAp2 remF (.eqRefl _) hD) (.eqRefl _)).eqTrans rr.andE₁) (.eqRefl _))
+      (congrEqb' ((congrAp2 remF (congrAp2 remF (.eqRefl _) hD) (.eqRefl _)).eqTrans rr.andE₂) (.eqRefl _))))
 
 /-- The summand in the form `[l ∣ t] h(t / l)`. -/
 theorem ri_pt {q l a : PTm n} (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (t : PTm n) :
     Γ ⊢[PRAAx] eqb (rem t q) (rem a q) * eqb (rem t l) zero ≐
       inst2 (riB hB) t (pairT l (pairT l (pairT q a))) := by
   rw [inst2_riB]
-  have f1 := fst_pair (Γ := Γ) l (pairT l (pairT q a))
-  have s1 := snd_pair (Γ := Γ) l (pairT l (pairT q a))
-  have eR : Γ ⊢[PRAAx] eqb (rem t (fstT (pairT l (pairT l (pairT q a))))) zero ≐ eqb (rem t l) zero :=
-    congrEqb' (congrAp2 remF (.eqRefl _) f1) (.eqRefl _)
-  have eH : Γ ⊢[PRAAx] inst2 hB (quo t (fstT (pairT l (pairT l (pairT q a)))))
-      (sndT (pairT l (pairT l (pairT q a)))) ≐ eqb (rem (l * quo t l) q) (rem a q) :=
-    (congrInst2 hB (congrAp2 quoF (.eqRefl _) f1) s1).eqTrans (hB_at _ l q a)
-  refine Prf.eqTrans ?_ (congrMul eR eH).eqSymm
-  refine .orE (eq_or_ne (rem t l) zero) ?_ ?_
-  · let C : List (Fm PTm n) := (rem t l ≐ zero) :: Γ
-    have et := eq_of_dvd' (hl.wk (ψ := rem t l ≐ zero)) (Prf.hyp0 : C ⊢[PRAAx] dvd l t)
-    have e1 : C ⊢[PRAAx] eqb (rem t q) (rem a q) ≐ eqb (rem (l * quo t l) q) (rem a q) :=
-      congrEqb' (congrAp2 remF et (.eqRefl _)) (.eqRefl _)
-    exact (congrMul e1 (.eqRefl _)).eqTrans (mul_comm _ _)
+  refine Prf.eqTrans (.orE (eq_or_ne (rem t l) zero) ?_ ?_)
+    (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _))
+      ((congrInst2 hB (congrAp2 quoF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _)).eqTrans (hB_at _ l q a))).eqSymm
+  · exact (congrMul (congrEqb' (congrAp2 remF (eq_of_dvd' (hl.wk (ψ := rem t l ≐ zero))
+      (Prf.hyp0 : ((rem t l ≐ zero) :: Γ) ⊢[PRAAx] dvd l t)) (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans (mul_comm _ _)
   · have z : (neg (rem t l ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem t l) zero ≐ zero := eqb_of_ne Prf.hyp0
     exact (mul_eq_zero_of_right z).eqTrans (zero_mul_l z _).eqSymm
 
 /-- There are `q` multiples of `l` below `q l`. -/
 theorem cM_eq {q l D : PTm n} (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (hD : Γ ⊢[PRAAx] D ≐ q * l) :
-    Γ ⊢[PRAAx] cM D l ≐ q := by
-  refine (count_multiples hl).eqTrans (quo_eq hl ?_ (pred_lt hl))
-  ipra_lc natEq hD
+    Γ ⊢[PRAAx] cM D l ≐ q :=
+  (count_multiples hl).eqTrans (quo_eq hl (by ipra_lc natEq hD) (pred_lt hl))
 
 /-- `[l j ≡ a (mod q)] = [j = b]` for `j < q`, with `b = res l q a`. -/
 theorem h_pt {q l a j : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hc : Γ ⊢[PRAAx] gcd l q ≐ one)
@@ -150,46 +131,29 @@ theorem h_pt {q l a j : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hc : Γ ⊢[PRAAx]
     Γ ⊢[PRAAx] inst2 hB j (pairT l (pairT q a)) ≐ inst2 (dB one) j (pairT (res l q a) zero) := by
   refine (hB_at j l q a).eqTrans ((ind_transport hq ha).eqTrans ?_)
   rw [inst2_dB, one_inst]
-  have e1 : Γ ⊢[PRAAx] eqb (gcd l q) one ≐ one := eqb_of_eq hc
-  have e2 : Γ ⊢[PRAAx] eqb (rem j q) (res l q a) ≐ eqb (fstT (pairT (res l q a) zero)) j :=
-    (congrEqb' (rem_small hj) (.eqRefl _)).eqTrans ((eqb_comm' _ _).eqTrans
-      (congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)))
-  exact (congrMul e1 e2).eqTrans ((one_mul _).eqTrans (mul_one'' _).eqSymm)
+  exact (congrMul (eqb_of_eq hc) ((congrEqb' (rem_small hj) (.eqRefl _)).eqTrans
+    ((eqb_comm' _ _).eqTrans (congrEqb' (fst_pair _ _).eqSymm (.eqRefl _))))).eqTrans ((one_mul _).eqTrans (mul_one'' _).eqSymm)
 
 /-! ## One element per period -/
 
 /-- One period for `q ≥ 2`: `Σ_{j < q} [l j ≡ a (mod q)] = 1`. -/
 theorem period_two {q l a : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hc : Γ ⊢[PRAAx] gcd l q ≐ one)
     (ha : Γ ⊢[PRAAx] gcd a q ≐ one) : Γ ⊢[PRAAx] ap2 (sumF hB) q (pairT l (pairT q a)) ≐ one := by
-  -- each `j < q` contributes `[j = b]`
-  have s4 : Γ ⊢[PRAAx] ap2 (sumF hB) q (pairT l (pairT q a)) ≐
-      ap2 (sumF (dB one)) q (pairT (res l q a) zero) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have hq' : (Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift q) := by
-      simpa [Fm.shift, Syn.shift] using hq.shift
-    have hc' := Gcd.shift_coprime hc
-    have ha' := Gcd.shift_coprime ha
-    have sh1 : Syn.shift (pairT l (pairT q a)) = pairT (Syn.shift l) (pairT (Syn.shift q) (Syn.shift a)) := by
-      simp [Syn.shift]
-    have sh0 : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-    have sh2 : Syn.shift (pairT (res l q a) zero) =
-        pairT (res (Syn.shift l) (Syn.shift q) (Syn.shift a)) zero := by
-      rw [shift_pairT, shift_res0, sh0]
-    rw [sh1, sh2]
-    exact h_pt hq'.wk hc'.wk ha'.wk Prf.hyp0
   have s5 := sum_delta (Γ := Γ) (one : PTm 2) (N := q) (c := res l q a) (x := zero) (res_lt hq)
   rw [one_inst] at s5
-  exact s4.eqTrans s5
+  refine (sum_congr_bounded hB (dB one) (pairT l (pairT q a)) (pairT (res l q a) zero) q (.allI (.impI ?_))).eqTrans s5
+  rw [show Syn.shift (pairT l (pairT q a)) = pairT (Syn.shift l) (pairT (Syn.shift q) (Syn.shift a)) by simp [Syn.shift],
+    show Syn.shift (pairT (res l q a) zero) = pairT (res (Syn.shift l) (Syn.shift q) (Syn.shift a)) zero by
+      rw [shift_pairT, shift_res0]; simp [Syn.shift]]
+  exact h_pt (by simpa [Fm.shift, Syn.shift] using hq.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+    (Gcd.shift_coprime hc).wk (Gcd.shift_coprime ha).wk Prf.hyp0
 
 /-- One period for `q = 1`: the single term `j = 0`. -/
 theorem period_one {q l a : PTm n} (e1 : Γ ⊢[PRAAx] q ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF hB) q (pairT l (pairT q a)) ≐ one := by
-  have r0 : Γ ⊢[PRAAx] rem (l * zero) q ≐ rem a q :=
-    (congrAp2 remF (.eqRefl _) e1).eqTrans ((AnalyticNumberTheory.Euler.rem_one _).eqTrans
-      ((AnalyticNumberTheory.Euler.rem_one _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) e1.eqSymm)))
-  have t0 : Γ ⊢[PRAAx] inst2 hB zero (pairT l (pairT q a)) ≐ one :=
-    (hB_at zero l q a).eqTrans (eqb_of_eq r0)
-  exact (congrAp2 (sumF hB) e1 (.eqRefl _)).eqTrans ((sum_singleton hB _).eqTrans t0)
+    Γ ⊢[PRAAx] ap2 (sumF hB) q (pairT l (pairT q a)) ≐ one :=
+  (congrAp2 (sumF hB) e1 (.eqRefl _)).eqTrans ((sum_singleton hB _).eqTrans
+    ((hB_at zero l q a).eqTrans (eqb_of_eq ((congrAp2 remF (.eqRefl _) e1).eqTrans
+      ((AnalyticNumberTheory.Euler.rem_one _).eqTrans ((AnalyticNumberTheory.Euler.rem_one _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) e1.eqSymm)))))))
 
 /-- `ρ = Σ_{t < q l} [t ≡ a (mod q)] [l ∣ t] = 1`. -/
 theorem rho_one {q l a : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l))
@@ -197,33 +161,15 @@ theorem rho_one {q l a : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] cnt (succ (pred (q * l))) q l a ≐ one := by
   have hqp : Γ ⊢[PRAAx] q ≐ succ (pred q) := pos_of_one_le hq
   have hD : Γ ⊢[PRAAx] succ (pred (q * l)) ≐ q * l := (pos_mul hqp hl).eqSymm
-  -- the summand as `[l ∣ t] h(t / l)`
-  have s1 : Γ ⊢[PRAAx] cnt (succ (pred (q * l))) q l a ≐
-      ap2 (sumF (riB hB)) (succ (pred (q * l))) (pairT l (pairT l (pairT q a))) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have hqp' := MobiusBounds.shift_pos hqp
-    have hl' := MobiusBounds.shift_pos hl
-    have hD' : (Γ.map Fm.shift) ⊢[PRAAx] succ (pred (Syn.shift q * Syn.shift l)) ≐ Syn.shift q * Syn.shift l :=
-      (pos_mul hqp' hl').eqSymm
-    have sh1 : Syn.shift (pairT (succ (pred (q * l))) (par q l a)) =
-        pairT (succ (pred (Syn.shift q * Syn.shift l))) (par (Syn.shift q) (Syn.shift l) (Syn.shift a)) := by
-      simp [Syn.shift]
-    have sh2 : Syn.shift (pairT l (pairT l (pairT q a))) =
-        pairT (Syn.shift l) (pairT (Syn.shift l) (pairT (Syn.shift q) (Syn.shift a))) := by
-      simp [Syn.shift]
-    rw [sh1, sh2]
-    exact (cls_pt hqp'.wk hl'.wk hD'.wk _).eqTrans (ri_pt hl'.wk _)
-  -- reindex the multiples of `l`
-  have s2 := reindex_eq (Γ := Γ) hB (x := pairT l (pairT q a)) (succ (pred (q * l))) hl
-  have s3 : Γ ⊢[PRAAx] ap2 (sumF hB) (cM (succ (pred (q * l))) l) (pairT l (pairT q a)) ≐
-      ap2 (sumF hB) q (pairT l (pairT q a)) := congrAp2 (sumF hB) (cM_eq hl hD) (.eqRefl _)
-  -- one period: `q = 1` directly, `q ≥ 2` through the representative `b`
-  have s45 : Γ ⊢[PRAAx] ap2 (sumF hB) q (pairT l (pairT q a)) ≐ one := by
-    refine .orE (eq_or_ne q one) ?_ ?_
-    · exact period_one Prf.hyp0
-    · exact period_two (two_le_of_ne (hq.wk (ψ := neg (q ≐ one))) Prf.hyp0) (hc.wk (ψ := neg (q ≐ one)))
-        (ha.wk (ψ := neg (q ≐ one)))
-  exact s1.eqTrans (s2.eqTrans (s3.eqTrans s45))
+  refine (sum_congr_bounded (gB fB) (riB hB) (pairT (succ (pred (q * l))) (par q l a)) (pairT l (pairT l (pairT q a))) (succ (pred (q * l))) (.allI (.impI ?_))).eqTrans
+    ((reindex_eq (Γ := Γ) hB (x := pairT l (pairT q a)) (succ (pred (q * l))) hl).eqTrans
+      ((congrAp2 (sumF hB) (cM_eq hl hD) (.eqRefl _)).eqTrans
+        (.orE (eq_or_ne q one) (period_one Prf.hyp0)
+          (period_two (two_le_of_ne (hq.wk (ψ := neg (q ≐ one))) Prf.hyp0) (hc.wk (ψ := neg (q ≐ one))) (ha.wk (ψ := neg (q ≐ one)))))))
+  have hqp' := MobiusBounds.shift_pos hqp; have hl' := MobiusBounds.shift_pos hl
+  rw [show Syn.shift (pairT (succ (pred (q * l))) (par q l a)) = pairT (succ (pred (Syn.shift q * Syn.shift l))) (par (Syn.shift q) (Syn.shift l) (Syn.shift a)) by simp [Syn.shift],
+    show Syn.shift (pairT l (pairT l (pairT q a))) = pairT (Syn.shift l) (pairT (Syn.shift l) (pairT (Syn.shift q) (Syn.shift a))) by simp [Syn.shift]]
+  exact (cls_pt hqp'.wk hl'.wk (pos_mul hqp' hl').eqSymm.wk _).eqTrans (ri_pt hl'.wk _)
 
 /-! ## The count -/
 
@@ -233,11 +179,9 @@ theorem crt_count_bounds {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] le (q * l * cnt X q l a) (X + q * l) ⋏ le X (q * l * cnt X q l a + q * l) := by
   have hD := (pos_mul (pos_of_one_le hq) hl).eqSymm
   have r := rho_one hq hl hc ha
-  have u := count_bounds (Γ := Γ) fB X (pred (q * l)) (par q l a)
   have hDC := congrMul hD (.eqRefl (cnt X q l a))
-  exact .andI (le_congr hDC ((one_fold r).eqTrans (congrAdd (.eqRefl _) hD)) u.andE₁)
-    (le_congr ((congrMul (.eqRefl _) r).eqTrans (mul_one'' _))
-      ((one_fold' r).eqTrans (congrAdd hDC hD)) u.andE₂)
+  exact .andI (le_congr hDC ((one_fold r).eqTrans (congrAdd (.eqRefl _) hD)) (count_bounds (Γ := Γ) fB X (pred (q * l)) (par q l a)).andE₁)
+    (le_congr ((congrMul (.eqRefl _) r).eqTrans (mul_one'' _)) ((one_fold' r).eqTrans (congrAdd hDC hD)) (count_bounds (Γ := Γ) fB X (pred (q * l)) (par q l a)).andE₂)
 
 /-- `eq:crt-count`, upper half: `q l · C(X) ≤ X + q l`. -/
 theorem count_le {q l a : PTm n} (X : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] l ≐ succ (pred l))

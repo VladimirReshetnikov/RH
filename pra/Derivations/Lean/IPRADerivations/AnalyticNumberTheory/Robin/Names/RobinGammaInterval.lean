@@ -81,23 +81,18 @@ theorem s_sq (m : PTm n) : Γ ⊢[PRAAx] sv m * sv m ≐ Wv m + one * one := by 
 
 theorem sv_pos (m : PTm n) : Γ ⊢[PRAAx] sv m ≐ succ (pred (sv m)) := pos_of_one_le (by ipra_le 𝔞 (two * m))
 
-theorem Wv_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx] Wv m ≐ succ (pred (Wv m)) := by
-  have q := le_mul_mono hm hm
-  exact pos_of_one_le (by ipra_le sl q + 3 * 𝔞 (m * m) + 4 * 𝔞 m)
+theorem Wv_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx] Wv m ≐ succ (pred (Wv m)) :=
+  pos_of_one_le (by ipra_le sl (le_mul_mono hm hm) + 3 * 𝔞 (m * m) + 4 * 𝔞 m)
 
 theorem dU_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (K : PTm n) : Γ ⊢[PRAAx] dU m K ≐ succ (pred (dU m K)) :=
   Ud_pos (sv_pos m) (Wv_pos hm) K one
 
 /-- `U_K(1/s) ≤ 2s/W`: the increments of the lower name are exact. -/
 theorem un_le (m K : PTm n) : Γ ⊢[PRAAx] le (Un K one (sv m) (Wv m)) (Xm m K) := by
-  have q := RobinGamma.q_inv (Γ := Γ) m K
-  have eN := natEq (N_bridge (Γ := Γ) K (sv m))
-  have eL := natEq (L_eq (Γ := Γ) K (sv m) zero)
-  have e1 := natEq (AnalyticNumberTheory.Order.pw_one_base (Γ := Γ) (succ (two * K)))
-  ipra_le 𝔞 (succ (two * K)) * sl q + 𝔞 (two * two * K * Lv K (sv m) * (sv m * sv m)) with
-    (2 * 𝔞 K + 1) * (4 * 𝔞 m * (𝔞 m + 1)) * eN -
-      (2 * (2 * 𝔞 m + 1) * (2 * 𝔞 K + 1) * 𝔞 (Pv K (sv m)) - 2 * (2 * 𝔞 m + 1) ^ 2) * eL -
-      2 * (2 * 𝔞 m + 1) ^ 2 * 𝔞 (Lv K zero) * e1
+  ipra_le 𝔞 (succ (two * K)) * sl (RobinGamma.q_inv (Γ := Γ) m K) + 𝔞 (two * two * K * Lv K (sv m) * (sv m * sv m)) with
+    (2 * 𝔞 K + 1) * (4 * 𝔞 m * (𝔞 m + 1)) * natEq (N_bridge (Γ := Γ) K (sv m)) -
+      (2 * (2 * 𝔞 m + 1) * (2 * 𝔞 K + 1) * 𝔞 (Pv K (sv m)) - 2 * (2 * 𝔞 m + 1) ^ 2) * natEq (L_eq (Γ := Γ) K (sv m) zero) -
+      2 * (2 * 𝔞 m + 1) ^ 2 * 𝔞 (Lv K zero) * natEq (AnalyticNumberTheory.Order.pw_one_base (Γ := Γ) (succ (two * K)))
 
 theorem nU_eq (m K : PTm n) : Γ ⊢[PRAAx] Xm m K ≐ Un K one (sv m) (Wv m) + nU m K := eq_add_of_le (un_le m K)
 
@@ -106,32 +101,21 @@ theorem term_lower {m j u D : PTm n} (hm : Γ ⊢[PRAAx] le one m)
     (hc : Γ ⊢[PRAAx] le (u * Wv m * Ud k2 one (sv m) (Wv m) + D * Wv m * Un k2 one (sv m) (Wv m))
       (D * (two * sv m) * Ud k2 one (sv m) (Wv m))) :
     Γ ⊢[PRAAx] le (u * dU m (succ (succ j))) (D * nU m (succ (succ j))) := by
-  have nest := Prf.andE₂ (Prf.andE₁ (log_name (Γ := Γ) (p := one) (sv_pos m) (Wv_pos hm) (s_sq m) k2 j))
   have eK : Γ ⊢[PRAAx] k2 + j ≐ succ (succ j) := by ipra_ring
-  have nest' := le_congr (congrMul (Un_congr _ _ _ eK) (.eqRefl _)) (congrMul (.eqRefl _) (Ud_congr _ _ _ eK)) nest
-  let K := succ (succ j)
-  let W := Wv m
-  let s := sv m
-  let R := succ (two * K) * Dz K one s
-  let Q := dU m k2
-  let U := Un K one s W
-  let V := Un k2 one s W
-  have denom : Γ ⊢[PRAAx] dU m K ≐ W * R :=
-    (congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)
+  let K := succ (succ j); let W := Wv m; let s := sv m; let R := succ (two * K) * Dz K one s
+  let Q := dU m k2; let U := Un K one s W; let V := Un k2 one s W
+  have denom : Γ ⊢[PRAAx] dU m K ≐ W * R := (congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)
   have nested : Γ ⊢[PRAAx] le (U * Q) (V * (W * R)) :=
-    le_congr (.eqRefl _) (congrMul (.eqRefl _) denom) nest'
+    le_congr (.eqRefl _) (congrMul (.eqRefl _) denom)
+      (le_congr (congrMul (Un_congr _ _ _ eK) (.eqRefl _)) (congrMul (.eqRefl _) (Ud_congr _ _ _ eK))
+        (log_name (Γ := Γ) (p := one) (sv_pos m) (Wv_pos hm) (s_sq m) k2 j).andE₁.andE₂)
   change Γ ⊢[PRAAx] le (u * W * Q + D * W * V) (D * (two * s) * Q) at hc
   have scaled : Γ ⊢[PRAAx] le (u * (W * R) + D * U) (D * ((two * s) * R)) := by
     refine mul_le_cancel_at (dU_pos hm k2) ?_
     change Γ ⊢[PRAAx] le (Q * (u * (W * R) + D * U)) (Q * (D * ((two * s) * R)))
     ipra_le 𝔞 R * sl hc + 𝔞 D * sl nested
-  have sumBound : Γ ⊢[PRAAx] le (u * dU m K + D * U) (D * Xm m K) :=
-    le_congr (congrAdd (congrMul (.eqRefl _) denom.eqSymm) (.eqRefl _))
-      (congrMul (.eqRefl _) (mul_assoc _ _ _).eqSymm) scaled
-  have numerator : Γ ⊢[PRAAx] D * Xm m K ≐ D * nU m K + D * U :=
-    (congrMul (.eqRefl _) (nU_eq m K)).eqTrans
-      ((mul_add _ _ _).eqTrans (add_comm _ _))
-  exact le_of_add_le_add_right (le_congr (.eqRefl _) numerator sumBound)
+  exact le_of_add_le_add_right (le_congr (.eqRefl _) ((congrMul (.eqRefl _) (nU_eq m K)).eqTrans ((mul_add _ _ _).eqTrans (add_comm _ _)))
+    (le_congr (congrAdd (congrMul (.eqRefl _) denom.eqSymm) (.eqRefl _)) (congrMul (.eqRefl _) (mul_assoc _ _ _).eqSymm) scaled))
 
 /-! ## The accumulated sums -/
 
@@ -151,20 +135,15 @@ theorem An_zero (K : PTm n) : Γ ⊢[PRAAx] An zero K ≐ zero :=
   RobinGamma.fraction_zero nUB dUB K
 
 theorem An_succ (t K : PTm n) : Γ ⊢[PRAAx] An (succ t) K ≐ An t K * dU (succ t) K + nU (succ t) K * Ad t K := by
-  have h := RobinGamma.fraction_succ (Γ := Γ) nUB dUB t K
-  rwa [inst2_nUB, inst2_dUB] at h
+  have h := RobinGamma.fraction_succ (Γ := Γ) nUB dUB t K; rwa [inst2_nUB, inst2_dUB] at h
 
 theorem Ad_zero (K : PTm n) : Γ ⊢[PRAAx] Ad zero K ≐ one := prod_zero _ _
 
 theorem Ad_succ (t K : PTm n) : Γ ⊢[PRAAx] Ad (succ t) K ≐ Ad t K * dU (succ t) K := by
-  have h := prod_succ (Γ := Γ) dUB t K
-  have e : Syn.subst ![t, K] dUB = dU (succ t) K := inst2_dUB t K
-  rwa [e] at h
+  have h := prod_succ (Γ := Γ) dUB t K; rwa [show Syn.subst ![t, K] dUB = dU (succ t) K from inst2_dUB t K] at h
 
-theorem Ad_pos (t K : PTm n) : Γ ⊢[PRAAx] Ad t K ≐ succ (pred (Ad t K)) := by
-  refine prod_pos_bounded dUB K t (.allI (.impI ?_))
-  rw [inst2_dUB]
-  exact dU_pos (Common.one_le_succ _) _
+theorem Ad_pos (t K : PTm n) : Γ ⊢[PRAAx] Ad t K ≐ succ (pred (Ad t K)) :=
+  prod_pos_bounded dUB K t (.allI (.impI (by rw [inst2_dUB]; exact dU_pos (Common.one_le_succ _) _)))
 
 /-! ## The lower bound -/
 
@@ -172,46 +151,31 @@ abbrev t3 : PTm n := succ (succ (succ zero))
 
 /-- The three closed increments: `Ad_3 ≤ 14 An_3` for `K ≥ 2`. -/
 theorem three_terms (j : PTm n) : Γ ⊢[PRAAx] le (Ad t3 (succ (succ j))) (num 14 * An t3 (succ (succ j))) := by
-  have h1 : Γ ⊢[PRAAx] le one (succ zero : PTm n) := le_refl _
-  have h2 : Γ ⊢[PRAAx] le one (succ (succ zero) : PTm n) := by ipra_le 1
-  have h3 : Γ ⊢[PRAAx] le one (succ (succ (succ zero)) : PTm n) := by ipra_le 2
-  -- the closed checks
   have c1 : Γ ⊢[PRAAx] le (num 56790 * Wv (succ zero) * Ud k2 one (sv (succ zero)) (Wv (succ zero)) +
       num 1000000 * Wv (succ zero) * Un k2 one (sv (succ zero)) (Wv (succ zero)))
       (num 1000000 * (two * sv (succ zero)) * Ud k2 one (sv (succ zero)) (Wv (succ zero))) := by
-    have u := natEq (Un_two (Γ := Γ) (sv (succ zero)) (Wv (succ zero)))
-    have d := natEq (Ud_two (Γ := Γ) (sv (succ zero)) (Wv (succ zero)))
-    ipra_le 28800 with (6000000 - 56790 * 8) * d - 8000000 * u
+    ipra_le 28800 with (6000000 - 56790 * 8) * natEq (Ud_two (Γ := Γ) (sv (succ zero)) (Wv (succ zero))) -
+      8000000 * natEq (Un_two (Γ := Γ) (sv (succ zero)) (Wv (succ zero)))
   have c2 : Γ ⊢[PRAAx] le (num 11200 * Wv (succ (succ zero)) * Ud k2 one (sv (succ (succ zero))) (Wv (succ (succ zero))) +
       num 1000000 * Wv (succ (succ zero)) * Un k2 one (sv (succ (succ zero))) (Wv (succ (succ zero))))
       (num 1000000 * (two * sv (succ (succ zero))) * Ud k2 one (sv (succ (succ zero))) (Wv (succ (succ zero)))) := by
-    have u := natEq (Un_two (Γ := Γ) (sv (succ (succ zero))) (Wv (succ (succ zero))))
-    have d := natEq (Ud_two (Γ := Γ) (sv (succ (succ zero))) (Wv (succ (succ zero))))
-    ipra_le 0 with (10000000 - 11200 * 24) * d - 24000000 * u
+    ipra_le 0 with (10000000 - 11200 * 24) * natEq (Ud_two (Γ := Γ) (sv (succ (succ zero))) (Wv (succ (succ zero)))) -
+      24000000 * natEq (Un_two (Γ := Γ) (sv (succ (succ zero))) (Wv (succ (succ zero))))
   have c3 : Γ ⊢[PRAAx] le (num 3984 * Wv t3 * Ud k2 one (sv t3) (Wv t3) +
       num 1000000 * Wv t3 * Un k2 one (sv t3) (Wv t3))
       (num 1000000 * (two * sv t3) * Ud k2 one (sv t3) (Wv t3)) := by
-    have u := natEq (Un_two (Γ := Γ) (sv t3) (Wv t3))
-    have d := natEq (Ud_two (Γ := Γ) (sv t3) (Wv t3))
-    ipra_le 261918720 with (14000000 - 3984 * 48) * d - 48000000 * u
-  let K := succ (succ j)
-  let scale : PTm n := num 1000000
-  have extend {t a b : PTm n}
-      (ha : Γ ⊢[PRAAx] le (a * Ad t K) (scale * An t K))
+    ipra_le 261918720 with (14000000 - 3984 * 48) * natEq (Ud_two (Γ := Γ) (sv t3) (Wv t3)) -
+      48000000 * natEq (Un_two (Γ := Γ) (sv t3) (Wv t3))
+  let K := succ (succ j); let scale : PTm n := num 1000000
+  have extend {t a b : PTm n} (ha : Γ ⊢[PRAAx] le (a * Ad t K) (scale * An t K))
       (hb : Γ ⊢[PRAAx] le (b * dU (succ t) K) (scale * nU (succ t) K)) :
-      Γ ⊢[PRAAx] le ((a + b) * Ad (succ t) K) (scale * An (succ t) K) := by
-    refine le_congr (congrMul (.eqRefl _) (Ad_succ t K)).eqSymm
-      (congrMul (.eqRefl _) (An_succ t K)).eqSymm ?_
-    ipra_le 𝔞 (dU (succ t) K) * sl ha + 𝔞 (Ad t K) * sl hb
-  have initial : Γ ⊢[PRAAx] le (zero * Ad zero K) (scale * An zero K) :=
-    le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _)
-  have first := extend initial (term_lower (j := j) h1 c1)
-  have second := extend first (term_lower (j := j) h2 c2)
-  have third := extend second (term_lower (j := j) h3 c3)
-  refine mul_le_cancel (d' := num 999999) ?_
-  have scaled := mul_le_mul_left (num 14) third
-  exact le_trans (by ipra_le 7636 * 𝔞 (Ad t3 K))
-    (le_congr (Prf.eqRefl _) (by dsimp only [scale]; ipra_ring) scaled)
+      Γ ⊢[PRAAx] le ((a + b) * Ad (succ t) K) (scale * An (succ t) K) :=
+    le_congr (congrMul (.eqRefl _) (Ad_succ t K)).eqSymm (congrMul (.eqRefl _) (An_succ t K)).eqSymm
+      (by ipra_le 𝔞 (dU (succ t) K) * sl ha + 𝔞 (Ad t K) * sl hb)
+  have third := extend (extend (extend (le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _))
+    (term_lower (j := j) (le_refl _) c1)) (term_lower (j := j) (by ipra_le 1) c2)) (term_lower (j := j) (by ipra_le 2) c3)
+  exact mul_le_cancel (d' := num 999999) (le_trans (by ipra_le 7636 * 𝔞 (Ad t3 K))
+    (le_congr (Prf.eqRefl _) (by dsimp only [scale]; ipra_ring) (mul_le_mul_left (num 14) third)))
 
 /-- The lower name is nondecreasing in `t`: `A_3/D_3 ≤ A_{3+i}/D_{3+i}`. -/
 abbrev MF (i K : PTm n) : Fm PTm n := le (An t3 K * Ad (t3 + i) K) (An (t3 + i) K * Ad t3 K)
@@ -221,18 +185,11 @@ theorem accumulation_step {t i K : PTm n}
     (ih : Γ ⊢[PRAAx] le (An t K * Ad (t + i) K) (An (t + i) K * Ad t K)) :
     Γ ⊢[PRAAx] le (An t K * Ad (t + succ i) K) (An (t + succ i) K * Ad t K) := by
   have e := add_succ (Γ := Γ) t i
-  have numerator := (congrAp2 accF e (.eqRefl K)).eqTrans (An_succ (t + i) K)
-  have denominator := (congrAp2 (prodF dUB) e (.eqRefl K)).eqTrans (Ad_succ (t + i) K)
-  refine le_congr (congrMul (.eqRefl _) denominator).eqSymm (congrMul numerator (.eqRefl _)).eqSymm ?_
-  let d := dU (succ (t + i)) K
-  let a := An (t + i) K
-  let p := Ad t K
-  have reorder : Γ ⊢[PRAAx] (a * p) * d ≐ (a * d) * p :=
-    (mul_assoc a p d).eqTrans ((congrMul (.eqRefl a) (mul_comm p d)).eqTrans (mul_assoc a d p).eqSymm)
-  have extend := le_trans (mul_le_mul_right d ih)
-    (le_add_right ((a * p) * d) (nU (succ (t + i)) K * Ad (t + i) K * p))
-  exact le_congr (mul_assoc _ _ _)
-    ((congrAdd reorder (.eqRefl _)).eqTrans (add_mul _ _ _).eqSymm) extend
+  let d := dU (succ (t + i)) K; let a := An (t + i) K; let p := Ad t K
+  exact le_congr (congrMul (.eqRefl _) ((congrAp2 (prodF dUB) e (.eqRefl K)).eqTrans (Ad_succ (t + i) K))).eqSymm
+    (congrMul ((congrAp2 accF e (.eqRefl K)).eqTrans (An_succ (t + i) K)) (.eqRefl _)).eqSymm
+    (le_congr (mul_assoc _ _ _) ((congrAdd ((mul_assoc a p d).eqTrans ((congrMul (.eqRefl a) (mul_comm p d)).eqTrans (mul_assoc a d p).eqSymm)) (.eqRefl _)).eqTrans (add_mul _ _ _).eqSymm)
+      (le_trans (mul_le_mul_right d ih) (le_add_right ((a * p) * d) (nU (succ (t + i)) K * Ad (t + i) K * p))))
 
 /-- The accumulated lower bound increases with the number of nonnegative increments. -/
 theorem accumulation_mono (t i K : PTm n) :
@@ -247,20 +204,15 @@ theorem accumulation_mono (t i K : PTm n) :
     · exact accumulation_step Prf.hyp0
   simpa [Syn.subst_inst_shift] using Prf.allE i hall
 
-theorem acc_step (i K : PTm n) (ih : Γ ⊢[PRAAx] MF i K) : Γ ⊢[PRAAx] MF (succ i) K := by
-  exact accumulation_step ih
+theorem acc_step (i K : PTm n) (ih : Γ ⊢[PRAAx] MF i K) : Γ ⊢[PRAAx] MF (succ i) K := accumulation_step ih
 
-theorem acc_mono (i K : PTm n) : Γ ⊢[PRAAx] MF i K := by
-  exact accumulation_mono t3 i K
+theorem acc_mono (i K : PTm n) : Γ ⊢[PRAAx] MF i K := accumulation_mono t3 i K
 
 /-- `γ_lo(t, K) ≥ 4/7` for `t ≥ 3`, `K ≥ 2`: `Ad_t ≤ 14 An_t`. -/
 theorem gamma_lower (i j : PTm n) :
-    Γ ⊢[PRAAx] le (Ad (t3 + i) (succ (succ j))) (num 14 * An (t3 + i) (succ (succ j))) := by
-  have b := three_terms (Γ := Γ) j
-  have m := acc_mono (Γ := Γ) i (succ (succ j))
-  refine mul_le_cancel_at (Ad_pos t3 (succ (succ j))) ?_
-  exact le_trans (mul_le_mul_right _ b)
+    Γ ⊢[PRAAx] le (Ad (t3 + i) (succ (succ j))) (num 14 * An (t3 + i) (succ (succ j))) :=
+  mul_le_cancel_at (Ad_pos t3 (succ (succ j))) (le_trans (mul_le_mul_right _ (three_terms (Γ := Γ) j))
     (le_congr (mul_assoc _ _ _).eqSymm ((mul_assoc _ _ _).eqSymm.eqTrans (mul_comm _ _))
-      (mul_le_mul_left (num 14) m))
+      (mul_le_mul_left (num 14) (acc_mono (Γ := Γ) i (succ (succ j))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval

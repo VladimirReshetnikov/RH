@@ -75,35 +75,26 @@ theorem inst3_cV3 (i p a : PTm n) : inst3 cV3 i p a = cV i p a := by simp [inst3
 
 theorem congrC {i i' p p' a a' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i') (h₂ : Γ ⊢[PRAAx] p ≐ p')
     (h₃ : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx] cV i p a ≐ cV i' p' a' := by
-  have e := congrInst3 cV3 h₁ h₂ h₃
-  rwa [inst3_cV3 i p a, inst3_cV3 i' p' a'] at e
+  have e := congrInst3 cV3 h₁ h₂ h₃; rwa [inst3_cV3, inst3_cV3] at e
 
 /-- `(p − 1)^{e_i} r_i ≡ b_i (mod p)` for `i < h`, `p = 2h + 1`, `gcd(p, a) = 1`. -/
 theorem c_pt {p a i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) (hc : Γ ⊢[PRAAx] gcd p a ≐ one)
     (hi : Γ ⊢[PRAAx] lt i (half p)) : Γ ⊢[PRAAx] rem (cV i p a) p ≐ rem (bF i p a) p := by
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) :=
-    pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
+  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) := pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
   have hR1 := rem_pos ep hc hi
   have hRp : Γ ⊢[PRAAx] lt (rV i p a) p := rem_lt' hp1 _
   refine .orE (lt_or_le (half p) (rV i p a)) ?_ ?_
   · let C : List (Fm PTm n) := lt (half p) (rV i p a) :: Γ
     have hl : C ⊢[PRAAx] lt (half p) (rV i p a) := Prf.hyp0
-    have hE : C ⊢[PRAAx] eV i p a ≐ one := by
-      refine .orE (zero_or_succ (monus (rV i p a) (half p))) ?_ (sg_pos Prf.hyp0)
-      exact not_succ_le_self (half p) _ (le_trans hl.wk (Prf.hyp0 :
-        ((monus (rV i p a) (half p) ≐ zero) :: C) ⊢[PRAAx] le (rV i p a) (half p)))
-    have eM : C ⊢[PRAAx] p ≐ rV i p a + monus p (rV i p a) := eq_add_of_le (le_of_lt hRp.wk)
-    have k := big_alg hp1.wk hR1.wk eM
-    have c1 : C ⊢[PRAAx] cV i p a ≐ pred p * rV i p a :=
-      congrMul ((congrPw (.eqRefl _) hE).eqTrans (pw_one _)) (.eqRefl _)
-    exact (congrAp2 remF (c1.eqTrans k) (.eqRefl _)).eqTrans ((rem_add_mul hp1.wk _ _).eqTrans
-      (congrAp2 remF (fold_large hl).eqSymm (.eqRefl _)))
-  · let C : List (Fm PTm n) := le (rV i p a) (half p) :: Γ
-    have hs : C ⊢[PRAAx] le (rV i p a) (half p) := Prf.hyp0
-    have hE : C ⊢[PRAAx] eV i p a ≐ zero := (congrSg hs).eqTrans sg_zero
-    have c1 : C ⊢[PRAAx] cV i p a ≐ rV i p a :=
-      (congrMul ((congrPw (.eqRefl _) hE).eqTrans (pw_zero _)) (.eqRefl _)).eqTrans (one_mul _)
-    exact congrAp2 remF (c1.eqTrans (fold_small hs).eqSymm) (.eqRefl _)
+    have hE : C ⊢[PRAAx] eV i p a ≐ one := .orE (zero_or_succ (monus (rV i p a) (half p)))
+      (not_succ_le_self (half p) _ (le_trans hl.wk (Prf.hyp0 : ((monus (rV i p a) (half p) ≐ zero) :: C) ⊢[PRAAx] le (rV i p a) (half p))))
+      (sg_pos Prf.hyp0)
+    exact (congrAp2 remF ((congrMul ((congrPw (.eqRefl _) hE).eqTrans (pw_one _)) (.eqRefl _)).eqTrans
+      (big_alg hp1.wk hR1.wk (eq_add_of_le (le_of_lt hRp.wk)))) (.eqRefl _)).eqTrans
+      ((rem_add_mul hp1.wk _ _).eqTrans (congrAp2 remF (fold_large hl).eqSymm (.eqRefl _)))
+  · have hs : (le (rV i p a) (half p) :: Γ) ⊢[PRAAx] le (rV i p a) (half p) := Prf.hyp0
+    exact congrAp2 remF (((congrMul ((congrPw (.eqRefl _) ((congrSg hs).eqTrans sg_zero)).eqTrans (pw_zero _)) (.eqRefl _)).eqTrans
+      (one_mul _)).eqTrans (fold_small hs).eqSymm) (.eqRefl _)
 
 /-! ## The bodies, over `0 = i`, `1 = ⟨p, a⟩` -/
 
@@ -137,22 +128,16 @@ theorem swap_alg (v u x : PTm n) : Γ ⊢[PRAAx] v * (u * x) ≐ u * v * x := by
 
 /-- `u x ≡ u y (mod p)` gives `x ≡ y (mod p)` for `gcd(u, p) = 1`, `p ≥ 2`. -/
 theorem cancel_unit {u x y p : PTm n} (hq : Γ ⊢[PRAAx] le two p) (hu : Γ ⊢[PRAAx] gcd u p ≐ one)
-    (h : Γ ⊢[PRAAx] rem (u * x) p ≐ rem (u * y) p) : Γ ⊢[PRAAx] rem x p ≐ rem y p := by
-  have hp1 := p_pos hq
-  have a := rem_mul_congr2 hp1 (.eqRefl (rem (inv u p) p)) h
-  have bx : Γ ⊢[PRAAx] rem (inv u p * (u * x)) p ≐ rem x p :=
-    (congrAp2 remF (swap_alg _ _ _) (.eqRefl _)).eqTrans (mul_inv_rem hq hu x)
-  have by' : Γ ⊢[PRAAx] rem (inv u p * (u * y)) p ≐ rem y p :=
-    (congrAp2 remF (swap_alg _ _ _) (.eqRefl _)).eqTrans (mul_inv_rem hq hu y)
-  exact bx.eqSymm.eqTrans (a.eqTrans by')
+    (h : Γ ⊢[PRAAx] rem (u * x) p ≐ rem (u * y) p) : Γ ⊢[PRAAx] rem x p ≐ rem y p :=
+  ((congrAp2 remF (swap_alg _ _ _) (.eqRefl _)).eqTrans (mul_inv_rem hq hu x)).eqSymm.eqTrans
+    ((rem_mul_congr2 (p_pos hq) (.eqRefl (rem (inv u p) p)) h).eqTrans
+      ((congrAp2 remF (swap_alg _ _ _) (.eqRefl _)).eqTrans (mul_inv_rem hq hu y)))
 
 /-! ## The product -/
 
 /-- `∏_{i<h} (i + 1) = h!`, with any parameter. -/
-theorem prod_id (h x : PTm n) : Γ ⊢[PRAAx] ap2 (prodF idB) h x ≐ fact h := by
-  refine prod_congr_bounded idB (succ (var 0)) x zero h (.allI (.impI ?_))
-  rw [inst2_idB, inst2_idB]
-  exact .eqRefl _
+theorem prod_id (h x : PTm n) : Γ ⊢[PRAAx] ap2 (prodF idB) h x ≐ fact h :=
+  prod_congr_bounded idB (succ (var 0)) x zero h (.allI (.impI (by rw [inst2_idB, inst2_idB]; exact .eqRefl _)))
 
 /-- `(p − 1)^{N_p(a)} · (h! · a^h) ≡ h! (mod p)` for `p = 2h + 1`, `h ≥ 1`, `gcd(p, a) = gcd(p, a') = 1`,
 `a a' ≡ 1 (mod p)`. -/
@@ -162,81 +147,44 @@ theorem gauss_product {p a a' : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + 
     (hinv : Γ ⊢[PRAAx] rem (a * a') p ≐ rem one p) :
     Γ ⊢[PRAAx] rem (pw (pred p) (ap2 (sumF eB) (half p) (pairT p a)) * (fact (half p) * pw a (half p))) p ≐
       rem (fact (half p)) p := by
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) :=
-    pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
+  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) := pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
   have sH : Syn.shift (half p) = half (Syn.shift p) := by simp [Syn.shift, subst_ap1]
-  have sP : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
   have ep' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift p ≐ two * half (Syn.shift p) + one := by
     simpa [Fm.shift, Syn.shift, subst_ap1] using ep.shift
-  have hp1' := Common.pos_shift hp1
   have hcS := shift_cop hc
-  -- `∏ (p − 1)^{e_i} r_i ≡ ∏ b_i`
-  have P2 : Γ ⊢[PRAAx] rem (ap2 (prodF cB) (half p) (pairT p a)) p ≐
-      rem (ap2 (prodF bB) (half p) (pairT p a)) p := by
+  have P2 : Γ ⊢[PRAAx] rem (ap2 (prodF cB) (half p) (pairT p a)) p ≐ rem (ap2 (prodF bB) (half p) (pairT p a)) p := by
     refine prod_congr_mod cB bB hp1 (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [sH]
-    exact (congrAp2 remF (c_at _ _ _) (.eqRefl _)).eqTrans ((c_pt ep'.wk hcS.wk Prf.hyp0).eqTrans
-      (congrAp2 remF (b_at _ _ _) (.eqRefl _)).eqSymm)
-  have P3 := prod_mul (Γ := Γ) pwB rB (half p) (pairT p a)
-  -- `∏ (p − 1)^{e_i} = (p − 1)^N`
-  have t1 : Γ ⊢[PRAAx] ap2 (prodF pwB) (half p) (pairT p a) ≐
-      ap2 (prodF (pw (fstT (var 1)) (sndB eB))) (half p) (pairT (pred p) (pairT p a)) := by
-    refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [sP, inst2_pwB, inst2_pwfst, inst2_sndB]
-    exact congrPw ((congrPred (fst_pair _ _)).eqTrans (fst_pair _ _).eqSymm)
-      (congrInst2 eB (.eqRefl _) (snd_pair _ _)).eqSymm
-  have t2 : Γ ⊢[PRAAx] ap2 (sumF (sndB eB)) (half p) (pairT (pred p) (pairT p a)) ≐
-      ap2 (sumF eB) (half p) (pairT p a) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [inst2_sndB]
-    exact congrInst2 eB (.eqRefl _) (snd_pair _ _)
-  have P4 : Γ ⊢[PRAAx] ap2 (prodF pwB) (half p) (pairT p a) ≐
-      pw (pred p) (ap2 (sumF eB) (half p) (pairT p a)) :=
-    t1.eqTrans ((prod_pw (sndB eB) (half p) (pairT (pred p) (pairT p a))).eqTrans (congrPw (fst_pair _ _) t2))
-  -- `∏ r_i ≡ ∏ (i + 1) a = h! a^h`
-  have P5 : Γ ⊢[PRAAx] rem (ap2 (prodF rB) (half p) (pairT p a)) p ≐
-      rem (ap2 (prodF mB) (half p) (pairT p a)) p := by
-    refine prod_congr_mod rB mB hp1 (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [inst2_rB, inst2_mB]
-    exact (congrAp2 remF (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _)).eqTrans
-      (Division.rem_idempotent hp1'.wk)
-  have f2 : Γ ⊢[PRAAx] ap2 (prodF aB) (half p) (pairT p a) ≐ pw a (half p) := by
-    refine prod_const_of aB (half p) a (pairT p a) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [inst2_aB]
-    exact snd_pair _ _
+    simp only [shift_pairT]; rw [sH]
+    exact (congrAp2 remF (c_at _ _ _) (.eqRefl _)).eqTrans ((c_pt ep'.wk hcS.wk Prf.hyp0).eqTrans (congrAp2 remF (b_at _ _ _) (.eqRefl _)).eqSymm)
+  have P4 : Γ ⊢[PRAAx] ap2 (prodF pwB) (half p) (pairT p a) ≐ pw (pred p) (ap2 (sumF eB) (half p) (pairT p a)) :=
+    (prod_congr_bounded pwB (pw (fstT (var 1)) (sndB eB)) (pairT p a) (pairT (pred p) (pairT p a)) (half p) (.allI (.impI (by
+      simp only [shift_pairT, show Syn.shift (pred p) = pred (Syn.shift p) by simp [Syn.shift]]
+      rw [inst2_pwB, inst2_pwfst, inst2_sndB]
+      exact congrPw ((congrPred (fst_pair _ _)).eqTrans (fst_pair _ _).eqSymm) (congrInst2 eB (.eqRefl _) (snd_pair _ _)).eqSymm)))).eqTrans
+      ((prod_pw (sndB eB) (half p) (pairT (pred p) (pairT p a))).eqTrans
+        (congrPw (fst_pair _ _) (sum_congr_bounded (sndB eB) eB (pairT (pred p) (pairT p a)) (pairT p a) (half p) (.allI (.impI (by
+          simp only [shift_pairT]; rw [inst2_sndB]; exact congrInst2 eB (.eqRefl _) (snd_pair _ _)))))))
+  have P5 : Γ ⊢[PRAAx] rem (ap2 (prodF rB) (half p) (pairT p a)) p ≐ rem (ap2 (prodF mB) (half p) (pairT p a)) p :=
+    prod_congr_mod rB mB hp1 (.allI (.impI (by
+      simp only [shift_pairT]; rw [inst2_rB, inst2_mB]
+      exact (congrAp2 remF (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _)).eqTrans (Division.rem_idempotent (Common.pos_shift hp1).wk))))
   have P6 : Γ ⊢[PRAAx] ap2 (prodF mB) (half p) (pairT p a) ≐ fact (half p) * pw a (half p) :=
-    (prod_mul idB aB (half p) (pairT p a)).eqTrans (congrMul (prod_id _ _) f2)
-  -- `∏ b_i = h!`
+    (prod_mul idB aB (half p) (pairT p a)).eqTrans (congrMul (prod_id _ _)
+      (prod_const_of aB (half p) a (pairT p a) (.allI (.impI (by simp only [shift_pairT]; rw [inst2_aB]; exact snd_pair _ _)))))
   obtain ⟨hr, hi, ht⟩ := perm_data ep hh hc hc' hinv
-  have pp := Permutation.prod_perm (F := idB) hr hi ht
-  have l : Γ ⊢[PRAAx] ap2 (prodF bB) (half p) (pairT p a) ≐
-      ap2 (prodF (Permutation.FS idB sB)) (half p) (pairT p (pairT a a')) := by
-    refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [sH]
-    exact b_eq_succ_s ep'.wk hcS.wk Prf.hyp0
   have P7 : Γ ⊢[PRAAx] ap2 (prodF bB) (half p) (pairT p a) ≐ fact (half p) :=
-    l.eqTrans (pp.eqTrans (prod_id _ _))
-  -- assembly
-  have u1 : Γ ⊢[PRAAx] rem (pw (pred p) (ap2 (sumF eB) (half p) (pairT p a)) *
-      ap2 (prodF rB) (half p) (pairT p a)) p ≐ rem (fact (half p)) p :=
-    (congrAp2 remF ((congrMul P4 (.eqRefl _)).eqSymm.eqTrans P3.eqSymm) (.eqRefl _)).eqTrans
-      (P2.eqTrans (congrAp2 remF P7 (.eqRefl _)))
-  have u2 := rem_mul_congr2 hp1
-    (.eqRefl (rem (pw (pred p) (ap2 (sumF eB) (half p) (pairT p a))) p))
-    (P5.eqTrans (congrAp2 remF P6 (.eqRefl _)))
-  exact u2.eqSymm.eqTrans u1
+    (prod_congr_bounded bB (Permutation.FS idB sB) (pairT p a) (pairT p (pairT a a')) (half p) (.allI (.impI (by
+      simp only [shift_pairT]; rw [sH]; exact b_eq_succ_s ep'.wk hcS.wk Prf.hyp0)))).eqTrans
+      ((Permutation.prod_perm (F := idB) hr hi ht).eqTrans (prod_id _ _))
+  exact (rem_mul_congr2 hp1 (.eqRefl (rem (pw (pred p) (ap2 (sumF eB) (half p) (pairT p a))) p))
+      (P5.eqTrans (congrAp2 remF P6 (.eqRefl _)))).eqSymm.eqTrans
+    ((congrAp2 remF ((congrMul P4 (.eqRefl _)).eqSymm.eqTrans (prod_mul (Γ := Γ) pwB rB (half p) (pairT p a)).eqSymm) (.eqRefl _)).eqTrans
+      (P2.eqTrans (congrAp2 remF P7 (.eqRefl _))))
 
 /-! ## The prime case -/
 
 theorem half_lt {p h : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * h + one) : Γ ⊢[PRAAx] lt h p := by
-  have x := natEq ep
-  ipra_le 𝔞 h with x
+  ipra_le 𝔞 h with natEq ep
 
 theorem shuffle (A F Pw : PTm n) : Γ ⊢[PRAAx] A * (F * Pw) ≐ F * (A * Pw) := by
   ipra_ring
@@ -248,22 +196,13 @@ alias mul_one_r := Common.mul_one_right'
 theorem gauss_unit {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
     (ha1 : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hc : Γ ⊢[PRAAx] gcd p a ≐ one) :
     Γ ⊢[PRAAx] rem (pw (pred p) (ap2 (sumF eB) (half p) (pairT p a)) * pw a (half p)) p ≐ rem one p := by
-  have ep := odd_of hodd
-  have hq := prime_two hp
-  have hp1 := p_pos hq
-  have hh : Γ ⊢[PRAAx] half p ≐ succ (pred (half p)) := by
-    refine .orE (zero_or_succ (half p)) ?_ Prf.hyp0
-    have e1 : ((half p ≐ zero) :: Γ) ⊢[PRAAx] p ≐ one :=
-      ep.wk.eqTrans ((congrAdd (mul_eq_zero_of_right Prf.hyp0) (.eqRefl _)).eqTrans
-        (zero_add _))
-    exact not_succ_le_self one _ (le_congr (.eqRefl _) e1 hq.wk)
+  have ep := odd_of hodd; have hq := prime_two hp
+  have hh : Γ ⊢[PRAAx] half p ≐ succ (pred (half p)) := .orE (zero_or_succ (half p))
+    (not_succ_le_self one _ (le_congr (.eqRefl _) (ep.wk.eqTrans ((congrAdd (mul_eq_zero_of_right Prf.hyp0) (.eqRefl _)).eqTrans (zero_add _))) hq.wk))
+    Prf.hyp0
   have hD : Γ ⊢[PRAAx] gcd a p ≐ one := gcd_comm_one ha1 hc
-  have hc' : Γ ⊢[PRAAx] gcd p (inv a p) ≐ one := gcd_comm_one hp1 (inv_cop hq hD)
-  have g := gauss_product ep hh hc hc' (inv_spec hq hD)
-  have nd := Combinatorics.BellTouchard.not_dvd_fact hp (half p) (half_lt ep)
-  have hu : Γ ⊢[PRAAx] gcd (fact (half p)) p ≐ one := gcd_comm_one (fact_pos _) (gcd_prime hp nd)
-  refine cancel_unit hq hu ?_
-  exact (congrAp2 remF (shuffle _ _ _) (.eqRefl _)).eqSymm.eqTrans
-    (g.eqTrans (congrAp2 remF (mul_one_r _) (.eqRefl _)))
+  exact cancel_unit hq (gcd_comm_one (fact_pos _) (gcd_prime hp (Combinatorics.BellTouchard.not_dvd_fact hp (half p) (half_lt ep))))
+    ((congrAp2 remF (shuffle _ _ _) (.eqRefl _)).eqSymm.eqTrans
+      ((gauss_product ep hh hc (gcd_comm_one (p_pos hq) (inv_cop hq hD)) (inv_spec hq hD)).eqTrans (congrAp2 remF (mul_one_r _) (.eqRefl _))))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.GaussProduct
