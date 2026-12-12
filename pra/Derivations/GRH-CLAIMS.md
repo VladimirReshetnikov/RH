@@ -1,8 +1,10 @@
 # GRH formalization ledger
 
+For the current ordinary RH reduction, see [the RH milestone](#the-rh-milestone).
+
 This ledger tracks the Lean formalization, inside this library, of the iPRA proof of
 Dirichlet GRH planned in the research report
-[`pra/docs/grh_ipra_translation`](../docs/grh_ipra_translation/)
+[archived translation report](../docs/archived/grh_ipra_translation/)
 (`report.tex`, with the obligation table `provenance/obligations.tsv`). The target is the
 closed judgment
 
@@ -4118,10 +4120,40 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
-Since 9 December 2026 the first milestone of the completion effort is the closed judgment
-`Prf PRAAx [] RiemannIPRA.RH`, the GRH sentence at modulus 1 (`Riemann/Hypotheses.lean`; `grh_implies_rh` in
-`Riemann/Hierarchy.lean`). No hypothesis-free declaration of it exists. What follows is a survey by inspection of the sources and of
-the reference blueprint; it is not a formal result.
+The first target is the closed judgment `Prf PRAAx [] RiemannIPRA.RH` at modulus one.
+**The reduction is checked. The two scalar inequalities remain open.**
+
+Start with [`OrdinaryInvolutionBounded.rh_of_scalar11`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean).
+Write `N = t + 100`. For each of `y = N` and `y = 2N`, the theorem takes a term `M` and
+a derivation of `scalarEstimate y M`. The two terms may differ. Each premise asks for an
+iPRA proof, under the computed cofinal guard, that `M ≥ 1` and that the signed scalar amounts
+satisfy [`T ≤ W + 11·U`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ScalarElevenCofinal.lean).
+The guard requires the left source and a lower bound on the packed cutoff. The
+[paired source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPairedSource.lean)
+uses moduli 18480 and one with a common twist. Both source guards follow in this context.
+
+A proof restricted to the two finite intervals also suffices via `rh_of_scalar_ranges` in the
+same file. The bounds are uniform in the free input. Checking a finite list of numerical
+instances would leave this quantifier open.
+
+| Checked step | What it supplies |
+|---|---|
+| [`Parameters.tail_floor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionTailIndex.lean) | The first cutoff covers the cofinal floor and leaves room for the doubled exponent. Its choice precedes the Taylor budgets. |
+| [`NearRowsMeshTransfer.at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NearRowsMeshTransfer.lean) | The stronger moving estimate absorbs the prime, logarithm and centre errors as the harmonic mesh changes. |
+| [`Parameters.integers_of_scalar`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarRange.lean) | The scalar estimates on the interval give the required integer estimates on one fixed grid. |
+| [`Path.traverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionTraverse.lean) | The first determinant margin opens the real path. Joint induction propagates the observation and the margins to the terminal test. |
+| [`rh_of_integer_ranges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIntegerEndpoint.lean) | The two fixed-grid estimates imply the closed ordinary RH judgment. |
+
+One route to the missing inequality is
+[`DeterminantTenRootCap.scalar11_of_determinant_bound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/DeterminantTenRootCap.lean).
+Its rank, local prime, determinant and logarithm hypotheses must all hold for compatible data.
+The [determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
+describes the remaining mathematical constructions.
+
+### Earlier design notes from 9–10 December 2026
+
+The following survey records the original plan. Its list of open steps predates the
+ordinary scalar reduction above.
 
 What collapses at modulus 1 (the sentence side):
 

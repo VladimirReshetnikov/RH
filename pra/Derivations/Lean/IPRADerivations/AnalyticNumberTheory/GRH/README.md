@@ -12,6 +12,15 @@ Prf PRAAx [] RiemannIPRA.GRH
 
 for the literal arithmetic sentence `RiemannIPRA.GRH` defined in [`../Riemann/Hypotheses.lean`](../Riemann/Hypotheses.lean) (expressing a quantitative dyadic prime-product bound for all moduli and cutoffs). The standalone classical/Mathlib proof in [`grh/Lean/grh/`](../../../../../../grh/Lean/grh/README.md) serves as a **read-only mathematical reference** and is not imported here.
 
+## Ordinary RH in iPRA
+
+The active milestone is `Prf PRAAx [] RiemannIPRA.RH`. The theorem
+[`OrdinaryInvolutionBounded.rh_of_scalar11`](Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean)
+reduces it to two guarded iPRA proofs of the eleven-unit scalar estimate with positive
+logarithm parameters. **The scalar estimates remain open.** The
+[RH milestone in the ledger](../../../../GRH-CLAIMS.md#the-rh-milestone) traces the
+checked reductions and links to the determinant argument.
+
 ## Essential documentation
 
 | Document | Role |
