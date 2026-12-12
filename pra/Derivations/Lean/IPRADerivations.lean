@@ -64,6 +64,7 @@ import IPRADerivations.Algebra.SplitNeighbor
 import IPRADerivations.Algebra.NormPositive
 import IPRADerivations.Algebra.NormDefinite
 import IPRADerivations.Algebra.GramPositive
+import IPRADerivations.Algebra.GramDefinite
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
