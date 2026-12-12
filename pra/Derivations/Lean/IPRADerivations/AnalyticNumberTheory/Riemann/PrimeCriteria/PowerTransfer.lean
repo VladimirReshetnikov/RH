@@ -40,16 +40,12 @@ abbrev maxT (a b : PTm n) : PTm n := a + monus b a
 theorem le_maxT_l (a b : PTm n) : Γ ⊢[PRAAx] le a (maxT a b) := le_add_right a _
 
 theorem le_maxT_r (a b : PTm n) : Γ ⊢[PRAAx] le b (maxT a b) := by
-  have m := natEq (monus_max (Γ := Γ) a b)
-  ipra_le 𝔞 (monus a b) with m
+  ipra_le 𝔞 (monus a b) with natEq (monus_max (Γ := Γ) a b)
 
 /-- `max(a, b)` is `a` or `b`. -/
-theorem maxT_cases (a b : PTm n) : Γ ⊢[PRAAx] (maxT a b ≐ a) ⋎ (maxT a b ≐ b) := by
-  refine .orE (lt_or_le b a) ?_ ?_
-  · refine .orI₁ ?_
-    have h : (lt b a :: Γ) ⊢[PRAAx] monus b a ≐ zero := le_trans (le_succ_self b) Prf.hyp0
-    exact (congrAdd (.eqRefl a) h).eqTrans (add_zero a)
-  · exact .orI₂ (eq_add_of_le Prf.hyp0).eqSymm
+theorem maxT_cases (a b : PTm n) : Γ ⊢[PRAAx] (maxT a b ≐ a) ⋎ (maxT a b ≐ b) :=
+  .orE (lt_or_le b a) (.orI₁ ((congrAdd (.eqRefl a) (le_trans (le_succ_self b) Prf.hyp0)).eqTrans (add_zero a)))
+    (.orI₂ (eq_add_of_le Prf.hyp0).eqSymm)
 
 /-- `M(N, x) = max_{i<N} f(i, x)` (`0` for `N = 0`). -/
 def mxF (body : PTm 2) : PR 2 := rec2 zero (maxT (var 1) (bodyStep body))
@@ -60,9 +56,7 @@ abbrev mx (body : PTm 2) (N x : PTm n) : PTm n := ap2 (mxF body) N x
     Syn.subst σ (mx body N x) = mx body (Syn.subst σ N) (Syn.subst σ x) := by simp only [mx, subst_ap2]
 
 theorem mx_zero (body : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] mx body zero x ≐ zero := by
-  have h := rec2_zero (Γ := Γ) zero (maxT (var 1) (bodyStep body)) x
-  simp only [ConciseIPRA.PTm.subst_zero] at h
-  exact h
+  simpa only [mx, mxF, ConciseIPRA.PTm.subst_zero] using rec2_zero (Γ := Γ) zero (maxT (var 1) (bodyStep body)) x
 
 theorem mx_succ (body : PTm 2) (y x : PTm n) :
     Γ ⊢[PRAAx] mx body (succ y) x ≐ maxT (mx body y x) (inst2 body y x) := by
@@ -81,21 +75,12 @@ theorem le_mx (body : PTm 2) {i N x : PTm n} (h : Γ ⊢[PRAAx] lt i N) :
       let φ : Fm PTm (n + 1) := lt (Syn.shift i) (var 0) ⟶
         le (inst2 body (Syn.shift i) (Syn.shift x)) (mx body (var 0) (Syn.shift x))
       let Δ : List (Fm PTm (n + 1)) := lt (Syn.shift i) (succ (var 0)) :: φ :: Γ.map Fm.shift
-      have hs : Δ ⊢[PRAAx] mx body (succ (var 0)) (Syn.shift x) ≐
-          maxT (mx body (var 0) (Syn.shift x)) (inst2 body (var 0) (Syn.shift x)) := mx_succ _ _ _
-      refine le_congr (.eqRefl _) hs.eqSymm ?_
-      refine .orE (lt_succ_cases (Prf.hyp0 : Δ ⊢[PRAAx] lt (Syn.shift i) (succ (var 0)))) ?_ ?_
-      · have ih : (lt (Syn.shift i) (var 0) :: Δ) ⊢[PRAAx]
-            le (inst2 body (Syn.shift i) (Syn.shift x)) (mx body (var 0) (Syn.shift x)) :=
-          .impE (hyp2 : (lt (Syn.shift i) (var 0) :: Δ) ⊢[PRAAx] φ) Prf.hyp0
-        exact le_trans ih (le_maxT_l _ _)
-      · have he : ((Syn.shift i ≐ var 0) :: Δ) ⊢[PRAAx] inst2 body (Syn.shift i) (Syn.shift x) ≐
-            inst2 body (var 0) (Syn.shift x) := congrInst2 body Prf.hyp0 (.eqRefl _)
-        exact le_congr he.eqSymm (.eqRefl _) (le_maxT_r _ _)
-  have a := Prf.allE N hall
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, subst_mx, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at a
-  exact .impE a h
+      exact le_congr (.eqRefl _) (mx_succ (Γ := Δ) body (var 0) (Syn.shift x)).eqSymm
+        (.orE (lt_succ_cases (Prf.hyp0 : Δ ⊢[PRAAx] lt (Syn.shift i) (succ (var 0))))
+          (le_trans (.impE (hyp2 : (lt (Syn.shift i) (var 0) :: Δ) ⊢[PRAAx] φ) Prf.hyp0) (le_maxT_l _ _))
+          (le_congr (congrInst2 body Prf.hyp0 (.eqRefl _)).eqSymm (.eqRefl _) (le_maxT_r _ _)))
+  exact .impE (by simpa only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, subst_mx, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift] using Prf.allE N hall) h
 
 /-- `f(i)^R ≤ K` for every `i < N` and `R ≥ 1` give `(max_{i<N} f(i))^R ≤ K`. -/
 theorem mx_pow_bound (body : PTm 2) {N x R K : PTm n} (hR : Γ ⊢[PRAAx] le one R)
@@ -106,21 +91,16 @@ theorem mx_pow_bound (body : PTm 2) {N x R K : PTm n} (hR : Γ ⊢[PRAAx] le one
   have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
     refine qfIndUpTo N (le_QF _ _) ?_ ?_
     · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have z : Γ ⊢[PRAAx] pw (mx body zero x) R ≐ zero :=
-        (congrPw (mx_zero body x) (pos_of_one_le hR)).eqTrans
-          ((pw_succ zero (pred R)).eqTrans (mul_zero _))
-      exact le_congr z.eqSymm (.eqRefl _) (by ipra_le 𝔞 K)
+      exact le_congr ((congrPw (mx_zero body x) (pos_of_one_le hR)).eqTrans ((pw_succ zero (pred R)).eqTrans (mul_zero _))).eqSymm
+        (.eqRefl _) (by ipra_le 𝔞 K)
     · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
       refine .impI ?_
       let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-      have ht : Δ ⊢[PRAAx] le (pw (inst2 body (var 0) (Syn.shift x)) (Syn.shift R)) (Syn.shift K) :=
-        .impE h.allOpen.wk.wk Prf.hyp0
       have hs : Δ ⊢[PRAAx] mx body (succ (var 0)) (Syn.shift x) ≐
           maxT (mx body (var 0) (Syn.shift x)) (inst2 body (var 0) (Syn.shift x)) := mx_succ _ _ _
-      refine .orE (maxT_cases (Γ := Δ) (mx body (var 0) (Syn.shift x)) (inst2 body (var 0) (Syn.shift x))) ?_ ?_
-      · exact le_congr (congrPw (hs.wk.eqTrans Prf.hyp0) (.eqRefl _)).eqSymm (.eqRefl _) ih.wk
-      · exact le_congr (congrPw (hs.wk.eqTrans Prf.hyp0) (.eqRefl _)).eqSymm (.eqRefl _) ht.wk
+      exact .orE (maxT_cases (Γ := Δ) (mx body (var 0) (Syn.shift x)) (inst2 body (var 0) (Syn.shift x)))
+        (le_congr (congrPw (hs.wk.eqTrans Prf.hyp0) (.eqRefl _)).eqSymm (.eqRefl _) (Prf.hyp1 : Δ ⊢[PRAAx] P).wk)
+        (le_congr (congrPw (hs.wk.eqTrans Prf.hyp0) (.eqRefl _)).eqSymm (.eqRefl _) (Prf.impE h.allOpen.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _)).wk)
   simpa [P] using atBound
 
 /-! ## The transfer -/
@@ -154,20 +134,13 @@ abbrev TermBound (N y r c : PTm n) : Fm PTm n :=
 theorem term_pow {i N r c : PTm n} {u m : PTm n}
     (harg : Γ ⊢[PRAAx] le (pw (succ i) two * m) N)
     (hterm : Γ ⊢[PRAAx] le (pw u (k4 r)) (c * pw m (succ (two * r)))) :
-    Γ ⊢[PRAAx] le (pw (succ i * u) (k4 r)) (c * pw N (succ (two * r))) := by
-  have e1 : Γ ⊢[PRAAx] pw (succ i * u) (k4 r) ≐ pw (succ i) (k4 r) * pw u (k4 r) := pw_mul_base _ _ _
-  have hi : Γ ⊢[PRAAx] succ i ≐ succ (pred (succ i)) := pos_of_one_le (by ipra_le 𝔞 i)
-  have x1 : Γ ⊢[PRAAx] le (pw (succ i) (k4 r)) (pw (succ i) (two * (succ (two * r)))) :=
-    pw_le_exp hi (by ipra_le 2)
-  have e2 : Γ ⊢[PRAAx] pw (pw (succ i) two) (succ (two * r)) ≐ pw (succ i) (two * (succ (two * r))) := pw_mul _ _ _
-  have x2 : Γ ⊢[PRAAx] le (pw (succ i) (k4 r) * pw u (k4 r)) (pw (pw (succ i) two) (succ (two * r)) * (c * pw m (succ (two * r)))) :=
-    le_mul_mono (le_congr (.eqRefl _) e2.eqSymm x1) hterm
-  have e3 : Γ ⊢[PRAAx] pw (pw (succ i) two * m) (succ (two * r)) ≐ pw (pw (succ i) two) (succ (two * r)) * pw m (succ (two * r)) := pw_mul_base _ _ _
-  have x3 : Γ ⊢[PRAAx] le (c * pw (pw (succ i) two * m) (succ (two * r))) (c * pw N (succ (two * r))) :=
-    le_mul_mono (le_refl c) (pw_le_pw (succ (two * r)) harg)
-  have r3 : Γ ⊢[PRAAx] pw (pw (succ i) two) (succ (two * r)) * (c * pw m (succ (two * r))) ≐ c * pw (pw (succ i) two * m) (succ (two * r)) := by
-    ipra_lc -(𝔞 c) * natEq e3
-  exact le_congr e1.eqSymm (.eqRefl _) (le_trans x2 (le_congr r3.eqSymm (.eqRefl _) x3))
+    Γ ⊢[PRAAx] le (pw (succ i * u) (k4 r)) (c * pw N (succ (two * r))) :=
+  le_congr (pw_mul_base _ _ _).eqSymm (.eqRefl _)
+    (le_trans (le_mul_mono (le_congr (.eqRefl _) (pw_mul (succ i) two (succ (two * r))).eqSymm
+        (pw_le_exp (pos_of_one_le (by ipra_le 𝔞 i)) (by ipra_le 2))) hterm)
+      (le_congr (by ipra_lc -(𝔞 c) * natEq (pw_mul_base (Γ := Γ) (pw (succ i) two) m (succ (two * r))) :
+          Γ ⊢[PRAAx] pw (pw (succ i) two) (succ (two * r)) * (c * pw m (succ (two * r))) ≐ c * pw (pw (succ i) two * m) (succ (two * r))).eqSymm
+        (.eqRefl _) (le_mul_mono (le_refl c) (pw_le_pw (succ (two * r)) harg))))
 
 /-- `x² = x x`. -/
 alias pw_two_sq := Common.pw_two
@@ -183,76 +156,42 @@ theorem transfer {N y r c : PTm n} (hr : Γ ⊢[PRAAx] le one r)
   have hk : Γ ⊢[PRAAx] le one (k4 r) := by ipra_le sl hr + 𝔞 r + 𝔞 r + 𝔞 r
   refine .orE (lt_or_le zero N) ?_ ?_
   swap
-  · -- `N = 0`: both sums vanish.
-    have hN : (le N zero :: Γ) ⊢[PRAAx] N ≐ zero := (monus_zero N).eqSymm.eqTrans Prf.hyp0
+  · have hN : (le N zero :: Γ) ⊢[PRAAx] N ≐ zero := (monus_zero N).eqSymm.eqTrans Prf.hyp0
     have s1 : (le N zero :: Γ) ⊢[PRAAx] ap2 (sumF tP) N y ≐ zero := (congrAp2 _ hN (.eqRefl _)).eqTrans (sum_zero _ _)
     have s2 : (le N zero :: Γ) ⊢[PRAAx] ap2 (sumF tN) N y ≐ zero := (congrAp2 _ hN (.eqRefl _)).eqTrans (sum_zero _ _)
-    have hA : (le N zero :: Γ) ⊢[PRAAx] (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) ≐ zero :=
-      (congrAdd (congrMonus s1 s2) (congrMonus s2 s1)).eqTrans
-        ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (add_zero _))
-    have h2 : (le N zero :: Γ) ⊢[PRAAx] two * r ≐ succ (pred (two * r)) :=
-      pos_of_one_le (by ipra_le sl hr.wk + 𝔞 r)
-    have z : (le N zero :: Γ) ⊢[PRAAx] pw (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (two * r) ≐ zero :=
-      (congrPw hA h2).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))
-    exact le_congr z.eqSymm (.eqRefl _) (by ipra_le 𝔞 (succ c * pw (r8 r) (two * r) * pw N (succ r)))
-  -- `N ≥ 1`
+    exact le_congr ((congrPw ((congrAdd (congrMonus s1 s2) (congrMonus s2 s1)).eqTrans
+        ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (add_zero _)))
+        (pos_of_one_le (by ipra_le sl hr.wk + 𝔞 r))).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))).eqSymm
+      (.eqRefl _) (by ipra_le 𝔞 (succ c * pw (r8 r) (two * r) * pw N (succ r)))
   let Θ : List (Fm PTm n) := lt zero N :: Γ
-  have hN1 : Θ ⊢[PRAAx] le one N := Prf.hyp0
-  have br := clog_bracket (Γ := Θ) (x := succ N) (by ipra_le sl hN1)
-  have b1 : Θ ⊢[PRAAx] le (pw two (ell (succ N))) N := by have a := Prf.andE₁ br; ipra_le sl a
-  have b2 : Θ ⊢[PRAAx] le N (pw two (succ (ell (succ N)))) := by have a := Prf.andE₂ br; ipra_le sl a + 1
-  -- the maximum of the weighted terms
+  have br := clog_bracket (Γ := Θ) (x := succ N) (by ipra_le sl (Prf.hyp0 : Θ ⊢[PRAAx] le one N))
+  have b1 : Θ ⊢[PRAAx] le (pw two (ell (succ N))) N := by ipra_le sl (Prf.andE₁ br)
+  have b2 : Θ ⊢[PRAAx] le N (pw two (succ (ell (succ N)))) := by ipra_le sl (Prf.andE₂ br) + 1
   have hX : Θ ⊢[PRAAx] le (pw (mx (wB tP tN) N y) (k4 r)) (c * pw N (succ (two * r))) := by
     refine mx_pow_bound (wB tP tN) hk.wk (.allI (.impI ?_))
-    rw [inst2_wB]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Θ.map Fm.shift
-    have ha : Λ ⊢[PRAAx] le (pw (succ (var 0)) two * inst2 mB (var 0) (Syn.shift y)) (Syn.shift N) :=
-      .impE ((harg.wk : Θ ⊢[PRAAx] _).allOpen.wk) Prf.hyp0
-    have ht : Λ ⊢[PRAAx] le (pw (absd (inst2 tP (var 0) (Syn.shift y)) (inst2 tN (var 0) (Syn.shift y)))
-        (k4 (Syn.shift r))) (Syn.shift c * pw (inst2 mB (var 0) (Syn.shift y)) (succ (two * Syn.shift r))) :=
-      .impE ((hterm.wk : Θ ⊢[PRAAx] _).allOpen.wk) Prf.hyp0
-    have g := term_pow ha ht
-    rw [show Syn.shift (k4 r) = k4 (Syn.shift r) by simp [Syn.shift],
-      show Syn.shift (c * pw N (succ (two * r))) = Syn.shift c * pw (Syn.shift N) (succ (two * Syn.shift r)) by
-        simp [Syn.shift]]
-    exact g
-  -- the budget `(i+1)|t_i| ≤ (mx (wB tP tN) N y)`
+    rw [inst2_wB, show Syn.shift (k4 r) = k4 (Syn.shift r) by simp [Syn.shift],
+      show Syn.shift (c * pw N (succ (two * r))) = Syn.shift c * pw (Syn.shift N) (succ (two * Syn.shift r)) by simp [Syn.shift]]
+    exact term_pow (.impE ((harg.wk : Θ ⊢[PRAAx] _).allOpen.wk) Prf.hyp0) (.impE ((hterm.wk : Θ ⊢[PRAAx] _).allOpen.wk) Prf.hyp0)
   have hb : Θ ⊢[PRAAx] BudgetBelow (adB tP tN) N y (mx (wB tP tN) N y) := by
     refine .allI (.impI ?_)
-    have l := le_mx (Γ := lt (var 0) (Syn.shift N) :: Θ.map Fm.shift) (wB tP tN)
-      (x := Syn.shift y) Prf.hyp0
-    rw [inst2_wB] at l
-    rw [inst2_adB]
-    simpa [Syn.shift] using l
-  have hs : Θ ⊢[PRAAx] le (ap2 (sumF (adB tP tN)) N y) (succ (succ (ell (succ N))) * (mx (wB tP tN) N y)) := budget_below _ hb b2
-  have hA : Θ ⊢[PRAAx] le (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (succ (succ (ell (succ N))) * (mx (wB tP tN) N y)) := le_trans (absd_sum tP tN N y) hs
-  -- raise to `4r`
-  have p1 : Θ ⊢[PRAAx] le (pw (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (k4 r)) (pw (succ (succ (ell (succ N))) * (mx (wB tP tN) N y)) (k4 r)) := pw_le_pw _ hA
-  have e1 : Θ ⊢[PRAAx] pw (succ (succ (ell (succ N))) * (mx (wB tP tN) N y)) (k4 r) ≐ pw ((ell (succ N)) + two) (k4 r) * pw (mx (wB tP tN) N y) (k4 r) :=
-    (congrPw (congrMul (by ipra_ring) (.eqRefl (mx (wB tP tN) N y))) (.eqRefl _)).eqTrans (pw_mul_base _ _ _)
-  have la := log_absorb (Γ := Θ) hk.wk (ell (succ N))
-  have la' : Θ ⊢[PRAAx] le (pw ((ell (succ N)) + two) (k4 r)) (pw (r8 r) (k4 r) * N) :=
-    le_trans la (le_mul_mono (le_refl _) b1)
+    have l := le_mx (Γ := lt (var 0) (Syn.shift N) :: Θ.map Fm.shift) (wB tP tN) (x := Syn.shift y) Prf.hyp0
+    rw [inst2_wB] at l; rw [inst2_adB]; simpa [Syn.shift] using l
   have p2 : Θ ⊢[PRAAx] le (pw (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (k4 r)) ((pw (r8 r) (k4 r) * N) * (c * pw N (succ (two * r)))) :=
-    le_trans p1 (le_congr e1.eqSymm (.eqRefl _) (le_mul_mono la' hX))
-  -- compare with `(succ c * pw (r8 r) (two * r) * pw N (succ r))²`
+    le_trans (pw_le_pw _ (le_trans (absd_sum tP tN N y) (budget_below _ hb b2)))
+      (le_congr ((congrPw (congrMul (by ipra_ring) (.eqRefl (mx (wB tP tN) N y))) (.eqRefl _)).eqTrans (pw_mul_base _ _ _)).eqSymm (.eqRefl _)
+        (le_mul_mono (le_trans (log_absorb (Γ := Θ) hk.wk (ell (succ N))) (le_mul_mono (le_refl _) b1)) hX))
   have q1 : Θ ⊢[PRAAx] pw (pw (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (two * r)) two ≐ pw (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (k4 r) :=
     (pw_two_sq _).eqTrans ((pw_dbl (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (two * r)).eqTrans (congrPw (.eqRefl (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y))) (by ipra_ring)))
   have q2 : Θ ⊢[PRAAx] pw (r8 r) (two * r) * pw (r8 r) (two * r) ≐ pw (r8 r) (k4 r) :=
     (pw_dbl _ _).eqTrans (congrPw (.eqRefl _) (by ipra_ring))
   have q3 : Θ ⊢[PRAAx] pw N (succ r) * pw N (succ r) ≐ pw N (succ (two * r)) * N :=
     (pw_dbl _ _).eqTrans ((congrPw (.eqRefl N) (by ipra_ring)).eqTrans (pw_succ N (succ (two * r))))
-  have q4 : Θ ⊢[PRAAx] pw (succ c * pw (r8 r) (two * r) * pw N (succ r)) two ≐ (succ c * pw (r8 r) (two * r) * pw N (succ r)) * (succ c * pw (r8 r) (two * r) * pw N (succ r)) := pw_two_sq (succ c * pw (r8 r) (two * r) * pw N (succ r))
-  have f1 := natEq q1
-  have f4 := natEq q4
   have gYY : Θ ⊢[PRAAx] (succ c * pw (r8 r) (two * r) * pw N (succ r)) * (succ c * pw (r8 r) (two * r) * pw N (succ r)) ≐ (succ c * succ c) * pw (r8 r) (k4 r) * (pw N (succ (two * r)) * N) := by
     ipra_lc ((𝔞 c + 1) * (𝔞 c + 1) * 𝔞 (pw N (succ r)) * 𝔞 (pw N (succ r))) * natEq q2 +
       ((𝔞 c + 1) * (𝔞 c + 1) * 𝔞 (pw (r8 r) (k4 r))) * natEq q3
-  have g := natEq gYY
-  have sq : Θ ⊢[PRAAx] le (pw (pw (absd (ap2 (sumF tP) N y) (ap2 (sumF tN) N y)) (two * r)) two) (pw (succ c * pw (r8 r) (two * r) * pw N (succ r)) two) := by
+  exact pw_le_cancel (by
     ipra_le sl p2 + 𝔞 (c * c * pw (r8 r) (k4 r) * pw N (succ (two * r)) * N) + 𝔞 (c * pw (r8 r) (k4 r) * pw N (succ (two * r)) * N) +
-      𝔞 (pw (r8 r) (k4 r) * pw N (succ (two * r)) * N) with f4 + g - f1
-  exact pw_le_cancel sq
+      𝔞 (pw (r8 r) (k4 r) * pw N (succ (two * r)) * N) with natEq (pw_two_sq (Γ := Θ) (succ c * pw (r8 r) (two * r) * pw N (succ r))) + natEq gYY - natEq q1)
 
 end Transfer
 

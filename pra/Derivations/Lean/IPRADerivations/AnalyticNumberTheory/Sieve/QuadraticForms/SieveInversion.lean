@@ -70,16 +70,12 @@ theorem dB_zero {e k s : PTm n} (he : Γ ⊢[PRAAx] lt e (succ k)) (hks : Γ ⊢
 /-- `(δ_s * 𝟏)(k) = [s ∣ k]` for `k, s ≥ 1`. -/
 theorem ind_conv {k s : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) :
     Γ ⊢[PRAAx] conv dlt one k s ≐ eqb (rem k s) zero := by
-  have cg : Γ ⊢[PRAAx] conv dlt one k s ≐ ap2 (sumF (dB dvdB)) (succ k) (pairT s k) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact dl_pt _ _ _
-  refine cg.eqTrans ?_
-  refine .orE (lt_or_le s (succ k)) ?_ ?_
-  · have sd := sum_delta (Γ := lt s (succ k) :: Γ) dvdB (N := succ k) (c := s) (x := k) Prf.hyp0
-    rw [inst2_dvdB] at sd
-    exact sd.eqTrans ((congrMul (sg_pos (hs.wk (ψ := lt s (succ k)))) (.eqRefl _)).eqTrans (one_mul _))
-  · exact (sum_delta_zero dvdB Prf.hyp0).eqTrans (eqb_rem_big hk.wk Prf.hyp0).eqSymm
+  refine (sum_congr_bounded (cvB dlt one) (dB dvdB) (pairT k s) (pairT s k) (succ k)
+    (.allI (.impI (by simp only [shift_pairT]; exact dl_pt _ _ _)))).eqTrans
+    (.orE (lt_or_le s (succ k)) ?_ ((sum_delta_zero dvdB Prf.hyp0).eqTrans (eqb_rem_big hk.wk Prf.hyp0).eqSymm))
+  have sd := sum_delta (Γ := lt s (succ k) :: Γ) dvdB (N := succ k) (c := s) (x := k) Prf.hyp0
+  rw [inst2_dvdB] at sd
+  exact sd.eqTrans ((congrMul (sg_pos (hs.wk (ψ := lt s (succ k)))) (.eqRefl _)).eqTrans (one_mul _))
 
 /-! ## The coefficient of `y_r` -/
 
@@ -89,32 +85,24 @@ theorem cong_pt (a : PTm 2) {d r s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred
     Γ ⊢[PRAAx] inst2 (cvB a hS) d (pairT r s) ≐ inst2 (cvB a (cvF dlt one)) d (pairT r s) := by
   refine (cv_at a hS d r s).eqTrans (Prf.eqTrans ?_ (cv_at a (cvF dlt one) d r s).eqSymm)
   rw [inst2_hS, inst2_cvF]
-  refine .orE (zero_or_succ d) ?_ ?_
+  refine .orE (zero_or_succ d) ?_ (.orE (eq_or_ne (rem r d) zero) ?_ ?_)
   · have s0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
     exact (zero_mul_l (zero_mul_l s0 _) _).eqTrans (zero_mul_l (zero_mul_l s0 _) _).eqSymm
-  · refine .orE (eq_or_ne (rem r d) zero) ?_ ?_
-    · let C : List (Fm PTm n) := (rem r d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-      have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d r)
-      have hq := pos_of_eq_mul hr.wk.wk eN
-      exact congrMul (.eqRefl _) (congrMul (.eqRefl _) (ind_conv hq hs.wk.wk).eqSymm)
-    · have z : (neg (rem r d ≐ zero) :: (d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] sg d * eqb (rem r d) zero ≐ zero :=
-        (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
-      exact (zero_mul_l z _).eqTrans (zero_mul_l z _).eqSymm
+  · exact congrMul (.eqRefl _) (congrMul (.eqRefl _)
+      (ind_conv (pos_of_eq_mul hr.wk.wk (eq_of_dvd' Prf.hyp1 (Prf.hyp0 : ((rem r d ≐ zero) :: (d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] dvd d r))) hs.wk.wk).eqSymm)
+  · have z : (neg (rem r d ≐ zero) :: (d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] sg d * eqb (rem r d) zero ≐ zero :=
+      (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
+    exact (zero_mul_l z _).eqTrans (zero_mul_l z _).eqSymm
 
 /-- `Σ_{d ∣ r} [s ∣ d] μ⁺(r/d) = [r = s] + Σ_{d ∣ r} [s ∣ d] μ⁻(r/d)` for `r, s ≥ 1`. -/
 theorem coef {r s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) :
     Γ ⊢[PRAAx] conv hS aPB r s ≐ eqb r s + conv hS aNB r s := by
-  have c (a : PTm 2) : Γ ⊢[PRAAx] conv hS a r s ≐ conv a (cvF dlt one) r s := by
-    refine (conv_comm hS a hr).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-    rw [shift_pairT]
-    exact cong_pt a (shift_pos hr).wk (shift_pos hs).wk
+  have c (a : PTm 2) : Γ ⊢[PRAAx] conv hS a r s ≐ conv a (cvF dlt one) r s :=
+    (conv_comm hS a hr).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI (by rw [shift_pairT]; exact cong_pt a (shift_pos hr).wk (shift_pos hs).wk))))
   have p : Γ ⊢[PRAAx] conv aPB (cvF dlt one) r s ≐ sg r * eqb r s + conv aNB (cvF dlt one) r s := by
-    have p := pt_n (Γ := Γ) dlt r s
-    rwa [inst2_cvF, inst2_cvF, inst2_gS, inst2_dlt] at p
-  have p' : Γ ⊢[PRAAx] conv aPB (cvF dlt one) r s ≐ eqb r s + conv aNB (cvF dlt one) r s :=
-    p.eqTrans (congrAdd ((congrMul (sg_pos hr) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
-  exact (c aPB).eqTrans (p'.eqTrans (congrAdd (.eqRefl _) (c aNB).eqSymm))
+    have p := pt_n (Γ := Γ) dlt r s; rwa [inst2_cvF, inst2_cvF, inst2_gS, inst2_dlt] at p
+  exact (c aPB).eqTrans ((p.eqTrans (congrAdd ((congrMul (sg_pos hr) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))).eqTrans
+    (congrAdd (.eqRefl _) (c aNB).eqSymm))
 
 /-- For `1 ≤ r ≤ Z` the divisors `d` of `r` lie below `r + 1`: the range `d ≤ Z` may be cut. -/
 theorem cut (a : PTm 2) {r Z s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hrZ : Γ ⊢[PRAAx] lt r (succ Z)) :
@@ -152,15 +140,9 @@ theorem colK (a : PTm 2) (r Z s p : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (wB y a)) r (pairT (succ Z) (pairT s p)) ≐
       (sg r * inst2 y r p) * ap2 (sumF (cvB hS a)) (succ Z) (pairT r s) := by
   rw [inst2_pB]
-  have e1 : Γ ⊢[PRAAx] ap2 (sumF (colB (wB y a))) (fstT (pairT (succ Z) (pairT s p)))
-      (pairT r (sndT (pairT (succ Z) (pairT s p)))) ≐ ap2 (sumF (colB (wB y a))) (succ Z) (pairT r (pairT s p)) :=
-    congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
-  refine e1.eqTrans (sum_scale (colB (wB y a)) (cvB hS a) (succ Z) (sg r * inst2 y r p) (pairT r s)
-    (pairT r (pairT s p)) (.allI (.impI ?_)))
-  have hK : Syn.shift (sg r * inst2 y r p) = sg (Syn.shift r) * inst2 y (Syn.shift r) (Syn.shift p) := by
-    simp [Syn.shift]
-  simp only [shift_pairT]
-  rw [hK]
+  refine (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
+    (sum_scale (colB (wB y a)) (cvB hS a) (succ Z) (sg r * inst2 y r p) (pairT r s) (pairT r (pairT s p)) (.allI (.impI ?_)))
+  simp only [shift_pairT, show Syn.shift (sg r * inst2 y r p) = sg (Syn.shift r) * inst2 y (Syn.shift r) (Syn.shift p) by simp [Syn.shift]]
   exact (col_pt (wB y a) _ _ _).eqTrans ((wB_at y a _ _ _ _).eqTrans (mul_comm _ _))
 
 /-- The column algebra over opaque terms. -/
@@ -173,47 +155,32 @@ theorem col_alg {P N K K' SP SN CP CN E F : PTm n} (kP : Γ ⊢[PRAAx] P ≐ K *
 theorem col_eq {r Z s p : PTm n} (hrZ : Γ ⊢[PRAAx] lt r (succ Z)) (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) :
     Γ ⊢[PRAAx] inst2 (pB (wB y aPB)) r (pairT (succ Z) (pairT s p)) ≐
       inst2 (dB (gS y)) r (pairT s p) + inst2 (pB (wB y aNB)) r (pairT (succ Z) (pairT s p)) := by
-  have kP := colK (Γ := Γ) y aPB r Z s p
-  have kN := colK (Γ := Γ) y aNB r Z s p
+  have kP := colK (Γ := Γ) y aPB r Z s p; have kN := colK (Γ := Γ) y aNB r Z s p
   rw [inst2_dB, inst2_gS]
-  have eD : Γ ⊢[PRAAx] eqb (fstT (pairT s p)) r ≐ eqb r s :=
-    (congrEqb' (fst_pair _ _) (.eqRefl _)).eqTrans (eqb_comm' _ _)
-  have eY : Γ ⊢[PRAAx] inst2 y r (sndT (pairT s p)) ≐ inst2 y r p := congrInst2 y (.eqRefl _) (snd_pair _ _)
   refine .orE (zero_or_succ r) ?_ ?_
   · have s0 : ((r ≐ zero) :: Γ) ⊢[PRAAx] sg r ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    have hP := (kP.wk (ψ := r ≐ zero)).eqTrans (zero_mul_l (zero_mul_l s0 _) _)
-    have hN := (kN.wk (ψ := r ≐ zero)).eqTrans (zero_mul_l (zero_mul_l s0 _) _)
-    have hD : ((r ≐ zero) :: Γ) ⊢[PRAAx]
-        eqb (fstT (pairT s p)) r * (sg r * inst2 y r (sndT (pairT s p))) ≐ zero :=
-      mul_eq_zero_of_right (zero_mul_l s0 _)
-    exact hP.eqTrans ((congrAdd hD hN).eqTrans (add_zero zero)).eqSymm
+    exact ((kP.wk (ψ := r ≐ zero)).eqTrans (zero_mul_l (zero_mul_l s0 _) _)).eqTrans
+      ((congrAdd (mul_eq_zero_of_right (zero_mul_l s0 _)) ((kN.wk (ψ := r ≐ zero)).eqTrans (zero_mul_l (zero_mul_l s0 _) _))).eqTrans (add_zero zero)).eqSymm
   · have hr : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
-    have hs' := hs.wk (ψ := r ≐ succ (pred r))
     exact col_alg (kP.wk (ψ := r ≐ succ (pred r))) (kN.wk (ψ := r ≐ succ (pred r)))
       (cut aPB hr (hrZ.wk (ψ := r ≐ succ (pred r)))) (cut aNB hr (hrZ.wk (ψ := r ≐ succ (pred r))))
-      (coef hr hs') (eD.wk (ψ := r ≐ succ (pred r))) (congrMul (.eqRefl _) (eY.wk (ψ := r ≐ succ (pred r))))
+      (coef hr (hs.wk (ψ := r ≐ succ (pred r))))
+      ((congrEqb' (fst_pair _ _) (.eqRefl _)).eqTrans (eqb_comm' _ _))
+      (congrMul (.eqRefl _) (congrInst2 y (.eqRefl _) (snd_pair _ _)))
 
 /-- `eq:sieve-inversion`, the check: for `1 ≤ s ≤ Z`,
 `Σ_{d ≤ Z, s ∣ d} Σ_{r ≤ Z, d ∣ r} μ⁺(r/d) y_r = y_s + Σ_{d ≤ Z, s ∣ d} Σ_{r ≤ Z, d ∣ r} μ⁻(r/d) y_r`. -/
 theorem dual_inversion {Z s p : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) (hsZ : Γ ⊢[PRAAx] lt s (succ Z)) :
     Γ ⊢[PRAAx] dsum (wB y aPB) (succ Z) (succ Z) (pairT s p) ≐
       inst2 y s p + dsum (wB y aNB) (succ Z) (succ Z) (pairT s p) := by
-  have fP := fubini (Γ := Γ) (wB y aPB) (succ Z) (succ Z) (pairT s p)
-  have fN := fubini (Γ := Γ) (wB y aNB) (succ Z) (succ Z) (pairT s p)
-  have hs' := shift_pos hs
-  have hsh : Syn.shift (succ Z) = succ (Syn.shift Z) := by simp [Syn.shift]
-  have sm : Γ ⊢[PRAAx] ap2 (sumF (pB (wB y aPB))) (succ Z) (pairT (succ Z) (pairT s p)) ≐
-      ap2 (sumF (dB (gS y))) (succ Z) (pairT s p) +
-        ap2 (sumF (pB (wB y aNB))) (succ Z) (pairT (succ Z) (pairT s p)) := by
-    refine sum_add2 (dB (gS y)) (pB (wB y aNB)) (pB (wB y aPB)) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [hsh]
-    exact col_eq y Prf.hyp0 hs'.wk
   have sd := sum_delta (Γ := Γ) (gS y) (N := succ Z) (c := s) (x := p) hsZ
   rw [inst2_gS] at sd
-  have sd' : Γ ⊢[PRAAx] ap2 (sumF (dB (gS y))) (succ Z) (pairT s p) ≐ inst2 y s p :=
-    sd.eqTrans ((congrMul (sg_pos hs) (.eqRefl _)).eqTrans (one_mul _))
-  exact fP.eqTrans (sm.eqTrans (congrAdd sd' fN.eqSymm))
+  exact (fubini (Γ := Γ) (wB y aPB) (succ Z) (succ Z) (pairT s p)).eqTrans
+    ((sum_add2 (dB (gS y)) (pB (wB y aNB)) (pB (wB y aPB)) (.allI (.impI (by
+      simp only [shift_pairT, show Syn.shift (succ Z) = succ (Syn.shift Z) by simp [Syn.shift]]
+      exact col_eq y Prf.hyp0 (shift_pos hs).wk)))).eqTrans
+      (congrAdd (sd.eqTrans ((congrMul (sg_pos hs) (.eqRefl _)).eqTrans (one_mul _)))
+        (fubini (Γ := Γ) (wB y aNB) (succ Z) (succ Z) (pairT s p)).eqSymm))
 
 end Inversion
 

@@ -41,21 +41,17 @@ theorem attaining_zero (score : PTm 2) (x : PTm n) :
 private theorem step_score (score : PTm 2) (k previous x : PTm n) :
     Syn.subst ![k, previous, x] (Syn.subst ![succ (var 0), var 2] score) =
       inst2 score (succ k) x := by
-  simp only [inst2, Syn.subst_subst]
-  congr 1
-  funext i
-  fin_cases i <;> simp
+  simp only [inst2, Syn.subst_subst]; congr 1; funext i; fin_cases i <;> simp
 
 theorem attaining_succ (score : PTm 2) (K x : PTm n) :
     Γ ⊢[PRAAx] attaining score (succ K) x ≐ attaining score K x +
       sg (monus (Mn score K x) (inst2 score (succ K) x)) * monus (succ K) (attaining score K x) := by
   have h := rec2_succ (Γ := Γ) zero (attainingStep score) K x
-  have e : Syn.subst ![K, attaining score K x, x] (attainingStep score) =
+  rwa [show Syn.subst ![K, attaining score K x, x] (attainingStep score) =
       attaining score K x + sg (monus (Mn score K x) (inst2 score (succ K) x)) *
-        monus (succ K) (attaining score K x) := by
+        monus (succ K) (attaining score K x) by
     ipra_ind_simp [attainingStep, step_score, subst_ap2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]
-  rwa [e] at h
+      Matrix.head_cons, Matrix.tail_cons]] at h
 
 private abbrev attainingFormula (score : PTm 2) : Fm PTm 2 :=
   le (attaining score (var 0) (var 1)) (var 0) ⋏
@@ -68,42 +64,29 @@ private theorem attaining_open (score : PTm 2) :
     exact .andI (le_congr a.eqSymm (.eqRefl _) (le_refl _))
       ((congrInst2 score a (.eqRefl _)).eqTrans (mn_zero score _).eqSymm)
   · let Δ : List (Fm PTm 2) := [attainingFormula score]
-    have hBound : Δ ⊢[PRAAx] le (attaining score (var 0) (var 1)) (var 0) :=
-      Prf.andE₁ Prf.hyp0
-    have hValue : Δ ⊢[PRAAx] inst2 score (attaining score (var 0) (var 1)) (var 1) ≐
-        Mn score (var 0) (var 1) := Prf.andE₂ Prf.hyp0
+    have hBound : Δ ⊢[PRAAx] le (attaining score (var 0) (var 1)) (var 0) := Prf.andE₁ Prf.hyp0
     have step := attaining_succ (Γ := Δ) score (var 0) (var 1)
     have minimumStep := mn_succ (Γ := Δ) score (var 0) (var 1)
     refine .orE (lt_or_le (inst2 score (succ (var 0)) (var 1)) (Mn score (var 0) (var 1))) ?_ ?_
     · let C := lt (inst2 score (succ (var 0)) (var 1)) (Mn score (var 0) (var 1)) :: Δ
       have h : C ⊢[PRAAx] lt (inst2 score (succ (var 0)) (var 1)) (Mn score (var 0) (var 1)) := Prf.hyp0
-      have bit : C ⊢[PRAAx] sg (monus (Mn score (var 0) (var 1))
-          (inst2 score (succ (var 0)) (var 1))) ≐ one :=
-        (Common.congrSg (monus_succ_of_lt h)).eqTrans (sg_succ _)
       have a : C ⊢[PRAAx] attaining score (succ (var 0)) (var 1) ≐ succ (var 0) :=
-        step.wk.eqTrans ((congrAdd (.eqRefl _) ((congrMul bit (.eqRefl _)).eqTrans (one_mul _))).eqTrans
+        step.wk.eqTrans ((congrAdd (.eqRefl _) ((congrMul ((Common.congrSg (monus_succ_of_lt h)).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
           (eq_add_of_le (le_trans hBound.wk (le_succ_self _))).eqSymm)
-      have v : C ⊢[PRAAx] Mn score (succ (var 0)) (var 1) ≐ inst2 score (succ (var 0)) (var 1) :=
-        minimumStep.wk.eqTrans ((congrMonus (eq_add_of_le (le_of_lt h)) (.eqRefl _)).eqTrans (add_monus _ _))
       exact .andI (le_congr a.eqSymm (.eqRefl _) (le_refl _))
-        ((congrInst2 score a (.eqRefl _)).eqTrans v.eqSymm)
+        ((congrInst2 score a (.eqRefl _)).eqTrans (minimumStep.wk.eqTrans ((congrMonus (eq_add_of_le (le_of_lt h)) (.eqRefl _)).eqTrans (add_monus _ _))).eqSymm)
     · let C := le (Mn score (var 0) (var 1)) (inst2 score (succ (var 0)) (var 1)) :: Δ
       have h : C ⊢[PRAAx] le (Mn score (var 0) (var 1)) (inst2 score (succ (var 0)) (var 1)) := Prf.hyp0
-      have bit : C ⊢[PRAAx] sg (monus (Mn score (var 0) (var 1))
-          (inst2 score (succ (var 0)) (var 1))) ≐ zero :=
-        (Common.congrSg h).eqTrans sg_zero
       have a : C ⊢[PRAAx] attaining score (succ (var 0)) (var 1) ≐ attaining score (var 0) (var 1) :=
-        step.wk.eqTrans ((congrAdd (.eqRefl _) (mul_eq_zero_of_left bit)).eqTrans (add_zero _))
-      have v : C ⊢[PRAAx] Mn score (succ (var 0)) (var 1) ≐ Mn score (var 0) (var 1) :=
-        minimumStep.wk.eqTrans ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))
+        step.wk.eqTrans ((congrAdd (.eqRefl _) (mul_eq_zero_of_left ((Common.congrSg h).eqTrans sg_zero))).eqTrans (add_zero _))
       exact .andI (le_congr a.eqSymm (.eqRefl _) (le_trans hBound.wk (le_succ_self _)))
-        ((congrInst2 score a (.eqRefl _)).eqTrans (hValue.wk.eqTrans v.eqSymm))
+        ((congrInst2 score a (.eqRefl _)).eqTrans ((Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _)).wk.eqTrans
+          (minimumStep.wk.eqTrans ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqSymm))
 
 theorem attaining_spec (score : PTm 2) (K x : PTm n) :
     Γ ⊢[PRAAx] le (attaining score K x) K ⋏
       (inst2 score (attaining score K x) x ≐ Mn score K x) := by
-  have h := inst (Γ := Γ) (attaining_open score) (![K, x] : Fin 2 → PTm n)
-  simpa using h
+  simpa using inst (Γ := Γ) (attaining_open score) (![K, x] : Fin 2 → PTm n)
 
 /-- The search body vanishes exactly at the minimum value. Its parameters
 are the original data and the computed running minimum. -/
@@ -198,20 +181,14 @@ def closeAt (close : Fm PTm 3) (y z x : PTm n) : Fm PTm n := close.subst ![y, z,
 
 @[simp] theorem subst_closeAt {m : ℕ} (close : Fm PTm 3) (y z x : PTm n) (σ : Fin n → PTm m) :
     (closeAt close y z x).subst σ = closeAt close (Syn.subst σ y) (Syn.subst σ z) (Syn.subst σ x) := by
-  simp only [closeAt, Fm.subst_subst]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  simp only [closeAt, Fm.subst_subst]; congr 1; funext i; fin_cases i <;> rfl
 
 /-- Interpret the candidate-domain predicate with the problem data. -/
 def domainAt (domain : Fm PTm 2) (y x : PTm n) : Fm PTm n := domain.subst ![y, x]
 
 @[simp] theorem subst_domainAt {m : ℕ} (domain : Fm PTm 2) (y x : PTm n) (σ : Fin n → PTm m) :
     (domainAt domain y x).subst σ = domainAt domain (Syn.subst σ y) (Syn.subst σ x) := by
-  simp only [domainAt, Fm.subst_subst]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  simp only [domainAt, Fm.subst_subst]; congr 1; funext i; fin_cases i <;> rfl
 
 /-- The point of the net selected by the primitive-recursive least argmin. -/
 def selected (net score : PTm 2) (K x : PTm n) : PTm n := inst2 net (argmin score K x) x
@@ -289,40 +266,27 @@ theorem approximate_witness (net score residual : PTm 2) (domain : Fm PTm 2) (cl
       (domainAt domain (selected net score K x) x ⋏
         le (inst2 residual (selected net score K x) x) (η + ω + errorUpper + errorLower)) := by
   have hIndex := Prf.andE₁ (argmin_spec (Γ := Γ) score K x)
-  refine .andI hIndex (.andI ?_ ?_)
-  · have h := Prf.allE (argmin score K x) hNet
-    simp only [Fm.subst_imp, subst_le, subst_domainAt, subst_inst2,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-    exact Prf.impE h hIndex
+  refine .andI hIndex (.andI (Prf.impE (by simpa only [selected, Fm.subst_imp, subst_le, subst_domainAt, subst_inst2,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.allE (argmin score K x) hNet) hIndex) ?_)
   have hSelected : Γ ⊢[PRAAx] le (inst2 residual (selected net score K x) x)
-      (inst2 score (argmin score K x) x + errorLower) := by
-    have h := Prf.allE (argmin score K x) hEvaluationLower
-    simp only [Fm.subst_imp, subst_le, subst_inst2, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] at h
-    exact Prf.impE h hIndex
+      (inst2 score (argmin score K x) x + errorLower) :=
+    Prf.impE (by simpa only [selected, Fm.subst_imp, subst_le, subst_inst2, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
+      Syn.subst_inst_shift] using Prf.allE (argmin score K x) hEvaluationLower) hIndex
   refine .exE (.impE hCoverage hWitnessDomain) ?_
   let coverCase := le (var 0) (Syn.shift K) ⋏
     closeAt close (inst2 net (var 0) (Syn.shift x)) (Syn.shift witness) (Syn.shift x)
   let Δ : List (Fm PTm (n + 1)) := coverCase :: Γ.map Fm.shift
   have hBound : Δ ⊢[PRAAx] le (var 0) (Syn.shift K) := Prf.andE₁ Prf.hyp0
-  have hNear : Δ ⊢[PRAAx]
-      closeAt close (inst2 net (var 0) (Syn.shift x)) (Syn.shift witness) (Syn.shift x) := Prf.andE₂ Prf.hyp0
-  have hMinimal : Δ ⊢[PRAAx] le (inst2 score (argmin score (Syn.shift K) (Syn.shift x)) (Syn.shift x))
-      (inst2 score (var 0) (Syn.shift x)) := argmin_minimal score hBound
-  have hUpper := Prf.impE hEvaluationUpper.allOpen.wk hBound
-  have hModulusAt := Prf.impE (Prf.impE hModulus.allOpen.wk hBound) hNear
   have hSelected' : Δ ⊢[PRAAx] le (inst2 residual (selected net score (Syn.shift K) (Syn.shift x)) (Syn.shift x))
       (inst2 score (argmin score (Syn.shift K) (Syn.shift x)) (Syn.shift x) + Syn.shift errorLower) := by
-    have h := hSelected.shift.wk (ψ := coverCase)
-    simpa only [Fm.shift, subst_le, subst_inst2, subst_selected, subst_argmin, PTm.subst_add, Syn.shift] using h
+    simpa only [Fm.shift, subst_le, subst_inst2, subst_selected, subst_argmin, PTm.subst_add, Syn.shift] using hSelected.shift.wk (ψ := coverCase)
   have hWitness' : Δ ⊢[PRAAx] le (inst2 residual (Syn.shift witness) (Syn.shift x)) (Syn.shift η) := by
-    have h := hWitness.shift.wk (ψ := coverCase)
-    simpa only [Fm.shift, subst_le, subst_inst2, Syn.shift] using h
-  have residualBound := le_trans hModulusAt (add_le_add_right (Syn.shift ω) hWitness')
-  have evaluatedBound := le_trans hUpper (add_le_add_right (Syn.shift errorUpper) residualBound)
-  have minimumBound := le_trans hMinimal evaluatedBound
-  have result := le_trans hSelected' (add_le_add_right (Syn.shift errorLower) minimumBound)
-  simpa only [Fm.shift, subst_le, subst_inst2, subst_selected, PTm.subst_add, Syn.shift, Δ, coverCase] using result
+    simpa only [Fm.shift, subst_le, subst_inst2, Syn.shift] using hWitness.shift.wk (ψ := coverCase)
+  simpa only [Fm.shift, subst_le, subst_inst2, subst_selected, PTm.subst_add, Syn.shift, Δ, coverCase] using
+    le_trans hSelected' (add_le_add_right (Syn.shift errorLower) (le_trans (argmin_minimal score hBound)
+      (le_trans (Prf.impE hEvaluationUpper.allOpen.wk hBound) (add_le_add_right (Syn.shift errorUpper)
+        (le_trans (Prf.impE (Prf.impE hModulus.allOpen.wk hBound) (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _)))
+          (add_le_add_right (Syn.shift ω) hWitness'))))))
 
 
 /-- The seven-variable approximate-witness contract. The variable slots are
@@ -345,12 +309,12 @@ def approximateFormula (net score residual : PTm 2) (domain : Fm PTm 2)
 retained as an object-language implication premise. -/
 theorem approximate_witness_closed (net score residual : PTm 2) (domain : Fm PTm 2)
     (close : Fm PTm 3) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7 (approximateFormula net score residual domain close) := by
-  refine closeUniv 7 (.impI (.impI (.impI (.impI (.impI (.impI (.impI ?_)))))))
-  exact approximate_witness net score residual domain close
-    (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7 (approximateFormula net score residual domain close) :=
+  closeUniv 7 (.impI (.impI (.impI (.impI (.impI (.impI (.impI
+    (approximate_witness net score residual domain close
+      (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)
+      (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
+      (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))))))))))
 
 
 /-- The source theorem from an existential approximate witness. The selector
@@ -376,25 +340,15 @@ theorem approximate_witness_exists (net score residual : PTm 2) (domain : Fm PTm
     le (inst2 residual (var 0) (Syn.shift x)) (Syn.shift η)
   let Δ : List (Fm PTm (n + 1)) := witnessCase :: Γ.map Fm.shift
   have hWitness : Δ ⊢[PRAAx] witnessCase := Prf.hyp0
-  have netValid : Δ ⊢[PRAAx] netDomain domain net (Syn.shift K) (Syn.shift x) := by
-    have h := hNet.shift.wk (ψ := witnessCase)
-    simpa only [Fm.shift, subst_netDomain, Syn.shift] using h
-  have evaluationUpper : Δ ⊢[PRAAx]
-      upperEvaluation net score residual (Syn.shift K) (Syn.shift x) (Syn.shift errorUpper) := by
-    have h := hEvaluationUpper.shift.wk (ψ := witnessCase)
-    simpa only [Fm.shift, subst_upperEvaluation, Syn.shift] using h
-  have evaluationLower : Δ ⊢[PRAAx]
-      lowerEvaluation net score residual (Syn.shift K) (Syn.shift x) (Syn.shift errorLower) := by
-    have h := hEvaluationLower.shift.wk (ψ := witnessCase)
-    simpa only [Fm.shift, subst_lowerEvaluation, Syn.shift] using h
-  have result := approximate_witness net score residual domain close
-    (Syn.shift K) (Syn.shift x) (var 0) (Syn.shift η) (Syn.shift ω)
-    (Syn.shift errorUpper) (Syn.shift errorLower)
-    (Prf.andE₂ hWitness) (Prf.andE₁ hWitness) netValid
-    hCoverage.allOpen.wk (Prf.impE hModulus.allOpen.wk (Prf.andE₁ hWitness))
-    evaluationUpper evaluationLower
   simpa only [Fm.shift, Fm.subst_and, subst_le, subst_domainAt, subst_selected,
-    subst_argmin, subst_inst2, PTm.subst_add, Syn.shift, Δ, witnessCase] using result
+    subst_argmin, subst_inst2, PTm.subst_add, Syn.shift, Δ, witnessCase] using
+    approximate_witness net score residual domain close
+      (Syn.shift K) (Syn.shift x) (var 0) (Syn.shift η) (Syn.shift ω) (Syn.shift errorUpper) (Syn.shift errorLower)
+      (Prf.andE₂ hWitness) (Prf.andE₁ hWitness)
+      (by simpa only [Fm.shift, subst_netDomain, Syn.shift] using hNet.shift.wk (ψ := witnessCase) : Δ ⊢[PRAAx] _)
+      hCoverage.allOpen.wk (Prf.impE hModulus.allOpen.wk (Prf.andE₁ hWitness))
+      (by simpa only [Fm.shift, subst_upperEvaluation, Syn.shift] using hEvaluationUpper.shift.wk (ψ := witnessCase) : Δ ⊢[PRAAx] _)
+      (by simpa only [Fm.shift, subst_lowerEvaluation, Syn.shift] using hEvaluationLower.shift.wk (ψ := witnessCase) : Δ ⊢[PRAAx] _)
 
 /-- The existential-witness contract, with variable slots `K`, problem data,
 `η`, `ω`, upper error, and lower error. -/
@@ -416,12 +370,12 @@ def approximateExistsFormula (net score residual : PTm 2) (domain : Fm PTm 2)
 /-- Universally closed source theorem, retaining the existence premise. -/
 theorem approximate_witness_exists_closed (net score residual : PTm 2) (domain : Fm PTm 2)
     (close : Fm PTm 3) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6 (approximateExistsFormula net score residual domain close) := by
-  refine closeUniv 6 (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))
-  exact approximate_witness_exists net score residual domain close
-    (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6 (approximateExistsFormula net score residual domain close) :=
+  closeUniv 6 (.impI (.impI (.impI (.impI (.impI (.impI
+    (approximate_witness_exists net score residual domain close
+      (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)
+      (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
+      (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)))))))))
 
 end LeanProofs.IPRA.Foundations.ApproximateWitness
 

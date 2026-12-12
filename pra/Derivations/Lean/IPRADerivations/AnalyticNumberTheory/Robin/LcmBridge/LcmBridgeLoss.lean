@@ -57,15 +57,11 @@ theorem u_zero {i P : PTm n} (h : Γ ⊢[PRAAx] isP i ≐ zero) (c : PTm n) :
 /-- A bound by the next prime power scales the corresponding quotient. -/
 private theorem u_bound {i P c : PTm n}
     (h : ((isP i ≐ one) :: Γ) ⊢[PRAAx] le c (ex i P)) :
-    Γ ⊢[PRAAx] le (c * (isP i * quo (LD P) (ex i P))) (LD P) := by
-  refine .orE (isP_01 i) (le_congr (u_zero Prf.hyp0 c).eqSymm (.eqRefl _) (zero_le _)) ?_
-  let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
-  have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
-  have dpos := pw_pos' (p_pos (prime_two hi)) (succ (val i (lcmu P)))
-  have scaled := le_trans (mul_le_mul_right (quo (LD P) (ex i P)) h) (Division.mul_quo_le dpos)
-  have indicator : C ⊢[PRAAx] isP i * quo (LD P) (ex i P) ≐ quo (LD P) (ex i P) :=
-    (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
-  exact le_congr (congrMul (.eqRefl _) indicator.eqSymm) (.eqRefl _) scaled
+    Γ ⊢[PRAAx] le (c * (isP i * quo (LD P) (ex i P))) (LD P) :=
+  .orE (isP_01 i) (le_congr (u_zero Prf.hyp0 c).eqSymm (.eqRefl _) (zero_le _))
+    (le_congr (congrMul (.eqRefl _) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)).eqSymm) (.eqRefl _)
+      (le_trans (mul_le_mul_right (quo (LD P) (ex i P)) h)
+        (Division.mul_quo_le (pw_pos' (p_pos (prime_two (prime_of_isP Prf.hyp0))) (succ (val i (lcmu P)))))))
 
 /-- `P u_i ≤ L²`. -/
 theorem uA (i P : PTm n) : Γ ⊢[PRAAx] le (P * (isP i * quo (LD P) (ex i P))) (LD P) :=
@@ -76,20 +72,16 @@ theorem uB_sq {i P : PTm n} (hiP : Γ ⊢[PRAAx] le i P) :
     Γ ⊢[PRAAx] le (i * i * (isP i * quo (LD P) (ex i P))) (LD P) := by
   refine u_bound ?_
   have hi : ((isP i ≐ one) :: Γ) ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
-  have exponent := Order.succ_le_succ (one_le_val_of_prime_le hi hiP.wk)
-  exact le_congr (Common.pw_two i) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos (prime_two hi)) exponent)
+  exact le_congr (Common.pw_two i) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos (prime_two hi)) (Order.succ_le_succ (one_le_val_of_prime_le hi hiP.wk)))
 
 /-! ## The running bound -/
 
 /-- `P · U(N) ≤ N L²`. -/
 theorem phase1 (N P : PTm n) : Γ ⊢[PRAAx] le (P * U N P) (N * LD P) := by
   let body : PTm 2 := var 1 * uB
-  have read {k : ℕ} (i p : PTm k) : inst2 body i p = p * inst2 uB i p := by
-    simp [body, inst2]
-  have scale := sum_scale_bounded (Γ := Γ) body uB N P P P (.allI (.impI (by
-    rw [read]
-    exact .eqRefl _)))
-  refine le_congr scale (.eqRefl _) (sum_le_uniform_bound body (.allI (.impI ?_)))
+  have read {k : ℕ} (i p : PTm k) : inst2 body i p = p * inst2 uB i p := by simp [body, inst2]
+  refine le_congr (sum_scale_bounded (Γ := Γ) body uB N P P P (.allI (.impI (by rw [read]; exact .eqRefl _))))
+    (.eqRefl _) (sum_le_uniform_bound body (.allI (.impI ?_)))
   rw [read, inst2_uB, show Syn.shift (LD P) = LD (Syn.shift P) by simp [Syn.shift]]
   exact uA _ _
 
@@ -104,8 +96,7 @@ abbrev J (m N P : PTm n) : Fm PTm n :=
   le (m * N * P * U (succ N) P + m * P * LD P) (N * P * LD P + m * N * succ m * LD P)
 
 theorem jbase {m N P : PTm n} (hmN : Γ ⊢[PRAAx] m ≐ N) : Γ ⊢[PRAAx] J m N P := by
-  have p := phase1 (Γ := Γ) (succ N) P
-  ipra_le 𝔞 m * 𝔞 N * sl p with (𝔞 P - 𝔞 m * 𝔞 N) * 𝔞 (LD P) * natEq hmN
+  ipra_le 𝔞 m * 𝔞 N * sl (phase1 (Γ := Γ) (succ N) P) with (𝔞 P - 𝔞 m * 𝔞 N) * 𝔞 (LD P) * natEq hmN
 
 theorem jstep {m N P : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hNP : Γ ⊢[PRAAx] le (succ N) P)
     (ih : Γ ⊢[PRAAx] J m N P) : Γ ⊢[PRAAx] J m (succ N) P := by
@@ -127,35 +118,20 @@ abbrev Phi (m N P : PTm n) : Fm PTm n := le m N ⟶ (le N P ⟶ J m N P)
 theorem phi_step {m N P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (ih : Γ ⊢[PRAAx] Phi m N P) :
     Γ ⊢[PRAAx] Phi m (succ N) P := by
   ipra_enter [hmN, hNP]
-  let C : List (Fm PTm n) := le (succ N) P :: le m (succ N) :: Γ
   refine .orE (lt_or_eq_of_le hmN) ?_ (jbase Prf.hyp0)
-  let C1 : List (Fm PTm n) := lt m (succ N) :: C
+  let C1 : List (Fm PTm n) := lt m (succ N) :: le (succ N) P :: le m (succ N) :: Γ
   have hmN' : C1 ⊢[PRAAx] le m N := Order.le_of_lt_succ Prf.hyp0
-  have hNP' : C1 ⊢[PRAAx] le N P := le_of_lt hNP.wk
-  have j := Prf.impE (Prf.impE (ih.wk.wk.wk : C1 ⊢[PRAAx] _) hmN') hNP'
-  -- `N ≥ m ≥ 1`
-  have hN : C1 ⊢[PRAAx] N ≐ succ (pred N) := by
-    have h1 : C1 ⊢[PRAAx] le one N := le_trans (FactorVector.one_le_pos hm.wk.wk.wk) hmN'
-    exact BinomialThree.pos_of_one_le h1
-  exact jstep hN hNP.wk j
+  exact jstep (BinomialThree.pos_of_one_le (le_trans (FactorVector.one_le_pos hm.wk.wk.wk) hmN')) hNP.wk
+    (Prf.impE (Prf.impE (ih.wk.wk.wk : C1 ⊢[PRAAx] _) hmN') (le_of_lt hNP.wk))
 
 theorem phase2 {m P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (N : PTm n) : Γ ⊢[PRAAx] Phi m N P := by
   have hall : Γ ⊢[PRAAx] Fm.all (Phi (Syn.shift m) (var 0) (Syn.shift P)) := by
     ipra_qfind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · refine .impI (.impI ?_)
-      have hm0 : (le zero P :: le m zero :: Γ) ⊢[PRAAx] le m zero := Prf.hyp1
-      have h1 := le_trans (FactorVector.one_le_pos (hm.wk.wk : (le zero P :: le m zero :: Γ) ⊢[PRAAx] _)) hm0
-      exact not_succ_le_self zero _ h1
-    · let D : List (Fm PTm (n + 1)) := Phi (Syn.shift m) (var 0) (Syn.shift P) :: Γ.map Fm.shift
-      have hm' : D ⊢[PRAAx] Syn.shift m ≐ succ (pred (Syn.shift m)) := by
-        have b := hm.shift
-        simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, LeanProofs.IPRA.PTm.subst_pred] at b
-        exact b.wk
-      exact phi_step hm' (Prf.hyp0 : D ⊢[PRAAx] _)
-  have r := Prf.allE N hall
-  simp only [Fm.subst_imp, subst_le, subst_ap2, PTm.subst_mul, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at r
-  exact r
+    · exact .impI (.impI (not_succ_le_self zero _ (le_trans (FactorVector.one_le_pos (hm.wk.wk : (le zero P :: le m zero :: Γ) ⊢[PRAAx] _)) Prf.hyp1)))
+    · exact phi_step (MobiusBounds.shift_pos hm).wk
+        (Prf.hyp0 : (Phi (Syn.shift m) (var 0) (Syn.shift P) :: Γ.map Fm.shift) ⊢[PRAAx] _)
+  simpa only [Fm.subst_imp, subst_le, subst_ap2, PTm.subst_mul, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using Prf.allE N hall
 
 /-! ## The bound -/
 
@@ -163,13 +139,10 @@ theorem phase2 {m P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (N : PTm n
 theorem loss_sum {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (m * U (succ (m * m)) (m * m)) (two * LD (m * m)) := by
   have hP := Combinatorics.Binomial.pos_mul hm hm
-  have hmP : Γ ⊢[PRAAx] le m (m * m) := by
-    exact le_of_eq_add (d := m * pred m) (by ipra_lc 𝔞 m * natEq hm)
-  have j := Prf.impE (Prf.impE (phase2 (P := m * m) hm (m * m)) hmP) (le_refl _)
   refine le_cancel_pos (Combinatorics.Binomial.pos_mul hP hP) (le_of_eq_add
     (d := monus ((m * m) * (m * m) * LD (m * m) + m * (m * m) * succ m * LD (m * m))
       (m * (m * m) * (m * m) * U (succ (m * m)) (m * m) + m * (m * m) * LD (m * m))) ?_)
-  ipra_lc natEq (eq_add_of_le j)
+  ipra_lc natEq (eq_add_of_le (Prf.impE (Prf.impE (phase2 (P := m * m) hm (m * m)) (le_of_eq_add (d := m * pred m) (by ipra_lc 𝔞 m * natEq hm))) (le_refl _)))
 
 /-! ## The product form -/
 
@@ -180,10 +153,8 @@ theorem inst2_cB (i P : PTm n) : inst2 cB i P = monus (LD P) (isP i * quo (LD P)
 
 /-- `u_i ≤ L²` for `P ≥ 1`. -/
 theorem u_le {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm n) :
-    Γ ⊢[PRAAx] le (isP i * quo (LD P) (ex i P)) (LD P) := by
-  have a : Γ ⊢[PRAAx] le (isP i * quo (LD P) (ex i P)) (P * (isP i * quo (LD P) (ex i P))) :=
-    le_congr (one_mul _) (.eqRefl _) (le_mul_mono (FactorVector.one_le_pos hP) (le_refl (isP i * quo (LD P) (ex i P))))
-  exact le_trans a (uA i P)
+    Γ ⊢[PRAAx] le (isP i * quo (LD P) (ex i P)) (LD P) :=
+  le_trans (le_congr (one_mul _) (.eqRefl _) (le_mul_mono (FactorVector.one_le_pos hP) (le_refl (isP i * quo (LD P) (ex i P))))) (uA i P)
 
 /-- Turn the cleared Weierstrass inequality and a bound on the sum of losses into a scaled product bound. -/
 theorem scaled_weierstrass_lower {m D N Us C : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
@@ -198,20 +169,15 @@ theorem ld_product_lower (a : PTm 2) {m N P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ s
       (Δ ⊢[PRAAx] p ≐ succ (pred p)) → (Δ ⊢[PRAAx] le (inst2 a i p) (LD p)))
     (hL : Γ ⊢[PRAAx] le (m * ap2 (sumF a) N P) (two * LD P)) :
     Γ ⊢[PRAAx] le (m * pw (LD P) N)
-      (m * ap2 (prodF (monus (LD (var 1)) a)) N P + two * pw (LD P) N) := by
-  have hD := Combinatorics.Binomial.pos_mul (LcmUpto.lcmu_pos (Γ := Γ) P) (LcmUpto.lcmu_pos P)
-  refine scaled_weierstrass_lower hD
-    (Analysis.WeierstrassProduct.weierstrass_lower (a := a) (c := monus (LD (var 1)) a) (.allI (.impI ?_))) hL
-  have point := hpoint (var 0) ((MobiusBounds.shift_pos hP).wk (ψ := lt (var 0) (Syn.shift N)))
-  simpa [inst2, Syn.shift] using (eq_add_of_le point).eqSymm
+      (m * ap2 (prodF (monus (LD (var 1)) a)) N P + two * pw (LD P) N) :=
+  scaled_weierstrass_lower (Combinatorics.Binomial.pos_mul (LcmUpto.lcmu_pos (Γ := Γ) P) (LcmUpto.lcmu_pos P))
+    (Analysis.WeierstrassProduct.weierstrass_lower (a := a) (c := monus (LD (var 1)) a) (.allI (.impI (by
+      simpa [inst2, Syn.shift] using (eq_add_of_le (hpoint (var 0) ((MobiusBounds.shift_pos hP).wk (ψ := lt (var 0) (Syn.shift N))))).eqSymm)))) hL
 
 /-- `∏_{p≤m²}(1 − p^{−a_p−1}) ≥ 1 − 2/m`, cleared: `m L^{2(P+1)} ≤ m ∏_{i≤P} c_i + 2 L^{2(P+1)}`, `P = m²`. -/
 theorem prod_lower {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (m * pw (LD (m * m)) (succ (m * m)))
-      (m * ap2 (prodF cB) (succ (m * m)) (m * m) + two * pw (LD (m * m)) (succ (m * m))) := by
-  refine ld_product_lower uB (Combinatorics.Binomial.pos_mul hm hm) ?_ (loss_sum hm)
-  intro k Δ p i hp
-  rw [inst2_uB]
-  exact u_le hp i
+      (m * ap2 (prodF cB) (succ (m * m)) (m * m) + two * pw (LD (m * m)) (succ (m * m))) :=
+  ld_product_lower uB (Combinatorics.Binomial.pos_mul hm hm) (fun _ hp => by rw [inst2_uB]; exact u_le hp _) (loss_sum hm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss

@@ -61,12 +61,10 @@ theorem congrPri {r r' : PTm n} (h : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx] pri
   congrAp2 _ (congrSucc h) (.eqRefl _)
 
 theorem pri_succ (r : PTm n) : Γ ⊢[PRAAx] pri (succ r) ≐ pri r * pw (succ r) (isP (succ r) * one) := by
-  have e := prod_succ' (Γ := Γ) (PE one) (succ r) zero
-  rwa [fac_at] at e
+  have e := prod_succ' (Γ := Γ) (PE one) (succ r) zero; rwa [fac_at] at e
 
 theorem pri_zero : Γ ⊢[PRAAx] pri (zero : PTm n) ≐ one := by
-  have e := prod_succ' (Γ := Γ) (PE one) zero zero
-  rw [fac_at] at e
+  have e := prod_succ' (Γ := Γ) (PE one) zero zero; rw [fac_at] at e
   exact e.eqTrans ((congrMul (prod_zero _ _) (f_zero isP_zero)).eqTrans (one_mul _))
 
 alias one_le_succ := Common.one_le_succ
@@ -74,10 +72,9 @@ alias one_le_succ := Common.one_le_succ
 alias mul_one1 := Common.mul_one_right
 
 /-- The factor at `i + 1` is at most `i + 1`. -/
-theorem fac_le (i : PTm n) : Γ ⊢[PRAAx] le (pw (succ i) (isP (succ i) * one)) (succ i) := by
-  refine .orE (isP_01 (succ i)) ?_ ?_
-  · exact le_congr (f_zero Prf.hyp0).eqSymm (.eqRefl _) (one_le_succ i)
-  · exact le_congr ((f_one Prf.hyp0).eqTrans (pw_one _)).eqSymm (.eqRefl _) (le_refl _)
+theorem fac_le (i : PTm n) : Γ ⊢[PRAAx] le (pw (succ i) (isP (succ i) * one)) (succ i) :=
+  .orE (isP_01 (succ i)) (le_congr (f_zero Prf.hyp0).eqSymm (.eqRefl _) (one_le_succ i))
+    (le_congr ((f_one Prf.hyp0).eqTrans (pw_one _)).eqSymm (.eqRefl _) (le_refl _))
 
 theorem pri_step_le (r : PTm n) : Γ ⊢[PRAAx] le (pri (succ r)) (pri r * succ r) :=
   le_congr (pri_succ r).eqSymm (.eqRefl _) (le_mul_mono (le_refl _) (fac_le r))
@@ -99,40 +96,31 @@ alias sg_le1 := Common.sg_le_one
 
 /-- A prime `q > 2` does not divide `2`. -/
 theorem val_two_zero {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] lt two q) :
-    Γ ⊢[PRAAx] val q two ≐ zero := by
-  have hq2 := prime_two hq
-  refine ValuationMul.val_zero_of_not_dvd hq2 two_pos' ?_
-  exact .impI (le_lt_absurd _ (dvd_le' (p_pos hq2).wk Prf.hyp0 two_pos') h.wk)
+    Γ ⊢[PRAAx] val q two ≐ zero :=
+  ValuationMul.val_zero_of_not_dvd (prime_two hq) two_pos'
+    (.impI (le_lt_absurd _ (dvd_le' (p_pos (prime_two hq)).wk Prf.hyp0 two_pos') h.wk))
 
 /-- A prime `q` with `k + 1 < q ≤ 2k + 2` divides `C(2k + 1, k)`, for `k = j + 1`. -/
 theorem val_odd_pos {q j : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h1 : Γ ⊢[PRAAx] lt (succ (succ j)) q)
     (h2 : Γ ⊢[PRAAx] le q (two * succ (succ j))) :
-    Γ ⊢[PRAAx] le one (val q (binom (succ (two * succ j)) (succ j))) := by
-  have g := binom_val_ge hq h2
-  have big := lt_of_lt_of_le h1 (le_base_pw (one_le_val_of_prime_le hq h2))
-  have v1 : Γ ⊢[PRAAx] le one (val q (cb (succ (succ j)))) := le_congr (sg_lt big) (.eqRefl _) g
-  have l2 : Γ ⊢[PRAAx] le two (succ (succ j)) := le_of_eq_add (d := j) (by ipra_ring)
-  have vm := (val_congr q (cb_succ_odd (Γ := Γ) (succ j))).eqTrans (val_mul hq two_pos' (odd_binom_pos (succ j)))
-  have vz := val_two_zero hq (lt_of_le_of_lt l2 h1)
-  exact le_congr (.eqRefl _) (vm.eqTrans ((congrAdd vz (.eqRefl _)).eqTrans (zero_add _))) v1
+    Γ ⊢[PRAAx] le one (val q (binom (succ (two * succ j)) (succ j))) :=
+  le_congr (.eqRefl _)
+    (((val_congr q (cb_succ_odd (Γ := Γ) (succ j))).eqTrans (val_mul hq two_pos' (odd_binom_pos (succ j)))).eqTrans
+      ((congrAdd (val_two_zero hq (lt_of_le_of_lt (le_of_eq_add (d := j) (by ipra_ring)) h1)) (.eqRefl _)).eqTrans (zero_add _)))
+    (le_congr (sg_lt (lt_of_lt_of_le h1 (le_base_pw (one_le_val_of_prime_le hq h2)))) (.eqRefl _) (binom_val_ge hq h2))
 
 /-- `v_q(pri (2k + 2)) ≤ v_q(pri (k + 1) · C(2k + 1, k))` for a prime `q` and `k = j + 1`. -/
 theorem val_step {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (j : PTm n) :
     Γ ⊢[PRAAx] le (val q (pri (two * succ (succ j))))
-      (val q (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j))) := by
-  have vl := val_pri hq (two * succ (succ j))
-  have vr := (val_mul hq (pri_pos (succ (succ j))) (odd_binom_pos (succ j))).eqTrans
-    (congrAdd (val_pri hq (succ (succ j))) (.eqRefl _))
-  refine le_congr vl.eqSymm vr.eqSymm ?_
-  refine .orE (lt_or_le (succ (succ j)) q) ?_ ?_
-  · refine .orE (lt_or_le (two * succ (succ j)) q) ?_ ?_
-    · exact le_congr (sg_le (a := succ (two * succ (succ j))) (b := q) Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
-    · have v := val_odd_pos (Γ := le q (two * succ (succ j)) :: lt (succ (succ j)) q :: Γ) (j := j)
-        hq.wk.wk Prf.hyp1 Prf.hyp0
-      exact le_trans (sg_le1 _) (le_trans v (le_add_left _ _))
-  · have s := sg_lt (a := q) (b := succ (succ (succ j)))
-      ((succ_monus_succ _ _).eqTrans (Prf.hyp0 (Γ := Γ) (φ := le q (succ (succ j)))))
-    exact le_trans (sg_le1 _) (le_congr (.eqRefl _) (congrAdd s.eqSymm (.eqRefl _)) (le_add_right one _))
+      (val q (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j))) :=
+  le_congr (val_pri hq (two * succ (succ j))).eqSymm
+    ((val_mul hq (pri_pos (succ (succ j))) (odd_binom_pos (succ j))).eqTrans (congrAdd (val_pri hq (succ (succ j))) (.eqRefl _))).eqSymm
+    (.orE (lt_or_le (succ (succ j)) q)
+      (.orE (lt_or_le (two * succ (succ j)) q)
+        (le_congr (sg_le (a := succ (two * succ (succ j))) (b := q) Prf.hyp0).eqSymm (.eqRefl _) (zero_le _))
+        (le_trans (sg_le1 _) (le_trans (val_odd_pos (Γ := le q (two * succ (succ j)) :: lt (succ (succ j)) q :: Γ) (j := j) hq.wk.wk Prf.hyp1 Prf.hyp0) (le_add_left _ _))))
+      (le_trans (sg_le1 _) (le_congr (.eqRefl _) (congrAdd (sg_lt (a := q) (b := succ (succ (succ j)))
+        ((succ_monus_succ _ _).eqTrans (Prf.hyp0 (Γ := Γ) (φ := le q (succ (succ j)))))).eqSymm (.eqRefl _)) (le_add_right one _))))
 
 /-! ## The divisibility and the step of the induction -/
 
@@ -145,14 +133,10 @@ theorem lt_succ_add_r (a b : PTm n) : Γ ⊢[PRAAx] lt b (succ (a + b)) :=
 /-- `∏_{p ≤ 2k+2} p ∣ ∏_{p ≤ k+1} p · C(2k + 1, k)` for `k = j + 1`. -/
 theorem pri_dvd (j : PTm n) : Γ ⊢[PRAAx]
     dvd (pri (two * succ (succ j))) (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j)) := by
-  have hb := pos_mul (pri_pos (Γ := Γ) (succ (succ j))) (odd_binom_pos (succ j))
-  refine dvd_of_all_val_le (pri_pos _) hb (.allI (.impI ?_))
-  have sa : Syn.shift (pri (two * succ (succ j))) = pri (two * succ (succ (Syn.shift j))) := by
-    simp [Syn.shift]
-  have sb : Syn.shift (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j)) =
-      pri (succ (succ (Syn.shift j))) * binom (succ (two * succ (Syn.shift j))) (succ (Syn.shift j)) := by
-    simp [Syn.shift]
-  rw [sa, sb]
+  refine dvd_of_all_val_le (pri_pos _) (pos_mul (pri_pos (Γ := Γ) (succ (succ j))) (odd_binom_pos (succ j))) (.allI (.impI ?_))
+  rw [show Syn.shift (pri (two * succ (succ j))) = pri (two * succ (succ (Syn.shift j))) by simp [Syn.shift],
+    show Syn.shift (pri (succ (succ j)) * binom (succ (two * succ j)) (succ j)) =
+      pri (succ (succ (Syn.shift j))) * binom (succ (two * succ (Syn.shift j))) (succ (Syn.shift j)) by simp [Syn.shift]]
   exact val_step (prime_of_isP Prf.hyp0) (Syn.shift j)
 
 /-- `∏_{p ≤ 2k+2} p ≤ ∏_{p ≤ k+1} p · 4^k` for `k = j + 1`. -/
@@ -177,10 +161,8 @@ theorem pri_le_one : Γ ⊢[PRAAx] le (pri (one : PTm n)) (pw two (two * one)) :
 theorem pri_two_le : Γ ⊢[PRAAx] le (pri (two : PTm n)) two :=
   le_trans (pri_step_le one) (le_congr (.eqRefl _) (one_mul two) (mul_le_mul_right two pri_one_le))
 
-theorem pri_le_two : Γ ⊢[PRAAx] le (pri (two : PTm n)) (pw two (two * two)) := by
-  have h : Γ ⊢[PRAAx] le (one : PTm n) (two * two) :=
-    le_of_eq_add (d := succ two) (by ipra_ring)
-  exact le_trans pri_two_le (le_base_pw h)
+theorem pri_le_two : Γ ⊢[PRAAx] le (pri (two : PTm n)) (pw two (two * two)) :=
+  le_trans pri_two_le (le_base_pw (le_of_eq_add (d := succ two) (by ipra_ring)))
 
 theorem small {N c : PTm n} (e : Γ ⊢[PRAAx] N ≐ c) (h : Γ ⊢[PRAAx] le (pri c) (pw two (two * c))) :
     Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) :=
@@ -193,14 +175,10 @@ theorem tail {N m j : PTm n} (em : Γ ⊢[PRAAx] m ≐ succ (succ j))
     (hN : Γ ⊢[PRAAx] le (pri N) (pri (two * m)))
     (hE : Γ ⊢[PRAAx] le (two * m + two * succ j) (two * N))
     (ih : Γ ⊢[PRAAx] le (pri m) (pw two (two * m))) :
-    Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
-  have c1 : Γ ⊢[PRAAx] pri (two * m) ≐ pri (two * succ (succ j)) := congrPri (congrMul (.eqRefl _) em)
-  have st := pri_step (Γ := Γ) j
-  have ih' : Γ ⊢[PRAAx] le (pri (succ (succ j))) (pw two (two * m)) := le_congr (congrPri em) (.eqRefl _) ih
-  have a := le_mul_mono ih' (le_refl (pw two (two * succ j)))
-  have e := (pw_add (Γ := Γ) two (two * m) (two * succ j)).eqSymm
-  have b := pw_le_exp two_pos' hE
-  exact le_trans hN (le_trans (le_congr c1.eqSymm (.eqRefl _) st) (le_trans (le_congr (.eqRefl _) e a) b))
+    Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) :=
+  le_trans hN (le_trans (le_congr (congrPri (congrMul (.eqRefl _) em)).eqSymm (.eqRefl _) (pri_step (Γ := Γ) j))
+    (le_trans (le_congr (.eqRefl _) (pw_add (Γ := Γ) two (two * m) (two * succ j)).eqSymm
+      (le_mul_mono (le_congr (congrPri em) (.eqRefl _) ih) (le_refl (pw two (two * succ j))))) (pw_le_exp two_pos' hE)))
 
 /-- The violation `pri r ∸ 4^r`, over `0 = r`. -/
 abbrev violB : PTm 2 := monus (pri (var 0)) (pw two (two * var 0))
@@ -209,8 +187,7 @@ theorem inst2_violB (N x : PTm n) : inst2 violB N x = monus (pri N) (pw two (two
 
 theorem ih_at {N x m : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) (hm : Γ ⊢[PRAAx] lt m N) :
     Γ ⊢[PRAAx] le (pri m) (pw two (two * m)) := by
-  have h := sum_zero_elim violB hS hm
-  rwa [inst2_violB] at h
+  have h := sum_zero_elim violB hS hm; rwa [inst2_violB] at h
 
 /-- For `N ≥ 3`, use the induction hypothesis at `m = ⌊(N + 1)/2⌋`. -/
 private theorem step_large {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero)
@@ -218,27 +195,18 @@ private theorem step_large {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N 
     Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
   let m := half (succ N)
   have hp : Γ ⊢[PRAAx] succ N ≐ two * m + par (succ N) := half_par _
-  have hm2 : Γ ⊢[PRAAx] le two m := by
-    refine .orE (lt_or_le m two) ?_ Prf.hyp0
-    let Δ : List (Fm PTm n) := lt m two :: Γ
-    have hlt : Δ ⊢[PRAAx] lt m two := Prf.hyp0
-    have bad : Δ ⊢[PRAAx] le one zero := by
-      ipra_le sl (h3.wk : Δ ⊢[PRAAx] _) + 2 * sl hlt + sl (hr.wk : Δ ⊢[PRAAx] _)
-        with -natEq (hp.wk : Δ ⊢[PRAAx] _)
-    exact lt_zero_absurd _ bad
-  have hlo : Γ ⊢[PRAAx] le N (two * m) := by
-    ipra_le sl hr with -natEq hp
-  have hpri : Γ ⊢[PRAAx] le (pri N) (pri (two * m)) := by
-    refine .orE (lt_or_eq_of_le (le_of_eq_add hp)) ?_ ?_
-    · have e := le_antisymm hlo.wk (Order.le_of_lt_succ Prf.hyp0)
-      exact le_congr (.eqRefl _) (congrPri e) (le_refl _)
-    · exact le_congr (.eqRefl _) (congrPri Prf.hyp0.eqSymm) (pri_mono_succ N)
+  have hm2 : Γ ⊢[PRAAx] le two m := .orE (lt_or_le m two)
+    (lt_zero_absurd _ (by
+      ipra_le sl (h3.wk : (lt m two :: Γ) ⊢[PRAAx] _) + 2 * sl (Prf.hyp0 : (lt m two :: Γ) ⊢[PRAAx] lt m two) +
+        sl (hr.wk : (lt m two :: Γ) ⊢[PRAAx] _) with -natEq (hp.wk : (lt m two :: Γ) ⊢[PRAAx] _) :
+      (lt m two :: Γ) ⊢[PRAAx] le one zero)) Prf.hyp0
+  have hlo : Γ ⊢[PRAAx] le N (two * m) := by ipra_le sl hr with -natEq hp
+  have hpri : Γ ⊢[PRAAx] le (pri N) (pri (two * m)) := .orE (lt_or_eq_of_le (le_of_eq_add hp))
+    (le_congr (.eqRefl _) (congrPri (le_antisymm hlo.wk (Order.le_of_lt_succ Prf.hyp0))) (le_refl _))
+    (le_congr (.eqRefl _) (congrPri Prf.hyp0.eqSymm) (pri_mono_succ N))
   have em := two_eq hm2
-  have hE : Γ ⊢[PRAAx] le (two * m + two * succ (monus m two)) (two * N) := by
-    ipra_le 2 * 𝔞 (par (succ N)) with 2 * natEq hp + 2 * natEq em
-  have hsmall : Γ ⊢[PRAAx] lt m N := by
-    ipra_le 𝔞 (monus m two) + 𝔞 (par (succ N)) with natEq hp + natEq em
-  exact tail em hpri hE (ih_at hS hsmall)
+  exact tail em hpri (by ipra_le 2 * 𝔞 (par (succ N)) with 2 * natEq hp + 2 * natEq em)
+    (ih_at hS (by ipra_le 𝔞 (monus m two) + 𝔞 (par (succ N)) with natEq hp + natEq em))
 
 /-- The odd case `N + 1 = 2m`, `N ≥ 3`. -/
 theorem step_odd {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) (h3 : Γ ⊢[PRAAx] lt two N)
@@ -251,23 +219,20 @@ theorem step_even {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zer
   step_large hS h3 (le_congr po.eqSymm (.eqRefl _) (le_refl one))
 
 theorem step {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) :
-    Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) := by
-  refine .orE (lt_or_le two N) ?_ ?_
-  · refine step_large hS.wk Prf.hyp0 (.orE (par_cases (succ N)) ?_ ?_)
-    · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one)
-    · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one)
-  · refine .orE (lt_or_eq_of_le (Prf.hyp0 (Γ := Γ) (φ := le N two))) ?_ ?_
-    · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := le N two :: Γ) (φ := lt N two))) ?_ ?_
-      · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := lt N two :: le N two :: Γ) (φ := lt N one))) ?_ ?_
-        · exact lt_zero_absurd _ Prf.hyp0
-        · exact small Prf.hyp0 pri_le_zero
-      · exact small Prf.hyp0 pri_le_one
-    · exact small Prf.hyp0 pri_le_two
+    Γ ⊢[PRAAx] le (pri N) (pw two (two * N)) :=
+  .orE (lt_or_le two N)
+    (step_large hS.wk Prf.hyp0 (.orE (par_cases (succ N))
+      (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one)) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))))
+    (.orE (lt_or_eq_of_le (Prf.hyp0 (Γ := Γ) (φ := le N two)))
+      (.orE (lt_succ_cases (Prf.hyp0 (Γ := le N two :: Γ) (φ := lt N two)))
+        (.orE (lt_succ_cases (Prf.hyp0 (Γ := lt N two :: le N two :: Γ) (φ := lt N one)))
+          (lt_zero_absurd _ Prf.hyp0) (small Prf.hyp0 pri_le_zero))
+        (small Prf.hyp0 pri_le_one))
+      (small Prf.hyp0 pri_le_two))
 
 /-- The estimate (6): `∏_{p ≤ r} p ≤ 4^r`. -/
 theorem pri_le (r : PTm n) : Γ ⊢[PRAAx] le (pri r) (pw two (two * r)) := by
-  have h := strong_ind (Γ := Γ) violB (fun N x hS => by rw [inst2_violB]; exact step hS) r zero
-  rwa [inst2_violB] at h
+  have h := strong_ind (Γ := Γ) violB (fun N x hS => by rw [inst2_violB]; exact step hS) r zero; rwa [inst2_violB] at h
 
 /-! ## The primorial of `PrimorialLower` -/
 

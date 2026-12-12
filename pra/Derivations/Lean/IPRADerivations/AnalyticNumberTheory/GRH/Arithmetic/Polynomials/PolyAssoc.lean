@@ -44,10 +44,8 @@ theorem sh_monus (a b : PTm k) : Syn.shift (monus a b) = monus (Syn.shift a) (Sy
 
 /-- `J ∸ (l + m) = (J ∸ l) ∸ m` for `l ≤ J` and `m ≤ J ∸ l`. -/
 theorem monus_add_eq {J l m : PTm k} (hl : Γ ⊢[PRAAx] le l J) (hm : Γ ⊢[PRAAx] le m (monus J l)) :
-    Γ ⊢[PRAAx] monus J (l + m) ≐ monus (monus J l) m := by
-  have e₁ := eq_add_of_le hl
-  have e₂ := eq_add_of_le hm
-  exact Common.monus_of_eq (by ipra_lc natEq e₁ + natEq e₂)
+    Γ ⊢[PRAAx] monus J (l + m) ≐ monus (monus J l) m :=
+  Common.monus_of_eq (by ipra_lc natEq (eq_add_of_le hl) + natEq (eq_add_of_le hm))
 
 /-! ## The double sum -/
 
@@ -66,13 +64,8 @@ theorem assocB_at (i l p a b c J : PTm k) :
     subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   have hp := pack5_p (Γ := Γ) p a b c J
-  have ha := pack5_a (Γ := Γ) p a b c J
-  have hb := pack5_b (Γ := Γ) p a b c J
-  have hc := pack5_c (Γ := Γ) p a b c J
-  have hJ := pack5_j (Γ := Γ) p a b c J
-  exact congrMul (.eqRefl _)
-    (congrMul (congrMul (coef_congr hp ha (.eqRefl _)) (coef_congr hp hb (.eqRefl _)))
-      (coef_congr hp hc (congrMonus hJ (.eqRefl _))))
+  exact congrMul (.eqRefl _) (congrMul (congrMul (coef_congr hp (pack5_a _ _ _ _ _) (.eqRefl _)) (coef_congr hp (pack5_b _ _ _ _ _) (.eqRefl _)))
+    (coef_congr hp (pack5_c _ _ _ _ _) (congrMonus (pack5_j _ _ _ _ _) (.eqRefl _))))
 
 /-- The column sum at `M`, as an outer term (the companion of `Core/Fubini.oB_at`). -/
 theorem colSum_at (a : PTm 3) (M N x : PTm k) :
@@ -98,12 +91,9 @@ theorem assoc_head_term {p a b c J i l : PTm k} (hl : Γ ⊢[PRAAx] le l i) :
     Γ ⊢[PRAAx] inst2 (rowB assocB) l (pairT i (pack5 p a b c J)) ≐
       inst2 (Foundations.EigenvalueBound.mB convB) l (pairT (coef p c (monus J i)) (pack4 p a b i)) := by
   rw [inst2_rowB]
-  refine (congrInst3 assocB (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-    ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
-  refine .eqTrans ?_ (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm
-  refine .eqTrans ?_ (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm)
-  refine (congrMul (leBit_of_le hl) (.eqRefl _)).eqTrans ((one_mul _).eqTrans ?_)
-  exact mul_comm _ _
+  exact (congrInst3 assocB (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ((assocB_at _ _ _ _ _ _ _).eqTrans
+    (((congrMul (leBit_of_le hl) (.eqRefl _)).eqTrans ((one_mul _).eqTrans (mul_comm _ _))).eqTrans
+      ((congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm).eqTrans (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm)))
 
 theorem assoc_head (p a b c J i : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB assocB)) (succ i) (pairT i (pack5 p a b c J)) ≐
@@ -127,9 +117,8 @@ theorem assoc_row (p a b c : PTm k) {i J : PTm k} (hi : Γ ⊢[PRAAx] le i J) :
 theorem assoc_col_low {p a b c J i l : PTm k} (h : Γ ⊢[PRAAx] lt i l) :
     Γ ⊢[PRAAx] inst2 (colB assocB) i (pairT l (pack5 p a b c J)) ≐ zero := by
   rw [inst2_colB]
-  refine (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
-    ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
-  exact mul_eq_zero_of_left (leBit_of_lt h)
+  exact (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+    ((assocB_at _ _ _ _ _ _ _).eqTrans (mul_eq_zero_of_left (leBit_of_lt h)))
 
 /-- The column term at `i = l + m`, as a scaled convolution term. -/
 theorem assoc_col_term {p a b c J l m : PTm k} (hl : Γ ⊢[PRAAx] le l J)
@@ -138,31 +127,22 @@ theorem assoc_col_term {p a b c J l m : PTm k} (hl : Γ ⊢[PRAAx] le l J)
       inst2 (Foundations.EigenvalueBound.mB convB) m (pairT (coef p a l) (pack4 p b c (monus J l))) := by
   refine (inst2_offB_pair (colB assocB) m l _).eqTrans ?_
   rw [inst2_colB]
-  refine (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
-    ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
-  refine .eqTrans ?_ (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm
-  refine .eqTrans ?_ (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm)
-  refine (congrMul (leBit_of_le (le_add_right l m)) (.eqRefl _)).eqTrans ((one_mul _).eqTrans ?_)
-  refine (congrMul (congrMul (.eqRefl _) (coef_congr (.eqRefl _) (.eqRefl _) (add_monus' m l)))
-    (coef_congr (.eqRefl _) (.eqRefl _) (monus_add_eq hl hm))).eqTrans ?_
-  exact mul_assoc _ _ _
+  exact (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ((assocB_at _ _ _ _ _ _ _).eqTrans
+    (((congrMul (leBit_of_le (le_add_right l m)) (.eqRefl _)).eqTrans ((one_mul _).eqTrans
+      ((congrMul (congrMul (.eqRefl _) (coef_congr (.eqRefl _) (.eqRefl _) (add_monus' m l)))
+        (coef_congr (.eqRefl _) (.eqRefl _) (monus_add_eq hl hm))).eqTrans (mul_assoc _ _ _)))).eqTrans
+      ((congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm).eqTrans (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm)))
 
 theorem assoc_col (p a b c : PTm k) {l J : PTm k} (hl : Γ ⊢[PRAAx] le l J) :
     Γ ⊢[PRAAx] ap2 (sumF (colB assocB)) (succ J) (pairT l (pack5 p a b c J)) ≐
       coef p a l * conv p b c (monus J l) := by
-  have hJ : Γ ⊢[PRAAx] succ J ≐ l + succ (monus J l) :=
-    (congrSucc (eq_add_of_le hl)).eqTrans (add_succ _ _).eqSymm
-  refine (congrAp2 (sumF (colB assocB)) hJ (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
-  refine (congrAdd (sum_zero_of_bounded _ _ _ ?low) ?high).eqTrans ((add_comm _ _).eqTrans (add_zero _))
-  case low =>
-    simp only [pack5, shift_pairT]
-    exact .allI (.impI (assoc_col_low Prf.hyp0))
-  case high =>
-    refine (sum_congr_bounded (offB (colB assocB)) (Foundations.EigenvalueBound.mB convB) _
-      (pairT (coef p a l) (pack4 p b c (monus J l))) _ (.allI (.impI ?_))).eqTrans
-      (Foundations.EigenvalueBound.sum_scale convB _ _ _)
-    simp only [pack4, pack5, shift_pairT, shift_succ'', sh_coef, sh_monus]
-    exact assoc_col_term (Order.shift_le hl).wk (Order.le_of_lt_succ Prf.hyp0)
+  refine (congrAp2 (sumF (colB assocB)) ((congrSucc (eq_add_of_le hl)).eqTrans (add_succ _ _).eqSymm) (.eqRefl _)).eqTrans
+    ((sum_split _ _ _ _).eqTrans ((congrAdd (sum_zero_of_bounded _ _ _ (by simp only [pack5, shift_pairT]; exact .allI (.impI (assoc_col_low Prf.hyp0))))
+      ((sum_congr_bounded (offB (colB assocB)) (Foundations.EigenvalueBound.mB convB) _
+        (pairT (coef p a l) (pack4 p b c (monus J l))) _ (.allI (.impI ?_))).eqTrans
+        (Foundations.EigenvalueBound.sum_scale convB _ _ _))).eqTrans ((add_comm _ _).eqTrans (add_zero _))))
+  simp only [pack4, pack5, shift_pairT, shift_succ'', sh_coef, sh_monus]
+  exact assoc_col_term (Order.shift_le hl).wk (Order.le_of_lt_succ Prf.hyp0)
 
 /-! ## The two iterated products, as natural-number sums -/
 
@@ -203,20 +183,13 @@ theorem aT2_term (p a b c J i : PTm k) :
 
 /-- `Σ_{i ≤ J} conv(a, b, i) · c_{J−i} = Σ_{l ≤ J} a_l · conv(b, c, J − l)`, in the natural numbers. -/
 theorem conv_assoc_nat (p a b c J : PTm k) :
-    Γ ⊢[PRAAx] ap2 (sumF aT1B) (succ J) (pack5 p a b c J) ≐ ap2 (sumF aT2B) (succ J) (pack5 p a b c J) := by
-  have hL : Γ ⊢[PRAAx] ap2 (sumF aT1B) (succ J) (pack5 p a b c J) ≐
-      ap2 (sumF (oB assocB)) (succ J) (pairT (succ J) (pack5 p a b c J)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    Γ ⊢[PRAAx] ap2 (sumF aT1B) (succ J) (pack5 p a b c J) ≐ ap2 (sumF aT2B) (succ J) (pack5 p a b c J) :=
+  (sum_congr_bounded aT1B (oB assocB) (pack5 p a b c J) (pairT (succ J) (pack5 p a b c J)) (succ J) (.allI (.impI (by
     simp only [pack5, shift_pairT, shift_succ'']
-    exact (aT1_term _ _ _ _ _ _).eqTrans
-      ((assoc_row _ _ _ _ (Order.le_of_lt_succ Prf.hyp0)).eqSymm.eqTrans (oB_at _ _ _ _).eqSymm)
-  have hR : Γ ⊢[PRAAx] ap2 (sumF (pB assocB)) (succ J) (pairT (succ J) (pack5 p a b c J)) ≐
-      ap2 (sumF aT2B) (succ J) (pack5 p a b c J) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [pack5, shift_pairT, shift_succ'']
-    exact (colSum_at _ _ _ _).eqTrans
-      ((assoc_col _ _ _ _ (Order.le_of_lt_succ Prf.hyp0)).eqTrans (aT2_term _ _ _ _ _ _).eqSymm)
-  exact hL.eqTrans ((fubini assocB _ _ _).eqTrans hR)
+    exact (aT1_term _ _ _ _ _ _).eqTrans ((assoc_row _ _ _ _ (Order.le_of_lt_succ Prf.hyp0)).eqSymm.eqTrans (oB_at _ _ _ _).eqSymm))))).eqTrans
+    ((fubini assocB _ _ _).eqTrans (sum_congr_bounded (pB assocB) aT2B (pairT (succ J) (pack5 p a b c J)) (pack5 p a b c J) (succ J) (.allI (.impI (by
+      simp only [pack5, shift_pairT, shift_succ'']
+      exact (colSum_at _ _ _ _).eqTrans ((assoc_col _ _ _ _ (Order.le_of_lt_succ Prf.hyp0)).eqTrans (aT2_term _ _ _ _ _ _).eqSymm))))))
 
 /-! ## Modulo `p` -/
 
@@ -231,29 +204,20 @@ theorem conv_pmul_left :
     Γ ⊢[PRAAx] rem (conv p (pmul p N a b) c J) p ≐ rem (ap2 (sumF aT1B) (succ J) (pack5 p a b c J)) p := by
   refine rem_conv_eq_sum aT1B _ _ _ _ _ hp ?_
   simp only [pack5, pmul, shift_pairT, shift_four]
-  have hps : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hiN : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hJ).wk
+  have hps : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hMs := Common.pos_of_one_le hps
-  refine .eqTrans ?_ (congrAp2 remF (aT1_term _ _ _ _ _ _).eqSymm (.eqRefl _))
-  refine rem_mul_congr hMs ?_ (.eqRefl _)
-  exact rem_eq_of_eq_rem hMs (pmul_coef _ _ _ _ hps hiN)
+  exact (rem_mul_congr hMs (rem_eq_of_eq_rem hMs (pmul_coef _ _ _ _ hps (lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hJ).wk))) (.eqRefl _)).eqTrans
+    (congrAp2 remF (aT1_term _ _ _ _ _ _).eqSymm (.eqRefl _))
 
 /-- `(a · (b · c))_J ≡ Σ_{l ≤ J} a_l · conv(b, c, J − l)`. -/
 theorem conv_pmul_right :
     Γ ⊢[PRAAx] rem (conv p a (pmul p N b c) J) p ≐ rem (ap2 (sumF aT2B) (succ J) (pack5 p a b c J)) p := by
   refine rem_conv_eq_sum aT2B _ _ _ _ _ hp ?_
   simp only [pack5, pmul, shift_pairT, shift_four]
-  have hps : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hjN : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (monus (Syn.shift J) (var 0)) (Syn.shift N) :=
-    lt_of_le_of_lt (Common.monus_le_self _ _) (Order.shift_lt hJ).wk
+  have hps : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hMs := Common.pos_of_one_le hps
-  refine .eqTrans ?_ (congrAp2 remF (aT2_term _ _ _ _ _ _).eqSymm (.eqRefl _))
-  refine rem_mul_congr hMs (.eqRefl _) ?_
-  exact rem_eq_of_eq_rem hMs (pmul_coef _ _ _ _ hps hjN)
+  exact (rem_mul_congr hMs (.eqRefl _) (rem_eq_of_eq_rem hMs (pmul_coef _ _ _ _ hps (lt_of_le_of_lt (Common.monus_le_self _ _) (Order.shift_lt hJ).wk)))).eqTrans
+    (congrAp2 remF (aT2_term _ _ _ _ _ _).eqSymm (.eqRefl _))
 
 /-- `((a · b) · c)_J ≡ (a · (b · c))_J`, before the outer reduction. -/
 theorem conv_pmul_assoc :
@@ -268,10 +232,7 @@ theorem pmul_assoc (p N a b c : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     Γ ⊢[PRAAx] pmul p N (pmul p N a b) c ≐ pmul p N a (pmul p N b c) := by
   refine word_ext hp (pmul_lt _ _ _ _ hp) (pmul_lt _ _ _ _ hp) ?_
   simp only [pmul, shift_four]
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  exact (pmul_coef _ _ _ _ hps hj).eqTrans
-    ((conv_pmul_assoc _ _ _ _ _ hps hj).eqTrans (pmul_coef _ _ _ _ hps hj).eqSymm)
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
+  exact (pmul_coef _ _ _ _ hps Prf.hyp0).eqTrans ((conv_pmul_assoc _ _ _ _ _ hps Prf.hyp0).eqTrans (pmul_coef _ _ _ _ hps Prf.hyp0).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -62,24 +62,19 @@ theorem Pq_scaled_upper {D A : PTm n} (hA1 : Γ ⊢[PRAAx] le one A) :
 
 /-- A stage bound from `Y` holds from every `Y' ≥ Y`. -/
 theorem stage_mono {x Y Y' D A K L : PTm n} (hY : Γ ⊢[PRAAx] le Y Y') (h : Γ ⊢[PRAAx] Stage x Y D A K L) :
-    Γ ⊢[PRAAx] Stage x Y' D A K L := by
-  have hY' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift Y) (Syn.shift Y') := by simpa [Fm.shift, Syn.shift] using hY.shift
-  refine .allI (.impI (.impI ?_))
-  exact Prf.impE (Prf.impE h.allOpen.wk.wk (.hyp (by simp))) (le_trans hY'.wk.wk Prf.hyp0)
+    Γ ⊢[PRAAx] Stage x Y' D A K L :=
+  .allI (.impI (.impI (Prf.impE (Prf.impE h.allOpen.wk.wk (.hyp (by simp)))
+    (le_trans (by simpa [Fm.shift, Syn.shift] using hY.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk.wk Prf.hyp0))))
 
 /-- `u_x ≥ 1` for `x ≥ 2` once `F ≥ 4K + 2`. -/
 theorem ux_pos {x K F : PTm n} (hK : Γ ⊢[PRAAx] le one K) (h2 : Γ ⊢[PRAAx] le two x)
     (hF : Γ ⊢[PRAAx] le (num 4 * K + two) F) : Γ ⊢[PRAAx] le one (U x K F) := by
-  have p := S_pow2_lower F one hK
   have hKT : Γ ⊢[PRAAx] le K (K * pw two one) := by
-    have q := le_scale K (one_le_pw' (le_succ_self (Γ := Γ) one) one)
-    ipra_le sl q
-  have e := natEq (eq_add_of_le (S_mono F hKT))
-  have e2 := natEq (pw_one (Γ := Γ) (two : PTm n))
+    ipra_le sl (le_scale K (one_le_pw' (le_succ_self (Γ := Γ) one) one))
   have hu2 : Γ ⊢[PRAAx] le (two * one) (two * U (pw two one) K F) := by
-    ipra_le sl p + sl hF with 2 * e + 2 * 𝔞 K * e2
-  have h2' : Γ ⊢[PRAAx] le (pw two one) x := le_congr (pw_one two).eqSymm (.eqRefl _) h2
-  exact le_trans (mul_le_cancel (d' := one) hu2) (u_mono K F h2')
+    ipra_le sl (S_pow2_lower F one hK) + sl hF with
+      2 * natEq (eq_add_of_le (S_mono F hKT)) + 2 * 𝔞 K * natEq (pw_one (Γ := Γ) (two : PTm n))
+  exact le_trans (mul_le_cancel (d' := one) hu2) (u_mono K F (le_congr (pw_one two).eqSymm (.eqRefl _) h2))
 
 /-! ## The step at `x` -/
 
@@ -96,63 +91,39 @@ theorem step_at {x s0 D A K L : PTm n} (h2x : Γ ⊢[PRAAx] le two x) (hs0 : Γ 
     (hB1 : Γ ⊢[PRAAx] le one (BP x s0 (Pq D A))) (hst : Γ ⊢[PRAAx] Stage x (pw two s0) D A K L) :
     Γ ⊢[PRAAx] le (D * absd (Psi wt x (pairT K (fact L))) (fact L * x) + num 3 * (fact L * x)) (A * (fact L * x)) := by
   have sp := params_spec hs0 (one_le_Pq D A) hl
-  have hms := Prf.andE₁ sp
-  have hμ := Prf.andE₁ (Prf.andE₁ (Prf.andE₂ sp))
-  have hμu := Prf.andE₂ (Prf.andE₁ (Prf.andE₂ sp))
-  have hT1 := Prf.andE₁ (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ sp)))
-  have hsσ := Prf.andE₂ (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ sp)))
-  have hsP := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sp)))
-  have esp := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sp)))
+  have hms := sp.andE₁; have hsσ := sp.andE₂.andE₂.andE₁.andE₂; have esp := sp.andE₂.andE₂.andE₂.andE₂
   have br := clog_bracket h2x
-  have hlt := Prf.andE₁ br
-  have hle := Prf.andE₂ br
   have h12 : Γ ⊢[PRAAx] le one two := le_succ_self one
   have p2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := pos_of_one_le h12
-  -- the chain end `E = 2^μ (2^{2h})^B = 2^{μ + PB}`
-  have eE : Γ ⊢[PRAAx] pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A)) ≐
-      pw two (muP x + Pq D A * BP x s0 (Pq D A)) :=
-    (congrMul (.eqRefl _) (pw_mul two _ _)).eqTrans (pw_add two _ _).eqSymm
   have eEY : Γ ⊢[PRAAx] pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A)) * pw two (sgP x s0 (Pq D A)) ≐
       pw two (ell x) :=
-    (congrMul eE (.eqRefl _)).eqTrans ((pw_add two _ _).eqSymm.eqTrans (congrAp2 powF esp (.eqRefl _)))
+    (congrMul ((congrMul (.eqRefl _) (pw_mul two _ _)).eqTrans (pw_add two _ _).eqSymm) (.eqRefl _)).eqTrans
+      ((pw_add two _ _).eqSymm.eqTrans (congrAp2 powF esp (.eqRefl _)))
   have eEY1 : Γ ⊢[PRAAx] pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A)) *
       pw two (succ (sgP x s0 (Pq D A))) ≐ pw two (succ (ell x)) := by
-    have a := natEq (pw_succ (Γ := Γ) two (sgP x s0 (Pq D A)))
-    have b := natEq (pw_succ (Γ := Γ) two (ell x))
-    ipra_lc 𝔞 (pw two (muP x)) * 𝔞 (pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) * a - b + 2 * natEq eEY
-  have hE1 : Γ ⊢[PRAAx] le one (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) :=
-    one_le_mul (one_le_pw' h12 _) (one_le_pw' (one_le_pw' h12 _) _)
-  have pE := pos_of_one_le hE1
-  have hσ1 : Γ ⊢[PRAAx] le one (pw two (sgP x s0 (Pq D A))) := one_le_pw' h12 _
+    ipra_lc 𝔞 (pw two (muP x)) * 𝔞 (pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) * natEq (pw_succ (Γ := Γ) two (sgP x s0 (Pq D A))) -
+      natEq (pw_succ (Γ := Γ) two (ell x)) + 2 * natEq eEY
+  have pE := pos_of_one_le (one_le_mul (one_le_pw' h12 (muP x)) (one_le_pw' (one_le_pw' h12 (hq D A + hq D A)) (BP x s0 (Pq D A))))
+  have hlx := le_of_lt br.andE₁
   have hEl : Γ ⊢[PRAAx] le (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) (pw two (ell x)) := by
-    have q := le_scale (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) hσ1
-    have c := natEq eEY
-    ipra_le sl q with c
-  have hlx := le_of_lt hlt
-  have hEx := le_trans hEl hlx
+    ipra_le sl (le_scale (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) (one_le_pw' h12 (sgP x s0 (Pq D A)))) with natEq eEY
   have hZl : Γ ⊢[PRAAx] le (pw two s0 * (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A)))) x := by
-    have q := le_scale (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) (pw_le_exp p2 hsσ)
-    have c := natEq eEY
-    ipra_le sl q + sl hlx with c
+    ipra_le sl (le_scale (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))) (pw_le_exp p2 hsσ)) + sl hlx with natEq eEY
   have hμl : Γ ⊢[PRAAx] le (muP x) (ell x) := by
-    have c := natEq esp
-    ipra_le (4 * 𝔞 (quo (num 24 * D) A) + 10) * 𝔞 (BP x s0 (Pq D A)) + 𝔞 (sgP x s0 (Pq D A)) with c
-  have hμx := le_trans (pw_le_exp p2 hμl) hlx
-  have hcl : Γ ⊢[PRAAx] clog x ≐ succ (ell x) := pos_of_one_le (clog_pos h2x)
-  have hTc : Γ ⊢[PRAAx] le (clog x) (two * muP x + two) := le_congr hcl.eqSymm (.eqRefl _) hT1
-  have hμ1 := le_trans hs0 hms
-  have hC := decc_bound (D := D) (A := A) hμ hμu hTc hsP hAP hB hB1 hZ hA1 hμ1
+    ipra_le (4 * 𝔞 (quo (num 24 * D) A) + 10) * 𝔞 (BP x s0 (Pq D A)) + 𝔞 (sgP x s0 (Pq D A)) with natEq esp
   have h2Kμ : Γ ⊢[PRAAx] le (two * (K * pw two (muP x))) (fact L) := by
-    have q := le_scale (two * K) hμx
-    ipra_le sl q + sl h2K
-  refine one_step_decrement (M := pred (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))))
+    ipra_le sl (le_scale (two * K) (le_trans (pw_le_exp p2 hμl) hlx)) + sl h2K
+  exact one_step_decrement (M := pred (pw two (muP x) * pw (pw two (hq D A + hq D A)) (BP x s0 (Pq D A))))
     (Y := pw two (sgP x s0 (Pq D A))) (h := hq D A) (H0 := H0q D A) (T := clog x) (s := sgP x s0 (Pq D A))
-    (Z := pw two s0) (le_trans h12 h2x) hK hx4 hL4 hP hKx (le_congr pE (.eqRefl _) hEx)
+    (Z := pw two s0) (le_trans h12 h2x) hK hx4 hL4 hP hKx (le_congr pE (.eqRefl _) (le_trans hEl hlx))
     (le_congr (congrMul pE (.eqRefl _)) (.eqRefl _) (le_congr eEY.eqSymm (.eqRefl _) hlx))
     (stage_mono (pw_le_exp p2 hsσ) hst) (le_congr (.eqRefl _) pE (le_refl _)) hxL hxK hNN hA1 hA4
-    (h0_spec hA1 hA4) (le_refl _) hF ?_ (le_congr (.eqRefl _) (congrMul pE (.eqRefl _)) (le_congr (.eqRefl _) eEY1.eqSymm hle))
-    (le_congr (congrMul (.eqRefl _) pE) (.eqRefl _) hZl) (pw_le_exp p2 hms) h2Kμ hC (one_le_pw' h12 s0) hD1
-    (ux_pos hK h2x hF4)
-  exact Prf.andE₁ (clog_spec x)
+    (h0_spec hA1 hA4) (le_refl _) hF (Prf.andE₁ (clog_spec x))
+    (le_congr (.eqRefl _) (congrMul pE (.eqRefl _)) (le_congr (.eqRefl _) eEY1.eqSymm br.andE₂))
+    (le_congr (congrMul (.eqRefl _) pE) (.eqRefl _) hZl) (pw_le_exp p2 hms) h2Kμ
+    (decc_bound (D := D) (A := A) sp.andE₂.andE₁.andE₁ sp.andE₂.andE₁.andE₂
+      (le_congr (pos_of_one_le (clog_pos h2x)).eqSymm (.eqRefl _) sp.andE₂.andE₂.andE₁.andE₁)
+      sp.andE₂.andE₂.andE₂.andE₁ hAP hB hB1 hZ hA1 (le_trans hs0 hms))
+    (one_le_pw' h12 s0) hD1 (ux_pos hK h2x hF4)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.StepAt

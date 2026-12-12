@@ -56,42 +56,26 @@ theorem shf_fullWord (p d D : PTm k) :
 
 theorem shift_two_le {p : PTm k} (h : Γ ⊢[PRAAx] le (num 2) p) :
     Γ.map Fm.shift ⊢[PRAAx] le (num 2) (Syn.shift p) := by
-  have h' := Order.shift_le h
-  rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h'
+  have h' := Order.shift_le h; rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h'
 
 theorem shift_lt_pw {D p d : PTm k} (h : Γ ⊢[PRAAx] lt D (pw p d)) :
     Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift D) (pw (Syn.shift p) (Syn.shift d)) := by
-  have h' := Order.shift_lt h
-  rwa [shf_pw] at h'
+  have h' := Order.shift_lt h; rwa [shf_pw] at h'
 
 theorem remAt_congr {p p' d d' K K' D D' A A' u u' : PTm k} (hp : Γ ⊢[PRAAx] p ≐ p')
     (hd : Γ ⊢[PRAAx] d ≐ d') (hK : Γ ⊢[PRAAx] K ≐ K') (hD : Γ ⊢[PRAAx] D ≐ D') (hA : Γ ⊢[PRAAx] A ≐ A')
     (hu : Γ ⊢[PRAAx] u ≐ u') :
-    Γ ⊢[PRAAx] remAt p d K D A u ≐ remAt p' d' K' D' A' u' := by
-  refine congrApp divF (fun i => ?_)
-  refine Fin.cases ?_ (fun i => ?_) i
-  · exact hu
-  · rcases casesFive i with h | h | h | h | h <;> subst i
-    · exact hp
-    · exact hd
-    · exact hK
-    · exact hD
-    · exact hA
+    Γ ⊢[PRAAx] remAt p d K D A u ≐ remAt p' d' K' D' A' u' :=
+  congrApp divF (Fin.cases hu fun i => by rcases casesFive i with h | h | h | h | h <;> subst i <;> assumption)
 
 theorem monic_congr {p d D i i' : PTm k} (h : Γ ⊢[PRAAx] i ≐ i') :
-    Γ ⊢[PRAAx] app PacketPolynomial.monicAt (four p d D i) ≐ app PacketPolynomial.monicAt (four p d D i') := by
-  refine congrApp _ (fun l => ?_)
-  rcases casesFour l with h' | h' | h' | h' <;> subst l
-  · exact .eqRefl _
-  · exact .eqRefl _
-  · exact .eqRefl _
-  · exact h
+    Γ ⊢[PRAAx] app PacketPolynomial.monicAt (four p d D i) ≐ app PacketPolynomial.monicAt (four p d D i') :=
+  congrApp _ (fun l => by rcases casesFour l with h' | h' | h' | h' <;> subst l <;> first | exact h | exact .eqRefl _)
 
 /-- `K ∸ (K ∸ (s + 1) + 1) = s` for `s < K`: the reflected index. -/
 theorem monus_reflect {K s : PTm k} (h : Γ ⊢[PRAAx] lt s K) :
-    Γ ⊢[PRAAx] monus K (succ (monus K (succ s))) ≐ s := by
-  have e := eq_add_of_le h
-  exact Common.monus_of_eq (by ipra_lc natEq e)
+    Γ ⊢[PRAAx] monus K (succ (monus K (succ s))) ≐ s :=
+  Common.monus_of_eq (by ipra_lc natEq (eq_add_of_le h))
 
 /-- Every coefficient of the full word `D + p^d` is the packet's `monicAt`. -/
 theorem full_coef {p d D : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx] lt D (pw p d)) (i : PTm k) :
@@ -116,12 +100,8 @@ theorem qdB_at (p d K D A j s : PTm k) :
   simp only [inst2, qdB, g6p, g6d, g6K, g6D, g6A, subst_remAt, coef, rem, quo, pw, PTm.subst_add,
     PTm.subst_monus, subst_ap2, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hp := pack6_p (Γ := Γ) p d K D A j
-  have hd := pack6_d (Γ := Γ) p d K D A j
-  have hK := pack6_K (Γ := Γ) p d K D A j
-  have hD := pack6_D (Γ := Γ) p d K D A j
-  have hA := pack6_A (Γ := Γ) p d K D A j
-  exact coef_congr hp (remAt_congr hp hd hK hD hA (congrMonus hK (.eqRefl _))) (congrAdd (.eqRefl _) hd)
+  have hp := pack6_p (Γ := Γ) p d K D A j; have hd := pack6_d (Γ := Γ) p d K D A j; have hK := pack6_K (Γ := Γ) p d K D A j
+  exact coef_congr hp (remAt_congr hp hd hK (pack6_D _ _ _ _ _ _) (pack6_A _ _ _ _ _ _) (congrMonus hK (.eqRefl _))) (congrAdd (.eqRefl _) hd)
 
 /-- The quotient word `Q = Σ_{s<K} c_{K−1−s} p^s`. -/
 def divQuot (p d K D A : PTm k) : PTm k :=
@@ -157,29 +137,24 @@ theorem cutB_term (p a b j i : PTm k) :
   simp only [inst2, cutB, leBit, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2, subst_fstT,
     subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hp := pack4_p (Γ := Γ) p a b j
-  have ha := pack4_a (Γ := Γ) p a b j
-  have hb := pack4_b (Γ := Γ) p a b j
-  have hj := pack4_j (Γ := Γ) p a b j
-  exact congrMul
-    (congrMul (coef_congr hp ha (.eqRefl _)) (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hj)))
-    (coef_congr hp hb (congrMonus hj (.eqRefl _)))
+  have hp := pack4_p (Γ := Γ) p a b j; have hj := pack4_j (Γ := Γ) p a b j
+  exact congrMul (congrMul (coef_congr hp (pack4_a _ _ _ _) (.eqRefl _)) (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hj)))
+    (coef_congr hp (pack4_b _ _ _ _) (congrMonus hj (.eqRefl _)))
 
 /-- The convolution is the cut sum: below the bound `[i ≤ j] = 1`. -/
 theorem conv_cut (p a b j : PTm k) :
     Γ ⊢[PRAAx] conv p a b j ≐ ap2 (sumF cutB) (succ j) (pack4 p a b j) := by
   refine sum_congr_bounded convB cutB _ _ (succ j) (.allI ?_)
   simp only [pack4, shift_pairT, shift_succ'']
-  refine .impI ?_
-  refine (conv_term _ _ _ _ _).eqTrans (.eqTrans ?_ (cutB_term _ _ _ _ _).eqSymm)
-  exact congrMul ((Common.mul_one_right _).eqSymm.eqTrans
-    (congrMul (.eqRefl _) (leBit_of_le (Order.le_of_lt_succ Prf.hyp0)).eqSymm)) (.eqRefl _)
+  exact .impI ((conv_term _ _ _ _ _).eqTrans ((congrMul ((Common.mul_one_right _).eqSymm.eqTrans
+    (congrMul (.eqRefl _) (leBit_of_le (Order.le_of_lt_succ Prf.hyp0)).eqSymm)) (.eqRefl _)).eqTrans
+    (cutB_term _ _ _ _ _).eqSymm))
 
 theorem cut_tail (p a b j t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (offB cutB) t (pairT (succ j) (pack4 p a b j)) ≐ zero := by
-  refine (inst2_offB_pair cutB _ _ _).eqTrans ((cutB_term _ _ _ _ _).eqTrans ?_)
-  refine (congrMul (congrMul (.eqRefl _) (leBit_of_lt (le_add_right (succ j) t))) (.eqRefl _)).eqTrans ?_
-  exact (congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _)
+    Γ ⊢[PRAAx] inst2 (offB cutB) t (pairT (succ j) (pack4 p a b j)) ≐ zero :=
+  (inst2_offB_pair cutB _ _ _).eqTrans ((cutB_term _ _ _ _ _).eqTrans
+    ((congrMul (congrMul (.eqRefl _) (leBit_of_lt (le_add_right (succ j) t))) (.eqRefl _)).eqTrans
+      ((congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _))))
 
 /-- Past the diagonal the cut sum gains nothing. -/
 theorem cut_ext (p a b j K : PTm k) :
@@ -192,14 +167,11 @@ theorem cut_ext (p a b j K : PTm k) :
 theorem cut_low {p a b j K : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p K))
     (M : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF cutB) (K + M) (pack4 p a b j) ≐ ap2 (sumF cutB) K (pack4 p a b j) := by
-  have hps := Order.shift_one_le hp
-  have has := shift_lt_pw ha
   refine sum_cut_add cutB K M _ (.allI ?_)
   simp only [pack4, shift_pairT]
-  refine (cutB_term _ _ _ _ _).eqTrans ?_
-  have hz := coef_high_zero hps has (le_add_right (Syn.shift K) (var 0))
-  exact (congrMul (congrMul hz (.eqRefl _)) (.eqRefl _)).eqTrans
-    ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))
+  exact (cutB_term _ _ _ _ _).eqTrans
+    ((congrMul (congrMul (coef_high_zero (Order.shift_one_le hp) (shift_lt_pw ha) (le_add_right (Syn.shift K) (var 0))) (.eqRefl _)) (.eqRefl _)).eqTrans
+      ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _)))
 
 /-! ## The subtractions are the product `Q · D̃` -/
 
@@ -208,31 +180,24 @@ theorem sub_term (p d K D A j : PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : 
     {s : PTm k} (hs : Γ ⊢[PRAAx] lt s K) :
     Γ ⊢[PRAAx] inst2 (rflBody subB) s (pairT K (pack6 p d K D A j)) ≐
       inst2 cutB s (pack4 p (divQuot p d K D A) (fullWord p d D) j) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have r := monus_reflect hs
   rw [inst2_rflBody]
-  refine (congrInst2 subB (congrMonus (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-    ((subB_term _ _ _ _ _ _ _).eqTrans ?_)
-  refine .eqTrans ?_ (cutB_term _ _ _ _ _).eqSymm
-  refine congrMul (congrMul ?_ (congrMonus (.eqRefl _) (congrMonus r (.eqRefl _)))) ?_
-  · exact (coef_congr (.eqRefl _) (.eqRefl _) (congrAdd r (.eqRefl _))).eqTrans (quot_coef p d K D A hp hs).eqSymm
-  · exact (monic_congr (congrMonus (.eqRefl _) r)).eqTrans (full_coef hp2 hD _).eqSymm
+  exact (congrInst2 subB (congrMonus (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ((subB_term _ _ _ _ _ _ _).eqTrans
+    ((congrMul (congrMul ((coef_congr (.eqRefl _) (.eqRefl _) (congrAdd r (.eqRefl _))).eqTrans (quot_coef p d K D A (le_trans le_one_two hp2) hs).eqSymm)
+        (congrMonus (.eqRefl _) (congrMonus r (.eqRefl _))))
+      ((monic_congr (congrMonus (.eqRefl _) r)).eqTrans (full_coef hp2 hD _).eqSymm)).eqTrans (cutB_term _ _ _ _ _).eqSymm))
 
 /-- `S_K(j) = conv(Q, D̃, j)`. -/
 theorem sub_eq_conv (p d K D A : PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
     (j : PTm k) :
     Γ ⊢[PRAAx] subAt p d K D A j K ≐ conv p (divQuot p d K D A) (fullWord p d D) j := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hp2s := shift_two_le hp2
-  have hDs := shift_lt_pw hD
-  refine (sum_reflect subB K (pack6 p d K D A j)).eqTrans ?_
-  refine (sum_congr_bounded (rflBody subB) cutB _ (pack4 p (divQuot p d K D A) (fullWord p d D) j) K
-    (.allI (.impI ?_))).eqTrans ?_
-  · simp only [pack4, pack6, shift_pairT, shf_divQuot, shf_fullWord]
-    exact sub_term _ _ _ _ _ _ hp2s.wk hDs.wk Prf.hyp0
-  refine (cut_low hp (quot_lt p d K D A hp) (succ j)).eqSymm.eqTrans ?_
-  refine (congrAp2 (sumF cutB) (add_comm _ _) (.eqRefl _)).eqTrans ?_
-  exact (cut_ext _ _ _ _ _).eqTrans (conv_cut _ _ _ _).eqSymm
+  refine (sum_reflect subB K (pack6 p d K D A j)).eqTrans
+    ((sum_congr_bounded (rflBody subB) cutB _ (pack4 p (divQuot p d K D A) (fullWord p d D) j) K (.allI (.impI ?_))).eqTrans
+      ((cut_low hp (quot_lt p d K D A hp) (succ j)).eqSymm.eqTrans
+        ((congrAp2 (sumF cutB) (add_comm _ _) (.eqRefl _)).eqTrans ((cut_ext _ _ _ _ _).eqTrans (conv_cut _ _ _ _).eqSymm))))
+  simp only [pack4, pack6, shift_pairT, shf_divQuot, shf_fullWord]
+  exact sub_term _ _ _ _ _ _ (shift_two_le hp2).wk (shift_lt_pw hD).wk Prf.hyp0
 
 /-! ## The division theorem -/
 
@@ -243,21 +208,18 @@ theorem div_coef (p d K D A : PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ
       (pmul p (d + K) (divQuot p d K D A) (fullWord p d D))) j ≐ coef p A j := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hM := Common.pos_of_one_le hp
-  refine (padd_coef _ _ _ _ hp hj).eqTrans ?_
-  refine (rem_add_congr hM (.eqRefl _)
-    ((congrAp2 remF (pmul_coef _ _ _ _ hp hj) (.eqRefl _)).eqTrans (rem_rem' _ hM))).eqTrans ?_
-  refine (congrAp2 remF (congrAdd (.eqRefl _) (sub_eq_conv p d K D A hp2 hD j).eqSymm) (.eqRefl _)).eqTrans ?_
-  exact div_congr p d K D A hp (le_refl K) hj
+  exact (padd_coef _ _ _ _ hp hj).eqTrans
+    ((rem_add_congr hM (.eqRefl _) ((congrAp2 remF (pmul_coef _ _ _ _ hp hj) (.eqRefl _)).eqTrans (rem_rem' _ hM))).eqTrans
+      ((congrAp2 remF (congrAdd (.eqRefl _) (sub_eq_conv p d K D A hp2 hD j).eqSymm) (.eqRefl _)).eqTrans
+        (div_congr p d K D A hp (le_refl K) hj)))
 
 /-- Long division by a monic divisor: `A = R_K + Q · D̃` for a dividend `A < p^{d+K}`. -/
 theorem long_division (p d K D A : PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
     (hA : Γ ⊢[PRAAx] lt A (pw p (d + K))) :
     Γ ⊢[PRAAx] padd p (d + K) (remAt p d K D A K) (pmul p (d + K) (divQuot p d K D A) (fullWord p d D)) ≐ A := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hp2s := shift_two_le hp2
-  have hDs := shift_lt_pw hD
   refine word_ext hp (padd_lt _ _ _ _ hp) hA ?_
   simp only [padd, pmul, shift_four, shf_add, shf_remAt, shf_divQuot, shf_fullWord]
-  exact div_coef _ _ _ _ _ hp2s.wk hDs.wk Prf.hyp0
+  exact div_coef _ _ _ _ _ (shift_two_le hp2).wk (shift_lt_pw hD).wk Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
