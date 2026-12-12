@@ -69,18 +69,24 @@ private theorem compact_sample_bound (p q N c e H : PTm n) (a b i : ZT n)
   exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
     (by unfold sampleCap; ipra_le!) cap
 
-theorem initial_moment (back : Bool) (N B j : PTm n) (b : ZT n)
-    (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] lt j (num 8)) :
+theorem initial_moment_le (back : Bool) (N B j : PTm n) (b : ZT n)
+    (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] le j (num 8)) :
     let f := frequency back N j b
     Γ ⊢[PRAAx] le (sampleCap*(f*f)*unit (num 3*j)) (uniformMoment B*one) := by
   intro f
   let F := maxFrequency B (num 8)
-  have z : Γ ⊢[PRAAx] le f F := frequency_le back N B j (num 8) b hN hB (le_of_lt hj)
+  have z : Γ ⊢[PRAAx] le f F := frequency_le back N B j (num 8) b hN hB hj
   have j' : Γ ⊢[PRAAx] le (num 3*j) (num 24) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (num 3) (le_of_lt hj))
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (num 3) hj)
   have cost : Γ ⊢[PRAAx] le (sampleCap*(f*f)*unit (num 3*j)) (initialMoment B) :=
     Common.mul_le_mul (mul_le_mul_left _ (Common.mul_le_mul z z)) (unit_monotone j')
   exact le_trans cost (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (le_add_right _ _))
+
+theorem initial_moment (back : Bool) (N B j : PTm n) (b : ZT n)
+    (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] lt j (num 8)) :
+    let f := frequency back N j b
+    Γ ⊢[PRAAx] le (sampleCap*(f*f)*unit (num 3*j)) (uniformMoment B*one) :=
+  initial_moment_le back N B j b hN hB (le_of_lt hj)
 
 theorem trailing_moment (back : Bool) (N B j : PTm n) (b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] le (num 8) j) :
