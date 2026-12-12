@@ -1080,6 +1080,63 @@ gives the second product identity for $F$. The
 combines both constructions. The moment input is on $F$ itself,
 before applying $Q$ or selecting the rows.
 
+### Testing one class at a time
+
+The [unfolding calculation](../../grh/Lean/grh/src/New/Spanning/Unfolding/Moments.lean)
+suggests evaluating the tables in the inverse orientation.
+Store $\widehat R_j,\widehat S_j$ at the same addresses and take
+their adjoints on readout. It suffices to check
+
+$$
+\widehat R_{m(i,g)}=H_{g^{-1}}V_i^*,\qquad
+\widehat S_{m(i,g)}=U_g^*V_i^* .
+$$
+
+[Unitarity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselInverseAction.lean)
+gives $D_{g^{-1}}^*=D_g$. The [rectangular calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAmplitudeInverse.lean)
+therefore gives $H_{g^{-1}}^*=H_g$ for the same $Z$.
+[Taking adjoints](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReverseAction.lean)
+recovers the two left multiplication laws without having to
+invert the product addresses. Since $d$ is real, the [sum of squares](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAdjointMoment.lean)
+of the entries of $\widehat R_j-d\widehat S_j$ is unchanged
+on taking adjoints. This applies before projection and selection.
+
+Write $d=T\ell$ with $T$ classes of width $\ell$. If column $j$
+of a matrix $B$ vanishes outside class $c$, the [short product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselColumnProduct.lean)
+is
+
+$$
+(AB)_{ij}=\sum_{k<\ell} A_{i,c\ell+k} B_{c\ell+k,j}.
+$$
+
+Use this once for $V_i^*V_i$ with the class selected for each
+column of $V_i$. Use it twice more for the two products above,
+sharing the chosen class of each column of $V_i^*$. The
+[class test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselClassAction.lean)
+requires support in the chosen blocks and equality of these three
+short sums to the corresponding entries. The class selectors need
+no separate permutation proof.
+
+### Allowing cancellation on the diagonal
+
+Write $U'_g$ for the normalized matrix used by the trace test.
+The [weighted comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselWeightedDiagonal.lean)
+asks for just one inequality per coordinate $j<d$,
+
+$$
+\left|K\sum_g w_g\big((U'_g)_{jj}-(U_g)_{jj}\big)\right|
+\le \frac{2G}{dW},\qquad W=1+2dG.
+$$
+
+This allows discrepancies at different $g$ to cancel. Off the
+diagonal the weighted combinations agree exactly. Passing to
+the [Hermitian model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselWeightedModel.lean)
+still bounds each entry of $(B-C)/32$ by $1/d$ in norm, so
+the same squared error budget of one applies. The theorem
+[`Bessel.prime_weighted`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeWeighted.lean)
+combines this bound with the class test, moment estimate and
+projection calculation. It gives both conclusions at one prime.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -1091,10 +1148,9 @@ before applying $Q$ or selecting the rows.
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
 * Choose the off-diagonal entries and relate the normalized
-  matrices to the actual projected columns. Prove the original
-  diagonal identity and the scale-32 Gram comparison at both primes.
-  Supply the actual unitary representation and frame, the allowed
-  blocks and the selected addresses with a left inverse. Verify the
-  two multiplication laws and establish the original moment estimate.
+  matrices to the actual projected columns. At each prime, supply
+  the unitary representation and frame, the allowed blocks and the
+  selected addresses with a left inverse. Verify the class tests,
+  bound the weighted diagonal and prove the original moment estimate.
 
 The unprojected Gram and second-moment bounds also remain open.
