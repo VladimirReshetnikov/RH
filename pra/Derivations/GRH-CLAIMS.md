@@ -5164,6 +5164,26 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 The table describes the determinant approach to obtaining them.
 
+For the route using a corrected norm, start with
+[`TerminalCorrectedComparison.scalar`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedComparison.lean).
+The cofinal guard supplies the source and cutoff hypotheses.
+At each input the missing proof of `checks` has three parts.
+
+1. Choose a positive logarithm scale.
+2. Verify [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+   for the actual translation matrices. These tests include the
+   character estimates at both primes, the Gram error, the energy
+   lost under projection and the second moment.
+3. At the rank and target computed from those columns, verify
+   [`TerminalCorrectedHeight.Data.checks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedHeight.lean).
+   Supply one nonzero rational number with an upper bound at infinity
+   and the signed valuation bounds at finite primes. Prove the source
+   bounds and show that the gains cover the losses and correction costs.
+
+The valuation, residue and column criteria below give alternative
+ways of reaching the same scalar estimate. One successful route for
+each input suffices.
+
 | What remains to be proved | Progress on that step |
 |---|---|
 | Build the finite translation matrices, the projections at both level primes, and the retained rows. Verify their dimensions, action laws, orthogonality and compatibility. | [The action on the retained rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadInducedAction.lean) can be computed from these data. |
