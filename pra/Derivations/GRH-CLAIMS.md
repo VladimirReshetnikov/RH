@@ -5828,9 +5828,11 @@ determinant argument.
   uses the [computed list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelCriterion.lean),
   the [tuple count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTupleBound.lean)
   and the [totient bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTotient.lean).
-  The primitive polynomial count, retained dimension, choice of
-  seeds, numerical thresholds and split and rescaling of the
-  original reduction remain open.
+  [Field evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLevel.lean) gives the
+  primitive count once the field, generator and descent data are
+  supplied. The connection to primitive types, retained dimension,
+  choice of seeds, numerical thresholds and split and rescaling of
+  the original reduction remain open.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5884,8 +5886,12 @@ determinant argument.
   supplies both prime-square scales and the determinant of the
   complement. The [discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFamilyDiscriminant.lean)
   can be computed from the integral block given its determinant sign.
-  Construct the integral block and basis tables, prove that sign and
-  the metric bounds, and give a good prime, maps, local agreements,
+  The [Gram construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricDimension.lean)
+  obtains that sign and the dual frames from a common integral
+  Gram presentation. One [sum of diagonal numerators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricCost.lean)
+  suffices for both metric bounds under the basis conditions.
+  Construct the integral block and basis tables, bound these sums
+  across the ranks, and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
@@ -5937,9 +5943,12 @@ determinant argument.
   the [shift calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftRows.lean)
   combines denominators `M, P, P²` and applies the signed trace to
   get denominator `M P³`. The [matrix calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
-  reads both coordinates in the basis `1, (1+G)/2`. We still need
-  those integral rows for the actual representatives, the torsion
-  values, the embedding bounds and a common generator.
+  reads both coordinates in the basis `1, (1+G)/2`. The
+  [coordinate recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumIntegralCoordinateRows.lean)
+  combines integral quadratic traces with integrality after
+  scaling by `P^f`, using coprimality with the quadratic parameter.
+  We still need those tests for the actual representatives, the
+  torsion values, the embedding bounds and a common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -5984,6 +5993,13 @@ determinant argument.
   `M^(3 f t N²)`, the sampling precision and the condition
   `binaryLength(M) · 3 f t N² ≤ x^60`. The actual sum, approximation,
   precision, responses and size comparisons remain to be proved.
+  For the response estimate, the [lift recursion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftIteration.lean)
+  uses successive response matrices. The [energy bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMass.lean)
+  charges for approximation, summation over tuples and restriction.
+  The [branching allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
+  follows from the class bound `c^(4 f r²) G^(2 f r²)` and two
+  binary length estimates. The actual matrices, growth, sampling
+  errors and arithmetic class estimates are required inputs.
 * **Finite primes.** [The Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean)
   recovers sorted valuations from local partial product data aligned
   with the final polynomial. A separate [local basis test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalConjugation.lean)
