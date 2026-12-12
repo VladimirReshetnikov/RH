@@ -3634,7 +3634,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalIndexOrbitGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitGrid.lean) | The two companion orbit sums exchange by finite Fubini and symmetric shifts. |
 | [`GRH/Completion/TerminalIndexCommutation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCommutation.lean) | `TerminalIndexSplit.commute` shows that monic quotient actions commute, without irreducibility or separability. |
 | [`GRH/Completion/TerminalIndexRemainderCode`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexRemainderCode.lean) | `TerminalIndexCode.product` recovers equality of product-remainder codes by sequence extensionality. |
-| [`GRH/Completion/TerminalIndexProductIdentity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexProductIdentity.lean) | `TerminalIndexCode.equal_products` recovers exact product identities from equal actions. `swap` gives commutativity. |
+| [`GRH/Completion/TerminalIndexProductIdentity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexProductIdentity.lean) | `TerminalIndexSplit.equal_products` recovers exact product identities from equal actions. `swap` gives commutativity. |
 | [`GRH/Completion/TerminalIndexCancel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCancel.lean) | `TerminalIndexSplit.undo` cancels a regular determinant using the solver's first column in the monic quotient. |
 | [`GRH/Completion/TerminalIndexForward`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexForward.lean) | `TerminalIndexSplit.reverse_pair` recovers the reverse product identities from a forward change and two regular actions. |
 | [`GRH/Completion/TerminalIndexFactorRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFactorRank.lean) | `TerminalIndexSplit.all_regular` derives regularity of both factors and the original action from regularity of the changed action. |
@@ -6043,6 +6043,11 @@ to this formalization (part numbers refer to the artifact bundles):
 
 The first target is the closed judgment `Prf PRAAx [] RiemannIPRA.RH` at modulus one.
 **The reduction is checked. The two scalar inequalities remain open.**
+
+The [comparison with the OpenAI proof](RH-PRIME-BANDS.md) describes
+an alternative starting at the finite root cut. The Gaussian rate and
+prime separation lemmas are checked. The prime excess and tensor
+comparison required for that route remain open.
 
 Start with [`OrdinaryInvolutionBounded.rh_of_scalar11`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean).
 Write `N = t + 100`. For each of `y = N` and `y = 2N`, the theorem takes a term `M` and
