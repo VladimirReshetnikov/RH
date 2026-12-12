@@ -21,7 +21,8 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SpreadGramEntries (Coordinates)
 open SpreadGramOrbit (moment)
-open SpreadProjectorGram (Projector numerator)
+open SpreadProjectorGram (numerator)
+open SpreadStackProjector (coefficients)
 open SpreadRestrictedTranslate (restricted input)
 open SpreadGreedyStack (rankBody score)
 open SpreadRamifiedOrbit (count)
@@ -30,9 +31,7 @@ open TerminalOriginalPrimeExponent (SourceData)
 open TerminalOrbitComparison (Columns)
 
 structure Stack where
-  projector : Projector
   coordinates : Coordinates
-  denominator : PTm 2
   entry : PTm 3
   reference : PTm 2
   perm : PTm 2
@@ -49,7 +48,7 @@ def Stack.columns (a : Stack) : Columns :=
   let d := count a.blocks (succ a.interior) a.factors
   let y := input a.lastGroup a.dimension a.blocks a.interior a.factors a.parameter
   let T := restricted a.entry
-  ⟨score T,rankBody T,numerator a.projector a.coordinates a.denominator,
+  ⟨score T,rankBody T,numerator (coefficients T) a.coordinates (SpreadStackProjector.scale T),
     a.dimension,a.blocks,a.interior,a.factors,a.scale,moment a.reference d y,y⟩
 
 structure Norm where
@@ -79,8 +78,8 @@ def data := w.ceiling (selected S t M a.columns) (target S t M a.columns zero ze
 def checks (W : PTm 1) :=
   let z := data S t M a w
   le one M ⋏
-    SpreadProjectorOrbit.checks S cutoffCoordinate t M a.projector a.coordinates a.denominator
-      a.entry a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
+    SpreadProjectorOrbit.checks S cutoffCoordinate t M a.coordinates a.entry
+      a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
       a.scale a.parameter ⋏
     z.guards ⋏ z.full ⋏ z.determinant ⋏ z.latticeTests W
 
@@ -93,9 +92,9 @@ theorem orbit (W : PTm 1)
   let z := data S t M a w
   unfold checks at h
   ipra_rcases h as ⟨hM,stack,guards,full,cap,localTests⟩
-  have obs := SpreadProjectorOrbit.orbit S cutoffCoordinate t M a.projector a.coordinates
-    a.denominator a.entry a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks
-    a.interior a.factors a.scale a.parameter sources.andE₁ sources.andE₂ large stack
+  have obs := SpreadProjectorOrbit.orbit S cutoffCoordinate t M a.coordinates a.entry
+    a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
+    a.scale a.parameter sources.andE₁ sources.andE₂ large stack
   exact z.checks S t M a.columns zero zero zero hM obs guards full cap
     (z.places_of_lattices W full localTests) (w.price _ _ guards)
 
