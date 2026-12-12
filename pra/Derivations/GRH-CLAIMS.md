@@ -3864,6 +3864,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalLatticePivotGuard`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotGuard.lean) | Propagate two neighboring integrality conditions through a column exchange. |
 | [`GRH/Completion/TerminalLatticePivotStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotStep.lean) | Preserve a tested power bound at the selected pivot. |
 | [`GRH/Completion/TerminalLatticePivotWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotWindow.lean) | Show by bounded induction that the first N − j power tests survive j pivots. |
+| [`GRH/Completion/TerminalLatticePivotLimit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotLimit.lean) | Bound the search by one plus the numerator valuation of a nonsingular observation determinant. |
 | [`GRH/Completion/TerminalLatticeChartRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartRows.lean) | Compare rectangular products row by row over the localized rationals. |
 | [`GRH/Completion/TerminalLatticeChartProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartProduct.lean) | Compose the rectangular evaluation and recovery maps. |
 | [`GRH/Completion/TerminalLatticeChartPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartPower.lean) | Bound every tested power by an integral action in a rectangular chart. |
