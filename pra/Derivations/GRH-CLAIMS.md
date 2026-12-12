@@ -5627,8 +5627,15 @@ determinant argument.
   tests. The [trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalLevel.lean)
   still needs the actual trace rule on the original group elements,
   a common table with value one at zero and total zero, and the
-  projection conditions. The split and rescaling of the original
-  reduction remain open.
+  projection conditions. For the
+  [span of two-sided translates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameIdeal.lean)
+  we derive the orthogonal projection, its invariance and its trace.
+  The [resulting level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
+  replaces the projection conditions with an integer rank bound.
+  The [label count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLabels.lean)
+  gives sufficient inequalities for this bound. The actual counts,
+  their relation to the retained dimension, the choice of seeds,
+  and the split and rescaling of the original reduction remain open.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5666,9 +5673,12 @@ determinant argument.
   from a power of the prime to its square. The
   [dimension theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborPrimeDescent.lean)
   accepts integrality of `p^N G` for the inverse in dimension `N`.
-  We still need the dual and good prime, the forward generator
-  and trace conditions, this coarser denominator, the lattice
-  lists, marked splittings, frames, shell estimates and counts.
+  The [adjugate criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborAdjugateDescent.lean)
+  now computes this denominator from the forward determinant
+  magnitude and the trace dual from a common discriminant multiple.
+  We still need the integral forms and maps, their determinant and
+  divisibility bounds, a good prime, the forward generator and trace
+  conditions, lattice lists, marked splittings, frames and shell counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5707,10 +5717,13 @@ determinant argument.
   The [shifted trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicShiftedTrace.lean)
   at exponent `P−k` recovers the zeta numerator for `k ≤ P`.
   Multiplying by `−1/P` gives the [original coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicOriginalCoordinate.lean)
-  and its observation at each coprime label. This covers rational
-  scalar rows. For the relative coefficient field we still need
-  compatibility of specialization and trace at each embedding,
-  then the construction for one common generator.
+  and its observation at each coprime label. For quadratic rows the
+  [relative phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRelativePhaseLabels.lean)
+  fixes the quadratic Gauss sum while varying the cyclotomic label.
+  A [single table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
+  now gives both rational operands and a bound on the sampled
+  coordinate. We still need the table and embedding bounds for
+  the actual source, together with the common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
