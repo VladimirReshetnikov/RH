@@ -71,8 +71,7 @@ theorem shift_data (K p m a b tpos tneg den : PTm k) :
 theorem body_at (i K p m a b tpos tneg den : PTm k) :
     Γ ⊢[PRAAx] inst2 body i (data K p m a b tpos tneg den) ≐
       summand K p m a b tpos tneg den (succ i) := by
-  let x := pairT (pairT K m) (pairT a b)
-  let y := pairT (pairT p den) (pairT tpos tneg)
+  let x := pairT (pairT K m) (pairT a b); let y := pairT (pairT p den) (pairT tpos tneg)
   have hx : Γ ⊢[PRAAx] fstT (data K p m a b tpos tneg den) ≐ x := fst_pair x y
   have hy : Γ ⊢[PRAAx] sndT (data K p m a b tpos tneg den) ≐ y := snd_pair x y
   have hKm := (congrFst hx).eqTrans (fst_pair (pairT K m) (pairT a b))
@@ -114,37 +113,27 @@ private theorem signed_part_bound (x y : PTm k) : Γ ⊢[PRAAx] le (LeanProofs.I
 
 /-- The actual class code has Gaussian L1 norm at most one. -/
 theorem class_norm {m : PTm k} (n : PTm k) (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
-    Γ ⊢[PRAAx] le (GaussianL1.norm1 (classCode m n)) one := by
+    Γ ⊢[PRAAx] le (GaussianL1.norm1 (classCode m n)) one :=
   let c := rem n (qchP m)
-  let A := inst2 quartC0 c m
-  let B := inst2 quartC1 c m
-  let C := inst2 quartC2 c m
-  let D := inst2 quartC3 c m
-  let x : ZT k := ⟨A,C⟩
-  let y : ZT k := ⟨B,D⟩
-  have normRead : Γ ⊢[PRAAx] GaussianL1.norm1 (classCode m n) ≐ LeanProofs.IPRA.Foundations.GapDecision.zabs x + LeanProofs.IPRA.Foundations.GapDecision.zabs y :=
-    congrAdd (LeanProofs.IPRA.Foundations.GapDecision.zabs_congr (ComplexLogarithmRemainder.eval_re_code x y))
-      (LeanProofs.IPRA.Foundations.GapDecision.zabs_congr (ComplexLogarithmRemainder.eval_im_code x y))
-  have mass : Γ ⊢[PRAAx] le ((A+C)+(B+D)) one :=
-    le_congr (by ipra_ring) (.eqRefl _) (qch_bound_at (c := c) hm)
-  exact le_congr normRead.eqSymm (.eqRefl _)
-    (le_trans (add_le_add₂ (signed_part_bound A C) (signed_part_bound B D)) mass)
+  let A := inst2 quartC0 c m; let B := inst2 quartC1 c m; let C := inst2 quartC2 c m; let D := inst2 quartC3 c m
+  let x : ZT k := ⟨A,C⟩; let y : ZT k := ⟨B,D⟩
+  le_congr (congrAdd (LeanProofs.IPRA.Foundations.GapDecision.zabs_congr (ComplexLogarithmRemainder.eval_re_code x y))
+      (LeanProofs.IPRA.Foundations.GapDecision.zabs_congr (ComplexLogarithmRemainder.eval_im_code x y))).eqSymm (.eqRefl _)
+    (le_trans (add_le_add₂ (signed_part_bound A C) (signed_part_bound B D))
+      (le_congr (by ipra_ring) (.eqRefl _) (qch_bound_at (c := c) hm)))
 
 /-- Each compiled multiplier lies in the unit disk after dyadic normalization. -/
 theorem weighted_class_bound {m : PTm k} (K a b n : PTm k)
     (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
-    Γ ⊢[PRAAx] bounded (weightedClass K m a b n) one one := by
-  let w := rootWeight K a b n
-  let z := classCode m n
-  let u := scale w z
-  let S := unit K
-  have hS := unit_positive (Γ := Γ) K
-  have H : Γ ⊢[PRAAx] le (GaussianL1.norm1 u) S :=
+    Γ ⊢[PRAAx] bounded (weightedClass K m a b n) one one :=
+  let w := rootWeight K a b n; let z := classCode m n; let u := scale w z; let S := unit K
+  let hS := unit_positive (Γ := Γ) K
+  let H : Γ ⊢[PRAAx] le (GaussianL1.norm1 u) S :=
     le_trans (le_congr (GaussianL1.norm1_scale w z).eqSymm (Common.mul_one_right w)
       (mul_le_mul_left w (class_norm n hm))) (rw_le K a b n)
-  have sq := le_trans (GaussianL1.normSq_le_norm1_square (Γ := Γ) u) (Common.mul_le_mul H H)
-  exact GaussianRationalMetric.bounded_of_cleared _ u S one one hS (le_refl one)
-    (GaussianRationalHorner.ofGaussian_represents u S hS) (le_congr (by ipra_ring) (by ipra_ring) sq)
+  GaussianRationalMetric.bounded_of_cleared _ u S one one hS (le_refl one)
+    (GaussianRationalHorner.ofGaussian_represents u S hS)
+    (le_congr (by ipra_ring) (by ipra_ring) (le_trans (GaussianL1.normSq_le_norm1_square u) (Common.mul_le_mul H H)))
 
 /-- With the real weights held fixed, each summand changes by at most one
 phase-precision unit. -/
@@ -162,21 +151,17 @@ theorem prefix_phase_error {m p q : PTm k} (N K a b tpos tneg den : PTm k)
     (hm : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hpq : Γ ⊢[PRAAx] le p q) :
     Γ ⊢[PRAAx] distanceBounded (finiteValue N K q m a b tpos tneg den)
       (finiteValue N K p m a b tpos tneg den) N (unit p) := by
-  let x := data K q m a b tpos tneg den
-  let y := data K p m a b tpos tneg den
   refine distance_congr (.eqRefl _) (.eqRefl _) (Common.mul_one_right N) (.eqRefl _)
-    (GaussianRationalRiemannRefinement.sum_distance body body N x y one (unit p) (unit_positive p) ?_)
-  refine .allI (.impI ?_)
+    (GaussianRationalRiemannRefinement.sum_distance body body N (data K q m a b tpos tneg den)
+      (data K p m a b tpos tneg den) one (unit p) (unit_positive p) (.allI (.impI ?_)))
   have hm' := AnalyticNumberTheory.Fermat.prime_shift hm
   rw [qch_shift_P] at hm'
-  have hpq' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift p) (Syn.shift q) := by
-    simpa only [Fm.shift, subst_le, Syn.shift] using hpq.shift
-  have shiftOne : Syn.shift (one : PTm k) = one := by simp [Syn.shift]
-  have shiftUnit : Syn.shift (unit p) = unit (Syn.shift p) := by
-    simp only [Syn.shift, GaussianCoefficientNameBounds.subst_unit]
-  simp only [x, y, shift_data, shiftOne, shiftUnit]
-  exact distance_congr (body_at _ _ _ _ _ _ _ _ _).eqSymm (body_at _ _ _ _ _ _ _ _ _).eqSymm
-    (.eqRefl _) (.eqRefl _) (summand_phase_error _ _ _ _ _ _ (var 0) hm'.wk hpq'.wk)
+  simp only [shift_data]
+  rw [show Syn.shift (one : PTm k) = one by simp [Syn.shift],
+    show Syn.shift (unit p) = unit (Syn.shift p) by simp only [Syn.shift, GaussianCoefficientNameBounds.subst_unit]]
+  exact distance_congr (body_at _ _ _ _ _ _ _ _ _).eqSymm (body_at _ _ _ _ _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+    (summand_phase_error _ _ _ _ _ _ (var 0) hm'.wk
+      (show Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift p) (Syn.shift q) by simpa only [Fm.shift, subst_le, Syn.shift] using hpq.shift).wk)
 
 /-- A requested finite tolerance `2^-s` is met whenever the phase budget has
 `N · 2^s ≤ 2^p`. -/

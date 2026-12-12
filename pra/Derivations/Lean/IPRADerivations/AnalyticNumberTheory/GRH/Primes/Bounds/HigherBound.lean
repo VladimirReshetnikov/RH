@@ -64,8 +64,7 @@ theorem bits_le_closed (M X : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) X) :
 
 theorem shift_lt_mul {a b c : PTm k} (h : Γ ⊢[PRAAx] lt a (b * c)) :
     Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (Syn.shift b * Syn.shift c) := by
-  have h' := Order.shift_lt h
-  rwa [show Syn.shift (b * c) = Syn.shift b * Syn.shift c by simp only [Syn.shift, PTm.subst_mul]] at h'
+  simpa only [Syn.shift, PTm.subst_mul] using Order.shift_lt h
 
 /-- A compiled product over `N` indices whose factors are at most `C ≥ 1`, and at most `1` from the
 index `S` on, is at most `C^S`. -/
@@ -81,34 +80,24 @@ theorem agg_prod_le_cut {name : String} (body : E (name :: ctx)) (w : Fin ctx.le
   let I : Fm PTm ((k + 1) + 1) :=
     le (var 0) (pw (Syn.shift (Syn.shift C)) (meet (var 1) (Syn.shift (Syn.shift S))))
   suffices h : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) by
-    have hN : Γ ⊢[PRAAx] le (aggAt .product body N w) (pw C (meet N S)) := by
-      simpa [I, pw, meet, Syn.subst_up_shift] using h
-    exact le_trans hN (pw_le_pw_exp hC1 (meet_le_right N S))
+    exact le_trans (by simpa [I, pw, meet, Syn.subst_up_shift] using h) (pw_le_pw_exp hC1 (meet_le_right N S))
   refine agg_prod_ind body w N I (le_QF _ _) ?_ ?_
-  · have hp := (congrAp2 powF (meet_left (zero_le (Γ := Γ) S)) (.eqRefl C)).eqTrans (pw_zero C)
-    simpa [I, pw, meet, Syn.subst_up_shift] using le_congr (.eqRefl _) hp.eqSymm (le_refl (succ zero))
+  · simpa [I, pw, meet, Syn.subst_up_shift] using
+      le_congr (.eqRefl _) ((congrAp2 powF (meet_left (zero_le (Γ := Γ) S)) (.eqRefl C)).eqTrans (pw_zero C)).eqSymm (le_refl (succ zero))
   · let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
     let P := le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (meet (var 0) (Syn.shift S)))
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] P := Prf.hyp1
     suffices hstep : Δ ⊢[PRAAx] le (aggAt .product body (var 0) ws * bodyAt body (var 0) ws)
         (pw (Syn.shift C) (meet (succ (var 0)) (Syn.shift S))) by
       simpa [I, Δ, P, ws, pw, meet, Syn.subst_up_shift] using hstep
-    refine .orE (lt_or_le (var 0) (Syn.shift S)) ?_ ?_
-    · have hlt : (lt (var 0) (Syn.shift S) :: Δ) ⊢[PRAAx] lt (var 0) (Syn.shift S) := Prf.hyp0
-      have hb : Δ ⊢[PRAAx] le (bodyAt body (var 0) ws) (Syn.shift C) :=
-        hlo.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-      have hp := congrAp2 powF (meet_left (le_of_lt hlt)) (.eqRefl (Syn.shift C))
-      have hp' := congrAp2 powF (meet_left hlt) (.eqRefl (Syn.shift C))
-      exact le_congr (.eqRefl _) ((pw_succ _ _).eqSymm.eqTrans hp'.eqSymm)
-        (Common.mul_le_mul (le_congr (.eqRefl _) hp ih.wk) hb.wk)
-    · have hle : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (Syn.shift S) (var 0) := Prf.hyp0
-      have hb : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (bodyAt body (var 0) ws) (succ zero) :=
-        hhi.weaken (List.cons_subset_cons _ (List.cons_subset_cons _ (List.subset_cons_self _ _)))
-      have hp := congrAp2 powF (meet_right hle) (.eqRefl (Syn.shift C))
-      have hp' := congrAp2 powF (meet_right (le_trans hle (le_succ_self _))) (.eqRefl (Syn.shift C))
-      exact le_congr (.eqRefl _) ((Common.mul_one_right _).eqTrans hp'.eqSymm)
-        (Common.mul_le_mul (le_congr (.eqRefl _) hp ih.wk) hb)
+    exact .orE (lt_or_le (var 0) (Syn.shift S))
+      (le_congr (.eqRefl _) ((pw_succ _ _).eqSymm.eqTrans (congrAp2 powF (meet_left Prf.hyp0) (.eqRefl (Syn.shift C))).eqSymm)
+        (Common.mul_le_mul (le_congr (.eqRefl _) (congrAp2 powF (meet_left (le_of_lt Prf.hyp0)) (.eqRefl (Syn.shift C))) (Prf.hyp1 : Δ ⊢[PRAAx] P).wk)
+          (hlo.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))).wk))
+      (le_congr (.eqRefl _) ((Common.mul_one_right _).eqTrans
+          (congrAp2 powF (meet_right (le_trans Prf.hyp0 (le_succ_self _))) (.eqRefl (Syn.shift C))).eqSymm)
+        (Common.mul_le_mul (le_congr (.eqRefl _) (congrAp2 powF (meet_right Prf.hyp0) (.eqRefl (Syn.shift C))) (Prf.hyp1 : Δ ⊢[PRAAx] P).wk)
+          (hhi.weaken (List.cons_subset_cons _ (List.cons_subset_cons _ (List.subset_cons_self _ _))))))
 
 /-! ## The higher factors are at most `x^m` -/
 
@@ -138,73 +127,53 @@ most `1` (at `j = 0` it is masked; for `j ≥ 1`, `p^{j+1} ≥ p² > x`). -/
 theorem inner_hi_le_one (i : PTm k) (e : Fin 6 → PTm k) (hp1 : Γ ⊢[PRAAx] le (succ zero) (e 0))
     (hpx : Γ ⊢[PRAAx] lt (e 5) (e 0 * e 0)) :
     Γ ⊢[PRAAx] le (bodyAt innerHi i e) (succ zero) := by
-  refine le_congr (readInnerHi i e).eqSymm (.eqRefl _) ?_
-  refine .orE (zero_or_succ i) ?_ ?_
-  · exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) (le_refl (succ zero))
-  · have hi : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp0
-    have hi1 : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] le (succ zero) i :=
-      le_congr (.eqRefl _) hi.eqSymm (Order.succ_le_succ (zero_le _))
-    have h2 : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] le (num 2) (i + num 1) := by
-      ipra_le sl hi1
-    have hlt : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] lt (e 5) (pw (e 0) (i + num 1)) :=
-      lt_of_lt_of_le (lt_congr (.eqRefl _) (pw_two_eq (e 0)).eqSymm hpx.wk) (pw_le_pw_exp hp1.wk h2)
-    have hin : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] bodyAt innerBody i e ≐ num 1 :=
-      (readInner i e).eqTrans (ite_of_zero (leBit_of_lt hlt))
-    exact le_congr ((ite_of_succ hi).eqTrans hin).eqSymm (.eqRefl _) (le_refl (succ zero))
+  refine le_congr (readInnerHi i e).eqSymm (.eqRefl _)
+    (.orE (zero_or_succ i) (le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) (le_refl (succ zero))) ?_)
+  have hi : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp0
+  have hi1 : ((i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] le (succ zero) i :=
+    le_congr (.eqRefl _) hi.eqSymm (Order.succ_le_succ (zero_le _))
+  exact le_congr ((ite_of_succ hi).eqTrans ((readInner i e).eqTrans (ite_of_zero (leBit_of_lt
+    (lt_of_lt_of_le (lt_congr (.eqRefl _) (pw_two_eq (e 0)).eqSymm hpx.wk)
+      (pw_le_pw_exp hp1.wk (by ipra_le sl hi1))))))).eqSymm (.eqRefl _) (le_refl (succ zero))
 
 /-- For `1 ≤ p` and `x < p²` the higher factor of `p` is at most `1`. -/
 theorem outer_hi_le_one (p : PTm k) (w : Fin 5 → PTm k) (hp1 : Γ ⊢[PRAAx] le (succ zero) p)
     (hpx : Γ ⊢[PRAAx] lt (w 4) (p * p)) :
-    Γ ⊢[PRAAx] le (bodyAt outerHi p w) (succ zero) := by
-  have hf : (lt (var 0) (Syn.shift (blog (w 4))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (bodyAt innerHi (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))) (succ zero) :=
-    (inner_hi_le_one (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))
-      (Order.shift_one_le hp1) (shift_lt_mul hpx)).wk
-  have hin := agg_prod_le (Γ := Γ) innerHi (Fin.cases p w) (blog (w 4)) (succ zero) (succ zero)
-    (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hf
-  exact le_congr (readOuterHi p w).eqSymm (.eqRefl _)
-    (ite_le (le_congr (.eqRefl _) (pw_base_one _) hin) (le_refl _))
+    Γ ⊢[PRAAx] le (bodyAt outerHi p w) (succ zero) :=
+  le_congr (readOuterHi p w).eqSymm (.eqRefl _)
+    (ite_le (le_congr (.eqRefl _) (pw_base_one _)
+      (agg_prod_le innerHi (Fin.cases p w) (blog (w 4)) (succ zero) (succ zero)
+        (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift])
+        (inner_hi_le_one (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))
+          (Order.shift_one_le hp1) (shift_lt_mul hpx)).wk)) (le_refl _))
 
 /-! ## The higher layers -/
 
 /-- For `m ≥ 1` and `x ≥ 2`: `H_m(x) ≤ ((x^m)^{b(x)})^{isqrt(x)+1}`. (`m ≥ 1` is not used.) -/
 theorem higher_layers_le (m x : PTm k) (_hm : Γ ⊢[PRAAx] le (succ zero) m)
     (hx : Γ ⊢[PRAAx] le (num 2) x) :
-    Γ ⊢[PRAAx] le (higherLayers m x) (pw (pw (pw x m) (blog x)) (succ (isqrt x))) := by
+    Γ ⊢[PRAAx] le (higherLayers m x) (pw (pw (pw x m) (blog x)) (succ (isqrt x))) :=
   let w5 : Fin 5 → PTm k := five m zero zero (succ zero) x
-  have hx1 : Γ ⊢[PRAAx] le (succ zero) x := le_trans le_one_two hx
-  have hC1 : Γ ⊢[PRAAx] le (succ zero) (pw (pw x m) (blog x)) := pw_one_le (pw_one_le hx1 m) (blog x)
-  -- `x < (isqrt x + 1)²`.
-  have e : Γ ⊢[PRAAx] isqrt x + succ zero ≐ succ (isqrt x) := (succ_eq_add_one (isqrt x)).eqSymm
-  have hsq : Γ ⊢[PRAAx] lt x (succ (isqrt x) * succ (isqrt x)) :=
-    lt_congr (.eqRefl _) (congrMul e e) (lt_isqrt_succ_sq x)
-  have hsqs : Γ.map Fm.shift ⊢[PRAAx]
-      lt (Syn.shift x) (Syn.shift (succ (isqrt x)) * Syn.shift (succ (isqrt x))) :=
-    shift_lt_mul hsq
-  have hS1s : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (Syn.shift (succ (isqrt x))) :=
-    Order.shift_one_le (Order.succ_le_succ (zero_le _))
-  have hlo : (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (bodyAt outerHi (var 0) (fun i => Syn.shift (w5 i)))
-        (pw (pw (Syn.shift x) (Syn.shift m)) (blog (Syn.shift x))) :=
-    outer_hi_le (var 0) (fun i => Syn.shift (w5 i)) (Order.shift_one_le hx1).wk
-      (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
-      (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
-      (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift])
-  have hhi : (le (Syn.shift (succ (isqrt x))) (var 0) :: lt (var 0) (Syn.shift (succ x)) ::
-      Γ.map Fm.shift) ⊢[PRAAx] le (bodyAt outerHi (var 0) (fun i => Syn.shift (w5 i))) (succ zero) := by
-    have hpS : (le (Syn.shift (succ (isqrt x))) (var 0) :: lt (var 0) (Syn.shift (succ x)) ::
-        Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift (succ (isqrt x))) (var 0) := Prf.hyp0
-    exact outer_hi_le_one (var 0) (fun i => Syn.shift (w5 i)) (le_trans hS1s.wk.wk hpS)
-      (lt_of_lt_of_le hsqs.wk.wk (Common.mul_le_mul hpS hpS))
-  exact agg_prod_le_cut outerHi w5 (succ x) (pw (pw x m) (blog x)) (succ (isqrt x))
+  let hx1 : Γ ⊢[PRAAx] le (succ zero) x := le_trans le_one_two hx
+  let e : Γ ⊢[PRAAx] isqrt x + succ zero ≐ succ (isqrt x) := (succ_eq_add_one (isqrt x)).eqSymm
+  agg_prod_le_cut outerHi w5 (succ x) (pw (pw x m) (blog x)) (succ (isqrt x))
     (pw (pw (Syn.shift x) (Syn.shift m)) (blog (Syn.shift x)))
-    (by simp only [Syn.shift, pw, blog, subst_ap2, subst_ap1]) hC1 hlo hhi
+    (by simp only [Syn.shift, pw, blog, subst_ap2, subst_ap1])
+    (pw_one_le (pw_one_le hx1 m) (blog x))
+    (outer_hi_le (var 0) (fun i => Syn.shift (w5 i)) (Order.shift_one_le hx1).wk
+      (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
+      (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
+      (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]))
+    (outer_hi_le_one (var 0) (fun i => Syn.shift (w5 i))
+      (le_trans (Order.shift_one_le (Order.succ_le_succ (zero_le _))).wk.wk Prf.hyp0)
+      (lt_of_lt_of_le (shift_lt_mul (lt_congr (.eqRefl _) (congrMul e e) (lt_isqrt_succ_sq x))).wk.wk
+        (Common.mul_le_mul Prf.hyp0 Prf.hyp0)))
 
 /-- For `m ≥ 1` and `x ≥ 2`: `b(H_m(x)) ≤ (b(x)+1)·m·b(x)·(isqrt(x)+1)`. -/
 theorem higher_bits_le (m x : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m)
     (hx : Γ ⊢[PRAAx] le (num 2) x) :
-    Γ ⊢[PRAAx] le (blog (higherLayers m x)) (succ (blog x) * m * blog x * succ (isqrt x)) := by
-  exact blog_le_of_le_pw (le_trans (higher_layers_le m x hm hx)
+    Γ ⊢[PRAAx] le (blog (higherLayers m x)) (succ (blog x) * m * blog x * succ (isqrt x)) :=
+  blog_le_of_le_pw (le_trans (higher_layers_le m x hm hx)
     (nested_pw_le_dyadic (le_trans le_one_two hx) m (succ (isqrt x))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -74,58 +74,39 @@ theorem observation (a d b r s K C p : PTm n)
     Γ ⊢[PRAAx] upper (fstT (ap2 G p (nativeCenterData a d b r s)))
       (fstT (ap2 (addF G G) p (nativeWeightedData a d b r s)))
       (num 3*weight r s+two+(num 3+ (num 3*succ r+num 3*s)+num 3)) (unit p) := by
-  let N := cutoff K C p
-  let M := weight r s
-  let Z := barycenter a d r s
-  let W := M*b
+  let N := cutoff K C p; let M := weight r s; let Z := barycenter a d r s; let W := M*b
   have pos : Γ ⊢[PRAAx] le one N := zero_lt_succ _
   have Upos := unit_positive (Γ := Γ) p
   have large : Γ ⊢[PRAAx] le K N := by
-    have h := mul_le_mul_right K Upos
-    unfold N cutoff
-    ipra_le 𝔞 C*𝔞 (unit p)+1+sl h
-  have cover : Γ ⊢[PRAAx] le (C*unit p) N := by
-    unfold N cutoff
-    ipra_le 𝔞 K*𝔞 (unit p)+1
-  have hZ := positive_center a d r s ha
-  have hW := positive_denominator b r s hb
+    have h := mul_le_mul_right K Upos; unfold N cutoff; ipra_le 𝔞 C*𝔞 (unit p)+1+sl h
+  have cover : Γ ⊢[PRAAx] le (C*unit p) N := by unfold N cutoff; ipra_le 𝔞 K*𝔞 (unit p)+1
   have atRate (a b : PTm n) (hr : Γ ⊢[PRAAx] familyRate a b K C) :
-      Γ ⊢[PRAAx] independentRate E logGammaF (ed N a b) (logGammaData a b) C N := by
-    have h : Γ ⊢[PRAAx] (le K N ⟶ independentRate E logGammaF (ed N a b) (logGammaData a b) C N) := by
-      simpa [familyRate] using hr.allE N
-    exact h.impE large
+      Γ ⊢[PRAAx] independentRate E logGammaF (ed N a b) (logGammaData a b) C N :=
+    (show Γ ⊢[PRAAx] (le K N ⟶ independentRate E logGammaF (ed N a b) (logGammaData a b) C N) by
+      simpa [familyRate] using hr.allE N).impE large
   have GX := log_gamma_regular a b (.andI ha hb)
   have GY := log_gamma_regular d b (.andI hd hb)
-  have GZ := log_gamma_regular Z W (.andI hZ hW)
-  have EX := GaussianGammaEulerRationalLog.name_regular N a b pos ha hb
-  have EY := GaussianGammaEulerRationalLog.name_regular N d b pos hd hb
-  have center := scaled_sample_error E logGammaF p M (ed N Z W) (logGammaData Z W) C N GZ pos cover
-    (atRate Z W rateZ)
-  have endpointX := scaled_sample_error E logGammaF p (succ r) (ed N a b) (logGammaData a b) C N GX pos cover
-    (atRate a b rateX)
-  have endpointY := scaled_sample_error E logGammaF p s (ed N d b) (logGammaData d b) C N GY pos cover
-    (atRate d b rateY)
-  let ex := productData E (succ r) (ed N a b)
-  let ey := productData E s (ed N d b)
-  let gx := productData logGammaF (succ r) (logGammaData a b)
-  let gy := productData logGammaF s (logGammaData d b)
-  have eadd := GaussianNameRingLaws.add_sample_error P P ex ey p
-    (scaled_regular E (succ r) (ed N a b) EX) (scaled_regular E s (ed N d b) EY)
-  have gadd := GaussianNameRingLaws.add_sample_error G G gx gy p
-    (scaled_regular logGammaF (succ r) (logGammaData a b) GX) (scaled_regular logGammaF s (logGammaData d b) GY)
-  have sc := sum_distance (ap2 P p ex) (ap2 G p gx) (ap2 P p ey) (ap2 G p gy)
-    (num 3*succ r) (num 3*s) (unit p) Upos endpointX endpointY
-  have sum := distance_triangle_same _ _ _ _ _ _ Upos eadd
-    (distance_triangle_same _ _ _ _ _ _ Upos sc (distance_symmetric _ _ _ _ Upos gadd))
-  have mid := real_order_at P (addF P P) (centerData N a d b r s) (weightedData N a d b r s) p p
-    (GaussianGammaEulerRationalLogConvexity.weighted_convexity N a d b r s pos ha hd hb)
-  have normalized := RationalValueBounds.upper_two_errors_same Upos mid
-  have l := coordinate_upper _ _ _ p (distance_symmetric _ _ _ _ Upos center)
-  have e := coordinate_upper _ _ _ p sum
-  have hp := unit_positive (Γ := Γ) p
-  have aligned := RationalValueBounds.upper_triangle_same hp (RationalValueBounds.upper_triangle_same hp l normalized) e
-  exact RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _)
-    (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _) aligned
+  have GZ := log_gamma_regular Z W (.andI (positive_center a d r s ha) (positive_denominator b r s hb))
+  let ex := productData E (succ r) (ed N a b); let ey := productData E s (ed N d b)
+  let gx := productData logGammaF (succ r) (logGammaData a b); let gy := productData logGammaF s (logGammaData d b)
+  exact RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _)
+    (RationalValueBounds.upper_triangle_same Upos
+      (RationalValueBounds.upper_triangle_same Upos
+        (coordinate_upper _ _ _ p (distance_symmetric _ _ _ _ Upos
+          (scaled_sample_error E logGammaF p M (ed N Z W) (logGammaData Z W) C N GZ pos cover (atRate Z W rateZ))))
+        (RationalValueBounds.upper_two_errors_same Upos
+          (real_order_at P (addF P P) (centerData N a d b r s) (weightedData N a d b r s) p p
+            (GaussianGammaEulerRationalLogConvexity.weighted_convexity N a d b r s pos ha hd hb))))
+      (coordinate_upper _ _ _ p (distance_triangle_same _ _ _ _ _ _ Upos
+        (GaussianNameRingLaws.add_sample_error P P ex ey p
+          (scaled_regular E (succ r) (ed N a b) (GaussianGammaEulerRationalLog.name_regular N a b pos ha hb))
+          (scaled_regular E s (ed N d b) (GaussianGammaEulerRationalLog.name_regular N d b pos hd hb)))
+        (distance_triangle_same _ _ _ _ _ _ Upos
+          (sum_distance (ap2 P p ex) (ap2 G p gx) (ap2 P p ey) (ap2 G p gy) (num 3*succ r) (num 3*s) (unit p) Upos
+            (scaled_sample_error E logGammaF p (succ r) (ed N a b) (logGammaData a b) C N GX pos cover (atRate a b rateX))
+            (scaled_sample_error E logGammaF p s (ed N d b) (logGammaData d b) C N GY pos cover (atRate d b rateY)))
+          (distance_symmetric _ _ _ _ Upos (GaussianNameRingLaws.add_sample_error G G gx gy p
+            (scaled_regular logGammaF (succ r) (logGammaData a b) GX) (scaled_regular logGammaF s (logGammaData d b) GY)))))))
 
 ipra_subst familyRate [Syn.subst_shift, Syn.shift_subst]
 
@@ -134,14 +115,12 @@ theorem weighted_convexity_of_family_rates (a d b r s K C : PTm n)
     (rateX : Γ ⊢[PRAAx] familyRate a b K C) (rateY : Γ ⊢[PRAAx] familyRate d b K C)
     (rateZ : Γ ⊢[PRAAx] familyRate (barycenter a d r s) (weight r s*b) K C) :
     Γ ⊢[PRAAx] realOrder G (addF G G) (nativeCenterData a d b r s) (nativeWeightedData a d b r s) := by
-  have hZ := positive_center a d r s ha
-  have hW := positive_denominator b r s hb
-  have GX := log_gamma_regular a b (.andI ha hb)
-  have GY := log_gamma_regular d b (.andI hd hb)
-  have GZ := log_gamma_regular (barycenter a d r s) (weight r s*b) (.andI hZ hW)
   apply GaussianNamedRealOrderEnvelope.order_from_envelope G (addF G G) _ _
     (num 3*weight r s+two+(num 3+(num 3*succ r+num 3*s)+num 3))
-    (scaled_regular _ _ _ GZ) (add_fast _ _ _ _ (scaled_regular _ _ _ GX) (scaled_regular _ _ _ GY))
+    (scaled_regular _ _ _ (log_gamma_regular (barycenter a d r s) (weight r s*b)
+      (.andI (positive_center a d r s ha) (positive_denominator b r s hb))))
+    (add_fast _ _ _ _ (scaled_regular _ _ _ (log_gamma_regular a b (.andI ha hb)))
+      (scaled_regular _ _ _ (log_gamma_regular d b (.andI hd hb))))
   ipra_enter with [hA := ha, hD := hd, hB := hb, hX := rateX, hY := rateY, hRateZ := rateZ] using [one,
     weight, barycenter]
   let sh (t : PTm n) := Syn.shift t

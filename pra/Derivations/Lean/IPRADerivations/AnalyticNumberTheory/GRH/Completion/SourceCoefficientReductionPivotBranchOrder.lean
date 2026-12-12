@@ -118,23 +118,18 @@ private theorem cap_step (d c t : PTm n) (ht : Γ ⊢[PRAAx] le t one) :
     Γ ⊢[PRAAx] monus d (monus d (c + t)) ≐ monus d (monus d c) + t * sg (monus d c) := by
   refine .orE (lt_or_eq_of_le ht) ?_ ?_
   · have z := le_antisymm (Order.le_of_lt_succ (Prf.hyp0 (φ := lt t one) (Γ := Γ))) (zero_le _)
-    have same := (congrAdd (.eqRefl c) z).eqTrans (add_zero c)
-    exact (congrMonus (.eqRefl d) (congrMonus (.eqRefl d) same)).eqTrans
+    exact (congrMonus (.eqRefl d) (congrMonus (.eqRefl d) ((congrAdd (.eqRefl c) z).eqTrans (add_zero c)))).eqTrans
       ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (mul_eq_zero_of_left z).eqSymm))
   · have next := (congrAdd (.eqRefl c) (Prf.hyp0 (φ := t ≐ one) (Γ := Γ))).eqTrans (succ_eq_add_one c).eqSymm
     refine .orE (lt_or_le c d) ?_ ?_
     · have hlt : lt c d :: (t ≐ one) :: Γ ⊢[PRAAx] lt c d := Prf.hyp0
-      have positive : _ ⊢[PRAAx] neg (monus d c ≐ zero) :=
-        .impI (le_lt_absurd _ (Prf.hyp0 (φ := le d c) (Γ := lt c d :: (t ≐ one) :: Γ)) hlt.wk)
       exact ((congrMonus (.eqRefl d) (congrMonus (.eqRefl d) next.wk)).eqTrans (Common.monus_monus_of_le hlt)).eqTrans
         ((congrAdd (Common.monus_monus_of_le (le_of_lt hlt))
-          ((congrMul Prf.hyp1 (sg_of_ne positive)).eqTrans (one_mul one))).eqTrans
+          ((congrMul Prf.hyp1 (sg_of_ne (.impI (le_lt_absurd _ (Prf.hyp0 (φ := le d c) (Γ := lt c d :: (t ≐ one) :: Γ)) hlt.wk)))).eqTrans (one_mul one))).eqTrans
           (succ_eq_add_one c).eqSymm).eqSymm
     · have hle : le d c :: (t ≐ one) :: Γ ⊢[PRAAx] le d c := Prf.hyp0
-      have lhs := cap_of_le d (c + t) (le_trans hle (le_add_right c t))
-      have rhs := (congrAdd (cap_of_le d c hle)
-        (mul_eq_zero_of_right (a := t) ((Common.congrSg hle).eqTrans sg_zero))).eqTrans (add_zero d)
-      exact lhs.eqTrans rhs.eqSymm
+      exact (cap_of_le d (c + t) (le_trans hle (le_add_right c t))).eqTrans
+        ((congrAdd (cap_of_le d c hle) (mul_eq_zero_of_right (a := t) ((Common.congrSg hle).eqTrans sg_zero))).eqTrans (add_zero d)).eqSymm
 
 private theorem height_hit_le_one (p h j : PTm n) : Γ ⊢[PRAAx] le (heightHit p h j) one :=
   le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul (Common.eqb_le_one _ _) (Common.eqb_le_one _ _))
@@ -168,13 +163,11 @@ digit at `I₀` with the number of earlier columns of the eliminated colour and 
 private theorem removed_at_height (p w J I₀ : PTm n) (hh : Γ ⊢[PRAAx] heightAt p J ≐ succ I₀) :
     Γ ⊢[PRAAx] removed p w J ≐ eqb (colourAt p J) (activeColour p) *
       sg (monus (exponentDigit p w I₀) (heightCount p (succ I₀) J)) := by
-  have positive := (Common.congrSg hh).eqTrans (sg_succ I₀)
-  have idx := (congrMonus hh (.eqRefl one)).eqTrans ((succ_monus_succ I₀ zero).eqTrans (monus_zero I₀))
-  have dig : Γ ⊢[PRAAx] exponentDigit p w (monus (heightAt p J) one) ≐ exponentDigit p w I₀ := by
-    ipra_congr (exponentDigit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, .eqRefl w, idx]
-  have cnt : Γ ⊢[PRAAx] heightCount p (heightAt p J) J ≐ heightCount p (succ I₀) J := by
-    ipra_congr (heightCount (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, hh, .eqRefl J]
-  exact congrMul ((congrMul positive (.eqRefl _)).eqTrans (one_mul _)) (Common.congrSg (congrMonus dig cnt))
+  refine congrMul ((congrMul ((Common.congrSg hh).eqTrans (sg_succ I₀)) (.eqRefl _)).eqTrans (one_mul _))
+    (Common.congrSg (congrMonus ?_ ?_))
+  · ipra_congr (exponentDigit (var 0) (var 1) (var 2) : PTm 3) with
+      [.eqRefl p, .eqRefl w, (congrMonus hh (.eqRefl one)).eqTrans ((succ_monus_succ I₀ zero).eqTrans (monus_zero I₀))]
+  · ipra_congr (heightCount (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, hh, .eqRefl J]
 
 private theorem inc_at_height (p w J I₀ : PTm n) (hh : Γ ⊢[PRAAx] heightAt p J ≐ succ I₀) :
     Γ ⊢[PRAAx] incTerm p w J I₀ ≐ removed p w J * pw (exponentRadix p) I₀ :=
@@ -182,13 +175,12 @@ private theorem inc_at_height (p w J I₀ : PTm n) (hh : Γ ⊢[PRAAx] heightAt 
   congrMul ((congrMul hit (.eqRefl _)).eqTrans (removed_at_height p w J I₀ hh).eqSymm) (.eqRefl _)
 
 private theorem upper_atom_at_height (p w J I₀ : PTm n) (hh : Γ ⊢[PRAAx] heightAt p J ≐ succ I₀) :
-    Γ ⊢[PRAAx] upperAtom p w J ≐ removed p w J * pw (exponentRadix p) I₀ := by
-  refine .orE (zero_or_succ (removed p w J)) ?_ ?_
-  · exact (mul_eq_zero_of_left Prf.hyp0).eqTrans (mul_eq_zero_of_left Prf.hyp0).eqSymm
-  · have bit := le_antisymm (removed_le_one p w J) (le_congr (.eqRefl _)
-      (Prf.hyp0 (φ := removed p w J ≐ succ (pred (removed p w J))) (Γ := Γ)).eqSymm (Common.one_le_succ _))
-    have short := (congrMonus hh.wk bit).eqTrans ((succ_monus_succ I₀ zero).eqTrans (monus_zero I₀))
-    exact congrMul (.eqRefl _) (congrAp2 powF short (.eqRefl _))
+    Γ ⊢[PRAAx] upperAtom p w J ≐ removed p w J * pw (exponentRadix p) I₀ :=
+  .orE (zero_or_succ (removed p w J))
+    ((mul_eq_zero_of_left Prf.hyp0).eqTrans (mul_eq_zero_of_left Prf.hyp0).eqSymm)
+    (congrMul (.eqRefl _) (congrAp2 powF ((congrMonus hh.wk (le_antisymm (removed_le_one p w J)
+      (le_congr (.eqRefl _) (Prf.hyp0 (φ := removed p w J ≐ succ (pred (removed p w J))) (Γ := Γ)).eqSymm
+        (Common.one_le_succ _)))).eqTrans ((succ_monus_succ I₀ zero).eqTrans (monus_zero I₀))) (.eqRefl _)))
 
 /-- A word below the word bound has digit zero at every position from the height bound on. -/
 private theorem digit_beyond (p w I₀ : PTm n) (bound : Γ ⊢[PRAAx] lt w (wordBound p))
@@ -202,49 +194,39 @@ private theorem inc_delta (p w J I₀ I : PTm n) (hh : Γ ⊢[PRAAx] heightAt p 
     Γ ⊢[PRAAx] inst2 incBody I (pairT p (pairT w J)) ≐
       inst2 (dB incBody) I (pairT I₀ (pairT p (pairT w J))) := by
   rw [inst2_dB]
-  have right := congrMul (Common.congrEqb (fst_pair (Γ := Γ) I₀ (pairT p (pairT w J))) (.eqRefl I))
-    ((congrInst2 incBody (.eqRefl I) (snd_pair I₀ (pairT p (pairT w J)))).eqTrans (inc_body_at p w J I))
-  refine (inc_body_at p w J I).eqTrans (Prf.eqTrans ?_ right.eqSymm)
-  exact .orE (eq_or_ne I₀ I)
-    ((congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
-    ((inc_off p w J I₀ I hh.wk Prf.hyp0).eqTrans
-      (mul_eq_zero_of_right (inc_off p w J I₀ I hh.wk Prf.hyp0)).eqSymm)
+  exact (inc_body_at p w J I).eqTrans ((Prf.orE (eq_or_ne I₀ I)
+      ((congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
+      ((inc_off p w J I₀ I hh.wk Prf.hyp0).eqTrans (mul_eq_zero_of_right (inc_off p w J I₀ I hh.wk Prf.hyp0)).eqSymm)).eqTrans
+    (congrMul (Common.congrEqb (fst_pair I₀ (pairT p (pairT w J))) (.eqRefl I))
+      ((congrInst2 incBody (.eqRefl I) (snd_pair I₀ (pairT p (pairT w J)))).eqTrans (inc_body_at p w J I))).eqSymm)
 
 private theorem inc_sum_zero_height (p w J : PTm n) (hz : Γ ⊢[PRAAx] heightAt p J ≐ zero) :
     Γ ⊢[PRAAx] incSum p w J ≐ upperAtom p w J := by
-  have sumZero : Γ ⊢[PRAAx] incSum p w J ≐ zero := by
-    unfold incSum
-    refine sum_zero_of_bounded _ _ _ ?_
-    ipra_enter [hI] with [hz]
-    exact (inc_body_at _ _ _ (var 0)).eqTrans (inc_zero_height _ _ _ _ hz)
-  have gone : Γ ⊢[PRAAx] removed p w J ≐ zero :=
-    mul_eq_zero_of_left (mul_eq_zero_of_left ((Common.congrSg hz).eqTrans sg_zero))
-  exact sumZero.eqTrans (mul_eq_zero_of_left gone).eqSymm
+  refine Prf.eqTrans ?_ (mul_eq_zero_of_left (mul_eq_zero_of_left (mul_eq_zero_of_left ((Common.congrSg hz).eqTrans sg_zero)))).eqSymm
+  unfold incSum
+  refine sum_zero_of_bounded _ _ _ ?_
+  ipra_enter [hI] with [hz]
+  exact (inc_body_at _ _ _ (var 0)).eqTrans (inc_zero_height _ _ _ _ hz)
 
 private theorem inc_sum_at_height (p w J I₀ : PTm n) (bound : Γ ⊢[PRAAx] lt w (wordBound p))
     (hh : Γ ⊢[PRAAx] heightAt p J ≐ succ I₀) : Γ ⊢[PRAAx] incSum p w J ≐ upperAtom p w J := by
   refine Prf.eqTrans ?_ (upper_atom_at_height p w J I₀ hh).eqSymm
   refine .orE (lt_or_le I₀ (heightBound p)) ?_ ?_
   · have hh' := hh.wk (ψ := lt I₀ (heightBound p))
-    have spread : (lt I₀ (heightBound p)) :: Γ ⊢[PRAAx] incSum p w J ≐
-        ap2 (sumF (dB incBody)) (heightBound p) (pairT I₀ (pairT p (pairT w J))) := by
-      unfold incSum
-      refine sum_congr_bounded _ _ _ _ _ ?_
-      ipra_enter [hI] with [hh']
-      exact inc_delta _ _ _ _ (var 0) hh'
-    exact spread.eqTrans ((sum_delta incBody Prf.hyp0).eqTrans
-      ((inc_body_at p w J I₀).eqTrans (inc_at_height p w J I₀ hh')))
+    refine Prf.eqTrans ?_ ((sum_delta incBody Prf.hyp0).eqTrans ((inc_body_at p w J I₀).eqTrans (inc_at_height p w J I₀ hh')))
+    unfold incSum
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hI] with [hh']
+    exact inc_delta _ _ _ _ (var 0) hh'
   · have beyond : le (heightBound p) I₀ :: Γ ⊢[PRAAx] le (heightBound p) I₀ := Prf.hyp0
     have hh' := hh.wk (ψ := le (heightBound p) I₀)
-    have sumZero : le (heightBound p) I₀ :: Γ ⊢[PRAAx] incSum p w J ≐ zero := by
-      unfold incSum
-      refine sum_zero_of_bounded _ _ _ ?_
-      ipra_enter [hI] with [hh', beyond]
-      exact (inc_body_at _ _ _ (var 0)).eqTrans (inc_off _ _ _ _ (var 0) hh'
-        (.impI (lt_irrefl _ _ (lt_of_lt_of_le (lt_congr Prf.hyp0.eqSymm (.eqRefl _) hI.wk) beyond.wk))))
-    have gone := (removed_at_height p w J I₀ hh').eqTrans (mul_eq_zero_of_right ((Common.congrSg
-      ((congrMonus (digit_beyond p w I₀ bound.wk beyond) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans sg_zero))
-    exact sumZero.eqTrans (mul_eq_zero_of_left gone).eqSymm
+    refine Prf.eqTrans ?_ (mul_eq_zero_of_left ((removed_at_height p w J I₀ hh').eqTrans (mul_eq_zero_of_right ((Common.congrSg
+      ((congrMonus (digit_beyond p w I₀ bound.wk beyond) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans sg_zero)))).eqSymm
+    unfold incSum
+    refine sum_zero_of_bounded _ _ _ ?_
+    ipra_enter [hI] with [hh', beyond]
+    exact (inc_body_at _ _ _ (var 0)).eqTrans (inc_off _ _ _ _ (var 0) hh'
+      (.impI (lt_irrefl _ _ (lt_of_lt_of_le (lt_congr Prf.hyp0.eqSymm (.eqRefl _) hI.wk) beyond.wk))))
 
 /-- The changes of the capped digits when column `J` is added sum to the upper atom of the column. -/
 theorem inc_sum_eq_atom (p w J : PTm n) (bound : Γ ⊢[PRAAx] lt w (wordBound p)) :
@@ -260,16 +242,13 @@ private theorem upper_prefix_succ (p w J : PTm n) :
 
 private theorem cap_sum_succ (p w J : PTm n) (bound : Γ ⊢[PRAAx] lt w (wordBound p)) :
     Γ ⊢[PRAAx] capSum p w (succ J) ≐ capSum p w J + upperAtom p w J := by
-  have pointwise : Γ ⊢[PRAAx] capSum p w (succ J) ≐
-      ap2 (sumF (addBody capBody incBody)) (heightBound p) (pairT p (pairT w J)) := by
-    unfold capSum
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hI]
-    rw [inst2_addBody]
-    exact (cap_body_at _ _ _ (var 0)).eqTrans ((cap_term_succ _ _ _ (var 0)).eqTrans
-      (congrAdd (cap_body_at _ _ _ (var 0)).eqSymm (inc_body_at _ _ _ (var 0)).eqSymm))
-  exact pointwise.eqTrans ((sum_add capBody incBody _ _).eqTrans
-    (congrAdd (.eqRefl _) (inc_sum_eq_atom p w J bound)))
+  refine Prf.eqTrans ?_ ((sum_add capBody incBody _ _).eqTrans (congrAdd (.eqRefl _) (inc_sum_eq_atom p w J bound)))
+  unfold capSum
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hI]
+  rw [inst2_addBody]
+  exact (cap_body_at _ _ _ (var 0)).eqTrans ((cap_term_succ _ _ _ (var 0)).eqTrans
+    (congrAdd (cap_body_at _ _ _ (var 0)).eqSymm (inc_body_at _ _ _ (var 0)).eqSymm))
 
 private theorem cap_sum_zero (p w : PTm n) : Γ ⊢[PRAAx] capSum p w zero ≐ zero := by
   unfold capSum

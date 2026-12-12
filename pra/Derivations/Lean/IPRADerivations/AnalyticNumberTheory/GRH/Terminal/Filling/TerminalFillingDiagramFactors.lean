@@ -58,10 +58,9 @@ private theorem decoded_column_of_shape (A D d u k : PTm n)
       digitRows (dimension (entry A k)) (height (entry A k))
         (digit (fillingRadix A d) (retainedFillingWord A d u) k) ≐ entry (decodedFilling D d u) k := by
   have shape := same_shape_at A D d k hs hk
-  have sameDigit := digit_congr (filling_radix_of_shape A D d hs) (retained_word_of_shape A D d u hs hu)
-    (.eqRefl k)
   refine Prf.eqTrans ?_ (decoded_filling_at D d u k hk).eqSymm
-  ipra_congr (digitRows (var 0) (var 1) (var 2) : PTm 3) with [shape.andE₁,shape.andE₂,sameDigit]
+  ipra_congr (digitRows (var 0) (var 1) (var 2) : PTm 3) with
+    [shape.andE₁,shape.andE₂,digit_congr (filling_radix_of_shape A D d hs) (retained_word_of_shape A D d u hs hu) (.eqRefl k)]
 
 /-- The compact left product is the literal identity product of the marked and decoded fillings. -/
 theorem marked_identity_product (D P b d z u : PTm n)
@@ -91,52 +90,31 @@ private theorem right_factor_at (D P b d z u k : PTm n) (hv : Γ ⊢[PRAAx] fill
     Γ ⊢[PRAAx] inst2 (LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion.choiceBody rightFillingTerm)
         k (choiceData (fillingRadix A d) (retainedFillingWord A d u) A) ≐
       inst2 TerminalFillingPolynomialProduct.scalarBody k (pairT F (pairT b z)) := by
-  let A := evaluatedDiagram D P b d z
-  let c := entry D k
-  let N := dimension c
-  let h := height c
-  let E := scalarFields (fstT c) 0
-  let Q := scalarFields (fstT c) 3
-  let F := rowLabels D (decodedFilling D d u) d
-  let R := entry (decodedFilling D d u) k
-  let X := selectLabels E R Q h
+  let A := evaluatedDiagram D P b d z; let c := entry D k; let N := dimension c; let h := height c
+  let E := scalarFields (fstT c) 0; let Q := scalarFields (fstT c) 3
+  let F := rowLabels D (decodedFilling D d u) d; let R := entry (decodedFilling D d u) k; let X := selectLabels E R Q h
   have shape := diagram_shape (Γ := Γ) D P b d z
   have kept := lt_congr (.eqRefl u) (retained_count_of_shape A D d shape).eqSymm hu
   have size := same_shape_at A D d k shape hk
-  have rows := decoded_column_of_shape A D d u k shape kept hk
-  have label := label_matrix_at (Γ := Γ) D P d k hk
-  have dim := TerminalFillingDiagramRows.label_dimension_at (Γ := Γ) D P d k hk
   have B : Γ ⊢[PRAAx] scalarFields (fstT (entry A k)) 1 ≐ scalarTable E b N z := by
     refine (evaluated_field_at (Γ := Γ) (rowLabels D P d) b d z k 1 hk).eqTrans ?_
     ipra_congr (scalarTable (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [label,.eqRefl b,dim,.eqRefl z]
-  have cols : Γ ⊢[PRAAx] scalarFields (fstT (entry A k)) 3 ≐ scalarFields (fstT (entry D k)) 3 :=
-    (evaluated_field_at (Γ := Γ) (rowLabels D P d) b d z k 3 hk).eqTrans (label_columns_at D P d k hk)
-  have raw : Γ ⊢[PRAAx] scalarDet (minorTable (scalarFields (fstT (entry A k)) 1)
-        (digitRows (dimension (entry A k)) (height (entry A k))
-          (digit (fillingRadix A d) (retainedFillingWord A d u) k))
-        (scalarFields (fstT (entry A k)) 3) (dimension (entry A k)) (height (entry A k)))
-      (height (entry A k)) ≐ scalarDet (minorTable (scalarTable E b N z) (entry (decodedFilling D d u) k)
-        (scalarFields (fstT (entry D k)) 3) (dimension (entry D k)) (height (entry D k))) (height (entry D k)) := by
-    ipra_congr (scalarDet (minorTable (var 0) (var 1) (var 2) (var 3) (var 4)) (var 4) : PTm 5)
-      with [B,rows,cols,size.andE₁,size.andE₂]
-  have spec := selected_specialization E R Q b N h z
-    (diagram_row_at D (decodedFilling D d u) d k (decoded_valid D d u hv) hk) (valid_at D d k hv hk).andE₂
-  have columnEq : Γ ⊢[PRAAx] selectedLabelColumn (entry F k) ≐ pairT X h := by
+      with [label_matrix_at D P d k hk,.eqRefl b,TerminalFillingDiagramRows.label_dimension_at D P d k hk,.eqRefl z]
+  have selected : Γ ⊢[PRAAx] entry (selectedLabelColumns F d) k ≐ pairT X h := by
+    refine (selected_label_column_at F d k hk).eqTrans ?_
     unfold selectedLabelColumn TerminalFillingPolynomialProduct.column
     ipra_congr (pairT (selectLabels (var 0) (var 1) (var 2) (var 3)) (var 3) : PTm 4)
-      with [label_matrix_at D (decodedFilling D d u) d k hk,
-        label_rows_at D (decodedFilling D d u) d k hk,
-        label_columns_at D (decodedFilling D d u) d k hk,
-        TerminalFillingDiagramRows.label_height_at D (decodedFilling D d u) d k hk]
-  have selected := (selected_label_column_at F d k hk).eqTrans columnEq
-  have right : Γ ⊢[PRAAx] scalarDet (scalarTable (fstT (entry (selectedLabelColumns F d) k)) b
-        (sndT (entry (selectedLabelColumns F d) k)) z) (sndT (entry (selectedLabelColumns F d) k)) ≐
-      scalarDet (scalarTable X b h z) h := by
-    ipra_congr (scalarDet (scalarTable (var 0) (var 1) (var 2) (var 3)) (var 2) : PTm 4)
+      with [label_matrix_at D (decodedFilling D d u) d k hk, label_rows_at D (decodedFilling D d u) d k hk,
+        label_columns_at D (decodedFilling D d u) d k hk, TerminalFillingDiagramRows.label_height_at D (decodedFilling D d u) d k hk]
+  refine (compact_right_minor_at A d u k kept hk).eqTrans (Prf.eqTrans ?_
+    ((selected_specialization E R Q b N h z (diagram_row_at D (decodedFilling D d u) d k (decoded_valid D d u hv) hk)
+      (valid_at D d k hv hk).andE₂).eqTrans ((scalar_column_at (selectedLabelColumns F d) b k z).eqTrans ?_).eqSymm))
+  · ipra_congr (scalarDet (minorTable (var 0) (var 1) (var 2) (var 3) (var 4)) (var 4) : PTm 5)
+      with [B,decoded_column_of_shape A D d u k shape kept hk,
+        (evaluated_field_at (rowLabels D P d) b d z k 3 hk).eqTrans (label_columns_at D P d k hk),size.andE₁,size.andE₂]
+      using [A,evaluatedDiagram,R,Q,N,h,c]
+  · ipra_congr (scalarDet (scalarTable (var 0) (var 1) (var 2) (var 3)) (var 2) : PTm 4)
       with [selected.fstE,.eqRefl b,selected.sndE,.eqRefl z]
-  exact (compact_right_minor_at A d u k kept hk).eqTrans
-    (raw.eqTrans (spec.eqTrans ((scalar_column_at (selectedLabelColumns F d) b k z).eqTrans right).eqSymm))
 
 /-- The compact right product is the value of the literal decoded filling polynomial at the grid point. -/
 theorem decoded_right_product (D P b d z u : PTm n) (hv : Γ ⊢[PRAAx] fillingValid D d)
