@@ -2576,6 +2576,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassFormula
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassLocalDensity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassEuler
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassCofinal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassNeighbors
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselColumns
