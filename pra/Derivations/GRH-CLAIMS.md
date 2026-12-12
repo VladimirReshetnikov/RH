@@ -5721,14 +5721,17 @@ is computed.
    reduces the regular representation part to a trace rule, a phase
    table and a rank bound. The [root criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootLevel.lean)
    uses the [exact orbit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelOrbitCount.lean).
-   [Field evaluation and bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLevel.lean)
-   now supply the two programs. Construct the irreducible polynomial
-   and generator and prove that the conjugate products have
+   [Bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSelection.lean)
+   supplies the field presentation and [its generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean)
+   when an irreducible polynomial exists at the given degree.
+   Prove this existence and show that the conjugate products have
    [coefficient words over the prime field](GRH-FINITE-CHARACTER.md).
    Prove the retained dimension bound and level sizes and give
    the actual projection generators. For the second moment, supply
-   the integral lattice data and marked maps and establish the shell
-   counts and the [metric bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricCost.lean).
+   the integral lattice data, basis codes and marked maps, and
+   prove the [weighted lower count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSampleDimension.lean)
+   for a decodable family of shell vectors. The metric bounds
+   use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
    traces. Construct the rational filling matrix and bound the
@@ -5737,13 +5740,17 @@ is computed.
    The [quadratic coefficient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
    reads one stored table. The [translated coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
    use [signed integral rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumIntegralCoordinateRows.lean).
-   For the actual representatives prove integrality of both
-   quadratic traces and both scaled coefficients.
+   [Ramanujan synthesis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanSynthesis.lean)
+   recovers scaled values at the primitive phases. Complete the
+   coefficient recovery and prove integrality of both quadratic
+   traces and both scaled coefficients for the representatives.
    For each selected column and embedding, the
    [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedMassReadings.lean) uses
    the sum of the absolute coefficient sizes and a uniform response
-   energy bound. The [lift argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMass.lean)
-   assembles the latter from individual estimates. Supply the
+   energy bound. The [lift comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftActualPrice.lean)
+   chooses a rate and pays both sides of its price test under
+   the local hypotheses. Prove the [branch margin](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchMargin.lean)
+   and apply the comparison uniformly in the labels. Supply the
    source tables, embedding estimates, coefficient bounds,
    lift matrices, approximation errors, [class counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
    and auxiliary columns.
