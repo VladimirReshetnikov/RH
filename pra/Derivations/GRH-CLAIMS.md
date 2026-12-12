@@ -5701,10 +5701,13 @@ determinant argument.
   we derive the orthogonal projection, its invariance and its trace.
   The [resulting level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
   replaces the projection conditions with an integer rank bound.
-  The [label count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLabels.lean)
-  gives sufficient inequalities for this bound. The actual counts,
-  their relation to the retained dimension, the choice of seeds,
-  and the split and rescaling of the original reduction remain open.
+  The [label criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLevel.lean)
+  uses the [computed list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelCriterion.lean),
+  the [tuple count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTupleBound.lean)
+  and the [totient bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTotient.lean).
+  The primitive polynomial count, retained dimension, choice of
+  seeds, numerical thresholds and split and rescaling of the
+  original reduction remain open.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5745,8 +5748,15 @@ determinant argument.
   The [adjugate criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborAdjugateDescent.lean)
   now computes this denominator from the forward determinant
   magnitude and the trace dual from a common discriminant multiple.
-  We still need the integral forms and maps, their determinant and
-  divisibility bounds, a good prime, the forward generator and trace
+  The [isometry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIsometryDescent.lean)
+  gives this determinant magnitude from the two trace determinants.
+  The [volume comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborVolumeDescent.lean)
+  reduces the enlarged determinant to the lower rank block and the
+  added summand. For determinant `D^i` at rank `i`, the
+  [common discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborRankTests.lean)
+  and quotient can be computed from the height of the tower.
+  We still need the integral forms and maps, their determinant
+  formulas, a good prime, the forward generator and trace
   conditions, lattice lists, marked splittings, frames and shell counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
@@ -5791,8 +5801,11 @@ determinant argument.
   fixes the quadratic Gauss sum while varying the cyclotomic label.
   A [single table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
   now gives both rational operands and a bound on the sampled
-  coordinate. We still need the table and embedding bounds for
-  the actual source, together with the common generator.
+  coordinate. The [signed Gauss square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSquare.lean)
+  controls specialization of a [product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticProductRows.lean).
+  The [frame bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFrameCoordinateBound.lean)
+  uses the stored coefficients. We still need the actual table,
+  its torsion values, the embedding bounds and a common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -5819,7 +5832,16 @@ determinant argument.
   construct its inverse. This route needs neither a separate
   irreducibility proof nor an inverse derivative estimate. The
   three norm estimates still need to fit the numerical budget at
-  the rank selected by the level tests.
+  the rank selected by the level tests. For the selected rows,
+  [Hadamard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedGram.lean)
+  and the [projection estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedMetric.lean)
+  reduce the determinant input to unprojected energies. For
+  `X` support paths with each weighted cost at most `H`, the
+  [sum has energy at most X²H](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedEnergy.lean).
+  This gives a sufficient [path bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedPathLimit.lean).
+  The [unweighted variant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedResponseReadings.lean)
+  also charges the square of a uniform coefficient bound. It
+  remains to show the bounds fit the actual support and weights.
 * **Finite primes.** [The Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean)
   recovers sorted valuations from local partial product data aligned
   with the final polynomial. A separate [local basis test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalConjugation.lean)
