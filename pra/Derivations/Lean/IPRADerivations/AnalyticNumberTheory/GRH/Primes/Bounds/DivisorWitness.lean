@@ -59,9 +59,8 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
     simp only [P, ws, witAt, subst_aggAt, subst_bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
       Syn.inst_zero, Syn.subst_inst_shift]
-    refine .andI (le_congr (agg_zero_maximum (witBody body) w).eqSymm (.eqRefl _) (le_refl _)) ?_
-    refine .impI ?_
-    exact lt_irrefl zero _ (le_congr (.eqRefl _) (agg_zero_someBit body w) Prf.hyp0)
+    exact .andI (le_congr (agg_zero_maximum (witBody body) w).eqSymm (.eqRefl _) (le_refl _))
+      (.impI (lt_irrefl zero _ (le_congr (.eqRefl _) (agg_zero_someBit body w) Prf.hyp0)))
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, ws, witAt, subst_aggAt, subst_bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
@@ -69,38 +68,25 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     refine .impI ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-    have hM : Δ ⊢[PRAAx] le (witAt body (var 0) ws) (var 0) := .andE₁ ih
-    have recS := agg_any_succ (Γ := Δ) body (var 0) ws
     have rw0 := readWit (Γ := Δ) body (var 0) ws
     refine .orE (zero_or_succ (bodyAt body (var 0) ws)) ?_ ?_
-    · -- The new body is `0`: the witness and the test stay.
-      let Δ0 := (bodyAt body (var 0) ws ≐ zero) :: Δ
+    · let Δ0 := (bodyAt body (var 0) ws ≐ zero) :: Δ
       have hb : Δ0 ⊢[PRAAx] bodyAt body (var 0) ws ≐ zero := Prf.hyp0
-      have hsg : Δ0 ⊢[PRAAx] sg (bodyAt body (var 0) ws) ≐ zero :=
-        (Common.congrSg hb).eqTrans sg_zero
       have eM := agg_max_succ_of_zero (witBody body) (var 0) ws
-        (rw0.wk.eqTrans (mul_eq_zero_of_right hsg))
-      have eS : Δ0 ⊢[PRAAx] aggAt .someBit body (succ (var 0)) ws ≐ sg (aggAt .someBit body (var 0) ws) :=
-        recS.wk.eqTrans (Common.congrSg (add_eq_of_right_zero hb))
-      refine .andI (le_congr eM.eqSymm (.eqRefl _) (le_trans hM.wk (le_succ_self _))) (.impI ?_)
-      have hS : (le (succ zero) (aggAt .someBit body (succ (var 0)) ws) :: Δ0) ⊢[PRAAx]
-          le (succ zero) (aggAt .someBit body (var 0) ws) :=
-        pos_of_sg (le_congr (.eqRefl _) eS.wk Prf.hyp0)
-      have h2 := Prf.impE (Prf.andE₂ ih.wk.wk) hS
-      refine .andI ?_ ?_
-      · exact lt_congr eM.wk.eqSymm (.eqRefl _) (le_trans (Prf.andE₁ h2) (le_succ_self _))
-      · exact le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm (Prf.andE₂ h2)
-    · -- The new body is positive: the witness becomes `J'`.
-      let Δ1 := (bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ
+        (rw0.wk.eqTrans (mul_eq_zero_of_right ((Common.congrSg hb).eqTrans sg_zero)))
+      exact .andI (le_congr eM.eqSymm (.eqRefl _) (le_trans ih.andE₁.wk (le_succ_self _))) (.impI
+        (let h2 := Prf.impE ih.andE₂.wk.wk (pos_of_sg (le_congr (.eqRefl _)
+          ((agg_any_succ (Γ := Δ) body (var 0) ws).wk.eqTrans (Common.congrSg (add_eq_of_right_zero hb))).wk Prf.hyp0))
+        .andI (lt_congr eM.wk.eqSymm (.eqRefl _) (le_trans h2.andE₁ (le_succ_self _)))
+          (le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm h2.andE₂)))
+    · let Δ1 := (bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ
       have hb : Δ1 ⊢[PRAAx] bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws)) := Prf.hyp0
-      have hsg : Δ1 ⊢[PRAAx] sg (bodyAt body (var 0) ws) ≐ succ zero :=
-        (Common.congrSg hb).eqTrans (sg_succ _)
-      have entry := rw0.wk.eqTrans ((congrMul (.eqRefl _) hsg).eqTrans (Common.mul_one_right _))
-      have eM := agg_max_succ_of_le (witBody body) (var 0) ws entry hM.wk
-      refine .andI (le_congr eM.eqSymm (.eqRefl _) (le_succ_self _)) (.impI (.andI ?_ ?_))
-      · exact lt_congr eM.wk.eqSymm (.eqRefl _) (le_refl _)
-      · exact le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm
-          (Common.one_le_of_pos hb.wk)
+      have eM := agg_max_succ_of_le (witBody body) (var 0) ws
+        (rw0.wk.eqTrans ((congrMul (.eqRefl _) ((Common.congrSg hb).eqTrans (sg_succ _))).eqTrans (Common.mul_one_right _)))
+        ih.andE₁.wk
+      exact .andI (le_congr eM.eqSymm (.eqRefl _) (le_succ_self _))
+        (.impI (.andI (lt_congr eM.wk.eqSymm (.eqRefl _) (le_refl _))
+          (le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm (Common.one_le_of_pos hb.wk))))
   have h := qfIndUpTo J (P := P) ⟨trivial, trivial, trivial, trivial⟩ base step
   simp only [P, ws, witAt, subst_aggAt, subst_bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] at h
@@ -118,10 +104,9 @@ theorem div_elim (e5 : Fin 5 → PTm k)
     Γ ⊢[PRAAx] le (e5 1) (e5 3) ⋏
       (lt (quotWord e5) (pw (e5 0) (monus (e5 3) (e5 1))) ⋏
         le (succ zero) (app PacketPolynomial.productEquals
-          (six (e5 0) (e5 1) (e5 2) (monus (e5 3) (e5 1)) (quotWord e5) (e5 4)))) := by
-  have factors := mul_pos_elim (one_le_of_eq_one ((readDivides (Γ := Γ) e5).eqSymm.eqTrans hdiv))
-  have hw := any_elim divBody e5 factors.andE₂
-  exact .andI (le_of_leBit_pos factors.andE₁) (.andI hw.andE₁
-    (le_congr (.eqRefl _) (readDivBody _ e5) hw.andE₂))
+          (six (e5 0) (e5 1) (e5 2) (monus (e5 3) (e5 1)) (quotWord e5) (e5 4)))) :=
+  let factors := mul_pos_elim (one_le_of_eq_one ((readDivides (Γ := Γ) e5).eqSymm.eqTrans hdiv))
+  let hw := any_elim divBody e5 factors.andE₂
+  .andI (le_of_leBit_pos factors.andE₁) (.andI hw.andE₁ (le_congr (.eqRefl _) (readDivBody _ e5) hw.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

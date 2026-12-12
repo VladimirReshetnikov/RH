@@ -52,13 +52,12 @@ theorem v_low {p N L : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hL : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] le (val p (lcmu N)) L :=
   val_le_of_lt_pow hp (lt_of_lt_of_le hL (pw_le_pw (succ L) (prime_two hp)))
 
-theorem le_lcmu (N : PTm n) : Γ ⊢[PRAAx] le N (lcmu N) := by
-  refine .orE (zero_or_succ N) ?_ ?_
-  · exact le_congr (Prf.hyp0 : ((N ≐ zero) :: Γ) ⊢[PRAAx] N ≐ zero).eqSymm (.eqRefl _) (zero_le _)
-  · have hs : ((N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
-    have d := Prf.andE₂ (lcmu_dvd (Γ := (N ≐ succ (pred N)) :: Γ) (pred N))
-    have a := dvd_le' (Common.succ_pos _) d (lcmu_pos _)
-    exact le_congr hs.eqSymm (congrAp2 lcmuF hs.eqSymm (.eqRefl zero)) a
+theorem le_lcmu (N : PTm n) : Γ ⊢[PRAAx] le N (lcmu N) :=
+  .orE (zero_or_succ N)
+    (le_congr (Prf.hyp0 : ((N ≐ zero) :: Γ) ⊢[PRAAx] N ≐ zero).eqSymm (.eqRefl _) (zero_le _))
+    (let hs : ((N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
+    le_congr hs.eqSymm (congrAp2 lcmuF hs.eqSymm (.eqRefl zero))
+      (dvd_le' (Common.succ_pos _) (lcmu_dvd (Γ := (N ≐ succ (pred N)) :: Γ) (pred N)).andE₂ (lcmu_pos _)))
 
 /-! ## Pointwise comparisons of the weights -/
 
@@ -68,30 +67,24 @@ variable {q N K F : PTm n}
 
 theorem ell_eq (q M K F : PTm n) :
     Γ ⊢[PRAAx] inst2 (ellB wt) q (pairT M (pairT K F)) ≐ (isP q * val q M) * U q K F := by
-  rw [inst2_ell]
-  exact congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _)))
+  rw [inst2_ell]; exact congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _)))
     ((congrInst2 wt (.eqRefl _) (snd_pair _ _)).eqTrans (wt_at _ _ _))
 
 theorem th_eq (q K F : PTm n) : Γ ⊢[PRAAx] inst2 thB q (pairT K F) ≐ isP q * U q K F := by
   rw [inst2_thB]; exact congrMul (.eqRefl _) (wt_at _ _ _)
 
-theorem ell_tail (hNq : Γ ⊢[PRAAx] lt N q) : Γ ⊢[PRAAx] inst2 (ellB wt) q (pairT (lcmu N) (pairT K F)) ≐ zero := by
-  refine (ell_eq q (lcmu N) K F).eqTrans ?_
-  refine .orE (isP_01 q) ?_ ?_
-  · exact zero_mul_l (zero_mul_l Prf.hyp0 _) _
-  · have hv := v_tail (prime_of_isP (Prf.hyp0 : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one)) hNq.wk
-    exact zero_mul_l (mul_eq_zero_of_right hv) _
+theorem ell_tail (hNq : Γ ⊢[PRAAx] lt N q) : Γ ⊢[PRAAx] inst2 (ellB wt) q (pairT (lcmu N) (pairT K F)) ≐ zero :=
+  (ell_eq q (lcmu N) K F).eqTrans (.orE (isP_01 q) (zero_mul_l (zero_mul_l Prf.hyp0 _) _)
+    (zero_mul_l (mul_eq_zero_of_right (v_tail (prime_of_isP (Prf.hyp0 : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one)) hNq.wk)) _))
 
 /-- A weight bound `v ≤ c` for primes gives `[q prime] v u_q ≤ c [q prime] u_q`. -/
 theorem weigh {c : PTm n} (hv : ((isP q ≐ one) :: Γ) ⊢[PRAAx] le (val q (lcmu N)) c) :
     Γ ⊢[PRAAx] le (one * inst2 (ellB wt) q (pairT (lcmu N) (pairT K F))) (c * inst2 thB q (pairT K F)) := by
   refine le_congr (congrMul (.eqRefl _) (ell_eq q (lcmu N) K F)).eqSymm
-    (congrMul (.eqRefl _) (th_eq q K F)).eqSymm ?_
-  refine .orE (isP_01 q) ?_ ?_
+    (congrMul (.eqRefl _) (th_eq q K F)).eqSymm (.orE (isP_01 q) ?_ ?_)
   · have e := natEq (Prf.hyp0 : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q ≐ zero)
     ipra_le 0 with (𝔞 c * 𝔞 (U q K F) - 𝔞 (val q (lcmu N)) * 𝔞 (U q K F)) * e
-  · have h1 : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one := Prf.hyp0
-    have e := natEq h1
+  · have e := natEq (Prf.hyp0 : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one)
     have a := mul_le_mul_right (U q K F) hv
     ipra_le sl a with (𝔞 c * 𝔞 (U q K F) - 𝔞 (val q (lcmu N)) * 𝔞 (U q K F)) * e
 
@@ -103,10 +96,8 @@ end Points
 theorem psi_theta {N r L K F : PTm n} (hrN : Γ ⊢[PRAAx] le r N) (hr : Γ ⊢[PRAAx] lt N (succ r * succ r))
     (hL : Γ ⊢[PRAAx] lt N (pw two (succ L))) :
     Γ ⊢[PRAAx] le (Psi wt N (pairT K F)) (Theta N (pairT K F) + L * Theta r (pairT K F)) := by
-  have hNs : (Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift N) (succ (Syn.shift r) * succ (Syn.shift r)) := by
-    simpa [Fm.shift, Syn.shift] using hr.shift
-  have hLs : (Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift N) (pw two (succ (Syn.shift L))) := by
-    simpa [Fm.shift, Syn.shift] using hL.shift
+  have hNs : (Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift N) (succ (Syn.shift r) * succ (Syn.shift r)) := by simpa [Fm.shift, Syn.shift] using hr.shift
+  have hLs : (Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift N) (pw two (succ (Syn.shift L))) := by simpa [Fm.shift, Syn.shift] using hL.shift
   have e0 := natEq (psi_lcm (Γ := Γ) wt N (pairT K F))
   have e1 := natEq (sum_ext (Γ := Γ) (ellB wt) (B := N) (x := pairT (lcmu N) (pairT K F)) (N := succ (lcmu N))
     (fun Δ a hs hl => by
@@ -128,22 +119,14 @@ theorem psi_theta {N r L K F : PTm n} (hrN : Γ ⊢[PRAAx] le r N) (hr : Γ ⊢[
     (.allI (.impI (by
       simp only [inst2_offB]
       rw [show Syn.shift (pairT (succ r) (pairT (lcmu N) (pairT K F))) =
-          pairT (succ (Syn.shift r)) (pairT (lcmu (Syn.shift N)) (pairT (Syn.shift K) (Syn.shift F))) by
-          simp [Syn.shift],
-        show Syn.shift (pairT (succ r) (pairT K F)) = pairT (succ (Syn.shift r)) (pairT (Syn.shift K) (Syn.shift F)) by
-          simp [Syn.shift],
+          pairT (succ (Syn.shift r)) (pairT (lcmu (Syn.shift N)) (pairT (Syn.shift K) (Syn.shift F))) by simp [Syn.shift],
+        show Syn.shift (pairT (succ r) (pairT K F)) = pairT (succ (Syn.shift r)) (pairT (Syn.shift K) (Syn.shift F)) by simp [Syn.shift],
         show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
-      have ed1 : (lt (var 0) (Syn.shift (monus N r)) :: Γ.map Fm.shift) ⊢[PRAAx]
-          fstT (pairT (succ (Syn.shift r)) (pairT (lcmu (Syn.shift N)) (pairT (Syn.shift K) (Syn.shift F)))) + var 0 ≐
-            succ (Syn.shift r) + var 0 := congrAdd (fst_pair _ _) (.eqRefl _)
-      have ed2 : (lt (var 0) (Syn.shift (monus N r)) :: Γ.map Fm.shift) ⊢[PRAAx]
-          fstT (pairT (succ (Syn.shift r)) (pairT (Syn.shift K) (Syn.shift F))) + var 0 ≐ succ (Syn.shift r) + var 0 :=
-        congrAdd (fst_pair _ _) (.eqRefl _)
-      have b := weigh (Γ := lt (var 0) (Syn.shift (monus N r)) :: Γ.map Fm.shift) (q := succ (Syn.shift r) + var 0)
-        (N := Syn.shift N) (K := Syn.shift K) (F := Syn.shift F) (c := one)
-        (v_mid (prime_of_isP Prf.hyp0) (by ipra_le 𝔞 (var 0)) hNs.wk.wk)
-      exact le_congr (congrMul (.eqRefl _) (congrInst2 (ellB wt) ed1 (snd_pair _ _))).eqSymm
-        (congrMul (.eqRefl _) (congrInst2 thB ed2 (snd_pair _ _))).eqSymm b)))
+      exact le_congr (congrMul (.eqRefl _) (congrInst2 (ellB wt) (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))).eqSymm
+        (congrMul (.eqRefl _) (congrInst2 thB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))).eqSymm
+        (weigh (Γ := lt (var 0) (Syn.shift (monus N r)) :: Γ.map Fm.shift) (q := succ (Syn.shift r) + var 0)
+          (N := Syn.shift N) (K := Syn.shift K) (F := Syn.shift F) (c := one)
+          (v_mid (prime_of_isP Prf.hyp0) (by ipra_le 𝔞 (var 0)) hNs.wk.wk)))))
   ipra_le sl hh + sl ht + 𝔞 (Theta r (pairT K F)) with et - e0 - e1 - e2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PsiTheta

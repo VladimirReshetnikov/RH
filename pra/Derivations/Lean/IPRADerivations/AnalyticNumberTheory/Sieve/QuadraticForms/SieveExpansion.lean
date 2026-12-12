@@ -68,20 +68,16 @@ theorem kn_cnt {d e P : PTm n} (X : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred 
     Γ ⊢[PRAAx] ap2 (sumF (mdB (mdB cB))) X (pairT e (pairT d P)) ≐
       cnt X (fstT P) (lc d e) (fstT (sndT P)) := by
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  have hd' := MobiusBounds.shift_pos hd
-  have he' := MobiusBounds.shift_pos he
-  have hq' : (Γ.map Fm.shift) ⊢[PRAAx] le one (fstT (Syn.shift P)) := by
-    simpa [Fm.shift, Syn.shift] using hq.shift
-  have sh1 : Syn.shift (pairT e (pairT d P)) = pairT (Syn.shift e) (pairT (Syn.shift d) (Syn.shift P)) := by
-    simp only [Syn.shift, subst_pairT]
-  have sh2 : Syn.shift (pairT (succ (pred (fstT P * lc d e))) (SieveCount.par (fstT P) (lc d e) (fstT (sndT P)))) =
+  rw [show Syn.shift (pairT e (pairT d P)) = pairT (Syn.shift e) (pairT (Syn.shift d) (Syn.shift P)) by
+      simp only [Syn.shift, subst_pairT],
+    show Syn.shift (pairT (succ (pred (fstT P * lc d e))) (SieveCount.par (fstT P) (lc d e) (fstT (sndT P)))) =
       pairT (succ (pred (fstT (Syn.shift P) * lc (Syn.shift d) (Syn.shift e))))
-        (SieveCount.par (fstT (Syn.shift P)) (lc (Syn.shift d) (Syn.shift e)) (fstT (sndT (Syn.shift P)))) := by
-    ipra_ind_simp [Syn.shift, SieveCount.par, subst_pairT, subst_fstT, subst_sndT, lc, subst_ap2, subst_gcd']
-  rw [sh1, sh2]
+        (SieveCount.par (fstT (Syn.shift P)) (lc (Syn.shift d) (Syn.shift e)) (fstT (sndT (Syn.shift P)))) by
+      ipra_ind_simp [Syn.shift, SieveCount.par, subst_pairT, subst_fstT, subst_sndT, lc, subst_ap2, subst_gcd']]
   refine (K_pt cB (var 0) (Syn.shift e) (Syn.shift d) (Syn.shift P)).eqTrans ?_
   rw [inst2_cB]
-  exact (mul_assoc _ _ _).eqTrans (pair_pt hd'.wk he'.wk hq'.wk (var 0))
+  exact (mul_assoc _ _ _).eqTrans (pair_pt (MobiusBounds.shift_pos hd).wk (MobiusBounds.shift_pos he).wk
+    (by simpa [Fm.shift, Syn.shift] using hq.shift.wk) (var 0))
 
 /-! ## Equations with indicator factors -/
 
@@ -111,8 +107,7 @@ theorem ind_cnt (W d e X P : PTm n) :
 /-- The rearrangement of the weights: `(χ q) · (λ_d (λ'_e K)) = ind · ((U_d V_e) (q (d e) K))`. -/
 theorem weights_alg (c1 c2 sd gd se ge Ud Ve q d e K : PTm n) :
     Γ ⊢[PRAAx] ((c1 * c2) * q) * ((d * ((sd * gd) * Ud)) * ((e * ((se * ge) * Ve)) * K)) ≐
-      (c1 * (c2 * (sd * (gd * (se * (ge * one)))))) * ((Ud * Ve) * (q * (d * e) * K)) := by
-  ipra_ring
+      (c1 * (c2 * (sd * (gd * (se * (ge * one)))))) * ((Ud * Ve) * (q * (d * e) * K)) := by ipra_ring
 
 section Expansion
 
@@ -149,41 +144,32 @@ theorem at1_kT (y : PTm n) : at1 kT y =
 theorem pair_id (i j y : PTm n) :
     Γ ⊢[PRAAx] inst3 (Am U V) i j y ≐ at1 kT y * inst3 (Fb U V) i j y := by
   rw [inst3_Am, inst3_wB, at1_kT, inst3_Fb, inst2_lB, inst2_lB]
-  refine (ind_cnt (inst2 U i (sndT y) * inst2 V j (sndT y)) i j (fstT y) (sndT y)).eqTrans ?_
-  exact (weights_alg _ _ _ _ _ _ _ _ _ _ _ _).eqSymm
+  exact (ind_cnt (inst2 U i (sndT y) * inst2 V j (sndT y)) i j (fstT y) (sndT y)).eqTrans (weights_alg _ _ _ _ _ _ _ _ _ _ _ _).eqSymm
 
 /-- One row of the double sum of `Fb` is the outer body `SqR` of the expanded square. -/
 theorem row_F (d X Z P : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB (Fb U V))) Z (pairT d (pairT X P)) ≐
       inst2 (SqR cB (lB U) (lB V)) d (pairT X (pairT Z P)) := by
-  have sc : Γ ⊢[PRAAx] ap2 (sumF (rowB (Fb U V))) Z (pairT d (pairT X P)) ≐
-      inst2 (lB U) d P * ap2 (sumF (RW (mdB cB) (sndB (lB V)))) Z (pairT X (pairT d P)) := by
-    refine sum_scale (rowB (Fb U V)) (RW (mdB cB) (sndB (lB V))) Z (inst2 (lB U) d P) (pairT X (pairT d P))
-      (pairT d (pairT X P)) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [shift_inst2]
-    refine (row_pt (Fb U V) _ _ _).eqTrans ?_
-    rw [inst3_Fb]
-    have f1 := fst_pair (Γ := lt (var 0) (Syn.shift Z) :: Γ.map Fm.shift) (Syn.shift X) (Syn.shift P)
-    have s1 := snd_pair (Γ := lt (var 0) (Syn.shift Z) :: Γ.map Fm.shift) (Syn.shift X) (Syn.shift P)
-    refine (congrMul (congrInst2 (lB U) (.eqRefl _) s1) (congrMul (congrInst2 (lB V) (.eqRefl _) s1)
-      (congrAp2 _ f1 (congrPairT (.eqRefl _) (congrPairT (.eqRefl _) s1))))).eqTrans ?_
-    exact congrMul (.eqRefl _) (inR_pt cB (lB V) _ _ _ _).eqSymm
-  exact sc.eqTrans (SqR_at cB (lB U) (lB V) d X Z P).eqSymm
+  refine (sum_scale (rowB (Fb U V)) (RW (mdB cB) (sndB (lB V))) Z (inst2 (lB U) d P) (pairT X (pairT d P))
+      (pairT d (pairT X P)) (.allI (.impI ?_))).eqTrans (SqR_at cB (lB U) (lB V) d X Z P).eqSymm
+  simp only [shift_pairT]; rw [shift_inst2]
+  refine (row_pt (Fb U V) _ _ _).eqTrans ?_
+  rw [inst3_Fb]
+  have f1 := fst_pair (Γ := lt (var 0) (Syn.shift Z) :: Γ.map Fm.shift) (Syn.shift X) (Syn.shift P)
+  have s1 := snd_pair (Γ := lt (var 0) (Syn.shift Z) :: Γ.map Fm.shift) (Syn.shift X) (Syn.shift P)
+  exact (congrMul (congrInst2 (lB U) (.eqRefl _) s1) (congrMul (congrInst2 (lB V) (.eqRefl _) s1)
+    (congrAp2 _ f1 (congrPairT (.eqRefl _) (congrPairT (.eqRefl _) s1))))).eqTrans
+    (congrMul (.eqRefl _) (inR_pt cB (lB V) _ _ _ _).eqSymm)
 
 /-- The expanded square over the progression, times `χ q`, is the double sum of the pair counts. -/
 theorem expansion (X Z P : PTm n) :
     Γ ⊢[PRAAx] dsum (Am U V) Z Z (pairT X P) ≐
       at1 kT (pairT X P) *
-        ap2 (sumF (LW (LW cB (lB V)) (sndB (lB U)))) X (pairT Z (pairT Z P)) := by
-  have e1 := dsum_scale (Γ := Γ) (Am U V) (Fb U V) kT (fun i j y => pair_id U V i j y) Z Z (pairT X P)
-  have e2 : Γ ⊢[PRAAx] dsum (Fb U V) Z Z (pairT X P) ≐
-      ap2 (sumF (SqR cB (lB U) (lB V))) Z (pairT X (pairT Z P)) := by
-    refine dsum_rows (Fb U V) (SqR cB (lB U) (lB V)) Z Z (pairT X P) (pairT X (pairT Z P)) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact row_F U V _ _ _ _
-  have e3 := square_exchange (Γ := Γ) cB (lB U) (lB V) X Z P
-  exact e1.eqTrans (congrMul (.eqRefl _) (e2.eqTrans e3.eqSymm))
+        ap2 (sumF (LW (LW cB (lB V)) (sndB (lB U)))) X (pairT Z (pairT Z P)) :=
+  (dsum_scale (Γ := Γ) (Am U V) (Fb U V) kT (fun i j y => pair_id U V i j y) Z Z (pairT X P)).eqTrans
+    (congrMul (.eqRefl _) ((dsum_rows (Fb U V) (SqR cB (lB U) (lB V)) Z Z (pairT X P) (pairT X (pairT Z P))
+      (.allI (.impI (by simp only [shift_pairT]; exact row_F U V _ _ _ _)))).eqTrans
+      (square_exchange (Γ := Γ) cB (lB U) (lB V) X Z P).eqSymm))
 
 end Expansion
 

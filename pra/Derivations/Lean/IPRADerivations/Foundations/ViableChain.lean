@@ -69,27 +69,15 @@ variable (I : Instance)
 
 theorem g_congr {i i' a p : PTm k} (h : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] I.g i a p ≐ I.g i' a p :=
-  Prf.eqCongr I.G fun l => by
-    fin_cases l
-    · exact h
-    · exact .eqRefl _
-    · exact .eqRefl _
+  Prf.eqCongr I.G fun l => by fin_cases l <;> first | exact h | exact .eqRefl _
 
 theorem t_congr {i i' a b p : PTm k} (h : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] I.t i a b p ≐ I.t i' a b p :=
-  Prf.eqCongr I.T fun l => by
-    fin_cases l
-    · exact h
-    · exact .eqRefl _
-    · exact .eqRefl _
-    · exact .eqRefl _
+  Prf.eqCongr I.T fun l => by fin_cases l <;> first | exact h | exact .eqRefl _
 
 theorem bd_congr {i i' p : PTm k} (h : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] I.bd i p ≐ I.bd i' p :=
-  Prf.eqCongr I.B fun l => by
-    fin_cases l
-    · exact h
-    · exact .eqRefl _
+  Prf.eqCongr I.B fun l => by fin_cases l <;> first | exact h | exact .eqRefl _
 
 theorem V_congr {j j' a a' p : PTm k} (hj : Γ ⊢[PRAAx] j ≐ j') (ha : Γ ⊢[PRAAx] a ≐ a') :
     Γ ⊢[PRAAx] I.V j a p ≐ I.V j' a' p :=
@@ -109,16 +97,13 @@ def start (p : PTm k) : PTm k := Syn.subst ![p] s
 
 @[simp] theorem subst_start {m : ℕ} (σ : Fin k → PTm m) (p : PTm k) :
     Syn.subst σ (start s p) = start s (Syn.subst σ p) := by
-  simp only [start, Syn.subst_subst]
-  congr 1; funext j; fin_cases j; rfl
+  simp only [start, Syn.subst_subst]; congr 1; funext j; fin_cases j; rfl
 
 @[simp] theorem subst_nxt {m : ℕ} (σ : Fin k → PTm m) (j a p : PTm k) :
-    Syn.subst σ (I.nxt j a p) = I.nxt (Syn.subst σ j) (Syn.subst σ a) (Syn.subst σ p) := by
-  simp [Instance.nxt, Instance.row]
+    Syn.subst σ (I.nxt j a p) = I.nxt (Syn.subst σ j) (Syn.subst σ a) (Syn.subst σ p) := by simp [Instance.nxt, Instance.row]
 
 @[simp] theorem subst_V {m : ℕ} (σ : Fin k → PTm m) (j a p : PTm k) :
-    Syn.subst σ (I.V j a p) = I.V (Syn.subst σ j) (Syn.subst σ a) (Syn.subst σ p) := by
-  simp [Instance.V, Instance.row]
+    Syn.subst σ (I.V j a p) = I.V (Syn.subst σ j) (Syn.subst σ a) (Syn.subst σ p) := by simp [Instance.V, Instance.row]
 
 /-- The step of the chain; variables `0 = t`, `1 = c(t)`, `2 = p`. -/
 def chainStep : PTm 3 := I.nxt (monus (I.h (var 2)) (succ (var 0))) (var 1) (var 2)
@@ -127,20 +112,17 @@ def chainStep : PTm 3 := I.nxt (monus (I.h (var 2)) (succ (var 0))) (var 1) (var
 def chain (t p : PTm k) : PTm k := ap2 (rec2 s (chainStep I)) t p
 
 @[simp] theorem subst_chain {m : ℕ} (σ : Fin k → PTm m) (t p : PTm k) :
-    Syn.subst σ (chain I s t p) = chain I s (Syn.subst σ t) (Syn.subst σ p) := by
-  simp [chain]
+    Syn.subst σ (chain I s t p) = chain I s (Syn.subst σ t) (Syn.subst σ p) := by simp [chain]
 
 theorem chain_zero (p : PTm k) : Γ ⊢[PRAAx] chain I s zero p ≐ start s p :=
   rec2_zero (Γ := Γ) s (chainStep I) p
 
 theorem chain_succ (t p : PTm k) :
     Γ ⊢[PRAAx] chain I s (succ t) p ≐ I.nxt (monus (I.h p) (succ t)) (chain I s t p) p := by
-  have h := rec2_succ (Γ := Γ) s (chainStep I) t p
   have e : Syn.subst ![t, ap2 (rec2 s (chainStep I)) t p, p] (chainStep I) =
       I.nxt (monus (I.h p) (succ t)) (chain I s t p) p := by
-    ipra_ind_simp [chainStep, subst_nxt, Instance.subst_h]
-    rfl
-  rwa [e] at h
+    ipra_ind_simp [chainStep, subst_nxt, Instance.subst_h]; rfl
+  simpa only [chain, e] using rec2_succ (Γ := Γ) s (chainStep I) t p
 
 /-- One step of the chain at time `t < h`: from `c(t) < B(t)` and `V(h ∸ t, c(t)) = 1`, the
 local test at `t`, the edge test, and the invariant at `t + 1`. -/
@@ -150,30 +132,15 @@ theorem chain_step {t p : PTm k} (ht : Γ ⊢[PRAAx] lt t (I.h p))
     Γ ⊢[PRAAx] neg (I.g t (chain I s t p) p ≐ zero) ⋏
       (neg (I.t t (chain I s t p) (chain I s (succ t) p) p ≐ zero) ⋏
         (lt (chain I s (succ t) p) (I.bd (succ t) p) ⋏
-          (I.V (monus (I.h p) (succ t)) (chain I s (succ t) p) p ≐ one))) := by
-  have a₁ := monus_succ_sub ht
-  have a₂ := monus_sub ht
-  have a₃ := succ_monus ht
-  have cs := chain_succ (Γ := Γ) I s t p
-  -- the hypotheses of `V_unfold` at `j = h ∸ (t + 1)`
-  have hb' : Γ ⊢[PRAAx] lt (chain I s t p)
-      (I.bd (monus (I.h p) (succ (monus (I.h p) (succ t)))) p) :=
-    lt_congr (.eqRefl _) (bd_congr I a₁.eqSymm) hb
-  have hv' : Γ ⊢[PRAAx] I.V (succ (monus (I.h p) (succ t))) (chain I s t p) p ≐ one :=
-    (V_congr I a₃ (.eqRefl _)).eqTrans hv
-  have u := V_unfold I hb' hv'
-  refine .andI ?_ (.andI ?_ (.andI ?_ ?_))
-  · exact .impI (.impE (Prf.andE₁ u).wk ((g_congr I a₁.wk).eqTrans Prf.hyp0))
-  · refine .impI (.impE (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ u))).wk ?_)
-    refine (t_congr I a₁.wk).eqTrans (.eqTrans ?_ Prf.hyp0)
-    exact Prf.eqCongr I.T fun l => by
-      fin_cases l
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact cs.wk.eqSymm
-      · exact .eqRefl _
-  · exact lt_congr cs.eqSymm (bd_congr I a₂) (Prf.andE₁ (Prf.andE₂ u))
-  · exact (V_congr I (.eqRefl _) cs).eqTrans (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ u)))
+          (I.V (monus (I.h p) (succ t)) (chain I s (succ t) p) p ≐ one))) :=
+  let a₁ := monus_succ_sub ht
+  let cs := chain_succ (Γ := Γ) I s t p
+  let u := V_unfold I (lt_congr (.eqRefl _) (bd_congr I a₁.eqSymm) hb) ((V_congr I (succ_monus ht) (.eqRefl _)).eqTrans hv)
+  .andI (.impI (.impE u.andE₁.wk ((g_congr I a₁.wk).eqTrans Prf.hyp0)))
+    (.andI (.impI (.impE u.andE₂.andE₂.andE₁.wk ((t_congr I a₁.wk).eqTrans
+      ((Prf.eqCongr I.T fun l => by fin_cases l <;> (try exact .eqRefl _); exact cs.wk.eqSymm).eqTrans Prf.hyp0))))
+      (.andI (lt_congr cs.eqSymm (bd_congr I (monus_sub ht)) u.andE₂.andE₁)
+        ((V_congr I (.eqRefl _) cs).eqTrans u.andE₂.andE₂.andE₂)))
 
 /-- Variables: `0 = t`, `1 = p`. -/
 private def invF (I : Instance) (s : PTm 1) : Fm PTm 2 :=
@@ -185,20 +152,11 @@ private def invF (I : Instance) (s : PTm 1) : Fm PTm 2 :=
 private theorem inv₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] invF I s := by
   ipra_ind (⟨⟨trivial, trivial⟩, trivial, trivial, trivial⟩) [invF, subst_lt, subst_le, subst_start, subst_V,
       subst_chain, Instance.subst_bd, Instance.subst_h]
+  · exact .impI (.impI (.andI (lt_congr (chain_zero I s _).eqSymm (.eqRefl _) Prf.hyp1.andE₁)
+      ((V_congr I (monus_zero _) (chain_zero I s _)).eqTrans Prf.hyp1.andE₂)))
   · refine .impI (.impI ?_)
-    exact .andI (lt_congr (chain_zero I s _).eqSymm (.eqRefl _) (.andE₁ Prf.hyp1))
-      ((V_congr I (monus_zero _) (chain_zero I s _)).eqTrans (.andE₂ Prf.hyp1))
-  · have ih : [invF I s] ⊢[PRAAx]
-        (lt (start s (var 1)) (I.bd zero (var 1)) ⋏
-          (I.V (I.h (var 1)) (start s (var 1)) (var 1) ≐ one)) ⟶
-        le (var 0) (I.h (var 1)) ⟶
-          (lt (chain I s (var 0) (var 1)) (I.bd (var 0) (var 1)) ⋏
-            (I.V (monus (I.h (var 1)) (var 0)) (chain I s (var 0) (var 1)) (var 1) ≐ one)) :=
-      Prf.hyp0
-    refine .impI (.impI ?_)
-    -- `t + 1 ≤ h`, hence `t ≤ h` and `t < h`
-    have r := Prf.impE (Prf.impE ih.wk.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0)
-    exact Prf.andE₂ (Prf.andE₂ (chain_step I s Prf.hyp0 (Prf.andE₁ r) (Prf.andE₂ r)))
+    have r := Prf.impE (Prf.impE (Prf.hyp0 : [invF I s] ⊢[PRAAx] invF I s).wk.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0)
+    exact (chain_step I s Prf.hyp0 r.andE₁ r.andE₂).andE₂.andE₂
 
 variable {I s}
 
@@ -207,33 +165,26 @@ theorem chain_inv {t p : PTm k} (hs : Γ ⊢[PRAAx] lt (start s p) (I.bd zero p)
     (hv : Γ ⊢[PRAAx] I.V (I.h p) (start s p) p ≐ one) (ht : Γ ⊢[PRAAx] le t (I.h p)) :
     Γ ⊢[PRAAx] lt (chain I s t p) (I.bd t p) ⋏
       (I.V (monus (I.h p) t) (chain I s t p) p ≐ one) := by
-  have i := inst (Γ := Γ) (inv₀ I s) (![t, p] : Fin 2 → PTm k)
-  simp [invF] at i
+  have i := inst (Γ := Γ) (inv₀ I s) (![t, p] : Fin 2 → PTm k); simp [invF] at i
   exact .impE (.impE i (.andI hs hv)) ht
 
 /-- The edge tests along the chain: `T(t, c(t), c(t + 1)) ≠ 0` for `t < h`. -/
 theorem chain_edge {t p : PTm k} (hs : Γ ⊢[PRAAx] lt (start s p) (I.bd zero p))
     (hv : Γ ⊢[PRAAx] I.V (I.h p) (start s p) p ≐ one) (ht : Γ ⊢[PRAAx] lt t (I.h p)) :
-    Γ ⊢[PRAAx] neg (I.t t (chain I s t p) (chain I s (succ t) p) p ≐ zero) := by
-  have r := chain_inv hs hv (le_trans (le_succ_self t) ht)
-  exact Prf.andE₁ (Prf.andE₂ (chain_step I s ht (Prf.andE₁ r) (Prf.andE₂ r)))
+    Γ ⊢[PRAAx] neg (I.t t (chain I s t p) (chain I s (succ t) p) p ≐ zero) :=
+  let r := chain_inv hs hv (le_trans (le_succ_self t) ht)
+  (chain_step I s ht r.andE₁ r.andE₂).andE₂.andE₁
 
 /-- The local tests along the chain: `G(t, c(t)) ≠ 0` for `t ≤ h`. -/
 theorem chain_local {t p : PTm k} (hs : Γ ⊢[PRAAx] lt (start s p) (I.bd zero p))
     (hv : Γ ⊢[PRAAx] I.V (I.h p) (start s p) p ≐ one) (ht : Γ ⊢[PRAAx] le t (I.h p)) :
-    Γ ⊢[PRAAx] neg (I.g t (chain I s t p) p ≐ zero) := by
-  have r := chain_inv hs hv ht
-  refine .orE (lt_or_eq_of_le ht) ?_ ?_
-  · exact Prf.andE₁ (chain_step I s Prf.hyp0 (Prf.andE₁ r).wk (Prf.andE₂ r).wk)
-  · -- the last level: `h ∸ t = 0` and `V(0, a) = sg G(h, a)`
-    have hth : ((t ≐ I.h p) :: Γ) ⊢[PRAAx] t ≐ I.h p := Prf.hyp0
-    have z : ((t ≐ I.h p) :: Γ) ⊢[PRAAx] monus (I.h p) t ≐ zero :=
-      (congrMonus (.eqRefl _) hth).eqTrans (le_refl (I.h p))
-    have hb : ((t ≐ I.h p) :: Γ) ⊢[PRAAx] lt (chain I s t p) (I.bd (I.h p) p) :=
-      lt_congr (.eqRefl _) (bd_congr I hth) (Prf.andE₁ r).wk
-    have v0 := (V_zero I hb).eqSymm.eqTrans ((V_congr I z.eqSymm (.eqRefl _)).eqTrans (Prf.andE₂ r).wk)
-    refine .impI (one_ne_zero _ (v0.wk.eqSymm.eqTrans (sg_of_zero ?_)))
-    exact (g_congr I hth.wk.eqSymm).eqTrans Prf.hyp0
+    Γ ⊢[PRAAx] neg (I.g t (chain I s t p) p ≐ zero) :=
+  let r := chain_inv hs hv ht
+  .orE (lt_or_eq_of_le ht) (chain_step I s Prf.hyp0 r.andE₁.wk r.andE₂.wk).andE₁
+    (let hth : ((t ≐ I.h p) :: Γ) ⊢[PRAAx] t ≐ I.h p := Prf.hyp0
+    .impI (one_ne_zero _ (((V_zero I (lt_congr (.eqRefl _) (bd_congr I hth) r.andE₁.wk)).eqSymm.eqTrans
+      ((V_congr I ((congrMonus (.eqRefl _) hth).eqTrans (le_refl (I.h p))).eqSymm (.eqRefl _)).eqTrans r.andE₂.wk)).wk.eqSymm.eqTrans
+      (sg_of_zero ((g_congr I hth.wk.eqSymm).eqTrans Prf.hyp0)))))
 
 end Chain
 

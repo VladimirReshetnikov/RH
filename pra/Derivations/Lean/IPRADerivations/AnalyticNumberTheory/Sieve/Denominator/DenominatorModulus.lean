@@ -50,54 +50,44 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `A_q(y) = ∏_{p ≤ y} p^{[p prime][gcd(p, q) = 1]}`. -/
 abbrev Aq (y q : PTm n) : PTm n := ap2 (prodF (PE totBody)) (succ y) q
 
-theorem fac_at (i q : PTm n) : inst2 (PE totBody) i q = pw i (isP i * eqb (gcd i q) one) := by
-  rw [inst2_PE, inst2_XE, inst2_tot]
+theorem fac_at (i q : PTm n) : inst2 (PE totBody) i q = pw i (isP i * eqb (gcd i q) one) := by rw [inst2_PE, inst2_XE, inst2_tot]
 
 theorem Aq_pos (y q : PTm n) : Γ ⊢[PRAAx] Aq y q ≐ succ (pred (Aq y q)) := PE_pos _ _ _
 
 /-- The valuation of the filtered prime product is its coprimality and range indicator. -/
 theorem val_Aq_at_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (y q : PTm n) :
     Γ ⊢[PRAAx] val p (Aq y q) ≐ eqb (gcd p q) one * sg (monus (succ y) p) := by
-  have e := val_PE hp totBody (succ y) q
-  rw [inst2_XE, inst2_tot] at e
+  have e := val_PE hp totBody (succ y) q; rw [inst2_XE, inst2_tot] at e
   exact e.eqTrans (congrMul ((congrMul (isP_of_prime hp) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
 
 theorem Aq_succ (y q : PTm n) :
     Γ ⊢[PRAAx] Aq (succ y) q ≐ Aq y q * pw (succ y) (isP (succ y) * eqb (gcd (succ y) q) one) := by
-  have e := prod_succ' (Γ := Γ) (PE totBody) (succ y) q
-  rwa [fac_at] at e
+  simpa only [fac_at] using prod_succ' (Γ := Γ) (PE totBody) (succ y) q
 
 /-- A growing prefix step records the new prime and its gcd certificate. -/
 abbrev AqAppendsPrime (y q : PTm n) : Fm PTm n :=
   (Aq (succ y) q ≐ Aq y q * succ y) ⋏ prime (succ y) ⋏ (gcd (succ y) q ≐ one)
 
 /-- The modulus either stays unchanged or appends the next prime coprime to `q`. -/
-theorem Aq_step_cases (y q : PTm n) : Γ ⊢[PRAAx] (Aq (succ y) q ≐ Aq y q) ⋎ AqAppendsPrime y q := by
-  have next := Aq_succ (Γ := Γ) y q
-  have hp := isP_01 (Γ := Γ) (succ y)
-  have hg := eqb_cases (Γ := Γ) (gcd (succ y) q) one
-  refine .orE (band_bit hp hg) ?_ ?_
-  · refine .orI₁ (next.wk.eqTrans ((congrMul (.eqRefl _) ?_).eqTrans (Common.mul_one_right _)))
-    exact (congrPw (.eqRefl _) Prf.hyp0).eqTrans (pw_zero _)
-  · refine .orI₂ (.andI (next.wk.eqTrans (congrMul (.eqRefl _) ?_))
-      (.andI (prime_of_isP (left_of_band hp.wk Prf.hyp0)) (eq_of_eqb (right_of_band hg.wk Prf.hyp0))))
-    exact (congrPw (.eqRefl _) Prf.hyp0).eqTrans (pw_one _)
+theorem Aq_step_cases (y q : PTm n) : Γ ⊢[PRAAx] (Aq (succ y) q ≐ Aq y q) ⋎ AqAppendsPrime y q :=
+  let next := Aq_succ (Γ := Γ) y q; let hp := isP_01 (Γ := Γ) (succ y); let hg := eqb_cases (Γ := Γ) (gcd (succ y) q) one
+  .orE (band_bit hp hg)
+    (.orI₁ (next.wk.eqTrans ((congrMul (.eqRefl _) ((congrPw (.eqRefl _) Prf.hyp0).eqTrans (pw_zero _))).eqTrans
+      (Common.mul_one_right _))))
+    (.orI₂ (.andI (next.wk.eqTrans (congrMul (.eqRefl _) ((congrPw (.eqRefl _) Prf.hyp0).eqTrans (pw_one _))))
+      (.andI (prime_of_isP (left_of_band hp.wk Prf.hyp0)) (eq_of_eqb (right_of_band hg.wk Prf.hyp0)))))
 
 theorem Aq_zero (q : PTm n) : Γ ⊢[PRAAx] Aq zero q ≐ one := by
-  have e := prod_succ' (Γ := Γ) (PE totBody) zero q
-  rw [fac_at] at e
+  have e := prod_succ' (Γ := Γ) (PE totBody) zero q; rw [fac_at] at e
   exact e.eqTrans ((congrMul (prod_zero _ _) (f_zero isP_zero)).eqTrans (one_mul _))
 
 /-- A prime `y + 1` is coprime to `A_q(y)`. -/
 theorem cop_next {y q : PTm n} (hp : Γ ⊢[PRAAx] prime (succ y)) :
-    Γ ⊢[PRAAx] gcd (succ y) (Aq y q) ≐ one := by
-  have hp2 := prime_two hp
-  have v : Γ ⊢[PRAAx] val (succ y) (Aq y q) ≐ zero :=
-    (val_Aq_at_prime hp y q).eqTrans
-      ((congrMul (.eqRefl _) ((congrSg (monus_self (succ y))).eqTrans sg_zero)).eqTrans (mul_zero _))
-  have h := val_not_dvd (p := succ y) (m := Aq y q) hp2 (Aq_pos y q)
-  refine gcd_prime hp (.impI (.impE h.wk ?_))
-  exact (congrAp2 remF (.eqRefl _) ((congrPw (.eqRefl _) (congrSucc v.wk)).eqTrans (pw_one _))).eqTrans Prf.hyp0
+    Γ ⊢[PRAAx] gcd (succ y) (Aq y q) ≐ one :=
+  gcd_prime hp (.impI (.impE (val_not_dvd (p := succ y) (m := Aq y q) (prime_two hp) (Aq_pos y q)).wk
+    ((congrAp2 remF (.eqRefl _) ((congrPw (.eqRefl _) (congrSucc ((val_Aq_at_prime hp y q).eqTrans
+      ((congrMul (.eqRefl _) ((congrSg (monus_self (succ y))).eqTrans sg_zero)).eqTrans (mul_zero _))).wk)).eqTrans
+      (pw_one _))).eqTrans Prf.hyp0)))
 
 /-! ## The base -/
 
@@ -105,29 +95,24 @@ theorem Cz_congr {a a' L z : PTm n} (h : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx]
   congrAp2 (sumF VaB) (.eqRefl _) (congrPairT h (.eqRefl _))
 
 /-- `z! ≤ G_1(t)` for `t ≥ 1`. -/
-theorem G_one_ge (z j : PTm n) : Γ ⊢[PRAAx] le (fact z) (Gs one z (succ (succ j))) := by
-  have h1 := Common.one_pos (Γ := Γ)
-  have lt1 := Order.lt_succ_of_le (Common.one_le_succ (Γ := Γ) j)
-  have t := term_le_sum GtB (x := pairT one z) lt1
-  have e : Γ ⊢[PRAAx] inst2 GtB one (pairT one z) ≐ fact z :=
-    (Gt_at one one z).eqTrans ((gt_dvd h1 (dvd_self' h1)).eqTrans
-      ((congrAp2 quoF (.eqRefl _) phi_one).eqTrans (quo_one _)))
-  exact le_congr e (.eqRefl _) t
+theorem G_one_ge (z j : PTm n) : Γ ⊢[PRAAx] le (fact z) (Gs one z (succ (succ j))) :=
+  let h1 := Common.one_pos (Γ := Γ)
+  le_congr ((Gt_at one one z).eqTrans ((gt_dvd h1 (dvd_self' h1)).eqTrans
+    ((congrAp2 quoF (.eqRefl _) phi_one).eqTrans (quo_one _)))) (.eqRefl _)
+    (term_le_sum GtB (x := pairT one z) (Order.lt_succ_of_le (Common.one_le_succ (Γ := Γ) j)))
 
-theorem base_le' (L z t : PTm n) : Γ ⊢[PRAAx] le (Sm one L (fact z) (succ t)) (Gs one z (succ t)) := by
-  refine .orE (zero_or_succ t) ?_ ?_
-  · have h0 : ((t ≐ zero) :: Γ) ⊢[PRAAx] t ≐ zero := Prf.hyp0
-    exact le_zero_of ((congrAp2 (sumF gB) (congrSucc h0) (.eqRefl _)).eqTrans (S_zero _ _ _))
-  · have ht : ((t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] t ≐ succ (pred t) := Prf.hyp0
-    have g := G_one_ge (Γ := (t ≐ succ (pred t)) :: Γ) z (pred t)
-    exact le_trans (base_le L (fact z) (succ t))
-      (le_congr (.eqRefl _) (congrAp2 (sumF GtB) (congrSucc ht.eqSymm) (.eqRefl _)) g)
+theorem base_le' (L z t : PTm n) : Γ ⊢[PRAAx] le (Sm one L (fact z) (succ t)) (Gs one z (succ t)) :=
+  .orE (zero_or_succ t)
+    (le_zero_of ((congrAp2 (sumF gB) (congrSucc Prf.hyp0) (.eqRefl _)).eqTrans (S_zero _ _ _)))
+    (let ht : ((t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] t ≐ succ (pred t) := Prf.hyp0
+    le_trans (base_le L (fact z) (succ t))
+      (le_congr (.eqRefl _) (congrAp2 (sumF GtB) (congrSucc ht.eqSymm) (.eqRefl _))
+        (G_one_ge (Γ := (t ≐ succ (pred t)) :: Γ) z (pred t))))
 
 /-- `C_z(1) = 0`. -/
 theorem Cz_one (L z : PTm n) : Γ ⊢[PRAAx] Cz one L z ≐ zero := by
   refine sum_zero_of_bounded VaB (P3 one L z) (succ z) (.allI (.impI ?_))
-  have sz : Syn.shift (P3 (one : PTm n) L z) = P3 one (Syn.shift L) (Syn.shift z) := by simp [Syn.shift]
-  rw [sz]
+  rw [show Syn.shift (P3 (one : PTm n) L z) = P3 one (Syn.shift L) (Syn.shift z) by simp [Syn.shift]]
   exact (Va_at _ _ _ _).eqTrans (base_le' _ _ _)
 
 /-! ## The induction over the primes -/
@@ -135,12 +120,10 @@ theorem Cz_one (L z : PTm n) : Γ ⊢[PRAAx] Cz one L z ≐ zero := by
 alias mul_one_r := Common.mul_one_right
 
 theorem out_step {y q L z : PTm n} (ih : Γ ⊢[PRAAx] Cz (Aq y q) L z ≐ zero) :
-    Γ ⊢[PRAAx] Cz (Aq (succ y) q) L z ≐ zero := by
-  refine .orE (Aq_step_cases y q) ?_ ?_
-  · exact (Cz_congr Prf.hyp0).eqTrans ih.wk
-  · have h : AqAppendsPrime y q :: Γ ⊢[PRAAx] AqAppendsPrime y q := Prf.hyp0
-    have hp := h.andE₂.andE₁
-    exact (Cz_congr h.andE₁).eqTrans (range_step hp (cop_next hp) ih.wk)
+    Γ ⊢[PRAAx] Cz (Aq (succ y) q) L z ≐ zero :=
+  .orE (Aq_step_cases y q) ((Cz_congr Prf.hyp0).eqTrans ih.wk)
+    (let h : AqAppendsPrime y q :: Γ ⊢[PRAAx] AqAppendsPrime y q := Prf.hyp0
+    (Cz_congr h.andE₁).eqTrans (range_step h.andE₂.andE₁ (cop_next h.andE₂.andE₁) ih.wk))
 
 /-- Variables: `0 = y`, `1 = q`, `2 = L`, `3 = z`. -/
 abbrev outF : Fm PTm 4 :=
@@ -154,11 +137,9 @@ theorem out_open : ([] : List (Fm PTm 4)) ⊢[PRAAx] outF := by
 
 /-- **No violation for `A_q(y)`**: `C_z(A_q(y)) = 0` for every `y`, `q`, `L`, `z`. -/
 theorem Cz_all (y q L z : PTm n) : Γ ⊢[PRAAx] Cz (Aq y q) L z ≐ zero := by
-  have i := inst (Γ := Γ) out_open (![y, q, L, z] : Fin 4 → PTm n)
-  simp only [outF, Fm.subst_eq, subst_ap2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
+  simpa only [outF, Fm.subst_eq, subst_ap2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  exact i
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using inst (Γ := Γ) out_open (![y, q, L, z] : Fin 4 → PTm n)
 
 /-- **The smooth sum is at most the totient sum**: for every `y` and `t ≤ z`,
 `S_{A_q(y)}(t) ≤ G_{A_q(y)}(t)`. -/

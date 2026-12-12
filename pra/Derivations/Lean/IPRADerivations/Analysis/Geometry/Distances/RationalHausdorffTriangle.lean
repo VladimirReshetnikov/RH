@@ -41,47 +41,35 @@ theorem cross_triangle_identity (x y z k : PTm n) :
     Γ ⊢[PRAAx] ZT.eq
       (ZT.ofNat (rationalDenominator y k) * crossNumerator x z k)
       (ZT.ofNat (rationalDenominator z k) * crossNumerator x y k +
-        ZT.ofNat (rationalDenominator x k) * crossNumerator y z k) := by
-  ipra_lc [crossNumerator]
+        ZT.ofNat (rationalDenominator x k) * crossNumerator y z k) := by ipra_lc [crossNumerator]
 
 theorem cross_triangle (x y z k : PTm n) :
     Γ ⊢[PRAAx] le (rationalDenominator y k * zabs (crossNumerator x z k))
       (rationalDenominator z k * zabs (crossNumerator x y k) +
-        rationalDenominator x k * zabs (crossNumerator y z k)) := by
-  have sum : ZT.toZ Γ (ZT.ofNat (rationalDenominator y k) * crossNumerator x z k) =
-      ZT.toZ Γ (ZT.ofNat (rationalDenominator z k) * crossNumerator x y k) +
-        ZT.toZ Γ (ZT.ofNat (rationalDenominator x k) * crossNumerator y z k) := by
-    simpa only [ZT.toZ_add] using ZT.toZ_eq (cross_triangle_identity (Γ := Γ) x y z k)
-  exact le_congr (abs_scale _ _) (congrAdd (abs_scale _ _) (abs_scale _ _)) (zabs_tri sum)
+        rationalDenominator x k * zabs (crossNumerator y z k)) :=
+  le_congr (abs_scale _ _) (congrAdd (abs_scale _ _) (abs_scale _ _))
+    (zabs_tri (by simpa only [ZT.toZ_add] using ZT.toZ_eq (cross_triangle_identity (Γ := Γ) x y z k)))
 
 /-- Only the decoded positive middle coordinate denominator is cancelled.
 The radius denominators themselves may be zero in this cleared inequality. -/
 theorem coordinateRadius_triangle (x y z k A B C D : PTm n)
     (hxy : Γ ⊢[PRAAx] coordinateRadius x y k A B) (hyz : Γ ⊢[PRAAx] coordinateRadius y z k C D) :
-    Γ ⊢[PRAAx] coordinateRadius x z k (A * D + C * B) (B * D) := by
-  have triangle : Γ ⊢[PRAAx] le
-      (rationalDenominator y k * ((B * D) * zabs (crossNumerator x z k)))
-      ((rationalDenominator z k * D) * (B * zabs (crossNumerator x y k)) +
-        (rationalDenominator x k * B) * (D * zabs (crossNumerator y z k))) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (B * D) (cross_triangle x y z k))
-  have bounds := sum_mono
-    (le_mul_mono (le_refl (rationalDenominator z k * D)) hxy)
-    (le_mul_mono (le_refl (rationalDenominator x k * B)) hyz)
-  have joined : Γ ⊢[PRAAx] le
-      (rationalDenominator y k * ((B * D) * zabs (crossNumerator x z k)))
-      (rationalDenominator y k * ((A * D + C * B) * denominatorProduct x z k)) :=
-    le_trans triangle (le_congr (.eqRefl _) (by unfold denominatorProduct; ipra_ring) bounds)
-  exact positive_cancel (rationalDenominator_one_le y k) joined
+    Γ ⊢[PRAAx] coordinateRadius x z k (A * D + C * B) (B * D) :=
+  positive_cancel (rationalDenominator_one_le y k)
+    (le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (B * D) (cross_triangle x y z k)))
+      (le_congr (.eqRefl _) (by unfold denominatorProduct; ipra_ring)
+        (sum_mono (le_mul_mono (le_refl (rationalDenominator z k * D)) hxy)
+          (le_mul_mono (le_refl (rationalDenominator x k * B)) hyz))))
 
 theorem pointRadius_triangle (x y z d A B C D : PTm n)
     (hxy : Γ ⊢[PRAAx] pointRadius x y d A B) (hyz : Γ ⊢[PRAAx] pointRadius y z d C D) :
     Γ ⊢[PRAAx] pointRadius x z d (A * D + C * B) (B * D) := by
   ipra_enter [hin] with [first := hxy, second := hyz] using [subst_pointRadius]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have result := coordinateRadius_triangle (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0)
-    (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D)
-    (pointRadius_at _ _ _ _ _ _ first Prf.hyp0) (pointRadius_at _ _ _ _ _ _ second Prf.hyp0)
-  simpa only [Δ, Syn.shift, PTm.subst_add, PTm.subst_mul] using result
+  simpa only [Δ, Syn.shift, PTm.subst_add, PTm.subst_mul] using
+    coordinateRadius_triangle (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0)
+      (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D)
+      (pointRadius_at _ _ _ _ _ _ first Prf.hyp0) (pointRadius_at _ _ _ _ _ _ second Prf.hyp0)
 
 /-! ## Compose actual raw-list witnesses, sealing both local indices -/
 
@@ -92,14 +80,13 @@ theorem extend_hit (S T U d A B C D i j : PTm n)
   refine .exE hjk ?_
   let E : Fm PTm (n + 1) := lt (var 0) (length (Syn.shift U)) ⋏
     pointRadius (entry (Syn.shift T) (Syn.shift j)) (entry (Syn.shift U) (var 0)) (Syn.shift d) (Syn.shift C) (Syn.shift D)
-  have first : E :: Γ.map Fm.shift ⊢[PRAAx]
-      pointRadius (entry (Syn.shift S) (Syn.shift i)) (entry (Syn.shift T) (Syn.shift j)) (Syn.shift d) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_pointRadius, MasterCertificate.subst_entry, Syn.shift] using hij.shift.wk
-  have result := originalHit_intro .left .right (Syn.shift S) (Syn.shift U) (Syn.shift d)
-    (Syn.shift A * Syn.shift D + Syn.shift C * Syn.shift B) (Syn.shift B * Syn.shift D) (Syn.shift i) (var 0)
-    (Prf.andE₁ (Prf.hyp0 : E :: Γ.map Fm.shift ⊢[PRAAx] E))
-    (pointRadius_triangle _ _ _ _ _ _ _ _ first (Prf.andE₂ Prf.hyp0))
-  simpa only [E, source, Fm.shift, subst_originalHit, PTm.subst_add, PTm.subst_mul, Syn.shift] using result
+  simpa only [E, source, Fm.shift, subst_originalHit, PTm.subst_add, PTm.subst_mul, Syn.shift] using
+    originalHit_intro .left .right (Syn.shift S) (Syn.shift U) (Syn.shift d)
+      (Syn.shift A * Syn.shift D + Syn.shift C * Syn.shift B) (Syn.shift B * Syn.shift D) (Syn.shift i) (var 0)
+      (Prf.hyp0 : E :: Γ.map Fm.shift ⊢[PRAAx] E).andE₁
+      (pointRadius_triangle _ _ _ _ _ _ _ _
+        (by simpa only [source, Fm.shift, subst_pointRadius, MasterCertificate.subst_entry, Syn.shift] using hij.shift.wk)
+        Prf.hyp0.andE₂)
 
 theorem hit_triangle (S T U d A B C D i : PTm n)
     (hST : Γ ⊢[PRAAx] originalHit .left .right S T d A B i)
@@ -108,13 +95,12 @@ theorem hit_triangle (S T U d A B C D i : PTm n)
   refine .exE hST ?_
   let E : Fm PTm (n + 1) := lt (var 0) (length (Syn.shift T)) ⋏
     pointRadius (entry (Syn.shift S) (Syn.shift i)) (entry (Syn.shift T) (var 0)) (Syn.shift d) (Syn.shift A) (Syn.shift B)
-  have cover : Γ.map Fm.shift ⊢[PRAAx] originalCover .left .right (Syn.shift T) (Syn.shift U) (Syn.shift d) (Syn.shift C) (Syn.shift D) := by
-    simpa only [Fm.shift, subst_originalCover, Syn.shift] using hTU.shift
-  have hit := originalCover_at .left .right (Syn.shift T) (Syn.shift U) (Syn.shift d) (Syn.shift C) (Syn.shift D)
-    (var 0) cover.wk (Prf.andE₁ (Prf.hyp0 : E :: Γ.map Fm.shift ⊢[PRAAx] E))
-  have result := extend_hit (Syn.shift S) (Syn.shift T) (Syn.shift U) (Syn.shift d)
-    (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D) (Syn.shift i) (var 0) (Prf.andE₂ Prf.hyp0) hit
-  simpa only [E, source, Fm.shift, subst_originalHit, PTm.subst_add, PTm.subst_mul, Syn.shift] using result
+  simpa only [E, source, Fm.shift, subst_originalHit, PTm.subst_add, PTm.subst_mul, Syn.shift] using
+    extend_hit (Syn.shift S) (Syn.shift T) (Syn.shift U) (Syn.shift d)
+      (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D) (Syn.shift i) (var 0) Prf.hyp0.andE₂
+      (originalCover_at .left .right (Syn.shift T) (Syn.shift U) (Syn.shift d) (Syn.shift C) (Syn.shift D) (var 0)
+        (by simpa only [Fm.shift, subst_originalCover, Syn.shift] using hTU.shift.wk)
+        (Prf.hyp0 : E :: Γ.map Fm.shift ⊢[PRAAx] E).andE₁)
 
 theorem originalCover_triangle (S T U d A B C D : PTm n)
     (hST : Γ ⊢[PRAAx] originalCover .left .right S T d A B)
@@ -122,10 +108,10 @@ theorem originalCover_triangle (S T U d A B C D : PTm n)
     Γ ⊢[PRAAx] originalCover .left .right S U d (A * D + C * B) (B * D) := by
   ipra_enter [hin] with [first := hST, second := hTU] using [subst_originalCover]
   let Δ := lt (var 0) (length (Syn.shift S)) :: Γ.map Fm.shift
-  have result := hit_triangle (Syn.shift S) (Syn.shift T) (Syn.shift U) (Syn.shift d)
-    (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0)
-    (originalCover_at .left .right _ _ _ _ _ _ first Prf.hyp0) second
-  simpa only [Δ, source, Syn.shift, PTm.subst_add, PTm.subst_mul] using result
+  simpa only [Δ, source, Syn.shift, PTm.subst_add, PTm.subst_mul] using
+    hit_triangle (Syn.shift S) (Syn.shift T) (Syn.shift U) (Syn.shift d)
+      (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0)
+      (originalCover_at .left .right _ _ _ _ _ _ first Prf.hyp0) second
 
 #print axioms cross_triangle_identity
 #print axioms coordinateRadius_triangle
@@ -137,23 +123,19 @@ theorem originalCover_radius_congr (S T d : PTm n) {A A' B B' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
     (h : Γ ⊢[PRAAx] originalCover .left .right S T d A B) :
     Γ ⊢[PRAAx] originalCover .left .right S T d A' B' := by
-  have input : Γ ⊢[PRAAx] (originalCover .left .right (var 0) (var 1) (var 2) (var 3) (var 4)).subst ![S, T, d, A, B] := by
-    simpa using h
-  have output := Prf.eqSubst (originalCover .left .right (var 0) (var 1) (var 2) (var 3) (var 4))
+  simpa using Prf.eqSubst (originalCover .left .right (var 0) (var 1) (var 2) (var 3) (var 4))
     ![S, T, d, A, B] ![S, T, d, A', B']
-    (fun i => by fin_cases i <;> first | exact hA | exact hB | exact .eqRefl _) input
-  simpa using output
+    (fun i => by fin_cases i <;> first | exact hA | exact hB | exact .eqRefl _) (by simpa using h)
 
 theorem reverse_cover (S T d A B : PTm n) :
     originalCover .right .left S T d A B = originalCover .left .right T S d A B := rfl
 
 theorem originalClose_triangle (S T U d A B C D : PTm n)
     (hST : Γ ⊢[PRAAx] originalClose S T d A B) (hTU : Γ ⊢[PRAAx] originalClose T U d C D) :
-    Γ ⊢[PRAAx] originalClose S U d (A * D + C * B) (B * D) := by
-  have forward := originalCover_triangle S T U d A B C D (Prf.andE₁ hST) (Prf.andE₁ hTU)
-  have backward : Γ ⊢[PRAAx] originalCover .left .right U S d (C * B + A * D) (D * B) :=
-    originalCover_triangle U T S d C D A B (Prf.andE₂ hTU) (Prf.andE₂ hST)
-  exact .andI forward (originalCover_radius_congr U S d (add_comm _ _) (mul_comm _ _) backward)
+    Γ ⊢[PRAAx] originalClose S U d (A * D + C * B) (B * D) :=
+  .andI (originalCover_triangle S T U d A B C D hST.andE₁ hTU.andE₁)
+    (originalCover_radius_congr U S d (add_comm _ _) (mul_comm _ _)
+      (originalCover_triangle U T S d C D A B hTU.andE₂ hST.andE₂))
 
 /-! ## Instantiate each edge at its own computed rational Hausdorff value -/
 
@@ -209,8 +191,8 @@ ipra_subst summedRadius
 
 theorem summedRadius_at (A B C D : PTm n) :
     Γ ⊢[PRAAx] FiniteQueryDemand.apply4 summedRadiusF A B C D ≐ summedRadius A B C D := by
-  have h := toPR_eq (Γ := Γ) (summedRadius (var 0) (var 1) (var 2) (var 3) : PTm 4) ![A, B, C, D]
-  simpa [summedRadiusF, FiniteQueryDemand.apply4] using h
+  simpa [summedRadiusF, FiniteQueryDemand.apply4] using
+    toPR_eq (Γ := Γ) (summedRadius (var 0) (var 1) (var 2) (var 3) : PTm 4) ![A, B, C, D]
 
 theorem summedRadius_positive (A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le one (sndT (FiniteQueryDemand.apply4 summedRadiusF A B C D)) :=

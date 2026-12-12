@@ -39,12 +39,8 @@ theorem scaled_product_zero (P : PTm 2) (B x : PTm n) :
 
 theorem scaled_product_succ (P : PTm 2) (N B x : PTm n) :
     Γ ⊢[PRAAx] scaledProduct P (succ N) B x ≐ scaledProduct P N B x*(B*inst2 P N x) := by
-  have p := natEq (pw_succ (Γ := Γ) B N)
-  have q := natEq (prod_succ (Γ := Γ) P N x)
-  apply deriveNat
-  unfold scaledProduct product inst2
-  ipra_simps
-  rw [p,q]; ring
+  have p := natEq (pw_succ (Γ := Γ) B N); have q := natEq (prod_succ (Γ := Γ) P N x)
+  apply deriveNat; unfold scaledProduct product inst2; ipra_simps; rw [p,q]; ring
 
 theorem scaled_product_congr (P : PTm 2) {N M B x : PTm n} (h : Γ ⊢[PRAAx] N ≐ M) :
     Γ ⊢[PRAAx] scaledProduct P N B x ≐ scaledProduct P M B x :=
@@ -65,10 +61,8 @@ ipra_subst allLarge [Fm.subst_all, Fm.subst_imp, subst_lt, PTm.subst_mul, subst_
 
 theorem large_at (P Q : PTm 2) (N A B x i : PTm n) (h : Γ ⊢[PRAAx] allLarge P Q N A B x)
     (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] lt (A*inst2 Q i x) (B*inst2 P i x) := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ lt (A*inst2 Q i x) (B*inst2 P i x) := by
-    ipra_simpa_inst [allLarge,Fm.subst_imp,subst_lt,PTm.subst_mul,subst_inst2] using Prf.allE i h
-  exact .impE rule hi
+    Γ ⊢[PRAAx] lt (A*inst2 Q i x) (B*inst2 P i x) :=
+  .impE (by ipra_simpa_inst [allLarge,Fm.subst_imp,subst_lt,PTm.subst_mul,subst_inst2] using Prf.allE i h) hi
 
 theorem strict_step (P Q : PTm 2) (k A B x : PTm n)
     (hp : Γ ⊢[PRAAx] le one (scaledProduct P k B x))
@@ -94,24 +88,22 @@ theorem prefix_bounds (P Q : PTm 2) (N A B x k : PTm n)
     · ipra_ind_simp [invariant, subst_le, subst_scaledProduct, subst_repl_shift]
       refine .impI ?_
       let Δ := lt (var 0) (Syn.shift N) :: invariant :: Γ.map Fm.shift
-      have previous : Δ ⊢[PRAAx] invariant := Prf.hyp1
-      have contract : Δ ⊢[PRAAx] allLarge P Q (Syn.shift N) (Syn.shift A) (Syn.shift B) (Syn.shift x) := by
-        simpa only [Fm.shift, subst_allLarge, Syn.shift] using h.shift.wk.wk
       have strict := strict_step P Q (var 0) (Syn.shift A) (Syn.shift B) (Syn.shift x)
-        (Prf.andE₁ previous) (Prf.andE₂ previous) (large_at P Q _ _ _ _ _ contract Prf.hyp0)
+        (Prf.hyp1 : Δ ⊢[PRAAx] invariant).andE₁ (Prf.hyp1 : Δ ⊢[PRAAx] invariant).andE₂
+        (large_at P Q _ _ _ _ _ (by simpa only [Fm.shift, subst_allLarge, Syn.shift] using h.shift.wk.wk) Prf.hyp0)
       exact .andI (lt_of_le_of_lt (zero_le _) strict) (le_of_lt strict)
   simpa [invariant, one] using atIndex
 
 /-- Strict product comparison, including a zero threshold A. -/
 theorem strict_product (P Q : PTm 2) (N A B x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (h : Γ ⊢[PRAAx] allLarge P Q N A B x) :
-    Γ ⊢[PRAAx] lt (scaledProduct Q N A x) (scaledProduct P N B x) := by
+    Γ ⊢[PRAAx] lt (scaledProduct Q N A x) (scaledProduct P N B x) :=
   let k := monus N one
-  have e : Γ ⊢[PRAAx] N ≐ succ k := (eq_add_of_le hN).eqTrans (by ipra_ring)
-  have bound : Γ ⊢[PRAAx] lt k N := le_congr (.eqRefl _) e.eqSymm (le_refl _)
-  have initialBounds := prefix_bounds P Q N A B x k h (le_of_lt bound)
-  exact lt_congr (scaled_product_congr Q e.eqSymm) (scaled_product_congr P e.eqSymm)
-    (strict_step P Q k A B x (Prf.andE₁ initialBounds) (Prf.andE₂ initialBounds) (large_at P Q N A B x k h bound))
+  let e : Γ ⊢[PRAAx] N ≐ succ k := (eq_add_of_le hN).eqTrans (by ipra_ring)
+  let bound : Γ ⊢[PRAAx] lt k N := le_congr (.eqRefl _) e.eqSymm (le_refl _)
+  let initialBounds := prefix_bounds P Q N A B x k h (le_of_lt bound)
+  lt_congr (scaled_product_congr Q e.eqSymm) (scaled_product_congr P e.eqSymm)
+    (strict_step P Q k A B x initialBounds.andE₁ initialBounds.andE₂ (large_at P Q N A B x k h bound))
 
 /-! ## Actual bounded comparison search and its derived success -/
 
@@ -126,26 +118,21 @@ ipra_subst selected [Search.mu]
 
 theorem comparison_at (P Q : PTm 2) (i A B x : PTm n) : Γ ⊢[PRAAx]
     inst2 (comparisonBody P Q) i (data A B x) ≐ monus (B*inst2 P i x) (A*inst2 Q i x) := by
-  have a : Γ ⊢[PRAAx] fstT (data A B x) ≐ A := fst_pair _ _
-  have b : Γ ⊢[PRAAx] fstT (sndT (data A B x)) ≐ B :=
-    (snd_pair _ _).fstE
-  have c : Γ ⊢[PRAAx] sndT (sndT (data A B x)) ≐ x :=
-    (snd_pair _ _).sndE
-  have e : inst2 (comparisonBody P Q) i (data A B x) =
+  have es : (fun j : Fin 2 => Syn.subst (![i,data A B x] : Fin 2 → PTm n)
+      ((![var 0,sndT (sndT (var 1))] : Fin 2 → PTm 2) j)) = ![i,sndT (sndT (data A B x))] := by
+    funext j; fin_cases j <;> simp
+  rw [show inst2 (comparisonBody P Q) i (data A B x) =
       monus (fstT (sndT (data A B x))*inst2 P i (sndT (sndT (data A B x))))
-        (fstT (data A B x)*inst2 Q i (sndT (sndT (data A B x)))) := by
-    have es : (fun j : Fin 2 => Syn.subst (![i,data A B x] : Fin 2 → PTm n)
-        ((![var 0,sndT (sndT (var 1))] : Fin 2 → PTm 2) j)) = ![i,sndT (sndT (data A B x))] := by
-      funext j; fin_cases j <;> simp
-    simp [comparisonBody,inst2,Syn.subst_subst,es]
-  rw [e]
-  exact congrMonus (congrMul b (congrInst2 P (.eqRefl _) c)) (congrMul a (congrInst2 Q (.eqRefl _) c))
+        (fstT (data A B x)*inst2 Q i (sndT (sndT (data A B x)))) by simp [comparisonBody,inst2,Syn.subst_subst,es]]
+  let s := snd_pair (Γ := Γ) A (pairT B x)
+  exact congrMonus (congrMul s.fstE (congrInst2 P (.eqRefl _) s.sndE))
+    (congrMul (fst_pair _ _) (congrInst2 Q (.eqRefl _) s.sndE))
 
 theorem failed_factor (P Q : PTm 2) (i A B x : PTm n)
     (h : Γ ⊢[PRAAx] neg (inst2 (comparisonBody P Q) i (data A B x) ≐ zero)) :
-    Γ ⊢[PRAAx] lt (A*inst2 Q i x) (B*inst2 P i x) := by
-  refine .orE (lt_or_le (A*inst2 Q i x) (B*inst2 P i x)) Prf.hyp0 ?_
-  exact .botE _ (.impE h.wk ((comparison_at P Q i A B x).eqTrans Prf.hyp0))
+    Γ ⊢[PRAAx] lt (A*inst2 Q i x) (B*inst2 P i x) :=
+  .orE (lt_or_le (A*inst2 Q i x) (B*inst2 P i x)) Prf.hyp0
+    (.botE _ (.impE h.wk ((comparison_at P Q i A B x).eqTrans Prf.hyp0)))
 
 theorem selected_minimal (P Q : PTm 2) (N A B x i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (selected P Q N A B x)) :
@@ -162,18 +149,17 @@ This numerical statement needs neither positive A nor positive factors. -/
 theorem selected_found (P Q : PTm 2) (N A B x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N)
     (hprod : Γ ⊢[PRAAx] le (scaledProduct P N B x) (scaledProduct Q N A x)) :
-    Γ ⊢[PRAAx] lt (selected P Q N A B x) N := by
-  refine .orE (lt_or_le (selected P Q N A B x) N) Prf.hyp0 ?_
-  have strict := strict_product P Q N A B x hN.wk (all_large_of_no_success P Q _ _ _ _ Prf.hyp0)
-  exact le_lt_absurd _ hprod.wk strict
+    Γ ⊢[PRAAx] lt (selected P Q N A B x) N :=
+  .orE (lt_or_le (selected P Q N A B x) N) Prf.hyp0
+    (le_lt_absurd _ hprod.wk (strict_product P Q N A B x hN.wk (all_large_of_no_success P Q _ _ _ _ Prf.hyp0)))
 
 theorem selected_comparison (P Q : PTm 2) (N A B x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N)
     (hprod : Γ ⊢[PRAAx] le (scaledProduct P N B x) (scaledProduct Q N A x)) :
-    Γ ⊢[PRAAx] le (B*inst2 P (selected P Q N A B x) x) (A*inst2 Q (selected P Q N A B x) x) := by
-  have bound := selected_found P Q N A B x hN hprod
-  have spec := Search.search_spec (Γ := Γ) (f := comparisonBody P Q) N zero (data A B x)
-  exact (comparison_at P Q _ A B x).eqSymm.eqTrans (.impE (Prf.andE₁ (Prf.andE₂ spec)) bound)
+    Γ ⊢[PRAAx] le (B*inst2 P (selected P Q N A B x) x) (A*inst2 Q (selected P Q N A B x) x) :=
+  (comparison_at P Q _ A B x).eqSymm.eqTrans
+    (.impE (Search.search_spec (Γ := Γ) (f := comparisonBody P Q) N zero (data A B x)).andE₂.andE₁
+      (selected_found P Q N A B x hN hprod))
 
 theorem selected_least (P Q : PTm 2) (N A B x i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
     (hsmall : Γ ⊢[PRAAx] le (B*inst2 P i x) (A*inst2 Q i x)) :
@@ -189,27 +175,24 @@ ipra_subst denominatorGuard [Fm.subst_all, Fm.subst_imp, subst_lt, subst_le, sub
     Syn.up_succ, Syn.subst_shift, Syn.shift_subst, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 theorem denominator_at (Q : PTm 2) (N x i : PTm n) (h : Γ ⊢[PRAAx] denominatorGuard Q N x)
-    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] le one (inst2 Q i x) := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ le one (inst2 Q i x) := by
-    simpa only [denominatorGuard,Fm.subst_imp,subst_lt,subst_le,subst_inst2,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using Prf.allE i h
-  exact .impE rule hi
+    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] le one (inst2 Q i x) :=
+  .impE (by simpa only [denominatorGuard,Fm.subst_imp,subst_lt,subst_le,subst_inst2,Syn.subst_var,
+    Syn.inst_zero,Syn.subst_inst_shift,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using Prf.allE i h) hi
 
 theorem denominator_product_positive (Q : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] denominatorGuard Q N x) : Γ ⊢[PRAAx] le one (product Q N x) := by
   have p : Γ ⊢[PRAAx] product Q N x ≐ succ (pred (product Q N x)) := by
     apply prod_pos_bounded
     ipra_enter [hin] with [guard := h] using [subst_denominatorGuard]
-    have positive := denominator_at Q _ _ _ guard Prf.hyp0
-    exact pos_of_eq_succ ((eq_add_of_le positive).eqTrans (by ipra_ring))
+    exact pos_of_eq_succ ((eq_add_of_le (denominator_at Q _ _ _ guard Prf.hyp0)).eqTrans (by ipra_ring))
   exact le_of_eq_add (d := pred (product Q N x)) (p.eqTrans (by ipra_ring))
 
 def leastFormula (P Q : PTm 2) (N A B x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (selected P Q (Syn.shift N) (Syn.shift A) (Syn.shift B) (Syn.shift x)) ⟶
     lt (Syn.shift A*inst2 Q (var 0) (Syn.shift x)) (Syn.shift B*inst2 P (var 0) (Syn.shift x)))
 
-theorem least_formula (P Q : PTm 2) (N A B x : PTm n) : Γ ⊢[PRAAx] leastFormula P Q N A B x := by
-  exact .allI (.impI (selected_minimal P Q _ _ _ _ _ Prf.hyp0))
+theorem least_formula (P Q : PTm 2) (N A B x : PTm n) : Γ ⊢[PRAAx] leastFormula P Q N A B x :=
+  .allI (.impI (selected_minimal P Q _ _ _ _ _ Prf.hyp0))
 
 def correct (P Q : PTm 2) (N A B x : PTm n) : Fm PTm n :=
   lt (selected P Q N A B x) N ⋏
@@ -220,9 +203,9 @@ theorem rational_product_witness (P Q : PTm 2) (N A B x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (_hB : Γ ⊢[PRAAx] le one B)
     (hQ : Γ ⊢[PRAAx] denominatorGuard Q N x)
     (hprod : Γ ⊢[PRAAx] le (scaledProduct P N B x) (scaledProduct Q N A x)) :
-    Γ ⊢[PRAAx] correct P Q N A B x := by
-  have range := selected_found P Q N A B x hN hprod
-  exact .andI range (.andI (selected_comparison P Q N A B x hN hprod)
+    Γ ⊢[PRAAx] correct P Q N A B x :=
+  let range := selected_found P Q N A B x hN hprod
+  .andI range (.andI (selected_comparison P Q N A B x hN hprod)
     (.andI (denominator_at Q N x _ hQ range) (least_formula P Q N A B x)))
 
 /-! ## Actual returned index/factor program and zero-threshold certificate -/
@@ -262,24 +245,21 @@ theorem program_correct (P Q : PTm 2) (N A B x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le one B)
     (hQ : Γ ⊢[PRAAx] denominatorGuard Q N x)
     (hprod : Γ ⊢[PRAAx] le (scaledProduct P N B x) (scaledProduct Q N A x)) :
-    Γ ⊢[PRAAx] programCorrect P Q N A B x := by
-  have proof := rational_product_witness P Q N A B x hN hB hQ hprod
-  exact .andI (lt_congr (output_index P Q N A B x).eqSymm (.eqRefl _) (Prf.andE₁ proof))
+    Γ ⊢[PRAAx] programCorrect P Q N A B x :=
+  let proof := rational_product_witness P Q N A B x hN hB hQ hprod
+  .andI (lt_congr (output_index P Q N A B x).eqSymm (.eqRefl _) proof.andE₁)
     (.andI (le_congr (congrMul (.eqRefl _) (output_numerator P Q N A B x).eqSymm)
-      (congrMul (.eqRefl _) (output_denominator P Q N A B x).eqSymm) (Prf.andE₁ (Prf.andE₂ proof)))
-      (le_congr (.eqRefl _) (output_denominator P Q N A B x).eqSymm (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ proof)))))
+      (congrMul (.eqRefl _) (output_denominator P Q N A B x).eqSymm) proof.andE₂.andE₁)
+      (le_congr (.eqRefl _) (output_denominator P Q N A B x).eqSymm proof.andE₂.andE₂.andE₁))
 
 /-- At zero tolerance the actually returned numerator vanishes. No positive
 gap or positive tolerance is introduced by the product argument. -/
 theorem zero_threshold_factor (P Q : PTm 2) (N B x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le one B)
     (hprod : Γ ⊢[PRAAx] le (scaledProduct P N B x) (scaledProduct Q N zero x)) :
-    Γ ⊢[PRAAx] inst2 P (selected P Q N zero B x) x ≐ zero := by
-  have small := selected_comparison P Q N zero B x hN hprod
-  have zeroProduct : Γ ⊢[PRAAx] B*inst2 P (selected P Q N zero B x) x ≐ zero :=
-    le_antisymm (le_congr (.eqRefl _) (zero_mul _) small) (zero_le _)
-  have b : Γ ⊢[PRAAx] B ≐ succ (monus B one) := (eq_add_of_le hB).eqTrans (by ipra_ring)
-  exact eq_zero_of_succ_mul ((congrMul b (.eqRefl _)).eqSymm.eqTrans zeroProduct)
+    Γ ⊢[PRAAx] inst2 P (selected P Q N zero B x) x ≐ zero :=
+  eq_zero_of_succ_mul ((congrMul ((eq_add_of_le hB).eqTrans (by ipra_ring)) (.eqRefl _)).eqSymm.eqTrans
+    (le_antisymm (le_congr (.eqRefl _) (zero_mul _) (selected_comparison P Q N zero B x hN hprod)) (zero_le _)))
 
 /-! ## Closed all-numerical endpoints, fixed factor bodies only external -/
 
