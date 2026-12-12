@@ -3048,6 +3048,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTailRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsSlack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsSlackSigned
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsLogMesh
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsLambdaMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsPrimeMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTailParameters
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTailGrid
