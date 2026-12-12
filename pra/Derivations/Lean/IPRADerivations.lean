@@ -4350,6 +4350,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryPrim
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryPrimePowerNearby
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryPrimePowerPeak
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryPrimePowerFloor
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryPrimePowerHeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryGaussianRates
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryGaussianTilt
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryGaussianTail
