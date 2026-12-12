@@ -7033,9 +7033,18 @@ determinant argument.
   `d/(4G+1)`. The [squared estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeSquare.lean)
   allows a total squared error of `1/2` on the means, or a
   tolerance of `d/(isqrt(8G)+1)` on the original traces.
-  Construct the representation, frame and selected
-  rows, prove the class, moment and trace tests, and match the
-  resulting Gram matrices to the actual removed columns.
+  The [complement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptProjection.lean)
+  of the transported ideal retains the desired columns.
+  For a scaled identity translate, [the removed table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptColumns.lean)
+  is exactly the table charged by the estimate. If the
+  translating matrices commute with the original action,
+  [stability](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptAction.lean) follows. At two
+  commuting levels, [successive compressions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptCompose.lean)
+  give the required product of projectors. The [direct test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+  needs only a bound on the sum of the two removed energies.
+  Construct the representation, frames and selected rows,
+  verify the commutation and scaling, and prove the class,
+  moment and trace tests.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -7211,8 +7220,14 @@ determinant argument.
   installs the quadratic factor with any supplied cyclotomic
   Gram frame in the [tensor family](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDimension.lean).
   The [dyadic model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassDyadicDimension.lean)
-  provides the matrix `fI` as the second factor. Prove the trace
-  identification and construct the remaining prime-power factors.
+  provides the matrix `fI` as the second factor. More generally
+  the [prime block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassIncidenceGram.lean)
+  gives `pI−J`. For a prime power `pt`, the [periodic table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodic.lean)
+  gives `pt[i≡j mod pt]−t[i≡j mod t]`. The [product calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodLattice.lean)
+  evaluates the tensor entries at consecutive powers for any
+  supplied list of such factors. Identify the list for the
+  conductor, prove the totient formula for the degree and
+  verify the trace identification.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
@@ -7373,8 +7388,12 @@ determinant argument.
   and the fixed-address estimate give a [quotient bound across the boundary](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiAcrossQuotient.lean)
   proportional to `(u+v)/N` under the stated precision and
   frequency bounds. If `N ≤ L(u+v)`, a cutoff index at least
-  `8+binaryLength(L²)` suffices. Handle signed steps and
-  establish the difference quotient for the full series.
+  `8+binaryLength(L²)` suffices. For signed steps write
+  `s = |2u+v|+|v|`. With `|v|<N`, `N² ≤ s²·2^(6M)` and the
+  stated frequency and precision conditions, the [original windows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSignedOriginalWindow.lean)
+  have Taylor error bounded by a constant times `(s/N)²`.
+  This covers both directions of center change. Normalize the
+  signed quotient and pass to the full series.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -7400,10 +7419,11 @@ determinant argument.
   uses the same samples for the Gram, gamma and volume factors.
   The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorComparison.lean)
   uses the rank of multiplication by the corrected element to
-  construct its inverse. This route needs neither a separate
-  irreducibility proof nor an inverse derivative estimate. The
-  three norm estimates still need to fit the numerical budget at
-  the rank selected by the level tests. For the selected rows,
+  construct its inverse. A [shared grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
+  gives full rank from upper and lower sample bounds for the
+  three factors at a common precision, with separated samples.
+  These bounds still need to fit the numerical budget at the
+  rank selected by the level tests. For the selected rows,
   [Hadamard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedGram.lean)
   and the [projection estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedMetric.lean)
   reduce the determinant input to unprojected energies. For
@@ -7529,8 +7549,15 @@ determinant argument.
   uses the resulting maps for the scaled Gram determinant and
   both cofactors. [Right multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeTransfer.lean)
   transports the three integral recurrences to each starting
-  basis. Prove them on the identity, construct the frames and verify the
-  polynomial identities and the loss estimates.
+  basis. The [equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeEquation.lean)
+  follow from the first dependent column of powers on the unit
+  vector. For a monic equation of degree `m` and exponent
+  `a−b`, check `v_p(c_j)+(m−j)(a−b) ≥ 0` on each nonzero
+  coefficient below the leading term. It suffices to [test the
+  minimum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSlope.lean) of `v_p(c_j)/(m−j)`
+  with fallback `b−a`. Establish these [bounds at the exceptional primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimeValues.lean),
+  construct the frames and verify the polynomial identities and
+  loss estimates.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
