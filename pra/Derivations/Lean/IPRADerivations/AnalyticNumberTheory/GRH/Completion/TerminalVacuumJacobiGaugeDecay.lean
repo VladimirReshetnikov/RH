@@ -17,6 +17,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open CharacterRootWrappedProduct (root_sample_bounded)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianEulerDecayMesh (observation)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
@@ -57,6 +58,22 @@ private theorem row_time (back : Bool) (N c e H j : PTm n) (b : ZT n)
   ipra_le 𝔞 e*(𝔞 P)^2*sl atJ+(𝔞 k)^2*(𝔞 P)^2*sl scale+
     𝔞 c*sl sq+𝔞 c*𝔞(radialCorrection H b)
 
+/-- Decay of the actual Gaussian component at a centered Fourier mode. -/
+theorem radial_decay (back : Bool) (q N c e H j : PTm n) (b : ZT n)
+    (hN : Γ ⊢[PRAAx] le one N) (he : Γ ⊢[PRAAx] le one e) (scale : Γ ⊢[PRAAx] le e c)
+    (hj : Γ ⊢[PRAAx] le (num 8) j) (late : Γ ⊢[PRAAx] le (num 6*j) q) :
+    Γ ⊢[PRAAx] bounded (observation (c*radialSquare N H b (mode back N b j)) (denominator N e) q)
+      (num 3) (unit (num 6*j)) := by
+  let i := mode back N b j
+  let R := num 6*j
+  let D := denominator N e
+  have hD := denominator_positive N e hN he
+  have obs := decay_at R (c*radialSquare N H b i) D q hD (row_time back N c e H j b hN scale hj)
+  have hR := unit_positive (Γ := Γ) R
+  have paid : Γ ⊢[PRAAx] le ((unit q+two*unit R)*unit R) (num 3*(unit R*unit q)) := by
+    ipra_le 2*𝔞(unit R)*sl (unit_monotone late)
+  exact bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ hR (unit_positive q)) hR paid obs
+
 /-- A single original holomorphic row has an inverse exponential norm
 bound, including the finite observation error at the paid clock. -/
 theorem sample_decay (back : Bool) (p q N c e H j : PTm n) (a b : ZT n)
@@ -64,19 +81,11 @@ theorem sample_decay (back : Bool) (p q N c e H j : PTm n) (a b : ZT n)
     (hj : Γ ⊢[PRAAx] le (num 8) j) (late : Γ ⊢[PRAAx] le (num 6*j) q) :
     Γ ⊢[PRAAx] bounded (holomorphicSample p q N c e H a b (mode back N b j))
       (num 3*C) (unit (num 6*j)) := by
-  let i := mode back N b j
   let O := phaseOrder N
-  let r := remainder (holomorphicIndex N a b i) O
-  let R := num 6*j
-  let D := denominator N e
-  have hD := denominator_positive N e hN he
+  let r := remainder (holomorphicIndex N a b (mode back N b j)) O
   have hO := order_positive N hN
-  have obs := decay_at R (c*radialSquare N H b i) D q hD (row_time back N c e H j b hN scale hj)
-  have hR := unit_positive (Γ := Γ) R
-  have paid : Γ ⊢[PRAAx] le ((unit q+two*unit R)*unit R) (num 3*(unit R*unit q)) := by
-    ipra_le 2*𝔞(unit R)*sl (unit_monotone late)
-  have norm := bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ hR (unit_positive q)) hR paid obs
-  exact bounded_product_one_right hR norm
+  exact bounded_product_one_right (unit_positive (num 6*j))
+    (radial_decay back q N c e H j b hN he scale hj late)
     (root_sample_bounded p O r hO (le_of_lt (remainder_range _ _ hO)))
 
 /-- An exponential reserve remains after a nonnegative scalar frequency
@@ -100,6 +109,7 @@ theorem weighted_sample_decay (back : Bool) (p q N c e H j w : PTm n) (a b : ZT 
   exact bounded_radius_mono _ _ _ _ _ (unit_positive (num 6*j)) hR paid prod
 
 #print axioms sample_decay
+#print axioms radial_decay
 #print axioms weighted_sample_decay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiGaugeDecay

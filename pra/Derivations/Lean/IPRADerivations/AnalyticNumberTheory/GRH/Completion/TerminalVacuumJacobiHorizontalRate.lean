@@ -50,7 +50,7 @@ def errorCap (B : PTm n) := succ (num 16*uniformMoment B)
 def observationBudget : PTm n := additionBudget+sampleCap*budget (zero : PTm n)
 def clockCost (N K : PTm n) := observationBudget*(N*N)*unit (num 3*K)
 
-private theorem frequency_le (back : Bool) (N B j K : PTm n) (b : ZT n)
+theorem frequency_le (back : Bool) (N B j K : PTm n) (b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] le j K) :
     Γ ⊢[PRAAx] le (frequency back N j b) (maxFrequency B K) :=
   le_trans (frequency_upper back N B j b hN hB)
@@ -69,7 +69,7 @@ private theorem compact_sample_bound (p q N c e H : PTm n) (a b i : ZT n)
   exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
     (by unfold sampleCap; ipra_le!) cap
 
-private theorem initial_moment (back : Bool) (N B j : PTm n) (b : ZT n)
+theorem initial_moment (back : Bool) (N B j : PTm n) (b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] lt j (num 8)) :
     let f := frequency back N j b
     Γ ⊢[PRAAx] le (sampleCap*(f*f)*unit (num 3*j)) (uniformMoment B*one) := by
@@ -82,7 +82,7 @@ private theorem initial_moment (back : Bool) (N B j : PTm n) (b : ZT n)
     Common.mul_le_mul (mul_le_mul_left _ (Common.mul_le_mul z z)) (unit_monotone j')
   exact le_trans cost (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (le_add_right _ _))
 
-private theorem trailing_moment (back : Bool) (N B j : PTm n) (b : ZT n)
+theorem trailing_moment (back : Bool) (N B j : PTm n) (b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) (hj : Γ ⊢[PRAAx] le (num 8) j) :
     let f := frequency back N j b
     Γ ⊢[PRAAx] le (sampleCap*(f*f)*unit (num 3*j)) (uniformMoment B*unit (num 6*j)) := by
