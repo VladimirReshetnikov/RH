@@ -29,7 +29,7 @@ open PrimeRemainderDyadicLaplaceQuadrature (Grid sourceReady subst_sourceReady)
 open RHContourRealHorizon (tall subst_tall grid logarithms)
 open RHContourRealStep (inputs)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open SlackScheduleGuard (slack_truncation_on_schedule)
+open SlackScheduleGuard (slack_guard_of_room slack_stage_room)
 open SlackScheduleProgram (taylorSlack slackOffset subst_slackOffset)
 open SlackScheduleStage (kernelRoom subst_kernelRoom kernelUnsaturated)
 open WideCapAssembly (wideGermInputs)
@@ -79,6 +79,36 @@ theorem shift (t T P x : PTm n) (ht : Γ ⊢[PRAAx] lt t T) (budget : Γ ⊢[PRA
   exact window_shift_of_log g _ _ _ _ _ x half guard
     (window_log g _ t _ _ x _ _ (half_log g _ _ _ x half guard) node logClock kernelClock)
 
+/-- Assemble the quadrature inputs at any one stage whose model germ
+is available. The phase and truncation budgets are independent of
+how the current and next model centers were cleared. -/
+theorem inputs_at (μ : PTm 2) (G : PTm 3) (t T P x : PTm n)
+    (ht : Γ ⊢[PRAAx] lt t T)
+    (budget : Γ ⊢[PRAAx] clocks g c T P x) (room : Γ ⊢[PRAAx] kernelRoom g T x)
+    (pos : Γ ⊢[PRAAx] positiveTerms μ (largest g c T P x) x)
+    (germ : Γ ⊢[PRAAx] wideGermInputs G (constantCap c) (stageDemand g c)
+      t (stageK g c T P t x) x) :
+    Γ ⊢[PRAAx] inputs g μ (constantCap c) (capLength c) G t (stageK g c T P t x) x := by
+  have shifted := shift g c t T P x ht budget
+  unfold clocks at budget
+  ipra_rcases budget as ⟨hs,offset,hu,_,height,_,_,hp⟩
+  have trunc := slack_guard_of_room (constantCap c) (stageGrid g) (capLength c) t
+    (stageK g c T P t x) x (by
+      rw [constant_cap_at]
+      exact slack_stage_room c (stageGrid g) (capLength c) T P x t ht hp)
+  unfold inputs
+  ipra_split!
+  · exact positive_terms_mono _ _ _ _ (stage_window_le g (constantCap c) (extra g c) T P t x ht) pos
+  · exact source_ready_stage g t x hs
+  · exact stage_guards g (constantCap c) (extra g c) T P t x ht (grid g _ x hu height)
+  · exact offset
+  · exact le_trans (mul_le_mul_right _ ht) room
+  · exact shifted
+  · rw [constant_cap_at]
+    exact cap_length_room c x
+  · exact germ
+  · exact trunc
+
 /-- At each earlier stage the required sign follows from the one
 initial window. The sole remaining scheduled hypothesis is on germs. -/
 theorem schedule (μ : PTm 2) (G : PTm 3) (T P x : PTm n)
@@ -88,31 +118,13 @@ theorem schedule (μ : PTm 2) (G : PTm 3) (T P x : PTm n)
       (var 0) (stageK g c (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)) (Syn.shift x))) :
     Γ ⊢[PRAAx] onSchedule T (inputs g μ (constantCap c) (capLength c) G
       (var 0) (stageK g c (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)) (Syn.shift x)) := by
-  have hp : Γ ⊢[PRAAx] le (finalCost g c x) P := by
-    unfold clocks at budget
-    ipra_rcases budget as ⟨_,_,_,_,_,_,_,h⟩
-    exact h
-  have trunc := slack_truncation_on_schedule c (stageGrid g) (capLength c) T P x hp
   unfold onSchedule
   ipra_enter [ht] with [budget,room,pos] using [subst_clocks,subst_kernelRoom,subst_largest,subst_positiveTerms]
   ipra_scope t sh Δ shifting [T,P,x]
-  have shifted := shift g c t T' P' x' ht budget
-  unfold clocks at budget
-  ipra_rcases budget as ⟨hs,offset,hu,_,height,_⟩
-  unfold inputs
-  ipra_split!
-  · exact positive_terms_mono _ _ _ _ (stage_window_le g (constantCap c) (extra g c) T' P' t x' ht) pos
-  · exact source_ready_stage g t x' hs
-  · exact stage_guards g (constantCap c) (extra g c) T' P' t x' ht (grid g _ x' hu height)
-  · exact offset
-  · exact le_trans (mul_le_mul_right _ ht) room
-  · exact shifted
-  · rw [constant_cap_at]
-    exact cap_length_room c x'
-  · exact germs.allOpen.wk.impE ht
-  · exact trunc.allOpen.wk.impE ht
+  exact inputs_at g c μ G t T' P' x' ht budget room pos (germs.allOpen.wk.impE ht)
 
 #print axioms shift
+#print axioms inputs_at
 #print axioms schedule
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourRealClocks
