@@ -6248,8 +6248,10 @@ The four tasks below describe what is needed for a determinant proof.
    [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
    uses the moment bound before restricting the group index.
    Verify the [product laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProducts.lean)
-   for the projection and each raw error, and the [Gram identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselNormalize.lean)
-   for the amplitudes. These imply the required translation identity.
+   for the error projection and each raw error. The
+   [projected frame theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
+   supplies the Gram identity for a unitary representation.
+   Construct this representation and its original columns.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6276,7 +6278,9 @@ The four tasks below describe what is needed for a determinant proof.
    response on the radical. A [coprime completion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussGoodChannels.lean)
    of the weighted trace columns suffices for the block condition.
    One [simultaneous completion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackRank.lean)
-   works for all frequencies with an invertible digit.
+   now works for [every primitive frequency](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPrimitiveDensity.lean)
+   by a Bézout calculation over the full word. Establish the
+   required determinant condition or verify the [coordinate pivots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussUnitDensity.lean).
    Identify the independent equations
    and compare the shell count with the resulting series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
@@ -6352,7 +6356,10 @@ The four tasks below describe what is needed for a determinant proof.
    when both extra charges are nonnegative. The
    [inverse tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexPrograms.lean)
    are computed from the forward changes. Supply the matrices,
-   weighted columns and forward identity. In the power basis,
+   weighted columns and forward identity. For the latter, verify
+   the [two rectangular stack changes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexStackIdentity.lean),
+   the auxiliary diagonal rows and the volume identity.
+   In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
    suffice for rank and the inverse prices. Alternatively prove
    the [three integral inclusions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexImages.lean)
