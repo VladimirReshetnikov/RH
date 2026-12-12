@@ -2649,6 +2649,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCorrelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCancellation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPhase
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassProgram
