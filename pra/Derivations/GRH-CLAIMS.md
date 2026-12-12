@@ -6832,7 +6832,9 @@ determinant argument.
   [a doubled block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussHalfRank.lean)
   on twice the required width suffices even for even moduli.
   Literal symmetry gives these probes from an [ordinary inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussForward.lean)
-  on the larger block. A [scaled adjugate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussAdjugateRank.lean)
+  on the larger block. For a trace form transported from a real
+  self-adjoint form by a real matrix, [that symmetry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRealSymmetric.lean)
+  holds entry by entry. A [scaled adjugate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussAdjugateRank.lean)
   supplies the probes when the chosen columns admit a completion
   with determinant coprime to the conductor. The [stacked matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackRank.lean)
   can be fixed across frequencies with a unit digit, even when
