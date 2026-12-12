@@ -28,7 +28,8 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
 open PrincipalLevelComputedNorm (normData principalProduct principal_product_bounds)
 open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalAvailable selectInterval)
+open PrincipalLevelPrimeWindowScan (intervalAvailable intervalRow selectInterval)
+open PrincipalLevelSplitRoot (betaReal betaImag)
 open TerminalGainArchCompensation (compensated scaled_log)
 open TerminalGainArchLevelReadback (lower)
 open private logarithm from
@@ -60,6 +61,54 @@ def level (s : Inputs) (x t D : PTm 1) :=
   let E := levelPower (fullCount s.leftModulus x)
   let W := windowWidth s x t
   selectInterval (progressionModulus s.leftModulus s.twist x) (roundUp U V E) (upper U V E W)
+
+/-- Availability of the original interval for the selected level prime. -/
+def levelAvailable (s : Inputs) (x t D : PTm 1) : Fm PTm 1 :=
+  let k := piPrecision s x
+  let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
+  let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
+  let E := levelPower (fullCount s.leftModulus x)
+  let W := windowWidth s x t
+  intervalAvailable (progressionModulus s.leftModulus s.twist x) (roundUp U V E) (upper U V E W)
+
+/-- Use the same prime and the same lower π bracket in both powered
+window bounds. -/
+theorem chosen_window (s : Inputs) (x t D : PTm 1)
+    (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Δ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Δ ⊢[PRAAx] le (cutoffWithPrincipal s t) x)
+    (orig : Δ ⊢[PRAAx] dvd (num 18480) s.leftModulus)
+    (Dlo : Δ ⊢[PRAAx] le one D)
+    (Dhi : Δ ⊢[PRAAx] le D (pw (conductor s.leftModulus x*s.twist) (levelPower (fullCount s.leftModulus x))))
+    (pair : Δ ⊢[PRAAx] normData s.twist (progressionModulus s.leftModulus s.twist x)
+      (cofinalBase s x t) (windowWidth s x t))
+    (supply : Δ ⊢[PRAAx] levelAvailable s x t D) :
+    let k := piPrecision s x
+    let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
+    let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
+    let E := levelPower (fullCount s.leftModulus x)
+    let Q := progressionModulus s.leftModulus s.twist x
+    let W := windowWidth s x t
+    let p := level s x t D
+    Δ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
+      (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
+      le U (V*pw p E) ⋏ le (V*pw p E) (U*pw (pw two (succ W)) E) := by
+  intro k U V E Q W p
+  let T := FinalLevelPiBracket.denominator k
+  let P := FinalLevelPiBracket.numerator k
+  let K := scaledExponent (nearRank x) (fullCount s.leftModulus x)
+  let b := cofinalBase s x t
+  have pi := FinalLevelPiBracket.size_bounds k (FinalLevelPiBracket.precision_positive (Γ := Δ) K)
+  have low : Δ ⊢[PRAAx] le T P :=
+    le_trans (le_congr (one_mul T) (.eqRefl _) (mul_le_mul_right T Common.one_le_two)) pi.andE₂.andE₁
+  have cut := FinalLevelCofinalPower.cofinal_width_reserve s x t srcF srcG (le_trans (le_add_right _ _) large)
+  have hExp : Δ ⊢[PRAAx] le (num 3) (pw (W+two) two) :=
+    le_trans (show Δ ⊢[PRAAx] le (num 3) (num 4) by ipra_le!)
+      (le_congr (pw_numeral 2 2) (.eqRefl _) (pw_le_pw two (le_add_left two W)))
+  have b₈ : Δ ⊢[PRAAx] le (num 8) b :=
+    le_trans (le_congr (pw_numeral 2 3) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hExp)) cut
+  exact FinalLevelCofinalPower.final_level_at_integral_discriminant s x t D P T srcF srcG large orig
+    pi.andE₁ Dlo Dhi low (le_trans pi.andE₂.andE₂ (mul_le_mul_right T b₈)) pair supply
 
 /-- This is the original level compensation at the computed two
 weights and the original prime. The prime-window existence input
@@ -135,17 +184,7 @@ theorem at_selected_level (s : Inputs) (x t B D M L : PTm 1)
     have den : Δ ⊢[PRAAx] le T (two*T) :=
       le_congr (one_mul T) (.eqRefl _) (mul_le_mul_right T Common.one_le_two)
     exact le_trans den pi.andE₂.andE₁
-  have win := FinalLevelCofinalPower.final_level_at_integral_discriminant s x t D P T srcF srcG large orig
-    pi.andE₁ Dlo Dhi piRatio
-    (by
-      have bEight : Δ ⊢[PRAAx] le (num 8) b := by
-        have bound := FinalLevelCofinalPower.cofinal_width_reserve s x t srcF srcG largePlaces
-        have exponent : Δ ⊢[PRAAx] le (num 3) (pw (W+two) two) :=
-          le_trans (show Δ ⊢[PRAAx] le (num 3) (num 4) by ipra_le!)
-            (le_congr (pw_numeral 2 2) (.eqRefl _) (pw_le_pw two (le_add_left two W)))
-        exact le_trans (le_congr (pw_numeral 2 3) (.eqRefl _) (pw_le_pw_exp Common.one_le_two exponent)) bound
-      exact le_trans pi.andE₂.andE₂ (mul_le_mul_right T bEight))
-    pair supply
+  have win := chosen_window s x t D srcF srcG large orig Dlo Dhi pair supply
   have paid := floors (fact a) (I*T) (U+V*pw p E) (pw b (num 22)) (pw b E) M L horizon
   have hM := mesh_positive a f K E M hf clock
   have pPrime := prime_of_test win.andE₁.andE₁
