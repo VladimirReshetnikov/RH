@@ -5755,20 +5755,19 @@ The two instances have the same form. A uniform derivation with the appropriate
 cutoff as a parameter could serve both. The estimates compare the near and far
 smoothed prime remainders, with opposite signs collected in
 [`T` and `W`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean).
-A direct proof of the scalar inequalities would settle this milestone.
+Once the two estimates are supplied, the checked derivation gives
+the closed RH sentence. A direct proof of the inequalities would
+suffice without the determinant construction below.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_mass`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMassEndpoint.lean).
-**Both witnesses remain open.** For each cutoff a
-`MassWitness` supplies a program, a signed rate for a
-single restricted column and an iPRA derivation of
-`ArchProgram.massTests` under the
-[supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
-The guard provides both sources and room for the prime choice.
-The four tasks below concern the same data at a given cutoff.
-In particular the first task determines the rank used by the other
-three. The column rate must be available before the trace precision
-is computed.
+[`OrdinaryInvolutionBounded.rh_of_geometry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeometryEndpoint.lean).
+**Both witnesses remain open.** At each cutoff a `GeometryWitness`
+supplies a program and an iPRA derivation of `GeometricProgram.tests`
+under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
+This guard provides both sources and room for the prime choice.
+All four tasks use the same data at a given cutoff. The first
+determines the rank used by the other three. The rate choices
+in the fourth determine the precision and bounds in the second.
 
 1. **Build the finite matrices and bound their moments.** Choose a
    positive logarithm scale. Construct the actions at the two level
@@ -5783,14 +5782,19 @@ is computed.
    [Bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSelection.lean)
    supplies the field presentation and [its generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean)
    when an irreducible polynomial exists at the given degree.
-   Prove this existence and show that the conjugate products have
-   [coefficient words over the prime field](GRH-FINITE-CHARACTER.md).
-   Prove the retained dimension bound and level sizes and give
-   the actual projection generators. For the second moment, supply
+   The [conjugate product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean)
+   now supplies the coefficient words used in the
+   [level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldRealization.lean).
+   Prove [existence of an irreducible polynomial](GRH-FINITE-CHARACTER.md)
+   at the required degree. Bound the retained dimension and
+   verify the level sizes. Give the actual projection generators. For the second moment, supply
    the integral lattice data, basis codes and marked maps, and
-   prove the [weighted lower count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSampleDimension.lean)
-   for a decodable family of shell vectors. The metric bounds
-   use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
+   prove the weighted lower bound for the count of
+   [integral columns in the box](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDimension.lean).
+   A [common modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxModulus.lean)
+   detects the simultaneous quadratic equations. This reduces
+   the count to a [modular density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborModularDimension.lean).
+   The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
    traces. Construct the rational filling matrix and bound the
@@ -5800,18 +5804,17 @@ is computed.
    reads one stored table. The [translated coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
    use [signed integral rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumIntegralCoordinateRows.lean).
    [Ramanujan synthesis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanSynthesis.lean)
-   recovers scaled values at the primitive phases. Complete the
-   coefficient recovery and prove integrality of both quadratic
-   traces and both scaled coefficients for the representatives.
-   For each selected column and embedding, the
-   [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedMassReadings.lean) uses
-   the sum of the absolute coefficient sizes and a uniform response
-   energy bound. The [lift comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftActualPrice.lean)
-   chooses a rate and pays both sides of its price test under
-   the local hypotheses. Prove the [branch margin](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftBranchMargin.lean)
-   and apply the comparison uniformly in the labels. Supply the
-   source tables, embedding estimates, coefficient bounds,
-   lift matrices, approximation errors, [class counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
+   recovers scaled values at the primitive phases. The
+   [monic remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanCoefficientRecovery.lean)
+   recovers each scaled coefficient at cyclotomic degree.
+   Prove that the [shifted moments](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanCoordinateReadback.lean)
+   and the two quadratic traces are integral for the selected
+   representatives and verify the two coefficient readbacks.
+   For each selected column and embedding, prove the
+   [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
+   on both the original and conjugate sides. Supply the source
+   tables, coefficient bounds, successive matrices and growth
+   estimates, approximation errors, [class counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
    and auxiliary columns.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
@@ -5820,18 +5823,23 @@ is computed.
    for this matrix at every prime below the computed limit, with the
    required basis changes and costs. Invertibility of the matrix of
    power traces in step 2 does not imply this rank condition.
-4. **Bound the actual short and long forms.** The
-   [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean)
-   concern the restricted column rate, the signed long volume,
-   the index, the trace width and the gamma height. Prove them with
-   the same logarithm scale, exceptional prime and final mesh as
-   above. The [projection allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectionAllowance.lean)
-   covers the extra `x^99` in translating a column. The
-   [volume comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean)
-   then cancels the common main amount and pays the rounding costs.
+4. **Bound the index and trace width.** Of the
+   [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
+   the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
+   pays for the selected column, including the projection cost.
+   The [multiplier choices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMultipliers.lean)
+   set the gamma and volume rates after subtracting finite fees.
+   Prove that the signed index fits its allowance and that the
+   number of trace columns does not exceed the target dimension.
+   The [index estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftIndexBudget.lean)
+   uses unweighted bounds at each prime and a numerical inequality
+   for the denominator after clearing.
+   The actual gamma and volume samples must still meet the
+   computed bounds in step 2.
 
 Given both witnesses the checked endpoint yields
 `Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above,
+the [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMassEndpoint.lean),
 the [path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPathEndpoint.lean),
 the [restricted column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRestrictedColumnEndpoint.lean) and
 the [chain criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChainEndpoint.lean)
