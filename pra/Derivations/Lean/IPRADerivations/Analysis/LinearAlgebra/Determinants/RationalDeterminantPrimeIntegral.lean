@@ -54,7 +54,7 @@ private theorem integral_congr (p : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] x �
     ipra_congr (denominatorOf (var 0) : PTm 1) with [h]
   exact .impI (.impE hy.wk (dvd_congr den.wk Prf.hyp0))
 
-private theorem integral_normalize (p D : PTm n) (a : ZT n) (hp : Γ ⊢[PRAAx] prime p)
+theorem integral_normalize (p D : PTm n) (a : ZT n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] neg (dvd p D)) :
     Γ ⊢[PRAAx] integral p (normalize a D) := by
   have den := normalize_denominator a D hd
