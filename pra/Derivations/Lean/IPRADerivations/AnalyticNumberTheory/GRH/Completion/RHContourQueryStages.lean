@@ -77,15 +77,11 @@ ipra_subst guards
 ipra_subst budget
 ipra_subst reserve
 
-theorem paid (q d J H f A T p k : PTm n)
-    (hk : Γ ⊢[PRAAx] le (succ (reserve q d J H f A T)*succ p) k)
-    (hL : Γ ⊢[PRAAx] le k (prescribedStage q J (unit k))) :
-    Γ ⊢[PRAAx] guards q d J k (unit k) (digits J H f A T p) := by
-  let t := overhead J H f A T
-  let m := digits J H f A T p
-  have h : Γ ⊢[PRAAx] le (budget q d J m) k :=
-    le_trans (le_congr (linear q d J t p).eqSymm (.eqRefl _)
-      (by ipra_le! using [reserve,t])) hk
+theorem paid_at (q d J m k : PTm n)
+    (h : Γ ⊢[PRAAx] le (budget q d J m) k)
+    (hL : Γ ⊢[PRAAx] le k (prescribedStage q J (unit k)))
+    (large : Γ ⊢[PRAAx] le (num 6) m) :
+    Γ ⊢[PRAAx] guards q d J k (unit k) m := by
   have low : Γ ⊢[PRAAx] le (num 550) k := le_trans
     (le_trans (le_trans (le_add_right _ _) (le_add_right _ _))
       (le_trans (le_add_right _ _) (le_add_right _ _))) h
@@ -100,16 +96,28 @@ theorem paid (q d J H f A T p k : PTm n)
   ipra_split!
   · exact low
   · exact high
-  · exact RHContourQueryPrecision.large _ _ _ _ _ _
+  · exact large
   · exact le_trans hm (le_succ_self k)
   · exact le_trans hm s
   · exact le_trans (by ipra_le! using [budget]) right
   · exact le_trans (by ipra_le! using [budget]) right
   · exact le_trans (le_add_left _ _) (le_trans h s)
 
+theorem paid (q d J H f A T p k : PTm n)
+    (hk : Γ ⊢[PRAAx] le (succ (reserve q d J H f A T)*succ p) k)
+    (hL : Γ ⊢[PRAAx] le k (prescribedStage q J (unit k))) :
+    Γ ⊢[PRAAx] guards q d J k (unit k) (digits J H f A T p) := by
+  let t := overhead J H f A T
+  let m := digits J H f A T p
+  have h : Γ ⊢[PRAAx] le (budget q d J m) k :=
+    le_trans (le_congr (linear q d J t p).eqSymm (.eqRefl _)
+      (by ipra_le! using [reserve,t])) hk
+  exact paid_at q d J m k h hL (RHContourQueryPrecision.large _ _ _ _ _ _)
+
 #print axioms affine
 #print axioms principal
 #print axioms linear
+#print axioms paid_at
 #print axioms paid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourQueryStages
