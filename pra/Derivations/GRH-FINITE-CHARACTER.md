@@ -298,12 +298,42 @@ where the test is nonzero thus gives a list of distinct tuples.
 If each selected tuple supplies a normalized kernel vector at one
 place and $2s ≤ p-1$, at least half the words have test value zero.
 
-The test still has to identify exactly the complement of the split
-group. In particular, proving that rejection supplies a kernel
-vector would leave open whether every singular tuple is rejected.
-We also need the admissible lists, recurrences and relative frames,
-separation in each fibre, the global product bound, and the trace
-and averaging identities.
+## Which tuples survive the test?
+
+[**`SpreadSingular.volume_bound`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularDetection.lean)
+uses a concrete bounded search. It rejects a word if some matrix
+has a kernel vector whose first nonzero digit is one. The search
+itself returns the place and vector used in the injection. For
+$p≥2$ and $2s≤p-1$ it gives
+
+$$
+p^{sn^2} ≤ 2\,\mathrm{survivors}(p,n,s).
+$$
+
+At a prime, [**`SpreadSingular.criterion`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCriterion.lean)
+shows that a word passes exactly when every kernel is trivial.
+Here primality matters because normalizing a nonzero vector uses
+the inverse of its first nonzero digit.
+
+To [compute an inverse image](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularPreimage.lean)
+under a surviving matrix, prepend the desired target to the list
+of images of the $p^n$ vector words. Two of the $p^n+1$ entries
+agree. Injectivity rules out a collision between two images, so
+the later index gives the desired preimage. The
+[permutation laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularPermutation.lean)
+include both inverse identities on the vector words.
+
+Finally, [**`enumerate` and `locate_tuple`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularEnumeration.lean)
+show that selection and rank are inverse maps between the survivor
+indices and all bounded tuples acting by permutations at each place.
+Thus the count in the volume bound uses exactly these tuples.
+
+## What remains
+
+Relate this enumeration to the translations in the split model.
+Construct the admissible lists, recurrences and relative frames,
+prove separation in each fibre and the global product bound, and
+establish the trace and averaging identities.
 
 This argument concerns the character term in the level tests.
 The Gram, residual and moment estimates have separate hypotheses.
