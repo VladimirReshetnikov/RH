@@ -4985,7 +4985,27 @@ separate justification.
 When deriving a local bound by [averaging over embeddings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalEmbeddingMean.lean),
 the multiplicities must sum to the field degree and the weighted
 valuations must recover the valuation of this very rational number.
-The common field, norm and bounds still have to be constructed.
+The [corrected height construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedProducer.lean)
+computes one rational operator from the two polynomial blocks and
+the two multipliers in a common monic quotient. It takes the determinant
+of this operator as the norm. It also computes the action of a fixed
+power of the operator in each supplied local basis.
+
+* At infinity, `Input.sampled` uses a unit test on the corrected
+  element, the separation test and bounds at the computed root
+  samples. Alternatively, `Input.separate` uses bounds on the three
+  factor norms and checks that their product fits the allowed amount.
+* At a finite prime the local power must satisfy the signed valuation
+  bounds on its nonzero entries. The row costs account for the index,
+  the inverse squared denominator and the volume ratio. The
+  [payment theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalHeight.lean)
+  requires the corresponding separate numerical bounds.
+
+This construction requires polynomial coordinates for both blocks in
+one quotient. Algebraicity of their Gram determinant alone would not
+give these coordinates. We still need to obtain the common presentation
+from the original construction, prove the inverse and norm tests,
+produce the local bases and their estimates, and pay the total costs.
 
 One part of the [cost estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchActualPrice.lean)
 uses three disjoint sets of places. The first-row excess occurs on all
