@@ -59,6 +59,7 @@ import IPRADerivations.Algebra.HermitianForms
 import IPRADerivations.Algebra.TraceForm
 import IPRADerivations.Algebra.TraceFormExact
 import IPRADerivations.Algebra.OrderLinear
+import IPRADerivations.Algebra.TraceFamily
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
