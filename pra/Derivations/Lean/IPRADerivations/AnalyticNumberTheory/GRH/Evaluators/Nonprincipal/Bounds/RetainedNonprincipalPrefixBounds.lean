@@ -15,12 +15,12 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CharacterMeanZeroTable
   (correctedTable correctedTable_entry corrected_cycle_zero cycleMean_bounded rowBody)
 open GaussianAbelVariation (prefixRadius)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_same)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono bounded_radius_mono_same)
 open GaussianPeriodicSums
   (periodicBody periodicPrefix periodicWindow periodic_window_body_at periodic_split
     rowRadius row_radius_at whole_window_zero window_eq_prefix_difference)
 open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalSyntheticDivision (qsub_congr reverse_difference)
@@ -84,12 +84,8 @@ theorem half_period_window (f : PTm 2) (A N q x R D : PTm n)
     have hTwo : Δ ⊢[PRAAx] two ≐ succ one := .eqRefl _
     have hHalf := div_mod_at (x := q) hTwo
     have hSum : Δ ⊢[PRAAx] le q (r+m) := by
-      have hi := (Prf.hyp0 : Δ ⊢[PRAAx] lt m r)
-      have hj := Order.le_of_lt_succ hHalf.andE₂
-      have h := add_le_add_right m (add_le_add₂ hj hi)
-      have hEq : Δ ⊢[PRAAx] rem q two + succ m + m ≐ (two*m+rem q two)+one := by ipra_ring
-      exact le_of_add_le_add_right
-        (le_congr (hEq.eqTrans (congrAdd hHalf.andE₁.eqSymm (.eqRefl one))) (by ipra_ring) h)
+      have hi : Δ ⊢[PRAAx] lt m r := Prf.hyp0
+      ipra_le! with [hi, hHalf.andE₁, hHalf.andE₂] using [m]
     have hc : Δ ⊢[PRAAx] le c m := Order.monus_le_of_le_add hSum
     have period := prefix_after_periods (Γ := Δ) f A one q x hq.wk hZero.wk
     have endEq : Δ ⊢[PRAAx] (A+r)+c ≐ A+q :=
@@ -119,10 +115,8 @@ private theorem corrected_entry (q ordinal u i : PTm n)
   let C := sndT T
   let h := fstT T
   have hc : Γ ⊢[PRAAx] le (num 552) k := by
-    have grow : Γ ⊢[PRAAx] le u (RetainedCharacterDyadicCycle.cyclePrecision q u) :=
-      le_add_left u _
-    have total := add_le_add_right (num 526) (le_trans hu grow)
-    exact le_congr (by ipra_ring) (.eqRefl k) total
+    change Γ ⊢[PRAAx] le (num 552) (RetainedCharacterDyadicCycle.cyclePrecision q u+num 526)
+    ipra_le! with [hu] using [RetainedCharacterDyadicCycle.cyclePrecision]
   have rt : Γ ⊢[PRAAx] rem i q ≐ i :=
     AnalyticNumberTheory.Multiplicative.rem_eq' (Common.pos_of_one_le hq)
       (by ipra_ring : Γ ⊢[PRAAx] i ≐ q*zero+i) hi
@@ -133,20 +127,18 @@ private theorem corrected_entry (q ordinal u i : PTm n)
       with [.eqRefl C,.eqRefl h,.eqRefl k,rt] using [NonprincipalExponentCoefficient.subst_valueRow]
   have raw := bound_congr read (.eqRefl _) (.eqRefl _)
     (LocalEulerScheduledUnit.sample_unit_reserve q ordinal k i (Common.pos_of_one_le hq) ho hc)
-  have hu6 : Γ ⊢[PRAAx] le (num 6) u := le_trans (le_of_eq_add (d := num 20) (by ipra_ring)) hu
-  have u64 : Γ ⊢[PRAAx] le (num 64) (unit u) :=
-    le_congr (pw_numeral 2 6) (.eqRefl _) (GaussianExponentialReference.unit_monotone hu6)
-  have hu64 := le_trans u64 (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit u) hq))
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have scale := positive_product _ _ hq (unit_positive u)
-  have mean := bounded_radius_mono _ _ _ _ (num 64) scale h64
-    (le_congr (one_mul _).eqSymm (one_mul _).eqSymm hu64)
-    (cycleMean_bounded C q h k one (unit u) hq (unit_positive u)
+  have u64 : Γ ⊢[PRAAx] le (num 64) (unit u) := by
+    have hp6 : Γ ⊢[PRAAx] unit (num 6) ≐ num 64 := pw_numeral 2 6
+    have hmon := GaussianExponentialReference.unit_monotone (by ipra_le! with [hu] : Γ ⊢[PRAAx] le (num 6) u)
+    ipra_le! with [hp6, hmon]
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := by ipra_pos
+  have hmean : Γ ⊢[PRAAx] le (one*num 64) (one*(q*unit u)) := by ipra_le! with [hq, u64]
+  have mean := bounded_radius_mono _ _ _ _ (num 64) (by ipra_pos with [hq] using [unit]) h64 hmean
+    (cycleMean_bounded C q h k one (unit u) hq (by ipra_pos using [unit])
       (cycle_dyadic_at_sample q ordinal u (Common.pos_of_one_le hq) ho))
   have hBound := GaussianMonicResidualRadius.bounded_difference_same_den _ _ _ _ _ h64 raw mean
   have hRow := bound_congr (correctedTable_entry C q h k i hi).eqSymm (.eqRefl _) (.eqRefl _) hBound
-  exact bounded_radius_mono _ _ _ _ _ h64 (Common.one_le_succ (num 31))
-    (le_of_eq_add (d := zero) (by ipra_ring)) hRow
+  exact bounded_radius_mono _ (num 65+one) _ _ _ h64 (by ipra_pos) (by ipra_le!) hRow
 
 /-- The exact corrected coefficient table keeps its small row radius at
 the original sampler stage whenever that stage is at least 26. -/

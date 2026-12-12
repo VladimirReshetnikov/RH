@@ -9,7 +9,6 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderAdmissibleConductor
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH (le_of_pw_two_le)
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds fieldExponent nearRank placePeriod place_ratio_payment place_period_bounds)
@@ -36,32 +35,25 @@ theorem conductor_power (q n : PTm v)
   let s := fieldExponent n
   let P := pw two s
   let J := placePeriod s
-  have h4 : Δ ⊢[PRAAx] le (num 4) n :=
-    le_trans (le_of_eq_add (d := num 239) (by ipra_ring)) hn
-  have h2 := le_trans (le_of_eq_add (d := two) (by ipra_ring : Δ ⊢[PRAAx] num 4 ≐ two+two)) h4
-  have ranks := admissible_rank_bounds n (le_trans Common.one_le_two h2)
-  have square : Δ ⊢[PRAAx] le two (m*m) := le_trans h2 ranks.andE₁
+  have ranks := admissible_rank_bounds n (by ipra_pos with [hn])
+  ipra_rcases ranks as ⟨r1, r2, _, _, PRead⟩
+  have square : Δ ⊢[PRAAx] le two (m*m) := by ipra_le! with [hn, r1]
   have hm : Δ ⊢[PRAAx] le two m := by
     refine .orE (lt_or_le one m) Prf.hyp0 ?_
-    have small : (le m one :: Δ) ⊢[PRAAx] le (m*m) one :=
-      le_congr (.eqRefl _) (Common.mul_one_right one) (Common.mul_le_mul Prf.hyp0 Prf.hyp0)
+    have small : (le m one :: Δ) ⊢[PRAAx] le (m*m) one := by
+      ipra_le! with [(Prf.hyp0 : (le m one :: Δ) ⊢[PRAAx] le m one)]
     exact le_lt_absurd _ small square.wk
-  have PRead : Δ ⊢[PRAAx] P ≐ pw m (num 22) := ranks.andE₂.andE₂.andE₂.andE₂
-  have Ptwo : Δ ⊢[PRAAx] le two P := le_congr (.eqRefl _) PRead.eqSymm
-    (le_trans hm (le_base_pw (Common.one_le_succ (num 21))))
-  have hs : Δ ⊢[PRAAx] le one s := le_of_pw_two_le (le_congr (pw_one two).eqSymm (.eqRefl _) Ptwo)
-  have period := place_period_bounds s hs
-  have hJ : Δ ⊢[PRAAx] le one J := le_trans (Common.one_le_succ (num 27*s)) period.andE₁
-  have hP : Δ ⊢[PRAAx] le one P := pw_one_le Common.one_le_two _
-  have positive := positive_product q _ hq
-    (positive_product _ P (positive_product (num 3) J (Common.one_le_succ two) hJ) hP)
-  have periodP : Δ ⊢[PRAAx] le J (num 81*P) := le_trans period.andE₂ (mul_le_mul_left (num 81) (amplitude_absorb s))
-  have conductorP : Δ ⊢[PRAAx] le (conductor q n) ((num 243*q)*(P*P)) :=
-    le_congr (.eqRefl _) (by ipra_ring)
-      (mul_le_mul_left q (mul_le_mul_right P (mul_le_mul_left (num 3) periodP)))
+  have Ptwo : Δ ⊢[PRAAx] le (pw two one) P := le_congr (pw_one two).eqSymm PRead.eqSymm
+    (le_trans hm (le_base_pw (by ipra_pos : Δ ⊢[PRAAx] le one (num 22))))
+  have period := place_period_bounds s (le_of_pw_two_le Ptwo)
+  have positive : Δ ⊢[PRAAx] le one (conductor q n) := by
+    have hP : Δ ⊢[PRAAx] le one P := by ipra_pos using [P]
+    ipra_pos with [hq, period.andE₁, hP] using [conductor, s, J, P]
+  have conductorP : Δ ⊢[PRAAx] le (conductor q n) ((num 243*q)*(P*P)) := by
+    ipra_le! with [period.andE₂, amplitude_absorb s] using [conductor, s, J, P]
   have PPair : Δ ⊢[PRAAx] P*P ≐ pw (m*m) (num 22) :=
     (congrMul PRead PRead).eqTrans (pw_mul_bases m m (num 22)).eqSymm
-  have squareTop := le_trans ranks.andE₂.andE₁ (mul_le_mul_right n h4)
+  have squareTop : Δ ⊢[PRAAx] le (m*m) (n*n) := by ipra_le! with [r2, hn]
   have PTop : Δ ⊢[PRAAx] le (P*P) (pw n (num 44)) :=
     le_congr PPair.eqSymm ((congrAp2 powF (.eqRefl _) (Common.pw_two n).eqSymm).eqTrans
       ((pw_pow n two (num 22)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl n)))) (pw_le_pw (num 22) squareTop)
@@ -90,22 +82,17 @@ theorem selected_conductor (s : Inputs) (n t u c a₀ : PTm 1)
   let N := selectedCutoff config u c
   let k := nearExponent t
   have guards := cofinal_guards s n t large
-  have scaleRoom := guards.andE₂.andE₂.andE₂.andE₂.andE₂
-  have ha : Γ ⊢[PRAAx] le one a := le_trans (Common.one_le_succ (num 62500)) scaleRoom.andE₁
-  have h6 : Γ ⊢[PRAAx] le (num 6) k := le_trans (le_of_eq_add (d := num 62495) (by ipra_ring))
-    (le_add_right (num 62501) (num 214*t))
-  have power := le_trans (pw_le_pw_exp ha h6) guards.andE₁.andE₁
-  have modAt := guards.andE₂.andE₂.andE₂.andE₁
-  have nLarge : Γ ⊢[PRAAx] le (num 243) n := le_trans
-    (le_of_eq_add (d := num 62258) (by ipra_ring)) (le_trans scaleRoom.andE₁
-      (le_trans (le_base_pw (Common.one_le_succ (num 5))) power))
+  ipra_rcases guards as ⟨⟨gPow, gLt⟩, gWin, _, modAt, _, scaleLo, scaleHi⟩
+  have h6 : Γ ⊢[PRAAx] le (num 6) k := by ipra_le! using [k, nearExponent]
+  have power := le_trans (pw_le_pw_exp (by ipra_pos with [scaleLo]) h6) gPow
+  have nLarge : Γ ⊢[PRAAx] le (num 243) n := by
+    have hba := le_base_pw (a := a) (by ipra_pos : Γ ⊢[PRAAx] le one (num 6))
+    ipra_le! with [scaleLo, hba, power]
   have QPower := conductor_power s.leftModulus n srcF.andE₁ (le_trans modAt power) nLarge
   have place := place_ratio_payment a a₀ u c s.leftModulus smallScale smallPlaces modAt
-  have w := paired_integer_window config u c srcF srcG guards.andE₂.andE₁ hu place
-  have smaller : Γ ⊢[PRAAx] le (num 46) (num 1000000) := le_of_eq_add (d := num 999954) (by ipra_ring)
-  have budget : Γ ⊢[PRAAx] le (succ k*num 46) a := le_trans
-    (le_congr (mul_comm (num 46) (succ k)) (.eqRefl _) (mul_le_mul_right (succ k) smaller)) scaleRoom.andE₂
+  have w := paired_integer_window config u c srcF srcG gWin hu place
+  have budget : Γ ⊢[PRAAx] le (succ k*num 46) a := by ipra_le! with [scaleHi]
   exact .andI QPower.andE₁ (le_trans QPower.andE₂
-    (near_power_le_far a n N (succ k) (num 46) (le_of_lt guards.andE₁.andE₂) budget w.andE₁.andE₁))
+    (near_power_le_far a n N (succ k) (num 46) (le_of_lt gLt) budget w.andE₁.andE₁))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderAdmissibleConductor

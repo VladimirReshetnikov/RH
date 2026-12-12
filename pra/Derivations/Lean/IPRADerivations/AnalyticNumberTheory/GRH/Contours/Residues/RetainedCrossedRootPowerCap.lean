@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootPowerCap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
@@ -30,8 +30,7 @@ private theorem nine_eighths_power : Γ ⊢[PRAAx] le (pw (num 8) (num 16)*num 4
     (le_of_eq_add (d := num 727120282009217) (by ipra_ring))
 
 private theorem unit_le_double (L : PTm n) : Γ ⊢[PRAAx] le (unit L) (unit (two*L)) :=
-  pw_le_pw_exp (Common.one_le_succ one)
-    (le_congr (.eqRefl _) (by ipra_ring) (le_add_right L L))
+  pw_le_pw_exp (by ipra_pos) (by ipra_le!)
 
 /-- The actual program for the rounded inverse power, under the original
 real cutoff, gives the cleared `(9/8)·sqrt(N)` envelope. -/
@@ -49,9 +48,8 @@ theorem root_weight_at_double_cut (p N x d L B : PTm n)
   let e := d*k
   let W := (N*N)*w
   let Z := B*U
-  have hsplit : Γ ⊢[PRAAx] x+a ≐ two*d := (eq_add_of_le hx).eqSymm
   have baseEq : Γ ⊢[PRAAx] pw w d*pw N a*pw N x ≐ pw W d := by
-    have exponent : Γ ⊢[PRAAx] a+x ≐ two*d := (add_comm a x).eqTrans hsplit
+    have exponent : Γ ⊢[PRAAx] a+x ≐ two*d := (add_comm a x).eqTrans (eq_add_of_le hx).eqSymm
     have scale : Γ ⊢[PRAAx] pw N a*pw N x ≐ pw (N*N) d :=
       (pw_add N a x).eqSymm.eqTrans ((power_eq (.eqRefl _) exponent).eqTrans
         ((pw_pow N two d).eqSymm.eqTrans (power_eq (Common.pw_two N) (.eqRefl _))))
@@ -63,17 +61,16 @@ theorem root_weight_at_double_cut (p N x d L B : PTm n)
   have power : Γ ⊢[PRAAx] le (pw W e) (pw U e*pw N (x*k)) :=
     le_congr (pw_pow W d k) ((pw_mul_bases (pw U d) (pw N x) k).eqTrans
       (congrMul (pw_pow U d k) (pw_pow N x k))) (pw_le_pw k base)
-  have hxk : Γ ⊢[PRAAx] le (x*k) ((num 8*L+one)*d) := le_congr (mul_comm _ _) (.eqRefl _) cut
   have rooted : Γ ⊢[PRAAx] le (pw N (num 8*L)) (pw B k) :=
     le_congr (.eqRefl _) ((power_eq (Common.pw_two B).eqSymm (.eqRefl _)).eqTrans
       ((pw_pow B two (num 8*L)).eqTrans (power_eq (.eqRefl _) (by dsimp only [k]; ipra_ring))))
       (pw_le_pw (num 8*L) hsquare)
   have limit : Γ ⊢[PRAAx] le (pw N (x*k)) (pw B e*unit (two*m)) := by
-    have first : Γ ⊢[PRAAx] le (pw N (x*k)) (pw N ((num 8*L+one)*d)) := pw_le_pw_exp hN hxk
-    have exponentEq : Γ ⊢[PRAAx] num 8*L+one ≐ succ (num 8*L) := by ipra_ring
+    have first : Γ ⊢[PRAAx] le (pw N (x*k)) (pw N ((num 8*L+one)*d)) :=
+      pw_le_pw_exp hN (by ipra_le! with [cut] using [k])
     have left : Γ ⊢[PRAAx] pw N ((num 8*L+one)*d) ≐ pw (pw N (num 8*L)*N) d :=
       (pw_pow N (num 8*L+one) d).eqSymm.eqTrans
-        (power_eq ((power_eq (.eqRefl _) exponentEq).eqTrans (pw_succ N (num 8*L))) (.eqRefl _))
+        (power_eq ((power_eq (.eqRefl _) (by ipra_ring)).eqTrans (pw_succ N (num 8*L))) (.eqRefl _))
     have right : Γ ⊢[PRAAx] pw (pw B k*unit (two*L)) d ≐ pw B e*unit (two*m) :=
       (pw_mul_bases (pw B k) (unit (two*L)) d).eqTrans
         (congrMul ((pw_pow B k d).eqTrans (power_eq (.eqRefl _) (mul_comm _ _))) ((pw_pow two (two*L) d).eqTrans (power_eq (.eqRefl _) (by dsimp only [m]; ipra_ring))))
@@ -95,8 +92,7 @@ theorem root_weight_at_double_cut (p N x d L B : PTm n)
   have ladder : Γ ⊢[PRAAx] le (pw (num 8*W) e) (pw (num 9*Z) e) := by
     apply le_trans (le_congr (pw_mul_bases (num 8) W e).eqSymm (.eqRefl _) (mul_le_mul_left (pw (num 8) e) weighted))
     exact le_congr (by ipra_ring) (pw_mul_bases (num 9) Z e).eqSymm (mul_le_mul_right (pw Z e) budget)
-  have he : Γ ⊢[PRAAx] le one e := positive_product _ _ hd (positive_product _ _ (Common.one_le_succ (num 15)) hL)
-  have step := Common.pos_of_one_le he
+  have step := Common.pos_of_one_le (by ipra_pos with [hd, hL] using [e, k] : Γ ⊢[PRAAx] le one e)
   have cancel := AnalyticNumberTheory.PowerCleared.pw_le_cancel
     (le_congr (power_eq (.eqRefl _) step) (power_eq (.eqRefl _) step) ladder)
   exact le_congr (by dsimp only [W]; ipra_ring) (by dsimp only [Z]; ipra_ring) cancel
@@ -123,9 +119,8 @@ theorem power_sample_at_double_cut (p N x d a b L B : PTm n)
   let A := pw N (num 3)
   let ph := ComplexPhase.sample p N b a d
   let v := weight p (monus (two*d) x) d N
-  have hU := unit_positive (Γ := Γ) p
-  have hUU := positive_product U U hU hU
-  have h8U := positive_product (num 8) U (Common.one_le_succ (num 7)) hU
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos using [U, unit]
+  have hUU : Γ ⊢[PRAAx] le one (U*U) := by ipra_pos with [hU]
   have vcap := weight_bound (Γ := Γ) p (monus (two*d) x) d N
   have phcap := ComplexPhaseMagnitude.sample_bound (Γ := Γ) p N b a d (.andI hN hd)
   have weightCap : Γ ⊢[PRAAx] bounded (qmul v ph) (w*(U+two)) (U*U) :=
@@ -136,15 +131,9 @@ theorem power_sample_at_double_cut (p N x d a b L B : PTm n)
   have root := root_weight_at_double_cut p N x d L B hN hd hL hx cut hdyadic hsquare
   have cube : Γ ⊢[PRAAx] A ≐ (N*N)*N :=
     (pw_succ N two).eqTrans (congrMul (Common.pw_two N) (.eqRefl _))
-  let c := N*(U+two)*U
-  have src : Γ ⊢[PRAAx] (A*(w*(U+two)))*(num 8*U) ≐ c*(num 8*(N*N)*w) :=
-    (congrMul (congrMul cube (.eqRefl (w*(U+two)))) (.eqRefl (num 8*U))).eqTrans
-      (by dsimp only [c]; ipra_ring)
-  have dst : Γ ⊢[PRAAx] c*((num 9*B)*U) ≐ (num 9*N*B*(U+two))*(U*U) :=
-    by dsimp only [c]; ipra_ring
-  have cleared : Γ ⊢[PRAAx] le ((A*(w*(U+two)))*(num 8*U)) ((num 9*N*B*(U+two))*(U*U)) :=
-    le_congr src.eqSymm dst (mul_le_mul_left c root)
-  exact bounded_radius_mono _ _ _ _ _ hUU h8U cleared product
+  have cleared : Γ ⊢[PRAAx] le ((A*(w*(U+two)))*(num 8*U)) ((num 9*N*B*(U+two))*(U*U)) := by
+    ipra_le! with [root, cube] using [w, U]
+  exact bounded_radius_mono _ _ _ _ _ hUU (by ipra_pos with [hU]) cleared product
 
 /-- The original single dyadic cutoff needs no change at its callers. -/
 theorem power_sample_at_cut (p N x d a b L B : PTm n)

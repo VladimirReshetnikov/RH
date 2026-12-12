@@ -121,71 +121,43 @@ theorem pole_height_clearances (J S U E : PTm n) (hU : Γ ⊢[PRAAx] le S U) (hE
     Γ ⊢[PRAAx] le (one*rootGapDenominator S p) (E*rootGapNumerator S U zero p) ⋏
       le (one*rootGapDenominator S p) (E*rootGapNumerator S zero U p) := by
   intro p
-  let D := rawDen p
-  have cap : Γ ⊢[PRAAx] le S (E*U) :=
-    le_trans hU (le_congr (one_mul U) (.eqRefl _) (mul_le_mul_right U hE))
-  have exactCap : Γ ⊢[PRAAx] le (one*rootGapDenominator S p) (E*(D*U)) :=
-    le_congr (by unfold rootGapDenominator; ipra_ring) (by ipra_ring) (mul_le_mul_right D cap)
   have read := pole_height_gaps (Γ := Γ) J S U
-  exact .andI (le_congr (.eqRefl _) (congrMul (.eqRefl E) read.andE₁.eqSymm) exactCap)
-    (le_congr (.eqRefl _) (congrMul (.eqRefl E) read.andE₂.eqSymm) exactCap)
+  exact .andI (by ipra_le! with [hU, hE, read.andE₁] using [rootGapDenominator])
+    (by ipra_le! with [hU, hE, read.andE₂] using [rootGapDenominator])
 
 /-- Every left abscissa at most `1/2` clears this pole at any safety
 radius at most `1/2`, in the original native guard schema. -/
 theorem pole_real_clearance (J X S E : PTm n) (hX : Γ ⊢[PRAAx] le (two*X) S)
     (hE : Γ ⊢[PRAAx] le two E) :
     Γ ⊢[PRAAx] le (one*rootGapDenominator S (pole J)) (E*realGapNumerator J X S (pole J)) := by
-  let D := rawDen (pole J)
-  let M := monus S X
-  have x_le : Γ ⊢[PRAAx] le X S :=
-    le_trans (le_congr (.eqRefl X) (by ipra_ring) (le_add_right X X)) hX
-  have whole : Γ ⊢[PRAAx] S ≐ X+M := eq_add_of_le x_le
-  have small : Γ ⊢[PRAAx] le X M :=
-    le_of_add_le_add_right (c := X) (le_congr (by ipra_ring) (whole.eqTrans (add_comm X M)) hX)
-  have high : Γ ⊢[PRAAx] le S (two*M) :=
-    le_congr whole.eqSymm (by ipra_ring) (add_le_add_right M small)
-  have paid := le_trans high (mul_le_mul_right M hE)
-  have cleared : Γ ⊢[PRAAx] le (one*rootGapDenominator S (pole J)) (E*(D*M)) :=
-    le_congr (by unfold rootGapDenominator; ipra_ring) (by ipra_ring) (mul_le_mul_right D paid)
-  exact le_congr (.eqRefl _) (congrMul (.eqRefl E) (pole_real_gap J X S x_le).eqSymm) cleared
+  have x_le : Γ ⊢[PRAAx] le X S := by ipra_le! with [hX]
+  have whole : Γ ⊢[PRAAx] S ≐ X+monus S X := eq_add_of_le x_le
+  have small : Γ ⊢[PRAAx] le X (monus S X) :=
+    le_of_add_le_add_right (c := X) (by ipra_le! with [hX, whole])
+  ipra_le! with [whole, small, hE, pole_real_gap J X S x_le] using [rootGapDenominator]
 
 /-- The fixed pole contributes an actual occurrence to the residue mask
 whenever the retained left abscissa is at most one. -/
 theorem pole_crosses (J S X U : PTm n) (hX : Γ ⊢[PRAAx] le X S) :
     Γ ⊢[PRAAx] crossingBit J S X U (pole J) ≐ one := by
   let p := pole J
-  let D := rawDen p
-  let x := realPositive J p
-  let xn := realNegative p
-  let y := imagPositive p
-  let yn := imagNegative p
-  have hx : Γ ⊢[PRAAx] x ≐ D+xn := pole_raw_real J
-  have hy : Γ ⊢[PRAAx] y ≐ yn := pole_raw_imag J
-  have left : Γ ⊢[PRAAx] le (X*D+S*xn) (S*x) :=
-    le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] S*D+S*xn ≐ S*(D+xn)).eqTrans
-      (congrMul (.eqRefl S) hx.eqSymm)) (add_le_add_right (S*xn) (mul_le_mul_right D hX))
-  have right : Γ ⊢[PRAAx] le x (two*D+xn) :=
-    le_congr hx.eqSymm (by ipra_ring) (le_add_right (D+xn) D)
-  have lower : Γ ⊢[PRAAx] le (S*yn) (U*D+S*y) :=
-    le_congr (congrMul (.eqRefl S) hy) (.eqRefl _) (le_add_left (S*y) (U*D))
-  have upper : Γ ⊢[PRAAx] le (S*y) (U*D+S*yn) :=
-    le_congr (congrMul (.eqRefl S) hy.eqSymm) (.eqRefl _) (le_add_left (S*yn) (U*D))
+  have hx := pole_raw_real (Γ := Γ) J
+  have hy := pole_raw_imag (Γ := Γ) J
   apply (crossing_bit_iff J S X U p).iffMpr
-  exact .andI left (.andI right (.andI lower upper))
+  change Γ ⊢[PRAAx] le (X*rawDen p+S*realNegative p) (S*realPositive J p) ⋏
+    le (realPositive J p) (two*rawDen p+realNegative p) ⋏
+    le (S*imagNegative p) (U*rawDen p+S*imagPositive p) ⋏
+    le (S*imagPositive p) (U*rawDen p+S*imagNegative p)
+  exact .andI (by ipra_le! with [hX, hx]) (.andI (by ipra_le! with [hx])
+    (.andI (by ipra_le! with [hy]) (by ipra_le! with [hy])))
 
 /-- The fixed pole never lies on the retained rectangle's right edge. -/
 theorem pole_right_ne (J : PTm n) :
     Γ ⊢[PRAAx] neg (realPositive J (pole J) ≐ two*rawDen (pole J)+realNegative (pole J)) := by
   let p := pole J
-  let D := rawDen p
-  let B := D+realNegative p
   let A := realPositive J p
-  let C := two*D+realNegative p
-  have hD : Γ ⊢[PRAAx] le one D := raw_den_positive p
-  have left : Γ ⊢[PRAAx] succ A ≐ B+one :=
-    (congrSucc (pole_raw_real J)).eqTrans (succ_eq_add_one B)
-  have right : Γ ⊢[PRAAx] B+D ≐ C := by dsimp only [B,C]; ipra_ring
-  have strict : Γ ⊢[PRAAx] lt A C := le_congr left.eqSymm right (add_le_add_left B hD)
+  let C := two*rawDen p+realNegative p
+  have strict : Γ ⊢[PRAAx] lt A C := by ipra_le! with [pole_raw_real (Γ := Γ) J, raw_den_positive p] using [A, C]
   apply Prf.impI
   exact lt_irrefl C _ (lt_congr (Prf.hyp0 : (A ≐ C) :: Γ ⊢[PRAAx] A ≐ C) (.eqRefl _) strict.wk)
 

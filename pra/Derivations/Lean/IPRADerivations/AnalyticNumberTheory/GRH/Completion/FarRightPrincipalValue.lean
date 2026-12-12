@@ -30,15 +30,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FarRightPrincipalValue
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CountedDiskPrincipalPoleCollar (polePoint)
 open CountedDiskPrincipalSplitChart (source_value)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianDyadicRowTail (cutoff)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric
   distance_triangle_same)
-open GaussianRationalHorner (evaluate positive_product qmul)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (bound_congr bounded_negative)
@@ -76,26 +75,18 @@ theorem guards (J b H a j : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PR
       bounded (centeredQuery J a b j (b*H) b)
         (NonprincipalTaylorWideWeight.radiusNumeratorAt 3
           (succ (succ (RetainedTaylorWideCutoffTail.reducedAnchor J)))) (num 4) := by
-  have h12 : Γ ⊢[PRAAx] le (num 4+H) (anchor J) :=
-    le_trans (add_le_add_left (num 4) hH)
-      (le_trans (le_of_eq_add (d := zero) (by ipra_ring))
-        (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
-            (mul_le_mul_left (J+num 12) (le_trans (Common.one_le_succ (num 11)) (le_add_left _ J))))
-          (le_congr (one_mul _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm
-            (mul_le_mul_right ((J+num 12)*(J+num 12)) (Common.one_le_succ (num 1023))))))
+  have h12 : Γ ⊢[PRAAx] le (num 4+H) (anchor J) := by
+    ipra_le! with [hH, QuarticTaylorBudgets.anchor_eq_square (Γ := Γ) J]
   have phase := vertex_ordinate_bound b H j hb hj
   exact .andI (bounded_radius_mono_one (le_trans (le_add_left H (num 4)) h12) phase)
     (.andI (bounded_radius_mono_one h12 (bounded_sum_one
-        (bounded_radius_mono _ _ _ _ _ hb (le_refl _)
-          (le_congr (Common.mul_one_right a).eqSymm (.eqRefl _) h4) (radius_bounded a b hb))
+        (bounded_radius_mono _ _ _ _ _ hb (le_refl _) (by ipra_le! with [h4]) (radius_bounded a b hb))
         (bound_congr (GaussianDeterminantSignTransport.negative_involution (ordinate j (b*H) b)
           (GaussianRationalHorner.ofGaussian_canonical _ b hb))
           (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) phase))))
       (bound_congr (query_eq_vertex J b H a j hb).eqSymm (quarter_numerator J) (.eqRefl _)
         (centered_vertex_quarter_gap_extended J b H a j hb
-          (le_trans ha (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a Common.one_le_two)))
-          h4 (le_congr (.eqRefl _) (by ipra_ring) hj)
-          (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))))))
+          (by ipra_le! with [ha]) h4 (by ipra_le! with [hj]) (by ipra_le! with [hH]))))
 
 /-- **The prescribed value at a vertex of height `H ≤ J + 8`.** The pole-corrected raw prefix at the prescribed length
 is within `cost q J / 2^(prescribedStage)` of the source value at the report stage. -/
@@ -152,27 +143,24 @@ theorem report_against_raw_product_strip (r q J u steps K p b H a j R t C : PTm 
   let P := unit (prescribedStage q J (witnessLength r q J a j (b*H)))
   let Q := unit t
   let U := unit r
-  have hP' := unit_positive (Γ := Γ) (prescribedStage q J (witnessLength r q J a j (b*H)))
-  have hQ := unit_positive (Γ := Γ) t
-  have hU := unit_positive (Γ := Γ) r
+  have hP' : Γ ⊢[PRAAx] le one P := by ipra_pos using [P, unit]
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos using [U, unit]
   have displacement := qsub_congr (query_eq_vertex J b H a j hb) (pole_point_eq_vertex J)
   have raw := distance_congr (.eqRefl _) (qmul_congr displacement (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-    (distance_triangle _ _ _ _ _ _ _ hP' hQ
+    (distance_triangle _ _ _ _ _ _ _ hP' (by ipra_pos using [Q, unit])
       (distance_symmetric _ _ _ _ hP' (prescribed_vertex_value_strip q J v steps K p b H a j hq hb ha h4 hj hH hp hK))
       (corrected_against_raw_product_at q J K p b H a j R _ t C hq hb hP hR hg hN
         (bound_congr displacement.eqSymm (.eqRefl _) (.eqRefl _) hC)))
   have payC := le_trans (le_congr (mul_comm _ _) (pw_add two r (binaryLength (cost q J))).eqSymm
       (mul_le_mul_left U (binary_length_correct (cost q J)).andE₁))
     (unit_monotone (le_trans (le_add_left _ _) (reference_late r q J a j (b*H) hq)))
-  have paid : Γ ⊢[PRAAx] le ((cost q J*Q+tailCost C R*P)*U) (two*(P*Q)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (Common.add_le_add (mul_le_mul_right Q payC) (mul_le_mul_left P hshell))
+  have paid : Γ ⊢[PRAAx] le ((cost q J*Q+tailCost C R*P)*U) (two*(P*Q)) := by ipra_le! with [payC, hshell]
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hU
       (vertex_values_at_later_stages r q J b H a j (reportStage q J u) (reportStage q J v)
         hq hb ha h4 hj hH (le_trans hu (report_stage_late q J u hq))
         (le_trans (le_add_right _ _) (report_stage_late q J v hq)))
-      (distance_radius_mono _ _ _ _ two U (positive_product _ _ hP' hQ) hU paid raw))
+      (distance_radius_mono _ _ _ _ two U (by ipra_pos with [hP'] using [Q, unit]) hU paid raw))
 
 #print axioms report_against_raw_product_strip
 

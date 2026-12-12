@@ -16,7 +16,7 @@ open PrincipalReportCostBound (Fits product sum raise digit dyadic base power)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedTaylorDegreeBudget (outerNumerator magnitude radius_numerators)
 open RetainedLocalAxisMargin (denominator radiusDenominator)
-open RetainedEulerCenterReadback (lipschitz squareCap stepDenFor)
+open RetainedEulerCenterReadback (lipschitz squareCap)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open OneSidedReportScaleTerms (reportJT reportLT)
@@ -54,38 +54,25 @@ theorem fixed_chart_caps (q : PTm n) : Fits Γ (succ q) (lipschitz q zero) 126 1
 
 theorem local_fifth_degree (q : PTm n) : Fits Γ (succ q) (denominator q) 600 5 := by
   let V := succ q
-  let L := lipschitz q zero
-  let Z := squareCap q zero
   have hV := Common.one_le_succ (Γ := Γ) q
   have k := digit (Γ := Γ) V
   have one' : Fits Γ V one 0 0 := le_congr (by ipra_ring : Γ ⊢[PRAAx] num 1 ≐ one) (.eqRefl _) (k 1 0 (by decide))
   have two' : Fits Γ V two 1 0 := le_congr (by ipra_ring : Γ ⊢[PRAAx] num 2 ≐ two) (.eqRefl _) (k 2 1 (by decide))
-  have fixed := fixed_chart_caps (Γ := Γ) q
-  have l := fixed.1
-  have z := fixed.2
+  have ⟨l, z⟩ := fixed_chart_caps (Γ := Γ) q
   have raw := product (product (k 128 7 (by decide)) (power 4 (product (k 6 3 (by decide)) l))) (product z two')
-  have e : Γ ⊢[PRAAx] NonrealEulerCenterPayment.requiredDenominator (num 6*L) (Z*two)+one ≐
-      stepDenFor true q zero zero := by
-    change Γ ⊢[PRAAx] NonrealEulerCenterPayment.requiredDenominator (num 6*L) (Z*two)+one ≐
-      succ (NonrealEulerCenterPayment.requiredDenominator (num 6*L) (Z*two))
-    ipra_ring
-  have cap := le_congr e (.eqRefl _) (sum hV raw one')
-  exact maximum_le (raise hV (by decide) (by decide) (product (k 4 2 (by decide)) (base (le_succ_self q)))) cap
+  exact maximum_le (raise hV (by decide) (by decide) (product (k 4 2 (by decide)) (base (le_succ_self q))))
+    (le_congr (succ_eq_add_one _).eqSymm (.eqRefl _) (sum hV raw one'))
 
 /-- The radius denominator of the actual stored test is bounded by
 2^640 (q+1)^5 U^5, with U the original report magnitude. -/
 theorem spatial_bound (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 4*radiusDenominator q J)
       ((unit (num 640)*pw (succ q) (num 5))*pw (size q J) (num 5)) := by
-  let Q := pw (succ q) (num 5)
-  let U := pw (size q J) (num 5)
   have k : Γ ⊢[PRAAx] num 8*(unit (num 600)*unit (num 37)) ≐ unit (num 640) :=
     (congrMul (pw_numeral 2 3).eqSymm (pw_add two _ _).eqSymm).eqTrans
       ((pw_add two _ _).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _)))
-  have fit := mul_le_mul_left (num 8) (Common.mul_le_mul (local_fifth_degree (Γ := Γ) q) (report_caps q J hq).andE₁)
-  have reorder : Γ ⊢[PRAAx] num 8*((unit (num 600)*Q)*(unit (num 37)*U)) ≐
-    (num 8*(unit (num 600)*unit (num 37)))*Q*U := by ipra_ring
-  exact le_congr (by dsimp only [radiusDenominator]; ipra_ring) (reorder.eqTrans (congrMul (congrMul k (.eqRefl _)) (.eqRefl _))) fit
+  have fit := Common.mul_le_mul (local_fifth_degree (Γ := Γ) q) (report_caps q J hq).andE₁
+  ipra_le! with [fit, k] using [radiusDenominator, RetainedAxisReportPrecision.scale, unit]
 
 /-- A common scalar budget for fixed-height charts, measured in the
 original report magnitude. -/
@@ -101,10 +88,8 @@ theorem precision_of_bound (q y N X : PTm n) (hx : Fits Γ (size q (reportJT q y
   have bits := binary_length_le_of_unit X _ (le_trans hx (le_congr (.eqRefl _) e
     (mul_le_mul_left (unit (num 900)) (pw_le_pw (num 20) (binary_length_correct U).andE₁))))
   have vfloor := binary_length_ge_of_unit _ _ (size_lower (Γ := Γ) q y)
-  have total : Γ ⊢[PRAAx] le ((num 900+num 20*v)+num 539) (num 90*v) := by
-    ipra_le 24*sl vfloor + 46*sl (zero_le v) + 25*sl (zero_le one)
-  exact le_trans (add_le_add_right (num 539) bits) (le_trans total
-    (precision_exponent_lower q J (reportLT N) (QuarticTaylorBudgets.strictBinaryLength_positive _)))
+  have hp := precision_exponent_lower (Γ := Γ) q J (reportLT N) (QuarticTaylorBudgets.strictBinaryLength_positive _)
+  ipra_le! with [bits, vfloor, hp] using [v, U, size]
 
 /-- The original counted precision pays the local-axis disk even when
 its center was first estimated in a different chart. -/
