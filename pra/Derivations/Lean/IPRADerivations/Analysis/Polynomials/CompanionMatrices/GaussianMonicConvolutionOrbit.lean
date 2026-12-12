@@ -55,9 +55,7 @@ private def contributionGrid : PTm 3 :=
     (fields (sndT (var 2)) 3) (fields (sndT (var 2)) 4) (var 0) (var 1)
 
 private theorem fields_congr_at {b b' : PTm n} (h : Γ ⊢[PRAAx] b ≐ b') (f : Fin 5) :
-    Γ ⊢[PRAAx] fields b f ≐ fields b' f := by
-  simpa only [subst_fields,Syn.subst_var,Syn.inst_zero] using
-    Prf.eqCongr1 (fields (var 0 : PTm (n+1)) f) h
+    Γ ⊢[PRAAx] fields b f ≐ fields b' f := by simpa only [subst_fields,Syn.subst_var,Syn.inst_zero] using Prf.eqCongr1 (fields (var 0 : PTm (n+1)) f) h
 
 private theorem data_left_at (F m c x j L r P Q M : PTm n) (f : Fin 5) :
     Γ ⊢[PRAAx] fields (fstT (datum F m c x j L r P Q M)) f ≐
@@ -103,21 +101,15 @@ def groupedOrbit (F m c x j r P Q N M : PTm n) : PTm n :=
 theorem product_orbit_exchange (F m c x j r P Q N M : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :
     Γ ⊢[PRAAx] cell (weighted F m c x (succ (N+M)) j (product P Q N M)) r zero ≐
       groupedOrbit F m c x j r P Q N M := by
-  let L := succ (N+M)
-  let X := datum F m c x j L r P Q M
-  let C := product P Q N M
-  have e : Γ ⊢[PRAAx] scalarDot (GaussianMonicShiftedOrbit.orbitTable F m c x L j)
-      (GaussianMonicCompanionAction.column C L) L r zero ≐ columnFirst contributionGrid (succ N) L X := by
-    unfold scalarDot columnFirst
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [kk] with [rr := hr] using [L, X, C]
-    rw [← GaussianRationalFubini.column_sum_body_at]
-    exact ((weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr kk).eqTrans
-      (qmul_congr (.eqRefl _) (product_lookup _ _ _ _ (var 0) (Order.le_of_lt_succ kk)))).eqTrans
-      ((column_sum_at contributionGrid (var 0) _ _).eqTrans
-        (one_column _ _ _ _ _ _ _ _ _ _ _ (var 0))).eqSymm
-  exact (weighted_cell F m c x L j C r hr).eqTrans
-    (e.eqTrans (GaussianRationalFubini.fubini contributionGrid (succ N) L X).eqSymm)
+  let L := succ (N+M); let X := datum F m c x j L r P Q M; let C := product P Q N M
+  refine (weighted_cell F m c x L j C r hr).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
+      (GaussianRationalFubini.fubini contributionGrid (succ N) L X).eqSymm)
+  ipra_enter [kk] with [rr := hr] using [L, X, C]
+  rw [← GaussianRationalFubini.column_sum_body_at]
+  exact ((weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr kk).eqTrans
+    (qmul_congr (.eqRefl _) (product_lookup _ _ _ _ (var 0) (Order.le_of_lt_succ kk)))).eqTrans
+    ((column_sum_at contributionGrid (var 0) _ _).eqTrans (one_column _ _ _ _ _ _ _ _ _ _ _ (var 0))).eqSymm
 
 open GaussianRationalHorner (qzero subst_qzero)
 open GaussianRationalSyntheticDivision (qmul_zero_right qadd_congr qzero_add)
@@ -131,16 +123,10 @@ open GaussianReciprocalHorner (qmul_associative qadd_zero_right)
 
 private theorem slot_add (N M i k : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ N))
     (hk : Γ ⊢[PRAAx] lt k (succ M)) : Γ ⊢[PRAAx]
-    slot (succ (N+M)) (i+k) ≐ slot (succ N) i+slot (succ M) k := by
-  have ni : Γ ⊢[PRAAx] N ≐ i+slot (succ N) i := by
-    unfold slot
-    exact (succ_inj ((eq_add_of_le hi).eqTrans (by ipra_ring)))
-  have mk : Γ ⊢[PRAAx] M ≐ k+slot (succ M) k := by
-    unfold slot
-    exact (succ_inj ((eq_add_of_le hk).eqTrans (by ipra_ring)))
-  have e : Γ ⊢[PRAAx] succ (N+M) ≐ succ (i+k)+(slot (succ N) i+slot (succ M) k) := by
-    exact (congrSucc (congrAdd ni mk)).eqTrans (by ipra_ring)
-  exact Common.monus_of_eq e
+    slot (succ (N+M)) (i+k) ≐ slot (succ N) i+slot (succ M) k :=
+  let ni : Γ ⊢[PRAAx] N ≐ i + monus (succ N) (succ i) := succ_inj ((eq_add_of_le hi).eqTrans (by ipra_ring))
+  let mk : Γ ⊢[PRAAx] M ≐ k + monus (succ M) (succ k) := succ_inj ((eq_add_of_le hk).eqTrans (by ipra_ring))
+  Common.monus_of_eq ((congrSucc (congrAdd ni mk)).eqTrans (by dsimp only [slot]; ipra_ring))
 
 private theorem contribution_left_zero (F m c x j r P Q N M i k : PTm n)
     (hk : Γ ⊢[PRAAx] lt k i) : Γ ⊢[PRAAx]
@@ -149,30 +135,25 @@ private theorem contribution_left_zero (F m c x j r P Q N M i k : PTm n)
     (qmul_zero_right _)
 
 private theorem contribution_right_zero (F m c x j r P Q N M i k : PTm n) : Γ ⊢[PRAAx]
-    contributionTerm F m c x j (succ (N+M)) r P Q M i (i+(succ M+k)) ≐ qzero := by
-  have left : Γ ⊢[PRAAx] le i (i+(succ M+k)) := le_add_right _ _
-  have tail : Γ ⊢[PRAAx] le (succ M) (succ M+k) := le_add_right _ _
-  have e := (GaussianRationalPolynomialProduct.contribution_inside (Γ := Γ) P Q M (i+(succ M+k)) i left).eqTrans
-    ((qmul_congr (.eqRefl _) ((padded_congr (.eqRefl _) (.eqRefl _) (add_monus' (succ M+k) i)).eqTrans
-      (padded_outside Q (succ M) (succ M+k) tail))).eqTrans (qmul_zero_right _))
-  exact (qmul_congr (.eqRefl _) e).eqTrans (qmul_zero_right _)
+    contributionTerm F m c x j (succ (N+M)) r P Q M i (i+(succ M+k)) ≐ qzero :=
+  (qmul_congr (.eqRefl _) ((GaussianRationalPolynomialProduct.contribution_inside (Γ := Γ) P Q M (i+(succ M+k)) i
+    (le_add_right _ _)).eqTrans ((qmul_congr (.eqRefl _) ((padded_congr (.eqRefl _) (.eqRefl _)
+      (add_monus' (succ M+k) i)).eqTrans (padded_outside Q (succ M) (succ M+k) (le_add_right _ _)))).eqTrans
+      (qmul_zero_right _)))).eqTrans (qmul_zero_right _)
 
 private theorem contribution_middle (F m c x j r P Q N M i k : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (succ N)) (hk : Γ ⊢[PRAAx] lt k (succ M)) : Γ ⊢[PRAAx]
     contributionTerm F m c x j (succ (N+M)) r P Q M i (i+k) ≐
       qmul (entry P i) (qmul (exponentValue F m c x (j+slot (succ N) i) (succ M) r k) (entry Q k)) := by
-  have arg : Γ ⊢[PRAAx] j+slot (succ (N+M)) (i+k) ≐ (j+slot (succ N) i)+slot (succ M) k :=
-    (congrAdd (.eqRefl _) (slot_add N M i k hi hk)).eqTrans (add_assoc _ _ _).eqSymm
   have orbitMatch : Γ ⊢[PRAAx] exponentValue F m c x j (succ (N+M)) r (i+k) ≐
       exponentValue F m c x (j+slot (succ N) i) (succ M) r k := by
     unfold exponentValue
     ipra_congr (entry (orbit (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) : PTm 6)
-      with [.eqRefl F,.eqRefl m,.eqRefl c,.eqRefl x,arg,.eqRefl r]
-  have a := (GaussianRationalPolynomialProduct.contribution_inside (Γ := Γ) P Q M (i+k) i (le_add_right _ _)).eqTrans
-    (qmul_congr (.eqRefl _) ((padded_congr (.eqRefl _) (.eqRefl _) (add_monus' k i)).eqTrans
-      (padded_inside Q (succ M) k hk)))
-  exact (qmul_congr orbitMatch a).eqTrans ((qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _)))
+      with [.eqRefl F,.eqRefl m,.eqRefl c,.eqRefl x,(congrAdd (.eqRefl _) (slot_add N M i k hi hk)).eqTrans (add_assoc _ _ _).eqSymm,.eqRefl r]
+  exact (qmul_congr orbitMatch ((GaussianRationalPolynomialProduct.contribution_inside (Γ := Γ) P Q M (i+k) i
+      (le_add_right _ _)).eqTrans (qmul_congr (.eqRefl _) ((padded_congr (.eqRefl _) (.eqRefl _) (add_monus' k i)).eqTrans
+      (padded_inside Q (succ M) k hk))))).eqTrans
+    ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _)))
 
 private theorem row_at_offset (F m c x j L r P Q M i a k : PTm n) : Γ ⊢[PRAAx]
     inst2 (offB (rowBody contributionGrid)) k (pairT a (pairT i (datum F m c x j L r P Q M))) ≐
@@ -197,16 +178,14 @@ theorem grouped_row (F m c x j r P Q N M i : PTm n)
   let A := GaussianMonicShiftedOrbit.orbitTable F m c x S J
   let C := GaussianMonicCompanionAction.column Q S
   let U := scalarData A C r zero
-  have cut : Γ ⊢[PRAAx] L ≐ i+(S+t) := by
-    have e := eq_add_of_le (Order.le_of_lt_succ hi)
-    exact (congrSucc (congrAdd e (.eqRefl _))).eqTrans (by dsimp [S,t]; ipra_ring)
+  have cut : Γ ⊢[PRAAx] L ≐ i+(S+t) :=
+    (congrSucc (congrAdd (eq_add_of_le (Order.le_of_lt_succ hi)) (.eqRefl _))).eqTrans (by dsimp [S,t]; ipra_ring)
   have before : Γ ⊢[PRAAx] sum b i Z ≐ qzero := by
     apply sum_zero_of_terms
     ipra_enter [hk] using [Z, X, L, b]
     rw [← GaussianRationalFubini.row_body_at]
     exact (row_entry contributionGrid _ (var 0) _).eqTrans
-      ((grid_term_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqTrans
-        (contribution_left_zero _ _ _ _ _ _ _ _ _ _ _ (var 0) hk))
+      ((grid_term_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqTrans (contribution_left_zero _ _ _ _ _ _ _ _ _ _ _ (var 0) hk))
   have after : Γ ⊢[PRAAx] sum (offB a) t (pairT S Y) ≐ qzero := by
     apply sum_zero_of_terms
     ipra_enter [_hk] using [S, Y, Z, X, L]
@@ -221,13 +200,12 @@ theorem grouped_row (F m c x j r P Q N M i : PTm n)
       (contribution_middle _ _ _ _ _ _ _ _ _ _ _ (var 0) ii kk)).eqTrans
       ((multiply_body_at scalarBody _ (var 0) _).eqTrans
         (qmul_congr (.eqRefl _) (weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr kk))).eqSymm
-  have left := (sum_index_congr (Γ := Γ) b cut (.eqRefl Z)).eqTrans
-    (GaussianRationalMatrixFiniteSums.sum_split b i (S+t) Z)
-  have right := (GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) a S t Y).eqTrans
-    ((qadd_congr (.eqRefl _) after).eqTrans (qadd_zero_right _ (sum_canonical a S Y)))
-  have done := (qadd_congr before right).eqTrans (qzero_add _ (sum_canonical a S Y))
-  exact left.eqTrans (done.eqTrans (middle.eqTrans (qmul_congr (.eqRefl _)
-    (weighted_cell F m c x S J Q r hr).eqSymm)))
+  exact ((sum_index_congr (Γ := Γ) b cut (.eqRefl Z)).eqTrans
+    (GaussianRationalMatrixFiniteSums.sum_split b i (S+t) Z)).eqTrans
+    (((qadd_congr before ((GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) a S t Y).eqTrans
+      ((qadd_congr (.eqRefl _) after).eqTrans (qadd_zero_right _ (sum_canonical a S Y))))).eqTrans
+      (qzero_add _ (sum_canonical a S Y))).eqTrans
+      (middle.eqTrans (qmul_congr (.eqRefl _) (weighted_cell F m c x S J Q r hr).eqSymm)))
 
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianMonicShiftedOrbit (subst_weighted)
@@ -270,8 +248,7 @@ theorem product_weighted_orbit (F m c x j r P Q N M : PTm n) (hr : Γ ⊢[PRAAx]
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   ipra_enter [hi] with [rr := hr]
   rw [← GaussianRationalFubini.row_sum_body_at]
-  exact ((row_sum_at contributionGrid (var 0) _ _).eqTrans
-    (grouped_row _ _ _ _ _ _ _ _ _ _ (var 0) rr hi)).eqTrans
+  exact ((row_sum_at contributionGrid (var 0) _ _).eqTrans (grouped_row _ _ _ _ _ _ _ _ _ _ (var 0) rr hi)).eqTrans
     (shifted_term_at _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
 
 theorem actual_product_weighted_orbit_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 10

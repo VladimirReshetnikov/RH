@@ -39,100 +39,77 @@ theorem one_pos : Γ ⊢[PRAAx] (one : PTm k) ≐ succ (pred one) := Common.succ
 
 /-- Coprimality is symmetric (for a positive first argument). -/
 theorem coprime_symm {a b : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
-    Γ ⊢[PRAAx] gcd b a ≐ one := by
-  refine .orE (zero_or_succ b) ?_ (gcd_comm_one Prf.hyp0 h.wk)
-  have hb : ((b ≐ zero) :: Γ) ⊢[PRAAx] b ≐ zero := Prf.hyp0
-  have a1 : ((b ≐ zero) :: Γ) ⊢[PRAAx] a ≐ one :=
-    (gcd_zero_right a).eqSymm.eqTrans ((congrGcd (.eqRefl _) hb.eqSymm).eqTrans h.wk)
-  have g : ((b ≐ zero) :: Γ) ⊢[PRAAx] gcd b a ≐ gcd zero one := congrGcd hb a1
-  have gp := LeanProofs.IPRA.AnalyticNumberTheory.Order.gcd_pos_right (Γ := (b ≐ zero) :: Γ) (a := zero)
-    (one_pos (Γ := (b ≐ zero) :: Γ))
-  have gd := Prf.andE₂ (gcd_dvd_at gp)
-  exact g.eqTrans (eq_one_of_dvd_one gp gd)
+    Γ ⊢[PRAAx] gcd b a ≐ one :=
+  .orE (zero_or_succ b)
+    (let hb : ((b ≐ zero) :: Γ) ⊢[PRAAx] b ≐ zero := Prf.hyp0
+    let gp := LeanProofs.IPRA.AnalyticNumberTheory.Order.gcd_pos_right (Γ := (b ≐ zero) :: Γ) (a := zero)
+      (one_pos (Γ := (b ≐ zero) :: Γ))
+    (congrGcd hb ((gcd_zero_right a).eqSymm.eqTrans ((congrGcd (.eqRefl _) hb.eqSymm).eqTrans h.wk))).eqTrans
+      (eq_one_of_dvd_one gp (gcd_dvd_at gp).andE₂))
+    (gcd_comm_one Prf.hyp0 h.wk)
 
 /-- `T ≡ a³ (mod q)` and `gcd(a, q) = 1` give `gcd(q, T) = 1`. -/
 theorem coprime_T {a q T u w : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (haq : Γ ⊢[PRAAx] gcd a q ≐ one)
-    (hT : Γ ⊢[PRAAx] T + u * q ≐ a * a * a + w * q) : Γ ⊢[PRAAx] gcd q T ≐ one := by
-  have hqa := gcd_comm_one hq haq
-  have c2 := coprime_mul hq hqa hqa
-  have c3 := coprime_mul hq c2 hqa
-  have hg := gcd_pos (B := T) hq
-  have gd := gcd_dvd' (b := T) hq
-  have d1 : Γ ⊢[PRAAx] dvd (gcd q T) (T + u * q) :=
-    dvd_add' hg (Prf.andE₂ gd) (dvd_congr (mul_comm _ _) (dvd_mul' hg u (Prf.andE₁ gd)))
-  have d2 : Γ ⊢[PRAAx] dvd (gcd q T) (a * a * a + w * q) := dvd_congr hT d1
-  have d3 := dvd_sub' hg d2 (dvd_congr (mul_comm _ _) (dvd_mul' hg w (Prf.andE₁ gd)))
-  exact eq_one_of_dvd_one hg (dvd_congr c3 (gcd_greatest' hg (Prf.andE₁ gd) d3))
+    (hT : Γ ⊢[PRAAx] T + u * q ≐ a * a * a + w * q) : Γ ⊢[PRAAx] gcd q T ≐ one :=
+  let hqa := gcd_comm_one hq haq
+  let hg := gcd_pos (B := T) hq
+  let gd := gcd_dvd' (b := T) hq
+  eq_one_of_dvd_one hg (dvd_congr (coprime_mul hq (coprime_mul hq hqa hqa) hqa)
+    (gcd_greatest' hg gd.andE₁ (dvd_sub' hg
+      (dvd_congr hT (dvd_add' hg gd.andE₂ (dvd_congr (mul_comm _ _) (dvd_mul' hg u gd.andE₁))))
+      (dvd_congr (mul_comm _ _) (dvd_mul' hg w gd.andE₁)))))
 
 /-- `gcd(q, T) = 1` gives `gcd(q³, T) = 1`. -/
 theorem coprime_cube {q T : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] gcd q T ≐ one) :
-    Γ ⊢[PRAAx] gcd (q * q * q) T ≐ one := by
-  refine .orE (zero_or_succ T) ?_ ?_
-  · have hT : ((T ≐ zero) :: Γ) ⊢[PRAAx] T ≐ zero := Prf.hyp0
-    have q1 : ((T ≐ zero) :: Γ) ⊢[PRAAx] q ≐ one :=
-      (gcd_zero_right q).eqSymm.eqTrans ((congrGcd (.eqRefl _) hT.eqSymm).eqTrans h.wk)
-    have q3 : ((T ≐ zero) :: Γ) ⊢[PRAAx] q * q * q ≐ one := by
-      ipra_lc (𝔞 q * 𝔞 q + 𝔞 q + 1) * natEq q1
-    exact (congrGcd q3 hT).eqTrans (gcd_zero_right one)
-  · have hT : ((T ≐ succ (pred T)) :: Γ) ⊢[PRAAx] T ≐ succ (pred T) := Prf.hyp0
-    have tq := gcd_comm_one hT h.wk
-    have t2 := coprime_mul hT tq tq
-    have t3 := coprime_mul hT t2 tq
-    exact gcd_comm_one (pos_mul (pos_mul hq.wk hq.wk) hq.wk) t3
+    Γ ⊢[PRAAx] gcd (q * q * q) T ≐ one :=
+  .orE (zero_or_succ T)
+    (let hT : ((T ≐ zero) :: Γ) ⊢[PRAAx] T ≐ zero := Prf.hyp0
+    (congrGcd (show ((T ≐ zero) :: Γ) ⊢[PRAAx] q * q * q ≐ one by
+      ipra_lc (𝔞 q * 𝔞 q + 𝔞 q + 1) *
+        natEq ((gcd_zero_right q).eqSymm.eqTrans ((congrGcd (.eqRefl _) hT.eqSymm).eqTrans h.wk))) hT).eqTrans
+      (gcd_zero_right one))
+    (let hT : ((T ≐ succ (pred T)) :: Γ) ⊢[PRAAx] T ≐ succ (pred T) := Prf.hyp0
+    let tq := gcd_comm_one hT h.wk
+    gcd_comm_one (pos_mul (pos_mul hq.wk hq.wk) hq.wk) (coprime_mul hT (coprime_mul hT tq tq) tq))
 
 /-- `gcd(c, e) = 1` gives `gcd(e², c²) = 1`. -/
 theorem coprime_sq {c e : PTm k} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] gcd c e ≐ one) :
-    Γ ⊢[PRAAx] gcd (e * e) (c * c) ≐ one := by
-  have ec := gcd_comm_one he h
-  refine .orE (zero_or_succ c) ?_ ?_
-  · have hc : ((c ≐ zero) :: Γ) ⊢[PRAAx] c ≐ zero := Prf.hyp0
-    have e1 : ((c ≐ zero) :: Γ) ⊢[PRAAx] e ≐ one :=
-      one_of_gcd_zero ((congrGcd hc.eqSymm (.eqRefl _)).eqTrans h.wk)
-    have x1 := natEq e1; have x0 := natEq hc
-    have ee : ((c ≐ zero) :: Γ) ⊢[PRAAx] e * e ≐ one := by
-      ipra_lc (𝔞 e + 1) * x1
-    have cc : ((c ≐ zero) :: Γ) ⊢[PRAAx] c * c ≐ zero := by
-      ipra_lc 𝔞 c * x0
-    exact (congrGcd ee cc).eqTrans (gcd_zero_right one)
-  · have hc : ((c ≐ succ (pred c)) :: Γ) ⊢[PRAAx] c ≐ succ (pred c) := Prf.hyp0
-    have e2 := coprime_mul (he.wk : ((c ≐ succ (pred c)) :: Γ) ⊢[PRAAx] _) ec.wk ec.wk
-    have hcc := pos_mul hc hc
-    have c1 := gcd_comm_one hcc e2
-    have c2 := coprime_mul hcc c1 c1
-    exact gcd_comm_one (pos_mul he.wk he.wk) c2
+    Γ ⊢[PRAAx] gcd (e * e) (c * c) ≐ one :=
+  let ec := gcd_comm_one he h
+  .orE (zero_or_succ c)
+    (let hc : ((c ≐ zero) :: Γ) ⊢[PRAAx] c ≐ zero := Prf.hyp0
+    (congrGcd
+      (show ((c ≐ zero) :: Γ) ⊢[PRAAx] e * e ≐ one by
+        ipra_lc (𝔞 e + 1) * natEq (one_of_gcd_zero ((congrGcd hc.eqSymm (.eqRefl _)).eqTrans h.wk)))
+      (show ((c ≐ zero) :: Γ) ⊢[PRAAx] c * c ≐ zero by ipra_lc 𝔞 c * natEq hc)).eqTrans (gcd_zero_right one))
+    (let hc : ((c ≐ succ (pred c)) :: Γ) ⊢[PRAAx] c ≐ succ (pred c) := Prf.hyp0
+    let hcc := pos_mul hc hc
+    let c1 := gcd_comm_one hcc (coprime_mul (he.wk : ((c ≐ succ (pred c)) :: Γ) ⊢[PRAAx] _) ec.wk ec.wk)
+    gcd_comm_one (pos_mul he.wk he.wk) (coprime_mul hcc c1 c1))
 
 /-- `e² = q³` with `q ≥ 1` gives `q = d²` and `e = d³` for `d = ⌊e/q⌋`. -/
 theorem sq_cube {q e : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] e * e ≐ q * q * q) :
     Γ ⊢[PRAAx] (q ≐ quo e q * quo e q) ⋏ (e ≐ quo e q * quo e q * quo e q) := by
-  have hq3 := pos_mul (pos_mul hq hq) hq
-  have he : Γ ⊢[PRAAx] e ≐ succ (pred e) := by
-    refine .orE (zero_or_succ e) ?_ Prf.hyp0
-    have hh := natEq (h.wk : ((e ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have z : ((e ≐ zero) :: Γ) ⊢[PRAAx] q * q * q ≐ zero := by
-      ipra_lc -hh + 𝔞 e * natEq (Prf.hyp0 : ((e ≐ zero) :: Γ) ⊢[PRAAx] e ≐ zero)
-    exact succ_ne_zero' _ (hq3.wk.eqSymm.eqTrans z)
   have hqq := pos_mul hq hq
-  have dq : Γ ⊢[PRAAx] dvd (q * q) (e * e) := dvd_of_eq' hqq (w := q) h
-  have dqe := dvd_of_sq_dvd_sq hq he dq
-  have ee := eq_of_dvd' hq dqe
-  have x := natEq ee; have hh := natEq h
-  have dd : Γ ⊢[PRAAx] quo e q * quo e q ≐ q := by
-    refine mul_cancel hqq ?_
-    ipra_lc hh - (𝔞 e + 𝔞 q * 𝔞 (quo e q)) * x
-  refine .andI dd.eqSymm ?_
-  ipra_lc x - 𝔞 (quo e q) * natEq dd
+  have he : Γ ⊢[PRAAx] e ≐ succ (pred e) :=
+    .orE (zero_or_succ e)
+      (succ_ne_zero' _ ((pos_mul hqq hq).wk.eqSymm.eqTrans (show ((e ≐ zero) :: Γ) ⊢[PRAAx] q * q * q ≐ zero by
+        ipra_lc -natEq (h.wk : ((e ≐ zero) :: Γ) ⊢[PRAAx] _) +
+          𝔞 e * natEq (Prf.hyp0 : ((e ≐ zero) :: Γ) ⊢[PRAAx] e ≐ zero))))
+      Prf.hyp0
+  have x := natEq (eq_of_dvd' hq (dvd_of_sq_dvd_sq hq he (dvd_of_eq' hqq (w := q) h)))
+  have dd : Γ ⊢[PRAAx] quo e q * quo e q ≐ q :=
+    mul_cancel hqq (by ipra_lc natEq h - (𝔞 e + 𝔞 q * 𝔞 (quo e q)) * x)
+  exact .andI dd.eqSymm (by ipra_lc x - 𝔞 (quo e q) * natEq dd)
 
 /-- `thm:denominators`, the arithmetic core: `y² = T/q³` in lowest terms (`c² q³ = T e²`, `gcd(c, e) = 1`),
 with `T ≡ a³ (mod q)` and `gcd(a, q) = 1`, gives `c² = T`, `q = d²`, `e = d³` for `d = ⌊e/q⌋`. -/
 theorem denominators {a q T u w c e : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
     (haq : Γ ⊢[PRAAx] gcd a q ≐ one) (hT : Γ ⊢[PRAAx] T + u * q ≐ a * a * a + w * q)
     (hce : Γ ⊢[PRAAx] gcd c e ≐ one) (hy : Γ ⊢[PRAAx] c * c * (q * q * q) ≐ T * (e * e)) :
-    Γ ⊢[PRAAx] (c * c ≐ T) ⋏ ((q ≐ quo e q * quo e q) ⋏ (e ≐ quo e q * quo e q * quo e q)) := by
-  have g1 := coprime_sq he hce
-  have g2 := coprime_cube hq (coprime_T hq haq hT)
-  have x := natEq hy
-  have u1 := norm_unique (pos_mul he he) (pos_mul (pos_mul hq hq) hq) g1 g2
-    (by ipra_lc -x)
-  exact .andI (Prf.andE₂ u1) (sq_cube hq (Prf.andE₁ u1))
+    Γ ⊢[PRAAx] (c * c ≐ T) ⋏ ((q ≐ quo e q * quo e q) ⋏ (e ≐ quo e q * quo e q * quo e q)) :=
+  let u1 := norm_unique (pos_mul he he) (pos_mul (pos_mul hq hq) hq) (coprime_sq he hce)
+    (coprime_cube hq (coprime_T hq haq hT)) (by ipra_lc -natEq hy)
+  .andI u1.andE₂ (sq_cube hq u1.andE₁)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.EllipticDenominators

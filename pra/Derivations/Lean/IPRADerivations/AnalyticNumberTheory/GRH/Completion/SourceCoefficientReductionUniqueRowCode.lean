@@ -72,8 +72,7 @@ def rowCode (b L u e : PTm n) : PTm n := ap2 (sumF rowBody) L (rowData b u e)
 ipra_subst rowCode
 
 theorem row_code_congr (b L u : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
-    Γ ⊢[PRAAx] rowCode b L u e ≐ rowCode b L u e' := by
-  ipra_congr (rowCode (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl b, .eqRefl L, .eqRefl u, h]
+    Γ ⊢[PRAAx] rowCode b L u e ≐ rowCode b L u e' := by ipra_congr (rowCode (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl b, .eqRefl L, .eqRefl u, h]
 
 theorem row_code_zero (b u e : PTm n) : Γ ⊢[PRAAx] rowCode b zero u e ≐ zero := sum_zero _ _
 
@@ -112,52 +111,41 @@ private theorem row_added (b L u k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pr
     (h : Γ ⊢[PRAAx] lt (succ (dg b (pairT u k) x)) b) :
     Γ ⊢[PRAAx] rowCode b L u (x + pw b (pairT u k)) ≐ rowCode b L u x + pw b k := by
   have agree : Γ ⊢[PRAAx] agreeExcept rowBody rowBody (rowData b u (x + pw b (pairT u k))) (rowData b u x) L k := by
-    unfold agreeExcept
-    ipra_enter [hj, hne] with [hb, h]
+    unfold agreeExcept; ipra_enter [hj, hne] with [hb, h]
     exact (row_body_at _ _ _ (var 0)).eqTrans
-      ((congrMul (added_other _ _ _ _ hb h (column_ne _ _ _ hne)) (.eqRefl _)).eqTrans
-        (row_body_at _ _ _ (var 0)).eqSymm)
-  have change : Γ ⊢[PRAAx] rowCode b L u (x + pw b (pairT u k)) + inst2 rowBody k (rowData b u x) ≐
-      rowCode b L u x + inst2 rowBody k (rowData b u (x + pw b (pairT u k))) :=
-    sum_single_change _ _ _ _ _ _ hk agree
-  have before := row_body_at (Γ := Γ) b u x k
+      ((congrMul (added_other _ _ _ _ hb h (column_ne _ _ _ hne)) (.eqRefl _)).eqTrans (row_body_at _ _ _ (var 0)).eqSymm)
+  have before : Γ ⊢[PRAAx] inst2 rowBody k (rowData b u x) ≐ dg b (pairT u k) x * pw b k := row_body_at b u x k
   have after : Γ ⊢[PRAAx] inst2 rowBody k (rowData b u (x + pw b (pairT u k))) ≐
       succ (dg b (pairT u k) x) * pw b k :=
     (row_body_at b u _ k).eqTrans (congrMul (add_power_at b (pairT u k) x hb h) (.eqRefl _))
-  unfold rowTerm at before
-  refine add_right_cancel (c := dg b (pairT u k) x * pw b k) ?_
-  ipra_lc natEq change + natEq after - natEq before
+  exact add_right_cancel (c := dg b (pairT u k) x * pw b k)
+    (by ipra_lc [rowCode] natEq (sum_single_change _ _ _ _ _ _ hk agree) + natEq after - natEq before)
 
 private theorem row_removed (b L u k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hk : Γ ⊢[PRAAx] lt k L)
     (h : Γ ⊢[PRAAx] lt zero (dg b (pairT u k) x)) :
     Γ ⊢[PRAAx] rowCode b L u (monus x (pw b (pairT u k))) + pw b k ≐ rowCode b L u x := by
   have agree : Γ ⊢[PRAAx] agreeExcept rowBody rowBody (rowData b u (monus x (pw b (pairT u k)))) (rowData b u x) L
       k := by
-    unfold agreeExcept
-    ipra_enter [hj, hne] with [hb, h]
+    unfold agreeExcept; ipra_enter [hj, hne] with [hb, h]
     exact (row_body_at _ _ _ (var 0)).eqTrans
-      ((congrMul (removed_other _ _ _ _ hb h (column_ne _ _ _ hne)) (.eqRefl _)).eqTrans
-        (row_body_at _ _ _ (var 0)).eqSymm)
-  have change : Γ ⊢[PRAAx] rowCode b L u (monus x (pw b (pairT u k))) + inst2 rowBody k (rowData b u x) ≐
-      rowCode b L u x + inst2 rowBody k (rowData b u (monus x (pw b (pairT u k)))) :=
-    sum_single_change _ _ _ _ _ _ hk agree
+      ((congrMul (removed_other _ _ _ _ hb h (column_ne _ _ _ hne)) (.eqRefl _)).eqTrans (row_body_at _ _ _ (var 0)).eqSymm)
   have before := (row_body_at (Γ := Γ) b u x k).eqTrans
     (congrMul (sub_power_at b (pairT u k) x hb h).eqSymm (.eqRefl (pw b k)))
-  have after := row_body_at (Γ := Γ) b u (monus x (pw b (pairT u k))) k
-  unfold rowTerm at after
-  refine add_right_cancel (c := dg b (pairT u k) (monus x (pw b (pairT u k))) * pw b k) ?_
-  ipra_lc natEq change + natEq after - natEq before
+  have after : Γ ⊢[PRAAx] inst2 rowBody k (rowData b u (monus x (pw b (pairT u k)))) ≐
+      dg b (pairT u k) (monus x (pw b (pairT u k))) * pw b k := row_body_at b u _ k
+  exact add_right_cancel (c := dg b (pairT u k) (monus x (pw b (pairT u k))) * pw b k)
+    (by ipra_lc [rowCode] natEq (sum_single_change _ _ _ _ _ _ hk agree) + natEq after - natEq before)
 
 /-- A legitimate move from the column `k` to the column `k + 1` of the row `u` raises the code of the
 row by `b ^ (k + 1) - b ^ k`. -/
 theorem row_code_raised (b L u k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hk : Γ ⊢[PRAAx] lt (succ k) L)
     (hlo : Γ ⊢[PRAAx] lt zero (dg b (pairT u k) x)) (hhi : Γ ⊢[PRAAx] lt (succ (dg b (pairT u (succ k)) x)) b) :
-    Γ ⊢[PRAAx] rowCode b L u (x + shiftOf b k u) + pw b k ≐ rowCode b L u x + pw b (succ k) := by
-  have lifted : Γ ⊢[PRAAx] lt zero (dg b (pairT u k) (x + pw b (pairT u (succ k)))) :=
-    lt_congr (.eqRefl _) (add_power_low b _ x _ hb (label_lt u k)).eqSymm hlo
-  exact (congrAdd (row_code_congr b L u (plus_move_eq b (pairT u k) (pairT u (succ k)) x hb (label_lt u k)))
+    Γ ⊢[PRAAx] rowCode b L u (x + shiftOf b k u) + pw b k ≐ rowCode b L u x + pw b (succ k) :=
+  (congrAdd (row_code_congr b L u (plus_move_eq b (pairT u k) (pairT u (succ k)) x hb (label_lt u k)))
       (.eqRefl _)).eqTrans
-    ((row_removed b L u k _ hb (le_trans (le_succ_self _) hk) lifted).eqTrans (row_added b L u (succ k) x hb hk hhi))
+    ((row_removed b L u k _ hb (le_trans (le_succ_self _) hk)
+      (lt_congr (.eqRefl _) (add_power_low b _ x _ hb (label_lt u k)).eqSymm hlo)).eqTrans
+      (row_added b L u (succ k) x hb hk hhi))
 
 /-- A legitimate move of the row `a` leaves the code of every other row. -/
 theorem row_code_other (b L u a k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
@@ -198,8 +186,7 @@ def orderKey (b L Q e : PTm n) : PTm n := ap2 (sumF keyBody) Q (keyData b L e)
 ipra_subst orderKey
 
 theorem order_key_congr (b L Q : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
-    Γ ⊢[PRAAx] orderKey b L Q e ≐ orderKey b L Q e' := by
-  ipra_congr (orderKey (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl b, .eqRefl L, .eqRefl Q, h]
+    Γ ⊢[PRAAx] orderKey b L Q e ≐ orderKey b L Q e' := by ipra_congr (orderKey (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl b, .eqRefl L, .eqRefl Q, h]
 
 theorem order_key_zero (b L e : PTm n) : Γ ⊢[PRAAx] orderKey b L zero e ≐ zero := sum_zero _ _
 
@@ -224,20 +211,15 @@ theorem order_key_raised (b L Q a k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (p
     Γ ⊢[PRAAx] orderKey b L Q (x + shiftOf b k a) + pw b k * pw (pw b L) a ≐
       orderKey b L Q x + pw b (succ k) * pw (pw b L) a := by
   have agree : Γ ⊢[PRAAx] agreeExcept keyBody keyBody (keyData b L (x + shiftOf b k a)) (keyData b L x) Q a := by
-    unfold agreeExcept
-    ipra_enter [hj, hne] with [hb, hlo, hhi]
+    unfold agreeExcept; ipra_enter [hj, hne] with [hb, hlo, hhi]
     exact (key_body_at _ _ _ (var 0)).eqTrans
-      ((congrMul (row_code_other _ _ (var 0) _ _ _ hb hlo hhi hne) (.eqRefl _)).eqTrans
-        (key_body_at _ _ _ (var 0)).eqSymm)
-  have change : Γ ⊢[PRAAx] orderKey b L Q (x + shiftOf b k a) + inst2 keyBody a (keyData b L x) ≐
-      orderKey b L Q x + inst2 keyBody a (keyData b L (x + shiftOf b k a)) :=
-    sum_single_change _ _ _ _ _ _ ha agree
-  have before := key_body_at (Γ := Γ) b L x a
-  have after := key_body_at (Γ := Γ) b L (x + shiftOf b k a) a
-  have row := congrMul (row_code_raised b L a k x hb hk hlo hhi) (.eqRefl (pw (pw b L) a))
-  unfold keyTerm at before after
-  refine add_right_cancel (c := rowCode b L a x * pw (pw b L) a) ?_
-  ipra_lc natEq change + natEq after - natEq before + natEq row
+      ((congrMul (row_code_other _ _ (var 0) _ _ _ hb hlo hhi hne) (.eqRefl _)).eqTrans (key_body_at _ _ _ (var 0)).eqSymm)
+  have before : Γ ⊢[PRAAx] inst2 keyBody a (keyData b L x) ≐ rowCode b L a x * pw (pw b L) a := key_body_at b L x a
+  have after : Γ ⊢[PRAAx] inst2 keyBody a (keyData b L (x + shiftOf b k a)) ≐
+      rowCode b L a (x + shiftOf b k a) * pw (pw b L) a := key_body_at b L _ a
+  exact add_right_cancel (c := rowCode b L a x * pw (pw b L) a) (by
+    ipra_lc [orderKey] natEq (sum_single_change _ _ _ _ _ _ ha agree) + natEq after - natEq before +
+      natEq (congrMul (row_code_raised b L a k x hb hk hlo hhi) (.eqRefl (pw (pw b L) a))))
 
 /-! ## Degrees with the same rows above `u` -/
 
@@ -250,8 +232,7 @@ def sameRow (b L a d e : PTm n) : Fm PTm n :=
 ipra_subst sameRow [subst_up_shift']
 
 theorem same_row_at (b L a d e k : PTm n) (h : Γ ⊢[PRAAx] sameRow b L a d e) (hk : Γ ⊢[PRAAx] lt k L) :
-    Γ ⊢[PRAAx] dg b (pairT a k) d ≐ dg b (pairT a k) e := by
-  ipra_elim h at k with [hk] using [sameRow]
+    Γ ⊢[PRAAx] dg b (pairT a k) d ≐ dg b (pairT a k) e := by ipra_elim h at k with [hk] using [sameRow]
 
 /-- The digits of `d` and of `e` in the rows `a` with `u < a < Q` and the columns below `L` are
 equal. -/
@@ -262,14 +243,12 @@ def sameAbove (b L Q u d e : PTm n) : Fm PTm n :=
 ipra_subst sameAbove [subst_up_shift']
 
 theorem same_above_at (b L Q u d e a : PTm n) (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) (ha : Γ ⊢[PRAAx] lt a Q)
-    (hu : Γ ⊢[PRAAx] lt u a) : Γ ⊢[PRAAx] sameRow b L a d e := by
-  ipra_elim h at a with [ha, hu] using [sameAbove]
+    (hu : Γ ⊢[PRAAx] lt u a) : Γ ⊢[PRAAx] sameRow b L a d e := by ipra_elim h at a with [ha, hu] using [sameAbove]
 
 /-- Rows with the same digits have the same code. -/
 theorem row_code_same (b L a d e : PTm n) (h : Γ ⊢[PRAAx] sameRow b L a d e) :
     Γ ⊢[PRAAx] rowCode b L a d ≐ rowCode b L a e := by
-  unfold rowCode
-  ipra_sum_congr [hk] with [h]
+  unfold rowCode; ipra_sum_congr [hk] with [h]
   exact (row_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (same_row_at _ _ _ _ _ (var 0) h hk) (.eqRefl _)).eqTrans (row_body_at _ _ _ (var 0)).eqSymm)
 
@@ -297,17 +276,14 @@ theorem sum_same_tail (f : PTm 2) (x y Q J : PTm n) (hJ : Γ ⊢[PRAAx] le J Q)
     exact (inst2_offB_pair f (var 0) _ _).eqTrans
       ((tail_agree_at f _ _ _ _ _ h (le_congr (add_succ _ _) (eq_add_of_le hJ).eqSymm (add_le_add_left _ hi))
         (le_add_right _ _)).eqTrans (inst2_offB_pair f (var 0) _ _).eqSymm)
-  have sx := split x
-  have sy := split y
-  ipra_lc natEq sx - natEq sy + natEq tails
+  ipra_lc natEq (split x) - natEq (split y) + natEq tails
 
 /-- If `d` and `e` agree in the rows above `u`, their keys differ by the keys of the rows up to
 `u`. -/
 theorem order_key_tail (b L Q u d e : PTm n) (hu : Γ ⊢[PRAAx] lt u Q) (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) :
     Γ ⊢[PRAAx] orderKey b L Q d + orderKey b L (succ u) e ≐ orderKey b L Q e + orderKey b L (succ u) d := by
   refine sum_same_tail keyBody _ _ Q (succ u) hu ?_
-  unfold tailAgree
-  ipra_enter [ha, hua] with [h]
+  unfold tailAgree; ipra_enter [ha, hua] with [h]
   exact (key_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (row_code_same _ _ _ _ _ (same_above_at _ _ _ _ _ _ (var 0) h ha hua)) (.eqRefl _)).eqTrans
       (key_body_at _ _ _ (var 0)).eqSymm)
@@ -320,9 +296,8 @@ theorem row_code_le_of_key (b L Q u d e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ 
   have tail := order_key_tail b L Q u d e hu h
   have low : Γ ⊢[PRAAx] le (orderKey b L (succ u) d) (orderKey b L (succ u) e) := by ipra_le! with [tail, key]
   ipra_cases lt_or_le (rowCode b L u e) (rowCode b L u d) as [hlt, hle] with [hb, low]
-  · have above := lt_congr ((add_comm _ _).eqTrans (order_key_succ b L u e).eqSymm) (.eqRefl _)
-      (Order.mul_add_lt_mul hlt (order_key_lt b L u e hb))
-    exact lt_irrefl _ _ (lt_of_lt_of_le above
+  · exact lt_irrefl _ _ (lt_of_lt_of_le (lt_congr ((add_comm _ _).eqTrans (order_key_succ b L u e).eqSymm) (.eqRefl _)
+      (Order.mul_add_lt_mul hlt (order_key_lt b L u e hb)))
       (le_trans (le_congr (.eqRefl _) (order_key_succ b L u d).eqSymm (le_add_left _ _)) low))
   · exact hle
 
@@ -336,8 +311,7 @@ theorem key_above_of_move (b L Q u d e a k : PTm n) (hb : Γ ⊢[PRAAx] le two b
   have tail := order_key_tail b L Q u d e (lt_of_lt_of_le hua (le_of_lt ha)) h
   have raised := order_key_raised b L Q a k d hb1 ha hk hlo hhi
   have small : Γ ⊢[PRAAx] lt (orderKey b L (succ u) e) (pw (pw b L) a) :=
-    lt_of_lt_of_le (order_key_lt b L (succ u) e hb1)
-      (pw_le_pw_exp (Common.one_le_of_pos (Common.pos_pw hb1 L)) hua)
+    lt_of_lt_of_le (order_key_lt b L (succ u) e hb1) (pw_le_pw_exp (Common.one_le_of_pos (Common.pos_pw hb1 L)) hua)
   have step : Γ ⊢[PRAAx] le (succ (pw b k)) (pw b (succ k)) := by
     have one_le := Common.one_le_of_pos (Common.pos_pw hb1 k)
     have double := le_congr (.eqRefl _) (pw_succ b k).eqSymm (mul_le_mul_left (pw b k) hb)

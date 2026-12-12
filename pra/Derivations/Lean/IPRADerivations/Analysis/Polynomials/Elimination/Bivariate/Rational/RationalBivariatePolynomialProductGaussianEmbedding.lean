@@ -30,8 +30,7 @@ export GaussianBivariatePolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem zeros_congr {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] zeros A ≐ zeros B := by
-  ipra_congr (zeros (var 0) : PTm 1) with [h]
+theorem zeros_congr {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] zeros A ≐ zeros B := by ipra_congr (zeros (var 0) : PTm 1) with [h]
 
 def paddedRow (B q b i : PTm n) : PTm n :=
   sel (Signum.sg (monus (succ q) i)) (entry B i) (zeros (succ b))
@@ -50,7 +49,6 @@ def rowBody : PTm 2 := ap2 rowSumF (sndT (var 1)) (data (fields (fstT (var 1)) 0
 
 def stage (A B q a b t : PTm n) : PTm n := sequence rowBody (q+t) (stageData A B q a b t)
 def product (A B p q a b : PTm n) : PTm n := stage A B q a b (succ p)
-
 
 ipra_subst paddedRow [sel, Signum.sg]
 ipra_subst contribution [sel, Signum.sg]
@@ -73,12 +71,10 @@ theorem contribution_congr {A A' B B' q q' a a' b b' k k' i i' : PTm n}
   ipra_congr (contribution (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7) with [hA, hB, hq, ha, hb, hk, hi]
 theorem sum_step_parameters (p : PTm n) (A B q a b k i S : PTm n)
     (h : ∀ j : Fin 6, Γ ⊢[PRAAx] fields p j ≐ ![A,B,q,a,b,k] j) : Γ ⊢[PRAAx]
-    sumStep (fields p 0) (fields p 1) (fields p 2) (fields p 3) (fields p 4) (fields p 5) i S ≐ sumStep A B q a b k i S := by
-  have hc : Γ ⊢[PRAAx] contribution (fields p 0) (fields p 1) (fields p 2) (fields p 3) (fields p 4) (fields p 5) i ≐
-      contribution A B q a b k i := contribution_congr (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (.eqRefl i)
-  have hw : Γ ⊢[PRAAx] succ (fields p 3+fields p 4) ≐ succ (a+b) := congrSucc (congrAdd (h 3) (h 4))
-  exact congrPairT hw (congrAp2 (LeanProofs.IPRA.Foundations.MasterCertificate.stackF RationalPolynomialBuffersGaussianEmbedding.addBody)
-    hw (congrPairT (.eqRefl S) hc))
+    sumStep (fields p 0) (fields p 1) (fields p 2) (fields p 3) (fields p 4) (fields p 5) i S ≐ sumStep A B q a b k i S :=
+  let hw := congrSucc (congrAdd (h 3) (h 4))
+  congrPairT hw (congrAp2 (LeanProofs.IPRA.Foundations.MasterCertificate.stackF RationalPolynomialBuffersGaussianEmbedding.addBody)
+    hw (congrPairT (.eqRefl S) (contribution_congr (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (.eqRefl i))))
 theorem row_sum_zero (A B q a b k : PTm n) : Γ ⊢[PRAAx] rowSum A B q a b k zero ≐ zeros (succ (a+b)) := by
   have e := rec2_zero (Γ := Γ) initial stepBody (data A B q a b k)
   simp only [initial,RationalPolynomialBuffersGaussianEmbedding.subst_zeros,ConciseIPRA.PTm.subst_succ,subst_fields,
@@ -88,41 +84,38 @@ theorem sum_step_program (A B q a b k i S : PTm n) : Γ ⊢[PRAAx]
     app sumStepF ![A,B,q,a,b,k,i,S] ≐ sumStep A B q a b k i S := by
   simpa [sumStepF] using toPR_eq (Γ := Γ) (sumStep (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8) ![A,B,q,a,b,k,i,S]
 theorem row_sum_succ (A B q a b k t : PTm n) : Γ ⊢[PRAAx] rowSum A B q a b k (succ t) ≐
-    added (rowSum A B q a b k t) (contribution A B q a b k t) (succ (a+b)) := by
+    added (rowSum A B q a b k t) (contribution A B q a b k t) (succ (a+b)) :=
   let d := data A B q a b k
   let S := rowSum A B q a b k t
-  have e : Γ ⊢[PRAAx] rowSum A B q a b k (succ t) ≐
-      app sumStepF ![fields d 0,fields d 1,fields d 2,fields d 3,fields d 4,fields d 5,t,S] :=
-    rec2_succ_app initial sumStepF
-      ![fields (var 2) 0,fields (var 2) 1,fields (var 2) 2,fields (var 2) 3,fields (var 2) 4,fields (var 2) 5,var 0,var 1]
-      t d _ (by funext i; fin_cases i <;> (simp; try rfl))
-  exact e.eqTrans ((sum_step_program _ _ _ _ _ _ _ _).eqTrans
-    (sum_step_parameters d A B q a b k t S (data_fields A B q a b k)))
+  (rec2_succ_app initial sumStepF
+    ![fields (var 2) 0,fields (var 2) 1,fields (var 2) 2,fields (var 2) 3,fields (var 2) 4,fields (var 2) 5,var 0,var 1]
+    t d _ (by funext i; fin_cases i <;> (simp; try rfl))).eqTrans
+    ((sum_step_program _ _ _ _ _ _ _ _).eqTrans (sum_step_parameters d A B q a b k t S (data_fields A B q a b k)))
 theorem row_sum_index {A B q a b k t u : PTm n} (h : Γ ⊢[PRAAx] t ≐ u) : Γ ⊢[PRAAx]
     rowSum A B q a b k t ≐ rowSum A B q a b k u := congrAp2 rowSumF h (.eqRefl _)
-theorem row_sum_length (A B q a b k t : PTm n) : Γ ⊢[PRAAx] length (rowSum A B q a b k t) ≐ succ (a+b) := by
-  refine .orE (zero_or_succ t) ?_ ?_
-  · exact (congrFst ((row_sum_index (A := A) (B := B) (q := q) (a := a) (b := b) (k := k) Prf.hyp0).eqTrans (row_sum_zero A B q a b k))).eqTrans (zeros_length _)
-  · exact (congrFst ((row_sum_index (A := A) (B := B) (q := q) (a := a) (b := b) (k := k) Prf.hyp0).eqTrans (row_sum_succ A B q a b k (pred t)))).eqTrans (added_length _ _ _)
+theorem row_sum_length (A B q a b k t : PTm n) : Γ ⊢[PRAAx] length (rowSum A B q a b k t) ≐ succ (a+b) :=
+  .orE (zero_or_succ t)
+    ((congrFst ((row_sum_index (A := A) (B := B) (q := q) (a := a) (b := b) (k := k) Prf.hyp0).eqTrans (row_sum_zero A B q a b k))).eqTrans (zeros_length _))
+    ((congrFst ((row_sum_index (A := A) (B := B) (q := q) (a := a) (b := b) (k := k) Prf.hyp0).eqTrans (row_sum_succ A B q a b k (pred t)))).eqTrans (added_length _ _ _))
 theorem padded_row_inside (B q b i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ q)) : Γ ⊢[PRAAx]
     paddedRow B q b i ≐ entry B i := sel_one (AnalyticNumberTheory.Totatives.sg_lt hi)
 theorem padded_row_outside (B q b i : PTm n) (hi : Γ ⊢[PRAAx] le (succ q) i) : Γ ⊢[PRAAx]
     paddedRow B q b i ≐ zeros (succ b) := sel_zero (AnalyticNumberTheory.Totatives.sg_le hi)
 theorem padded_row_length (B q b i : PTm n) (hB : Γ ⊢[PRAAx] rowShape B (succ q) b) : Γ ⊢[PRAAx]
-    length (paddedRow B q b i) ≐ succ b := by
-  refine .orE (lt_or_le i (succ q)) ?_ ?_
-  · exact (congrFst (padded_row_inside _ _ _ _ Prf.hyp0)).eqTrans (row_shape_at _ _ _ _ hB.wk Prf.hyp0)
-  · exact (congrFst (padded_row_outside _ _ _ _ Prf.hyp0)).eqTrans (zeros_length _)
+    length (paddedRow B q b i) ≐ succ b :=
+  .orE (lt_or_le i (succ q))
+    ((congrFst (padded_row_inside _ _ _ _ Prf.hyp0)).eqTrans (row_shape_at _ _ _ _ hB.wk Prf.hyp0))
+    ((congrFst (padded_row_outside _ _ _ _ Prf.hyp0)).eqTrans (zeros_length _))
 theorem contribution_inside (A B q a b k i : PTm n) (hi : Γ ⊢[PRAAx] le i k) : Γ ⊢[PRAAx]
     contribution A B q a b k i ≐ RationalPolynomialProductGaussianEmbedding.product (entry A i) (paddedRow B q b (monus k i)) a b :=
   (sel_one (AnalyticNumberTheory.Totatives.sg_lt ((succ_monus_succ _ _).eqTrans hi))).eqTrans
     (RationalPolynomialProductGaussianEmbedding.program_at _ _ _ _)
 theorem contribution_outside (A B q a b k i : PTm n) (hi : Γ ⊢[PRAAx] lt k i) : Γ ⊢[PRAAx]
     contribution A B q a b k i ≐ zeros (succ (a+b)) := sel_zero (AnalyticNumberTheory.Totatives.sg_le hi)
-theorem contribution_length (A B q a b k i : PTm n) : Γ ⊢[PRAAx] length (contribution A B q a b k i) ≐ succ (a+b) := by
-  refine .orE (GaussianRationalMonicReconstruction.le_or_lt i k) ?_ ?_
-  · exact (congrFst (contribution_inside _ _ _ _ _ _ _ Prf.hyp0)).eqTrans (RationalPolynomialProductGaussianEmbedding.product_length _ _ _ _)
-  · exact (congrFst (contribution_outside _ _ _ _ _ _ _ Prf.hyp0)).eqTrans (zeros_length _)
+theorem contribution_length (A B q a b k i : PTm n) : Γ ⊢[PRAAx] length (contribution A B q a b k i) ≐ succ (a+b) :=
+  .orE (GaussianRationalMonicReconstruction.le_or_lt i k)
+    ((congrFst (contribution_inside _ _ _ _ _ _ _ Prf.hyp0)).eqTrans (RationalPolynomialProductGaussianEmbedding.product_length _ _ _ _))
+    ((congrFst (contribution_outside _ _ _ _ _ _ _ Prf.hyp0)).eqTrans (zeros_length _))
 
 ipra_subst stage
 ipra_subst product
@@ -134,7 +127,6 @@ theorem row_body_at (A B q a b t k : PTm n) : Γ ⊢[PRAAx] inst2 rowBody k (sta
 theorem stage_length (A B q a b t : PTm n) : Γ ⊢[PRAAx] length (stage A B q a b t) ≐ q+t := sequence_length _ _ _
 theorem stage_lookup (A B q a b t k : PTm n) (hk : Γ ⊢[PRAAx] lt k (q+t)) : Γ ⊢[PRAAx]
     entry (stage A B q a b t) k ≐ rowSum A B q a b k t := (sequence_decode rowBody hk).eqTrans (row_body_at _ _ _ _ _ _ _)
-
 
 theorem stage_shape (A B q a b t : PTm n) : Γ ⊢[PRAAx] rowShape (stage A B q a b t) (q+t) (a+b) := by
   ipra_enter [hk]
@@ -149,27 +141,27 @@ theorem product_shape (A B p q a b : PTm n) : Γ ⊢[PRAAx] rowShape (product A 
     using (by ipra_ring : Γ ⊢[PRAAx] q+succ p ≐ succ (p+q)), (stage_shape A B q a b (succ p)) [product]
 
 theorem padded_row_entries (B B' q b i : PTm n) (he : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b) : Γ ⊢[PRAAx]
-    embeddedEntries (paddedRow B q b i) (GaussianBivariatePolynomialProduct.paddedRow B' q b i) (succ b) := by
-  refine .orE (lt_or_le i (succ q)) ?_ ?_
-  · exact RationalPolynomialMonicCompanionGaussianEmbedding.embedded_congr
+    embeddedEntries (paddedRow B q b i) (GaussianBivariatePolynomialProduct.paddedRow B' q b i) (succ b) :=
+  .orE (lt_or_le i (succ q))
+    (RationalPolynomialMonicCompanionGaussianEmbedding.embedded_congr
       (padded_row_inside _ _ _ _ Prf.hyp0).eqSymm (GaussianBivariatePolynomialProduct.padded_row_inside _ _ _ _ Prf.hyp0).eqSymm
-      (row_embedded_at _ _ _ _ _ he.wk Prf.hyp0)
-  · exact RationalPolynomialMonicCompanionGaussianEmbedding.embedded_congr
+      (row_embedded_at _ _ _ _ _ he.wk Prf.hyp0))
+    (RationalPolynomialMonicCompanionGaussianEmbedding.embedded_congr
       (padded_row_outside _ _ _ _ Prf.hyp0).eqSymm (GaussianBivariatePolynomialProduct.padded_row_outside _ _ _ _ Prf.hyp0).eqSymm
-      (RationalPolynomialBuffersGaussianEmbedding.zeros_embedded_entries _)
+      (RationalPolynomialBuffersGaussianEmbedding.zeros_embedded_entries _))
 
 theorem contribution_entry_transport (A A' B B' P q a b k i s : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' P a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b)
     (hi : Γ ⊢[PRAAx] lt i P) (hs : Γ ⊢[PRAAx] le s (a+b)) : Γ ⊢[PRAAx]
-    embed (entry (contribution A B q a b k i) s) ≐ entry (GaussianBivariatePolynomialProduct.contribution A' B' q a b k i) s := by
-  refine .orE (GaussianRationalMonicReconstruction.le_or_lt i k) ?_ ?_
-  · exact (embed_congr (entry_congr (contribution_inside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
+    embed (entry (contribution A B q a b k i) s) ≐ entry (GaussianBivariatePolynomialProduct.contribution A' B' q a b k i) s :=
+  .orE (GaussianRationalMonicReconstruction.le_or_lt i k)
+    ((embed_congr (entry_congr (contribution_inside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
       ((RationalPolynomialMonicCompanionGaussianEmbedding.product_transport _ _ _ _ a b s
         (row_embedded_at _ _ _ _ _ hA.wk hi.wk) (padded_row_entries _ _ _ _ _ hB.wk) hs.wk).eqTrans
-          (entry_congr (GaussianBivariatePolynomialProduct.contribution_inside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqSymm)
-  · exact (embed_congr (entry_congr (contribution_outside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
+          (entry_congr (GaussianBivariatePolynomialProduct.contribution_inside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqSymm))
+    ((embed_congr (entry_congr (contribution_outside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
       ((RationalPolynomialBuffersGaussianEmbedding.zeros_embedding _ _ ((succ_monus_succ _ _).eqTrans hs.wk)).eqTrans
-        (entry_congr (GaussianBivariatePolynomialProduct.contribution_outside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqSymm)
+        (entry_congr (GaussianBivariatePolynomialProduct.contribution_outside _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqSymm))
 
 def coefficientLaw (A A' B B' P q a b k s t : PTm n) : Fm PTm n := le t P ⟶
   embed (entry (rowSum A B q a b k t) s) ≐ entry (GaussianBivariatePolynomialProduct.rowSum A' B' q a b k t) s
@@ -235,8 +227,6 @@ theorem product_coefficient (A B p q a b k s : PTm n) (hk : Γ ⊢[PRAAx] le k (
     entry (entry (product A B p q a b) k) s ≐ coefficient A B q a b k s (succ p) :=
   (entry_congr (product_lookup _ _ _ _ _ _ _ hk) (.eqRefl _)).eqTrans (row_sum_coefficient _ _ _ _ _ _ _ _ hs)
 
-
-
 theorem product_entry_transport (A A' B B' p q a b r s : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' (succ p) a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b)
     (hr : Γ ⊢[PRAAx] le r (p+q)) (hs : Γ ⊢[PRAAx] le s (a+b)) : Γ ⊢[PRAAx]
@@ -261,35 +251,33 @@ theorem product_rows_embedded (A A' B B' p q a b : PTm n)
 theorem product_evaluation (A B p q a b x y : PTm n) (hA : Γ ⊢[PRAAx] rowShape A (succ p) a)
     (hB : Γ ⊢[PRAAx] rowShape B (succ q) b) : Γ ⊢[PRAAx]
     RationalBivariateGaussianEmbedding.bivariate (product A B p q a b) (succ (p+q)) x y ≐ RationalArithmetic.multiply
-      (RationalBivariateGaussianEmbedding.bivariate A (succ p) x y) (RationalBivariateGaussianEmbedding.bivariate B (succ q) x y) := by
+      (RationalBivariateGaussianEmbedding.bivariate A (succ p) x y) (RationalBivariateGaussianEmbedding.bivariate B (succ q) x y) :=
   let A' := RationalRowSpanGaussianEmbedding.matrix A (succ p) (succ a)
   let B' := RationalRowSpanGaussianEmbedding.matrix B (succ q) (succ b)
-  have as : Γ ⊢[PRAAx] rowShape A' (succ p) a := RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _
-  have bs : Γ ⊢[PRAAx] rowShape B' (succ q) b := RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _
-  have ae : Γ ⊢[PRAAx] rowsEmbedded A A' (succ p) a := RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _
-  have be : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b := RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _
-  have e := (RationalPolynomialConstantInjectionGaussianEmbedding.bivariate_transport
-    (product A B p q a b) (GaussianBivariatePolynomialProduct.product A' B' p q a b) (succ (p+q)) (a+b) x y
-    (product_shape _ _ _ _ _ _) (.andE₁ (.andE₂ (GaussianBivariatePolynomialProduct.product_stored _ _ _ _ _ _)))
-    (product_rows_embedded _ _ _ _ _ _ _ _ ae be)).eqTrans
-      ((GaussianBivariatePolynomialProduct.product_evaluation _ _ _ _ _ _ _ _ as bs).eqTrans
+  RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding _ _
+    (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) (RationalArithmetic.multiply_guard _ _)
+    ((RationalPolynomialConstantInjectionGaussianEmbedding.bivariate_transport
+      (product A B p q a b) (GaussianBivariatePolynomialProduct.product A' B' p q a b) (succ (p+q)) (a+b) x y
+      (product_shape _ _ _ _ _ _) (.andE₁ (.andE₂ (GaussianBivariatePolynomialProduct.product_stored _ _ _ _ _ _)))
+      (product_rows_embedded _ _ _ _ _ _ _ _
+        (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
+        (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _))).eqTrans
+      ((GaussianBivariatePolynomialProduct.product_evaluation _ _ _ _ _ _ _ _
+        (RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _)
+        (RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _)).eqTrans
         ((GaussianRationalSyntheticDivision.qmul_congr
           (RationalBivariateGaussianEmbedding.bivariate_conjugacy A (succ p) a x y hA).eqSymm
           (RationalBivariateGaussianEmbedding.bivariate_conjugacy B (succ q) b x y hB).eqSymm).eqTrans
-            (RationalGaussianEmbedding.embed_multiply _ _).eqSymm))
-  exact RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding _ _
-    (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) (RationalArithmetic.multiply_guard _ _) e
+            (RationalGaussianEmbedding.embed_multiply _ _).eqSymm)))
 
 theorem product_coefficient_well_formed (A B p q a b r s : PTm n)
     (hr : Γ ⊢[PRAAx] le r (p+q)) (hs : Γ ⊢[PRAAx] le s (a+b)) : Γ ⊢[PRAAx]
     RationalNormalForm.wellFormed (entry (entry (product A B p q a b) r) s) :=
   RationalArithmetic.guard_congr (product_coefficient _ _ _ _ _ _ _ _ hr hs) (RationalFiniteSum.sum_well_formed _ _ _)
 
-
 theorem bivariate_congr {P P' R R' x x' y y' : PTm n} (hP : Γ ⊢[PRAAx] P ≐ P')
     (hR : Γ ⊢[PRAAx] R ≐ R') (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y') : Γ ⊢[PRAAx]
-    RationalBivariateGaussianEmbedding.bivariate P R x y ≐ RationalBivariateGaussianEmbedding.bivariate P' R' x' y' := by
-  ipra_congr (RationalBivariateGaussianEmbedding.bivariate (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hP, hR, hx, hy]
+    RationalBivariateGaussianEmbedding.bivariate P R x y ≐ RationalBivariateGaussianEmbedding.bivariate P' R' x' y' := by ipra_congr (RationalBivariateGaussianEmbedding.bivariate (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hP, hR, hx, hy]
 
 theorem original_product_evaluation (A B p q a b x y : PTm n) (h : Γ ⊢[PRAAx] input A B p q a b) : Γ ⊢[PRAAx]
     RationalBivariateGaussianEmbedding.bivariate (product A B p q a b) (succ (p+q)) x y ≐ RationalArithmetic.multiply

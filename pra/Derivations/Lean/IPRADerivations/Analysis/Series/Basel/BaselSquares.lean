@@ -59,12 +59,10 @@ theorem inst2_s (i L : PTm n) : inst2 sB i L = qq (succ i) L := by simp [inst2]
 theorem inst2_o (i L : PTm n) : inst2 oB i L = qq (succ (two * i)) L := by simp [inst2]
 
 theorem S_succ (M L : PTm n) : Γ ⊢[PRAAx] S (succ M) L ≐ S M L + qq (succ M) L := by
-  have h := sum_succ' (Γ := Γ) sB M L
-  rwa [inst2_s] at h
+  simpa only [inst2_s] using sum_succ' (Γ := Γ) sB M L
 
 theorem O_succ (N L : PTm n) : Γ ⊢[PRAAx] O (succ N) L ≐ O N L + qq (succ (two * N)) L := by
-  have h := sum_succ' (Γ := Γ) oB N L
-  rwa [inst2_o] at h
+  simpa only [inst2_o] using sum_succ' (Γ := Γ) oB N L
 
 /-- `L! = j q_j` for `1 ≤ j = a + 1 ≤ L`. -/
 theorem fact_eq {a L : PTm n} (h : Γ ⊢[PRAAx] le (succ a) L) :
@@ -86,15 +84,12 @@ theorem pt {a L : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ a)) L) :
 theorem run_step {d M K L : PTm n}
     (ih : Γ ⊢[PRAAx] le (M + d) K ⟶ le (S M L + d * qq K L) (S (M + d) L))
     (h : Γ ⊢[PRAAx] le (M + succ d) K) :
-    Γ ⊢[PRAAx] le (S M L + succ d * qq K L) (S (M + succ d) L) := by
-  have e : Γ ⊢[PRAAx] M + succ d ≐ succ (M + d) := add_succ _ _
-  have hK : Γ ⊢[PRAAx] le (succ (M + d)) K := le_congr e (.eqRefl _) h
-  have ihd := Prf.impE ih (le_trans (le_succ_self _) hK)
-  have hq := quo_anti (F := fact L) (odd_pos (M + d)) hK
-  have eS : Γ ⊢[PRAAx] S (M + succ d) L ≐ S (M + d) L + qq (succ (M + d)) L :=
-    (congrAp2 (sumF sB) e (.eqRefl _)).eqTrans (S_succ _ _)
-  refine le_congr ?_ eS.eqSymm (add_le_add ihd (le_mul_mono hq hq))
-  ipra_ring
+    Γ ⊢[PRAAx] le (S M L + succ d * qq K L) (S (M + succ d) L) :=
+  let e := add_succ (Γ := Γ) M d
+  let hK := le_congr e (.eqRefl _) h
+  let hq := quo_anti (F := fact L) (odd_pos (M + d)) hK
+  le_congr (by ipra_ring) ((congrAp2 (sumF sB) e (.eqRefl _)).eqTrans (S_succ _ _)).eqSymm
+    (add_le_add (Prf.impE ih (le_trans (le_succ_self _) hK)) (le_mul_mono hq hq))
 
 /-- For `M + d ≤ K`: `S(M) + d q_K² ≤ S(M + d)`. -/
 theorem run {M d K L : PTm n} (h : Γ ⊢[PRAAx] le (M + d) K) :
@@ -105,16 +100,14 @@ theorem run {M d K L : PTm n} (h : Γ ⊢[PRAAx] le (M + d) K) :
         le (S (Syn.shift M) (Syn.shift L) + var 0 * qq (Syn.shift K) (Syn.shift L))
           (S (Syn.shift M + var 0) (Syn.shift L)))
       (by simp [Fm.QF, le_QF])
-    · refine .impI (le_congr ?_ (congrAp2 (sumF sB) (add_zero _) (.eqRefl _)).eqSymm (le_refl _))
-      ipra_ring
+    · exact .impI (le_congr (by ipra_ring) (congrAp2 (sumF sB) (add_zero _) (.eqRefl _)).eqSymm (le_refl _))
     · exact .impI (run_step Prf.hyp1 Prf.hyp0)
   exact Prf.impE i h
 
 /-- `S` is monotone: `S(N) ≤ S(m)` for `N ≤ m`. -/
-theorem S_mono {N m L : PTm n} (h : Γ ⊢[PRAAx] le N m) : Γ ⊢[PRAAx] le (S N L) (S m L) := by
-  have e := eq_add_of_le h
-  have r := run (Γ := Γ) (L := L) (K := N + monus m N) (le_refl _)
-  exact le_trans (le_add_right _ _) (le_congr (.eqRefl _) (congrAp2 (sumF sB) e.eqSymm (.eqRefl _)) r)
+theorem S_mono {N m L : PTm n} (h : Γ ⊢[PRAAx] le N m) : Γ ⊢[PRAAx] le (S N L) (S m L) :=
+  le_trans (le_add_right _ _) (le_congr (.eqRefl _) (congrAp2 (sumF sB) (eq_add_of_le h).eqSymm (.eqRefl _))
+    (run (Γ := Γ) (L := L) (K := N + monus m N) (le_refl _)))
 
 /-! ## The tail -/
 
@@ -148,15 +141,12 @@ theorem tail {N₀ m L : PTm n} (hm : Γ ⊢[PRAAx] le (succ N₀) m) (hL : Γ �
         le (S (succ (Syn.shift N₀ + var 0)) (Syn.shift L) + fact (Syn.shift L) * qf (succ (Syn.shift N₀ + var 0)) (Syn.shift L))
           (S (succ (Syn.shift N₀)) (Syn.shift L) + fact (Syn.shift L) * qf (succ (Syn.shift N₀)) (Syn.shift L)))
       (by simp [Fm.QF, le_QF])
-    · refine .impI (le_congr ?_ (.eqRefl _) (le_refl _))
-      exact congrAdd (congrAp2 (sumF sB) (congrSucc (add_zero _)) (.eqRefl _))
-        (congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) (congrSucc (add_zero _)))) |>.eqSymm
+    · exact .impI (le_congr (congrAdd (congrAp2 (sumF sB) (congrSucc (add_zero _)) (.eqRefl _))
+        (congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) (congrSucc (add_zero _))))).eqSymm (.eqRefl _) (le_refl _))
     · exact .impI (tail_step Prf.hyp1 Prf.hyp0)
-  have e : Γ ⊢[PRAAx] succ (N₀ + monus m (succ N₀)) ≐ m := by
-    ipra_lc -natEq (eq_add_of_le hm)
-  have r := Prf.impE i (le_congr e.eqSymm (.eqRefl _) hL)
+  have e : Γ ⊢[PRAAx] succ (N₀ + monus m (succ N₀)) ≐ m := by ipra_lc -natEq (eq_add_of_le hm)
   exact le_congr (congrAdd (congrAp2 (sumF sB) e (.eqRefl _)) (congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) e)))
-    (.eqRefl _) r
+    (.eqRefl _) (Prf.impE i (le_congr e.eqSymm (.eqRefl _) hL))
 
 /-! ## The annulus -/
 
@@ -164,36 +154,33 @@ theorem tail {N₀ m L : PTm n} (hm : Γ ⊢[PRAAx] le (succ N₀) m) (hL : Γ �
 theorem q_double {N₀ L : PTm n} (h : Γ ⊢[PRAAx] le (two * succ N₀) L) :
     Γ ⊢[PRAAx] qf (succ N₀) L ≐ two * qf (two * succ N₀) L := by
   have e : Γ ⊢[PRAAx] two * succ N₀ ≐ succ (succ (two * N₀)) := by ipra_ring
-  have h₂ : Γ ⊢[PRAAx] le (succ (succ (two * N₀))) L := le_congr e (.eqRefl _) h
-  have h₁ : Γ ⊢[PRAAx] le (succ N₀) L :=
-    le_trans (le_of_eq_add (d := succ N₀) (by ipra_ring)) h
-  have a := natEq (fact_eq h₁); have b := natEq (fact_eq h₂)
+  have a := natEq (fact_eq (le_trans (le_of_eq_add (d := succ N₀) (by ipra_ring)) h))
+  have b := natEq (fact_eq (le_congr e (.eqRefl _) h))
   refine mul_cancel (D := succ N₀) (congrSucc (pred_succ _).eqSymm) ?_
   ipra_lc -a + b - (2 * 𝔞 N₀ + 2) * natEq (congrAp2 quoF (.eqRefl (fact L)) e)
 
 /-- `eq:annulus`, upper half: `2N S(2N) ≤ 2N S(N) + F²` for `2N ≤ L`, i.e. `S_{2N} − S_N ≤ 1/(2N)`. -/
 theorem annulus_up {N₀ L : PTm n} (h : Γ ⊢[PRAAx] le (two * succ N₀) L) :
     Γ ⊢[PRAAx] le (two * succ N₀ * S (two * succ N₀) L) (two * succ N₀ * S (succ N₀) L + fact L * fact L) := by
-  have hm : Γ ⊢[PRAAx] le (succ N₀) (two * succ N₀) := le_of_eq_add (d := succ N₀) (by ipra_ring)
   have e : Γ ⊢[PRAAx] two * succ N₀ ≐ succ (succ (two * N₀)) := by ipra_ring
   have f := natEq ((fact_eq (le_congr e (.eqRefl _) h)).eqTrans
     (congrMul e.eqSymm (congrAp2 quoF (.eqRefl (fact L)) e.eqSymm)))
   refine le_of_eq_add (d := two * succ N₀ * monus (S (succ N₀) L + fact L * qf (succ N₀) L)
     (S (two * succ N₀) L + fact L * qf (two * succ N₀) L)) ?_
-  ipra_lc (2 * 𝔞 N₀ + 2) * natEq (eq_add_of_le (Prf.andE₂ (tail hm h))) -
+  ipra_lc (2 * 𝔞 N₀ + 2) * natEq (eq_add_of_le (tail (le_of_eq_add (d := succ N₀) (by ipra_ring)) h).andE₂) -
     (2 * 𝔞 N₀ + 2) * 𝔞 (fact L) * natEq (q_double h) + 𝔞 (fact L) * f
 
 /-- `eq:annulus`, lower half: `4N S(N) + F² ≤ 4N S(2N)` for `2N ≤ L`, i.e. `1/(4N) ≤ S_{2N} − S_N`. -/
 theorem annulus_low {N₀ L : PTm n} (h : Γ ⊢[PRAAx] le (two * succ N₀) L) :
     Γ ⊢[PRAAx] le (two * two * succ N₀ * S (succ N₀) L + fact L * fact L) (two * two * succ N₀ * S (two * succ N₀) L) := by
   have e₀ : Γ ⊢[PRAAx] succ N₀ + succ N₀ ≐ two * succ N₀ := by ipra_ring
-  have r := run (Γ := Γ) (L := L) (M := succ N₀) (d := succ N₀) (K := two * succ N₀) (le_congr e₀.eqSymm (.eqRefl _) (le_refl _))
   have e : Γ ⊢[PRAAx] two * succ N₀ ≐ succ (succ (two * N₀)) := by ipra_ring
   have f := natEq ((fact_eq (le_congr e (.eqRefl _) h)).eqTrans
     (congrMul e.eqSymm (congrAp2 quoF (.eqRefl (fact L)) e.eqSymm)))
   refine le_of_eq_add (d := two * two * succ N₀ * monus (S (succ N₀ + succ N₀) L)
     (S (succ N₀) L + succ N₀ * qq (two * succ N₀) L)) ?_
-  ipra_lc (4 * 𝔞 N₀ + 4) * natEq (eq_add_of_le r) -
+  ipra_lc (4 * 𝔞 N₀ + 4) * natEq (eq_add_of_le (run (Γ := Γ) (L := L) (M := succ N₀) (d := succ N₀)
+      (K := two * succ N₀) (le_congr e₀.eqSymm (.eqRefl _) (le_refl _)))) -
     (4 * 𝔞 N₀ + 4) * natEq (congrAp2 (sumF sB) e₀ (.eqRefl L) (Γ := Γ)) -
     (𝔞 (fact L) + (2 * 𝔞 N₀ + 2) * 𝔞 (qf (two * succ N₀) L)) * f
 
@@ -203,11 +190,10 @@ theorem oe_step {N L : PTm n}
     (ih : Γ ⊢[PRAAx] le (two * N) L ⟶ two * two * O N L + S N L ≐ two * two * S (two * N) L)
     (h : Γ ⊢[PRAAx] le (two * succ N) L) :
     Γ ⊢[PRAAx] two * two * O (succ N) L + S (succ N) L ≐ two * two * S (two * succ N) L := by
-  have h₀ : Γ ⊢[PRAAx] le (two * N) L := le_trans (le_of_eq_add (d := two) (by ipra_ring)) h
   have e : Γ ⊢[PRAAx] two * succ N ≐ succ (succ (two * N)) := by ipra_ring
   ipra_lc 4 * natEq (O_succ (Γ := Γ) N L) + natEq (S_succ (Γ := Γ) N L) -
     4 * natEq (congrAp2 (sumF sB) e (.eqRefl L)) - 4 * natEq (S_succ (Γ := Γ) (succ (two * N)) L) -
-    4 * natEq (S_succ (Γ := Γ) (two * N) L) + natEq (Prf.impE ih h₀) +
+    4 * natEq (S_succ (Γ := Γ) (two * N) L) + natEq (Prf.impE ih (le_trans (le_of_eq_add (d := two) (by ipra_ring)) h)) +
     (𝔞 (qf (succ N) L) + 2 * 𝔞 (qf (two * succ N) L)) * natEq (q_double h) +
     4 * (𝔞 (qf (two * succ N) L) + 𝔞 (qf (succ (succ (two * N))) L)) * natEq (congrAp2 quoF (.eqRefl (fact L)) e)
 
@@ -237,17 +223,16 @@ theorem compare {N₀ m L : PTm n} (hm : Γ ⊢[PRAAx] le (succ N₀) m) (h2 : �
     (hL : Γ ⊢[PRAAx] le m L) :
     Γ ⊢[PRAAx] le (succ N₀ * (two * two * O (succ N₀) L)) (succ N₀ * (num 3 * S m L) + two * (fact L * fact L)) ⋏
       le (succ N₀ * (num 3 * S m L)) (succ N₀ * (two * two * O (succ N₀) L) + two * (fact L * fact L)) := by
-  have h1 : Γ ⊢[PRAAx] le (succ N₀) L :=
-    le_trans (le_of_eq_add (d := succ N₀) (by ipra_ring)) h2
-  have up := natEq (eq_add_of_le (annulus_up h2)); have low := natEq (eq_add_of_le (annulus_low h2))
   have t := tail hm hL
-  have mono := natEq (eq_add_of_le (Prf.andE₁ t)); have tl := natEq (eq_add_of_le (Prf.andE₂ t))
   refine .andI (le_of_eq_add (d := num 3 * succ N₀ * monus (S m L) (S (succ N₀) L) +
     two * monus (two * succ N₀ * S (succ N₀) L + fact L * fact L) (two * succ N₀ * S (two * succ N₀) L)) ?_)
     (le_of_eq_add (d := monus (two * two * succ N₀ * S (two * succ N₀) L)
       (two * two * succ N₀ * S (succ N₀) L + fact L * fact L) + num 3 * succ N₀ * (fact L * qf m L) +
       num 3 * succ N₀ * monus (S (succ N₀) L + fact L * qf (succ N₀) L) (S m L + fact L * qf m L)) ?_)
-  · ipra_lc 3 * (𝔞 N₀ + 1) * mono - (𝔞 N₀ + 1) * natEq (odd_even h2) + 2 * up
-  · ipra_lc (𝔞 N₀ + 1) * natEq (odd_even h2) + low + 3 * (𝔞 N₀ + 1) * tl + 3 * 𝔞 (fact L) * natEq (fact_eq h1)
+  · ipra_lc 3 * (𝔞 N₀ + 1) * natEq (eq_add_of_le t.andE₁) - (𝔞 N₀ + 1) * natEq (odd_even h2) +
+      2 * natEq (eq_add_of_le (annulus_up h2))
+  · ipra_lc (𝔞 N₀ + 1) * natEq (odd_even h2) + natEq (eq_add_of_le (annulus_low h2)) +
+      3 * (𝔞 N₀ + 1) * natEq (eq_add_of_le t.andE₂) +
+      3 * 𝔞 (fact L) * natEq (fact_eq (le_trans (le_of_eq_add (d := succ N₀) (by ipra_ring)) h2))
 
 end LeanProofs.IPRA.Analysis.BaselSquares
