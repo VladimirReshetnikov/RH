@@ -46,17 +46,17 @@ theorem radial_factor (negative : Bool) (N c f u D : PTm n) :
     qadd qone (radialLinear negative N c f u D) = linearFactor negative N c f u D := by
   cases negative <;> rfl
 
-private def radialNumerator (negative : Bool) (s : PTm n) :=
+def radialNumerator (negative : Bool) (s : PTm n) :=
   let r := ComplexLogarithmRemainder.neg (scale s oneCode)
   if negative then ComplexLogarithmRemainder.neg r else r
 
-private theorem argument_represents (negative : Bool) (h N c f u v D : PTm n)
+theorem argument_represents (phaseNegative radialNegative : Bool) (h N c f u v D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hN : Γ ⊢[PRAAx] le one N) :
     let A := angleNumerator h (TerminalVacuumJacobiVerticalPhase.step N f u)
     let B := angleDenominator h (phaseOrder N)
     let s := TerminalVacuumJacobiVerticalRadial.step N c f v
-    Γ ⊢[PRAAx] represents (qadd (radialLinear negative N c f v D) (linear negative h N f u))
-      (ComplexLogarithmRemainder.add (scale B (radialNumerator negative s)) (scale D (native negative A)))
+    Γ ⊢[PRAAx] represents (qadd (radialLinear radialNegative N c f v D) (linear phaseNegative h N f u))
+      (ComplexLogarithmRemainder.add (scale B (radialNumerator radialNegative s)) (scale D (native phaseNegative A)))
       (D*B) := by
   intro A B s
   have hB : Γ ⊢[PRAAx] le one B :=
@@ -64,11 +64,11 @@ private theorem argument_represents (negative : Bool) (h N c f u v D : PTm n)
   let w := scale s oneCode
   have realBase : Γ ⊢[PRAAx] represents (decayPoint s D) (ComplexLogarithmRemainder.neg w) D :=
     qnegative_represents _ _ _ (ofGaussian_represents w D hD)
-  have real : Γ ⊢[PRAAx] represents (radialLinear negative N c f v D) (radialNumerator negative s) D := by
-    cases negative
+  have real : Γ ⊢[PRAAx] represents (radialLinear radialNegative N c f v D) (radialNumerator radialNegative s) D := by
+    cases radialNegative
     · exact realBase
     · exact qnegative_represents _ _ _ realBase
-  exact GaussianFieldTactics.qadd_represents_cross hD hB real (ofGaussian_represents (native negative A) B hB)
+  exact GaussianFieldTactics.qadd_represents_cross hD hB real (ofGaussian_represents (native phaseNegative A) B hB)
 
 /-- At the actual Gaussian and pi sample, the joint linear argument
 is the vertical physical step times its Fourier derivative. -/
@@ -85,7 +85,7 @@ theorem argument_eq (negative : Bool) (d h N f u : PTm n) (hN : Γ ⊢[PRAAx] le
   have hD : Γ ⊢[PRAAx] le one D := denominator_positive N e hN he
   let B := angleDenominator h (phaseOrder N)
   have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (order_positive N hN) hp
-  have left := argument_represents negative h N c f u u D hD hN
+  have left := argument_represents negative negative h N c f u u D hD hN
   have right := qmul_represents (radiusPoint u N) (verticalSlope d h (signed negative f)) _ _ N e hN he
     (ofGaussian_represents (radiusNumerator u) N hN)
     (ofGaussian_represents (verticalNumerator d h (signed negative f)) e he)
@@ -128,7 +128,7 @@ theorem argument_eq_at (negative : Bool) (d h N f u v : PTm n) (hN : Γ ⊢[PRAA
   have he : Γ ⊢[PRAAx] le one e := Common.one_le_mul _ _ hF hI
   have hD := denominator_positive N e hN he
   have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (order_positive N hN) hF
-  have left := argument_represents negative h N c f (two*u+v) v D hD hN
+  have left := argument_represents negative negative h N c f (two*u+v) v D hD hN
   have right := qmul_represents (displacement d h N u v) (signedSlope h (signed negative f)) z l K F hK hF
     (ofGaussian_represents z K hK) (ofGaussian_represents l F hF)
   apply GaussianFieldTactics.eq_of_reps (qadd_canonical _ _) (qmul_canonical _ _)
