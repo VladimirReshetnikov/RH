@@ -2512,6 +2512,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramError
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramTraceRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramLoss
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPreimageWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadActionTests
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorTrace
