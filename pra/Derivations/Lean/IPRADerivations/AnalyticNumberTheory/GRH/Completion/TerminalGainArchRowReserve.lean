@@ -106,24 +106,19 @@ theorem paid (x b w m r k f A F : PTm n)
 
 variable {Δ : List (Fm PTm 1)}
 
-theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
+/-- The common row and rank bounds at the actual near and far cutoffs.
+These are independent of the later harmonic-logarithm mesh. -/
+theorem geometry (s : Inputs) (x t B P : PTm 1)
     (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Δ ⊢[PRAAx] source s.rightModulus s.twist)
-    (large : Δ ⊢[PRAAx] le (cutoffWithPlaces s t) x) (hB : Δ ⊢[PRAAx] le one B)
-    (hM : Δ ⊢[PRAAx] le one M)
-    (fit : let z := data s x t B P
-      Δ ⊢[PRAAx] le (M*z.base) L) :
+    (large : Δ ⊢[PRAAx] le (cutoffWithPlaces s t) x) (hB : Δ ⊢[PRAAx] le one B) :
     let z := data s x t B P
-    let b := z.base
-    let w := offWeight x z.far b
     let r := auxiliaryRank x
-    let F := fact L
-    let A := logNum M F b
-    let m := z.lifts
-    let f := z.placeCount
-    Δ ⊢[PRAAx] le (two*(F*F)*(num 30*f*m*A*(b+w+finalRank z.rank m r*(pw r (num 8)*pw r (num 8)))))
-      (f*(x*b)*pw A (num 3)) := by
-  intro z b w r F A m f
+    Δ ⊢[PRAAx] le (num 4) x ⋏ le r (num 3*pw x (num 5)) ⋏ le (z.lifts*z.lifts) (num 4*x) ⋏
+      le z.rank (succ r) ⋏ le (pw x (num 124)) z.base ⋏ le (offWeight x z.far z.base) z.base ⋏
+      le (pw two (num 34)) z.base ⋏ le (pw x (num 5)) r := by
+  intro z r
+  let b := z.base
   let W := (atNear s x t).geometry.scale
   let u := length z.places
   let c := totalPlaceCount x
@@ -151,12 +146,40 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
       (le_trans (show Δ ⊢[PRAAx] le (num 34) (num 62501) by ipra_le!)
         (le_trans cfd.andE₁ (le_base_pw Common.one_le_two))))
       (le_trans cfd.andE₂.andE₂.andE₂.andE₁ Nb)
-  have logs := log_lower M F b hM wide (le_trans fit (LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus.le_fact L))
   have weights := split_weight_bounds q x N b cfd.andE₂.andE₁ hx xN (le_trans hx (le_trans xN Nb))
     scales.andE₂.andE₂.andE₂.andE₂.andE₁
   have hk : Δ ⊢[PRAAx] le z.rank (succ r) := Common.monus_le_self _ _
-  exact paid x b w m r z.rank f A F x₄ ranks.andE₂.andE₂.andE₂.andE₁ ranks.andE₂.andE₁
-    hk x124 weights.andE₂.andE₂.andE₂.andE₁ logs
+  ipra_split!
+  · exact x₄
+  · exact ranks.andE₂.andE₂.andE₂.andE₁
+  · exact ranks.andE₂.andE₁
+  · exact hk
+  · exact x124
+  · exact weights.andE₂.andE₂.andE₂.andE₁
+  · exact wide
+  · exact ranks.andE₂.andE₂.andE₁
+
+theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
+    (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Δ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Δ ⊢[PRAAx] le (cutoffWithPlaces s t) x) (hB : Δ ⊢[PRAAx] le one B)
+    (hM : Δ ⊢[PRAAx] le one M)
+    (fit : let z := data s x t B P
+      Δ ⊢[PRAAx] le (M*z.base) L) :
+    let z := data s x t B P
+    let b := z.base
+    let w := offWeight x z.far b
+    let r := auxiliaryRank x
+    let F := fact L
+    let A := logNum M F b
+    let m := z.lifts
+    let f := z.placeCount
+    Δ ⊢[PRAAx] le (two*(F*F)*(num 30*f*m*A*(b+w+finalRank z.rank m r*(pw r (num 8)*pw r (num 8)))))
+      (f*(x*b)*pw A (num 3)) := by
+  intro z b w r F A m f
+  ipra_rcases geometry s x t B P srcF srcG large hB as ⟨hx,hr,hm,hk,hb,hw,wide,_⟩
+  have logs := log_lower M F b hM wide (le_trans fit (LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus.le_fact L))
+  exact paid x b w m r z.rank f A F hx hr hm hk hb hw logs
 
 #print axioms cofinal
 
