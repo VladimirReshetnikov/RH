@@ -4725,6 +4725,54 @@ iPRA derivations.
 
 ### The finite matrix comparison
 
+[**`OrdinaryInvolutionBounded.rh_of_valuations`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionValuationEndpoint.lean)
+takes one [finite comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalValuationComparison.lean)
+at each of `N` and `2N`. **Both witnesses remain open.** At each cutoff
+give the two-level action, the pair of tables, the bounds at the complex
+embeddings, and a logarithm scale. The prime programs are computed.
+
+* **Finite primes.** Write `m` for the degree of the field polynomial
+  `F`, `X` for the determinant in the quotient by `F` and `S` for the
+  chosen exponent. [The solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedSolver.lean)
+  computes a monic degree-`m` relation for `X^S` from the first `m+1`
+  power vectors. If the first dependence has degree `d<m`, multiply it
+  by the monomial of degree `m−d`. Use [the same coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedFixed.lean)
+  at every prime. At primes that divide an input denominator or have
+  negative signed exponent `e`, prove that `F` is integral at the prime
+  and that every nonzero lower coefficient satisfies
+  `v_p(c_j) + (m−j)e ≥ 0`. This is the [integrality test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedValuation.lean)
+  after scaling by `p^e`. Past the source cutoff, `e=0`.
+  [Locally integral matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalConjugateSource.lean)
+  representing the conjugates give one sufficient test if their ordered
+  product of linear factors has the prescribed coefficient entries.
+* **Character estimates.** Each level can use a [separate finite count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassRationalLevel.lean).
+  Averaging traces over any nonempty list of conjugations preserves the
+  [mean-square bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassSymmetry.lean).
+  If the complete scalar sum on the support is `J` at a zero of the
+  phase and vanishes elsewhere, averaging over the nonzero scalars
+  gives `1` and `−1/(J−1)`. For each conjugation, a canceling direction
+  costs zero and trivial restrictions cost the size of the intersection
+  of the two supports. If both phases vary along a unit direction, the
+  [row estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassIncidence.lean)
+  charges only coincident zeros, at most the marked count divided by
+  `J−1`. The total must be at most twice the size of the averaging
+  group. Constructing the matrices, proving the scalar sum, finding the
+  shifts and bounding the counts for the actual groups remain open.
+* **Second moment.** One [sufficient mass estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquare.lean)
+  uses vectors of norm `p²` as marks. The finite transport bound allows
+  repeated labels for each lower-rank class. A lower count at half the
+  predicted density suffices with the [available allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquareSeries.lean).
+  Both the transport construction and the lower count remain open.
+
+The character and mass estimates address parts of the
+[two-level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
+The full Gram and residual estimates are also needed, as are the
+determinant construction, the embedding estimates and the final
+comparison of costs. The criteria below are alternative ways to obtain
+the scalar inequalities.
+
+**Product-group criterion.**
+
 [**`OrdinaryInvolutionBounded.rh_of_residues`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionResidueEndpoint.lean)
 uses two guarded [residue comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalResidueComparison.lean).
 **Both witnesses remain open.** At each cutoff provide a positive logarithm
