@@ -2787,6 +2787,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourThreeSides
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweep
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepExit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourControl
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourPolyCap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepOrder
