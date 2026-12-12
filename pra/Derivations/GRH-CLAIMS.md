@@ -6018,13 +6018,13 @@ instances would leave this quantifier open.
 
 ### Remaining work for ordinary RH
 
-The two instances have the same form. A uniform derivation with the appropriate
-cutoff as a parameter could serve both. The estimates compare the near and far
+One uniform derivation could cover both cutoffs. A single application
+of `rh_of_scalar11` then gives the closed RH sentence.
+The estimates compare the near and far
 smoothed prime remainders, with opposite signs collected in
 [`T` and `W`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean).
-Once the two estimates are supplied, the checked derivation gives
-the closed RH sentence. A direct proof of the inequalities would
-suffice without the determinant construction below.
+A direct proof of the inequalities would suffice without the
+determinant construction below.
 
 The general determinant route is
 [`OrdinaryInvolutionBounded.rh_of_local`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalEndpoint.lean).
@@ -6041,8 +6041,11 @@ A second checked route,
 uses the same guard. It fixes the two global correction factors to one.
 This simplifies the observations when the two allowances are
 nonnegative. It also permits a direct test on the two source
-tables at selected primes. Either route suffices. We still need
-to construct the data for both cutoffs on a route that works.
+tables at selected primes. A third option,
+[`OrdinaryInvolutionBounded.rh_of_changes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChangeEndpoint.lean),
+allows separate changes of basis at the exceptional primes while
+retaining both global correction factors. These are alternatives.
+The four tasks below describe what is needed for a determinant proof.
 
 1. **Build the finite matrices and bound their moments.** Choose a
    positive logarithm scale. Construct the actions at the two level
@@ -6069,9 +6072,12 @@ to construct the data for both cutoffs on a route that works.
    [normalized matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselLevel.lean)
    this identity and two size bounds give the test at one prime
    under the basic primality and dimension assumptions. The
-   trace rule holds for any off-diagonal entries. Verify the
-   sizes at both primes, realize the actual columns and bound
-   the Gram errors for these same matrices.
+   trace rule holds for any off-diagonal entries. The
+   [diagonal correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselResidual.lean)
+   now carries a Gram error bound at scale 32 to the required
+   bound at scale 64. Verify the sizes at both primes, realize
+   the actual columns and prove the original diagonal formula
+   and scale-32 comparison for these same matrices.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6088,10 +6094,15 @@ to construct the data for both cutoffs on a route that works.
    the [translation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussTranslations.lean)
    and [polarization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPolar.lean)
    are computed. The [sampled local estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussComputed.lean)
-   now includes the scalar table and all cycle errors. Identify
-   the independent equations, prove the [rank bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussMasked.lean)
-   at the selected frequencies and compare the actual shell count
-   with the [resulting series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussDensity.lean).
+   now includes the scalar table and all cycle errors. A
+   [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProbeSearch.lean)
+   tests the required rank on a block of `2f+7` coordinates for
+   `f` equations. Identify the independent equations and compare
+   the actual shell count with the [filtered series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussScreenDensity.lean).
+   Account for every frequency excluded by the test. In particular,
+   at [conductor two](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussParity.lean)
+   a tested coordinate symmetric modulo two in every form
+   cannot pass.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6127,9 +6138,11 @@ to construct the data for both cutoffs on a route that works.
    has a positive lower bound and [each later pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOriginTailRows.lean)
    has a geometric upper bound. The [complete finite normalizer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizer.lean)
    has a positive lower bound and an exact reciprocal at the
-   computed precision.
-   Identify the normalized theta function and its conjugates at
-   the period addresses.
+   computed precision. The [normalized sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedLaw.lean)
+   obeys the lattice translation law to within `1/E` at the
+   scheduled precision. Extend the [coefficient comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiScaleComparison.lean)
+   from individual samples to the normalized sum and identify
+   the theta function and its conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -6155,8 +6168,11 @@ to construct the data for both cutoffs on a route that works.
    The [paired alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalPair.lean)
    allows a [common shift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedInput.lean)
    for the two original column tables at marked primes and
-   general bases elsewhere. Supply the actual local matrices
-   and prove the required divisibility and index bounds.
+   general bases elsewhere. For [independent changes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChanges.lean)
+   at exceptional primes one can use [unpowered coefficient bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean)
+   when both extra charges are nonnegative. Supply the actual
+   local matrices and prove the required divisibility, product
+   identities and index bounds.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
