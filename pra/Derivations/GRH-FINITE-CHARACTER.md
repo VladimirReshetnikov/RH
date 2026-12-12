@@ -760,15 +760,32 @@ gives $(1+x)^p=1+x^p$. Factoring out a nonzero summand
 words. Applying this to each linear factor and [rotating](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Rotation.lean)
 the product gives [the identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/FrobeniusProduct.lean)
 $F_a(x)^p=F_a(x^p)$ for every field word $x$. In particular,
-the values on constants are constants. To apply the fixed-point
-criterion to individual coefficients, we still need a polynomial
-representation and a proof that each of its coefficients is fixed.
+the values on constants are constants.
+
+For coefficient descent we [store the monic polynomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCode.lean)
+of degree $k$ as $k$ digits in base $p^N$, starting just below
+the implicit leading one. [Multiplication by a linear factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicPadding.lean)
+uses two adjacent coefficients. Consecutive factors
+[commute](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCommute.lean), so [rotating the orbit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicRotation.lean)
+preserves the code even if the orbit repeats. Applying
+[Frobenius to the digits](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicTwistFactor.lean) has exactly
+this effect on the full product. Thus each coefficient
+[is fixed and lies below $p$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicFixed.lean).
+
+[Reversing the lower digits](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicDescent.lean) gives the
+base-$p$ word used in the root test. The [prefix calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicPrefix.lean)
+proves that adjoining $X+c$ replaces the next partial value
+$V_{i+1}$ by $V_{i+1}+cV_i$. At the last step the padded
+coefficient is zero, so the new value is $(x+c)V_k$.
+[Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean) of the resulting word
+therefore agrees with $F_a(x)$ at every field element $x$.
+This [supplies the descent witness](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldDescent.lean)
+and removes it from the [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldRealization.lean).
 
 ### Open inputs
 
 * Prove the irreducibility search succeeds at the required degrees
-  in iPRA. Construct the coefficient word for $F_a$ by descent and
-  prove its Horner readback. Identify the accepted words
+  in iPRA. Identify the accepted words
   with the primitive types in the retained dimension calculation.
 * Choose seeds representing the discarded types. Justify the
   retained dimension inequality for that projection and verify
