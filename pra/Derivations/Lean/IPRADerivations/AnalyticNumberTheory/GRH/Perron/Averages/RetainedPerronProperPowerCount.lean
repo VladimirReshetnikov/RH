@@ -42,7 +42,7 @@ theorem proper_power_rectangular_bounds (j Y r L : PTm n)
     (hk : Γ ⊢[PRAAx] neg (properPowerBit j ≐ zero)) :
     Γ ⊢[PRAAx] le (base j) r ⋏ le (exponent j) L ⋏ (pw (base j) (exponent j) ≐ j) := by
   have support := proper_power_support j hk
-  have b1 : Γ ⊢[PRAAx] le one (base j) := by ipra_le! with [support.andE₁.andE₁]
+  have b1 : Γ ⊢[PRAAx] le one (base j) := by ipra_pos [support.andE₁.andE₁]
   have pY := le_congr support.andE₂.andE₂.eqSymm (.eqRefl _) hY
   refine .andI (.orE (lt_or_le r (base j)) ?_ Prf.hyp0)
     (.andI (.orE (lt_or_le L (exponent j)) ?_ Prf.hyp0) support.andE₂.andE₂)
@@ -64,9 +64,8 @@ private theorem address_injective (i j L : PTm n)
   exact hi.andE₂.eqSymm.eqTrans ((congrAp2 powF pair.andE₂ pair.andE₁).eqTrans hj.andE₂)
 
 private theorem kept (j L : PTm n) (h : Γ ⊢[PRAAx] sg (inst2 supportBody j L) ≐ one) :
-    Γ ⊢[PRAAx] neg (properPowerBit j ≐ zero) := by
-  rw [support_body_at] at h
-  exact .impI (succ_ne_zero (h.wk.eqSymm.eqTrans ((congrSg Prf.hyp0).eqTrans sg_zero)))
+    Γ ⊢[PRAAx] neg (properPowerBit j ≐ zero) :=
+  .impI (succ_ne_zero ((support_body_at j L ▸ h).wk.eqSymm.eqTrans ((congrSg Prf.hyp0).eqTrans sg_zero)))
 
 private theorem apart (a b : PTm n) (h : Γ ⊢[PRAAx] neg (a ≐ b)) :
     Γ ⊢[PRAAx] le (a+one) b ⋎ le (b+one) a :=
@@ -82,7 +81,7 @@ theorem proper_power_count (Y r L : PTm n)
     Γ ⊢[PRAAx] le (rank supportBody (succ Y) L) (succ (succ r*succ L)) := by
   let R := succ r*succ L
   have count := sep_count (Γ := Γ) addressBody supportBody
-    (N := succ Y) (a := zero) (s := one) (lam := R) (y := L) (Common.pos_of_one_le (le_refl one)) ?_ ?_
+    (N := succ Y) (a := zero) (s := one) (lam := R) (y := L) (by ipra_pos) ?_ ?_
   · exact le_congr (.eqRefl _) (congrSucc
       (div_mod_unique (Γ := Γ) (z := R) (K' := zero) (q := R) (r := zero) (by ipra_ring) (le_refl one)).andE₁) count
   · intro Δ i j incl hij hj
@@ -91,22 +90,20 @@ theorem proper_power_count (Y r L : PTm n)
     have hr' : Δ ⊢[PRAAx] lt (sh₂ Y) (succ (sh₂ r)*succ (sh₂ r)) := by simpa [sh₂,Fm.shift,Syn.shift] using hr.shift.shift.weaken incl
     have hL' : Δ ⊢[PRAAx] lt (sh₂ Y) (pw two (succ (sh₂ L))) := by simpa [sh₂,Fm.shift,Syn.shift] using hL.shift.shift.weaken incl
     simp only [Syn.shift,PTm.subst_zero,PTm.subst_succ,address_body_at]
-    refine .impI (.impI ?_)
-    let Θ := (sg (inst2 supportBody j (sh₂ L)) ≐ one) :: (sg (inst2 supportBody i (sh₂ L)) ≐ one) :: Δ
-    have bi := proper_power_rectangular_bounds (Γ := Θ) i (sh₂ Y) (sh₂ r) (sh₂ L)
-      (le_trans (le_of_lt hij.wk.wk) hY.wk.wk) hr'.wk.wk hL'.wk.wk (kept i (sh₂ L) Prf.hyp1)
-    have bj := proper_power_rectangular_bounds (Γ := Θ) j (sh₂ Y) (sh₂ r) (sh₂ L)
-      hY.wk.wk hr'.wk.wk hL'.wk.wk (kept j (sh₂ L) Prf.hyp0)
+    ipra_enter [hi, hj'] with [hij, hY, hr', hL']
+    have bi := proper_power_rectangular_bounds i (sh₂ Y) (sh₂ r) (sh₂ L)
+      (le_trans (le_of_lt hij) hY) hr' hL' (kept i (sh₂ L) hi)
+    have bj := proper_power_rectangular_bounds j (sh₂ Y) (sh₂ r) (sh₂ L) hY hr' hL' (kept j (sh₂ L) hj')
     exact .andI (.andI (zero_le _) (zero_le _)) (apart _ _ (.impI (lt_irrefl i _
-      (lt_congr (.eqRefl _) (address_injective i j (sh₂ L) bi.andE₂.wk bj.andE₂.wk Prf.hyp0).eqSymm hij.wk.wk.wk))))
+      (lt_congr (.eqRefl _) (address_injective i j (sh₂ L) bi.andE₂.wk bj.andE₂.wk Prf.hyp0).eqSymm hij.wk))))
   · intro Δ i incl hi
     have hr' : Δ ⊢[PRAAx] lt (Syn.shift Y) (succ (Syn.shift r)*succ (Syn.shift r)) := by simpa [Fm.shift,Syn.shift] using hr.shift.weaken incl
     have hL' : Δ ⊢[PRAAx] lt (Syn.shift Y) (pw two (succ (Syn.shift L))) := by simpa [Fm.shift,Syn.shift] using hL.shift.weaken incl
     have hY : Δ ⊢[PRAAx] le i (Syn.shift Y) := Order.le_of_lt_succ (by simpa [Syn.shift] using hi)
     simp only [R,Syn.shift,PTm.subst_zero,PTm.subst_succ,PTm.subst_mul,address_body_at]
-    refine .impI ?_
+    ipra_enter [hkeep] with [hY, hr', hL']
     have b := proper_power_rectangular_bounds i (Syn.shift Y) (Syn.shift r) (Syn.shift L)
-      hY.wk hr'.wk hL'.wk (kept i (Syn.shift L) Prf.hyp0)
+      hY hr' hL' (kept i (Syn.shift L) hkeep)
     exact .andI (zero_le _) (le_congr (.eqRefl _) (zero_add _).eqSymm
       (address_bounded i (Syn.shift r) (Syn.shift L) b.andE₁ b.andE₂.andE₁))
 

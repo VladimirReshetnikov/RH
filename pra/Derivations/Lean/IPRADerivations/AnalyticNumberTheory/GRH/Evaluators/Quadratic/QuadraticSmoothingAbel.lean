@@ -57,15 +57,8 @@ private theorem subst_smoothing_error {m : Nat} (σ : Fin k → PTm m) (d X Y z 
 private theorem smoothing_error_congr {d X X' Y Y' z z' : PTm k}
     (hX : Γ ⊢[PRAAx] X ≐ X') (hY : Γ ⊢[PRAAx] Y ≐ Y') (hz : Γ ⊢[PRAAx] z ≐ z') :
     Γ ⊢[PRAAx] quadraticSmoothingError d X Y z ≐ quadraticSmoothingError d X' Y' z' := by
-  let b : PTm 4 := quadraticSmoothingError (var 0) (var 1) (var 2) (var 3)
-  have h := Prf.eqCongr (Γ := Γ) b (σ := ![d, X, Y, z]) (σ' := ![d, X', Y', z'])
-    (fun j => by
-      fin_cases j
-      · exact (Prf.eqRefl d : Γ ⊢[PRAAx] d ≐ d)
-      · exact hX
-      · exact hY
-      · exact hz)
-  simpa [b, subst_smoothing_error] using h
+  ipra_congr (quadraticSmoothingError (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [.eqRefl d, hX, hY, hz] using [subst_smoothing_error]
 
 theorem smoothing_error_weight_at (i X Y z : PTm k) :
     Γ ⊢[PRAAx] inst2 smoothingErrorWeight i (smoothingParam X Y z) ≐
@@ -91,19 +84,17 @@ private theorem smoothing_error_weight_step {i X Y : PTm k} (z : PTm k)
     (hX : Γ ⊢[PRAAx] le one X) (hi : Γ ⊢[PRAAx] lt i Y) :
     Γ ⊢[PRAAx] le (inst2 smoothingErrorWeight (succ i) (smoothingParam X Y z))
       (inst2 smoothingErrorWeight i (smoothingParam X Y z)) := by
-  refine .orE (lt_or_le (succ i) Y) ?_ ?_
-  · refine le_congr (smoothing_error_active X z Prf.hyp0).eqSymm
-      (smoothing_error_active X z hi.wk).eqSymm ?_
-    exact quadratic_smoothing_error_antitone hX.wk (Common.one_le_succ i) (le_succ_self _) Prf.hyp0 z
-  · exact le_congr (smoothing_error_cutoff X z Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
+  ipra_rcases lt_or_le (succ i) Y as hlt | hge with *
+  · exact le_congr (smoothing_error_active X z hlt).eqSymm (smoothing_error_active X z hi).eqSymm
+      (quadratic_smoothing_error_antitone hX (by ipra_pos) (le_succ_self _) hlt z)
+  · exact le_congr (smoothing_error_cutoff X z hge).eqSymm (.eqRefl _) (zero_le _)
 
 /-- When twice the period count is at most the modulus, its successor is at most the modulus. -/
 theorem smoothing_count_cutoff {B q : PTm k} (hq : Γ ⊢[PRAAx] le two q) (hB : Γ ⊢[PRAAx] le (two * B) q) :
     Γ ⊢[PRAAx] le (succ B) q := by
-  refine .orE (zero_or_succ B) ?_ ?_
-  · exact le_congr (congrSucc Prf.hyp0).eqSymm (.eqRefl _) (le_trans Common.one_le_two hq.wk)
-  · exact le_trans (le_congr (succ_eq_add_one _).eqSymm (by ipra_ring)
-      (add_le_add_left B (Common.one_le_of_pos Prf.hyp0))) hB.wk
+  ipra_rcases zero_or_succ B as h0 | hs with *
+  · ipra_le! with [hq, h0]
+  · ipra_le! with [hB, Common.one_le_of_pos hs]
 
 /-- Abel's inequality for the exact factorial-cleared smoothing error of a real character. -/
 theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
@@ -127,9 +118,8 @@ theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
   let C := lt (var 0) (Syn.shift (succ (pred Y))) :: Γ.map Fm.shift
   have bound := abel_bound (Γ := Γ) ap am g (pred Y) z B (.allI (.impI (by
     simp only [z, smoothingParam, shift_pairT]
-    have hi : C ⊢[PRAAx] lt (var 0) (Syn.shift Y) :=
-      lt_congr (.eqRefl _) (Order.shift_eq hY').wk.eqSymm Prf.hyp0
-    exact smoothing_error_weight_step _ (Order.shift_one_le hX).wk hi))) (.allI (.impI (by
+    exact smoothing_error_weight_step _ (Order.shift_one_le hX).wk
+      (lt_congr (.eqRefl _) (Order.shift_eq hY').wk.eqSymm Prf.hyp0)))) (.allI (.impI (by
     simp only [ap, am, z, smoothingParam, shift_pairT]
     have hb' : Γ.map Fm.shift ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
         le (inst2 χp (var 0) (Syn.shift (Syn.shift t)) + inst2 χm (var 0) (Syn.shift (Syn.shift t))) one) := by
@@ -150,12 +140,10 @@ theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
       (Syn.shift X) (Syn.shift Y) (pairT (Syn.shift q) (Syn.shift t))
     have h' := le_congr (cps_absd_congr (atPrefix χp).eqSymm (atPrefix χm).eqSymm) (.eqRefl _) h
     simpa [B, C, smoothingParam, Syn.shift] using h')))
-  have hs : Γ ⊢[PRAAx] inst2 g zero z ≐ quadraticSmoothingError one X Y (pairT q t) :=
-    smoothing_error_active X _ hY
-  have err := (quadratic_smoothing_error_bounds (X := X) Common.one_pos hY (pairT q t)).andE₂
   have hL := cps_absd_congr (congrAp2 (sumF (AbelParts.agB ap g)) hY'.eqSymm (.eqRefl z))
     (congrAp2 (sumF (AbelParts.agB am g)) hY'.eqSymm (.eqRefl z))
-  have hR := mul_le_mul_left B (le_congr hs.eqSymm (.eqRefl _) err)
+  have hR := mul_le_mul_left B (le_congr (smoothing_error_active X _ hY).eqSymm (.eqRefl _)
+    (quadratic_smoothing_error_bounds (X := X) Common.one_pos hY (pairT q t)).andE₂)
   exact le_trans (le_congr hL (.eqRefl _) bound) (le_congr (.eqRefl _) (by ipra_ring) hR)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

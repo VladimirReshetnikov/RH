@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderDecayErrorBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
 open RawCharacterFractionalLogWeight (stride)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -44,8 +44,7 @@ theorem sampled_row_bound (K b k r N : PTm n)
     le_congr (congrAp2 powF (by unfold J stride; ipra_ring) (.eqRefl _)) (.eqRefl _) hA
   have wbound := RawCharacterRightStripTail.fraction_weight J K (succ b) b N hb (le_refl (succ b)) hJ
   have hLen : Γ ⊢[PRAAx] le (binaryLength N+two) ((stride k b+two)*succ r) := by
-    have main := add_le_add₂ (binary_length_le_of_le_pow N _ hB) (le_refl two)
-    exact le_trans main (le_of_eq_add (d := two*r) (by ipra_ring))
+    ipra_le! with [binary_length_le_of_le_pow N _ hB]
   have logBound : Γ ⊢[PRAAx] le L (C*unit (r*k)) := by
     have step := pw_le_pw k (RationalClosure.succ_le_two_pow (Γ := Γ) r)
     exact le_trans (pw_le_pw k hLen)
@@ -99,35 +98,16 @@ theorem sampled_block_bound (data : Observation) (smoothing : SmoothingData)
   intro F K s B f
   let y := pairT (scalarAt smoothing.mesh x) F
   let c := unit (r*s)
-  have hAU : Γ ⊢[PRAAx] le c A := hA
-  have lower := unit_positive (Γ := Γ) (r*s)
   have blockCompare : Γ ⊢[PRAAx] le ((c*unit r)*ap2 (sumF (offB f)) D (pairT A x))
       ((two*(B*unit K))*ap2 (sumF (offB (LamB wt))) D (pairT A y)) := by
-    refine scaled_sum_le _ _ _ _ D _ _ (.allI (.impI ?_))
+    refine scaled_sum_le _ _ _ _ D _ _ ?_
+    ipra_enter [hi] with [hA' := hA, hD' := hD, hU' := hU, hB' := hb] using
+      [subst_unit, PTm.subst_mul, RawCharacterFractionalLogWeight.subst_stride,
+       subst_scalarAt, subst_ap2, PTm.subst_num, PTm.subst_succ, PTm.subst_zero]
     let i : PTm (n+1) := var 0
     let X := Syn.shift x
     let Z := Syn.shift A
-    let Δ := lt i (Syn.shift D)::Γ.map Fm.shift
     let v := Z+i
-    have vLo : Δ ⊢[PRAAx] le (Syn.shift c) v := le_trans (Order.shift_le hAU).wk (le_add_right Z i)
-    have vLt : Δ ⊢[PRAAx] lt v (Syn.shift (succ U)) := by
-      simp only [Syn.shift,PTm.subst_succ]
-      have iv : Δ ⊢[PRAAx] le (succ i) (Syn.shift D) := Prf.hyp0
-      exact le_trans (le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left Z iv))
-        (by simpa only [Δ,i,Z,Syn.shift,PTm.subst_add,PTm.subst_succ] using (Order.shift_le hD).wk)
-    have vHi : Δ ⊢[PRAAx] le v (Syn.shift U) :=
-      Order.le_of_lt_succ (by simpa only [Syn.shift,PTm.subst_succ] using vLt)
-    have hU' : Δ ⊢[PRAAx] le (Syn.shift U)
-        (unit (succ (Syn.shift r)*stride (scalarAt data.order X)
-          (pw (scalarAt data.grid.scale X) (num 3)))) := by
-      simpa only [X,Syn.shift,subst_unit,PTm.subst_mul,PTm.subst_succ,RawCharacterFractionalLogWeight.subst_stride,
-        subst_scalarAt,subst_ap2,PTm.subst_num] using (Order.shift_le hU).wk
-    have en : Syn.shift (pairT A x) = pairT Z X := by simp only [Z,X,Syn.shift,subst_pairT]
-    have ey : Syn.shift (pairT A y) = pairT Z (Syn.shift y) := by simp only [Z,Syn.shift,subst_pairT]
-    rw [en,ey]
-    refine le_congr (congrMul (.eqRefl _) (inst2_offB_pair f i Z X)).eqSymm
-      (congrMul (.eqRefl _) (inst2_offB_pair (LamB wt) i Z (Syn.shift y))).eqSymm ?_
-    rw [decay_component_at,inst2_LamB]
     let k := scalarAt data.order X
     let b := pw (scalarAt data.grid.scale X) (num 3)
     let p := scalarAt data.weightClock X
@@ -135,37 +115,39 @@ theorem sampled_block_bound (data : Observation) (smoothing : SmoothingData)
     let lr := pw (binaryLength v+two) k
     let T := twistedResidue (scalarAt smoothing.twist X) (scalarAt smoothing.modulus X) v
     let L := Lam wt v (Syn.shift y)
-    have hB' : Δ ⊢[PRAAx] le one b := by
-      simpa only [b,X,Syn.shift,subst_scalarAt,subst_ap2,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
-        using (Order.shift_one_le hb).wk
     have cRead : Syn.shift c = unit (Syn.shift r*stride k b) := by
       simp only [c,s,k,b,X,Syn.shift,subst_unit,PTm.subst_mul,RawCharacterFractionalLogWeight.subst_stride,
         subst_scalarAt,subst_ap2,PTm.subst_num]
-    have row := sampled_row_bound p b k (Syn.shift r) v hB' (by rwa [cRead] at vLo) (le_trans vHi hU')
+    have vLo := le_trans (cRead.symm ▸ hA') (le_add_right Z i)
+    have vHi : lt i (Syn.shift D) :: Γ.map Fm.shift ⊢[PRAAx] le v (Syn.shift U) := by
+      ipra_le! with [hi, hD'] using [v, Z, i, Syn.shift]
+    refine le_congr (congrMul (.eqRefl _) (inst2_offB_pair f i Z X)).eqSymm
+      (congrMul (.eqRefl _) (inst2_offB_pair (LamB wt) i Z (Syn.shift y))).eqSymm ?_
+    rw [decay_component_at,inst2_LamB]
+    have row := sampled_row_bound p b k (Syn.shift r) v hB' (cRead ▸ vLo) (le_trans vHi hU')
     have shiftY : Syn.shift y = pairT (scalarAt smoothing.mesh X) (fact (scalarAt smoothing.horizon X)) := by
       simp only [y,F,X,Syn.shift,subst_pairT,subst_scalarAt,fact,subst_ap2,PTm.subst_zero]
-    simp only [Syn.shift,PTm.subst_mul,subst_unit,B,K,s,subst_ap2,subst_scalarAt,PTm.subst_num,
+    simp only [Syn.shift,B,K,s,subst_ap2,subst_scalarAt,PTm.subst_num,
       RawCharacterFractionalLogWeight.subst_stride,PTm.subst_add,if_true,two,one,
       PTm.subst_succ,PTm.subst_zero]
     rw [← shiftY]
-    change Δ ⊢[PRAAx] le ((Syn.shift c*unit (Syn.shift r))*(T*L*w*lr))
+    change lt i (Syn.shift D) :: Γ.map Fm.shift ⊢[PRAAx] le ((Syn.shift c*unit (Syn.shift r))*(T*L*w*lr))
       ((two*(pw (stride k b+two) k*unit p))*L)
-    have start : Δ ⊢[PRAAx] le ((Syn.shift c*unit (Syn.shift r))*w*lr)
+    have start : lt i (Syn.shift D) :: Γ.map Fm.shift ⊢[PRAAx] le ((Syn.shift c*unit (Syn.shift r))*w*lr)
         ((v*unit (Syn.shift r))*w*lr) :=
       mul_le_mul_right lr (mul_le_mul_right w (mul_le_mul_right _ vLo))
-    have growth := Common.mul_le_mul (mul_le_mul_right L (twisted_residue_le_two (scalarAt smoothing.twist X) (scalarAt smoothing.modulus X) v))
+    have growth := Common.mul_le_mul
+      (mul_le_mul_right L (twisted_residue_le_two (scalarAt smoothing.twist X) (scalarAt smoothing.modulus X) v))
       (le_trans start row)
     exact le_congr (by ipra_ring) (by ipra_ring) growth
-  have sumMain := offset_sum_le (LamB wt) A D (succ U) y hD
-  have cheb := psi_le hMesh hHorizon
-  have upperR := mul_le_mul_left (two*(B*unit K)) (le_trans sumMain cheb)
+  have upperR := mul_le_mul_left (two*(B*unit K))
+    (le_trans (offset_sum_le (LamB wt) A D (succ U) y hD) (psi_le hMesh hHorizon))
   have rhs := mul_le_mul_left ((two*(B*unit K))*num 4*F) hU
   have exp : Γ ⊢[PRAAx] c*unit s ≐ unit (succ r*s) :=
     (pw_add two (r*s) s).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))
-  refine mul_le_cancel_at (Common.pos_of_one_le lower) ?_
+  refine mul_le_cancel_at (Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one c)) ?_
   refine le_trans (le_congr (by ipra_ring) (.eqRefl _) blockCompare) (le_trans upperR ?_)
-  exact le_congr (by ipra_ring)
-    ((congrMul (.eqRefl _) exp.eqSymm).eqTrans (by ipra_ring)) rhs
+  exact le_congr (by ipra_ring) ((congrMul (.eqRefl _) exp.eqSymm).eqTrans (by ipra_ring)) rhs
 
 /-- The independent one-unit root rounding sum is finite and can be
 paid by increasing the actual root clock. -/
@@ -181,30 +163,30 @@ theorem rounding_sum_bound (data : Observation) (smoothing : SmoothingData) (N x
   let y := pairT (scalarAt smoothing.mesh x) F
   let C := pw (binaryLength N+two) (scalarAt data.order x)
   have compared : Γ ⊢[PRAAx] le (one*ap2 (sumF f) (succ N) x) ((two*C)*Psi wt N y) := by
-    refine scaled_sum_le f (LamB wt) one (two*C) (succ N) x y (.allI (.impI ?_))
+    refine scaled_sum_le f (LamB wt) one (two*C) (succ N) x y ?_
+    ipra_enter [hj]
     let i : PTm (n+1) := var 0
     let X := Syn.shift x
     let J := Syn.shift N
     let Y := Syn.shift y
-    let Δ := lt i (Syn.shift (succ N)) :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt i (succ J) := by
-      simpa only [Δ,J,Syn.shift,PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift (succ N)))
-    have hb : Δ ⊢[PRAAx] le i (unit (binaryLength J)) :=
-      le_trans (Order.le_of_lt_succ hj) (GaussianRootSchedule.binary_length_correct J).andE₁
+    have hb := le_trans (Order.le_of_lt_succ hj) (GaussianRootSchedule.binary_length_correct J).andE₁
     have hLog := pw_le_pw (scalarAt data.order X)
       (add_le_add₂ (binary_length_le_of_le_pow i (binaryLength J) hb) (le_refl two))
-    have hTwist := twisted_residue_le_two (Γ := Δ) (scalarAt smoothing.twist X)
-      (scalarAt smoothing.modulus X) i
+    have hTwist : lt i (Syn.shift (succ N)) :: Γ.map Fm.shift ⊢[PRAAx]
+        le (twistedResidue (scalarAt smoothing.twist X) (scalarAt smoothing.modulus X) i) two :=
+      twisted_residue_le_two _ _ _
     have h := Common.mul_le_mul (mul_le_mul_right (Lam wt i Y) hTwist) hLog
     have yRead : Y = pairT (scalarAt smoothing.mesh X) (fact (scalarAt smoothing.horizon X)) := by
       simp only [Y,y,F,X,Syn.shift,subst_pairT,subst_scalarAt,fact,subst_ap2,PTm.subst_zero]
-    rw [decay_component_at false data smoothing i X,inst2_LamB,← yRead]
-    simp only [Bool.false_eq_true,if_false,Syn.shift,PTm.subst_mul,C,subst_ap2,subst_scalarAt,
-      subst_binaryLength,PTm.subst_add,one,two,PTm.subst_succ,PTm.subst_zero]
-    change Δ ⊢[PRAAx] le
+    simp only [f,decay_component_at,inst2_LamB,Bool.false_eq_true,if_false,C,
+      subst_ap2,subst_scalarAt,subst_binaryLength,PTm.subst_add,two,one,
+      PTm.subst_succ,PTm.subst_zero]
+    change lt i (Syn.shift (succ N)) :: Γ.map Fm.shift ⊢[PRAAx] le
       (one*(twistedResidue (scalarAt smoothing.twist X) (scalarAt smoothing.modulus X) i*
-        Lam wt i Y*one*pw (binaryLength i+two) (scalarAt data.order X)))
+        Lam wt i (pairT (scalarAt smoothing.mesh X) (fact (scalarAt smoothing.horizon X)))*one*
+        pw (binaryLength i+two) (scalarAt data.order X)))
       ((two*pw (binaryLength J+two) (scalarAt data.order X))*Lam wt i Y)
+    rw [← yRead]
     exact le_congr (by ipra_ring) (by ipra_ring) h
   exact le_congr (one_mul _) (by ipra_ring)
     (le_trans compared (mul_le_mul_left (two*C) (psi_le hMesh hHorizon)))

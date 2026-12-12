@@ -43,24 +43,22 @@ theorem total_weight_le (J H r : PTm n) (hH : Γ ⊢[PRAAx] le (num 5) H)
   let M := succ J
   let D := weightDenominator J
   let x := pairT J H
-  refine .orE (lt_or_le H M) ?_ ?_
+  ipra_rcases lt_or_le H M as hlt | hle with *
   · let Δ := lt H M :: Γ
     let N := monus M H
-    have split : Δ ⊢[PRAAx] M ≐ H+N := eq_add_of_le (le_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt H M))
-    have head := head_weight_before_le J H H r (le_trans (Common.one_le_succ (num 4)) hH.wk)
-      (le_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt H M)) (le_refl H) hr.wk
+    have split : Δ ⊢[PRAAx] M ≐ H+N := eq_add_of_le (le_of_lt hlt)
+    have head := head_weight_before_le J H H r (by ipra_pos [hH]) (le_of_lt hlt) (le_refl H) hr
     have power : Δ ⊢[PRAAx] unit zero ≐ one := pw_zero two
     have start : Δ ⊢[PRAAx] unit zero*H ≐ H := (congrMul power (.eqRefl H)).eqTrans (one_mul H)
     have offset : Δ ⊢[PRAAx] tailWeight J H (unit zero*H) N ≐ tailWeight J H H N :=
       congrAp2 (sumF (offB weightBody)) (.eqRefl N) (congrPairT start (.eqRefl x))
     have tail : Δ ⊢[PRAAx] le (tailWeight J H H N) (num 5*D) :=
       le_congr ((congrMul power offset).eqTrans (one_mul _)) (.eqRefl _)
-        (dyadic_tail_weight J H zero N hH.wk)
+        (dyadic_tail_weight J H zero N hH)
     exact le_congr (((congrAp2 (sumF weightBody) split (.eqRefl x)).eqTrans (sum_split weightBody H N x)).eqSymm)
       (by ipra_ring) (add_le_add₂ head tail)
-  · have head := head_weight_before_le J H M r (Common.one_le_succ J) (le_refl M) Prf.hyp0 hr.wk
-    exact le_trans head (le_congr (add_zero _) (by ipra_ring)
-      (add_le_add_left ((num 10+two*r)*D) (zero_le (num 5*D))))
+  · have head := head_weight_before_le J H M r (by ipra_pos) (le_refl M) hle hr
+    ipra_le! with [head] using [D]
 
 /-- Every charge is paid by the transition charge and the original dyadic suffix columns. -/
 theorem weighted_charge_le (q J H r : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -86,17 +84,17 @@ theorem weighted_charge_le (q J H r : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     let Row := ap2 (sumF (rowB grid)) (succ (s J)) (pairT j (pairT (s J) (s H)))
     have before : Δ ⊢[PRAAx] lt j (succ (s J)) := Prf.hyp0
     have hq' := (Order.shift_one_le hq).wk (ψ := lt j (succ (s J)))
-    have hH' := (Order.shift_one_le (le_trans (Common.one_le_succ (num 4)) hH)).wk (ψ := lt j (succ (s J)))
+    have hH' := (Order.shift_one_le (by ipra_pos [hH] : Γ ⊢[PRAAx] le one H)).wk (ψ := lt j (succ (s J)))
     have left := (weighted_charge_at (Γ := Δ) chargeBody (s J) (s H) (s q) j).eqTrans
       (congrMul (.eqRefl _) (charge_body_at (s q) j))
     have read := weight_body_at (Γ := Δ) (s J) (s H) j
     have row := oB_at (Γ := Δ) grid j (succ (s J)) (pairT (s J) (s H))
     have pointwise : Δ ⊢[PRAAx] le (W*Cj) (C₀*W+num 32*Row) := by
-      refine .orE (lt_or_le j (s H)) ?_ ?_
-      · have mono := rounded_charge_mono (s q) j (s H) hq'.wk (le_of_lt Prf.hyp0)
-        exact le_trans (le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_left W mono)) (le_add_right _ _)
-      · have grow := charge_by_level (s q) (s H) j hq'.wk hH'.wk Prf.hyp0
-        have mass := row_covers (Γ := le (s H) j :: Δ) (s J) (s H) j hH'.wk (Common.le_of_lt_succ before.wk)
+      ipra_rcases lt_or_le j (s H) as hlt | hge with *
+      · exact le_trans (le_congr (.eqRefl _) (mul_comm _ _)
+          (mul_le_mul_left W (rounded_charge_mono (s q) j (s H) hq' (le_of_lt hlt)))) (le_add_right _ _)
+      · have grow := charge_by_level (s q) (s H) j hq' hH' hge
+        have mass := row_covers (Γ := le (s H) j :: Δ) (s J) (s H) j hH' (Common.le_of_lt_succ before)
         exact le_trans (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left W grow))
           (add_le_add_left (C₀*W) (mul_le_mul_left (num 32) mass))
     have out := le_congr ((congrMul (.eqRefl one) left).eqTrans (one_mul _)).eqSymm
@@ -110,16 +108,14 @@ private theorem report_clock_eight (n₀ : PTm n) (hn : Γ ⊢[PRAAx] le (num 10
     Γ ⊢[PRAAx] le (num 8) (reportLT n₀) := by
   let T := reportLT n₀
   let X := two*n₀
-  have input : Γ ⊢[PRAAx] le (num 200) X := le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left two hn)
-  have hX : Γ ⊢[PRAAx] le (num 100) X := le_trans (le_of_eq_add (d := num 100) (by ipra_ring)) input
+  have input : Γ ⊢[PRAAx] le (num 200) X := by ipra_le! with [hn] using [X]
+  have hX : Γ ⊢[PRAAx] le (num 100) X := by ipra_le! with [input] using [X]
   have lower : Γ ⊢[PRAAx] le (num 200) (unit T) :=
     le_trans input (report_dyadic_guards n₀ X hX (le_refl X)).andE₂.andE₁
   refine .orE (lt_or_le T (num 8)) ?_ Prf.hyp0
   have hi : lt T (num 8) :: Γ ⊢[PRAAx] le (unit T) (num 128) :=
-    le_congr (.eqRefl _) (pw_numeral 2 7) (pw_le_pw_exp Common.one_le_two (Common.le_of_lt_succ Prf.hyp0))
-  have bad : lt T (num 8) :: Γ ⊢[PRAAx] lt (num 128) (num 200) :=
-    le_of_eq_add (d := num 71) (by ipra_ring)
-  exact le_lt_absurd _ (le_trans lower.wk hi) bad
+    le_congr (.eqRefl _) (pw_numeral 2 7) (pw_le_pw_exp (by ipra_pos) (Common.le_of_lt_succ Prf.hyp0))
+  exact le_lt_absurd _ (le_trans lower.wk hi) (by ipra_le! : lt T (num 8) :: Γ ⊢[PRAAx] lt (num 128) (num 200))
 
 /-- The exact weighted charge satisfies the harmonic premise for the native constant 323. -/
 theorem harmonic_budget_at_report_clock (q n₀ y J : PTm n)
@@ -132,31 +128,15 @@ theorem harmonic_budget_at_report_clock (q n₀ y J : PTm n)
   let D := weightDenominator J
   let r := succ (quo T two)
   have clock := report_head_clock n₀ y hy hyn
-  have cap := weighted_charge_le q J H r hq (le_trans
-    (le_of_eq_add (d := num 5) (by ipra_ring)) (report_width_squared y hy).andE₁) clock.andE₁
-  have factor : Γ ⊢[PRAAx] le (num 15+two*r) (num 17+T) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left (num 15) clock.andE₂)
+  have cap := weighted_charge_le q J H r hq
+    (by ipra_le! with [(report_width_squared y hy).andE₁] using [H]) clock.andE₁
+  have factor : Γ ⊢[PRAAx] le (num 15+two*r) (num 17+T) := by ipra_le! with [clock.andE₂] using [r, T]
   have charge := transition_charge_at_report_clock q n₀ y hn hy hyn hq hqn
   have whole : Γ ⊢[PRAAx] le (weightedChargeMass chargeBody J H q) (D*((num 17+T)*(num 48*T+two)+num 320)) :=
     le_trans cap (mul_le_mul_left D (add_le_add_right (num 320) (Common.mul_le_mul factor charge)))
-  let t := monus T (num 8)
-  have expand : Γ ⊢[PRAAx] T ≐ num 8+t := eq_add_of_le (report_clock_eight n₀ hn)
   have arithmetic : Γ ⊢[PRAAx] le (num 352*((num 17+T)*(num 48*T+two)+num 320))
       (num 3649*chargeDenominator*(T*T)) := by
-    let v := num 8+t
-    let gap := num 227136+num 375872*t+num 41488*(t*t)
-    refine le_of_eq_add (d := gap) ?_
-    have L : Γ ⊢[PRAAx] num 3649*chargeDenominator*(T*T) ≐ num 3649*chargeDenominator*(v*v) :=
-      congrMul (.eqRefl _) (congrMul expand expand)
-    have R : Γ ⊢[PRAAx] num 352*((num 17+T)*(num 48*T+two)+num 320)+gap ≐
-        num 352*((num 17+v)*(num 48*v+two)+num 320)+gap :=
-      congrAdd (congrMul (.eqRefl _) (congrAdd (congrMul (congrAdd (.eqRefl _) expand)
-        (congrAdd (congrMul (.eqRefl _) expand) (.eqRefl _))) (.eqRefl _))) (.eqRefl _)
-    have middle : Γ ⊢[PRAAx] num 3649*chargeDenominator*(v*v) ≐
-        num 352*((num 17+v)*(num 48*v+two)+num 320)+gap := by
-      dsimp only [v,gap,chargeDenominator]
-      ipra_ring
-    exact L.eqTrans (middle.eqTrans R.eqSymm)
+    ipra_le! with [report_clock_eight n₀ hn] using [T, chargeDenominator]
   exact le_trans (mul_le_mul_left (num 352) whole)
     (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left D arithmetic))
 

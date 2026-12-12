@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalCanonicalCostBound
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RetainedAxisReportPrecision (size size_lower)
-open PrincipalReportCostBound (Fits base product sum raise digit dyadic power)
+open PrincipalReportCostBound (Fits base product sum raise digit power)
 open QuarticTaylorCoefficientProgram (anchor)
 open PrincipalNonzeroOrdinateUpper (compactCap box ambient)
 open GaussianCoefficientNameBounds (unit)
@@ -41,39 +41,28 @@ private theorem inputs (q J J' H : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let Y := pw W two
   let U := size q J
   let V := commonBase q J
-  have q2 : Γ ⊢[PRAAx] le two (succ q) := by ipra_le sl hq
+  have q2 : Γ ⊢[PRAAx] le two (succ q) := by ipra_le! with [hq]
   have lower : Γ ⊢[PRAAx] le (num 1024*Y) U :=
     le_congr (by ipra_ring) (by dsimp only [U,size,majorantT,W,Y]; ipra_ring)
       (mul_le_mul_right Y (mul_le_mul_left (num 512) q2))
-  have hu : Γ ⊢[PRAAx] le U V := by dsimp only [V,commonBase,U]; ipra_le 31*sl (zero_le (size q J))
-  have wpos : Γ ⊢[PRAAx] le one W := by dsimp only [W]; ipra_le sl (zero_le J) + 15*sl (zero_le one)
-  have wy : Γ ⊢[PRAAx] le W Y := le_congr (pw_one W) (.eqRefl _) (pw_le_pw_exp wpos Common.one_le_two)
-  have wU : Γ ⊢[PRAAx] le W U :=
-    le_trans wy (le_trans (le_congr (one_mul Y) (.eqRefl _) (mul_le_mul_right Y (Common.one_le_succ (num 1023)))) lower)
-  have hV := le_trans wpos (le_trans wU hu)
+  have hu : Γ ⊢[PRAAx] le U V := by ipra_le! using [V, commonBase, U]
+  have wpos : Γ ⊢[PRAAx] le one W := by ipra_pos using [W]
+  have wy : Γ ⊢[PRAAx] le W Y := le_congr (pw_one W) (.eqRefl _) (pw_le_pw_exp wpos (by ipra_pos))
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_le! with [wpos, wy, lower, hu] using [W, Y, U, V]
   have qV : Γ ⊢[PRAAx] le q V := by
-    have a := RetainedAxisReportPrecision.anchor_bounds (Γ := Γ) q J hq
-    have qA : Γ ⊢[PRAAx] le q (q*anchor J) := le_congr (Common.mul_one_right q) (.eqRefl _) (mul_le_mul_left q (QuarticTaylorBudgets.anchor_positive J))
-    have aU := le_trans qA (le_trans (mul_le_mul_right (anchor J) (le_succ_self q)) a.andE₂)
-    exact le_trans aU (by dsimp only [U,V,commonBase]; ipra_le 30*sl (zero_le (size q J)))
-  have chart : Γ ⊢[PRAAx] le (J'+num 12) (num 3*W) := by dsimp only [W]; ipra_le sl hJ + sl (zero_le J) + 12*sl (zero_le one)
+    ipra_le! with [mul_le_mul_left q (QuarticTaylorBudgets.anchor_positive J),
+      (RetainedAxisReportPrecision.anchor_bounds (Γ := Γ) q J hq).andE₂] using [V, commonBase]
+  have chart : Γ ⊢[PRAAx] le (J'+num 12) (num 3*W) := by ipra_le! with [hJ] using [W]
   have sq := (pw_mul_bases (Γ := Γ) (num 3) W two).eqTrans (congrMul (pw_numeral 3 2) (.eqRefl _))
   have hA : Γ ⊢[PRAAx] le (anchor J') (num 9*U) := by
     have l := mul_le_mul_left (pw two (num 10)) (le_congr (.eqRefl _) sq (pw_le_pw two chart))
     have e := congrMul (pw_numeral (Γ := Γ) 2 10) (.eqRefl (num 9*Y))
     exact le_trans (le_congr (.eqRefl _) (e.eqTrans (by ipra_ring)) l) (mul_le_mul_left (num 9) lower)
   have inputC : Γ ⊢[PRAAx] le (monus (anchor J') one+anchor J') V := by
-    change Γ ⊢[PRAAx] le _ (num 32*U)
-    ipra_le sl (Common.monus_le_self (anchor J') one) + 2*sl hA + 14*sl (zero_le U)
-  have inputB : Γ ⊢[PRAAx] le (box H) (num 22*W) := by
-    dsimp only [box,W]
-    ipra_le sl hH + 20*sl (zero_le J) + 324*sl (zero_le one)
-  have inputR : Γ ⊢[PRAAx] le (ambient H) (num 22*W) := by
-    dsimp only [ambient,box,W]
-    ipra_le 11*sl hH + 48*sl (zero_le one)
-  have charge : Γ ⊢[PRAAx] le (num 22*W) V :=
-    le_trans (mul_le_mul_left (num 22) wy) (le_trans
-      (mul_le_mul_right Y (le_of_eq_add (d := num 1002) (by ipra_ring))) (le_trans lower hu))
+    ipra_le! with [Common.monus_le_self (Γ := Γ) (anchor J') one, hA] using [V, commonBase, U]
+  have inputB : Γ ⊢[PRAAx] le (box H) (num 22*W) := by ipra_le! with [hH] using [box, W]
+  have inputR : Γ ⊢[PRAAx] le (ambient H) (num 22*W) := by ipra_le! with [hH] using [ambient, box, W]
+  have charge : Γ ⊢[PRAAx] le (num 22*W) V := by ipra_le! with [wy, lower, hu] using [W, Y, U, V]
   exact ⟨hV,qV,le_trans inputR charge,inputC,le_trans inputB charge,
     le_trans (le_add_left (anchor J') (monus (anchor J') one)) inputC⟩
 
@@ -103,8 +92,7 @@ theorem original_budget (q y N x : PTm n)
   have pay := binary_length_le_of_unit _ _ (le_trans h (le_congr (.eqRefl _) e
     (mul_le_mul_left (unit (num 525)) (pw_le_pw (num 67) scaled))))
   have floor : Γ ⊢[PRAAx] le (num 61) v := binary_length_ge_of_unit _ _ (size_lower q y)
-  have total : Γ ⊢[PRAAx] le ((num 860+num 67*v)+num 539) (num 90*v) := by
-    ipra_le 23*sl floor + 4*sl (zero_le one)
+  have total : Γ ⊢[PRAAx] le ((num 860+num 67*v)+num 539) (num 90*v) := by ipra_le! with [floor]
   exact le_trans (add_le_add_right (num 539) pay) (le_trans total
     (precision_exponent_lower q J (reportLT N) (QuarticTaylorBudgets.strictBinaryLength_positive _)))
 
@@ -153,9 +141,9 @@ theorem retained_bounds (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let V := commonBase q J
   let U := size q J
   let L := RetainedEulerCenterReadback.lipschitz q J
-  have cover : Γ ⊢[PRAAx] le (two*H) (two*(J+num 12)) := le_of_eq_add (d := num 8) (by dsimp only [H]; ipra_ring)
+  have cover : Γ ⊢[PRAAx] le (two*H) (two*(J+num 12)) := by ipra_le! using [H]
   have i := inputs q J (two*H) (two*H) hq cover cover
-  have grow : Γ ⊢[PRAAx] le U V := by dsimp only [V,U,commonBase]; ipra_le 31*sl (zero_le (size q J))
+  have grow : Γ ⊢[PRAAx] le U V := by ipra_le! using [V, U, commonBase]
   have lip : Fits Γ V L 37 5 :=
     le_trans (RetainedAxisReportPrecision.report_caps q J hq).andE₁
       (mul_le_mul_left (unit (num 37)) (pw_le_pw (num 5) grow))
@@ -189,8 +177,7 @@ theorem principal_shift_bound (q J H R L : PTm n) (hq : Γ ⊢[PRAAx] le one q) 
   intro F hH hr hl
   have cover := mul_le_mul_left two hH
   let V := commonBase q J
-  have mid : Γ ⊢[PRAAx] le J (two*(J+num 12)) := by ipra_le sl (zero_le J) + 24*sl (zero_le one)
-  have i := inputs q J J (two*H) hq mid cover
+  have i := inputs q J J (two*H) hq (by ipra_le!) cover
   have k := digit (Γ := Γ) V
   have f := PrincipalReportCostBound.variation q J V i.positive i.modulus i.anchor
   have r := le_trans hr (product (product (k 16 4 (by decide)) (base i.modulus)) (sum i.positive (k 1 0 (by decide)) f))
@@ -202,8 +189,7 @@ theorem principal_shift_bound (q J H R L : PTm n) (hq : Γ ⊢[PRAAx] le one q) 
 
 theorem variation_bound (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Fits Γ (commonBase q J) (PrincipalRightUniformDerivative.valueCap q J) 31 6 := by
-  have mid : Γ ⊢[PRAAx] le J (two*(J+num 12)) := by ipra_le sl (zero_le J) + 24*sl (zero_le one)
-  have i := inputs q J J zero hq mid (zero_le _)
+  have i := inputs q J J zero hq (by ipra_le!) (zero_le _)
   exact PrincipalReportCostBound.variation q J _ i.positive i.modulus i.anchor
 
 /-- The literal principal prescribed-stage comparison and compact
@@ -220,8 +206,7 @@ theorem principal_prescribed (q y N H R L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   intro J F hH hr hl
   let V := commonBase q J
   let X := PrincipalPrescribedCofinalComparison.cost q J*shiftFor q (two*H) H R L
-  have mid : Γ ⊢[PRAAx] le J (two*(J+num 12)) := by ipra_le sl (zero_le J) + 24*sl (zero_le one)
-  have i := inputs q J J zero hq mid (zero_le _)
+  have i := inputs q J J zero hq (by ipra_le!) (zero_le _)
   have w := principal_shift_bound q J H R L hq hH hr hl
   have cost := PrincipalReportCostBound.prescribed q J V i.positive i.modulus i.anchor i.coefficient
   have pay := original_budget q y N X (raise i.positive (by decide) (by decide) (product cost w))

@@ -21,7 +21,7 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
 open GaussianRationalPowerExpansion (termBody term_body_at)
-open GaussianBalancedRadiusSyntax (coefficient unit unit_positive subst_unit)
+open GaussianBalancedRadiusSyntax (coefficient unit subst_unit)
 open GaussianInitialCoefficientBound (coefficient_bound)
 open GaussianRationalCoefficientRecursion (inversePoint)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
@@ -112,11 +112,12 @@ theorem exact_kernel_transfer (a T d z C J p : PTm n)
   let A := boundaryCap C J
   let V := unit p
   let t := RetainedHorizontalLogDerivativePolynomial.orbitBody
-  have hN : Γ ⊢[PRAAx] le one N := unit_positive _
-  have hV : Γ ⊢[PRAAx] le one V := unit_positive _
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos
   have rows : Γ ⊢[PRAAx] termsDistance orbitBody t N X X A V := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+    ipra_enter [hi] with [len := hC, z' := hz, d' := hd] using
+      [N, subst_sampleCount, LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
+       subst_bounded, PTm.subst_num, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     let a' := Syn.shift a
     let T' := Syn.shift T
     let D := Syn.shift d
@@ -130,40 +131,27 @@ theorem exact_kernel_transfer (a T d z C J p : PTm n)
     let w := projection (evaluate R ξ)
     let F := kernel ξ Z
     let K := partialKernel ξ Z (succ D)
-    have hi : Δ ⊢[PRAAx] lt i (sampleCount a') := by
-      simpa only [Δ, i, a', N, Syn.shift, subst_sampleCount] using
-        (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
+    let Δ := lt i (sampleCount a') :: Γ.map Fm.shift
     have circle := (orbit_entry_unit (rotation a' T') (sampleCount a') i hi (rotation_unit a' T')).andE₂
-    have len : Δ ⊢[PRAAx] length R ≐ succ J' := by
-      simpa only [R, J', Fm.shift, Syn.shift, Fm.subst_eq, LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
-        ConciseIPRA.PTm.subst_succ] using hC.shift.wk
-    have z' : Δ ⊢[PRAAx] bounded Z (num 19) (num 20) := by
-      simpa only [Z, Fm.shift, Syn.shift, subst_bounded, PTm.subst_num,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hz.shift.wk
-    have d' : Δ ⊢[PRAAx] succ D ≐ order P := by
-      simpa only [D, P, Fm.shift, Syn.shift, Fm.subst_eq, order, PTm.subst_add, PTm.subst_mul, PTm.subst_num,
-        ConciseIPRA.PTm.subst_succ] using hd.shift.wk
+    have d'' : Δ ⊢[PRAAx] succ D ≐ order P := by
+      simpa only [Δ, i, a', D, P, order, Syn.shift, PTm.subst_mul, PTm.subst_add, PTm.subst_num] using d'
     have read : Δ ⊢[PRAAx] K ≐ partialKernel ξ Z (order P) := by
       ipra_congr (partialKernel (var 0) (var 1) (var 2) : PTm 3)
-        with [.eqRefl ξ, .eqRefl Z, d'] using [subst_partialKernel]
+        with [.eqRefl ξ, .eqRefl Z, d''] using [subst_partialKernel]
+    have hP : Δ ⊢[PRAAx] le one (unit P) := by ipra_pos
     have hp := paid_kernel_error ξ Z P circle z'
-    have dist := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (unit_positive P)
+    have dist := GaussianRationalDistanceOrder.distance_symmetric _ _ _ (unit P) hP
       (distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) hp)
-    have error := distance_mul_left_one (unit_positive P) (projection_bound R J' ξ len circle) dist
-    have lhs : Δ ⊢[PRAAx] inst2 orbitBody i (data Q D Z R J') ≐ qmul w F :=
-      (orbit_at Q D Z R J' i).eqTrans (GaussianRationalPowerAlgebra.qmul_commutative F w)
-    have rhs : Δ ⊢[PRAAx] inst2 t i (data Q D Z R J') ≐ qmul w K :=
-      (RetainedHorizontalLogDerivativePolynomial.orbit_at Q D Z R J' i).eqTrans
-        (GaussianRationalPowerAlgebra.qmul_commutative K w)
-    have paid : Δ ⊢[PRAAx] distanceBounded (inst2 orbitBody i (data Q D Z R J')) (inst2 t i (data Q D Z R J'))
-        (boundaryCap R J') (unit P) :=
+    have error := distance_mul_left_one hP (projection_bound R J' ξ len circle) dist
+    have lhs := (orbit_at (Γ := Δ) Q D Z R J' i).eqTrans (GaussianRationalPowerAlgebra.qmul_commutative F w)
+    have rhs := (RetainedHorizontalLogDerivativePolynomial.orbit_at (Γ := Δ) Q D Z R J' i).eqTrans
+      (GaussianRationalPowerAlgebra.qmul_commutative K w)
+    simpa only [Δ, a', T', D, Z, R, J', P, i, Q, S, X, A, V, Syn.shift, subst_data,
+      subst_samples, subst_boundaryCap, subst_unit] using
       distance_congr lhs.eqSymm rhs.eqSymm (Common.mul_one_right _) (.eqRefl _) error
-    simpa only [Δ, a', T', D, Z, R, J', P, i, Q, S, N, X, A, V, Syn.shift, subst_data,
-      subst_samples, subst_boundaryCap, subst_unit] using paid
   have total := sum_distance orbitBody t N X X A V hV rows
   have mean := distance_mul_left hN hV (GaussianRationalDivisionByNatural.inverse_bound N hN) total
-  exact distance_radius_mono _ _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ hN hV) hV
-    (le_congr (by ipra_ring) (by ipra_ring) (le_refl ((N*A)*V))) mean
+  exact distance_radius_mono _ _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ hN hV) hV (by ipra_le!) mean
 
 def kernelPrecision (C J k : PTm n) : PTm n := (succ k+binaryLength (boundaryCap C J))+J
 def kernelDegree (C J k : PTm n) : PTm n := pred (order (kernelPrecision C J k))
@@ -187,28 +175,20 @@ theorem paid_exact_mean (C J z k : PTm n)
   let T := RetainedHorizontalLogDerivativeMonomial.precision D J (coefficientCap C J)
     (RetainedHorizontalLogDerivativePolynomial.reserve J v)
   let B := boundaryCap C J
-  have hP : Γ ⊢[PRAAx] le one (order p) :=
-    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ (num 13))
-      (le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) p))
+  have hP : Γ ⊢[PRAAx] le one (order p) := by ipra_pos using [order]
   have hd : Γ ⊢[PRAAx] succ D ≐ order p := (Common.pos_of_one_le hP).eqSymm
-  have hD : Γ ⊢[PRAAx] le J (succ D) := le_congr (.eqRefl _) hd.eqSymm
-    (le_trans (le_add_left J (v+binaryLength B))
-      (le_trans (le_add_right p (num 12))
-        (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (p+num 12) (Common.one_le_succ (num 13))))))
-  have h20 : Γ ⊢[PRAAx] le one (num 20 : PTm n) := Common.one_le_succ (num 19)
+  have hD : Γ ⊢[PRAAx] le J (succ D) := by ipra_le! with [hd] using [order, p, kernelPrecision, v]
   have zOne : Γ ⊢[PRAAx] bounded z one one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h20 (le_refl one)
-      (le_of_eq_add (d := one) (by ipra_ring)) hz
+    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!) hz
   have pay : Γ ⊢[PRAAx] le (B*unit v) (unit p) :=
     le_trans (le_congr (mul_comm (unit v) B) (pw_add two v (binaryLength B)).eqSymm
       (mul_le_mul_left (unit v) (binary_length_correct (Γ := Γ) B).andE₁))
-      (pw_le_pw_exp Common.one_le_two (le_add_right _ J))
-  have first := distance_radius_mono _ _ _ _ _ _ (unit_positive p) (unit_positive v)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm pay) (exact_kernel_transfer a T D z C J p hC hz hd)
+      (pw_le_pw_exp (by ipra_pos) (le_add_right _ J))
+  have first := distance_radius_mono _ _ B (unit p) one (unit v) (by ipra_pos) (by ipra_pos)
+    (by ipra_le! with [pay]) (exact_kernel_transfer a T D z C J p hC hz hd)
   have second := paid_polynomial_mean D z C J v hC zOne hD
-  have both := distance_triangle_same _ _ _ one one (unit v) (unit_positive v) first second
-  have half := pw_succ (Γ := Γ) two k
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive v) (unit_positive k)
-    (le_congr (by ipra_ring) (one_mul _).eqSymm (le_congr (.eqRefl _) half.eqSymm (le_refl (unit k*two)))) both
+  have both := distance_triangle_same _ _ _ one one (unit v) (by ipra_pos) first second
+  exact distance_radius_mono _ _ (one+one) (unit v) one (unit k) (by ipra_pos) (by ipra_pos)
+    (by ipra_le! with [pw_succ (Γ := Γ) two k] using [v, unit]) both
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalLogDerivativeReproduction

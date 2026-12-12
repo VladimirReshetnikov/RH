@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalPoleCollar (polePoint stored_pole_lower)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianBalancedRadiusSyntax (coefficient)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (evaluate)
@@ -69,19 +69,9 @@ theorem derivatives_at_stages (s q J k l : PTm n)
   have hwork : Γ ⊢[PRAAx] num 4*D*unit (succ s) ≐ U :=
     (congrMul (.eqRefl _) twice).eqTrans ((by ipra_ring : Γ ⊢[PRAAx]
       num 4*D*(unit s*two) ≐ D*unit s*num 8).eqTrans exponent)
-  have first : Γ ⊢[PRAAx] le (num 4*D*D*unit (succ s)) (U*D) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right D (le_congr hwork.eqSymm (.eqRefl _) (le_refl U)))
-  have last : Γ ⊢[PRAAx] le ((M+M)*U*unit (succ s)) (U*D) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left U hmesh)
   have paid : Γ ⊢[PRAAx] le ((num 4*D*D+(M+M)*U)*unit s) (U*D) := by
-    apply Common.mul_cancel_le Common.one_le_two
-    have e : Γ ⊢[PRAAx] (two*((num 4*D*D+(M+M)*U)*unit s)) ≐
-        num 4*D*D*unit (succ s)+(M+M)*U*unit (succ s) :=
-      (by ipra_ring : Γ ⊢[PRAAx] (two*((num 4*D*D+(M+M)*U)*unit s)) ≐
-        (num 4*D*D+(M+M)*U)*(unit s*two)).eqTrans
-        ((congrMul (.eqRefl _) twice.eqSymm).eqTrans (by ipra_ring))
-    exact le_congr e.eqSymm (by ipra_ring) (Common.add_le_add first last)
-  exact PrimeRemainderPrincipalCenterCofinality.derivatives_at_precision s v q J k l D hq (unit_positive E) hk hl paid
+    ipra_le! with [hwork, hmesh, twice] using [M, D, U]
+  exact PrimeRemainderPrincipalCenterCofinality.derivatives_at_precision s v q J k l D hq (by ipra_pos) hk hl paid
 
 def reportLength (r : PTm n) : PTm n := unit (r+num 3)
 
@@ -100,25 +90,18 @@ theorem report_stage_late (q J r : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let A := majorantBits q J
   have hb : Γ ⊢[PRAAx] le r b := by
     apply (lt_or_le b r).orE ?_ Prf.hyp0
-    have double : (lt b r :: Γ) ⊢[PRAAx] unit (succ r) ≐ unit r*two := pw_succ two r
-    have h₁ : (lt b r :: Γ) ⊢[PRAAx] le (succ (unit r)) (unit (succ r)) :=
-      le_congr (succ_eq_add_one _).eqSymm (double.eqTrans (by ipra_ring)).eqSymm
-        (add_le_add_left (unit r) (unit_positive r))
-    have h₂ : (lt b r :: Γ) ⊢[PRAAx] le (unit (succ r)) X :=
-      le_trans (unit_monotone (le_of_eq_add (d := two) (by ipra_ring)))
-        (le_congr (one_mul L) (.eqRefl _) (mul_le_mul_right L (Common.one_le_succ (num 127))))
-    have h₃ : (lt b r :: Γ) ⊢[PRAAx] le X (unit r) :=
+    have h₁ : lt b r :: Γ ⊢[PRAAx] le (succ (unit r)) (unit (succ r)) :=
+      le_congr (.eqRefl _) (pw_succ two r).eqSymm
+        (by ipra_le! with [(by ipra_pos : lt b r :: Γ ⊢[PRAAx] le one (unit r))] using [unit])
+    have h₂ : lt b r :: Γ ⊢[PRAAx] le (unit (succ r)) X :=
+      le_trans (unit_monotone (by ipra_le! : lt b r :: Γ ⊢[PRAAx] le (succ r) (r+num 3)))
+        (by ipra_le! using [X, L, reportLength])
+    have h₃ : lt b r :: Γ ⊢[PRAAx] le X (unit r) :=
       le_trans (binary_length_correct X).andE₁ (unit_monotone (le_of_lt Prf.hyp0))
     exact not_succ_le_self (unit r) _ (le_trans h₁ (le_trans h₂ h₃))
-  have hA : Γ ⊢[PRAAx] le one A :=
-    le_trans (Common.one_le_succ (num 17)) (majorant_caps q J hq).andE₁
-  have grow : Γ ⊢[PRAAx] le b (A*(num 13+num 11*b)+num 4) :=
-    le_trans (le_congr (one_mul b) (.eqRefl _) (mul_le_mul_right b (Common.one_le_succ (num 10))))
-      (le_trans (le_add_left _ _) (le_trans
-        (le_congr (one_mul (num 13+num 11*b)) (.eqRefl _) (mul_le_mul_right (num 13+num 11*b) hA))
-        (le_add_right _ _)))
-  have hstage : Γ ⊢[PRAAx] le one (prescribedStage q J L) :=
-    le_trans Common.one_le_two (le_add_right two _)
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos [(majorant_caps q J hq).andE₁] using [A]
+  have grow : Γ ⊢[PRAAx] le b (A*(num 13+num 11*b)+num 4) := by ipra_le! with [hA] using [A, b]
+  have hstage : Γ ⊢[PRAAx] le one (prescribedStage q J L) := by ipra_pos using [prescribedStage]
   exact le_congr (.eqRefl _) ((prescribed_stage_eq q J L).eqSymm.eqTrans
     (Common.pos_of_one_le hstage)) (le_trans hb grow)
 
@@ -165,19 +148,17 @@ theorem logarithmic_derivatives_at_precision (s q J r t : PTm n)
   let W := quotientClock s q J
   have hk : Γ ⊢[PRAAx] le W k := le_trans hr (report_stage_late q J r hq)
   have hl : Γ ⊢[PRAAx] le W l := le_trans ht (report_stage_late q J t hq)
-  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hq
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [hq] using [B]
   have floor (u : PTm n) : Γ ⊢[PRAAx] lower (centerValue q J (reportStage q J u)) one B :=
-    lower_weaken _ one B (num 3) B hB hB
-      (mul_le_mul_right B (Common.one_le_succ (num 2)))
+    lower_weaken _ one B (num 3) B hB hB (by ipra_le!)
       (stored_pole_lower q J (reportLength u) hq (report_length_large u))
   have hz := (center_admitted (Γ := Γ) J).andE₂
-  have hU := unit_positive (Γ := Γ) v
+  have hU : Γ ⊢[PRAAx] le one (unit v) := by ipra_pos
   have same (u : PTm n) : Γ ⊢[PRAAx] principalValue q J u (polePoint J) ≐ centerValue q J u :=
     evaluate_congr (scheduled_table_at q J u) (.eqRefl _)
   have query (u : PTm n) (hu : Γ ⊢[PRAAx] le W u) :=
     later_at_query q J v one one zero zero one u hq (le_refl _) (le_refl _)
-      (le_congr (one_mul one) (.eqRefl _) (mul_le_mul_right one (Common.one_le_succ (num 31))))
-      hz (le_trans (le_add_left _ _) hu)
+      (by ipra_le!) hz (le_trans (le_add_left _ _) hu)
   have dv : Γ ⊢[PRAAx] distanceBounded (centerValue q J k) (centerValue q J l) two (unit v) :=
     distance_congr (same k) (same l) (by ipra_ring) (.eqRefl _)
       (distance_triangle_same _ _ _ _ _ _ hU (query k hk) (distance_symmetric _ _ _ _ hU (query l hl)))
@@ -185,8 +166,7 @@ theorem logarithmic_derivatives_at_precision (s q J r t : PTm n)
   have hnear : Γ ⊢[PRAAx] bounded (polePoint J) (innerNumerator J) (num 8) :=
     bound_congr (pole_point_eq_vertex J).eqSymm (.eqRefl _) (.eqRefl _)
       (centered_vertex_three_eighths_gap J one zero one zero (le_refl _)
-        (le_congr (.eqRefl _) (Common.mul_one_right two).eqSymm Common.one_le_two)
-        (le_of_eq_add (d := num 3) (by ipra_ring)) (zero_le _) (zero_le _))
+        (by ipra_le!) (by ipra_le!) (zero_le _) (zero_le _))
   have hm : Γ ⊢[PRAAx] bounded (derivativeAtOne q J l) M one :=
     bound_congr (derivative_readback q J l).eqSymm (.eqRefl _) (.eqRefl _)
       (scheduled_derivative_bounded q J l (polePoint J) hq hnear)
@@ -195,7 +175,7 @@ theorem logarithmic_derivatives_at_precision (s q J r t : PTm n)
   have payment : Γ ⊢[PRAAx] le (C*unit s) (one*unit v) :=
     le_congr (mul_comm _ _) ((pw_add two s (binaryLength C)).eqSymm.eqTrans (one_mul _).eqSymm)
       (mul_le_mul_left (unit s) (binary_length_correct C).andE₁)
-  exact distance_radius_mono _ _ C (unit v) one (unit s) hU (unit_positive s) payment
+  exact distance_radius_mono _ _ C (unit v) one (unit s) hU (by ipra_pos) payment
     (distance_congr (.eqRefl _) (.eqRefl _) (congrAdd (one_mul B) (.eqRefl _)) (.eqRefl _) ratios)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPrincipalLogDerivative

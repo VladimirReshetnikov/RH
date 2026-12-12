@@ -54,12 +54,11 @@ private theorem side_weight_at (p k y h J H R N a b A j : PTm n) (top : Bool)
   intro Q F S L U C D
   let t := quo (reportIndex F j U top) Q
   have bound : Γ ⊢[PRAAx] bounded (entry (weightRows p y h S L U) j) (C*weightNumerator J H t) (S*D) := by
-    refine .orE (lt_or_le t H) ?_ ?_
-    · exact (actual_left_low_bin_weight p k y h J H R N a b A j top hy.wk hh.wk hA.wk hN.wk ha.wk hb.wk hj.wk
-        side.wk .hyp0 hsmall.wk hH.wk hscale.wk hp.wk clock.wk).andE₂
-    · have high : le H t :: Γ ⊢[PRAAx] le one t ⋏ le H t := .andI (le_trans hHpos.wk .hyp0) .hyp0
-      exact (actual_left_high_bin_weight p k y h J H R N a b A j top hy.wk hh.wk hA.wk hN.wk ha.wk hb.wk hj.wk
-        side.wk high hsmall.wk hscale.wk hp.wk).andE₂
+    ipra_rcases lt_or_le t H as hlt | hge with *
+    · exact (actual_left_low_bin_weight p k y h J H R N a b A j top hy hh hA hN ha hb hj
+        side hlt hsmall hH hscale hp clock).andE₂
+    · exact (actual_left_high_bin_weight p k y h J H R N a b A j top hy hh hA hN ha hb hj
+        side (.andI (le_trans hHpos hge) hge) hsmall hscale hp).andE₂
   have read : Γ ⊢[PRAAx] assignedBinWeight J H R F U j ≐ weightNumerator J H t := by
     cases top
     · exact sel_one select
@@ -83,18 +82,13 @@ private theorem signed_weight_at (p k y h J H R N a b A j : PTm n)
     let D := unit k*weightDenominator J
     Γ ⊢[PRAAx] bounded (entry (weightRows p y h S L U) j) (C*assignedBinWeight J H R F U j) (S*D) := by
   intro Q F S L U C D
-  refine .orE (lt_or_le j U) ?_ ?_
-  · let Δ := lt j U :: Γ
-    have below : Δ ⊢[PRAAx] lt j U := .hyp0
-    exact side_weight_at p k y h J H R N a b A j false hy.wk hh.wk hA.wk hN.wk ha.wk hb.wk hj.wk
-      (le_of_lt below) ((lt_bit_one_iff _ _).iffMpr below) hsmall.wk hH.wk hHpos.wk hscale.wk hp.wk clock.wk
-  · let Δ := le U j :: Γ
-    have above : Δ ⊢[PRAAx] le U j := .hyp0
-    have zeroBit : Δ ⊢[PRAAx] ltBit j U ≐ zero := by
-      refine .orE (lt_bit_cases j U) .hyp0 ?_
-      exact .botE _ (le_lt_absurd _ above.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0))
-    exact side_weight_at p k y h J H R N a b A j true hy.wk hh.wk hA.wk hN.wk ha.wk hb.wk hj.wk
-      above zeroBit hsmall.wk hH.wk hHpos.wk hscale.wk hp.wk clock.wk
+  ipra_rcases lt_or_le j U as below | above with *
+  · exact side_weight_at p k y h J H R N a b A j false hy hh hA hN ha hb hj
+      (le_of_lt below) ((lt_bit_one_iff _ _).iffMpr below) hsmall hH hHpos hscale hp clock
+  · have zeroBit : le U j :: Γ ⊢[PRAAx] ltBit j U ≐ zero :=
+      .orE (lt_bit_cases j U) .hyp0 (.botE _ (le_lt_absurd _ above.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0)))
+    exact side_weight_at p k y h J H R N a b A j true hy hh hA hN ha hb hj
+      above zeroBit hsmall hH hHpos hscale hp clock
 
 /-- Every literal stored weight has the assigned signed bin weight and
 the same computed three-eighths amplitude and mesh denominator. -/
@@ -115,31 +109,13 @@ theorem actual_left_signed_weight_bounds (p k y h J H R N a b A : PTm n)
     let T := weightRows p y h S L U
     Γ ⊢[PRAAx] signedWeightBounds J H R F U T C (S*D) := by
   intro Q F S L U C D T
-  refine .allI (.impI ?_)
-  let sh (x : PTm n) := Syn.shift x
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (sh (two*U)) :: Γ.map Fm.shift
-  let Q' := reportHeightDivisions (sh R)
-  let U' := sh A*heightNumerator (sh J) (sh N) Q' (sh b)
-  have live : Δ ⊢[PRAAx] lt j (two*U') := by
-    simpa only [Δ,sh,Syn.shift,U,U',Q,Q',PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero,
-      subst_heightNumerator,subst_reportHeightDivisions] using (Prf.hyp0 : Δ ⊢[PRAAx] lt j (sh (two*U)))
-  have hb' : Δ ⊢[PRAAx] le (sh b) Q' := by
-    simpa only [Δ,sh,Syn.shift,Q',subst_reportHeightDivisions] using (Order.shift_le hb).wk
-  have small : Δ ⊢[PRAAx] le (num 8*sh h) (sh y) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_num,PTm.subst_succ,PTm.subst_zero] using hsmall.shift.wk
-  have hscale' : Δ ⊢[PRAAx] le (sh y) (sh h*sh H) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hscale.shift.wk
-  have hp' : Δ ⊢[PRAAx] le (num 3) (sh p) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_num,PTm.subst_zero,PTm.subst_succ] using hp.shift.wk
-  have clock' : Δ ⊢[PRAAx] le (num 64*pw (sh y+sh h) (num 3)) (unit (sh p)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_add,PTm.subst_num,
-      PTm.subst_succ,PTm.subst_zero,pw,subst_ap2,subst_unit] using clock.shift.wk
-  have paid := signed_weight_at (sh p) (sh k) (sh y) (sh h) (sh J) (sh H) (sh R) (sh N) (sh a) (sh b) (sh A) j
-    (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hA).wk (Order.shift_one_le hN).wk
-    (Order.shift_le ha).wk hb' live small (Order.shift_le hH).wk (Order.shift_one_le hHpos).wk hscale' hp' clock'
-  simpa only [Δ,sh,j,Syn.shift,Q,F,S,L,U,C,D,T,PTm.subst_mul,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,
-    subst_heightNumerator,subst_reportHeightDivisions,subst_meshDenominator,subst_leftNumerator,subst_weightRows,
-    ceilingNumerator,subst_rootWeight,subst_unit,subst_weightDenominator] using paid
+  unfold signedWeightBounds
+  ipra_enter [live] with [hy, hh, hA, hN, ha, hb, hsmall, hH, hHpos, hscale, hp, clock] using
+    [Q, F, S, L, U, C, D, T, subst_heightNumerator, subst_reportHeightDivisions, subst_meshDenominator,
+     subst_leftNumerator, subst_weightRows, ceilingNumerator, subst_rootWeight, subst_unit,
+     subst_weightDenominator, pw, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_num,
+     two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact signed_weight_at _ _ _ _ _ _ _ _ _ _ _ (var 0)
+    hy hh hA hN ha hb live hsmall hH hHpos hscale hp clock
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftSignedKernelWeight
