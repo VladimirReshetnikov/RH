@@ -66,6 +66,7 @@ import IPRADerivations.Algebra.NormDefinite
 import IPRADerivations.Algebra.GramPositive
 import IPRADerivations.Algebra.GramDefinite
 import IPRADerivations.Algebra.GramNonsingular
+import IPRADerivations.Algebra.GramBounds
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
