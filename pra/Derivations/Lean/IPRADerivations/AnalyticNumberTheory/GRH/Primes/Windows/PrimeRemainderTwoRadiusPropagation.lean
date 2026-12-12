@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwoRadiusSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyDiskCaps
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Explicit two-radius propagation on an arbitrary finite original
 polynomial. The paid accuracy is independent of its degree. -/
@@ -15,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum (sum sum_index_congr)
@@ -87,12 +89,12 @@ private theorem prefix_bound (C d z L M p : PTm n) (hL : Γ ⊢[PRAAx] le L (suc
   let A := Syn.shift M
   have c := (coefficient_caps_at X D A P i caps (lt_of_lt_of_le Prf.hyp0 hL')).andE₁
   simpa only [Δ,i,D,X,Z,P,Syn.shift,GaussianRationalPowerExpansion.subst_data] using
-    term_bound X D Z i (unit i) (unit P) hZ (unit_positive P) c
+    term_bound X D Z i (unit i) (unit P) hZ (by ipra_pos) c
 
 private theorem suffix_bound (C d z L K M p : PTm n) (hK : Γ ⊢[PRAAx] le (L+K) (succ d))
     (hz : Γ ⊢[PRAAx] bounded z one one) (h : Γ ⊢[PRAAx] coefficientCaps C d M p) :
     Γ ⊢[PRAAx] bounded (sum (offB termBody) K (pairT L (GaussianRationalPowerExpansion.data C d z))) (two*M) (unit L) := by
-  apply decaying_sum _ _ _ _ _ (unit_positive L)
+  apply decaying_sum _ _ _ _ _ (by ipra_pos)
   ipra_enter [hin] with [hK' := hK, hZ := hz, caps := h] using [subst_coefficientCaps]
   let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
@@ -106,7 +108,7 @@ private theorem suffix_bound (C d z L K M p : PTm n) (hK : Γ ⊢[PRAAx] le (L+K
     le_congr (add_succ S i) (.eqRefl _) (add_le_add_left S Prf.hyp0)
   have live : Δ ⊢[PRAAx] lt (S+i) (succ D) := lt_of_lt_of_le step hK'
   have c := (coefficient_caps_at X D A P (S+i) caps live).andE₂
-  have b := term_bound X D Z (S+i) A (unit (S+i)) hZ (unit_positive (S+i)) c
+  have b := term_bound X D Z (S+i) A (unit (S+i)) hZ (by ipra_pos) c
   have eq := offset_at (Γ := Δ) termBody S i (GaussianRationalPowerExpansion.data X D Z)
   have radius : Δ ⊢[PRAAx] unit (S+i) ≐ unit S*unit i := pw_add two S i
   simpa only [Δ,i,D,X,Z,A,S,Syn.shift,subst_pairT,subst_unit,GaussianRationalPowerExpansion.subst_data] using
@@ -123,38 +125,31 @@ theorem evaluate_from_two_caps (C d z M k : PTm n) (hC : Γ ⊢[PRAAx] length C 
   let E := unit (succ k)
   let x := GaussianRationalPowerExpansion.data C d z
   let f := termBody
-  have hE : Γ ⊢[PRAAx] le one E := unit_positive (succ k)
-  have pay : Γ ⊢[PRAAx] le (unit L*E) (one*unit p) :=
-    le_congr (head_payment M k).eqSymm (one_mul _).eqSymm (le_refl (unit p))
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
+  have pay : Γ ⊢[PRAAx] le (unit L*E) (one*unit p) := le_congr (head_payment M k).eqSymm (one_mul _).eqSymm (le_refl _)
   have shrink : Γ ⊢[PRAAx] E ≐ two*unit k := (pw_succ two k).eqTrans (mul_comm _ _)
   have e := evaluate_power_sum (Γ := Γ) C d z hC
-  refine .orE (le_total L N) ?_ ?_
+  ipra_rcases le_total L N as hL | hN with *
   · let Δ := le L N :: Γ
     let K := monus N L
-    have hL : Δ ⊢[PRAAx] le L N := Prf.hyp0
     have split := eq_add_of_le hL
     have hK : Δ ⊢[PRAAx] le (L+K) N := le_congr split (.eqRefl _) (le_refl N)
+    have ht := tail_payment (Γ := Δ) M k
     have head : Δ ⊢[PRAAx] bounded (sum f L x) one E :=
-      bounded_radius_mono _ _ _ _ _ (unit_positive p) hE.wk pay.wk (prefix_bound C d z L M p hL hz.wk h.wk)
+      bounded_radius_mono _ _ _ _ _ (by ipra_pos) hE pay (prefix_bound C d z L M p hL hz h)
     have tail : Δ ⊢[PRAAx] bounded (sum (offB f) K (pairT L x)) one E :=
-      bounded_radius_mono _ _ _ _ _ (unit_positive L) hE.wk
-        (le_congr (.eqRefl _) (one_mul _).eqSymm (tail_payment M k).wk)
-        (suffix_bound C d z L K M p hK hz.wk h.wk)
-    have both := bounded_sum_same _ _ _ _ _ hE.wk head tail
-    have combined := bounded_radius_mono _ _ _ _ _ hE.wk (unit_positive k)
-      (le_congr (by ipra_ring) ((one_mul E).eqTrans shrink.wk).eqSymm (le_refl (two*unit k))) both
+      bounded_radius_mono _ _ _ _ _ (by ipra_pos) hE (by ipra_le! with [ht])
+        (suffix_bound C d z L K M p hK hz h)
+    have combined := bounded_radius_mono _ _ _ one (unit k) hE (by ipra_pos) (by ipra_le! with [shrink] using [E])
+      (bounded_sum_same _ _ _ _ _ hE head tail)
     have read := (sum_index_congr f split (.eqRefl x)).eqTrans (GaussianRationalMatrixFiniteSums.sum_split f L K x)
-    exact bound_congr (read.eqSymm.eqTrans e.wk.eqSymm) (.eqRefl _) (.eqRefl _) combined
-  · let Δ := le N L :: Γ
-    have hN : Δ ⊢[PRAAx] le N L := Prf.hyp0
-    have room := pw_le_pw_exp Common.one_le_two hN
-    have b := prefix_bound (Γ := Δ) C d z N M p (le_refl N) hz.wk h.wk
-    have bp : Δ ⊢[PRAAx] bounded (sum f N x) one E := bounded_radius_mono _ _ _ _ _ (unit_positive p) hE.wk
-      (le_trans (mul_le_mul_right E room) pay.wk) b
-    have fine : Δ ⊢[PRAAx] le (unit k) E :=
-      pw_le_pw_exp Common.one_le_two (le_succ_self k)
-    exact bound_congr e.wk.eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianCoefficientNameBounds.bounded_radius_mono_den (unit_positive k) fine bp)
+    exact bound_congr (read.eqSymm.eqTrans e.eqSymm) (.eqRefl _) (.eqRefl _) combined
+  · have b := prefix_bound (Γ := le N L :: Γ) C d z N M p (le_refl N) hz h
+    have bp : le N L :: Γ ⊢[PRAAx] bounded (sum f N x) one E := bounded_radius_mono _ _ _ _ _ (by ipra_pos) hE
+      (le_trans (mul_le_mul_right E (pw_le_pw_exp (by ipra_pos) hN)) pay) b
+    exact bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianCoefficientNameBounds.bounded_radius_mono_den (by ipra_pos)
+        (pw_le_pw_exp (by ipra_pos) (le_succ_self k)) bp)
 
 /-- The same polynomial bounded on the inner and outer circles is
 dyadically small throughout the closed middle disk. -/
@@ -179,9 +174,9 @@ theorem evaluate_from_two_circles (C d z M k : PTm n)
   have onePower : Δ ⊢[PRAAx] pw (one : PTm (n+1)) j ≐ one :=
     LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j
   have small := coefficient_bound F D j one two one (unit p) hC live can
-    (le_refl one) Common.one_le_two (unit_positive p) inner
+    (le_refl one) (by ipra_pos) (by ipra_pos) inner
   have large := coefficient_bound F D j two one A one hC live can
-    Common.one_le_two (le_refl one) (le_refl one) outer
+    (by ipra_pos) (le_refl one) (le_refl one) outer
   exact .andI
     (bound_congr (.eqRefl _) (Common.mul_one_right _) ((congrMul onePower (.eqRefl _)).eqTrans (one_mul _)) small)
     (bound_congr (.eqRefl _) ((congrMul onePower (.eqRefl _)).eqTrans (one_mul _)) (Common.mul_one_right _) large)

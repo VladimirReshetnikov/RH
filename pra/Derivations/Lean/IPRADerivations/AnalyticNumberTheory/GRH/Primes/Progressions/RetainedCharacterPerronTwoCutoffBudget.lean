@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedComp
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
 import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
+import IPRADerivations.Core.OrderTactics
 
 /-! Separate the literal two-cutoff error payments and compute a common
 character clock that costs one harmonic allowance unit. -/
@@ -91,20 +92,18 @@ theorem two_cutoff_payment (s y h₁ h₂ q D A B T₁ T₂ T : PTm n)
   let E := finiteRowsDenominator s y D
   let R := pw two r
   let K := orthogonalityMass y D
-  have hX : Γ ⊢[PRAAx] le two X := by dsimp only [X]; ipra_le 2 * sl hy
-  have mesh := comparator_harmonic_geometry two X D Common.one_le_two hX hD
+  have hX : Γ ⊢[PRAAx] le two (two*y) := by ipra_le! with [hy]
+  have mesh := comparator_harmonic_geometry two X D (by ipra_pos) hX hD
   have half : Γ ⊢[PRAAx] le F (two*U) := (harmonic_dyadic_unit_bounds mesh.andE₁ mesh.andE₂).andE₁
   have hK : Γ ⊢[PRAAx] le (two*K) R :=
     le_congr (.eqRefl _) ((pw_succ two (binaryLength K)).eqTrans (mul_comm _ _)).eqSymm
       (mul_le_mul_left two ((binary_length_correct (Γ := Γ) K).andE₁))
-  have hC : Γ ⊢[PRAAx] le one C := Common.one_le_succ (count q)
   have hRows : Γ ⊢[PRAAx] le (N*F) (E*(C*(T₂*U))) := rows
   have hAnalytic : Γ ⊢[PRAAx] le (A*F) (B*(C*(T₁*U))) := analytic
-  have hExp : Γ ⊢[PRAAx] twoCutoffError s y h₁ h₂ q D r A B ≐ (N*R+K*E)*B+A*(E*R) :=
-    error_expand s y h₁ h₂ q D r A B
   change Γ ⊢[PRAAx] le (twoCutoffError s y h₁ h₂ q D r A B*F) ((E*R*B)*(C*(T*U)))
   ipra_le 𝔞 E*𝔞 R*𝔞 B*𝔞 C*𝔞 U*sl allowance + 𝔞 E*𝔞 R*sl hAnalytic + 𝔞 R*𝔞 B*sl hRows +
-    𝔞 E*𝔞 B*𝔞 R*𝔞 U*sl hC + 𝔞 E*𝔞 B*𝔞 U*sl hK + 𝔞 E*𝔞 B*𝔞 K*sl half with 𝔞 F * natEq hExp
+    𝔞 E*𝔞 B*𝔞 R*𝔞 U*sl (by ipra_pos : Γ ⊢[PRAAx] le one C) + 𝔞 E*𝔞 B*𝔞 U*sl hK +
+    𝔞 E*𝔞 B*𝔞 K*sl half with 𝔞 F * natEq (error_expand s y h₁ h₂ q D r A B)
 
 /-- At the computed orthogonality precision, the literal signed
 progression gap needs only the two stated remaining payments and room
@@ -148,18 +147,16 @@ theorem relative_orthogonality_payment (y : PTm n) (hy : Γ ⊢[PRAAx] le one y)
   intro X K
   let b := blog y
   have h2 : Γ ⊢[PRAAx] le two (unit one) := le_congr (Common.pw_one two) (.eqRefl _) (le_refl _)
-  have hycap : Γ ⊢[PRAAx] le y (unit (succ b)) := le_pw_blog hy
-  have hXcap := exponent_product (b+two) h2 hycap (by ipra_ring)
+  have hXcap := exponent_product (b+two) h2 (le_pw_blog hy) (by ipra_ring)
   have cnt (z : PTm n) : Γ ⊢[PRAAx] le (retainedCount z) (succ z*succ z) :=
     LeanProofs.IPRA.Foundations.FilteredEnumerationCode.count_le _ (scanBound z) z
-  have kc : Γ ⊢[PRAAx] le K (num 24*(y*y)) := by
-    dsimp only [K, X]
-    ipra_le sl (cnt (two*y)) + 2 * sl (cnt y) + (11 * 𝔞 y + 3) * sl hy + 7 * 𝔞 y * 𝔞 y
-  have kcoef : Γ ⊢[PRAAx] le (num 24) (unit (num 5)) := le_congr (.eqRefl _) (pw_numeral 2 5).eqSymm (by ipra_le 8)
-  have kcap := le_trans kc (exponent_product (two*b+num 7) kcoef (exponent_product (two*b+two) hycap hycap (by ipra_ring)) (by ipra_ring))
-  have cap : Γ ⊢[PRAAx] le (succ (blog X)) (unit (b+num 3)) :=
-    le_trans (by ipra_le sl (blog_le_of_le_pw hXcap) : Γ ⊢[PRAAx] le (succ (blog X)) (b+num 3))
-      (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow (b+num 3)))
+  have kc : Γ ⊢[PRAAx] le K (num 24*(y*y)) := by ipra_le! with [cnt (two*y), cnt y, hy] using [K, X]
+  have kcoef : Γ ⊢[PRAAx] le (num 24) (unit (num 5)) :=
+    le_congr (.eqRefl _) (pw_numeral 2 5).eqSymm (by ipra_le! : Γ ⊢[PRAAx] le (num 24) (num 32))
+  have kcap := le_trans kc (exponent_product (two*b+num 7) kcoef
+    (exponent_product (two*b+two) (le_pw_blog hy) (le_pw_blog hy) (by ipra_ring)) (by ipra_ring))
+  have hXblog : Γ ⊢[PRAAx] le (succ (blog X)) (b+num 3) := by ipra_le! with [blog_le_of_le_pw hXcap]
+  have cap := le_trans (le_trans hXblog (le_succ_self _)) (RationalClosure.succ_le_two_pow (b+num 3))
   exact exponent_product (relativeOrthogonalityClock y) h2
     (exponent_product (num 3*b+num 10) kcap cap (by ipra_ring)) (by dsimp only [relativeOrthogonalityClock, b]; ipra_ring)
 
@@ -179,11 +176,10 @@ private theorem report_character_clock_lower (v q y₀ y H : PTm n)
       (Common.pw_two y).eqSymm (Common.mul_le_mul (le_trans bin hy) (le_trans bin hy))
   have hphase : Γ ⊢[PRAAx] le (pw y two) (phaseBudget y h) :=
     le_trans (pw_le_pw_exp (le_trans hy₀ hy) (le_succ_self two)) (le_add_left _ _)
-  have wcap : Γ ⊢[PRAAx] le (phaseBudget y h) W := by
-    dsimp only [W, weightNumerator]; ipra_le 6 * 𝔞 (phaseBudget y h) * sl hH + 5 * 𝔞 (phaseBudget y h)
-  have bits : Γ ⊢[PRAAx] le W (unit t) :=
-    le_trans (by ipra_le sl (Common.le_add_monus W one) + 1 : Γ ⊢[PRAAx] le W (two+monus W one))
-      (binary_length_correct (two+monus W one)).andE₁
+  have wcap : Γ ⊢[PRAAx] le (phaseBudget y h) W := by ipra_le! with [hH] using [W, weightNumerator]
+  have bits : Γ ⊢[PRAAx] le W (unit t) := le_trans
+    (by ipra_le! with [Common.le_add_monus (Γ := Γ) W one] : Γ ⊢[PRAAx] le W (two+monus W one))
+    (binary_length_correct (two+monus W one)).andE₁
   have hr : Γ ⊢[PRAAx] le (two*b) r := le_trans
     (LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le (le_trans ycap (le_trans hphase (le_trans wcap bits))))
     (le_add_left _ _)
@@ -195,16 +191,16 @@ private theorem report_character_clock_lower (v q y₀ y H : PTm n)
     le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (Common.mul_le_mul mag outer) outer)
   have mul : Γ ⊢[PRAAx] le (unit (num 12)) (num 448*derivativeCap q J) := by
     have e : Γ ⊢[PRAAx] unit (num 12) ≐ unit (num 11)*two := pw_succ two (num 11)
-    exact le_congr e.eqSymm (.eqRefl _) (by ipra_le 448 * sl deriv + 446 * 𝔞 (unit (num 11)))
+    exact le_congr e.eqSymm (.eqRefl _) (by ipra_le! with [deriv])
   have cost : Γ ⊢[PRAAx] le (num 12) (binaryLength (comparisonCost q J)) :=
     LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le
       (le_trans (le_trans mul (le_add_left _ _)) (binary_length_correct _).andE₁)
   have obs : Γ ⊢[PRAAx] le (two*b+num 19) s := by
     change Γ ⊢[PRAAx] le (two*b+num 19) (succ r+num 6+binaryLength (comparisonCost q J))
-    ipra_le sl hr + sl cost
+    ipra_le! with [hr, cost]
   change Γ ⊢[PRAAx] le (num 661+num 8*b) (charClock s)
   unfold charClock clock RetainedPrimePowerEulerName.shell
-  ipra_le 4*sl obs
+  ipra_le! with [obs]
 
 /-- The actual report observation pays the relative character precision.
 The cutoff may be either endpoint of the report interval. -/
@@ -220,10 +216,7 @@ theorem report_relative_column_clock (v q y₀ y H : PTm n)
       (le_pw_blog hy₀)
   have clock := relative_column_precision_bound q (relativeOrthogonalityClock y₀) (succ b) ht
   apply le_trans _ (report_character_clock_lower v q y₀ y H hy₀ hy hH)
-  unfold phasePrecisionFloor relativeOrthogonalityClock at *
-  change Γ ⊢[PRAAx] le (relativeColumnPrecision q (num 3*b+num 11)+num 526) (num 661+num 8*b)
-  change Γ ⊢[PRAAx] le (relativeColumnPrecision q (num 3*b+num 11)) (two*succ b+num 120+(num 3*b+num 11)) at clock
-  ipra_le sl clock + 3 * 𝔞 b + 2
+  ipra_le! with [clock] using [phasePrecisionFloor, relativeOrthogonalityClock, b]
 
 /-- A single relative orthogonality request fits both actual character clocks,
 while their report observations and physical heights remain independent. -/
@@ -235,6 +228,6 @@ theorem report_relative_column_clocks (v₁ v₂ q y H₁ H₂ : PTm n)
     Γ ⊢[PRAAx] le t (charClock (nonprincipalReportObservation v₁ q y H₁)) ⋏
       le t (charClock (nonprincipalReportObservation v₂ q (two*y) H₂)) :=
   .andI (report_relative_column_clock v₁ q y y H₁ hq hqy hy (le_refl y) h₁)
-    (report_relative_column_clock v₂ q y (two*y) H₂ hq hqy hy (by ipra_le 𝔞 y) h₂)
+    (report_relative_column_clock v₂ q y (two*y) H₂ hq hqy hy (by ipra_le!) h₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronTwoCutoffBudget

@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedCenterVe
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedAxisCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRadiusBudget
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Transfer the actual axis margin to the original minimizing
 slot at the counted report precision. -/
@@ -15,7 +17,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedAxisReportCollar
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -73,24 +74,18 @@ theorem stored_vertex (q o J S H i j k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let a := centeredVertex J one zero one zero
   let b := centeredVertex J S H i j
   have hE : Γ ⊢[PRAAx] le one E := denominator_positive q J
-  have h4 := positive_product _ _ (Common.one_le_succ (num 3)) hE
-  have htime : Γ ⊢[PRAAx] le (centerClock q o J) t := le_add_right _ _
+  have hL : Γ ⊢[PRAAx] le one (lipschitz q J) := le_add_right one _
+  have hs : Γ ⊢[PRAAx] le (num 8*axisDenominator q J) (unit s) :=
+    (binary_length_correct (num 8*axisDenominator q J)).andE₁
   have pay : Γ ⊢[PRAAx] le (num 6*E) (lipschitz q J*unit s) := by
-    have budget := (binary_length_correct (Γ := Γ) (num 8*axisDenominator q J)).andE₁
-    have enough : Γ ⊢[PRAAx] le (num 6*E) (num 8*axisDenominator q J) :=
-      le_of_eq_add (d := num 10*E) (by dsimp only [axisDenominator,E]; ipra_ring)
-    exact le_trans (le_trans enough budget)
-      (le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right (unit s) (le_add_right one _)))
+    ipra_le! with [hs, mul_le_mul_right (unit s) hL] using [axisDenominator, E]
   have aSource : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q o J a :=
-    vertex_source q o J one zero one zero hq ho (le_refl _)
-      (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 31)))
-      (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 3)))
-      (zero_le _) (zero_le _)
+    vertex_source q o J one zero one zero hq ho (le_refl _) (by ipra_le!) (by ipra_le!) (zero_le _) (zero_le _)
   have bSource : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q o J b :=
     vertex_source q o J S H i j hq ho hS hl hr hj hH
   exact stored_collar q o J a b E s t k aSource bSource hE (le_add_left _ _) hk pay
-    (distance_to_axis J S H i j _ hS h4 hn)
-    (center_lower q o J t (Common.pos_of_one_le hq) ho htime)
+    (distance_to_axis J S H i j _ hS (by ipra_pos [hE]) hn)
+    (center_lower q o J t (by ipra_pos [hq]) ho (le_add_right _ _))
 
 /-- An actual report vertex inside the paid axis collar passes the minimizing slot test. -/
 theorem minimum_of_axis (q J L S i j : PTm n)
@@ -102,8 +97,7 @@ theorem minimum_of_axis (q J L S i j : PTm n)
     Γ ⊢[PRAAx] minimumAt q J (resolutionT q L (J+num 8)) S (J+num 8) i j := by
   let B := axisDenominator q J
   let s := binaryLength (num 8*B)
-  have hB : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ Common.one_le_two (denominator_positive q J)
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [denominator_positive q J] using [B, axisDenominator]
   have hSufficient := (binary_length_correct (Γ := Γ) (num 8*B)).andE₁
   have clock := (counted_budget_at_radius q J L B budget).andE₁
   apply minimum_of_selected_floor q J L S i j s B hB hSufficient budget
@@ -114,16 +108,14 @@ theorem minimum_of_axis (q J L S i j : PTm n)
   let w := centeredVertex J S (J+num 8) i j
   have ho : Δ ⊢[PRAAx] lt o (count q) :=
     Foundations.FiniteHausdorff.index_lt Prf.hyp0 (RationalArgmin.selected_spec slotScore _ _)
-  have floor := stored_vertex (Γ := Δ) q o J S (J+num 8) i j k hq.wk ho
-    hS.wk hl.wk hr.wk hj.wk (le_refl _) hn.wk clock.wk
+  ipra_wk [hq, hS, hl, hr, hj, hn, clock, hB]
+  have floor := stored_vertex (Γ := Δ) q o J S (J+num 8) i j k hq ho hS hl hr hj (le_refl _) hn clock
   let E := centerDenominator q J
-  have d := positive_product _ _ (Common.one_le_succ (num 3)) (denominator_positive (Γ := Δ) q J)
-  have want : Δ ⊢[PRAAx] le (one*(num 4*E)) (lipschitz q J*(two*B)) := by
-    exact le_congr
-      (by dsimp only [B,axisDenominator,E]; ipra_ring) (.eqRefl _)
-      (mul_le_mul_right (two*B) (le_add_right one _))
+  have hD : Δ ⊢[PRAAx] le one (num 4*E) := by ipra_pos [denominator_positive (Γ := Δ) q J]
+  have hL : Δ ⊢[PRAAx] le one (lipschitz q J) := le_add_right one _
   exact PrincipalRawPoleSample.lower_weaken (entry (values q J k w) (succ o)) one (two*B)
-      (lipschitz q J) (num 4*E) (positive_product _ _ Common.one_le_two hB.wk) d want floor
+    (lipschitz q J) (num 4*E) (by ipra_pos [hB]) hD
+    (by ipra_le! with [mul_le_mul_right (two*B) hL] using [B, axisDenominator, E]) floor
 
 /-- The literal report length can pay the axis radius before the
 underlying precision exponent is computed. -/
@@ -163,13 +155,10 @@ theorem minimum_of_outside_axis (q J L S i j : PTm n)
   let d := (D*D)*ComplexLogarithmRemainder.normSq (RetainedAxisGridDistance.axisDisplacement S H i j)
   let c := binaryLength (num 8*axisDenominator q J)+num 539
   let t := precisionExponentT q L H
-  let Δ₁ := le c t :: Γ
-  let Δ₂ := le d (S*S) :: Δ₁
   refine .orE (lt_or_le t c) (other.wk.impE (.orI₁ Prf.hyp0)) ?_
-  refine .orE (lt_or_le (Γ := Δ₁) (S*S) d) (other.wk.wk.impE (.orI₂ Prf.hyp0)) ?_
-  have hg : Δ₂ ⊢[PRAAx] precisionPays q J L := (show Δ₁ ⊢[PRAAx] le c t from Prf.hyp0).wk
-  have near : Δ₂ ⊢[PRAAx] withinAxis S H i j D := Prf.hyp0
-  exact minimum_of_axis q J L S i j hq.wk.wk hS.wk.wk hl.wk.wk hr.wk.wk hj.wk.wk near hg
+  refine .orE (lt_or_le (S*S) d) (other.wk.wk.impE (.orI₂ Prf.hyp0)) ?_
+  ipra_wk [hq, hS, hl, hr, hj]
+  exact minimum_of_axis q J L S i j hq hS hl hr hj Prf.hyp0 (show _ ⊢[PRAAx] precisionPays q J L from Prf.hyp1)
 
 open PrincipalRightGridFormula (denominatorT firstT)
 open RetainedReportRightStripScan (excess leftMinimum)
@@ -191,10 +180,7 @@ def leftMinimumOutsideAxis (q J L : PTm n) : Fm PTm n :=
 private theorem active_left_guard (q L H D i : PTm n)
     (h : Γ ⊢[PRAAx] le (firstT q L H D) i) :
     Γ ⊢[PRAAx] le (denominatorT q L H D) (num 32*i) := by
-  have edge : Γ ⊢[PRAAx] le (denominatorT q L H D) (two*firstT q L H D) :=
-    le_of_eq_add (d := two*firstT q zero H D) (by unfold denominatorT firstT; ipra_ring)
-  exact le_trans edge (le_trans (mul_le_mul_left two h)
-    (mul_le_mul_right _ (le_of_eq_add (d := num 30) (by ipra_ring))))
+  ipra_le! with [h] using [denominatorT, firstT]
 
 /-- The original left scan follows from the explicitly smaller scan. -/
 theorem left_minimum_of_outside_axis (q J L : PTm n)
@@ -208,7 +194,7 @@ theorem left_minimum_of_outside_axis (q J L : PTm n)
   let up := @liftGrid n
   let Δ := lt (var 1) (up S+up P) :: activeVertexContext q L H D Γ
   have hS : Γ ⊢[PRAAx] le one S :=
-    PrincipalRightGridFormula.denominator_positive _ _ _ _ hq hL (GaussianCoefficientNameBounds.unit_positive _)
+    PrincipalRightGridFormula.denominator_positive _ _ _ _ hq hL (by ipra_pos)
   refine .allI (.allI (.impI (.impI (.impI (.impI ?_)))))
   unfold leftMinimumOutsideAxis at other
   have col : Δ ⊢[PRAAx] lt (var 1) (up (succ (num 4*S))) := hyp2.wk
@@ -226,12 +212,10 @@ theorem left_minimum_of_outside_axis (q J L : PTm n)
   have first' : Δ ⊢[PRAAx] le (firstT (up q) (up L) (up H) (up D)) (var 1) := by
     simpa only [up,Syn.shift,PrincipalRightGridFormula.subst_firstT] using first
   have hl := active_left_guard (up q) (up L) (up H) (up D) (var 1) first'
-  have hr : Δ ⊢[PRAAx] le (var 1) (num 4*up S) := by
-    apply Order.le_of_lt_succ
-    simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_num,PTm.subst_succ] using col
-  have r : Δ ⊢[PRAAx] le (var 0) (two*up H*up S) := by
-    apply Order.le_of_lt_succ
-    simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_zero,PTm.subst_succ] using row
+  have hr : Δ ⊢[PRAAx] le (var 1) (num 4*up S) := Order.le_of_lt_succ
+    (by simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_num,PTm.subst_succ] using col)
+  have r : Δ ⊢[PRAAx] le (var 0) (two*up H*up S) := Order.le_of_lt_succ
+    (by simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_zero,PTm.subst_succ] using row)
   have hj : Δ ⊢[PRAAx] le (var 0) (two*(up S*(up J+num 8))) := by
     rw [← hH]
     exact le_congr (.eqRefl _) (by ipra_ring) r
@@ -239,8 +223,8 @@ theorem left_minimum_of_outside_axis (q J L : PTm n)
   rw [hH,hD] at tested ⊢
   exact minimum_of_outside_axis (up q) (up J) (up L) (up S) (var 1) (var 0)
     (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk.wk
-    (Order.shift_one_le (Order.shift_one_le hS)).wk.wk.wk.wk (realDen.symm ▸ hl) hr hj
-    tested
+    (Order.shift_one_le (Order.shift_one_le hS)).wk.wk.wk.wk
+    (realDen.symm ▸ hl) hr hj tested
 
 /-- The canonical report endpoint consumes the smaller retained predicate. -/
 theorem reportOrdinalsAccepted_of_axis_complement (N y q : PTm n)

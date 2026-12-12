@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalActiveAbscissa
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalReportTestMap
+import IPRADerivations.Core.OrderTactics
 
 /-! Report transport with the physical half-line guard discharged
 from the literal active column and signed list. -/
@@ -23,7 +24,7 @@ open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery)
 open CountedDiskRetainedTaylorChart (chartPoint)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSquareGrid (grid)
@@ -54,9 +55,7 @@ private theorem subst_report_stage {m : ℕ} (σ : Fin n → PTm m) (q J L : PTm
 private theorem half_of_abscissa (L a b : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     (h : Γ ⊢[PRAAx] le ((num 512*L+num 33)*b) ((num 1024*L)*a)) :
     Γ ⊢[PRAAx] le b (two*a) := by
-  have hd := Common.one_le_mul _ _ (Common.one_le_succ (num 511)) hL
-  exact Common.mul_cancel_le hd
-    (le_congr (.eqRefl _) (by ipra_ring) (le_trans (mul_le_mul_right b (le_add_right _ _)) h))
+  exact Common.mul_cancel_le (by ipra_pos : Γ ⊢[PRAAx] le one (num 512*L)) (by ipra_le! with [h])
 
 /-- Transport a literal report test through the same three indices,
 providing both canonical report budgets and the actual half-line inequality. -/
@@ -101,22 +100,15 @@ theorem map_active (p r : NodeTest (n+3)) (q N y : PTm n)
   refine .allI (.impI (.impI (.impI ?_)))
   have point : Δ ⊢[PRAAx] p (s q₀) (s J₀) (s L₀) (s S₀) (s H₀) (s j) u :=
     ((vertex.allOpen.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE Prf.hyp0
-  have qpos : Δ ⊢[PRAAx] le one (s q₀) :=
-    (Order.shift_one_le (Order.shift_one_le (Order.shift_one_le hq))).weaken (by
-      intro φ hφ
-      repeat apply List.mem_cons_of_mem
-      exact hφ)
+  have wk3 {φ} (h : ((Γ.map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx] φ) : Δ ⊢[PRAAx] φ := h.wk.wk.wk.wk.wk.wk.wk
+  have qpos : Δ ⊢[PRAAx] le one (s q₀) := wk3 (Order.shift_one_le (Order.shift_one_le (Order.shift_one_le hq)))
   have large : Δ ⊢[PRAAx] le (num 100) (s (liftGrid N)) := by
-    simpa only [s,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hN.shift.shift.shift.weaken (by
-      intro φ hφ
-      repeat apply List.mem_cons_of_mem
-      exact hφ)
+    simpa only [s,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using wk3 hN.shift.shift.shift
   have ell : Δ ⊢[PRAAx] le (num 8) (s L₀) := by
-    have l := (PrincipalTaylorPrescribedAgreement.report_length_paid N hN).shift.shift.shift
-    simpa only [s,L₀,L,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using l.weaken (by
-      intro φ hφ
-      repeat apply List.mem_cons_of_mem
-      exact hφ)
+    simpa only [s,L₀,L,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using
+      wk3 (PrincipalTaylorPrescribedAgreement.report_length_paid N hN).shift.shift.shift
+  have ro' : Δ ⊢[PRAAx] lt (s j) (s (liftGrid (succ (two*H*S)))) := (Order.shift_lt (Γ := Ω) hyp2).wk.wk.wk
+  have ini' : Δ ⊢[PRAAx] le (s (liftGrid (firstT q L H D))) (s i) := (Order.shift_le (Γ := Ω) Prf.hyp1).wk.wk.wk
   let q' := s q₀
   let J' := s J₀
   let L' := s L₀
@@ -133,13 +125,8 @@ theorem map_active (p r : NodeTest (n+3)) (q N y : PTm n)
       q₀,J₀,L₀,H₀,Syn.shift,PTm.subst_add,PTm.subst_num]
   have denShift : s S₀ = S' := by
     simp only [s,S₀,H₀,D₀,S',D',q',L',H',Syn.shift,subst_denominatorT,subst_resolutionT]
-  have ro : Ω ⊢[PRAAx] lt j (liftGrid (succ (two*H*S))) := hyp2
-  have ro' : Δ ⊢[PRAAx] lt (s j) (s (liftGrid (succ (two*H*S)))) := by
-    simpa only [s,Fm.shift,Syn.shift,subst_lt] using ro.shift.wk.wk.wk
   have live : Δ ⊢[PRAAx] le (s j) (two*(H'*S')) :=
     le_congr (.eqRefl _) (mul_assoc _ _ _) (Order.le_of_lt_succ (paidRow ▸ ro'))
-  have ini : Ω ⊢[PRAAx] le (liftGrid (firstT q L H D)) i := Prf.hyp1
-  have ini' : Δ ⊢[PRAAx] le (s (liftGrid (firstT q L H D))) (s i) := (Order.shift_le ini).wk.wk.wk
   have first : Δ ⊢[PRAAx] le (firstT q' L' H' D') (s i) := firstShift ▸ ini'
   have meshShift : s M = mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L') := by
     simp only [M,s,q',J',L',Syn.shift,subst_mesh,subst_clearanceDenominator,PTm.subst_succ,subst_report_stage]
@@ -149,9 +136,9 @@ theorem map_active (p r : NodeTest (n+3)) (q N y : PTm n)
   have near : Δ ⊢[PRAAx] distanceBounded (s (vertexQuery S₀ i)) u (s M+s B) (s B*s M) := Prf.hyp0
   rw [show s (vertexQuery S₀ i) = vertexQuery (s S₀) (s i) from shift_query S₀ i, denShift, meshShift, budgetShift] at near
   have real := CountedDiskPrincipalActiveAbscissa.active_abscissa q' J' L' H' D' (s i) (s j) u qpos
-    (le_trans (Common.one_le_succ (num 7)) ell) (unit_positive _)
+    (by ipra_pos [ell]) (by ipra_pos)
     (by rw [height]; exact le_refl _) first live Prf.hyp1 near
-  have half := half_of_abscissa _ _ _ (le_trans (Common.one_le_succ (num 7)) ell) real
+  have half := half_of_abscissa _ _ _ (by ipra_pos [ell]) real
   exact step (s S₀) (s j) u qpos large (denShift.symm ▸ half) point
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalActiveReportMap

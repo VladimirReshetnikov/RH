@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerLogOrderSum
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Compare the finite hyperbolic Euler moment with the next sampled
 Dirichlet moment, through the same original cutoff and point. -/
@@ -11,8 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogHead
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -39,15 +40,11 @@ private theorem moment_budget_mono (X M B l p k : PTm n) (h : Γ ⊢[PRAAx] le M
     Γ ⊢[PRAAx] le (momentBudget M B l p k) (momentBudget X B l p k) := by
   have cap : Γ ⊢[PRAAx] le (logError M) (logError X) := by
     unfold logError RetainedValuationLogarithm.valuationError
-    exact mul_le_mul_left _ (Common.mul_le_mul (Order.succ_le_succ h)
-      (add_le_add_left two (mul_le_mul_left two h)))
-  have length := Order.succ_le_succ h
-  have coefficient : Γ ⊢[PRAAx] le (rowBudget M B l p) (rowBudget X B l p) :=
-    Common.add_le_add (mul_le_mul_right (unit l) (mul_le_mul_right (B*ChangedLevelPrimeFactor.sampleCost) length))
-      (mul_le_mul_right (unit p) cap)
-  exact Common.add_le_add
-    (mul_le_mul_right (unit p*unit l) (mul_le_mul_right (splitLogError B k) length))
-    (mul_le_mul_right (unit l) (mul_le_mul_left (pw B k) coefficient))
+    ipra_le! with [h]
+  have coefficient : Γ ⊢[PRAAx] le (rowBudget M B l p) (rowBudget X B l p) := by
+    unfold rowBudget
+    ipra_le! with [h, cap]
+  ipra_le! with [h, coefficient] using [momentBudget]
 
 /-- The original hyperbolic cutoff of the binomial Euler product
 approximates the next literal logarithmic head with explicit uniform
@@ -66,9 +63,7 @@ theorem hyperbolas_near_log_head (q o c l K p a b u v den X B k : PTm n)
   let input := data q o c l K p a b u v den
   let f := rowSumBody dividendOrderMatrix
   let g := RawCharacterFractionalLogWeight.body
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (unit_positive l)
-      (positive_product _ _ (unit_positive p) (unit_positive l))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
   have rows : Γ ⊢[PRAAx] termsDistance f g X (pairT (succ k) (pairT X x)) y
       (momentBudget X B l p k) D := by
     refine .allI (.impI ?_)
@@ -80,16 +75,11 @@ theorem hyperbolas_near_log_head (q o c l K p a b u v den X B k : PTm n)
     let Ω := lt i (sh X) :: Δ
     let x' := cutoffData (sh l) (sh k)
       (data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den))
-    have hs' : Δ ⊢[PRAAx] source (sh q) (sh o) (sh c) (sh p) (sh den) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using hs.shift
-    have hc' : Δ ⊢[PRAAx] le (phasePrecisionFloor (sh p)) (sh c) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_phasePrecisionFloor] using hc.shift
-    have hB' : Δ ⊢[PRAAx] le (sh X) (unit (sh B)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_unit] using hB.shift
     have hi : Ω ⊢[PRAAx] lt i (sh X) := Prf.hyp0
     have clock : Ω ⊢[PRAAx] clocks (succ i) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) :=
       hK.allOpen.wk.impE hi
-    have src := hs'.wk (ψ := lt i (sh X))
+    ipra_wk [src := hs, hc' := hc, hB' := hB, hb' := hb] using
+      [sh, Syn.shift, subst_source, subst_phasePrecisionFloor, subst_unit]
     have first := (row_sum_at (Γ := Ω) dividendOrderMatrix i (succ (sh k)) (pairT (sh X) x')).eqTrans
       (higher_dividend_row (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
         (sh u) (sh v) (sh den) i (sh X) (sh k) hi)
@@ -98,13 +88,9 @@ theorem hyperbolas_near_log_head (q o c l K p a b u v den X B k : PTm n)
     have second := original.eqTrans (qmul_commutative _ _)
     have near := higher_coefficient (Γ := Ω) (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
       (sh u) (sh v) (sh den) (succ i) (sh B) (sh k) src.andE₁ src.andE₂.andE₁
-      (Common.one_le_succ i) (Order.shift_one_le hb).wk src.andE₂.andE₂.andE₂.andE₂ hc'.wk clock
-      (le_trans hi hB'.wk)
-    have denPositive : Ω ⊢[PRAAx] le one (unit (sh l)*(unit (sh p)*unit (sh l))) :=
-      positive_product _ _ (unit_positive (sh l))
-        (positive_product _ _ (unit_positive (sh p)) (unit_positive (sh l)))
+      (by ipra_pos) hb' src.andE₂.andE₂.andE₂.andE₂ hc' clock (le_trans hi hB')
     exact distance_congr first.eqSymm second.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same denPositive (moment_budget_mono (sh X) (succ i) (sh B) (sh l) (sh p) (sh k) hi) near)
+      (distance_radius_mono_same (by ipra_pos) (moment_budget_mono (sh X) (succ i) (sh B) (sh l) (sh p) (sh k) hi) near)
   have near := sum_distance f g X (pairT (succ k) (pairT X x)) y (momentBudget X B l p k) D hD rows
   exact distance_congr (higher_prefix_as_hyperbolas l k input X)
     (.eqRefl _) (.eqRefl _) (.eqRefl _) near

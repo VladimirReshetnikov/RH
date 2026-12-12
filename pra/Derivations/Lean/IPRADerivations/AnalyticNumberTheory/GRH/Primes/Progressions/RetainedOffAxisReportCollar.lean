@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedNonzeroOrdinateCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRateFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRadiusBudget
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Read the off-axis margin at the actual selected retained report slot.
 A single counted-stage inequality pays the original stored polynomial
@@ -16,7 +18,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalHorner (positive_product)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
@@ -63,25 +64,19 @@ private theorem stored_right (q o J J' S H i j R s k : PTm n) (hq : Γ ⊢[PRAAx
   let c := RetainedNonzeroOrdinateCollar.centerClock q o J J' S H j R
   let t := maximum s c
   have hE := RetainedNonzeroOrdinateCollar.denominator_positive (Γ := Γ) q J J' H R
-  have h4 : Γ ⊢[PRAAx] le one (num 4*E) := positive_product _ _ (Common.one_le_succ (num 3)) hE
+  have h4 : Γ ⊢[PRAAx] le one (num 4*E) := by ipra_pos [hE]
   have id : Γ ⊢[PRAAx] S+d ≐ i := (eq_add_of_le hi).eqSymm
-  have short : Γ ⊢[PRAAx] le d S :=
-    le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right d h4)) band
-  have left : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le sl hi + 31*sl (zero_le i)
-  have right : Γ ⊢[PRAAx] le i (num 4*S) := by
-    have e := natEq id
-    ipra_le sl short + 2*sl (zero_le S) using linear_combination e
-  have top : Γ ⊢[PRAAx] le S (num 4*S) := by ipra_le 3*sl (zero_le S)
-  have mid : Γ ⊢[PRAAx] le S (num 32*S) := by ipra_le 31*sl (zero_le S)
+  have short : Γ ⊢[PRAAx] le d S := by ipra_le! with [mul_le_mul_right d h4, band]
   have vertex : Γ ⊢[PRAAx] centeredVertex J S H (S+d) j ≐ w := by
     ipra_congr (centeredVertex (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [.eqRefl _,.eqRefl _,.eqRefl _,id,.eqRefl _] using [ChangedLevelGridMesh.subst_centeredVertex]
   have dist := distance_congr vertex (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (RetainedNearOneVertex.abscissa_distance J S H S j d hS)
   have margin := RetainedNonzeroOrdinateCollar.center_lower t q o J J' S H j R hq ho hS hj hH hH' hR hord (maximum_right _ _)
-  exact stored_collar q o J z w E s t k (vertex_source q o J S H S j hq ho hS mid top hj hH)
-    (vertex_source q o J S H i j hq ho hS left right hj hH) hE (maximum_left _ _) hk pay
-    (distance_radius_mono w z d S one (num 4*E) hS h4 (le_congr (mul_comm _ _) (one_mul _).eqSymm band) dist) margin
+  exact stored_collar q o J z w E s t k (vertex_source q o J S H S j hq ho hS (by ipra_le!) (by ipra_le!) hj hH)
+    (vertex_source q o J S H i j hq ho hS (by ipra_le! with [hi]) (by ipra_le! with [short, id]) hj hH)
+    hE (maximum_left _ _) hk pay
+    (distance_radius_mono w z d S one (num 4*E) hS h4 (by ipra_le! with [band]) dist) margin
 
 /-- All original vertices in the two-sided collar of an admitted height band
 pass the selected logarithmic minimum test at the actual report precision. -/
@@ -102,32 +97,33 @@ theorem minimum (q J L S i j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let z := centeredVertex J S H i j
   let o := RationalArgmin.selected slotScore (pred (count q)) (samples q J (samplingPrecisionT D) z)
   have hE : Γ ⊢[PRAAx] le one E := RetainedNonzeroOrdinateCollar.denominator_positive q J J' H R
-  have hB := positive_product _ _ Common.one_le_two hE
-  have hs := (binary_length_correct (Γ := Γ) (num 8*B)).andE₁
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [hE]
+  have hs : Γ ⊢[PRAAx] le (num 8*B) (unit s) := (binary_length_correct (num 8*B)).andE₁
   have hk := (counted_budget_at_radius q J L B budget).andE₁
-  have pay : Γ ⊢[PRAAx] le (num 6*E) (lipschitz q J*unit s) :=
-    le_trans (le_of_eq_add (d := num 10*E) (by dsimp only [B]; ipra_ring))
-      (le_trans hs (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit s) (le_add_right one _))))
-  have cover : Γ ⊢[PRAAx] le (two*H) (J'+num 8) := le_of_eq_add (d := zero) (by dsimp only [J',doubledChart,H]; ipra_ring)
+  have hL : Γ ⊢[PRAAx] le one (lipschitz q J) := le_add_right one _
+  have pay : Γ ⊢[PRAAx] le (num 6*E) (lipschitz q J*unit s) := by
+    ipra_le! with [hs, mul_le_mul_right (unit s) hL] using [B, E]
+  have cover : Γ ⊢[PRAAx] le (two*H) (J'+num 8) := by
+    dsimp only [J', doubledChart, H]
+    ipra_le!
   apply minimum_of_selected_floor q J L S i j s B hB hs budget
   refine .impI ?_
   let Δ := lt zero (count q) :: Γ
-  have live : Δ ⊢[PRAAx] lt o (count q) := Foundations.FiniteHausdorff.index_lt Prf.hyp0 (RationalArgmin.selected_spec slotScore _ _)
+  have live : Δ ⊢[PRAAx] lt o (count q) :=
+    Foundations.FiniteHausdorff.index_lt Prf.hyp0 (RationalArgmin.selected_spec slotScore _ _)
   have floor : Δ ⊢[PRAAx] lower (entry (values q J k z) (succ o)) (lipschitz q J) (num 4*E) := by
     have left : Γ ⊢[PRAAx] le (num 4*E*monus S i) S :=
       le_trans (mul_le_mul_left (num 4*E) (le_add_left (monus S i) (monus i S))) band
     have right : Γ ⊢[PRAAx] le (num 4*E*monus i S) S :=
       le_trans (mul_le_mul_left (num 4*E) (le_add_right (monus i S) (monus S i))) band
-    refine (le_total (Γ := Δ) i S).orE ?_ ?_
-    · exact RetainedNonzeroOrdinateCollar.stored_left q o J J' S H i j R s k hq.wk.wk live.wk hS.wk.wk
-        Prf.hyp0 hj.wk.wk (le_refl _) cover.wk.wk hR.wk.wk hord.wk.wk hk.wk.wk pay.wk.wk left.wk.wk
-    · exact stored_right q o J J' S H i j R s k hq.wk.wk live.wk hS.wk.wk
-        Prf.hyp0 hj.wk.wk (le_refl _) cover.wk.wk hR.wk.wk hord.wk.wk hk.wk.wk pay.wk.wk right.wk.wk
-  have h4 : Δ ⊢[PRAAx] le one (num 4*E) := positive_product _ _ (Common.one_le_succ (num 3)) hE.wk
-  have want : Δ ⊢[PRAAx] le (one*(num 4*E)) (lipschitz q J*(two*B)) :=
-    le_congr (by dsimp only [B]; ipra_ring) (.eqRefl _) (mul_le_mul_right (two*B) (le_add_right one _))
+    ipra_rcases le_total (Γ := Δ) i S as hle | hge with *
+    · exact RetainedNonzeroOrdinateCollar.stored_left q o J J' S H i j R s k hq live hS
+        hle hj (le_refl _) cover hR hord hk pay left
+    · exact stored_right q o J J' S H i j R s k hq live hS hge hj (le_refl _) cover hR hord hk pay right
+  ipra_wk [hE, hB, hL]
   exact PrincipalRawPoleSample.lower_weaken (entry (values q J k z) (succ o)) one (two*B)
-    (lipschitz q J) (num 4*E) (positive_product _ _ Common.one_le_two hB.wk) h4 want floor
+    (lipschitz q J) (num 4*E) (by ipra_pos [hB]) (by ipra_pos [hE])
+    (by ipra_le! with [mul_le_mul_right (two*B) hL] using [B]) floor
 
 /-- The off-axis report test follows at every length above the explicit
 chart-and-height threshold, on both sides of real part one. -/

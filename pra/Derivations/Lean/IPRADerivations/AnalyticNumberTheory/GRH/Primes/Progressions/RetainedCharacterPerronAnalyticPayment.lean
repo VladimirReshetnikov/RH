@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronTwoCutoff
+import IPRADerivations.Core.OrderTactics
 
 /-! Pay the centered literal Perron pair at the original harmonic comparator scale. -/
 
@@ -44,24 +45,20 @@ theorem report_log_le (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 private theorem report_root_double (N : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
     Γ ⊢[PRAAx] le (two*succ (isqrt (two*N))) (num 3*succ (isqrt N)) := by
   let S := succ (isqrt N); let u := isqrt (two*N); let a := two*u+one; let b := num 3*S
-  have s₁₀ : Γ ⊢[PRAAx] le (num 10) (isqrt N) := Isqrt.le_of_sq_le (by ipra_le sl hN)
-  have hS11 : Γ ⊢[PRAAx] le (num 11) S := Order.succ_le_succ s₁₀
-  have hN' : Γ ⊢[PRAAx] le N (S*S) :=
-    le_congr (.eqRefl _) (congrMul (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm)
-      (le_of_lt (lt_isqrt_succ_sq N))
+  have hS11 : Γ ⊢[PRAAx] le (num 11) S := Order.succ_le_succ (Isqrt.le_of_sq_le (by ipra_le! with [hN]))
+  have hN' : Γ ⊢[PRAAx] le N (S*S) := by ipra_le! with [lt_isqrt_succ_sq (Γ := Γ) N] using [S]
   have hu : Γ ⊢[PRAAx] le (u*u) (two*(S*S)) := le_trans (isqrt_le (two*N)) (mul_le_mul_left two hN')
-  have hu' : Γ ⊢[PRAAx] le u (two*S) := Common.le_of_sq_le (by ipra_le sl hu + 2 * 𝔞 S * 𝔞 S)
+  have hu' : Γ ⊢[PRAAx] le u (two*S) := Common.le_of_sq_le (by ipra_le! with [hu] using [S])
   have strict : Γ ⊢[PRAAx] le (succ (a*a)) (b*b) := by
-    dsimp only [a, b]; ipra_le 4 * sl hu + 4 * sl hu' + (𝔞 S + 3) * sl hS11 + 31
+    dsimp only [a, b]
+    ipra_le 4 * sl hu + 4 * sl hu' + (𝔞 S + 3) * sl hS11 + 31
   refine .orE (lt_or_le b (two*succ u)) ?_ Prf.hyp0
-  exact not_succ_le_self (a*a) _ (le_trans strict.wk
-    (sq_le_sq (by dsimp only [a]; ipra_le sl (Prf.hyp0 : lt b (two*succ u) :: Γ ⊢[PRAAx] le (succ b) (two*succ u)))))
+  exact not_succ_le_self (a*a) _ (le_trans strict.wk (sq_le_sq
+    (by ipra_le! with [(Prf.hyp0 : lt b (two*succ u) :: Γ ⊢[PRAAx] le (succ b) (two*succ u))] using [a])))
 
 private theorem report_width_le_scale (N : PTm n) : Γ ⊢[PRAAx] le (reportHT N) (reportScale N) := by
-  have h : Γ ⊢[PRAAx] le (reportHT N) (succ (isqrt N)) := by
-    dsimp only [reportHT]; ipra_le sl (Common.monus_le_self one (eqb (isqrt N*isqrt N) N))
-  dsimp only [reportScale]
-  ipra_le sl h + 𝔞 (succ (isqrt N)) * (𝔞 (blog (two*N)) * 𝔞 (blog (two*N)) + 2 * 𝔞 (blog (two*N)))
+  dsimp only [reportHT, reportScale]
+  ipra_le! with [Common.monus_le_self (Γ := Γ) one (eqb (isqrt N*isqrt N) N)]
 
 /-- Pay the literal pair radius from two principal numerators, keeping
 the report multiplicity, width, and exact common harmonic scale. -/
@@ -94,24 +91,22 @@ theorem report_pair_analytic_payment_of_principal (N q D T₁ T₂ k₁ k₂ : P
   let R₁ := c*(succ (isqrt N)*(L*L)); let R₂ := c*(succ (isqrt X)*(L*L))
   let A := E₁*(two*(k₂+R₂*E₂)+h*E₂)+num 4*(k₁+R₁*E₁)*E₂
   let B := two*E₂*E₁; let T := num 39467*S+num 4*T₁+two*T₂
-  have hn : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 99
-  have hx : Γ ⊢[PRAAx] le two X := by dsimp only [X]; ipra_le 2 * sl hn
-  have mesh := comparator_harmonic_geometry two X D Common.one_le_two hx hD
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_pos [hN]
+  have hx : Γ ⊢[PRAAx] le two X := by ipra_le! with [hn] using [X]
+  have mesh := comparator_harmonic_geometry two X D (by ipra_pos) hx hD
   have half : Γ ⊢[PRAAx] le F (two*U) := (harmonic_dyadic_unit_bounds mesh.andE₁ mesh.andE₂).andE₁
-  have hC : Γ ⊢[PRAAx] le one C := Common.one_le_succ _
-  have hc : Γ ⊢[PRAAx] le c (num 5638*C) := by dsimp only [c, C]; ipra_le 𝔞 (count q)
+  have hC : Γ ⊢[PRAAx] le one C := by ipra_pos
+  have hc : Γ ⊢[PRAAx] le c (num 5638*C) := by ipra_le! using [c, C]
   have bits : Γ ⊢[PRAAx] le (L*L) (b*b) := sq_le_sq (report_log_le N hn)
   have Rlo : Γ ⊢[PRAAx] le R₁ (num 5638*C*S) := Common.mul_le_mul hc (mul_le_mul_left (succ (isqrt N)) bits)
-  have Rhi : Γ ⊢[PRAAx] le (two*R₂) (num 16914*C*S) :=
-    le_congr (by dsimp only [R₂]; ipra_ring) (by dsimp only [S,reportScale,b,X]; ipra_ring)
-      (Common.mul_le_mul hc (Common.mul_le_mul (report_root_double N hN) bits))
-  have width : Γ ⊢[PRAAx] le h (C*S) := by ipra_le sl (report_width_le_scale N) + 𝔞 S * sl hC
-  have h₁ : Γ ⊢[PRAAx] le k₁ (E₁*T₁) := low
-  have h₂ : Γ ⊢[PRAAx] le k₂ (E₂*T₂) := high
+  have Rhi : Γ ⊢[PRAAx] le (two*R₂) (num 16914*C*S) := by
+    ipra_le! with [Common.mul_le_mul hc (Common.mul_le_mul (report_root_double N hN) bits)]
+      using [R₂, S, reportScale, b, X]
+  have width : Γ ⊢[PRAAx] le h (C*S) := by ipra_le! with [report_width_le_scale (Γ := Γ) N] using [h, C, S]
   have paid : Γ ⊢[PRAAx] le A (E₁*E₂*(C*T)) := by
     dsimp only [A, T]
     ipra_le 𝔞 E₁*𝔞 E₂*(sl Rhi + sl width + 4*sl Rlo) +
-      4*𝔞 E₂*(sl h₁ + 𝔞 E₁*𝔞 T₁*sl hC) + 2*𝔞 E₁*(sl h₂ + 𝔞 E₂*𝔞 T₂*sl hC)
+      4*𝔞 E₂*(sl low + 𝔞 E₁*𝔞 T₁*sl hC) + 2*𝔞 E₁*(sl high + 𝔞 E₂*𝔞 T₂*sl hC)
   change Γ ⊢[PRAAx] le (A*F) ((two*E₂*E₁)*(C*(T*U)))
   ipra_le 𝔞 A * sl half + 2 * 𝔞 U * sl paid
 
@@ -154,18 +149,15 @@ theorem report_row_reserves_fit (N : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) 
   intro X L
   let b := succ (blog X); let S := reportScale N
   let S₁ := succ (isqrt N)*(L*L); let S₂ := succ (isqrt X)*(L*L)
-  have hn : Γ ⊢[PRAAx] le one N := by ipra_le sl hN + 99
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_pos [hN]
   have hb : Γ ⊢[PRAAx] le (L*L) (b*b) := sq_le_sq (report_log_le N hn)
   have lo : Γ ⊢[PRAAx] le S₁ S := mul_le_mul_left (succ (isqrt N)) hb
-  have hi : Γ ⊢[PRAAx] le (two*S₂) (num 3*S) :=
-    le_congr (by dsimp only [S₂]; ipra_ring) (by dsimp only [S,reportScale,X,b]; ipra_ring)
-      (Common.mul_le_mul (report_root_double N hN) hb)
-  have unit : Γ ⊢[PRAAx] le one S :=
-    Common.one_le_mul _ _ (Common.one_le_succ _)
-      (Common.one_le_mul b b (Common.one_le_succ _) (Common.one_le_succ _))
+  have hi : Γ ⊢[PRAAx] le (two*S₂) (num 3*S) := by
+    ipra_le! with [Common.mul_le_mul (report_root_double N hN) hb] using [S₂, S, reportScale, X, b]
+  have unit : Γ ⊢[PRAAx] le one S := by ipra_pos using [S, reportScale]
   change Γ ⊢[PRAAx] le (num 4*(two*S₁+num 3)+two*(two*S₂+num 3)+two*(num 18*S)+num 18*S+one)
     (num 6033*S)
-  ipra_le 8*sl lo + 2*sl hi + 19*sl unit + 5946*𝔞 S
+  ipra_le! with [lo, hi, unit]
 
 /-- The literal comparator in the extra divisor context uses exactly the
 same cutoff-based scale. -/
