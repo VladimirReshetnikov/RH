@@ -53,10 +53,10 @@ private theorem from_cells {a b c x y z : PTm n}
   ipra_rw [ea,eb,ec] using [subst_relation]
   exact e
 
-theorem right_column (X Y A M d i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i d) (hj : Γ ⊢[PRAAx] lt j d) :
-    Γ ⊢[PRAAx] relation qone qone (cell (rightMap X A d M d) i j)
-      (cell (rightMap X (residual Y A M d) d M d) i j) (cell (rightMap X Y d M d) i j) := by
+theorem right_column {K : PTm n} (X Y A M d i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i K) (hj : Γ ⊢[PRAAx] lt j d) :
+    Γ ⊢[PRAAx] relation qone qone (cell (rightMap X A K M d) i j)
+      (cell (rightMap X (residual Y A M d) K M d) i j) (cell (rightMap X Y K M d) i j) := by
   refine from_cells (right_map_cell _ _ _ _ _ _ _ hi hj)
     (right_map_cell _ _ _ _ _ _ _ hi hj) (right_map_cell _ _ _ _ _ _ _ hi hj) ?_
   refine total _ _ _ _ _ _ _ _ _ ?_
