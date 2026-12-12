@@ -65,59 +65,41 @@ theorem quotient_delayed_succ (C z N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] equal (delayed (quotient C z N) (succ i)) (horner C z (succ i)) :=
   equal_trans (delayed_succ _ _) (quotient_padded C z N i hi)
 
+private theorem congrDelayed {C z N i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
+    Γ ⊢[PRAAx] delayed (quotient C z N) i ≐ delayed (quotient C z N) j := by
+  simpa using Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (delayed (quotient (var 0) (var 1) (var 2)) (var 3) : PTm 4)
+    (σ := ![C,z,N,i]) (σ' := ![C,z,N,j]) (fun k => by fin_cases k <;> first | exact h | exact .eqRefl _)
+
 theorem quotient_delayed (C z N i : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
-    Γ ⊢[PRAAx] equal (delayed (quotient C z N) i) (horner C z i) := by
-  refine .orE (zero_or_succ i) ?_ ?_
-  · have h := Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := i ≐ zero)
-    have e := Prf.eqCongr (Ax := PRAAx) (Γ := (i ≐ zero) :: Γ)
-      (delayed (quotient (var 0) (var 1) (var 2)) (var 3) : PTm 4)
-      (σ := ![C,z,N,i]) (σ' := ![C,z,N,zero]) (fun j => by fin_cases j <;> first | exact h | exact .eqRefl _)
-    have codeEq : (i ≐ zero) :: Γ ⊢[PRAAx] delayed (quotient C z N) i ≐ delayed (quotient C z N) zero := by simpa using e
-    exact equal_trans (equal_of_code codeEq)
-      (equal_trans (quotient_delayed_zero C z N)
-        (equal_symm (equal_of_code (congrAp3 hornerF h (.eqRefl _) (.eqRefl _)))))
-  · have h := Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := i ≐ succ (pred i))
-    have range : (i ≐ succ (pred i)) :: Γ ⊢[PRAAx] lt (pred i) N := le_congr h (.eqRefl _) hi.wk
-    have e := Prf.eqCongr (Ax := PRAAx) (Γ := (i ≐ succ (pred i)) :: Γ)
-      (delayed (quotient (var 0) (var 1) (var 2)) (var 3) : PTm 4)
-      (σ := ![C,z,N,i]) (σ' := ![C,z,N,succ (pred i)]) (fun j => by fin_cases j <;> first | exact h | exact .eqRefl _)
-    have codeEq : (i ≐ succ (pred i)) :: Γ ⊢[PRAAx] delayed (quotient C z N) i ≐ delayed (quotient C z N) (succ (pred i)) := by simpa using e
-    exact equal_trans (equal_of_code codeEq)
-      (equal_trans (quotient_delayed_succ C z N (pred i) range)
-        (equal_symm (equal_of_code (congrAp3 hornerF h (.eqRefl _) (.eqRefl _)))))
+    Γ ⊢[PRAAx] equal (delayed (quotient C z N) i) (horner C z i) :=
+  .orE (zero_or_succ i)
+    (equal_trans (equal_of_code (congrDelayed Prf.hyp0))
+      (equal_trans (quotient_delayed_zero C z N) (equal_symm (equal_of_code (congrAp3 hornerF Prf.hyp0 (.eqRefl _) (.eqRefl _))))))
+    (equal_trans (equal_of_code (congrDelayed Prf.hyp0))
+      (equal_trans (quotient_delayed_succ C z N (pred i) (le_congr Prf.hyp0 (.eqRefl _) hi.wk))
+        (equal_symm (equal_of_code (congrAp3 hornerF Prf.hyp0 (.eqRefl _) (.eqRefl _))))))
 
 /-- Every coefficient before the constant tail is exactly reconstructed. -/
 theorem coefficient_inside (C z N i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]
     equal (linearCoefficient (quotient C z N) z i) (entry C i) := by
-  have q := quotient_padded C z N i hi
-  have d := quotient_delayed C z N i (le_trans (le_succ_self _) hi)
+  have q := quotient_padded C z N i hi; have d := quotient_delayed C z N i (le_trans (le_succ_self _) hi)
   have h := values_of_code (horner_succ (Γ := Γ) C z i)
   have c := padded_inside C i (lt_congr (.eqRefl _) hC.eqSymm (lt_of_lt_of_le hi (le_succ_self N)))
   apply equal_of_values
-  · simp only [linearCoefficient,re_sub,re_mul]
-    rw [equal_re q,equal_re d,equal_im d,h.1,re_add,re_mul,equal_re c]
-    ring
-  · simp only [linearCoefficient,im_sub,im_mul]
-    rw [equal_im q,equal_re d,equal_im d,h.2,im_add,im_mul,equal_im c]
-    ring
+  · simp only [linearCoefficient,re_sub,re_mul]; rw [equal_re q,equal_re d,equal_im d,h.1,re_add,re_mul,equal_re c]; ring
+  · simp only [linearCoefficient,im_sub,im_mul]; rw [equal_im q,equal_re d,equal_im d,h.2,im_add,im_mul,equal_im c]; ring
 
 /-- The constant coefficient additionally receives the computed remainder. -/
 theorem coefficient_tail (C z N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) : Γ ⊢[PRAAx]
     equal (add (linearCoefficient (quotient C z N) z N) (remainder C z)) (entry C N) := by
   have q := padded_outside (Γ := Γ) (quotient C z N) N (le_congr (quotient_length C z N).eqSymm (.eqRefl _) (le_refl _))
-  have d := quotient_delayed (Γ := Γ) C z N N (le_refl _)
-  have h := values_of_code (horner_succ (Γ := Γ) C z N)
-  have r := values_of_code (Γ := Γ) (a := remainder C z) (b := horner C z (succ N))
-    (congrAp3 hornerF hC (.eqRefl _) (.eqRefl _))
+  have d := quotient_delayed (Γ := Γ) C z N N (le_refl _); have h := values_of_code (horner_succ (Γ := Γ) C z N)
+  have r := values_of_code (Γ := Γ) (a := remainder C z) (b := horner C z (succ N)) (congrAp3 hornerF hC (.eqRefl _) (.eqRefl _))
   have c := padded_inside C N (lt_congr (.eqRefl _) hC.eqSymm (le_refl _))
   apply equal_of_values
-  · simp only [re_add,linearCoefficient,re_sub,re_mul]
-    rw [equal_re q,equal_re d,equal_im d,r.1,h.1,re_add,re_mul,equal_re c,re_zero]
-    ring
-  · simp only [im_add,linearCoefficient,im_sub,im_mul]
-    rw [equal_im q,equal_re d,equal_im d,r.2,h.2,im_add,im_mul,equal_im c,im_zero]
-    ring
+  · simp only [re_add,linearCoefficient,re_sub,re_mul]; rw [equal_re q,equal_re d,equal_im d,r.1,h.1,re_add,re_mul,equal_re c,re_zero]; ring
+  · simp only [im_add,linearCoefficient,im_sub,im_mul]; rw [equal_im q,equal_re d,equal_im d,r.2,h.2,im_add,im_mul,equal_im c,im_zero]; ring
 
 /-! Runtime-prefix evaluation proves the complete polynomial identity. -/
 
@@ -130,38 +112,27 @@ ipra_subst prefixLaw
 theorem prefix_zero (C z y N : PTm n) : Γ ⊢[PRAAx]
     equal (horner C y (succ zero))
       (add (mul (sub y z) (horner (quotient C z N) y zero)) (horner C z (succ zero))) := by
-  have a := values_of_code (horner_succ (Γ := Γ) C y zero)
-  have b := values_of_code (horner_succ (Γ := Γ) C z zero)
-  have az := values_of_code (horner_zero (Γ := Γ) C y)
-  have bz := values_of_code (horner_zero (Γ := Γ) C z)
+  have a := values_of_code (horner_succ (Γ := Γ) C y zero); have b := values_of_code (horner_succ (Γ := Γ) C z zero)
+  have az := values_of_code (horner_zero (Γ := Γ) C y); have bz := values_of_code (horner_zero (Γ := Γ) C z)
   have qz := values_of_code (horner_zero (Γ := Γ) (quotient C z N) y)
   apply equal_of_values
-  · rw [a.1,re_add,re_mul,az.1,az.2,re_add,re_mul,qz.1,qz.2,b.1,re_add,re_mul,bz.1,bz.2,re_zero,im_zero]
-    ring
-  · rw [a.2,im_add,im_mul,az.1,az.2,im_add,im_mul,qz.1,qz.2,b.2,im_add,im_mul,bz.1,bz.2,re_zero,im_zero]
-    ring
+  · rw [a.1,re_add,re_mul,az.1,az.2,re_add,re_mul,qz.1,qz.2,b.1,re_add,re_mul,bz.1,bz.2,re_zero,im_zero]; ring
+  · rw [a.2,im_add,im_mul,az.1,az.2,im_add,im_mul,qz.1,qz.2,b.2,im_add,im_mul,bz.1,bz.2,re_zero,im_zero]; ring
 
 theorem prefix_step (C z y N k : PTm n) (hk : Γ ⊢[PRAAx] lt k N)
     (ih : Γ ⊢[PRAAx] equal (horner C y (succ k))
       (add (mul (sub y z) (horner (quotient C z N) y k)) (horner C z (succ k)))) : Γ ⊢[PRAAx]
     equal (horner C y (succ (succ k)))
       (add (mul (sub y z) (horner (quotient C z N) y (succ k))) (horner C z (succ (succ k)))) := by
-  have a := values_of_code (horner_succ (Γ := Γ) C y (succ k))
-  have b := values_of_code (horner_succ (Γ := Γ) C z (succ k))
-  have q := values_of_code (horner_succ (Γ := Γ) (quotient C z N) y k)
-  have coeff := quotient_padded C z N k hk
-  have ir := equal_re ih
-  have ii := equal_im ih
+  have a := values_of_code (horner_succ (Γ := Γ) C y (succ k)); have b := values_of_code (horner_succ (Γ := Γ) C z (succ k))
+  have q := values_of_code (horner_succ (Γ := Γ) (quotient C z N) y k); have coeff := quotient_padded C z N k hk
+  have ir := equal_re ih; have ii := equal_im ih
   simp only [re_add,im_add,re_mul,im_mul,re_sub,im_sub] at ir ii
   apply equal_of_values
-  · rw [a.1,re_add,re_mul,re_add,re_mul,q.1,q.2,b.1,re_add,re_mul]
-    simp only [re_add,im_add,re_mul,im_mul,re_sub,im_sub]
-    rw [equal_re coeff,equal_im coeff]
-    linear_combination ZT.toZ Γ (re y)*ir-ZT.toZ Γ (im y)*ii
-  · rw [a.2,im_add,im_mul,im_add,im_mul,q.1,q.2,b.2,im_add,im_mul]
-    simp only [re_add,im_add,re_mul,im_mul,re_sub,im_sub]
-    rw [equal_re coeff,equal_im coeff]
-    linear_combination ZT.toZ Γ (im y)*ir+ZT.toZ Γ (re y)*ii
+  · rw [a.1,re_add,re_mul,re_add,re_mul,q.1,q.2,b.1,re_add,re_mul]; simp only [re_add,im_add,re_mul,im_mul,re_sub,im_sub]
+    rw [equal_re coeff,equal_im coeff]; linear_combination ZT.toZ Γ (re y)*ir-ZT.toZ Γ (im y)*ii
+  · rw [a.2,im_add,im_mul,im_add,im_mul,q.1,q.2,b.2,im_add,im_mul]; simp only [re_add,im_add,re_mul,im_mul,re_sub,im_sub]
+    rw [equal_re coeff,equal_im coeff]; linear_combination ZT.toZ Γ (im y)*ir+ZT.toZ Γ (re y)*ii
 
 theorem synthetic_prefix (C z y N k : PTm n) (hk : Γ ⊢[PRAAx] le k N) : Γ ⊢[PRAAx]
     equal (horner C y (succ k))
@@ -169,39 +140,28 @@ theorem synthetic_prefix (C z y N k : PTm n) (hk : Γ ⊢[PRAAx] le k N) : Γ �
   have all : Γ ⊢[PRAAx] .all (prefixLaw (Syn.shift C) (Syn.shift z) (Syn.shift y) (Syn.shift N) (var 0)) := by
     ipra_qfind (⟨le_QF _ _,⟨trivial,trivial⟩⟩) [subst_prefixLaw]
     · exact .impI (prefix_zero C z y N)
-    · refine .impI ?_
-      let I := prefixLaw (Syn.shift C) (Syn.shift z) (Syn.shift y) (Syn.shift N) (var 0)
-      exact prefix_step _ _ _ _ _ (Prf.hyp0 (Ax := PRAAx) (Γ := I :: Γ.map Fm.shift))
-        (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
-  have rule : Γ ⊢[PRAAx] prefixLaw C z y N k := by
-    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE k all
-  exact .impE rule hk
+    · exact .impI (prefix_step _ _ _ _ _ Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
+  exact .impE (show Γ ⊢[PRAAx] prefixLaw C z y N k by
+    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE k all) hk
 
 /-- Actual finite synthetic division, at every evaluation point, including
 N=0. The only shape premise identifies the input polynomial's true length. -/
 theorem division_evaluation (C z y N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) : Γ ⊢[PRAAx]
     equal (evaluate C y) (add (mul (sub y z) (evaluate (quotient C z N) y)) (remainder C z)) := by
   have h := synthetic_prefix (Γ := Γ) C z y N N (le_refl _)
-  have a := values_of_code (Γ := Γ) (a := evaluate C y) (b := horner C y (succ N))
-    (congrAp3 hornerF hC (.eqRefl _) (.eqRefl _))
-  have b := values_of_code (Γ := Γ) (a := remainder C z) (b := horner C z (succ N))
-    (congrAp3 hornerF hC (.eqRefl _) (.eqRefl _))
-  have q := values_of_code (Γ := Γ) (a := evaluate (quotient C z N) y) (b := horner (quotient C z N) y N)
-    (congrAp3 hornerF (quotient_length C z N) (.eqRefl _) (.eqRefl _))
+  have a := values_of_code (Γ := Γ) (a := evaluate C y) (b := horner C y (succ N)) (congrAp3 hornerF hC (.eqRefl _) (.eqRefl _))
+  have b := values_of_code (Γ := Γ) (a := remainder C z) (b := horner C z (succ N)) (congrAp3 hornerF hC (.eqRefl _) (.eqRefl _))
+  have q := values_of_code (Γ := Γ) (a := evaluate (quotient C z N) y) (b := horner (quotient C z N) y N) (congrAp3 hornerF (quotient_length C z N) (.eqRefl _) (.eqRefl _))
   apply equal_of_values
-  · rw [a.1,re_add,re_mul,q.1,q.2,b.1]
-    simpa only [re_add,re_mul] using equal_re h
-  · rw [a.2,im_add,im_mul,q.1,q.2,b.2]
-    simpa only [im_add,im_mul] using equal_im h
+  · rw [a.1,re_add,re_mul,q.1,q.2,b.1]; simpa only [re_add,re_mul] using equal_re h
+  · rw [a.2,im_add,im_mul,q.1,q.2,b.2]; simpa only [im_add,im_mul] using equal_im h
 
 /-- Synthetic division retains the input leading coefficient. -/
 theorem quotient_leading (C z N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     equal (entry (quotient C z N) zero) (entry C zero) := by
-  have q := values_of_code (quotient_lookup C z N zero hN)
-  have h := values_of_code (horner_succ (Γ := Γ) C z zero)
-  have hz := values_of_code (horner_zero (Γ := Γ) C z)
-  have c := padded_inside C zero (Order.zero_lt_of_eq_succ hC)
+  have q := values_of_code (quotient_lookup C z N zero hN); have h := values_of_code (horner_succ (Γ := Γ) C z zero)
+  have hz := values_of_code (horner_zero (Γ := Γ) C z); have c := padded_inside C zero (Order.zero_lt_of_eq_succ hC)
   apply equal_of_values
   · rw [q.1,h.1,re_add,re_mul,hz.1,hz.2,re_zero,im_zero,equal_re c]; ring
   · rw [q.2,h.2,im_add,im_mul,hz.1,hz.2,re_zero,im_zero,equal_im c]; ring

@@ -60,39 +60,28 @@ include hp
 theorem padd_comm (a b : PTm k) : Γ ⊢[PRAAx] padd p N a b ≐ padd p N b a := by
   refine word_ext hp (padd_lt _ _ _ _ hp) (padd_lt _ _ _ _ hp) ?_
   simp only [padd, shift_four]
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  exact (padd_coef _ _ _ _ hps hj).eqTrans
-    ((congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans (padd_coef _ _ _ _ hps hj).eqSymm)
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
+  exact (padd_coef _ _ _ _ hps Prf.hyp0).eqTrans ((congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans (padd_coef _ _ _ _ hps Prf.hyp0).eqSymm)
 
 theorem padd_assoc (a b c : PTm k) :
     Γ ⊢[PRAAx] padd p N (padd p N a b) c ≐ padd p N a (padd p N b c) := by
   refine word_ext hp (padd_lt _ _ _ _ hp) (padd_lt _ _ _ _ hp) ?_
   simp only [padd, shift_four]
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hM := Common.pos_of_one_le hps
-  -- Both sides are `(a_j + b_j + c_j) mod p`.
-  refine (padd_coef _ _ _ _ hps hj).eqTrans ?_
-  refine (rem_add_congr hM (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps hj))
-    (.eqRefl _)).eqTrans ?_
-  refine (congrAp2 remF (add_assoc _ _ _) (.eqRefl _)).eqTrans ?_
-  refine .eqTrans ?_ (padd_coef _ _ _ _ hps hj).eqSymm
-  exact rem_add_congr hM (.eqRefl _)
-    (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps hj)).eqSymm
+  exact (padd_coef _ _ _ _ hps Prf.hyp0).eqTrans
+    ((rem_add_congr hM (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps Prf.hyp0)) (.eqRefl _)).eqTrans
+      ((congrAp2 remF (add_assoc _ _ _) (.eqRefl _)).eqTrans
+        ((rem_add_congr hM (.eqRefl _) (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps Prf.hyp0)).eqSymm).eqTrans
+          (padd_coef _ _ _ _ hps Prf.hyp0).eqSymm)))
 
 theorem padd_zero_right {a : PTm k} (ha : Γ ⊢[PRAAx] lt a (pw p N)) : Γ ⊢[PRAAx] padd p N a zero ≐ a := by
   refine word_ext hp (padd_lt _ _ _ _ hp) ha ?_
   simp only [padd, shift_four, shf_zero]
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  have hM := Common.pos_of_one_le hps
-  refine (padd_coef _ _ _ _ hps hj).eqTrans ?_
-  refine (congrAp2 remF ((congrAdd (.eqRefl _) (coef_zero_word hps _)).eqTrans (add_zero _)) (.eqRefl _)).eqTrans ?_
-  exact rem_rem' _ hM
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
+  exact (padd_coef _ _ _ _ hps Prf.hyp0).eqTrans
+    ((congrAp2 remF ((congrAdd (.eqRefl _) (coef_zero_word hps _)).eqTrans (add_zero _)) (.eqRefl _)).eqTrans
+      (rem_rem' _ (Common.pos_of_one_le hps)))
 
 /-! ## Negation -/
 
@@ -104,23 +93,14 @@ theorem pneg_lt (a : PTm k) : Γ ⊢[PRAAx] lt (pneg p N a) (pw p N) := psmul_lt
 theorem padd_neg (a : PTm k) : Γ ⊢[PRAAx] padd p N a (pneg p N a) ≐ zero := by
   refine word_ext hp (padd_lt _ _ _ _ hp) (zero_lt_pw hp N) ?_
   simp only [pneg, padd, psmul, shift_four, shf_zero, sh_monus, shift_succ'']
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hM := Common.pos_of_one_le hps
-  have e := eq_add_of_le hps
-  refine (padd_coef _ _ _ _ hps hj).eqTrans ?_
-  -- `a_j + ((p − 1) a_j mod p) ≡ a_j + (p − 1) a_j = 0 + p a_j ≡ 0`.
-  refine (rem_add_congr hM (.eqRefl _)
-    (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj))).eqTrans ?_
   let a₀ := coef (Syn.shift p) (Syn.shift a) (var 0)
-  have hr : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      a₀ + monus (Syn.shift p) (succ zero) * a₀ ≐ Syn.shift p * a₀ :=
-    (congrAdd (one_mul a₀).eqSymm (.eqRefl _)).eqTrans
-      ((add_mul _ _ _).eqSymm.eqTrans (congrMul e.eqSymm (.eqRefl _)))
-  refine (congrAp2 remF (hr.eqTrans (zero_add _).eqSymm) (.eqRefl _)).eqTrans
-    ((rem_add_mul' hM).eqTrans ((rem_zero_left hps).eqTrans ?_))
-  exact (coef_zero_word hps _).eqSymm
+  exact (padd_coef _ _ _ _ hps Prf.hyp0).eqTrans
+    ((rem_add_congr hM (.eqRefl _) (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps Prf.hyp0))).eqTrans
+      ((congrAp2 remF (((congrAdd (one_mul a₀).eqSymm (.eqRefl _)).eqTrans
+          ((add_mul _ _ _).eqSymm.eqTrans (congrMul (eq_add_of_le hps).eqSymm (.eqRefl _)))).eqTrans (zero_add _).eqSymm) (.eqRefl _)).eqTrans
+        ((rem_add_mul' hM).eqTrans ((rem_zero_left hps).eqTrans (coef_zero_word hps _).eqSymm))))
 
 end
 
@@ -134,19 +114,14 @@ theorem psmul_padd (c a b : PTm k) :
     Γ ⊢[PRAAx] psmul p N c (padd p N a b) ≐ padd p N (psmul p N c a) (psmul p N c b) := by
   refine word_ext hp (psmul_lt _ _ _ _ hp) (padd_lt _ _ _ _ hp) ?_
   simp only [padd, psmul, shift_four]
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hM := Common.pos_of_one_le hps
-  -- Both sides are `c (a_j + b_j) mod p`.
-  refine (psmul_coef _ _ _ _ hps hj).eqTrans ?_
-  refine (rem_mul_congr hM (.eqRefl _)
-    (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps hj))).eqTrans ?_
-  refine (congrAp2 remF (mul_add _ _ _) (.eqRefl _)).eqTrans ?_
-  refine .eqTrans ?_ (padd_coef _ _ _ _ hps hj).eqSymm
-  exact rem_add_congr hM
-    (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj)).eqSymm
-    (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj)).eqSymm
+  exact (psmul_coef _ _ _ _ hps Prf.hyp0).eqTrans
+    ((rem_mul_congr hM (.eqRefl _) (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps Prf.hyp0))).eqTrans
+      ((congrAp2 remF (mul_add _ _ _) (.eqRefl _)).eqTrans
+        ((rem_add_congr hM (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps Prf.hyp0)).eqSymm
+            (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps Prf.hyp0)).eqSymm).eqTrans
+          (padd_coef _ _ _ _ hps Prf.hyp0).eqSymm)))
 
 /-- `conv(c · a, b, j) ≡ c · conv(a, b, j)` modulo `p`, for `j < N`. -/
 theorem conv_psmul_left (c a b : PTm k) {j : PTm k} (hj : Γ ⊢[PRAAx] lt j N) :
@@ -154,30 +129,23 @@ theorem conv_psmul_left (c a b : PTm k) {j : PTm k} (hj : Γ ⊢[PRAAx] lt j N) 
   refine (rem_conv_eq_sum (Foundations.EigenvalueBound.mB convB) _ _ _ _ _ hp
     ?_).eqTrans (congrAp2 remF (Foundations.EigenvalueBound.sum_scale convB _ _ _) (.eqRefl _))
   simp only [pack4, psmul, shift_pairT, shift_four]
-  have hps : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hiN : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hj).wk
+  have hps : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hMs := Common.pos_of_one_le hps
-  refine .eqTrans ?_ (congrAp2 remF (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm (.eqRefl _))
-  refine .eqTrans ?_ (congrAp2 remF (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm) (.eqRefl _))
-  refine (rem_mul_congr hMs (rem_eq_of_eq_rem hMs (psmul_coef _ _ _ _ hps hiN))
-    (.eqRefl _)).eqTrans ?_
-  exact congrAp2 remF (mul_assoc _ _ _) (.eqRefl _)
+  exact (rem_mul_congr hMs (rem_eq_of_eq_rem hMs (psmul_coef _ _ _ _ hps (lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hj).wk))) (.eqRefl _)).eqTrans
+    ((congrAp2 remF (mul_assoc _ _ _) (.eqRefl _)).eqTrans
+      ((congrAp2 remF (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm) (.eqRefl _)).eqTrans
+        (congrAp2 remF (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm (.eqRefl _))))
 
 /-- `(c · a) · b = c · (a · b)`. -/
 theorem pmul_psmul_left (c a b : PTm k) :
     Γ ⊢[PRAAx] pmul p N (psmul p N c a) b ≐ psmul p N c (pmul p N a b) := by
   refine word_ext hp (pmul_lt _ _ _ _ hp) (psmul_lt _ _ _ _ hp) ?_
   simp only [pmul, psmul, shift_four]
-  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
-    (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hM := Common.pos_of_one_le hps
-  refine (pmul_coef _ _ _ _ hps hj).eqTrans ((conv_psmul_left _ _ hps _ _ _ hj).eqTrans ?_)
-  refine .eqTrans ?_ (psmul_coef _ _ _ _ hps hj).eqSymm
-  exact rem_mul_congr hM (.eqRefl _)
-    (rem_eq_of_eq_rem hM (pmul_coef _ _ _ _ hps hj)).eqSymm
+  exact (pmul_coef _ _ _ _ hps Prf.hyp0).eqTrans ((conv_psmul_left _ _ hps _ _ _ Prf.hyp0).eqTrans
+    ((rem_mul_congr hM (.eqRefl _) (rem_eq_of_eq_rem hM (pmul_coef _ _ _ _ hps Prf.hyp0)).eqSymm).eqTrans
+      (psmul_coef _ _ _ _ hps Prf.hyp0).eqSymm))
 
 end
 

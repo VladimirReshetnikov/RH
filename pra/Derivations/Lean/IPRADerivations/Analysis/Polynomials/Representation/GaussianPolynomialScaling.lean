@@ -34,11 +34,11 @@ ipra_subst scaled
 
 theorem scale_body_at (C B i : PTm n) : Γ ⊢[PRAAx]
     inst2 scaleBody i (pairT B C) ≐ scale B (entry C i) := by
-  have e := Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (scale (var 0) (entry (var 1) (var 2)) : PTm 3)
-    (σ := ![fstT (pairT B C),sndT (pairT B C),i]) (σ' := ![B,C,i])
-    (fun j => by fin_cases j; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _)
   simpa only [scaleBody,inst2,ComplexLogarithmRemainder.subst_scale,subst_entry,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using e
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
+    Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (scale (var 0) (entry (var 1) (var 2)) : PTm 3)
+      (σ := ![fstT (pairT B C),sndT (pairT B C),i]) (σ' := ![B,C,i])
+      (fun j => by fin_cases j; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _)
 
 theorem scaled_length (C B : PTm n) : Γ ⊢[PRAAx] length (scaled C B) ≐ length C := sequence_length _ _ _
 theorem scaled_lookup (C B i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length C)) :
@@ -46,9 +46,7 @@ theorem scaled_lookup (C B i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length C)) :
   (sequence_decode scaleBody hi).eqTrans (scale_body_at C B i)
 
 theorem scale_equal (B : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] equal a b) : Γ ⊢[PRAAx] equal (scale B a) (scale B b) := by
-  apply equal_of_values
-  · simp only [re_scale]; rw [equal_re h]
-  · simp only [im_scale]; rw [equal_im h]
+  apply equal_of_values <;> simp only [re_scale,im_scale,equal_re h,equal_im h]
 
 theorem scale_scale (B E a : PTm n) : Γ ⊢[PRAAx] equal (scale B (scale E a)) (scale (B*E) a) := by
   apply equal_of_values <;> simp only [re_scale,im_scale] <;> ipra_simps <;> ring
@@ -75,20 +73,14 @@ theorem homogeneous_zero (C B z D : PTm n) : Γ ⊢[PRAAx]
 theorem homogeneous_step (C B z D k : PTm n) (hk : Γ ⊢[PRAAx] lt k (length C))
     (h : Γ ⊢[PRAAx] equal (H (scaled C B) z D k) (scale B (H C z D k))) : Γ ⊢[PRAAx]
     equal (H (scaled C B) z D (succ k)) (scale B (H C z D (succ k))) := by
-  have s := GaussianPolynomialPerturbation.H_succ (Γ := Γ) (scaled C B) z D k
-    (lt_congr (.eqRefl _) (scaled_length C B).eqSymm hk)
-  have c := GaussianPolynomialPerturbation.H_succ (Γ := Γ) C z D k hk
-  have sr := equal_re s; have si := equal_im s
-  have cr := equal_re c; have ci := equal_im c
-  have ir := equal_re h; have ii := equal_im h
-  have lookup := values_of_code (scaled_lookup (Γ := Γ) C B k hk)
-  have lr := lookup.1; have li := lookup.2
+  have s := GaussianPolynomialPerturbation.H_succ (Γ := Γ) (scaled C B) z D k (lt_congr (.eqRefl _) (scaled_length C B).eqSymm hk)
+  have c := GaussianPolynomialPerturbation.H_succ (Γ := Γ) C z D k hk; have lookup := values_of_code (scaled_lookup (Γ := Γ) C B k hk)
+  have sr := equal_re s; have si := equal_im s; have cr := equal_re c; have ci := equal_im c
+  have ir := equal_re h; have ii := equal_im h; have lr := lookup.1; have li := lookup.2
   simp only [re_add,im_add,re_mul,im_mul,re_scale,im_scale] at sr si cr ci ir ii lr li
   apply equal_of_values
-  · simp only [re_scale]
-    linear_combination sr-𝔞(B)*cr+ZT.toZ Γ (re z)*ir-ZT.toZ Γ (im z)*ii+𝔞(pw D k)*lr
-  · simp only [im_scale]
-    linear_combination si-𝔞(B)*ci+ZT.toZ Γ (im z)*ir+ZT.toZ Γ (re z)*ii+𝔞(pw D k)*li
+  · simp only [re_scale]; linear_combination sr-𝔞(B)*cr+ZT.toZ Γ (re z)*ir-ZT.toZ Γ (im z)*ii+𝔞(pw D k)*lr
+  · simp only [im_scale]; linear_combination si-𝔞(B)*ci+ZT.toZ Γ (im z)*ir+ZT.toZ Γ (re z)*ii+𝔞(pw D k)*li
 
 /-- QF induction proves the actual runtime homogeneous evaluator linear. -/
 theorem homogeneous_linearity (C B z D k : PTm n) (hk : Γ ⊢[PRAAx] le k (length C)) :
@@ -96,13 +88,9 @@ theorem homogeneous_linearity (C B z D k : PTm n) (hk : Γ ⊢[PRAAx] le k (leng
   have all : Γ ⊢[PRAAx] .all (prefixLaw (Syn.shift C) (Syn.shift B) (Syn.shift z) (Syn.shift D) (var 0)) := by
     ipra_qfind (⟨le_QF _ _,⟨trivial,trivial⟩⟩) [subst_prefixLaw]
     · exact .impI (homogeneous_zero C B z D)
-    · refine .impI ?_
-      let I := prefixLaw (Syn.shift C) (Syn.shift B) (Syn.shift z) (Syn.shift D) (var 0)
-      exact homogeneous_step _ _ _ _ _ (Prf.hyp0 (Ax := PRAAx) (Γ := I :: Γ.map Fm.shift))
-        (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
-  have rule : Γ ⊢[PRAAx] prefixLaw C B z D k := by
-    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE k all
-  exact .impE rule hk
+    · exact .impI (homogeneous_step _ _ _ _ _ Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
+  exact .impE (show Γ ⊢[PRAAx] prefixLaw C B z D k by
+    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE k all) hk
 
 def crossErrors (F G N A B E : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶
@@ -114,13 +102,10 @@ ipra_subst crossErrors [Syn.subst_shift, Syn.shift_subst]
 
 theorem cross_error_at (F G N A B E j : PTm n) (h : Γ ⊢[PRAAx] crossErrors F G N A B E)
     (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
-    le ((B*B)*normSq (GaussianRootAlgebra.sub (entry G (succ j)) (entry F (succ j)))) ((A*A)*(E*E)) := by
-  have rule : Γ ⊢[PRAAx] lt j N ⟶
-      le ((B*B)*normSq (GaussianRootAlgebra.sub (entry G (succ j)) (entry F (succ j)))) ((A*A)*(E*E)) := by
-    simpa only [crossErrors,Fm.subst_imp,subst_lt,subst_le,PTm.subst_mul,
-      ComplexLogarithmRemainder.subst_normSq,GaussianRootAlgebra.subst_sub,subst_entry,
-      ConciseIPRA.PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j h
-  exact .impE rule hj
+    le ((B*B)*normSq (GaussianRootAlgebra.sub (entry G (succ j)) (entry F (succ j)))) ((A*A)*(E*E)) :=
+  .impE (show Γ ⊢[PRAAx] lt j N ⟶ le ((B*B)*normSq (GaussianRootAlgebra.sub (entry G (succ j)) (entry F (succ j)))) ((A*A)*(E*E)) by
+    simpa only [crossErrors,Fm.subst_imp,subst_lt,subst_le,PTm.subst_mul,ComplexLogarithmRemainder.subst_normSq,
+      GaussianRootAlgebra.subst_sub,subst_entry,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j h) hj
 
 /-- A rational tolerance is cleared by the actual coefficient program,
 retaining B exactly instead of rounding A/B to an integer. -/
@@ -131,20 +116,15 @@ theorem scaled_coefficient_errors (F G N A B E : PTm n)
   ipra_enter [hin] with [fs := hF, gs := hG, errors := h] using [subst_le, subst_length,
     ConciseIPRA.PTm.subst_succ, subst_crossErrors]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have fi : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift F)) :=
-    lt_of_lt_of_le ((succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0) fs
-  have gi : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift G)) :=
-    lt_of_lt_of_le ((succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0) gs
-  have eq := equal_trans (GaussianPolynomialPerturbation.sub_equal
-    (equal_of_code (scaled_lookup (Syn.shift G) (Syn.shift B) (succ (var 0)) gi))
-    (equal_of_code (scaled_lookup (Syn.shift F) (Syn.shift B) (succ (var 0)) fi)))
-      (GaussianPolynomialPerturbation.scale_sub _ _ _)
-  have norm := (normSq_equal eq).eqTrans (ComplexLogarithmRemainder.normSq_scale _ _)
-  have value := cross_error_at _ _ _ _ _ _ (var 0) errors Prf.hyp0
-  have radius : Δ ⊢[PRAAx] (Syn.shift A*Syn.shift A)*(Syn.shift E*Syn.shift E) ≐
-      (Syn.shift A*Syn.shift E)*(Syn.shift A*Syn.shift E) := by ipra_ring
+  have fi : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift F)) := lt_of_lt_of_le ((succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0) fs
+  have gi : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift G)) := lt_of_lt_of_le ((succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0) gs
   simpa only [Δ,bounded,Syn.shift,subst_scaled,PTm.subst_mul] using
-    le_congr norm.eqSymm radius value
+    le_congr ((normSq_equal (equal_trans (GaussianPolynomialPerturbation.sub_equal
+      (equal_of_code (scaled_lookup (Syn.shift G) (Syn.shift B) (succ (var 0)) gi))
+      (equal_of_code (scaled_lookup (Syn.shift F) (Syn.shift B) (succ (var 0)) fi)))
+      (GaussianPolynomialPerturbation.scale_sub _ _ _))).eqTrans (ComplexLogarithmRemainder.normSq_scale _ _)).eqSymm
+      (by ipra_ring : Δ ⊢[PRAAx] (Syn.shift A*Syn.shift A)*(Syn.shift E*Syn.shift E) ≐ (Syn.shift A*Syn.shift E)*(Syn.shift A*Syn.shift E))
+      (cross_error_at _ _ _ _ _ _ (var 0) errors Prf.hyp0)
 
 def scaledF : PR 2 := PTm.toPR (scaled (var 0) (var 1))
 theorem scaled_at (C B : PTm n) : Γ ⊢[PRAAx] ap2 scaledF C B ≐ scaled C B := by

@@ -58,16 +58,14 @@ theorem inst2_sqB (x y : PTm n) :
 
 theorem sq_at (x p a : PTm n) :
     Γ ⊢[PRAAx] inst2 sqB x (pairT p a) ≐ eqb (rem (x * x) p) (rem a p) := by
-  rw [inst2_sqB]
-  exact congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (congrAp2 remF (snd_pair _ _) (fst_pair _ _))
+  rw [inst2_sqB]; exact congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (congrAp2 remF (snd_pair _ _) (fst_pair _ _))
 
 /-- A successful square search returns a root below the search bound. -/
 theorem sq_search_witness {p a : PTm n} (h : Γ ⊢[PRAAx] exB sqB p (pairT p a) ≐ one) :
     let x := wit sqB p (pairT p a)
-    Γ ⊢[PRAAx] lt x p ⋏ (rem (x * x) p ≐ rem a p) := by
-  have witness := ex_elim sqB h
-  exact .andI witness.andE₁ (eq_of_eqb_ne (.impI (.impE witness.andE₂.wk
-    ((sq_at _ _ _).eqTrans Prf.hyp0))))
+    Γ ⊢[PRAAx] lt x p ⋏ (rem (x * x) p ≐ rem a p) :=
+  let witness := ex_elim sqB h
+  .andI witness.andE₁ (eq_of_eqb_ne (.impI (.impE witness.andE₂.wk ((sq_at _ _ _).eqTrans Prf.hyp0))))
 
 /-- A failed square search excludes every root below the search bound. -/
 theorem sq_search_no_root {p a x : PTm n} (h : Γ ⊢[PRAAx] exB sqB p (pairT p a) ≐ zero)
@@ -76,9 +74,7 @@ theorem sq_search_no_root {p a x : PTm n} (h : Γ ⊢[PRAAx] exB sqB p (pairT p 
 
 /-- `∏_{i<M} (i + 1) = M!`. -/
 theorem prod_id (M y : PTm n) : Γ ⊢[PRAAx] ap2 (prodF idB) M y ≐ fact M := by
-  refine prod_congr_bounded idB (succ (var 0)) y zero M (.allI (.impI ?_))
-  rw [inst2_idB, inst2_idB]
-  exact .eqRefl _
+  refine prod_congr_bounded idB (succ (var 0)) y zero M (.allI (.impI ?_)); rw [inst2_idB, inst2_idB]; exact .eqRefl _
 
 /-! ## The pair product -/
 
@@ -90,29 +86,20 @@ theorem pair_congr {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx
         ap2 (prodF (pw idB (EB sB))) (pred p) (pairT p a)) p := by
   have hp1 := p_pos (prime_two hp)
   have hp' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift p) := by simpa [Fm.shift, Syn.shift] using hp.shift
-  have hp1' := p_pos (prime_two hp')
-  have hc' := shift_cop hc
-  have ha' := shift_cop ha
   have sM : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
   obtain ⟨hr, hi, ht⟩ := unit_perm hp hc ha
-  have pp := pair_prod hr hi ht idB
-  have q1 : Γ ⊢[PRAAx]
-      rem (ap2 (prodF (pw (idB * Permutation.FS idB sB) (LB sB))) (pred p) (pairT p a)) p ≐
-        rem (ap2 (prodF (pw aB (LB sB))) (pred p) (pairT p a)) p := by
-    refine prod_congr_mod _ _ hp1 (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [sM, inst2_pw, inst2_pw, inst2_mulB, Permutation.inst2_FS, inst2_idB, inst2_idB, inst2_aB]
-    refine pw_rem_congr hp1'.wk ?_ _
-    exact (congrAp2 remF (congrMul (.eqRefl _) (congrSucc (s_at _ _ _))) (.eqRefl _)).eqTrans
-      ((pair_mul hp'.wk hc'.wk Prf.hyp0).eqTrans (congrAp2 remF (snd_pair _ _).eqSymm (.eqRefl _)))
-  have q2 : Γ ⊢[PRAAx] ap2 (prodF (pw aB (LB sB))) (pred p) (pairT p a) ≐
-      pw a (ap2 (sumF (LB sB)) (pred p) (pairT p a)) := by
-    refine prod_pw_of (pw aB (LB sB)) (LB sB) (c := a) (x := pairT p a) (y := pairT p a) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [inst2_pw, inst2_aB]
-    exact congrPw (snd_pair _ _) (.eqRefl _)
-  exact (congrAp2 remF ((prod_id _ _).eqSymm.eqTrans pp) (.eqRefl _)).eqTrans
-    (rem_mul_congr2 hp1 (q1.eqTrans (congrAp2 remF q2 (.eqRefl _)))
+  exact (congrAp2 remF ((prod_id _ _).eqSymm.eqTrans (pair_prod hr hi ht idB)) (.eqRefl _)).eqTrans
+    (rem_mul_congr2 hp1
+      ((prod_congr_mod _ _ hp1 (.allI (.impI (by
+          simp only [shift_pairT]
+          rw [sM, inst2_pw, inst2_pw, inst2_mulB, Permutation.inst2_FS, inst2_idB, inst2_idB, inst2_aB]
+          exact pw_rem_congr (p_pos (prime_two hp')).wk
+            ((congrAp2 remF (congrMul (.eqRefl _) (congrSucc (s_at _ _ _))) (.eqRefl _)).eqTrans
+              ((pair_mul hp'.wk (shift_cop hc).wk Prf.hyp0).eqTrans (congrAp2 remF (snd_pair _ _).eqSymm (.eqRefl _)))) _)))).eqTrans
+        (congrAp2 remF
+          (prod_pw_of (pw aB (LB sB)) (LB sB) (c := a) (x := pairT p a) (y := pairT p a) (.allI (.impI (by
+            simp only [shift_pairT]; rw [inst2_pw, inst2_aB]; exact congrPw (snd_pair _ _) (.eqRefl _)))))
+          (.eqRefl _)))
       (.eqRefl (rem (ap2 (prodF (pw idB (EB sB))) (pred p) (pairT p a)) p)))
 
 /-! ## No fixed points -/
@@ -129,19 +116,15 @@ theorem no_fixed {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx
     (hE : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (pred p)) ⟶
       (inst2 (EB sB) (var 0) (Syn.shift (pairT p a)) ≐ zero))) :
     Γ ⊢[PRAAx] rem (fact (pred p)) p ≐ rem (pw a (half p)) p := by
-  have hp1 := p_pos (prime_two hp)
   obtain ⟨hr, hi, ht⟩ := unit_perm hp hc ha
-  have pe : Γ ⊢[PRAAx] ap2 (prodF (pw idB (EB sB))) (pred p) (pairT p a) ≐ one := by
-    refine (prod_congr_bounded _ (one : PTm 2) (pairT p a) (pairT p a) (pred p) (.allI (.impI ?_))).eqTrans
-      (prod_one _ _)
-    rw [inst2_pw, one_inst]
-    exact (congrPw (.eqRefl _) (Prf.impE hE.allOpen.wk Prf.hyp0)).eqTrans (pw_zero _)
-  have se : Γ ⊢[PRAAx] ap2 (sumF (EB sB)) (pred p) (pairT p a) ≐ zero := sum_zero_of_bounded _ _ _ hE
-  have pc := pair_count hr hi ht
-  have cnt : Γ ⊢[PRAAx] ap2 (sumF (LB sB)) (pred p) (pairT p a) ≐ half p :=
-    mul_cancel (Common.succ_pos _) (count_alg pc se (odd_of hodd) hp1)
   exact (pair_congr hp hc ha).eqTrans (congrAp2 remF
-    ((congrMul (congrPw (.eqRefl _) cnt) pe).eqTrans (mul_one_r _)) (.eqRefl _))
+    ((congrMul
+      (congrPw (.eqRefl _) (mul_cancel (Common.succ_pos _)
+        (count_alg (pair_count hr hi ht) (sum_zero_of_bounded _ _ _ hE) (odd_of hodd) (p_pos (prime_two hp)))))
+      ((prod_congr_bounded _ (one : PTm 2) (pairT p a) (pairT p a) (pred p) (.allI (.impI (by
+        rw [inst2_pw, one_inst]
+        exact (congrPw (.eqRefl _) (Prf.impE hE.allOpen.wk Prf.hyp0)).eqTrans (pw_zero _))))).eqTrans (prod_one _ _))).eqTrans
+      (mul_one_r _)) (.eqRefl _))
 
 /-- If no `x < p` has `x² ≡ a (mod p)`, then `(p − 1)! ≡ a^h (mod p)` for an odd prime `p = 2h + 1` and
 `gcd(a, p) = 1`. -/
@@ -151,23 +134,14 @@ theorem euler_nonresidue {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ �
     Γ ⊢[PRAAx] rem (fact (pred p)) p ≐ rem (pw a (half p)) p := by
   refine no_fixed hp hodd hc ha (.allI (.impI ?_))
   have hp' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift p) := by simpa [Fm.shift, Syn.shift] using hp.shift
-  have hp1' := p_pos (prime_two hp')
-  have hc' := shift_cop hc
-  have ha' := shift_cop ha
   have hnr' : (Γ.map Fm.shift) ⊢[PRAAx] exB sqB (Syn.shift p) (pairT (Syn.shift p) (Syn.shift a)) ≐ zero := by
     simpa [Fm.shift, Syn.shift] using hnr.shift
-  have sM : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
   simp only [shift_pairT]
-  rw [sM, inst2_EB]
-  refine .orE (eq_or_ne (var 0) (inst2 sB (var 0) (pairT (Syn.shift p) (Syn.shift a)))) ?_ (eqb_of_ne Prf.hyp0)
-  let C : List (Fm PTm (n + 1)) :=
-    ((var 0 : PTm (n + 1)) ≐ inst2 sB (var 0) (pairT (Syn.shift p) (Syn.shift a))) ::
-      lt (var 0) (pred (Syn.shift p)) :: Γ.map Fm.shift
-  have hi : C ⊢[PRAAx] lt (var 0) (pred (Syn.shift p)) := Prf.hyp1
-  have e : C ⊢[PRAAx] (var 0 : PTm (n + 1)) ≐ pred (res (succ (var 0)) (Syn.shift p) (Syn.shift a)) :=
-    (Prf.hyp0 : C ⊢[PRAAx] _).eqTrans (s_at _ _ _)
-  have fs := fixed_sq hp'.wk.wk hc'.wk.wk hi e
-  exact .botE _ (.impE (sq_search_no_root hnr'.wk.wk (succ_lt_of hp1'.wk.wk hi)) fs)
+  rw [show Syn.shift (pred p) = pred (Syn.shift p) by simp [Syn.shift], inst2_EB]
+  exact .orE (eq_or_ne (var 0) (inst2 sB (var 0) (pairT (Syn.shift p) (Syn.shift a))))
+    (.botE _ (.impE (sq_search_no_root hnr'.wk.wk (succ_lt_of (p_pos (prime_two hp')).wk.wk Prf.hyp1))
+      (fixed_sq hp'.wk.wk (shift_cop hc).wk.wk Prf.hyp1 (Prf.hyp0.eqTrans (s_at _ _ _)))))
+    (eqb_of_ne Prf.hyp0)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.PairProduct
 

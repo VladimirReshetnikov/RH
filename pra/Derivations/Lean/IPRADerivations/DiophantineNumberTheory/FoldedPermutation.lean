@@ -46,8 +46,7 @@ theorem inst3_bF3 (i p a : PTm n) : inst3 bF3 i p a = bF i p a := by simp [inst3
 
 theorem congrBF {i i' p p' a a' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i') (h₂ : Γ ⊢[PRAAx] p ≐ p')
     (h₃ : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx] bF i p a ≐ bF i' p' a' := by
-  have e := congrInst3 bF3 h₁ h₂ h₃
-  rwa [inst3_bF3 i p a, inst3_bF3 i' p' a'] at e
+  simpa only [inst3_bF3] using congrInst3 bF3 h₁ h₂ h₃
 
 /-- `fold p r` over `0 = r`, `1 = p`. -/
 abbrev fold2 : PTm 2 := fold (var 1) (var 0)
@@ -55,8 +54,7 @@ abbrev fold2 : PTm 2 := fold (var 1) (var 0)
 theorem inst2_fold2 (r p : PTm n) : inst2 fold2 r p = fold p r := by simp [inst2, subst_ap1]
 
 theorem congrFold {p r r' : PTm n} (h : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx] fold p r ≐ fold p r' := by
-  have e := congrInst2 fold2 h (.eqRefl p)
-  rwa [inst2_fold2 r p, inst2_fold2 r' p] at e
+  simpa only [inst2_fold2] using congrInst2 fold2 h (.eqRefl p)
 
 /-- `σ(i) = b_{i+1}(a) − 1` over `0 = i`, `1 = ⟨p, ⟨a, a'⟩⟩`. -/
 abbrev sB : PTm 2 :=
@@ -73,21 +71,18 @@ theorem inst2_tB (i x : PTm n) : inst2 tB i x = pred (bF i (fstT x) (sndT (sndT 
 
 theorem s_at (i p a a' : PTm n) :
     Γ ⊢[PRAAx] inst2 sB i (pairT p (pairT a a')) ≐ pred (bF i p a) := by
-  rw [inst2_sB]
-  exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) (Prf.fstE (snd_pair _ _)))
+  rw [inst2_sB]; exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) (Prf.fstE (snd_pair _ _)))
 
 theorem t_at (i p a a' : PTm n) :
     Γ ⊢[PRAAx] inst2 tB i (pairT p (pairT a a')) ≐ pred (bF i p a') := by
-  rw [inst2_tB]
-  exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) (Prf.sndE (snd_pair _ _)))
+  rw [inst2_tB]; exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) (Prf.sndE (snd_pair _ _)))
 
 /-! ## Pointwise facts -/
 
 theorem pred_lt {b h : PTm n} (hb : Γ ⊢[PRAAx] le b h) (hh : Γ ⊢[PRAAx] h ≐ succ (pred h)) :
-    Γ ⊢[PRAAx] lt (pred b) h := by
-  refine .orE (zero_or_succ b) ?_ ?_
-  · exact lt_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm (.eqRefl _) (zero_lt' hh.wk)
-  · exact le_congr Prf.hyp0 (.eqRefl _) hb.wk
+    Γ ⊢[PRAAx] lt (pred b) h :=
+  .orE (zero_or_succ b) (lt_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm (.eqRefl _) (zero_lt' hh.wk))
+    (le_congr Prf.hyp0 (.eqRefl _) hb.wk)
 
 section Pointwise
 
@@ -96,25 +91,19 @@ include ep
 
 /-- `b_{i+1} − 1 < h` for every `i`. -/
 theorem b_range (hh : Γ ⊢[PRAAx] half p ≐ succ (pred (half p))) (i c : PTm n) :
-    Γ ⊢[PRAAx] lt (pred (bF i p c)) (half p) := by
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) :=
-    pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
-  exact pred_lt (fold_le ep (rem_lt' hp1 _)) hh
+    Γ ⊢[PRAAx] lt (pred (bF i p c)) (half p) :=
+  pred_lt (fold_le ep (rem_lt' (pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))) _)) hh
 
 /-- `b_{i+1} ≥ 1` for `i < h` and `gcd(p, a) = 1`. -/
 theorem b_pos {i : PTm n} (hc : Γ ⊢[PRAAx] gcd p a ≐ one) (hi : Γ ⊢[PRAAx] lt i (half p)) :
-    Γ ⊢[PRAAx] bF i p a ≐ succ (pred (bF i p a)) := by
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) :=
-    pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
-  exact Prf.andE₁ (fold_spec (rem_pos ep hc hi) (rem_lt' hp1 _))
+    Γ ⊢[PRAAx] bF i p a ≐ succ (pred (bF i p a)) :=
+  Prf.andE₁ (fold_spec (rem_pos ep hc hi) (rem_lt' (pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))) _))
 
 /-- `τ(σ(i)) = i` for `i < h`: `b_{b_{i+1}(a)}(a') = i + 1`. -/
 theorem round {i : PTm n} (hc : Γ ⊢[PRAAx] gcd p a ≐ one) (hinv : Γ ⊢[PRAAx] rem (a * a') p ≐ rem one p)
-    (hi : Γ ⊢[PRAAx] lt i (half p)) : Γ ⊢[PRAAx] pred (bF (pred (bF i p a)) p a') ≐ i := by
-  have c := comp ep hc hinv hi
-  have e : Γ ⊢[PRAAx] bF (pred (bF i p a)) p a' ≐ fold p (rem (bF i p a * a') p) :=
-    congrFold (congrAp2 remF (congrMul (b_pos ep hc hi).eqSymm (.eqRefl _)) (.eqRefl _))
-  exact (congrPred (e.eqTrans c)).eqTrans (pred_succ _)
+    (hi : Γ ⊢[PRAAx] lt i (half p)) : Γ ⊢[PRAAx] pred (bF (pred (bF i p a)) p a') ≐ i :=
+  (congrPred ((congrFold (congrAp2 remF (congrMul (b_pos ep hc hi).eqSymm (.eqRefl _)) (.eqRefl _))).eqTrans
+    (comp ep hc hinv hi))).eqTrans (pred_succ _)
 
 end Pointwise
 
@@ -129,41 +118,26 @@ theorem perm_data {p a a' : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one)
     (Γ ⊢[PRAAx] Permutation.rangeAll sB (half p) (pairT p (pairT a a'))) ∧
       (Γ ⊢[PRAAx] Permutation.invAll sB tB (half p) (pairT p (pairT a a'))) ∧
       (Γ ⊢[PRAAx] Permutation.retAll sB tB (half p) (pairT p (pairT a a'))) := by
-  have hinv2 : Γ ⊢[PRAAx] rem (a' * a) p ≐ rem one p :=
-    (congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans hinv
   have sH : Syn.shift (half p) = half (Syn.shift p) := by simp [Syn.shift, subst_ap1]
   have ep' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift p ≐ two * half (Syn.shift p) + one := by
     simpa [Fm.shift, Syn.shift, subst_ap1] using ep.shift
   have hh' : (Γ.map Fm.shift) ⊢[PRAAx] half (Syn.shift p) ≐ succ (pred (half (Syn.shift p))) := by
     simpa [Fm.shift, Syn.shift, subst_ap1] using hh.shift
-  have hcS := shift_cop hc
-  have hcS' := shift_cop hc'
-  have hinvS : (Γ.map Fm.shift) ⊢[PRAAx]
-      rem (Syn.shift a * Syn.shift a') (Syn.shift p) ≐ rem one (Syn.shift p) := by
-    simpa [Fm.shift, Syn.shift] using hinv.shift
-  have hinvS2 : (Γ.map Fm.shift) ⊢[PRAAx]
-      rem (Syn.shift a' * Syn.shift a) (Syn.shift p) ≐ rem one (Syn.shift p) := by
-    simpa [Fm.shift, Syn.shift] using hinv2.shift
-  refine ⟨?_, ?_, ?_⟩
-  · refine .allI ?_
-    simp only [shift_pairT]
-    rw [sH]
+  refine ⟨.allI ?_, .allI (.impI (.andI ?_ ?_)), .allI (.impI ?_)⟩
+  · simp only [shift_pairT]; rw [sH]
     exact lt_congr (s_at _ _ _ _).eqSymm (.eqRefl _) (b_range ep' hh' _ _)
-  · refine .allI (.impI (.andI ?_ ?_))
-    · simp only [shift_pairT]
-      rw [sH]
-      exact lt_congr (t_at _ _ _ _).eqSymm (.eqRefl _) (b_range ep'.wk hh'.wk _ _)
-    · simp only [shift_pairT]
-      rw [sH]
-      refine (s_at _ _ _ _).eqTrans ?_
-      exact (congrPred (congrBF (t_at _ _ _ _) (.eqRefl _) (.eqRefl _))).eqTrans
-        (round ep'.wk hcS'.wk hinvS2.wk Prf.hyp0)
-  · refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    rw [sH]
-    refine (t_at _ _ _ _).eqTrans ?_
-    exact (congrPred (congrBF (s_at _ _ _ _) (.eqRefl _) (.eqRefl _))).eqTrans
-      (round ep'.wk hcS.wk hinvS.wk Prf.hyp0)
+  · simp only [shift_pairT]; rw [sH]
+    exact lt_congr (t_at _ _ _ _).eqSymm (.eqRefl _) (b_range ep'.wk hh'.wk _ _)
+  · simp only [shift_pairT]; rw [sH]
+    exact (s_at _ _ _ _).eqTrans ((congrPred (congrBF (t_at _ _ _ _) (.eqRefl _) (.eqRefl _))).eqTrans
+      (round ep'.wk (shift_cop hc').wk
+        (show (Γ.map Fm.shift) ⊢[PRAAx] rem (Syn.shift a' * Syn.shift a) (Syn.shift p) ≐ rem one (Syn.shift p) by
+          simpa [Fm.shift, Syn.shift] using ((congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans hinv).shift).wk Prf.hyp0))
+  · simp only [shift_pairT]; rw [sH]
+    exact (t_at _ _ _ _).eqTrans ((congrPred (congrBF (s_at _ _ _ _) (.eqRefl _) (.eqRefl _))).eqTrans
+      (round ep'.wk (shift_cop hc).wk
+        (show (Γ.map Fm.shift) ⊢[PRAAx] rem (Syn.shift a * Syn.shift a') (Syn.shift p) ≐ rem one (Syn.shift p) by
+          simpa [Fm.shift, Syn.shift] using hinv.shift).wk Prf.hyp0))
 
 /-- `b_{i+1} = σ(i) + 1` for `i < h`, as an identity of summands with the two parameters. -/
 theorem b_eq_succ_s {p a a' i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one)
@@ -182,26 +156,14 @@ theorem perm_sum {p a a' : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one)
   · exact (congrAp2 (sumF bB) Prf.hyp0 (.eqRefl _)).eqTrans ((sum_zero _ _).eqTrans
       ((congrAp2 (sumF idB) Prf.hyp0 (.eqRefl _)).eqTrans (sum_zero _ _)).eqSymm)
   · let C : List (Fm PTm n) := (half p ≐ succ (pred (half p))) :: Γ
-    have epC : C ⊢[PRAAx] p ≐ two * half p + one := ep.wk
-    have hcC : C ⊢[PRAAx] gcd p a ≐ one := hc.wk
-    obtain ⟨hr, hi, ht⟩ := perm_data (a' := a') epC Prf.hyp0 hcC hc'.wk hinv.wk
-    have sp := sum_perm (f := idB) hr hi ht
+    obtain ⟨hr, hi, ht⟩ := perm_data (a' := a') (ep.wk : C ⊢[PRAAx] _) Prf.hyp0 hc.wk hc'.wk hinv.wk
     have sH : Syn.shift (half p) = half (Syn.shift p) := by simp [Syn.shift, subst_ap1]
     have ep' : (C.map Fm.shift) ⊢[PRAAx] Syn.shift p ≐ two * half (Syn.shift p) + one := by
-      simpa [Fm.shift, Syn.shift, subst_ap1] using epC.shift
-    have hcS := shift_cop hcC
-    have l : C ⊢[PRAAx] ap2 (sumF bB) (half p) (pairT p a) ≐
-        ap2 (sumF (Permutation.FS idB sB)) (half p) (pairT p (pairT a a')) := by
-      refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-      simp only [shift_pairT]
-      rw [sH]
-      exact b_eq_succ_s ep'.wk hcS.wk Prf.hyp0
-    have r : C ⊢[PRAAx] ap2 (sumF idB) (half p) (pairT p (pairT a a')) ≐
-        ap2 (sumF idB) (half p) (pairT p a) := by
-      refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-      rw [inst2_idB, inst2_idB]
-      exact .eqRefl _
-    exact l.eqTrans (sp.eqTrans r)
+      simpa [C, Fm.shift, Syn.shift, subst_ap1] using (ep.wk : C ⊢[PRAAx] _).shift
+    exact (sum_congr_bounded _ _ _ _ _ (.allI (.impI (by
+        simp only [shift_pairT]; rw [sH]; exact b_eq_succ_s ep'.wk (shift_cop (hc.wk : C ⊢[PRAAx] _)).wk Prf.hyp0)))).eqTrans
+      ((sum_perm (f := idB) hr hi ht).eqTrans
+        (sum_congr_bounded _ _ _ _ _ (.allI (.impI (by rw [inst2_idB, inst2_idB]; exact .eqRefl _)))))
 
 /-! ## The parity of the floor sum is the parity of Gauss's count -/
 
@@ -210,27 +172,23 @@ theorem perm_sum_inv {p a : PTm n} (hp : Γ ⊢[PRAAx] par p ≐ one) (ha1 : Γ 
     (hc : Γ ⊢[PRAAx] gcd p a ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF bB) (half p) (pairT p a) ≐ ap2 (sumF idB) (half p) (pairT p a) := by
   have ep := odd_of hp
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) :=
-    pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))
   refine .orE (zero_or_succ (half p)) ?_ ?_
   · exact (congrAp2 (sumF bB) Prf.hyp0 (.eqRefl _)).eqTrans ((sum_zero _ _).eqTrans
       ((congrAp2 (sumF idB) Prf.hyp0 (.eqRefl _)).eqTrans (sum_zero _ _)).eqSymm)
   · let C : List (Fm PTm n) := (half p ≐ succ (pred (half p))) :: Γ
-    have hq : C ⊢[PRAAx] le two p := by
-      refine le_of_eq_add (d := succ (two * pred (half p))) ?_
-      ipra_lc natEq (ep.wk : C ⊢[PRAAx] p ≐ two * half p + one) +
-        2 * natEq (Prf.hyp0 : C ⊢[PRAAx] half p ≐ succ (pred (half p)))
+    have hq : C ⊢[PRAAx] le two p := le_of_eq_add (d := succ (two * pred (half p)))
+      (by ipra_lc natEq (ep.wk : C ⊢[PRAAx] p ≐ two * half p + one) +
+            2 * natEq (Prf.hyp0 : C ⊢[PRAAx] half p ≐ succ (pred (half p))))
     have hD : C ⊢[PRAAx] gcd a p ≐ one := gcd_comm_one ha1.wk hc.wk
-    have hc' : C ⊢[PRAAx] gcd p (inv a p) ≐ one := gcd_comm_one hp1.wk (inv_cop hq hD)
-    exact perm_sum ep.wk hc.wk hc' (inv_spec hq hD)
+    exact perm_sum ep.wk hc.wk
+      (gcd_comm_one (pos_of_eq_succ (c := two * half p) (ep.eqTrans (by ipra_ring))).wk (inv_cop hq hD))
+      (inv_spec hq hD)
 
 /-- `par (floorSum p a) = par N_p(a)` for odd `p`, odd `a` and `gcd(p, a) = 1`, where
 `N_p(a) = Σ_{i<h} [(i + 1) a mod p > h]`. -/
 theorem floor_gauss_parity {p a : PTm n} (hp : Γ ⊢[PRAAx] par p ≐ one) (ha : Γ ⊢[PRAAx] par a ≐ one)
     (hc : Γ ⊢[PRAAx] gcd p a ≐ one) :
-    Γ ⊢[PRAAx] par (floorSum p a) ≐ par (ap2 (sumF eB) (half p) (pairT p a)) := by
-  have ha1 : Γ ⊢[PRAAx] a ≐ succ (pred a) :=
-    pos_of_eq_succ (c := two * half a) ((odd_of ha).eqTrans (by ipra_ring))
-  exact floor_parity hp ha (perm_sum_inv hp ha1 hc)
+    Γ ⊢[PRAAx] par (floorSum p a) ≐ par (ap2 (sumF eB) (half p) (pairT p a)) :=
+  floor_parity hp ha (perm_sum_inv hp (pos_of_eq_succ (c := two * half a) ((odd_of ha).eqTrans (by ipra_ring))) hc)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.FoldedPermutation
