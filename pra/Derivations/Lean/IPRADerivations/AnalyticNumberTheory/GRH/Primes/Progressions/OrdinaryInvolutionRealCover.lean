@@ -15,10 +15,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
+open GaussianPositiveRealArithmetic (positiveTerms)
+open RHContourMellinSlacks (slacks)
 open RHContourEnvelope (covers)
 open RHContourQueryWeights (radius fits)
 open RHContourRealBound (path disks)
-open RHContourRealClocks (clocks)
+open RHContourRealClocks (clocks largest)
 open RHContourRealPath (steps)
 open RHContourRealShares (shares)
 open RHContourRowBound (constant)
@@ -40,6 +42,31 @@ namespace Request
 
 variable (r : Request)
 
+theorem cover_of_rows (h : Grid) (μ : PTm 2) (z : PTm 1) (c : PTm 1) (G : PTm 3) (W D P A : PTm 1)
+    (hN : Γ ⊢[PRAAx] le (num 100) r.N)
+    (hc : Γ ⊢[PRAAx] le r.floor r.B)
+    (hC : Γ ⊢[PRAAx] le (constant r.K r.κ) r.C)
+    (cap : Γ ⊢[PRAAx] le (two*(one+A)+one) r.B)
+    (route : Γ ⊢[PRAAx] path h z W r.w.C r.w.E D)
+    (mesh : Γ ⊢[PRAAx] nodeDen r.grid x ≐ nodeDen h z)
+    (off : Γ ⊢[PRAAx] scalarAt r.grid.offset x ≐ scalarAt h.offset z)
+    (clock : Γ ⊢[PRAAx] r.p ≐ scalarAt h.kernelClock z)
+    (hl : Γ ⊢[PRAAx] le r.l P) (hp : Γ ⊢[PRAAx] le r.accuracy r.p) :
+    let T := steps W r.w.C r.w.E D
+    (Γ ⊢[PRAAx] clocks h c T P z) →
+    (Γ ⊢[PRAAx] positiveTerms μ (largest h c T P z) z) →
+    (Γ ⊢[PRAAx] slacks r.grid μ r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
+      (radius r.K r.κ r.l) z) →
+    (Γ ⊢[PRAAx] disks h μ c G T P z A) →
+    (Γ ⊢[PRAAx] r.rule.covers r.N r.y) := by
+  intro T budget pos rows germs
+  let R := radius r.K r.κ r.l
+  have paid := r.paid R hN hc (fits _ _ _ _ hC)
+  have contour := RHContourRealCover.contour r.grid h μ c G r.w.J r.w.H x
+    z (degree r.w r.plan.B) r.l r.accuracy r.p r.w.C r.w.E r.K r.κ r.w.f R W D P A
+    route mesh off clock hl hp budget pos germs paid.andE₁ rows paid.andE₂.andE₂.andE₁
+  exact r.cover (enlarge _ _ _ _ _ _ _ contour cap)
+
 theorem real_cover (h : Grid) (c : PTm 1) (G : PTm 3) (W D P A : PTm 1)
     (hN : Γ ⊢[PRAAx] le (num 100) r.N)
     (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ)
@@ -56,16 +83,12 @@ theorem real_cover (h : Grid) (c : PTm 1) (G : PTm 3) (W D P A : PTm 1)
     (Γ ⊢[PRAAx] disks h (shares r.grid) c G T P r.payload A) →
     (Γ ⊢[PRAAx] r.rule.covers r.N r.y) := by
   intro T budget germs
-  let R := radius r.K r.κ r.l
-  have paid := r.paid R hN hc (fits _ _ _ _ hC)
-  have contour := RHContourRealCover.contour r.grid h (shares r.grid) c G r.w.J r.w.H x
-    r.payload (degree r.w r.plan.B) r.l r.accuracy r.p r.w.C r.w.E r.K r.κ r.w.f R W D P A
-    route mesh off clock hl hp budget (r.positive _ hK hκ) germs paid.andE₁
-    (r.certified hN hK hκ).andE₁ paid.andE₂.andE₂.andE₁
-  exact r.cover (enlarge _ _ _ _ _ _ _ contour cap)
+  exact r.cover_of_rows h (shares r.grid) r.payload c G W D P A hN hc hC cap
+    route mesh off clock hl hp budget (r.positive _ hK hκ) (r.certified hN hK hκ).andE₁ germs
 
 end Request
 
+#print axioms Request.cover_of_rows
 #print axioms Request.real_cover
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionQueryRule
