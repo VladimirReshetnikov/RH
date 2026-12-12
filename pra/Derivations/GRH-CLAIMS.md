@@ -5462,37 +5462,56 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_chain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChainEndpoint.lean).
-**Both witnesses remain open.** For each of `N` and `2N`, a `ChainWitness`
-gives a finite program and an iPRA derivation of `ArchProgram.chainTests`
-under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
-The guard gives both sources and enough room to select a prime before
-the later precision choices. The following four tasks use the same
-program at a given input.
+[`OrdinaryInvolutionBounded.rh_of_restricted_columns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRestrictedColumnEndpoint.lean).
+**Both witnesses remain open.** For each cutoff a
+`RestrictedColumnWitness` supplies a program, a signed rate for a
+single restricted column and an iPRA derivation of
+`ArchProgram.columnTests` under the
+[supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
+The guard provides both sources and room for the prime choice.
+The four tasks below concern the same data at a given cutoff.
+In particular the first task determines the rank used by the other
+three. The column rate must be available before the trace precision
+is computed.
 
-1. Choose a positive logarithm scale. Construct the two level actions,
-   the stable compression, both projections and the retained rows.
-   Prove [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
-   for these matrices. This includes the character and energy bounds
-   at the two primes, the Gram deviation before projection and the
-   second moment.
-2. At the rank selected from these columns, prove the
-   [readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean)
-   for one generator. Provide separated labels, accurate traces, the
-   rational filling matrix and estimates for both sets of source rows.
-   The four initial bounds cover covolume, short columns, gamma and
-   volume. The precision is computed from the earlier data.
-3. Choose a positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
+1. **Build the finite matrices and bound their moments.** Choose a
+   positive logarithm scale. Construct the actions at the two level
+   primes, the stable compression, both projections and the retained
+   columns. Prove [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean),
+   including the character identities, the Gram errors before and
+   after projection and the second moment. The
+   [generated projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
+   reduces the regular representation part to a trace rule, a phase
+   table and a rank bound. It still needs the actual generators.
+2. **Realize all the readings in one number field.** Give separated
+   labels for one generator and prove accurate power and mixed
+   traces. Construct the rational filling matrix and bound the
+   original and conjugate rows, including the two multipliers, at
+   the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
+   The [quadratic coefficient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
+   reads one stored table. We still need the source table, the
+   embedding estimates and the bounds for the selected columns.
+3. **Prove nonvanishing and control the finite primes.** Choose a
+   positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
    for multiplication by the corrected element. Verify the
    [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
-   for this matrix at every prime below the computed limit. The
-   power trace matrix and the corrected multiplication matrix have
-   distinct rank tests.
-4. Prove [`TerminalRateChainBalance.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainBalance.lean)
-   with zero surplus credit. Bound the short covolume and long
-   determinant volume at the same rank and logarithm scale. Cancel
-   their common main terms and fit the remaining costs, including
-   the rounded fees, within the computed allowance.
+   for this matrix at every prime below the computed limit, with the
+   required basis changes and costs. Invertibility of the matrix of
+   power traces in step 2 does not imply this rank condition.
+4. **Bound the actual short and long forms.** The
+   [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean)
+   concern the restricted column rate, the signed long volume,
+   the index, the trace width and the gamma height. Prove them with
+   the same logarithm scale, exceptional prime and final mesh as
+   above. The [projection allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectionAllowance.lean)
+   covers the extra `x^99` in translating a column. The
+   [volume comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean)
+   then cancels the common main amount and pays the rounding costs.
+
+Given both witnesses the checked endpoint yields
+`Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above and
+the [chain criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChainEndpoint.lean)
+remain alternatives.
 
 The [diagram lower bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramLower.lean)
 retains the excess jet and the rank times the weight jet. After
@@ -5512,8 +5531,8 @@ upper constant is 30, compared with 25 in
 [`directionAmount_mem_Icc`](../../grh/Lean/grh/src/New/Reduction/PrimeSums.lean).
 The cancellation in the reference
 [`star_inequality`](../../grh/Lean/grh/src/New/Reduction/MainInequality.lean)
-uses nonnegativity of the main amount. The next comparison must
-put the two determinant estimates in that common form.
+uses nonnegativity of the main amount. The [finite cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean)
+uses this common form once the volume estimates are supplied.
 
 The [exceptional prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevel.lean)
 is computed from a normalized discriminant input. An application to
@@ -5527,7 +5546,7 @@ handle the centre correction at this prime. The original period
 still enters the jets. The [three finite fees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateExactFees.lean)
 for index, gamma and volume are computed by signed ceiling after
 the precision choices. Their individual fee inequalities follow
-from positive degree and power. The fees still count in step 4.
+from positive degree and power. The volume comparison includes these fees.
 
 The [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLevelEndpoint.lean)
 allows an explicit denominator and fee bounds.
