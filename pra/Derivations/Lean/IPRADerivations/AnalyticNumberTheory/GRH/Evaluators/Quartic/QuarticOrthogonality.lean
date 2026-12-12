@@ -93,25 +93,20 @@ theorem qor_count {q a j x0 u : PTm k} (hq : Γ ⊢[PRAAx] le two q) (ha : Γ �
   refine (sum2_congr_bounded (Permutation.mB (fstS qorMulS)) indBody j (pairT (pairT a q) u) x0 u q ?_).eqTrans
     (sum2_delta hx0lt)
   ipra_enter [hi] with [hq, hj, hx0lt, hx0]
-  have hit := ga_point_hit hq (AnalyticNumberTheory.Euler.shift_cop ha).wk hj hi hx0lt hx0
   rw [Permutation.inst3_mB, qor_inst3_ind]
   exact (Common.congrEqb
-    ((qor_sig_at (var 0) _ _ _).eqTrans (congrAp2 remF (mul_comm _ (var 0)) (.eqRefl _)))
-    (.eqRefl _)).eqTrans (hit.eqTrans (ct_eqb_comm _ _))
+    ((qor_sig_at (var 0) _ _ _).eqTrans (congrAp2 remF (mul_comm _ (var 0)) (.eqRefl _))) (.eqRefl _)).eqTrans
+    ((ga_point_hit hq (AnalyticNumberTheory.Euler.shift_cop ha).wk hj hi hx0lt hx0).eqTrans (ct_eqb_comm _ _))
 
 /-- **Target 1**: `Σ_{c<q} f(a c mod q, u) = Σ_{c<q} f(c, u)` for `q ≥ 2` and a unit `a`. -/
 theorem sum_unit_translate (f : PTm 2) {q a u : PTm k} (hq : Γ ⊢[PRAAx] le two q)
     (ha : Γ ⊢[PRAAx] gcd a q ≐ succ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (qorTrB f)) q (pairT (pairT a q) u) ≐ ap2 (sumF f) q u := by
-  refine (SumPhi.sum_permute (f := sndS f) (qor_range (Common.pos_of_two_le hq) a u) ?_).eqTrans ?_
-  · ipra_enter [hj] with [hq]
-    have ha' := (AnalyticNumberTheory.Euler.shift_cop ha).wk (ψ := lt (var 0) (Syn.shift q))
-    exact qor_count hq ha' hj (PowerResidue.res_lt (D := _) (b := var 0) hq)
-      (PowerResidue.res_spec (b := var 0) hq ha')
-  · refine sum_congr_bounded (sndS f) f (pairT (pairT a q) u) u q ?_
-    ipra_enter [hi]
-    rw [inst2_sndS]
-    exact congrInst2 f (.eqRefl _) (snd_pair _ _)
+  refine (SumPhi.sum_permute (f := sndS f) (qor_range (Common.pos_of_two_le hq) a u) ?_).eqTrans
+    (sum_congr_bounded (sndS f) f (pairT (pairT a q) u) u q (by ipra_enter [hi]; rw [inst2_sndS]; exact congrInst2 f (.eqRefl _) (snd_pair _ _)))
+  ipra_enter [hj] with [hq]
+  have ha' := (AnalyticNumberTheory.Euler.shift_cop ha).wk (ψ := lt (var 0) (Syn.shift q))
+  exact qor_count hq ha' hj (PowerResidue.res_lt (D := _) (b := var 0) hq) (PowerResidue.res_spec (b := var 0) hq ha')
 
 /-- A pointwise reading `g(a c mod q) = f(c)` below `q` makes the two sums equal. -/
 theorem qor_sum_step (f g : PTm 2) {q m a : PTm k} (hq : Γ ⊢[PRAAx] le two q)
@@ -155,16 +150,11 @@ theorem qor_bits_shift {m x : PTm k} (h0 : Γ ⊢[PRAAx] inst2 quartC0 x m ≐ z
     Γ.map Fm.shift ⊢[PRAAx] (inst2 quartC0 (Syn.shift x) (Syn.shift m) ≐ zero) ⋏
       ((inst2 quartC1 (Syn.shift x) (Syn.shift m) ≐ succ zero) ⋏
       ((inst2 quartC2 (Syn.shift x) (Syn.shift m) ≐ zero) ⋏
-      (inst2 quartC3 (Syn.shift x) (Syn.shift m) ≐ zero))) := by
-  have s0 : Γ.map Fm.shift ⊢[PRAAx] inst2 quartC0 (Syn.shift x) (Syn.shift m) ≐ zero := by
-    simpa only [ga_sh_inst2, qo_shf_zero] using Order.shift_eq h0
-  have s1 : Γ.map Fm.shift ⊢[PRAAx] inst2 quartC1 (Syn.shift x) (Syn.shift m) ≐ succ zero := by
-    simpa only [ga_sh_inst2, ga_sh_one] using Order.shift_eq h1
-  have s2 : Γ.map Fm.shift ⊢[PRAAx] inst2 quartC2 (Syn.shift x) (Syn.shift m) ≐ zero := by
-    simpa only [ga_sh_inst2, qo_shf_zero] using Order.shift_eq h2
-  have s3 : Γ.map Fm.shift ⊢[PRAAx] inst2 quartC3 (Syn.shift x) (Syn.shift m) ≐ zero := by
-    simpa only [ga_sh_inst2, qo_shf_zero] using Order.shift_eq h3
-  exact .andI s0 (.andI s1 (.andI s2 s3))
+      (inst2 quartC3 (Syn.shift x) (Syn.shift m) ≐ zero))) :=
+  .andI (by simpa only [ga_sh_inst2, qo_shf_zero] using Order.shift_eq h0)
+    (.andI (by simpa only [ga_sh_inst2, ga_sh_one] using Order.shift_eq h1)
+      (.andI (by simpa only [ga_sh_inst2, qo_shf_zero] using Order.shift_eq h2)
+        (by simpa only [ga_sh_inst2, qo_shf_zero] using Order.shift_eq h3)))
 
 /-- With a class-1 unit `x`: `Σ c₀ = Σ c₁`, `Σ c₁ = Σ c₂`, `Σ c₂ = Σ c₃`. -/
 theorem qor_sums_eq {p m x : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m)
@@ -172,16 +162,14 @@ theorem qor_sums_eq {p m x : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : �
     Γ ⊢[PRAAx] (ap2 (sumF quartC0) p m ≐ ap2 (sumF quartC1) p m) ⋏
       ((ap2 (sumF quartC1) p m ≐ ap2 (sumF quartC2) p m) ⋏
       (ap2 (sumF quartC2) p m ≐ ap2 (sumF quartC3) p m)) := by
-  have hq : Γ ⊢[PRAAx] Primes.prime (qchP m) := AnalyticNumberTheory.Valuation.prime_congr hpm hp
   have hp2 : Γ ⊢[PRAAx] le two p := AnalyticNumberTheory.Mobius.prime_two hp
   have hux : Γ ⊢[PRAAx] gcd x p ≐ succ zero :=
     (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl x) hpm).eqTrans hu
-  have b := qor_bits hq hu hr
+  have b := qor_bits (AnalyticNumberTheory.Valuation.prime_congr hpm hp) hu hr
   have sb := qor_bits_shift b.andE₁ b.andE₂.andE₁ b.andE₂.andE₂.andE₁ b.andE₂.andE₂.andE₂
   have hpm' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift p ≐ qchP (Syn.shift m) := qch_shift_pm hpm
-  have hq' : Γ.map Fm.shift ⊢[PRAAx] Primes.prime (qchP (Syn.shift m)) :=
-    AnalyticNumberTheory.Valuation.prime_congr hpm' (AnalyticNumberTheory.Fermat.prime_shift hp)
-  have sh := quart_shift (Γ := lt (var 0) (Syn.shift p) :: Γ.map Fm.shift) (y := var 0) hq'.wk hpm'.wk
+  have sh := quart_shift (Γ := lt (var 0) (Syn.shift p) :: Γ.map Fm.shift) (y := var 0)
+    (AnalyticNumberTheory.Valuation.prime_congr hpm' (AnalyticNumberTheory.Fermat.prime_shift hp)).wk hpm'.wk
     sb.andE₁.wk sb.andE₂.andE₁.wk sb.andE₂.andE₂.andE₁.wk sb.andE₂.andE₂.andE₂.wk
   exact .andI (qor_sum_step quartC0 quartC1 hp2 hux sh.andE₁)
     (.andI (qor_sum_step quartC1 quartC2 hp2 hux sh.andE₂.andE₁)
@@ -224,22 +212,16 @@ theorem qor_quadM_pos {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
 
 /-- A nonzero `χm(g)` makes `g` a unit. -/
 theorem qor_nr_unit {g P : PTm k} (hnz : Γ ⊢[PRAAx] neg (inst2 quadM g P ≐ zero)) :
-    Γ ⊢[PRAAx] gcd g P ≐ succ zero := by
-  refine .orE (Common.eqb_zero_or_one (gcd g P) (succ zero)) ?_ (Common.eq_of_eqb Prf.hyp0)
-  have z : ((eqb (gcd g P) (succ zero) ≐ zero) :: Γ) ⊢[PRAAx] inst2 quadM g P ≐ zero := by
-    rw [inst2_quadM]
-    exact mul_eq_zero_of_left Prf.hyp0
-  exact .botE _ (.impE hnz.wk z)
+    Γ ⊢[PRAAx] gcd g P ≐ succ zero :=
+  .orE (Common.eqb_zero_or_one (gcd g P) (succ zero))
+    (.botE _ (.impE hnz.wk (by rw [inst2_quadM]; exact mul_eq_zero_of_left Prf.hyp0)))
+    (Common.eq_of_eqb Prf.hyp0)
 
 /-- A nonzero `χm(g)` makes `g` a nonresidue. -/
 theorem qor_nr_rb {g P : PTm k} (hnz : Γ ⊢[PRAAx] neg (inst2 quadM g P ≐ zero)) :
-    Γ ⊢[PRAAx] DiophantineNumberTheory.GaussLemma.rb P g ≐ zero := by
-  refine .orE (qc_rb_cases P g) Prf.hyp0 ?_
-  have z : ((DiophantineNumberTheory.GaussLemma.rb P g ≐ succ zero) :: Γ) ⊢[PRAAx]
-      inst2 quadM g P ≐ zero := by
-    rw [inst2_quadM]
-    exact mul_eq_zero_of_right ((congrMonus (.eqRefl (succ zero)) Prf.hyp0).eqTrans (monus_self (succ zero)))
-  exact .botE _ (.impE hnz.wk z)
+    Γ ⊢[PRAAx] DiophantineNumberTheory.GaussLemma.rb P g ≐ zero :=
+  .orE (qc_rb_cases P g) Prf.hyp0
+    (.botE _ (.impE hnz.wk (by rw [inst2_quadM]; exact mul_eq_zero_of_right ((congrMonus (.eqRefl (succ zero)) Prf.hyp0).eqTrans (monus_self (succ zero))))))
 
 /-- The nonresidue `g`: the least `c < p` with `χm(c) ≠ 0`. -/
 abbrev qchG (m : PTm k) : PTm k := Foundations.BoundedReflection.wit quadM (qchP m) (qchP m)
@@ -255,31 +237,23 @@ abbrev qchA (m : PTm k) : PTm k :=
 theorem qor_g_facts {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
     Γ ⊢[PRAAx] lt (qchG m) (qchP m) ⋏ ((gcd (qchG m) (qchP m) ≐ succ zero) ⋏
       (rem (qchR m (qchG m) * qchR m (qchG m)) (qchP m) ≐ pred (qchP m))) := by
-  have hM : Γ ⊢[PRAAx] qchP m ≐ succ (pred (qchP m)) := qch_hM hq
   have w := qor_sum_wit quadM (qor_quadM_pos hq)
-  have hlt : Γ ⊢[PRAAx] lt (qchG m) (qchP m) := w.andE₁
-  have hnz : Γ ⊢[PRAAx] neg (inst2 quadM (qchG m) (qchP m) ≐ zero) := w.andE₂
-  have hu : Γ ⊢[PRAAx] gcd (qchG m) (qchP m) ≐ succ zero := qor_nr_unit hnz
-  have hr : Γ ⊢[PRAAx] DiophantineNumberTheory.GaussLemma.rb (qchP m) (qchG m) ≐ zero := qor_nr_rb hnz
-  have e : Γ ⊢[PRAAx] rem (pw (qchG m) (half (qchP m))) (qchP m) ≐ pred (qchP m) :=
-    DiophantineNumberTheory.GaussLemma.euler_nr hq (qor_odd m)
-      (AnalyticNumberTheory.Euler.cop_comm (qch_two hq) hu) hu hr
-  have e2 : Γ ⊢[PRAAx] pw (qchG m) m * pw (qchG m) m ≐ pw (qchG m) (half (qchP m)) :=
-    (Common.pw_double (qchG m) m).eqSymm.eqTrans (congrAp2 powF (qor_half m).eqSymm (.eqRefl (qchG m)))
-  have e3 : Γ ⊢[PRAAx] rem (qchR m (qchG m) * qchR m (qchG m)) (qchP m) ≐
-      rem (pw (qchG m) (half (qchP m))) (qchP m) :=
-    (rem_mul_rems (pw (qchG m) m) (pw (qchG m) m) hM).eqSymm.eqTrans (congrAp2 remF e2 (.eqRefl (qchP m)))
-  exact .andI hlt (.andI hu (e3.eqTrans e))
+  have hnz := w.andE₂
+  have hu := qor_nr_unit hnz
+  exact .andI w.andE₁ (.andI hu
+    (((rem_mul_rems (pw (qchG m) m) (pw (qchG m) m) (qch_hM hq)).eqSymm.eqTrans
+      (congrAp2 remF ((Common.pw_double (qchG m) m).eqSymm.eqTrans
+        (congrAp2 powF (qor_half m).eqSymm (.eqRefl (qchG m)))) (.eqRefl (qchP m)))).eqTrans
+      (DiophantineNumberTheory.GaussLemma.euler_nr hq (qor_odd m)
+        (AnalyticNumberTheory.Euler.cop_comm (qch_two hq) hu) hu (qor_nr_rb hnz))))
 
 /-- `r(g) = w` with `w² ≡ 1` contradicts `r(g)² ≡ −1`. -/
 theorem qor_not_real {m g w : PTm k} (φ : Fm PTm k) (hq : Γ ⊢[PRAAx] Primes.prime (qchP m))
     (hsq : Γ ⊢[PRAAx] rem (qchR m g * qchR m g) (qchP m) ≐ pred (qchP m))
-    (hw : Γ ⊢[PRAAx] rem (w * w) (qchP m) ≐ succ zero) (h : Γ ⊢[PRAAx] qchR m g ≐ w) : Γ ⊢[PRAAx] φ := by
-  have e1 : Γ ⊢[PRAAx] rem (qchR m g * qchR m g) (qchP m) ≐ rem (w * w) (qchP m) :=
-    congrAp2 remF (congrMul h h) (.eqRefl (qchP m))
-  have e2 : Γ ⊢[PRAAx] pred (qchP m) ≐ succ zero := (hsq.eqSymm.eqTrans e1).eqTrans hw
-  have e3 : Γ ⊢[PRAAx] qchP m ≐ succ (succ zero) := (qch_hM hq).eqTrans (congrSucc e2)
-  exact lt_irrefl two φ (lt_congr (.eqRefl two) e3 (qch_lt_two hq))
+    (hw : Γ ⊢[PRAAx] rem (w * w) (qchP m) ≐ succ zero) (h : Γ ⊢[PRAAx] qchR m g ≐ w) : Γ ⊢[PRAAx] φ :=
+  lt_irrefl two φ (lt_congr (.eqRefl two)
+    ((qch_hM hq).eqTrans (congrSucc ((hsq.eqSymm.eqTrans (congrAp2 remF (congrMul h h) (.eqRefl (qchP m)))).eqTrans hw)))
+    (qch_lt_two hq))
 
 /-- `r(g) ∈ {j, p − j}` for a unit `g` with `r(g)² ≡ −1`. -/
 theorem qor_g_root {m g : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m))
@@ -306,36 +280,25 @@ theorem qor_wit_j {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m))
     (h : Γ ⊢[PRAAx] qchR m (qchG m) ≐ qchJ m) :
     Γ ⊢[PRAAx] lt (qchA m) (qchP m) ⋏ ((gcd (qchA m) (qchP m) ≐ succ zero) ⋏ (qchR m (qchA m) ≐ qchJ m)) := by
   have f := qor_g_facts hq
-  have he : Γ ⊢[PRAAx] eqb (qchR m (qchG m)) (qchJ m) ≐ succ zero := eqb_of_eq h
-  have hc : Γ ⊢[PRAAx] monus (succ zero) (eqb (qchR m (qchG m)) (qchJ m)) ≐ zero :=
-    (congrMonus (.eqRefl (succ zero)) he).eqTrans (monus_self (succ zero))
-  have eA : Γ ⊢[PRAAx] qchA m ≐ qchG m :=
-    (congrAdd (mul_eq_of_left_one he) (mul_eq_zero_of_left hc)).eqTrans (add_zero (qchG m))
-  exact qor_transfer eA f.andE₁ f.andE₂.andE₁ h
+  have he := eqb_of_eq h
+  exact qor_transfer
+    ((congrAdd (mul_eq_of_left_one he) (mul_eq_zero_of_left ((congrMonus (.eqRefl (succ zero)) he).eqTrans (monus_self (succ zero))))).eqTrans
+      (add_zero (qchG m))) f.andE₁ f.andE₂.andE₁ h
 
 /-- Case `r(g) = p − j`: `qchA m = g³ mod p` with `r(g³) ≡ (p − j)³ ≡ j`. -/
 theorem qor_wit_3 {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m))
     (h : Γ ⊢[PRAAx] qchR m (qchG m) ≐ qchW3 m) :
     Γ ⊢[PRAAx] lt (qchA m) (qchP m) ⋏ ((gcd (qchA m) (qchP m) ≐ succ zero) ⋏ (qchR m (qchA m) ≐ qchJ m)) := by
-  have f := qor_g_facts hq
-  have hM : Γ ⊢[PRAAx] qchP m ≐ succ (pred (qchP m)) := qch_hM hq
-  have hu : Γ ⊢[PRAAx] gcd (qchG m) (qchP m) ≐ succ zero := f.andE₂.andE₁
-  have hne : Γ ⊢[PRAAx] neg (qchR m (qchG m) ≐ qchJ m) :=
-    .impI (.impE (qch_ne13 hq).wk (Prf.hyp0.eqSymm.eqTrans h.wk))
-  have hz : Γ ⊢[PRAAx] eqb (qchR m (qchG m)) (qchJ m) ≐ zero := eqb_of_ne hne
-  have hc : Γ ⊢[PRAAx] monus (succ zero) (eqb (qchR m (qchG m)) (qchJ m)) ≐ succ zero :=
-    (congrMonus (.eqRefl (succ zero)) hz).eqTrans (monus_zero (succ zero))
-  have eA : Γ ⊢[PRAAx] qchA m ≐ qchG3 m :=
-    (congrAdd (mul_eq_zero_of_left hz) (mul_eq_of_left_one hc)).eqTrans (zero_add (qchG3 m))
-  have lt3 : Γ ⊢[PRAAx] lt (qchG3 m) (qchP m) := AnalyticNumberTheory.Multiplicative.rem_lt' hM _
-  have u3 : Γ ⊢[PRAAx] gcd (qchG3 m) (qchP m) ≐ succ zero := qc_unit_mul hM (qc_unit_mul hM hu hu) hu
-  have r2 : Γ ⊢[PRAAx] qchR m (rem (qchG m * qchG m) (qchP m)) ≐ qchW2 m :=
-    (qch_r_mul hq (.eqRefl (qchP m))).eqTrans
-      ((congrAp2 remF (congrMul h h) (.eqRefl (qchP m))).eqTrans (qch_t33 hq))
-  have r3 : Γ ⊢[PRAAx] qchR m (qchG3 m) ≐ qchJ m :=
-    (qch_r_mul hq (.eqRefl (qchP m))).eqTrans
-      ((congrAp2 remF (congrMul r2 h) (.eqRefl (qchP m))).eqTrans (qch_t23 hq))
-  exact qor_transfer eA lt3 u3 r3
+  have hM := qch_hM hq
+  have hu := (qor_g_facts hq).andE₂.andE₁
+  have hz := eqb_of_ne (.impI (.impE (qch_ne13 hq).wk (Prf.hyp0.eqSymm.eqTrans h.wk)))
+  exact qor_transfer
+    ((congrAdd (mul_eq_zero_of_left hz)
+      (mul_eq_of_left_one ((congrMonus (.eqRefl (succ zero)) hz).eqTrans (monus_zero (succ zero))))).eqTrans (zero_add (qchG3 m)))
+    (AnalyticNumberTheory.Multiplicative.rem_lt' hM _) (qc_unit_mul hM (qc_unit_mul hM hu hu) hu)
+    ((qch_r_mul hq (.eqRefl (qchP m))).eqTrans
+      ((congrAp2 remF (congrMul ((qch_r_mul hq (.eqRefl (qchP m))).eqTrans
+        ((congrAp2 remF (congrMul h h) (.eqRefl (qchP m))).eqTrans (qch_t33 hq))) h) (.eqRefl (qchP m))).eqTrans (qch_t23 hq)))
 
 /-- **Target 3**: `qchA m < p` is a unit with `r(qchA m) = j`. -/
 theorem quart_class1_witness {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
@@ -365,23 +328,21 @@ theorem qor_split_gen {u r W0 W1 W2 W3 : PTm k} (hux : Γ ⊢[PRAAx] (u ≐ zero
     (n01 : Γ ⊢[PRAAx] neg (W0 ≐ W1)) (n02 : Γ ⊢[PRAAx] neg (W0 ≐ W2)) (n03 : Γ ⊢[PRAAx] neg (W0 ≐ W3))
     (n12 : Γ ⊢[PRAAx] neg (W1 ≐ W2)) (n13 : Γ ⊢[PRAAx] neg (W1 ≐ W3)) (n23 : Γ ⊢[PRAAx] neg (W2 ≐ W3)) :
     Γ ⊢[PRAAx] u * eqb r W0 + u * eqb r W1 + u * eqb r W2 + u * eqb r W3 ≐ u := by
-  refine .orE hux ?_ ?_
-  · have h0 : ((u ≐ zero) :: Γ) ⊢[PRAAx] u ≐ zero := Prf.hyp0
-    exact (qch_sum_zero h0).eqTrans h0.eqSymm
-  · ipra_branch h1 with [hc, n01, n02, n03, n12, n13, n23]
-    refine .orE (.impE hc h1) ?_ ?_
-    · ipra_branch h012 with [h1, n01, n02, n03, n12, n13, n23]
-      refine .orE h012 ?_ ?_
-      · refine .orE Prf.hyp0 ?_ ?_
-        · exact qor_one4 (qch_bit1 h1.wk2 Prf.hyp0) (qch_bit0 Prf.hyp0 n01.wk2)
-            (qch_bit0 Prf.hyp0 n02.wk2) (qch_bit0 Prf.hyp0 n03.wk2) h1.wk2 (by ipra_lc)
-        · exact qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n01.wk2)) (qch_bit1 h1.wk2 Prf.hyp0)
-            (qch_bit0 Prf.hyp0 n12.wk2) (qch_bit0 Prf.hyp0 n13.wk2) h1.wk2 (by ipra_lc)
-      · exact qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n02.wk))
-          (qch_bit0 Prf.hyp0 (Order.ne_symm n12.wk)) (qch_bit1 h1.wk Prf.hyp0)
-          (qch_bit0 Prf.hyp0 n23.wk) h1.wk (by ipra_lc)
-    · exact qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n03.wk)) (qch_bit0 Prf.hyp0 (Order.ne_symm n13.wk))
-        (qch_bit0 Prf.hyp0 (Order.ne_symm n23.wk)) (qch_bit1 h1.wk Prf.hyp0) h1.wk (by ipra_lc)
+  refine .orE hux ((qch_sum_zero Prf.hyp0).eqTrans Prf.hyp0.eqSymm) ?_
+  ipra_branch h1 with [hc, n01, n02, n03, n12, n13, n23]
+  refine .orE (.impE hc h1) ?_
+    (qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n03.wk)) (qch_bit0 Prf.hyp0 (Order.ne_symm n13.wk))
+      (qch_bit0 Prf.hyp0 (Order.ne_symm n23.wk)) (qch_bit1 h1.wk Prf.hyp0) h1.wk (by ipra_lc))
+  ipra_branch h012 with [h1, n01, n02, n03, n12, n13, n23]
+  refine .orE h012 ?_
+    (qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n02.wk))
+      (qch_bit0 Prf.hyp0 (Order.ne_symm n12.wk)) (qch_bit1 h1.wk Prf.hyp0)
+      (qch_bit0 Prf.hyp0 n23.wk) h1.wk (by ipra_lc))
+  exact .orE Prf.hyp0
+    (qor_one4 (qch_bit1 h1.wk2 Prf.hyp0) (qch_bit0 Prf.hyp0 n01.wk2)
+      (qch_bit0 Prf.hyp0 n02.wk2) (qch_bit0 Prf.hyp0 n03.wk2) h1.wk2 (by ipra_lc))
+    (qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n01.wk2)) (qch_bit1 h1.wk2 Prf.hyp0)
+      (qch_bit0 Prf.hyp0 n12.wk2) (qch_bit0 Prf.hyp0 n13.wk2) h1.wk2 (by ipra_lc))
 
 /-- Pointwise: `c₀ + c₁ + c₂ + c₃ = [gcd(c, p) = 1]`. -/
 theorem qor_split_at {m c : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
@@ -402,48 +363,39 @@ theorem qor_sum_units {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : �
     Γ ⊢[PRAAx] ap2 (sumF (addBody (addBody (addBody quartC0 quartC1) quartC2) quartC3)) p m ≐
       AnalyticNumberTheory.Totient.phi p := by
   have hpm' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift p ≐ qchP (Syn.shift m) := qch_shift_pm hpm
-  have hq' : Γ.map Fm.shift ⊢[PRAAx] Primes.prime (qchP (Syn.shift m)) :=
-    AnalyticNumberTheory.Valuation.prime_congr hpm' (AnalyticNumberTheory.Fermat.prime_shift hp)
   refine sum_congr_bounded _ AnalyticNumberTheory.Totient.totBody m p p (.allI (.impI ?_))
   simp only [inst2_addBody, AnalyticNumberTheory.Totient.inst2_tot]
-  exact (qor_split_at hq'.wk).eqTrans (Common.congrEqb
-    (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl (var 0)) hpm'.wk.eqSymm) (.eqRefl (succ zero)))
+  exact (qor_split_at (AnalyticNumberTheory.Valuation.prime_congr hpm' (AnalyticNumberTheory.Fermat.prime_shift hp)).wk).eqTrans
+    (Common.congrEqb (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl (var 0)) hpm'.wk.eqSymm) (.eqRefl (succ zero)))
 
 /-- **Target 4**: `Σ_{c<p} c_k(c, m) = m` for `k = 0, 1, 2, 3`, for a prime `p = 4m + 1`. -/
 theorem quart_orth {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ ⊢[PRAAx] (ap2 (sumF quartC0) p m ≐ m) ⋏ ((ap2 (sumF quartC1) p m ≐ m) ⋏
       ((ap2 (sumF quartC2) p m ≐ m) ⋏ (ap2 (sumF quartC3) p m ≐ m))) := by
-  have hq : Γ ⊢[PRAAx] Primes.prime (qchP m) := AnalyticNumberTheory.Valuation.prime_congr hpm hp
-  have w := quart_class1_witness hq
+  have w := quart_class1_witness (AnalyticNumberTheory.Valuation.prime_congr hpm hp)
   have es := qor_sums_eq hp hpm w.andE₂.andE₁ w.andE₂.andE₂
-  have e01 : Γ ⊢[PRAAx] ap2 (sumF quartC0) p m ≐ ap2 (sumF quartC1) p m := es.andE₁
-  have e12 : Γ ⊢[PRAAx] ap2 (sumF quartC1) p m ≐ ap2 (sumF quartC2) p m := es.andE₂.andE₁
-  have e23 : Γ ⊢[PRAAx] ap2 (sumF quartC2) p m ≐ ap2 (sumF quartC3) p m := es.andE₂.andE₂
-  have eT : Γ ⊢[PRAAx] ap2 (sumF quartC0) p m + ap2 (sumF quartC1) p m + ap2 (sumF quartC2) p m +
-      ap2 (sumF quartC3) p m ≐ AnalyticNumberTheory.Totient.phi p :=
-    (qor_sum4 p m).eqSymm.eqTrans (qor_sum_units hp hpm)
-  have eP : Γ ⊢[PRAAx] AnalyticNumberTheory.Totient.phi p + one ≐ p := AnalyticNumberTheory.GoldbachPhi.phi_prime hp
-  have hpm2 : Γ ⊢[PRAAx] p ≐ succ (two * (two * m)) := hpm
-  have e4 : Γ ⊢[PRAAx] two * (two * ap2 (sumF quartC0) p m) ≐ two * (two * m) := by
-    ipra_lc natEq eT + natEq eP + natEq hpm2 + 3 * natEq e01 + 2 * natEq e12 + natEq e23
-  have h0 : Γ ⊢[PRAAx] ap2 (sumF quartC0) p m ≐ m := Common.two_mul_cancel (Common.two_mul_cancel e4)
-  have h1 : Γ ⊢[PRAAx] ap2 (sumF quartC1) p m ≐ m := e01.eqSymm.eqTrans h0
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF quartC2) p m ≐ m := e12.eqSymm.eqTrans h1
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF quartC3) p m ≐ m := e23.eqSymm.eqTrans h2
-  exact .andI h0 (.andI h1 (.andI h2 h3))
+  have e01 := es.andE₁; have e12 := es.andE₂.andE₁; have e23 := es.andE₂.andE₂
+  have h0 : Γ ⊢[PRAAx] ap2 (sumF quartC0) p m ≐ m :=
+    Common.two_mul_cancel (Common.two_mul_cancel (by
+      ipra_lc natEq ((qor_sum4 p m).eqSymm.eqTrans (qor_sum_units hp hpm)) +
+        natEq (AnalyticNumberTheory.GoldbachPhi.phi_prime hp) + natEq (hpm : Γ ⊢[PRAAx] p ≐ succ (two * (two * m))) +
+        3 * natEq e01 + 2 * natEq e12 + natEq e23))
+  have h1 := e01.eqSymm.eqTrans h0
+  have h2 := e12.eqSymm.eqTrans h1
+  exact .andI h0 (.andI h1 (.andI h2 (e23.eqSymm.eqTrans h2)))
 
 /-! ## Target 5: the real and imaginary parts have mean zero -/
 
 /-- **Target 5**, real part: `Σ_{c<p} c₀(c) = Σ_{c<p} c₂(c)`. -/
 theorem quart_mean_re {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
-    Γ ⊢[PRAAx] ap2 (sumF quartC0) p m ≐ ap2 (sumF quartC2) p m := by
-  have o := quart_orth hp hpm
-  exact o.andE₁.eqTrans o.andE₂.andE₂.andE₁.eqSymm
+    Γ ⊢[PRAAx] ap2 (sumF quartC0) p m ≐ ap2 (sumF quartC2) p m :=
+  let o := quart_orth hp hpm
+  o.andE₁.eqTrans o.andE₂.andE₂.andE₁.eqSymm
 
 /-- **Target 5**, imaginary part: `Σ_{c<p} c₁(c) = Σ_{c<p} c₃(c)`. -/
 theorem quart_mean_im {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
-    Γ ⊢[PRAAx] ap2 (sumF quartC1) p m ≐ ap2 (sumF quartC3) p m := by
-  have o := quart_orth hp hpm
-  exact o.andE₂.andE₁.eqTrans o.andE₂.andE₂.andE₂.eqSymm
+    Γ ⊢[PRAAx] ap2 (sumF quartC1) p m ≐ ap2 (sumF quartC3) p m :=
+  let o := quart_orth hp hpm
+  o.andE₂.andE₁.eqTrans o.andE₂.andE₂.andE₂.eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

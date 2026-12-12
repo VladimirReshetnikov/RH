@@ -46,22 +46,17 @@ private theorem embedded_rows_evaluation (P Q m c z y : PTm n)
     ipra_enter [hi] with [ps := hP, qs := hQ,
       es := hE] using [GaussianPolynomialMonicCompanion.subst_rowShape,
       RationalPolynomialMonicCompanionGaussianEmbedding.subst_rowsEmbedded]
-    let P' := Syn.shift P
-    let Q' := Syn.shift Q
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let z' := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i m' :: Γ.map Fm.shift
-    have first := RationalBivariateGaussianEmbedding.row_evaluation P' m' c' z' i ps hi
-    have second := RationalPolynomialBuffersGaussianEmbedding.evaluation_transport (entry P' i) (entry Q' i)
-      (succ c') z' (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ ps hi)
-      (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ qs hi) (row_embedded_at _ _ _ _ _ es hi)
-    have e := (values_lookup (embedRows P' m' (succ c')) m' (embed z') i hi).eqTrans
-      (first.eqSymm.eqTrans (second.eqTrans (values_lookup Q' m' (embed z') i hi).eqSymm))
-    simpa only [Δ,P',Q',m',c',z',i,C,D,Syn.shift,GaussianPolynomialMonicCompanion.subst_values,
+    let sh (t : PTm n) := Syn.shift t
+    let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
+    simpa only [Δ,sh,C,D,Syn.shift,GaussianPolynomialMonicCompanion.subst_values,
       RationalRowSpanGaussianEmbedding.subst_matrix,ConciseIPRA.PTm.subst_succ,
-      RationalGaussianEmbedding.subst_embed] using e
+      RationalGaussianEmbedding.subst_embed] using
+      (values_lookup (embedRows (sh P) (sh m) (succ (sh c))) (sh m) (embed (sh z)) (var 0) hi).eqTrans
+        ((RationalBivariateGaussianEmbedding.row_evaluation (sh P) (sh m) (sh c) (sh z) (var 0) ps hi).eqSymm.eqTrans
+          ((RationalPolynomialBuffersGaussianEmbedding.evaluation_transport (entry (sh P) (var 0)) (entry (sh Q) (var 0))
+            (succ (sh c)) (sh z) (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ ps hi)
+            (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ qs hi) (row_embedded_at _ _ _ _ _ es hi)).eqTrans
+            (values_lookup (sh Q) (sh m) (embed (sh z)) (var 0) hi).eqSymm))
   exact (congrAp3 hornerF (values_length _ _ _) (.eqRefl _) (.eqRefl _)).eqTrans
     ((GaussianRationalLinearProduct.horner_ext C D y m m entries (le_refl _)).eqTrans
       (congrAp3 hornerF (values_length _ _ _).eqSymm (.eqRefl _) (.eqRefl _)))
@@ -82,8 +77,8 @@ ipra_subst polynomialProduct
 ipra_subst productRemainder
 
 private theorem product_shape (G H m : PTm n) : Γ ⊢[PRAAx]
-    rowShape (polynomialProduct G H m) (succ (productDegree m)) zero := by
-  exact RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr
+    rowShape (polynomialProduct G H m) (succ (productDegree m)) zero :=
+  RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr
     (.eqRefl _) (.eqRefl _) (add_zero zero)
     (RationalBivariatePolynomialProductGaussianEmbedding.product_shape G H (pred m) (pred m) zero zero)
 
@@ -94,11 +89,11 @@ private theorem remainder_input (F G H m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (RationalBivariatePolynomialProductGaussianEmbedding.product_length G H (pred m) (pred m) zero zero)
     (product_shape G H m))))
 
-theorem product_remainder_shape (F G H m : PTm n) : Γ ⊢[PRAAx] rowShape (productRemainder F G H m) m zero := by
-  have hs := RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_computed_shape
-    (Γ := Γ) F (polynomialProduct G H m) m zero zero (productDegree m)
-  exact RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr (.eqRefl _) (.eqRefl _)
-    (by unfold RationalPolynomialMonicHornerReductionGaussianEmbedding.width; ipra_ring) hs
+theorem product_remainder_shape (F G H m : PTm n) : Γ ⊢[PRAAx] rowShape (productRemainder F G H m) m zero :=
+  RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr (.eqRefl _) (.eqRefl _)
+    (by unfold RationalPolynomialMonicHornerReductionGaussianEmbedding.width; ipra_ring)
+    (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_computed_shape
+      (Γ := Γ) F (polynomialProduct G H m) m zero zero (productDegree m))
 
 private theorem product_evaluation (G H m y : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] evaluate (values (embedRows (polynomialProduct G H m) (succ (productDegree m)) one)
@@ -110,18 +105,18 @@ private theorem product_evaluation (G H m y : PTm n) (hm : Γ ⊢[PRAAx] le one 
   let H' := embedRows H (succ p) one
   let P := GaussianBivariatePolynomialProduct.product G' H' p p zero zero
   have pos := Common.pos_of_one_le hm
-  have hG := RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) G (succ p) zero
-  have hH := RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) H (succ p) zero
-  have hp := RationalBivariatePolynomialProductGaussianEmbedding.product_rows_embedded (Γ := Γ) G G' H H' p p zero zero
-    (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
-    (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
-  have trans := embedded_rows_evaluation (polynomialProduct G H m) P N (zero+zero) scalarZero y
-    (RationalBivariatePolynomialProductGaussianEmbedding.product_shape _ _ _ _ _ _)
-    (GaussianBivariatePolynomialProduct.product_stored G' H' p p zero zero).andE₂.andE₁ hp
   exact (embedded_evaluation_congr y (.eqRefl _) (.eqRefl _) (add_zero zero).eqSymm).eqTrans
-    (trans.eqTrans ((GaussianBivariatePolynomialProduct.product_evaluation G' H' p p zero zero atZero y hG hH).eqTrans
-      (qmul_congr (embedded_evaluation_congr y (.eqRefl G) pos.eqSymm (.eqRefl zero))
-        (embedded_evaluation_congr y (.eqRefl H) pos.eqSymm (.eqRefl zero)))))
+    ((embedded_rows_evaluation (polynomialProduct G H m) P N (zero+zero) scalarZero y
+      (RationalBivariatePolynomialProductGaussianEmbedding.product_shape _ _ _ _ _ _)
+      (GaussianBivariatePolynomialProduct.product_stored G' H' p p zero zero).andE₂.andE₁
+      (RationalBivariatePolynomialProductGaussianEmbedding.product_rows_embedded (Γ := Γ) G G' H H' p p zero zero
+        (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
+        (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _))).eqTrans
+      ((GaussianBivariatePolynomialProduct.product_evaluation G' H' p p zero zero atZero y
+        (RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) G (succ p) zero)
+        (RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) H (succ p) zero)).eqTrans
+        (qmul_congr (embedded_evaluation_congr y (.eqRefl G) pos.eqSymm (.eqRefl zero))
+          (embedded_evaluation_congr y (.eqRefl H) pos.eqSymm (.eqRefl zero)))))
 
 theorem product_remainder_evaluation (F G H m y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] length F ≐ m) (Fs : Γ ⊢[PRAAx] rowShape F m zero)
@@ -137,33 +132,30 @@ theorem product_remainder_evaluation (F G H m y : PTm n) (hm : Γ ⊢[PRAAx] le 
   let C' := GaussianPolynomialMonicHornerReduction.stage F' T' m zero zero N
   let w := RationalPolynomialMonicHornerReductionGaussianEmbedding.width zero zero N
   have given := remainder_input F G H m hm hF Fs
-  have widthZero : Γ ⊢[PRAAx] w ≐ zero := by dsimp [w,RationalPolynomialMonicHornerReductionGaussianEmbedding.width]; ipra_ring
-  have transport := embedded_rows_evaluation C C' m w scalarZero y
-    (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_shape _ _ _ _ _ _ given)
-    (GaussianPolynomialMonicHornerReduction.stage_shape _ _ _ _ _ _)
-    (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_rows_embedded _ _ _ _ _ _ given)
-  have reduced := GaussianPolynomialMonicHornerReduction.prefix_evaluation F' T' m zero zero N atZero y N hm
-    (RationalBivariateGaussianEmbedding.embedded_row_shape F m zero)
-    (RationalBivariateGaussianEmbedding.embedded_row_shape T N zero) hy (le_refl N)
-  have unfoldLength : Γ ⊢[PRAAx] GaussianRationalHorner.horner (values T' N atZero) y N ≐
-      evaluate (values T' N atZero) y :=
-    congrAp3 hornerF (values_length _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
-  exact (embedded_evaluation_congr y (.eqRefl C) (.eqRefl m) widthZero.eqSymm).eqTrans
-    (transport.eqTrans (reduced.eqTrans (unfoldLength.eqTrans (product_evaluation G H m y hm))))
+  exact (embedded_evaluation_congr y (.eqRefl C) (.eqRefl m)
+      (by dsimp [w,RationalPolynomialMonicHornerReductionGaussianEmbedding.width]; ipra_ring : Γ ⊢[PRAAx] w ≐ zero).eqSymm).eqTrans
+    ((embedded_rows_evaluation C C' m w scalarZero y
+      (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_shape _ _ _ _ _ _ given)
+      (GaussianPolynomialMonicHornerReduction.stage_shape _ _ _ _ _ _)
+      (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_rows_embedded _ _ _ _ _ _ given)).eqTrans
+      ((GaussianPolynomialMonicHornerReduction.prefix_evaluation F' T' m zero zero N atZero y N hm
+        (RationalBivariateGaussianEmbedding.embedded_row_shape F m zero)
+        (RationalBivariateGaussianEmbedding.embedded_row_shape T N zero) hy (le_refl N)).eqTrans
+        ((congrAp3 hornerF (values_length _ _ _).eqSymm (.eqRefl _) (.eqRefl _)).eqTrans (product_evaluation G H m y hm))))
 
 private theorem embedded_norm_product (F G m R : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (Fs : Γ ⊢[PRAAx] rowShape F m zero) (Gs : Γ ⊢[PRAAx] rowShape G m zero)
     (hR : Γ ⊢[PRAAx] split (embedRows F m one) m atZero R) : Γ ⊢[PRAAx]
     embed (norm F G m) ≐ valueProduct (embedRows G m one) m atZero R := by
   have h : Γ ⊢[PRAAx] GaussianPolynomialMonicNorm.input F G m zero zero := .andI hm (.andI Fs Gs)
-  have target := RationalPolynomialMonicNorm.gaussian_input F G m zero zero h
-  let P := GaussianPolynomialMonicNorm.matrix (embedRows F m one) (embedRows G m one) m zero zero
-  have eval := RationalPolynomialDeterminantTransport.evaluation_transport
-    (RationalPolynomialMultiplicationMatrixGaussianEmbedding.matrix F G m zero zero) P m
-    (GaussianPolynomialMonicNorm.width m zero zero) scalarZero
-    (RationalPolynomialMonicNorm.matrix_embedded F G m zero zero h)
   exact (RationalGaussianEmbedding.embed_equal _ _ (RationalMonicScalarNorm.norm_matches_polynomial F G m h)).eqTrans
-    (eval.eqTrans (GaussianMonicSplitNorm.norm_evaluation_product _ _ _ _ _ _ _ target hR))
+    ((RationalPolynomialDeterminantTransport.evaluation_transport
+      (RationalPolynomialMultiplicationMatrixGaussianEmbedding.matrix F G m zero zero)
+      (GaussianPolynomialMonicNorm.matrix (embedRows F m one) (embedRows G m one) m zero zero) m
+      (GaussianPolynomialMonicNorm.width m zero zero) scalarZero
+      (RationalPolynomialMonicNorm.matrix_embedded F G m zero zero h)).eqTrans
+      (GaussianMonicSplitNorm.norm_evaluation_product _ _ _ _ _ _ _
+        (RationalPolynomialMonicNorm.gaussian_input F G m zero zero h) hR))
 
 theorem norm_multiply_remainder (F G H m R : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] length F ≐ m) (Fs : Γ ⊢[PRAAx] rowShape F m zero)
@@ -178,21 +170,14 @@ theorem norm_multiply_remainder (F G H m R : PTm n) (hm : Γ ⊢[PRAAx] le one m
       Foundations.SequenceComposition.subst_length, F', GaussianMonicSplitNorm.subst_roots,
       RationalRowSpanGaussianEmbedding.subst_matrix, RationalGaussianEmbedding.subst_embed,
       RationalGaussianEmbedding.subst_scalarZero, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-    let F₁ := Syn.shift F
-    let G₁ := Syn.shift G
-    let H₁ := Syn.shift H
-    let m₁ := Syn.shift m
-    let R₁ := Syn.shift R
-    let i : PTm (n+1) := var 0
-    let Δ := lt i m₁ :: Γ.map Fm.shift
-    have ms : Δ ⊢[PRAAx] le one m₁ := (Order.shift_one_le hm).wk
-    have FS : Δ ⊢[PRAAx] rowShape F₁ m₁ zero := by
-      simpa only [Δ,F₁,m₁,i,Fm.shift,Syn.shift,GaussianPolynomialMonicCompanion.subst_rowShape,ConciseIPRA.PTm.subst_zero]
-        using Fs.shift.wk
-    have e := product_remainder_evaluation F₁ G₁ H₁ m₁ (entry R₁ i) ms FL FS (root_at _ _ _ _ _ Rs Prf.hyp0)
-    simpa only [Δ,F₁,G₁,H₁,m₁,R₁,i,C,Syn.shift,subst_productRemainder,
+    let sh (t : PTm n) := Syn.shift t
+    let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
+    simpa only [Δ,sh,C,Syn.shift,subst_productRemainder,
       RationalRowSpanGaussianEmbedding.subst_matrix,RationalGaussianEmbedding.subst_embed,RationalGaussianEmbedding.subst_scalarZero,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
+      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
+      product_remainder_evaluation (sh F) (sh G) (sh H) (sh m) (entry (sh R) (var 0)) (Order.shift_one_le hm).wk FL
+        (by simpa only [Δ,sh,Fm.shift,Syn.shift,GaussianPolynomialMonicCompanion.subst_rowShape,ConciseIPRA.PTm.subst_zero] using Fs.shift.wk)
+        (root_at _ _ _ _ _ Rs Prf.hyp0)
   exact (embed_eq_iff _ _).iffMp ((embedded_norm_product F C m R hm Fs (product_remainder_shape _ _ _ _) hR).eqTrans
     ((GaussianMonicSplitNorm.value_product_multiply _ _ _ _ _ _ rule).eqTrans
       ((qmul_congr (embedded_norm_product F G m R hm Fs Gs hR).eqSymm
@@ -203,12 +188,11 @@ theorem norm_prime_product_of_values (F G m R : PTm n) (hm : Γ ⊢[PRAAx] le on
     (Fs : Γ ⊢[PRAAx] rowShape F m zero) (Gs : Γ ⊢[PRAAx] rowShape G m zero)
     (hR : Γ ⊢[PRAAx] split (embedRows F m one) m atZero R)
     (h : Γ ⊢[PRAAx] GaussianMonicSplitNorm.valuesNonzero (embedRows G m one) m atZero R) :
-    Γ ⊢[PRAAx] RationalMonicScalarNorm.normPrimeBalance F G m := by
-  have e := (RationalMonicScalarNorm.norm_embedding F G m).eqSymm.eqTrans
-    (embedded_norm_product F G m R hm Fs Gs hR)
-  have hn := GaussianMonicSplitNorm.value_product_nonzero _ _ _ _ h
-  exact RationalDeterminantPrimeProduct.determinant_prime_product_formula _ _
-    (.impI (.impE hn.wk (e.wk.eqSymm.eqTrans Prf.hyp0)))
+    Γ ⊢[PRAAx] RationalMonicScalarNorm.normPrimeBalance F G m :=
+  RationalDeterminantPrimeProduct.determinant_prime_product_formula _ _
+    (.impI (.impE (GaussianMonicSplitNorm.value_product_nonzero _ _ _ _ h).wk
+      (((RationalMonicScalarNorm.norm_embedding F G m).eqSymm.eqTrans
+        (embedded_norm_product F G m R hm Fs Gs hR)).wk.eqSymm.eqTrans Prf.hyp0)))
 
 theorem norm_multiply_remainder_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (le one (var 3) ⟶ length (var 0) ≐ var 3 ⟶ rowShape (var 0) (var 3) zero ⟶

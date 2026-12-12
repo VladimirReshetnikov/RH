@@ -70,13 +70,7 @@ theorem factor_at (i z B K : PTm n) :
   simpa [factorBody,inst2] using Prf.eqCongr (Γ := Γ) (Ax := PRAAx)
     (factor (var 0) (var 1) (var 2) (var 3) : PTm 4)
     (σ := ![i, fstT (data z B K), fstT (sndT (data z B K)), sndT (sndT (data z B K))])
-    (σ' := ![i,z,B,K])
-    (fun j => by
-      fin_cases j
-      · exact .eqRefl _
-      · exact fst_pair _ _
-      · exact tail.fstE
-      · exact tail.sndE)
+    (σ' := ![i,z,B,K]) (fun | 0 => .eqRefl _ | 1 => fst_pair _ _ | 2 => tail.fstE | 3 => tail.sndE)
 
 theorem literal_zero (z B K : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] literalPrefix z B K zero ≐ ofGaussian z B :=
@@ -89,26 +83,21 @@ theorem literal_step (z B K j : PTm n) :
     (qmul_congr (.eqRefl _) (factor_at j z B K)))).eqTrans (qmul_associative _ _ _).eqSymm
 
 theorem harmonic_argument_step (z B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
-    qadd (harmonicArgument z B j) (localArgument j z B) ≐ harmonicArgument z B (succ j) := by
+    qadd (harmonicArgument z B j) (localArgument j z B) ≐ harmonicArgument z B (succ j) :=
   let v := ofGaussian z (B*succ j)
   let next := harmonicArgument z B (succ j)
-  have h := GaussianGammaExponentStep.harmonic_product_step qzero z B j hB
-  have e : Γ ⊢[PRAAx] qsub qzero v ≐ localArgument j z B :=
-    qzero_add _ (qnegative_canonical v)
-  exact (qadd_congr h e.eqSymm).eqTrans ((GaussianRationalSumAlgebra.qadd_associative next v _).eqTrans
-    ((qadd_congr (.eqRefl _) (GaussianNameRingLaws.additive_inverse_value v)).eqTrans
-      (qadd_zero_right next (GaussianRationalHorner.qmul_canonical _ _))))
+  (qadd_congr (GaussianGammaExponentStep.harmonic_product_step qzero z B j hB) (qzero_add _ (qnegative_canonical v)).eqSymm).eqTrans
+    ((GaussianRationalSumAlgebra.qadd_associative next v _).eqTrans
+      ((qadd_congr (.eqRefl _) (GaussianNameRingLaws.additive_inverse_value v)).eqTrans
+        (qadd_zero_right next (GaussianRationalHorner.qmul_canonical _ _))))
 
 theorem local_argument_bound (i z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
-    Γ ⊢[PRAAx] bounded (localArgument i z B) R one := by
-  let E := B*succ i
+    Γ ⊢[PRAAx] bounded (localArgument i z B) R one :=
   have hi : Γ ⊢[PRAAx] le one (succ i) := zero_lt_succ i
-  have hE := GaussianRationalHorner.positive_product _ _ hB hi
-  have es : Γ ⊢[PRAAx] le (R*B) (R*E) :=
-    le_congr (by ipra_ring) (by dsimp only [E]; ipra_ring) (mul_le_mul_right (R*B) hi)
-  exact bounded_negative _ _ _ (le_refl _)
-    (GaussianGammaEulerHead.fraction_disk z R E hE (ComplexLogarithmRemainder.bounded_mono hz es))
+  bounded_negative _ _ _ (le_refl _)
+    (GaussianGammaEulerHead.fraction_disk z R (B*succ i) (GaussianRationalHorner.positive_product _ _ hB hi)
+      (ComplexLogarithmRemainder.bounded_mono hz (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (R*B) hi))))
 
 theorem factor_bound (i z R B K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
@@ -119,23 +108,21 @@ theorem factor_bound (i z R B K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 
 theorem harmonic_argument_bound (z R B j : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
-    Γ ⊢[PRAAx] bounded (harmonicArgument z B j) (j*R) one := by
+    Γ ⊢[PRAAx] bounded (harmonicArgument z B j) (j*R) one :=
   let h := harmonicPoint j
-  have neg := bounded_negative (Γ := Γ) h j one (le_refl _) (GaussianGammaCanonicalExponentBound.harmonic_point_bound j)
-  have d : Γ ⊢[PRAAx] qsub qzero h ≐ qnegative h := qzero_add _ (qnegative_canonical h)
-  exact bound_congr (qmul_congr d.eqSymm (.eqRefl _)) (.eqRefl _) (one_mul one)
-    (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) neg (GaussianGammaEulerHead.fraction_disk z R B hB hz))
+  bound_congr (qmul_congr (qzero_add _ (qnegative_canonical h)).eqSymm (.eqRefl _)) (.eqRefl _) (one_mul one)
+    (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _)
+      (bounded_negative h j one (le_refl _) (GaussianGammaCanonicalExponentBound.harmonic_point_bound j))
+      (GaussianGammaEulerHead.fraction_disk z R B hB hz))
 
-theorem harmonic_argument_zero (z B : PTm n) : Γ ⊢[PRAAx] harmonicArgument z B zero ≐ qzero := by
+theorem harmonic_argument_zero (z B : PTm n) : Γ ⊢[PRAAx] harmonicArgument z B zero ≐ qzero :=
   let h := harmonicPoint (zero : PTm n)
-  have positive := GaussianRationalL1.raw_den_positive (Γ := Γ) h
-  have hn := GaussianRationalMetric.bounded_zero_norm h _ _ one positive (le_refl _)
-    (GaussianRationalL1.raw_represents h) (GaussianGammaCanonicalExponentBound.harmonic_point_bound zero)
-  have eq := GaussianRationalFiniteRoots.canonical_zero_of_norm_zero h
-    (RationalGaussianEmbedding.embed_canonical _) hn
-  have inverseZero : Γ ⊢[PRAAx] qsub qzero h ≐ qzero :=
-    (qsub_congr (.eqRefl _) eq).eqTrans (GaussianCoefficientNormOrder.qsub_self _)
-  exact (qmul_congr inverseZero (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _)
+  (qmul_congr ((qsub_congr (.eqRefl _) (GaussianRationalFiniteRoots.canonical_zero_of_norm_zero h
+      (RationalGaussianEmbedding.embed_canonical _)
+      (GaussianRationalMetric.bounded_zero_norm h _ _ one (GaussianRationalL1.raw_den_positive h) (le_refl _)
+        (GaussianRationalL1.raw_represents h) (GaussianGammaCanonicalExponentBound.harmonic_point_bound zero)))).eqTrans
+      (GaussianCoefficientNormOrder.qsub_self _)) (.eqRefl _)).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_zero_left _)
 
 theorem folded_zero (z B K : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] foldedPrefix z B K zero ≐ ofGaussian z B :=
@@ -164,50 +151,39 @@ theorem folded_step_distance (z R B N j p : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     Γ ⊢[PRAAx] distanceBounded
       (qmul (foldedPrefix z B (rectangleCutoff (width R N) p) j) (factor j z B (rectangleCutoff (width R N) p)))
       (foldedPrefix z B (rectangleCutoff (width R N) p) (succ j))
-      (R*pw (one+R) (succ j)) (unit p) := by
+      (R*pw (one+R) (succ j)) (unit p) :=
   let C := width R N
   let K := rectangleCutoff C p
   let u := harmonicArgument z B j
   let v := localArgument j z B
   let H := GaussianGammaEulerHead.head z B (succ j)
-  let L := GaussianGammaEulerHead.factor j z B
   let steps := qmul (scalarSum u K) (scalarSum v K)
-  have hc : Γ ⊢[PRAAx] le one C := by
-    dsimp [C,width]
-    exact le_trans (le_add_right _ _) (le_add_right _ _)
-  have hr : Γ ⊢[PRAAx] le R C := by
-    dsimp [C,width]
-    exact le_trans (le_congr (.eqRefl _) (add_comm _ _) (le_add_right R one)) (le_add_right _ _)
-  have hu' : Γ ⊢[PRAAx] le (j*R) C := le_trans (mul_le_mul_right R hj) (by
-    dsimp [C,width]
-    exact le_congr (.eqRefl _) (add_comm _ _) (le_add_right _ _))
-  have hu := GaussianCoefficientNameBounds.bounded_radius_mono_one hu' (harmonic_argument_bound z R B j hB hz)
-  have hv := GaussianCoefficientNameBounds.bounded_radius_mono_one hr (local_argument_bound j z R B hB hz)
-  have small := actual_scalar_product_dyadic u v C p hc hu hv
-  have small' := scaled_distance H steps _ one (R*pw (one+R) (succ j)) (unit p) (unit_positive _)
-    (GaussianGammaEulerHead.prefix_bound z R B (succ j) hB hz) small
-  have left : Γ ⊢[PRAAx] qmul (foldedPrefix z B K j) (factor j z B K) ≐ qmul H steps :=
-    (qmul_shuffle (GaussianGammaEulerHead.head z B j) (scalarSum u K) L (scalarSum v K)).eqTrans
-      (qmul_congr (GaussianGammaEulerHead.head_succ z B j).eqSymm (.eqRefl _))
-  have right : Γ ⊢[PRAAx] qmul H (scalarSum (qadd u v) K) ≐ foldedPrefix z B K (succ j) :=
-    qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (harmonic_argument_step z B j hB))
-  exact distance_congr left.eqSymm right (by ipra_ring) (.eqRefl _) small'
+  distance_congr
+    ((qmul_shuffle (GaussianGammaEulerHead.head z B j) (scalarSum u K) (GaussianGammaEulerHead.factor j z B) (scalarSum v K)).eqTrans
+      (qmul_congr (GaussianGammaEulerHead.head_succ z B j).eqSymm (.eqRefl _))).eqSymm
+    (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (harmonic_argument_step z B j hB)))
+    (by ipra_ring) (.eqRefl _)
+    (scaled_distance H steps _ one (R*pw (one+R) (succ j)) (unit p) (unit_positive _)
+      (GaussianGammaEulerHead.prefix_bound z R B (succ j) hB hz)
+      (actual_scalar_product_dyadic u v C p
+        (by dsimp [C,width]; exact le_trans (le_add_right _ _) (le_add_right _ _))
+        (GaussianCoefficientNameBounds.bounded_radius_mono_one
+          (le_trans (mul_le_mul_right R hj) (by dsimp [C,width]; exact le_congr (.eqRefl _) (add_comm _ _) (le_add_right _ _)))
+          (harmonic_argument_bound z R B j hB hz))
+        (GaussianCoefficientNameBounds.bounded_radius_mono_one
+          (by dsimp [C,width]; exact le_trans (le_congr (.eqRefl _) (add_comm _ _) (le_add_right R one)) (le_add_right _ _))
+          (local_argument_bound j z R B hB hz))))
 
 theorem budget_step (R j : PTm n) : Γ ⊢[PRAAx]
     le (amplitude R*errorBudget R j+R*pw (one+R) (succ j)) (errorBudget R (succ j)) := by
-  have h : Γ ⊢[PRAAx] le (one+R) (amplitude R) := by
-    have h0 := LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl (Γ := Γ) (one+R))
-      (GaussianFactorBudget.power_positive (num 3) R (zero_lt_succ two))
-    exact le_congr (by ipra_ring) (.eqRefl _) h0
-  have shift := LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl R) (pw_le_pw (succ j) h)
-  have added := add_le_add_right (amplitude R*errorBudget R j) shift
-  apply le_congr (add_comm _ _) ?_ added
+  refine le_congr (add_comm _ _) ?_
+    (add_le_add_right (amplitude R*errorBudget R j)
+      (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl R)
+        (pw_le_pw (succ j) (le_congr (by ipra_ring) (.eqRefl _)
+          (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl (Γ := Γ) (one+R))
+            (GaussianFactorBudget.power_positive (num 3) R (zero_lt_succ two)))))))
   have ep := natEq (pw_succ (Γ := Γ) (amplitude R) j)
-  apply deriveNat
-  unfold errorBudget
-  ipra_simps
-  rw [ep]
-  ring
+  apply deriveNat; unfold errorBudget; unfold amplitude at ep ⊢; ipra_simps; rw [ep]; ring
 
 def prefixComparison (z R B N p j : PTm n) : Fm PTm n :=
   le j N ⟶ distanceBounded (literalPrefix z B (rectangleCutoff (width R N) p) j)
@@ -216,10 +192,9 @@ def prefixComparison (z R B N p j : PTm n) : Fm PTm n :=
 ipra_subst prefixComparison [rectangleCutoff, GaussianScalarExponentialProductTail.reserve, GaussianScalarExponentialProductTail.growthExponent, unit]
 
 theorem prefix_comparison_zero (z R B N p : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] prefixComparison z R B N p zero := by
-  apply Prf.impI
-  exact distance_congr (literal_zero z B _ hB.wk).eqSymm (folded_zero z B _ hB.wk).eqSymm
-    (by unfold errorBudget; ipra_ring) (.eqRefl _) (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive _))
+    Γ ⊢[PRAAx] prefixComparison z R B N p zero :=
+  Prf.impI (distance_congr (literal_zero z B _ hB.wk).eqSymm (folded_zero z B _ hB.wk).eqSymm
+    (by unfold errorBudget; ipra_ring) (.eqRefl _) (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive _)))
 
 theorem prefix_comparison_step (z R B N p j : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B))
@@ -230,15 +205,12 @@ theorem prefix_comparison_step (z R B N p j : PTm n) (hB : Γ ⊢[PRAAx] le one 
   let t := factor j z B K
   apply Prf.impI
   have hj : (le (succ j) N) :: Γ ⊢[PRAAx] le j N := le_trans (le_succ_self _) Prf.hyp0
-  have dx := scaled_distance t x y (errorBudget R j) (amplitude R) (unit p) (unit_positive _)
-    (factor_bound j z R B K hB.wk hz.wk) (.impE ih.wk hj)
-  have part : (le (succ j) N) :: Γ ⊢[PRAAx] distanceBounded (literalPrefix z B K (succ j))
-      (qmul y t) (amplitude R*errorBudget R j) (unit p) :=
-    distance_congr ((qmul_commutative t x).eqTrans (literal_step z B K j).eqSymm) (qmul_commutative t y)
-      (.eqRefl _) (.eqRefl _) dx
-  have last := folded_step_distance z R B N j p hB.wk hz.wk hj
-  have all := distance_triangle_same _ _ _ _ _ _ (unit_positive p) part last
-  exact distance_radius_mono_same (unit_positive p) (budget_step R j) all
+  exact distance_radius_mono_same (unit_positive p) (budget_step R j)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive p)
+      (distance_congr ((qmul_commutative t x).eqTrans (literal_step z B K j).eqSymm) (qmul_commutative t y) (.eqRefl _) (.eqRefl _)
+        (scaled_distance t x y (errorBudget R j) (amplitude R) (unit p) (unit_positive _)
+          (factor_bound j z R B K hB.wk hz.wk) (.impE ih.wk hj)))
+      (folded_step_distance z R B N j p hB.wk hz.wk hj))
 
 theorem prefix_comparison (z R B N p j : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) (hj : Γ ⊢[PRAAx] le j N) :
@@ -252,9 +224,8 @@ theorem prefix_comparison (z R B N p j : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_prefixComparison]
     · exact prefix_comparison_zero z R B N p hB
     · exact prefix_comparison_step _ _ _ _ _ _ hB'.wk hz'.wk Prf.hyp0
-  have rule : Γ ⊢[PRAAx] prefixComparison z R B N p j := by
-    simpa only [subst_prefixComparison,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
-  exact .impE rule hj
+  exact .impE (by simpa only [subst_prefixComparison,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j :
+    Γ ⊢[PRAAx] prefixComparison z R B N p j) hj
 
 theorem original_literal_weierstrass_finite_comparison_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (le one (var 2) ⟶ ComplexLogarithmRemainder.bounded (var 0) (var 1*var 2) ⟶

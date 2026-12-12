@@ -59,8 +59,7 @@ theorem L_zero (s : PTm n) : Γ ⊢[PRAAx] Lv zero s ≐ one := by
 theorem L_succ (K s : PTm n) : Γ ⊢[PRAAx] Lv (succ K) s ≐ succ (two * K) * Lv K s := by
   have h : Γ ⊢[PRAAx] ap2 Lf (succ K) s ≐ Syn.subst ![K, ap2 Lf K s, s] (succ (two * var 0) * var 1) :=
     rec2_succ (Γ := Γ) (succ zero) (succ (two * var 0) * var 1) K s
-  have e : Syn.subst ![K, ap2 Lf K s, s] (succ (two * var 0) * var 1) = succ (two * K) * ap2 Lf K s := by simp
-  rwa [e] at h
+  rwa [show Syn.subst ![K, ap2 Lf K s, s] (succ (two * var 0) * var 1) = succ (two * K) * ap2 Lf K s by simp] at h
 
 theorem N_zero (s : PTm n) : Γ ⊢[PRAAx] Nv zero s ≐ zero := by
   have h := rec2_zero (Γ := Γ) zero
@@ -74,21 +73,17 @@ theorem N_succ (K s : PTm n) :
       (var 1 * succ (two * var 0) * (var 2 * var 2) + two * ap2 Lf (var 0) (var 2) * (var 2 * var 2)) :=
     rec2_succ (Γ := Γ) zero
       (var 1 * succ (two * var 0) * (var 2 * var 2) + two * ap2 Lf (var 0) (var 2) * (var 2 * var 2)) K s
-  have e : Syn.subst ![K, ap2 Nf K s, s]
+  rwa [show Syn.subst ![K, ap2 Nf K s, s]
       (var 1 * succ (two * var 0) * (var 2 * var 2) + two * ap2 Lf (var 0) (var 2) * (var 2 * var 2)) =
-      ap2 Nf K s * succ (two * K) * (s * s) + two * ap2 Lf K s * (s * s) := by simp
-  rwa [e] at h
+      ap2 Nf K s * succ (two * K) * (s * s) + two * ap2 Lf K s * (s * s) by simp] at h
 
-theorem P_succ (K s : PTm n) : Γ ⊢[PRAAx] Pv (succ K) s ≐ Pv K s * s * s := by
-  have ex : Γ ⊢[PRAAx] succ (two * succ K) ≐ succ (succ (succ (two * K))) := by
-    ipra_ring
-  refine (congrAp2 powF ex (.eqRefl _)).eqTrans ?_
-  exact (pw_succ s _).eqTrans (congrMul (pw_succ s _) (.eqRefl _))
+theorem P_succ (K s : PTm n) : Γ ⊢[PRAAx] Pv (succ K) s ≐ Pv K s * s * s :=
+  (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] succ (two * succ K) ≐ succ (succ (succ (two * K)))) (.eqRefl _)).eqTrans
+    ((pw_succ s _).eqTrans (congrMul (pw_succ s _) (.eqRefl _)))
 
-theorem P_zero (s : PTm n) : Γ ⊢[PRAAx] Pv zero s ≐ s := by
-  have ex : Γ ⊢[PRAAx] succ (two * zero) ≐ succ zero := by ipra_ring
-  refine (congrAp2 powF ex (.eqRefl _)).eqTrans ?_
-  exact (pw_succ s _).eqTrans ((congrMul (pw_zero s) (.eqRefl _)).eqTrans (one_mul _))
+theorem P_zero (s : PTm n) : Γ ⊢[PRAAx] Pv zero s ≐ s :=
+  (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] succ (two * zero) ≐ succ zero) (.eqRefl _)).eqTrans
+    ((pw_succ s _).eqTrans ((congrMul (pw_zero s) (.eqRefl _)).eqTrans (one_mul _)))
 
 /-! ## The two invariants -/
 
@@ -98,25 +93,22 @@ abbrev QF (m K : PTm n) : Fm PTm n :=
 
 theorem q_step (m K : PTm n) (ih : Γ ⊢[PRAAx] QF m K) : Γ ⊢[PRAAx] QF m (succ K) := by
   have h1 := le_mul_mono ih (le_refl (succ (two * K) * (sv m * sv m)))
-  have hN := N_succ (Γ := Γ) K (sv m)
   have hL := L_succ (Γ := Γ) K (sv m)
-  have hP := P_succ (Γ := Γ) K (sv m)
-  have e1 := natEq (congrMul hN (.eqRefl (Wv m)))
-  have e2 := natEq (congrMul (congrMul (.eqRefl two) hL) (.eqRefl (sv m * sv m)))
-  have e3 := natEq (congrMul (.eqRefl (two * sv m)) (congrMul hL hP))
-  ipra_le sl h1 + 𝔞 (two * Lv K (sv m) * (sv m * sv m) * (two * K * Wv m)) with e3 - e1 - e2
+  ipra_le sl h1 + 𝔞 (two * Lv K (sv m) * (sv m * sv m) * (two * K * Wv m)) with
+    natEq (congrMul (.eqRefl (two * sv m)) (congrMul hL (P_succ (Γ := Γ) K (sv m)))) -
+    natEq (congrMul (N_succ (Γ := Γ) K (sv m)) (.eqRefl (Wv m))) -
+    natEq (congrMul (congrMul (.eqRefl two) hL) (.eqRefl (sv m * sv m)))
 
 theorem q_inv (m K : PTm n) : Γ ⊢[PRAAx] QF m K := by
   have hall : Γ ⊢[PRAAx] Fm.all (QF (Syn.shift m) (var 0)) := by
     ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
     · have hL := L_zero (Γ := Γ) (sv m)
-      have e2 := natEq (congrMul (congrMul (.eqRefl two) hL) (.eqRefl (sv m * sv m)))
-      have e3 := natEq (congrMul (.eqRefl (two * sv m)) (congrMul hL (P_zero (Γ := Γ) (sv m))))
-      have e1 := natEq (congrMul (N_zero (Γ := Γ) (sv m)) (.eqRefl (Wv m)))
-      ipra_le 0 with e3 - e1 - e2
+      ipra_le 0 with
+        natEq (congrMul (.eqRefl (two * sv m)) (congrMul hL (P_zero (Γ := Γ) (sv m)))) -
+        natEq (congrMul (N_zero (Γ := Γ) (sv m)) (.eqRefl (Wv m))) -
+        natEq (congrMul (congrMul (.eqRefl two) hL) (.eqRefl (sv m * sv m)))
     · exact q_step _ _ Prf.hyp0
-  have r := Prf.allE K hall
-  simpa [Syn.subst_inst_shift] using r
+  simpa [Syn.subst_inst_shift] using Prf.allE K hall
 
 /-- `6 s W L_K s^{2K+1} ≤ 4 s L_K s^{2K+1} + 3 W² N_K`. -/
 abbrev PF (m K : PTm n) : Fm PTm n :=
@@ -125,13 +117,11 @@ abbrev PF (m K : PTm n) : Fm PTm n :=
 
 theorem p_step (m K : PTm n) (ih : Γ ⊢[PRAAx] PF m K) : Γ ⊢[PRAAx] PF m (succ K) := by
   have h1 := le_mul_mono ih (le_refl (succ (two * K) * (sv m * sv m)))
-  have hN := N_succ (Γ := Γ) K (sv m)
-  have hL := L_succ (Γ := Γ) K (sv m)
-  have hP := P_succ (Γ := Γ) K (sv m)
-  have eA := natEq (congrMul (.eqRefl (two * succ two * sv m * Wv m)) (congrMul hL hP))
-  have eB := natEq (congrMul (.eqRefl (two * two * sv m)) (congrMul hL hP))
-  have eC := natEq (congrMul (.eqRefl (succ two * (Wv m * Wv m))) hN)
-  ipra_le sl h1 + 𝔞 (two * succ two * (Wv m * Wv m) * Lv K (sv m) * (sv m * sv m)) with eB + eC - eA
+  have hLP := congrMul (L_succ (Γ := Γ) K (sv m)) (P_succ (Γ := Γ) K (sv m))
+  ipra_le sl h1 + 𝔞 (two * succ two * (Wv m * Wv m) * Lv K (sv m) * (sv m * sv m)) with
+    natEq (congrMul (.eqRefl (two * two * sv m)) hLP) +
+    natEq (congrMul (.eqRefl (succ two * (Wv m * Wv m))) (N_succ (Γ := Γ) K (sv m))) -
+    natEq (congrMul (.eqRefl (two * succ two * sv m * Wv m)) hLP)
 
 theorem p_two (m : PTm n) : Γ ⊢[PRAAx] PF m (succ (succ zero)) := by
   have l1 : Γ ⊢[PRAAx] Lv (succ zero) (sv m) ≐ one :=
@@ -149,18 +139,18 @@ theorem p_two (m : PTm n) : Γ ⊢[PRAAx] PF m (succ (succ zero)) := by
   have p2 : Γ ⊢[PRAAx] Pv (succ (succ zero)) (sv m) ≐ (sv m) * (sv m) * (sv m) * (sv m) * (sv m) :=
     (P_succ (succ zero) (sv m)).eqTrans (congrMul (congrMul ((P_succ zero (sv m)).eqTrans
       (congrMul (congrMul (P_zero (sv m)) (.eqRefl _)) (.eqRefl _))) (.eqRefl _)) (.eqRefl _))
-  have eA := natEq (congrMul (.eqRefl (two * succ two * sv m * Wv m)) (congrMul l2 p2))
-  have eB := natEq (congrMul (.eqRefl (two * two * sv m)) (congrMul l2 p2))
-  have eC := natEq (congrMul (.eqRefl (succ two * (Wv m * Wv m))) n2)
-  ipra_le 𝔞 (two * succ two * (sv m * sv m) * (sv m * sv m + one)) with eB + eC - eA
+  have lp := congrMul l2 p2
+  ipra_le 𝔞 (two * succ two * (sv m * sv m) * (sv m * sv m + one)) with
+    natEq (congrMul (.eqRefl (two * two * sv m)) lp) +
+    natEq (congrMul (.eqRefl (succ two * (Wv m * Wv m))) n2) -
+    natEq (congrMul (.eqRefl (two * succ two * sv m * Wv m)) lp)
 
 theorem p_inv (m j : PTm n) : Γ ⊢[PRAAx] PF m (succ (succ j)) := by
   have hall : Γ ⊢[PRAAx] Fm.all (PF (Syn.shift m) (succ (succ (var 0)))) := by
     ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
     · exact p_two m
     · exact p_step _ _ Prf.hyp0
-  have r := Prf.allE j hall
-  simpa [Syn.subst_inst_shift] using r
+  simpa [Syn.subst_inst_shift] using Prf.allE j hall
 
 /-! ## One step of the telescoping -/
 
@@ -176,23 +166,18 @@ theorem n_eq (m K : PTm n) :
 /-- The increment stays above the geometric tail: `n ≥ 2 L_K s²`. -/
 theorem step_lower (m K : PTm n) : Γ ⊢[PRAAx] le (two * Lv K (sv m) * (sv m * sv m)) (nn m K) := by
   have q := q_inv (Γ := Γ) m K
-  have e := natEq (n_eq (Γ := Γ) m K)
-  ipra_le sl q with e
+  ipra_le sl q with natEq (n_eq (Γ := Γ) m K)
 
 /-- `δ_K(m) ≤ 1/(12m²) − 1/(12(m+1)²)` for `K ≥ 2`: `12 m²(m+1)² n ≤ s d`. -/
 theorem step_upper (m j : PTm n) :
     Γ ⊢[PRAAx] le (two * two * succ two * (m * m) * (succ m * succ m) * nn m (succ (succ j)))
       (sv m * dd m (succ (succ j))) := by
   have p := p_inv (Γ := Γ) m j
-  have e := natEq (congrMul (.eqRefl (succ two * Wv m)) (n_eq (Γ := Γ) m (succ (succ j))))
   have h3 : Γ ⊢[PRAAx] le (succ two * Wv m * nn m (succ (succ j)))
       (two * two * sv m * (Lv (succ (succ j)) (sv m) * Pv (succ (succ j)) (sv m))) := by
-    ipra_le sl p with e
+    ipra_le sl p with natEq (congrMul (.eqRefl (succ two * Wv m)) (n_eq (Γ := Γ) m (succ (succ j))))
   have h4 := le_mul_mono h3 (le_refl (Wv m))
-  have h5 : Γ ⊢[PRAAx] le (succ (succ two) * (two * two * succ two * (m * m) * (succ m * succ m) * nn m (succ (succ j))))
-      (succ (succ two) * (sv m * dd m (succ (succ j)))) := by
-    ipra_le sl h4
-  exact mul_le_cancel h5
+  exact mul_le_cancel (by ipra_le sl h4 : Γ ⊢[PRAAx] le (succ (succ two) * _) (succ (succ two) * _))
 
 /-! ## The telescoped estimate -/
 
@@ -227,13 +212,11 @@ theorem inst2_nB (t x : PTm n) : inst2 nB t x = nn (fstT x + t) (sndT x) := by s
 
 theorem dB_at (t m K : PTm n) : Γ ⊢[PRAAx] inst2 dB t (pairT m K) ≐ dd (m + t) K := by
   rw [inst2_dB]
-  have c := congrInst2 (Γ := Γ) (dd (var 0) (var 1) : PTm 2) (congrAdd (fst_pair m K) (.eqRefl t)) (snd_pair m K)
-  simpa [inst2] using c
+  simpa [inst2] using congrInst2 (Γ := Γ) (dd (var 0) (var 1) : PTm 2) (congrAdd (fst_pair m K) (.eqRefl t)) (snd_pair m K)
 
 theorem nB_at (t m K : PTm n) : Γ ⊢[PRAAx] inst2 nB t (pairT m K) ≐ nn (m + t) K := by
   rw [inst2_nB]
-  have c := congrInst2 (Γ := Γ) (nn (var 0) (var 1) : PTm 2) (congrAdd (fst_pair m K) (.eqRefl t)) (snd_pair m K)
-  simpa [inst2] using c
+  simpa [inst2] using congrInst2 (Γ := Γ) (nn (var 0) (var 1) : PTm 2) (congrAdd (fst_pair m K) (.eqRefl t)) (snd_pair m K)
 
 theorem Q_succ (t x : PTm n) : Γ ⊢[PRAAx] Qt (succ t) x ≐ Qt t x * inst2 dB t x := prod_succ _ _ _
 
@@ -251,46 +234,33 @@ abbrev TF (m t K : PTm n) : Fm PTm n :=
 theorem t_step {m t j : PTm n} (hm : Γ ⊢[PRAAx] le one m) (ih : Γ ⊢[PRAAx] TF m t (succ (succ j))) :
     Γ ⊢[PRAAx] TF m (succ t) (succ (succ j)) := by
   have hd := dB_at (Γ := Γ) t m (succ (succ j))
-  have hn := nB_at (Γ := Γ) t m (succ (succ j))
-  have su := step_upper (Γ := Γ) (m + t) j
-  -- IH times ((m + t)+1)² d, and the step bound times m² Q
   have h1 := le_mul_mono ih (le_refl (succ (m + t) * succ (m + t) * dd (m + t) (succ (succ j))))
-  have h2 := le_mul_mono su (le_refl (m * m * Qt t (pairT m (succ (succ j)))))
-  have eP := P_succ' (Γ := Γ) t (pairT m (succ (succ j)))
-  have eQ := Q_succ (Γ := Γ) t (pairT m (succ (succ j)))
+  have h2 := le_mul_mono (step_upper (Γ := Γ) (m + t) j) (le_refl (m * m * Qt t (pairT m (succ (succ j)))))
   have eP' : Γ ⊢[PRAAx] Pt (succ t) (pairT m (succ (succ j))) ≐ Pt t (pairT m (succ (succ j))) * dd (m + t) (succ (succ j)) + nn (m + t) (succ (succ j)) * Qt t (pairT m (succ (succ j))) :=
-    eP.eqTrans (congrAdd (congrMul (.eqRefl _) hd) (congrMul hn (.eqRefl _)))
-  have eQ' : Γ ⊢[PRAAx] Qt (succ t) (pairT m (succ (succ j))) ≐ Qt t (pairT m (succ (succ j))) * dd (m + t) (succ (succ j)) := eQ.eqTrans (congrMul (.eqRefl _) hd)
+    (P_succ' t (pairT m (succ (succ j)))).eqTrans (congrAdd (congrMul (.eqRefl _) hd) (congrMul (nB_at t m (succ (succ j))) (.eqRefl _)))
+  have eQ' : Γ ⊢[PRAAx] Qt (succ t) (pairT m (succ (succ j))) ≐ Qt t (pairT m (succ (succ j))) * dd (m + t) (succ (succ j)) :=
+    (Q_succ t (pairT m (succ (succ j)))).eqTrans (congrMul (.eqRefl _) hd)
   have hM : Γ ⊢[PRAAx] le one (m + t) := by ipra_le sl hm + 𝔞 t
-  have hp : Γ ⊢[PRAAx] (m + t) * (m + t) ≐ succ (pred ((m + t) * (m + t))) := pos_of_one_le (by
-    have q := le_mul_mono hM hM
-    ipra_le sl q)
+  have hp : Γ ⊢[PRAAx] (m + t) * (m + t) ≐ succ (pred ((m + t) * (m + t))) :=
+    pos_of_one_le (by have q := le_mul_mono hM hM; ipra_le sl q)
   have fin : Γ ⊢[PRAAx] le ((m + t) * (m + t) * (two * two * succ two * (m * m) * (succ (m + t) * succ (m + t)) *
         (Pt t (pairT m (succ (succ j))) * dd (m + t) (succ (succ j)) + nn (m + t) (succ (succ j)) * Qt t (pairT m (succ (succ j)))) + m * m * (Qt t (pairT m (succ (succ j))) * dd (m + t) (succ (succ j)))))
       ((m + t) * (m + t) * (succ (m + t) * succ (m + t) * (Qt t (pairT m (succ (succ j))) * dd (m + t) (succ (succ j))))) := by
     ipra_le sl h1 + sl h2
-  have c := mul_le_cancel_at hp fin
   have eM : Γ ⊢[PRAAx] m + succ t ≐ succ (m + t) := by ipra_ring
-  refine le_congr ?_ ?_ c
-  · exact (congrAdd (congrMul (congrMul (.eqRefl _) (congrMul eM eM)).eqSymm eP'.eqSymm)
-      (congrMul (.eqRefl _) eQ'.eqSymm))
-  · exact congrMul (congrMul eM eM).eqSymm eQ'.eqSymm
+  exact le_congr
+    (congrAdd (congrMul (congrMul (.eqRefl _) (congrMul eM eM)).eqSymm eP'.eqSymm) (congrMul (.eqRefl _) eQ'.eqSymm))
+    (congrMul (congrMul eM eM).eqSymm eQ'.eqSymm) (mul_le_cancel_at hp fin)
 
 /-- `lem:gamma`, the finite telescoping estimate: for `m₀ ≥ 1` and `K ≥ 2`,
 `Σ_{i<t} δ_K(m₀+i) ≤ 1/(12m₀²) − 1/(12(m₀+t)²)` in cleared form. -/
 theorem gamma_tail {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (j t : PTm n) : Γ ⊢[PRAAx] TF m t (succ (succ j)) := by
   have hall : Γ ⊢[PRAAx] Fm.all (TF (Syn.shift m) (var 0) (succ (succ (Syn.shift j)))) := by
     ipra_qfind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-    · have p0 := natEq (congrMul (.eqRefl (two * two * succ two * (m * m) * ((m + zero) * (m + zero))))
+    · ipra_le 0 with -natEq (congrMul (.eqRefl (two * two * succ two * (m * m) * ((m + zero) * (m + zero))))
         (P_zero' (Γ := Γ) (pairT m (succ (succ j))) : Γ ⊢[PRAAx] ap2 Pf zero (pairT m (succ (succ j))) ≐ zero))
-      ipra_le 0 with -p0
-    · have hm' : (TF (Syn.shift m) (var 0) (succ (succ (Syn.shift j))) :: Γ.map Fm.shift) ⊢[PRAAx]
-          le one (Syn.shift m) := by
-        have b : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift, Syn.shift] using hm.shift
-        exact b.wk
-      exact t_step hm' Prf.hyp0
-  have r := Prf.allE t hall
-  simpa [Syn.subst_inst_shift] using r
+    · exact t_step (by simpa [Fm.shift, Syn.shift] using hm.shift : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m)).wk Prf.hyp0
+  simpa [Syn.subst_inst_shift] using Prf.allE t hall
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma
 
