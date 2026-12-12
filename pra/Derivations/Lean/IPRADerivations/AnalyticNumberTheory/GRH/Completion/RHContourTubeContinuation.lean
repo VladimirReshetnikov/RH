@@ -19,7 +19,9 @@ open ContourJoinNodeClear (onContour)
 open RetainedHorizontalContourGeometry (centered)
 open RHContourChartStep (rows)
 open RHContourContinuation (P N L residue_bound)
-open RHContourControl (diskBound caps meshCap columnCap local_bound)
+open RHContourControl (diskBound caps meshCap columnCap local_bound_of_cap)
+open FinitePolePilotChain (diskCap subst_diskCap)
+open RHContourWindowCosts (radius disk_cap)
 open RHContourSeed (seed start)
 open RHContourSegment (steps)
 open RHContourSegmentPath (controls mesh)
@@ -80,21 +82,42 @@ theorem at_base (J S X U Ru Rt rb : PTm n)
   base_of_separated J S X U Ru Rt rb hS hX
     (of_guarded _ _ _ _ _ hS gu) (of_guarded _ _ _ _ _ hS gt) gap
 
+/-- A single disk covers both the regular part on the contour and
+the disk at the displaced starting point. -/
+def regularCap (J H K rb κ f r0 A : PTm n) :=
+  diskCap (polyTable K rb κ f r0) (two*radius J H+one) one A one
+
+ipra_subst regularCap [subst_diskCap,WeightedContourTables.subst_polyTable,radius]
+
+theorem regular_auto (J H K rb κ f r0 : PTm n) :
+    Γ ⊢[PRAAx] regularCap J H K rb κ f r0 (diskBound J H (polyTable K rb κ f r0)) :=
+  disk_cap _ _ (le_add_left _ _)
+
+theorem control_of_cap (J S X U H P K rb κ f r0 Ru Rt A B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
+    (gu : Γ ⊢[PRAAx] separated J S X U Ru) (gt : Γ ⊢[PRAAx] separated J S X U Rt)
+    (gap : Γ ⊢[PRAAx] outside J S X U rb)
+    (poly : Γ ⊢[PRAAx] regularCap J H K rb κ f r0 A)
+    (upper : Γ ⊢[PRAAx] caps J S X U P S B) :
+    Γ ⊢[PRAAx] controls J S X U P K rb κ f r0 Ru Rt S A B := by
+  unfold controls
+  ipra_enter [hA] with [hS,hX,hU,gu,gt,gap,upper,poly] using [subst_regularCap]
+  ipra_specialize upper at (var 0) as cols with [hA] using [caps]
+  unfold mesh
+  ipra_enter [atEdge] with [hA,hS,hX,hU,gu,gt,gap,cols,poly] using [subst_regularCap]
+  ipra_specialize cols at (var 1) as col using [meshCap]
+  ipra_specialize col at (var 0) as win with [atEdge] using [columnCap]
+  exact .andI (centre_of_separated _ _ _ _ _ _ _ _ _ _ hS hA gu gt gap atEdge)
+    (.andI (local_bound_of_cap _ _ _ _ _ _ _ _ _ _ _ hS hA hX hU hS atEdge poly) win)
+
 theorem control (J S X U H P K rb κ f r0 Ru Rt B : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
     (gu : Γ ⊢[PRAAx] separated J S X U Ru) (gt : Γ ⊢[PRAAx] separated J S X U Rt)
     (gap : Γ ⊢[PRAAx] outside J S X U rb)
     (upper : Γ ⊢[PRAAx] caps J S X U P S B) :
-    Γ ⊢[PRAAx] controls J S X U P K rb κ f r0 Ru Rt S (diskBound J H (polyTable K rb κ f r0)) B := by
-  unfold controls
-  ipra_enter [hA] with [hS,hX,hU,gu,gt,gap,upper]
-  ipra_specialize upper at (var 0) as cols with [hA] using [caps]
-  unfold mesh
-  ipra_enter [atEdge] with [hA,hS,hX,hU,gu,gt,gap,cols]
-  ipra_specialize cols at (var 1) as col using [meshCap]
-  ipra_specialize col at (var 0) as win with [atEdge] using [columnCap]
-  exact .andI (centre_of_separated _ _ _ _ _ _ _ _ _ _ hS hA gu gt gap atEdge)
-    (.andI (local_bound _ _ _ _ _ _ _ _ _ _ hS hA hX hU hS atEdge) win)
+    Γ ⊢[PRAAx] controls J S X U P K rb κ f r0 Ru Rt S (diskBound J H (polyTable K rb κ f r0)) B :=
+  control_of_cap J S X U H P K rb κ f r0 Ru Rt _ B hS hX hU gu gt gap
+    (regular_auto _ _ _ _ _ _ _) upper
 
 theorem of_caps (J S X U H P K rb κ f r0 Ru Rt B : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
@@ -120,6 +143,35 @@ def estimates :=
 
 /-- After the starting rows have been verified at the prescribed
 degree, use the original three-side route at every refinement. -/
+theorem nodes_of_started_at (A : PTm n)
+    (poly : Γ ⊢[PRAAx] regularCap w.J w.H w.K w.rb w.κ w.f w.r0 A)
+    (hS : Γ ⊢[PRAAx] le one w.S) (hX : Γ ⊢[PRAAx] le w.X (two*w.S))
+    (hU : Γ ⊢[PRAAx] le one w.U) (high : Γ ⊢[PRAAx] le w.U (w.S*w.H))
+    (gu : Γ ⊢[PRAAx] separated w.J w.S w.X w.U w.Ru)
+    (gt : Γ ⊢[PRAAx] separated w.J w.S w.X w.U w.Rt)
+    (gap : Γ ⊢[PRAAx] outside w.J w.S w.X w.U w.rb)
+    (upper : Γ ⊢[PRAAx] caps w.J w.S w.X w.U (P w) w.S B)
+    (degreeRoom : Γ ⊢[PRAAx]
+      RHContourSweepDegree.enough w.Ru w.Rt w.S w.Bc (N w)
+        (startBits w.Ru w.Rt w.S w.Bc A B (N w) (T w)
+          (target w.Ru w.Rt w.S w.Bc A B (N w) w.D)))
+    (obs : Γ ⊢[PRAAx] rows (P w) (N w) w.K w.rb w.κ w.f w.r0 w.Ru w.Rt
+      (base w.J) (RHContourSegment.scale w.S)
+      (startBits w.Ru w.Rt w.S w.Bc A B (N w) (T w)
+        (target w.Ru w.Rt w.S w.Bc A B (N w) w.D))) :
+    Γ ⊢[PRAAx] uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw w.d w.D := by
+  let p := target w.Ru w.Rt w.S w.Bc A B (N w) w.D
+  have hN : Γ ⊢[PRAAx] le one (N w) := by ipra_pos using [N]
+  have hP := window_table_length (Γ := Γ) w.Pw w.d w.f w.r0
+  have res := residue_bound (Γ := Γ) w
+  have control := control_of_cap w.J w.S w.X w.U w.H (P w) w.K w.rb w.κ w.f w.r0 w.Ru w.Rt A B
+    hS hX high gu gt gap poly upper
+  ipra_rcases all_costs w.Ru w.Rt w.S w.Bc A B (N w) (T w) p degreeRoom as ⟨costs,hp⟩
+  have paid := pay _ _ _ _ _ _ (bits w.D) degreeRoom (le_trans (demand_grows _ _ _) hp)
+  exact all_points w.J w.S w.X w.U w.H w.Pw w.d w.K w.rb w.κ w.f w.Ru w.Rt w.S w.Bc A B w.D
+    (.andI (le_add_right _ _) (.andI paid (.andI hS (.andI hX (.andI hU (.andI high
+      (.andI hS (.andI hN (.andI hP (.andI res (.andI control (.andI costs obs))))))))))))
+
 theorem nodes_of_started
     (hS : Γ ⊢[PRAAx] le one w.S) (hX : Γ ⊢[PRAAx] le w.X (two*w.S))
     (hU : Γ ⊢[PRAAx] le one w.U) (high : Γ ⊢[PRAAx] le w.U (w.S*w.H))
@@ -135,18 +187,9 @@ theorem nodes_of_started
       (base w.J) (RHContourSegment.scale w.S)
       (startBits w.Ru w.Rt w.S w.Bc (L w) B (N w) (T w)
         (target w.Ru w.Rt w.S w.Bc (L w) B (N w) w.D))) :
-    Γ ⊢[PRAAx] uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw w.d w.D := by
-  let p := target w.Ru w.Rt w.S w.Bc (L w) B (N w) w.D
-  have hN : Γ ⊢[PRAAx] le one (N w) := by ipra_pos using [N]
-  have hP := window_table_length (Γ := Γ) w.Pw w.d w.f w.r0
-  have res := residue_bound (Γ := Γ) w
-  have control := control w.J w.S w.X w.U w.H (P w) w.K w.rb w.κ w.f w.r0 w.Ru w.Rt B
-    hS hX high gu gt gap upper
-  ipra_rcases all_costs w.Ru w.Rt w.S w.Bc (L w) B (N w) (T w) p degreeRoom as ⟨costs,hp⟩
-  have paid := pay _ _ _ _ _ _ (bits w.D) degreeRoom (le_trans (demand_grows _ _ _) hp)
-  exact all_points w.J w.S w.X w.U w.H w.Pw w.d w.K w.rb w.κ w.f w.Ru w.Rt w.S w.Bc (L w) B w.D
-    (.andI (le_add_right _ _) (.andI paid (.andI hS (.andI hX (.andI hU (.andI high
-      (.andI hS (.andI hN (.andI hP (.andI res (.andI control (.andI costs obs))))))))))))
+    Γ ⊢[PRAAx] uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw w.d w.D :=
+  nodes_of_started_at w B (L w) (regular_auto _ _ _ _ _ _ _) hS hX hU high gu gt gap
+    upper degreeRoom obs
 
 theorem nodes_of_separated
     (hS : Γ ⊢[PRAAx] le one w.S) (hX : Γ ⊢[PRAAx] le w.X (two*w.S))
@@ -179,6 +222,7 @@ theorem nodes
 
 #print axioms centre
 #print axioms of_caps
+#print axioms nodes_of_started_at
 #print axioms nodes_of_started
 #print axioms nodes_of_separated
 #print axioms nodes

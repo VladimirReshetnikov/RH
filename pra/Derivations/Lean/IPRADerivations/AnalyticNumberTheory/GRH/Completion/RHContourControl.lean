@@ -14,6 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourControl
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open FinitePolePilotChain (diskCap)
 open ChartDictionaryAffine (centreCap centre_cap_at centre_cap_of_disk)
 open ContourCountRoots (offSides)
 open ContourJoinNodeClear (onContour subst_onContour)
@@ -38,19 +39,27 @@ ipra_subst scale
 def diskBound (J H P : PTm n) := mass P (two*radius J H+one)
 ipra_subst diskBound [radius]
 
-theorem local_bound (J S X U H A x j P F : PTm n)
+theorem local_bound_of_cap (J S X U H A x j P F B : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A)
     (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
-    (hF : Γ ⊢[PRAAx] le one F) (on : Γ ⊢[PRAAx] onContour A S X U x j) :
-    Γ ⊢[PRAAx] centreCap P (centered J x (A*S) j (A*U)) one (two*F) (diskBound J H P) one := by
-  have cap : Γ ⊢[PRAAx] centreCap P (centered J x (A*S) j (A*U)) one one (diskBound J H P) one :=
+    (hF : Γ ⊢[PRAAx] le one F) (on : Γ ⊢[PRAAx] onContour A S X U x j)
+    (bound : Γ ⊢[PRAAx] diskCap P (two*radius J H+one) one B one) :
+    Γ ⊢[PRAAx] centreCap P (centered J x (A*S) j (A*U)) one (two*F) B one := by
+  have cap : Γ ⊢[PRAAx] centreCap P (centered J x (A*S) j (A*U)) one one B one :=
     centre_cap_of_disk P _ (two*radius J H+one) one _ one _ one (le_refl _)
       (node_bound J A S X U H x j hA hS hX hU on) (le_refl _)
-      (disk_cap _ _ (le_add_left _ _))
+      bound
   unfold centreCap
   ipra_enter [hw] with [cap,hF]
   exact centre_cap_at _ _ one one _ _ _ cap (bounded_radius_mono _ _ _ _ _
     (Common.one_le_mul _ _ Common.one_le_two hF) (le_refl _) (by ipra_le! with [hF]) hw)
+
+theorem local_bound (J S X U H A x j P F : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A)
+    (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
+    (hF : Γ ⊢[PRAAx] le one F) (on : Γ ⊢[PRAAx] onContour A S X U x j) :
+    Γ ⊢[PRAAx] centreCap P (centered J x (A*S) j (A*U)) one (two*F) (diskBound J H P) one :=
+  local_bound_of_cap J S X U H A x j P F _ hS hA hX hU hF on (disk_cap _ _ (le_add_left _ _))
 
 /-- Only a local polynomial bound on disks of radius 1/(2F)
 around the contour points. -/

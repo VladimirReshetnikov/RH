@@ -13,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourWindowWeight
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open FinitePolePilotChain (diskCap)
 open ChartDictionaryAffine (centreCap centre_cap_at centre_cap_of_disk)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radius_bounded)
@@ -37,8 +38,9 @@ theorem cost_positive (J H f r0 : PTm n) : Γ ⊢[PRAAx] le one (cost J H f r0) 
 
 /-- The shifted disk still fits in the disk used to bound the fixed
 degree tables. Applies both to the weight and to the linear correction. -/
-theorem right_disk (J H S P : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] centreCap P (rightCentre J S) one (two*S) (diskBound J H P) one := by
+theorem right_disk_of_cap (J H S P B : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (bound : Γ ⊢[PRAAx] diskCap P (two*radius J H+one) one B one) :
+    Γ ⊢[PRAAx] centreCap P (rightCentre J S) one (two*S) B one := by
   have h8 : Γ ⊢[PRAAx] le one (num 8*S) := by ipra_pos with [hS]
   have base := base_bound (Γ := Γ) J one two zero (le_refl _)
   have d := bounded_radius_mono _ _ _ one one h8 (le_refl _)
@@ -46,12 +48,16 @@ theorem right_disk (J H S P : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
   have c := bounded_sum_same _ _ _ _ _ (le_refl _) base d
   have fit : Γ ⊢[PRAAx] le (baseCap J one two zero+one+one) (two*radius J H+one) := by
     ipra_le! using [baseCap,radius]
-  have cap : Γ ⊢[PRAAx] centreCap P (rightCentre J S) one one (diskBound J H P) one :=
-    centre_cap_of_disk P _ _ _ _ _ _ _ (le_refl _) c fit (disk_cap _ _ (le_add_left _ _))
+  have cap : Γ ⊢[PRAAx] centreCap P (rightCentre J S) one one B one :=
+    centre_cap_of_disk P _ _ _ _ _ _ _ (le_refl _) c fit bound
   unfold centreCap
   ipra_enter [hv] with [hS,cap]
   exact centre_cap_at _ _ _ _ _ _ _ cap (bounded_radius_mono _ _ _ _ _
     (Common.one_le_mul _ _ Common.one_le_two hS) (le_refl _) (by ipra_le! with [hS]) hv)
+
+theorem right_disk (J H S P : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] centreCap P (rightCentre J S) one (two*S) (diskBound J H P) one :=
+  right_disk_of_cap J H S P _ hS (disk_cap _ _ (le_add_left _ _))
 
 theorem product_cap (Pw d f r0 c S B W : PTm n)
     (hP : Γ ⊢[PRAAx] length Pw ≐ succ d)
