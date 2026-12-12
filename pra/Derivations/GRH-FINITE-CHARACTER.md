@@ -1,11 +1,15 @@
 # A finite count for the ordinary RH character estimate
 
-This is a mathematical proof plan for one of the [remaining estimates](GRH-CLAIMS.md#remaining-work-for-ordinary-rh).
+[SpreadSplit.normalized_mass](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitNormalizedMass.lean)
+proves the factor of two for the normalized split phase in iPRA
+whenever $p$ is prime and $2s≤p-1$. The proof uses finite sums,
+prime-field arithmetic and counts of ordered bases.
+
 The [original character bound](../../grh/Lean/grh/src/New/Spanning/Unfolding/Moments.lean)
-is `sum_norm_reducedCharMean_sq_le`. Here we seek the factor of two
-**at each level prime separately**. The argument uses only prime-field
-arithmetic, finite sums and counts of ordered bases. The identification
-of the actual reductions and the full iPRA counting argument are open.
+is `sum_norm_reducedCharMean_sq_le`. We treat each level prime
+separately. The [ordinary RH application](GRH-CLAIMS.md#remaining-work-for-ordinary-rh)
+still requires the identification of the actual reductions and
+the projected characters.
 
 ## The finite problem
 
@@ -140,8 +144,8 @@ requires that from levels $≤j$ to levels $>j$ the only possible
 entry of $Y$ is the chain entry in row $j+1$, column $j$.
 The proof uses a common orbit, its coordinates in each basis, and
 the reverse row recurrence for a reference basis. It computes the
-moments internally. The original split groups still have to supply
-the matrices, orbit tables and enumeration.
+moments internally. For the normalized chain, the construction
+below supplies the matrices, orbit tables and enumeration.
 
 ### Count bases with both endpoints fixed
 
@@ -533,22 +537,53 @@ recovers equal projections of $g_i$ and $g_j$. Equal projections
 have equal ranks. This [proves separation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnSeparation.lean)
 without requiring the two global representatives to agree elsewhere.
 
-The [level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainLevel.lean)
-uses these computed lists and both references. Its general matrix
-test permits any relative matrix reader satisfying separation.
-The computed reader above supplies that condition.
+## The normalized estimate in iPRA
 
-## What remains
+For each local representative $g_i$ use $U_i=g_i^{-1}$ to read the
+[coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCoordinate.lean)
+in its basis. Write $Y_i=U_iXg_i$ and $R_i=U_i g_b$ for the change
+from the pair reference $b$. Only the output of $U_i$ uses chain
+order. Both axes of $R_i$ use it. After [reindexing the products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitViewProduct.lean)
+we obtain the [matrix identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCoordinateAction.lean)
+
+$$
+U_i X=Y_i U_i,\qquad R_i Y_b=Y_i R_i,\qquad R_i U_b=U_i.
+$$
+
+The last row of $U_i$ agrees with the last row of $U_b$. Applying
+it to the columns of $g_b$ gives the [last unit row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCoordinateFixed.lean)
+of $R_i$. The [orbit recursion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitWalkOrbit.lean)
+starts the forward columns at the first column of $g_i$ and the
+reverse rows at the last inverse row of the first-vector reference.
+The initial column [has coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitWalkStart.lean)
+$e_1$ and the [terminal covector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitWalkLast.lean)
+is recovered exactly.
+
+[All list tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitComputedCharts.lean)
+now follow at every prime. Under $2s≤p-1$ the
+[aggregate and mean-energy bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitNormalizedMass.lean)
+follow with no witness for the matrices, orbits, local lists or
+their sizes. In particular the normalized rational phase satisfies
+
+$$
+\sum_{g\in G}|F^\natural(g)|^2\le 2.
+$$
+
+## What remains for the character
+
+[The level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPhaseLevel.lean)
+applies to the original trace once the following data have been
+constructed and verified.
 
 * Split the actual reductions, verify the nonzero pairing at the
-  middle block and identify the functional after rescaling the
-  chain. Construct the scalar conjugations.
-* Construct the coordinate, dual and orbit readers. Verify the
-  original column and reverse row recurrences, initial vector and
-  last covector, intertwining, composition and fixed last row for
-  the computed relative matrices.
-* Verify the phase-trace identity, orthogonality of the projection,
-  conjugacy invariance of its scaled first row and the diagonal bound.
+  middle block and identify the functional after rescaling the chain.
+* Supply the conjugating group indices for the nonzero scalars.
+  Use a common table $Z$ with $Z(0)=1$ and total zero. For each
+  $j=1,\ldots,p-1$ the conjugated trace must vanish off the support
+  and equal $Z(jL(A)\bmod p)$ at $1+A$ on the support. The
+  [scalar calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPhaseTrace.lean)
+  computes the residue and derives the averaged trace identity.
+* Prove orthogonality of the projection, conjugacy invariance of its
+  scaled first row and the diagonal bound.
 
-This argument concerns the character term in the level tests.
-The Gram, residual and moment estimates have separate hypotheses.
+The Gram, residual and second-moment estimates have separate hypotheses.
