@@ -4182,6 +4182,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadVectorDifference`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadVectorDifference.lean) | Distribute the Gaussian matrix action over vector differences. |
 | [`GRH/Completion/SpreadPivotCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPivotCoordinates.lean) | Factor arbitrary image vectors through a full column rank pivot frame. |
 | [`GRH/Completion/SpreadMatrixTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMatrixTrace.lean) | Exchange the factors under the trace for rectangular Gaussian matrices. |
+| [`GRH/Completion/SpreadMatrixEquality`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMatrixEquality.lean) | Transport entrywise equality on a bounded rectangle through products, adjoints and traces. |
 | [`GRH/Completion/SpreadProjectorTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorTrace.lean) | Identify the sum of squared entry norms of a rational projector with the dimension of its frame. |
 | [`GRH/Completion/SpreadProjectorEnergy`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorEnergy.lean) | Read the cleared signed energy as the scaled sum of rational squared norms. |
 | [`GRH/Completion/SpreadProjectorSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectorSize.lean) | Prove the exact cleared projector size from the computed rank, including rank zero. |
