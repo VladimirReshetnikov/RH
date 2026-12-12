@@ -360,6 +360,26 @@ $$
 C=\sum_{g,h\in G}\overline{F(h)} F(ghg^{-1}).
 $$
 
+The [trace pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularPairing.lean)
+satisfies $\langle X,AYB\rangle=\langle BXA,Y\rangle$ on all
+matrix tuples. In particular $X$ may be singular. The
+[affine calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularAffine.lean)
+shows that conjugation sends $I+A$ to $I+gAg^{-1}$. Fix $A$
+on the support and a group element $g$. The
+[scalar calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDual.lean)
+uses the same $t$ across all places. Summing it over a list of
+$X$ and [reading the actual correlation entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAffine.lean)
+gives
+
+$
+(p-1)|H|\overline{F(I+A)} F(I+gAg^{-1}) =
+\sum_{X\in H}\sum_{t\ne0} P(tL(A)-\langle g^{-1}Xg,A\rangle).
+$
+
+This step assumes the stated value of $F(I+A)$ and the Fourier
+formula at $gAg^{-1}$. The latter must also hold when the
+conjugated matrix falls outside $V$.
+
 For a list of $D>0$ terms of the dual average, write $B_i$ for
 the global count of admissible bases at term $i$. The
 [aggregate bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCounting.lean)
@@ -382,9 +402,11 @@ character under the phase-trace and projection hypotheses.
 
 Construct the actual reduction to the split model, including the
 scalar conjugations and the phase-trace identity. Construct the
-admissible lists, recurrences and relative frames, prove separation
-in each fibre and the global product bound, and establish the
-correlation comparison by the change of counting order above.
+dual list and prove the Fourier formula on and off the support.
+For the counting step, supply admissible lists, recurrences and
+relative frames. Prove separation in each fibre and the global
+product bound, then compare the full correlation with these
+counts by the change of summation order above.
 The projection still needs orthogonality, conjugacy invariance of
 its scaled first row and the diagonal bound.
 
