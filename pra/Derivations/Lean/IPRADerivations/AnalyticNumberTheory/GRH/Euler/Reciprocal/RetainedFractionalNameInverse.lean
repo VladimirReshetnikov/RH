@@ -12,8 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedFractionalNameInverse
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (positive_product)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_symmetric)
@@ -31,8 +30,7 @@ open RawCharacterPrunedSampling (shortPrefix)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem denominator_positive (R : PTm n) : Γ ⊢[PRAAx] le one (denominatorLinear R) := by
-  have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
-  exact positive_product _ _ h4 (positive_product _ _ h4 (le_trans Common.one_le_two (le_add_right two _)))
+  ipra_pos using [denominatorLinear]
 
 /-- Any observation that pays twice the finite-head denominator has
 the stated lower norm, with the original ordinal and ordinate. -/
@@ -49,10 +47,9 @@ theorem sample_lower (s q o a b u v den R : PTm n)
   let K := rootClock X g p a b u v den
   let P := shortPrefix X q o c K p a b u v den
   let value := ap2 nameF s (data q o a b u v den zero)
-  have hq := h.andE₁
-  have ho := h.andE₂.andE₁
-  have hb := h.andE₂.andE₂.andE₁
-  have hd := h.andE₂.andE₂.andE₂.andE₂
+  have h' := h
+  dsimp only [source] at h'
+  ipra_rcases h' as ⟨hq, ho, hb, _, hd⟩
   have h552 : Γ ⊢[PRAAx] le (num 552) c := le_trans (le_add_right _ _) (le_add_right _ _)
   have h7 : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_left _ _) (le_add_left _ _)
   have headBound : Γ ⊢[PRAAx] lower P one B := finite_head_linear q o c X g p a b u v den R hq ho hR hg
@@ -63,7 +60,7 @@ theorem sample_lower (s q o a b u v den R : PTm n)
         (.andI hq (.andI ho (.andI h552 (.andI h7 hd)))) (le_add_right _ _) (le_add_right _ _)
         (pays_floor _ _ _ _ _ _ _ _) (le_add_right _ _))
   have hB := denominator_positive (Γ := Γ) R
-  have step := distance_radius_mono_den (positive_product _ _ Common.one_le_two hB) hs near
+  have step := distance_radius_mono_den (by ipra_pos [hB]) hs near
   exact lower_after_relative_error P value one B one hB (le_refl one) headBound
     (distance_congr (.eqRefl _) (.eqRefl _) (one_mul one).eqSymm (.eqRefl _) step)
 
@@ -82,14 +79,14 @@ theorem cofinal_prefix_lower (s M q o c K p a b u v den R : PTm n)
   let B := two*denominatorLinear R
   let V := ap2 nameF s (data q o a b u v den zero)
   let P := shortPrefix M q o c K p a b u v den
-  have hB := positive_product _ _ (Common.one_le_two (Γ := Γ)) (denominator_positive R)
-  have guard := le_trans (le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B Common.one_le_two)) hs
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [denominator_positive R]
+  have guard : Γ ⊢[PRAAx] le B (unit s) := by ipra_le! with [hs] using [B]
   have lowerV := sample_lower s q o a b u v den R h hR hg guard
   have near : Γ ⊢[PRAAx] distanceBounded P V one (unit s) :=
     distance_congr (.eqRefl _) (sample_at s q o a b u v den zero).eqSymm (.eqRefl _) (.eqRefl _)
       (RawCharacterFractionalNameAgreement.prefix_against_name s M q o c K p a b u v den h hraw hM hC hK hP)
-  have back := distance_symmetric _ _ _ _ (unit_positive s) near
-  have step := distance_radius_mono_den (positive_product _ _ Common.one_le_two hB) hs back
+  have back := distance_symmetric _ _ _ _ (by ipra_pos) near
+  have step := distance_radius_mono_den (by ipra_pos [hB]) hs back
   exact lower_after_relative_error V P one B one hB (le_refl one) lowerV
     (distance_congr (.eqRefl _) (.eqRefl _) (one_mul one).eqSymm (.eqRefl _) step)
 
@@ -104,11 +101,12 @@ theorem reciprocal_input_at_rate (q o a b u v den R : PTm n)
   let s := GaussianNameReciprocal.anchor t
   let x := data q o a b u v den zero
   let B := two*denominatorLinear R
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ Common.one_le_two (denominator_positive R)
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [denominator_positive R]
   have pay : Γ ⊢[PRAAx] le B (unit t) := (binary_length_correct _).andE₁
-  have sample := sample_lower s q o a b u v den R h hR hg (le_trans pay (GaussianExponentialReference.unit_monotone (le_add_right t two)))
+  have sample := sample_lower s q o a b u v den R h hR hg
+    (le_trans pay (GaussianExponentialReference.unit_monotone (le_add_right t two)))
   have apart : Γ ⊢[PRAAx] GaussianNameReciprocal.apart nameF t x :=
-    PrincipalRawPoleSample.lower_weaken _ one (unit t) one B (unit_positive t) hB (mul_le_mul_left one pay) sample
+    PrincipalRawPoleSample.lower_weaken _ one (unit t) one B (by ipra_pos) hB (mul_le_mul_left one pay) sample
   exact .andI (RawCharacterFractionalLogName.name_pointCN q o a b u v den zero h) apart
 
 /-- Every rational point strictly to the right of one admits a computed
@@ -116,8 +114,8 @@ reciprocal witness, including unreduced inputs and arbitrary ordinates. -/
 theorem reciprocal_input (q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q o a b den) :
     Γ ⊢[PRAAx] GaussianNameReciprocal.input nameF (witness b) (data q o a b u v den zero) := by
   have ha := h.andE₂.andE₂.andE₂.andE₁
-  apply reciprocal_input_at_rate q o a b u v den b h h.andE₂.andE₂.andE₁
-  exact .andI (le_of_lt ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact reciprocal_input_at_rate q o a b u v den b h h.andE₂.andE₂.andE₁
+    (.andI (by ipra_le! with [ha]) (by ipra_le! with [ha]))
 
 /-- Multiplying the retained name by its scheduled reciprocal gives
 the constant-one name in iPRA's cross-equivalence relation. -/

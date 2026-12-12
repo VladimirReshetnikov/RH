@@ -77,10 +77,9 @@ theorem physical_ratio_at (grid : Grid) (x Q l L r i : PTm n)
   have hUV : Γ ⊢[PRAAx] lt U V := ratio.andE₂.andE₁
   have hV : Γ ⊢[PRAAx] le one V := le_trans ratio.andE₁ (le_of_lt hUV)
   have gap := node_gap_budget S A (fact L) Q k i hF hQ
-  have compare := grid_node_comparison grid x Q l L r i hS ha hQ hi hsmall hL hl
   have near : Γ ⊢[PRAAx] distanceBounded (radiusPoint U V) w (num 3) (unit r) :=
-    distance_congr ratio.andE₂.andE₂ (physical_body_at S a Q N r i).eqSymm
-      (.eqRefl _) (.eqRefl _) compare.andE₂.andE₂
+    distance_congr ratio.andE₂.andE₂ (physical_body_at S a Q N r i).eqSymm (.eqRefl _) (.eqRefl _)
+      (grid_node_comparison grid x Q l L r i hS ha hQ hi hsmall hL hl).andE₂.andE₂
   exact .andI hV (.andI hUV (.andI gap near))
 
 /-- The complete original entry folds at two independently clocked
@@ -121,13 +120,10 @@ theorem original_entry_fold_same_physical_node (grid : Grid) (horizon U V W Z : 
       Γ ⊢[PRAAx] le one (scalarAt v x) ⋏ lt (scalarAt u x) (scalarAt v x) ⋏
         le (scalarAt v x) (succ S*monus (scalarAt v x) (scalarAt u x)) ⋏
         distanceBounded (radiusPoint (scalarAt u x) (scalarAt v x)) w (num 3) (unit r) := by
-    have base := physical_ratio_at grid x Q l L r i hS ha hQ hi hsmall hL hl
-    have pos := le_congr (.eqRefl one) hv.eqSymm base.andE₁
-    have proper := lt_congr hu.eqSymm hv.eqSymm base.andE₂.andE₁
-    have gap := le_congr hv.eqSymm (congrMul (.eqRefl (succ S)) (congrMonus hv.eqSymm hu.eqSymm)) base.andE₂.andE₂.andE₁
-    have near := distance_congr (radius_congr hu.eqSymm hv.eqSymm) (.eqRefl w)
-      (.eqRefl _) (.eqRefl _) base.andE₂.andE₂.andE₂
-    exact .andI pos (.andI proper (.andI gap near))
+    ipra_rcases physical_ratio_at grid x Q l L r i hS ha hQ hi hsmall hL hl as ⟨b1, b2, b3, b4⟩
+    refine .andI (by ipra_le!) (.andI (by ipra_le!) (.andI ?_ ?_))
+    · exact le_congr hv.eqSymm (congrMul (.eqRefl (succ S)) (congrMonus hv.eqSymm hu.eqSymm)) b3
+    · exact distance_congr (radius_congr hu.eqSymm hv.eqSymm) (.eqRefl w) (.eqRefl _) (.eqRefl _) b4
   have first := read U V l₀ L₀ hU hV hL₀ hl₀
   have second := read W Z l₁ L₁ hW hZ hL₁ hl₁
   exact original_entry_fold_against_common_observation grid horizon U V W Z data x S S w (num 3) (num 3) (unit r)

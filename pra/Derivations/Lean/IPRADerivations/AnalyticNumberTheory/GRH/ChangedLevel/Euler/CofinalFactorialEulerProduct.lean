@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CofinalFactorialEulerProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianCoefficientNameBounds (unit)
+open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric distance_radius_mono)
@@ -68,26 +68,27 @@ theorem common_product_near_one (s M t p q o a b u v den R stride : PTm n)
     (.andI hs.andE₁ (.andI hs.andE₂.andE₁ (.andI hs.andE₂.andE₂.andE₁ (.andI hStrict hs.andE₂.andE₂.andE₂.andE₂.andE₁))))
   have raw := cross_diagonal_at t (RawCharacterFractionalNameAgreement.cross_agreement q o a b u v den R stride hs hStrict)
   have sampled := ChangedLevelCorrectionName.named_to_correction_cross t p q m o a b u v den hF
-  have payFactor : Γ ⊢[PRAAx] le ((unit p+B*unit t)*unit t) ((one+B)*(unit t*unit p)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (le_refl (unit t*unit p))
-      (mul_le_mul_left (B*unit t) (GaussianExponentialReference.unit_monotone hp)))
+  have payFactor : Γ ⊢[PRAAx] le ((unit p+B*unit t)*unit t) ((one+B)*(unit t*unit p)) := by
+    ipra_le! with [GaussianExponentialReference.unit_monotone hp]
   have factor : Γ ⊢[PRAAx] distanceBounded (ap2 correctionF t f) L (one+B) (unit t) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive t) (unit_positive p))
-      (unit_positive t) payFactor sampled
-  have rows := product_distance _ _ _ _ _ _ _ _ _ (unit_positive t) raw factor
+    distance_radius_mono _ _ _ _ _ _ (by ipra_pos) (by ipra_pos) payFactor sampled
+  have rows := product_distance _ _ _ _ _ _ _ _ _ (by ipra_pos) raw factor
     (ChangedLevelCorrectionName.name_bound t q m o a b u v den hF) (GaussianNameBounds.sample_bound nameF y t hy)
   have product := GaussianNameRingLaws.multiply_sample_error rawF correctionF x f t hx hf
   have literal : Γ ⊢[PRAAx] distanceBounded (ap2 productF t z) (qmul (ap2 nameF t y) L) H (unit t) :=
-    distance_triangle_same _ _ _ _ _ _ (unit_positive t) product rows
-  have pay := le_trans (le_congr (mul_comm _ _) (pw_add two s (binaryLength H)).eqSymm
-    (mul_le_mul_left (unit s) (binary_length_correct (Γ := Γ) H).andE₁)) (GaussianExponentialReference.unit_monotone hT)
-  have first := distance_radius_mono _ _ H (unit t) one (unit s) (unit_positive t) (unit_positive s)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm pay) (distance_symmetric _ _ _ _ (unit_positive t) literal)
-  have st : Γ ⊢[PRAAx] le s t := le_trans (le_add_right s (binaryLength H)) hT
-  have pt := point_at_later productF z s t (GaussianNameArithmetic.multiply_fast rawF correctionF x f hx hf) st
+    distance_triangle_same _ _ _ _ _ _ (by ipra_pos) product rows
+  have hpow : Γ ⊢[PRAAx] pw two (s+binaryLength H) ≐ pw two s*pw two (binaryLength H) :=
+    pw_add two s (binaryLength H)
+  have hTu : Γ ⊢[PRAAx] le (unit (s+binaryLength H)) (unit t) := GaussianExponentialReference.unit_monotone hT
+  have pay : Γ ⊢[PRAAx] le (H*unit s) (one*unit t) := by
+    ipra_le! with [(binary_length_correct H).andE₁, hpow, hTu] using [unit]
+  have first := distance_radius_mono _ _ H (unit t) one (unit s) (by ipra_pos) (by ipra_pos) pay
+    (distance_symmetric _ _ _ _ (by ipra_pos) literal)
+  have pt := point_at_later productF z s t (GaussianNameArithmetic.multiply_fast rawF correctionF x f hx hf)
+    (by ipra_le! with [hT] using [commonFloor])
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) first
-      (distance_triangle_same _ _ _ _ _ _ (unit_positive s) pt
+    (distance_triangle_same _ _ _ _ _ _ (by ipra_pos) first
+      (distance_triangle_same _ _ _ _ _ _ (by ipra_pos) pt
         (product_near_one s M q o a b u v den R stride hs hStrict hM)))
 
 /-- The literal signed numerator itself is an integral height bound for
@@ -105,11 +106,8 @@ theorem strict_product_near_one (s M t p q o a b u v den : PTm n)
       (GaussianEulerCorrection.correction (q*m) table)) qone (num 7) (unit s) := by
   have ha := h.andE₂.andE₂.andE₂.andE₁
   have hd := h.andE₂.andE₂.andE₂.andE₂
-  have twopos : Γ ⊢[PRAAx] le one (two*one) := le_congr (one_mul one) (.eqRefl _)
-    (mul_le_mul_right one Common.one_le_two)
-  have step := le_trans (le_of_lt ha) (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a twopos))
-  have bound := ComplexPhaseVariation.coefficient_bound u v den (height u v) hd
-    (le_congr ((mul_comm (height u v) one).eqTrans (one_mul (height u v))) (.eqRefl _) (mul_le_mul_left (height u v) hd))
+  have step := le_trans (le_of_lt ha) (by ipra_le! : Γ ⊢[PRAAx] le a ((two*one)*a))
+  have bound := ComplexPhaseVariation.coefficient_bound u v den (height u v) hd (by ipra_le! with [hd] using [height])
   exact common_product_near_one s M t p q o a b u v den (height u v) one
     (.andI h.andE₁ (.andI h.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₁
       (.andI step (.andI hd (.andI bound (le_refl one))))))) ha hM hT hp

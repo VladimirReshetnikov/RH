@@ -10,9 +10,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportRadiusBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open CountedGridResolutionTerm (precisionExponentT majorantT)
-open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,12 +33,12 @@ theorem binary_length_ge_of_unit (x i : PTm n) (h : Γ ⊢[PRAAx] le (unit i) x)
   refine .orE (lt_or_le (binaryLength x) i) ?_ Prf.hyp0
   let Δ := lt (binaryLength x) i :: Γ
   let U := unit (binaryLength x)
-  have rise : Δ ⊢[PRAAx] lt (U*one) (U*two) :=
-    Order.mul_lt_mul_left (unit_positive _) (le_refl _)
-  have strict : Δ ⊢[PRAAx] lt U (unit (succ (binaryLength x))) :=
-    lt_congr (Common.mul_one_right U) (pw_succ two _).eqSymm rise
-  exact le_lt_absurd _ (le_trans h.wk (binary_length_correct x).andE₁)
-    (lt_of_lt_of_le strict (pw_le_pw_exp Common.one_le_two Prf.hyp0))
+  have hu : Δ ⊢[PRAAx] le one U := by ipra_pos
+  have hps : Δ ⊢[PRAAx] unit (succ (binaryLength x)) ≐ U*two := pw_succ two (binaryLength x)
+  have hle := pw_le_pw_exp Common.one_le_two (Prf.hyp0 : Δ ⊢[PRAAx] lt (binaryLength x) i)
+  have h1 : Δ ⊢[PRAAx] le (unit i) U := by ipra_le! with [h.wk, (binary_length_correct x).andE₁] using [U, unit]
+  have h2 : Δ ⊢[PRAAx] lt U (unit i) := by ipra_le! with [hu, hps, hle] using [U, unit]
+  exact le_lt_absurd _ h1 h2
 
 /-- A sufficient threshold on the literal report length for any
 specified denominator, with no dependence on the observation clock
@@ -50,35 +49,21 @@ theorem precision_pays_of_length (q J L B : PTm n)
   let H := J+num 8
   let U := two*majorantT q H
   let v := binaryLength (num 128*L)
-  have hm : Γ ⊢[PRAAx] le one (majorantT q H) := by
-    unfold majorantT
-    exact positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 255)) (Common.one_le_succ _))
-      (pw_one_le (le_trans (Common.one_le_succ (num 7)) (le_add_left _ H)) _)
-  have hu : Γ ⊢[PRAAx] le (unit one) U :=
-    le_congr (pw_one two).eqSymm (.eqRefl _)
-      (le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left _ hm))
+  have hm : Γ ⊢[PRAAx] le one (majorantT q H) := by ipra_pos using [majorantT]
+  have hp1 : Γ ⊢[PRAAx] unit one ≐ two := pw_one two
+  have hu : Γ ⊢[PRAAx] le (unit one) U := by ipra_le! with [hm, hp1] using [U]
   have vMin := binary_length_ge_of_unit _ _ h
   have uMin : Γ ⊢[PRAAx] le one (binaryLength U) := binary_length_ge_of_unit _ _ hu
-  have growth : Γ ⊢[PRAAx] le v (num 13+num 11*v) :=
-    le_trans (le_congr (one_mul v) (.eqRefl _)
-      (mul_le_mul_right v (Common.one_le_succ (num 10)))) (le_add_left _ _)
-  have factor : Γ ⊢[PRAAx] le (num 13+num 11*v) (precisionExponentT q L H) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (num 13+num 11*v) uMin)
-  exact le_trans vMin (le_trans growth factor)
+  ipra_le! with [vMin, uMin] using [H, U, v, precisionPays, precisionExponentT]
 
 /-- Every positive original report length pays at least 90 times
 the bit length of the report's doubled magnitude bound. -/
 theorem precision_exponent_lower (q J L : PTm n) (hL : Γ ⊢[PRAAx] le one L) :
     Γ ⊢[PRAAx] le (num 90*binaryLength (two*majorantT q (J+num 8)))
       (precisionExponentT q L (J+num 8)) := by
-  let v := binaryLength (two*majorantT q (J+num 8))
-  let b := binaryLength (num 128*L)
-  have pay : Γ ⊢[PRAAx] le (unit (num 7)) (num 128*L) :=
-    le_congr ((pw_numeral 2 7).eqTrans (Common.mul_one_right _).eqSymm).eqSymm (.eqRefl _)
-      (mul_le_mul_left (num 128) hL)
-  have rise : Γ ⊢[PRAAx] le (num 13+num 11*num 7) (num 13+num 11*b) :=
-    add_le_add_left _ (mul_le_mul_left _ (binary_length_ge_of_unit _ _ pay))
-  exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left v rise)
+  have hpn : Γ ⊢[PRAAx] unit (num 7) ≐ num 128 := pw_numeral 2 7
+  have pay : Γ ⊢[PRAAx] le (unit (num 7)) (num 128*L) := by ipra_le! with [hL, hpn]
+  have hgb := binary_length_ge_of_unit _ _ pay
+  ipra_le! with [hgb] using [precisionExponentT]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportRadiusBudget

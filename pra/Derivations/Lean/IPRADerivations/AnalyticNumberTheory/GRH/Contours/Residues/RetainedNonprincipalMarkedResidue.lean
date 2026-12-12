@@ -18,8 +18,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product qzero)
+open GaussianCoefficientNameBounds (unit)
+open GaussianRationalHorner (qzero)
 open GaussianRationalProductWitness (qnormSq_congr)
 open GaussianRootSchedule (binaryLength)
 open GeneratedExponentTables (block count)
@@ -31,27 +31,20 @@ open RetainedCrossedRootNativeBudget (nativeRootNorm native_norm_of_rounded_widt
 open RetainedCrossedRootReportScale (report_smoothing_guards report_dyadic_guards payoff_at_report_width_of_counts)
 open RetainedCrossedRootRounding (paidPrecisionAt roundingCostAt residue_fold_dyadic_rounding_at_amplitude
   leadingDenominator leadingNumeratorAt)
-open RetainedHorizontalMarkSearch (findMark)
 open RetainedHorizontalMarkedResidual (safety_positive)
 open RetainedHorizontalSelectedDiskScorerCap (nonprincipalRoots)
 open RetainedInteriorCommonMesh (commonDenominator)
-open RetainedLeftBinMask (mask)
 open RetainedLeftBinWeights (weight_denominator_positive)
-open RetainedLeftCommonCharge (chargeBody chargeDenominator)
-open RetainedLeftExteriorFold850 (computedBinTable)
 open RetainedLeftReportQuotientBound (report_split_stage_paid)
-open RetainedLeftWeightedScore (reportBudget reportScoreBody reportScoreData)
 open RetainedNonprincipalCrossedRootCharge (nonprincipal_weighted_count_paid)
 open RetainedNonprincipalGridTransport (marked_cut_of_certificate)
 open RetainedNonprincipalMarkedGeometry (marked_geometry)
-open RetainedRadiusMark (radiusMark)
 open RetainedRectangleResidueSampling (foldBody foldData residueFold residue_fold_scale)
-open RetainedRectangleRootSelection (heightNumerator leftNumerator meshDenominator)
 open RetainedReportHarmonicBudget (harmonic_budget_at_report_clock)
 open RetainedScheduledContourResidual (precisionDenominator)
 open RetainedScheduledOccurrenceContour (kernelPrecision sampleClock scaleFactor scale_factor_positive
   binary_length_le_kernel_precision kernel_precision_le_sample_clock)
-open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions safetyDenominator)
+open RetainedSelectedMeshSchedule (safetyDenominator)
 open RetainedSignedGaussianResidual (residues)
 open RetainedUniformRootPhaseCaps (capOfRoots)
 open scoped Fm
@@ -148,9 +141,8 @@ theorem marked_residue_at_refined_clock (D n₀ y q ordinal H A K : PTm n)
     have eq : Δ ⊢[PRAAx] residueFold K y h J S X U R ≐ qzero :=
       (GaussianRationalFiniteSum.sum_index_congr foldBody (Prf.hyp0 : Δ ⊢[PRAAx] length R ≐ zero)
         (.eqRefl F)).eqTrans (GaussianRationalFiniteSum.sum_zero foldBody F)
-    have den : Δ ⊢[PRAAx] le one (leadingDenominator J*unit zero) :=
-      positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J))
-        (unit_positive zero)
+    have den : Δ ⊢[PRAAx] le one (leadingDenominator J*unit zero) := by
+      ipra_pos [weight_denominator_positive (Γ := Δ) J] using [leadingDenominator]
     have empty := GaussianMonicResidualRadius.zero_bounded
       (leadingNumeratorAt (num 8) q J h h*unit zero+leadingDenominator J) (leadingDenominator J*unit zero) den
     have harmonic := harmonic_budget_at_report_clock (Γ := Δ) q n₀ y J hn.wk hy.wk hyn.wk hq.wk hqn.wk
@@ -161,16 +153,11 @@ theorem marked_residue_at_refined_clock (D n₀ y q ordinal H A K : PTm n)
         ⊢[PRAAx] length R ≐ succ (pred (length R)))
     have fit : (length R ≐ succ (pred (length R))) :: Γ
         ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) V := by
-      have room : (length R ≐ succ (pred (length R))) :: Γ ⊢[PRAAx] le D' V :=
-        le_trans (le_congr (one_mul D') (.eqRefl _) (mul_le_mul_right D'
-          (positive_product _ _ hp Common.one_le_two))) (le_succ_self _)
-      exact le_trans (le_trans (le_add_left _ D) (le_succ_self _)) room
-    have hy' := le_trans (Common.one_le_succ (Γ := Γ) (num 99)) hy
+      ipra_le! with [hp] using [V, D', residueReportDenominator, precisionDenominator]
     have paid : (length R ≐ succ (pred (length R))) :: Γ ⊢[PRAAx]
         le (paidPrecisionAt (num 8) zero q J y h h R) p :=
       le_congr (zero_add _).eqSymm (.eqRefl _) (binary_length_le_kernel_precision C y h
-        (safetyDenominator R+commonDenominator R) H V _ hy'.wk
-        (le_trans (safety_positive R) (le_add_right _ _)) fit)
+        (safetyDenominator R+commonDenominator R) H V _ (by ipra_pos [hy.wk]) (by ipra_pos [safety_positive R]) fit)
     exact marked_residue_at_paid_clock K zero n₀ y q ordinal hn.wk hy.wk hyn.wk hq.wk hqn.wk ho.wk hcert.wk
       (le_trans paid hK.wk)
 

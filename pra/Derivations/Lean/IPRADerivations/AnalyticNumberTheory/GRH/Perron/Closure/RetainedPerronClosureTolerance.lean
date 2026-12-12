@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronClosureToleranc
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qzero qadd qmul evaluate qmul_canonical positive_product)
+open GaussianRationalHorner (qzero qadd qmul evaluate qmul_canonical)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalSyntheticDivision (qone qzero_add qzero_canonical)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -103,7 +103,7 @@ theorem closure_fold_split_at_selected_height (C d J M S₀ U A : PTm n) (left :
   intro S L H
   let W := rowCount S L
   exact closure_fold_split C d J M S₀ U A S left hd hC hM hS₀ hA
-    (positive_product _ _ hA (positive_product _ _ hS₀ (chart_dilation_positive M left hM)))
+    (by ipra_pos [hA, hS₀, chart_dilation_positive M left hM])
     (.andI (actual_row_clearance J M S₀ U A W left true false hM hS₀ hU hA)
       (.andI (actual_row_clearance J M S₀ U A W left true true hM hS₀ hU hA)
         (.andI (actual_row_clearance J M S₀ U A (two*H) left false true hM hS₀ hU hA)
@@ -122,20 +122,16 @@ private theorem closure_payment (C d J M S₀ U H F T : PTm n) (left : Bool)
     Γ ⊢[PRAAx] le one A ⋏ le (rationalRefinementFloor C J M S₀ U H T left) F ⋏
       le (RetainedPolynomialContourFold.meshFloor (chartRegularBuffer C d M left) (pred d) H T)
         (A*chartDenominator M S₀ left) := by
-  let K := rationalRefinementFloor C J M S₀ U H T left
-  let P := RetainedPolynomialContourFold.meshFloor (chartRegularBuffer C d M left) (pred d) H T
   let A := chartRefinement J M S₀ U F left
-  let r := chartPole J M S₀ U left true
-  let s := chartPole J M S₀ U left false
-  have kf := le_trans (le_add_right (Γ := Γ) K P) hF
-  have pf := le_trans (le_add_left (Γ := Γ) P K) hF
-  have fa : Γ ⊢[PRAAx] le one F := le_trans (Common.one_le_succ _) kf
-  have den := positive_product (Γ := Γ) _ _ (raw_den_positive r) (raw_den_positive s)
-  have da := positive_product (Γ := Γ) _ _ hS₀ (chart_dilation_positive M left hM)
-  have fA : Γ ⊢[PRAAx] le F A := le_congr (Common.mul_one_right F) (.eqRefl _) (mul_le_mul_left F den)
-  have mesh : Γ ⊢[PRAAx] le A (A*chartDenominator M S₀ left) :=
-    le_congr (Common.mul_one_right A) (.eqRefl _) (mul_le_mul_left A da)
-  exact .andI (le_trans fa fA) (.andI kf (le_trans pf (le_trans fA mesh)))
+  have fA : Γ ⊢[PRAAx] le F A := by
+    ipra_le! with [raw_den_positive (chartPole J M S₀ U left true), raw_den_positive (chartPole J M S₀ U left false)]
+      using [A, chartRefinement, RetainedPerronTwoPoleWinding.commonPoleMesh]
+  have mesh : Γ ⊢[PRAAx] le A (A*chartDenominator M S₀ left) := by
+    ipra_le! with [hS₀, chart_dilation_positive M left hM] using [chartDenominator]
+  dsimp only [closureRefinementFloor] at hF
+  have kf : Γ ⊢[PRAAx] le (rationalRefinementFloor C J M S₀ U H T left) F := by ipra_le! with [hF]
+  have h1 : Γ ⊢[PRAAx] le one (rationalRefinementFloor C J M S₀ U H T left) := Common.one_le_succ _
+  exact .andI (by ipra_le! with [h1, kf, fA]) (.andI kf (by ipra_le! with [hF, fA, mesh]))
 
 private theorem closure_regular_tolerance (C d J M S₀ U H F T : PTm n) (left : Bool)
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀)
@@ -146,11 +142,10 @@ private theorem closure_regular_tolerance (C d J M S₀ U H F T : PTm n) (left :
       (RetainedPolynomialContourFold.fold (chartRegularBuffer C d M left)
         (A*chartDenominator M S₀ left) (A*chartLeft M S₀) (A*U)) qzero one T := by
   let A := chartRefinement J M S₀ U F left
-  have pay := closure_payment C d J M S₀ U H F T left hM hS₀ hF
-  have grid := refined_chart_bounds M S₀ U A H left hM hS₀ pay.andE₁ hU
+  ipra_rcases closure_payment C d J M S₀ U H F T left hM hS₀ hF as ⟨p1, _, p3⟩
+  ipra_rcases refined_chart_bounds M S₀ U A H left hM hS₀ p1 hU as ⟨g1, g2, g3, g4⟩
   exact RetainedPolynomialContourFold.signed_tolerance _ (pred d) _ _ _ H T
-    (chart_regular_length C d M left) (chart_regular_canonical C d M left)
-    grid.andE₁ grid.andE₂.andE₁ grid.andE₂.andE₂.andE₁ grid.andE₂.andE₂.andE₂ hT pay.andE₂.andE₂
+    (chart_regular_length C d M left) (chart_regular_canonical C d M left) g1 g2 g3 g4 hT p3
 
 /-- The original left closure gives the sum of the two actual residues
 times the full turn, to 11/T on the common finite grid. -/

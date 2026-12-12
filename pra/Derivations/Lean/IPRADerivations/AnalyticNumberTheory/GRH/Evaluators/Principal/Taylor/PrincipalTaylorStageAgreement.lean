@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorStageAgreement
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -60,15 +60,13 @@ theorem later_stages (q J s R B a b tpos tneg den k l : PTm n)
   let K := maximum Kₖ Kₗ
   have wk := window q J s R₀ k hk
   have wl := window q J s R₀ l hl
-  have capR : Γ ⊢[PRAAx] le R R₀ := le_add_right R _
-  have capB : Γ ⊢[PRAAx] le (num 10*B) R₀ := le_add_left _ R
   have lhs := PrincipalTaylorRawTerminalAgreement.against_stage N q J s Rₖ R B k a b tpos tneg den K p
-    hq hb hden hab hphase hcoordinate hz wk.andE₂.andE₁ wk.andE₂.andE₂ (le_trans capR wk.andE₁)
-    (le_trans capB wk.andE₁) (maximum_left Hₖ Hₗ) (maximum_left pₖ pₗ) (maximum_left Kₖ Kₗ)
+    hq hb hden hab hphase hcoordinate hz wk.andE₂.andE₁ wk.andE₂.andE₂ (by ipra_le! with [wk.andE₁] using [R₀])
+    (by ipra_le! with [wk.andE₁] using [R₀]) (maximum_left Hₖ Hₗ) (maximum_left pₖ pₗ) (maximum_left Kₖ Kₗ)
   have rhs := PrincipalTaylorRawTerminalAgreement.against_stage N q J s Rₗ R B l a b tpos tneg den K p
-    hq hb hden hab hphase hcoordinate hz wl.andE₂.andE₁ wl.andE₂.andE₂ (le_trans capR wl.andE₁)
-    (le_trans capB wl.andE₁) (maximum_right Hₖ Hₗ) (maximum_right pₖ pₗ) (maximum_right Kₖ Kₗ)
-  have positive := unit_positive (Γ := Γ) s
+    hq hb hden hab hphase hcoordinate hz wl.andE₂.andE₁ wl.andE₂.andE₂ (by ipra_le! with [wl.andE₁] using [R₀])
+    (by ipra_le! with [wl.andE₁] using [R₀]) (maximum_right Hₖ Hₗ) (maximum_right pₖ pₗ) (maximum_right Kₖ Kₗ)
+  have positive : Γ ⊢[PRAAx] le one (unit s) := by ipra_pos
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold pairCost; ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ positive (distance_symmetric _ _ _ _ positive lhs) rhs)
 
@@ -92,10 +90,10 @@ theorem later_observation (q J s R B a b tpos tneg den k : PTm n)
   let l := observationStage q J s R B
   have close := later_stages q J j R B a b tpos tneg den k l
     hq hb hden hab hphase hcoordinate hz hk (le_refl _)
-  have pay : Γ ⊢[PRAAx] le (C*unit s) (one*unit j) :=
-    le_congr (.eqRefl _) (((mul_comm _ _).eqTrans (pw_add two s (binaryLength C)).eqSymm).eqTrans (one_mul _).eqSymm)
-      (mul_le_mul_right (unit s) (binary_length_correct C).andE₁)
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive j) (unit_positive s) pay close
+  have hpow : Γ ⊢[PRAAx] pw two j ≐ pw two s*pw two (binaryLength C) := pw_add two s (binaryLength C)
+  have pay : Γ ⊢[PRAAx] le (C*unit s) (one*unit j) := by
+    ipra_le! with [(binary_length_correct C).andE₁, hpow] using [j, unit]
+  exact distance_radius_mono _ _ _ _ _ _ (by ipra_pos) (by ipra_pos) pay close
 
 /-- The phase and coordinate caps used at a rational report query are
 computed directly from its numerators. -/
@@ -111,10 +109,9 @@ theorem later_at_query (q J s a b tpos tneg den k : PTm n)
     Γ ⊢[PRAAx] distanceBounded (principalValue q J k z)
       (principalValue q J (queryStage q J s a tpos tneg) z) one (unit s) := by
   let R := tpos+tneg
-  have ha : Γ ⊢[PRAAx] le (Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)) R :=
-    add_le_add₂ (Common.monus_le_self tpos tneg) (Common.monus_le_self tneg tpos)
-  have hRd : Γ ⊢[PRAAx] le (Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)) (R*den) :=
-    le_trans ha (le_congr (Common.mul_one_right R) (.eqRefl _) (mul_le_mul_left R hden))
+  have ha := add_le_add₂ (Common.monus_le_self (Γ := Γ) tpos tneg) (Common.monus_le_self tneg tpos)
+  have hRd : Γ ⊢[PRAAx] le (Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT n)) (R*den) := by
+    ipra_le! with [ha, hden] using [R]
   have hphase := ComplexPhaseVariation.coefficient_bound tpos tneg den R hden hRd
   let v := ComplexPhase.numerator tpos tneg
   have hv := le_congr (ComplexPhaseVariation.numerator_norm1 tpos tneg).eqSymm (.eqRefl _) hRd

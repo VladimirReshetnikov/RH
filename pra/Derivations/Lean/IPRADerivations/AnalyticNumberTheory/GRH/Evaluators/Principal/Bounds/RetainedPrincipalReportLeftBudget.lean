@@ -95,19 +95,15 @@ theorem principal_corrected_left_bound (p k n₀ y q b A : PTm n)
   have mark := computed_principal_left_mark q J h (reportLT n₀) y h hq lengthPaid
   have hN := left_mesh_positive (Γ := Γ) R J y h
   have hQ := height_mesh_positive (Γ := Γ) R
-  have hU : Γ ⊢[PRAAx] le one U := positive_product _ _ hA (positive_product _ _
-    (le_trans (positive_product _ _ height hQ) (le_add_right _ _))
-    (positive_product _ _ (Common.one_le_succ (num 7)) hN))
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos [hA, height, hQ, hN]
   have guards := report_smoothing_guards y hy
-  have hp₃ : Γ ⊢[PRAAx] le (num 3) p :=
-    le_trans (le_of_eq_add (d := num 3+num 6*reportLT n₀) (by ipra_ring)) hp
+  have hp₃ : Γ ⊢[PRAAx] le (num 3) p := by ipra_le!
   have clock := clock_of_dyadic_endpoint p (y+h) (reportLT n₀)
     (report_dyadic_guards n₀ y hy hyn).andE₂.andE₂ hp
   have weights := actual_left_signed_weight_bounds p k y h J h R N a b A hy₁ guards.andE₁ hA hN
     mark.andE₁ hb guards.andE₂.andE₂.andE₁ (le_refl h) guards.andE₁ guards.andE₂.andE₁ hp₃ clock
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive k) (weight_denominator_positive J)
-  have hE : Γ ⊢[PRAAx] le one (chargeDenominator*D) :=
-    positive_product _ _ (Common.one_le_succ (num 15)) hD
+  have hE : Γ ⊢[PRAAx] le one (chargeDenominator*D) := by ipra_pos [hD] using [chargeDenominator]
   have original : Γ ⊢[PRAAx] bounded (perRootFold R V T (two*U))
       (C*(num 2301*(M+M))) (chargeDenominator*D) :=
     principal_report_pole_bound p k n₀ y q b A hn₀ hy hyn hq hA hb hp
@@ -156,15 +152,12 @@ theorem principal_left_and_residual_at_report_scales (k n₀ y q H D : PTm n)
         (ceilingNumerator k y*(num 2304*(M+M))) (chargeDenominator*(unit k*weightDenominator J)) := by
   intro h J R N Q lo hi a b S X U P B C V p A K Xs Ts M
   have hy := le_trans hn₀ hny
-  have hy₃ : Γ ⊢[PRAAx] le (num 3) y :=
-    le_trans (le_of_eq_add (d := num 97) (by ipra_ring)) hy
+  have hy₃ : Γ ⊢[PRAAx] le (num 3) y := by ipra_le!
   have hy₁ := le_trans (Common.one_le_succ (num 2)) hy₃
   have hh := (report_smoothing_guards y hy).andE₁
   have hJ := report_height_positive (Γ := Γ) q y
   have hH₁ := le_trans (Common.one_le_succ (Γ := Γ) J) hWin
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 7)) (left_mesh_positive R J y h))
-    (height_mesh_positive R)
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos [left_mesh_positive R J y h, height_mesh_positive R]
   have hA := scale_factor_positive (Γ := Γ) C p B H J y h V P
   have checked := computed_principal_pole_residual_weight_height y h q J (reportLT n₀) H h D
     hy₁ hh hq (report_length_paid n₀ hn₀) hJ hWin hH hD
