@@ -6564,8 +6564,8 @@ The four tasks below describe what is needed for a determinant proof.
 
 1. **Build the finite matrices and bound their moments.** Choose a
    positive logarithm scale. Construct the actions at the two level
-   primes, the stable compression, both projections and the retained
-   columns. Prove [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+   primes, the compression and the retained columns. Prove
+   [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
    or [`traceTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceAction.lean),
    including the Gram errors and the second moment. The
    [generated projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
@@ -6618,8 +6618,15 @@ The four tasks below describe what is needed for a determinant proof.
    precision in the group size. Establish the
    comparison on the actual amplitudes, verify the local
    isometries and the class permutation, and prove the raw
-   moment bound. Identify the computed Gram matrices on the
-   actual removed columns.
+   moment bound. Check the scaling of the identity translate
+   and commutation with its translations. The [retained operator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptAction.lean)
+   then gives the actual removed columns, their energy bound
+   and stability at one prime. To [combine the levels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRetainedAction.lean),
+   exhibit a coisometry whose Gram is the product of the two
+   projectors. For commuting split actions, the [two-stage proof](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptCompose.lean)
+   needs the second Gram only on the first retained space.
+   The more general [joint test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLevelEnergy.lean) permits
+   any split of the total energy allowance `256d`.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6666,8 +6673,10 @@ The four tasks below describe what is needed for a determinant proof.
    if they alone meet the unchanged threshold. The [native count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassNativeDimension.lean)
    works in the recorded bases without requiring a leading
    coefficient of one. The [tensor construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDimension.lean)
-   installs the quadratic block with a supplied cyclotomic
-   factor. Construct that factor for the full ordinary field,
+   installs the quadratic block. The [second factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodDimension.lean)
+   now comes from a variable list of prime powers. Supply the
+   maximal prime powers of the actual conductor, prove the
+   [product degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodDegree.lean) equals its totient,
    identify the trace in the integral basis and prove the
    weighted comparison with the series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
@@ -6719,7 +6728,10 @@ The four tasks below describe what is needed for a determinant proof.
    The [shifted quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiAcrossQuotient.lean)
    covers a change of center for vertical steps shorter than
    one period, with cutoff depending on the physical step.
-   Handle signed steps and pass to the full series.
+   The [signed estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSignedOriginalWindow.lean)
+   now controls the finite sums in both directions, including
+   either change of center. Apply the [quotient cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSignedQuotient.lean)
+   with the origin normalization and pass to the full series.
    Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
@@ -6730,8 +6742,12 @@ The four tasks below describe what is needed for a determinant proof.
    and auxiliary columns.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
-   for multiplication by the corrected element. This is a separate
-   condition from invertibility of the power trace matrix.
+   for multiplication by the corrected element. One option is to
+   establish the [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
+   for the Gram, gamma and volume factors. Verify separation,
+   upper bounds and positive lower bounds at the computed
+   precision. This supplies full rank independently of the
+   invertibility test on the power trace matrix.
    The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
    [covers the source exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexSupport.lean).
    The [standard basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStandardChoice.lean)
@@ -6768,10 +6784,11 @@ The four tasks below describe what is needed for a determinant proof.
    the polynomial identities and four families of first-column
    minor bounds at the exceptional primes. The [general construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimes.lean)
    computes a simultaneous lattice for the three commuting
-   actions. Provide the integral monic recurrences on the
-   [unit basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeTransfer.lean),
-   the frame certificates, the
-   cofactor identities and the local loss estimates.
+   actions. Their [monic relations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeEquation.lean)
+   are computed on the unit vector. Establish the [valuation bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimeValues.lean)
+   on the coefficients at the exceptional primes. The [slope test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSlope.lean)
+   reduces each family to one computed worst case. Supply the
+   frame certificates, cofactor identities and local loss estimates.
    In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
    suffice for rank and the inverse prices. Alternatively prove
