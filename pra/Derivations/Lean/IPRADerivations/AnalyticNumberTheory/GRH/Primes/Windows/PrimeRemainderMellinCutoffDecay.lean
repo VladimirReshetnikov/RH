@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinCutoffDec
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerRadius powerF powerData
   power_exponent_at power_regular power_input)
@@ -21,7 +21,7 @@ open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
 open GaussianNameEquivalence (cross_refl cross_trans)
-open GaussianRationalHorner (canonical positive_product qzero)
+open GaussianRationalHorner (canonical qzero)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianSignedNameExponentialOrder (realSamples)
@@ -55,24 +55,19 @@ private theorem power_fixed (p z B a b : PTm n) (h : Γ ⊢[PRAAx] axis (coeffic
   let u := GaussianRadiusExponentialName.inputPrecision R p
   let c := ap2 powerExponentF u x
   let K := GaussianRadiusExponentialName.index R p
-  have hc := power_exponent_axis_at u z B a b h
-  have rep := RationalGaussianEmbedding.canonical_axis_roundtrip c hc.andE₁ hc.andE₂
-  have fixed : Γ ⊢[PRAAx] GaussianRationalConjugation.point c ≐ c :=
-    (GaussianRationalConjugation.point_congr rep.eqSymm).eqTrans
-      ((GaussianRationalConjugation.point_embed (fstT c)).eqTrans rep)
+  ipra_rcases power_exponent_axis_at u z B a b h as ⟨hc1, hc2⟩
+  have rep := RationalGaussianEmbedding.canonical_axis_roundtrip c hc1 hc2
+  have fixed : Γ ⊢[PRAAx] GaussianRationalConjugation.point c ≐ c := by
+    ipra_rw [← rep, GaussianRationalConjugation.point_embed (fstT c)]
   have obs : Γ ⊢[PRAAx] point p z B a b ≐ GaussianRationalPolynomialExponential.scalarSum c K :=
     GaussianRadiusExponentialName.sample_at powerExponentF R p x
-  exact (GaussianRationalConjugation.point_congr obs).eqTrans
-    ((GaussianRationalConjugation.point_scalar_sum c K).eqTrans
-      ((GaussianNameConjugation.scalar_sum_congr K fixed).eqTrans obs.eqSymm))
+  ipra_rw [obs, GaussianRationalConjugation.point_scalar_sum c K, fixed]
 
 private theorem reference_source (R W a b : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hW : Γ ⊢[PRAAx] le one W) (hab : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b) :
     Γ ⊢[PRAAx] source (reference W) R W a b := by
-  have pre : Γ ⊢[PRAAx] le (pred W) W :=
-    le_of_eq_add (d := one) ((Common.pos_of_one_le hW).eqTrans (by ipra_ring))
-  have size : Γ ⊢[PRAAx] le (pred W) (R*W) :=
-    le_trans pre (le_congr (one_mul W) (.eqRefl _) (mul_le_mul_right W hR))
+  have size : Γ ⊢[PRAAx] le (pred W) (R * W) := by
+    ipra_le! with [Common.pos_of_one_le hW, mul_le_mul_right W hR]
   exact .andI (.andI hW (ComplexLogarithmRemainder.bounded_mono
     (ComplexLogarithmRemainder.integer_disk (pred W)) size)) hab
 
@@ -113,8 +108,7 @@ theorem real_cutoff_power (p z R B E W b : PTm n)
   let Q := point p z B a b
   have hT := pw_one_le hE W
   have hU := unit_positive (Γ := Γ) p
-  have ht : Γ ⊢[PRAAx] le b a :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left b hT)
+  have ht : Γ ⊢[PRAAx] le b a := by ipra_le! with [mul_le_mul_left b hT] using [a]
   have stage := GaussianEulerPowerInputProperness.original_power_proper (reference W) W a b T one
     hW hz.andE₂ (.andI hT (le_refl one)) (by dsimp only [a]; ipra_ring)
   have right := cross_trans _ _ _ _ _ _ stage (reference_power E W hE hW)
@@ -134,13 +128,10 @@ theorem real_cutoff_power (p z R B E W b : PTm n)
   have low := GaussianRealNameExponentialNonnegative.original_observation_nonnegative powerExponentF
     (powerRadius z B a b) (powerExponentData z B a b) p (power_input z B a b (.andI hz.andE₁.andE₁ hz.andE₂))
     (power_exponent_axis z B a b axisZ)
-  have payLow : Γ ⊢[PRAAx] le (one*(U*E)) ((U+E)*U) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right U (le_add_left E U))
-  have bot : Γ ⊢[PRAAx] upper scalarZero (fstT Q) (U+E) (U*E) :=
-    upper_mono _ _ one U (U+E) (U*E) hU low payLow
+  have bot : Γ ⊢[PRAAx] upper scalarZero (fstT Q) (U + E) (U * E) :=
+    upper_mono _ _ one U (U + E) (U * E) hU low (by ipra_le!)
   have equiv := GaussianEulerDecayRealSamples.fixed_axis_embedding Q (power_fixed p z B a b axisZ)
-  have hUE := positive_product (Γ := Γ) _ _ hU hE
-  have dist := RationalGaussianNameEmbedding.distance_from_radius (fstT Q) scalarZero _ _ hUE
+  have dist := RationalGaussianNameEmbedding.distance_from_radius (fstT Q) scalarZero _ _ (by ipra_pos)
     (radius_of_upper _ _ _ _ top bot)
   have can := GaussianRationalHorner.canonical_congr equiv.eqSymm (RationalGaussianEmbedding.embed_canonical (fstT Q))
   exact bound_congr (GaussianRationalReconstruction.qsub_zero_right Q can) (.eqRefl _) (.eqRefl _)
@@ -164,21 +155,14 @@ theorem endpoint_at_integer_cutoff (p z R B m E W b : PTm n)
   let D := unit p*E
   let x := shifted (shifted z B) B
   let y := shifted z B
-  have hD := positive_product (Γ := Γ) _ _ (unit_positive p) hE
-  have hDU := positive_product (Γ := Γ) _ _ hD (unit_positive p)
   have top := real_cutoff_power p (argument x) R B E W b hE hW hR
     (.andI (GaussianEulerVerticalNativeProjection.upper_source x R B hw.andE₁) hw.andE₂)
     (GaussianEulerRealPowerLowerOrder.coefficient_axis _ _ s.andE₁ (imaginary_zero x)) gapW
   have bot := real_cutoff_power p (argument y) R B E W b hE hW hR
     (.andI (GaussianEulerVerticalNativeProjection.upper_source y R B hv.andE₁) hv.andE₂)
     (GaussianEulerRealPowerLowerOrder.coefficient_axis _ _ s.andE₁ (imaginary_zero y)) gapV
-  have both := endpoint_norm_from_real_powers p z R B m (b*pw E W) b A A D hm hD s s' hw hv top bot
-  let N := PrimeRemainderMellinUpperEndpointNorm.numerator p B A A D
-  let P := PrimeRemainderMellinUpperEndpointNorm.denominator p D
-  apply bounded_radius_mono _ N P ((num 8)*B) E hDU hE _ both
-  have prod := mul_le_mul_right ((num 6)*B*E*unit p) paid
-  have shiftedBound := add_le_add_right (two*B*E*unit p*unit p) prod
-  exact le_congr (by dsimp only [N,PrimeRemainderMellinUpperEndpointNorm.numerator,A,D]; ipra_ring)
-    (by dsimp only [P,PrimeRemainderMellinUpperEndpointNorm.denominator,D]; ipra_ring) shiftedBound
+  have both := endpoint_norm_from_real_powers p z R B m (b * pw E W) b A A D hm (by ipra_pos) s s' hw hv top bot
+  ipra_radius_mono both with [mul_le_mul_right (num 6 * B * E * unit p) paid]
+    using [PrimeRemainderMellinUpperEndpointNorm.numerator, PrimeRemainderMellinUpperEndpointNorm.denominator, A, D]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinCutoffDecay

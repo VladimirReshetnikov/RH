@@ -50,44 +50,34 @@ theorem weighted_power_bounds (m f u b w X Y : PTm n)
   let A := two*(m*u)
   let B := two*(m*monus f u)
   let C := num 15*f
-  have lowExp : Γ ⊢[PRAAx] le (m*E+C) (num 19*K) := by
-    have e₁ : Γ ⊢[PRAAx] (two*m+num 15)*f ≐ m*E+C := by
-      dsimp only [E, C, levelPower]; ipra_ring
-    have e₂ : Γ ⊢[PRAAx] (num 38*pred m)*f ≐ num 19*K := by
-      dsimp only [K, scaledExponent, levelPower]; ipra_ring
-    exact le_congr e₁ e₂ (mul_le_mul_right f (rank_scale_lower m hm))
-  have left :
-      Γ ⊢[PRAAx] V*pw (pw b m) E ≐ pw b (m*E+C)*Y := by
-    refine (congrMul (.eqRefl V) (pw_pow b m E)).eqTrans ?_
-    exact (show Γ ⊢[PRAAx] (pw b C*Y)*pw b (m*E) ≐ (pw b (m*E)*pw b C)*Y by ipra_ring).eqTrans
-      (congrMul (pw_add b (m*E) C).eqSymm (.eqRefl _))
-  have weightPos : Γ ⊢[PRAAx] le one (pw b A*pw w B) :=
+  have lowExp : Γ ⊢[PRAAx] le (m * E + C) (num 19 * K) := by
+    ipra_le! with [mul_le_mul_right f (rank_scale_lower m hm)] using [E, C, K, scaledExponent, levelPower]
+  have left : Γ ⊢[PRAAx] V * pw (pw b m) E ≐ pw b (m * E + C) * Y := by
+    dsimp only [V, weightedDenominator, C]
+    ipra_pow_eq
+  have weightPos : Γ ⊢[PRAAx] le one (pw b A * pw w B) :=
     Common.one_le_mul _ _ (pw_one_le hB A) (pw_one_le hW B)
-  have low : Γ ⊢[PRAAx] le (V*pw (pw b m) E) U :=
-    le_trans (le_congr left.eqSymm (.eqRefl _) (mul_le_mul_right Y (pw_le_pw_exp hB lowExp)))
-      (le_trans Xlo (le_congr (one_mul X) (.eqRefl U) (mul_le_mul_right X weightPos)))
-  have weightExp : Γ ⊢[PRAAx] A+B ≐ m*E := by
-    have join : Γ ⊢[PRAAx] A+B ≐ two*(m*(u+monus f u)) := by dsimp only [A, B]; ipra_ring
-    exact join.eqTrans ((congrMul (.eqRefl _) (congrMul (.eqRefl _) (eq_add_of_le uCap).eqSymm)).eqTrans
-      (by dsimp only [E, levelPower]; ipra_ring))
-  have weightBound : Γ ⊢[PRAAx] le (pw b A*pw w B) (pw b (m*E)) :=
-    le_congr (.eqRefl _) ((pw_add b A B).eqSymm.eqTrans (congrAp2 powF weightExp (.eqRefl _)))
-      (mul_le_mul_left (pw b A) (pw_le_pw B wCap))
-  have hk : Γ ⊢[PRAAx] le (pred m) m := le_of_lt (Common.pred_lt (Common.pos_of_two_le hm))
-  have upperExp : Γ ⊢[PRAAx] le (m*E+num 23*K) ((num 24*m)*E) := by
-    have equate : Γ ⊢[PRAAx] m*E+num 23*(E*m) ≐ (num 24*m)*E := by ipra_ring
-    exact le_congr (.eqRefl _) equate
-      (add_le_add_left (m*E) (mul_le_mul_left (num 23) (mul_le_mul_left E hk)))
-  have midpoint : Γ ⊢[PRAAx] le U (pw b (m*E+num 23*K)*Y) := by
-    have read : Γ ⊢[PRAAx] pw b (m*E)*(pw b (num 23*K)*Y) ≐ pw b (m*E+num 23*K)*Y :=
-      (mul_assoc _ _ _).eqSymm.eqTrans (congrMul (pw_add _ _ _).eqSymm (.eqRefl _))
-    exact le_congr (.eqRefl U) read (Common.mul_le_mul weightBound Xhi)
-  have highRead : Γ ⊢[PRAAx] pw b C*(pw b ((num 24*m)*E)*Y) ≐ V*pw (pw b (num 24*m)) E := by
-    refine (show Γ ⊢[PRAAx] pw b C*(pw b ((num 24*m)*E)*Y) ≐ (pw b C*Y)*pw b ((num 24*m)*E) by ipra_ring).eqTrans ?_
-    exact congrMul (.eqRefl V) (pw_pow _ _ _).eqSymm
-  have high : Γ ⊢[PRAAx] le U (V*pw (pw b (num 24*m)) E) :=
-    le_trans (le_trans midpoint (mul_le_mul_right Y (pw_le_pw_exp hB upperExp)))
-      (le_congr (one_mul _) highRead (mul_le_mul_right _ (pw_one_le hB C)))
+  have low : Γ ⊢[PRAAx] le (V * pw (pw b m) E) U := by
+    ipra_le! with [left, mul_le_mul_right Y (pw_le_pw_exp hB lowExp), Xlo, mul_le_mul_right X weightPos]
+      using [U, weightedNumerator]
+  have weightExp : Γ ⊢[PRAAx] A + B ≐ m * E := by
+    have h := congrMul (.eqRefl (two * m)) (eq_add_of_le uCap)
+    ipra_lc [A, B, E, levelPower] -natEq h
+  have weightBound : Γ ⊢[PRAAx] le (pw b A * pw w B) (pw b (m * E)) :=
+    le_congr (.eqRefl _) (by
+      ipra_rw [← weightExp]
+      ipra_pow_eq) (mul_le_mul_left (pw b A) (pw_le_pw B wCap))
+  have upperExp : Γ ⊢[PRAAx] le (m * E + num 23 * K) ((num 24 * m) * E) := by
+    ipra_le! with [mul_le_mul_left (num 23 * E) (le_of_lt (Common.pred_lt (Common.pos_of_two_le hm)))]
+      using [K, scaledExponent]
+  have midpoint : Γ ⊢[PRAAx] le U (pw b (m * E + num 23 * K) * Y) :=
+    le_congr (.eqRefl U) (by ipra_pow_eq) (Common.mul_le_mul weightBound Xhi)
+  have highRead : Γ ⊢[PRAAx] pw b C * (pw b ((num 24 * m) * E) * Y) ≐ V * pw (pw b (num 24 * m)) E := by
+    dsimp only [V, weightedDenominator, C]
+    ipra_pow_eq
+  have high : Γ ⊢[PRAAx] le U (V * pw (pw b (num 24 * m)) E) := by
+    ipra_le! with [midpoint, mul_le_mul_right Y (pw_le_pw_exp hB upperExp),
+      mul_le_mul_right (pw b ((num 24 * m) * E) * Y) (pw_one_le hB C), highRead]
   exact .andI low high
 
 /-- The same bounds when the scaled argument is supplied before
@@ -102,8 +92,7 @@ theorem target_power_bounds (m f u b w X Y : PTm n)
     Γ ⊢[PRAAx] le (V*pw (pw b m) (levelPower f)) U ⋏
       le U (V*pw (pw b (num 24*m)) (levelPower f)) := by
   let K := scaledExponent m f
-  have read (j : PTm n) : Γ ⊢[PRAAx] pw (pw b j*Y) K ≐ pw b (j*K)*pw Y K :=
-    (pw_mul_bases _ _ _).eqTrans (congrMul (pw_pow _ _ _) (.eqRefl _))
+  have read (j : PTm n) : Γ ⊢[PRAAx] pw (pw b j * Y) K ≐ pw b (j * K) * pw Y K := by ipra_pow_eq
   exact weighted_power_bounds m f u b w (pw X K) (pw Y K) hm hB hW wCap uCap
     (le_congr (read (num 19)) (.eqRefl _) (pw_le_pw K Xlo))
     (le_congr (.eqRefl _) (read (num 23)) (pw_le_pw K Xhi))

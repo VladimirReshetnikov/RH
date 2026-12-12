@@ -12,11 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealFixedNeighborh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianNameEquivalence (cross_diagonal_at)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (positive_product)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalMetric (distanceBounded)
@@ -30,7 +28,7 @@ open RetainedCenterVertexCollar (vertex_source)
 open RetainedEulerCenterReadback (lipschitz)
 open RetainedRealAxisCenter (centerClock centerData center_lower)
 open RetainedTaylorEvaluationName (data nameF source)
-open RetainedTaylorValueLipschitz (cap name_distance)
+open RetainedTaylorValueLipschitz (name_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,37 +64,25 @@ theorem fixed_lower (M k o J s S H i r : PTm n)
   let U := ap2 nameF s (data Q j zero w)
   let V := ap2 nameF s (data P o J (centeredVertex J S H i r))
   have hM' := le_of_lt hM
-  have hQ := Common.one_le_mul M M hM' hM'
-  have hB := positive_product (num 8) Q (Common.one_le_succ (num 7)) hQ
-  have hE := positive_product (num 16) Q (Common.one_le_succ (num 15)) hQ
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ hE (le_add_right one (cap Q zero))
+  have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D, radiusDenominator, lipschitz]
   have live := (ordinal_lookup M k o hM h4 hk ho h).andE₁
   have hSquare := low_square M k o hM h4 hk ho h
-  have hWide : Γ ⊢[PRAAx] le one (num 32*one) :=
-    le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 31))
-  have h4Wide : Γ ⊢[PRAAx] le one (num 4*one) :=
-    le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 3))
   have hz : Γ ⊢[PRAAx] source Q j zero z :=
-    vertex_source Q j zero one zero one zero hQ live (le_refl _) hWide h4Wide (zero_le _) (zero_le _)
+    vertex_source Q j zero one zero one zero hQ live (le_refl _) (by ipra_le!) (by ipra_le!) (zero_le _) (zero_le _)
   have hw : Γ ⊢[PRAAx] source Q j zero w :=
-    vertex_source Q j zero S H i r hQ live hS hl hr hOrd (le_congr (.eqRefl _) (zero_add (num 8)).eqSymm hH)
-  have dist := name_distance s Q j zero z w D hz hw hD near
-  have cost : Γ ⊢[PRAAx] le (cap Q zero*E) (one*D) :=
-    le_congr (mul_comm _ _) (one_mul _).eqSymm (mul_le_mul_left E (le_add_left (cap Q zero) one))
-  have first : Γ ⊢[PRAAx] distanceBounded A U one E :=
-    distance_radius_mono _ _ _ _ _ _ hD hE cost (distance_symmetric _ _ _ _ hD dist)
-  have eq := cross_diagonal_at s (cross_vertex M k o J S H i r hM h4 hk ho h hS hl hr hOrd hH)
-  have pay : Γ ⊢[PRAAx] le (two*E) (one*unit s) :=
-    le_congr (by dsimp only [E,Q]; ipra_ring) (one_mul _).eqSymm
-      (le_trans (binary_length_correct (num 32*Q)).andE₁ (unit_monotone (le_trans (le_add_left _ _) hs)))
-  have second : Γ ⊢[PRAAx] distanceBounded U V one E :=
-    distance_radius_mono _ _ _ _ _ _ (unit_positive s) hE pay (distance_symmetric _ _ _ _ (unit_positive s) eq)
-  have error : Γ ⊢[PRAAx] distanceBounded A V one B :=
-    distance_radius_mono _ _ _ _ _ _ hE hB (le_of_eq_add (d := zero) (by dsimp only [B,E,Q]; ipra_ring))
-      (distance_triangle_same _ _ _ _ _ _ hE first second)
-  have margin := center_lower Q j zero s (Common.pos_of_one_le hQ) live hSquare
-    (le_trans (le_add_right _ _) hs)
-  exact lower_after_error A V one one B (le_refl _) hB (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) margin) error
+    vertex_source Q j zero S H i r hQ live hS hl hr hOrd (by ipra_le! with [hH])
+  have dist := distance_symmetric _ _ _ _ hD (name_distance s Q j zero z w D hz hw hD near)
+  have first : Γ ⊢[PRAAx] distanceBounded A U one E := by
+    ipra_radius_mono dist using [D, radiusDenominator, lipschitz, E]
+  have eq := distance_symmetric _ _ _ _ (by ipra_pos)
+    (cross_diagonal_at s (cross_vertex M k o J S H i r hM h4 hk ho h hS hl hr hOrd hH))
+  have hpay := le_trans (binary_length_correct (num 32 * Q)).andE₁ (unit_monotone (le_trans (le_add_left _ _) hs))
+  have second : Γ ⊢[PRAAx] distanceBounded U V one E := by ipra_radius_mono eq with [hpay] using [E, Q]
+  have sum : Γ ⊢[PRAAx] distanceBounded A V two E := by ipra_metric_chain [first, second]
+  have error : Γ ⊢[PRAAx] distanceBounded A V one B := by ipra_radius_mono sum using [B, E, Q]
+  have margin := center_lower Q j zero s (Common.pos_of_one_le hQ) live hSquare (le_trans (le_add_right _ _) hs)
+  exact lower_after_error A V one one B (le_refl _) (by ipra_pos)
+    (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) margin) error
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealFixedNeighborhood

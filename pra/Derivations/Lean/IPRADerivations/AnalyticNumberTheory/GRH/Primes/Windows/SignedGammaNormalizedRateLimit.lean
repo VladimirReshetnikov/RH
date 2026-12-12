@@ -15,12 +15,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CenteredGeometricPrimeMoment (harmonicSlope harmonic_slope_bounds)
 open GammaEulerMesh (factorial_positive)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianNamedDifference (negative_distance)
-open GaussianRationalDistanceOrder
-  (distance_radius_mono distance_radius_mono_den distance_symmetric distance_triangle_same norm_from_distance_same)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalPowerDifference (budget power_distance_bound)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -70,35 +67,32 @@ theorem normalized_rate_against_log (S a Q N l L r p t : PTm n)
   have hM : Γ ⊢[PRAAx] le one M := pw_one_le ha _
   have hF := factorial_positive (Γ := Γ) L
   have hMesh := GammaEulerConstantName.mesh_positive (Γ := Γ) (GaussianHarmonicLogarithmName.clock l)
-  have block : Γ ⊢[PRAAx] le (mesh l*succ S) L :=
+  have block : Γ ⊢[PRAAx] le (mesh l * succ S) L :=
     le_trans (mul_le_mul_left (mesh l) (le_add_right (succ S) S)) hL
-  have aCap : Γ ⊢[PRAAx] le A (M*F) :=
-    le_trans (le_congr (one_mul A) (.eqRefl _) (mul_le_mul_right A hS))
-      (harmonic_slope_bounds a S (mesh l) L hMesh block).andE₂
-  have h3 : Γ ⊢[PRAAx] le one (num 3) := Common.one_le_succ two
-  have hScale := positive_product _ _ (positive_product _ _ h3 hM) hB
-  have small : Γ ⊢[PRAAx] le M Q := le_trans
-    (le_congr (Common.mul_one_right M) (by show Γ ⊢[PRAAx] M*(num 3*M*B) ≐ C*B; dsimp [C]; ipra_ring)
-      (mul_le_mul_left M hScale)) hFine
+  have hslope : Γ ⊢[PRAAx] le (S * A) (M * F) := (harmonic_slope_bounds a S (mesh l) L hMesh block).andE₂
+  have aCap : Γ ⊢[PRAAx] le A (M * F) := by ipra_le! with [mul_le_mul_right A hS, hslope]
+  have small : Γ ⊢[PRAAx] le M Q := by
+    ipra_le! with [hFine, mul_le_mul_left M (by ipra_pos : Γ ⊢[PRAAx] le one (num 3 * M * B))]
+      using [requiredDenominator, M, B]
   have linear : Γ ⊢[PRAAx] distanceBounded u w C Q :=
     (multiplier_step A F Q M k hF hQ aCap small (cutoff_positive A _)).andE₂.andE₂
-  have first : Γ ⊢[PRAAx] distanceBounded u w one B :=
-    distance_radius_mono _ _ _ _ _ _ hQ hB (le_congr (.eqRefl _) (one_mul Q).eqSymm hFine) linear
+  have first : Γ ⊢[PRAAx] distanceBounded u w one B := by
+    ipra_radius_mono linear with [hFine] using [C, B, M, requiredDenominator]
   have second : Γ ⊢[PRAAx] distanceBounded w v one B :=
     negative_distance _ _ _ _ hB (slope_against_named_log_at_denominator a S l p L B hS hB hL hl hp)
   have hw : Γ ⊢[PRAAx] bounded w M one :=
-    bounded_negative _ _ _ (le_refl one) (bounded_radius_mono _ _ _ _ _ hF (le_refl one)
-      (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) aCap) (radius_bounded A F hF))
-  have hu : Γ ⊢[PRAAx] bounded u R one :=
-    norm_from_distance_same (le_refl one) (distance_radius_mono_den (le_refl one) hB first) hw
-  have hv : Γ ⊢[PRAAx] bounded v R one := norm_from_distance_same (le_refl one)
-    (distance_radius_mono_den (le_refl one) hB (distance_symmetric w v one B hB second)) hw
-  have total := distance_triangle_same u w v one one B hB first second
-  have pay : Γ ⊢[PRAAx] (one+one)*unit t ≐ one*B :=
-    (by ipra_ring : Γ ⊢[PRAAx] (one+one)*unit t ≐ two*unit t).eqTrans
-      ((AggregateChain.unit_succ t).eqSymm.eqTrans (one_mul B).eqSymm)
-  exact .andI (distance_radius_mono _ _ _ _ _ _ hB (unit_positive t)
-    (le_congr (.eqRefl _) pay (le_refl _)) total) (.andI hu hv)
+    bounded_negative _ _ _ (le_refl one) (by ipra_radius_mono (radius_bounded A F hF) with [aCap])
+  have hu : Γ ⊢[PRAAx] bounded u R one := by
+    have first1 : Γ ⊢[PRAAx] distanceBounded u w one one := by ipra_radius_mono first
+    dsimp only [R]
+    ipra_metric_chain [first1, hw]
+  have hv : Γ ⊢[PRAAx] bounded v R one := by
+    have second1 : Γ ⊢[PRAAx] distanceBounded w v one one := by ipra_radius_mono second
+    dsimp only [R]
+    ipra_metric_chain [second1, hw]
+  have total : Γ ⊢[PRAAx] distanceBounded u v two B := by ipra_metric_chain [first, second]
+  have hB2 : Γ ⊢[PRAAx] B ≐ two * unit t := AggregateChain.unit_succ t
+  exact .andI (by ipra_radius_mono total with [hB2]) (.andI hu hv)
 
 /-- This is the same arbitrary power of the normalized step that
 scales the original signed moment. Its error numerator is independent
@@ -110,7 +104,7 @@ theorem rate_power_against_log (S a Q N l L r p t K : PTm n)
     (hl : Γ ⊢[PRAAx] le (slopeClock a t) l) (hp : Γ ⊢[PRAAx] le (slopeClock a t) p) :
     Γ ⊢[PRAAx] distanceBounded (power (dividedRate S a Q N l L r) K)
       (power (negativeLogSample S a p) K) (budget (one+pw a (num 3)) one K) (unit t) := by
-  have compared := normalized_rate_against_log S a Q N l L r p t hS ha hQ hL hFine hl hp
-  exact power_distance_bound _ _ _ _ _ _ (unit_positive t) compared.andE₂.andE₁ compared.andE₂.andE₂ compared.andE₁
+  ipra_rcases normalized_rate_against_log S a Q N l L r p t hS ha hQ hL hFine hl hp as ⟨hd, hu, hv⟩
+  exact power_distance_bound _ _ _ _ _ _ (unit_positive t) hu hv hd
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaNormalizedRateLimit

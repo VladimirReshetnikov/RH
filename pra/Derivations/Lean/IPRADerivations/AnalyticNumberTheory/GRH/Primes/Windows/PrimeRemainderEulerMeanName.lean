@@ -12,11 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerMeanName
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent diagonalEquivalent diagonal_to_cross)
-open GaussianRationalDistanceOrder
-  (distance_congr distance_from_later_observations distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
 open GaussianRationalMetric (distanceBounded)
 open PrimeRemainderEulerMeanAlignment (eulerObservation observation_against_euler_mean principalPrecision principalReport)
 open PrimeRemainderPrincipalEulerAlignment (eulerPrecision)
@@ -77,13 +76,9 @@ theorem sample_at (r q d J b g : PTm n) :
         (congrFst rate).eqTrans (fst_pair b g),(congrSnd rate).eqTrans (snd_pair b g)] using [subst_sample]
   exact run.eqTrans read
 
-private theorem successor_mono {r s : PTm n} (h : Γ ⊢[PRAAx] le r s) :
-    Γ ⊢[PRAAx] le (succ r) (succ s) :=
-  le_congr (succ_eq_add_one r).eqSymm (succ_eq_add_one s).eqSymm (add_le_add_right one h)
-
 private theorem principal_precision_mono (r s q b : PTm n) (h : Γ ⊢[PRAAx] le r s) :
     Γ ⊢[PRAAx] le (principalPrecision r q b) (principalPrecision s q b) :=
-  add_le_add_right _ (add_le_add_right _ (successor_mono h))
+  add_le_add_right _ (add_le_add_right _ (by ipra_le! with [h]))
 
 private theorem source_shift {q d J b g : PTm n} (h : Γ ⊢[PRAAx] source q d J b g) :
     Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift q) (Syn.shift d) (Syn.shift J) (Syn.shift b) (Syn.shift g) := by
@@ -110,25 +105,20 @@ private theorem sample_against_original (r s t q d J b g : PTm n)
     hs (principal_precision_mono r p q b hS) (le_add_right _ _)
   have original := PrimeRemainderRealMeanName.observation_against_name r t (rowPrecision p q) u q d J b g hs hT
     (add_le_add_right _ hS) (le_add_left _ _)
-  have hU := unit_positive (Γ := Γ) r
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU (distance_symmetric _ _ _ _ hU euler) original)
+  ipra_metric_chain [euler, original]
 
 private theorem later_sample (r s q d J b g : PTm n)
     (hs : Γ ⊢[PRAAx] source q d J b g) (hrs : Γ ⊢[PRAAx] le r s) :
     Γ ⊢[PRAAx] distanceBounded (sample s q d b g) (sample r q d b g) one (unit r) := by
   let p := samplePrecision r
-  have hP : Γ ⊢[PRAAx] le one (unit p) := unit_positive p
-  have a := sample_against_original p s p q d J b g hs (successor_mono (successor_mono hrs)) (le_refl _)
+  have a := sample_against_original p s p q d J b g hs (by ipra_le! with [hrs] using [p, samplePrecision]) (le_refl _)
   have b' := sample_against_original p r p q d J b g hs (le_refl _) (le_refl _)
-  have payment : Γ ⊢[PRAAx] (two+two)*unit r ≐ one*unit p := by
-    have h : Γ ⊢[PRAAx] unit p ≐ (unit r*two)*two :=
-      (pw_succ two (succ r)).eqTrans (congrMul (pw_succ two r) (.eqRefl _))
-    exact (by ipra_ring : Γ ⊢[PRAAx] (two+two)*unit r ≐ (unit r*two)*two).eqTrans
-      (h.eqSymm.eqTrans (one_mul _).eqSymm)
-  exact distance_radius_mono _ _ _ _ one (unit r) hP (unit_positive r)
-    (le_congr payment.eqSymm (.eqRefl _) (le_refl _))
-    (distance_triangle_same _ _ _ _ _ _ hP a (distance_symmetric _ _ _ _ hP b'))
+  have near : Γ ⊢[PRAAx] distanceBounded (sample s q d b g) (sample r q d b g) (num 4) (unit p) := by
+    ipra_metric_chain [a, b']
+  have hpow : Γ ⊢[PRAAx] unit p ≐ num 4 * unit r := by
+    dsimp only [p, samplePrecision]
+    ipra_pow_eq
+  ipra_radius_mono near with [hpow]
 
 theorem name_pointCN (q d J b g : PTm n) (hs : Γ ⊢[PRAAx] source q d J b g) :
     Γ ⊢[PRAAx] pointCN nameF (data q d J b g) := by
@@ -152,16 +142,12 @@ theorem equivalent_to_original (q d J b g : PTm n) (hs : Γ ⊢[PRAAx] source q 
     Γ ⊢[PRAAx] crossEquivalent nameF PrimeRemainderRealMeanName.nameF
       (data q d J b g) (data q d J b g) := by
   let x := data q d J b g
-  have diagonal : Γ ⊢[PRAAx] diagonalEquivalent nameF PrimeRemainderRealMeanName.nameF x x := by
-    refine .allI ?_
-    let sh (x : PTm n) := Syn.shift x
-    let r : PTm (n+1) := var 0
-    have point := sample_against_original r r r (sh q) (sh d) (sh J) (sh b) (sh g)
-      (source_shift hs) (le_trans (le_succ_self r) (le_succ_self (succ r))) (le_refl _)
-    simpa only [diagonalEquivalent,x,sh,r,Syn.shift,subst_data] using
-      distance_congr (sample_at r (sh q) (sh d) (sh J) (sh b) (sh g)).eqSymm
-        (.eqRefl _) (.eqRefl _) (.eqRefl _) point
-  exact diagonal_to_cross nameF PrimeRemainderRealMeanName.nameF x x (name_pointCN q d J b g hs)
-    (PrimeRemainderRealMeanName.name_pointCN q d J b g hs) diagonal
+  refine diagonal_to_cross nameF PrimeRemainderRealMeanName.nameF x x (name_pointCN q d J b g hs)
+    (PrimeRemainderRealMeanName.name_pointCN q d J b g hs) (.allI ?_)
+  have point := sample_against_original (var 0) (var 0) (var 0) (Syn.shift q) (Syn.shift d)
+    (Syn.shift J) (Syn.shift b) (Syn.shift g) (source_shift hs) (by ipra_le! using [samplePrecision]) (le_refl _)
+  simpa only [diagonalEquivalent, x, Syn.shift, subst_data] using
+    distance_congr (sample_at (var 0) (Syn.shift q) (Syn.shift d) (Syn.shift J) (Syn.shift b) (Syn.shift g)).eqSymm
+      (.eqRefl _) (.eqRefl _) (.eqRefl _) point
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerMeanName

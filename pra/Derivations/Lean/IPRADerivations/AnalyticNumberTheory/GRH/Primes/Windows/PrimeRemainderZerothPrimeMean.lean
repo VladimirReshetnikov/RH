@@ -14,12 +14,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothPrimeMean
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GammaEulerConstantName (mesh)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
 open GaussianHarmonicLogarithmName (clock)
-open GaussianRationalDistanceOrder
-  (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (positive_product qmul qmul_canonical)
+open GaussianRationalDistanceOrder (distance_symmetric)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRootSchedule (binaryLength)
@@ -95,45 +94,28 @@ theorem normalized_prime_mass_against_euler (o : Observation) (smoothing : Smoot
   let N₀ := normalizedEntry true o smoothing x
   let F := qsub P₀ (qmul (coefficient o x) N₀)
   let Z := strictRightEulerMean s q d b one E
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive w
-  have hA : Γ ⊢[PRAAx] le one A := Common.one_le_succ S
-  have hV : Γ ⊢[PRAAx] le one (unit v) := unit_positive v
-  have hC : Γ ⊢[PRAAx] bounded C one one :=
-    bounded_radius_mono _ _ _ _ _ (Common.one_le_succ b) (le_refl one)
-      (le_congr (Common.mul_one_right b).eqSymm (one_mul _).eqSymm (le_succ_self b))
-      (radius_bounded b (succ b) (Common.one_le_succ b))
-  have hY : Γ ⊢[PRAAx] bounded Y (X*(two*binaryLength X)) one :=
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos
+  have hC : Γ ⊢[PRAAx] bounded C one one := by
+    ipra_radius_mono (radius_bounded b (succ b) (by ipra_pos))
+  have hY : Γ ⊢[PRAAx] bounded Y (X * (two * binaryLength X)) one :=
     normalized_sample_bound o smoothing x hS hH hX hM hL hOrder
   have weighted := normalized_prime_mass_against_entries o smoothing v x
     hS hTail hGridOrder hOrder hN hMesh hL hCheb
-  have first : Γ ⊢[PRAAx] distanceBounded P F one U :=
-    distance_radius_mono _ _ _ _ _ _ hV hU
-      (le_congr (.eqRefl _) (one_mul _).eqSymm hTailPay) weighted
-  have samples := normalized_zeroth_entries o smoothing U x hN hMesh hL hCheb hClocks hK hU hOrder hTol hNeg
-  have combine := combined_entries_distance P₀ N₀ Y (X*(two*binaryLength X)) S b U hb hU
-    (qmul_canonical _ _) hY (distance_symmetric _ _ _ _ hU samples.andE₁)
-    (distance_symmetric _ _ _ _ hU samples.andE₂)
-  have payGrid : Γ ⊢[PRAAx] le (num 3*A+(X*(two*binaryLength X))*b*U) (num 4*A) :=
-    le_congr (.eqRefl _) (by dsimp only [A]; ipra_ring) (add_le_add_left (num 3*A) hRatePay)
-  have second : Γ ⊢[PRAAx] distanceBounded F (qmul C Y) (num 4) U :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hU hA) hU
-      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right U payGrid)) combine
+  have first : Γ ⊢[PRAAx] distanceBounded P F one U := by ipra_radius_mono weighted with [hTailPay]
+  ipra_rcases normalized_zeroth_entries o smoothing U x hN hMesh hL hCheb hClocks hK hU hOrder hTol hNeg as ⟨sp, sn⟩
+  have combine := combined_entries_distance P₀ N₀ Y (X * (two * binaryLength X)) S b U hb hU
+    (qmul_canonical _ _) hY (distance_symmetric _ _ _ _ hU sp) (distance_symmetric _ _ _ _ hU sn)
+  have second : Γ ⊢[PRAAx] distanceBounded F (qmul C Y) (num 4) U := by
+    ipra_radius_mono combine with [mul_le_mul_right U hRatePay] using [A]
   have sampled : Γ ⊢[PRAAx] distanceBounded Y Z one U :=
     normalized_sample_against_named_mean o smoothing w x b floor p t hb hS hH hX hM hL hPhase hs ho hf
-  have third : Γ ⊢[PRAAx] distanceBounded (qmul C Y) (qmul C Z) one U :=
-    distance_congr (.eqRefl _) (.eqRefl _) (one_mul _) (.eqRefl _) (distance_mul_left_one hU hC sampled)
-  have total := distance_triangle_same _ _ _ _ _ _ hU
-    (distance_triangle_same _ _ _ _ _ _ hU first second) third
-  have hSmall : Γ ⊢[PRAAx] le (one+num 4+one) (num 8) :=
-    le_of_eq_add (d := two) (by ipra_ring)
-  have square : Γ ⊢[PRAAx] pw two two ≐ num 4 :=
-    (pw_succ two one).eqTrans ((congrMul (pw_one two) (.eqRefl two)).eqTrans (by ipra_ring))
-  have cube : Γ ⊢[PRAAx] pw two (num 3) ≐ num 8 :=
-    (pw_succ two two).eqTrans ((congrMul square (.eqRefl two)).eqTrans (by ipra_ring))
-  have power : Γ ⊢[PRAAx] U ≐ num 8*unit r :=
-    (pw_add two r (num 3)).eqTrans ((congrMul (.eqRefl _) cube).eqTrans (mul_comm _ _))
-  exact distance_radius_mono _ _ _ _ _ _ hU (unit_positive r)
-    (le_congr (.eqRefl _) (power.eqSymm.eqTrans (one_mul _).eqSymm)
-      (mul_le_mul_right (unit r) hSmall)) total
+  have third : Γ ⊢[PRAAx] distanceBounded (qmul C Y) (qmul C Z) one U := by
+    ipra_radius_mono (distance_mul_left_one hU hC sampled)
+  have total : Γ ⊢[PRAAx] distanceBounded P (qmul C Z) (num 6) U := by
+    ipra_metric_chain [first, second, third]
+  have hpow : Γ ⊢[PRAAx] U ≐ num 8 * unit r := by
+    dsimp only [U, w, precision]
+    ipra_pow_eq
+  ipra_radius_mono total with [hpow]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothPrimeMean
