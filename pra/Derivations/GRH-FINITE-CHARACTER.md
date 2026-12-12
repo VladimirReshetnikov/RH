@@ -900,6 +900,34 @@ Since $G P_{00}=R$, the [dimension calculation](Lean/IPRADerivations/AnalyticNum
 yields $R+∑_{i<j}t_i^2=G$. The [sum of the lower bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenSum.lean)
 then proves the required estimate $R(pB)^s+G j w ≤ G(pB)^s$.
 
+### Normalizing the trace at a split prime
+
+Write $z_i$ for the rounded additive roots at the common sampling
+precision and $c=\sum_{i=0}^{p-1} z_i$. The [phase table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhase.lean)
+sets $Z(1)=z_1-c$ and leaves every other entry unchanged. Since
+$p\ge 2$, this gives $Z(0)=1$ and $\sum_{i=0}^{p-1}Z(i)=0$ exactly.
+For $W\ge 1$ the [clock](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselError.lean)
+ensures $|c|\le 1/W$.
+
+On a support word $1+A$ put $v=Z(L(A))$. Put $v=0$ outside the
+support. Given a positive dimension $d$ and any off-diagonal
+entries, the [matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselMatrix.lean)
+with diagonal $v/d$ satisfies the [original trace rule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCharacter.lean).
+For $2s\le p-1$ this bounds the mean energy of the averaged
+character by two. Each [diagonal entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReadback.lean)
+differs from the corresponding supported $z_{L(A)}/d$ by at
+most $1/(dW)$. Given that diagonal on the original data and
+coefficients of norm at most $K$, the [pairing estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReplacement.lean)
+bounds the change to each entry of the weighted sum over $G$
+group elements by $GK/(dW)$.
+
+For this construction [`Bessel.tests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselLevel.lean)
+combines the trace estimate and the closed field count. Given
+primality, the basic dimension and positivity assumptions,
+the identity coefficient formula and the two size inequalities,
+it proves the single-level test. The separate Gram estimate
+depends on the off-diagonal entries.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -910,9 +938,8 @@ then proves the required estimate $R(pB)^s+G j w ≤ G(pB)^s$.
   [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
-* Prove the [original trace rule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalSample.lean)
-  for the resulting representation. Its character must vanish off
-  the support and equal $Z(L(A))$ at $1+A$ for one common table
-  with $Z(0)=1$ and $\sum_{u=0}^{p-1}Z(u)=0$.
+* Choose the off-diagonal entries and relate the normalized
+  matrices to the actual projected columns. Control the effect
+  of the diagonal correction in both Gram residuals.
 
-The Gram, residual and second-moment estimates have separate hypotheses.
+The unprojected Gram and second-moment bounds also remain open.
