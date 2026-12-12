@@ -23,8 +23,12 @@ The form `(u, v) ↦ Tr(ū v)` on the order has Gram matrix `[2 b; b −2a]` in 
 So an isometry of Hermitian lattices over the order is an isometry of the integer lattices of twice
 the rank with their trace forms. This is the passage from the Hermitian matrices of
 `Algebra/QuadraticOrder` to the integer matrices of `Core/LinearAlgebra`; the trace form is the
-integral form in which the proof plan compares definite unitary lattices. (The converse needs the
-second trace form `Tr(ω · h)` as well and is not treated.)
+integral form in which the proof plan compares definite unitary lattices.
+
+* `isometry_of_trace_form`: conversely, if `realify F` carries `traceForm G'` to `traceForm G`, then
+  `disc · (Fᴴ G' F) = disc · G` with `disc = 4a + b²`. The trace pairing of the order is nondegenerate,
+  so for a map that is linear over the order the one integer form already forces the Hermitian
+  isometry; the statement keeps the factor `disc` instead of dividing by it.
 
 Over a commutative ring `R`, with `S = R[ω]`:
 
@@ -108,6 +112,37 @@ theorem blockRep_isometry (G G' F : Matrix ι ι (QuadraticAlgebra R a b)) (h : 
 theorem traceForm_symmetric (G : Matrix ι ι (QuadraticAlgebra R a b)) (hG : Gᴴ = G) :
     (traceGram a b * blockRep G)ᵀ = traceGram a b * blockRep G := by
   rw [Matrix.transpose_mul, traceGram_transpose, ← traceGram_mul_conjTranspose, hG]
+
+/-- The trace form determines the matrix up to the discriminant `4a + b²` of the order. -/
+theorem eq_of_traceForm_eq (X Y : Matrix ι ι (QuadraticAlgebra R a b))
+    (h : traceGram a b * blockRep X = traceGram a b * blockRep Y) :
+    (4 * a + b * b) • X = (4 * a + b * b) • Y := by
+  simp only [traceGram, blockRep, Matrix.fromBlocks_multiply, Matrix.smul_mul, Matrix.one_mul,
+    Matrix.fromBlocks_inj] at h
+  obtain ⟨h₁, -, h₂, -⟩ := h
+  ext i j
+  · have e₁ := congrFun (congrFun h₁ i) j
+    have e₂ := congrFun (congrFun h₂ i) j
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul] at e₁ e₂
+    simp only [Matrix.smul_apply, QuadraticAlgebra.re_smul, smul_eq_mul]
+    linear_combination (2 * a) * e₁ + b * e₂
+  · have e₁ := congrFun (congrFun h₁ i) j
+    have e₂ := congrFun (congrFun h₂ i) j
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul] at e₁ e₂
+    simp only [Matrix.smul_apply, QuadraticAlgebra.im_smul, smul_eq_mul]
+    linear_combination b * e₁ - 2 * e₂
+
+/-- A map that is linear over the order and preserves the trace form is a Hermitian isometry, up
+to the discriminant. -/
+theorem isometry_of_blockRep (G G' F : Matrix ι ι (QuadraticAlgebra R a b))
+    (h : (blockRep F)ᵀ * (traceGram a b * blockRep G') * blockRep F = traceGram a b * blockRep G) :
+    (4 * a + b * b) • (Fᴴ * G' * F) = (4 * a + b * b) • G :=
+  eq_of_traceForm_eq _ _ ((blockRep_isometry _ _ F rfl).symm.trans h)
+
+/-- Multiplying a matrix by an element of `R` inside the order is the scalar action of `R`. -/
+theorem mk_zero_smul (r : R) (X : Matrix ι ι (QuadraticAlgebra R a b)) :
+    (⟨r, 0⟩ : QuadraticAlgebra R a b) • X = r • X := by
+  ext i j <;> simp
 
 end Ring
 
@@ -195,7 +230,35 @@ theorem trace_form_symmetric (G : QMat k n)
     Matrix.reindex_apply, Matrix.transpose_submatrix, Matrix.submatrix_mul_equiv]
   rw [key]
 
+/-- The discriminant `4a + b²` of the order `ω² = a + b ω`. -/
+def disc : ZT n := ZT.natLit 4 * a + b * b
+
+/-- **The converse, without division.** If `realify F` carries the trace form of `G'` to that of `G`,
+then `disc · (Fᴴ G' F) = disc · G`: a map that is linear over the order and preserves the integer
+trace form is a Hermitian isometry up to the discriminant of the order. -/
+theorem isometry_of_trace_form (G G' F : QMat k n)
+    (h : Γ ⊢[PRAAx] Mat.eqFm
+      (Mat.mul (Mat.mul (Mat.transpose (realify a b F)) (traceForm a b G')) (realify a b F))
+      (traceForm a b G)) :
+    Γ ⊢[PRAAx] QMat.eqFm
+      (QMat.smul a b (QT.ofInt (disc a b))
+        (QMat.mul a b (QMat.mul a b (QMat.conjTranspose b F) G') F))
+      (QMat.smul a b (QT.ofInt (disc a b)) G) := by
+  refine QMat.derive a b ?_
+  have h' := LeanProofs.IPRA.Algebra.IsometryNewtonStep.toZ_of_eqFm h
+  simp only [traceForm, Mat.toZ_mul, Mat.toZ_transpose, toZ_realify, toZ_traceGramT,
+    Matrix.reindex_apply, Matrix.transpose_submatrix, Matrix.submatrix_mul_equiv] at h'
+  have h'' := congrArg (fun A => A.submatrix finSumFinEquiv finSumFinEquiv) h'
+  simp only [Matrix.submatrix_submatrix, Equiv.symm_comp_self, Matrix.submatrix_id_id] at h''
+  have key := isometry_of_blockRep _ _ _ h''
+  have hd : QT.toQ Γ a b (QT.ofInt (disc a b)) =
+      (⟨4 * ZT.toZ Γ a + ZT.toZ Γ b * ZT.toZ Γ b, 0⟩ : QT.Ring Γ a b) := by
+    ext <;> simp [QT.ofInt, disc]
+  simp only [QMat.toQ_smul, QMat.toQ_mul, QMat.toQ_conjTranspose, hd, mk_zero_smul]
+  exact key
+
 #print axioms blockRep_mul
+#print axioms isometry_of_trace_form
 #print axioms trace_form_isometry
 #print axioms trace_form_symmetric
 
