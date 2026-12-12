@@ -5404,6 +5404,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborFamilyDiscriminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFamilyDiscriminant.lean) | `SpreadNeighborTraceFamily.Family.reference_of_integral` computes the base discriminant given integral entries and determinant sign. |
 | [`GRH/Completion/SpreadNeighborGramDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGramDeterminant.lean) | `SpreadNeighborGramDeterminant.determinant` proves the sign of a rectangular Gram determinant. |
 | [`GRH/Completion/SpreadNeighborReferenceGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborReferenceGram.lean) | `SpreadNeighborTraceFamily.Family.reference_of_gram` gives the reference discriminant tests from integral Gram entries. |
+| [`GRH/Completion/SpreadNeighborOrdinaryBlock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryBlock.lean) | The one-summand trace block of discriminant 9239, rows `(2, 1)` and `(1, 4620)`, as a generated table, and an explicit Gaussian integer frame with three rows whose Gram table it is (`block_gram`). A table equality on a two by two square is reduced to its four entries. |
 | [`GRH/Completion/SpreadNeighborBasisInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBasisInverse.lean) | `SpreadNeighborBasisVolume.computed` calculates the scaled basis inverse by the adjugate. |
 | [`GRH/Completion/SpreadNeighborBasisFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBasisFrame.lean) | `SpreadNeighborBasisVolume.transport` carries the Gram and dual identities through a scaled change of basis. |
 | [`GRH/Completion/SpreadNeighborRepeatedColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborRepeatedColumns.lean) | `SpreadNeighborRepeatedColumns.inside` and `outside` compute the active block of a pairing. |
@@ -6959,6 +6960,10 @@ determinant argument.
   and construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
+  For the ordinary discriminant 9239 and one place, the
+  [one-summand block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryBlock.lean)
+  is a generated integer table equal to the Gram table of an explicit
+  frame. It is not yet installed as the reference of a trace family.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
