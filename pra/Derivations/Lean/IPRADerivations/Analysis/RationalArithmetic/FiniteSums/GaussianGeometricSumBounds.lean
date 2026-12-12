@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
@@ -117,6 +118,31 @@ theorem sum_bound (f : PTm 2) (N x D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (RationalIntegerNormalization.positive_form hp).eqSymm (le_succ_self _)
   apply bounded_radius_mono _ _ _ _ _ (denominator_positive D N hD)
     (positive_product _ _ seven_positive hD) ?_ (partial_sum_bound f N x D hD h)
+  exact le_congr (by ipra_ring) (by ipra_ring)
+    (mul_le_mul_right (num 8 * (num 7 * D)) hl)
+
+/-- Only the observed rows below the finite cutoff need geometric
+decay. This permits one observation clock paid for the whole window. -/
+theorem sum_bound_on (f : PTm 2) (N x D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ decay f (var 0) (Syn.shift x) (Syn.shift D))) :
+    Γ ⊢[PRAAx] bounded (sum f N x) (num 8) (num 7 * D) := by
+  have boundAt : Γ ⊢[PRAAx] prefixBound f N x D := by
+    ipra_induct_upto N (by simp [prefixBound,bounded,RationalArgmin.rationalLE,le_QF])
+      using [subst_prefixBound]
+    · exact prefix_zero f x D hD
+    · let i : PTm (n+1) := var 0
+      let X := Syn.shift x
+      let E := Syn.shift D
+      let Δ := lt i (Syn.shift N) :: prefixBound f i X E :: Γ.map Fm.shift
+      have row : Δ ⊢[PRAAx] decay f i X E := by
+        ipra_simpa_inst [subst_decay] using (Prf.impE h.allOpen.wk.wk Prf.hyp0)
+      exact prefix_step f i X E (Order.shift_one_le hD).wk.wk row Prf.hyp1
+  let E := pw (num 8) N
+  have hp : Γ ⊢[PRAAx] le one E := GaussianFactorBudget.power_positive _ _ eight_positive
+  have hl : Γ ⊢[PRAAx] le (pred E) E := le_congr (.eqRefl _)
+    (RationalIntegerNormalization.positive_form hp).eqSymm (le_succ_self _)
+  apply bounded_radius_mono _ _ _ _ _ (denominator_positive D N hD)
+    (positive_product _ _ seven_positive hD) ?_ boundAt
   exact le_congr (by ipra_ring) (by ipra_ring)
     (mul_le_mul_right (num 8 * (num 7 * D)) hl)
 
