@@ -76,16 +76,13 @@ private theorem literal_value_at (D b d H u j : PTm n)
     (hu : Γ ⊢[PRAAx] lt u (retainedFillingCount D d)) (hj : Γ ⊢[PRAAx] lt j (succ H)) :
     Γ ⊢[PRAAx] cell (fillingGrid (increasingPolynomials D d) b d (retainedFillingCount D d) H) u j ≐
       fillingValue (selectedLabelColumns (rowLabels D (decodedFilling D d u) d) d) b d (gridPoint j) := by
-  let F := increasingPolynomials D d
-  let R := retainedFillingCount D d
-  have poly := diagram_polynomial_at (Γ := Γ) D (increasingFillings D d) d R u hu
-  have selected : Γ ⊢[PRAAx] entry F u ≐ selectedLabelColumns (rowLabels D (decodedFilling D d u) d) d := by
-    refine poly.eqTrans ?_
-    ipra_congr (selectedLabelColumns (rowLabels (var 0) (var 1) (var 2)) (var 2) : PTm 3)
-      with [.eqRefl D,increasing_filling_at D d u hu,.eqRefl d]
+  let F := increasingPolynomials D d; let R := retainedFillingCount D d
   refine (filling_grid_at F b d R H u j hu hj).eqTrans ?_
   ipra_congr (fillingValue (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [selected,.eqRefl b,.eqRefl d,.eqRefl (gridPoint j)]
+    with [(diagram_polynomial_at D (increasingFillings D d) d R u hu).eqTrans (by
+      ipra_congr (selectedLabelColumns (rowLabels (var 0) (var 1) (var 2)) (var 2) : PTm 3)
+        with [.eqRefl D, increasing_filling_at D d u hu, .eqRefl d]), .eqRefl b, .eqRefl d, .eqRefl (gridPoint j)]
+    using [F, increasingPolynomials]
 
 private theorem sum_term_at (D P b d count H i j u : PTm n)
     (hv : Γ ⊢[PRAAx] fillingValid D d) (hi : Γ ⊢[PRAAx] lt i count)
@@ -96,12 +93,12 @@ private theorem sum_term_at (D P b d count H i j u : PTm n)
     Γ ⊢[PRAAx] inst2 compactActionBody u (compactActionData A d) ≐
       inst2 GaussianRationalMatrixFiniteSums.scalarBody u (scalarData S V i j) := by
   intro A S V
-  have left := (marked_identity_product D (entry P i) b d (gridPoint j) u hu).eqTrans
-    (literal_identity_at D P d count i u hi hu).eqSymm
-  have right := (decoded_right_product D (entry P i) b d (gridPoint j) u hv hu).eqTrans
-    (literal_value_at D b d H u j hu hj).eqSymm
-  exact (compact_summand_at A d u).eqTrans ((qmul_congr left right).eqTrans
-    (scalar_body_at S V i j u).eqSymm)
+  exact (compact_summand_at A d u).eqTrans
+    ((qmul_congr ((marked_identity_product D (entry P i) b d (gridPoint j) u hu).eqTrans
+      (literal_identity_at D P d count i u hi hu).eqSymm)
+      ((decoded_right_product D (entry P i) b d (gridPoint j) u hv hu).eqTrans
+        (literal_value_at D b d H u j hu hj).eqSymm)).eqTrans
+      (scalar_body_at S V i j u).eqSymm)
 
 private theorem compact_grid_dot (D P b d count H i j : PTm n)
     (hv : Γ ⊢[PRAAx] fillingValid D d) (hi : Γ ⊢[PRAAx] lt i count)
@@ -111,13 +108,13 @@ private theorem compact_grid_dot (D P b d count H i j : PTm n)
     let R := retainedFillingCount D d
     let V := fillingGrid (increasingPolynomials D d) b d R H
     Γ ⊢[PRAAx] compactIdentityActionSum A d ≐ scalarDot S V R i j := by
-  let A := evaluatedDiagram D (entry P i) b d (gridPoint j)
+  intro A S R V
   have hD := hv.shift; have hI := hi.shift; have hJ := hj.shift
   unfold compactIdentityActionSum scalarDot
   refine (sum_index_congr compactActionBody
     (retained_count_of_shape A D d (diagram_shape D (entry P i) b d (gridPoint j))) (.eqRefl _)).eqTrans
     (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-  simp [Fm.shift, Syn.shift] at hD hI hJ ⊢
+  simp [Fm.shift, Syn.shift, A, S, R, V] at hD hI hJ ⊢
   exact sum_term_at _ _ _ _ _ _ _ _ (var 0) hD.wk hI.wk hJ.wk Prf.hyp0
 
 private theorem grid_cell (D P b d count H i j : PTm n)
@@ -128,21 +125,15 @@ private theorem grid_cell (D P b d count H i j : PTm n)
     let T := diagramPolynomials D P d count
     Γ ⊢[PRAAx] cell (rightMap (identityMatrix D P d count) V count R (succ H)) i j ≐
       cell (fillingGrid T b d count H) i j := by
-  let P' := entry P i
-  let z := gridPoint j
-  let A := evaluatedDiagram D P' b d z
-  let T := diagramPolynomials D P d count
-  have data := row_labels_valid D P' d hv hp
-  have poly := diagram_polynomial_at (Γ := Γ) D P d count i hi
-  have value : Γ ⊢[PRAAx] fillingValue (entry T i) b d z ≐
-      fillingValue (selectedLabelColumns (rowLabels D P' d) d) b d z := by
-    ipra_congr (fillingValue (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [poly,.eqRefl b,.eqRefl d,.eqRefl z]
-  have compact := (evaluated_labels_identity_expansion (rowLabels D P' d) b d z data).eqTrans
-    (identity_action_compact A d)
-  have row := (filling_grid_at T b d count H i j hi hj).eqTrans (value.eqTrans compact)
+  intro R V T
+  let P' := entry P i; let z := gridPoint j
   exact (right_map_cell _ _ _ _ _ i j hi hj).eqTrans
-    ((compact_grid_dot D P b d count H i j hv hi hj).eqSymm.eqTrans row.eqSymm)
+    ((compact_grid_dot D P b d count H i j hv hi hj).eqSymm.eqTrans
+      ((filling_grid_at T b d count H i j hi hj).eqTrans (Prf.eqTrans (by
+        ipra_congr (fillingValue (var 0) (var 1) (var 2) (var 3) : PTm 4)
+          with [diagram_polynomial_at D P d count i hi, .eqRefl b, .eqRefl d, .eqRefl z])
+        ((evaluated_labels_identity_expansion (rowLabels D P' d) b d z (row_labels_valid D P' d hv hp)).eqTrans
+          (identity_action_compact (evaluatedDiagram D P' b d z) d)))).eqSymm)
 
 /-- Every marked filling uses rows from the fixed diagram. -/
 def markedRowsValid (D P d count : PTm n) : Fm PTm n := .all
@@ -161,8 +152,6 @@ theorem diagram_grid_expansion (D P b d count : PTm n)
     Γ ⊢[PRAAx] gridExpansion (identityMatrix D P d count) (increasingPolynomials D d)
       (diagramPolynomials D P d count) b d (retainedFillingCount D d) count := by
   have hD := hv.shift.shift; have hP := hp.shift.shift
-  let H := commonHorizon (increasingPolynomials D d) (diagramPolynomials D P d count)
-    b d (retainedFillingCount D d) count
   unfold gridExpansion coefficientAgreement equalRow
   refine .allI (.impI (.allI (.impI ?_)))
   simp [Fm.shift, Syn.shift] at hD hP ⊢
@@ -186,24 +175,23 @@ theorem diagram_value_grid_eq (D P b d count H : PTm n)
       (fillingGrid (increasingPolynomials D d) b d R H) count R (succ H) ≐
       fillingGrid (diagramPolynomials D P d count) b d count H := by
   intro R
-  let A := identityMatrix D P d count
-  let V := fillingGrid (increasingPolynomials D d) b d R H
+  let A := identityMatrix D P d count; let V := fillingGrid (increasingPolynomials D d) b d R H
   let G := diagramPolynomials D P d count
   change Γ ⊢[PRAAx] rightMap A V count R (succ H) ≐ fillingGrid G b d count H
   unfold rightMap fillingGrid table
   refine generated_sequence_eq _ _ count _ _ (.allI (.impI ?_))
   simp [Syn.shift]
-  let Δ := lt (var 0) (Syn.shift count) :: Γ.map Fm.shift
-  have left := right_map_row_at (Γ := Δ) (Syn.shift A) (Syn.shift V) (Syn.shift count) (Syn.shift R) (succ (Syn.shift H)) (var 0) Prf.hyp0
-  have right : Δ ⊢[PRAAx] entry (fillingGrid (Syn.shift G) (Syn.shift b) (Syn.shift d) (Syn.shift count) (Syn.shift H)) (var 0) ≐ _ :=
+  have left := right_map_row_at (Γ := lt (var 0) (Syn.shift count) :: Γ.map Fm.shift)
+    (Syn.shift A) (Syn.shift V) (Syn.shift count) (Syn.shift R) (succ (Syn.shift H)) (var 0) Prf.hyp0
+  have right : (lt (var 0) (Syn.shift count) :: Γ.map Fm.shift) ⊢[PRAAx]
+      entry (fillingGrid (Syn.shift G) (Syn.shift b) (Syn.shift d) (Syn.shift count) (Syn.shift H)) (var 0) ≐ _ :=
     table_row _ _ _ _ (var 0) Prf.hyp0
   refine left.eqTrans (Prf.eqTrans ?_ right.eqSymm)
   unfold rowCombination row
   refine generated_sequence_eq _ _ (succ (Syn.shift H)) _ _ (.allI (.impI ?_))
   have hV := hv.shift.shift; have hP := hp.shift.shift
-  have l := entry_congr left.shift (.eqRefl (var 0))
-  have q := entry_congr right.shift (.eqRefl (var 0))
-  simp [Fm.shift, Syn.shift, rowCombination, row, A, V, G, R, Δ] at hV hP l q ⊢
+  have l := entry_congr left.shift (.eqRefl (var 0)); have q := entry_congr right.shift (.eqRefl (var 0))
+  simp [Fm.shift, Syn.shift, rowCombination, row, A, V, G, R] at hV hP l q ⊢
   exact l.wk.eqSymm.eqTrans ((grid_cell _ _ _ _ _ _ _ (var 0) hV.wk.wk
     (marked_rows_at _ _ _ _ _ hP.wk.wk Prf.hyp1) Prf.hyp1 Prf.hyp0).eqTrans q.wk)
 
@@ -230,14 +218,10 @@ def valueRankIdentity (D P b d count X k : PTm n) : Fm PTm n :=
 theorem diagram_value_rows_rank (D P b d count X k : PTm n)
     (hv : Γ ⊢[PRAAx] fillingValid D d) (hp : Γ ⊢[PRAAx] markedRowsValid D P d count)
     (hr : Γ ⊢[PRAAx] markedFullRank D P b d count) (hx : Γ ⊢[PRAAx] shape X count k) :
-    Γ ⊢[PRAAx] valueRankIdentity D P b d count X k := by
-  let S := identityMatrix D P d count
-  let F := increasingPolynomials D d
-  let B := diagramPolynomials D P d count
-  let R := retainedFillingCount D d
-  have grid := diagram_grid_expansion D P b d count hv hp
-  have coefficients := coefficient_reverse_of_grid S F B b d R count grid
-  exact value_rows_rank _ S X R count k hx (coefficient_split S _ _ R count _ hr coefficients)
+    Γ ⊢[PRAAx] valueRankIdentity D P b d count X k :=
+  value_rows_rank _ (identityMatrix D P d count) X (retainedFillingCount D d) count k hx
+    (coefficient_split _ _ _ _ count _ hr (coefficient_reverse_of_grid _ _ _ b d _ count
+      (diagram_grid_expansion D P b d count hv hp)))
 
 /-- The computed grid and coefficient actions preserve the marked value rank in object iPRA. -/
 theorem diagram_value_rows_rank_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7

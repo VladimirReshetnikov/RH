@@ -38,19 +38,15 @@ def rampNumerator (y h j : PTm n) : PTm n :=
 ipra_subst rampNumerator
 
 theorem ramp_at_cutoff (y h j : PTm n) (hj : Γ ⊢[PRAAx] le j y) :
-    Γ ⊢[PRAAx] rampNumerator y h j ≐ h := by
-  let d := monus y j
-  have align : Γ ⊢[PRAAx] y+h ≐ (h+d)+j :=
-    (congrAdd (eq_add_of_le hj) (.eqRefl h)).eqTrans (by dsimp only [d]; ipra_ring)
-  exact (congrMonus ((congrMonus align (.eqRefl j)).eqTrans (add_monus _ _)) (.eqRefl d)).eqTrans
-    (add_monus h d)
+    Γ ⊢[PRAAx] rampNumerator y h j ≐ h :=
+  (congrMonus ((congrMonus ((congrAdd (eq_add_of_le hj) (.eqRefl h)).eqTrans
+    (by ipra_ring : Γ ⊢[PRAAx] (j+monus y j)+h ≐ (h+monus y j)+j)) (.eqRefl j)).eqTrans (add_monus _ _))
+    (.eqRefl _)).eqTrans (add_monus h _)
 
 theorem ramp_at_window (y h j : PTm n) :
-    Γ ⊢[PRAAx] rampNumerator y h (y+succ j) ≐ monus h (succ j) := by
-  have erase := monus_add (Γ := Γ) y (succ j)
-  have steps : Γ ⊢[PRAAx] monus (y+h) (y+succ j) ≐ monus h (succ j) :=
-    (congrMonus (by ipra_ring) (by ipra_ring)).eqTrans (monus_add_add h (succ j) y)
-  exact (congrMonus steps erase).eqTrans (monus_zero _)
+    Γ ⊢[PRAAx] rampNumerator y h (y+succ j) ≐ monus h (succ j) :=
+  (congrMonus ((congrMonus (by ipra_ring) (by ipra_ring)).eqTrans (monus_add_add h (succ j) y))
+    (monus_add y (succ j))).eqTrans (monus_zero _)
 
 /-- Parameters shared by the two sums over the original window `(y,y+h]`. -/
 def windowData (y h x : PTm n) : PTm n := pairT y (pairT h x)
@@ -76,16 +72,15 @@ theorem window_at (f : PTm 2) (y h x j : PTm n) :
 theorem weighted_at (f : PTm 2) (y h x j : PTm n) :
     Γ ⊢[PRAAx] inst2 (weightedBody f) j (windowData y h x) ≐
       qmul (radiusPoint (monus h (succ j)) h) (inst2 f (y+succ j) x) := by
-  have raw := window_at (Γ := Γ) f y h x j
   unfold weightedBody
   change Γ ⊢[PRAAx] Syn.subst ![j,windowData y h x]
     (qmul (radiusPoint (monus (fstT (sndT (var 1))) (succ (var 0)))
       (fstT (sndT (var 1)))) (windowBody f)) ≐ _
   simp only [GaussianRationalHorner.subst_qmul,subst_radiusPoint,LeanProofs.IPRA.PTm.subst_monus,
     subst_fstT,subst_sndT,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have hh := (congrFst (snd_pair (Γ := Γ) y (pairT h x))).eqTrans (fst_pair h x)
+  have hh := (snd_pair (Γ := Γ) y (pairT h x)).fstE
   exact GaussianRationalSyntheticDivision.qmul_congr
-    (GaussianDominantPairAlgebra.radius_congr (congrMonus hh (.eqRefl _)) hh) raw
+    (GaussianDominantPairAlgebra.radius_congr (congrMonus hh (.eqRefl _)) hh) (window_at f y h x j)
 
 /-- The coefficients of the average on the window have magnitude at most one. -/
 theorem window_weight_bound (h j : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
@@ -111,25 +106,19 @@ theorem average_distance (f : PTm 2) (y h x B D : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hD : Γ ⊢[PRAAx] le one D)
     (rows : Γ ⊢[PRAAx] summandsBounded (windowBody f) h (windowData y h x) B D) :
     Γ ⊢[PRAAx] distanceBounded (smoothed f y h x) (cutoff f y x) (h*B) D := by
-  have weighted : Γ ⊢[PRAAx] summandsBounded (weightedBody f) h (windowData y h x) B D := by
-    refine .allI (.impI ?_)
-    let y' := Syn.shift y
-    let h' := Syn.shift h
-    let x' := Syn.shift x
-    let j : PTm (n+1) := var 0
-    have steps : Γ.map Fm.shift ⊢[PRAAx] summandsBounded (windowBody f) h' (windowData y' h' x')
-        (Syn.shift B) (Syn.shift D) := by
-      simpa only [y',h',x',Fm.shift,Syn.shift,GaussianUniformFiniteSumBound.subst_summandsBounded,subst_windowData]
-        using rows.shift
-    have hH : Γ.map Fm.shift ⊢[PRAAx] le one h' := by simpa [h',Fm.shift,Syn.shift] using hh.shift
-    have hd : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := by simpa [Fm.shift,Syn.shift] using hD.shift
-    have base := bound_congr (window_at f y' h' x' j) (.eqRefl _) (.eqRefl _)
-      (summand_bound_at _ _ _ _ _ j steps.wk Prf.hyp0)
-    have product := bounded_product_one_left hd.wk (window_weight_bound h' j hH.wk) base
-    have result := bound_congr (weighted_at f y' h' x' j).eqSymm (one_mul _) (.eqRefl _) product
-    simpa only [y',h',x',j,Syn.shift,subst_windowData] using result
-  exact bound_congr (average_difference f y h x).eqSymm (.eqRefl _) (.eqRefl _)
-    (uniform_sum_bound (weightedBody f) h (windowData y h x) B D hD weighted)
+  refine bound_congr (average_difference f y h x).eqSymm (.eqRefl _) (.eqRefl _)
+    (uniform_sum_bound (weightedBody f) h (windowData y h x) B D hD (.allI (.impI ?_)))
+  let sh (u : PTm n) := Syn.shift u
+  have steps : Γ.map Fm.shift ⊢[PRAAx] summandsBounded (windowBody f) (sh h) (windowData (sh y) (sh h) (sh x))
+      (sh B) (sh D) := by
+    simpa only [sh, Fm.shift, Syn.shift, GaussianUniformFiniteSumBound.subst_summandsBounded, subst_windowData]
+      using rows.shift
+  simpa only [sh, Syn.shift, subst_windowData] using
+    bound_congr (weighted_at f (sh y) (sh h) (sh x) (var 0)).eqSymm (one_mul _) (.eqRefl _)
+      (bounded_product_one_left (Order.shift_one_le hD).wk
+        (window_weight_bound (sh h) (var 0) (Order.shift_one_le hh).wk)
+        (bound_congr (window_at f (sh y) (sh h) (sh x) (var 0)) (.eqRefl _) (.eqRefl _)
+          (summand_bound_at _ _ _ _ _ (var 0) steps.wk Prf.hyp0)))
 
 /-- The literal Perron weight, before separating the two index ranges. -/
 def rampBody (f : PTm 2) : PTm 2 :=
@@ -147,85 +136,68 @@ theorem ramp_body_at (f : PTm 2) (y h x j : PTm n) :
       (inst2 f (var 0) (sndT (sndT (var 1))))) ≐ _
   simp only [GaussianRationalHorner.subst_qmul,subst_radiusPoint,subst_rampNumerator,subst_inst2,
     subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have ay : Γ ⊢[PRAAx] fstT actual ≐ y := fst_pair y (pairT h x)
-  have ah : Γ ⊢[PRAAx] fstT (sndT actual) ≐ h :=
-    (congrFst (snd_pair y (pairT h x))).eqTrans (fst_pair h x)
-  have ax : Γ ⊢[PRAAx] sndT (sndT actual) ≐ x :=
-    (congrSnd (snd_pair y (pairT h x))).eqTrans (snd_pair h x)
-  have ramp : Γ ⊢[PRAAx] rampNumerator (fstT actual) (fstT (sndT actual)) j ≐ rampNumerator y h j := by
-    ipra_congr (rampNumerator (var 0) (var 1) (var 2) : PTm 3) with [ay,ah,.eqRefl _]
+  have s : Γ ⊢[PRAAx] sndT actual ≐ pairT h x := snd_pair _ _
+  have ah := s.fstE
   exact GaussianRationalSyntheticDivision.qmul_congr
-    (GaussianDominantPairAlgebra.radius_congr ramp ah) (congrInst2 f (.eqRefl _) ax)
+    (GaussianDominantPairAlgebra.radius_congr (by
+      ipra_congr (rampNumerator (var 0) (var 1) (var 2) : PTm 3)
+        with [fst_pair _ _, ah, .eqRefl _] using [actual, windowData]) ah)
+    (congrInst2 f (.eqRefl _) s.sndE)
 
 private theorem ramp_first (f : PTm 2) (y h x j : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (hj : Γ ⊢[PRAAx] le j y) (hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (inst2 f j x)) :
-    Γ ⊢[PRAAx] inst2 (rampBody f) j (windowData y h x) ≐ inst2 f j x := by
-  have unit := (GaussianDominantPairAlgebra.radius_congr (ramp_at_cutoff y h j hj) (.eqRefl h)).eqTrans
-    (GaussianRationalTravelScaling.diagonal_point h hh)
-  exact (ramp_body_at f y h x j).eqTrans
-    ((GaussianRationalSyntheticDivision.qmul_congr unit (.eqRefl _)).eqTrans
+    Γ ⊢[PRAAx] inst2 (rampBody f) j (windowData y h x) ≐ inst2 f j x :=
+  (ramp_body_at f y h x j).eqTrans
+    ((GaussianRationalSyntheticDivision.qmul_congr
+      ((GaussianDominantPairAlgebra.radius_congr (ramp_at_cutoff y h j hj) (.eqRefl h)).eqTrans
+        (GaussianRationalTravelScaling.diagonal_point h hh)) (.eqRefl _)).eqTrans
       ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
         (GaussianReciprocalHorner.qmul_one_right _ hc)))
 
 private theorem ramp_window (f : PTm 2) (y h x j : PTm n) :
     Γ ⊢[PRAAx] inst2 (rampBody f) (succ y+j) (windowData y h x) ≐
-      inst2 (weightedBody f) j (windowData y h x) := by
-  have idx : Γ ⊢[PRAAx] succ y+j ≐ y+succ j := by ipra_ring
-  have atWindow : Γ ⊢[PRAAx] inst2 (rampBody f) (y+succ j) (windowData y h x) ≐
-      qmul (radiusPoint (monus h (succ j)) h) (inst2 f (y+succ j) x) := (ramp_body_at f y h x (y+succ j)).eqTrans
-    (GaussianRationalSyntheticDivision.qmul_congr
-      (GaussianDominantPairAlgebra.radius_congr (ramp_at_window y h j) (.eqRefl _)) (.eqRefl _))
-  exact (congrInst2 (rampBody f) idx (.eqRefl _)).eqTrans
-    (atWindow.eqTrans (weighted_at f y h x j).eqSymm)
+      inst2 (weightedBody f) j (windowData y h x) :=
+  (congrInst2 (rampBody f) (by ipra_ring : Γ ⊢[PRAAx] succ y+j ≐ y+succ j) (.eqRefl _)).eqTrans
+    (((ramp_body_at f y h x (y+succ j)).eqTrans (GaussianRationalSyntheticDivision.qmul_congr
+      (GaussianDominantPairAlgebra.radius_congr (ramp_at_window y h j) (.eqRefl _)) (.eqRefl _))).eqTrans
+      (weighted_at f y h x j).eqSymm)
 
 /-- Splitting the literal full ramp sum yields the cutoff sum plus the
 weighted half-open window. -/
 theorem literal_average_eq (f : PTm 2) (y h x : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (canon : Γ ⊢[PRAAx] canonicalCoefficients (sequence f (succ y) x)) :
     Γ ⊢[PRAAx] sum (rampBody f) (succ (y+h)) (windowData y h x) ≐ smoothed f y h x := by
-  let A := succ y
-  let Q := sequence (rampBody f) (A+h) (windowData y h x)
-  let P := sequence f A x
-  let W := sequence (weightedBody f) h (windowData y h x)
-  have ea : Γ ⊢[PRAAx] succ (y+h) ≐ A+h := (succ_add y h).eqSymm
+  let A := succ y; let Q := sequence (rampBody f) (A+h) (windowData y h x)
+  let P := sequence f A x; let W := sequence (weightedBody f) h (windowData y h x)
   have front : Γ ⊢[PRAAx] entriesEqual Q P A := by
     refine .allI (.impI ?_)
-    simp only [Q,P,A,Syn.shift,subst_sequence,subst_windowData,
-      LeanProofs.IPRA.PTm.subst_add,ConciseIPRA.PTm.subst_succ]
-    let j : PTm (n+1) := var 0
-    let y' := Syn.shift y
-    let h' := Syn.shift h
-    let x' := Syn.shift x
-    have pc : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (sequence f (succ y') x') := by
-      simpa [y',x',Fm.shift,Syn.shift] using canon.shift
-    have ph : Γ.map Fm.shift ⊢[PRAAx] le one h' := by simpa [h',Fm.shift,Syn.shift] using hh.shift
-    have headBound : (lt j (succ y') :: Γ.map Fm.shift) ⊢[PRAAx] lt j (succ y') := Prf.hyp0
-    have fullBound := le_trans headBound (le_add_right (succ y') h')
-    have len := lt_congr (.eqRefl j) (sequence_length f (succ y') x').eqSymm headBound
-    have base := sequence_decode f (x := x') headBound
-    have c := GaussianRationalHorner.canonical_congr base.eqSymm
-      (canonical_coefficient_at _ j pc.wk len)
-    exact (sequence_decode (rampBody f) (x := windowData y' h' x') fullBound).eqTrans
-      ((ramp_first f y' h' x' j ph.wk (Order.le_of_lt_succ headBound) c).eqTrans base.eqSymm)
+    simp only [Q, P, A, Syn.shift, subst_sequence, subst_windowData,
+      LeanProofs.IPRA.PTm.subst_add, ConciseIPRA.PTm.subst_succ]
+    let sh (u : PTm n) := Syn.shift u
+    have pc : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (sequence f (succ (sh y)) (sh x)) := by
+      simpa [sh, Fm.shift, Syn.shift] using canon.shift
+    have base := sequence_decode f (x := sh x) (Prf.hyp0 : (lt (var 0) (succ (sh y)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
+    exact (sequence_decode (rampBody f) (x := windowData (sh y) (sh h) (sh x))
+      (le_trans Prf.hyp0 (le_add_right (succ (sh y)) (sh h)))).eqTrans
+      ((ramp_first f (sh y) (sh h) (sh x) (var 0) (Order.shift_one_le hh).wk (Order.le_of_lt_succ Prf.hyp0)
+        (GaussianRationalHorner.canonical_congr base.eqSymm
+          (canonical_coefficient_at _ (var 0) pc.wk (lt_congr (.eqRefl _) (sequence_length f (succ (sh y)) (sh x)).eqSymm Prf.hyp0)))).eqTrans
+        base.eqSymm)
   have tail : Γ ⊢[PRAAx] entriesEqual (segment Q A h) W h := by
     refine .allI (.impI ?_)
-    simp only [Q,W,A,Syn.shift,subst_segment,subst_sequence,subst_windowData,
-      LeanProofs.IPRA.PTm.subst_add,ConciseIPRA.PTm.subst_succ]
-    let j : PTm (n+1) := var 0
-    let y' := Syn.shift y
-    let h' := Syn.shift h
-    let x' := Syn.shift x
-    have hj : (lt j h' :: Γ.map Fm.shift) ⊢[PRAAx] lt j h' := Prf.hyp0
-    have live : (lt j h' :: Γ.map Fm.shift) ⊢[PRAAx] lt (succ y'+j) (succ y'+h') :=
-      le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ hj (le_refl (succ y')))
-    exact (segment_lookup _ _ _ j hj).eqTrans
-      ((sequence_decode (rampBody f) (x := windowData y' h' x') live).eqTrans
-        ((ramp_window f y' h' x' j).eqTrans
-          (sequence_decode (weightedBody f) (x := windowData y' h' x') hj).eqSymm))
-  have cut := prefix_entries_congr Q P A A front (le_refl A)
-  have win := (sum_segment Q A h).eqTrans (prefix_entries_congr _ W h h tail (le_refl h))
-  exact (GaussianRationalFiniteSum.sum_index_congr (rampBody f) ea (.eqRefl _)).eqTrans
-    ((GaussianRationalSumSegments.sum_split Q A h).eqTrans (GaussianRationalSyntheticDivision.qadd_congr cut win))
+    simp only [Q, W, A, Syn.shift, subst_segment, subst_sequence, subst_windowData,
+      LeanProofs.IPRA.PTm.subst_add, ConciseIPRA.PTm.subst_succ]
+    let sh (u : PTm n) := Syn.shift u
+    exact (segment_lookup _ _ _ (var 0) Prf.hyp0).eqTrans
+      ((sequence_decode (rampBody f) (x := windowData (sh y) (sh h) (sh x))
+        (le_congr (by dsimp only [sh, Syn.shift]; ipra_ring) (by dsimp only [sh, Syn.shift]; ipra_ring)
+          (add_le_add₂ Prf.hyp0 (le_refl (succ (sh y)))))).eqTrans
+        ((ramp_window f (sh y) (sh h) (sh x) (var 0)).eqTrans
+          (sequence_decode (weightedBody f) (x := windowData (sh y) (sh h) (sh x)) Prf.hyp0).eqSymm))
+  exact (GaussianRationalFiniteSum.sum_index_congr (rampBody f) (succ_add y h).eqSymm (.eqRefl _)).eqTrans
+    ((GaussianRationalSumSegments.sum_split Q A h).eqTrans
+      (GaussianRationalSyntheticDivision.qadd_congr (prefix_entries_congr Q P A A front (le_refl A))
+        ((sum_segment Q A h).eqTrans (prefix_entries_congr _ W h h tail (le_refl h)))))
 
 /-- Unsmoothing directly from the literal Perron coefficient sum. -/
 theorem literal_average_distance (f : PTm 2) (y h x B D : PTm n)

@@ -54,22 +54,16 @@ ipra_subst extensionRowMass [subst_ap2, subst_rowData]
 private theorem row_weight_at (w : PTm 2) (A b N x R v r : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowWeightB w) r (rowData A b N x R v) ≐
       inst2 w r (validityData A b N x) * rowExtensionBit A (digitRows b R v) R N r := by
-  let p := digitRows b R v
-  let d := validityData A b N x
   let z := rowData A b N x R v
-  have chosen : Γ ⊢[PRAAx] fstT z ≐ p := fst_pair p _
-  have outer : Γ ⊢[PRAAx] sndT z ≐ pairT R d := snd_pair p _
-  have depth := (congrFst outer).eqTrans (fst_pair R d)
-  have data := (congrSnd outer).eqTrans (snd_pair R d)
-  have middle := (congrSnd data).eqTrans (snd_pair b (pairT N (pairT A x)))
-  have cols := (congrFst middle).eqTrans (fst_pair N (pairT A x))
-  have table := (congrFst ((congrSnd middle).eqTrans (snd_pair N (pairT A x)))).eqTrans (fst_pair A x)
+  have outer : Γ ⊢[PRAAx] sndT z ≐ pairT R (validityData A b N x) := snd_pair _ _
+  have middle := outer.sndE.sndE
   change Γ ⊢[PRAAx] Syn.subst ![r, z] (rowWeightB w) ≐ _
   simp only [rowWeightB, PTm.subst_mul, subst_inst2, subst_rowExtensionBit, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  refine congrMul (congrInst2 w (.eqRefl r) data) ?_
+  refine congrMul (congrInst2 w (.eqRefl r) outer.sndE) ?_
   ipra_congr (rowExtensionBit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [table, chosen, depth, cols, .eqRefl r] using [subst_rowExtensionBit]
+    with [middle.sndE.fstE, fst_pair _ _, outer.fstE, middle.fstE, .eqRefl r]
+    using [subst_rowExtensionBit, z, rowData]
 
 /-- Any pointwise lower bound on the available row weights also bounds their sum. -/
 theorem row_sum_le_extension_mass (q w : PTm 2) (A b N x R v y : PTm n)
@@ -80,10 +74,9 @@ theorem row_sum_le_extension_mass (q w : PTm 2) (A b N x R v y : PTm n)
             (Syn.shift R) (Syn.shift N) (var 0)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF q) b y) (extensionRowMass w A b N x R v) := by
   refine sum_le_params q (rowWeightB w) y (rowData A b N x R v) b (.allI (.impI ?_))
-  have read := row_weight_at (Γ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift) w
-    (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift R) (Syn.shift v) (var 0)
   simpa only [Syn.shift, subst_rowData] using
-    le_congr (.eqRefl _) read.eqSymm (.impE h.allOpen.wk Prf.hyp0)
+    le_congr (.eqRefl _) (row_weight_at w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x)
+      (Syn.shift R) (Syn.shift v) (var 0)).eqSymm (.impE h.allOpen.wk Prf.hyp0)
 
 private theorem layer_read (weight : PTm 3) (R v y : PTm n) :
     Γ ⊢[PRAAx] inst2 (layerB weight) v (pairT R y) ≐ inst3 weight R v y := by
@@ -99,32 +92,23 @@ theorem extension_block_factor (w : PTm 2) (A b N x R v : PTm n)
         (pairT b (pairT (succ R) (pairT b (validityData A b N x)))) ≐
       inst3 (prefixWeight validityB w) R v (pairT b (validityData A b N x)) *
         extensionRowMass w A b N x R v := by
-  let W := prefixWeight validityB w
-  let y := pairT b (validityData A b N x)
-  let z := pairT (v * b) (pairT (succ R) y)
-  let parent := inst3 W R v y
-  refine (BlockSum.blk_at (layerB W) v b (pairT (succ R) y)).eqTrans ?_
-  refine sum_scale (offB (layerB W)) (rowWeightB w) b parent (rowData A b N x R v) z (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let R' := Syn.shift R
-  let v' := Syn.shift v
-  let r : PTm (n + 1) := var 0
-  let y' := pairT b' (validityData A' b' N' x')
-  let z' := pairT (v' * b') (pairT (succ R') y')
-  let Δ := lt r b' :: Γ.map Fm.shift
-  have hchild := path_prefix_weight_child (Γ := Δ) w A' N' x' R' v' (Order.shift_one_le hb).wk
-    (Prf.hyp0 : Δ ⊢[PRAAx] lt r b')
-  have atChild : Δ ⊢[PRAAx] inst2 (offB (layerB W)) r z' ≐ inst3 W (succ R') (v' * b' + r) y' := by
+  let W := prefixWeight validityB w; let y := pairT b (validityData A b N x)
+  let z := pairT (v * b) (pairT (succ R) y); let parent := inst3 W R v y
+  refine (BlockSum.blk_at (layerB W) v b (pairT (succ R) y)).eqTrans
+    (sum_scale (offB (layerB W)) (rowWeightB w) b parent (rowData A b N x R v) z (.allI (.impI ?_)))
+  let sh (u : PTm n) := Syn.shift u
+  let y' := pairT (sh b) (validityData (sh A) (sh b) (sh N) (sh x))
+  let z' := pairT (sh v * sh b) (pairT (succ (sh R)) y')
+  let Δ := lt (var 0) (sh b) :: Γ.map Fm.shift
+  have atChild : Δ ⊢[PRAAx] inst2 (offB (layerB W)) (var 0) z' ≐ inst3 W (succ (sh R)) (sh v * sh b + var 0) y' := by
     rw [inst2_offB]
     exact (congrInst2 (layerB W) (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-      (layer_read W (succ R') (v' * b' + r) y')
-  have out := atChild.eqTrans (hchild.eqTrans ((mul_comm _ _).eqTrans
-    (congrMul (.eqRefl _) (row_weight_at w A' b' N' x' R' v' r).eqSymm)))
-  simpa only [Δ, A', b', N', x', R', v', r, y', z', z, y, parent, Syn.shift, subst_inst3, subst_rowData,
-    validityData, subst_pairT, PTm.subst_mul, ConciseIPRA.PTm.subst_succ] using out
+      (layer_read W (succ (sh R)) (sh v * sh b + var 0) y')
+  simpa only [Δ, sh, y', z', z, y, parent, Syn.shift, subst_inst3, subst_rowData,
+    validityData, subst_pairT, PTm.subst_mul, ConciseIPRA.PTm.subst_succ] using
+    atChild.eqTrans ((path_prefix_weight_child (Γ := Δ) w (sh A) (sh N) (sh x) (sh R) (sh v)
+      (Order.shift_one_le hb).wk Prf.hyp0).eqTrans ((mul_comm _ _).eqTrans
+      (congrMul (.eqRefl _) (row_weight_at w (sh A) (sh b) (sh N) (sh x) (sh R) (sh v) (var 0)).eqSymm)))
 
 /-- At this depth, every bounded prefix has at least the required mass of available new rows. -/
 def rowMassLower (w bounds : PTm 2) (A b N x R : PTm n) : Fm PTm n :=
@@ -163,30 +147,21 @@ theorem extensions_of_active_row_mass_lower (w bounds : PTm 2) (A b N x R : PTm 
     (hb : Γ ⊢[PRAAx] le one b) (h : Γ ⊢[PRAAx] activeRowMassLower w bounds A b N x R) :
     Γ ⊢[PRAAx] extensions (prefixWeight validityB w) bounds R b (pairT b (validityData A b N x)) := by
   refine .allI (.impI ?_)
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let R' := Syn.shift R
-  let v : PTm (n + 1) := var 0
-  let y := pairT b' (validityData A' b' N' x')
-  let Δ := lt v (Syn.shift (pw b R)) :: Γ.map Fm.shift
-  let parent := inst3 (prefixWeight validityB w) R' v y
+  let sh (u : PTm n) := Syn.shift u
+  let y := pairT (sh b) (validityData (sh A) (sh b) (sh N) (sh x))
+  let Δ := lt (var 0) (Syn.shift (pw b R)) :: Γ.map Fm.shift
+  let parent := inst3 (prefixWeight validityB w) (sh R) (var 0) y
   let required := Syn.shift (inst2 bounds R (pairT b (pairT b (validityData A b N x))))
-  let available := extensionRowMass w A' b' N' x' R' v
-  have lower := Prf.impE h.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt v (Syn.shift (pw b R)))
-  have weighted : Δ ⊢[PRAAx] le (required * parent) (parent * available) := by
-    refine .orE (path_cases A' b' N' R' v) ?_ ?_
-    · have rejected : (pathValid A' b' N' R' v ≐ zero) :: Δ ⊢[PRAAx] pathValid A' b' N' R' v ≐ zero :=
-        Prf.hyp0
-      have noWeight := (path_prefix_weight_at w A' b' N' x' R' v).eqTrans
-        ((congrMul (.eqRefl _) ((Common.congrSg rejected).eqTrans sg_zero)).eqTrans (mul_zero _))
+  have weighted : Δ ⊢[PRAAx] le (required * parent) (parent * extensionRowMass w (sh A) (sh b) (sh N) (sh x) (sh R) (var 0)) := by
+    refine .orE (path_cases (sh A) (sh b) (sh N) (sh R) (var 0)) ?_ ?_
+    · have noWeight := (path_prefix_weight_at w (sh A) (sh b) (sh N) (sh x) (sh R) (var 0)).eqTrans
+        ((congrMul (.eqRefl _) ((Common.congrSg (Prf.hyp0 (Γ := Δ))).eqTrans sg_zero)).eqTrans (mul_zero _))
       exact le_congr (mul_eq_zero_of_right noWeight).eqSymm (mul_eq_zero_of_left noWeight).eqSymm (le_refl zero)
-    · exact le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_right parent (.impE lower.wk Prf.hyp0))
-  have block := extension_block_factor (Γ := Δ) w A' b' N' x' R' v (Order.shift_one_le hb).wk
-  have readParent := layer_read (Γ := Δ) (prefixWeight validityB w) R' v y
-  simpa only [Δ, A', b', N', x', R', v, y, required, Syn.shift, subst_pairT, validityData, ConciseIPRA.PTm.subst_succ]
-    using le_congr (congrMul (.eqRefl _) readParent.eqSymm) block.eqSymm weighted
+    · exact le_congr (.eqRefl _) (mul_comm _ _)
+        (mul_le_mul_right parent (.impE (Prf.impE h.allOpen.wk Prf.hyp0).wk Prf.hyp0))
+  simpa only [Δ, sh, y, required, Syn.shift, subst_pairT, validityData, ConciseIPRA.PTm.subst_succ] using
+    le_congr (congrMul (.eqRefl _) (layer_read (Γ := Δ) (prefixWeight validityB w) (sh R) (var 0) y).eqSymm)
+      (extension_block_factor (Γ := Δ) w (sh A) (sh b) (sh N) (sh x) (sh R) (var 0) (Order.shift_one_le hb).wk).eqSymm weighted
 
 /-- A row-mass bound on every prefix also supplies the compiled inequality at this depth. -/
 theorem extensions_of_row_mass_lower (w bounds : PTm 2) (A b N x R : PTm n)
@@ -204,10 +179,9 @@ theorem extension_bounds_of_active_row_mass_lower (w bounds : PTm 2) (A b N x : 
       extensions (prefixWeight validityB w) bounds (var 0) (Syn.shift b)
         (Syn.shift (pairT b (validityData A b N x)))) := by
   refine .allI (.impI ?_)
-  have rowBound := Prf.impE h.allOpen.wk Prf.hyp0
   simpa only [Syn.shift, subst_pairT, validityData] using
     extensions_of_active_row_mass_lower w bounds (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x)
-      (var 0) (Order.shift_one_le hb).wk rowBound
+      (var 0) (Order.shift_one_le hb).wk (Prf.impE h.allOpen.wk Prf.hyp0)
 
 /-- Row-mass lower bounds below the terminal depth supply every step of the counting theorem. -/
 theorem extension_bounds_of_row_mass_lower (w bounds : PTm 2) (A b N x : PTm n)
@@ -216,10 +190,9 @@ theorem extension_bounds_of_row_mass_lower (w bounds : PTm 2) (A b N x : PTm n)
       rowMassLower w bounds (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (var 0))) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       extensions (prefixWeight validityB w) bounds (var 0) (Syn.shift b)
-        (Syn.shift (pairT b (validityData A b N x)))) := by
-  refine extension_bounds_of_active_row_mass_lower w bounds A b N x hb (.allI (.impI ?_))
-  have rowBound := Prf.impE h.allOpen.wk Prf.hyp0
-  exact .allI (.impI (.impI (.impE rowBound.allOpen.wk.wk Prf.hyp1)))
+        (Syn.shift (pairT b (validityData A b N x)))) :=
+  extension_bounds_of_active_row_mass_lower w bounds A b N x hb
+    (.allI (.impI (.allI (.impI (.impI (.impE (Prf.impE h.allOpen.wk Prf.hyp0).allOpen.wk.wk Prf.hyp1))))))
 
 /-- Any selected table short of the column count has a certified nonzero null vector. -/
 theorem short_selection_has_nonzero_null (A b N R v : PTm n) (hR : Γ ⊢[PRAAx] lt R N) :
