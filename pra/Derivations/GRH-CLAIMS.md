@@ -4336,11 +4336,11 @@ instances would leave this quantifier open.
 
 ### The finite matrix comparison
 
-[`OrdinaryInvolutionBounded.rh_of_projector_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionProjectorEndpoint.lean)
-reduces ordinary RH to two [finite comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalProjectorComparison.lean),
-one under each of the guards above. The earlier
-[`rh_of_stack_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionStackEndpoint.lean)
-accepts more general data.
+[`OrdinaryInvolutionBounded.rh_of_rational_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRationalEndpoint.lean)
+reduces ordinary RH to two [guarded comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRationalComparison.lean).
+Each one uses a rational translation program and a polynomial matrix. The two
+witnesses remain to be constructed. The reduction factors through the earlier
+[`rh_of_projector_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionProjectorEndpoint.lean).
 
 For each comparison, first restrict the supplied translation matrices to the product
 grid basis below. At each greedy step the program finds pivots in the selected
@@ -4375,13 +4375,23 @@ the old span and `Q` onto its preimage in the grid. If `R` clears the entries of
 | [`SpreadRealTrace.projected`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionWindow.lean) | The signed window used for selection equals `R² D` times the real trace of `Y* P Y`. |
 | [`SpreadTranslatedArray.comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedCode.lean) | A comparison of the cross Gram magnitudes with the identity block gives covariance at every history. |
 
-**What remains for RH.** Construct the source, grid and translation data at each
-query. Prove the lower bound on the captured mass, the cross Gram comparison and
-the reference moment bound for those data. Construct a compatible norm with the
-required rank, archimedean bound and [local lattice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean).
-The [entry comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossEntries.lean)
-gives sufficient conditions for the archimedean bound and nonvanishing.
-The [determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
+**Which estimates remain.** The input to [the action comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalActionComparison.lean)
+is independent of the greedy history. For the actual translates, prove the
+[isometric action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedAction.lean),
+[near-isometry at the identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNearIsometry.lean)
+and [rational second moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedPayment.lean).
+These give the estimates for every selection step.
+
+On the determinant side, construct a compatible polynomial matrix and prove the
+[two inverse tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossFinite.lean)
+modulo the monic polynomial. One test inverts the reduced determinant and the
+other inverts the variable times the derivative. Prove the row bounds and
+[entry comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossEntries.lean)
+at the computed samples. The [prime contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSourceTarget.lean)
+must cover the selected exponent after the loss and rounding allowances.
+[Local lattice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean)
+are still needed at the finite primes. The
+[determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
 gives the mathematical background.
 
 ### Earlier design notes from 9–10 December 2026
