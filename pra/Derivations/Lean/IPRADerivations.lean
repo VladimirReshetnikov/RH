@@ -2587,6 +2587,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborNormali
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPivot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTag
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborKernel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselColumns
