@@ -18,7 +18,6 @@ open CenteredGeometricPrimeModel (sourceDenominator)
 open CenteredGeometricPrimeModelGuard (common_positive totient_positive)
 open CenteredGeometricPrimeMoment (Data common)
 open CenteredGeometricPrimeWindowGrowth (sourceGrowth source_growth_at subst_sourceDenominator)
-open GaussianRationalHorner (positive_product)
 open SignedGammaMomentBudget (order)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -33,17 +32,13 @@ theorem source_denominator_le_of_common_factors (f g : Data) (x : PTm n)
     (hCommon : Γ ⊢[PRAAx] common g x ≐ common f x)
     (hFact : Γ ⊢[PRAAx] fact (scalarAt g.arithmetic.horizon x) ≐ fact (scalarAt f.arithmetic.horizon x)) :
     Γ ⊢[PRAAx] le (sourceDenominator g x) (scalarAt g.arithmetic.modulus x*sourceDenominator f x) := by
-  let q := scalarAt g.arithmetic.modulus x
-  let p := phi (scalarAt f.arithmetic.modulus x)
-  let B := common f x
-  let F := fact (scalarAt f.arithmetic.horizon x)
-  have hd : Γ ⊢[PRAAx] le (phi q) q := LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts.phi_le (Common.pos_of_one_le hg)
-  have paid : Γ ⊢[PRAAx] le (phi q) (q*p) :=
-    le_trans hd (le_congr (Common.mul_one_right q) (.eqRefl _) (mul_le_mul_left q (totient_positive _ hf)))
-  have read : Γ ⊢[PRAAx] sourceDenominator g x ≐ B*phi q*F :=
-    congrMul (congrMul hCommon (.eqRefl (phi q))) hFact
-  have goal : Γ ⊢[PRAAx] B*(q*p)*F ≐ q*(B*p*F) := by ipra_ring
-  exact le_congr read.eqSymm goal (mul_le_mul_right F (mul_le_mul_left B paid))
+  have hd := LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts.phi_le (Common.pos_of_one_le hg)
+  have paid : Γ ⊢[PRAAx] le (phi (scalarAt g.arithmetic.modulus x))
+      (scalarAt g.arithmetic.modulus x*phi (scalarAt f.arithmetic.modulus x)) := by
+    ipra_le! with [hd, totient_positive _ hf]
+  exact le_congr (congrMul (congrMul hCommon (.eqRefl _)) hFact).eqSymm
+    (by ipra_ring : Γ ⊢[PRAAx] _ ≐ scalarAt g.arithmetic.modulus x*(common f x*phi _*fact _))
+    (mul_le_mul_right _ (mul_le_mul_left _ paid))
 
 /-- One extra power of the original scale pays the ratio between the
 shared source clearing and the principal source denominator. -/
@@ -54,12 +49,7 @@ theorem source_scale_le_of_modulus (f g : Data) (x a : PTm n)
     (hFact : Γ ⊢[PRAAx] fact (scalarAt g.arithmetic.horizon x) ≐ fact (scalarAt f.arithmetic.horizon x))
     (hLarge : Γ ⊢[PRAAx] le (succ (scalarAt g.arithmetic.modulus x)) a) :
     Γ ⊢[PRAAx] le (sourceDenominator f x+sourceDenominator g x) (a*sourceDenominator f x) := by
-  let Z := sourceDenominator f x
-  let q := scalarAt g.arithmetic.modulus x
-  have cap := source_denominator_le_of_common_factors f g x hf hg hCommon hFact
-  have paid : Γ ⊢[PRAAx] le (Z+sourceDenominator g x) (succ q*Z) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left Z cap)
-  exact le_trans paid (mul_le_mul_right Z hLarge)
+  ipra_le! with [source_denominator_le_of_common_factors f g x hf hg hCommon hFact, hLarge]
 
 /-- The exact cross weights preserve the target normalized mixture
 u·f−c·g at both original source denominators. -/
@@ -131,16 +121,12 @@ theorem physical_weight_guards (grid : Grid) (f g : Data) (b u c : PTm 1) (x : P
   let Zf := sourceDenominator f x
   let Zg := sourceDenominator g x
   let A := pw a (num 12)
-  have hZg : Γ ⊢[PRAAx] le one Zg := positive_product _ _
-    (positive_product _ _ (common_positive g x) (totient_positive _ hqg))
-    (GammaEulerMesh.factorial_positive _)
-  have pos : Γ ⊢[PRAAx] le one (u0*Zg*P) :=
-    positive_product _ _ (positive_product _ _ hu hZg) (pw_one_le ha _)
+  have pos : Γ ⊢[PRAAx] le one (u0*Zg*P) := by
+    ipra_pos with [hu, ha, common_positive (Γ := Γ) g x, totient_positive _ hqg,
+      GammaEulerMesh.factorial_positive (Γ := Γ) _] using [Zg, sourceDenominator, P]
   have den := source_denominator_le_of_common_factors g f x hqg hqf hCommon.eqSymm hFact.eqSymm
-  have first := mul_le_mul_right P (mul_le_mul_left c0 den)
-  have second := mul_le_mul_right (Zg*P) place
-  have rearranged : Γ ⊢[PRAAx] le (c0*Zf*P) ((u0*Zg*P)*A) :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring) first) (le_congr (.eqRefl _) (by ipra_ring) second)
+  have rearranged : Γ ⊢[PRAAx] le (c0*Zf*P) ((u0*Zg*P)*A) := by
+    ipra_le! with [den, place] using [c0, Zf, Zg, u0, A]
   change Γ ⊢[PRAAx] le one (scalarAt (withPhysicalWeights grid f g b u c).multiplier x) ⋏
     (scalarAt (withPhysicalWeights grid f g b u c).order x ≐ order (succ (scalarAt b x))) ⋏
     le (scalarAt (withPhysicalWeights grid f g b u c).place x)
@@ -162,17 +148,7 @@ theorem physical_tolerance_of_selected_row (p m v w S a b u c Zf Zg : PTm n)
     (Γ ⊢[PRAAx] le (pw a b*(u*Zg*p+c*Zf*w))
       (pw a b*(u*Zg*m+c*Zf*v)+u*Zg*Zf)) := by
   intro U C E row
-  let D := a*S
-  let P := pw a b
-  let T := u*Zg*Zf
-  have read (r s : PTm n) : Γ ⊢[PRAAx] U*(S*r)+C*(S*s) ≐ D*(P*(u*Zg*r+c*Zf*s)) :=
-    (congrAdd (congrMul (congrMul (.eqRefl (u*Zg)) (pw_succ a b)) (.eqRefl (S*r)))
-      (congrMul (congrMul (.eqRefl (c*Zf)) (pw_succ a b)) (.eqRefl (S*s)))).eqTrans
-      (by dsimp only [D,P]; ipra_ring)
-  have pay : Γ ⊢[PRAAx] le E (D*T) :=
-    le_congr (.eqRefl _) (by dsimp only [D,T]; ipra_ring) (mul_le_mul_left (u*Zg*S) hScale)
-  have total := le_trans row (add_le_add_left (U*(S*m)+C*(S*v)) pay)
-  exact Common.mul_cancel_le (positive_product _ _ ha hS)
-    (le_congr (read p w) ((congrAdd (read m v) (.eqRefl _)).eqTrans (mul_add D _ _).eqSymm) total)
+  exact Common.mul_cancel_le (by ipra_pos with [ha, hS] : Γ ⊢[PRAAx] le one (a*S)) (by
+    ipra_le! with [row, hScale, pw_succ (Γ := Γ) a b] using [U, C, E])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeWindowWeights

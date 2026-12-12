@@ -10,17 +10,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightTaylorDerivative
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ChangedLevelPrimeFactor (sampleCost)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
 open QuadraticRightBoxGrid (centeredVertex)
-open RawCharacterPrunedSampling (stridedComparisonCost)
-open RetainedFullReportEvaluatorAgreement (comparisonCost)
 open RetainedRightCofinalCosts (mul_unit_bound)
 open RetainedRightScheduledEulerCofinality (reserve)
 open RetainedRightStridedSchedule (mesh mesh_lower mesh_upper refinement stage)
@@ -52,54 +48,33 @@ theorem derivatives_at_later_clocks (s q o J k l S H j : PTm n)
   let L := reserve s q J S H
   let v := stage L
   let T := mesh S L
-  let G := binaryLength q+(binaryLength H+binaryLength S)
-  let C := binaryLength (comparisonCost q J H+stridedComparisonCost q H (num 16))+
-    (binaryLength M+binaryLength sampleCost)
-  have base : Γ ⊢[PRAAx] le (s+num 32) L := le_add_right (s+num 32) (G+C)
-  have geom : Γ ⊢[PRAAx] le G L :=
-    le_trans (le_add_right G C) (le_add_left (G+C) (s+num 32))
-  have costs : Γ ⊢[PRAAx] le C L :=
-    le_trans (le_add_left C G) (le_add_left (G+C) (s+num 32))
-  have SL : Γ ⊢[PRAAx] le (binaryLength S) L :=
-    le_trans (le_add_left _ _) (le_trans (le_add_left _ _) geom)
-  have ML : Γ ⊢[PRAAx] le (binaryLength M) L :=
-    le_trans (le_add_right _ _) (le_trans (le_add_left _ _) costs)
+  have SL : Γ ⊢[PRAAx] le (binaryLength S) L := by ipra_le! using [L, reserve]
+  have ML : Γ ⊢[PRAAx] le (binaryLength M) L := by ipra_le! using [L, reserve, M, R]
   have hM := le_trans (binary_length_correct M).andE₁ (unit_monotone ML)
-  have hFast : Γ ⊢[PRAAx] le (unit (succ s)) (unit L) :=
-    unit_monotone (le_trans (le_of_eq_add (d := num 31) (by ipra_ring)) base)
-  have h32 : Γ ⊢[PRAAx] le (num 32) L := le_trans (le_add_left _ _) base
-  have hFour : Γ ⊢[PRAAx] le (num 4) (unit L) :=
-    le_trans (le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_refl (num 4)))
-      (unit_monotone (le_trans (le_of_eq_add (d := num 30) (by ipra_ring)) h32))
-  have hTwo : Γ ⊢[PRAAx] le two (unit L) :=
-    le_trans (le_of_eq_add (d := two) (by ipra_ring)) hFour
+  have hFast : Γ ⊢[PRAAx] le (unit (succ s)) (unit L) := unit_monotone (by ipra_le! using [L, reserve])
+  have hFour : Γ ⊢[PRAAx] le (num 4) (unit L) := by
+    have h2 : Γ ⊢[PRAAx] unit two ≐ num 4 := pw_numeral 2 2
+    have hm := unit_monotone (by ipra_le! using [L, reserve] : Γ ⊢[PRAAx] le two L)
+    ipra_le! with [h2, hm]
+  have hTwo : Γ ⊢[PRAAx] le two (unit L) := by ipra_le! with [hFour]
   have sampleCostPaid : Γ ⊢[PRAAx] le (num 4*T*unit (succ s)) (unit v) := by
     have fixed : Γ ⊢[PRAAx] le (num 4*T) (unit (num 6*L)) :=
       mul_unit_bound hFour (mesh_upper S L SL) (by ipra_ring)
     have paid : Γ ⊢[PRAAx] le (num 4*T*unit (succ s)) (unit (num 7*L)) :=
       mul_unit_bound fixed hFast (by ipra_ring)
-    exact le_trans paid (unit_monotone (le_of_eq_add (d := L) (by dsimp only [v,stage]; ipra_ring)))
+    exact le_trans paid (unit_monotone (by ipra_le! using [v, stage]))
   have meshCostPaid : Γ ⊢[PRAAx] le ((M+M)*unit (succ s)) T := by
     have fixed : Γ ⊢[PRAAx] le (M+M) (unit (num 2*L)) :=
       le_congr (by ipra_ring) (.eqRefl _) (mul_unit_bound hTwo hM (by ipra_ring))
     have paid : Γ ⊢[PRAAx] le ((M+M)*unit (succ s)) (unit (num 3*L)) :=
       mul_unit_bound fixed hFast (by ipra_ring)
-    exact le_trans paid
-      (le_trans (unit_monotone (le_of_eq_add (d := L) (by ipra_ring))) (mesh_lower S L hS))
-  let A := num 4*T*T+(M+M)*unit v
-  let D := unit v*T
-  have total : Γ ⊢[PRAAx] le (A*unit (succ s)) (two*D) :=
-    le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [D]; ipra_ring)
-      (Common.add_le_add (mul_le_mul_right T sampleCostPaid) (mul_le_mul_right (unit v) meshCostPaid))
-  have twice : Γ ⊢[PRAAx] unit (succ s) ≐ unit s*two := pw_succ two s
-  have paid : Γ ⊢[PRAAx] le (A*unit s) D :=
-    Common.mul_cancel_le Common.one_le_two
-      (le_congr ((congrMul (.eqRefl A) twice).eqTrans (by ipra_ring)) (.eqRefl _) total)
-  have hm := unit_positive (Γ := Γ) (num 4*L)
-  have hv := unit_positive (Γ := Γ) v
-  have hT : Γ ⊢[PRAAx] le one T := positive_product S (refinement L) hS hm
-  exact distance_radius_mono _ _ _ _ one (unit s) (positive_product _ _ hv hT) (unit_positive s)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm paid)
-    (scheduled_derivatives_distance v q o J k l S H j (refinement L) hq ho hS hm hj hH hk hl)
+    exact le_trans paid (le_trans (unit_monotone (by ipra_le!)) (mesh_lower S L hS))
+  have paid : Γ ⊢[PRAAx] le ((num 4*T*T+(M+M)*unit v)*unit s) (one*(unit v*T)) :=
+    Common.mul_cancel_le (by ipra_pos : Γ ⊢[PRAAx] le one two) (by
+      ipra_le! with [sampleCostPaid, meshCostPaid, pw_succ (Γ := Γ) two s] using [R, M, L, v, T, unit])
+  exact distance_radius_mono _ _ _ _ one (unit s) (by ipra_pos with [hS] using [T, mesh, refinement, unit])
+    (by ipra_pos using [unit]) paid
+    (scheduled_derivatives_distance v q o J k l S H j (refinement L) hq ho hS
+      (by ipra_pos using [refinement, unit]) hj hH hk hl)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightTaylorDerivativeCofinality

@@ -29,9 +29,7 @@ def chargeFloor (A D K : PTm n) : PTm n :=
 
 private theorem inverse_error_mono (A j K : PTm n) (hj : Γ ⊢[PRAAx] le j K) :
     Γ ⊢[PRAAx] le (inverseError A j) (inverseError A K) := by
-  have square := Common.mul_le_mul hj (mul_le_mul_right (two*A) hj)
-  unfold inverseError nodeGapCost
-  exact mul_le_mul_left A (add_le_add₂ (mul_le_mul_right _ square) (mul_le_mul_right _ hj))
+  ipra_le! with [hj, Common.mul_le_mul hj hj] using [inverseError, nodeGapCost]
 
 /-- A single coarse floor pays inverse-rate replacement and the full
 harmonic error at every vertex through order K. -/
@@ -41,11 +39,8 @@ theorem coarse_payments (A D K S j : PTm n)
     Γ ⊢[PRAAx] le (B*D) S ⋏ le (((num 3*A+B)*A+A*B)*D) S := by
   intro B
   have mono := inverse_error_mono A j K hj
-  have harmonic := add_le_add₂ (mul_le_mul_right A (add_le_add_left (num 3*A) mono))
-    (mul_le_mul_left A mono)
-  exact .andI
-    (le_trans (mul_le_mul_right D mono) (le_trans (le_add_right _ _) hS))
-    (le_trans (mul_le_mul_right D harmonic) (le_trans (le_add_left _ _) hS))
+  exact .andI (by ipra_le! with [mono, hS] using [chargeFloor, B])
+    (by ipra_le! with [mono, hS] using [chargeFloor, B])
 
 /-- The existing scan ratio pays both endpoint tails. The harmonic
 payment allows the full scan length in its numerator. -/
@@ -59,31 +54,25 @@ theorem terminal_payments (A C D r target S N : PTm n)
   intro R
   let W := r+binaryLength (num 40*succ A)+binaryLength target
   have read : R = two*W := rfl
-  have hW : Γ ⊢[PRAAx] le (binaryLength target) W := le_add_left _ _
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have toUnit := le_trans (binary_length_correct target).andE₁ (pw_le_pw_exp h2 hW)
-  have hWR : Γ ⊢[PRAAx] le W R :=
-    le_congr (one_mul W) (.eqRefl _) (mul_le_mul_right W h2)
-  have center : Γ ⊢[PRAAx] le (C*A*D) (unit R) :=
-    le_trans (le_trans (le_add_right (C*A*D) _) hTarget)
-      (le_trans toUnit (pw_le_pw_exp h2 hWR))
-  have twoS : Γ ⊢[PRAAx] le (succ S) (S*two) :=
-    le_congr (succ_eq_add_one S).eqSymm (by ipra_ring) (add_le_add_left S hS)
-  have span : Γ ⊢[PRAAx] le (succ S+N) (S*(R+num 3)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ twoS hN)
-  have linear : Γ ⊢[PRAAx] le (R+num 3) (num 4*succ W) := by
+  have toUnit : Γ ⊢[PRAAx] le target (unit W) :=
+    le_trans (binary_length_correct target).andE₁ (pw_le_pw_exp (by ipra_pos) (le_add_left _ _))
+  have hWR : Γ ⊢[PRAAx] le (unit W) (unit R) := pw_le_pw_exp (by ipra_pos) (by
     rw [read]
-    exact le_of_eq_add (d := two*W+one) (by ipra_ring)
-  have factor : Γ ⊢[PRAAx] le (num 4*A*A*D) (unit W) :=
-    le_trans (le_trans (le_add_left (num 4*A*A*D) _) hTarget) toUnit
+    ipra_le! using [W])
+  have center : Γ ⊢[PRAAx] le (C*A*D) (unit R) := by
+    ipra_le! with [hTarget, toUnit, hWR] using [chargeTarget]
+  have factor : Γ ⊢[PRAAx] le (num 4*A*A*D) (unit W) := by
+    ipra_le! with [hTarget, toUnit] using [chargeTarget]
   have square := Common.mul_le_mul factor (RationalClosure.succ_le_two_pow W)
+  have hRW : Γ ⊢[PRAAx] W+W ≐ R := by
+    rw [read]
+    ipra_ring
   have exponent : Γ ⊢[PRAAx] unit W*unit W ≐ unit R :=
-    (pw_add two W W).eqSymm.eqTrans (congrAp2 powF (by rw [read]; ipra_ring) (.eqRefl two))
-  have price : Γ ⊢[PRAAx] le (A*A*D*(R+num 3)) (unit R) :=
-    le_trans (mul_le_mul_left (A*A*D) linear) (le_congr (by ipra_ring) exponent square)
-  have harmonic : Γ ⊢[PRAAx] le ((A*(A*(succ S+N)))*D) (S*unit R) :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring)
-      (mul_le_mul_right D (mul_le_mul_left A (mul_le_mul_left A span)))) (mul_le_mul_left S price)
+    (pw_add two W W).eqSymm.eqTrans (congrAp2 powF hRW (.eqRefl two))
+  have harmonic : Γ ⊢[PRAAx] le ((A*(A*(succ S+N)))*D) (S*unit R) := by
+    change Γ ⊢[PRAAx] le N (S*succ R) at hN
+    rw [read] at hN exponent ⊢
+    ipra_le! with [hS, hN, square, exponent] using [W, unit]
   exact .andI center harmonic
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMeshChargePayment

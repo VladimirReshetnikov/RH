@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalFubini (columnBody column_entry)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (lower inverse_bound lower_congr)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (reciprocal bounded_product bound_congr)
@@ -26,7 +26,7 @@ open RetainedContourAppendPoint (appendPoint subst_appendPoint append_point_last
 open RetainedHorizontalMarkedResidual (height_mesh_positive)
 open RetainedHorizontalReturnedCost (sum_cost_bound)
 open RetainedLeftAssignedChargeMass
-  (assignedCharge chargeData chargeRow charge_row_at subst_chargeData actual_charge_mass_le_report)
+  (chargeData chargeRow charge_row_at subst_chargeData actual_charge_mass_le_report)
 open RetainedLeftCommonCharge (chargeBody chargeDenominator charge_body_at charge_pays_one)
 open RetainedLeftContourFold (queryRows weightRows query_lookup subst_queryRows subst_weightRows)
 open RetainedLeftExteriorFoldBudget (assignedBinIndex)
@@ -57,10 +57,8 @@ private theorem correction_cell (J S L U Q T j w C E : PTm n)
         (pole_real_clearance J L S two hL (le_refl two)))
   have length := inverse_bound g one two (le_refl one) Common.one_le_two low
   have product := bounded_product _ _ _ _ _ _ hE (le_refl one) weight length
-  have pay : Γ ⊢[PRAAx] le (((C*w)*two)*(P*E)) (((two*C)*(w*Q))*(E*one)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (two*C*w*E) charge)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hE (le_refl one))
-    (positive_product _ _ (Common.one_le_succ (num 15)) hE) pay product
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos with [hE]) (by ipra_pos with [hE] using [chargeDenominator])
+    (by ipra_le! with [charge] using [P]) product
 
 /-- Bound one complete correction column on the refined left mesh by
 the same charged bin weights as the returned roots. -/
@@ -94,20 +92,12 @@ theorem fixed_pole_left_fold_bound (p y h q J H R N a b A C D : PTm n)
   let Z := chargeData J H R F U q
   let c := inst2 (weightedChargeBody chargeBody) zero (pairT (pairT J H) q)
   have hQ : Γ ⊢[PRAAx] le one Q := height_mesh_positive R
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA
-    (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hQ)
-  have hP : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
-  have hE := positive_product _ _ hS hD
-  have hL : Γ ⊢[PRAAx] le (two*L) S := by
-    have cap : Γ ⊢[PRAAx] le (two*A*Q*(two*N+a)) (num 8*A*Q*N) :=
-      le_trans (mul_le_mul_left (two*A*Q) (add_le_add_left (two*N) ha))
-        (le_of_eq_add (d := two*A*Q*N) (by ipra_ring))
-    exact le_congr (by dsimp only [L,leftNumerator]; ipra_ring)
-      (by dsimp only [S,meshDenominator]; ipra_ring) cap
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos with [hA, hN, hQ] using [S, meshDenominator]
+  have hL : Γ ⊢[PRAAx] le (two*L) S := by ipra_le! with [ha] using [L, leftNumerator, S, meshDenominator]
   have full : Γ ⊢[PRAAx] bounded (rootContribution R' V T (two*U) (length R))
       ((two*C)*ap2 (sumF (chargeRow chargeBody)) (two*U) Z) (P*E) := by
     refine sum_cost_bound body (chargeRow chargeBody) (two*U) X Z (two*C) (P*E)
-      (positive_product _ _ hP hE) (.allI (.impI ?_))
+      (by ipra_pos with [hS, hD] using [P, chargeDenominator, E]) (.allI (.impI ?_))
     let sh (v : PTm n) := Syn.shift v
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh (two*U)) :: Γ.map Fm.shift
@@ -140,7 +130,7 @@ theorem fixed_pole_left_fold_bound (p y h q J H R N a b A C D : PTm n)
       le_congr (.eqRefl _) (charge_body_at (sh q) idx).eqSymm
         (charge_pays_one (sh q) idx (Order.shift_one_le hq).wk)
     have row := correction_cell (sh J) S' L' U' Qc T' j w (sh C) (S'*sh D)
-      hj pos left (positive_product _ _ pos (Order.shift_one_le hD).wk) book paid
+      hj pos left (by ipra_pos with [pos, (Order.shift_one_le hD).wk]) book paid
     have query := (column_entry (Γ := Δ) rootCell j (length (sh R)) (foldData R'' V' T')).eqTrans
       (cell_at R'' V' T' j (length (sh R)))
     have recip : Δ ⊢[PRAAx]
@@ -157,19 +147,11 @@ theorem fixed_pole_left_fold_bound (p y h q J H R N a b A C D : PTm n)
       PTm.subst_mul,PTm.subst_num,PTm.subst_succ,PTm.subst_zero] using
       bound_congr ex.eqSymm (congrMul (.eqRefl _) read.eqSymm) (.eqRefl _) row
   have source := actual_charge_mass_le_report chargeBody J H R N b A q hA hN hb hU
-  have mesh : Γ ⊢[PRAAx] F*Q ≐ S := by dsimp only [F,S,meshDenominator]; ipra_ring
-  have hcenter : Γ ⊢[PRAAx] le c W :=
-    LeanProofs.IPRA.term_le_sum _ (zero_lt_succ J)
-  have centerScaled : Γ ⊢[PRAAx] le c (S*W) :=
-    le_trans hcenter (le_congr (one_mul W) (.eqRefl _) (mul_le_mul_right W hS))
-  have mass : Γ ⊢[PRAAx] le (ap2 (sumF (chargeRow chargeBody)) (two*U) Z) (S*(W+W+W)) :=
-    le_trans (le_congr (.eqRefl _) (congrAdd (congrMul mesh (.eqRefl _)) (.eqRefl _)) source)
-      (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left (S*(W+W)) centerScaled))
-  have comparison : Γ ⊢[PRAAx] le
-      (((two*C)*ap2 (sumF (chargeRow chargeBody)) (two*U) Z)*(P*D))
-      ((C*(num 3*(W+W)))*(P*E)) :=
-    le_congr (by ipra_ring) (by dsimp only [E]; ipra_ring) (mul_le_mul_left (two*C*(P*D)) mass)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hP hE)
-    (positive_product _ _ hP hD) comparison full
+  have hcenter : Γ ⊢[PRAAx] le c W := LeanProofs.IPRA.term_le_sum _ (zero_lt_succ J)
+  have mass : Γ ⊢[PRAAx] le (ap2 (sumF (chargeRow chargeBody)) (two*U) Z) (S*(W+W+W)) := by
+    ipra_le! with [source, hcenter, hS] using [Q, S, U, W, F, Z, c, meshDenominator]
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos with [hS, hD] using [P, chargeDenominator, E])
+    (by ipra_pos with [hD] using [P, chargeDenominator])
+    (by ipra_le! with [mass] using [E, P, W, U, Z]) full
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalLeftCorrection

@@ -12,8 +12,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianRationalMetric (bounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open OneSidedReportScaleTerms (reportHT reportLT)
@@ -81,41 +80,22 @@ theorem residue_fold_dyadic_rounding_at_amplitude (k p r y h q J S X U B R : PTm
   let E := roundingNumerator p y h B
   let P := (num 28*weightedScaleAt k p h B)*weightedChargeMass chargeBody J h q
   let Q := chargeDenominator*(length R*commonRounding p y h J B)
-  have hV : Γ ⊢[PRAAx] le one V := unit_positive p
-  have hG : Γ ⊢[PRAAx] le one G := unit_positive r
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J)
-  have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ (Common.one_le_succ (num 15))
-    (common_denominator_positive p h J hh)
-  have m : Γ ⊢[PRAAx] le (V+two) (num 3*V) :=
-    le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add_left V (le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two hV)))
-  have e : Γ ⊢[PRAAx] le E ((num 384*pw (y+h) (num 3)+num 144*B*h*y)*V) := by
-    exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (num 144*B*h*y*V)
-      (mul_le_mul_left (num 128*pw (y+h) (num 3)) m))
-  have scale : Γ ⊢[PRAAx] le (V*V) F := by
-    have h15h : Γ ⊢[PRAAx] le one (num 15*h) := positive_product _ _ (Common.one_le_succ (num 14)) hh
-    exact le_congr (one_mul _) (by dsimp only [F,lowDenominator,V]; ipra_ring)
-      (mul_le_mul_right (V*V) h15h)
-  have paid : Γ ⊢[PRAAx] le (length R*E*V) (C*F) :=
-    le_trans (le_congr (.eqRefl _) (by dsimp only [C,radialCost]; ipra_ring)
-      (mul_le_mul_right V (mul_le_mul_left (length R) e))) (mul_le_mul_left C scale)
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos using [V, unit]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [weight_denominator_positive (Γ := Γ) J] using [D, leadingDenominator]
+  have hT : Γ ⊢[PRAAx] le one T := by
+    ipra_pos with [common_denominator_positive (Γ := Γ) p h J hh] using [T, chargeDenominator]
+  have paid : Γ ⊢[PRAAx] le (length R*E*V) (C*F) := by
+    ipra_le! with [hV, hh] using [E, roundingNumerator, C, radialCost, F, lowDenominator, V]
   have phase : Γ ⊢[PRAAx] le (P*(D*V)) ((A*V+(two*A)*D)*T) := by
-    have cost : Γ ⊢[PRAAx] le (two*A) ((two*A)*D) :=
-      le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (two*A) hD)
-    exact le_congr (by dsimp only [P,T,D,A,leadingDenominator,leadingNumeratorAt,weightedScaleAt,
-      commonDenominator,chargeDenominator,V]; ipra_ring) (.eqRefl _)
-      (mul_le_mul_right T (add_le_add_left (A*V) cost))
-  have round : Γ ⊢[PRAAx] le (Q*(D*V)) ((C*D)*T) :=
-    le_congr (by dsimp only [Q,commonRounding,chargeDenominator,V,E,W]; ipra_ring)
-      (by dsimp only [T,commonDenominator,chargeDenominator,V,F,W]; ipra_ring)
-      (mul_le_mul_right ((num 16*(num 8*V)*W)*D) paid)
-  have mid : Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R) (A*V+K*D) (D*V) := by
-    refine bounded_radius_mono _ (P+Q) T _ _ hT (positive_product _ _ hD hV) ?_ original
-    exact le_congr (by ipra_ring) (by dsimp only [K,roundingCostAt,A,C]; ipra_ring) (add_le_add₂ phase round)
-  refine bounded_radius_mono _ _ (D*V) _ (D*G) (positive_product _ _ hD hV)
-    (positive_product _ _ hD hG) ?_ mid
-  have cancel := mul_le_mul_left (D*D) (precision_pays k p r q J y h B R hp)
-  exact le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left (A*V*(D*G)) cancel)
+    ipra_le! with [hD] using [P, T, D, A, leadingDenominator, leadingNumeratorAt, weightedScaleAt,
+      commonDenominator, chargeDenominator, V]
+  have round : Γ ⊢[PRAAx] le (Q*(D*V)) ((C*D)*T) := by
+    ipra_le! with [paid] using [Q, T, commonRounding, commonDenominator, chargeDenominator, V, E, F, W]
+  have mid : Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R) (A*V+K*D) (D*V) :=
+    bounded_radius_mono _ (P+Q) T _ _ hT (by ipra_pos with [hD, hV])
+      (by ipra_le! with [phase, round] using [K, roundingCostAt, A, C]) original
+  exact bounded_radius_mono _ _ (D*V) _ (D*G) (by ipra_pos with [hD, hV]) (by ipra_pos with [hD] using [G, unit])
+    (by ipra_le! with [precision_pays k p r q J y h B R hp]) mid
 
 theorem residue_fold_dyadic_rounding (p r y h q J S X U B R : PTm n)
     (hh : Γ ⊢[PRAAx] le one h)
