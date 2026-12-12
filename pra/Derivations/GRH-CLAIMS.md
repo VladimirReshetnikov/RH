@@ -5379,11 +5379,17 @@ determinant argument.
   digit, the [computed lookup](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutSlots.lean)
   recovers each support word. The [dual calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualLevel.lean)
   derives Fourier inversion from two checks on the free directions.
-  They must pair to zero with every support matrix and detect all
-  matrices outside the support. We still need the actual layouts,
-  those checks, the projection and phase-trace identities, and the
-  local lists, relative frames and product comparison for the
-  computed counts.
+  For the strict upper blocks [both checks and inversion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockFourier.lean)
+  now hold for every prime and functional matrix. For the
+  [normalized chain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainForm.lean),
+  acceptance forces the [flag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainFlag.lean)
+  and [unit multipliers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainUnits.lean).
+  The [local count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainList.lean)
+  uses original orbit recurrences, accepted representatives,
+  matrix identities, endpoint tests and separation. The new columns
+  are computed. We need these local lists and checks, the product
+  comparison for the tally, the split and rescaling for the actual
+  character, and the projection and phase-trace identities.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5404,11 +5410,14 @@ determinant argument.
   [both preimages](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborColumnImage.lean)
   give the requested column at a decoded place. The [line test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLineDescent.lean)
   uses computed readers in both directions and reduces membership
-  to two congruences per place and column. We still need the
-  integral forward and lift matrices, the congruences and signed
-  trace identities, the lattice candidates and frames, marked
-  isometries, endpoint counts and a lower bound on the weighted
-  number of marked vectors.
+  to two congruences per place and column. The
+  [coordinate calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSplitDescent.lean)
+  computes the inverse trace matrix and the lifts from the two sides
+  of a split basis and the scaled inverse map. We still need the
+  basis identities, integral forward and scaled inverse matrices,
+  line congruences for the forward map and computed lifts, the
+  lattice candidates and frames, marked isometries, shell estimates
+  and endpoint counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5431,12 +5440,14 @@ determinant argument.
   charges the residual of the monic relation separately.
   [Bounded induction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicDivisorFloor.lean)
   combines the proper-factor bounds on the stored divisor product.
-  The [residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicNativeResidual.lean)
-  is at most `2⁻ᵗ` given exact division through the conductor. Its
-  [application to multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicNativeProduct.lean)
-  also takes bounds on coefficients, values and quotients. These
-  bounds, exact division for composite conductors and identification
-  of the original basis remain open.
+  [Exact division](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicExactness.lean)
+  now holds through every conductor. The proof bounds each remainder
+  coefficient at a precision chosen from its denominator. This
+  discharges the exactness premise of the [residual estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicNativeResidual.lean).
+  The [product estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicComputedProduct.lean)
+  computes the coefficient, value and quotient bounds and gives a
+  clock for error at most `2⁻ᵗ` at a unit label. We still need the
+  connection to the actual basis and the trace data of the generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
