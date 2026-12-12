@@ -4545,6 +4545,31 @@ instances would leave this quantifier open.
 | [`Path.traverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionTraverse.lean) | The first determinant margin opens the real path. Joint induction propagates the observation and the margins to the terminal test. |
 | [`rh_of_integer_ranges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIntegerEndpoint.lean) | The two fixed-grid estimates imply the closed ordinary RH judgment. |
 
+### Remaining work for ordinary RH
+
+The two instances have the same form. A uniform derivation with the appropriate
+cutoff as a parameter could serve both. The estimates compare the near and far
+smoothed prime remainders, with opposite signs collected in
+[`T` and `W`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean).
+A direct proof of the scalar inequalities would settle this milestone.
+The table describes the determinant approach to obtaining them.
+
+| What remains to be proved | Progress on that step |
+|---|---|
+| Build the finite translation matrices, the projections at both level primes, and the retained rows. Verify their dimensions, action laws, orthogonality and compatibility. | [The action on the retained rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadInducedAction.lean) can be computed from these data. |
+| Bound the full Gram error, the loss at both primes and the average squared correlations. This requires actual character estimates, bounds on the error terms, and finite orbit and stabilizer counts. | [The level residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidualEstimate.lean) follows from an energy bound before projection and identities for the selected rows. [The correlation bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLinkReduction.lean) follows from the geometric and numerical tests at a maximizing stabilizer. These hypotheses remain open. |
+| Represent the selected rank by polynomial tables with a common monic polynomial. Prove invertibility and the required bounds at the complex embeddings. | [The joint determinant test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossColumns.lean) uses strict bounds on polynomial remainders and the same determinant at every prime. The construction must provide the polynomial data. |
+| Verify the signed valuation bounds on that determinant, including the cost of changes of basis at exceptional primes. | [At power one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedSupport.lean), a proof that the denominator divides a power of the factorial of the prime cutoff, reduces the local checks to the source range. |
+| Fit the estimates at the complex embeddings and at the finite primes into one numerical inequality for the chosen rank. Produce the two guarded proofs. | [The common precision calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarChosenGain.lean) bounds the change of mesh by a third of an error unit and supplies a signed gain bound under the source and gain hypotheses. The determinant costs still have to fit this bound. |
+
+The main compatibility issue is that the determinant used to bound the
+complex absolute values must also receive the prime divisibility estimates.
+Separate examples with the same dimensions do not suffice. The
+[determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
+discusses how to obtain a finite algebraic description from the original proof.
+The reference proof over complex numbers does not by itself supply the uniform
+iPRA derivations.
+
 ### The finite matrix comparison
 
 [**`OrdinaryInvolutionBounded.rh_of_columns`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionColumnEndpoint.lean)
