@@ -37,7 +37,8 @@ def axisData (p M a C E c d : PTm n) :=
 ipra_subst axisData [GaussianRationalRiemannRefinement.subst_weight,GaussianCompactRiemannName.subst_sampleData,
   GaussianEvenMomentSymmetricGrid.subst_momentData]
 
-private theorem axis_sum (p M a C E c d : PTm n) :
+/-- The paired cells sum to the original symmetric axis quadrature. -/
+theorem axis_sum (p M a C E c d : PTm n) :
     Γ ⊢[PRAAx] sum axisBody M (axisData p M a C E c d) ≐ symmetricGrid p M a C E zero c d := by
   let w := weight C E M
   let y := sampleData p M a C E (momentData zero c d)
