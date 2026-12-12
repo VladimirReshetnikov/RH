@@ -68,12 +68,11 @@ theorem lift_CN (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢
 /-- The finite original certificate supplies separation on the entire used tail. -/
 theorem tail_lower (f : PR 2) (h x s : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (ha : Γ ⊢[PRAAx] apart f h x) : Γ ⊢[PRAAx]
-    lower (tail f h x s) (R h) := by
-  have ref : Γ ⊢[PRAAx] GaussianGeneralCoefficientNames.apart (liftF f) zero h x :=
-    lower_congr (lift_at f zero (anchor h) x).eqSymm (.eqRefl _) ha
-  have separated := GaussianGeneralCoefficientNames.apart_tail (liftF f) zero zero h (s+anchor h) x
-    (lift_CN f x hf) (le_refl zero) ref (le_add_left (anchor h) s)
-  exact lower_congr (lift_at f zero (s+anchor h) x) (.eqRefl _) separated
+    lower (tail f h x s) (R h) :=
+  lower_congr (lift_at f zero (s+anchor h) x) (.eqRefl _)
+    (GaussianGeneralCoefficientNames.apart_tail (liftF f) zero zero h (s+anchor h) x
+      (lift_CN f x hf) (le_refl zero) (lower_congr (lift_at f zero (anchor h) x).eqSymm (.eqRefl _) ha)
+      (le_add_left (anchor h) s))
 
 theorem lower_cleared (q r : PTm n) (hr : Γ ⊢[PRAAx] le one r)
     (h : Γ ⊢[PRAAx] lower q r) : Γ ⊢[PRAAx]
@@ -94,18 +93,13 @@ theorem lower_norm_positive (q r : PTm n) (hr : Γ ⊢[PRAAx] le one r)
 theorem inverse_bound (q r : PTm n) (hr : Γ ⊢[PRAAx] le one r)
     (h : Γ ⊢[PRAAx] lower q r) : Γ ⊢[PRAAx] bounded (reciprocal q) r one := by
   have hn := lower_norm_positive q r hr h
-  have bound := mul_le_mul_right (normNumerator q) (lower_cleared q r hr h)
-  have norm := (ComplexLogarithmRemainder.normSq_scale (Γ := Γ) (rawDen q) (conjugate (rawGaussian q))).eqTrans
-    (congrMul (.eqRefl _) (GaussianRationalReciprocal.norm_conjugate _))
-  apply (GaussianRationalMetric.bounded_iff _ _ _ _ _ hn (le_refl one)
+  exact (GaussianRationalMetric.bounded_iff _ _ _ _ _ hn (le_refl one)
     (GaussianRationalReciprocal.reciprocal_represents q hn)).iffMpr
-  exact le_congr (by
-    apply deriveNat
-    have e := natEq norm
-    unfold inverseNumerator normNumerator
-    ipra_simps
-    rw [e]
-    ring) (by ipra_ring) bound
+    (le_congr (by
+      have e := natEq ((ComplexLogarithmRemainder.normSq_scale (Γ := Γ) (rawDen q) (conjugate (rawGaussian q))).eqTrans
+        (congrMul (.eqRefl _) (GaussianRationalReciprocal.norm_conjugate _)))
+      apply deriveNat; unfold inverseNumerator normNumerator; ipra_simps; rw [e]; ring)
+      (by ipra_ring) (mul_le_mul_right (normNumerator q) (lower_cleared q r hr h)))
 
 /-- The conjugate/norm numerator identity uses the actual decoded data. -/
 theorem inverse_difference_value (a b : PTm n) : Γ ⊢[PRAAx]
@@ -124,43 +118,38 @@ theorem inverse_difference_value (a b : PTm n) : Γ ⊢[PRAAx]
 theorem inverse_difference (a b : PTm n)
     (ha : Γ ⊢[PRAAx] le one (normNumerator a)) (hb : Γ ⊢[PRAAx] le one (normNumerator b)) : Γ ⊢[PRAAx]
     qsub (reciprocal a) (reciprocal b) ≐ qmul (qmul (reciprocal a) (qsub b a)) (reciprocal b) := by
-  let D := rawDen a*rawDen b
-  let E := (normNumerator a*normNumerator b)*D
+  let D := rawDen a*rawDen b; let E := (normNumerator a*normNumerator b)*D
   have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ (raw_den_positive a) (raw_den_positive b)
   have hn := positive_product (Γ := Γ) _ _ ha hb
-  have he : Γ ⊢[PRAAx] le one E := positive_product _ _ hn hd
   have ia := GaussianRationalReciprocal.reciprocal_represents a ha
   have ib := GaussianRationalReciprocal.reciprocal_represents b hb
-  have iac := represents_rescale (reciprocal a) (inverseNumerator a) (normNumerator a) (normNumerator b) ia
-  have ibc := GaussianRationalSyntheticDivision.rescale_to (reciprocal b) (inverseNumerator b)
-    (normNumerator b) (normNumerator a) (normNumerator a*normNumerator b) ib (mul_comm _ _)
-  have left0 := GaussianRationalMetric.qsub_represents _ _ _ _ _ hn iac ibc
-  have left := represents_rescale _ _ _ D left0
-  have ac := represents_rescale a (rawGaussian a) (rawDen a) (rawDen b) (raw_represents (Γ := Γ) a)
-  have bc := GaussianRationalSyntheticDivision.rescale_to b (rawGaussian b) (rawDen b) (rawDen a) D
-    (raw_represents (Γ := Γ) b) (mul_comm _ _)
-  have ba := GaussianRationalMetric.qsub_represents _ _ _ _ D hd bc ac
-  have middle := qmul_represents _ _ _ _ _ _ ha hd ia ba
-  have right0 := qmul_represents _ _ _ _ _ _ (positive_product _ _ ha hd) hb middle ib
-  have right := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
-    (show Γ ⊢[PRAAx] (normNumerator a*D)*normNumerator b ≐ E by unfold E; ipra_ring) right0
-  apply canonical_unique _ _ _ _ (GaussianRationalMetric.qsub_canonical _ _) (qmul_canonical _ _) he (hrv := right)
-  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  exact inverse_difference_value a b
+  exact canonical_unique _ _ _ _ (GaussianRationalMetric.qsub_canonical _ _) (qmul_canonical _ _)
+    (positive_product _ _ hn hd)
+    (represents_congr (.eqRefl _) (inverse_difference_value a b) (.eqRefl _)
+      (represents_rescale _ _ _ D (GaussianRationalMetric.qsub_represents _ _ _ _ _ hn
+        (represents_rescale (reciprocal a) (inverseNumerator a) (normNumerator a) (normNumerator b) ia)
+        (GaussianRationalSyntheticDivision.rescale_to (reciprocal b) (inverseNumerator b)
+          (normNumerator b) (normNumerator a) (normNumerator a*normNumerator b) ib (mul_comm _ _)))))
+    (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
+      (show Γ ⊢[PRAAx] (normNumerator a*D)*normNumerator b ≐ E by unfold E; ipra_ring)
+      (qmul_represents _ _ _ _ _ _ (positive_product _ _ ha hd) hb
+        (qmul_represents _ _ _ _ _ _ ha hd ia (GaussianRationalMetric.qsub_represents _ _ _ _ D hd
+          (GaussianRationalSyntheticDivision.rescale_to b (rawGaussian b) (rawDen b) (rawDen a) D
+            (raw_represents (Γ := Γ) b) (mul_comm _ _))
+          (represents_rescale a (rawGaussian a) (rawDen a) (rawDen b) (raw_represents (Γ := Γ) a)))) ib))
 
 theorem inverse_distance_two (a b r s A B : PTm n)
     (hr : Γ ⊢[PRAAx] le one r) (hs : Γ ⊢[PRAAx] le one s) (hB : Γ ⊢[PRAAx] le one B)
     (ha : Γ ⊢[PRAAx] lower a r) (hb : Γ ⊢[PRAAx] lower b s)
     (hab : Γ ⊢[PRAAx] distanceBounded a b A B) : Γ ⊢[PRAAx]
-    distanceBounded (reciprocal a) (reciprocal b) (r*s*A) B := by
-  have first : Γ ⊢[PRAAx] bounded (qmul (reciprocal a) (qsub b a)) (r*A) B :=
-    GaussianRationalReciprocal.bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-      (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) hB (inverse_bound a r hr ha)
-        (distance_symmetric _ _ _ _ hB hab))
-  have last := GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hB (le_refl one) first (inverse_bound b s hs hb)
-  exact GaussianRationalReciprocal.bound_congr
+    distanceBounded (reciprocal a) (reciprocal b) (r*s*A) B :=
+  GaussianRationalReciprocal.bound_congr
     (inverse_difference a b (lower_norm_positive a r hr ha) (lower_norm_positive b s hs hb)).eqSymm
-    (by ipra_ring) (by ipra_ring) last
+    (by ipra_ring) (by ipra_ring)
+    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hB (le_refl one)
+      (GaussianRationalReciprocal.bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
+        (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) hB (inverse_bound a r hr ha)
+          (distance_symmetric _ _ _ _ hB hab))) (inverse_bound b s hs hb))
 
 /-- A fractional separation disk gives a genuine inverse Lipschitz law. -/
 theorem inverse_distance (a b r A B : PTm n) (hr : Γ ⊢[PRAAx] le one r) (hB : Γ ⊢[PRAAx] le one B)
@@ -190,21 +179,17 @@ theorem raw_at (f : PR 2) (h x s : PTm n) : Γ ⊢[PRAAx]
   simpa [rawF, rawData] using
     (toPR_pair_eq (Γ := Γ) (raw f (var 1) (var 2) (var 0)) s h x)
 
+private theorem unit_mono (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (unit a) (unit b) :=
+  GaussianBalancedRadiusArithmetic.unit_monotone a b h
+
 theorem tail_coherence (f : PR 2) (h x s t : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
-    distanceBounded (tail f h x s) (tail f h x t) (unit s+unit t) (unit s*unit t) := by
-  have hs : Γ ⊢[PRAAx] le (unit s) (unit (s+anchor h)) :=
-    GaussianBalancedRadiusArithmetic.unit_monotone s (s+anchor h) (le_add_right s (anchor h))
-  have ht : Γ ⊢[PRAAx] le (unit t) (unit (t+anchor h)) :=
-    GaussianBalancedRadiusArithmetic.unit_monotone t (t+anchor h) (le_add_right t (anchor h))
-  have comparison : Γ ⊢[PRAAx]
-      le ((unit (s+anchor h)+unit (t+anchor h))*(unit s*unit t))
-        ((unit s+unit t)*(unit (s+anchor h)*unit (t+anchor h))) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add₂ (mul_le_mul_right (unit s*unit (s+anchor h)) ht)
-        (mul_le_mul_right (unit t*unit (t+anchor h)) hs))
-  exact distance_radius_mono _ _ _ _ _ _
+    distanceBounded (tail f h x s) (tail f h x t) (unit s+unit t) (unit s*unit t) :=
+  distance_radius_mono _ _ _ _ _ _
     (positive_product _ _ (unit_positive _) (unit_positive _))
-    (positive_product _ _ (unit_positive s) (unit_positive t)) comparison
+    (positive_product _ _ (unit_positive s) (unit_positive t))
+    (le_congr (by ipra_ring) (by ipra_ring)
+      (add_le_add₂ (mul_le_mul_right (unit s*unit (s+anchor h)) (unit_mono t (t+anchor h) (le_add_right t (anchor h))))
+        (mul_le_mul_right (unit t*unit (t+anchor h)) (unit_mono s (s+anchor h) (le_add_right s (anchor h))))))
     (GaussianNameEquivalence.point_at f x (s+anchor h) (t+anchor h) hf)
 
 theorem raw_regular_at (f : PR 2) (h x s t : PTm n)
@@ -242,15 +227,12 @@ theorem name_sample_error (f : PR 2) (h x k : PTm n)
     (GaussianNameRingLaws.normalized_to_sample (rawF f) (modulus h) (rawData h x) k (raw_regular f h x hf ha))
 
 theorem tail_sample_distance (f : PR 2) (h x s : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
-    distanceBounded (ap2 f s x) (tail f h x s) two (unit s) := by
-  have monotone : Γ ⊢[PRAAx] le (unit s) (unit (s+anchor h)) :=
-    GaussianBalancedRadiusArithmetic.unit_monotone s (s+anchor h) (le_add_right s (anchor h))
-  have comparison : Γ ⊢[PRAAx]
-      le ((unit s+unit (s+anchor h))*unit s) (two*(unit s*unit (s+anchor h))) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add₂ (mul_le_mul_right (unit s) monotone) (le_refl (unit s*unit (s+anchor h))))
-  exact distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (unit_positive s) (unit_positive _)) (unit_positive s) comparison
+    distanceBounded (ap2 f s x) (tail f h x s) two (unit s) :=
+  distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ (unit_positive s) (unit_positive _)) (unit_positive s)
+    (le_congr (by ipra_ring) (by ipra_ring)
+      (add_le_add₂ (mul_le_mul_right (unit s) (unit_mono s (s+anchor h) (le_add_right s (anchor h))))
+        (le_refl (unit s*unit (s+anchor h)))))
     (GaussianNameEquivalence.point_at f x s (s+anchor h) hf)
 
 theorem raw_bound (f : PR 2) (h x s : PTm n)
@@ -274,18 +256,18 @@ theorem product_one_at (f : PR 2) (h x k : PTm n)
         (GaussianNameArithmetic.multiplyData f (nameF f) x (nameData h x)))
       (ap2 GaussianNameRingLaws.oneF k x) (productBudget f h x) (unit k) := by
   have hinv := name_fast f h x hf ha
-  have outer := GaussianNameRingLaws.multiply_sample_error f (nameF f) x (nameData h x) k hf hinv
-  have inner := GaussianNameRingLaws.product_right_error _ _ _ _ _ _ _ (unit_positive k)
-    (name_sample_error f h x k hf ha)
-    (GaussianNameBounds.sample_bound (nameF f) (nameData h x) k hinv) (GaussianNameBounds.sample_bound f x k hf)
-  have first := GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (unit_positive k) outer inner
-  have shifted := GaussianNameRingLaws.product_left_error _ _ _ _ _ _ _ (unit_positive k)
-    (tail_sample_distance f h x k hf) (raw_bound f h x k hf ha)
-    (GaussianNameBounds.sample_bound f x (k+anchor h) hf)
-  have last := distance_congr (.eqRefl _)
-    ((tail_inverse_identity f h x k hf ha).eqTrans (GaussianNameRingLaws.one_at k x).eqSymm)
-    (.eqRefl _) (.eqRefl _) shifted
-  exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (unit_positive k) first last
+  exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (unit_positive k)
+    (GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (unit_positive k)
+      (GaussianNameRingLaws.multiply_sample_error f (nameF f) x (nameData h x) k hf hinv)
+      (GaussianNameRingLaws.product_right_error _ _ _ _ _ _ _ (unit_positive k)
+        (name_sample_error f h x k hf ha)
+        (GaussianNameBounds.sample_bound (nameF f) (nameData h x) k hinv) (GaussianNameBounds.sample_bound f x k hf)))
+    (distance_congr (.eqRefl _)
+      ((tail_inverse_identity f h x k hf ha).eqTrans (GaussianNameRingLaws.one_at k x).eqSymm)
+      (.eqRefl _) (.eqRefl _)
+      (GaussianNameRingLaws.product_left_error _ _ _ _ _ _ _ (unit_positive k)
+        (tail_sample_distance f h x k hf) (raw_bound f h x k hf ha)
+        (GaussianNameBounds.sample_bound f x (k+anchor h) hf)))
 
 theorem product_one (f : PR 2) (h x : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (ha : Γ ⊢[PRAAx] apart f h x) : Γ ⊢[PRAAx]
@@ -308,19 +290,12 @@ theorem product_one_left (f : PR 2) (h x : PTm n)
 
 theorem tails_cross (f g : PR 2) (h h' x y k : PTm n)
     (he : Γ ⊢[PRAAx] GaussianNameEquivalence.crossEquivalent f g x y) : Γ ⊢[PRAAx]
-    distanceBounded (tail f h x k) (tail g h' y k) two (unit k) := by
-  have hp : Γ ⊢[PRAAx] le (unit k) (unit (k+anchor h)) :=
-    GaussianBalancedRadiusArithmetic.unit_monotone k (k+anchor h) (le_add_right k (anchor h))
-  have hq : Γ ⊢[PRAAx] le (unit k) (unit (k+anchor h')) :=
-    GaussianBalancedRadiusArithmetic.unit_monotone k (k+anchor h') (le_add_right k (anchor h'))
-  have comparison : Γ ⊢[PRAAx]
-      le ((unit (k+anchor h)+unit (k+anchor h'))*unit k)
-        (two*(unit (k+anchor h)*unit (k+anchor h'))) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add₂ (mul_le_mul_right (unit (k+anchor h)) hq)
-        (mul_le_mul_right (unit (k+anchor h')) hp))
-  exact distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (unit_positive _) (unit_positive _)) (unit_positive k) comparison
+    distanceBounded (tail f h x k) (tail g h' y k) two (unit k) :=
+  distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ (unit_positive _) (unit_positive _)) (unit_positive k)
+    (le_congr (by ipra_ring) (by ipra_ring)
+      (add_le_add₂ (mul_le_mul_right (unit (k+anchor h)) (unit_mono k (k+anchor h') (le_add_right k (anchor h'))))
+        (mul_le_mul_right (unit (k+anchor h')) (unit_mono k (k+anchor h) (le_add_right k (anchor h))))))
     (GaussianNameEquivalence.cross_at f g x y (k+anchor h) (k+anchor h') he)
 
 theorem raw_equivalent_at (f g : PR 2) (h h' x y k : PTm n)

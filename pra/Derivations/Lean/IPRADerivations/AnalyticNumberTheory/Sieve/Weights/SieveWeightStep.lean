@@ -50,8 +50,7 @@ abbrev hv (r P : PTm n) : PTm n := inst2 YP r P + inst2 YN r P
 /-- The summand of `W_D`: `[r ≥ 1] [D ∣ r] |Y_r|`. -/
 theorem Ab_h (r D P : PTm n) :
     Γ ⊢[PRAAx] inst2 (Ab habs) r (pairT D P) ≐ (sg r * eqb (rem r D) zero) * hv r P := by
-  have h := Ab_at (Γ := Γ) habs r D P
-  rwa [inst2_addBody] at h
+  simpa only [inst2_addBody] using Ab_at (Γ := Γ) habs r D P
 
 /-! ## Certificates over opaque terms -/
 
@@ -59,8 +58,7 @@ alias zero_le_of := Common.le_of_eq_zero
 
 theorem core_alg {p pm hr hk : PTm n} (xp : Γ ⊢[PRAAx] p ≐ one + pm) (S : Γ ⊢[PRAAx] le (pm * hr) hk) :
     Γ ⊢[PRAAx] le (p * ((one * one) * hr)) (one * ((one * one) * hr) + one * (one * ((one * one) * hk))) := by
-  have x := natEq xp
-  ipra_le sl S with 𝔞 hr * x
+  ipra_le sl S with 𝔞 hr * natEq xp
 
 /-- The summand inequality when every indicator is `1`. -/
 theorem good_alg {p pm sr eDp hr ep eD cp sk eDk hk : PTm n} (h1 : Γ ⊢[PRAAx] ep ≐ one)
@@ -74,8 +72,7 @@ theorem good_alg {p pm sr eDp hr ep eD cp sk eDk hk : PTm n} (h1 : Γ ⊢[PRAAx]
 
 theorem chain {L F M G R H T : PTm n} (e1 : Γ ⊢[PRAAx] L ≐ F) (l2 : Γ ⊢[PRAAx] le F M)
     (e3 : Γ ⊢[PRAAx] M ≐ G + R) (l4 : Γ ⊢[PRAAx] le R H) (e5 : Γ ⊢[PRAAx] G + H ≐ T) : Γ ⊢[PRAAx] le L T := by
-  have x1 := natEq e1; have x3 := natEq e3; have x5 := natEq e5
-  ipra_le sl l2 + sl l4 with -x5 - x3 - x1
+  ipra_le sl l2 + sl l4 with -natEq e5 - natEq e3 - natEq e1
 
 theorem split_alg {e ne T : PTm n} (h : Γ ⊢[PRAAx] ne + e ≐ one) : Γ ⊢[PRAAx] e * T + ne * T ≐ T := by
   ipra_lc 𝔞 T * natEq h
@@ -91,48 +88,34 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
         eqb (rem r p) zero * (monus one (eqb (rem (quo r p) p) zero) *
           ((sg (quo r p) * eqb (rem (quo r p) D) zero) * hv (quo r p) P))) := by
   have hp2 := prime_two hp
-  have hp1 := p_pos hp2
-  have hDp : Γ ⊢[PRAAx] D * p ≐ succ (pred (D * p)) := Combinatorics.LegendreDigits.pos_mul' hD hp1
-  have hrz : Γ ⊢[PRAAx] le r (sndT (sndT P)) := Order.le_of_lt_succ hr
-  refine .orE (zero_or_succ r) ?_ ?_
-  · have s0 : ((r ≐ zero) :: Γ) ⊢[PRAAx] sg r ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact zero_le_of (mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _))
-  · refine .orE (eq_or_ne (rem r (D * p)) zero) ?_ ?_
-    · let C : List (Fm PTm n) := (rem r (D * p) ≐ zero) :: (r ≐ succ (pred r)) :: Γ
-      have hr1 : C ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp1
-      have hdv : C ⊢[PRAAx] rem r (D * p) ≐ zero := Prf.hyp0
-      have hp1' : C ⊢[PRAAx] p ≐ succ (pred p) := hp1.wk.wk
-      have hD' : C ⊢[PRAAx] D ≐ succ (pred D) := hD.wk.wk
-      have splitPD := Prf.andE₂ (Division.div_mod_mul hp1' hD' (x := r))
-      have splitDP := Prf.andE₂ (Division.div_mod_mul hD' hp1' (x := r))
-      have combined := splitPD.eqSymm.eqTrans ((congrAp2 remF (.eqRefl _) (mul_comm _ _)).eqTrans hdv)
-      have hrp := Common.add_eq_zero_right combined
-      have hrD := Common.add_eq_zero_right (splitDP.eqSymm.eqTrans hdv)
-      have hKD := Common.mul_cancel_eq hp1'
-        ((Common.add_eq_zero_left combined).eqTrans (mul_zero _).eqSymm)
-      have decomposed := eq_of_dvd' hp1' hrp
-      have eRK := decomposed.eqTrans (mul_comm _ _)
-      have hKpos := DiophantineNumberTheory.Coprime.pos_of_eq_mul hr1 decomposed
-      have hz' : C ⊢[PRAAx] le (quo r p * p) (sndT (sndT P)) := le_congr eRK (.eqRefl _) hrz.wk.wk
-      have ehv : C ⊢[PRAAx] hv r P ≐ hv (quo r p * p) P :=
-        congrAdd (congrInst2 YP eRK (.eqRefl _)) (congrInst2 YN eRK (.eqRefl _))
-      refine .orE (eq_or_ne (rem (quo r p) p) zero) ?_ ?_
-      · have kl := Y_kill (Γ := (rem (quo r p) p ≐ zero) :: C) P hp.wk.wk.wk hKpos.wk Prf.hyp0
-        have hz0 : ((rem (quo r p) p ≐ zero) :: C) ⊢[PRAAx] hv r P ≐ zero :=
-          ehv.wk.eqTrans ((congrAdd (Prf.andE₁ kl) (Prf.andE₂ kl)).eqTrans (add_zero _))
-        exact zero_le_of (mul_eq_zero_of_right (mul_eq_zero_of_right hz0))
-      · let E : List (Fm PTm n) := neg (rem (quo r p) p ≐ zero) :: C
-        have hne : E ⊢[PRAAx] neg (rem (quo r p) p ≐ zero) := Prf.hyp0
-        have cp1 := Common.eqb_compl_one_of_ne hne
-        have xp : E ⊢[PRAAx] p ≐ one + monus p one := eq_add_of_le (le_trans (le_succ_self _) hp2.wk.wk.wk)
-        have S0 := abs_step (Γ := E) hq.wk.wk.wk hp.wk.wk.wk hKpos.wk hne hz'.wk
-        have S : E ⊢[PRAAx] le (monus p one * hv r P) (hv (quo r p) P) :=
-          le_congr (congrMul (.eqRefl _) ehv.wk.eqSymm) (.eqRefl _) S0
-        exact good_alg (eqb_of_eq hrp.wk) (sg_pos hr1.wk) (eqb_of_eq hrD.wk) cp1 (sg_pos hKpos.wk)
-          (eqb_of_eq hKD.wk) (eqb_of_eq hdv.wk) xp S
-    · have e0 : (neg (rem r (D * p) ≐ zero) :: (r ≐ succ (pred r)) :: Γ) ⊢[PRAAx]
-          eqb (rem r (D * p)) zero ≐ zero := eqb_of_ne Prf.hyp0
-      exact zero_le_of (mul_eq_zero_of_right (zero_mul_l (mul_eq_zero_of_right e0) _))
+  refine .orE (zero_or_succ r)
+    (zero_le_of (mul_eq_zero_of_right (zero_mul_l (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _) _)))
+    (.orE (eq_or_ne (rem r (D * p)) zero) ?_
+      (zero_le_of (mul_eq_zero_of_right (zero_mul_l (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)) _))))
+  let C : List (Fm PTm n) := (rem r (D * p) ≐ zero) :: (r ≐ succ (pred r)) :: Γ
+  have hr1 : C ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp1
+  have hdv : C ⊢[PRAAx] rem r (D * p) ≐ zero := Prf.hyp0
+  have hp1' : C ⊢[PRAAx] p ≐ succ (pred p) := (p_pos hp2).wk.wk
+  have hD' : C ⊢[PRAAx] D ≐ succ (pred D) := hD.wk.wk
+  have combined := (Division.div_mod_mul hp1' hD' (x := r)).andE₂.eqSymm.eqTrans
+    ((congrAp2 remF (.eqRefl _) (mul_comm _ _)).eqTrans hdv)
+  have hrp := Common.add_eq_zero_right combined
+  have decomposed := eq_of_dvd' hp1' hrp; have eRK := decomposed.eqTrans (mul_comm _ _)
+  have hKpos := DiophantineNumberTheory.Coprime.pos_of_eq_mul hr1 decomposed
+  have ehv : C ⊢[PRAAx] hv r P ≐ hv (quo r p * p) P :=
+    congrAdd (congrInst2 YP eRK (.eqRefl _)) (congrInst2 YN eRK (.eqRefl _))
+  refine .orE (eq_or_ne (rem (quo r p) p) zero) ?_ ?_
+  · have kl := Y_kill (Γ := (rem (quo r p) p ≐ zero) :: C) P hp.wk.wk.wk hKpos.wk Prf.hyp0
+    exact zero_le_of (mul_eq_zero_of_right (mul_eq_zero_of_right
+      (ehv.wk.eqTrans ((congrAdd kl.andE₁ kl.andE₂).eqTrans (add_zero _)))))
+  · exact good_alg (eqb_of_eq hrp.wk) (sg_pos hr1.wk)
+      (eqb_of_eq (Common.add_eq_zero_right ((Division.div_mod_mul hD' hp1' (x := r)).andE₂.eqSymm.eqTrans hdv)).wk)
+      (Common.eqb_compl_one_of_ne Prf.hyp0) (sg_pos hKpos.wk)
+      (eqb_of_eq (Common.mul_cancel_eq hp1' ((Common.add_eq_zero_left combined).eqTrans (mul_zero _).eqSymm)).wk)
+      (eqb_of_eq hdv.wk) (eq_add_of_le (le_trans (le_succ_self _) hp2.wk.wk.wk))
+      (le_congr (congrMul (.eqRefl _) ehv.wk.eqSymm) (.eqRefl _)
+        (abs_step hq.wk.wk.wk hp.wk.wk.wk hKpos.wk Prf.hyp0
+          (le_congr eRK (.eqRefl _) (Order.le_of_lt_succ hr).wk.wk).wk))
 
 /-! ## The bodies -/
 
@@ -196,30 +179,17 @@ theorem prime_step {p D P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ
     (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) :
     Γ ⊢[PRAAx] le (p * ap2 (sumF (Ab habs)) (succ (sndT (sndT P))) (pairT (D * p) P))
       (ap2 (sumF (Ab habs)) (succ (sndT (sndT P))) (pairT D P)) := by
-  have hp1 := p_pos (prime_two hp)
-  have hq' : (Γ.map Fm.shift) ⊢[PRAAx] le one (fstT (Syn.shift P)) := by
-    simpa [Fm.shift, Syn.shift] using hq.shift
-  have hp' : (Γ.map Fm.shift) ⊢[PRAAx] prime (Syn.shift p) := by simpa [Fm.shift, Syn.shift] using hp.shift
-  have hD' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift D ≐ succ (pred (Syn.shift D)) := by
-    simpa [Fm.shift, Syn.shift] using hD.shift
-  have sN : Syn.shift (succ (sndT (sndT P))) = succ (sndT (sndT (Syn.shift P))) := by simp [Syn.shift]
-  have e1 := (sum_const_mul (Γ := Γ) (Ab habs) (succ (sndT (sndT P))) p (pairT (D * p) P)).eqSymm
-  have l2 : Γ ⊢[PRAAx] le (ap2 (sumF (cmB (Ab habs))) (succ (sndT (sndT P))) (pairT p (pairT (D * p) P)))
-      (ap2 (sumF (mixB g1B (riB hB))) (succ (sndT (sndT P)))
-        (pairT (pairT p (pairT D P)) (pairT p (pairT p (pairT D P))))) := by
-    refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT, shift_mul']
-    rw [sN]
-    exact pt_le hq'.wk hp'.wk hD'.wk Prf.hyp0
-  have e3 := sum_mix (Γ := Γ) g1B (riB hB) (succ (sndT (sndT P))) (pairT p (pairT D P))
-    (pairT p (pairT p (pairT D P)))
-  have l4 := reindex_le (Γ := Γ) hB (x := pairT p (pairT D P)) (succ (sndT (sndT P))) hp1
-  have e5 : Γ ⊢[PRAAx] ap2 (sumF g1B) (succ (sndT (sndT P))) (pairT p (pairT D P)) +
-      ap2 (sumF hB) (succ (sndT (sndT P))) (pairT p (pairT D P)) ≐
-      ap2 (sumF (Ab habs)) (succ (sndT (sndT P))) (pairT D P) := by
-    refine (sum_add g1B hB _ _).eqSymm.eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-    simp only [shift_pairT]
-    exact split_pt _ _ _ _
-  exact chain e1 l2 e3 l4 e5
+  let N := succ (sndT (sndT P)); let x := pairT p (pairT D P)
+  refine chain (sum_const_mul (Γ := Γ) (Ab habs) N p (pairT (D * p) P)).eqSymm
+    (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
+    (sum_mix (Γ := Γ) g1B (riB hB) N x (pairT p x))
+    (reindex_le (Γ := Γ) hB (x := x) N (p_pos (prime_two hp)))
+    ((sum_add g1B hB _ _).eqSymm.eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI (by
+      simp only [x, shift_pairT]; exact split_pt _ _ _ _)))))
+  simp only [N, x, shift_pairT, shift_mul', show Syn.shift (succ (sndT (sndT P))) = succ (sndT (sndT (Syn.shift P))) by
+    simp [Syn.shift]]
+  exact pt_le (by simpa [Fm.shift, Syn.shift] using hq.shift.wk)
+    (by simpa [Fm.shift, Syn.shift] using hp.shift.wk)
+    (by simpa [Fm.shift, Syn.shift] using hD.shift.wk) Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightStep
