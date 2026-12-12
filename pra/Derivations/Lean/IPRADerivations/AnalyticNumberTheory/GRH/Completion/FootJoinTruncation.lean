@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FootJoinAgreement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FootJoinBuffer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalAgreementTurn
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBufferEquality
 
@@ -12,6 +13,8 @@ quadrature (the Taylor polynomial of degree `d` of `ζ ↦ Σ_i w_i·e^{ζ·a_i}
 `FinitePolePilotDisk.innerAgreement F C p` is `|F(u/8) − C(u/8)| ≤ 2^-p` for `|u| ≤ 1`.
 
 ## Results (arbitrary programs and terms, arbitrary context)
+
+The table identities are in `FootJoinBuffer`. The tail estimates below use them on the inner disk.
 
 * `buffer_entry`: the entry `i ≤ d` of `buffer w a d N x` is the moment of the exponent `d ∸ i`;
   `buffer_entries_canonical`: the entries are canonical
@@ -40,19 +43,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FootJoinTruncation
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
-open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (subst_radiusPoint)
-open GaussianRationalFiniteSum (sum_canonical)
-open GaussianRationalFubini (column)
-open GaussianRationalHorner (canonical_congr)
 open GaussianRationalMetric (subst_bounded)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
-open PrimeRemainderLaplaceCoefficientBuffer (data subst_data coefficientBody buffer subst_buffer
-  buffer_length)
-open PrimeRemainderLaplaceCoefficientBufferEquality (body_at)
+open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open AnchorGermTruncation (truncatedTable subst_truncatedTable truncationClose
@@ -61,37 +55,6 @@ open VerticalAgreementTurn (inner_point_unit)
 open FootJoinAgreement (inner_symm inner_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-! ### The entries of the buffer -/
-
-/-- The entry `i ≤ d` of the buffer is the moment of the exponent `d ∸ i`. -/
-theorem buffer_entry (w a : PTm 2) (d N x i : PTm n) (hi : Γ ⊢[PRAAx] le i d) :
-    Γ ⊢[PRAAx] entry (buffer w a d N x) i ≐ column (matrix w a) (monus d i) N x :=
-  (sequence_decode (coefficientBody w a) (x := data d N x) (Common.lt_succ_of_le hi)).eqTrans
-    (body_at w a d N x i)
-
-/-- The entries of the buffer are canonical. -/
-theorem buffer_entries_canonical (w a : PTm 2) (d N x : PTm n) :
-    Γ ⊢[PRAAx] GaussianRationalSyntheticDivision.canonicalCoefficients (buffer w a d N x) := by
-  unfold GaussianRationalSyntheticDivision.canonicalCoefficients; ipra_enter [hi] using [subst_buffer, subst_length]
-  exact canonical_congr (buffer_entry w a _ _ _ (var 0)
-    (Order.le_of_lt_succ (lt_congr (.eqRefl _) (buffer_length w a _ _ _) hi))) (sum_canonical _ _ _)
-
-/-! ### The polynomial of a lower degree is the truncation -/
-
-/-- **The quadrature polynomial of the degree `K ≤ d` is the truncation of the polynomial of the
-degree `d`**, as a coefficient list. -/
-theorem truncated_buffer (w a : PTm 2) (d K N x : PTm n) (hK : Γ ⊢[PRAAx] le K d) :
-    Γ ⊢[PRAAx] truncatedTable (buffer w a d N x) d K ≐ buffer w a K N x := by
-  show Γ ⊢[PRAAx] sequence GaussianPolynomialLowPrefix.body (succ K)
-      (GaussianPolynomialLowPrefix.data (buffer w a d N x) d K) ≐
-    sequence (coefficientBody w a) (succ K) (data K N x)
-  refine sequence_equal _ _ _ _ _ ?_; unfold agree
-  ipra_enter [_hi] with [hK] using [GaussianPolynomialLowPrefix.subst_data, subst_data, subst_buffer]
-  refine (GaussianPolynomialLowPrefix.body_at _ _ _ (var 0)).eqTrans
-    ((buffer_entry w a _ _ _ _ (Common.monus_le_self _ _)).eqTrans (.eqTrans ?_ (body_at w a _ _ _ (var 0)).eqSymm))
-  ipra_congr (column (matrix w a) (var 0) (var 1) (var 2) : PTm 3)
-    with [GaussianRationalMonicReconstruction.complement _ _ (le_trans (Common.monus_le_self _ (var 0)) hK), .eqRefl _, .eqRefl _]
 
 /-! ### The tail on the inner disk -/
 
@@ -114,8 +77,6 @@ theorem buffer_degree_down (w a : PTm 2) (d K N x A B R e : PTm n)
     (truncation_inner _ d K e (truncation_close_unit _ d K A B R e (buffer_length w a d N x)
       (buffer_entries_canonical w a d N x) hK hB hR wide guard)))
 
-#print axioms buffer_entries_canonical
-#print axioms truncated_buffer
 #print axioms truncation_inner
 #print axioms buffer_degree_down
 
