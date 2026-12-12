@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNegativeEntry
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawWeightPowerError
+import IPRADerivations.Core.OrderTactics
 
 /-! Read actual variable-base powers at the original clipped prime
 entry by comparison with the exact reciprocal-power sample. -/
@@ -23,7 +24,8 @@ open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
 open ComplexLogarithmRemainder (scale oneCode eval_re_code eval_im_code)
 open ComplexQuarticVariation (weight)
 open RawWeightPowerError (weight_power_error)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents positive_product qmul qmul_canonical represents_congr)
+open GaussianRationalHorner
+  (canonical_unique ofGaussian_canonical ofGaussian_represents qmul qmul_canonical represents_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (power_composition power_product)
 open GaussianRationalPowerDifference (bounded_power_integer unit_disk_power_difference)
@@ -43,8 +45,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem radius_unit (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] bounded (radiusPoint U V) one one :=
-  bounded_radius_mono _ _ _ _ _ hV (le_refl one)
-    (le_congr (Common.mul_one_right U).eqSymm (one_mul V).eqSymm huv) (radius_bounded U V hV)
+  bounded_radius_mono _ _ _ _ _ hV (le_refl one) (by ipra_le! with [huv]) (radius_bounded U V hV)
 
 /-- At the original first occupied row, the coarse geometric cutoff
 recovers the reciprocal of its integer prime-power argument. -/
@@ -65,8 +66,8 @@ theorem coarse_crossing_against_inverse (grid : Grid) (horizon p : PTm 1) (x : P
   let T := radiusPoint t one
   let H := radiusPoint one t
   let J := power w (A*j)
-  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_succ S
-  have hV : Γ ⊢[PRAAx] le one V := pw_one_le (pw_one_le hB A) j
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos using [B]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos [hB] using [V]
   have hH : Γ ⊢[PRAAx] bounded H one one := radius_unit one t ht ht
   have read : Γ ⊢[PRAAx] J ≐ radiusPoint U V :=
     (radius_power S B (A*j) hB).eqTrans (radius_congr (pw_pow S A j).eqSymm (pw_pow B A j).eqSymm)
@@ -112,16 +113,14 @@ theorem powered_entry_against_reciprocal (grid : Grid) (horizon p : PTm 1) (x Q 
   let T := radiusPoint one t
   let B := succ S
   let D := S*B
-  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_succ S
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hS hB
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos using [B]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hS, hB] using [D]
   have hz := radius_unit U V hV huv
   have hw := radius_unit S B hB (le_succ_self S)
   have hT := radius_unit one t ht ht
-  have hPow (u k : PTm n) (hu : Γ ⊢[PRAAx] bounded u one one) :
-      Γ ⊢[PRAAx] bounded (power u k) one one := by
-    have e : Γ ⊢[PRAAx] pw one k ≐ one := LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base k
-    exact GaussianRationalReciprocal.bound_congr (.eqRefl _) e (.eqRefl _)
-      (bounded_power_integer u one k hu)
+  have hPow (u k : PTm n) (hu : Γ ⊢[PRAAx] bounded u one one) : Γ ⊢[PRAAx] bounded (power u k) one one :=
+    GaussianRationalReciprocal.bound_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base k)
+      (.eqRefl _) (bounded_power_integer u one k hu)
   have proxy := powered_node_against_coarse_power S Q m U V E hS hQ hV huv near
   have first := unit_disk_power_difference (power z Q) (power w m) C D (A*j) hD
     (hPow z Q hz) (hPow w m hw) proxy
@@ -131,9 +130,8 @@ theorem powered_entry_against_reciprocal (grid : Grid) (horizon p : PTm 1) (x Q 
   have y₀ : Γ ⊢[PRAAx] power (power w m) (A*j) ≐ power (power w (A*j)) m :=
     (power_composition w m (A*j)).eqTrans ((congrAp2 powerF (mul_comm _ _) (.eqRefl w)).eqTrans
       (power_composition w (A*j) m).eqSymm)
-  have jBound : Γ ⊢[PRAAx] le j (S*H) := le_trans (le_of_lt active) hH
-  have paid : Γ ⊢[PRAAx] le ((A*j*C)*B) ((A*H*C)*D) :=
-    le_congr (by ipra_ring) (by dsimp only [D]; ipra_ring) (mul_le_mul_left (A*C*B) jBound)
+  have paid : Γ ⊢[PRAAx] le ((A*j*C)*B) ((A*H*C)*D) := by
+    ipra_le! with [active, hH] using [D, B, A, C, R, S, j]
   have fixed := distance_radius_mono _ _ _ _ _ _ hD hB paid
     (distance_congr x₀ y₀ (.eqRefl _) (.eqRefl _) first)
   have recip := coarse_crossing_against_inverse grid horizon p x ha hS ht active
@@ -216,20 +214,18 @@ theorem entry_against_sampled_weight (grid : Grid) (horizon p : PTm 1) (x Q m U 
   let Y := sampledEntry K b m t
   let F := power (radiusPoint one t) m
   let B := pw (unit r) b
-  have hb : Γ ⊢[PRAAx] le one b := positive_product _ _ (pw_one_le ha (num 3)) hQ
-  have hB : Γ ⊢[PRAAx] le one B := pw_one_le (unit_positive r) b
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two hB
+  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos [ha, hQ] using [b]
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [unit_positive r] using [B]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hB] using [D]
   have firstRaw := powered_entry_against_reciprocal grid horizon p x Q m U V E H ha hS ht active hQ hV huv hH near
   have secondRaw := sampled_entry_power K b m t hb ht
   have first : Γ ⊢[PRAAx] distanceBounded (power X b) F one D :=
-    distance_radius_mono _ _ _ _ _ _ (Common.one_le_succ S) hD
-      (le_congr (.eqRefl _) (one_mul _).eqSymm payMesh) firstRaw
-  have second : Γ ⊢[PRAAx] distanceBounded F (power Y b) one D :=
-    distance_symmetric _ _ _ _ hD (distance_radius_mono _ _ _ _ _ _ (unit_positive K) hD
-      (le_congr (.eqRefl _) (one_mul _).eqSymm payRoot) secondRaw)
+    distance_radius_mono _ _ _ _ _ _ (Common.one_le_succ S) hD (by ipra_le! with [payMesh] using [A, C, R, D, S]) firstRaw
+  have second : Γ ⊢[PRAAx] distanceBounded F (power Y b) one D := distance_symmetric _ _ _ _ hD
+    (distance_radius_mono _ _ _ _ _ _ (unit_positive K) hD (by ipra_le! with [payRoot] using [b, A, D, t]) secondRaw)
   have all := distance_triangle_same _ _ _ _ _ _ hD first second
   have hPow : Γ ⊢[PRAAx] distanceBounded (power X b) (power Y b) one B :=
-    distance_radius_mono _ _ _ _ _ _ hD hB (le_of_eq_add (d := zero) (by dsimp only [D,B]; ipra_ring)) all
+    distance_radius_mono _ _ _ _ _ _ hD hB (by ipra_le! using [D, B]) all
   exact inverse_unit_power_distance X Y b (unit r) (GaussianRationalReciprocal.power_canonical _ _)
     (qmul_canonical _ _) (positive_power _ j (radius_nonnegative U V hV))
     (sampled_entry_nonnegative K b m t) hb (unit_positive r) hPow

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeNormalizedMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaMomentDirection
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Retain the cubic factor in the normalized divided step. The
 inverse allowance is fixed after scaling the rate by S/a³, and
@@ -26,7 +28,7 @@ open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianInverseBinomialRows (negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalNaturalScale (natScale)
@@ -73,8 +75,7 @@ private theorem scaled_step_value (u S Q A : PTm n) (hQ : Γ ⊢[PRAAx] le one Q
 private theorem scaled_negative_slope_lower (Z D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] le D (two*Z)) :
     Γ ⊢[PRAAx] lower (qnegative (radiusPoint Z D)) two (two*two) := by
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have h4 := positive_product _ _ h2 h2
+  have h4 : Γ ⊢[PRAAx] le one (two*two : PTm n) := by ipra_pos
   have z := mul_le_mul_left two h
   have square := Common.mul_le_mul z z
   have left : Γ ⊢[PRAAx] (two*D)*(two*D) ≐ two*two*(D*D) := by ipra_ring
@@ -109,26 +110,17 @@ theorem cubic_divided_step_lower (S a Q N l L j T : PTm n)
   let ref := qnegative (radiusPoint (S*Z) (A*F))
   have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
   have hF : Γ ⊢[PRAAx] le one F := factorial_positive L
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hS hQ
-  have hAF := positive_product _ _ hA hF
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have h4 := positive_product _ _ h2 h2
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [hS, hQ] using [B]
+  have hAF : Γ ⊢[PRAAx] le one (A*F) := by ipra_pos [hA, hF]
+  have h4 : Γ ⊢[PRAAx] le one (two*two : PTm n) := by ipra_pos
   have meshPos := GammaEulerConstantName.mesh_positive (Γ := Γ) (GaussianHarmonicLogarithmName.clock l)
   have block := le_trans (mul_le_mul_left (mesh l) (le_add_right (succ S) S)) hL
-  have slopes := harmonic_slope_bounds a S (mesh l) L meshPos block
-  have hS2 : Γ ⊢[PRAAx] le (succ S) (S*two) :=
-    le_congr (succ_eq_add_one S).eqSymm (by ipra_ring) (add_le_add_left S hS)
-  have lowerSlope : Γ ⊢[PRAAx] le (A*F) (two*(S*Z)) :=
-    le_trans slopes.andE₁ (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right Z hS2))
-  have hQB : Γ ⊢[PRAAx] le Q B := le_congr (one_mul Q) (.eqRefl _) (mul_le_mul_right Q hS)
+  ipra_rcases harmonic_slope_bounds a S (mesh l) L meshPos block as ⟨hs1, hs2⟩
+  have lowerSlope : Γ ⊢[PRAAx] le (A*F) (two*(S*Z)) := by ipra_le! with [hs1, hS] using [A, F, Z]
   have hFloor : Γ ⊢[PRAAx] le (E*(two*two)) Q := le_trans (le_add_right _ _) hf
-  have h3 : Γ ⊢[PRAAx] le one (num 3 : PTm n) := Common.one_le_succ two
-  have hBig := positive_product _ _ (positive_product _ _ h3 hA) h4
-  have hSmall : Γ ⊢[PRAAx] le A B := le_trans
-    (le_congr (Common.mul_one_right A) (by unfold E; ipra_ring) (mul_le_mul_left A hBig))
-    (le_trans hFloor hQB)
+  have hSmall : Γ ⊢[PRAAx] le A B := by ipra_le! with [hFloor, hS, hA] using [A, B, E]
   have rate : Γ ⊢[PRAAx] distanceBounded t w E B :=
-    (multiplier_step (S*Z) F B A K hF hB slopes.andE₂ hSmall (cutoff_positive Z _)).andE₂.andE₂
+    (multiplier_step (S*Z) F B A K hF hB hs2 hSmall (cutoff_positive Z _)).andE₂.andE₂
   have readRef : Γ ⊢[PRAAx] qmul r w ≐ ref := by
     let y := radiusPoint (S*Z) F
     have bare : Γ ⊢[PRAAx] qmul y r ≐ radiusPoint (S*Z) (A*F) :=
@@ -138,13 +130,10 @@ theorem cubic_divided_step_lower (S a Q N l L j T : PTm n)
       ipra_congr (qnegative (var 0) : PTm 1) with [bare] using [GaussianRationalMetric.subst_qnegative]
     exact (qmul_commutative r w).eqTrans ((negative_product y r).eqSymm.eqTrans negative)
   have close := distance_mul_left hA hB (radius_bounded one A hA) rate
-  have pay : Γ ⊢[PRAAx] le ((one*E)*(two*two)) (one*(A*B)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (le_trans (le_trans hFloor hQB)
-        (le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B hA)))
+  have pay : Γ ⊢[PRAAx] le ((one*E)*(two*two)) (one*(A*B)) := by ipra_le! with [hFloor, hS, hA] using [A, B, E]
   have near : Γ ⊢[PRAAx] distanceBounded (qmul r t) ref one (two*two) :=
     distance_congr (.eqRefl _) readRef (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hA hB) h4 pay close)
+      (distance_radius_mono _ _ _ _ _ _ (by ipra_pos [hA, hB]) h4 pay close)
   have low := lower_of_distance ref (qmul r t) (two*two) h4
     (scaled_negative_slope_lower (S*Z) (A*F) hAF lowerSlope)
     (distance_symmetric _ _ _ _ h4 near)
@@ -184,9 +173,7 @@ theorem cubic_weight_readback (p m U V S A K r : PTm n)
   let g := radiusPoint X D
   let s := radiusPoint (pw S K) (pw A K)
   let v := power r K
-  have hSK := pw_one_le hS K
-  have hAK := pw_one_le hA K
-  have hD := positive_product _ _ hV hSK
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hV, hS] using [D]
   have column (i : PTm n) : Γ ⊢[PRAAx] qmul f (radiusPoint i one) ≐ radiusPoint (X*i) one :=
     (radius_multiply X one i one (le_refl one) (le_refl one)).eqTrans
       (radius_congr (.eqRefl _) (one_mul one))
@@ -200,9 +187,9 @@ theorem cubic_weight_readback (p m U V S A K r : PTm n)
     (power_product (radiusPoint S A) r K).eqTrans (qmul_congr (radius_power S A K hA) (.eqRefl _))
   let P := pw S K*pw A K
   have mass : Γ ⊢[PRAAx] qmul s g ≐ radiusPoint U V :=
-    (radius_multiply (pw S K) (pw A K) X D hAK hD).eqTrans
+    (radius_multiply (pw S K) (pw A K) X D (pw_one_le hA K) hD).eqTrans
       ((radius_congr (by dsimp [P,X]; ipra_ring) (by dsimp [P,D]; ipra_ring)).eqTrans
-        (radius_rescale U V P hV (positive_product _ _ hSK hAK)))
+        (radius_rescale U V P hV (by ipra_pos [hS, hA] using [P])))
   have arrange : Γ ⊢[PRAAx] qmul w (qmul f d) ≐ qmul (qmul (radiusPoint U V) v) d := by
     have insert : Γ ⊢[PRAAx] qmul w (qmul f d) ≐ qmul (qmul t g) d :=
       (qmul_associative (qmul t b) f d).eqSymm.eqTrans
@@ -231,22 +218,20 @@ theorem moment_directions_of_cubic_step (p m U V S A K u Q c E C H B : PTm n)
   intro r R D X low near value payment
   let t := power (qmul (radiusPoint S A) r) K
   let w := qmul t (radiusPoint one D)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hV (pw_one_le hS K)
-  have hX : Γ ⊢[PRAAx] le one X := positive_product _ _ hU (pw_one_le hA K)
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have h4 := positive_product _ _ h2 h2
-  have hR : Γ ⊢[PRAAx] le one R := pw_one_le h4 K
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hV, hS] using [D]
+  have hX : Γ ⊢[PRAAx] le one X := by ipra_pos [hU, hA] using [X]
+  have h4 : Γ ⊢[PRAAx] le one (two*two : PTm n) := by ipra_pos
+  have hR : Γ ⊢[PRAAx] le one R := by ipra_pos [h4] using [R]
   have floor : Γ ⊢[PRAAx] lower t one R := power_lower _ (two*two) K h4 low
   have scaledFloor : Γ ⊢[PRAAx] lower w one (R*D) :=
     lower_congr (.eqRefl _) (one_mul one) (.eqRefl _)
       (product_lower t (radiusPoint one D) one R one D hR hD floor (reciprocal_radius_lower D hD))
   have close := distance_congr (cubic_weight_readback p m U V S A K r hV hS hA)
     (.eqRefl _) (.eqRefl _) (.eqRefl _) near
-  have both := moment_directions_of_scaled_comparison (X*p) (X*m) w c E Q C H (R*D) (X*B)
-    hQ hH (positive_product _ _ hR hD) scaledFloor close value
-    (le_congr (by ipra_ring) (.eqRefl _) payment)
-  exact .andI (Common.mul_cancel_le hX (le_congr (.eqRefl _) (mul_add X m B).eqSymm both.andE₁))
-    (Common.mul_cancel_le hX (le_congr (.eqRefl _) (mul_add X p B).eqSymm both.andE₂))
+  ipra_rcases moment_directions_of_scaled_comparison (X*p) (X*m) w c E Q C H (R*D) (X*B)
+    hQ hH (by ipra_pos [hR, hD]) scaledFloor close value (by ipra_le! with [payment] using [D, R, X]) as ⟨b1, b2⟩
+  exact .andI (Common.mul_cancel_le hX (le_congr (.eqRefl _) (mul_add X m B).eqSymm b1))
+    (Common.mul_cancel_le hX (le_congr (.eqRefl _) (mul_add X p B).eqSymm b2))
 
 /-- Recover the original moment inequalities at the cubic-strength
 payment, with the original analytic chart and independent fine floor. -/

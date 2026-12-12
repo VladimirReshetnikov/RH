@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDyadicGenerator
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellPlaces
 import IPRADerivations.Foundations.PrimitiveScaling
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Read the dyadic generator and marked places at the original
 (q_1=q_0(3ell_0,2^s)) and (g=1+3ell_0 q_0). -/
@@ -45,10 +47,9 @@ def dyadicModulus (q0 s : PTm n) : PTm n := level (dyadicIndex q0) s
 
 private theorem rem_two_of_not_dvd (x : PTm n) (h : Γ ⊢[PRAAx] neg (dvd two x)) :
     Γ ⊢[PRAAx] rem x two ≐ one := by
-  let r := rem x two
-  have small := (div_mod (Γ := Γ) x one).andE₂
-  refine .orE (zero_or_succ r) (.botE _ (.impE h.wk Prf.hyp0)) ?_
-  exact le_antisymm (Order.le_of_lt_succ small.wk) (Common.one_le_of_pos Prf.hyp0)
+  ipra_rcases zero_or_succ (rem x two) as hz | hs with *
+  · exact .botE _ (h.impE hz)
+  · exact le_antisymm (Order.le_of_lt_succ (div_mod x one).andE₂) (Common.one_le_of_pos hs)
 
 /-- Read the exact dyadic factor and positive odd cofactor from the
 original modulus. -/
@@ -62,8 +63,7 @@ theorem base_dyadic_factor (q0 : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pred 
   have twoLe : Γ ⊢[PRAAx] le two (two : PTm n) := le_refl two
   have four : Γ ⊢[PRAAx] pw two two ≐ (two : PTm n)*two :=
     (pw_succ two one).eqTrans (congrMul (Common.pw_one two) (.eqRefl two))
-  have fourPos : Γ ⊢[PRAAx] pw two two ≐ succ (pred (pw two two)) :=
-    Common.pos_of_one_le (pw_one_le Common.one_le_two two)
+  have fourPos : Γ ⊢[PRAAx] pw two two ≐ succ (pred (pw two two)) := by ipra_pos
   have h : Γ ⊢[PRAAx] le two v := by
     have fact := eq_of_dvd' fourPos (dvd_congr_left four.eqSymm fourDiv)
     exact .orE (lt_or_le v two) (not_val_lt twoLe.wk qPos.wk fact.wk Prf.hyp0) Prf.hyp0
@@ -119,9 +119,9 @@ theorem generator_guards (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pre
   let g := placeGenerator q0 d
   let M := dyadicModulus q0 s
   let Q := q1 q0 d s
-  have bits := base_dyadic_factor q0 qPos fourDiv
-  have odd := coefficient_odd d u bits.andE₂
-  have split : Γ ⊢[PRAAx] q0 ≐ level k zero*u := bits.andE₁
+  ipra_rcases base_dyadic_factor q0 qPos fourDiv as ⟨bits1, odd⟩
+  have odd := coefficient_odd d u odd
+  have split : Γ ⊢[PRAAx] q0 ≐ level k zero*u := bits1
   have multiply := level_multiply (Γ := Γ) k s
   have readQ : Γ ⊢[PRAAx] Q ≐ M*A := by
     dsimp only [Q,q1,M,dyadicModulus,A]
@@ -130,19 +130,13 @@ theorem generator_guards (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pre
   have readG : Γ ⊢[PRAAx] g ≐ generator k A := by
     dsimp only [g,placeGenerator,generator,A]
     ipra_lc 𝔞 (coefficient d) * natEq split
-  have posM : Γ ⊢[PRAAx] M ≐ succ (pred M) := by
-    apply Common.pos_of_one_le
-    exact le_congr (.eqRefl _) (level_power k s).eqSymm
-      (pw_one_le Common.one_le_two (succ (succ (k+s))))
+  have posM : Γ ⊢[PRAAx] M ≐ succ (pred M) := by ipra_pos using [M, dyadicModulus, level]
   have ordRead : Γ ⊢[PRAAx] ord g M ≐ ord (generator k A) M := by
     simpa [inst2,ord,LeanProofs.IPRA.AnalyticNumberTheory.Order.mu] using
       congrInst2 (ord (var 0) (var 1) : PTm 2) readG (.eqRefl M)
   have copM := (gcd_congr' readG (.eqRefl M)).eqTrans (generator_coprime k A s)
   have uPos : Γ ⊢[PRAAx] u ≐ succ (pred u) := cof_eq_succ_pred (le_refl two) qPos
-  have aPos : Γ ⊢[PRAAx] A ≐ succ (pred A) :=
-    Common.pos_of_one_le (Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (Common.one_le_succ two) (pw_one_le (Common.one_le_succ two) d))
-      (Common.one_le_of_pos uPos))
+  have aPos : Γ ⊢[PRAAx] A ≐ succ (pred A) := by ipra_pos [uPos] using [A, coefficient, l0]
   have gOne : Γ ⊢[PRAAx] rem g A ≐ rem one A := by
     have eq : Γ ⊢[PRAAx] g ≐ one+A*level k zero := readG.eqTrans
       (congrAdd (.eqRefl one) (mul_comm _ _))
@@ -150,8 +144,7 @@ theorem generator_guards (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pre
       (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := level k zero) aPos).andE₂
   have copA := (gcd_remainder_left aPos g).eqSymm.eqTrans
     ((gcd_congr' gOne (.eqRefl A)).eqTrans ((gcd_remainder_left aPos one).eqTrans (gcd_one A aPos)))
-  have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) :=
-    Common.pos_of_one_le (le_add_right one (coefficient d*q0))
+  have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) := by ipra_pos using [g, placeGenerator]
   exact .andI (dvd_of_eq' posM readQ) (.andI (ordRead.eqTrans (order_at_level k A s odd))
     (.andI copM ((gcd_congr' (.eqRefl g) readQ).eqTrans (coprime_mul gPos copM copA))))
 
@@ -174,17 +167,9 @@ theorem place_list_count (N H q0 d s : PTm n)
 theorem q1_large (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pred q0))
     (fourDiv : Γ ⊢[PRAAx] dvd (two*two) q0) :
     Γ ⊢[PRAAx] le two (q1 q0 d s) := by
-  have levelPositive : Γ ⊢[PRAAx] le one (coefficient d*pw two s) :=
-    Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (Common.one_le_succ two) (pw_one_le (Common.one_le_succ two) d))
-      (pw_one_le Common.one_le_two s)
-  have h4 : Γ ⊢[PRAAx] le two ((two : PTm n)*two) :=
-    le_congr (Common.mul_one_right two) (.eqRefl _)
-      (Common.mul_le_mul (le_refl two) Common.one_le_two)
-  have fourPos := Common.pos_of_one_le (le_trans Common.one_le_two h4)
-  have q0Large := le_trans h4 (dvd_le' fourPos fourDiv qPos)
-  exact le_congr (Common.mul_one_right two) (.eqRefl _)
-    (Common.mul_le_mul q0Large levelPositive)
+  have h1 : Γ ⊢[PRAAx] le one (coefficient d*pw two s) := by ipra_pos using [coefficient, l0]
+  have q0Large := dvd_le' (by ipra_pos) fourDiv qPos
+  ipra_le! with [h1, q0Large] using [q1, coefficient]
 
 /-- Each actual marked place is a unit in range and has its
 prescribed class modulo the original (q_0). -/
@@ -197,13 +182,11 @@ theorem place_list_member (N H q0 d s r : PTm n)
   let g := placeGenerator q0 d
   let Q := q1 q0 d s
   let e := entry (BehrendShellExponents.exponents N H (radix H d)) r
-  have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) :=
-    Common.pos_of_one_le (le_add_right one (coefficient d*q0))
+  have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) := by ipra_pos using [g, placeGenerator]
   have Qlarge := q1_large q0 d s qPos fourDiv
-  have Qpos : Γ ⊢[PRAAx] Q ≐ succ (pred Q) :=
-    Common.pos_of_one_le (le_trans Common.one_le_two Qlarge)
-  have gCop := (generator_guards q0 d s qPos fourDiv).andE₂.andE₂.andE₂
-  have units := BehrendShellPlaces.representative_unit g e Q gPos Qlarge gCop
+  have Qpos : Γ ⊢[PRAAx] Q ≐ succ (pred Q) := by ipra_pos [Qlarge]
+  ipra_rcases generator_guards q0 d s qPos fourDiv as ⟨_, _, _, gCop⟩
+  ipra_rcases BehrendShellPlaces.representative_unit g e Q gPos Qlarge gCop as ⟨u1, u2⟩
   have read : Γ ⊢[PRAAx] p ≐ representative g e Q :=
     BehrendShellPlaces.place_at N H (radix H d) g Q r hr
   have qDiv : Γ ⊢[PRAAx] dvd q0 Q := dvd_of_eq' qPos (.eqRefl Q)
@@ -212,8 +195,8 @@ theorem place_list_member (N H q0 d s r : PTm n)
   have gClass := (congrAp2 remF gEq (.eqRefl q0)).eqTrans
     (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := coefficient d) qPos).andE₂
   have cl := BehrendShellPlaces.representative_class g e Q q0 Qpos qPos qDiv gClass
-  exact .andI (lt_congr read.eqSymm (.eqRefl Q) units.andE₁)
-    (.andI ((gcd_congr' read (.eqRefl Q)).eqTrans units.andE₂)
+  exact .andI (lt_congr read.eqSymm (.eqRefl Q) u1)
+    (.andI ((gcd_congr' read (.eqRefl Q)).eqTrans u2)
       ((congrAp2 remF (congrAdd read (.eqRefl one)) (.eqRefl q0)).eqTrans cl))
 
 /-- The live marked places are distinct as soon as the original
@@ -226,18 +209,12 @@ theorem place_list_distinct (N H q0 d s r t : PTm n)
     Γ ⊢[PRAAx] neg (entry (placeList N H q0 d s) r ≐ entry (placeList N H q0 d s) t) := by
   let M := dyadicModulus q0 s
   let Q := q1 q0 d s
-  have g := generator_guards q0 d s qPos fourDiv
-  have modPos : Γ ⊢[PRAAx] M ≐ succ (pred M) := by
-    apply Common.pos_of_one_le
-    exact le_congr (.eqRefl _) (level_power (dyadicIndex q0) s).eqSymm
-      (pw_one_le Common.one_le_two (succ (succ (dyadicIndex q0+s))))
-  have Qpos : Γ ⊢[PRAAx] Q ≐ succ (pred Q) :=
-    Common.pos_of_one_le (le_trans Common.one_le_two (q1_large q0 d s qPos fourDiv))
-  have hB : Γ ⊢[PRAAx] le H (radix H d) :=
-    le_congr (one_mul H) (.eqRefl _) (Common.mul_le_mul
-      (Common.one_le_mul _ _ Common.one_le_two (pw_one_le (Common.one_le_succ two) d)) (le_refl H))
+  ipra_rcases generator_guards q0 d s qPos fourDiv as ⟨g1, g2, g3, _⟩
+  have modPos : Γ ⊢[PRAAx] M ≐ succ (pred M) := by ipra_pos using [M, dyadicModulus, level]
+  have Qpos : Γ ⊢[PRAAx] Q ≐ succ (pred Q) := by ipra_pos [q1_large q0 d s qPos fourDiv]
+  have hl0 : Γ ⊢[PRAAx] le one (l0 d) := by ipra_pos using [l0]
+  have hB : Γ ⊢[PRAAx] le H (radix H d) := by ipra_le! with [hl0] using [radix]
   exact BehrendShellPlaces.places_distinct N H (radix H d) (placeGenerator q0 d) Q M r t
-    hH hB Qpos modPos g.andE₁ g.andE₂.andE₂.andE₁
-    (le_congr (.eqRefl _) g.andE₂.andE₁.eqSymm room) hr ht
+    hH hB Qpos modPos g1 g3 (le_congr (.eqRefl _) g2.eqSymm room) hr ht
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendOriginalPlaces

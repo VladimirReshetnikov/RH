@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDecaySchedule
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Pay both signed observation errors before selecting the geometric grid. -/
 
@@ -44,27 +46,10 @@ def budgets (data : Observation) (T x : PTm n) : Fm PTm n :=
 
 theorem allowance_paid (data : Observation) (T x : PTm n) (h : Γ ⊢[PRAAx] budgets data T x) :
     Γ ⊢[PRAAx] le (T*uniformAllowance data x) (uniformDenominator data x) := by
-  let E := pw (scalarAt data.grid.scale x) (num 3)
-  let R := scalarAt data.logRadius x
-  let k := scalarAt data.order x
-  let J := logPowerMultiplier R k
-  let H := scalarAt data.length x
-  let P := scalarAt data.tolerance x
-  let S := scalarAt data.grid.denominator x
-  let L := unit (scalarAt data.logarithmClock x)
-  let D := uniformDenominator data x
-  have a : Γ ⊢[PRAAx] le ((num 3*T*pw R k)*(S*L)) D :=
-    le_congr (.eqRefl _) (by unfold D uniformDenominator; ipra_ring)
-      (mul_le_mul_right (S*L) h.andE₁)
-  have b : Γ ⊢[PRAAx] le ((num 3*T*(J*E))*(P*L)) D :=
-    le_congr (.eqRefl _) (by unfold D uniformDenominator; ipra_ring)
-      (mul_le_mul_right (P*L) h.andE₂.andE₁)
-  have c : Γ ⊢[PRAAx] le ((num 3*T*(J*(two+two*(E*H))))*(P*S)) D :=
-    le_congr (.eqRefl _) (by unfold D uniformDenominator; ipra_ring)
-      (mul_le_mul_right (P*S) h.andE₂.andE₂)
-  have total := add_le_add₂ a (add_le_add₂ b c)
-  refine mul_le_cancel_at (Prf.eqRefl (succ (num 2))) ?_
-  exact le_congr (by unfold uniformAllowance budget J logPowerMultiplier; ipra_ring) (by ipra_ring) total
+  dsimp only [budgets] at h
+  ipra_rcases h as ⟨h1, h2, h3⟩
+  dsimp only [uniformAllowance, uniformDenominator, budget, logPowerMultiplier] at h1 h2 h3 ⊢
+  ipra_le! with [h1, h2, h3]
 
 private theorem mass_bound (M F N R : PTm n) (hR : Γ ⊢[PRAAx] le N (unit R)) :
     Γ ⊢[PRAAx] le (two*fact N*(logNum M F N+num 4*F))
@@ -72,8 +57,7 @@ private theorem mass_bound (M F N R : PTm n) (hR : Γ ⊢[PRAAx] le N (unit R)) 
   have interval := HarmonicChebyshev.S_mono F (mul_le_mul_left M hR)
   have log : Γ ⊢[PRAAx] le (logNum M F N) (R*F) :=
     Order.monus_le_of_le_add (le_trans interval (HarmonicLogPow2.S_pow2 M F R))
-  exact le_congr (.eqRefl _) (by ipra_ring)
-    (mul_le_mul_left (two*fact N) (add_le_add₂ log (le_refl (num 4*F))))
+  ipra_le! with [log]
 
 /-- Scale the positive error to the original arithmetic normalization.
 The cutoff only enters through a dyadic upper radius. -/
@@ -106,9 +90,8 @@ theorem positive_fold_at_precision (data : Observation) (smoothing : SmoothingDa
   have hR : Γ ⊢[PRAAx] le N (unit R) := hClocks.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have mass : Γ ⊢[PRAAx] le Q (C*B) := mass_bound M F N R hR
   have err : Γ ⊢[PRAAx] le ((C*T)*A) D := allowance_paid data (C*T) x hBudget
-  have cross : Γ ⊢[PRAAx] le ((A*Q)*T) (B*D) :=
-    le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (A*T) mass))
-      (mul_le_mul_left B err)
+  have cross : Γ ⊢[PRAAx] le ((A*Q)*T) (B*D) := by
+    ipra_le! with [mass, err] using [A, Q, B, D, C, F, R, M, N]
   exact distance_radius_mono _ _ (A*Q) D B T hD hT cross
     (sampled_fold_distance data smoothing x hN hMesh hL hHorizon hD
       (input_clocks_of_cutoff data N x hClocks))
@@ -181,11 +164,8 @@ theorem geometric_scan_window (grid : Grid) (r : PTm 1) (x : PTm n)
     le_congr (one_mul _) (congrMul (.eqRefl _) hPredEq.eqSymm) (mul_le_mul_right (S*R) hE)
   have rh : Γ ⊢[PRAAx] le (scalarAt H x) (S*succ R) := by
     rw [hRead]
-    exact le_of_eq_add (d := pred S)
-      ((congrMul (.eqRefl S) (.eqRefl _)).eqTrans ((mul_succ _ _).eqTrans
-        ((congrAdd (.eqRefl _) (Common.pos_of_one_le hS)).eqTrans (by ipra_ring))))
-  have hi : Γ ⊢[PRAAx] le (E*scalarAt H x) (S*(E*succ R)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left E rh)
+    ipra_le! with [hS] using [S, R]
+  have hi : Γ ⊢[PRAAx] le (E*scalarAt H x) (S*(E*succ R)) := by ipra_le! with [rh] using [E, S, R]
   have nine : Γ ⊢[PRAAx] le (num 9) (unit (num 4)) :=
     le_congr (.eqRefl _) (pw_numeral 2 4).eqSymm (le_of_eq_add (d := num 7) (by ipra_ring))
   have pad : Γ ⊢[PRAAx] le (pw (num 9) (E*succ R)) (unit (num 4*(E*succ R))) :=

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronAnalyticPayment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronLogPayment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronReportArithmetic
+import IPRADerivations.Core.OrderTactics
 
 /-! The literal nonprincipal report rows fit the harmonic comparator scale. -/
 
@@ -33,13 +34,7 @@ private theorem root_at_double {N y : PTm n} (hyN : Γ ⊢[PRAAx] le y (two*N)) 
   have upper : Γ ⊢[PRAAx] le (succ N) (S*S) :=
     le_congr (.eqRefl _) (congrMul (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm)
       (lt_isqrt_succ_sq N)
-  have above : Γ ⊢[PRAAx] lt y ((two*S)*(two*S)) := by
-    have h := mul_le_mul_left two upper
-    have step : Γ ⊢[PRAAx] le (succ y) (two*succ N) := by
-      ipra_le sl hyN + sl (zero_le one)
-    have last : Γ ⊢[PRAAx] le (two*(S*S)) ((two*S)*(two*S)) :=
-      le_of_eq_add (d := two*(S*S)) (by ipra_ring)
-    exact le_trans (le_trans step h) last
+  have above : Γ ⊢[PRAAx] lt y ((two*S)*(two*S)) := by ipra_le! with [hyN, upper] using [S]
   refine .orE (lt_or_le (isqrt y) (two*S)) Prf.hyp0 ?_
   exact le_lt_absurd _ (le_trans (sq_le_sq Prf.hyp0) (isqrt_le y)) above.wk
 
@@ -66,19 +61,13 @@ theorem report_retained_row_allowance (N v q y H X D : PTm n)
     le_congr (.eqRefl _) (by
       change _ ⊢[PRAAx] (two*succ (isqrt N))*(B*B) ≐ two*(succ (isqrt N)*(B*B))
       ipra_ring) (Common.mul_le_mul (root_at_double hyN) (sq_le_sq (report_log_le N hN)))
-  have wide : Γ ⊢[PRAAx] le (h*(num 65*b)*E) (num 130*(R*E)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 65*E) width)
-  have widePay : Γ ⊢[PRAAx] le (h*(num 65*b)*E) ((num 64*E)*(num 3*R)) :=
-    le_trans wide (le_of_eq_add (d := num 62*(R*E)) (by ipra_ring))
   have logMesh : Γ ⊢[PRAAx] le (succ y) (GammaEulerConstantName.mesh p) := nonprincipal_report_log_mesh v q y H hH
   have logs := mul_le_mul_right (num 64) (retained_log_mesh_payment p y X D logMesh hcount)
-  have paid : Γ ⊢[PRAAx] le (retainedRowBudget s y h X D) ((num 64*E)*(num 3*R+num 3)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ widePay logs)
-  have oneS : Γ ⊢[PRAAx] le one S := Common.one_le_mul _ _ (Common.one_le_succ _)
-    (Common.one_le_mul _ _ (Common.one_le_succ _) (Common.one_le_succ _))
-  have total : Γ ⊢[PRAAx] le (num 3*R+num 3) (num 9*S) := by
-    ipra_le 3 * sl scaled + 3 * sl oneS
-  exact le_trans paid (mul_le_mul_left (num 64*E) total)
+  have oneS : Γ ⊢[PRAAx] le one S := by
+    dsimp only [S, reportScale]
+    ipra_pos
+  dsimp only [retainedRowBudget]
+  ipra_le! with [width, logs, scaled, oneS] using [s, p, E, h, b, L, S, R]
 
 /-- Both actual report cutoffs can use the same reserve of eighteen
 units on the harmonic scale for their nonprincipal row payment. -/
@@ -99,7 +88,6 @@ theorem report_retained_row_payment (N v q y H X D : PTm n)
   have geom := comparator_harmonic_geometry two X D Common.one_le_two hX hD
   have fac : Γ ⊢[PRAAx] le F (two*U) := (harmonic_dyadic_unit_bounds geom.andE₁ geom.andE₂).andE₁
   have row : Γ ⊢[PRAAx] le A (E*(num 9*S)) := report_retained_row_allowance N v q y H X D hy hyN hN hH hcount
-  exact le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul
-    (Common.mul_le_mul (le_succ_self (count q)) row) fac)
+  ipra_le! with [fac, row] using [S, A, E, F, U]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronReportRows

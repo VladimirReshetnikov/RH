@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueCharacterName
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedNearRealAxisReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedLowOrdinateCoordinates
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! On every column from one half to four, the width of the
 two-residue near-real band depends only on the modulus. Use the
@@ -14,7 +16,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTwoResidueFixedBand
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalWeightedApartness (lower_after_relative_error)
@@ -45,8 +46,8 @@ private theorem against_raw (q o J k s S h i j : PTm n) (hq : Γ ⊢[PRAAx] le o
   have cross := GaussianNameEquivalence.cross_at RetainedTaylorEvaluationName.nameF RawCharacterGrowingWeightName.nameF x y s s ag
   have hu := unit_positive (Γ := Γ) s
   have near : Γ ⊢[PRAAx] distanceBounded A (raw s q o S h i j) two (unit s) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu hu) hu (le_of_eq_add (d := zero) (by ipra_ring)) cross
-  have hl : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le sl half + 30*sl (zero_le i)
+    distance_radius_mono _ _ _ _ _ _ (by ipra_pos [hu]) hu (by ipra_le!) cross
+  have hl : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le! with [half]
   have src := RetainedCenterVertexCollar.vertex_source q o J S h i j hq ho hS hl hr row chart
   have stage := distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at s q o J z).eqSymm
     (.eqRefl _) (.eqRefl _) (RetainedTaylorEvaluationName.later_observation s k q o J z src hk)
@@ -66,34 +67,29 @@ theorem stored_of_axis (Q o J k S H i j s B : PTm n) (hq : Γ ⊢[PRAAx] le one 
   let W := RetainedNearRealAxisReport.scaledWidth Q zero B
   let d := height j (S*H)
   let m := localRow S H h j
-  have hW : Γ ⊢[PRAAx] le one W :=
-    positive_product _ _ (positive_product two B Common.one_le_two hB) (le_add_right _ _)
-  have delta : Γ ⊢[PRAAx] le d (S*h) :=
-    le_trans (le_trans (le_congr (one_mul d) (.eqRefl _) (mul_le_mul_right d hW)) band)
-      (le_congr (Common.mul_one_right S) (.eqRefl _) (mul_le_mul_left S (Common.one_le_succ (num 7))))
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos [hB] using [W, RetainedNearRealAxisReport.scaledWidth]
+  have delta : Γ ⊢[PRAAx] le d (S*h) := by ipra_le! with [hW, band] using [d, h]
   have lo := le_trans (Common.le_add_monus (S*H) j) (add_le_add_left j (le_trans (le_add_left _ _) delta))
   have hi := le_trans (Common.le_add_monus j (S*H)) (add_le_add_left (S*H) (le_trans (le_add_right _ _) delta))
-  have rows := row_bounds S H h j lo hi
+  ipra_rcases row_bounds S H h j lo hi as ⟨r1, r2⟩
   have same : Γ ⊢[PRAAx] height j (S*H) ≐ height m (S*h) :=
-    Foundations.GapDecision.zabs_congr (ZT.toZ_eq (show Γ ⊢[PRAAx] ZT.eq (⟨j,S*H⟩ : ZT n) (⟨m,S*h⟩ : ZT n) from rows.andE₁))
+    Foundations.GapDecision.zabs_congr (ZT.toZ_eq (show Γ ⊢[PRAAx] ZT.eq (⟨j,S*H⟩ : ZT n) (⟨m,S*h⟩ : ZT n) from r1))
   have band' := le_congr (congrMul (.eqRefl W) same) (.eqRefl _) band
-  have hl : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le sl half + 30*sl (zero_le i)
-  have localFloor := RetainedNearRealAxisReport.stored_scaled Q o zero S h i m k B hB hq ho hS hl right rows.andE₂
+  have hl : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le! with [half]
+  have localFloor := RetainedNearRealAxisReport.stored_scaled Q o zero S h i m k B hB hq ho hS hl right r2
     (le_add_left h zero) band' axis
   let X := scheduled Q o zero k (centeredVertex zero S h i m)
   let Y := scheduled Q o J k (centeredVertex J S h i m)
   let mid := raw s Q o S h i m
   have hu := unit_positive (Γ := Γ) s
-  have ax := against_raw Q o zero k s S h i m hq ho hk hS half right rows.andE₂ (le_add_left h zero)
-  have bx := against_raw Q o J k s S h i m hq ho hk hS half right rows.andE₂ (le_add_left h J)
+  have ax := against_raw Q o zero k s S h i m hq ho hk hS half right r2 (le_add_left h zero)
+  have bx := against_raw Q o J k s S h i m hq ho hk hS half right r2 (le_add_left h J)
   have pass := distance_triangle_same X mid Y (one+two) (one+two) (unit s) hu ax (distance_symmetric _ _ _ _ hu bx)
-  have twice := positive_product (Γ := Γ) two B Common.one_le_two hB
-  have hd := positive_product (Γ := Γ) two (two*B) Common.one_le_two twice
-  have endFloor := lower_after_relative_error X Y one (two*B) one twice (le_refl one)
-    localFloor (distance_radius_mono X Y _ _ _ _ hu hd budget pass)
+  have endFloor := lower_after_relative_error X Y one (two*B) one (by ipra_pos [hB]) (le_refl one)
+    localFloor (distance_radius_mono X Y _ _ _ _ hu (by ipra_pos [hB]) budget pass)
   have eq : Γ ⊢[PRAAx] scheduled Q o J k (centeredVertex J S H i j) ≐ Y := by
     ipra_congr (scheduled (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl Q,.eqRefl o,.eqRefl J,.eqRefl k,vertex_recenter J S H h i j m hS rows.andE₁]
+      with [.eqRefl Q,.eqRefl o,.eqRefl J,.eqRefl k,vertex_recenter J S H h i j m hS r1]
       using [RetainedTaylorEvaluationName.subst_scheduled]
   exact lower_congr eq.eqSymm (.eqRefl _) (.eqRefl _) endFloor
 
@@ -107,7 +103,7 @@ theorem stored (q r : ℕ) (period : TwoResidueCharacterAxis.periodLaw q r)
     Γ ⊢[PRAAx] lower (scheduled (num q) o J k (centeredVertex J S H i j)) one (num 128) := by
   let Q : PTm n := num q
   have axis := TwoResidueCharacterName.stored_lower q r period hq hr o zero S (num 8) i (S*num 8) k ho hS half right
-    (.eqRefl _) (le_add_left _ _) (le_trans (le_of_eq_add (d := two) (by dsimp only [clock]; ipra_ring)) hk)
+    (.eqRefl _) (le_add_left _ _) (by ipra_le! with [hk] using [clock])
   have budget : Γ ⊢[PRAAx] le (((one+two)+(one+two))*(two*(two*num 32)) : PTm n) ((one*one)*unit (num 10)) :=
     le_congr (.eqRefl _) (congrMul (.eqRefl (one*one)) (pw_numeral 2 10)).eqSymm
       (le_of_eq_add (d := num 256) (by ipra_ring))
