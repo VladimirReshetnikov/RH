@@ -47,7 +47,7 @@ private theorem auxiliary (b : Budget) (A N B ℓ r v : PTm 1)
   unfold completionCost
   ipra_zle 𝔞 (monus A r)*zsl norm + 𝔞 (monus A r)*zsl height + 𝔞 ((rankFactor N B+one)*ℓ)*sl missing
 
-def tests (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (A : PTm 1) :=
+def testsWith (augment : PTm 1 → PTm 1 → PTm 1) (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (A : PTm 1) :=
   let x := cutoffCoordinate
   let p := level s x t D
   let z := data s x t B p
@@ -60,7 +60,7 @@ def tests (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (A : PTm 1
   let K := denominator s x t B
   let ℓ := TerminalAmountReserve.level s x t B
   let R := diagram s x t B D M L
-  let O := branch x z.lifts f F P
+  let O := augment F (branch x z.lifts f F P)
   let Δ := amount s x t B D M L
   zle (ZT.ofNat (E*F)*b.covolume)
     (ZT.ofNat (K*r)*(ZT.ofNat (R+E*O)-ZT.ofNat (E*(x*z.base)*totalPlaceCount x*P))) ⋏
@@ -68,6 +68,14 @@ def tests (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (A : PTm 1
     (ZT.ofNat (S*E*F*a.target*(ℓ+loss s x t B))) ⋏
   zle b.index (ZT.ofNat (index s t B a)) ⋏ le A a.target ⋏
   zle b.short (ZT.ofNat (rankFactor z.far z.base*ℓ)) ⋏ zle b.gamma (ZT.ofNat ℓ)
+
+def tests (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (A : PTm 1) :=
+  testsWith (fun _ O => O) s t B D M L a b A
+
+/-- The translation and class cost is x^99 per selected column in
+addition to the cost of the restricted chain. -/
+def projectedTests (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (A : PTm 1) :=
+  testsWith (fun F O => O+F*pw cutoffCoordinate (num 99)) s t B D M L a b A
 
 theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Budget) (A : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -81,7 +89,7 @@ theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Bud
     (Γ ⊢[PRAAx] tests s t B D fee.mesh fee.horizon a b A) →
     (Γ ⊢[PRAAx] TerminalRateVolumeBalance.tests s t B D fee.mesh fee.horizon a b (monus A (selected s t B a))) := by
   intro x D p fee h
-  dsimp only [tests] at h
+  dsimp only [tests,testsWith] at h
   ipra_rcases h as ⟨short,long,idx,width,norm,height⟩
   let r := selected s t B a
   let z := data s x t B p
@@ -90,6 +98,28 @@ theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Bud
   have aux := auxiliary b A z.far z.base (TerminalAmountReserve.level s x t B) r a.target width norm height
   exact .andI cov (.andI long (.andI idx aux))
 
+theorem projected_at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Budget) (A : PTm 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B) :
+    let x := cutoffCoordinate
+    let D := normalize s x seed
+    let p := level s x t D
+    let fee := price s x t B p D demand N
+    (Γ ⊢[PRAAx] projectedTests s t B D fee.mesh fee.horizon a b A) →
+    (Γ ⊢[PRAAx] TerminalRateVolumeBalance.tests s t B D fee.mesh fee.horizon a b (monus A (selected s t B a))) := by
+  intro x D p fee h
+  dsimp only [projectedTests,testsWith] at h
+  ipra_rcases h as ⟨short,long,idx,width,norm,height⟩
+  let r := selected s t B a
+  let z := data s x t B p
+  have cov := TerminalRateVolumeDiagram.projected_at_price s t B seed demand N r b.covolume
+    left right sources large div hB short
+  have aux := auxiliary b A z.far z.base (TerminalAmountReserve.level s x t B) r a.target width norm height
+  exact .andI cov (.andI long (.andI idx aux))
+
+#print axioms projected_at_price
 #print axioms at_price
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateVolumeForms

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateProjectionAllowance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateDiagramLower
 
 /-! Use the same count of all places as the main price and the
@@ -34,7 +35,8 @@ open TerminalRateSchedule (window)
 
 variable {Γ : List (Fm PTm 1)}
 
-theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
+/-- The class count and the projector cost an extra x^99 per column. -/
+theorem projected (s : Inputs) (x t B D M L : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
@@ -55,7 +57,7 @@ theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
     let F := fact L
     let A := logNum M F z.base
     let O := branch x z.lifts f F (logNum M F p)
-    Γ ⊢[PRAAx] le (F*F*(diagram s x t B D M L+E*O))
+    Γ ⊢[PRAAx] le (F*F*(diagram s x t B D M L+E*(O+F*pw x (num 99))))
       (F*F*main s x t B D M L+E*f*(x*z.base)*pw A (num 3)) := by
   intro p z f E F A O
   let b := z.base
@@ -92,8 +94,39 @@ theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
   have low : Γ ⊢[PRAAx] le (two*(F*F)*(O+num 32*f*a*A)) (f*a*pw A (num 3)) :=
     le_congr (congrMul (.eqRefl _) (congrAdd OE errEq))
       (congrMul (congrMul full.eqSymm (.eqRefl a)) (.eqRefl _)) reservePay
+  have projection := TerminalRateProjectionAllowance.cofinal s x t B p M L srcF srcG six large hB hM levelPaid
+  have charged := le_trans (mul_le_mul_left (two*(F*F)) (add_le_add_left O projection)) low
   apply Common.mul_cancel_le (Common.one_le_two (Γ := Γ))
-  ipra_le! with [top,mul_le_mul_left E low] using [a,b]
+  ipra_le! with [top,mul_le_mul_left E charged] using [a,b]
+
+theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x)
+    (hB : Γ ⊢[PRAAx] le one B) (hM : Γ ⊢[PRAAx] le one M)
+    (win : Γ ⊢[PRAAx] window (data s x t B (level s x t D)))
+    (paid : Γ ⊢[PRAAx] le (M*rowDemand (data s x t B (level s x t D)).base) L)
+    (levelPaid : let z := data s x t B (level s x t D)
+      Γ ⊢[PRAAx] le (M*pw z.base (num 25*z.lifts)) L)
+    (period : let F := fact L
+      let E := levelPower (fullCount s.leftModulus x)
+      let A := logNum M F (data s x t B (level s x t D)).base
+      Γ ⊢[PRAAx] le (two*E*A+periodAt s x t D M L+num 4*E*quo F M) (num 30*E*A)) :
+    let p := level s x t D
+    let z := data s x t B p
+    let f := fullCount s.leftModulus x
+    let E := levelPower f
+    let F := fact L
+    let A := logNum M F z.base
+    let O := branch x z.lifts f F (logNum M F p)
+    Γ ⊢[PRAAx] le (F*F*(diagram s x t B D M L+E*O))
+      (F*F*main s x t B D M L+E*f*(x*z.base)*pw A (num 3)) := by
+  intro p z f E F A O
+  have h := projected s x t B D M L srcF srcG six large hB hM win paid levelPaid period
+  exact le_trans (mul_le_mul_left (F*F) (add_le_add_left _ (mul_le_mul_left E (le_add_right _ _)))) h
+
+#print axioms projected
 
 #print axioms cofinal
 

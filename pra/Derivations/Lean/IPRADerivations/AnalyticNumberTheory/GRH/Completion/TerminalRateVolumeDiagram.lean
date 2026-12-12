@@ -49,7 +49,8 @@ private theorem convert (d : ZT 1) (r K R O W E F f a A ℓ debit : PTm 1)
   apply zle_scale_cancel (Common.one_le_mul _ _ hF hF)
   ipra_zle 𝔞 (F*F)*zsl paid + 𝔞 (K*r)*sl rows + 𝔞 (E*r)*sl tight
 
-theorem at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
+/-- Include the class and projection factor before cancelling with the long volume. -/
+theorem projected_at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
@@ -69,7 +70,7 @@ theorem at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
     let P := logNum M F p
     let debit := E*(x*z.base)*totalPlaceCount x*P
     let R := diagram s x t B D M L
-    let O := branch x z.lifts f F P
+    let O := branch x z.lifts f F P+F*pw x (num 99)
     (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
       (ZT.ofNat (K*r)*(ZT.ofNat (R+E*O)-ZT.ofNat debit))) →
     (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
@@ -99,11 +100,48 @@ theorem at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
     (le_congr (one_mul H) (.eqRefl _) (mul_le_mul_right H hM)) (leL H (by ipra_le! using [H,horizonDemand]))
   have period := TerminalGainArchCofinalPeriod.at_level s x t B D M L srcF srcG principal orig hB hM
     bounds.andE₂ cert.andE₁ hH hPeriod
-  have high := TerminalRateDiagramUpper.cofinal s x t B D M L srcF srcG six places hB hM win hRow hp period.andE₂.andE₂
+  have high := TerminalRateDiagramUpper.projected s x t B D M L srcF srcG six places hB hM win hRow hp period.andE₂.andE₂
   have cap := TerminalRateVolumeLog.tight s x t B p M L right srcF srcG places six hB hM win hp
   exact convert d r K R O (main s x t B D M L) E F f (x*z.base) (logNum M F z.base) ℓ debit
     (factorial_positive L) high cap.andE₁ h
 
+private theorem without_projection (d : ZT 1) (K r E F R O debit X : PTm 1)
+    (h : Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
+      (ZT.ofNat (K*r)*(ZT.ofNat (R+E*O)-ZT.ofNat debit))) :
+    Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
+      (ZT.ofNat (K*r)*(ZT.ofNat (R+E*(O+F*X))-ZT.ofNat debit)) := by
+  ipra_zle zsl h + 𝔞 (K*r*E*F*X)
+
+theorem at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B) :
+    let x := cutoffCoordinate
+    let D := normalize s x seed
+    let p := level s x t D
+    let z := data s x t B p
+    let fee := price s x t B p D demand N
+    let M := fee.mesh
+    let L := fee.horizon
+    let K := denominator s x t B
+    let ℓ := TerminalAmountReserve.level s x t B
+    let f := fullCount s.leftModulus x
+    let E := levelPower f
+    let F := fact L
+    let P := logNum M F p
+    let debit := E*(x*z.base)*totalPlaceCount x*P
+    let R := diagram s x t B D M L
+    let O := branch x z.lifts f F P
+    (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
+      (ZT.ofNat (K*r)*(ZT.ofNat (R+E*O)-ZT.ofNat debit))) →
+    (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
+      (ZT.ofNat (K*r)*(ZT.ofNat (main s x t B D M L)-ZT.ofNat debit)+ZT.ofNat (E*F*(two*(r*ℓ))))) := by
+  intro x D p z fee M L K ℓ f E F P debit R O h
+  exact projected_at_price s t B seed demand N r d left right sources large div hB
+    (without_projection d K r E F R O debit (pw x (num 99)) h)
+
+#print axioms projected_at_price
 #print axioms at_price
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateVolumeDiagram
