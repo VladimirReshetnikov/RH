@@ -5956,10 +5956,15 @@ in the fourth determine the precision and bounds in the second.
    [conjugate product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean)
    give the coefficient words. The [closed counting theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCensus.lean)
    proves that the test selects exactly `φ(p^d−1)/d` words,
-   all primitive. Realize these labels in the representation,
-   choose the projection generators, bound the retained dimension and
-   verify the level sizes. For the second moment, supply
-   the integral lattice data, basis codes and marked maps, and
+   all primitive. In dimension at least two the
+   [degree table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDegree.lean)
+   gives the required lower bound on each computed weight.
+   Choose the projection generators and prove the
+   [identity coefficient formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
+   for this table to obtain the rank bound. Verify the
+   two level sizes and the trace rule for the actual actions.
+   For the second moment, supply the integral lattice data,
+   basis codes and marked maps, and
    prove the weighted lower bound for the count of
    [integral columns in the box](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDimension.lean).
    A [common modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxModulus.lean)
@@ -5971,9 +5976,11 @@ in the fourth determine the precision and bounds in the second.
    A [series estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussSeries.lean)
    reduces this to a global comparison with an additive series
    and local cancellation estimates. For the [local bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussComplete.lean)
-   identify the independent equations, verify the shifts,
-   bound the stationary set and prove the affine phase comparison.
-   The global comparison is still open.
+   the [translation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussTranslations.lean)
+   and [polarization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPolar.lean)
+   are computed. Identify the independent equations,
+   prove the [scalar table estimates and radical bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussLocal.lean)
+   for the actual forms, and prove the global comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -5997,8 +6004,13 @@ in the fourth determine the precision and bounds in the second.
    uses one address for the two rows, and the correction has
    [unit phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPeriodPhase.lean).
    Construct those rows for the actual lattice representatives.
-   Prove the theta translation law and identify the conjugates
-   and their samples at the common period addresses.
+   The [finite Jacobi sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierJacobiWindow.lean)
+   agree exactly at the computed period address. Their
+   [tail bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiTail.lean)
+   is uniform in the coordinates. Supply the Gaussian scale,
+   prove a nonzero lower bound at the normalizing point and
+   identify the normalized theta function and its conjugates
+   at those addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -6019,6 +6031,9 @@ in the fourth determine the precision and bounds in the second.
    at the effective exponents. With positive trace degree,
    a remaining prime either lies below the far cutoff or fails
    the coefficient integrality and correction sign test.
+   A sufficient construction is a [chain of lattices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChain.lean)
+   with integral transitions and the required endpoint scaling.
+   Construct the bases and transition matrices for the actual field.
 4. **Bound the trace width.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
