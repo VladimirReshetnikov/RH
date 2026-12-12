@@ -4638,6 +4638,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseCheck
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseProducer
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEulerRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramPivot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramExtension
