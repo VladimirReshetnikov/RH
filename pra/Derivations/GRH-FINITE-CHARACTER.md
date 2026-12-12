@@ -646,15 +646,42 @@ ordinal among the $c$ nonprimitive words. These ordinals
 [the count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTupleBound.lean) satisfies
 $a^s≤j+c^s$.
 
+**Unit orbits.** Put $m=B-1$. The [unit enumeration](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelUnits.lean)
+has exactly $φ(m)$ entries. For each unit $a$ define its leader to be
+the least residue of $a p^j$ modulo $m$ for $0≤j<N$. Two units have
+[the same leader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLeader.lean) exactly when they are
+rotations of one another. The $N$ rotations are
+[distinct](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelPeriod.lean) since a collision between
+slots $i<j<N$ would give $p^i$ and $p^j$ equal modulo $m$, although
+$p^i<p^j<m$. Every rotation [remains a unit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelUnitOrbit.lean).
+
+Let $o$ count the distinct leaders. Coding an exponent by the
+rank of its leader and a slot gives an
+[injection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelOrbitBound.lean). Each slot of each
+leader [occurs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelExhaust.lean). Thus the
+[exact identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelOrbitCount.lean) $φ(m)=No$ holds
+for all $p≥2$, $N≥1$, including the case $m=1$.
+
+**From orbits to words.** The [root test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootTest.lean)
+accepts a word $v<B$ if the supplied evaluation program $E(a,v)$
+returns zero at some unit $a<m$. Each accepted word contributes
+[its least such exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootTags.lean) to a list
+of length $g$. The [realization condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootCover.lean)
+asks for a program $W$ such that for every leader $a$,
+
+* $W(a)<B$ and $E(a,W(a))=0$,
+* $E(b,W(a))≠0$ for every unit $b<a$.
+
+Then every leader occurs in the list. The
+[word count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootCount.lean) gives $o≤g$ and
+$φ(m)≤Ng$. The [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootLevel.lean)
+uses the root test and this local condition.
+
 **Primitive fraction.** The [Euler product calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelEuler.lean)
 proves $2^k≤m≤(k+1)φ(m)$ when $m≥1$ has $k$ distinct prime divisors.
 Use $b_2(x)=1+⌊\log_2 x⌋$ for positive $x$. For $m=p^N-1$, the
 [block length](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTotient.lean)
-$t=2N(Nb_2(p)+1)$ gives $B≤tg$ **provided that**
-
-$$
-φ(p^N-1)≤Ng.
-$$
+$t=2N(Nb_2(p)+1)$ gives $B≤tg$ under the realization condition.
 
 The [block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameDecay.lean) then halves
 the relative weight of nonprimitive tuples every $t$ places.
@@ -668,10 +695,13 @@ $$
 
 ### Open inputs
 
-* Construct the primitive test and prove $φ(p^N-1)≤Ng$. In the
-  reference proof the generators of the multiplicative group in
-  the degree-$N$ field map to primitive minimal polynomials, with
-  at most $N$ generators per polynomial.
+* Construct $E$ and $W$ for the actual monic labels. For a generator
+  $ζ$ of the multiplicative group of the degree-$N$ field, evaluate
+  at $ζ^a$. A candidate for $W(a)$ is the monic product over the
+  $N$ conjugates of $ζ^a$. This needs arithmetic in the extension,
+  descent of the coefficients to the prime field and the zero tests
+  above. Identify the accepted words with the primitive types in
+  the retained dimension calculation.
 * Choose seeds representing the discarded types. Justify the
   retained dimension inequality for that projection and verify
   both numerical thresholds at the chosen primes. Identify its
