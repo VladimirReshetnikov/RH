@@ -19,6 +19,7 @@ open BlockCoverFloor (final_window_le)
 open ChartRecentringGuard (constantCap)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
+open FinitePolePilotIteration (stageObservation)
 open FinitePolePilotTail (positive_terms_mono)
 open FinitePolePilotTransfer (coefficients_of_disk)
 open GaussianPositiveRealArithmetic (positiveTerms)
@@ -71,6 +72,29 @@ def disks (T P x A : PTm n) : Fm PTm n :=
     (var 0) (stageK g c (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)) (Syn.shift x)) ⋏
   (length Q ≐ succ d) ⋏ canonicalCoefficients Q d (succ d) ⋏ diskCap Q (num 4) one A one
 
+/-- Read the final positive mass from the terminal observation, which
+can also be produced together with determinant margins. -/
+theorem mass_of_observation (M x W C E D P A : PTm n) (route : Γ ⊢[PRAAx] path g x W C E D) :
+    let T := steps W C E D
+    let Q := inst3 G T P x
+    let d := inst3 degreeProgram T P x
+    (Γ ⊢[PRAAx] positiveTerms μ (largest g c T P x) x) →
+    (Γ ⊢[PRAAx] length Q ≐ succ d) →
+    (Γ ⊢[PRAAx] canonicalCoefficients Q d (succ d)) →
+    (Γ ⊢[PRAAx] diskCap Q (num 4) one A one) →
+    (Γ ⊢[PRAAx] le M (inst3 (windows g c) T P x)) →
+    (Γ ⊢[PRAAx] stageObservation (body g μ) (argumentBody (stageGrid g)) (windows g c)
+      degreeProgram G T P x) →
+    (Γ ⊢[PRAAx] bounded (realSum g μ M x (scalarAt g.kernelClock x) C E x) (one+A) one) := by
+  intro T Q d pos len can cap hM obs
+  unfold path at route
+  ipra_rcases route as ⟨hW,hE,hD,hC,hj,hw,hu,hv⟩
+  have last := finish g x W C E D hW hE hD hC hj hw hu hv
+  have signs := positive_terms_mono _ _ _ _ (final_window_le g (constantCap c) (extra g c) T P x) pos
+  exact real_mass g μ (body g μ) (argumentBody (stageGrid g)) M _ x _ C E x (pairT T x) _ _ P A
+    hM (positive_rows g μ _ T x signs) len can cap obs
+    (terminal g μ M T x C E hE last.andE₁ last.andE₂)
+
 theorem mass (M x W C E D P A : PTm n) (route : Γ ⊢[PRAAx] path g x W C E D) :
     let T := steps W C E D
     (Γ ⊢[PRAAx] clocks g c T P x) →
@@ -80,19 +104,14 @@ theorem mass (M x W C E D P A : PTm n) (route : Γ ⊢[PRAAx] path g x W C E D) 
     (Γ ⊢[PRAAx] bounded (realSum g μ M x (scalarAt g.kernelClock x) C E x) (one+A) one) := by
   intro T budget pos hd hM
   have data := unsaturated g x W C E D route
-  unfold path at route
-  ipra_rcases route as ⟨hW,hE,hD,hC,hj,hw,hu,hv⟩
   unfold disks at hd
   ipra_rcases hd as ⟨len₀,base,germs,len,can,cap⟩
   have inputs := schedule g c μ G T P x budget data pos germs
   have obs := RHContourRealStep.iterate g μ (constantCap c) (capLength c) G T P x inputs
     (coefficients_of_disk _ _ _ _ _ _ _ len₀ base)
-  have last := finish g x W C E D hW hE hD hC hj hw hu hv
-  have signs := positive_terms_mono _ _ _ _ (final_window_le g (constantCap c) (extra g c) T P x) pos
-  exact real_mass g μ (body g μ) (argumentBody (stageGrid g)) M _ x _ C E x (pairT T x) _ _ P A
-    hM (positive_rows g μ _ T x signs) len can cap obs
-    (terminal g μ M T x C E hE last.andE₁ last.andE₂)
+  exact mass_of_observation g μ c G M x W C E D P A route pos len can cap hM obs
 
+#print axioms mass_of_observation
 #print axioms mass
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourRealBound
