@@ -73,87 +73,66 @@ private theorem exterior_rows (p N a C E z R B A : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     GaussianCompactRiemannLower.rows (realBody (sampleBody evaluatorF)) N
       (sampleData p N a C E (fixedData z B)) zero one one (unit p) := by
-  let sh := fun q : PTm n => Syn.shift q
+  let sh : PTm n → PTm (n+1) := Syn.shift
   let Δ := (lt (var 0 : PTm (n+1)) (sh N)) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] realSource (sh z) (sh R) (sh B) (sh A) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] realSource (sh z) (sh R) (sh B) (sh A) := by
-      simpa [Fm.shift,Syn.shift,sh] using h.shift
-    exact e.wk
-  have npos : Δ ⊢[PRAAx] le one (sh N) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] le one (sh N) := by simpa [Fm.shift,Syn.shift,sh,one] using hN.shift
-    exact e.wk
-  have apos : Δ ⊢[PRAAx] le one (sh a) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] le one (sh a) := by simpa [Fm.shift,Syn.shift,sh,one] using ha.shift
-    exact e.wk
-  have epos : Δ ⊢[PRAAx] le one (sh E) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] le one (sh E) := by simpa [Fm.shift,Syn.shift,sh,one] using hE.shift
-    exact e.wk
+  have hs : Δ ⊢[PRAAx] realSource (sh z) (sh R) (sh B) (sh A) :=
+    (by simpa [Fm.shift, Syn.shift, sh] using h.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+  have npos : Δ ⊢[PRAAx] le one (sh N) := (by simpa [Fm.shift, Syn.shift, sh, one] using hN.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+  have apos : Δ ⊢[PRAAx] le one (sh a) := (by simpa [Fm.shift, Syn.shift, sh, one] using ha.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+  have epos : Δ ⊢[PRAAx] le one (sh E) := (by simpa [Fm.shift, Syn.shift, sh, one] using hE.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
   have bound := GaussianEulerRealIntegrandNonnegative.original_integrand_nonnegative (sh p) (sh z) (sh B)
     (sh a*sh N+sh C*var 0) (sh E*sh N)
     (.andI hs.andE₁.andE₂.andE₁.andE₁ (.andI hs.andE₂
       (.andI (le_trans (positive_product _ _ apos npos) (le_add_right _ _)) (positive_product _ _ epos npos))))
-  have lo : Δ ⊢[PRAAx] fraction zero one ≐ RationalGaussianEmbedding.scalarZero := .eqRefl _
-  have out := upper_congr lo.eqSymm
-    (scalar_entry (sh p) (sh N) (sh a) (sh C) (sh E) (sh z) (sh B) (var 0)).eqSymm
-    (.eqRefl _) (.eqRefl _) bound
   refine .allI (.impI ?_)
-  simpa only [GaussianCompactRiemannName.subst_sampleData,GaussianEulerIntegrandName.subst_fixedData,
-    GaussianCoefficientNameBounds.subst_unit,Syn.shift,sh,Δ,one,
-    ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using out
+  simpa only [GaussianCompactRiemannName.subst_sampleData, GaussianEulerIntegrandName.subst_fixedData,
+    GaussianCoefficientNameBounds.subst_unit, Syn.shift, sh, Δ, one,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using
+    upper_congr (Prf.eqRefl (Γ := Δ) (fraction zero one))
+      (scalar_entry (sh p) (sh N) (sh a) (sh C) (sh E) (sh z) (sh B) (var 0)).eqSymm (.eqRefl _) (.eqRefl _) bound
 
 private theorem middle_rows (p N E z R B A : PTm n)
     (h : Γ ⊢[PRAAx] realSource z R B A) (hE : Γ ⊢[PRAAx] le one E)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     GaussianCompactRiemannLower.rows (realBody (sampleBody evaluatorF)) N
       (sampleData p N E E E (fixedData z B)) one (num 18) one (unit p) := by
-  let sh := fun q : PTm n => Syn.shift q
+  let sh : PTm n → PTm (n+1) := Syn.shift
   let Δ := (lt (var 0 : PTm (n+1)) (sh N)) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] realSource (sh z) (sh R) (sh B) (sh A) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] realSource (sh z) (sh R) (sh B) (sh A) := by
-      simpa [Fm.shift,Syn.shift,sh] using h.shift
-    exact e.wk
-  have npos : Δ ⊢[PRAAx] le one (sh N) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] le one (sh N) := by simpa [Fm.shift,Syn.shift,sh,one] using hN.shift
-    exact e.wk
-  have epos : Δ ⊢[PRAAx] le one (sh E) := by
-    have e : Γ.map Fm.shift ⊢[PRAAx] le one (sh E) := by simpa [Fm.shift,Syn.shift,sh,one] using hE.shift
-    exact e.wk
+  have hs : Δ ⊢[PRAAx] realSource (sh z) (sh R) (sh B) (sh A) :=
+    (by simpa [Fm.shift, Syn.shift, sh] using h.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+  have npos : Δ ⊢[PRAAx] le one (sh N) := (by simpa [Fm.shift, Syn.shift, sh, one] using hN.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
+  have epos : Δ ⊢[PRAAx] le one (sh E) := (by simpa [Fm.shift, Syn.shift, sh, one] using hE.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
   let b := sh E*sh N
   let a := b+sh E*var 0
-  have hlow : Δ ⊢[PRAAx] le b a := le_add_right _ _
   have den : Δ ⊢[PRAAx] le one b := positive_product _ _ epos npos
-  have grow := mul_le_mul_right (sh E) (le_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (sh N)))
-  have high : Δ ⊢[PRAAx] le a (two*b) :=
-    le_congr (by dsimp only [a,b]; ipra_ring) (by dsimp only [b]; ipra_ring) (add_le_add_right b grow)
-  have lower := GaussianEulerRealIntegrandLowerEnvelope.original_integrand_lower (sh p) (sh z) (sh R) (sh B)
-    (sh A) a b hs.andE₁ hs.andE₂ (.andI (.andI (le_trans den hlow) den) hlow) high
-  have out := upper_congr (.eqRefl _) (scalar_entry (sh p) (sh N) (sh E) (sh E) (sh E)
-    (sh z) (sh B) (var 0)).eqSymm (.eqRefl _) (.eqRefl _) lower
+  have lower := GaussianEulerRealIntegrandLowerEnvelope.original_integrand_lower (sh p) (sh z) (sh R) (sh B) (sh A) a b
+    hs.andE₁ hs.andE₂ (.andI (.andI (le_trans den (le_add_right _ _)) den) (le_add_right _ _))
+    (le_congr (by dsimp only [a,b]; ipra_ring) (by dsimp only [b]; ipra_ring)
+      (add_le_add_right b (mul_le_mul_right (sh E) (le_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (sh N))))))
   refine .allI (.impI ?_)
-  simpa only [GaussianCompactRiemannName.subst_sampleData,GaussianEulerIntegrandName.subst_fixedData,
-    GaussianCoefficientNameBounds.subst_unit,Syn.shift,sh,Δ,LeanProofs.IPRA.PTm.subst_num,
-    GaussianEulerRealIntegrandLowerEnvelope.lower,one,ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] using out
+  simpa only [GaussianCompactRiemannName.subst_sampleData, GaussianEulerIntegrandName.subst_fixedData,
+    GaussianCoefficientNameBounds.subst_unit, Syn.shift, sh, Δ, LeanProofs.IPRA.PTm.subst_num,
+    GaussianEulerRealIntegrandLowerEnvelope.lower, one, ConciseIPRA.PTm.subst_zero,
+    ConciseIPRA.PTm.subst_succ] using
+    upper_congr (.eqRefl _) (scalar_entry (sh p) (sh N) (sh E) (sh E) (sh E) (sh z) (sh B) (var 0)).eqSymm
+      (.eqRefl _) (.eqRefl _) lower
 
 private theorem exterior_panel (p N a C E z R B A : PTm n)
     (h : Γ ⊢[PRAAx] realSource z R B A) (ha : Γ ⊢[PRAAx] le one a)
     (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
-    upper (natCode zero) (fstT (quadrature evaluatorF p N a C E (fixedData z B))) C (E*unit p) := by
-  have raw := GaussianCompactRiemannLower.left_sum_lower (sampleBody evaluatorF) N
-    (sampleData p N a C E (fixedData z B)) C E zero one one (unit p) hE hN (le_refl _)
-    (exterior_rows p N a C E z R B A h ha hE hN)
-  have he : Γ ⊢[PRAAx] le one (E*one) := positive_product _ _ hE (le_refl _)
-  exact upper_congr (zero_fraction C _ he) (.eqRefl _) (by ipra_ring) (.eqRefl _) raw
+    upper (natCode zero) (fstT (quadrature evaluatorF p N a C E (fixedData z B))) C (E*unit p) :=
+  upper_congr (zero_fraction C _ (positive_product _ _ hE (le_refl _))) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianCompactRiemannLower.left_sum_lower (sampleBody evaluatorF) N (sampleData p N a C E (fixedData z B))
+      C E zero one one (unit p) hE hN (le_refl _) (exterior_rows p N a C E z R B A h ha hE hN))
 
 private theorem central_panel (p N E z R B A : PTm n)
     (h : Γ ⊢[PRAAx] realSource z R B A) (hE : Γ ⊢[PRAAx] le one E)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     upper (fraction one (num 18)) (fstT (quadrature evaluatorF p N E E E (fixedData z B))) E (E*unit p) := by
   have d : Γ ⊢[PRAAx] le one (num 18 : PTm n) := le_of_eq_add (d := num 17) (by ipra_ring)
-  have raw := GaussianCompactRiemannLower.left_sum_lower (sampleBody evaluatorF) N
-    (sampleData p N E E E (fixedData z B)) E E one (num 18) one (unit p) hE hN d
-    (middle_rows p N E z R B A h hE hN)
-  exact upper_congr (fraction_cancel E one (num 18) hE d) (.eqRefl _) (by ipra_ring) (.eqRefl _) raw
+  exact upper_congr (fraction_cancel E one (num 18) hE d) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianCompactRiemannLower.left_sum_lower (sampleBody evaluatorF) N (sampleData p N E E E (fixedData z B))
+      E E one (num 18) one (unit p) hE hN d (middle_rows p N E z R B A h hE hN))
 
 private theorem combined_panels (p k K z R B A : PTm n)
     (h : Γ ⊢[PRAAx] realSource z R B A) (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx]
@@ -164,19 +143,17 @@ private theorem combined_panels (p k K z R B A : PTm n)
   let c := fraction (one : PTm n) (num 18)
   have pos := GaussianEulerUnitPanelGeometry.widths_positive k A R h.andE₁.andE₁
   have hE := pos.andE₂.andE₁
-  have left := exterior_panel p (L*K) one L E z R B A h (le_refl _) hE (positive_product _ _ pos.andE₁ hK)
-  have middle := central_panel p (E*K) E z R B A h hE (positive_product _ _ hE hK)
-  have right := exterior_panel p (U*K) (two*E) U E z R B A h
-    (positive_product _ _ (le_succ_self one) hE) hE (positive_product _ _ pos.andE₂.andE₂ hK)
   have den := positive_product _ _ hE (unit_positive p)
-  have h18 : Γ ⊢[PRAAx] le one (num 18 : PTm n) := le_of_eq_add (d := num 17) (by ipra_ring)
-  have hc : Γ ⊢[PRAAx] RationalNormalForm.wellFormed c := RationalNormalForm.normalize_well_formed _ _ h18
-  have first := add_upper_same den left middle
+  have hc : Γ ⊢[PRAAx] RationalNormalForm.wellFormed c :=
+    RationalNormalForm.normalize_well_formed _ _ (le_of_eq_add (d := num 17) (by ipra_ring))
   have first' := upper_congr (GaussianRationalLinearProduct.scalar_zero_add c hc) (real_add _ _).eqSymm
-    (.eqRefl _) (.eqRefl _) first
-  have all := add_upper_same den first' right
+    (.eqRefl _) (.eqRefl _) (add_upper_same den
+      (exterior_panel p (L*K) one L E z R B A h (le_refl _) hE (positive_product _ _ pos.andE₁ hK))
+      (central_panel p (E*K) E z R B A h hE (positive_product _ _ hE hK)))
   exact upper_congr (GaussianRationalLinearProduct.scalar_add_zero c hc) (real_add _ _).eqSymm
-    (GaussianEulerUnitPanelGeometry.total_width k A R) (.eqRefl _) all
+    (GaussianEulerUnitPanelGeometry.total_width k A R) (.eqRefl _)
+    (add_upper_same den first' (exterior_panel p (U*K) (two*E) U E z R B A h
+      (positive_product _ _ (le_succ_self one) hE) hE (positive_product _ _ pos.andE₂.andE₂ hK)))
 
 theorem actual_full_grid_lower (p k K z R B A : PTm n)
     (h : Γ ⊢[PRAAx] realSource z R B A) (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx]
@@ -184,13 +161,12 @@ theorem actual_full_grid_lower (p k K z R B A : PTm n)
   let E := etaDen k A R
   let U := E*unit p
   have den := positive_product _ _ (eta_den_positive (Γ := Γ) k A R) (unit_positive p)
-  have raw := GaussianEulerUnitPanelGeometry.actual_euler_unit_panel_split p k A R K z B
-    h.andE₁.andE₂.andE₁ hK
-  have split := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ den raw
   have right := RationalValueBounds.upper_of_radius _ _ _ _
-    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ den split)
-  have joined := upper_triangle _ _ _ _ _ _ _ (combined_panels p k K z R B A h hK) right
-  exact upper_mono _ _ _ _ _ _ (positive_product U U den den) joined
+    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ den
+      (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ den
+        (GaussianEulerUnitPanelGeometry.actual_euler_unit_panel_split p k A R K z B h.andE₁.andE₂.andE₁ hK)))
+  exact upper_mono _ _ _ _ _ _ (positive_product U U den den)
+    (upper_triangle _ _ _ _ _ _ _ (combined_panels p k K z R B A h hK) right)
     (le_congr (by dsimp only [U,E]; ipra_ring) (.eqRefl _) (le_refl _))
 
 theorem original_improper_positive_lower (p z R B A : PTm n)
@@ -206,29 +182,22 @@ theorem original_improper_positive_lower (p z R B A : PTm n)
   let demand := GaussianFastValueCut.exponent (num 5*T) t
   let s := clock+demand
   have hU := unit_positive (Γ := Γ) t
-  have clockProof : Γ ⊢[PRAAx] le clock s := le_add_right _ _
-  have prec : Γ ⊢[PRAAx] le (num 5*T*unit t) (unit s) :=
-    le_trans (GaussianFastValueCut.query_budget (num 5*T) t)
-      (GaussianExponentialReference.unit_monotone (le_add_left demand clock))
-  have den := positive_product _ _ (eta_den_positive (Γ := Γ) t A R) (unit_positive s)
-  have geom := mul_le_mul_right (num 5*unit t) (width_bound (Γ := Γ) t A R)
-  have hd : Γ ⊢[PRAAx] le (num 5*width t A R*unit t) (one*(E*unit s)) := by
-    have first : Γ ⊢[PRAAx] le (num 5*width t A R*unit t) (num 5*T*unit t*E) :=
-      le_congr (by ipra_ring) (by ipra_ring) geom
-    exact le_trans first (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right E prec))
-  have mesh := multiplier_positive one t A R (le_refl (Γ := Γ) one)
-  have left := upper_mono _ _ _ _ _ _ den (actual_full_grid_lower s t (multiplier one t A R) z R B A h mesh) hd
-  have raw := GaussianBetaSharpFiniteBinding.original_improper_euler t s p t z R B A one
-    (.andI h.andE₁.andE₂.andE₁ h.andE₁) (le_refl one) (le_refl t) clockProof
   have hp := unit_positive (Γ := Γ) p
+  have den := positive_product _ _ (eta_den_positive (Γ := Γ) t A R) (unit_positive s)
+  have hd : Γ ⊢[PRAAx] le (num 5*width t A R*unit t) (one*(E*unit s)) :=
+    le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (num 5*unit t) (width_bound (Γ := Γ) t A R)))
+      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right E
+        (le_trans (GaussianFastValueCut.query_budget (num 5*T) t)
+          (GaussianExponentialReference.unit_monotone (le_add_left demand clock)))))
+  have left := upper_mono _ _ _ _ _ _ den
+    (actual_full_grid_lower s t (multiplier one t A R) z R B A h (multiplier_positive one t A R (le_refl (Γ := Γ) one))) hd
   have right := RationalValueBounds.upper_of_radius _ _ _ _
-    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _
-      (positive_product _ _ hU hp) raw)
-  have together := upper_triangle _ _ _ _ _ _ _ left right
-  have clean : Γ ⊢[PRAAx] upper c value (one*unit t+num 5*unit p) (unit p*unit t) :=
-    upper_mono _ _ _ _ _ _ (positive_product _ _ hU (positive_product _ _ hU hp)) together
-      (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
-  exact GaussianNamedRealOrderTransport.remove_upper_slack c value one (unit p) (num 5) clean
+    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ (positive_product _ _ hU hp)
+      (GaussianBetaSharpFiniteBinding.original_improper_euler t s p t z R B A one
+        (.andI h.andE₁.andE₂.andE₁ h.andE₁) (le_refl one) (le_refl t) (le_add_right _ _)))
+  exact GaussianNamedRealOrderTransport.remove_upper_slack c value one (unit p) (num 5)
+    (upper_mono _ _ _ _ _ _ (positive_product _ _ hU (positive_product _ _ hU hp))
+      (upper_triangle _ _ _ _ _ _ _ left right) (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)))
 
 theorem original_Euler_integral_one_eighteenth_lower_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
@@ -246,18 +215,15 @@ theorem original_gamma_positive_lower (p z R B A : PTm n)
   let c := fraction (one : PTm n) (num 18)
   let value := fstT (ap2 gammaF p (gammaData z R B A))
   let t := GaussianNamedRealOrderTransport.precision c value (unit p) two
-  have cross := original_Euler_integral_is_Gamma z R B A (.andI h.andE₁ hR)
-  have distance := GaussianNameEquivalence.cross_at _ _ _ _ t p cross
   have ht := unit_positive (Γ := Γ) t
   have denom := positive_product _ _ ht (unit_positive p)
   have right := RationalValueBounds.upper_of_radius _ _ _ _
-    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ denom distance)
-  have combined := upper_triangle _ _ _ _ _ _ _ (original_improper_positive_lower t z R B A h) right
-  have reduced : Γ ⊢[PRAAx] upper c value (unit t+two*unit p) (unit p*unit t) :=
-    upper_mono _ _ _ _ _ _ (positive_product _ _ ht denom) combined
-      (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
+    (GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ denom
+      (GaussianNameEquivalence.cross_at _ _ _ _ t p (original_Euler_integral_is_Gamma z R B A (.andI h.andE₁ hR))))
   exact GaussianNamedRealOrderTransport.remove_upper_slack c value one (unit p) two
-    (upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) reduced)
+    (upper_mono _ _ _ _ _ _ (positive_product _ _ ht denom)
+      (upper_triangle _ _ _ _ _ _ _ (original_improper_positive_lower t z R B A h) right)
+      (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)))
 
 theorem original_Gamma_one_eighteenth_lower_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5

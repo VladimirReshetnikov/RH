@@ -66,8 +66,7 @@ private theorem argument_bound (a b N : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hN : Γ ⊢[PRAAx] le one N) (h : Γ ⊢[PRAAx] le a (b*N)) :
     Γ ⊢[PRAAx] bounded (argument a b N) one one := by
   have d := positive_product b N hb hN
-  have cmp : Γ ⊢[PRAAx] le (a*one) (one*(b*N)) := le_congr (by ipra_ring) (by ipra_ring) h
-  exact bounded_radius_mono _ _ _ _ _ d (le_refl _) cmp (fraction_bound a (b*N) d)
+  exact bounded_radius_mono _ _ _ _ _ d (le_refl _) (le_congr (by ipra_ring) (by ipra_ring) h) (fraction_bound a (b*N) d)
 
 private theorem polynomial_value (z B N t : PTm n) (ht : Γ ⊢[PRAAx] bounded t one one) :
     Γ ⊢[PRAAx] bounded (value (primitive z B N) t) (polynomialBound z B N) one :=
@@ -96,48 +95,37 @@ private theorem polynomial_errors (z B a b c N : PTm n) (hb : Γ ⊢[PRAAx] le o
   let delta := qsub (value C v) (value C u)
   have hD : Γ ⊢[PRAAx] le one D := positive_product b N hb hN
   have hD2 := positive_product _ _ hD hD
-  have hb2 := positive_product b b hb hb
-  have hD_ge : Γ ⊢[PRAAx] le b D := by
-    have order : Γ ⊢[PRAAx] le (one*b) (N*b) := mul_le_mul_right b hN
-    exact le_congr (one_mul b) (by dsimp only [D]; ipra_ring) order
-  have hc_le : Γ ⊢[PRAAx] le c D :=
-    le_trans (le_of_eq_add (d := a) (by ipra_ring)) hEnd
-  have hu : Γ ⊢[PRAAx] bounded u one one :=
-    argument_bound a b N hb hN (le_trans (le_add_right a c) hEnd)
+  have hD_ge : Γ ⊢[PRAAx] le b D := le_congr (one_mul b) (by dsimp only [D]; ipra_ring) (mul_le_mul_right b hN)
+  have hu : Γ ⊢[PRAAx] bounded u one one := argument_bound a b N hb hN (le_trans (le_add_right a c) hEnd)
   have hv : Γ ⊢[PRAAx] bounded v one one := argument_bound (a+c) b N hb hN hEnd
   have hstep : Γ ⊢[PRAAx] bounded h c D := fraction_bound c D hD
   have sh : Γ ⊢[PRAAx] qadd u h ≐ v := GaussianBetaPrimitiveLinearStep.argument_step a b c N hb hN
-  have valEq : Γ ⊢[PRAAx] value C (qadd u h) ≐ value C v :=
-    qmul_congr (GaussianRationalTranslation.evaluate_congr (.eqRefl _) sh) sh
-  have shifted : Γ ⊢[PRAAx] bounded (qadd u h) one one :=
-    bound_congr sh.eqSymm (.eqRefl _) (.eqRefl _) hv
-  have rem :=
-    GaussianTimeWeightedPolynomialIncrement.original_weighted_remainder C u h N one c D
-      (GaussianEulerBetaPolynomialPrimitive.primitive_length z B N) (le_refl _) hu shifted hD hstep
-      (ofGaussian_canonical _ _ hD)
   have atStep : Γ ⊢[PRAAx] bounded (qsub delta weightedLinear) (W*c*c) (D*D) :=
-    bound_congr (qsub_congr (qsub_congr valEq (.eqRefl _)) (.eqRefl _)) (.eqRefl _) (.eqRefl _) rem
+    bound_congr (qsub_congr (qsub_congr (qmul_congr (GaussianRationalTranslation.evaluate_congr (.eqRefl _) sh) sh)
+      (.eqRefl _)) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
+      (GaussianTimeWeightedPolynomialIncrement.original_weighted_remainder C u h N one c D
+        (GaussianEulerBetaPolynomialPrimitive.primitive_length z B N) (le_refl _) hu
+        (bound_congr sh.eqSymm (.eqRefl _) (.eqRefl _) hv) hD hstep (ofGaussian_canonical _ _ hD))
   have small : Γ ⊢[PRAAx] bounded (qsub delta weightedLinear) (W*c*c) (b*b) := by
-    apply bounded_radius_mono _ _ _ _ _ hD2 hb2 ?_ atStep
+    apply bounded_radius_mono _ _ _ _ _ hD2 (positive_product b b hb hb) ?_ atStep
     have ord := AnalyticNumberTheory.PhiLower.le_mul_mono hD_ge hD_ge
     ipra_le (𝔞 W*𝔞 c*𝔞 c)*sl ord
-  have slopeRaw := bounded_product (GaussianRationalFirstOrderPolynomial.slope C u N) u
-    (slopeConstant C N one) one one one (le_refl _) (le_refl _)
-    (GaussianRationalUniformFirstOrderPolynomial.slope_bound C u N one
-      (GaussianEulerBetaPolynomialPrimitive.primitive_length z B N) (le_refl _) hu) hu
-  have slopeBound : Γ ⊢[PRAAx] bounded (qmul (GaussianRationalFirstOrderPolynomial.slope C u N) u)
-      (slopeConstant C N one) one := bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) slopeRaw
   have sumBound : Γ ⊢[PRAAx] bounded (linear C u N) L one :=
-    bounded_sum_same _ _ _ _ _ (le_refl _) slopeBound
+    bounded_sum_same _ _ _ _ _ (le_refl _)
+      (bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
+        (bounded_product (GaussianRationalFirstOrderPolynomial.slope C u N) u (slopeConstant C N one) one one one
+          (le_refl _) (le_refl _) (GaussianRationalUniformFirstOrderPolynomial.slope_bound C u N one
+            (GaussianEulerBetaPolynomialPrimitive.primitive_length z B N) (le_refl _) hu) hu))
       (GaussianRationalUniformFirstOrderPolynomial.value_bound C u one (le_refl _) hu)
-  have linearBound : Γ ⊢[PRAAx] bounded weightedLinear (L*c) D :=
-    bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
-      (bounded_product _ _ _ _ _ _ hD (le_refl _) hstep sumBound)
   have remLinear : Γ ⊢[PRAAx] bounded (qsub delta weightedLinear) (W*c) D := by
     apply bounded_radius_mono _ _ _ _ _ hD2 hD ?_ atStep
+    have hc_le : Γ ⊢[PRAAx] le c D := le_trans (le_of_eq_add (d := a) (by ipra_ring)) hEnd
     ipra_le (𝔞 W*𝔞 c*𝔞 D)*sl hc_le
   have varBound : Γ ⊢[PRAAx] bounded delta ((W+L)*c) D :=
-    bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) (GaussianRationalDistanceOrder.norm_from_distance_same hD remLinear linearBound)
+    bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+      (GaussianRationalDistanceOrder.norm_from_distance_same hD remLinear
+        (show Γ ⊢[PRAAx] bounded weightedLinear (L*c) D from
+          bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) (bounded_product _ _ _ _ _ _ hD (le_refl _) hstep sumBound)))
   refine ⟨small, bounded_radius_mono _ _ _ _ _ hD hb ?_ varBound⟩
   change Γ ⊢[PRAAx] le (((W+L)*c)*b) (((W+L)*c)*D)
   ipra_le ((𝔞 W+𝔞 L)*𝔞 c)*sl hD_ge
@@ -173,9 +161,6 @@ theorem original_cell_error (p z R B A E T a b c N : PTm n)
   let ex := GaussianRationalFirstOrderProductError.error q1 q0 L
   let ey := GaussianRationalFirstOrderProductError.error y1 y0 M
   let raw := K*c*c*(P*Q)+(Q+num 5*P)*b2
-  have hp := unit_positive (Γ := Γ) p
-  have hs := unit_positive (Γ := Γ) s
-  have ht := unit_positive (Γ := Γ) t
   have huP : Γ ⊢[PRAAx] le U P := GaussianExponentialReference.unit_monotone (clock_later p z B (a+c) b)
   have huQ : Γ ⊢[PRAAx] le U Q := GaussianExponentialReference.unit_monotone (clock_later p z B a b)
   have sh := h.andE₂.andE₁
@@ -184,57 +169,47 @@ theorem original_cell_error (p z R B A E T a b c N : PTm n)
   have hN := h.andE₂.andE₂.andE₁
   have endTime := h.andE₂.andE₂.andE₂
   have hb2 : Γ ⊢[PRAAx] le one b2 := positive_product _ _ hb hb
-  have hv : Γ ⊢[PRAAx] le one V := positive_product _ _ hb2 (positive_product _ _ hs ht)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hb2 hp
-  have power := GaussianEulerPowerIncrement.compact_power_increment s t z R B E T a b c sh
+  have hv : Γ ⊢[PRAAx] le one V := positive_product _ _ hb2 (positive_product _ _ (unit_positive s) (unit_positive t))
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hb2 (unit_positive p)
   have bex : Γ ⊢[PRAAx] bounded ex raw V := by
-    apply bound_congr (.eqRefl _) ?_ (.eqRefl _) power
-    dsimp only [GaussianEulerPowerIncrement.compactNumerator,GaussianEulerPowerIncrement.curvature,
-      GaussianEulerPowerIncrement.productRemainder,GaussianEulerPowerExponentialShift.coefficient,
-      GaussianEulerPowerShiftRate.numerator,raw,K,powerRemainder,P,Q,b2]
+    apply bound_congr (.eqRefl _) ?_ (.eqRefl _) (GaussianEulerPowerIncrement.compact_power_increment s t z R B E T a b c sh)
+    dsimp only [GaussianEulerPowerIncrement.compactNumerator, GaussianEulerPowerIncrement.curvature,
+      GaussianEulerPowerIncrement.productRemainder, GaussianEulerPowerExponentialShift.coefficient,
+      GaussianEulerPowerShiftRate.numerator, raw, K, powerRemainder, P, Q, b2]
     ipra_ring
   have bounds := polynomial_errors z B a b c N hb hN endTime
-  have by1 : Γ ⊢[PRAAx] bounded y1 Z one := polynomial_value _ _ _ _ (argument_bound _ _ _ hb hN endTime)
-  have bq0 : Γ ⊢[PRAAx] bounded q0 X one :=
-    original_power_observation t z R B E T a b sh.andE₁ sh.andE₂.andE₁
+  have bq0 : Γ ⊢[PRAAx] bounded q0 X one := original_power_observation t z R B E T a b sh.andE₁ sh.andE₂.andE₁
   have bL : Γ ⊢[PRAAx] bounded L (J*c) b := by
-    have line := GaussianEulerPowerExponentIncrement.linear_bound z R B a c
-      sh.andE₁.andE₁ sh.andE₁.andE₂.andE₂ ha
-    have prod := bounded_product q0 _ X one ((R+one)*c) a (le_refl _) ha bq0 line
-    apply bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl _) ha) hb ?_ prod
+    apply bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl _) ha) hb ?_
+      (bounded_product q0 _ X one ((R+one)*c) a (le_refl _) ha bq0
+        (GaussianEulerPowerExponentIncrement.linear_bound z R B a c sh.andE₁.andE₁ sh.andE₁.andE₂.andE₂ ha))
     have left := sh.andE₂.andE₁.andE₂.andE₁
-    dsimp only [J,powerLinear]
+    dsimp only [J, powerLinear]
     ipra_le (𝔞 X*(𝔞 R+1)*𝔞 c)*sl left
-  have first : Γ ⊢[PRAAx] bounded (qmul ex y1) (raw*Z) V :=
-    bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (bounded_product _ _ _ _ _ _ hv (le_refl _) bex by1)
-  have second : Γ ⊢[PRAAx] bounded (qmul q0 ey) (X*W*c*c) b2 :=
-    bound_congr (.eqRefl _) (by ipra_ring) (one_mul _)
-      (bounded_product _ _ _ _ _ _ (le_refl _) hb2 bq0 bounds.1)
-  have third : Γ ⊢[PRAAx] bounded (qmul L (qsub y1 y0)) (J*Y*c*c) b2 :=
-    bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (bounded_product _ _ _ _ _ _ hb hb bL bounds.2)
-  have prodBound := bounded_sum_same _ _ _ _ _ hb2 second third
-  have assoc := GaussianRationalSumAlgebra.qadd_associative (Γ := Γ) (qmul ex y1) (qmul q0 ey) (qmul L (qsub y1 y0))
-  have scaled : Γ ⊢[PRAAx] bounded (qadd (qmul q0 ey) (qmul L (qsub y1 y0)))
-      ((X*W*c*c+J*Y*c*c)*(P*Q)) V :=
-    bounded_radius_mono _ _ _ _ _ hb2 hv (le_of_eq_add (d := zero) (by dsimp only [V]; ipra_ring)) prodBound
-  have sum := bounded_sum_same _ _ _ _ _ hv first scaled
+  have scaled : Γ ⊢[PRAAx] bounded (qadd (qmul q0 ey) (qmul L (qsub y1 y0))) ((X*W*c*c+J*Y*c*c)*(P*Q)) V :=
+    bounded_radius_mono _ _ _ _ _ hb2 hv (le_of_eq_add (d := zero) (by dsimp only [V]; ipra_ring))
+      (bounded_sum_same _ _ _ _ _ hb2
+        (show Γ ⊢[PRAAx] bounded (qmul q0 ey) (X*W*c*c) b2 from
+          bound_congr (.eqRefl _) (by ipra_ring) (one_mul _) (bounded_product _ _ _ _ _ _ (le_refl _) hb2 bq0 bounds.1))
+        (show Γ ⊢[PRAAx] bounded (qmul L (qsub y1 y0)) (J*Y*c*c) b2 from
+          bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) (bounded_product _ _ _ _ _ _ hb hb bL bounds.2)))
   have norm : Γ ⊢[PRAAx] bounded (GaussianRationalFirstOrderProductError.productError q1 q0 y1 y0 L M)
       (raw*Z+(X*W*c*c+J*Y*c*c)*(P*Q)) V :=
-    bound_congr (((GaussianRationalFirstOrderProductError.product_error_identity q1 q0 y1 y0 L M).eqTrans assoc).eqSymm)
-      (.eqRefl _) (.eqRefl _) sum
-  have uniform : Γ ⊢[PRAAx] bounded (GaussianRationalFirstOrderProductError.productError q1 q0 y1 y0 L M)
-      (numerator p z R B E T b c N) D := by
-    apply bounded_radius_mono _ _ _ _ _ hv hD ?_ norm
-    change Γ ⊢[PRAAx] le
-      ((raw*Z+(X*W*c*c+J*Y*c*c)*(P*Q))*(b2*U))
-      ((curvature z R B E T N*c*c*U+num 6*Z*b2)*(b2*(P*Q)))
-    dsimp only [raw,curvature,K,Z,X,W,J,Y,b2]
-    ipra_le ((𝔞 b*𝔞 b)*(𝔞 b*𝔞 b)*𝔞 (polynomialBound z B N)*𝔞 Q)*sl huP+
-      (5*(𝔞 b*𝔞 b)*(𝔞 b*𝔞 b)*𝔞 (polynomialBound z B N)*𝔞 P)*sl huQ
-  exact bound_congr (qsub_congr (.eqRefl _)
-    (GaussianBetaPrimitiveLinearStep.actual_row_linear_sum p z R B A a b c N h.andE₁ ha hb hN))
-    (.eqRefl _) (.eqRefl _) uniform
+    bound_congr (((GaussianRationalFirstOrderProductError.product_error_identity q1 q0 y1 y0 L M).eqTrans
+      (GaussianRationalSumAlgebra.qadd_associative (Γ := Γ) (qmul ex y1) (qmul q0 ey) (qmul L (qsub y1 y0)))).eqSymm)
+      (.eqRefl _) (.eqRefl _) (bounded_sum_same _ _ _ _ _ hv
+        (bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
+          (bounded_product _ _ _ _ _ _ hv (le_refl _) bex
+            (polynomial_value _ _ _ _ (argument_bound _ _ _ hb hN endTime)))) scaled)
+  refine bound_congr (qsub_congr (.eqRefl _)
+    (GaussianBetaPrimitiveLinearStep.actual_row_linear_sum p z R B A a b c N h.andE₁ ha hb hN)) (.eqRefl _) (.eqRefl _) ?_
+  apply bounded_radius_mono _ _ _ _ _ hv hD ?_ norm
+  change Γ ⊢[PRAAx] le
+    ((raw*Z+(X*W*c*c+J*Y*c*c)*(P*Q))*(b2*U))
+    ((curvature z R B E T N*c*c*U+num 6*Z*b2)*(b2*(P*Q)))
+  dsimp only [raw, curvature, K, Z, X, W, J, Y, b2]
+  ipra_le ((𝔞 b*𝔞 b)*(𝔞 b*𝔞 b)*𝔞 (polynomialBound z B N)*𝔞 Q)*sl huP+
+    (5*(𝔞 b*𝔞 b)*(𝔞 b*𝔞 b)*𝔞 (polynomialBound z B N)*𝔞 P)*sl huQ
 
 theorem original_beta_primitive_compact_cell_error_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 11
