@@ -54,26 +54,18 @@ private theorem raw_product_of_permuted_word (B b N s w : PTm n) (hb : Γ ⊢[PR
   let data := LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion.choiceData b (permutedWord b N s w) (scalarData zero B zero zero)
   refine (product_congr_bounded _ (recodeBody f) N _ data (.allI (.impI ?_))).eqTrans
     (product_recode f N data)
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let s' := Syn.shift s
-  let w' := Syn.shift w
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j N' :: Γ.map Fm.shift
-  let P := digitRows b' N' s'
-  let u := permutedWord b' N' s' w'
-  have hj : Δ ⊢[PRAAx] lt j N' := Prf.hyp0
-  have hk := digit_bound N' w' j hj
-  have decoded := (digit_rows_at b' s' hk).eqTrans
-    (permuted_word_at b' N' s' w' j (Order.shift_one_le hb).wk hj).eqSymm
-  have old := (factor_body_at (Γ := Δ) (rowMinor B' P N') N' w' j).eqTrans
-    (row_minor_at B' P hk hj)
-  have term := (cell_congr (.eqRefl B') decoded (.eqRefl j)).eqTrans
-    (right_product_factor_at B' b' u j).eqSymm
-  simpa only [f, data, Δ, B', b', N', s', w', j, P, u, Syn.shift, subst_factorData, subst_rowMinor,
+  let sh (v : PTm n) := Syn.shift v
+  let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
+  let P := digitRows (sh b) (sh N) (sh s); let u := permutedWord (sh b) (sh N) (sh s) (sh w)
+  have hk := digit_bound (sh N) (sh w) (var 0) (Prf.hyp0 : Δ ⊢[PRAAx] _)
+  simpa only [f, data, Δ, sh, P, u, Syn.shift, subst_factorData, subst_rowMinor,
     subst_digitRows, subst_choiceData, subst_scalarData, subst_permutedWord, recode_body_at,
-    ConciseIPRA.PTm.subst_zero] using old.eqTrans (recode_congr term)
+    ConciseIPRA.PTm.subst_zero] using
+    ((factor_body_at (Γ := Δ) (rowMinor (sh B) P (sh N)) (sh N) (sh w) (var 0)).eqTrans
+      (row_minor_at (sh B) P hk Prf.hyp0)).eqTrans (recode_congr
+      ((cell_congr (.eqRefl (sh B)) ((digit_rows_at (sh b) (sh s) hk).eqTrans
+        (permuted_word_at (sh b) (sh N) (sh s) (sh w) (var 0) (Order.shift_one_le hb).wk Prf.hyp0).eqSymm)
+        (.eqRefl (var 0))).eqTrans (right_product_factor_at (sh B) (sh b) u (var 0)).eqSymm))
 
 private def rightFiberData (B b N s : PTm n) : PTm n := pairT B (pairT b (pairT N s))
 
@@ -92,12 +84,10 @@ private theorem right_fiber_at (B b N s t : PTm n) :
     Γ ⊢[PRAAx] inst2 rightFiberBody t (rightFiberData B b N s) ≐ rightFiberTerm B b N s t := by
   simp only [rightFiberBody, inst2, subst_rightFiberTerm, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  let d := rightFiberData B b N s
-  have first : Γ ⊢[PRAAx] fstT d ≐ B := fst_pair _ _
-  have rest : Γ ⊢[PRAAx] sndT d ≐ pairT b (pairT N s) := snd_pair _ _
-  have tail := rest.sndE
+  have rest : Γ ⊢[PRAAx] sndT (rightFiberData B b N s) ≐ pairT b (pairT N s) := snd_pair _ _
   ipra_congr (rightFiberTerm (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [first, rest.fstE, tail.fstE, tail.sndE, .eqRefl t] using [subst_rightFiberTerm]
+    with [fst_pair _ _, rest.fstE, rest.sndE.fstE, rest.sndE.sndE, .eqRefl t]
+    using [subst_rightFiberTerm, rightFiberData]
 
 /-- The signed sum of the right factors for this fixed subset word. -/
 def rightFiberSum (B b N s : PTm n) : PTm n :=
@@ -108,54 +98,42 @@ theorem right_fiber_sum_eq (B b N s : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] rightFiberSum B b N s ≐ scalarDet (rowMinor B (digitRows b N s) N) N := by
   refine (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans
     (scalar_leibniz _ _).eqSymm
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let s' := Syn.shift s
-  let t : PTm (n + 1) := var 0
-  let Δ := lt t (count N') :: Γ.map Fm.shift
-  let M := rowMinor B' (digitRows b' N' s') N'
-  have read := right_fiber_at (Γ := Δ) B' b' N' s' t
-  have factors := raw_product_of_permuted_word (Γ := Δ) B' b' N' s' (wordCode N' t) (Order.shift_one_le hb).wk
-  have e := read.eqTrans ((qmul_congr (.eqRefl _) factors.eqSymm).eqTrans (signed_body_at M N' t).eqSymm)
-  simpa only [Δ, B', b', N', s', t, M, Syn.shift, subst_rightFiberData, subst_rowMinor, subst_digitRows,
-    subst_count, subst_pairT] using e
+  let sh (v : PTm n) := Syn.shift v
+  let Δ := lt (var 0) (count (sh N)) :: Γ.map Fm.shift
+  let M := rowMinor (sh B) (digitRows (sh b) (sh N) (sh s)) (sh N)
+  simpa only [Δ, sh, M, Syn.shift, subst_rightFiberData, subst_rowMinor, subst_digitRows,
+    subst_count, subst_pairT] using
+    (right_fiber_at (Γ := Δ) (sh B) (sh b) (sh N) (sh s) (var 0)).eqTrans
+      ((qmul_congr (.eqRefl _) (raw_product_of_permuted_word (Γ := Δ) (sh B) (sh b) (sh N) (sh s)
+        (wordCode (sh N) (var 0)) (Order.shift_one_le hb).wk).eqSymm).eqTrans
+        (signed_body_at M (sh N) (var 0)).eqSymm)
 
 private theorem left_columns_readback (A b N s w : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] scalarCellsEqual (selectedColumns A b N (permutedWord b N s w))
       (columns (selectedColumns A b N s) N w) N := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let A' := Syn.shift (Syn.shift A)
-  let b' := Syn.shift (Syn.shift b)
-  let N' := Syn.shift (Syn.shift N)
-  let s' := Syn.shift (Syn.shift s)
-  let w' := Syn.shift (Syn.shift w)
-  let i : PTm (n + 1 + 1) := var 1
-  let j : PTm (n + 1 + 1) := var 0
-  let Δ := lt j N' :: (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i N' :=
+  let sh (v : PTm n) := Syn.shift (Syn.shift v)
+  let Δ := lt (var 0) (sh N) :: (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift).map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt (var 1) (sh N) :=
     (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt j N' := Prf.hyp0
-  have hk := digit_bound N' w' j hj
-  have positive : Δ ⊢[PRAAx] le one b' := (Order.shift_one_le (Order.shift_one_le hb).wk).wk
-  have left := (selected_columns_lookup A' b' N' (permutedWord b' N' s' w') i j hi hj).eqTrans
-    (cell_congr (.eqRefl _) (.eqRefl _) (permuted_word_at b' N' s' w' j positive hj))
-  have right := (columns_lookup (selectedColumns A' b' N' s') N' w' i j hi hj).eqTrans
-    (selected_columns_lookup A' b' N' s' i (digit N' w' j) hi hk)
-  have e := equal_values_of_recode_equal _ _ (recode_congr (left.eqTrans right.eqSymm))
-  simpa only [Δ, A', b', N', s', w', i, j, Syn.shift, Syn.subst_subst, Syn.subst_var, Fin.succ_zero_eq_one,
-    subst_selectedColumns, subst_permutedWord, subst_columns] using e
+  have positive : Δ ⊢[PRAAx] le one (sh b) := (Order.shift_one_le (Order.shift_one_le hb).wk).wk
+  simpa only [Δ, sh, Syn.shift, Syn.subst_subst, Syn.subst_var, Fin.succ_zero_eq_one,
+    subst_selectedColumns, subst_permutedWord, subst_columns] using
+    equal_values_of_recode_equal _ _ (recode_congr
+      (((selected_columns_lookup (sh A) (sh b) (sh N) (permutedWord (sh b) (sh N) (sh s) (sh w)) (var 1) (var 0) hi Prf.hyp0).eqTrans
+        (cell_congr (.eqRefl _) (.eqRefl _) (permuted_word_at (sh b) (sh N) (sh s) (sh w) (var 0) positive Prf.hyp0))).eqTrans
+        ((columns_lookup (selectedColumns (sh A) (sh b) (sh N) (sh s)) (sh N) (sh w) (var 1) (var 0) hi Prf.hyp0).eqTrans
+          (selected_columns_lookup (sh A) (sh b) (sh N) (sh s) (var 1) (digit (sh N) (sh w) (var 0)) hi
+            (digit_bound (sh N) (sh w) (var 0) Prf.hyp0))).eqSymm))
 
 /-- Reordering a chosen subset of left columns contributes the determinant's actual permutation sign. -/
 theorem left_columns_of_permuted_word (A b N s t : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (ht : Γ ⊢[PRAAx] lt t (count N)) :
     Γ ⊢[PRAAx] scalarDet (selectedColumns A b N (permutedWord b N s (wordCode N t))) N ≐
-      qmul (signPoint N (wordCode N t)) (scalarDet (selectedColumns A b N s) N) := by
-  let w := wordCode N t
-  let L := selectedColumns A b N s
-  have valid := (checker_reflection N w).iffMpr (retained_word N t ht)
-  exact (scalar_det_congr _ _ _ (left_columns_readback A b N s w hb)).eqTrans
-    (selection_permutation L N w (retained_bound N t ht) valid)
+      qmul (signPoint N (wordCode N t)) (scalarDet (selectedColumns A b N s) N) :=
+  (scalar_det_congr _ _ _ (left_columns_readback A b N s (wordCode N t) hb)).eqTrans
+    (selection_permutation (selectedColumns A b N s) N (wordCode N t) (retained_bound N t ht)
+      ((checker_reflection N (wordCode N t)).iffMpr (retained_word N t ht)))
 
 /-- Data for a fixed subset word and its two input tables. -/
 def orderedFiberData (A B b N s : PTm n) : PTm n := pairT A (rightFiberData B b N s)
@@ -177,13 +155,10 @@ private theorem ordered_fiber_at (A B b N s t : PTm n) :
     Γ ⊢[PRAAx] inst2 orderedFiberBody t (orderedFiberData A B b N s) ≐ orderedFiberTerm A B b N s t := by
   simp only [orderedFiberBody, inst2, subst_orderedFiberTerm, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  let d := orderedFiberData A B b N s
-  have first : Γ ⊢[PRAAx] fstT d ≐ A := fst_pair _ _
-  have inner : Γ ⊢[PRAAx] sndT d ≐ pairT B (pairT b (pairT N s)) := snd_pair _ _
-  have rest := inner.sndE
-  have tail := rest.sndE
+  have inner : Γ ⊢[PRAAx] sndT (orderedFiberData A B b N s) ≐ pairT B (pairT b (pairT N s)) := snd_pair _ _
   ipra_congr (orderedFiberTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [first, inner.fstE, rest.fstE, tail.fstE, tail.sndE, .eqRefl t] using [subst_orderedFiberTerm]
+    with [fst_pair _ _, inner.fstE, inner.sndE.fstE, inner.sndE.sndE.fstE, inner.sndE.sndE.sndE, .eqRefl t]
+    using [subst_orderedFiberTerm, orderedFiberData]
 
 /-- The fiber summand is the original ordered summand of the composed word. -/
 theorem ordered_fiber_body_at (A B b N s t : PTm n) :
@@ -200,33 +175,24 @@ theorem ordered_fiber_sum_eq (A B b N s : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] orderedFiberSum A B b N s ≐ qmul (scalarDet (selectedColumns A b N s) N)
       (scalarDet (rowMinor B (digitRows b N s) N) N) := by
   let d := scalarDet (selectedColumns A b N s) N
-  have e : Γ ⊢[PRAAx] orderedFiberSum A B b N s ≐ qmul d (rightFiberSum B b N s) := by
-    refine (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ (multiplyBody rightFiberBody) _ _
-      (pairT d (rightFiberData B b N s)) (.allI (.impI ?_))).eqTrans
-      (sum_multiply rightFiberBody d (count N) (rightFiberData B b N s))
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let b' := Syn.shift b
-    let N' := Syn.shift N
-    let s' := Syn.shift s
-    let t : PTm (n + 1) := var 0
-    let Δ := lt t (count N') :: Γ.map Fm.shift
-    let L := scalarDet (selectedColumns A' b' N' s') N'
-    let w := wordCode N' t
-    let u := permutedWord b' N' s' w
-    let r := rightProduct B' b' N' u
-    have ht : Δ ⊢[PRAAx] lt t (count N') := Prf.hyp0
-    have point := (ordered_fiber_at (Γ := Δ) A' B' b' N' s' t).eqTrans
-      (ordered_body_at A' B' b' N' u)
-    have split := qmul_congr (left_columns_of_permuted_word A' b' N' s' t (Order.shift_one_le hb).wk ht)
-      (.eqRefl r)
-    have align := (qmul_congr (qmul_commutative (Γ := Δ) (signPoint N' w) L) (.eqRefl r)).eqTrans
-      (qmul_associative L (signPoint N' w) r)
-    have read := (multiply_body_at (Γ := Δ) rightFiberBody L t (rightFiberData B' b' N' s')).eqTrans
-      (qmul_congr (.eqRefl _) (right_fiber_at B' b' N' s' t))
-    simpa only [Δ, A', B', b', N', s', t, d, L, Syn.shift, subst_orderedFiberData, subst_pairT,
-      subst_rightFiberData, subst_selectedColumns, subst_scalarDet, subst_count] using
-      point.eqTrans (split.eqTrans (align.eqTrans read.eqSymm))
-  exact e.eqTrans (qmul_congr (.eqRefl _) (right_fiber_sum_eq B b N s hb))
+  refine ((LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ (multiplyBody rightFiberBody) _ _
+    (pairT d (rightFiberData B b N s)) (.allI (.impI ?_))).eqTrans
+    (sum_multiply rightFiberBody d (count N) (rightFiberData B b N s))).eqTrans
+    (qmul_congr (.eqRefl _) (right_fiber_sum_eq B b N s hb))
+  let sh (v : PTm n) := Syn.shift v
+  let Δ := lt (var 0) (count (sh N)) :: Γ.map Fm.shift
+  let L := scalarDet (selectedColumns (sh A) (sh b) (sh N) (sh s)) (sh N)
+  let w := wordCode (sh N) (var 0); let u := permutedWord (sh b) (sh N) (sh s) w
+  let r := rightProduct (sh B) (sh b) (sh N) u
+  simpa only [Δ, sh, d, L, Syn.shift, subst_orderedFiberData, subst_pairT,
+    subst_rightFiberData, subst_selectedColumns, subst_scalarDet, subst_count] using
+    ((ordered_fiber_at (Γ := Δ) (sh A) (sh B) (sh b) (sh N) (sh s) (var 0)).eqTrans
+      (ordered_body_at (sh A) (sh B) (sh b) (sh N) u)).eqTrans
+      ((qmul_congr (left_columns_of_permuted_word (sh A) (sh b) (sh N) (sh s) (var 0) (Order.shift_one_le hb).wk Prf.hyp0)
+        (.eqRefl r)).eqTrans
+        (((qmul_congr (qmul_commutative (Γ := Δ) (signPoint (sh N) w) L) (.eqRefl r)).eqTrans
+          (qmul_associative L (signPoint (sh N) w) r)).eqTrans
+          ((multiply_body_at (Γ := Δ) rightFiberBody L (var 0) (rightFiberData (sh B) (sh b) (sh N) (sh s))).eqTrans
+            (qmul_congr (.eqRefl _) (right_fiber_at (sh B) (sh b) (sh N) (sh s) (var 0)))).eqSymm))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowSignedFiber
