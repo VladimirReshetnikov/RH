@@ -5287,13 +5287,17 @@ determinant argument.
   runs over dual pairs, group elements and support words, in that
   order. [Bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDisagreement.lean)
   finds a direction of disagreement for every rejected test.
-  Permutations of the support and the two affine laws suffice for
-  cancellation. The [level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTallyLevel.lean)
-  then uses the computed number of accepted changes of basis.
-  We still need the actual projections and characters, the support
-  and dual lists, the phase and Fourier identities, the translation
-  laws, local admissible lists, relative frames and the global
-  product bound for these counts.
+  The [word translations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutCancellation.lean)
+  give cancellation for matrices read from a digit layout. For a
+  strictly upper triangular layout with a valid address for every
+  digit, the [computed lookup](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutSlots.lean)
+  recovers each support word. The [dual calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualLevel.lean)
+  derives Fourier inversion from two checks on the free directions.
+  They must pair to zero with every support matrix and detect all
+  matrices outside the support. We still need the actual layouts,
+  those checks, the projection and phase-trace identities, and the
+  local lists, relative frames and product comparison for the
+  computed counts.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5312,11 +5316,13 @@ determinant argument.
   split prime and number of places. The [modular comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborModularDescent.lean)
   computes the local bases and sizes. Given reverse membership,
   [both preimages](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborColumnImage.lean)
-  give the requested column at a decoded place. The chart tables
-  still need these programs, the forward and reverse membership
-  checks and the dual trace identities. We also need the lattice
-  candidates and frames, marked isometries, endpoint counts and
-  a lower bound on the weighted number of marked vectors.
+  give the requested column at a decoded place. The [line test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLineDescent.lean)
+  uses computed readers in both directions and reduces membership
+  to two congruences per place and column. We still need the
+  integral forward and lift matrices, the congruences and signed
+  trace identities, the lattice candidates and frames, marked
+  isometries, endpoint counts and a lower bound on the weighted
+  number of marked vectors.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5337,11 +5343,14 @@ determinant argument.
   approximates the finite sum of the corresponding phases. The
   [multiplication estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicMultiplication.lean)
   charges the residual of the monic relation separately.
-  The [precision bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicResidualClock.lean)
-  makes that residual at most `2⁻ᵗ` given exact division and a lower
-  bound on the full product of proper factors. We still need to
-  combine the individual lower bounds, prove exact division for
-  composite conductors and identify the original field basis.
+  [Bounded induction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicDivisorFloor.lean)
+  combines the proper-factor bounds on the stored divisor product.
+  The [residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicNativeResidual.lean)
+  is at most `2⁻ᵗ` given exact division through the conductor. Its
+  [application to multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicNativeProduct.lean)
+  also takes bounds on coefficients, values and quotients. These
+  bounds, exact division for composite conductors and identification
+  of the original basis remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -5361,14 +5370,14 @@ determinant argument.
   dispensing with the inverse derivative witness for this factor.
   It still needs the labelled observations, filling bounds,
   source estimates on both sides and strict Gram margins.
-  [Bounding the three norms separately](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedProducer.lean)
-  also requires estimates for the two multipliers, a unit witness
-  for the corrected element, the local checks and the total cost.
-  The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
-  computes both global certificates given a quotient with no zero
-  divisors, a nonzero constant coefficient and a nonzero corrected
-  element. Constructing the field and proving the actual nonvanishing,
-  sample and local estimates remain open.
+  The [joint calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorProducer.lean)
+  uses the same samples for the Gram, gamma and volume factors.
+  The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorComparison.lean)
+  uses the rank of multiplication by the corrected element to
+  construct its inverse. This route needs neither a separate
+  irreducibility proof nor an inverse derivative estimate. The
+  three norm estimates still need to fit the numerical budget at
+  the rank selected by the level tests.
 * **Finite primes.** [The Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean)
   recovers sorted valuations from local partial product data aligned
   with the final polynomial. A separate [local basis test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalConjugation.lean)
