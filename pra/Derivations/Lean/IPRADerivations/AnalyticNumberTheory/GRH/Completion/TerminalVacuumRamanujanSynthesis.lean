@@ -81,7 +81,7 @@ private theorem matrix_at (f : PTm 2) (p P A x i k : PTm n) :
   ipra_congr (entry f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [h.fstE,h.sndE,r.fstE,r.sndE,.eqRefl i,.eqRefl k] using [subst_entry]
 
-private theorem synthesis_at (f : PTm 2) (p P A N x k : PTm n) :
+theorem synthesis_at (f : PTm 2) (p P A N x k : PTm n) :
     Γ ⊢[PRAAx] inst2 (synthesisBody f) k (pairT (data p P A x) N) ≐ synthesisTerm f p P A N x k := by
   simp only [synthesisBody,inst2,subst_synthesisTerm,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -92,7 +92,7 @@ private theorem synthesis_at (f : PTm 2) (p P A N x k : PTm n) :
   ipra_congr (synthesisTerm f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [l.fstE,l.sndE,r.fstE,snd_pair (pairT (pairT p P) (pairT A x)) N,r.sndE,.eqRefl k] using [subst_synthesisTerm]
 
-private theorem value_at (f : PTm 2) (p P A x i : PTm n) :
+theorem value_at (f : PTm 2) (p P A x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (valueBody f) i (data p P A x) ≐ valueTerm f p P A x i := by
   simp only [valueBody,inst2,subst_valueTerm,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
