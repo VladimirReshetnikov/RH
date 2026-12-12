@@ -2711,6 +2711,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovTriangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovRecover
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovPerturb
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovEvaluate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovInject
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRationalLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
