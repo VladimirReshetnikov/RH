@@ -61,6 +61,7 @@ import IPRADerivations.Algebra.TraceFormExact
 import IPRADerivations.Algebra.OrderLinear
 import IPRADerivations.Algebra.TraceFamily
 import IPRADerivations.Algebra.SplitNeighbor
+import IPRADerivations.Algebra.NormPositive
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
