@@ -37,16 +37,19 @@ open WindowBridgeNode (prefixShare)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem natural_factor (c : PTm n) :
-    Γ ⊢[PRAAx] axis (reciprocal (naturalPoint (succ c))) := by
+theorem natural_reciprocal (c : PTm n) :
+    Γ ⊢[PRAAx] reciprocal (naturalPoint (succ c)) ≐ radiusPoint one (succ c) := by
   let a := radiusPoint one (succ c)
   let b := naturalPoint (succ c)
   have hc := Common.one_le_succ (Γ := Γ) c
-  have e : Γ ⊢[PRAAx] a ≐ reciprocal b :=
-    ((qmul_one_right a (ofGaussian_canonical _ _ hc)).eqSymm.eqTrans
-      (qmul_congr (.eqRefl _) (FarRightLinks.natural_inverse c).eqSymm)).eqTrans
-        (qmul_roundtrip a b _ (inverse_radius _ _ hc (le_refl one)) (reciprocal_canonical b))
-  exact axis_congr e (actual_positive_fraction _ _ hc).andE₁
+  exact (((qmul_one_right a (ofGaussian_canonical _ _ hc)).eqSymm.eqTrans
+    (qmul_congr (.eqRefl _) (FarRightLinks.natural_inverse c).eqSymm)).eqTrans
+      (qmul_roundtrip a b _ (inverse_radius _ _ hc (le_refl one)) (reciprocal_canonical b))).eqSymm
+
+theorem natural_factor (c : PTm n) :
+    Γ ⊢[PRAAx] axis (reciprocal (naturalPoint (succ c))) :=
+  axis_congr (natural_reciprocal c).eqSymm
+    (actual_positive_fraction _ _ (Common.one_le_succ c)).andE₁
 
 variable (g : Grid)
 
@@ -113,6 +116,7 @@ theorem comparisons (N x p C E K κ f R : PTm n) (hK : Γ ⊢[PRAAx] axis K)
   exact compare_row _ _ R' (nodeDen g x') (read g i x' p' C' E' K' κ' f')
     (unit_positive _) signed (qsub_canonical _ _) (small.allOpen.wk.impE hi)
 
+#print axioms natural_reciprocal
 #print axioms natural_factor
 #print axioms on_tail
 #print axioms signs
