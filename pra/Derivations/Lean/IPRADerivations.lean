@@ -2667,6 +2667,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassProductPri
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassParallel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassIntersection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassIncidence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassProgram
