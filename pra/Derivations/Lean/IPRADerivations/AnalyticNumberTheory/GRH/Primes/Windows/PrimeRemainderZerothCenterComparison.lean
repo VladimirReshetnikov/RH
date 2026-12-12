@@ -34,7 +34,7 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem signed_readback (A B F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
+theorem signed_readback (A B F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] GaussianRationalMetric.qsub (radiusPoint A F) (radiusPoint B F) ≐
       realPoint (ZT.mk A B) F := by
   let U := code (ZT.mk A B) (ZT.ofNat zero)
