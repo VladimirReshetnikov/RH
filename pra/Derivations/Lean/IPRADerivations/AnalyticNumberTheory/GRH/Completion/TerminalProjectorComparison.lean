@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorOrbit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainCeiling
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalLattice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalOrbitTarget
@@ -81,7 +82,7 @@ def checks (W : PTm 1) :=
     SpreadProjectorOrbit.checks S cutoffCoordinate t M a.coordinates a.entry
       a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
       a.scale a.parameter ⋏
-    z.guards ⋏ z.full ⋏ z.determinant ⋏ z.latticeTests W
+    z.guards ⋏ z.nonzero ⋏ z.determinant ⋏ z.latticeTests W
 
 theorem orbit (W : PTm 1)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -91,12 +92,16 @@ theorem orbit (W : PTm 1)
       zero zero zero := by
   let z := data S t M a w
   unfold checks at h
-  ipra_rcases h as ⟨hM,stack,guards,full,cap,localTests⟩
+  ipra_rcases h as ⟨hM,stack,guards,nz,cap,localTests⟩
   have obs := SpreadProjectorOrbit.orbit S cutoffCoordinate t M a.coordinates a.entry
     a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
     a.scale a.parameter sources.andE₁ sources.andE₂ large stack
-  exact z.checks S t M a.columns zero zero zero hM obs guards full cap
-    (z.places_of_lattices W full localTests) (w.price _ _ guards)
+  have arch := z.estimates (target S t M a.columns zero zero zero) guards.andE₂.andE₂ cap
+    (w.price _ _ guards)
+  have places : Γ ⊢[PRAAx] z.places :=
+    TerminalLocalLattice.signed _ _ _ _ _ _ nz localTests
+  exact .andI hM (.andI obs (.andI guards.andE₁ (.andI guards.andE₂.andE₁
+    (.andI arch.andE₁ (.andI guards.andE₂.andE₂ (.andI nz (.andI places arch.andE₂)))))))
 
 #print axioms orbit
 
