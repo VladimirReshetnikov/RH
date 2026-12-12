@@ -34,6 +34,7 @@ import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.ParityArith
 import IPRADerivations.Core.Telescoping
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.SumConvolution
 import IPRADerivations.Core.SumPalindrome
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.IntCertificates
@@ -7185,6 +7186,7 @@ import IPRADerivations.Combinatorics.LegendreFact
 import IPRADerivations.Combinatorics.CatalanValuation
 import IPRADerivations.Combinatorics.CentralBinomial
 import IPRADerivations.Combinatorics.CentralBinomialConvolution
+import IPRADerivations.Combinatorics.CentralBinomialSeries
 import IPRADerivations.Combinatorics.CatalanSquares
 import IPRADerivations.Combinatorics.CatalanHalving
 import IPRADerivations.Combinatorics.CatalanBallot
