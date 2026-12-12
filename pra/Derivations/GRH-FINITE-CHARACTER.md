@@ -121,6 +121,16 @@ Evaluating two equal outputs on $X^j v$, in increasing order of $j$,
 recovers $b_{2r},\ldots,b_0$, then $w$. Hence the size of the fibre
 times $p^{2r+1}$ is at most $p^n$.
 
+The [covector bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCount.lean)
+`SpreadKrylov.count` is checked in iPRA. In dimension $L+1+k$ it
+bounds the size of a labelled family by $p^k$. The hypotheses require
+distinct covectors modulo $p$ at distinct list positions, common evaluations
+of the covectors, and the prescribed pairings between the probe rows
+and test vectors. The [injection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovInject.lean)
+uses the probe rows in reverse order. For the application above take
+$L=2r$. We still need to derive these hypotheses from the entries of
+the admissible bases.
+
 For fixed $v,w$ compare two admissible bases. In either basis, $X^j v$
 for $0≤j<r$ has the same prescribed leading coefficient on $e_{j+1}$
 and no later coordinates. This fixes the first flag with all successive
