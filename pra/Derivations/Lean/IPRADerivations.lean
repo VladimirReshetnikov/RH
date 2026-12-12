@@ -2702,6 +2702,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassScalarSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassTableTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDualKernel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDualProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDualVolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRationalLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
