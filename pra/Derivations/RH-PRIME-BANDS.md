@@ -219,9 +219,13 @@ $$
 For exact zeros in the open strip its nonvanishing is enough
 asymptotically. For finite approximations we want an explicit
 lower bound even at $\beta=1$. Fix any two sufficiently large
-primes $p<q$ allowed by the rest of the construction. Choose an
-fresh integer $H\ge1$ bounding the peak's absolute ordinate and put
-$n=Hq$ and $U=q^n$. These choices can precede the choice of grid.
+primes $p<q$ allowed by the rest of the construction. Write
+$H_0$ for the bound on the crossed entry's absolute ordinate.
+The [peak height calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerHeight.lean)
+gives $\gamma_\star^2\le4C+5+H_0^2$ from the score comparison
+and $0\le\beta_\star\le2$. Set
+$H=1+\lfloor\sqrt{4C+5+H_0^2}\rfloor$, $n=Hq$ and $U=q^n$.
+Given $C,H_0,p,q$, both power searches are independent of the grid.
 
 **Checked integer step.** The iPRA theorem
 [nearby](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerNearby.lean)
