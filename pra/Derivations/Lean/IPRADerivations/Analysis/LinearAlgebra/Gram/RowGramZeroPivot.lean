@@ -106,7 +106,7 @@ private theorem weighted_adjoint_term_zero (t z : PTm n)
     have pz := (point_recode z).eqSymm.eqTrans ((point_congr rz).eqTrans point_zero)
     exact (qmul_congr (.eqRefl _) pz).eqTrans (qmul_zero_right _)
 
-private theorem zero_pivot_adjoint_at (w : PTm 2) (A b N x r : PTm n)
+theorem zero_pivot_adjoint_at (w : PTm 2) (A b N x r : PTm n)
     (hN : Γ ⊢[PRAAx] lt zero N) (hr : Γ ⊢[PRAAx] lt r b)
     (hp : Γ ⊢[PRAAx] cell (weightedGram w A b N x) zero zero ≐ qzero) :
     Γ ⊢[PRAAx] cell (weightedAdjoint w A b N x) zero r ≐ qzero := by
