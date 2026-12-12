@@ -76,6 +76,33 @@ variable (S : Inputs) (t M : PTm 1) (a : Stack) (w : Norm)
 
 def data := w.ceiling (selected S t M a.columns) (target S t M a.columns zero zero zero)
 
+def placeChecks :=
+  let z := data S t M a w
+  le one M ⋏
+    SpreadProjectorOrbit.checks S cutoffCoordinate t M a.coordinates a.entry
+      a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
+      a.scale a.parameter ⋏
+    z.guards ⋏ z.nonzero ⋏ z.determinant ⋏ z.places
+
+theorem orbit_of_places
+    (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) cutoffCoordinate)
+    (h : Γ ⊢[PRAAx] placeChecks S t M a w) :
+    Γ ⊢[PRAAx] TerminalOrbitComparison.checks S t M a.columns (data S t M a w).height
+      zero zero zero := by
+  let z := data S t M a w
+  unfold placeChecks at h
+  ipra_rcases h as ⟨hM,stack,guards,nz,cap,places⟩
+  have obs := SpreadProjectorOrbit.orbit S cutoffCoordinate t M a.coordinates a.entry
+    a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
+    a.scale a.parameter sources.andE₁ sources.andE₂ large stack
+  have arch := z.estimates (target S t M a.columns zero zero zero) guards.andE₂.andE₂ cap
+    (w.price _ _ guards)
+  exact .andI hM (.andI obs (.andI guards.andE₁ (.andI guards.andE₂.andE₁
+    (.andI arch.andE₁ (.andI guards.andE₂.andE₂ (.andI nz (.andI places arch.andE₂)))))))
+
+#print axioms orbit_of_places
+
 def checks (W : PTm 1) :=
   let z := data S t M a w
   le one M ⋏
@@ -93,15 +120,10 @@ theorem orbit (W : PTm 1)
   let z := data S t M a w
   unfold checks at h
   ipra_rcases h as ⟨hM,stack,guards,nz,cap,localTests⟩
-  have obs := SpreadProjectorOrbit.orbit S cutoffCoordinate t M a.coordinates a.entry
-    a.reference a.perm a.inverse a.lastGroup a.dimension a.blocks a.interior a.factors
-    a.scale a.parameter sources.andE₁ sources.andE₂ large stack
-  have arch := z.estimates (target S t M a.columns zero zero zero) guards.andE₂.andE₂ cap
-    (w.price _ _ guards)
   have places : Γ ⊢[PRAAx] z.places :=
     TerminalLocalLattice.signed _ _ _ _ _ _ nz localTests
-  exact .andI hM (.andI obs (.andI guards.andE₁ (.andI guards.andE₂.andE₁
-    (.andI arch.andE₁ (.andI guards.andE₂.andE₂ (.andI nz (.andI places arch.andE₂)))))))
+  exact orbit_of_places S t M a w sources large
+    (.andI hM (.andI stack (.andI guards (.andI nz (.andI cap places)))))
 
 #print axioms orbit
 
