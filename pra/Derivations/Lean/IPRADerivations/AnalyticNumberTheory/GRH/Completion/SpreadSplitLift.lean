@@ -47,7 +47,7 @@ theorem level_perm (p N s g x d u : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (hg : Γ ⊢[PRAAx] lt g (survivors p N s)) :
     Γ ⊢[PRAAx] contract (forLevel conjugate) (forLevel reverseConjugate) (survivors p N s)
       (pairT g (pairT x (pairT d (input p N s u)))) := by
-  have h := survivor_belongs _ _ _ _ f hg
+  have h := word_belongs _ _ _ _ f hg
   have k := inverse_belongs _ _ _ _ f h
   have l := left_inverse _ _ _ _ f.andE₁ f.andE₂.andE₁ h.andE₁ h.andE₂
   have r := right_inverse _ _ _ _ f.andE₁ f.andE₂.andE₁ h.andE₂

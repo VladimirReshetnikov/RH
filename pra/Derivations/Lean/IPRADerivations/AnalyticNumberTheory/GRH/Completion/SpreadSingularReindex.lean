@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularChange
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularOrigin
 
 /-! Transport multiplication on the two sides through the
-rank and selection maps of the actual survivor interval. -/
+survivor list with the identity at index zero. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 420000
@@ -16,28 +16,22 @@ open LeanProofs.IPRA.Foundations.BoundedReflection (allB exB wit all_elim all_in
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def transportIndex (p N s a b i : PTm n) :=
-  index p N s (twoSided p N s a b (survivor p N s i))
+  groupRank p N s (twoSided p N s a b (groupWord p N s i))
 
 ipra_subst transportIndex
 
-theorem index_congr (p N s : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] index p N s a ≐ index p N s b := by
-  ipra_rw [h] using [subst_index]
-
-theorem survivor_belongs (p N s i : PTm n) (f : Γ ⊢[PRAAx] field p N)
-    (hi : Γ ⊢[PRAAx] lt i (survivors p N s)) :
-    Γ ⊢[PRAAx] belongs p N s (survivor p N s i) := by
-  have h := enumerate _ _ _ _ f.andE₁ f.andE₂.andE₂ hi
-  exact .andI h.andE₁ h.andE₂.andE₁
+theorem rank_congr (p N s : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] groupRank p N s a ≐ groupRank p N s b := by
+  ipra_rw [h] using [subst_groupRank]
 
 theorem transport_read (p N s a b i : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (ha : Γ ⊢[PRAAx] belongs p N s a) (hb : Γ ⊢[PRAAx] belongs p N s b)
     (hi : Γ ⊢[PRAAx] lt i (survivors p N s)) :
     let j := transportIndex p N s a b i
     Γ ⊢[PRAAx] lt j (survivors p N s) ⋏
-      survivor p N s j ≐ twoSided p N s a b (survivor p N s i) := by
-  have h := change_belongs _ _ _ _ _ _ f ha hb (survivor_belongs _ _ _ _ f hi)
-  exact locate_tuple _ _ _ _ f.andE₁ h.andE₁ h.andE₂
+      groupWord p N s j ≐ twoSided p N s a b (groupWord p N s i) := by
+  have h := change_belongs _ _ _ _ _ _ f ha hb (word_belongs _ _ _ _ f hi)
+  exact word_rank _ _ _ _ f h
 
 theorem transport_combine (p N s a b c d i : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (hc : Γ ⊢[PRAAx] belongs p N s c) (hd : Γ ⊢[PRAAx] belongs p N s d)
@@ -45,7 +39,7 @@ theorem transport_combine (p N s a b c d i : PTm n) (f : Γ ⊢[PRAAx] field p N
     Γ ⊢[PRAAx] transportIndex p N s a b (transportIndex p N s c d i) ≐
       transportIndex p N s (product p N s a c) (product p N s d b) i := by
   have h := (transport_read _ _ _ _ _ _ f hc hd hi).andE₂
-  exact index_congr _ _ _ ((change_congr _ _ _ (.eqRefl a) (.eqRefl b) h).eqTrans
+  exact rank_congr _ _ _ ((change_congr _ _ _ (.eqRefl a) (.eqRefl b) h).eqTrans
     (combine _ _ _ _ _ _ _ _ f))
 
 theorem transport_cancel (p N s a b c d i : PTm n) (f : Γ ⊢[PRAAx] field p N)
@@ -55,11 +49,10 @@ theorem transport_cancel (p N s a b c d i : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (hi : Γ ⊢[PRAAx] lt i (survivors p N s)) :
     Γ ⊢[PRAAx] transportIndex p N s a b (transportIndex p N s c d i) ≐ i := by
   have h := (transport_read _ _ _ _ _ _ f hc hd hi).andE₂
-  have e := cancel_pair _ _ _ _ _ _ _ _ f (survivor_belongs _ _ _ _ f hi) l r
-  exact (index_congr _ _ _ ((change_congr _ _ _ (.eqRefl a) (.eqRefl b) h).eqTrans e)).eqTrans
-    (enumerate _ _ _ _ f.andE₁ f.andE₂.andE₂ hi).andE₂.andE₂
+  have e := cancel_pair _ _ _ _ _ _ _ _ f (word_belongs _ _ _ _ f hi) l r
+  exact (rank_congr _ _ _ ((change_congr _ _ _ (.eqRefl a) (.eqRefl b) h).eqTrans e)).eqTrans
+    (rank_word _ _ _ _ f hi)
 
-#print axioms survivor_belongs
 #print axioms transport_read
 #print axioms transport_combine
 #print axioms transport_cancel

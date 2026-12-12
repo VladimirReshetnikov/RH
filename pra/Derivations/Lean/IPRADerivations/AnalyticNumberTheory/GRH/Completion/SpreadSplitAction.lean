@@ -29,8 +29,8 @@ theorem compose_at (p N s g i y j : PTm n) (f : Γ ⊢[PRAAx] field p N)
     Γ ⊢[PRAAx] move conjugate j (move conjugate g i x y) x y ≐
       move conjugate (inst2 translate j (key g i x y)) i x y := by
   intro x
-  have a := survivor_belongs _ _ _ _ f hg
-  have b := survivor_belongs _ _ _ _ f hj
+  have a := word_belongs _ _ _ _ f hg
+  have b := word_belongs _ _ _ _ f hj
   have e := translate_read p N s g i y j f hg hj
   have v := (reciprocal_congr _ _ _ e).eqTrans (reciprocal_product _ _ _ _ _ f b a)
   have inner := run _ _ _ _ _ _ _ i (conjugate_program (Γ := Γ) p N s g y)
@@ -38,7 +38,7 @@ theorem compose_at (p N s g i y j : PTm n) (f : Γ ⊢[PRAAx] field p N)
   refine (run _ _ _ _ _ _ _ _ (conjugate_program p N s j y)).eqTrans ?_
   refine (transport_combine _ _ _ _ _ _ _ _ f a (inverse_belongs _ _ _ _ f a) hi).eqTrans ?_
   refine Prf.eqSymm ((run _ _ _ _ _ _ _ _ (conjugate_program p N s _ y)).eqTrans ?_)
-  exact index_congr _ _ _ (change_congr _ _ _ e v (.eqRefl _))
+  exact rank_congr _ _ _ (change_congr _ _ _ e v (.eqRefl _))
 
 theorem translates_at (p N s g y : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (hg : Γ ⊢[PRAAx] lt g (survivors p N s)) :

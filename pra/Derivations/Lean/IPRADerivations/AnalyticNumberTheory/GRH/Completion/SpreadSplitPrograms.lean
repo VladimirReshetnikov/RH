@@ -24,7 +24,7 @@ private def program (x : PTm 2) (f : PTm 2 → PTm 2 → PTm 2 → PTm 2 → PTm
   let p := fstT (fstT x)
   let N := sndT (fstT x)
   let s := sndT x
-  let a := survivor p N s (fstT (var 1))
+  let a := groupWord p N s (fstT (var 1))
   f p N s a (reciprocal p N s a)
 
 def conjugate : PTm 2 :=
@@ -42,34 +42,34 @@ def reverseTranslate : PTm 2 :=
     transportIndex p N s (identity p N s) b (var 0)
 
 theorem conjugate_program (p N s g y : PTm n) :
-    let a := survivor p N s g
+    let a := groupWord p N s g
     Γ ⊢[PRAAx] realizes conjugate p N s a (reciprocal p N s a) (pairT g (pairT (parameters p N s) y)) := by
   intro a
   unfold a realizes parameters
-  ipra_enter [] using [subst_transportIndex,subst_reciprocal,subst_survivor]
-  ipra_eval [conjugate,program,subst_transportIndex,subst_survivor,subst_reciprocal]
+  ipra_enter [] using [subst_transportIndex,subst_reciprocal,subst_groupWord]
+  ipra_eval [conjugate,program,subst_transportIndex,subst_groupWord,subst_reciprocal]
 
 theorem reverse_program (p N s g y : PTm n) :
-    let a := survivor p N s g
+    let a := groupWord p N s g
     Γ ⊢[PRAAx] realizes reverseConjugate p N s (reciprocal p N s a) a (pairT g (pairT (parameters p N s) y)) := by
   intro a
   unfold a realizes parameters
-  ipra_enter [] using [subst_transportIndex,subst_reciprocal,subst_survivor]
-  ipra_eval [reverseConjugate,program,subst_transportIndex,subst_survivor,subst_reciprocal]
+  ipra_enter [] using [subst_transportIndex,subst_reciprocal,subst_groupWord]
+  ipra_eval [reverseConjugate,program,subst_transportIndex,subst_groupWord,subst_reciprocal]
 
 theorem translate_program (p N s g i y : PTm n) :
-    Γ ⊢[PRAAx] realizes translate p N s (identity p N s) (survivor p N s g)
+    Γ ⊢[PRAAx] realizes translate p N s (identity p N s) (groupWord p N s g)
       (SpreadClassMass.key g i (parameters p N s) y) := by
   unfold realizes SpreadClassMass.key parameters
-  ipra_enter [] using [subst_transportIndex,subst_identity,subst_survivor]
-  ipra_eval [translate,program,subst_transportIndex,subst_survivor,subst_identity]
+  ipra_enter [] using [subst_transportIndex,subst_identity,subst_groupWord]
+  ipra_eval [translate,program,subst_transportIndex,subst_groupWord,subst_identity]
 
 theorem undo_program (p N s g i y : PTm n) :
-    Γ ⊢[PRAAx] realizes reverseTranslate p N s (identity p N s) (reciprocal p N s (survivor p N s g))
+    Γ ⊢[PRAAx] realizes reverseTranslate p N s (identity p N s) (reciprocal p N s (groupWord p N s g))
       (SpreadClassMass.key g i (parameters p N s) y) := by
   unfold realizes SpreadClassMass.key parameters
-  ipra_enter [] using [subst_transportIndex,subst_identity,subst_survivor,subst_reciprocal]
-  ipra_eval [reverseTranslate,program,subst_transportIndex,subst_survivor,subst_identity,subst_reciprocal]
+  ipra_enter [] using [subst_transportIndex,subst_identity,subst_groupWord,subst_reciprocal]
+  ipra_eval [reverseTranslate,program,subst_transportIndex,subst_groupWord,subst_identity,subst_reciprocal]
 
 #print axioms conjugate_program
 #print axioms reverse_program
