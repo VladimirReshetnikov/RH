@@ -3064,6 +3064,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsLambdaMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsPrimeMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsMeshBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsMeshChange
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsMeshTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsMovingClock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsMovingMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTailParameters
