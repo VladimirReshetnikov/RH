@@ -85,7 +85,7 @@ private theorem stage_start (F G m x d : PTm n) (h : Γ ⊢[PRAAx] constantValue
     (s.eqTrans ((qmul_congr (orbit_zero F' m' zero x' (var 0) hr) (.eqRefl d')).eqSymm.eqTrans
       (singleton_orbit F' m' zero x' zero d' (var 0) hr).eqSymm)))
 
-private theorem constant_matrix_cell (F G m x d r j : PTm n)
+theorem constant_matrix_cell (F G m x d r j : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hF : Γ ⊢[PRAAx] rowShape F m zero) (hG : Γ ⊢[PRAAx] rowShape G m zero)
     (h : Γ ⊢[PRAAx] constantValues G m x d) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (evaluatedTable (GaussianPolynomialMultiplicationMatrix.matrix F G m zero zero) m x) r j ≐

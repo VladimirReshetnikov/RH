@@ -129,7 +129,7 @@ private theorem compare_source_cells (F G H m a b x r j : PTm n)
         ((literal_stage_coordinates F H m b zero x j (slot m r) hm hF hH rr).eqSymm.eqTrans
           (multiplication_matrix_cell F H m b zero x r j hr hj).eqSymm)))
 
-private theorem compare_remainder_cells (F G H m r j : PTm n)
+theorem compare_remainder_cells (F G H m r j : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hLen : Γ ⊢[PRAAx] length F ≐ m)
     (hF : Γ ⊢[PRAAx] rowShape F m zero) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     cell (sourceMatrix (embRows F m one) (embRows (RationalMonicSplitProduct.productRemainder F G H m) m one)
