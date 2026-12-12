@@ -5655,9 +5655,14 @@ is computed.
    reduces the regular representation part to a trace rule, a phase
    table and a rank bound. The [root criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootLevel.lean)
    uses the [exact orbit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelOrbitCount.lean).
-   Construct the polynomial evaluation and word programs, prove the
-   vanishing and separation checks, and supply the retained dimension
-   bound, level sizes and actual projection generators.
+   [Field evaluation and bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLevel.lean)
+   now supply the two programs. Construct the irreducible polynomial
+   and generator and prove that the conjugate products have
+   [coefficient words over the prime field](GRH-FINITE-CHARACTER.md).
+   Prove the retained dimension bound and level sizes and give
+   the actual projection generators. For the second moment, supply
+   the integral lattice data and marked maps and establish the shell
+   counts and the [metric bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricCost.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
    traces. Construct the rational filling matrix and bound the
@@ -5665,12 +5670,17 @@ is computed.
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The [quadratic coefficient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
    reads one stored table. The [translated coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
-   use integral input rows that still need to be constructed.
+   use [signed integral rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumIntegralCoordinateRows.lean).
+   For the actual representatives prove integrality of both
+   quadratic traces and both scaled coefficients.
    For each selected column and embedding, the
    [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedMassReadings.lean) uses
    the sum of the absolute coefficient sizes and a uniform response
-   energy bound. Supply the source tables, embedding estimates,
-   coefficient bounds, individual responses and auxiliary columns.
+   energy bound. The [lift argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMass.lean)
+   assembles the latter from individual estimates. Supply the
+   source tables, embedding estimates, coefficient bounds,
+   lift matrices, approximation errors, [class counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
+   and auxiliary columns.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
    for multiplication by the corrected element. Verify the
