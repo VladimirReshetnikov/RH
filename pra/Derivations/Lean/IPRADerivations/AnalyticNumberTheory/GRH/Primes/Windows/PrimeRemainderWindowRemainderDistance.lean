@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowIntegerSmoothing
+import IPRADerivations.Core.OrderTactics
 
 /-! Compare the original geometric rows with the ordinary finite
 smoothed prime remainder at their literal integer cutoffs. -/
@@ -18,14 +19,13 @@ open CenteredGeometricPrimeModel (sourceDenominator)
 open CenteredGeometricPrimeModelGuard (common_positive totient_positive)
 open CenteredGeometricPrimeMoment (Data common hData harmonicSlope)
 open CenteredGeometricPrimeSource (sourceNeg sourcePos source_neg_at source_pos_at)
-open GammaEulerMesh (factorial_positive)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianFastValueCut (distance_difference)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (ofGaussian_canonical positive_product qadd qmul)
+open GaussianRationalHorner (ofGaussian_canonical qadd qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
@@ -98,19 +98,17 @@ theorem prime_floor_distance (data : Data) (i x : PTm n)
   have pay : Γ ⊢[PRAAx] le (g*(N*F)) (H*D) :=
     le_congr (.eqRefl _) cleared
       (mul_le_mul_right (N*F) (le_trans gap (mul_le_mul_left (fact N*W) mass)))
-  have hL0 := common_positive (Γ := Γ) data x
-  have hR := positive_product N (fact N) hn.andE₁ (factorial_positive _)
-  have hF : Γ ⊢[PRAAx] le one F := factorial_positive _
-  have hD : Γ ⊢[PRAAx] le one D := positive_product (L*F) R (positive_product L F hL0 hF) hR
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [common_positive (Γ := Γ) data x, hn.andE₁]
   have raw : Γ ⊢[PRAAx] radiusPoint P (L*F) ≐ radiusPoint A D :=
-    (radius_rescale P (L*F) R (positive_product L F hL0 hF) hR).eqSymm.eqTrans
-      (radius_congr (mul_comm P R) (.eqRefl D))
+    (radius_rescale P (L*F) R (by ipra_pos with [common_positive (Γ := Γ) data x])
+      (by ipra_pos with [hn.andE₁])).eqSymm.eqTrans (radius_congr (mul_comm P R) (.eqRefl D))
   have ordinary : Γ ⊢[PRAAx] radiusPoint S (R*F) ≐ radiusPoint B D :=
-    (radius_rescale S (R*F) L (positive_product R F hR hF) hL0).eqSymm.eqTrans
+    (radius_rescale S (R*F) L (by ipra_pos with [hn.andE₁])
+      (by ipra_pos with [common_positive (Γ := Γ) data x])).eqSymm.eqTrans
       (radius_congr (mul_comm S L) (by unfold D; ipra_ring))
   have value := (qsub_congr raw ordinary).eqTrans (radius_sub_of_le A B D hBA hD)
   exact bound_congr value.eqSymm (.eqRefl H) (.eqRefl _) (bounded_radius_mono _ g D H (N*F)
-    hD (positive_product N F hn.andE₁ hF) pay (radius_bounded g D hD))
+    hD (by ipra_pos with [hn.andE₁]) pay (radius_bounded g D hD))
 
 private theorem centered_components (P V R T F cp cn : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hT : Γ ⊢[PRAAx] le one T) (hF : Γ ⊢[PRAAx] le one F) :
@@ -119,16 +117,16 @@ private theorem centered_components (P V R T F cp cn : PTm n)
       qsub (qadd (radiusPoint P (R*F)) (radiusPoint cn F))
         (qadd (radiusPoint V (T*F)) (radiusPoint cp F)) := by
   intro D
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product R T hR hT) hF
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
   have prime : Γ ⊢[PRAAx] radiusPoint (T*P) D ≐ radiusPoint P (R*F) :=
     (radius_congr (mul_comm T P) (by unfold D; ipra_ring)).eqTrans
-      (radius_rescale P (R*F) T (positive_product R F hR hF) hT)
+      (radius_rescale P (R*F) T (by ipra_pos) hT)
   have charge : Γ ⊢[PRAAx] radiusPoint (R*V) D ≐ radiusPoint V (T*F) :=
     (radius_congr (mul_comm R V) (by unfold D; ipra_ring)).eqTrans
-      (radius_rescale V (T*F) R (positive_product T F hT hF) hR)
+      (radius_rescale V (T*F) R (by ipra_pos) hR)
   have center (c : PTm n) : Γ ⊢[PRAAx] radiusPoint (R*T*c) D ≐ radiusPoint c F :=
     (radius_congr (mul_comm (R*T) c) (mul_comm (R*T) F)).eqTrans
-      (radius_rescale c F (R*T) hF (positive_product R T hR hT))
+      (radius_rescale c F (R*T) hF (by ipra_pos))
   have pos :=
     (radius_congr (by ipra_ring : Γ ⊢[PRAAx] T*(P+R*cn) ≐ T*P+R*T*cn) (.eqRefl D)).eqTrans
       ((radius_add_same (T*P) (R*T*cn) D hD).eqSymm.eqTrans (qadd_congr prime (center cn)))
@@ -170,7 +168,7 @@ private theorem geometric_components (data : Data) (i x : PTm n)
     (source_pos_at data i x).eqTrans (by change Γ ⊢[PRAAx] T*P+R*T*cn ≐ T*(P+R*cn); ipra_ring)
   have m : Γ ⊢[PRAAx] inst2 (sourceNeg data) i x ≐ R*(V+T*cp) := source_neg_at data i x
   exact (qsub_congr (radius_congr p (.eqRefl D)) (radius_congr m (.eqRefl D))).eqTrans
-    (centered_components P V R T F cp cn (common_positive data x) hT (factorial_positive _))
+    (centered_components P V R T F cp cn (common_positive data x) hT (by ipra_pos))
 
 private theorem integer_components (data : Data) (i x : PTm n)
     (hN : Γ ⊢[PRAAx] le one (rowCutoff data.grid i x))
@@ -208,8 +206,7 @@ private theorem integer_components (data : Data) (i x : PTm n)
   have neg : Γ ⊢[PRAAx] remainderNeg d y cp ≐ R*(V+T*cp) :=
     congrMul Rread (congrAdd Vread (congrMul Tread (.eqRefl cp)))
   exact (qsub_congr (radius_congr pos dp) (radius_congr neg dp)).eqTrans
-    (centered_components P V R T F cp cn (positive_product N (fact N) hN (factorial_positive _)) hT
-      (factorial_positive _))
+    (centered_components P V R T F cp cn (by ipra_pos) hT (by ipra_pos))
 
 /-- At the literal integer cutoff the ordinary signed remainder agrees
 with the original geometric row up to explicit floor and mesh errors. -/
@@ -249,21 +246,20 @@ theorem remainder_floor_distance (data : Data) (i x : PTm n)
   let cn := radiusPoint (scalarAt data.centerNeg x) F
   have hN := (row_cutoff_bounds data.grid data.horizon i x hS hi).andE₁
   have hR := (row_cutoff_power_budget data.grid i x hS).andE₁
-  have hF : Γ ⊢[PRAAx] le one F := factorial_positive _
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hN hM
+  have hF : Γ ⊢[PRAAx] le one F := by ipra_pos
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
   have hT : Γ ⊢[PRAAx] le one T := totient_positive _ hq
   have hL : Γ ⊢[PRAAx] le (M*N) J := le_trans (mul_le_mul_left M (le_add_right N one)) hLog
   have capH : Γ ⊢[PRAAx] le H (C*F) :=
     le_congr (.eqRefl H) (by unfold C; ipra_ring)
       (mul_le_mul_left two (add_le_add_right (num 4*F) (harmonic_log_at_row_power M F N r hN hR)))
   have prime : Γ ⊢[PRAAx] distanceBounded P U C N :=
-    distance_radius_mono P U H (N*F) C N (positive_product _ _ hN hF) hN
+    distance_radius_mono P U H (N*F) C N (by ipra_pos) hN
       (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right N capH))
       (prime_floor_distance data i x hS hi hM hL hCheb)
   let inv := radiusPoint one T
   have boundInv : Γ ⊢[PRAAx] GaussianRationalMetric.bounded inv one one :=
-    bounded_radius_mono inv one T one one hT (le_refl one)
-      (le_congr (Common.mul_one_right one).eqSymm (one_mul T).eqSymm hT) (radius_bounded one T hT)
+    bounded_radius_mono inv one T one one hT (le_refl one) (by ipra_le! with [hT]) (radius_bounded one T hT)
   have scale (b : PTm n) : Γ ⊢[PRAAx] qmul inv (radiusPoint b F) ≐ radiusPoint b (T*F) :=
     (radius_multiply one T b F hT hF).eqTrans (radius_congr (one_mul b) (.eqRefl _))
   have log := original_slope_against_integer_cutoff data.grid data.horizon i x M J hS hi hM hSlope hLog
@@ -280,11 +276,10 @@ theorem remainder_floor_distance (data : Data) (i x : PTm n)
     distance_congr (.eqRefl _) (.eqRefl _) (add_zero E) (.eqRefl D)
       (sum_distance _ _ cp cp E zero D hD charge (distance_refl_zero cp D hD))
   have combined := distance_difference _ _ _ _ C N E D hN hD plus minus
-  have cleared : Γ ⊢[PRAAx] ((C*D+E*N)*D) ≐ ((C+one)*M+(num 6+two*e)*N)*(N*D) := by
-    unfold D E
-    ipra_ring
-  have paid := distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hN hD) hD
-    (le_congr (.eqRefl _) cleared (le_refl _)) combined
+  have hrad : Γ ⊢[PRAAx] le ((C*D+E*N)*D) (((C+one)*M+(num 6+two*e)*N)*(N*D)) := by
+    dsimp only [D, E]
+    ipra_le!
+  have paid := distance_radius_mono _ _ _ _ _ _ (by ipra_pos) hD hrad combined
   exact distance_congr (geometric_components data i x hT).eqSymm (integer_components data i x hN hT).eqSymm
     (.eqRefl _) (.eqRefl _) paid
 

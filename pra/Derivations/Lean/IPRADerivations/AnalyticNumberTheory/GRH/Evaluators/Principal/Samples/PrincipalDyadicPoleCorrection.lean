@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterDyadicRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRawRightStripMargin
+import IPRADerivations.Core.OrderTactics
 
 /-! On Re(s) ≥ 1+1/R the physical factor s−1 has norm at least 1/R,
 at all heights. At cutoff N ≥ 2^(Rt) the original finite pole correction
@@ -16,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_one radius_bounded)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
-open GaussianRationalHorner (qadd qmul positive_product ofGaussian_represents qadd_represents qmul_canonical qadd_canonical)
+open GaussianRationalHorner (qadd qmul ofGaussian_represents qadd_represents qmul_canonical qadd_canonical)
 open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
@@ -27,7 +28,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_symmetric)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open PrincipalMeanFreePrefix (regularizingFactor)
 open PrincipalTaylorPoleCorrection (mean_bounded boundaryValue)
 open PrincipalTaylorCommonRowError (rawHead)
@@ -89,10 +90,9 @@ theorem boundary_small (N q K p a b tp tn den rate t : PTm n)
     (hg : Γ ⊢[PRAAx] gap rate a b) (hN : Γ ⊢[PRAAx] le (unit (t*rate)) N) :
     Γ ⊢[PRAAx] bounded (boundaryValue q N (weightedPhase K p a b tp tn den N)) two (unit t) := by
   let D := N*unit t
-  have hn := le_trans (unit_positive (t*rate)) hN
-  have hD := positive_product _ _ hn (unit_positive t)
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ _
-  have denp := positive_product _ _ hD h64
+  have hn : Γ ⊢[PRAAx] le one N := le_trans (by ipra_pos) hN
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have denp : Γ ⊢[PRAAx] le one (D*num 64) := by ipra_pos
   have wd := RawCharacterRightStripTail.weighted_phase_of_weight D K p N a b tp tn den
     hp hn hD (weight t rate K a b N hb hg hN) hd
   have scaled := bounded_product_one_left denp (radius_bounded N one (le_refl one)) wd
@@ -100,7 +100,7 @@ theorem boundary_small (N q K p a b tp tn den rate t : PTm n)
   have budget : Γ ⊢[PRAAx] le ((one*(N*num 65))*unit t) (two*(D*num 64)) := by
     have k : Γ ⊢[PRAAx] le (num 65) (two*num 64) := le_of_eq_add (d := num 63) (by ipra_ring)
     exact le_congr (by ipra_ring) (by unfold D; ipra_ring) (mul_le_mul_left (N*unit t) k)
-  exact bounded_radius_mono _ _ _ two (unit t) denp (unit_positive t) budget z
+  exact bounded_radius_mono _ _ _ two (unit t) denp (by ipra_pos) budget z
 
 /-- A raw head floor 1/D pays a corrected floor 1/(2RD) once 2^t≥4RD. -/
 theorem corrected_of_head (N q J K p a b tp tn rate t D : PTm n)
@@ -119,8 +119,8 @@ theorem corrected_of_head (N q J K p a b tp tn rate t D : PTm n)
   let T := rawCorrected N q K p a b tp tn b (anchor J) z
   let R := rate*D
   let E := two*R
-  have hR := positive_product _ _ hr hD
-  have hE := positive_product _ _ Common.one_le_two hR
+  have hR : Γ ⊢[PRAAx] le one R := by ipra_pos
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
   have gb := eq_add_of_le hg.andE₁
   have left : Γ ⊢[PRAAx] succ rate*b ≐ b+rate*b := by ipra_ring
   have right : Γ ⊢[PRAAx] rate*a ≐ rate*monus a b+rate*b :=
@@ -137,7 +137,7 @@ theorem corrected_of_head (N q J K p a b tp tn rate t D : PTm n)
   have rd : Γ ⊢[PRAAx] qsub T P ≐ boundaryValue q N (weightedPhase K p a b tp tn b N) :=
     (qsub_congr (.eqRefl _) add).eqTrans (qadd_sub_cancel _ _ (qmul_canonical _ _))
   have near : Γ ⊢[PRAAx] distanceBounded T P one E :=
-    bounded_radius_mono _ _ _ one E (unit_positive t) hE
+    bounded_radius_mono _ _ _ one E (by ipra_pos) hE
       (le_congr (by unfold E R; ipra_ring) (one_mul _).eqSymm pay)
       (bound_congr rd.eqSymm (.eqRefl _) (.eqRefl _) (boundary_small N q K p a b tp tn b rate t hq hp hb hb hg hN))
   exact lower_after_error _ _ one one E (le_refl one) hE high (distance_symmetric _ _ _ _ hE near)
@@ -182,21 +182,17 @@ theorem scheduled_floor (q J L a b tp tn D : PTm n) (hq : Γ ⊢[PRAAx] le one q
   have hp : Γ ⊢[PRAAx] le (num 7) P :=
     le_trans (le_of_eq_add (d := num 11) (by ipra_ring)) (le_trans reserve (le_trans stage (le_add_right _ _)))
   have covered : Γ ⊢[PRAAx] le E (suffixPrecision q J s k) := le_trans stage (le_add_right _ _)
-  have shell : Γ ⊢[PRAAx] le (E*two) t := by
-    change Γ ⊢[PRAAx] le (E*two) (num 5*suffixPrecision q J s k)
-    ipra_le 2*sl covered+3*sl (zero_le (suffixPrecision q J s k))
-  have shell' : Γ ⊢[PRAAx] le (E*two) (two*t) := le_trans shell (by ipra_le sl (zero_le t))
+  have shell' : Γ ⊢[PRAAx] le (E*two) (two*t) := by
+    change Γ ⊢[PRAAx] le (E*two) (two*(num 5*suffixPrecision q J s k))
+    ipra_le! with [covered]
   have cut : Γ ⊢[PRAAx] le (unit (E*two)) N := le_trans (GaussianExponentialReference.unit_monotone shell')
     (le_congr (one_mul (unit (two*t))) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq))
-  have left : Γ ⊢[PRAAx] le (two*b) (num 3*b) := by ipra_le sl (zero_le b)
-  have ge : Γ ⊢[PRAAx] le b a := mul_le_cancel (le_trans left hgap)
-  have hg : Γ ⊢[PRAAx] gap two a b := .andI ge hgap
+  have hg : Γ ⊢[PRAAx] gap two a b := .andI (mul_le_cancel (le_trans (by ipra_le!) hgap)) hgap
   have low := corrected_of_head N q J K P a b tp tn two E D hq hp hb Common.one_le_two hg cut hD
-    (le_congr (by ipra_ring) (.eqRefl _) pay) head
-  have four : Γ ⊢[PRAAx] le (two*(two*D)) (unit E) := le_trans (by ipra_le 4*sl (zero_le D)) pay
-  have dom := le_trans four (GaussianExponentialReference.unit_monotone (le_succ_self E))
-  exact lower_weaken _ one (floorDenominator q J L) one (two*(two*D)) (unit_positive _)
-    (positive_product _ _ Common.one_le_two (positive_product _ _ Common.one_le_two hD))
+    (by ipra_le! with [pay]) head
+  have dom : Γ ⊢[PRAAx] le (two*(two*D)) (unit (succ E)) :=
+    le_trans (by ipra_le! with [pay]) (GaussianExponentialReference.unit_monotone (le_succ_self E))
+  exact lower_weaken _ one (floorDenominator q J L) one (two*(two*D)) (by ipra_pos) (by ipra_pos)
     (le_congr (one_mul _).eqSymm (one_mul _).eqSymm dom) low
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalDyadicPoleCorrection

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootReportScale
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalVariation
+import IPRADerivations.Core.OrderTactics
 
 /-! Bounds for the literal report harmonic charge at its original precision sixteen. -/
 
@@ -12,8 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open RationalHarmonicIntervalVariation (harmonic_increment)
 open RetainedHorizontalReportCharge (chargeArgument upperNumerator denominator)
 open RetainedLeftCommonCharge (chargeNumerator)
@@ -66,7 +66,7 @@ theorem native_charge_dyadic_interval (r F : PTm n) :
     · let Δ := law (var 0) (s F) :: Γ.map Fm.shift
       let j : PTm (n+1) := var 0
       let d := two*unit j
-      have hd : Δ ⊢[PRAAx] le one d := positive_product _ _ (Common.one_le_succ one) (unit_positive j)
+      have hd : Δ ⊢[PRAAx] le one d := by ipra_pos
       have lhs : Δ ⊢[PRAAx] num 16*d ≐ num 16*unit (succ j) :=
         (by dsimp only [d]; ipra_ring : Δ ⊢[PRAAx] num 16*d ≐ num 16*(unit j*two)).eqTrans
           (congrMul (.eqRefl _) (pw_succ two j).eqSymm)
@@ -77,8 +77,8 @@ theorem native_charge_dyadic_interval (r F : PTm n) :
       have ih : Δ ⊢[PRAAx] law j (s F) := Prf.hyp0
       have done : Δ ⊢[PRAAx] law (succ j) (s F) := by
         unfold law at ih ⊢
-        exact le_trans step (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (num 108*s F) ih))
-      simpa only [s,subst_repl_shift] using done
+        ipra_le! with [step, ih]
+      simpa only [s, subst_repl_shift] using done
   ipra_simpa_inst [s,subst_law] using all.allE r
 
 /-- The rounded precision-sixteen charge stays below its base-two envelope at the literal report mesh. -/
@@ -88,12 +88,8 @@ theorem rounded_charge_dyadic_bound (q j r : PTm n) (hq : Γ ⊢[PRAAx] le one q
   let N := chargeArgument q j; let Q := (num 16 : PTm n); let F := fact (Q*N)
   let a := S (Q*N) F; let b := S Q F; let d := monus a b
   let U := upperNumerator q j Q; let D := denominator q j Q; let v := quo (Q*U) D
-  have hp : Γ ⊢[PRAAx] le one Q := Common.one_le_succ (num 15)
-  have hb : Γ ⊢[PRAAx] le one (j+num 8) := le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)
-  have hn : Γ ⊢[PRAAx] le one N := positive_product _ _ (positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 1599)) hq) hb) hb
   have mono : Γ ⊢[PRAAx] le b a := S_mono F
-    (le_congr (Common.mul_one_right Q) (.eqRefl _) (mul_le_mul_left Q hn))
+    (le_congr (Common.mul_one_right Q) (.eqRefl _) (mul_le_mul_left Q (by ipra_pos)))
   have ceil : Γ ⊢[PRAAx] le (num 144*a) (num 144*b+(num 108*r)*F) :=
     le_trans (mul_le_mul_left (num 144) (S_mono F (mul_le_mul_left Q hr)))
       (native_charge_dyadic_interval r F)
@@ -101,7 +97,7 @@ theorem rounded_charge_dyadic_bound (q j r : PTm n) (hq : Γ ⊢[PRAAx] le one q
     Common.mul_cancel_le (Common.one_le_succ (num 8)) (by
       change Γ ⊢[PRAAx] le (num 9*(num 16*d+F)) (num 9*((num 12*r+one)*F))
       ipra_le sl ceil with 144 * natEq (eq_add_of_le mono))
-  have dPos : Γ ⊢[PRAAx] le one D := RetainedHorizontalReportCharge.denominator_positive q j Q hp
+  have dPos : Γ ⊢[PRAAx] le one D := RetainedHorizontalReportCharge.denominator_positive q j Q (by ipra_pos)
   have dv : Γ ⊢[PRAAx] le v (num 12*r+one) := Common.mul_cancel_le dPos (by
     have hq' : Γ ⊢[PRAAx] le (D*v) (Q*U) := Division.mul_quo_le (Common.pos_of_one_le dPos)
     have hD : Γ ⊢[PRAAx] D ≐ Q*F := .eqRefl _

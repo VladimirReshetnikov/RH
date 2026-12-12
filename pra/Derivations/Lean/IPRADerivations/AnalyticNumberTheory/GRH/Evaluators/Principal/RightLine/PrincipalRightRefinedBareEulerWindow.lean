@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightRefinedBareEulerRow
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Refine the real queries while preserving the original contour window and weights. -/
 
@@ -12,11 +14,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalRiemannRefinement (sum_distance)
@@ -139,7 +140,7 @@ private theorem scheduled_window_against_rows (K y h q J L S H U rows E D : PTm 
   let F := weightDenominator h S
   have hF := weight_denominator_positive h S hh hS
   refine sum_distance principalFoldBody productBody M (foldWithPoleData C R P V W) (pairT W A)
-    (N*E) (F*D) (positive_product _ _ hF hD) (.allI (.impI ?_))
+    (N*E) (F*D) (by ipra_pos) (.allI (.impI ?_))
   let s (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let a' := monus (s S*s H) (s U)
@@ -197,30 +198,16 @@ theorem scheduled_refined_window_against_bare (K y h q J L S H U m r p Y : PTm n
       (refinedWindow K y h q S H U m X p)
       ((two*U)*(weightNumerator y h*E)) (weightDenominator h S*D) := by
   intro X T E D
-  have hD := refined_row_denominator_positive q J L T X p Y (positive_product S m hS hm) (Common.one_le_succ r) hY
+  have hD := refined_row_denominator_positive q J L T X p Y (by ipra_pos) (by ipra_pos) hY
   refine scheduled_window_against_rows K y h q J L S H U (refinedRows q S H m X p) E D hy hh hS hU hD ?_
   intro s i j Δ
   have hi : Δ ⊢[PRAAx] lt i (two*s U) := Prf.hyp0
-  have hu : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk
-  have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := window_index (s S) (s H) (s U) i hu hi
-  have hl : Δ ⊢[PRAAx] le (num 8) (s L) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_num] using (Order.shift_le hL).wk
-  have hHeight : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_add,PTm.subst_num] using (Order.shift_le hH).wk
-  have hx : Δ ⊢[PRAAx] le (succ (s r)) (cutoff (s q) (s J) (s L)) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_succ,subst_cutoff] using (Order.shift_le hX).wk
-  have hb : Δ ⊢[PRAAx] le (binaryLength (succ (s r))) (s S*s m) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_succ,PTm.subst_mul,subst_binaryLength] using (Order.shift_le hB).wk
-  have hc : Δ ⊢[PRAAx] le (sourceWeightClock (s q) (s J) (s L) (s S*s m)) (s p) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul,subst_sourceWeightClock] using (Order.shift_le hClock).wk
-  have hyy : Δ ⊢[PRAAx] le (s Y*s Y) (succ (s r)) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul,PTm.subst_succ] using (Order.shift_le hYY).wk
-  have hs := (Order.shift_one_le hS).wk (ψ := lt i (two*s U))
-  have hm' := (Order.shift_one_le hm).wk (ψ := lt i (two*s U))
-  have hy' := (Order.shift_one_le hY).wk (ψ := lt i (two*s U))
+  ipra_wk [hU, hL, hH, hX, hB, hClock, hYY] using [s, Syn.shift, PTm.subst_mul, PTm.subst_num,
+    PTm.subst_add, PTm.subst_succ, subst_cutoff, subst_binaryLength, subst_sourceWeightClock]
+  have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := window_index (s S) (s H) (s U) i hU hi
   have point := scheduled_refined_row_against_bare (s q) (s J) (s L) (s S) (s H) j (s m) (s r) (s p) (s Y)
-    (Order.shift_one_le hq).wk hl hs hm' (le_of_lt hj) hHeight hx hb hc hy' hyy
+    (Order.shift_one_le hq).wk hL (Order.shift_one_le hS).wk (Order.shift_one_le hm).wk
+    (le_of_lt hj) hH hX hB hClock (Order.shift_one_le hY).wk hYY
   have read := refined_row_at (s q) (s S) (s H) (s m) (succ (s r)) (s p) j hj
   simp only [s,E,D,T,X,Syn.shift,subst_refinedRows,subst_refinedRowNumerator,subst_refinedRowDenominator,
     PTm.subst_mul,PTm.subst_succ]
@@ -242,30 +229,16 @@ theorem scheduled_mixed_window_against_bare (K y h q J L S H U T r p Y : PTm n)
       (mixedWindow K y h q S H U T X p)
       ((two*U)*(weightNumerator y h*E)) (weightDenominator h S*D) := by
   intro X E D
-  have hD := refined_row_denominator_positive q J L T X p Y hT (Common.one_le_succ r) hY
+  have hD := refined_row_denominator_positive q J L T X p Y hT (by ipra_pos) hY
   refine scheduled_window_against_rows K y h q J L S H U (mixedRows q S H T X p) E D hy hh hS hU hD ?_
   intro s i j Δ
   have hi : Δ ⊢[PRAAx] lt i (two*s U) := Prf.hyp0
-  have hu : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk
-  have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := window_index (s S) (s H) (s U) i hu hi
-  have hl : Δ ⊢[PRAAx] le (num 8) (s L) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_num] using (Order.shift_le hL).wk
-  have hHeight : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_add,PTm.subst_num] using (Order.shift_le hH).wk
-  have hx : Δ ⊢[PRAAx] le (succ (s r)) (cutoff (s q) (s J) (s L)) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_succ,subst_cutoff] using (Order.shift_le hX).wk
-  have hb : Δ ⊢[PRAAx] le (binaryLength (succ (s r))) (s T) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_succ,PTm.subst_mul,subst_binaryLength] using (Order.shift_le hB).wk
-  have hc : Δ ⊢[PRAAx] le (sourceWeightClock (s q) (s J) (s L) (s T)) (s p) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul,subst_sourceWeightClock] using (Order.shift_le hClock).wk
-  have hyy : Δ ⊢[PRAAx] le (s Y*s Y) (succ (s r)) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul,PTm.subst_succ] using (Order.shift_le hYY).wk
-  have hs := (Order.shift_one_le hS).wk (ψ := lt i (two*s U))
-  have ht := (Order.shift_one_le hT).wk (ψ := lt i (two*s U))
-  have hy' := (Order.shift_one_le hY).wk (ψ := lt i (two*s U))
+  ipra_wk [hU, hL, hH, hX, hB, hClock, hYY] using [s, Syn.shift, PTm.subst_mul, PTm.subst_num,
+    PTm.subst_add, PTm.subst_succ, subst_cutoff, subst_binaryLength, subst_sourceWeightClock]
+  have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := window_index (s S) (s H) (s U) i hU hi
   have point := scheduled_mixed_row_against_bare (s q) (s J) (s L) (s S) (s H) j (s T) (s r) (s p) (s Y)
-    (Order.shift_one_le hq).wk hl hs ht (le_of_lt hj) hHeight hx hb hc hy' hyy
+    (Order.shift_one_le hq).wk hL (Order.shift_one_le hS).wk (Order.shift_one_le hT).wk
+    (le_of_lt hj) hH hX hB hClock (Order.shift_one_le hY).wk hYY
   have read := mixed_row_at (s q) (s S) (s H) (s T) (succ (s r)) (s p) j hj
   simp only [s,E,D,X,Syn.shift,subst_mixedRows,subst_refinedRowNumerator,subst_refinedRowDenominator,PTm.subst_succ]
   exact distance_congr (.eqRefl _) read.eqSymm (.eqRefl _) (.eqRefl _) point
@@ -297,12 +270,9 @@ theorem returned_refined_window_against_bare (K y h q J L S H U m r p Y : PTm n)
       (qsub (perRootFold Q V W M) (qmul (radiusPoint two one) (rootContribution Q V W M (length R))))
       (refinedWindow K y h q S H U m X p) (A*D+E*B) (B*D) := by
   intro X T t R Q V W M A B E D
-  have hB₀ : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 5)) hh) (unit_positive (succ t))
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (weight_denominator_positive h S hh hS)
-      (refined_row_denominator_positive q J L T X p Y (positive_product S m hS hm) (Common.one_le_succ r) hY)
-  exact distance_triangle _ _ _ A B E D hB₀ hD
+  exact distance_triangle _ _ _ A B E D (by ipra_pos)
+    (by ipra_pos with [weight_denominator_positive h S hh hS,
+      refined_row_denominator_positive q J L T X p Y (by ipra_pos) (by ipra_pos) hY])
     (principal_right_fold_against_schedule K y h q J L S H U hy hh hq hL hS hH hU)
     (scheduled_refined_window_against_bare K y h q J L S H U m r p Y hy hh hq hL hS hm hU hH hX hB hClock hY hYY)
 
@@ -332,12 +302,9 @@ theorem returned_mixed_window_against_bare (K y h q J L S H U T r p Y : PTm n)
       (qsub (perRootFold Q V W M) (qmul (radiusPoint two one) (rootContribution Q V W M (length R))))
       (mixedWindow K y h q S H U T X p) (A*D+E*B) (B*D) := by
   intro X t R Q V W M A B E D
-  have hB₀ : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 5)) hh) (unit_positive (succ t))
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (weight_denominator_positive h S hh hS)
-      (refined_row_denominator_positive q J L T X p Y hT (Common.one_le_succ r) hY)
-  exact distance_triangle _ _ _ A B E D hB₀ hD
+  exact distance_triangle _ _ _ A B E D (by ipra_pos)
+    (by ipra_pos with [weight_denominator_positive h S hh hS,
+      refined_row_denominator_positive q J L T X p Y hT (by ipra_pos) hY])
     (principal_right_fold_against_schedule K y h q J L S H U hy hh hq hL hS hH hU)
     (scheduled_mixed_window_against_bare K y h q J L S H U T r p Y hy hh hq hL hS hT hU hH hX hB hClock hY hYY)
 

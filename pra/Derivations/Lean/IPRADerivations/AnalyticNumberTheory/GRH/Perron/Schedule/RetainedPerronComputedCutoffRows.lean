@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronScalarClosureTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronCommonCutoffClocks
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronMixedPayments
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Instantiate the two actual sampled cutoff rows with a computed common
 mesh and full-turn precision. The chosen analytic scales remain explicit. -/
@@ -89,7 +91,7 @@ theorem refined_window_geometry (s p y h G J M S₀ H T : PTm n)
   have hF := common_refinement_budget_positive (Γ := Γ) p y h G J M S₀ H T X
     (unit_positive (two*shell s))
   have hA : Γ ⊢[PRAAx] le one A := positive_refinement J M S₀ U F hF
-  exact .andI (positive_product _ _ hA hS₀)
+  exact .andI (by ipra_pos)
     (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (A*S₀) hH))
 
 /-- The computed common clocks pay every in-range row of either actual
@@ -126,26 +128,19 @@ theorem computed_cutoff_rows (k s p y h G J M S₀ H T z : PTm n) (upper : Bool)
     · exact le_trans (le_add_right y h) hY
     · exact hY
   ipra_enter [hi]
-  have hng : Δ ⊢[PRAAx] le N (unit (sh G)) :=
-    le_trans hi (by simpa only [sh,X,Syn.shift,subst_shell,subst_dyadic,subst_unit] using
-      (Order.shift_le hX).wk (ψ := I))
+  ipra_wk [hX, hb, hbg, hM, pay] using
+    [sh, X, B, Syn.shift, PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, pw,
+     subst_shell, subst_dyadic, subst_unit, subst_cutoff, subst_ap2, subst_outerSideRadius]
   have hleft := payments_at (Γ := Δ) (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh H) (sh T)
     X i upper true hi
   have hright := payments_at (Γ := Δ) (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh H) (sh T)
     X i upper false hi
   have point := cutoff_window_against_positive_part (Γ := Δ) (sh s) (sh p) (sh k) kN B N X (sh h) (sh G)
     (sh J) (sh M) (sh S₀) (sh H) F t (sh z) (sh T)
-    (Order.shift_one_le hp).wk
-    (by simpa only [B,sh,Syn.shift,subst_cutoff] using (Order.shift_one_le hb).wk (ψ := I))
-    (Common.one_le_succ i) hi
-    (by simpa only [B,sh,Syn.shift,subst_cutoff,subst_unit] using (Order.shift_le hbg).wk (ψ := I))
-    hng
-    (by simpa only [sh,Syn.shift,PTm.subst_succ,PTm.subst_zero] using (Order.shift_le hM).wk (ψ := I))
+    (Order.shift_one_le hp).wk hb (Common.one_le_succ i) hi hbg (le_trans hi hX) hM
     (Order.shift_one_le hS₀).wk (Order.shift_one_le hh).wk
     (Order.shift_le hH).wk (Order.shift_one_le hT).wk (Order.shift_le hk).wk
-    (le_add_right _ _) (le_add_left _ _)
-    (by simpa only [sh,Syn.shift,subst_unit,subst_outerSideRadius,PTm.subst_add,PTm.subst_mul,PTm.subst_num,
-      pw,subst_ap2] using (Order.shift_le pay).wk (ψ := I))
+    (le_add_right _ _) (le_add_left _ _) pay
     hleft.andE₁ hright.andE₁ hleft.andE₂
   simp only [Syn.shift,subst_cutoff,subst_refinement,subst_turnSample,subst_cutoffSideBudget,
     subst_cutoffUniformBudget,subst_refinedBudgetDenominator,PTm.subst_mul,subst_dyadic,subst_shell]
@@ -180,7 +175,7 @@ theorem refined_window_geometry_at_height_with_refinement (s p y h G J M S₀ U 
   have min := common_refinement_budget_at_height_positive (Γ := Γ) p y h G J M S₀ U H T (dyadic (shell s))
     (unit_positive (two*shell s))
   have hA : Γ ⊢[PRAAx] le one A := positive_refinement J M S₀ U F (le_trans min hF)
-  exact .andI (positive_product _ _ hA hS₀)
+  exact .andI (by ipra_pos)
     (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hU))
 
 theorem refined_window_geometry_at_height (s p y h G J M S₀ U H T : PTm n)
@@ -224,39 +219,20 @@ theorem computed_cutoff_rows_at_height_with_clocks (k s p y h G J M S₀ U H Mh 
     · exact le_trans (le_add_right y h) hY
     · exact hY
   ipra_enter [hi]
-  have hng : Δ ⊢[PRAAx] le N (unit (sh G)) :=
-    le_trans hi (by simpa only [sh,X,Syn.shift,subst_shell,subst_dyadic,subst_unit] using
-      (Order.shift_le hX).wk (ψ := I))
+  ipra_wk [hX, hF, ht, hb, hbg, hM, below, above, hU, phaseHeight, pay] using
+    [sh, X, B, Syn.shift, PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, pw,
+     subst_shell, subst_dyadic, subst_unit, subst_cutoff, subst_ap2,
+     subst_commonRefinementBudgetAtHeight, subst_commonTurnPrecision, subst_outerSideRadius]
   have hleft := payments_at_height (Γ := Δ) (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀)
     (sh U) (sh H) (sh T) X i upper true hi
   have hright := payments_at_height (Γ := Δ) (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀)
     (sh U) (sh H) (sh T) X i upper false hi
-  have paid : Δ ⊢[PRAAx] le
-      (commonRefinementBudgetAtHeight (sh p) (sh y) (sh h) (sh G) (sh J) (sh M)
-        (sh S₀) (sh U) (sh H) (sh T) X) (sh F) := by
-    simpa only [sh,X,Syn.shift,subst_commonRefinementBudgetAtHeight,subst_shell,subst_dyadic]
-      using (Order.shift_le hF).wk (ψ := I)
-  have turn : Δ ⊢[PRAAx] le
-      (commonTurnPrecision (sh p) (sh y) (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh H) (sh T) X) (sh t) := by
-    simpa only [sh,X,Syn.shift,subst_commonTurnPrecision,subst_shell,subst_dyadic]
-      using (Order.shift_le ht).wk (ψ := I)
   have point := cutoff_window_against_positive_part_at_height (Γ := Δ) (sh s) (sh p) (sh k) kN B N X
     (sh h) (sh G) (sh J) (sh M) (sh S₀) (sh U) (sh H) (sh Mh) (sh F) (sh t) (sh z) (sh T)
-    (Order.shift_one_le hp).wk
-    (by simpa only [B,sh,Syn.shift,subst_cutoff] using (Order.shift_one_le hb).wk (ψ := I))
-    (Common.one_le_succ i) hi
-    (by simpa only [B,sh,Syn.shift,subst_cutoff,subst_unit] using (Order.shift_le hbg).wk (ψ := I))
-    hng
-    (by simpa only [sh,Syn.shift,PTm.subst_succ,PTm.subst_zero] using (Order.shift_le hM).wk (ψ := I))
-    (Order.shift_one_le hS₀).wk (Order.shift_one_le hh).wk
-    (by simpa only [sh,Syn.shift,PTm.subst_mul] using (Order.shift_le below).wk (ψ := I))
-    (by simpa only [sh,Syn.shift,PTm.subst_mul,PTm.subst_succ] using (Order.shift_le above).wk (ψ := I))
-    (by simpa only [sh,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk (ψ := I))
-    (by simpa only [sh,Syn.shift,PTm.subst_mul] using (Order.shift_le phaseHeight).wk (ψ := I))
-    (Order.shift_one_le hT).wk (Order.shift_le hk).wk (le_add_right _ _) (le_add_left _ _)
-    (by simpa only [sh,Syn.shift,subst_unit,subst_outerSideRadius,PTm.subst_add,PTm.subst_mul,PTm.subst_num,
-      pw,subst_ap2] using (Order.shift_le pay).wk (ψ := I))
-    (le_trans hleft.andE₁ paid) (le_trans hright.andE₁ paid) (le_trans hleft.andE₂ turn)
+    (Order.shift_one_le hp).wk hb (Common.one_le_succ i) hi hbg (le_trans hi hX) hM
+    (Order.shift_one_le hS₀).wk (Order.shift_one_le hh).wk below above hU phaseHeight
+    (Order.shift_one_le hT).wk (Order.shift_le hk).wk (le_add_right _ _) (le_add_left _ _) pay
+    (le_trans hleft.andE₁ hF) (le_trans hright.andE₁ hF) (le_trans hleft.andE₂ ht)
   simp only [Syn.shift,subst_cutoff,subst_common_refinement,subst_ap2,subst_cutoffSideBudget,
     subst_cutoffUniformBudget,subst_refinedBudgetDenominator,PTm.subst_mul,subst_dyadic,subst_shell]
   simpa only [B,N,sh,X,Δ,I,i,Syn.shift,cutoffSideBudget,cutoffUniformBudget,

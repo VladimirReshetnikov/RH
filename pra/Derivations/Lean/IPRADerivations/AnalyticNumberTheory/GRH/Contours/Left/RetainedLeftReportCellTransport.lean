@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleGr
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedVerticalMeshCells
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReturnedCost
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostGridBounds
+import IPRADerivations.Core.OrderTactics
 
 /-! The report bin associated to each literal row of the marked left contour. -/
 
@@ -16,7 +17,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of₁ ad_le_of₂)
-open GaussianRationalHorner (positive_product)
 open GaussianNameArithmetic (sum_difference_cancel_right)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMetric (distanceBounded qsub qnegative)
@@ -60,9 +60,7 @@ theorem lower_reflected_report_index (F U k : PTm n) (hk : Γ ⊢[PRAAx] lt k U)
     let j := monus U (succ k)
     Γ ⊢[PRAAx] lt j U ⋏ (reportIndex F j U false ≐ quo k F) := by
   intro j
-  have split : Γ ⊢[PRAAx] U ≐ j+succ k :=
-    (eq_add_of_le hk).eqTrans (add_comm _ _)
-  refine .andI (le_of_eq_add (d := k) (split.eqTrans (by ipra_ring))) ?_
+  refine .andI (by ipra_le! with [eq_add_of_le hk]) ?_
   exact congrAp2 quoF
     ((congrPred (Common.monus_monus_of_le (a := succ k) (b := U) hk)).eqTrans (pred_succ k))
     (.eqRefl F)
@@ -90,23 +88,18 @@ private theorem closed_cell (x D B : PTm n)
     let i := quo (pred x) D
     Γ ⊢[PRAAx] lt i B ⋏ le (D*i) x ⋏ le x (D*i+D) := by
   let i := quo (pred x) D
-  have prod := positive_product D B hD hB
+  have prod : Γ ⊢[PRAAx] le one (D*B) := by ipra_pos
   have bounds : Γ ⊢[PRAAx] lt (pred x) (D*B) ⋏ le (pred x) x ⋏ le x (succ (pred x)) := by
     refine .orE (zero_or_succ x) ?_ ?_
     · have z : (x ≐ zero) :: Γ ⊢[PRAAx] x ≐ zero := .hyp0
       have pd := (congrPred z).eqTrans pred_zero
       exact .andI (lt_congr pd.eqSymm (.eqRefl _) prod.wk)
-        (.andI (le_congr pd.eqSymm z.eqSymm (le_refl zero))
-          (le_congr z.eqSymm (congrSucc pd).eqSymm (zero_le one)))
+        (.andI (by ipra_le! with [pd, z]) (by ipra_le! with [pd, z]))
     · have s : (x ≐ succ (pred x)) :: Γ ⊢[PRAAx] x ≐ succ (pred x) := .hyp0
-      have h := Common.pred_lt s
-      exact .andI (le_trans h hx.wk)
-        (.andI (le_congr (.eqRefl _) s.eqSymm (le_succ_self _)) (le_congr s.eqSymm (.eqRefl _) (le_refl _)))
+      exact .andI (le_trans (Common.pred_lt s) hx.wk) (.andI (by ipra_le! with [s]) (by ipra_le! with [s]))
   have pos := Common.pos_of_one_le hD
   have div := div_mod_at (x := pred x) pos
-  have next : Γ ⊢[PRAAx] le (succ (pred x)) (D*i+D) :=
-    le_congr ((congrSucc div.andE₁).eqTrans (add_succ _ _).eqSymm).eqSymm (.eqRefl _)
-      (add_le_add_left (D*i) div.andE₂)
+  have next : Γ ⊢[PRAAx] le (succ (pred x)) (D*i+D) := by ipra_le! with [div.andE₁, div.andE₂]
   exact .andI (Division.quo_lt_of_lt_mul pos bounds.andE₁)
     (.andI (le_trans (Division.mul_quo_le pos) bounds.andE₂.andE₁) (le_trans bounds.andE₂.andE₂ next))
 
@@ -130,9 +123,7 @@ theorem report_index_ordinate (F Q j U : PTm n) (top : Bool)
     exact le_congr mul (.eqRefl _) (mul_le_mul_left F (Division.mul_quo_le (x := x) pos))
   let r := rem x Q
   have div := div_mod_at (x := x) pos
-  have next : Γ ⊢[PRAAx] le (succ x) (Q*succ t) :=
-    le_congr ((congrSucc div.andE₁).eqTrans (add_succ (Q*t) r).eqSymm).eqSymm
-      (by ipra_ring : Γ ⊢[PRAAx] Q*t+Q ≐ Q*succ t) (add_le_add_left (Q*t) div.andE₂)
+  have next : Γ ⊢[PRAAx] le (succ x) (Q*succ t) := by ipra_le! with [div.andE₁, div.andE₂]
   have high : Γ ⊢[PRAAx] le (F*x+F) ((F*Q)*succ t) := by
     have start : Γ ⊢[PRAAx] F*succ x ≐ F*x+F := by ipra_ring
     have stop : Γ ⊢[PRAAx] F*(Q*succ t) ≐ (F*Q)*succ t := by ipra_ring
@@ -152,9 +143,7 @@ theorem actual_left_report_ordinate (J R N b A j : PTm n) (top : Bool)
     let t := quo (reportIndex F j U top) Q
     Γ ⊢[PRAAx] le (S*t) (ad j U) ⋏ le (ad j U) (S*succ t) := by
   intro Q F U S t
-  have hF : Γ ⊢[PRAAx] le one F :=
-    positive_product _ _ hA (positive_product _ _ (Common.one_le_succ (num 7)) hN)
-  have bounds := report_index_ordinate F Q j U top hF (height_mesh_positive R)
+  have bounds := report_index_ordinate (Γ := Γ) F Q j U top (by ipra_pos) (height_mesh_positive R)
   have magnitude : Γ ⊢[PRAAx] rowMagnitude j U top ≐ ad j U := by
     cases top
     · exact ((congrAdd side (.eqRefl _)).eqTrans (zero_add _)).eqSymm
@@ -178,9 +167,7 @@ theorem actual_left_report_kernel_lower (h J R N a b A j : PTm n) (top : Bool)
     Γ ⊢[PRAAx] lower (point L S j U) t one ⋏
       lower (kernelDenominator h L S j U) (h*(t*t)) one := by
   intro Q F U S L t
-  have hS : Γ ⊢[PRAAx] le one S :=
-    positive_product _ _ hA (positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 7)) hN) (height_mesh_positive R))
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos with [height_mesh_positive (Γ := Γ) R]
   have ord := (actual_left_report_ordinate J R N b A j top hA hN side).andE₁
   have jHeight : Γ ⊢[PRAAx] le (t*S) (one*ad j U) :=
     le_congr (mul_comm _ _) (one_mul _).eqSymm ord
@@ -193,20 +180,18 @@ private theorem signed_gap (j U m W D : PTm n) (top : Bool)
     (lo : Γ ⊢[PRAAx] le W m) (hi : Γ ⊢[PRAAx] le m (W+D)) :
     Γ ⊢[PRAAx] le (ad (j+(if top then zero else W)) (U+(if top then W else zero))) D := by
   cases top
-  · have height : Γ ⊢[PRAAx] U ≐ j+m :=
+  · simp only [Bool.false_eq_true, if_false]
+    have height : Γ ⊢[PRAAx] U ≐ j+m :=
       (eq_add_of_le side).eqTrans (congrAdd (.eqRefl j) hm.eqSymm)
-    have lower : Γ ⊢[PRAAx] le (j+W) U := le_congr (.eqRefl _) height.eqSymm (add_le_add_left j lo)
-    have upper : Γ ⊢[PRAAx] le U (j+W+D) :=
-      le_congr height.eqSymm (by ipra_ring) (add_le_add_left j hi)
-    exact ad_le_of₁ (le_congr (.eqRefl _) (add_zero U).eqSymm lower)
-      (le_congr (add_zero U).eqSymm (.eqRefl _) upper)
-  · have height : Γ ⊢[PRAAx] j ≐ U+m :=
+    refine ad_le_of₁ ?_ ?_
+    · ipra_le! with [height, lo]
+    · ipra_le! with [height, hi]
+  · simp only [if_true]
+    have height : Γ ⊢[PRAAx] j ≐ U+m :=
       (eq_add_of_le side).eqTrans (congrAdd (.eqRefl U) hm.eqSymm)
-    have lower : Γ ⊢[PRAAx] le (U+W) j := le_congr (.eqRefl _) height.eqSymm (add_le_add_left U lo)
-    have upper : Γ ⊢[PRAAx] le j (U+W+D) :=
-      le_congr height.eqSymm (by ipra_ring) (add_le_add_left U hi)
-    exact ad_le_of₂ (le_congr (.eqRefl _) (add_zero j).eqSymm lower)
-      (le_congr (add_zero j).eqSymm (.eqRefl _) upper)
+    refine ad_le_of₂ ?_ ?_
+    · ipra_le! with [height, lo]
+    · ipra_le! with [height, hi]
 
 /-- The actual left row is at most one report mesh step from its associated
 report node. Bin and within-bin indices are in range even at the two
@@ -233,12 +218,8 @@ theorem actual_left_report_cell (J R N a b A j : PTm n) (top : Bool)
   let m := rowMagnitude j U top
   let w := F*x
   let o := num 8*N*(t*Q+i)
-  have eight : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
   have hQ := height_mesh_positive (Γ := Γ) R
-  have hN₈ := positive_product _ _ eight hN
-  have hF := positive_product _ _ hA hN₈
-  have hS₀ : Γ ⊢[PRAAx] le one S₀ := positive_product _ _ hN₈ hQ
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA hS₀
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos
   have mag : Γ ⊢[PRAAx] le m U := by
     cases top
     · exact Common.monus_le_self U j
@@ -247,8 +228,7 @@ theorem actual_left_report_cell (J R N a b A j : PTm n) (top : Bool)
   have hU : Γ ⊢[PRAAx] le U (F*(Q*succ J)) :=
     le_congr (by dsimp only [U,F,heightNumerator]; ipra_ring) (by ipra_ring)
       (mul_le_mul_left F (add_le_add_left (J*Q) hb))
-  have region := closed_cell m F (Q*succ J) hF
-    (positive_product _ _ hQ (Common.one_le_succ J)) (le_trans mag hU)
+  have region := closed_cell m F (Q*succ J) (by ipra_pos) (by ipra_pos) (le_trans mag hU)
   have ht := Division.quo_lt_of_lt_mul (Common.pos_of_one_le hQ) region.andE₁
   have div := div_mod_at (x := x) (Common.pos_of_one_le hQ)
   have ord : Γ ⊢[PRAAx] A*o ≐ w := by
@@ -257,7 +237,7 @@ theorem actual_left_report_cell (J R N a b A j : PTm n) (top : Bool)
       (by dsimp only [w,F]; ipra_ring)
   have grid : Γ ⊢[PRAAx] gridPoint J t R N a i top ≐
       centered J L S (if top then w else zero) (if top then zero else w) := by
-    have moved := centered_rescale J L₀ S₀ (if top then o else zero) (if top then zero else o) A hS₀ hA
+    have moved := centered_rescale J L₀ S₀ (if top then o else zero) (if top then zero else o) A (by ipra_pos) hA
     refine moved.eqTrans ?_
     cases top
     · ipra_congr (centered (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
@@ -288,9 +268,7 @@ theorem actual_left_pole_lower (J R N a b A j k : PTm n)
   let S₀ := meshDenominator N Q
   let L₀ := leftNumerator N Q a
   let G := safetyDenominator R
-  have hS₀ : Γ ⊢[PRAAx] le one S₀ :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) (height_mesh_positive R)
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA hS₀
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos with [height_mesh_positive (Γ := Γ) R]
   have cleared := real_guard_at R J L₀ S₀ one G k guard hk
   exact lower_congr (qsub_congr (query_lookup J S L U j hj).eqSymm (.eqRefl Rₖ)) (.eqRefl _) (.eqRefl _)
     (factor_real_lower J L S j U Rₖ one G hS (safety_positive R) (scale_real_gap J L₀ S₀ Rₖ A one G cleared))
@@ -328,25 +306,21 @@ theorem actual_left_pole_cost_le_report (J R N a b A j k : PTm n) (top : Bool)
   let o := num 8*N*(t*Q+i)
   let W := valueRounding R
   let G := safetyDenominator R
-  have eight : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
   have hQ := height_mesh_positive (Γ := Γ) R
   have hG := safety_positive (Γ := Γ) R
-  have hW : Γ ⊢[PRAAx] le one W := Common.one_le_succ _
-  have hS₀ : Γ ⊢[PRAAx] le one S₀ := positive_product _ _ (positive_product _ _ eight hN) hQ
   have cleared := real_guard_at R J L₀ S₀ one G k guard hk
   have lowC : Γ ⊢[PRAAx] lower (qsub C r) one G :=
-    factor_real_lower J L₀ S₀ (if top then o else zero) (if top then zero else o) r one G hS₀ hG cleared
+    factor_real_lower J L₀ S₀ (if top then o else zero) (if top then zero else o) r one G (by ipra_pos) hG cleared
   have lowF := actual_left_pole_lower J R N a b A j k hA hN hj hk guard
   have cell := actual_left_report_cell J R N a b A j top hA hN hb hj side
   have close : Γ ⊢[PRAAx] distanceBounded f (qsub C r) one Q :=
     bound_congr (sum_difference_cancel_right V C (qnegative r)).eqSymm (.eqRefl _) (.eqRefl _) cell.andE₂.andE₂
   have paid : Γ ⊢[PRAAx] le ((G*G*one)*W) (one*Q) := by
-    have e : Γ ⊢[PRAAx] (G*G*one)*W ≐ quadratureCount R := by
-      dsimp only [G,W,quadratureCount]
-      ipra_ring
-    exact le_congr (e.eqTrans (quadrature_count_eq_height_divisions R)).eqSymm (one_mul Q).eqSymm (le_refl Q)
+    have qeq := quadrature_count_eq_height_divisions (Γ := Γ) R
+    dsimp only [G, W, quadratureCount] at *
+    ipra_le!
   exact .andI cell.andE₁ (.andI cell.andE₂.andE₁
-    (rounded_pole_variation W G f (qsub C r) one Q one hW hG hQ lowF lowC close paid))
+    (rounded_pole_variation W G f (qsub C r) one Q one (Common.one_le_succ _) hG hQ lowF lowC close paid))
 
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftReportCellTransport

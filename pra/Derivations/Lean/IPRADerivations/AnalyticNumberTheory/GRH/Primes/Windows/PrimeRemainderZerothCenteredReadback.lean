@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothChargeBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothPrimeMass
+import IPRADerivations.Core.OrderTactics
 
 /-! Put the original two cleared centered columns on their exact zeroth
 geometric mass denominator, separating the prime, slope, and center terms. -/
@@ -17,7 +18,7 @@ open CenteredGeometricPrimeMoment (Data negativeMoment positiveMoment)
 open GaussianDominantPairAlgebra (radius_congr radius_multiply radiusPoint)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianNameArithmetic (sum_difference)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr reverse_difference)
 open GeometricMomentBoundary (pointwiseProduct)
@@ -87,13 +88,11 @@ theorem normalized_centered_readback (data : Data) (x : PTm n)
   let scale := pw (scalarAt grid.scale x) k*pw S k
   have hP : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
     (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have hK : Γ ⊢[PRAAx] le one (fact K) := GammaEulerMesh.factorial_positive K
+  have hF : Γ ⊢[PRAAx] le one F := by ipra_pos
   have hD := hinge_denominator_positive (Γ := Γ) grid horizon x
-  have hS : Γ ⊢[PRAAx] le one (succ S) := Common.one_le_succ S
-  have hJ : Γ ⊢[PRAAx] le one J := positive_product _ _ (Common.one_le_succ (num 8)) (pw_one_le hS _)
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hK (pw_one_le (pw_one_le hS E) H)
-  have hQ : Γ ⊢[PRAAx] le one Q := positive_product _ _ hP (positive_product _ _ (positive_product _ _ hK hF) hD)
+  have hJ : Γ ⊢[PRAAx] le one J := by ipra_pos
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos
+  have hQ : Γ ⊢[PRAAx] le one (P*(fact K*F*D)) := by ipra_pos
   have s1 : Γ ⊢[PRAAx] scale ≐ one :=
     (congrMul ((congrAp2 powF hOrder (.eqRefl _)).eqTrans (pw_zero _))
       ((congrAp2 powF hOrder (.eqRefl _)).eqTrans (pw_zero _))).eqTrans (one_mul _)
@@ -128,16 +127,13 @@ theorem normalized_centered_readback (data : Data) (x : PTm n)
   have denL : Γ ⊢[PRAAx] Q ≐ ((P*F)*J)*B :=
     (congrMul (.eqRefl P) (congrMul (.eqRefl _) expand)).eqTrans (by dsimp only [B]; ipra_ring)
   have prime : Γ ⊢[PRAAx] radiusPoint (P*M) Q ≐ normalizedPrimeMass grid horizon (terminalData data) x :=
-    (radius_congr (mul_comm P M) (mul_comm P _)).eqTrans
-      (radius_rescale M (fact K*F*D) P (positive_product _ _ (positive_product _ _ hK hF) hD) hP)
+    (radius_congr (mul_comm P M) (mul_comm P _)).eqTrans (radius_rescale M (fact K*F*D) P (by ipra_pos) hP)
   have centerRead (c : PTm n) : Γ ⊢[PRAAx] radiusPoint (B*P*c*C) Q ≐ qmul (radiusPoint c F) (constantMass grid horizon x) :=
     (radius_congr (by ipra_ring) denC).eqTrans
-      ((radius_rescale _ _ _ (positive_product _ _ hF hJ) (positive_product _ _ hB hP)).eqTrans
-        (radius_multiply c F C J hF hJ).eqSymm)
+      ((radius_rescale (c*C) (F*J) (B*P) (by ipra_pos) (by ipra_pos)).eqTrans (radius_multiply c F C J hF hJ).eqSymm)
   have slopeRead : Γ ⊢[PRAAx] radiusPoint (B*(A*L)) Q ≐ qmul (slopeSample data x) (linearMass grid horizon x) :=
     (radius_congr (mul_comm _ _) denL).eqTrans
-      ((radius_rescale _ _ _ (positive_product _ _ (positive_product _ _ hP hF) hJ) hB).eqTrans
-        (radius_multiply A (P*F) L J (positive_product _ _ hP hF) hJ).eqSymm)
+      ((radius_rescale (A*L) ((P*F)*J) B (by ipra_pos) hB).eqTrans (radius_multiply A (P*F) L J (by ipra_pos) hJ).eqSymm)
   have readBase : scalarAt (primeHinge grid horizon zero).largeBase x = U := by
     simp only [primeHinge,scalarAt,PTm.subst_num,PTm.subst_succ,subst_ap2,U,S,E]
   have readB : Γ ⊢[PRAAx] B₀ ≐ B := by

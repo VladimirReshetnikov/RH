@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.RetainedNonrealAxisCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRadiusBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.Core.OrderTactics
 
 /-! The original report height and bit budget pay for the collar at one,
 independently of the cutoff clocks used to prove the center margin. -/
@@ -12,9 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedAxisReportPrecision
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianRationalHorner (positive_product)
 open CountedGridResolutionTerm (majorantT precisionExponentT)
 open RetainedReportRadiusBudget
 open RetainedTaylorDegreeBudget (outerNumerator magnitude radius_numerators)
@@ -119,9 +119,7 @@ theorem report_caps (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
       le (squareCap q J) (scale U (num 23) (num 3)) := by
   let U := size q J; let M := magnitude q J; let R := outerNumerator J; let B := M*R
   have hR : Γ ⊢[PRAAx] le one R := (radius_numerators J).andE₁
-  have hM : Γ ⊢[PRAAx] le one M := positive_product _ _
-    (positive_product _ _ (unit_positive _) (Common.one_le_succ q)) (pw_one_le (Common.one_le_succ _) _)
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hM hR
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos
   have r := radius_size q J hq
   have b := scale_mul_le (num 21) (num 3) (magnitude_size q J hq) r (by ipra_ring) (by ipra_ring)
   have rp := scale_succ_le (num 8) hR r (by ipra_ring)
@@ -132,8 +130,7 @@ theorem report_caps (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   have sq : Γ ⊢[PRAAx] le (squareCap q J) (num 4*B) := by
     unfold squareCap RetainedTaylorUniformValueBound.cap; change Γ ⊢[PRAAx] le (two+B) (num 4*B); ipra_le 2 * sl hB + 𝔞 B
   have sq' := scale_const_le (num 23) (le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_refl _)) b (by ipra_ring)
-  exact .andI (le_congr lp.eqSymm (.eqRefl _)
-      (scale_succ_le (num 37) (positive_product _ _ (positive_product _ _ hB hR) (Common.one_le_succ _)) p (by ipra_ring)))
+  exact .andI (le_congr lp.eqSymm (.eqRefl _) (scale_succ_le (num 37) (by ipra_pos) p (by ipra_ring)))
     (le_trans sq sq')
 
 private theorem scaled_unit (U v c e : PTm n) (h : Γ ⊢[PRAAx] le U (unit v)) :
@@ -155,10 +152,7 @@ private theorem shift_size (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   have up : Γ ⊢[PRAAx] le N (scale U (num 195) (num 23)) :=
     le_congr (by dsimp only [N, A, B, L, M, NonrealEulerCenterPayment.requiredDenominator]; ipra_ring) (.eqRefl _)
       (scale_const_le (num 195) (le_congr (.eqRefl _) (pw_numeral 2 7).eqSymm (le_refl _)) core (by ipra_ring))
-  have hp : Γ ⊢[PRAAx] le one N :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 127))
-      (pw_one_le (positive_product _ _ (Common.one_le_succ (num 11)) (le_add_right one _)) _))
-      (positive_product _ _ (le_trans Common.one_le_two (le_add_right two _)) Common.one_le_two)
+  have hp : Γ ⊢[PRAAx] le one N := by ipra_pos
   have hc := scale_pow_le (num 3) (num 588) (num 69) (scale_succ_le (num 196) hp up (by ipra_ring)) (by ipra_ring) (by ipra_ring)
   exact le_congr (by dsimp only [N, A, B, L, M, RetainedNonrealAxisCenter.shift,
       NonrealEulerApproximateCenterPayment.shiftDenominator, NonrealEulerCenterPayment.cubeScale]; ipra_ring)
@@ -202,9 +196,8 @@ theorem precision_pays_with_slack (q y N k : PTm n)
   have lower : Γ ⊢[PRAAx] le (num 61) v := binary_length_ge_of_unit U _ (size_lower q y)
   have upper : Γ ⊢[PRAAx] le (num 8*B) (unit (num 592+v*num 69)) :=
     le_trans (shift_size q J hq) (scaled_unit U v _ _ (binary_length_correct U).andE₁)
-  have bound : Γ ⊢[PRAAx] le (binaryLength (num 8*B)+num 539+k) (num 90*v) := by
-    ipra_le sl (binary_length_le_of_unit _ _ upper) + sl hk + 21 * sl lower
-  exact le_trans bound (precision_exponent_lower q J (reportLT N) (strictBinaryLength_positive (two*N)))
+  refine le_trans (b := num 90*v) ?_ (precision_exponent_lower q J (reportLT N) (strictBinaryLength_positive (two*N)))
+  ipra_le! with [binary_length_le_of_unit _ _ upper, hk, lower]
 
 /-- The original report clock pays the entire collar at one for every
 input cutoff and height. -/

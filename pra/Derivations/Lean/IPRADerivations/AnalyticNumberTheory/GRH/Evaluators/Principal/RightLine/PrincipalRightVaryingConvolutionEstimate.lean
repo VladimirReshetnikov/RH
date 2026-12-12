@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightVaryingConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerCutoffClock
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPrincipalPrefixStep
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Payment for the principal Euler convolution at the original varying
 rational real part, with its literal principal logarithmic prefix. -/
@@ -15,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorCases (divisor_orE)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
-open GaussianRationalHorner (qmul qzero positive_product)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (power_one qmul_commutative)
@@ -27,7 +29,7 @@ open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit subst_unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrincipalRightVaryingConvolution (data subst_data eulerBody dirichletBody euler_body_at dirichlet_body_at
   divisorRow divisorBody divisor_body_at convolution convolutionBody convolution_body_at convolution_as_hyperbola
@@ -74,7 +76,7 @@ private theorem divisor_row_near (q l K p a b u v den m d B : PTm n)
       (B*num 316) (unit p) := by
   let R (t : PTm n) := unitDirichletRow q K p t a b u v den
   let L := divisorLog l m d
-  have hp := unit_positive (Γ := Γ) p
+  have hp : Γ ⊢[PRAAx] le one (unit p) := by ipra_pos
   refine divisor_orE (d := d) (N := m) ?_ ?_
   · let Δ := (divisorBit m d ≐ zero)::Γ
     have hL := divisor_log_zero (Γ := Δ) l m d Prf.hyp0
@@ -120,13 +122,9 @@ theorem convolution_near_divisor_log (q l K p a b u v den m B : PTm n)
     let sh (t : PTm n) := Syn.shift t
     let d : PTm (n+1) := var 0
     let Δ := lt d (succ (sh m))::Γ.map Fm.shift
-    have hK' : Δ ⊢[PRAAx] clocks (sh m) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_clocks] using hK.shift.wk
-    have hB' : Δ ⊢[PRAAx] le (sh m) (unit (sh B)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_unit] using hB.shift.wk
+    ipra_wk [hq, hm, hb, hden, hK, hB] using [sh, Syn.shift, PTm.subst_succ, PTm.subst_zero, subst_clocks, subst_unit]
     have near := divisor_row_near (sh q) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
-      (sh m) d (sh B) (Order.shift_one_le hq).wk (Order.shift_one_le hm).wk (Order.shift_one_le hb).wk
-      (Order.shift_one_le hden).wk hK' Prf.hyp0 hB'
+      (sh m) d (sh B) hq hm hb hden hK Prf.hyp0 hB
     have left := divisor_body_at (Γ := Δ) eulerBody dirichletBody (sh m) d
       (data (sh q) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den))
     have right := (multiply_body_at (Γ := Δ) RetainedPrimePowerConvolution.logBody
@@ -137,7 +135,7 @@ theorem convolution_near_divisor_log (q l K p a b u v den m B : PTm n)
   exact distance_congr (.eqRefl _) (sum_multiply RetainedPrimePowerConvolution.logBody R (succ m)
     (RetainedPrimePowerConvolution.logData l m)) (.eqRefl _) (.eqRefl _)
     (GaussianRationalRiemannRefinement.sum_distance e f (succ m) (pairT m x) y (B*num 316) (unit p)
-      (unit_positive p) rows)
+      (by ipra_pos) rows)
 
 /-- At every real coordinate at least one, the actual principal row is
 bounded by 3/m uniformly in the gap and the observation clocks. -/
@@ -147,7 +145,7 @@ theorem principal_row_bound (q K p a b u v den m : PTm n)
     Γ ⊢[PRAAx] bounded (unitDirichletRow q K p m a b u v den) (num 3) m := by
   have decay := power_weight one K a b m hb (le_congr (one_mul b).eqSymm (.eqRefl _) ha) hm
   have w : Γ ⊢[PRAAx] bounded (weight K a b m) one m :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive K) hm
+    bounded_radius_mono _ _ (unit K) _ _ (by ipra_pos) hm
       (le_congr ((congrMul (pw_one m) (.eqRefl _)).eqTrans (mul_comm _ _)) (one_mul _).eqSymm decay)
       (weight_bound K a b m)
   have phase := ComplexPhaseMagnitude.sample_bound_three p m u v den (.andI hm hden)
@@ -163,16 +161,15 @@ private theorem row_near_logarithm (q l K p a b u v den m : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul R (divisorLogSum l m)) (qmul R (logSample l m))
       (num 12*succ m) (unit l) := by
   intro R
-  have hl := unit_positive (Γ := Γ) l
+  have hl : Γ ⊢[PRAAx] le one (unit l) := by ipra_pos
   have near := distance_symmetric _ _ _ _ hl (divisor_log_at_dividend l m hm)
   have first := distance_mul_left hm hl (principal_row_bound q K p a b u v den m hm hb ha hden) near
-  have twice : Γ ⊢[PRAAx] le (two+two*m) (num 4*m) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left two (add_le_add_left m hm))
+  have twice : Γ ⊢[PRAAx] le (two+two*m) (num 4*m) := by ipra_le! with [hm]
   have price : Γ ⊢[PRAAx] le ((num 3*valuationError (succ m) m)*unit l)
       ((num 12*succ m)*(m*unit l)) :=
     le_congr (by unfold valuationError; ipra_ring) (by ipra_ring)
       (mul_le_mul_left (num 3*succ m*unit l) twice)
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hm hl) hl price first
+  exact distance_radius_mono _ _ _ _ _ _ (by ipra_pos) hl price first
 
 /-- Combine the finite product and logarithm payments at the same
 variable rational point. -/
@@ -183,7 +180,7 @@ theorem convolution_near_logarithm (q l K p a b u v den m B : PTm n)
     Γ ⊢[PRAAx] distanceBounded (convolution eulerBody dirichletBody m (data q l K p a b u v den))
       (qmul (unitDirichletRow q K p m a b u v den) (logSample l m))
       ((succ m*(B*num 316))*unit l+(num 12*succ m)*unit p) (unit p*unit l) :=
-  GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ (unit_positive p) (unit_positive l)
+  GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
     (convolution_near_divisor_log q l K p a b u v den m B hq hm hb hden hK hB)
     (row_near_logarithm q l K p a b u v den m hm hb ha hden)
 
@@ -228,7 +225,6 @@ theorem hyperbolic_near_logarithmic_prefix (q l K p a b u v den X B : PTm n)
   intro x
   let f := convolutionBody eulerBody dirichletBody
   let g := shiftBody dirichletOrderBody
-  have hlp := positive_product _ _ (unit_positive (Γ := Γ) p) (unit_positive l)
   have rows : Γ ⊢[PRAAx] termsDistance f g X x (orderData l zero one x) (rowBudget X B l p) (unit p*unit l) := by
     refine .allI (.impI ?_)
     simp only [x,Syn.shift,subst_data,subst_orderData,subst_rowBudget,subst_unit,PTm.subst_mul,
@@ -240,11 +236,9 @@ theorem hyperbolic_near_logarithmic_prefix (q l K p a b u v den X B : PTm n)
     have hi : Δ ⊢[PRAAx] le (succ i) (sh X) := Prf.hyp0
     have cert : Δ ⊢[PRAAx] clocks (succ i) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) :=
       Prf.impE hK.allOpen.wk Prf.hyp0
-    have hB' : Δ ⊢[PRAAx] le (sh X) (unit (sh B)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_unit] using hB.shift.wk
+    ipra_wk [hq, hb, ha, hden, hB] using [sh, Syn.shift, PTm.subst_succ, PTm.subst_zero, subst_unit]
     have near := convolution_near_logarithm (sh q) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
-      (succ i) (sh B) (Order.shift_one_le hq).wk (Common.one_le_succ i) (Order.shift_one_le hb).wk
-      (Order.shift_le ha).wk (Order.shift_one_le hden).wk cert (le_trans hi hB')
+      (succ i) (sh B) hq (Common.one_le_succ i) hb ha hden cert (le_trans hi hB)
     have hstep := Order.succ_le_succ hi
     have budget : Δ ⊢[PRAAx] le
         ((succ (succ i)*(sh B*num 316))*unit (sh l)+(num 12*succ (succ i))*unit (sh p))
@@ -252,11 +246,10 @@ theorem hyperbolic_near_logarithmic_prefix (q l K p a b u v den X B : PTm n)
       add_le_add₂ (mul_le_mul_right _ (mul_le_mul_right _ hstep)) (mul_le_mul_right _ (mul_le_mul_left _ hstep))
     have read := first_log_row_at (Γ := Δ) (sh q) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) (succ i)
     exact distance_congr (.eqRefl _) read.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same
-        (positive_product _ _ (unit_positive (sh p)) (unit_positive (sh l))) budget near)
+      (distance_radius_mono_same (by ipra_pos) budget near)
   exact distance_congr (convolution_as_hyperbola eulerBody dirichletBody X x) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (GaussianRationalRiemannRefinement.sum_distance f g X x (orderData l zero one x) (rowBudget X B l p)
-      (unit p*unit l) hlp rows)
+      (unit p*unit l) (by ipra_pos) rows)
 
 /-- One computed cutoff clock compares the actual variable principal
 Euler product to the original principal logarithmic prefix. -/
