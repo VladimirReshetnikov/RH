@@ -5367,9 +5367,9 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_arch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionArchEndpoint.lean).
-**Both witnesses remain open.** For each of `N` and `2N`, an `ArchWitness`
-gives a finite program and an iPRA derivation of `ArchProgram.tests`
+[`OrdinaryInvolutionBounded.rh_of_direction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionDirectionEndpoint.lean).
+**Both witnesses remain open.** For each of `N` and `2N`, a `DirectionWitness`
+gives a finite program and an iPRA derivation of `ArchProgram.directionTests`
 under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
 The guard gives both sources and enough room to select a prime before
 the later precision choices. The following four tasks use the same
@@ -5393,10 +5393,19 @@ program at a given input.
    for this matrix at every prime below the computed limit. The
    power trace matrix and the corrected multiplication matrix have
    distinct rank tests.
-4. Prove [`TerminalRateArchSchedule.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchSchedule.lean).
-   Compare the total padded cost and the remaining target allowance
-   with the diagram and jet terms at the chosen mesh and horizon.
-   This comparison still includes the full sum over unit columns.
+4. Prove [`TerminalRateDirectionBalance.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirectionBalance.lean).
+   Compare the three diagram sums, the remaining target allowance
+   and the padded determinant costs at the computed mesh and horizon.
+   The two weighted jet rows and the full sum over unit columns now
+   enter through one [nonnegative difference](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirection.lean).
+
+The [main amount bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateMainBounds.lean)
+include both the number of lifts and the selected rank. The upper
+bound uses 30 in place of the 25 in
+[`directionAmount_mem_Icc`](../../grh/Lean/grh/src/New/Reduction/PrimeSums.lean).
+Whether this weaker upper bound suffices for the final comparison
+is still open. The [previous criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionArchEndpoint.lean)
+keeps the two terms separate.
 
 The [exceptional prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevel.lean)
 is computed from a normalized discriminant input. An application to
