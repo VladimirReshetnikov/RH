@@ -60,18 +60,17 @@ theorem selected_row (f G m a c j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     GaussianSuperellipticMatrixLeading.selectedRow G m
       (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j ≐
         GaussianPolynomialWeightedDegree.row G m (k f G m a c) := by
-  have idx := GaussianSuperellipticWordWeights.rotation_index m (k f G m a c) j (index_bound _ _ _ _ _ h) hj
   simpa only [GaussianSuperellipticMatrixLeading.selectedRow,GaussianPolynomialWeightedDegree.row,
     slot,GaussianSuperellipticWordWeights.rowIndex,rotation] using
-      entry_congr (.eqRefl G) (congrMonus (.eqRefl m) (congrSucc idx))
+      entry_congr (.eqRefl G) (congrMonus (.eqRefl m) (congrSucc
+        (GaussianSuperellipticWordWeights.rotation_index m (k f G m a c) j (index_bound _ _ _ _ _ h) hj)))
 theorem selected_row_nonzero (f G m a c j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     nonzeroCoefficients (GaussianSuperellipticMatrixLeading.selectedRow G m
-      (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j) a := by
-  have wi := weighted_input f G m a c h
-  have selected := GaussianPolynomialWeightedDegree.selected_flag_one G m a (d f c) (.andE₁ wi) (.andE₂ (.andE₂ wi))
-  exact nonzero_of_flag_one _ _ ((GaussianPolynomialDeterminantTermDegree.flag_congr
-    (selected_row f G m a c j h hj) (.eqRefl a)).eqTrans selected)
+      (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j) a :=
+  let wi := weighted_input f G m a c h
+  nonzero_of_flag_one _ _ ((GaussianPolynomialDeterminantTermDegree.flag_congr (selected_row f G m a c j h hj) (.eqRefl a)).eqTrans
+    (GaussianPolynomialWeightedDegree.selected_flag_one G m a (d f c) (.andE₁ wi) (.andE₂ (.andE₂ wi))))
 
 /-- Each original cyclic cell has the actual selected leading row value;
 its wrap exponent is the original numerical wrap reader. -/
@@ -79,22 +78,16 @@ theorem cyclic_factor_leading (f G m a c j : PTm n) (h : Γ ⊢[PRAAx] input f G
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     leading (factor (matrix f G m a c) m (rotation f G m a c) j) (width m a c) ≐
       qmul (rowLeading f G m a c) (power (fLeading f c)
-        (GaussianSuperellipticWordWeights.wrapAt m (rotation f G m a c) j)) := by
-  have actual := GaussianSuperellipticMatrixLeading.cell_leading f G m a c
-    (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j
-    (GaussianSuperellipticWordTerms.entry_input f G m a c (rotation f G m a c) j h hj)
-    (.andE₁ (.andE₂ h)) (selected_row_nonzero f G m a c j h hj)
-  have row : Γ ⊢[PRAAx] leading (GaussianSuperellipticMatrixLeading.selectedRow G m
-      (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j) a ≐ rowLeading f G m a c := by
-    simpa only [rowLeading,GaussianPolynomialWeightedDegree.rowLeading,GaussianPolynomialWeightedDegree.rowFirst,GaussianRationalPolynomialProductDegree.leading] using
-      GaussianPolynomialDeterminantTermDegree.leading_congr (selected_row f G m a c j h hj) (.eqRefl a)
-  have cell : Γ ⊢[PRAAx] leading (factor (matrix f G m a c) m (rotation f G m a c) j) (width m a c) ≐
-      qmul (leading (GaussianSuperellipticMatrixLeading.selectedRow G m
-        (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j) a)
-        (power (fLeading f c) (GaussianSuperellipticWordWeights.wrapAt m (rotation f G m a c) j)) := by
-    simpa only [factor,matrix,GaussianSuperellipticMatrixEntries.entryPolynomial,
-      fLeading,GaussianSuperellipticWordWeights.wrapAt,GaussianSuperellipticWordWeights.rowIndex] using actual
-  exact cell.eqTrans (qmul_congr row (.eqRefl _))
+        (GaussianSuperellipticWordWeights.wrapAt m (rotation f G m a c) j)) :=
+  (show Γ ⊢[PRAAx] leading (factor (matrix f G m a c) m (rotation f G m a c) j) (width m a c) ≐
+      qmul (leading (GaussianSuperellipticMatrixLeading.selectedRow G m (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j) a)
+        (power (fLeading f c) (GaussianSuperellipticWordWeights.wrapAt m (rotation f G m a c) j)) by
+    simpa only [factor,matrix,GaussianSuperellipticMatrixEntries.entryPolynomial,fLeading,GaussianSuperellipticWordWeights.wrapAt,GaussianSuperellipticWordWeights.rowIndex] using
+      GaussianSuperellipticMatrixLeading.cell_leading f G m a c (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j
+        (GaussianSuperellipticWordTerms.entry_input f G m a c (rotation f G m a c) j h hj) (.andE₁ (.andE₂ h)) (selected_row_nonzero f G m a c j h hj)).eqTrans
+    (qmul_congr (show Γ ⊢[PRAAx] leading (GaussianSuperellipticMatrixLeading.selectedRow G m (Foundations.RuntimePermutationWords.digit m (rotation f G m a c) j) j) a ≐ rowLeading f G m a c by
+      simpa only [rowLeading,GaussianPolynomialWeightedDegree.rowLeading,GaussianPolynomialWeightedDegree.rowFirst,GaussianRationalPolynomialProductDegree.leading] using
+        GaussianPolynomialDeterminantTermDegree.leading_congr (selected_row f G m a c j h hj) (.eqRefl a)) (.eqRefl _))
 
 theorem vec_six_last {α : Type} (a b c d e f : α) : ![a,b,c,d,e,f] (5 : Fin 6) = f := rfl
 
@@ -120,23 +113,19 @@ theorem cyclic_leading_product_prefix (f G m a c j : PTm n) (h : Γ ⊢[PRAAx] i
     (hj : Γ ⊢[PRAAx] le j m) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminantTermDegree.leadingProduct (matrix f G m a c) m (width m a c) (rotation f G m a c) j ≐
       qmul (power (rowLeading f G m a c) j) (power (fLeading f c)
-        (GaussianSuperellipticWordWeights.wrapPrefix m (rotation f G m a c) j)) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,GaussianSuperellipticWordTerms.subst_input,Syn.shift] using h.shift
-  have js : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift j) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hj.shift
-  have eqs : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianPolynomialDeterminantTermDegree.leadingBody
+        (GaussianSuperellipticWordWeights.wrapPrefix m (rotation f G m a c) j)) :=
+  (GaussianRationalFiniteProduct.product_congr_bounded GaussianPolynomialDeterminantTermDegree.leadingBody
       (GaussianRationalPowerProduct.factorBody wrapBody) j
       (GaussianPolynomialDeterminantTerms.data (matrix f G m a c) m (width m a c) (rotation f G m a c))
-      (GaussianRationalPowerProduct.data (rowLeading f G m a c) (fLeading f c) (wrapData m (rotation f G m a c))) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift j) :: Γ.map Fm.shift
-    have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := lt_of_lt_of_le Prf.hyp0 js.wk
-    simpa only [Syn.shift,GaussianPolynomialDeterminantTerms.subst_data,subst_matrix,subst_rotation,
-      GaussianPolynomialMultiplicationMatrix.subst_width,GaussianRationalPowerProduct.data,subst_pairT,
-      subst_rowLeading,subst_fLeading,subst_wrapData] using
-        leading_body_power_at (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0) hs.wk range
-  exact (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ eqs).eqTrans
+      (GaussianRationalPowerProduct.data (rowLeading f G m a c) (fLeading f c) (wrapData m (rotation f G m a c)))
+      (.allI (.impI (by
+        simpa only [Syn.shift,GaussianPolynomialDeterminantTerms.subst_data,subst_matrix,subst_rotation,
+          GaussianPolynomialMultiplicationMatrix.subst_width,GaussianRationalPowerProduct.data,subst_pairT,
+          subst_rowLeading,subst_fLeading,subst_wrapData] using
+          leading_body_power_at (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0)
+            (show Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) by
+              simpa only [Fm.shift,GaussianSuperellipticWordTerms.subst_input,Syn.shift] using h.shift).wk
+            (lt_of_lt_of_le Prf.hyp0 (show Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift j) (Syn.shift m) by simpa only [Fm.shift,subst_le,Syn.shift] using hj.shift).wk))))).eqTrans
     (by simpa only [GaussianRationalPowerProduct.productLaw,wrapData,wrapBody,GaussianSuperellipticWordWeights.wrapPrefix,
       GaussianSuperellipticWordWeights.prefixSum] using (GaussianRationalPowerProduct.actual_power_product wrapBody
         (rowLeading f G m a c) (fLeading f c) (wrapData m (rotation f G m a c)) j))
@@ -156,17 +145,17 @@ theorem cyclic_signed_leading (f G m a c : PTm n) (h : Γ ⊢[PRAAx] input f G m
   (GaussianPolynomialDeterminantTermDegree.signed_term_leading _ _ _ _
     (GaussianSuperellipticWordTerms.rotation_factor_flags f G m a c h)).eqTrans (qmul_congr (.eqRefl _) (cyclic_leading_product f G m a c h))
 theorem cyclic_leading_nonzero (f G m a c : PTm n) (h : Γ ⊢[PRAAx] input f G m a c) : Γ ⊢[PRAAx]
-    neg (expected f G m a c ≐ qzero) := by
-  have nonzero := leading_nonzero _ _ (nonzero_of_flag_one _ _
+    neg (expected f G m a c ≐ qzero) :=
+  .impI (.impE (leading_nonzero _ _ (nonzero_of_flag_one _ _
     (GaussianPolynomialDeterminantTermDegree.stage_success_of_factors _ _ _ _ _
-      (GaussianSuperellipticWordTerms.rotation_factor_flags f G m a c h)))
-  exact .impI (.impE nonzero.wk ((cyclic_stage_leading f G m a c h).wk.eqTrans Prf.hyp0))
+      (GaussianSuperellipticWordTerms.rotation_factor_flags f G m a c h)))).wk
+    ((cyclic_stage_leading f G m a c h).wk.eqTrans Prf.hyp0))
 theorem cyclic_signed_nonzero (f G m a c : PTm n) (h : Γ ⊢[PRAAx] input f G m a c) : Γ ⊢[PRAAx]
-    neg (qmul (signPoint m (rotation f G m a c)) (expected f G m a c) ≐ qzero) := by
-  have nonzero := leading_nonzero _ _ (nonzero_of_flag_one _ _
+    neg (qmul (signPoint m (rotation f G m a c)) (expected f G m a c) ≐ qzero) :=
+  .impI (.impE (leading_nonzero _ _ (nonzero_of_flag_one _ _
     ((GaussianPolynomialDeterminantTermDegree.signed_term_flag_iff _ _ _ _).iffMpr
-      (GaussianSuperellipticWordTerms.rotation_factor_flags f G m a c h)))
-  exact .impI (.impE nonzero.wk ((cyclic_signed_leading f G m a c h).wk.eqTrans Prf.hyp0))
+      (GaussianSuperellipticWordTerms.rotation_factor_flags f G m a c h)))).wk
+    ((cyclic_signed_leading f G m a c h).wk.eqTrans Prf.hyp0))
 
 
 /-! Original numerical input returns the SAME stage and signed term,

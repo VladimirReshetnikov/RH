@@ -63,26 +63,20 @@ theorem decomposition_at (F A B W C z : PTm n) (h : Γ ⊢[PRAAx] productDecompo
 
 private theorem multiply_decompositions (x y f a b g h : PTm n)
     (hx : Γ ⊢[PRAAx] x ≐ qadd (qmul f a) g) (hy : Γ ⊢[PRAAx] y ≐ qadd (qmul f b) h) :
-    Γ ⊢[PRAAx] qmul x y ≐ qadd (qmul f (qadd (qmul a y) (qmul g b))) (qmul g h) := by
-  have head : Γ ⊢[PRAAx] qmul (qmul f a) y ≐ qmul f (qmul a y) :=
-    GaussianReciprocalHorner.qmul_associative _ _ _
-  have tail : Γ ⊢[PRAAx] qmul g y ≐ qadd (qmul f (qmul g b)) (qmul g h) :=
-    (qmul_congr (.eqRefl _) hy).eqTrans ((qmul_add _ _ _).eqTrans
-      (qadd_congr ((GaussianReciprocalHorner.qmul_associative g f b).eqSymm.eqTrans
-        ((qmul_congr (GaussianRationalPowerAlgebra.qmul_commutative g f) (.eqRefl _)).eqTrans
-          (GaussianReciprocalHorner.qmul_associative f g b))) (.eqRefl _)))
-  exact (qmul_congr hx (.eqRefl _)).eqTrans ((GaussianRationalPolynomialBuffers.distribute_right _ _ _).eqTrans
-    ((qadd_congr head tail).eqTrans ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqSymm.eqTrans
-      (qadd_congr (qmul_add _ _ _).eqSymm (.eqRefl _)))))
+    Γ ⊢[PRAAx] qmul x y ≐ qadd (qmul f (qadd (qmul a y) (qmul g b))) (qmul g h) :=
+  (qmul_congr hx (.eqRefl _)).eqTrans ((GaussianRationalPolynomialBuffers.distribute_right _ _ _).eqTrans
+    ((qadd_congr (GaussianReciprocalHorner.qmul_associative _ _ _)
+        ((qmul_congr (.eqRefl _) hy).eqTrans ((qmul_add _ _ _).eqTrans
+          (qadd_congr ((GaussianReciprocalHorner.qmul_associative g f b).eqSymm.eqTrans
+            ((qmul_congr (GaussianRationalPowerAlgebra.qmul_commutative g f) (.eqRefl _)).eqTrans
+              (GaussianReciprocalHorner.qmul_associative f g b))) (.eqRefl _))))).eqTrans
+      ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqSymm.eqTrans (qadd_congr (qmul_add _ _ _).eqSymm (.eqRefl _)))))
 
 private theorem subtract_quotient (f w s g c : PTm n) (hg : Γ ⊢[PRAAx] GaussianRationalHorner.canonical g)
     (h : Γ ⊢[PRAAx] qadd (qmul f s) g ≐ qadd (qmul f w) c) :
-    Γ ⊢[PRAAx] g ≐ qadd (qmul f (qsub w s)) c := by
-  have reorder : Γ ⊢[PRAAx] qsub (qadd (qmul f w) c) (qmul f s) ≐ qadd (qsub (qmul f w) (qmul f s)) c := by
-    unfold qsub
-    exact GaussianRationalSumAlgebra.qadd_swap_tail _ _ _
-  exact (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ hg).eqSymm.eqTrans
-    ((qsub_congr h (.eqRefl _)).eqTrans (reorder.eqTrans
+    Γ ⊢[PRAAx] g ≐ qadd (qmul f (qsub w s)) c :=
+  (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ hg).eqSymm.eqTrans
+    ((qsub_congr h (.eqRefl _)).eqTrans ((GaussianRationalSumAlgebra.qadd_swap_tail _ _ _).eqTrans
       (qadd_congr (GaussianRationalRoundedPower.multiplication_difference _ _ _) (.eqRefl _))))
 
 def reducedProduct (F A B m a b : PTm n) : PTm n :=
@@ -111,33 +105,24 @@ private theorem corrected_decomposition_at (F A B W C m a b w z : PTm n)
     (hA : Γ ⊢[PRAAx] length A ≐ succ a) (hB : Γ ⊢[PRAAx] length B ≐ succ b)
     (hW : Γ ⊢[PRAAx] length W ≐ succ w) (read : Γ ⊢[PRAAx] productDecomposition F A B W C) :
     Γ ⊢[PRAAx] evaluate (reducedProduct F A B m a b) z ≐
-      qadd (qmul (evaluate F z) (evaluate (correctedWitness F A B W m a b w) z)) (evaluate C z) := by
-  let Ga := reducedRemainder F A m a
-  let Gb := reducedRemainder F B m b
-  let Qa := reducedQuotient F A m a
-  let Qb := reducedQuotient F B m b
-  let P := product Qa B (succ a) b
-  let Q := product Ga Qb (pred m) (succ b)
-  let p := succ (succ a+b)
-  let q := succ (pred m+succ b)
-  let f := evaluate F z
-  let g := qmul (evaluate Ga z) (evaluate Gb z)
-  have hGa := (remainder_length (Γ := Γ) F A m (succ a)).eqTrans (Common.pos_of_one_le hm)
-  have hGb := (remainder_length (Γ := Γ) F B m (succ b)).eqTrans (Common.pos_of_one_le hm)
-  have zVal : Γ ⊢[PRAAx] evaluate (correction F A B m a b) z ≐
-      qadd (qmul (evaluate Qa z) (evaluate B z)) (qmul (evaluate Ga z) (evaluate Qb z)) :=
-    (add_aligned_value P Q p q z (product_length _ _ _ _) (product_length _ _ _ _)).eqTrans
-      (qadd_congr (product_evaluation _ _ _ _ _ (quotient_length _ _ _ _) hB)
-        (product_evaluation _ _ _ _ _ hGa (quotient_length _ _ _ _)))
-  have actual := multiply_decompositions (evaluate A z) (evaluate B z) f (evaluate Qa z) (evaluate Qb z)
-    (evaluate Ga z) (evaluate Gb z) (reduction_evaluation F A m a z hm hF lead hA) (reduction_evaluation F B m b z hm hF lead hB)
-  have same : Γ ⊢[PRAAx] qadd (qmul f (evaluate (correction F A B m a b) z)) g ≐
-      qadd (qmul f (evaluate W z)) (evaluate C z) :=
-    (qadd_congr (qmul_congr (.eqRefl _) zVal) (.eqRefl _)).eqTrans (actual.eqSymm.eqTrans (decomposition_at _ _ _ _ _ _ read))
-  have fit := sub_aligned_value W (correction F A B m a b) (succ w) (p+q) z hW (added_length _ _ _)
-  exact (product_evaluation _ _ _ _ _ hGa hGb).eqTrans
+      qadd (qmul (evaluate F z) (evaluate (correctedWitness F A B W m a b w) z)) (evaluate C z) :=
+  let Ga := reducedRemainder F A m a; let Gb := reducedRemainder F B m b
+  let Qa := reducedQuotient F A m a; let Qb := reducedQuotient F B m b
+  let f := evaluate F z; let g := qmul (evaluate Ga z) (evaluate Gb z)
+  let hGa := (remainder_length (Γ := Γ) F A m (succ a)).eqTrans (Common.pos_of_one_le hm)
+  let hGb := (remainder_length (Γ := Γ) F B m (succ b)).eqTrans (Common.pos_of_one_le hm)
+  (product_evaluation _ _ _ _ _ hGa hGb).eqTrans
     ((subtract_quotient f (evaluate W z) (evaluate (correction F A B m a b) z) g (evaluate C z)
-      (GaussianRationalHorner.qmul_canonical _ _) same).eqTrans (qadd_congr (qmul_congr (.eqRefl _) fit.eqSymm) (.eqRefl _)))
+        (GaussianRationalHorner.qmul_canonical _ _)
+        ((qadd_congr (qmul_congr (.eqRefl _)
+          ((add_aligned_value (product Qa B (succ a) b) (product Ga Qb (pred m) (succ b)) (succ (succ a+b)) (succ (pred m+succ b)) z
+              (product_length _ _ _ _) (product_length _ _ _ _)).eqTrans
+            (qadd_congr (product_evaluation _ _ _ _ _ (quotient_length _ _ _ _) hB)
+              (product_evaluation _ _ _ _ _ hGa (quotient_length _ _ _ _))))) (.eqRefl _)).eqTrans
+          ((multiply_decompositions (evaluate A z) (evaluate B z) f (evaluate Qa z) (evaluate Qb z) (evaluate Ga z) (evaluate Gb z)
+              (reduction_evaluation F A m a z hm hF lead hA) (reduction_evaluation F B m b z hm hF lead hB)).eqSymm.eqTrans
+            (decomposition_at _ _ _ _ _ _ read)))).eqTrans
+      (qadd_congr (qmul_congr (.eqRefl _) (sub_aligned_value W (correction F A B m a b) (succ w) (succ (succ a+b)+succ (pred m+succ b)) z hW (added_length _ _ _)).eqSymm) (.eqRefl _)))
 
 /-- Reduce the actual product of the actual reductions. Its original
 coefficient rows equal the remainder of an independently proved
@@ -149,26 +134,19 @@ theorem reduced_product_coefficients (F A B W C m a b w : PTm n)
     (canon : Γ ⊢[PRAAx] canonicalCoefficients C) (read : Γ ⊢[PRAAx] productDecomposition F A B W C) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       entry (Syn.shift (reducedProductRemainder F A B m a b)) (var 0) ≐ entry (Syn.shift C) (var 0)) := by
-  let D := pred m+pred m
-  let P := reducedProduct F A B m a b
-  let Q := reducedQuotient F P m D
-  let S := reducedProductRemainder F A B m a b
-  let V := correctedWitness F A B W m a b w
-  have hP : Γ ⊢[PRAAx] length P ≐ succ D := product_length _ _ _ _
-  have same : Γ ⊢[PRAAx] sameDecomposition F Q V S C := by
-    unfold sameDecomposition
-    ipra_enter with [hm, hF, lead, hA, hB, hW, read]
-      using [D, P, Q, S, V, subst_length, subst_entry, subst_qone, subst_reducedQuotient, subst_reducedProduct,
-        subst_reducedProductRemainder, subst_productDecomposition, correctedWitness, correction, addAligned, subAligned,
-        GaussianRationalPolynomialBuffers.subst_added, GaussianRationalPolynomialBuffers.subst_leftPad,
-        GaussianCoefficientL1.subst_subCoefficients, subst_product, subst_reducedRemainder]
-    let sh := fun u : PTm n => Syn.shift u
-    let z : PTm (n+1) := var 0
-    exact (reduction_evaluation (sh F) (reducedProduct (sh F) (sh A) (sh B) (sh m) (sh a) (sh b))
-      (sh m) (pred (sh m)+pred (sh m)) z hm hF lead (product_length _ _ _ _)).eqSymm.eqTrans
-        (corrected_decomposition_at (sh F) (sh A) (sh B) (sh W) (sh C) (sh m) (sh a) (sh b) (sh w) z hm hF lead hA hB hW read)
+  let D := pred m+pred m; let P := reducedProduct F A B m a b; let Q := reducedQuotient F P m D
+  let S := reducedProductRemainder F A B m a b; let V := correctedWitness F A B W m a b w
   exact remainder_coefficients_unique_lengths F Q V S C m (succ D) (w+(succ (succ a+b)+succ (pred m+succ b)))
     hF lead (quotient_length _ _ _ _) (corrected_witness_length _ _ _ _ _ _ _ _)
-    (remainder_length _ _ _ _) hC (remainder_canonical _ _ _ _) canon same
+    (remainder_length _ _ _ _) hC (remainder_canonical _ _ _ _) canon (by
+      unfold sameDecomposition
+      ipra_enter with [hm, hF, lead, hA, hB, hW, read]
+        using [D, P, Q, S, V, subst_length, subst_entry, subst_qone, subst_reducedQuotient, subst_reducedProduct,
+          subst_reducedProductRemainder, subst_productDecomposition, correctedWitness, correction, addAligned, subAligned,
+          GaussianRationalPolynomialBuffers.subst_added, GaussianRationalPolynomialBuffers.subst_leftPad,
+          GaussianCoefficientL1.subst_subCoefficients, subst_product, subst_reducedRemainder]
+      exact (reduction_evaluation (Syn.shift F) (reducedProduct (Syn.shift F) (Syn.shift A) (Syn.shift B) (Syn.shift m) (Syn.shift a) (Syn.shift b))
+        (Syn.shift m) (pred (Syn.shift m)+pred (Syn.shift m)) (var 0) hm hF lead (product_length _ _ _ _)).eqSymm.eqTrans
+          (corrected_decomposition_at (Syn.shift F) (Syn.shift A) (Syn.shift B) (Syn.shift W) (Syn.shift C) (Syn.shift m) (Syn.shift a) (Syn.shift b) (Syn.shift w) (var 0) hm hF lead hA hB hW read))
 
 end LeanProofs.IPRA.Analysis.GaussianRationalMonicProductRemainder

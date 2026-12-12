@@ -54,23 +54,21 @@ theorem newton_congr {N M s t : PTm n} (hN : Γ ⊢[PRAAx] N ≐ M) (hs : Γ ⊢
 theorem zero_stage (s : PTm n) : Γ ⊢[PRAAx] newtonSum zero s ≐ qzero :=
   GaussianRationalFiniteSum.sum_zero _ _
 
-theorem zero_degree (N : PTm n) : Γ ⊢[PRAAx] newtonSum N zero ≐ qzero := by
-  have eqs : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual body (qzero : PTm 2) N (data N zero) zero := by
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_data,PTm.subst_zero,inst2,GaussianRationalHorner.subst_qzero] using
-      (term_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (Syn.shift N) zero (var 0)).eqTrans
-        (GaussianGammaEulerHeadGeometricStep.value_zero _ _)
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ eqs).eqTrans
+theorem zero_degree (N : PTm n) : Γ ⊢[PRAAx] newtonSum N zero ≐ qzero :=
+  (GaussianRationalFiniteSum.sum_congr_bounded body (qzero : PTm 2) N (data N zero) zero
+    (.allI (.impI (by
+      simpa only [Syn.shift,subst_data,PTm.subst_zero,inst2,GaussianRationalHorner.subst_qzero] using
+        (term_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (Syn.shift N) zero (var 0)).eqTrans
+          (GaussianGammaEulerHeadGeometricStep.value_zero _ _))))).eqTrans
     (GaussianRationalPolynomialProduct.constant_zero_sum _ _)
 
 theorem linear_terms (N s : PTm n) : Γ ⊢[PRAAx] GaussianInverseBinomialRows.linearTerms body body body
     N (data (succ N) (succ s)) (data N (succ s)) (data N s) (reciprocalPoint N) := by
   refine .allI (.impI ?_)
-  have h := (term_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-    (succ (Syn.shift N)) (succ (Syn.shift s)) (var 0)).eqTrans
+  simpa only [Syn.shift,subst_data,PTm.subst_succ,GaussianGammaHarmonicIncrement.subst_reciprocalPoint] using
+    (term_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (succ (Syn.shift N)) (succ (Syn.shift s)) (var 0)).eqTrans
       ((GaussianGammaEulerHeadGeometricStep.original_geometric_step _ _ _).eqTrans
         (qadd_congr (term_at _ _ _).eqSymm (qmul_congr (.eqRefl _) (term_at _ _ _).eqSymm)))
-  simpa only [Syn.shift,subst_data,PTm.subst_succ,GaussianGammaHarmonicIncrement.subst_reciprocalPoint] using h
 
 theorem original_sum_successor (N s : PTm n) : Γ ⊢[PRAAx]
     newtonSum (succ N) (succ s) ≐
@@ -109,13 +107,10 @@ theorem zero_law (N : PTm n) : Γ ⊢[PRAAx] law N zero :=
 theorem base_high (s : PTm n) : Γ ⊢[PRAAx] reader zero (succ (succ s)) ≐ qzero :=
   GaussianRationalLowCoefficientConvolution.exponent_outside _ _ _ ((succ_monus_succ _ _).eqTrans (zero_lt_succ s))
 
-theorem base_law (s : PTm n) : Γ ⊢[PRAAx] law zero s := by
-  have rhs : Γ ⊢[PRAAx] natScale s (reader zero (succ s)) ≐ qzero := by
-    refine .orE (zero_or_succ s) ?_ ?_
-    · exact (natScale_congr Prf.hyp0 (.eqRefl _)).eqTrans (GaussianRationalNaturalScale.natScale_zero _)
-    · exact (natScale_congr (.eqRefl _) ((reader_congr (.eqRefl zero) (congrSucc Prf.hyp0)).eqTrans (base_high (pred s)))).eqTrans
-        (scale_zero s)
-  exact (zero_stage s).eqTrans rhs.eqSymm
+theorem base_law (s : PTm n) : Γ ⊢[PRAAx] law zero s :=
+  (zero_stage s).eqTrans (Prf.orE (zero_or_succ s)
+    ((natScale_congr Prf.hyp0 (.eqRefl _)).eqTrans (GaussianRationalNaturalScale.natScale_zero _))
+    ((natScale_congr (.eqRefl _) ((reader_congr (.eqRefl zero) (congrSucc Prf.hyp0)).eqTrans (base_high (pred s)))).eqTrans (scale_zero s))).eqSymm
 
 theorem positive_step (N s : PTm n) (ihNext : Γ ⊢[PRAAx] law N (succ s)) (ihPrev : Γ ⊢[PRAAx] law N s) :
     Γ ⊢[PRAAx] law (succ N) (succ s) :=
@@ -134,38 +129,28 @@ def newtonPrefix (N E : PTm n) : Fm PTm n := .all
 def prefixSyntax (N E : PTm n) : BFm n := .all (succ E) (.eq
   (newtonSum (Syn.shift N) (var 0)) (natScale (var 0) (reader (Syn.shift N) (succ (var 0)))))
 @[simp] theorem subst_prefix {l : ℕ} (σ : Fin n → PTm l) (N E : PTm n) :
-    (newtonPrefix N E).subst σ = newtonPrefix (Syn.subst σ N) (Syn.subst σ E) := by
-  simp [newtonPrefix,Syn.subst_shift,Syn.shift_subst]
-theorem prefix_formula (N E : PTm n) : formula (prefixSyntax N E) = newtonPrefix N E := by
-  simp [prefixSyntax,newtonPrefix,law,formula]
+    (newtonPrefix N E).subst σ = newtonPrefix (Syn.subst σ N) (Syn.subst σ E) := by simp [newtonPrefix,Syn.subst_shift,Syn.shift_subst]
+theorem prefix_formula (N E : PTm n) : formula (prefixSyntax N E) = newtonPrefix N E := by simp [prefixSyntax,newtonPrefix,law,formula]
 
 theorem prefix_at (N E s : PTm n) (h : Γ ⊢[PRAAx] newtonPrefix N E) (hs : Γ ⊢[PRAAx] le s E) :
-    Γ ⊢[PRAAx] law N s := by
-  have rule : Γ ⊢[PRAAx] lt s (succ E) ⟶ law N s := by simpa [newtonPrefix] using h.allE s
-  exact .impE rule ((succ_monus_succ _ _).eqTrans hs)
+    Γ ⊢[PRAAx] law N s :=
+  .impE (show Γ ⊢[PRAAx] lt s (succ E) ⟶ law N s by simpa [newtonPrefix] using h.allE s) ((succ_monus_succ _ _).eqTrans hs)
 
 theorem prefix_base (E : PTm n) : Γ ⊢[PRAAx] newtonPrefix zero E := by
   refine .allI (.impI ?_)
-  simpa only [Syn.shift,PTm.subst_zero] using
-    base_law (Γ := lt (var 0) (succ (Syn.shift E)) :: Γ.map Fm.shift) (var 0)
+  simpa only [Syn.shift,PTm.subst_zero] using base_law (Γ := lt (var 0) (succ (Syn.shift E)) :: Γ.map Fm.shift) (var 0)
 
 theorem prefix_step (N E : PTm n) (h : Γ ⊢[PRAAx] newtonPrefix N E) : Γ ⊢[PRAAx] newtonPrefix (succ N) E := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] newtonPrefix (Syn.shift N) (Syn.shift E) := by
-    simpa only [Fm.shift,subst_prefix,Syn.shift] using h.shift
+  have hs : Γ.map Fm.shift ⊢[PRAAx] newtonPrefix (Syn.shift N) (Syn.shift E) := by simpa only [Fm.shift,subst_prefix,Syn.shift] using h.shift
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (succ (Syn.shift E)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift E) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
   refine .orE (zero_or_succ (var 0)) ?_ ?_
-  · have z := law_transport (Γ := (var 0 ≐ zero) :: Δ) (succ (Syn.shift N)) (var 0) zero Prf.hyp0 (zero_law _)
-    simpa only [Δ,Syn.shift,PTm.subst_succ] using z
+  · simpa only [Δ,Syn.shift,PTm.subst_succ] using law_transport (Γ := (var 0 ≐ zero) :: Δ) (succ (Syn.shift N)) (var 0) zero Prf.hyp0 (zero_law _)
   · have nextBound : ((var 0 ≐ succ (pred (var 0))) :: Δ) ⊢[PRAAx] le (succ (pred (var 0))) (Syn.shift E) :=
-      le_congr Prf.hyp0 (.eqRefl _) bound.wk
-    have oldNext := prefix_at (Syn.shift N) (Syn.shift E) (succ (pred (var 0))) hs.wk.wk nextBound
-    have oldPrev := prefix_at (Syn.shift N) (Syn.shift E) (pred (var 0)) hs.wk.wk
-      (le_trans (le_succ_self _) nextBound)
-    have z := law_transport (succ (Syn.shift N)) (var 0) (succ (pred (var 0))) Prf.hyp0
-      (positive_step _ _ oldNext oldPrev)
-    simpa only [Δ,Syn.shift,PTm.subst_succ] using z
+      le_congr Prf.hyp0 (.eqRefl _) ((succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] _)).wk
+    simpa only [Δ,Syn.shift,PTm.subst_succ] using law_transport (succ (Syn.shift N)) (var 0) (succ (pred (var 0))) Prf.hyp0
+      (positive_step _ _ (prefix_at (Syn.shift N) (Syn.shift E) (succ (pred (var 0))) hs.wk.wk nextBound)
+        (prefix_at (Syn.shift N) (Syn.shift E) (pred (var 0)) hs.wk.wk (le_trans (le_succ_self _) nextBound)))
 
 theorem original_finite_head_Newton (N s : PTm n) : Γ ⊢[PRAAx] law N s := by
   have all : Γ ⊢[PRAAx] .all (formula (prefixSyntax (var 0) (Syn.shift s))) := by
@@ -174,9 +159,8 @@ theorem original_finite_head_Newton (N s : PTm n) : Γ ⊢[PRAAx] law N s := by
     · simpa only [prefix_formula,subst_prefix,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
         prefix_step (Γ := formula (prefixSyntax (var 0) (Syn.shift s)) :: Γ.map Fm.shift)
           (var 0) (Syn.shift s) (by simpa only [prefix_formula] using (Prf.hyp0 (Ax := PRAAx)))
-  have result : Γ ⊢[PRAAx] newtonPrefix N s := by
-    simpa only [prefix_formula,subst_prefix,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
-  exact prefix_at N s s result (le_refl s)
+  exact prefix_at N s s (show Γ ⊢[PRAAx] newtonPrefix N s by
+    simpa only [prefix_formula,subst_prefix,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N) (le_refl s)
 
 theorem original_Euler_head_actual_double_finite_convolution_Newton_identity_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

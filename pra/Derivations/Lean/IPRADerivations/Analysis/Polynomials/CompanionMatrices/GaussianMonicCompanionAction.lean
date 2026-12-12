@@ -54,13 +54,11 @@ private theorem coefficient_zero (P r : PTm n) : Γ ⊢[PRAAx]
 
 private theorem coefficient_succ (P r k : PTm n) : Γ ⊢[PRAAx]
     coefficient P r (succ k) ≐ delta r k :=
-  by
-    have nz : Γ ⊢[PRAAx] neg (succ k ≐ zero) := .impI (succ_ne_zero Prf.hyp0)
-    have e : Γ ⊢[PRAAx] eqb (succ r) (succ k) ≐ eqb r k := by
-      unfold eqb
-      exact congrMonus (.eqRefl _) (congrAdd (succ_monus_succ _ _) (succ_monus_succ _ _))
-    exact (RationalArithmetic.select_zero _ _ _ (eqb_of_ne nz)).eqTrans
-      (GaussianRationalMonicReconstruction.select_congr e (.eqRefl _) (.eqRefl _))
+  (RationalArithmetic.select_zero _ _ _ (eqb_of_ne (.impI (succ_ne_zero Prf.hyp0)))).eqTrans
+    (GaussianRationalMonicReconstruction.select_congr
+      (show Γ ⊢[PRAAx] eqb (succ r) (succ k) ≐ eqb r k by
+        unfold eqb; exact congrMonus (.eqRefl _) (congrAdd (succ_monus_succ _ _) (succ_monus_succ _ _)))
+      (.eqRefl _) (.eqRefl _))
 
 def next (A D r j : PTm n) : PTm n :=
   RationalArithmetic.select (Signum.sg (monus D (succ r))) qzero (cell A (succ r) j)
@@ -79,19 +77,14 @@ private theorem tail_sum (P A D r j : PTm n)
       GaussianRationalMatrixFiniteSums.deltaSum tailBody (pred D) r (pairT A j) := by
   unfold GaussianRationalMatrixFiniteSums.deltaSum
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  ipra_enter [tailRange] with [size := hD, row := hr] using [Fm.subst_eq, PTm.subst_pred,
-    ConciseIPRA.PTm.subst_succ, subst_lt]
+  ipra_enter [tailRange] with [size := hD, row := hr] using [Fm.subst_eq, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, subst_lt]
   let Δ := lt (var 0) (pred (Syn.shift D)) :: Γ.map Fm.shift
-  have range : Δ ⊢[PRAAx] lt (succ (var 0)) (Syn.shift D) :=
-    lt_congr (.eqRefl _) size.eqSymm ((succ_monus_succ _ _).eqTrans tailRange)
-  have e := (scalar_body_at (Γ := Δ) (scalarCompanion (Syn.shift P) (Syn.shift D))
-      (Syn.shift A) (Syn.shift r) (Syn.shift j) (succ (var 0))).eqTrans
-    ((qmul_congr ((companion_cell _ _ _ _ row range).eqTrans (coefficient_succ _ _ _))
-        (tail_body_at (Syn.shift A) (Syn.shift j) (var 0)).eqSymm).eqTrans
-      (GaussianRationalMatrixFiniteSums.delta_body_at tailBody (Syn.shift r) (var 0)
-        (pairT (Syn.shift A) (Syn.shift j))).eqSymm)
   simpa only [Δ,inst2_shiftBody,Syn.shift,PTm.subst_pred,subst_scalarCompanion,
-    GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
+    GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using
+    (scalar_body_at (Γ := Δ) (scalarCompanion (Syn.shift P) (Syn.shift D)) (Syn.shift A) (Syn.shift r) (Syn.shift j) (succ (var 0))).eqTrans
+      ((qmul_congr ((companion_cell _ _ _ _ row (lt_congr (.eqRefl _) size.eqSymm ((succ_monus_succ _ _).eqTrans tailRange))).eqTrans (coefficient_succ _ _ _))
+          (tail_body_at (Syn.shift A) (Syn.shift j) (var 0)).eqSymm).eqTrans
+        (GaussianRationalMatrixFiniteSums.delta_body_at tailBody (Syn.shift r) (var 0) (pairT (Syn.shift A) (Syn.shift j))).eqSymm)
 
 private theorem recode_congr {a b : PTm n} (e : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] recode a ≐ recode b := by
@@ -100,43 +93,31 @@ private theorem recode_congr {a b : PTm n} (e : Γ ⊢[PRAAx] a ≐ b) :
 private theorem tail_value (A D r j : PTm n)
     (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) : Γ ⊢[PRAAx]
     GaussianRationalMatrixFiniteSums.deltaSum tailBody (pred D) r (pairT A j) ≐
-      recode (next A D r j) := by
-  refine .orE (lt_or_le (succ r) D) ?_ ?_
-  · have hr : lt (succ r) D :: Γ ⊢[PRAAx] lt r (pred D) :=
-      (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) hD.wk Prf.hyp0)
-    exact (GaussianRationalMatrixFiniteSums.sum_delta _ _ _ _ hr).eqTrans
+      recode (next A D r j) :=
+  .orE (lt_or_le (succ r) D)
+    ((GaussianRationalMatrixFiniteSums.sum_delta _ _ _ _ ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) hD.wk Prf.hyp0))).eqTrans
       (recode_congr ((tail_body_at (Γ := lt (succ r) D :: Γ) A j r).eqTrans
-        (RationalArithmetic.select_one _ _ _ (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqSymm))
-  · have hr : le D (succ r) :: Γ ⊢[PRAAx] le (pred D) r :=
-      (succ_monus_succ _ _).eqSymm.eqTrans (le_congr hD.wk (.eqRefl _) Prf.hyp0)
-    exact (GaussianRationalMatrixFiniteSums.sum_delta_outside _ _ _ _ hr).eqTrans
+        (RationalArithmetic.select_one _ _ _ (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqSymm)))
+    ((GaussianRationalMatrixFiniteSums.sum_delta_outside _ _ _ _ ((succ_monus_succ _ _).eqSymm.eqTrans (le_congr hD.wk (.eqRefl _) Prf.hyp0))).eqTrans
       ((recode_eq qzero qzero_canonical).eqSymm.eqTrans
-        (recode_congr
-          (RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqSymm))
+        (recode_congr (RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqSymm)))
 
 /-- Actual scalar matrix action on any column of a supplied table. Raw
 Gaussian coefficient codes are permitted. -/
 theorem scalar_dot (P A D r j : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hr : Γ ⊢[PRAAx] lt r D) : Γ ⊢[PRAAx]
     scalarDot (scalarCompanion P D) A D r j ≐
-      qsub (next A D r j) (qmul (cell A zero j) (entry P (succ r))) := by
-  let T := scalarCompanion P D
-  have size := RationalIntegerNormalization.positive_form hD
-  have head : Γ ⊢[PRAAx] inst2 scalarBody zero (scalarData T A r j) ≐
-      qnegative (qmul (cell A zero j) (entry P (succ r))) :=
-    (scalar_body_at _ _ _ _ _).eqTrans
-      ((qmul_congr ((companion_cell P D r zero hr hD).eqTrans (coefficient_zero _ _))
-        (.eqRefl _)).eqTrans
-        ((GaussianInverseBinomialRows.negative_product _ _).eqSymm.eqTrans
-          (GaussianInverseBinomialRows.negative_congr
-            (GaussianRationalPowerAlgebra.qmul_commutative _ _))))
-  unfold scalarDot
-  exact (sum_index_congr scalarBody size (.eqRefl _)).eqTrans
+      qsub (next A D r j) (qmul (cell A zero j) (entry P (succ r))) :=
+  let size := RationalIntegerNormalization.positive_form hD
+  (sum_index_congr scalarBody size (.eqRefl _)).eqTrans
     ((sum_shift_first scalarBody (pred D) _).eqTrans
-      ((qadd_congr head ((tail_sum P A D r j size hr).eqTrans (tail_value A D r j size))).eqTrans
+      ((qadd_congr
+        ((scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr ((companion_cell P D r zero hr hD).eqTrans (coefficient_zero _ _)) (.eqRefl _)).eqTrans
+          ((GaussianInverseBinomialRows.negative_product _ _).eqSymm.eqTrans
+            (GaussianInverseBinomialRows.negative_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _)))))
+        ((tail_sum P A D r j size hr).eqTrans (tail_value A D r j size))).eqTrans
         ((GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
           (GaussianRationalSyntheticCoefficientValues.qadd_recode_left _ _))))
-
 
 def columnBody : PTm 3 := entry (var 2) (var 0)
 def column (R D : PTm n) : PTm n := table columnBody D one R
@@ -146,13 +127,12 @@ theorem column_lookup (R D r : PTm n) (hr : Γ ⊢[PRAAx] lt r D) : Γ ⊢[PRAAx
   simpa [column,columnBody] using table_lookup (Γ := Γ) columnBody D one R r zero hr (le_refl one)
 
 private theorem next_column (R D r : PTm n) : Γ ⊢[PRAAx]
-    next (column R D) D r zero ≐ GaussianRationalLinearProduct.padded R D (succ r) := by
-  refine .orE (lt_or_le (succ r) D) ?_ ?_
-  · exact (RationalArithmetic.select_one _ _ _ (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqTrans
-      ((column_lookup _ _ _ Prf.hyp0).eqTrans
-        (GaussianRationalLinearProduct.padded_inside _ _ _ Prf.hyp0).eqSymm)
-  · exact (RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqTrans
-      (GaussianRationalLinearProduct.padded_outside _ _ _ Prf.hyp0).eqSymm
+    next (column R D) D r zero ≐ GaussianRationalLinearProduct.padded R D (succ r) :=
+  .orE (lt_or_le (succ r) D)
+    ((RationalArithmetic.select_one _ _ _ (AnalyticNumberTheory.Totatives.sg_lt Prf.hyp0)).eqTrans
+      ((column_lookup _ _ _ Prf.hyp0).eqTrans (GaussianRationalLinearProduct.padded_inside _ _ _ Prf.hyp0).eqSymm))
+    ((RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le Prf.hyp0)).eqTrans
+      (GaussianRationalLinearProduct.padded_outside _ _ _ Prf.hyp0).eqSymm)
 
 /-- The output of the existing univariate monic step is the action of
 the fixed scalar companion matrix. -/
@@ -185,10 +165,8 @@ theorem multiplication_stage_succ (F G m a c j x r : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     entry (values (stage F G m a c (succ j)) m x) r ≐
       scalarDot (scalarCompanion (monicValues F m x) m) (column (values (stage F G m a c j) m x) m)
-        m r zero := by
-  have step := GaussianPolynomialMultiplicationMatrix.stage_succ (Γ := Γ) F G m a c j
-  have equiv := GaussianPolynomialMonicCompanion.values_congr step (.eqRefl m) (.eqRefl x)
-  exact (entry_congr equiv (.eqRefl _)).eqTrans
+        m r zero :=
+  (entry_congr (GaussianPolynomialMonicCompanion.values_congr (GaussianPolynomialMultiplicationMatrix.stage_succ F G m a c j) (.eqRefl m) (.eqRefl x)) (.eqRefl _)).eqTrans
     (polynomial_step _ _ _ _ _ _ _ hm hF (GaussianPolynomialMultiplicationMatrix.stage_shape _ _ _ _ _ _ hG) hr)
 
 /-- Scalar readback from the stored multiplication matrix, including
@@ -216,25 +194,18 @@ private theorem inject_step (G C m a d r x : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ a)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     entry (values (GaussianPolynomialConstantInjection.inject G C m a d) m x) r ≐
-      qadd (entry (values G m x) r) (injectValue (evaluate C x) m r) := by
-  have base := (GaussianPolynomialMonicCompanion.values_lookup
-    (GaussianPolynomialConstantInjection.inject G C m a d) m x r hr).eqTrans
-      (GaussianPolynomialMonicCompanion.evaluation_congr
-        (GaussianPolynomialConstantInjection.inject_lookup _ _ _ _ _ _ hr) (.eqRefl x))
-  refine base.eqTrans ((GaussianPolynomialConstantInjection.row_evaluation G C m a d r x hG hC hr).eqTrans
-    (qadd_congr (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hr).eqSymm ?_))
-  refine .orE (eq_or_ne (succ r) m) ?_ ?_
-  · have e := GaussianPolynomialConstantInjection.constant_last (Γ := (succ r ≐ m) :: Γ)
-        C m a d r Prf.hyp0
-    exact (GaussianPolynomialMonicCompanion.evaluation_congr e (.eqRefl _)).eqTrans
-      (((GaussianRationalPolynomialBuffers.pad_evaluation _ _ _).eqTrans
-        (GaussianPolynomialMonicCompanion.normalized_evaluation _ _)).eqTrans
-        (RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp0)).eqSymm)
-  · have e := GaussianPolynomialConstantInjection.constant_other
-        (Γ := neg (succ r ≐ m) :: Γ) C m a d r Prf.hyp0
-    exact (GaussianPolynomialMonicCompanion.evaluation_congr e (.eqRefl _)).eqTrans
-      ((GaussianRationalPolynomialBuffers.zeros_evaluation _ _).eqTrans
-        (RationalArithmetic.select_zero _ _ _ (eqb_of_ne Prf.hyp0)).eqSymm)
+      qadd (entry (values G m x) r) (injectValue (evaluate C x) m r) :=
+  ((GaussianPolynomialMonicCompanion.values_lookup (GaussianPolynomialConstantInjection.inject G C m a d) m x r hr).eqTrans
+      (GaussianPolynomialMonicCompanion.evaluation_congr (GaussianPolynomialConstantInjection.inject_lookup _ _ _ _ _ _ hr) (.eqRefl x))).eqTrans
+    ((GaussianPolynomialConstantInjection.row_evaluation G C m a d r x hG hC hr).eqTrans
+      (qadd_congr (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hr).eqSymm
+        (.orE (eq_or_ne (succ r) m)
+          ((GaussianPolynomialMonicCompanion.evaluation_congr (GaussianPolynomialConstantInjection.constant_last C m a d r Prf.hyp0) (.eqRefl _)).eqTrans
+            (((GaussianRationalPolynomialBuffers.pad_evaluation _ _ _).eqTrans (GaussianPolynomialMonicCompanion.normalized_evaluation _ _)).eqTrans
+              (RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp0)).eqSymm))
+          ((GaussianPolynomialMonicCompanion.evaluation_congr (GaussianPolynomialConstantInjection.constant_other C m a d r Prf.hyp0) (.eqRefl _)).eqTrans
+            ((GaussianRationalPolynomialBuffers.zeros_evaluation _ _).eqTrans
+              (RationalArithmetic.select_zero _ _ _ (eqb_of_ne Prf.hyp0)).eqSymm)))))
 
 open GaussianPolynomialMonicHornerReduction (width)
 
@@ -248,18 +219,13 @@ theorem horner_stage_succ (F H m a c j x r : PTm n)
     entry (values (GaussianPolynomialMonicHornerReduction.stage F H m a c (succ j)) m x) r ≐
       qadd (scalarDot (scalarCompanion (monicValues F m x) m)
         (column (values (GaussianPolynomialMonicHornerReduction.stage F H m a c j) m x) m) m r zero)
-        (injectValue (evaluate (entry H j) x) m r) := by
-  let R := GaussianPolynomialMonicHornerReduction.stage F H m a c j
-  let G := companion F R m (width a c j) c
-  have shapes : Γ ⊢[PRAAx] GaussianPolynomialMultiplicationMatrix.stored G m (a+succ j*c) :=
-    GaussianPolynomialMultiplicationMatrix.stored_congr (.eqRefl _) (.eqRefl _)
-      (by unfold width; ipra_ring) (GaussianPolynomialMultiplicationMatrix.companion_stored _ _ _ _ _)
-  have step := GaussianPolynomialMonicHornerReduction.stage_succ (Γ := Γ) F H m a c j
-  have e := GaussianPolynomialMonicCompanion.values_congr step (.eqRefl m) (.eqRefl x)
-  exact (entry_congr e (.eqRefl _)).eqTrans
-    ((inject_step G (entry H j) m a (succ j*c) r x (.andE₁ (.andE₂ shapes)) hIncoming hr).eqTrans
-      (qadd_congr (polynomial_step F R m (width a c j) c x r hm hF
-        (GaussianPolynomialMonicHornerReduction.stage_shape F H m a c j) hr) (.eqRefl _)))
+        (injectValue (evaluate (entry H j) x) m r) :=
+  let R := GaussianPolynomialMonicHornerReduction.stage F H m a c j; let G := companion F R m (width a c j) c
+  (entry_congr (GaussianPolynomialMonicCompanion.values_congr (GaussianPolynomialMonicHornerReduction.stage_succ F H m a c j) (.eqRefl m) (.eqRefl x)) (.eqRefl _)).eqTrans
+    ((inject_step G (entry H j) m a (succ j*c) r x
+        (.andE₁ (.andE₂ (GaussianPolynomialMultiplicationMatrix.stored_congr (.eqRefl _) (.eqRefl _)
+          (by unfold width; ipra_ring) (GaussianPolynomialMultiplicationMatrix.companion_stored _ _ _ _ _)))) hIncoming hr).eqTrans
+      (qadd_congr (polynomial_step F R m (width a c j) c x r hm hF (GaussianPolynomialMonicHornerReduction.stage_shape F H m a c j) hr) (.eqRefl _)))
 
 
 theorem actual_horner_companion_action_closed :

@@ -57,14 +57,14 @@ ipra_subst factorProduct
 theorem weighted_cell_evaluation (A m B t x z r j : PTm n)
     (hA : Γ ⊢[PRAAx] tableShape A m B) (hRoot : Γ ⊢[PRAAx] firstRowsZero A m t x)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
-    evaluate (cell A r j) z ≐ qmul (weight (qsub z x) t r) (evaluate (cell (Qhat A m B t x) r j) z) := by
-  refine .orE (lt_or_le r t) ?_ ?_
-  · exact (GaussianPolynomialRowQuotient.upper_evaluation _ _ _ _ _ _ _ _ hA.wk hRoot.wk hr.wk hj.wk Prf.hyp0).eqTrans
-      (qmul_congr (GaussianScalarDiagonalDeterminant.weight_upper _ _ _ Prf.hyp0).eqSymm (.eqRefl _))
-  · exact (GaussianPolynomialRowQuotient.lower_evaluation _ _ _ _ _ _ _ _ hr.wk hj.wk Prf.hyp0).eqSymm.eqTrans
+    evaluate (cell A r j) z ≐ qmul (weight (qsub z x) t r) (evaluate (cell (Qhat A m B t x) r j) z) :=
+  .orE (lt_or_le r t)
+    ((GaussianPolynomialRowQuotient.upper_evaluation _ _ _ _ _ _ _ _ hA.wk hRoot.wk hr.wk hj.wk Prf.hyp0).eqTrans
+      (qmul_congr (GaussianScalarDiagonalDeterminant.weight_upper _ _ _ Prf.hyp0).eqSymm (.eqRefl _)))
+    ((GaussianPolynomialRowQuotient.lower_evaluation _ _ _ _ _ _ _ _ hr.wk hj.wk Prf.hyp0).eqSymm.eqTrans
       (((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
         (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.horner_canonical _ _ _))).eqSymm.eqTrans
-          (qmul_congr (GaussianScalarDiagonalDeterminant.weight_lower _ _ _ Prf.hyp0).eqSymm (.eqRefl _)))
+        (qmul_congr (GaussianScalarDiagonalDeterminant.weight_lower _ _ _ Prf.hyp0).eqSymm (.eqRefl _))))
 
 theorem evaluated_product_cell (A m B t x z r j : PTm n)
     (hA : Γ ⊢[PRAAx] tableShape A m B) (hRoot : Γ ⊢[PRAAx] firstRowsZero A m t x)
@@ -84,18 +84,15 @@ theorem evaluated_product_values (A m B t x z : PTm n)
   let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
   have hs : Δ ⊢[PRAAx] tableShape (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift B)) := by
     simpa only [Δ,List.map_cons,Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using hA.shift.shift.wk.wk
-  have roots : Δ ⊢[PRAAx] firstRowsZero (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m))
-      (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift x)) := by
+  have roots : Δ ⊢[PRAAx] firstRowsZero (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift x)) := by
     simpa only [Δ,List.map_cons,Fm.shift,GaussianRationalFiberVandermonde.subst_firstRowsZero,Syn.shift] using hRoot.shift.shift.wk.wk
-  have rr0 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift := Prf.hyp1
   have rr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using rr0
-  have e := evaluated_product_cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m))
-    (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) (var 1) (var 0) hs roots rr Prf.hyp0
+    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using (Prf.hyp1 : Δ ⊢[PRAAx] _)
   simpa only [Δ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,GaussianScalarDeterminant.subst_evaluatedTable,
     GaussianRationalMatrixFiniteSums.subst_matrixProduct,GaussianScalarDiagonalDeterminant.subst_diagonal,
     GaussianRationalMetric.subst_qsub,GaussianPolynomialRowQuotient.subst_Qhat] using
-      GaussianRationalValueEquality.value_equal_of_code e
+      GaussianRationalValueEquality.value_equal_of_code (evaluated_product_cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m))
+        (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) (var 1) (var 0) hs roots rr Prf.hyp0)
 
 theorem determinant_evaluation (A m B t x z : PTm n)
     (hA : Γ ⊢[PRAAx] tableShape A m B) (hRoot : Γ ⊢[PRAAx] firstRowsZero A m t x)
@@ -112,9 +109,8 @@ theorem original_length (A m B : PTm n) : Γ ⊢[PRAAx] length (original A m B) 
   GaussianPolynomialDeterminant.determinant_length _ _ _
 theorem quotient_length (A m B t x : PTm n) : Γ ⊢[PRAAx] length (quotientDeterminant A m B t x) ≐ succ (m*B) :=
   GaussianPolynomialDeterminant.determinant_length _ _ _
-theorem padded_length (A m B t : PTm n) : Γ ⊢[PRAAx] length (paddedOriginal A m B t) ≐ succ (width m B t) := by
-  change Γ ⊢[PRAAx] length (leftPad (original A m B) t) ≐ succ (t+m*B)
-  exact (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) (original_length _ _ _)).eqTrans (by ipra_ring))
+theorem padded_length (A m B t : PTm n) : Γ ⊢[PRAAx] length (paddedOriginal A m B t) ≐ succ (width m B t) :=
+  (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) (original_length _ _ _)).eqTrans (by unfold width; ipra_ring))
 theorem product_length (A m B t x : PTm n) : Γ ⊢[PRAAx] length (factorProduct A m B t x) ≐ succ (width m B t) :=
   GaussianRationalPolynomialProduct.product_length _ _ _ _
 theorem product_canonical (A m B t x : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (factorProduct A m B t x) :=
@@ -134,15 +130,13 @@ theorem buffer_evaluation (A m B t x z : PTm n) (hA : Γ ⊢[PRAAx] tableShape A
 theorem buffer_grid_equal (A m B t x : PTm n) (hA : Γ ⊢[PRAAx] tableShape A m B)
     (hRoot : Γ ⊢[PRAAx] firstRowsZero A m t x) (ht : Γ ⊢[PRAAx] le t m) : Γ ⊢[PRAAx]
     GaussianRationalGridCoefficientEquality.gridEqual (paddedOriginal A m B t) (factorProduct A m B t x) (width m B t) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift A) (Syn.shift m) (Syn.shift B) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using hA.shift
-  have roots : Γ.map Fm.shift ⊢[PRAAx] firstRowsZero (Syn.shift A) (Syn.shift m) (Syn.shift t) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRationalFiberVandermonde.subst_firstRowsZero,Syn.shift] using hRoot.shift
-  have ts : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift t) (Syn.shift m) := by simpa only [Fm.shift,subst_le,Syn.shift] using ht.shift
   refine .allI (.impI ?_)
   simpa only [Syn.shift,subst_paddedOriginal,subst_factorProduct,subst_width] using
     buffer_evaluation (Syn.shift A) (Syn.shift m) (Syn.shift B) (Syn.shift t) (Syn.shift x)
-      (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hs.wk roots.wk ts.wk
+      (GaussianRationalFiniteGridIdentity.gridPoint (var 0))
+      (show Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift A) (Syn.shift m) (Syn.shift B) by simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using hA.shift).wk
+      (show Γ.map Fm.shift ⊢[PRAAx] firstRowsZero (Syn.shift A) (Syn.shift m) (Syn.shift t) (Syn.shift x) by simpa only [Fm.shift,GaussianRationalFiberVandermonde.subst_firstRowsZero,Syn.shift] using hRoot.shift).wk
+      (show Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift t) (Syn.shift m) by simpa only [Fm.shift,subst_le,Syn.shift] using ht.shift).wk
 theorem coefficient_factor (A m B t x i : PTm n) (hA : Γ ⊢[PRAAx] tableShape A m B)
     (hRoot : Γ ⊢[PRAAx] firstRowsZero A m t x) (ht : Γ ⊢[PRAAx] le t m)
     (hi : Γ ⊢[PRAAx] le i (width m B t)) : Γ ⊢[PRAAx]
@@ -196,15 +190,12 @@ theorem returned_root_polynomial (A m B t x : PTm n) : Γ ⊢[PRAAx] rootPolynom
   (program_at _ _ _ _ _).sndE.fstE
 theorem returned_original (A m B t x : PTm n) : Γ ⊢[PRAAx] originalField (run A m B t x) ≐ original A m B :=
   (program_at _ _ _ _ _).sndE.sndE.fstE
-theorem returned_quotient (A m B t x : PTm n) : Γ ⊢[PRAAx] quotientField (run A m B t x) ≐ quotientDeterminant A m B t x := by
-  have tail := (program_at (Γ := Γ) A m B t x).sndE.sndE.sndE
-  exact tail.fstE
-theorem returned_padded (A m B t x : PTm n) : Γ ⊢[PRAAx] paddedField (run A m B t x) ≐ paddedOriginal A m B t := by
-  have tail := (program_at (Γ := Γ) A m B t x).sndE.sndE.sndE.sndE
-  exact tail.fstE
-theorem returned_product (A m B t x : PTm n) : Γ ⊢[PRAAx] productField (run A m B t x) ≐ factorProduct A m B t x := by
-  have tail := (program_at (Γ := Γ) A m B t x).sndE.sndE.sndE.sndE
-  exact tail.sndE
+theorem returned_quotient (A m B t x : PTm n) : Γ ⊢[PRAAx] quotientField (run A m B t x) ≐ quotientDeterminant A m B t x :=
+  (program_at _ _ _ _ _).sndE.sndE.sndE.fstE
+theorem returned_padded (A m B t x : PTm n) : Γ ⊢[PRAAx] paddedField (run A m B t x) ≐ paddedOriginal A m B t :=
+  (program_at _ _ _ _ _).sndE.sndE.sndE.sndE.fstE
+theorem returned_product (A m B t x : PTm n) : Γ ⊢[PRAAx] productField (run A m B t x) ≐ factorProduct A m B t x :=
+  (program_at _ _ _ _ _).sndE.sndE.sndE.sndE.sndE
 theorem returned_padded_length (A m B t x : PTm n) : Γ ⊢[PRAAx] length (paddedField (run A m B t x)) ≐ succ (width m B t) :=
   (congrFst (returned_padded _ _ _ _ _)).eqTrans (padded_length _ _ _ _)
 theorem returned_product_length (A m B t x : PTm n) : Γ ⊢[PRAAx] length (productField (run A m B t x)) ≐ succ (width m B t) :=
