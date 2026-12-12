@@ -5,7 +5,8 @@ A double adjoint recodes each entry, and a product absorbs that
 recoding in its right factor. Hence a self-adjoint form remains
 self-adjoint after a change of coordinates, and every form isometric
 to a self-adjoint form is self-adjoint. No hypothesis on the map is
-used. -/
+used. The adjoint and the pulled back form are tables of the expected
+shape for every input. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 400000
@@ -15,7 +16,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborPullAdjoint
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap right_map_shape)
+open GaussianRationalRowElimination (shape)
+open GaussianRationalFiberVandermonde (table_length table_row_length)
 open GaussianTranslatedNonconstant (recode)
 open GaussianRationalConjugation (point point_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -66,7 +69,17 @@ theorem self_adjoint_of_pull {T X S N : PTm n}
     Γ ⊢[PRAAx] same (adjoint S N N) S N N :=
   chain (flip (star e)) (chain (self_adjoint_pull X h) e)
 
+theorem adjoint_shape (A M N : PTm n) : Γ ⊢[PRAAx] shape (adjoint A M N) N M := by
+  unfold shape adjoint TerminalRowWeightedGram.weightedAdjoint
+  refine .andI (table_length _ _ _ _) ?_
+  ipra_enter [hi]
+  exact table_row_length _ _ _ _ (var 0) hi
+
+theorem pull_shape (T X N : PTm n) : Γ ⊢[PRAAx] shape (pull T X N) N N :=
+  right_map_shape _ _ _ _ _
+
 #print axioms pull_adjoint
 #print axioms self_adjoint_of_pull
+#print axioms adjoint_shape
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborPullAdjoint
