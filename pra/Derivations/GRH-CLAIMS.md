@@ -6491,8 +6491,10 @@ determinant argument.
   uses the original normalization by `(8b²)²`. It suffices that the
   preprojection error has squared norm at most `Jd/b¹²` and
   that the `J` selected projected rows are isometric translates
-  of this residual. Prove these estimates and identities for
-  the same projection and restriction.
+  of this residual. The [product-index theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProducts.lean)
+  derives these translates from the convolution rows of the
+  projector, the action on individual errors, and the amplitude
+  identities. Verify those inputs and the original bound.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6602,7 +6604,18 @@ determinant argument.
   [a doubled block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussHalfRank.lean)
   on twice the required width suffices even for even moduli.
   Literal symmetry gives these probes from an [ordinary inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussForward.lean)
-  on the larger block. The global comparison is still required.
+  on the larger block. A [scaled adjugate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussAdjugateRank.lean)
+  supplies the probes when the chosen columns admit a completion
+  with determinant coprime to the conductor. The [stacked matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackRank.lean)
+  can be fixed across frequencies with a unit digit, even when
+  the weighted combination is singular. For `f` equations the
+  [resulting bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackDensity.lean)
+  requires room for `f(4f+14)` columns and the global comparison.
+  Primitivity alone need not yield a unit digit for a composite
+  conductor. For example, neither 2 nor 3 is a unit modulo 6.
+  A [two-digit probe](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackPair.lean)
+  works locally in this example since `5·2 + 3 ≡ 1`. Extend the
+  sum to all digits and carry the result through the density test.
   Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
@@ -6732,8 +6745,15 @@ determinant argument.
   controls the independently advanced numerator and origin
   windows within `1/E`. The [scheduled evaluator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiScheduled.lean)
   yields a point name at the [Fourier address](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierJacobiName.lean).
-  Identify it with the normalized holomorphic section after
-  accounting for the Gaussian factor.
+  The [damped mode comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeSamples.lean)
+  tracks the real and imaginary exponents on a bounded band.
+  Its [normalized form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeSchedule.lean)
+  compares the point name times the sampled factor with the
+  corresponding finite holomorphic series. Identify this series
+  with the algebraic theta section. The [uniform tail](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeTail.lean)
+  and [squared frequency estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFrequencyDecay.lean)
+  give the decay needed for differentiation. The difference
+  quotient estimate is still open.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -6836,7 +6856,16 @@ determinant argument.
   suffice for the product identities of the computed inverse
   tables. Check the weighted columns and the valuations of the
   [nonzero first-column replacement determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMinors.lean)
-  for these changes.
+  for these changes. In the power basis, [cyclicity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCyclic.lean)
+  supplies rank from a preimage of a scaled unit. The [two unit tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
+  then suffice for both inverse prices. In an arbitrary rational
+  basis of nonzero determinant the [local image test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexImages.lean)
+  uses two integral pullbacks and one integral forward inclusion.
+  The [composition rule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexComposite.lean)
+  adds exponents and reverses the order of the coordinate maps.
+  [Cofactors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCofactorPair.lean)
+  with product a permitted prime power modulo the common monic
+  polynomial give the required pullbacks on a stable lattice.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
