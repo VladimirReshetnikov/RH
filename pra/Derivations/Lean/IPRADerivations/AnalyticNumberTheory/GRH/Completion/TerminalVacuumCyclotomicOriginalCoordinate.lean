@@ -42,12 +42,14 @@ private theorem degree_length (G P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
   (values_length _ _ _ : Γ ⊢[PRAAx] LeanProofs.IPRA.Foundations.SequenceComposition.length (coefficients G P) ≐ phi P).eqSymm.eqTrans
     (source_length G P hP)
 
-/-- The original arithmetic evaluator returns the negative trace
-of multiplication by G·Y^(P−k), divided by the conductor. -/
-theorem coordinate_eq (b G k : PTm n) (hG : Γ ⊢[PRAAx] rowShape G (phi (succ b)) zero)
+/-- The exact shifted arithmetic numerator is the trace of the
+actual companion multiplication matrix at the inverse power. -/
+theorem numerator_eq (b G k : PTm n) (hG : Γ ⊢[PRAAx] rowShape G (phi (succ b)) zero)
     (hk : Γ ⊢[PRAAx] le k (succ b)) :
-    Γ ⊢[PRAAx] matrixCoordinate G (succ b) k ≐ originalCoordinate G (succ b) k := by
-  let P := succ b
+    let P := succ b
+    Γ ⊢[PRAAx] matrixTrace (rows G P (monus P k)) P ≐ numerator coeffBody P k (phi P)
+      (pairT (coefficients G P) (degree P)) := by
+  intro P
   let j := monus P k
   let C := coefficients G P
   let N := degree P
@@ -56,7 +58,14 @@ theorem coordinate_eq (b G k : PTm n) (hG : Γ ⊢[PRAAx] rowShape G (phi (succ 
   have shift := TerminalVacuumCyclotomicShiftedTrace.trace_shift C N P k (source_length G P hP) hk
   have count : Γ ⊢[PRAAx] numerator coeffBody P k (succ N) (pairT C N) ≐ numerator coeffBody P k (phi P) (pairT C N) :=
     sum_index_congr _ (degree_length G P hP).eqSymm (.eqRefl _)
-  exact qmul_congr (.eqRefl _) (trace.eqTrans (shift.eqTrans count))
+  exact trace.eqTrans (shift.eqTrans count)
+
+/-- The original arithmetic evaluator returns the negative trace
+of multiplication by G·Y^(P−k), divided by the conductor. -/
+theorem coordinate_eq (b G k : PTm n) (hG : Γ ⊢[PRAAx] rowShape G (phi (succ b)) zero)
+    (hk : Γ ⊢[PRAAx] le k (succ b)) :
+    Γ ⊢[PRAAx] matrixCoordinate G (succ b) k ≐ originalCoordinate G (succ b) k :=
+  qmul_congr (.eqRefl _) (numerator_eq b G k hG hk)
 
 /-- The normalized sampled coordinate converges to that exact matrix
 trace for each primitive generator phase, with a computed coefficient cap. -/
@@ -79,6 +88,7 @@ theorem observed_at_unit (b G k a t : PTm n)
   exact distance_congr (.eqRefl _) (coordinate_eq b G k hG hk).eqSymm (.eqRefl _) (.eqRefl _)
     (TerminalVacuumZetaCoordinate.observed_coordinate_at_unit coeffBody P a k (phi P) (pairT C N) A t hP cop phaseCaps)
 
+#print axioms numerator_eq
 #print axioms coordinate_eq
 #print axioms observed_at_unit
 
