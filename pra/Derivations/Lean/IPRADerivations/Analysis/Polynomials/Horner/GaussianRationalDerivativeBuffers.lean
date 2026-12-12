@@ -36,9 +36,6 @@ theorem derivative_prefix_ext (C D z N k : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ entry (Syn.shift C) (var 0) ≐ entry (Syn.shift D) (var 0)))
     (hk : Γ ⊢[PRAAx] le k N) : Γ ⊢[PRAAx] derivativePrefix C z k ≐ derivativePrefix D z k := by
   let sh := fun t : PTm n => Syn.shift t
-  have hs : Γ.map Fm.shift ⊢[PRAAx] agrees (sh C) (sh D) (sh N) := by
-    change Γ ⊢[PRAAx] agrees C D N at h
-    simpa only [Fm.shift, Syn.shift, sh, subst_agrees] using h.shift
   have all : Γ ⊢[PRAAx] .all (extLaw (sh C) (sh D) (sh z) (sh N) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [sh, subst_extLaw]
     · exact .impI ((prefix_zero C z).eqTrans (prefix_zero D z).eqSymm).wk
@@ -46,11 +43,12 @@ theorem derivative_prefix_ext (C D z N k : PTm n)
       let i : PTm (n+1) := var 0
       let Δ := le (succ i) (sh N) :: extLaw (sh C) (sh D) (sh z) (sh N) i :: Γ.map Fm.shift
       have hi : Δ ⊢[PRAAx] le i (sh N) := le_trans (le_succ_self _) Prf.hyp0
-      have prev := (Prf.hyp1 : Δ ⊢[PRAAx] extLaw (sh C) (sh D) (sh z) (sh N) i).impE hi
-      exact (prefix_succ _ _ _).eqTrans ((qadd_congr (qmul_congr prev (.eqRefl _))
-        (horner_ext (sh C) (sh D) (sh z) (sh N) i hs.wk.wk hi)).eqTrans (prefix_succ _ _ _).eqSymm)
-  have atK : Γ ⊢[PRAAx] extLaw C D z N k := by ipra_simpa_inst [sh, subst_extLaw] using all.allE k
-  exact atK.impE hk
+      exact (prefix_succ _ _ _).eqTrans ((qadd_congr (qmul_congr ((Prf.hyp1 : Δ ⊢[PRAAx] extLaw (sh C) (sh D) (sh z) (sh N) i).impE hi) (.eqRefl _))
+        (horner_ext (sh C) (sh D) (sh z) (sh N) i
+          (show Γ.map Fm.shift ⊢[PRAAx] agrees (sh C) (sh D) (sh N) by
+            change Γ ⊢[PRAAx] agrees C D N at h; simpa only [Fm.shift, Syn.shift, sh, subst_agrees] using h.shift).wk.wk hi)).eqTrans
+        (prefix_succ _ _ _).eqSymm)
+  exact (show Γ ⊢[PRAAx] extLaw C D z N k by ipra_simpa_inst [sh, subst_extLaw] using all.allE k).impE hk
 
 /-- Coefficientwise equality suffices for the derivative at the original buffer length. -/
 theorem derivative_ext (C D z N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ N) (hD : Γ ⊢[PRAAx] length D ≐ N)
@@ -68,8 +66,6 @@ ipra_subst zeroLaw
 private theorem zero_derivative_prefix (C z N : PTm n) (h : Γ ⊢[PRAAx] zeroValues C z N) :
     Γ ⊢[PRAAx] derivativePrefix C z N ≐ qzero := by
   let sh := fun t : PTm n => Syn.shift t
-  have hs : Γ.map Fm.shift ⊢[PRAAx] zeroValues (sh C) (sh z) (sh N) := by
-    simpa only [Fm.shift, Syn.shift, sh, subst_zeroValues] using h.shift
   have all : Γ ⊢[PRAAx] .all (zeroLaw (sh C) (sh z) (sh N) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [sh, subst_zeroLaw]
     · exact .impI (prefix_zero C z).wk
@@ -77,27 +73,25 @@ private theorem zero_derivative_prefix (C z N : PTm n) (h : Γ ⊢[PRAAx] zeroVa
       let i : PTm (n+1) := var 0
       let Δ := le (succ i) (sh N) :: zeroLaw (sh C) (sh z) (sh N) i :: Γ.map Fm.shift
       have hi : Δ ⊢[PRAAx] le i (sh N) := le_trans (le_succ_self _) Prf.hyp0
-      have prev := (Prf.hyp1 : Δ ⊢[PRAAx] zeroLaw (sh C) (sh z) (sh N) i).impE hi
-      have value : Δ ⊢[PRAAx] le i (sh N) ⟶ horner (sh C) (sh z) i ≐ qzero := by
-        have values : Δ ⊢[PRAAx] zeroValues (sh C) (sh z) (sh N) := hs.wk.wk
-        simpa only [zeroValues, Fm.subst_imp, Fm.subst_eq, subst_le, subst_horner, subst_qzero, Syn.subst_var,
-          Syn.inst_zero, Syn.subst_inst_shift] using values.allE i
       exact (prefix_succ _ _ _).eqTrans ((qadd_congr
-        ((qmul_congr prev (.eqRefl _)).eqTrans (qmul_zero_left _)) (value.impE hi)).eqTrans (qzero_add _ qzero_canonical))
-  have atN : Γ ⊢[PRAAx] zeroLaw C z N N := by ipra_simpa_inst [sh, subst_zeroLaw] using all.allE N
-  exact atN.impE (le_refl _)
+        ((qmul_congr ((Prf.hyp1 : Δ ⊢[PRAAx] zeroLaw (sh C) (sh z) (sh N) i).impE hi) (.eqRefl _)).eqTrans (qmul_zero_left _))
+        ((show Δ ⊢[PRAAx] le i (sh N) ⟶ horner (sh C) (sh z) i ≐ qzero by
+          have values : Δ ⊢[PRAAx] zeroValues (sh C) (sh z) (sh N) :=
+            (show Γ.map Fm.shift ⊢[PRAAx] zeroValues (sh C) (sh z) (sh N) by
+              simpa only [Fm.shift, Syn.shift, sh, subst_zeroValues] using h.shift).wk.wk
+          simpa only [zeroValues, Fm.subst_imp, Fm.subst_eq, subst_le, subst_horner, subst_qzero, Syn.subst_var,
+            Syn.inst_zero, Syn.subst_inst_shift] using values.allE i).impE hi)).eqTrans (qzero_add _ qzero_canonical))
+  exact (show Γ ⊢[PRAAx] zeroLaw C z N N by ipra_simpa_inst [sh, subst_zeroLaw] using all.allE N).impE (le_refl _)
 
 theorem zeros_derivative (L z : PTm n) : Γ ⊢[PRAAx] evaluate (zeros L) z ≐ qzero := by
-  have h : Γ ⊢[PRAAx] zeroValues (zeros L) z L := by
-    unfold zeroValues
-    ipra_enter [hi] using [subst_zeros]
-    exact zeros_prefix (Syn.shift L) (Syn.shift z) (var 0) hi
-  exact (congrAp3 prefixF (zeros_length L) (.eqRefl _) (.eqRefl _)).eqTrans (zero_derivative_prefix _ _ _ h)
+  refine (congrAp3 prefixF (zeros_length L) (.eqRefl _) (.eqRefl _)).eqTrans (zero_derivative_prefix _ _ _ ?_)
+  unfold zeroValues
+  ipra_enter [hi] using [subst_zeros]
+  exact zeros_prefix (Syn.shift L) (Syn.shift z) (var 0) hi
 
 theorem append_derivative (C z : PTm n) : Γ ⊢[PRAAx]
     evaluate (appendZero C) z ≐ qadd (qmul (evaluate C z) z) (GaussianRationalHorner.evaluate C z) := by
-  let A := appendZero C
-  let L := length C
+  let A := appendZero C; let L := length C
   have matchRows : Γ ⊢[PRAAx] agrees A C L := by
     unfold agrees
     ipra_enter [hi] using [A, L, subst_appendZero, subst_length, subst_entry]
@@ -125,12 +119,12 @@ theorem pad_derivative (C t z : PTm n) : Γ ⊢[PRAAx] evaluate (leftPad C t) z 
       let i : PTm (n+1) := var 0
       let Δ := le (succ i) (length (sh C)) :: padLaw (sh C) (sh z) (sh t) i :: Γ.map Fm.shift
       have hi : Δ ⊢[PRAAx] le i (length (sh C)) := le_trans (le_succ_self _) Prf.hyp0
-      have prev := (Prf.hyp1 : Δ ⊢[PRAAx] padLaw (sh C) (sh z) (sh t) i).impE hi
       exact (congrAp3 prefixF (by ipra_ring) (.eqRefl _) (.eqRefl _)).eqTrans
-        ((prefix_succ _ _ _).eqTrans ((qadd_congr (qmul_congr prev (.eqRefl _))
+        ((prefix_succ _ _ _).eqTrans ((qadd_congr
+          (qmul_congr ((Prf.hyp1 : Δ ⊢[PRAAx] padLaw (sh C) (sh z) (sh t) i).impE hi) (.eqRefl _))
           (pad_tail_prefix _ _ _ _ hi)).eqTrans (prefix_succ _ _ _).eqSymm))
-  have atL : Γ ⊢[PRAAx] padLaw C z t (length C) := by ipra_simpa_inst [sh, subst_padLaw] using all.allE (length C)
-  exact (congrAp3 prefixF (pad_length C t) (.eqRefl _) (.eqRefl _)).eqTrans (atL.impE (le_refl _))
+  exact (congrAp3 prefixF (pad_length C t) (.eqRefl _) (.eqRefl _)).eqTrans
+    ((show Γ ⊢[PRAAx] padLaw C z t (length C) by ipra_simpa_inst [sh, subst_padLaw] using all.allE (length C)).impE (le_refl _))
 
 private def addLaw (C D z L k : PTm n) : Fm PTm n := le k L ⟶
   derivativePrefix (added C D L) z k ≐ qadd (derivativePrefix C z k) (derivativePrefix D z k)
@@ -147,14 +141,12 @@ theorem added_derivative (C D L z : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ L) (
       let i : PTm (n+1) := var 0
       let Δ := le (succ i) (sh L) :: addLaw (sh C) (sh D) (sh z) (sh L) i :: Γ.map Fm.shift
       have hi : Δ ⊢[PRAAx] le i (sh L) := le_trans (le_succ_self _) Prf.hyp0
-      have prev := (Prf.hyp1 : Δ ⊢[PRAAx] addLaw (sh C) (sh D) (sh z) (sh L) i).impE hi
       exact (prefix_succ _ _ _).eqTrans
-        ((qadd_congr ((qmul_congr prev (.eqRefl _)).eqTrans (distribute_right _ _ _))
-          (added_prefix _ _ _ _ _ hi)).eqTrans (((qadd_associative _ _ _).eqSymm.eqTrans
+        ((qadd_congr ((qmul_congr ((Prf.hyp1 : Δ ⊢[PRAAx] addLaw (sh C) (sh D) (sh z) (sh L) i).impE hi) (.eqRefl _)).eqTrans
+          (distribute_right _ _ _)) (added_prefix _ _ _ _ _ hi)).eqTrans (((qadd_associative _ _ _).eqSymm.eqTrans
             (shuffle_four _ _ _ _)).eqTrans (qadd_congr (prefix_succ _ _ _).eqSymm (prefix_succ _ _ _).eqSymm)))
-  have atL : Γ ⊢[PRAAx] addLaw C D z L L := by ipra_simpa_inst [sh, subst_addLaw] using all.allE L
   exact (congrAp3 prefixF (added_length C D L) (.eqRefl _) (.eqRefl _)).eqTrans
-    ((atL.impE (le_refl _)).eqTrans (qadd_congr
-      (congrAp3 prefixF hC.eqSymm (.eqRefl _) (.eqRefl _)) (congrAp3 prefixF hD.eqSymm (.eqRefl _) (.eqRefl _))))
+    (((show Γ ⊢[PRAAx] addLaw C D z L L by ipra_simpa_inst [sh, subst_addLaw] using all.allE L).impE (le_refl _)).eqTrans
+      (qadd_congr (congrAp3 prefixF hC.eqSymm (.eqRefl _) (.eqRefl _)) (congrAp3 prefixF hD.eqSymm (.eqRefl _) (.eqRefl _))))
 
 end LeanProofs.IPRA.Analysis.GaussianRationalDerivativeBuffers

@@ -41,12 +41,11 @@ theorem inserted_bit_hit (M c i : PTm n) (h : Γ ⊢[PRAAx] i ≐ c) : Γ ⊢[PR
 theorem inserted_bit_miss (M c i : PTm n) (h : Γ ⊢[PRAAx] neg (i ≐ c)) : Γ ⊢[PRAAx] insertedBit M c i ≐ bit M i :=
   select_zero _ _ _ (eqb_of_ne h)
 
-theorem inserted_bit_bound (M c i : PTm n) : Γ ⊢[PRAAx] lt (insertedBit M c i) two := by
-  refine .orE (eq_or_ne i c) ?_ ?_
-  · exact lt_congr (inserted_bit_hit M c i Prf.hyp0).eqSymm (.eqRefl _) (le_refl two)
-  · refine .orE (bit_cases i M) ?_ ?_
-    · exact lt_congr ((inserted_bit_miss M c i Prf.hyp1).eqTrans Prf.hyp0).eqSymm (.eqRefl _) (le_succ_self one)
-    · exact lt_congr ((inserted_bit_miss M c i Prf.hyp1).eqTrans Prf.hyp0).eqSymm (.eqRefl _) (le_refl two)
+theorem inserted_bit_bound (M c i : PTm n) : Γ ⊢[PRAAx] lt (insertedBit M c i) two :=
+  .orE (eq_or_ne i c) (lt_congr (inserted_bit_hit M c i Prf.hyp0).eqSymm (.eqRefl _) (le_refl two))
+    (.orE (bit_cases i M)
+      (lt_congr ((inserted_bit_miss M c i Prf.hyp1).eqTrans Prf.hyp0).eqSymm (.eqRefl _) (le_succ_self one))
+      (lt_congr ((inserted_bit_miss M c i Prf.hyp1).eqTrans Prf.hyp0).eqSymm (.eqRefl _) (le_refl two)))
 
 theorem digit_bounds (N M c : PTm n) : Γ ⊢[PRAAx] .all
     (lt (var 0) (Syn.shift N) ⟶
@@ -62,15 +61,10 @@ theorem insert_bound (N M c : PTm n) : Γ ⊢[PRAAx] lt (insert N M c) (pw two N
 
 theorem insert_digit (N M c i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]
     bit (insert N M c) i ≐ insertedBit M c i := by
-  let t := monus N (succ i)
-  have span : Γ ⊢[PRAAx] succ i+t ≐ N := (eq_add_of_le hi).eqSymm
-  have decoded := Foundations.MixedRadix.decode (digit_bounds (Γ := Γ) (succ i+t) M c)
-  have twoAt : inst2 (two : PTm 2) i (pairT c M) = (two : PTm n) := by simp [inst2,two,one]
-  rw [twoAt] at decoded
-  have codeEq : Γ ⊢[PRAAx] Cd (two : PTm 2) digitBody (succ i+t) (pairT c M) ≐ insert N M c :=
-    congrAp2 (sumF (dP (two : PTm 2) digitBody)) span (.eqRefl _)
-  exact (congrAp2 remF (congrAp2 quoF codeEq (RationalFiniteSpanCover.places i (pairT c M))) (.eqRefl two)).eqSymm.eqTrans
-    (decoded.eqTrans (digit_body_at M c i))
+  have decoded := Foundations.MixedRadix.decode (digit_bounds (Γ := Γ) (succ i+monus N (succ i)) M c)
+  rw [show inst2 (two : PTm 2) i (pairT c M) = (two : PTm n) by simp [inst2,two,one]] at decoded
+  exact (congrAp2 remF (congrAp2 quoF (congrAp2 (sumF (dP (two : PTm 2) digitBody)) (eq_add_of_le hi).eqSymm (.eqRefl _))
+    (RationalFiniteSpanCover.places i (pairT c M))) (.eqRefl two)).eqSymm.eqTrans (decoded.eqTrans (digit_body_at M c i))
 
 theorem new_bit (N M c : PTm n) (h : Γ ⊢[PRAAx] lt c N) : Γ ⊢[PRAAx] bit (insert N M c) c ≐ one :=
   (insert_digit _ _ _ _ h).eqTrans (inserted_bit_hit _ _ _ (.eqRefl _))
@@ -83,15 +77,14 @@ private alias sg_congr := Common.congrSg
 
 theorem indicator_changes (N M c i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hc : Γ ⊢[PRAAx] bit M c ≐ zero) :
     Γ ⊢[PRAAx] Signum.sg (bit (insert N M c) i) ≐ Signum.sg (bit M i) + eqb c i := by
-  refine .orE (eq_or_ne i c) ?_ ?_
-  · have e : (i ≐ c) :: Γ ⊢[PRAAx] bit M i ≐ bit M c := by
-      ipra_congr (bit (var 0) (var 1) : PTm 2) with [.eqRefl M, Prf.hyp0]
-    have b := e.eqTrans hc.wk
-    exact ((sg_congr ((insert_digit N M c i hi.wk).eqTrans (inserted_bit_hit M c i Prf.hyp0))).eqTrans
-      (Signum.sg_succ zero)).eqTrans
-      (((congrAdd ((sg_congr b).eqTrans Signum.sg_zero) (eqb_of_eq Prf.hyp0.eqSymm)).eqTrans (zero_add one)).eqSymm)
-  · exact (sg_congr (old_bit N M c i hi.wk Prf.hyp0)).eqTrans
-      (((congrAdd (.eqRefl _) (eqb_of_ne (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm)))).eqTrans (add_zero _)).eqSymm)
+  refine .orE (eq_or_ne i c) ?_
+    ((sg_congr (old_bit N M c i hi.wk Prf.hyp0)).eqTrans
+      (((congrAdd (.eqRefl _) (eqb_of_ne (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm)))).eqTrans (add_zero _)).eqSymm))
+  have e : (i ≐ c) :: Γ ⊢[PRAAx] bit M i ≐ bit M c := by
+    ipra_congr (bit (var 0) (var 1) : PTm 2) with [.eqRefl M, Prf.hyp0]
+  exact ((sg_congr ((insert_digit N M c i hi.wk).eqTrans (inserted_bit_hit M c i Prf.hyp0))).eqTrans
+    (Signum.sg_succ zero)).eqTrans
+    (((congrAdd ((sg_congr (e.eqTrans hc.wk)).eqTrans Signum.sg_zero) (eqb_of_eq Prf.hyp0.eqSymm)).eqTrans (zero_add one)).eqSymm)
 
 def previousBody : PTm 2 := Signum.sg (bit (sndT (var 1)) (var 0))
 def deltaBody : PTm 2 := dB (one : PTm 2)
@@ -102,8 +95,7 @@ theorem previous_body_at (M c i : PTm n) : Γ ⊢[PRAAx] inst2 previousBody i (p
   simpa [previousBody,inst2,Signum.sg] using sg_congr e
 
 theorem delta_body_at (M c i : PTm n) : Γ ⊢[PRAAx] inst2 deltaBody i (pairT c M) ≐ eqb c i := by
-  have e : inst2 (one : PTm 2) i (sndT (pairT c M)) = (one : PTm n) := by simp [inst2,one]
-  rw [deltaBody,inst2_dB,e]
+  rw [deltaBody,inst2_dB,show inst2 (one : PTm 2) i (sndT (pairT c M)) = (one : PTm n) by simp [inst2,one]]
   have e' := congrInst2 (eqb (var 1) (var 0) : PTm 2) (.eqRefl i) (fst_pair (Γ := Γ) c M)
   simp only [inst2,subst_eqb,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] at e'
   exact (congrMul e' (.eqRefl _)).eqTrans (by ipra_ring)
@@ -115,23 +107,18 @@ theorem previous_sum (N M c : PTm n) : Γ ⊢[PRAAx] ap2 (sumF previousBody) N (
 
 theorem prefix_count_after (N M c t : PTm n) (ht : Γ ⊢[PRAAx] le t N) (hi : Γ ⊢[PRAAx] lt c t)
     (hc : Γ ⊢[PRAAx] bit M c ≐ zero) : Γ ⊢[PRAAx] count t (insert N M c) ≐ succ (count t M) := by
-  have combine : Γ ⊢[PRAAx] count t (insert N M c) ≐ ap2 (sumF (addBody previousBody deltaBody)) t (pairT c M) := by
-    refine sum_congr_bounded (sgB bitBody) (addBody previousBody deltaBody) (insert N M c) (pairT c M) t ?_
-    ipra_enter [hin] with [limit := ht, zeroBit := hc] using [subst_le, Fm.subst_eq,
-      RationalSubtupleSpan.subst_bit, ConciseIPRA.PTm.subst_zero]
-    let N' := Syn.shift N
-    let M' := Syn.shift M
-    let c' := Syn.shift c
-    let t' := Syn.shift t
-    let Δ := lt (var 0) t' :: Γ.map Fm.shift
-    have e := indicator_changes N' M' c' (var 0) (lt_of_lt_of_le Prf.hyp0 limit) zeroBit
-    rw [inst2_sgB,bit_body_at,inst2_addBody]
-    simpa only [Δ,N',M',c',t',Syn.shift,subst_pairT,subst_insert] using
-      e.eqTrans (congrAdd (previous_body_at M' c' (var 0)).eqSymm (delta_body_at M' c' (var 0)).eqSymm)
-  have oneSum : Γ ⊢[PRAAx] ap2 (sumF deltaBody) t (pairT c M) ≐ one := by
-    simpa [deltaBody,inst2,one] using sum_delta (one : PTm 2) (x := M) hi
-  exact combine.eqTrans ((sum_add _ _ _ _).eqTrans
-    ((congrAdd (previous_sum t M c) oneSum).eqTrans (succ_eq_add_one _).eqSymm))
+  refine Prf.eqTrans ?_ ((sum_add _ _ _ _).eqTrans
+    ((congrAdd (previous_sum t M c) (show Γ ⊢[PRAAx] ap2 (sumF deltaBody) t (pairT c M) ≐ one by
+      simpa [deltaBody,inst2,one] using sum_delta (one : PTm 2) (x := M) hi)).eqTrans (succ_eq_add_one _).eqSymm))
+  refine sum_congr_bounded (sgB bitBody) (addBody previousBody deltaBody) (insert N M c) (pairT c M) t ?_
+  ipra_enter [hin] with [limit := ht, zeroBit := hc] using [subst_le, Fm.subst_eq,
+    RationalSubtupleSpan.subst_bit, ConciseIPRA.PTm.subst_zero]
+  let N' := Syn.shift N; let M' := Syn.shift M; let c' := Syn.shift c; let t' := Syn.shift t
+  let Δ := lt (var 0) t' :: Γ.map Fm.shift
+  rw [inst2_sgB,bit_body_at,inst2_addBody]
+  simpa only [Δ,N',M',c',t',Syn.shift,subst_pairT,subst_insert] using
+    (indicator_changes N' M' c' (var 0) (lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] _) limit) zeroBit).eqTrans
+      (congrAdd (previous_body_at M' c' (var 0)).eqSymm (delta_body_at M' c' (var 0)).eqSymm)
 
 theorem insert_count (N M c : PTm n) (hi : Γ ⊢[PRAAx] lt c N) (hc : Γ ⊢[PRAAx] bit M c ≐ zero) :
     Γ ⊢[PRAAx] count N (insert N M c) ≐ succ (count N M) :=
@@ -141,55 +128,47 @@ theorem prefix_count_before (N M c t : PTm n) (ht : Γ ⊢[PRAAx] le t N) (hc : 
     Γ ⊢[PRAAx] count t (insert N M c) ≐ count t M := by
   refine sum_congr_bounded (sgB bitBody) (sgB bitBody) (insert N M c) M t ?_
   ipra_enter [hq] with [hN := ht, hc' := hc] using [subst_le]
-  let t' := Syn.shift t
-  let N' := Syn.shift N
-  let M' := Syn.shift M
-  let c' := Syn.shift c
+  let t' := Syn.shift t; let N' := Syn.shift N; let M' := Syn.shift M; let c' := Syn.shift c
   let Δ := lt (var 0) t' :: Γ.map Fm.shift
-  have before := lt_of_lt_of_le hq hc'
-  have different : Δ ⊢[PRAAx] neg (var 0 ≐ c') :=
-    .impI (lt_irrefl c' _ (lt_congr Prf.hyp0 (.eqRefl _) before.wk))
   rw [inst2_sgB,inst2_sgB,bit_body_at,bit_body_at]
   simpa only [Δ,t',N',M',c',Syn.shift,subst_insert] using
-    sg_congr (old_bit N' M' c' (var 0) (lt_of_lt_of_le hq hN) different)
+    sg_congr (old_bit N' M' c' (var 0) (lt_of_lt_of_le hq hN)
+      (.impI (lt_irrefl c' _ (lt_congr Prf.hyp0 (.eqRefl _) (lt_of_lt_of_le hq hc').wk))))
 
 theorem inserted_listed (N M c : PTm n) (hi : Γ ⊢[PRAAx] lt c N) : Γ ⊢[PRAAx]
-    lt (count c M) (count N (insert N M c)) ⋏ index N (insert N M c) (count c M) ≐ c := by
-  have h := selected_listed _ _ _ hi (.impI (succ_ne_zero ((new_bit N M c hi).wk.eqSymm.eqTrans Prf.hyp0)))
-  have e := prefix_count_before N M c c (le_of_lt hi) (le_refl c)
-  exact .andI (lt_congr e (.eqRefl _) h.andE₁)
+    lt (count c M) (count N (insert N M c)) ⋏ index N (insert N M c) (count c M) ≐ c :=
+  let h := selected_listed _ _ _ hi (.impI (succ_ne_zero ((new_bit N M c hi).wk.eqSymm.eqTrans Prf.hyp0)))
+  let e := prefix_count_before N M c c (le_of_lt hi) (le_refl c)
+  .andI (lt_congr e (.eqRefl _) h.andE₁)
     ((Foundations.SequenceComposition.entry_congr (.eqRefl (indices N (insert N M c))) e.eqSymm).eqTrans h.andE₂)
 
 theorem index_rank (N M r : PTm n) (h : Γ ⊢[PRAAx] lt r (count N M)) :
-    Γ ⊢[PRAAx] count (index N M r) M ≐ r := by
-  have e := Foundations.FilteredEnumerationCode.list_lookup bitBody N M r h
-  exact (congrAp2 (sumF (sgB bitBody)) e (.eqRefl M)).eqTrans
+    Γ ⊢[PRAAx] count (index N M r) M ≐ r :=
+  (congrAp2 (sumF (sgB bitBody)) (Foundations.FilteredEnumerationCode.list_lookup bitBody N M r h) (.eqRefl M)).eqTrans
     (Foundations.FilteredEnumeration.sel_spec bitBody h).andE₂.andE₂
 
 theorem retained_index (N M c r : PTm n) (h : Γ ⊢[PRAAx] lt r (count N M))
     (hc : Γ ⊢[PRAAx] neg (index N M r ≐ c)) : Γ ⊢[PRAAx]
     lt (count (index N M r) (insert N M c)) (count N (insert N M c)) ⋏
-      index N (insert N M c) (count (index N M r) (insert N M c)) ≐ index N M r := by
-  have hi := index_bound N M r h
-  have same := old_bit N M c (index N M r) hi hc
-  exact selected_listed _ _ _ hi (.impI (.impE (index_selected N M r h).wk (same.wk.eqSymm.eqTrans Prf.hyp0)))
+      index N (insert N M c) (count (index N M r) (insert N M c)) ≐ index N M r :=
+  let hi := index_bound N M r h
+  selected_listed _ _ _ hi
+    (.impI (.impE (index_selected N M r h).wk ((old_bit N M c (index N M r) hi hc).wk.eqSymm.eqTrans Prf.hyp0)))
 
 theorem retained_before (N M c r : PTm n) (h : Γ ⊢[PRAAx] lt r (count N M))
     (hc : Γ ⊢[PRAAx] lt (index N M r) c) : Γ ⊢[PRAAx]
-    lt r (count N (insert N M c)) ⋏ index N (insert N M c) r ≐ index N M r := by
-  have whereListed := retained_index N M c r h (.impI (lt_irrefl c _ (lt_congr Prf.hyp0 (.eqRefl _) hc.wk)))
-  have sameRank := (prefix_count_before N M c _ (le_of_lt (index_bound N M r h)) (le_of_lt hc)).eqTrans
-    (index_rank N M r h)
-  exact .andI (lt_congr sameRank (.eqRefl _) whereListed.andE₁)
+    lt r (count N (insert N M c)) ⋏ index N (insert N M c) r ≐ index N M r :=
+  let whereListed := retained_index N M c r h (.impI (lt_irrefl c _ (lt_congr Prf.hyp0 (.eqRefl _) hc.wk)))
+  let sameRank := (prefix_count_before N M c _ (le_of_lt (index_bound N M r h)) (le_of_lt hc)).eqTrans (index_rank N M r h)
+  .andI (lt_congr sameRank (.eqRefl _) whereListed.andE₁)
     ((Foundations.SequenceComposition.entry_congr (.eqRefl (indices N (insert N M c))) sameRank.eqSymm).eqTrans whereListed.andE₂)
 
 theorem retained_after (N M c r : PTm n) (h : Γ ⊢[PRAAx] lt r (count N M)) (hb : Γ ⊢[PRAAx] bit M c ≐ zero)
     (hc : Γ ⊢[PRAAx] lt c (index N M r)) : Γ ⊢[PRAAx]
-    lt (succ r) (count N (insert N M c)) ⋏ index N (insert N M c) (succ r) ≐ index N M r := by
-  have whereListed := retained_index N M c r h (.impI (lt_irrefl c _ (lt_congr (.eqRefl _) Prf.hyp0 hc.wk)))
-  have newRank := (prefix_count_after N M c _ (le_of_lt (index_bound N M r h)) hc hb).eqTrans
-    (congrSucc (index_rank N M r h))
-  exact .andI (lt_congr newRank (.eqRefl _) whereListed.andE₁)
+    lt (succ r) (count N (insert N M c)) ⋏ index N (insert N M c) (succ r) ≐ index N M r :=
+  let whereListed := retained_index N M c r h (.impI (lt_irrefl c _ (lt_congr (.eqRefl _) Prf.hyp0 hc.wk)))
+  let newRank := (prefix_count_after N M c _ (le_of_lt (index_bound N M r h)) hc hb).eqTrans (congrSucc (index_rank N M r h))
+  .andI (lt_congr newRank (.eqRefl _) whereListed.andE₁)
     ((Foundations.SequenceComposition.entry_congr (.eqRefl (indices N (insert N M c))) newRank.eqSymm).eqTrans whereListed.andE₂)
 
 theorem actual_inserted_mask_range_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3

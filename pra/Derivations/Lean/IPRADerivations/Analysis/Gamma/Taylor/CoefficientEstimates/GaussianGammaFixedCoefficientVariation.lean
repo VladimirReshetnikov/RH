@@ -72,39 +72,38 @@ theorem rational_integral_upper (a : PTm n) : Γ ⊢[PRAAx] rationalLE a (natCod
 theorem exponential_error_norm (p q R e f : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hf : Γ ⊢[PRAAx] le f e) : Γ ⊢[PRAAx]
     rationalLE (qL1 (qsub (exponentCoefficient (exponential p R e) (e*degree e) f)
       (exponentCoefficient (exponential q R e) (e*degree e) f)))
-      (fraction (exponentialFactor R e*radiusNumerator p q) (radiusDenominator p q)) := by
+      (fraction (exponentialFactor R e*radiusNumerator p q) (radiusDenominator p q)) :=
   let E := fraction (two*succ (degree e)*radiusNumerator p q) (radiusDenominator p q)
-  have actual := GaussianPolynomialExponentialCoefficientVariation.original_coefficient_variation (Γ := Γ)
-    (input p R e) (input q R e) (degree e) e (inputEnvelope R) E f
-    (GaussianGammaExponentCoefficientPolynomial.polynomial_length _ _ _) (GaussianGammaExponentCoefficientPolynomial.polynomial_length _ _ _)
-    (GaussianGammaInputStaticNorm.original_input_norm p R e hR) (GaussianGammaInputStaticNorm.original_input_norm q R e hR)
-    (GaussianGammaInputPrecisionNorm.input_precision_norm p q (two*R) e)
-    (le_trans hf (le_of_eq_add (d := two) (by unfold degree; ipra_ring)))
-  have positive := GaussianRationalL1.nonnegative_of_representation (Γ := Γ) E _ _ (denominator_positive p q)
-    (fraction_represents _ _ (denominator_positive p q))
-  have cap := RationalArithmetic.multiply_monotone E _ _ positive (rational_integral_upper (Γ := Γ) (factorialBudget R e))
-  have capped := RationalArgmin.transitive actual (RationalArgmin.rationalLE_congr
-    (RationalAlgebra.multiply_commutative _ _) (RationalAlgebra.multiply_commutative _ _) cap)
-  have code : Γ ⊢[PRAAx] multiply (natCode (integralBudget R e)) E ≐
-      fraction (exponentialFactor R e*radiusNumerator p q) (radiusDenominator p q) :=
-    RationalNonnegativePowers.nat_mul_fraction (denominator_positive p q) (by unfold exponentialFactor; ipra_ring)
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) code capped
+  RationalArgmin.rationalLE_congr (.eqRefl _)
+    (RationalNonnegativePowers.nat_mul_fraction (denominator_positive p q) (by unfold exponentialFactor integralBudget; ipra_ring))
+    (RationalArgmin.transitive
+      (GaussianPolynomialExponentialCoefficientVariation.original_coefficient_variation
+        (input p R e) (input q R e) (degree e) e (inputEnvelope R) E f
+        (GaussianGammaExponentCoefficientPolynomial.polynomial_length _ _ _) (GaussianGammaExponentCoefficientPolynomial.polynomial_length _ _ _)
+        (GaussianGammaInputStaticNorm.original_input_norm p R e hR) (GaussianGammaInputStaticNorm.original_input_norm q R e hR)
+        (GaussianGammaInputPrecisionNorm.input_precision_norm p q (two*R) e)
+        (le_trans hf (le_of_eq_add (d := two) (by unfold degree; ipra_ring))))
+      (RationalArgmin.rationalLE_congr (RationalAlgebra.multiply_commutative _ _) (RationalAlgebra.multiply_commutative _ _)
+        (RationalArithmetic.multiply_monotone E _ _
+          (GaussianRationalL1.nonnegative_of_representation E _ _ (denominator_positive p q)
+            (fraction_represents _ _ (denominator_positive p q)))
+          (rational_integral_upper (factorialBudget R e)))))
 
 theorem head_canonical (R : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PRAAx]
-    canonicalCoefficients (GaussianGammaEulerHeadPolynomial.polynomial (two*R)) := by
-  have form := RationalIntegerNormalization.positive_form (Γ := Γ)
-    (GaussianGammaExponentCoefficientPolynomial.original_cutoff_positive R hR)
-  have code := (congrAp2 GaussianGammaEulerHeadPolynomial.headF form (.eqRefl zero)).eqTrans
-    (GaussianGammaEulerHeadPolynomial.polynomial_succ _)
-  exact GaussianRationalMonicReduction.canonical_coefficients_congr code (GaussianRationalPolynomialProduct.product_canonical _ _ _ _)
+    canonicalCoefficients (GaussianGammaEulerHeadPolynomial.polynomial (two*R)) :=
+  GaussianRationalMonicReduction.canonical_coefficients_congr
+    ((congrAp2 GaussianGammaEulerHeadPolynomial.headF
+      (RationalIntegerNormalization.positive_form (GaussianGammaExponentCoefficientPolynomial.original_cutoff_positive R hR))
+      (.eqRefl zero)).eqTrans (GaussianGammaEulerHeadPolynomial.polynomial_succ _))
+    (GaussianRationalPolynomialProduct.product_canonical _ _ _ _)
 
 theorem head_norm (R : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PRAAx]
-    rationalLE (coefficientNorm (GaussianGammaEulerHeadPolynomial.polynomial (two*R))) (natCode (headBudget R)) := by
-  have unit := GaussianGammaInputStaticNorm.unit_weighted_norm (Γ := Γ) _ _
-    (GaussianGammaEulerHeadPolynomial.polynomial_length (two*R)) (head_canonical R hR)
-  have code : Γ ⊢[PRAAx] one*pw (one+one) (two*R) ≐ headBudget R :=
-    (one_mul _).eqTrans (congrAp2 powF (.eqRefl (two*R)) (by ipra_ring))
-  exact RationalArgmin.rationalLE_congr unit (GaussianPositiveExponentialMajorant.natCode_congr code)
+    rationalLE (coefficientNorm (GaussianGammaEulerHeadPolynomial.polynomial (two*R))) (natCode (headBudget R)) :=
+  RationalArgmin.rationalLE_congr
+    (GaussianGammaInputStaticNorm.unit_weighted_norm _ _ (GaussianGammaEulerHeadPolynomial.polynomial_length (two*R))
+      (head_canonical R hR))
+    (GaussianPositiveExponentialMajorant.natCode_congr
+      ((one_mul _).eqTrans (congrAp2 powF (.eqRefl (two*R)) (by ipra_ring))))
     (GaussianGammaEulerHeadPolynomial.original_head_coefficient_mass one (two*R))
 
 /-- The row estimate uses only the degree and norm of the common head. -/
@@ -116,30 +115,24 @@ theorem row_error_of_head (P D p q R e i : PTm n) (hR : Γ ⊢[PRAAx] le one R)
         D (e*degree e) e i)
       (GaussianRationalLowCoefficientConvolution.term P (exponential q R e)
         D (e*degree e) e i)))
-      (fraction (rowFactor R e*radiusNumerator p q) (radiusDenominator p q)) := by
+      (fraction (rowFactor R e*radiusNumerator p q) (radiusDenominator p q)) :=
   let j := LeanProofs.IPRA.PTm.monus D i
   let k := LeanProofs.IPRA.PTm.monus (e*degree e) (LeanProofs.IPRA.PTm.monus e i)
-  have hDegree := GaussianGammaFiniteCoefficientStability.output_degree_bound (Γ := Γ) e e e (le_refl e)
-  have hf := GaussianRationalMonicReconstruction.monus_le_left (Γ := Γ) e i
-  have hi := le_trans hf hDegree
-  have codes := qsub_congr (Γ := Γ) (exponent_inside (exponential p R e) (e*degree e) _ hi)
-    (exponent_inside (exponential q R e) (e*degree e) _ hi)
-  have expBound := RationalArgmin.rationalLE_congr (qL1_congr codes) (.eqRefl _)
-    (exponential_error_norm p q R e _ hR hf)
-  have hEntry : Γ ⊢[PRAAx] lt j (length P) :=
-    lt_congr (.eqRefl _) hLength.eqSymm
-      ((succ_monus_succ _ _).eqTrans (GaussianRationalMonicReconstruction.monus_le_left _ _))
-  have headBound := RationalArgmin.transitive (GaussianCoefficientNormEntries.coefficient_entry_bound _ _ hEntry) hNorm
-  have product := RationalArgmin.transitive (GaussianRationalL1Algebra.qL1_multiply (Γ := Γ)
-    (entry P j) (qsub (entry (exponential p R e) k) (entry (exponential q R e) k)))
+  let hf := GaussianRationalMonicReconstruction.monus_le_left (Γ := Γ) e i
+  let hi := le_trans hf (GaussianGammaFiniteCoefficientStability.output_degree_bound e e e (le_refl e))
+  RationalArgmin.rationalLE_congr
+    (qL1_congr (GaussianPolynomialCoefficientDifferences.scalar_scaled_difference _ _ _)).eqSymm
+    (RationalNonnegativePowers.nat_mul_fraction (denominator_positive p q) (by unfold rowFactor; ipra_ring))
+    (RationalArgmin.transitive (GaussianRationalL1Algebra.qL1_multiply
+      (entry P j) (qsub (entry (exponential p R e) k) (entry (exponential q R e) k)))
       (GaussianFiniteExponentialWeightedNorm.multiply_bounds _ _ _ _ (GaussianRationalL1.qL1_nonnegative _)
-        (GaussianRationalSyntheticBounds.natCode_nonnegative _) headBound expBound)
-  have code : Γ ⊢[PRAAx] multiply (natCode (headBudget R))
-      (fraction (exponentialFactor R e*radiusNumerator p q) (radiusDenominator p q)) ≐
-      fraction (rowFactor R e*radiusNumerator p q) (radiusDenominator p q) :=
-    RationalNonnegativePowers.nat_mul_fraction (denominator_positive p q) (by unfold rowFactor; ipra_ring)
-  exact RationalArgmin.rationalLE_congr
-    (qL1_congr (GaussianPolynomialCoefficientDifferences.scalar_scaled_difference _ _ _)).eqSymm code product
+        (GaussianRationalSyntheticBounds.natCode_nonnegative _)
+        (RationalArgmin.transitive (GaussianCoefficientNormEntries.coefficient_entry_bound _ _
+          (lt_congr (.eqRefl _) hLength.eqSymm ((succ_monus_succ _ _).eqTrans (GaussianRationalMonicReconstruction.monus_le_left _ _)))) hNorm)
+        (RationalArgmin.rationalLE_congr
+          (qL1_congr (qsub_congr (exponent_inside (exponential p R e) (e*degree e) _ hi)
+            (exponent_inside (exponential q R e) (e*degree e) _ hi)))
+          (.eqRefl _) (exponential_error_norm p q R e _ hR hf))))
 
 theorem row_error (p q R e i : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PRAAx]
     rationalLE (qL1 (qsub
@@ -168,30 +161,21 @@ theorem cauchy_error_of_head (P D p q R e : PTm n) (hR : Γ ⊢[PRAAx] le one R)
       (natCode (headBudget (Syn.shift R))) := by
     simpa only [Fm.shift,RationalArgmin.subst_rationalLE,GaussianCoefficientL1.subst_coefficientNorm,
       GaussianRationalSyntheticBounds.subst_natCode,subst_headBudget,Syn.shift] using hNorm.shift
-  have rows : Γ ⊢[PRAAx] GaussianFiniteSumL1Variation.termsError
-      GaussianRationalLowCoefficientConvolution.termBody GaussianRationalLowCoefficientConvolution.termBody (succ e)
-      (GaussianRationalLowCoefficientConvolution.data P (exponential p R e) D (e*degree e) e)
-      (GaussianRationalLowCoefficientConvolution.data P (exponential q R e) D (e*degree e) e)
-      (fraction (rowFactor R e*radiusNumerator p q) (radiusDenominator p q)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (succ e)) :: Γ.map Fm.shift
-    have codes := qsub_congr (Γ := Δ)
+  refine RationalArgmin.rationalLE_congr (.eqRefl _)
+    (RationalNonnegativePowers.nat_mul_fraction (denominator_positive p q) (by unfold modulus; ipra_ring))
+    (GaussianFiniteSumL1Variation.sum_error _ _ _ _ _ (fraction (rowFactor R e*radiusNumerator p q) (radiusDenominator p q)) (.allI (.impI ?_)))
+  let Δ := lt (var 0) (Syn.shift (succ e)) :: Γ.map Fm.shift
+  simpa only [Δ,GaussianFiniteSumL1Variation.termsError,Syn.shift,GaussianRationalLowCoefficientConvolution.subst_data,
+    subst_exponential,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,
+    GaussianGammaReciprocalDegreeCells.subst_degree,GaussianEuclideanDistanceName.subst_fraction,subst_rowFactor,
+    GaussianGammaInputPrecisionNorm.subst_radiusNumerator,GaussianGammaInputPrecisionNorm.subst_radiusDenominator] using
+    RationalArgmin.rationalLE_congr (qL1_congr (qsub_congr (Γ := Δ)
       (GaussianRationalLowCoefficientConvolution.term_at (Syn.shift P)
         (exponential (Syn.shift p) (Syn.shift R) (Syn.shift e)) (Syn.shift D) (Syn.shift e*degree (Syn.shift e)) (Syn.shift e) (var 0))
       (GaussianRationalLowCoefficientConvolution.term_at (Syn.shift P)
-        (exponential (Syn.shift q) (Syn.shift R) (Syn.shift e)) (Syn.shift D) (Syn.shift e*degree (Syn.shift e)) (Syn.shift e) (var 0))
-    simpa only [Δ,GaussianFiniteSumL1Variation.termsError,Syn.shift,GaussianRationalLowCoefficientConvolution.subst_data,
-      subst_exponential,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,
-      GaussianGammaReciprocalDegreeCells.subst_degree,GaussianEuclideanDistanceName.subst_fraction,subst_rowFactor,
-      GaussianGammaInputPrecisionNorm.subst_radiusNumerator,GaussianGammaInputPrecisionNorm.subst_radiusDenominator] using
-      RationalArgmin.rationalLE_congr (qL1_congr codes).eqSymm (.eqRefl _)
-        (row_error_of_head (Syn.shift P) (Syn.shift D) (Syn.shift p) (Syn.shift q)
-          (Syn.shift R) (Syn.shift e) (var 0) hs.wk lengthShift.wk normShift.wk)
-  have sum := GaussianFiniteSumL1Variation.sum_error _ _ _ _ _ _ rows
-  have code : Γ ⊢[PRAAx] multiply (natCode (succ e)) (fraction (rowFactor R e*radiusNumerator p q) (radiusDenominator p q)) ≐
-      fraction (modulus R e*radiusNumerator p q) (radiusDenominator p q) :=
-    RationalNonnegativePowers.nat_mul_fraction (denominator_positive p q) (by unfold modulus; ipra_ring)
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) code sum
+        (exponential (Syn.shift q) (Syn.shift R) (Syn.shift e)) (Syn.shift D) (Syn.shift e*degree (Syn.shift e)) (Syn.shift e) (var 0)))).eqSymm
+      (.eqRefl _) (row_error_of_head (Syn.shift P) (Syn.shift D) (Syn.shift p) (Syn.shift q)
+        (Syn.shift R) (Syn.shift e) (var 0) hs.wk lengthShift.wk normShift.wk)
 
 theorem cauchy_error (p q R e : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PRAAx]
     rationalLE (qL1 (qsub
@@ -206,15 +190,15 @@ theorem cauchy_error (p q R e : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PR
 theorem fixed_coefficient_distance (p q R e : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (he : Γ ⊢[PRAAx] le e (succ (two*R))) : Γ ⊢[PRAAx]
     distanceBounded (fixedCoefficient p R e) (fixedCoefficient q R e)
-      (modulus R e*radiusNumerator p q) (radiusDenominator p q) := by
-  have hD := GaussianGammaFiniteCoefficientStability.output_degree_bound (Γ := Γ) e e e (le_refl e)
-  have codes := qsub_congr (Γ := Γ)
-    (GaussianRationalLowCoefficientConvolution.product_exponent (GaussianGammaEulerHeadPolynomial.polynomial (two*R))
-      (exponential p R e) (succ (two*R)) (e*degree e) e he hD)
-    (GaussianRationalLowCoefficientConvolution.product_exponent (GaussianGammaEulerHeadPolynomial.polynomial (two*R))
-      (exponential q R e) (succ (two*R)) (e*degree e) e he hD)
-  exact GaussianCoefficientNormEntries.l1_to_euclidean _ _ _ (denominator_positive p q)
-    (RationalArgmin.rationalLE_congr (qL1_congr codes).eqSymm (.eqRefl _) (cauchy_error p q R e hR))
+      (modulus R e*radiusNumerator p q) (radiusDenominator p q) :=
+  let hD := GaussianGammaFiniteCoefficientStability.output_degree_bound (Γ := Γ) e e e (le_refl e)
+  GaussianCoefficientNormEntries.l1_to_euclidean _ _ _ (denominator_positive p q)
+    (RationalArgmin.rationalLE_congr (qL1_congr (qsub_congr
+      (GaussianRationalLowCoefficientConvolution.product_exponent (GaussianGammaEulerHeadPolynomial.polynomial (two*R))
+        (exponential p R e) (succ (two*R)) (e*degree e) e he hD)
+      (GaussianRationalLowCoefficientConvolution.product_exponent (GaussianGammaEulerHeadPolynomial.polynomial (two*R))
+        (exponential q R e) (succ (two*R)) (e*degree e) e he hD))).eqSymm
+      (.eqRefl _) (cauchy_error p q R e hR))
 
 theorem canonical_coefficient_distance (p q e : PTm n) : Γ ⊢[PRAAx]
     distanceBounded (fixedCoefficient p (succ e) e) (fixedCoefficient q (succ e) e)

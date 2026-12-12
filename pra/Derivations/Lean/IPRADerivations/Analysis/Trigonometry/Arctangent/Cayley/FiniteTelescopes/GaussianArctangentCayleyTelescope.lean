@@ -46,13 +46,10 @@ private def rowBody : PTm 2 :=
 private theorem row_at (j M L s : PTm n) : Γ ⊢[PRAAx]
     inst2 rowBody j (pairT M (pairT L s)) ≐ row M j s (prefixValue j M L) := by
   let x := pairT M (pairT L s)
-  have hM : Γ ⊢[PRAAx] fstT x ≐ M := fst_pair _ _
-  have hL : Γ ⊢[PRAAx] fstT (sndT x) ≐ L := (snd_pair M (pairT L s)).fstE
-  have hs : Γ ⊢[PRAAx] sndT (sndT x) ≐ s := (snd_pair M (pairT L s)).sndE
   simpa [rowBody,inst2,x] using Prf.eqCongr
     (row (var 0) (var 1) (var 2) (prefixValue (var 1) (var 0) (var 3)) : PTm 4)
     (σ := ![fstT x,j,sndT (sndT x),fstT (sndT x)]) (σ' := ![M,j,s,L])
-    (fun i => by fin_cases i; exact hM; exact .eqRefl _; exact hs; exact hL)
+    (fun i => by fin_cases i; exact fst_pair _ _; exact .eqRefl _; exact (snd_pair M (pairT L s)).sndE; exact (snd_pair M (pairT L s)).fstE)
 
 private theorem sample_congr (s : PTm n) {P Q : PTm n} (h : Γ ⊢[PRAAx] P ≐ Q) :
     Γ ⊢[PRAAx] sample P s ≐ sample Q s :=
@@ -61,28 +58,21 @@ private theorem sample_congr (s : PTm n) {P Q : PTm n} (h : Γ ⊢[PRAAx] P ≐ 
 private theorem row_terms (K M L s : PTm n)
     (hsrc : Γ ⊢[PRAAx] source M L) (hM : Γ ⊢[PRAAx] le two M) (hK : Γ ⊢[PRAAx] le K M) :
     Γ ⊢[PRAAx] termsBounded (forward rowBody) K (pairT M (pairT L s)) (error M s) (denominator M s) := by
-  have hsrc' : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift M) (Syn.shift L) := by
-    simpa [Fm.shift,Syn.shift] using hsrc.shift
-  have hM' : Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift M) := by
-    simpa [Fm.shift,Syn.shift,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hM.shift
-  have hK' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift K) (Syn.shift M) := by
-    simpa [Fm.shift,Syn.shift] using hK.shift
   refine .allI (.impI ?_)
-  let j : PTm (n+1) := var 0
-  let m := Syn.shift M
-  let l := Syn.shift L
-  let t := Syn.shift s
-  have hdata : Syn.shift (pairT M (pairT L s)) = pairT m (pairT l t) := by
-    simp [Syn.shift,m,l,t]
-  have herror : Syn.shift (error M s) = error m t := by simp [error,Syn.shift,m,t]
-  have hden : Syn.shift (denominator M s) = denominator m t := by simp [denominator,Syn.shift,m,t]
-  rw [forward_at,hdata,herror,hden]
-  have hj : (lt j (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] lt j m := le_trans Prf.hyp0 hK'.wk
-  have bound := prefix_bound j m l hsrc'.wk (le_trans (le_succ_self j) hj)
-  have next := (row_at (succ j) m l t).eqTrans (qmul_congr
-    (sample_congr t (prefix_succ j m l hsrc'.wk hj)) (.eqRefl (conjugateValue m (succ j))))
-  exact distance_congr next.eqSymm (row_at j m l t).eqSymm
-    (.eqRefl _) (.eqRefl _) (local_exponential_step m j t _ hM'.wk bound)
+  let j : PTm (n+1) := var 0; let m := Syn.shift M; let l := Syn.shift L; let t := Syn.shift s
+  rw [forward_at, show Syn.shift (pairT M (pairT L s)) = pairT m (pairT l t) by simp [Syn.shift,m,l,t],
+    show Syn.shift (error M s) = error m t by simp [error,Syn.shift,m,t],
+    show Syn.shift (denominator M s) = denominator m t by simp [denominator,Syn.shift,m,t]]
+  have hsrc' : (lt j (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] source m l :=
+    (show Γ.map Fm.shift ⊢[PRAAx] source m l by simpa [Fm.shift,Syn.shift,m,l] using hsrc.shift).wk
+  have hj : (lt j (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] lt j m :=
+    le_trans Prf.hyp0 (show Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift K) m by simpa [Fm.shift,Syn.shift,m] using hK.shift).wk
+  exact distance_congr
+    ((row_at (succ j) m l t).eqTrans (qmul_congr (sample_congr t (prefix_succ j m l hsrc' hj)) (.eqRefl _))).eqSymm
+    (row_at j m l t).eqSymm (.eqRefl _) (.eqRefl _)
+    (local_exponential_step m j t _
+      (show Γ.map Fm.shift ⊢[PRAAx] le two m by simpa [Fm.shift,Syn.shift,m,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hM.shift).wk
+      (prefix_bound j m l hsrc' (le_trans (le_succ_self j) hj)))
 
 theorem denominator_positive (M s : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] le one (denominator M s) :=
@@ -90,54 +80,43 @@ theorem denominator_positive (M s : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
 
 theorem row_endpoint (K M L s : PTm n)
     (hsrc : Γ ⊢[PRAAx] source M L) (hM : Γ ⊢[PRAAx] le two M) (hK : Γ ⊢[PRAAx] le K M) :
-    Γ ⊢[PRAAx] distanceBounded (row M K s (prefixValue K M L)) qone (K*error M s) (denominator M s) := by
+    Γ ⊢[PRAAx] distanceBounded (row M K s (prefixValue K M L)) qone (K*error M s) (denominator M s) :=
   let x := pairT M (pairT L s)
-  have hd := denominator_positive M s hsrc.andE₁
-  have start : Γ ⊢[PRAAx] inst2 rowBody zero x ≐ qone := by
-    have hz := sample_congr s (prefix_zero (Γ := Γ) M L)
-    exact (row_at zero M L s).eqTrans
-      ((qmul_congr (hz.eqTrans (sample_zero s)) (conjugate_left_endpoint M hsrc.andE₁)).eqTrans
-        (qmul_one_right qone GaussianRationalSyntheticDivision.qone_canonical))
-  have path := bound_congr (forward_sum rowBody K x) (.eqRefl _) (.eqRefl _)
-    (sum_bound (forward rowBody) K x (error M s) (denominator M s) hd (row_terms K M L s hsrc hM hK))
-  exact distance_congr (row_at K M L s) start (.eqRefl _) (.eqRefl _) path
+  distance_congr (row_at K M L s)
+    ((row_at zero M L s).eqTrans
+      ((qmul_congr ((sample_congr s (prefix_zero M L)).eqTrans (sample_zero s)) (conjugate_left_endpoint M hsrc.andE₁)).eqTrans
+        (qmul_one_right qone GaussianRationalSyntheticDivision.qone_canonical)))
+    (.eqRefl _) (.eqRefl _)
+    (bound_congr (forward_sum rowBody K x) (.eqRefl _) (.eqRefl _)
+      (sum_bound (forward rowBody) K x (error M s) (denominator M s) (denominator_positive M s hsrc.andE₁)
+        (row_terms K M L s hsrc hM hK)))
 
 private theorem conjugate_inverse (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] qmul (conjugateValue M j) (value M j) ≐ qone := by
-  let a := numerator M j
-  let d := GaussianArctangentCayleyValues.denominator M j
+  let a := numerator M j; let d := GaussianArctangentCayleyValues.denominator M j
   have h := GaussianArctangentCayleyValues.denominator_positive M j hM
-  have hp := positive_product _ _ h h
-  have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul (conjugate a) a) (scale (d*d) oneCode) := by
-    apply equal_of_values
-    · simp only [re_mul,re_conjugate,im_conjugate,re_scale,re_one]
-      have hn := natEq (exact_square_norm (Γ := Γ) M j)
-      rw [normSq_eval,Q.mk_mul,map_mul] at hn
-      rw [Q.mk_mul,map_mul,mul_one]
-      dsimp only [a,d]
-      linear_combination hn
-    · simp only [im_mul,re_conjugate,im_conjugate,im_scale,im_one]
-      ring
-  have rep := qmul_represents _ _ (conjugate a) a d d h h
-    (ofGaussian_represents _ _ h) (ofGaussian_represents _ _ h)
-  exact canonical_unique _ _ _ (d*d) (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) hp
-    (represents_congr (.eqRefl _) e (.eqRefl _) rep) (qone_represents_scaled (d*d))
+  exact canonical_unique _ _ _ (d*d) (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) (positive_product _ _ h h)
+    (represents_congr (.eqRefl _) (by
+      apply equal_of_values
+      · simp only [re_mul,re_conjugate,im_conjugate,re_scale,re_one]
+        have hn := natEq (exact_square_norm (Γ := Γ) M j)
+        rw [normSq_eval,Q.mk_mul,map_mul] at hn; rw [Q.mk_mul,map_mul,mul_one]
+        dsimp only [a,d]; linear_combination hn
+      · simp only [im_mul,re_conjugate,im_conjugate,im_scale,im_one]; ring)
+      (.eqRefl _) (qmul_represents _ _ (conjugate a) a d d h h (ofGaussian_represents _ _ h) (ofGaussian_represents _ _ h)))
+    (qone_represents_scaled (d*d))
 
 theorem partial_distance (K M L s : PTm n)
     (hsrc : Γ ⊢[PRAAx] source M L) (hM : Γ ⊢[PRAAx] le two M) (hK : Γ ⊢[PRAAx] le K M) :
-    Γ ⊢[PRAAx] distanceBounded (sample (prefixValue K M L) s) (value M K) (K*error M s) (denominator M s) := by
-  have hd := denominator_positive M s hsrc.andE₁
-  have endpoint := row_endpoint K M L s hsrc hM hK
-  have left : Γ ⊢[PRAAx] qmul (value M K) (row M K s (prefixValue K M L)) ≐ sample (prefixValue K M L) s :=
-    (GaussianApproximateInverseDistance.right_rearrange _ _ _).eqTrans
+    Γ ⊢[PRAAx] distanceBounded (sample (prefixValue K M L) s) (value M K) (K*error M s) (denominator M s) :=
+  distance_congr
+    ((GaussianApproximateInverseDistance.right_rearrange _ _ _).eqTrans
       ((qmul_congr (conjugate_inverse M K hsrc.andE₁) (.eqRefl _)).eqTrans
-        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-          (qmul_one_right _ (sample_canonical _ _))))
-  have hC : Γ ⊢[PRAAx] canonical (value M K) :=
-    ofGaussian_canonical _ _ (GaussianArctangentCayleyValues.denominator_positive M K hsrc.andE₁)
-  exact distance_congr left (qmul_one_right _ hC)
+        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans (qmul_one_right _ (sample_canonical _ _)))))
+    (qmul_one_right _ (ofGaussian_canonical _ _ (GaussianArctangentCayleyValues.denominator_positive M K hsrc.andE₁)))
     (one_mul _) (.eqRefl _)
-    (GaussianApproximateInverseDistance.multiply_distance _ _ _ one _ _ hd (unit_bound M K hsrc.andE₁) endpoint)
+    (GaussianApproximateInverseDistance.multiply_distance _ _ _ one _ _ (denominator_positive M s hsrc.andE₁)
+      (unit_bound M K hsrc.andE₁) (row_endpoint K M L s hsrc hM hK))
 
 theorem endpoint_distance (M L s : PTm n)
     (hsrc : Γ ⊢[PRAAx] source M L) (hM : Γ ⊢[PRAAx] le two M) :

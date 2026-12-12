@@ -41,31 +41,23 @@ theorem named_product_exchange (a b c d : PR 2) (w x y z : PTm n)
       (multiplyF (multiplyF a b) (multiplyF c d))
       (multiplyF (multiplyF a c) (multiplyF b d))
       (multiplyData (multiplyF a b) (multiplyF c d) (multiplyData a b w x) (multiplyData c d y z))
-      (multiplyData (multiplyF a c) (multiplyF b d) (multiplyData a c w y) (multiplyData b d x z)) := by
-  let CD := multiplyF c d
-  let BC := multiplyF b c
-  let CB := multiplyF c b
-  let BD := multiplyF b d
-  let cd := multiplyData c d y z
-  let bc := multiplyData b c x y
-  let cb := multiplyData c b y x
-  let bd := multiplyData b d x z
-  have cdN := multiply_fast c d y z hc hd
-  have bcN := multiply_fast b c x y hb hc
-  have cbN := multiply_fast c b y x hc hb
-  have bdN := multiply_fast b d x z hb hd
-  have bcSwap := multiply_equivalent BC CB d d bc cb z z bcN cbN hd hd
-    (cross_to_diagonal _ _ _ _ (multiply_commutative b c x y hb hc)) (diagonal_refl d z)
-  have middle : Γ ⊢[PRAAx] crossEquivalent (multiplyF b CD) (multiplyF c BD)
-      (multiplyData b CD x cd) (multiplyData c BD y bd) :=
-    cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (multiply_associative b c d x y z hb hc hd))
-      (cross_trans _ _ _ _ _ _ bcSwap (multiply_associative c b d y x z hc hb hd))
-  have lift := multiply_equivalent a a (multiplyF b CD) (multiplyF c BD) w w
-    (multiplyData b CD x cd) (multiplyData c BD y bd) ha ha
-    (multiply_fast b CD x cd hb cdN) (multiply_fast c BD y bd hc bdN)
-    (diagonal_refl a w) (cross_to_diagonal _ _ _ _ middle)
-  exact cross_trans _ _ _ _ _ _ (multiply_associative a b CD w x cd ha hb cdN)
-    (cross_trans _ _ _ _ _ _ lift (cross_symm _ _ _ _ (multiply_associative a c BD w y bd ha hc bdN)))
+      (multiplyData (multiplyF a c) (multiplyF b d) (multiplyData a c w y) (multiplyData b d x z)) :=
+  let CD := multiplyF c d; let BD := multiplyF b d
+  let cd := multiplyData c d y z; let bd := multiplyData b d x z
+  let cdN := multiply_fast c d y z hc hd; let bdN := multiply_fast b d x z hb hd
+  cross_trans _ _ _ _ _ _ (multiply_associative a b CD w x cd ha hb cdN)
+    (cross_trans _ _ _ _ _ _
+      (multiply_equivalent a a (multiplyF b CD) (multiplyF c BD) w w
+        (multiplyData b CD x cd) (multiplyData c BD y bd) ha ha
+        (multiply_fast b CD x cd hb cdN) (multiply_fast c BD y bd hc bdN) (diagonal_refl a w)
+        (cross_to_diagonal _ _ _ _ (cross_trans _ _ _ _ _ _
+          (cross_symm _ _ _ _ (multiply_associative b c d x y z hb hc hd))
+          (cross_trans _ _ _ _ _ _
+            (multiply_equivalent (multiplyF b c) (multiplyF c b) d d (multiplyData b c x y) (multiplyData c b y x) z z
+              (multiply_fast b c x y hb hc) (multiply_fast c b y x hc hb) hd hd
+              (cross_to_diagonal _ _ _ _ (multiply_commutative b c x y hb hc)) (diagonal_refl d z))
+            (multiply_associative c b d y x z hc hb hd)))))
+      (cross_symm _ _ _ _ (multiply_associative a c BD w y bd ha hc bdN)))
 
 theorem inverse_pairs (a b c d : PR 2) (w x y z ref : PTm n)
     (ha : Γ ⊢[PRAAx] pointCN a w) (hb : Γ ⊢[PRAAx] pointCN b x)
@@ -73,9 +65,9 @@ theorem inverse_pairs (a b c d : PR 2) (w x y z ref : PTm n)
     (hac : Γ ⊢[PRAAx] crossEquivalent (multiplyF a c) oneF (multiplyData a c w y) ref)
     (hbd : Γ ⊢[PRAAx] crossEquivalent (multiplyF b d) oneF (multiplyData b d x z) ref) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF (multiplyF a b) (multiplyF c d)) oneF
-      (multiplyData (multiplyF a b) (multiplyF c d) (multiplyData a b w x) (multiplyData c d y z)) ref := by
-  have hf := one_fast (Γ := Γ) ref
-  exact cross_trans _ _ _ _ _ _ (named_product_exchange a b c d w x y z ha hb hc hd)
+      (multiplyData (multiplyF a b) (multiplyF c d) (multiplyData a b w x) (multiplyData c d y z)) ref :=
+  let hf := one_fast (Γ := Γ) ref
+  cross_trans _ _ _ _ _ _ (named_product_exchange a b c d w x y z ha hb hc hd)
     (cross_trans _ _ _ _ _ _
       (multiply_equivalent (multiplyF a c) oneF (multiplyF b d) oneF
         (multiplyData a c w y) ref (multiplyData b d x z) ref (multiply_fast a c w y ha hc) hf
@@ -93,17 +85,13 @@ theorem constant_inverse (x y ref : PTm n) (h : Γ ⊢[PRAAx] qmul x y ≐ qone)
     Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF constantF) oneF
       (multiplyData constantF constantF x y) ref := by
   let C := (Γ.map Fm.shift).map Fm.shift
-  let x' := Syn.shift (Syn.shift x)
-  let y' := Syn.shift (Syn.shift y)
-  let r := Syn.shift (Syn.shift ref)
-  have hs : C ⊢[PRAAx] qmul x' y' ≐ qone := by
-    simpa [C,x',y',Fm.shift,Syn.shift] using h.shift.shift
-  have e : C ⊢[PRAAx] ap2 (multiplyF constantF constantF) (var 1) (multiplyData constantF constantF x' y') ≐ qone :=
-    (constant_product_sample (var 1) x' y').eqTrans
-      ((GaussianNameArithmetic.recode_congr hs).eqTrans
-        (GaussianExponentialReference.recode_fixed _ GaussianRationalSyntheticDivision.qone_canonical))
+  let x' := Syn.shift (Syn.shift x); let y' := Syn.shift (Syn.shift y); let r := Syn.shift (Syn.shift ref)
   apply GaussianNameEquivalence.transport_by_sample_eq (cross_refl oneF ref (one_fast ref))
-  · simpa [C, x', y', r, Syn.shift] using e.eqTrans (one_at (var 1) r).eqSymm
+  · simpa [C, x', y', r, Syn.shift] using ((constant_product_sample (Γ := C) (var 1) x' y').eqTrans
+      ((GaussianNameArithmetic.recode_congr (show C ⊢[PRAAx] qmul x' y' ≐ qone by
+          simpa [C,x',y',Fm.shift,Syn.shift] using h.shift.shift)).eqTrans
+        (GaussianExponentialReference.recode_fixed _ GaussianRationalSyntheticDivision.qone_canonical))).eqTrans
+      (one_at (var 1) r).eqSymm
   · exact .eqRefl _
 
 def source (z R B a d : PTm n) : Fm PTm n :=
@@ -137,32 +125,32 @@ theorem negative_exponential_regular (z R B : PTm n) (h : Γ ⊢[PRAAx] Gaussian
     (GaussianExponentialInverse.negative_input _ _ _ (exact_exponential_input z R B h))
 
 theorem negative_exponential_bound (p z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
-    Γ ⊢[PRAAx] bounded (ap2 negExpF p (negExpData z R B)) (exponentialMajorant R) one := by
-  let G := negativeF exponentF
-  let T := numericalRadius R
-  let X := negativeData (exponentData z R B)
-  have ng := GaussianExponentialInverse.negative_input _ _ _ (exact_exponential_input z R B h)
-  exact bound_congr (GaussianRadiusExponentialName.sample_at G T p X).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianPositiveExponentialMajorant.disk_bound _ T _ (GaussianRadiusExponentialName.query_bound G T X p ng))
+    Γ ⊢[PRAAx] bounded (ap2 negExpF p (negExpData z R B)) (exponentialMajorant R) one :=
+  bound_congr (GaussianRadiusExponentialName.sample_at (negativeF exponentF) (numericalRadius R) p
+      (negativeData (exponentData z R B))).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianPositiveExponentialMajorant.disk_bound _ (numericalRadius R) _
+      (GaussianRadiusExponentialName.query_bound (negativeF exponentF) (numericalRadius R)
+        (negativeData (exponentData z R B)) p
+        (GaussianExponentialInverse.negative_input _ _ _ (exact_exponential_input z R B h))))
 
 theorem inverse_regular (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] pointCN inverseF (inverseData z R B) :=
   multiply_fast _ _ _ _ (constant_regular _) (negative_exponential_regular z R B h)
 
 theorem inverse_sample_bound (p z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
-    Γ ⊢[PRAAx] bounded (ap2 inverseF p (inverseData z R B)) (lambdaDenominator R d) (lambdaNumerator R a) := by
-  let U := headInverse z R B
-  let V := negExpData z R B
+    Γ ⊢[PRAAx] bounded (ap2 inverseF p (inverseData z R B)) (lambdaDenominator R d) (lambdaNumerator R a) :=
+  let U := headInverse z R B; let V := negExpData z R B
   let t := GaussianFastValueCut.exponent (GaussianNameArithmetic.multiplyModulus constantF negExpF U V) p
-  have hs := GaussianGammaEulerHeadLower.returned_inverse_bound z B a d (two*R)
-    h.andE₁.andE₂.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂
-  have e := (GaussianNameArithmetic.multiply_at (Γ := Γ) constantF negExpF U V p).eqTrans
-    (GaussianNameArithmetic.recode_congr (GaussianRationalSyntheticDivision.qmul_congr (constant_at t U) (.eqRefl _)))
-  have den := (lambda_positive R a d h.andE₂.andE₁ h.andE₂.andE₂.andE₁).andE₁
-  exact bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
+  let den := (lambda_positive R a d h.andE₂.andE₁ h.andE₂.andE₂.andE₁).andE₁
+  bound_congr ((GaussianNameArithmetic.multiply_at constantF negExpF U V p).eqTrans
+    (GaussianNameArithmetic.recode_congr (GaussianRationalSyntheticDivision.qmul_congr (constant_at t U) (.eqRefl _)))).eqSymm
+    (.eqRefl _) (.eqRefl _)
     ((GaussianFastValueCut.recode_bound_iff _ _ _ den).iffMpr
       (bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-        (bounded_product _ _ _ _ _ _ den (le_refl _) hs (negative_exponential_bound t z R B h.andE₁))))
+        (bounded_product _ _ _ _ _ _ den (le_refl _)
+          (GaussianGammaEulerHeadLower.returned_inverse_bound z B a d (two*R)
+            h.andE₁.andE₂.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂)
+          (negative_exponential_bound t z R B h.andE₁))))
 
 theorem inverse_disk (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
     Γ ⊢[PRAAx] smallSamples inverseF (inverseData z R B) (lambdaDenominator R d) (lambdaNumerator R a) := by
@@ -173,20 +161,18 @@ theorem inverse_disk (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
 theorem exponential_pair (z R B ref : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF GaussianGammaCanonicalExponent.exponentialF negExpF) oneF
       (multiplyData GaussianGammaCanonicalExponent.exponentialF negExpF (GaussianGammaCanonicalExponent.exponentialData z R B)
-        (negExpData z R B)) ref := by
-  let T := numericalRadius R
-  let X := exponentData z R B
-  let D := GaussianRadiusExponentialName.data T X
-  let F := GaussianGammaCanonicalExponent.exponentialF
-  let V := negExpData z R B
-  have given := GaussianGammaCanonicalExponent.exponential_input z R B h
-  have exact := exact_exponential_input z R B h
-  have moved := GaussianExponentialRadiusIndependence.same_input_cross exponentF (exponentRadius z R B) T X given exact
-  have neg := negative_exponential_regular z R B h
-  have mul := multiply_equivalent F F negExpF negExpF (GaussianGammaCanonicalExponent.exponentialData z R B) D V V
-    (GaussianGammaCanonicalExponent.exponential_regular z R B h)
-    (GaussianRadiusExponentialName.name_regular _ _ _ exact) neg neg (cross_to_diagonal _ _ _ _ moved) (diagonal_refl _ _)
-  exact cross_trans _ _ _ _ _ _ mul
+        (negExpData z R B)) ref :=
+  let T := numericalRadius R; let X := exponentData z R B
+  let exact := exact_exponential_input z R B h; let neg := negative_exponential_regular z R B h
+  cross_trans _ _ _ _ _ _
+    (multiply_equivalent GaussianGammaCanonicalExponent.exponentialF GaussianGammaCanonicalExponent.exponentialF
+      negExpF negExpF (GaussianGammaCanonicalExponent.exponentialData z R B)
+      (GaussianRadiusExponentialName.data T X) (negExpData z R B) (negExpData z R B)
+      (GaussianGammaCanonicalExponent.exponential_regular z R B h)
+      (GaussianRadiusExponentialName.name_regular _ _ _ exact) neg neg
+      (cross_to_diagonal _ _ _ _ (GaussianExponentialRadiusIndependence.same_input_cross exponentF (exponentRadius z R B) T X
+        (GaussianGammaCanonicalExponent.exponential_input z R B h) exact))
+      (diagonal_refl _ _))
     (cross_trans _ _ _ _ _ _ (GaussianExponentialInverse.exponential_inverse exponentF T X exact) (ones_equivalent X ref))
 
 theorem inverse_product (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
@@ -210,37 +196,34 @@ def gammaData (z R B d : PTm n) : PTm n := GaussianNameReciprocal.nameData (gamm
 
 theorem original_gamma_inverse (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
     Γ ⊢[PRAAx] GaussianNameReciprocal.input GaussianGammaC7Name.nameF (gammaHeight z R B d) (GaussianGammaC7Name.data z R B) ⋏
-      crossEquivalent gammaF inverseF (gammaData z R B d) (inverseData z R B) := by
-  have l := lambda_positive R a d h.andE₂.andE₁ h.andE₂.andE₂.andE₁
-  exact GaussianBoundedInverseApartness.bounded_inverse_correct _ _ _ _ _ _
+      crossEquivalent gammaF inverseF (gammaData z R B d) (inverseData z R B) :=
+  let l := lambda_positive R a d h.andE₂.andE₁ h.andE₂.andE₂.andE₁
+  GaussianBoundedInverseApartness.bounded_inverse_correct _ _ _ _ _ _
     l.andE₂ l.andE₁ (GaussianGammaC7Name.name_regular z R B h.andE₁)
     (inverse_regular z R B h.andE₁) (inverse_disk z R B a d h) (inverse_product z R B a d h)
 
 theorem gamma_regular (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
-    Γ ⊢[PRAAx] pointCN gammaF (gammaData z R B d) := by
-  have hi := (original_gamma_inverse z R B a d h).andE₁
-  exact GaussianNameReciprocal.name_fast _ _ _ hi.andE₁ hi.andE₂
+    Γ ⊢[PRAAx] pointCN gammaF (gammaData z R B d) :=
+  let hi := (original_gamma_inverse z R B a d h).andE₁
+  GaussianNameReciprocal.name_fast _ _ _ hi.andE₁ hi.andE₂
 
 theorem gamma_product (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF GaussianGammaC7Name.nameF gammaF) oneF
       (multiplyData GaussianGammaC7Name.nameF gammaF (GaussianGammaC7Name.data z R B) (gammaData z R B d))
-      (GaussianGammaC7Name.data z R B) := by
-  have hi := (original_gamma_inverse z R B a d h).andE₁
-  exact GaussianNameReciprocal.product_one _ _ _ hi.andE₁ hi.andE₂
+      (GaussianGammaC7Name.data z R B) :=
+  let hi := (original_gamma_inverse z R B a d h).andE₁
+  GaussianNameReciprocal.product_one _ _ _ hi.andE₁ hi.andE₂
 
 theorem actual_gamma_observation_bound (p z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
     Γ ⊢[PRAAx] bounded (ap2 gammaF p (gammaData z R B d))
       (lambdaDenominator R d*GaussianCoefficientNameBounds.unit p+two*lambdaNumerator R a)
-      (lambdaNumerator R a*GaussianCoefficientNameBounds.unit p) := by
-  let x := ap2 gammaF p (gammaData z R B d)
-  let y := ap2 inverseF p (inverseData z R B)
-  have e := GaussianNameEquivalence.diagonal_at _ _ _ _ p
-    (cross_to_diagonal _ _ _ _ (original_gamma_inverse z R B a d h).andE₂)
-  have cx : Γ ⊢[PRAAx] GaussianRationalHorner.canonical x := GaussianNameReciprocal.name_canonical _ _ _ _
-  have den := (lambda_positive R a d h.andE₂.andE₁ h.andE₂.andE₂.andE₁).andE₁
-  exact bound_congr (GaussianRationalLinearProduct.add_sub_right y x cx) (.eqRefl _) (.eqRefl _)
-    (GaussianRationalReciprocal.bounded_sum _ _ _ _ _ _ den (GaussianCoefficientNameBounds.unit_positive p)
-      (inverse_sample_bound p z R B a d h) e)
+      (lambdaNumerator R a*GaussianCoefficientNameBounds.unit p) :=
+  bound_congr (GaussianRationalLinearProduct.add_sub_right (ap2 inverseF p (inverseData z R B))
+      (ap2 gammaF p (gammaData z R B d)) (GaussianNameReciprocal.name_canonical _ _ _ _)) (.eqRefl _) (.eqRefl _)
+    (GaussianRationalReciprocal.bounded_sum _ _ _ _ _ _
+      (lambda_positive R a d h.andE₂.andE₁ h.andE₂.andE₂.andE₁).andE₁ (GaussianCoefficientNameBounds.unit_positive p)
+      (inverse_sample_bound p z R B a d h)
+      (GaussianNameEquivalence.diagonal_at _ _ _ _ p (cross_to_diagonal _ _ _ _ (original_gamma_inverse z R B a d h).andE₂)))
 
 theorem actual_C13_lambda_positive_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (le one (var 1) ⟶ le one (var 2) ⟶
@@ -265,12 +248,9 @@ theorem original_gamma_C14_bounded_inverse_closed : ([] : List (Fm PTm 0)) ⊢[P
           (lambdaDenominator (var 1) (var 4)) (lambdaNumerator (var 1) (var 3)) ⋏
         crossEquivalent (multiplyF GaussianGammaC7Name.nameF inverseF) oneF
           (multiplyData GaussianGammaC7Name.nameF inverseF (GaussianGammaC7Name.data (var 0) (var 1) (var 2))
-            (inverseData (var 0) (var 1) (var 2))) (GaussianGammaC7Name.data (var 0) (var 1) (var 2)))) := by
-  refine closeUniv 5 (.impI ?_)
-  have h : [source (var 0 : PTm 5) (var 1) (var 2) (var 3) (var 4)] ⊢[PRAAx]
-      source (var 0) (var 1) (var 2) (var 3) (var 4) :=
-    Prf.hyp0
-  exact .andI (inverse_regular _ _ _ h.andE₁) (.andI (inverse_disk _ _ _ _ _ h) (inverse_product _ _ _ _ _ h))
+            (inverseData (var 0) (var 1) (var 2))) (GaussianGammaC7Name.data (var 0) (var 1) (var 2)))) :=
+  closeUniv 5 (.impI (.andI (inverse_regular _ _ _ Prf.hyp0.andE₁)
+    (.andI (inverse_disk _ _ _ _ _ Prf.hyp0) (inverse_product _ _ _ _ _ Prf.hyp0))))
 
 theorem original_pole_free_gamma_product_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (source (var 0) (var 1) (var 2) (var 3) (var 4) ⟶
