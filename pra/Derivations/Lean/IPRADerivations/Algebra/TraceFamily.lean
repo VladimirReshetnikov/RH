@@ -8,6 +8,8 @@ underlying lattice of twice the rank: `Tr(h(x, y))` and `Tr(ω · h(x, y))`. In 
 `Algebra/TraceForm` and `Algebra/OrderLinear` their matrices are `traceForm G` and
 `traceForm (ω · G) = traceForm G · omegaT` (`traceForm_omega`).
 
+* `trace_family_of_isometry`: a Hermitian isometry preserves both trace forms (it carries `c · G'` to
+  `c · G` for every element `c` of the order, `isometry_smul`).
 * `commute_of_two_forms`: for square matrices over a commutative ring, if `M A = T` and
   `M Ω A = T Ω` then `det M · (A Ω) = det M · (Ω A)`. (Multiply both by `adj M`.)
 * `commute_of_trace_family`: hence an integer matrix `A` that carries `traceForm G'` to `traceForm G`
@@ -82,6 +84,32 @@ theorem traceForm_omega (G : QMat k n) :
   simp only [traceForm, Mat.toZ_mul, toZ_realify, toZ_traceGramT, toZ_omegaT, QMat.toQ_smul, hω,
     blockRep_omega_smul, Matrix.reindex_apply, Matrix.submatrix_mul_equiv, Matrix.mul_assoc]
 
+/-- A Hermitian isometry from `G` to `G'` is also one from `c · G` to `c · G'`, for every element `c`
+of the order. -/
+theorem isometry_smul (c : QT n) (G G' F : QMat k n)
+    (h : Γ ⊢[PRAAx] QMat.eqFm (QMat.mul a b (QMat.mul a b (QMat.conjTranspose b F) G') F) G) :
+    Γ ⊢[PRAAx] QMat.eqFm
+      (QMat.mul a b (QMat.mul a b (QMat.conjTranspose b F) (QMat.smul a b c G')) F)
+      (QMat.smul a b c G) := by
+  refine QMat.derive a b ?_
+  have h' := QMat.toQ_of_eqFm a b h
+  simp only [QMat.toQ_conjTranspose, QMat.toQ_mul] at h'
+  simp only [QMat.toQ_conjTranspose, QMat.toQ_mul, QMat.toQ_smul, Matrix.mul_smul, Matrix.smul_mul,
+    h']
+
+/-- **A Hermitian isometry preserves both trace forms** `Tr(h)` and `Tr(ω · h)`. -/
+theorem trace_family_of_isometry (G G' F : QMat k n)
+    (h : Γ ⊢[PRAAx] QMat.eqFm (QMat.mul a b (QMat.mul a b (QMat.conjTranspose b F) G') F) G) :
+    (Γ ⊢[PRAAx] Mat.eqFm
+      (Mat.mul (Mat.mul (Mat.transpose (realify a b F)) (traceForm a b G')) (realify a b F))
+      (traceForm a b G)) ∧
+    (Γ ⊢[PRAAx] Mat.eqFm
+      (Mat.mul (Mat.mul (Mat.transpose (realify a b F)) (traceForm a b (QMat.smul a b omega G')))
+        (realify a b F))
+      (traceForm a b (QMat.smul a b omega G))) :=
+  ⟨trace_form_isometry a b G G' F h,
+    trace_form_isometry a b _ _ F (isometry_smul a b omega G G' F h)⟩
+
 /-- Cancel an integer factor of an integer matrix. -/
 theorem cancel_int_matrix {m : ℕ} {e : ZT n} {X Y : Mat m n}
     (hcan : ∀ x y : ZT n, (Γ ⊢[PRAAx] ZT.eq (e * x) (e * y)) → (Γ ⊢[PRAAx] ZT.eq x y))
@@ -140,6 +168,7 @@ theorem cm_hermitian_of_trace_family (D' : PTm n) (G G' : QMat k n) (A : Mat (k 
     (cancel_int_matrix (fun _ _ hxy => cancel_int hc hdet hxy)
       (commute_of_trace_family _ _ G G' A h₁ h₂)) h₁
 
+#print axioms trace_family_of_isometry
 #print axioms commute_of_two_forms
 #print axioms traceForm_omega
 #print axioms cm_hermitian_of_trace_family
