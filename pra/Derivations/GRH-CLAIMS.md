@@ -6645,9 +6645,14 @@ determinant argument.
   identities. The [ideal action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTransfer.lean)
   is an orthogonal projection for any unitary representation on
   the coded nonsingular words. The [resulting frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
-  satisfies the Gram identity. Construct the representation and
-  frame, and verify the original bound, error projection and
-  individual translation laws.
+  satisfies the Gram identity. The [block action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselBlockAction.lean)
+  keeps the other prime fixed. It gives the [error projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselErrorProjection.lean)
+  and [all its required coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReadProjection.lean).
+  The [amplitude comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeEquivariant.lean)
+  computes the discrepancy before projection and needs only
+  the two multiplication laws for its covariance. Supply the
+  representation, frame and selected rows, and verify the
+  original bound and both laws.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6775,8 +6780,16 @@ determinant argument.
   factorial of the conductor cutoff. [Triangular coordinate rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussUnitDensity.lean)
   give determinant one for every cutoff. The [dual coordinate test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussDualCoordinates.lean)
   splits each pivot into a coefficient index and a lattice
-  index. Verify an applicable condition for the chosen equations.
-  Construct the integral
+  index. For the [regular coefficient matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussRegularSystem.lean)
+  multiplication by the unit gives these pivots. The vector
+  `p` times the unit [realizes the target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussRegularHit.lean)
+  modulo every positive modulus. The [local density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussRegularDensity.lean)
+  still needs a weighted comparison for the primitive frequencies.
+  An [independent observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceObservedValue.lean)
+  combines the equations and their targets with the same trace
+  weights. For [coverage of the atlas](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceObservationMatrix.lean)
+  give a Gram frame for that observation and bound its numerator.
+  Identify the actual lattice equations and construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
@@ -6916,7 +6929,12 @@ determinant argument.
   quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiHorizontalIncrement.lean)
   now has a controlled error for one mode. The [radial bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiDecayLinear.lean)
   handles both signs of the step and the [quotient allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiQuotientBudget.lean)
-  retains the second-frequency weight. Establish the complex
+  retains the second-frequency weight. The [horizontal window](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiHorizontalWindow.lean)
+  sums the geometric errors with factor `8/7`. The [normalized quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedQuotient.lean)
+  uses the actual origin reciprocal. The [vertical slope](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiComplexSlope.lean)
+  is read at the same snapshot. The [radial steps](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiVerticalRadial.lean)
+  handle both signs. Retain summable weights in both directions,
+  combine with the phase increment and establish the complex
   difference quotient for the full series.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
@@ -7038,6 +7056,14 @@ determinant argument.
   each auxiliary row. Apply the left test to the adjoint change.
   For the [twist volume](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexVolume.lean)
   a product identity modulo the defining polynomial suffices.
+  For [padded stack products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexProgramChange.lean)
+  the two changes hold identically. For a [selected minor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFactorProgram.lean)
+  extended by a scalar diagonal the border factors are automatic.
+  The [trace-field calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTraceChange.lean)
+  needs the volume and paired gamma tests. The [local lattice theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexModular.lean)
+  accepts polynomial congruences for gamma and the two cofactors.
+  Exhibit the volume action and changes, and verify these tests
+  and the lattice inclusions simultaneously above each prime.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
