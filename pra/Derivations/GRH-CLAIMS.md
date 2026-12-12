@@ -4309,15 +4309,18 @@ instances would leave this quantifier open.
 
 ### The finite matrix comparison
 
-[`OrdinaryInvolutionBounded.rh_of_stack_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionStackEndpoint.lean)
-is a second entry point. Each of its two witnesses supplies a translation program, a
-reference table, a norm matrix and an iPRA derivation of the
-[finite checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStackComparison.lean)
-under the corresponding guard. The selected rank and preimage scores come from
-[pivot search on the actual translated columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadStackOrbit.lean).
-The two auxiliary gains cancel, and setting the auxiliary main height to zero maximizes
-the [price target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalOrbitTarget.lean)
-when the rank is at most the target dimension.
+[`OrdinaryInvolutionBounded.rh_of_projector_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionProjectorEndpoint.lean)
+reduces ordinary RH to two [finite comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalProjectorComparison.lean),
+one under each of the guards above. The earlier
+[`rh_of_stack_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionStackEndpoint.lean)
+accepts more general data.
+
+For each comparison, first restrict the supplied translation matrices to the product
+grid basis below. At each greedy step the program finds pivots in the selected
+columns and computes the projection onto their span. The final rank also fixes the
+multiplicity of the rounded prime contributions. Their sum pays the
+[price of the chosen ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainCeiling.lean).
+The determinant bound must hold at that ceiling.
 
 **What is proved on product grids.** With `c ≥ 1` blocks of `f` cyclic factors of
 length `z+1` and `z ≥ 1`, the primitive recursive transform takes `c·z^f` signed
@@ -4333,11 +4336,24 @@ are uniform in the grid parameters.
 | [`SpreadRamifiedTensor.expand_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedLinear.lean) | Matrix multiplication by the images of the unit inputs computes the transform. |
 | [`SpreadTensorMatrix.full_rank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTensorRank.lean) | The corresponding Gaussian rational matrix has rank `c·z^f`. |
 
-**What remains for RH.** Construct the actual source and target data and justify the
-orbit identification. Prove the required preimage, covariance and reference moment
-bounds for those translates. Supply a compatible full-rank norm matrix with the
-archimedean determinant bound, the [local lattice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean)
-and the [signed logarithmic price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainPrice.lean).
+**How the projection is measured.** For a translated block `Y`, let `P` project onto
+the old span and `Q` onto its preimage in the grid. If `R` clears the entries of
+`Y` and `D` clears those of `P`, the following calculations are internal to iPRA.
+
+| Checked statement | Consequence |
+|---|---|
+| [`SpreadStackProjector.paid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadStackProjector.lean) | The computed denominator is positive and the cleared squared norm is at most `D²` times the old rank. |
+| [`SpreadAmbientPreimage.fixed_matrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadAmbientProjectionMatrix.lean) | The projected block satisfies `P Y Q = Y Q`. |
+| [`SpreadProjectionPairing.captured`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionDifference.lean) | The real trace of `Y* P Y` dominates that of `Y* Y Q`, by summing the entrywise squares of `P Y − Y Q`. |
+| [`SpreadRealTrace.projected`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionWindow.lean) | The signed window used for selection equals `R² D` times the real trace of `Y* P Y`. |
+| [`SpreadTranslatedArray.comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedCode.lean) | A comparison of the cross Gram magnitudes with the identity block gives covariance at every history. |
+
+**What remains for RH.** Construct the source, grid and translation data at each
+query. Prove the lower bound on the captured mass, the cross Gram comparison and
+the reference moment bound for those data. Construct a compatible norm with the
+required rank, archimedean bound and [local lattice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean).
+The [entry comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossEntries.lean)
+gives sufficient conditions for the archimedean bound and nonvanishing.
 The [determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
 gives the mathematical background.
 
