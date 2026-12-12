@@ -64,7 +64,7 @@ private theorem dirichlet_later (q K K' p p' a b u v den N s : PTm n)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_mul_left_one hS mask both)
 
-private theorem log_weight_later (l l' N s : PTm n)
+theorem log_weight_later (l l' N s : PTm n)
     (hSl : Γ ⊢[PRAAx] le s l) (hl : Γ ⊢[PRAAx] le l l') :
     Γ ⊢[PRAAx] distanceBounded (logWeight l' N) (logWeight l N) two (unit s) := by
   let I := indicator N
