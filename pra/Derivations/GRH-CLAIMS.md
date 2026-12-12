@@ -5161,10 +5161,14 @@ determinant argument.
   The [split action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPermutations.lean)
   computes conjugation and right translation on these indices, with
   the identity at zero. The [level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLevel.lean)
-  uses the correlation formula and basis counts. It still needs the
-  actual projections and characters, the phase-trace identity, the
-  admissible lists and relative frames, the global product bound
-  and the comparison of correlations with the dual count.
+  uses the correlation formula and basis counts. Given the Fourier
+  formula for the conjugated input and the phase on the support,
+  [each correlation entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAffine.lean)
+  expands into a sum over dual matrices and nonzero scalars.
+  We still need the actual projections and characters, both phase
+  identities, the Fourier formula, the cancellation and counting
+  argument for the full sum, the admissible lists and relative
+  frames and the global product bound.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5178,10 +5182,12 @@ determinant argument.
   moves a given split to its chosen representative. Given
   [one isometry per owner and mark](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborRawDescent.lean),
   the program computes the oriented map, its inverse and the
-  reference map. We still need the lattice candidates and frames,
-  these isometries, the reverse label and modular chart identities,
-  the endpoint counts and a lower bound on the weighted number of
-  marked vectors.
+  reference map. The [dimension estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLabeled.lean)
+  computes the reverse labels and degrees from the local rows,
+  split prime and number of places. We still need the lattice
+  candidates and frames, the marked isometries, the modular chart
+  identities, the endpoint counts and a lower bound on the
+  weighted number of marked vectors.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5197,8 +5203,13 @@ determinant argument.
   For the cyclotomic part, the [identity trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDegree.lean)
   is `φ(P)`. The [scaled coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumZetaCoordinate.lean)
   has error at most `NA/(P·2^t)` for `N` coefficients bounded by `A`
-  at any fixed coprime phase. The identification with the original
-  power basis remains open.
+  at any fixed coprime phase. At one common precision,
+  [Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicEvaluation.lean)
+  approximates the finite sum of the corresponding phases. The
+  [multiplication estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicMultiplication.lean)
+  charges the residual of the monic relation separately. Proving
+  the required residual and identifying the original field basis
+  remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -5209,10 +5220,14 @@ determinant argument.
   supplies the selected and auxiliary columns for this comparison.
   [Both projected class coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorClass.lean)
   have bounds at the actual solver samples given labelled embeddings,
-  trace accuracy and source bounds. We must provide these inputs,
-  transfer the estimates through the rational filling matrix and
-  bound their combined cost. The inverse proving separability is
-  also required. The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
+  trace accuracy and source bounds. The [source comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorSide.lean)
+  transfers the bounds through the rational filling matrix to the
+  determinant norm. Each solver sample needs a nearby labelled
+  image. The required precision depends on the generator, source
+  and filling bounds and the strict gaps in both Gram estimates.
+  We still need these inputs, the source bounds on both sides, an
+  inverse proving separability and a bound on the combined cost.
+  The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
   computes both global certificates given a quotient with no zero
   divisors, a nonzero constant coefficient and a nonzero corrected
   element. Constructing the field and proving the actual nonvanishing,
