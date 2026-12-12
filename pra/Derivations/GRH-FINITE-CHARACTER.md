@@ -596,10 +596,51 @@ Thus the [sample tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion
 the original trace rule at each group element. All $p-1$ scalar
 indices and the corresponding trace identities are derived.
 
-## What remains for the character
+## The projection and its rank
 
-[SpreadSplit.level_of_trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalLevel.lean)
-requires the following data in addition to primality and $2s≤p-1$.
+[SpreadSplit.level_of_generators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
+takes a list of seed columns at each prime. For a seed $f$, the
+[orbit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameOrbit.lean) consists of the functions
+$i↦f(uiv)$, with both multipliers running over the group $G$.
+The [orthogonal projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameIdeal.lean) onto
+their span fixes [each seed](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameSeed.lean).
+Left and right translation permute the generating columns.
+Thus conjugation preserves the [scaled first row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameCentral.lean)
+and all diagonal entries are equal. With $R$ the rank of the span,
+the [trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameDiagonal.lean) gives
+$|G|P_{00}=R$. For $K=2b^4$ the first entry test follows from
+$K^2R≤2|G|$.
+
+### A sufficient rank estimate
+
+The [integer calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLabels.lean)
+separates the two losses in the reference
+[bad type estimate](../../grh/Lean/grh/src/New/Spanning/MainTerm/BadTypes.lean).
+Write $N$ for the matrix dimension, $B=p^N$, $D=pB$, $w=p-N$,
+and $M$ for the order parameter in the test on roots of unity.
+Suppose there are $a$ allowed labels, $c$ nonprimitive labels
+and $j$ good tuples at $s$ places. The needed one-place tests
+are $a,c≤B$ and
+
+$$
+pB≤pa+(1+M+N)B,\qquad tc+B≤tB.
+$$
+
+Here $t≥1$ measures the reciprocal of a lower bound on the
+primitive fraction. The [block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameDecay.lean)
+halves the relative weight of tuples without a primitive label
+every $t$ places. The [tuple count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameShare.lean)
+uses $a^s≤j+c^s$. If $K^2≤2^u$, $tu≤s$ and
+$K^2s(1+M+2N)≤p$, the rank test follows from
+
+$$
+R D^s+|G|j w^s≤|G|D^s.
+$$
+
+This last inequality expresses the contribution of the retained
+types. The proof needs a lower bound on the dimension they occupy.
+
+### Open inputs
 
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
@@ -607,7 +648,10 @@ requires the following data in addition to primality and $2s≤p-1$.
   for the resulting representation. Its character must vanish off
   the support and equal $Z(L(A))$ at $1+A$ for one common table
   with $Z(0)=1$ and $\sum_{u=0}^{p-1}Z(u)=0$.
-* Prove orthogonality of the projection, conjugacy invariance of its
-  scaled first row and the diagonal bound.
+* Choose seeds representing the discarded types. Prove the rank
+  bound directly or establish the polynomial counts, parameter
+  bounds and retained dimension inequality above. Identify the
+  action on the actual columns with the projection used in the
+  [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 
 The Gram, residual and second-moment estimates have separate hypotheses.
