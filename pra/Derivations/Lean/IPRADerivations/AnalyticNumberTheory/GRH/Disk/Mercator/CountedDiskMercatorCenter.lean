@@ -38,32 +38,28 @@ theorem center_kernel (u : PTm n) (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (nu
     Γ ⊢[PRAAx] kernel u qzero ≐ fraction one one := by
   let U := circleNumerator u qzero
   let V := queryNumerator u qzero
-  let E := rawDen u*rawDen (qzero : PTm n)
   let D := kernelDenominator u qzero
-  let A := kernelNumerator u qzero
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (raw_den_positive u) (raw_den_positive qzero)
-  have repV : Γ ⊢[PRAAx] GaussianRationalHorner.represents qzero V E :=
-    GaussianRationalSyntheticDivision.rescale_to _ _ _ _ _ (raw_represents qzero) (mul_comm _ _)
   have normV : Γ ⊢[PRAAx] normSq V ≐ zero :=
-    bounded_zero_norm _ _ E one hE (le_refl one) repV (GaussianMonicResidualRadius.zero_bounded zero one (le_refl one))
+    bounded_zero_norm _ _ (rawDen u * rawDen (qzero : PTm n)) one
+      (positive_product _ _ (raw_den_positive u) (raw_den_positive qzero)) (le_refl one)
+      (GaussianRationalSyntheticDivision.rescale_to _ _ _ _ _ (raw_represents qzero) (mul_comm _ _))
+      (GaussianMonicResidualRadius.zero_bounded zero one (le_refl one))
   have v := GaussianProductNorm.norm_zero_values V normV
   have den : Γ ⊢[PRAAx] D ≐ normSq U := by
     change Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub U V) ≐ normSq U
     apply deriveNat
-    simp only [normSq_eval, GaussianRootAlgebra.re_sub, GaussianRootAlgebra.im_sub, v.1, v.2,
-      _root_.sub_zero]
-  have numer : Γ ⊢[PRAAx] A ≐ normSq U :=
+    simp only [normSq_eval, GaussianRootAlgebra.re_sub, GaussianRootAlgebra.im_sub, v.1, v.2, _root_.sub_zero]
+  have numer : Γ ⊢[PRAAx] kernelNumerator u qzero ≐ normSq U :=
     (congrMonus (.eqRefl _) normV).eqTrans (monus_zero _)
   have hD : Γ ⊢[PRAAx] le one D :=
-    (CountedDiskPoissonArithmetic.rational_kernel_bounds u qzero hu (GaussianMonicResidualRadius.zero_bounded (num 12) one (le_refl one))).andE₁
+    (CountedDiskPoissonArithmetic.rational_kernel_bounds u qzero hu
+      (GaussianMonicResidualRadius.zero_bounded (num 12) one (le_refl one))).andE₁
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _
     (RationalNormalForm.normalize_well_formed _ _ hD)
     (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-    (fraction_represents A D hD) (fraction_represents one one (le_refl one)) hD (le_refl one)
-  have e := natEq (numer.eqTrans den.eqSymm)
+    (fraction_represents _ D hD) (fraction_represents one one (le_refl one)) hD (le_refl one)
   apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-  rw [e]
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat, natEq (numer.eqTrans den.eqSymm)]
   ring
 
 private theorem mercator_zero (b : PTm n) : Γ ⊢[PRAAx] value b qzero ≐ qzero := by
@@ -73,12 +69,9 @@ private theorem mercator_zero (b : PTm n) : Γ ⊢[PRAAx] value b qzero ≐ qzer
     · rw [value, value]
       refine (GaussianRationalFiniteSum.sum_succ sourceTerm (var 0) qzero).eqTrans ?_
       rw [source_term_at]
-      let i : PTm (n+1) := var 0
-      let Δ := (value i qzero ≐ qzero) :: Γ.map Fm.shift
-      have pow : Δ ⊢[PRAAx] GaussianRationalReciprocal.power qzero (succ i) ≐ qzero :=
-        (GaussianRationalReciprocal.power_succ _ _).eqTrans (qmul_zero_right _)
-      have next := (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl (GaussianFiniteLogarithmPolynomial.coefficient i)) pow).eqTrans (qmul_zero_right _)
-      exact (GaussianRationalSyntheticDivision.qadd_congr Prf.hyp0 next).eqTrans
+      exact (GaussianRationalSyntheticDivision.qadd_congr Prf.hyp0
+        ((GaussianRationalSyntheticDivision.qmul_congr (.eqRefl (GaussianFiniteLogarithmPolynomial.coefficient (var 0)))
+          ((GaussianRationalReciprocal.power_succ _ _).eqTrans (qmul_zero_right _))).eqTrans (qmul_zero_right _))).eqTrans
         (qzero_add _ (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)))
   simpa only [Fm.subst_eq, subst_value, subst_qzero, Syn.subst_var, Syn.inst_zero] using all.allE b
 
@@ -87,15 +80,12 @@ theorem factor_sum_at_center (S N b : PTm n) : Γ ⊢[PRAAx] seriesSum S N b qze
     ipra_qfind [subst_seriesSum, subst_qzero]
     · exact GaussianRationalFiniteSum.sum_zero seriesBody (seriesData S b qzero)
     · refine (GaussianRationalFiniteSum.sum_succ seriesBody (var 0) (seriesData (Syn.shift S) (Syn.shift b) qzero)).eqTrans ?_
-      let A := Syn.shift S
-      let d := Syn.shift b
-      let i : PTm (n+1) := var 0
-      let Δ := (seriesSum A i d qzero ≐ qzero) :: Γ.map Fm.shift
-      have point : Δ ⊢[PRAAx] value d (qmul (entry A i) qzero) ≐ value d qzero := by
-        ipra_congr (value (var 0) (var 1) : PTm 2) with [.eqRefl d, qmul_zero_right (entry A i)]
-      have row : Δ ⊢[PRAAx] inst2 seriesBody i (seriesData A d qzero) ≐ qzero :=
-        (series_at A d qzero i).eqTrans (point.eqTrans (mercator_zero d))
-      exact (GaussianRationalSyntheticDivision.qadd_congr Prf.hyp0 row).eqTrans
+      let A := Syn.shift S; let d := Syn.shift b
+      have point : ((seriesSum A (var 0) d qzero ≐ qzero) :: Γ.map Fm.shift) ⊢[PRAAx]
+          value d (qmul (entry A (var 0)) qzero) ≐ value d qzero := by
+        ipra_congr (value (var 0) (var 1) : PTm 2) with [.eqRefl d, qmul_zero_right (entry A (var 0))]
+      exact (GaussianRationalSyntheticDivision.qadd_congr Prf.hyp0
+        ((series_at A d qzero (var 0)).eqTrans (point.eqTrans (mercator_zero d)))).eqTrans
         (qzero_add _ (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)))
   simpa only [Fm.subst_eq, subst_seriesSum, subst_qzero, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] using all.allE N
@@ -111,11 +101,10 @@ theorem plain_row (S N b Z v i : PTm n) : Γ ⊢[PRAAx]
   let d := longData S N b Z v
   have l : Γ ⊢[PRAAx] fstT d ≐ pairT S (pairT N b) := fst_pair _ _
   have r : Γ ⊢[PRAAx] sndT d ≐ pairT Z v := snd_pair _ _
-  have z : Γ ⊢[PRAAx] entry (fstT (sndT d)) i ≐ entry Z i := entry_congr r.fstE (.eqRefl _)
   change Γ ⊢[PRAAx] fstT (seriesSum (fstT (fstT d)) (fstT (sndT (fstT d))) (sndT (sndT (fstT d)))
     (entry (fstT (sndT d)) i)) ≐ _
   ipra_congr (fstT (seriesSum (var 0) (var 1) (var 2) (var 3)) : PTm 4)
-    with [l.fstE, l.sndE.fstE, l.sndE.sndE, z]
+    with [l.fstE, l.sndE.fstE, l.sndE.sndE, entry_congr r.fstE (.eqRefl _)]
 
 def plainMean (S N b Z m : PTm n) : PTm n :=
   RationalArithmetic.multiply (fraction one m)
@@ -123,31 +112,21 @@ def plainMean (S N b Z m : PTm n) : PTm n :=
 
 theorem center_is_plain (S N b a T : PTm n) : Γ ⊢[PRAAx]
     realMean S N b (samples a T) qzero (sampleCount a) ≐ plainMean S N b (samples a T) (sampleCount a) := by
-  let X := longData S N b (samples a T) qzero
-  let m := sampleCount a
-  have rows : Γ ⊢[PRAAx] RationalFiniteSum.termwiseEq (RationalGaussianRealPart.realBody longBody) plainBody m X X := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let A := Syn.shift a
-    let P := Syn.shift T
-    let B := Syn.shift S
-    let j := Syn.shift N
-    let d := Syn.shift b
-    let Z := samples A P
-    let i : PTm (n+1) := var 0
-    let ξ := entry Z i
-    have range : Δ ⊢[PRAAx] lt i (sampleCount A) := by
-      simpa only [Δ, i, m, A, Syn.shift, subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-    have unit : Δ ⊢[PRAAx] qnormSq ξ ≐ fraction one one :=
-      (orbit_entry_unit (rotation A P) (sampleCount A) i range (rotation_unit A P)).andE₂
-    have canon := (GaussianRationalFiniteSum.sum_canonical (Γ := Δ) seriesBody j (seriesData B d ξ)).andE₂.andE₁
-    have read := (real_row (Γ := Δ) B j d Z qzero i).eqTrans
-      ((RationalAlgebra.multiply_congr (.eqRefl _) (center_kernel (circle ξ) (circle_norm ξ unit))).eqTrans
-        ((RationalSumConstants.multiply_one_right _ canon).eqTrans (plain_row B j d Z qzero i).eqSymm))
-    have eq := RationalArgmin.rationalEq_congr read.eqSymm (.eqRefl _)
-      (.eqRefl _)
-    simpa only [Δ, X, m, A, P, B, j, d, Z, i, Syn.shift, subst_longData, subst_samples, subst_qzero] using eq
-  exact RationalAlgebra.multiply_congr (.eqRefl _) (RationalFiniteSum.sum_ext _ _ _ _ _ rows)
+  refine RationalAlgebra.multiply_congr (.eqRefl _) (RationalFiniteSum.sum_ext _ _ _ _ _ (.allI (.impI ?_)))
+  let sh (z : PTm n) := Syn.shift z
+  let Δ := lt (var 0) (sh (sampleCount a)) :: Γ.map Fm.shift
+  let Z := samples (sh a) (sh T); let ξ := entry Z (var 0)
+  have range : Δ ⊢[PRAAx] lt (var 0) (sampleCount (sh a)) := by
+    simpa only [Δ, sh, Syn.shift, subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
+  have read := (real_row (Γ := Δ) (sh S) (sh N) (sh b) Z qzero (var 0)).eqTrans
+    ((RationalAlgebra.multiply_congr (.eqRefl _) (center_kernel (circle ξ)
+      (circle_norm ξ (orbit_entry_unit (rotation (sh a) (sh T)) (sampleCount (sh a)) (var 0) range
+        (rotation_unit (sh a) (sh T))).andE₂))).eqTrans
+      ((RationalSumConstants.multiply_one_right _
+        (GaussianRationalFiniteSum.sum_canonical (Γ := Δ) seriesBody (sh N) (seriesData (sh S) (sh b) ξ)).andE₂.andE₁).eqTrans
+        (plain_row (sh S) (sh N) (sh b) Z qzero (var 0)).eqSymm))
+  simpa only [Δ, sh, Z, Syn.shift, subst_longData, subst_samples, subst_qzero] using
+    RationalArgmin.rationalEq_congr read.eqSymm (.eqRefl _) (.eqRefl _)
 
 /-- The same circle as the paid scalar Poisson theorem has an
 unweighted finite factor average within the requested error of zero. -/
@@ -163,16 +142,12 @@ theorem plain_center_error (R U k r : PTm n)
     Γ ⊢[PRAAx] radius
       (plainMean S N (d+r) (samples (meanDepth d p) (meanOrbitPrecision d p)) (sampleCount (meanDepth d p)))
       (fstT qzero) one (unit k) := by
-  dsimp only
-  have dist := original_real_factor_mean R U k r qzero hR hU (GaussianMonicResidualRadius.zero_bounded (num 12) one (le_refl one))
-  refine radius_congr (center_is_plain _ _ _ _ _) (congrFst ?_) (.eqRefl _) (.eqRefl _) dist
-  let S := slopes R U
-  let N := length R+length U
-  let b := CountedDiskMercatorSum.degree N (denominator U) (k+num 4)+r
-  have atZero : Γ ⊢[PRAAx] query qzero ≐ qzero := qmul_zero_left _
-  have changePoint : Γ ⊢[PRAAx] seriesSum S N b (query qzero) ≐ seriesSum S N b qzero := by
+  intro S N K d C p
+  refine radius_congr (center_is_plain _ _ _ _ _) (congrFst (Prf.eqTrans (by
     ipra_congr (seriesSum (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl S, .eqRefl N, .eqRefl b, atZero]
-  exact changePoint.eqTrans (factor_sum_at_center S N b)
+      with [.eqRefl S, .eqRefl N, .eqRefl (d+r), qmul_zero_left _]
+      using [S, N, K, d, query]) (factor_sum_at_center S N (d+r))))
+    (.eqRefl _) (.eqRefl _)
+    (original_real_factor_mean R U k r qzero hR hU (GaussianMonicResidualRadius.zero_bounded (num 12) one (le_refl one)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorCenter

@@ -51,12 +51,10 @@ private theorem selected_twist_live (q d o : PTm n)
   ipra_rcases packet as ⟨ha, hdiv, hj, _⟩
   have ha' := Common.pos_of_one_le ha
   have hM := Common.pos_mul ha' (Common.pos_of_two_le (prime_two hp))
-  have arithmetic : Γ ⊢[PRAAx] q*d ≐ (a*d)*quo q a :=
-    (congrMul (eq_of_dvd' ha' hdiv) (.eqRefl d)).eqTrans (by ipra_ring)
-  have hj' := lt_of_lt_of_le hj (le_succ_self _)
-  have cop' := coprime_dvd_left ha' hdiv cop
-  have alive := (twist_table_live a d j ha hp hodd cop' hj').andE₁
-  exact .andI (Common.one_le_of_pos hM) (.andI (dvd_of_eq' hM arithmetic) alive)
+  exact .andI (Common.one_le_of_pos hM) (.andI
+    (dvd_of_eq' hM (show Γ ⊢[PRAAx] q*d ≐ (a*d)*quo q a from
+      (congrMul (eq_of_dvd' ha' hdiv) (.eqRefl d)).eqTrans (by ipra_ring)))
+    (twist_table_live a d j ha hp hodd (coprime_dvd_left ha' hdiv cop) (lt_of_lt_of_le hj (le_succ_self _))).andE₁)
 
 /-- The raw named value of the original retained twisted detector row
 is the selected row's raw value times its exact finite Euler correction. -/
@@ -74,22 +72,18 @@ theorem retained_euler_cross (q d o α β tpos tneg den R stride : PTm n)
       (sourceData (q*d) (entry (table q d) o) α β tpos tneg den R stride)
       (productData (a*d) (q*d) i α β tpos tneg den R stride) := by
   intro a j i
-  let M := a*d
-  let N := q*d
-  let target := entry (table q d) o
-  have hN := Common.pos_mul (Common.pos_of_one_le hq) (Common.pos_of_two_le (prime_two hp))
+  let M := a*d; let N := q*d
   ipra_rcases (selected_twist_live q d o hq hp hodd cop ho) as ⟨hM, divides, alive⟩
-  have start : Γ ⊢[PRAAx] RawCharacterStridedName.source M i α β tpos tneg den R stride :=
-    .andI hM (.andI alive parameters)
-  have same := selected_twist_index q d o hq hp hodd cop ho
   have sourceEq : Γ ⊢[PRAAx] targetData M N i α β tpos tneg den R stride ≐
-      sourceData N target α β tpos tneg den R stride := by
+      sourceData N (entry (table q d) o) α β tpos tneg den R stride := by
     unfold targetData
     ipra_congr (sourceData (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) : PTm 9)
-      with [.eqRefl N, same, .eqRefl α, .eqRefl β, .eqRefl tpos, .eqRefl tneg, .eqRefl den, .eqRefl R, .eqRefl stride]
-      using [subst_sourceData]
+      with [.eqRefl N, selected_twist_index q d o hq hp hodd cop ho, .eqRefl α, .eqRefl β, .eqRefl tpos,
+        .eqRefl tneg, .eqRefl den, .eqRefl R, .eqRefl stride] using [subst_sourceData]
   exact cross_data_congr rawF productF _ _ _ _ sourceEq (.eqRefl _)
-    (cross_agreement M N i α β tpos tneg den R stride hN divides start)
+    (cross_agreement M N i α β tpos tneg den R stride
+      (Common.pos_mul (Common.pos_of_one_le hq) (Common.pos_of_two_le (prime_two hp))) divides
+      (.andI hM (.andI alive parameters)))
 
 /-- At an original report vertex the actual twisted Taylor name agrees
 with the selected Taylor name multiplied by the correction. -/
@@ -106,22 +100,13 @@ theorem retained_taylor_euler_at_vertex (q d o J K S H i j : PTm n)
       (ChangedLevelTaylorPrimeVertex.data (q*d) (entry (table q d) o) K S H i j)
       (ChangedLevelTaylorQuotient.productData (a*d) (q*d) (entry (table a d) b) J S H i j) := by
   intro a b
-  let M := a*d
-  let N := q*d
-  let k := entry (table a d) b
-  let u := ChangedLevelExponentPacket.changedIndex M N k
-  let v := entry (table q d) o
-  let z := centeredVertex K S H i j
-  have hN := Common.one_le_of_pos (Common.pos_mul
-    (Common.pos_of_one_le hq) (Common.pos_of_two_le (prime_two hp)))
+  let M := a*d; let N := q*d; let k := entry (table a d) b
   ipra_rcases (selected_twist_live q d o hq hp hodd cop ho) as ⟨hM, divides, alive⟩
-  have e := selected_twist_index q d o hq hp hodd cop ho
-  have dataEq : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.data N u K z ≐
-      RetainedTaylorEvaluationName.data N v K z := by
-    unfold RetainedTaylorEvaluationName.data
-    exact congrPairT (congrPairT (.eqRefl _) e) (.eqRefl _)
-  exact cross_data_congr taylorF ChangedLevelTaylorQuotient.productF _ _ _ _ dataEq (.eqRefl _)
-    (ChangedLevelTaylorQuotient.quotient_at_vertex M N k J K S H i j hM hN divides alive hS hl hr hj hJ hK)
+  exact cross_data_congr taylorF ChangedLevelTaylorQuotient.productF _ _ _ _
+    (congrPairT (congrPairT (.eqRefl _) (selected_twist_index q d o hq hp hodd cop ho)) (.eqRefl _)) (.eqRefl _)
+    (ChangedLevelTaylorQuotient.quotient_at_vertex M N k J K S H i j hM
+      (Common.one_le_of_pos (Common.pos_mul (Common.pos_of_one_le hq) (Common.pos_of_two_le (prime_two hp))))
+      divides alive hS hl hr hj hJ hK)
 
 /-- The finite table in the local-net test inherits the Euler identity
 at its literal observation stage, with an explicit dyadic error. -/
@@ -141,29 +126,22 @@ theorem retained_table_euler_at_vertex (q d o J K S H i j ks r s : PTm n)
         (ChangedLevelTaylorQuotient.productData (a*d) (q*d) (entry (table a d) b) J S H i j))
       (num 3) (unit r) := by
   intro a b
-  let N := q*d
-  let v := entry (table q d) o
-  let z := centeredVertex K S H i j
+  let N := q*d; let v := entry (table q d) o; let z := centeredVertex K S H i j
   let x := ChangedLevelTaylorPrimeVertex.data N v K S H i j
   let y := ChangedLevelTaylorQuotient.productData (a*d) N (entry (table a d) b) J S H i j
-  let f := ChangedLevelTaylorQuotient.productF
-  let U := ap2 taylorF r x
-  let V := ap2 f s y
-  have hP := Common.one_le_of_pos (Common.pos_mul
-    (Common.pos_of_one_le hq) (Common.pos_of_two_le (prime_two hp)))
-  have hRow := (twist_table_live q d o hq hp hodd cop (lt_of_lt_of_le ho (le_succ_self _))).andE₁
-  have hSrc := taylor_source_at_vertex N v K S H i j hP hRow hS hl hr hj hK
-  have name := retained_taylor_euler_at_vertex q d o J K S H i j hq hp hodd cop ho hS hl hr hj hJ hK
   have hUnit := unit_positive (Γ := Γ) r
-  have close : Γ ⊢[PRAAx] distanceBounded U V two (unit r) :=
-    distance_two_errors U V _ _ _ hUnit (unit_positive s) hUnit
-      (le_refl _) (GaussianExponentialReference.unit_monotone hrs) (cross_at taylorF f x y r s name)
-  have observed := RetainedTaylorEvaluationName.later_observation r (succ ks) N v K z hSrc clock
-  have read := RetainedTaylorEvaluationName.scheduled_at (Γ := Γ) N v K (succ ks) z
-  have atTable := distance_congr read
-    (RetainedTaylorEvaluationName.sample_at r N v K z).eqSymm (.eqRefl _) (.eqRefl _) observed
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ U V _ _ _ hUnit atTable close)
+    (distance_triangle_same _ (ap2 taylorF r x) (ap2 ChangedLevelTaylorQuotient.productF s y) _ _ _ hUnit
+      (distance_congr (RetainedTaylorEvaluationName.scheduled_at (Γ := Γ) N v K (succ ks) z)
+        (RetainedTaylorEvaluationName.sample_at r N v K z).eqSymm (.eqRefl _) (.eqRefl _)
+        (RetainedTaylorEvaluationName.later_observation r (succ ks) N v K z
+          (taylor_source_at_vertex N v K S H i j
+            (Common.one_le_of_pos (Common.pos_mul (Common.pos_of_one_le hq) (Common.pos_of_two_le (prime_two hp))))
+            (twist_table_live q d o hq hp hodd cop (lt_of_lt_of_le ho (le_succ_self _))).andE₁ hS hl hr hj hK) clock))
+      (distance_two_errors _ _ _ _ _ hUnit (unit_positive s) hUnit
+        (le_refl _) (GaussianExponentialReference.unit_monotone hrs)
+        (cross_at taylorF ChangedLevelTaylorQuotient.productF x y r s
+          (retained_taylor_euler_at_vertex q d o J K S H i j hq hp hodd cop ho hS hl hr hj hJ hK))))
 
 #print axioms twist_level_ratio
 #print axioms retained_euler_cross

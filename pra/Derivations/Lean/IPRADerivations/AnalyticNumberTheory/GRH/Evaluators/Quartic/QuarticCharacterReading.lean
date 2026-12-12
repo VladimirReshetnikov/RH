@@ -45,98 +45,57 @@ private theorem prime_context (M : PTm k) (e : Fin k → Nat)
 /-- Read the precise four signed components at a product of standard residues. -/
 theorem residue_mul {m : Nat} (hp : Nat.Prime (4*m+1)) (x y : Nat) :
     residueValue m ((x * y) % (4*m+1)) = residueValue m x * residueValue m y := by
-  let M : PTm 3 := var 2
-  let P := qchP M
-  let X : PTm 3 := var 0
-  let Y : PTm 3 := var 1
+  let M : PTm 3 := var 2; let P := qchP M; let X : PTm 3 := var 0; let Y : PTm 3 := var 1
   let e : Fin 3 → Nat := ![x, y, m]
   have hv := prime_context M e hp
-  have hx : [Primes.prime P] ⊢[PRAAx] Primes.prime P := Prf.hyp0
-  have em : termValue M e = m := rfl
-  have ex : termValue X e = x := rfl
-  have ey : termValue Y e = y := rfl
-  have ep : termValue P e = 4*m+1 := eval_qchP M e
   have red : termValue (rem (X*Y) P) e = (x*y) % (4*m+1) := by
-    rw [eval_rem _ _ _ (by rw [ep]; positivity), eval_mul, ex, ey, ep]
-  have h0 := eval_eq_single e hv (qch_mul_at0 (x := X) (y := Y) hx (.eqRefl P))
-  have h1 := eval_eq_single e hv (qch_mul_at1 (x := X) (y := Y) hx (.eqRefl P))
-  have h2 := eval_eq_single e hv (qch_mul_at2 (x := X) (y := Y) hx (.eqRefl P))
-  have h3 := eval_eq_single e hv (qch_mul_at3 (x := X) (y := Y) hx (.eqRefl P))
-  simp only [eval_add, eval_mul, eval_inst2, red, em, ex, ey] at h0 h1 h2 h3
-  apply Complex.ext
-  · simp only [residueValue, coefficient, Complex.mul_re]
-    rw [h0, h2]
-    push_cast
-    ring
-  · simp only [residueValue, coefficient, Complex.mul_im]
-    rw [h1, h3]
-    push_cast
-    ring
+    rw [eval_rem _ _ _ (by rw [eval_qchP]; positivity), eval_mul, eval_qchP]; rfl
+  have h0 := eval_eq_single e hv (qch_mul_at0 (x := X) (y := Y) Prf.hyp0 (.eqRefl P))
+  have h1 := eval_eq_single e hv (qch_mul_at1 (x := X) (y := Y) Prf.hyp0 (.eqRefl P))
+  have h2 := eval_eq_single e hv (qch_mul_at2 (x := X) (y := Y) Prf.hyp0 (.eqRefl P))
+  have h3 := eval_eq_single e hv (qch_mul_at3 (x := X) (y := Y) Prf.hyp0 (.eqRefl P))
+  simp only [eval_add, eval_mul, eval_inst2, red, show termValue M e = m from rfl,
+    show termValue X e = x from rfl, show termValue Y e = y from rfl] at h0 h1 h2 h3
+  apply Complex.ext <;> simp only [residueValue, coefficient, Complex.mul_re, Complex.mul_im] <;>
+    (first | rw [h0, h2] | rw [h1, h3]) <;> push_cast <;> ring
 
 private theorem residue_one {m : Nat} (hp : Nat.Prime (4*m+1)) : residueValue m 1 = 1 := by
-  let M : PTm 1 := var 0
-  let P := qchP M
-  let e : Fin 1 → Nat := fun _ => m
+  let M : PTm 1 := var 0; let e : Fin 1 → Nat := fun _ => m
   have hv := prime_context M e hp
-  have hx : [Primes.prime P] ⊢[PRAAx] Primes.prime P := Prf.hyp0
-  have em : termValue M e = m := rfl
-  have ep : termValue P e = 4*m+1 := eval_qchP M e
-  have red : termValue (rem (succ zero) P) e = 1 := by
-    rw [eval_rem _ _ _ (by rw [ep]; positivity), eval_succ, eval_zero, ep]
+  have red : termValue (rem (succ zero) (qchP M)) e = 1 := by
+    rw [eval_rem _ _ _ (by rw [eval_qchP]; positivity), eval_succ, eval_zero, eval_qchP]
     exact Nat.mod_eq_of_lt hp.one_lt
-  have h0 := eval_eq_single e hv (quart_one0 hx (.eqRefl P))
-  have h1 := eval_eq_single e hv (quart_one1 hx (.eqRefl P))
-  have h2 := eval_eq_single e hv (quart_one2 hx (.eqRefl P))
-  have h3 := eval_eq_single e hv (quart_one3 hx (.eqRefl P))
-  simp only [eval_inst2, red, eval_succ, eval_zero, em] at h0 h1 h2 h3
-  apply Complex.ext
-  · simp only [residueValue, coefficient, Complex.one_re, h0, h2]
-    norm_num
-  · simp only [residueValue, coefficient, Complex.one_im, h1, h3]
-    norm_num
+  have h0 := eval_eq_single e hv (quart_one0 Prf.hyp0 (.eqRefl (qchP M)))
+  have h1 := eval_eq_single e hv (quart_one1 Prf.hyp0 (.eqRefl (qchP M)))
+  have h2 := eval_eq_single e hv (quart_one2 Prf.hyp0 (.eqRefl (qchP M)))
+  have h3 := eval_eq_single e hv (quart_one3 Prf.hyp0 (.eqRefl (qchP M)))
+  simp only [eval_inst2, red, eval_succ, eval_zero, show termValue M e = m from rfl] at h0 h1 h2 h3
+  apply Complex.ext <;> simp only [residueValue, coefficient, Complex.one_re, Complex.one_im] <;>
+    (first | rw [h0, h2] | rw [h1, h3]) <;> norm_num
 
 private theorem qch_unit_zero (M : PTm k) (h : Γ ⊢[PRAAx] Primes.prime (qchP M)) :
-    Γ ⊢[PRAAx] qchU M zero ≐ zero := by
-  let P := qchP M
-  have d : Γ ⊢[PRAAx] dvd P (gcd zero P) := gcd_greatest_at (dvd_zero _) (dvd_self _)
-  refine eqb_of_ne (.impI ?_)
-  have eqOne : ((gcd zero P ≐ one) :: Γ) ⊢[PRAAx] P ≐ one :=
-    DiophantineNumberTheory.Coprime.eq_one_of_dvd_one (Common.succ_pos _) (dvd_congr Prf.hyp0 d.wk)
-  exact le_lt_absurd _ h.andE₁.wk (lt_congr eqOne.eqSymm (.eqRefl _) (le_refl two))
+    Γ ⊢[PRAAx] qchU M zero ≐ zero :=
+  eqb_of_ne (.impI (le_lt_absurd _ h.andE₁.wk
+    (lt_congr (DiophantineNumberTheory.Coprime.eq_one_of_dvd_one (Common.succ_pos _)
+      (dvd_congr Prf.hyp0 (gcd_greatest_at (dvd_zero _) (dvd_self _)).wk)).eqSymm (.eqRefl _) (le_refl two))))
 
 private theorem quartic_zero (j : Fin 4) (M : PTm k) (h : Γ ⊢[PRAAx] Primes.prime (qchP M)) :
     Γ ⊢[PRAAx] inst2 (quarticClass j) zero M ≐ zero := by
   have hu := qch_unit_zero M h
-  fin_cases j
-  · change Γ ⊢[PRAAx] inst2 quartC0 zero M ≐ zero
-    rw [inst2_quartC0]
-    exact mul_eq_zero_of_left hu
-  · change Γ ⊢[PRAAx] inst2 quartC1 zero M ≐ zero
-    rw [inst2_quartC1]
-    exact mul_eq_zero_of_left hu
-  · change Γ ⊢[PRAAx] inst2 quartC2 zero M ≐ zero
-    rw [inst2_quartC2]
-    exact mul_eq_zero_of_left hu
-  · change Γ ⊢[PRAAx] inst2 quartC3 zero M ≐ zero
-    rw [inst2_quartC3]
+  fin_cases j <;> dsimp [quarticClass] <;>
+    (first | rw [inst2_quartC0] | rw [inst2_quartC1] | rw [inst2_quartC2] | rw [inst2_quartC3]) <;>
     exact mul_eq_zero_of_left hu
 
 private theorem residue_zero {m : Nat} (hp : Nat.Prime (4*m+1)) : residueValue m 0 = 0 := by
-  let M : PTm 1 := var 0
-  let P := qchP M
-  let e : Fin 1 → Nat := fun _ => m
-  have hv := prime_context M e hp
-  have hx : [Primes.prime P] ⊢[PRAAx] Primes.prime P := Prf.hyp0
-  have em : termValue M e = m := rfl
+  let M : PTm 1 := var 0; let e : Fin 1 → Nat := fun _ => m
   have hj (j : Fin 4) : coefficient (quarticClass j) 0 m = 0 := by
-    simpa only [coefficient, eval_inst2, eval_zero, em] using eval_eq_single e hv (quartic_zero j M hx)
-  have h0 : coefficient quartC0 0 m = 0 := hj 0
-  have h1 : coefficient quartC1 0 m = 0 := hj 1
-  have h2 : coefficient quartC2 0 m = 0 := hj 2
-  have h3 : coefficient quartC3 0 m = 0 := hj 3
+    simpa only [coefficient, eval_inst2, eval_zero, show termValue M e = m from rfl] using
+      eval_eq_single e (prime_context M e hp) (quartic_zero j M Prf.hyp0)
   apply Complex.ext
-  · simp [residueValue, h0, h2]
-  · simp [residueValue, h1, h3]
+  · simp only [residueValue, Complex.zero_re]
+    rw [show coefficient quartC0 0 m = 0 from hj 0, show coefficient quartC2 0 m = 0 from hj 2]; norm_num
+  · simp only [residueValue, Complex.zero_im]
+    rw [show coefficient quartC1 0 m = 0 from hj 1, show coefficient quartC3 0 m = 0 from hj 3]; norm_num
 
 /-- The Mathlib Dirichlet character with the literal values of the compiled quartic table. -/
 def character (m : Nat) (hp : Nat.Prime (4*m+1)) : DirichletCharacter ℂ (4*m+1) where
@@ -163,31 +122,23 @@ theorem character_natCast {m : Nat} (hp : Nat.Prime (4*m+1)) (x : Nat) :
 
 private theorem coefficient_mass {m : Nat} (hp : Nat.Prime (4*m+1)) (x : Nat) :
     coefficient quartC0 x m + coefficient quartC1 x m + coefficient quartC2 x m + coefficient quartC3 x m ≤ 1 := by
-  let M : PTm 2 := var 1
-  let X : PTm 2 := var 0
-  let P := qchP M
-  let e : Fin 2 → Nat := ![x, m]
-  have hv := prime_context M e hp
-  have hx : [Primes.prime P] ⊢[PRAAx] Primes.prime P := Prf.hyp0
-  have em : termValue M e = m := rfl
-  have ex : termValue X e = x := rfl
-  have bound := (holds_le _ _ e).1 (naturalTerms_sound (qch_bound_at (c := X) hx) e (by simpa))
-  simpa only [coefficient, eval_add, eval_inst2, ex, em, eval_succ, eval_zero] using bound
+  let M : PTm 2 := var 1; let X : PTm 2 := var 0; let e : Fin 2 → Nat := ![x, m]
+  simpa only [coefficient, eval_add, eval_inst2, show termValue X e = x from rfl,
+    show termValue M e = m from rfl, eval_succ, eval_zero] using
+    (holds_le _ _ e).1 (naturalTerms_sound (qch_bound_at (c := X) (Prf.hyp0 : [Primes.prime (qchP M)] ⊢[PRAAx] _)) e
+      (by simpa using prime_context M e hp))
 
 /-- Every standard value of the literal character is zero or a fourth root of unity. -/
 theorem character_values {m : Nat} (hp : Nat.Prime (4*m+1)) (x : ZMod (4*m+1)) :
     let z := character m hp x
     z = 0 ∨ z = 1 ∨ z = Complex.I ∨ z = -1 ∨ z = -Complex.I := by
-  let a := coefficient quartC0 x.val m
-  let b := coefficient quartC1 x.val m
-  let c := coefficient quartC2 x.val m
-  let d := coefficient quartC3 x.val m
+  let a := coefficient quartC0 x.val m; let b := coefficient quartC1 x.val m
+  let c := coefficient quartC2 x.val m; let d := coefficient quartC3 x.val m
   have h : a + b + c + d ≤ 1 := coefficient_mass hp x.val
   have hcases : (a=0 ∧ b=0 ∧ c=0 ∧ d=0) ∨ (a=1 ∧ b=0 ∧ c=0 ∧ d=0) ∨
       (a=0 ∧ b=1 ∧ c=0 ∧ d=0) ∨ (a=0 ∧ b=0 ∧ c=1 ∧ d=0) ∨ (a=0 ∧ b=0 ∧ c=0 ∧ d=1) := by omega
   let z : ℂ := ⟨(a : ℝ) - c, (b : ℝ) - d⟩
-  change z = 0 ∨ z = 1 ∨ z = Complex.I ∨ z = -1 ∨ z = -Complex.I
-  dsimp only [z]
+  change z = 0 ∨ z = 1 ∨ z = Complex.I ∨ z = -1 ∨ z = -Complex.I; dsimp only [z]
   rcases hcases with ⟨ha, hb, hc, hd⟩ | ⟨ha, hb, hc, hd⟩ | ⟨ha, hb, hc, hd⟩ |
     ⟨ha, hb, hc, hd⟩ | ⟨ha, hb, hc, hd⟩ <;>
     rw [ha, hb, hc, hd] <;> norm_num [Complex.ext_iff]
