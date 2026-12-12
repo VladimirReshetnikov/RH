@@ -2404,6 +2404,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJoinNamedCovo
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsNodes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsCofinal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsMovingScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionDecay
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionCount
