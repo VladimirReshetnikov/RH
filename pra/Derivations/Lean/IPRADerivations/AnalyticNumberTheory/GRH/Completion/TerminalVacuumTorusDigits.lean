@@ -27,7 +27,8 @@ theorem test_at (P w i : PTm n) :
   ipra_congr (eqb (digit (var 0) (var 1) (var 2)) zero : PTm 3)
     with [fst_pair P w,snd_pair P w,.eqRefl i] using [subst_digit]
 
-private theorem digit_at_zero (P j : PTm n) :
+/-- The identity word has the zero coordinate in every position. -/
+theorem digit_at_zero (P j : PTm n) :
     Γ ⊢[PRAAx] digit P zero j ≐ zero := by
   unfold digit
   exact (congrAp2 remF (quo_zero _) (.eqRefl _)).eqTrans (rem_zero P)
