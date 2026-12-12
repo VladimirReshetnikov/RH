@@ -73,25 +73,21 @@ private theorem prefix_succ (f : PTm 2) (N D p x i : PTm n)
   let a := qprod f i x
   let b := inst2 f i x
   let A := pw D i
-  let L := logSample p a
   let T := logSample p b
   have before := ih.impE (le_of_lt hi)
   ipra_specialize h at i as bLower with [hi] using [factorsLower, subst_inst2]
   have apos := pw_one_le hD i
   have e := product_succ (Γ := Δ) f i x
-  have lowerNext : Δ ⊢[PRAAx] lower (qprod f (succ i) x) one (pw D (succ i)) := by
-    ipra_transport (product_lower a b one A one D apos hD before.andE₁ bLower) with [e.eqSymm, (pw_succ D i).eqSymm]
-  have left : Δ ⊢[PRAAx] logSample p (qmul a b) ≐ logSample p (qprod f (succ i) x) := by
-    ipra_congr! with [e.eqSymm]
-  have localBound := distance_congr left (.eqRefl _) (.eqRefl _) (.eqRefl _)
+  have localBound := distance_congr
+    (show Δ ⊢[PRAAx] logSample p (qmul a b) ≐ logSample p (qprod f (succ i) x) by ipra_congr! with [e.eqSymm])
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (CountedDiskSquaredNormLogProduct.log_product_sample p a b A D apos hD before.andE₁ bLower)
-  have old := GaussianNameArithmetic.sum_distance L (logSum f i p x) T T
+  have old := GaussianNameArithmetic.sum_distance (logSample p a) (logSum f i p x) T T
     (num 25+num 5*i) zero (unit p) (unit_positive _) before.andE₂
     (MetricTactics.distance_refl (unit_positive (Γ := Δ) p))
   have read : Δ ⊢[PRAAx] qadd (logSum f i p x) T ≐ logSum f (succ i) p x := by
-    unfold logSum
-    ipra_rw [GaussianRationalFiniteSum.sum_succ (logBody f) i (pairT p x), log_at f i p x]
-  refine .andI lowerNext ?_
+    unfold logSum; ipra_rw [GaussianRationalFiniteSum.sum_succ (logBody f) i (pairT p x), log_at f i p x]
+  refine .andI (by ipra_transport (product_lower a b one A one D apos hD before.andE₁ bLower) with [e.eqSymm, (pw_succ D i).eqSymm]) ?_
   ipra_metric_chain [localBound, old] with [unit_positive (Γ := Δ) p, read]
 
 /-- The logarithm and factor observations use the same clock. The
@@ -102,7 +98,7 @@ theorem fold_log (f : PTm 2) (N D p x : PTm n) (hD : Γ ⊢[PRAAx] le one D)
       distanceBounded (logSample p (qprod f N x)) (logSum f N p x) (num 25+num 5*N) (unit p) := by
   suffices h0 : Γ ⊢[PRAAx] prefixLaw f N D p x N from h0.impE (le_refl _)
   ipra_qfind_at N with (prefixLaw f (Syn.shift N) (Syn.shift D) (Syn.shift p) (Syn.shift x) (var 0))
-    (by exact ⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_prefixLaw]
+    (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_prefixLaw]
   · exact prefix_zero f N D p x
   · exact prefix_succ f _ _ _ _ _ (Order.shift_one_le hD).wk
       (by simpa only [Fm.shift, Syn.shift, subst_factorsLower] using h.shift.wk) Prf.hyp0

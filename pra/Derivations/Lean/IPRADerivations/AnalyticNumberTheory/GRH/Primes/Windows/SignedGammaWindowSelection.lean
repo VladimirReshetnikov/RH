@@ -36,18 +36,15 @@ theorem strict_row_of_sum_lt (p m : PTm 2) (N x : PTm n)
   have hit : Γ ⊢[PRAAx] lt j N := by
     ipra_rcases lt_or_eq_of_le (Prf.andE₁ spec) as hlt | miss with [gap]
     · exact hlt
-    · have rev := sum_le_params (Γ := (j ≐ N) :: Γ) m p x x N (by
+    · exact lt_irrefl _ _ (lt_of_lt_of_le gap (sum_le_params (Γ := (j ≐ N) :: Γ) m p x x N (by
         ipra_enter [hi] with [miss] using [j, index, Search.mu, subst_ap2]
         ipra_rcases lt_or_le (inst2 p (var 0) (Syn.shift x)) (inst2 m (var 0) (Syn.shift x)) as hlt | hle
           with [hi, miss]
         · have nohit := Search.search_minimal (lt_congr (.eqRefl _) miss.eqSymm hi)
           rw [test_at] at nohit
           exact .botE _ (.impE nohit hlt)
-        · exact hle)
-      exact lt_irrefl _ _ (lt_of_lt_of_le gap rev)
-  refine .andI hit ?_
-  have atHit := Prf.impE (Prf.andE₁ (Prf.andE₂ spec)) hit
-  rwa [test_at] at atHit
+        · exact hle)))
+  exact .andI hit (test_at p m j x ▸ Prf.impE spec.andE₂.andE₁ hit)
 
 /-- The indicator for the central interval `[1, 2]` on a grid of denominator `S`. -/
 def centralBit (i S : PTm n) : PTm n :=
@@ -57,23 +54,15 @@ theorem centralBit_one {i S : PTm n} (lo : Γ ⊢[PRAAx] le S i)
     (hi : Γ ⊢[PRAAx] le i (two*S)) : Γ ⊢[PRAAx] centralBit i S ≐ one :=
   (congrMul (eqb_of_eq lo) (eqb_of_eq hi)).eqTrans (one_mul _)
 
-private theorem centralBit_le_one (i S : PTm n) : Γ ⊢[PRAAx] le (centralBit i S) one := by
-  have small {a b : PTm n} : Γ ⊢[PRAAx] le (eqb a b) one := by
-    ipra_rcases eq_or_ne a b as h | h
-    · ipra_rw [eqb_of_eq h]
-      exact le_refl one
-    · ipra_rw [eqb_of_ne h]
-      exact zero_le one
-  exact le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul small small)
+private theorem centralBit_le_one (i S : PTm n) : Γ ⊢[PRAAx] le (centralBit i S) one :=
+  le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul (Common.eqb_le_one _ _) (Common.eqb_le_one _ _))
 
 private theorem centralBit_zero {i S : PTm n}
     (outside : Γ ⊢[PRAAx] lt i S ⋎ lt (two*S) i) : Γ ⊢[PRAAx] centralBit i S ≐ zero := by
   dsimp only [centralBit]
   ipra_rcases outside as hlo | hhi
-  · have h : (lt i S :: Γ) ⊢[PRAAx] neg (le S i) := .impI (lt_irrefl _ _ (lt_of_lt_of_le hlo.wk Prf.hyp0))
-    ipra_rw [eqb_of_ne h, zero_mul]
-  · have h : (lt (two*S) i :: Γ) ⊢[PRAAx] neg (le i (two*S)) := .impI (lt_irrefl _ _ (lt_of_lt_of_le hhi.wk Prf.hyp0))
-    ipra_rw [eqb_of_ne h, mul_zero]
+  · ipra_rw [eqb_of_ne (.impI (lt_irrefl _ _ (lt_of_lt_of_le hlo.wk Prf.hyp0))), zero_mul]
+  · ipra_rw [eqb_of_ne (.impI (lt_irrefl _ _ (lt_of_lt_of_le hhi.wk Prf.hyp0))), mul_zero]
 
 open SignedGammaWindow (kernelWeight tailWeight signed_tail_row)
 
@@ -105,15 +94,11 @@ theorem favorable_cutoff_of_row (a i S k w C E U c fpos fneg gpos gneg : PTm n)
   change Γ ⊢[PRAAx] lt paid target at gap
   have ha₁ : Γ ⊢[PRAAx] le one a := le_trans (le_succ_self one) ha
   have impossible : Γ ⊢[PRAAx]
-      (le (a*i) S ⋎ le (a*S) i) ⟶ (centralBit i S ≐ zero) ⟶ Fm.bot := by
-    refine .impI (.impI ?_)
-    have tail := signed_tail_row (Γ := (centralBit i S ≐ zero) :: (le (a*i) S ⋎ le (a*S) i) :: Γ) a i S k w C U c fpos fneg gpos gneg
-      ha₁.wk.wk Prf.hyp1 hf.wk.wk hg.wk.wk
-    have bare : ((centralBit i S ≐ zero) :: (le (a*i) S ⋎ le (a*S) i) :: Γ) ⊢[PRAAx]
-        target ≐ M*K := by
-      unfold target targetRow M K
-      ipra_lc 𝔞 E * 𝔞 (pw a k*kernelWeight i S k w) * natEq Prf.hyp0
-    exact lt_irrefl _ _ (lt_of_lt_of_le gap.wk.wk (le_congr bare.eqSymm (.eqRefl _) tail))
+      (le (a*i) S ⋎ le (a*S) i) ⟶ (centralBit i S ≐ zero) ⟶ Fm.bot :=
+    .impI (.impI (lt_irrefl _ _ (lt_of_lt_of_le gap.wk.wk (le_congr
+      (show ((centralBit i S ≐ zero) :: (le (a*i) S ⋎ le (a*S) i) :: Γ) ⊢[PRAAx] target ≐ M*K by
+        unfold target targetRow M K; ipra_lc 𝔞 E * 𝔞 (pw a k*kernelWeight i S k w) * natEq Prf.hyp0).eqSymm
+      (.eqRefl _) (signed_tail_row a i S k w C U c fpos fneg gpos gneg ha₁.wk.wk Prf.hyp1 hf.wk.wk hg.wk.wk)))))
   have lo : Γ ⊢[PRAAx] le S (a*i) := by
     ipra_rcases lt_or_le (a*i) S as hlt | hle with [ha₁, impossible]
     · exact .botE _ (.impE (.impE impossible (.orI₁ (le_of_lt hlt)))
@@ -130,12 +115,10 @@ theorem favorable_cutoff_of_row (a i S k w C E U c fpos fneg gpos gneg : PTm n)
   · ipra_rw [pw_succ a (num 3)]
     exact le_congr (.eqRefl _) (mul_assoc _ _ _).eqSymm (mul_le_mul_left (pw a (num 3)) hi)
   · ipra_rcases lt_or_le (M+E) P as hlt | hle with [gap]
-    · have extra := mul_le_mul_left E (centralBit_le_one (Γ := lt (M+E) P :: Γ) i S)
-      have tol : (lt (M+E) P :: Γ) ⊢[PRAAx] le target (P*K) :=
-        mul_le_mul_right K (by
-          dsimp only [target, targetRow, M, P, K] at hlt ⊢
-          ipra_le! with [extra, le_of_lt hlt])
-      exact lt_irrefl _ _ (lt_of_lt_of_le gap (le_trans tol (le_add_right (P*K) charge)))
+    · exact lt_irrefl _ _ (lt_of_lt_of_le gap (le_trans (mul_le_mul_right K (by
+        dsimp only [target, targetRow, M, P, K] at hlt ⊢
+        ipra_le! with [mul_le_mul_left E (centralBit_le_one (Γ := lt (M+E) P :: Γ) i S), le_of_lt hlt]))
+        (le_add_right (P*K) charge)))
     · exact hle
 
 /-- A rational grid and two signed sample tables at a common denominator.
@@ -211,21 +194,17 @@ theorem favorable_cutoff_of_moment_gap (grid : Grid) (N x : PTm n)
   intro j a S U c W
   have witness := strict_row_of_sum_lt grid.paidColumn grid.targetColumn N x gap
   have hj : Γ ⊢[PRAAx] lt j N := .andE₁ witness
-  have atJ := growth.allE j
-  simp only [Fm.subst_imp, subst_lt, subst_growthAt, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at atJ
-  have est := Prf.impE atJ hj
+  have est : Γ ⊢[PRAAx] grid.growthAt j x := by ipra_elim growth at j with [hj] using [subst_growthAt]
   have hrow := Prf.andE₂ witness
   change Γ ⊢[PRAAx] lt (inst2 grid.paidColumn j x) (inst2 grid.targetColumn j x) at hrow
   simp only [Grid.paidColumn, Grid.targetColumn, paidRow, targetRow, centralBit,
     kernelWeight, tailWeight, inst2, subst_scalarAt, PTm.subst_add, PTm.subst_mul, PTm.subst_monus,
     subst_ap2, subst_eqb, PTm.subst_num, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hrow
-  refine .andI hj (.andI hS ?_)
-  exact favorable_cutoff_of_row a j S (scalarAt grid.order x)
+  exact .andI hj (.andI hS (favorable_cutoff_of_row a j S (scalarAt grid.order x)
     (inst2 grid.weight j x) (scalarAt grid.growth x) (scalarAt grid.tolerance x) U c
     (inst2 grid.fpos j x) (inst2 grid.fneg j x) (inst2 grid.gpos j x) (inst2 grid.gneg j x)
-    ha (.andE₁ est) (.andE₂ est) hrow
+    ha (.andE₁ est) (.andE₂ est) hrow))
 
 end Grid
 

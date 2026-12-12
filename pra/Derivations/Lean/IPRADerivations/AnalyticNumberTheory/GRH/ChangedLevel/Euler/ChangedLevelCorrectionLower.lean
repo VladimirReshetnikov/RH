@@ -64,11 +64,10 @@ private theorem mask_row_late (s q m j a b u v den p : PTm n)
   ipra_rcases (mask_cases (q*m) p) as off | on with [hq, hm, hj, hp, late]
   · ipra_rw [factor_at, factor_inactive _ _ _ off]
   · have ppos := Common.pos_of_two_le (active_prime (q*m) p on)
-    have nonunit : (inst2 eB p (q*m) ≐ one) :: Γ ⊢[PRAAx] neg (gcd p q ≐ one) := .impI
-      (le_lt_absurd _ (dvd_le' ppos.wk (gauss ppos.wk Prf.hyp0 (mask_divides _ p on).wk)
-        (Common.pos_of_one_le hm.wk)) late.wk)
     ipra_rw [factor_at, factor_active _ _ _ on, table_factor_at s q m j a b u v den p hp]
-    exact named_factor_one_of_nonunit s q j p a b u v den hq hj nonunit
+    exact named_factor_one_of_nonunit s q j p a b u v den hq hj
+      (.impI (le_lt_absurd _ (dvd_le' ppos.wk (gauss ppos.wk Prf.hyp0 (mask_divides _ p on).wk)
+        (Common.pos_of_one_le hm.wk)) late.wk))
 
 private theorem first_row_one (Q Z : PTm n) :
     Γ ⊢[PRAAx] qprod correctionRows one (pairT Q Z) ≐ qone := by
@@ -100,45 +99,33 @@ theorem named_correction_lower (r q m j a b u v den : PTm n)
     ipra_enter [hi] with [hq, hj, hs, hb, hσ, hd, cut] using [Q, PTm.subst_mul, subst_count]
     ipra_scope i sh _ shifting [q, m, j, s, a, b, u, v, den]
     let Δ := lt i m' :: Γ.map Fm.shift
-    have within : Δ ⊢[PRAAx] lt (one+i) (succ (q'*m')) :=
-      Order.lt_succ_of_le (le_trans (le_congr ((succ_eq_add_one i).eqTrans (add_comm i one)) (.eqRefl _) hi) cut)
-    have row := mask_row_lower s' q' m' j' a' b' u' v' den' (one+i) hq hj hs hb hσ hd within
-    have read := offset_at (Γ := Δ) t one i (pairT (q'*m') (table s' q' m' j' a' b' u' v' den'))
     simpa only [Δ,x,Q,Z,t,i,q',m',j',s',a',b',u',v',den',one,Fm.shift,Syn.shift,sh,subst_pairT,
       PTm.subst_mul,subst_table,PTm.subst_num,PTm.subst_succ,PTm.subst_zero] using
-      lower_congr read.eqSymm (.eqRefl _) (.eqRefl _) row
-  have headBound := uniform_product_lower (offB t) m (pairT one x) (num 4) (by ipra_le!) boundedPrefix
+      lower_congr (offset_at (Γ := Δ) t one i (pairT (q'*m') (table s' q' m' j' a' b' u' v' den'))).eqSymm (.eqRefl _) (.eqRefl _)
+        (mask_row_lower s' q' m' j' a' b' u' v' den' (one+i) hq hj hs hb hσ hd
+          (Order.lt_succ_of_le (le_trans (le_congr ((succ_eq_add_one i).eqTrans (add_comm i one)) (.eqRefl _) hi) cut)))
   have samePrefix : Γ ⊢[PRAAx] qprod t (succ m) x ≐ qprod (offB t) m (pairT one x) := by
-    have step : Γ ⊢[PRAAx] succ m ≐ one+m := by ipra_ring
-    ipra_rw [product_index_congr t step (.eqRefl x), product_split, first_row_one,
+    ipra_rw [product_index_congr t (show Γ ⊢[PRAAx] succ m ≐ one+m by ipra_ring) (.eqRefl x), product_split, first_row_one,
       GaussianRationalPowerAlgebra.qmul_commutative qone _,
       GaussianReciprocalHorner.qmul_one_right _ (product_canonical _ _ _)]
   have ending : Γ ⊢[PRAAx] qprod (offB t) A (pairT (succ m) x) ≐ qone := by
     refine (product_congr_bounded (offB t) (qone : PTm 2) A (pairT (succ m) x) zero ?_).eqTrans
       (GaussianRationalProductAlgebra.constant_one_product A zero)
-    ipra_enter [hi] with [hq, hm, hj, cut] using [Q, PTm.subst_mul, subst_count]
+    ipra_enter [hi] with [hq, hm, hj, cut] using [A, Q, PTm.subst_monus, PTm.subst_mul, subst_count]
     ipra_scope i sh _ shifting [q, m, j, s, a, b, u, v, den]
-    let Δ := lt i (Syn.shift A) :: Γ.map Fm.shift
-    have pLate : Δ ⊢[PRAAx] lt m' (succ m'+i) := le_add_right _ _
-    have inRange : Δ ⊢[PRAAx] lt (succ m'+i) (succ (q'*m')) := by
-      have top := (congrSucc (eq_add_of_le cut)).eqTrans (succ_add m' (monus (q'*m') m')).eqSymm
-      have small : Δ ⊢[PRAAx] lt i (monus (q'*m') m') := by
-        simpa only [Δ,A,Q,i,q',m',sh,Syn.shift,PTm.subst_monus,PTm.subst_mul] using hi
-      exact le_congr (add_succ (succ m') i) top.eqSymm (add_le_add_left (succ m') small)
-    have read := offset_at (Γ := Δ) t (succ m') i (pairT (q'*m') (table s' q' m' j' a' b' u' v' den'))
-    have row := mask_row_late s' q' m' j' a' b' u' v' den' (succ m'+i) hq hm hj inRange pLate
+    let Δ := lt i (monus (q'*m') m') :: Γ.map Fm.shift
     rw [show inst2 (qone : PTm 2) (var 0 : PTm (n+1)) zero = qone by simp [inst2]]
     simpa only [Δ,A,x,Q,Z,t,i,q',m',j',s',a',b',u',v',den',one,Fm.shift,Syn.shift,sh,subst_pairT,
       PTm.subst_mul,subst_table,PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,subst_inst2,subst_qone] using
-      read.eqTrans row
-  have range : Γ ⊢[PRAAx] succ Q ≐ succ m+A := by ipra_lc natEq (eq_add_of_le cut)
-  have four : Γ ⊢[PRAAx] num 4 ≐ pw two two := (pw_numeral 2 2).eqSymm
+      (offset_at (Γ := Δ) t (succ m') i (pairT (q'*m') (table s' q' m' j' a' b' u' v' den'))).eqTrans
+        (mask_row_late s' q' m' j' a' b' u' v' den' (succ m'+i) hq hm hj
+          (le_congr (add_succ (succ m') i) ((congrSucc (eq_add_of_le cut)).eqTrans (succ_add m' (monus (q'*m') m')).eqSymm).eqSymm
+            (add_le_add_left (succ m') hi)) (le_add_right _ _))
   have power : Γ ⊢[PRAAx] pw (num 4) m ≐ unit (two*m) := by
-    unfold unit
-    ipra_rw [four, pw_pow two two m]
-  ipra_rw [name_at, product_index_congr t range (.eqRefl x), product_split, ending,
-    GaussianReciprocalHorner.qmul_one_right _ (product_canonical _ _ _), samePrefix, ← power]
-  exact headBound
+    unfold unit; ipra_rw [(show Γ ⊢[PRAAx] num 4 ≐ pw two two from (pw_numeral 2 2).eqSymm), pw_pow two two m]
+  ipra_rw [name_at, product_index_congr t (by ipra_lc natEq (eq_add_of_le cut) : Γ ⊢[PRAAx] succ Q ≐ succ m+A) (.eqRefl x),
+    product_split, ending, GaussianReciprocalHorner.qmul_one_right _ (product_canonical _ _ _), samePrefix, ← power]
+  exact uniform_product_lower (offB t) m (pairT one x) (num 4) (by ipra_le!) boundedPrefix
 
 #print axioms named_correction_lower
 
