@@ -4531,6 +4531,32 @@ instances would leave this quantifier open.
 
 ### The finite matrix comparison
 
+[**`OrdinaryInvolutionBounded.rh_of_columns`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionColumnEndpoint.lean)
+combines the two level estimates with local checks on the selected columns.
+At each of `N` and `2N` supply a `ColumnWitness` with the primitive recursive
+programs and a guarded proof of [`TerminalColumnComparison.checks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalColumnComparison.lean).
+**Both witnesses remain open.** There are three main tasks for this route.
+
+1. Construct the translation matrices, the two level projections and the
+   retained rows. Prove [the two-level tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+   on this data. The scale and total allowance for discarded energy are computed.
+2. Construct the polynomial pair at the rank obtained by greedy selection.
+   Prove the two inverse tests and the strict remainder bounds at infinity
+   described below. [The joint estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossColumns.lean)
+   uses this same rank and determinant at every prime.
+3. For the [finite-prime checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedSource.lean),
+   only primes dividing an input coefficient denominator or requiring a
+   negative cap need separate work. One option is to make the first `r`
+   columns of each table integral at `p` by a shift `p^u`, with the remaining
+   columns already integral. The [cost at power S](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedPrice.lean)
+   is `S·2r·u`. A [local change of columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedChange.lean)
+   may add an index cost. The [global clearing test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedClearing.lean)
+   removes that extra cost when the global factor is divisible by the local one
+   in the monic quotient with integral quotient at `p`. The ordinary and
+   [amplified power-basis tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalIndex.lean) are also available.
+
+**Other sufficient criteria.**
+
 [**`OrdinaryInvolutionBounded.rh_of_paired_comparisons`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPairedEndpoint.lean)
 takes two `PairedWitness` values, at `N` and `2N`. Each contains primitive recursive programs
 and a proof of [`TerminalPairedComparison.checks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPairedComparison.lean) under
@@ -4561,7 +4587,7 @@ sufficient tests.
   [`p^e G^S mod F`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalRemainder.lean) at the chosen power `S`.
   Primes at which this basis fails may require the more general lattice argument.
 
-Neither of the two coefficient witnesses has been constructed.
+The coefficient witnesses also remain open.
 
 The main construction problem is simultaneous. The selected rank fixes the column split
 and the multiplicity of the prime gains. The same determinant must satisfy both the
@@ -4614,11 +4640,32 @@ item by the two separate losses. For each factor give a Hermitian approximation
 to the discarded Gram matrix, bound its trace and control the squared norm of
 the normalized difference.
 
+[The calibrated estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTwoLevelEstimate.lean)
+sets `H = A = 8 b²` at `b ≥ 6`. The public guards imply this lower bound.
+Each prime contributes at most `64 d` for the principal trace and `64 d`
+for its residual. The combined loss parameter is `w = 256`, leaving
+`2h = A − 256` for the full Gram error. In the [single-level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingleLevel.lean)
+the scaled projection coefficients have energy `(2 b⁴)²` times the
+identity entry. Prove this is at most two and that the averaged character
+has squared norm at most two. [Conjugation averaging](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassAverage.lean)
+and [the Hermitian matrix calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassModel.lean)
+then pay the principal trace. The normalized residual bound remains a separate test.
+
+For the last estimate, [the maximal-fixer reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadFixerReduction.lean)
+uses integer weights computed from the actual translates. The
+[leading-minor estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLeadingMinor.lean)
+bounds the weight of the complement of the open locus under finite orbit,
+count and stabilizer hypotheses. Those geometric hypotheses and the terminal
+or open-locus bound at the maximizing fixer still need concrete proofs.
+
 **Reading the prime contributions.** For the original arithmetic source,
 [the class-one balance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassNumerator.lean) uses the near and far
 smoothed prime sums, and [the full-unit calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionKernel.lean)
-evaluates the other local weight. The combined numerical bound must still fit the
-chosen determinant and local data. The
+evaluates the other local weight. [The signed estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarSigned.lean)
+reads the comparison against the full gain. The [mesh bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarMeshBudget.lean)
+allows one third of a scalar loss unit for the change in precision under
+its numerical hypotheses. The combined bound must still fit the chosen
+determinant and local data. The
 [determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
 gives the mathematical background.
 
