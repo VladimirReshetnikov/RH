@@ -44,7 +44,7 @@ theorem mul_phase (J a c V j : PTm n) :
       natScale_as_product J V, natScale_as_product J (qmul c V)]
   · ipra_gauss_eq with [spike_miss a (natScale J V) j miss, spike_miss a (natScale J (qmul c V)) j miss]
 
-private theorem shift_res (d J b : PTm n) :
+theorem shift_res (d J b : PTm n) :
     Syn.shift (res d J b) = res (Syn.shift d) (Syn.shift J) (Syn.shift b) := by
   simp only [Syn.shift,res,PowerResidue.inv,PowerResidue.bC,PowerResidue.bS,PowerResidue.bT,
     rem,subst_ap2,PTm.subst_add,PTm.subst_mul,PTm.subst_monus,PTm.subst_pred,subst_eqb,
