@@ -44,7 +44,7 @@ def degree (k m K κ d : PTm n) := d+order one (succ k) (digits k m K κ)
 def mesh (k m K κ : PTm n) := reserve k m+digits k m K κ
 def kernel (k m K κ : PTm n) := barrier k m+RHContourMellinPayment.cost one (succ k) (digits k m K κ)
 
-ipra_subst weight [constant,size,positivePart,numeratorOf,baseBound]
+ipra_subst weight [constant,RHContourRowBound.amount,size,positivePart,numeratorOf,baseBound]
 ipra_subst digits
 ipra_subst degree
 ipra_subst mesh

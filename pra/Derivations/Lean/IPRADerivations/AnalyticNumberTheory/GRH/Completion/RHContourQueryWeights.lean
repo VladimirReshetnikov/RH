@@ -23,7 +23,7 @@ open RHContourMellinSlacks (slacks weights_of_slacks)
 open RHContourMellinWindow (data)
 open RHContourQuery (base fixed lift lifted)
 open RHContourRealShares (shares rows comparisons natural_factor)
-open RHContourRowBound (constant all_rows)
+open RHContourRowBound (constant all_rows_of_bounds amount big)
 open RHContourShortCosts (weight)
 open RHContourShortCutoff (bits)
 open RHContourShortGrid (cutoff grid read)
@@ -33,13 +33,19 @@ open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def radius (K κ l : PTm n) := constant K κ*pw (unit l) one
+def allowance (U H l : PTm n) := amount U H*pw (unit l) one
 
-theorem fits (K κ l C : PTm n) (hc : Γ ⊢[PRAAx] le (constant K κ) C) :
-    Γ ⊢[PRAAx] le (radius K κ l) (weight C l) := by
+def radius (K κ l : PTm n) := allowance (RHContourRowBound.size K) (RHContourRowBound.size κ) l
+
+theorem fits_of_bounds (U H l C : PTm n) (hc : Γ ⊢[PRAAx] le (amount U H) C) :
+    Γ ⊢[PRAAx] le (allowance U H l) (weight C l) := by
   apply Common.mul_le_mul hc
   exact le_congr ((Common.mul_one_right _).eqTrans (Common.pw_one _).eqSymm) (.eqRefl _)
     (mul_le_mul_left (unit l) (unit_positive l))
+
+theorem fits (K κ l C : PTm n) (hc : Γ ⊢[PRAAx] le (constant K κ) C) :
+    Γ ⊢[PRAAx] le (radius K κ l) (weight C l) :=
+  fits_of_bounds _ _ l C hc
 
 private theorem source (q d b r e : PTm 1) (x T : PTm n) :
     let g := grid q d b r e
@@ -58,11 +64,13 @@ private theorem source (q d b r e : PTm 1) (x T : PTm n) :
 
 variable (q d b r e : PTm 1)
 
-theorem signed (x p C E K κ f : PTm n) (hE : Γ ⊢[PRAAx] le one E)
+theorem signed_of_bounds (x p C E K κ f U H : PTm n)
+    (hU : Γ ⊢[PRAAx] bounded K U one) (hH : Γ ⊢[PRAAx] bounded κ H one)
+    (hE : Γ ⊢[PRAAx] le one E)
     (hf : Γ ⊢[PRAAx] bounded (reciprocal f) one one) :
     let g := fixed q d b r e
     let l := bits (scalarAt q x) (scalarAt b x) (scalarAt r x)
-    Γ ⊢[PRAAx] rows g (panels g (pw (unit l) one) (base x)) (base x) p C E K κ f (radius K κ l) := by
+    Γ ⊢[PRAAx] rows g (panels g (pw (unit l) one) (base x)) (base x) p C E K κ f (allowance U H l) := by
   intro g l
   have cut : g.source.cutoff = lift (cutoff q b r) := by
     simp [g,fixed,grid,RHContourShortGrid.source,lift,scalarAt]
@@ -73,8 +81,33 @@ theorem signed (x p C E K κ f : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     exact t
   have check := source (lift q) (lift d) (lift b) (lift r) (lift e) (base x) _ ht
   ipra_rcases check as ⟨hm,height,offset⟩
-  exact all_rows g _ _ _ _ _ _ _ _ (le_congr (.eqRefl _) (Common.pw_one _).eqSymm (unit_positive _))
+  exact all_rows_of_bounds g _ _ _ _ _ _ _ _ U H hU hH
+    (le_congr (.eqRefl _) (Common.pw_one _).eqSymm (unit_positive _))
     hE hf hm height offset
+
+theorem certified_of_bounds (x p C E K κ j U H : PTm n)
+    (hU : Γ ⊢[PRAAx] bounded K U one) (hH : Γ ⊢[PRAAx] bounded κ H one)
+    (hE : Γ ⊢[PRAAx] le one E)
+    (hK : Γ ⊢[PRAAx] axis K) (hκ : Γ ⊢[PRAAx] axis κ) :
+    let g := fixed q d b r e
+    let l := bits (scalarAt q x) (scalarAt b x) (scalarAt r x)
+    let N := panels g (pw (unit l) one) (base x)
+    let f := naturalPoint (succ j)
+    let y := data (base x) p C E K κ f
+    let W := allowance U H l
+    Γ ⊢[PRAAx] slacks g (shares g) N (base x) p C E K κ f W y ⋏
+      weights g (shares g) N (base x) p C E K κ f W y := by
+  intro g l N f y W
+  have h := comparisons g N (base x) p C E K κ f W hK hκ (natural_factor j)
+    (signed_of_bounds q d b r e x p C E K κ f U H hU hH hE (FarRightLinks.natural_reciprocal_bound j))
+  exact .andI h (weights_of_slacks _ _ _ _ _ _ _ _ _ _ _ _ h)
+
+theorem signed (x p C E K κ f : PTm n) (hE : Γ ⊢[PRAAx] le one E)
+    (hf : Γ ⊢[PRAAx] bounded (reciprocal f) one one) :
+    let g := fixed q d b r e
+    let l := bits (scalarAt q x) (scalarAt b x) (scalarAt r x)
+    Γ ⊢[PRAAx] rows g (panels g (pw (unit l) one) (base x)) (base x) p C E K κ f (radius K κ l) :=
+  signed_of_bounds q d b r e x p C E K κ f _ _ (big K) (big κ) hE hf
 
 theorem certified (x p C E K κ j : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (hK : Γ ⊢[PRAAx] axis K) (hκ : Γ ⊢[PRAAx] axis κ) :
@@ -85,12 +118,10 @@ theorem certified (x p C E K κ j : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     let y := data (base x) p C E K κ f
     let W := radius K κ l
     Γ ⊢[PRAAx] slacks g (shares g) N (base x) p C E K κ f W y ⋏
-      weights g (shares g) N (base x) p C E K κ f W y := by
-  intro g l N f y W
-  have h := comparisons g N (base x) p C E K κ f W hK hκ (natural_factor j)
-    (signed q d b r e x p C E K κ f hE (FarRightLinks.natural_reciprocal_bound j))
-  exact .andI h (weights_of_slacks _ _ _ _ _ _ _ _ _ _ _ _ h)
+      weights g (shares g) N (base x) p C E K κ f W y :=
+  certified_of_bounds q d b r e x p C E K κ j _ _ (big K) (big κ) hE hK hκ
 
+#print axioms certified_of_bounds
 #print axioms fits
 #print axioms certified
 
