@@ -121,6 +121,106 @@ def gainNumerator (d p q Q places x N b m k : PTm n) :=
   let z := data d p Q places x N b
   m*(ap2 (sumF aBody) Q (pairT z (pairT q (x*b)))+k*ap2 (sumF totalBody) Q z)
 
+private theorem local_zero_after_far (d p Q places x N b Y τ : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hp : Γ ⊢[PRAAx] le one p)
+    (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
+    (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
+    (hY : Γ ⊢[PRAAx] le Y (x*b)) (large : Γ ⊢[PRAAx] le N p) :
+    Γ ⊢[PRAAx] localSum N (data d p Q places x N b) Y τ ≐ zero := by
+  unfold localSum
+  refine sum_zero_of_all powerBody _ ?_ _
+  ipra_enter with [hQ,hp,hx,hN,hb,div,hY,large]
+  simpa only [Syn.shift,subst_data,subst_placeData] using
+    (power_term_at (Γ := Γ.map Fm.shift) (Syn.shift d) (Syn.shift p) (var 0) (Syn.shift Q)
+      (Syn.shift places) (Syn.shift x) (Syn.shift N) (Syn.shift b) (Syn.shift Y) (Syn.shift τ)).eqTrans
+      (TerminalOriginalPrimeGain.zero_after_far _ _ _ _ _ _ _ _ _ _ hQ hp hx hN hb div hY large)
+
+private theorem subst_unitMask {m : ℕ} (σ : Fin n → PTm m) (Q τ : PTm n) :
+    Syn.subst σ (unitMask Q τ) = unitMask (Syn.subst σ Q) (Syn.subst σ τ) := by
+  simp only [unitMask,subst_eqb,subst_gcd,PTm.subst_succ,PTm.subst_zero,one]
+ipra_subst classOneMask [rem,subst_ap2]
+
+private theorem a_body_at (d p q Q places x N b τ : PTm n) :
+    Γ ⊢[PRAAx] inst2 aBody τ (pairT (data d p Q places x N b) (pairT q (x*b))) ≐
+      unitMask Q τ*classOneMask q τ*localSum N (data d p Q places x N b) (x*b) τ := by
+  simp only [inst2,aBody,PTm.subst_mul,subst_unitMask,subst_classOneMask,subst_localSum,subst_fstT,subst_sndT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  let z := data d p Q places x N b
+  let r := pairT (pairT Q places) (pairT (pairT x N) b)
+  let v := pairT q (x*b)
+  let y := pairT z v
+  have zRead : Γ ⊢[PRAAx] fstT y ≐ z := fst_pair z v
+  have vRead : Γ ⊢[PRAAx] sndT y ≐ v := snd_pair z v
+  have rRead := (congrSnd zRead).eqTrans (snd_pair (pairT d p) r)
+  have QRead := (congrFst ((congrFst rRead).eqTrans (fst_pair (pairT Q places) (pairT (pairT x N) b)))).eqTrans
+    (fst_pair Q places)
+  have cutRead := (congrFst ((congrSnd rRead).eqTrans (snd_pair (pairT Q places) (pairT (pairT x N) b)))).eqTrans
+    (fst_pair (pairT x N) b)
+  have NRead := (congrSnd cutRead).eqTrans (snd_pair x N)
+  have qRead := (congrFst vRead).eqTrans (fst_pair q (x*b))
+  have yRead := (congrSnd vRead).eqTrans (snd_pair q (x*b))
+  ipra_congr (unitMask (var 0) (var 1)*classOneMask (var 2) (var 1)*
+      localSum (var 3) (var 4) (var 5) (var 1) : PTm 6)
+    with [QRead,.eqRefl τ,qRead,NRead,zRead,yRead] using [subst_unitMask,subst_classOneMask,subst_localSum]
+
+private theorem total_body_at (d p Q places x N b τ : PTm n) :
+    Γ ⊢[PRAAx] inst2 totalBody τ (data d p Q places x N b) ≐
+      unitMask Q τ*localSum N (data d p Q places x N b)
+        (PrimeRemainderPlaceWeights.placeWeight (selected places τ) x N b) τ := by
+  simp only [inst2,totalBody,PTm.subst_mul,subst_unitMask,subst_localSum,subst_fstT,subst_sndT,
+    PrimeRemainderPlaceWeights.subst_placeWeight,subst_selected,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  let r := pairT (pairT Q places) (pairT (pairT x N) b)
+  have rRead : Γ ⊢[PRAAx] sndT (data d p Q places x N b) ≐ r := snd_pair (pairT d p) r
+  have address := (congrFst rRead).eqTrans (fst_pair (pairT Q places) (pairT (pairT x N) b))
+  have bounds := (congrSnd rRead).eqTrans (snd_pair (pairT Q places) (pairT (pairT x N) b))
+  have cuts := (congrFst bounds).eqTrans (fst_pair (pairT x N) b)
+  have qRead := (congrFst address).eqTrans (fst_pair Q places)
+  have placesRead := (congrSnd address).eqTrans (snd_pair Q places)
+  have xRead := (congrFst cuts).eqTrans (fst_pair x N)
+  have nRead := (congrSnd cuts).eqTrans (snd_pair x N)
+  have bRead := (congrSnd bounds).eqTrans (snd_pair (pairT x N) b)
+  ipra_congr (unitMask (var 0) (var 1)*localSum (var 2) (var 3)
+      (PrimeRemainderPlaceWeights.placeWeight (selected (var 4) (var 1)) (var 5) (var 2) (var 6))
+      (var 1) : PTm 7)
+    with [qRead,.eqRefl τ,nRead,.eqRefl _,placesRead,xRead,bRead]
+    using [subst_unitMask,subst_localSum,PrimeRemainderPlaceWeights.subst_placeWeight,subst_selected]
+
+/-- The aggregate of the original place gains vanishes at or above
+the far cutoff. -/
+theorem zero_after_far (d p q Q places x N b m k : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hp : Γ ⊢[PRAAx] le one p)
+    (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
+    (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
+    (large : Γ ⊢[PRAAx] le N p) :
+    Γ ⊢[PRAAx] gainNumerator d p q Q places x N b m k ≐ zero := by
+  let z := data d p Q places x N b
+  have first : Γ ⊢[PRAAx] ap2 (sumF aBody) Q (pairT z (pairT q (x*b))) ≐ zero := by
+    refine sum_zero_of_all aBody _ ?_ Q
+    ipra_enter with [hQ,hp,hx,hN,hb,div,large]
+    have read := a_body_at (Γ := Γ.map Fm.shift) (Syn.shift d) (Syn.shift p) (Syn.shift q)
+      (Syn.shift Q) (Syn.shift places) (Syn.shift x) (Syn.shift N) (Syn.shift b) (var 0)
+    have zeroAt := local_zero_after_far (Syn.shift d) (Syn.shift p) (Syn.shift Q) (Syn.shift places)
+      (Syn.shift x) (Syn.shift N) (Syn.shift b) _ (var 0) hQ hp hx hN hb div
+      (le_refl (Syn.shift x*Syn.shift b)) large
+    simpa only [z,Syn.shift,subst_pairT,subst_data,PTm.subst_mul] using
+      read.eqTrans ((congrMul (.eqRefl _) zeroAt).eqTrans (mul_zero _))
+  have total : Γ ⊢[PRAAx] ap2 (sumF totalBody) Q z ≐ zero := by
+    refine sum_zero_of_all totalBody z ?_ Q
+    ipra_enter with [hQ,hp,hx,hN,hb,div,large]
+    have read := total_body_at (Γ := Γ.map Fm.shift) (Syn.shift d) (Syn.shift p)
+      (Syn.shift Q) (Syn.shift places) (Syn.shift x) (Syn.shift N) (Syn.shift b) (var 0)
+    let member := selected (Syn.shift places) (var 0)
+    have bounds := PrimeRemainderPlaceWeights.place_weight_bounds member _ _ _ _ hQ hx hN hb div
+    have hW := le_trans bounds.andE₂.andE₂.andE₁
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (Syn.shift b) hx))
+    have zeroAt := local_zero_after_far (Syn.shift d) (Syn.shift p) (Syn.shift Q) (Syn.shift places)
+      (Syn.shift x) (Syn.shift N) (Syn.shift b) _ (var 0) hQ hp hx hN hb div hW large
+    simpa only [z,Syn.shift,subst_data] using
+      read.eqTrans ((congrMul (.eqRefl _) zeroAt).eqTrans (mul_zero _))
+  unfold gainNumerator
+  exact (congrMul (.eqRefl m) (congrAdd first (congrMul (.eqRefl k) total))).eqTrans (by ipra_ring)
+
+#print axioms zero_after_far
 #print axioms power_term_at
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalOriginalPrimeGainSum

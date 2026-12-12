@@ -16,9 +16,9 @@ open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Signum (sg)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 open PrimeRemainderPlaceWeights (placeCutoff placeWeight place_weight_bounds)
-open TerminalLocalPrimeGain (row zero_at_exponent)
+open TerminalLocalPrimeGain (row zero_at_cutoff zero_at_exponent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -51,6 +51,15 @@ private theorem cutoff_le (member x N : PTm n) (h : Γ ⊢[PRAAx] le x N) :
     ipra_rw [eqb_of_ne other,monus_zero]
     ipra_le!
 
+private theorem weight_cap (member Q x N b Y : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
+    (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
+    (hY : Γ ⊢[PRAAx] le Y (x*b)) :
+    Γ ⊢[PRAAx] le Y (N*placeWeight member x N b) := by
+  have weights := place_weight_bounds member Q x N b hQ hx hN hb div
+  exact le_trans hY (le_congr weights.andE₂.andE₂.andE₂ (.eqRefl _)
+    (mul_le_mul_right _ (cutoff_le member x N hN)))
+
 /-- A prime-power exponent beyond the computed finite length has
 zero gain at either original place weight. -/
 theorem original_zero (d p e Q places x N b Y τ : PTm n)
@@ -61,12 +70,36 @@ theorem original_zero (d p e Q places x N b Y τ : PTm n)
     Γ ⊢[PRAAx] gainRow d p e Q places x N b Y τ ≐ zero := by
   let m := selected places (partner Q p e τ)
   let W := placeWeight m x N b
-  have weights := place_weight_bounds m Q x N b hQ hx hN hb div
-  have cap : Γ ⊢[PRAAx] le Y (N*W) := le_trans hY
-    (le_congr weights.andE₂.andE₂.andE₂ (.eqRefl _)
-      (mul_le_mul_right W (cutoff_le m x N hN)))
-  exact zero_at_exponent d p e Y W (fact N) N hp cap large
+  exact zero_at_exponent d p e Y W (fact N) N hp
+    (weight_cap m Q x N b Y hQ hx hN hb div hY) large
 
+/-- A prime at or above the far cutoff gives zero local gain at
+every exponent. -/
+theorem zero_after_far (d p e Q places x N b Y τ : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hp : Γ ⊢[PRAAx] le one p)
+    (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
+    (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
+    (hY : Γ ⊢[PRAAx] le Y (x*b)) (large : Γ ⊢[PRAAx] le N p) :
+    Γ ⊢[PRAAx] gainRow d p e Q places x N b Y τ ≐ zero := by
+  let m := selected places (partner Q p e τ)
+  let W := placeWeight m x N b
+  change Γ ⊢[PRAAx] row d p e Y W (fact N) ≐ zero
+  unfold row
+  refine .orE (zero_or_succ e) ?_ ?_
+  · ipra_branch atZero
+    have vanish := (Common.congrSg atZero).eqTrans sg_zero
+    have countZero : (e ≐ zero)::Γ ⊢[PRAAx] TerminalLocalPrimeGain.multiplicity d p e ≐ zero := by
+      unfold TerminalLocalPrimeGain.multiplicity
+      exact (congrMul vanish (.eqRefl _)).eqTrans (zero_mul _)
+    exact (congrMul countZero (.eqRefl _)).eqTrans (zero_mul _)
+  · ipra_branch positive with [far := large, primePositive := hp, qPositive := hQ,
+      nearPositive := hx, cut := hN, basePositive := hb, divides := div, weight := hY]
+    have cutPower := le_trans far (le_base_pw (Common.one_le_of_pos positive))
+    have vanish := zero_at_cutoff p e Y W (fact N) N primePositive cutPower
+      (weight_cap m Q x N b Y qPositive nearPositive cut basePositive divides weight)
+    exact (congrMul (.eqRefl _) vanish).eqTrans (mul_zero _)
+
+#print axioms zero_after_far
 #print axioms original_zero
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalOriginalPrimeGain

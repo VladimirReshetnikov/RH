@@ -78,14 +78,24 @@ theorem divisor_at (s : SourceData) (i y : PTm n) :
   simp only [divisor,inst2,subst_denominator,lift,scalarAt,Syn.subst_subst,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
 
+theorem loss_at (s : SourceData) (i y : PTm n) :
+    inst2 s.signed.neg i y =
+      numerator (scalarAt s.twist y) i (scalarAt s.far y) (scalarAt s.exceptionPrime y)
+        (scalarAt s.lifts y) (scalarAt s.placeCount y) (scalarAt s.near y*scalarAt s.base y)
+        (scalarAt s.base y) (scalarAt s.baseLogNum y) (scalarAt s.baseLogDen y) := by
+  simp only [signed,inst2,subst_numerator,lift,scalarAt,Syn.subst_subst,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_mul]
+
 theorem loss_cost_at (s : SourceData) (M G : PTm 1) (i y : PTm n) :
     inst2 (s.lossCost M G) i y =
       numerator (scalarAt s.twist y) i (scalarAt s.far y) (scalarAt s.exceptionPrime y)
         (scalarAt s.lifts y) (scalarAt s.placeCount y) (scalarAt s.near y*scalarAt s.base y)
         (scalarAt s.base y) (scalarAt s.baseLogNum y) (scalarAt s.baseLogDen y)*
         logNum (scalarAt M y) (scalarAt G y) i := by
-  simp only [lossCost,signed,inst2,subst_numerator,subst_logNum,lift,scalarAt,Syn.subst_subst,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_mul]
+  unfold lossCost
+  rw [LeanProofs.IPRA.SumTactics.inst2_mul,s.loss_at]
+  simp only [inst2,subst_logNum,lift,scalarAt,Syn.subst_subst,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one]
 
 theorem gain_at (s : SourceData) (i y : PTm n) :
     inst2 s.signed.pos i y =
