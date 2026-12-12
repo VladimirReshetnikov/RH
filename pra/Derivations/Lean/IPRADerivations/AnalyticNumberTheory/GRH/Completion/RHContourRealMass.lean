@@ -62,18 +62,24 @@ theorem total (W V : PTm 2) (N y d Q k A : PTm n)
   exact bound_congr (constant_column W V N y) (.eqRefl _) (.eqRefl _)
     (norm_from_distance_same (le_refl _) (distance_radius_mono_den (le_refl _) (unit_positive k) close) small)
 
+theorem prefix_of_total (W : PTm 2) (M N y A : PTm n)
+    (hM : Γ ⊢[PRAAx] le M N) (pos : Γ ⊢[PRAAx] positiveTerms W N y)
+    (bound : Γ ⊢[PRAAx] bounded (sum W N y) A one) :
+    Γ ⊢[PRAAx] bounded (sum W M y) A one := by
+  have full := real_of_bounded _ _ (sum_canonical W N y) (positive_sum W N y pos)
+    bound
+  have part := positive_sum W M y (positive_terms_mono W M N y hM pos)
+  exact explicit_radius _ _ _ _ (positive_self_radius _ part (sum_canonical W M y)) (le_refl _)
+    (RationalArgmin.transitive (positive_prefix_order W M N y hM pos) full)
+
 theorem prefix_mass (W V : PTm 2) (M N y d Q k A : PTm n)
     (hM : Γ ⊢[PRAAx] le M N) (pos : Γ ⊢[PRAAx] positiveTerms W N y)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ d)
     (can : Γ ⊢[PRAAx] canonicalCoefficients Q d (succ d))
     (cap : Γ ⊢[PRAAx] diskCap Q (num 4) one A one)
     (obs : Γ ⊢[PRAAx] coefficientRows W V N d y Q k) :
-    Γ ⊢[PRAAx] bounded (sum W M y) (one+A) one := by
-  have full := real_of_bounded _ _ (sum_canonical W N y) (positive_sum W N y pos)
-    (total W V N y d Q k A hQ can cap obs)
-  have part := positive_sum W M y (positive_terms_mono W M N y hM pos)
-  exact explicit_radius _ _ _ _ (positive_self_radius _ part (sum_canonical W M y)) (le_refl _)
-    (RationalArgmin.transitive (positive_prefix_order W M N y hM pos) full)
+    Γ ⊢[PRAAx] bounded (sum W M y) (one+A) one :=
+  prefix_of_total W M N y _ hM pos (total W V N y d Q k A hQ can cap obs)
 
 /-- Read the common real bound at any shorter cutoff of the continuation. -/
 theorem real_mass (g : Grid) (μ W V : PTm 2) (M N x p C E y z d Q k A : PTm n)

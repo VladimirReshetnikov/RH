@@ -1,8 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionRealSchedule
 
 /-! Read the ordinary polynomial envelope directly from the final
-observation. This permits the local germ and the determinant margin
-to have been proved by the same induction. -/
+observation. Only the value at the centre enters the bound, so the
+terminal allowance need not pay for the entire local disk. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -16,16 +16,17 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ActualScheduleClock (degreeProgram)
 open ActualScheduleFamily (stageGrid)
 open DecayGridConcrete (scalarAt_var)
-open FinitePolePilotChain (diskCap)
 open FinitePolePilotIteration (stageObservation)
 open GaussianPositiveRealArithmetic (positiveTerms)
+open GaussianRationalHorner (evaluate qzero)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open OrdinaryInvolutionLogEulerRows (modulus)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen argumentBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open RHContourEnvelope (covers)
 open RHContourMellinSlacks (slacks weights_of_slacks)
-open RHContourRealBound (windows mass_of_observation)
+open RHContourRealBound (windows mass_of_centre)
 open RHContourRealClocks (largest)
 open RHContourRealCover (contains same_sum)
 open RHContourRealShares (shares signs natural_factor)
@@ -36,12 +37,15 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {Γ : List (Fm PTm 1)} (r : Request) (W D c P : PTm 1)
 
+def finalValue (G : PTm 3) (T P A : PTm 1) :=
+  let Z := inst3 G T P (var 0)
+  let d := inst3 degreeProgram T P (var 0)
+  (length Z ≐ succ d) ⋏ canonicalCoefficients Z d (succ d) ⋏ bounded (evaluate Z qzero) A one
+
 def terminalTest (g : Grid) (G : PTm 3) (A : PTm 1) :=
   let h := r.realGrid W D c P
   let T := r.duration W D
-  let Z := inst3 G T P (var 0)
-  let d := inst3 degreeProgram T P (var 0)
-  ((length Z ≐ succ d) ⋏ canonicalCoefficients Z d (succ d) ⋏ diskCap Z (num 4) one A one) ⋏
+  finalValue G T P A ⋏
     stageObservation (body h (r.majorant g)) (argumentBody (stageGrid h))
       (windows h c) degreeProgram G T P (var 0)
 
@@ -94,7 +98,7 @@ theorem scheduled_observed (R : PTm 1) (g : Grid) (G : PTm 3) (A : PTm 1)
   have enough := contains r.grid h c T P r.l x y mesh
     route.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ clocks.andE₁.andE₂.andE₂.andE₁ hl
   have last := test.andE₁
-  have real := mass_of_observation h μ c G r.count y W r.w.C r.w.E D P A route pos
+  have real := mass_of_centre h μ c G r.count y W r.w.C r.w.E D P A route pos
     last.andE₁ last.andE₂.andE₁ last.andE₂.andE₂ enough test.andE₂
   have paid := r.paid R hN hc hR
   have contour := RHContourMellinDomination.contour r.grid μ r.w.J r.w.H r.count x
