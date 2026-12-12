@@ -100,7 +100,7 @@ theorem linear_factor_coefficients (C d α M : PTm n)
     (hL : Γ ⊢[PRAAx] length C ≐ succ d) (hC : Γ ⊢[PRAAx] coefficientBounds C M)
     (hα : Γ ⊢[PRAAx] bounded α one one) :
     Γ ⊢[PRAAx] coefficientBounds (linearFactor C d α) (M+M) := by
-  ipra_enter [hin] with [hs := hL, cs := hC, as := hα] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+  ipra_enter [hin] with [hs := hL, cs := hC, as' := hα] using [Fm.subst_eq, subst_length, PTm.subst_succ,
     subst_coefficientBounds, subst_bounded, PTm.subst_zero]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
@@ -116,7 +116,7 @@ theorem linear_factor_coefficients (C d α M : PTm n)
   have lh := pad_row_bound (sh C) (sh M) i cs localIdx
   have rh := append_row_bound (sh C) (sh M) i cs localIdx
   have elive : Δ ⊢[PRAAx] lt i (length E) := lt_congr (.eqRefl _) (append_length _).eqSymm localIdx
-  have rs := bound_congr (scaled_lookup E (sh α) i elive).eqSymm (one_mul _) (.eqRefl _) (bounded_product_one as rh)
+  have rs := bound_congr (scaled_lookup E (sh α) i elive).eqSymm (one_mul _) (.eqRefl _) (bounded_product_one as' rh)
   have bound : Δ ⊢[PRAAx] bounded (entry L i) (sh M+sh M) one :=
     bound_congr (added_lookup A D _ i live).eqSymm (.eqRefl _) (.eqRefl _) (bounded_sum_one lh rs)
   simpa only [Δ,i,L,sh,Syn.shift,subst_linearFactor,PTm.subst_add] using bound

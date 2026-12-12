@@ -141,12 +141,12 @@ private theorem product_units_at (q A B r s : PTm n) (hq : Γ ⊢[PRAAx] q ≐ s
       digitMulT (totientT q) (digit q (rawProduct q A B) r) (digit q (rawProduct q A B) s) := by
   let m := totientT q
   have ar := (support_at q A r hA hr).eqTrans (eqb_of_eq ur)
-  have as := (support_at q A s hA hs).eqTrans (eqb_of_eq us)
+  have as' := (support_at q A s hA hs).eqTrans (eqb_of_eq us)
   have br := (support_at q B r hB hr).eqTrans (eqb_of_eq ur)
   have bs := (support_at q B s hB hs).eqTrans (eqb_of_eq us)
   exact (raw_product_digit q A B (rem (r*s) q) hq (rem_lt' hq (r*s))).eqTrans
     ((digit_product_congr m (product_at q A r s hA hr hs) (product_at q B r s hB hr hs)).eqTrans
-      ((digit_product_interchange m _ _ _ _ (phi_pos hq) ar as br bs).eqTrans
+      ((digit_product_interchange m _ _ _ _ (phi_pos hq) ar as' br bs).eqTrans
         (digit_product_congr m (raw_product_digit q A B r hq hr).eqSymm (raw_product_digit q A B s hq hs).eqSymm)))
 
 private theorem product_multiplicative_at (q A B r s : PTm n) (hq : Γ ⊢[PRAAx] le two q)

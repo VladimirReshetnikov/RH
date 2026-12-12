@@ -194,13 +194,13 @@ private theorem widen_value_bound (C d B M : PTm n) (hC : Γ ⊢[PRAAx] length C
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (sh (valueChart C d))) :: Γ.map Fm.shift
-  have as : Δ ⊢[PRAAx] coefficientBounds (sh (valueChart C d)) (sh M) := by
+  have as' : Δ ⊢[PRAAx] coefficientBounds (sh (valueChart C d)) (sh M) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using a.shift.wk
   have hs : Δ ⊢[PRAAx] le one (sh B) := (Order.shift_one_le hB).wk
   have gain : Δ ⊢[PRAAx] le (sh M) (sh B*sh M) :=
     le_congr (one_mul _) (.eqRefl _) (Common.mul_le_mul hs (le_refl (sh M)))
   simpa only [Δ,i,sh,Syn.shift,PTm.subst_mul] using
-    GaussianCoefficientNameBounds.bounded_radius_mono_one gain (coefficient_at _ _ i as Prf.hyp0)
+    GaussianCoefficientNameBounds.bounded_radius_mono_one gain (coefficient_at _ _ i as' Prf.hyp0)
 
 private theorem doubled_mesh_offset (B a g : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (ha : Γ ⊢[PRAAx] le one a) :

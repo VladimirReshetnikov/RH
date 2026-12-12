@@ -80,19 +80,19 @@ theorem rw_exponent_drift (K a b n r : PTm k) (hb : Γ ⊢[PRAAx] le one b) (hn 
           with [.eqRefl _, (add_zero _).eqSymm, .eqRefl _, .eqRefl _]
       exact le_congr (.eqRefl _) ((congrMul (.eqRefl _) same).eqTrans (by ipra_ring)) (le_refl _)
     · let Ks := Syn.shift K
-      let as := Syn.shift a
+      let as' := Syn.shift a
       let bs := Syn.shift b
       let ns := Syn.shift n
       let j : PTm (k+1) := var 0
-      let φ := expDrift Ks as bs ns j
+      let φ := expDrift Ks as' bs ns j
       let Δ := φ :: Γ.map Fm.shift
       have hbs : Δ ⊢[PRAAx] le one bs := (Order.shift_one_le hb).wk
       have hns : Δ ⊢[PRAAx] le one ns := (Order.shift_one_le hn).wk
-      have step := rw_exponent_step Ks (as+j) bs ns hbs hns
-      have next : Δ ⊢[PRAAx] rootWeight Ks (succ (as+j)) bs ns ≐ rootWeight Ks (as+succ j) bs ns := by
+      have step := rw_exponent_step Ks (as'+j) bs ns hbs hns
+      have next : Δ ⊢[PRAAx] rootWeight Ks (succ (as'+j)) bs ns ≐ rootWeight Ks (as'+succ j) bs ns := by
         ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4)
           with [.eqRefl _, (add_succ _ _).eqSymm, .eqRefl _, .eqRefl _]
-      have ih : Δ ⊢[PRAAx] expDrift Ks as bs ns j := Prf.hyp0
+      have ih : Δ ⊢[PRAAx] expDrift Ks as' bs ns j := Prf.hyp0
       exact le_trans ih (le_congr (.eqRefl _)
         ((congrAdd (congrAdd (congrMul (.eqRefl _) next) (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring))
         (add_le_add_right (j*(pw two Ks*ns+bs)) step))

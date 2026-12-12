@@ -48,18 +48,18 @@ theorem agg_dyadic_bounds {p l u : String} {pc lc uc : List String}
       le (pw (num 2) (aggAt .total lower N a)) (pw (aggAt .product body N w) D) ⋏
       le (pw (aggAt .product body N w) D) (pw (num 2) (aggAt .total upper N b)) := by
   let ws : Fin pc.length → PTm (k + 1) := fun i => Syn.shift (w i)
-  let as : Fin lc.length → PTm (k + 1) := fun i => Syn.shift (a i)
+  let as' : Fin lc.length → PTm (k + 1) := fun i => Syn.shift (a i)
   let bs : Fin uc.length → PTm (k + 1) := fun i => Syn.shift (b i)
   let P : Fm PTm (k + 1) :=
-    le (pw (num 2) (aggAt .total lower (var 0) as))
+    le (pw (num 2) (aggAt .total lower (var 0) as'))
       (pw (aggAt .product body (var 0) ws) (Syn.shift D)) ⋏
     le (pw (aggAt .product body (var 0) ws) (Syn.shift D))
       (pw (num 2) (aggAt .total upper (var 0) bs))
   suffices hP : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
-    simpa only [P, ws, as, bs, Fm.subst_and, pw, subst_le, subst_ap2, subst_aggAt,
+    simpa only [P, ws, as', bs, Fm.subst_and, pw, subst_le, subst_ap2, subst_aggAt,
       PTm.subst_num, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hP
   refine qfIndUpTo (P := P) N ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-  · simp only [P, ws, as, bs, Fm.subst_and, pw, subst_le, subst_ap2, subst_aggAt,
+  · simp only [P, ws, as', bs, Fm.subst_and, pw, subst_le, subst_ap2, subst_aggAt,
       PTm.subst_num, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     have e := (congrAp2 powF (.eqRefl D) (agg_zero_product (Γ := Γ) body w)).eqTrans (pw_base_one D)
     have zeroSum {name : String} {c : List String} (f : E (name :: c)) (v : Fin c.length → PTm k) :
@@ -67,7 +67,7 @@ theorem agg_dyadic_bounds {p l u : String} {pc lc uc : List String}
       (congrAp2 powF (agg_zero_total f v) (.eqRefl _)).eqTrans (pw_zero _)
     exact .andI (le_congr (zeroSum lower a).eqSymm e.eqSymm (le_refl _))
       (le_congr e.eqSymm (zeroSum upper b).eqSymm (le_refl _))
-  · simp only [P, ws, as, bs, Fm.subst_and, pw, subst_le, subst_ap2, subst_aggAt,
+  · simp only [P, ws, as', bs, Fm.subst_and, pw, subst_le, subst_ap2, subst_aggAt,
       PTm.subst_num, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
@@ -80,7 +80,7 @@ theorem agg_dyadic_bounds {p l u : String} {pc lc uc : List String}
           pw (num 2) (aggAt .total f (var 0) v) * pw (num 2) (bodyAt f (var 0) v) :=
       (congrAp2 powF (agg_sum_succ f (var 0) v) (.eqRefl _)).eqTrans (pw_add _ _ _)
     exact .andI
-      (le_congr (stepSum lower as).eqSymm e.eqSymm (Common.mul_le_mul ih.andE₁ point.andE₁))
+      (le_congr (stepSum lower as').eqSymm e.eqSymm (Common.mul_le_mul ih.andE₁ point.andE₁))
       (le_congr e.eqSymm (stepSum upper bs).eqSymm (Common.mul_le_mul ih.andE₂ point.andE₂))
 
 private theorem positive_pw_lt {x y D : PTm k}
