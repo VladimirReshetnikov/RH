@@ -4322,6 +4322,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadResidueReindex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueReindex.lean) | Reindex a signed Gram sum using translation inverses and transpose symmetry. |
 | [`GRH/Completion/SpreadResidueOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueOrbit.lean) | Reduce the Gram form for an invariant pairing to the orbit of the identity. |
 | [`GRH/Completion/SpreadResidueWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueWeight.lean) | Control weighted pairing zeros by the stabilizer terms in the finite positive-type inequality. |
+| [`GRH/Completion/SpreadResidueEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueEstimate.lean) | Control the mass of pairing zeros from the two stabilizer estimates. |
+| [`GRH/Completion/SpreadResidueAxes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueAxes.lean) | Apply the weighted pairing bound on each coordinate pair. |
+| [`GRH/Completion/SpreadResidueCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueCount.lean) | Identify the weighted zero count after reindexing the axes. |
+| [`GRH/Completion/SpreadResidueMean`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueMean.lean) | Transfer the pointwise bound to the sum over both axes. |
+| [`GRH/Completion/SpreadResidueSingular`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueSingular.lean) | Account for the surplus of zeros contributed by rank drop. |
+| [`GRH/Completion/SpreadResidueDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadResidueDeterminant.lean) | Bound weighted singular mass from the finite orbit, stabilizer, balance and rank-drop hypotheses. |
 | [`GRH/Completion/SpreadRealTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRealTrace.lean) | Accumulate the real numerator of a Gaussian sum at fixed scale and compare two numerators from a positive difference. |
 | [`GRH/Completion/SpreadProjectionColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionColumn.lean) | Flatten a diagonal entry of Y* P Y in the order of the projector coordinates. |
 | [`GRH/Completion/SpreadProjectionNumerator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionNumerator.lean) | Identify each triple product with the two signed real channels at the common scale. |
