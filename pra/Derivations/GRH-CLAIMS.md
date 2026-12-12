@@ -6400,6 +6400,18 @@ determinant argument.
   Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
+  For matrices of a fixed size over the order `ω² − ω + D = 0`,
+  [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
+  give Hermitian matrices with conjugate transpose, determinant and
+  adjugate. There a Hermitian isometry
+  [preserves the integer trace form](Lean/IPRADerivations/Algebra/TraceForm.lean),
+  and an integer matrix that preserves `Tr(h)` and `Tr(ω h)` of
+  nondegenerate forms is a
+  [Hermitian isometry](Lean/IPRADerivations/Algebra/TraceFamily.lean).
+  One [Newton step](Lean/IPRADerivations/Algebra/HermitianNewtonStep.lean)
+  squares the modulus of an approximate isometry. The size is a
+  numeral in these modules. The coded tables of variable rank need
+  their own proofs of the same statements.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
