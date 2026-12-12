@@ -56,14 +56,14 @@ ipra_subst determinantCost
 ipra_subst stageBase
 ipra_subst stageDenominator
 
-private theorem pair_gap_positive (F Q m : PTm n) : Γ ⊢[PRAAx] le one (pairGap F Q m) := by
+theorem pair_gap_positive (F Q m : PTm n) : Γ ⊢[PRAAx] le one (pairGap F Q m) := by
   let C := polynomial F m
   have pos : Γ ⊢[PRAAx] le one (sourceRadius C+sourceRadius C) :=
     le_trans (radius_positive _) (le_add_right _ _)
   have pow := pw_one_le pos m
   exact positive_product _ _ (derivative_denominator_positive C Q) (positive_product _ _ (positive_product _ _ pow pow) pow)
 
-private theorem stage_payments (F G P Q m U V K t : PTm n) :
+theorem stage_payments (F G P Q m U V K t : PTm n) :
     let D := stageDenominator F G P Q m U V K t
     Γ ⊢[PRAAx] le one D ⋏
       (le (requiredDenominator (polynomial F m) P Q m) D ⋏
@@ -125,7 +125,7 @@ private theorem stage_value_caps_at (F G P Q m U V K t : PTm n)
   simpa only [cofinalValueCaps, subst_stageValueCaps, Syn.subst_inst_shift, Syn.inst_zero, Syn.subst_var]
     using h.allE t
 
-private theorem norm_slack_at_exact_samples (F G P Q m U V K t : PTm n)
+theorem norm_slack_at_exact_samples (F G P Q m U V K t : PTm n)
     (h : Γ ⊢[PRAAx] input F G m zero zero) (hV : Γ ⊢[PRAAx] le one V)
     (bezout : Γ ⊢[PRAAx] bezoutIdentity (polynomial F m) P Q)
     (caps : Γ ⊢[PRAAx] stageValueCaps F G P Q m U V K t) :

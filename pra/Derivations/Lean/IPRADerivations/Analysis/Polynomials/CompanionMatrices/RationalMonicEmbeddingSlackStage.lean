@@ -37,7 +37,7 @@ open RationalMonicScalarNorm (norm)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "length" => Foundations.SequenceComposition.length
 
-private theorem fixed_integer_cap (L m U V K t : PTm n)
+theorem fixed_integer_cap (L m U V K t : PTm n)
     (hV : Γ ⊢[PRAAx] le one V)
     (rows : Γ ⊢[PRAAx] factorsBounded listBody m L (U*unit t+K*V) (V*unit t)) :
     Γ ⊢[PRAAx] factorsBounded listBody m L (U+K*V) one := by
