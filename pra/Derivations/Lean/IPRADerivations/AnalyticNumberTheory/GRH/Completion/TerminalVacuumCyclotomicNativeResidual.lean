@@ -22,10 +22,12 @@ open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
 open GaussianRootSchedule (subst_binaryLength)
 open TerminalVacuumCyclotomicCofactorCap (subst_uniformCap)
-open TerminalVacuumCyclotomicDivisorFloor (factors)
+open TerminalVacuumCyclotomicDivisorReadback (leadingOne value)
+open CyclotomicCompositeStage (stage)
+open TerminalVacuumCyclotomicDivisorFloor (prefixFactors)
 open TerminalVacuumCyclotomicFactor (cofactor)
 open TerminalVacuumCyclotomicMultiplication (rootResidual)
-open TerminalVacuumCyclotomicPowers (generator subst_generator)
+open TerminalVacuumCyclotomicPowers (generator)
 open TerminalVacuumCyclotomicResidualClock (clock reserve factorDenominator productDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -46,26 +48,37 @@ private theorem subst_clock {m : ℕ} (σ : Fin n → PTm m) (P t : PTm n) :
     reserve,productDenominator,subst_factorDenominator,subst_binaryLength,subst_phasePrecisionFloor,
     pw,subst_ap2,PTm.subst_add,PTm.subst_mul,two,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
+/-- Lower norm bound for the stored prefix at a primitive phase whose
+conductor equals the prefix length. The ambient divisor fold may
+continue through a larger conductor. -/
+theorem prefix_floor (k D p a t : PTm n) (hD : Γ ⊢[PRAAx] le one D) (endAt : Γ ⊢[PRAAx] le D (succ k))
+    (unitAct : Γ ⊢[PRAAx] gcd D a ≐ one) (hp : Γ ⊢[PRAAx] le (clock D t) p)
+    (hexact : Γ ⊢[PRAAx] cyclotomicExact k) :
+    Γ ⊢[PRAAx] leadingOne (stage k D) ⋏ lower (value k D (generator p D a)) one (productDenominator D) := by
+  let S (b : PTm n) := Syn.shift b
+  have late : Γ.map Fm.shift ⊢[PRAAx] le (clock (S D) (S t)) (S p) := by
+    simpa only [Fm.shift,Syn.shift,S,subst_le,subst_clock] using hp.shift
+  refine TerminalVacuumCyclotomicDivisorFloor.prefix_floor k (generator p D a) (factorDenominator D) D
+    (TerminalVacuumCyclotomicResidualClock.factor_denominator_positive _ hD) endAt hexact ?_
+  unfold prefixFactors
+  ipra_enter [hi,live] with [hexact,endAt,hD] using [subst_cyclotomicExact]
+  let j : PTm (n+1) := var 0
+  have read := Common.pos_of_one_le live
+  have room := lt_of_lt_of_le hi endAt
+  have below : _ ⊢[PRAAx] lt (pred j) (S k) :=
+    le_congr read (.eqRefl _) ((succ_monus_succ _ _).eqSymm.eqTrans room)
+  have apart := TerminalVacuumCyclotomicCofactorCap.proper_factor (S p) (S D) (S a) (pred j) (reserve (S D) (S t))
+    hD (Gcd.shift_coprime unitAct).wk.wk (lt_congr read (.eqRefl _) hi) late.wk.wk
+    (exact_at_of (S k) (pred j) hexact below)
+  simp only [subst_factorDenominator]
+  exact apart
+
 /-- Lower norm bound for the actual product of the computed proper
 cyclotomic factors, with no additional cofactor premises. -/
 theorem divisor_floor (k p a t : PTm n) (unitAct : Γ ⊢[PRAAx] gcd (succ k) a ≐ one)
     (hp : Γ ⊢[PRAAx] le (clock (succ k) t) p) (hexact : Γ ⊢[PRAAx] cyclotomicExact k) :
-    Γ ⊢[PRAAx] lower (cofactor k (generator p (succ k) a)) one (productDenominator (succ k)) := by
-  let S (b : PTm n) := Syn.shift b
-  have late : Γ.map Fm.shift ⊢[PRAAx] le (clock (succ (S k)) (S t)) (S p) := by
-    simpa only [Fm.shift,Syn.shift,S,subst_le,subst_clock,PTm.subst_succ] using hp.shift
-  refine TerminalVacuumCyclotomicDivisorFloor.cofactor_floor k (generator p (succ k) a) (factorDenominator (succ k))
-    (TerminalVacuumCyclotomicResidualClock.factor_denominator_positive _ (Common.one_le_succ k)) hexact ?_
-  unfold factors
-  ipra_enter [hi,live] with [hexact] using [subst_cyclotomicExact]
-  let j : PTm (n+1) := var 0
-  have read := Common.pos_of_one_le live
-  have below : _ ⊢[PRAAx] lt (pred j) (S k) :=
-    le_congr read (.eqRefl _) ((succ_monus_succ _ _).eqSymm.eqTrans hi)
-  have apart := TerminalVacuumCyclotomicResidualClock.proper_factor (S k) (S p) (S a) (pred j) (S t)
-    (Gcd.shift_coprime unitAct).wk.wk (lt_congr read (.eqRefl _) hi) late.wk.wk
-    (exact_at_of (S k) (pred j) hexact below)
-  simpa only [S,Syn.shift,subst_generator,subst_factorDenominator,PTm.subst_succ] using apart
+    Γ ⊢[PRAAx] lower (cofactor k (generator p (succ k) a)) one (productDenominator (succ k)) :=
+  (prefix_floor k (succ k) p a t (Common.one_le_succ k) (le_refl _) unitAct hp hexact).andE₂
 
 /-- At every sufficiently late sample of every unit-labelled
 cyclotomic generator, the original stored monic residual is at most
@@ -82,6 +95,7 @@ theorem residual (k p a t : PTm n) (unitAct : Γ ⊢[PRAAx] gcd (succ k) a ≐ o
   exact TerminalVacuumCyclotomicResidualClock.residual k p a t hp
     (exact_at_of (succ k) k hexact (le_refl (succ k))) (divisor_floor k p a t unitAct hp earlier)
 
+#print axioms prefix_floor
 #print axioms divisor_floor
 #print axioms residual
 

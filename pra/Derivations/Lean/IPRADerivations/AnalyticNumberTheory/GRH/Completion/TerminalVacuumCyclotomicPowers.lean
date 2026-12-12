@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelP
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-! Actual powers of a sampled cyclotomic generator read the same
 phases used in the unit-labelled trace. A shared observation clock
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumCyclotomicPower
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr rem_add_mul)
+open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open CharacterCyclicRootMultiplication (cyclicProductBudget cyclic_root_product)
 open CharacterRootObservation (rootSample subst_rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
@@ -137,18 +138,26 @@ theorem uniform_at (p P a i N t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   exact distance_radius_mono _ _ _ _ _ _ (unit_positive s) (unit_positive t)
     (le_congr (.eqRefl _) round paid) (compare p P a i s hP hp)
 
+/-- Every multiple of the conductor has near-unit value at the same
+phase clock that pays the original powers up to the given cutoff. -/
+theorem period_multiple (p P a i N t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+    (hi : Γ ⊢[PRAAx] le i N) (divides : Γ ⊢[PRAAx] dvd P i) (hp : Γ ⊢[PRAAx] le (clock N t) p) :
+    Γ ⊢[PRAAx] distanceBounded (power (generator p P a) i) qone one (unit t) := by
+  have eq : Γ ⊢[PRAAx] rem (a*i) P ≐ zero := dvd_congr (mul_comm i a)
+    (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_mul' (Common.pos_of_one_le hP) a divides)
+  have read := (root_congr p P eq).eqTrans (root_at_zero p P hP)
+  exact distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _)
+    (uniform_at p P a i N t hP hi hp)
+
 /-- At the period, the actual powers approach one in the original
 observation chart. -/
 theorem period (p P a t : PTm n) (hP : Γ ⊢[PRAAx] le one P) (hp : Γ ⊢[PRAAx] le (clock P t) p) :
-    Γ ⊢[PRAAx] distanceBounded (power (generator p P a) P) qone one (unit t) := by
-  have eq : Γ ⊢[PRAAx] rem (a*P) P ≐ zero :=
-    (congrAp2 remF (by ipra_ring : Γ ⊢[PRAAx] a*P ≐ P*a+zero) (.eqRefl P)).eqTrans
-      ((rem_add_mul (Common.pos_of_one_le hP) a zero).eqTrans (rem_zero P))
-  have read := (root_congr p P eq).eqTrans (root_at_zero p P hP)
-  exact distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _)
-    (uniform_at p P a P P t hP (le_refl P) hp)
+    Γ ⊢[PRAAx] distanceBounded (power (generator p P a) P) qone one (unit t) :=
+  period_multiple p P a P P t hP (le_refl P)
+    (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' (Common.pos_of_one_le hP)) hp
 
 #print axioms uniform_at
+#print axioms period_multiple
 #print axioms period
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumCyclotomicPowers
