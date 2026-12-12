@@ -49,11 +49,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `An_t/Ad_t ≤ An_{t+j}/Ad_{t+j}`. -/
 abbrev GF (t j K : PTm n) : Fm PTm n := le (An t K * Ad (t + j) K) (An (t + j) K * Ad t K)
 
-theorem gf_step {t j K : PTm n} (ih : Γ ⊢[PRAAx] GF t j K) : Γ ⊢[PRAAx] GF t (succ j) K := by
-  exact accumulation_step ih
+theorem gf_step {t j K : PTm n} (ih : Γ ⊢[PRAAx] GF t j K) : Γ ⊢[PRAAx] GF t (succ j) K :=
+  accumulation_step ih
 
-theorem lo_t_mono (t j K : PTm n) : Γ ⊢[PRAAx] GF t j K := by
-  exact accumulation_mono t j K
+theorem lo_t_mono (t j K : PTm n) : Γ ⊢[PRAAx] GF t j K :=
+  accumulation_mono t j K
 
 theorem dd_pos {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) (K : PTm n) : Γ ⊢[PRAAx] dd m K ≐ succ (pred (dd m K)) :=
   pos_mul (Wv_pos hm) (pos_mul (L_pos _ _) (pos_pw (sv_pos m) _))
@@ -63,11 +63,9 @@ theorem Qt_pos (t K : PTm n) : Γ ⊢[PRAAx] Qt t (pairT one K) ≐ succ (pred (
   simp only [shift_pairT, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
   exact pos_of_eq_succ ((dB_at _ one _).eqTrans (dd_pos (le_add_right one _) _))
 
-theorem ghiD_pos (t K : PTm n) : Γ ⊢[PRAAx] ghiD t K ≐ succ (pred (ghiD t K)) := by
-  have hM : Γ ⊢[PRAAx] one + t ≐ succ (pred (one + t)) := pos_of_one_le (by ipra_le 𝔞 t)
-  have h12 : Γ ⊢[PRAAx] (two * two * succ two : PTm n) ≐ succ (pred (two * two * succ two)) :=
-    pos_of_one_le (by ipra_le 11)
-  exact pos_mul (pos_mul h12 (pos_mul hM hM)) (Qt_pos t K)
+theorem ghiD_pos (t K : PTm n) : Γ ⊢[PRAAx] ghiD t K ≐ succ (pred (ghiD t K)) :=
+  let hM : Γ ⊢[PRAAx] one + t ≐ succ (pred (one + t)) := pos_of_one_le (by ipra_le 𝔞 t)
+  pos_mul (pos_mul (pos_of_one_le (by ipra_le 11 : Γ ⊢[PRAAx] le one (two * two * succ two : PTm n))) (pos_mul hM hM)) (Qt_pos t K)
 
 theorem gloD_pos (t K : PTm n) : Γ ⊢[PRAAx] gloD t K ≐ succ (pred (gloD t K)) := pos_mul two_pos' (Ad_pos _ _)
 
@@ -85,12 +83,10 @@ theorem ghi_step (t j : PTm n) :
           12 * (1 + 𝔞 t) ^ 2 * 𝔞 (Pt t (pairT one (succ (succ j)))) + 𝔞 (Qt t (pairT one (succ (succ j))))) -
         (6 * (2 + 𝔞 t) ^ 2 + 1) * 12 * (1 + 𝔞 t) ^ 2 * 𝔞 (Qt t (pairT one (succ (succ j))))) * eQ
 
-theorem ghiN_congr {t t' : PTm n} (K : PTm n) (e : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx] ghiN t K ≐ ghiN t' K := by
-  have eM : Γ ⊢[PRAAx] (one + t) * (one + t) ≐ (one + t') * (one + t') :=
-    congrMul (congrAdd (.eqRefl _) e) (congrAdd (.eqRefl _) e)
-  have eQ : Γ ⊢[PRAAx] Qt t (pairT one K) ≐ Qt t' (pairT one K) := congrAp2 _ e (.eqRefl _)
-  have eP : Γ ⊢[PRAAx] Pt t (pairT one K) ≐ Pt t' (pairT one K) := congrAp2 _ e (.eqRefl _)
-  exact congrAdd (congrAdd (congrMul (congrMul (.eqRefl _) eM) eQ) (congrMul (congrMul (.eqRefl _) eM) eP)) eQ
+theorem ghiN_congr {t t' : PTm n} (K : PTm n) (e : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx] ghiN t K ≐ ghiN t' K :=
+  let eM := congrMul (congrAdd (.eqRefl one) e) (congrAdd (.eqRefl one) e)
+  let eQ := congrAp2 (prodF RobinGamma.dB) e (.eqRefl (pairT one K))
+  congrAdd (congrAdd (congrMul (congrMul (.eqRefl _) eM) eQ) (congrMul (congrMul (.eqRefl _) eM) (congrAp2 _ e (.eqRefl _)))) eQ
 
 theorem ghiD_congr {t t' : PTm n} (K : PTm n) (e : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx] ghiD t K ≐ ghiD t' K :=
   congrMul (congrMul (.eqRefl _) (congrMul (congrAdd (.eqRefl _) e) (congrAdd (.eqRefl _) e))) (congrAp2 _ e (.eqRefl _))
@@ -101,17 +97,13 @@ abbrev HF (t i K : PTm n) : Fm PTm n := le (ghiN (t + i) K * ghiD t K) (ghiN t K
 theorem ghi_mono (t i j : PTm n) : Γ ⊢[PRAAx] HF t i (succ (succ j)) := by
   have hall : Γ ⊢[PRAAx] Fm.all (HF (Syn.shift t) (var 0) (succ (succ (Syn.shift j)))) := by
     ipra_qfind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-    · have e : Γ ⊢[PRAAx] t + zero ≐ t := add_zero _
-      exact le_congr (congrMul (ghiN_congr _ e).eqSymm (.eqRefl _)) (congrMul (.eqRefl _) (ghiD_congr _ e).eqSymm)
-        (le_refl _)
+    · exact le_congr (congrMul (ghiN_congr _ (add_zero t)).eqSymm (.eqRefl _))
+        (congrMul (.eqRefl _) (ghiD_congr _ (add_zero t)).eqSymm) (le_refl _)
     · let Δ : List (Fm PTm (n + 1)) := HF (Syn.shift t) (var 0) (succ (succ (Syn.shift j))) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] HF (Syn.shift t) (var 0) (succ (succ (Syn.shift j))) := Prf.hyp0
-      have st' := ghi_step (Γ := Δ) (Syn.shift t + var 0) (Syn.shift j)
-      have u := frac_trans (ghiD_pos _ _) st' ih
       have e : Δ ⊢[PRAAx] succ (Syn.shift t + var 0) ≐ Syn.shift t + succ (var 0) := (add_succ _ _).eqSymm
-      exact le_congr (congrMul (ghiN_congr _ e) (.eqRefl _)) (congrMul (.eqRefl _) (ghiD_congr _ e)) u
-  have r := Prf.allE i hall
-  simpa [Syn.subst_inst_shift] using r
+      exact le_congr (congrMul (ghiN_congr _ e) (.eqRefl _)) (congrMul (.eqRefl _) (ghiD_congr _ e))
+        (frac_trans (ghiD_pos _ _) (ghi_step (Γ := Δ) (Syn.shift t + var 0) (Syn.shift j)) Prf.hyp0)
+  simpa [Syn.subst_inst_shift] using Prf.allE i hall
 
 /-- `γ_lo(t, K) ≤ γ_hi(t', K')` for all `t, t', K` and `K' ≥ 2`. -/
 theorem gamma_any (t t' K j : PTm n) :
@@ -119,28 +111,24 @@ theorem gamma_any (t t' K j : PTm n) :
   refine .orE (le_total t t') ?_ ?_
   · let C : List (Fm PTm n) := le t t' :: Γ
     have et : C ⊢[PRAAx] t + monus t' t ≐ t' := (eq_add_of_le Prf.hyp0).eqSymm
-    have g := lo_t_mono (Γ := C) t (monus t' t) K
     have g' : C ⊢[PRAAx] le (An t K * Ad t' K) (An t' K * Ad t K) :=
-      le_congr (congrMul (.eqRefl _) (congrAp2 _ et (.eqRefl _))) (congrMul (congrAp2 _ et (.eqRefl _)) (.eqRefl _)) g
-    have g2 : C ⊢[PRAAx] le (gloN t K * gloD t' K) (gloN t' K * gloD t K) := by ipra_le 4 * sl g'
-    exact frac_trans (gloD_pos t' K) g2 (gamma_consistent t' K _)
+      le_congr (congrMul (.eqRefl _) (congrAp2 _ et (.eqRefl _))) (congrMul (congrAp2 _ et (.eqRefl _)) (.eqRefl _))
+        (lo_t_mono (Γ := C) t (monus t' t) K)
+    exact frac_trans (gloD_pos t' K) (by ipra_le 4 * sl g') (gamma_consistent t' K _)
   · let C : List (Fm PTm n) := le t' t :: Γ
     have et : C ⊢[PRAAx] t' + monus t t' ≐ t := (eq_add_of_le Prf.hyp0).eqSymm
-    have h := ghi_mono (Γ := C) t' (monus t t') j
-    have h' := le_congr (congrMul (ghiN_congr _ et) (.eqRefl _)) (congrMul (.eqRefl _) (ghiD_congr _ et)) h
-    exact frac_trans (ghiD_pos t _) (gamma_consistent t K _) h'
+    exact frac_trans (ghiD_pos t _) (gamma_consistent t K _)
+      (le_congr (congrMul (ghiN_congr _ et) (.eqRefl _)) (congrMul (.eqRefl _) (ghiD_congr _ et)) (ghi_mono (Γ := C) t' (monus t t') j))
 
 /-- `γ_hi ≤ 1`. -/
-theorem ghi_le_one (t j : PTm n) : Γ ⊢[PRAAx] le (ghiN t (succ (succ j))) (ghiD t (succ (succ j))) := by
-  have scale : Γ ⊢[PRAAx] le (num 7 : PTm n) (num 12) := by ipra_le 5
-  exact mul_le_cancel (d' := num 11)
-    (le_trans (gamma_hi_le t j) (mul_le_mul_right (ghiD t (succ (succ j))) scale))
+theorem ghi_le_one (t j : PTm n) : Γ ⊢[PRAAx] le (ghiN t (succ (succ j))) (ghiD t (succ (succ j))) :=
+  mul_le_cancel (d' := num 11) (le_trans (gamma_hi_le t j)
+    (mul_le_mul_right (ghiD t (succ (succ j))) (by ipra_le 5 : Γ ⊢[PRAAx] le (num 7 : PTm n) (num 12))))
 
 /-- `γ_lo ≤ 1`, from `γ_lo ≤ γ_hi ≤ 7/12`. -/
-theorem glo_le_one (t K j : PTm n) : Γ ⊢[PRAAx] le (gloN t K) (gloD t K) := by
-  have hd := ghiD_pos (Γ := Γ) t (succ (succ j))
-  have h := le_trans (gamma_any (Γ := Γ) t t K j) (mul_le_mul_right (gloD t K) (ghi_le_one t j))
-  exact mul_le_cancel_at hd (le_congr (mul_comm _ _) (.eqRefl _) h)
+theorem glo_le_one (t K j : PTm n) : Γ ⊢[PRAAx] le (gloN t K) (gloD t K) :=
+  mul_le_cancel_at (ghiD_pos t (succ (succ j)))
+    (le_congr (mul_comm _ _) (.eqRefl _) (le_trans (gamma_any t t K j) (mul_le_mul_right (gloD t K) (ghi_le_one t j))))
 
 /-! ## The exponential across precisions -/
 
@@ -148,16 +136,12 @@ theorem glo_le_one (t K j : PTm n) : Γ ⊢[PRAAx] le (gloN t K) (gloD t K) := b
 theorem exp_any {p q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hpq : Γ ⊢[PRAAx] le p q) (K K' : PTm n) :
     Γ ⊢[PRAAx] le (Ev K p q * Td K' q) (Tn K' p q * Ed K q) := by
   refine .orE (le_total K K') ?_ ?_
-  · let C : List (Fm PTm n) := le K K' :: Γ
-    have eK : C ⊢[PRAAx] K + monus K' K ≐ K' := (eq_add_of_le Prf.hyp0).eqSymm
-    have nst := Prf.andE₁ (Prf.andE₁ (exp_name (Γ := C) hq.wk hpq.wk K (monus K' K)))
-    have nst' := le_congr (congrMul (.eqRefl _) (Ed_congr _ eK)) (congrMul (Ev_congr _ _ eK) (.eqRefl _)) nst
-    exact frac_trans (Ed_pos hq.wk K') nst' (e_up K' p q)
-  · let C : List (Fm PTm n) := le K' K :: Γ
-    have eK : C ⊢[PRAAx] K' + monus K K' ≐ K := (eq_add_of_le Prf.hyp0).eqSymm
-    have nst := Prf.andE₂ (Prf.andE₁ (exp_name (Γ := C) hq.wk hpq.wk K' (monus K K')))
-    have nst' := le_congr (congrMul (Tn_congr _ _ eK) (.eqRefl _)) (congrMul (.eqRefl _) (Td_congr _ eK)) nst
-    exact frac_trans (Td_pos hq.wk K) (e_up K p q) nst'
+  · have eK : (le K K' :: Γ) ⊢[PRAAx] K + monus K' K ≐ K' := (eq_add_of_le Prf.hyp0).eqSymm
+    exact frac_trans (Ed_pos hq.wk K') (le_congr (congrMul (.eqRefl _) (Ed_congr _ eK)) (congrMul (Ev_congr _ _ eK) (.eqRefl _))
+      (exp_name hq.wk hpq.wk K (monus K' K)).andE₁.andE₁) (e_up K' p q)
+  · have eK : (le K' K :: Γ) ⊢[PRAAx] K' + monus K K' ≐ K := (eq_add_of_le Prf.hyp0).eqSymm
+    exact frac_trans (Td_pos hq.wk K) (e_up K p q) (le_congr (congrMul (Tn_congr _ _ eK) (.eqRefl _))
+      (congrMul (.eqRefl _) (Td_congr _ eK)) (exp_name hq.wk hpq.wk K' (monus K K')).andE₁.andE₂)
 
 /-- `E_K(x) ≤ T_0(x) = 1 + 2x ≤ 3` for `0 ≤ x ≤ 1`. -/
 theorem e_le_three {p q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hpq : Γ ⊢[PRAAx] le p q) (K : PTm n) :
@@ -176,11 +160,9 @@ theorem e_le_three {p q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hpq :
 
 /-! ## Positivity of the logarithm numerators -/
 
-theorem eb_ge_one {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] le one (eb N one) := by
-  have hN1 := le_trans Common.one_le_two hN
-  have atOne := (one_mul (Γ := Γ) (pw two one)).eqTrans (pw_one two)
-  have h1 := le_congr atOne.eqSymm (.eqRefl _) hN
-  exact exp_le (le_refl _) h1 (Prf.andE₂ (eb_spec (le_refl _) hN1)) (le_refl _)
+theorem eb_ge_one {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] le one (eb N one) :=
+  exp_le (le_refl _) (le_congr ((one_mul (pw two one)).eqTrans (pw_one two)).eqSymm (.eqRefl _) hN)
+    (eb_spec (le_refl _) (le_trans Common.one_le_two hN)).andE₂ (le_refl _)
 
 private theorem correction_factors (K : PTm n) :
     (Γ ⊢[PRAAx] le one (Lv K zero)) ∧ (Γ ⊢[PRAAx] le one (Pv K one)) ∧
@@ -188,33 +170,26 @@ private theorem correction_factors (K : PTm n) :
   ⟨one_le_of_pos (L_pos K zero), one_le_of_pos (pw_pos' (Common.succ_pos zero) (succ (two * K))),
     Common.one_le_mul _ _ (Common.one_le_succ two) (Common.one_le_succ two)⟩
 
-theorem nz3_pos (K : PTm n) : Γ ⊢[PRAAx] le one (Nz (succ K) one c3) := by
-  obtain ⟨l, power, square⟩ := correction_factors (Γ := Γ) K
-  have tail := Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ Common.one_le_two l) power) square
-  exact le_congr (.eqRefl _) (Nz_succ _ _ _).eqSymm (le_trans tail (le_add_left _ _))
+theorem nz3_pos (K : PTm n) : Γ ⊢[PRAAx] le one (Nz (succ K) one c3) :=
+  let ⟨l, power, square⟩ := correction_factors (Γ := Γ) K
+  le_congr (.eqRefl _) (Nz_succ _ _ _).eqSymm
+    (le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ Common.one_le_two l) power) square) (le_add_left _ _))
 
-theorem un3_pos (K : PTm n) : Γ ⊢[PRAAx] le one (RobinLogName.Un K one c3 c8) := by
-  obtain ⟨l, power, square⟩ := correction_factors (Γ := Γ) K
-  have tail := Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ Common.one_le_two power) square) l
-  exact le_trans tail (le_add_left _ _)
+theorem un3_pos (K : PTm n) : Γ ⊢[PRAAx] le one (RobinLogName.Un K one c3 c8) :=
+  let ⟨l, power, square⟩ := correction_factors (Γ := Γ) K
+  le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ Common.one_le_two power) square) l) (le_add_left _ _)
 
 /-- `log n ≥ lo ≥ 1/D` for `n ≥ 2`: the lower numerator is positive. -/
 theorem lo_pos {N K : PTm n} (hN : Γ ⊢[PRAAx] le two N) (hK : Γ ⊢[PRAAx] le one K) :
-    Γ ⊢[PRAAx] le one (loN N one K) := by
-  have hN1 := le_trans Common.one_le_two hN
-  have he := eb_ge_one hN
-  have eK := pos_of_one_le hK
-  have hz : Γ ⊢[PRAAx] le one (Nz K one c3) :=
-    le_congr (.eqRefl _) (RobinLogName.Nz_congr _ _ eK).eqSymm (nz3_pos (pred K))
-  have hd := one_le_of_pos (RobinLogName.Dz_pos (Γ := Γ) (st_pos (le_refl _) hN1) K (dt N one))
-  exact le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ he hz) hd) (le_add_right _ _)
+    Γ ⊢[PRAAx] le one (loN N one K) :=
+  le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ (eb_ge_one hN)
+      (le_congr (.eqRefl _) (RobinLogName.Nz_congr _ _ (pos_of_one_le hK)).eqSymm (nz3_pos (pred K))))
+    (one_le_of_pos (RobinLogName.Dz_pos (st_pos (le_refl _) (le_trans Common.one_le_two hN)) K (dt N one)))) (le_add_right _ _)
 
-theorem hi_pos {N K : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] le one (hiN N one K) := by
-  have hN1 := le_trans Common.one_le_two hN
-  have he := eb_ge_one hN
-  have hu := un3_pos (Γ := Γ) K
-  have hd := one_le_of_pos (RobinLogName.Ud_pos (Γ := Γ) (st_pos (le_refl _) hN1) (Wt_pos (le_refl _) hN1) K (dt N one))
-  exact le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ he hu) hd) (le_add_right _ _)
+theorem hi_pos {N K : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] le one (hiN N one K) :=
+  let hN1 := le_trans Common.one_le_two hN
+  le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _ (eb_ge_one hN) (un3_pos K))
+    (one_le_of_pos (RobinLogName.Ud_pos (st_pos (le_refl _) hN1) (Wt_pos (le_refl _) hN1) K (dt N one)))) (le_add_right _ _)
 
 /-! ## The upper end and `Neg` -/
 
@@ -256,14 +231,11 @@ theorem one_le_monus {x y : PTm n} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] le
 
 /-- With `c ≥ 1`, the case split selects the second branch. -/
 theorem branch1 {c : PTm n} (hc : Γ ⊢[PRAAx] le one c) (X Y Z W : PTm n) :
-    Γ ⊢[PRAAx] monus one (sg c) * X ≐ zero ⋏ (sg c * Y ≐ Y ⋏ monus one (sg c) * Z + sg c * W ≐ W) := by
-  have s1 : Γ ⊢[PRAAx] sg c ≐ one :=
-    (Common.congrSg (pos_of_one_le hc)).eqTrans (sg_succ _)
-  have m0 : Γ ⊢[PRAAx] monus one (sg c) ≐ zero := (congrMonus (.eqRefl _) s1).eqTrans (monus_self _)
-  have read (a : PTm n) : Γ ⊢[PRAAx] sg c * a ≐ a :=
-    (congrMul s1 (.eqRefl _)).eqTrans (one_mul _)
-  exact .andI (mul_eq_zero_of_left m0) (.andI (read Y)
-    ((congrAdd (mul_eq_zero_of_left m0) (read W)).eqTrans (zero_add _)))
+    Γ ⊢[PRAAx] monus one (sg c) * X ≐ zero ⋏ (sg c * Y ≐ Y ⋏ monus one (sg c) * Z + sg c * W ≐ W) :=
+  let s1 := (Common.congrSg (pos_of_one_le hc)).eqTrans (sg_succ _)
+  let m0 := (congrMonus (.eqRefl one) s1).eqTrans (monus_self _)
+  let read (a : PTm n) := (congrMul s1 (.eqRefl a)).eqTrans (one_mul _)
+  .andI (mul_eq_zero_of_left m0) (.andI (read Y) ((congrAdd (mul_eq_zero_of_left m0) (read W)).eqTrans (zero_add _)))
 
 private theorem upper_negative_branch {N k : PTm n} (h : Γ ⊢[PRAAx] lt (C1 N k) (D1 N k)) :
     Γ ⊢[PRAAx] Uup N k ≐ zero ⋏ (Uum N k ≐ EN N k * ULn N k ⋏ Uud N k ≐ ED N k * ULd N k) :=
@@ -296,90 +268,53 @@ theorem lu_nn {E D A B C X : PTm n} (he : Γ ⊢[PRAAx] le E (num 3 * D)) (hl : 
 `Lp·Uud + Uum·Ld ≤ Uup·Ld + Lm·Uud`. -/
 theorem lu {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k k' : PTm n) :
     Γ ⊢[PRAAx] le (Lp N k * Uud N k' + Uum N k' * Ld N k) (Uup N k' * Ld N k + Lm N k * Uud N k') := by
-  have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _
-  have hN1 := le_trans Common.one_le_two hN
-  have hK1 : Γ ⊢[PRAAx] le one (K1 N k) := by ipra_le 𝔞 (rr N k) + 𝔞 (eb N one) + 3
-  have hA1 : Γ ⊢[PRAAx] le one (A1 N k) := lo_pos hN hK1
+  have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _; have hN1 := le_trans Common.one_le_two hN
+  have hA1 : Γ ⊢[PRAAx] le one (A1 N k) := lo_pos hN (by ipra_le 𝔞 (rr N k) + 𝔞 (eb N one) + 3)
   have hB1 : Γ ⊢[PRAAx] le one (B1 N k) := one_le_of_pos (loD_pos h1 hN1 (K1 N k))
   have hC1 : Γ ⊢[PRAAx] le one (C1 N k') := hi_pos hN
   have hD1 : Γ ⊢[PRAAx] le one (D1 N k') := one_le_of_pos (hiD_pos h1 hN1 (K1 N k'))
   have hAC : Γ ⊢[PRAAx] le (A1 N k * D1 N k') (C1 N k' * B1 N k) := lo_le_hi_any h1 hN1 (K1 N k) (K1 N k')
-  -- the γ and exponential factors
-  have hgD' : Γ ⊢[PRAAx] gD N k' ≐ succ (pred (gD N k')) := gloD_pos _ _
-  have hgH' : Γ ⊢[PRAAx] gHd N k' ≐ succ (pred (gHd N k')) := ghiD_pos _ _
   refine .orE (lt_or_le (A1 N k) (B1 N k)) ?_ ?_
-  · -- `log n`'s lower end is below `1`: `L = −3 hi(B₁/A₁)`
-    let C : List (Fm PTm n) := lt (A1 N k) (B1 N k) :: Γ
-    have hlt : C ⊢[PRAAx] lt (A1 N k) (B1 N k) := Prf.hyp0
-    have hAB : C ⊢[PRAAx] le (A1 N k) (B1 N k) := le_of_lt hlt
-    have bL := branch1 (one_le_monus hlt) (EN N k * LLn N k) (c3 * LHn N k) (ED N k * LLd N k) (LHd N k)
+  · let C : List (Fm PTm n) := lt (A1 N k) (B1 N k) :: Γ
+    have hAB : C ⊢[PRAAx] le (A1 N k) (B1 N k) := le_of_lt Prf.hyp0
+    have bL := branch1 (one_le_monus (Prf.hyp0 : C ⊢[PRAAx] lt (A1 N k) (B1 N k)))
+      (EN N k * LLn N k) (c3 * LHn N k) (ED N k * LLd N k) (LHd N k)
     refine .orE (lt_or_le (C1 N k') (D1 N k')) ?_ ?_
-    · -- both ends negative
-      let C' : List (Fm PTm n) := lt (C1 N k') (D1 N k') :: C
-      have hlt' : C' ⊢[PRAAx] lt (C1 N k') (D1 N k') := Prf.hyp0
-      have hCD : C' ⊢[PRAAx] le (C1 N k') (D1 N k') := le_of_lt hlt'
-      have bU := upper_negative_branch hlt'
-      have hC1' : C' ⊢[PRAAx] le one (C1 N k') := hC1.wk.wk
-      have hA1' : C' ⊢[PRAAx] le one (A1 N k) := hA1.wk.wk
-      have hAB' : C' ⊢[PRAAx] le (A1 N k) (B1 N k) := hAB.wk
-      have hAC' : C' ⊢[PRAAx] le (A1 N k * D1 N k') (C1 N k' * B1 N k) := hAC.wk.wk
-      have m1 := lo_mono (a := D1 N k') (b := C1 N k') (a' := B1 N k) (b' := A1 N k) hC1' hCD hA1' hAB'
-        (comm2 hAC') (K3' N k')
-      have m2 := lo_le_hi_any (a := B1 N k) (b := A1 N k) hA1' hAB' (K3' N k') (K2' N k)
-      have ul := frac_trans (loD_pos hA1' hAB' (K3' N k')) m1 m2
-      have e3 := e_le_three (Γ := C') hgD'.wk.wk (glo_le_one _ _ (two * rr N k')) (Ke N k')
-      have r := lu_nn e3 ul
-      refine le_congr ?_ ?_ r
-      · exact (congrAdd (congrMul (Prf.andE₁ bL.wk) (Prf.andE₂ (Prf.andE₂ bU)))
-          (congrMul (Prf.andE₁ (Prf.andE₂ bU)) (Prf.andE₂ (Prf.andE₂ bL.wk)))).eqSymm
-      · exact (congrAdd (congrMul (Prf.andE₁ bU) (Prf.andE₂ (Prf.andE₂ bL.wk)))
-          (congrMul (Prf.andE₁ (Prf.andE₂ bL.wk)) (Prf.andE₂ (Prf.andE₂ bU)))).eqSymm
-    · -- `L < 0 ≤ U`
-      let C' : List (Fm PTm n) := le (D1 N k') (C1 N k') :: C
-      have bU := upper_branch (Prf.hyp0 : C' ⊢[PRAAx] le (D1 N k') (C1 N k'))
-      have r := lu_triv (Γ := C') (Uud N k') (Ld N k) (Uup N k' * Ld N k) (Lm N k * Uud N k')
-      refine le_congr ?_ (.eqRefl _) r
-      exact (congrAdd (congrMul (Prf.andE₁ bL.wk) (.eqRefl _)) (congrMul (Prf.andE₁ (Prf.andE₂ bU)) (.eqRefl _))).eqSymm
-  · -- `log n`'s lower end is at least `1`, so is the upper end
-    let C : List (Fm PTm n) := le (B1 N k) (A1 N k) :: Γ
+    · let C' : List (Fm PTm n) := lt (C1 N k') (D1 N k') :: C
+      have bU := upper_negative_branch (Prf.hyp0 : C' ⊢[PRAAx] lt (C1 N k') (D1 N k'))
+      exact le_congr
+        (congrAdd (congrMul bL.wk.andE₁ bU.andE₂.andE₂) (congrMul bU.andE₂.andE₁ bL.wk.andE₂.andE₂)).eqSymm
+        (congrAdd (congrMul bU.andE₁ bL.wk.andE₂.andE₂) (congrMul bL.wk.andE₂.andE₁ bU.andE₂.andE₂)).eqSymm
+        (lu_nn (e_le_three (gloD_pos _ _) (glo_le_one _ _ (two * rr N k')) (Ke N k'))
+          (frac_trans (loD_pos hA1.wk.wk hAB.wk (K3' N k'))
+            (lo_mono hC1.wk.wk (le_of_lt (Prf.hyp0 : C' ⊢[PRAAx] lt (C1 N k') (D1 N k'))) hA1.wk.wk hAB.wk (comm2 hAC.wk.wk) (K3' N k'))
+            (lo_le_hi_any hA1.wk.wk hAB.wk (K3' N k') (K2' N k))))
+    · have bU := upper_branch (Prf.hyp0 : le (D1 N k') (C1 N k') :: C ⊢[PRAAx] le (D1 N k') (C1 N k'))
+      exact le_congr (congrAdd (congrMul bL.wk.andE₁ (.eqRefl _)) (congrMul bU.andE₂.andE₁ (.eqRefl _))).eqSymm (.eqRefl _)
+        (lu_triv (Uud N k') (Ld N k) (Uup N k' * Ld N k) (Lm N k * Uud N k'))
+  · let C : List (Fm PTm n) := le (B1 N k) (A1 N k) :: Γ
     have hBA : C ⊢[PRAAx] le (B1 N k) (A1 N k) := Prf.hyp0
     have hDC : C ⊢[PRAAx] le (D1 N k') (C1 N k') := cancel_le (loD_pos (Γ := C) h1.wk hN1.wk (K1 N k)) hBA hAC.wk
-    have bL := lower_branch hBA
-    have bU := upper_branch hDC
-    -- the double logarithms
-    have m1 := lo_mono (Γ := C) (a := A1 N k) (b := B1 N k) (a' := C1 N k') (b' := D1 N k') hB1.wk hBA hD1.wk hDC hAC.wk (K2 N k)
-    have m2 := lo_le_hi_any (Γ := C) (a := C1 N k') (b := D1 N k') hD1.wk hDC (K2 N k) (K3 N k')
-    have ll := frac_trans (loD_pos (Γ := C) hD1.wk hDC (K2 N k)) m1 m2
-    -- the exponential factors
-    have g := gamma_any (Γ := C) (tg N k) (tg N k') (Kg N k) (two * rr N k')
-    have em := e_mono (p := gN N k) (q := gD N k) (p' := gHn N k') (q' := gHd N k') g (Ke N k)
-    have ex := exp_any (Γ := C) hgH'.wk (ghi_le_one _ _) (Ke N k) (Ke N k')
-    have ee := frac_trans (Ed_pos hgH'.wk (Ke N k)) em ex
-    have r := lu_pp (prod_frac ee ll)
-    refine le_congr ?_ ?_ r
-    · exact (congrAdd (congrMul (Prf.andE₁ bL) (Prf.andE₂ (Prf.andE₂ bU)))
-        (congrMul (Prf.andE₁ (Prf.andE₂ bU)) (Prf.andE₂ (Prf.andE₂ bL)))).eqSymm
-    · exact (congrAdd (congrMul (Prf.andE₁ bU) (Prf.andE₂ (Prf.andE₂ bL)))
-        (congrMul (Prf.andE₁ (Prf.andE₂ bL)) (Prf.andE₂ (Prf.andE₂ bU)))).eqSymm
+    have bL := lower_branch hBA; have bU := upper_branch hDC; have hgH' := ghiD_pos (Γ := C) (tg N k') (Kg N k')
+    exact le_congr
+      (congrAdd (congrMul bL.andE₁ bU.andE₂.andE₂) (congrMul bU.andE₂.andE₁ bL.andE₂.andE₂)).eqSymm
+      (congrAdd (congrMul bU.andE₁ bL.andE₂.andE₂) (congrMul bL.andE₂.andE₁ bU.andE₂.andE₂)).eqSymm
+      (lu_pp (prod_frac
+        (frac_trans (Ed_pos hgH' (Ke N k)) (e_mono (gamma_any (tg N k) (tg N k') (Kg N k) (two * rr N k')) (Ke N k))
+          (exp_any hgH' (ghi_le_one _ _) (Ke N k) (Ke N k')))
+        (frac_trans (loD_pos hD1.wk hDC (K2 N k)) (lo_mono hB1.wk hBA hD1.wk hDC hAC.wk (K2 N k))
+          (lo_le_hi_any hD1.wk hDC (K2 N k) (K3 N k')))))
 
 /-- The upper denominator is positive for `n ≥ 2`. -/
-theorem uud_pos {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k : PTm n) : Γ ⊢[PRAAx] le one (Uud N k) := by
-  have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _
-  have hN1 := le_trans Common.one_le_two hN
-  have hC1 : Γ ⊢[PRAAx] le one (C1 N k) := hi_pos hN
-  have hD1 : Γ ⊢[PRAAx] le one (D1 N k) := one_le_of_pos (hiD_pos h1 hN1 (K1 N k))
-  refine .orE (lt_or_le (C1 N k) (D1 N k)) ?_ ?_
-  · let C : List (Fm PTm n) := lt (C1 N k) (D1 N k) :: Γ
-    have hlt : C ⊢[PRAAx] lt (C1 N k) (D1 N k) := Prf.hyp0
-    have bU := upper_negative_branch hlt
-    have p := one_le_of_pos (pos_mul (Ed_pos (gloD_pos (Γ := C) (tg N k) (Kg N k)) (Ke N k))
-      (loD_pos hC1.wk (le_of_lt hlt) (K3' N k)))
-    exact le_congr (.eqRefl _) (Prf.andE₂ (Prf.andE₂ bU)).eqSymm p
-  · let C : List (Fm PTm n) := le (D1 N k) (C1 N k) :: Γ
-    have bU := upper_branch (Prf.hyp0 : C ⊢[PRAAx] le (D1 N k) (C1 N k))
-    have p := one_le_of_pos (pos_mul (Td_pos (ghiD_pos (Γ := C) (tg N k) (Kg N k)) (Ke N k))
-      (hiD_pos hD1.wk Prf.hyp0 (K3 N k)))
-    exact le_congr (.eqRefl _) (Prf.andE₂ (Prf.andE₂ bU)).eqSymm p
+theorem uud_pos {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k : PTm n) : Γ ⊢[PRAAx] le one (Uud N k) :=
+  let hN1 := le_trans Common.one_le_two hN
+  .orE (lt_or_le (C1 N k) (D1 N k))
+    (le_congr (.eqRefl _) (upper_negative_branch Prf.hyp0).andE₂.andE₂.eqSymm
+      (one_le_of_pos (pos_mul (Ed_pos (gloD_pos (tg N k) (Kg N k)) (Ke N k))
+        (loD_pos (hi_pos hN).wk (le_of_lt Prf.hyp0) (K3' N k)))))
+    (le_congr (.eqRefl _) (upper_branch Prf.hyp0).andE₂.andE₂.eqSymm
+      (one_le_of_pos (pos_mul (Td_pos (ghiD_pos (tg N k) (Kg N k)) (Ke N k))
+        (hiD_pos (one_le_of_pos (hiD_pos (le_refl one) hN1 (K1 N k))).wk Prf.hyp0 (K3 N k)))))
 
 theorem incomp_gen {s N Lp Lm Ld Up Um Ud : PTm n} (φ : Fm PTm n) (hP : Γ ⊢[PRAAx] lt (s * Ld + N * Lm) (N * Lp))
     (hN : Γ ⊢[PRAAx] lt (N * Up) (s * Ud + N * Um)) (hLU : Γ ⊢[PRAAx] le (Lp * Ud + Um * Ld) (Up * Ld + Lm * Ud))
@@ -391,10 +326,7 @@ theorem incomp_gen {s N Lp Lm Ld Up Um Ud : PTm n} (φ : Fm PTm n) (hP : Γ ⊢[
 
 /-- `Pos(n, k)` and `Neg(n, k')` are incompatible, even at different precisions. -/
 theorem pos_neg {N k k' : PTm n} (φ : Fm PTm n) (hP : Γ ⊢[PRAAx] Pos N k) (hN : Γ ⊢[PRAAx] NegR N k') :
-    Γ ⊢[PRAAx] φ := by
-  have hP' := hP; unfold Pos at hP'
-  have hN' := hN; unfold NegR at hN'
-  have h2 := Prf.andE₁ hP'
-  exact incomp_gen φ (Prf.andE₂ hP') (Prf.andE₂ hN') (lu h2 k k') (uud_pos h2 k')
+    Γ ⊢[PRAAx] φ :=
+  incomp_gen φ hP.andE₂ hN.andE₂ (lu hP.andE₁ k k') (uud_pos hP.andE₁ k')
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd

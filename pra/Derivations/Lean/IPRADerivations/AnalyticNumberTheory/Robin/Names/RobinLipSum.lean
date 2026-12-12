@@ -50,29 +50,21 @@ theorem lo_val {a b a' b' : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[P
 /-- `lo(1, K) = 0`. -/
 theorem lo_one {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) (K : PTm n) : Γ ⊢[PRAAx] loN x x K ≐ zero := by
   have atZero := (congrMul (.eqRefl x) (pw_zero (Γ := Γ) two)).eqTrans (Common.mul_one_right x)
-  have atOne := (congrMul (.eqRefl x) (pw_one (Γ := Γ) two)).eqTrans
-    ((mul_comm x two).eqTrans ((succ_mul one x).eqTrans (congrAdd (one_mul x) (.eqRefl x))))
-  have h1 := le_congr atZero.eqSymm (.eqRefl _) (le_refl x)
-  have h2 : Γ ⊢[PRAAx] lt x (x * pw two (succ zero)) :=
-    le_congr ((add_succ x zero).eqTrans (congrSucc (add_zero x))) atOne.eqSymm
-      (add_le_add_left x hx)
-  have e0 := eb_eq hx (le_refl x) h1 h2
-  have hBt : Γ ⊢[PRAAx] Bt x x ≐ x :=
-    (congrMul (.eqRefl x) (congrAp2 powF e0 (.eqRefl _))).eqTrans atZero
-  have hdt := (congrMonus (.eqRefl x) hBt).eqTrans (monus_self x)
+  have e0 := eb_eq hx (le_refl x) (le_congr atZero.eqSymm (.eqRefl _) (le_refl x))
+    (le_congr ((add_succ x zero).eqTrans (congrSucc (add_zero x)))
+      ((congrMul (.eqRefl x) (pw_one two)).eqTrans ((mul_comm x two).eqTrans ((succ_mul one x).eqTrans (congrAdd (one_mul x) (.eqRefl x))))).eqSymm
+      (add_le_add_left x hx))
   have hN : Γ ⊢[PRAAx] Nz K (dt x x) (st x x) ≐ zero :=
-    (congrAp2 _ (.eqRefl _) (congrPairT hdt (.eqRefl _))).eqTrans (Nz_p0 K _)
+    (congrAp2 _ (.eqRefl _) (congrPairT ((congrMonus (.eqRefl x) ((congrMul (.eqRefl x) (congrAp2 powF e0 (.eqRefl _))).eqTrans atZero)).eqTrans (monus_self x)) (.eqRefl _))).eqTrans (Nz_p0 K _)
   exact (congrAdd (mul_eq_zero_of_left (mul_eq_zero_of_left e0)) (mul_eq_zero_of_left hN)).eqTrans (zero_add _)
 
 /-- A name of value `1` has numerator `0`. -/
 theorem lo_zero_at {x y : PTm n} (hy : Γ ⊢[PRAAx] le one y) (he : Γ ⊢[PRAAx] x ≐ y) (K : PTm n) :
-    Γ ⊢[PRAAx] loN x y K ≐ zero := by
-  have hyx := le_congr (.eqRefl _) he.eqSymm (le_refl _)
-  have value := lo_val hy hyx (le_refl one) (le_refl one)
-    ((Common.mul_one_right x).eqTrans (he.eqTrans (one_mul y).eqSymm)) K
-  have zeroValue := value.eqTrans (mul_eq_zero_of_left (lo_one (le_refl one) K))
-  exact mul_eq_cancel_at (loD_pos (le_refl one) (le_refl one) K)
-    ((mul_comm _ _).eqTrans (zeroValue.eqTrans (mul_zero _).eqSymm))
+    Γ ⊢[PRAAx] loN x y K ≐ zero :=
+  mul_eq_cancel_at (loD_pos (le_refl one) (le_refl one) K)
+    ((mul_comm _ _).eqTrans (((lo_val hy (le_congr (.eqRefl _) he.eqSymm (le_refl _)) (le_refl one) (le_refl one)
+      ((Common.mul_one_right x).eqTrans (he.eqTrans (one_mul y).eqSymm)) K).eqTrans
+        (mul_eq_zero_of_left (lo_one (le_refl one) K))).eqTrans (mul_zero _).eqSymm))
 
 /-! ## The telescoping invariant -/
 
@@ -132,41 +124,28 @@ alias le_shift_one := WeightedSplit.shiftK
 
 theorem le_shift_mul {a b c : PTm n} (h : Γ ⊢[PRAAx] le a (b * c)) :
     (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift a) (Syn.shift b * Syn.shift c) := by
-  have b := h.shift
-  simp only [Fm.shift, subst_le, PTm.subst_mul] at b
-  exact b
+  simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul] using h.shift
 
 /-- One step of the invariant from the two Lipschitz bounds. -/
 theorem rs_step {i α β γ δ U k K : PTm n} (hα : Γ ⊢[PRAAx] le one α) (hγ : Γ ⊢[PRAAx] le one γ)
     (hβ : Γ ⊢[PRAAx] le one β) (hαβ : Γ ⊢[PRAAx] le β (α * U)) (hδ : Γ ⊢[PRAAx] le one δ)
     (hγδ : Γ ⊢[PRAAx] le δ (γ * U)) (hU : Γ ⊢[PRAAx] le one U) (hk : Γ ⊢[PRAAx] le k U)
     (ih : Γ ⊢[PRAAx] RF i α β γ δ U k K) : Γ ⊢[PRAAx] RF (succ i) α β γ δ U k K := by
-  have meshLower (j : PTm n) : Γ ⊢[PRAAx] le U (uI U k j) := le_add_right _ _
-  have atMesh {a b : PTm n} (h : Γ ⊢[PRAAx] le b (a * U)) (j : PTm n) :
-      Γ ⊢[PRAAx] le b (a * uI U k j) :=
-    le_trans h (mul_le_mul_left a (meshLower j))
-  have advance : Γ ⊢[PRAAx] uI U k (succ i) ≐ uI U k i + k :=
-    (congrAdd (.eqRefl _) (succ_mul _ _)).eqTrans (add_assoc _ _ _).eqSymm
-  have step (a b : PTm n) :
-      (Γ ⊢[PRAAx] a * uI U k (succ i) * b ≐ a * uI U k i * b + a * k * b) ∧
+  have atMesh {a b : PTm n} (h : Γ ⊢[PRAAx] le b (a * U)) (j : PTm n) : Γ ⊢[PRAAx] le b (a * uI U k j) :=
+    le_trans h (mul_le_mul_left a (le_add_right _ _))
+  have step (a b : PTm n) : (Γ ⊢[PRAAx] a * uI U k (succ i) * b ≐ a * uI U k i * b + a * k * b) ∧
       (Γ ⊢[PRAAx] le (a * uI U k (succ i) * b) (two * (a * uI U k i * b))) := by
-    have split := (congrMul ((congrMul (.eqRefl a) advance).eqTrans (mul_add _ _ _)) (.eqRefl b)).eqTrans
-      (add_mul _ _ _)
-    have small := mul_le_mul_right b (mul_le_mul_left a (le_trans hk (meshLower i)))
-    have twice := (succ_mul (Γ := Γ) one (a * uI U k i * b)).eqTrans (congrAdd (one_mul _) (.eqRefl _))
-    exact ⟨split, le_congr split.eqSymm twice.eqSymm (add_le_add_left _ small)⟩
-  have hβu := atMesh hαβ i
-  have hδu := atMesh hγδ i
-  obtain ⟨hDX, h2X⟩ := step α β
-  obtain ⟨hDY, h2Y⟩ := step γ δ
-  have tu := lo_lip_up hβ hβu hβ (atMesh hαβ (succ i)) hDX h2X K
-  have tl := lo_lip_low hδ hδu hδ (atMesh hγδ (succ i)) hDY h2Y K
-  have product := pos_mul (loD_pos hβ hβu K) (loD_pos hδ hδu K)
-  have other := pos_mul (pos_of_one_le hγ) (pos_of_one_le hγ)
-  have denominator := pos_mul (pos_of_one_le hδ) (pos_of_one_le hδ)
-  have hp := pos_of_one_le (le_trans hU (meshLower i))
-  have scale := pos_mul (pos_mul (pos_mul product hp) (pos_of_one_le hα)) (pos_of_one_le hβ)
-  exact rs_alg (pos_mul (pos_mul scale other) denominator) ih tu tl
+    have split : Γ ⊢[PRAAx] a * uI U k (succ i) * b ≐ a * uI U k i * b + a * k * b :=
+      (congrMul ((congrMul (.eqRefl a) ((congrAdd (.eqRefl U) (succ_mul i k)).eqTrans (add_assoc _ _ _).eqSymm)).eqTrans
+        (mul_add _ _ _)) (.eqRefl b)).eqTrans (add_mul _ _ _)
+    exact ⟨split, le_congr split.eqSymm ((succ_mul one _).eqTrans (congrAdd (one_mul _) (.eqRefl _))).eqSymm
+      (add_le_add_left _ (mul_le_mul_right b (mul_le_mul_left a (le_trans hk (le_add_right _ _)))))⟩
+  have hβu := atMesh hαβ i; have hδu := atMesh hγδ i
+  obtain ⟨hDX, h2X⟩ := step α β; obtain ⟨hDY, h2Y⟩ := step γ δ
+  exact rs_alg (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (loD_pos hβ hβu K) (loD_pos hδ hδu K))
+      (pos_of_one_le (le_trans hU (le_add_right _ _)))) (pos_of_one_le hα)) (pos_of_one_le hβ))
+      (pos_mul (pos_of_one_le hγ) (pos_of_one_le hγ))) (pos_mul (pos_of_one_le hδ) (pos_of_one_le hδ)))
+    ih (lo_lip_up hβ hβu hβ (atMesh hαβ (succ i)) hDX h2X K) (lo_lip_low hδ hδu hδ (atMesh hγδ (succ i)) hDY h2Y K)
 
 theorem rs_zero (α β γ δ U k K : PTm n) : Γ ⊢[PRAAx] RF zero α β γ δ U k K := by
   ipra_le 0
@@ -182,10 +161,8 @@ theorem rs_all {α β γ δ U k K : PTm n} (hα : Γ ⊢[PRAAx] le one α) (hγ 
     · exact rs_zero α β γ δ U k K
     · exact rs_step (le_shift_one hα).wk (le_shift_one hγ).wk (le_shift_one hβ).wk (le_shift_mul hαβ).wk
         (le_shift_one hδ).wk (le_shift_mul hγδ).wk (le_shift_one hU).wk (le_shift hk).wk Prf.hyp0
-  have r := Prf.allE N hall
-  simp only [subst_le, subst_ap2, subst_pairT, PTm.subst_add, PTm.subst_mul, LeanProofs.IPRA.PTm.subst_monus,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at r
-  exact r
+  simpa only [subst_le, subst_ap2, subst_pairT, PTm.subst_add, PTm.subst_mul, LeanProofs.IPRA.PTm.subst_monus,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.allE N hall
 
 /-! ## From the invariant at `i = N` to the four values, and `N → ∞` -/
 
@@ -209,11 +186,8 @@ theorem conv {Xn Xd Yn Yd Xn0 Xd0 Yn0 Yd0 u U G k N Pn Pd Qn Qd Rn Rd Sn Sd : PT
   exact mul_le_cancel_at hM c
 
 /-- Decidability of the order removes a vanishing error: `(E + 1) L ≤ (E + 1) R + E` gives `L ≤ R`. -/
-theorem lim_le {L R E : PTm n} (h : Γ ⊢[PRAAx] le (succ E * L) (succ E * R + E)) : Γ ⊢[PRAAx] le L R := by
-  refine .orE (lt_or_le R L) ?_ Prf.hyp0
-  have expanded := (mul_succ (Γ := (lt R L) :: Γ) (succ E) R).eqTrans (add_succ _ _)
-  exact le_lt_absurd _ h.wk
-    (le_congr expanded (.eqRefl _) (mul_le_mul_left (succ E) Prf.hyp0))
+theorem lim_le {L R E : PTm n} (h : Γ ⊢[PRAAx] le (succ E * L) (succ E * R + E)) : Γ ⊢[PRAAx] le L R :=
+  .orE (lt_or_le R L) (le_lt_absurd _ h.wk (le_congr ((mul_succ (succ E) R).eqTrans (add_succ _ _)) (.eqRefl _) (mul_le_mul_left (succ E) Prf.hyp0))) Prf.hyp0
 
 /-! ## The addition theorem -/
 
@@ -248,37 +222,26 @@ private theorem addition_bounds_at {a b c1 c2 k N : PTm n}
     (hc2 : Γ ⊢[PRAAx] le one c2) (hc : Γ ⊢[PRAAx] c1 ≐ c2 + k)
     (hN : Γ ⊢[PRAAx] le one N) (hkN : Γ ⊢[PRAAx] le k (N * c2)) (K : PTm n) :
     Γ ⊢[PRAAx] additionBounds a b c1 c2 K ((N * c2) * Rv K c3) (k * Rv K c3 + N * k) := by
-  have ec := natEq hc
-  have ha1 := le_trans hb hab
-  have hc12 := le_of_eq_add hc
-  have hU := one_le_mul hN hc2
-  have hbU := one_le_mul hb hU
+  have ec := natEq hc; have ha1 := le_trans hb hab; have hc12 := le_of_eq_add hc
+  have hU := one_le_mul hN hc2; have hbU := one_le_mul hb hU
   have hx := le_mul_mono hab (le_refl (N * c2))
   have hy : Γ ⊢[PRAAx] le (N * c2) (one * (N * c2)) := by ipra_le 0
   have hxN : Γ ⊢[PRAAx] le (b * (N * c2)) (a * (N * c2 + N * k)) := by ipra_le sl hx + 𝔞 (a * N * k)
   have hx0 : Γ ⊢[PRAAx] le (b * (N * c2)) (a * (N * c2 + zero * k)) := by ipra_le sl hx
   have hyN : Γ ⊢[PRAAx] le (N * c2) (one * (N * c2 + N * k)) := by ipra_le 𝔞 (N * k)
   have hy0 : Γ ⊢[PRAAx] le (N * c2) (one * (N * c2 + zero * k)) := by ipra_le 0
-  have prodEndpoint := lo_val hbU hxN (one_le_mul hb hc2) (le_bc hab hc12)
-    (by ipra_lc -(𝔞 a * 𝔞 b * 𝔞 N * 𝔞 c2) * ec) K
+  have prodEndpoint := lo_val hbU hxN (one_le_mul hb hc2) (le_bc hab hc12) (by ipra_lc -(𝔞 a * 𝔞 b * 𝔞 N * 𝔞 c2) * ec) K
   have baseEndpoint := lo_val hbU hx0 hb hab (by ipra_ring) K
   have factorEndpoint := lo_val hU hyN hc2 hc12 (by ipra_lc -(𝔞 N * 𝔞 c2) * ec) K
-  have zeroNumerator := lo_zero_at hU (by ipra_ring : Γ ⊢[PRAAx] one * (N * c2 + zero * k) ≐ N * c2) K
   have zeroEndpoint : Γ ⊢[PRAAx] loN (one * (N * c2 + zero * k)) (N * c2) K * one ≐
       zero * loD (one * (N * c2 + zero * k)) (N * c2) K :=
-    (mul1 _).eqTrans (zeroNumerator.eqTrans (zero_mul _).eqSymm)
-  have px := loD_pos hbU hxN K
-  have py := loD_pos hU hyN K
-  have px0 := loD_pos hbU hx0 K
-  have py0 := loD_pos hU hy0 K
-  have pu : Γ ⊢[PRAAx] N * c2 + N * k ≐ succ (pred (N * c2 + N * k)) :=
-    pos_of_one_le (by ipra_le sl hU + 𝔞 (N * k))
+    (mul1 _).eqTrans ((lo_zero_at hU (by ipra_ring : Γ ⊢[PRAAx] one * (N * c2 + zero * k) ≐ N * c2) K).eqTrans (zero_mul _).eqSymm)
+  have px := loD_pos hbU hxN K; have py := loD_pos hU hyN K; have px0 := loD_pos hbU hx0 K; have py0 := loD_pos hU hy0 K
+  have pu : Γ ⊢[PRAAx] N * c2 + N * k ≐ succ (pred (N * c2 + N * k)) := pos_of_one_le (by ipra_le sl hU + 𝔞 (N * k))
   have upper := conv (pos_mul (pos_mul (pos_mul (pos_mul px py) px0) py0) pu)
-    (rs_all (K := K) ha1 (le_refl one) hbU hx hU hy hU hkN N)
-    prodEndpoint baseEndpoint factorEndpoint zeroEndpoint
+    (rs_all (K := K) ha1 (le_refl one) hbU hx hU hy hU hkN N) prodEndpoint baseEndpoint factorEndpoint zeroEndpoint
   have lower := conv (pos_mul (pos_mul (pos_mul (pos_mul py px) py0) px0) pu)
-    (rs_all (K := K) (le_refl one) ha1 hU hy hbU hx hU hkN N)
-    factorEndpoint zeroEndpoint prodEndpoint baseEndpoint
+    (rs_all (K := K) (le_refl one) ha1 hU hy hbU hx hU hkN N) factorEndpoint zeroEndpoint prodEndpoint baseEndpoint
   exact .andI (by ipra_le sl upper) (by ipra_le sl lower)
 
 /-- The upper half at an arbitrary number `N ≥ k/c₂` of steps: `lo(xc) ≤ lo(x) + lo(c) + (c − 1)/N + (c − 1)/9^K`. -/
@@ -290,8 +253,7 @@ theorem sub_up_N {a b c1 c2 k N : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : Γ
       (loN a b K * loD (a * c1) (b * c2) K * one * loD c1 c2 K * ((N * c2) * Rv K c3) +
         loN c1 c2 K * loD (a * c1) (b * c2) K * one * loD a b K * ((N * c2) * Rv K c3) +
         (k * Rv K c3 + N * k) * (loD (a * c1) (b * c2) K * one * loD a b K * loD c1 c2 K)) := by
-  have h := Prf.andE₁ (addition_bounds_at hb hab hc2 hc hN hkN K)
-  ipra_le sl h
+  ipra_le sl (addition_bounds_at hb hab hc2 hc hN hkN K).andE₁
 
 /-- The lower half at an arbitrary number of steps. -/
 theorem sub_low_N {a b c1 c2 k N : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b a)
@@ -302,8 +264,7 @@ theorem sub_low_N {a b c1 c2 k N : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : �
       (zero * loD c1 c2 K * loD a b K * loD (a * c1) (b * c2) K * ((N * c2) * Rv K c3) +
         loN (a * c1) (b * c2) K * loD c1 c2 K * loD a b K * one * ((N * c2) * Rv K c3) +
         (k * Rv K c3 + N * k) * (loD c1 c2 K * loD a b K * one * loD (a * c1) (b * c2) K)) := by
-  have h := Prf.andE₂ (addition_bounds_at hb hab hc2 hc hN hkN K)
-  ipra_le sl h
+  ipra_le sl (addition_bounds_at hb hab hc2 hc hN hkN K).andE₂
 
 /-- A single mesh cutoff makes the extra error smaller than one after clearing denominators. -/
 private theorem addition_bounds {a b c1 c2 k : PTm n}
@@ -311,20 +272,15 @@ private theorem addition_bounds {a b c1 c2 k : PTm n}
     (hc2 : Γ ⊢[PRAAx] le one c2) (hc : Γ ⊢[PRAAx] c1 ≐ c2 + k) (K : PTm n) :
     Γ ⊢[PRAAx] additionBounds a b c1 c2 K (c2 * Rv K c3) k := by
   have hc12 := le_of_eq_add hc
-  have hD : Γ ⊢[PRAAx] le one (Rv K c3 * commonDenominator a b c1 c2 K) :=
-    one_le_mul (G_pos K) (one_le_mul (one_le_mul
-      (one_le_of_pos' (loD_pos (one_le_mul hb hc2) (le_bc hab hc12) K))
-      (one_le_of_pos' (loD_pos hb hab K))) (one_le_of_pos' (loD_pos hc2 hc12 K)))
   let E := k * Rv K c3 * commonDenominator a b c1 c2 K
-  have hkE : Γ ⊢[PRAAx] le k E :=
-    le_congr (Common.mul_one_right k) (mul_assoc _ _ _).eqSymm (mul_le_mul_left k hD)
-  have hkN := le_trans (le_trans hkE (le_succ_self E))
-    (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (succ E) hc2))
-  have bounded := addition_bounds_at hb hab hc2 hc (Common.one_le_succ E) hkN K
-  have scale (x : PTm n) : Γ ⊢[PRAAx] x * (succ E * c2 * Rv K c3) ≐
-      succ E * (x * (c2 * Rv K c3)) :=
-    (congrMul (.eqRefl _) (mul_assoc _ _ _)).eqTrans
-      (((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (mul_comm _ _) (.eqRefl _))).eqTrans (mul_assoc _ _ _))
+  have bounded := addition_bounds_at hb hab hc2 hc (Common.one_le_succ E)
+    (le_trans (le_trans (le_congr (Common.mul_one_right k) (mul_assoc _ _ _).eqSymm
+      (mul_le_mul_left k (one_le_mul (G_pos K) (one_le_mul (one_le_mul
+        (one_le_of_pos' (loD_pos (one_le_mul hb hc2) (le_bc hab hc12) K))
+        (one_le_of_pos' (loD_pos hb hab K))) (one_le_of_pos' (loD_pos hc2 hc12 K)))))) (le_succ_self E))
+      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (succ E) hc2))) K
+  have scale (x : PTm n) : Γ ⊢[PRAAx] x * (succ E * c2 * Rv K c3) ≐ succ E * (x * (c2 * Rv K c3)) :=
+    (congrMul (.eqRefl _) (mul_assoc _ _ _)).eqTrans (((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (mul_comm _ _) (.eqRefl _))).eqTrans (mul_assoc _ _ _))
   have error : Γ ⊢[PRAAx] (k * Rv K c3 + succ E * k) * commonDenominator a b c1 c2 K ≐
       succ E * (k * commonDenominator a b c1 c2 K) + E :=
     ((add_mul _ _ _).eqTrans (congrAdd (.eqRefl _) (mul_assoc _ _ _))).eqTrans (add_comm _ _)
@@ -342,9 +298,8 @@ theorem lo_sub_up {a b c1 c2 k : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : Γ 
     Γ ⊢[PRAAx] le (loN (a * c1) (b * c2) K * loD a b K * loD c1 c2 K * (c2 * Rv K c3))
       (loN a b K * loD (a * c1) (b * c2) K * loD c1 c2 K * (c2 * Rv K c3) +
         loN c1 c2 K * loD (a * c1) (b * c2) K * loD a b K * (c2 * Rv K c3) +
-        k * (loD (a * c1) (b * c2) K * loD a b K * loD c1 c2 K)) := by
-  exact le_congr (.eqRefl _) (congrAdd (add_mul _ _ _) (.eqRefl _))
-    (addition_bounds hb hab hc2 hc K).andE₁
+        k * (loD (a * c1) (b * c2) K * loD a b K * loD c1 c2 K)) :=
+  le_congr (.eqRefl _) (congrAdd (add_mul _ _ _) (.eqRefl _)) (addition_bounds hb hab hc2 hc K).andE₁
 
 private theorem swap_last_factors (x y z : PTm n) :
     Γ ⊢[PRAAx] x * y * z ≐ x * z * y :=
@@ -356,12 +311,9 @@ theorem lo_sub_low {a b c1 c2 k : PTm n} (hb : Γ ⊢[PRAAx] le one b) (hab : Γ
     Γ ⊢[PRAAx] le (loN a b K * loD c1 c2 K * loD (a * c1) (b * c2) K * (c2 * Rv K c3) +
         loN c1 c2 K * loD a b K * loD (a * c1) (b * c2) K * (c2 * Rv K c3))
       (loN (a * c1) (b * c2) K * loD a b K * loD c1 c2 K * (c2 * Rv K c3) +
-        k * (loD a b K * loD c1 c2 K * loD (a * c1) (b * c2) K)) := by
-  exact le_congr ((add_mul _ _ _).eqTrans
-    (congrAdd (congrMul (swap_last_factors _ _ _) (.eqRefl _)) (congrMul (swap_last_factors _ _ _) (.eqRefl _))))
-    (congrAdd (.eqRefl _)
-      (congrMul (.eqRefl _) ((mul_assoc _ _ _).eqTrans (mul_comm _ _))))
-    (addition_bounds hb hab hc2 hc K).andE₂
+        k * (loD a b K * loD c1 c2 K * loD (a * c1) (b * c2) K)) :=
+  le_congr ((add_mul _ _ _).eqTrans (congrAdd (congrMul (swap_last_factors _ _ _) (.eqRefl _)) (congrMul (swap_last_factors _ _ _) (.eqRefl _))))
+    (congrAdd (.eqRefl _) (congrMul (.eqRefl _) ((mul_assoc _ _ _).eqTrans (mul_comm _ _)))) (addition_bounds hb hab hc2 hc K).andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum
 
