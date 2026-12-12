@@ -6408,15 +6408,19 @@ nonnegative. It also permits a direct test on the two source
 tables at selected primes. A third option,
 [`OrdinaryInvolutionBounded.rh_of_changes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChangeEndpoint.lean),
 allows separate changes of basis at the exceptional primes while
-retaining both global correction factors. These are alternatives.
+retaining both global correction factors. An alternative at the
+level primes is [`OrdinaryInvolutionBounded.rh_of_traces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionTraceEndpoint.lean).
+It uses two guarded trace witnesses with the corrected height
+bound. This option uses the cofinal guard and the same selected
+rank in the action and price. Neither witness has been built.
 The four tasks below describe what is needed for a determinant proof.
 
 1. **Build the finite matrices and bound their moments.** Choose a
    positive logarithm scale. Construct the actions at the two level
    primes, the stable compression, both projections and the retained
-   columns. Prove [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean),
-   including the character identities, the Gram errors before and
-   after projection and the second moment. The
+   columns. Prove [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+   or [`traceTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceAction.lean),
+   including the Gram errors and the second moment. The
    [generated projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
    reduces the regular representation part to a trace rule, a phase
    table and a rank bound. The [root criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootLevel.lean)
@@ -6453,8 +6457,15 @@ The four tasks below describe what is needed for a determinant proof.
    Construct the representation, original columns and selected
    reduced rows. The [class calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselClassAction.lean)
    reduces the laws and the isometry to support tests and sums
-   within individual classes in the inverse orientation. Verify
-   these tests and the unprojected moment bound.
+   within individual classes in the inverse orientation.
+   The [one-table construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeRemainder.lean)
+   only needs the complementary terms and one class law. The
+   [trace version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeTrace.lean)
+   permits cancellation across coordinates too. Prove that
+   the original principal trace exceeds the corrected one by
+   at most `32d`, verify the local isometries and the class
+   permutation, and establish the raw moment bound. Identify
+   the computed Gram matrices on the actual removed columns.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6492,9 +6503,15 @@ The four tasks below describe what is needed for a determinant proof.
    uses a Gram frame on the coefficient space, positive discriminant
    and an explicit cost bound. Under these conditions each
    [centered box count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisBox.lean)
-   gives a lower bound on the number of trace marks. Identify
-   the actual lattice, match the scaling and any extra coordinates
-   of the generated atlas and compare the count with the series.
+   gives a lower bound on the number of trace marks. For the
+   [generated atlas](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassDimension.lean),
+   transfer to the stored count only needs a forward map. The
+   [basis presentation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassGeometric.lean)
+   supplies it from the reference unit and simultaneous congruences.
+   One can also [select representatives](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPartialRows.lean)
+   if they alone meet the unchanged threshold. Construct the
+   actual presentation or a more general coefficient system and
+   prove the weighted comparison with the series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6539,9 +6556,10 @@ The four tasks below describe what is needed for a determinant proof.
    and phase factors. The [normalized horizontal quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedQuotient.lean)
    and [vertical quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedVerticalQuotient.lean)
    use the same derivative with error constants independent of the
-   finite cutoff. The vertical step must keep the same center.
-   Control joint displacements and changes of center, then pass to
-   the full series. Identify the resulting section algebraically
+   finite cutoff. The [joint quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiComplexAtInterval.lean)
+   handles nonnegative coordinate steps within one interval.
+   Control changes of center and signed steps, then pass to the
+   full series. Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
@@ -6584,8 +6602,12 @@ The four tasks below describe what is needed for a determinant proof.
    accepts polynomial congruences for gamma and the cofactors.
    The [frame reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFrameLocal.lean)
    recovers the local test from fixed coordinates, a volume ratio
-   on two frames and the three lattice maps. Construct the frame
-   and map certificates simultaneously above each prime.
+   on two frames and the three lattice maps. For a [cyclic lattice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitPrimes.lean)
+   it suffices to provide a generator, a nonsingular power basis,
+   the polynomial identities and four families of first-column
+   minor bounds at the exceptional primes. Construct the frame
+   certificates and prove these conditions or give general
+   simultaneous lattice maps.
    In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
    suffice for rank and the inverse prices. Alternatively prove
