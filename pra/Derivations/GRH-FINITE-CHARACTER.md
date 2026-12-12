@@ -186,15 +186,48 @@ coordinate there at time zero in the reference basis. The
 works for $L=r+R$ with any $R$, provided each level above $r$
 has just its chain coordinate and the chain entries are units.
 
-Equality of the records gives equality on the test basis, hence
-equality of the coordinate readers. The number of free scalars is
+**Checked fixed-endpoint count.** [`SpreadKrylov.count_fixed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovFixedCount.lean)
+bounds a list of distinct relative coordinate matrices modulo $p$ by
+$p^{a+k^2}$. The common reference frame supplies $X$, its orbit
+columns, the levels and unit chain coefficients. Each member supplies
+$U,Y$ with $UX=YU$, the coordinates of the orbit starting at the first
+chain vector, the same levels and the same chain coefficients modulo
+$p$. Its last row must vanish off the last chain position. These
+hypotheses even allow singular readers and composite $p≥2$.
+
+The proof [descends directly through the matrix equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovVanishing.lean).
+For $t$ from $L$ down to $r$, the chain rows $t$ through $L$ of $U$
+vanish on every column $j$ of level at most $t$ except $j=t$.
+At $L$ this follows from the last row. For the induction step the
+column $X e_j$ lies at levels at most $t$ by the cut condition.
+Row $t+1$ of $U$ kills these levels. In $(YU)_{t+1,j}$ all entries
+of $U$ above level $t$ vanish by induction, so only the term
+$Y_{t+1,t}U_{t,j}$ can survive. The chain coefficient is a unit.
+Thus $U_{t,j}=0$ as required. The case $t=r$ gives the omitted
+block for all $k$ auxiliary columns at once.
+
+The [record](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovRecord.lean)
+packs exactly
 
 $$
-\sum_{j=0}^{2r} j + rk + k(r+k) = a+k^2.
+r(2r+1)+k(2r+k) = a+k^2
 $$
 
-This last encoding still needs an iPRA proof. Together with the
-two endpoint counts it gives the required bound on the number of bases,
+residues. [Pairing columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovFold.lean)
+of lengths $j$ and $2r+1-j$ for $1≤j≤r$ gives the first rectangle.
+[Each extra coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPanel.lean)
+contributes $r$ early entries of its column of $U$, its values
+at the $r$ late orbit columns and $k$ extra entries of its column
+of $U$. Equal records give equal orbit columns and complementary
+columns. [Row recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovUnique.lean)
+uses the leading units successively, so the two coordinate readers
+agree everywhere. Bounded pigeonhole proves the count.
+
+The next step is to combine this record with the covector injection
+and the first vector. For the split matrices this requires choosing
+reference frames and transporting the matrices to those frames,
+preserving distinctness within each fibre. The target count at a
+single place is
 
 $$
 p^{n+k+k^2+a}=p^{n^2-a}.
