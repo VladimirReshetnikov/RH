@@ -6563,7 +6563,12 @@ determinant argument.
   of this residual. The [product-index theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProducts.lean)
   derives these translates from the convolution rows of the
   projector, the action on individual errors, and the amplitude
-  identities. Verify those inputs and the original bound.
+  identities. The [ideal action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTransfer.lean)
+  is an orthogonal projection for any unitary representation on
+  the coded nonsingular words. The [resulting frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
+  satisfies the Gram identity. Construct the representation and
+  frame, and verify the original bound, error projection and
+  individual translation laws.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6683,8 +6688,15 @@ determinant argument.
   Primitivity alone need not yield a unit digit for a composite
   conductor. For example, neither 2 nor 3 is a unit modulo 6.
   A [two-digit probe](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackPair.lean)
-  works locally in this example since `5·2 + 3 ≡ 1`. Extend the
-  sum to all digits and carry the result through the density test.
+  works locally in this example since `5·2 + 3 ≡ 1`. The
+  [full word construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPrimitiveResponse.lean)
+  uses the gcd of each prefix, giving the [density estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPrimitiveDensity.lean)
+  for every primitive word. A [repeated coefficient block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussReplicatedDensity.lean)
+  reduces the determinant condition to coprimality with the
+  factorial of the conductor cutoff. [Triangular coordinate rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussUnitDensity.lean)
+  give determinant one for every cutoff. The [dual coordinate test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussDualCoordinates.lean)
+  splits each pivot into a coefficient index and a lattice
+  index. Verify an applicable condition for the chosen equations.
   Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
@@ -6821,8 +6833,12 @@ determinant argument.
   corresponding finite holomorphic series. Identify this series
   with the algebraic theta section. The [uniform tail](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeTail.lean)
   and [squared frequency estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFrequencyDecay.lean)
-  give the decay needed for differentiation. The difference
-  quotient estimate is still open.
+  give the decay needed for differentiation. The [horizontal
+  quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiHorizontalIncrement.lean)
+  now has a controlled error for one mode. The [radial bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiDecayLinear.lean)
+  handles both signs of the step and the [quotient allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiQuotientBudget.lean)
+  retains the second-frequency weight. Establish the complex
+  difference quotient for the full series.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -6935,6 +6951,14 @@ determinant argument.
   [Cofactors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCofactorPair.lean)
   with product a permitted prime power modulo the common monic
   polynomial give the required pullbacks on a stable lattice.
+  The [stack calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexStackIdentity.lean)
+  recovers the forward identity from exact changes of both
+  polynomial representatives before reduction, the volume and
+  the auxiliary factors. The [border calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexBlockIdentity.lean)
+  reads those factors from the lower zeros and diagonal of
+  each auxiliary row. Apply the left test to the adjoint change.
+  For the [twist volume](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexVolume.lean)
+  a product identity modulo the defining polynomial suffices.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
