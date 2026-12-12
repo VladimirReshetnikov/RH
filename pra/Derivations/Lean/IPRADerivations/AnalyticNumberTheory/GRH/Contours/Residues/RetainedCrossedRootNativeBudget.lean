@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootRounding
+import IPRADerivations.Core.OrderTactics
 
 /-! The original constant 323 on the round-paid principal residue, given the numerical harmonic charge. -/
 
@@ -13,8 +14,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexLogarithmRemainder (normSq)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded qnormSq qnormSq_represents bounded_to_cleared comparison_of_cleared bounded_of_cleared comparison_to_cleared)
 open OneSidedReportScaleTerms (reportHT reportLT)
@@ -51,9 +51,7 @@ theorem rounded_native_root_radius (z y T : PTm n) (h : Γ ⊢[PRAAx] nativeRoot
   have hn := qnormSq_represents z a E hE (raw_represents z)
   have ht := normalize_preserves_value (ZT.ofNat N) one (le_refl (Γ := Γ) one)
   have hc := comparison_to_cleared _ _ _ _ _ _ hn ht h
-  have hy : Γ ⊢[PRAAx] le y (succ (isqrt y)*succ (isqrt y)) :=
-    le_of_lt (le_congr (.eqRefl _) (congrMul (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm)
-      (lt_isqrt_succ_sq y))
+  have hy : Γ ⊢[PRAAx] le y (succ (isqrt y)*succ (isqrt y)) := by ipra_le! with [lt_isqrt_succ_sq (Γ := Γ) y]
   have ha : Γ ⊢[PRAAx] le N (A*A) :=
     le_congr (.eqRefl _) (by dsimp only [A]; ipra_ring) (mul_le_mul_left (F*F) hy)
   exact bounded_of_cleared z a E A one hE (le_refl one) (raw_represents z)
@@ -67,26 +65,19 @@ private theorem radius_paid (r q J h T : PTm n) (hh : Γ ⊢[PRAAx] le (num 10) 
     Γ ⊢[PRAAx] le (A*G+D) ((num 291*h*(T*T))*(D*G)) := by
   intro G A D
   let V := h*(T*T)
-  let W := weightedChargeMass chargeBody J h q
-  have hV : Γ ⊢[PRAAx] le (num 10) V := le_congr (Common.mul_one_right _) (.eqRefl _)
-    (Common.mul_le_mul hh (positive_product _ _ hT hT))
-  have main : Γ ⊢[PRAAx] le (num 352*A) (num 102172*D*V) :=
-    le_congr (by dsimp only [A,leadingNumeratorAt]; ipra_ring)
-      (by dsimp only [D,V,leadingDenominator,chargeDenominator]; ipra_ring)
-      (mul_le_mul_left (num 56*h) (show Γ ⊢[PRAAx] le (num 352*W)
-        (num 3649*(chargeDenominator*weightDenominator J)*(T*T)) from hc))
-  have room : Γ ⊢[PRAAx] le (num 352 : PTm n) (num 260*V) := le_trans
-    (le_of_eq_add (d := num 2248) (by ipra_ring : Γ ⊢[PRAAx] num 260*num 10 ≐ num 352+num 2248))
-    (mul_le_mul_left (num 260) hV)
-  have err : Γ ⊢[PRAAx] le (num 352*D) (num 260*D*V) :=
-    le_congr (mul_comm _ _) (by ipra_ring) (mul_le_mul_left D room)
-  have whole : Γ ⊢[PRAAx] le (A+D) ((num 291*V)*D) :=
-    Common.mul_cancel_le (Common.one_le_succ (num 351))
-      (le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ main err))
-  have atG : Γ ⊢[PRAAx] le (A*G+D) ((A+D)*G) :=
-    le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add_left (A*G) (le_congr (Common.mul_one_right D) (.eqRefl _) (mul_le_mul_left D (unit_positive r))))
-  exact le_trans atG (le_congr (.eqRefl _) (by dsimp only [V]; ipra_ring) (mul_le_mul_right G whole))
+  have hV : Γ ⊢[PRAAx] le (num 10) V := by
+    dsimp only [V]
+    ipra_le! with [Common.mul_le_mul hh (by ipra_pos : Γ ⊢[PRAAx] le one (T*T))]
+  have whole : Γ ⊢[PRAAx] le (A+D) ((num 291*V)*D) := by
+    have h1 := mul_le_mul_left (num 56*h) hc
+    have h2 := mul_le_mul_left D hV
+    dsimp only [A, D, V, leadingNumeratorAt, leadingDenominator, chargeDenominator, harmonicBudget] at h1 h2 ⊢
+    ipra_le! with [h1, h2]
+  have atG : Γ ⊢[PRAAx] le (A*G+D) ((A+D)*G) := by
+    ipra_le! with [mul_le_mul_left D (by ipra_pos : Γ ⊢[PRAAx] le one G)]
+  refine le_trans atG ?_
+  dsimp only [V] at whole
+  ipra_le! with [mul_le_mul_right G whole]
 
 private theorem square_paid (z y h T : PTm n)
     (hwidth : Γ ⊢[PRAAx] le (num 100*(h*h)) (num 121*y))
@@ -97,20 +88,16 @@ private theorem square_paid (z y h T : PTm n)
   let a := rawGaussian z
   let E := d*d
   have hd : Γ ⊢[PRAAx] le one d := raw_den_positive z
-  have hE := positive_product d d hd hd
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
   have raw : Γ ⊢[PRAAx] le (normSq a) ((P*P)*E) :=
     le_congr (by ipra_ring) (.eqRefl _) (bounded_to_cleared z a d P one hd (le_refl one) (raw_represents z) hz)
   have root : Γ ⊢[PRAAx] le (P*P) Y := by
-    let V := (T*T)*(T*T)*y
-    have hp : Γ ⊢[PRAAx] le (num 100*(P*P)) (num 10246401*V) :=
-      le_congr (by dsimp only [P]; ipra_ring) (by dsimp only [V]; ipra_ring)
-        (mul_le_mul_left ((num 291*num 291)*((T*T)*(T*T))) hwidth)
-    have room : Γ ⊢[PRAAx] le (num 10246401*V) (num 100*Y) :=
-      le_of_eq_add (d := num 186499*V) (by dsimp only [Y,V]; ipra_ring)
-    exact Common.mul_cancel_le (Common.one_le_succ (num 99)) (le_trans hp room)
+    have h1 := mul_le_mul_left ((T*T)*(T*T)) hwidth
+    dsimp only [P, Y]
+    ipra_le! with [h1]
   exact comparison_of_cleared _ _ _ _ E one hE (le_refl one) (qnormSq_represents z a d hd (raw_represents z))
     (normalize_preserves_value (ZT.ofNat Y) one (le_refl one))
-    (le_congr (one_mul _).eqSymm (.eqRefl _) (le_trans raw (mul_le_mul_right E root)))
+    (by ipra_le! with [raw, mul_le_mul_right E root])
 
 /-- The common harmonic and rounded-width budgets pay the native
 constant for any literal rational residue sum. -/
@@ -123,10 +110,10 @@ theorem native_norm_of_rounded_width (z r y q J T : PTm n)
     (Γ ⊢[PRAAx] nativeRootNorm z y T) := by
   intro h hc mark
   have width := report_width_squared y hy
-  have den := positive_product (Γ := Γ) (leadingDenominator J) (unit r)
-    (positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J)) (unit_positive r)
+  have den : Γ ⊢[PRAAx] le one (leadingDenominator J*unit r) := by
+    ipra_pos with [weight_denominator_positive (Γ := Γ) J] using [leadingDenominator]
   exact square_paid _ y h T width.andE₂ (bounded_radius_mono _ _ _ _ _ den (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (radius_paid r q J h T width.andE₁ hT hc)) mark)
+    (by ipra_le! with [radius_paid r q J h T width.andE₁ hT hc]) mark)
 
 /-- The exact native constant `323` is an object bound on the literal principal residue, once the original harmonic sum is paid. -/
 theorem principal_residue_native_constant (p r n₀ y q J L S X U : PTm n)

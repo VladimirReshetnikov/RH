@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPrincipalPoleAlgebra
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalFactorialEulerSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
+import IPRADerivations.Core.OrderTactics
 
 /-! An explicit bound for the principal logarithmic prefix and the
 finite regularized slope model at the original real point. -/
@@ -19,7 +20,7 @@ open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_triangle_same)
 open GaussianRationalFactorialEulerSums (scale_zero_value)
-open GaussianRationalHorner (canonical positive_product qadd qmul qzero)
+open GaussianRationalHorner (canonical qadd qmul qzero)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub qsub_canonical)
 open GaussianRationalReciprocal (bounded_negative bounded_product bounded_product_one_left)
@@ -42,8 +43,8 @@ private theorem log_row_bounded (q K p a b tp tn den N B : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)
     (hden : Γ ⊢[PRAAx] le one den) (hB : Γ ⊢[PRAAx] le N (unit B)) :
     Γ ⊢[PRAAx] bounded (qmul (unitDirichletRow q K p N a b tp tn den) (logSample p N)) (two*B) N := by
-  have hD := positive_product N (num 64) hN (Common.one_le_succ (num 63))
-  have pw := power_weight one K a b N hb (le_congr (one_mul _).eqSymm (.eqRefl _) ha) hN
+  have hD : Γ ⊢[PRAAx] le one (N*num 64) := by ipra_pos
+  have pw := power_weight one K a b N hb (by ipra_le! with [ha]) hN
   have hw := le_congr (congrMul (pw_one N) (.eqRefl _)) (.eqRefl _) pw
   have phase := weighted_phase_of_weight N K p N a b tp tn den hp hN hN hw hden
   have hUnit : Γ ⊢[PRAAx] bounded (unitSample q N) one one :=
@@ -51,9 +52,7 @@ private theorem log_row_bounded (q K p a b tp tn den N B : PTm n)
   have w := bounded_product_one_left hD hUnit phase
   have L := log_sample_bounded p N B hN hB
   have out := bounded_product _ _ _ _ _ _ hD (le_refl _) w L
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD (le_refl _)) hN
-    (le_congr (by ipra_ring) (by ipra_ring)
-      (mul_le_mul_right (B*N) (le_of_eq_add (d := num 63) (by ipra_ring) : Γ ⊢[PRAAx] le (num 65) (num 128)))) out
+  exact bounded_radius_mono _ _ ((N*num 64)*one) _ _ (by ipra_pos) hN (by ipra_le!) out
 
 /-- The complete first logarithmic prefix pays only the square of the
 cutoff height, with arbitrary original observation clocks. -/
@@ -65,22 +64,17 @@ theorem log_head_bound (N q K p a b tp tn den B : PTm n)
   let x := logData q K p a b tp tn den
   let f := PrimeRemainderPrincipalPrefixStep.logBody
   have rows : Γ ⊢[PRAAx] PrimeRemainderHarmonicDistance.liveRows f constantBody N x qzero zero (two*B) one := by
-    ipra_enter [hi]
+    ipra_enter [hi] with [hp' := hp, hb' := hb, ha' := ha, hden' := hden, hB' := hB, hq' := hq] using
+      [PTm.subst_num, subst_unit]
     let sh (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have hp' : Δ ⊢[PRAAx] le (num 7) (sh p) := by
-      simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp).wk
-    have hB' : Δ ⊢[PRAAx] le (sh N) (unit (sh B)) := by
-      simpa only [sh,Syn.shift,subst_unit] using (Order.shift_le hB).wk
     have row := log_row_bounded (sh q) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) (succ i) (sh B)
-      hp' (Common.one_le_succ i) (Order.shift_one_le hb).wk (Order.shift_le ha).wk
-      (Order.shift_one_le hden).wk (le_trans hi hB')
-    have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
+      hp' (by ipra_pos) hb' ha' hden' (le_trans hi hB')
     have read := log_row_at (sh q) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) i hq'
     have done := distance_congr read.eqSymm (.eqRefl _)
       (by ipra_ring : Δ ⊢[PRAAx] two*sh B ≐ zero*succ i+two*sh B)
-      (one_mul _).eqSymm ((distance_zero_iff _ _ _ (Common.one_le_succ i)).iffMpr row)
+      (one_mul _).eqSymm ((distance_zero_iff _ _ _ (by ipra_pos)).iffMpr row)
     simpa only [Δ,i,x,f,sh,Syn.shift,subst_logData,constant_entry,GaussianRationalHorner.subst_qzero,
       PTm.subst_zero,PTm.subst_succ,PTm.subst_mul,one,two] using done
   have cmp := PrimeRemainderHarmonicDistance.compare f constantBody N x qzero zero (two*B) one B
@@ -105,18 +99,15 @@ theorem corrected_slope_step (D x W W' L M U : PTm n)
   let h := radiusPoint one D
   let nL := qnegative L
   let a := radiusPoint D one
-  have hDU := positive_product _ _ hD hU
   have shift := distance_mul_left (Γ := Γ) hD hU (radius_bounded one D hD) hm
   have step : Γ ⊢[PRAAx] distanceBounded (qsub W' W) (qmul h nL) two (D*U) :=
     distance_congr (qmul_roundtrip h a (qsub W' W) (inverse_radius D one hD (le_refl _))
       (qsub_canonical _ _)) (.eqRefl _) (one_mul _) (.eqRefl _) shift
-  have UDU : Γ ⊢[PRAAx] le U (D*U) :=
-    le_congr (one_mul U) (.eqRefl _) (mul_le_mul_right U hD)
+  have UDU : Γ ⊢[PRAAx] le U (D*U) := by ipra_le! with [mul_le_mul_right U hD]
   have small : Γ ⊢[PRAAx] bounded (qmul h nL) one U := by
     have bound := bounded_product_one_left hD (bounded_negative L M one (le_refl _) hL)
       (radius_bounded one D hD)
-    exact bounded_radius_mono _ _ _ _ _ hD hU
-      (le_congr (congrMul (Common.mul_one_right M).eqSymm (.eqRefl _)) (one_mul D).eqSymm hpay)
+    exact bounded_radius_mono _ _ _ _ _ hD hU (by ipra_le! with [hpay])
       (GaussianRationalReciprocal.bound_congr (GaussianRationalPowerAlgebra.qmul_commutative nL h)
         (.eqRefl _) (.eqRefl _) bound)
   have drop : Γ ⊢[PRAAx] distanceBounded W' W (num 3) U := by

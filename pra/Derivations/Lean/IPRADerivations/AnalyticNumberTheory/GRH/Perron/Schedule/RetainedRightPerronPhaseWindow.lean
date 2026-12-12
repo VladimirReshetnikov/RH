@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedRightPerronRamp
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterIntegralAnchor
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Separate the fixed numerical weight from the original finite cutoff window. -/
 
@@ -13,13 +15,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (projections projections_pack)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianFactorBudget (power_positive)
 open GaussianNamedNaturalScale (natural_point_bound)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalNaturalScale (natScale natScale_as_product)
@@ -113,13 +114,13 @@ private theorem numerator_weight_bound (p B h S H j : PTm n)
   let C := pw B (num 3)
   let z := ComplexPhase.sample p B (S*H) j S
   let h₆ := num 6*h
-  have hd : Γ ⊢[PRAAx] le one h₆ := positive_product _ _ (Common.one_le_succ (num 5)) hh
+  have hd : Γ ⊢[PRAAx] le one h₆ := by ipra_pos [hh]
   have numBound := bound_congr (natScale_as_product C z).eqSymm (mul_comm C (num 3)) (.eqRefl _)
     (bounded_product_one (natural_point_bound C) (ComplexPhaseMagnitude.sample_bound_three p B (S*H) j S (.andI hB hS)))
   have inv := inverse_bound _ _ _ hd (le_refl one) (kernel_denominator_lower h S H j hS)
   have both := bounded_product _ _ _ _ _ _ (le_refl one) hd numBound inv
   exact bound_congr (.eqRefl _) (by ipra_ring) (by dsimp only [weightDenominator,h₆]; ipra_ring)
-    (bounded_product _ _ _ _ _ _ hS (positive_product _ _ (le_refl one) hd) (contour_step_bound S hS) both)
+    (bounded_product _ _ _ _ _ _ hS (by ipra_pos [hd]) (contour_step_bound S hS) both)
 
 /-- The two phase unit bounds over the literal window, with the mesh denominator retained. -/
 theorem phase_window_bound (p t B h S H U N : PTm n)
@@ -135,18 +136,15 @@ theorem phase_window_bound (p t B h S H U N : PTm n)
   let a := monus (sh S*sh H) (sh U)
   let j := a+i
   let Δ := lt i (two*sh U) :: Γ.map Fm.shift
-  have hB' : Δ ⊢[PRAAx] le one (sh B) := (Order.shift_one_le hB).wk
-  have hh' : Δ ⊢[PRAAx] le one (sh h) := (Order.shift_one_le hh).wk
-  have hS' : Δ ⊢[PRAAx] le one (sh S) := (Order.shift_one_le hS).wk
-  have hN' : Δ ⊢[PRAAx] le one (sh N) := (Order.shift_one_le hN).wk
-  have w := numerator_weight_bound (sh p) (sh B) (sh h) (sh S) (sh H) j hB' hh' hS'
-  have ph := ComplexPhaseMagnitude.sample_bound_three (sh t) (sh N) j (sh S*sh H) (sh S) (.andI hN' hS')
+  ipra_wk [hB, hh, hS, hN] using [sh, Syn.shift]
+  have w := numerator_weight_bound (sh p) (sh B) (sh h) (sh S) (sh H) j hB hh hS
+  have ph := ComplexPhaseMagnitude.sample_bound_three (sh t) (sh N) j (sh S*sh H) (sh S) (.andI hN hS)
   have e := phase_body_at (Γ := Δ) (sh p) (sh t) (sh B) (sh h) (sh S) (sh H) a (sh N) i
   have result : Δ ⊢[PRAAx] bounded
       (inst2 phaseBody i (cutoffData (sh p) (sh t) (sh B) (sh h) (sh S) (sh H) a (sh N)))
       (num 9*pw (sh B) (num 3)) (weightDenominator (sh h) (sh S)) :=
     bound_congr e.eqSymm (by ipra_ring) (Common.mul_one_right _)
-      (bounded_product _ _ _ _ _ _ (weight_denominator_positive (sh h) (sh S) hh' hS') (le_refl one) w ph)
+      (bounded_product _ _ _ _ _ _ (weight_denominator_positive (sh h) (sh S) hh hS) (le_refl one) w ph)
   simpa only [summandsBounded,X,a,Δ,i,sh,Syn.shift,subst_cutoffData,subst_weightDenominator,
     PTm.subst_num,PTm.subst_mul,PTm.subst_monus,pw,subst_ap2,two,one,PTm.subst_succ,PTm.subst_zero]
     using result
@@ -164,7 +162,8 @@ theorem cutoff_window_exact_weight (p s B h S H U N : PTm n)
   let P := phaseWindow p (clock s) B h S H U N
   exact distance_congr ((qmul_commutative P W).eqTrans (cutoff_window_weight p s B h S H U N).eqSymm)
     (qmul_commutative P I) (Common.mul_one_right _) (.eqRefl _)
-    (distance_mul_left (weight_denominator_positive h S hh hS) (unit_positive _)
+    (distance_mul_left (weight_denominator_positive h S hh hS)
+      (by ipra_pos : Γ ⊢[PRAAx] le one (unit (clock s)))
       (phase_window_bound p (clock s) B h S H U N hB hh hS hN) (integral_weight_distance (clock s) two N hN))
 
 /-- Retiming the Euler phase holds the original cutoff, right ordinates,
@@ -177,27 +176,23 @@ theorem phase_window_later (p t t' B h S H U N : PTm n)
   let a := monus (S*H) U
   let X := cutoffData p t' B h S H a N
   let Y := cutoffData p t B h S H a N
-  have hd := weight_denominator_positive h S hh hS
   refine sum_distance phaseBody phaseBody (two*U) X Y (num 3*pw B (num 3)) (weightDenominator h S*unit t)
-    (positive_product _ _ hd (unit_positive t)) (.allI (.impI ?_))
+    (by ipra_pos with [weight_denominator_positive (Γ := Γ) h S hh hS]) (.allI (.impI ?_))
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let a' := monus (sh S*sh H) (sh U)
   let j := a'+i
   let Δ := lt i (two*sh U) :: Γ.map Fm.shift
-  have hB' : Δ ⊢[PRAAx] le one (sh B) := (Order.shift_one_le hB).wk
-  have hh' : Δ ⊢[PRAAx] le one (sh h) := (Order.shift_one_le hh).wk
-  have hS' : Δ ⊢[PRAAx] le one (sh S) := (Order.shift_one_le hS).wk
-  have hN' : Δ ⊢[PRAAx] le one (sh N) := (Order.shift_one_le hN).wk
-  have ht' : Δ ⊢[PRAAx] le (sh t) (sh t') := (Order.shift_le ht).wk
-  have w := numerator_weight_bound (sh p) (sh B) (sh h) (sh S) (sh H) j hB' hh' hS'
-  have ph := ComplexPhase.later_error (sh t) (sh t') (sh N) j (sh S*sh H) (sh S) hN' ht'
+  ipra_wk [hB, hh, hS, hN, ht] using [sh, Syn.shift]
+  have w := numerator_weight_bound (sh p) (sh B) (sh h) (sh S) (sh H) j hB hh hS
+  have ph := ComplexPhase.later_error (sh t) (sh t') (sh N) j (sh S*sh H) (sh S) hN ht
   have e := phase_body_at (Γ := Δ) (sh p) (sh t') (sh B) (sh h) (sh S) (sh H) a' (sh N) i
   have f := phase_body_at (Γ := Δ) (sh p) (sh t) (sh B) (sh h) (sh S) (sh H) a' (sh N) i
   simpa only [termsDistance,X,Y,a,a',Δ,i,sh,Syn.shift,subst_cutoffData,subst_weightDenominator,subst_unit,
     PTm.subst_num,PTm.subst_mul,PTm.subst_monus,pw,subst_ap2,two,one,PTm.subst_succ,PTm.subst_zero]
     using distance_congr e.eqSymm f.eqSymm (Common.mul_one_right _) (.eqRefl _)
-      (distance_mul_left (weight_denominator_positive (sh h) (sh S) hh' hS') (unit_positive (sh t)) w ph)
+      (distance_mul_left (weight_denominator_positive (sh h) (sh S) hh hS)
+        (by ipra_pos : Δ ⊢[PRAAx] le one (unit (sh t))) w ph)
 
 /-- With the exact reciprocal square in place, a later phase comparison
 retains inverse-square decay at each positive Euler index. -/
@@ -208,10 +203,12 @@ theorem exact_weight_phase_window_later (p t t' B h S H U N : PTm n)
       (qmul (inversePower two N) (phaseWindow p t' B h S H U N))
       (qmul (inversePower two N) (phaseWindow p t B h S H U N))
       ((two*U)*(num 3*pw B (num 3))) (pw N two*(weightDenominator h S*unit t)) := by
-  have hP := power_positive N two hN
+  have hP : Γ ⊢[PRAAx] le one (pw N two) := by ipra_pos
   have factor : Γ ⊢[PRAAx] bounded (inversePower two N) one (pw N two) := radius_bounded one _ hP
   exact distance_congr (.eqRefl _) (.eqRefl _) (one_mul _) (.eqRefl _)
-    (distance_mul_left hP (positive_product _ _ (weight_denominator_positive h S hh hS) (unit_positive t))
+    (distance_mul_left hP
+      (by ipra_pos with [weight_denominator_positive (Γ := Γ) h S hh hS] :
+        Γ ⊢[PRAAx] le one (weightDenominator h S*unit t))
       factor (phase_window_later p t t' B h S H U N hB hh hS hN ht))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightPerronPhaseWindow

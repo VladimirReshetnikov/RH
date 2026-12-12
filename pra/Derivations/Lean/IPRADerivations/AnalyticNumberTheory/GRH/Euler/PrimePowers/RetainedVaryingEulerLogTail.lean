@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerLogCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRawTerminalCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.GaussianDyadicHyperbolaTail
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! A common dyadic row bound for all numerical orders in the finite
 sampled Euler product. -/
@@ -14,9 +16,9 @@ open_ipra
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.Analysis
 open ComplexPhase (logSample)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono_one bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono_one bounded_radius_mono_den)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power bounded_product_one bound_congr)
@@ -30,7 +32,7 @@ open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimePowerEulerLine (source subst_source)
 open RetainedVaryingEulerCutoff (data subst_data dirichletBody eulerBody dirichlet_body_at euler_body_at)
 open RetainedVaryingEulerLogCutoff (orderData subst_orderData weighted_body_at eulerOrderBody dirichletOrderBody)
-open GaussianDyadicRowTail (rows cutoff subst_cutoff)
+open GaussianDyadicRowTail (rows cutoff)
 open GaussianDyadicHyperbolaTail (thresholdAt rectangular_at_hyperbola_at)
 open RetainedGaussianHyperbolaTail (rectangularProduct hyperbolicProduct)
 open RawCharacterDyadicRate (gap subst_gap)
@@ -82,9 +84,9 @@ theorem factors_at_shell_at_gap (q o c l K p a b g tpos tneg den N k j r : PTm n
   let u := r+stepsTo N one d r
   let B := d*succ u
   let L := logWeight l N
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ (Common.one_le_succ _) hg
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hd (Common.one_le_succ _)
-  have hn := le_trans (unit_positive _) hN
+  have hd : Γ ⊢[PRAAx] le one d := by ipra_pos using [d, rate, stride]
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos
+  have hn : Γ ⊢[PRAAx] le one N := le_trans (b := unit (r*rate g k)) (by ipra_pos) hN
   have band := actual_band N d r hd hN
   have weight : Γ ⊢[PRAAx] bounded W (pw B j) one :=
     bounded_power_integer _ B j (log_sample_bounded l N B hn band.andE₂)
@@ -93,10 +95,9 @@ theorem factors_at_shell_at_gap (q o c l K p a b g tpos tneg den N k j r : PTm n
   have exp : Γ ⊢[PRAAx] le (pw B j*B) (pw B (succ k)) :=
     le_congr (pw_succ B j) (.eqRefl _) (pw_le_pw_exp hB (Order.succ_le_succ hj))
   have euler := bounded_radius_mono_one exp (bounded_product_one weight log)
-  have hden : Γ ⊢[PRAAx] le one (N*unit r) := positive_product _ _ hn (unit_positive r)
-  have pay : Γ ⊢[PRAAx] le (N*unit r) (num 16*(N*unit u)) :=
-    le_trans (mul_le_mul_left N (unit_monotone (le_add_right _ _)))
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (N*unit u) (Common.one_le_succ (num 15))))
+  have hden : Γ ⊢[PRAAx] le one (N*unit r) := by ipra_pos
+  have pay : Γ ⊢[PRAAx] le (N*unit r) (num 16*(N*unit u)) := by
+    ipra_le! with [mul_le_mul_left N (unit_monotone (le_add_right _ _) : Γ ⊢[PRAAx] le (unit r) (unit u))]
   have read (z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (pw B (succ k)) one) :
       Γ ⊢[PRAAx] bounded (qmul z A) (mass g k) (N*unit r) :=
     bounded_radius_mono_den hden pay
@@ -129,6 +130,7 @@ theorem dyadic_factor_rows_at_gap (euler : Bool) (q o c l K p a b g tpos tneg de
       (rate g k) (mass g k) := by
   intro x
   refine .allI (.allI (.impI ?_))
+  simp only [x, Syn.shift, inst2_shiftBody, subst_data, subst_orderData, subst_rate, subst_mass, Syn.subst_var]
   let sh (z : PTm n) := Syn.shift (Syn.shift z)
   let r : PTm (n+2) := var (Fin.succ (0 : Fin (n+1)))
   let i : PTm (n+2) := var 0
@@ -137,31 +139,21 @@ theorem dyadic_factor_rows_at_gap (euler : Bool) (q o c l K p a b g tpos tneg de
   let Δ := le D N :: (Γ.map Fm.shift).map Fm.shift
   let X := data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
   let y := orderData (sh l) (sh j) (sh s) X
-  have src : Δ ⊢[PRAAx] source (sh q) (sh o) (sh c) (sh p) (sh den) := by
-    simpa only [sh,Syn.shift,Fm.shift,subst_source] using hs.shift.shift.wk
-  have pos : Δ ⊢[PRAAx] le one (sh b) := (Order.shift_one_le (Order.shift_one_le hb)).wk
-  have gapPos : Δ ⊢[PRAAx] le one (sh g) := (Order.shift_one_le (Order.shift_one_le hg)).wk
-  have gap' : Δ ⊢[PRAAx] gap (sh g) (sh a) (sh b) := by
-    simpa only [sh,Syn.shift,Fm.shift,subst_gap] using hgap.shift.shift.wk
-  have top : Δ ⊢[PRAAx] le D N := Prf.hyp0
+  ipra_wk [hs, hb, hg, hgap, hj, hS] using [sh, Syn.shift, subst_source, subst_gap]
   have base (t : PTm (n+2)) (h : Δ ⊢[PRAAx] le t (sh k)) :=
     factors_at_shell_at_gap (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh g) (sh tpos) (sh tneg)
-      (sh den) N (sh k) t r src pos gapPos gap' h top
-  have point : Δ ⊢[PRAAx] bounded (inst2 (if euler then eulerOrderBody else dirichletOrderBody) N y)
-      (mass (sh g) (sh k)) (N*unit r) := by
-    cases euler
-    · have h := (base (sh s) (Order.shift_le (Order.shift_le hS)).wk).andE₁
-      have read := (weighted_body_at (Γ := Δ) false dirichletBody (sh l) (sh j) (sh s) X N).eqTrans
-        (qmul_congr (.eqRefl _) (dirichlet_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
-          (sh tpos) (sh tneg) (sh den) N))
-      exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) h
-    · have h := (base (sh j) (Order.shift_le (Order.shift_le hj)).wk).andE₂
-      have read := (weighted_body_at (Γ := Δ) true eulerBody (sh l) (sh j) (sh s) X N).eqTrans
-        (qmul_congr (.eqRefl _) (euler_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
-          (sh tpos) (sh tneg) (sh den) N))
-      exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) h
-  simpa only [x,y,X,N,D,i,r,Δ,sh,Syn.shift,inst2_shiftBody,subst_data,subst_orderData,subst_cutoff,
-    subst_rate,subst_mass,subst_unit,Syn.subst_var,PTm.subst_succ,PTm.subst_mul] using point
+      (sh den) N (sh k) t r hs hb hg hgap h Prf.hyp0
+  cases euler
+  · have h := (base (sh s) hS).andE₁
+    have read := (weighted_body_at (Γ := Δ) false dirichletBody (sh l) (sh j) (sh s) X N).eqTrans
+      (qmul_congr (.eqRefl _) (dirichlet_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
+        (sh tpos) (sh tneg) (sh den) N))
+    exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) h
+  · have h := (base (sh j) hj).andE₂
+    have read := (weighted_body_at (Γ := Δ) true eulerBody (sh l) (sh j) (sh s) X N).eqTrans
+      (qmul_congr (.eqRefl _) (euler_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
+        (sh tpos) (sh tneg) (sh den) N))
+    exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) h
 
 /-- Both independently weighted terms satisfy the original dyadic row
 condition on one common stride for all orders in the binomial fold. -/
@@ -187,7 +179,7 @@ theorem rectangular_near_hyperbola_at_gap (q o c l K p a b g tpos tneg den k j X
       (hyperbolicProduct eulerOrderBody dirichletOrderBody X x) two E := by
   intro x
   have orderBound : Γ ⊢[PRAAx] le (monus k j) k := Common.monus_le_self _ _
-  have weight : Γ ⊢[PRAAx] le one (rate g k) := positive_product _ _ (Common.one_le_succ _) hg
+  have weight : Γ ⊢[PRAAx] le one (rate g k) := by ipra_pos using [rate, stride]
   exact rectangular_at_hyperbola_at eulerOrderBody dirichletOrderBody X x (rate g k) (mass g k) (mass g k) E
     weight (dyadic_factor_rows_at_gap true q o c l K p a b g tpos tneg den k j (monus k j) hs hb hg hgap hj orderBound)
     (dyadic_factor_rows_at_gap false q o c l K p a b g tpos tneg den k j (monus k j) hs hb hg hgap hj orderBound) hE hX

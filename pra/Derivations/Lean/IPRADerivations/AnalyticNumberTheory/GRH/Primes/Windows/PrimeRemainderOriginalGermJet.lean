@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPoleDerivativeChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPhysicalGermSample
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedAxisCenter
+import IPRADerivations.Core.OrderTactics
 
 /-! The original principal and retained finite chart germs at every
 physical cubic-mesh numerator. Their exact observations and derivative
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderOriginalGermJet
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate canonical qzero qmul qadd positive_product)
+open GaussianRationalHorner (evaluate canonical qzero qmul qadd)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (reciprocal subst_reciprocal)
 open GaussianRationalLowerBounds (lower lower_congr)
@@ -88,10 +89,8 @@ def principalThreshold (q J : PTm n) : PTm n := meshThreshold (principalPairCap 
 private theorem principal_floor_unit (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hL : Γ ⊢[PRAAx] le (num 8) L) :
     Γ ⊢[PRAAx] lower (evaluate (principalDenominator q J (principalStage q J L)) qzero) one (num 8*q) := by
-  let D := num 8*q
-  have hD := positive_product (num 8) q (Common.one_le_succ (num 7)) hq
-  exact lower_weaken _ one D (num 3) D hD hD
-    (Common.mul_le_mul (Common.one_le_succ (num 2)) (le_refl D)) (principal_denominator_floor q J L hq hL)
+  exact lower_weaken _ one (num 8*q) (num 3) (num 8*q) (by ipra_pos [hq]) (by ipra_pos [hq])
+    (Common.mul_le_mul (by ipra_pos) (le_refl _)) (principal_denominator_floor q J L hq hL)
 
 /-- All orders of the actual principal finite chart germ have the
 physical derivative cap on the cubic mesh. -/
@@ -105,8 +104,8 @@ theorem principal_jet_bound (q J L a g K e : PTm n) (hq : Γ ⊢[PRAAx] le one q
   have pair := principal_pair_coefficients q J k hq
   exact PrimeRemainderPhysicalGermScale.scaled_jet_sample_bound (principalNumerator q J k) (principalDenominator q J k)
     (pred d) d (num 16) a g (principalPairCap q J) (num 8*q) K e
-    (slope_length _ _ _) (value_length _ _) pair.andE₁ pair.andE₂ (Common.one_le_succ (num 15)) ha
-    (positive_product (num 8) q (Common.one_le_succ (num 7)) hq) (principal_floor_unit q J L hq hL) ht he
+    (slope_length _ _ _) (value_length _ _) pair.andE₁ pair.andE₂ (by ipra_pos) ha
+    (by ipra_pos [hq]) (principal_floor_unit q J L hq hL) ht he
 
 /-- The actual compensated order-zero principal jet recovers the original
 finite logarithmic derivative quotient after the physical shift. -/
@@ -123,15 +122,13 @@ theorem principal_zero_readback (q J L a g K : PTm n) (hq : Γ ⊢[PRAAx] le one
   intro C t z x
   let k := principalStage q J L
   let d := pred (termCountFor q J k)
-  let PN := principalNumerator q J k
-  let QN := principalDenominator q J k
   have pair := principal_pair_coefficients q J k hq
-  have step := scaled_jet_zero_at_threshold PN QN (pred d) d (num 16) a g K (principalPairCap q J) (num 8*q)
-    (slope_length _ _ _) (value_length _ _) pair.andE₂ (positive_product (num 8) q (Common.one_le_succ (num 7)) hq)
-    (Common.one_le_succ (num 15)) ha (principal_floor_unit q J L hq hL) ht
+  have step := scaled_jet_zero_at_threshold (principalNumerator q J k) (principalDenominator q J k)
+    (pred d) d (num 16) a g K (principalPairCap q J) (num 8*q) (slope_length _ _ _) (value_length _ _)
+    pair.andE₂ (by ipra_pos) (by ipra_pos) ha (principal_floor_unit q J L hq hL) ht
   have atU := principal_sample_values q J k a g ha
   have at0 := center_pair (Γ := Γ) C d z (PrincipalRightUniformDerivative.innerNumerator J) (num 8)
-    (source_length q J k) (scheduled_degree_positive q J k) (Common.one_le_succ (num 7)) (pole_canonical J)
+    (source_length q J k) (scheduled_degree_positive q J k) (by ipra_pos) (pole_canonical J)
   exact step.eqTrans (qsub_congr (quotient_congr atU.andE₁ (qmul_congr (.eqRefl _) atU.andE₂))
     (quotient_congr at0.andE₁ at0.andE₂))
 
@@ -157,10 +154,9 @@ theorem retained_named_denominator_floor (q o J s : PTm n)
   let D := RetainedAxisCenter.centerDenominator q J
   let L := RetainedEulerCenterReadback.lipschitz q J
   let v := RetainedEulerCenterReadback.center s q o J one zero zero
-  have sourceFloor : Γ ⊢[PRAAx] lower v L D := RetainedAxisCenter.center_lower q o J s hq ho hs
   have hD := RetainedAxisCenter.denominator_positive (Γ := Γ) q J
-  have hL : Γ ⊢[PRAAx] le one L := le_add_right _ _
-  have qFloor := lower_weaken v one D L D hD hD (Common.mul_le_mul hL (le_refl D)) sourceFloor
+  have qFloor := lower_weaken v one D L D hD hD (Common.mul_le_mul (le_add_right _ _) (le_refl D))
+    (RetainedAxisCenter.center_lower q o J s hq ho hs)
   have e : Γ ⊢[PRAAx] evaluate (retainedDenominator q o J k s') qzero ≐ v :=
     (retained_denominator_center q o J k s').eqTrans
       ((constant_at_one C d J).eqSymm.eqTrans (retained_center_readback s q o J))
@@ -180,7 +176,7 @@ theorem retained_jet_bound (q o J s a g K e : PTm n)
   have pair := retained_pair_coefficients q o J k s' hq ho (RetainedTaylorOuterBudget.cycle_floor_le_coefficient_precision q J k)
   exact PrimeRemainderPhysicalGermScale.scaled_jet_sample_bound (retainedNumerator q o J k s') (retainedDenominator q o J k s')
     (pred d) d (num 256) a g (retainedPairCap q J) (RetainedAxisCenter.centerDenominator q J) K e
-    (slope_length _ _ _) (value_length _ _) pair.andE₁ pair.andE₂ (Common.one_le_succ (num 255)) ha
+    (slope_length _ _ _) (value_length _ _) pair.andE₁ pair.andE₂ (by ipra_pos) ha
     (RetainedAxisCenter.denominator_positive q J) (retained_named_denominator_floor q o J s hq ho hs) ht he
 
 /-- The retained compensated order-zero jet recovers the original finite
@@ -201,16 +197,15 @@ theorem retained_zero_readback (q o J s a g K : PTm n)
   let s' := coefficientPrecisionFor q J k
   let d := pred (termCountFor q J k)
   let D := RetainedAxisCenter.centerDenominator q J
-  let PN := retainedNumerator q o J k s'
-  let QN := retainedDenominator q o J k s'
   have pair := retained_pair_coefficients q o J k s' hq ho (RetainedTaylorOuterBudget.cycle_floor_le_coefficient_precision q J k)
-  have step := scaled_jet_zero_at_threshold PN QN (pred d) d (num 256) a g K (retainedPairCap q J) D
-    (slope_length _ _ _) (value_length _ _) pair.andE₂ (RetainedAxisCenter.denominator_positive q J)
-    (Common.one_le_succ (num 255)) ha (retained_named_denominator_floor q o J s hq ho hs) ht
+  have step := scaled_jet_zero_at_threshold (retainedNumerator q o J k s') (retainedDenominator q o J k s')
+    (pred d) d (num 256) a g K (retainedPairCap q J) D (slope_length _ _ _) (value_length _ _) pair.andE₂
+    (RetainedAxisCenter.denominator_positive q J) (by ipra_pos) ha
+    (retained_named_denominator_floor q o J s hq ho hs) ht
   have atU := retained_sample_values q o J k s' a g ha
-  have len : Γ ⊢[PRAAx] length C ≐ succ d := PrimeRemainderChartCenter.retained_length s q o J
-  have at0 := center_pair (Γ := Γ) C d z (RetainedTaylorDegreeBudget.innerNumerator J) (num 128) len
-    (scheduled_degree_positive q J k) (Common.one_le_succ (num 127)) (pole_canonical J)
+  have at0 := center_pair (Γ := Γ) C d z (RetainedTaylorDegreeBudget.innerNumerator J) (num 128)
+    (PrimeRemainderChartCenter.retained_length s q o J) (scheduled_degree_positive q J k) (by ipra_pos)
+    (pole_canonical J)
   exact step.eqTrans (qsub_congr (quotient_congr atU.andE₁ (qmul_congr (.eqRefl _) atU.andE₂))
     (quotient_congr at0.andE₁ at0.andE₂))
 

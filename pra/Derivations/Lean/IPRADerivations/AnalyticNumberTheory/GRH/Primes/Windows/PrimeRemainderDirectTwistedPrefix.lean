@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDirectTwistedColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNormalizedEulerProjection
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The direct signed character comparison at the actual active cutoff.
 Both the original sample and the projected sum are fully normalized. -/
@@ -14,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
-open GaussianRationalHorner (qmul positive_product subst_qmul)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open GaussianRationalMetric (qsub subst_qsub bounded distanceBounded)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
@@ -24,7 +26,6 @@ open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint radius_multiply radius_congr)
-open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RetainedCharacterColumn (characterColumn columnData)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision subst_relativeColumnPrecision)
@@ -134,35 +135,21 @@ private theorem selected_prefix_at (data : Observation) (smoothing : SmoothingDa
     let q := scalarAt smoothing.modulus y
     let d := scalarAt smoothing.twist y
     let Δ := lt i (sh X)::Γ.map Fm.shift
-    have hX' : Δ ⊢[PRAAx] le (sh X) (pw two (sh b)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,pw,subst_ap2,two,one,PTm.subst_succ,PTm.subst_zero] using hX.shift.wk
-    have hq' : Δ ⊢[PRAAx] le one q := by
-      simpa only [Δ,q,y,sh,Syn.shift,subst_scalarAt] using (Order.shift_one_le hq).wk
+    ipra_wk [hX, hq, ho, hc, hp, hr] using [sh, Syn.shift, pw, subst_ap2, two, one, subst_scalarAt,
+      par, subst_ap1, subst_gcd', subst_twistPhaseClock, subst_phasePrecisionFloor,
+      subst_relativeColumnPrecision]
     have hd' : Δ ⊢[PRAAx] Primes.prime d := by
       simpa only [Δ,d,y,sh,Syn.shift,subst_scalarAt] using (Fermat.prime_shift hd).wk
-    have ho' : Δ ⊢[PRAAx] par d ≐ one := by
-      simpa only [Δ,d,y,sh,Fm.shift,Syn.shift,Fm.subst_eq,par,subst_ap1,subst_scalarAt,
-        one,PTm.subst_succ,PTm.subst_zero] using ho.shift.wk
-    have hc' : Δ ⊢[PRAAx] gcd q d ≐ one := by
-      simpa only [Δ,q,d,y,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_gcd',subst_scalarAt,
-        one,PTm.subst_succ,PTm.subst_zero] using hc.shift.wk
-    have hp' : Δ ⊢[PRAAx] le (twistPhaseClock d (sh s)) (sh p) := by
-      simpa only [Δ,d,y,sh,Fm.shift,Syn.shift,subst_le,subst_twistPhaseClock,subst_scalarAt] using hp.shift.wk
-    have hr' : Δ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision q (sh s))) (sh p) := by
-      simpa only [Δ,q,y,sh,Fm.shift,Syn.shift,subst_le,subst_phasePrecisionFloor,
-        subst_relativeColumnPrecision,subst_scalarAt] using hr.shift.wk
-    have ht : Δ ⊢[PRAAx] le one (succ i) := Common.one_le_succ i
-    have cap : Δ ⊢[PRAAx] le (succ i) (pw two (sh b)) := le_trans Prf.hyp0 hX'
     have weight : Δ ⊢[PRAAx] bounded (observedWeight data (succ i) y)
-        (sh b*pw (sh b) (scalarAt data.order y)) one := observed_weight_bounded data (succ i) y (sh b) ht cap
-    have precision : Δ ⊢[PRAAx] le one (pw two (sh s)) := unit_positive (sh s)
-    have row := distance_mul_left_one precision weight
-      (normalized_signed_column_comparison q d (sh p) (succ i) (sh s) ht hq' hd' ho' hc' hp' hr')
+        (sh b*pw (sh b) (scalarAt data.order y)) one :=
+      observed_weight_bounded data (succ i) y (sh b) (by ipra_pos) (le_trans Prf.hyp0 hX)
+    have row := distance_mul_left_one (by ipra_pos : Δ ⊢[PRAAx] le one (pw two (sh s))) weight
+      (normalized_signed_column_comparison q d (sh p) (succ i) (sh s) (by ipra_pos) hq hd' ho hc hp hr)
     have eq := distance_congr (direct_at data smoothing i y (sh p)).eqSymm (reference_at data smoothing i y).eqSymm
       (.eqRefl _) (.eqRefl _) row
     simpa only [Δ,i,y,sh,Syn.shift,A,E,f,g,subst_pairT,subst_scalarAt,subst_twistCost,
       PTm.subst_mul,PTm.subst_add,pw,subst_ap2,one,two,PTm.subst_succ,PTm.subst_zero] using eq
-  exact GaussianRationalRiemannRefinement.sum_distance f g X (pairT p x) x A E (unit_positive s) rows
+  exact GaussianRationalRiemannRefinement.sum_distance f g X (pairT p x) x A E (by ipra_pos) rows
 
 /-- Direct q-level character differences approximate the original
 normalized observed sample at its exact positive cutoff. -/
@@ -188,7 +175,7 @@ theorem direct_sampled_prefix (data : Observation) (smoothing : SmoothingData) (
   let g := shiftBody (selectedBody data smoothing)
   let V := sum g X x
   let R := radiusPoint one F
-  have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ (GammaEulerMesh.factorial_positive N) (GammaEulerMesh.factorial_positive L)
+  have hF : Γ ⊢[PRAAx] le one F := by ipra_pos using [F, fact]
   have inv : Γ ⊢[PRAAx] qmul R (naturalPoint F) ≐ qone := by
     exact (radius_multiply _ _ _ _ hF (le_refl one)).eqTrans
       ((radius_congr (one_mul F) (Common.mul_one_right F)).eqTrans (GaussianRationalTravelScaling.diagonal_point F hF))
@@ -223,7 +210,7 @@ theorem computed_direct_sampled_prefix (data : Observation) (smoothing : Smoothi
   let A := errorNumerator X b (scalarAt data.order x)
   have old := direct_sampled_prefix data smoothing x p s b hS hH hN hM hL (binary_length_correct X).andE₁
     hq hd ho hc (le_add_right _ _) (le_add_left _ _)
-  exact distance_radius_mono _ _ A _ one _ (unit_positive s) (unit_positive r)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (GaussianRootAdequacySchedule.binary_power_budget A r)) old
+  exact distance_radius_mono _ _ A (pw two s) one (pw two r) (by ipra_pos) (by ipra_pos)
+    (by ipra_le! with [GaussianRootAdequacySchedule.binary_power_budget (Γ := Γ) A r]) old
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderDirectTwistedPrefix

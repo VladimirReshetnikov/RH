@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightBareEuler
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightLiteralEulerWindow
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The bare principal Euler rows on the exact original weighted contour window. -/
 
@@ -14,11 +16,10 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_deco
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalRoundedPower (distance_mul_left)
@@ -98,11 +99,7 @@ ipra_subst cancellationNumerator [subst_resolutionT,subst_unit,subst_sourcePhase
 theorem cancellation_denominator_positive (q J L S X : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] le one (cancellationDenominator q J L S X) := by
-  have h16 := Common.one_le_succ (Γ := Γ) (num 15)
-  have hQ := positive_product _ _ (Common.one_le_succ (num 63)) hX
-  have hD := positive_product _ _ h16 (unit_positive (Γ := Γ) (succ (CountedGridResolutionTerm.precisionExponentT q L (J+num 8))))
-  exact positive_product _ _ h16
-    (positive_product _ _ (positive_product _ _ hD (positive_product _ _ hQ (unit_positive _))) hS)
+  ipra_pos using [cancellationDenominator, resolutionT]
 
 /-- Sum the checked cancellation errors with the original window weights. -/
 theorem model_window_against_bare (K y h q J L S H U X p : PTm n)
@@ -126,10 +123,13 @@ theorem model_window_against_bare (K y h q J L S H U X p : PTm n)
   let B := segment (bareRows q S H X p) a M
   let R := weightNumerator y h
   let F := weightDenominator h S
-  have hD := cancellation_denominator_positive q J L S X hS hX
-  have hF := weight_denominator_positive h S hh hS
-  refine sum_distance productBody productBody M (pairT W A) (pairT W B)
-    (R*E) (F*D) (positive_product _ _ hF hD) (.allI (.impI ?_))
+  refine sum_distance productBody productBody M (pairT W A) (pairT W B) (R*E) (F*D)
+    (by ipra_pos with [weight_denominator_positive (Γ := Γ) h S hh hS,
+      cancellation_denominator_positive (Γ := Γ) q J L S X hS hX]) (.allI (.impI ?_))
+  simp only [W,A,B,M,a,C,R,F,E,D,Syn.shift,subst_segment,subst_pairT,subst_weightRows,subst_modelRows,
+    subst_bareRows,subst_source,subst_reportSplitStage,subst_weightNumerator,subst_weightDenominator,
+    subst_cancellationNumerator,subst_cancellationDenominator,PTm.subst_monus,PTm.subst_mul,two,
+    PTm.subst_succ,PTm.subst_zero]
   let s (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let a' := monus (s S*s H) (s U)
@@ -143,36 +143,23 @@ theorem model_window_against_bare (K y h q J L S H U X p : PTm n)
   let A' := segment A₀ a' (two*s U)
   let B' := segment B₀ a' (two*s U)
   have hi : Δ ⊢[PRAAx] lt i (two*s U) := Prf.hyp0
-  have hu : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_mul] using (Order.shift_le hU).wk
-  have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := window_index (s S) (s H) (s U) i hu hi
-  have hl : Δ ⊢[PRAAx] le (num 8) (s L) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_num] using (Order.shift_le hL).wk
-  have hHeight : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [s,Δ,Syn.shift,PTm.subst_add,PTm.subst_num] using (Order.shift_le hH).wk
-  have hCut : Δ ⊢[PRAAx] le (s X) (cutoff (s q) (s J) (s L)) := by
-    simpa only [s,Δ,Syn.shift,subst_cutoff] using (Order.shift_le hcut).wk
-  have hClock' : Δ ⊢[PRAAx] le (sourceWeightClock (s q) (s J) (s L) (s S)) (s p) := by
-    simpa only [s,Δ,Syn.shift,subst_sourceWeightClock] using (Order.shift_le hClock).wk
-  have hs := (Order.shift_one_le hS).wk (ψ := lt i (two*s U))
+  ipra_wk [hy, hh, hq, hL, hS, hU, hH, hX, hcut, hClock] using
+    [s, Syn.shift, PTm.subst_mul, PTm.subst_num, PTm.subst_add, subst_cutoff, subst_sourceWeightClock]
+  have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := window_index (s S) (s H) (s U) i hU hi
   have point : Δ ⊢[PRAAx] distanceBounded (modelValue (s q) (s J) C' (s S) (s H) (s X) (s p) j)
       (bareValue (s q) (s S) (s H) (s X) (s p) j)
-      (cancellationNumerator (s q) (s J) (s L) (s S) (s X)) (cancellationDenominator (s q) (s J) (s L) (s S) (s X)) :=
+      (cancellationNumerator (s q) (s J) (s L) (s S) (s X))
+      (cancellationDenominator (s q) (s J) (s L) (s S) (s X)) :=
     model_row_against_bare (s q) (s J) (s L) (s S) (s H) j (s X) (s p)
-      (Order.shift_one_le hq).wk hl hs (le_of_lt hj) hHeight (Order.shift_one_le hX).wk hCut hClock'
+      hq hL hS (le_of_lt hj) hH hX hcut hClock
   have ew := (segment_lookup W₀ a' (two*s U) i hi).eqTrans (weight_lookup (s K) (s y) (s h) (s S) (s H) j hj)
   have ea := (segment_lookup A₀ a' (two*s U) i hi).eqTrans (model_row_at (s q) (s J) C' (s S) (s H) (s X) (s p) j hj)
   have eb := (segment_lookup B₀ a' (two*s U) i hi).eqTrans (bare_row_at (s q) (s S) (s H) (s X) (s p) j hj)
   have eLeft := (product_at (Γ := Δ) W' A' i).eqTrans (qmul_congr ew ea)
   have eRight := (product_at (Γ := Δ) W' B' i).eqTrans (qmul_congr ew eb)
-  have hh' := (Order.shift_one_le hh).wk (ψ := lt i (two*s U))
-  have wt := weight_bound (Γ := Δ) (s K) (s y) (s h) (s S) (s H) j (Order.shift_one_le hy).wk hh' hs
-  have den := weight_denominator_positive (s h) (s S) hh' hs
-  have near := distance_mul_left den (cancellation_denominator_positive (s q) (s J) (s L) (s S) (s X) hs
-    (Order.shift_one_le hX).wk) wt point
-  simp only [W,A,B,M,a,C,R,F,E,D,Syn.shift,subst_segment,subst_pairT,subst_weightRows,subst_modelRows,
-    subst_bareRows,subst_source,subst_reportSplitStage,subst_weightNumerator,subst_weightDenominator,
-    subst_cancellationNumerator,subst_cancellationDenominator,PTm.subst_monus,PTm.subst_mul,two,PTm.subst_succ,PTm.subst_zero]
+  have wt := weight_bound (Γ := Δ) (s K) (s y) (s h) (s S) (s H) j hy hh hS
+  have den := weight_denominator_positive (s h) (s S) hh hS
+  have near := distance_mul_left den (cancellation_denominator_positive (s q) (s J) (s L) (s S) (s X) hS hX) wt point
   exact distance_congr eLeft.eqSymm eRight.eqSymm (.eqRefl _) (.eqRefl _) near
 
 /-- The ordered returned-root expression and its distinguished pole term
@@ -203,15 +190,12 @@ theorem returned_window_against_bare (K y h q J L S H U r p Y : PTm n)
       (qsub (perRootFold Q V W M) (qmul (radiusPoint two one) (rootContribution Q V W M (length R))))
       (bareWindow K y h q S H U X p) ((A*D+E*B)*Dc+Ec*(B*D)) ((B*D)*Dc) := by
   intro X t R Q V W M A B E D Ec Dc
-  have hX' : Γ ⊢[PRAAx] le one X := Common.one_le_succ r
-  have hWeight := weight_denominator_positive h S hh hS
-  have hB₀ : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 5)) hh) (unit_positive (succ t))
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ hWeight (row_denominator_positive q J L S X p Y hS hX' hY)
-  have hDc : Γ ⊢[PRAAx] le one Dc :=
-    positive_product _ _ hWeight (cancellation_denominator_positive q J L S X hS hX')
-  exact distance_triangle _ _ _ _ _ _ _ (positive_product _ _ hB₀ hD) hDc
+  have hX' : Γ ⊢[PRAAx] le one X := by ipra_pos
+  have hW := weight_denominator_positive (Γ := Γ) h S hh hS
+  have hD := row_denominator_positive (Γ := Γ) q J L S X p Y hS hX' hY
+  have hDc := cancellation_denominator_positive (Γ := Γ) q J L S X hS hX'
+  exact distance_triangle _ _ _ _ (B*D) _ Dc
+    (by ipra_pos : Γ ⊢[PRAAx] le one (B*D)) (by ipra_pos : Γ ⊢[PRAAx] le one Dc)
     (returned_window_against_finite_euler K y h q J L S H U r p Y hy hh hq hL hS hU hH hX hB hClock hY hYY)
     (model_window_against_bare K y h q J L S H U X p hy hh hq hL hS hU hH hX' hX hClock)
 
