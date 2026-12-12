@@ -17,6 +17,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open CharacterRootObservation (rootSample)
 open CharacterRootWrappedProduct (root_sample_bounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianEulerDecayMesh (observation)
 open GaussianEulerDecayRationalComparison (observation_comparison)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianFourierMomentCommonGrid (weight)
@@ -46,14 +47,13 @@ private theorem axis_cross (a b c d L M : PTm n)
   have near := Common.le_add_monus (Γ := Γ) (a*d) (c*b)
   ipra_le (𝔞 M)*sl near+sl gap
 
-/-- Changing the independently observed CM coefficient in the actual
-Gaussian row has an explicit finite rate. A signed mode's argument enters
-only through its squared spatial numerator. -/
-theorem weight_at_snapshots (q A B d r s x : PTm n)
-    (hB : Γ ⊢[PRAAx] le one B) (hd : Γ ⊢[PRAAx] le (num 5) d) :
-    Γ ⊢[PRAAx] distanceBounded (weight q A B (numerator d r) (denominator r))
-      (weight q A B (numerator d s) (denominator s))
-      (num 8*(rate d r s*(A*A))*unit q+num 14*(unit r*unit s))
+/-- Exponential decay observations preserve a common nonnegative argument
+when the CM coefficient is sampled independently. -/
+theorem decay_at_snapshots (q S R d r s x : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hd : Γ ⊢[PRAAx] le (num 5) d) :
+    Γ ⊢[PRAAx] distanceBounded (observation (numerator d r*S) (denominator r*R) q)
+      (observation (numerator d s*S) (denominator s*R) q)
+      (num 8*(rate d r s*S)*unit q+num 14*(unit r*unit s))
       ((unit r*unit s)*unit q) := by
   let a := numerator d r
   let b := denominator r
@@ -61,11 +61,8 @@ theorem weight_at_snapshots (q A B d r s x : PTm n)
   let e := denominator s
   let L := rate d r s
   let M := unit r*unit s
-  let R := B*B
-  let S := A*A
   have hb := (coefficient_range d r hd).andE₁
   have he := (coefficient_range d s hd).andE₁
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_mul _ _ hB hB
   have hM := Common.one_le_mul _ _ (unit_positive (Γ := Γ) r) (unit_positive s)
   have snap := coefficient_close d r s x hd
   have forward := axis_cross a b c e L M hb he hM snap
@@ -78,6 +75,15 @@ theorem weight_at_snapshots (q A B d r s x : PTm n)
     ipra_le 𝔞 S*𝔞 R*sl backward+𝔞 L*𝔞 S*𝔞 b*𝔞 e*𝔞 R*sl hR
   exact observation_comparison q (a*S) (b*R) (c*S) (e*R) (L*S) M
     (Common.one_le_mul _ _ hb hR) (Common.one_le_mul _ _ he hR) hM left right
+
+/-- The original Gaussian row uses the square of the spatial argument. -/
+theorem weight_at_snapshots (q A B d r s x : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hd : Γ ⊢[PRAAx] le (num 5) d) :
+    Γ ⊢[PRAAx] distanceBounded (weight q A B (numerator d r) (denominator r))
+      (weight q A B (numerator d s) (denominator s))
+      (num 8*(rate d r s*(A*A))*unit q+num 14*(unit r*unit s))
+      ((unit r*unit s)*unit q) :=
+  decay_at_snapshots q (A*A) (B*B) d r s x (Common.one_le_mul _ _ hB hB) hd
 
 /-- The literal signed Jacobi summand inherits the coefficient snapshot
 rate; its native phase observation is common to both sides. -/
@@ -102,6 +108,7 @@ theorem sample_at_snapshots (p q N d r s x : PTm n) (a b i : ZT n)
   exact distance_congr (qmul_commutative z l) (qmul_commutative z w) (.eqRefl _) (.eqRefl _)
     (distance_mul_left_one hE rz (weight_at_snapshots q A (two*N) d r s x hB hd))
 
+#print axioms decay_at_snapshots
 #print axioms weight_at_snapshots
 #print axioms sample_at_snapshots
 
