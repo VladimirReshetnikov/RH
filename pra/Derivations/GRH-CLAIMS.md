@@ -6718,8 +6718,8 @@ determinant argument.
   The [midpoint inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselConvex.lean)
   combines this correction with the original Gram comparison.
   For [both tests at one prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselResidual.lean)
-  it remains to verify the original diagonal and the scale-32
-  comparison for those columns, in addition to the projection
+  one can verify the original diagonal and the scale-32
+  comparison for those columns alongside the projection
   identity and size conditions. The
   [ordered residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
   uses the original normalization by `(8b²)²`. It suffices that the
@@ -6736,9 +6736,17 @@ determinant argument.
   and [all its required coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReadProjection.lean).
   The [amplitude comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeEquivariant.lean)
   computes the discrepancy before projection and needs only
-  the two multiplication laws for its covariance. Supply the
-  representation, frame and selected rows, and verify the
-  original bound and both laws.
+  the two multiplication laws for its covariance. The
+  [adjoint calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReverseAction.lean)
+  converts right multiplication at the inverse to these laws
+  and [preserves the moment bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAdjointMoment.lean).
+  When each column of the isometry and its adjoint is supported
+  in one class, [three short products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselClassAction.lean)
+  test isometry and both right actions. The [weighted test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeWeighted.lean)
+  only needs the [diagonal error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselWeightedDiagonal.lean)
+  after summation, at most `2G/(dW)` per coordinate. Construct
+  the representation, frame and selected rows, verify the class
+  tests and prove the moment and weighted diagonal bounds.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6877,7 +6885,17 @@ determinant argument.
   combines the equations and their targets with the same trace
   weights. For [coverage of the atlas](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceObservationMatrix.lean)
   give a Gram frame for that observation and bound its numerator.
-  Identify the actual lattice equations and construct the integral
+  An [invertible pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTracePairingRecovery.lean)
+  recovers the original equations on integral canonical vectors.
+  For the [computed trace pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisMatrix.lean)
+  the unit has trace `f`. The [interleaved frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceInterleavedFrame.lean)
+  uses copies of the same small frame. At the full regular
+  dimension the [two conversions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisMeasured.lean)
+  require a Gram representation, positive [discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisDiscriminant.lean)
+  and a cost bound that includes `f p²`. The [box comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisBox.lean)
+  works at every radius. Match the generated atlas at its own
+  scaling and dimension. Identify the actual lattice equations
+  and construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
@@ -7021,9 +7039,14 @@ determinant argument.
   sums the geometric errors with factor `8/7`. The [normalized quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedQuotient.lean)
   uses the actual origin reciprocal. The [vertical slope](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiComplexSlope.lean)
   is read at the same snapshot. The [radial steps](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiVerticalRadial.lean)
-  handle both signs. Retain summable weights in both directions,
-  combine with the phase increment and establish the complex
-  difference quotient for the full series.
+  handle both signs. The [mixed error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiVerticalProduct.lean)
+  retains the geometric weight. The [vertical sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiVerticalWindow.lean)
+  gives a [normalized quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedVerticalQuotient.lean)
+  within `cap(d) (8/7) pairError(d,B) u/N` of the horizontal
+  derivative times the chart generator when the center is
+  unchanged and the step meets the frequency bound. Handle
+  changes of center and simultaneous displacements, then
+  establish the complex difference quotient for the full series.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -7150,8 +7173,16 @@ determinant argument.
   The [trace-field calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTraceChange.lean)
   needs the volume and paired gamma tests. The [local lattice theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexModular.lean)
   accepts polynomial congruences for gamma and the two cofactors.
-  Exhibit the volume action and changes, and verify these tests
-  and the lattice inclusions simultaneously above each prime.
+  The [frame programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFramePrograms.lean)
+  compute the twisted stacks from the same coordinates. The
+  [entry tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexStackQuotient.lean)
+  check polynomial differences modulo the defining polynomial.
+  Congruence passes through [crossed Gram determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexResidueGram.lean).
+  For the volume it suffices to compare the [two frame determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFrameRatio.lean)
+  modulo that polynomial. The [local conclusion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFrameLocal.lean)
+  keeps the original denominator allowance. Exhibit the actual
+  frames and verify these tests and the three lattice maps
+  simultaneously above each prime.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
