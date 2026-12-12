@@ -62,20 +62,18 @@ theorem box_bound (H J t x p : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
     (cross_diagonal_at p mass.andE₁)
   exact norm_from_distance _ _ two (unit p) C U (unit_positive p) hU close priced
 
-private theorem query_floor (a b J x p : PTm n) :
+theorem endpoint_floor (a b J x p : PTm n) :
     let j := componentClock a b J x p
     let u := exponent (multiplyModulus axisF axisF (axisPoint a b) (axisPoint a b)) j
     let k := GaussianEvenMomentWholeLine.clock u
-    Γ ⊢[PRAAx] le p (GaussianEvenMomentWholeLine.query k zero (a*a) (b*b)) := by
+    Γ ⊢[PRAAx] le p k := by
   intro j u k
   have base : Γ ⊢[PRAAx] le p (pairClock a b J x p) :=
     GaussianNamedFiniteProductName.clock_later J (radius complexF (var 1) J (complexPoint a b x)) one p
   have hj : Γ ⊢[PRAAx] le (pairClock a b J x p) j := le_add_right _ _
   have hu : Γ ⊢[PRAAx] le j u := le_add_right _ _
-  have hu' : Γ ⊢[PRAAx] le u (succ k) := by ipra_le! using [k,GaussianEvenMomentWholeLine.clock]
-  have hq : Γ ⊢[PRAAx] le (succ k) (GaussianEvenMomentWholeLine.query k zero (a*a) (b*b)) :=
-    le_trans (le_add_right _ _) (le_add_right _ _)
-  exact le_trans base (le_trans hj (le_trans hu (le_trans hu' hq)))
+  have late : Γ ⊢[PRAAx] le u k := by ipra_le! using [k,GaussianEvenMomentWholeLine.clock]
+  exact le_trans base (le_trans hj (le_trans hu late))
 
 /-- The native signed Gaussian-scale observation bounds the integral
 sample of the conjugated jet on that very grid. The only remaining
@@ -98,7 +96,7 @@ theorem observed (f A B : PTm 2) (H J t p x xπ : PTm n) (hH : Γ ⊢[PRAAx] le 
     let N := pw (two*M) D
     let B₀ := unit p*unit t
     let A₀ := two*unit t+(pw H J*unit t+one)*unit p
-    let K := unit p*pw E D
+    let K := unit (GaussianEvenMomentWholeLine.query k zero c d)*pw E D
     let err := (num 5+error D)*pw (two*C) D
     (Γ ⊢[PRAAx] hypotheses f A B H D M one C E x) →
     (Γ ⊢[PRAAx] bounded (qmul (qmul S W) (sum f N x)) (err*B₀+A₀*K) (K*B₀)) := by
@@ -107,11 +105,10 @@ theorem observed (f A B : PTm 2) (H J t p x xπ : PTm n) (hH : Γ ⊢[PRAAx] le 
   have hM : Γ ⊢[PRAAx] le one M := GaussianCompactRiemannName.mesh_positive _ _ _
   have hE : Γ ⊢[PRAAx] le one E := unit_positive _
   have hB₀ : Γ ⊢[PRAAx] le one B₀ := Common.one_le_mul _ _ (unit_positive p) (unit_positive t)
-  have hp : Γ ⊢[PRAAx] le p q := query_floor a b J xπ p
   have eq := TerminalSchurGaussianSignedBox.sample_at (Γ := Γ) a b J xπ p
   have hm := box_bound H J t xπ p hH
-  exact TerminalSchurGaussianSignedJetNorm.finite f A B H J t q p p p j M one C E x xπ A₀ B₀
-    hH hM (le_refl one) hE hB₀ hp (le_refl p) (le_refl p) localRows
+  exact TerminalSchurGaussianSignedJetNorm.finite f A B H J t q q q q j M one C E x xπ A₀ B₀
+    hH hM (le_refl one) hE hB₀ (le_refl q) (le_refl q) (le_refl q) localRows
       (bound_congr eq (.eqRefl _) (.eqRefl _) hm)
 
 #print axioms box_bound
