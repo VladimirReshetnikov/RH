@@ -4877,6 +4877,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.Termina
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceCorrection
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainSelectedCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainDirectionCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainDirectionWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassBalance
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassKernel
