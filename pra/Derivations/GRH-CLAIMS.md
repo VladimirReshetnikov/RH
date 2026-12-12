@@ -5316,49 +5316,53 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_levels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLevelEndpoint.lean).
-**Both witnesses remain open.** At each input a `LevelWitness` gives a
-finite program and an iPRA derivation of `LevelProgram.tests` under the
-guard for that input. The programs may use different scales and bases.
-The [guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean)
-supplies both sources and enough room to select a prime before the later
-precision choices. Here is what each derivation must establish.
+[`OrdinaryInvolutionBounded.rh_of_arch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionArchEndpoint.lean).
+**Both witnesses remain open.** For each of `N` and `2N`, an `ArchWitness`
+gives a finite program and an iPRA derivation of `ArchProgram.tests`
+under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
+The guard gives both sources and enough room to select a prime before
+the later precision choices. The following four tasks use the same
+program at a given input.
 
-1. Supply a positive logarithm scale, the two level actions and the
-   retained rows. Verify [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
-   for the actual matrices. Construct the stable compression and both
-   projections. Bound the character and energy lost at each prime, the
-   Gram deviation before projection and the second moment.
-2. At the rank selected from those columns, provide the
+1. Choose a positive logarithm scale. Construct the two level actions,
+   the stable compression, both projections and the retained rows.
+   Prove [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
+   for these matrices. This includes the character and energy bounds
+   at the two primes, the Gram deviation before projection and the
+   second moment.
+2. At the rank selected from these columns, prove the
    [readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean)
-   for one generator. These include separated labels, accurate traces,
-   the rational filling matrix, both sets of source rows and bounds for
-   the gamma and volume factors. The common precision is computed.
-3. Give a positive exponent and denominator. Prove
-   [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
+   for one generator. Provide separated labels, accurate traces, the
+   rational filling matrix and estimates for both sets of source rows.
+   The four initial bounds cover covolume, short columns, gamma and
+   volume. The precision is computed from the earlier data.
+3. Choose a positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
    for multiplication by the corrected element. Verify the
    [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
-   for this same matrix at every prime below the computed limit.
-   The power trace matrix and the corrected multiplication matrix have
+   for this matrix at every prime below the computed limit. The
+   power trace matrix and the corrected multiplication matrix have
    distinct rank tests.
-4. Prove [`RateProgram.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRateEndpoint.lean).
-   Verify the budget constraints and the charges for index, gamma and
-   volume at the chosen mesh and horizon. Show that the signed gain
-   covers the total, including the extra numerator unit for rounding,
-   at the computed target.
+4. Prove [`TerminalRateArchSchedule.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchSchedule.lean).
+   Compare the total padded cost and the remaining target allowance
+   with the diagram and jet terms at the chosen mesh and horizon.
+   This comparison still includes the full sum over unit columns.
 
 The [exceptional prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevel.lean)
-is computed from a normalized discriminant input. The prime and its
-window bounds no longer require separate proofs from the caller.
-Normalization preserves every positive input in range. An application
-using the discriminant of a specific field must still justify that choice.
-The [rates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateBudget.lean)
-use a denominator refined by `6(u+1)` for `u` auxiliary columns. This
-pays for the strict margins in all four bounds. The
-[precision choices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSchedule.lean)
-cover the numerical approximations. The actual estimates and final
-balance above remain to be proved.
+is computed from a normalized discriminant input. An application to
+a particular field must justify the choice of discriminant. The
+[denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClearing.lean)
+is computed from the original harmonic clocks. The two signed
+remainders [cancel](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateResidual.lean)
+against the corresponding target terms after clearing. The
+[archimedean rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchRows.lean)
+handle the centre correction at this prime. The original period
+still enters the jets. The [three finite fees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateExactFees.lean)
+for index, gamma and volume are computed by signed ceiling after
+the precision choices. Their individual fee inequalities follow
+from positive degree and power. The fees still count in step 4.
 
+The [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLevelEndpoint.lean)
+allows an explicit denominator and fee bounds.
 The [generator criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeneratorEndpoint.lean)
 also remains available with explicit prime and precision data.
 The valuation, residue and column criteria below give alternative
