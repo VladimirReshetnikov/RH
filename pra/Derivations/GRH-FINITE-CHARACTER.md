@@ -925,8 +925,28 @@ For this construction [`Bessel.tests`](Lean/IPRADerivations/AnalyticNumberTheory
 combines the trace estimate and the closed field count. Given
 primality, the basic dimension and positivity assumptions,
 the identity coefficient formula and the two size inequalities,
-it proves the single-level test. The separate Gram estimate
-depends on the off-diagonal entries.
+it proves the single-level test.
+
+The [energy bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCoefficients.lean)
+gives a norm bound of two for each scaled projection coefficient.
+Take $W=1+2dG$. Each entry of the [Hermitian correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselModel.lean)
+divided by 32 has norm at most $1/d$. Summing the squares over
+all $d^2$ entries costs [at most one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselBudget.lean).
+
+Write $A$ for the Gram matrix, $B$ for the original Hermitian model
+and $C$ for the model with the corrected diagonal. The
+[midpoint bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselConvex.lean) gives
+
+$$
+\left\|\frac{A-C}{64}\right\|_F^2
+\le \frac12\left\|\frac{A-B}{32}\right\|_F^2
+  + \frac12\left\|\frac{B-C}{32}\right\|_F^2.
+$$
+
+Consequently [`Bessel.at_prime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselResidual.lean)
+proves both the level test and its scale-64 residual when the original
+diagonal agrees with the supported samples and the first squared
+norm on the right is at most $d$, in addition to the assumptions above.
 
 ### Open inputs
 
@@ -939,7 +959,7 @@ depends on the off-diagonal entries.
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
 * Choose the off-diagonal entries and relate the normalized
-  matrices to the actual projected columns. Control the effect
-  of the diagonal correction in both Gram residuals.
+  matrices to the actual projected columns. Prove the original
+  diagonal identity and the scale-32 Gram comparison at both primes.
 
 The unprojected Gram and second-moment bounds also remain open.
