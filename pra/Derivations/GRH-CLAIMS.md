@@ -6929,9 +6929,22 @@ determinant argument.
   then costs at most `96d` in trace and `32d` in error. The
   [two levels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTraceLevels.lean)
   still cost `256d` for the [scaled action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceAction.lean).
-  Construct the representation, frame and selected rows, prove
-  the class, moment and trace tests, and match the resulting
-  Gram matrices to the actual removed columns.
+  The [rational pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeRational.lean)
+  compares the real part of the character pairing with the
+  computed rational phase. An excess of at most one suffices.
+  Averaging over the [nonzero scalars](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselScalarMean.lean)
+  preserves the pairing. For a supported table of total zero with
+  value one at zero, the [cycle identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselScalarCycle.lean)
+  identifies the two pairings exactly. For [approximate inputs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeComparison.lean)
+  one can compare the means at tolerance `1/(2G+1)`, or the
+  [two original traces](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRemainderTrace.lean)
+  with the supported samples multiplied by `d` at tolerance
+  `d/(4G+1)`. The [squared estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeSquare.lean)
+  allows a total squared error of `1/2` on the means, or a
+  tolerance of `d/(isqrt(8G)+1)` on the original traces.
+  Construct the representation, frame and selected
+  rows, prove the class, moment and trace tests, and match the
+  resulting Gram matrices to the actual removed columns.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -7097,8 +7110,18 @@ determinant argument.
   For the ordinary discriminant 9239 and one place, the
   [one-summand block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryBlock.lean)
   is a generated integer table equal to the Gram table of an explicit
-  frame. The [binary family](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryFamily.lean)
-  installs it as the reference block at one place.
+  frame. The [installed family](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryFamily.lean)
+  has [measured discriminant 9239](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryDiscriminant.lean)
+  and the [one-place dimension criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryDimension.lean)
+  uses the target `2p²`. The [native count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassNativeCount.lean)
+  reads the actual form in each recorded basis. It keeps the
+  auxiliary form only in the weighted comparison. For the full
+  rank the [Kronecker product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassKroneckerGram.lean)
+  installs the quadratic factor with any supplied cyclotomic
+  Gram frame in the [tensor family](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDimension.lean).
+  The [dyadic model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassDyadicDimension.lean)
+  provides the matrix `fI` as the second factor. Prove the trace
+  identification and construct the remaining prime-power factors.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
@@ -7253,8 +7276,14 @@ determinant argument.
   has norm at least `(u+v)/(2N)`. Under the precision and
   smallness conditions and `rem(b,N)+v<N`, the [normalized complex quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiComplexAtInterval.lean)
   has error at most `16 cap(d) pairError(d,B) (u+v)/(7N)`.
-  Handle changes of center and signed steps and establish
-  the difference quotient for the full series.
+  For `v<N`, the center can also advance by one. Its
+  [exact difference](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCentreShift.lean)
+  consists of two endpoint terms. Their [decay](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCentreShiftBound.lean)
+  and the fixed-address estimate give a [quotient bound across the boundary](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiAcrossQuotient.lean)
+  proportional to `(u+v)/N` under the stated precision and
+  frequency bounds. If `N ≤ L(u+v)`, a cutoff index at least
+  `8+binaryLength(L²)` suffices. Handle signed steps and
+  establish the difference quotient for the full series.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -7397,9 +7426,19 @@ determinant argument.
   and the generator thus require four families of `m` minors.
   The [prime binder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitPrimes.lean)
   uses this option only where the standard test fails.
-  Exhibit the actual frames and verify the exceptional tests.
-  A common cyclic basis is a sufficient condition. The general
-  lattice construction remains available when it fails.
+  A [second construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeThree.lean)
+  allows three commuting operators without a cyclic vector.
+  For each successive operator `X` take the columns of
+  `X^j B`, `j<m`, where `B` is the current basis. A
+  [minimum determinant valuation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeMinimum.lean)
+  among nonsingular selections supplies the [replacement tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeReplacement.lean).
+  A [monic recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeMonic.lean) handles
+  the last power. [Commutation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCommuting.lean)
+  preserves the earlier integral actions. The [prime binder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimes.lean)
+  uses the resulting maps for the scaled Gram determinant and
+  both cofactors. Prove the three integral recurrences on their
+  respective starting bases, construct the frames and verify the
+  polynomial identities and the loss estimates.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
