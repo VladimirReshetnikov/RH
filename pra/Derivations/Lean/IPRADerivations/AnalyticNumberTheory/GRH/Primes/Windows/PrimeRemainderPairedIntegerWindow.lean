@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPairedIntegerWi
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeChosenMoments (chosen_moments)
-open CenteredGeometricPrimeIntegerWindow (integerWindow integer_window_of_paid_moments selectedIndex)
+open CenteredGeometricPrimeIntegerWindow (integerWindow indexed_integer_window_of_paid_moments selectedIndex)
 open CenteredGeometricPrimeLiteralDirections (literalError)
 open CenteredGeometricPrimeModel (sourceDenominator)
 open CenteredGeometricPrimeMoment (positiveMoment negativeMoment)
@@ -136,7 +136,7 @@ private theorem source_moments (s : Inputs) (q : PTm 1)
 /-- Both exact configured charts supply the selected original
 integer window. All stage and arithmetic payments come from the
 paired source configuration. -/
-theorem integer_window_from_rows (s : Inputs) (u c : PTm 1)
+theorem indexed_integer_window_from_rows (s : Inputs) (u c : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (scale : Γ ⊢[PRAAx] le (pairScaleFloor s.leftModulus s.rightModulus s.twist s.length s.exponent)
@@ -151,7 +151,7 @@ theorem integer_window_from_rows (s : Inputs) (u c : PTm 1)
     let cf := cap s.leftModulus s.twist s.length
     let cg := cap s.rightModulus s.twist s.length
     let i := selectedIndex (commonGrid s) (scan s) f g s.exponent u c cf cg x
-    Γ ⊢[PRAAx] integerWindow f g x s.geometry.scale s.exponent u c (rowCutoff (commonGrid s) i x) := by
+    Γ ⊢[PRAAx] lt i (scan s) ⋏ integerWindow f g x s.geometry.scale s.exponent u c (rowCutoff (commonGrid s) i x) := by
   intro x f g cf cg i
   let grid := commonGrid s
   let H := scan s
@@ -171,7 +171,7 @@ theorem integer_window_from_rows (s : Inputs) (u c : PTm 1)
     (by simp only [x, scalar_variable]
         exact ha)
     hS (by simpa only [x, scalar_variable] using f1)
-  have weighted := integer_window_of_paid_moments grid H f g s.exponent u c cf cg x
+  have weighted := indexed_integer_window_of_paid_moments grid H f g s.exponent u c cf cg x
     (allowance s s.leftModulus) (allowance s s.rightModulus) p1 p2 hS hN
     (by simp only [x, scalar_variable]
         exact sg1)
@@ -200,6 +200,44 @@ theorem integer_window_from_rows (s : Inputs) (u c : PTm 1)
 
 /-- Construct the original shared integer window from just the
 source, physical-scale and signed weight conditions. -/
+theorem indexed_paired_integer_window (s : Inputs) (u c : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (scale : Γ ⊢[PRAAx] le (pairScaleFloor s.leftModulus s.rightModulus s.twist s.length s.exponent)
+      s.geometry.scale)
+    (hu : Γ ⊢[PRAAx] le one u)
+    (place : Γ ⊢[PRAAx] le (c*s.leftModulus) (u*pw s.geometry.scale (num 12))) :
+    let x : PTm 1 := var 0
+    let f := originalSource s s.leftModulus
+    let g := originalSource s s.rightModulus
+    let cf := cap s.leftModulus s.twist s.length
+    let cg := cap s.rightModulus s.twist s.length
+    let i := selectedIndex (commonGrid s) (scan s) f g s.exponent u c cf cg x
+    Γ ⊢[PRAAx] lt i (scan s) ⋏ integerWindow f g x s.geometry.scale s.exponent u c (rowCutoff (commonGrid s) i x) := by
+  ipra_rcases pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent s.geometry.scale scale
+    as ⟨sg1, _, _, sg4, sg5, _, _⟩
+  have ha : Γ ⊢[PRAAx] le one s.geometry.scale := by ipra_le! with [sg1]
+  ipra_rcases paired_projected_rows s srcF srcG ha sg4 sg5 as ⟨r1, r2⟩
+  exact indexed_integer_window_from_rows s u c srcF srcG scale hu place r1 r2
+
+theorem integer_window_from_rows (s : Inputs) (u c : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (scale : Γ ⊢[PRAAx] le (pairScaleFloor s.leftModulus s.rightModulus s.twist s.length s.exponent)
+      s.geometry.scale)
+    (hu : Γ ⊢[PRAAx] le one u)
+    (place : Γ ⊢[PRAAx] le (c*s.leftModulus) (u*pw s.geometry.scale (num 12)))
+    (rowsF : Γ ⊢[PRAAx] chosenRows s s.leftModulus)
+    (rowsG : Γ ⊢[PRAAx] chosenRows s s.rightModulus) :
+    let x : PTm 1 := var 0
+    let f := originalSource s s.leftModulus
+    let g := originalSource s s.rightModulus
+    let cf := cap s.leftModulus s.twist s.length
+    let cg := cap s.rightModulus s.twist s.length
+    let i := selectedIndex (commonGrid s) (scan s) f g s.exponent u c cf cg x
+    Γ ⊢[PRAAx] integerWindow f g x s.geometry.scale s.exponent u c (rowCutoff (commonGrid s) i x) := by
+  exact (indexed_integer_window_from_rows s u c srcF srcG scale hu place rowsF rowsG).andE₂
+
 theorem paired_integer_window (s : Inputs) (u c : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -214,10 +252,6 @@ theorem paired_integer_window (s : Inputs) (u c : PTm 1)
     let cg := cap s.rightModulus s.twist s.length
     let i := selectedIndex (commonGrid s) (scan s) f g s.exponent u c cf cg x
     Γ ⊢[PRAAx] integerWindow f g x s.geometry.scale s.exponent u c (rowCutoff (commonGrid s) i x) := by
-  ipra_rcases pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent s.geometry.scale scale
-    as ⟨sg1, _, _, sg4, sg5, _, _⟩
-  have ha : Γ ⊢[PRAAx] le one s.geometry.scale := by ipra_le! with [sg1]
-  ipra_rcases paired_projected_rows s srcF srcG ha sg4 sg5 as ⟨r1, r2⟩
-  exact integer_window_from_rows s u c srcF srcG scale hu place r1 r2
+  exact (indexed_paired_integer_window s u c srcF srcG scale hu place).andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPairedIntegerWindow
