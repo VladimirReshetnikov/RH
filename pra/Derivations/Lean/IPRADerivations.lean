@@ -4126,6 +4126,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSourceCredit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossCeiling
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossNorm
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSourceBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSourceTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelAlgebra
