@@ -5205,23 +5205,35 @@ cutoff as a parameter could serve both. The estimates compare the near and far
 smoothed prime remainders, with opposite signs collected in
 [`T` and `W`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean).
 A direct proof of the scalar inequalities would settle this milestone.
-The table describes the determinant approach to obtaining them.
 
-For the route using a corrected norm, start with
-[`TerminalCorrectedComparison.scalar`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedComparison.lean).
-The cofinal guard supplies the source and cutoff hypotheses.
-At each input the missing proof of `checks` has three parts.
+For the corrected determinant approach, start with
+[`OrdinaryInvolutionBounded.rh_of_generators`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeneratorEndpoint.lean).
+**Both witnesses remain open.** Each `GeneratorWitness` consists of
+a finite plan and a derivation of [its requirements](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorComparison.lean)
+under the actual cofinal guard. The two plans may use different
+generators, scales and local bases. The guard supplies both sources
+and the cutoff. Here is what to prove for each plan.
 
-1. Choose a positive logarithm scale.
+1. Choose a positive logarithm scale and an exceptional prime at least
+   as large as the far cutoff. The other six source bounds follow from
+   the guard and scale.
 2. Verify [`levelTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
-   for the actual translation matrices. These tests include the
-   character estimates at both primes, the Gram error, the energy
-   lost under projection and the second moment.
-3. At the rank and target computed from those columns, verify
-   [`TerminalCorrectedHeight.Data.checks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedHeight.lean).
-   Supply one nonzero rational number with an upper bound at infinity
-   and the signed valuation bounds at finite primes. Prove the source
-   bounds and show that the gains cover the losses and correction costs.
+   for the actual translation matrices. Construct the stable compression
+   and two projections. Bound the characters and the energy lost at
+   each prime, the Gram deviation before projection and the second moment.
+3. At the rank selected from these columns, give the [trace observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorProducer.lean)
+   for one generator. These include separated labels, sufficiently
+   accurate samples and the bounds on the reference rows. The estimate
+   uses a single grid for the Gram, gamma and volume factors.
+4. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
+   for multiplication by the corrected element. For that same matrix,
+   verify the [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
+   at every prime below the computed limit. The power trace matrix
+   and the corrected multiplication matrix have distinct rank tests.
+5. Prove positivity of the exponent and denominator. Show that the
+   norm estimates fit the proposed rates and that the [gain covers
+   the losses and corrections](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedHeight.lean)
+   at the computed target.
 
 The valuation, residue and column criteria below give alternative
 ways of reaching the same scalar estimate. One successful route for
