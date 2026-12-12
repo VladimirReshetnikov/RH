@@ -44,18 +44,15 @@ theorem conv_high_zero_of_le_succ {p a b u v j : PTm k} (hp : Γ ⊢[PRAAx] le (
   refine sum_zero_of_bounded convB (pack4 p a b j) (succ j) (.allI ?_)
   simp only [pack4, shift_pairT, shift_succ'']
   refine .impI ((conv_term _ _ _ _ _).eqTrans ?_)
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift
-  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
+  have hps : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
+    (Order.shift_one_le hp).wk
   have hjs := Order.shift_le hj
   rw [shf_add, shift_succ''] at hjs
-  refine .orE (lt_or_le (var 0) (Syn.shift u)) ?_ ?_
-  · let Δ' : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift u) :: Δ
-    have hi : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift u) := Prf.hyp0
-    have hs : Δ' ⊢[PRAAx] lt (var 0 + Syn.shift v) (succ (Syn.shift j)) :=
-      le_congr (succ_add _ _) (.eqRefl _) (le_trans (add_le_add_right _ hi) hjs.wk.wk)
-    have hv := le_sub_width (Order.le_of_lt_succ hs)
-    exact (congrMul (.eqRefl _) (coef_high_zero hps.wk (shift_lt_pw hb).wk.wk hv)).eqTrans (mul_zero _)
-  · exact (congrMul (coef_high_zero hps.wk (shift_lt_pw ha).wk.wk Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
+  exact .orE (lt_or_le (var 0) (Syn.shift u))
+    ((congrMul (.eqRefl _) (coef_high_zero hps.wk (shift_lt_pw hb).wk.wk
+      (le_sub_width (Order.le_of_lt_succ (le_congr (succ_add _ _) (.eqRefl _)
+        (le_trans (add_le_add_right _ Prf.hyp0) hjs.wk.wk)))))).eqTrans (mul_zero _))
+    ((congrMul (coef_high_zero hps.wk (shift_lt_pw ha).wk.wk Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _))
 
 /-- The convolution of `a < p^u` and `b < p^v` vanishes from `u + v` on. -/
 theorem conv_high_zero {p a b u v j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
@@ -70,15 +67,13 @@ theorem pmul_low_of_le_succ {p N a b u v w : PTm k} (hp : Γ ⊢[PRAAx] le (succ
     Γ ⊢[PRAAx] lt (pmul p N a b) (pw p w) := by
   refine lt_of_high hp (pmul_lt _ _ _ _ hp) hw ?_
   rw [shf_pmul]
-  let Δ : List (Fm PTm (k + 1)) := le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
+  have hps : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
   have huvs := Order.shift_le huv
   rw [shf_add, shift_succ''] at huvs
-  have hwj : Δ ⊢[PRAAx] le (Syn.shift w) (var 0) := Prf.hyp0
-  have hj := le_trans huvs.wk.wk (Order.succ_le_succ hwj)
   exact (pmul_coef _ _ _ _ hps Prf.hyp1).eqTrans
-    ((congrAp2 remF (conv_high_zero_of_le_succ hps (shift_lt_pw ha).wk.wk (shift_lt_pw hb).wk.wk hj)
-      (.eqRefl _)).eqTrans (rem_zero_left hps))
+    ((congrAp2 remF (conv_high_zero_of_le_succ hps (shift_lt_pw ha).wk.wk (shift_lt_pw hb).wk.wk
+      (le_trans huvs.wk.wk (Order.succ_le_succ Prf.hyp0))) (.eqRefl _)).eqTrans (rem_zero_left hps))
 
 /-- `a < p^u`, `b < p^v` and `u + v ≤ N` give `a · b < p^{u+v}`. -/
 theorem pmul_low {p N a b u v : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
@@ -88,13 +83,13 @@ theorem pmul_low {p N a b u v : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
 
 /-- `(a + b) + (c + d) = (a + c) + (b + d)`. -/
 theorem padd_swap (p N : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (a b c d : PTm k) :
-    Γ ⊢[PRAAx] padd p N (padd p N a b) (padd p N c d) ≐ padd p N (padd p N a c) (padd p N b d) := by
-  refine (padd_assoc _ _ hp _ _ _).eqTrans ?_
-  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (padd_assoc _ _ hp _ _ _).eqSymm).eqTrans ?_
-  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (four_congr addProg (.eqRefl _) (.eqRefl _) (padd_comm _ _ hp _ _) (.eqRefl _))).eqTrans ?_
-  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (padd_assoc _ _ hp _ _ _)).eqTrans ?_
-  exact (padd_assoc _ _ hp _ _ _).eqSymm
+    Γ ⊢[PRAAx] padd p N (padd p N a b) (padd p N c d) ≐ padd p N (padd p N a c) (padd p N b d) :=
+  (padd_assoc _ _ hp _ _ _).eqTrans
+    ((four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (padd_assoc _ _ hp _ _ _).eqSymm).eqTrans
+      ((four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (four_congr addProg (.eqRefl _) (.eqRefl _) (padd_comm _ _ hp _ _) (.eqRefl _))).eqTrans
+        ((four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (padd_assoc _ _ hp _ _ _)).eqTrans
+          (padd_assoc _ _ hp _ _ _).eqSymm)))
 
 /-- `(a + b) · y = a · y + b · y`. -/
 theorem pmul_add_left (p N : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (a b y : PTm k) :
@@ -172,61 +167,52 @@ theorem rmod_ltN (A : PTm k) (hA : Γ ⊢[PRAAx] lt A (pw p N)) : Γ ⊢[PRAAx] 
 
 /-- Multiples `Z · F` with `Z < p^{N ∸ d}` have residue `0`. -/
 theorem red_mul_zero {Z : PTm k} (hZ : Γ ⊢[PRAAx] lt Z (pw p (monus N d))) :
-    Γ ⊢[PRAAx] rmod p N d D (pmul p N Z (fullWord p d D)) ≐ zero := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  refine rmod_eq_of_split hp2 hD hdN (pmul_lt _ _ _ _ hp) hZ (zero_lt_pw hp d) ?_
-  exact (padd_comm _ _ hp _ _).eqTrans (padd_zero_right _ _ hp (pmul_lt _ _ _ _ hp))
+    Γ ⊢[PRAAx] rmod p N d D (pmul p N Z (fullWord p d D)) ≐ zero :=
+  let hp := le_trans le_one_two hp2
+  rmod_eq_of_split hp2 hD hdN (pmul_lt _ _ _ _ hp) hZ (zero_lt_pw hp d)
+    ((padd_comm _ _ hp _ _).eqTrans (padd_zero_right _ _ hp (pmul_lt _ _ _ _ hp)))
 
 /-- The residue of a sum is the sum of the residues. -/
 theorem red_add {X Y : PTm k} (hX : Γ ⊢[PRAAx] lt X (pw p N)) (hY : Γ ⊢[PRAAx] lt Y (pw p N)) :
-    Γ ⊢[PRAAx] rmod p N d D (padd p N X Y) ≐ padd p N (rmod p N d D X) (rmod p N d D Y) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hK : Γ ⊢[PRAAx] le (monus N d) N := Common.monus_le_self N d
-  refine rmod_eq_of_split hp2 hD hdN (padd_lt _ _ _ _ hp)
-    (padd_low hp (qmod_lt hp2 hD hdN X) (qmod_lt hp2 hD hdN Y) hK)
-    (padd_low hp (rmod_lt hp2 hD hdN X hX) (rmod_lt hp2 hD hdN Y hY) hdN) ?_
-  -- `(rX + rY) + (qX + qY) F = (rX + qX F) + (rY + qY F) = X + Y`.
-  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_add_left _ _ hp _ _ _)).eqTrans ?_
-  refine (padd_swap _ _ hp _ _ _ _).eqTrans ?_
-  exact four_congr addProg (.eqRefl _) (.eqRefl _) (msplit hp2 hD hdN X hX) (msplit hp2 hD hdN Y hY)
+    Γ ⊢[PRAAx] rmod p N d D (padd p N X Y) ≐ padd p N (rmod p N d D X) (rmod p N d D Y) :=
+  let hp := le_trans le_one_two hp2
+  rmod_eq_of_split hp2 hD hdN (padd_lt _ _ _ _ hp)
+    (padd_low hp (qmod_lt hp2 hD hdN X) (qmod_lt hp2 hD hdN Y) (Common.monus_le_self N d))
+    (padd_low hp (rmod_lt hp2 hD hdN X hX) (rmod_lt hp2 hD hdN Y hY) hdN)
+    ((four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_add_left _ _ hp _ _ _)).eqTrans
+      ((padd_swap _ _ hp _ _ _ _).eqTrans
+        (four_congr addProg (.eqRefl _) (.eqRefl _) (msplit hp2 hD hdN X hX) (msplit hp2 hD hdN Y hY))))
 
 /-- The residue of a scalar multiple is the scalar multiple of the residue. -/
 theorem red_smul (c : PTm k) {X : PTm k} (hX : Γ ⊢[PRAAx] lt X (pw p N)) :
-    Γ ⊢[PRAAx] rmod p N d D (psmul p N c X) ≐ psmul p N c (rmod p N d D X) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hK : Γ ⊢[PRAAx] le (monus N d) N := Common.monus_le_self N d
-  refine rmod_eq_of_split hp2 hD hdN (psmul_lt _ _ _ _ hp) (psmul_low (c := c) hp (qmod_lt hp2 hD hdN X) hK)
-    (psmul_low hp (rmod_lt hp2 hD hdN X hX) hdN) ?_
-  -- `c rX + (c qX) F = c (rX + qX F) = c X`.
-  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_psmul_left _ _ hp _ _ _)).eqTrans ?_
-  refine (psmul_padd _ _ hp _ _ _).eqSymm.eqTrans ?_
-  exact four_congr smulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (msplit hp2 hD hdN X hX)
+    Γ ⊢[PRAAx] rmod p N d D (psmul p N c X) ≐ psmul p N c (rmod p N d D X) :=
+  let hp := le_trans le_one_two hp2
+  rmod_eq_of_split hp2 hD hdN (psmul_lt _ _ _ _ hp)
+    (psmul_low (c := c) hp (qmod_lt hp2 hD hdN X) (Common.monus_le_self N d))
+    (psmul_low hp (rmod_lt hp2 hD hdN X hX) hdN)
+    ((four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_psmul_left _ _ hp _ _ _)).eqTrans
+      ((psmul_padd _ _ hp _ _ _).eqSymm.eqTrans
+        (four_congr smulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (msplit hp2 hD hdN X hX))))
 
 /-- A factor may be reduced first: `X < p^{d+u}`, `Y < p^v`, `d + u + v ≤ N` give
 `rmod (X · Y) = rmod (rmod X · Y)`. -/
 theorem red_mul {X Y u v : PTm k} (hX : Γ ⊢[PRAAx] lt X (pw p (d + u))) (hY : Γ ⊢[PRAAx] lt Y (pw p v))
     (huv : Γ ⊢[PRAAx] le (d + u + v) N) :
-    Γ ⊢[PRAAx] rmod p N d D (pmul p N X Y) ≐ rmod p N d D (pmul p N (rmod p N d D X) Y) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hdu : Γ ⊢[PRAAx] le (d + u) N := le_trans (le_add_right _ _) huv
-  have hXN : Γ ⊢[PRAAx] lt X (pw p N) := lt_of_lt_of_le hX (pw_le_pw_exp hp hdu)
-  have hq : Γ ⊢[PRAAx] lt (qmod p N d D X) (pw p u) := qmod_small hp2 hD hdN hdu hX
-  -- `qX · Y < p^{u+v} ≤ p^{N ∸ d}`.
-  have huv' : Γ ⊢[PRAAx] le (u + v) (monus N d) :=
-    le_sub_width (le_congr (add_assoc d u v) (.eqRefl _) huv)
-  have hqY : Γ ⊢[PRAAx] lt (pmul p N (qmod p N d D X) Y) (pw p (monus N d)) :=
-    lt_of_lt_of_le (pmul_low hp hq hY (le_trans huv' (Common.monus_le_self N d)))
-      (pw_le_pw_exp hp huv')
-  -- `X · Y = rX · Y + (qX · Y) · F`.
-  have hXY : Γ ⊢[PRAAx] pmul p N X Y ≐
-      padd p N (pmul p N (rmod p N d D X) Y) (pmul p N (pmul p N (qmod p N d D X) Y) (fullWord p d D)) :=
-    (four_congr mulProg (.eqRefl _) (.eqRefl _) (msplit hp2 hD hdN X hXN).eqSymm (.eqRefl _)).eqTrans
+    Γ ⊢[PRAAx] rmod p N d D (pmul p N X Y) ≐ rmod p N d D (pmul p N (rmod p N d D X) Y) :=
+  let hp := le_trans le_one_two hp2
+  let hdu := le_trans (le_add_right _ _) huv
+  let huv' := le_sub_width (le_congr (add_assoc d u v) (.eqRefl _) huv)
+  let hqY := lt_of_lt_of_le
+    (pmul_low hp (qmod_small hp2 hD hdN hdu hX) hY (le_trans huv' (Common.monus_le_self N d)))
+    (pw_le_pw_exp hp huv')
+  (rmod_congr_arg
+    ((four_congr mulProg (.eqRefl _) (.eqRefl _)
+      (msplit hp2 hD hdN X (lt_of_lt_of_le hX (pw_le_pw_exp hp hdu))).eqSymm (.eqRefl _)).eqTrans
       ((pmul_add_left _ _ hp _ _ _).eqTrans
-        (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_right_comm _ _ hp _ _ _)))
-  refine (rmod_congr_arg hXY).eqTrans ?_
-  refine (red_add hp2 hD hdN (pmul_lt _ _ _ _ hp) (pmul_lt _ _ _ _ hp)).eqTrans ?_
-  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (red_mul_zero hp2 hD hdN hqY)).eqTrans ?_
-  exact padd_zero_right _ _ hp (rmod_ltN hp2 hD hdN _ (pmul_lt _ _ _ _ hp))
+        (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_right_comm _ _ hp _ _ _))))).eqTrans
+    ((red_add hp2 hD hdN (pmul_lt _ _ _ _ hp) (pmul_lt _ _ _ _ hp)).eqTrans
+      ((four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (red_mul_zero hp2 hD hdN hqY)).eqTrans
+        (padd_zero_right _ _ hp (rmod_ltN hp2 hD hdN _ (pmul_lt _ _ _ _ hp)))))
 
 end
 

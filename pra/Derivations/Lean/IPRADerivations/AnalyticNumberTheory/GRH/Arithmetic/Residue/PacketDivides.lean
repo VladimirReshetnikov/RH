@@ -37,35 +37,25 @@ variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 theorem shift_cases {m : Nat} (j : PTm k) (e : Fin m → PTm k) :
     (fun l : Fin (m + 1) => Syn.shift (Fin.cases (motive := fun _ => PTm k) j e l)) =
       Fin.cases (motive := fun _ => PTm (k + 1)) (Syn.shift j) (fun l => Syn.shift (e l)) := by
-  funext l
-  refine Fin.cases ?_ (fun i => ?_) l <;> rfl
+  funext l; refine Fin.cases ?_ (fun _ => ?_) l <;> rfl
 
 theorem shf_app {m : Nat} (f : PR m) (v : Fin m → PTm k) :
     Syn.shift (app f v) = app f (fun l => Syn.shift (v l)) := by
-  show Syn.subst _ (app f v) = _
-  rw [ConciseIPRA.PTm.subst_app]
-  rfl
+  show Syn.subst _ (app f v) = _; rw [ConciseIPRA.PTm.subst_app]; rfl
 
 /-- The packet's convolution of `(e, a)` and `(h, b)` is the convolution of their full words. -/
 theorem convTm_eq (e6 : Fin 6 → PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) (e6 0))
     (ha : Γ ⊢[PRAAx] lt (e6 2) (pw (e6 0) (e6 1))) (hb : Γ ⊢[PRAAx] lt (e6 4) (pw (e6 0) (e6 3))) (j : PTm k) :
     Γ ⊢[PRAAx] convTm j e6 ≐ conv (e6 0) (fullWord (e6 0) (e6 1) (e6 2)) (fullWord (e6 0) (e6 3) (e6 4)) j := by
-  have hp2s := shift_two_le hp2
-  have has := shift_lt_pw ha
-  have hbs := shift_lt_pw hb
-  have hj1 : Γ ⊢[PRAAx] j + num 1 ≐ succ j := (add_succ j zero).eqTrans (congrSucc (add_zero j))
   refine (agg_eq_sum convBody convB (Fin.cases j e6)
     (pack4 (e6 0) (fullWord (e6 0) (e6 1) (e6 2)) (fullWord (e6 0) (e6 3) (e6 4)) j) (j + num 1) ?_).eqTrans
-      (congrAp2 (sumF convB) hj1 (.eqRefl _))
-  have key : bodyAt convBody (var 0) (fun l => Syn.shift (Fin.cases j e6 l)) =
-      bodyAt convBody (var 0) (Fin.cases (Syn.shift j) (fun l => Syn.shift (e6 l))) := by
-    congr 1
-    funext l
-    refine Fin.cases ?_ (fun i => ?_) l <;> rfl
-  rw [key]
+      (congrAp2 (sumF convB) ((add_succ j zero).eqTrans (congrSucc (add_zero j))) (.eqRefl _))
+  rw [show bodyAt convBody (var 0) (fun l => Syn.shift (Fin.cases j e6 l)) =
+    bodyAt convBody (var 0) (Fin.cases (Syn.shift j) (fun l => Syn.shift (e6 l))) from
+    congrArg (bodyAt convBody (var 0)) (shift_cases j e6)]
   simp only [pack4, shift_pairT, shf_fullWord]
-  refine (readConv _ _ _).eqTrans (.eqTrans ?_ (conv_term _ _ _ _ _).eqSymm)
-  exact congrMul (full_coef hp2s.wk has.wk _).eqSymm (full_coef hp2s.wk hbs.wk _).eqSymm
+  exact (readConv _ _ _).eqTrans ((congrMul (full_coef (shift_two_le hp2).wk (shift_lt_pw ha).wk _).eqSymm
+    (full_coef (shift_two_le hp2).wk (shift_lt_pw hb).wk _).eqSymm).eqTrans (conv_term _ _ _ _ _).eqSymm)
 
 /-! ## `divides` -/
 
@@ -79,11 +69,11 @@ theorem pe_coef (e6 : Fin 6 → PTm k) {N d j : PTm k} (hp2 : Γ ⊢[PRAAx] le (
     (hw : Γ ⊢[PRAAx] lt (e6 5) (pw (e6 0) d)) (hd : Γ ⊢[PRAAx] e6 1 + e6 3 ≐ d) (hj : Γ ⊢[PRAAx] lt j N)
     (hprod : Γ ⊢[PRAAx] pmul (e6 0) N (fullWord (e6 0) (e6 1) (e6 2)) (fullWord (e6 0) (e6 3) (e6 4)) ≐
       fullWord (e6 0) d (e6 5)) :
-    Γ ⊢[PRAAx] pmod (convTm j e6) (e6 0) ≐ app PacketPolynomial.monicAt (four (e6 0) (e6 1 + e6 3) (e6 5) j) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) (e6 0) := le_trans le_one_two hp2
-  refine (pmod_eq_rem _ _ hp).eqTrans ((congrAp2 remF (convTm_eq e6 hp2 ha hb j) (.eqRefl _)).eqTrans ?_)
-  refine (pmul_coef _ _ _ _ hp hj).eqSymm.eqTrans ((coef_congr (.eqRefl _) hprod (.eqRefl _)).eqTrans ?_)
-  exact (full_coef hp2 hw j).eqTrans (four_congr _ (.eqRefl _) hd.eqSymm (.eqRefl _) (.eqRefl _))
+    Γ ⊢[PRAAx] pmod (convTm j e6) (e6 0) ≐ app PacketPolynomial.monicAt (four (e6 0) (e6 1 + e6 3) (e6 5) j) :=
+  let hp := le_trans le_one_two hp2
+  (pmod_eq_rem _ _ hp).eqTrans ((congrAp2 remF (convTm_eq e6 hp2 ha hb j) (.eqRefl _)).eqTrans
+    ((pmul_coef _ _ _ _ hp hj).eqSymm.eqTrans ((coef_congr (.eqRefl _) hprod (.eqRefl _)).eqTrans
+      ((full_coef hp2 hw j).eqTrans (four_congr _ (.eqRefl _) hd.eqSymm (.eqRefl _) (.eqRefl _))))))
 
 /-- E1: a factorization of full words gives `divides = 1`. -/
 theorem divides_of_word {p e a d w b N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
@@ -91,19 +81,13 @@ theorem divides_of_word {p e a d w b N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) 
     (hed : Γ ⊢[PRAAx] le e d) (hdN : Γ ⊢[PRAAx] lt d N)
     (hprod : Γ ⊢[PRAAx] pmul p N (fullWord p e a) (fullWord p (monus d e) b) ≐ fullWord p d w) :
     Γ ⊢[PRAAx] app PacketPolynomial.divides (five p e a d w) ≐ succ zero := by
-  refine div_intro (five p e a d w) hed hb ?_
-  refine pe_intro _ ?_
+  refine div_intro (five p e a d w) hed hb (pe_intro _ ?_)
   have hd : Γ ⊢[PRAAx] e + monus d e ≐ d := (eq_add_of_le hed).eqSymm
-  have hle : Γ ⊢[PRAAx] le (e + monus d e + num 1) N := le_congr (succ_eq_add_one' hd) (.eqRefl _) hdN
-  have hds := Order.shift_eq hd
-  rw [shf_add] at hds
-  have hprods := Order.shift_eq hprod
-  simp only [pmul, shift_four, shf_fullWord] at hprods
-  have hj : (lt (var 0) (Syn.shift (e + monus d e + num 1)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) :=
-    lt_of_lt_of_le Prf.hyp0 (Order.shift_le hle).wk
+  have hds := Order.shift_eq hd; rw [shf_add] at hds
+  have hprods := Order.shift_eq hprod; simp only [pmul, shift_four, shf_fullWord] at hprods
   exact pe_coef (fun l => Syn.shift (six p e a (monus d e) b w l)) (shift_two_le hp2).wk (shift_lt_pw ha).wk
-    (shift_lt_pw hb).wk (shift_lt_pw hw).wk hds.wk hj hprods.wk
+    (shift_lt_pw hb).wk (shift_lt_pw hw).wk hds.wk
+    (lt_of_lt_of_le Prf.hyp0 (Order.shift_le (le_congr (succ_eq_add_one' hd) (.eqRefl _) hdN)).wk) hprods.wk
 
 /-- The converse of E1: `divides = 1` gives the packet's quotient word and the factorization of full
 words (of length `d + 1`). -/
@@ -115,35 +99,23 @@ theorem word_of_divides {p e a d w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
         fullWord p d w)) := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hel := div_elim (five p e a d w) hdiv
-  have hed : Γ ⊢[PRAAx] le e d := Prf.andE₁ hel
-  have hq : Γ ⊢[PRAAx] lt (quotWord (five p e a d w)) (pw p (monus d e)) := Prf.andE₁ (Prf.andE₂ hel)
-  have hpe : Γ ⊢[PRAAx] app PacketPolynomial.productEquals
-      (six p e a (monus d e) (quotWord (five p e a d w)) w) ≐ succ zero :=
-    le_antisymm (le_congr (readProductEquals _).eqSymm (.eqRefl _) (every_le_one _ _ _)) (Prf.andE₂ (Prf.andE₂ hel))
-  refine .andI hed (.andI hq ?_)
-  have hF : Γ ⊢[PRAAx] lt (fullWord p d w) (pw p (succ d)) := append_bound p d w (succ zero) hw hp2
-  refine word_ext hp (pmul_lt _ _ _ _ hp) hF ?_
-  -- Coefficient `j ≤ d`: the product test at `j`.
-  have hd : Γ ⊢[PRAAx] e + monus d e ≐ d := (eq_add_of_le hed).eqSymm
-  have hds := Order.shift_eq hd
-  rw [shf_add] at hds
-  have hpes := Order.shift_eq hpe
+  have hq := hel.andE₂.andE₁
+  refine .andI hel.andE₁ (.andI hq (word_ext hp (pmul_lt _ _ _ _ hp) (append_bound p d w (succ zero) hw hp2) ?_))
+  have hds := Order.shift_eq (eq_add_of_le hel.andE₁).eqSymm; rw [shf_add] at hds
+  have hpes := Order.shift_eq
+    (le_antisymm (le_congr (readProductEquals _).eqSymm (.eqRefl _) (every_le_one _ _ _)) hel.andE₂.andE₂)
   rw [shf_app, shift_succ'', shf_zero] at hpes
   simp only [pmul, shift_four, shf_fullWord, shift_succ'']
   have hps : (lt (var 0) (succ (Syn.shift d)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
     (Order.shift_one_le hp).wk
-  have hj : (lt (var 0) (succ (Syn.shift d)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift d)) :=
-    Prf.hyp0
-  have hj' : (lt (var 0) (succ (Syn.shift d)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift e + Syn.shift (monus d e) + num 1) :=
-    lt_congr (.eqRefl _) (succ_eq_add_one' hds.wk) hj
-  have he := pe_elim (fun l => Syn.shift (six p e a (monus d e) (quotWord (five p e a d w)) w l)) hpes.wk hj'
-  refine (pmul_coef _ _ _ _ hps hj).eqTrans ?_
-  refine (congrAp2 remF (convTm_eq (fun l => Syn.shift (six p e a (monus d e) (quotWord (five p e a d w)) w l))
-    (shift_two_le hp2).wk (shift_lt_pw ha).wk (shift_lt_pw hq).wk (var 0)).eqSymm (.eqRefl _)).eqTrans ?_
-  refine (pmod_eq_rem _ _ hps).eqSymm.eqTrans (he.eqTrans ?_)
-  exact (four_congr _ (.eqRefl _) hds.wk (.eqRefl _) (.eqRefl _)).eqTrans
-    (full_coef (shift_two_le hp2).wk (shift_lt_pw hw).wk _).eqSymm
+  exact (pmul_coef _ _ _ _ hps Prf.hyp0).eqTrans
+    ((congrAp2 remF (convTm_eq (fun l => Syn.shift (six p e a (monus d e) (quotWord (five p e a d w)) w l))
+      (shift_two_le hp2).wk (shift_lt_pw ha).wk (shift_lt_pw hq).wk (var 0)).eqSymm (.eqRefl _)).eqTrans
+      ((pmod_eq_rem _ _ hps).eqSymm.eqTrans
+        ((pe_elim (fun l => Syn.shift (six p e a (monus d e) (quotWord (five p e a d w)) w l))
+          hpes.wk (lt_congr (.eqRefl _) (succ_eq_add_one' hds.wk) Prf.hyp0)).eqTrans
+          ((four_congr _ (.eqRefl _) hds.wk (.eqRefl _) (.eqRefl _)).eqTrans
+            (full_coef (shift_two_le hp2).wk (shift_lt_pw hw).wk _).eqSymm))))
 
 /-! ## `irred` -/
 
@@ -171,14 +143,9 @@ theorem readIrrInner (b t : PTm k) (w3 : Fin 3 → PTm k) :
 theorem irred_no_div {p e a t b : PTm k}
     (hirr : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e a)))
     (ht : Γ ⊢[PRAAx] lt t (monus e (num 1))) (hb : Γ ⊢[PRAAx] lt b (pw p (t + num 1))) :
-    Γ ⊢[PRAAx] app PacketPolynomial.divides (five p (t + num 1) b e a) ≐ num 0 := by
-  have hprod := le_congr (.eqRefl _) (readIrred (three p e a)) hirr
-  have hO : Γ ⊢[PRAAx] aggAt .everyBit irrOuter (monus e (num 1)) (three p e a) ≐ succ zero :=
-    le_antisymm (every_le_one _ _ _) (one_le_right hprod)
-  have hrow := all_elim irrOuter (three p e a) hO ht
-  have hI : Γ ⊢[PRAAx] aggAt .everyBit irrInner (pw p (t + num 1)) (Fin.cases t (three p e a)) ≐ succ zero :=
-    le_antisymm (every_le_one _ _ _) (le_congr (.eqRefl _) (readIrrOuter t _) hrow)
-  have hcell := all_elim irrInner (Fin.cases t (three p e a)) hI hb
-  exact eq_of_eqBit (le_congr (.eqRefl _) (readIrrInner b t _) hcell)
+    Γ ⊢[PRAAx] app PacketPolynomial.divides (five p (t + num 1) b e a) ≐ num 0 :=
+  let hO := le_antisymm (every_le_one _ _ _) (one_le_right (le_congr (.eqRefl _) (readIrred (three p e a)) hirr))
+  let hI := le_antisymm (every_le_one _ _ _) (le_congr (.eqRefl _) (readIrrOuter t _) (all_elim irrOuter (three p e a) hO ht))
+  eq_of_eqBit (le_congr (.eqRefl _) (readIrrInner b t _) (all_elim irrInner (Fin.cases t (three p e a)) hI hb))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

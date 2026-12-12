@@ -69,11 +69,8 @@ theorem yz {g s m w : PTm n} (h : Γ ⊢[PRAAx] m ≐ zero) : Γ ⊢[PRAAx] g * 
 theorem Y_kill {p k : PTm n} (P : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
     (hd : Γ ⊢[PRAAx] rem k p ≐ zero) :
     Γ ⊢[PRAAx] (inst2 YP (k * p) P ≐ zero) ⋏ (inst2 YN (k * p) P ≐ zero) := by
-  have hp2 := prime_two hp
-  have hpN : Γ ⊢[PRAAx] lt p (succ (k * p)) := Order.succ_le_succ (p_le_mul p hk)
-  have kl := kill (N := succ (k * p)) hp hpN hk (val_pos hp2 hk hd)
-  rw [YP_at, YN_at]
-  exact .andI (yz (Prf.andE₁ kl)) (yz (Prf.andE₂ kl))
+  have kl := kill (N := succ (k * p)) hp (Order.succ_le_succ (p_le_mul p hk)) hk (val_pos (prime_two hp) hk hd)
+  rw [YP_at, YN_at]; exact .andI (yz kl.andE₁) (yz kl.andE₂)
 
 /-! ## The case `p ∤ k` -/
 
@@ -83,8 +80,7 @@ theorem w_alg {B φk φkp pm wk wkp : PTm n} (b1 : Γ ⊢[PRAAx] B ≐ φkp * wk
   ipra_lc natEq b2 - natEq b1 - 𝔞 wkp * natEq eφ
 
 theorem mid_alg {pm m w1 w2 : PTm n} (hw : Γ ⊢[PRAAx] pm * w1 ≐ w2) :
-    Γ ⊢[PRAAx] pm * (one * ((one * m) * w1)) ≐ one * ((one * m) * w2) := by
-  ipra_lc 𝔞 m * natEq hw
+    Γ ⊢[PRAAx] pm * (one * ((one * m) * w1)) ≐ one * ((one * m) * w2) := by ipra_lc 𝔞 m * natEq hw
 
 /-- The step for one part: `(p − 1) · [gcd(kp, q) = 1] [kp ≥ 1] m₁ z!/φ(kp) ≤ [gcd(k, q) = 1] [k ≥ 1] m₂ z!/φ(k)`
 when `m₁ = m₂`. -/
@@ -97,28 +93,25 @@ theorem step_gen {p k P m1 m2 : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp 
       (eqb (gcd k (fstT P)) one * ((sg k * m2) * quo (fact (sndT (sndT P))) (phi k))) := by
   have hp1 := p_pos (prime_two hp)
   have hkp : Γ ⊢[PRAAx] k * p ≐ succ (pred (k * p)) := Combinatorics.LegendreDigits.pos_mul' hk hp1
-  have hg : Γ ⊢[PRAAx] gcd k p ≐ one := gcd_comm_one hk (gcd_prime hp hna)
-  have eφ : Γ ⊢[PRAAx] phi (k * p) ≐ phi k * monus p one :=
-    (phi_mul_at hk hp1 hg).eqTrans (congrMul (.eqRefl _) (phi_prime hp))
-  have b1 := phi_quo hkp hz
-  have b2 := phi_quo hk (le_trans (k_le_mul k hp1) hz)
   have hw : Γ ⊢[PRAAx] monus p one * quo (fact (sndT (sndT P))) (phi (k * p)) ≐
-      quo (fact (sndT (sndT P))) (phi k) := mul_cancel (Order.phi_pos hk) (w_alg b1 b2 eφ)
+      quo (fact (sndT (sndT P))) (phi k) :=
+    mul_cancel (Order.phi_pos hk) (w_alg (phi_quo hkp hz) (phi_quo hk (le_trans (k_le_mul k hp1) hz))
+      ((phi_mul_at hk hp1 (gcd_comm_one hk (gcd_prime hp hna))).eqTrans (congrMul (.eqRefl _) (phi_prime hp))))
   let productBit := eqb (gcd (k * p) (fstT P)) one
   let factorBit := eqb (gcd k (fstT P)) one
   let F := fact (sndT (sndT P))
-  have divides := eqb_of_eq (dvd_of_eq' hk (w := p) (.eqRefl (k * p)))
   have support : Γ ⊢[PRAAx] factorBit * productBit ≐ productBit := by
+    have divides := eqb_of_eq (dvd_of_eq' hk (w := p) (.eqRefl (k * p)))
     ipra_lc [factorBit, productBit] natEq (g_supp (r := k * p) hq hk) -
       𝔞 factorBit * 𝔞 productBit * natEq divides + 𝔞 productBit * natEq divides
-  have bits := le_congr support (Common.mul_one_right _)
-    (mul_le_mul_left factorBit (Common.eqb_le_one (gcd (k * p) (fstT P)) one))
-  refine le_congr ?_ ?_ (mul_le_mul_right (m2 * quo F (phi k)) bits)
-  · refine (congrMul (.eqRefl _) (congrMul hm.eqSymm hw.eqSymm)).eqTrans ?_
-    ipra_lc [productBit, F]
-      -𝔞 productBit * 𝔞 (monus p one) * 𝔞 m1 * 𝔞 (quo F (phi (k * p))) * natEq (sg_pos hkp)
-  · exact congrMul (.eqRefl _)
-      (congrMul ((one_mul _).eqSymm.eqTrans (congrMul (sg_pos hk).eqSymm (.eqRefl _))) (.eqRefl _))
+  refine le_congr ?_ (congrMul (.eqRefl _)
+      (congrMul ((one_mul _).eqSymm.eqTrans (congrMul (sg_pos hk).eqSymm (.eqRefl _))) (.eqRefl _)))
+    (mul_le_mul_right (m2 * quo F (phi k))
+      (le_congr support (Common.mul_one_right _)
+        (mul_le_mul_left factorBit (Common.eqb_le_one (gcd (k * p) (fstT P)) one))))
+  refine (congrMul (.eqRefl _) (congrMul hm.eqSymm hw.eqSymm)).eqTrans ?_
+  ipra_lc [productBit, F]
+    -𝔞 productBit * 𝔞 (monus p one) * 𝔞 m1 * 𝔞 (quo F (phi (k * p))) * natEq (sg_pos hkp)
 
 /-- `(p − 1) Y⁺_{kp} ≤ Y⁻_k` and `(p − 1) Y⁻_{kp} ≤ Y⁺_k` for a prime `p ∤ k`, `k ≥ 1`, `kp ≤ z`, `q ≥ 1`. -/
 theorem Y_step {p k P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ ⊢[PRAAx] prime p)
@@ -127,24 +120,20 @@ theorem Y_step {p k P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ ⊢
     Γ ⊢[PRAAx] le (monus p one * inst2 YP (k * p) P) (inst2 YN k P) ⋏
       le (monus p one * inst2 YN (k * p) P) (inst2 YP k P) := by
   have hp2 := prime_two hp
-  have hp1 := p_pos hp2
-  have hpN : Γ ⊢[PRAAx] lt p (succ (k * p)) := Order.succ_le_succ (p_le_mul p hk)
-  have sw := swap (N := succ (k * p)) hp hpN hk (val_zero' hp2 hk hna)
-  have mb := mu_bound (N := succ (k * p)) hk (Order.succ_le_succ (k_le_mul k hp1))
+  have sw := swap (N := succ (k * p)) hp (Order.succ_le_succ (p_le_mul p hk)) hk (val_zero' hp2 hk hna)
+  have mb := mu_bound (N := succ (k * p)) hk (Order.succ_le_succ (k_le_mul k (p_pos hp2)))
   rw [YP_at, YN_at, YP_at, YN_at]
-  exact .andI (step_gen hq hp hk hna hz ((Prf.andE₁ sw).eqTrans (Prf.andE₂ mb)))
-    (step_gen hq hp hk hna hz ((Prf.andE₂ sw).eqTrans (Prf.andE₁ mb)))
+  exact .andI (step_gen hq hp hk hna hz (sw.andE₁.eqTrans mb.andE₂))
+    (step_gen hq hp hk hna hz (sw.andE₂.eqTrans mb.andE₁))
 
 theorem add_step {pm a b c d : PTm n} (h1 : Γ ⊢[PRAAx] le (pm * a) d) (h2 : Γ ⊢[PRAAx] le (pm * b) c) :
-    Γ ⊢[PRAAx] le (pm * (a + b)) (c + d) := by
-  ipra_le sl h1 + sl h2
+    Γ ⊢[PRAAx] le (pm * (a + b)) (c + d) := by ipra_le sl h1 + sl h2
 
 /-- `(p − 1) (Y⁺_{kp} + Y⁻_{kp}) ≤ Y⁺_k + Y⁻_k`. -/
 theorem abs_step {p k P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hna : Γ ⊢[PRAAx] neg (dvd p k))
     (hz : Γ ⊢[PRAAx] le (k * p) (sndT (sndT P))) :
-    Γ ⊢[PRAAx] le (monus p one * (inst2 YP (k * p) P + inst2 YN (k * p) P)) (inst2 YP k P + inst2 YN k P) := by
-  have s := Y_step hq hp hk hna hz
-  exact add_step (Prf.andE₁ s) (Prf.andE₂ s)
+    Γ ⊢[PRAAx] le (monus p one * (inst2 YP (k * p) P + inst2 YN (k * p) P)) (inst2 YP k P + inst2 YN k P) :=
+  let s := Y_step hq hp hk hna hz; add_step s.andE₁ s.andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightPrime

@@ -44,25 +44,19 @@ abbrev tau (m : PTm n) : PTm n := conv one one m zero
 abbrev T (x : PTm n) : PTm n := ap2 (sumF (cvF one one)) (succ x) zero
 
 theorem T_succ (x : PTm n) : Γ ⊢[PRAAx] T (succ x) ≐ T x + tau (succ x) := by
-  have h := sum_succ' (Γ := Γ) (cvF one one) (succ x) zero
-  rwa [inst2_cvF] at h
+  simpa only [inst2_cvF] using sum_succ' (Γ := Γ) (cvF one one) (succ x) zero
 
-theorem one_alg (X : PTm n) : Γ ⊢[PRAAx] ((one : PTm n) * one) * X ≐ X := by
-  ipra_ring
+theorem one_alg (X : PTm n) : Γ ⊢[PRAAx] ((one : PTm n) * one) * X ≐ X := by ipra_ring
 
 /-- `T(x) = ∑_{d=1}^{x} ⌊x/d⌋`. -/
-theorem T_eq_S (x : PTm n) : Γ ⊢[PRAAx] T x ≐ S x x := by
-  have a := floor_summatory (Γ := Γ) one x zero
-  have b := sum_shift (Γ := Γ) (RB one one) x (pairT x zero)
-  have t0 : Γ ⊢[PRAAx] inst2 (RB one one) zero (pairT x zero) ≐ zero :=
-    (floor_term one zero x zero).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-  have c : Γ ⊢[PRAAx] ap2 (sumF (shiftBody (RB one one))) x (pairT x zero) ≐ ap2 (sumF hB) x x := by
-    refine sum_congr_bounded (shiftBody (RB one one)) hB (pairT x zero) x x (.allI (.impI ?_))
-    rw [shift_pairT, inst2_shiftBody, inst2_h]
-    refine (floor_term one _ _ _).eqTrans ?_
-    rw [inst2_oneB]
-    exact (congrMul (congrMul (sg_succ _) (.eqRefl _)) (.eqRefl _)).eqTrans (one_alg _)
-  exact a.eqTrans (b.eqTrans ((congrAdd t0 c).eqTrans (zero_add _)))
+theorem T_eq_S (x : PTm n) : Γ ⊢[PRAAx] T x ≐ S x x :=
+  (floor_summatory (Γ := Γ) one x zero).eqTrans
+    ((sum_shift (Γ := Γ) (RB one one) x (pairT x zero)).eqTrans
+      ((congrAdd ((floor_term one zero x zero).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _))
+        (sum_congr_bounded (shiftBody (RB one one)) hB (pairT x zero) x x (.allI (.impI (by
+          rw [shift_pairT, inst2_shiftBody, inst2_h]
+          exact (floor_term one _ _ _).eqTrans (by rw [inst2_oneB]; exact (congrMul (congrMul (sg_succ _) (.eqRefl _)) (.eqRefl _)).eqTrans (one_alg _))))))).eqTrans
+        (zero_add _)))
 
 /-! ## Parities -/
 
@@ -70,36 +64,32 @@ theorem sq_even {s h : PTm n} (e : Γ ⊢[PRAAx] s ≐ two * h) : Γ ⊢[PRAAx] 
   ipra_lc 𝔞 s * natEq e
 
 theorem sq_odd {s h : PTm n} (e : Γ ⊢[PRAAx] s ≐ two * h + one) :
-    Γ ⊢[PRAAx] s * s ≐ two * (h * s + h) + one := by
-  ipra_lc (𝔞 s + 1) * natEq e
+    Γ ⊢[PRAAx] s * s ≐ two * (h * s + h) + one := by ipra_lc (𝔞 s + 1) * natEq e
 
 /-- `par (s²) = par s`. -/
-theorem par_sq (s : PTm n) : Γ ⊢[PRAAx] par (s * s) ≐ par s := by
-  refine .orE (even_or_odd s) ?_ ?_
-  · have e : ((s ≐ two * half s) :: Γ) ⊢[PRAAx] s ≐ two * half s := Prf.hyp0
-    exact ((congrAp1 parF (sq_even e)).eqTrans (par_double _)).eqTrans
-      ((congrAp1 parF e).eqTrans (par_double _)).eqSymm
-  · have e : ((s ≐ two * half s + one) :: Γ) ⊢[PRAAx] s ≐ two * half s + one := Prf.hyp0
-    exact ((congrAp1 parF (sq_odd e)).eqTrans (par_double_succ _)).eqTrans
-      ((congrAp1 parF e).eqTrans (par_double_succ _)).eqSymm
+theorem par_sq (s : PTm n) : Γ ⊢[PRAAx] par (s * s) ≐ par s :=
+  .orE (even_or_odd s)
+    (((congrAp1 parF (sq_even Prf.hyp0)).eqTrans (par_double _)).eqTrans
+      ((congrAp1 parF Prf.hyp0).eqTrans (par_double _)).eqSymm)
+    (((congrAp1 parF (sq_odd Prf.hyp0)).eqTrans (par_double_succ _)).eqTrans
+      ((congrAp1 parF Prf.hyp0).eqTrans (par_double_succ _)).eqSymm)
 
-theorem sq_succ (s : PTm n) : Γ ⊢[PRAAx] (s + one) * (s + one) ≐ succ s * succ s := by
-  ipra_ring
+theorem sq_succ (s : PTm n) : Γ ⊢[PRAAx] (s + one) * (s + one) ≐ succ s * succ s := by ipra_ring
 
 /-- `par T(x) = par ⌊√x⌋`. -/
-theorem par_T (x : PTm n) : Γ ⊢[PRAAx] par (T x) ≐ par (isqrt x) := by
-  have h := hyperbola (Γ := Γ) (isqrt_le x) (lt_congr (.eqRefl _) (sq_succ _) (lt_isqrt_succ_sq x))
-  have z : Γ ⊢[PRAAx] par (S x x + isqrt x * isqrt x) ≐ zero := (congrAp1 parF h).eqTrans (par_double _)
-  exact (congrAp1 parF (T_eq_S x)).eqTrans ((par_eq_of_add_even z).eqTrans (par_sq _))
+theorem par_T (x : PTm n) : Γ ⊢[PRAAx] par (T x) ≐ par (isqrt x) :=
+  (congrAp1 parF (T_eq_S x)).eqTrans
+    ((par_eq_of_add_even ((congrAp1 parF (hyperbola (Γ := Γ) (isqrt_le x)
+      (lt_congr (.eqRefl _) (sq_succ _) (lt_isqrt_succ_sq x)))).eqTrans (par_double _))).eqTrans (par_sq _))
 
 theorem par_one : Γ ⊢[PRAAx] par (one : PTm n) ≐ one :=
   (par_succ zero).eqTrans ((congrMonus (.eqRefl _) par_zero).eqTrans (monus_zero one))
 
 /-- The parity of a bit is the bit. -/
-theorem bit_par {e : PTm n} (h : Γ ⊢[PRAAx] (e ≐ zero) ⋎ (e ≐ one)) : Γ ⊢[PRAAx] par e ≐ e := by
-  refine .orE h ?_ ?_
-  · exact ((congrAp1 parF Prf.hyp0).eqTrans par_zero).eqTrans Prf.hyp0.eqSymm
-  · exact ((congrAp1 parF Prf.hyp0).eqTrans par_one).eqTrans Prf.hyp0.eqSymm
+theorem bit_par {e : PTm n} (h : Γ ⊢[PRAAx] (e ≐ zero) ⋎ (e ≐ one)) : Γ ⊢[PRAAx] par e ≐ e :=
+  .orE h
+    (((congrAp1 parF Prf.hyp0).eqTrans par_zero).eqTrans Prf.hyp0.eqSymm)
+    (((congrAp1 parF Prf.hyp0).eqTrans par_one).eqTrans Prf.hyp0.eqSymm)
 
 theorem tau_alg {Ts Tx t : PTm n} (h : Γ ⊢[PRAAx] Ts ≐ Tx + t) : Γ ⊢[PRAAx] t + two * Tx ≐ Ts + Tx := by
   ipra_lc -natEq h
@@ -109,15 +99,10 @@ theorem s_alg {s' s e : PTm n} (h : Γ ⊢[PRAAx] s' ≐ s + e) : Γ ⊢[PRAAx] 
 
 /-- **The parity of `τ`**: `par τ(x + 1) = [(⌊√x⌋ + 1)² = x + 1]`. -/
 theorem tau_parity (x : PTm n) :
-    Γ ⊢[PRAAx] par (tau (succ x)) ≐ eqb ((isqrt x + one) * (isqrt x + one)) (succ x) := by
-  have a : Γ ⊢[PRAAx] par (tau (succ x)) ≐ par (T (succ x) + T x) :=
-    (par_add_two _ _).eqSymm.eqTrans (congrAp1 parF (tau_alg (T_succ x)))
-  have b : Γ ⊢[PRAAx] par (T (succ x) + T x) ≐ par (isqrt (succ x) + isqrt x) :=
-    (par_add _ _).eqTrans ((congrAp1 parF (congrAdd (par_T _) (par_T _))).eqTrans (par_add _ _).eqSymm)
-  have c : Γ ⊢[PRAAx] par (isqrt (succ x) + isqrt x) ≐
-      par (eqb ((isqrt x + one) * (isqrt x + one)) (succ x)) :=
-    (congrAp1 parF (s_alg (isqrt_succ x))).eqTrans (par_add_two _ _)
-  exact a.eqTrans (b.eqTrans (c.eqTrans (bit_par (eqb_cases _ _))))
+    Γ ⊢[PRAAx] par (tau (succ x)) ≐ eqb ((isqrt x + one) * (isqrt x + one)) (succ x) :=
+  ((par_add_two _ _).eqSymm.eqTrans (congrAp1 parF (tau_alg (T_succ x)))).eqTrans
+    (((par_add _ _).eqTrans ((congrAp1 parF (congrAdd (par_T _) (par_T _))).eqTrans (par_add _ _).eqSymm)).eqTrans
+      (((congrAp1 parF (s_alg (isqrt_succ x))).eqTrans (par_add_two _ _)).eqTrans (bit_par (eqb_cases _ _))))
 
 /-! ## The bit detects squares -/
 
@@ -127,23 +112,17 @@ theorem square_of_bit {x : PTm n}
     Γ ⊢[PRAAx] (isqrt x + one) * (isqrt x + one) ≐ succ x := eq_of_eqb h
 
 theorem up_alg {k x : PTm n} (h : Γ ⊢[PRAAx] k * k ≐ succ x) :
-    Γ ⊢[PRAAx] (k + one) * (k + one) ≐ succ (succ x) + two * k := by
-  ipra_lc natEq h
+    Γ ⊢[PRAAx] (k + one) * (k + one) ≐ succ (succ x) + two * k := by ipra_lc natEq h
 
 /-- A square `x + 1 = k²` makes the bit `1`. -/
 theorem bit_of_square {k x : PTm n} (h : Γ ⊢[PRAAx] k * k ≐ succ x) :
-    Γ ⊢[PRAAx] eqb ((isqrt x + one) * (isqrt x + one)) (succ x) ≐ one := by
-  refine .orE (eqb_cases ((isqrt x + one) * (isqrt x + one)) (succ x)) ?_ Prf.hyp0
-  let C : List (Fm PTm n) := (eqb ((isqrt x + one) * (isqrt x + one)) (succ x) ≐ zero) :: Γ
-  have e0 : C ⊢[PRAAx] eqb ((isqrt x + one) * (isqrt x + one)) (succ x) ≐ zero := Prf.hyp0
-  have s1 : C ⊢[PRAAx] isqrt (succ x) ≐ isqrt x :=
-    (isqrt_succ x).eqTrans ((congrAdd (.eqRefl _) e0).eqTrans (add_zero _))
-  have sk : C ⊢[PRAAx] isqrt (succ x) ≐ k :=
-    isqrt_unique (le_congr h.wk.eqSymm (.eqRefl _) (le_refl (succ x))) (le_of_eq_add (up_alg h.wk))
-  have kq : C ⊢[PRAAx] k ≐ isqrt x := sk.eqSymm.eqTrans s1
-  have l : C ⊢[PRAAx] le (succ x) x :=
-    le_congr ((congrMul kq kq).eqSymm.eqTrans h.wk) (.eqRefl _) (isqrt_le x)
-  exact lt_irrefl x _ l
+    Γ ⊢[PRAAx] eqb ((isqrt x + one) * (isqrt x + one)) (succ x) ≐ one :=
+  .orE (eqb_cases ((isqrt x + one) * (isqrt x + one)) (succ x))
+    (let kq : ((eqb ((isqrt x + one) * (isqrt x + one)) (succ x) ≐ zero) :: Γ) ⊢[PRAAx] k ≐ isqrt x :=
+      (isqrt_unique (le_congr h.wk.eqSymm (.eqRefl _) (le_refl (succ x))) (le_of_eq_add (up_alg h.wk))).eqSymm.eqTrans
+        ((isqrt_succ x).eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _)))
+    lt_irrefl x _ (le_congr ((congrMul kq kq).eqSymm.eqTrans h.wk) (.eqRefl _) (isqrt_le x)))
+    Prf.hyp0
 
 /-- **A square has an odd number of divisors**. -/
 theorem tau_odd_of_square {k x : PTm n} (h : Γ ⊢[PRAAx] k * k ≐ succ x) :
