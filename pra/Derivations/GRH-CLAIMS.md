@@ -6352,8 +6352,17 @@ determinant argument.
   [identity coefficient formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
   for the chosen seeds and verify the numerical thresholds.
   Split and rescale the actual reduction and identify its
-  projected columns. Account for the diagonal errors in the
-  Gram calculation with the selected off-diagonal entries.
+  projected columns. The [projection energy](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCoefficients.lean)
+  bounds each scaled coefficient by two. At `W = 1 + 2dG`
+  the [change in the Hermitian model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselModel.lean)
+  divided by 32 has entry norms at most `1/d`. Its squared
+  Frobenius norm is [at most one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselBudget.lean).
+  The [midpoint inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselConvex.lean)
+  combines this correction with the original Gram comparison.
+  For [both tests at one prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselResidual.lean)
+  it remains to verify the original diagonal and the scale-32
+  comparison for those columns, in addition to the projection
+  identity and size conditions.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6445,9 +6454,16 @@ determinant argument.
   of the weighted count with the resulting finite series.
   Each [simultaneous hit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussSilent.lean)
   contributes at least `W−1` signed units in a selected channel.
-  For the actual equations, prove the global comparison and
-  encode the stationary words injectively in `q^r` slots with
-  `r+2f+7 ≤ d`, for example by [coordinate projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProjection.lean).
+  The [block test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussBlockDensity.lean)
+  retains the last `d−(2f+7)` coordinates of the stationary
+  words and asks for dual probes on the first `2f+7`. A
+  [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProbeSearch.lean)
+  computes the probes. The [filtered estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussScreenDensity.lean)
+  requires a global comparison for the frequencies that pass.
+  Handle the excluded frequencies in that comparison. At
+  conductor two a [symmetric row and column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussParity.lean)
+  in all trace forms force the corresponding polar entry to
+  vanish modulo two. No dual probe can recover that coordinate.
   Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
@@ -6459,6 +6475,8 @@ determinant argument.
   and an integer matrix that preserves `Tr(h)` and `Tr(ω h)` of
   nondegenerate forms is a
   [Hermitian isometry](Lean/IPRADerivations/Algebra/TraceFamily.lean).
+  At a split prime the [neighbor determinant](Lean/IPRADerivations/Algebra/SplitNeighbor.lean)
+  is unchanged under the row and column divisibility hypotheses.
   One [Newton step](Lean/IPRADerivations/Algebra/HermitianNewtonStep.lean)
   squares the modulus of an approximate isometry. The size is a
   numeral in these modules. The coded tables of variable rank need
@@ -6562,7 +6580,14 @@ determinant argument.
   bounds the suffix by `9/(14B)`. The [full normalizer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizer.lean)
   therefore has norm at least `42/(64B)` for each nonempty
   window at the scheduled precision. Its reciprocal cancels
-  exactly. Identify the normalized theta function at this scale.
+  exactly. At the scheduled precision the [normalized value](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedLaw.lean)
+  is one at the origin with matching windows, and the lattice
+  translation law has error at most `1/E`. At fixed `c/d ≥ 1`,
+  two [independently extended windows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCofinal.lean)
+  differ by at most `3/E`. For varying `π√d/2` observations,
+  extend the [single-sample comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiScaleComparison.lean)
+  to the whole normalized window. Identify the result with
+  the normalized theta function.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -6653,7 +6678,14 @@ determinant argument.
   uses this test at marked primes. Give the shift and prove
   integrality and the fee bound there. Supply the actual
   [chains or bases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChain.lean)
-  at the remaining exceptional primes.
+  at the remaining exceptional primes. An alternative
+  [local test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChanges.lean)
+  uses separate changes on the two tables. The [scaling law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexStatic.lean)
+  reduces the powered requests to one weighted list for each step.
+  When both extra charges are nonnegative, the [matched test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean)
+  asks for two changed blocks, two unpowered inverse coefficient
+  bounds and three identities modulo the defining polynomial.
+  These inputs for the actual determinants remain open.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
