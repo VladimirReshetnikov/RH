@@ -5524,11 +5524,11 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_restricted_columns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRestrictedColumnEndpoint.lean).
+[`OrdinaryInvolutionBounded.rh_of_paths`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPathEndpoint.lean).
 **Both witnesses remain open.** For each cutoff a
-`RestrictedColumnWitness` supplies a program, a signed rate for a
+`PathEnergyWitness` supplies a program, a signed rate for a
 single restricted column and an iPRA derivation of
-`ArchProgram.columnTests` under the
+`ArchProgram.pathTests` under the
 [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
 The guard provides both sources and room for the prime choice.
 The four tasks below concern the same data at a given cutoff.
@@ -5544,15 +5544,21 @@ is computed.
    after projection and the second moment. The
    [generated projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
    reduces the regular representation part to a trace rule, a phase
-   table and a rank bound. It still needs the actual generators.
+   table and a rank bound. The [label criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLevel.lean)
+   uses the computed allowed polynomial count. It needs the
+   primitive count, the dimension occupied by the retained types,
+   the level sizes and the actual projection generators.
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
    traces. Construct the rational filling matrix and bound the
    original and conjugate rows, including the two multipliers, at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The [quadratic coefficient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
-   reads one stored table. We still need the source table, the
-   embedding estimates and the bounds for the selected columns.
+   reads one stored table. For each selected column and each
+   embedding the [path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedPathReadings.lean)
+   asks for the weighted response energy on every support path.
+   We still need the actual source tables, embedding estimates,
+   path energies and auxiliary column bounds.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
    for multiplication by the corrected element. Verify the
@@ -5571,7 +5577,8 @@ is computed.
    then cancels the common main amount and pays the rounding costs.
 
 Given both witnesses the checked endpoint yields
-`Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above and
+`Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above,
+the [restricted column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRestrictedColumnEndpoint.lean) and
 the [chain criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChainEndpoint.lean)
 remain alternatives.
 
