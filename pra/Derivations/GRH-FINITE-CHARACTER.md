@@ -782,11 +782,53 @@ therefore agrees with $F_a(x)$ at every field element $x$.
 This [supplies the descent witness](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldDescent.lean)
 and removes it from the [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldRealization.lean).
 
+### Finding the field in iPRA
+
+The [closed existence theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Existence.lean)
+proves that the first monic irreducibility search succeeds for
+every prime $p$ and positive degree $d$. Here is how the
+witness is constructed without first assuming a field of size $p^d$.
+
+Set $m=p^d-1$ and work in the cyclic quotient
+$R=\mathbf F_p[X]/(X^m-1)$. Form
+
+$$
+A=\prod_{1≤i<d}(X^{p^i-1}-1).
+$$
+
+Its [degree is below $m$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorNonzero.lean),
+so it is nonzero in $R$. For $d=1$ the product is one.
+[Choose the least nonzero polynomial code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorWitness.lean)
+annihilating some nonzero multiple $C$ of $A$ in $R$.
+The modulus itself is a candidate. [Normalize](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorNormalize.lean)
+the leading coefficient to one, obtaining $F$ of degree $e≥1$.
+Every polynomial of lower degree has smaller code.
+If $F=UV$ with both factors of positive degree, either $V$ kills
+$C$ or $U$ kills the nonzero multiple $VC$ of $A$. Both contradict
+minimality. Thus [$F$ is irreducible](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorIrreducible.lean).
+[Division with remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorRemainder.lean)
+shows that $F$ divides $X^m-1$, since the remainder also kills $C$.
+
+* **Upper bound.** In the field defined by $F$, the class $x$ of
+  $X$ satisfies $x^m=1$. Hence $x^{p^d}=x$. The $d$-fold Frobenius
+  [fixes every word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorSpan.lean) by induction on its
+  digits. In particular it fixes the generator of order $p^e-1$,
+  which [gives $e≤d$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorUpper.lean).
+* **Lower bound.** Since $x^{p^e-1}=1$, multiplication by
+  $Z=X^{p^e-1}$ [fixes $C$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorInvariant.lean)
+  in $R$. If $e<d$ the factor $Z-1$ occurs in $A$, so
+  [$C=(Z-1)D$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorMultiple.lean) for some $D$.
+  Then $Z^i D=D+iC$. Take $i=m+1$. Since $Z^m=1$ and $p$
+  divides $m+1$, [this gives $ZD=D$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorDisjoint.lean),
+  contradicting $C≠0$. Hence [$d≤e$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorLower.lean).
+
+The degree is exactly $d$. The [split comparison at a prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldPrime.lean)
+now computes its field, generator and coefficient words internally.
+
 ### Open inputs
 
-* Prove the irreducibility search succeeds at the required degrees
-  in iPRA. Identify the accepted words
-  with the primitive types in the retained dimension calculation.
+* Identify the accepted words with the primitive types in the
+  retained dimension calculation.
 * Choose seeds representing the discarded types. Justify the
   retained dimension inequality for that projection and verify
   both numerical thresholds at the chosen primes. Identify its
