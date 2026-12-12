@@ -128,20 +128,63 @@ distinct covectors modulo $p$ at distinct list positions, common evaluations
 of the covectors, and the prescribed pairings between the probe rows
 and test vectors. The [injection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovInject.lean)
 uses the probe rows in reverse order. For the application above take
-$L=2r$. We still need to derive these hypotheses from the entries of
-the admissible bases.
+$L=2r$. The [basis version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovBases.lean)
+`SpreadKrylov.count_bases` now derives the bound from the matrix
+conditions. Write $U$ for the coordinate reader (the inverse basis
+matrix) and $Y$ for the matrix of $X$ in this basis. The
+[coordinate calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCoordinates.lean)
+uses $UX=YU$ and a starting vector with coordinates $(1,0,\ldots,0)$.
+Number the chain from $0$ to $L$, placing the extra $K$ coordinates
+at level $r$. The [cut condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCut.lean)
+requires that from levels $≤j$ to levels $>j$ the only possible
+entry of $Y$ is the chain entry in row $j+1$, column $j$.
+The proof uses a common orbit, its coordinates in each basis, and
+the reverse row recurrence for a reference basis. It computes the
+moments internally. The original split groups still have to supply
+the matrices, orbit tables and enumeration.
 
-For fixed $v,w$ compare two admissible bases. In either basis, $X^j v$
-for $0≤j<r$ has the same prescribed leading coefficient on $e_{j+1}$
-and no later coordinates. This fixes the first flag with all successive
-generators. The dual argument with $w X^j$ fixes the last flag and its
-successive generators. The change of basis is block upper triangular
-with diagonal entries one outside the middle block. Modulo the first
-flag, $X^r v$ fixes the vector $z$ up to a prescribed nonzero factor.
-Likewise $w X^r$ on the middle quotient fixes the functional extracting
-the $z$ coordinate. The middle diagonal block therefore fixes $z$ and
-preserves $K$, with at most $p^{k^2}$ choices. The strict upper blocks
-have at most $p^a$ choices. In total the number of bases is at most
+### Count bases with both endpoints fixed
+
+Fix $v,w$ and choose one reference basis in this fibre if nonempty.
+Use the following $n$ test vectors, the same for every basis in the
+fibre.
+
+* Take $q_j=X^j v$ for $0≤j≤2r$.
+* Take the $k$ vectors $b$ belonging to $K$ in the reference basis.
+
+These vectors form a basis. In reference coordinates, $q_j$ has
+the prescribed nonzero product on chain coordinate $j$ and zero
+on the rest of that level and all higher levels. In order of levels
+the test matrix is triangular with units on the diagonal. In any
+admissible basis each $Uq_j$ has precisely the same restrictions.
+Record only the earlier levels. This takes $j$ scalars, plus $k$
+more if $j>r$.
+
+For each auxiliary vector $b$, the values $wX^j b$ vanish for
+$0≤j≤r$. Indeed in the reference basis $b$ has level $r$ and
+cannot reach level $r+1$ in the first step. Its subsequent steps
+increase the level by at most one. These same zero values constrain
+$Ub$ in every basis because the last dual row is fixed.
+
+To recover the forced zeros directly, write $u_j=UX^j b$.
+The coordinate $2r$ vanishes for $0≤j≤r$. Descend from $t=2r-1$
+to $t=r$. If $0≤j≤t-r$, all coordinates above level $t$ of
+$u_j$ vanish by induction. The chain coordinate $t+1$ of
+$u_{j+1}=Yu_j$ is therefore the unit chain entry times coordinate
+$t$ of $u_j$. The former vanishes by the previous step of the
+descent, so the latter vanishes too. This includes $t=r$ since
+the cut at $r$ has no entry from $K$ into the next level.
+Consequently $Ub$ needs only $r+k$ scalars.
+
+Equality of the records gives equality on the test basis, hence
+equality of the coordinate readers. The number of free scalars is
+
+$$
+\sum_{j=0}^{2r} j + rk + k(r+k) = a+k^2.
+$$
+
+This last encoding still needs an iPRA proof. Together with the
+two endpoint counts it gives the required bound on the number of bases,
 
 $$
 p^{n+k+k^2+a}=p^{n^2-a}.
