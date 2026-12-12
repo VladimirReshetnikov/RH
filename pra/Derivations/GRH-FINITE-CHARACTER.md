@@ -825,10 +825,48 @@ shows that $F$ divides $X^m-1$, since the remainder also kills $C$.
 The degree is exactly $d$. The [split comparison at a prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldPrime.lean)
 now computes its field, generator and coefficient words internally.
 
+### Which polynomials does the test select?
+
+The [closed counting theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCensus.lean)
+uses the computed field and generator. For every prime $p$ and
+positive degree $d$, the number $g$ of accepted words satisfies
+$d g=φ(p^d-1)$. Every accepted word defines a field in which the
+class of $X$ generates the multiplicative group.
+
+To see primitivity, take a monic $W$ of degree $d$ with root
+$x=ζ^a$ at a unit exponent. Then [$x$ has order $m=p^d-1$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitGenerator.lean).
+Work in the quotient by $W$, which at this point could have zero
+divisors. [Evaluate the residue words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitRead.lean) at $x$.
+Multiplication by $X$ raises the degree to at most $d$, so
+[division by $W$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitReduction.lean) only subtracts a
+constant multiple of $W$. Evaluation is unchanged. Hence the
+[successive powers of the class of $X$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitPowers.lean)
+evaluate to the corresponding powers of $x$.
+
+The first $m$ powers are [nonzero and distinct](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitRegular.lean).
+Append any nonzero residue to that list and index all the entries
+by their predecessors. The [pigeonhole principle](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitCover.lean)
+forces a match with the appended entry. Every nonzero residue
+is therefore a power, and the product of two nonzero residues
+is nonzero. This supplies the [irreducibility certificate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitField.lean)
+and the [order of the class of $X$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitPrimitive.lean).
+
+Evaluation detects every nonzero lower word. By linearity it
+[separates any two lower words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitFaithful.lean).
+Cancel the leading term of two monic relations at $x$ to see
+that both [equal the conjugate product word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitUnique.lean).
+Since [every rotation of a root is a root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitConjugate.lean),
+the least unit root is its orbit leader. The polynomial search
+at that leader [returns the original word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLeader.lean).
+Thus the list with [one search per leader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCatalog.lean)
+contains every accepted word. Together with the earlier lower
+bound this [gives $g=o$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCount.lean).
+
 ### Open inputs
 
-* Identify the accepted words with the primitive types in the
-  retained dimension calculation.
+* Realize the selected primitive polynomial labels as types
+  in the actual representation and count their contributions
+  to the retained dimension.
 * Choose seeds representing the discarded types. Justify the
   retained dimension inequality for that projection and verify
   both numerical thresholds at the chosen primes. Identify its
