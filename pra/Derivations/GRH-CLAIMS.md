@@ -4808,10 +4808,36 @@ iPRA derivations.
 
 ### The finite matrix comparison
 
-[A finite character calculation](GRH-FINITE-CHARACTER.md) gives a proposed
-route to the factor of two at one prime. It uses the first vector and
-the last dual covector to bound the number of admissible bases.
-The count and its connection to the source still need formalization.
+The following partial results address different requirements of the
+determinant argument.
+
+* **Characters at a level prime.** [The finite argument](GRH-FINITE-CHARACTER.md)
+  seeks a bound of two by counting admissible bases. For fixed first
+  vector, the [covector count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCount.lean)
+  is at most `p^k` under prescribed pairing and distinctness conditions.
+  [The pairing table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovMoments.lean)
+  follows from two matrix recurrences and the moments of one row. We
+  still need the actual split matrices, their moments, the count with
+  both vector and covector fixed, the lower bound on the group size
+  and the averaging identity connecting these counts to the character.
+* **Second moment.** Equal local records give an
+  [integral change of coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLattice.lean)
+  preserving every supplied trace form, given compatible lattice charts.
+  The proof still needs the charts for the actual lattices, completeness
+  of the representatives and enough marks of norm `p²`.
+* **Complex embeddings.** A [rounded Gaussian](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianMajorant.lean)
+  dominates the radial kernel with normalized mass between `H^D` and
+  `H^D + 2^(-t)`. [Its radial factorization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianRadialFactor.lean)
+  uses the same one-dimensional samples. Obtaining the norm bounds for
+  the selected columns and hence for their determinant remains open.
+* **Finite primes.** [The computed Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonConjugates.lean)
+  recovers a proposed sorted list of scaled valuations given lower
+  bounds at nonzero coefficients and equality at the endpoints and
+  strict drops. The determinant must supply these coefficient bounds,
+  the relevant conjugates and the estimates for changes of basis.
+
+These are steps toward the comparison below. The direct scalar
+criterion does not require a particular choice of determinant.
 
 [**`OrdinaryInvolutionBounded.rh_of_valuations`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionValuationEndpoint.lean)
 takes one [finite comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalValuationComparison.lean)
