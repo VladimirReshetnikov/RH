@@ -56,6 +56,7 @@ import IPRADerivations.Algebra.IsometryNewtonStep
 import IPRADerivations.Algebra.QuadraticOrder
 import IPRADerivations.Algebra.HermitianNewtonStep
 import IPRADerivations.Algebra.HermitianForms
+import IPRADerivations.Algebra.TraceForm
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
