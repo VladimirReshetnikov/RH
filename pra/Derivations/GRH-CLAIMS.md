@@ -4971,30 +4971,35 @@ The following partial results address different requirements of the
 determinant argument.
 
 * **Characters at a level prime.** [The finite argument](GRH-FINITE-CHARACTER.md)
-  seeks a bound of two by counting admissible bases. At fixed first
-  vector, [the bound of `p^k` on distinct last covectors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovBases.lean)
-  now follows from the matrix recurrences, constraints on entries
-  crossing each level and a common product of chain entries.
-  When both endpoints are fixed, [an auxiliary vector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovAuxiliary.lean)
-  from the reference complement has at most `r+k` free coordinates.
-  We still need to encode and count the bases, bound the group size
-  from below, prove the averaging identity and supply the actual split
-  matrices and their orbits.
-* **Second moment.** [The integral chart comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIntegralAtlas.lean)
-  uses finite isometry tables and a weighted lower bound on the number
-  of marks of norm `p²`. For the split local matrices, the
-  [kernel calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborNormalKernel.lean)
-  and [dual calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborNormalDual.lean)
-  provide explicit lifts. The actual global charts, completeness of
-  the class tables and the lower count remain open.
-* **Complex embeddings.** A [rounded Gaussian](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianMajorant.lean)
-  dominates the radial kernel with normalized mass between `H^D` and
-  `H^D + 2^(-t)`. [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedRadialQuadrature.lean)
-  compares the product and radial samples on the original grid.
-  [The Gram determinant bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGramCompletion.lean)
-  preserves an aggregate estimate on the selected columns and charges
-  the auxiliary lengths individually. The actual norm bounds still
-  have to be proved.
+  counts admissible bases. For fixed endpoints, the
+  [short record](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovFixedCount.lean)
+  uses `a+k²` digits. For variable endpoints, the
+  [one-place theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaceMatrices.lean)
+  proves `p^a B ≤ p^(n²)` for a list of length `B` under the matrix,
+  reference and separation conditions. The
+  [product theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaces.lean)
+  combines the local estimates and the group-size comparison.
+  We still need the actual split matrices, enumerations and relative
+  frames, the global count comparison, the singular matrix estimates
+  and the character averaging identity.
+* **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
+  reduces the integral chart comparison to bounded class, chart and
+  record checks given positive trace frames and local basis data.
+  The [shell program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborShellProgram.lean)
+  computes a list of the marked vectors with coverage and uniqueness.
+  The actual global charts, classification of the lattices and a
+  sufficient lower bound on the number of marks remain open.
+* **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
+  bounds the normalized sum at any requested precision given
+  pointwise bounds at the actual nodes. The
+  [Gram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGramSamples.lean)
+  uses the computed polynomial roots. It keeps the selected
+  covolume as one factor and charges auxiliary lengths individually.
+  The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
+  computes both global certificates given a quotient with no zero
+  divisors, a nonzero constant coefficient and a nonzero corrected
+  element. Constructing the field and proving the actual nonvanishing,
+  sample and local estimates remain open.
 * **Finite primes.** [The Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean)
   recovers sorted valuations from local partial product data aligned
   with the final polynomial. A separate [local basis test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalConjugation.lean)
