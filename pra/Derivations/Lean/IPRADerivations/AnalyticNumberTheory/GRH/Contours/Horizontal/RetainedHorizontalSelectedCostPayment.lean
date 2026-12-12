@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedCos
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RetainedHorizontalCostBudget (costScore costLimit)
 open RetainedHorizontalCostFold (diskCount sideTotal)
 open RetainedHorizontalMarkSearch (findMark find_mark_accepted)
@@ -44,36 +43,25 @@ theorem report_side_cost_le (q J R a c b : PTm n) (top : Bool)
   let V := chargeNumerator q J
   let G := safetyDenominator R
   let csum := diskCount J R a true+diskCount J R c false
-  let t := sideTotal J R a b Q W true
-  let d := sideTotal J R c b Q W false
-  let T := t+d
+  let T := sideTotal J R a b Q W true+sideTotal J R c b Q W false
   let s := sideTotal J R m b Q W top
-  have hB : Γ ⊢[PRAAx] le one B := denominator_positive q J P (Common.one_le_succ (num 15))
+  have hB : Γ ⊢[PRAAx] le one B := denominator_positive q J P (by ipra_pos)
   have split : Γ ⊢[PRAAx] le s T := by
     cases top
-    · exact le_add_left d t
-    · exact le_add_right t d
+    · exact le_add_left _ _
+    · exact le_add_right _ _
   have score : Γ ⊢[PRAAx] le (costScore Q W G B U csum T) (costLimit Q W L) := accepted
-  have subtotal : Γ ⊢[PRAAx] le (num 28*(B*s)) (costLimit Q W L) := by
-    have low := mul_le_mul_left (num 28) (mul_le_mul_left B split)
-    exact le_trans low (le_trans (mul_le_mul_left (num 28)
-      (le_add_left (B*T) ((num 1700*U+num 4*B)*Q*W)))
-      (le_trans (le_add_right _ (num 49*B*csum*G*G*W)) score))
-  have admissible : Γ ⊢[PRAAx] le (costLimit Q W L) (num 28*(num 4115*Q*W*L)) := by
-    unfold costLimit
-    have coefficient : Γ ⊢[PRAAx] le (num 115200) (num 115220) :=
-      le_of_eq_add (d := num 20) (by ipra_ring)
-    exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (L*Q*W) coefficient)
-  have unscaled := Common.mul_cancel_le (Common.one_le_succ (num 27)) (le_trans subtotal admissible)
-  have below : Γ ⊢[PRAAx] le L U := le_add_right L _
+  dsimp only [costScore, costLimit] at score
+  have h28 : Γ ⊢[PRAAx] le (num 28*(B*s)) (num 28*(num 4115*Q*W*L)) := by
+    ipra_le! with [mul_le_mul_left (num 28*B) split, score] using [B, U, G, csum, T, L, s, Q, W]
+  have unscaled := Common.mul_cancel_le (by ipra_pos) h28
+  have below : Γ ⊢[PRAAx] le L U := by
+    dsimp only [U, upperNumerator]
+    ipra_le!
   have round : Γ ⊢[PRAAx] lt (P*U) (B*V) := Division.lt_mul_succ_quo (Common.pos_of_one_le hB)
-  have scaledL : Γ ⊢[PRAAx] le (P*L) (B*V) :=
-    le_trans (mul_le_mul_left P below) (le_of_lt round)
-  have pay : Γ ⊢[PRAAx] le (B*(P*s)) (B*(num 4115*Q*W*V)) := by
-    have left : Γ ⊢[PRAAx] le (B*(P*s)) ((num 4115*Q*W)*(P*L)) :=
-      le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left P unscaled)
-    exact le_trans left (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (num 4115*Q*W) scaledL))
-  exact Common.mul_cancel_le hB pay
+  have hPV : Γ ⊢[PRAAx] le (P*L) (B*V) := by ipra_le! with [mul_le_mul_left P below, round]
+  exact Common.mul_cancel_le hB
+    (by ipra_le! with [mul_le_mul_left P unscaled, mul_le_mul_left (num 4115*Q*W) hPV] using [P])
 
 /-- The rounded cost of the selected occurrences on either actual
 refined horizontal edge is paid by the original report score and count. -/
@@ -95,35 +83,20 @@ theorem marked_selected_cost_paid (q J R N a atop abot A : PTm n) (top : Bool)
     Γ ⊢[PRAAx] le (chargeDenominator*selectedPoleCost J R m V (rowCount S L) W (safetyDenominator R) top)
       (num 7360*S*W*chargeNumerator q J) := by
   intro b m M S L U V W
-  let P : PTm n := chargeDenominator
   let Q := quadratureCount R
   let X := chargeNumerator q J
   let D := diskCount J R m top
   let T := sideTotal J R m b Q W top
-  let F := num 7*(A*two*N)
-  have hw : Γ ⊢[PRAAx] le one W := Common.one_le_succ (length R)
-  have mark := find_mark_accepted q J R atop abot hb
-  have side : Γ ⊢[PRAAx] le (P*T) (num 4115*Q*W*X) := report_side_cost_le q J R atop abot b top mark.andE₂.andE₂
-  have cnt : Γ ⊢[PRAAx] le (P*D) (num 45*X) := count_le_common_charge q J D hc
-  have round : Γ ⊢[PRAAx] le (P*(Q*(two*D))) (num 90*Q*W*X) := by
-    have first := mul_le_mul_left (two*Q) cnt
-    have second := mul_le_mul_left (num 90*Q*X) hw
-    exact le_trans (le_congr (by ipra_ring) (by ipra_ring) first)
-      (le_congr (Common.mul_one_right _) (by ipra_ring) second)
-  have both : Γ ⊢[PRAAx] le (P*(T+Q*(two*D))) (num 4205*Q*W*X) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ side round)
-  have transport := mul_le_mul_left P (marked_selected_cost_le_report q J R N a m atop abot A top hA hN hL hb)
-  have grouping : Γ ⊢[PRAAx] P*(F*(T+Q*(two*D))) ≐ F*(P*(T+Q*(two*D))) := by ipra_ring
-  have scaled := le_trans (le_congr (.eqRefl _) grouping transport) (mul_le_mul_left F both)
+  have hw : Γ ⊢[PRAAx] le one W := by ipra_pos
+  have side := report_side_cost_le q J R atop abot b top (find_mark_accepted q J R atop abot hb).andE₂.andE₂
+  have cnt := count_le_common_charge q J D hc
+  have both : Γ ⊢[PRAAx] le (chargeDenominator*(T+Q*(two*D))) (num 4205*Q*W*X) := by
+    ipra_le! with [side, cnt, hw]
   have qRead := RetainedHorizontalCostGridBounds.quadrature_count_eq_height_divisions (Γ := Γ) R
-  have convert : Γ ⊢[PRAAx] F*(num 4205*Q*W*X) ≐ num 58870*(A*N*M*W*X) :=
-    (congrMul (.eqRefl F) (congrMul (congrMul (congrMul (.eqRefl _) qRead) (.eqRefl W)) (.eqRefl X))).eqTrans
-      (by unfold F; ipra_ring)
-  have pay : Γ ⊢[PRAAx] le (F*(num 4205*Q*W*X)) (num 7360*S*W*X) := by
-    have bnd : Γ ⊢[PRAAx] le (num 58870) (num 58880) :=
-      le_of_eq_add (d := num 10) (by ipra_ring)
-    exact le_congr convert.eqSymm (by unfold S meshDenominator; ipra_ring)
-      (mul_le_mul_right (A*N*M*W*X) bnd)
-  exact le_trans scaled pay
+  have mid : Γ ⊢[PRAAx] le (chargeDenominator*((num 7*(A*two*N))*(T+Q*(two*D))))
+      (num 7360*S*W*chargeNumerator q J) := by
+    ipra_le! with [mul_le_mul_left (num 7*(A*two*N)) both, qRead] using [S, meshDenominator, Q, M, X]
+  exact le_trans (mul_le_mul_left chargeDenominator
+    (marked_selected_cost_le_report q J R N a m atop abot A top hA hN hL hb)) mid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedCostPayment

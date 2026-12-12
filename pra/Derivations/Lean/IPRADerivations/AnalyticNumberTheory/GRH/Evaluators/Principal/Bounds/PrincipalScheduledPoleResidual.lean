@@ -13,9 +13,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit)
 open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalHorner (positive_product qzero)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrincipalPoleContourGuards (pole pole_canonical pole_crosses pole_height_clearances pole_real_clearance pole_right_ne)
@@ -89,38 +88,33 @@ theorem scheduled_pole_residual_at (y h q J L H S X U E D z F K t : PTm n)
         (crossingBit J S X U (entry Q (length R)) ≐ one)) := by
   intro R Q B C V W p A hF hK ht' hb ht hl
   let P := pole J
-  have hXS : Γ ⊢[PRAAx] le X S :=
-    le_trans (le_congr (.eqRefl X) (by ipra_ring) (le_add_right X X)) hX
-  have hX2 : Γ ⊢[PRAAx] le X (two*S) :=
-    le_trans hXS (le_congr (.eqRefl S) (by ipra_ring) (le_add_right S S))
-  have hE1 := le_trans le_one_two hE
-  have can := append_point_canonical R P (principal_roots_canonical q J L hq hL) (pole_canonical J)
-  have hB : Γ ⊢[PRAAx] le (y+h) (unit B) := (binary_length_correct _).andE₁
-  have hV : Γ ⊢[PRAAx] le one V := Common.one_le_succ _
+  have hXS : Γ ⊢[PRAAx] le X S := by ipra_le! with [hX]
+  have hE1 : Γ ⊢[PRAAx] le one E := by ipra_pos [hE]
   have hf : Γ ⊢[PRAAx] le one F := le_trans (refinement_positive _ _ _ _ _ _) hF
-  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ hf (common_denominator_positive Q)
-  have grow : Γ ⊢[PRAAx] le E W := le_add_right _ _
-  have hW := le_trans hE1 grow
-  have pHeight := pole_height_clearances J S U E hUlo hE1
-  have bw := height_guard_widen Q S zero U E W (append_height_guard R P S zero U E hb pHeight.andE₂) grow
-  have tw := height_guard_widen Q S U zero E W (append_height_guard R P S U zero E ht pHeight.andE₁) grow
-  have lw := real_guard_widen Q J X S E W (append_real_guard R P J X S E hl (pole_real_clearance J X S E hX hE)) grow
-  have avoid : Γ ⊢[PRAAx] rightAvoids R J S X U :=
-    right_avoids_of_clearance R J S X U S (E+commonDenominator R) hS
-      (crossed_clearance q J L S X U H S E hq hL hH hS hU)
-  have right := clearance_of_right_avoids Q J S X U (A*S) E
-    (append_right_avoids R P J S X U avoid (pole_right_ne J))
-  have col := scheduled_occurrences_of_crossed_clearance_at y h B W H J S X U Q z V F K t hy hh hB hS hX2 hlo hU
-    hW hV can bw tw lw hF hK ht' right
-  have hi : Γ ⊢[PRAAx] lt (length R) (length Q) :=
-    le_congr (.eqRefl _) (append_point_length R P).eqSymm (le_refl _)
-  have out := corrected_table_residual_of_occurrences t z K y h J S X U A H Q (length R)
-    two V hA hV hi col
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos [hf, common_denominator_positive Q]
+  have grow : Γ ⊢[PRAAx] le E W := by ipra_le! using [W]
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_le! with [hE1, grow]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos
+  ipra_rcases pole_height_clearances J S U E hUlo hE1 as ⟨pTop, pBot⟩
+  have col := scheduled_occurrences_of_crossed_clearance_at y h B W H J S X U Q z V F K t hy hh
+    (binary_length_correct _).andE₁ hS (by ipra_le! with [hX]) hlo hU hW hV
+    (append_point_canonical R P (principal_roots_canonical q J L hq hL) (pole_canonical J))
+    (height_guard_widen Q S zero U E W (append_height_guard R P S zero U E hb pBot) grow)
+    (height_guard_widen Q S U zero E W (append_height_guard R P S U zero E ht pTop) grow)
+    (real_guard_widen Q J X S E W (append_real_guard R P J X S E hl (pole_real_clearance J X S E hX hE)) grow)
+    hF hK ht'
+    (clearance_of_right_avoids Q J S X U (A*S) E
+      (append_right_avoids R P J S X U
+        (right_avoids_of_clearance R J S X U S (E+commonDenominator R) hS
+          (crossed_clearance q J L S X U H S E hq hL hH hS hU))
+        (pole_right_ne J)))
+  have hi : Γ ⊢[PRAAx] lt (length R) (length Q) := by ipra_le! with [append_point_length R P]
+  have out := corrected_table_residual_of_occurrences t z K y h J S X U A H Q (length R) two V hA hV hi col
   have mask : Γ ⊢[PRAAx] crossingBit J S X U (entry Q (length R)) ≐ crossingBit J S X U P := by
     ipra_congr (crossingBit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [.eqRefl J,.eqRefl S,.eqRefl X,.eqRefl U,append_point_last R P] using [subst_crossingBit]
   exact .andI (distance_radius_mono _ qzero _ V one D hV hD
-    (le_congr (.eqRefl _) (one_mul V).eqSymm (le_succ_self _)) out)
+    (show Γ ⊢[PRAAx] le ((length Q+two)*two*D) (one*V) by ipra_le! using [V]) out)
     (mask.eqTrans (pole_crosses J S X U hXS))
 
 /-- The original three coarse side gaps suffice after adding the fixed pole.
@@ -191,33 +185,27 @@ theorem computed_principal_pole_residual_at (y h q J L H Hleft D F K t : PTm n)
       distanceBounded (correctedTableValue (t+num 3) K y h J S X U A H Q (length R)) qzero one D ⋏
       (crossingBit J S X U (entry Q (length R)) ≐ one)) := by
   intro R N M leftScore pTop pBot leftData leftBudget a aTop aBot b S X U E Q B C V W p A hF hK ht
-  have left := computed_principal_left_mark q J Hleft L y h hq hL
-  have horizontal := actual_principal_mark q J L hq hL
+  ipra_rcases computed_principal_left_mark q J Hleft L y h hq hL as ⟨l1, l2, l3⟩
+  ipra_rcases actual_principal_mark q J L hq hL as ⟨h1, helig⟩
+  ipra_rcases marked_height_guards q J R aTop aBot N h1 as ⟨g1, g2⟩
   have hN := left_mesh_positive (Γ := Γ) R J y h
   have hM := height_mesh_positive (Γ := Γ) R
-  have hS : Γ ⊢[PRAAx] le one S :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hM
+  have hS : Γ ⊢[PRAAx] le one S := by
+    dsimp only [S, meshDenominator]
+    ipra_pos [hN, hM]
   have hX : Γ ⊢[PRAAx] le (two*X) S := by
-    have first := mul_le_mul_left two (mul_le_mul_right M (add_le_add_left (two*N) left.andE₁))
-    apply le_trans first
-    apply le_of_eq_add (d := two*N*M)
-    dsimp only [S,meshDenominator]
-    ipra_ring
+    dsimp only [X, S, leftNumerator, meshDenominator]
+    ipra_le! with [l1]
   have hUlo : Γ ⊢[PRAAx] le S U := by
-    have jm : Γ ⊢[PRAAx] le M (J*M) :=
-      le_congr (one_mul M) (.eqRefl _) (mul_le_mul_right M hJ)
-    exact le_congr (by dsimp only [S,meshDenominator]; ipra_ring) (.eqRefl _)
-      (mul_le_mul_right (num 8*N) (le_trans jm (le_add_right (J*M) b)))
-  have large : Γ ⊢[PRAAx] le (num 1024) E :=
-    le_congr (by ipra_ring) (.eqRefl E) (mul_le_mul_left (num 1024) (Common.one_le_succ (length R)))
-  have hE : Γ ⊢[PRAAx] le two E :=
-    le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) large
-  have geometry := selected_height_window J H N M b hJ hN hM horizontal.andE₁ hWin
-  have guards := marked_height_guards q J R aTop aBot N horizontal.andE₁
+    dsimp only [S, U, meshDenominator, heightNumerator]
+    ipra_le! with [hJ]
+  have hE : Γ ⊢[PRAAx] le two E := by
+    dsimp only [E, safetyDenominator]
+    ipra_le!
   have residual := scheduled_pole_residual_at y h q J L H S X U E D zero F K t hy hh hq hL hH
-    hS hX (selected_left_at_least_quarter N M a) hUlo geometry.andE₂ hE hD
-    hF hK ht guards.andE₁ guards.andE₂ left.andE₂.andE₁
-  exact .andI left.andE₁ (.andI horizontal.andE₁ (.andI left.andE₂.andE₂ (.andI horizontal.andE₂.andE₂.andE₂ residual)))
+    hS hX (selected_left_at_least_quarter N M a) hUlo
+    (selected_height_window J H N M b hJ hN hM h1 hWin).andE₂ hE hD hF hK ht g1 g2 l2
+  exact .andI l1 (.andI h1 (.andI l3 (.andI helig.andE₂.andE₂ residual)))
 
 /-- The computed marks pay their certificates and the scheduled principal pole residual is at most
 `1/D`; the left score is read at height `Hleft` and the analytic chart at height `H`. -/

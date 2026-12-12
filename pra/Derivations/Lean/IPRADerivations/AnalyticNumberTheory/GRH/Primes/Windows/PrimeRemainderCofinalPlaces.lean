@@ -46,27 +46,20 @@ theorem field_fit (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cutoffFl
   intro a S
   let m := nearRank n
   let k := nearExponent t
-  have guards := cofinal_guards s n t large
-  have aLarge := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have ha4 : Γ ⊢[PRAAx] le (num 4) a := le_trans (le_of_eq_add (d := num 62497) (by ipra_ring)) aLarge
-  have ha := le_trans (Common.one_le_succ (num 3)) ha4
-  have hk : Γ ⊢[PRAAx] le one k := le_trans (Common.one_le_succ (num 62500))
-    (le_add_right (num 62501) (num 214*t))
-  have hn := le_trans (pw_one_le ha k) guards.andE₁.andE₁
-  have hm : Γ ⊢[PRAAx] le one m := pw_one_le Common.one_le_two _
-  have rank := admissible_rank_bounds n hn
-  have read : Γ ⊢[PRAAx] S ≐ pw m (num 22) := rank.andE₂.andE₂.andE₂.andE₂
-  have hWidth : Γ ⊢[PRAAx] le one (width t) := Common.one_le_mul _ _ (Common.one_le_succ (num 10))
-    (le_trans hk (le_add_right k two))
-  have lower : Γ ⊢[PRAAx] le a S := le_trans (le_trans (le_base_pw hk) guards.andE₁.andE₁)
-    (le_trans rank.andE₁ (le_congr (Common.pw_two m) read.eqSymm
-      (pw_le_pw_exp hm (le_of_eq_add (d := num 20) (by ipra_ring)))))
-  have scaled : Γ ⊢[PRAAx] le (num 4*n) (pw a (k+two)) :=
-    le_congr (.eqRefl _) ((mul_comm a _).eqTrans ((pw_succ a (succ k)).eqSymm.eqTrans
-      (congrAp2 powF (by ipra_ring) (.eqRefl a)))) (Common.mul_le_mul ha4 (le_of_lt guards.andE₁.andE₂))
-  have mTop := le_trans rank.andE₂.andE₁ scaled
-  have left : Γ ⊢[PRAAx] pw (m*m) (num 11) ≐ S := (congrAp2 powF (.eqRefl _) (Common.pw_two m).eqSymm).eqTrans
-    ((pw_pow m two (num 11)).eqTrans ((congrAp2 powF (by ipra_ring) (.eqRefl m)).eqTrans read.eqSymm))
+  ipra_rcases cofinal_guards s n t large as ⟨⟨hle, hlt⟩, _, _, _, _, aLarge, _⟩
+  have ha : Γ ⊢[PRAAx] le one a := by ipra_pos [aLarge]
+  have hk : Γ ⊢[PRAAx] le one k := by ipra_pos using [k, nearExponent]
+  have hn : Γ ⊢[PRAAx] le one n := by ipra_le! with [pw_one_le ha k, hle]
+  ipra_rcases admissible_rank_bounds n hn as ⟨r1, r2, _, _, read⟩
+  have hWidth : Γ ⊢[PRAAx] le one (width t) := by ipra_pos using [width, nearExponent]
+  have hpow := le_congr (Common.pw_two m) read.eqSymm (pw_le_pw_exp (pw_one_le Common.one_le_two _) (by ipra_le!))
+  have lower : Γ ⊢[PRAAx] le a S := by ipra_le! with [le_trans (le_base_pw hk) hle, r1, hpow]
+  have hpw : Γ ⊢[PRAAx] a*pw a (succ k) ≐ pw a (k+two) :=
+    (mul_comm a _).eqTrans ((pw_succ a (succ k)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a)))
+  have mTop : Γ ⊢[PRAAx] le (m*m) (pw a (k+two)) := by ipra_le! with [r2, aLarge, hlt, hpw] using [a, k, m]
+  have left : Γ ⊢[PRAAx] pw (m*m) (num 11) ≐ S :=
+    (congrAp2 powF (.eqRefl _) (Common.pw_two m).eqSymm).eqTrans
+      ((pw_pow m two (num 11)).eqTrans ((congrAp2 powF (by ipra_ring) (.eqRefl m)).eqTrans read.eqSymm))
   have right : Γ ⊢[PRAAx] pw (pw a (k+two)) (num 11) ≐ pw a (width t) :=
     (pw_pow a (k+two) (num 11)).eqTrans (congrAp2 powF (mul_comm _ _) (.eqRefl a))
   exact .andI ha (.andI hWidth (.andI lower (le_congr left right (pw_le_pw (num 11) mTop))))
@@ -77,9 +70,8 @@ theorem fixed_place_ratio (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (
     (room : Γ ⊢[PRAAx] le (pw (two*placePeriod (fieldExponent n)) (width t)) (atNear s n t).geometry.scale) :
     Γ ⊢[PRAAx] le one (length (fixedPlaces s n t)) ⋏
       le (totalPlaceCount n) (length (fixedPlaces s n t)*pw (atNear s n t).geometry.scale (num 6)) := by
-  have scale := field_fit s n t large
-  exact selected_place_ratio (width t) (atNear s n t).geometry.scale s.leftModulus (fieldExponent n)
-    scale.andE₂.andE₁ scale.andE₁ scale.andE₂.andE₂.andE₁ scale.andE₂.andE₂.andE₂ room
+  ipra_rcases field_fit s n t large as ⟨h1, h2, h3, h4⟩
+  exact selected_place_ratio _ _ s.leftModulus (fieldExponent n) h2 h1 h3 h4 room
 
 private def periodCost (t : PTm 1) : PTm 1 := num 162*(num 11*succ (nearExponent t)+num 22)
 
@@ -98,26 +90,23 @@ theorem radix_room (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cutoffW
   let j := quo (blog n) k
   let S := fieldExponent n
   let R := DyadicPolynomialBound.threshold (periodCost t) (width t)
-  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
-  have extra : Γ ⊢[PRAAx] le (pw two (k*R)) n := le_trans (le_add_left _ _) large
-  have hk : Γ ⊢[PRAAx] le one k := le_trans (Common.one_le_succ (num 62500)) (le_add_right _ _)
-  have jRoom : Γ ⊢[PRAAx] le R j := Division.le_quo_of_mul_le (Common.pos_of_one_le hk)
+  dsimp only [cutoffWithPlaces] at large
+  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := by ipra_le! with [large]
+  have extra : Γ ⊢[PRAAx] le (pw two (k*R)) n := by ipra_le! with [large] using [k, R]
+  have jRoom : Γ ⊢[PRAAx] le R j := Division.le_quo_of_mul_le
+    (Common.pos_of_one_le (show Γ ⊢[PRAAx] le one k by ipra_pos using [k, nearExponent]))
     (le_of_pw_two_lt_succ (lt_of_le_of_lt extra (lt_blog_all n)))
-  have hj : Γ ⊢[PRAAx] le one j := le_trans (pw_one_le Common.one_le_two _) jRoom
-  have aTwo : Γ ⊢[PRAAx] le two a := le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hj)
-  have hS : Γ ⊢[PRAAx] le one S := le_of_pw_two_le (le_congr (pw_one two).eqSymm (.eqRefl _)
-    (le_trans aTwo (field_fit s n t baseLarge).andE₂.andE₂.andE₁))
-  have room := (cofinal_guards s n t baseLarge).andE₁.andE₂
-  have xLog : Γ ⊢[PRAAx] le (blog n) (j*succ k) := blog_le_of_le_pw
-    (le_congr (.eqRefl _) (pw_pow two j (succ k)) (le_of_lt room))
-  have field : Γ ⊢[PRAAx] le S ((num 11*succ k+num 22)*j) := le_trans (field_exponent_binary_bound n)
-    (le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (mul_le_mul_left (num 11) xLog)
-      (le_congr (Common.mul_one_right (num 22)) (.eqRefl _) (mul_le_mul_left (num 22) hj))))
-  have period : Γ ⊢[PRAAx] le (two*placePeriod S) (periodCost t*j) :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring)
-      (mul_le_mul_left two (place_period_bounds S hS).andE₂))
-      (le_congr (.eqRefl _) (mul_assoc (num 162) (num 11*succ k+num 22) j).eqSymm
-        (mul_le_mul_left (num 162) field))
+  have hj : Γ ⊢[PRAAx] le one j :=
+    le_trans (pw_one_le Common.one_le_two (two*(periodCost t+num 4*width t))) jRoom
+  have aTwo : Γ ⊢[PRAAx] le two a := le_congr (pw_one two) (.eqRefl a) (pw_le_pw_exp Common.one_le_two hj)
+  have hS : Γ ⊢[PRAAx] le one S := le_of_pw_two_le
+    (le_congr (pw_one two).eqSymm (.eqRefl _) (le_trans aTwo (field_fit s n t baseLarge).andE₂.andE₂.andE₁))
+  have xLog : Γ ⊢[PRAAx] le (blog n) (j*succ k) :=
+    blog_le_of_le_pw (le_congr (.eqRefl _) (pw_pow two j (succ k)) (le_of_lt (cofinal_guards s n t baseLarge).andE₁.andE₂))
+  have field : Γ ⊢[PRAAx] le S ((num 11*succ k+num 22)*j) := by
+    ipra_le! with [field_exponent_binary_bound n, xLog, hj] using [S]
+  have period : Γ ⊢[PRAAx] le (two*placePeriod S) (periodCost t*j) := by
+    ipra_le! with [(place_period_bounds S hS).andE₂, field] using [periodCost]
   exact le_trans (pw_le_pw (width t) period) (DyadicPolynomialBound.dominates (periodCost t) (width t) j jRoom)
 
 /-- Use the selected place list from the original field exponent in
@@ -145,11 +134,11 @@ theorem near_bound_with_computed_places (s : Inputs)
     let E := monus (remainderPos near x (scalarAt f.centerNeg x)) (remainderNeg near x (scalarAt f.centerPos x))
     Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
   intro x config f near D E
-  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
-  exact near_bound_at_original_scales s n t (length (fixedPlaces s n t)) (totalPlaceCount n)
-    config.geometry.scale M familyRank dim height vp vm gp gm eu el srcF srcG baseLarge ratio.andE₁
-    (le_refl _) ratio.andE₂ hM hr hrv terminal
+  dsimp only [cutoffWithPlaces] at large
+  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := by ipra_le! with [large]
+  ipra_rcases fixed_place_ratio s n t baseLarge (radix_room s n t large) as ⟨r1, r2⟩
+  exact near_bound_at_original_scales s n t _ _ config.geometry.scale M familyRank dim height vp vm gp gm eu el
+    srcF srcG baseLarge r1 (le_refl _) r2 hM hr hrv terminal
 
 /-- The earlier form of the comparison: the number of selected columns is
 the auxiliary rank, the least power of three that covers the fifth power

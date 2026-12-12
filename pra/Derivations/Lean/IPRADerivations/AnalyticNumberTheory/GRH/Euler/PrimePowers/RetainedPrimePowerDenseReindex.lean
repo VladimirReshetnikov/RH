@@ -126,26 +126,17 @@ private theorem dense_off (f : PTm 3) (y z k : PTm n) (hk : Γ ⊢[PRAAx] lt k (
   have cases : Γ ⊢[PRAAx] (indicator k ≐ zero) ⋎ (indicator k ≐ one) := by
     unfold indicator
     exact LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
-  refine .orE cases ?_ ?_
-  · exact (recode_congr ((dense_body_at f y (cutoffTable y) z k).eqTrans (sel_zero Prf.hyp0))).eqTrans
+  ipra_rcases cases as h0 | h1 with [hk, hm]
+  · exact (recode_congr ((dense_body_at f y (cutoffTable y) z k).eqTrans (sel_zero h0))).eqTrans
       (recode_eq qzero qzero_canonical)
-  · have h : (indicator k ≐ one) :: Γ ⊢[PRAAx] lt (densePosition y k) (retainedCount y) :=
-      (dense_active_at y k (LeanProofs.IPRA.Order.le_of_lt_succ hk.wk) Prf.hyp0).andE₁
-    exact le_lt_absurd _ (le_congr (.eqRefl _) (forward_at y (cutoffTable y) z k) hm.wk) h
+  · exact le_lt_absurd _ (by ipra_le! with [hm, forward_at y (cutoffTable y) z k])
+      (dense_active_at y k (by ipra_le! with [hk]) h1).andE₁
 
 private theorem dense_support (f : PTm 3) (y z : PTm n) :
     Γ ⊢[PRAAx] rowSupport (denseBody f) forwardBody (succ y) (retainedCount y) (inputs y (cutoffTable y) z) := by
-  refine .allI (.impI (.impI ?_))
-  let y' := Syn.shift y
-  let z' := Syn.shift z
-  let k : PTm (n+1) := var 0
-  let x := inputs y' (cutoffTable y') z'
-  let Δ := le (retainedCount y') (inst2 forwardBody k x) :: lt k (succ y') :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx] lt k (succ y') := Prf.hyp1
-  have hm : Δ ⊢[PRAAx] le (retainedCount y') (inst2 forwardBody k x) := Prf.hyp0
-  have out := dense_off f y' z' k hk hm
-  have hY : Syn.shift (succ y) = succ y' := by simp only [y',Syn.shift,PTm.subst_succ]
-  simpa only [Δ,x,k,y',z',shift_retainedCount,shift_inputs,hY] using out
+  unfold rowSupport
+  ipra_enter [hk, hm] using [shift_retainedCount, shift_inputs]
+  exact dense_off f _ _ _ hk hm
 
 private theorem compact_read (f : PTm 3) (y z i : PTm n) (hi : Γ ⊢[PRAAx] lt i (retainedCount y)) :
     let x := inputs y (cutoffTable y) z
@@ -156,28 +147,18 @@ private theorem compact_read (f : PTm 3) (y z i : PTm n) (hi : Γ ⊢[PRAAx] lt 
   let k := inst2 reverseBody i x
   let u := sndT (entry R i)
   have eq : Γ ⊢[PRAAx] k ≐ u := reverse_at y R z i
-  have h := compact_row_roundtrip y i hi
-  have kpos := lt_congr eq.eqSymm (.eqRefl _) (Common.lt_succ_of_le h.andE₁)
-  have v := (dense_body_at f y R z u).eqTrans
-    ((sel_one h.andE₂.andE₁).eqTrans (congrInst3 f h.andE₂.andE₂.andE₂ (.eqRefl _) (.eqRefl _)))
+  ipra_rcases compact_row_roundtrip y i hi as ⟨h1, h2, _, h4⟩
+  have kpos : Γ ⊢[PRAAx] lt k (succ y) := by ipra_le! with [eq, h1]
+  have v := (dense_body_at f y R z u).eqTrans ((sel_one h2).eqTrans (congrInst3 f h4 (.eqRefl _) (.eqRefl _)))
   exact .andI kpos ((congrInst2 (denseBody f) eq (.eqRefl _)).eqTrans (v.eqTrans (compact_body_at f y R z i).eqSymm))
 
 private theorem compact_support (f : PTm 3) (y z : PTm n) :
     Γ ⊢[PRAAx] columnSupport (denseBody f) (compactBody f) reverseBody (succ y) (retainedCount y)
       (inputs y (cutoffTable y) z) := by
-  refine .allI (.impI ?_)
-  let y' := Syn.shift y
-  let z' := Syn.shift z
-  let i : PTm (n+1) := var 0
-  let x := inputs y' (cutoffTable y') z'
-  let k := inst2 reverseBody i x
-  let Δ := lt i (retainedCount y') :: Γ.map Fm.shift
-  have h := compact_read (Γ := Δ) f y' z' i Prf.hyp0
-  have out : Δ ⊢[PRAAx] (lt k (succ y') ⟶ recode (inst2 (denseBody f) k x) ≐ recode (inst2 (compactBody f) i x)) ⋏
-      (le (succ y') k ⟶ recode (inst2 (compactBody f) i x) ≐ qzero) :=
-    .andI (.impI (recode_congr h.andE₂.wk)) (.impI (le_lt_absurd _ Prf.hyp0 h.andE₁.wk))
-  have hY : Syn.shift (succ y) = succ y' := by simp only [y',Syn.shift,PTm.subst_succ]
-  simpa only [Δ,x,i,k,y',z',shift_inputs,shift_retainedCount,hY] using out
+  unfold columnSupport
+  ipra_enter [hi] using [shift_inputs, shift_retainedCount]
+  ipra_rcases compact_read f _ _ _ hi as ⟨h1, h2⟩
+  exact .andI (.impI (recode_congr h2.wk)) (.impI (le_lt_absurd _ Prf.hyp0 h1.wk))
 
 /-- Exact sparse/dense equality for the full original prime-power
 cutoff with any Gaussian body of the prime base and prime power. -/
@@ -201,11 +182,7 @@ private theorem retained_terms_at (f g : PTm 2) (y x z A D k : PTm n)
     (h : Γ ⊢[PRAAx] retainedTermsDistance f g y x z A D) (hk : Γ ⊢[PRAAx] lt k (succ y)) :
     Γ ⊢[PRAAx] ((indicator k ≐ one) ⟶ distanceBounded (inst2 f k x) (inst2 g k z) A D) ⋏
       ((indicator k ≐ zero) ⟶ (inst2 f k x ≐ inst2 g k z)) := by
-  have old := h.allE k
-  simp only [Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subst_lt,subst_indicator,
-    subst_distanceBounded,subst_inst2,one,PTm.subst_succ,PTm.subst_zero,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at old
-  exact .impE old hk
+  ipra_elim h at k with [hk] using [retainedTermsDistance, subst_indicator, subst_inst2, subst_distanceBounded]
 
 private def retainedDifferenceBody (f g : PTm 2) : PTm 3 := Syn.shift (differenceBody f g)
 
@@ -224,54 +201,37 @@ theorem sum_distance_retained (f g : PTm 2) (y x z A D : PTm n)
   let F := retainedDifferenceBody f g
   let t := pairT x z
   let P := inputs y (cutoffTable y) t
-  let sh (v : PTm n) := Syn.shift v
-  let y' := sh y
-  let x' := sh x
-  let z' := sh z
-  let A' := sh A
-  let D' := sh D
-  let t' := pairT x' z'
-  let R' := cutoffTable y'
-  let P' := inputs y' R' t'
-  have hs : Γ.map Fm.shift ⊢[PRAAx] retainedTermsDistance f g y' x' z' A' D' := by
-    simpa only [Fm.shift,Syn.shift,sh,y',x',z',A',D',subst_retainedTermsDistance] using h.shift
-  have hP : Syn.shift P = P' := by
-    simp only [P,P',t,t',R',y',x',z',sh,shift_inputs,shift_pairT]
   have hdense : Γ ⊢[PRAAx] sum d (succ y) t ≐ sum (denseBody F) (succ y) P := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hk] with [h] using [subst_retainedTermsDistance, P, t, shift_inputs, shift_pairT]
     let k : PTm (n+1) := var 0
-    let Δ := lt k (succ y') :: Γ.map Fm.shift
-    have hk : Δ ⊢[PRAAx] lt k (succ y') := Prf.hyp0
-    have hd := difference_body_at (Γ := Δ) f g k x' z'
-    have hm := dense_body_at (Γ := Δ) F y' R' t' k
+    let t' := pairT (Syn.shift x) (Syn.shift z)
+    let Δ := lt k (succ (Syn.shift y)) :: Γ.map Fm.shift
+    have hd := difference_body_at (Γ := Δ) f g k (Syn.shift x) (Syn.shift z)
+    have hm := dense_body_at (Γ := Δ) F (Syn.shift y) (cutoffTable (Syn.shift y)) t' k
     rw [show inst3 F (base k) k t' = inst2 d k t' from inst3_retainedDifferenceBody f g (base k) k t'] at hm
-    have rows := retained_terms_at f g y' x' z' A' D' k hs.wk hk
-    have bits : Δ ⊢[PRAAx] (indicator k ≐ zero) ⋎ (indicator k ≐ one) :=
-      LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
-    have step : Δ ⊢[PRAAx] inst2 d k t' ≐ inst2 (denseBody F) k P' := by
-      refine .orE bits ?_ ?_
-      · have same := rows.andE₂.wk.impE Prf.hyp0
-        have zero := (qsub_congr same (.eqRefl _)).eqTrans (qsub_self _)
-        exact (hd.wk.eqTrans zero).eqTrans (hm.wk.eqTrans (sel_zero Prf.hyp0)).eqSymm
-      · exact (hm.wk.eqTrans (sel_one Prf.hyp0)).eqSymm
-    rw [hP]
-    simpa only [t,t',x',z',k,Δ,y',sh,Syn.shift,PTm.subst_succ,subst_pairT] using step
+    ipra_rcases retained_terms_at f g _ _ _ _ _ k h hk as ⟨_, hzero⟩
+    have bits : Δ ⊢[PRAAx] (indicator k ≐ zero) ⋎ (indicator k ≐ one) := by
+      unfold indicator
+      exact LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
+    ipra_rcases bits as b0 | b1 with [hd, hm, hzero]
+    · have zero := (qsub_congr (hzero.impE b0) (.eqRefl _)).eqTrans (qsub_self _)
+      exact (hd.eqTrans zero).eqTrans (hm.eqTrans (sel_zero b0)).eqSymm
+    · exact (hm.eqTrans (sel_one b1)).eqSymm
   have compressed : Γ ⊢[PRAAx] bounded (sum (compactBody F) (retainedCount y) P) (retainedCount y*A) D := by
-    refine sum_bound (compactBody F) (retainedCount y) P A D hD (.allI (.impI ?_))
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (retainedCount y') :: Γ.map Fm.shift
-    let k := sndT (entry R' i)
-    have hi : Δ ⊢[PRAAx] lt i (retainedCount y') := Prf.hyp0
-    have read := compact_row_roundtrip y' i hi
-    have rows := retained_terms_at f g y' x' z' A' D' k hs.wk (Common.lt_succ_of_le read.andE₁)
-    have row := rows.andE₁.impE read.andE₂.andE₁
-    have e : Δ ⊢[PRAAx] inst2 (compactBody F) i P' ≐ inst3 F (fstT (entry R' i)) k t' :=
-      compact_body_at F y' R' t' i
-    rw [show inst3 F (fstT (entry R' i)) k t' = inst2 d k t' from
-      inst3_retainedDifferenceBody f g (fstT (entry R' i)) k t'] at e
-    have out := bound_congr (e.eqTrans (difference_body_at f g k x' z')).eqSymm (.eqRefl A') (.eqRefl D') row
-    rw [hP,shift_retainedCount]
-    exact out
+    refine sum_bound (compactBody F) (retainedCount y) P A D hD ?_
+    ipra_enter [hi] with [h] using [subst_retainedTermsDistance, P, t, shift_inputs, shift_pairT, shift_retainedCount]
+    let R' := cutoffTable (Syn.shift y)
+    let t' := pairT (Syn.shift x) (Syn.shift z)
+    let k := sndT (entry R' (var 0))
+    let Δ := lt (var 0) (retainedCount (Syn.shift y)) :: Γ.map Fm.shift
+    ipra_rcases compact_row_roundtrip (Syn.shift y) (var 0) hi as ⟨h1, h2, _⟩
+    have row := (retained_terms_at f g _ _ _ _ _ k h (Common.lt_succ_of_le h1)).andE₁.impE h2
+    have e : Δ ⊢[PRAAx] inst2 (compactBody F) (var 0) (inputs (Syn.shift y) R' t') ≐
+        inst3 F (fstT (entry R' (var 0))) k t' :=
+      compact_body_at F (Syn.shift y) R' t' (var 0)
+    rw [show inst3 F (fstT (entry R' (var 0))) k t' = inst2 d k t' from inst3_retainedDifferenceBody f g _ k t'] at e
+    exact bound_congr (e.eqTrans (difference_body_at f g k _ _)).eqSymm (.eqRefl _) (.eqRefl _) row
   have exactDifference := (finite_sum_difference (Γ := Γ) f g (succ y) x z).eqSymm.eqTrans
     (hdense.eqTrans (dense_eq_compact F y t))
   exact bound_congr exactDifference.eqSymm (.eqRefl _) (.eqRefl _) compressed
