@@ -6312,11 +6312,13 @@ The four tasks below describe what is needed for a determinant proof.
    and scale-32 comparison for these same matrices. The
    [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
    uses the moment bound before restricting the group index.
-   Verify the [product laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProducts.lean)
-   for the error projection and each raw error. The
-   [projected frame theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
+   The [projected frame theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
    supplies the Gram identity for a unitary representation.
-   Construct this representation and its original columns.
+   The [two multiplication laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeEquivariant.lean)
+   suffice for all the translated errors on the product of the
+   split group and the allowed blocks at the other prime.
+   Construct the representation, original columns and selected
+   reduced rows. Verify both laws and the unprojected moment bound.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6346,8 +6348,12 @@ The four tasks below describe what is needed for a determinant proof.
    now works for [every primitive frequency](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPrimitiveDensity.lean)
    by a Bézout calculation over the full word. Establish the
    required determinant condition or verify the [coordinate pivots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussUnitDensity.lean).
-   Identify the independent equations
-   and compare the shell count with the resulting series.
+   For the [regular coefficient equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussRegularDensity.lean)
+   the pivots and a simultaneous solution follow from the unit.
+   A [separate trace observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceRegularCoverage.lean)
+   suffices for coverage under its positivity and size bounds.
+   Identify the independent equations for the actual lattice,
+   realize this observation and compare the shell count with the series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6389,7 +6395,9 @@ The four tasks below describe what is needed for a determinant proof.
    gives a complex point name with the [canonical lattice phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCanonicalPhase.lean).
    A [scheduled comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeSchedule.lean)
    with the damped holomorphic series now includes the Gaussian
-   and phase factors. Identify the resulting section algebraically
+   and phase factors. The [normalized horizontal quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedQuotient.lean)
+   has a bound uniform in the finite cutoff. Complete the vertical
+   and complex estimates. Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
@@ -6420,10 +6428,16 @@ The four tasks below describe what is needed for a determinant proof.
    at exceptional primes one can use [unpowered coefficient bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean)
    when both extra charges are nonnegative. The
    [inverse tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexPrograms.lean)
-   are computed from the forward changes. Supply the matrices,
-   weighted columns and forward identity. For the latter, verify
-   the [two rectangular stack changes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexStackIdentity.lean),
-   the auxiliary diagonal rows and the volume identity.
+   are computed from the forward changes. For the
+   [selected changes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTraceChange.lean)
+   with scalar auxiliary blocks, verify just the volume and
+   gamma identities to obtain the forward identity. Supply
+   the actual changes and column bounds. Alternatively give a
+   [shared lattice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTraceLattice.lean)
+   of full rank preserved by the signed changed Gram matrix
+   and both cofactors with the required exponents. The
+   [modular version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexModular.lean)
+   accepts polynomial congruences for gamma and the cofactors.
    In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
    suffice for rank and the inverse prices. Alternatively prove
