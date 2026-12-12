@@ -1004,6 +1004,43 @@ Only $r$ needs a left inverse. Product addresses from different
 translates may overlap because the norm estimate is applied to
 the original table.
 
+### Projecting a frame at a split prime
+
+The [split-prime theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
+now computes $A$ in the preceding identities from a single frame
+$Z$ with $M$ rows and $d$ columns. Let $P$ be the projection onto
+the two-sided ideal of the coded group, indexed with the identity
+at zero. For a unitary representation $D$ put
+
+$$
+L=\sum_g P_{g,0}D_g,\qquad H_g=Z^*D_gZ,\qquad X=aLZ.
+$$
+
+Self-adjointness of $P$ gives $w_g=P_{g,0}$. The
+[inverse-column calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselIdealRows.lean)
+uses right translation by $k$ to show
+$P_{gk,0}=P_{g,k^{-1}}$. Reindexing $h=gk$ in $L^*L$ and using
+$D_g^*D_{gk}=D_k$ gives
+
+$$
+L^*L=\sum_k\left(\sum_g P_{0,g}P_{g,k^{-1}}\right)D_k
+=\sum_k P_{0,k^{-1}}D_k=L .
+$$
+
+The [finite sum proof](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCorrelation.lean)
+works with variable dimensions. Since a Gram matrix is self-adjoint,
+this also proves that $L$ is an [orthogonal projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTransfer.lean).
+The [rectangular product calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPull.lean)
+and the [column scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProjected.lean) give
+
+$$
+A=X^*X=a^2Z^*LZ=a^2\sum_g w_gH_g .
+$$
+
+These steps settle the second amplitude identity for the computed
+columns. The projection $Q$ acting on the group-indexed errors
+has a different domain from $L$ and still requires a construction.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -1017,8 +1054,8 @@ the original table.
 * Choose the off-diagonal entries and relate the normalized
   matrices to the actual projected columns. Prove the original
   diagonal identity and the scale-32 Gram comparison at both primes.
-  For the orbit argument, construct the projection and the index
-  programs, verify the amplitude and product laws above, and
-  establish the moment estimate on the original group table.
+  Supply the actual unitary representation and frame. Construct
+  the error projection and index programs, verify the raw error
+  and product laws, and establish the original moment estimate.
 
 The unprojected Gram and second-moment bounds also remain open.
