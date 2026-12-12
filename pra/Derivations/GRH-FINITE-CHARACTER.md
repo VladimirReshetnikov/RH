@@ -270,16 +270,27 @@ $$
 p^{sn^2} ≤ |G|+D, \qquad (p-1)D ≤ s p^{sn^2}.
 $$
 
-To prove the second inequality, a singular $n$ by $n$ matrix kills
-at least $p-1$ nonzero vectors. Each nonzero vector is killed by
-exactly $p^{n(n-1)}$ matrices, by solving for one column. Sum this
-incidence bound over the places. The resulting lower bound for
-$|G|$ is checked by [`SpreadDualVolume.density`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadDualVolume.lean)
-given the two inequalities.
+[**`SpreadSingular.count`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCount.lean)
+proves the second inequality for a list of distinct tuples. For each
+tuple, supply a place with a kernel vector whose first nonzero entry
+modulo $p$ equals one. No uniqueness of the place or vector is needed.
 
-The remaining tasks are to enumerate the actual split groups and
-admissible tuples, supply the recurrences and relative frames,
-prove separation and the global product bound, prove the singular
-matrix estimates and derive the trace and averaging identities.
+Pair the tuple with a free digit $0 ≤ a < p-1$. At the designated
+place, replace the first unit of the kernel vector by $a+1$. Store
+this vector instead of the column at that position. Its first nonzero
+entry identifies the omitted column and recovers $a$. Restore the
+unit and use the [kernel equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularKernel.lean)
+in each row to recover the missing entry. The other matrices are
+unchanged. Recording the designated place costs the factor $s$.
+This injection works for every $p ≥ 2$, since a normalized pivot
+needs no division. When $s=0$, the list is necessarily empty.
+
+[**`SpreadSingular.level_of_badList`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularLevel.lean)
+combines this with the product bound and the first inequality.
+The remaining tasks include enumerating the actual split groups and
+admissible tuples, covering the ambient space with the group and
+a witnessed singular list, supplying the recurrences and relative
+frames, proving separation and the global product bound, and
+deriving the trace and averaging identities.
 This argument concerns the character term in the level tests.
 The Gram, residual and moment estimates have separate hypotheses.
