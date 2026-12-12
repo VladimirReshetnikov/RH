@@ -704,7 +704,36 @@ the power indices within the cosets of its cyclic subgroup
 [proves](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Fermat.lean) $x^m=1$ for each nonzero $x$,
 and $x^B=x$ for all words.
 
-Given a generator $ζ$ of order $m$, [Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Horner.lean)
+**Constructing the generator.** The [bounded maximum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Maximum.lean)
+selects $ζ$ of order $e$ as large as possible. For each prime $q$,
+combine the $q$-part of any order with the prime-to-$q$ part of
+$e$. The two parts are orders of powers, and [their product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/CoprimeOrder.lean)
+divides the order of the product of those powers. Hence every
+$q$-part fits inside that of $e$. The [valuation comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Exponent.lean)
+gives $x^e=1$ for every nonzero word $x$.
+
+For such an $x$ form the finite sum
+
+$$
+\sum_{j=0}^{e-1}\sum_{i=0}^{e-1}(xζ^j)^i.
+$$
+
+[Adding one column at a time](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitColumns.lean) gives
+$e\bmod p$, since $ζ^i≠1$ for $0<i<e$. This is nonzero because
+$e$ divides $p^N-1$. If no $xζ^j$ were one, [every row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitRows.lean)
+would sum to zero. Thus each $x$ has a distance $j<e$ to one.
+Cancellation makes these distances distinct and the
+[pigeonhole argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean) gives $m≤e$. Since
+$e≤m$, the chosen $ζ$ has order $m$.
+
+**Recognizing coefficients.** For a $k$-th root of unity, $m$
+divides $kj$. The [exact quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/RootIndex.lean) is less
+than $k$ and determines the root. For $k=p-1$, all slots
+are occupied by the nonzero constants. Including zero gives
+[the fixed-point criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PrimeField.lean) $x^p=x$ if
+and only if $x<p$ for field words $x$.
+
+**Evaluating the orbit polynomial.** [Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Horner.lean)
 computes $E(a,v)$ at $ζ^a$ for the monic polynomial with lower
 coefficients encoded by $v$. For a leader $a$ consider
 
@@ -721,13 +750,25 @@ for $0≤b≤a$. The [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/
 for $W(a)$ tries all $v<B$ until the first-root test succeeds.
 [Existence of such coefficient words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCover.lean)
 therefore supplies both programs in the [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLevel.lean).
-This argument only needs agreement through $a$.
+This argument only needs agreement through $a$. The
+[search version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSelection.lean)
+uses the first accepted modulus and the computed generator.
+
+**Frobenius and descent.** [Binomial expansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Binomial.lean)
+gives $(1+x)^p=1+x^p$. Factoring out a nonzero summand
+[proves additivity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/FrobeniusAdd.lean) for arbitrary field
+words. Applying this to each linear factor and [rotating](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Rotation.lean)
+the product gives [the identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/FrobeniusProduct.lean)
+$F_a(x)^p=F_a(x^p)$ for every field word $x$. In particular,
+the values on constants are constants. To apply the fixed-point
+criterion to individual coefficients, we still need a polynomial
+representation and a proof that each of its coefficients is fixed.
 
 ### Open inputs
 
-* Produce $H$ and $ζ$ at the required degrees in iPRA. Show that
-  the coefficients of $F_a$ lie in the prime field and that their
-  word has the required Horner values. Identify the accepted words
+* Prove the irreducibility search succeeds at the required degrees
+  in iPRA. Construct the coefficient word for $F_a$ by descent and
+  prove its Horner readback. Identify the accepted words
   with the primitive types in the retained dimension calculation.
 * Choose seeds representing the discarded types. Justify the
   retained dimension inequality for that projection and verify
