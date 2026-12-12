@@ -3188,6 +3188,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassModel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLevelScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingleLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTwoLevelEstimate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLevelEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRepeatedEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestrictedEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRepeatedRows
