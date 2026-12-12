@@ -27,7 +27,7 @@ Bodies; variables `0 = ` index, `1 = ` parameter:
 * `triB f g (i, ⟨J, x⟩) = f(i, x) · ∑_{j ≤ J − i} g(j, x)`, a row of the triangle;
 * `convB f g (i, ⟨k, x⟩) = f(i, x) · g(k − i, x)`, an entry of the anti-diagonal `k`;
 * `diagB f g (k, x) = ∑_{i ≤ k} f(i, x) · g(k − i, x)`, the anti-diagonal `k`;
-* `upB f g (i, ⟨J, x⟩) = f(i, x) · ∑_{m < i} g(J + 1 − i + m, x)`, the part of row `i` above the
+* `convUpperB f g (i, ⟨J, x⟩) = f(i, x) · ∑_{m < i} g(J + 1 − i + m, x)`, the part of row `i` above the
   anti-diagonal `J`.
 -/
 
@@ -56,7 +56,7 @@ def convB (f g : PTm 2) : PTm 2 :=
 def diagB (f g : PTm 2) : PTm 2 := ap2 (sumF (convB f g)) (succ (var 0)) (pairT (var 0) (var 1))
 
 /-- `f(i, snd z) · ∑_{m < i} g(succ (fst z ∸ i) + m, snd z)`. -/
-def upB (f g : PTm 2) : PTm 2 :=
+def convUpperB (f g : PTm 2) : PTm 2 :=
   Syn.subst ![var 0, sndT (var 1)] f *
     ap2 (sumF (offB g)) (var 0) (pairT (succ (monus (fstT (var 1)) (var 0))) (sndT (var 1)))
 
@@ -76,10 +76,10 @@ theorem inst2_convB (f g : PTm 2) (i w : PTm n) :
 theorem inst2_diagB (f g : PTm 2) (k x : PTm n) :
     inst2 (diagB f g) k x = ap2 (sumF (convB f g)) (succ k) (pairT k x) := by simp [inst2, diagB]
 
-theorem inst2_upB (f g : PTm 2) (i z : PTm n) :
-    inst2 (upB f g) i z =
+theorem inst2_convUpperB (f g : PTm 2) (i z : PTm n) :
+    inst2 (convUpperB f g) i z =
       inst2 f i (sndT z) * ap2 (sumF (offB g)) i (pairT (succ (monus (fstT z) i)) (sndT z)) := by
-  simp only [inst2, upB, PTm.subst_mul, Syn.subst_subst]
+  simp only [inst2, convUpperB, PTm.subst_mul, Syn.subst_subst]
   congr 1
   · congr 1; funext j; fin_cases j <;> simp
   · simp
@@ -99,10 +99,10 @@ theorem convB_at (f g : PTm 2) (i k x : PTm n) :
     (congrInst2 g (congrMonus (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
 
 /-- The upper part of a row at an explicit pair. -/
-theorem upB_at (f g : PTm 2) (i J x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (upB f g) i (pairT J x) ≐
+theorem convUpperB_at (f g : PTm 2) (i J x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (convUpperB f g) i (pairT J x) ≐
       inst2 f i x * ap2 (sumF (offB g)) i (pairT (succ (monus J i)) x) := by
-  rw [inst2_upB]
+  rw [inst2_convUpperB]
   exact congrMul (congrInst2 f (.eqRefl _) (snd_pair _ _))
     (congrAp2 (sumF (offB g)) (.eqRefl _)
       (congrPairT (congrSucc (congrMonus (fst_pair _ _) (.eqRefl _))) (snd_pair _ _)))
@@ -177,14 +177,14 @@ theorem sum_triangle_conv (f g : PTm 2) (J x : PTm n) :
 /-- For `i ≤ J`, row `i` of the full product is its part in the triangle plus its upper part. -/
 theorem row_split (f g : PTm 2) {i J x : PTm n} (h : Γ ⊢[PRAAx] lt i (succ J)) :
     Γ ⊢[PRAAx] inst2 f i x * ap2 (sumF g) (succ J) x ≐
-      inst2 (addBody (triB f g) (upB f g)) i (pairT J x) := by
+      inst2 (addBody (triB f g) (convUpperB f g)) i (pairT J x) := by
   have e := eq_add_of_le (Order.le_of_lt_succ h)
   have len : Γ ⊢[PRAAx] succ J ≐ succ (monus J i) + i := by
     refine withEq e fun f₁ => ?_
     ipra_lc f₁
   have s := (congrAp2 (sumF g) len (.eqRefl x)).eqTrans (sum_split g (succ (monus J i)) i x)
   rw [inst2_addBody]
-  refine .eqTrans ?_ (congrAdd (triB_at f g i J x) (upB_at f g i J x)).eqSymm
+  refine .eqTrans ?_ (congrAdd (triB_at f g i J x) (convUpperB_at f g i J x)).eqSymm
   exact (congrMul (.eqRefl _) s).eqTrans (mul_add _ _ _)
 
 /-- **The product of two truncated sums.**
@@ -192,16 +192,16 @@ theorem row_split (f g : PTm 2) {i J x : PTm n} (h : Γ ⊢[PRAAx] lt i (succ J)
 triangle `∑_{i ≤ J} f(i, x) · ∑_{m < i} g(J + 1 − i + m, x)`. -/
 theorem sum_mul_sum_triangle (f g : PTm 2) (J x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF f) (succ J) x * ap2 (sumF g) (succ J) x ≐
-      diagSum f g J x + ap2 (sumF (upB f g)) (succ J) (pairT J x) := by
+      diagSum f g J x + ap2 (sumF (convUpperB f g)) (succ J) (pairT J x) := by
   have hQ : Syn.shift (ap2 (sumF g) (succ J) x) = ap2 (sumF g) (succ (Syn.shift J)) (Syn.shift x) := by
     simp only [Syn.shift, subst_ap2, ConciseIPRA.PTm.subst_succ]
-  have a : Γ ⊢[PRAAx] ap2 (sumF (addBody (triB f g) (upB f g))) (succ J) (pairT J x) ≐
+  have a : Γ ⊢[PRAAx] ap2 (sumF (addBody (triB f g) (convUpperB f g))) (succ J) (pairT J x) ≐
       ap2 (sumF g) (succ J) x * ap2 (sumF f) (succ J) x :=
-    sum_scale_bounded (addBody (triB f g) (upB f g)) f (succ J) (ap2 (sumF g) (succ J) x) x (pairT J x)
+    sum_scale_bounded (addBody (triB f g) (convUpperB f g)) f (succ J) (ap2 (sumF g) (succ J) x) x (pairT J x)
       (.allI (.impI (by
         simp only [shift_pairT, shift_succ'', hQ]
         exact (row_split f g Prf.hyp0).eqSymm.eqTrans (mul_comm _ _))))
-  have b := sum_add (Γ := Γ) (triB f g) (upB f g) (succ J) (pairT J x)
+  have b := sum_add (Γ := Γ) (triB f g) (convUpperB f g) (succ J) (pairT J x)
   have c := sum_triangle_conv (Γ := Γ) f g J x
   refine withEq a fun e₁ => withEq b fun e₂ => withEq c fun e₃ => ?_
   ipra_lc -e₁ + e₂ + e₃

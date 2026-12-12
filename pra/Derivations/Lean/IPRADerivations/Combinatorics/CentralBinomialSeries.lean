@@ -135,21 +135,21 @@ theorem inner_sum (i M x : PTm m) :
 
 /-- For `i ≤ J`, the upper part of row `i` is `x^(J+1)` times the summand of the remainder. -/
 theorem up_point {i J x : PTm m} (h : Γ ⊢[PRAAx] lt i (succ J)) :
-    Γ ⊢[PRAAx] inst2 (upB sB sB) i (pairT J x) ≐ pw x (succ J) * inst2 rB i (pairT J x) := by
+    Γ ⊢[PRAAx] inst2 (convUpperB sB sB) i (pairT J x) ≐ pw x (succ J) * inst2 rB i (pairT J x) := by
   have e := eq_add_of_le (Order.le_of_lt_succ h)
   have len : Γ ⊢[PRAAx] succ J ≐ i + succ (monus J i) := by
     refine withEq e fun f₁ => ?_
     ipra_lc f₁
   have p := (pw_congr (.eqRefl x) len).eqTrans (pw_add x i (succ (monus J i)))
-  refine (upB_at sB sB i J x).eqTrans ?_
+  refine (convUpperB_at sB sB i J x).eqTrans ?_
   rw [inst2_s]
   refine (congrMul (.eqRefl _) (inner_sum i (succ (monus J i)) x)).eqTrans ?_
   exact (regroup p).eqTrans (congrMul (.eqRefl _) (r_at i J x).eqSymm)
 
 theorem upper_sum (J x : PTm m) :
-    Γ ⊢[PRAAx] ap2 (sumF (upB sB sB)) (succ J) (pairT J x) ≐ pw x (succ J) * upper J x := by
+    Γ ⊢[PRAAx] ap2 (sumF (convUpperB sB sB)) (succ J) (pairT J x) ≐ pw x (succ J) * upper J x := by
   have hp : Syn.shift (pw x (succ J)) = pw (Syn.shift x) (succ (Syn.shift J)) := by simp [Syn.shift]
-  refine sum_scale_bounded (upB sB sB) rB (succ J) (pw x (succ J)) (pairT J x) (pairT J x)
+  refine sum_scale_bounded (convUpperB sB sB) rB (succ J) (pw x (succ J)) (pairT J x) (pairT J x)
     (.allI (.impI ?_))
   simp only [shift_pairT, shift_succ'', hp]
   exact up_point Prf.hyp0
