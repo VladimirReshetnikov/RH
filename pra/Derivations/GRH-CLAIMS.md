@@ -5407,9 +5407,9 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_direction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionDirectionEndpoint.lean).
-**Both witnesses remain open.** For each of `N` and `2N`, a `DirectionWitness`
-gives a finite program and an iPRA derivation of `ArchProgram.directionTests`
+[`OrdinaryInvolutionBounded.rh_of_chain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChainEndpoint.lean).
+**Both witnesses remain open.** For each of `N` and `2N`, a `ChainWitness`
+gives a finite program and an iPRA derivation of `ArchProgram.chainTests`
 under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
 The guard gives both sources and enough room to select a prime before
 the later precision choices. The following four tasks use the same
@@ -5433,19 +5433,32 @@ program at a given input.
    for this matrix at every prime below the computed limit. The
    power trace matrix and the corrected multiplication matrix have
    distinct rank tests.
-4. Prove [`TerminalRateDirectionBalance.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirectionBalance.lean).
-   Compare the three diagram sums, the remaining target allowance
-   and the padded determinant costs at the computed mesh and horizon.
-   The two weighted jet rows and the full sum over unit columns now
-   enter through one [nonnegative difference](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirection.lean).
+4. Prove [`TerminalRateChainBalance.balance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainBalance.lean)
+   with zero surplus credit. Bound the short covolume and long
+   determinant volume at the same rank and logarithm scale. Cancel
+   their common main terms and fit the remaining costs, including
+   the rounded fees, within the computed allowance.
+
+The [diagram lower bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramLower.lean)
+retains the excess jet and the rank times the weight jet. After
+the [mean correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramMean.lean),
+the [surplus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramSurplus.lean) is nonnegative
+and satisfies `F² e ≤ E f a A³` in the proof's units. Taking zero
+credit removes all three diagram sums from the sufficient test.
+The [remaining expression](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainCredit.lean)
+uses the excess jet, the complete sum over unit columns, the
+exceptional prime logarithm and a cubic logarithm error. The
+[direction criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionDirectionEndpoint.lean)
+is available if the full surplus is needed.
 
 The [main amount bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateMainBounds.lean)
-include both the number of lifts and the selected rank. The upper
-bound uses 30 in place of the 25 in
+include both the number of lifts and the selected rank. The
+upper constant is 30, compared with 25 in
 [`directionAmount_mem_Icc`](../../grh/Lean/grh/src/New/Reduction/PrimeSums.lean).
-Whether this weaker upper bound suffices for the final comparison
-is still open. The [previous criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionArchEndpoint.lean)
-keeps the two terms separate.
+The cancellation in the reference
+[`star_inequality`](../../grh/Lean/grh/src/New/Reduction/MainInequality.lean)
+uses nonnegativity of the main amount. The next comparison must
+put the two determinant estimates in that common form.
 
 The [exceptional prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevel.lean)
 is computed from a normalized discriminant input. An application to
