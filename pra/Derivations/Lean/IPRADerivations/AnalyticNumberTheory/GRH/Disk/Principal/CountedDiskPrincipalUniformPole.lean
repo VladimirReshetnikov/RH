@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightUniformDerivative
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedAxisGridDistance
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! A pole neighborhood independent of the counted length and the
 stored degree, with a direct integer membership test on the report mesh. -/
@@ -10,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalUniformPo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (canonical canonical_pair positive_product evaluate qadd_canonical)
+open GaussianRationalHorner (canonical canonical_pair evaluate qadd_canonical)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qnormSq qsub squaredTolerance)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
@@ -64,14 +66,13 @@ theorem stored_lower (q J L w : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ �
   let A := valueCap q J
   let B := num 8*q
   let D := denominator q J
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 7)) hq
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hB (Common.one_le_succ A)
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos using [B]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D, denominator]
   have hz := centered_vertex_three_eighths_gap (Γ := Γ) J one zero one zero (le_refl one)
-    (by ipra_le 1) (by ipra_le 3) (zero_le _) (zero_le _)
+    (by ipra_le!) (by ipra_le!) (zero_le _) (zero_le _)
   have cz : Γ ⊢[PRAAx] canonical z := canonical_pair _ _ (normalize_well_formed _ _ (le_refl one)) (normalize_well_formed _ _ (le_refl one))
   have diff := scheduled_distance q J k w z D hq hw hz cw cz hD (distance_symmetric _ _ _ _ hD near)
-  have pay : Γ ⊢[PRAAx] le (A*B) (one*D) := le_congr (.eqRefl _) (by dsimp only [D,denominator,A,B]; ipra_ring)
-    (mul_le_mul_right B (le_succ_self A))
+  have pay : Γ ⊢[PRAAx] le (A*B) (one*D) := by ipra_le! using [D, denominator, A, B]
   have ref : Γ ⊢[PRAAx] lower (evaluate (source q J k) z) (two+one) B := lower_congr (evaluate_congr (.eqRefl _) (pole_vertex J)) (by ipra_ring)
     (.eqRefl _) (stored_pole_lower q J L hq hL)
   exact lower_after_error _ _ two one B (le_refl one) hB ref (distance_radius_mono _ _ _ _ one B hD hB pay diff)
@@ -85,8 +86,7 @@ theorem at_vertex (q J L S H i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) (centeredVertex J S H i j)) two (num 8*q) :=
   stored_lower q J L _ hq hL (centered_vertex_three_eighths_gap J S H i j hS hl hr hj hH)
     (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS))
-    (RetainedAxisGridDistance.distance_to_axis J S H i j _ hS
-      (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hq) (Common.one_le_succ _)) near)
+    (RetainedAxisGridDistance.distance_to_axis J S H i j _ hS (by ipra_pos using [denominator]) near)
 
 private theorem center_radius (J : PTm n) :
     Γ ⊢[PRAAx] bounded (centeredVertex J one zero one zero) (monus (anchor J) one) one := by
@@ -106,13 +106,10 @@ private theorem chart_radius_near_pole (q J z : PTm n) (hq : Γ ⊢[PRAAx] le on
   let c := centeredVertex J one zero one zero
   let E := denominator q J
   let G := monus (anchor J) one
-  have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
-  have hE' : Γ ⊢[PRAAx] le (num 8) E := by
-    unfold E denominator
-    have m := mul_le_mul_left (num 8) (positive_product _ _ hq (Common.one_le_succ (valueCap q J)))
-    exact le_congr (Common.mul_one_right _) (by ipra_ring) m
+  have h8 : Γ ⊢[PRAAx] le one (num 8) := by ipra_pos
+  have hE' : Γ ⊢[PRAAx] le (num 8) E := by ipra_le! using [E, denominator]
   have near' : Γ ⊢[PRAAx] distanceBounded z c one (num 8) :=
-    distance_radius_mono _ _ _ _ _ _ (le_trans h8 hE') h8 (mul_le_mul_left one hE') near
+    distance_radius_mono _ _ _ _ _ _ (by ipra_le! with [hE']) h8 (by ipra_le! with [hE']) near
   have bounds := norm_from_distance z c one (num 8) G one h8 (le_refl one) near' (center_radius J)
   have eG := natEq (eq_add_of_le (anchor_positive (Γ := Γ) J))
   have eR := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
@@ -121,7 +118,7 @@ private theorem chart_radius_near_pole (q J z : PTm n) (hq : Γ ⊢[PRAAx] le on
       dsimp only [G,innerNumerator]
       try ipra_simps
       linear_combination 64*eG-8*eR
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ h8 (le_refl one)) h8 pay bounds
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) h8 pay bounds
 
 /-- A signed report node remains to be tested only beyond this fixed pole radius. -/
 def outsidePole (q J z : PTm n) : Fm PTm n :=
@@ -148,18 +145,13 @@ theorem node_floor_or_outside (q J L S H i j u : PTm n)
   let w := squaredTolerance one E
   let W := unit (meshExponent q J L+two)
   let P := evaluate (source q J (succ (reportSplitStage q J L))) z
-  let Δ := le (RationalArgmin.left v w) (RationalArgmin.left w v) :: Γ
-  refine (lt_or_le (RationalArgmin.left w v) (RationalArgmin.left v w)).orE (.orI₂ Prf.hyp0) ?_
-  have near : Δ ⊢[PRAAx] distanceBounded z p one E := Prf.hyp0
-  have cz : Δ ⊢[PRAAx] canonical z := qadd_canonical _ _
-  have floor := stored_lower q J L z hq.wk hL.wk (chart_radius_near_pole q J z hq.wk near) cz near
-  have hG : Δ ⊢[PRAAx] le one (num 8*q) := positive_product _ _ (Common.one_le_succ (num 7)) hq.wk
-  have room : Δ ⊢[PRAAx] le (num 16*q) W :=
-    le_trans (precision_budget q J L hq.wk) (unit_monotone (by ipra_le 1))
-  have fit : Δ ⊢[PRAAx] le (num 3*(num 8*q)) (two*W) :=
-    le_trans (le_of_eq_add (d := num 8*q) (by ipra_ring)) (mul_le_mul_left two room)
-  have paid := lower_weaken P (num 3) W two (num 8*q) (unit_positive _) hG fit floor
-  exact .orI₁ (raw_floor_from_source q J L _ _ paid
-    (eligible_node_comparison q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk meshNear.wk))
+  ipra_rcases lt_or_le (RationalArgmin.left w v) (RationalArgmin.left v w) as hout | near with *
+  · exact .orI₂ hout
+  · have floor := stored_lower q J L z hq hL (chart_radius_near_pole q J z hq near) (qadd_canonical _ _) near
+    have room : _ ⊢[PRAAx] le (num 16*q) W := le_trans (precision_budget q J L hq) (unit_monotone (by ipra_le!))
+    have paid := lower_weaken P (num 3) W two (num 8*q) (unit_positive _) (by ipra_pos)
+      (by ipra_le! with [room] using [W]) floor
+    exact .orI₁ (raw_floor_from_source q J L _ _ paid
+      (eligible_node_comparison q J L S H i j u hq hL hS hH hl hr hj hu meshNear))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalUniformPole

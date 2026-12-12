@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCof
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelComputedNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrincipalLevelWindowRange
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Principal levels on the same cofinal scales and place list used
 by the original one-sided comparison. -/
@@ -69,11 +71,10 @@ theorem cofinal_modulus_bound (s : Inputs) (x t : PTm 1)
       (pw (windowWidth s x t) (windowPower s.leftModulus s.twist (nearExponent t))) := by
   let k := nearExponent t
   let j := quo (blog x) k
-  have guard := cofinal_guards s x t large
-  have aTwo : Γ ⊢[PRAAx] le two (pw two j) := le_trans
-    (le_of_eq_add (d := num 62499) (by ipra_ring)) guard.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  ipra_rcases cofinal_guards s x t large as ⟨⟨_, hlt⟩, _, _, _, _, h62501, _⟩
+  have aTwo : Γ ⊢[PRAAx] le two (pw two j) := le_trans (by ipra_le!) h62501
   have hj := le_of_pw_two_le (le_congr (pw_one two).eqSymm (.eqRefl _) aTwo)
-  exact modulus_within_window_power s.leftModulus s.twist x k j hj (le_of_lt guard.andE₁.andE₂)
+  exact modulus_within_window_power s.leftModulus s.twist x k j hj (le_of_lt hlt)
 
 /-- Both physical far-cutoff endpoints on the original computed
 place list, together with the conductor payment. -/
@@ -91,13 +92,12 @@ theorem cofinal_cutoff_bounds (s : Inputs) (x t : PTm 1)
   let u := length (fixedPlaces s x t)
   let c := totalPlaceCount x
   have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have guards := cofinal_guards s x t baseLarge
-  have aLarge := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have place := place_ratio_payment a a u c s.leftModulus (le_refl a) ratio.andE₂ guards.andE₂.andE₂.andE₂.andE₁
-  have far := (paired_integer_window config u c srcF srcG guards.andE₂.andE₁ ratio.andE₁ place).andE₁
-  have qSize := selected_conductor s x t u c a srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂
-  exact .andI aLarge (.andI qSize.andE₁ (.andI qSize.andE₂ far))
+  ipra_rcases cofinal_guards s x t baseLarge as ⟨_, hFloor, _, hMod, _, aLarge, _⟩
+  ipra_rcases fixed_place_ratio s x t baseLarge (radix_room s x t large) as ⟨hr1, hr2⟩
+  have far := (paired_integer_window config u c srcF srcG hFloor hr1
+    (place_ratio_payment a a u c s.leftModulus (le_refl a) hr2 hMod)).andE₁
+  ipra_rcases selected_conductor s x t u c a srcF srcG baseLarge hr1 (le_refl a) hr2 as ⟨hq1, hq2⟩
+  exact .andI aLarge (.andI hq1 (.andI hq2 far))
 
 private theorem base_guards (s : Inputs) (x t : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
@@ -116,17 +116,14 @@ private theorem base_guards (s : Inputs) (x t : PTm 1)
   intro a q N Q b W
   let d := s.twist
   let Q := progressionModulus s.leftModulus d x
-  have cuts := cofinal_cutoff_bounds s x t srcF srcG (le_trans (le_add_right _ _) large)
-  have aLarge := cuts.andE₁
-  have ha := le_trans (Common.one_le_succ (num 62500)) aLarge
-  have hq := cuts.andE₂.andE₁
-  have qLe := cuts.andE₂.andE₂.andE₁
-  have far := cuts.andE₂.andE₂.andE₂
-  have hN := le_trans (pw_one_le Common.one_le_two _) far.andE₁
+  ipra_rcases cofinal_cutoff_bounds s x t srcF srcG (le_trans (le_add_right _ _) large) as
+    ⟨aLarge, hq, qLe, hLo, hHi⟩
+  have ha : Γ ⊢[PRAAx] le one a := le_trans (Common.one_le_succ (num 62500)) aLarge
+  have hN := le_trans (pw_one_le Common.one_le_two _) hLo
   have count := le_congr (class_count_eq d Q b W dCong).eqSymm (.eqRefl a) (field_count_fits s x t large)
-  have countMax := le_trans count (le_base_pw (Γ := Γ) (Common.one_le_succ (num 9)) (a := a))
-  have room := selected_window_room a (classCount d Q b W) q N ha countMax hq hN qLe far.andE₁
-  exact .andI aLarge (.andI hq (.andI hN (.andI qLe (.andI far.andE₂ room))))
+  have room := selected_window_room a (classCount d Q b W) q N ha
+    (le_trans count (le_base_pw (Γ := Γ) (Common.one_le_succ (num 9)) (a := a))) hq hN qLe hLo
+  exact .andI aLarge (.andI hq (.andI hN (.andI qLe (.andI hHi room))))
 
 /-- All arithmetic guards of principal level selection at the
 cofinal base. The sole prime-distribution input is the supplied
@@ -147,20 +144,19 @@ theorem principal_norm_at_cofinal_base (s : Inputs) (x t : PTm 1)
   let Q := progressionModulus s.leftModulus d x
   let b := cofinalBase s x t
   let W := windowWidth s x t
-  have h4 := Common.pos_of_one_le (Common.one_le_mul (Γ := Γ) two two Common.one_le_two Common.one_le_two)
-  have h16 : Γ ⊢[PRAAx] num 16 ≐ succ (pred (num 16)) := Common.succ_pos (num 15)
+  dsimp only [source] at srcF
+  ipra_rcases srcF as ⟨sf1, hPrime, _⟩
+  have h4 := Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one (two*two))
   have four : Γ ⊢[PRAAx] dvd (two*two) s.leftModulus :=
-    dvd_trans' h4 h16 (dvd_of_eq' h4 (show Γ ⊢[PRAAx] num 16 ≐ (two*two)*(two*two) by ipra_ring)) sixteen
-  have dCong := twist_residue s.leftModulus d srcF.andE₁ sixteen twistDivides
-  have hD : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁
-  have QLive := progression_guards s.leftModulus d x srcF.andE₁ hD four
-  have base := base_guards s x t srcF srcG large dCong
-  have ha := le_trans (Common.one_le_succ (num 62500)) base.andE₁
-  have rest := base.andE₂.andE₂
-  have hb : Γ ⊢[PRAAx] le one b := le_trans (pw_one_le Common.one_le_two _)
-    (weight_base_window _ _ base.andE₂.andE₁ rest.andE₁ rest.andE₂.andE₁).andE₂.andE₁
-  exact computed_principal_norm d Q b W srcF.andE₂.andE₁ dCong QLive.andE₁ QLive.andE₂ hb
-    (pw_one_le ha two) rest.andE₂.andE₂.andE₂ supply
+    dvd_trans' h4 (Common.succ_pos (num 15))
+      (dvd_of_eq' h4 (show Γ ⊢[PRAAx] num 16 ≐ (two*two)*(two*two) by ipra_ring)) sixteen
+  have dCong := twist_residue s.leftModulus d sf1 sixteen twistDivides
+  ipra_rcases progression_guards s.leftModulus d x sf1 (le_trans Common.one_le_two hPrime.andE₁) four as ⟨q1, q2⟩
+  ipra_rcases base_guards s x t srcF srcG large dCong as ⟨b1, b2, b3, b4, _, b6⟩
+  have hb : Γ ⊢[PRAAx] le one b :=
+    le_trans (by ipra_pos) (weight_base_window _ _ b2 b3 b4).andE₂.andE₁
+  exact computed_principal_norm d Q b W hPrime dCong q1 q2 hb
+    (pw_one_le (le_trans (Common.one_le_succ (num 62500)) b1) two) b6 supply
 
 
 /-- Read the admissible range of each original principal window in
@@ -176,10 +172,8 @@ theorem cofinal_window_range (s : Inputs) (x t i : PTm 1)
     let b := cofinalBase s x t
     let W := windowWidth s x t
     Γ ⊢[PRAAx] le (pw two W) (lower b W i) ⋏ le (upper b W i) (pw two (pw W (num 13))) := by
-  have dCong := twist_residue s.leftModulus s.twist srcF.andE₁ sixteen twistDivides
-  have base := base_guards s x t srcF srcG large dCong
-  have rest := base.andE₂.andE₂
-  exact integer_window_range _ _ _ _ i base.andE₁ base.andE₂.andE₁ rest.andE₁
-    rest.andE₂.andE₁ rest.andE₂.andE₂.andE₁ rest.andE₂.andE₂.andE₂ hi
+  ipra_rcases base_guards s x t srcF srcG large
+    (twist_residue s.leftModulus s.twist srcF.andE₁ sixteen twistDivides) as ⟨b1, b2, b3, b4, b5, b6⟩
+  exact integer_window_range _ _ _ _ i b1 b2 b3 b4 b5 b6 hi
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalPrincipalLevel

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ContourCountRoots
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedVerticalContourClearance
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # A node of the contour is not a root that is off the sides
@@ -36,18 +38,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourJoinNodeClear
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
-open ComplexLogarithmRemainder (re im)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (normNumerator)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive)
+open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalLowerBounds (norm_positive)
 open RetainedHorizontalContourGeometry (centered)
 open RetainedHorizontalContourClearance (rootGapNumerator rootGapDenominator factor_lower)
 open RetainedVerticalContourClearance (realGapNumerator factor_real_lower)
 open RetainedInteriorRootSquare (strictInterior realPositive realNegative imagPositive imagNegative)
 open RetainedRectangleRootSelection (crossingBit crossing_bit_iff)
-open QuarticTaylorCoefficientProgram (anchor)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -65,10 +64,9 @@ theorem lt_add_left (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ �
 
 /-- Different natural numbers have a positive absolute difference. -/
 theorem gap_positive {a b : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ b)) : Γ ⊢[PRAAx] le one (ad a b) := by
-  refine .orE (zero_or_succ (ad a b)) ?_ ?_
-  · exact .botE _ (.impE h.wk
-      (le_antisymm (Common.add_eq_zero_left Prf.hyp0) (Common.add_eq_zero_right Prf.hyp0)))
-  · exact le_of_eq_add (d := pred (ad a b)) (Prf.hyp0.eqTrans (by ipra_ring))
+  ipra_rcases zero_or_succ (ad a b) as hz | hs with *
+  · exact .botE _ (.impE h (le_antisymm (Common.add_eq_zero_left hz) (Common.add_eq_zero_right hz)))
+  · ipra_le! with [hs]
 
 /-! ## The eight cleared comparisons -/
 
@@ -128,7 +126,7 @@ theorem strict_top (A S U D y yN j : PTm n) (hA : Γ ⊢[PRAAx] le one A)
 theorem real_clear (J x S a b r : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hne : Γ ⊢[PRAAx] neg (rawDen r*x+S*realNegative r ≐ S*realPositive J r)) :
     Γ ⊢[PRAAx] le one (normNumerator (qsub (centered J x S a b) r)) := by
-  have hE : Γ ⊢[PRAAx] le one (rootGapDenominator S r) := positive_product _ _ hS (raw_den_positive r)
+  have hE : Γ ⊢[PRAAx] le one (rootGapDenominator S r) := by ipra_pos [raw_den_positive r] using [rootGapDenominator]
   have gap : Γ ⊢[PRAAx] le one (realGapNumerator J x S r) := gap_positive
     (.impI (.impE hne.wk (Prf.hyp0.eqTrans (by unfold realPositive; ipra_ring))))
   exact norm_positive _ one (rootGapDenominator S r) (le_refl one) hE
@@ -139,7 +137,7 @@ theorem real_clear (J x S a b r : PTm n) (hS : Γ ⊢[PRAAx] le one S)
 theorem height_clear (J x S tpos tneg r : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hne : Γ ⊢[PRAAx] neg (rawDen r*tpos+S*imagNegative r ≐ rawDen r*tneg+S*imagPositive r)) :
     Γ ⊢[PRAAx] le one (normNumerator (qsub (centered J x S tpos tneg) r)) := by
-  have hE : Γ ⊢[PRAAx] le one (rootGapDenominator S r) := positive_product _ _ hS (raw_den_positive r)
+  have hE : Γ ⊢[PRAAx] le one (rootGapDenominator S r) := by ipra_pos [raw_den_positive r] using [rootGapDenominator]
   have gap : Γ ⊢[PRAAx] le one (rootGapNumerator S tpos tneg r) := gap_positive hne
   exact norm_positive _ one (rootGapDenominator S r) (le_refl one) hE
     (factor_lower J x S tpos tneg r one (rootGapDenominator S r) hS hE
@@ -175,38 +173,21 @@ theorem node_clear (J S L U r A x j : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hA :
     (avoid : Γ ⊢[PRAAx] (crossingBit J S L U r ≐ zero) ⋎ strictInterior J S L U r)
     (on : Γ ⊢[PRAAx] onContour A S L U x j) :
     Γ ⊢[PRAAx] le one (normNumerator (qsub (centered J x (A*S) j (A*U)) r)) := by
-  have hAS : Γ ⊢[PRAAx] le one (A*S) := positive_product _ _ hA hS
-  refine .orE avoid ?_ ?_
-  · refine .orE (exterior_cases J S L U r Prf.hyp0) ?_ ?_
-    · refine .orE Prf.hyp0 ?_ ?_
-      · exact real_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_gt (left_gap A S L (rawDen r) (realPositive J r) (realNegative r) x hA.wk.wk.wk
-            Prf.hyp0 on.andE₁.andE₁.wk.wk.wk))
-      · exact real_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_lt (right_gap A S (rawDen r) (realPositive J r) (realNegative r) x hAS.wk.wk.wk
-            Prf.hyp0 on.andE₁.andE₂.andE₁.wk.wk.wk))
-    · refine .orE Prf.hyp0 ?_ ?_
-      · exact height_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_gt (below_gap A S U (rawDen r) (imagPositive r) (imagNegative r) j hA.wk.wk.wk
-            Prf.hyp0))
-      · exact height_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_lt (above_gap A S U (rawDen r) (imagPositive r) (imagNegative r) j hA.wk.wk.wk
-            Prf.hyp0 on.andE₁.andE₂.andE₂.wk.wk.wk))
-  · have hi : strictInterior J S L U r :: Γ ⊢[PRAAx] strictInterior J S L U r := Prf.hyp0
-    refine .orE on.andE₂.wk ?_ ?_
-    · refine .orE Prf.hyp0 ?_ ?_
-      · exact real_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_lt (strict_left A S L (rawDen r) (realPositive J r) (realNegative r) x hA.wk.wk.wk
-            hi.andE₁.wk.wk Prf.hyp0))
-      · exact real_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_gt (strict_right A S (rawDen r) (realPositive J r) (realNegative r) x hAS.wk.wk.wk
-            hi.andE₂.andE₁.wk.wk Prf.hyp0))
-    · refine .orE Prf.hyp0 ?_ ?_
-      · exact height_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_lt (strict_bottom A S U (rawDen r) (imagPositive r) (imagNegative r) j hA.wk.wk.wk
-            hi.andE₂.andE₂.andE₁.wk.wk Prf.hyp0))
-      · exact height_clear J x (A*S) j (A*U) r hAS.wk.wk.wk
-          (ne_of_gt (strict_top A S U (rawDen r) (imagPositive r) (imagNegative r) j hA.wk.wk.wk
-            hi.andE₂.andE₂.andE₂.wk.wk Prf.hyp0))
+  have hAS : Γ ⊢[PRAAx] le one (A*S) := by ipra_pos
+  dsimp only [onContour] at on
+  ipra_rcases on as ⟨⟨hxL, hxR, hjU⟩, hSides⟩
+  ipra_rcases avoid as hExt | hInt with *
+  · ipra_rcases exterior_cases J S L U r hExt as (hL | hR) | (hB | hT) with *
+    · exact real_clear J x (A*S) j (A*U) r hAS (ne_of_gt (left_gap A S L _ _ _ x hA hL hxL))
+    · exact real_clear J x (A*S) j (A*U) r hAS (ne_of_lt (right_gap A S _ _ _ x hAS hR hxR))
+    · exact height_clear J x (A*S) j (A*U) r hAS (ne_of_gt (below_gap A S U _ _ _ j hA hB))
+    · exact height_clear J x (A*S) j (A*U) r hAS (ne_of_lt (above_gap A S U _ _ _ j hA hT hjU))
+  · dsimp only [strictInterior] at hInt
+    ipra_rcases hInt as ⟨hi1, hi2, hi3, hi4⟩
+    ipra_rcases hSides as (hsL | hsR) | (hsB | hsT) with *
+    · exact real_clear J x (A*S) j (A*U) r hAS (ne_of_lt (strict_left A S L _ _ _ x hA hi1 hsL))
+    · exact real_clear J x (A*S) j (A*U) r hAS (ne_of_gt (strict_right A S _ _ _ x hAS hi2 hsR))
+    · exact height_clear J x (A*S) j (A*U) r hAS (ne_of_lt (strict_bottom A S U _ _ _ j hA hi3 hsB))
+    · exact height_clear J x (A*S) j (A*U) r hAS (ne_of_gt (strict_top A S U _ _ _ j hA hi4 hsT))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourJoinNodeClear

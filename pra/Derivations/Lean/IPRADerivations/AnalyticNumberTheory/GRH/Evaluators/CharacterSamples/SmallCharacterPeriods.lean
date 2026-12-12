@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueCharacterAxis
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueCharacterRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.ThreeRealCharacterPeriod
+import IPRADerivations.Core.OrderTactics
 
 /-! Read all residues in each literal period for the three nontrivial
 moduli with exactly two units. -/
@@ -28,74 +29,59 @@ private theorem multiple (N d k : PTm n) (hd : Γ ⊢[PRAAx] le one d) (h : Γ �
     Γ ⊢[PRAAx] dvd d N :=
   (div_mod_unique_at (Common.pos_of_one_le hd) (h.eqTrans (add_zero _).eqSymm) hd).andE₂
 
+private theorem zero_step (q d o c K p a b tp tn den m u v km kq : PTm n)
+    (hpos : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le two d) (ho : Γ ⊢[PRAAx] lt o (GeneratedExponentTables.count q))
+    (hq : Γ ⊢[PRAAx] q ≐ d*kq) (hm : Γ ⊢[PRAAx] succ m ≐ d*km)
+    (prev : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body m (prefixData q o c K p a b tp tn den) ≐
+      GaussianRationalHorner.qadd u v) :
+    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body (succ m) (prefixData q o c K p a b tp tn den) ≐
+      GaussianRationalHorner.qadd u v := by
+  have hd1 : Γ ⊢[PRAAx] le one d := by ipra_le!
+  have row := TwoResidueCharacterRows.zero_of_factor q d o c K p a b tp tn den m hpos hd ho
+    (multiple q d kq hd1 hq) (multiple (succ m) d km hd1 hm)
+  exact (GaussianRationalFiniteSum.sum_succ body m _).eqTrans
+    ((qadd_congr prev row).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
+
 theorem four : periodLaw 4 3 := by
   intro k Δ M o c K p a b tp tn den ho hd height
-  let q : PTm k := num 4
-  let B := M*q
-  let x := prefixData q o c K p a b tp tn den
-  have hq : Δ ⊢[PRAAx] le two q := le_of_eq_add (d := num 2) (by dsimp only [q]; ipra_ring)
-  have pos := le_trans Common.one_le_two hq
-  have row1 := TwoResidueCharacterRows.identity q o c K p a b tp tn den M B hq ho hd height (by dsimp only [B]; ipra_ring)
-  have take1 := (GaussianRationalFiniteSum.sum_succ body B x).eqTrans (qadd_congr (.eqRefl _) row1)
-  have div2 := multiple (Γ := Δ) (succ (succ B)) (num 2) (M*num 2+num 1) Common.one_le_two
-    (by dsimp only [B,q]; ipra_ring)
-  have row2 := TwoResidueCharacterRows.zero_of_factor q (num 2) o c K p a b tp tn den (succ B) pos
-    (le_of_eq_add (d := num 0) (by ipra_ring)) ho
-    (multiple q (num 2) (num 2) Common.one_le_two (by dsimp only [q]; ipra_ring)) div2
-  have take2 := (GaussianRationalFiniteSum.sum_succ body (succ B) x).eqTrans
-    ((qadd_congr take1 row2).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
-  have row3 := TwoResidueCharacterRows.second q (num 3) o c K p a b tp tn den M (succ (succ B)) pos
-    (le_refl _) hd height (by dsimp only [B]; ipra_ring)
-  have take3 := (GaussianRationalFiniteSum.sum_succ body (succ (succ B)) x).eqTrans (qadd_congr take2 row3)
-  have div4 := multiple (Γ := Δ) (succ (succ (succ (succ B)))) (num 2) (M*num 2+num 2) Common.one_le_two
-    (by dsimp only [B,q]; ipra_ring)
-  have row4 := TwoResidueCharacterRows.zero_of_factor q (num 2) o c K p a b tp tn den (succ (succ (succ B))) pos
-    (le_of_eq_add (d := num 0) (by ipra_ring)) ho
-    (multiple q (num 2) (num 2) Common.one_le_two (by dsimp only [q]; ipra_ring)) div4
-  have take4 := (GaussianRationalFiniteSum.sum_succ body (succ (succ (succ B))) x).eqTrans
-    ((qadd_congr take3 row4).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
-  exact (sum_index_congr body (m := succ M*q) (l := (succ (succ (succ (succ B))))) (by dsimp only [B,q]; ipra_ring) (.eqRefl x)).eqTrans take4
+  have hpos : Δ ⊢[PRAAx] le one (num 4) := by ipra_pos
+  have h2 : Δ ⊢[PRAAx] le two (num 2 : PTm k) := by ipra_le!
+  have hq2 : Δ ⊢[PRAAx] num 4 ≐ num 2*num 2 := by ipra_ring
+  have take1 := (GaussianRationalFiniteSum.sum_succ body (M*num 4) (prefixData (num 4) o c K p a b tp tn den)).eqTrans
+    (qadd_congr (.eqRefl _) (TwoResidueCharacterRows.identity (num 4) o c K p a b tp tn den M (M*num 4)
+      (by ipra_le!) ho hd height (by ipra_ring)))
+  have take2 := zero_step (num 4) (num 2) o c K p a b tp tn den (succ (M*num 4)) _ _ (M*num 2+num 1) (num 2)
+    hpos h2 ho hq2 (by ipra_ring) take1
+  have take3 := (GaussianRationalFiniteSum.sum_succ body (succ (succ (M*num 4))) _).eqTrans (qadd_congr take2
+    (TwoResidueCharacterRows.second (num 4) (num 3) o c K p a b tp tn den M (succ (succ (M*num 4))) hpos
+      (by ipra_le!) hd height (by ipra_ring)))
+  have take4 := zero_step (num 4) (num 2) o c K p a b tp tn den (succ (succ (succ (M*num 4)))) _ _ (M*num 2+num 2)
+    (num 2) hpos h2 ho hq2 (by ipra_ring) take3
+  exact (sum_index_congr body (m := succ M*num 4) (l := succ (succ (succ (succ (M*num 4)))))
+    (by ipra_ring) (.eqRefl _)).eqTrans take4
 
 theorem six : periodLaw 6 5 := by
   intro k Δ M o c K p a b tp tn den ho hd height
-  let q : PTm k := num 6
-  let B := M*q
-  let x := prefixData q o c K p a b tp tn den
-  have hq : Δ ⊢[PRAAx] le two q := le_of_eq_add (d := num 4) (by dsimp only [q]; ipra_ring)
-  have pos := le_trans Common.one_le_two hq
-  have row1 := TwoResidueCharacterRows.identity q o c K p a b tp tn den M B hq ho hd height (by dsimp only [B]; ipra_ring)
-  have take1 := (GaussianRationalFiniteSum.sum_succ body B x).eqTrans (qadd_congr (.eqRefl _) row1)
-  have div2 := multiple (Γ := Δ) (succ (succ B)) (num 2) (M*num 3+num 1) Common.one_le_two
-    (by dsimp only [B,q]; ipra_ring)
-  have row2 := TwoResidueCharacterRows.zero_of_factor q (num 2) o c K p a b tp tn den (succ B) pos
-    (le_of_eq_add (d := num 0) (by ipra_ring)) ho
-    (multiple q (num 2) (num 3) Common.one_le_two (by dsimp only [q]; ipra_ring)) div2
-  have take2 := (GaussianRationalFiniteSum.sum_succ body (succ B) x).eqTrans
-    ((qadd_congr take1 row2).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
-  have div3 := multiple (Γ := Δ) (succ (succ (succ B))) (num 3) (M*num 2+num 1) (Common.one_le_succ two)
-    (by dsimp only [B,q]; ipra_ring)
-  have row3 := TwoResidueCharacterRows.zero_of_factor q (num 3) o c K p a b tp tn den (succ (succ B)) pos
-    (le_of_eq_add (d := num 1) (by ipra_ring)) ho
-    (multiple q (num 3) (num 2) (Common.one_le_succ two) (by dsimp only [q]; ipra_ring)) div3
-  have take3 := (GaussianRationalFiniteSum.sum_succ body (succ (succ B)) x).eqTrans
-    ((qadd_congr take2 row3).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
-  have div4 := multiple (Γ := Δ) (succ (succ (succ (succ B)))) (num 2) (M*num 3+num 2) Common.one_le_two
-    (by dsimp only [B,q]; ipra_ring)
-  have row4 := TwoResidueCharacterRows.zero_of_factor q (num 2) o c K p a b tp tn den (succ (succ (succ B))) pos
-    (le_of_eq_add (d := num 0) (by ipra_ring)) ho
-    (multiple q (num 2) (num 3) Common.one_le_two (by dsimp only [q]; ipra_ring)) div4
-  have take4 := (GaussianRationalFiniteSum.sum_succ body (succ (succ (succ B))) x).eqTrans
-    ((qadd_congr take3 row4).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
-  have row5 := TwoResidueCharacterRows.second q (num 5) o c K p a b tp tn den M (succ (succ (succ (succ B)))) pos
-    (le_refl _) hd height (by dsimp only [B]; ipra_ring)
-  have take5 := (GaussianRationalFiniteSum.sum_succ body (succ (succ (succ (succ B)))) x).eqTrans (qadd_congr take4 row5)
-  have div6 := multiple (Γ := Δ) (succ (succ (succ (succ (succ (succ B)))))) (num 2) (M*num 3+num 3) Common.one_le_two
-    (by dsimp only [B,q]; ipra_ring)
-  have row6 := TwoResidueCharacterRows.zero_of_factor q (num 2) o c K p a b tp tn den (succ (succ (succ (succ (succ B))))) pos
-    (le_of_eq_add (d := num 0) (by ipra_ring)) ho
-    (multiple q (num 2) (num 3) Common.one_le_two (by dsimp only [q]; ipra_ring)) div6
-  have take6 := (GaussianRationalFiniteSum.sum_succ body (succ (succ (succ (succ (succ B))))) x).eqTrans
-    ((qadd_congr take5 row6).eqTrans (qadd_zero_right _ (qadd_canonical _ _)))
-  exact (sum_index_congr body (m := succ M*q) (l := (succ (succ (succ (succ (succ (succ B))))))) (by dsimp only [B,q]; ipra_ring) (.eqRefl x)).eqTrans take6
+  have hpos : Δ ⊢[PRAAx] le one (num 6) := by ipra_pos
+  have h2 : Δ ⊢[PRAAx] le two (num 2 : PTm k) := by ipra_le!
+  have h3 : Δ ⊢[PRAAx] le two (num 3 : PTm k) := by ipra_le!
+  have hq2 : Δ ⊢[PRAAx] num 6 ≐ num 2*num 3 := by ipra_ring
+  have hq3 : Δ ⊢[PRAAx] num 6 ≐ num 3*num 2 := by ipra_ring
+  have take1 := (GaussianRationalFiniteSum.sum_succ body (M*num 6) (prefixData (num 6) o c K p a b tp tn den)).eqTrans
+    (qadd_congr (.eqRefl _) (TwoResidueCharacterRows.identity (num 6) o c K p a b tp tn den M (M*num 6)
+      (by ipra_le!) ho hd height (by ipra_ring)))
+  have take2 := zero_step (num 6) (num 2) o c K p a b tp tn den (succ (M*num 6)) _ _ (M*num 3+num 1) (num 3)
+    hpos h2 ho hq2 (by ipra_ring) take1
+  have take3 := zero_step (num 6) (num 3) o c K p a b tp tn den (succ (succ (M*num 6))) _ _ (M*num 2+num 1)
+    (num 2) hpos h3 ho hq3 (by ipra_ring) take2
+  have take4 := zero_step (num 6) (num 2) o c K p a b tp tn den (succ (succ (succ (M*num 6)))) _ _
+    (M*num 3+num 2) (num 3) hpos h2 ho hq2 (by ipra_ring) take3
+  have take5 := (GaussianRationalFiniteSum.sum_succ body (succ (succ (succ (succ (M*num 6))))) _).eqTrans
+    (qadd_congr take4 (TwoResidueCharacterRows.second (num 6) (num 5) o c K p a b tp tn den M
+      (succ (succ (succ (succ (M*num 6))))) hpos (by ipra_le!) hd height (by ipra_ring)))
+  have take6 := zero_step (num 6) (num 2) o c K p a b tp tn den (succ (succ (succ (succ (succ (M*num 6)))))) _ _
+    (M*num 3+num 3) (num 3) hpos h2 ho hq2 (by ipra_ring) take5
+  exact (sum_index_congr body (m := succ M*num 6) (l := succ (succ (succ (succ (succ (succ (M*num 6)))))))
+    (by ipra_ring) (.eqRefl _)).eqTrans take6
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallCharacterPeriods

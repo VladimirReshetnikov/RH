@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCofinalPlaces
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiPower
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! All infinite places of the original field contribute to the
 final level's logarithmic average. -/
@@ -22,7 +24,7 @@ open CenteredGeometricPrimeModelGuard (totient_positive)
 open FiniteLargestFiber (count_le_size)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleRanks (fieldExponent placePeriod placePeriodExponent)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
+open PrimeRemainderCofinalNearScale (atNear)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces field_fit fixedPlaces radix_room totalPlaceCount width)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 
@@ -30,8 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem tower_positive (e s : PTm n) :
     Γ ⊢[PRAAx] le one (coefficient e*pw two s) :=
-  Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ two)
-    (pw_one_le (Common.one_le_succ two) e)) (pw_one_le Common.one_le_two s)
+  by ipra_pos using [coefficient, l0]
 
 /-- The tower degree divides the given conductor power when the
 exponent covers both of its prime power factors. -/
@@ -87,9 +88,7 @@ theorem marked_count_le_binary_order (D W q s : PTm n)
   have count : Γ ⊢[PRAAx] le (shellCount D H) (pw H D) :=
     count_le_size boxClass (pw H D) (pairT D H) (shellRadius D H)
   have hR : Γ ⊢[PRAAx] le H (radix H e) :=
-    le_congr (one_mul H) (.eqRefl _)
-      (mul_le_mul_right H (Common.one_le_mul two (l0 e) Common.one_le_two
-        (pw_one_le (Common.one_le_succ two) e)))
+    by ipra_le! with [(by ipra_pos using [l0] : Γ ⊢[PRAAx] le one (l0 e))] using [radix, H]
   exact le_trans (le_congr (place_list_length D H q e s).eqSymm (.eqRefl _) count)
     (le_trans (pw_le_pw D hR) fits)
 
@@ -106,15 +105,14 @@ theorem cofinal_count_bounds (s : Inputs) (x t : PTm 1)
     Δ ⊢[PRAAx] le one f ⋏ le u f := by
   intro u f
   let e := placePeriodExponent (fieldExponent x)
-  have earlier : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have fit := field_fit s x t earlier
+  ipra_rcases field_fit s x t (le_trans (le_add_right _ _) large) as ⟨f1, f2, f3, f4⟩
   have marked : Δ ⊢[PRAAx] le u (pw two (fieldExponent x)) :=
     marked_count_le_binary_order (width t) (atNear s x t).geometry.scale s.leftModulus (fieldExponent x)
-      fit.andE₂.andE₁ fit.andE₁ fit.andE₂.andE₂.andE₁ fit.andE₂.andE₂.andE₂ (radix_room s x t large)
+      f2 f1 f3 f4 (radix_room s x t large)
   have hT := tower_positive (Γ := Δ) e (fieldExponent x)
   have binary : Δ ⊢[PRAAx] le (pw two (fieldExponent x)) (totalPlaceCount x) :=
-    le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_mul _ _
-      (Common.one_le_succ two) (pw_one_le (Common.one_le_succ two) e)))
+    by ipra_le! with [(by ipra_pos using [coefficient, l0] : Δ ⊢[PRAAx] le one (coefficient e))]
+      using [totalPlaceCount, e]
   have fLe := tower_le_full_count s.leftModulus x hq six
   exact .andI (le_trans hT fLe) (le_trans marked (le_trans binary fLe))
 

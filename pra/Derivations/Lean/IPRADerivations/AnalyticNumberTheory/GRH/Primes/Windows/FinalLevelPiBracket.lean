@@ -6,6 +6,8 @@ import IPRADerivations.Algebra.FTABounds
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! A one-sided rational approximation to twice π for the powered
 final-level target, read from the original arctangent quadrature. -/
@@ -82,19 +84,14 @@ def denominator (p : PTm n) : PTm n := piDen p*unit p
 
 private theorem pi_num_bounds (p : PTm n) :
     Γ ⊢[PRAAx] le (two*piDen p) (piNum p) ⋏ le (piNum p) (num 4*piDen p) := by
-  have lo := grid_lower (Γ := Γ) (meshIndex p) (clearing p) (le_refl _)
-  have hi := BaselRiemann.Q_le (Γ := Γ) (M₀ := meshIndex p) (L := clearing p) (le_refl _)
-  let Qp := BaselQuadrature.Q (succ (meshIndex p)) (clearing p)
-  have scale : Γ ⊢[PRAAx] two*(two*Qp) ≐ num 4*Qp := by ipra_ring
-  exact .andI (le_congr (.eqRefl _) scale (mul_le_mul_left two lo))
-    (mul_le_mul_left (num 4) hi)
+  have lo : Γ ⊢[PRAAx] le (piDen p) (two*BaselQuadrature.Q (meshAt p) (clearing p)) :=
+    grid_lower (Γ := Γ) (meshIndex p) (clearing p) (le_refl _)
+  exact .andI (by ipra_le! with [lo] using [piNum])
+    (mul_le_mul_left (num 4) (BaselRiemann.Q_le (Γ := Γ) (M₀ := meshIndex p) (L := clearing p) (le_refl _)))
 
 private theorem correction (p : PTm n) :
-    Γ ⊢[PRAAx] two*piNum p*unit p ≐ num 4*piDen p+numerator p := by
-  have lo := mul_le_mul_left two (mul_le_mul_right (unit p) (pi_num_bounds (Γ := Γ) p).andE₁)
-  have h := mul_le_mul_left (num 4*piDen p) (unit_positive (Γ := Γ) p)
-  exact eq_add_of_le (le_trans (le_congr (by ipra_ring) (.eqRefl _) h)
-    (le_congr (by ipra_ring) (by ipra_ring) lo))
+    Γ ⊢[PRAAx] two*piNum p*unit p ≐ num 4*piDen p+numerator p :=
+  eq_add_of_le (by ipra_le! with [(pi_num_bounds (Γ := Γ) p).andE₁, unit_positive (Γ := Γ) p])
 
 /-- For precision at least one, the computed lower approximation to
 twice π is between two and eight. -/
@@ -103,13 +100,11 @@ theorem size_bounds (p : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
       le (numerator p) (num 8*denominator p) := by
   have den := GammaEulerMesh.factorial_positive (Γ := Γ) (clearing p)
   have uTwo : Γ ⊢[PRAAx] le two (unit p) := le_congr (pw_one two) (.eqRefl _) (unit_mono one p hp)
-  have e := natEq (correction (Γ := Γ) p)
-  have sz := pi_num_bounds (Γ := Γ) p
-  refine .andI (Common.one_le_mul _ _ den (unit_positive p)) (.andI ?_ ?_)
-  · change Γ ⊢[PRAAx] le (two*(piDen p*unit p)) (numerator p)
-    ipra_le 2 * 𝔞 (unit p) * sl sz.andE₁ + 2 * 𝔞 (piDen p) * sl uTwo with e
-  · change Γ ⊢[PRAAx] le (numerator p) (num 8*(piDen p*unit p))
-    ipra_le 2 * 𝔞 (unit p) * sl sz.andE₂ + 4 * 𝔞 (piDen p) with -e
+  have e := correction (Γ := Γ) p
+  ipra_rcases pi_num_bounds (Γ := Γ) p as ⟨sz1, sz2⟩
+  exact .andI (by ipra_pos [den, unit_positive p] using [denominator, piDen])
+    (.andI (by ipra_le! with [sz1, uTwo, e] using [denominator])
+      (by ipra_le! with [sz2, e] using [denominator]))
 
 /-- The actual twice-π grid at every later precision is between
 `numerator p / denominator p` and that fraction plus `8 / 2^p`. -/
@@ -120,20 +115,16 @@ theorem later_grid_bounds (p q : PTm n) (hpq : Γ ⊢[PRAAx] le p q) :
   let V := unit q
   have hu := unit_positive (Γ := Γ) p
   have hv := unit_positive (Γ := Γ) q
-  have cmp : Γ ⊢[PRAAx] le ((U+V)*U) (two*(U*V)) := by
-    ipra_le 𝔞 U * sl (unit_mono p q hpq)
+  have cmp : Γ ⊢[PRAAx] le ((U+V)*U) (two*(U*V)) := by ipra_le! with [unit_mono p q hpq] using [U, V]
   have dist := distance_radius_mono (observation p) (observation q) (U+V) (U*V) two U
-    (Common.one_le_mul U V hu hv) hu cmp (grid_coherence p q)
+    (by ipra_pos [hu, hv] using [U, V]) hu cmp (grid_coherence p q)
   have dp := GammaEulerMesh.factorial_positive (Γ := Γ) (clearing p)
   have dq := GammaEulerMesh.factorial_positive (Γ := Γ) (clearing q)
-  have gap := GaussianGammaHalfSqrtBrackets.fraction_gap (piNum p) (piDen p) (piNum q) (piDen q)
-    two U dp dq hu dist
-  have e := natEq (correction (Γ := Γ) p)
-  refine .andI ?_ ?_
-  · change Γ ⊢[PRAAx] le (numerator p*piDen q) ((piDen p*U)*(two*piNum q))
-    ipra_le 2 * sl gap.andE₁ with -𝔞 (piDen q) * e
-  · change Γ ⊢[PRAAx] le ((piDen p*U)*(two*piNum q)) (numerator p*piDen q+num 8*piDen p*piDen q)
-    ipra_le 2 * sl gap.andE₂ with 𝔞 (piDen q) * e
+  ipra_rcases GaussianGammaHalfSqrtBrackets.fraction_gap (piNum p) (piDen p) (piNum q) (piDen q)
+    two U dp dq hu dist as ⟨g1, g2⟩
+  have e := correction (Γ := Γ) p
+  exact .andI (by ipra_le! with [g1, e] using [U, denominator])
+    (by ipra_le! with [g2, e] using [U, denominator])
 
 private theorem power_growth (a e k : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     (pay : Γ ⊢[PRAAx] le (two*(k*e)) a) :
@@ -153,12 +144,9 @@ private theorem power_growth (a e k : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     exact FTABounds.aB_at body (var 0) (Syn.shift a) (Syn.shift e))).eqTrans (sum_const_param k e)
   have bound : Γ ⊢[PRAAx] le (pw (a+e) k*monus a (k*e)) (pw a k*a) :=
     le_congr (congrMul prod (congrMonus (.eqRefl a) sum)) (.eqRefl _) (FTABounds.prod_bound body k a e)
-  have ke : Γ ⊢[PRAAx] le (k*e) a := le_trans (le_of_eq_add (d := k*e) (by ipra_ring)) pay
-  have reserve : Γ ⊢[PRAAx] le a (two*monus a (k*e)) := by
-    ipra_le sl pay with 2 * natEq (eq_add_of_le ke)
-  have mono := mul_le_mul_left (pw (a+e) k) reserve
-  have scaled : Γ ⊢[PRAAx] le (pw (a+e) k*a) ((two*pw a k)*a) :=
-    le_trans mono (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left two bound))
+  have ke : Γ ⊢[PRAAx] le (k*e) a := by ipra_le! with [pay]
+  have reserve : Γ ⊢[PRAAx] le a (two*monus a (k*e)) := by ipra_le! with [pay, eq_add_of_le ke]
+  have scaled : Γ ⊢[PRAAx] le (pw (a+e) k*a) ((two*pw a k)*a) := by ipra_le! with [reserve, bound]
   exact mul_le_cancel_at (Common.pos_of_one_le ha)
     (le_congr (mul_comm _ _) (mul_comm _ _) scaled)
 
@@ -166,7 +154,7 @@ private theorem power_growth (a e k : PTm n) (ha : Γ ⊢[PRAAx] le one a)
 def precision (k : PTm n) : PTm n := num 3+succ (blog k)
 
 theorem precision_positive (k : PTm n) : Γ ⊢[PRAAx] le one (precision k) :=
-  le_trans (Common.one_le_succ (blog k)) (le_add_left _ _)
+  by ipra_pos using [precision]
 
 /-- At this computed precision the lower approximation incurs at
 most a factor two even after raising the denominator to `k`. -/
@@ -177,22 +165,16 @@ theorem later_power_bounds (k q : PTm n) (hq : Γ ⊢[PRAAx] le (precision k) q)
     Γ ⊢[PRAAx] le (pw X k) (pw Y k) ⋏ le (pw Y k) (two*pw X k) := by
   intro p X Y
   let E := num 8*piDen p*piDen q
-  have size := size_bounds p (precision_positive (Γ := Γ) k)
-  have pPositive : Γ ⊢[PRAAx] le one (numerator p) :=
-    le_trans (Common.one_le_mul two (denominator p) Common.one_le_two size.andE₁) size.andE₂.andE₁
-  have hX : Γ ⊢[PRAAx] le one X :=
-    Common.one_le_mul _ _ pPositive (GammaEulerMesh.factorial_positive (clearing q))
-  have grid := later_grid_bounds p q hq
+  ipra_rcases size_bounds p (precision_positive (Γ := Γ) k) as ⟨s1, s2, _⟩
+  have hX : Γ ⊢[PRAAx] le one X := by
+    ipra_pos [GammaEulerMesh.factorial_positive (clearing q),
+      (by ipra_le! with [s1, s2] : Γ ⊢[PRAAx] le one (numerator p))] using [X]
+  ipra_rcases later_grid_bounds p q hq as ⟨g1, g2⟩
   have read : Γ ⊢[PRAAx] num 8*pw two (succ (blog k)) ≐ unit p :=
     (congrMul (pw_numeral 2 3).eqSymm (.eqRefl _)).eqTrans (pw_add _ _ _).eqSymm
   have paid : Γ ⊢[PRAAx] le (num 8*k) (unit p) :=
     le_congr (.eqRefl _) read (mul_le_mul_left (num 8) (le_of_lt (lt_blog_all k)))
-  have sizeLo := size.andE₂.andE₁
-  change Γ ⊢[PRAAx] le (two*(piDen p*unit p)) (numerator p) at sizeLo
-  have err : Γ ⊢[PRAAx] le (two*(k*E)) X := by
-    dsimp only [E, X]
-    ipra_le 2 * 𝔞 (piDen p) * 𝔞 (piDen q) * sl paid + 𝔞 (piDen q) * sl sizeLo
-  exact .andI (pw_le_pw k grid.andE₁)
-    (le_trans (pw_le_pw k grid.andE₂) (power_growth X E k hX err))
+  have err : Γ ⊢[PRAAx] le (two*(k*E)) X := by ipra_le! with [paid, s2] using [E, X, denominator]
+  exact .andI (pw_le_pw k g1) (le_trans (pw_le_pw k g2) (power_growth X E k hX err))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelPiBracket

@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterGrowingWeightName
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterStridedName
 import IPRADerivations.Analysis.Names.Rates.GaussianNamedDiagonalRate
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! # Agreement of the original and strided raw names on their overlap -/
 
@@ -37,27 +39,24 @@ theorem same_precision (s q ordinal a b tpos tneg den R stride : PTm n)
   let r := s+R
   let U := RawCharacterGrowingWeightName.stage s q R
   let V := RawCharacterStridedName.stage s q R stride
-  have hU : Γ ⊢[PRAAx] le r U :=
-    add_le_add_left s (le_add_right R _)
+  dsimp only [RawCharacterCauchyName.source] at h
+  ipra_rcases h as ⟨h1, h2, h3, h4, h5, h6⟩
   have hV : Γ ⊢[PRAAx] le r (stride*V) :=
-    le_trans (add_le_add_left s (le_add_right R _))
-      (le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hs))
+    by ipra_le! using [r, V, RawCharacterStridedName.stage, RawCharacterStridedName.reserve]
   have hStart : Γ ⊢[PRAAx] le R (q*dyadic r) :=
-    le_trans (RawCharacterCofinalTail.cutoff_cofinal q R h.andE₁)
+    le_trans (RawCharacterCofinalTail.cutoff_cofinal q R h1)
       (mul_le_mul_left q (dyadic_monotone (le_add_left R s)))
   have to_base (t : PTm n) (ht : Γ ⊢[PRAAx] le r t) :
       Γ ⊢[PRAAx] distanceBounded (cofinalWeightSample t q ordinal a b tpos tneg den)
         (cofinalWeightSample r q ordinal a b tpos tneg den) (cofinalWeightCost q R) (unit r) :=
     distance_congr (old_sample_index q ordinal a b tpos tneg den (eq_add_of_le ht).eqSymm)
       (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (growing_weight_cauchy r (monus t r) q ordinal a b tpos tneg den R
-        h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁
-        h.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂ hStart)
+      (growing_weight_cauchy r (monus t r) q ordinal a b tpos tneg den R h1 h2 h3 h4 h5 h6 hStart)
   exact distance_congr
     (RawCharacterGrowingWeightName.sample_at s q ordinal a b tpos tneg den R).eqSymm
     (RawCharacterStridedName.sample_at s q ordinal a b tpos tneg den R stride).eqSymm (by ipra_ring) (.eqRefl _)
     (distance_radius_mono_den (unit_positive s) (GaussianExponentialReference.unit_monotone (le_add_right s R))
-      (distance_triangle_same _ _ _ _ _ _ (unit_positive r) (to_base U hU)
+      (distance_triangle_same _ _ _ _ _ _ (unit_positive r) (to_base U (add_le_add_left s (le_add_right R _)))
         (distance_symmetric _ _ _ _ (unit_positive r) (to_base (stride*V) hV))))
 
 /-- The two raw names agree at independent precisions wherever the
@@ -72,12 +71,7 @@ theorem cross_agreement (q ordinal a b tpos tneg den R stride : PTm n)
   let g := RawCharacterStridedName.nameF
   let x := RawCharacterGrowingWeightName.data q ordinal a b tpos tneg den R
   let y := RawCharacterStridedName.data q ordinal a b tpos tneg den R stride
-  have ht : Γ ⊢[PRAAx] le b ((two*stride)*a) :=
-    le_trans h.andE₂.andE₂.andE₂.andE₁ (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (two*a) hs))
   have hf := RawCharacterGrowingWeightName.name_pointCN q ordinal a b tpos tneg den R h
-  have hg := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R stride
-    (.andI h.andE₁ (.andI h.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₁ (.andI ht
-      (.andI h.andE₂.andE₂.andE₂.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₂.andE₂.andE₂ hs))))))
   have hd : Γ ⊢[PRAAx] diagonalRate f g x y (two*cofinalWeightCost q R) := by
     ipra_enter with [h' := h] using [RawCharacterCauchyName.subst_source]
     let sh (v : PTm n) := Syn.shift v
@@ -86,6 +80,10 @@ theorem cross_agreement (q ordinal a b tpos tneg den R stride : PTm n)
       PTm.subst_mul,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
       same_precision (var 0) (sh q) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R)
         (sh stride) h' (Order.shift_one_le hs)
+  dsimp only [RawCharacterCauchyName.source] at h
+  ipra_rcases h as ⟨h1, h2, h3, h4, h5, h6⟩
+  have hg := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R stride
+    (.andI h1 (.andI h2 (.andI h3 (.andI (by ipra_le! with [h4, hs]) (.andI h5 (.andI h6 hs))))))
   exact cross_of_diagonal_rate f g x y (two*cofinalWeightCost q R) hf hg hd
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterStridedAgreement

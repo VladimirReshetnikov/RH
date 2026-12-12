@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrincipalCan
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedNonrealReportCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedUniformReportCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.RetainedPrincipalSquareMargin
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! At the two original report scales the whole vertical line and a
 common two-sided horizontal collar pass the retained logarithmic test.
@@ -22,7 +24,6 @@ open GeneratedVertexNormSamples (values)
 open GeneratedCharacterSquareDecision (principalSquare square_cases witness)
 open RetainedEulerCenterReadback (lipschitz)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianCoefficientNameBounds (unit)
 open QuadraticRightBoxGrid (centeredVertex)
@@ -67,22 +68,18 @@ theorem selected_minimum (q J L S i j E : PTm n)
     (Γ ⊢[PRAAx] minimumAt q J (resolutionT q L (J+num 8)) S (J+num 8) i j) := by
   intro o s k z Δ produce
   let B := two*E
-  have hB := positive_product _ _ Common.one_le_two hE
-  have hs := (binary_length_correct (Γ := Γ) (num 8*B)).andE₁
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos using [B]
+  have hlip : Γ ⊢[PRAAx] le one (lipschitz q J) := by ipra_pos using [lipschitz]
+  have hs : Γ ⊢[PRAAx] le (num 8*B) (unit s) := (binary_length_correct (Γ := Γ) (num 8*B)).andE₁
   have hk := (counted_budget_at_radius q J L B budget).andE₁
-  have pay : Γ ⊢[PRAAx] le (num 6*E) (lipschitz q J*unit s) :=
-    le_trans (le_of_eq_add (d := num 10*E) (by dsimp only [B]; ipra_ring))
-      (le_trans hs (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit s) (le_add_right one _))))
+  have pay : Γ ⊢[PRAAx] le (num 6*E) (lipschitz q J*unit s) := by ipra_le! with [hs, hlip] using [B, s]
   apply minimum_of_selected_floor q J L S i j s B hB hs budget
   refine .impI ?_
   have live : Δ ⊢[PRAAx] lt o (count q) :=
     Foundations.FiniteHausdorff.index_lt Prf.hyp0 (RationalArgmin.selected_spec slotScore _ _)
-  have floor := produce live hk.wk pay.wk
-  have h4 : Δ ⊢[PRAAx] le one (num 4*E) := positive_product _ _ (Common.one_le_succ (num 3)) hE.wk
-  have want : Δ ⊢[PRAAx] le (one*(num 4*E)) (lipschitz q J*(two*B)) :=
-    le_congr (by dsimp only [B]; ipra_ring) (.eqRefl _) (mul_le_mul_right (two*B) (le_add_right one _))
   exact PrincipalRawPoleSample.lower_weaken (entry (values q J k z) (succ o)) one (two*B)
-    (lipschitz q J) (num 4*E) (positive_product _ _ Common.one_le_two hB.wk) h4 want floor
+    (lipschitz q J) (num 4*E) (by ipra_pos [hB.wk]) (by ipra_pos [hE.wk])
+    (by ipra_le! with [hlip.wk] using [B]) (produce live hk.wk pay.wk)
 
 private theorem real_axis (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hS : Γ ⊢[PRAAx] le one S) (hl : Γ ⊢[PRAAx] le S (num 32*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S)) :
@@ -102,9 +99,8 @@ private theorem real_axis (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let z := centeredVertex J one zero one zero
   let w := centeredVertex J S H i j
   let Δ := lt zero (count q) :: Γ
-  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 3)) hq) (le_add_right one _)
-  have h4 := positive_product _ _ (Common.one_le_succ (num 3)) hA
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos using [A, realDenominator, lipschitz]
+  have h4 : Γ ⊢[PRAAx] le one (num 4*A) := by ipra_pos
   have e : Γ ⊢[PRAAx] R ≐ num 4*A := by dsimp only [R,A,realDenominator,retainedRate]; ipra_ring
   have circle := RetainedReportCollarGeometry.within_axis_of_strip S H i j R horiz ord
   have near : Γ ⊢[PRAAx] RetainedAxisGridDistance.withinAxis S H i j (num 4*A) :=
@@ -118,11 +114,10 @@ private theorem real_axis (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have center := RetainedRealAxisCenter.center_lower q o J t (Common.pos_of_one_le hq.wk) live square.wk (maximum_right _ _)
   have scaled : Δ ⊢[PRAAx] lower (ap2 RetainedTaylorEvaluationName.nameF t (RetainedRealAxisCenter.centerData q o J))
     (lipschitz q J) A :=
-    PrincipalRawPoleSample.lower_weaken _ _ _ _ _ hA.wk (positive_product _ _ (Common.one_le_succ (num 7)) hq.wk)
-      (le_of_eq_add (d := zero) (by dsimp only [A,realDenominator]; ipra_ring)) center
+    PrincipalRawPoleSample.lower_weaken _ _ _ _ _ hA.wk (by ipra_pos [hq.wk])
+      (by ipra_le! using [A, realDenominator]) center
   have aSource := vertex_source q o J one zero one zero hq.wk live (le_refl _)
-    (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 31)))
-    (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 3))) (zero_le _) (zero_le _)
+    (by ipra_le!) (by ipra_le!) (zero_le _) (zero_le _)
   have bSource := vertex_source q o J S H i j hq.wk live hS.wk hl.wk hr.wk hj.wk (le_refl _)
   exact stored_collar q o J z w A s t k aSource bSource hA.wk (maximum_left _ _) hk pay
     (RetainedAxisGridDistance.distance_to_axis J S H i j (num 4*A) hS.wk h4.wk near.wk) scaled
@@ -144,8 +139,7 @@ private theorem real_off_axis (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q
   let c := RetainedPrincipalSquareMargin.clock true q o J (two*H) S H j R
   let t := maximum s c
   have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ _
-  have hR : Γ ⊢[PRAAx] le one R := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 15)) hq) (le_add_right one _)
+  have hR : Γ ⊢[PRAAx] le one R := by ipra_pos using [R, retainedRate, lipschitz]
   apply selected_minimum q J L S i j E hE (PrincipalCanonicalCostBound.retained_precision q y N hq)
   intro live hk pay
   have margin := RetainedPrincipalSquareMargin.center_lower_with true t q o J (two*H) S H j R hq.wk live square.wk hS.wk
@@ -175,20 +169,14 @@ theorem minimum_with (direct : Bool) (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] l
   have nonreal : Γ ⊢[PRAAx] le (D*x) S := le_trans (mul_le_mul_right x
     (le_trans (maximum_right (num 4*E) D) (maximum_right _ _))) horiz
   have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ _
-  have four := le_congr (Common.mul_one_right (num 4)) (.eqRefl _) (mul_le_mul_left (num 4) hE)
-  have chart := RetainedUniformReportCollar.chart_of_quarter_width S i (le_trans (mul_le_mul_right x four) band)
-  refine (square_cases q o).orE ?_ ?_
-  · let Δ := principalSquare q o :: Γ
-    refine (lt_or_le (Γ := Δ) (R*ht) S).orE ?_ ?_
-    · exact real_axis q y N S i j hq.wk.wk hS.wk.wk chart.andE₁.wk.wk chart.andE₂.wk.wk hj.wk.wk
-        (Prf.hyp0 (Γ := Γ) (φ := principalSquare q o)).wk axis.wk.wk (le_of_lt Prf.hyp0)
-    · exact real_off_axis q y N S i j hq.wk.wk hS.wk.wk chart.andE₁.wk.wk chart.andE₂.wk.wk hj.wk.wk
-        (Prf.hyp0 (Γ := Γ) (φ := principalSquare q o)).wk band.wk.wk Prf.hyp0
-  · let r := witness q o
-    let Δ := (lt r q ⋏ lt one (GeneratedCharacterSquare.squareSourceDigit q o r)) :: Γ
-    have chr : Δ ⊢[PRAAx] lt r q ⋏ lt one (GeneratedCharacterSquare.squareSourceDigit q o r) := Prf.hyp0
-    exact RetainedNonrealReportCollar.minimum_with direct q J L S i j r hq.wk hS.wk chart.andE₁.wk chart.andE₂.wk hj.wk
-      nonreal.wk (RetainedNonrealReportCollar.precision_for direct q y N hq.wk) (.impI chr.wk)
+  ipra_rcases RetainedUniformReportCollar.chart_of_quarter_width S i
+    (by ipra_le! with [hE, band] using [E, x]) as ⟨c1, c2⟩
+  ipra_rcases square_cases q o as hsq | hchr with *
+  · ipra_rcases lt_or_le (R*ht) S as hlt | hle with *
+    · exact real_axis q y N S i j hq hS c1 c2 hj hsq axis (le_of_lt hlt)
+    · exact real_off_axis q y N S i j hq hS c1 c2 hj hsq band hle
+  · exact RetainedNonrealReportCollar.minimum_with direct q J L S i j (witness q o) hq hS c1 c2 hj
+      nonreal (RetainedNonrealReportCollar.precision_for direct q y N hq) (.impI hchr.wk)
 
 theorem minimum (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) :
     let J := reportJT q y
