@@ -6447,11 +6447,15 @@ The first target is the closed judgment `Prf PRAAx [] RiemannIPRA.RH` at modulus
 **The reduction is checked. The two scalar inequalities remain open.**
 
 The [comparison with the OpenAI proof](RH-PRIME-BANDS.md) describes
-an alternative starting at the finite root cut. The [Gaussian window](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianReport.lean)
-now uses the height of the report. A bounded change in the smoothing
-parameter separates distinct rational pairs while keeping a common
-cutoff for the pointwise tail bound. The error and phase estimates,
-the simultaneous prime excess and the tensor comparison remain open.
+an alternative starting at the finite root cut. On a finite list
+containing a crossed point the [selected peak](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakReport.lean)
+retains the required rate throughout one window. A
+[common choice of radii](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakSplit.lean)
+gives a rate gap or control of the relative Gaussian phase for
+every entry. For fixed schedule and list size these bounds are
+independent of the grid spacing. The finite explicit formula,
+the common oscillation, the simultaneous prime excess and the
+tensor comparison remain open.
 
 Start with [`OrdinaryInvolutionBounded.rh_of_scalar11`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean).
 Write `N = t + 100`. For each of `y = N` and `y = 2N`, the theorem takes a term `M` and
