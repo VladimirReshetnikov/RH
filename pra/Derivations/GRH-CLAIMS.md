@@ -6248,10 +6248,20 @@ determinant argument.
   for the normalized phase needs only primality and `2s ≤ p−1`.
   The [diagonal calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalTests.lean)
   computes every scalar conjugation and recovers all the sample
-  tests. The [trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalLevel.lean)
-  still needs the actual trace rule on the original group elements,
-  a common table with value one at zero and total zero, and the
-  projection conditions. For the
+  tests. For the [trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalLevel.lean),
+  subtracting the total of the approximate roots at residue one
+  gives a [table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhase.lean)
+  with value one at zero and total zero. The
+  [normalized matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselMatrix.lean)
+  keep the off-diagonal entries and divide the prescribed trace
+  equally among the diagonal entries. Their [mean energy](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCharacter.lean)
+  is at most two at a prime with `2s ≤ p−1` and positive dimension.
+  The [diagonal error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReadback.lean)
+  against the supported root divided by `d` is at most `1/(d W)`
+  at the computed precision for `W ≥ 1`. For `G` coefficients
+  bounded by `K`, each [linear combination entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReplacement.lean)
+  changes by at most `GK/(dW)` given the original diagonal.
+  For the
   [span of two-sided translates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameIdeal.lean)
   we derive the orthogonal projection, its invariance and its trace.
   The [resulting level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
@@ -6276,9 +6286,13 @@ determinant argument.
   [density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDensity.lean)
   controls the [sum of squared degrees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenSum.lean)
   computed from [unit counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDenominator.lean).
-  Realize the types and prove the [identity coefficient formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
-  for the chosen seeds. Verify the numerical thresholds and
-  split and rescale the reduction.
+  The [one-prime theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselLevel.lean)
+  combines this with the trace calculation. Prove the
+  [identity coefficient formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
+  for the chosen seeds and verify the numerical thresholds.
+  Split and rescale the actual reduction and identify its
+  projected columns. Account for the diagonal errors in the
+  Gram calculation with the selected off-diagonal entries.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6361,14 +6375,18 @@ determinant argument.
   [Polarization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPolar.lean)
   gives the slope of the first difference, and
   [averaging over cycles](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussCycle.lean)
-  also applies to nonunit slopes. For the
-  [local test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussLocal.lean),
-  bound the scalar cycles and the [products at pairs of residues](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussFit.lean).
-  Find `r` [coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProjection.lean)
-  separating the stationary words with `r+2f+7 ≤ d`.
-  Apply this to the actual equations and give
-  the [global comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDensityTarget.lean)
-  of the weighted count with the finite series.
+  also applies to nonunit slopes. The [scalar cycles](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussBalance.lean)
+  and [products at pairs of residues](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussWeights.lean)
+  now have bounds for the same sampled root table. The
+  [conductor estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussDensity.lean)
+  requires a rank bound at each selected frequency and a
+  [global comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDensityTarget.lean)
+  of the weighted count with the resulting finite series.
+  Each [simultaneous hit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussSilent.lean)
+  contributes at least `W−1` signed units in a selected channel.
+  For the actual equations, prove the global comparison and
+  encode the stationary words injectively in `q^r` slots with
+  `r+2f+7 ≤ d`, for example by [coordinate projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProjection.lean).
   Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
@@ -6458,8 +6476,20 @@ determinant argument.
   Increasing the cutoff from `K ≥ 2` to `K+L` changes the
   [sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiTail.lean)
   by at most `36·3^8·d/(cK)` at Gaussian scale `c/d` with
-  the required precision. Prove nonvanishing at the normalizing
-  point and identify the theta function at the required scale.
+  the required precision. For twist at least five the
+  [computed coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCoefficient.lean)
+  is at least two. At the origin the [two signs agree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOrigin.lean).
+  Write `B = 3^T` for the [time bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOriginSchedule.lean)
+  with `T = 1 + ⌊c/(4d)⌋`. At sufficient precision the
+  [first pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOriginFloor.lean)
+  has norm at least `42/(32B)` and the
+  [pair at index k+1](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOriginTailRows.lean)
+  has norm at most `9/(16B·8^k)`. The
+  [finite geometric estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianGeometricSumBounds.lean)
+  bounds the suffix by `9/(14B)`. The [full normalizer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizer.lean)
+  therefore has norm at least `42/(64B)` for each nonempty
+  window at the scheduled precision. Its reciprocal cancels
+  exactly. Identify the normalized theta function at this scale.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -6539,8 +6569,18 @@ determinant argument.
   composes the individual factor maps. When the global
   correction factors act as the identity,
   [the Gram action alone](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeUntwisted.lean)
-  suffices with the same local charges. Supply the actual
-  [chains and bases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChain.lean).
+  suffices with the same local charges. The
+  [unit trace packet](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOne.lean)
+  realizes this action on the recovered field. Given the
+  [height and sign bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLift.lean),
+  both multiplier observations follow from the generator data.
+  The [paired test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedPair.lean)
+  charges one common column shift with multiplicity `2rP`.
+  The [choice of basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedChoice.lean)
+  uses this test at marked primes. Give the shift and prove
+  integrality and the fee bound there. Supply the actual
+  [chains or bases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChain.lean)
+  at the remaining exceptional primes.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
