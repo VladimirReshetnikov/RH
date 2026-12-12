@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicFactor
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHornerGeometricBound
+import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormEntries
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1Algebra
 
 /-! A finite integer computed from the stored cofactors bounds their
@@ -13,6 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumCyclotomicCofac
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open CyclotomicExactDivides (divisorMonic subst_divisorMonic)
 open GaussianCoefficientL1 (coefficientNorm)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
@@ -62,6 +64,13 @@ ipra_subst uniformCap [subst_ap2]
 
 theorem cap_positive (P : PTm n) : Γ ⊢[PRAAx] le one (uniformCap P) := Common.one_le_succ _
 
+/-- Each original entry is bounded by the integer cap computed from
+the entire stored coefficient list. -/
+theorem coefficient_bound (C i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length C)) :
+    Γ ⊢[PRAAx] bounded (entry C i) (coefficientCap C) one :=
+  GaussianCoefficientNormEntries.bounded_coefficient_entry C i (coefficientCap C) one (le_refl _)
+    (rational_cap (coefficientNorm C)) hi
+
 /-- A polynomial's stored coefficient list alone computes a uniform
 upper bound for its Horner values at all generator observations. -/
 theorem evaluation_bound (C p P a : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
@@ -93,6 +102,7 @@ theorem proper_factor (p P a j t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   TerminalVacuumCyclotomicFactor.proper_factor p P a j t (uniformCap P) hP unitAct hj hp hexact
     (cap_positive P) (cofactor_bound p P a j hP (lt_of_lt_of_le (le_refl (succ j)) (le_of_lt hj)))
 
+#print axioms coefficient_bound
 #print axioms evaluation_bound
 #print axioms cofactor_bound
 #print axioms proper_factor

@@ -47,7 +47,8 @@ ipra_subst data
 ipra_subst term [subst_coefficient,TerminalVacuumCyclotomicPowers.subst_observed]
 ipra_subst observed [GaussianRationalFiniteSum.subst_sum,subst_data]
 
-private theorem coefficient_at (C N i : PTm n) :
+/-- Read the original coefficient used in a power-basis term. -/
+theorem coefficient_at (C N i : PTm n) :
     Γ ⊢[PRAAx] inst2 coeffBody i (pairT C N) ≐ coefficient C N i := by
   simp only [coeffBody,inst2,subst_coefficient,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
