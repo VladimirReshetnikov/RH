@@ -2923,6 +2923,10 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitInputs
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitReorder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAdmissible
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitIndicator
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitTally
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularOrigin
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitContract
@@ -2935,6 +2939,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitCounting
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLevel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitTallyLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitOrigin
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovIntertwine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovCoordinates
