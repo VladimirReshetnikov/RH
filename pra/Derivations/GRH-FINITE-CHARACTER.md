@@ -1218,6 +1218,83 @@ program must prove the tests, positivity of its log scale and the
 corrected height checks under the corresponding cofinal guard.
 The two guarded derivations are still open.
 
+### Comparing with the rational phase
+
+Write $Y_g=\operatorname{tr}U_g$, $a_g=K P_{0,g}$ and
+$\langle a,Y\rangle=K\sum_g w_g Y_g$. For a group of size $G$
+the [reference table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRationalRead.lean) has entries
+
+$$
+R_g=\begin{cases}
+0 & \text{off the prescribed support},\\
+1 & \text{on the support with chain phase zero},\\
+-1/(p-1) & \text{on the rest of the support}.
+\end{cases}
+$$
+
+The [rank and mass bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRationalPrice.lean)
+give $32d\operatorname{Re}\langle a,R\rangle\le64d$.
+Thus [prime_rational](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeRational.lean)
+requires just
+
+$$
+\operatorname{Re}\langle a,Y-R\rangle\le1.
+$$
+
+This bounds $\operatorname{tr}B$ by $96d$ directly. No entries of
+a corrected matrix need to be chosen.
+
+Let $M$ average a table over conjugations by the $p-1$ nonzero
+scalar dilations. Centrality gives
+[invariance of the pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselScalarMean.lean),
+$\langle a,MY\rangle=\langle a,Y\rangle$. For a supported table given on the support by a function $Z$ of the
+chain phase, suppose $Z(0)=1$ and $\sum_{t\bmod p}Z(t)=0$.
+At a nonzero phase the dilations run over all nonzero residues
+once, so the sum there is $-1$. The average is exactly the reference table $R$.
+This proves [equality of the complex pairings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselScalarCycle.lean)
+even for a cycle with no multiplicative law.
+
+### A squared error budget
+
+For $\Delta=MY-R$ it suffices that
+$\sum_g|\Delta_g|^2\le1/2$. Indeed the
+[coefficient estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselSquareCost.lean)
+gives $\|a\|^2\le2$. The [pairing inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTraceSquare.lean)
+then gives
+
+$$
+4\operatorname{Re}\langle a,\Delta\rangle
+\le\|a\|^2+\|2\Delta\|^2\le4.
+$$
+
+The sum permits uneven errors. A
+[uniform bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselUniformSquare.lean)
+$|\Delta_g|\le B_0/W$ also suffices if $W\ge1$ and
+$2G B_0^2\le W^2$.
+
+For a test before averaging, let $W=\lfloor\sqrt{8G}\rfloor+1$
+and use the original rounded samples $z_g$ at `precision p W`,
+extended by zero off the support. The [trace identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRemainderTrace.lean)
+is $dY_g=\operatorname{tr}H_g-\overline{\operatorname{tr}\mathcal E_g}$.
+The alternative test is
+
+$$
+\left|\operatorname{tr}H_g-\overline{\operatorname{tr}\mathcal E_g}
+-d z_g\right|\le d/W\quad\text{for every }g.
+$$
+
+[Dividing by $d$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTraceDivision.lean)
+costs $1/W$ in the error budget. The
+[cycle correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselSquareNative.lean)
+costs at most another $1/W$. Apply the pairing inequality directly
+to the difference between $Y$ and the corrected cycle. Its squared
+norm is at most $4G/W^2\le1/2$, and the cycle has the same pairing
+as $R$. [prime_square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeSquare.lean)
+accepts either test. This relaxes the earlier
+[pointwise tolerance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeComparison.lean)
+$d/(4G+1)$ while keeping the class and moment hypotheses and the
+two-level bound $256d$.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -1228,13 +1305,15 @@ The two guarded derivations are still open.
   [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
-* Choose the off-diagonal entries and relate the normalized
-  matrices to the actual projected columns. At each prime, supply
+* For the normalized matrix route, choose the off-diagonal entries
+  and relate the matrices to the projected columns. At each prime, supply
   the unitary representation and frame, the allowed blocks and the
   selected addresses with a left inverse. For the trace route,
   construct the class permutations and local isometries, prove the
-  slice law and the full moment bound, bound the trace difference
-  and identify the removed Gram tables. The weighted diagonal
-  criterion above remains an alternative.
+  slice law and the full moment bound, and identify the removed
+  Gram tables. Prove the one-sided trace comparison, for example
+  by bounding the total squared error on scalar means or testing
+  the original traces. The weighted diagonal criterion above
+  remains an alternative.
 
 The unprojected Gram and second-moment bounds also remain open.
