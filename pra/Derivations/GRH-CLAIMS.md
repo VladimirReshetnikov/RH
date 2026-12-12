@@ -5981,7 +5981,7 @@ Once the two estimates are supplied, the checked derivation gives
 the closed RH sentence. A direct proof of the inequalities would
 suffice without the determinant construction below.
 
-The current determinant route is
+The general determinant route is
 [`OrdinaryInvolutionBounded.rh_of_local`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalEndpoint.lean).
 **Both witnesses remain open.** At each cutoff a `LocalWitness`
 supplies a program and an iPRA derivation of `IndexProgram.residualTests`
@@ -5990,6 +5990,14 @@ This guard provides both sources and room for the prime choice.
 All four tasks use the same data at a given cutoff. The first
 determines the rank used by the other three. The rate choices
 in the fourth determine the precision and bounds in the second.
+
+A second checked route,
+[`OrdinaryInvolutionBounded.rh_of_pair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPairEndpoint.lean),
+uses the same guard. It fixes the two global correction factors to one.
+This simplifies the observations when the two allowances are
+nonnegative. It also permits a direct test on the two source
+tables at selected primes. Either route suffices. We still need
+to construct the data for both cutoffs on a route that works.
 
 1. **Build the finite matrices and bound their moments.** Choose a
    positive logarithm scale. Construct the actions at the two level
@@ -6012,8 +6020,13 @@ in the fourth determine the precision and bounds in the second.
    gives the required lower bound on each computed weight.
    Choose the projection generators and prove the
    [identity coefficient formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
-   for this table to obtain the rank bound. Verify the
-   two level sizes and the trace rule for the actual actions.
+   for this table to obtain the rank bound. For the
+   [normalized matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselLevel.lean)
+   this identity and two size bounds give the test at one prime
+   under the basic primality and dimension assumptions. The
+   trace rule holds for any off-diagonal entries. Verify the
+   sizes at both primes, realize the actual columns and bound
+   the Gram errors for these same matrices.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6029,15 +6042,20 @@ in the fourth determine the precision and bounds in the second.
    and local cancellation estimates. For the [local bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussComplete.lean)
    the [translation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussTranslations.lean)
    and [polarization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPolar.lean)
-   are computed. Identify the independent equations,
-   prove the [scalar table estimates and radical bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussLocal.lean)
-   for the actual forms, and prove the global comparison.
+   are computed. The [sampled local estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussComputed.lean)
+   now includes the scalar table and all cycle errors. Identify
+   the independent equations, prove the [rank bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussMasked.lean)
+   at the selected frequencies and compare the actual shell count
+   with the [resulting series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussDensity.lean).
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
    traces. Construct the rational filling matrix and bound the
-   original and conjugate rows, including the two multipliers, at
+   original and conjugate rows at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
+   The general route also needs two multiplier estimates. On
+   the paired route [unit packets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLift.lean)
+   supply them under the sign and height conditions in step 4.
    The [quadratic coefficient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
    reads one stored table. The [translated coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
    use [signed integral rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumIntegralCoordinateRows.lean).
@@ -6058,10 +6076,15 @@ in the fourth determine the precision and bounds in the second.
    The [finite Jacobi sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierJacobiWindow.lean)
    agree exactly at the computed period address. Their
    [tail bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiTail.lean)
-   is uniform in the coordinates. Supply the Gaussian scale,
-   prove a nonzero lower bound at the normalizing point and
-   identify the normalized theta function and its conjugates
-   at those addresses.
+   is uniform in the coordinates. The [Gaussian scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCoefficientRate.lean)
+   approximates `π√d/2`. At the origin the
+   [leading pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOriginFloor.lean)
+   has a positive lower bound and [each later pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiOriginTailRows.lean)
+   has a geometric upper bound. The [complete finite normalizer](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizer.lean)
+   has a positive lower bound and an exact reciprocal at the
+   computed precision.
+   Identify the normalized theta function and its conjugates at
+   the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -6084,8 +6107,12 @@ in the fourth determine the precision and bounds in the second.
    the coefficient integrality and correction sign test.
    A sufficient construction is a [chain of lattices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChain.lean)
    with integral transitions and the required endpoint scaling.
-   Construct the bases and transition matrices for the actual field.
-4. **Bound the trace width.** Of the
+   The [paired alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalPair.lean)
+   allows a [common shift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedInput.lean)
+   for the two original column tables at marked primes and
+   general bases elsewhere. Supply the actual local matrices
+   and prove the required divisibility and index bounds.
+4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
    pays for the selected column, including the projection cost.
@@ -6094,8 +6121,11 @@ in the fourth determine the precision and bounds in the second.
    The [index allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexAssigned.lean)
    fits its budget under the guard. This leaves the inequality
    `g.traces.columns ≤ g.full.dimension` for the same program.
-   The actual gamma and volume samples must still meet the
-   computed bounds in step 2.
+   For the general route the actual gamma and volume samples
+   must meet the computed bounds in step 2. For unit packets,
+   the [remaining conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneRate.lean)
+   require that both heights are at least one and the two remaining
+   archimedean allowances are nonnegative after finite fees.
 
 Given both witnesses the checked endpoint yields
 `Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above,
