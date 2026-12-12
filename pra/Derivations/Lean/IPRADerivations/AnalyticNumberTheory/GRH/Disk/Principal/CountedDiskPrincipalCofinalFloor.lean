@@ -22,8 +22,7 @@ open CountedDiskRetainedTaylorChart (chartPoint)
 open CountedDiskPrincipalMeshBudget (meshExponent)
 open CountedDiskPrincipalMeshComparator (precision floorDenominator)
 open CountedDiskPrincipalRawReport (nodeFloor)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono_one)
 open GaussianRationalMetric (bounded)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalReciprocal (bound_congr)
@@ -35,15 +34,12 @@ open PrincipalTaylorPrescribedAgreement (workingPrecision)
 open PrincipalTaylorOuterRows (samplingClock)
 open PrincipalRawPoleSample (lower_weaken)
 open PrincipalEulerHeadFloor (denominatorLinear)
-open PrincipalEulerCofinalReference (denominator_positive)
 open PrincipalEulerCofinalTransfer (scale original_floor)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (termCountFor)
 open RawCharacterCommonTaylorRow (meshPrecisionAtRadius observationClockAtRadius)
-open RawCharacterRealWeightAgreement (comparisonBit)
 open RawCharacterPrunedSampling (inputPrecision shortCutoff)
 open RawCharacterDyadicRate (gap)
-open RetainedLocalEvaluatorAgreement (centeredQuery)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,12 +49,7 @@ def rate (q J L : PTm n) : PTm n := unit (exponent (meshExponent q J L))
 
 private theorem anchor_height (J H : PTm n) (h : Γ ⊢[PRAAx] le H (J+num 8)) :
     Γ ⊢[PRAAx] le (H+num 4) (anchor J) := by
-  let x := J+num 12
-  have hx : Γ ⊢[PRAAx] le one x := le_trans (Common.one_le_succ _) (le_add_left (num 12) J)
-  have hh : Γ ⊢[PRAAx] le (H+num 4) x := by dsimp [x]; ipra_le sl h
-  have sq := le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hx)
-  have scaled := mul_le_mul_right (x*x) (Common.one_le_succ (Γ := Γ) (num 1023))
-  exact le_trans hh (le_trans sq (le_congr (one_mul _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm scaled))
+  ipra_le! with [h, QuarticTaylorBudgets.anchor_eq_square J]
 
 theorem rate_paid (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (scale (rate q J L)) (unit (meshExponent q J L)) := by
@@ -66,18 +57,13 @@ theorem rate_paid (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let k := exponent E
   let r := unit k
   let m := majorantBits q J
-  let g := binaryLength (num 128*L)
   have h18 := (majorant_caps q J hq).andE₁
-  have mE : Γ ⊢[PRAAx] le m E := by
-    change Γ ⊢[PRAAx] le m (m*(num 13+num 11*(g+num 5)))
-    ipra_le 67*sl (zero_le m)+11*sl (zero_le (m*g))
-  have h10 : Γ ⊢[PRAAx] le (num 10) E := le_trans (le_of_eq_add (d := num 8) (by ipra_ring)) (le_trans h18 mE)
+  have h10 : Γ ⊢[PRAAx] le (num 10) E := by ipra_le! with [h18] using [E, m, meshExponent]
   have dbl : Γ ⊢[PRAAx] le (two*k) (monus E (num 10)) := Division.mul_quo_le (.eqRefl two)
-  have add : Γ ⊢[PRAAx] le (num 10+(k+k)) E := le_congr (by ipra_ring) (eq_add_of_le h10).eqSymm (add_le_add_left (num 10) dbl)
-  have r2 : Γ ⊢[PRAAx] le r (r*r) := le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right r (unit_positive k))
+  have add : Γ ⊢[PRAAx] le (num 10+(k+k)) E := by ipra_le! with [dbl, eq_add_of_le h10]
+  have rPos : Γ ⊢[PRAAx] le one r := by ipra_pos
   have cap : Γ ⊢[PRAAx] le (scale r) (num 1024*(r*r)) := by
-    unfold scale denominatorLinear GaussianDyadicPrefixBounds.capLinear
-    ipra_le 256*sl r2+256*sl (zero_le (r*r))
+    ipra_le! with [rPos] using [scale, denominatorLinear, GaussianDyadicPrefixBounds.capLinear]
   have eq : Γ ⊢[PRAAx] num 1024*(r*r) ≐ unit (num 10+(k+k)) :=
     (congrMul (pw_numeral 2 10).eqSymm (pw_add two k k).eqSymm).eqTrans (pw_add two (num 10) (k+k)).eqSymm
   exact le_trans (le_congr (.eqRefl _) eq cap) (unit_monotone add)
@@ -103,33 +89,30 @@ theorem node_floor_of_gap (q J L S H j u R : PTm n) (hq : Γ ⊢[PRAAx] le one q
   let B := binaryLength q+two*τ
   let P := inputPrecision s N
   let K := samplingClock q J k B P b
-  have read := chart_readback J S H j u hS hH hj hu
-  have hb : Γ ⊢[PRAAx] le one b := read.andE₁
-  have zEq : Γ ⊢[PRAAx] z ≐ centeredQuery J a b tp tn b := read.andE₂.andE₂.eqSymm
+  ipra_rcases chart_readback J S H j u hS hH hj hu as ⟨hb, _, zEq'⟩
+  have zEq := zEq'.eqSymm
   have height := anchor_height J H hH
-  have h3 : Γ ⊢[PRAAx] le (H+num 3) A := le_trans (le_of_eq_add (d := one) (by ipra_ring)) height
   have hT := bounded_radius_mono_one height (chart_phase_bound J S H j u hS hH hj hu)
   have hZ := bound_congr zEq (.eqRefl _) (.eqRefl _) (chart_query_anchor J S H j u hS hH hj hu)
   have hC := bound_congr (qadd_congr (.eqRefl _) zEq) (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono_one h3 (pole_multiplier_bound J S H j u hS hj hu))
+    (bounded_radius_mono_one (show Γ ⊢[PRAAx] le (H+num 3) A by ipra_le! with [height])
+      (pole_multiplier_bound J S H j u hS hj hu))
   have hs := bounded_radius_mono_one height (coordinate_bound J S H j u hS hH hj hu)
-  have es : Γ ⊢[PRAAx] le E s := le_trans (le_succ_self E) (le_trans (le_add_right _ _) (le_add_right _ _))
-  have len := PrincipalEulerCofinalBudget.cutoff_length q J L k s hq es
-  have span : Γ ⊢[PRAAx] le A N := le_trans (by ipra_le 9*sl (zero_le A)) len
+  have len := PrincipalEulerCofinalBudget.cutoff_length q J L k s hq
+    (by ipra_le! using [s, E, workingPrecision, precision])
   let m := meshPrecisionAtRadius P B A
   let o := observationClockAtRadius P B A (termCountFor q J k)
   have po : Γ ⊢[PRAAx] le P o := le_trans (le_add_right _ _) (le_add_right m _)
-  have ob : Γ ⊢[PRAAx] le o (o*b) := le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left o hb)
-  have pk : Γ ⊢[PRAAx] le P K := le_trans po (le_trans ob (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
-  have costs := PrincipalEulerCofinalBudget.payments q J L k (scale R) hq paid
-  have raw := original_floor q J τ K P a b tp tn R A A A A hq hb hr hg hT hZ hC hs span len pk costs.andE₁ costs.andE₂
-  let g := R*denominatorLinear R
-  have pos := positive_product _ _ hr (denominator_positive R)
-  have den : Γ ⊢[PRAAx] le (num 4*g) (floorDenominator q J L) := le_trans
-    (by change Γ ⊢[PRAAx] le (num 4*g) (num 8*g); ipra_le 4*sl (zero_le g))
-    (le_trans paid (unit_monotone (le_succ_self E)))
-  exact lower_weaken _ one _ _ _ (unit_positive _) (positive_product _ _ (Common.one_le_succ _) pos)
-    (le_congr (one_mul _).eqSymm (one_mul _).eqSymm den) raw
+  have clockTerm : Γ ⊢[PRAAx] le (o*b) K := le_trans (le_succ_self _) (le_add_right _ _)
+  have pk : Γ ⊢[PRAAx] le P K := by ipra_le! with [po, mul_le_mul_left o hb, clockTerm]
+  ipra_rcases PrincipalEulerCofinalBudget.payments q J L k (scale R) hq paid as ⟨c1, c2⟩
+  have raw := original_floor q J τ K P a b tp tn R A A A A hq hb hr hg hT hZ hC hs
+    (show Γ ⊢[PRAAx] le A N by ipra_le! with [len] using [A, N, τ]) len pk c1 c2
+  have den : Γ ⊢[PRAAx] le (num 4*(R*denominatorLinear R)) (floorDenominator q J L) := by
+    ipra_le! with [paid, unit_monotone (le_succ_self E)] using [E, scale, floorDenominator]
+  refine lower_weaken _ one _ _ _ (by ipra_pos) ?_ ?_ raw
+  · ipra_pos using [denominatorLinear, GaussianDyadicPrefixBounds.capLinear]
+  · ipra_le! with [den]
 
 theorem strip (q J L S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
@@ -138,8 +121,9 @@ theorem strip (q J L S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     let R := rate q J L
     (Γ ⊢[PRAAx] le (succ R*rawDen z) (R*realNumerator (anchor J) z)) → (Γ ⊢[PRAAx] nodeFloor q J L S H j u) := by
   intro z R hm
-  have hr : Γ ⊢[PRAAx] le one R := unit_positive _
-  have hab := mul_le_cancel_at (Common.pos_of_one_le hr) (le_trans (mul_le_mul_right (rawDen z) (le_succ_self R)) hm)
+  have hr : Γ ⊢[PRAAx] le one R := by ipra_pos
+  have hab := mul_le_cancel_at (Common.pos_of_one_le hr)
+    (show Γ ⊢[PRAAx] le (R*rawDen z) (R*realNumerator (anchor J) z) by ipra_le! with [hm])
   exact node_floor_of_gap q J L S H j u R hq hS hH hj hu hr (rate_paid q J L hq) (.andI hab hm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalCofinalFloor

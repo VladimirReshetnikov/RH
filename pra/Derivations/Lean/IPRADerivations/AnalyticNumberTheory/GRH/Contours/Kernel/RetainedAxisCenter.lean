@@ -14,18 +14,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open GeneratedExponentTables (count)
-open GeneratedCharacterSquare (squareSourceDigit)
 open GeneratedCharacterSquareDecision (witness square_cases)
-open GeneratedRealCharacterDigits (squarePrincipal)
 open RetainedTaylorEvaluationName (nameF)
 open RetainedRealAxisCenter (centerData)
 open RetainedEulerCenterReadback (lipschitz squareCap)
 open RetainedTaylorDegreeBudget (magnitude outerNumerator)
 open QuarticTaylorCoefficientProgram (anchor)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower)
 open PrincipalRawPoleSample (lower_weaken)
 
@@ -39,26 +36,17 @@ def centerClock (q o J : PTm n) : PTm n :=
   RetainedRealAxisCenter.centerClock q+RetainedNonrealAxisCenter.centerClock q o J J
 
 private theorem le_mul_by_positive {a b : PTm n} (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] le a (a*b) :=
-  le_congr (Common.mul_one_right a) (.eqRefl _) (mul_le_mul_left a hb)
+    Γ ⊢[PRAAx] le a (a*b) := by ipra_le! with [hb]
 
 private theorem le_positive_mul {a b : PTm n} (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] le a (b*a) :=
-  le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a hb)
+    Γ ⊢[PRAAx] le a (b*a) := by ipra_le! with [hb]
 
 private theorem modulus_le_lipschitz (q J : PTm n) :
     Γ ⊢[PRAAx] le q (lipschitz q J) := by
   let R := outerNumerator J
-  let M := magnitude q J
-  let T := M*R*R
-  have p0 : Γ ⊢[PRAAx] le one (pw two (num 11)) := pw_one_le (Common.one_le_succ _) _
-  have p1 : Γ ⊢[PRAAx] le one (pw (succ (anchor J)) two) := pw_one_le (Common.one_le_succ _) _
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
-  have hM : Γ ⊢[PRAAx] le q M :=
-    le_trans (le_succ_self q) (le_trans (le_positive_mul p0) (le_mul_by_positive p1))
-  have hT : Γ ⊢[PRAAx] le q T :=
-    le_trans hM (le_trans (le_mul_by_positive hR) (le_mul_by_positive hR))
-  exact le_trans hT (le_trans (le_add_left T (T*R)) (le_add_left (T*R+T) one))
+  have pos : Γ ⊢[PRAAx] le one (pw two (num 11)*pw (succ (anchor J)) two*(R*R)) := by ipra_pos
+  have hM := le_trans (le_succ_self q) (le_positive_mul pos)
+  ipra_le! with [hM] using [R, lipschitz, RetainedTaylorValueLipschitz.cap, magnitude]
 
 /-- The common denominator has enough room for the real-character branch's
 explicit cutoff margin. -/
@@ -67,26 +55,18 @@ theorem denominator_ge (q J : PTm n) :
   let L := lipschitz q J
   let C := num 12*L
   let M := squareCap q J*two
-  have hL : Γ ⊢[PRAAx] le one L := le_add_right _ _
-  have hC : Γ ⊢[PRAAx] le one C := positive_product _ _ (Common.one_le_succ (num 11)) hL
-  have hM : Γ ⊢[PRAAx] le one M := positive_product _ _
-    (le_trans (Common.one_le_succ one) (le_add_right _ _)) (Common.one_le_succ one)
-  have cL : Γ ⊢[PRAAx] le L C := le_positive_mul (Common.one_le_succ (num 11))
-  have hSquare : Γ ⊢[PRAAx] le (q*L) (pw C two) :=
-    le_congr (.eqRefl _) ((pw_succ C one).eqTrans (congrMul (pw_one _) (.eqRefl _))).eqSymm
-      (Common.mul_le_mul (le_trans (modulus_le_lipschitz q J) cL) cL)
-  have hPow : Γ ⊢[PRAAx] le (q*L) (pw C (num 4)) :=
-    le_trans hSquare (pw_le_pw_exp hC (le_of_eq_add (d := two) (by ipra_ring)))
-  have h128 : Γ ⊢[PRAAx] le (num 4 : PTm n) (num 128) :=
-    le_of_eq_add (d := num 124) (by ipra_ring)
+  have hC : Γ ⊢[PRAAx] le one C := by ipra_pos using [C, L, lipschitz]
+  have hM : Γ ⊢[PRAAx] le one M := by ipra_pos using [M, squareCap]
+  have hSquare : Γ ⊢[PRAAx] le (q*L) (pw C two) := by
+    ipra_le! with [mul_le_mul_right L (modulus_le_lipschitz q J), Common.pw_two C] using [C, L]
+  have hPow := le_trans hSquare (pw_le_pw_exp hC (show Γ ⊢[PRAAx] le two (num 4) by ipra_le!))
   have h4 : Γ ⊢[PRAAx] le (num 4*q*L) (NonrealEulerCenterPayment.requiredDenominator C M) :=
-    le_trans (le_trans (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 4) hPow))
-      (mul_le_mul_right _ h128))
+    le_trans (show Γ ⊢[PRAAx] le (num 4*q*L) (num 128*pw C (num 4)) by ipra_le! with [hPow])
       (le_mul_by_positive hM)
   exact le_trans h4 (le_trans (le_succ_self _) (NonrealEulerCenterPayment.cube_scale_pays C M))
 
 theorem denominator_positive (q J : PTm n) :
-    Γ ⊢[PRAAx] le one (centerDenominator q J) := pw_one_le (Common.one_le_succ _) _
+    Γ ⊢[PRAAx] le one (centerDenominator q J) := by ipra_pos using [centerDenominator]
 
 /-- Every live retained character has a uniform explicit lower bound on
 the original Taylor value at one, with no branch premise. -/
@@ -97,22 +77,15 @@ theorem center_lower (q o J s : PTm n)
   let E := centerDenominator q J
   let B := num 8*q
   let L := lipschitz q J
-  let z := ap2 nameF s (centerData q o J)
   let r := witness q o
   have hE := denominator_positive (Γ := Γ) q J
-  have hB : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (Common.one_le_succ (num 7)) (Common.one_le_of_pos hq)
-  have h₁ := le_trans (le_add_right (RetainedRealAxisCenter.centerClock q) _) hs
-  have h₂ := le_trans (le_add_left (RetainedNonrealAxisCenter.centerClock q o J J) _) hs
-  refine .orE (square_cases q o) ?_ ?_
-  · have hfit : (squarePrincipal q o::Γ) ⊢[PRAAx] le (L*B) (two*E) :=
-      le_congr (by dsimp only [B,L]; ipra_ring) (.eqRefl _)
-        (mul_le_mul_left two (denominator_ge q J))
-    exact lower_weaken z L E two B hE.wk hB.wk hfit
-      (RetainedRealAxisCenter.center_lower q o J s hq.wk ho.wk Prf.hyp0 h₁.wk)
-  · let Δ := (lt r q ⋏ lt one (squareSourceDigit q o r))::Γ
-    have h : Δ ⊢[PRAAx] lt r q ⋏ lt one (squareSourceDigit q o r) := Prf.hyp0
-    exact RetainedNonrealAxisCenter.center_lower q o r J J s hq.wk ho.wk h.andE₁ h.andE₂ h₂.wk
+  have hden := denominator_ge (Γ := Γ) q J
+  ipra_rcases square_cases q o as hprin | ⟨h1, h2⟩ with [hq, ho, hs, hE, hden]
+  · exact lower_weaken _ L E two B hE (by ipra_pos using [B])
+      (by ipra_le! with [hden] using [L, B])
+      (RetainedRealAxisCenter.center_lower q o J s hq ho hprin (by ipra_le! with [hs] using [centerClock]))
+  · exact RetainedNonrealAxisCenter.center_lower q o r J J s hq ho h1 h2
+      (by ipra_le! with [hs] using [centerClock])
 
 def apartClock (q o J : PTm n) : PTm n :=
   centerClock q o J+binaryLength (centerDenominator q J)
@@ -127,8 +100,9 @@ theorem center_apart (q o J : PTm n)
   let E := centerDenominator q J
   have ht : Γ ⊢[PRAAx] le (centerClock q o J) t := le_trans (le_add_right _ _) (le_add_right _ _)
   have den : Γ ⊢[PRAAx] le E (unit h) :=
-    le_trans (binary_length_correct E).andE₁ (unit_monotone (le_add_left _ _))
-  exact lower_weaken _ one (unit h) (lipschitz q J) E (unit_positive _) (denominator_positive q J)
-    (Common.mul_le_mul (le_add_right one _) den) (center_lower q o J t hq ho ht)
+    le_trans (binary_length_correct E).andE₁ (unit_monotone (by ipra_le! using [h, apartClock, E]))
+  exact lower_weaken _ one (unit h) (lipschitz q J) E (by ipra_pos) (denominator_positive q J)
+    (by ipra_le! with [den, show Γ ⊢[PRAAx] le one (lipschitz q J) by ipra_pos using [lipschitz]])
+    (center_lower q o J t hq ho ht)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedAxisCenter

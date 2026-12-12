@@ -17,13 +17,13 @@ open ComplexPhase (logSample sample)
 open ComplexQuarticVariation (weight)
 open CorrectedCharacterScheduledTail (body_at tableData subst_tableData)
 open CorrectedCharacterWeightedTail (body)
-open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
 open GaussianRationalFiberRightInverse (multiply_negative_right)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_canonical sum_multiply)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub subst_qnegative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
@@ -63,9 +63,7 @@ private theorem unit_row_forward (q K p N S D B tpos tneg den : PTm n)
   let Z := qnegative (radiusPoint one D)
   let L := logSample p N
   let R := dirichletRow q K p tpos tneg den N
-  have hA : Γ ⊢[PRAAx] le one A :=
-    positive_product _ _ (positive_product _ _ hD hD) (pw_one_le hN two)
-  have denPos := positive_product _ _ hA (unit_positive p)
+  have denPos : Γ ⊢[PRAAx] le one (A*unit p) := by ipra_pos
   have unitBound : Γ ⊢[PRAAx] bounded U one one :=
     bounded_radius_mono_one (Common.eqb_le_one _ _) (radius_bounded _ _ (le_refl one))
   have cap : Γ ⊢[PRAAx] bounded c (num 3) one :=
@@ -106,30 +104,20 @@ theorem real_prefix_forward (q K p S D B tpos tneg den r : PTm n)
   let F := differenceBody body body
   let H := multiplyBody derivativeBody
   let V := cutoffDerivative q p K p tpos tneg den X
-  have hp := unit_positive (Γ := Γ) p
-  have hG : Γ ⊢[PRAAx] le one G := positive_product _ _ (positive_product _ _ hD hD) hp
+  have hG : Γ ⊢[PRAAx] le one G := by ipra_pos
   have rows : Γ ⊢[PRAAx] liveRows F H X C G (pairT x y) (pairT c z) := by
-    refine .allI (.impI ?_)
-    simp only [x,y,z,c,C,G,U,X,T,Syn.shift,subst_tableData,subst_unitTable,PrincipalRightEulerCutoff.subst_data,
-      subst_pairT,subst_qnegative,subst_radiusPoint,subst_unit,PTm.subst_num,PTm.subst_add,PTm.subst_mul,
-      one,two,PTm.subst_succ,PTm.subst_zero]
+    ipra_enter [hi] with [hx := hB, hK' := hK, hbd := hBD, hs := hS, hd := hD, hdn := hden, hq' := hq]
+      using [x, y, z, c, C, G, U, X, T, subst_tableData, subst_unitTable,
+        PrincipalRightEulerCutoff.subst_data, subst_pairT, subst_qnegative, subst_radiusPoint,
+        subst_unit, subst_weightFloor, PTm.subst_num, PTm.subst_add, PTm.subst_mul,
+        one, two, PTm.subst_succ, PTm.subst_zero]
     let s (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let n' := succ i
     let T' := s S*s D
     let Δ := lt i (succ (s r)) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (succ (s r)) := Prf.hyp0
-    have hx : Δ ⊢[PRAAx] le (succ (s r)) (unit (s B)) := by
-      simpa only [s,Δ,Syn.shift,PTm.subst_succ,subst_unit] using (Order.shift_le hB).wk
-    have hK' : Δ ⊢[PRAAx] le (weightFloor (s p) (s S) (s D)) (s K) := by
-      simpa only [s,Δ,Syn.shift,subst_weightFloor] using (Order.shift_le hK).wk
-    have hbd := (Order.shift_le hBD).wk (ψ := lt i (succ (s r)))
-    have hs := (Order.shift_one_le hS).wk (ψ := lt i (succ (s r)))
-    have hd := (Order.shift_one_le hD).wk (ψ := lt i (succ (s r)))
-    have hdn := (Order.shift_one_le hden).wk (ψ := lt i (succ (s r)))
-    have hq' := Common.pos_of_one_le ((Order.shift_one_le hq).wk (ψ := lt i (succ (s r))))
     have rate := unit_row_forward (s q) (s K) (s p) n' (s S) (s D) (s B) (s tpos) (s tneg) (s den)
-      (Common.one_le_succ _) hs hd hdn (le_trans hi hx) hbd hK'
+      (by ipra_pos) hs hd hdn (le_trans hi hx) hbd hK'
     let x' := tableData (unitTable (s q)) (s q) (s K) (s p) (two*T'+s S) T' (s tpos) (s tneg) (s den)
     let y' := tableData (unitTable (s q)) (s q) (s K) (s p) two one (s tpos) (s tneg) (s den)
     let c' := qnegative (radiusPoint one (s D))
@@ -138,7 +126,7 @@ theorem real_prefix_forward (q K p S D B tpos tneg den r : PTm n)
         Δ ⊢[PRAAx] inst2 body i (tableData (unitTable (s q)) (s q) (s K) (s p) a b (s tpos) (s tneg) (s den)) ≐
           unitDirichletRow (s q) (s K) (s p) n' a b (s tpos) (s tneg) (s den) :=
       (body_at (unitTable (s q)) (s q) (s K) (s p) a b (s tpos) (s tneg) (s den) i).eqTrans
-        (qmul_congr (unit_table_at (s q) n' hq') (.eqRefl _))
+        (qmul_congr (unit_table_at (s q) n' (Common.pos_of_one_le hq')) (.eqRefl _))
     have left := (difference_body_at body body i x' y').eqTrans
       (qsub_congr (read (two*T'+s S) T') (read two one))
     have right := (multiply_body_at (Γ := Δ) derivativeBody c' i z').eqTrans
@@ -150,12 +138,10 @@ theorem real_prefix_forward (q K p S D B tpos tneg den r : PTm n)
     have pay := mul_le_mul_left (num 3) (add_le_add_left ((s B*s B)*unit (s p))
       (mul_le_mul_left (num 29) (mul_le_mul_left (s D*s D) square)))
     have de : Δ ⊢[PRAAx] A*unit (s p) ≐ D' :=
-      (congrMul (congrMul (.eqRefl _) (Common.pw_two n')) (.eqRefl _)).eqTrans
-        (by dsimp only [D']; ipra_ring)
-    have hG' : Δ ⊢[PRAAx] le one D' :=
-      positive_product _ _ (positive_product _ _ (positive_product _ _ hd hd) (unit_positive _))
-        (positive_product _ _ (Common.one_le_succ _) (Common.one_le_succ _))
-    exact distance_radius_mono_same hG' pay (distance_congr left.eqSymm right.eqSymm (.eqRefl _) de rate)
+      (congrMul (congrMul (.eqRefl _) (Common.pw_two n')) (.eqRefl _)).eqTrans (by
+        dsimp only [D']
+        ipra_ring)
+    exact distance_radius_mono_same (by ipra_pos) pay (distance_congr left.eqSymm right.eqSymm (.eqRefl _) de rate)
   have dist := distance_congr (finite_sum_difference body body X x y)
     (sum_multiply derivativeBody c X z) (.eqRefl _) (.eqRefl _)
     (prefix_distance F H r C G (pairT x y) (pairT c z) hG rows)
@@ -169,9 +155,7 @@ theorem real_prefix_forward (q K p S D B tpos tneg den r : PTm n)
       ((negative_product _ V).eqSymm.eqTrans (negative_congr ((qmul_commutative _ _).eqTrans (qmul_one_right V vCan)))))
   have scaled := distance_congr (.eqRefl _) cancel (.eqRefl _) (.eqRefl _)
     (distance_mul_left_one hG (radius_bounded D one (le_refl one)) dist)
-  have hDU := positive_product _ _ hD hp
-  have paid := distance_radius_mono _ _ _ _ (two*C) (D*U) hG hDU
-    (le_of_eq_add (d := zero) (by dsimp only [G]; ipra_ring)) scaled
+  have paid := distance_radius_mono _ _ _ _ (two*C) (D*U) hG (by ipra_pos) (by ipra_le! using [G]) scaled
   have err : Γ ⊢[PRAAx] two*C ≐ num 6*(B*B)*unit p+num 174*(D*D)*(X*X) := by
     dsimp only [C,U]
     ipra_ring

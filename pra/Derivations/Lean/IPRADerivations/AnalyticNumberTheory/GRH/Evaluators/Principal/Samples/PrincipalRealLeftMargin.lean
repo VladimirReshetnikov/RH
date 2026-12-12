@@ -15,13 +15,13 @@ open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
 open GaussianRootAlgebra (re_sub im_sub re_add im_add re_mul im_mul)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_one radius_congr radius_multiply radius_represents)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalHorner (qadd qmul qadd_canonical qadd_represents qmul_represents positive_product)
+open GaussianRationalHorner (qadd qmul qadd_canonical qadd_represents qmul_represents)
 open GaussianRationalMetric (qsub qsub_represents)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qadd_commutative)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open PrincipalMeanFreePrefix (regularizingFactor)
 open PrincipalTaylorPoleCorrection (mean boundaryValue)
 open PrincipalTaylorCommonRowError (rawHead)
@@ -70,14 +70,12 @@ theorem of_numerator (J H q K p a b tp tn den C R : PTm n)
   let Y := radiusNumerator (C)
   let U := ComplexLogarithmRemainder.add Z Y
   let r := radiusPoint (C) (b*D)
-  have hp := unit_positive (Γ := Γ) K
-  have hbd := positive_product b D hb hp
+  have hp : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have hbd : Γ ⊢[PRAAx] le one (b*D) := by ipra_pos
   have cut := mul_le_cancel_at (Common.pos_of_one_le hR)
-    (le_trans (le_add_right _ _) area)
+    (show Γ ⊢[PRAAx] le (R*(c*M)) (R*C) by ipra_le! with [area])
   have eqT : Γ ⊢[PRAAx] C ≐ c*M+T := eq_add_of_le cut
-  have margin : Γ ⊢[PRAAx] le (b*D) (R*T) := by
-    have en := natEq eqT
-    ipra_le sl area using linear_combination -(𝔞 R)*en
+  have margin : Γ ⊢[PRAAx] le (b*D) (R*T) := by ipra_le! with [area, eqT]
   have head := PrincipalRealAxisHead.raw_head q K p a b tp tn den H hq hd real
   have factor := real_factor J a b tp tn den hb hd real
   have distrib : Γ ⊢[PRAAx] qmul (qadd P z) W ≐ qadd (qmul P W) (qmul z W) :=
@@ -99,11 +97,8 @@ theorem of_numerator (J H q K p a b tp tn den C R : PTm n)
       dsimp only [c] at en
       linear_combination en - 𝔞 M*eb
     linear_combination ((𝔞 a-𝔞 b)*𝔞 M+𝔞 C+𝔞 T)*val
-  have sq := Common.mul_le_mul margin margin
   exact lower_congr read.eqSymm (.eqRefl _) (.eqRefl _) (lower_from_representation _ U (b*D) one R hbd
-    hR ur (le_congr (by ipra_ring)
-      ((by ipra_ring : Γ ⊢[PRAAx] (R*T)*(R*T) ≐ (R*R)*(T*T)).eqTrans
-        (congrMul (.eqRefl _) norm.eqSymm)) sq))
+    hR ur (by ipra_le! with [Common.mul_le_mul margin margin, norm]))
 
 /-- At any finite positive cutoff with rounding budget 32 H² ≤ 2ᴷ,
 the original corrected Gaussian observation has magnitude at least
@@ -119,7 +114,7 @@ theorem raw_lower (J H K p a b tp tn den : PTm n)
   let M := mass one K a b H
   let V := rootWeight K a b H
   let r := radiusPoint (b*H*V) (b*D)
-  have hp := unit_positive (Γ := Γ) K
+  have hp : Γ ⊢[PRAAx] le one D := by ipra_pos
   have pref := PrincipalRealLeftPrefix.boundary_mass K a b H ha left hH
   have area : Γ ⊢[PRAAx] le (num 32*(c*M)+b*D) (num 32*(b*H*V)) := by
     dsimp only [c,M,D,V]
@@ -132,7 +127,7 @@ theorem raw_lower (J H K p a b tp tn den : PTm n)
     (qmul_congr dens inner).eqTrans ((radius_multiply one one (H*V) D (le_refl one) hp).eqTrans
       ((radius_congr (one_mul _) (one_mul _)).eqTrans ((radius_rescale (H*V) D b hp hb).eqSymm.eqTrans
         (radius_congr (by ipra_ring) (mul_comm D b)))))
-  exact of_numerator J H one K p a b tp tn den _ (num 32) (le_refl one) hb hd (Common.one_le_succ _) real left area edge
+  exact of_numerator J H one K p a b tp tn den _ (num 32) (le_refl one) hb hd (by ipra_pos) real left area edge
 
 /-- Strict left-of-one abscissas admit b≥2. The original raw clock
 already has room for every rounding correction over the full cutoff. -/
@@ -150,26 +145,26 @@ theorem scheduled_lower (J L a b tp tn : PTm n) (ha : Γ ⊢[PRAAx] le one a)
   let P := RawCharacterPrunedSampling.inputPrecision s N
   let T := RawCharacterCommonTaylorRow.observationClockAtRadius P B (anchor J) (QuarticTaylorBudgets.termCountFor one J k)
   let K := PrincipalTaylorOuterRows.samplingClock one J k B P b
-  have b2 : Γ ⊢[PRAAx] le two b := le_trans (Common.succ_le_succ ha) left
-  have hb := le_trans Common.one_le_two b2
-  have npos : Γ ⊢[PRAAx] le one N := positive_product _ _ (le_refl one) (unit_positive _)
+  have b2 : Γ ⊢[PRAAx] le two b := by ipra_le! with [ha, left]
+  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos
+  have npos : Γ ⊢[PRAAx] le one N := by
+    dsimp only [N]
+    ipra_pos using [RawCharacterPrunedSampling.shortCutoff, ComplexQuarticDyadicTail.dyadic]
   have spos : Γ ⊢[PRAAx] le (num 3) s := by
-    let F := GaussianRootSchedule.binaryLength (PrincipalTaylorOuterAgreement.comparisonCost one (anchor J))
-    change Γ ⊢[PRAAx] le (num 3) (succ m+two+F)
-    ipra_le sl (zero_le m)+sl (zero_le F)
+    dsimp only [s, m, PrincipalTaylorPrescribedAgreement.workingPrecision,
+      CountedDiskPrincipalMeshComparator.precision]
+    ipra_le!
   have tp : Γ ⊢[PRAAx] le P T := le_trans (le_add_right _ _) (le_add_right _ _)
-  have bclock : Γ ⊢[PRAAx] le (two*P) (T*b) := le_trans (mul_le_mul_left two tp)
-    (le_congr (mul_comm T two) (.eqRefl _) (mul_le_mul_left T b2))
-  have pre : Γ ⊢[PRAAx] le (num 5+two*x) (two*P) := by
-    change Γ ⊢[PRAAx] le (num 5+two*x) (two*(s+x))
-    ipra_le 2*sl spos+1
   have clockTerm : Γ ⊢[PRAAx] le (T*b) K := le_trans (le_succ_self _) (le_add_right _ _)
-  have n := (GaussianRootSchedule.binary_length_correct (Γ := Γ) N).andE₁
+  have expLe : Γ ⊢[PRAAx] le (num 5+two*x) K := by
+    dsimp only [P, RawCharacterPrunedSampling.inputPrecision] at tp
+    ipra_le! with [spos, tp, mul_le_mul_left T b2, clockTerm]
   have e : Γ ⊢[PRAAx] num 32*(unit x*unit x) ≐ unit (num 5+two*x) :=
     ((congrMul (pw_numeral 2 5).eqSymm (pw_add two x x).eqSymm).eqTrans (pw_add two _ _).eqSymm).eqTrans
       (congrAp2 powF (by ipra_ring) (.eqRefl _))
+  have n := (GaussianRootSchedule.binary_length_correct (Γ := Γ) N).andE₁
   have clock := le_trans (le_congr (.eqRefl _) e (mul_le_mul_left (num 32) (Common.mul_le_mul n n)))
-    (GaussianExponentialReference.unit_monotone (le_trans pre (le_trans bclock clockTerm)))
+    (GaussianExponentialReference.unit_monotone expLe)
   exact raw_lower J N K P a b _ _ b npos ha hb hb real (le_of_lt left) right clock
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealLeftMargin
