@@ -40,45 +40,36 @@ ipra_subst level
 theorem trace_positive (m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le one (trT i m) := by
   ipra_rcases zero_or_succ i as hi | hi with [hm]
-  · ipra_rw [hi, tr_zero]
-    exact hm
-  · ipra_rw [hi, tr_succ]
-    exact step_pos _
+  · ipra_rw [hi, tr_zero]; exact hm
+  · ipra_rw [hi, tr_succ]; exact step_pos _
 
 theorem trace_edge (m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] (edge m i ≐ one ⋎ prime (edge m i)) ⋏ trT (succ i) m*edge m i ≐ trT i m := by
   let x := trT i m
-  have hx := trace_positive m i hm
-  ipra_rcases lt_or_le one x as h | h with [hx]
-  · have nx : (lt one x :: Γ) ⊢[PRAAx] neg (x ≐ one) :=
-      .impI (lt_irrefl one _ (lt_congr (.eqRefl one) Prf.hyp0 Prf.hyp1))
-    have e : (lt one x :: Γ) ⊢[PRAAx] edge m i ≐ lpf x := sel_zero (eqb_of_ne nx)
-    have fact := trace_prime h
-    exact .andI (.orI₂ (Valuation.prime_congr e.eqSymm fact.andE₁))
-      ((congrMul (.eqRefl _) e).eqTrans fact.andE₂)
+  ipra_rcases lt_or_le one x as h | h with [hx := trace_positive m i hm]
+  · have e : (lt one x :: Γ) ⊢[PRAAx] edge m i ≐ lpf x :=
+      sel_zero (eqb_of_ne (.impI (lt_irrefl one _ (lt_congr (.eqRefl one) Prf.hyp0 Prf.hyp1))))
+    exact .andI (.orI₂ (Valuation.prime_congr e.eqSymm (trace_prime h).andE₁))
+      ((congrMul (.eqRefl _) e).eqTrans (trace_prime h).andE₂)
   · have xone : (le x one :: Γ) ⊢[PRAAx] x ≐ one := le_antisymm h hx
     have e : (le x one :: Γ) ⊢[PRAAx] edge m i ≐ one := sel_one (eqb_of_eq xone)
-    exact .andI (.orI₁ e) (by
-      dsimp only [x] at e xone h ⊢
-      ipra_rw [tr_succ, step_small h, e, one_mul, xone])
+    exact .andI (.orI₁ e) (by dsimp only [x] at e xone h ⊢; ipra_rw [tr_succ, step_small h, e, one_mul, xone])
 
 theorem trace_divides (m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] dvd (trT i m) m := by
   ipra_qfind_upto i with (dvd (trT (var 0) (Syn.shift m)) (Syn.shift m)) (by simp [Fm.QF])
     [FactorVector.subst_dvd, subst_ap2]
-  · ipra_rw [tr_zero]
-    exact dvd_self' (Common.pos_of_one_le hm)
+  · ipra_rw [tr_zero]; exact dvd_self' (Common.pos_of_one_le hm)
   · ipra_step [prev, hi] with [hmj := hm] using
       [FactorVector.subst_dvd, subst_ap2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-    have cur := Common.pos_of_one_le (trace_positive _ (var 0) hmj)
     have nxt := Common.pos_of_one_le (trace_positive _ (succ (var 0)) hmj)
-    exact dvd_trans' nxt cur (dvd_of_eq' nxt (trace_edge _ (var 0) hmj).andE₂.eqSymm) prev
+    exact dvd_trans' nxt (Common.pos_of_one_le (trace_positive _ (var 0) hmj))
+      (dvd_of_eq' nxt (trace_edge _ (var 0) hmj).andE₂.eqSymm) prev
 
 theorem level_decomposition (q m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] q*m ≐ trT i m*level q m i := by
+    Γ ⊢[PRAAx] q*m ≐ trT i m*level q m i :=
   have hr := Common.pos_of_one_le (trace_positive m i hm)
-  have h := trace_divides m i hm
-  exact eq_of_dvd' hr (dvd_congr (mul_comm m q) (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_mul' hr q h))
+  eq_of_dvd' hr (dvd_congr (mul_comm m q) (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_mul' hr q (trace_divides m i hm)))
 
 theorem level_positive (q m i : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le one (level q m i) :=
@@ -103,20 +94,14 @@ theorem level_end (q m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 /-- Each edge multiplies the level by a prime or by one. -/
 theorem level_step (q m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] (edge m i ≐ one ⋎ prime (edge m i)) ⋏ level q m (succ i) ≐ level q m i*edge m i := by
-  let r := trT (succ i) m
-  let A := level q m i
-  let d := edge m i
   have edgeEq := trace_edge m i hm
-  have e : Γ ⊢[PRAAx] r*level q m (succ i) ≐ r*(A*d) := by
-    ipra_rw [← level_decomposition q m (succ i) hm, level_decomposition q m i hm, ← edgeEq.andE₂]
-    ipra_ring
-  exact .andI edgeEq.andE₁ (Common.mul_cancel_eq (Common.pos_of_one_le (trace_positive m (succ i) hm)) e)
+  exact .andI edgeEq.andE₁ (Common.mul_cancel_eq (Common.pos_of_one_le (trace_positive m (succ i) hm)) (by
+    ipra_rw [← level_decomposition q m (succ i) hm, level_decomposition q m i hm, ← edgeEq.andE₂]; ipra_ring))
 
 theorem edge_positive (m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le one (edge m i) := by
   ipra_rcases (trace_edge m i hm).andE₁ as h1 | hp
-  · ipra_rw [h1]
-    exact le_refl one
+  · ipra_rw [h1]; exact le_refl one
   · exact le_trans Common.one_le_two hp.andE₁
 
 theorem edge_divides_target (q m i : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hm : Γ ⊢[PRAAx] le one m) :
@@ -137,10 +122,9 @@ chain bound and both endpoints. -/
 theorem quotient_endpoints (q Q : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) (hd : Γ ⊢[PRAAx] dvd q Q) :
     let m := quo Q q
-    Γ ⊢[PRAAx] le one m ⋏ (level q m zero ≐ q ⋏ level q m m ≐ Q) := by
-  let m := quo Q q
+    Γ ⊢[PRAAx] le one m ⋏ (level q m zero ≐ q ⋏ level q m m ≐ Q) :=
   have eq := eq_of_dvd' hq hd
   have hm := Common.one_le_of_pos (pos_of_eq_mul hQ eq)
-  exact .andI hm (.andI (level_start q m hm) ((level_end q m hm).eqTrans eq.eqSymm))
+  .andI hm (.andI (level_start q (quo Q q) hm) ((level_end q (quo Q q) hm).eqTrans eq.eqSymm))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelPrimeChain

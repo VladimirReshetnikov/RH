@@ -41,12 +41,9 @@ private theorem code_congr (q Q : PTm n) {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ 
 private theorem lift_block (q Q i A : PTm n)
     (read : Γ ⊢[PRAAx] entry (block q) i ≐ pairT (totientT q) (rawTable A q (totientT q))) :
     Γ ⊢[PRAAx] liftCode q Q A ≐ changedRaw q Q i := by
-  let C := sndT (entry (block q) i)
-  have hC : Γ ⊢[PRAAx] C ≐ rawTable A q (totientT q) :=
-    (congrSnd read).eqTrans (snd_pair _ _)
-  change Γ ⊢[PRAAx] liftRaw (rawTable A q (totientT q)) q Q ≐ liftRaw C q Q
+  change Γ ⊢[PRAAx] liftRaw (rawTable A q (totientT q)) q Q ≐ liftRaw (sndT (entry (block q) i)) q Q
   ipra_congr (liftRaw (var 0) (var 1) (var 2) : PTm 3)
-    with [hC.eqSymm, .eqRefl q, .eqRefl Q] using [subst_liftRaw]
+    with [((congrSnd read).eqTrans (snd_pair _ _)).eqSymm, .eqRefl q, .eqRefl Q] using [subst_liftRaw]
 
 private theorem lift_stored (q Q i : PTm n) {A : PTm n}
     (hi : Γ ⊢[PRAAx] lt i (count q)) (read : Γ ⊢[PRAAx] A ≐ rawAt q i) :
@@ -57,14 +54,9 @@ private theorem retained_lift_laws (q Q i : PTm n) {A : PTm n}
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hd : Γ ⊢[PRAAx] dvd q Q) (hi : Γ ⊢[PRAAx] lt i (count q))
     (read : Γ ⊢[PRAAx] A ≐ rawAt q i) : Γ ⊢[PRAAx] laws Q (liftCode q Q A) := by
-  have e := (lift_stored q Q i hi read).eqSymm
-  have source : Γ ⊢[PRAAx] laws Q (changedRaw q Q i) :=
-    .andI (changedRaw_identity hq hQ hd hi) (.andI (changedRaw_support hq hQ hd hi)
-      (changedRaw_product hq hQ hd hi))
-  have transport := Prf.eqSubst (Γ := Γ) (Ax := PRAAx) (laws (var 0) (var 1) : Fm PTm 2)
-    ![Q, changedRaw q Q i] ![Q, liftCode q Q A] (fun j => by fin_cases j; exact .eqRefl Q; exact e)
-  simpa only [subst_laws, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    transport (by simpa only [subst_laws, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using source)
+  have hlaws : Γ ⊢[PRAAx] laws Q (changedRaw q Q i) :=
+    .andI (changedRaw_identity hq hQ hd hi) (.andI (changedRaw_support hq hQ hd hi) (changedRaw_product hq hQ hd hi))
+  ipra_eqSubst (laws (Syn.shift Q) (var 0)) using (lift_stored q Q i hi read).eqSymm, hlaws [subst_laws]
 
 private theorem lift_through (q M N i : PTm n) {A : PTm n}
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
@@ -99,43 +91,33 @@ theorem retained_twist_index (a q d j o : PTm n)
   have mpos := Common.pos_mul apos dpos
   have npos := Common.pos_mul qpos dpos
   have hAM := dvd_self_mul a d apos
-  have hQN := dvd_self_mul q d qpos
   have hDM := dvd_congr (mul_comm d a) (dvd_self_mul d a dpos)
-  have hMN : Γ ⊢[PRAAx] dvd M N := by
-    refine dvd_of_eq' mpos (w := quo q a) ?_
-    exact (congrMul (eq_of_dvd' apos div) (.eqRefl d)).eqTrans (by
-      change Γ ⊢[PRAAx] (a * quo q a)*d ≐ (a*d)*quo q a
-      ipra_ring)
-  have haC := coprime_dvd_left apos div cop
-  have hj' := lt_of_lt_of_le hj (le_succ_self _)
-  have ho' := lt_of_lt_of_le ho (le_succ_self _)
-  have live := twist_table_live a d j ha hp hdodd haC hj'
+  have hMN : Γ ⊢[PRAAx] dvd M N := dvd_of_eq' mpos (w := quo q a)
+    ((congrMul (eq_of_dvd' apos div) (.eqRefl d)).eqTrans (show Γ ⊢[PRAAx] (a*quo q a)*d ≐ (a*d)*quo q a by ipra_ring))
+  have live := twist_table_live a d j ha hp hdodd (coprime_dvd_left apos div cop) (lt_of_lt_of_le hj (le_succ_self _))
   have hl := legendre_index_live d hp hdodd
   have sA := augmented_retained a j hj
-  have sC := augmented_retained q o ho
-  have LA := retained_lift_laws a M j apos mpos hAM hj sA
-  have LB := retained_lift_laws d M k dpos mpos hDM hl.andE₁ hl.andE₂.eqSymm
-  have left := (lift_through a M N j apos mpos npos hAM hMN hj sA).eqTrans
-    (changed_raw_trans a q N j apos qpos npos div hQN hj)
-  have indexEq : Γ ⊢[PRAAx] changedRaw q N (changedIndex a q j) ≐ changedRaw q N o := by
-    ipra_congr (changedRaw (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl q, .eqRefl N, inducing] using [subst_changedRaw]
-  have left' := left.eqTrans (indexEq.eqTrans (lift_stored q N o ho sC).eqSymm)
+  have left' := ((lift_through a M N j apos mpos npos hAM hMN hj sA).eqTrans
+    (changed_raw_trans a q N j apos qpos npos div (dvd_self_mul q d qpos) hj)).eqTrans
+    (Prf.eqTrans (by
+        ipra_congr (changedRaw (var 0) (var 1) (var 2) : PTm 3)
+          with [.eqRefl q, .eqRefl N, inducing] using [subst_changedRaw])
+      (lift_stored q N o ho (augmented_retained q o ho)).eqSymm)
   have right := (lift_through d M N k dpos mpos npos hDM hMN hl.andE₁ hl.andE₂.eqSymm).eqTrans
     (lift_stored d N k hl.andE₁ hl.andE₂.eqSymm).eqSymm
-  have product : Γ ⊢[PRAAx] rawProduct N (liftCode M N (liftCode a M A)) (liftCode M N (liftCode d M (legendreRaw d)))
-      ≐ twistRaw q d C := by
-    change Γ ⊢[PRAAx] _ ≐ rawProduct N (liftCode q N C) (liftCode d N (legendreRaw d))
-    ipra_congr (rawProduct (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl N, left', right] using [subst_rawProduct]
   have e : Γ ⊢[PRAAx] changedRaw M N (entry (table a d) j) ≐ twistRaw q d C :=
     (lift_stored M N (entry (table a d) j) live.andE₁ live.andE₂.eqSymm).eqSymm.eqTrans
-      ((lift_code_product M N (liftCode a M A) (liftCode d M (legendreRaw d)) mpos npos hMN LA LB).eqTrans product)
-  have rank : Γ ⊢[PRAAx] changedIndex M N (entry (table a d) j) ≐ twistIndex q d o := by
-    change Γ ⊢[PRAAx] indexOfRaw N (changedRaw M N (entry (table a d) j)) ≐ indexOfRaw N (twistRaw q d C)
-    ipra_congr (indexOfRaw (var 0) (var 1) : PTm 2)
-      with [.eqRefl N, e] using [indexOfRaw, LeanProofs.IPRA.Foundations.FilteredEnumeration.rank, subst_ap2]
-  exact rank.eqTrans (table_entry q d o ho').eqSymm
+      ((lift_code_product M N (liftCode a M A) (liftCode d M (legendreRaw d)) mpos npos hMN
+        (retained_lift_laws a M j apos mpos hAM hj sA)
+        (retained_lift_laws d M k dpos mpos hDM hl.andE₁ hl.andE₂.eqSymm)).eqTrans (by
+          change Γ ⊢[PRAAx] _ ≐ rawProduct N (liftCode q N C) (liftCode d N (legendreRaw d))
+          ipra_congr (rawProduct (var 0) (var 1) (var 2) : PTm 3)
+            with [.eqRefl N, left', right] using [subst_rawProduct]))
+  exact Prf.eqTrans (by
+      change Γ ⊢[PRAAx] indexOfRaw N (changedRaw M N (entry (table a d) j)) ≐ indexOfRaw N (twistRaw q d C)
+      ipra_congr (indexOfRaw (var 0) (var 1) : PTm 2)
+        with [.eqRefl N, e] using [indexOfRaw, LeanProofs.IPRA.Foundations.FilteredEnumeration.rank, subst_ap2])
+    (table_entry q d o (lt_of_lt_of_le ho (le_succ_self _))).eqSymm
 
 /-- The literal twist of the selected inducing packet changes to the
 original detector's twisted table entry. -/

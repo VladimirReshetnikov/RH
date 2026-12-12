@@ -68,32 +68,27 @@ def outsideProduct (U z : PTm n) : PTm n := qprod outsideBody (length U) (pairT 
 
 theorem product_by_root_lists (R U z : PTm n) : Γ ⊢[PRAAx]
     affineProduct R U z ≐ qmul (denominatorProduct R (length R) (chartPoint z)) (outsideProduct U z) := by
-  let S := slopes R U
-  let x := pairT S z
-  have left : Γ ⊢[PRAAx] qprod affineBody (length R) x ≐ denominatorProduct R (length R) (chartPoint z) := by
-    refine product_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hi] using [x, S, subst_length, subst_pairT, subst_slopes, subst_chartPoint']
-    refine (affine_at _ _ _).eqTrans (Prf.eqTrans
+  let x := pairT (slopes R U) z
+  refine (product_split affineBody (length R) (length U) x).eqTrans
+    (qmul_congr (product_congr_bounded _ _ _ _ _ ?_) (product_congr_bounded _ _ _ _ _ ?_))
+  · ipra_enter [hi] using [x, subst_length, subst_pairT, subst_slopes, subst_chartPoint']
+    exact (affine_at _ _ _).eqTrans (Prf.eqTrans
       (by ipra_congr (affine (var 0) (var 1) : PTm 2) with [selected_slope_at _ _ _ hi, .eqRefl _] :
         _ ⊢[PRAAx] affine _ _ ≐ affine (selectedSlope _) _)
       ((selected_affine _ _).eqTrans (denominator_at _ _ _).eqSymm))
-  have right : Γ ⊢[PRAAx] qprod (offB affineBody) (length U) (pairT (length R) x) ≐ outsideProduct U z := by
-    refine product_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hi] using [x, S, subst_length, subst_pairT, subst_slopes]
-    have slot := outside_slope_at (Syn.shift R) (Syn.shift U) (length (Syn.shift R) + var 0)
-      (le_add_right _ _) (LeanProofs.IPRA.Foundations.SequenceComposition.add_lt_left _ hi)
+  · ipra_enter [hi] using [x, subst_length, subst_pairT, subst_slopes]
     have slope : (lt (var 0) (length (Syn.shift U)) :: Γ.map Fm.shift) ⊢[PRAAx]
         entry (slopes (Syn.shift R) (Syn.shift U)) (length (Syn.shift R) + var 0) ≐
-        outsideSlope (entry (Syn.shift U) (var 0)) := by
-      refine slot.eqTrans ?_
-      ipra_congr (outsideSlope (var 0) : PTm 1) with [entry_congr (.eqRefl _) (add_monus' _ _)]
-        using [outsideSlope, CountedDiskMercatorFactor.circleRadius, GaussianDominantPairAlgebra.radiusPoint,
-          GaussianDominantPairAlgebra.radiusNumerator]
+        outsideSlope (entry (Syn.shift U) (var 0)) :=
+      (outside_slope_at (Syn.shift R) (Syn.shift U) (length (Syn.shift R) + var 0)
+        (le_add_right _ _) (LeanProofs.IPRA.Foundations.SequenceComposition.add_lt_left _ hi)).eqTrans (by
+          ipra_congr (outsideSlope (var 0) : PTm 1) with [entry_congr (.eqRefl _) (add_monus' _ _)]
+            using [outsideSlope, CountedDiskMercatorFactor.circleRadius, GaussianDominantPairAlgebra.radiusPoint,
+              GaussianDominantPairAlgebra.radiusNumerator])
     refine (offset_at affineBody (length (Syn.shift R)) (var 0) _).eqTrans
       ((affine_at _ _ _).eqTrans (Prf.eqTrans ?_ (outside_at _ _ _).eqSymm))
     dsimp only [Syn.shift] at slope ⊢
     ipra_congr (affine (var 0) (var 1) : PTm 2) with [slope, .eqRefl _]
-  exact (product_split affineBody (length R) (length U) x).eqTrans (qmul_congr left right)
 
 def centerBody : PTm 2 := qsub qzero (entry (fstT (var 1)) (var 0))
 
@@ -109,19 +104,15 @@ theorem outside_linear_product (U z : PTm n) (hU : Γ ⊢[PRAAx] outsideRoots U)
     linearProduct U (length U) (chartPoint z) ≐
       qmul (linearProduct U (length U) qzero) (outsideProduct U z) := by
   let x := pairT U z
-  have factored : Γ ⊢[PRAAx] qprod linearBody (length U) (pairT U (chartPoint z)) ≐
-      qprod (multiplyBody centerBody outsideBody) (length U) x := by
-    refine product_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hi] using [x, subst_length, subst_pairT, subst_chartPoint']
+  refine (product_congr_bounded linearBody (multiplyBody centerBody outsideBody) (length U) _ x ?_).eqTrans
+    ((product_multiply _ _ _ _).eqTrans (qmul_congr (product_congr_bounded _ _ _ _ _ ?_) (.eqRefl _)))
+  · ipra_enter [hi] using [x, subst_length, subst_pairT, subst_chartPoint']
     exact (linear_at _ _ _).eqTrans
       ((outside_affine _ _ (hc.allOpen.wk.impE hi) (hU.allOpen.wk.impE hi)).eqSymm.eqTrans
         (qmul_congr ((center_at _ _ _).eqTrans (qzero_add _ (qnegative_canonical _))).eqSymm
           (outside_at _ _ _).eqSymm))
-  have center : Γ ⊢[PRAAx] qprod centerBody (length U) x ≐ linearProduct U (length U) qzero := by
-    refine product_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hi] using [x, subst_length, subst_pairT, subst_qzero]
+  · ipra_enter [hi] using [x, subst_length, subst_pairT, subst_qzero]
     exact (center_at _ _ _).eqTrans (linear_at _ _ _).eqSymm
-  exact factored.eqTrans ((product_multiply _ _ _ _).eqTrans (qmul_congr center (.eqRefl _)))
 
 private theorem denominator_center (R N : PTm n) :
     Γ ⊢[PRAAx] denominatorProduct R N qzero ≐ qone := by
@@ -143,10 +134,9 @@ theorem remainder_normalized (C R U d lead z : PTm n)
     Γ ⊢[PRAAx] evaluate (remainderBuffer C R d (length R)) (chartPoint z) ≐
       qmul (evaluate (remainderBuffer C R d (length R)) qzero) (affineProduct R U z) := by
   have read (v : PTm n) : Γ ⊢[PRAAx] evaluate (remainderBuffer C R d (length R)) v ≐
-      qmul (evaluate C v) (denominatorProduct R (length R) v) := by
+      qmul (evaluate C v) (denominatorProduct R (length R) v) :=
     have row := denominator_buffer (Γ := Γ) R (length R) v
-    exact (GaussianRationalPolynomialProduct.product_evaluation _ _ _ _ _ hc row.andE₁).eqTrans
-      (qmul_congr (.eqRefl _) row.andE₂)
+    (GaussianRationalPolynomialProduct.product_evaluation _ _ _ _ _ hc row.andE₁).eqTrans (qmul_congr (.eqRefl _) row.andE₂)
   ipra_gauss_eq with [read qzero, read (chartPoint z), h0, denominator_center R (length R), hz,
     outside_linear_product U z hU hu, product_by_root_lists R U z]
 

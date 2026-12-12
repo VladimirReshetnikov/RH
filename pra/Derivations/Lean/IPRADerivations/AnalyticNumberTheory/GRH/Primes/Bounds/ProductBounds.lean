@@ -91,15 +91,13 @@ theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length
     Γ ⊢[PRAAx] le (aggAt .product body N w) (pw C N) := by
   subst hC
   let I : Fm PTm ((k + 1) + 1) := le (var 0) (pw (Syn.shift (Syn.shift C)) (var 1))
-  have h : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) := by
-    refine agg_prod_ind body w N I (le_QF _ _) ?_ ?_
-    · simpa [I, pw, Syn.subst_up_shift] using
-        le_congr (.eqRefl _) (pw_zero (Γ := Γ) C).eqSymm (le_refl (succ zero))
-    · simp only [I, subst_le, pw, subst_ap2, Syn.subst_var, Syn.up_zero, Syn.up_one,
+  simpa [I, pw, Syn.subst_up_shift] using agg_prod_ind body w N I (le_QF _ _)
+    (by simpa [I, pw, Syn.subst_up_shift] using le_congr (.eqRefl _) (pw_zero (Γ := Γ) C).eqSymm (le_refl (succ zero)))
+    (by
+      simp only [I, subst_le, pw, subst_ap2, Syn.subst_var, Syn.up_zero, Syn.up_one,
         Syn.repl_zero, Syn.inst_zero, Syn.inst_one, Syn.subst_inst_shift, subst_repl_shift, Syn.subst_up_shift]
       exact le_congr (.eqRefl _) (pw_succ _ _).eqSymm
-        (Common.mul_le_mul Prf.hyp1 (hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))))
-  simpa [I, pw, Syn.subst_up_shift] using h
+        (Common.mul_le_mul Prf.hyp1 (hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _)))))
 
 /-! ## Comparing powers of two -/
 
@@ -130,24 +128,15 @@ theorem blog_zero : Γ ⊢[PRAAx] blog (zero : PTm k) ≐ zero := by
 theorem blog_le_of_le_pw {A E : PTm k} (h : Γ ⊢[PRAAx] le A (pw (num 2) E)) :
     Γ ⊢[PRAAx] le (blog A) E := by
   ipra_rcases zero_or_succ A as hA | hA with [h]
-  · ipra_rw [hA, blog_zero]
-    exact zero_le E
-  · have h1 := le_congr (.eqRefl _) hA.eqSymm (blog_le (pred A))
-    ipra_rw [← hA] at h1
-    exact le_of_pw_two_le (le_trans h1 h)
+  · ipra_rw [hA, blog_zero]; exact zero_le E
+  · exact le_of_pw_two_le (le_trans (by ipra_rw [hA]; exact blog_le (pred A)) h)
 
 /-- The compiled binary logarithm is nondecreasing. -/
 theorem blog_mono {x y : PTm k} (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] le (blog x) (blog y) := by
   ipra_rcases zero_or_succ x as hx | hx with [h]
-  · ipra_rw [hx, blog_zero]
-    exact zero_le _
-  · -- `y = (y ∸ 1) + 1` because `1 ≤ x ≤ y`.
-    have hy1 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] le (succ zero) y := by ipra_le! with [hx, h]
-    have hy := Common.pos_of_one_le hy1
-    have lo := le_congr (.eqRefl _) hx.eqSymm (blog_le (pred x))
-    have hi := lt_congr hy.eqSymm (.eqRefl _) (lt_blog (pred y))
-    ipra_rw [← hx] at lo
-    ipra_rw [← hy] at hi
-    exact le_of_pw_two_lt_succ (lt_of_le_of_lt (le_trans lo h) hi)
+  · ipra_rw [hx, blog_zero]; exact zero_le _
+  · have hy := Common.pos_of_one_le (show ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] le (succ zero) y by ipra_le! with [hx, h])
+    exact le_of_pw_two_lt_succ (lt_of_le_of_lt (le_trans (by ipra_rw [hx]; exact blog_le (pred x)) h)
+      (by ipra_rw [hy]; exact lt_blog (pred y)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

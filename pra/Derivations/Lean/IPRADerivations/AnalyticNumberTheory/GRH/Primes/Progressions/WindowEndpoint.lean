@@ -36,13 +36,11 @@ private theorem outer_factor_one_le (p : PTm k) (w : Fin 5 → PTm k) :
     Γ ⊢[PRAAx] le (succ zero) (bodyAt outerBody p w) := by
   ipra_rw [readOuter]
   ipra_rcases zero_or_succ (ap1 primeCode p) as h0 | hs
-  · ipra_rw [ite_of_zero h0]
-    exact le_refl _
-  · have hp := le_trans le_one_two (test_facts (Common.one_le_of_pos hs)).andE₁
-    ipra_rw [ite_of_succ hs]
+  · ipra_rw [ite_of_zero h0]; exact le_refl _
+  · ipra_rw [ite_of_succ hs]
     refine agg_prod_one_le innerBody (Fin.cases p w) (blog (w 4)) ?_
     ipra_rw [readInner]
-    exact one_le_ite (pw_one_le (Order.shift_one_le hp).wk _) (le_refl _)
+    exact one_le_ite (pw_one_le (Order.shift_one_le (le_trans le_one_two (test_facts (Common.one_le_of_pos hs)).andE₁)).wk _) (le_refl _)
 
 /-- The literal nested prime product is positive at every input. -/
 theorem primeProduct_one_le (w : Fin 5 → PTm k) :
@@ -70,11 +68,8 @@ abbrev exactWindow (d t : PTm k) : Fm PTm k :=
 private theorem window_product_floor (d t : PTm k) :
     Γ ⊢[PRAAx] le (pw (num 2) (hiTm d t)) (windowProduct d t) ⋏
       lt (windowProduct d t) (pw (num 2) (succ (hiTm d t))) := by
-  have read := readLogProduct (Γ := Γ) (degreeTm d) (num 2 * cutoffTm t)
-  have pos := Common.pos_of_one_le
-    (primeProduct_one_le (Γ := Γ) (five (degreeTm d) zero zero (succ zero) (num 2 * cutoffTm t)))
-  ipra_rw [read]
-  exact .andI (blog_le_of_succ pos) (lt_blog_all _)
+  ipra_rw [readLogProduct (degreeTm d) (num 2 * cutoffTm t)]
+  exact .andI (blog_le_of_succ (Common.pos_of_one_le (primeProduct_one_le _))) (lt_blog_all _)
 
 private theorem le_root_of_sq_le {a B : PTm k} (h : Γ ⊢[PRAAx] le (a * a) B) :
     Γ ⊢[PRAAx] le a (isqrt B) := by
@@ -87,22 +82,18 @@ theorem window_of_excess (d t : PTm k)
     (h : Γ ⊢[PRAAx] app excess (five d zero zero (succ zero) t) ≐ zero) :
     Γ ⊢[PRAAx] exactWindow d t := by
   have gap := le_root_of_sq_le ((readExcess d t).eqSymm.eqTrans h)
-  have upper := le_trans (le_absd_l (hiTm d t) (windowCenter d t)) (add_le_add_left _ gap)
-  have lower := le_trans (le_absd_r (hiTm d t) (windowCenter d t)) (add_le_add_left _ gap)
   have floor := window_product_floor (Γ := Γ) d t
-  exact .andI (le_trans (pw_le_pw_exp le_one_two (Order.monus_le_of_le_add (by ipra_le! with [lower]))) floor.andE₁)
-    (lt_of_lt_of_le floor.andE₂ (pw_le_pw_exp le_one_two (Order.succ_le_succ upper)))
+  exact .andI (le_trans (pw_le_pw_exp le_one_two (Order.monus_le_of_le_add (by
+      ipra_le! with [le_trans (le_absd_r (hiTm d t) (windowCenter d t)) (add_le_add_left _ gap)]))) floor.andE₁)
+    (lt_of_lt_of_le floor.andE₂ (pw_le_pw_exp le_one_two (Order.succ_le_succ
+      (le_trans (le_absd_l (hiTm d t) (windowCenter d t)) (add_le_add_left _ gap)))))
 
 /-- Both exact window inequalities imply the original excess equation, including at the endpoints. -/
 theorem excess_of_window (d t : PTm k) (h : Γ ⊢[PRAAx] exactWindow d t) :
     Γ ⊢[PRAAx] app excess (five d zero zero (succ zero) t) ≐ zero := by
   have floor := window_product_floor (Γ := Γ) d t
-  have upper := le_of_pw_two_lt_succ (lt_of_le_of_lt floor.andE₁ h.andE₂)
-  have left := le_of_pw_two_lt_succ (lt_of_le_of_lt h.andE₁ floor.andE₂)
-  have lower := le_trans (Common.le_add_monus (windowCenter d t) (windowRadius d t))
-    (add_le_add_left _ left)
-  have gap := absd_le upper (by ipra_le! with [lower])
-  exact (readExcess d t).eqTrans (le_trans (sq_le_sq gap) (isqrt_le _))
+  exact (readExcess d t).eqTrans (le_trans (sq_le_sq (absd_le (le_of_pw_two_lt_succ (lt_of_le_of_lt floor.andE₁ h.andE₂)) (by
+    ipra_le! with [le_trans (Common.le_add_monus (windowCenter d t) (windowRadius d t)) (add_le_add_left _ (le_of_pw_two_lt_succ (lt_of_le_of_lt h.andE₁ floor.andE₂)))]))) (isqrt_le _))
 
 /-- The exact window under the original two offset binders. -/
 abbrev windowSentence : Fm PTm 0 := .all (.all (exactWindow (var 1) (var 0)))
@@ -112,19 +103,15 @@ abbrev largeWindowSentence : Fm PTm 0 :=
   .all (.all (largeRange ⟶ exactWindow (var 1) (var 0)))
 
 theorem exact_window_equiv : ([] : List (Fm PTm 0)) ⊢[PRAAx]
-    (RiemannIPRA.GRH ⟶ windowSentence) ⋏ (windowSentence ⟶ RiemannIPRA.GRH) := by
-  refine .andI (.impI (.allI (.allI ?_))) (.impI (.allI (.allI ?_)))
-  · exact window_of_excess _ _
-      (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := RiemannIPRA.GRH)).allOpen.allOpen
-  · exact excess_of_window _ _
-      (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := windowSentence)).allOpen.allOpen
+    (RiemannIPRA.GRH ⟶ windowSentence) ⋏ (windowSentence ⟶ RiemannIPRA.GRH) :=
+  .andI (.impI (.allI (.allI (window_of_excess _ _ (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := RiemannIPRA.GRH)).allOpen.allOpen))))
+    (.impI (.allI (.allI (excess_of_window _ _ (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := windowSentence)).allOpen.allOpen))))
 
 private theorem excess_in_elementary_range (d t : PTm k)
     (h : Γ ⊢[PRAAx] le (cutoffTm t) (wideK (degreeTm d) * wideK (degreeTm d))) :
-    Γ ⊢[PRAAx] app excess (five d zero zero (succ zero) t) ≐ zero := by
+    Γ ⊢[PRAAx] app excess (five d zero zero (succ zero) t) ≐ zero :=
   have hdeg := degree_of_factor (factor_of_word factor_word_bound)
-  have gap := absd_le (wide_forward hdeg d t h) (wide_backward hdeg d t h)
-  exact (readExcess d t).eqTrans (excess_zero_of_gap gap (isqrt_le _))
+  (readExcess d t).eqTrans (excess_zero_of_gap (absd_le (wide_forward hdeg d t h) (wide_backward hdeg d t h)) (isqrt_le _))
 
 /-- The omitted cutoffs are settled by the checked degree budget and elementary bound. -/
 theorem exact_large_window_equiv : ([] : List (Fm PTm 0)) ⊢[PRAAx]
