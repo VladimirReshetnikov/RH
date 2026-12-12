@@ -6191,9 +6191,13 @@ determinant argument.
   and is the [unique monic relation of that degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitUnique.lean)
   at its root. The [exact count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCount.lean)
   identifies the number of accepted words with the number of
-  unit-orbit leaders. It remains to realize these types in the
-  actual representation, choose seeds, bound the retained dimension,
-  verify the numerical thresholds and split and rescale the reduction.
+  unit-orbit leaders. In dimension at least two, the
+  [density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDensity.lean)
+  controls the [sum of squared degrees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenSum.lean)
+  computed from [unit counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDenominator.lean).
+  Realize the types and prove the [identity coefficient formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
+  for the chosen seeds. Verify the numerical thresholds and
+  split and rescale the reduction.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6272,9 +6276,16 @@ determinant argument.
   the [conductor sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborConductorLoss.lean)
   allows loss `q^(−f−3)` on each of `q^f` channels, with total
   at most a quarter. The [local calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussComplete.lean)
-  uses a translation permutation on `q^d` elements, a cover of
-  the stationary shifts by `q^r` codes, `r+2f+7 ≤ d` and affine
-  approximation bounds. Prove these for the actual forms and give
+  now has [explicit translations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussTranslations.lean).
+  [Polarization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussPolar.lean)
+  gives the slope of the first difference, and
+  [averaging over cycles](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussCycle.lean)
+  also applies to nonunit slopes. For the
+  [local test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussLocal.lean),
+  bound the scalar cycles and the [products at pairs of residues](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussFit.lean).
+  Find `r` [coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProjection.lean)
+  separating the stationary words with `r+2f+7 ≤ d`.
+  Apply this to the actual equations and give
   the [global comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDensityTarget.lean)
   of the weighted count with the finite series.
   Construct the integral
@@ -6359,9 +6370,17 @@ determinant argument.
   integral coordinates. The [basis calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierPeriodProduct.lean)
   bounds the error at sampled complex multiplication.
   The [alternating pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPeriodPhase.lean)
-  gives unit phase for the correction. We still need the theta
-  translation law, the Galois action on these period addresses,
-  embedding bounds and a common generator.
+  gives unit phase for the correction. The [half-period tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumThetaCharacteristic.lean)
+  determine the characteristic. [Translating the window](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiWindow.lean)
+  with the second coordinate yields exact equality at the
+  [stored addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierJacobiWindow.lean).
+  Increasing the cutoff from `K ≥ 2` to `K+L` changes the
+  [sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiTail.lean)
+  by at most `36·3^8·d/(cK)` at Gaussian scale `c/d` with
+  the required precision. Prove nonvanishing at the normalizing
+  point and identify the theta function at the required scale.
+  The Galois action on these addresses, embedding bounds and a
+  common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -6433,8 +6452,14 @@ determinant argument.
   suffices for integral action and nonpositive demands.
   Beyond the far cutoff, [integrality of the original four lists](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStandardElement.lean)
   and [nonnegative combined correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStandardTail.lean)
-  suffice. Prove the local determinant estimates for the
-  exceptional primes.
+  suffice. At exceptional primes, [integral transitions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePath.lean)
+  along a lattice chain with [scaled endpoints](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrice.lean)
+  give the local determinant bounds. The [corrected action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeOrbit.lean)
+  composes the individual factor maps. When the global
+  correction factors act as the identity,
+  [the Gram action alone](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeUntwisted.lean)
+  suffices with the same local charges. Supply the actual
+  [chains and bases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChain.lean).
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
