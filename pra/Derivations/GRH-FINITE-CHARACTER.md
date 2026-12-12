@@ -505,20 +505,48 @@ index $b$, the [relative coordinates](Lean/IPRADerivations/AnalyticNumberTheory/
 follow for every column from $U_i=R_i U_b$ modulo $p$.
 The [list test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainItem.lean)
 uses one reference selected by the first vector and another by
-both endpoints. [The count theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainList.lean)
-reduces the basis-count input to these tests for each local list
-and one product comparison per dual test.
+both endpoints.
+
+### Recovering a basis from local data
+
+For a fixed dual test and place, the [local list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitImageList.lean)
+contains the distinct matrices obtained by projecting accepted
+group elements. Two elements that agree here may differ elsewhere.
+A local rank counts the distinct matrices before the given one.
+The [decoder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitImageDecode.lean)
+recovers the projected matrix from its rank. Reading the ranks at
+all places therefore recovers the entire group word. With the
+local list lengths as radices, the [product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitImageProduct.lean)
+follows by the finite pigeonhole principle. This argument also
+covers the case of an empty list.
+
+The [representative search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainImages.lean)
+returns an accepted group index for each local rank. The
+[reference searches](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainEndpoints.lean)
+have the current index as a witness, so both references are
+in range. In a fibre with the same first vector and last row,
+the pair reference $b$ is common. Use the relative matrix
+$R_i=g_i^{-1}g_b$ in [chain order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnTable.lean).
+If two such matrices agree at the selected place, then
+[cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLocalCancel.lean)
+recovers equal projections of $g_i$ and $g_j$. Equal projections
+have equal ranks. This [proves separation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnSeparation.lean)
+without requiring the two global representatives to agree elsewhere.
+
+The [level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainLevel.lean)
+uses these computed lists and both references. Its general matrix
+test permits any relative matrix reader satisfying separation.
+The computed reader above supplies that condition.
 
 ## What remains
 
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the
   chain. Construct the scalar conjugations.
-* For each dual test construct the local lists and their accepted
-  representatives. Verify the original column and reverse row
-  recurrences, the matrix identities, the endpoint conditions and
-  separation within each fibre. Bound the global tally by the
-  product of local lengths.
+* Construct the coordinate, dual and orbit readers. Verify the
+  original column and reverse row recurrences, initial vector and
+  last covector, intertwining, composition and fixed last row for
+  the computed relative matrices.
 * Verify the phase-trace identity, orthogonality of the projection,
   conjugacy invariance of its scaled first row and the diagonal bound.
 
