@@ -2526,6 +2526,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramIsometry
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramPythagoras
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRetainedMoments
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPreimageWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadActionTests
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorTrace
