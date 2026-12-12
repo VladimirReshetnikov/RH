@@ -461,17 +461,64 @@ zero with all $J(j)$, and that any bounded $A$ with this property
 passes the lookup. The [level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualLevel.lean)
 takes these two conditions and uses $D=(p-1)p^q$.
 
+## The block layout and its dual
+
+Use zero-based coordinates. For each $b<r$, pair two sets of entries
+of the strict upper blocks.
+
+* In column $j=r+k+1+b$, take rows $r,\ldots,j-1$.
+* In row $b$, take columns $b+1,\ldots,n-1$.
+
+The two lengths add to $n+k$ independently of $b$. These disjoint
+sets exhaust the allowed entries, so the [index](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockIndex.lean)
+has $r(n+k)=a$ positions. Interleave the $s$ places at each
+position. Lean checks the addresses [from digits to entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockAddresses.lean)
+and [back](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockReturn.lean).
+
+Give the [dual layout](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitComplement.lean)
+a digit for every matrix position at every place, $q=sn^2$ in all.
+At $(j,i)$ use zero if $(i,j)$ belongs to the support, and the
+corresponding free digit otherwise. This transpose is required by
+the trace pairing. Each omitted entry of the support can now be
+[tested individually](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDetection.lean).
+Unused digits give repeated dual matrices with the same multiplicity.
+The sum uses all $p^q$ words. For any prime $p$ and any functional
+matrix $B$, [block_inversion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockFourier.lean)
+proves the Fourier formula with these layouts.
+
+## From an accepted basis to the local count
+
+The [chain functional](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainForm.lean)
+has coefficient one along each consecutive chain edge in each
+place. For this normalization the [acceptance test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockRestriction.lean)
+forces the lower blocks of the transformed matrix, one entry at
+a time. In chain order, [the flag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainFlag.lean)
+has just one possible edge across each cut. The middle level also
+contains the $k$ extra coordinates. All the edges use the
+[same nonzero scalar](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainUnits.lean)
+for a given dual test.
+
+For an original orbit $v_t$, the [new columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovOrbit.lean)
+are computed as $U_i v_t$. The first vector and a matrix intertwining
+identity suffice to transfer the recurrence. Given a reference
+index $b$, the [relative coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovOrbitChange.lean)
+follow for every column from $U_i=R_i U_b$ modulo $p$.
+The [list test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainItem.lean)
+uses one reference selected by the first vector and another by
+both endpoints. [The count theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainList.lean)
+reduces the basis-count input to these tests for each local list
+and one product comparison per dual test.
+
 ## What remains
 
-* Instantiate the address tables for $W^s$ and its trace annihilator.
-  Prove the two address checks and the two pairing conditions above.
-  In particular the free entries in the dual must account for the
-  transposition in the trace pairing.
-* Identify $B$ and the split data for the actual reductions, and
-  construct the scalar conjugations.
-* For the computed counts $B_i$, supply the local admissible lists,
-  recurrences and relative frames. Prove separation in each fibre
-  and the global product bound.
+* Split the actual reductions, verify the nonzero pairing at the
+  middle block and identify the functional after rescaling the
+  chain. Construct the scalar conjugations.
+* For each dual test construct the local lists and their accepted
+  representatives. Verify the original column and reverse row
+  recurrences, the matrix identities, the endpoint conditions and
+  separation within each fibre. Bound the global tally by the
+  product of local lengths.
 * Verify the phase-trace identity, orthogonality of the projection,
   conjugacy invariance of its scaled first row and the diagonal bound.
 
