@@ -74,7 +74,7 @@ private theorem miss (v m s w j : PTm n) (hj : Γ ⊢[PRAAx] lt j m)
     ((select_zero _ _ _ (eqb_of_ne hne)).eqTrans (delta_unequal _ _ off))
   exact zero_factor_product _ _ _ _ hj ((recode_congr e).eqTrans (recode_eq _ qzero_canonical))
 
-private theorem other (v m s w : PTm n)
+theorem other (v m s w : PTm n)
     (hw : Γ ⊢[PRAAx] lt w (Foundations.RuntimePermutationWords.horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) (hn : Γ ⊢[PRAAx] neg (w ≐ identityWord m)) :
     Γ ⊢[PRAAx] rawProduct (changeColumn v m s) m w ≐ qzero := by
