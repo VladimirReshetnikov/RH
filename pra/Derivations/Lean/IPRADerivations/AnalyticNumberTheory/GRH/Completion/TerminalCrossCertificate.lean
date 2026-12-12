@@ -110,6 +110,22 @@ def payment (s : Sample) (r J : PTm 1) (b g : ZT 1) :=
     zle g (ZT.ofNat J*ZT.ofNat (TerminalSourceTarget.value u r D)) ⋏
     TerminalSourceTarget.check u r D w.power J (w.exponent s r) b g
 
+theorem affords (s : Sample) (M q r J : PTm 1) (b g : ZT 1)
+    (hL : w.weights.baseLogNum = logNumerator M q w.weights.far)
+    (hF : w.weights.baseLogDen = logDenominator M w.weights.far)
+    (guards : Γ ⊢[PRAAx] (w.norm.ceiling r b).guards)
+    (src : Γ ⊢[PRAAx] w.source M q)
+    (price : Γ ⊢[PRAAx] w.payment s r J b g) :
+    Γ ⊢[PRAAx] zle (w.exponent s r) (w.norm.ceiling r b).exponent := by
+  unfold source at src
+  unfold payment at price
+  ipra_rcases src as ⟨hm,hN,hp,hM,hq,inside,hQ,hx,hX,hb,div⟩
+  ipra_rcases price as ⟨level,hJ,gain,check⟩
+  have funded := TerminalSourceTarget.at_gain w.weights r w.denominator w.power J (w.exponent s r) b g
+    hQ hx hX hb div hp hJ gain check
+  exact TerminalSourceBudget.lower w.weights M q r w.denominator
+    w.power (w.exponent s r) b hL hF guards.andE₂.andE₁ hm hN hp hM hq inside hQ hx hX hb div level funded
+
 theorem paid (s : Sample) (M q r J : PTm 1) (b g : ZT 1)
     (hL : w.weights.baseLogNum = logNumerator M q w.weights.far)
     (hF : w.weights.baseLogDen = logDenominator M w.weights.far)
@@ -118,16 +134,10 @@ theorem paid (s : Sample) (M q r J : PTm 1) (b g : ZT 1)
     (obs : Γ ⊢[PRAAx] w.observations s r b)
     (src : Γ ⊢[PRAAx] w.source M q)
     (price : Γ ⊢[PRAAx] w.payment s r J b g) :
-    Γ ⊢[PRAAx] (w.norm.ceiling r b).nonzero ⋏ (w.norm.ceiling r b).determinant := by
-  unfold source at src
-  unfold payment at price
-  ipra_rcases src as ⟨hm,hN,hp,hM,hq,inside,hQ,hx,hX,hb,div⟩
-  ipra_rcases price as ⟨level,hJ,gain,check⟩
-  have funded := TerminalSourceTarget.at_gain w.weights r w.denominator w.power J (w.exponent s r) b g
-    hQ hx hX hb div hp hJ gain check
-  exact w.estimates s r b guards polys obs (TerminalSourceBudget.lower w.weights M q r w.denominator
-    w.power (w.exponent s r) b hL hF guards.andE₂.andE₁ hm hN hp hM hq inside hQ hx hX hb div level funded)
+    Γ ⊢[PRAAx] (w.norm.ceiling r b).nonzero ⋏ (w.norm.ceiling r b).determinant :=
+  w.estimates s r b guards polys obs (w.affords s M q r J b g hL hF guards src price)
 
+#print axioms affords
 #print axioms estimates
 #print axioms paid
 
