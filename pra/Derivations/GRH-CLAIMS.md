@@ -6131,7 +6131,10 @@ The four tasks below describe what is needed for a determinant proof.
    now carries a Gram error bound at scale 32 to the required
    bound at scale 64. Verify the sizes at both primes, realize
    the actual columns and prove the original diagonal formula
-   and scale-32 comparison for these same matrices.
+   and scale-32 comparison for these same matrices. The
+   [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
+   reduces the latter to a moment bound before restricting
+   the group index and a translation identity on the chosen rows.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6151,12 +6154,12 @@ The four tasks below describe what is needed for a determinant proof.
    now includes the scalar table and all cycle errors. A
    [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussProbeSearch.lean)
    tests the required rank on a block of `2f+7` coordinates for
-   `f` equations. Identify the independent equations and compare
-   the actual shell count with the [filtered series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussScreenDensity.lean).
-   Account for every frequency excluded by the test. In particular,
-   at [conductor two](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussParity.lean)
-   a tested coordinate symmetric modulo two in every form
-   cannot pass.
+   `f` equations. The [mixed estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussMixedDensity.lean)
+   handles conductor two with symmetry and one simultaneous
+   residue solution. For each larger selected frequency, prove
+   the ordinary or doubled block condition or exhibit a nonzero
+   response on the radical. Identify the independent equations
+   and compare the shell count with the resulting series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6194,9 +6197,10 @@ The four tasks below describe what is needed for a determinant proof.
    has a positive lower bound and an exact reciprocal at the
    computed precision. The [normalized sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedLaw.lean)
    obeys the lattice translation law to within `1/E` at the
-   scheduled precision. Extend the [coefficient comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiScaleComparison.lean)
-   from individual samples to the normalized sum and identify
-   the theta function and its conjugates at the period addresses.
+   scheduled precision. The [normalized evaluator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiPointName.lean)
+   gives a complex point name with the [canonical lattice phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCanonicalPhase.lean).
+   Identify it with the normalized theta section and recover
+   its algebraic values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -6224,9 +6228,11 @@ The four tasks below describe what is needed for a determinant proof.
    for the two original column tables at marked primes and
    general bases elsewhere. For [independent changes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalChanges.lean)
    at exceptional primes one can use [unpowered coefficient bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean)
-   when both extra charges are nonnegative. Supply the actual
-   local matrices and prove the required divisibility, product
-   identities and index bounds.
+   when both extra charges are nonnegative. The
+   [inverse tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexPrograms.lean)
+   are computed from the forward changes. Supply the actual
+   matrices, weighted columns, forward identity, full rank of
+   the changed action and prices for the [nonzero minors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMinors.lean).
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
