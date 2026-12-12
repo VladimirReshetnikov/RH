@@ -7081,7 +7081,8 @@ determinant argument.
   For the ordinary discriminant 9239 and one place, the
   [one-summand block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryBlock.lean)
   is a generated integer table equal to the Gram table of an explicit
-  frame. It is not yet installed as the reference of a trace family.
+  frame. The [binary family](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryFamily.lean)
+  installs it as the reference block at one place.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
