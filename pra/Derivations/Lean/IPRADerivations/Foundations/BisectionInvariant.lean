@@ -77,24 +77,18 @@ theorem step_lo {t s x : PTm k} (h : Γ ⊢[PRAAx] cAt c (fstT s + sndT s) t x �
     Γ ⊢[PRAAx] (fstT (Syn.subst ![t, s, x] (bStep c)) ≐ fstT s + sndT s) ⋏
       (sndT (Syn.subst ![t, s, x] (bStep c)) ≐ sndT s + sndT s) := by
   rw [step_at]
-  have sb := sg_of_zero h
-  have e₁ := natEq sb
+  have sb := sg_of_zero h; have e₁ := natEq sb
   have e₂ := natEq ((congrMonus (.eqRefl one) sb).eqTrans (monus_zero one))
-  refine .andI ((fst_pair _ _).eqTrans ?_) ((snd_pair _ _).eqTrans ?_)
-  · apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
-  · apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
+  refine .andI ((fst_pair _ _).eqTrans ?_) ((snd_pair _ _).eqTrans ?_) <;> (apply deriveNat; ipra_simps; rw [e₁, e₂]; ring)
 
 /-- A positive test value keeps the lower half `[2ℓ, ℓ + u]`. -/
 theorem step_hi {t s x d : PTm k} (h : Γ ⊢[PRAAx] cAt c (fstT s + sndT s) t x ≐ succ d) :
     Γ ⊢[PRAAx] (fstT (Syn.subst ![t, s, x] (bStep c)) ≐ fstT s + fstT s) ⋏
       (sndT (Syn.subst ![t, s, x] (bStep c)) ≐ fstT s + sndT s) := by
   rw [step_at]
-  have sb := sg_of_pos h
-  have e₁ := natEq sb
+  have sb := sg_of_pos h; have e₁ := natEq sb
   have e₂ := natEq ((congrMonus (.eqRefl one) sb).eqTrans (monus_self one))
-  refine .andI ((fst_pair _ _).eqTrans ?_) ((snd_pair _ _).eqTrans ?_)
-  · apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
-  · apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
+  refine .andI ((fst_pair _ _).eqTrans ?_) ((snd_pair _ _).eqTrans ?_) <;> (apply deriveNat; ipra_simps; rw [e₁, e₂]; ring)
 
 /-- For `ℓ ≤ u` the next interval lies inside the current one, on the next scale: `2ℓ ≤ ℓ′` and
 `u′ ≤ 2u`. -/
@@ -102,34 +96,19 @@ theorem bis_nested {t s s' x : PTm k} (hs' : Γ ⊢[PRAAx] s' ≐ Syn.subst ![t,
     (hle : Γ ⊢[PRAAx] le (fstT s) (sndT s)) :
     Γ ⊢[PRAAx] le (fstT s + fstT s) (fstT s') ⋏ le (sndT s') (sndT s + sndT s) := by
   refine .orE (zero_or_succ (cAt c (fstT s + sndT s) t x)) ?_ ?_
-  · have h0 : ((cAt c (fstT s + sndT s) t x ≐ zero) :: Γ) ⊢[PRAAx]
-        cAt c (fstT s + sndT s) t x ≐ zero := Prf.hyp0
-    have st := step_lo h0
-    have eL := natEq ((congrFst hs'.wk).eqTrans (Prf.andE₁ st))
-    have eU := natEq ((congrSnd hs'.wk).eqTrans (Prf.andE₂ st))
-    have hle' := hle.wk (ψ := cAt c (fstT s + sndT s) t x ≐ zero)
-    refine .andI ?_ ?_
-    · ipra_le sl hle' using linear_combination eL
-    · ipra_le 0 using linear_combination -eU
-  · have h1 : ((cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x))) :: Γ) ⊢[PRAAx]
-        cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x)) := Prf.hyp0
-    have st := step_hi h1
-    have eL := natEq ((congrFst hs'.wk).eqTrans (Prf.andE₁ st))
-    have eU := natEq ((congrSnd hs'.wk).eqTrans (Prf.andE₂ st))
-    have hle' := hle.wk
-      (ψ := cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x)))
-    refine .andI ?_ ?_
-    · ipra_le 0 using linear_combination eL
-    · ipra_le sl hle' using linear_combination -eU
+  · have st := step_lo (Prf.hyp0 : ((cAt c (fstT s + sndT s) t x ≐ zero) :: Γ) ⊢[PRAAx] _)
+    have eL := natEq ((congrFst hs'.wk).eqTrans (Prf.andE₁ st)); have eU := natEq ((congrSnd hs'.wk).eqTrans (Prf.andE₂ st))
+    exact .andI (by ipra_le sl (hle.wk (ψ := cAt c (fstT s + sndT s) t x ≐ zero)) using linear_combination eL)
+      (by ipra_le 0 using linear_combination -eU)
+  · have st := step_hi (Prf.hyp0 : ((cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x))) :: Γ) ⊢[PRAAx] _)
+    have eL := natEq ((congrFst hs'.wk).eqTrans (Prf.andE₁ st)); have eU := natEq ((congrSnd hs'.wk).eqTrans (Prf.andE₂ st))
+    exact .andI (by ipra_le 0 using linear_combination eL)
+      (by ipra_le sl (hle.wk (ψ := cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x)))) using linear_combination -eU)
 
 /-- Congruence of `I3` in its first argument. -/
 theorem I3_congr₁ (F : Fm PTm 3) {a a' b d : PTm k} (h : Γ ⊢[PRAAx] a ≐ a')
     (hi : Γ ⊢[PRAAx] I3 F a b d) : Γ ⊢[PRAAx] I3 F a' b d :=
-  Prf.eqSubst F ![a, b, d] ![a', b, d] (fun j => by
-    fin_cases j
-    · exact h
-    · exact .eqRefl b
-    · exact .eqRefl d) hi
+  Prf.eqSubst F ![a, b, d] ![a', b, d] (fun j => by fin_cases j <;> first | exact h | exact .eqRefl _) hi
 
 section Invariant
 
@@ -151,32 +130,20 @@ theorem bis_step
       (Θ ⊢[PRAAx] cAt c a t x ≐ succ d) → (Θ ⊢[PRAAx] I3 Hi a (succ t) x))
     {t s s' x W : PTm k} (hs' : Γ ⊢[PRAAx] s' ≐ Syn.subst ![t, s, x] (bStep c))
     (h : Γ ⊢[PRAAx] BInv Lo Hi s t x W) : Γ ⊢[PRAAx] BInv Lo Hi s' (succ t) x W := by
-  have hl := Prf.andE₁ h
-  have hh := Prf.andE₁ (Prf.andE₂ h)
-  have hw := Prf.andE₂ (Prf.andE₂ h)
   refine .orE (zero_or_succ (cAt c (fstT s + sndT s) t x)) ?_ ?_
-  · have h0 : ((cAt c (fstT s + sndT s) t x ≐ zero) :: Γ) ⊢[PRAAx]
-        cAt c (fstT s + sndT s) t x ≐ zero := Prf.hyp0
-    have st := step_lo h0
+  · have st := step_lo (Prf.hyp0 : ((cAt c (fstT s + sndT s) t x ≐ zero) :: Γ) ⊢[PRAAx] _)
     have eL := (congrFst hs'.wk).eqTrans (Prf.andE₁ st)
     have eU := (congrSnd hs'.wk).eqTrans (Prf.andE₂ st)
-    refine .andI (I3_congr₁ Lo eL.eqSymm (hmidLo _ t x h0))
-      (.andI (I3_congr₁ Hi eU.eqSymm (hHi2 _ t x hh.wk)) ?_)
-    have k₁ := natEq eL
-    have k₂ := natEq eU
-    ipra_lc k₂ - k₁ + natEq (hw.wk (ψ := cAt c (fstT s + sndT s) t x ≐ zero))
-  · have h1 : ((cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x))) :: Γ) ⊢[PRAAx]
-        cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x)) := Prf.hyp0
-    have st := step_hi h1
+    refine .andI (I3_congr₁ Lo eL.eqSymm (hmidLo _ t x Prf.hyp0))
+      (.andI (I3_congr₁ Hi eU.eqSymm (hHi2 _ t x (Prf.andE₁ (Prf.andE₂ h)).wk)) ?_)
+    ipra_lc natEq eU - natEq eL + natEq ((Prf.andE₂ (Prf.andE₂ h)).wk (ψ := cAt c (fstT s + sndT s) t x ≐ zero))
+  · have st := step_hi (Prf.hyp0 : ((cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x))) :: Γ) ⊢[PRAAx] _)
     have eL := (congrFst hs'.wk).eqTrans (Prf.andE₁ st)
     have eU := (congrSnd hs'.wk).eqTrans (Prf.andE₂ st)
-    refine .andI (I3_congr₁ Lo eL.eqSymm (hLo2 _ t x hl.wk))
-      (.andI (I3_congr₁ Hi eU.eqSymm (hmidHi _ t x _ h1)) ?_)
-    have k₁ := natEq eL
-    have k₂ := natEq eU
-    have k₃ := natEq (hw.wk
+    refine .andI (I3_congr₁ Lo eL.eqSymm (hLo2 _ t x (Prf.andE₁ h).wk))
+      (.andI (I3_congr₁ Hi eU.eqSymm (hmidHi _ t x _ Prf.hyp0)) ?_)
+    ipra_lc natEq eU - natEq eL + natEq ((Prf.andE₂ (Prf.andE₂ h)).wk
       (ψ := cAt c (fstT s + sndT s) t x ≐ succ (pred (cAt c (fstT s + sndT s) t x))))
-    ipra_lc k₂ - k₁ + k₃
 
 /-- The bisection invariant at every stage. -/
 theorem bisection_invariant (hLoQF : Lo.QF) (hHiQF : Hi.QF)
@@ -193,22 +160,15 @@ theorem bisection_invariant (hLoQF : Lo.QF) (hHiQF : Hi.QF)
     Γ ⊢[PRAAx] Fm.all (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
       (Syn.shift W)) := by
   refine PRA.qfInd _ ⟨subst_QF' hLoQF _, subst_QF' hHiQF _, trivial⟩ ?_ ?_
-  · have e : (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
-        (Syn.shift W)).subst (Syn.inst zero) = BInv Lo Hi (Run init (bStep c) zero x) zero x W := by
-      simp [subst_I3]
-    rw [e]
+  · rw [show (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
+        (Syn.shift W)).subst (Syn.inst zero) = BInv Lo Hi (Run init (bStep c) zero x) zero x W by simp [subst_I3]]
     have r := (run_zero (init := init) (step := bStep c) (Δ := Γ) x).eqSymm
-    have hl := Prf.andE₁ hbase
-    have hh := Prf.andE₁ (Prf.andE₂ hbase)
-    have hw := Prf.andE₂ (Prf.andE₂ hbase)
-    refine .andI (I3_congr₁ Lo (congrFst r) hl) (.andI (I3_congr₁ Hi (congrSnd r) hh) ?_)
-    exact (congrSnd r).eqSymm.eqTrans (hw.eqTrans (congrAdd (congrFst r) (.eqRefl W)))
-  · have e : (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
+    exact .andI (I3_congr₁ Lo (congrFst r) (Prf.andE₁ hbase))
+      (.andI (I3_congr₁ Hi (congrSnd r) (Prf.andE₁ (Prf.andE₂ hbase)))
+        ((congrSnd r).eqSymm.eqTrans ((Prf.andE₂ (Prf.andE₂ hbase)).eqTrans (congrAdd (congrFst r) (.eqRefl W)))))
+  · rw [show (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
         (Syn.shift W)).subst (Syn.repl (succ (var 0))) =
-        BInv Lo Hi (Run init (bStep c) (succ (var 0)) (Syn.shift x)) (succ (var 0)) (Syn.shift x)
-          (Syn.shift W) := by
-      simp [subst_I3]
-    rw [e]
+        BInv Lo Hi (Run init (bStep c) (succ (var 0)) (Syn.shift x)) (succ (var 0)) (Syn.shift x) (Syn.shift W) by simp [subst_I3]]
     exact bis_step hLo2 hHi2 hmidLo hmidHi (run_succ (var 0) (Syn.shift x)) Prf.hyp0
 
 /-- The bisection invariant at a stage `t`. -/
@@ -224,11 +184,7 @@ theorem bisection_at (hLoQF : Lo.QF) (hHiQF : Hi.QF)
     (init : PTm 1) {x W : PTm k}
     (hbase : Γ ⊢[PRAAx] BInv Lo Hi (Syn.subst ![x] init) zero x W) (t : PTm k) :
     Γ ⊢[PRAAx] BInv Lo Hi (Run init (bStep c) t x) t x W := by
-  have a := Prf.allE t (bisection_invariant hLoQF hHiQF hLo2 hHi2 hmidLo hmidHi init hbase)
-  have e : (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
-      (Syn.shift W)).subst (Syn.inst t) = BInv Lo Hi (Run init (bStep c) t x) t x W := by
-    simp [subst_I3]
-  rwa [e] at a
+  simpa [subst_I3] using Prf.allE t (bisection_invariant hLoQF hHiQF hLo2 hHi2 hmidLo hmidHi init hbase)
 
 end Invariant
 

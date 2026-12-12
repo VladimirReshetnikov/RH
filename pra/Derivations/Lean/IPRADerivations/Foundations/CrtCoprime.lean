@@ -137,12 +137,9 @@ variable (mB aB : PTm 2)
 theorem term_eq {x X K y i : PTm n} (hi : Γ ⊢[PRAAx] lt i K) (hx : Γ ⊢[PRAAx] rem x (L mB K y) ≐ rem X (L mB K y)) :
     Γ ⊢[PRAAx] inst2 (wB mB aB) i (pairT (rem x (L mB (succ K) y)) y) ≐ inst2 (wB mB aB) i (pairT X y) := by
   have hmi := m_pos (Γ := Γ) mB i y
-  have hi' : Γ ⊢[PRAAx] lt i (succ K) := le_trans hi (le_succ_self _)
-  have r1 := remdvd (x := x) hmi (L_pos mB (succ K) y) (m_dvd mB (y := y) hi')
-  have r2 := rem_down hmi (L_pos mB K y) (m_dvd mB (y := y) hi) hx
-  have e : Γ ⊢[PRAAx] rem (rem x (L mB (succ K) y)) (succ (inst2 mB i y)) ≐ rem X (succ (inst2 mB i y)) := by
-    rw [mS_at] at r1 r2
-    exact r1.eqTrans r2
+  have e := (remdvd (x := x) hmi (L_pos mB (succ K) y) (m_dvd mB (y := y) (le_trans hi (le_succ_self _)))).eqTrans
+    (rem_down hmi (L_pos mB K y) (m_dvd mB (y := y) hi) hx)
+  rw [mS_at] at e
   exact (w_at mB aB i _ y).eqTrans ((congrMonus (.eqRefl _) (AnalyticNumberTheory.Euler.congrEqb e (.eqRefl _))).eqTrans
     (w_at mB aB i X y).eqSymm)
 
@@ -181,22 +178,16 @@ theorem found_with_bound (B : PR 2)
   let z := rem x (ap2 B (succ K) y)
   have hprefix : Γ ⊢[PRAAx] V mB aB z K y ≐ zero := by
     refine sum_zero_of_bounded (wB mB aB) (pairT z y) K (.allI (.impI ?_))
-    have hi : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift K) := Prf.hyp0
-    have hnext := le_trans hi (le_succ_self (Syn.shift K))
-    have hx1' : Γ.map Fm.shift ⊢[PRAAx] rem (Syn.shift x) (ap2 B (Syn.shift K) (Syn.shift y)) ≐
-        rem (Syn.shift X) (ap2 B (Syn.shift K) (Syn.shift y)) := by
-      simpa [Fm.shift, Syn.shift] using hx1.shift
-    have hV' : Γ.map Fm.shift ⊢[PRAAx] V mB aB (Syn.shift X) (Syn.shift K) (Syn.shift y) ≐ zero := by
-      simpa [Fm.shift, Syn.shift] using hV.shift
     have hmi := m_pos (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) mB (var 0) (Syn.shift y)
-    have reduce := remdvd (x := Syn.shift x) hmi (positive (succ (Syn.shift K)) (Syn.shift y)) (divides hnext)
-    have preserve := rem_down hmi (positive (Syn.shift K) (Syn.shift y)) (divides hi) hx1'.wk
-    simpa [z, Syn.shift] using zero_violation mB aB (reduce.eqTrans (preserve.eqTrans (solution_at mB aB hV'.wk hi)))
-  have next := zero_violation mB aB
-    ((remdvd (m_pos mB K y) (positive (succ K) y) (divides (le_refl (succ K)))).eqTrans hx2)
-  have allZero := (sum_succ' (wB mB aB) K (pairT z y)).eqTrans
-    ((congrAdd hprefix next).eqTrans (add_zero zero))
-  exact search_solution_of_witness mB aB allZero (rem_lt' (positive (succ K) y) x)
+    simpa [z, Syn.shift] using zero_violation mB aB
+      ((remdvd (x := Syn.shift x) hmi (positive (succ (Syn.shift K)) (Syn.shift y)) (divides (le_trans Prf.hyp0 (le_succ_self (Syn.shift K))))).eqTrans
+        ((rem_down hmi (positive (Syn.shift K) (Syn.shift y)) (divides Prf.hyp0)
+          (by simpa [Fm.shift, Syn.shift] using hx1.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk).eqTrans
+          (solution_at mB aB (by simpa [Fm.shift, Syn.shift] using hV.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk Prf.hyp0)))
+  exact search_solution_of_witness mB aB
+    ((sum_succ' (wB mB aB) K (pairT z y)).eqTrans ((congrAdd hprefix
+      (zero_violation mB aB ((remdvd (m_pos mB K y) (positive (succ K) y) (divides (le_refl (succ K)))).eqTrans hx2))).eqTrans (add_zero zero)))
+    (rem_lt' (positive (succ K) y) x)
 
 /-- Merge a compatible congruence and find an extended solution below the next search bound. -/
 theorem extend_with_bound (B : PR 2)
@@ -210,10 +201,9 @@ theorem extend_with_bound (B : PR 2)
     Γ ⊢[PRAAx] (V mB aB (Search.mu (fB mB aB) (ap2 B (succ K) y) (pairT (succ K) y)) (succ K) y ≐ zero) ⋏
       lt (Search.mu (fB mB aB) (ap2 B (succ K) y) (pairT (succ K) y)) (ap2 B (succ K) y) := by
   refine Prf.exE (crt_exists_at (positive K y) (m_pos mB K y) hc) ?_
-  have hV' : Γ.map Fm.shift ⊢[PRAAx] V mB aB (Syn.shift x) (Syn.shift K) (Syn.shift y) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using hV.shift
   ipra_ind_simp [Fm.shift, subst_lt, subst_ap2, subst_pairT, subst_inst2, Syn.shift]
-  exact found_with_bound mB aB B positive divides (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0) hV'.wk
+  exact found_with_bound mB aB B positive divides (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
+    (by simpa [Fm.shift, Syn.shift] using hV.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk
 
 /-- A common solution `x` of `X K y` modulo `L K` and of `a_K` modulo `m_K` gives a solution of the first `K + 1`
 congruences below `L(K + 1)`; the search finds the least one. -/
@@ -231,23 +221,16 @@ theorem step {K y : PTm n}
     (hH : Γ ⊢[PRAAx] H mB (succ K) y ≐ zero) :
     Γ ⊢[PRAAx] (V mB aB (X mB aB (succ K) y) (succ K) y ≐ zero) ⋏ lt (X mB aB (succ K) y) (L mB (succ K) y) := by
   have hs : Γ ⊢[PRAAx] H mB K y + inst2 (hB mB) K y ≐ zero := (sum_succ' (hB mB) K y).eqSymm.eqTrans hH
-  have ih' := Prf.impE ih (left_zero hs)
   have g0 := right_zero hs
   rw [inst2_h] at g0
-  have gK : Γ ⊢[PRAAx] gcd (inst2 (mS mB) K y) (L mB K y) ≐ one := eq_of_viol g0
-  have Lp := L_pos (Γ := Γ) mB K y
-  have gL : Γ ⊢[PRAAx] gcd (L mB K y) (inst2 (mS mB) K y) ≐ one := gcd_comm_one Lp gK
-  have hc : Γ ⊢[PRAAx] rem (X mB aB K y) (gcd (L mB K y) (inst2 (mS mB) K y)) ≐
-      rem (inst2 aB K y) (gcd (L mB K y) (inst2 (mS mB) K y)) :=
-    (congrAp2 remF (.eqRefl _) gL).eqTrans ((rem_one' _).eqTrans
-      ((rem_one' _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) gL.eqSymm)))
+  have gL : Γ ⊢[PRAAx] gcd (L mB K y) (inst2 (mS mB) K y) ≐ one := gcd_comm_one (L_pos (Γ := Γ) mB K y) (eq_of_viol g0)
   exact extend_with_bound mB aB (prodF (mS mB)) (fun j y => L_pos mB j y) (fun hi => m_dvd mB hi)
-    ih'.andE₁ hc
+    (Prf.impE ih (left_zero hs)).andE₁
+    ((congrAp2 remF (.eqRefl _) gL).eqTrans ((rem_one' _).eqTrans ((rem_one' _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) gL.eqSymm))))
 
 theorem base (y : PTm n) :
-    Γ ⊢[PRAAx] (V mB aB (X mB aB zero y) zero y ≐ zero) ⋏ lt (X mB aB zero y) (L mB zero y) := by
-  exact search_solution_of_witness mB aB (sum_zero _ _)
-    (le_congr (.eqRefl _) (prod_zero (Γ := Γ) (mS mB) y).eqSymm (le_refl one))
+    Γ ⊢[PRAAx] (V mB aB (X mB aB zero y) zero y ≐ zero) ⋏ lt (X mB aB zero y) (L mB zero y) :=
+  search_solution_of_witness mB aB (sum_zero _ _) (le_congr (.eqRefl _) (prod_zero (Γ := Γ) (mS mB) y).eqSymm (le_refl one))
 
 /-- **The Chinese remainder theorem for coprime moduli**: if every modulus is coprime to the product of the
 previous ones (`H K y = 0`), the search `X K y` solves all `K` congruences and lies below `∏_{i<K} m_i`. -/
@@ -264,8 +247,7 @@ theorem crt_coprime {K y : PTm n} (hH : Γ ⊢[PRAAx] H mB K y ≐ zero) :
 /-- **The solution**: `X K y ≡ a_i (mod m_i)` for every `i < K`. -/
 theorem crt_coprime_at {K y i : PTm n} (hH : Γ ⊢[PRAAx] H mB K y ≐ zero) (hi : Γ ⊢[PRAAx] lt i K) :
     Γ ⊢[PRAAx] rem (X mB aB K y) (succ (inst2 mB i y)) ≐ rem (inst2 aB i y) (succ (inst2 mB i y)) := by
-  have h := solution_at mB aB (crt_coprime mB aB hH).andE₁ hi
-  rwa [mS_at] at h
+  simpa only [mS_at] using solution_at mB aB (crt_coprime mB aB hH).andE₁ hi
 
 end Step
 

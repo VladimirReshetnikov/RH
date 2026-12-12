@@ -62,58 +62,46 @@ abbrev propJ (V W : PTm 2) (j N x : PTm k) : Fm PTm k :=
 
 /-- `v_j ∑ C_i w_i = w_j ∑ C_i v_i`. -/
 theorem cross_sum (C V W : PTm 2) {j N x : PTm k} (hp : Γ ⊢[PRAAx] propJ V W j N x) :
-    Γ ⊢[PRAAx] inst2 V j x * ap2 (sumF (C * W)) N x ≐ inst2 W j x * ap2 (sumF (C * V)) N x := by
-  have s1 := sum_scale (Γ := Γ) (hB C V W) (C * W) N (inst2 V j x) x (pairT j x) (.allI (.impI (by
-    rw [shift_pairT, inst2_mul C W, show Syn.shift (inst2 V j x) = inst2 V (Syn.shift j) (Syn.shift x) from
-      subst_inst2 _ _ _ _]
-    have e := natEq (Prf.impE hp.allOpen.wk Prf.hyp0)
-    have h := natEq (hB_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) C V W (var 0) (Syn.shift j) (Syn.shift x))
-    ipra_lc h - 𝔞 (inst2 C (var 0) (Syn.shift x)) * e)))
-  have s2 := sum_scale (Γ := Γ) (hB C V W) (C * V) N (inst2 W j x) x (pairT j x) (.allI (.impI (by
-    rw [shift_pairT, inst2_mul C V, show Syn.shift (inst2 W j x) = inst2 W (Syn.shift j) (Syn.shift x) from
-      subst_inst2 _ _ _ _]
-    ipra_lc natEq (hB_at C V W (var 0) (Syn.shift j) (Syn.shift x)))))
-  exact s1.eqSymm.eqTrans s2
+    Γ ⊢[PRAAx] inst2 V j x * ap2 (sumF (C * W)) N x ≐ inst2 W j x * ap2 (sumF (C * V)) N x :=
+  (sum_scale (Γ := Γ) (hB C V W) (C * W) N (inst2 V j x) x (pairT j x) (.allI (.impI (by
+    rw [shift_pairT, inst2_mul C W, show Syn.shift (inst2 V j x) = inst2 V (Syn.shift j) (Syn.shift x) from subst_inst2 _ _ _ _]
+    ipra_lc natEq (hB_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) C V W (var 0) (Syn.shift j) (Syn.shift x)) -
+      𝔞 (inst2 C (var 0) (Syn.shift x)) * natEq (Prf.impE hp.allOpen.wk Prf.hyp0))))).eqSymm.eqTrans
+    (sum_scale (Γ := Γ) (hB C V W) (C * V) N (inst2 W j x) x (pairT j x) (.allI (.impI (by
+      rw [shift_pairT, inst2_mul C V, show Syn.shift (inst2 W j x) = inst2 W (Syn.shift j) (Syn.shift x) from subst_inst2 _ _ _ _]
+      ipra_lc natEq (hB_at C V W (var 0) (Syn.shift j) (Syn.shift x))))))
 
 /-- `v a = v a' + w` gives `w = v (a ∸ a')`. -/
-theorem mul_of_add {v a a' w : PTm k} (h : Γ ⊢[PRAAx] v * a ≐ v * a' + w) : Γ ⊢[PRAAx] w ≐ v * monus a a' := by
-  refine .orE (lt_or_le a a') ?_ ?_
-  · have hl : (lt a a' :: Γ) ⊢[PRAAx] le (succ a) a' := Prf.hyp0
-    have z : (lt a a' :: Γ) ⊢[PRAAx] monus a a' ≐ zero := le_of_lt Prf.hyp0
-    have e := natEq (h.wk : (lt a a' :: Γ) ⊢[PRAAx] _)
-    have w0 : (lt a a' :: Γ) ⊢[PRAAx] le w zero := by
-      ipra_le 𝔞 v + 𝔞 v * sl hl using linear_combination e
-    exact ((monus_zero w).eqSymm.eqTrans w0).eqTrans (mul_eq_zero_of_right z).eqSymm
-  · have ea := natEq (eq_add_of_le (Prf.hyp0 : (le a' a :: Γ) ⊢[PRAAx] le a' a))
-    ipra_lc -natEq (h.wk : (le a' a :: Γ) ⊢[PRAAx] _) + 𝔞 v * ea
+theorem mul_of_add {v a a' w : PTm k} (h : Γ ⊢[PRAAx] v * a ≐ v * a' + w) : Γ ⊢[PRAAx] w ≐ v * monus a a' :=
+  .orE (lt_or_le a a')
+    (((monus_zero w).eqSymm.eqTrans (by
+      have e := natEq (h.wk : (lt a a' :: Γ) ⊢[PRAAx] _)
+      ipra_le 𝔞 v + 𝔞 v * sl (Prf.hyp0 : (lt a a' :: Γ) ⊢[PRAAx] le (succ a) a') using linear_combination e :
+      (lt a a' :: Γ) ⊢[PRAAx] le w zero)).eqTrans
+      (mul_eq_zero_of_right (le_of_lt (Prf.hyp0 : (lt a a' :: Γ) ⊢[PRAAx] lt a a'))).eqSymm)
+    (by ipra_lc -natEq (h.wk : (le a' a :: Γ) ⊢[PRAAx] _) + 𝔞 v * natEq (eq_add_of_le (Prf.hyp0 : (le a' a :: Γ) ⊢[PRAAx] le a' a)))
 
 /-- `w_j = v_j t` for `t = ∑ C_i w_i ∸ ∑ C'_i w_i`. -/
 theorem scale_at (C C' V W : PTm 2) {j N x : PTm k}
     (hv : Γ ⊢[PRAAx] ap2 (sumF (C * V)) N x ≐ ap2 (sumF (C' * V)) N x + one)
     (hp : Γ ⊢[PRAAx] propJ V W j N x) :
-    Γ ⊢[PRAAx] inst2 W j x ≐ inst2 V j x * monus (ap2 (sumF (C * W)) N x) (ap2 (sumF (C' * W)) N x) := by
-  refine mul_of_add ?_
-  ipra_lc natEq (cross_sum C V W hp) - natEq (cross_sum C' V W hp) + 𝔞 (inst2 W j x) * natEq hv
+    Γ ⊢[PRAAx] inst2 W j x ≐ inst2 V j x * monus (ap2 (sumF (C * W)) N x) (ap2 (sumF (C' * W)) N x) :=
+  mul_of_add (by ipra_lc natEq (cross_sum C V W hp) - natEq (cross_sum C' V W hp) + 𝔞 (inst2 W j x) * natEq hv)
+
+private theorem pos_of_mul_one {a b : PTm k} (h : Γ ⊢[PRAAx] a * b ≐ one) : Γ ⊢[PRAAx] a ≐ succ (pred a) :=
+  .orE (zero_or_succ a)
+    (succ_ne_zero' _ (by
+      have e := natEq (h.wk : ((a ≐ zero) :: Γ) ⊢[PRAAx] _)
+      have z := natEq (Prf.hyp0 : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero)
+      apply deriveNat; ipra_simps; linear_combination -e + 𝔞 b * z :
+      ((a ≐ zero) :: Γ) ⊢[PRAAx] succ (zero : PTm k) ≐ zero))
+    Prf.hyp0
 
 /-- `t s = 1` gives `t = 1`. -/
 theorem one_of_mul {t s : PTm k} (h : Γ ⊢[PRAAx] t * s ≐ one) : Γ ⊢[PRAAx] t ≐ one := by
-  have hs : Γ ⊢[PRAAx] s ≐ succ (pred s) := by
-    refine .orE (zero_or_succ s) ?_ Prf.hyp0
-    have e := natEq (h.wk : ((s ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have z := natEq (Prf.hyp0 : ((s ≐ zero) :: Γ) ⊢[PRAAx] s ≐ zero)
-    exact succ_ne_zero' _ (by apply deriveNat; ipra_simps; linear_combination -e + 𝔞 t * z :
-      ((s ≐ zero) :: Γ) ⊢[PRAAx] succ (zero : PTm k) ≐ zero)
-  have ht : Γ ⊢[PRAAx] t ≐ succ (pred t) := by
-    refine .orE (zero_or_succ t) ?_ Prf.hyp0
-    have e := natEq (h.wk : ((t ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have z := natEq (Prf.hyp0 : ((t ≐ zero) :: Γ) ⊢[PRAAx] t ≐ zero)
-    exact succ_ne_zero' _ (by apply deriveNat; ipra_simps; linear_combination -e + 𝔞 s * z :
-      ((t ≐ zero) :: Γ) ⊢[PRAAx] succ (zero : PTm k) ≐ zero)
-  have e := natEq h; have es := natEq hs; have et := natEq ht
-  have l1 : Γ ⊢[PRAAx] le t one := by
-    ipra_le 𝔞 t * 𝔞 (pred s) using linear_combination -e + 𝔞 t * es
-  have l2 : Γ ⊢[PRAAx] le one t := by ipra_le 𝔞 (pred t) using linear_combination et
-  exact le_antisymm l1 l2
+  have e := natEq h; have es := natEq (pos_of_mul_one ((mul_comm s t).eqTrans h)); have et := natEq (pos_of_mul_one h)
+  exact le_antisymm (by ipra_le 𝔞 t * 𝔞 (pred s) using linear_combination -e + 𝔞 t * es)
+    (by ipra_le 𝔞 (pred t) using linear_combination et)
 
 /-- The proportionality equations `v_i w_j = v_j w_i` for all `i, j < N`. -/
 abbrev propAll (V W : PTm 2) (N x : PTm k) : Fm PTm k :=
@@ -123,14 +111,12 @@ theorem shift_sum_eq {f g : PTm 2} {N x : PTm k}
     (h : Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N x + one) :
     Γ.map Fm.shift ⊢[PRAAx] ap2 (sumF f) (Syn.shift N) (Syn.shift x) ≐
       ap2 (sumF g) (Syn.shift N) (Syn.shift x) + one := by
-  have e := h.shift
-  simpa [Fm.shift, Syn.shift] using e
+  simpa [Fm.shift, Syn.shift] using h.shift
 
 /-- The symmetric proportionality equations. -/
 theorem propJ_symm {V W : PTm 2} {j N x : PTm k} (h : Γ ⊢[PRAAx] propJ V W j N x) :
-    Γ ⊢[PRAAx] propJ W V j N x := by
-  refine .allI (.impI ?_)
-  ipra_lc -natEq (Prf.impE h.allOpen.wk Prf.hyp0)
+    Γ ⊢[PRAAx] propJ W V j N x :=
+  .allI (.impI (by ipra_lc -natEq (Prf.impE h.allOpen.wk Prf.hyp0)))
 
 /-- `∑ C_i W_i ∸ ∑ C'_i W_i`. -/
 abbrev tT (C C' W : PTm 2) (N x : PTm k) : PTm k := monus (ap2 (sumF (C * W)) N x) (ap2 (sumF (C' * W)) N x)
@@ -144,37 +130,26 @@ theorem vector_unique (C C' D D' V W : PTm 2) {N x : PTm k}
     (hw : Γ ⊢[PRAAx] ap2 (sumF (D * W)) N x ≐ ap2 (sumF (D' * W)) N x + one)
     (hp : Γ ⊢[PRAAx] propAll V W N x) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 W (var 0) (Syn.shift x) ≐ inst2 V (var 0) (Syn.shift x)) := by
-  have hv' := shift_sum_eq hv
-  have hw' := shift_sum_eq hw
   have sW : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 W (var 0) (Syn.shift x) ≐
       inst2 V (var 0) (Syn.shift x) * tT C C' W (Syn.shift N) (Syn.shift x)) :=
-    .allI (.impI (scale_at C C' V W hv'.wk (Prf.impE hp.allOpen.wk Prf.hyp0)))
+    .allI (.impI (scale_at C C' V W (shift_sum_eq hv).wk (Prf.impE hp.allOpen.wk Prf.hyp0)))
   have sV : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 V (var 0) (Syn.shift x) ≐
       inst2 W (var 0) (Syn.shift x) * tT D D' V (Syn.shift N) (Syn.shift x)) :=
-    .allI (.impI (scale_at D D' W V hw'.wk (propJ_symm (Prf.impE hp.allOpen.wk Prf.hyp0))))
-  -- `v_i = (t s) v_i`, summed against `C`
+    .allI (.impI (scale_at D D' W V (shift_sum_eq hw).wk (propJ_symm (Prf.impE hp.allOpen.wk Prf.hyp0))))
   have vts : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 V (var 0) (Syn.shift x) ≐
       (tT C C' W (Syn.shift N) (Syn.shift x) * tT D D' V (Syn.shift N) (Syn.shift x)) *
-        inst2 V (var 0) (Syn.shift x)) := by
-    refine .allI (.impI ?_)
-    have a := natEq (Prf.impE sW.allOpen.wk Prf.hyp0)
-    ipra_lc natEq (Prf.impE sV.allOpen.wk Prf.hyp0) + 𝔞 (tT D D' V (Syn.shift N) (Syn.shift x)) * a
+        inst2 V (var 0) (Syn.shift x)) :=
+    .allI (.impI (by ipra_lc natEq (Prf.impE sV.allOpen.wk Prf.hyp0) + 𝔞 (tT D D' V (Syn.shift N) (Syn.shift x)) * natEq (Prf.impE sW.allOpen.wk Prf.hyp0)))
   have scaled : Γ ⊢[PRAAx] ap2 (sumF (C * V)) N x ≐
-      (tT C C' W N x * tT D D' V N x) * ap2 (sumF (C * V)) N x := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_mul2, shift_tT, shift_tT, inst2_mul C V]
-    ipra_lc 𝔞 (inst2 C (var 0) (Syn.shift x)) * natEq (Prf.impE vts.allOpen.wk Prf.hyp0)
-  have x1 := natEq scaled; have e := natEq hv
-  have ts : Γ ⊢[PRAAx] tT C C' W N x * tT D D' V N x ≐ one := by
-    refine (mul_cancel (D := succ (ap2 (sumF (C' * V)) N x)) (Common.succ_pos _) ?_).eqSymm
-    ipra_lc x1 - (1 - 𝔞 (tT C C' W N x) * 𝔞 (tT D D' V N x)) * e
-  have t1 := one_of_mul ts
-  have t1s : Γ.map Fm.shift ⊢[PRAAx] tT C C' W (Syn.shift N) (Syn.shift x) ≐ one := by
-    have h0 := t1.shift
-    rwa [show Fm.shift (tT C C' W N x ≐ one) = (Syn.shift (tT C C' W N x) ≐ Syn.shift one) from rfl,
-      shift_tT, show Syn.shift (one : PTm k) = one by simp [Syn.shift]] at h0
-  refine .allI (.impI ?_)
-  exact (Prf.impE sW.allOpen.wk Prf.hyp0).eqTrans ((congrMul (.eqRefl _) t1s.wk).eqTrans
-    (by ipra_ring))
+      (tT C C' W N x * tT D D' V N x) * ap2 (sumF (C * V)) N x :=
+    sum_scale _ _ _ _ _ _ (.allI (.impI (by
+      rw [shift_mul2, shift_tT, shift_tT, inst2_mul C V]
+      ipra_lc 𝔞 (inst2 C (var 0) (Syn.shift x)) * natEq (Prf.impE vts.allOpen.wk Prf.hyp0))))
+  have t1 : Γ ⊢[PRAAx] tT C C' W N x ≐ one := one_of_mul (s := tT D D' V N x)
+    ((mul_cancel (D := succ (ap2 (sumF (C' * V)) N x)) (Common.succ_pos _)
+      (by ipra_lc natEq scaled - (1 - 𝔞 (tT C C' W N x) * 𝔞 (tT D D' V N x)) * natEq hv)).eqSymm)
+  exact .allI (.impI ((Prf.impE sW.allOpen.wk Prf.hyp0).eqTrans
+    ((congrMul (.eqRefl _) (by simpa [Fm.shift, Syn.shift, shift_tT] using t1.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk).eqTrans
+      (by ipra_ring))))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveVectorUnique

@@ -83,11 +83,9 @@ theorem inst2_oB (i x : PTm n) : inst2 (oB w) i x = par i * inst2 w i x := by
   simp [inst2]
 
 theorem Ev_succ (k x : PTm n) : Γ ⊢[PRAAx] Ev w (succ k) x ≐ Ev w k x + monus one (par k) * inst2 w k x := by
-  have h := sum_succ' (Γ := Γ) (eB w) k x
-  rwa [inst2_eB] at h
+  have h := sum_succ' (Γ := Γ) (eB w) k x; rwa [inst2_eB] at h
 theorem Od_succ (k x : PTm n) : Γ ⊢[PRAAx] Od w (succ k) x ≐ Od w k x + par k * inst2 w k x := by
-  have h := sum_succ' (Γ := Γ) (oB w) k x
-  rwa [inst2_oB] at h
+  have h := sum_succ' (Γ := Γ) (oB w) k x; rwa [inst2_oB] at h
 
 theorem Ev_one (x : PTm n) : Γ ⊢[PRAAx] Ev w (succ zero) x ≐ inst2 w zero x := by
   ipra_lc natEq (Ev_succ (Γ := Γ) w zero x) + natEq (sum_zero (Γ := Γ) (eB w) x) +
@@ -107,22 +105,21 @@ abbrev DecInv (k x : PTm n) : Fm PTm n :=
 
 theorem dec_base (x : PTm n) : Γ ⊢[PRAAx] DecInv w zero x := by
   have a := natEq (Ev_one (Γ := Γ) w x); have b := natEq (Od_one (Γ := Γ) w x)
-  have d := natEq (par_zero (Γ := Γ) (n := n))
   refine .andI (le_of_eq_add (d := zero) ?_) (le_of_eq_add (d := zero) ?_)
   · ipra_lc a - b - 𝔞 (inst2 w zero x) * natEq ((congrMonus (.eqRefl one) (par_zero (Γ := Γ))).eqTrans (monus_zero _))
-  · ipra_lc b - a - 𝔞 (inst2 w zero x) * d
+  · ipra_lc b - a - 𝔞 (inst2 w zero x) * natEq (par_zero (Γ := Γ) (n := n))
 
 theorem dec_step {k x : PTm n} (ih : Γ ⊢[PRAAx] DecInv w k x)
     (hm : Γ ⊢[PRAAx] le (inst2 w (succ k) x) (inst2 w k x)) : Γ ⊢[PRAAx] DecInv w (succ k) x := by
-  have i1 := natEq (eq_add_of_le (Prf.andE₁ ih)); have i2 := natEq (eq_add_of_le (Prf.andE₂ ih))
   have sE := natEq (Ev_succ (Γ := Γ) w (succ k) x); have sO := natEq (Od_succ (Γ := Γ) w (succ k) x)
-  have p1 := natEq (par_succ (Γ := Γ) k); have q1 := natEq (compl_succ (Γ := Γ) k)
   refine .andI (le_of_eq_add (d := monus one (par k) * monus (inst2 w k x) (inst2 w (succ k) x) +
     monus (Ev w (succ k) x) (Od w (succ k) x + monus one (par k) * inst2 w k x)) ?_)
     (le_of_eq_add (d := par k * monus (inst2 w k x) (inst2 w (succ k) x) +
     monus (Od w (succ k) x + inst2 w zero x) (Ev w (succ k) x + par k * inst2 w k x)) ?_)
-  · ipra_lc sE - sO + i1 + 𝔞 (monus one (par k)) * natEq (eq_add_of_le hm) - 𝔞 (inst2 w (succ k) x) * p1
-  · ipra_lc sO - sE + i2 + 𝔞 (par k) * natEq (eq_add_of_le hm) - 𝔞 (inst2 w (succ k) x) * q1
+  · ipra_lc sE - sO + natEq (eq_add_of_le (Prf.andE₁ ih)) + 𝔞 (monus one (par k)) * natEq (eq_add_of_le hm) -
+      𝔞 (inst2 w (succ k) x) * natEq (par_succ (Γ := Γ) k)
+  · ipra_lc sO - sE + natEq (eq_add_of_le (Prf.andE₂ ih)) + 𝔞 (par k) * natEq (eq_add_of_le hm) -
+      𝔞 (inst2 w (succ k) x) * natEq (compl_succ (Γ := Γ) k)
 
 /-- `w_{i+1} ≤ w_i` for `i + 1 < N`. -/
 abbrev Dec (N x : PTm n) : Fm PTm n :=
@@ -138,12 +135,8 @@ theorem dec_all {N x : PTm n} (h : Γ ⊢[PRAAx] Dec w N x) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ DecInv w (var 0) (Syn.shift x)) := by
   ipra_qfind (⟨lt_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_lt, subst_inst2, subst_ap1, subst_ap2]
   · exact .impI (dec_base w x)
-  · refine .impI ?_
-    have hk : (lt (succ (var 0)) (Syn.shift N) :: (lt (var 0) (Syn.shift N) ⟶ DecInv w (var 0) (Syn.shift x)) ::
-      Γ.map Fm.shift) ⊢[PRAAx] lt (succ (var 0)) (Syn.shift N) := Prf.hyp0
-    have ih := Prf.impE Prf.hyp1 (le_of_lt hk)
-    have hm := Prf.impE h.allOpen.wk.wk hk
-    exact dec_step w ih hm
+  · exact .impI (dec_step w (Prf.impE Prf.hyp1 (le_of_lt (Prf.hyp0 : (lt (succ (var 0)) (Syn.shift N) :: _) ⊢[PRAAx] _)))
+      (Prf.impE h.allOpen.wk.wk Prf.hyp0))
 
 /-- `lem:decreasing`: for `w_0 ≥ w_1 ≥ ⋯ ≥ w_m`, `O ≤ E ≤ O + w_0`, i.e.
 `0 ≤ ∑_{i ≤ m} (−1)^i w_i ≤ w_0`. -/
@@ -173,32 +166,23 @@ theorem inc_base (x : PTm n) : Γ ⊢[PRAAx] IncInv w zero x := by
 
 theorem inc_step {k x : PTm n} (ih : Γ ⊢[PRAAx] IncInv w k x)
     (hm : Γ ⊢[PRAAx] le (inst2 w k x) (inst2 w (succ k) x)) : Γ ⊢[PRAAx] IncInv w (succ k) x := by
-  have i1 := natEq (eq_add_of_le (Prf.andE₁ ih)); have i2 := natEq (eq_add_of_le (Prf.andE₂ ih))
-  have m := natEq (eq_add_of_le hm)
+  have i1 := natEq (eq_add_of_le (Prf.andE₁ ih)); have i2 := natEq (eq_add_of_le (Prf.andE₂ ih)); have m := natEq (eq_add_of_le hm)
   have sE := natEq (Ev_succ (Γ := Γ) w (succ k) x); have sO := natEq (Od_succ (Γ := Γ) w (succ k) x)
   have p1 := natEq (par_succ (Γ := Γ) k); have q1 := natEq (compl_succ (Γ := Γ) k)
   have ps := natEq (par_sum (Γ := Γ) k); have pp := natEq (par_prod (Γ := Γ) k)
   refine .andI (le_of_eq_add (d := monus (Ys w k x + inst2 w k x) (Xs w k x) +
     monus (inst2 w (succ k) x) (inst2 w k x)) ?_) (le_of_eq_add (d := monus (Xs w k x) (Ys w k x)) ?_)
-  · apply deriveNat; ipra_simps
-    rw [sE, sO, p1, q1]
-    linear_combination i2 + m + (𝔞 (par k) + 𝔞 (monus one (par k)) + 1) * 𝔞 (inst2 w (succ k) x) * ps -
-      4 * 𝔞 (inst2 w (succ k) x) * pp
-  · apply deriveNat; ipra_simps
-    rw [sE, sO, p1, q1]
-    linear_combination i1 - (𝔞 (par k) + 𝔞 (monus one (par k)) + 1) * 𝔞 (inst2 w (succ k) x) * ps +
-      4 * 𝔞 (inst2 w (succ k) x) * pp
+  · apply deriveNat; ipra_simps; rw [sE, sO, p1, q1]
+    linear_combination i2 + m + (𝔞 (par k) + 𝔞 (monus one (par k)) + 1) * 𝔞 (inst2 w (succ k) x) * ps - 4 * 𝔞 (inst2 w (succ k) x) * pp
+  · apply deriveNat; ipra_simps; rw [sE, sO, p1, q1]
+    linear_combination i1 - (𝔞 (par k) + 𝔞 (monus one (par k)) + 1) * 𝔞 (inst2 w (succ k) x) * ps + 4 * 𝔞 (inst2 w (succ k) x) * pp
 
 theorem inc_all {N x : PTm n} (h : Γ ⊢[PRAAx] Inc w N x) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ IncInv w (var 0) (Syn.shift x)) := by
   ipra_qfind (⟨lt_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_lt, subst_inst2, subst_ap1, subst_ap2]
   · exact .impI (inc_base w x)
-  · refine .impI ?_
-    have hk : (lt (succ (var 0)) (Syn.shift N) :: (lt (var 0) (Syn.shift N) ⟶ IncInv w (var 0) (Syn.shift x)) ::
-      Γ.map Fm.shift) ⊢[PRAAx] lt (succ (var 0)) (Syn.shift N) := Prf.hyp0
-    have ih := Prf.impE Prf.hyp1 (le_of_lt hk)
-    have hm := Prf.impE h.allOpen.wk.wk hk
-    exact inc_step w ih hm
+  · exact .impI (inc_step w (Prf.impE Prf.hyp1 (le_of_lt (Prf.hyp0 : (lt (succ (var 0)) (Syn.shift N) :: _) ⊢[PRAAx] _)))
+      (Prf.impE h.allOpen.wk.wk Prf.hyp0))
 
 /-- `lem:increasing`: for `b_0 ≤ b_1 ≤ ⋯ ≤ b_m`, `|∑_{i ≤ m} (−1)^i b_i| ≤ b_m`, i.e.
 `E ≤ O + b_m ∧ O ≤ E + b_m`. -/
@@ -209,20 +193,20 @@ theorem alt_increasing {m x : PTm n} (h : Γ ⊢[PRAAx] Inc w (succ m) x) :
   refine .orE (par_cases m) ?_ ?_
   · have hp := natEq (Prf.hyp0 : ((par m ≐ zero) :: Γ) ⊢[PRAAx] _)
     have c := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((par m ≐ zero) :: Γ) ⊢[PRAAx] _)).eqTrans (monus_zero _))
-    have j1 := natEq (eq_add_of_le ((Prf.andE₁ j).wk (ψ := par m ≐ zero)))
-    have j2 := natEq (eq_add_of_le ((Prf.andE₂ j).wk (ψ := par m ≐ zero)))
     refine .andI (le_of_eq_add (d := monus (Ys w m x + inst2 w m x) (Xs w m x)) ?_)
       (le_of_eq_add (d := monus (Xs w m x) (Ys w m x) + inst2 w m x) ?_)
-    · ipra_lc j2 - (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * c + (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * hp
-    · ipra_lc j1 - (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * c + (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * hp
+    · ipra_lc natEq (eq_add_of_le ((Prf.andE₂ j).wk (ψ := par m ≐ zero))) -
+        (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * c + (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * hp
+    · ipra_lc natEq (eq_add_of_le ((Prf.andE₁ j).wk (ψ := par m ≐ zero))) -
+        (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * c + (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * hp
   · have hp := natEq (Prf.hyp0 : ((par m ≐ one) :: Γ) ⊢[PRAAx] _)
     have c := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((par m ≐ one) :: Γ) ⊢[PRAAx] _)).eqTrans (monus_self _))
-    have j1 := natEq (eq_add_of_le ((Prf.andE₁ j).wk (ψ := par m ≐ one)))
-    have j2 := natEq (eq_add_of_le ((Prf.andE₂ j).wk (ψ := par m ≐ one)))
     refine .andI (le_of_eq_add (d := monus (Xs w m x) (Ys w m x) + inst2 w m x) ?_)
       (le_of_eq_add (d := monus (Ys w m x + inst2 w m x) (Xs w m x)) ?_)
-    · ipra_lc j1 - (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * hp + (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * c
-    · ipra_lc j2 - (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * hp + (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * c
+    · ipra_lc natEq (eq_add_of_le ((Prf.andE₁ j).wk (ψ := par m ≐ one))) -
+        (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * hp + (𝔞 (Od w (succ m) x) - 𝔞 (Ev w (succ m) x)) * c
+    · ipra_lc natEq (eq_add_of_le ((Prf.andE₂ j).wk (ψ := par m ≐ one))) -
+        (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * hp + (𝔞 (Ev w (succ m) x) - 𝔞 (Od w (succ m) x)) * c
 
 end Alternating
 
@@ -240,16 +224,9 @@ alias odd_pos := Common.succ_pos
 
 theorem block_step {P d F : PTm n}
     (ih : Γ ⊢[PRAAx] le (T (P + d) F) (T P F + d * quo F (succ (two * P)))) :
-    Γ ⊢[PRAAx] le (T (P + succ d) F) (T P F + succ d * quo F (succ (two * P))) := by
-  have e : Γ ⊢[PRAAx] T (P + succ d) F ≐ T (P + d) F + quo F (succ (two * (P + d))) := by
-    refine (congrAp2 (sumF tB) (add_succ _ _) (.eqRefl _)).eqTrans ((sum_succ' tB _ _).eqTrans ?_)
-    rw [inst2_t]
-    exact .eqRefl _
-  have hle : Γ ⊢[PRAAx] le (succ (two * P)) (succ (two * (P + d))) :=
-    le_of_eq_add (d := two * d) (by ipra_ring)
-  have hq := quo_anti (F := F) (odd_pos _) hle
-  refine le_congr e.eqSymm ?_ (add_le_add ih hq)
-  ipra_ring
+    Γ ⊢[PRAAx] le (T (P + succ d) F) (T P F + succ d * quo F (succ (two * P))) :=
+  le_congr ((congrAp2 (sumF tB) (add_succ _ _) (.eqRefl _)).eqTrans (by simpa only [inst2_t] using sum_succ' (Γ := Γ) tB (P + d) F)).eqSymm
+    (by ipra_ring) (add_le_add ih (quo_anti (F := F) (odd_pos _) (le_of_eq_add (d := two * d) (by ipra_ring))))
 
 /-- The block `P ≤ j < P + d` of `T` adds at most `d ⌊F/(2P+1)⌋`. -/
 theorem block_up (P d F : PTm n) :
@@ -263,20 +240,16 @@ theorem block_up (P d F : PTm n) :
 theorem T_one (F : PTm n) : Γ ⊢[PRAAx] T (pw two zero) F ≐ F := by
   refine (congrAp2 (sumF tB) (pw_zero _) (.eqRefl _)).eqTrans ((sum_singleton tB F).eqTrans ?_)
   rw [inst2_t]
-  refine quo_eq (q := F) (r := zero) (odd_pos _) ?_ ?_
-  · ipra_ring
-  · exact le_of_eq_add (d := two * zero) (by ipra_ring)
+  exact quo_eq (q := F) (r := zero) (odd_pos _) (by ipra_ring) (le_of_eq_add (d := two * zero) (by ipra_ring))
 
 theorem dyadic_step {j F : PTm n} (ih : Γ ⊢[PRAAx] le (two * T (pw two j) F) ((two + j) * F)) :
     Γ ⊢[PRAAx] le (two * T (pw two (succ j)) F) ((two + succ j) * F) := by
-  have bl := block_up (Γ := Γ) (pw two j) (pw two j) F
-  have eS : Γ ⊢[PRAAx] T (pw two (succ j)) F ≐ T (pw two j + pw two j) F :=
-    congrAp2 (sumF tB) ((pw_succ _ _).eqTrans (by ipra_ring)) (.eqRefl _)
-  have e₁ := natEq (eq_add_of_le ih); have e₂ := natEq (eq_add_of_le bl); have e₃ := natEq eS
   refine le_of_eq_add (d := monus ((two + j) * F) (two * T (pw two j) F) +
     two * monus (T (pw two j) F + pw two j * quo F (succ (two * pw two j))) (T (pw two j + pw two j) F) +
     quo F (succ (two * pw two j)) + rem F (succ (two * pw two j))) ?_
-  ipra_lc e₁ + 2 * e₂ - 2 * e₃ + natEq (div_eq (j := F) (odd_pos (Γ := Γ) (two * pw two j)))
+  ipra_lc natEq (eq_add_of_le ih) + 2 * natEq (eq_add_of_le (block_up (Γ := Γ) (pw two j) (pw two j) F)) -
+    2 * natEq (congrAp2 (sumF tB) ((pw_succ (Γ := Γ) two j).eqTrans (by ipra_ring : Γ ⊢[PRAAx] pw two j * two ≐ pw two j + pw two j)) (.eqRefl F)) +
+    natEq (div_eq (j := F) (odd_pos (Γ := Γ) (two * pw two j)))
 
 /-- `lem:harmonic` (`eq:harmonic`), cleared: `2 ∑_{j<2^r} ⌊F/(2j+1)⌋ ≤ (r + 2) F` for every `F`, so
 `2 H_{2^r} ≤ r + 2`, i.e. `H_{2^r} ≤ 1 + r/2`. -/

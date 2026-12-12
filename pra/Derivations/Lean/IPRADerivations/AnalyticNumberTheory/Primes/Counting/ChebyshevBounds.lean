@@ -43,8 +43,7 @@ private theorem lcmu_dvd_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] dvd (lcmu a) (lcmu b) := by
   refine dvd_of_all_val_le (lcmu_pos a) (lcmu_pos b) (.allI (.impI ?_))
   have hp := prime_of_isP (Prf.hyp0 (Γ := Γ.map Fm.shift) (φ := isP (var 0) ≐ one))
-  have cutoff := (lcm_valuation hp (Syn.shift b)).andE₂
-  simpa [Syn.shift] using val_le_of_lt_pow hp (lt_of_le_of_lt (Order.shift_le h).wk cutoff)
+  simpa [Syn.shift] using val_le_of_lt_pow hp (lt_of_le_of_lt (Order.shift_le h).wk (lcm_valuation hp (Syn.shift b)).andE₂)
 
 theorem lcmu_dvd_add (a d : PTm n) : Γ ⊢[PRAAx] dvd (lcmu a) (lcmu (a + d)) :=
   lcmu_dvd_of_le (le_add_right a d)
@@ -59,47 +58,38 @@ theorem lcmu_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (lcm
 theorem val_double {q k : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
     Γ ⊢[PRAAx] le (val q (lcmu (two * k))) (val q (lcmu k) +
       (isP q * sg (monus (pw q (val q (lcmu (two * k)))) k)) * sg (monus (succ (two * k)) q)) := by
-  have B2 := Prf.andE₂ (lcm_valuation hq k)
   have cutoff : Γ ⊢[PRAAx] lt (two * k) (pw q (succ (succ (val q (lcmu k))))) :=
     lt_of_lt_of_le (le_of_eq_add (d := one) (by ipra_ring) : Γ ⊢[PRAAx] lt (two * k) (succ k * two))
-      (le_congr (.eqRefl _) (pw_succ _ _).eqSymm (le_mul_mono B2 (prime_two hq)))
-  refine .orE (lt_or_le (two * k) q) ?_ ?_
-  · exact le_congr (val_zero_of_lt_prime hq.wk Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
-  let C : List (Fm PTm n) := le q (two * k) :: Γ
-  have hqk : C ⊢[PRAAx] le q (two * k) := Prf.hyp0
-  have s1 := sg_lt (Order.succ_le_succ hqk)
-  have rhs : C ⊢[PRAAx] val q (lcmu k) + (isP q * sg (monus (pw q (val q (lcmu (two * k)))) k)) *
-      sg (monus (succ (two * k)) q) ≐ val q (lcmu k) + sg (monus (pw q (val q (lcmu (two * k)))) k) :=
-    congrAdd (.eqRefl _) ((congrMul ((congrMul (isP_of_prime hq.wk) (.eqRefl _)).eqTrans (one_mul _)) s1).eqTrans
-      (EulerDomination.mul_one' _))
-  refine le_congr (.eqRefl _) rhs.eqSymm ?_
-  refine .orE (lt_or_le k (pw q (val q (lcmu (two * k))))) ?_ ?_
-  · exact le_congr (.eqRefl _) (congrAdd (.eqRefl _) (sg_lt Prf.hyp0)).eqSymm
-      (le_congr (.eqRefl _) (by ipra_ring) (val_le_of_lt_pow hq.wk.wk cutoff.wk.wk))
-  · exact le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (sg_le Prf.hyp0)).eqTrans (add_zero _)).eqSymm
-      (le_val_of_pow_le hq.wk.wk Prf.hyp0)
+      (le_congr (.eqRefl _) (pw_succ _ _).eqSymm (le_mul_mono (Prf.andE₂ (lcm_valuation hq k)) (prime_two hq)))
+  refine .orE (lt_or_le (two * k) q)
+    (le_congr (val_zero_of_lt_prime hq.wk Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)) ?_
+  refine le_congr (.eqRefl _) (congrAdd (.eqRefl _)
+    ((congrMul ((congrMul (isP_of_prime hq.wk) (.eqRefl _)).eqTrans (one_mul _))
+      (sg_lt (Order.succ_le_succ (Prf.hyp0 : (le q (two * k) :: Γ) ⊢[PRAAx] le q (two * k))))).eqTrans
+      (EulerDomination.mul_one' _))).eqSymm
+    (.orE (lt_or_le k (pw q (val q (lcmu (two * k)))))
+      (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (sg_lt Prf.hyp0)).eqSymm
+        (le_congr (.eqRefl _) (by ipra_ring) (val_le_of_lt_pow hq.wk.wk cutoff.wk.wk)))
+      (le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (sg_le Prf.hyp0)).eqTrans (add_zero _)).eqSymm
+        (le_val_of_pow_le hq.wk.wk Prf.hyp0)))
 
 /-- `lcm(1, …, 2k) ∣ lcm(1, …, k) · ∏_{k<p^a≤2k} p`. -/
 theorem double_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (lcmu (two * k)) (lcmu k * Pw k) := by
-  have pp := Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) k) (PE_pos (Γ := Γ) cB (succ (two * k)) k)
-  have hs1 : Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) := by simp [Syn.shift]
-  have hs2 : Syn.shift (lcmu k * Pw k) = lcmu (Syn.shift k) * Pw (Syn.shift k) := by simp [Syn.shift]
-  refine dvd_of_all_val_le (lcmu_pos _) pp (.allI (.impI ?_))
-  rw [hs1, hs2]
-  let Q : List (Fm PTm (n + 1)) := (isP (var 0) ≐ one) :: Γ.map Fm.shift
-  have hv : Q ⊢[PRAAx] prime (var 0) := prime_of_isP Prf.hyp0
-  have vm := val_mul hv (lcmu_pos (Syn.shift k)) (PE_pos cB (succ (two * Syn.shift k)) (Syn.shift k))
+  refine dvd_of_all_val_le (lcmu_pos _) (Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) k) (PE_pos (Γ := Γ) cB (succ (two * k)) k)) (.allI (.impI ?_))
+  rw [show Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) by simp [Syn.shift],
+    show Syn.shift (lcmu k * Pw k) = lcmu (Syn.shift k) * Pw (Syn.shift k) by simp [Syn.shift]]
+  have hv : ((isP (var 0) ≐ one) :: Γ.map Fm.shift) ⊢[PRAAx] prime (var 0) := prime_of_isP Prf.hyp0
   have vp := val_PE hv cB (succ (two * Syn.shift k)) (Syn.shift k)
   rw [inst2_XE, inst2_cB] at vp
-  exact le_congr (.eqRefl _) (vm.eqTrans (congrAdd (.eqRefl _) vp)).eqSymm (val_double hv)
+  exact le_congr (.eqRefl _) ((val_mul hv (lcmu_pos (Syn.shift k)) (PE_pos cB (succ (two * Syn.shift k)) (Syn.shift k))).eqTrans
+    (congrAdd (.eqRefl _) vp)).eqSymm (val_double hv)
 
 /-- `cor:chebyshev-bounds`, `ψ(2n) − ψ(n) ≤ 2n log 2`: `lcm(1, …, 2k) ≤ lcm(1, …, k) · 4^k`. -/
-theorem double_lcm (k : PTm n) : Γ ⊢[PRAAx] le (lcmu (two * k)) (lcmu k * pw two (two * k)) := by
-  have pp := Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) k) (PE_pos (Γ := Γ) cB (succ (two * k)) k)
-  have cpos := BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) k)
-  have l1 := dvd_le' (lcmu_pos _) (double_dvd k) pp
-  have l2 : Γ ⊢[PRAAx] le (Pw k) (cb k) := dvd_le' (PE_pos _ _ _) (window_dvd k) cpos
-  exact le_trans l1 (le_mul_mono (le_refl _) (le_trans l2 (Combinatorics.CentralBinomial.central_upper k)))
+theorem double_lcm (k : PTm n) : Γ ⊢[PRAAx] le (lcmu (two * k)) (lcmu k * pw two (two * k)) :=
+  le_trans (dvd_le' (lcmu_pos _) (double_dvd k) (Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) k) (PE_pos (Γ := Γ) cB (succ (two * k)) k)))
+    (le_mul_mono (le_refl _) (le_trans (dvd_le' (PE_pos _ _ _) (window_dvd k)
+      (BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) k)))
+      (Combinatorics.CentralBinomial.central_upper k)))
 
 /-! ## The upper bound `lcm(1, …, x) ≤ 2^{4x}` -/
 
@@ -112,46 +102,32 @@ alias two_pos' := LeanProofs.IPRA.Common.two_pos
 
 theorem lcmu_one : Γ ⊢[PRAAx] lcmu (one : PTm n) ≐ one := by
   have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
-  have g1 : Γ ⊢[PRAAx] gcd (one : PTm n) one ≐ one := eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := one) h1))
-  have cg : Γ ⊢[PRAAx] gcd (lcmu (zero : PTm n)) (succ zero) ≐ one :=
-    (DiophantineNumberTheory.QuarticStep.congrGcd lcmu_zero (.eqRefl _)).eqTrans g1
-  refine (lcmu_succ zero).eqTrans ((congrAp2 quoF (congrMul lcmu_zero (.eqRefl _)) cg).eqTrans ?_)
-  exact Totient.quo_eq h1 (r := zero) (by ipra_ring) (Multiplicative.zero_lt' h1)
+  exact (lcmu_succ zero).eqTrans ((congrAp2 quoF (congrMul lcmu_zero (.eqRefl _))
+    ((DiophantineNumberTheory.QuarticStep.congrGcd lcmu_zero (.eqRefl _)).eqTrans
+      (eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := one) h1))))).eqTrans
+    (Totient.quo_eq h1 (r := zero) (by ipra_ring) (Multiplicative.zero_lt' h1)))
 
 /-- The course-of-values step: from `lcm(1, …, i) ≤ 2^{4i}` for all `i < m`, the bound at `m`. -/
 theorem upper_step {m x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF QB) m x ≐ zero) :
     Γ ⊢[PRAAx] le (lcmu m) (pw two (two * (two * m))) := by
-  refine .orE (lt_or_le m two) ?_ ?_
-  · have h : (lt m two :: Γ) ⊢[PRAAx] le m one := Order.le_of_lt_succ Prf.hyp0
-    exact le_trans (le_congr (.eqRefl _) lcmu_one (lcmu_le h)) (one_le_pos (pw_pos' two_pos' _))
-  · let C : List (Fm PTm n) := le two m :: Γ
-    have h2 : C ⊢[PRAAx] le two m := Prf.hyp0
-    have dvP : C ⊢[PRAAx] m ≐ two * quo m two + rem m two := GcdFiber.div_eq two_pos'
-    have rl : C ⊢[PRAAx] le (rem m two) one := Order.le_of_lt_succ (Multiplicative.rem_lt' two_pos' m)
-    -- `s = ⌊m/2⌋ ≥ 1`
-    have spos : C ⊢[PRAAx] quo m two ≐ succ (pred (quo m two)) :=
-      Common.pos_of_one_le (Division.le_quo_of_mul_le two_pos'
-        (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) h2))
-    have dv := natEq dvP
-    have sp := natEq spos
-    have r1 := natEq (eq_add_of_le rl)
-    have tl : C ⊢[PRAAx] lt (quo m two + rem m two) m :=
-      le_of_eq_add (d := pred (quo m two)) (by ipra_lc dv + sp)
-    have mt : C ⊢[PRAAx] le m (two * (quo m two + rem m two)) :=
-      le_of_eq_add (d := rem m two) (by ipra_lc -dv)
-    have ex : C ⊢[PRAAx] le (two * (two * (quo m two + rem m two)) + two * (quo m two + rem m two)) (two * (two * m)) :=
-      le_of_eq_add (d := two * (pred (quo m two) + monus one (rem m two)))
-        (by ipra_lc 4 * dv + 2 * sp + 2 * r1)
-    have ih := sum_zero_elim QB hS.wk tl
-    rw [inst2_QB] at ih
-    exact le_trans (lcmu_le mt) (le_trans (double_lcm _) (le_trans (mul_le_mul_right _ ih)
-      (le_congr (pw_add _ _ _) (.eqRefl _) (PowerCleared.pw_le_exp two_pos' ex))))
+  refine .orE (lt_or_le m two)
+    (le_trans (le_congr (.eqRefl _) lcmu_one (lcmu_le (Order.le_of_lt_succ Prf.hyp0))) (one_le_pos (pw_pos' two_pos' _))) ?_
+  let C : List (Fm PTm n) := le two m :: Γ
+  have dv := natEq (GcdFiber.div_eq (Γ := C) (j := m) two_pos')
+  have sp := natEq (Common.pos_of_one_le (Division.le_quo_of_mul_le two_pos'
+    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (Prf.hyp0 : C ⊢[PRAAx] le two m))))
+  have ih := sum_zero_elim QB hS.wk
+    (le_of_eq_add (d := pred (quo m two)) (by ipra_lc dv + sp) : C ⊢[PRAAx] lt (quo m two + rem m two) m)
+  rw [inst2_QB] at ih
+  exact le_trans (lcmu_le (le_of_eq_add (d := rem m two) (by ipra_lc -dv)))
+    (le_trans (double_lcm _) (le_trans (mul_le_mul_right _ ih)
+      (le_congr (pw_add _ _ _) (.eqRefl _) (PowerCleared.pw_le_exp two_pos'
+        (le_of_eq_add (d := two * (pred (quo m two) + monus one (rem m two)))
+          (by ipra_lc 4 * dv + 2 * sp + 2 * natEq (eq_add_of_le (Order.le_of_lt_succ (Multiplicative.rem_lt' (Γ := C) two_pos' m)))))))))
 
 /-- `cor:chebyshev-bounds`, `ψ(x) ≤ 4 x log 2`: `lcm(1, …, x) ≤ 2^{4x}` for every `x`. -/
 theorem lcmu_upper (x : PTm n) : Γ ⊢[PRAAx] le (lcmu x) (pw two (two * (two * x))) := by
-  have h := Probability.MedianOfMedians.strong_ind (Γ := Γ) QB zero (.allI (.impI (by
-    rw [inst2_QB]
-    exact upper_step Prf.hyp0))) x
+  have h := Probability.MedianOfMedians.strong_ind (Γ := Γ) QB zero (.allI (.impI (by rw [inst2_QB]; exact upper_step Prf.hyp0))) x
   rwa [inst2_QB] at h
 
 /-! ## The lower bounds -/
@@ -159,42 +135,30 @@ theorem lcmu_upper (x : PTm n) : Γ ⊢[PRAAx] le (lcmu x) (pw two (two * (two *
 /-- `2n + 1 ≤ 2^n` for `n ≥ 3`. -/
 theorem two_pow_ge {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAAx] le (succ (two * N)) (pw two N) := by
   have e := eq_add_of_le (le_trans (le_succ_self two) h)
-  have hj := Common.one_le_monus_of_lt two N h
-  have hl : Γ ⊢[PRAAx] le (succ (two * N)) ((two * two) * succ (monus N two)) := by
-    refine le_of_eq_add (d := two * monus (monus N two) one + one) ?_
-    ipra_lc 2 * natEq (eq_add_of_le hj) - 2 * natEq e
-  refine le_trans hl (le_congr (.eqRefl _) ?_
-    (mul_le_mul_left (two * two) (Valuation.lt_pw (le_refl two) (monus N two))))
-  exact (congrMul (Common.pw_two two).eqSymm (.eqRefl _)).eqTrans
-    ((pw_add two two (monus N two)).eqSymm.eqTrans (congrAp2 powF e.eqSymm (.eqRefl _)))
+  exact le_trans (le_of_eq_add (d := two * monus (monus N two) one + one)
+      (by ipra_lc 2 * natEq (eq_add_of_le (Common.one_le_monus_of_lt two N h)) - 2 * natEq e))
+    (le_congr (.eqRefl _) ((congrMul (Common.pw_two two).eqSymm (.eqRefl _)).eqTrans
+        ((pw_add two two (monus N two)).eqSymm.eqTrans (congrAp2 powF e.eqSymm (.eqRefl _))))
+      (mul_le_mul_left (two * two) (Valuation.lt_pw (le_refl two) (monus N two))))
 
 /-- `ψ(2n) ≥ n log 2` for `n ≥ 3`: `2^n ≤ lcm(1, …, 2n)`. -/
-theorem lcmu_lower2 {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAAx] le (pw two N) (lcmu (two * N)) := by
-  have cpos := BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) N)
-  have cl := Combinatorics.CentralBinomial.central_lower (Γ := Γ) N
-  have m1 := mul_le_mul_right (binom (two * N) N) (two_pow_ge h)
-  have e : Γ ⊢[PRAAx] pw two (two * N) ≐ pw two N * pw two N :=
-    (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two * N ≐ N + N) (.eqRefl two)).eqTrans (pw_add _ _ _)
-  have c := le_cancel_pos (pw_pos' two_pos' N) (le_congr e (.eqRefl _) (le_trans cl m1))
-  exact le_trans c (dvd_le' cpos (central_dvd_lcm N) (lcmu_pos _))
+theorem lcmu_lower2 {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAAx] le (pw two N) (lcmu (two * N)) :=
+  le_trans (le_cancel_pos (pw_pos' two_pos' N)
+    (le_congr ((congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two * N ≐ N + N) (.eqRefl two)).eqTrans (pw_add _ _ _)) (.eqRefl _)
+      (le_trans (Combinatorics.CentralBinomial.central_lower (Γ := Γ) N) (mul_le_mul_right (binom (two * N) N) (two_pow_ge h)))))
+    (dvd_le' (BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) N)) (central_dvd_lcm N) (lcmu_pos _))
 
 /-- `cor:chebyshev-bounds`, `ψ(x) ≥ (log 2 / 3) x` for `x ≥ 6`: `2^x ≤ lcm(1, …, x)^3`. -/
 theorem lcmu_lower {x : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ (succ (succ two)))) x) :
     Γ ⊢[PRAAx] le (pw two x) (lcmu x * (lcmu x * lcmu x)) := by
   have dvP : Γ ⊢[PRAAx] x ≐ two * quo x two + rem x two := GcdFiber.div_eq two_pos'
-  have rl : Γ ⊢[PRAAx] le (rem x two) one := Order.le_of_lt_succ (Multiplicative.rem_lt' two_pos' x)
-  have dv := natEq dvP
-  have r1 := natEq (eq_add_of_le rl)
   have s3 : Γ ⊢[PRAAx] le (succ two) (quo x two) :=
     Division.le_quo_of_mul_le two_pos' (le_congr (by ipra_ring) (.eqRefl _) h)
-  have l2 : Γ ⊢[PRAAx] le (two * quo x two) x := le_of_eq_add (d := rem x two) dvP
-  have l3 : Γ ⊢[PRAAx] le x (quo x two + (quo x two + quo x two)) := by
-    have e3 := natEq (eq_add_of_le s3)
-    exact le_of_eq_add (d := monus one (rem x two) + monus (quo x two) (succ two) + two)
-      (by ipra_lc -dv + r1 + e3)
-  have b := le_trans (lcmu_lower2 s3) (lcmu_le l2)
-  refine le_trans (PowerCleared.pw_le_exp two_pos' l3) ?_
-  refine le_congr ((congrMul (.eqRefl _) (pw_add _ _ _)).eqSymm.eqTrans (pw_add _ _ _).eqSymm) (.eqRefl _) ?_
-  exact le_mul_mono b (le_mul_mono b b)
+  have b := le_trans (lcmu_lower2 s3) (lcmu_le (le_of_eq_add (d := rem x two) dvP))
+  exact le_trans (PowerCleared.pw_le_exp two_pos'
+      (le_of_eq_add (d := monus one (rem x two) + monus (quo x two) (succ two) + two)
+        (by ipra_lc -natEq dvP + natEq (eq_add_of_le (Order.le_of_lt_succ (Multiplicative.rem_lt' (Γ := Γ) two_pos' x))) + natEq (eq_add_of_le s3))))
+    (le_congr ((congrMul (.eqRefl _) (pw_add _ _ _)).eqSymm.eqTrans (pw_add _ _ _).eqSymm) (.eqRefl _)
+      (le_mul_mono b (le_mul_mono b b)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds
