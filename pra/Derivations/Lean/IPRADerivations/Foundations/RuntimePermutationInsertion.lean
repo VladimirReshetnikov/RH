@@ -48,20 +48,20 @@ theorem recovered_at (m p d k : PTm n) (h : Γ ⊢[PRAAx] k ≐ p) : Γ ⊢[PRAA
   sel_one (eqb_of_eq h)
 
 theorem recovered_off (m p d k : PTm n) (h : Γ ⊢[PRAAx] neg (k ≐ p)) :
-    Γ ⊢[PRAAx] recovered m p d k ≐ digit m d (compressed p k) := by
-  have e := sel_zero (eqb_of_ne h) (a := m)
-    (d := sel (Signum.sg (monus p k)) (digit m d k) (digit m d (pred k)))
-  refine e.eqTrans (.orE (lt_or_le k p) ?_ ?_)
-  · exact (sel_one (sg_lt Prf.hyp0)).eqTrans
-      (digit_congr (.eqRefl m) (.eqRefl d) (sel_one (a := k) (d := pred k) (sg_lt Prf.hyp0)).eqSymm)
-  · exact (sel_zero (sg_le Prf.hyp0)).eqTrans
-      (digit_congr (.eqRefl m) (.eqRefl d) (sel_zero (a := k) (d := pred k) (sg_le Prf.hyp0)).eqSymm)
+    Γ ⊢[PRAAx] recovered m p d k ≐ digit m d (compressed p k) :=
+  (sel_zero (eqb_of_ne h) (a := m)
+    (d := sel (Signum.sg (monus p k)) (digit m d k) (digit m d (pred k)))).eqTrans
+    (.orE (lt_or_le k p)
+      ((sel_one (sg_lt Prf.hyp0)).eqTrans
+        (digit_congr (.eqRefl m) (.eqRefl d) (sel_one (a := k) (d := pred k) (sg_lt Prf.hyp0)).eqSymm))
+      ((sel_zero (sg_le Prf.hyp0)).eqTrans
+        (digit_congr (.eqRefl m) (.eqRefl d) (sel_zero (a := k) (d := pred k) (sg_le Prf.hyp0)).eqSymm)))
 
-theorem inverse_after_skip (p i : PTm n) : Γ ⊢[PRAAx] compressed p (slot p i) ≐ i := by
-  refine .orE (lt_or_le i p) ?_ ?_
-  · exact (compressed_congr p (slot_before p i Prf.hyp0)).eqTrans (sel_one (sg_lt Prf.hyp0))
-  · have above : le p i :: Γ ⊢[PRAAx] le p (succ i) := le_trans Prf.hyp0 (le_succ_self i)
-    exact (compressed_congr p (slot_after p i Prf.hyp0)).eqTrans ((sel_zero (sg_le above)).eqTrans (pred_succ i))
+theorem inverse_after_skip (p i : PTm n) : Γ ⊢[PRAAx] compressed p (slot p i) ≐ i :=
+  .orE (lt_or_le i p)
+    ((compressed_congr p (slot_before p i Prf.hyp0)).eqTrans (sel_one (sg_lt Prf.hyp0)))
+    ((compressed_congr p (slot_after p i Prf.hyp0)).eqTrans
+      ((sel_zero (sg_le (le_trans Prf.hyp0 (le_succ_self i)))).eqTrans (pred_succ i)))
 
 theorem inverse_before_skip (m p k : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hk : Γ ⊢[PRAAx] lt k (succ m))
     (hne : Γ ⊢[PRAAx] neg (k ≐ p)) : Γ ⊢[PRAAx] lt (compressed p k) m ⋏ slot p (compressed p k) ≐ k := by
@@ -79,36 +79,32 @@ theorem recovered_skip (m p d i : PTm n) : Γ ⊢[PRAAx] recovered m p d (slot p
     (digit_congr (.eqRefl m) (.eqRefl d) (inverse_after_skip p i))
 
 theorem recovered_range (m p d k : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hk : Γ ⊢[PRAAx] lt k (succ m)) :
-    Γ ⊢[PRAAx] lt (recovered m p d k) (succ m) := by
-  refine .orE (eq_or_ne k p) ?_ ?_
-  · exact lt_congr (recovered_at m p d k Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
-  · have inverse := inverse_before_skip m p k hp.wk hk.wk (Prf.hyp0 : neg (k ≐ p) :: Γ ⊢[PRAAx] neg (k ≐ p))
-    exact lt_congr (recovered_off m p d k Prf.hyp0).eqSymm (.eqRefl _)
-      (lt_of_lt_of_le (RuntimePermutationWords.digit_bound _ _ _ inverse.andE₁) (le_succ_self m))
+    Γ ⊢[PRAAx] lt (recovered m p d k) (succ m) :=
+  .orE (eq_or_ne k p)
+    (lt_congr (recovered_at m p d k Prf.hyp0).eqSymm (.eqRefl _) (le_refl _))
+    (lt_congr (recovered_off m p d k Prf.hyp0).eqSymm (.eqRefl _)
+      (lt_of_lt_of_le (RuntimePermutationWords.digit_bound _ _ _
+        (inverse_before_skip m p k hp.wk hk.wk Prf.hyp0).andE₁) (le_succ_self m)))
 
 theorem recovered_different (m p d i j : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m))
     (hd : Γ ⊢[PRAAx] permutationBit m d ≐ one) (hi : Γ ⊢[PRAAx] lt i (succ m)) (hj : Γ ⊢[PRAAx] lt j (succ m))
     (hne : Γ ⊢[PRAAx] neg (i ≐ j)) : Γ ⊢[PRAAx] neg (recovered m p d i ≐ recovered m p d j) := by
   refine .orE (eq_or_ne i p) ?_ ?_
   · have ji : (i ≐ p) :: Γ ⊢[PRAAx] neg (j ≐ p) := .impI (.impE hne.wk.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm))
-    have inv := inverse_before_skip m p j hp.wk hj.wk ji
-    have small := RuntimePermutationWords.digit_bound m d _ inv.andE₁
-    have rb := lt_congr (recovered_off m p d j ji).eqSymm (recovered_at m p d i Prf.hyp0).eqSymm small
-    exact different_symm (different_of_lt rb)
+    exact different_symm (different_of_lt (lt_congr (recovered_off m p d j ji).eqSymm (recovered_at m p d i Prf.hyp0).eqSymm
+      (RuntimePermutationWords.digit_bound m d _ (inverse_before_skip m p j hp.wk hj.wk ji).andE₁)))
   · let Δ := neg (i ≐ p) :: Γ
     have ni : Δ ⊢[PRAAx] neg (i ≐ p) := Prf.hyp0
     have ii := inverse_before_skip m p i hp.wk hi.wk ni
-    refine .orE (eq_or_ne j p) ?_ ?_
-    · have small := RuntimePermutationWords.digit_bound (Γ := (j ≐ p) :: Δ) m d _ ii.andE₁.wk
-      exact different_of_lt (lt_congr (recovered_off m p d i ni.wk).eqSymm (recovered_at m p d j Prf.hyp0).eqSymm small)
-    · have nj : neg (j ≐ p) :: Δ ⊢[PRAAx] neg (j ≐ p) := Prf.hyp0
-      have ij := inverse_before_skip m p j hp.wk.wk hj.wk.wk nj
-      have no : neg (j ≐ p) :: Δ ⊢[PRAAx] neg (compressed p i ≐ compressed p j) :=
-        .impI (.impE hne.wk.wk.wk (ii.andE₂.wk.wk.eqSymm.eqTrans
-          ((slot_congr (.eqRefl p) Prf.hyp0).eqTrans ij.andE₂.wk)))
-      have different := digits_different m d _ _ hd.wk.wk ii.andE₁.wk ij.andE₁ no
-      exact .impI (.impE different.wk ((recovered_off m p d i ni.wk.wk).eqSymm.eqTrans
-        (Prf.hyp0.eqTrans (recovered_off m p d j nj.wk))))
+    refine .orE (eq_or_ne j p)
+      (different_of_lt (lt_congr (recovered_off m p d i ni.wk).eqSymm (recovered_at m p d j Prf.hyp0).eqSymm
+        (RuntimePermutationWords.digit_bound m d _ ii.andE₁.wk))) ?_
+    have nj : neg (j ≐ p) :: Δ ⊢[PRAAx] neg (j ≐ p) := Prf.hyp0
+    have ij := inverse_before_skip m p j hp.wk.wk hj.wk.wk nj
+    exact .impI (.impE (digits_different m d _ _ hd.wk.wk ii.andE₁.wk ij.andE₁
+      (.impI (.impE hne.wk.wk.wk (ii.andE₂.wk.wk.eqSymm.eqTrans
+        ((slot_congr (.eqRefl p) Prf.hyp0).eqTrans ij.andE₂.wk))))).wk
+      ((recovered_off m p d i ni.wk.wk).eqSymm.eqTrans (Prf.hyp0.eqTrans (recovered_off m p d j nj.wk))))
 
 theorem body_at (m p d k : PTm n) : Γ ⊢[PRAAx] inst2 body k (data m p d) ≐ recovered m p d k := by
   let x := data m p d
@@ -116,12 +112,8 @@ theorem body_at (m p d k : PTm n) : Γ ⊢[PRAAx] inst2 body k (data m p d) ≐ 
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
     Prf.eqCongr (recovered (var 0) (var 1) (var 2) (var 3) : PTm 4)
       (σ := ![fstT x,fstT (sndT x),sndT (sndT x),k]) (σ' := ![m,p,d,k])
-      (fun j => by
-        fin_cases j
-        · exact fst_pair m (pairT p d)
-        · exact Prf.fstE (snd_pair m (pairT p d))
-        · exact Prf.sndE (snd_pair m (pairT p d))
-        · exact .eqRefl _)
+      (fun | 0 => fst_pair m (pairT p d) | 1 => Prf.fstE (snd_pair m (pairT p d))
+           | 2 => Prf.sndE (snd_pair m (pairT p d)) | 3 => .eqRefl _)
 
 theorem inserted_length (m p d : PTm n) : Γ ⊢[PRAAx] length (inserted m p d) ≐ succ m := sequence_length _ _ _
 
@@ -131,37 +123,33 @@ theorem inserted_lookup (m p d k : PTm n) (hk : Γ ⊢[PRAAx] lt k (succ m)) :
 
 theorem inserted_range (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx] range (inserted m p d) (succ m) := by
   ipra_enter [hi] with [hs := hp] using [subst_lt, ConciseIPRA.PTm.subst_succ]
-  let m' := Syn.shift m
-  let p' := Syn.shift p
-  let d' := Syn.shift d
-  let Δ := lt (var 0) (succ m') :: Γ.map Fm.shift
-  simpa only [Δ,m',p',d',Syn.shift,subst_inserted,ConciseIPRA.PTm.subst_succ] using
-    lt_congr (inserted_lookup m' p' d' (var 0) hi).eqSymm (.eqRefl _) (recovered_range m' p' d' (var 0) hs hi)
+  let s (t : PTm n) := Syn.shift t
+  let Δ := lt (var 0) (succ (s m)) :: Γ.map Fm.shift
+  simpa only [Δ,s,Syn.shift,subst_inserted,ConciseIPRA.PTm.subst_succ] using
+    lt_congr (inserted_lookup (s m) (s p) (s d) (var 0) hi).eqSymm (.eqRefl _) (recovered_range (s m) (s p) (s d) (var 0) hs hi)
 
 theorem inserted_distinct (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m))
     (hd : Γ ⊢[PRAAx] permutationBit m d ≐ one) : Γ ⊢[PRAAx] distinct (inserted m p d) (succ m) := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let m' := Syn.shift (Syn.shift m)
-  let p' := Syn.shift (Syn.shift p)
-  let d' := Syn.shift (Syn.shift d)
+  let s2 (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := lt (var 0) (var 1) :: (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 1) (succ m') := by
-    simpa only [Δ,m',List.map_cons,Fm.shift,subst_lt,Syn.subst_var,ConciseIPRA.PTm.subst_succ,Syn.shift,Fin.succ_zero_eq_one] using
+  have hi : Δ ⊢[PRAAx] lt (var 1) (succ (s2 m)) := by
+    simpa only [Δ,s2,List.map_cons,Fm.shift,subst_lt,Syn.subst_var,ConciseIPRA.PTm.subst_succ,Syn.shift,Fin.succ_zero_eq_one] using
       (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift (succ m))).shift)
-  have hj : Δ ⊢[PRAAx] lt (var 0) (succ m') := lt_of_lt_of_le Prf.hyp0 (le_of_lt hi)
-  have hp' : Δ ⊢[PRAAx] lt p' (succ m') := by
-    have copied : Δ ⊢[PRAAx] (lt p (succ m)).shift.shift := hp.shift.shift.wk.wk
-    simpa only [m',p',Fm.shift,subst_lt,Syn.shift,ConciseIPRA.PTm.subst_succ] using copied
-  have hd' : Δ ⊢[PRAAx] permutationBit m' d' ≐ one := by
-    have copied : Δ ⊢[PRAAx] (permutationBit m d ≐ one).shift.shift := hd.shift.shift.wk.wk
-    simpa only [m',d',Fm.shift,Fm.subst_eq,Syn.shift,RuntimePermutationWords.subst_permutationBit,
-      ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using copied
-  have diff := recovered_different m' p' d' (var 1) (var 0) hp' hd' hi hj
+  have hj : Δ ⊢[PRAAx] lt (var 0) (succ (s2 m)) := lt_of_lt_of_le Prf.hyp0 (le_of_lt hi)
+  have hp' : Δ ⊢[PRAAx] lt (s2 p) (succ (s2 m)) :=
+    (by simpa only [s2,Fm.shift,subst_lt,Syn.shift,ConciseIPRA.PTm.subst_succ] using hp.shift.shift :
+      (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] lt (s2 p) (succ (s2 m))).wk.wk
+  have hd' : Δ ⊢[PRAAx] permutationBit (s2 m) (s2 d) ≐ one :=
+    (by simpa only [s2,Fm.shift,Fm.subst_eq,Syn.shift,RuntimePermutationWords.subst_permutationBit,
+      ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using hd.shift.shift :
+      (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] permutationBit (s2 m) (s2 d) ≐ one).wk.wk
+  have diff := recovered_different (s2 m) (s2 p) (s2 d) (var 1) (var 0) hp' hd' hi hj
     (different_symm (different_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (var 1))))
-  have out : Δ ⊢[PRAAx] neg (entry (inserted m' p' d') (var 1) ≐ entry (inserted m' p' d') (var 0)) :=
-    .impI (.impE diff.wk ((inserted_lookup m' p' d' (var 1) hi).wk.eqSymm.eqTrans
-      (Prf.hyp0.eqTrans (inserted_lookup m' p' d' (var 0) hj).wk)))
-  simpa only [Δ,m',p',d',List.map_cons,Fm.shift,subst_lt,RuntimePermutationWords.distinct,RuntimePermutationWords.distinctFrom,
+  have out : Δ ⊢[PRAAx] neg (entry (inserted (s2 m) (s2 p) (s2 d)) (var 1) ≐ entry (inserted (s2 m) (s2 p) (s2 d)) (var 0)) :=
+    .impI (.impE diff.wk ((inserted_lookup (s2 m) (s2 p) (s2 d) (var 1) hi).wk.eqSymm.eqTrans
+      (Prf.hyp0.eqTrans (inserted_lookup (s2 m) (s2 p) (s2 d) (var 0) hj).wk)))
+  simpa only [Δ,s2,List.map_cons,Fm.shift,subst_lt,RuntimePermutationWords.distinct,RuntimePermutationWords.distinctFrom,
     Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,subst_inserted,ConciseIPRA.PTm.subst_succ] using out
 
 theorem inserted_tuple (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hd : Γ ⊢[PRAAx] permutationBit m d ≐ one) :
@@ -183,23 +171,20 @@ theorem inserted_digit (m p d k : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hk 
 theorem inserted_maximum (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hd : Γ ⊢[PRAAx] permutationBit m d ≐ one) :
     Γ ⊢[PRAAx] maximumPosition m (insertedWord m p d) ≐ p := by
   let w := insertedWord m p d
-  let q := maximumPosition m w
   have valid := inserted_word_valid m p d hp hd
   have max := maximum_correct m w (inserted_word_bound m p d hp) valid
-  have atP := (inserted_digit m p d p hp hp).eqTrans (recovered_at m p d p (.eqRefl _))
-  refine .orE (eq_or_ne q p) Prf.hyp0 ?_
-  exact .botE _ (.impE (digits_different (succ m) w q p valid.wk max.andE₁.wk hp.wk Prf.hyp0)
-    (max.andE₂.wk.eqTrans atP.wk.eqSymm))
+  exact .orE (eq_or_ne (maximumPosition m w) p) Prf.hyp0
+    (.botE _ (.impE (digits_different (succ m) w (maximumPosition m w) p valid.wk max.andE₁.wk hp.wk Prf.hyp0)
+      (max.andE₂.wk.eqTrans ((inserted_digit m p d p hp hp).eqTrans (recovered_at m p d p (.eqRefl _))).wk.eqSymm)))
 
 theorem deleted_inserted_digit (m p d i : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hd : Γ ⊢[PRAAx] permutationBit m d ≐ one)
-    (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] digit m (deletedWord m (insertedWord m p d)) i ≐ digit m d i := by
+    (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] digit m (deletedWord m (insertedWord m p d)) i ≐ digit m d i :=
   let w := insertedWord m p d
-  have encoded := RuntimePermutationWords.encode_decode (deleted m w) m i
-    (deleted_range m w (inserted_word_bound m p d hp) (inserted_word_valid m p d hp hd)) hi
-  have shift := slot_congr (inserted_maximum m p d hp hd) (.eqRefl i)
-  exact encoded.eqTrans ((deleted_lookup m w i hi).eqTrans
-    ((digit_congr (.eqRefl _) (.eqRefl w) shift).eqTrans
-      ((inserted_digit m p d (slot p i) hp (slot_bound m p i hi)).eqTrans (recovered_skip m p d i))))
+  (RuntimePermutationWords.encode_decode (deleted m w) m i
+    (deleted_range m w (inserted_word_bound m p d hp) (inserted_word_valid m p d hp hd)) hi).eqTrans
+    ((deleted_lookup m w i hi).eqTrans
+      ((digit_congr (.eqRefl _) (.eqRefl w) (slot_congr (inserted_maximum m p d hp hd) (.eqRefl i))).eqTrans
+        ((inserted_digit m p d (slot p i) hp (slot_bound m p i hi)).eqTrans (recovered_skip m p d i))))
 
 theorem deleted_inserted_word (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (hd : Γ ⊢[PRAAx] permutationBit m d ≐ one)
     (hb : Γ ⊢[PRAAx] lt d (horizon m)) : Γ ⊢[PRAAx] deletedWord m (insertedWord m p d) ≐ d := by
@@ -208,13 +193,11 @@ theorem deleted_inserted_word (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m))
     (deleted_word_bound m w (inserted_word_bound m p d hp) (inserted_word_valid m p d hp hd)) hb
   ipra_enter [hi] with [hp' := hp, hd' := hd] using [subst_lt, ConciseIPRA.PTm.subst_succ, Fm.subst_eq,
     RuntimePermutationWords.subst_permutationBit, ConciseIPRA.PTm.subst_zero]
-  let m' := Syn.shift m
-  let p' := Syn.shift p
-  let d' := Syn.shift d
-  let Δ := lt (var 0) m' :: Γ.map Fm.shift
-  simpa only [Δ,m',p',d',w,Syn.shift,RuntimePermutationWords.subst_word,RuntimePermutationDeletion.subst_deletedWord,subst_insertedWord] using
+  let s (t : PTm n) := Syn.shift t
+  let Δ := lt (var 0) (s m) :: Γ.map Fm.shift
+  simpa only [Δ,s,w,Syn.shift,RuntimePermutationWords.subst_word,RuntimePermutationDeletion.subst_deletedWord,subst_insertedWord] using
     (RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans
-      ((deleted_inserted_digit m' p' d' (var 0) hp' hd' hi).eqTrans (RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm)
+      ((deleted_inserted_digit (s m) (s p) (s d) (var 0) hp' hd' hi).eqTrans (RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm)
 
 theorem inserted_deleted_word (m w : PTm n) (hb : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hw : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx]

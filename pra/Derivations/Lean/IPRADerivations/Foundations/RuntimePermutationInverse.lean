@@ -42,29 +42,23 @@ theorem preimage_spec (m w i : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (RuntimePermutationSums.permutation_sum targetTest m w i hw hp).eqTrans (InjectionCount.delta_one hi)
   have bit : Γ ⊢[PRAAx] BoundedReflection.exB f m x ≐ one := by
     refine .orE (BoundedReflection.ex_cases f m x) ?_ Prf.hyp0
-    have hzero : (BoundedReflection.exB f m x ≐ zero) :: Γ ⊢[PRAAx]
-        total targetTest m w i ≐ zero := by
-      apply sum_zero_of_bounded
-      refine .allI (.impI ?_)
-      have hs : ((BoundedReflection.exB f m x ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx]
-          BoundedReflection.exB f (Syn.shift m) (Syn.shift x) ≐ zero := by
-        simpa [Fm.shift,Syn.shift] using
-          (Prf.hyp0 : (BoundedReflection.exB f m x ≐ zero) :: Γ ⊢[PRAAx] _).shift
-      exact BoundedReflection.ex_none (f := f) hs.wk Prf.hyp0
-    exact .botE _ (succ_ne_zero (hit.wk.eqSymm.eqTrans hzero))
+    refine .botE _ (succ_ne_zero (hit.wk.eqSymm.eqTrans (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))))
+    have hs : ((BoundedReflection.exB f m x ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx]
+        BoundedReflection.exB f (Syn.shift m) (Syn.shift x) ≐ zero := by
+      simpa [Fm.shift,Syn.shift] using (Prf.hyp0 : (BoundedReflection.exB f m x ≐ zero) :: Γ ⊢[PRAAx] _).shift
+    exact BoundedReflection.ex_none (f := f) hs.wk Prf.hyp0
   have found := BoundedReflection.ex_elim (f := f) bit
-  have entry := reader_at (Γ := Γ) targetTest m w i (preimage m w i)
   have hn : Γ ⊢[PRAAx] neg (read targetTest m w i (preimage m w i) ≐ zero) :=
-    .impI (.impE found.andE₂.wk (entry.wk.eqTrans Prf.hyp0))
-  have ne : Γ ⊢[PRAAx] neg (eqb i (digit m w (preimage m w i)) ≐ zero) := by
-    simpa only [RuntimePermutationSums.read,targetTest,inst2,subst_eqb,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using hn
-  exact .andI found.andE₁ (AnalyticNumberTheory.Valuation.eq_of_eqb_ne ne).eqSymm
+    .impI (.impE found.andE₂.wk ((reader_at targetTest m w i (preimage m w i)).wk.eqTrans Prf.hyp0))
+  exact .andI found.andE₁ (AnalyticNumberTheory.Valuation.eq_of_eqb_ne
+    (by simpa only [RuntimePermutationSums.read,targetTest,inst2,subst_eqb,Syn.subst_var,
+          Matrix.cons_val_zero,Matrix.cons_val_one] using hn)).eqSymm
 
 theorem digit_injective (m w i j : PTm n) (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
-    (h : Γ ⊢[PRAAx] digit m w i ≐ digit m w j) : Γ ⊢[PRAAx] i ≐ j := by
-  refine .orE (eq_or_ne i j) Prf.hyp0 ?_
-  exact .botE _ (.impE (RuntimePermutationDeletion.digits_different m w i j hp.wk hi.wk hj.wk Prf.hyp0) h.wk)
+    (h : Γ ⊢[PRAAx] digit m w i ≐ digit m w j) : Γ ⊢[PRAAx] i ≐ j :=
+  .orE (eq_or_ne i j) Prf.hyp0
+    (.botE _ (.impE (RuntimePermutationDeletion.digits_different m w i j hp.wk hi.wk hj.wk Prf.hyp0) h.wk))
 
 theorem preimage_left (m w i : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
@@ -90,13 +84,12 @@ theorem inverse_lookup (m w i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAA
 theorem inverse_range (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] range (inverseTuple m w) m := by
   refine .allI (.impI ?_)
-  have ws := shift_word_bound m w hw
   have ps : Γ.map Fm.shift ⊢[PRAAx] permutationBit (Syn.shift m) (Syn.shift w) ≐ one := by
     simpa only [Fm.shift,Fm.subst_eq,RuntimePermutationWords.subst_permutationBit,Syn.shift,
       ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hp.shift
-  have e := lt_congr (inverse_lookup (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0).eqSymm
-    (.eqRefl _) (preimage_spec (Syn.shift m) (Syn.shift w) (var 0) ws.wk ps.wk Prf.hyp0).andE₁
-  simpa only [Syn.shift,subst_inverseTuple] using e
+  simpa only [Syn.shift,subst_inverseTuple] using
+    lt_congr (inverse_lookup (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0).eqSymm (.eqRefl _)
+      (preimage_spec (Syn.shift m) (Syn.shift w) (var 0) (shift_word_bound m w hw).wk ps.wk Prf.hyp0).andE₁
 
 theorem inverse_digit (m w i : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
@@ -127,27 +120,20 @@ theorem preimage_injective (m w i j : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m
 
 theorem inverse_tuple (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] tuple (inverseTuple m w) m := by
-  refine .andI (sequence_length _ _ _) (.andI (inverse_range m w hw hp) ?_)
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let m' := Syn.shift (Syn.shift m)
-  let w' := Syn.shift (Syn.shift w)
-  let j : PTm (n + 2) := var 0
-  let i : PTm (n + 2) := var 1
+  refine .andI (sequence_length _ _ _) (.andI (inverse_range m w hw hp) (.allI (.impI (.allI (.impI (.impI ?_))))))
+  let s2 (t : PTm n) := Syn.shift (Syn.shift t)
   have ws := shift_word_bound _ _ (shift_word_bound m w hw)
-  have ps : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] permutationBit m' w' ≐ one := by
-    simpa only [m',w',Fm.shift,Fm.subst_eq,RuntimePermutationWords.subst_permutationBit,Syn.shift,
+  have ps : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] permutationBit (s2 m) (s2 w) ≐ one := by
+    simpa only [s2,Fm.shift,Fm.subst_eq,RuntimePermutationWords.subst_permutationBit,Syn.shift,
       ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hp.shift.shift
-  let Δ := (entry (inverseTuple m' w') i ≐ entry (inverseTuple m' w') j) ::
-    lt j i :: lt i m' :: (Γ.map Fm.shift).map Fm.shift
-  have ij : Δ ⊢[PRAAx] lt j i := Prf.hyp1
-  have iBound : lt j i :: lt i m' :: (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] lt i m' := Prf.hyp1
-  have hi : Δ ⊢[PRAAx] lt i m' := iBound.wk
-  have hj := lt_of_lt_of_le ij (le_of_lt hi)
-  have e := (inverse_lookup m' w' i hi).eqSymm.eqTrans (Prf.hyp0.eqTrans (inverse_lookup m' w' j hj))
-  have absurd : Δ ⊢[PRAAx] Fm.bot :=
-    lt_irrefl _ _ (lt_congr (.eqRefl _) (preimage_injective m' w' i j ws.wk.wk.wk ps.wk.wk.wk hi hj e) ij)
-  simpa only [Δ,m',w',i,j,RuntimePermutationWords.distinctFrom,List.map_cons,Fm.shift,Fm.subst_imp,Fm.subst_eq,subst_lt,
-    MasterCertificate.subst_entry,subst_inverseTuple,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using absurd
+  let Δ := (entry (inverseTuple (s2 m) (s2 w)) (var 1) ≐ entry (inverseTuple (s2 m) (s2 w)) (var 0)) ::
+    lt (var 0) (var 1) :: lt (var 1) (s2 m) :: (Γ.map Fm.shift).map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt (var 1) (s2 m) := (Prf.hyp1 : lt (var 0) (var 1) :: lt (var 1) (s2 m) :: (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] _).wk
+  have hj : Δ ⊢[PRAAx] lt (var 0) (s2 m) := lt_of_lt_of_le Prf.hyp1 (le_of_lt hi)
+  simpa only [Δ,s2,RuntimePermutationWords.distinctFrom,List.map_cons,Fm.shift,Fm.subst_imp,Fm.subst_eq,subst_lt,
+    MasterCertificate.subst_entry,subst_inverseTuple,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using
+    lt_irrefl _ _ (lt_congr (.eqRefl _) (preimage_injective (s2 m) (s2 w) (var 1) (var 0) ws.wk.wk.wk ps.wk.wk.wk hi hj
+      ((inverse_lookup (s2 m) (s2 w) (var 1) hi).eqSymm.eqTrans (Prf.hyp0.eqTrans (inverse_lookup (s2 m) (s2 w) (var 0) hj)))) Prf.hyp1)
 
 theorem inverse_valid (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] permutationBit m (inverse m w) ≐ one :=
@@ -160,23 +146,21 @@ theorem inverse_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ
 
 theorem inverse_involution (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] inverse m (inverse m w) ≐ w := by
-  have hb := inverse_bound m w hw hp
-  have hq := inverse_valid m w hw hp
-  refine RuntimePermutationWords.word_unique _ _ _ (inverse_bound _ _ hb hq) hw ?_
+  refine RuntimePermutationWords.word_unique _ _ _
+    (inverse_bound _ _ (inverse_bound m w hw hp) (inverse_valid m w hw hp)) hw ?_
   ipra_enter [hj] with [ps := hp] using [Fm.subst_eq, RuntimePermutationWords.subst_permutationBit,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let m' := Syn.shift m
   let w' := Syn.shift w
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j m' :: Γ.map Fm.shift
+  let Δ := lt (var 0) m' :: Γ.map Fm.shift
   have ws : Δ ⊢[PRAAx] lt w' (horizon m') := by
     simpa only [m',w',Syn.shift,RuntimePermutationWords.subst_horizon] using (Order.shift_lt hw).wk
-  have eq := digit_inverse_left m' (inverse m' w') (digit m' w' j)
-    (inverse_bound _ _ ws ps) (inverse_valid _ _ ws ps) (RuntimePermutationWords.digit_bound _ _ _ hj)
-  have digitEq := (digit_congr (.eqRefl _) (.eqRefl _) (digit_inverse_left m' w' j ws ps hj)).eqSymm.eqTrans eq
-  have e := (RuntimePermutationWords.word_lookup _ _ _ hj).eqTrans
-    (digitEq.eqTrans (RuntimePermutationWords.word_lookup _ _ _ hj).eqSymm)
-  simpa only [Δ,j,m',w',Syn.shift,subst_inverse,subst_word] using e
+  simpa only [Δ,m',w',Syn.shift,subst_inverse,subst_word] using
+    (RuntimePermutationWords.word_lookup _ _ _ hj).eqTrans
+      (((digit_congr (.eqRefl _) (.eqRefl _) (digit_inverse_left m' w' (var 0) ws ps hj)).eqSymm.eqTrans
+        (digit_inverse_left m' (inverse m' w') (digit m' w' (var 0)) (inverse_bound _ _ ws ps)
+          (inverse_valid _ _ ws ps) (RuntimePermutationWords.digit_bound _ _ _ hj))).eqTrans
+        (RuntimePermutationWords.word_lookup _ _ _ hj).eqSymm)
 
 def inverseRank (m t : PTm n) : PTm n := position (inverseTuple m (entry (words m) t)) m
 ipra_subst inverseRank
@@ -192,9 +176,9 @@ theorem rank_involution (m t : PTm n) (ht : Γ ⊢[PRAAx] lt t (RuntimePermutati
     inverseRank m (inverseRank m t) ≐ t := by
   have first := rank_transport m t ht
   have next := rank_transport m (inverseRank m t) first.andE₁
-  apply RuntimePermutationWords.retained_position_unique _ _ _ next.andE₁ ht
-  exact next.andE₂.eqTrans ((inverse_congr (.eqRefl _) first.andE₂).eqTrans
-    (inverse_involution _ _ (RuntimePermutationWords.retained_bound _ _ ht)
-      ((RuntimePermutationWords.checker_reflection _ _).iffMpr (RuntimePermutationWords.retained_valid _ _ ht))))
+  exact RuntimePermutationWords.retained_position_unique _ _ _ next.andE₁ ht
+    (next.andE₂.eqTrans ((inverse_congr (.eqRefl _) first.andE₂).eqTrans
+      (inverse_involution _ _ (RuntimePermutationWords.retained_bound _ _ ht)
+        ((RuntimePermutationWords.checker_reflection _ _).iffMpr (RuntimePermutationWords.retained_valid _ _ ht)))))
 
 end LeanProofs.IPRA.Foundations.RuntimePermutationInverse

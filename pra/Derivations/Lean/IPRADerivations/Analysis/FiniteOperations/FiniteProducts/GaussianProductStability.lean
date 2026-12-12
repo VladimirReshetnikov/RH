@@ -47,16 +47,13 @@ theorem power_product (a b N : PTm n) : Γ ⊢[PRAAx] pw (a*b) N ≐ pw a N*pw b
 
 theorem difference_norm_symmetric (a b : PTm n) : Γ ⊢[PRAAx]
     normSq (sub a b) ≐ normSq (sub b a) := by
-  apply deriveNat
-  rw [normSq_eval,normSq_eval]
-  simp only [re_sub,im_sub]
-  ring
+  apply deriveNat; rw [normSq_eval,normSq_eval]; simp only [re_sub,im_sub]; ring
 
 theorem coefficient_errors_reverse (F G N δ : PTm n)
     (h : Γ ⊢[PRAAx] coefficientErrors F G N δ) : Γ ⊢[PRAAx] coefficientErrors G F N δ := by
   ipra_enter [hin] with [errors := h] using [GaussianPolynomialPerturbation.subst_coefficientErrors]
-  have point := GaussianPolynomialPerturbation.coefficient_error_at _ _ _ _ (var 0) errors Prf.hyp0
-  exact le_congr (difference_norm_symmetric _ _) (.eqRefl _) point
+  exact le_congr (difference_norm_symmetric _ _) (.eqRefl _)
+    (GaussianPolynomialPerturbation.coefficient_error_at _ _ _ _ (var 0) errors Prf.hyp0)
 
 /-- The source coefficient condition gives the actual evaluation product
 bound. Its derivation uses the actual listed-root zero theorem. -/
@@ -65,21 +62,14 @@ theorem evaluation_bound_from_coefficients (S T N j R δ A B : PTm n)
     (hR : Γ ⊢[PRAAx] le one R)
     (hErrors : Γ ⊢[PRAAx] coefficientErrors (coefficients S N) (coefficients T N) N δ)
     (hCondition : Γ ⊢[PRAAx] sourceCondition N R δ A B) : Γ ⊢[PRAAx]
-    GaussianProductNorm.evaluationBound T (entry S j) N A B one := by
-  have eval := GaussianPolynomialPerturbation.root_evaluation_bound S T N j R δ hj hz hR hErrors
-  have scaled := le_mul_mono (le_refl (pw (B*B) N)) eval
-  have squared := le_mul_mono hCondition hCondition
-  have left : Γ ⊢[PRAAx]
-      (pw B N*coefficientBudget N R δ)*(pw B N*coefficientBudget N R δ) ≐
-        pw (B*B) N*(coefficientBudget N R δ*coefficientBudget N R δ) := by
-    have p := natEq (power_product (Γ := Γ) B B N)
-    apply deriveNat; ipra_simps; rw [p]; ring
-  have right : Γ ⊢[PRAAx] pw A N*pw A N ≐ pw (A*A) N*pw (one*one) N := by
-    have p := natEq (power_product (Γ := Γ) A A N)
-    have q := natEq ((congrAp2 powF (.eqRefl N) (one_mul one)).eqTrans
-      (GaussianPolynomialPerturbation.one_power (Γ := Γ) N))
-    apply deriveNat; ipra_simps; rw [p,q]; ring
-  exact le_trans scaled (le_congr left right squared)
+    GaussianProductNorm.evaluationBound T (entry S j) N A B one :=
+  le_trans
+    (le_mul_mono (le_refl (pw (B*B) N)) (GaussianPolynomialPerturbation.root_evaluation_bound S T N j R δ hj hz hR hErrors))
+    (le_congr
+      (by apply deriveNat; dsimp only [coefficientBudget]; ipra_simps; rw [natEq (power_product (Γ := Γ) B B N)]; ipra_simps; ring)
+      (by apply deriveNat; ipra_simps; rw [natEq (power_product (Γ := Γ) A A N),
+            natEq ((congrAp2 powF (.eqRefl N) (one_mul one)).eqTrans (GaussianPolynomialPerturbation.one_power (Γ := Γ) N))]; ipra_simps; ring)
+      (le_mul_mono hCondition hCondition))
 
 def witness (S T N j A B : PTm n) : PTm n := GaussianProductNorm.selected T (entry S j) N A B one
 
@@ -109,10 +99,9 @@ def pointsBounded (S N R : PTm n) : Fm PTm n :=
 ipra_subst pointsBounded [Syn.subst_shift, Syn.shift_subst]
 
 theorem point_bound (S N R j : PTm n) (h : Γ ⊢[PRAAx] pointsBounded S N R) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] bounded (entry S j) R := by
-  have rule : Γ ⊢[PRAAx] lt j N ⟶ bounded (entry S j) R := by
-    ipra_simpa_inst [pointsBounded,Fm.subst_imp,subst_lt,ComplexLogarithmRemainder.subst_bounded,subst_entry] using Prf.allE j h
-  exact .impE rule hj
+    Γ ⊢[PRAAx] bounded (entry S j) R :=
+  .impE (by ipra_simpa_inst [pointsBounded,Fm.subst_imp,subst_lt,ComplexLogarithmRemainder.subst_bounded,subst_entry]
+    using Prf.allE j h : Γ ⊢[PRAAx] lt j N ⟶ bounded (entry S j) R) hj
 
 /-- The actual finite metric score is the denominator-cleared squared
 Gaussian norm; no abstract distance code is a parameter to this theorem. -/
@@ -142,33 +131,20 @@ ipra_subst directionInput
 theorem direction_hit (S T N R δ A B i : PTm n)
     (h : Γ ⊢[PRAAx] directionInput S T N R δ A B) (hi : Γ ⊢[PRAAx] lt i (length S)) :
     Γ ⊢[PRAAx] Foundations.FiniteHausdorff.hit squaredDistanceF (entry S i) T (A*A) B := by
-  have hN := Prf.andE₁ h
-  have h1 := Prf.andE₂ h
-  have hR := Prf.andE₁ h1
-  have h2 := Prf.andE₂ h1
-  have hS := Prf.andE₁ h2
-  have h3 := Prf.andE₂ h2
-  have hT := Prf.andE₁ h3
-  have h4 := Prf.andE₂ h3
-  have hz := Prf.andE₁ h4
-  have h5 := Prf.andE₂ h4
-  have hErrors := Prf.andE₁ h5
-  have hCondition := Prf.andE₂ h5
-  have index := lt_congr (.eqRefl _) hS hi
-  have point := point_bound S N R i hz index
-  have range := witness_range S T N i R δ A B hN index point hR hErrors hCondition
-  have bound := witness_distance S T N i R δ A B hN index point hR hErrors hCondition
+  have h1 := h.andE₂; have h2 := h1.andE₂; have h3 := h2.andE₂; have h4 := h3.andE₂; have h5 := h4.andE₂
+  have index := lt_congr (.eqRefl _) h2.andE₁ hi
+  have point := point_bound S N R i h4.andE₁ index
   exact Foundations.FiniteHausdorff.hit_intro _ _ _ _ _ (witness S T N i A B)
-    (lt_congr (.eqRefl _) hT.eqSymm range)
-    (le_congr (squared_distance_at _ _ _).eqSymm (.eqRefl _) bound)
+    (lt_congr (.eqRefl _) h3.andE₁.eqSymm (witness_range S T N i R δ A B h.andE₁ index point h1.andE₁ h5.andE₁ h5.andE₂))
+    (le_congr (squared_distance_at _ _ _).eqSymm (.eqRefl _)
+      (witness_distance S T N i R δ A B h.andE₁ index point h1.andE₁ h5.andE₁ h5.andE₂))
 
 theorem directed_cover (S T N R δ A B : PTm n)
     (h : Γ ⊢[PRAAx] directionInput S T N R δ A B) : Γ ⊢[PRAAx] cover S T A B := by
   ipra_enter [hin] with [input := h] using [subst_directionInput]
   let Δ := lt (var 0) (length (Syn.shift S)) :: Γ.map Fm.shift
-  have hit := direction_hit _ _ _ _ _ _ _ (var 0) input Prf.hyp0
   simpa only [Δ,Foundations.FiniteHausdorff.hit,Syn.shift,subst_entry,PTm.subst_mul,
-    Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using hit
+    Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using direction_hit _ _ _ _ _ _ _ (var 0) input Prf.hyp0
 
 def stabilityInput (S T N R δ A B : PTm n) : Fm PTm n :=
   le one B ⋏ (directionInput S T N R δ A B ⋏ pointsBounded T N R)
@@ -176,21 +152,11 @@ def stabilityInput (S T N R δ A B : PTm n) : Fm PTm n :=
 ipra_subst stabilityInput
 
 theorem reverse_input (S T N R δ A B : PTm n)
-    (h : Γ ⊢[PRAAx] stabilityInput S T N R δ A B) : Γ ⊢[PRAAx] directionInput T S N R δ A B := by
-  have forward := Prf.andE₁ (Prf.andE₂ h)
-  have hN := Prf.andE₁ forward
-  have h1 := Prf.andE₂ forward
-  have hR := Prf.andE₁ h1
-  have h2 := Prf.andE₂ h1
-  have hS := Prf.andE₁ h2
-  have h3 := Prf.andE₂ h2
-  have hT := Prf.andE₁ h3
-  have h4 := Prf.andE₂ h3
-  have h5 := Prf.andE₂ h4
-  have hErrors := Prf.andE₁ h5
-  have hCondition := Prf.andE₂ h5
-  exact .andI hN (.andI hR (.andI hT (.andI hS
-    (.andI (Prf.andE₂ (Prf.andE₂ h)) (.andI (coefficient_errors_reverse _ _ _ _ hErrors) hCondition)))))
+    (h : Γ ⊢[PRAAx] stabilityInput S T N R δ A B) : Γ ⊢[PRAAx] directionInput T S N R δ A B :=
+  let f := h.andE₂.andE₁
+  let h5 := f.andE₂.andE₂.andE₂.andE₂.andE₂
+  .andI f.andE₁ (.andI f.andE₂.andE₁ (.andI f.andE₂.andE₂.andE₂.andE₁ (.andI f.andE₂.andE₂.andE₁
+    (.andI h.andE₂.andE₂ (.andI (coefficient_errors_reverse _ _ _ _ h5.andE₁) h5.andE₂)))))
 
 /-- Both covers are proved by the actual finite searches. Symmetry of the
 coefficient norm is derived, with no increase in the source budget. -/
@@ -210,14 +176,11 @@ theorem nearest_certificate (S T N R δ A B i : PTm n)
     (h : Γ ⊢[PRAAx] directionInput S T N R δ A B) (hi : Γ ⊢[PRAAx] lt i (length S)) :
     Γ ⊢[PRAAx] lt (nearest S T i B) (length T) ⋏
       le ((B*B)*normSq (sub (entry S i) (entry T (nearest S T i B)))) (A*A) := by
-  have hN := Prf.andE₁ h
-  have lenT := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))
-  have positive := le_congr (.eqRefl _) lenT.eqSymm hN
-  have spec := Foundations.FiniteHausdorff.nearest_spec squaredDistanceF (entry S i) T B positive
-  have hit := direction_hit S T N R δ A B i h hi
-  have minimum := Foundations.FiniteHausdorff.minimum_of_hit squaredDistanceF hit
-  have bound := le_congr (Prf.andE₂ spec).eqSymm (.eqRefl _) minimum
-  exact .andI (Prf.andE₁ spec) (le_congr (squared_distance_at _ _ _) (.eqRefl _) bound)
+  have spec := Foundations.FiniteHausdorff.nearest_spec squaredDistanceF (entry S i) T B
+    (le_congr (.eqRefl _) h.andE₂.andE₂.andE₂.andE₁.eqSymm h.andE₁)
+  exact .andI spec.andE₁ (le_congr (squared_distance_at _ _ _) (.eqRefl _)
+    (le_congr spec.andE₂.eqSymm (.eqRefl _)
+      (Foundations.FiniteHausdorff.minimum_of_hit squaredDistanceF (direction_hit S T N R δ A B i h hi))))
 
 private alias cancel_positive := Common.mul_cancel_le
 
@@ -225,23 +188,20 @@ private alias cancel_positive := Common.mul_cancel_le
 point minimizes the unscaled Gaussian squared norm as well. -/
 theorem nearest_minimal (S T j B i : PTm n) (hT : Γ ⊢[PRAAx] le one (length T))
     (hB : Γ ⊢[PRAAx] le one B) (hi : Γ ⊢[PRAAx] lt i (length T)) : Γ ⊢[PRAAx]
-    le (normSq (sub (entry S j) (entry T (nearest S T j B)))) (normSq (sub (entry S j) (entry T i))) := by
-  have spec := Foundations.FiniteHausdorff.nearest_spec squaredDistanceF (entry S j) T B hT
-  have bound := le_congr (Prf.andE₂ spec).eqSymm (.eqRefl _)
-    (Foundations.FiniteHausdorff.distanceTo_le squaredDistanceF (entry S j) T B i hi)
-  exact cancel_positive (GaussianProductNorm.square_positive B hB)
-    (le_congr (squared_distance_at _ _ _) (squared_distance_at _ _ _) bound)
+    le (normSq (sub (entry S j) (entry T (nearest S T j B)))) (normSq (sub (entry S j) (entry T i))) :=
+  cancel_positive (GaussianProductNorm.square_positive B hB)
+    (le_congr (squared_distance_at _ _ _) (squared_distance_at _ _ _)
+      (le_congr (Foundations.FiniteHausdorff.nearest_spec squaredDistanceF (entry S j) T B hT).andE₂.eqSymm (.eqRefl _)
+        (Foundations.FiniteHausdorff.distanceTo_le squaredDistanceF (entry S j) T B i hi)))
 
 theorem zero_tolerance_root (S T N R δ B i : PTm n)
     (h : Γ ⊢[PRAAx] stabilityInput S T N R δ zero B) (hi : Γ ⊢[PRAAx] lt i (length S)) :
-    Γ ⊢[PRAAx] equal (entry S i) (entry T (nearest S T i B)) := by
-  have near := nearest_certificate S T N R δ zero B i (Prf.andE₁ (Prf.andE₂ h)) hi
-  have zp : Γ ⊢[PRAAx] (B*B)*normSq (sub (entry S i) (entry T (nearest S T i B))) ≐ zero :=
-    le_antisymm (le_congr (.eqRefl _) (zero_mul zero) (Prf.andE₂ near)) (zero_le _)
-  have positive : Γ ⊢[PRAAx] B*B ≐ succ (monus (B*B) one) :=
-    (eq_add_of_le (GaussianProductNorm.square_positive B (Prf.andE₁ h))).eqTrans (by ipra_ring)
-  exact GaussianProductNorm.equal_of_difference_norm_zero _ _
-    (eq_zero_of_succ_mul ((congrMul positive (.eqRefl _)).eqSymm.eqTrans zp))
+    Γ ⊢[PRAAx] equal (entry S i) (entry T (nearest S T i B)) :=
+  GaussianProductNorm.equal_of_difference_norm_zero _ _
+    (eq_zero_of_succ_mul
+      ((congrMul ((eq_add_of_le (GaussianProductNorm.square_positive B h.andE₁)).eqTrans (by ipra_ring)) (.eqRefl _)).eqSymm.eqTrans
+        (le_antisymm (le_congr (.eqRefl _) (zero_mul zero)
+          (nearest_certificate S T N R δ zero B i h.andE₂.andE₁ hi).andE₂) (zero_le _))))
 
 def checker (S T A B : PTm n) : PTm n := Foundations.FiniteQueryDemand.apply4
   (Foundations.FiniteHausdorff.closeF squaredDistanceF) S T (A*A) B
@@ -279,12 +239,12 @@ theorem output_correct (S T N R δ A B i : PTm n)
     (h : Γ ⊢[PRAAx] directionInput S T N R δ A B) (hi : Γ ⊢[PRAAx] lt i (length S)) :
     Γ ⊢[PRAAx] outputCorrect S T i A B := by
   have cert := nearest_certificate S T N R δ A B i h hi
-  have value := GaussianPolynomialPerturbation.sub_equal (GaussianRootAlgebra.equal_refl (entry S i))
-    (GaussianRootAlgebra.equal_of_code (output_point (Γ := Γ) S T i B))
-  exact .andI (lt_congr (output_index S T i B).eqSymm (.eqRefl _) (Prf.andE₁ cert))
+  exact .andI (lt_congr (output_index S T i B).eqSymm (.eqRefl _) cert.andE₁)
     (.andI (output_lookup S T i B)
-      (le_congr (congrMul (.eqRefl _) (GaussianRootAlgebra.normSq_equal value).eqSymm)
-        (.eqRefl _) (Prf.andE₂ cert)))
+      (le_congr (congrMul (.eqRefl _) (GaussianRootAlgebra.normSq_equal
+        (GaussianPolynomialPerturbation.sub_equal (GaussianRootAlgebra.equal_refl (entry S i))
+          (GaussianRootAlgebra.equal_of_code (output_point (Γ := Γ) S T i B)))).eqSymm)
+        (.eqRefl _) cert.andE₂))
 
 /-! Closed ordinary-iPRA endpoints. All list, degree, error and radius data
 are numerical variables, including N; the checker is one fixed PR program. -/
