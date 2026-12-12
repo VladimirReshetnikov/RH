@@ -5828,9 +5828,9 @@ the closed RH sentence. A direct proof of the inequalities would
 suffice without the determinant construction below.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_geometry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeometryEndpoint.lean).
-**Both witnesses remain open.** At each cutoff a `GeometryWitness`
-supplies a program and an iPRA derivation of `GeometricProgram.tests`
+[`OrdinaryInvolutionBounded.rh_of_index`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexEndpoint.lean).
+**Both witnesses remain open.** At each cutoff an `IndexWitness`
+supplies a program and an iPRA derivation of `IndexProgram.tests`
 under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
 This guard provides both sources and room for the prime choice.
 All four tasks use the same data at a given cutoff. The first
@@ -5847,21 +5847,23 @@ in the fourth determine the precision and bounds in the second.
    reduces the regular representation part to a trace rule, a phase
    table and a rank bound. The [root criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootLevel.lean)
    uses the [exact orbit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelOrbitCount.lean).
-   [Bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSelection.lean)
-   supplies the field presentation and [its generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean)
-   when an irreducible polynomial exists at the given degree.
-   The [conjugate product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean)
-   now supplies the coefficient words used in the
-   [level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldRealization.lean).
-   Prove [existence of an irreducible polynomial](GRH-FINITE-CHARACTER.md)
-   at the required degree. Bound the retained dimension and
-   verify the level sizes. Give the actual projection generators. For the second moment, supply
+   [Existence in every positive degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Existence.lean)
+   supplies the field for [the split comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldPrime.lean).
+   The [generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean) and
+   [conjugate product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean)
+   give the coefficient words. Identify the primitive types, choose
+   the projection generators, bound the retained dimension and
+   verify the level sizes. For the second moment, supply
    the integral lattice data, basis codes and marked maps, and
    prove the weighted lower bound for the count of
    [integral columns in the box](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDimension.lean).
    A [common modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxModulus.lean)
    detects the simultaneous quadratic equations. This reduces
    the count to a [modular density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborModularDimension.lean).
+   For [ordinary integral forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryDimension.lean)
+   this can be proved by bounding a weighted sum of
+   [finite Fourier observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFourierDimension.lean).
+   Exact recovery of each count leaves the lower bound open.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -5875,9 +5877,14 @@ in the fourth determine the precision and bounds in the second.
    recovers scaled values at the primitive phases. The
    [monic remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanCoefficientRecovery.lean)
    recovers each scaled coefficient at cyclotomic degree.
-   Prove that the [shifted moments](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanCoordinateReadback.lean)
-   and the two quadratic traces are integral for the selected
-   representatives and verify the two coefficient readbacks.
+   Given integral input rows at scales `M, P, P²`, the
+   [computed traces](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralTrace.lean)
+   give integral moments. The [original coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralCoordinate.lean)
+   is recovered after clearing by `M P³`. The
+   [common phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralPhase.lean)
+   has a certified approximation at that scale. Construct those
+   rows for the actual lattice representatives and identify the
+   torsion data and samples with the normalized theta values.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -5889,24 +5896,27 @@ in the fourth determine the precision and bounds in the second.
    for multiplication by the corrected element. Verify the
    [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
    for this matrix at every prime below the computed limit, with the
-   required basis changes and costs. Invertibility of the matrix of
+   required basis changes and costs. The
+   [computed table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
+   [covers the source exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexSupport.lean).
+   Show the local matrices obey the bounds with that table.
+   Invertibility of the matrix of
    power traces in step 2 does not imply this rank condition.
-4. **Bound the index and trace width.** Of the
+4. **Bound the trace width.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
    pays for the selected column, including the projection cost.
    The [multiplier choices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftMultipliers.lean)
    set the gamma and volume rates after subtracting finite fees.
-   Prove that the signed index fits its allowance and that the
-   number of trace columns does not exceed the target dimension.
-   The [index estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftIndexBudget.lean)
-   uses unweighted bounds at each prime and a numerical inequality
-   for the denominator after clearing.
+   The [index allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexAssigned.lean)
+   fits its budget under the guard. This leaves the inequality
+   `g.traces.columns ≤ g.full.dimension` for the same program.
    The actual gamma and volume samples must still meet the
    computed bounds in step 2.
 
 Given both witnesses the checked endpoint yields
 `Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above,
+the [geometry criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeometryEndpoint.lean),
 the [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMassEndpoint.lean),
 the [path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPathEndpoint.lean),
 the [restricted column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRestrictedColumnEndpoint.lean) and
