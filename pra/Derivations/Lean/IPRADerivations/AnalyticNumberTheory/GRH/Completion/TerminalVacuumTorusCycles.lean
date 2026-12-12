@@ -60,6 +60,11 @@ private theorem tensor_at (p P w i j : PTm n) :
     with [fst_pair _ _,(congrFst h).eqTrans (fst_pair _ _),(congrSnd h).eqTrans (snd_pair _ _),
       .eqRefl i,.eqRefl j] using [subst_term]
 
+/-- Read one literal coordinate phase at the raw word digit. -/
+theorem tensor_term_at (p P w i j : PTm n) :
+    Γ ⊢[PRAAx] inst3 tensorBody i j (data p P w) ≐ term p P (entry w i) j :=
+  (tensor_at p P w i j).eqTrans (CharacterAdditiveCycleCancellation.row_at p P (entry w i) j)
+
 theorem axis_at (p P w i : PTm n) :
     Γ ⊢[PRAAx] inst2 axisBody i (data p P w) ≐ additiveCycle p P (entry w i) := by
   simp only [axisBody,inst2,subst_cycle,subst_fstT,subst_sndT,subst_entry,
