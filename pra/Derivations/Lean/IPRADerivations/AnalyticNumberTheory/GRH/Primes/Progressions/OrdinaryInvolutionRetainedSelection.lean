@@ -32,7 +32,7 @@ theorem estimates_of_vertex (vertex : Vertex) (c : Chart n) (hT : Γ ⊢[PRAAx] 
   let r := c.r
   have hm : Γ ⊢[PRAAx] le one (modulus : PTm n) := by ipra_le! using [modulus]
   have len : Γ ⊢[PRAAx] le one r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have hk : Γ ⊢[PRAAx] le (num 16) r.k := by
     change Γ ⊢[PRAAx] le (num 16) (num 144*r.L)
     ipra_le! with [len]

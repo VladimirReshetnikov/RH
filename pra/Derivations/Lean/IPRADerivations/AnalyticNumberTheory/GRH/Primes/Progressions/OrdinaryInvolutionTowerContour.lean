@@ -66,12 +66,15 @@ theorem geometry (J T R : PTm n) (hT : Γ ⊢[PRAAx] le one T) :
   · exact le_congr (.eqRefl _) (by unfold S markS baseX baseS; ipra_ring)
       (mul_le_mul_left (num 16*(two*T)) (le_of_lt left))
 
+/-- The real continuation ends at 1/2 + 3/(256 T), to the left of the
+complex contour. A single report starting at 1/2 + 1/(128 T) covers both. -/
 def report (J T : PTm n) : Report n :=
   let H := J+num 5
   let h := factorHeight H
-  let k := num 144*(two*(two*T))
+  let L := two*(two*(two*T))
+  let k := num 144*L
   let W := startingWidth modulus k H+width modulus k h
-  ⟨k, W, h, J, two*(two*T), H⟩
+  ⟨k, W, h, J, L, H⟩
 
 structure Chart (n : ℕ) where
   J : PTm n
@@ -92,6 +95,18 @@ def S := markS (baseS c.T) c.R
 def X := markL c.J (baseS c.T) (baseX c.T) c.R
 def U := markU (baseS c.T) (baseU c.J c.T) c.R
 
+theorem report_positive (hT : Γ ⊢[PRAAx] le one c.T) :
+    Γ ⊢[PRAAx] le one c.r.L := by
+  change Γ ⊢[PRAAx] le one (two*(two*(two*c.T)))
+  ipra_pos
+
+/-- Reuse the stronger complex left-edge estimate on the wider report. -/
+theorem report_cover (s x : PTm n)
+    (inside : Γ ⊢[PRAAx] le ((num 8*(two*(two*c.T))+one)*s) ((num 16*(two*(two*c.T)))*x)) :
+    Γ ⊢[PRAAx] le ((num 8*c.r.L+one)*s) ((num 16*c.r.L)*x) := by
+  change Γ ⊢[PRAAx] le ((num 8*(two*(two*(two*c.T)))+one)*s) ((num 16*(two*(two*(two*c.T))))*x)
+  ipra_le! with [inside]
+
 def counts : Fm PTm n :=
   let u := crossingCount c.J c.S c.X c.U c.Ru
   let t := crossingCount c.J c.S c.X c.U c.Rt
@@ -107,7 +122,7 @@ theorem select (re im g m : PTm 2) (s z x : PTm n)
     (rows : Γ ⊢[PRAAx] c.r.reports re im g m s z x) :
     Γ ⊢[PRAAx] c.r.selected := by
   have len : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have hk : Γ ⊢[PRAAx] le two c.r.k := by
     change Γ ⊢[PRAAx] le two (num 144*c.r.L)
     ipra_le! with [len]
@@ -124,14 +139,14 @@ theorem assemble_selected
     (pos : Γ ⊢[PRAAx] le one (crossingCount c.J c.S c.X c.U (principalRoots towerLevel c.J c.L))) :
     Γ ⊢[PRAAx] c.facts := by
   have len : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have hW : Γ ⊢[PRAAx] le (width modulus c.r.k c.r.h) c.r.W := le_add_left _ _
   have height : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 8) := by ipra_le!
   ipra_rcases determinant_guards c.d c.r.data ok.andE₂.andE₁ as ⟨src,first,second⟩
   ipra_rcases geometry c.J c.T c.R hT as ⟨hS,hX,low,high,_,inside⟩
   have wide : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 12) := by ipra_le!
   ipra_rcases selected_empty c.r c.k c.S c.X c.U hW len wide
-    ok late hS inside high as ⟨none,offT⟩
+    ok late hS (c.report_cover _ _ inside) high as ⟨none,offT⟩
   have split : Γ ⊢[PRAAx] le (num 550) c.k :=
     le_trans (le_trans (le_add_left _ c.r.ks) (le_add_right _ _)) late
   have offU := off_marked modulus c.J c.k c.L (baseS c.T) (baseX c.T) (baseU c.J c.T) c.Rt

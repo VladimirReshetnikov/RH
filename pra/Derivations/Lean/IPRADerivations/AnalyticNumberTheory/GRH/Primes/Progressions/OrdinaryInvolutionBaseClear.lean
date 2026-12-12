@@ -47,7 +47,7 @@ theorem twisted (c : Chart n) (D : PTm n) (hT : Γ ⊢[PRAAx] le one c.T)
   have hd := mul_le_mul_left modulus inRange
   have hQ := le_trans (Common.one_le_mul _ _ hm (le_trans Common.one_le_two prime.andE₁)) hd
   have len : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have wide : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 12) := by ipra_le!
   have phase : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock c.r.C)) (succ c.r.ks) :=
     le_trans (le_add_left _ _) (le_succ_self _)

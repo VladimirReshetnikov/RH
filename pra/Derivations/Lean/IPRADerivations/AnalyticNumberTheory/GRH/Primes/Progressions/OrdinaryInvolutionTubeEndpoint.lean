@@ -67,11 +67,11 @@ theorem of_separated (c : Chart n) (M W K κ Pw B : PTm n)
   let u := U c.J c.T M W
   have hS : Γ ⊢[PRAAx] le one s := le_trans (by ipra_pos) (scale c.T M hT)
   have len : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have wide : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 12) := by ipra_le!
   ipra_rcases horizontal c.J c.T M W hT hW as ⟨_,_,_,_,inside⟩
   have high := (vertical c.J c.T M W hT hW).andE₂
-  have none := selected_empty c.r c.k s x u (le_add_left _ _) len wide ok late hS inside high
+  have none := selected_empty c.r c.k s x u (le_add_left _ _) len wide ok late hS (c.report_cover _ _ inside) high
   have eq : Γ ⊢[PRAAx] (towerLevel : PTm n) ≐ modulus := tower_level_eq
   have p : Γ ⊢[PRAAx] le one (crossingCount c.J s x u (principalRoots modulus c.J c.L)) := by
     ipra_transport pos with [eq] using [s,x,u,subst_crossingCount,subst_principalRoots]

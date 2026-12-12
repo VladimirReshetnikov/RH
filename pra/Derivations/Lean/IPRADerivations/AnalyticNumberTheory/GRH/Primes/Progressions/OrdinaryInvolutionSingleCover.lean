@@ -63,7 +63,7 @@ theorem selected_separation (c : Chart n) (m W : PTm n)
     le_trans (le_add_left _ _) (le_trans (le_succ_self _) fits)
   have hS := le_trans (Common.one_le_succ _) fits
   have len : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have wide : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 12) := by ipra_le!
   ipra_rcases horizontal c.J c.T M W hT hM as ⟨_,_,_,_,inside⟩
   have high := (vertical c.J c.T M W hT hM).andE₂
@@ -77,7 +77,7 @@ theorem selected_separation (c : Chart n) (m W : PTm n)
   have hd := mul_le_mul_left modulus inRange
   have hQ := le_trans (Common.one_le_mul _ _ hm (le_trans Common.one_le_two prime.andE₁)) hd
   exact all_nodes modulus c.d c.r.Q c.J c.r.L c.r.H c.r.C c.r.ks c.k s x u prime odd hm cop
-    hQ len hd (margin_positive modulus c.r.U c.r.h) wide late phase hS inside high cost passes
+    hQ len hd (margin_positive modulus c.r.U c.r.h) wide late phase hS (c.report_cover _ _ inside) high cost passes
 
 structure Inputs (y : PTm 1) where
   L : PTm 1

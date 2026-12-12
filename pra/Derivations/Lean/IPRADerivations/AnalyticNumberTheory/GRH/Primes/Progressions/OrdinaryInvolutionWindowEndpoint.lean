@@ -34,17 +34,17 @@ open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- β = 1/2 + 1/(32 L), using the report length L. -/
+/-- β = 1/2 + 1/(16 L), using the report length L. -/
 def window (c : Chart n) (K κ Pw d : PTm n) : Window n :=
-  ⟨c.J,c.S,c.X,c.U,c.J+num 5,c.Ru,c.Rt,K,num 8*(two*c.r.L)+one,num 16*(two*c.r.L),
+  ⟨c.J,c.S,c.X,c.U,c.J+num 5,c.Ru,c.Rt,K,num 8*c.r.L+one,num 16*c.r.L,
     κ,naturalPoint (succ (count modulus)),Pw,d⟩
 
 /-- Common geometry for the weighted and unweighted formulations.
 In particular the left edge is between 1/2 and 3/4 on every mesh. -/
 theorem window_geometry (c : Chart n) (hT : Γ ⊢[PRAAx] le one c.T) :
     Γ ⊢[PRAAx] le one c.S ⋏ le one c.X ⋏ lt c.X c.S ⋏ le c.S c.U ⋏
-      le c.U (c.S*(c.J+num 5)) ⋏ le one (num 16*(two*c.r.L)) ⋏
-      lt (c.S*(num 8*(two*c.r.L)+one)) (c.X*(num 16*(two*c.r.L))) ⋏
+      le c.U (c.S*(c.J+num 5)) ⋏ le one (num 16*c.r.L) ⋏
+      lt (c.S*(num 8*c.r.L+one)) (c.X*(num 16*c.r.L)) ⋏
       le c.S (two*c.X) ⋏ le (num 4*c.X) (num 3*c.S) := by
   ipra_rcases geometry c.J c.T c.R hT as ⟨hS,ltX,low,high,outside,inside⟩
   have base : Γ ⊢[PRAAx] le one (baseX c.T) := by ipra_pos using [baseX]
@@ -52,11 +52,13 @@ theorem window_geometry (c : Chart n) (hT : Γ ⊢[PRAAx] le one c.T) :
   have pos : Γ ⊢[PRAAx] le one c.X := by
     ipra_le! with [mark,mul_le_mul_right (fine c.R) base] using [Chart.X,fine]
   have hL : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
-  have edge : Γ ⊢[PRAAx] le ((num 8*c.r.L+one)*c.S) ((num 16*c.r.L)*c.X) := inside
+    c.report_positive hT
+  have edge : Γ ⊢[PRAAx] le ((num 8*c.r.L+one)*c.S) ((num 16*c.r.L)*c.X) := c.report_cover _ _ inside
   have hs : Γ ⊢[PRAAx] le one c.S := hS
-  have strict : Γ ⊢[PRAAx] lt (c.S*(num 8*(two*c.r.L)+one)) (c.X*(num 16*(two*c.r.L))) := by
-    ipra_le! with [edge,hs]
+  have strict : Γ ⊢[PRAAx] lt (c.S*(num 8*c.r.L+one)) (c.X*(num 16*c.r.L)) := by
+    change Γ ⊢[PRAAx] lt (c.S*(num 8*(two*(two*(two*c.T)))+one)) (c.X*(num 16*(two*(two*(two*c.T)))))
+    change Γ ⊢[PRAAx] le ((num 8*(two*(two*c.T))+one)*c.S) ((num 16*(two*(two*c.T)))*c.X) at inside
+    ipra_le! with [inside,hs]
   have height : Γ ⊢[PRAAx] le c.S c.U := le_trans (by ipra_le! using [Chart.S]) low
   have left : Γ ⊢[PRAAx] le c.S (two*c.X) := by
     apply Common.mul_cancel_le (show Γ ⊢[PRAAx] le one (num 8*c.r.L) by ipra_pos with [hL])

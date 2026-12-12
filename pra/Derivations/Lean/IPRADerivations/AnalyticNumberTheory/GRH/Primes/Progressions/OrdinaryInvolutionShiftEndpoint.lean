@@ -78,14 +78,14 @@ theorem contradiction (c : Chart n) (K κ Pw B : PTm n)
   let W := list c
   have ok := select c hT
   have len : Γ ⊢[PRAAx] le one c.r.L :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+    c.report_positive hT
   have short' := short c m (compact_count c hL late)
   have hW : Γ ⊢[PRAAx] le (length W) M := le_trans short' (le_add_right _ _)
   have hS : Γ ⊢[PRAAx] le one w.S := le_trans (by ipra_pos) (scale c.T M hT)
   have wide : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 12) := by ipra_le!
   ipra_rcases horizontal c.J c.T M W hT hW as ⟨_,_,_,_,inside⟩
   have high := (vertical c.J c.T M W hT hW).andE₂
-  have none := selected_empty c.r c.k w.S w.X w.U (le_add_left _ _) len wide ok late hS inside high
+  have none := selected_empty c.r c.k w.S w.X w.U (le_add_left _ _) len wide ok late hS (c.report_cover _ _ inside) high
   have eq : Γ ⊢[PRAAx] (towerLevel : PTm n) ≐ modulus := tower_level_eq
   have p : Γ ⊢[PRAAx] le one (crossingCount c.J w.S w.X w.U (principalRoots modulus c.J c.L)) := by
     ipra_transport pos with [eq] using [subst_crossingCount,subst_principalRoots]
