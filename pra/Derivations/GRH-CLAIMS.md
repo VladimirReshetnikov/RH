@@ -6890,9 +6890,14 @@ The four tasks below describe what is needed for a determinant proof.
    of frame. Prove the [largest valuation bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeNormalize.lean)
    for their factor tables. This route uses one pair of changes
    per prime. The reference construction allows a different
-   pair at each embedding. Justify simultaneous choices or
-   bound the fixed corrected determinant by combining the
-   gains and losses separately at every embedding.
+   pair at each embedding. To avoid a simultaneous choice,
+   [work directly with the corrected element](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeDirectComputed.lean)
+   and prove its computed worst slope bound at each exceptional
+   prime. Alternatively use [one fixed relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeDirectFactors.lean)
+   for that element. Construct the aligned factor data and bound
+   the minimum valuation by combining both losses with the Gram
+   gain at the same embedding. The direct construction uses
+   nonnegative auxiliary charges.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
@@ -7680,6 +7685,26 @@ determinant argument.
   [factor test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeNormalize.lean)
   supplies the latter from the coefficient normalization, the
   aligned factor data and one bound on the largest valuation.
+  A [single-action construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeDirect.lean)
+  instead combines all corrections in the original element `H`.
+  Write `k` for the signed rounded gain, `r` for the selected
+  column count and `t` for the effective index at power one.
+  The multiplier is `p^(2t−2rk)`. One extension of the standard
+  lattice by this scaled action suffices. The
+  [all-primes calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeDirectProgram.lean)
+  computes the basis from the corrected matrix, independently
+  of the relation that certifies it.
+  For a recurrence `H^m = ∑_{j<m} Cⱼ H^j`, the price condition is
+  `v_p(Cⱼ) ≥ (m−j)(2rk−2t)` whenever `Cⱼ ≠ 0`.
+  The [computed test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeDirectComputed.lean)
+  checks only the worst slope of the solved recurrence.
+  A second [sufficient test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeDirectFactors.lean)
+  uses one fixed recurrence and an aligned factor table at each
+  exceptional prime. With valuations in descending order and
+  scaled by `L!`, bound the last one below by `L!·(2rk−2t)`.
+  The [tail estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeLowest.lean)
+  gives the coefficient prices even at ties and cancellations.
+  The factor data and lower bound are still inputs.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
