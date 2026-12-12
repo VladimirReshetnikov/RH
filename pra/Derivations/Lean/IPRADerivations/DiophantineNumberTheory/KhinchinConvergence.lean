@@ -51,40 +51,25 @@ private abbrev dvdF : Fm PTm 2 :=
 
 private theorem fact_dvd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdF := by
   ipra_ind (⟨le_QF _ _, le_QF _ _, trivial⟩) [dvdF, subst_le, subst_ap2]
-  · refine .impI (.impI (.botE _ ?_))
-    -- `1 ≤ q ≤ 0`
-    exact not_succ_le_self zero _ (le_trans Prf.hyp1 Prf.hyp0)
+  · exact .impI (.impI (.botE _ (not_succ_le_self zero _ (le_trans Prf.hyp1 Prf.hyp0))))
   · refine .impI (.impI ?_)
     let Δ : List (Fm PTm 2) := le (var 1) (succ (var 0)) :: le one (var 1) :: [dvdF]
-    have hq : Δ ⊢[PRAAx] var 1 ≐ succ (pred (var 1)) := by
-      refine .orE (zero_or_succ (var 1)) ?_ Prf.hyp0
-      exact .botE _ (not_succ_le_self zero _ (le_congr (.eqRefl _) Prf.hyp0 hyp2))
-    have hf : Δ ⊢[PRAAx] fact (succ (var 0)) ≐ fact (var 0) * succ (var 0) := fact_succ _ _
-    refine .orE (lt_or_le (var 0) (var 1)) ?_ ?_
-    · -- `q = R + 1`
-      have hq1 : (lt (var 0) (var 1) :: Δ) ⊢[PRAAx] var 1 ≐ succ (var 0) :=
-        le_antisymm Prf.hyp1 Prf.hyp0
-      have e : (lt (var 0) (var 1) :: Δ) ⊢[PRAAx] fact (succ (var 0)) ≐ var 1 * fact (var 0) :=
-        hf.wk.eqTrans ((mul_comm _ _).eqTrans (congrMul hq1.eqSymm (.eqRefl _)))
-      refine e.eqTrans (congrMul (.eqRefl _) ?_)
-      refine (quo_eq hq.wk (r := zero) (e.eqTrans (add_zero _).eqSymm) ?_).eqSymm
-      exact le_congr (.eqRefl _) hq.wk.eqSymm (Order.succ_le_succ (zero_monus _))
-    · -- `q ≤ R`: the induction hypothesis
-      have ih : (le (var 1) (var 0) :: Δ) ⊢[PRAAx] fact (var 0) ≐ var 1 * quo (fact (var 0)) (var 1) :=
-        Prf.impE (Prf.impE (show (le (var 1) (var 0) :: Δ) ⊢[PRAAx] dvdF from .hyp (by simp [Δ])) hyp2) Prf.hyp0
-      have e : (le (var 1) (var 0) :: Δ) ⊢[PRAAx] fact (succ (var 0)) ≐
-          var 1 * (quo (fact (var 0)) (var 1) * succ (var 0)) :=
-        hf.wk.eqTrans ((congrMul ih (.eqRefl _)).eqTrans (mul_assoc _ _ _))
-      refine e.eqTrans (congrMul (.eqRefl _) ?_)
-      refine (quo_eq hq.wk (r := zero) (e.eqTrans (add_zero _).eqSymm) ?_).eqSymm
-      exact le_congr (.eqRefl _) hq.wk.eqSymm (Order.succ_le_succ (zero_monus _))
+    have hq : Δ ⊢[PRAAx] var 1 ≐ succ (pred (var 1)) :=
+      .orE (zero_or_succ (var 1)) (.botE _ (not_succ_le_self zero _ (le_congr (.eqRefl _) Prf.hyp0 hyp2))) Prf.hyp0
+    have fin {Γ' : List (Fm PTm 2)} {q' : PTm 2} (hq' : Γ' ⊢[PRAAx] var 1 ≐ succ (pred (var 1)))
+        (e : Γ' ⊢[PRAAx] fact (succ (var 0)) ≐ var 1 * q') :
+        Γ' ⊢[PRAAx] fact (succ (var 0)) ≐ var 1 * quo (fact (succ (var 0))) (var 1) :=
+      e.eqTrans (congrMul (.eqRefl _) (quo_eq hq' (r := zero) (e.eqTrans (add_zero _).eqSymm)
+        (le_congr (.eqRefl _) hq'.eqSymm (Order.succ_le_succ (zero_monus _)))).eqSymm)
+    refine .orE (lt_or_le (var 0) (var 1))
+      (fin hq.wk ((fact_succ _ _).eqTrans ((mul_comm _ _).eqTrans (congrMul (le_antisymm Prf.hyp1 Prf.hyp0).eqSymm (.eqRefl _)))))
+      (fin hq.wk ((fact_succ _ _).eqTrans ((congrMul (Prf.impE (Prf.impE
+        (show (le (var 1) (var 0) :: Δ) ⊢[PRAAx] dvdF from .hyp (by simp [Δ])) hyp2) Prf.hyp0) (.eqRefl _)).eqTrans (mul_assoc _ _ _))))
 
 /-- `q ∣ R!` for `1 ≤ q ≤ R`. -/
 theorem fact_dvd {Γ : List (Fm PTm n)} {q R : PTm n} (h1 : Γ ⊢[PRAAx] le one q) (h2 : Γ ⊢[PRAAx] le q R) :
-    Γ ⊢[PRAAx] fact R ≐ q * quo (fact R) q := by
-  have h := inst (Γ := Γ) fact_dvd₀ ![R, q]
-  simp [dvdF] at h
-  exact .impE (.impE h h1) h2
+    Γ ⊢[PRAAx] fact R ≐ q * quo (fact R) q :=
+  .impE (.impE (by simpa [dvdF] using inst (Γ := Γ) fact_dvd₀ ![R, q]) h1) h2
 
 /-! ## The intervals -/
 
@@ -166,14 +151,11 @@ theorem gate_cases (C : PTm 1) (s q : PTm n) :
 theorem width_le (A B : PTm n) : Γ ⊢[PRAAx] le (monus (A + B) (monus A B)) (two * B) := by
   refine .orE (le_total B A) ?_ ?_
   · have e := natEq (eq_add_of_le (Γ := le B A :: Γ) Prf.hyp0)
-    have h : (le B A :: Γ) ⊢[PRAAx] A + B ≐ monus A B + two * B := by
-      ipra_lc e
-    exact le_congr ((congrMonus h (.eqRefl _)).eqTrans (add_monus' _ _)).eqSymm (.eqRefl _) (le_refl _)
-  · have h0 : (le A B :: Γ) ⊢[PRAAx] monus A B ≐ zero := Prf.hyp0
-    have e := natEq (eq_add_of_le (Γ := le A B :: Γ) Prf.hyp0)
-    refine le_congr ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)).eqSymm (.eqRefl _) ?_
-    refine le_of_eq_add (d := monus B A) ?_
-    ipra_lc e
+    exact le_congr ((congrMonus (show _ ⊢[PRAAx] A + B ≐ monus A B + two * B by ipra_lc e)
+      (.eqRefl _)).eqTrans (add_monus' _ _)).eqSymm (.eqRefl _) (le_refl _)
+  · have e := natEq (eq_add_of_le (Γ := le A B :: Γ) Prf.hyp0)
+    exact le_congr ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)).eqSymm (.eqRefl _)
+      (le_of_eq_add (d := monus B A) (by ipra_lc e))
 
 end Arith
 
@@ -187,19 +169,12 @@ variable (Ψ C : PTm 1) {Γ : List (Fm PTm n)}
 theorem len_le (p q x : PTm n) :
     Γ ⊢[PRAAx] le (monus (hiT Ψ C p q x) (loT Ψ C p q x))
       (gate C (pS x) q * (two * (Syn.subst ![q] Ψ * cof q x))) := by
-  refine .orE (gate_cases (Γ := Γ) C (pS x) q) ?_ ?_
-  · have h0 : ((gate C (pS x) q ≐ zero) :: Γ) ⊢[PRAAx] hiT Ψ C p q x ≐ zero :=
-      mul_eq_zero_of_left Prf.hyp0
-    exact le_congr ((congrMonus h0 (.eqRefl _)).eqTrans (zero_monus _)).eqSymm (.eqRefl _) (zero_le _)
-  · let Δ : List (Fm PTm n) := (gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ
-    have h1 : Δ ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0
-    have eX : Δ ⊢[PRAAx] hiT Ψ C p q x ≐ p * pG x * cof q x + Syn.subst ![q] Ψ * cof q x :=
-      (congrMul h1 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (by ipra_ring))
-    have eY : Δ ⊢[PRAAx] loT Ψ C p q x ≐ monus (p * pG x * cof q x) (Syn.subst ![q] Ψ * cof q x) :=
-      (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
-    have eG : Δ ⊢[PRAAx] gate C (pS x) q * (two * (Syn.subst ![q] Ψ * cof q x)) ≐
-        two * (Syn.subst ![q] Ψ * cof q x) := (congrMul h1 (.eqRefl _)).eqTrans (one_mul _)
-    exact le_congr (congrMonus eX eY).eqSymm eG.eqSymm (width_le _ _)
+  refine .orE (gate_cases (Γ := Γ) C (pS x) q)
+    (le_congr ((congrMonus (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (zero_monus _)).eqSymm (.eqRefl _) (zero_le _)) ?_
+  have h1 : ((gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ) ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0
+  exact le_congr (congrMonus ((congrMul h1 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (by ipra_ring)))
+      ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _))).eqSymm
+    ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _)).eqSymm (width_le _ _)
 
 /-- The bound for one `q` as a template in `(q, x)`. -/
 def Lt : PTm 2 := gate C (pS (var 1)) (var 0) * (two * (Syn.subst ![var 0] Ψ * cof (var 0) (var 1)))
@@ -218,101 +193,61 @@ theorem point_bound {q x : PTm n} (hC : Γ ⊢[PRAAx] le one (Syn.subst ![pS x] 
     (hq : Γ ⊢[PRAAx] lt q (succ (pR x))) :
     Γ ⊢[PRAAx] le (inst2 (pB (aB Ψ C)) q (pairT (gridT x) x)) (inst2 (bndB Ψ C) q x) := by
   rw [inst2_pB]
-  -- the cells of `A_q` are those of the union of its intervals
-  have e1 : Γ ⊢[PRAAx] ap2 (sumF (colB (aB Ψ C))) (fstT (pairT (gridT x) x)) (pairT q (sndT (pairT (gridT x) x))) ≐
-      ap2 (sumF (colB (aB Ψ C))) (gridT x) (pairT q x) :=
-    congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
   have s1 : Γ ⊢[PRAAx] le (ap2 (sumF (colB (aB Ψ C))) (gridT x) (pairT q x))
       (measure (loB Ψ C) (hiB Ψ C) (gridT x) (succ q) (pairT q x)) := by
     refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_colB, inst3_aB]
-    refine le_congr (.eqRefl _) ?_ (le_refl _)
-    refine congrInst2 _ (.eqRefl _) ?_
-    have hz : (lt (var 0) (Syn.shift (gridT x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        fstT (Syn.shift (pairT q x)) ≐ Syn.shift q := by rw [shift_pairT]; exact fst_pair _ _
-    have hz' : (lt (var 0) (Syn.shift (gridT x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        sndT (Syn.shift (pairT q x)) ≐ Syn.shift x := by rw [shift_pairT]; exact snd_pair _ _
-    rw [shift_pairT, shift_pairT, shift_pairT]
-    rw [shift_pairT] at hz hz'
-    exact congrPairT (congrSucc hz) (congrPairT hz hz')
-  -- finite subadditivity inside `A_q`
-  have s2 := subadditive (Γ := Γ) (loB Ψ C) (hiB Ψ C) (gridT x) (succ q) (pairT q x)
-  -- each interval
+    rw [inst2_colB, inst3_aB, shift_pairT, shift_pairT, shift_pairT]
+    exact le_congr (.eqRefl _) (congrInst2 _ (.eqRefl _)
+      (congrPairT (congrSucc (fst_pair _ _)) (congrPairT (fst_pair _ _) (snd_pair _ _)))) (le_refl _)
   have s3 : Γ ⊢[PRAAx] le (ap2 (sumF (lenB (loB Ψ C) (hiB Ψ C))) (succ q) (pairT q x))
       (succ q * inst2 (Lt Ψ C) q x) := by
     refine sum_le_const _ (.allI (.impI ?_))
-    have e : inst2 (lenB (loB Ψ C) (hiB Ψ C)) (var 0) (Syn.shift (pairT q x)) =
+    rw [show inst2 (lenB (loB Ψ C) (hiB Ψ C)) (var 0) (Syn.shift (pairT q x)) =
         monus (hiT Ψ C (var 0) (fstT (Syn.shift (pairT q x))) (sndT (Syn.shift (pairT q x))))
-          (loT Ψ C (var 0) (fstT (Syn.shift (pairT q x))) (sndT (Syn.shift (pairT q x)))) := by
-      simp [lenB, loB, hiB, inst2]
-    rw [e]
+          (loT Ψ C (var 0) (fstT (Syn.shift (pairT q x))) (sndT (Syn.shift (pairT q x)))) by simp [lenB, loB, hiB, inst2]]
     refine le_congr (.eqRefl _) ?_ (len_le Ψ C _ _ _)
     rw [← inst2_Lt, show Syn.shift (inst2 (Lt Ψ C) q x) = inst2 (Lt Ψ C) (Syn.shift q) (Syn.shift x) by
-      simp [inst2, Syn.shift, Syn.subst_subst]; congr 1; funext i; fin_cases i <;> rfl]
-    rw [shift_pairT]
+      simp [inst2, Syn.shift, Syn.subst_subst]; congr 1; funext i; fin_cases i <;> rfl, shift_pairT]
     exact congrInst2 _ (fst_pair _ _) (snd_pair _ _)
-  -- `(q + 1) · 2Ψ(q) R!/q ≤ 4 R! Ψ(q)` when the gate is open
   have s4 : Γ ⊢[PRAAx] le (succ q * inst2 (Lt Ψ C) q x) (inst2 (bndB Ψ C) q x) := by
-    rw [inst2_Lt]
-    have eb : inst2 (bndB Ψ C) q x = num 4 * fact (pR x) * (gate C (pS x) q * Syn.subst ![q] Ψ) := by
-      simp [bndB, gpB, inst2, subst_one_vec, subst_ap2]
-    rw [eb]
-    refine .orE (gate_cases (Γ := Γ) C (pS x) q) ?_ ?_
-    · have h0 : ((gate C (pS x) q ≐ zero) :: Γ) ⊢[PRAAx]
-          succ q * (gate C (pS x) q * (two * (Syn.subst ![q] Ψ * cof q x))) ≐ zero :=
-        mul_eq_zero_of_right (mul_eq_zero_of_left Prf.hyp0)
-      exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
-    · let Δ : List (Fm PTm n) := (gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ
-      have h1 : Δ ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0
-      have hq1 : Δ ⊢[PRAAx] le one q := le_trans hC.wk (Prf.andE₂ Prf.hyp0)
-      have hqR : Δ ⊢[PRAAx] le q (pR x) := Order.le_of_lt_succ hq.wk
-      have hf := natEq (fact_dvd hq1 hqR)
-      have eq1 := natEq (eq_add_of_le hq1)
-      have eg := natEq h1
-      refine le_of_eq_add (d := two * Syn.subst ![q] Ψ * cof q x * monus q one) ?_
-      apply deriveNat; ipra_simps
-      rw [eg, hf, eq1]
-      ring
-  exact le_congr e1.eqSymm (.eqRefl _) (le_trans s1 (le_trans s2 (le_trans s3 s4)))
+    rw [inst2_Lt, show inst2 (bndB Ψ C) q x = num 4 * fact (pR x) * (gate C (pS x) q * Syn.subst ![q] Ψ) by
+      simp [bndB, gpB, inst2, subst_one_vec, subst_ap2]]
+    refine .orE (gate_cases (Γ := Γ) C (pS x) q)
+      (le_congr (mul_eq_zero_of_right (mul_eq_zero_of_left Prf.hyp0)).eqSymm (.eqRefl _) (zero_le _)) ?_
+    have hq1 : ((gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ) ⊢[PRAAx] le one q := le_trans hC.wk (Prf.andE₂ Prf.hyp0)
+    have hf := natEq (fact_dvd hq1 (Order.le_of_lt_succ hq.wk))
+    have eq1 := natEq (eq_add_of_le hq1)
+    have eg := natEq (Prf.andE₁ Prf.hyp0 : ((gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ) ⊢[PRAAx] gate C (pS x) q ≐ one)
+    refine le_of_eq_add (d := two * Syn.subst ![q] Ψ * cof q x * monus q one) ?_
+    apply deriveNat; ipra_simps; rw [eg, hf, eq1]; ring
+  exact le_congr (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm (.eqRefl _)
+    (le_trans s1 (le_trans (subadditive (loB Ψ C) (hiB Ψ C) (gridT x) (succ q) (pairT q x)) (le_trans s3 s4)))
 
 /-- The estimate (K1) for given `m, R, G` (parameters `x = ⟨R, ⟨G, m⟩⟩`). -/
 theorem khinchin_core {x : PTm n} (hC : Γ ⊢[PRAAx] le one (Syn.subst ![pS x] C))
     (hKC : Γ ⊢[PRAAx] le (pw two (pS x) * ap2 (sumF (gpB Ψ C)) (succ (pR x)) x) (pG x)) :
     Γ ⊢[PRAAx] le (pw two (sndT (sndT x)) * unionMeasure Ψ C x) (gridT x) := by
-  have u1 := union_le (Γ := Γ) (aB Ψ C) (gridT x) (succ (pR x)) x
   have u2 : Γ ⊢[PRAAx] le (ap2 (sumF (pB (aB Ψ C))) (succ (pR x)) (pairT (gridT x) x))
       (ap2 (sumF (bndB Ψ C)) (succ (pR x)) x) := by
     refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-    have e : Syn.shift (pairT (gridT x) x) = pairT (gridT (Syn.shift x)) (Syn.shift x) := by simp [Syn.shift]
-    rw [e]
-    have hC' : (lt (var 0) (Syn.shift (succ (pR x))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        le one (Syn.subst ![pS (Syn.shift x)] C) := by
-      have a := hC.shift
-      simp only [Fm.shift, subst_le, subst_one_vec, subst_sndT, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] at a
-      exact a.wk
-    have hq : (lt (var 0) (Syn.shift (succ (pR x))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (succ (pR (Syn.shift x))) := by
-      have e2 : Syn.shift (succ (pR x)) = succ (pR (Syn.shift x)) := by simp [Syn.shift]
-      rw [← e2]; exact Prf.hyp0
-    exact point_bound Ψ C hC' hq
+    rw [show Syn.shift (pairT (gridT x) x) = pairT (gridT (Syn.shift x)) (Syn.shift x) by simp [Syn.shift]]
+    exact point_bound Ψ C
+      (by simpa only [Fm.shift, Syn.shift, subst_le, subst_one_vec, subst_sndT, ConciseIPRA.PTm.subst_succ,
+        ConciseIPRA.PTm.subst_zero] using hC.shift.wk)
+      (by simpa only [Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ, subst_fstT] using
+        (Prf.hyp0 : (lt (var 0) (Syn.shift (succ (pR x))) :: Γ.map Fm.shift) ⊢[PRAAx] _))
   have u3 : Γ ⊢[PRAAx] ap2 (sumF (bndB Ψ C)) (succ (pR x)) x ≐
-      (num 4 * fact (pR x)) * ap2 (sumF (gpB Ψ C)) (succ (pR x)) x := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    have e : inst2 (bndB Ψ C) (var 0) (Syn.shift x) =
-        Syn.shift (num 4 * fact (pR x)) * inst2 (gpB Ψ C) (var 0) (Syn.shift x) := by
-      simp [bndB, inst2, Syn.shift, subst_ap2]
-    rw [e]; exact .eqRefl _
-  have hU := le_congr (.eqRefl _) u3 (le_trans u1 u2)
-  -- `2^m · 4 R! S = R! · 2^{m+2} S ≤ R! G`
+      (num 4 * fact (pR x)) * ap2 (sumF (gpB Ψ C)) (succ (pR x)) x :=
+    sum_scale _ _ _ _ _ _ (.allI (.impI (by
+      rw [show inst2 (bndB Ψ C) (var 0) (Syn.shift x) =
+        Syn.shift (num 4 * fact (pR x)) * inst2 (gpB Ψ C) (var 0) (Syn.shift x) by simp [bndB, inst2, Syn.shift, subst_ap2]]
+      exact .eqRefl _)))
   have h2 := natEq (pw_succ (Γ := Γ) two (succ (sndT (sndT x))))
   have h1 := natEq (pw_succ (Γ := Γ) two (sndT (sndT x)))
-  have hm : Γ ⊢[PRAAx] le (pw two (sndT (sndT x)) * unionMeasure Ψ C x)
-      (fact (pR x) * (pw two (pS x) * ap2 (sumF (gpB Ψ C)) (succ (pR x)) x)) := by
-    refine le_congr (.eqRefl _) ?_ (HurwitzMargin.le_mul_mono (pw two (sndT (sndT x))) hU)
-    apply deriveNat; ipra_simps; rw [h2, h1]; ring
-  refine le_trans hm (le_congr (.eqRefl _) ?_ (HurwitzMargin.le_mul_mono (fact (pR x)) hKC))
-  exact mul_comm _ _
+  exact le_trans (le_congr (.eqRefl _) (by apply deriveNat; ipra_simps; rw [h2, h1]; ring)
+    (HurwitzMargin.le_mul_mono (pw two (sndT (sndT x))) (le_congr (.eqRefl _) u3
+      (le_trans (union_le (aB Ψ C) (gridT x) (succ (pR x)) x) u2))))
+    (le_congr (.eqRefl _) (mul_comm _ _) (HurwitzMargin.le_mul_mono (fact (pR x)) hKC))
 
 end Estimate
 

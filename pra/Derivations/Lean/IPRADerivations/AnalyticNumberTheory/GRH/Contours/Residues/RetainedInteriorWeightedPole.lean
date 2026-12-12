@@ -82,20 +82,20 @@ private theorem vertical_step_at (S : PTm n) :
 theorem horizontal_at (x j J S U r c : PTm n) :
     Γ ⊢[PRAAx] ap3 horizontalF x j (data J S U r c) ≐ weightedPole (horizontalStep S) c r (centered J x S j U) := by
   let d := data J S U r c
-  have run : Γ ⊢[PRAAx] ap3 horizontalF x j d ≐ packed horizontalStepF x j d := by
+  exact (show Γ ⊢[PRAAx] ap3 horizontalF x j d ≐ packed horizontalStepF x j d by
     simpa only [horizontalF,ap3,subst_packed,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (packed horizontalStepF (var 0) (var 1) (var 2) : PTm 3) ![x,j,d]
-  exact run.eqTrans ((packed_at horizontalStepF x j J S U r c).eqTrans
-    (qmul_congr (qmul_congr (horizontal_step_at S) (.eqRefl _)) (.eqRefl _)))
+      toPR_eq (Γ := Γ) (packed horizontalStepF (var 0) (var 1) (var 2) : PTm 3) ![x,j,d]).eqTrans
+    ((packed_at horizontalStepF x j J S U r c).eqTrans
+      (qmul_congr (qmul_congr (horizontal_step_at S) (.eqRefl _)) (.eqRefl _)))
 
 theorem vertical_at (x j J S U r c : PTm n) :
     Γ ⊢[PRAAx] ap3 verticalF j x (data J S U r c) ≐ weightedPole (contourStep S) c r (centered J x S j U) := by
   let d := data J S U r c
-  have run : Γ ⊢[PRAAx] ap3 verticalF j x d ≐ packed verticalStepF x j d := by
+  exact (show Γ ⊢[PRAAx] ap3 verticalF j x d ≐ packed verticalStepF x j d by
     simpa only [verticalF,ap3,subst_packed,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (packed verticalStepF (var 1) (var 0) (var 2) : PTm 3) ![j,x,d]
-  exact run.eqTrans ((packed_at verticalStepF x j J S U r c).eqTrans
-    (qmul_congr (qmul_congr (vertical_step_at S) (.eqRefl _)) (.eqRefl _)))
+      toPR_eq (Γ := Γ) (packed verticalStepF (var 1) (var 0) (var 2) : PTm 3) ![j,x,d]).eqTrans
+    ((packed_at verticalStepF x j J S U r c).eqTrans
+      (qmul_congr (qmul_congr (vertical_step_at S) (.eqRefl _)) (.eqRefl _)))
 
 private def rowMatch (f : PR 3) (a b u R V M i c : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift M) ⟶
@@ -107,14 +107,10 @@ private theorem matched_segment (f : PR 3) (a b u R V M i c : PTm n)
     Γ ⊢[PRAAx] segment f a b u M ≐ qmul c (poleSum R V M i) := by
   refine (GaussianRationalFiniteSum.sum_congr_bounded (segmentBody f) weightedPoleBody M (segmentData a b u)
     (weightedPoleData R V i c) (.allI (.impI ?_))).eqTrans (weighted_pole_sum R V M i c)
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (s M) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] ap3 f (s a+j) (s b) (s u) ≐
-      qmul (s c) (reciprocal (qsub (entry (s V) j) (entry (s R) (s i)))) := .impE h.allOpen.wk Prf.hyp0
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0; let Δ := lt j (s M) :: Γ.map Fm.shift
   simpa only [s,j,Δ,Syn.shift,subst_segmentData,subst_weightedPoleData] using
     (segment_at (Γ := Δ) f (s a) (s b) (s u) j).eqTrans
-      (h'.eqTrans (weighted_pole_at (s R) (s V) (s i) (s c) j).eqSymm)
+      ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (weighted_pole_at (s R) (s V) (s i) (s c) j).eqSymm)
 
 private theorem weighted_query_congr (step c r : PTm n) {z z' : PTm n} (h : Γ ⊢[PRAAx] z ≐ z') :
     Γ ⊢[PRAAx] weightedPole step c r z ≐ weightedPole step c r z' := by
@@ -125,78 +121,58 @@ theorem bottom_segment (J S L U R i c : PTm n) :
     Γ ⊢[PRAAx] segment horizontalF L zero (data J S U (entry R i) c) (rowCount S L) ≐
       qmul (qmul (horizontalStep S) c) (poleSum R (RetainedHorizontalContourFold.queryRows J S L zero U) (rowCount S L) i) := by
   refine matched_segment _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
-  let r := entry (s R) (s i)
-  have lookup := RetainedHorizontalContourFold.query_lookup (Γ := Δ) (s J) (s S) (s L) zero (s U) j Prf.hyp0
-  have e := (horizontal_at (Γ := Δ) (s L+j) zero (s J) (s S) (s U) r (s c)).eqTrans
-    (weighted_query_congr _ _ _ lookup.eqSymm)
-  simpa [s,j,Δ,r,Syn.shift,weightedPole] using e
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0
+  let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift; let r := entry (s R) (s i)
+  simpa [s,j,Δ,r,Syn.shift,weightedPole] using
+    (horizontal_at (Γ := Δ) (s L+j) zero (s J) (s S) (s U) r (s c)).eqTrans
+      (weighted_query_congr _ _ _ (RetainedHorizontalContourFold.query_lookup (Γ := Δ) (s J) (s S) (s L) zero (s U) j Prf.hyp0).eqSymm)
 
 theorem top_segment (J S L U R i c : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] segment horizontalF L (two*U) (data J S U (entry R i) c) (rowCount S L) ≐
       qmul (qmul (horizontalStep S) c) (poleSum R (RetainedHorizontalContourFold.queryRows J S L U zero) (rowCount S L) i) := by
   refine matched_segment _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
-  let r := entry (s R) (s i)
-  have lookup := RetainedHorizontalContourFold.query_lookup (Γ := Δ) (s J) (s S) (s L) (s U) zero j Prf.hyp0
-  have corner := upper_corner (Γ := Δ) (s J) (s L+j) (s S) (s U) (Order.shift_one_le hS).wk
-  have e := (horizontal_at (Γ := Δ) (s L+j) (two*s U) (s J) (s S) (s U) r (s c)).eqTrans
-    (weighted_query_congr _ _ _ (corner.eqTrans lookup.eqSymm))
-  simpa [s,j,Δ,r,Syn.shift,weightedPole] using e
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0
+  let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift; let r := entry (s R) (s i)
+  simpa [s,j,Δ,r,Syn.shift,weightedPole] using
+    (horizontal_at (Γ := Δ) (s L+j) (two*s U) (s J) (s S) (s U) r (s c)).eqTrans
+      (weighted_query_congr _ _ _ ((upper_corner (Γ := Δ) (s J) (s L+j) (s S) (s U) (Order.shift_one_le hS).wk).eqTrans
+        (RetainedHorizontalContourFold.query_lookup (Γ := Δ) (s J) (s S) (s L) (s U) zero j Prf.hyp0).eqSymm))
 
 theorem left_segment (J S L U R i c : PTm n) :
     Γ ⊢[PRAAx] segment verticalF zero L (data J S U (entry R i) c) (two*U) ≐
       qmul (qmul (contourStep S) c) (poleSum R (RetainedLeftContourFold.queryRows J S L U) (two*U) i) := by
   refine matched_segment _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (two*s U) :: Γ.map Fm.shift
-  let r := entry (s R) (s i)
-  let d := data (s J) (s S) (s U) r (s c)
-  have lookup := RetainedLeftContourFold.query_lookup (Γ := Δ) (s J) (s S) (s L) (s U) j Prf.hyp0
-  have e := (congrAp3 verticalF (zero_add (Γ := Δ) j) (.eqRefl (s L)) (.eqRefl d)).eqTrans
-    ((vertical_at (s L) j (s J) (s S) (s U) r (s c)).eqTrans (weighted_query_congr _ _ _ lookup.eqSymm))
-  simpa [s,j,Δ,r,d,Syn.shift,weightedPole] using e
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0
+  let Δ := lt j (two*s U) :: Γ.map Fm.shift; let r := entry (s R) (s i); let d := data (s J) (s S) (s U) r (s c)
+  simpa [s,j,Δ,r,d,Syn.shift,weightedPole] using
+    (congrAp3 verticalF (zero_add (Γ := Δ) j) (.eqRefl (s L)) (.eqRefl d)).eqTrans
+      ((vertical_at (s L) j (s J) (s S) (s U) r (s c)).eqTrans
+        (weighted_query_congr _ _ _ (RetainedLeftContourFold.query_lookup (Γ := Δ) (s J) (s S) (s L) (s U) j Prf.hyp0).eqSymm))
 
 theorem window_query (J S H U j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hU : Γ ⊢[PRAAx] le U (S*H))
     (hj : Γ ⊢[PRAAx] lt j (two*U)) :
     Γ ⊢[PRAAx] entry (windowQueries J S H U) j ≐ centered J (two*S) S j U := by
-  let a := monus (S*H) U
-  let x := two*S
-  let e := centered J x S j U
+  let a := monus (S*H) U; let x := two*S; let e := centered J x S j U
   let z := QuadraticRightBoxGrid.centeredVertex J S H x (a+j)
   have ea : Γ ⊢[PRAAx] a+U ≐ S*H := (add_comm _ _).eqTrans (eq_add_of_le hU).eqSymm
-  have cnt : Γ ⊢[PRAAx] le (a+two*U) (RetainedRightContourRootSum.rowCount S H) := by
-    apply le_of_eq_add (d := a)
-    unfold RetainedRightContourRootSum.rowCount
-    exact (congrMul (.eqRefl two) ea.eqSymm).eqTrans (by ipra_ring)
-  have box : Γ ⊢[PRAAx] lt (a+j) (RetainedRightContourRootSum.rowCount S H) :=
-    le_trans (le_congr (add_succ a j) (.eqRefl _) (add_le_add_left a hj)) cnt
-  have query : Γ ⊢[PRAAx] entry (windowQueries J S H U) j ≐ z :=
-    (GaussianRationalSumSegments.segment_lookup _ _ _ _ hj).eqTrans
-      (RetainedRightContourRootSum.query_lookup J S H (a+j) box)
   let P := RightGridVertexTranslation.vertexNumerator J S H x (a+j)
   let C := code (⟨x,S*anchor J⟩ : ZT n) (⟨j,U⟩ : ZT n)
   have e' : Γ ⊢[PRAAx] GaussianRootAlgebra.equal P C := by
     apply equal_of_values
     · simp only [P,C,RightGridVertexTranslation.vertexNumerator,eval_re_code]
-    · dsimp only [P,C,RightGridVertexTranslation.vertexNumerator]
-      rw [eval_im_code,eval_im_code]
-      simp only [ZT.toZ]
-      have q := natEq ea
-      simp only [Q.mk_add,Q.mk_mul,map_add,map_mul] at q
-      ipra_simps
-      linear_combination q
-  have c : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z := GaussianRationalHorner.canonical_pair _ _
-    (RationalNormalForm.normalize_well_formed _ _ hS) (RationalNormalForm.normalize_well_formed _ _ hS)
-  exact query.eqTrans (canonical_unique z e _ _ c (ofGaussian_canonical C S hS) hS
-    (represents_congr (.eqRefl _) e' (.eqRefl _) (RightGridVertexTranslation.centered_vertex_represents J S H x (a+j) hS))
-    (ofGaussian_represents C S hS))
+    · dsimp only [P,C,RightGridVertexTranslation.vertexNumerator]; rw [eval_im_code,eval_im_code]; simp only [ZT.toZ]
+      have q := natEq ea; simp only [Q.mk_add,Q.mk_mul,map_add,map_mul] at q
+      ipra_simps; linear_combination q
+  exact ((GaussianRationalSumSegments.segment_lookup _ _ _ _ hj).eqTrans
+    (RetainedRightContourRootSum.query_lookup J S H (a+j)
+      (le_trans (le_congr (add_succ a j) (.eqRefl _) (add_le_add_left a hj))
+        (le_of_eq_add (d := a) ((congrMul (.eqRefl two) ea.eqSymm).eqTrans (by ipra_ring)))))).eqTrans
+    (canonical_unique z e _ _ (GaussianRationalHorner.canonical_pair _ _
+      (RationalNormalForm.normalize_well_formed _ _ hS) (RationalNormalForm.normalize_well_formed _ _ hS))
+      (ofGaussian_canonical C S hS) hS
+      (represents_congr (.eqRefl _) e' (.eqRefl _) (RightGridVertexTranslation.centered_vertex_represents J S H x (a+j) hS))
+      (ofGaussian_represents C S hS))
 
 ipra_subst windowQueries [GaussianRationalSumSegments.subst_segment,RetainedRightContourRootSum.subst_queryRows]
 
@@ -205,16 +181,13 @@ theorem right_segment (J S H U R i c : PTm n)
     Γ ⊢[PRAAx] segment verticalF zero (two*S) (data J S U (entry R i) c) (two*U) ≐
       qmul (qmul (contourStep S) c) (poleSum R (windowQueries J S H U) (two*U) i) := by
   refine matched_segment _ _ _ _ _ _ _ _ _ (.allI (.impI ?_))
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (two*s U) :: Γ.map Fm.shift
-  let r := entry (s R) (s i)
-  let d := data (s J) (s S) (s U) r (s c)
-  have hu : Δ ⊢[PRAAx] le (s U) (s S*s H) := by simpa [s,Fm.shift,Syn.shift] using hU.shift.wk
-  have lookup := window_query (Γ := Δ) (s J) (s S) (s H) (s U) j (Order.shift_one_le hS).wk hu Prf.hyp0
-  have e := (congrAp3 verticalF (zero_add (Γ := Δ) j) (.eqRefl (two*s S)) (.eqRefl d)).eqTrans
-    ((vertical_at (two*s S) j (s J) (s S) (s U) r (s c)).eqTrans (weighted_query_congr _ _ _ lookup.eqSymm))
-  simpa [s,j,Δ,r,d,Syn.shift,weightedPole] using e
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0
+  let Δ := lt j (two*s U) :: Γ.map Fm.shift; let r := entry (s R) (s i); let d := data (s J) (s S) (s U) r (s c)
+  simpa [s,j,Δ,r,d,Syn.shift,weightedPole] using
+    (congrAp3 verticalF (zero_add (Γ := Δ) j) (.eqRefl (two*s S)) (.eqRefl d)).eqTrans
+      ((vertical_at (two*s S) j (s J) (s S) (s U) r (s c)).eqTrans
+        (weighted_query_congr _ _ _ (window_query (Γ := Δ) (s J) (s S) (s H) (s U) j (Order.shift_one_le hS).wk
+          (by simpa [s,Fm.shift,Syn.shift] using hU.shift.wk) Prf.hyp0).eqSymm))
 
 /-- The constant-residue part of the four exact original root columns. -/
 def originalPole (p y h J S L U H R i : PTm n) : PTm n :=
@@ -234,15 +207,14 @@ theorem original_constant_pole (p y h J S L U H R i : PTm n)
     let r := entry R i
     let c := rootKernel p y h J r
     Γ ⊢[PRAAx] rectangle horizontalF verticalF L zero (data J S U r c) (rowCount S L) (two*U) ≐
-      originalPole p y h J S L U H R i := by
-  intro r c
-  have b := bottom_segment (Γ := Γ) J S L U R i c
-  have t := (segment_congr (Γ := Γ) horizontalF (.eqRefl L) (zero_add (two*U)) (.eqRefl _) (.eqRefl _)).eqTrans
-    (top_segment J S L U R i c hS)
-  have a := (segment_congr (Γ := Γ) verticalF (.eqRefl zero) (eq_add_of_le hL).eqSymm (.eqRefl _) (.eqRefl _)).eqTrans
-    (right_segment J S H U R i c hS hU)
-  have l := left_segment (Γ := Γ) J S L U R i c
-  exact qsub_congr (GaussianRationalSyntheticDivision.qadd_congr (qsub_congr b t) a) l
+      originalPole p y h J S L U H R i :=
+  qsub_congr (GaussianRationalSyntheticDivision.qadd_congr
+    (qsub_congr (bottom_segment J S L U R i _)
+      ((segment_congr horizontalF (.eqRefl L) (zero_add (two*U)) (.eqRefl _) (.eqRefl _)).eqTrans
+        (top_segment J S L U R i _ hS)))
+    ((segment_congr verticalF (.eqRefl zero) (eq_add_of_le hL).eqSymm (.eqRefl _) (.eqRefl _)).eqTrans
+      (right_segment J S H U R i _ hS hU)))
+    (left_segment J S L U R i _)
 
 /-- A constant circular pole contribution, sampled on the four strips
 and the central square around the prescribed pole. -/
@@ -279,15 +251,11 @@ theorem original_constant_pole_trim (p y h J S L U H R i K : PTm n)
     let D := rawDen (entry R i)
     Γ ⊢[PRAAx] originalPole p y h J (K*(S*D)) (K*(L*D)) (K*(U*D)) H R i ≐
       trimmedPole p y h J S L U R i K := by
-  let r := entry R i
-  let D := rawDen r
-  have hp : Γ ⊢[PRAAx] le one (K*(S*D)) :=
-    positive_product _ _ hK (positive_product _ _ hS (raw_den_positive r))
-  have hl : Γ ⊢[PRAAx] le (K*(L*D)) (two*(K*(S*D))) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left K (mul_le_mul_right D hL))
-  have hu : Γ ⊢[PRAAx] le (K*(U*D)) (K*(S*D)*H) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left K (mul_le_mul_right D hU))
-  exact (original_constant_pole p y h J _ _ _ H R i hp hl hu).eqSymm.eqTrans
+  let r := entry R i; let D := rawDen r
+  exact (original_constant_pole p y h J _ _ _ H R i
+    (positive_product _ _ hK (positive_product _ _ hS (raw_den_positive r)))
+    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left K (mul_le_mul_right D hL)))
+    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left K (mul_le_mul_right D hU)))).eqSymm.eqTrans
     (trim_selected horizontalF verticalF (data J (K*(S*D)) (K*(U*D)) r (rootKernel p y h J r))
       J S L U r K hS hi)
 
