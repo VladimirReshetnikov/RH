@@ -948,6 +948,28 @@ proves both the level test and its scale-64 residual when the original
 diagonal agrees with the supported samples and the first squared
 norm on the right is at most $d$, in addition to the assumptions above.
 
+### The original moment estimate
+
+Write $K=2b^4$, $a=8b^2$ and $c=16d$. Let $S$ be the original
+weighted combination, so $B=c(S+S^*)$. The [ordered residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
+is $Y=(A-2cS)/a^2$. Since $a^2=32K$, we have
+
+$$
+\frac{A-B}{32}=\frac{KY+(KY)^*}{2}.
+$$
+
+Suppose a table $F$ on the group index satisfies
+$\|F\|_F^2\le Jd/b^{12}$. Apply an orthogonal projection and then
+a coisometry onto $J\ge1$ rows. Suppose those rows are the flattened
+entries of isometric translates of $Y$, one translate per row.
+The [contraction and scaling estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProjection.lean)
+then gives $J\|Y\|_F^2\le\|F\|_F^2$ and
+$\|KY\|_F^2\le d$ since $K^2=4b^8\le b^{12}$ for $b\ge2$.
+The [Hermitian part](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPart.lean) satisfies the
+same bound. Thus `Bessel.before_of_orbit` gives the scale-32
+comparison needed above. The [reference argument](../../grh/Lean/grh/src/New/Spanning/Unfolding/Moments.lean)
+uses the restriction to translates of the reduced Bessel subgroup.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -961,5 +983,8 @@ norm on the right is at most $d$, in addition to the assumptions above.
 * Choose the off-diagonal entries and relate the normalized
   matrices to the actual projected columns. Prove the original
   diagonal identity and the scale-32 Gram comparison at both primes.
+  For the orbit argument, realize the projection and coisometry,
+  identify every translated row and establish the original moment
+  estimate on the restricted group table.
 
 The unprojected Gram and second-moment bounds also remain open.
