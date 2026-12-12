@@ -82,38 +82,33 @@ theorem e_low' {i P : PTm n} (h : Γ ⊢[PRAAx] le i P) : Γ ⊢[PRAAx] eL i P �
 
 /-- `u'_q ≤ L²`. -/
 theorem u2_le {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm n) :
-    Γ ⊢[PRAAx] le (eL i P * quo (LD P) (ex i P)) (LD P) := by
-  have indicator : Γ ⊢[PRAAx] le (eL i P) (isP i) := le_congr (.eqRefl _) (Common.mul_one_right (isP i))
-    (mul_le_mul_left (isP i) (Common.eqb_le_one (rem (lcmu P) i) zero))
-  exact le_trans (mul_le_mul_right (quo (LD P) (ex i P)) indicator) (u_le hP i)
+    Γ ⊢[PRAAx] le (eL i P * quo (LD P) (ex i P)) (LD P) :=
+  le_trans (mul_le_mul_right (quo (LD P) (ex i P))
+    (le_congr (.eqRefl _) (Common.mul_one_right (isP i)) (mul_le_mul_left (isP i) (Common.eqb_le_one (rem (lcmu P) i) zero))))
+    (u_le hP i)
 
 /-! ## The sum -/
 
-theorem le_lcmu {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) : Γ ⊢[PRAAx] le P (lcmu P) := by
-  have d := Prf.andE₂ (LcmUpto.lcmu_dvd (Γ := Γ) (pred P))
-  have d' : Γ ⊢[PRAAx] dvd P (lcmu P) := (congrAp2 remF (congrAp2 LcmUpto.lcmuF hP (.eqRefl _)) hP).eqTrans d
-  exact DiophantineNumberTheory.Coprime.dvd_le' hP d' (lcmu_pos P)
+theorem le_lcmu {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) : Γ ⊢[PRAAx] le P (lcmu P) :=
+  DiophantineNumberTheory.Coprime.dvd_le' hP
+    ((congrAp2 remF (congrAp2 LcmUpto.lcmuF hP (.eqRefl _)) hP).eqTrans (Prf.andE₂ (LcmUpto.lcmu_dvd (Γ := Γ) (pred P))))
+    (lcmu_pos P)
 
 abbrev U2 (N P : PTm n) : PTm n := ap2 (sumF u2B) N P
 
 theorem sum_tail {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) :
-    Γ ⊢[PRAAx] U2 (succ (lcmu P)) P ≐ U2 (succ P) P := by
-  refine MobiusBounds.sum_ext u2B (B := P) ?_ (Order.succ_le_succ (le_lcmu hP))
-  intro Δ a _ h
-  rw [inst2_u2]
-  exact mul_eq_zero_of_left (e_zero_high h)
+    Γ ⊢[PRAAx] U2 (succ (lcmu P)) P ≐ U2 (succ P) P :=
+  MobiusBounds.sum_ext u2B (B := P) (fun _ _ _ h => by rw [inst2_u2]; exact mul_eq_zero_of_left (e_zero_high h))
+    (Order.succ_le_succ (le_lcmu hP))
 
 theorem sum_low (P : PTm n) : Γ ⊢[PRAAx] le (U2 (succ P) P) (U (succ P) P) := by
   refine sum_le_params u2B uB P P (succ P) (.allI (.impI ?_))
   rw [inst2_u2, inst2_uB]
-  have h : (lt (var 0) (Syn.shift (succ P)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift P) :=
-    Order.le_of_lt_succ Prf.hyp0
-  exact le_congr (congrMul (e_low' h).eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _)
+  exact le_congr (congrMul (e_low' (Order.le_of_lt_succ Prf.hyp0)).eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _)
 
 theorem sum_bound {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
-    Γ ⊢[PRAAx] le (m * U2 (succ (lcmu (m * m))) (m * m)) (two * LD (m * m)) := by
-  have hP := Combinatorics.Binomial.pos_mul hm hm
-  exact le_congr (congrMul (.eqRefl _) (sum_tail hP)).eqSymm (.eqRefl _)
+    Γ ⊢[PRAAx] le (m * U2 (succ (lcmu (m * m))) (m * m)) (two * LD (m * m)) :=
+  le_congr (congrMul (.eqRefl _) (sum_tail (Combinatorics.Binomial.pos_mul hm hm))).eqSymm (.eqRefl _)
     (le_trans (le_mul_mono (le_refl m) (sum_low (m * m))) (loss_sum hm))
 
 /-! ## The Weierstrass inequality over `q ≤ L` -/
@@ -128,28 +123,21 @@ theorem w_alg {m D N Us C : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
 
 theorem w_range {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (m * pw (LD (m * m)) (succ (lcmu (m * m))))
-      (m * Pc (m * m) + two * pw (LD (m * m)) (succ (lcmu (m * m)))) := by
-  refine ld_product_lower u2B (Combinatorics.Binomial.pos_mul hm hm) ?_ (sum_bound hm)
-  intro k Δ p i hp
-  rw [inst2_u2]
-  exact u2_le hp i
+      (m * Pc (m * m) + two * pw (LD (m * m)) (succ (lcmu (m * m)))) :=
+  ld_product_lower u2B (Combinatorics.Binomial.pos_mul hm hm)
+    (fun i hp => by rw [inst2_u2]; exact u2_le hp i) (sum_bound hm)
 
 /-! ## The products -/
 
 theorem cy (P : PTm n) :
-    Γ ⊢[PRAAx] Pc P * ap2 (prodF yB) (succ (lcmu P)) P ≐ pw (LD P) (succ (lcmu P)) * PP G (lcmu P) := by
-  refine (prod_mul c2B yB (succ (lcmu P)) P).eqSymm.eqTrans ?_
-  have h1 : Γ ⊢[PRAAx] ap2 (prodF (c2B * yB)) (succ (lcmu P)) P ≐ ap2 (prodF (ldB * gB)) (succ (lcmu P)) P := by
-    refine prod_congr_bounded (c2B * yB) (ldB * gB) P P (succ (lcmu P)) (.allI (.impI ?_))
-    rw [inst2_mul, inst2_mul, inst2_c2, inst2_y, inst2_ld, inst2_g]
-    exact factor_id (var 0) (Syn.shift P)
-  refine h1.eqTrans ((prod_mul ldB gB (succ (lcmu P)) P).eqTrans (congrMul ?_ ?_))
-  · refine prod_const_of ldB (succ (lcmu P)) (LD P) P (.allI (.impI ?_))
-    rw [inst2_ld, shift_LD]
-    exact .eqRefl _
-  · refine prod_congr_bounded gB (EulerProduct.pB G) P (lcmu P) (succ (lcmu P)) (.allI (.impI ?_))
-    rw [inst2_g, EulerProduct.inst2_pB, inst2_G, inst2_e, shift_lcmu]
-    exact .eqRefl _
+    Γ ⊢[PRAAx] Pc P * ap2 (prodF yB) (succ (lcmu P)) P ≐ pw (LD P) (succ (lcmu P)) * PP G (lcmu P) :=
+  (prod_mul c2B yB (succ (lcmu P)) P).eqSymm.eqTrans
+    ((prod_congr_bounded (c2B * yB) (ldB * gB) P P (succ (lcmu P)) (.allI (.impI (by
+      rw [inst2_mul, inst2_mul, inst2_c2, inst2_y, inst2_ld, inst2_g]; exact factor_id (var 0) (Syn.shift P))))).eqTrans
+      ((prod_mul ldB gB (succ (lcmu P)) P).eqTrans (congrMul
+        (prod_const_of ldB (succ (lcmu P)) (LD P) P (.allI (.impI (by rw [inst2_ld, shift_LD]; exact .eqRefl _))))
+        (prod_congr_bounded gB (EulerProduct.pB G) P (lcmu P) (succ (lcmu P)) (.allI (.impI (by
+          rw [inst2_g, EulerProduct.inst2_pB, inst2_G, inst2_e, shift_lcmu]; exact .eqRefl _)))))))
 
 /-- A prime `q > P` has `v_q(L) = 0`. -/
 theorem val_zero_high {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hPi : Γ ⊢[PRAAx] lt P i) :
@@ -158,53 +146,37 @@ theorem val_zero_high {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hPi : Γ ⊢[P
 
 theorem v_point (i P : PTm n) :
     Γ ⊢[PRAAx] pw (pw i (val i (lcmu P))) (eL i P) ≐ pw i (isP i * val i (lcmu P)) := by
-  refine .orE (isP_01 i) ?_ ?_
-  · have e0 : ((isP i ≐ zero) :: Γ) ⊢[PRAAx] eL i P ≐ zero := mul_eq_zero_of_left Prf.hyp0
-    exact ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
-      ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
-  · let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
-    have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
-    have r1 : C ⊢[PRAAx] isP i * val i (lcmu P) ≐ val i (lcmu P) := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
-    refine .orE (lt_or_le P i) ?_ ?_
-    · have v0 := val_zero_high hi.wk (Prf.hyp0 : (lt P i :: C) ⊢[PRAAx] lt P i)
-      exact ((congrAp2 powF (e_zero_high Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
-        ((congrAp2 powF (r1.wk.eqTrans v0) (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
-    · have e1 : (le i P :: C) ⊢[PRAAx] eL i P ≐ one := (e_low' Prf.hyp0).eqTrans Prf.hyp1
-      exact ((congrAp2 powF e1 (.eqRefl _)).eqTrans (pw_one _)).eqTrans (congrAp2 powF r1.wk (.eqRefl _)).eqSymm
+  refine .orE (isP_01 i)
+    (((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
+      ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)).eqSymm) ?_
+  have r1 := (congrMul (Prf.hyp0 : ((isP i ≐ one) :: Γ) ⊢[PRAAx] _) (.eqRefl (val i (lcmu P)))).eqTrans (one_mul _)
+  exact .orE (lt_or_le P i)
+    (((congrAp2 powF (e_zero_high Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
+      ((congrAp2 powF (r1.wk.eqTrans (val_zero_high (prime_of_isP Prf.hyp1) Prf.hyp0)) (.eqRefl _)).eqTrans (pw_zero _)).eqSymm)
+    (((congrAp2 powF ((e_low' Prf.hyp0).eqTrans Prf.hyp1) (.eqRefl _)).eqTrans (pw_one _)).eqTrans
+      (congrAp2 powF r1.wk (.eqRefl _)).eqSymm)
 
 theorem y_eq {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) :
     Γ ⊢[PRAAx] ap2 (prodF yB) (succ (lcmu P)) P ≐ lcmu P * PP (var 0) (lcmu P) := by
-  have h1 : Γ ⊢[PRAAx] ap2 (prodF yB) (succ (lcmu P)) P ≐ ap2 (prodF (vB2 * iB)) (succ (lcmu P)) P := by
-    refine prod_congr_bounded yB (vB2 * iB) P P (succ (lcmu P)) (.allI (.impI ?_))
-    rw [inst2_mul, inst2_y, inst2_v, inst2_i]
-    exact (congrAp2 powF (.eqRefl _) (pw_succ _ _)).eqTrans (LocalFactor.pw_mul_base _ _ _)
-  refine h1.eqTrans ((prod_mul vB2 iB (succ (lcmu P)) P).eqTrans (congrMul ?_ ?_))
-  · have h2 : Γ ⊢[PRAAx] ap2 (prodF vB2) (succ (lcmu P)) P ≐ ap2 (prodF fB) (succ (lcmu P)) (lcmu P) := by
-      refine prod_congr_bounded vB2 fB P (lcmu P) (succ (lcmu P)) (.allI (.impI ?_))
-      rw [inst2_v, inst2_fB, shift_lcmu]
-      exact v_point (var 0) (Syn.shift P)
-    exact h2.eqTrans (reconstruct (lcmu_pos P) (le_refl _))
-  · refine prod_congr_bounded iB (EulerProduct.pB (var 0)) P (lcmu P) (succ (lcmu P)) (.allI (.impI ?_))
-    rw [inst2_i, EulerProduct.inst2_pB, inst2_id, inst2_e, shift_lcmu]
-    exact .eqRefl _
+  let _ := hP
+  exact (prod_congr_bounded yB (vB2 * iB) P P (succ (lcmu P)) (.allI (.impI (by
+    rw [inst2_mul, inst2_y, inst2_v, inst2_i]; exact (congrAp2 powF (.eqRefl _) (pw_succ _ _)).eqTrans (LocalFactor.pw_mul_base _ _ _))))).eqTrans
+    ((prod_mul vB2 iB (succ (lcmu P)) P).eqTrans (congrMul
+      ((prod_congr_bounded vB2 fB P (lcmu P) (succ (lcmu P)) (.allI (.impI (by
+        rw [inst2_v, inst2_fB, shift_lcmu]; exact v_point (var 0) (Syn.shift P))))).eqTrans (reconstruct (lcmu_pos P) (le_refl _)))
+      (prod_congr_bounded iB (EulerProduct.pB (var 0)) P (lcmu P) (succ (lcmu P)) (.allI (.impI (by
+        rw [inst2_i, EulerProduct.inst2_pB, inst2_id, inst2_e, shift_lcmu]; exact .eqRefl _))))))
 
 /-! ## Positivity of `Φ = ∏_{p∣L}(p − 1)` -/
 
 theorem phi_pos (N : PTm n) : Γ ⊢[PRAAx] PP F₂ N ≐ succ (pred (PP F₂ N)) := by
   refine prod_pos_bounded (EulerProduct.pB F₂) N (succ N) (.allI (.impI ?_))
   rw [EulerProduct.inst2_pB, inst2_F2, inst2_e]
-  let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift
-  refine .orE (isP_01 (var 0)) ?_ ?_
-  · exact pos_of_eq_succ (c := zero) ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0)
-      (.eqRefl _)).eqTrans (pw_zero _))
-  · let C : List (Fm PTm (n + 1)) := (isP (var 0) ≐ one) :: Δ
-    have h2 : C ⊢[PRAAx] le two (var 0) := prime_two (prime_of_isP Prf.hyp0)
-    have e := eq_add_of_le h2
-    have e1 : C ⊢[PRAAx] two + monus (var 0) two ≐ succ (succ (monus (var 0) two)) := by
-      ipra_ring
-    have e' : C ⊢[PRAAx] monus (var 0) one ≐ succ (monus (var 0) two) :=
-      (congrMonus (e.eqTrans e1) (.eqRefl one)).eqTrans (monus_succ_one _)
-    exact pw_pos' (pos_of_eq_succ e') _
+  exact .orE (isP_01 (var 0))
+    (pos_of_eq_succ (c := zero) ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)))
+    (pw_pos' (pos_of_eq_succ ((congrMonus ((eq_add_of_le (prime_two (prime_of_isP Prf.hyp0))).eqTrans
+      (by ipra_ring : _ ⊢[PRAAx] two + monus (var 0) two ≐ succ (succ (monus (var 0) two)))) (.eqRefl one)).eqTrans
+      (monus_succ_one _))) _)
 
 /-! ## The transfer -/
 
@@ -237,18 +209,10 @@ theorem transfer {m k : PTm n} (hm : Γ ⊢[PRAAx] le two m)
   have hm1 : Γ ⊢[PRAAx] m ≐ succ (pred m) := BinomialThree.pos_of_one_le (le_trans (by ipra_le 1) hm)
   have hP := Combinatorics.Binomial.pos_mul hm1 hm1
   have hLp := lcmu_pos (Γ := Γ) (m * m)
-  have hmP : Γ ⊢[PRAAx] le m (m * m) := by
-    exact le_of_eq_add (d := m * pred m) (by ipra_lc 𝔞 m * natEq hm1)
-  have hL2 : Γ ⊢[PRAAx] le two (lcmu (m * m)) := le_trans hm (le_trans hmP (le_lcmu hP))
-  -- `m Y ≤ m ∏G + 2 Y`, `Y = L Π`
-  have w := w_range hm1
-  have c := cy (Γ := Γ) (m * m)
-  have Xpos := pw_pos' (Combinatorics.Binomial.pos_mul hLp hLp) (succ (lcmu (m * m)))
-  have S0 := s1_alg Xpos w c
-  have S1 := le_congr (congrMul (.eqRefl _) (y_eq hP)) (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (y_eq hP))) S0
-  have SP := sigma_product hLp
-  have k1 := key_alg hLp SP S1 H
-  have k2 := Order.lt_of_mul_lt_mul_left k1
-  exact .andI hL2 (le_trans k2 (le_add_right _ _))
+  have y := y_eq hP
+  have S1 := le_congr (congrMul (.eqRefl _) y) (congrAdd (.eqRefl _) (congrMul (.eqRefl _) y))
+    (s1_alg (pw_pos' (Combinatorics.Binomial.pos_mul hLp hLp) (succ (lcmu (m * m)))) (w_range hm1) (cy (m * m)))
+  exact .andI (le_trans hm (le_trans (le_of_eq_add (d := m * pred m) (by ipra_lc 𝔞 m * natEq hm1)) (le_lcmu hP)))
+    (le_trans (Order.lt_of_mul_lt_mul_left (key_alg hLp (sigma_product hLp) S1 H)) (le_add_right _ _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeTransfer

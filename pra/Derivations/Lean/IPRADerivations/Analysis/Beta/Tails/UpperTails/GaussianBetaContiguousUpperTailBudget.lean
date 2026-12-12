@@ -51,45 +51,50 @@ def denominator (j q0 N : PTm n) : PTm n := fixedDenominator q0 N*unit j
 theorem fixed_denominator_positive (q0 N : PTm n) : Γ ⊢[PRAAx] le one (fixedDenominator q0 N) :=
   positive_product _ _ (GaussianRationalL1.raw_den_positive _) (unit_positive q0)
 
+private theorem exact_den_pos (p q q0 N S E : PTm n) (hs : Γ ⊢[PRAAx] le one S) (he : Γ ⊢[PRAAx] le one E) :
+    Γ ⊢[PRAAx] le one (exactDenominator p q q0 N S E) :=
+  positive_product _ _ (fixed_denominator_positive q0 N) (positive_product _ _ (positive_product _ _ (positive_product _ _
+    (positive_product _ _ (positive_product _ _ GaussianEulerSharpDegreeSchedule.four_positive he) he) hs) (unit_positive p)) (unit_positive q))
+
+private theorem coarse_den_pos (p q q0 N S : PTm n) (hs : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] le one (coarseDenominator p q q0 N S) :=
+  positive_product _ _ (positive_product _ _ (positive_product _ _ (fixed_denominator_positive q0 N) hs) (unit_positive p)) (unit_positive q)
+
 theorem fixed_quarter_bound (q q0 R N : PTm n) : Γ ⊢[PRAAx]
     bounded (qmul (radiusPoint (coefficient R) one) (quarterSample q N))
       (fixedNumerator q0 R N*unit q+coefficient R*fixedDenominator q0 N) (fixedDenominator q0 N*unit q) := by
   have hd := positive_product (Γ := Γ) _ _ (unit_positive q) (unit_positive q0)
-  have old := GaussianNameEquivalence.point_at (Γ := Γ) GaussianEulerIntegrandName.decayF (GaussianEulerIntegrandName.decayData N (num 4)) q q0
-    (GaussianEulerDecayQuadraturePrecision.observation_regular N (num 4))
-  have near := GaussianApproximateInverseDistance.multiply_distance (radiusPoint (coefficient R) one) _ _ (coefficient R)
-    (unit q+unit q0) (unit q*unit q0) hd (radius_bounded _ one (le_refl one)) old
   have hy := GaussianRationalL1.raw_den_positive (Γ := Γ) (quarterSample q0 N)
-  have first := GaussianRationalReciprocal.bounded_product (radiusPoint (coefficient R) one) _ _ one _ _ (le_refl one) hy
-    (radius_bounded _ one (le_refl one)) (GaussianBetaContiguousUpperTail.actual_quarter_sample_bound q0 N)
-  have norm := GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ hd (positive_product _ _ (le_refl one) hy) near first
   exact bound_congr (.eqRefl _) (by unfold fixedNumerator fixedDenominator sampleDenominator; ipra_ring)
-    (by unfold fixedDenominator sampleDenominator; ipra_ring) norm
+    (by unfold fixedDenominator sampleDenominator; ipra_ring)
+    (GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ hd (positive_product _ _ (le_refl one) hy)
+      (GaussianApproximateInverseDistance.multiply_distance (radiusPoint (coefficient R) one) _ _ (coefficient R)
+        (unit q+unit q0) (unit q*unit q0) hd (radius_bounded _ one (le_refl one))
+        (GaussianNameEquivalence.point_at GaussianEulerIntegrandName.decayF (GaussianEulerIntegrandName.decayData N (num 4)) q q0
+          (GaussianEulerDecayQuadraturePrecision.observation_regular N (num 4))))
+      (GaussianRationalReciprocal.bounded_product (radiusPoint (coefficient R) one) _ _ one _ _ (le_refl one) hy
+        (radius_bounded _ one (le_refl one)) (GaussianBetaContiguousUpperTail.actual_quarter_sample_bound q0 N)))
 
 theorem original_exact_envelope (p q q0 k A S z R B N T : PTm n) (h : Γ ⊢[PRAAx] source z R B A N T S) : Γ ⊢[PRAAx]
     distanceBounded (beta p k A S z R B N T) (euler p k A S z R B N T)
       (exactNumerator p q q0 R N T S (etaDen k A R) (width k A R N T))
       (exactDenominator p q q0 N S (etaDen k A R)) := by
   have he := eta_den_positive (Γ := Γ) k A R
-  have hs := h.andE₂.andE₂.andE₂.andE₂
-  have hf := fixed_denominator_positive (Γ := Γ) q0 N
-  have geo := GaussianBetaContiguousUpperTail.geometry k A R N T h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁
-  have hm := positive_product (Γ := Γ) _ _ geo.andE₁ hs
-  have md := GaussianWeightedHalfDecayEndpoint.mesh_denominator_positive p q (count k A R N T S) (etaDen k A R) hm he
-  have fy := positive_product (Γ := Γ) _ _ hf (unit_positive q)
-  have old := GaussianBetaContiguousUpperTail.original_grid_from_quarter_decay_bound p q k A S z R B N T _ _ h fy (fixed_quarter_bound q q0 R N)
-  have den : Γ ⊢[PRAAx] le one (exactDenominator p q q0 N S (etaDen k A R)) :=
-    positive_product _ _ hf (positive_product _ _ (positive_product _ _ (positive_product _ _
-      (positive_product _ _ (positive_product _ _ GaussianEulerSharpDegreeSchedule.four_positive he) he) hs) (unit_positive p)) (unit_positive q))
-  apply distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (positive_product _ _ he (unit_positive p)) (positive_product _ _ md (positive_product _ _ fy (unit_positive q)))) den _ old
-  exact le_of_eq_add (d := zero) (by
-    dsimp only [GaussianBetaContiguousUpperTail.numerator,GaussianBetaContiguousUpperTail.denominator,
-      GaussianWeightedHalfDecayEndpoint.numerator,GaussianWeightedHalfDecayEndpoint.denominator,
-      GaussianWeightedHalfDecayEndpoint.meshNumerator,GaussianWeightedHalfDecayEndpoint.meshDenominator,
-      GaussianEulerDecayQuadraturePrecision.numerator,GaussianEulerDecayQuadraturePrecision.denominator,
-      GaussianNameRingLaws.three,exactNumerator,exactDenominator,count]
-    ipra_ring)
+  have fy := positive_product (Γ := Γ) _ _ (fixed_denominator_positive q0 N) (unit_positive q)
+  exact distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ (positive_product _ _ he (unit_positive p))
+      (positive_product _ _ (GaussianWeightedHalfDecayEndpoint.mesh_denominator_positive p q (count k A R N T S) (etaDen k A R)
+        (positive_product _ _ (GaussianBetaContiguousUpperTail.geometry k A R N T h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁).andE₁ h.andE₂.andE₂.andE₂.andE₂) he)
+        (positive_product _ _ fy (unit_positive q))))
+    (exact_den_pos p q q0 N S (etaDen k A R) h.andE₂.andE₂.andE₂.andE₂ he)
+    (le_of_eq_add (d := zero) (by
+      dsimp only [GaussianBetaContiguousUpperTail.numerator,GaussianBetaContiguousUpperTail.denominator,
+        GaussianWeightedHalfDecayEndpoint.numerator,GaussianWeightedHalfDecayEndpoint.denominator,
+        GaussianWeightedHalfDecayEndpoint.meshNumerator,GaussianWeightedHalfDecayEndpoint.meshDenominator,
+        GaussianEulerDecayQuadraturePrecision.numerator,GaussianEulerDecayQuadraturePrecision.denominator,
+        GaussianNameRingLaws.three,exactNumerator,exactDenominator,count]
+      ipra_ring))
+    (GaussianBetaContiguousUpperTail.original_grid_from_quarter_decay_bound p q k A S z R B N T _ _ h fy (fixed_quarter_bound q q0 R N))
 
 theorem original_coarse_envelope (p q q0 k A S z R B N T : PTm n) (h : Γ ⊢[PRAAx] source z R B A N T S) : Γ ⊢[PRAAx]
     distanceBounded (beta p k A S z R B N T) (euler p k A S z R B N T)
@@ -98,24 +103,17 @@ theorem original_coarse_envelope (p q q0 k A S z R B N T : PTm n) (h : Γ ⊢[PR
   let C := width k A R N T
   let D := coefficient R
   let F := GaussianBetaEulerTailDifferencePointwise.referenceError R
-  let Y := fixedDenominator q0 N
-  let P := unit p
-  let Q := unit q
-  let O := 𝔞(Y)*𝔞(Y)*𝔞(S)*𝔞(P)*𝔞(Q)
+  let O := 𝔞(fixedDenominator q0 N)*𝔞(fixedDenominator q0 N)*𝔞(S)*𝔞(unit p)*𝔞(unit q)
   have he := eta_den_positive (Γ := Γ) k A R
-  have hs := h.andE₂.andE₂.andE₂.andE₂
-  have hf := fixed_denominator_positive (Γ := Γ) q0 N
-  have geo := GaussianBetaContiguousUpperTail.geometry k A R N T h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁
-  have widthBound : Γ ⊢[PRAAx] le C (E*T) := le_congr (.eqRefl _) geo.andE₂.andE₂.andE₂ (le_add_left C (GaussianBetaContiguousUpperTail.start k A R N))
-  have hd : Γ ⊢[PRAAx] le one (exactDenominator p q q0 N S E) := positive_product _ _ hf
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ (positive_product _ _
-      (positive_product _ _ GaussianEulerSharpDegreeSchedule.four_positive he) he) hs) (unit_positive p)) (unit_positive q))
-  have hy : Γ ⊢[PRAAx] le one (coarseDenominator p q q0 N S) := positive_product _ _ (positive_product _ _ (positive_product _ _ hf hs) (unit_positive p)) (unit_positive q)
-  apply distance_radius_mono _ _ _ _ _ _ hd hy _ (original_exact_envelope p q q0 k A S z R B N T h)
+  have widthBound : Γ ⊢[PRAAx] le C (E*T) := le_congr (.eqRefl _)
+    (GaussianBetaContiguousUpperTail.geometry k A R N T h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁).andE₂.andE₂.andE₂
+    (le_add_left C (GaussianBetaContiguousUpperTail.start k A R N))
+  apply distance_radius_mono _ _ _ _ _ _ (exact_den_pos p q q0 N S E h.andE₂.andE₂.andE₂.andE₂ he)
+    (coarse_den_pos p q q0 N S h.andE₂.andE₂.andE₂.andE₂) _ (original_exact_envelope p q q0 k A S z R B N T h)
   dsimp only [exactNumerator,exactDenominator,coarseNumerator,coarseDenominator,meshCost,precisionCost,queryCost]
-  ipra_le (O*(3*𝔞(D)*𝔞(P)*𝔞(Q)+𝔞(E)*𝔞(S)*𝔞(Q)*(2*𝔞(D)+4*𝔞(F))))*sl widthBound+
-    (O*4*𝔞(D)*𝔞(P)*𝔞(Q)*𝔞(E)*𝔞(T))*sl he+
-    O*(𝔞(D)*𝔞(P)*𝔞(Q)*𝔞(E)*𝔞(T)+2*𝔞(D)*𝔞(E)*𝔞(E)*𝔞(S)*𝔞(Q)*𝔞(T))
+  ipra_le (O*(3*𝔞(D)*𝔞(unit p)*𝔞(unit q)+𝔞(E)*𝔞(S)*𝔞(unit q)*(2*𝔞(D)+4*𝔞(F))))*sl widthBound+
+    (O*4*𝔞(D)*𝔞(unit p)*𝔞(unit q)*𝔞(E)*𝔞(T))*sl he+
+    O*(𝔞(D)*𝔞(unit p)*𝔞(unit q)*𝔞(E)*𝔞(T)+2*𝔞(D)*𝔞(E)*𝔞(E)*𝔞(S)*𝔞(unit q)*𝔞(T))
 
 /-- Exactly one D_R times the fixed original q0 observation radius,
 one D_R eps_q0, and the requested cofinal numerical slack eps_j. -/
@@ -129,30 +127,23 @@ theorem original_cofinal_bound (j p q q0 k A S z R B N T : PTm n)
   let Y := fixedDenominator q0 N
   let W := unit (j+num 2)
   have hf := fixed_denominator_positive (Γ := Γ) q0 N
-  have hs := h.andE₂.andE₂.andE₂.andE₂
+  have hw := positive_product (Γ := Γ) _ _ hf (unit_positive (j+num 2))
   have mesh := le_trans (le_add_right (meshCost R T*W) one) hm
   have prec := le_trans (GaussianFastValueCut.query_budget (precisionCost R T) (j+num 2)) (GaussianExponentialReference.unit_monotone hp)
   have query := le_trans (GaussianFastValueCut.query_budget (queryCost R) (j+num 2)) (GaussianExponentialReference.unit_monotone hq)
-  have hd : Γ ⊢[PRAAx] le one (coarseDenominator p q q0 N S) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hf hs) (unit_positive p)) (unit_positive q)
-  have hw := positive_product (Γ := Γ) _ _ hf (unit_positive (j+num 2))
-  have middle := distance_radius_mono _ _ _ _ (fixedNumerator q0 R N*W+num 3*Y) (Y*W) hd hw ?_
-    (original_coarse_envelope p q q0 k A S z R B N T h)
-  · have four : Γ ⊢[PRAAx] W ≐ num 4*unit j := by
-      change Γ ⊢[PRAAx] pw two (j+num 2) ≐ num 4*pw two j
-      exact (pw_add two j (num 2)).eqTrans ((congrMul (.eqRefl _) ((pw_succ two one).eqTrans
-        (congrMul (pw_one two) (.eqRefl two)))).eqTrans (by ipra_ring))
-    apply distance_radius_mono _ _ _ _ _ _ hw (positive_product _ _ hf (unit_positive j)) _ middle
-    exact le_of_eq_add (d := Y*Y*unit j) (by
-      apply deriveNat
-      have eq := natEq four
-      dsimp only [numerator,denominator]
-      ipra_simps
-      rw [eq]
-      ring)
-  · dsimp only [coarseNumerator,coarseDenominator]
-    ipra_le (𝔞(Y)*𝔞(Y)*𝔞(unit p)*𝔞(unit q))*sl mesh+
-      (𝔞(Y)*𝔞(Y)*𝔞(S)*𝔞(unit q))*sl prec+(𝔞(Y)*𝔞(Y)*𝔞(S)*𝔞(unit p))*sl query
+  exact distance_radius_mono _ _ _ _ _ _ hw (positive_product _ _ hf (unit_positive j))
+    (le_of_eq_add (d := Y*Y*unit j) (by
+      have four : Γ ⊢[PRAAx] W ≐ num 4*unit j := by
+        change Γ ⊢[PRAAx] pw two (j+num 2) ≐ num 4*pw two j
+        exact (pw_add two j (num 2)).eqTrans ((congrMul (.eqRefl _) ((pw_succ two one).eqTrans
+          (congrMul (pw_one two) (.eqRefl two)))).eqTrans (by ipra_ring))
+      apply deriveNat; dsimp only [numerator,denominator,Y]; ipra_simps; rw [natEq four]; ipra_simps; ring))
+    (distance_radius_mono _ _ _ _ (fixedNumerator q0 R N*W+num 3*Y) (Y*W)
+      (coarse_den_pos p q q0 N S h.andE₂.andE₂.andE₂.andE₂) hw (by
+        dsimp only [coarseNumerator,coarseDenominator]
+        ipra_le (𝔞(Y)*𝔞(Y)*𝔞(unit p)*𝔞(unit q))*sl mesh+
+          (𝔞(Y)*𝔞(Y)*𝔞(S)*𝔞(unit q))*sl prec+(𝔞(Y)*𝔞(Y)*𝔞(S)*𝔞(unit p))*sl query)
+      (original_coarse_envelope p q q0 k A S z R B N T h))
 
 theorem original_contiguous_single_fixed_decay_observation_budget_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 12
     ((source (var 7) (var 8) (var 9) (var 5) (var 10) (var 11) (var 6) ⋏

@@ -75,9 +75,7 @@ theorem add_coefficient (A B m a r s : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hs : 
   (entry_congr (add_lookup _ _ _ _ _ hr) (.eqRefl _)).eqTrans (added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans hs))
 theorem pad_shape (G m a dx dy : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]
     rowShape (pad G m a dx dy) (dy+m) (a+dx) := by
-  unfold rowShape
-  ipra_enter [hr] with [hG]
-  exact pad_row_length _ _ _ _ _ (var 0) hG hr
+  unfold rowShape; ipra_enter [hr] with [hG]; exact pad_row_length _ _ _ _ _ (var 0) hG hr
 
 theorem pad_entry_transport (G G' m a dx dy r s : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hG' : Γ ⊢[PRAAx] rowShape G' m a)
@@ -86,43 +84,35 @@ theorem pad_entry_transport (G G' m a dx dy r s : PTm n)
     embed (entry (entry (pad G m a dx dy) r) s) ≐ entry (entry (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) r) s := by
   have e := pad_lookup G m a dx dy r hr
   have e' := GaussianBivariatePolynomialBuffers.pad_lookup G' m a dx dy r hr
-  refine .orE (lt_or_le r dy) ?_ ?_
-  · exact (embed_congr (entry_congr (e.wk.eqTrans (pad_row_before _ _ _ _ _ Prf.hyp0)) (.eqRefl _))).eqTrans
+  refine .orE (lt_or_le r dy)
+    ((embed_congr (entry_congr (e.wk.eqTrans (pad_row_before _ _ _ _ _ Prf.hyp0)) (.eqRefl _))).eqTrans
       ((RationalPolynomialBuffersGaussianEmbedding.zeros_embedding _ _ ((succ_monus_succ _ _).eqTrans hs.wk)).eqTrans
-        (entry_congr (e'.wk.eqTrans (GaussianBivariatePolynomialBuffers.pad_row_before _ _ _ _ _ Prf.hyp0)) (.eqRefl _)).eqSymm)
-  · let Δ := le dy r :: Γ
-    have index : Δ ⊢[PRAAx] lt (monus r dy) m := pad_tail_index m dy r hr.wk Prf.hyp0
-    have hN := normalized_entries (entry G (monus r dy)) (entry G' (monus r dy)) (succ a)
-      (row_shape_at _ _ _ _ hG.wk index) (row_shape_at _ _ _ _ hG'.wk index)
-      (row_embedded_at _ _ _ _ _ he.wk index)
-    have middle := RationalPolynomialMonicCompanionGaussianEmbedding.pad_transport
-      (normalizedRow (entry G (monus r dy))) (GaussianPolynomialMonicCompanion.normalizedRow (entry G' (monus r dy))) (succ a) dx s
-      ((normalized_length _).eqTrans (row_shape_at _ _ _ _ hG.wk index))
-      ((GaussianPolynomialMonicCompanion.normalized_length _).eqTrans (row_shape_at _ _ _ _ hG'.wk index)) hN
-      (lt_congr (.eqRefl _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans hs.wk))
-    exact (embed_congr (entry_congr (e.wk.eqTrans (pad_row_after _ _ _ _ _ Prf.hyp0)) (.eqRefl _))).eqTrans
-      (middle.eqTrans (entry_congr (e'.wk.eqTrans (GaussianBivariatePolynomialBuffers.pad_row_after _ _ _ _ _ Prf.hyp0)) (.eqRefl _)).eqSymm)
+        (entry_congr (e'.wk.eqTrans (GaussianBivariatePolynomialBuffers.pad_row_before _ _ _ _ _ Prf.hyp0)) (.eqRefl _)).eqSymm)) ?_
+  have index := pad_tail_index m dy r (Γ := le dy r :: Γ) hr.wk Prf.hyp0
+  have r1 := row_shape_at _ _ _ _ hG.wk index
+  have r2 := row_shape_at _ _ _ _ hG'.wk index
+  exact (embed_congr (entry_congr (e.wk.eqTrans (pad_row_after _ _ _ _ _ Prf.hyp0)) (.eqRefl _))).eqTrans
+    ((RationalPolynomialMonicCompanionGaussianEmbedding.pad_transport _ _ (succ a) dx s
+      ((normalized_length _).eqTrans r1) ((GaussianPolynomialMonicCompanion.normalized_length _).eqTrans r2)
+      (normalized_entries _ _ (succ a) r1 r2 (row_embedded_at _ _ _ _ _ he.wk index))
+      (lt_congr (.eqRefl _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans hs.wk))).eqTrans
+      (entry_congr (e'.wk.eqTrans (GaussianBivariatePolynomialBuffers.pad_row_after _ _ _ _ _ Prf.hyp0)) (.eqRefl _)).eqSymm)
 
 theorem pad_row_entries (G G' m a dx dy r : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hG' : Γ ⊢[PRAAx] rowShape G' m a)
     (he : Γ ⊢[PRAAx] rowsEmbedded G G' m a) (hr : Γ ⊢[PRAAx] lt r (dy+m)) : Γ ⊢[PRAAx]
     embeddedEntries (entry (pad G m a dx dy) r) (entry (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) r) (succ (a+dx)) := by
-  unfold embeddedEntries
-  ipra_enter [hs] with [hG, hG', he, hr]
+  unfold embeddedEntries; ipra_enter [hs] with [hG, hG', he, hr]
   exact pad_entry_transport _ _ _ _ _ _ _ (var 0) hG hG' he hr (Order.le_of_lt_succ hs)
 
 theorem pad_rows_embedded (G G' m a dx dy : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hG' : Γ ⊢[PRAAx] rowShape G' m a)
     (he : Γ ⊢[PRAAx] rowsEmbedded G G' m a) : Γ ⊢[PRAAx]
     rowsEmbedded (pad G m a dx dy) (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) (dy+m) (a+dx) := by
-  unfold rowsEmbedded
-  ipra_enter [hr] with [hG, hG', he]
-  exact pad_row_entries _ _ _ _ _ _ (var 0) hG hG' he hr
+  unfold rowsEmbedded; ipra_enter [hr] with [hG, hG', he]; exact pad_row_entries _ _ _ _ _ _ (var 0) hG hG' he hr
 
 theorem add_shape (A B m a : PTm n) : Γ ⊢[PRAAx] rowShape (add A B m a) m a := by
-  unfold rowShape
-  ipra_enter [hr]
-  exact (congrFst (add_lookup _ _ _ _ (var 0) hr)).eqTrans (added_length _ _ _)
+  unfold rowShape; ipra_enter [hr]; exact (congrFst (add_lookup _ _ _ _ (var 0) hr)).eqTrans (added_length _ _ _)
 
 theorem add_entry_transport (A A' B B' m a r s : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' m a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' m a)
@@ -139,59 +129,50 @@ theorem add_row_entries (A A' B B' m a r : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' m a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' m a)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     embeddedEntries (entry (add A B m a) r) (entry (GaussianBivariatePolynomialBuffers.add A' B' m a) r) (succ a) := by
-  unfold embeddedEntries
-  ipra_enter [hs] with [hA, hB, hr]
+  unfold embeddedEntries; ipra_enter [hs] with [hA, hB, hr]
   exact add_entry_transport _ _ _ _ _ _ _ (var 0) hA hB hr (Order.le_of_lt_succ hs)
 
 theorem add_rows_embedded (A A' B B' m a : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' m a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' m a) : Γ ⊢[PRAAx]
     rowsEmbedded (add A B m a) (GaussianBivariatePolynomialBuffers.add A' B' m a) m a := by
-  unfold rowsEmbedded
-  ipra_enter [hr] with [hA, hB]
-  exact add_row_entries _ _ _ _ _ _ (var 0) hA hB hr
-
+  unfold rowsEmbedded; ipra_enter [hr] with [hA, hB]; exact add_row_entries _ _ _ _ _ _ (var 0) hA hB hr
 
 theorem pad_evaluation (G m a dx dy x y : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]
     RationalBivariateGaussianEmbedding.bivariate (pad G m a dx dy) (dy+m) x y ≐
-      RationalBivariateGaussianEmbedding.bivariate G m x y := by
+      RationalBivariateGaussianEmbedding.bivariate G m x y :=
   let G' := RationalRowSpanGaussianEmbedding.matrix G m (succ a)
-  have gs : Γ ⊢[PRAAx] rowShape G' m a := RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _
-  have he : Γ ⊢[PRAAx] rowsEmbedded G G' m a := RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _
-  have e := (RationalPolynomialConstantInjectionGaussianEmbedding.bivariate_transport
-    (pad G m a dx dy) (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) (dy+m) (a+dx) x y
-    (pad_shape _ _ _ _ _ hG) (.andE₁ (.andE₂ (GaussianBivariatePolynomialBuffers.pad_stored _ _ _ _ _ gs)))
-    (pad_rows_embedded _ _ _ _ _ _ hG gs he)).eqTrans
+  RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding _ _
+    (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _)
+    ((RationalPolynomialConstantInjectionGaussianEmbedding.bivariate_transport
+      (pad G m a dx dy) (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) (dy+m) (a+dx) x y
+      (pad_shape _ _ _ _ _ hG) (.andE₁ (.andE₂ (GaussianBivariatePolynomialBuffers.pad_stored _ _ _ _ _ (RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _))))
+      (pad_rows_embedded _ _ _ _ _ _ hG (RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _) (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _))).eqTrans
       ((GaussianBivariatePolynomialBuffers.pad_evaluation _ _ _ _ _ _ _).eqTrans
-        (RationalBivariateGaussianEmbedding.bivariate_conjugacy G m a x y hG).eqSymm)
-  exact RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding _ _
-    (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) e
+        (RationalBivariateGaussianEmbedding.bivariate_conjugacy G m a x y hG).eqSymm))
 
 theorem add_evaluation (A B m a x y : PTm n) (hA : Γ ⊢[PRAAx] rowShape A m a) (hB : Γ ⊢[PRAAx] rowShape B m a) : Γ ⊢[PRAAx]
     RationalBivariateGaussianEmbedding.bivariate (add A B m a) m x y ≐ RationalArithmetic.add
-      (RationalBivariateGaussianEmbedding.bivariate A m x y) (RationalBivariateGaussianEmbedding.bivariate B m x y) := by
+      (RationalBivariateGaussianEmbedding.bivariate A m x y) (RationalBivariateGaussianEmbedding.bivariate B m x y) :=
   let A' := RationalRowSpanGaussianEmbedding.matrix A m (succ a)
   let B' := RationalRowSpanGaussianEmbedding.matrix B m (succ a)
-  have as : Γ ⊢[PRAAx] rowShape A' m a := RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _
-  have bs : Γ ⊢[PRAAx] rowShape B' m a := RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _
-  have ae : Γ ⊢[PRAAx] rowsEmbedded A A' m a := RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _
-  have be : Γ ⊢[PRAAx] rowsEmbedded B B' m a := RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _
-  have e := (RationalPolynomialConstantInjectionGaussianEmbedding.bivariate_transport
-    (add A B m a) (GaussianBivariatePolynomialBuffers.add A' B' m a) m a x y
-    (add_shape _ _ _ _) (.andE₁ (.andE₂ (GaussianBivariatePolynomialBuffers.add_stored _ _ _ _)))
-    (add_rows_embedded _ _ _ _ _ _ ae be)).eqTrans
-      ((GaussianBivariatePolynomialBuffers.add_evaluation _ _ _ _ _ _ as bs).eqTrans
+  RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding _ _
+    (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) (RationalArithmetic.add_guard _ _)
+    ((RationalPolynomialConstantInjectionGaussianEmbedding.bivariate_transport
+      (add A B m a) (GaussianBivariatePolynomialBuffers.add A' B' m a) m a x y
+      (add_shape _ _ _ _) (.andE₁ (.andE₂ (GaussianBivariatePolynomialBuffers.add_stored _ _ _ _)))
+      (add_rows_embedded _ _ _ _ _ _ (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
+        (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _))).eqTrans
+      ((GaussianBivariatePolynomialBuffers.add_evaluation _ _ _ _ _ _ (RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _)
+          (RationalBivariateGaussianEmbedding.embedded_row_shape _ _ _)).eqTrans
         ((GaussianRationalSyntheticDivision.qadd_congr
           (RationalBivariateGaussianEmbedding.bivariate_conjugacy A m a x y hA).eqSymm
           (RationalBivariateGaussianEmbedding.bivariate_conjugacy B m a x y hB).eqSymm).eqTrans
-            (RationalGaussianEmbedding.embed_add _ _).eqSymm))
-  exact RationalPolynomialBuffersGaussianEmbedding.canonical_equal_of_embedding _ _
-    (RationalPolynomialGaussianEmbedding.horner_canonical _ _ _) (RationalArithmetic.add_guard _ _) e
+            (RationalGaussianEmbedding.embed_add _ _).eqSymm)))
 
 theorem scalar_pad_tail (C d s : PTm n) (hs : Γ ⊢[PRAAx] lt s (length C)) : Γ ⊢[PRAAx]
-    entry (leftPad C d) (d+s) ≐ entry C s := by
-  have range : Γ ⊢[PRAAx] lt (d+s) (d+length C) :=
-    le_congr (by ipra_ring : Γ ⊢[PRAAx] succ s+d ≐ succ (d+s)) (add_comm (length C) d) (add_le_add_right d hs)
-  exact (RationalPolynomialBuffersGaussianEmbedding.pad_lookup C d (d+s) range).eqTrans
+    entry (leftPad C d) (d+s) ≐ entry C s :=
+  (RationalPolynomialBuffersGaussianEmbedding.pad_lookup C d (d+s)
+    (le_congr (by ipra_ring : Γ ⊢[PRAAx] succ s+d ≐ succ (d+s)) (add_comm (length C) d) (add_le_add_right d hs))).eqTrans
     ((RationalPolynomialBuffersGaussianEmbedding.pad_coefficient_after _ _ _ (le_add_right _ _)).eqTrans
       (entry_congr (.eqRefl _) ((congrMonus (add_comm d s) (.eqRefl d)).eqTrans (add_monus s d))))
 
@@ -201,49 +182,39 @@ theorem pad_leading_coefficient (G m a dx dy r s : PTm n) (hr : Γ ⊢[PRAAx] lt
     (RationalPolynomialBuffersGaussianEmbedding.zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans hs))
 theorem pad_tail_coefficient (G m a dx dy r s : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] le s a) : Γ ⊢[PRAAx]
-    entry (entry (pad G m a dx dy) (dy+r)) (dx+s) ≐ entry (normalizedRow (entry G r)) s := by
-  have range : Γ ⊢[PRAAx] lt (dy+r) (dy+m) :=
-    le_congr (by ipra_ring : Γ ⊢[PRAAx] succ r+dy ≐ succ (dy+r)) (add_comm m dy) (add_le_add_right dy hr)
-  have index : Γ ⊢[PRAAx] monus (dy+r) dy ≐ r := (congrMonus (add_comm dy r) (.eqRefl dy)).eqTrans (add_monus r dy)
-  have padded : Γ ⊢[PRAAx] leftPad (normalizedRow (entry G (monus (dy+r) dy))) dx ≐ leftPad (normalizedRow (entry G r)) dx := by
-    ipra_congr (leftPad (normalizedRow (entry (var 0) (var 1))) (var 2) : PTm 3) with [.eqRefl G, index, .eqRefl dx]
-  have old := (pad_lookup G m a dx dy (dy+r) range).eqTrans
-    ((pad_row_after G a dx dy (dy+r) (le_add_right _ _)).eqTrans padded)
-  exact (entry_congr old (.eqRefl _)).eqTrans (scalar_pad_tail _ _ _
-    (lt_congr (.eqRefl _) ((normalized_length _).eqTrans (row_shape_at _ _ _ _ hG hr)).eqSymm ((succ_monus_succ _ _).eqTrans hs)))
-
+    entry (entry (pad G m a dx dy) (dy+r)) (dx+s) ≐ entry (normalizedRow (entry G r)) s :=
+  (entry_congr ((pad_lookup G m a dx dy (dy+r) (le_congr (by ipra_ring : Γ ⊢[PRAAx] succ r+dy ≐ succ (dy+r)) (add_comm m dy) (add_le_add_right dy hr))).eqTrans
+    ((pad_row_after G a dx dy (dy+r) (le_add_right _ _)).eqTrans (by
+      ipra_congr (leftPad (normalizedRow (entry (var 0) (var 1))) (var 2) : PTm 3)
+        with [.eqRefl G, (congrMonus (add_comm dy r) (.eqRefl dy)).eqTrans (add_monus r dy), .eqRefl dx]))) (.eqRefl _)).eqTrans
+    (scalar_pad_tail _ _ _ (lt_congr (.eqRefl _) ((normalized_length _).eqTrans (row_shape_at _ _ _ _ hG hr)).eqSymm ((succ_monus_succ _ _).eqTrans hs)))
 
 theorem normalized_pad_well_formed (C d s : PTm n) (hs : Γ ⊢[PRAAx] lt s (d+length C)) : Γ ⊢[PRAAx]
     RationalNormalForm.wellFormed (entry (leftPad (normalizedRow C) d) s) := by
   have range := lt_congr (.eqRefl _) (congrAdd (.eqRefl d) (normalized_length C)).eqSymm hs
   have read := RationalPolynomialBuffersGaussianEmbedding.pad_lookup (normalizedRow C) d s range
-  refine .orE (lt_or_le s d) ?_ ?_
-  · exact RationalArithmetic.guard_congr (read.wk.eqTrans (RationalPolynomialBuffersGaussianEmbedding.pad_coefficient_before _ _ _ Prf.hyp0))
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-  · have tail := RationalPolynomialBuffersGaussianEmbedding.pad_tail_range (normalizedRow C) d s Prf.hyp0 range.wk
-    have bound := lt_congr (.eqRefl _) (normalized_length C) tail
-    exact RationalArithmetic.guard_congr
+  exact .orE (lt_or_le s d)
+    (RationalArithmetic.guard_congr (read.wk.eqTrans (RationalPolynomialBuffersGaussianEmbedding.pad_coefficient_before _ _ _ Prf.hyp0))
+      (RationalNormalForm.normalize_well_formed _ _ (le_refl one)))
+    (RationalArithmetic.guard_congr
       (read.wk.eqTrans ((RationalPolynomialBuffersGaussianEmbedding.pad_coefficient_after _ _ _ Prf.hyp0).eqTrans
-        (RationalPolynomialBuffersGaussianEmbedding.scaled_lookup C RationalGaussianEmbedding.scalarOne _ bound)))
-      (RationalArithmetic.multiply_guard _ _)
+        (RationalPolynomialBuffersGaussianEmbedding.scaled_lookup C RationalGaussianEmbedding.scalarOne _
+          (lt_congr (.eqRefl _) (normalized_length C) (RationalPolynomialBuffersGaussianEmbedding.pad_tail_range (normalizedRow C) d s Prf.hyp0 range.wk)))))
+      (RationalArithmetic.multiply_guard _ _))
 
 theorem pad_coefficient_well_formed (G m a dx dy r s : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a)
     (hr : Γ ⊢[PRAAx] lt r (dy+m)) (hs : Γ ⊢[PRAAx] le s (a+dx)) : Γ ⊢[PRAAx]
     RationalNormalForm.wellFormed (entry (entry (pad G m a dx dy) r) s) := by
   have read := pad_lookup G m a dx dy r hr
-  refine .orE (lt_or_le r dy) ?_ ?_
-  · exact RationalArithmetic.guard_congr
+  exact .orE (lt_or_le r dy)
+    (RationalArithmetic.guard_congr
       ((entry_congr (read.wk.eqTrans (pad_row_before _ _ _ _ _ Prf.hyp0)) (.eqRefl _)).eqTrans
         (RationalPolynomialBuffersGaussianEmbedding.zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans hs.wk)))
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-  · let Δ := le dy r :: Γ
-    have index := pad_tail_index m dy r (Γ := Δ) hr.wk Prf.hyp0
-    have len := row_shape_at _ _ _ _ hG.wk index
-    have range : Δ ⊢[PRAAx] lt s (dx+length (entry G (monus r dy))) :=
-      lt_congr (.eqRefl _) ((congrAdd (.eqRefl dx) len).eqTrans (by ipra_ring)).eqSymm ((succ_monus_succ _ _).eqTrans hs.wk)
-    exact RationalArithmetic.guard_congr
-      (entry_congr (read.wk.eqTrans (pad_row_after _ _ _ _ _ Prf.hyp0)) (.eqRefl _))
-      (normalized_pad_well_formed _ _ _ range)
+      (RationalNormalForm.normalize_well_formed _ _ (le_refl one)))
+    (RationalArithmetic.guard_congr (entry_congr (read.wk.eqTrans (pad_row_after _ _ _ _ _ Prf.hyp0)) (.eqRefl _))
+      (normalized_pad_well_formed _ _ _ (lt_congr (.eqRefl _)
+        ((congrAdd (.eqRefl dx) (row_shape_at _ _ _ _ hG.wk (pad_tail_index m dy r hr.wk Prf.hyp0))).eqTrans (by ipra_ring)).eqSymm
+        ((succ_monus_succ _ _).eqTrans hs.wk))))
 
 theorem add_coefficient_well_formed (A B m a r s : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] le s a) : Γ ⊢[PRAAx]
     RationalNormalForm.wellFormed (entry (entry (add A B m a) r) s) :=

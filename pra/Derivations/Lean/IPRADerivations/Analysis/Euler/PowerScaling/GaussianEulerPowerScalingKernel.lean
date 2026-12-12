@@ -70,15 +70,15 @@ private theorem subtract_leading (f g : PR 2) (x y : PTm n)
     Γ ⊢[PRAAx] crossEquivalent (addF (negativeF f) (addF f g)) g
       (addData (negativeData x) (addData x y)) y := by
   have hn := negative_fast f x hf
-  have assoc := GaussianNameRingLaws.add_associative (negativeF f) f g (negativeData x) x y hn hf hg
-  have commute := GaussianNameRingLaws.add_commutative (negativeF f) f (negativeData x) x hn hf
-  have cancel := cross_trans _ _ _ _ _ _ commute (GaussianNameRingLaws.add_negative f x hf)
-  have sameZero := GaussianNameRingLaws.zero_name_cross (Γ := Γ) x y
-  have cancelAtY := cross_trans _ _ _ _ _ _ cancel sameZero
-  have sum := sum_congr _ _ _ _ _ _ _ _
-    (add_fast _ _ _ _ hn hf) (GaussianNameRingLaws.zero_fast y) hg hg cancelAtY (cross_refl _ _ hg)
-  exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ assoc)
-    (cross_trans _ _ _ _ _ _ sum (GaussianNameRingLaws.add_zero_left g y hg))
+  exact cross_trans _ _ _ _ _ _
+    (cross_symm _ _ _ _ (GaussianNameRingLaws.add_associative (negativeF f) f g (negativeData x) x y hn hf hg))
+    (cross_trans _ _ _ _ _ _
+      (sum_congr _ _ _ _ _ _ _ _ (add_fast _ _ _ _ hn hf) (GaussianNameRingLaws.zero_fast y) hg hg
+        (cross_trans _ _ _ _ _ _ (cross_trans _ _ _ _ _ _
+          (GaussianNameRingLaws.add_commutative (negativeF f) f (negativeData x) x hn hf)
+          (GaussianNameRingLaws.add_negative f x hf)) (GaussianNameRingLaws.zero_name_cross x y))
+        (cross_refl _ _ hg))
+      (GaussianNameRingLaws.add_zero_left g y hg))
 
 theorem original_linear_rescaling (z B e f d h Q S E T a b : PTm n)
     (hs : Γ ⊢[PRAAx] source B e f d h Q S E T a b) :
@@ -93,30 +93,24 @@ theorem original_linear_rescaling (z B e f d h Q S E T a b : PTm n)
   let W := ofGaussian (scaled z f) (B*e)
   let Z := ofGaussian z B
   let M := linearF logF
-  have he := hs.andE₂.andE₁.andE₁.andE₁
-  have hf := hs.andE₂.andE₁.andE₁.andE₂
   have hl := GaussianPositiveRationalLogarithm.name_regular d h hs.andE₂.andE₁.andE₂.andE₁
   have ht := GaussianPositiveRationalLogarithm.name_regular a b hs.andE₂.andE₂.andE₂.andE₁
   have hp : Γ ⊢[PRAAx] pointCN M p := multiply_fast constantF logF r t (constant_regular r) ht
   have hW := constant_regular (Γ := Γ) W
   have hZ := constant_regular (Γ := Γ) Z
-  have piece := GaussianNameRingLaws.distributive constantF logF M W l p hW hl hp
-  have assoc := GaussianNameRingLaws.multiply_associative constantF constantF logF W r t
-    hW (constant_regular r) ht
-  have eq := (GaussianRationalSyntheticDivision.qmul_congr (Prf.eqRefl W)
-    (GaussianEulerPositivePowerChart.coefficient_exact e f hf)).eqTrans
-      (GaussianEulerPowerScalingParameter.rescaled_times_power z B e f hs.andE₁ he hf)
-  have constants := cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross W r)
-    (GaussianGammaWeierstrassApproximant.constant_data_cross (qmul W r) Z eq)
-  have times := GaussianGammaAdjacentCutoff.multiply_cross (multiplyF constantF constantF) constantF logF logF
-    (multiplyData constantF constantF W r) Z t t
-    (multiply_fast _ _ _ _ hW (constant_regular r)) hZ ht ht constants (cross_refl _ _ ht)
-  have right := cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ assoc) times
   have left := multiply_fast constantF logF W l hW hl
-  exact cross_trans _ _ _ _ _ _ piece
-    (sum_congr M M (multiplyF constantF M) M (multiplyData constantF logF W l) (multiplyData constantF logF W l)
-      (multiplyData constantF M W p) (multiplyData constantF logF Z t) left left
-      (multiply_fast _ _ _ _ hW hp) (multiply_fast _ _ _ _ hZ ht) (cross_refl _ _ left) right)
+  exact cross_trans _ _ _ _ _ _ (GaussianNameRingLaws.distributive constantF logF M W l p hW hl hp)
+    (sum_congr M M (multiplyF constantF M) M _ _ _ _ left left (multiply_fast _ _ _ _ hW hp) (multiply_fast _ _ _ _ hZ ht)
+      (cross_refl _ _ left)
+      (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (GaussianNameRingLaws.multiply_associative constantF constantF logF W r t hW (constant_regular r) ht))
+        (GaussianGammaAdjacentCutoff.multiply_cross (multiplyF constantF constantF) constantF logF logF _ Z t t
+          (multiply_fast _ _ _ _ hW (constant_regular r)) hZ ht ht
+          (cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross W r)
+            (GaussianGammaWeierstrassApproximant.constant_data_cross (qmul W r) Z
+              ((GaussianRationalSyntheticDivision.qmul_congr (Prf.eqRefl W)
+                (GaussianEulerPositivePowerChart.coefficient_exact e f hs.andE₂.andE₁.andE₁.andE₂)).eqTrans
+                (GaussianEulerPowerScalingParameter.rescaled_times_power z B e f hs.andE₁ hs.andE₂.andE₁.andE₁.andE₁ hs.andE₂.andE₁.andE₁.andE₂))))
+          (cross_refl _ _ ht))))
 
 theorem original_transformed_exponent (z B e f d h Q S E T a b : PTm n)
     (hs : Γ ⊢[PRAAx] source B e f d h Q S E T a b) :
@@ -125,67 +119,53 @@ theorem original_transformed_exponent (z B e f d h Q S E T a b : PTm n)
       (addData (scaleData z B e f d h)
         (GaussianEulerExponentialSubstitutionNamedKernel.exponentData logarithmF (scaled z f) (B*e)
           (logarithmData e f d h a b))) (originalExponentData z B e f d h S a b) := by
-  let L := logarithmF
   let M := linearF logF
   let l := linearData logF (scaled z f) (B*e) (GaussianPositiveRationalLogarithm.data d h)
   let t := linearData logF z B (GaussianPositiveRationalLogarithm.data a b)
-  let v := logarithmData e f d h a b
-  let F := GaussianEulerExponentialSubstitutionNamedKernel.innerF L
-  let x := GaussianEulerExponentialSubstitutionNamedKernel.innerData L v
+  let F := GaussianEulerExponentialSubstitutionNamedKernel.innerF logarithmF
+  let x := GaussianEulerExponentialSubstitutionNamedKernel.innerData logarithmF (logarithmData e f d h a b)
   let C := GaussianEulerPositivePowerChart.nameF
   let c := GaussianEulerPositivePowerChart.data e f d h S a b
-  let q := linearData L (scaled z f) (B*e) v
-  have hl : Γ ⊢[PRAAx] pointCN M l :=
-    GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _
-      (GaussianPositiveRationalLogarithm.name_regular d h hs.andE₂.andE₁.andE₂.andE₁)
-  have ht : Γ ⊢[PRAAx] pointCN M t :=
-    GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _
-      (GaussianPositiveRationalLogarithm.name_regular a b hs.andE₂.andE₂.andE₂.andE₁)
+  let q := linearData logarithmF (scaled z f) (B*e) (logarithmData e f d h a b)
+  have hl : Γ ⊢[PRAAx] pointCN M l := GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _
+    (GaussianPositiveRationalLogarithm.name_regular d h hs.andE₂.andE₁.andE₂.andE₁)
+  have ht : Γ ⊢[PRAAx] pointCN M t := GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _
+    (GaussianPositiveRationalLogarithm.name_regular a b hs.andE₂.andE₂.andE₂.andE₁)
   have hv := GaussianEulerPositivePowerChartLogarithm.logarithm_regular e f d h Q S E T a b hs.andE₂
-  have hq : Γ ⊢[PRAAx] pointCN (linearF L) q :=
-    GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _ hv
-  have hF : Γ ⊢[PRAAx] pointCN F x :=
-    GaussianEulerExponentialSubstitutionNamedKernel.inner_regular _ _ hv
+  have hq : Γ ⊢[PRAAx] pointCN (linearF logarithmF) q := GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _ hv
+  have hF : Γ ⊢[PRAAx] pointCN F x := GaussianEulerExponentialSubstitutionNamedKernel.inner_regular _ _ hv
   have hC := GaussianEulerPositivePowerChart.name_regular e f d h Q S E T a b hs.andE₂
-  have chart : Γ ⊢[PRAAx] crossEquivalent F C x c :=
-    GaussianEulerPositivePowerChartLogarithm.original_chart e f d h Q S E T a b hs.andE₂
-  have neg := GaussianNameRingLaws.negative_equivalent F C x c hF hC (cross_to_diagonal _ _ _ _ chart)
   have hn := negative_fast C c hC
-  have lift := sum_congr (linearF L) (addF M M) (negativeF F) (negativeF C) q (addData l t)
-    (negativeData x) (negativeData c) hq (add_fast _ _ _ _ hl ht) (negative_fast F x hF) hn
-    (original_linear_rescaling z B e f d h Q S E T a b hs) neg
-  have assoc := GaussianNameRingLaws.add_associative M M (negativeF C) l t (negativeData c) hl ht hn
-  have rearranged := cross_trans _ _ _ _ _ _ lift assoc
   have hTail := add_fast M (negativeF C) t (negativeData c) ht hn
   have leading := negative_fast M l hl
-  have sum := sum_congr (negativeF M) (negativeF M) _ _ (negativeData l) (negativeData l) _ _
-    leading leading (add_fast _ _ _ _ hq (negative_fast F x hF)) (add_fast _ _ _ _ hl hTail)
-    (cross_refl _ _ leading) rearranged
-  exact cross_trans _ _ _ _ _ _ sum (subtract_leading M originalExponentF l (addData t (negativeData c)) hl hTail)
+  exact cross_trans _ _ _ _ _ _
+    (sum_congr (negativeF M) (negativeF M) _ _ (negativeData l) (negativeData l) _ _
+      leading leading (add_fast _ _ _ _ hq (negative_fast F x hF)) (add_fast _ _ _ _ hl hTail) (cross_refl _ _ leading)
+      (cross_trans _ _ _ _ _ _
+        (sum_congr (linearF logarithmF) (addF M M) (negativeF F) (negativeF C) q (addData l t) (negativeData x) (negativeData c)
+          hq (add_fast _ _ _ _ hl ht) (negative_fast F x hF) hn (original_linear_rescaling z B e f d h Q S E T a b hs)
+          (GaussianNameRingLaws.negative_equivalent F C x c hF hC
+            (cross_to_diagonal _ _ _ _ (GaussianEulerPositivePowerChartLogarithm.original_chart e f d h Q S E T a b hs.andE₂))))
+        (GaussianNameRingLaws.add_associative M M (negativeF C) l t (negativeData c) hl ht hn)))
+    (subtract_leading M originalExponentF l (addData t (negativeData c)) hl hTail)
 
 theorem original_transformed_kernel (z B e f d h Q S E T a b : PTm n)
     (hs : Γ ⊢[PRAAx] source B e f d h Q S E T a b) :
     Γ ⊢[PRAAx] crossEquivalent productF originalF
-      (productData z B e f d h a b) (originalData z B e f d h S a b) := by
-  let L := logarithmF
-  let v := logarithmData e f d h a b
+      (productData z B e f d h a b) (originalData z B e f d h S a b) :=
   let x := scaleData z B e f d h
-  let y := GaussianEulerExponentialSubstitutionNamedKernel.exponentData L (scaled z f) (B*e) v
+  let y := GaussianEulerExponentialSubstitutionNamedKernel.exponentData logarithmF (scaled z f) (B*e) (logarithmData e f d h a b)
   let u := originalExponentData z B e f d h S a b
-  let G := GaussianEulerExponentialSubstitutionNamedKernel.exponentF L
-  have hv := GaussianEulerPositivePowerChartLogarithm.logarithm_regular e f d h Q S E T a b hs.andE₂
-  have hl := GaussianPositiveRationalLogarithm.name_regular d h hs.andE₂.andE₁.andE₂.andE₁
-  have ht := GaussianPositiveRationalLogarithm.name_regular a b hs.andE₂.andE₂.andE₂.andE₁
-  have hx : Γ ⊢[PRAAx] pointCN scaleF x := negative_fast _ _
-    (GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _ hl)
-  have hy : Γ ⊢[PRAAx] pointCN G y :=
-    GaussianEulerExponentialSubstitutionNamedKernel.exponent_regular _ _ _ _ hv
-  have hu : Γ ⊢[PRAAx] pointCN originalExponentF u := add_fast _ _ _ _
-    (GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _ ht)
-    (negative_fast _ _ (GaussianEulerPositivePowerChart.name_regular e f d h Q S E T a b hs.andE₂))
-  exact GaussianGammaFoldedApproximantBalance.exponential_product_equivalent scaleF G originalExponentF
-    (GaussianNameBounds.U scaleF x) (GaussianNameBounds.U G y) (GaussianNameBounds.U originalExponentF u) x y u
-    (exponential_input _ _ hx) (exponential_input _ _ hy) (exponential_input _ _ hu)
+  let G := GaussianEulerExponentialSubstitutionNamedKernel.exponentF logarithmF
+  GaussianGammaFoldedApproximantBalance.exponential_product_equivalent scaleF G originalExponentF _ _ _ x y u
+    (exponential_input _ _ (negative_fast _ _ (GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _
+      (GaussianPositiveRationalLogarithm.name_regular d h hs.andE₂.andE₁.andE₂.andE₁))))
+    (exponential_input _ _ (GaussianEulerExponentialSubstitutionNamedKernel.exponent_regular _ _ _ _
+      (GaussianEulerPositivePowerChartLogarithm.logarithm_regular e f d h Q S E T a b hs.andE₂)))
+    (exponential_input _ _ (add_fast _ _ _ _
+      (GaussianEulerExponentialSubstitutionNamedKernel.linear_regular _ _ _ _
+        (GaussianPositiveRationalLogarithm.name_regular a b hs.andE₂.andE₂.andE₂.andE₁))
+      (negative_fast _ _ (GaussianEulerPositivePowerChart.name_regular e f d h Q S E T a b hs.andE₂))))
     (original_transformed_exponent z B e f d h Q S E T a b hs)
 
 theorem actual_original_power_scaling_kernel_closed :
