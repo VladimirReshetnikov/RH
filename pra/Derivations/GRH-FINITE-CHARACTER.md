@@ -613,45 +613,75 @@ $K^2R≤2|G|$.
 
 ### A sufficient rank estimate
 
-The [integer calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLabels.lean)
-separates the two losses in the reference
+The [level calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLevel.lean)
+works with the polynomial labels from the reference
 [bad type estimate](../../grh/Lean/grh/src/New/Spanning/MainTerm/BadTypes.lean).
-Write $N$ for the matrix dimension, $B=p^N$, $D=pB$, $w=p-N$,
-and $M$ for the order parameter in the test on roots of unity.
-Suppose there are $a$ allowed labels, $c$ nonprimitive labels
-and $j$ good tuples at $s$ places. The needed one-place tests
-are $a,c≤B$ and
+Use $N$ for the matrix dimension, $B=p^N$, $D=pB$, $w=p-N$,
+and $M≥1$ for the order parameter in the test on roots of unity.
+The candidate words encode monic polynomials of degree $N$ over the prime field.
+
+**Allowed words.** The [selector and rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelCriterion.lean)
+enumerate exactly the squarefree monic words without a root at
+zero or at any $M$-th root of unity in the field. There are $p^{N-1}$
+slots in each [block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelList.lean). The factor $X$
+uses one block. The other forbidden linear factors use
+[at most $M$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRoots.lean). For a product $P^2Q$
+with $P,Q$ monic of degrees $e,d$ and $e>0$, the two words fit
+[one block for $e$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelSquare.lean) since
+$e+d≤N-1$. There are at most $N$ such blocks. Counting
+[distinct products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelBound.lean)
+gives the [estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelCount.lean)
+for the computed number $a$ of allowed labels,
 
 $$
-pB≤pa+(1+M+N)B,\qquad tc+B≤tB.
+p^N≤a+(1+M+N)p^{N-1}.
 $$
 
-Here $t≥1$ measures the reciprocal of a lower bound on the
-primitive fraction. The [block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameDecay.lean)
-halves the relative weight of tuples without a primitive label
-every $t$ places. The [tuple count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameShare.lean)
-uses $a^s≤j+c^s$. If $K^2≤2^u$, $tu≤s$ and
-$K^2s(1+M+2N)≤p$, the rank test follows from
+**Good tuples.** Fix a test for primitive labels and let $g$ count
+its hits among all $B$ words. A tuple of $s$ allowed labels is good
+when at least one passes the test. Write $j$ for the computed number
+of good tuples and $c=B-g$. On a failed tuple each entry has an
+ordinal among the $c$ nonprimitive words. These ordinals
+[recover the tuple](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTupleInjective.lean), so
+[the count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTupleBound.lean) satisfies
+$a^s≤j+c^s$.
+
+**Primitive fraction.** The [Euler product calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelEuler.lean)
+proves $2^k≤m≤(k+1)φ(m)$ when $m≥1$ has $k$ distinct prime divisors.
+Use $b_2(x)=1+⌊\log_2 x⌋$ for positive $x$. For $m=p^N-1$, the
+[block length](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTotient.lean)
+$t=2N(Nb_2(p)+1)$ gives $B≤tg$ **provided that**
+
+$$
+φ(p^N-1)≤Ng.
+$$
+
+The [block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameDecay.lean) then halves
+the relative weight of nonprimitive tuples every $t$ places.
+For $u=b_2(K^2)$, $tu≤s$ and $K^2s(1+M+2N)≤p$,
+[the rank bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRank.lean) follows from
+the primitive count above and the retained dimension inequality
 
 $$
 R D^s+|G|j w^s≤|G|D^s.
 $$
 
-This last inequality expresses the contribution of the retained
-types. The proof needs a lower bound on the dimension they occupy.
-
 ### Open inputs
 
+* Construct the primitive test and prove $φ(p^N-1)≤Ng$. In the
+  reference proof the generators of the multiplicative group in
+  the degree-$N$ field map to primitive minimal polynomials, with
+  at most $N$ generators per polynomial.
+* Choose seeds representing the discarded types. Justify the
+  retained dimension inequality for that projection and verify
+  both numerical thresholds at the chosen primes. Identify its
+  action on the actual columns in the
+  [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
 * Prove the [original trace rule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalSample.lean)
   for the resulting representation. Its character must vanish off
   the support and equal $Z(L(A))$ at $1+A$ for one common table
   with $Z(0)=1$ and $\sum_{u=0}^{p-1}Z(u)=0$.
-* Choose seeds representing the discarded types. Prove the rank
-  bound directly or establish the polynomial counts, parameter
-  bounds and retained dimension inequality above. Identify the
-  action on the actual columns with the projection used in the
-  [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 
 The Gram, residual and second-moment estimates have separate hypotheses.
