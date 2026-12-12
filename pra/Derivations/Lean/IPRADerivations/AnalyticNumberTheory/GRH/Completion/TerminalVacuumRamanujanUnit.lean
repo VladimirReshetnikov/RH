@@ -15,7 +15,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_dvd_left dvd_mul' dvd_of_eq' gauss)
 open CharacterRootObservation (rootSample)
-open CharacterRootSeparation (root_sample_lower separationDenominator)
+open CharacterRootSeparation (root_sample_lower separationDenominator separationPrecision)
+open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalReciprocal (qone)
@@ -100,10 +101,11 @@ theorem observed_at_unit (P a k t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
     (TerminalVacuumRamanujanTrace.observed P (a*k) t hP)
 
 /-- Every strictly positive exponent below the conductor gives a
-sample separated from one under any primitive-root phase convention. -/
-theorem primitive_sample (P a k t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
-    (unitAct : Γ ⊢[PRAAx] gcd P a ≐ one) (hk : Γ ⊢[PRAAx] le one k) (small : Γ ⊢[PRAAx] lt k P) :
-    Γ ⊢[PRAAx] lower (qsub (rootSample (phase P t) P (rem (a*k) P)) qone) one (separationDenominator P) := by
+sample separated from one at any precision past the separation clock. -/
+theorem primitive_sample_at (p P a k t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+    (unitAct : Γ ⊢[PRAAx] gcd P a ≐ one) (hk : Γ ⊢[PRAAx] le one k) (small : Γ ⊢[PRAAx] lt k P)
+    (sep : Γ ⊢[PRAAx] le (separationPrecision P) t) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p) :
+    Γ ⊢[PRAAx] lower (qsub (rootSample p P (rem (a*k) P)) qone) one (separationDenominator P) := by
   let pos := Common.pos_of_one_le hP
   let r := rem (a*k) P
   have identity := (Division.div_mod_of_lt pos small).andE₂
@@ -113,11 +115,18 @@ theorem primitive_sample (P a k t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
     .impI (miss.wk.impE (gauss pos.wk unitAct.wk Prf.hyp0))
   have live : Γ ⊢[PRAAx] le one r :=
     .orE (zero_or_succ r) (.botE _ (nozero.wk.impE Prf.hyp0)) (Order.zero_lt_of_eq_succ Prf.hyp0)
-  exact root_sample_lower (phase P t) P r (errorBits P t) hP live
-    (div_mod_at (x := a*k) pos).andE₂ ((paid P P t (le_refl P)).andE₁) (le_refl _)
+  exact root_sample_lower p P r t hP live (div_mod_at (x := a*k) pos).andE₂ sep hp
+
+/-- The primitive phase sample at the shared Ramanujan clock. -/
+theorem primitive_sample (P a k t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+    (unitAct : Γ ⊢[PRAAx] gcd P a ≐ one) (hk : Γ ⊢[PRAAx] le one k) (small : Γ ⊢[PRAAx] lt k P) :
+    Γ ⊢[PRAAx] lower (qsub (rootSample (phase P t) P (rem (a*k) P)) qone) one (separationDenominator P) :=
+  primitive_sample_at (phase P t) P a k (errorBits P t) hP unitAct hk small
+    (paid P P t (le_refl P)).andE₁ (le_refl _)
 
 #print axioms part_mul_unit
 #print axioms observed_at_unit
+#print axioms primitive_sample_at
 #print axioms primitive_sample
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumRamanujanUnit
