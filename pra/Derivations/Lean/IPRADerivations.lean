@@ -4717,6 +4717,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalThetaProjecti
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalThetaRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramConjugation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramSide
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalThetaSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramPivot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramExtension
