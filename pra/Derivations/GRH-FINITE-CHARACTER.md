@@ -1038,8 +1038,47 @@ A=X^*X=a^2Z^*LZ=a^2\sum_g w_gH_g .
 $$
 
 These steps settle the second amplitude identity for the computed
-columns. The projection $Q$ acting on the group-indexed errors
-has a different domain from $L$ and still requires a construction.
+columns.
+
+### Projecting the error table
+
+Number the allowed blocks at the other prime from $0$ to $C-1$.
+Write $G$ for the size of the split group at this prime. On the
+$CG$ addresses the [translation program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselBlocks.lean)
+keeps the quotient by $G$ and translates the remainder on the right.
+For a function $v$ on the rows this gives
+
+$$
+(E_gv)(c,j)=v(c,jg).
+$$
+
+Here $jg$ means multiplication of the decoded group elements
+followed by ranking. The [inverse calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselBlockPerm.lean)
+and the [product calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselTranslateProduct.lean)
+give permutation matrices with $E_gE_k=E_{gk}$. Thus the same
+ideal calculation that constructed $L$ gives an [orthogonal
+projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselErrorProjection.lean)
+$Q=\sum_g w_g E_g$ on the row space. Evaluating one row of this
+sum gives the [coefficient identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselReadProjection.lean)
+for $Q$ above. In particular one may index just the allowed
+blocks, since a translation never leaves its block.
+
+Write $R_j$ and $S_j$ for the two original matrix families on
+the full product of the allowed blocks and the split group. The
+[error program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRaw.lean)
+stores $F_{j,:}=\operatorname{vec}(R_j-dS_j)$. Suppose the
+selected addresses $r(i)$ have a left inverse and each has an
+isometry $V_i$ satisfying
+
+$$
+R_{m(i,g)}=V_i H_g,\qquad S_{m(i,g)}=V_i U_g.
+$$
+
+Then [left multiplication through the difference](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRawLinear.lean)
+gives the second product identity for $F$. The
+[split-prime estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeEquivariant.lean)
+combines both constructions. The moment input is on $F$ itself,
+before applying $Q$ or selecting the rows.
 
 ### Open inputs
 
@@ -1054,8 +1093,8 @@ has a different domain from $L$ and still requires a construction.
 * Choose the off-diagonal entries and relate the normalized
   matrices to the actual projected columns. Prove the original
   diagonal identity and the scale-32 Gram comparison at both primes.
-  Supply the actual unitary representation and frame. Construct
-  the error projection and index programs, verify the raw error
-  and product laws, and establish the original moment estimate.
+  Supply the actual unitary representation and frame, the allowed
+  blocks and the selected addresses with a left inverse. Verify the
+  two multiplication laws and establish the original moment estimate.
 
 The unprojected Gram and second-moment bounds also remain open.
