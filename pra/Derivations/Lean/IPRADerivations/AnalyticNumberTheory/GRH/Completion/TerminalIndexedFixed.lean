@@ -82,19 +82,28 @@ def valuationChecks (r : PTm 1) : Fm PTm 1 :=
       (Syn.shift a.F) (Syn.shift a.degree) (Syn.shift a.P) (Syn.shift a.Q) (Syn.shift a.h)
       (Syn.shift a.k) (Syn.shift a.d) (Syn.shift N) (Syn.shift a.localPolynomial) (Syn.shift (var 0)))
 
-theorem indexed_of_valuations (r : PTm 1)
+theorem columns_of_valuations (r : PTm 1)
     (hm : Γ ⊢[PRAAx] le one a.degree) (h : Γ ⊢[PRAAx] a.valuationChecks r) :
-    Γ ⊢[PRAAx] a.indexedChecks r (a.singlePrograms r) := by
-  unfold indexedChecks TerminalIndexedSource.checks
+    Γ ⊢[PRAAx] a.columnChecks r (a.singlePrograms r).columns := by
+  unfold columnChecks TerminalWeightedSource.checks
   ipra_enter [hi,hp] with [hm]
   have hit := (h.allOpen.wk.wk.impE hi).impE hp
-  refine .orI₁ (.orI₁ ?_)
+  refine .orI₁ ?_
   have convert := TerminalIndexedFixed.at_prime a.weights.rounded (two*r) a.F a.degree a.P a.Q
     a.h a.k a.d (TerminalSourceCredit.count a.weights) a.power (var 0) (Syn.shift (var 0 : PTm 1)) hp
   simp only [read] at convert
   simp only [localPolynomial,Syn.shift,TerminalIndexedUniform.subst_polynomial,TerminalLocalPair.subst_element] at hit
   exact convert hm hit
 
+theorem indexed_of_valuations (r : PTm 1)
+    (hm : Γ ⊢[PRAAx] le one a.degree) (h : Γ ⊢[PRAAx] a.valuationChecks r) :
+    Γ ⊢[PRAAx] a.indexedChecks r (a.singlePrograms r) := by
+  have cols := a.columns_of_valuations r hm h
+  unfold indexedChecks TerminalIndexedSource.checks
+  ipra_enter [hi,hp]
+  exact .orI₁ ((cols.allOpen.wk.wk.impE hi).impE hp)
+
+#print axioms columns_of_valuations
 #print axioms indexed_of_valuations
 
 end TerminalCrossPair.Data
