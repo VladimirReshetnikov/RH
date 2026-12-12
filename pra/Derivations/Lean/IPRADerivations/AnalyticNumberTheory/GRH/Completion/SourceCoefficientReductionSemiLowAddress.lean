@@ -67,8 +67,7 @@ def agreeExcept (f g : PTm 2) (x y m j : PTm n) : Fm PTm n :=
 ipra_subst agreeExcept [subst_up_shift', Syn.subst_shift, Syn.shift_subst]
 
 theorem agree_except_at (f g : PTm 2) (x y m j i : PTm n) (h : Γ ⊢[PRAAx] agreeExcept f g x y m j)
-    (hi : Γ ⊢[PRAAx] lt i m) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) : Γ ⊢[PRAAx] inst2 f i x ≐ inst2 g i y := by
-  ipra_elim h at i with [hi, hne] using [agreeExcept]
+    (hi : Γ ⊢[PRAAx] lt i m) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) : Γ ⊢[PRAAx] inst2 f i x ≐ inst2 g i y := by ipra_elim h at i with [hi, hne] using [agreeExcept]
 
 private theorem middle_term (f : PTm 2) (x j : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (offB f)) one (pairT j x) ≐ inst2 f j x :=
@@ -112,8 +111,7 @@ def lower (k j : PTm n) : PTm n := sel (eqb j (succ k)) k j
 ipra_subst lower [sel]
 
 theorem lower_congr {k k' j j' : PTm n} (hk : Γ ⊢[PRAAx] k ≐ k') (hj : Γ ⊢[PRAAx] j ≐ j') :
-    Γ ⊢[PRAAx] lower k j ≐ lower k' j' := by
-  ipra_congr (lower (var 0) (var 1) : PTm 2) with [hk, hj]
+    Γ ⊢[PRAAx] lower k j ≐ lower k' j' := by ipra_congr (lower (var 0) (var 1) : PTm 2) with [hk, hj]
 
 theorem lower_at (k : PTm n) : Γ ⊢[PRAAx] lower k (succ k) ≐ k := sel_one (eqb_of_eq (.eqRefl _))
 
@@ -165,18 +163,14 @@ def lowBody : PTm 2 :=
 theorem full_body_at (R b m w k i : PTm n) :
     Γ ⊢[PRAAx] inst2 fullBody i (wordData R b m w k) ≐ labelPower R b m w i i := by
   simp [fullBody, wordData, inst2]
-  have t1 := snd_pair (Γ := Γ) R (pairT b (pairT m (pairT w k)))
-  have t2 := t1.sndE
-  have t3 := t2.sndE
+  have t1 := snd_pair (Γ := Γ) R (pairT b (pairT m (pairT w k))); have t2 := t1.sndE; have t3 := t2.sndE
   ipra_congr (labelPower (var 0) (var 1) (var 2) (var 3) (var 4) (var 4) : PTm 5)
     with [fst_pair R (pairT b (pairT m (pairT w k))), t1.fstE, t2.fstE, t3.fstE, .eqRefl i]
 
 theorem low_body_at (R b m w k i : PTm n) :
     Γ ⊢[PRAAx] inst2 lowBody i (wordData R b m w k) ≐ labelPower R b m w i (lower k i) := by
   simp [lowBody, wordData, inst2]
-  have t1 := snd_pair (Γ := Γ) R (pairT b (pairT m (pairT w k)))
-  have t2 := t1.sndE
-  have t3 := t2.sndE
+  have t1 := snd_pair (Γ := Γ) R (pairT b (pairT m (pairT w k))); have t2 := t1.sndE; have t3 := t2.sndE
   ipra_congr (labelPower (var 0) (var 1) (var 2) (var 3) (var 5) (lower (var 4) (var 5)) : PTm 6)
     with [fst_pair R (pairT b (pairT m (pairT w k))), t1.fstE, t2.fstE, t3.fstE, t3.sndE, .eqRefl i]
 
@@ -211,8 +205,7 @@ theorem address_low (E R b m w k : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E
       (label_power_congr R b m (.eqRefl w) (.eqRefl (succ k)) (lower_at k))).eqSymm).eqTrans
     ((sum_single_change fullBody lowBody (wordData R b m w k) (wordData R b m w k) m (succ k) hk ?_).eqTrans
       (congrAdd (.eqRefl _) (full_body_at R b m w k (succ k))))
-  unfold agreeExcept
-  ipra_enter [hi, hne]
+  unfold agreeExcept; ipra_enter [hi, hne]
   exact (full_body_at _ _ _ _ _ (var 0)).eqTrans
     ((label_power_congr _ _ _ (.eqRefl _) (.eqRefl _) (lower_other _ (var 0) hne).eqSymm).eqTrans
       (low_body_at _ _ _ _ _ (var 0)).eqSymm)
@@ -225,7 +218,6 @@ theorem low_swap (R b m w k : PTm n) (hk : Γ ⊢[PRAAx] lt (succ k) m) :
   ipra_enter [hi] with [hk]
   refine (low_body_at _ _ _ _ _ (var 0)).eqTrans
     (.eqTrans ?_ ((sum_swap_body_at lowBody _ (var 0) _).eqTrans (low_body_at _ _ _ _ _ _)).eqSymm)
-  unfold labelPower
   exact congrPw (.eqRefl _)
     (congrPairT (entry_congr (.eqRefl _) (swapped_digit _ _ _ (var 0) hk hi)) (lower_tau _ (var 0)).eqSymm)
 
@@ -245,11 +237,10 @@ theorem low_of_shifted (E R b m w k d : PTm n) (paired : Γ ⊢[PRAAx] pairedPre
     (h : Γ ⊢[PRAAx] termAddress E b m w m ≐
       d + monus (pw b (pairT (entry R (digit m w (succ k))) (succ k)))
         (pw b (pairT (entry R (digit m w (succ k))) k))) :
-    Γ ⊢[PRAAx] lowAddress R b m w k ≐ d := by
-  have core := address_low E R b m w k paired hk
-  have split := eq_add_of_le (label_powers_ordered b (entry R (digit m w (succ k))) k hb)
-  refine add_right_cancel (c := pw b (pairT (entry R (digit m w (succ k))) (succ k))) ?_
-  ipra_lc -natEq core + natEq h - natEq split
+    Γ ⊢[PRAAx] lowAddress R b m w k ≐ d :=
+  add_right_cancel (c := pw b (pairT (entry R (digit m w (succ k))) (succ k))) (by
+    ipra_lc -natEq (address_low E R b m w k paired hk) + natEq h -
+      natEq (eq_add_of_le (label_powers_ordered b (entry R (digit m w (succ k))) k hb)))
 
 /-- For `k + 1 < m` at a positive radix: if the lowered address is `d`, the address of the word is
 `d` plus the shift of the row `R[w_{k+1}]`. -/
@@ -258,11 +249,10 @@ theorem shifted_of_low (E R b m w k d : PTm n) (paired : Γ ⊢[PRAAx] pairedPre
     (h : Γ ⊢[PRAAx] lowAddress R b m w k ≐ d) :
     Γ ⊢[PRAAx] termAddress E b m w m ≐
       d + monus (pw b (pairT (entry R (digit m w (succ k))) (succ k)))
-        (pw b (pairT (entry R (digit m w (succ k))) k)) := by
-  have core := address_low E R b m w k paired hk
-  have split := eq_add_of_le (label_powers_ordered b (entry R (digit m w (succ k))) k hb)
-  refine add_right_cancel (c := pw b (pairT (entry R (digit m w (succ k))) k)) ?_
-  ipra_lc natEq core + natEq h + natEq split
+        (pw b (pairT (entry R (digit m w (succ k))) k)) :=
+  add_right_cancel (c := pw b (pairT (entry R (digit m w (succ k))) k)) (by
+    ipra_lc natEq (address_low E R b m w k paired hk) + natEq h +
+      natEq (eq_add_of_le (label_powers_ordered b (entry R (digit m w (succ k))) k hb)))
 
 /-! ## The digits of the address at the labels of the column `k + 1` -/
 
@@ -273,8 +263,7 @@ def rowsBelow (R m q : PTm n) : Fm PTm n :=
 ipra_subst rowsBelow [subst_up_shift']
 
 theorem rows_below_at (R m q r : PTm n) (h : Γ ⊢[PRAAx] rowsBelow R m q) (hr : Γ ⊢[PRAAx] lt r m) :
-    Γ ⊢[PRAAx] lt (entry R r) q := by
-  ipra_elim h at r with [hr] using [rowsBelow]
+    Γ ⊢[PRAAx] lt (entry R r) q := by ipra_elim h at r with [hr] using [rowsBelow]
 
 /-- A bound on the labels `pairT a j` with `a ≤ q` and `j ≤ m + (k + 1)`. -/
 def labelBound (q m k : PTm n) : PTm n := succ (pairT q (m + succ k))
@@ -289,8 +278,7 @@ private theorem selected_paired (E R m w i : PTm n) (paired : Γ ⊢[PRAAx] pair
 private theorem word_labels_range (E R m w k q : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) :
     Γ ⊢[PRAAx] labelRange (selectedLabelWord E m w m) m (labelBound q m k) := by
-  unfold labelRange
-  ipra_enter [hi] with [paired, rows]
+  unfold labelRange; ipra_enter [hi] with [paired, rows]
   exact lt_congr (selected_paired _ _ _ _ (var 0) paired hi).eqSymm (.eqRefl _)
     (Order.lt_succ_of_le (pairT_mono (le_of_lt (rows_below_at _ _ _ _ rows (digit_bound _ _ _ hi)))
       (le_trans (le_of_lt hi) (le_add_right _ _))))
@@ -334,14 +322,14 @@ theorem address_digit_absent (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx] p
     (hm : Γ ⊢[PRAAx] le m T) (rows : Γ ⊢[PRAAx] rowsBelow R m q) (ha : Γ ⊢[PRAAx] lt a q)
     (hmk : Γ ⊢[PRAAx] le m (succ k)) :
     Γ ⊢[PRAAx] dg (succ T) (pairT a (succ k)) (termAddress E (succ T) m w m) ≐ zero := by
-  have hl := target_label_range q m k a ha
+  let hl := target_label_range q m k a ha
   refine (term_address_digit E T m w m (labelBound q m k) (pairT a (succ k))
       (word_labels_range E R m w k q paired rows) hm hl).eqTrans
     ((label_count_at (selectedLabelWord E m w m) (succ T) m (labelBound q m k) (pairT a (succ k)) hl).eqTrans
       (sum_zero_of_bounded _ _ _ ?_))
   ipra_enter [hi] with [paired, hmk]
-  refine (count_term_at _ _ _ (var 0)).eqTrans (eqb_of_ne (.impI ?_))
-  exact .impE (Common.ne_of_lt (lt_of_lt_of_le hi hmk)).wk
-    (pair_second ((selected_paired _ _ _ _ (var 0) paired.wk hi.wk).eqSymm.eqTrans Prf.hyp0))
+  exact (count_term_at _ _ _ (var 0)).eqTrans (eqb_of_ne (.impI
+    (.impE (Common.ne_of_lt (lt_of_lt_of_le hi hmk)).wk
+      (pair_second ((selected_paired _ _ _ _ (var 0) paired.wk hi.wk).eqSymm.eqTrans Prf.hyp0)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiLowAddress

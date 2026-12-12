@@ -32,58 +32,46 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem cauchy_term_zero (C N K r e i : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hr : Γ ⊢[PRAAx] le r K) (he : Γ ⊢[PRAAx] le e N) (her : Γ ⊢[PRAAx] le e r)
     (hi : Γ ⊢[PRAAx] le i e) : Γ ⊢[PRAAx]
-    term (powerPrefix C N K r) (euler C N) (r*N) N e i ≐ qzero := by
-  refine .orE (lt_or_eq_of_le hi) ?_ ?_
-  · have hip : ((lt i e) :: Γ) ⊢[PRAAx] le i (r*N) :=
-      le_trans (le_of_lt Prf.hyp0) (GaussianRationalPolynomialPowerSupport.min_product e r N he.wk her.wk)
-    have hz := GaussianRationalPolynomialPowerSupport.low_power_zero C N K r i hC.wk hr.wk
-      (le_trans (le_of_lt Prf.hyp0) he.wk) (lt_of_lt_of_le Prf.hyp0 her.wk)
-    have hEntry := (exponent_inside (powerPrefix C N K r) (r*N) i hip).eqSymm.eqTrans hz
-    exact (qmul_congr hEntry (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _)
-  · have hIndex : ((i ≐ e) :: Γ) ⊢[PRAAx] monus N (monus e i) ≐ N :=
-      (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self e))).eqTrans (monus_zero N)
-    exact (qmul_congr (.eqRefl _) ((entry_congr (.eqRefl _) hIndex).eqTrans
-      (GaussianRationalEulerCoefficients.euler_constant C N))).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right _)
+    term (powerPrefix C N K r) (euler C N) (r*N) N e i ≐ qzero :=
+  .orE (lt_or_eq_of_le hi)
+    ((qmul_congr ((exponent_inside (powerPrefix C N K r) (r*N) i
+      (le_trans (le_of_lt Prf.hyp0) (GaussianRationalPolynomialPowerSupport.min_product e r N he.wk her.wk))).eqSymm.eqTrans
+      (GaussianRationalPolynomialPowerSupport.low_power_zero C N K r i hC.wk hr.wk
+        (le_trans (le_of_lt Prf.hyp0) he.wk) (lt_of_lt_of_le Prf.hyp0 her.wk))) (.eqRefl _)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_zero_left _))
+    ((qmul_congr (.eqRefl _) ((entry_congr (.eqRefl _)
+      ((congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self e))).eqTrans (monus_zero N))).eqTrans
+      (GaussianRationalEulerCoefficients.euler_constant C N))).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_zero_right _))
 
 theorem cauchy_zero (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hr : Γ ⊢[PRAAx] le r K) (he : Γ ⊢[PRAAx] le e N) (her : Γ ⊢[PRAAx] le e r) : Γ ⊢[PRAAx]
     cauchySum (powerPrefix C N K r) (euler C N) (r*N) N e ≐ qzero := by
-  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
-  have hk : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift r) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hr.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
-  have hh : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift r) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using her.shift
+  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
+  have hk : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift r) (Syn.shift K) := by simpa only [Fm.shift,subst_le,Syn.shift] using hr.shift
+  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
+  have hh : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift r) := by simpa only [Fm.shift,subst_le,Syn.shift] using her.shift
   refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms termBody (succ e)
     (data (powerPrefix C N K r) (euler C N) (r*N) N e) (.allI (.impI ?_))
   let Δ := lt (var 0) (succ (Syn.shift e)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift e) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have h := (term_at (Γ := Δ) (powerPrefix (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift r))
-    (euler (Syn.shift C) (Syn.shift N)) (Syn.shift r*Syn.shift N) (Syn.shift N) (Syn.shift e) (var 0)).eqTrans
-      (cauchy_term_zero _ _ _ _ _ _ hc.wk hk.wk hn.wk hh.wk hi)
   simpa only [Δ,Syn.shift,GaussianRationalLowCoefficientConvolution.subst_data,
     GaussianRationalPolynomialPowers.subst_prefix,GaussianRationalEulerCoefficients.subst_euler,
-    PTm.subst_mul,ConciseIPRA.PTm.subst_succ,GaussianRationalHorner.subst_qzero] using h
+    PTm.subst_mul,ConciseIPRA.PTm.subst_succ,GaussianRationalHorner.subst_qzero] using
+    (term_at (Γ := Δ) (powerPrefix (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift r))
+      (euler (Syn.shift C) (Syn.shift N)) (Syn.shift r*Syn.shift N) (Syn.shift N) (Syn.shift e) (var 0)).eqTrans
+      (cauchy_term_zero _ _ _ _ _ _ hc.wk hk.wk hn.wk hh.wk ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0))
 
 theorem high_product_zero (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hr : Γ ⊢[PRAAx] le r K) (he : Γ ⊢[PRAAx] le e N) (her : Γ ⊢[PRAAx] le e r) : Γ ⊢[PRAAx]
-    exponentCoefficient (GaussianRationalPolynomialProduct.product (euler C N) (powerPrefix C N K r) N (r*N)) (N+r*N) e ≐ qzero := by
-  let I := monus (N+r*N) e
-  have hp := GaussianRationalPolynomialPowerSupport.min_product e r N he her
-  have hSum : Γ ⊢[PRAAx] le e (N+r*N) := le_trans he (le_add_right _ _)
-  have hI : Γ ⊢[PRAAx] le I (N+r*N) := GaussianRationalMonicReconstruction.monus_le_left _ _
-  have hComm : Γ ⊢[PRAAx]
-      entry (GaussianRationalPolynomialProduct.product (euler C N) (powerPrefix C N K r) N (r*N)) I ≐
-        exponentCoefficient (GaussianRationalPolynomialProduct.product (powerPrefix C N K r) (euler C N) (r*N) N) (r*N+N) e :=
-    (GaussianRationalPolynomialPowerEuler.product_commutative_coefficient _ _ _ _ I
-      (euler_length C N) (prefix_length C N K r) hI).eqTrans
+    exponentCoefficient (GaussianRationalPolynomialProduct.product (euler C N) (powerPrefix C N K r) N (r*N)) (N+r*N) e ≐ qzero :=
+  (exponent_inside _ (N+r*N) e (le_trans he (le_add_right _ _))).eqTrans
+    (((GaussianRationalPolynomialPowerEuler.product_commutative_coefficient _ _ _ _ (monus (N+r*N) e)
+      (euler_length C N) (prefix_length C N K r) (GaussianRationalMonicReconstruction.monus_le_left _ _)).eqTrans
         ((entry_congr (.eqRefl _) (congrMonus (add_comm _ _) (.eqRefl _))).eqTrans
-          (exponent_inside _ (r*N+N) e (le_trans he (le_add_left _ _))).eqSymm)
-  exact (exponent_inside _ (N+r*N) e hSum).eqTrans
-    (hComm.eqTrans ((GaussianRationalLowCoefficientConvolution.product_exponent _ _ _ _ e hp he).eqTrans
-      (cauchy_zero C N K r e hC hr he her)))
+          (exponent_inside _ (r*N+N) e (le_trans he (le_add_left _ _))).eqSymm)).eqTrans
+      ((GaussianRationalLowCoefficientConvolution.product_exponent _ _ _ _ e
+        (GaussianRationalPolynomialPowerSupport.min_product e r N he her) he).eqTrans
+        (cauchy_zero C N K r e hC hr he her)))
 
 theorem high_term_zero (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hr : Γ ⊢[PRAAx] le r K) (he : Γ ⊢[PRAAx] le e N) (her : Γ ⊢[PRAAx] le e r) : Γ ⊢[PRAAx]
@@ -100,43 +88,37 @@ theorem sum_successor (C N K e j : PTm n) : Γ ⊢[PRAAx]
     (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) (GaussianRationalFactorialEulerSums.shifted_body_at _ _ _ _ _))
 
 theorem tail_zero (C N K e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
-    (he : Γ ⊢[PRAAx] le e N) : Γ ⊢[PRAAx] tailLaw C N K e zero := by
-  refine .impI ?_
-  have hk : (le (e+zero) K :: Γ) ⊢[PRAAx] le e K := le_congr (add_zero e) (.eqRefl _) Prf.hyp0
-  exact (GaussianRationalFiniteSum.sum_index_congr shiftedBody (congrSucc (add_zero e)) (.eqRefl _)).eqTrans
+    (he : Γ ⊢[PRAAx] le e N) : Γ ⊢[PRAAx] tailLaw C N K e zero :=
+  .impI ((GaussianRationalFiniteSum.sum_index_congr shiftedBody (congrSucc (add_zero e)) (.eqRefl _)).eqTrans
     ((sum_successor C N K e e).eqTrans
-      ((GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) (high_term_zero C N K e e hC.wk hk he.wk (le_refl e))).eqTrans
-        (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _))))
+      ((GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _)
+        (high_term_zero C N K e e hC.wk (le_congr (add_zero e) (.eqRefl _) Prf.hyp0) he.wk (le_refl e))).eqTrans
+        (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _)))))
 
 theorem tail_step (C N K e r : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
-    (he : Γ ⊢[PRAAx] le e N) (ih : Γ ⊢[PRAAx] tailLaw C N K e r) : Γ ⊢[PRAAx] tailLaw C N K e (succ r) := by
-  refine .impI ?_
-  have hPrev : (le (e+succ r) K :: Γ) ⊢[PRAAx] le (e+r) K :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring : (le (e+succ r) K :: Γ) ⊢[PRAAx] succ (e+r) ≐ e+succ r)
-      (le_succ_self (e+r))) Prf.hyp0
-  have hz := high_term_zero C N K (e+succ r) e hC.wk Prf.hyp0 he.wk (le_add_right e (succ r))
-  have hMid : (le (e+succ r) K :: Γ) ⊢[PRAAx] shiftedSum C N K e (e+succ r) ≐ shiftedSum C N K e e :=
-    (GaussianRationalFiniteSum.sum_index_congr shiftedBody (by ipra_ring) (.eqRefl _)).eqTrans (.impE ih.wk hPrev)
-  exact (sum_successor C N K e (e+succ r)).eqTrans
-    ((GaussianRationalSyntheticDivision.qadd_congr hMid hz).eqTrans
-      (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _)))
+    (he : Γ ⊢[PRAAx] le e N) (ih : Γ ⊢[PRAAx] tailLaw C N K e r) : Γ ⊢[PRAAx] tailLaw C N K e (succ r) :=
+  .impI ((sum_successor C N K e (e+succ r)).eqTrans
+    ((GaussianRationalSyntheticDivision.qadd_congr
+      ((GaussianRationalFiniteSum.sum_index_congr shiftedBody (by ipra_ring) (.eqRefl _)).eqTrans
+        (.impE ih.wk (le_trans (le_congr (.eqRefl _) (by ipra_ring : (le (e+succ r) K :: Γ) ⊢[PRAAx] succ (e+r) ≐ e+succ r)
+          (le_succ_self (e+r))) Prf.hyp0)))
+      (high_term_zero C N K (e+succ r) e hC.wk Prf.hyp0 he.wk (le_add_right e (succ r)))).eqTrans
+      (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _))))
 
 theorem tail_cutoff (C N K e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (he : Γ ⊢[PRAAx] le e N) (hK : Γ ⊢[PRAAx] le e K) : Γ ⊢[PRAAx]
     shiftedSum C N K e (succ K) ≐ shiftedSum C N K e e := by
-  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
+  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
+  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
   have all : Γ ⊢[PRAAx] .all (tailLaw (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift e) (var 0)) := by
     ipra_qfind (by trivial) [subst_tailLaw]
     · exact tail_zero C N K e hC he
     · exact tail_step _ _ _ _ _ hc.wk hn.wk Prf.hyp0
-  have gate : Γ ⊢[PRAAx] tailLaw C N K e (monus K e) := by
-    simpa only [subst_tailLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE (monus K e)
   have hEq := (eq_add_of_le hK).eqSymm
-  have hRange : Γ ⊢[PRAAx] le (e+monus K e) K := le_congr hEq.eqSymm (.eqRefl _) (le_refl K)
-  exact (GaussianRationalFiniteSum.sum_index_congr shiftedBody (congrSucc hEq.eqSymm) (.eqRefl _)).eqTrans (.impE gate hRange)
+  exact (GaussianRationalFiniteSum.sum_index_congr shiftedBody (congrSucc hEq.eqSymm) (.eqRefl _)).eqTrans
+    (.impE (show Γ ⊢[PRAAx] tailLaw C N K e (monus K e) by
+      simpa only [subst_tailLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE (monus K e))
+      (le_congr hEq.eqSymm (.eqRefl _) (le_refl K)))
 
 open GaussianRationalPolynomialExponential (polynomial)
 open GaussianRationalPolynomialProduct (product)

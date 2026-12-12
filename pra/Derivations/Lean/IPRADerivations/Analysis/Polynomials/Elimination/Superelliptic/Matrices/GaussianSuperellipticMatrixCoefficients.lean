@@ -83,41 +83,39 @@ theorem wrapped_evaluation (f G m a c r j x : PTm n)
 
 theorem local_length (f G m a c r j : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
-    length (localPolynomial f G m a c r j) ≐ succ (localBound a c r j) := by
-  refine .orE (lt_or_le r j) ?_ ?_
-  · exact (congrFst (wrapped_value _ _ _ _ _ _ _ Prf.hyp0)).eqTrans
-      ((wrapped_length _ _ _ _ _ _ _).eqTrans (congrSucc (wrapped_bound_value _ _ _ _ Prf.hyp0)).eqSymm)
-  · exact (congrFst (unwrapped_value _ _ _ _ _ _ _ Prf.hyp0)).eqTrans
-      ((A_length _ _ _ _ _ hG.wk hr.wk hj.wk).eqTrans (congrSucc (unwrapped_bound_value _ _ _ _ Prf.hyp0)).eqSymm)
+    length (localPolynomial f G m a c r j) ≐ succ (localBound a c r j) :=
+  .orE (lt_or_le r j)
+    ((congrFst (wrapped_value _ _ _ _ _ _ _ Prf.hyp0)).eqTrans
+      ((wrapped_length _ _ _ _ _ _ _).eqTrans (congrSucc (wrapped_bound_value _ _ _ _ Prf.hyp0)).eqSymm))
+    ((congrFst (unwrapped_value _ _ _ _ _ _ _ Prf.hyp0)).eqTrans
+      ((A_length _ _ _ _ _ hG.wk hr.wk hj.wk).eqTrans (congrSucc (unwrapped_bound_value _ _ _ _ Prf.hyp0)).eqSymm))
 theorem local_canonical (f G m a c r j : PTm n) : Γ ⊢[PRAAx]
-    canonicalCoefficients (localPolynomial f G m a c r j) := by
-  refine .orE (lt_or_le r j) ?_ ?_
-  · exact canonical_coefficients_congr (wrapped_value _ _ _ _ _ _ _ Prf.hyp0) (wrapped_canonical _ _ _ _ _ _ _)
-  · exact canonical_coefficients_congr (unwrapped_value _ _ _ _ _ _ _ Prf.hyp0) (A_canonical _ _ _ _)
+    canonicalCoefficients (localPolynomial f G m a c r j) :=
+  .orE (lt_or_le r j)
+    (canonical_coefficients_congr (wrapped_value _ _ _ _ _ _ _ Prf.hyp0) (wrapped_canonical _ _ _ _ _ _ _))
+    (canonical_coefficients_congr (unwrapped_value _ _ _ _ _ _ _ Prf.hyp0) (A_canonical _ _ _ _))
 
 theorem unwrapped_store_bound (m a c : PTm n) : Γ ⊢[PRAAx] le a (width m a c) := le_add_right _ _
 /-- A wrap itself gives 1<=j<=pred m, so the a+c store really fits.
 No extra m>=2 or positive c premise is added. -/
 theorem wrapped_store_bound (m a c r j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
-    (hrj : Γ ⊢[PRAAx] lt r j) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] le (a+c) (width m a c) := by
-  have hp : Γ ⊢[PRAAx] le one (pred m) := le_trans
-    (lt_of_le_of_lt (zero_le r) hrj) (GaussianPolynomialMultiplicationMatrix.index_le_pred _ _ hm hj)
-  have mul := AnalyticNumberTheory.PhiLower.le_mul_mono hp (le_refl c)
-  exact le_congr ((congrAdd (one_mul c) (.eqRefl a)).eqTrans (add_comm _ _)) (add_comm _ _)
-    (add_le_add_right a mul)
+    (hrj : Γ ⊢[PRAAx] lt r j) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] le (a+c) (width m a c) :=
+  le_congr ((congrAdd (one_mul c) (.eqRefl a)).eqTrans (add_comm _ _)) (add_comm _ _)
+    (add_le_add_right a (AnalyticNumberTheory.PhiLower.le_mul_mono
+      (le_trans (lt_of_le_of_lt (zero_le r) hrj) (GaussianPolynomialMultiplicationMatrix.index_le_pred _ _ hm hj)) (le_refl c)))
 theorem local_store_bound (f G m a c r j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j) : Γ ⊢[PRAAx]
-    le (localBound a c r j) (width m a c) := by
-  refine .orE (lt_or_le r j) ?_ ?_
-  · exact le_congr (wrapped_bound_value _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
-      (wrapped_store_bound _ _ _ _ _ (.andE₁ (.andE₁ h.wk)) Prf.hyp0 (.andE₂ (.andE₂ h.wk)))
-  · exact le_congr (unwrapped_bound_value _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _) (unwrapped_store_bound _ _ _)
+    le (localBound a c r j) (width m a c) :=
+  .orE (lt_or_le r j)
+    (le_congr (wrapped_bound_value _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
+      (wrapped_store_bound _ _ _ _ _ h.wk.andE₁.andE₁ Prf.hyp0 h.wk.andE₂.andE₂))
+    (le_congr (unwrapped_bound_value _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _) (unwrapped_store_bound _ _ _))
 theorem local_bound_wrap (m a c r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
-    localBound a c r j ≐ a+wrap m (inverseIndex m j r) j*c := by
-  refine .orE (lt_or_le r j) ?_ ?_
-  · exact (wrapped_bound_value _ _ _ _ Prf.hyp0).eqTrans
-      ((congrAdd (.eqRefl _) (congrMul (GaussianSuperellipticMatrixEntries.inverse_wrap_one _ _ _ hj.wk Prf.hyp0) (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm
-  · exact (unwrapped_bound_value _ _ _ _ Prf.hyp0).eqTrans
-      ((congrAdd (.eqRefl _) (congrMul (GaussianSuperellipticMatrixEntries.inverse_wrap_zero _ _ _ hr.wk Prf.hyp0) (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm
+    localBound a c r j ≐ a+wrap m (inverseIndex m j r) j*c :=
+  .orE (lt_or_le r j)
+    ((wrapped_bound_value _ _ _ _ Prf.hyp0).eqTrans
+      ((congrAdd (.eqRefl _) (congrMul (GaussianSuperellipticMatrixEntries.inverse_wrap_one _ _ _ hj.wk Prf.hyp0) (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm)
+    ((unwrapped_bound_value _ _ _ _ Prf.hyp0).eqTrans
+      ((congrAdd (.eqRefl _) (congrMul (GaussianSuperellipticMatrixEntries.inverse_wrap_zero _ _ _ hr.wk Prf.hyp0) (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm)
 
 theorem pad_to_bound (C d B : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
     (hB : Γ ⊢[PRAAx] le d B) : Γ ⊢[PRAAx] length (leftPad C (monus B d)) ≐ succ B :=
@@ -132,26 +130,19 @@ theorem witness_canonical (f G m a c r j : PTm n) : Γ ⊢[PRAAx]
     canonicalCoefficients (witness f G m a c r j) := pad_canonical _ _ (local_canonical _ _ _ _ _ _ _)
 
 theorem evaluation_equal (f G m a c r j x : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j) : Γ ⊢[PRAAx]
-    evaluate (entryPolynomial f G m a c r j) x ≐ evaluate (witness f G m a c r j) x := by
-  have hm := Prf.andE₁ (Prf.andE₁ h)
-  have hf := Prf.andE₁ (Prf.andE₂ (Prf.andE₁ h))
-  have hG := Prf.andE₂ (Prf.andE₂ (Prf.andE₁ h))
-  have hr := Prf.andE₁ (Prf.andE₂ h)
-  have hj := Prf.andE₂ (Prf.andE₂ h)
-  refine .orE (lt_or_le r j) ?_ ?_
-  · have left := GaussianSuperellipticMatrixEntries.matrix_entry_wrapped (Γ := (lt r j) :: Γ)
-      f G m a c r j x hm.wk hf.wk hG.wk hr.wk hj.wk Prf.hyp0
-    have right := (pad_evaluation (Γ := (lt r j) :: Γ) (localPolynomial f G m a c r j)
-      (monus (width m a c) (localBound a c r j)) x).eqTrans
-      ((evaluate_congr (wrapped_value _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqTrans
-        (wrapped_evaluation _ _ _ _ _ _ _ _ hf.wk hG.wk hr.wk hj.wk))
-    exact left.eqTrans right.eqSymm
-  · have left := GaussianSuperellipticMatrixEntries.matrix_entry_unwrapped (Γ := (le j r) :: Γ)
-      f G m a c r j x hm.wk hf.wk hG.wk hr.wk hj.wk Prf.hyp0
-    have right := (pad_evaluation (Γ := (le j r) :: Γ) (localPolynomial f G m a c r j)
-      (monus (width m a c) (localBound a c r j)) x).eqTrans
-      ((evaluate_congr (unwrapped_value _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqTrans (A_evaluation _ _ _ _ _))
-    exact left.eqTrans right.eqSymm
+    evaluate (entryPolynomial f G m a c r j) x ≐ evaluate (witness f G m a c r j) x :=
+  .orE (lt_or_le r j)
+    ((GaussianSuperellipticMatrixEntries.matrix_entry_wrapped (Γ := (lt r j) :: Γ)
+      f G m a c r j x h.wk.andE₁.andE₁ h.wk.andE₁.andE₂.andE₁ h.wk.andE₁.andE₂.andE₂ h.wk.andE₂.andE₁ h.wk.andE₂.andE₂ Prf.hyp0).eqTrans
+      ((pad_evaluation (Γ := (lt r j) :: Γ) (localPolynomial f G m a c r j)
+        (monus (width m a c) (localBound a c r j)) x).eqTrans
+        ((evaluate_congr (wrapped_value _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqTrans
+          (wrapped_evaluation _ _ _ _ _ _ _ _ h.wk.andE₁.andE₂.andE₁ h.wk.andE₁.andE₂.andE₂ h.wk.andE₂.andE₁ h.wk.andE₂.andE₂))).eqSymm)
+    ((GaussianSuperellipticMatrixEntries.matrix_entry_unwrapped (Γ := (le j r) :: Γ)
+      f G m a c r j x h.wk.andE₁.andE₁ h.wk.andE₁.andE₂.andE₁ h.wk.andE₁.andE₂.andE₂ h.wk.andE₂.andE₁ h.wk.andE₂.andE₂ Prf.hyp0).eqTrans
+      ((pad_evaluation (Γ := (le j r) :: Γ) (localPolynomial f G m a c r j)
+        (monus (width m a c) (localBound a c r j)) x).eqTrans
+        ((evaluate_congr (unwrapped_value _ _ _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqTrans (A_evaluation _ _ _ _ _))).eqSymm)
 
 theorem original_length (f G m a c r j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j) : Γ ⊢[PRAAx]
     length (entryPolynomial f G m a c r j) ≐ succ (width m a c) :=
@@ -164,14 +155,12 @@ theorem original_canonical (f G m a c r j : PTm n) (h : Γ ⊢[PRAAx] input f G 
 
 theorem grid_equal (f G m a c r j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j) : Γ ⊢[PRAAx]
     GaussianRationalGridCoefficientEquality.gridEqual (entryPolynomial f G m a c r j) (witness f G m a c r j) (width m a c) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift f) (Syn.shift G) (Syn.shift m)
-      (Syn.shift a) (Syn.shift c) (Syn.shift r) (Syn.shift j) := by
-    simpa only [Fm.shift,GaussianSuperellipticMatrixEntries.subst_input,Syn.shift] using h.shift
   refine .allI (.impI ?_)
   simpa only [Syn.shift,GaussianSuperellipticMatrixEntries.subst_entryPolynomial,subst_witness,
     GaussianPolynomialMultiplicationMatrix.subst_width] using
       evaluation_equal (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift r) (Syn.shift j)
-        (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hs.wk
+        (GaussianRationalFiniteGridIdentity.gridPoint (var 0))
+        (by simpa only [Fm.shift,GaussianSuperellipticMatrixEntries.subst_input,Syn.shift] using h.shift.wk)
 theorem coefficients_equal (f G m a c r j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j) : Γ ⊢[PRAAx]
     GaussianRationalGridCoefficientEquality.coefficientsEqual (entryPolynomial f G m a c r j) (witness f G m a c r j) (width m a c) :=
   GaussianRationalGridCoefficientEquality.coefficients_equal _ _ _ (original_length _ _ _ _ _ _ _ h)
@@ -188,24 +177,19 @@ theorem coefficient_equal (f G m a c r j s : PTm n) (h : Γ ⊢[PRAAx] input f G
 store, even when its true degree is smaller or the whole cell is zero. -/
 theorem leading_zero (f G m a c r j s : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j)
     (hs : Γ ⊢[PRAAx] lt s (monus (width m a c) (localBound a c r j))) : Γ ⊢[PRAAx]
-    entry (entryPolynomial f G m a c r j) s ≐ GaussianRationalHorner.qzero := by
-  have padding : Γ ⊢[PRAAx] le (monus (width m a c) (localBound a c r j)) (width m a c) :=
-    le_congr (.eqRefl _) ((add_comm _ _).eqTrans (eq_add_of_le (local_store_bound _ _ _ _ _ _ _ h)).eqSymm)
-      (le_add_right _ _)
-  exact (coefficient_equal _ _ _ _ _ _ _ _ h (le_trans (le_of_lt hs) padding)).eqTrans
-    (GaussianRationalPolynomialBuffers.pad_leading _ _ _ hs)
+    entry (entryPolynomial f G m a c r j) s ≐ GaussianRationalHorner.qzero :=
+  (coefficient_equal _ _ _ _ _ _ _ _ h (le_trans (le_of_lt hs)
+    (le_congr (.eqRefl _) ((add_comm _ _).eqTrans (eq_add_of_le (local_store_bound _ _ _ _ _ _ _ h)).eqSymm)
+      (le_add_right _ _)))).eqTrans (GaussianRationalPolynomialBuffers.pad_leading _ _ _ hs)
 theorem local_coefficient (f G m a c r j s : PTm n) (h : Γ ⊢[PRAAx] input f G m a c r j)
     (hs : Γ ⊢[PRAAx] le s (localBound a c r j)) : Γ ⊢[PRAAx]
     entry (entryPolynomial f G m a c r j) (monus (width m a c) (localBound a c r j)+s) ≐
-      entry (localPolynomial f G m a c r j) s := by
-  have range : Γ ⊢[PRAAx] le (monus (width m a c) (localBound a c r j)+s) (width m a c) :=
-    le_congr (.eqRefl _) ((add_comm _ _).eqTrans (eq_add_of_le (local_store_bound _ _ _ _ _ _ _ h)).eqSymm)
-      (add_le_add₂ (le_refl _) hs)
-  have localLen := local_length f G m a c r j (.andE₂ (.andE₂ (.andE₁ h)))
-    (.andE₁ (.andE₂ h)) (.andE₂ (.andE₂ h))
-  exact (coefficient_equal _ _ _ _ _ _ _ _ h range).eqTrans
+      entry (localPolynomial f G m a c r j) s :=
+  (coefficient_equal _ _ _ _ _ _ _ _ h (le_congr (.eqRefl _)
+    ((add_comm _ _).eqTrans (eq_add_of_le (local_store_bound _ _ _ _ _ _ _ h)).eqSymm) (add_le_add₂ (le_refl _) hs))).eqTrans
     (GaussianRationalPolynomialBuffers.pad_tail _ _ _
-      (lt_congr (.eqRefl _) localLen.eqSymm ((succ_monus_succ _ _).eqTrans hs)))
+      (lt_congr (.eqRefl _) (local_length f G m a c r j h.andE₁.andE₂.andE₂ h.andE₂.andE₁ h.andE₂.andE₂).eqSymm
+        ((succ_monus_succ _ _).eqTrans hs)))
 
 def certificate (f G m a c r j : PTm n) : Fm PTm n :=
   (length (localPolynomial f G m a c r j) ≐ succ (localBound a c r j)) ⋏

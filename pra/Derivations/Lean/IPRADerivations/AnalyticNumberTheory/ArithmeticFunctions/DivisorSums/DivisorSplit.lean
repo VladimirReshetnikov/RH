@@ -33,11 +33,11 @@ alias mul_cancel := LeanProofs.IPRA.Common.mul_cancel_eq
 
 /-- A divisor of a positive number is positive. -/
 theorem pos_of_dvd {a m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] dvd a m) :
-    Γ ⊢[PRAAx] a ≐ succ (pred a) := by
-  refine .orE (zero_or_succ a) ?_ Prf.hyp0
-  have z : ((a ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero :=
-    (rem_by_zero m).eqSymm.eqTrans ((congrAp2 remF (.eqRefl _) Prf.hyp0).eqSymm.eqTrans h.wk)
-  exact succ_ne_zero' _ (hm.wk.eqSymm.eqTrans z)
+    Γ ⊢[PRAAx] a ≐ succ (pred a) :=
+  .orE (zero_or_succ a)
+    (succ_ne_zero' _ (hm.wk.eqSymm.eqTrans ((rem_by_zero m).eqSymm.eqTrans
+      ((congrAp2 remF (.eqRefl _) Prf.hyp0).eqSymm.eqTrans h.wk))))
+    Prf.hyp0
 
 /-! ## Existence and uniqueness of the factorization -/
 
@@ -45,64 +45,50 @@ theorem pos_of_dvd {a m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : �
 theorem split_exists {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
     (h : Γ ⊢[PRAAx] dvd d (m * N)) :
     (Γ ⊢[PRAAx] dvd (gcd d m) m) ∧ (Γ ⊢[PRAAx] dvd (quo d (gcd d m)) N) ∧
-      (Γ ⊢[PRAAx] d ≐ gcd d m * quo d (gcd d m)) := by
-  have hu := gcd_pos (B := m) hd
-  have hud := gcd_dvd' (b := m) hd
-  have eD := eq_of_dvd' hu (Prf.andE₁ hud)
-  have eM := eq_of_dvd' hu (Prf.andE₂ hud)
-  have cq := coprime_quotients (c := m) hd
-  have hk := eq_of_dvd' hd h
-  have he := pos_of_eq_mul hd eD
-  have c1 : Γ ⊢[PRAAx] gcd d m * (quo m (gcd d m) * N) ≐ gcd d m * (quo d (gcd d m) * quo (m * N) d) :=
-    ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul eM.eqSymm (.eqRefl _))).eqTrans
-      (hk.eqTrans ((congrMul eD (.eqRefl _)).eqTrans (mul_assoc _ _ _)))
-  have c2 := mul_cancel hu c1
-  have hdv : Γ ⊢[PRAAx] dvd (quo d (gcd d m)) (quo m (gcd d m) * N) := dvd_of_eq' he c2
-  exact ⟨Prf.andE₂ hud, gauss he cq hdv, eD⟩
+      (Γ ⊢[PRAAx] d ≐ gcd d m * quo d (gcd d m)) :=
+  let hu := gcd_pos (B := m) hd
+  let hud := gcd_dvd' (b := m) hd
+  let eD := eq_of_dvd' hu hud.andE₁
+  let he := pos_of_eq_mul hd eD
+  ⟨hud.andE₂, gauss he (coprime_quotients (c := m) hd)
+    (dvd_of_eq' he (mul_cancel hu (((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (eq_of_dvd' hu hud.andE₂).eqSymm (.eqRefl _))).eqTrans
+      ((eq_of_dvd' hd h).eqTrans ((congrMul eD (.eqRefl _)).eqTrans (mul_assoc _ _ _)))))), eD⟩
 
 private theorem left_factor_dvd {a b a' b' m N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (pa : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (ha : Γ ⊢[PRAAx] dvd a m) (hb' : Γ ⊢[PRAAx] dvd b' N) (h : Γ ⊢[PRAAx] a * b ≐ a' * b') :
-    Γ ⊢[PRAAx] dvd a a' := by
-  have cop := coprime_dvd_left pa ha hc
-  have cross := gcd_comm_one pa (coprime_dvd_left (pos_of_dvd hN hb') hb' (gcd_comm_one hN cop))
-  exact gauss pa cross (dvd_of_eq' pa ((mul_comm _ _).eqTrans h.eqSymm))
+    Γ ⊢[PRAAx] dvd a a' :=
+  gauss pa (gcd_comm_one pa (coprime_dvd_left (pos_of_dvd hN hb') hb' (gcd_comm_one hN (coprime_dvd_left pa ha hc))))
+    (dvd_of_eq' pa ((mul_comm _ _).eqTrans h.eqSymm))
 
 /-- `a b = a' b'` with `a, a' ∣ m`, `b, b' ∣ N` and `gcd(m, N) = 1` forces `a = a'`, `b = b'`. -/
 theorem split_unique {a b a' b' m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N)
     (ha' : Γ ⊢[PRAAx] dvd a' m) (hb' : Γ ⊢[PRAAx] dvd b' N) (h : Γ ⊢[PRAAx] a * b ≐ a' * b') :
-    (Γ ⊢[PRAAx] a ≐ a') ∧ (Γ ⊢[PRAAx] b ≐ b') := by
-  have pa := pos_of_dvd hm ha
-  have pa' := pos_of_dvd hm ha'
-  have aa := left_factor_dvd hN hc pa ha hb' h
-  have aa' := left_factor_dvd hN hc pa' ha' hb h.eqSymm
-  have e : Γ ⊢[PRAAx] a ≐ a' := le_antisymm (dvd_le' pa aa pa') (dvd_le' pa' aa' pa)
-  exact ⟨e, mul_cancel pa (h.eqTrans (congrMul e.eqSymm (.eqRefl _)))⟩
+    (Γ ⊢[PRAAx] a ≐ a') ∧ (Γ ⊢[PRAAx] b ≐ b') :=
+  let pa := pos_of_dvd hm ha
+  let pa' := pos_of_dvd hm ha'
+  let e := le_antisymm (dvd_le' pa (left_factor_dvd hN hc pa ha hb' h) pa')
+    (dvd_le' pa' (left_factor_dvd hN hc pa' ha' hb h.eqSymm) pa)
+  ⟨e, mul_cancel pa (h.eqTrans (congrMul e.eqSymm (.eqRefl _)))⟩
 
 /-! ## The pointwise count -/
 
 /-- Three indicators: either their product vanishes or all three are `1`. -/
 theorem tri {x y z : PTm n} (hx : Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ one)) (hy : Γ ⊢[PRAAx] (y ≐ zero) ⋎ (y ≐ one))
     (hz : Γ ⊢[PRAAx] (z ≐ zero) ⋎ (z ≐ one)) :
-    Γ ⊢[PRAAx] (x * y * z ≐ zero) ⋎ ((x ≐ one) ⋏ ((y ≐ one) ⋏ (z ≐ one))) := by
-  refine .orE hx ?_ ?_
-  · exact .orI₁ (mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0))
-  refine .orE hy.wk ?_ ?_
-  · exact .orI₁ (mul_eq_zero_of_left (mul_eq_zero_of_right Prf.hyp0))
-  refine .orE hz.wk.wk ?_ ?_
-  · exact .orI₁ (mul_eq_zero_of_right Prf.hyp0)
-  exact .orI₂ (.andI Prf.hyp1.wk (.andI Prf.hyp1 Prf.hyp0))
+    Γ ⊢[PRAAx] (x * y * z ≐ zero) ⋎ ((x ≐ one) ⋏ ((y ≐ one) ⋏ (z ≐ one))) :=
+  .orE hx (.orI₁ (mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0)))
+    (.orE hy.wk (.orI₁ (mul_eq_zero_of_left (mul_eq_zero_of_right Prf.hyp0)))
+      (.orE hz.wk.wk (.orI₁ (mul_eq_zero_of_right Prf.hyp0)) (.orI₂ (.andI Prf.hyp1.wk (.andI Prf.hyp1 Prf.hyp0)))))
 
 /-- All three tests pass for `(a, b)`: `d ∣ mN`. -/
 theorem pass_dvd {d m N a b : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N)
-    (hab : Γ ⊢[PRAAx] a * b ≐ d) : Γ ⊢[PRAAx] dvd d (m * N) := by
-  have em := eq_of_dvd' (pos_of_dvd hm ha) ha
-  have eN := eq_of_dvd' (pos_of_dvd hN hb) hb
-  refine dvd_of_eq' hd (w := quo m a * quo N b)
-    ((congrMul em eN).eqTrans (.eqTrans ?_ (congrMul hab (.eqRefl _))))
-  ipra_ring
+    (hab : Γ ⊢[PRAAx] a * b ≐ d) : Γ ⊢[PRAAx] dvd d (m * N) :=
+  dvd_of_eq' hd (w := quo m a * quo N b)
+    ((congrMul (eq_of_dvd' (pos_of_dvd hm ha) ha) (eq_of_dvd' (pos_of_dvd hN hb) hb)).eqTrans
+      (Prf.eqTrans (by ipra_ring) (congrMul hab (.eqRefl _))))
 
 private abbrev all_one (a b c : PTm n) : Fm PTm n :=
   (a ≐ one) ⋏ ((b ≐ one) ⋏ (c ≐ one))
@@ -117,11 +103,11 @@ private theorem tri_congr {a b c x y z : PTm n}
     (rhs : Γ ⊢[PRAAx] (x * y * z ≐ zero) ⋎ all_one x y z)
     (forward : Γ ⊢[PRAAx] all_one a b c ⟶ all_one x y z)
     (backward : Γ ⊢[PRAAx] all_one x y z ⟶ all_one a b c) :
-    Γ ⊢[PRAAx] a * b * c ≐ x * y * z := by
-  refine .orE lhs ?_ ?_
-  · refine .orE rhs.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm) ?_
-    exact succ_ne_zero' _ ((product_one (.impE backward.wk.wk Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
-  · exact (product_one Prf.hyp0).eqTrans (product_one (.impE forward.wk Prf.hyp0)).eqSymm
+    Γ ⊢[PRAAx] a * b * c ≐ x * y * z :=
+  .orE lhs
+    (.orE rhs.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm)
+      (succ_ne_zero' _ ((product_one (.impE backward.wk.wk Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)))
+    ((product_one Prf.hyp0).eqTrans (product_one (.impE forward.wk Prf.hyp0)).eqSymm)
 
 /-- `[a ∣ m][b ∣ N][ab = d] = [d ∣ mN][a = gcd(d,m)][b = d/gcd(d,m)]` for `d, m, N ≥ 1`, `gcd(m, N) = 1`. -/
 theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
@@ -132,9 +118,7 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
   let rhs := all_one (eqb (rem (m * N) d) zero) (eqb a (gcd d m)) (eqb b (quo d (gcd d m)))
   have forward : Γ ⊢[PRAAx] lhs ⟶ rhs := by
     ipra_enter [h]
-    have ha := eq_of_eqb h.andE₁
-    have hb := eq_of_eqb h.andE₂.andE₁
-    have hab := eq_of_eqb h.andE₂.andE₂
+    have ha := eq_of_eqb h.andE₁; have hb := eq_of_eqb h.andE₂.andE₁; have hab := eq_of_eqb h.andE₂.andE₂
     have divisor := pass_dvd hd.wk hm.wk hN.wk ha hb hab
     obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk divisor
     obtain ⟨ea, eb⟩ := split_unique hm.wk hN.wk hc.wk ha hb ha₀ hb₀ (hab.eqTrans split)
@@ -142,8 +126,7 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
   have backward : Γ ⊢[PRAAx] rhs ⟶ lhs := by
     ipra_enter [h]
     obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk (eq_of_eqb h.andE₁)
-    have ea := eq_of_eqb h.andE₂.andE₁
-    have eb := eq_of_eqb h.andE₂.andE₂
+    have ea := eq_of_eqb h.andE₂.andE₁; have eb := eq_of_eqb h.andE₂.andE₂
     exact .andI (eqb_of_eq (dvd_congr_left ea.eqSymm ha₀)) (.andI
       (eqb_of_eq (dvd_congr_left eb.eqSymm hb₀)) (eqb_of_eq ((congrMul ea eb).eqTrans split.eqSymm)))
   exact (tri_congr (tri (eqb_cases _ _) (eqb_cases _ _) (eqb_cases _ _))

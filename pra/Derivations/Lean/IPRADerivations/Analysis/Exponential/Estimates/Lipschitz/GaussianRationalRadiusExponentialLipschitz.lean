@@ -28,17 +28,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def derivativeLaw (R j : PTm n) : Fm PTm n := le (succ j*pw R j) (pw (succ R) (succ j))
 ipra_subst derivativeLaw
 theorem derivative_zero (R : PTm n) : Γ ⊢[PRAAx] derivativeLaw R zero := by
-  have p := natEq (pw_zero (Γ := Γ) R)
-  have q := natEq (pw_one (Γ := Γ) (succ R))
-  refine le_of_eq_add (d := R) ?_
-  apply deriveNat; ipra_simps; rw [p,q]; ring
+  have p := natEq (pw_zero (Γ := Γ) R); have q := natEq (pw_one (Γ := Γ) (succ R))
+  exact le_of_eq_add (d := R) (by apply deriveNat; ipra_simps; rw [p,q]; ring)
 
 theorem derivative_step (R j : PTm n) (ih : Γ ⊢[PRAAx] derivativeLaw R j) : Γ ⊢[PRAAx] derivativeLaw R (succ j) := by
-  have combined := add_le_add₂ (le_mul_mono ih (le_refl R)) (pw_le_pw (succ j) (le_succ_self R))
-  have p := natEq (pw_succ (Γ := Γ) R j)
-  have q := natEq (pw_succ (Γ := Γ) (succ R) (succ j))
+  have p := natEq (pw_succ (Γ := Γ) R j); have q := natEq (pw_succ (Γ := Γ) (succ R) (succ j))
   exact le_congr (by apply deriveNat; ipra_simps; rw [p]; ring)
-    (by apply deriveNat; ipra_simps; rw [q]; ring) combined
+    (by apply deriveNat; ipra_simps; rw [q]; ring)
+    (add_le_add₂ (le_mul_mono ih (le_refl R)) (pw_le_pw (succ j) (le_succ_self R)))
 
 theorem derivative_power_bound (R j : PTm n) : Γ ⊢[PRAAx] derivativeLaw R j := by
   have all : Γ ⊢[PRAAx] .all (derivativeLaw (Syn.shift R) (var 0)) := by
@@ -58,24 +55,23 @@ theorem factor_positive (R K : PTm n) : Γ ⊢[PRAAx] le one (factor R K) :=
 theorem term_bound (u v R A B k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hu : Γ ⊢[PRAAx] bounded u R one) (hv : Γ ⊢[PRAAx] bounded v R one)
     (hd : Γ ⊢[PRAAx] distanceBounded u v A B) : Γ ⊢[PRAAx]
-    bounded (termDifference u v (succ k)) ((succ R)*factor R k*A) B := by
-  have inv : Γ ⊢[PRAAx] bounded (inverseFactorial (succ k)) one (Products.fact (succ k)) :=
-    GaussianCoefficientNormEntries.l1_to_euclidean _ _ _ (factorial_positive _)
-      (RationalArgmin.rationalLE_congr (GaussianFiniteExponentialWeightedNorm.inverse_factorial_norm _).eqSymm
-        (.eqRefl _) (RationalArgmin.reflexive _))
-  have invUnit : Γ ⊢[PRAAx] bounded (inverseFactorial (succ k)) one one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (factorial_positive _) (le_refl _)
-      (le_congr (by ipra_ring) (by ipra_ring) (factorial_positive _)) inv
-  have pwr := GaussianRationalPowerDifference.power_distance_bound u v R A B (succ k) hB hu hv hd
-  have old := bound_congr (GaussianPolynomialCoefficientDifferences.scalar_scaled_difference _ _ _).eqSymm
-    (one_mul _) (.eqRefl _) (GaussianRationalReciprocal.bounded_product_one_left hB invUnit pwr)
-  have budget : Γ ⊢[PRAAx] le (GaussianRationalPowerDifference.budget R A (succ k)) ((succ R)*factor R k*A) := by
-    have native := le_trans (derivative_power_bound (Γ := Γ) R k)
-      (le_congr (pw_succ (succ R) k).eqSymm (.eqRefl _)
-        (le_mul_mono (pw_le_pw k (le_of_eq_add (d := one) (by ipra_ring) : Γ ⊢[PRAAx] le (succ R) (R+two))) (le_refl (succ R))))
-    exact le_congr (GaussianRationalPowerDifference.budget_succ R A k).eqSymm
-      (by unfold factor; ipra_ring) (le_mul_mono native (le_refl A))
-  exact GaussianCoefficientNameBounds.bounded_radius_mono_same hB budget old
+    bounded (termDifference u v (succ k)) ((succ R)*factor R k*A) B :=
+  GaussianCoefficientNameBounds.bounded_radius_mono_same hB
+    (show Γ ⊢[PRAAx] le (GaussianRationalPowerDifference.budget R A (succ k)) ((succ R)*factor R k*A) from
+      le_congr (GaussianRationalPowerDifference.budget_succ R A k).eqSymm (by unfold factor; ipra_ring)
+        (le_mul_mono (le_trans (derivative_power_bound (Γ := Γ) R k)
+          (le_congr (pw_succ (succ R) k).eqSymm (.eqRefl _)
+            (le_mul_mono (pw_le_pw k (le_of_eq_add (d := one) (by ipra_ring) : Γ ⊢[PRAAx] le (succ R) (R+two)))
+              (le_refl (succ R))))) (le_refl A)))
+    (bound_congr (GaussianPolynomialCoefficientDifferences.scalar_scaled_difference _ _ _).eqSymm
+      (one_mul _) (.eqRefl _)
+      (GaussianRationalReciprocal.bounded_product_one_left hB
+        (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (factorial_positive _) (le_refl _)
+          (le_congr (by ipra_ring) (by ipra_ring) (factorial_positive _))
+          (GaussianCoefficientNormEntries.l1_to_euclidean _ _ _ (factorial_positive _)
+            (RationalArgmin.rationalLE_congr (GaussianFiniteExponentialWeightedNorm.inverse_factorial_norm _).eqSymm
+              (.eqRefl _) (RationalArgmin.reflexive _))))
+        (GaussianRationalPowerDifference.power_distance_bound u v R A B (succ k) hB hu hv hd)))
 
 def boundLaw (u v R A B K : PTm n) : Fm PTm n := bounded (difference u v K) (factor R K*A) B
 ipra_subst boundLaw
@@ -110,11 +106,11 @@ def clockLaw (R K : PTm n) : Fm PTm n := le (factor R K) (pw two ((R+two)*K))
 ipra_subst clockLaw
 theorem clock_zero (R : PTm n) : Γ ⊢[PRAAx] clockLaw R zero :=
   le_congr (factor_zero R).eqSymm ((congrAp2 powF (mul_zero _) (.eqRefl two)).eqTrans (pw_zero two)).eqSymm (le_refl _)
-theorem clock_step (R K : PTm n) (ih : Γ ⊢[PRAAx] clockLaw R K) : Γ ⊢[PRAAx] clockLaw R (succ K) := by
-  have base : Γ ⊢[PRAAx] le (R+two) (pw two (R+two)) := le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _)
-  exact le_congr (factor_succ R K).eqSymm
+theorem clock_step (R K : PTm n) (ih : Γ ⊢[PRAAx] clockLaw R K) : Γ ⊢[PRAAx] clockLaw R (succ K) :=
+  le_congr (factor_succ R K).eqSymm
     ((congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] (R+two)*succ K ≐ (R+two)*K+(R+two)) (.eqRefl two)).eqTrans
-      (pw_add two ((R+two)*K) (R+two))).eqSymm (le_mul_mono ih base)
+      (pw_add two ((R+two)*K) (R+two))).eqSymm
+    (le_mul_mono ih (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _)))
 theorem factor_binary_bound (R K : PTm n) : Γ ⊢[PRAAx] clockLaw R K := by
   have all : Γ ⊢[PRAAx] .all (clockLaw (Syn.shift R) (var 0)) := by
     ipra_qfind (le_QF _ _) [subst_clockLaw]

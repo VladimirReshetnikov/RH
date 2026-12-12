@@ -37,41 +37,30 @@ alias mul_one0 := Common.mul_one_right
 /-- Every prime power in C(2x,x) is at most 2x for 2x positive. -/
 theorem prime_power_bound {p x : PTm k}
     (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] two * x ≐ succ (pred (two * x))) :
-    Γ ⊢[PRAAx] le (pw p (val p (cb x))) (two * x) := by
-  have bound : Γ ⊢[PRAAx] le (pw p (val p (lcmu (two * x)))) (two * x) :=
-    le_congr (FactorVector.f_one (isP_of_prime hp)) (.eqRefl _) (PrimorialLower.factor_le hx p)
-  exact le_trans (PowerCleared.pw_le_exp (ValuationMul.p_pos (Mobius.prime_two hp))
-    (BinomialLcm.binom_val_le hp x)) bound
+    Γ ⊢[PRAAx] le (pw p (val p (cb x))) (two * x) :=
+  le_trans (PowerCleared.pw_le_exp (ValuationMul.p_pos (Mobius.prime_two hp)) (BinomialLcm.binom_val_le hp x))
+    (le_congr (FactorVector.f_one (isP_of_prime hp)) (.eqRefl _) (PrimorialLower.factor_le hx p))
 
 /-- If p² > 2x then p occurs at most once. -/
 theorem exponent_le_one {p x : PTm k}
     (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] two * x ≐ succ (pred (two * x)))
     (hsq : Γ ⊢[PRAAx] lt (two * x) (p * p)) :
-    Γ ⊢[PRAAx] le (val p (cb x)) one := by
-  have bound := prime_power_bound hp hx
-  have pp := ValuationMul.p_pos (Mobius.prime_two hp)
-  refine .orE (lt_or_le one (val p (cb x))) ?_ Prf.hyp0
-  let D : List (Fm PTm k) := lt one (val p (cb x)) :: Γ
-  have h2 : D ⊢[PRAAx] le two (val p (cb x)) := Prf.hyp0
-  have pow2 : D ⊢[PRAAx] le (pw p two) (two * x) :=
-    le_trans (PowerCleared.pw_le_exp pp.wk h2) bound.wk
-  have sq : D ⊢[PRAAx] le (p * p) (two * x) :=
-    le_congr (Common.pw_two p) (.eqRefl _) pow2
-  exact not_succ_le_self (two * x) _ (le_trans hsq.wk sq)
+    Γ ⊢[PRAAx] le (val p (cb x)) one :=
+  .orE (lt_or_le one (val p (cb x)))
+    (not_succ_le_self (two * x) _ (le_trans hsq.wk (le_congr (Common.pw_two p) (.eqRefl _)
+      (le_trans (PowerCleared.pw_le_exp (ValuationMul.p_pos (Mobius.prime_two hp)).wk Prf.hyp0)
+        (prime_power_bound hp hx).wk))))
+    Prf.hyp0
 
 /-- A prime beyond the row index has zero valuation. -/
 theorem exponent_zero_above {p x : PTm k}
     (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] two * x ≐ succ (pred (two * x)))
     (hlt : Γ ⊢[PRAAx] lt (two * x) p) :
-    Γ ⊢[PRAAx] val p (cb x) ≐ zero := by
-  have bound := prime_power_bound hp hx
-  have pp := ValuationMul.p_pos (Mobius.prime_two hp)
-  refine .orE (zero_or_succ (val p (cb x))) Prf.hyp0 ?_
-  let D : List (Fm PTm k) := (val p (cb x) ≐ succ (pred (val p (cb x)))) :: Γ
-  have h1 : D ⊢[PRAAx] le one (val p (cb x)) := FactorVector.one_le_pos Prf.hyp0
-  have leRow : D ⊢[PRAAx] le p (two * x) :=
-    le_congr (pw_one p) (.eqRefl _) (le_trans (PowerCleared.pw_le_exp pp.wk h1) bound.wk)
-  exact not_succ_le_self (two * x) _ (le_trans hlt.wk leRow)
+    Γ ⊢[PRAAx] val p (cb x) ≐ zero :=
+  .orE (zero_or_succ (val p (cb x))) Prf.hyp0
+    (not_succ_le_self (two * x) _ (le_trans hlt.wk (le_congr (pw_one p) (.eqRefl _)
+      (le_trans (PowerCleared.pw_le_exp (ValuationMul.p_pos (Mobius.prime_two hp)).wk
+        (FactorVector.one_le_pos Prf.hyp0)) (prime_power_bound hp hx).wk))))
 
 /-! ## One search term for the strict interval
 
@@ -95,40 +84,33 @@ abbrev spec (x : PTm k) : Fm PTm k :=
 
 /-- Unpack a nonzero test into the lower bound and object-level primality. -/
 theorem decode {i x : PTm k} (h : Γ ⊢[PRAAx] neg (monus i x * isP i ≐ zero)) :
-    Γ ⊢[PRAAx] lt x i ⋏ prime i := by
-  have factors := Order.factors_ne_zero h
-  refine .andI (.orE (lt_or_le x i) Prf.hyp0 ?_) (prime_of_isP ?_)
-  · exact .botE _ (.impE factors.andE₁.wk Prf.hyp0)
-  · exact .orE (isP_01 i) (.botE _ (.impE factors.andE₂.wk Prf.hyp0)) Prf.hyp0
+    Γ ⊢[PRAAx] lt x i ⋏ prime i :=
+  let factors := Order.factors_ne_zero h
+  .andI (.orE (lt_or_le x i) Prf.hyp0 (.botE _ (.impE factors.andE₁.wk Prf.hyp0)))
+    (prime_of_isP (.orE (isP_01 i) (.botE _ (.impE factors.andE₂.wk Prf.hyp0)) Prf.hyp0))
 
 theorem select_of_found {x : PTm k} (h : Γ ⊢[PRAAx] found x ≐ one) :
     Γ ⊢[PRAAx] spec x := by
   have scan := ex_elim body h
-  have pass := Prf.andE₂ scan
-  rw [inst_body] at pass
-  have d := decode pass
-  exact .andI (Prf.andE₁ d) (.andI (Prf.andE₂ d) (Prf.andE₁ scan))
+  have d := decode (by simpa only [inst_body] using scan.andE₂)
+  exact .andI d.andE₁ (.andI d.andE₂ scan.andE₁)
 
 /-- A failed scan makes every test in the range zero. -/
 theorem zero_of_failed {x i : PTm k} (h : Γ ⊢[PRAAx] found x ≐ zero)
     (hi : Γ ⊢[PRAAx] lt i (limit x)) : Γ ⊢[PRAAx] monus i x * isP i ≐ zero := by
-  have t := ex_none body h hi
-  rwa [inst_body] at t
+  simpa only [inst_body] using ex_none body h hi
 
 /-- In the failed branch, a prime in the strict interval is contradictory. -/
 theorem exclude_interval_prime {x i : PTm k} (h : Γ ⊢[PRAAx] found x ≐ zero)
     (lo : Γ ⊢[PRAAx] lt x i) (hi : Γ ⊢[PRAAx] lt i (limit x))
-    (hp : Γ ⊢[PRAAx] prime i) : Γ ⊢[PRAAx] Fm.bot := by
-  have z := zero_of_failed h hi
-  have b : Γ ⊢[PRAAx] le i x :=
-    ((congrMul (.eqRefl (monus i x)) (isP_of_prime hp)).eqTrans (mul_one0 _)).eqSymm.eqTrans z
-  exact not_succ_le_self x _ (le_trans lo b)
+    (hp : Γ ⊢[PRAAx] prime i) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self x _ (le_trans lo
+    (((congrMul (.eqRefl (monus i x)) (isP_of_prime hp)).eqTrans (mul_one0 _)).eqSymm.eqTrans
+      (zero_of_failed h hi)))
 
 /-- Every index before the selected index fails the same nonzero test. -/
 theorem before_witness {x i : PTm k} (hi : Γ ⊢[PRAAx] lt i (witness x)) :
-    Γ ⊢[PRAAx] monus i x * isP i ≐ zero := by
-  have t := ex_least body hi
-  rwa [inst_body] at t
+    Γ ⊢[PRAAx] monus i x * isP i ≐ zero := by simpa only [inst_body] using ex_least body hi
 
 abbrev goalBody : Fm PTm 1 := le (two + two) (var 0) ⟶ spec (var 0)
 abbrev sentence : Fm PTm 0 := univ 1 goalBody
@@ -141,10 +123,8 @@ abbrev failureObligation : Prop :=
 
 /-- Finish the full object theorem when the arithmetic contradiction is supplied. -/
 theorem bertrand_of_failure_refuted (h : failureObligation) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] sentence := by
-  refine closeUniv 1 (.impI ?_)
-  refine .orE (ex_cases body (limit (var 0)) (var 0)) ?_ (select_of_found Prf.hyp0)
-  exact .botE _ h
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] sentence :=
+  closeUniv 1 (.impI (.orE (ex_cases body (limit (var 0)) (var 0)) (.botE _ h) (select_of_found Prf.hyp0)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BertrandSearch
 
