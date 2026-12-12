@@ -2943,6 +2943,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitSlots
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitRestriction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitOrbit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitStep
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitWordMotion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitSweep
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitMotion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDisagreement
