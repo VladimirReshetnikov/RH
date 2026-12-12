@@ -15,7 +15,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le' dvd_self')
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open RationalArgmin (rationalLE)
 open RationalIntegerNormalization (normalize)
@@ -36,12 +35,11 @@ the same clock for the entire divisor family. -/
 def resolution (Q K B P : PTm n) : PTm n :=
   ChangedLevelUniformStoredMargin.resolution Q Q K B P
 
-theorem resolution_positive (Q K B P : PTm n) : Γ ⊢[PRAAx] le one (resolution Q K B P) :=
-  le_trans (unit_positive (ChangedLevelUniformStoredMargin.stage Q Q K B P)) (le_add_right _ _)
+theorem resolution_positive (Q K B P : PTm n) : Γ ⊢[PRAAx] le one (resolution Q K B P) := by
+  ipra_pos using [resolution, ChangedLevelUniformStoredMargin.resolution]
 
 private theorem anchor_mono {J K : PTm n} (h : Γ ⊢[PRAAx] le J K) :
-    Γ ⊢[PRAAx] le (anchor J) (anchor K) :=
-  mul_le_mul_left _ (pw_le_pw two (add_le_add_right (num 12) h))
+    Γ ⊢[PRAAx] le (anchor J) (anchor K) := by ipra_pow_le with [h] using [anchor]
 
 private theorem cap_mono {q Q J K : PTm n} (hq : Γ ⊢[PRAAx] le q Q) (hJ : Γ ⊢[PRAAx] le J K) :
     Γ ⊢[PRAAx] le (cap q J) (cap Q K) := by
@@ -62,18 +60,16 @@ theorem cost_le (q Q J K : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q)
     (hd : Γ ⊢[PRAAx] dvd q Q) (hJK : Γ ⊢[PRAAx] le J K) :
     Γ ⊢[PRAAx] le (cost q Q J) (cost Q Q K) := by
-  have hqp := Common.pos_of_one_le hq; have hQp := Common.pos_of_one_le hQ
-  have hcap := cap_mono (dvd_le' hqp hd hQp) hJK
-  exact add_le_add₂
-    (add_le_add₂ (add_le_add_left (num 3) (mul_le_mul_left (num 3)
-      (le_congr (.eqRefl _) (radius_eq q Q hqp hQp hd) (le_refl _)))) (mul_le_mul_left two hcap))
-    (mul_le_mul_right (ChangedLevelStoredEulerCorrection.cost Q) hcap)
+  have hqp := Common.pos_of_one_le hq
+  have hQp := Common.pos_of_one_le hQ
+  ipra_le! with [radius_eq q Q hqp hQp hd, cap_mono (dvd_le' hqp hd hQp) hJK]
+    using [cost, ChangedLevelScheduledQuotientError.uniformCost, ChangedLevelScheduledPrimeError.storedCostWithCap]
 
 private theorem binary_length_le {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
-    Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) := by
-  refine .orE (lt_or_le (binaryLength y) (binaryLength x)) ?_ Prf.hyp0
-  exact .botE _ (.impE (binary_length_minimal x (binaryLength y) Prf.hyp0)
-    (le_trans h.wk (binary_length_correct y).andE₁))
+    Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) :=
+  (lt_or_le (binaryLength y) (binaryLength x)).orE
+    (.botE _ (.impE (binary_length_minimal x (binaryLength y) Prf.hyp0)
+      (le_trans h.wk (binary_length_correct y).andE₁))) Prf.hyp0
 
 /-- Sampling the common resolution pays the Taylor stage for each
 divisor and each smaller center. -/
@@ -103,17 +99,16 @@ theorem stored_threshold_at (q Q ordinal J K S H i j A B P T D : PTm n)
       (centeredVertex K S H i j) A B P T) :
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D))
       (entry (samples q J (samplingPrecisionT D) (centeredVertex J S H i j)) (succ ordinal)) := by
-  let k := samplingPrecisionT D; let U := numerator Q A T; let V := denominator Q B P*(Q*Q)
-  have hp := hprod.andE₁
-  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos [hp.andE₂.andE₁, hp.andE₂.andE₂.andE₁] using [V, denominator]
-  have hVD : Γ ⊢[PRAAx] le V D := le_trans (le_add_left V _) hD
-  have hpos : Γ ⊢[PRAAx] le one D := le_trans hV hVD
-  have hDU : Γ ⊢[PRAAx] le one (D*U) := by ipra_pos [hp.andE₁, hp.andE₂.andE₂.andE₂] using [U, numerator]
+  let V := denominator Q B P*(Q*Q)
+  ipra_rcases hprod.andE₁ as ⟨hA, hB, hP, hT⟩ with [hq, hQ, hd, ho, hJK, hs, hD, hprod]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos using [V, denominator]
+  have hpos : Γ ⊢[PRAAx] le one D := le_trans (resolution_positive Q K B P) hD
+  have hDU : Γ ⊢[PRAAx] le one (D*numerator Q A T) := by ipra_pos using [numerator]
   have paid := le_trans (stage_paid q Q J K B P hq hQ hd hJK) (sampling_precision_le hD)
-  exact threshold_of_margin _ U V D hV hpos
-    (ChangedLevelUniformStoredMargin.stored_margin q Q ordinal J K k k S H i j A B P T
+  exact threshold_of_margin _ _ V D hV hpos
+    (ChangedLevelUniformStoredMargin.stored_margin q Q ordinal J K _ _ S H i j A B P T
       hq hQ hd ho hs paid paid hprod)
-    (le_trans hVD (le_congr (Common.mul_one_right D) (mul_assoc D D U).eqSymm (mul_le_mul_left D hDU)))
+    (by ipra_le! with [hD, mul_le_mul_left D hDU] using [V, resolution, ChangedLevelUniformStoredMargin.resolution])
 
 /-- The actual stored divisor row clears the threshold at the common resolution. -/
 theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)

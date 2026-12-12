@@ -33,48 +33,20 @@ theorem moment_gap_scaled (a b C U c E D Bf Bg J m Fp Fn Gp Gn M : PTm n)
   let A₁₅ := pw a (num 15)
   let Ab := pw a b
   let T := Bf+Bg+two*C*J
-  have pow12 : Γ ⊢[PRAAx] le one A₁₂ :=
-    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le (num 12)))
-  have pow15 : Γ ⊢[PRAAx] le one A₁₅ :=
-    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le (num 15)))
-  have U12 : Γ ⊢[PRAAx] le U (U*A₁₂) :=
-    le_congr (Common.mul_one_right U) (.eqRefl _) (mul_le_mul_left U pow12)
+  have pow12 : Γ ⊢[PRAAx] le one A₁₂ := by ipra_pos
+  have pow15 : Γ ⊢[PRAAx] le one A₁₅ := by ipra_pos
   have exp15 : Γ ⊢[PRAAx] A₁₂*A₃ ≐ A₁₅ :=
     (pw_add a (num 12) (num 3)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a))
-  have ratio : Γ ⊢[PRAAx] le (U+c) (two*(U*A₁₂)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ U12 hc)
-  have tails : Γ ⊢[PRAAx] le (C*(U+c)*A₃*J) (U*A₁₅*(two*C*J)) :=
-    le_congr (by ipra_ring) (by ipra_lc 𝔞 U * 𝔞 (two*C*J) * natEq exp15)
-      (mul_le_mul_left (C*A₃*J) ratio)
-  have powers : Γ ⊢[PRAAx] le (num 12) (num 15) := by
-    exact le_of_eq_add (d := num 3) (by ipra_ring)
-  have U15 : Γ ⊢[PRAAx] le U (U*A₁₅) :=
-    le_congr (Common.mul_one_right U) (.eqRefl _) (mul_le_mul_left U pow15)
-  have c15 : Γ ⊢[PRAAx] le c (U*A₁₅) :=
-    le_trans hc (mul_le_mul_left U (pw_le_pw_exp ha powers))
-  have signed : Γ ⊢[PRAAx] le (U*Fp+c*Gn) ((U*Fn+c*Gp)+(U*Bf+c*Bg)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (mul_le_mul_left U hf) (mul_le_mul_left c hg))
-  have excess : Γ ⊢[PRAAx] le ((U*Bf+c*Bg)+(C*(U+c)*A₃*J)) (U*A₁₅*T) := by
-    exact le_congr (.eqRefl _) (by unfold T; ipra_ring)
-      (add_le_add₂ (add_le_add₂ (mul_le_mul_right Bf U15) (mul_le_mul_right Bg c15)) tails)
-  have coefficient : Γ ⊢[PRAAx] le one (U*A₁₅) := Common.one_le_mul _ _ hUpos pow15
+  have c15 : Γ ⊢[PRAAx] le c (U*A₁₅) := le_trans hc (mul_le_mul_left U (pw_le_pw_exp ha (by ipra_le!)))
   have expFull : Γ ⊢[PRAAx] pw a (order b) ≐ A₁₅*(Ab*a) :=
     (pw_add a (num 15) (succ b)).eqTrans (congrMul (.eqRefl _) (pw_succ a b))
-  have available : Γ ⊢[PRAAx] lt (U*A₁₅*T) (E*M) := by
-    have strict : Γ ⊢[PRAAx] lt (U*A₁₅*T) (U*A₁₅*(D*m*a)) :=
-      Order.mul_lt_mul_left coefficient bound
-    have rearrange : Γ ⊢[PRAAx] U*A₁₅*(D*m*a) ≐ (U*D)*(m*(A₁₅*a)) := by ipra_ring
-    have substitute : Γ ⊢[PRAAx] (U*D)*(m*(A₁₅*a)) ≐ (E*Ab)*(m*(A₁₅*a)) :=
-      congrMul hU (.eqRefl _)
-    have group : Γ ⊢[PRAAx] (E*Ab)*(m*(A₁₅*a)) ≐ E*(m*(A₁₅*(Ab*a))) := by ipra_ring
-    have right := rearrange.eqTrans (substitute.eqTrans (group.eqTrans
-      (congrMul (.eqRefl _) (congrMul (.eqRefl _) expFull.eqSymm))))
-    exact lt_of_lt_of_le (lt_congr (.eqRefl _) right strict) (mul_le_mul_left E hM)
+  have rhs : Γ ⊢[PRAAx] U*A₁₅*(D*m*a) ≐ E*(m*pw a (order b)) := by
+    ipra_rw [expFull]
+    ipra_lc 𝔞 (m*(A₁₅*a)) * natEq hU
   have charged : Γ ⊢[PRAAx] le (U*Fp+c*Gn+C*(U+c)*A₃*J) (U*Fn+c*Gp+U*A₁₅*T) := by
-    exact le_trans (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (C*(U+c)*A₃*J) signed))
-      (add_le_add_left (U*Fn+c*Gp) excess)
-  exact lt_of_le_of_lt charged
-    (le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (U*Fn+c*Gp) available))
+    ipra_le! with [hf, hg, hc, c15, pow12, pow15, exp15] using [T]
+  ipra_le! with [charged, Order.mul_lt_mul_left (by ipra_pos : Γ ⊢[PRAAx] le one (U*A₁₅)) bound,
+    rhs, mul_le_mul_left E hM] using [T]
 
 /-- Pay the signed moment and both tails by the central mass. Here `U = E*a^b`
 clears the tolerance denominator. The four moment numerators and central
@@ -89,12 +61,8 @@ theorem moment_gap (a b C U c E Bf Bg J m Fp Fn Gp Gn M : PTm n)
     (bound : Γ ⊢[PRAAx] lt (Bf+Bg+two*C*J) (m*a)) :
     Γ ⊢[PRAAx] lt (U*Fp+c*Gn+C*(U+c)*pw a (num 3)*J)
       (U*Fn+c*Gp+E*M) := by
-  have power : Γ ⊢[PRAAx] le one (pw a b) :=
-    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le b))
-  have hUpos := le_congr (.eqRefl _) hU.eqSymm (Common.one_le_mul _ _ hE power)
-  exact moment_gap_scaled a b C U c E one Bf Bg J m Fp Fn Gp Gn M ha hUpos
-    ((Common.mul_one_right U).eqTrans hU) hc hf hg hM
-    (lt_congr (.eqRefl _) (congrMul (one_mul m).eqSymm (.eqRefl _)) bound)
+  exact moment_gap_scaled a b C U c E one Bf Bg J m Fp Fn Gp Gn M ha (by ipra_pos [hU])
+    ((Common.mul_one_right U).eqTrans hU) hc hf hg hM (by ipra_le! with [bound])
 
 open SignedGammaWindow (kernelWeight tailWeight)
 open SignedGammaWindowSelection (Grid centralBit paidRow targetRow)
@@ -218,14 +186,8 @@ theorem grid_moment_gap (grid : Grid) (N x b Bf Bg m : PTm n)
     (bound : Γ ⊢[PRAAx] lt (Bf+Bg+two*Grid.scalarAt grid.growth x*tailMass grid N x)
       (m*Grid.scalarAt grid.scale x)) :
     Γ ⊢[PRAAx] lt (ap2 (sumF grid.paidColumn) N x) (ap2 (sumF grid.targetColumn) N x) := by
-  let a := Grid.scalarAt grid.scale x
-  let U := Grid.scalarAt grid.multiplier x
-  have power : Γ ⊢[PRAAx] le one (pw a b) :=
-    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le b))
-  have hUpos := le_congr (.eqRefl _) hU.eqSymm (Common.one_le_mul _ _ hE power)
-  exact grid_moment_gap_scaled grid N x b one Bf Bg m ha hUpos hk
-    ((Common.mul_one_right U).eqTrans hU) hc hf hg hM
-    (lt_congr (.eqRefl _) (congrMul (one_mul m).eqSymm (.eqRefl _)) bound)
+  exact grid_moment_gap_scaled grid N x b one Bf Bg m ha (by ipra_pos [hU]) hk
+    ((Common.mul_one_right _).eqTrans hU) hc hf hg hM (by ipra_le! with [bound])
 
 /-- Sum the common weight floor over the `S` consecutive rows from `S`
 through `2*S-1`. This supplies the central mass used in `grid_moment_gap`
@@ -243,8 +205,6 @@ theorem central_mass_of_weight_floor (grid : Grid) (N x W : PTm n)
   let A := pw a k
   let L := A*pw S (k+k)*W
   let b := centralBody grid
-  have weightLower : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift S) ⟶
-      le (Syn.shift W) (inst2 grid.weight (Syn.shift S+var 0) (Syn.shift x))) := floor
   have middle : Γ ⊢[PRAAx] le (S*L) (ap2 (sumF (offB b)) S (pairT S x)) := by
     refine uniform_bound_le_sum _ (.allI (.impI ?_))
     let s := Syn.shift S
@@ -252,10 +212,9 @@ theorem central_mass_of_weight_floor (grid : Grid) (N x W : PTm n)
     let y := Syn.shift x
     let w := inst2 grid.weight u y
     let Δ := lt (var 0) s :: Γ.map Fm.shift
-    have atRow : Δ ⊢[PRAAx] le (Syn.shift W) w := .impE weightLower.allOpen.wk Prf.hyp0
+    have atRow : Δ ⊢[PRAAx] le (Syn.shift W) w := .impE floor.allOpen.wk Prf.hyp0
     have lo : Δ ⊢[PRAAx] le s u := le_add_right _ _
-    have hi : Δ ⊢[PRAAx] le u (two*s) :=
-      le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left s (le_of_lt Prf.hyp0))
+    have hi : Δ ⊢[PRAAx] le u (two*s) := by ipra_le! with [(Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) s)] using [u]
     have atCenter := SignedGammaWindowSelection.centralBit_one lo hi
     have powers : Δ ⊢[PRAAx] le (pw s (Syn.shift k+Syn.shift k))
         (pw u (Syn.shift k)*pw s (Syn.shift k)) :=
@@ -275,10 +234,7 @@ theorem central_mass_of_weight_floor (grid : Grid) (N x W : PTm n)
     have eq := (inst2_offB_pair (Γ := Δ) b (var 0) s y).eqTrans
       (readback.eqTrans ((congrMul atCenter (.eqRefl _)).eqTrans (one_mul _)))
     exact le_congr (by ipra_ring) eq.eqSymm product
-  let H := monus N (S+S)
-  have split := (congrAp2 (sumF b) (eq_add_of_le hN) (.eqRefl x)).eqTrans (sum_split₃ b S S H x)
-  have included : Γ ⊢[PRAAx] le (ap2 (sumF (offB b)) S (pairT S x)) (centralMass grid N x) :=
-    le_congr (.eqRefl _) split.eqSymm (le_trans (le_add_left _ _) (le_add_right _ _))
-  exact le_congr (by unfold L A; ipra_ring) (.eqRefl _) (le_trans middle included)
+  have split := (congrAp2 (sumF b) (eq_add_of_le hN) (.eqRefl x)).eqTrans (sum_split₃ b S S (monus N (S+S)) x)
+  ipra_le! with [middle, split] using [centralMass, L, A, b]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaMomentBudget

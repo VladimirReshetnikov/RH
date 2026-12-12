@@ -35,7 +35,7 @@ private theorem factorial_weight_bound (N M L : PTm n)
   let P : Fm PTm (n+1) :=
     le (Lw wt (fact (var 0)) (pairT (Syn.shift M) (Syn.shift F))) (var 0*Syn.shift C)
   have hC : Γ ⊢[PRAAx] S M F+C ≐ S (M*N) F :=
-    (eq_add_of_le (S_mono F (le_congr (Common.mul_one_right M) (.eqRefl _) (mul_le_mul_left M hN)))).eqSymm
+    (eq_add_of_le (S_mono F (by ipra_le! with [mul_le_mul_left M hN]))).eqSymm
   have cap : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
     refine qfIndUpTo N (le_QF _ _) ?_ ?_
     · simp only [P, subst_le, subst_ap2, PTm.subst_succ, PTm.subst_zero, subst_pairT, PTm.subst_mul, Syn.subst_var,
@@ -85,10 +85,9 @@ def twistedResidue (d q j : PTm n) : PTm n :=
 
 /-- The restriction to one residue class preserves the quadratic twist bound. -/
 theorem twisted_residue_le_two (d q j : PTm n) :
-    Γ ⊢[PRAAx] le (twistedResidue d q j) two :=
-  le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul (Common.eqb_le_one (rem j q) (rem one q))
-    (add_le_add₂ (Common.monus_le_self _ _)
-      (le_trans (le_add_left _ _) (le_congr (qc_quad_split j d).eqSymm (.eqRefl _) (Common.eqb_le_one (gcd j d) one)))))
+    Γ ⊢[PRAAx] le (twistedResidue d q j) two := by
+  ipra_le! with [Common.eqb_le_one (Γ := Γ) (rem j q) (rem one q), Common.monus_le_self (Γ := Γ) one (inst2 quadP j d),
+    qc_quad_split (Γ := Γ) j d, Common.eqb_le_one (Γ := Γ) (gcd j d) one] using [twistedResidue]
 
 /-- Primitive-recursive data shared by the summands for a single integer
 cutoff. Each scalar term reads the same packed input. -/
@@ -138,12 +137,9 @@ theorem smoothed_body_formula (data : SmoothingData) (j x : PTm n) :
 term. Together with the quadratic and progression bits this bounds
 the actual row by twice the original harmonic Mangoldt row. -/
 private theorem smoothed_row_le (d q N M F j : PTm n) :
-    Γ ⊢[PRAAx] le (row d q N M F j) (two*N*inst2 (AB wt) j (pairT N (pairT M F))) :=
-  le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] (two*Lam wt j (pairT M F))*(N*quo (fact N) j) ≐
-      (two*N)*(Lam wt j (pairT M F)*quo (fact N) j)).eqTrans
-      (congrMul (.eqRefl (two*N)) (HarmonicLambda.AB_at wt j N (pairT M F)).eqSymm))
-    (Common.mul_le_mul (mul_le_mul_right (Lam wt j (pairT M F)) (twisted_residue_le_two d q j))
-      (Common.monus_le_self _ _))
+    Γ ⊢[PRAAx] le (row d q N M F j) (two*N*inst2 (AB wt) j (pairT N (pairT M F))) := by
+  ipra_le! with [twisted_residue_le_two (Γ := Γ) d q j, Common.monus_le_self (Γ := Γ) (N*quo (fact N) j) (fact N),
+    HarmonicLambda.AB_at (Γ := Γ) wt j N (pairT M F)] using [row]
 
 /-- The actual finite numerator of the weighted smoothed prime sum
 is bounded by twice the harmonic Mangoldt estimate at the same mesh. -/
@@ -170,9 +166,8 @@ theorem smoothed_numerator_le (data : SmoothingData) (x : PTm n)
         (smoothed_row_le (scalarAt data.twist (Syn.shift x)) (scalarAt data.modulus (Syn.shift x))
           (scalarAt data.cutoff (Syn.shift x)) (scalarAt data.mesh (Syn.shift x))
           (fact (scalarAt data.horizon (Syn.shift x))) (var 0)))))
-  exact le_trans (le_congr (one_mul _) (by ipra_ring) summed)
-    (le_congr (.eqRefl _) (by unfold a; ipra_ring)
-      (mul_le_mul_left a (harmonic_mangoldt_le N M (scalarAt data.horizon x) hN hM hL hCheb)))
+  ipra_le! with [summed, harmonic_mangoldt_le N M (scalarAt data.horizon x) hN hM hL hCheb]
+    using [smoothedNumerator, a, z, N, M, F, Sw]
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 
@@ -214,27 +209,8 @@ theorem remainder_linear_growth (data : SmoothingData) (x cpos cneg C T v : PTm 
     let W := remainderDen data x*((num 8+C)*(T+v))
     Γ ⊢[PRAAx] le (T*P) (T*M+W) ⋏ le (T*M) (T*P+W) := by
   intro P M W
-  let N := scalarAt data.cutoff x; let F := fact (scalarAt data.horizon x)
-  let B := N*fact N; let Q := phi (scalarAt data.modulus x)
-  let D := remainderDen data x; let L := logNum (scalarAt data.mesh x) F N
-  have qp : Γ ⊢[PRAAx] le (T*Q*smoothedNumerator data x) (D*(two*v+num 8*T)) :=
-    le_trans
-      (le_congr (.eqRefl _) (by dsimp only [D,remainderDen,B,Q,N,F,L]; ipra_ring)
-        (mul_le_mul_left (T*Q) (smoothed_numerator_le data x hN hM hL hCheb)))
-      (le_congr (.eqRefl _) (by dsimp only [D,remainderDen,Q,B,N,F]; ipra_ring)
-        (add_le_add_right (D*(num 8*T)) (mul_le_mul_left (two*Q*B) hlog)))
-  have logPaid : Γ ⊢[PRAAx] le (T*B*L) (D*v) :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)) (le_trans (mul_le_mul_left B hlog)
-      (le_congr (one_mul _) (by dsimp only [D,remainderDen,Q,B,N,F]; ipra_ring) (mul_le_mul_right (B*(v*F)) hPhi)))
-  have centerPart (c : PTm n) (hc : Γ ⊢[PRAAx] le c (cpos+cneg)) : Γ ⊢[PRAAx] le (T*Q*B*c) (D*(T*C)) :=
-    le_congr (.eqRefl _) (by dsimp only [D,remainderDen,Q,B,N,F]; ipra_ring) (mul_le_mul_left (T*Q*B) (le_trans hc hcenter))
-  have upper : Γ ⊢[PRAAx] le (T*P) (D*(two*v+num 8*T+T*C)) :=
-    le_congr (by dsimp only [P,remainderPos,Q,B,N]; ipra_ring) (by ipra_ring)
-      (add_le_add₂ qp (centerPart cneg (le_add_left _ _)))
-  have lower : Γ ⊢[PRAAx] le (T*M) (D*(v+T*C)) :=
-    le_congr (by dsimp only [M,remainderNeg,Q,B,N,F,L]; ipra_ring) (by ipra_ring)
-      (add_le_add₂ logPaid (centerPart cpos (le_add_right _ _)))
-  exact .andI (le_trans upper (le_trans (by unfold W; ipra_le 𝔞 D * (6+𝔞 C) * 𝔞 v) (le_add_left _ _)))
-    (le_trans lower (le_trans (by unfold W; ipra_le 𝔞 D * (8*𝔞 T+(7+𝔞 C)*𝔞 v)) (le_add_left _ _)))
+  have hs := smoothed_numerator_le data x hN hM hL hCheb
+  exact .andI (by ipra_le! with [hs, hlog, hcenter] using [P, M, W, remainderPos, remainderNeg, remainderDen])
+    (by ipra_le! with [hPhi, hlog, hcenter] using [P, M, W, remainderPos, remainderNeg, remainderDen])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicBound

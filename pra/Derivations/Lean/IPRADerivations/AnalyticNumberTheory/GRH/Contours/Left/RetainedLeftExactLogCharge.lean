@@ -17,9 +17,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianPositiveRationalLogarithm (source sample)
 open GaussianHarmonicLogarithmName (clock)
 open RationalHarmonicInterval (interval)
@@ -60,12 +58,10 @@ theorem dyadic_log_le_original_charge (q J p r : PTm n) (hq : Γ ⊢[PRAAx] le o
   let Q := GammaEulerConstantName.mesh (clock p)
   let I := interval X one (M*P)
   have hU := unit_positive (Γ := Γ) p
-  have hs : Γ ⊢[PRAAx] source X one :=
-    .andI (le_trans (Common.one_le_succ (num 102399)) (charge_argument_at_least q J hq)) (le_refl one)
+  have hs : Γ ⊢[PRAAx] source X one := .andI (by ipra_pos [charge_argument_at_least q J hq]) (le_refl one)
   have dyadic := dyadic_lower p X one r hs (by ipra_le! with [hr])
-  have hxy : Γ ⊢[PRAAx] distanceBounded x y two U :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hU hU) hU
-      (le_of_eq_add (d := zero) (by ipra_ring)) (GaussianHarmonicLogarithmName.independent_original p p X one hs)
+  have hxy : Γ ⊢[PRAAx] distanceBounded x y two U := by
+    ipra_radius_mono GaussianHarmonicLogarithmName.independent_original p p X one hs
   have readMesh : Γ ⊢[PRAAx] interval X one Q ≐ I := by
     ipra_congr (interval (var 0) (var 1) (var 2) : PTm 3)
       with [.eqRefl X,.eqRefl one,harmonic_mesh_at_sixteen p] using [RationalHarmonicInterval.subst_interval]
@@ -79,13 +75,12 @@ theorem dyadic_log_le_original_charge (q J p r : PTm n) (hq : Γ ⊢[PRAAx] le o
       (upper_of_radius _ _ _ _ (radius_congr (.eqRefl _) readY (.eqRefl _) (.eqRefl _) scalar))
   have bound : Γ ⊢[PRAAx] rationalLE I (fraction V P) :=
     refined_harmonic_le_rounded_charge q J M hq (unit_positive (p+num 7))
-  have joined := transitive actual (add_monotone _ _ _ _ bound (reflexive _))
-  have total := add_monotone _ _ _ _ joined (reflexive (fraction (num 4+two*r) U))
   have pack : Γ ⊢[PRAAx] add (add (fraction V P) (fraction two U)) (fraction (num 4+two*r) U) ≐
       add (fraction V P) (fraction (num 6+two*r) U) :=
     (RationalAlgebra.add_associative _ _ _).eqTrans (RationalAlgebra.add_congr (.eqRefl _)
       ((same_fraction_add _ _ _ hU).eqTrans (RationalNonnegativePowers.fraction_congr (by ipra_ring) (.eqRefl U))))
-  exact transitive dyadic (rationalLE_congr (.eqRefl _) pack total)
+  exact transitive dyadic (rationalLE_congr (.eqRefl _) pack
+    (add_monotone _ _ _ _ (transitive actual (add_monotone _ _ _ _ bound (reflexive _))) (reflexive _)))
 
 /-- The source argument is large enough that its minimal dyadic exponent
 has a positive predecessor of at least sixteen. -/
@@ -95,15 +90,12 @@ theorem source_binary_length_fits (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 17) B ⋏ le (pw two (pred B)) X := by
   intro X B
   have hB : Γ ⊢[PRAAx] le (num 17) B := by
-    refine .orE (lt_or_le (num 16) B) .hyp0 ?_
-    let Δ := le B (num 16) :: Γ
-    have hpow : Δ ⊢[PRAAx] le X (num 65536) :=
-      le_trans (binary_length_correct (Γ := Δ) X).andE₁
-        (le_congr (.eqRefl _) (pw_numeral 2 16) (pw_le_pw_exp Common.one_le_two (Prf.hyp0 : Δ ⊢[PRAAx] le B (num 16))))
-    have impossible := le_trans (charge_argument_at_least q J hq.wk) hpow
-    exact .botE _ (le_lt_absurd _ impossible (le_of_eq_add (d := num 36863) (by ipra_ring)))
-  have h1 : Γ ⊢[PRAAx] le one B := le_trans (Common.one_le_succ (num 16)) hB
-  have pred_lt := Common.pred_lt (Common.pos_of_one_le h1)
+    ipra_rcases lt_or_le (num 16) B as ok | h16 with [hq]
+    · exact ok
+    · have hpow : _ ⊢[PRAAx] le X (num 65536) := le_trans (binary_length_correct X).andE₁
+        (le_congr (.eqRefl _) (pw_numeral 2 16) (pw_le_pw_exp Common.one_le_two h16))
+      exact .botE _ (le_lt_absurd _ (le_trans (charge_argument_at_least q J hq) hpow) (by ipra_le 36863))
+  have pred_lt := Common.pred_lt (Common.pos_of_one_le (by ipra_pos [hB] : Γ ⊢[PRAAx] le one B))
   refine .andI hB (.orE (lt_or_le (pw two (pred B)) X) (le_of_lt .hyp0) ?_)
   exact .botE _ ((binary_length_minimal X (pred B) pred_lt).wk.impE .hyp0)
 
@@ -129,22 +121,18 @@ theorem source_predecessor_log_charge (q J p : PTm n) (hq : Γ ⊢[PRAAx] le one
     Γ ⊢[PRAAx] rationalLE (scaled (pred B) (logTwo p))
       (add (fraction V P) (fraction one (num 4096))) := by
   intro B P V
-  have ready := source_binary_length_fits q J hq
-  have hB : Γ ⊢[PRAAx] le one B := le_trans (Common.one_le_succ (num 16)) ready.andE₁
+  ipra_rcases source_binary_length_fits q J hq as ⟨h17, hpow⟩ with [hq, hp]
   have hU := unit_positive (Γ := Γ) p
-  have h4096 : Γ ⊢[PRAAx] le one (num 4096 : PTm n) := Common.one_le_succ (num 4095)
-  let e := num 6+two*pred B
-  have budget := dyadic_log_le_original_charge q J p (pred B) hq ready.andE₂
-  have err : Γ ⊢[PRAAx] rationalLE (fraction e (unit p)) (fraction one (num 4096)) :=
-    GaussianRationalMetric.comparison_of_cleared _ _ _ _ _ _ hU h4096
-      (fraction_represents e (unit p) hU) (fraction_represents one (num 4096) h4096)
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm (source_log_error_paid B p hB hp))
-  exact transitive budget (add_monotone _ _ _ _ (reflexive _) err)
+  have h4096 : Γ ⊢[PRAAx] le one (num 4096 : PTm n) := by ipra_pos
+  exact transitive (dyadic_log_le_original_charge q J p (pred B) hq hpow)
+    (add_monotone _ _ _ _ (reflexive _) (GaussianRationalMetric.comparison_of_cleared _ _ _ _ _ _ hU h4096
+      (fraction_represents _ (unit p) hU) (fraction_represents one (num 4096) h4096)
+      (by ipra_le! with [source_log_error_paid B p (by ipra_pos [h17]) hp])))
 
 private theorem fraction_refine (a d k : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hk : Γ ⊢[PRAAx] le one k) :
     Γ ⊢[PRAAx] fraction a d ≐ fraction (k*a) (k*d) := by
-  have h := positive_product _ _ hk hd
+  have h : Γ ⊢[PRAAx] le one (k*d) := by ipra_pos
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _
     (RationalNormalForm.normalize_well_formed _ _ hd) (RationalNormalForm.normalize_well_formed _ _ h)
     (fraction_represents a d hd) (fraction_represents _ _ h) hd h
@@ -156,12 +144,10 @@ private theorem fraction_refine (a d k : PTm n) (hd : Γ ⊢[PRAAx] le one d)
 private theorem round_charge_read (V : PTm n) :
     Γ ⊢[PRAAx] add (fraction V (num 16)) (fraction one (num 4096)) ≐
       fraction (num 256*V+one) (num 4096) := by
-  have h16 : Γ ⊢[PRAAx] le one (num 16 : PTm n) := Common.one_le_succ (num 15)
-  have h4096 : Γ ⊢[PRAAx] le one (num 4096 : PTm n) := Common.one_le_succ (num 4095)
   have e : Γ ⊢[PRAAx] fraction V (num 16) ≐ fraction (num 256*V) (num 4096) :=
-    (fraction_refine V (num 16) (num 256) h16 (Common.one_le_succ (num 255))).eqTrans
+    (fraction_refine V (num 16) (num 256) (by ipra_pos) (by ipra_pos)).eqTrans
     (RationalNonnegativePowers.fraction_congr (.eqRefl _) (by ipra_ring))
-  exact (RationalAlgebra.add_congr e (.eqRefl _)).eqTrans (same_fraction_add _ _ _ h4096)
+  exact (RationalAlgebra.add_congr e (.eqRefl _)).eqTrans (same_fraction_add _ _ _ (by ipra_pos))
 
 /-- The exact harmonic report budget has at least eight units of mass,
 and the actual circular deficit charge fits the tighter rational bound. -/
@@ -178,35 +164,27 @@ theorem source_circular_charge_bound (q J p : PTm n) (hq : Γ ⊢[PRAAx] le one 
   let T := num 256*V+one
   let W : PTm n := num 4096
   let E : PTm n := num 65536
-  have hP : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
-  have hW : Γ ⊢[PRAAx] le one W := Common.one_le_succ (num 4095)
-  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ (num 65535)
-  have h64 : Γ ⊢[PRAAx] le one (num 64 : PTm n) := Common.one_le_succ (num 63)
+  have hP : Γ ⊢[PRAAx] le one P := by ipra_pos using [P]
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos using [W]
   have B17 := (source_binary_length_fits q J hq).andE₁
-  have hB : Γ ⊢[PRAAx] le one B := le_trans (Common.one_le_succ (num 16)) B17
-  have Br : Γ ⊢[PRAAx] B ≐ succ r := Common.pos_of_one_le hB
-  have r16 : Γ ⊢[PRAAx] le (num 16) r := Order.le_of_lt_succ (le_congr (.eqRefl _) Br B17)
+  have Br : Γ ⊢[PRAAx] B ≐ succ r := Common.pos_of_one_le (by ipra_pos [B17])
+  have r16 : Γ ⊢[PRAAx] le (num 16) r := by ipra_le! with [Br, B17]
   have right : Γ ⊢[PRAAx] rationalLE (scaled r L) (fraction T W) :=
     rationalLE_congr (.eqRefl _) (round_charge_read V) (source_predecessor_log_charge q J p hq hp)
   have rLow : Γ ⊢[PRAAx] rationalLE (fraction r two) (scaled r L) :=
-    rationalLE_congr ((scale_fraction r one two (Common.one_le_succ one)).eqTrans
+    rationalLE_congr ((scale_fraction r one two (by ipra_pos)).eqTrans
         (RationalNonnegativePowers.fraction_congr (Common.mul_one_right _) (.eqRefl _)))
       (.eqRefl _) (multiply_monotone (fraction r one) _ _ (fraction_sign r one (le_refl _)) (logTwo_lower p))
   have lowEight : Γ ⊢[PRAAx] rationalLE (fraction (num 8) one) (fraction r two) :=
-    fraction_order (num 8) r one two (le_refl _) (Common.one_le_succ one)
-      (le_congr (by ipra_ring) (Common.mul_one_right _).eqSymm r16)
+    fraction_order (num 8) r one two (le_refl _) (by ipra_pos) (by ipra_le! with [r16])
   have arith := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
     (fraction_represents (num 8) one (le_refl _)) (fraction_represents T W hW)
     (transitive lowEight (transitive rLow right))
-  have bound : Γ ⊢[PRAAx] le (num 32768) T :=
-    le_congr (by dsimp only [W]; ipra_ring) (Common.mul_one_right _) arith
   have V128 : Γ ⊢[PRAAx] le (num 128) V := by
-    ipra_rcases lt_or_le (num 127) V as ok | small with [bound]
+    ipra_rcases lt_or_le (num 127) V as ok | small with [arith]
     · exact ok
-    · have bad : (le V (num 127) :: Γ) ⊢[PRAAx] le (num 32768) (num 32513) := by
-        ipra_le! with [bound, small] using [T]
-      exact .botE _ (le_lt_absurd _ bad (by ipra_le 254))
-  have ration : Γ ⊢[PRAAx] le (B*P) (num 17*r) := by ipra_le! with [Br, r16] using [P]
+    · exact .botE _ (le_lt_absurd _ (by ipra_le! with [arith, small] using [T, W] : _ ⊢[PRAAx] le (num 32768) (num 32513))
+        (by ipra_le 254))
   let d := fraction (num 17) P
   have split : Γ ⊢[PRAAx] multiply d (scaled r L) ≐ multiply (fraction (num 17*r) P) L :=
     (RationalAlgebra.multiply_associative _ _ _).eqSymm.eqTrans
@@ -214,19 +192,20 @@ theorem source_circular_charge_bound (q J p : PTm n) (hq : Γ ⊢[PRAAx] le one 
         (RationalNonnegativePowers.fraction_congr (.eqRefl _) (Common.mul_one_right _))) (.eqRefl _))
   have start : Γ ⊢[PRAAx] rationalLE (scaled B L) (multiply d (scaled r L)) :=
     rationalLE_congr (RationalAlgebra.multiply_commutative _ _) ((RationalAlgebra.multiply_commutative _ _).eqTrans split.eqSymm)
-      (multiply_monotone L _ _ (logTwo_sign p) (fraction_order B (num 17*r) one P (le_refl _) hP
-        (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm ration)))
+      (multiply_monotone L _ _ (logTwo_sign p)
+        (fraction_order B (num 17*r) one P (le_refl _) hP (by ipra_le! with [Br, r16] using [P])))
   have mulpay := multiply_monotone d _ _ (fraction_sign (num 17) P hP) right
   have prod : Γ ⊢[PRAAx] multiply d (fraction T W) ≐ fraction (num 4352*V+num 17) E :=
     (fraction_mul (num 17) T P W hP hW).eqTrans
       (RationalNonnegativePowers.fraction_congr (by dsimp only [T]; ipra_ring) (by dsimp only [E,W,P]; ipra_ring))
   have saved : Γ ⊢[PRAAx] fraction one (num 64) ≐ fraction (num 1024) E :=
-    (fraction_refine one (num 64) (num 1024) h64 (Common.one_le_succ (num 1023))).eqTrans
+    (fraction_refine one (num 64) (num 1024) (by ipra_pos) (by ipra_pos)).eqTrans
       (RationalNonnegativePowers.fraction_congr (Common.mul_one_right _) (by dsimp only [E]; ipra_ring))
   have value : Γ ⊢[PRAAx] add (fraction (num 4352*V+num 17) E) (fraction one (num 64)) ≐
       fraction (num 4352*V+num 1041) E :=
     (RationalAlgebra.add_congr (.eqRefl _) saved).eqTrans
-      ((same_fraction_add _ _ _ hE).eqTrans (RationalNonnegativePowers.fraction_congr (by ipra_ring) (.eqRefl _)))
+      ((same_fraction_add _ _ _ (by ipra_pos using [E])).eqTrans
+        (RationalNonnegativePowers.fraction_congr (by ipra_ring) (.eqRefl _)))
   exact .andI V128 (rationalLE_congr (.eqRefl _) value
     (add_monotone _ _ _ _ (transitive start (rationalLE_congr (.eqRefl _) prod mulpay)) (reflexive _)))
 

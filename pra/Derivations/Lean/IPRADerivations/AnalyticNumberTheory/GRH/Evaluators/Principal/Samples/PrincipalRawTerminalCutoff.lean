@@ -47,12 +47,10 @@ def cost (q R C B d steps : PTm n) : PTm n :=
 
 private theorem scale_growth (d u : PTm n) :
     Γ ⊢[PRAAx] unit (d*succ u) ≐ unit (d*u)+bandLength d u := by
-  let J := unit (d*u)
-  let D := pred (unit d)
-  have eq : Γ ⊢[PRAAx] unit d ≐ D+one :=
-    (Common.pos_of_one_le (unit_positive d)).eqTrans (succ_eq_add_one D)
-  exact (congrAp2 powF (by ipra_ring) (.eqRefl two)).eqTrans ((pw_add two d (d*u)).eqTrans
-    ((congrMul eq (.eqRefl J)).eqTrans (by dsimp only [bandLength,D,J]; ipra_ring)))
+  have split : Γ ⊢[PRAAx] unit (d*succ u) ≐ unit d*unit (d*u) := by ipra_pow_eq using [unit]
+  ipra_rw [split, Common.pos_of_one_le (unit_positive (Γ := Γ) d)]
+  dsimp only [bandLength]
+  ipra_ring
 
 private theorem cutoff_congr (q K p a b tpos tneg den A z : PTm n) {M N : PTm n}
     (h : Γ ⊢[PRAAx] M ≐ N) :
@@ -92,16 +90,15 @@ theorem terminal_at_later (N q t steps K p a b tpos tneg den R d A z C B : PTm n
   have pr : Γ ⊢[PRAAx] le Q p := le_trans (maximum_right P Q) (le_trans (maximum_right W (maximum P Q)) hp)
   have first := cofinal_at_later q t steps K p a b tpos tneg den R d A z C B hq hb hab hd hR hRs hB hC hs hA hz pah hK
   have onward : Γ ⊢[PRAAx] le (cutoff q d t) H := cutoff_monotone q d (le_add_right t steps)
-  have hJ : Γ ⊢[PRAAx] le J H := le_congr (one_mul J) (.eqRefl _) (mul_le_mul_right J hq)
+  have hJ : Γ ⊢[PRAAx] le J H := by ipra_le! with [mul_le_mul_right J hq] using [H, cutoff, J]
   have eq : Γ ⊢[PRAAx] quo N q ≐ J+L := eq_add_of_le h₁
-  have allowed : Γ ⊢[PRAAx] le (J+L) (J+bandLength d u) := le_congr eq (scale_growth d u) h₂
-  have hLen : Γ ⊢[PRAAx] le L (bandLength d u) :=
-    le_of_add_le_add_right (le_congr (add_comm _ _) (add_comm _ _) allowed)
-  have band : Γ ⊢[PRAAx] le (q*L) (widthFactor q d*J) :=
-    le_congr (.eqRefl _) (by dsimp only [widthFactor,bandLength,J]; ipra_ring) (mul_le_mul_left q hLen)
-  have endBand : Γ ⊢[PRAAx] H+q*L ≐ M :=
-    (by dsimp only [H,M,cutoff]; ipra_ring : Γ ⊢[PRAAx] H+q*L ≐ q*(J+L)).eqTrans
-      (congrMul (.eqRefl q) eq.eqSymm)
+  have hLen : Γ ⊢[PRAAx] le L (bandLength d u) := by ipra_le! with [eq, scale_growth (Γ := Γ) d u, h₂]
+  have band : Γ ⊢[PRAAx] le (q*L) (widthFactor q d*J) := by
+    ipra_le! with [mul_le_mul_left q hLen] using [widthFactor, bandLength, J]
+  have endBand : Γ ⊢[PRAAx] H+q*L ≐ M := by
+    dsimp only [M, alignedStop, H, cutoff, J]
+    ipra_rw [eq]
+    ipra_ring
   have full := band_at_later q H L K p a b tpos tneg den R d u (widthFactor q d) A z C B
     hq hb hab hd hR (le_trans hRs onward) hJ band hC (le_trans hB onward) hs hA hz pb hK
   have second := distance_congr (cutoff_congr q K p a b tpos tneg den A z endBand)
@@ -113,10 +110,10 @@ theorem terminal_at_later (N q t steps K p a b tpos tneg den R d A z C B : PTm n
   have third := distance_congr (cutoff_congr q K p a b tpos tneg den A z decomp.andE₁.eqSymm)
     (.eqRefl _) (.eqRefl _) (.eqRefl _) last
   have hU : Γ ⊢[PRAAx] le one U := unit_positive u
-  have joined := distance_triangle_same _ _ _ _ _ _ hU third
-    (distance_triangle_same _ _ _ _ _ _ hU second first)
-  exact distance_congr (.eqRefl _) (.eqRefl _)
-    (by unfold cost PrincipalRegularizedCofinalTail.cost; ipra_ring) (.eqRefl _) joined
+  refine distance_congr (.eqRefl _) (.eqRefl _) ?_ (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hU third (distance_triangle_same _ _ _ _ _ _ hU second first))
+  unfold cost PrincipalRegularizedCofinalTail.cost
+  ipra_ring
 
 /-- The last full geometric scale preceding a positive terminal
 quotient, except that the supplied starting scale is always allowed. -/
@@ -126,15 +123,11 @@ def stepsTo (N q d t : PTm n) : PTm n :=
 private theorem previous_length (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] le (unit (pred (binaryLength M))) M := by
   let ell := binaryLength M
-  refine (zero_or_succ ell).orE ?_ ?_
-  · have eq : ((ell ≐ zero) :: Γ) ⊢[PRAAx] pred ell ≐ zero :=
-      (congrPred Prf.hyp0).eqTrans pred_zero
-    have scale : ((ell ≐ zero) :: Γ) ⊢[PRAAx] unit (pred ell) ≐ one :=
-      (congrAp2 powF eq (.eqRefl two)).eqTrans (pw_zero two)
-    exact le_congr scale.eqSymm (.eqRefl M) hM.wk
-  · have hi : ((ell ≐ succ (pred ell)) :: Γ) ⊢[PRAAx] lt (pred ell) ell := Common.pred_lt Prf.hyp0
-    have tooSmall := binary_length_minimal M (pred ell) hi
-    exact (le_total M (unit (pred ell))).orE (.botE _ (.impE tooSmall.wk Prf.hyp0)) Prf.hyp0
+  ipra_rcases zero_or_succ ell as e | e with [hM]
+  · have eq : ((ell ≐ zero) :: Γ) ⊢[PRAAx] unit (pred ell) ≐ one := by ipra_rw [e, pred_zero, pw_zero]
+    ipra_le! with [eq, hM]
+  · exact (le_total M (unit (pred ell))).orE
+      (.botE _ (.impE (binary_length_minimal M (pred ell) (Common.pred_lt e)).wk Prf.hyp0)) Prf.hyp0
 
 theorem final_band (N q d t : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le one d)
     (hN : Γ ⊢[PRAAx] le (cutoff q d t) N) :
@@ -151,21 +144,19 @@ theorem final_band (N q d t : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[
   have upto : Γ ⊢[PRAAx] le (d*J) (pred ell) := Division.mul_quo_le hd'
   have atJ : Γ ⊢[PRAAx] le (unit (d*J)) M :=
     le_trans (GaussianExponentialReference.unit_monotone upto) (previous_length M hM)
-  have lower : Γ ⊢[PRAAx] le (unit (d*u)) M := (le_total t J).orE
-    (by
-      have e : (le t J :: Γ) ⊢[PRAAx] u ≐ J := (eq_add_of_le Prf.hyp0).eqSymm
-      exact le_congr (congrAp2 powF (congrMul (.eqRefl d) e) (.eqRefl two)).eqSymm (.eqRefl _) atJ.wk)
-    (by
-      have e : (le J t :: Γ) ⊢[PRAAx] u ≐ t := (congrAdd (.eqRefl t) Prf.hyp0).eqTrans (add_zero t)
-      exact le_congr (congrAp2 powF (congrMul (.eqRefl d) e) (.eqRefl two)).eqSymm (.eqRefl _) start.wk)
-  have ell_le : Γ ⊢[PRAAx] le ell (succ (pred ell)) := (zero_or_succ ell).orE
-    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _))
-    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl _))
-  have grows : Γ ⊢[PRAAx] le ell (d*succ J) := le_trans ell_le (Division.lt_mul_succ_quo hd')
-  have endJ : Γ ⊢[PRAAx] le M (unit (d*succ J)) :=
-    le_trans (binary_length_correct M).andE₁ (GaussianExponentialReference.unit_monotone grows)
-  have move := mul_le_mul_left d (Order.succ_le_succ (maximum_right (Γ := Γ) t J))
-  exact .andI lower (le_trans endJ (GaussianExponentialReference.unit_monotone move))
+  have lower : Γ ⊢[PRAAx] le (unit (d*u)) M := by
+    ipra_rcases le_total t J as h | h with [atJ, start]
+    · ipra_rw [(eq_add_of_le h).eqSymm]
+      exact atJ
+    · ipra_rw [(congrAdd (.eqRefl t) h).eqTrans (add_zero t)]
+      exact start
+  have grows : Γ ⊢[PRAAx] le ell (d*succ J) := by
+    ipra_rcases zero_or_succ ell as e | e
+    · ipra_le! with [e]
+    · exact le_congr e.eqSymm (.eqRefl _) (Division.lt_mul_succ_quo hd'.wk)
+  exact .andI lower (le_trans (binary_length_correct M).andE₁ (by
+    ipra_pow_le with [grows, mul_le_mul_left d (Order.succ_le_succ (maximum_right (Γ := Γ) t J))]
+      using [unit, stepsTo, maximum, J, ell, M]))
 
 /-- The original terminal cutoff need not be aligned to the period or
 to a geometric scale. Both the number of bands and the observations'

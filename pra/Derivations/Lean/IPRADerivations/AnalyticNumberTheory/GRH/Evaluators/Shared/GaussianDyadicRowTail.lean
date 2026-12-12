@@ -21,7 +21,6 @@ open GaussianRationalMetric (bounded subst_bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr)
 open GaussianRationalFiniteProduct (offset_at)
@@ -60,20 +59,17 @@ theorem row_at (w : PTm 2) (x b A r i : PTm n) (h : Γ ⊢[PRAAx] rows w x b A)
 theorem window (w : PTm 2) (x b A M L r C : PTm n)
     (h : Γ ⊢[PRAAx] rows w x b A) (hM : Γ ⊢[PRAAx] le (cutoff b r) M) (hL : Γ ⊢[PRAAx] le L (C*M)) :
     Γ ⊢[PRAAx] bounded (sum (offB w) L (pairT M x)) (A*C) (unit r) := by
-  have hB := positive_product _ _ (le_trans (unit_positive (r*b)) hM) (unit_positive r)
+  have hB : Γ ⊢[PRAAx] le one (M*unit r) := by ipra_pos [le_trans (unit_positive (r*b)) hM]
   have values : Γ ⊢[PRAAx] termsBounded (offB w) L (pairT M x) A (M*unit r) := by
     ipra_enter [hi] with [valid := h, ht := hM] using [subst_pairT, PTm.subst_mul, subst_unit, subst_cutoff, subst_rows]
     let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-    let N := succ (Syn.shift M+var 0)
-    have grow : Δ ⊢[PRAAx] le (Syn.shift M) N := le_trans (le_add_right _ _) (le_succ_self _)
-    have rowBound := row_at w (Syn.shift x) (Syn.shift b) (Syn.shift A) (Syn.shift r) (Syn.shift M+var 0)
-      valid (le_trans ht grow)
-    have common := bounded_radius_mono_den (positive_product _ _ (le_trans (unit_positive _) ht) (unit_positive _))
-      (mul_le_mul_right (unit (Syn.shift r)) grow) rowBound
-    exact bound_congr (offset_at w (Syn.shift M) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) common
-  have total := sum_bound (offB w) L (pairT M x) A (M*unit r) hB values
-  exact bounded_radius_mono _ _ _ _ _ hB (unit_positive _)
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (A*unit r) hL)) total
+    have grow : Δ ⊢[PRAAx] le (Syn.shift M) (succ (Syn.shift M+var 0)) := by ipra_le!
+    have hMr := Common.one_le_mul _ _ (le_trans (unit_positive _) ht) (unit_positive (Syn.shift r))
+    exact bound_congr (offset_at w (Syn.shift M) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_radius_mono_den hMr (mul_le_mul_right (unit (Syn.shift r)) grow)
+        (row_at w _ _ _ _ (Syn.shift M+var 0) valid (le_trans ht grow)))
+  exact bounded_radius_mono _ _ _ _ _ hB (unit_positive _) (by ipra_le! with [hL])
+    (sum_bound (offB w) L (pairT M x) A (M*unit r) hB values)
 
 private def clipped (M b t : PTm n) : PTm n := monus M (monus M (cutoff b t))
 ipra_subst clipped [subst_cutoff,PTm.subst_monus]
@@ -120,12 +116,10 @@ private theorem one_doubling (w : PTm 2) (x b A M t i : PTm n)
   have next : Γ ⊢[PRAAx] cutoff one (succ i) ≐ S+S := by
     ipra_rw [cutoff_one, pw_succ, ← cutoff_one i]
     ipra_ring
-  have grow : Γ ⊢[PRAAx] le S (cutoff one (succ i)) :=
-    le_congr (.eqRefl _) next.eqSymm (le_add_right S S)
+  have grow : Γ ⊢[PRAAx] le S (cutoff one (succ i)) := by ipra_le! with [next]
   ipra_rcases le_total M S as hMS | hm with [h, cur, next, grow]
-  · have before := sum_index_congr w (clipped_end M one i hMS) (.eqRefl x)
-    have after := sum_index_congr w (clipped_end M one (succ i) (le_trans hMS grow)) (.eqRefl x)
-    exact distance_congr after.eqSymm before.eqSymm (.eqRefl _) (.eqRefl _)
+  · exact distance_congr (sum_index_congr w (clipped_end M one (succ i) (le_trans hMS grow)) (.eqRefl x)).eqSymm
+      (sum_index_congr w (clipped_end M one i hMS) (.eqRefl x)).eqSymm (.eqRefl _) (.eqRefl _)
       (distance_radius_mono_same (unit_positive _) (zero_le _) (distance_refl_zero _ _ (unit_positive _)))
   · let Δ := le S M :: Γ
     have hs : Δ ⊢[PRAAx] le S T := by
@@ -133,10 +127,8 @@ private theorem one_doubling (w : PTm 2) (x b A M t i : PTm n)
       · exact le_congr (.eqRefl _) (clipped_end M one (succ i) h1).eqSymm hm
       · exact le_congr (.eqRefl _) (clipped_at M one (succ i) h2).eqSymm grow
     let L := monus T S
-    have room : Δ ⊢[PRAAx] le L S :=
-      Order.monus_le_of_le_add (le_congr (.eqRefl _) next (clipped_upper M one (succ i)))
-    have hL : Δ ⊢[PRAAx] le L (one*S) := le_congr (.eqRefl _) (one_mul _).eqSymm room
-    have rng := window w x b A S L t one h cur hL
+    have rng := window w x b A S L t one h cur
+      (by ipra_le! with [eq_add_of_le hs, next, clipped_upper (Γ := Δ) M one (succ i)] using [L])
     have add := (sum_index_congr w (eq_add_of_le hs) (.eqRefl x)).eqTrans
       (GaussianRationalMatrixFiniteSums.sum_split w S L x)
     have equal := (qsub_congr add (sum_index_congr w (clipped_at M one i hm) (.eqRefl x))).eqTrans
@@ -171,17 +163,15 @@ private theorem path_step_linear (w : PTm 2) (x b A M t : PTm n) (h : Γ ⊢[PRA
     let i : PTm (n+1) := var 0
     have adj := one_doubling w (Syn.shift x) (Syn.shift b) (Syn.shift A) (Syn.shift M) (Syn.shift t)
       (Syn.shift t*Syn.shift b+i) hs (le_add_right _ _)
-    let z := pairT (Syn.shift M) (pairT (Syn.shift t*Syn.shift b) (Syn.shift x))
     have ci : Δ ⊢[PRAAx] clipped (Syn.shift M) one (Syn.shift t*Syn.shift b+succ i) ≐
         clipped (Syn.shift M) one (succ (Syn.shift t*Syn.shift b+i)) := by
-      ipra_congr (clipped (var 0) one (var 1) : PTm 2)
-        with [.eqRefl _, add_succ (Syn.shift t*Syn.shift b) i]
+      ipra_congr (clipped (var 0) one (var 1) : PTm 2) with [.eqRefl _, add_succ (Syn.shift t*Syn.shift b) i]
     have left := (subpath_at w (Syn.shift M) (Syn.shift t*Syn.shift b) (succ i) (Syn.shift x)).eqTrans
       (sum_index_congr w ci (.eqRefl _))
-    have right := subpath_at (Γ := Δ) w (Syn.shift M) (Syn.shift t*Syn.shift b) i (Syn.shift x)
-    have term := bound_congr (qsub_congr left.eqSymm right.eqSymm) (.eqRefl _) (.eqRefl _) adj
-    simpa only [Δ, i, z, f, g, y, K, Syn.shift, subst_pairT, PTm.subst_mul, subst_unit,
-      GaussianRationalParameterTelescope.forward_at] using term
+    simpa only [Δ, i, f, g, y, K, Syn.shift, subst_pairT, PTm.subst_mul, subst_unit,
+      GaussianRationalParameterTelescope.forward_at] using
+      bound_congr (qsub_congr left.eqSymm (subpath_at w (Syn.shift M) (Syn.shift t*Syn.shift b) i (Syn.shift x)).eqSymm)
+        (.eqRefl _) (.eqRefl _) adj
   have summation := sum_bound g b y A (unit t) (unit_positive t) rows
   have finish : Γ ⊢[PRAAx] clipped M one (K+b) ≐ clipped M one (succ t*b) := by
     ipra_congr (clipped (var 0) one (var 1) : PTm 2) with [.eqRefl _, (succ_mul t b).eqSymm]
@@ -203,30 +193,25 @@ theorem finite_tail_linear (w : PTm 2) (x b C M t : PTm n)
   let cost := C*b
   have adj : Γ ⊢[PRAAx] geometricPathRows (path w) y t M cost := by
     ipra_enter [hin] with [valid := h] using [subst_rows]
-    let j : PTm (n+1) := var 0
-    let Δ := lt j (Syn.shift M) :: Γ.map Fm.shift
-    let k := Syn.shift t+j
-    have nextStep := path_step_linear w (Syn.shift x) (Syn.shift b) (Syn.shift C) (Syn.shift M) k valid
-    have advance := congrInst2 (Γ := Δ) (path w) (add_succ (Syn.shift t) j)
-      (.eqRefl (pairT (Syn.shift M) (pairT (Syn.shift b) (Syn.shift x))))
-    have prev := path_at (Γ := Δ) w (Syn.shift M) (Syn.shift b) k (Syn.shift x)
-    have next := advance.eqTrans (path_at (Γ := Δ) w (Syn.shift M) (Syn.shift b) (succ k) (Syn.shift x))
-    simpa only [Δ, k, j, y, cost, Syn.shift, subst_pairT, subst_unit, PTm.subst_mul]
-      using distance_congr next.eqSymm prev.eqSymm (mul_comm _ _) (.eqRefl _) nextStep
-  have dist := geometric_path_bound (path w) y t M cost adj
-  have hmend : Γ ⊢[PRAAx] le M (cutoff b (t+M)) := by
-    have l := le_trans (le_add_left M t) (le_congr (Common.mul_one_right (t+M)) (.eqRefl _) (mul_le_mul_left (t+M) hb))
-    exact le_trans (le_trans (le_succ_self M) (RationalClosure.succ_le_two_pow M))
-      (pw_le_pw_exp (Common.one_le_succ one) l)
+    let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
+    let k := Syn.shift t+var 0
+    have next := (congrInst2 (Γ := Δ) (path w) (add_succ (Syn.shift t) (var 0)) (.eqRefl _)).eqTrans
+      (path_at (Γ := Δ) w (Syn.shift M) (Syn.shift b) (succ k) (Syn.shift x))
+    simpa only [Δ, k, y, cost, Syn.shift, subst_pairT, subst_unit, PTm.subst_mul]
+      using distance_congr next.eqSymm (path_at w (Syn.shift M) (Syn.shift b) k (Syn.shift x)).eqSymm
+        (mul_comm _ _) (.eqRefl _) (path_step_linear w (Syn.shift x) (Syn.shift b) (Syn.shift C) (Syn.shift M) k valid)
+  have hmend : Γ ⊢[PRAAx] le M (cutoff b (t+M)) :=
+    le_trans (le_trans (le_succ_self M) (RationalClosure.succ_le_two_pow M))
+      (pw_le_pw_exp (by ipra_pos) (by ipra_le! with [mul_le_mul_left (t+M) hb]))
   have left := (path_at w M b (t+M) x).eqTrans (sum_index_congr w (clipped_end M b (t+M) hmend) (.eqRefl x))
   have right := (path_at w M b t x).eqTrans (sum_index_congr w (clipped_at M b t hm) (.eqRefl x))
-  have sharp := distance_congr left right (.eqRefl _) (.eqRefl _) dist
   have before : Γ ⊢[PRAAx] le (pred (unit M)) (unit M) :=
     le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive M)).eqSymm (le_succ_self _)
-  apply distance_radius_mono _ _ _ _ (two*cost) (unit t) (unit_positive (t+M)) (unit_positive t) _ sharp
-  have pay := mul_le_mul_left (two*cost*unit t) before
-  exact le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] two*cost*unit t*unit M ≐ (two*cost)*(unit t*unit M)).eqTrans
-    (congrMul (.eqRefl _) (pw_add two t M).eqSymm)) pay
+  have hsplit : Γ ⊢[PRAAx] unit (t+M) ≐ unit t*unit M := pw_add two t M
+  refine distance_radius_mono _ _ _ _ (two*cost) (unit t) (unit_positive (t+M)) (unit_positive t) ?_
+    (distance_congr left right (.eqRefl _) (.eqRefl _) (geometric_path_bound (path w) y t M cost adj))
+  ipra_rw [hsplit]
+  ipra_le! with [mul_le_mul_left (two*cost*unit t) before]
 
 /-- Earlier coarse form of the uniform dyadic tail bound. -/
 theorem finite_tail (w : PTm 2) (x b A M t : PTm n)
