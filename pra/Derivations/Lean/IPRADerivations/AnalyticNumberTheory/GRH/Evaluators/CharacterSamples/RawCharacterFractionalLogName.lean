@@ -12,11 +12,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_from_later_observations)
-open GaussianRationalHorner (positive_product)
+open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (unit_monotone)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
@@ -79,13 +78,10 @@ private theorem euler_source (s q o a b den k : PTm n)
     (hs : Γ ⊢[PRAAx] source q o a b den) :
     let d := observationClock s k b
     Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q o (characterClock d) d den := by
-  let d := observationClock s k b
-  let r := tailIndex s k b
-  let D := stage r k b*rowBudget (r*stride k b) k
-  exact .andI hs.andE₁ (.andI hs.andE₂.andE₁
-    (.andI (le_add_right (num 552) (phasePrecisionFloor d))
-      (.andI (le_trans (le_add_right (num 7) D) (le_add_left (num 7+D) (succ s)))
-        hs.andE₂.andE₂.andE₂.andE₂)))
+  unfold source at hs
+  ipra_rcases hs as ⟨h1, h2, _, _, h5⟩
+  exact .andI h1 (.andI h2 (.andI (by ipra_le! using [characterClock])
+    (.andI (by ipra_le! using [observationClock]) h5)))
 
 private theorem budget_clock (s L : PTm n) :
     Γ ⊢[PRAAx] le (L*unit s) (unit (s+L)) :=
@@ -111,24 +107,19 @@ theorem later_sample (s t q o a b u v den k : PTm n)
   have hcl : Γ ⊢[PRAAx] clocks g (characterClock g) (characterClock g') g g' g g' g g' :=
     .andI (le_add_left _ _) (.andI (character_mono hg) (.andI (le_refl _) (.andI hg
       (.andI (le_refl _) (.andI hg (.andI (le_refl _) hg))))))
-  have hA : Γ ⊢[PRAAx] le A A' := unit_monotone (mul_le_mul_right (stride k b) (tail_mono k b hst))
   have cmp : Γ ⊢[PRAAx] distanceBounded (sample t q o a b u v den k) (sample s q o a b u v den k)
-      (C*V+D*U) (U*V) :=
+      (C * V + D * U) (U * V) :=
     two_cutoff_at_refined_clocks A' A r q o (characterClock g) (characterClock g') g g' g g' g g'
       a b u v den k g (euler_source s q o a b den k hs) (euler_source t q o a b den k hs)
-      hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁ hcl hA (le_refl _)
-  have payC : Γ ⊢[PRAAx] le (C*unit (succ s)) U := budget_clock (succ s) C
-  have payD : Γ ⊢[PRAAx] le (D*unit (succ s)) V :=
-    le_trans (mul_le_mul_right (unit (succ s)) (le_add_left D (num 7)))
-      (budget_clock (succ s) (num 7+D))
-  have both : Γ ⊢[PRAAx] le ((C*V+D*U)*unit (succ s)) (two*(U*V)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (Common.add_le_add (mul_le_mul_right V payC) (mul_le_mul_right U payD))
-  have near := distance_radius_mono _ _ _ _ _ _ (positive_product U V (unit_positive r) (unit_positive g))
-    (unit_positive (succ s)) both cmp
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive (succ s)) (unit_positive s)
-    (le_congr (.eqRefl _) ((mul_comm two (unit s)).eqTrans ((pw_succ two s).eqSymm.eqTrans (one_mul _).eqSymm))
-      (le_refl (two*unit s))) near
+      hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁ hcl
+      (unit_monotone (mul_le_mul_right (stride k b) (tail_mono k b hst))) (le_refl _)
+  have payC : Γ ⊢[PRAAx] le (C * unit (succ s)) U := budget_clock (succ s) C
+  have payD : Γ ⊢[PRAAx] le (D * unit (succ s)) V :=
+    le_trans (mul_le_mul_right (unit (succ s)) (le_add_left D (num 7))) (budget_clock (succ s) (num 7 + D))
+  have near : Γ ⊢[PRAAx] distanceBounded (sample t q o a b u v den k) (sample s q o a b u v den k)
+      two (unit (succ s)) := by
+    ipra_radius_mono cmp with [mul_le_mul_right V payC, mul_le_mul_right U payD]
+  ipra_radius_mono near with [pw_succ two s]
 
 def data (q o a b u v den k : PTm n) : PTm n := pack ![q,o,a,b,u,v,den,k]
 
@@ -167,22 +158,18 @@ Gaussian name throughout the rational right half-plane. -/
 theorem name_pointCN (q o a b u v den k : PTm n)
     (hs : Γ ⊢[PRAAx] source q o a b den) :
     Γ ⊢[PRAAx] pointCN nameF (data q o a b u v den k) := by
+  ipra_enter with [hs] using [pointCN, subst_data, subst_source]
+  ipra_enter with [hs] using [subst_data, subst_source]
   let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  let s : PTm (n+2) := var 1
-  let t : PTm (n+2) := var 0
-  have hs' : Δ ⊢[PRAAx] source (sh q) (sh o) (sh a) (sh b) (sh den) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using hs.shift.shift
   have both := distance_from_later_observations
-    (sample s (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k))
-    (sample t (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k)) s t
-    (later_sample s t _ _ _ _ _ _ _ _ hs'.wk Prf.hyp0)
-    (later_sample t s _ _ _ _ _ _ _ _ hs'.wk Prf.hyp0)
-  refine .allI (.allI ?_)
-  simpa only [pointCN,s,t,sh,Syn.shift,subst_data,Δ,GaussianEuclideanPointDistance.unit,
+    (sample (var 1) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k))
+    (sample (var 0) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k)) (var 1) (var 0)
+    (later_sample (var 1) (var 0) _ _ _ _ (sh u) (sh v) _ (sh k) hs.wk Prf.hyp0)
+    (later_sample (var 0) (var 1) _ _ _ _ (sh u) (sh v) _ (sh k) hs.wk Prf.hyp0)
+  simpa only [sh, Syn.shift, GaussianEuclideanPointDistance.unit,
     GaussianCoefficientNameBounds.unit] using
-    distance_congr (sample_at s (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k)).eqSymm
-      (sample_at t (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k)).eqSymm
+    distance_congr (sample_at (var 1) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k)).eqSymm
+      (sample_at (var 0) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh k)).eqSymm
       (.eqRefl _) (.eqRefl _) both
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogName

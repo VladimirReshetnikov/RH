@@ -49,23 +49,21 @@ private theorem coefficient_head_bound (q b t p J j : PTm n)
     Γ ⊢[PRAAx] bounded (coefficient C one p q (anchor J) j) (pw (num 3) (num 8)) one := by
   intro T C
   let A : PTm n := pw (num 3) (num 8)
-  let x := data C p q (anchor J) j
-  let w := NonprincipalTaylorWeightBounds.weight p (anchor J) j one
-  have hq' := Common.one_le_of_pos hq
-  have hrows := CorrectedCharacterAbel.retained_original_radius q b t hq' hb
   have hrow : Γ ⊢[PRAAx] bounded (entry C (rem one q)) A one := by
     simpa only [CharacterMeanZeroTable.row_body_at] using
-      GaussianPeriodicSums.row_radius_at CharacterMeanZeroTable.rowBody q C A one (rem one q) hrows
+      GaussianPeriodicSums.row_radius_at CharacterMeanZeroTable.rowBody q C A one (rem one q)
+        (CorrectedCharacterAbel.retained_original_radius q b t (Common.one_le_of_pos hq) hb)
         (Multiplicative.rem_lt' hq one)
-  have hw : Γ ⊢[PRAAx] bounded w one one :=
-    NonprincipalTaylorUnitWeight.weight_bounded_one p (anchor J) j one (anchor_positive J) (le_refl _)
-  have eh : Γ ⊢[PRAAx] coefficient C one p q (anchor J) j ≐ qmul (entry C (rem one q)) w :=
-    (GaussianRationalFiniteSum.sum_succ body zero x).eqTrans
+  have eh : Γ ⊢[PRAAx] coefficient C one p q (anchor J) j ≐
+      qmul (entry C (rem one q)) (NonprincipalTaylorWeightBounds.weight p (anchor J) j one) :=
+    (GaussianRationalFiniteSum.sum_succ body zero (data C p q (anchor J) j)).eqTrans
       ((GaussianRationalSyntheticDivision.qadd_congr (GaussianRationalFiniteSum.sum_zero _ _)
         ((body_at zero C p q (anchor J) j).eqTrans
           (NonprincipalTaylorWeightBounds.summand_factor C p q (anchor J) j one))).eqTrans
         (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalHorner.qmul_canonical _ _)))
-  exact bound_congr eh.eqSymm (Common.mul_one_right _) (Common.mul_one_right _) (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) hrow hw)
+  exact bound_congr eh.eqSymm (Common.mul_one_right _) (Common.mul_one_right _)
+    (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) hrow
+      (NonprincipalTaylorUnitWeight.weight_bounded_one p (anchor J) j one (anchor_positive J) (le_refl _)))
 
 /-- A uniform absolute cap for every literal coefficient of any retained
 nonprincipal packet. The proof uses the one-row prefix and its entire
@@ -80,33 +78,27 @@ theorem coefficient_bound (q b J s j : PTm n)
   let p := logStage N j s
   let C := valueTable (sndT T) q (fstT T) t
   let A : PTm n := pw (num 3) (num 8)
-  have hN : Γ ⊢[PRAAx] le one N :=
-    Common.one_le_mul _ _ (Common.one_le_of_pos hq)
-      (Common.one_le_mul _ _
-        (le_trans (anchor_positive J) (le_add_right _ _)) (unit_positive (succ s)))
-  have hcut : Γ ⊢[PRAAx] coefficient C (one+pred N) p q (anchor J) j ≐
+  have hq' := Common.one_le_of_pos hq
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos
+  have hcut : Γ ⊢[PRAAx] coefficient C (one + pred N) p q (anchor J) j ≐
       scheduledExponentCoefficient (sndT T) q (fstT T) J s j := by
-    have e := (add_comm one (pred N)).eqTrans ((succ_eq_add_one _).eqSymm.eqTrans (Common.pos_of_one_le hN).eqSymm)
-    change Γ ⊢[PRAAx] coefficient C (one+pred N) p q (anchor J) j ≐ coefficient C N p q (anchor J) j
-    ipra_congr (coefficient (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-      with [.eqRefl C,e,.eqRefl p,.eqRefl q,.eqRefl _,.eqRefl j]
+    have e : Γ ⊢[PRAAx] one + pred N ≐ N := by ipra_lc -natEq (Common.pos_of_one_le hN)
+    change Γ ⊢[PRAAx] coefficient C (one + pred N) p q (anchor J) j ≐ coefficient C N p q (anchor J) j
+    ipra_rw [e]
   have dist := NonprincipalTaylorCutoffTail.retained_cutoff_distance q b one (pred N) t p J j hq hb (le_refl one)
   have hsmall := norm_from_distance_same (le_refl one)
     (distance_congr hcut (.eqRefl _) (.eqRefl _) (.eqRefl _) dist) (coefficient_head_bound q b t p J j hq hb)
+  have hA : Γ ⊢[PRAAx] anchor J ≐ num 1024 * ((J + num 12) * (J + num 12)) :=
+    congrMul (pw_numeral 2 10) (Common.pw_two _)
   have h₄ : Γ ⊢[PRAAx] le (num 4) (succ (anchor J)) := by
-    have x : Γ ⊢[PRAAx] le (num 4) (pw two (num 10)) :=
-      le_congr (pw_numeral 2 2) (.eqRefl _)
-        (pw_le_pw_exp Common.one_le_two (le_of_eq_add (d := num 8) (by ipra_ring)))
-    have y : Γ ⊢[PRAAx] le one (J+num 12) :=
-      le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) J)
-    exact le_trans x (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
-      (mul_le_mul_left _ (GaussianFactorBudget.power_positive _ _ y))) (le_succ_self _))
-  have low : Γ ⊢[PRAAx] le ((pw two (num 11)*one)*pw (num 4) two) (magnitude q J) :=
-    le_mul_mono (mul_le_mul_left _ (Common.one_le_succ q)) (pw_le_pw _ h₄)
-  have numbers : Γ ⊢[PRAAx] le (A+A) ((pw two (num 11)*one)*pw (num 4) two) :=
-    le_congr (congrAdd (pw_numeral 3 8) (pw_numeral 3 8)).eqSymm
-      (congrMul (congrMul (pw_numeral 2 11) (.eqRefl _)) (pw_numeral 4 2)).eqSymm
-      (le_of_eq_add (d := num 19646) (by ipra_ring))
+    ipra_le! with [hA, (by ipra_pos : Γ ⊢[PRAAx] le one ((J + num 12) * (J + num 12)))]
+  have low : Γ ⊢[PRAAx] le ((pw two (num 11) * one) * pw (num 4) two) (magnitude q J) :=
+    le_mul_mono (mul_le_mul_left _ (by ipra_pos)) (pw_le_pw _ h₄)
+  have numbers : Γ ⊢[PRAAx] le (A + A) ((pw two (num 11) * one) * pw (num 4) two) := by
+    dsimp only [A]
+    ipra_rw [pw_numeral 3 8, (pw_numeral 2 11 : Γ ⊢[PRAAx] pw two (num 11) ≐ _),
+      (pw_numeral 4 2 : Γ ⊢[PRAAx] pw (num 4) two ≐ _)]
+    exact le_of_eq_add (d := num 19646) (by ipra_ring)
   exact GaussianCoefficientNameBounds.bounded_radius_mono_one (le_trans numbers low) hsmall
 
 
@@ -161,29 +153,23 @@ theorem scheduled_budget (q b J k : PTm n)
   have hL := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
     (natural_representation c (GaussianRationalL1.qL1_nonnegative (GaussianTaylorSplitCore.lead S B)))
     (fraction_represents A one (le_refl one)) hlead
-  have hC : Γ ⊢[PRAAx] le (numerator c) (A*denominatorOf c) :=
-    le_congr (one_mul _) (.eqRefl _) hL
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
+  have hC : Γ ⊢[PRAAx] le (numerator c) (A * denominatorOf c) := by ipra_le! with [hL]
   have hD : Γ ⊢[PRAAx] le (succ d) N :=
     le_congr (.eqRefl _) (Common.pos_of_one_le (termCountFor_positive q J (succ k))).eqSymm
       (Common.succ_le_succ (GaussianRationalPolynomialDegree.degree_le S B))
-  have base : Γ ⊢[PRAAx] le (pw R (succ d)*numerator c) (G*denominatorOf c) := by
-    have x := le_mul_mono (pw_le_pw_exp hR hD) hC
-    have cap : Γ ⊢[PRAAx] le (A*pw R N) G :=
-      mul_le_mul_right _ (mul_le_mul_left two (le_succ_self (magnitude q J)))
-    exact le_trans (le_congr (.eqRefl _) (by ipra_ring) x) (mul_le_mul_right _ cap)
-  have hbin : Γ ⊢[PRAAx] le G (unit u) :=
-    le_trans (le_trans (Common.le_add_monus G one) (add_le_add_right _ Common.one_le_two))
-      (GaussianRootSchedule.binary_length_correct _).andE₁
-  have hmul := mul_le_mul_right (unit (succ k))
-    (le_trans base (mul_le_mul_right (denominatorOf c) hbin))
-  have reorder : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐
-      one*(denominatorOf c*(pw two (succ k)*pw two u)) := by
-    change Γ ⊢[PRAAx] (pw two u*denominatorOf c)*pw two (succ k) ≐ _
-    ipra_ring
-  have eq : Γ ⊢[PRAAx] (unit u*denominatorOf c)*unit (succ k) ≐ one*errorDenominator S B t :=
-    reorder.eqTrans (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_add two (succ k) u).eqSymm))
-  exact le_congr (.eqRefl _) eq hmul
+  have cap : Γ ⊢[PRAAx] le (A * pw R N) G :=
+    mul_le_mul_right _ (by ipra_le! using [A] : Γ ⊢[PRAAx] le A (two * succ (magnitude q J)))
+  have base : Γ ⊢[PRAAx] le (pw R (succ d) * numerator c) (G * denominatorOf c) := by
+    ipra_le! with [le_mul_mono (pw_le_pw_exp (by ipra_pos : Γ ⊢[PRAAx] le one R) hD) hC,
+      mul_le_mul_right (denominatorOf c) cap]
+  have hbl : Γ ⊢[PRAAx] le (two + monus G one) (unit u) :=
+    (GaussianRootSchedule.binary_length_correct (two + monus G one)).andE₁
+  have hbin : Γ ⊢[PRAAx] le G (unit u) := by ipra_le! with [Common.le_add_monus G one, hbl]
+  change Γ ⊢[PRAAx] le (pw R (succ d) * numerator c * unit (succ k))
+    (one * (denominatorOf c * pw two (succ k + u)))
+  ipra_rw [pw_add two (succ k) u]
+  exact le_congr (.eqRefl _) (by ipra_lc [unit])
+    (mul_le_mul_right (unit (succ k)) (le_trans base (mul_le_mul_right (denominatorOf c) hbin)))
 
 /-- This is the original split stage and the original scheduled table,
 with the same half of the dyadic error budget as the paper. -/

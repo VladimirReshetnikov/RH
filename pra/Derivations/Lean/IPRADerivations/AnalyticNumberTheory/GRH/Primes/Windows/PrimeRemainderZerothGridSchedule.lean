@@ -35,9 +35,8 @@ def gridFloor (b R r : PTm n) : PTm n :=
   (unit B*(two*B))*b*unit r+unit r*negativeCost b zero
 
 private theorem binary_length_at_most (a R : PTm n) (h : Γ ⊢[PRAAx] le a (unit R)) :
-    Γ ⊢[PRAAx] le (binaryLength a) R := by
-  refine .orE (lt_or_le R (binaryLength a)) ?_ Prf.hyp0
-  exact .botE _ (.impE (binary_length_minimal a R Prf.hyp0) h.wk)
+    Γ ⊢[PRAAx] le (binaryLength a) R :=
+  .orE (lt_or_le R (binaryLength a)) (.botE _ (.impE (binary_length_minimal a R Prf.hyp0) h.wk)) Prf.hyp0
 
 /-- The binary length of the upper terminal cutoff grows linearly with the
 horizon ratio. Doubling a paid exponent makes its geometric tail small
@@ -54,16 +53,15 @@ theorem tail_payment (b r target N : PTm n)
     refine le_of_eq_add (d := num 8*b*W+num 24*b+num 40*W+num 24) ?_
     dsimp only [B,cutoffExponent,R,horizonRatio,D,coefficientMass,W]
     ipra_ring
-  have left : Γ ⊢[PRAAx] le (D*unit r) (unit W) :=
-    le_trans (binary_power_budget D r)
-      (pw_le_pw_exp (Common.one_le_succ one) (le_add_right _ _))
-  have right : Γ ⊢[PRAAx] le (succ W) (unit W) := RationalClosure.succ_le_two_pow W
-  have raw := Common.mul_le_mul left right
-  have join : Γ ⊢[PRAAx] unit W*unit W ≐ unit R :=
-    (pw_add two W W).eqSymm.eqTrans (congrAp2 powF (by dsimp only [R,horizonRatio,W]; ipra_ring) (.eqRefl two))
-  exact le_trans (mul_le_mul_right (unit r)
-    (le_trans (mul_le_mul_left (num 4) (add_le_add_right (num 4) hB)) coeff))
-    (le_congr (by ipra_ring) join raw)
+  have left : Γ ⊢[PRAAx] le (D * unit r) (unit W) :=
+    le_trans (binary_power_budget D r) (pw_le_pw_exp Common.one_le_two (le_add_right _ _))
+  have raw : Γ ⊢[PRAAx] le ((D * unit r) * succ W) (pw two W * pw two W) :=
+    Common.mul_le_mul left (RationalClosure.succ_le_two_pow W)
+  have hR : Γ ⊢[PRAAx] unit R ≐ pw two (W + W) :=
+    congrAp2 powF (by ipra_lc [R, horizonRatio, W]) (.eqRefl two)
+  have h4 : Γ ⊢[PRAAx] le (num 4 * (binaryLength N + num 4)) (D * succ W) := by ipra_le! with [hB, coeff]
+  ipra_rw [hR, pw_add two W W]
+  ipra_le! with [mul_le_mul_right (unit r) h4, raw]
 
 /-- The two denominator-sensitive zeroth errors are paid by one bound
 computed from the same upper terminal cutoff. -/
@@ -73,12 +71,9 @@ theorem denominator_payments (b R r S X : PTm n)
     Γ ⊢[PRAAx] le ((X*(two*binaryLength X))*b*unit r) (succ S) ⋏
       le (unit r*negativeCost b zero) (succ S) := by
   let B := cutoffExponent b R
-  let A := (unit B*(two*B))*b*unit r
-  let N := unit r*negativeCost b zero
-  have log := binary_length_at_most X B hX
-  have norm := Common.mul_le_mul hX (mul_le_mul_left two log)
-  exact .andI (le_trans (mul_le_mul_right (unit r) (mul_le_mul_right b norm))
-    (le_trans (le_add_right A N) hS)) (le_trans (le_add_left N A) hS)
+  have norm := Common.mul_le_mul hX (mul_le_mul_left two (binary_length_at_most X B hX))
+  exact .andI (by ipra_le! with [mul_le_mul_right (unit r) (mul_le_mul_right b norm), hS] using [gridFloor])
+    (by ipra_le! with [hS] using [gridFloor])
 
 /-- The actual last active cut reaches the requested cutoff, and the
 literal full cutoff fits the precomputed upper bound. -/
@@ -99,15 +94,13 @@ theorem literal_cutoffs (grid : Grid) (ratio : PTm 1) (x : PTm n)
     simp only [H,scanHorizon,scalarAt,R,PTm.subst_succ,PTm.subst_mul]
   have oneH : Γ ⊢[PRAAx] le one (scalarAt H x) := by
     rw [read]
-    exact Common.one_le_succ _
-  have tail : Γ ⊢[PRAAx] le (scalarAt grid.denominator x*R) (scalarAt H x) := by
+    ipra_pos
+  have tail : Γ ⊢[PRAAx] le (scalarAt grid.denominator x * R) (scalarAt H x) := by
     rw [read]
-    exact le_succ_self _
-  have window := geometric_scan_window grid ratio x hS ha
-  have active : Γ ⊢[PRAAx] le X N := active_cutoff_le_full grid H x hS oneH
+    ipra_le!
+  ipra_rcases geometric_scan_window grid ratio x hS ha as ⟨hw1, hw2⟩
   have req : Γ ⊢[PRAAx] le target X :=
-    le_trans (binary_length_correct target).andE₁
-      (le_trans (pw_le_pw_exp (Common.one_le_succ one) hTarget) window.andE₁)
-  exact .andI req (.andI active (.andI window.andE₂ (.andI oneH tail)))
+    le_trans (binary_length_correct target).andE₁ (le_trans (pw_le_pw_exp Common.one_le_two hTarget) hw1)
+  exact .andI req (.andI (active_cutoff_le_full grid H x hS oneH) (.andI hw2 (.andI oneH tail)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothGridSchedule

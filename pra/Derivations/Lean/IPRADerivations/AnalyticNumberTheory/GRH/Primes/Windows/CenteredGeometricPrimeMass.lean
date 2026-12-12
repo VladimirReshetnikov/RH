@@ -172,19 +172,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (block_up)
 
 private theorem log_num_le_cutoff (M F X : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] le (logNum M F X) (X*F) := by
-  have mesh_le : Γ ⊢[PRAAx] le M (M*X) :=
-    le_congr (Common.mul_one_right M) (.eqRefl _) (mul_le_mul_left M hX)
-  have exactLog : Γ ⊢[PRAAx] S M F+logNum M F X ≐ S (M*X) F :=
-    (eq_add_of_le (S_mono F mesh_le)).eqSymm
-  have extended := S_mono (Γ := Γ) F (le_add_left (M*X) M)
-  have block := le_trans extended (block_up (M*X) F M)
-  have difference : Γ ⊢[PRAAx] le (logNum M F X) ((M*X)*quo F (succ M)) :=
-    le_of_add_le_add_right (le_congr
-      ((add_comm _ _).eqTrans exactLog).eqSymm (add_comm _ _) block)
-  have quotient : Γ ⊢[PRAAx] le (M*quo F (succ M)) F :=
-    le_trans (mul_le_mul_right (quo F (succ M)) (le_succ_self M))
-      (Division.mul_quo_le (.eqRefl (succ M)))
-  exact le_trans difference (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left X quotient))
+  have exactLog : Γ ⊢[PRAAx] S M F + logNum M F X ≐ S (M * X) F :=
+    (eq_add_of_le (S_mono F (by ipra_le! with [mul_le_mul_left M hX]))).eqSymm
+  have block := le_trans (S_mono (Γ := Γ) F (le_add_left (M * X) M)) (block_up (M * X) F M)
+  have quotient : Γ ⊢[PRAAx] le (M * quo F (succ M)) F :=
+    le_trans (mul_le_mul_right (quo F (succ M)) (le_succ_self M)) (Division.mul_quo_le (.eqRefl (succ M)))
+  ipra_le! with [exactLog, block, mul_le_mul_left X quotient]
 
 /-- The arithmetic mass of the actual clipped source is bounded on its
 original factorial denominator by twice the cutoff plus eight. -/
@@ -201,11 +194,10 @@ theorem arithmetic_mass_cap (data : Data) (x : PTm n)
     Γ ⊢[PRAAx] le (arithmeticMass data x) (fact X*F*(two*(X+num 4))) := by
   intro X F
   let M := scalarAt data.arithmetic.mesh x
-  have mass : Γ ⊢[PRAAx] le (arithmeticMass data x)
-      (two*fact X*(logNum M F X+num 4*F)) :=
+  have mass : Γ ⊢[PRAAx] le (arithmeticMass data x) (two * fact X * (logNum M F X + num 4 * F)) :=
     GeometricPrimeCoefficientMass.coefficient_mass_bound (hData data) x hX hM hL hCheb
-  have pay := mul_le_mul_left (two*fact X) (add_le_add_right (num 4*F) (log_num_le_cutoff M F X hX))
-  exact le_trans mass (le_congr (.eqRefl _) (by ipra_ring) pay)
+  have pay := mul_le_mul_left (two * fact X) (add_le_add_right (num 4 * F) (log_num_le_cutoff M F X hX))
+  ipra_le! with [mass, pay]
 
 /-- Supply the arithmetic and slope caps for the original harmonic
 source, leaving the bound on the sampled center on its own denominator. -/
@@ -249,28 +241,21 @@ theorem uniform_mass_caps_for_harmonic_source (data : Data) (x T C : PTm n)
   let M := scalarAt data.arithmetic.mesh x
   let L := scalarAt data.arithmetic.horizon x
   let F := fact L
-  have cutoffPos : Γ ⊢[PRAAx] le one X := by
-    have floor : Γ ⊢[PRAAx] le (scalarAt data.grid.denominator x*zero) (A*scalarAt data.horizon x) :=
-      le_congr (by ipra_ring) (.eqRefl _) (zero_le _)
-    exact le_congr (pw_zero two) (.eqRefl _)
-      (PrimeRemainderDecaySchedule.last_cutoff_ge_dyadic data.grid data.horizon zero x hS floor)
+  have cutoffPos : Γ ⊢[PRAAx] le one X :=
+    le_congr (pw_zero two) (.eqRefl _)
+      (PrimeRemainderDecaySchedule.last_cutoff_ge_dyadic data.grid data.horizon zero x hS (by ipra_le!))
   have cutoff : Γ ⊢[PRAAx] le X B :=
-    PrimeRemainderDecaySchedule.last_cutoff_le_power data.grid data.horizon (A*T) x hS
-      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hN))
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have exponent : Γ ⊢[PRAAx] le X (two*(two*B)) :=
-    le_trans cutoff (le_trans
-      (le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B h2))
-      (le_congr (one_mul (two*B)) (.eqRefl _) (mul_le_mul_right (two*B) h2)))
-  have meshRoom : Γ ⊢[PRAAx] le (M*X) L :=
+    PrimeRemainderDecaySchedule.last_cutoff_le_power data.grid data.horizon (A * T) x hS
+      (by ipra_le! with [mul_le_mul_left A hN])
+  have meshRoom : Γ ⊢[PRAAx] le (M * X) L :=
     le_trans (mul_le_mul_left M (le_trans (le_succ_self X)
-      (le_trans (RationalClosure.succ_le_two_pow X) (pw_le_pw_exp h2 exponent)))) hCheb
-  have chebRoom : Γ ⊢[PRAAx] le (M*pw two (two*(two*X))) L :=
-    le_trans (mul_le_mul_left M (pw_le_pw_exp h2 (mul_le_mul_left two (mul_le_mul_left two cutoff)))) hCheb
+      (le_trans (RationalClosure.succ_le_two_pow X)
+        (pw_le_pw_exp Common.one_le_two (by ipra_le! with [cutoff]))))) hCheb
+  have chebRoom : Γ ⊢[PRAAx] le (M * pw two (two * (two * X))) L :=
+    le_trans (mul_le_mul_left M (pw_le_pw_exp Common.one_le_two (by ipra_le! with [cutoff]))) hCheb
   have caps := mass_caps_for_harmonic_source data x C cutoffPos hM meshRoom chebRoom hSlope center
-  have widened := le_trans caps.andE₁ (mul_le_mul_left (fact X*F)
-    (mul_le_mul_left two (add_le_add_right (num 4) cutoff)))
-  exact .andI widened caps.andE₂
+  exact .andI (le_trans caps.andE₁
+    (mul_le_mul_left (fact X * F) (by ipra_le! with [cutoff] using [primeMassCap]))) caps.andE₂
 
 /-- The two literal centered source columns share the original denominator and cap. -/
 theorem source_pair_cap (data : Data) (i x T P C : PTm n)
@@ -286,36 +271,29 @@ theorem source_pair_cap (data : Data) (i x T P C : PTm n)
   let L := scalarAt data.logSlope x
   let B := common data x
   let Q := phi (scalarAt data.arithmetic.modulus x)
-  let m := scalarAt data.centerNeg x
-  let p := scalarAt data.centerPos x
   let Z := inst2 (primeBody data) i x
-  have hQ : Γ ⊢[PRAAx] le one Q := totient_positive _ hq
-  let G := largePower data x
-  let F₀ := fact (scalarAt (lastCutoff data.grid data.horizon) x)
-  have commonRead : B = F₀*G := rfl
-  have prime : Γ ⊢[PRAAx] le Z (B*F*P) := le_trans (prime_body_majorant data i x hi)
-    (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] G*(F₀*F*P) ≐ B*F*P from by rw [commonRead]; ipra_ring)
-      (mul_le_mul_left G caps.andE₁))
-  have linear : Γ ⊢[PRAAx] le (L*i) (F*(A*T)) := le_trans
-    (mul_le_mul_left L (le_trans hi hN))
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right T caps.andE₂.andE₂))
-  have scaledLinear : Γ ⊢[PRAAx] le (B*(L*i)) (B*Q*(F*(A*T))) :=
-    le_trans (mul_le_mul_left B linear)
-      (le_congr (one_mul _ ) (by ipra_ring) (mul_le_mul_right (B*(F*(A*T))) hQ))
-  have paid := add_le_add₂
-    (add_le_add₂ (mul_le_mul_left Q prime) (mul_le_mul_left (B*Q) caps.andE₂.andE₁)) scaledLinear
-  have exactRow : Γ ⊢[PRAAx] inst2 (sourcePos data+sourceNeg data) i x ≐
-      (Q*Z+B*Q*(m+p))+B*(L*i) := by
-    simp only [inst2, PTm.subst_add]
-    change Γ ⊢[PRAAx] inst2 (sourcePos data) i x+inst2 (sourceNeg data) i x ≐ _
-    have rawPos : Γ ⊢[PRAAx] inst2 (sourcePos data) i x ≐ Q*Z+B*Q*m := source_pos_at data i x
-    have rawNeg : Γ ⊢[PRAAx] inst2 (sourceNeg data) i x ≐ B*(L*i+Q*p) := source_neg_at data i x
-    exact (congrAdd rawPos rawNeg).eqTrans (by ipra_ring)
-  have group : Γ ⊢[PRAAx] Q*(B*F*P)+B*Q*(F*C)+B*Q*(F*(A*T)) ≐
-      sourceDenominator data x*(P+C+A*T) := by
-    change Γ ⊢[PRAAx] _ ≐ (B*Q*F)*(P+C+A*T)
+  unfold massCaps at caps
+  ipra_rcases caps as ⟨cMass, cCenter, cSlope⟩
+  have hprime : Γ ⊢[PRAAx] largePower data x *
+      (fact (scalarAt (lastCutoff data.grid data.horizon) x) * F * P) ≐ B * F * P := by
+    rw [show B = fact (scalarAt (lastCutoff data.grid data.horizon) x) * largePower data x from rfl]
     ipra_ring
-  exact le_congr exactRow.eqSymm group paid
+  have prime : Γ ⊢[PRAAx] le Z (B * F * P) := le_trans (prime_body_majorant data i x hi)
+    (le_congr (.eqRefl _) hprime (mul_le_mul_left (largePower data x) cMass))
+  have hSlope : Γ ⊢[PRAAx] le (scalarAt data.grid.denominator x * L) (A * F) := cSlope
+  have linear : Γ ⊢[PRAAx] le (L * i) (F * (A * T)) := by
+    ipra_le! with [mul_le_mul_left L (le_trans hi hN), mul_le_mul_right T hSlope]
+  have scaledLinear : Γ ⊢[PRAAx] le (B * (L * i)) (B * Q * (F * (A * T))) := by
+    ipra_le! with [mul_le_mul_left B linear, mul_le_mul_right (B * (F * (A * T))) (totient_positive _ hq)]
+  simp only [inst2, PTm.subst_add]
+  change Γ ⊢[PRAAx] le (inst2 (sourcePos data) i x + inst2 (sourceNeg data) i x)
+    ((B * Q * F) * (P + C + A * T))
+  have rawPos : Γ ⊢[PRAAx] inst2 (sourcePos data) i x ≐ Q * Z + B * Q * scalarAt data.centerNeg x :=
+    source_pos_at data i x
+  have rawNeg : Γ ⊢[PRAAx] inst2 (sourceNeg data) i x ≐ B * (L * i + Q * scalarAt data.centerPos x) :=
+    source_neg_at data i x
+  have hc : Γ ⊢[PRAAx] le (scalarAt data.centerNeg x + scalarAt data.centerPos x) (F * C) := cCenter
+  ipra_le! with [rawPos, rawNeg, mul_le_mul_left Q prime, mul_le_mul_left (B * Q) hc, scaledLinear]
 
 ipra_subst largePower [subst_scalarAt, pw, subst_ap2]
 
@@ -358,24 +336,18 @@ theorem normalized_total_mass_of_rows (data : Data) (x T B : PTm n)
   let D := amplitudeScale data x
   let Ps := ap2 (sumF f) N x
   let Ms := ap2 (sumF g) N x
-  have sums := sum_le_uniform_bound (f+g) rows
-  have sumsRead : Γ ⊢[PRAAx] ap2 (sumF (f+g)) N x ≐ Ps+Ms := sum_add f g N x
-  have separate : Γ ⊢[PRAAx] le (Ps+Ms) (N*(V*B)) := le_congr sumsRead (.eqRefl _) sums
+  have separate : Γ ⊢[PRAAx] le (Ps + Ms) (N * (V * B)) :=
+    le_congr (sum_add f g N x) (.eqRefl _) (sum_le_uniform_bound (f + g) rows)
   have weights := add_le_add₂ (total_amplitude_cap (Γ := Γ) data.grid data.horizon f x)
     (total_amplitude_cap data.grid data.horizon g x)
-  have grouped : Γ ⊢[PRAAx] amplitudeCap data.grid data.horizon x Ps+
-      amplitudeCap data.grid data.horizon x Ms ≐ D*(Ps+Ms) := by
-    unfold amplitudeCap D amplitudeScale momentScale
-    ipra_ring
-  have raw : Γ ⊢[PRAAx] le W (D*(N*(V*B))) :=
-    le_trans (le_congr (.eqRefl W) grouped weights) (mul_le_mul_left D separate)
-  have widened : Γ ⊢[PRAAx] le N (succ S*T) :=
-    le_trans hN (mul_le_mul_right T (le_succ_self S))
-  have volume := mul_le_mul_left A (mul_le_mul_left D (mul_le_mul_right (V*B) widened))
-  have regroup : Γ ⊢[PRAAx] A*(D*((succ S*T)*(V*B))) ≐ (A*T*B)*scaledDenominator data x := by
-    change Γ ⊢[PRAAx] _ ≐ (A*T*B)*(succ S*(D*V))
-    ipra_ring
-  exact le_congr (.eqRefl _) regroup (le_trans (mul_le_mul_left A raw) volume)
+  have raw : Γ ⊢[PRAAx] le W (D * (N * (V * B))) := by
+    have scaled := mul_le_mul_left D separate
+    dsimp only [amplitudeCap, D, amplitudeScale, momentScale, W, Ps, Ms, N] at weights scaled ⊢
+    ipra_le! with [weights, scaled]
+  have volume := mul_le_mul_left (A * D)
+    (mul_le_mul_right (V * B) (le_trans hN (mul_le_mul_right T (le_succ_self S))))
+  change Γ ⊢[PRAAx] le (A * W) ((A * T * B) * (succ S * (D * V)))
+  ipra_le! with [mul_le_mul_left A raw, volume]
 
 theorem normalized_total_mass (data : Data) (x T P C : PTm n)
     (hN : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))

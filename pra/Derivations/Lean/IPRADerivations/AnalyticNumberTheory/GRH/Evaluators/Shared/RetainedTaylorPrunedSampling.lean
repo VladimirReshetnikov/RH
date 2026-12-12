@@ -43,16 +43,13 @@ private theorem length_fits_schedule (q J k v : PTm n)
   let M := termCountFor q J k
   let W := succ M*pw (succ (anchor J)) M
   let B := strictBinaryLength W
-  have wb : Γ ⊢[PRAAx] le W (unit B) :=
-    le_trans (le_trans (Common.le_add_monus W one) (add_le_add_right _ Common.one_le_two))
-      (binary_length_correct _).andE₁
-  have mw : Γ ⊢[PRAAx] le M W :=
-    le_trans (le_succ_self _) (le_congr (Common.mul_one_right _) (.eqRefl _)
-      (mul_le_mul_left (succ M) (GaussianFactorBudget.power_positive _ _ (Common.one_le_succ _))))
-  have leB : Γ ⊢[PRAAx] le (binaryLength M) B := by
-    refine .orE (lt_or_le B (binaryLength M)) ?_ Prf.hyp0
-    exact .botE _ (.impE (binary_length_minimal M B Prf.hyp0) (le_trans mw wb).wk)
-  exact add_le_add₂ (le_trans (le_add_right v (num 526)) (le_trans hk (le_succ_self k))) leB
+  have hpow : Γ ⊢[PRAAx] le one (pw (succ (anchor J)) M) := by ipra_pos
+  have mb : Γ ⊢[PRAAx] le M (unit B) := by
+    ipra_le! with [mul_le_mul_left (succ M) hpow, Common.le_add_monus W one,
+      (binary_length_correct (two + monus W one)).andE₁] using [B, strictBinaryLength, unit, W]
+  have leB : Γ ⊢[PRAAx] le (binaryLength M) B :=
+    .orE (lt_or_le B (binaryLength M)) (.botE _ (.impE (binary_length_minimal M B Prf.hyp0) mb.wk)) Prf.hyp0
+  ipra_le! with [hk, leB] using [coefficientPrecisionFor, phasePrecisionFloor, B, M]
 
 /-- Any shorter cutoff can be used if it pays the original degree
 count at the requested dyadic scale. The raw evaluator may impose its
@@ -75,21 +72,17 @@ theorem scheduled_short_cutoff_sampling (q b J k v z H : PTm n)
   let x := exponentialData q b J k z
   let R : PTm n := pw (num 3) (num 8)
   let body := rowSumBody cell
-  have e : Γ ⊢[PRAAx] N ≐ H+L := eq_add_of_le hHN
-  have hm : Γ ⊢[PRAAx] M ≐ succ (pred M) :=
-    Common.pos_of_one_le (termCountFor_positive q J k)
-  have left : Γ ⊢[PRAAx] sum body (H+L) (pairT (succ (pred M)) x) ≐ sum body N (pairT M x) :=
-    GaussianRationalFiniteSum.sum_index_congr body e.eqSymm (congrPairT hm.eqSymm (.eqRefl _))
-  have right : Γ ⊢[PRAAx] sum body H (pairT (succ (pred M)) x) ≐ sum body H (pairT M x) :=
-    GaussianRationalFiniteSum.sum_index_congr body (.eqRefl H) (congrPairT hm.eqSymm (.eqRefl _))
-  have err : Γ ⊢[PRAAx] distanceBounded (sum body N (pairT M x)) (sum body H (pairT M x)) (M*R) H :=
-    distance_congr left right (congrMul hm.eqSymm (.eqRefl R)) (.eqRefl H)
+  have hm : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (termCountFor_positive q J k)
+  have err : Γ ⊢[PRAAx] distanceBounded (sum body N (pairT M x)) (sum body H (pairT M x)) (M * R) H :=
+    distance_congr
+      (sum_index_congr body (eq_add_of_le hHN).eqSymm (congrPairT hm.eqSymm (.eqRefl _)))
+      (sum_index_congr body (.eqRefl H) (congrPairT hm.eqSymm (.eqRefl _)))
+      (congrMul hm.eqSymm (.eqRefl R)) (.eqRefl H)
       (shared_cutoff_distance q b J (rootClock q J k) (logClock q J k) z H L (pred M) hq hb hH hz)
-  have budget : Γ ⊢[PRAAx] le ((M*R)*unit v) (R*H) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left R pay)
   have d := unit_positive (Γ := Γ) v
   exact distance_triangle_same _ _ _ _ _ _ d
-    (distance_symmetric _ _ _ _ d (distance_radius_mono _ _ _ _ _ _ hH d budget err))
+    (distance_symmetric _ _ _ _ d
+      (distance_radius_mono _ _ _ _ _ _ hH d (by ipra_le! with [mul_le_mul_left R pay]) err))
     (scheduled_common_sampling q b J k v z hq hb hk hz)
 
 /-- Compare the original varying-degree Taylor schedule directly to the
@@ -108,17 +101,18 @@ theorem scheduled_pruned_sampling (q b J k v z : PTm n)
   let H := prunedCutoff q J k v
   let ℓ := binaryLength M
   have qw : Γ ⊢[PRAAx] le one q := Common.one_le_of_pos hq
-  have hH : Γ ⊢[PRAAx] le one H := Common.one_le_mul _ _ qw (unit_positive (v+ℓ))
-  have hpow : Γ ⊢[PRAAx] le (unit (v+ℓ)) (unit (succ s)) :=
-    pw_le_pw_exp Common.one_le_two (le_trans (length_fits_schedule q J k v hk) (le_succ_self s))
-  have hHN : Γ ⊢[PRAAx] le H N := mul_le_mul_left q
-    (le_trans hpow (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right (unit (succ s)) (le_add_left one (anchor J)))))
-  have pay : Γ ⊢[PRAAx] le (M*unit v) H := by
-    have o := mul_le_mul_left (unit v) (binary_length_correct (Γ := Γ) M).andE₁
-    have r := le_congr (mul_comm _ _) (pw_add two v ℓ).eqSymm o
-    exact le_trans r (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (v+ℓ)) qw))
-  exact scheduled_short_cutoff_sampling q b J k v z H hq hb hk hz hH hHN pay
+  have hpow : Γ ⊢[PRAAx] le (unit (v + ℓ)) (unit (succ s)) :=
+    pw_le_pw_exp Common.one_le_two (by ipra_le! with [length_fits_schedule q J k v hk])
+  have hHN : Γ ⊢[PRAAx] le H N := by
+    refine mul_le_mul_left q ?_
+    change Γ ⊢[PRAAx] le (unit (v + ℓ)) ((anchor J + one) * unit (succ s))
+    ipra_le! with [hpow, mul_le_mul_right (unit (succ s)) (by ipra_pos : Γ ⊢[PRAAx] le one (anchor J + one))]
+  have hbl : Γ ⊢[PRAAx] le M (unit ℓ) := (binary_length_correct M).andE₁
+  have hadd : Γ ⊢[PRAAx] unit (v + ℓ) ≐ unit v * unit ℓ := pw_add two v ℓ
+  have pay : Γ ⊢[PRAAx] le (M * unit v) H := by
+    change Γ ⊢[PRAAx] le (M * unit v) (q * unit (v + ℓ))
+    ipra_le! with [mul_le_mul_left (unit v) hbl, hadd, mul_le_mul_right (unit (v + ℓ)) qw]
+  exact scheduled_short_cutoff_sampling q b J k v z H hq hb hk hz (by ipra_pos) hHN pay
 
 open ComplexQuarticDyadicTail (dyadic)
 
@@ -132,13 +126,9 @@ private theorem double_aligned_index (q J k v : PTm n) :
     let t := alignedIndex q J k v
     Γ ⊢[PRAAx] le u (two*t) ⋏ le (two*t) (succ u) := by
   intro u t
-  let r := rem (succ u) two
-  have e : Γ ⊢[PRAAx] succ u ≐ two*t+r ⋏ lt r two := LeanProofs.IPRA.div_mod (succ u) one
-  have hr : Γ ⊢[PRAAx] le r one := Common.le_of_lt_succ e.andE₂
-  have hl : Γ ⊢[PRAAx] le (succ u) (succ (two*t)) :=
-    le_congr e.andE₁.eqSymm (succ_eq_add_one (two*t)).eqSymm (add_le_add_left (two*t) hr)
-  exact .andI ((succ_monus_succ _ _).eqSymm.eqTrans hl)
-    (le_congr (.eqRefl _) e.andE₁.eqSymm (le_add_right (two*t) r))
+  ipra_rcases LeanProofs.IPRA.div_mod (succ u) one as ⟨e, hr⟩
+  exact .andI (by ipra_le! with [e, hr] using [t, alignedIndex])
+    (by ipra_le! with [e] using [t, alignedIndex])
 
 /-- The original Taylor schedule is close to a shortened exponential fold
 whose cutoff is literally a member of the original raw geometric schedule. -/
@@ -158,20 +148,19 @@ theorem scheduled_geometric_sampling (q b J k v z : PTm n)
   let u := v+ℓ
   let H := q*dyadic t
   have qpos : Γ ⊢[PRAAx] le one q := Common.one_le_of_pos hq
-  have halign := double_aligned_index (Γ := Γ) q J k v
-  have ht : Γ ⊢[PRAAx] le (unit u) (dyadic t) := pw_le_pw_exp Common.one_le_two halign.andE₁
-  have hd : Γ ⊢[PRAAx] le one (dyadic t) := unit_positive (two*t)
+  ipra_rcases double_aligned_index (Γ := Γ) q J k v as ⟨ha1, ha2⟩
+  have ht : Γ ⊢[PRAAx] le (unit u) (dyadic t) := pw_le_pw_exp Common.one_le_two ha1
   have hs : Γ ⊢[PRAAx] le (dyadic t) (unit (succ s)) :=
-    pw_le_pw_exp Common.one_le_two (le_trans halign.andE₂ (Common.succ_le_succ (length_fits_schedule q J k v hk)))
-  have bud : Γ ⊢[PRAAx] le (M*unit v) (unit u) :=
+    pw_le_pw_exp Common.one_le_two (le_trans ha2 (Common.succ_le_succ (length_fits_schedule q J k v hk)))
+  have bud : Γ ⊢[PRAAx] le (M * unit v) (unit u) :=
     le_congr (mul_comm _ _) (pw_add two v ℓ).eqSymm
       (mul_le_mul_left (unit v) (binary_length_correct (Γ := Γ) M).andE₁)
-  have pay : Γ ⊢[PRAAx] le (M*unit v) H :=
-    le_trans (le_trans bud ht) (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (dyadic t) qpos))
-  have hH : Γ ⊢[PRAAx] le one H := Common.one_le_mul _ _ qpos hd
-  have hHN : Γ ⊢[PRAAx] le H (cutoff q J s) := mul_le_mul_left q
-    (le_trans hs (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right (unit (succ s)) (le_add_left one (anchor J)))))
-  exact scheduled_short_cutoff_sampling q b J k v z H hq hb hk hz hH hHN pay
+  have hH : Γ ⊢[PRAAx] le one H := Common.one_le_mul _ _ qpos (unit_positive (two * t))
+  have hHN : Γ ⊢[PRAAx] le H (cutoff q J s) := by
+    have hstep : Γ ⊢[PRAAx] le (dyadic t) ((anchor J + one) * unit (succ s)) := by
+      ipra_le! with [hs, mul_le_mul_right (unit (succ s)) (le_add_left one (anchor J))]
+    exact mul_le_mul_left q hstep
+  exact scheduled_short_cutoff_sampling q b J k v z H hq hb hk hz hH hHN
+    (by ipra_le! with [bud, ht, mul_le_mul_right (dyadic t) qpos] using [H])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorPrunedSampling

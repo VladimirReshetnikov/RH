@@ -29,7 +29,7 @@ open RawCharacterHarmonicExponentialReading
   (anchorClock exponentClock logClock radius anchorTaylorRow weighted_phase_against_taylor_row_uniform)
 open RawCharacterNamedAnchorExponential (inversePower)
 open RawCharacterTaylorMeshRetiming
-  (rowInput row_input_bound rowAt meshPrecision actualRowMesh actualRowDegree inverse_power_bound row_mesh_distance
+  (rowInput row_input_bound meshPrecision actualRowMesh actualRowDegree inverse_power_bound row_mesh_distance
     row_input_bound_at_radius row_mesh_distance_at_radius)
 open RawCharacterWeightedPhaseAgreement (displacement)
 
@@ -44,37 +44,25 @@ theorem observation_clock_later (p B M : PTm n) : Γ ⊢[PRAAx] le p (observatio
   le_trans (le_add_right p _) (le_add_right (meshPrecision p B) M)
 
 theorem actual_mesh_later (s N A z : PTm n) : Γ ⊢[PRAAx] le s (actualRowMesh s N A z) := by
-  let p := anchorClock s N A z
-  let R := radius N z
-  let x := GaussianRadiusExponentialName.inputPrecision R p
-  have hp : Γ ⊢[PRAAx] le s p := le_add_right _ _
-  have hx : Γ ⊢[PRAAx] le p x := le_trans (le_add_right p (num 4)) (le_add_right _ _)
-  have hz : Γ ⊢[PRAAx] le x (logClock x N z) :=
-    le_trans (le_add_right x _) (le_add_right (exponentClock x N z) _)
-  exact le_trans hp (le_trans hx hz)
+  ipra_le! using [actualRowMesh, RawCharacterHarmonicExponentialReading.meshClock, GaussianFastValueCut.exponent,
+    GaussianRadiusExponentialName.inputPrecision, anchorClock, logClock, exponentClock]
 
 theorem actual_terms_later (s N A z : PTm n) :
     Γ ⊢[PRAAx] le s (succ (actualRowDegree s N A z)) := by
-  let p := anchorClock s N A z
-  let R := radius N z
-  have hp : Γ ⊢[PRAAx] le s p := le_add_right _ _
-  have hlo : Γ ⊢[PRAAx] le p (GaussianRationalExponentialTail.cutoff R (p+num 4)) :=
-    le_of_eq_add (d := R+R+R*(R+R)+num 8) (by unfold GaussianRationalExponentialTail.cutoff; ipra_ring)
-  exact le_trans hp (le_congr (.eqRefl _) (GaussianRationalExponentialTail.last_successor R (p+num 4)).eqSymm hlo)
+  unfold actualRowDegree RawCharacterHarmonicExponentialReading.cutoff
+  ipra_rw [GaussianRationalExponentialTail.last_successor (radius N z) (anchorClock s N A z + num 4)]
+  ipra_le! using [anchorClock, GaussianFastValueCut.exponent, GaussianRationalExponentialTail.cutoff]
 
 /-- The established exponential cutoff pays both factorial guards. -/
 theorem factorial_guards_of_cutoff (p B M : PTm n) (hM : Γ ⊢[PRAAx] le (ExponentialTail.Nt B p) M) :
     Γ ⊢[PRAAx] le (two*B) (succ M) ⋏ le ((two*pw B M)*unit p) (fact M) := by
-  have start : Γ ⊢[PRAAx] le (two*B) (ExponentialTail.Nt B p) :=
-    le_congr (by ipra_ring) (.eqRefl _) (le_add_right (B+B) _)
-  have cap := GaussianScalarExponentialProductTail.term_dyadic_bound B p M hM
-  have prec : Γ ⊢[PRAAx] le (succ p) (p+num 4) :=
-    le_of_eq_add (d := num 3) (by ipra_ring)
-  have power := GaussianExponentialReference.unit_monotone prec
-  have expand : Γ ⊢[PRAAx] unit (succ p)*pw B M ≐ (two*pw B M)*unit p :=
-    (congrMul (pw_succ two p) (.eqRefl _)).eqTrans (by unfold unit; ipra_ring)
-  exact .andI (le_trans (le_trans start hM) (le_succ_self M))
-    (le_trans (le_congr expand (.eqRefl _) (mul_le_mul_right (pw B M) power)) cap)
+  have cap : Γ ⊢[PRAAx] le (unit (p + num 4) * pw B M) (fact M) :=
+    GaussianScalarExponentialProductTail.term_dyadic_bound B p M hM
+  have power := GaussianExponentialReference.unit_monotone
+    (by ipra_le! : Γ ⊢[PRAAx] le (succ p) (p + num 4))
+  have hsucc : Γ ⊢[PRAAx] unit (succ p) ≐ unit p * two := pw_succ two p
+  refine .andI (by ipra_le! with [hM] using [ExponentialTail.Nt]) ?_
+  ipra_le! with [cap, mul_le_mul_right (pw B M) power, hsucc]
 
 private theorem common_degree_distance_of_input_bound (p j M L N A z B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hInput : Γ ⊢[PRAAx] bounded (rowInput j N z) B one)
@@ -84,15 +72,13 @@ private theorem common_degree_distance_of_input_bound (p j M L N A z B : PTm n) 
   let q := rowInput j N z
   let k := monus L M
   have tail := GaussianExponentialRationalRadiusTail.finite_remainder q B one M k
-    (le_refl one) hInput
-    (le_congr (.eqRefl _) (one_mul _).eqSymm hTail)
-  have align : Γ ⊢[PRAAx] scalarPrefix q (M+k) ≐ scalarPrefix q L :=
+    (le_refl one) hInput (by ipra_le! with [hTail])
+  have align : Γ ⊢[PRAAx] scalarPrefix q (M + k) ≐ scalarPrefix q L :=
     GaussianRationalFiniteSum.sum_index_congr scalarBody (eq_add_of_le hML).eqSymm (.eqRefl q)
-  have size : Γ ⊢[PRAAx] pw one M*fact M ≐ fact M :=
-    (congrMul (pw_base_one M) (.eqRefl _)).eqTrans (one_mul _)
-  have error := distance_congr align (.eqRefl _) (.eqRefl _) size tail
+  have error := distance_congr align (.eqRefl _) (.eqRefl _)
+    ((congrMul (pw_base_one M) (.eqRefl _)).eqTrans (one_mul _)) tail
   have small := distance_radius_mono _ _ _ _ one (unit p) (factorial_positive M) (unit_positive p)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm hBudget) error
+    (by ipra_le! with [hBudget]) error
   exact multiply_distance_bound _ _ _ _ _ (unit_positive p) (inverse_power_bound A N hN) small
 
 theorem common_degree_distance (p j M L N A z B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
@@ -111,12 +97,12 @@ private theorem finish_common_row (p v cost t j M N A z B : PTm n)
     (retimed : Γ ⊢[PRAAx] distanceBounded (anchorTaylorRow t N A z)
       (commonRow j (succ (actualRowDegree t N A z)) N A z) cost (unit v)) :
     Γ ⊢[PRAAx] distanceBounded (anchorTaylorRow t N A z) (commonRow j M N A z) two (unit p) := by
-  have mesh := distance_radius_mono _ _ _ _ one (unit p) (unit_positive v) (unit_positive p)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm pay) retimed
-  have degree := common_degree_distance_of_input_bound p j M _ N A z B hN hInput
-    (le_trans hM (actual_terms_later t N A z)) hTail hBudget
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) mesh degree)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive p)
+      (distance_radius_mono _ _ _ _ one (unit p) (unit_positive v) (unit_positive p)
+        (by ipra_le! with [pay]) retimed)
+      (common_degree_distance_of_input_bound p j M _ N A z B hN hInput
+        (le_trans hM (actual_terms_later t N A z)) hTail hBudget))
 
 theorem actual_row_against_common (p j M N A z B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hz : Γ ⊢[PRAAx] bounded z one one)
@@ -209,10 +195,8 @@ theorem weighted_phase_against_common_row_at_radius (p j M K N A a b tpos tneg d
     (hBudget : Γ ⊢[PRAAx] le ((two*pw (B*L) M)*unit p) (fact M)) :
     Γ ⊢[PRAAx] distanceBounded (ComplexQuarticVariation.weightedPhase K p a b tpos tneg den N)
       (commonRow j M N A (displacement A a b tpos tneg den)) (num 15) (unit p) := by
-  let v := meshPrecisionAtRadius p B L
-  let t := observationClockAtRadius p B L M
-  have later : Γ ⊢[PRAAx] le p t := le_trans (le_add_right p _) (le_add_right v M)
-  exact weighted_phase_via_row p t K N A a b tpos tneg den _ hN hb hd later hK
+  exact weighted_phase_via_row p (observationClockAtRadius p B L M) K N A a b tpos tneg den _
+    hN hb hd (le_trans (le_add_right p _) (le_add_right _ M)) hK
     (actual_row_against_common_at_radius p j M N A _ B L hN hz hnew hold hj hTail hBudget)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterCommonTaylorRow
