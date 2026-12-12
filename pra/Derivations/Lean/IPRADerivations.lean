@@ -4227,6 +4227,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalPair
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalIndex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalPrime
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalSource
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedLocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHarmonicRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHarmonicProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceLog
