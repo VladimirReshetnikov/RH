@@ -2910,6 +2910,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularChange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularPairing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFourier
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAffine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularOrigin
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitContract
