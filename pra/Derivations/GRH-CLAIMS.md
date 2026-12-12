@@ -6535,11 +6535,18 @@ The four tasks below describe what is needed for a determinant proof.
    The [one-table construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeRemainder.lean)
    only needs the complementary terms and one class law. The
    [trace version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeTrace.lean)
-   permits cancellation across coordinates too. Prove that
-   the original principal trace exceeds the corrected one by
-   at most `32d`, verify the local isometries and the class
-   permutation, and establish the raw moment bound. Identify
-   the computed Gram matrices on the actual removed columns.
+   permits cancellation across coordinates too. It suffices
+   to prove a [scalar comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeRational.lean)
+   with a rational function on the group. Its pairing is
+   [unchanged for every supported cycle](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselScalarCycle.lean)
+   with total zero and value one at zero. The [squared criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeSquare.lean)
+   allows total squared error up to `1/2` on the means. It also
+   gives a direct test on the original traces at square-root
+   precision in the group size. Establish the
+   comparison on the actual amplitudes, verify the local
+   isometries and the class permutation, and prove the raw
+   moment bound. Identify the computed Gram matrices on the
+   actual removed columns.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6583,9 +6590,13 @@ The four tasks below describe what is needed for a determinant proof.
    [basis presentation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassGeometric.lean)
    supplies it from the reference unit and simultaneous congruences.
    One can also [select representatives](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPartialRows.lean)
-   if they alone meet the unchanged threshold. Construct the
-   actual presentation or a more general coefficient system and
-   prove the weighted comparison with the series.
+   if they alone meet the unchanged threshold. The [native count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassNativeDimension.lean)
+   works in the recorded bases without requiring a leading
+   coefficient of one. The [tensor construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassTensorDimension.lean)
+   installs the quadratic block with a supplied cyclotomic
+   factor. Construct that factor for the full ordinary field,
+   identify the trace in the integral basis and prove the
+   weighted comparison with the series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6632,8 +6643,11 @@ The four tasks below describe what is needed for a determinant proof.
    use the same derivative with error constants independent of the
    finite cutoff. The [joint quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiComplexAtInterval.lean)
    handles nonnegative coordinate steps within one interval.
-   Control changes of center and signed steps, then pass to the
-   full series. Identify the resulting section algebraically
+   The [shifted quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiAcrossQuotient.lean)
+   covers a change of center for vertical steps shorter than
+   one period, with cutoff depending on the physical step.
+   Handle signed steps and pass to the full series.
+   Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
@@ -6679,9 +6693,11 @@ The four tasks below describe what is needed for a determinant proof.
    on two frames and the three lattice maps. For a [cyclic lattice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitPrimes.lean)
    it suffices to provide a generator, a nonsingular power basis,
    the polynomial identities and four families of first-column
-   minor bounds at the exceptional primes. Construct the frame
-   certificates and prove these conditions or give general
-   simultaneous lattice maps.
+   minor bounds at the exceptional primes. The [general construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimes.lean)
+   computes a simultaneous lattice for the three commuting
+   actions. Provide the integral monic recurrences on the
+   successive starting bases, the frame certificates, the
+   cofactor identities and the local loss estimates.
    In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
    suffice for rank and the inverse prices. Alternatively prove
