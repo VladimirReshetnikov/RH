@@ -4417,18 +4417,31 @@ instances would leave this quantifier open.
 
 ### The finite matrix comparison
 
-[`OrdinaryInvolutionBounded.rh_of_rational_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRationalEndpoint.lean)
-reduces ordinary RH to two [guarded comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRationalComparison.lean).
-Each one uses a rational translation program and a polynomial matrix. The two
-witnesses remain to be constructed. The reduction factors through the earlier
-[`rh_of_projector_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionProjectorEndpoint.lean).
+[**`OrdinaryInvolutionBounded.rh_of_paired_comparisons`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPairedEndpoint.lean)
+takes two `PairedWitness` values, at `N` and `2N`. Each contains primitive recursive programs
+and a proof of [`TerminalPairedComparison.checks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPairedComparison.lean) under
+the cofinal guard. **Both witnesses remain open.** The following is a sufficient route to
+the two scalar inequalities. A direct proof of the inequalities would suffice as well.
 
-For each comparison, first restrict the supplied translation matrices to the product
-grid basis below. At each greedy step the program finds pivots in the selected
-columns and computes the projection onto their span. The final rank also fixes the
-multiplicity of the rounded prime contributions. Their sum pays the
-[price of the chosen ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainCeiling.lean).
-The determinant bound must hold at that ceiling.
+| Work remaining for each input | What the checked derivations supply |
+|---|---|
+| Choose a positive logarithmic scale and construct the [full translation action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalFullAction.lean). Verify the dimensions, level bounds, group action and a rectangular matrix `R` with orthonormal rows whose projection `R*R` commutes with the action. | [The retained action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadInducedAction.lean) and its translate program are computed. [The selected rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSelectedRange.lean) lies between one and the retained dimension once the action tests hold. |
+| Prove the [three scalar estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadOriginalMoments.lean) on these translates. They bound the normalized Gram error, discarded energy and reference correlations. | [Gram splitting](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadGramPythagoras.lean) and [transfer of both moments](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRetainedMoments.lean) give all the frame and history bounds used by greedy selection. |
+| Construct two compatible polynomial tables and a monic polynomial `F`. Verify the inverses of `X F′` and the reduced determinant modulo `F`. Bound the selected and auxiliary columns at the computed allowance. | [The polynomial pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossPair.lean) gives the determinant matrix and exact entries at the solver samples. [The selected allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossAllowance.lean) is maximal for the given auxiliary exponent. [Coefficient bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossCoefficient.lean) or [power reductions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossReduced.lean) suffice for the row checks. |
+| Supply compatible prime weights and [local lattices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean). For each active prime prove full rank of the change of basis, the intertwining equation and integrality of the transformed matrix. | The local tests give the signed valuation bounds. [The ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainCeiling.lean) puts those bounds and the determinant estimate on the same scale. |
+
+There is also a sufficient [strict remainder test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossStrict.lean)
+for the determinant bound. It adapts the solver precision after the polynomial
+reductions. This is an alternative to the fixed sample inspections in `checks`.
+
+The main construction problem is simultaneous. The selected rank fixes the column split
+and the multiplicity of the prime gains. The same determinant must satisfy both the
+archimedean bound and the finite-prime tests. A proof about an unrelated polynomial
+matrix or an isolated numerical instance does not supply these witnesses.
+
+The [more general rational comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRationalEndpoint.lean)
+also allows a supplied polynomial matrix and approximate entry comparisons.
+Both routes use [`rh_of_projector_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionProjectorEndpoint.lean).
 
 **What is proved on product grids.** With `c ≥ 1` blocks of `f` cyclic factors of
 length `z+1` and `z ≥ 1`, the primitive recursive transform takes `c·z^f` signed
@@ -4456,22 +4469,21 @@ the old span and `Q` onto its preimage in the grid. If `R` clears the entries of
 | [`SpreadRealTrace.projected`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectionWindow.lean) | The signed window used for selection equals `R² D` times the real trace of `Y* P Y`. |
 | [`SpreadTranslatedArray.comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedCode.lean) | A comparison of the cross Gram magnitudes with the identity block gives covariance at every history. |
 
-**Which estimates remain.** The input to [the action comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalActionComparison.lean)
-is independent of the greedy history. For the actual translates, prove the
-[isometric action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedAction.lean),
-[near-isometry at the identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNearIsometry.lean)
-and [rational second moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedPayment.lean).
-These give the estimates for every selection step.
+**Reading the three estimates.** Write `Y` for the full translate at the identity,
+`d` for the number of columns and `L` for the retained dimension. For the accuracy
+`A = 8 b²` and allowances `h ≥ 1`, `w ≥ 0`, put `H = 2h + w`. All squared norms below
+are sums of squared absolute values of entries.
 
-On the determinant side, construct a compatible polynomial matrix and prove the
-[two inverse tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossFinite.lean)
-modulo the monic polynomial. One test inverts the reduced determinant and the
-other inverts the variable times the derivative. Prove the row bounds and
-[entry comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossEntries.lean)
-at the computed samples. The [prime contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSourceTarget.lean)
-must cover the selected exponent after the loss and rounding allowances.
-[Local lattice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean)
-are still needed at the finite primes. The
+1. The [computed deviation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadGramDeviation.lean) `(A H I − Y*Y)/(2h)` has squared norm at most `d`.
+2. The [discarded part](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadGramPythagoras.lean) `Y − R*R Y` has squared norm at most `d w`.
+3. For `G` translates `Y_g`, the [reference moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTranslatedPayment.lean) satisfies
+   `L ∑_g ‖Y*Y_g‖² ≤ G d² A (A+1) H²`.
+
+**Reading the prime contributions.** For the original arithmetic source,
+[the class-one balance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassNumerator.lean) uses the near and far
+smoothed prime sums, and [the full-unit calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionKernel.lean)
+evaluates the other local weight. The combined numerical bound must still fit the
+chosen determinant and local data. The
 [determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
 gives the mathematical background.
 
