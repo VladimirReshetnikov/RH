@@ -328,12 +328,65 @@ show that selection and rank are inverse maps between the survivor
 indices and all bounded tuples acting by permutations at each place.
 Thus the count in the volume bound uses exactly these tuples.
 
+## From the tuple list to the level test
+
+[Multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularProduct.lean)
+acts on each column of the right operand. The
+[composition law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularComposition.lean)
+uses the finite adjoint identity to exchange the two sums.
+To [compute the inverse tuple](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularReciprocal.lean),
+use the preimages of the coordinate vectors as columns.
+Both inverse products are the identity.
+
+The first row of a projection is reserved for the identity.
+Let $A$ be the first tuple in the filtered list. The
+[group enumeration](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularOrigin.lean)
+sends the tuple $B$ at each index to $BA^{-1}$ and recovers the
+index of $C$ by ranking $CA$. The list size is unchanged and
+index zero now represents the identity. The
+[`onWords` program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitOrigin.lean)
+reads the original matrix table in this order. The conjugation
+program fixes zero and reads the conjugated word at every index.
+
+[Conjugation and right translation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPermutations.lean)
+permute this interval. Applying conjugation by $g$ and then by
+$j$ gives conjugation by $jg$. The
+[class mean](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAction.lean)
+is invariant under conjugation, and
+[`correlation_formula`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCounting.lean)
+expresses its squared norm as $C/|G|$, where
+
+$$
+C=\sum_{g,h\in G}\overline{F(h)} F(ghg^{-1}).
+$$
+
+For a list of $D>0$ terms of the dual average, write $B_i$ for
+the global count of admissible bases at term $i$. The
+[aggregate bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCounting.lean)
+sums the local estimates, given the basis lists and global
+comparison, to obtain
+
+$$
+|V|\sum_{i<D} B_i \le 2D|G|.
+$$
+
+Thus the remaining correlation comparison is
+$DC\le |V|\sum_{i<D} B_i$. In the proposed argument the terms
+are the pairs $(X,t)$ in $H\times\mathbf F_p^\times$ and
+the comparison is an equality. The
+[level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLevel.lean)
+accepts the inequality and transfers the bound to the original
+character under the phase-trace and projection hypotheses.
+
 ## What remains
 
-Relate this enumeration to the translations in the split model.
-Construct the admissible lists, recurrences and relative frames,
-prove separation in each fibre and the global product bound, and
-establish the trace and averaging identities.
+Construct the actual reduction to the split model, including the
+scalar conjugations and the phase-trace identity. Construct the
+admissible lists, recurrences and relative frames, prove separation
+in each fibre and the global product bound, and establish the
+correlation comparison by the change of counting order above.
+The projection still needs orthogonality, conjugacy invariance of
+its scaled first row and the diagonal bound.
 
 This argument concerns the character term in the level tests.
 The Gram, residual and moment estimates have separate hypotheses.
