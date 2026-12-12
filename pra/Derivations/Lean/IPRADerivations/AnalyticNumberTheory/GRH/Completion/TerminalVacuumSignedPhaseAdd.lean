@@ -40,6 +40,27 @@ private theorem reduced_natural (P r : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   exact read.eqTrans ((monus_zero _).eqTrans
     ((congrAdd (.eqRefl _) ((congrMul b (.eqRefl P)).eqTrans (zero_mul _))).eqTrans (add_zero _)))
 
+/-- Natural indices have their original native remainder. -/
+theorem remainder_nat (P g : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
+    Γ ⊢[PRAAx] remainder (ZT.ofNat g) P ≐ rem g P := by
+  have read := natural_divmod g P hP
+  have e : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat g-ZT.ofNat (rem g P)) (ZT.ofNat P*ZT.ofNat (quo g P)) := by
+    ipra_lc natEq read.andE₁
+  exact (same_residue P _ _ _ hP e).eqTrans (reduced_natural P _ hP read.andE₂)
+
+/-- Negative indices use the reduced complementary digit, including
+the zero remainder case. -/
+theorem remainder_neg_nat (P g : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
+    Γ ⊢[PRAAx] remainder (-ZT.ofNat g) P ≐ rem (monus P (rem g P)) P := by
+  let r := rem g P
+  let w := monus P r
+  have gDiv := natural_divmod g P hP
+  have cut := eq_add_of_le (le_of_lt gDiv.andE₂)
+  have e : Γ ⊢[PRAAx] ZT.eq (-ZT.ofNat g-ZT.ofNat w)
+      (ZT.ofNat P*(-ZT.ofNat (quo g P)-ZT.ofNat one)) := by
+    ipra_lc -natEq gDiv.andE₁+natEq cut
+  exact (same_residue P _ _ _ hP e).eqTrans (remainder_nat P w hP)
+
 /-- Reducing two signed indices separately, adding, and reducing once
 more gives the same literal digit as adding them first. -/
 theorem remainder_add (P : PTm n) (a b : ZT n) (hP : Γ ⊢[PRAAx] le one P) :
@@ -76,6 +97,8 @@ theorem phase_product (p P t : PTm n) (a b : ZT n) (hP : Γ ⊢[PRAAx] le one P)
     (root_sample_product_mod p P _ _ t _ hP (euclidean a P hP).andE₂ (euclidean b P hP).andE₂ late
       (full_turn_sample_bound p P t hP late))
 
+#print axioms remainder_nat
+#print axioms remainder_neg_nat
 #print axioms remainder_add
 #print axioms phase_product
 
