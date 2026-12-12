@@ -2562,6 +2562,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFilling
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkRoot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkChosenPrime
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkPrincipal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselColumns
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselFactorials
