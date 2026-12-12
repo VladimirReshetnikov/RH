@@ -10,7 +10,7 @@ uses the source and the preprint. We have not run the external comparator.
 
 **Recommendation.** Retain the determinant proof as the main route. Test
 Gaussian smoothing at the existing finite root cut as a separate route.
-Two finite steps of that experiment are checked below. The main
+Three finite steps of that experiment are checked below. The main
 question is whether the prime excess can be detected before the
 errors in the approximations become too large.
 
@@ -41,7 +41,7 @@ zero to it requires a separate argument. In particular, the paper's use of a gen
 with real part below one cannot be deduced solely from a failed cut,
 whose rectangle extends rightward to two.
 
-## Two finite simplifications
+## Three finite simplifications
 
 ### An explicit Gaussian parameter
 
@@ -119,6 +119,95 @@ justify resolving a gap of order $1/D^3$. We still need a bound on
 the total tail, control of approximation errors and a phase argument
 for coincident or very close contributions.
 
+### Choosing a group of nearby terms with a common window
+
+There is a way to avoid dependence on the grid spacing in the preceding
+comparison. The [paper](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1874-L1967)
+isolates a leading zero up to conjugation and then selects intervals
+where its contribution has the desired sign. For rational approximations,
+we can keep a group of nearby entries, including repeats. We control
+their **relative** Gaussian phases. Obtaining a positive sum also
+requires control of the coefficients and of the common phase.
+
+Use the integer $C=1+1024T+32TH^2$, where $H$ bounds the absolute
+ordinate of the crossed entry. Write $f_i$ for the rates above.
+For a list indexed by $0\le i\le k$, on a common grid with
+$0\le\beta_i\le2$ and $\gamma_i$ the absolute ordinate, [select](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianSelect.lean)
+
+$
+\star \in \operatorname{argmax}_i
+\left(f_i(1)+\frac{\beta_i^2}{2C}\right),
+\qquad w_0=1+\frac{\beta_{\star}}{C}.
+$
+
+Completing the square gives
+
+$
+d_i=2C\big(f_{\star}(w_0)-f_i(w_0)\big)
+\ \ge\ (\beta_{\star}-\beta_i)^2 .
+$
+
+The [computed loss](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakLoss.lean) is exactly the integer $D^2d_i$.
+For any positive inverse radius $r$, take
+$|w-w_0|\le1/(4Cr)$. If the list contains a point with
+$\beta_i>1/2+1/(16T)$ and $\gamma_i\le H$, then
+[peak_excess](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakReport.lean) proves $f_{\star}(w)>-1/2+8\delta$
+on the whole interval. The [crossing estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakWindow.lean)
+also applies directly to the report entry on its original denominator
+with $H=J+1$.
+
+For a nondecreasing schedule of positive integers
+$r_0,\ldots,r_{k+1}$, [cluster_at](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianCluster.lean) constructs one
+$j\le k$ such that, for every $i$,
+
+$
+d_i r_j^2\ge1\quad\text{or}\quad d_i r_{j+1}^2<1 .
+$
+
+Indeed the threshold test for each point changes at most once.
+The winner's test never changes. [Finite counting](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianAnnulus.lean)
+therefore leaves one of the $k+1$ steps with no change at all.
+
+Set $r=r_j$ and $s=r_{j+1}$. The theorem
+[cluster_split](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakSplit.lean) gives the following alternatives
+throughout the **same** window, with $w\le2$.
+
+* If $d_i r^2\ge1$, then [the rate gap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakFar.lean)
+  $f_{\star}(w)-f_i(w)\ge1/(4Cr^2)$ persists. Indeed
+  $2C|\beta_{\star}-\beta_i||w-w_0|\le\sqrt{d_i}/(2r)\le d_i/2$.
+* If $d_i s^2<1$, then [the coordinate bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakNear.lean)
+  are $|\beta_i-\beta_{\star}|\le1/s$ and
+  $|\gamma_i^2-\gamma_{\star}^2|\le(2C+11)/s$. In particular,
+  $s\ge(2C+11)m^2$ gives [both coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakHeight.lean)
+  within $1/m$ for any positive integer $m$. This works down to
+  height zero. If $\gamma_{\star}\le H_{\star}$ and
+  $\phi_i(w)=\gamma_i(w+(\beta_i-1)/C)$, the
+  [imaginary exponent per unit log scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryGaussianPeakPhase.lean) satisfies
+
+$
+|\phi_i(w)-\phi_{\star}(w)|\le\frac{2C+H_{\star}+3}{Cm}.
+$
+
+The order of choices matters. After fixing $r_j$, choose a target
+log scale $L_j$ large enough for the distant terms to decay. Then
+choose $m$ large enough that $L_j(2C+H_{\star}+3)/(Cm)$ is small and
+take $r_{j+1}\ge(2C+11)m^2$. The search can select a step after the
+entire schedule is fixed. With a grid-independent bound on $k$ and
+the heights, these comparisons put no grid denominator in the
+window width or rate gap. A long schedule can still force very
+large log scales.
+
+This proves a finite alternative to isolating every pair of
+approximations. To use it in the explicit formula, we need a uniform
+bound on the number of relevant entries, a link from the computed
+list to the zero contributions with multiplicities, and errors small
+enough at the selected scale. We also need a lower bound on the
+interval transform, its variation across the group, control of
+the summed tail, and intervals where the common oscillation has
+the required sign. The peak can shift the center of the dilation
+window. Its location and width must fit the truncation and dilation
+bounds in the prime argument.
+
 ### Separate all the prime samples at once
 
 For the [interval selection](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2005-L2099) use the period
@@ -149,7 +238,7 @@ estimate and simultaneous choice over a finite dilation net to prove.
    obtain a common family of dilations with the required weighted excess.
    Budget the error in the roots, their phases, the omitted ordinates,
    higher powers and trimming. The checked calculations above
-   give rate, separation and pointwise tail bounds.
+   give rate, separation, relative phase and pointwise tail bounds.
 2. **Quantitative tensor comparison.** Replace the simultaneous choice
    of [tensor functionals](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2342-L2378) and the
    [limiting construction of certificates](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L5501-L5566)
