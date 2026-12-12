@@ -5548,10 +5548,13 @@ determinant argument.
   discharge the matrix identities and both orbit recurrences.
   The [mean energy bound of two](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitNormalizedMass.lean)
   for the normalized phase needs only primality and `2s ≤ p−1`.
-  For the actual character the [entry criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPhaseLevel.lean)
-  still needs the projection conditions and the conjugated trace
-  entries for one scalar table. Constructing them requires the
-  split and rescaling of the original reduction.
+  The [diagonal calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalTests.lean)
+  computes every scalar conjugation and recovers all the sample
+  tests. The [trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalLevel.lean)
+  still needs the actual trace rule on the original group elements,
+  a common table with value one at zero and total zero, and the
+  projection conditions. The split and rescaling of the original
+  reduction remain open.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -5581,11 +5584,17 @@ determinant argument.
   inverse rows. The [source adjoint](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceAdjoint.lean)
   and [integral combinations of columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceLift.lean)
   give a [dimension criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceDescent.lean)
-  with generator tests only on forward columns. We still need
-  integrality of the forward matrix and the inverse cleared by
-  `p²`, the target basis trace agreement, and a left inverse of
-  the source trace form modulo `p²`. The lattice lists, marked
-  isometries, frames, shell estimates and endpoint counts remain.
+  with generator tests only on forward columns. A
+  [cleared integral trace dual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDiscriminantDual.lean)
+  with adjoint product `A* S = Δ I` supplies both modular certificates
+  at every prime avoiding `Δ`. At each mark the splitting identities
+  [reduce the denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborPrimeDenominator.lean)
+  from a power of the prime to its square. The
+  [dimension theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborPrimeDescent.lean)
+  accepts integrality of `p^N G` for the inverse in dimension `N`.
+  We still need the dual and good prime, the forward generator
+  and trace conditions, this coarser denominator, the lattice
+  lists, marked splittings, frames, shell estimates and counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5621,8 +5630,13 @@ determinant argument.
   and the [matrix residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicMatrixResidual.lean)
   give an [exact multiplication trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicMultiplicationTrace.lean)
   for every positive conductor and rational scalar coefficient row.
-  We still need to connect this formula to the original conjugate
-  coordinates and the common generator.
+  The [shifted trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicShiftedTrace.lean)
+  at exponent `P−k` recovers the zeta numerator for `k ≤ P`.
+  Multiplying by `−1/P` gives the [original coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicOriginalCoordinate.lean)
+  and its observation at each coprime label. This covers rational
+  scalar rows. For the relative coefficient field we still need
+  compatibility of specialization and trace at each embedding,
+  then the construction for one common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
