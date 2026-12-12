@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowFloorPayment
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Transfer the selected signed inequality to the two ordinary
 finite smoothed prime remainders on their own denominators. -/
@@ -19,7 +21,7 @@ open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open CenteredGeometricPrimeModel (sourceDenominator)
 open CenteredGeometricPrimeModelGuard (common_positive totient_positive)
-open CenteredGeometricPrimeMoment (Data common harmonicSlope)
+open CenteredGeometricPrimeMoment (Data harmonicSlope)
 open CenteredGeometricPrimeSource (sourceNeg sourcePos)
 open CenteredGeometricPrimeWindow (matchingParameters)
 open GammaEulerMesh (factorial_positive)
@@ -27,7 +29,7 @@ open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
 open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents subst_radiusPoint)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (positive_product represents represents_congr)
+open GaussianRationalHorner (represents represents_congr)
 open GaussianRationalMetric (bounded_to_cleared distanceBounded qsub qsub_represents subst_qsub)
 open GaussianRootAlgebra (equal_refl re_sub im_sub)
 open PrimeRemainderGeometricHinge (lastCutoff)
@@ -48,7 +50,7 @@ private theorem scaled_radius_represents (A B C D : PTm n)
     (hD : Γ ⊢[PRAAx] B*C ≐ D) :
     Γ ⊢[PRAAx] represents (radiusPoint A B) (radiusNumerator (A*C)) D :=
   represents_congr (radius_rescale A B C hB hC) (equal_refl _) hD
-    (radius_represents (A*C) (B*C) (positive_product B C hB hC))
+    (radius_represents (A*C) (B*C) (by ipra_pos [hB, hC]))
 
 /-- Read the upper inequality on the original signed integer
 numerators from the exact distance of two real rational differences. -/
@@ -65,7 +67,7 @@ theorem signed_radius_upper (ap am B bp bm E U V : PTm n)
   let L := E*ap+B*bm
   let R := E*am+B*bp
   let z : ZT n := ⟨L,R⟩
-  have hT : Γ ⊢[PRAAx] le one T := positive_product B E hB hE
+  have hT : Γ ⊢[PRAAx] le one T := by ipra_pos [hB, hE] using [T]
   have ar (u : PTm n) : Γ ⊢[PRAAx] represents (radiusPoint u B) (radiusNumerator (u*E)) T :=
     scaled_radius_represents u B E T hB hE (.eqRefl T)
   have br (u : PTm n) : Γ ⊢[PRAAx] represents (radiusPoint u E) (radiusNumerator (u*B)) T :=
@@ -84,8 +86,7 @@ theorem signed_radius_upper (ap am B bp bm E U V : PTm n)
   have magnitude : Γ ⊢[PRAAx] le (V*ad L R) (U*T) :=
     Common.le_of_sq_le (le_congr ((congrMul (.eqRefl _) length).eqTrans (by ipra_ring))
       (by ipra_ring) square)
-  exact le_trans (le_congr (.eqRefl _) (mul_add V R (ad L R)) (mul_le_mul_left V (le_add_ad L R)))
-    (add_le_add_left (V*R) magnitude)
+  ipra_le! with [le_add_ad L R, magnitude] using [L, R, T]
 
 /-- Substitute the two ordinary remainder numerators into the exact
 selected weighted window, accounting for both integer rounding errors. -/
@@ -98,16 +99,12 @@ theorem transfer_signed_inequality (fp fm gp gm Zf Zg P M R S F G U V B A C : PT
     (gnear : Γ ⊢[PRAAx] distanceBounded (qsub (radiusPoint gp Zg) (radiusPoint gm Zg))
       (qsub (radiusPoint R G) (radiusPoint S G)) C B) :
     Γ ⊢[PRAAx] le (B*(U*G*P+V*F*S)) (B*(U*G*M+V*F*R)+(U+U*A+V*C)*F*G) := by
-  let Z := Zf*Zg
-  let common := B*F*G*(U*Zg*(fm+fp)+V*Zf*(gp+gm))
   have fbound := signed_radius_upper P M F fp fm Zf A B hF hZf hB (distance_symmetric _ _ _ _ hB fnear)
   have gbound := signed_radius_upper gp gm Zg R S G C B hZg hG hB gnear
-  have plus := add_le_add₂ (add_le_add₂ (mul_le_mul_left (U*Zg*G) fbound) (mul_le_mul_left (V*Zf*F) gbound))
-    (mul_le_mul_left (F*G) selected)
-  have cleared : Γ ⊢[PRAAx] le (Z*(B*(U*G*P+V*F*S))+common)
-      (Z*(B*(U*G*M+V*F*R)+(U+U*A+V*C)*F*G)+common) :=
-    le_congr (by unfold Z common; ipra_ring) (by unfold Z common; ipra_ring) plus
-  exact Common.mul_cancel_le (positive_product _ _ hZf hZg) (le_of_add_le_add_right cleared)
+  have hZ : Γ ⊢[PRAAx] le one (Zf*Zg) := by ipra_pos [hZf, hZg]
+  exact Common.mul_cancel_le hZ
+    (by ipra_le! with [mul_le_mul_left (U*Zg*G) fbound, mul_le_mul_left (V*Zf*F) gbound,
+      mul_le_mul_left (F*G) selected])
 
 /-- The arithmetic data use the original finite harmonic slope and
 provide the two harmonic factorial horizons needed for the floor. -/
@@ -153,28 +150,27 @@ private theorem paid_row (grid : Grid) (horizonTerm : PTm 1) (data : Data) (i x 
   let X := scalarAt (lastCutoff data.grid data.horizon) x
   let M := scalarAt data.arithmetic.mesh x
   let L := scalarAt data.arithmetic.horizon x
-  have aRead := parameters.andE₁
-  have sRead := parameters.andE₂.andE₁
+  dsimp only [matchingParameters] at parameters
+  ipra_rcases parameters as ⟨aRead, sRead, _, hN⟩
+  dsimp only [floorSourceReady] at ready
+  ipra_rcases ready as ⟨r1, r2, r3, r4⟩
   have eRead := congrMul (congrAp2 powF (.eqRefl (num 3)) aRead) (.eqRefl i)
   have bRead := congrAp2 powF (.eqRefl b) aRead
   have hS' := le_congr (.eqRefl one) sRead hS
-  have hi' := le_congr (.eqRefl i) parameters.andE₂.andE₂.andE₂ (le_of_lt hi)
-  have xCut := row_cutoff_bounds data.grid data.horizon i x hS' hi'
-  have hX := le_trans xCut.andE₁ xCut.andE₂
-  have exp : Γ ⊢[PRAAx] le (X+one) (two*(two*X)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left X (le_trans hX (le_add_right X (two*X))))
+  have hi' := le_congr (.eqRefl i) hN (le_of_lt hi)
+  ipra_rcases row_cutoff_bounds data.grid data.horizon i x hS' hi' as ⟨xc1, xc2⟩
+  have hX := le_trans xc1 xc2
+  have exp : Γ ⊢[PRAAx] le (X+one) (two*(two*X)) := by ipra_le! with [hX]
   have horizonCost : Γ ⊢[PRAAx] le (horizon xN one M) L := le_trans
-    (mul_le_mul_left M (le_trans (add_le_add_right one xCut.andE₂)
-      (le_trans (amplitude_absorb (X+one)) (pw_le_pw_exp (Common.one_le_succ one) exp))))
-    ready.andE₂.andE₂.andE₁
-  have floor := remainder_floor_distance data i x hS' hi' hq ready.andE₁ ready.andE₂.andE₁
-    horizonCost ready.andE₂.andE₂.andE₁ ready.andE₂.andE₂.andE₂
+    (mul_le_mul_left M (le_trans (add_le_add_right one xc2)
+      (le_trans (amplitude_absorb (X+one)) (pw_le_pw_exp (Common.one_le_succ one) exp)))) r3
+  have floor := remainder_floor_distance data i x hS' hi' hq r1 r2 horizonCost r3 r4
   have meshRead : Γ ⊢[PRAAx] meshBudget grid x b ≐ meshBudget data.grid x b :=
     congrMul bRead (congrAdd (.eqRefl _) (congrMul (.eqRefl two)
       (congrMul (congrAp2 powF (.eqRefl (num 4)) aRead) sRead)))
   have left' := le_congr (congrMul sRead (congrAp2 powF (.eqRefl two) aRead)) eRead left
   have right' := le_congr eRead (congrMul (congrAp2 powF (.eqRefl (num 4)) aRead) sRead) right
-  have paid := pay_floor_distance data.grid i x b M _ _ hS' (le_congr (.eqRefl _) aRead ha) ready.andE₁
+  have paid := pay_floor_distance data.grid i x b M _ _ hS' (le_congr (.eqRefl _) aRead ha) r1
     (le_congr meshRead (.eqRefl M) hMesh) left' right' floor
   have readN : Γ ⊢[PRAAx] xN ≐ N := (row_cutoff_congr grid data.grid i x aRead sRead).eqSymm
   have actual := congrPairT readN (.eqRefl x)
@@ -193,12 +189,13 @@ private theorem paid_row (grid : Grid) (horizonTerm : PTm 1) (data : Data) (i x 
       subst_qsub,subst_radiusPoint,PTm.subst_mul,PTm.subst_add,PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,subst_ap2,
       scalarAt,Syn.subst_subst,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using value
   have denomQ := le_congr (.eqRefl one) (at_cutoff_field data.arithmetic.modulus N x).eqSymm hq
-  have denomN := le_congr (.eqRefl one) ((at_cutoff_value data.arithmetic N x).eqTrans readN.eqSymm).eqSymm xCut.andE₁
+  have denomN := le_congr (.eqRefl one) ((at_cutoff_value data.arithmetic N x).eqTrans readN.eqSymm).eqSymm xc1
   have denomT := totient_positive (scalarAt d.modulus y) denomQ
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _
-    (positive_product _ _ denomT denomN) (factorial_positive _)) (factorial_positive _)
-  have hZ : Γ ⊢[PRAAx] le one Z := positive_product _ _
-    (positive_product _ _ (common_positive data x) (totient_positive _ hq)) (factorial_positive _)
+  have hD : Γ ⊢[PRAAx] le one D := by
+    dsimp only [D, remainderDen]
+    ipra_pos [denomT, denomN, factorial_positive _]
+  have hZ : Γ ⊢[PRAAx] le one Z := by
+    ipra_pos [common_positive data x, totient_positive _ hq, factorial_positive _] using [Z, sourceDenominator]
   exact .andI hZ (.andI hD (distance_congr (.eqRefl _) sameValue (.eqRefl two) bRead.eqSymm paid))
 
 /-- The exact integer cutoff stays between the original selected
@@ -260,16 +257,13 @@ theorem selected_integer_remainders (grid : Grid) (horizonTerm : PTm 1) (f g : D
     Γ ⊢[PRAAx] (le (pw two (pw a two)) N ⋏ le N (pw (num 9) (pw a (num 4)))) ⋏
       le (B*(U*G*P+V*F*S)) (B*(U*G*M+V*F*R)+(num 3*U+two*V)*F*G) := by
   intro a B N y df dg F G P M R S
-  have hS := selected.andE₂.andE₁
-  have left := le_congr (mul_comm _ _) (.eqRefl _) selected.andE₂.andE₂.andE₁.andE₁
-  have right := selected.andE₂.andE₂.andE₁.andE₂
-  have nearF := paid_row grid horizonTerm f i x b hf rf hS ha hqf mf selected.andE₁ left right
-  have nearG := paid_row grid horizonTerm g i x b hg rg hS ha hqg mg selected.andE₁ left right
-  have ha' := le_trans (Common.one_le_succ (num 7)) (le_trans (le_add_left (num 8) b) ha)
-  have transferred := transfer_signed_inequality _ _ _ _ _ _ P M R S F G U V B two two nearF.andE₁ nearG.andE₁
-    nearF.andE₂.andE₁ nearG.andE₂.andE₁ (pw_one_le ha' b)
-    selected.andE₂.andE₂.andE₂ nearF.andE₂.andE₂ nearG.andE₂.andE₂
-  exact .andI (selected_cutoff_window grid i x hS left right)
-    (le_congr (.eqRefl _) (by ipra_ring) transferred)
+  ipra_rcases selected as ⟨hi, hS, ⟨hL, hR⟩, hSel⟩
+  have left := le_congr (mul_comm _ _) (.eqRefl _) hL
+  ipra_rcases paid_row grid horizonTerm f i x b hf rf hS ha hqf mf hi left hR as ⟨f1, f2, f3⟩
+  ipra_rcases paid_row grid horizonTerm g i x b hg rg hS ha hqg mg hi left hR as ⟨g1, g2, g3⟩
+  have ha' : Γ ⊢[PRAAx] le one (scalarAt grid.scale x) := by ipra_le! with [ha]
+  have transferred := transfer_signed_inequality _ _ _ _ _ _ P M R S F G U V B two two f1 g1
+    f2 g2 (by ipra_pos [ha']) hSel f3 g3
+  exact .andI (selected_cutoff_window grid i x hS left hR) (by ipra_le! with [transferred])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderWindowSignedTransfer

@@ -4,6 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrinci
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.RetainedPrincipalReportRightBudget
 
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightCorrectedFold
+import IPRADerivations.Core.OrderTactics
 
 /-! The corrected right fold and crossed-root estimate on one principal report rectangle. -/
 
@@ -22,7 +23,6 @@ open CountedDiskPrincipalGridCertificate (leftCertificateBit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianInverseBinomialRows (negative_congr)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
 open GaussianRationalReciprocal (bound_congr bounded_negative reciprocal)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr)
@@ -139,24 +139,20 @@ theorem principal_right_distance_from_center_at (z k n₀ y q H D F K t : PTm n)
   have hy := le_trans hn₀ hny
   have hh := (report_smoothing_guards y hy).andE₁
   have hD' : Γ ⊢[PRAAx] le one D' := residue_report_denominator_positive D n₀ y q
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 15))
-    (positive_product _ _ (unit_positive k) (weight_denominator_positive J))
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _
-    (positive_product _ _ Common.one_le_two hh) (unit_positive K)
-  have hW : Γ ⊢[PRAAx] le one W := positive_product _ _
-    (positive_product _ _ hD' hd) (positive_product _ _ (Common.one_le_succ (num 5)) hE)
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos [unit_positive k, weight_denominator_positive J] using [E, chargeDenominator]
+  have hd : Γ ⊢[PRAAx] le one d := by ipra_pos [hh, unit_positive K] using [d]
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos [hD', hd, hE] using [W]
   have cutLength := report_length_paid n₀ hn₀
   have hN := left_mesh_positive (Γ := Γ) R J y h
   have hQ := height_mesh_positive (Γ := Γ) R
   have hf : Γ ⊢[PRAAx] le one F := le_trans (refinement_positive _ _ _ _ _ _) hF
-  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ hf (common_denominator_positive P)
-  have hS := positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hQ
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos [hf, common_denominator_positive P] using [A]
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos [hN, hQ] using [S, meshDenominator]
   have hb := (actual_principal_mark q J T hq cutLength).andE₁
   have hU := (selected_height_window J H N Q b (report_height_positive q y) hN hQ hb hWin).andE₂
-  have refined : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hU)
+  have refined : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) := by ipra_le! with [mul_le_mul_left A hU]
   have eq := principal_right_fold_corrected_contour K y h q J T (A*S) H (A*U)
-    hq cutLength (positive_product _ _ hA hS) hH refined
+    hq cutLength (by ipra_pos [hA, hS]) hH refined
   have approx : Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right)
       (qsub (center y h) roots) Aerr W := by
     have normalizeEq := qmul_congr (.eqRefl (reciprocal (ap2 fullTurnName t z))) (negative_congr eq)
@@ -208,15 +204,8 @@ private theorem phase_budget_at_sample_clock (C y h E H V J R S : PTm n)
       le_add_right _ _) (le_add_right _ _)
   have cap : Γ ⊢[PRAAx] le N (unit p) :=
     le_congr (.eqRefl _) (one_mul _) (precision_paid p y h E H V one (le_refl one) hq)
-  have coeff : Γ ⊢[PRAAx] le one ((num 4*(H+one))*(num 166*E)*(two*V)) :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 3))
-        (le_congr (.eqRefl _) (succ_eq_add_one H) (Common.one_le_succ H)))
-      (positive_product _ _ (Common.one_le_succ (num 165)) hE))
-      (positive_product _ _ Common.one_le_two hV)
-  have raw : Γ ⊢[PRAAx] le (phaseBudget y h) N :=
-    le_congr (one_mul _) (by dsimp only [N,RetainedInteriorRegularRows.cost]; ipra_ring)
-      (mul_le_mul_right (phaseBudget y h) coeff)
+  have raw : Γ ⊢[PRAAx] le (phaseBudget y h) N := by
+    ipra_le! with [hE, hV] using [N, RetainedInteriorRegularRows.cost]
   exact le_trans raw (le_trans cap (unit_monotone hp))
 
 /-- The accepted principal report certificate gives an integer-scale
@@ -261,15 +250,12 @@ theorem principal_right_paid_from_center_at (z n₀ y q H D F K t : PTm n)
   have hy := le_trans hn₀ hny
   have hh := (report_smoothing_guards y hy).andE₁
   have hD' : Γ ⊢[PRAAx] le one D' := residue_report_denominator_positive D n₀ y q
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 15))
-    (positive_product _ _ (unit_positive k) (weight_denominator_positive J))
-  have h2h := positive_product _ _ Common.one_le_two hh
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ h2h (unit_positive K)
-  have hW : Γ ⊢[PRAAx] le one W := positive_product _ _
-    (positive_product _ _ hD' hd) (positive_product _ _ (Common.one_le_succ (num 5)) hE)
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos [unit_positive k, weight_denominator_positive J] using [E, chargeDenominator]
+  have h2h : Γ ⊢[PRAAx] le one (two*h) := by ipra_pos [hh]
+  have hd : Γ ⊢[PRAAx] le one d := by ipra_pos [h2h, unit_positive K] using [d]
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos [hD', hd, hE] using [W]
   have ht := (RetainedCrossedRootReportScale.report_dyadic_guards n₀ y hy hyn).andE₁
-  have hg : Γ ⊢[PRAAx] le one g := positive_product _ _ (Common.one_le_succ (isqrt y))
-    (positive_product _ _ ht ht)
+  have hg : Γ ⊢[PRAAx] le one g := by ipra_pos [ht] using [g, a]
   have shape : Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h) (Aerr+Rerr*W) W :=
     principal_right_distance_from_center_at z k n₀ y q H D F K t hn₀ hny hyn hq hWin hH hqn hF hK hTurn hOld
       (principal_marked_cut_of_certificate n₀ y q hn₀ hq hcert)
@@ -277,26 +263,10 @@ theorem principal_right_paid_from_center_at (z n₀ y q H D F K t : PTm n)
     le_trans (phase_budget_at_sample_clock C y h e H V J P S
       (le_trans (common_denominator_positive P) (le_add_left _ _)) (Common.one_le_succ _))
       (unit_monotone hOld)
-  have phase : Γ ⊢[PRAAx] le (phaseBudget y h) d :=
-    le_trans hp (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit K) h2h))
-  have round : Γ ⊢[PRAAx] le (one*d+phaseBudget y h*D') (two*(D'*d)) := by
-    have first := mul_le_mul_right d hD'
-    have second := mul_le_mul_right D' phase
-    exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ first second)
   have side : Γ ⊢[PRAAx] le (E+L) ((num 5310*g)*(num 6*E)) :=
     report_contour_side_paid q n₀ y J hn₀ hy hyn hq hqn
-  have errors : Γ ⊢[PRAAx] le Aerr ((two+num 5310*g)*W) :=
-    le_congr (.eqRefl _) (by dsimp only [W]; ipra_ring)
-      (add_le_add₂ (mul_le_mul_right (num 6*E) round) (mul_le_mul_right (D'*d) side))
-  have residue : Γ ⊢[PRAAx] Rerr ≐ num 323*g := by dsimp only [Rerr,g,a]; ipra_ring
-  have budget : Γ ⊢[PRAAx] le ((two+num 5310*g)+num 323*g) (num 5635*g) := by
-    ipra_le 2*sl hg
-  have bound : Γ ⊢[PRAAx] le ((two+num 5310*g)+Rerr) (num 5635*g) :=
-    le_congr (congrAdd (.eqRefl _) residue.eqSymm) (.eqRefl _) budget
-  have sum : Γ ⊢[PRAAx] le (Aerr+Rerr*W) (((two+num 5310*g)+Rerr)*W) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (Rerr*W) errors)
-  have tolerance : Γ ⊢[PRAAx] le ((Aerr+Rerr*W)*one) ((num 5635*g)*W) :=
-    le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (le_trans sum (mul_le_mul_right W bound))
+  have tolerance : Γ ⊢[PRAAx] le ((Aerr+Rerr*W)*one) ((num 5635*g)*W) := by
+    ipra_le! with [hp, h2h, hD', side, hg] using [W, Aerr, Rerr, g, a, d, E, L, chargeDenominator]
   exact distance_radius_mono _ _ _ _ _ _ hW (le_refl one) tolerance shape
 
 /-- The accepted principal report certificate gives an integer-scale

@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexSupport
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The source index product is bounded by a level power and a harmonic power
@@ -54,13 +56,12 @@ theorem levelCount_succ (N p : PTm k) :
   exact h.eqTrans (congrAdd (.eqRefl _) ((Common.mul_one_right _).eqTrans (eqb_comm' N p)))
 
 /-- At most one position is equal to the level. -/
-theorem levelCount_le_one (N len : PTm k) : Γ ⊢[PRAAx] le (levelCount N len) one :=
-  .orE (lt_or_le N len)
-    (by
-      have h := sum_delta (one : PTm 2) (x := (zero : PTm k)) (Prf.hyp0 : (lt N len :: Γ) ⊢[PRAAx] _)
-      simp [inst2] at h
-      exact le_congr h.eqSymm (.eqRefl _) (le_refl one))
-    (le_congr (sum_delta_zero (one : PTm 2) (x := (zero : PTm k)) Prf.hyp0).eqSymm (.eqRefl _) (zero_le one))
+theorem levelCount_le_one (N len : PTm k) : Γ ⊢[PRAAx] le (levelCount N len) one := by
+  ipra_rcases lt_or_le N len as hlt | hle with *
+  · have h := sum_delta (one : PTm 2) (x := (zero : PTm k)) hlt
+    simp [inst2] at h
+    exact le_congr h.eqSymm (.eqRefl _) (le_refl one)
+  · exact le_congr (sum_delta_zero (one : PTm 2) (x := (zero : PTm k)) hle).eqSymm (.eqRefl _) (zero_le one)
 
 /-! ## The two powers of the invariant -/
 
@@ -114,18 +115,14 @@ ipra_subst Bounds [subst_scanProduct, subst_levelPower, subst_harmonicPower]
 private theorem advance {s s' fac lev lev' B B' G H : PTm k}
     (hs : Γ ⊢[PRAAx] s' ≐ s * fac) (ih : Γ ⊢[PRAAx] le s (lev * B))
     (hf : Γ ⊢[PRAAx] le fac (G * H)) (hlev : Γ ⊢[PRAAx] le (lev * G) lev')
-    (hB : Γ ⊢[PRAAx] le (B * H) B') : Γ ⊢[PRAAx] le s' (lev' * B') :=
-  le_congr hs.eqSymm (.eqRefl _)
-    (le_trans (le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul ih hf))
-      (Common.mul_le_mul hlev hB))
+    (hB : Γ ⊢[PRAAx] le (B * H) B') : Γ ⊢[PRAAx] le s' (lev' * B') := by
+  ipra_le! with [hs, Common.mul_le_mul ih hf, Common.mul_le_mul hlev hB]
 
 /-- The empty scan satisfies both bounds. -/
 theorem bounds_zero (N X d q m U E : PTm k) : Γ ⊢[PRAAx] Bounds N X d q m U E zero :=
   let start (a : PTm k) : Γ ⊢[PRAAx]
       le (scanProduct N X d q m U E zero) (levelPower N E zero * harmonicPower X U a) :=
-    le_congr (scan_zero N X d q m U E).eqSymm (.eqRefl _)
-      (Common.one_le_mul _ _ (pw_one_le (Common.one_le_succ N) _)
-        (pw_one_le (Common.one_le_succ X) _))
+    le_congr (scan_zero N X d q m U E).eqSymm (.eqRefl _) (by ipra_pos using [levelPower, harmonicPower])
   .andI (start _) (start _)
 
 /-- A step whose factor is absorbed by the level power preserves both bounds. -/
@@ -133,16 +130,17 @@ private theorem step_absorbed {N X d q m U E p G : PTm k}
     (ih : Γ ⊢[PRAAx] Bounds N X d q m U E p)
     (hf : Γ ⊢[PRAAx] le (factor p N X d q m (exponent p N U E)) G)
     (hlev : Γ ⊢[PRAAx] le (levelPower N E p * G) (levelPower N E (succ p))) :
-    Γ ⊢[PRAAx] Bounds N X d q m U E (succ p) :=
-  let hs := scan_product_succ (Γ := Γ) N X d q m U E p
-  let hf' := le_congr (.eqRefl _) (Common.mul_one_right' G) hf
-  .andI
-    (advance hs ih.andE₁ hf' hlev
+    Γ ⊢[PRAAx] Bounds N X d q m U E (succ p) := by
+  dsimp only [Bounds] at ih
+  ipra_rcases ih as ⟨ih1, ih2⟩
+  have hf' : Γ ⊢[PRAAx] le (factor p N X d q m (exponent p N U E)) (G * one) := by ipra_le! with [hf]
+  exact .andI
+    (advance (scan_product_succ N X d q m U E p) ih1 hf' hlev
       (le_congr (Common.mul_one_right' _) (.eqRefl _)
         (harmonicPower_mono X U
           (le_congr ((monus_succ p zero).eqTrans (congrPred (monus_zero p)))
             (pred_succ p).eqSymm (Common.monus_le_self p one)))))
-    (advance hs ih.andE₂ hf' hlev (le_of_eq (Common.mul_one_right _)))
+    (advance (scan_product_succ N X d q m U E p) ih2 hf' hlev (le_of_eq (Common.mul_one_right _)))
 
 /-- A step at a positive position below the cutoff and away from the level preserves both
 bounds: its factor is the increment of the harmonic power. -/
@@ -164,18 +162,18 @@ private theorem step_harmonic {N X d q m U E p : PTm k}
 
 /-- Every scan step preserves both bounds. -/
 theorem bounds_succ {N X d q m U E p : PTm k} (ih : Γ ⊢[PRAAx] Bounds N X d q m U E p) :
-    Γ ⊢[PRAAx] Bounds N X d q m U E (succ p) :=
+    Γ ⊢[PRAAx] Bounds N X d q m U E (succ p) := by
   let keep {Δ : List (Fm PTm k)} (h : Δ ⊢[PRAAx] eqb p N ≐ zero) :=
     le_of_eq ((Common.mul_one_right _).eqTrans (levelPower_off_level E h).eqSymm)
-  .orE (Common.eqb_zero_or_one p N)
-    (.orE (lt_or_le p X)
-      (.orE (zero_or_succ p)
-        (step_absorbed ih.wk.wk.wk (factor_at_zero_le_one X d q m U E Prf.hyp2 Prf.hyp0) (keep Prf.hyp2))
-        (step_harmonic ih.wk.wk.wk Prf.hyp2 Prf.hyp1 Prf.hyp0))
-      (step_absorbed ih.wk.wk (le_of_eq (factor_beyond_cutoff d q m U E Prf.hyp1 Prf.hyp0)) (keep Prf.hyp1)))
-    (step_absorbed ih.wk
-      (le_congr (factor_at_level X d q m U E Prf.hyp0).eqSymm (.eqRefl _) (pw_le_pw E (le_succ_self N)))
-      (le_of_eq (levelPower_at_level E Prf.hyp0).eqSymm))
+  ipra_rcases Common.eqb_zero_or_one p N as h0 | h1 with *
+  · ipra_rcases lt_or_le p X as hlt | hge with *
+    · ipra_rcases zero_or_succ p as hz | hs with *
+      · exact step_absorbed ih (factor_at_zero_le_one X d q m U E h0 hz) (keep h0)
+      · exact step_harmonic ih h0 hlt hs
+    · exact step_absorbed ih (le_of_eq (factor_beyond_cutoff d q m U E h0 hge)) (keep h0)
+  · exact step_absorbed ih
+      (le_congr (factor_at_level X d q m U E h1).eqSymm (.eqRefl _) (pw_le_pw E (le_succ_self N)))
+      (le_of_eq (levelPower_at_level E h1).eqSymm)
 
 /-- Both bounds hold at every scan length. -/
 theorem scan_bounds (N X d q m U E len : PTm k) : Γ ⊢[PRAAx] Bounds N X d q m U E len := by
@@ -190,6 +188,6 @@ theorem index_product_le (N X d q m U E : PTm k) :
     Γ ⊢[PRAAx] le (indexProduct N X d q m U E) (pw (succ N) E * pw (succ X) (S X U)) :=
   le_trans (scan_bounds N X d q m U E (succ N + X)).andE₂
     (mul_le_mul_right _ (pw_le_pw_exp (Common.one_le_succ N)
-      (by ipra_le 𝔞 E * sl (levelCount_le_one (Γ := Γ) N (succ N + X)))))
+      (by ipra_le! with [levelCount_le_one (Γ := Γ) N (succ N + X)])))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.EffectiveIndexScan
