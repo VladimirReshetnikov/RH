@@ -970,6 +970,40 @@ same bound. Thus `Bessel.before_of_orbit` gives the scale-32
 comparison needed above. The [reference argument](../../grh/Lean/grh/src/New/Spanning/Unfolding/Moments.lean)
 uses the restriction to translates of the reduced Bessel subgroup.
 
+### Reading the translated rows
+
+The [product-index calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProducts.lean)
+proves the translated-row identity under the following conditions.
+Let $w_g$ be the conjugate of the first row of the level projector.
+Write $H_g$ for the amplitude matrices and $U_g$ for the Bessel
+translates divided by $d$. The [two amplitude identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselNormalize.lean)
+needed here are
+
+$$
+T_g=H_g-dU_g,\qquad A=a^2\sum_g w_gH_g.
+$$
+
+Since $S=K\sum_g w_gU_g$ and $2cK=a^2d$, the
+[weighted error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselMoment.lean)
+satisfies $\sum_g w_gT_g=Y$.
+
+Write $Q$ for the projection acting on the rows of $F$. For each
+reduced group element $i$, let $r(i)$ be its address and $m(i,g)$
+the address of its product with the image of $g$. The product
+law requires an isometry $V_i$ and the two identities
+
+$$
+Q_{r(i),j}=\sum_{g\, :\,m(i,g)=j} w_g,
+\qquad F_{m(i,g),:}=\operatorname{vec}(V_i T_g).
+$$
+
+The [selection matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselIndices.lean)
+read these entries in column-major order. The [finite sum interchange](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselSweep.lean)
+then gives $(QF)_{r(i),:}=\operatorname{vec}(V_iY)$.
+Only $r$ needs a left inverse. Product addresses from different
+translates may overlap because the norm estimate is applied to
+the original table.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -983,8 +1017,8 @@ uses the restriction to translates of the reduced Bessel subgroup.
 * Choose the off-diagonal entries and relate the normalized
   matrices to the actual projected columns. Prove the original
   diagonal identity and the scale-32 Gram comparison at both primes.
-  For the orbit argument, realize the projection and coisometry,
-  identify every translated row and establish the original moment
-  estimate on the restricted group table.
+  For the orbit argument, construct the projection and the index
+  programs, verify the amplitude and product laws above, and
+  establish the moment estimate on the original group table.
 
 The unprojected Gram and second-moment bounds also remain open.
