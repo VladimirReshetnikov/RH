@@ -39,9 +39,7 @@ namespace Data
 
 variable {Γ : List (Fm PTm 1)} (a : Data)
 
-def levels : Full.Levels :=
-  let s := a.characters
-  ⟨s.left.level s.size, s.right.level s.size, a.P, a.Q⟩
+def levels : Full.Levels := ⟨a.P,a.Q⟩
 
 def checks (b : PTm 1) :=
   let f := a.full
@@ -60,8 +58,8 @@ def checks (b : PTm 1) :=
     SpreadTranslatedUnitary.action f.entry f.perm f.inverse f.unitary G M d f.datum ⋏
     orthogonal a.P M ⋏ orthogonal a.Q M ⋏ same (gram R L M) (rightMap a.P a.Q M M M) M M ⋏
     a.characters.checks b d ⋏
-    a.levels.left.residual b d M (removed a.P Y M d) ⋏
-    a.levels.right.residual b d M (removed a.Q Y M d) ⋏
+    (a.characters.left.level a.characters.size).residual b d M (removed a.P Y M d) ⋏
+    (a.characters.right.level a.characters.size).residual b d M (removed a.Q Y M d) ⋏
     positive (qsub (naturalPoint d) (energy D d d)) ⋏ budget f.entry G M d f.datum A A L
 
 theorem level_tests (b : PTm 1) (h : Γ ⊢[PRAAx] a.checks b) :
@@ -69,9 +67,10 @@ theorem level_tests (b : PTm 1) (h : Γ ⊢[PRAAx] a.checks b) :
   dsimp only [checks] at h
   ipra_rcases h as ⟨hl,hc,hz,hf,level,hr,stableR,action,hp,hq,both,classes,lp,rp,small,ref⟩
   have tests := a.characters.level_tests b _ classes
-  have errors := Prf.andI lp (.andI rp (.andI small ref))
-  have losses := Prf.andI tests.andE₁ (.andI tests.andE₂ errors)
-  have projections := Prf.andI hp (.andI hq (.andI both losses))
+  have left := SpreadLevelScale.Level.share_of_tests _ _ _ _ _ tests.andE₁ lp
+  have right := SpreadLevelScale.Level.share_of_tests _ _ _ _ _ tests.andE₂ rp
+  have total := SpreadLevelScale.combined_of_shares a.P a.Q _ _ _ left right
+  have projections := Prf.andI hp (.andI hq (.andI both (.andI total (.andI small ref))))
   have geometry := Prf.andI hr (.andI stableR (.andI action projections))
   exact .andI hl (.andI hc (.andI hz (.andI hf (.andI level geometry))))
 

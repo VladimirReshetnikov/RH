@@ -50,17 +50,24 @@ def traceTests (b : PTm 1) (P Q B C : PTm 1) :=
     paid (removed P Y M d) B M d ⋏ paid (removed Q Y M d) C M d ⋏
     positive (qsub (naturalPoint d) (energy D d d)) ⋏ budget a.entry G M d a.datum A A L
 
-theorem of_traces (b : PTm 1) (P Q B C : PTm 1) (hb : Γ ⊢[PRAAx] le (num 6) b)
+theorem levels_of_traces (b : PTm 1) (P Q B C : PTm 1)
     (h : Γ ⊢[PRAAx] a.traceTests b P Q B C) :
-    Γ ⊢[PRAAx] (a.scaled b).tests b := by
+    Γ ⊢[PRAAx] a.levelTests b ⟨P,Q⟩ := by
   dsimp only [traceTests] at h
   ipra_rcases h as ⟨hl,hc,hz,hf,level,hr,stableR,action,hp,hq,both,lp,rp,small,ref⟩
-  have cost := SpreadLevelScale.trace_estimates a.entry P Q a.compression B C
-    (succ a.lastGroup) a.dimension a.ambient (count a.blocks (succ a.interior) a.factors)
-    a.datum b hb hp hq hr both lp rp small ref
-  exact .andI hl (.andI hc (.andI hz (.andI hf (.andI level (.andI cost.andE₁
-    (.andI hr (.andI stableR (.andI action cost.andE₂))))))))
+  have left := SpreadLevelScale.share_of_approximation (by ipra_ring) lp
+  have right := SpreadLevelScale.share_of_approximation (by ipra_ring) rp
+  have total := SpreadLevelScale.combined_of_shares P Q _ _ _ left right
+  have projections := Prf.andI hp (.andI hq (.andI both (.andI total (.andI small ref))))
+  have geometry := Prf.andI hr (.andI stableR (.andI action projections))
+  exact .andI hl (.andI hc (.andI hz (.andI hf (.andI level geometry))))
 
+theorem of_traces (b : PTm 1) (P Q B C : PTm 1) (hb : Γ ⊢[PRAAx] le (num 6) b)
+    (h : Γ ⊢[PRAAx] a.traceTests b P Q B C) :
+    Γ ⊢[PRAAx] (a.scaled b).tests b :=
+  a.of_levels b ⟨P,Q⟩ hb (a.levels_of_traces b P Q B C h)
+
+#print axioms levels_of_traces
 #print axioms of_traces
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalActionComparison.Full

@@ -1,9 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalFullAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTwoLevelEstimate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLevelEnergy
 
 /-! Supply the full action tests at the weight base of the original
-source. Recompute the scale from the two levels and remove the
-separate discarded-energy hypothesis. -/
+source. Only the projectors and the combined energy removed at
+the two levels enter the comparison. The character tables need
+not be carried through the determinant construction. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 640000
@@ -22,7 +23,7 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SpreadInducedAction (coisometry stable)
 open SpreadMatrixTrace (same)
-open SpreadGramError (deviation removed)
+open SpreadGramError (deviation)
 open SpreadMatrixCompression (energy)
 open SpreadProjectionPairing (orthogonal)
 open SpreadOrthogonalProjector (gram)
@@ -30,7 +31,7 @@ open SpreadTranslatedTable (translate)
 open SpreadTranslatedMoment (budget)
 open SpreadRamifiedBudget (accuracy)
 open SpreadRamifiedOrbit (count)
-open SpreadLevelScale (Level)
+open SpreadLevelScale (combined combined_estimates)
 open TerminalJoinNearBound (base)
 
 variable {Γ : List (Fm PTm 1)}
@@ -49,8 +50,6 @@ theorem six (S : Inputs) (n t : PTm 1)
   exact le_congr (Common.mul_one_right _) (.eqRefl _) (Common.mul_le_mul k m)
 
 structure Levels where
-  left : Level 1
-  right : Level 1
   P : PTm 1
   Q : PTm 1
 
@@ -74,18 +73,17 @@ def levelTests (b : PTm 1) (s : Levels) :=
     stable a.unitary (gram R L M) G M a.datum ⋏
     SpreadTranslatedUnitary.action a.entry a.perm a.inverse a.unitary G M d a.datum ⋏
     orthogonal s.P M ⋏ orthogonal s.Q M ⋏ same (gram R L M) (rightMap s.P s.Q M M M) M M ⋏
-    s.left.tests b d ⋏ s.right.tests b d ⋏
-    s.left.residual b d M (removed s.P Y M d) ⋏ s.right.residual b d M (removed s.Q Y M d) ⋏
+    combined s.P s.Q Y M d ⋏
     positive (qsub (naturalPoint d) (energy D d d)) ⋏ budget a.entry G M d a.datum A A L
 
 theorem of_levels (b : PTm 1) (s : Levels) (hb : Γ ⊢[PRAAx] le (num 6) b)
     (h : Γ ⊢[PRAAx] a.levelTests b s) :
     Γ ⊢[PRAAx] (a.scaled b).tests b := by
   dsimp only [levelTests] at h
-  ipra_rcases h as ⟨hl,hc,hz,hf,level,hr,stableR,action,hp,hq,both,lc,rc,lp,rp,small,ref⟩
-  have cost := SpreadLevelScale.original a.entry s.left s.right s.P s.Q a.compression
+  ipra_rcases h as ⟨hl,hc,hz,hf,level,hr,stableR,action,hp,hq,both,loss,small,ref⟩
+  have cost := combined_estimates a.entry s.P s.Q a.compression
     (succ a.lastGroup) a.dimension a.ambient (count a.blocks (succ a.interior) a.factors)
-    a.datum b hb hp hq hr both lc rc lp rp small ref
+    a.datum b hb hp hq hr both loss small ref
   exact .andI hl (.andI hc (.andI hz (.andI hf (.andI level (.andI cost.andE₁
     (.andI hr (.andI stableR (.andI action cost.andE₂))))))))
 
