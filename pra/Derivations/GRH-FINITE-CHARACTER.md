@@ -1295,13 +1295,57 @@ accepts either test. This relaxes the earlier
 $d/(4G+1)$ while keeping the class and moment hypotheses and the
 two-level bound $256d$.
 
+### What the two primes remove
+
+Use the same identity translate $Y_0$ at both primes. At one
+prime, write $Z$ for the frame above and check $Y_0=aZ$.
+The [retained projector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptProjection.lean) is
+$P_1=I-L$. Its [removed columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptColumns.lean)
+are exactly the table in the trace estimate,
+
+$$
+Y_0-P_1 Y_0=L Y_0=aLZ=X.
+$$
+
+The [one-prime result](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptAction.lean) uses the unitary
+split action and the paid estimate for $X$. If the translating
+matrices commute with the split action, they commute with the
+[weighted sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptCommute.lean) and with $P_1$.
+This gives stability, orthogonality and
+$\|Y_0-P_1Y_0\|_F^2\le128d$. Repeat with $P_2$. The
+[ordinary comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRetainedAction.lean) uses a compression
+$R$ with $RR^*=I$ and $R^*R=P_1P_2$. Its stability follows from
+the two commutation results. The general [energy test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLevelEnergy.lean)
+only requires
+
+$$
+\|Y_0-P_1Y_0\|_F^2+\|Y_0-P_2Y_0\|_F^2\le256d.
+$$
+
+Consequently the two costs can be unequal. A character estimate
+at one prime and a trace estimate at the other also suffice.
+
+For commuting split actions we can [compress in stages](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptCompose.lean).
+Choose a first matrix $S$ of size $K\times M$ with $SS^*=I_K$ and
+$S^*S=P_1$. At the second prime use $S D_g S^*$ in the weighted
+sum with the original coefficients. The [resulting projector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptCompress.lean)
+is $SP_2S^*$. Choose a second matrix $T$ with $TT^*=I$ and
+$T^*T=SP_2S^*$. Then $R=TS$ works, since
+
+$$
+R^*R=P_1P_2P_1=P_1P_2.
+$$
+
+The second Gram identity now has size $K\times K$.
+Both energy estimates still apply to the original $Y_0$.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
   Prove the degree formula and orthogonality, or establish the
   displayed coefficient identity directly for the chosen seeds.
 * Verify both numerical thresholds at the chosen primes and
-  identify the projection on the actual columns in the
+  construct the coisometries for the
   [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
@@ -1310,8 +1354,8 @@ two-level bound $256d$.
   the unitary representation and frame, the allowed blocks and the
   selected addresses with a left inverse. For the trace route,
   construct the class permutations and local isometries, prove the
-  slice law and the full moment bound, and identify the removed
-  Gram tables. Prove the one-sided trace comparison, for example
+  slice law and the full moment bound, and check the frame scaling
+  and commutation laws. Prove the one-sided trace comparison, for example
   by bounding the total squared error on scalar means or testing
   the original traces. The weighted diagonal criterion above
   remains an alternative.
