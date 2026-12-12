@@ -17,8 +17,9 @@ one below the actual ones. The exponents of 2 and 3 are arbitrary
 terms. Every base is at least two, the product of the five prime
 powers is the conductor, Euler's totient of the conductor is
 2^a · 3^b · 480, and the product of p^e (p − 1) over the list is
-that totient. The identification of this number with the conductor
-used by a completed construction is not made here. -/
+that totient. In the tower form 18480 · (3 · 3^e · 2^s) the conductor
+has totient 3840 · (3 · 3^e · 2^s), and the totient of 18480 is 3840.
+The module that names the admissible conductor is not imported here. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 400000
@@ -116,6 +117,53 @@ theorem conductor_ordinary (a b : PTm n) :
       (congrMul (pw_succ _ _) (.eqRefl _))) (.eqRefl _))) (.eqRefl _))
   unfold conductor odd
   refine (congrMul e (congrMul (pw_succ (num 3) b) (.eqRefl _))).eqTrans ?_
+  ipra_ring
+
+/-! ### The tower form
+
+With `s` the field exponent and `e` the exponent of the place period, the
+expression `18480 · (3 · 3^e · 2^s)` below is the admissible conductor at the base
+modulus 18480 with its definitions unfolded. -/
+
+/-- The tower form is the conductor at the exponents `s + 3` and `e + 1`. -/
+theorem tower_conductor (s e : PTm n) :
+    Γ ⊢[PRAAx] num 18480 * (num 3 * pw (num 3) e * pw two s) ≐
+      conductor (succ (succ (succ s))) (succ e) := by
+  refine Prf.eqTrans ?_ (conductor_ordinary s (succ e)).eqSymm
+  refine Prf.eqTrans ?_ (congrMul (.eqRefl (num 18480))
+    (congrMul (pw_succ (num 3) e).eqSymm (.eqRefl _)))
+  have t : Γ ⊢[PRAAx] pw (two : PTm n) s ≐ pw (num 2) s := .eqRefl _
+  ipra_rw [t]
+  ipra_ring
+
+private theorem phi_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] phi a ≐ phi b := by
+  ipra_congr (phi (var 0) : PTm 1) with [h] using [phi]
+
+/-- The totient of the tower form is `3840` times the tower degree. -/
+theorem tower_totient (s e : PTm n) :
+    Γ ⊢[PRAAx] phi (num 18480 * (num 3 * pw (num 3) e * pw two s)) ≐
+      num 3840 * (num 3 * pw (num 3) e * pw two s) := by
+  have e2 : Γ ⊢[PRAAx] pw (num 2 : PTm n) (succ (succ (succ s))) ≐ pw (num 2) s * num 2 * num 2 * num 2 :=
+    (pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans (congrMul (pw_succ _ _) (.eqRefl _)))
+      (.eqRefl _))
+  refine (phi_congr (tower_conductor s e)).eqTrans ((conductor_totient _ _).eqTrans
+    ((congrMul e2 (congrMul (pw_succ (num 3) e) (.eqRefl _))).eqTrans ?_))
+  have t : Γ ⊢[PRAAx] pw (two : PTm n) s ≐ pw (num 2) s := .eqRefl _
+  ipra_rw [t]
+  ipra_ring
+
+/-- Euler's totient of the base modulus. -/
+theorem base_totient : Γ ⊢[PRAAx] phi (num 18480 : PTm n) ≐ num 3840 := by
+  have c : Γ ⊢[PRAAx] conductor (num 3 : PTm n) zero ≐ num 18480 := by
+    refine (conductor_ordinary (zero : PTm n) zero).eqTrans ?_
+    ipra_rw [pw_zero (num 3 : PTm n),pw_zero (num 2 : PTm n)]
+    ipra_ring
+  have e2 : Γ ⊢[PRAAx] pw (num 2 : PTm n) (num 3) ≐ pw (num 2) zero * num 2 * num 2 * num 2 :=
+    (pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans (congrMul (pw_succ _ _) (.eqRefl _)))
+      (.eqRefl _))
+  refine (phi_congr c.eqSymm).eqTrans ((conductor_totient _ _).eqTrans
+    ((congrMul e2 (.eqRefl _)).eqTrans ?_))
+  ipra_rw [pw_zero (num 3 : PTm n),pw_zero (num 2 : PTm n)]
   ipra_ring
 
 /-! ### The list of maximal prime powers -/
@@ -277,6 +325,9 @@ theorem power_product (α β : PTm 1) (x : PTm n) :
 
 #print axioms conductor_totient
 #print axioms conductor_ordinary
+#print axioms tower_conductor
+#print axioms tower_totient
+#print axioms base_totient
 #print axioms bases_guard
 #print axioms degree_totient
 #print axioms power_product
