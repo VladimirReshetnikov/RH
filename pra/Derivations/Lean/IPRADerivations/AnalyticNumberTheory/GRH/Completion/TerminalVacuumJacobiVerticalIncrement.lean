@@ -50,6 +50,26 @@ def extent (d : PTm n) := two*d+two
 
 def observationBudget (R S : PTm n) := phaseCap*(num 4*R+num 20*S)+two*R*budgetAt zero
 
+/-- Express the actual radial remainder over the physical step denominator. -/
+theorem radial_rebase (W W' r q t N s D G R S : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D) (hS : Γ ⊢[PRAAx] le one S)
+    (rate : Γ ⊢[PRAAx] le (s*N) (G*D)) (clock : Γ ⊢[PRAAx] le t q)
+    (raw : Γ ⊢[PRAAx] distanceBounded W' (qmul W (qadd qone r))
+      (R*(num 3*(s*s)*unit q+num 4*(D*D))+S*(num 20*(D*D))) (S*((D*D)*unit q))) :
+    Γ ⊢[PRAAx] distanceBounded W' (qmul W (qadd qone r))
+      (num 3*R*(G*G)*unit t+(num 4*R+num 20*S)*(N*N)) (S*((N*N)*unit t)) := by
+  let V := unit q
+  let U := unit t
+  have hU := Common.one_le_mul _ _ hS (Common.one_le_mul _ _ (Common.one_le_mul _ _ hN hN) (unit_positive t))
+  have hV := Common.one_le_mul _ _ hS (Common.one_le_mul _ _ (Common.one_le_mul _ _ hD hD) (unit_positive q))
+  have sq := Common.mul_le_mul rate rate
+  have paid : Γ ⊢[PRAAx] le
+      ((R*(num 3*(s*s)*V+num 4*(D*D))+S*(num 20*(D*D)))*(S*((N*N)*U)))
+      ((num 3*R*(G*G)*U+(num 4*R+num 20*S)*(N*N))*(S*((D*D)*V))) := by
+    ipra_le 3*𝔞 R*𝔞 S*𝔞 U*𝔞 V*sl sq+
+      (4*𝔞 R+20*𝔞 S)*𝔞 S*(𝔞 N)^2*(𝔞 D)^2*sl (unit_monotone clock)
+  exact distance_radius_mono _ _ _ _ _ _ hV hU paid raw
+
 theorem radial_rate (negative : Bool) (q t N c H f u D G R S : PTm n) (b i : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D) (hS : Γ ⊢[PRAAx] le one S)
     (small : Γ ⊢[PRAAx] le (TerminalVacuumJacobiVerticalRadial.step N c f u) D)
@@ -64,19 +84,9 @@ theorem radial_rate (negative : Bool) (q t N c H f u D G R S : PTm n) (b i : ZT 
       (num 3*R*(G*G)*unit t+(num 4*R+num 20*S)*(N*N)) (S*((N*N)*unit t)) := by
   intro W W'
   let s := TerminalVacuumJacobiVerticalRadial.step N c f u
-  let V := unit q
-  let U := unit t
   have raw := radial_step_weighted negative q N c H f u D R S b i hD small early late index hS weight
   rw [← radial_factor] at raw
-  have hU := Common.one_le_mul _ _ hS (Common.one_le_mul _ _ (Common.one_le_mul _ _ hN hN) (unit_positive t))
-  have hV := Common.one_le_mul _ _ hS (Common.one_le_mul _ _ (Common.one_le_mul _ _ hD hD) (unit_positive q))
-  have sq := Common.mul_le_mul rate rate
-  have paid : Γ ⊢[PRAAx] le
-      ((R*(num 3*(s*s)*V+num 4*(D*D))+S*(num 20*(D*D)))*(S*((N*N)*U)))
-      ((num 3*R*(G*G)*U+(num 4*R+num 20*S)*(N*N))*(S*((D*D)*V))) := by
-    ipra_le 3*𝔞 R*𝔞 S*𝔞 U*𝔞 V*sl sq+
-      (4*𝔞 R+20*𝔞 S)*𝔞 S*(𝔞 N)^2*(𝔞 D)^2*sl (unit_monotone clock)
-  exact distance_radius_mono _ _ _ _ _ _ hV hU paid raw
+  exact radial_rebase W W' (radialLinear negative N c f u D) q t N s D G R S hN hD hS rate clock raw
 
 /-- Put the phase error at the common physical-step denominator. -/
 theorem phase_rebase (P P' v h N g G t : PTm n)

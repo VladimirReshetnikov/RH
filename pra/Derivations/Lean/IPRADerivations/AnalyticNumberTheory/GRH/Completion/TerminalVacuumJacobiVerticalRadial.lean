@@ -32,12 +32,15 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 def step (N c f u : PTm n) := c*(num 4*N*f*u)
 
-def linearFactor (negative : Bool) (N c f u D : PTm n) :=
-  if negative then qsub qone (decayPoint (step N c f u) D)
-  else qadd qone (decayPoint (step N c f u) D)
+def stepFactor (negative : Bool) (s D : PTm n) :=
+  if negative then qsub qone (decayPoint s D) else qadd qone (decayPoint s D)
+
+def linearFactor (negative : Bool) (N c f u D : PTm n) := stepFactor negative (step N c f u) D
+
+def minTime (negative : Bool) (A A' : PTm n) := if negative then A' else A
 
 def lowerTime (negative : Bool) (N c H u : PTm n) (b i : ZT n) :=
-  if negative then c*radialSquare N H (b+ZT.ofNat u) i else c*radialSquare N H b i
+  minTime negative (c*radialSquare N H b i) (c*radialSquare N H (b+ZT.ofNat u) i)
 
 private theorem signed_change (negative : Bool) (N c H f u : PTm n) (b i : ZT n)
     (early : Γ ⊢[PRAAx] le (zabs b) H)
@@ -59,6 +62,37 @@ private theorem read_nat {A B : PTm n} (h : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat A) (ZT
     Γ ⊢[PRAAx] A ≐ B :=
   (zabs_ofNat A).eqSymm.eqTrans ((zabs_congr (ZT.toZ_eq h)).eqTrans (zabs_ofNat B))
 
+/-- The weighted radial remainder depends on the actual signed difference
+of the two finite observation times. -/
+theorem radial_step_of_change (negative : Bool) (q A A' s D R S : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (small : Γ ⊢[PRAAx] le s D)
+    (changeTime : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat A'-ZT.ofNat A) (signed negative s))
+    (hS : Γ ⊢[PRAAx] le one S)
+    (weight : Γ ⊢[PRAAx] bounded (observation (minTime negative A A') D q) R S) :
+    Γ ⊢[PRAAx] distanceBounded (observation A' D q)
+      (qmul (observation A D q) (stepFactor negative s D))
+      (R*(num 3*(s*s)*unit q+num 4*(D*D))+S*(num 20*(D*D))) (S*((D*D)*unit q)) := by
+  have diff := ZT.toZ_eq changeTime
+  cases negative
+  · simp only [signed,Bool.false_eq_true,if_false,ZT.toZ_sub,ZT.toZ_ofNat] at diff
+    have eq : Γ ⊢[PRAAx] A+s ≐ A' := read_nat (by
+      apply ZT.derive
+      simp only [ZT.toZ_ofNat,Q.mk_add,map_add]
+      linear_combination -diff)
+    have stepBound := distance_congr (observation_numerator_congr _ _ D q eq)
+      (.eqRefl _) (.eqRefl _) (.eqRefl _) (increasing_step_weighted q A s D R S hD small hS weight)
+    have positive := Common.one_le_mul _ _ hS
+      (Common.one_le_mul _ _ (Common.one_le_mul _ _ hD hD) (unit_positive q))
+    exact GaussianRationalDistanceOrder.distance_radius_mono_same positive (by ipra_le!) stepBound
+  · simp only [signed,if_true,ZT.toZ_sub,ZT.toZ_neg,ZT.toZ_ofNat] at diff
+    have eq : Γ ⊢[PRAAx] A'+s ≐ A := read_nat (by
+      apply ZT.derive
+      simp only [ZT.toZ_ofNat,Q.mk_add,map_add]
+      linear_combination diff)
+    have read := observation_numerator_congr _ _ D q eq
+    exact distance_congr (.eqRefl _) (GaussianRationalSyntheticDivision.qmul_congr read (.eqRefl _))
+      (.eqRefl _) (.eqRefl _) (decreasing_step_weighted q A' s D R S hD small hS weight)
+
 /-- Both signs retain the radius of the smaller-time Gaussian in
 the quadratic radial remainder. -/
 theorem radial_step_weighted (negative : Bool) (q N c H f u D R S : PTm n) (b i : ZT n)
@@ -76,26 +110,8 @@ theorem radial_step_weighted (negative : Bool) (q N c H f u D R S : PTm n) (b i 
       (qmul (observation A D q) (linearFactor negative N c f u D))
       (R*(num 3*(s*s)*unit q+num 4*(D*D))+S*(num 20*(D*D))) (S*((D*D)*unit q)) := by
   intro A A' s
-  have diff := ZT.toZ_eq (signed_change negative N c H f u b i early late index)
-  cases negative
-  · simp only [signed,Bool.false_eq_true,if_false,ZT.toZ_sub,ZT.toZ_ofNat] at diff
-    have eq : Γ ⊢[PRAAx] A+s ≐ A' := read_nat (by
-      apply ZT.derive
-      simp only [ZT.toZ_ofNat,A,A',s,Q.mk_add,map_add]
-      linear_combination -diff)
-    have stepBound := distance_congr (observation_numerator_congr _ _ D q eq)
-      (.eqRefl _) (.eqRefl _) (.eqRefl _) (increasing_step_weighted q A s D R S hD small hS weight)
-    have positive := Common.one_le_mul _ _ hS
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ hD hD) (unit_positive q))
-    exact GaussianRationalDistanceOrder.distance_radius_mono_same positive (by ipra_le!) stepBound
-  · simp only [signed,if_true,ZT.toZ_sub,ZT.toZ_neg,ZT.toZ_ofNat] at diff
-    have eq : Γ ⊢[PRAAx] A'+s ≐ A := read_nat (by
-      apply ZT.derive
-      simp only [ZT.toZ_ofNat,A,A',s,Q.mk_add,map_add]
-      linear_combination diff)
-    have read := observation_numerator_congr _ _ D q eq
-    exact distance_congr (.eqRefl _) (GaussianRationalSyntheticDivision.qmul_congr read (.eqRefl _))
-      (.eqRefl _) (.eqRefl _) (decreasing_step_weighted q A' s D R S hD small hS weight)
+  exact radial_step_of_change negative q A A' s D R S hD small
+    (signed_change negative N c H f u b i early late index) hS weight
 
 /-- A sign-independent radial remainder without a geometric weight. -/
 theorem radial_step (negative : Bool) (q N c H f u D : PTm n) (b i : ZT n)
@@ -112,6 +128,7 @@ theorem radial_step (negative : Bool) (q N c H f u D : PTm n) (b i : ZT n)
     (radial_step_weighted negative q N c H f u D two one b i hD small early late index (le_refl one)
       (observation_bound q (lowerTime negative N c H u b i) D hD))
 
+#print axioms radial_step_of_change
 #print axioms radial_step_weighted
 #print axioms radial_step
 
