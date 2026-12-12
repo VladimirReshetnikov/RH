@@ -10,13 +10,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightCofinalReport
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrincipalRightScheduledQuotient (scheduledPrincipalRow)
 open PrincipalRightStageDerivativeComparison (later_quotients_at_vertex quotientStage)
-open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps prescribedStage prescribed_stage_eq)
+open PrincipalTaylorPrescribedBudget (majorant_caps prescribedStage prescribed_stage_eq)
 open QuadraticRightBoxGrid (centeredVertex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -30,35 +30,20 @@ theorem stage_paid (q J t L : PTm n)
   let v := unit (succ t)
   let x := num 128*L
   let b := binaryLength x
-  let M := majorantBits q J
   let K := num 13+num 11*b
-  have huv : Γ ⊢[PRAAx] lt u v :=
-    le_congr (show Γ ⊢[PRAAx] u+one ≐ succ u by ipra_ring)
-      ((show Γ ⊢[PRAAx] u+u ≐ u*two by ipra_ring).eqTrans (pw_succ two t).eqSymm)
-      (add_le_add_left u (unit_positive t))
-  have hL₀ : Γ ⊢[PRAAx] le (num 8) L :=
-    le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) (unit_positive (succ t)))) hL
-  have hvL : Γ ⊢[PRAAx] le v L :=
-    le_trans (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right v (Common.one_le_succ (num 7)))) hL
-  have hx : Γ ⊢[PRAAx] le L x :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right L (Common.one_le_succ (num 127)))
+  have hu : Γ ⊢[PRAAx] le one u := by ipra_pos
+  have hv : Γ ⊢[PRAAx] le one v := by ipra_pos
+  have huv : Γ ⊢[PRAAx] lt u v := by ipra_le! with [hu, pw_succ two t] using [u, v, unit]
+  have hL₀ : Γ ⊢[PRAAx] le (num 8) L := by ipra_le! with [hL, hv] using [reportLength, v]
+  have hvL : Γ ⊢[PRAAx] le v L := by ipra_le! with [hL] using [reportLength, v]
   have hb : Γ ⊢[PRAAx] lt t b := (lt_or_le t b).orE Prf.hyp0 (by
+    have bx : (le b t :: Γ) ⊢[PRAAx] le x (unit b) := (binary_length_correct x).andE₁
     have hm := unit_monotone (Prf.hyp0 : (le b t :: Γ) ⊢[PRAAx] le b t)
-    exact not_succ_le_self u _ (le_trans (le_trans (le_trans huv.wk hvL.wk) hx.wk)
-      (le_trans (binary_length_correct (Γ := le b t :: Γ) x).andE₁ hm)))
-  have hK : Γ ⊢[PRAAx] le b K :=
-    le_trans (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right b (Common.one_le_succ (num 10)))) (le_add_left _ _)
-  have hM : Γ ⊢[PRAAx] le one M :=
-    le_trans (Common.one_le_succ (num 17)) (majorant_caps q J hq).andE₁
-  have large : Γ ⊢[PRAAx] le K (prescribedStage q J L) :=
-    le_congr (.eqRefl _) (prescribed_stage_eq q J L).eqSymm
-      (le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right K hM)) (le_add_right _ _))
-  have positive : Γ ⊢[PRAAx] le one (prescribedStage q J L) :=
-    le_trans (le_trans (Common.one_le_succ (num 12)) (le_add_right (num 13) (num 11*b))) large
-  exact .andI hL₀ (le_congr (.eqRefl _) (Common.pos_of_one_le positive)
-    (le_trans (le_of_lt hb) (le_trans hK large)))
+    exact not_succ_le_self u _ (by ipra_le! with [huv.wk, hvL.wk, bx, hm] using [x, u, v]))
+  have large : Γ ⊢[PRAAx] le K (prescribedStage q J L) := by
+    ipra_le! with [(majorant_caps q J hq).andE₁, prescribed_stage_eq q J L] using [K, b, x]
+  have positive : Γ ⊢[PRAAx] le one (prescribedStage q J L) := by ipra_le! with [large] using [K]
+  exact .andI hL₀ (le_congr (.eqRefl _) (Common.pos_of_one_le positive) (by ipra_le! with [hb, large] using [K]))
 
 /-- All original reports past one explicit level agree to the chosen
 precision in their scheduled principal quotient at the fixed vertex. -/

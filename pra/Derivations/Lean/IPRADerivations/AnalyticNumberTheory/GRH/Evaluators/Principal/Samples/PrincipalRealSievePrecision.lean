@@ -57,23 +57,16 @@ theorem prescribed (q J L a b : PTm n) (hq : Γ ⊢[PRAAx] le one q) (ha : Γ �
   intro k s t F N B P K
   let v := majorantBits q J
   let x := binaryLength N
-  let C := binaryLength (PrincipalTaylorOuterAgreement.comparisonCost q (anchor J))
-  let j := binaryLength (num 128*L)
   let T := RawCharacterCommonTaylorRow.observationClockAtRadius P B (anchor J) (termCountFor q J k)
-  have caps := majorant_caps q J hq
-  have cap : Γ ⊢[PRAAx] le q (unit v) := le_trans (le_succ_self q) caps.andE₂.andE₂
+  ipra_rcases majorant_caps q J hq as ⟨c1, _, c3⟩
+  have cap : Γ ⊢[PRAAx] le q (unit v) := by ipra_le! with [c3]
   have spos : Γ ⊢[PRAAx] le (num 9+num 4*v) s := by
-    change Γ ⊢[PRAAx] le (num 9+num 4*v) (succ (v*(num 13+num 11*(j+num 5)))+two+C)
-    ipra_le sl caps.andE₁+63*sl (zero_le v)+11*sl (zero_le (v*j))+sl (zero_le C)+sl (zero_le (num 12))
+    ipra_le! with [c1] using [s, workingPrecision, precision, meshExponent, v]
   have tp : Γ ⊢[PRAAx] le P T := le_trans (le_add_right _ _) (le_add_right _ _)
-  have b2 : Γ ⊢[PRAAx] le two b := le_trans (Common.succ_le_succ ha) left
-  have bclock : Γ ⊢[PRAAx] le (two*P) (T*b) := le_trans (mul_le_mul_left two tp)
-    (le_congr (mul_comm T two) (.eqRefl _) (mul_le_mul_left T b2))
-  have pre : Γ ⊢[PRAAx] le (num 9+v*num 3+(x+x)) (two*P) := by
-    change Γ ⊢[PRAAx] le (num 9+v*num 3+(x+x)) (two*(s+x))
-    ipra_le 2*sl spos+sl (zero_le (num 9))+5*sl (zero_le v)
-  have due : Γ ⊢[PRAAx] le (num 9+v*num 3+(x+x)) K := le_trans pre
-    (le_trans bclock (le_trans (le_succ_self _) (le_add_right _ _)))
+  have b2 : Γ ⊢[PRAAx] le two b := by ipra_le! with [ha, left]
+  have pre : Γ ⊢[PRAAx] le (num 9+v*num 3+(x+x)) (two*P) := by ipra_le! with [spos] using [P, inputPrecision, x]
+  have due : Γ ⊢[PRAAx] le (num 9+v*num 3+(x+x)) K := le_trans pre (le_trans
+    (by ipra_le! with [tp, mul_le_mul_left T b2]) (le_trans (le_succ_self _) (le_add_right _ _)))
   have ncap := (binary_length_correct (Γ := Γ) N).andE₁
   have cub := le_congr (.eqRefl _) (pw_pow two v (num 3)) (pw_le_pw (num 3) cap)
   have dyad : Γ ⊢[PRAAx] num 512*unit (v*num 3)*(unit x*unit x) ≐ unit (num 9+v*num 3+(x+x)) :=
@@ -83,14 +76,12 @@ theorem prescribed (q J L a b : PTm n) (hq : Γ ⊢[PRAAx] le one q) (ha : Γ �
     (Common.mul_le_mul ncap ncap))) (unit_monotone due)) ?_
   let E := num 128*pw q (num 4)
   have slow : Γ ⊢[PRAAx] le (num 7+v*num 4) t := by
-    change Γ ⊢[PRAAx] le (num 7+v*num 4) (num 5*(s+binaryLength (termCountFor q J k)))
-    ipra_le sl spos+sl (zero_le two)+4*sl (zero_le s)+5*sl (zero_le (binaryLength (termCountFor q J k)))
+    ipra_le! with [spos] using [t, activeShell, PrincipalTaylorPrescribedBudget.suffixPrecision]
   have ecap : Γ ⊢[PRAAx] le E (unit t) := le_trans
     (le_congr (.eqRefl _) (((congrMul (pw_numeral 2 7).eqSymm (pw_pow two v (num 4))).eqTrans
       (pw_add two _ _).eqSymm)) (mul_le_mul_left (num 128) (pw_le_pw (num 4) cap))) (unit_monotone slow)
   have fcap : Γ ⊢[PRAAx] le (E*E) F := le_congr (.eqRefl _) ((pw_add two t t).eqSymm.eqTrans
     (congrAp2 powF (by ipra_ring) (.eqRefl two))) (Common.mul_le_mul ecap ecap)
-  exact square_weight K a b E F (le_trans ha (le_of_lt left)) half
-    (GaussianRationalHorner.positive_product _ _ (Common.one_le_succ _) (pw_one_le hq _)) fcap
+  exact square_weight K a b E F (by ipra_le! with [ha, left]) half (by ipra_pos [hq] using [E]) fcap
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealSievePrecision

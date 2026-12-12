@@ -11,8 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightNamedEulerDeriva
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ChangedLevelPrimeFactor (sampleCost)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianFastValueCut (exponent)
 open GaussianInverseBinomialRows (negative_congr)
@@ -40,7 +39,6 @@ open RetainedRightScheduledEulerCofinality (reserve scheduled_derivative_at_cofi
 open RetainedRightStridedPrefixDifference (right_vertex_source)
 open RetainedRightStridedSchedule (characterPrecision cutoff mesh precision refinement stage)
 open RetainedRightTaylorDerivativeName (source subst_source)
-open RetainedTaylorDegreeBudget (magnitude outerNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -99,28 +97,17 @@ private theorem diagonal_at (s q o J S H j : PTm n) (h : Γ ⊢[PRAAx] source q 
   let K := cutoffClock X (inputPrecision u M) v i (T*H) T
   let eulerHead := prefixSample X q o c v K v i (T*H) T
   let rawHead := dirichletHead q o c K v i (T*H) T X
-  have hq := h.andE₁.andE₁
-  have ho := h.andE₁.andE₂
-  have hS := h.andE₂.andE₁
-  have hj := h.andE₂.andE₂.andE₁
-  have hH := h.andE₂.andE₂.andE₂
-  have hsP : Γ ⊢[PRAAx] le s p :=
-    le_trans (show Γ ⊢[PRAAx] le s k from le_add_right _ _) (le_add_right _ _)
-  have hsU := unit_positive (Γ := Γ) s
-  have hpU := unit_positive (Γ := Γ) p
-  have hu := unit_monotone hsP
+  have h' := h
+  dsimp only [source] at h'
+  ipra_rcases h' as ⟨⟨hq, ho⟩, hS, hj, hH⟩
+  have hsP : Γ ⊢[PRAAx] le s p := by ipra_le! using [p, productClock, k, exponent]
+  have hsU : Γ ⊢[PRAAx] le one (unit s) := by ipra_pos
+  have hpU : Γ ⊢[PRAAx] le one (unit p) := by ipra_pos
   let C := comparisonCost q J H+stridedComparisonCost q H (num 16)
-  let G := binaryLength q+(binaryLength H+binaryLength S)
-  let D := binaryLength C+(binaryLength (magnitude q J*outerNumerator J*outerNumerator J*outerNumerator J)+
-    binaryLength sampleCost)
-  have start : Γ ⊢[PRAAx] le (p+num 32) L := le_add_right _ (G+D)
-  have costL : Γ ⊢[PRAAx] le (binaryLength C) L :=
-    le_trans (le_add_right _ _) (le_trans (le_add_left D G) (le_add_left (G+D) (p+num 32)))
-  have geom : Γ ⊢[PRAAx] le G L :=
-    le_trans (le_add_right G D) (le_add_left (G+D) (p+num 32))
-  have qL : Γ ⊢[PRAAx] le (binaryLength q) L := le_trans (le_add_right _ _) geom
-  have HL : Γ ⊢[PRAAx] le (binaryLength H) L :=
-    le_trans (le_add_right _ _) (le_trans (le_add_left _ _) geom)
+  have start : Γ ⊢[PRAAx] le (p+num 32) L := by ipra_le! using [L, reserve]
+  have costL : Γ ⊢[PRAAx] le (binaryLength C) L := by ipra_le! using [L, reserve, C]
+  have qL : Γ ⊢[PRAAx] le (binaryLength q) L := by ipra_le! using [L, reserve]
+  have HL : Γ ⊢[PRAAx] le (binaryLength H) L := by ipra_le! using [L, reserve]
   have rawCost : Γ ⊢[PRAAx] le (stridedComparisonCost q H (num 16)) (unit L) :=
     le_trans (le_add_left _ _) (le_trans (binary_length_correct C).andE₁ (unit_monotone costL))
   have eSource : Γ ⊢[PRAAx] RetainedPrimePowerEulerName.source q o S := .andI hq (.andI ho hS)
@@ -136,18 +123,17 @@ private theorem diagonal_at (s q o J S H j : PTm n) (h : Γ ⊢[PRAAx] source q 
     (sample_bound R y p rRegular)
   have nearProduct := product_distance _ _ _ _ _ _ _ _ _ hpU ne nr finiteRawCap (sample_bound E x p eRegular)
   have signed := negative_distance _ _ _ _ hpU nearProduct
-  have endRead := (signed_observation (Γ := Γ) E R x y s).eqSymm
   have whole : Γ ⊢[PRAAx] distanceBounded
       (qnegative (originalProduct q o c v K v i (T*H) T X))
       (ap2 signedProductF s (signedProductData q o S H j))
       (one*(two+U R y)+U E x*two) (unit p) :=
-    distance_congr (.eqRefl _) endRead (.eqRefl _) (.eqRefl _) signed
+    distance_congr (.eqRefl _) (signed_observation (Γ := Γ) E R x y s).eqSymm (.eqRefl _) (.eqRefl _) signed
   have finite := scheduled_derivative_at_cofinal_clock p q o J S H j hq ho hS hj hH
   have endToEnd := distance_triangle_same _ _ _ _ _ _ hpU finite whole
   have late := distance_symmetric _ _ _ _ hsU (RetainedRightTaylorDerivativeName.sample_later s p q o J S H j h hsP)
   exact distance_congr (RetainedRightTaylorDerivativeName.sample_at s q o J S H j).eqSymm (.eqRefl _)
     (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hsU late (distance_radius_mono_den hsU hu endToEnd))
+    (distance_triangle_same _ _ _ _ _ _ hsU late (distance_radius_mono_den hsU (unit_monotone hsP) endToEnd))
 
 /-- The original scheduled derivative name equals the negative product
 of the canonical prime-power Euler sum and raw Dirichlet name inside iPRA. -/
@@ -161,10 +147,9 @@ theorem derivative_euler_cross (q o J S H j : PTm n) (h : Γ ⊢[PRAAx] source q
   let D := RetainedRightTaylorDerivativeName.nameF
   let d := RetainedRightTaylorDerivativeName.data q o J S H j
   let A := U R y+num 4+two*U E x
-  have hq := h.andE₁.andE₁
-  have ho := h.andE₁.andE₂
-  have hS := h.andE₂.andE₁
-  have hj := h.andE₂.andE₂.andE₁
+  have h' := h
+  dsimp only [source] at h'
+  ipra_rcases h' as ⟨⟨hq, ho⟩, hS, hj, _⟩
   have eRegular := RetainedPrimePowerEulerName.name_pointCN q o j (S*H) S (.andI hq (.andI ho hS))
   have rRegular := RawCharacterStridedName.name_pointCN q o (two*S) S j (S*H) S H (num 16)
     (right_vertex_source q o S H j hq ho hS (le_of_lt hj))

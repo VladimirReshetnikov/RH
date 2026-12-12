@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -42,30 +42,22 @@ theorem name_bound (s q o a b u v den k : PTm n) (hs : Γ ⊢[PRAAx] source q o 
   let c := characterClock g
   let x := RawCharacterFractionalLogWeight.data q o c g g g a b u v den k
   let A := pw (stride k b) k*num 17
-  have hq := hs.andE₁
-  have ho := hs.andE₂.andE₁
-  have hb := hs.andE₂.andE₂.andE₁
-  have ha := hs.andE₂.andE₂.andE₂.andE₁
-  have hd := hs.andE₂.andE₂.andE₂.andE₂
-  let rowsCost := M*RawCharacterFractionalLogRetiming.rowBudget (r*stride k b) k
-  have h7 : Γ ⊢[PRAAx] le (num 7) g :=
-    le_trans (le_add_right (num 7) rowsCost) (le_add_left (num 7+rowsCost) (succ s))
-  have h552 : Γ ⊢[PRAAx] le (num 552) c := le_add_right _ _
+  dsimp only [source] at hs
+  ipra_rcases hs as ⟨hq, ho, hb, ha, hd⟩
+  have h7 : Γ ⊢[PRAAx] le (num 7) g := by ipra_le! using [g, observationClock]
+  have h552 : Γ ⊢[PRAAx] le (num 552) c := by ipra_le! using [c, characterClock]
   have src : Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q o c g den :=
     .andI hq (.andI ho (.andI h552 (.andI h7 hd)))
-  have start : Γ ⊢[PRAAx] le (stage zero k b) M :=
-    unit_monotone (mul_le_mul_right _ (zero_le r))
+  have start : Γ ⊢[PRAAx] le (stage zero k b) M := unit_monotone (mul_le_mul_right _ (zero_le r))
   have tail := finite_tail M zero q o c g g g a b u v den k src hb ha start
   have eqOne : Γ ⊢[PRAAx] sum body (stage zero k b) x ≐ term q o c g g g one a b u v den k :=
     (sum_index_congr body (stage_zero k b) (.eqRefl x)).eqTrans
-      (GaussianRationalFiniteSum.sum_singleton body x (body_at q o c g g g a b u v den k zero hq) (qmul_canonical _ _))
+      (GaussianRationalFiniteSum.sum_singleton body x (body_at q o c g g g a b u v den k zero hq)
+        (qmul_canonical _ _))
   have first := term_bound q o c g g g one a b u v den zero k zero hq ho h552 h7 hb ha hd
-    (le_congr (stage_zero k b).eqSymm (.eqRefl _) (le_refl one)) (unit_positive zero) (zero_le _)
-  have scale : Γ ⊢[PRAAx] le one (num 16*(one*unit zero)) :=
-    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ (num 15))
-      (le_congr (.eqRefl _) (one_mul _).eqSymm (unit_positive zero))
+    (le_congr (stage_zero k b).eqSymm (.eqRefl _) (le_refl one)) (by ipra_pos) (zero_le _)
   have base : Γ ⊢[PRAAx] bounded (sum body (stage zero k b) x) A one :=
-    bound_congr eqOne.eqSymm (.eqRefl _) (.eqRefl _) (bounded_radius_mono_den (le_refl one) scale first)
+    bound_congr eqOne.eqSymm (.eqRefl _) (.eqRefl _) (bounded_radius_mono_den (le_refl one) (by ipra_pos) first)
   have firstDist : Γ ⊢[PRAAx] distanceBounded (sum body (stage zero k b) x) qzero A one :=
     bound_congr (qsub_zero_right _ (sum_canonical _ _ _)).eqSymm (.eqRefl _) (.eqRefl _) base
   have both := distance_triangle_same _ _ _ _ _ _ (le_refl one)
@@ -76,13 +68,10 @@ theorem name_bound (s q o a b u v den k : PTm n) (hs : Γ ⊢[PRAAx] source q o 
 
 private theorem radius_mono (j k b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hj : Γ ⊢[PRAAx] le j k) :
     Γ ⊢[PRAAx] le (radius j b) (radius k b) := by
-  have step : Γ ⊢[PRAAx] le (stride j b) (stride k b) :=
-    mul_le_mul_right b (Order.succ_le_succ hj)
-  have positive : Γ ⊢[PRAAx] le one (stride k b) :=
-    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ k) hb
+  have step : Γ ⊢[PRAAx] le (stride j b) (stride k b) := by ipra_le! with [hj] using [stride]
+  have positive : Γ ⊢[PRAAx] le one (stride k b) := by ipra_pos [hb] using [stride]
   have power := le_trans (pw_le_pw j step) (pw_le_pw_exp positive hj)
-  have head := mul_le_mul_right (num 17) power
-  exact Common.add_le_add (mul_le_mul_left two (Common.mul_le_mul head (unit_monotone step))) head
+  ipra_le! with [power, unit_monotone step] using [radius, strideBudget]
 
 /-- One radius bounds all named moments through a given numerical
 order, at arbitrary observation precision. -/

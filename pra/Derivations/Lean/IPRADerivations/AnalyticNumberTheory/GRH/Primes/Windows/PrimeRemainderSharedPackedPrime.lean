@@ -130,59 +130,39 @@ private theorem paid_at_packed (data : Data) (Q W demand u pMin fMin LMin H l L 
   let U₀ := packedNumerator g.grid Q l L τ
   let V₀ := packedDenominator g.grid Q l L τ
   let target := sharedTarget A (scalarAt W x) D (scalarAt demand x)
-  have ha : Γ ⊢[PRAAx] le one a := h.andE₁
-  have hS : Γ ⊢[PRAAx] le one S := h.andE₂.andE₁
-  have hQ : Γ ⊢[PRAAx] le one Q₀ := h.andE₂.andE₂.andE₁
-  have hsrc := h.andE₂.andE₂.andE₂
-  have coprime := hsrc.andE₂.andE₂.andE₂.andE₂.andE₁
-  have node := hsrc.andE₂.andE₂.andE₂.andE₂.andE₂
+  dsimp only [guards] at h
+  ipra_rcases h as ⟨ha, hS, hQ, hj, hq, hd, hpar, hgcd, hmesh, hcoarse, hH⟩
   have hM : Γ ⊢[PRAAx] le one M := GammaEulerConstantName.mesh_positive _
   have hk : Γ ⊢[PRAAx] le one k := cutoff_positive _ _
-  have idx : scalarAt index y = j := by
-    simp only [index,scalarAt,subst_fstT,Syn.subst_var,j]
+  have idx : scalarAt index y = j := by simp only [index,scalarAt,subst_fstT,Syn.subst_var,j]
   have eU : scalarAt U₀ y = U := by
-    change scalarAt (packedNumerator g.grid Q l L τ) y = U
-    rw [packedNumerator,numerator_at]
-    simp only [U,physicalNumerator,liftGrid,scalar_lift_at,idx,Q₀,l₀,L₀,r,x]
+    simp only [U₀,packedNumerator,numerator_at,U,physicalNumerator,liftGrid,scalar_lift_at,idx,Q₀,l₀,L₀,r,x]
   have eV : scalarAt V₀ y = V := by
-    change scalarAt (packedDenominator g.grid Q l L τ) y = V
-    rw [packedDenominator,denominator_at]
-    simp only [V,physicalDenominator,liftGrid,scalar_lift_at,idx,Q₀,l₀,L₀,r,x]
+    simp only [V₀,packedDenominator,denominator_at,V,physicalDenominator,liftGrid,scalar_lift_at,idx,Q₀,l₀,L₀,r,x]
   have eA : scalarAt G.grid.scale y = a := scalar_lift_at data.grid.scale y
   have eS : scalarAt G.grid.denominator y = S := scalar_lift_at data.grid.denominator y
   have eN : scalarAt G.horizon y = scalarAt g.horizon x := scalar_lift_at g.horizon y
   have eX : scalarAt (lastCutoff G.grid (pred G.horizon)) y = X := by
-    have hp : pred (liftScalar g.horizon) = liftScalar (pred g.horizon) := by
-      simp only [liftScalar,PTm.subst_pred]
-    change scalarAt (lastCutoff (liftGrid g.grid) (pred (liftScalar g.horizon))) y = X
-    rw [hp,lifted_last_cutoff]
-    exact scalar_lift_at _ _
+    have hp : pred (liftScalar g.horizon) = liftScalar (pred g.horizon) := by simp only [liftScalar,PTm.subst_pred]
+    simpa only [G,liftSource,hp,lifted_last_cutoff] using scalar_lift_at (lastCutoff g.grid (pred g.horizon)) y
   have eCut : scalarAt (lastCutoff G.grid G.horizon) y = scalarAt (lastCutoff g.grid g.horizon) x := by
-    change scalarAt (lastCutoff (liftGrid g.grid) (liftScalar g.horizon)) y = _
-    rw [lifted_last_cutoff]
-    exact scalar_lift_at _ _
+    simpa only [G,liftSource,lifted_last_cutoff] using scalar_lift_at (lastCutoff g.grid g.horizon) y
   have eMesh : scalarAt G.arithmetic.mesh y = scalarAt g.arithmetic.mesh x := scalar_lift_at _ _
   have eH : scalarAt G.arithmetic.horizon y = scalarAt g.arithmetic.horizon x := scalar_lift_at _ _
   have eqQ : scalarAt G.arithmetic.modulus y = q := scalar_lift_at data.arithmetic.modulus y
   have eqD : scalarAt G.arithmetic.twist y = d := scalar_lift_at data.arithmetic.twist y
-  have scan := shared_scan_payments data.grid Q W demand x ha hS hQ
-  have coarse := (shared_coarse_payments A Q₀ T (scalarAt W x) (scalarAt demand x) S node.andE₂.andE₁).andE₁
-  have stagesPaid := configured_source_guards (Γ := Γ) data Q W demand u pMin fMin LMin x
-  have phase := stagesPaid.andE₂.andE₂.andE₂.andE₂
-  have harmonic := phase.andE₂.andE₂.andE₂.andE₂
-  have paidH := later_harmonic_payments _ _ _ _ _ _ node.andE₂.andE₂ harmonic.andE₂
-  have meshRead : scalarAt g.arithmetic.mesh x = GammaEulerConstantName.mesh p := by
-    change scalarAt (GammaEulerConstantName.mesh s.log) x = GammaEulerConstantName.mesh p
-    exact GammaEulerConstantName.subst_mesh _ _
+  ipra_rcases shared_scan_payments data.grid Q W demand x ha hS hQ as ⟨_, _, _, hS4, hS5, hS6, hS7, hS8⟩
+  have coarse := (shared_coarse_payments A Q₀ T (scalarAt W x) (scalarAt demand x) S hcoarse).andE₁
+  ipra_rcases configured_source_guards (Γ := Γ) data Q W demand u pMin fMin LMin x as
+    ⟨_, _, _, _, hP1, hP2, hP3, _, hHarm1, hHarmRest⟩
+  ipra_rcases later_harmonic_payments _ _ _ _ _ _ hH hHarmRest as ⟨_, hPH2, hPH3, _⟩
+  have meshRead : scalarAt g.arithmetic.mesh x = GammaEulerConstantName.mesh p :=
+    GammaEulerConstantName.subst_mesh _ _
   have paid := literal_scaled_mesh_prime_against_finite (Γ := Γ) G U₀ V₀ y Q₀ j T M L₀ k p f
     (binaryLength D) target
   simp only [eA,eS,eN,eCut,eX,eMesh,eH,eqQ,eqD,eU,eV] at paid
-  have near := paid ha hS scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ hQ hsrc.andE₁ hM node.andE₁ hk
-    scan.andE₂.andE₂.andE₂.andE₂.andE₁ harmonic.andE₁ (meshRead ▸ .eqRefl _) (.eqRefl U) (.eqRefl V)
-    scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-    scan.andE₂.andE₂.andE₂.andE₁ paidH.andE₂.andE₁ paidH.andE₂.andE₂.andE₁
-    coarse phase.andE₂.andE₂.andE₁ hsrc.andE₂.andE₁ hsrc.andE₂.andE₂.andE₁ hsrc.andE₂.andE₂.andE₂.andE₁
-    coprime phase.andE₁ phase.andE₂.andE₁
+  have near := paid ha hS hS6 hQ hj hM hmesh hk hS5 hHarm1 (meshRead ▸ .eqRefl _) (.eqRefl U) (.eqRefl V)
+    hS7 hS8 hS4 hPH2 hPH3 coarse hP3 hq hd hpar hgcd hP1 hP2
   exact distance_at_chart_denominator Q₀ T _ _ one hQ
     (distance_congr (lifted_scaled_prime g y (radiusPoint U V)) (prime_operand_at_mesh q d a Q₀ j X f p)
       (.eqRefl _) (.eqRefl _) near)

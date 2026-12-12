@@ -15,10 +15,9 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalHorner (evaluate)
 open GaussianNamedNaturalScale (scaled_bound)
 open GaussianRationalL1 (baseBound initial_bounded)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -96,28 +95,21 @@ theorem uniform_leading_bound (q d J a g Q K : PTm n)
   let u := chartReportClock q J a g Q K
   let s := localChartClock q d J a g Q K
   let L := reportLength u
-  have qPositive := hSrc.andE₁
-  have dPrime := hSrc.andE₂.andE₁
-  have dPositive := le_trans Common.one_le_two dPrime.andE₁
-  have qdPositive := positive_product q d qPositive dPositive
-  have stageCenter : Γ ⊢[PRAAx] le (localCenterStage q d J) s :=
-    le_trans (le_add_right _ K) (le_add_left _ _)
-  have ordinals := ordinals_ready_at_stage q d J s s qPositive dPrime
-    hSrc.andE₂.andE₂.andE₁ hSrc.andE₂.andE₂.andE₂ stageCenter stageCenter
-  have orderU : Γ ⊢[PRAAx] le K u := le_add_left _ _
-  have orderS : Γ ⊢[PRAAx] le K s := le_trans (le_add_left _ _) (le_add_left _ _)
+  dsimp only [source] at hSrc
+  ipra_rcases hSrc as ⟨qPositive, dPrime, hdPar, hCoprime⟩
+  have qdPositive : Γ ⊢[PRAAx] le one (q*d) := by ipra_le! with [qPositive, mul_le_mul_left q dPrime.andE₁]
+  have stageCenter : Γ ⊢[PRAAx] le (localCenterStage q d J) s := by ipra_le! using [s, localChartClock]
+  ipra_rcases ordinals_ready_at_stage q d J s s qPositive dPrime hdPar hCoprime stageCenter stageCenter as
+    ⟨ord1, ord2⟩
+  have orderS : Γ ⊢[PRAAx] le K s := by ipra_le! using [s, localChartClock]
   have principalOrder := degree_paid q J (principalStage q J L) K
-    (le_trans orderU (report_stage_late q J u qPositive))
+    (le_trans (le_add_left _ _) (report_stage_late q J u qPositive))
   have baseOrder := degree_paid q J (clock s) K (le_trans orderS (clock_cofinal s))
   have twistOrder := degree_paid (q*d) J (clock s) K (le_trans orderS (clock_cofinal s))
-  have center := chart_center_floors q d J a g centerPaid
-  have half (A : PTm n) (paid : Γ ⊢[PRAAx] le (two*A) (pw a (num 3))) :
-      Γ ⊢[PRAAx] le A (pw a (num 3)) :=
-    le_trans (le_congr (one_mul A) (.eqRefl _) (mul_le_mul_right A Common.one_le_two)) paid
+  ipra_rcases chart_center_floors q d J a g centerPaid as ⟨c1, c2, c3⟩
   have leading := corrected_leading_bound q d J L s s a g K qPositive (Common.pos_of_one_le qPositive)
     (Common.pos_of_one_le qdPositive) (report_length_large u) ha principalOrder baseOrder twistOrder
-    (half _ center.andE₁) (half _ center.andE₂.andE₁) (half _ center.andE₂.andE₂)
-    ordinals.andE₁ ordinals.andE₂
+    (by ipra_le! with [c1]) (by ipra_le! with [c2]) (by ipra_le! with [c3]) ord1 ord2
   exact scaled_bound (fact K) (entry (chart q d J a g Q K) zero) (chartLeadingCap q d J K) leading
 
 /-- The fixed named stages attached to the chosen chart give its exact
@@ -135,20 +127,18 @@ theorem named_against_chart_at_vertex (q d J a g Q K j : PTm n)
       (one+(tailCost q d J K K+pw K (succ K))) (pw Q (succ K)) := by
   intro s v c
   let r := nameClock q a Q K
-  let M := meshStage r q d J a g Q (succ K)
-  let B := localCenterStage q d J
   let N := principalMeshStage r q J a g Q (succ K)
   let u := chartReportClock q J a g Q K
   let t := localChartClock q d J a g Q K
-  have radii := radius_floors_at_mesh q d J a g Q K j hSrc.andE₁ hj hA hFine
-  have clockBase : Γ ⊢[PRAAx] le M t := le_add_right M (B+K)
-  have clockCenter : Γ ⊢[PRAAx] le B t := le_trans (le_add_right B K) (le_add_left (B+K) M)
-  have degreeBase : Γ ⊢[PRAAx] le K t := le_trans (le_add_left K B) (le_add_left (B+K) M)
+  dsimp only [source] at hSrc
+  ipra_rcases hSrc as ⟨hq, hd, hpar, hcop⟩
+  ipra_rcases radius_floors_at_mesh q d J a g Q K j hq hj hA hFine as ⟨r1, r2, r3⟩
+  have clockBase : Γ ⊢[PRAAx] le (meshStage r q d J a g Q (succ K)) t := by ipra_le! using [t, localChartClock]
+  have clockCenter : Γ ⊢[PRAAx] le (localCenterStage q d J) t := by ipra_le! using [t, localChartClock]
+  have degreeBase : Γ ⊢[PRAAx] le K t := by ipra_le! using [t, localChartClock]
   exact named_mean_against_corrected_polynomial_at_mesh r s v c q d J u t t a g Q K j K
-    hSrc.andE₁ hSrc.andE₂.andE₁ hSrc.andE₂.andE₂.andE₁ hSrc.andE₂.andE₂.andE₂
-    ha hg hQ hj radii.andE₁ radii.andE₂.andE₁ radii.andE₂.andE₂
-    clockBase clockBase (le_add_right _ _) (le_add_right _ _) (le_add_right N K) (le_refl c)
-    clockCenter clockCenter (le_add_left K N) degreeBase degreeBase (le_refl r)
+    hq hd hpar hcop ha hg hQ hj r1 r2 r3 clockBase clockBase (le_add_right _ _) (le_add_right _ _)
+    (le_add_right N K) (le_refl c) clockCenter clockCenter (le_add_left K N) degreeBase degreeBase (le_refl r)
 
 /-- A separately scheduled fixed-gap finite Euler observation reaches
 the chosen chart after both names have been retimed. -/
@@ -173,9 +163,9 @@ theorem finite_against_chart_at_vertex (q d J a g Q K j X floor p s v : PTm n)
   have original := named_against_chart_at_vertex q d J a g Q K j hSrc ha hg hQ hj hA hFine
   have finite := transformed_observation_against_chart_stage r q d J a g Q (succ K) j X floor p c s v pChart vChart
     hSrc ha hg hQ (Order.lt_succ_of_le hj) hs hX hf hp hv hsLater (le_add_left _ _) (le_add_left _ _)
-  have hD := pw_one_le hQ (succ K)
-  have paid : Γ ⊢[PRAAx] le (one*D) (one*unit r) := mul_le_mul_left one (binary_length_correct D).andE₁
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hQ] using [D]
   exact distance_triangle_same _ _ _ _ _ _ hD
-    (distance_radius_mono _ _ _ _ _ _ (unit_positive r) hD paid finite) original
+    (distance_radius_mono _ _ _ _ _ _ (by ipra_pos) hD (mul_le_mul_left one (binary_length_correct D).andE₁)
+      finite) original
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderChosenMeshChart

@@ -57,20 +57,16 @@ private theorem refinement_payment (H Q Rheight B T F : PTm n)
     (hF : Γ ⊢[PRAAx] le (refinementFloor H Q Rheight B T) F) :
     let P := perimeterBound Rheight
     Γ ⊢[PRAAx] le one F ⋏ (le (minMesh (minDegree H Q P B T) P B T) F ⋏ le (num 36*B*T) F) := by
-  let P := perimeterBound Rheight
-  let X := minMesh (minDegree H Q P B T) P B T
-  let Y := num 36*B*T
-  have rise : Γ ⊢[PRAAx] le (X+Y) F := le_trans (le_succ_self (X+Y)) hF
-  exact .andI (le_trans (Common.one_le_succ (X+Y)) hF)
-    (.andI (le_trans (le_add_right X Y) rise) (le_trans (le_add_left Y X) rise))
+  intro P
+  exact .andI (by ipra_le! with [hF] using [refinementFloor])
+    (.andI (by ipra_le! with [hF] using [refinementFloor]) (by ipra_le! with [hF] using [refinementFloor]))
 
 private theorem turn_payment (C T t : PTm n) (ht : Γ ⊢[PRAAx] le (turnClock C T) t) :
     Γ ⊢[PRAAx] le (num 30*residueCap C*T) (unit t) := by
   let B := num 30*residueCap C*T
-  have size : Γ ⊢[PRAAx] le B (unit (turnClock C T)) :=
-    le_trans (le_trans (Common.le_add_monus B one) (add_le_add_right _ Common.one_le_two))
-      (GaussianRootSchedule.binary_length_correct _).andE₁
-  exact le_trans size (pw_le_pw_exp Common.one_le_two ht)
+  ipra_le! with [Common.le_add_monus B one,
+    (GaussianRootSchedule.binary_length_correct (two+monus B (succ zero))).andE₁,
+    pw_le_pw_exp Common.one_le_two ht] using [B, turnClock, strictBinaryLength, unit]
 
 /-- Interior winding for the two exact residues, with explicit
 cofinal refinement and full-turn phase clocks. -/
@@ -89,11 +85,10 @@ theorem left_winding_paid (C J M U Rheight F t z T : PTm n)
       (qmul (qadd a b) (ap2 fullTurnName t z)) (num 10) T := by
   let P := minDegree (closingHeightCap J M U) (closingDenominatorCap J M U)
     (perimeterBound Rheight) (residueCap C) T
-  have pays := refinement_payment _ _ _ _ _ _ hf
-  have caps := residue_bounds (Γ := Γ) C
+  ipra_rcases refinement_payment _ _ _ _ _ _ hf as ⟨p1, p2, p3⟩
+  ipra_rcases residue_bounds (Γ := Γ) C as ⟨c1, c2⟩
   exact left_closing_two_poles_wind C J M U Rheight F (residueCap C) one P t z T
-    hM hU hbox pays.andE₁ (le_refl one) hT caps.andE₁ caps.andE₂ (le_refl P)
-    pays.andE₂.andE₁ pays.andE₂.andE₂ (turn_payment C T t ht)
+    hM hU hbox p1 (le_refl one) hT c1 c2 (le_refl P) p2 p3 (turn_payment C T t ht)
 
 /-- Exterior winding for the two exact residues at every refinement
 above the computed floor. -/
@@ -109,10 +104,10 @@ theorem right_winding_paid (C J M U Rheight F T : PTm n)
       qzero two T := by
   let P := minDegree (rightHeightCap J M U) (rightDenominatorCap J M U)
     (perimeterBound Rheight) (residueCap C) T
-  have pays := refinement_payment _ _ _ _ _ _ hf
-  have caps := residue_bounds (Γ := Γ) C
+  ipra_rcases refinement_payment _ _ _ _ _ _ hf as ⟨p1, p2, _⟩
+  ipra_rcases residue_bounds (Γ := Γ) C as ⟨c1, c2⟩
   exact right_closing_two_poles_no_wind C J M U Rheight F (residueCap C) one P T
-    hM hbox pays.andE₁ (le_refl one) hT caps.andE₁ caps.andE₂ (le_refl P) pays.andE₂.andE₁
+    hM hbox p1 (le_refl one) hT c1 c2 (le_refl P) p2
 
 /-- Refinement floor for either of the closures of the original rational mesh. -/
 def rationalRefinementFloor (C J M S₀ U Rheight T : PTm n) (left : Bool) : PTm n :=
@@ -137,14 +132,11 @@ theorem subst_rationalRefinementFloor {m : ℕ} (σ : Fin n → PTm m)
 private theorem chart_height_guard (M S₀ U Rheight : PTm n) (left : Bool)
     (hM : Γ ⊢[PRAAx] le two M) (hU : Γ ⊢[PRAAx] le U (S₀*Rheight)) :
     Γ ⊢[PRAAx] le U (chartDenominator M S₀ left*Rheight) := by
-  have k : Γ ⊢[PRAAx] le one (chartDilation M left) := by
-    have pos := le_trans Common.one_le_two hM
-    cases left
-    · exact pos
-    · exact le_trans pos (le_add_right M two)
-  have scale : Γ ⊢[PRAAx] le S₀ (chartDenominator M S₀ left) :=
-    le_congr (Common.mul_one_right S₀) (.eqRefl _) (mul_le_mul_left S₀ k)
-  exact le_trans hU (mul_le_mul_right Rheight scale)
+  cases left
+  · change Γ ⊢[PRAAx] le U (S₀*M*Rheight)
+    ipra_le! with [hU, hM]
+  · change Γ ⊢[PRAAx] le U (S₀*(M+two)*Rheight)
+    ipra_le! with [hU]
 
 /-- Paid left winding at the original height U/S₀. The same cofinal mesh
 can be refined further to meet the independent polynomial approximation. -/
@@ -162,14 +154,13 @@ theorem rational_left_winding_paid (C J M S₀ U Rheight F t z T : PTm n)
       (qadd (poleRectangle J (A*S) (A*L) (A*U) (chartPole J M S₀ U true true) a)
         (poleRectangle J (A*S) (A*L) (A*U) (chartPole J M S₀ U true false) b))
       (qmul (qadd a b) (ap2 fullTurnName t z)) (num 10) T := by
-  let H := chartHeightCap J M S₀ U true
-  let Q := chartDenominatorCap J M S₀ U true
-  let P := minDegree H Q (perimeterBound Rheight) (residueCap C) T
-  have pays := refinement_payment H Q Rheight (residueCap C) T F hf
-  have caps := residue_bounds (Γ := Γ) C
+  let P := minDegree (chartHeightCap J M S₀ U true) (chartDenominatorCap J M S₀ U true)
+    (perimeterBound Rheight) (residueCap C) T
+  ipra_rcases refinement_payment _ _ _ _ _ _ hf as ⟨p1, p2, p3⟩
+  ipra_rcases residue_bounds (Γ := Γ) C as ⟨c1, c2⟩
   exact rational_left_winding C J M S₀ U Rheight F (residueCap C) one P t z T
-    hM hS₀ hU (chart_height_guard M S₀ U Rheight true hM hbox) pays.andE₁ (le_refl one) hT
-    caps.andE₁ caps.andE₂ (le_refl P) pays.andE₂.andE₁ pays.andE₂.andE₂ (turn_payment C T t ht)
+    hM hS₀ hU (chart_height_guard M S₀ U Rheight true hM hbox) p1 (le_refl one) hT
+    c1 c2 (le_refl P) p2 p3 (turn_payment C T t ht)
 
 /-- Paid right winding at the same original rational height. -/
 theorem rational_right_winding_paid (C J M S₀ U Rheight F T : PTm n)
@@ -185,13 +176,12 @@ theorem rational_right_winding_paid (C J M S₀ U Rheight F T : PTm n)
       (qadd (poleRectangle J (A*S) (A*L) (A*U) (chartPole J M S₀ U false true) a)
         (poleRectangle J (A*S) (A*L) (A*U) (chartPole J M S₀ U false false) b))
       qzero two T := by
-  let H := chartHeightCap J M S₀ U false
-  let Q := chartDenominatorCap J M S₀ U false
-  let P := minDegree H Q (perimeterBound Rheight) (residueCap C) T
-  have pays := refinement_payment H Q Rheight (residueCap C) T F hf
-  have caps := residue_bounds (Γ := Γ) C
+  let P := minDegree (chartHeightCap J M S₀ U false) (chartDenominatorCap J M S₀ U false)
+    (perimeterBound Rheight) (residueCap C) T
+  ipra_rcases refinement_payment _ _ _ _ _ _ hf as ⟨p1, p2, _⟩
+  ipra_rcases residue_bounds (Γ := Γ) C as ⟨c1, c2⟩
   exact rational_right_no_winding C J M S₀ U Rheight F (residueCap C) one P T
-    hM hS₀ (chart_height_guard M S₀ U Rheight false hM hbox) pays.andE₁ (le_refl one) hT
-    caps.andE₁ caps.andE₂ (le_refl P) pays.andE₂.andE₁
+    hM hS₀ (chart_height_guard M S₀ U Rheight false hM hbox) p1 (le_refl one) hT
+    c1 c2 (le_refl P) p2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronWindingSchedule

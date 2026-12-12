@@ -12,11 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner
-  (ofGaussian ofGaussian_represents ofGaussian_canonical qadd qmul qmul_represents qmul_canonical canonical
-    positive_product represents represents_congr canonical_unique)
+  (ofGaussian ofGaussian_represents qadd qmul qmul_represents qmul_canonical canonical
+    represents represents_congr canonical_unique)
 open GaussianRationalMetric (bounded qsub qnormSq qnegative qnegative_canonical)
 open GaussianRationalReciprocal
-  (qone reciprocal conjugate norm_conjugate qone_represents_scaled re_conjugate im_conjugate)
+  (qone conjugate norm_conjugate qone_represents_scaled re_conjugate im_conjugate)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_numerator_norm)
 open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
@@ -51,8 +51,8 @@ private theorem radius_numerator_positive (R a : PTm n) :
   le_add_left _ _
 
 theorem denominator_positive (J R a r : PTm n) (top : Bool) :
-    Γ ⊢[PRAAx] le one (denominator J R a r top) :=
-  positive_product _ _ (radius_numerator_positive R a) (raw_den_positive (qsub (center J top) r))
+    Γ ⊢[PRAAx] le one (denominator J R a r top) := by
+  ipra_pos [radius_numerator_positive R a, raw_den_positive (qsub (center J top) r)] using [denominator]
 
 theorem displacement_represents (J R a r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] represents (displacement J R a r top) (numerator J R r top) (denominator J R a r top) :=
@@ -95,10 +95,7 @@ def slopeDenominator (J R a r : PTm n) (top : Bool) : PTm n :=
 
 theorem slope_denominator_positive (J R a r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] le one (slopeDenominator J R a r top) := by
-  let E := denominator J R a r top
-  have hE := denominator_positive (Γ := Γ) J R a r top
-  exact le_trans (positive_product two (E*E) Common.one_le_two (positive_product E E hE hE))
-    (le_add_right _ _)
+  ipra_pos [denominator_positive (Γ := Γ) J R a r top] using [slopeDenominator, unitDenominator]
 
 theorem inside_slope_radius (J R a r : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] lt (clearedDistanceSquare J R r top) (clearedRadiusSquare J R a r top)) :
@@ -111,18 +108,15 @@ theorem inside_slope_radius (J R a r : PTm n) (top : Bool)
   have below : Γ ⊢[PRAAx] lt (normSq (conjugate g)) (E*E) :=
     lt_congr ((norm_conjugate g).eqTrans (displacement_square J R r top)).eqSymm
       (denominator_square J R a r top).eqSymm h
-  have integral := radius_of_strict S (conjugate g) E hE
-    (point_represents _ _ _ hE (displacement_represents J R a r top)) below
-  exact common_radius _ _ _ _ integral.andE₁ (le_add_right _ _) integral.andE₂.andE₁ integral.andE₂.andE₂
+  ipra_rcases radius_of_strict S (conjugate g) E hE
+    (point_represents _ _ _ hE (displacement_represents J R a r top)) below as ⟨i1, i2, i3⟩
+  exact common_radius _ _ _ _ i1 (le_add_right _ _) i2 i3
 
 theorem outside_norm_positive (J R a r : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] lt (clearedRadiusSquare J R a r top) (clearedDistanceSquare J R r top)) :
     Γ ⊢[PRAAx] le one (normSq (numerator J R r top)) := by
-  let E := denominator J R a r top
   have hE := denominator_positive (Γ := Γ) J R a r top
-  have outside : Γ ⊢[PRAAx] lt (E*E) (normSq (numerator J R r top)) :=
-    lt_congr (denominator_square J R a r top).eqSymm (displacement_square J R r top).eqSymm h
-  exact le_trans (positive_product E E hE hE) (le_of_lt outside)
+  ipra_le! with [denominator_square J R a r top, displacement_square J R r top, h, hE, mul_le_mul_left _ hE]
 
 theorem outside_slope_radius (J R a r : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] lt (clearedRadiusSquare J R a r top) (clearedDistanceSquare J R r top)) :
@@ -139,8 +133,8 @@ theorem outside_slope_radius (J R a r : PTm n) (top : Bool)
     (normSq_scale E (conjugate g)).eqTrans (congrMul (.eqRefl _) (norm_conjugate g))
   have gap : Γ ⊢[PRAAx] lt (normSq v) (M*M) :=
     lt_congr norm.eqSymm (.eqRefl _) (Order.mul_lt_mul_right hM cut)
-  have integral := radius_of_strict (outsideSlope J R a r top) v M hM (ofGaussian_represents v M hM) gap
-  exact common_radius _ _ _ _ integral.andE₁ (le_add_left _ _) integral.andE₂.andE₁ integral.andE₂.andE₂
+  ipra_rcases radius_of_strict (outsideSlope J R a r top) v M hM (ofGaussian_represents v M hM) gap as ⟨i1, i2, i3⟩
+  exact common_radius _ _ _ _ i1 (le_add_left _ _) i2 i3
 
 /-- The original live root and the original computed mask supply a
 strict affine logarithm radius in either branch. -/
@@ -151,19 +145,13 @@ theorem computed_slope_bound (J R i : PTm n) (top : Bool)
     let B := slopeDenominator J R a r top
     Γ ⊢[PRAAx] bounded (slope J R a r top) (pred B) B := by
   intro a r
-  refine .orE (radius_mark_partition_at J R i top hi) ?_ ?_
-  · let F := diskBit J R a r top ≐ one ⋏ lt (clearedDistanceSquare J R r top) (clearedRadiusSquare J R a r top)
-    have fs : F :: Γ ⊢[PRAAx] F := Prf.hyp0
-    have read := RationalArithmetic.select_one (diskBit J R a r top)
-      (outsideSlope J R a r top) (insideSlope J R a r top) fs.andE₁
-    exact GaussianRationalReciprocal.bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-      (inside_slope_radius J R a r top fs.andE₂)
-  · let F := diskBit J R a r top ≐ zero ⋏ lt (clearedRadiusSquare J R a r top) (clearedDistanceSquare J R r top)
-    have fs : F :: Γ ⊢[PRAAx] F := Prf.hyp0
-    have read := RationalArithmetic.select_zero (diskBit J R a r top)
-      (outsideSlope J R a r top) (insideSlope J R a r top) fs.andE₁
-    exact GaussianRationalReciprocal.bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-      (outside_slope_radius J R a r top fs.andE₂)
+  ipra_rcases radius_mark_partition_at J R i top hi as ⟨hBit, hLt⟩ | ⟨hBit, hLt⟩
+  · exact GaussianRationalReciprocal.bound_congr
+      (RationalArithmetic.select_one _ _ _ hBit).eqSymm (.eqRefl _) (.eqRefl _)
+      (inside_slope_radius J R a r top hLt)
+  · exact GaussianRationalReciprocal.bound_congr
+      (RationalArithmetic.select_zero _ _ _ hBit).eqSymm (.eqRefl _) (.eqRefl _)
+      (outside_slope_radius J R a r top hLt)
 
 def affine (s ξ : PTm n) : PTm n := qadd qone (qmul s ξ)
 
@@ -179,7 +167,7 @@ theorem outside_inverse (J R a r : PTm n) (top : Bool)
   let s := outsideSlope J R a r top
   have hE := denominator_positive (Γ := Γ) J R a r top
   have hM := outside_norm_positive J R a r top h
-  have hD := positive_product E M hE hM
+  have hD : Γ ⊢[PRAAx] le one (E*M) := by ipra_pos [hE, hM]
   have prod := qmul_represents z s g (scale E (conjugate g)) E M hE hM
     (displacement_represents J R a r top) (ofGaussian_represents _ M hM)
   have reim : Γ ⊢[PRAAx] equal (mul g (scale E (conjugate g))) (scale (E*M) oneCode) := by
