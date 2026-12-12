@@ -31,7 +31,8 @@ def frequency (back : Bool) (N j : PTm n) (b : ZT n) := zabs (halfIndex (mode ba
 
 def momentCap (B : PTm n) := num 4*(succ B*succ B)*(num 3*C)
 
-private theorem frequency_upper (back : Bool) (N B j : PTm n) (b : ZT n)
+/-- The centered signed frequency is bounded uniformly on the band. -/
+theorem frequency_upper (back : Bool) (N B j : PTm n) (b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B)) :
     Γ ⊢[PRAAx] le (frequency back N j b) (two*(j+num 3+B)) := by
   let i := mode back N b j
@@ -47,7 +48,8 @@ private theorem frequency_upper (back : Bool) (N B j : PTm n) (b : ZT n)
     ipra_le sl h+2*sl hB
   exact mul_le_cancel_at (Common.pos_of_one_le hN) (le_trans norm budget)
 
-private theorem frequency_square (back : Bool) (N B j : PTm n) (b : ZT n)
+/-- The quadratic growth of the frequency fits a single dyadic factor. -/
+theorem frequency_square (back : Bool) (N B j : PTm n) (b : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[PRAAx] le (zabs b) (N*B))
     (hj₂ : Γ ⊢[PRAAx] le two j) :
     Γ ⊢[PRAAx] le (frequency back N j b*frequency back N j b) (num 4*(succ B*succ B)*unit (num 3*j)) := by
@@ -93,6 +95,8 @@ theorem second_frequency_decay (back : Bool) (p q N c e H B j : PTm n) (a b : ZT
     ipra_le 3*𝔞(C)*𝔞(unit R)*sl w
   exact bounded_radius_mono _ _ _ _ _ (unit_positive (num 6*j)) hr paid prod
 
+#print axioms frequency_upper
+#print axioms frequency_square
 #print axioms second_frequency_decay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiFrequencyDecay
