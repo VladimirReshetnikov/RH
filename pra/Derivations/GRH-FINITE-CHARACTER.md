@@ -423,13 +423,52 @@ takes the computed counts as the global sizes in the basis test
 and transfers the estimate to the original character under the
 phase-trace and projection hypotheses.
 
+## From digit addresses to Fourier inversion
+
+The [support program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutPrograms.lean)
+uses $m=as$ digits. An address table sends each matrix entry
+(place, row, column) to a digit of the input word $i<p^m$.
+An address at or above $m$ gives zero. Write $A(i)$ for the
+resulting tuple. Given a fixed tuple $B$, the program evaluates
+$L(A)=\langle B,A\rangle$. The [translations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutCancellation.lean)
+on these words satisfy the permutation and affine laws in the
+counting argument for any address table.
+
+If entries on and below the diagonal read zero by construction,
+[$I+A(i)$ belongs to the group](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitUpperLayout.lean).
+A second table names an entry reading each digit. With these
+two checks the [reverse lookup](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutSlots.lean)
+recovers the index on the list. It reconstructs the matrix before
+reporting a hit, so the [extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualLookup.lean)
+has value zero on a miss.
+
+Use [another layout](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualLayout.lean)
+$J(j)$ on words $j<p^q$ for the free part of the dual list.
+For an arbitrary bounded tuple $A$, consider
+
+$$
+\sum_{j<p^q} P(\langle B+J(j),A\rangle).
+$$
+
+If every $\langle A,J(j)\rangle$ vanishes, the
+[constant sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualConstant.lean)
+is $p^q P(\langle B,A\rangle)$. If one pairing is nonzero,
+[translation in that direction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualSweep.lean)
+makes the sum zero. This works with repetitions, counting each
+word with its multiplicity. For the [Fourier formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualInversion.lean)
+it therefore suffices to show that all listed $A(i)$ pair to
+zero with all $J(j)$, and that any bounded $A$ with this property
+passes the lookup. The [level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDualLevel.lean)
+takes these two conditions and uses $D=(p-1)p^q$.
+
 ## What remains
 
-* Construct the split model, the support and dual lists, and the
-  scalar conjugations. Verify the support indexing, the character
-  values and Fourier inversion, including off the support.
-* Implement the translations on the encoded support. Verify the
-  inverse permutations and the two affine laws used above.
+* Instantiate the address tables for $W^s$ and its trace annihilator.
+  Prove the two address checks and the two pairing conditions above.
+  In particular the free entries in the dual must account for the
+  transposition in the trace pairing.
+* Identify $B$ and the split data for the actual reductions, and
+  construct the scalar conjugations.
 * For the computed counts $B_i$, supply the local admissible lists,
   recurrences and relative frames. Prove separation in each fibre
   and the global product bound.
