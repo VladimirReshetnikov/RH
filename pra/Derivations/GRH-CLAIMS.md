@@ -6377,9 +6377,10 @@ The four tasks below describe what is needed for a determinant proof.
    trace rule holds for any off-diagonal entries. The
    [diagonal correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselResidual.lean)
    now carries a Gram error bound at scale 32 to the required
-   bound at scale 64. Verify the sizes at both primes, realize
-   the actual columns and prove the original diagonal formula
-   and scale-32 comparison for these same matrices. The
+   bound at scale 64. For the [weighted version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeWeighted.lean)
+   verify the sizes at both primes and bound the diagonal errors
+   after summing with the projection coefficients. This allows
+   cancellation between group elements. The
    [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
    uses the moment bound before restricting the group index.
    The [projected frame theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
@@ -6388,7 +6389,10 @@ The four tasks below describe what is needed for a determinant proof.
    suffice for all the translated errors on the product of the
    split group and the allowed blocks at the other prime.
    Construct the representation, original columns and selected
-   reduced rows. Verify both laws and the unprojected moment bound.
+   reduced rows. The [class calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselClassAction.lean)
+   reduces the laws and the isometry to support tests and sums
+   within individual classes in the inverse orientation. Verify
+   these tests and the unprojected moment bound.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6422,8 +6426,13 @@ The four tasks below describe what is needed for a determinant proof.
    the pivots and a simultaneous solution follow from the unit.
    A [separate trace observation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceRegularCoverage.lean)
    suffices for coverage under its positivity and size bounds.
-   Identify the independent equations for the actual lattice,
-   realize this observation and compare the shell count with the series.
+   At the exact regular dimension the [trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisMeasured.lean)
+   uses a Gram frame on the coefficient space, positive discriminant
+   and an explicit cost bound. Under these conditions each
+   [centered box count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceBasisBox.lean)
+   gives a lower bound on the number of trace marks. Identify
+   the actual lattice, match the scaling and any extra coordinates
+   of the generated atlas and compare the count with the series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6466,8 +6475,11 @@ The four tasks below describe what is needed for a determinant proof.
    A [scheduled comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeSchedule.lean)
    with the damped holomorphic series now includes the Gaussian
    and phase factors. The [normalized horizontal quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedQuotient.lean)
-   has a bound uniform in the finite cutoff. Complete the vertical
-   and complex estimates. Identify the resulting section algebraically
+   and [vertical quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedVerticalQuotient.lean)
+   use the same derivative with error constants independent of the
+   finite cutoff. The vertical step must keep the same center.
+   Control joint displacements and changes of center, then pass to
+   the full series. Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
@@ -6508,6 +6520,10 @@ The four tasks below describe what is needed for a determinant proof.
    and both cofactors with the required exponents. The
    [modular version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexModular.lean)
    accepts polynomial congruences for gamma and the cofactors.
+   The [frame reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFrameLocal.lean)
+   recovers the local test from fixed coordinates, a volume ratio
+   on two frames and the three lattice maps. Construct the frame
+   and map certificates simultaneously above each prime.
    In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
    suffice for rank and the inverse prices. Alternatively prove
