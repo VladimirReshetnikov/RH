@@ -862,15 +862,51 @@ Thus the list with [one search per leader](Lean/IPRADerivations/AnalyticNumberTh
 contains every accepted word. Together with the earlier lower
 bound this [gives $g=o$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCount.lean).
 
+### How do the good tuples affect the rank?
+
+The [coefficient criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenCriterion.lean)
+applies for $N ≥ 2$. Write $B=p^N$, $F=B^s$ and
+$U=(∏_{0≤i<N}p^i)^s$. The [staircase identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenStaircase.lean)
+gives the number of all matrix tuples as $V=U^2 F$. Let $G$
+count the invertible tuples. For $2s ≤ p-1$ and $w=(p-N)^s$
+with truncated subtraction, [the singular count implies](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDensity.lean)
+$Vw ≤ G p^s$. This follows by multiplying the loss estimate
+$(p-1)(V-G) ≤ sV$ by $p^s$ and using
+$(p-1)w+s p^s ≤ (p-1)p^s$. This argument avoids an exact
+formula for $G$.
+
+For each of the $j$ good tuples, [select its polynomial words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDegree.lean).
+For a word $H$ at one place, count the units of the quotient by
+the corresponding monic polynomial. [Searching for inverses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenUnits.lean)
+gives a count between $1$ and $B$, and [at a primitive place](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenFieldUnits.lean)
+the count is $B-1$. The [product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDenominator.lean)
+$C_i$ over the tuple therefore lies between $1$ and $F$.
+Compute $t_i=⌈G/(U C_i)⌉$. [Upward division](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenRounding.lean)
+recovers any degree satisfying $G=U C_i t_i$. Even before
+establishing the character formula we have $G ≤ t_i U F$.
+Squaring this inequality and using $Vw ≤ G p^s$ gives
+[$G w ≤ t_i^2 (pB)^s$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenWeight.lean).
+
+Let $P$ be the projection onto the span of the translates of
+the seed columns and $R$ its rank. The remaining coefficient
+identity is
+
+$$
+ P_{00} + \frac{1}{G}\sum_{i<j}t_i^2=1.
+$$
+
+Only the sum at the identity needs a rational encoding.
+Since $G P_{00}=R$, the [dimension calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenComplement.lean)
+yields $R+∑_{i<j}t_i^2=G$. The [sum of the lower bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenSum.lean)
+then proves the required estimate $R(pB)^s+G j w ≤ G(pB)^s$.
+
 ### Open inputs
 
-* Realize the selected primitive polynomial labels as types
-  in the actual representation and count their contributions
-  to the retained dimension.
-* Choose seeds representing the discarded types. Justify the
-  retained dimension inequality for that projection and verify
-  both numerical thresholds at the chosen primes. Identify its
-  action on the actual columns in the
+* Realize the good tuples as types in the actual representation.
+  Prove the degree formula and orthogonality, or establish the
+  displayed coefficient identity directly for the chosen seeds.
+* Verify both numerical thresholds at the chosen primes and
+  identify the projection on the actual columns in the
   [level comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
