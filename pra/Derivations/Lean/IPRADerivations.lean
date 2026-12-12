@@ -4809,6 +4809,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.Termina
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassBalance
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassKernel
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassExchange
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeLoss
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeLossCharge
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalPrimeLossFiniteSum
