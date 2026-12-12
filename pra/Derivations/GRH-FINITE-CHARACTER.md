@@ -693,15 +693,42 @@ $$
 R D^s+|G|j w^s≤|G|D^s.
 $$
 
+### From a polynomial field to the root test
+
+Fix a prime $p$ and an accepted irreducible monic polynomial $H$
+of degree $N$. The field elements are the $B=p^N$ words for
+residues modulo $H$. The [multiplication program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Product.lean)
+admits cancellation by each nonzero residue. Multiplication by
+such a residue permutes the $m=B-1$ nonzero words. Summing
+the power indices within the cosets of its cyclic subgroup
+[proves](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Fermat.lean) $x^m=1$ for each nonzero $x$,
+and $x^B=x$ for all words.
+
+Given a generator $ζ$ of order $m$, [Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Horner.lean)
+computes $E(a,v)$ at $ζ^a$ for the monic polynomial with lower
+coefficients encoded by $v$. For a leader $a$ consider
+
+$$
+F_a(X)=\prod_{j=0}^{N-1}(X-(ζ^a)^{p^j}).
+$$
+
+The [product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/ConjugateProduct.lean) vanishes at $ζ^a$.
+If a factor vanished at $ζ^b$ for $b<a$, [reading the exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Frobenius.lean)
+would give $b=a p^j\bmod m$, contradicting minimality.
+Thus the [first-root test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldTest.lean)
+holds for any monic word whose evaluations agree with $F_a(ζ^b)$
+for $0≤b≤a$. The [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSearch.lean)
+for $W(a)$ tries all $v<B$ until the first-root test succeeds.
+[Existence of such coefficient words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCover.lean)
+therefore supplies both programs in the [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLevel.lean).
+This argument only needs agreement through $a$.
+
 ### Open inputs
 
-* Construct $E$ and $W$ for the actual monic labels. For a generator
-  $ζ$ of the multiplicative group of the degree-$N$ field, evaluate
-  at $ζ^a$. A candidate for $W(a)$ is the monic product over the
-  $N$ conjugates of $ζ^a$. This needs arithmetic in the extension,
-  descent of the coefficients to the prime field and the zero tests
-  above. Identify the accepted words with the primitive types in
-  the retained dimension calculation.
+* Produce $H$ and $ζ$ at the required degrees in iPRA. Show that
+  the coefficients of $F_a$ lie in the prime field and that their
+  word has the required Horner values. Identify the accepted words
+  with the primitive types in the retained dimension calculation.
 * Choose seeds representing the discarded types. Justify the
   retained dimension inequality for that projection and verify
   both numerical thresholds at the chosen primes. Identify its
