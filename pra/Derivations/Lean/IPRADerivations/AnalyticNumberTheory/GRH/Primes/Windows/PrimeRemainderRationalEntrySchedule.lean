@@ -17,7 +17,7 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianRootAdequacySchedule (binary_power_budget)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderDirectTwistedColumn (twistCost)
-open PrimeRemainderRationalNegativeRate (factorCost literalFactorCost)
+open PrimeRemainderRationalNegativeRate (literalFactorCost)
 open PrimeRemainderRationalRateGap (nodeGapCost)
 open PrimeRemainderVariableFiniteEulerName (realRootClock)
 open RetainedVaryingEulerCutoffClock (clock_accepts_floor)
@@ -81,10 +81,10 @@ theorem entry_precision_payment (r C X : PTm n) (hX : Γ ⊢[PRAAx] le X C) :
 every positive mesh increment of this fine vertex row. -/
 theorem root_precision_payment (b C e X floor p m : PTm n)
     (h : Γ ⊢[PRAAx] le (rootPrecision b C e) floor) :
-    Γ ⊢[PRAAx] le (rootPrice b C e) (unit (realRootClock X floor p b m)) := by
-  have accepted := clock_accepts_floor (Γ := Γ) X (floor+p) p (b+m) b zero zero b
-  exact le_trans (binary_length_correct (rootPrice b C e)).andE₁
-    (pw_le_pw_exp Common.one_le_two (le_trans h (le_trans (le_add_right floor p) accepted)))
+    Γ ⊢[PRAAx] le (rootPrice b C e) (unit (realRootClock X floor p b m)) :=
+  le_trans (binary_length_correct (rootPrice b C e)).andE₁
+    (pw_le_pw_exp (by ipra_pos)
+      (le_trans h (le_trans (le_add_right floor p) (clock_accepts_floor X (floor+p) p (b+m) b zero zero b))))
 
 /-- One independently later coarse denominator pays the positive
 root input, negative suffix, and inverse mass uniformly over the
@@ -94,24 +94,13 @@ theorem coarse_floor_payments (A Q i T H e S : PTm n) (hi : Γ ⊢[PRAAx] le i T
     Γ ⊢[PRAAx] le A (S*Q) ⋏ le (coarseEntryPrice A Q i H e) (succ S) ⋏
       le (unit e*literalFactorCost A i) S ⋏ le (A*unit e) (succ S) ⋏
       le ((A*nodeGapCost A i)*unit e) S := by
-  let B := coarseEntryPrice A Q T H e
-  let C := unit e*literalFactorCost A T
-  let D := A*unit e
-  let E := (A*nodeGapCost A T)*unit e
-  have tail : Γ ⊢[PRAAx] le (B+(C+(D+E))) S := le_trans (le_add_left _ _) hS
-  have last : Γ ⊢[PRAAx] le (C+(D+E)) S := le_trans (le_add_left _ _) tail
-  have endPair : Γ ⊢[PRAAx] le (D+E) S := le_trans (le_add_left _ _) last
-  have hA : Γ ⊢[PRAAx] le A S := le_trans (le_add_right _ _) hS
-  have hSQ : Γ ⊢[PRAAx] le S (S*Q) :=
-    le_congr (Common.mul_one_right S) (.eqRefl _) (mul_le_mul_left S hQ)
-  have entry := le_trans (entry_price_mono A Q i T H e hi)
-    (le_trans (le_add_right _ _) (le_trans tail (le_succ_self S)))
-  have negative := le_trans (mul_le_mul_left (unit e) (negative_cost_mono A i T hi))
-    (le_trans (le_add_right _ _) last)
-  have lead : Γ ⊢[PRAAx] le D (succ S) :=
-    le_trans (le_add_right _ _) (le_trans endPair (le_succ_self S))
-  have inverseMonotone := mul_le_mul_right (unit e) (mul_le_mul_left A (node_gap_cost_mono A i T hi))
-  have inverse := le_trans inverseMonotone (le_trans (le_add_left _ _) endPair)
-  exact .andI (le_trans hA hSQ) (.andI entry (.andI negative (.andI lead inverse)))
+  have hEntry := entry_price_mono A Q i T H e hi
+  have hNeg := mul_le_mul_left (unit e) (negative_cost_mono A i T hi)
+  have hGap := mul_le_mul_right (unit e) (mul_le_mul_left A (node_gap_cost_mono A i T hi))
+  exact .andI (by ipra_le! with [hS, mul_le_mul_left S hQ] using [coarseFloor]) (.andI
+    (by ipra_le! with [hEntry, hS] using [coarseFloor]) (.andI
+    (by ipra_le! with [hNeg, hS] using [coarseFloor]) (.andI
+    (by ipra_le! with [hS] using [coarseFloor])
+    (by ipra_le! with [hGap, hS] using [coarseFloor]))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalEntrySchedule

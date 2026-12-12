@@ -16,9 +16,9 @@ open GaussianRationalHorner (evaluate qzero)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianUniformFiniteSumBound (summandsBounded)
-open GaussianBalancedRadiusSyntax (coefficient unit unit_positive subst_unit)
+open GaussianBalancedRadiusSyntax (coefficient unit subst_unit)
 open GaussianInitialCoefficientBound (coefficient_bound initial_positive)
-open GaussianRootSchedule (binary_length_correct binaryLength)
+open GaussianRootSchedule (binary_length_correct)
 open GaussianRationalDyadicOrbit (rotation degree_sum)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open CountedDiskRationalOrbitRows (orbit_row_sum)
@@ -65,7 +65,7 @@ theorem center_error (a T C J : PTm n)
     let Q := sampleCount A
     let D := coefficientCap R B'
     let Y := samples A P
-    have q := degree_sum A P j (Common.one_le_succ i) (lt_of_le_of_lt hi hJ) hF
+    have q := degree_sum A P j (by ipra_pos) (lt_of_le_of_lt hi hJ) hF
     have read := orbit_row_sum (Γ := Δ) (rotation A P) Q j
     have moment := bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) q
     have coefficientBound : Δ ⊢[PRAAx] bounded (coefficient R B' j) D one :=
@@ -75,10 +75,10 @@ theorem center_error (a T C J : PTm n)
         (D*momentError A) (unit P) := by
       rw [inst2_shiftBody]
       exact bound_congr (weighted_at R B' Y Q j).eqSymm (.eqRefl _) (one_mul _)
-        (bounded_product _ _ D one (momentError A) (unit P) (le_refl one) (unit_positive P) coefficientBound moment)
+        (bounded_product _ _ D one (momentError A) (unit P) (le_refl one) (by ipra_pos) coefficientBound moment)
     simpa only [Δ, A, P, R, B', i, Q, D, Y, W, S, N, B, V, Syn.shift, subst_weightedData, subst_samples,
       subst_sampleCount, subst_coefficientCap, subst_momentError, subst_unit, PTm.subst_mul] using result
-  exact center_distance C J S N (B*momentError a) V hC (unit_positive _) (unit_positive _) rows
+  exact center_distance C J S N (B*momentError a) V hC (by ipra_pos) (by ipra_pos) rows
 
 /-- The same computed orbit used for derivative reproduction already
 pays the error of its unweighted boundary mean. -/
@@ -96,29 +96,22 @@ theorem shared_orbit_center_error (C J D k : PTm n)
   let E := momentError a
   let A := num 4*unit a*unit a
   let C' := sumBudget a D B*unit k
-  have hN : Γ ⊢[PRAAx] le one N := unit_positive _
-  have hV : Γ ⊢[PRAAx] le one V := unit_positive _
-  have enough := (binary_length_correct (Γ := Γ) (succ (J+succ (D+D)))).andE₁
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos
   have hj : Γ ⊢[PRAAx] lt J N :=
-    le_trans (Order.succ_le_succ (le_add_right J (succ (D+D))))
-      (le_trans enough (pw_le_pw_exp Common.one_le_two (le_succ_self a)))
-  have pay := (binary_length_correct (Γ := Γ) (A+C')).andE₁
-  have hA : Γ ⊢[PRAAx] le A V := le_trans (le_add_right A C') pay
-  have hC' : Γ ⊢[PRAAx] le C' (N*V) :=
-    le_trans (le_trans (le_add_left C' A) pay)
-      (le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hN))
+    le_trans (by ipra_le! : Γ ⊢[PRAAx] lt J (succ (J+succ (D+D))))
+      (le_trans (binary_length_correct (Γ := Γ) _).andE₁ (pw_le_pw_exp (by ipra_pos) (le_succ_self a)))
+  have pay : Γ ⊢[PRAAx] le (A+C') V := (binary_length_correct (Γ := Γ) (A+C')).andE₁
   have hK : Γ ⊢[PRAAx] le one K := initial_positive _ _
-  have hBK : Γ ⊢[PRAAx] le B (two*(B*K)) :=
-    le_trans (le_congr (Common.mul_one_right B) (.eqRefl _) (mul_le_mul_left B hK))
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (B*K) Common.one_le_two))
-  have order : Γ ⊢[PRAAx] le (J*(B*E)) (sumBudget a D B) :=
-    le_congr (.eqRefl _) (by dsimp only [sumBudget,columnBudget,K,E]; ipra_ring)
-      (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono
-        (le_trans hd (Order.succ_le_succ (le_add_right D D))) (mul_le_mul_right E hBK))
-  exact distance_radius_mono _ _ _ _ _ _
-    (GaussianRationalHorner.positive_product _ _ hN hV) (unit_positive k)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit k) order) hC'))
-    (center_error a T C J hC hj hA)
+  have order : Γ ⊢[PRAAx] le (J*(B*E)) (sumBudget a D B) := by
+    refine le_congr (.eqRefl _) ?_ (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono
+      (by ipra_le! with [hd] : Γ ⊢[PRAAx] le J (succ (D+D)))
+      (mul_le_mul_right E (by ipra_le! with [mul_le_mul_left B hK] : Γ ⊢[PRAAx] le B (two*(B*K)))))
+    dsimp only [sumBudget, columnBudget, K, E]
+    ipra_ring
+  exact distance_radius_mono _ _ (J*(B*E)) (N*V) one (unit k) (by ipra_pos [hN, hV]) (by ipra_pos)
+    (by ipra_le! with [mul_le_mul_right (unit k) order, pay, mul_le_mul_right V hN] using [A, C', V])
+    (center_error a T C J hC hj (le_trans (le_add_right A C') pay))
 
 /-- Preserve the exact rational center cap and the paid mean error on
 the same counted orbit. -/
@@ -132,7 +125,7 @@ theorem shared_orbit_charge_bound_of_center_at_precision (C d B D k : PTm n)
   let x := orbitMean a T C
   let c := evaluate C qzero
   let U := unit k
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive k
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos
   have err := shared_orbit_center_error C d D k hC hd
   have scalar := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance x c one U hU
     (distance_symmetric c x one U hU err)
@@ -152,10 +145,10 @@ theorem shared_orbit_charge_bound_of_center (C d B D k : PTm n)
   let U := unit k
   let b := fraction (succ B) one
   let y := fraction one U
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive k
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos
   have upper := shared_orbit_charge_bound_of_center_at_precision C d b D k hC hd cap
   have errCap : Γ ⊢[PRAAx] rationalLE y (fraction one one) :=
-    fraction_order _ _ _ _ hU (le_refl one) (le_congr (one_mul one).eqSymm (one_mul U).eqSymm hU)
+    fraction_order _ _ _ _ hU (le_refl one) (by ipra_le! with [hU])
   have sum := GaussianRationalSyntheticBounds.add_monotone _ _ _ _ (RationalArgmin.reflexive b) errCap
   have endValue : Γ ⊢[PRAAx] add b (fraction one one) ≐ fraction (succ (succ B)) one :=
     (CountedDiskDyadicLog.same_fraction_add (succ B) one one (le_refl one)).eqTrans
@@ -183,17 +176,10 @@ theorem shared_orbit_charge_bound (J R B D k : PTm n) (top : Bool)
 
 private theorem paid_kernel_degree_fits (C d k : PTm n) :
     Γ ⊢[PRAAx] le d (succ (kernelDegree C d k)) := by
-  let D := kernelDegree C d k
-  let p := kernelPrecision C d k
-  let B' := RetainedHorizontalLogDerivativeReproduction.boundaryCap C d
-  have hP : Γ ⊢[PRAAx] le one (RetainedHorizontalLogDerivativeSeries.order p) :=
-    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ (num 13))
-      (le_trans (Common.one_le_succ (num 11)) (le_add_left (num 12) p))
-  have hd : Γ ⊢[PRAAx] le d (succ D) := le_congr (.eqRefl _) (Common.pos_of_one_le hP)
-    (le_trans (le_add_left d (succ k+binaryLength B'))
-      (le_trans (le_add_right p (num 12))
-        (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (p+num 12) (Common.one_le_succ (num 13))))))
-  exact hd
+  have hP : Γ ⊢[PRAAx] le one (RetainedHorizontalLogDerivativeSeries.order (kernelPrecision C d k)) := by
+    ipra_pos using [RetainedHorizontalLogDerivativeSeries.order]
+  exact le_congr (.eqRefl _) (Common.pos_of_one_le hP)
+    (by ipra_le! using [kernelPrecision, RetainedHorizontalLogDerivativeSeries.order])
 
 /-- The paid derivative orbit retains the rational center budget and
 its actual dyadic approximation error. -/
@@ -204,9 +190,8 @@ theorem paid_orbit_charge_bound_of_center_at_precision (C d B k : PTm n)
     let a := level D d
     let T := precision D d (coefficientCap C d) (reserve d (succ k))
     Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (add B (fraction one (unit (reserve d (succ k))))) := by
-  let D := kernelDegree C d k
-  have hd := paid_kernel_degree_fits (Γ := Γ) C d k
-  exact shared_orbit_charge_bound_of_center_at_precision C d B D (reserve d (succ k)) hC hd cap
+  exact shared_orbit_charge_bound_of_center_at_precision C d B _ (reserve d (succ k))
+    hC (paid_kernel_degree_fits C d k) cap
 
 /-- At the very orbit used by the paid exact derivative kernel, the
 real mean of the finite polynomial is bounded by (B+2). -/
@@ -217,9 +202,7 @@ theorem paid_orbit_charge_bound_of_center (C d B k : PTm n)
     let a := level D d
     let T := precision D d (coefficientCap C d) (reserve d (succ k))
     Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (fraction (succ (succ B)) one) := by
-  let D := kernelDegree C d k
-  have hd := paid_kernel_degree_fits (Γ := Γ) C d k
-  exact shared_orbit_charge_bound_of_center C d B D (reserve d (succ k)) hC hd cap
+  exact shared_orbit_charge_bound_of_center C d B _ (reserve d (succ k)) hC (paid_kernel_degree_fits C d k) cap
 
 theorem paid_orbit_charge_bound (J R B k : PTm n) (top : Bool) :
     let d := degree J R B top

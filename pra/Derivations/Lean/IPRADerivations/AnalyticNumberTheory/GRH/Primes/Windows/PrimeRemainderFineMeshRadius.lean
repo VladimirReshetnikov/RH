@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderFineMeshRadius
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (positive_product)
 open PrimeRemainderFineMeshCorrectedChart (radiusFloors)
 open PrimeRemainderLocalMeshOperands (meshBase meshIncrement)
 open PrimeRemainderOriginalGermJet (principalThreshold retainedThreshold)
@@ -30,17 +29,10 @@ theorem chart_center_floors (q d J a g : PTm n)
     (paid : Γ ⊢[PRAAx] le (coarseFloor q d J g) (pw a (num 3))) :
     Γ ⊢[PRAAx] le (two*(g*principalThreshold q J)) (pw a (num 3)) ⋏
       le (two*(g*retainedThreshold q J)) (pw a (num 3)) ⋏
-      le (two*(g*retainedThreshold (q*d) J)) (pw a (num 3)) := by
-  let C := collarScale q J
-  let P := principalThreshold q J
-  let B := retainedThreshold q J
-  let W := retainedThreshold (q*d) J
-  have coarseP : Γ ⊢[PRAAx] le P (C+(P+(B+W))) := le_trans (le_add_right P (B+W)) (le_add_left _ C)
-  have coarseB : Γ ⊢[PRAAx] le B (C+(P+(B+W))) := le_trans (le_add_right B W) (le_trans (le_add_left _ P) (le_add_left _ C))
-  have coarseW : Γ ⊢[PRAAx] le W (C+(P+(B+W))) := le_trans (le_add_left W B) (le_trans (le_add_left _ P) (le_add_left _ C))
-  exact .andI (le_trans (mul_le_mul_left two (mul_le_mul_left g coarseP)) paid)
-    (.andI (le_trans (mul_le_mul_left two (mul_le_mul_left g coarseB)) paid)
-      (le_trans (mul_le_mul_left two (mul_le_mul_left g coarseW)) paid))
+      le (two*(g*retainedThreshold (q*d) J)) (pw a (num 3)) :=
+  .andI (by ipra_le! with [paid] using [coarseFloor])
+    (.andI (by ipra_le! with [paid] using [coarseFloor])
+      (by ipra_le! with [paid] using [coarseFloor]))
 
 private def principalFine (q J : PTm n) : PTm n :=
   fineThreshold (principalPairCap q J) (num 8*q) (num 16)
@@ -64,41 +56,18 @@ theorem radius_floors_at_mesh (q d J a g S T j : PTm n)
   intro b m
   let A := pw a (num 3)
   let C := collarScale q J
-  let X := principalFine q J
-  let Y := retainedFine q J
-  let Z := retainedFine (q*d) J
-  have hC : Γ ⊢[PRAAx] le one C :=
-    positive_product (poleDenominator q) _ (positive_product _ _ (Common.one_le_succ (num 7)) hq) (Common.one_le_succ _)
-  have hTwoC := positive_product (Γ := Γ) two C Common.one_le_two hC
-  have aC : Γ ⊢[PRAAx] le (two*(g*C)) A :=
-    le_trans (mul_le_mul_left two (mul_le_mul_left g (le_add_right C _))) hA
-  have sC : Γ ⊢[PRAAx] le (T*(two*C)) S :=
-    le_trans (mul_le_mul_left T (le_add_right (two*C) _)) hS
-  have gA : Γ ⊢[PRAAx] le g A :=
-    le_trans (le_congr (Common.mul_one_right g) (by ipra_ring)
-      (mul_le_mul_left g hTwoC)) aC
-  have tS : Γ ⊢[PRAAx] le T S :=
-    le_trans (le_congr (Common.mul_one_right T) (.eqRefl _)
-      (mul_le_mul_left T hTwoC)) sC
-  have boundM : Γ ⊢[PRAAx] le m (two*b) :=
-    le_congr (.eqRefl _) (by dsimp only [b,meshBase,A]; ipra_ring)
-      (add_le_add₂ (mul_le_mul_right S gA) (mul_le_mul_right A (le_trans hj tS)))
-  have h3 : Γ ⊢[PRAAx] le (b+m) (num 3*b) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left b boundM)
-  have jC : Γ ⊢[PRAAx] le (j*(two*C)) S := le_trans (mul_le_mul_right (two*C) hj) sC
-  have doubled : Γ ⊢[PRAAx] le (two*(C*m)) (two*b) :=
-    le_congr (by dsimp only [m,meshIncrement,A]; ipra_ring)
-      (by dsimp only [b,meshBase,A]; ipra_ring)
-      (add_le_add₂ (mul_le_mul_right S aC) (mul_le_mul_right A jC))
-  have hNear := Common.mul_cancel_le Common.one_le_two doubled
+  have hC : Γ ⊢[PRAAx] le one C := by ipra_pos [hq] using [C, collarScale, poleDenominator]
+  have gA : Γ ⊢[PRAAx] le g A := by ipra_le! with [hA, mul_le_mul_left g hC] using [coarseFloor, A]
+  have tS : Γ ⊢[PRAAx] le T S := by ipra_le! with [hS, mul_le_mul_left T hC] using [fineFloor]
+  have h3 : Γ ⊢[PRAAx] le (b+m) (num 3*b) := by
+    ipra_le! with [mul_le_mul_right S gA, mul_le_mul_right A (le_trans hj tS)]
+      using [b, m, meshBase, meshIncrement, A]
+  have hNear : Γ ⊢[PRAAx] le (C*m) b := Common.mul_cancel_le Common.one_le_two
+    (by ipra_le! with [mul_le_mul_right S hA, mul_le_mul_right A (mul_le_mul_right (two*C) hj),
+      mul_le_mul_right A hS] using [b, m, meshBase, meshIncrement, A, C, coarseFloor, fineFloor])
   have center := chart_center_floors q d J a g hA
-  have fineX : Γ ⊢[PRAAx] le X (two*C+(X+(Y+Z))) := le_trans (le_add_right X (Y+Z)) (le_add_left _ (two*C))
-  have fineY : Γ ⊢[PRAAx] le Y (two*C+(X+(Y+Z))) := le_trans (le_add_right Y Z) (le_trans (le_add_left _ X) (le_add_left _ (two*C)))
-  have fineZ : Γ ⊢[PRAAx] le Z (two*C+(X+(Y+Z))) := le_trans (le_add_left Z Y) (le_trans (le_add_left _ X) (le_add_left _ (two*C)))
-  exact .andI h3 (.andI hNear (.andI
-    center.andE₁ (.andI center.andE₂.andE₁ (.andI center.andE₂.andE₂ (.andI
-    (le_trans (mul_le_mul_left T fineX) hS) (.andI
-    (le_trans (mul_le_mul_left T fineY) hS)
-    (le_trans (mul_le_mul_left T fineZ) hS)))))))
+  dsimp only [fineFloor, principalFine, retainedFine] at hS
+  exact .andI h3 (.andI hNear (.andI center.andE₁ (.andI center.andE₂.andE₁ (.andI center.andE₂.andE₂
+    (.andI (by ipra_le! with [hS]) (.andI (by ipra_le! with [hS]) (by ipra_le! with [hS])))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderFineMeshRadius

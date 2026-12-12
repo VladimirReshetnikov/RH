@@ -18,12 +18,11 @@ open PrincipalTaylorPrescribedAgreement (workingPrecision)
 open RawCharacterPrunedSampling (inputPrecision shortCutoff)
 open GaussianRootSchedule (binaryLength)
 open PrincipalTaylorOuterRows (samplingClock)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
-open GaussianRationalHorner (positive_product)
 open PrincipalRawPoleSample (lower_weaken)
 open PrincipalTaylorCommonRowError (rawHead)
 open PrincipalDyadicPoleCorrection (corrected_of_head)
@@ -54,21 +53,22 @@ theorem raw_head (R M q K p a b tp tn den : PTm n)
   let V := rawHead x q K p a b tp tn den
   let W := rawHead M q K p a b tp tn den
   have ha := denominator_positive (Γ := Γ) R
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ _) ha
-  have val := PrincipalEulerHeadFloor.head_floor q x K p a b tp tn den R hq (unit_positive _) hb hd hr hg hp
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [ha] using [D, scale]
+  have val := PrincipalEulerHeadFloor.head_floor q x K p a b tp tn den R hq (by ipra_pos) hb hd hr hg hp
     (le_trans (PrincipalEulerReportBudget.phase_bits R) phase) (PrincipalEulerReportBudget.rectangle R)
-  have base : Γ ⊢[PRAAx] lower U ((two+one)+one) D := lower_weaken _ _ _ _ _ hD ha
-    (le_of_eq_add (d := zero) (by unfold D scale; change Γ ⊢[PRAAx] _ ≐ _+zero; ipra_ring)) val
-  have changeClock := PrincipalEulerRawHeadTransfer.clocks x q K K' p a b tp tn den hq hb hd (pays_floor _ _ _ _ _ _ _ _)
-  have e := distance_radius_mono U V _ _ one D (unit_positive K) hD
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (PrincipalEulerReportBudget.root_bits R) (unit_monotone root))) changeClock
+  have base : Γ ⊢[PRAAx] lower U ((two+one)+one) D :=
+    lower_weaken _ _ _ _ _ hD ha (by ipra_le! using [D, scale]) val
+  have changeClock :=
+    PrincipalEulerRawHeadTransfer.clocks x q K K' p a b tp tn den hq hb hd (pays_floor _ _ _ _ _ _ _ _)
+  have e := distance_radius_mono U V (x*num 3) (unit K) one D (by ipra_pos) hD
+    (by ipra_le! with [PrincipalEulerReportBudget.root_bits R, unit_monotone root]
+      using [PrincipalEulerReportBudget.clockCost, x, D]) changeClock
   have fixed := lower_after_error U V (two+one) one D (le_refl one) hD base e
   have tail := PrincipalWeightedDyadicRows.raw_tail q K p a b tp tn den R M (stage R) hq hp hb hg hd hr span
-  have err := distance_radius_mono W V _ _ one D (unit_positive _) hD
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (PrincipalEulerReportBudget.raw_tail_budget R)) tail
+  have err := distance_radius_mono W V (two*(two*unit R)) (unit (stage R)) one D (by ipra_pos) hD
+    (by ipra_le! with [PrincipalEulerReportBudget.raw_tail_budget R] using [D]) tail
   have paid := lower_after_error V W two one D (le_refl one) hD fixed (distance_symmetric _ _ _ _ hD err)
-  exact lower_weaken _ one (two*A) two D (positive_product _ _ Common.one_le_two ha) hD
-    (le_of_eq_add (d := zero) (by dsimp [A,D,scale]; ipra_ring)) paid
+  exact lower_weaken _ one (two*A) two D (by ipra_pos [ha]) hD (by ipra_le! using [A, D, scale]) paid
 
 /-- The full report query has its prescribed original floor whenever its
 mesh exponent pays the positive rate R. -/
@@ -90,32 +90,30 @@ theorem scheduled_floor (q J L a b tp tn R : PTm n)
   let A := denominator R
   let D := two*A
   have hA := denominator_positive (Γ := Γ) R
-  have hD := positive_product _ _ Common.one_le_two hA
-  have bs : Γ ⊢[PRAAx] le (bits R) E := le_trans (le_add_right _ _) budget
-  have e7 : Γ ⊢[PRAAx] le (num 7) E := le_trans (le_add_left _ _) budget
-  have es : Γ ⊢[PRAAx] le E s := le_trans (le_succ_self E) (le_trans (le_add_right _ _) (le_add_right _ _))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hA] using [D]
+  have bs : Γ ⊢[PRAAx] le (bits R) E := by ipra_le! with [budget]
+  have e7 : Γ ⊢[PRAAx] le (num 7) E := by ipra_le! with [budget]
+  have es : Γ ⊢[PRAAx] le E s := by ipra_le! using [s, workingPrecision, precision]
   have ep : Γ ⊢[PRAAx] le E P := le_trans es (le_add_right _ _)
   let m := meshPrecisionAtRadius P B (anchor J)
   let o := observationClockAtRadius P B (anchor J) (termCountFor q J k)
-  have po : Γ ⊢[PRAAx] le P o := le_trans (le_add_right _ _) (le_add_right m _)
-  have ob : Γ ⊢[PRAAx] le o (o*b) := le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left o hb)
-  have pk : Γ ⊢[PRAAx] le P K := le_trans po (le_trans ob (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
+  have pk : Γ ⊢[PRAAx] le P K := le_trans (le_trans (le_add_right _ _) (le_add_right m _))
+    (le_trans (by ipra_le! with [mul_le_mul_left o hb] : Γ ⊢[PRAAx] le o (o*b))
+      (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
   have tax : Γ ⊢[PRAAx] le (T*R) E := le_trans (PrincipalEulerReportBudget.length_bits R) bs
-  have stagePaid : Γ ⊢[PRAAx] le T E := le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left T hr)) tax
-  have win : Γ ⊢[PRAAx] le E (suffixPrecision q J s k) := le_trans es (le_add_right _ _)
+  have stagePaid : Γ ⊢[PRAAx] le T E := by ipra_le! with [tax, mul_le_mul_left T hr]
   have ex : Γ ⊢[PRAAx] le (T*R) (two*τ) := by
-    have span := le_trans tax win
-    change Γ ⊢[PRAAx] le (T*R) (two*(num 5*suffixPrecision q J s k))
-    ipra_le sl span+9*sl (zero_le (suffixPrecision q J s k))
+    ipra_le! with [tax, es] using [τ, activeShell, suffixPrecision]
   have len : Γ ⊢[PRAAx] le X N := le_trans (unit_monotone ex)
     (le_congr (one_mul (unit (two*τ))) (.eqRefl _) (mul_le_mul_right (unit (two*τ)) hq))
   have head := raw_head R N q K P a b tp tn b hq hb hb hr hg (le_trans e7 ep)
     (le_trans bs ep) (le_trans bs (le_trans ep pk)) len
   have correct : Γ ⊢[PRAAx] le (num 4*(R*D)) (unit T) := PrincipalEulerReportBudget.correction_budget R
   have low := corrected_of_head N q J K P a b tp tn R T D hq (le_trans e7 ep) hb hr hg len hD correct head
-  have small : Γ ⊢[PRAAx] le (two*(R*D)) (unit T) := le_trans (by ipra_le 2*sl (zero_le (R*D))) correct
-  have ample := le_trans small (unit_monotone (le_trans stagePaid (le_succ_self E)))
-  exact lower_weaken _ one _ _ _ (unit_positive _) (positive_product _ _ Common.one_le_two (positive_product _ _ hr hD))
-    (le_congr (one_mul _).eqSymm (one_mul _).eqSymm ample) low
+  have ample : Γ ⊢[PRAAx] le (two*(R*D)) (floorDenominator q J L) :=
+    le_trans (by ipra_le! with [correct] : Γ ⊢[PRAAx] le (two*(R*D)) (unit T))
+      (unit_monotone (by ipra_le! with [stagePaid]))
+  exact lower_weaken _ one (floorDenominator q J L) one (two*(R*D))
+    (by ipra_pos using [floorDenominator]) (by ipra_pos [hr, hD]) (by ipra_le! with [ample]) low
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalEulerRateReport
