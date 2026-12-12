@@ -83,6 +83,17 @@ private theorem signed_square (i z : PTm n) (h : Γ ⊢[PRAAx] le one (step z)) 
     ipra_simps
     ring
 
+/-- The original Gaussian numerator has precisely the decoded complex
+squared norm. This allows scale and conjugation before normalization. -/
+theorem code_square (i z : PTm n) (h : Γ ⊢[PRAAx] le one (step z)) :
+    Γ ⊢[PRAAx] normSq (coordinateCode i z) ≐ complexSquare i z := by
+  apply deriveNat
+  have u := ZT.toZ_eq (signed_square (two*i) z h)
+  have v := ZT.toZ_eq (signed_square (succ (two*i)) z h)
+  simp only [coordinateCode,normSq_code,complexSquare,Q.mk_add,map_add,pow_two]
+  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at u v
+  rw [u,v]
+
 /-- The square of the actual complex norm clears to the sum of the
 two real-axis squares at the original common denominator. -/
 theorem point_square (i E z : PTm n) (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] le one (step z)) :
@@ -90,13 +101,8 @@ theorem point_square (i E z : PTm n) (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[P
       (ZT.ofNat (complexSquare i z)) (denominator E z*denominator E z) := by
   have hden := Common.one_le_mul E (step z) hE h
   have rep := qnormSq_represents _ _ _ hden (ofGaussian_represents (coordinateCode i z) (denominator E z) hden)
-  refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) rep
-  apply ZT.derive
-  have u := ZT.toZ_eq (signed_square (two*i) z h)
-  have v := ZT.toZ_eq (signed_square (succ (two*i)) z h)
-  simp only [ZT.toZ_ofNat,coordinateCode,normSq_code,complexSquare,Q.mk_add,map_add,pow_two]
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at u v
-  rw [u,v]
+  exact scalar_congr (.eqRefl _) (ZT.derive (by simpa only [ZT.toZ_ofNat] using natEq (code_square i z h)))
+    (.eqRefl _) rep
 
 private theorem axis_at (i x : PTm n) : inst2 axisSquareBody i x = axisSquare i x := by
   simp [axisSquareBody,inst2]
