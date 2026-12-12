@@ -176,6 +176,16 @@ descent, so the latter vanishes too. This includes $t=r$ since
 the cut at $r$ has no entry from $K$ into the next level.
 Consequently $Ub$ needs only $r+k$ scalars.
 
+The [auxiliary vector calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovAuxiliary.lean)
+`SpreadKrylov.auxiliary` is checked in iPRA. It uses a single orbit
+and its coordinates in both bases. The
+[forward calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovSilent.lean)
+uses only support through level $r$ and vanishing of the chain
+coordinate there at time zero in the reference basis. The
+[descending induction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovWedge.lean)
+works for $L=r+R$ with any $R$, provided each level above $r$
+has just its chain coordinate and the chain entries are units.
+
 Equality of the records gives equality on the test basis, hence
 equality of the coordinate readers. The number of free scalars is
 
