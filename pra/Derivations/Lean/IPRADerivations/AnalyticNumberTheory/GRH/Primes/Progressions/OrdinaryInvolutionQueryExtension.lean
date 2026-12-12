@@ -17,7 +17,9 @@ open GaussianCoefficientNameBounds (unit_positive)
 open OrdinaryInvolutionLogEulerRows (modulus)
 open RHContourMellinSlacks (slacks)
 open RHContourQuery (fixed lift lifted)
-open RHContourQueryWeights (radius)
+open RHContourQueryWeights (radius allowance)
+open GaussianRationalMetric (bounded)
+open RHContourRowBound (big)
 open RHContourRealShares (shares)
 open RHContourShareExtension (extend ready)
 open RHContourShortGrid (cutoff clock_paid read)
@@ -55,6 +57,17 @@ theorem fixed_ready (q d b m e X H : PTm 1) :
     (le_congr (congrMul mesh (congrAp2 powF (congrMul (.eqRefl two)
       (congrMul (.eqRefl two) matchT)) (.eqRefl two))).eqSymm hor.eqSymm (le_refl _))
 
+theorem slacks_extended_of_bounds (r : Request) (X H U V : PTm 1)
+    (hU : Γ ⊢[PRAAx] bounded r.K U one) (hV : Γ ⊢[PRAAx] bounded r.κ V one)
+    (hN : Γ ⊢[PRAAx] le (num 100) r.N)
+    (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ)
+    (hX : Γ ⊢[PRAAx] le (cutoff modulus r.b (succ r.m)) (scalarAt X x))
+    (hH : Γ ⊢[PRAAx] le (scalarAt r.grid.source.mesh x*succ (cutoff modulus r.b (succ r.m))) (scalarAt H x)) :
+    Γ ⊢[PRAAx] slacks r.grid (shares (extend r.grid X H)) r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
+      (allowance U V r.l) r.payload :=
+  RHContourShareExtension.slacks_extended r.grid X H x _ _ _ _ _ _ _ _
+    (fixed_ready modulus r.d r.b (succ r.m) r.clock X H hX hH) (r.certified_of_bounds U V hU hV hN hK hκ).andE₁
+
 theorem slacks_extended (r : Request) (X H : PTm 1)
     (hN : Γ ⊢[PRAAx] le (num 100) r.N)
     (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ)
@@ -62,8 +75,7 @@ theorem slacks_extended (r : Request) (X H : PTm 1)
     (hH : Γ ⊢[PRAAx] le (scalarAt r.grid.source.mesh x*succ (cutoff modulus r.b (succ r.m))) (scalarAt H x)) :
     Γ ⊢[PRAAx] slacks r.grid (shares (extend r.grid X H)) r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
       (radius r.K r.κ r.l) r.payload :=
-  RHContourShareExtension.slacks_extended r.grid X H x _ _ _ _ _ _ _ _
-    (fixed_ready modulus r.d r.b (succ r.m) r.clock X H hX hH) (r.certified hN hK hκ).andE₁
+  r.slacks_extended_of_bounds X H _ _ (big _) (big _) hN hK hκ hX hH
 
 #print axioms fixed_ready
 #print axioms slacks_extended

@@ -20,19 +20,21 @@ open RationalGaussianEmbedding (axis)
 open RHContourMellinExplicitCompare (cost)
 open RHContourQueryIntegralClocks (barrier)
 open RHContourQueryReserve (reserve)
-open RHContourQueryWeights (fits radius)
+open RHContourQueryWeights (fits_of_bounds allowance)
+open GaussianRationalMetric (bounded)
 open RHContourRealShares (shares)
-open RHContourRowBound (size constant big)
+open RHContourRowBound (amount size constant big)
 
 variable {Γ : List (Fm PTm 1)}
 
 namespace OrdinaryInvolutionQueryRule.Request
 
-theorem compare (r : Request)
+theorem compare_of_bounds (r : Request) (U H : PTm 1)
+    (hU : Γ ⊢[PRAAx] bounded r.K U one) (hH : Γ ⊢[PRAAx] bounded r.κ H one)
     (hN : Γ ⊢[PRAAx] le (num 100) r.N) (hc : Γ ⊢[PRAAx] le r.floor r.B)
     (hA : Γ ⊢[PRAAx] le (RHContourQueryModel.cost modulus r.d r.w.J) r.A)
-    (hT : Γ ⊢[PRAAx] le (cost (size r.K) (size r.κ)) r.T)
-    (hC : Γ ⊢[PRAAx] le (constant r.K r.κ) r.C)
+    (hT : Γ ⊢[PRAAx] le (cost U H) r.T)
+    (hC : Γ ⊢[PRAAx] le (amount U H) r.C)
     (he : Γ ⊢[PRAAx] le (reserve modulus r.b r.m) r.extra)
     (ht : Γ ⊢[PRAAx] le (barrier modulus r.b r.m) r.p)
     (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ) :
@@ -43,9 +45,20 @@ theorem compare (r : Request)
   have hb := le_trans Common.one_le_two (RHContourQueryMesh.large r.w r.plan.B (r.height hN))
   have room : Γ ⊢[PRAAx] le (reserve modulus r.b r.m) r.clock := le_trans he (le_add_left _ _)
   have integrals := RHContourQueryApplied.parts modulus r.d r.b r.clock r.w.J r.p
-    r.w.C r.w.E r.K r.κ r.m (size r.K) (size r.κ) hb hE left (big _) (big _) room ht
-  exact r.from_parts (shares r.grid) (radius r.K r.κ r.l) r.payload _ hN hc hA hT
-    (fits _ _ _ _ hC) (r.certified hN hK hκ).andE₂ integrals
+    r.w.C r.w.E r.K r.κ r.m U H hb hE left hU hH room ht
+  exact r.from_parts (shares r.grid) (allowance U H r.l) r.payload _ hN hc hA hT
+    (fits_of_bounds _ _ _ _ hC) (r.certified_of_bounds U H hU hH hN hK hκ).andE₂ integrals
+
+theorem compare (r : Request)
+    (hN : Γ ⊢[PRAAx] le (num 100) r.N) (hc : Γ ⊢[PRAAx] le r.floor r.B)
+    (hA : Γ ⊢[PRAAx] le (RHContourQueryModel.cost modulus r.d r.w.J) r.A)
+    (hT : Γ ⊢[PRAAx] le (cost (size r.K) (size r.κ)) r.T)
+    (hC : Γ ⊢[PRAAx] le (constant r.K r.κ) r.C)
+    (he : Γ ⊢[PRAAx] le (reserve modulus r.b r.m) r.extra)
+    (ht : Γ ⊢[PRAAx] le (barrier modulus r.b r.m) r.p)
+    (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ) :
+    Γ ⊢[PRAAx] comparisons r.rule r.N r.y :=
+  r.compare_of_bounds _ _ (big _) (big _) hN hc hA hT hC he ht hK hκ
 
 end OrdinaryInvolutionQueryRule.Request
 
@@ -68,6 +81,7 @@ theorem compare (N y K κ B e p : PTm 1)
 
 end OrdinaryInvolutionQueryChoice
 
+#print axioms OrdinaryInvolutionQueryRule.Request.compare_of_bounds
 #print axioms OrdinaryInvolutionQueryRule.Request.compare
 #print axioms OrdinaryInvolutionQueryChoice.compare
 

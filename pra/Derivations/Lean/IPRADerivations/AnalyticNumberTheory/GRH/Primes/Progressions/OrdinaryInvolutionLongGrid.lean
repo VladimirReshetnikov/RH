@@ -17,7 +17,9 @@ open GaussianExponentialReference (unit_monotone)
 open OrdinaryInvolutionLogEulerRows (modulus)
 open RHContourMellinSlacks (slacks)
 open RHContourQuery (lift lifted)
-open RHContourQueryWeights (radius)
+open RHContourQueryWeights (radius allowance)
+open GaussianRationalMetric (bounded)
+open RHContourRowBound (big)
 open RHContourRealShares (shares)
 open RHContourShareExtension (extend)
 open RHContourShortGrid (cutoff)
@@ -44,19 +46,29 @@ theorem long_height : Γ ⊢[PRAAx] scalarAt (r.longGrid L).source.horizon x ≐
   exact congrMul (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl _) (congrMul (.eqRefl _)
     (r.long_cutoff L))) (.eqRefl _))
 
-theorem slacks_long (hN : Γ ⊢[PRAAx] le (num 100) r.N)
+theorem slacks_long_of_bounds (U V : PTm 1)
+    (hU : Γ ⊢[PRAAx] bounded r.K U one) (hV : Γ ⊢[PRAAx] bounded r.κ V one)
+    (hN : Γ ⊢[PRAAx] le (num 100) r.N)
     (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ) (hl : Γ ⊢[PRAAx] le r.l L) :
     Γ ⊢[PRAAx] slacks r.grid (shares (r.longGrid L)) r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
-      (radius r.K r.κ r.l) r.payload := by
+      (allowance U V r.l) r.payload := by
   let T := cutoff modulus r.b (succ r.m)
   have bound : Γ ⊢[PRAAx] le T (unit L) :=
     le_congr (Common.pw_one (unit r.l)).eqSymm (.eqRefl _) (unit_monotone hl)
   have step : Γ ⊢[PRAAx] le (succ T) (pw two (two*(two*unit L))) :=
     le_trans (by ipra_le! with [bound]) (RationalClosure.succ_le_two_pow _)
-  exact r.slacks_extended (r.longGrid L).source.cutoff (r.longGrid L).source.horizon hN hK hκ
+  exact r.slacks_extended_of_bounds (r.longGrid L).source.cutoff (r.longGrid L).source.horizon U V
+    hU hV hN hK hκ
     (le_congr (.eqRefl _) (r.long_cutoff L).eqSymm bound)
     (le_congr (.eqRefl _) (r.long_height L).eqSymm (mul_le_mul_left _ step))
 
+theorem slacks_long (hN : Γ ⊢[PRAAx] le (num 100) r.N)
+    (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ) (hl : Γ ⊢[PRAAx] le r.l L) :
+    Γ ⊢[PRAAx] slacks r.grid (shares (r.longGrid L)) r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
+      (radius r.K r.κ r.l) r.payload :=
+  r.slacks_long_of_bounds L _ _ (big _) (big _) hN hK hκ hl
+
+#print axioms slacks_long_of_bounds
 #print axioms long_cutoff
 #print axioms long_height
 #print axioms slacks_long

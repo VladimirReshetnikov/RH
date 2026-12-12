@@ -39,18 +39,18 @@ def majorant (g : Grid) := indexed (shares g) r.payload
 def diskTest (g : Grid) (G : PTm 3) (A : PTm 1) :=
   disks (r.realGrid W D c P) (r.majorant g) c G (r.duration W D) P (var 0) A
 
-theorem scheduled (g : Grid) (G : PTm 3) (A : PTm 1)
+theorem scheduled_at (R : PTm 1) (g : Grid) (G : PTm 3) (A : PTm 1)
     (hN : Γ ⊢[PRAAx] le (num 100) r.N)
     (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ)
     (hc : Γ ⊢[PRAAx] le r.floor r.B)
-    (hC : Γ ⊢[PRAAx] le (constant r.K r.κ) r.C)
+    (hR : Γ ⊢[PRAAx] le R (RHContourShortCosts.weight r.C r.l))
     (cap : Γ ⊢[PRAAx] le (two*(one+A)+one) r.B)
     (hw : Γ ⊢[PRAAx] le one W) (hd : Γ ⊢[PRAAx] le one D)
     (hl : Γ ⊢[PRAAx] le r.l P) (hp : Γ ⊢[PRAAx] le r.accuracy r.p)
     (hP : Γ ⊢[PRAAx] le (r.finalFloor W D c) P)
     (hk : Γ ⊢[PRAAx] le (r.kernelFloor W D c P) r.p)
     (rows : Γ ⊢[PRAAx] slacks r.grid (shares g) r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
-      (radius r.K r.κ r.l) r.payload)
+      R r.payload)
     (test : Γ ⊢[PRAAx] r.diskTest W D c P g G A) :
     Γ ⊢[PRAAx] r.rule.covers r.N r.y := by
   have bounds := r.rule.geometry r.N r.y hN
@@ -60,7 +60,7 @@ theorem scheduled (g : Grid) (G : PTm 3) (A : PTm 1)
   let T := r.duration W D
   have route := RHContourRealProgram.route W r.w.E D c T P a r.p r.w.C hw hE hd left
   have clocks := RHContourRealProgram.funded W r.w.E D c T P a r.p hw hE hd hP hk
-  refine r.cover_of_rows (r.realGrid W D c P) (r.majorant g) (var 0) c G W D P A hN hc hC cap
+  refine r.cover_of_rows_at R (r.realGrid W D c P) (r.majorant g) (var 0) c G W D P A hN hc hR cap
     route ?_ ?_ ?_ hl hp clocks ?_ ?_ test
   · unfold nodeDen
     rw [scalarAt_var]
@@ -76,6 +76,23 @@ theorem scheduled (g : Grid) (G : PTm 3) (A : PTm 1)
       (natural_factor (GeneratedExponentTables.count OrdinaryInvolutionLogEulerRows.modulus))
   · rw [majorant,RHContourRealIndex.compare]
     exact rows
+
+theorem scheduled (g : Grid) (G : PTm 3) (A : PTm 1)
+    (hN : Γ ⊢[PRAAx] le (num 100) r.N)
+    (hK : Γ ⊢[PRAAx] axis r.K) (hκ : Γ ⊢[PRAAx] axis r.κ)
+    (hc : Γ ⊢[PRAAx] le r.floor r.B)
+    (hC : Γ ⊢[PRAAx] le (constant r.K r.κ) r.C)
+    (cap : Γ ⊢[PRAAx] le (two*(one+A)+one) r.B)
+    (hw : Γ ⊢[PRAAx] le one W) (hd : Γ ⊢[PRAAx] le one D)
+    (hl : Γ ⊢[PRAAx] le r.l P) (hp : Γ ⊢[PRAAx] le r.accuracy r.p)
+    (hP : Γ ⊢[PRAAx] le (r.finalFloor W D c) P)
+    (hk : Γ ⊢[PRAAx] le (r.kernelFloor W D c P) r.p)
+    (rows : Γ ⊢[PRAAx] slacks r.grid (shares g) r.count x r.p r.w.C r.w.E r.K r.κ r.w.f
+      (radius r.K r.κ r.l) r.payload)
+    (test : Γ ⊢[PRAAx] r.diskTest W D c P g G A) :
+    Γ ⊢[PRAAx] r.rule.covers r.N r.y :=
+  r.scheduled_at W D c P _ g G A hN hK hκ hc (RHContourQueryWeights.fits _ _ _ _ hC)
+    cap hw hd hl hp hP hk rows test
 
 #print axioms scheduled
 
