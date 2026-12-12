@@ -1,8 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchChain
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelPlaceCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchPlacePartition
 
 /-! Pay the whole finite row-size reserve at the cofinal inputs.
-The two row programs enumerate the selected and remaining places separately. -/
+Separate the original excess places, sparse large weights, and remaining places. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1550000
@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchCofinalChain
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open FinalLevelPlaceCount (cofinal_count_bounds full_count_eq)
+open FinalLevelPlaceCount (full_count_eq)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
@@ -51,10 +51,10 @@ private theorem box_bounds (x b w g : PTm n)
 
 variable {Δ : List (Fm PTm 1)}
 
-/-- The slack in the actual two place blocks uses at most one half of the
+/-- The slack in the actual three place blocks uses at most one half of the
 error unit. The inputs still describe the diagrams of the required lift
 family, using one row program per place type. -/
-theorem cofinal (selected other : PTm 2) (s : Inputs) (x t B P M L E V y : PTm 1)
+theorem cofinal (excess heavy other : PTm 2) (s : Inputs) (x t B P M L E V y : PTm 1)
     (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Δ ⊢[PRAAx] source s.rightModulus s.twist)
     (six : Δ ⊢[PRAAx] dvd (num 6) s.leftModulus)
@@ -70,12 +70,15 @@ theorem cofinal (selected other : PTm 2) (s : Inputs) (x t B P M L E V y : PTm 1
       let a := x*b
       let r := auxiliaryRank x
       let g := pw r (num 8)*pw r (num 8)
-      Δ ⊢[PRAAx] shape selected z.lifts u y z.rank r a b (b+w+g) g ⋏
-        shape other z.lifts (monus z.placeCount u) y z.rank r zero w (b+w+g) g) :
+      let c := totalPlaceCount x
+      Δ ⊢[PRAAx] shape excess z.lifts c y z.rank r a w (b+w+g) g ⋏
+        shape heavy z.lifts u y z.rank r zero b (b+w+g) g ⋏
+        shape other z.lifts (monus z.placeCount (c+u)) y z.rank r zero w (b+w+g) g) :
     let z := data s x t B P
     let u := length z.places
     let f := z.placeCount
-    let v := monus f u
+    let c := totalPlaceCount x
+    let v := monus f (c+u)
     let m := z.lifts
     let k := z.rank
     let b := z.base
@@ -85,11 +88,12 @@ theorem cofinal (selected other : PTm 2) (s : Inputs) (x t B P M L E V y : PTm 1
     let F := fact L
     let A := logNum M F b
     let J := jet M L E V
-    let first := ap2 (sumF (lifts selected)) m (pack u k r M L E V y)
+    let first := ap2 (sumF (lifts excess)) m (pack c k r M L E V y)
+    let second := ap2 (sumF (lifts heavy)) m (pack u k r M L E V y)
     let last := ap2 (sumF (lifts other)) m (pack v k r M L E V y)
-    let main := m*(u*J a+k*(u*J b+v*J w))
-    Δ ⊢[PRAAx] le (two*(F*F)*(first+last)) (two*(F*F)*main+E*f*a*pw A (num 3)) := by
-  intro z u f v m k b w a r F A J first last main
+    let main := m*(c*J a+k*(u*J b+monus f u*J w))
+    Δ ⊢[PRAAx] le (two*(F*F)*(first+second+last)) (two*(F*F)*main+E*f*a*pw A (num 3)) := by
+  intro z u f c v m k b w a r F A J first second last main
   let T := finalRank k m r
   let g := pw r (num 8)*pw r (num 8)
   let U := b+w+T*g
@@ -108,23 +112,32 @@ theorem cofinal (selected other : PTm 2) (s : Inputs) (x t B P M L E V y : PTm 1
   have gap : Δ ⊢[PRAAx] le g b :=
     le_trans (le_congr (one_mul g) (.eqRefl (T*g)) (mul_le_mul_right g t₁)) (le_trans sizeCap.andE₂ bLarge)
   have boxes := box_bounds x b w g hx bLarge hw gap
-  have firstBound : Δ ⊢[PRAAx] le first (m*(u*(J a+k*J b+U*C))) :=
-    TerminalGainArchChain.chain selected m u M L E V b k r a b w y hM hb hk g₁
-      (.andI boxes.andE₁ (.andI boxes.andE₂.andE₁ boxes.andE₂.andE₂.andE₂)) paid prices geometry.andE₁
+  have firstBound : Δ ⊢[PRAAx] le first (m*(c*(J a+k*J w+U*C))) :=
+    TerminalGainArchChain.chain excess m c M L E V b k r a w w y hM hb hk g₁
+      (.andI boxes.andE₁ (.andI boxes.andE₂.andE₂.andE₁ boxes.andE₂.andE₂.andE₂)) paid prices geometry.andE₁
   have zeroBox : Δ ⊢[PRAAx] le (zero+(b+w+g)) (pw b two) :=
     le_trans (add_le_add_right _ (zero_le a)) boxes.andE₁
-  have secondBound : Δ ⊢[PRAAx] le last (m*(v*(J zero+k*J w+U*C))) :=
+  have secondBound : Δ ⊢[PRAAx] le second (m*(u*(J zero+k*J b+U*C))) :=
+    TerminalGainArchChain.chain heavy m u M L E V b k r zero b w y hM hb hk g₁
+      (.andI zeroBox (.andI boxes.andE₂.andE₁ boxes.andE₂.andE₂.andE₂)) paid prices geometry.andE₂.andE₁
+  have lastBound : Δ ⊢[PRAAx] le last (m*(v*(J zero+k*J w+U*C))) :=
     TerminalGainArchChain.chain other m v M L E V b k r zero w w y hM hb hk g₁
-      (.andI zeroBox (.andI boxes.andE₂.andE₂.andE₁ boxes.andE₂.andE₂.andE₂)) paid prices geometry.andE₂
+      (.andI zeroBox (.andI boxes.andE₂.andE₂.andE₁ boxes.andE₂.andE₂.andE₂)) paid prices geometry.andE₂.andE₂
   have fullEq : Δ ⊢[PRAAx] FinalLevelPlaceCount.fullCount s.leftModulus x ≐ f :=
     full_count_eq s.leftModulus x srcF.andE₁ six
-  have hu := le_congr (.eqRefl u) fullEq (cofinal_count_bounds s x t large srcF.andE₁ six).andE₂
-  have allCount : Δ ⊢[PRAAx] f ≐ u+v := eq_add_of_le hu
-  have charge : Δ ⊢[PRAAx] (m*(u*(J a+k*J b+U*C)))+(m*(v*(J zero+k*J w+U*C))) ≐ main+E*R := by
+  have fitCount : Δ ⊢[PRAAx] le (c+u) f := le_congr (.eqRefl _) fullEq
+    (TerminalGainArchPlacePartition.cofinal s x t large srcF.andE₁ six).andE₂
+  have allCount : Δ ⊢[PRAAx] f ≐ c+u+v := eq_add_of_le fitCount
+  have offCount : Δ ⊢[PRAAx] monus f u ≐ c+v :=
+    (congrMonus (allCount.eqTrans (by ipra_ring)) (zero_add u).eqSymm).eqTrans
+      ((monus_add_add (c+v) zero u).eqTrans (monus_zero _))
+  have charge : Δ ⊢[PRAAx]
+      m*(c*(J a+k*J w+U*C))+m*(u*(J zero+k*J b+U*C))+m*(v*(J zero+k*J w+U*C)) ≐ main+E*R := by
     have eqPay := congrMul allCount (.eqRefl (m*U*C))
-    have j₀ : Δ ⊢[PRAAx] (m*v)*J zero ≐ (m*v)*zero := congrMul (.eqRefl _) (zero_cost M L E V)
-    ipra_lc [main,R,C] -natEq eqPay + natEq j₀
-  have whole := le_congr (.eqRefl (first+last)) charge (add_le_add₂ firstBound secondBound)
+    have eqOff := congrMul offCount (.eqRefl (m*k*J w))
+    have j₀ : Δ ⊢[PRAAx] (m*(u+v))*J zero ≐ (m*(u+v))*zero := congrMul (.eqRefl _) (zero_cost M L E V)
+    ipra_lc [main,R,C] -natEq eqPay -natEq eqOff + natEq j₀
+  have whole := le_congr (.eqRefl (first+second+last)) charge (add_le_add₂ (add_le_add₂ firstBound secondBound) lastBound)
   let H := pw b two
   have hbH : Δ ⊢[PRAAx] le b H := le_base_pw Common.one_le_two
   have hP : Δ ⊢[PRAAx] le one (pw H H) := pw_one_le (pw_one_le hb two) H

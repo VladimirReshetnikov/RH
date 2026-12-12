@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
@@ -38,7 +38,8 @@ theorem cofinal (s : Inputs) (x t B P M L E V : PTm 1)
     let z := data s x t B P
     let u := length z.places
     let f := z.placeCount
-    let v := monus f u
+    let c := totalPlaceCount x
+    let v := monus f (c+u)
     let m := z.lifts
     let k := z.rank
     let b := z.base
@@ -49,11 +50,12 @@ theorem cofinal (s : Inputs) (x t B P M L E V : PTm 1)
     let A := logNum M F b
     let J := jet M L E V
     let y := input k r a b w
-    let first := ap2 (sumF (lifts (rows true))) m (pack u k r M L E V y)
-    let last := ap2 (sumF (lifts (rows false))) m (pack v k r M L E V y)
-    let main := m*(u*J a+k*(u*J b+v*J w))
-    Γ ⊢[PRAAx] le (two*(F*F)*(first+last)) (two*(F*F)*main+E*f*a*pw A (num 3)) := by
-  intro z u f v m k b w a r F A J y first last main
+    let first := ap2 (sumF (lifts (rows true false))) m (pack c k r M L E V y)
+    let second := ap2 (sumF (lifts (rows false true))) m (pack u k r M L E V y)
+    let last := ap2 (sumF (lifts (rows false false))) m (pack v k r M L E V y)
+    let main := m*(c*J a+k*(u*J b+monus f u*J w))
+    Γ ⊢[PRAAx] le (two*(F*F)*(first+second+last)) (two*(F*F)*main+E*f*a*pw A (num 3)) := by
+  intro z u f c v m k b w a r F A J y first second last main
   ipra_rcases TerminalGainArchRowReserve.geometry s x t B P srcF srcG large hB as ⟨hx,hr,hm,kEnd,_,_,_,rMin⟩
   have mr := le_trans (size x m r k hx hr hm kEnd).andE₁
     (le_trans (le_base_pw (show Γ ⊢[PRAAx] le one (num 5) by ipra_le!)) rMin)
@@ -62,8 +64,10 @@ theorem cofinal (s : Inputs) (x t B P M L E V : PTm 1)
     Common.one_le_monus_of_lt m (succ r) (le_congr (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm
       (add_le_add_right one mr))
   have gap := half_gap_paid m r r₄ mr
-  exact TerminalGainArchCofinalChain.cofinal (rows true) (rows false) s x t B P M L E V y
-    srcF srcG six large hB hM paid prices (.andI (shape_at true m u k r a b w hk gap) (shape_at false m v k r a b w hk gap))
+  exact TerminalGainArchCofinalChain.cofinal (rows true false) (rows false true) (rows false false) s x t B P M L E V y
+    srcF srcG six large hB hM paid prices
+    (.andI (shape_at true false m c k r a b w hk gap)
+      (.andI (shape_at false true m u k r a b w hk gap) (shape_at false false m v k r a b w hk gap)))
 
 #print axioms cofinal
 

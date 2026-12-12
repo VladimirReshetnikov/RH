@@ -21,6 +21,7 @@ open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear)
+open PrimeRemainderCofinalPlaces (totalPlaceCount)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase cutoffWithPrincipal farCutoff windowWidth)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs originalSource harmonicHorizon)
@@ -91,7 +92,9 @@ theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
     let z := data s x t B p
     let f := fullCount s.leftModulus x
     let u := length z.places
+    let c := totalPlaceCount x
     let v := monus f u
+    let rest := monus f (c+u)
     let b := z.base
     let w := offWeight x z.far b
     let a := x*b
@@ -115,16 +118,18 @@ theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
     let V := period E F cp cn C G
     let J := u*jet M L E V b+v*jet M L E V w
     let y := input k r a b w
-    let R := ap2 (sumF (lifts (rows true))) m (pack u k r M L E V y)+
-      ap2 (sumF (lifts (rows false))) m (pack v k r M L E V y)
+    let R := ap2 (sumF (lifts (rows true false))) m (pack c k r M L E V y)+
+      ap2 (sumF (lifts (rows false true))) m (pack u k r M L E V y)+
+      ap2 (sumF (lifts (rows false false))) m (pack rest k r M L E V y)
     let O := F*overhead x m+f*m*pw r (num 8)*P
-    Γ ⊢[PRAAx] le (two*(F*F)*(f*R+f*E*O+E*m*u*a*W+f*E*m*u*a*cn))
-      (two*(F*F)*(f*m*k*J+f*E*m*u*a*(Y+cp)+f*E*a*u*P)+two*(E*f)*(f*a*pw A (num 3))) := by
-  intro p z f u v b w a m k r E F A P Y W κ C G cfg src H cp cn V J y R O
+    Γ ⊢[PRAAx] le (two*(F*F)*(f*R+f*E*O+E*m*c*a*W+f*E*m*c*a*cn))
+      (two*(F*F)*(f*m*k*J+f*E*m*c*a*(Y+cp)+f*E*a*c*P)+two*(E*f)*(f*a*pw A (num 3))) := by
+  intro p z f u c v rest b w a m k r E F A P Y W κ C G cfg src H cp cn V J y R O
   have place := le_trans (le_add_right _ _) large
   have guards := cofinal_weight_guards s x t B srcF srcG large orig
   have hf := guards.andE₂.andE₁
-  have hu := guards.andE₂.andE₂.andE₂.andE₂.andE₁
+  have places := TerminalGainArchPlacePartition.cofinal s x t place srcF.andE₁ six
+  have hc : Γ ⊢[PRAAx] le c f := le_trans (le_add_right _ _) places.andE₂
   have hM := mesh_positive a f (scaledExponent m f) E M hf mesh
   have leL (T : PTm 1) (hT : Γ ⊢[PRAAx] le T (horizonDemand s x t D)) : Γ ⊢[PRAAx] le (M*T) L :=
     le_trans (mul_le_mul_left M hT) horizon
@@ -143,15 +148,17 @@ theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
   have branch := TerminalGainArchBranchReserve.cofinal s x t B p M L srcF srcG place hB hM bound hp
   have full : Γ ⊢[PRAAx] f ≐ z.placeCount := full_count_eq s.leftModulus x srcF.andE₁ six
   have vEq : Γ ⊢[PRAAx] monus z.placeCount u ≐ v := congrMonus full.eqSymm (.eqRefl _)
-  have packEq : Γ ⊢[PRAAx] pack (monus z.placeCount u) k r M L E V y ≐ pack v k r M L E V y :=
-    Common.congrPairT (Common.congrPairT vEq (.eqRefl _)) (.eqRefl _)
-  have rowsEq := congrAdd (.eqRefl (ap2 (sumF (lifts (rows true))) m (pack u k r M L E V y)))
-    (congrAp2 (sumF (lifts (rows false))) (.eqRefl m) packEq)
+  have restEq : Γ ⊢[PRAAx] monus z.placeCount (c+u) ≐ rest := congrMonus full.eqSymm (.eqRefl _)
+  have packEq : Γ ⊢[PRAAx] pack (monus z.placeCount (c+u)) k r M L E V y ≐ pack rest k r M L E V y :=
+    Common.congrPairT (Common.congrPairT restEq (.eqRefl _)) (.eqRefl _)
+  have rowsEq := congrAdd (.eqRefl (ap2 (sumF (lifts (rows true false))) m (pack c k r M L E V y)+
+    ap2 (sumF (lifts (rows false true))) m (pack u k r M L E V y)))
+    (congrAp2 (sumF (lifts (rows false false))) (.eqRefl m) packEq)
   have JetEq := congrAdd (.eqRefl (u*jet M L E V b)) (congrMul vEq (.eqRefl (jet M L E V w)))
-  have MEq := congrMul (.eqRefl m) (congrAdd (.eqRefl (u*jet M L E V a)) (congrMul (.eqRefl k) JetEq))
+  have MEq := congrMul (.eqRefl m) (congrAdd (.eqRefl (c*jet M L E V a)) (congrMul (.eqRefl k) JetEq))
   have reserve := congrMul (congrMul (congrMul (.eqRefl E) full.eqSymm) (.eqRefl a)) (.eqRefl (pw A (num 3)))
   have rowPay' : Γ ⊢[PRAAx] le (two*(F*F)*R)
-      (two*(F*F)*(m*(u*(E*logNum M F (fact a)+a*V)+k*J))+E*f*a*pw A (num 3)) :=
+      (two*(F*F)*(m*(c*(E*logNum M F (fact a)+a*V)+k*J))+E*f*a*pw A (num 3)) :=
     le_congr (congrMul (.eqRefl _) rowsEq) (congrAdd (congrMul (.eqRefl _) MEq) reserve) rowPay
   have OE := congrAdd (.eqRefl (F*overhead x m))
     (congrMul (congrMul (congrMul full.eqSymm (.eqRefl m)) (.eqRefl (pw r (num 8)))) (.eqRefl P))
@@ -159,7 +166,7 @@ theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
   have branch' : Γ ⊢[PRAAx] le (two*(F*F)*(O+num 32*f*a*A)) (f*a*pw A (num 3)) :=
     le_congr (congrMul (.eqRefl _) (congrAdd OE errEq))
       (congrMul (congrMul full.eqSymm (.eqRefl a)) (.eqRefl _)) branch
-  exact TerminalGainArchPriceJoin.total f m u a k E F W (logNum M F (fact a)) Y A P cp cn C G V R J O hu
+  exact TerminalGainArchPriceJoin.total f m c a k E F W (logNum M F (fact a)) Y A P cp cn C G V R J O hc
     periodPay.andE₁ levelPay rowPay' branch'
 
 #print axioms cofinal
