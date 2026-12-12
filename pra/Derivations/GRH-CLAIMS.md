@@ -6050,9 +6050,11 @@ determinant argument.
   the [maximal-order word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean) as its generator.
   [Descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldDescent.lean) gives the
   coefficient word by applying the [fixed-point test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PrimeField.lean)
-  to each digit of the conjugate product. Prove the
-  irreducibility search succeeds. The connection to
-  primitive types, retained dimension,
+  to each digit of the conjugate product. The
+  [least annihilator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorLeast.lean)
+  supplies an [irreducible of the required degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Existence.lean)
+  for [every prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldPrime.lean).
+  The connection to primitive types, retained dimension,
   choice of seeds, numerical thresholds and split and rescaling of
   the original reduction remain open.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
@@ -6123,7 +6125,14 @@ determinant argument.
   equations. For integral data, [one modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxModulus.lean)
   suffices to detect every equation. The [weighted counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborModularMass.lean)
   agree exactly, leaving a lower density bound for simultaneous
-  congruences. Construct the integral
+  congruences. [Ordinary forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinarySystem.lean)
+  use the unscaled integral matrices and the reference diagonal.
+  A [finite Fourier sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxFourier.lean)
+  with [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxReadback.lean)
+  determines the count exactly. The [order of summation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxExchange.lean)
+  can be reversed to estimate the contribution at each frequency.
+  Prove the [weighted lower bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFourierDimension.lean).
+  Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
@@ -6191,9 +6200,16 @@ determinant argument.
   holds when the coefficient length equals the cyclotomic degree
   and the conductor is at least two. Integral shifted moments
   [clear the coefficient denominators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDenominators.lean)
-  with a single factor of the conductor. Prove those moment tests
-  and the integral quadratic traces for the chosen representatives.
-  We also need the torsion values, embedding bounds and a common generator.
+  with a single factor of the conductor. The
+  [integral companion calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumCyclotomicIntegralTrace.lean)
+  proves integrality of the moments for integral input. The
+  [signed representative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralRepresentative.lean)
+  gives the [quadratic tests and original coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralCoordinate.lean)
+  after clearing. At the [common phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralPhase.lean)
+  the error for the cleared sample is at most `1/(P·2^s)`.
+  Construct the integral rows at the three stated scales for
+  the actual representatives. We also need the torsion values,
+  embedding bounds and a common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
