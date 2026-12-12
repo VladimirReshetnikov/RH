@@ -55,12 +55,13 @@ def logs := windowLogClock (base W E D) c T P (var 0)
 
 variable (a p : PTm 1)
 
+/-- Extra kernel precision also improves the logarithms used on the first disk. -/
 def height :=
-  let h := frame W E D a p (a+logs W E D c T P) zero
+  let h := frame W E D a p (a+logs W E D c T P+p) zero
   let N := largest h c T P (var 0)
   meshScale h (var 0)*(nodeNum h (two*N) (var 0)+nodeDen h (var 0))
 
-def grid := frame W E D a p (a+logs W E D c T P) (height W E D c T P a p)
+def grid := frame W E D a p (a+logs W E D c T P+p) (height W E D c T P a p)
 
 theorem route (C : PTm 1) (hw : Γ ⊢[PRAAx] le one W) (he : Γ ⊢[PRAAx] le one E)
     (hd : Γ ⊢[PRAAx] le one D) (hc : Γ ⊢[PRAAx] le C E) :
@@ -75,7 +76,7 @@ theorem funded (hw : Γ ⊢[PRAAx] le one W) (he : Γ ⊢[PRAAx] le one E)
   let h := grid W E D c T P a p
   have ready : Γ ⊢[PRAAx] sourceReady h (var 0) := by
     simp only [sourceReady,scalarAt_var]
-    exact .andI (le_add_right _ _) (.andI (le_refl _) (.andI (scale_positive W E D hw he hd) (.eqRefl _)))
+    exact .andI (le_trans (le_add_right _ _) (le_add_right _ _)) (.andI (le_refl _) (.andI (scale_positive W E D hw he hd) (.eqRefl _)))
   have horizon : Γ ⊢[PRAAx] tall h (largest h c T P (var 0)) (var 0) := by
     unfold tall
     rw [scalarAt_var]
@@ -90,8 +91,9 @@ theorem funded (hw : Γ ⊢[PRAAx] le one W) (he : Γ ⊢[PRAAx] le one E)
   · rw [scalarAt_var]
     exact hw
   · rw [scalarAt_var,scalarAt_var]
-    change Γ ⊢[PRAAx] le (logs W E D c T P) (monus (a+logs W E D c T P) a)
-    exact le_congr (.eqRefl _) (add_monus' _ _).eqSymm (le_refl _)
+    change Γ ⊢[PRAAx] le (logs W E D c T P) (monus (a+logs W E D c T P+p) a)
+    ipra_rw [add_assoc a (logs W E D c T P) p,add_monus']
+    exact le_add_right _ _
   · rw [scalarAt_var]
     exact hp
 
