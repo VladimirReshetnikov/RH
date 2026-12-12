@@ -5881,9 +5881,9 @@ the closed RH sentence. A direct proof of the inequalities would
 suffice without the determinant construction below.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_index`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexEndpoint.lean).
-**Both witnesses remain open.** At each cutoff an `IndexWitness`
-supplies a program and an iPRA derivation of `IndexProgram.tests`
+[`OrdinaryInvolutionBounded.rh_of_local`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalEndpoint.lean).
+**Both witnesses remain open.** At each cutoff a `LocalWitness`
+supplies a program and an iPRA derivation of `IndexProgram.residualTests`
 under the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
 This guard provides both sources and room for the prime choice.
 All four tasks use the same data at a given cutoff. The first
@@ -5904,8 +5904,10 @@ in the fourth determine the precision and bounds in the second.
    supplies the field for [the split comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldPrime.lean).
    The [generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean) and
    [conjugate product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean)
-   give the coefficient words. Identify the primitive types, choose
-   the projection generators, bound the retained dimension and
+   give the coefficient words. The [closed counting theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCensus.lean)
+   proves that the test selects exactly `φ(p^d−1)/d` words,
+   all primitive. Realize these labels in the representation,
+   choose the projection generators, bound the retained dimension and
    verify the level sizes. For the second moment, supply
    the integral lattice data, basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -5916,7 +5918,12 @@ in the fourth determine the precision and bounds in the second.
    For [ordinary integral forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryDimension.lean)
    this can be proved by bounding a weighted sum of
    [finite Fourier observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFourierDimension.lean).
-   Exact recovery of each count leaves the lower bound open.
+   A [series estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussSeries.lean)
+   reduces this to a global comparison with an additive series
+   and local cancellation estimates. For the [local bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussComplete.lean)
+   identify the independent equations, verify the shifts,
+   bound the stationary set and prove the affine phase comparison.
+   The global comparison is still open.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -5935,9 +5942,13 @@ in the fourth determine the precision and bounds in the second.
    give integral moments. The [original coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralCoordinate.lean)
    is recovered after clearing by `M P³`. The
    [common phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierIntegralPhase.lean)
-   has a certified approximation at that scale. Construct those
-   rows for the actual lattice representatives and identify the
-   torsion data and samples with the normalized theta values.
+   has a certified approximation at that scale. The
+   [period reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierPeriodObservation.lean)
+   uses one address for the two rows, and the correction has
+   [unit phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumPeriodPhase.lean).
+   Construct those rows for the actual lattice representatives.
+   Prove the theta translation law and identify the conjugates
+   and their samples at the common period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -5946,15 +5957,18 @@ in the fourth determine the precision and bounds in the second.
    and auxiliary columns.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
-   for multiplication by the corrected element. Verify the
-   [local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalSingleRank.lean)
-   for this matrix at every prime below the computed limit, with the
-   required basis changes and costs. The
-   [computed table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
+   for multiplication by the corrected element. This is a separate
+   condition from invertibility of the power trace matrix.
+   The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
    [covers the source exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexSupport.lean).
-   Show the local matrices obey the bounds with that table.
-   Invertibility of the matrix of
-   power traces in step 2 does not imply this rank condition.
+   The [standard basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStandardChoice.lean)
+   handles integral actions with nonpositive demands. At each
+   [remaining prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalSupport.lean)
+   below the computed limit, give a basis with nonzero determinant
+   and prove the [column replacement bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalEffectiveColumns.lean)
+   at the effective exponents. With positive trace degree,
+   a remaining prime either lies below the far cutoff or fails
+   the coefficient integrality and correction sign test.
 4. **Bound the trace width.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
@@ -5969,6 +5983,7 @@ in the fourth determine the precision and bounds in the second.
 
 Given both witnesses the checked endpoint yields
 `Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above,
+the [index criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexEndpoint.lean),
 the [geometry criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionGeometryEndpoint.lean),
 the [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMassEndpoint.lean),
 the [path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPathEndpoint.lean),
