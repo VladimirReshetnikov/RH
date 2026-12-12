@@ -4091,6 +4091,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainCopies
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainPrice
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSourceGain
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelPole
