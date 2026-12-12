@@ -59,13 +59,13 @@ theorem selected_columns_lookup (A b m u r j : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     cell (selectedColumns A b m u) r j ≐ cell A r (wordDigit b u j) := by
   let x := GaussianScalarColumnSelection.data A b u
-  have e : Γ ⊢[PRAAx] cell (selectedColumns A b m u) r j ≐
-      cell (fstT x) r (wordDigit (fstT (sndT x)) (sndT (sndT x)) j) := by
+  exact (show Γ ⊢[PRAAx] cell (selectedColumns A b m u) r j ≐
+      cell (fstT x) r (wordDigit (fstT (sndT x)) (sndT (sndT x)) j) by
     simpa [x,selectedColumns,GaussianScalarColumnSelection.columnBody] using
-      table_lookup GaussianScalarColumnSelection.columnBody m m x r j hr hj
-  exact e.eqTrans (GaussianScalarColumnSelection.cell_congr (fst_pair _ _) (.eqRefl _)
-    (Foundations.RuntimeAdjacentPermutationSwap.digit_congr (snd_pair _ _).fstE
-      (snd_pair _ _).sndE (.eqRefl _)))
+      table_lookup GaussianScalarColumnSelection.columnBody m m x r j hr hj).eqTrans
+    (GaussianScalarColumnSelection.cell_congr (fst_pair _ _) (.eqRefl _)
+      (Foundations.RuntimeAdjacentPermutationSwap.digit_congr (snd_pair _ _).fstE
+        (snd_pair _ _).sndE (.eqRefl _)))
 
 /-- Product of the right entries at rows chosen independently for each column. -/
 def rightProduct (B b m u : PTm n) : PTm n :=
@@ -90,21 +90,16 @@ private theorem row_at (A B b m w j : PTm n) : Γ ⊢[PRAAx]
 
 private theorem product_word_expansion (A B b m w : PTm n) : Γ ⊢[PRAAx]
     GaussianScalarDeterminant.rawProduct (rectangularProduct A B b m) m w ≐ GaussianRationalTupleExpansion.tupleSum dotEntry b m (GaussianRationalMatrixFiniteSums.scalarData A B m w) := by
-  have h : Γ ⊢[PRAAx] termsEqual GaussianScalarDeterminant.factorBody (GaussianRationalFubini.rowSumBody dotEntry) m
-      (GaussianScalarDeterminant.factorData (rectangularProduct A B b m) m w) (pairT b (GaussianRationalMatrixFiniteSums.scalarData A B m w)) := by
-    ipra_enter [hj]
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let b' := Syn.shift b
-    let m' := Syn.shift m
-    let w' := Syn.shift w
-    have hr := Foundations.RuntimePermutationWords.digit_bound m' w' (var 0) hj
-    have e := (GaussianScalarDeterminant.factor_body_at (rectangularProduct A' B' b' m') m' w' (var 0)).eqTrans
-      ((rectangular_product_lookup A' B' b' m' (wordDigit m' w' (var 0)) (var 0) hr hj).eqTrans
-        ((row_at A' B' b' m' w' (var 0)).eqSymm.eqTrans
-          (GaussianRationalFubini.row_sum_at dotEntry (var 0) b' (GaussianRationalMatrixFiniteSums.scalarData A' B' m' w')).eqSymm))
-    simpa [A',B',b',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,subst_rectangularProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
-  exact (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ h).eqTrans (GaussianRationalTupleExpansion.expansion_total dotEntry b m _)
+  refine (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ ?_).eqTrans
+    (GaussianRationalTupleExpansion.expansion_total dotEntry b m _)
+  ipra_enter [hj]
+  let s : PTm n → PTm (n + 1) := Syn.shift
+  simpa [s,Syn.shift,GaussianScalarDeterminant.subst_factorData,subst_rectangularProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using
+    (GaussianScalarDeterminant.factor_body_at (rectangularProduct (s A) (s B) (s b) (s m)) (s m) (s w) (var 0)).eqTrans
+      ((rectangular_product_lookup (s A) (s B) (s b) (s m) (wordDigit (s m) (s w) (var 0)) (var 0)
+        (Foundations.RuntimePermutationWords.digit_bound (s m) (s w) (var 0) hj) hj).eqTrans
+        ((row_at (s A) (s B) (s b) (s m) (s w) (var 0)).eqSymm.eqTrans
+          (GaussianRationalFubini.row_sum_at dotEntry (var 0) (s b) (GaussianRationalMatrixFiniteSums.scalarData (s A) (s B) (s m) (s w))).eqSymm))
 
 /-- The retained-rank sign times the contribution of one arbitrary choice word. -/
 private def signedChoiceEntry : PTm 3 :=
@@ -143,26 +138,19 @@ private theorem signed_choice_row (A B b m t : PTm n) : Γ ⊢[PRAAx]
   have h : Γ ⊢[PRAAx] termsEqual (rowBody signedChoiceEntry) (multiplyBody (tupleBody dotEntry))
       (pw b m) (pairT t (scalarData A B m b)) (pairT sign (tupleData b m x)) := by
     refine .allI (.impI ?_)
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let b' := Syn.shift b
-    let m' := Syn.shift m
-    let t' := Syn.shift t
-    let w' := wordCode m' t'
-    let x' := scalarData A' B' m' w'
-    let sign' := signPoint m' w'
-    let Δ := lt (var 0) (pw b' m') :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (rowBody signedChoiceEntry) (var 0) (pairT t' (scalarData A' B' m' b')) ≐
-        inst2 (multiplyBody (tupleBody dotEntry)) (var 0) (pairT sign' (tupleData b' m' x')) :=
-      (row_entry _ _ _ _).eqTrans ((signed_choice_at A' B' b' m' t' (var 0)).eqTrans
-        ((multiply_body_at (tupleBody dotEntry) sign' (var 0) (tupleData b' m' x')).eqTrans
-          (qmul_congr (.eqRefl _) (tuple_body_at dotEntry b' m' x' (var 0)))).eqSymm)
-    simpa only [Δ,A',B',b',m',t',w',x',sign',w,sign,x,Syn.shift,subst_pairT,subst_scalarData,
-      GaussianRationalTupleExpansion.subst_tupleData,subst_wordCode,subst_signPoint,subst_ap2] using e
-  have first := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h
-  have second := sum_multiply (Γ := Γ) (tupleBody dotEntry) sign (pw b m) (tupleData b m x)
-  have third := qmul_congr (Prf.eqRefl (Γ := Γ) sign) (product_word_expansion (Γ := Γ) A B b m w).eqSymm
-  exact first.eqTrans (second.eqTrans third)
+    let s : PTm n → PTm (n + 1) := Syn.shift
+    let w' := wordCode (s m) (s t)
+    let x' := scalarData (s A) (s B) (s m) w'
+    let Δ := lt (var 0) (pw (s b) (s m)) :: Γ.map Fm.shift
+    simpa only [Δ,s,w',x',w,sign,x,Syn.shift,subst_pairT,subst_scalarData,
+      GaussianRationalTupleExpansion.subst_tupleData,subst_wordCode,subst_signPoint,subst_ap2] using
+      (row_entry (Γ := Δ) signedChoiceEntry (s t) (var 0) (scalarData (s A) (s B) (s m) (s b))).eqTrans
+        ((signed_choice_at (s A) (s B) (s b) (s m) (s t) (var 0)).eqTrans
+          ((multiply_body_at (tupleBody dotEntry) (signPoint (s m) w') (var 0) (tupleData (s b) (s m) x')).eqTrans
+            (qmul_congr (.eqRefl _) (tuple_body_at dotEntry (s b) (s m) x' (var 0)))).eqSymm)
+  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h).eqTrans
+    ((sum_multiply (tupleBody dotEntry) sign (pw b m) (tupleData b m x)).eqTrans
+      (qmul_congr (.eqRefl sign) (product_word_expansion A B b m w).eqSymm))
 
 /-- Move the arbitrary-choice sum outside the original retained-rank sum. -/
 private theorem determinant_choice_sum (A B b m : PTm n) : Γ ⊢[PRAAx]
@@ -170,70 +158,54 @@ private theorem determinant_choice_sum (A B b m : PTm n) : Γ ⊢[PRAAx]
   have h : Γ ⊢[PRAAx] termsEqual signedBody (rowSumBody signedChoiceEntry)
       (retainedCount m) (pairT (rectangularProduct A B b m) m) (pairT (pw b m) (scalarData A B m b)) := by
     refine .allI (.impI ?_)
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let b' := Syn.shift b
-    let m' := Syn.shift m
-    let Δ := lt (var 0) (retainedCount m') :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (rowSumBody signedChoiceEntry) (var 0)
-        (pairT (pw b' m') (scalarData A' B' m' b')) ≐ inst2 signedBody (var 0) (pairT (rectangularProduct A' B' b' m') m') :=
-      (row_sum_at _ _ _ _).eqTrans ((signed_choice_row A' B' b' m' (var 0)).eqTrans (signed_body_at _ _ _).eqSymm)
-    simpa only [Δ,A',B',b',m',Syn.shift,subst_pairT,subst_rectangularProduct,subst_ap2,subst_scalarData,
-      Foundations.RuntimePermutationWords.subst_count] using e.eqSymm
-  have first := scalar_leibniz (Γ := Γ) (rectangularProduct A B b m) m
-  have second := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h
-  have third := GaussianRationalFubini.fubini (Γ := Γ) signedChoiceEntry
-    (retainedCount m) (pw b m) (scalarData A B m b)
-  exact first.eqTrans (second.eqTrans third)
+    let s : PTm n → PTm (n + 1) := Syn.shift
+    let Δ := lt (var 0) (retainedCount (s m)) :: Γ.map Fm.shift
+    simpa only [Δ,s,Syn.shift,subst_pairT,subst_rectangularProduct,subst_ap2,subst_scalarData,
+      Foundations.RuntimePermutationWords.subst_count] using
+      ((row_sum_at (Γ := Δ) signedChoiceEntry (var 0) (pw (s b) (s m)) (scalarData (s A) (s B) (s m) (s b))).eqTrans
+        ((signed_choice_row (s A) (s B) (s b) (s m) (var 0)).eqTrans (signed_body_at _ _ _).eqSymm)).eqSymm
+  exact (scalar_leibniz (rectangularProduct A B b m) m).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h).eqTrans
+      (GaussianRationalFubini.fubini signedChoiceEntry (retainedCount m) (pw b m) (scalarData A B m b)))
 
 /-- The left factors read the selected columns of the original left matrix. -/
 private theorem left_choice (A B b m w u : PTm n) : Γ ⊢[PRAAx]
     choiceProduct leftEntry b m u (scalarData A B m w) ≐ rawProduct (selectedColumns A b m u) m w := by
   apply GaussianRationalFiniteProduct.product_congr_bounded
   ipra_enter [hj]
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let m' := Syn.shift m
-  let w' := Syn.shift w
-  let u' := Syn.shift u
+  let s : PTm n → PTm (n + 1) := Syn.shift
   let j : PTm (n + 1) := var 0
-  let Δ := lt j m' :: Γ.map Fm.shift
-  have hr := Foundations.RuntimePermutationWords.digit_bound m' w' j hj
-  have first := choice_body_at (Γ := Δ) leftEntry b' u' (scalarData A' B' m' w') j
-  have second := left_entry_at (Γ := Δ) A' B' m' w' j (wordDigit b' u' j)
-  have selectedFactor := factor_body_at (Γ := Δ) (selectedColumns A' b' m' u') m' w' j
-  have originalCell := selected_columns_lookup (Γ := Δ) A' b' m' u' (Foundations.RuntimePermutationWords.digit m' w' j) j hr hj
-  have e := first.eqTrans (second.eqTrans ((selectedFactor.eqTrans originalCell).eqSymm))
-  simpa [Δ,j,A',B',b',m',w',u',Syn.shift,subst_choiceData,subst_scalarData,subst_factorData,subst_selectedColumns] using e
+  let Δ := lt j (s m) :: Γ.map Fm.shift
+  simpa [Δ,j,s,Syn.shift,subst_choiceData,subst_scalarData,subst_factorData,subst_selectedColumns] using
+    (choice_body_at (Γ := Δ) leftEntry (s b) (s u) (scalarData (s A) (s B) (s m) (s w)) j).eqTrans
+      ((left_entry_at (Γ := Δ) (s A) (s B) (s m) (s w) j (wordDigit (s b) (s u) j)).eqTrans
+        (((factor_body_at (Γ := Δ) (selectedColumns (s A) (s b) (s m) (s u)) (s m) (s w) j).eqTrans
+          (selected_columns_lookup (Γ := Δ) (s A) (s b) (s m) (s u) (wordDigit (s m) (s w) j) j
+            (Foundations.RuntimePermutationWords.digit_bound (s m) (s w) j hj) hj)).eqSymm))
 
 private theorem right_choice (A B b m w u : PTm n) : Γ ⊢[PRAAx]
     choiceProduct rightEntry b m u (scalarData A B m w) ≐ rightProduct B b m u := by
   apply GaussianRationalFiniteProduct.product_congr_bounded
   refine .allI (.impI ?_)
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let m' := Syn.shift m
-  let w' := Syn.shift w
-  let u' := Syn.shift u
+  let s : PTm n → PTm (n + 1) := Syn.shift
   let j : PTm (n + 1) := var 0
-  let Δ := lt j m' :: Γ.map Fm.shift
-  have first := choice_body_at (Γ := Δ) rightEntry b' u' (scalarData A' B' m' w') j
-  have second := right_entry_at (Γ := Δ) A' B' m' w' j (wordDigit b' u' j)
-  have third := right_product_factor_at (Γ := Δ) B' b' u' j
-  simpa only [rightProduct,Δ,j,A',B',b',m',w',u',Syn.shift,subst_choiceData,subst_scalarData,
-    ConciseIPRA.PTm.subst_zero] using first.eqTrans (second.eqTrans third.eqSymm)
+  let Δ := lt j (s m) :: Γ.map Fm.shift
+  simpa only [rightProduct,Δ,j,s,Syn.shift,subst_choiceData,subst_scalarData,
+    ConciseIPRA.PTm.subst_zero] using
+    (choice_body_at (Γ := Δ) rightEntry (s b) (s u) (scalarData (s A) (s B) (s m) (s w)) j).eqTrans
+      ((right_entry_at (Γ := Δ) (s A) (s B) (s m) (s w) j (wordDigit (s b) (s u) j)).eqTrans
+        (right_product_factor_at (Γ := Δ) (s B) (s b) (s u) j).eqSymm)
 
 private theorem signed_choice_factor (A B b m t u : PTm n) : Γ ⊢[PRAAx]
     inst3 signedChoiceEntry t u (scalarData A B m b) ≐
       qmul (rightProduct B b m u) (signedTerm (selectedColumns A b m u) m t) := by
   let w := wordCode m t
-  have split := choice_product_split (Γ := Γ) b m u (scalarData A B m w)
-  have factors := split.eqTrans (qmul_congr (left_choice A B b m w u) (right_choice A B b m w u))
-  have first := (signed_choice_at (Γ := Γ) A B b m t u).eqTrans (qmul_congr (.eqRefl (signPoint m w)) factors)
-  have assoc := qmul_associative (Γ := Γ) (signPoint m w) (rawProduct (selectedColumns A b m u) m w) (rightProduct B b m u)
-  exact first.eqTrans (assoc.eqSymm.eqTrans (qmul_commutative _ _))
+  exact ((signed_choice_at A B b m t u).eqTrans
+    (qmul_congr (.eqRefl (signPoint m w))
+      ((choice_product_split b m u (scalarData A B m w)).eqTrans
+        (qmul_congr (left_choice A B b m w u) (right_choice A B b m w u))))).eqTrans
+    ((qmul_associative (signPoint m w) (rawProduct (selectedColumns A b m u) m w)
+      (rightProduct B b m u)).eqSymm.eqTrans (qmul_commutative _ _))
 
 private theorem choice_column (A B b m u : PTm n) : Γ ⊢[PRAAx]
     column signedChoiceEntry u (retainedCount m) (scalarData A B m b) ≐
@@ -243,26 +215,19 @@ private theorem choice_column (A B b m u : PTm n) : Γ ⊢[PRAAx]
   have terms : Γ ⊢[PRAAx] termsEqual (columnBody signedChoiceEntry) (multiplyBody signedBody)
       N (pairT u (scalarData A B m b)) (pairT (rightProduct B b m u) p) := by
     refine .allI (.impI ?_)
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let b' := Syn.shift b
-    let m' := Syn.shift m
-    let u' := Syn.shift u
-    let N' := retainedCount m'
+    let s : PTm n → PTm (n + 1) := Syn.shift
     let t : PTm (n + 1) := var 0
-    let p' := pairT (selectedColumns A' b' m' u') m'
-    let Δ := lt t N' :: Γ.map Fm.shift
-    have first := column_entry (Γ := Δ) signedChoiceEntry t u' (scalarData A' B' m' b')
-    have second := signed_choice_factor (Γ := Δ) A' B' b' m' t u'
-    have third := (multiply_body_at (Γ := Δ) signedBody (rightProduct B' b' m' u') t p').eqTrans
-      (qmul_congr (.eqRefl _) (signed_body_at (selectedColumns A' b' m' u') m' t))
-    have e := first.eqTrans (second.eqTrans third.eqSymm)
-    simpa only [Δ,N',p',t,A',B',b',m',u',N,p,Syn.shift,subst_pairT,subst_selectedColumns,subst_rightProduct,
-      subst_scalarData,Foundations.RuntimePermutationWords.subst_count] using e
-  have first := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms
-  have second := sum_multiply (Γ := Γ) signedBody (rightProduct B b m u) N p
-  have third := qmul_congr (Prf.eqRefl (Γ := Γ) (rightProduct B b m u)) (scalar_leibniz (selectedColumns A b m u) m).eqSymm
-  exact first.eqTrans (second.eqTrans third)
+    let p' := pairT (selectedColumns (s A) (s b) (s m) (s u)) (s m)
+    let Δ := lt t (retainedCount (s m)) :: Γ.map Fm.shift
+    simpa only [Δ,p',t,s,N,p,Syn.shift,subst_pairT,subst_selectedColumns,subst_rightProduct,
+      subst_scalarData,Foundations.RuntimePermutationWords.subst_count] using
+      (column_entry (Γ := Δ) signedChoiceEntry t (s u) (scalarData (s A) (s B) (s m) (s b))).eqTrans
+        ((signed_choice_factor (Γ := Δ) (s A) (s B) (s b) (s m) t (s u)).eqTrans
+          ((multiply_body_at (Γ := Δ) signedBody (rightProduct (s B) (s b) (s m) (s u)) t p').eqTrans
+            (qmul_congr (.eqRefl _) (signed_body_at (selectedColumns (s A) (s b) (s m) (s u)) (s m) t))).eqSymm)
+  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
+    ((sum_multiply signedBody (rightProduct B b m u) N p).eqTrans
+      (qmul_congr (.eqRefl (rightProduct B b m u)) (scalar_leibniz (selectedColumns A b m u) m).eqSymm))
 
 /-- Pack the common tables, square output size, and inner width. -/
 def orderedData (A B b m : PTm n) : PTm n := scalarData A B m b
@@ -293,20 +258,14 @@ theorem ordered_body_at (A B b m u : PTm n) : Γ ⊢[PRAAx]
 /-- The actual determinant of the product equals the sum over all ordered choices. -/
 theorem determinant_ordered_sum (A B b m : PTm n) : Γ ⊢[PRAAx]
     scalarDet (rectangularProduct A B b m) m ≐ orderedSum A B b m := by
-  have h : Γ ⊢[PRAAx] termsEqual (columnSumBody signedChoiceEntry) orderedBody (pw b m)
-      (pairT (retainedCount m) (scalarData A B m b)) (orderedData A B b m) := by
-    refine .allI (.impI ?_)
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let b' := Syn.shift b
-    let m' := Syn.shift m
-    let Δ := lt (var 0) (pw b' m') :: Γ.map Fm.shift
-    have e := (column_sum_at (Γ := Δ) signedChoiceEntry (var 0) (retainedCount m') (scalarData A' B' m' b')).eqTrans
-      ((choice_column A' B' b' m' (var 0)).eqTrans
-        ((qmul_commutative _ _).eqTrans (ordered_body_at A' B' b' m' (var 0)).eqSymm))
-    simpa only [Δ,A',B',b',m',Syn.shift,subst_pairT,subst_ap2,Foundations.RuntimePermutationWords.subst_count,subst_scalarData,subst_orderedData] using e
-  exact (determinant_choice_sum A B b m).eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ h)
+  refine (determinant_choice_sum A B b m).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
+  refine .allI (.impI ?_)
+  let s : PTm n → PTm (n + 1) := Syn.shift
+  let Δ := lt (var 0) (pw (s b) (s m)) :: Γ.map Fm.shift
+  simpa only [Δ,s,Syn.shift,subst_pairT,subst_ap2,Foundations.RuntimePermutationWords.subst_count,subst_scalarData,subst_orderedData] using
+    (column_sum_at (Γ := Δ) signedChoiceEntry (var 0) (retainedCount (s m)) (scalarData (s A) (s B) (s m) (s b))).eqTrans
+      ((choice_column (s A) (s B) (s b) (s m) (var 0)).eqTrans
+        ((qmul_commutative _ _).eqTrans (ordered_body_at (s A) (s B) (s b) (s m) (var 0)).eqSymm))
 
 /-- The generic numerical producer for the full ordered sum. -/
 def orderedSumF : PR 4 := PTm.toPR (orderedSum (var 0) (var 1) (var 2) (var 3))

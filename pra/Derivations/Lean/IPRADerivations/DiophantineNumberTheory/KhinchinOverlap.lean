@@ -52,22 +52,15 @@ theorem inst2_acB (c : PTm 2) (i x : PTm n) : inst2 (acB c) i x = sg (inst2 c i 
   simp [inst2, Signum.sg]
 
 /-- `1 ≤ X [a]` gives `1 ≤ X` and `[a] = 1`. -/
-theorem peel {X a : PTm n} (h : Γ ⊢[PRAAx] le one (X * sg a)) : Γ ⊢[PRAAx] le one X ⋏ (sg a ≐ one) := by
-  have h1 := sg_le_one (Γ := Γ) a
-  refine .andI (by ipra_le sl h + 𝔞 X * sl h1) ?_
-  refine .orE (sg_bit (Γ := Γ) a) ?_ Prf.hyp0
-  have hz : ((sg a ≐ zero) :: Γ) ⊢[PRAAx] le one zero :=
-    le_congr (.eqRefl _) (mul_eq_zero_of_right Prf.hyp0) h.wk
-  exact absurd_one_zero' ((monus_zero _).eqSymm.eqTrans hz)
+theorem peel {X a : PTm n} (h : Γ ⊢[PRAAx] le one (X * sg a)) : Γ ⊢[PRAAx] le one X ⋏ (sg a ≐ one) :=
+  .andI (by ipra_le sl h + 𝔞 X * sl (sg_le_one a))
+    (.orE (sg_bit a) (absurd_one_zero' ((monus_zero _).eqSymm.eqTrans
+      (le_congr (.eqRefl _) (mul_eq_zero_of_right Prf.hyp0) h.wk))) Prf.hyp0)
 
 /-- A product of four bits is a bit. -/
-theorem bit4 (a b c d : PTm n) : Γ ⊢[PRAAx] sg (sg a * sg b * sg c * sg d) ≐ sg a * sg b * sg c * sg d := by
-  have h1 := sg_le_one (Γ := Γ) a
-  have h2 := sg_le_one (Γ := Γ) b
-  have h3 := sg_le_one (Γ := Γ) c
-  have h4 := sg_le_one (Γ := Γ) d
-  refine sg_of_le_one ?_
-  ipra_le sl h1 + 𝔞 (sg a) * sl h2 + 𝔞 (sg a) * 𝔞 (sg b) * sl h3 + 𝔞 (sg a) * 𝔞 (sg b) * 𝔞 (sg c) * sl h4
+theorem bit4 (a b c d : PTm n) : Γ ⊢[PRAAx] sg (sg a * sg b * sg c * sg d) ≐ sg a * sg b * sg c * sg d :=
+  sg_of_le_one (by ipra_le sl (sg_le_one a) + 𝔞 (sg a) * sl (sg_le_one b) +
+    𝔞 (sg a) * 𝔞 (sg b) * sl (sg_le_one c) + 𝔞 (sg a) * 𝔞 (sg b) * 𝔞 (sg c) * sl (sg_le_one d))
 
 /-! ## The meeting members of scale `ℓ` as bodies over `W = ⟨lo, ⟨hi, ⟨w_ℓ, y_ℓ⟩⟩⟩` -/
 
@@ -112,9 +105,7 @@ theorem projW (lo hi w y : PTm n) :
     (Γ ⊢[PRAAx] fstT (Wt lo hi w y) ≐ lo) ∧ (Γ ⊢[PRAAx] fstT (sndT (Wt lo hi w y)) ≐ hi) ∧
       (Γ ⊢[PRAAx] fstT (sndT (sndT (Wt lo hi w y))) ≐ w) ∧ (Γ ⊢[PRAAx] sndT (sndT (sndT (Wt lo hi w y))) ≐ y) := by
   have s1 : Γ ⊢[PRAAx] sndT (Wt lo hi w y) ≐ pairT hi (pairT w y) := snd_pair _ _
-  have s2 : Γ ⊢[PRAAx] sndT (sndT (Wt lo hi w y)) ≐ pairT w y := s1.sndE
-  exact ⟨fst_pair _ _, s1.fstE, s2.fstE,
-    s2.sndE⟩
+  exact ⟨fst_pair _ _, s1.fstE, s1.sndE.fstE, s1.sndE.sndE⟩
 
 theorem c2_at (i lo hi w y : PTm n) :
     Γ ⊢[PRAAx] inst2 c2 i (Wt lo hi w y) ≐
@@ -134,8 +125,7 @@ theorem A2_at (i lo hi w y : PTm n) : Γ ⊢[PRAAx] inst2 A2 i (Wt lo hi w y) �
 theorem mt_c2 (j W : PTm n) :
     Γ ⊢[PRAAx] inst2 (mtB (loB AK) (hiB AK actK)) j W ≐ fstT (sndT (sndT W)) * inst2 c2 j W := by
   rw [inst2_mtB, inst2_loB, inst2_hiB, inst2_c2]
-  refine (congrMul (.eqRefl _) (add_monus' _ _)).eqTrans ?_
-  ipra_ring
+  exact (congrMul (.eqRefl _) (add_monus' _ _)).eqTrans (by ipra_ring)
 
 theorem c2_bit (j W : PTm n) : Γ ⊢[PRAAx] sg (inst2 c2 j W) ≐ inst2 c2 j W := by
   rw [inst2_c2]; exact bit4 _ _ _ _
@@ -147,26 +137,20 @@ theorem win_core {lo hi wk wl A' t : PTm n} (hhi : Γ ⊢[PRAAx] hi ≐ lo + wk)
     Γ ⊢[PRAAx] (sg (meet lo hi A' (A' + sg t * wl) * sg t) ≐ one) ⟶
       (le lo (A' + wl) ⋏ le (A' + wl) (lo + (wk + wl))) := by
   refine .impI ?_
-  let Θ : List (Fm PTm n) := (sg (meet lo hi A' (A' + sg t * wl) * sg t) ≐ one) :: Γ
-  have hp := pos_of_sg_one (Prf.hyp0 : Θ ⊢[PRAAx] sg (meet lo hi A' (A' + sg t * wl) * sg t) ≐ one)
-  have q1 := peel hp
+  have q1 := peel (pos_of_sg_one (Prf.hyp0 : (sg (meet lo hi A' (A' + sg t * wl) * sg t) ≐ one) :: Γ ⊢[PRAAx] _))
   have q2 := peel (Prf.andE₁ q1)
   have q3 := peel (Prf.andE₁ q2)
-  have hlt : Θ ⊢[PRAAx] lt A' hi := lt_of_monus_pos (pos_of_sg_one (Prf.andE₂ q3))
-  have h3 : Θ ⊢[PRAAx] lt lo (A' + sg t * wl) := lt_of_monus_pos (pos_of_sg_one (Prf.andE₂ q2))
-  have et := natEq (Prf.andE₂ q1)
-  have eh := natEq (hhi.wk : Θ ⊢[PRAAx] hi ≐ lo + wk)
-  exact .andI (by ipra_le sl h3 + 1 with 𝔞 wl * et) (by ipra_le sl hlt + 1 with eh)
+  exact .andI
+    (by ipra_le sl (lt_of_monus_pos (pos_of_sg_one (Prf.andE₂ q2))) + 1 with 𝔞 wl * natEq (Prf.andE₂ q1))
+    (by ipra_le sl (lt_of_monus_pos (pos_of_sg_one (Prf.andE₂ q3))) + 1 with natEq hhi.wk)
 
 theorem win_pt {i lo hi wk wl y : PTm n} (hhi : Γ ⊢[PRAAx] hi ≐ lo + wk) :
     Γ ⊢[PRAAx] (sg (inst2 c2 i (Wt lo hi wl y)) ≐ one) ⟶
       (le lo (inst2 A2 i (Wt lo hi wl y)) ⋏ le (inst2 A2 i (Wt lo hi wl y)) (lo + (wk + wl))) := by
   refine .impI ?_
-  let Θ : List (Fm PTm n) := (sg (inst2 c2 i (Wt lo hi wl y)) ≐ one) :: Γ
-  have hc : Θ ⊢[PRAAx] sg (meet lo hi (inst2 AK i y) (inst2 AK i y + sg (inst2 actK i y) * wl) * sg (inst2 actK i y)) ≐ one :=
-    (congrSg (c2_at i lo hi wl y)).eqSymm.eqTrans Prf.hyp0
-  have h := Prf.impE (win_core (t := inst2 actK i y) (A' := inst2 AK i y) (wl := wl) hhi.wk) hc
-  have ha : Θ ⊢[PRAAx] inst2 A2 i (Wt lo hi wl y) ≐ inst2 AK i y + wl := A2_at _ _ _ _ _
+  have h := Prf.impE (win_core (t := inst2 actK i y) (A' := inst2 AK i y) (wl := wl) hhi.wk)
+    ((congrSg (c2_at i lo hi wl y)).eqSymm.eqTrans Prf.hyp0)
+  have ha := A2_at (Γ := (sg (inst2 c2 i (Wt lo hi wl y)) ≐ one) :: Γ) i lo hi wl y
   exact .andI (le_congr (.eqRefl _) ha.eqSymm (Prf.andE₁ h)) (le_congr ha.eqSymm (.eqRefl _) (Prf.andE₂ h))
 
 /-- Two meeting active members of scale `ℓ` are `s`-separated. -/
@@ -185,31 +169,25 @@ theorem pair_pt {lo hi wk wl M Ql Q'l R G α γ β s i j : PTm n} (hhi : Γ ⊢[
   ipra_enter [hi1, hj1]
   let y := tup M Q'l (fact R * G) α γ β
   let Θ : List (Fm PTm n) := (sg (inst2 c2 j (Wt lo hi wl y)) ≐ one) :: (sg (inst2 c2 i (Wt lo hi wl y)) ≐ one) :: Γ
-  have wi := Prf.impE (win_pt (i := i) (wl := wl) (y := y) hhi.wk.wk) hi1
-  have wj := Prf.impE (win_pt (i := j) (wl := wl) (y := y) hhi.wk.wk) hj1
-  have ti : Θ ⊢[PRAAx] sg (inst2 actK i y) ≐ one :=
-    Prf.andE₂ (peel (pos_of_sg_one ((congrSg (c2_at i lo hi wl y)).eqSymm.eqTrans hi1)))
-  have tj : Θ ⊢[PRAAx] sg (inst2 actK j y) ≐ one :=
-    Prf.andE₂ (peel (pos_of_sg_one ((congrSg (c2_at j lo hi wl y)).eqSymm.eqTrans hj1)))
-  have a1 : Θ ⊢[PRAAx] sg (actE Q'l M α γ β i) ≐ one := (congrSg (act_at i M Q'l (fact R * G) α γ β)).eqSymm.eqTrans ti
-  have a2 : Θ ⊢[PRAAx] sg (actE Q'l M α γ β j) ≐ one := (congrSg (act_at j M Q'l (fact R * G) α γ β)).eqSymm.eqTrans tj
-  have sp := sep_or (w := s) hM.wk.wk hQl.wk.wk hQR.wk.wk hw.wk.wk hij.wk.wk hj.wk.wk a1 a2
   have Ei : Θ ⊢[PRAAx] inst2 A2 i (Wt lo hi wl y) ≐ AE Q'l (fact R * G) M i + wl :=
     (A2_at i lo hi wl y).eqTrans (congrAdd (A_at i M Q'l (fact R * G) α γ β) (.eqRefl _))
   have Ej : Θ ⊢[PRAAx] inst2 A2 j (Wt lo hi wl y) ≐ AE Q'l (fact R * G) M j + wl :=
     (A2_at j lo hi wl y).eqTrans (congrAdd (A_at j M Q'l (fact R * G) α γ β) (.eqRefl _))
-  refine .andI (.andI (Prf.andE₁ wi) (Prf.andE₁ wj)) ?_
-  refine .orE sp ?_ ?_
-  · let Θ' : List (Fm PTm n) := le (AE Q'l (fact R * G) M i + s) (AE Q'l (fact R * G) M j) :: Θ
-    have h : Θ' ⊢[PRAAx] le (AE Q'l (fact R * G) M i + s) (AE Q'l (fact R * G) M j) := Prf.hyp0
-    have ei := natEq (Ei.wk : Θ' ⊢[PRAAx] _)
-    have ej := natEq (Ej.wk : Θ' ⊢[PRAAx] _)
-    exact .orI₁ (by ipra_le sl h with ej - ei)
-  · let Θ' : List (Fm PTm n) := le (AE Q'l (fact R * G) M j + s) (AE Q'l (fact R * G) M i) :: Θ
-    have h : Θ' ⊢[PRAAx] le (AE Q'l (fact R * G) M j + s) (AE Q'l (fact R * G) M i) := Prf.hyp0
-    have ei := natEq (Ei.wk : Θ' ⊢[PRAAx] _)
-    have ej := natEq (Ej.wk : Θ' ⊢[PRAAx] _)
-    exact .orI₂ (by ipra_le sl h with ei - ej)
+  refine .andI (.andI (Prf.andE₁ (Prf.impE (win_pt (i := i) (wl := wl) (y := y) hhi.wk.wk) hi1))
+    (Prf.andE₁ (Prf.impE (win_pt (i := j) (wl := wl) (y := y) hhi.wk.wk) hj1))) ?_
+  refine .orE (sep_or (w := s) hM.wk.wk hQl.wk.wk hQR.wk.wk hw.wk.wk hij.wk.wk hj.wk.wk
+      ((congrSg (act_at i M Q'l (fact R * G) α γ β)).eqSymm.eqTrans
+        (Prf.andE₂ (peel (pos_of_sg_one ((congrSg (c2_at i lo hi wl y)).eqSymm.eqTrans hi1)))))
+      ((congrSg (act_at j M Q'l (fact R * G) α γ β)).eqSymm.eqTrans
+        (Prf.andE₂ (peel (pos_of_sg_one ((congrSg (c2_at j lo hi wl y)).eqSymm.eqTrans hj1)))))) ?_ ?_
+  · exact .orI₁ (by
+      have ei := natEq (Ei.wk : le (AE Q'l (fact R * G) M i + s) (AE Q'l (fact R * G) M j) :: Θ ⊢[PRAAx] _)
+      have ej := natEq (Ej.wk : le (AE Q'l (fact R * G) M i + s) (AE Q'l (fact R * G) M j) :: Θ ⊢[PRAAx] _)
+      ipra_le sl (Prf.hyp0 : le (AE Q'l (fact R * G) M i + s) (AE Q'l (fact R * G) M j) :: Θ ⊢[PRAAx] _) with ej - ei)
+  · exact .orI₂ (by
+      have ei := natEq (Ei.wk : le (AE Q'l (fact R * G) M j + s) (AE Q'l (fact R * G) M i) :: Θ ⊢[PRAAx] _)
+      have ej := natEq (Ej.wk : le (AE Q'l (fact R * G) M j + s) (AE Q'l (fact R * G) M i) :: Θ ⊢[PRAAx] _)
+      ipra_le sl (Prf.hyp0 : le (AE Q'l (fact R * G) M j + s) (AE Q'l (fact R * G) M i) :: Θ ⊢[PRAAx] _) with ei - ej)
 
 /-! ## One interval of scale `k` against scale `ℓ` -/
 
@@ -220,46 +198,34 @@ theorem cnt_meet {lo wk wl M Ql Q'l R G α γ β s : PTm n} (hM : Γ ⊢[PRAAx] 
     (hw : Γ ⊢[PRAAx] le (Ql * Ql * s) (fact R * G)) :
     Γ ⊢[PRAAx] le (ap2 (sumF (mtB (loB AK) (hiB AK actK))) (monus Ql Q'l * M)
         (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β))) (wl * succ (quo (wk + wl) s)) := by
+  let s1 : PTm n → PTm (n + 1) := Syn.shift
+  let s2 (t : PTm n) := Syn.shift (Syn.shift t)
   have e1 : Γ ⊢[PRAAx] ap2 (sumF (mtB (loB AK) (hiB AK actK))) (monus Ql Q'l * M)
       (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β)) ≐
       wl * ap2 (sumF (acB c2)) (monus Ql Q'l * M) (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β)) := by
     refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [show Syn.shift (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β)) = Wt (Syn.shift lo) (Syn.shift (lo + wk))
-      (Syn.shift wl) (Syn.shift (tup M Q'l (fact R * G) α γ β)) by simp only [Wt, shift_pairT]]
-    rw [inst2_acB]
-    obtain ⟨_, _, p3, _⟩ := projW (Γ := lt (var 0) (Syn.shift (monus Ql Q'l * M)) :: Γ.map Fm.shift)
-      (Syn.shift lo) (Syn.shift (lo + wk)) (Syn.shift wl) (Syn.shift (tup M Q'l (fact R * G) α γ β))
+    rw [show Syn.shift (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β)) = Wt (s1 lo) (s1 (lo + wk))
+      (s1 wl) (s1 (tup M Q'l (fact R * G) α γ β)) by simp only [s1, Wt, shift_pairT], inst2_acB]
+    obtain ⟨_, _, p3, _⟩ := projW (Γ := lt (var 0) (s1 (monus Ql Q'l * M)) :: Γ.map Fm.shift)
+      (s1 lo) (s1 (lo + wk)) (s1 wl) (s1 (tup M Q'l (fact R * G) α γ β))
     exact (mt_c2 _ _).eqTrans (congrMul p3 (c2_bit _ _).eqSymm)
-  have hM1 := Common.pos_shift hM
-  have hQl1 := Order.shift_le hQl
-  have hQR1 := Order.shift_le hQR
-  have hw1 : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift Ql * Syn.shift Ql * Syn.shift s)
-      (fact (Syn.shift R) * Syn.shift G) := by
-    simpa [Syn.shift] using Order.shift_le hw
   have e2 := sep_count A2 c2 (N := monus Ql Q'l * M) (a := lo) (s := s) (lam := wk + wl)
     (y := Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β)) hs ?_ ?_
   · exact le_congr e1.eqSymm (.eqRefl _) (by ipra_le 𝔞 wl * sl e2)
-  · -- separation of the meeting members
-    intro Δ i j hsub hij hj
-    have hM2 := Common.pos_shift hM1
-    have hQl2 := Order.shift_le hQl1
-    have hQR2 := Order.shift_le hQR1
-    have hw2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift Ql) * Syn.shift (Syn.shift Ql) *
-        Syn.shift (Syn.shift s)) (fact (Syn.shift (Syn.shift R)) * Syn.shift (Syn.shift G)) := by
-      simpa [Syn.shift] using Order.shift_le hw1
-    rw [show Syn.shift (Syn.shift (monus Ql Q'l * M)) = monus (Syn.shift (Syn.shift Ql)) (Syn.shift (Syn.shift Q'l)) *
-      Syn.shift (Syn.shift M) by simp [Syn.shift]] at hj
+  · intro Δ i j hsub hij hj
+    have hw2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (s2 Ql * s2 Ql * s2 s) (fact (s2 R) * s2 G) := by
+      simpa [s2, Syn.shift] using Order.shift_le (Order.shift_le hw)
+    rw [show Syn.shift (Syn.shift (monus Ql Q'l * M)) = monus (s2 Ql) (s2 Q'l) * s2 M by simp [s2, Syn.shift]] at hj
     rw [show Syn.shift (Syn.shift (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β))) =
-      Wt (Syn.shift (Syn.shift lo)) (Syn.shift (Syn.shift lo) + Syn.shift (Syn.shift wk)) (Syn.shift (Syn.shift wl))
-        (tup (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift Q'l)) (fact (Syn.shift (Syn.shift R)) * Syn.shift (Syn.shift G))
-          (Syn.shift (Syn.shift α)) (Syn.shift (Syn.shift γ)) (Syn.shift (Syn.shift β))) by simp [Syn.shift]]
-    exact pair_pt (.eqRefl _) (hM2.weaken hsub) (hQl2.weaken hsub) (hQR2.weaken hsub) (hw2.weaken hsub) hij hj
-  · -- the window
-    intro Δ i hsub hi
+      Wt (s2 lo) (s2 lo + s2 wk) (s2 wl) (tup (s2 M) (s2 Q'l) (fact (s2 R) * s2 G) (s2 α) (s2 γ) (s2 β)) by
+        simp [s2, Syn.shift]]
+    exact pair_pt (.eqRefl _) ((Common.pos_shift (Common.pos_shift hM)).weaken hsub)
+      ((Order.shift_le (Order.shift_le hQl)).weaken hsub) ((Order.shift_le (Order.shift_le hQR)).weaken hsub)
+      (hw2.weaken hsub) hij hj
+  · intro Δ i hsub hi
     rw [show Syn.shift (Wt lo (lo + wk) wl (tup M Q'l (fact R * G) α γ β)) =
-      Wt (Syn.shift lo) (Syn.shift lo + Syn.shift wk) (Syn.shift wl) (Syn.shift (tup M Q'l (fact R * G) α γ β)) by
-        simp [Syn.shift],
-      show Syn.shift (wk + wl) = Syn.shift wk + Syn.shift wl by simp [Syn.shift]]
+      Wt (s1 lo) (s1 lo + s1 wk) (s1 wl) (s1 (tup M Q'l (fact R * G) α γ β)) by simp [s1, Syn.shift],
+      show Syn.shift (wk + wl) = s1 wk + s1 wl by simp [s1, Syn.shift]]
     exact win_pt (.eqRefl _)
 
 /-- An empty interval meets nothing. -/
@@ -269,8 +235,9 @@ theorem empty_zero (A wl y K2 : PTm n) :
   rw [show Syn.shift (Wt A A wl y) = Wt (Syn.shift A) (Syn.shift A) (Syn.shift wl) (Syn.shift y) by
     simp only [Wt, shift_pairT]]
   refine (mt_c2 _ _).eqTrans ((congrMul (.eqRefl _) (c2_at _ _ _ _ _)).eqTrans ?_)
-  have z := (congrSg (monus_self (Γ := lt (var 0) (Syn.shift K2) :: Γ.map Fm.shift) (Syn.shift A))).eqTrans sg_zero
-  exact (congrMul (.eqRefl _) ((congrMul (congrMul (congrMul z (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans
+  exact (congrMul (.eqRefl _) ((congrMul (congrMul (congrMul
+    ((congrSg (monus_self (Γ := lt (var 0) (Syn.shift K2) :: Γ.map Fm.shift) (Syn.shift A))).eqTrans sg_zero)
+    (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans
     ((congrMul (congrMul (zero_mul _) (.eqRefl _)) (.eqRefl _)).eqTrans
       (mul_eq_zero_of_left (zero_mul _))))).eqTrans (mul_zero _)
 
@@ -293,51 +260,24 @@ theorem loc_pt {j K2 wk yk wl M Ql Q'l R G α γ β s : PTm n} (hM : Γ ⊢[PRAA
         (pairT K2 (pairT (pairT wk yk) (pairT wl (tup M Q'l (fact R * G) α γ β)))))
       (inst2 hB j (pairT (wl * succ (quo (wk + wl) s)) yk)) := by
   rw [inst2_locB, inst2_hB, inst2_loB, inst2_hiB]
-  let yl := tup M Q'l (fact R * G) α γ β
-  let Z := pairT K2 (pairT (pairT wk yk) (pairT wl yl))
+  let yl := tup M Q'l (fact R * G) α γ β; let Z := pairT K2 (pairT (pairT wk yk) (pairT wl yl))
   have sZ : Γ ⊢[PRAAx] sndT Z ≐ pairT (pairT wk yk) (pairT wl yl) := snd_pair _ _
-  have hK : Γ ⊢[PRAAx] fstT Z ≐ monus Ql Q'l * M := (fst_pair _ _).eqTrans hK2
-  have hx1 : Γ ⊢[PRAAx] fstT (sndT Z) ≐ pairT wk yk := sZ.fstE
-  have hx2 : Γ ⊢[PRAAx] sndT (sndT Z) ≐ pairT wl yl := sZ.sndE
-  have hy : Γ ⊢[PRAAx] sndT (fstT (sndT Z)) ≐ yk := hx1.sndE
-  have hwk : Γ ⊢[PRAAx] fstT (fstT (sndT Z)) ≐ wk := hx1.fstE
-  have eAj := congrInst2 AK (.eqRefl j) hy
-  have eSj := congrSg (congrInst2 actK (.eqRefl j) hy)
-  have eL : Γ ⊢[PRAAx] ap2 (sumF (mtB (loB AK) (hiB AK actK))) (fstT Z)
-      (pairT (inst2 AK j (sndT (fstT (sndT Z))))
-        (pairT (inst2 AK j (sndT (fstT (sndT Z))) + sg (inst2 actK j (sndT (fstT (sndT Z)))) * fstT (fstT (sndT Z)))
-          (sndT (sndT Z)))) ≐
-      ap2 (sumF (mtB (loB AK) (hiB AK actK))) (monus Ql Q'l * M)
-        (Wt (inst2 AK j yk) (inst2 AK j yk + sg (inst2 actK j yk) * wk) wl yl) :=
-    congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) hK
-      (congrPairT eAj (congrPairT (congrAdd eAj (congrMul eSj hwk)) hx2))
-  have eR : Γ ⊢[PRAAx] fstT (pairT (wl * succ (quo (wk + wl) s)) yk) *
-      sg (inst2 actK j (sndT (pairT (wl * succ (quo (wk + wl) s)) yk))) ≐
-      wl * succ (quo (wk + wl) s) * sg (inst2 actK j yk) :=
-    congrMul (fst_pair _ _) (congrSg (congrInst2 actK (.eqRefl _) (snd_pair _ _)))
-  refine le_congr eL.eqSymm eR.eqSymm ?_
+  have eAj := congrInst2 AK (.eqRefl j) sZ.fstE.sndE
+  refine le_congr
+    (congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) ((fst_pair _ _).eqTrans hK2)
+      (congrPairT eAj (congrPairT (congrAdd eAj (congrMul (congrSg (congrInst2 actK (.eqRefl j) sZ.fstE.sndE))
+        sZ.fstE.fstE)) sZ.sndE))).eqSymm
+    (congrMul (fst_pair _ _) (congrSg (congrInst2 actK (.eqRefl _) (snd_pair _ _)))).eqSymm ?_
   refine .orE (sg_bit (Γ := Γ) (inst2 actK j yk)) ?_ ?_
-  · -- an inactive member: its interval is empty
-    let Θ : List (Fm PTm n) := (sg (inst2 actK j yk) ≐ zero) :: Γ
-    have h0 : Θ ⊢[PRAAx] sg (inst2 actK j yk) ≐ zero := Prf.hyp0
-    have eh : Θ ⊢[PRAAx] inst2 AK j yk + sg (inst2 actK j yk) * wk ≐ inst2 AK j yk :=
-      (congrAdd (.eqRefl _) (mul_eq_zero_of_left h0)).eqTrans (add_zero _)
-    have z : Θ ⊢[PRAAx] ap2 (sumF (mtB (loB AK) (hiB AK actK))) (monus Ql Q'l * M)
-        (Wt (inst2 AK j yk) (inst2 AK j yk + sg (inst2 actK j yk) * wk) wl yl) ≐ zero :=
-      (congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) (.eqRefl _)
-        (congrPairT (.eqRefl _) (congrPairT eh (.eqRefl _)))).eqTrans (empty_zero _ _ _ _)
-    exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
-  · -- an active member
-    let Θ : List (Fm PTm n) := (sg (inst2 actK j yk) ≐ one) :: Γ
-    have h1 : Θ ⊢[PRAAx] sg (inst2 actK j yk) ≐ one := Prf.hyp0
-    have eh : Θ ⊢[PRAAx] inst2 AK j yk + sg (inst2 actK j yk) * wk ≐ inst2 AK j yk + wk :=
-      congrAdd (.eqRefl _) ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _))
-    have c := cnt_meet (Γ := Θ) (lo := inst2 AK j yk) (wk := wk) (wl := wl) (α := α) (γ := γ) (β := β)
-      hM.wk hQl.wk hQR.wk hs.wk hw.wk
-    have eC : Θ ⊢[PRAAx] wl * succ (quo (wk + wl) s) * sg (inst2 actK j yk) ≐ wl * succ (quo (wk + wl) s) :=
-      (congrMul (.eqRefl _) h1).eqTrans ((mul_comm _ _).eqTrans (one_mul _))
-    exact le_congr (congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) (.eqRefl _)
-      (congrPairT (.eqRefl _) (congrPairT eh (.eqRefl _)))).eqSymm eC.eqSymm c
+  · exact le_congr ((congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) (.eqRefl _)
+      (congrPairT (.eqRefl _) (congrPairT ((congrAdd (.eqRefl _) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (add_zero _))
+        (.eqRefl _)))).eqTrans (empty_zero _ _ _ _)).eqSymm (.eqRefl _) (zero_le _)
+  · exact le_congr (congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) (.eqRefl _)
+      (congrPairT (.eqRefl _) (congrPairT (congrAdd (.eqRefl _) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)))
+        (.eqRefl _)))).eqSymm
+      ((congrMul (.eqRefl _) Prf.hyp0).eqTrans ((mul_comm _ _).eqTrans (one_mul _))).eqSymm
+      (cnt_meet (lo := inst2 AK j yk) (wk := wk) (wl := wl) (α := α) (γ := γ) (β := β)
+        hM.wk hQl.wk hQR.wk hs.wk hw.wk)
 
 /-- (K9), the exact form: on the common grid `T = R! G`, `|E_k ∩ E_ℓ|` is at most
 `w_ℓ (⌊(w_k + w_ℓ)/s⌋ + 1)` times the number of active members of scale `k`. -/
@@ -352,29 +292,20 @@ theorem overlap_bound {M Qk Q'k Ql Q'l R G wk wl α γ β s T' : PTm n} (hM : Γ
   have eR : Γ ⊢[PRAAx] ap2 (sumF hB) (monus Qk Q'k * M) (pairT (wl * succ (quo (wk + wl) s)) (tup M Q'k (fact R * G) α γ β)) ≐
       wl * succ (quo (wk + wl) s) * ap2 (sumF (acB actK)) (monus Qk Q'k * M) (tup M Q'k (fact R * G) α γ β) := by
     refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [inst2_hB, inst2_acB]
+    simp only [shift_pairT]; rw [inst2_hB, inst2_acB]
     exact congrMul (fst_pair _ _) (congrSg (congrInst2 actK (.eqRefl _) (snd_pair _ _)))
   refine le_trans ?_ (le_congr (.eqRefl _) eR (le_refl _))
-  have hM1 := Common.pos_shift hM
-  have hQl1 := Order.shift_le hQl
-  have hQR1 := Order.shift_le hQR
-  have hs1 := Common.pos_shift hs
-  have hw1 : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift Ql * Syn.shift Ql * Syn.shift s)
-      (fact (Syn.shift R) * Syn.shift G) := by
-    simpa [Syn.shift] using Order.shift_le hw
+  let s1 : PTm n → PTm (n + 1) := Syn.shift
+  have hw1 : Γ.map Fm.shift ⊢[PRAAx] le (s1 Ql * s1 Ql * s1 s) (fact (s1 R) * s1 G) := by
+    simpa [s1, Syn.shift] using Order.shift_le hw
   refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-  let Θ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (monus Qk Q'k * M)) :: Γ.map Fm.shift
   rw [show Syn.shift (pairT (monus Ql Q'l * M) (pairT (pairT wk (tup M Q'k (fact R * G) α γ β))
       (pairT wl (tup M Q'l (fact R * G) α γ β)))) =
-      pairT (monus (Syn.shift Ql) (Syn.shift Q'l) * Syn.shift M)
-        (pairT (pairT (Syn.shift wk) (Syn.shift (tup M Q'k (fact R * G) α γ β)))
-          (pairT (Syn.shift wl) (tup (Syn.shift M) (Syn.shift Q'l) (fact (Syn.shift R) * Syn.shift G)
-            (Syn.shift α) (Syn.shift γ) (Syn.shift β)))) by simp [Syn.shift],
+      pairT (monus (s1 Ql) (s1 Q'l) * s1 M)
+        (pairT (pairT (s1 wk) (s1 (tup M Q'k (fact R * G) α γ β)))
+          (pairT (s1 wl) (tup (s1 M) (s1 Q'l) (fact (s1 R) * s1 G) (s1 α) (s1 γ) (s1 β)))) by simp [s1, Syn.shift],
     show Syn.shift (pairT (wl * succ (quo (wk + wl) s)) (tup M Q'k (fact R * G) α γ β)) =
-      pairT (Syn.shift wl * succ (quo (Syn.shift wk + Syn.shift wl) (Syn.shift s)))
-        (Syn.shift (tup M Q'k (fact R * G) α γ β)) by simp [Syn.shift]]
-  exact loc_pt (hM1.wk : Θ ⊢[PRAAx] _) (hQl1.wk : Θ ⊢[PRAAx] _) (hQR1.wk : Θ ⊢[PRAAx] _) (hs1.wk : Θ ⊢[PRAAx] _)
-    (hw1.wk : Θ ⊢[PRAAx] _) (.eqRefl _)
+      pairT (s1 wl * succ (quo (s1 wk + s1 wl) (s1 s))) (s1 (tup M Q'k (fact R * G) α γ β)) by simp [s1, Syn.shift]]
+  exact loc_pt (Common.pos_shift hM).wk (Order.shift_le hQl).wk (Order.shift_le hQR).wk (Common.pos_shift hs).wk hw1.wk (.eqRefl _)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.KhinchinOverlap
