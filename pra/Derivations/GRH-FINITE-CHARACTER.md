@@ -287,10 +287,23 @@ needs no division. When $s=0$, the list is necessarily empty.
 
 [**`SpreadSingular.level_of_badList`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularLevel.lean)
 combines this with the product bound and the first inequality.
-The remaining tasks include enumerating the actual split groups and
-admissible tuples, covering the ambient space with the group and
-a witnessed singular list, supplying the recurrences and relative
-frames, proving separation and the global product bound, and
-deriving the trace and averaging identities.
+
+[**`SpreadSingular.level_of_filter`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularFilter.lean)
+also discharges the covering inequality when the two lists are
+computed by a test and its complement. The ambient words below
+$p^{sn^2}$ each contain $s$ matrix digits in base $p^{n^2}$. The
+[entry comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularWords.lean)
+shows that the matrices determine their word. Selecting the words
+where the test is nonzero thus gives a list of distinct tuples.
+If each selected tuple supplies a normalized kernel vector at one
+place and $2s ≤ p-1$, at least half the words have test value zero.
+
+The test still has to identify exactly the complement of the split
+group. In particular, proving that rejection supplies a kernel
+vector would leave open whether every singular tuple is rejected.
+We also need the admissible lists, recurrences and relative frames,
+separation in each fibre, the global product bound, and the trace
+and averaging identities.
+
 This argument concerns the character term in the level tests.
 The Gram, residual and moment estimates have separate hypotheses.
