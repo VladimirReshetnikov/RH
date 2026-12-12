@@ -5581,11 +5581,11 @@ smoothed prime remainders, with opposite signs collected in
 A direct proof of the scalar inequalities would settle this milestone.
 
 The current determinant route is
-[`OrdinaryInvolutionBounded.rh_of_paths`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPathEndpoint.lean).
+[`OrdinaryInvolutionBounded.rh_of_mass`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMassEndpoint.lean).
 **Both witnesses remain open.** For each cutoff a
-`PathEnergyWitness` supplies a program, a signed rate for a
+`MassWitness` supplies a program, a signed rate for a
 single restricted column and an iPRA derivation of
-`ArchProgram.pathTests` under the
+`ArchProgram.massTests` under the
 [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSupplyGuard.lean).
 The guard provides both sources and room for the prime choice.
 The four tasks below concern the same data at a given cutoff.
@@ -5601,21 +5601,24 @@ is computed.
    after projection and the second moment. The
    [generated projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameLevel.lean)
    reduces the regular representation part to a trace rule, a phase
-   table and a rank bound. The [label criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLevel.lean)
-   uses the computed allowed polynomial count. It needs the
-   primitive count, the dimension occupied by the retained types,
-   the level sizes and the actual projection generators.
+   table and a rank bound. The [root criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRootLevel.lean)
+   uses the [exact orbit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelOrbitCount.lean).
+   Construct the polynomial evaluation and word programs, prove the
+   vanishing and separation checks, and supply the retained dimension
+   bound, level sizes and actual projection generators.
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
    traces. Construct the rational filling matrix and bound the
    original and conjugate rows, including the two multipliers, at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The [quadratic coefficient calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
-   reads one stored table. For each selected column and each
-   embedding the [path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedPathReadings.lean)
-   asks for the weighted response energy on every support path.
-   We still need the actual source tables, embedding estimates,
-   path energies and auxiliary column bounds.
+   reads one stored table. The [translated coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
+   use integral input rows that still need to be constructed.
+   For each selected column and embedding, the
+   [mass criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedMassReadings.lean) uses
+   the sum of the absolute coefficient sizes and a uniform response
+   energy bound. Supply the source tables, embedding estimates,
+   coefficient bounds, individual responses and auxiliary columns.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
    for multiplication by the corrected element. Verify the
@@ -5635,6 +5638,7 @@ is computed.
 
 Given both witnesses the checked endpoint yields
 `Prf PRAAx [] RiemannIPRA.RH`. The direct scalar route above,
+the [path criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPathEndpoint.lean),
 the [restricted column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionRestrictedColumnEndpoint.lean) and
 the [chain criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionChainEndpoint.lean)
 remain alternatives.
