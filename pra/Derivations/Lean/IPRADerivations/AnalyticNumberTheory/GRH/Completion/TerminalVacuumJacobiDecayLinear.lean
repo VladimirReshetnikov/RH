@@ -17,19 +17,23 @@ open GaussianEulerDecayMesh (observation observation_numerator_congr observation
 open GaussianEulerIntegrandName (decayPoint)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
-open GaussianRationalRoundedPower (distance_mul_left_one)
+open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qone)
 open MetricTactics (bounded_difference_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem increasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le h b) :
+/-- In the linearization error, the quadratic term keeps the radius
+of the actual earlier sample. The finite product error is paid separately. -/
+theorem increasing_step_weighted (p a h b R S : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le h b)
+    (hS : Γ ⊢[PRAAx] le one S) (weight : Γ ⊢[PRAAx] bounded (observation a b p) R S) :
     Γ ⊢[PRAAx] distanceBounded (observation (a+h) b p)
       (qmul (observation a b p) (qadd qone (decayPoint h b)))
-      (two*(h*h)*unit p+num 14*(b*b)) ((b*b)*unit p) := by
+      (R*(h*h*unit p+two*(b*b))+S*(num 10*(b*b))) (S*((b*b)*unit p)) := by
   let D := b*b
   let U := unit p
   have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hb hb
@@ -40,10 +44,19 @@ theorem increasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small :
   have folded := distance_congr sum (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (product_observation p a b h b hb hb)
   have extra := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm U D) (distance_radius_scale hU hD folded)
-  have lin := distance_mul_left_one hDU (observation_bound p a b hb)
+  have product := distance_congr (.eqRefl _) (.eqRefl _) (mul_comm _ _) (mul_comm _ _)
+    (distance_radius_scale hDU hS extra)
+  have lin := distance_mul_left hS hDU weight
     (original_decay_linear_remainder h b p hb small)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold D; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hDU extra lin)
+    (distance_triangle_same _ _ _ _ _ _ (Common.one_le_mul _ _ hS hDU) product lin)
+
+theorem increasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le h b) :
+    Γ ⊢[PRAAx] distanceBounded (observation (a+h) b p)
+      (qmul (observation a b p) (qadd qone (decayPoint h b)))
+      (two*(h*h)*unit p+num 14*(b*b)) ((b*b)*unit p) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (one_mul _)
+    (increasing_step_weighted p a h b two one hb small (le_refl one) (observation_bound p a b hb))
 
 /-- Reversing a small radial increment changes the sign of the
 linear term and preserves a uniform quadratic remainder. -/
@@ -68,7 +81,7 @@ theorem decreasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small :
   have oneBound := GaussianRationalReciprocal.qone_bounded (Γ := Γ)
   have gBound := bounded_difference_same (le_refl one) oneBound sUnit
   have drift := distance_congr (qmul_commutative G Y) (qmul_commutative G L) (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one hDU gBound (increasing_step p a h b hb small))
+    (GaussianRationalRoundedPower.distance_mul_left_one hDU gBound (increasing_step p a h b hb small))
   have square := bounded_product _ _ _ _ _ _ hb hb sBound sBound
   have moment := bounded_product_one_left hD (observation_bound p a b hb) square
   have localBound : Γ ⊢[PRAAx] distanceBounded X W (two*(h*h)) D :=
@@ -77,6 +90,7 @@ theorem decreasing_step (p a h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (small :
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hDU raised (distance_symmetric _ _ _ _ hDU drift))
 
+#print axioms increasing_step_weighted
 #print axioms increasing_step
 #print axioms decreasing_step
 
