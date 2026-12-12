@@ -4035,6 +4035,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSignedProduce
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalOrbitComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHarmonicRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHarmonicProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceLog
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelPole
