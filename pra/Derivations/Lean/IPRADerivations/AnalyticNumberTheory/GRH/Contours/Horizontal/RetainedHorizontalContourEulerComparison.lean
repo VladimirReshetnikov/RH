@@ -34,16 +34,13 @@ private theorem weighted_difference (K f g : ℝ → ℂ) (a b B E : ℝ)
     (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b))
     (hcap : ∀ x ∈ Icc a b, ‖K x‖ ≤ B) (herr : ∀ x ∈ Icc a b, ‖f x-g x‖ ≤ E) :
     ‖(∫ x in a..b, K x*f x)-(∫ x in a..b, K x*g x)‖ ≤ (b-a)*B*E := by
-  have hi : IntervalIntegrable (fun x => K x*f x) volume a b :=
-    (hK.mul hf).intervalIntegrable_of_Icc hab
-  have hj : IntervalIntegrable (fun x => K x*g x) volume a b :=
-    (hK.mul hg).intervalIntegrable_of_Icc hab
-  rw [← intervalIntegral.integral_sub hi hj]
-  have bound (x : ℝ) (hx : x ∈ Ι a b) : ‖K x*f x-K x*g x‖ ≤ B*E := by
+  rw [← intervalIntegral.integral_sub
+    ((hK.mul hf).intervalIntegrable_of_Icc hab : IntervalIntegrable (fun x => K x*f x) volume a b)
+    ((hK.mul hg).intervalIntegrable_of_Icc hab : IntervalIntegrable (fun x => K x*g x) volume a b)]
+  exact (intervalIntegral.norm_integral_le_of_norm_le_const fun x hx => by
     rw [uIoc_of_le hab] at hx
     rw [← mul_sub,norm_mul]
-    exact mul_le_mul (hcap x ⟨hx.1.le,hx.2⟩) (herr x ⟨hx.1.le,hx.2⟩) (norm_nonneg _) hB
-  exact (intervalIntegral.norm_integral_le_of_norm_le_const bound).trans_eq
+    exact mul_le_mul (hcap x ⟨hx.1.le,hx.2⟩) (herr x ⟨hx.1.le,hx.2⟩) (norm_nonneg _) hB).trans_eq
     (by rw [abs_of_nonneg (sub_nonneg.2 hab)]; ring)
 
 /-- On the horizontal line the clearance in the imaginary coordinate supplies
@@ -88,28 +85,16 @@ theorem horizontal_comparison_of_margins {q : ℕ} [NeZero q] {ι : Type*}
     exact sub_ne_zero.1 (norm_pos_iff.1 hlo)
   have hz : Continuous z :=
     Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
-  have hg : Continuous g := by
-    exact continuous_finsetSum s fun i hi =>
-      (hz.sub continuous_const).inv₀ (fun x => sub_ne_zero.2 (hno x i hi))
-  have hf : ContinuousOn f (Icc c 2) := by
-    have hmap : MapsTo z (Icc c 2) {w | χ.LFunction w ≠ 0} :=
-      fun x hx => norm_pos_iff.1 (hμ.trans_le (hF x hx))
-    have hNeg := (DirichletCharacter.continuousOn_neg_logDeriv_LFunction_of_nontriv hχ).comp
-      hz.continuousOn hmap
-    apply hNeg.neg.congr
-    intro x _
-    change f x = -((-deriv χ.LFunction (z x))/χ.LFunction (z x))
-    rw [neg_div,neg_neg]
-    rfl
-  have hY : 0 < ((y+h : ℕ) : ℝ) := by exact_mod_cast Nat.add_pos_left hy h
-  have hy' : (0 : ℝ) < y := by exact_mod_cast hy
-  have hh' : (0 : ℝ) < h := by exact_mod_cast hh
-  have hK : ContinuousOn K (Icc c 2) := by
-    apply (QuarticTaylorContourResidues.smoothingKernel_right _ _ _ hy' hY hh').continuousOn.comp hz.continuousOn
-    intro x hx
-    change 0 < x
-    linarith [hc₀.trans hx.1]
-  have hcap (x : ℝ) (hx : x ∈ Icc c 2) : ‖K x‖ ≤ kernelCap y h t := kernel_cap y h hy t x ht₀ hx.2
+  have hg : Continuous g :=
+    continuous_finsetSum s fun i hi => (hz.sub continuous_const).inv₀ fun x => sub_ne_zero.2 (hno x i hi)
+  have hf : ContinuousOn f (Icc c 2) :=
+    ((DirichletCharacter.continuousOn_neg_logDeriv_LFunction_of_nontriv hχ).comp hz.continuousOn
+      fun x hx => norm_pos_iff.1 (hμ.trans_le (hF x hx))).neg.congr fun x _ => by
+      simp [f,horizontalLogDerivative,neg_div,z]
+  have hK : ContinuousOn K (Icc c 2) :=
+    (QuarticTaylorContourResidues.smoothingKernel_right _ _ _ (by exact_mod_cast hy)
+      (by exact_mod_cast Nat.add_pos_left hy h) (by exact_mod_cast hh)).continuousOn.comp
+      hz.continuousOn fun x hx => by change 0 < x; linarith [hc₀.trans hx.1]
   have herr (x : ℝ) (hx : x ∈ Icc c 2) :
       ‖g x-f x‖ ≤ 512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2 := by
     have hpole := split_logDeriv s α lead (z x) hlead (hno x)
@@ -118,14 +103,13 @@ theorem horizontal_comparison_of_margins {q : ℕ} [NeZero q] {ι : Type*}
     rw [← hpole]
     have hx₀ : 1/32 ≤ (z x).re := hc₀.trans hx.1
     have hx₄ : (z x).re ≤ 4 := hx.2.trans (by norm_num)
-    have hval := happrox (z x) (mem_inner_disk_of_rectangle J hx₀ hx₄ htJ)
-    have hder := derivative_error_of_entire_disk_approximation J (differentiable_LFunction hχ)
-      P happrox hx₀ hx₄ htJ
-    have hB := norm_nonprincipal_derivative_le χ hχ J hx₀ hx₄ htJ
-    exact (norm_quotient_difference_le _ _ _ _ hμ (hP x hx) (hF x hx) hval hder hB).trans_eq (by ring)
+    exact (norm_quotient_difference_le _ _ _ _ hμ (hP x hx) (hF x hx)
+      (happrox (z x) (mem_inner_disk_of_rectangle J hx₀ hx₄ htJ))
+      (derivative_error_of_entire_disk_approximation J (differentiable_LFunction hχ) P happrox hx₀ hx₄ htJ)
+      (norm_nonprincipal_derivative_le χ hχ J hx₀ hx₄ htJ)).trans_eq (by ring)
   exact weighted_difference K g f c 2 (kernelCap y h t)
     (512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2) hc₂ (by unfold kernelCap; positivity)
-    hK hg.continuousOn hf hcap herr
+    hK hg.continuousOn hf (fun x hx => kernel_cap y h hy t x ht₀ hx.2) herr
 
 /-- The analytic margin follows from the returned polynomial's actual
 clearance if the disk error is smaller than the product lower bound.
@@ -143,24 +127,19 @@ theorem horizontal_comparison_of_clearance_payment {q : ℕ} [NeZero q] {ι : Ty
     ‖horizontalIntegral y h c t (horizontalPoles s α t)-
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2) := by
-  let β := ‖lead‖*η^s.card
-  let μ := β-ε
-  have hμ : 0 < μ := sub_pos.2 hpay
-  have hβ : μ/2 ≤ β := by dsimp only [μ] at *; linarith
-  have hP (x : ℝ) (_ : x ∈ Icc c 2) : μ/2 ≤ ‖(splitPolynomial s α lead).eval ⟨x,t⟩‖ :=
-    hβ.trans (split_lower_of_clearance s α lead t η x hη.le hsep)
-  have hF (x : ℝ) (hx : x ∈ Icc c 2) : μ ≤ ‖χ.LFunction ⟨x,t⟩‖ := by
-    let z : ℂ := ⟨x,t⟩
-    have hval := happrox z (mem_inner_disk_of_rectangle J (hc₀.trans hx.1)
-      (hx.2.trans (by norm_num)) htJ)
-    have hnor := norm_sub_norm_le ((splitPolynomial s α lead).eval z) (χ.LFunction z)
-    have hpol := split_lower_of_clearance s α lead t η x hη.le hsep
-    change μ ≤ ‖χ.LFunction z‖
-    dsimp only [μ,β]
-    linarith only [hpol,hnor,hval]
-  exact horizontal_comparison_of_margins χ hχ J y h s α lead hy hh c t η μ ε
-    hc₀ hc₂ ht₀ htJ hη hsep hμ hP hF happrox
-
+  intro μ
+  refine horizontal_comparison_of_margins χ hχ J y h s α lead hy hh c t η μ ε
+    hc₀ hc₂ ht₀ htJ hη hsep (sub_pos.2 hpay)
+    (fun x _ => (show μ/2 ≤ ‖lead‖*η^s.card by dsimp only [μ]; linarith).trans
+      (split_lower_of_clearance s α lead t η x hη.le hsep))
+    (fun x hx => ?_) happrox
+  let z : ℂ := ⟨x,t⟩
+  have hval := happrox z (mem_inner_disk_of_rectangle J (hc₀.trans hx.1) (hx.2.trans (by norm_num)) htJ)
+  have hnor := norm_sub_norm_le ((splitPolynomial s α lead).eval z) (χ.LFunction z)
+  have hpol := split_lower_of_clearance s α lead t η x hη.le hsep
+  change μ ≤ ‖χ.LFunction z‖
+  dsimp only [μ]
+  linarith only [hpol,hnor,hval]
 
 /-- A separate analytic margin pays both denominators if the disk
 approximation error is at most half the margin. -/
@@ -177,15 +156,13 @@ theorem horizontal_comparison_of_analytic_margin {q : ℕ} [NeZero q] {ι : Type
     ‖horizontalIntegral y h c t (horizontalPoles s α t)-
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2) := by
-  have hP (x : ℝ) (hx : x ∈ Icc c 2) : μ/2 ≤ ‖(splitPolynomial s α lead).eval ⟨x,t⟩‖ := by
-    let z : ℂ := ⟨x,t⟩
-    have hval := happrox z (mem_inner_disk_of_rectangle J (hc₀.trans hx.1)
-      (hx.2.trans (by norm_num)) htJ)
-    have hnor := norm_sub_norm_le (χ.LFunction z) ((splitPolynomial s α lead).eval z)
-    rw [norm_sub_rev (χ.LFunction z) _] at hnor
-    exact (show μ/2 ≤ ‖(splitPolynomial s α lead).eval z‖ by linarith only [hF x hx,hnor,hval,hsmall])
-  exact horizontal_comparison_of_margins χ hχ J y h s α lead hy hh c t η μ ε
-    hc₀ hc₂ ht₀ htJ hη hsep hμ hP hF happrox
+  refine horizontal_comparison_of_margins χ hχ J y h s α lead hy hh c t η μ ε
+    hc₀ hc₂ ht₀ htJ hη hsep hμ (fun x hx => ?_) hF happrox
+  let z : ℂ := ⟨x,t⟩
+  have hnor := norm_sub_norm_le (χ.LFunction z) ((splitPolynomial s α lead).eval z)
+  rw [norm_sub_rev (χ.LFunction z) _] at hnor
+  linarith only [hF x hx,hnor,happrox z (mem_inner_disk_of_rectangle J (hc₀.trans hx.1)
+    (hx.2.trans (by norm_num)) htJ),hsmall]
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
@@ -212,9 +189,7 @@ private theorem retained_split_disk_error (q ordinal J k : PTm n) (e : Fin n →
     let lead := readGaussian (leading (sndT T) q (fstT T) J k) e
     ∀ z, ‖z-(anchor (termValue J e) : ℂ)‖ ≤ innerRadius (termValue J e) →
       ‖(splitPolynomial s α lead).eval z-χ.LFunction z‖ ≤ (1/2 : ℝ)^(termValue k e) := by
-  let T := entry (block q) ordinal
-  dsimp only
-  intro z hz
+  intro T R s α lead z hz
   rw [← reportPolynomial_translated (sndT T) q (fstT T) J k e]
   exact reportPolynomial_error (sndT T) q (fstT T) J k e χ hχ hrows.1 hrows.2 hk hz
 
@@ -241,12 +216,10 @@ theorem retained_horizontal_comparison_of_margin (q ordinal J k : PTm n) (e : Fi
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap (termValue q e) (termValue J e) : ℝ)*ε/μ^2) := by
   intro T R s α
-  let lead := readGaussian (leading (sndT T) q (fstT T) J k) e
-  have clear (i : ℕ) (hi : i ∈ s) : η ≤ |t-(α i).im| := by
-    simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi)
-  exact horizontal_comparison_of_analytic_margin χ hχ (termValue J e) y h s α lead
-    hy hh c t η μ _ hc₀ hc₂ ht₀ htJ hη clear hμ hsmall hF
-      (retained_split_disk_error q ordinal J k e χ hχ hrows hk)
+  exact horizontal_comparison_of_analytic_margin χ hχ (termValue J e) y h s α
+    (readGaussian (leading (sndT T) q (fstT T) J k) e) hy hh c t η μ _ hc₀ hc₂ ht₀ htJ hη
+    (fun i hi => by simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi))
+    hμ hsmall hF (retained_split_disk_error q ordinal J k e χ hχ hrows hk)
 
 /-- Clearance of the actual returned root list supplies an analytic
 margin after payment by the exact scheduled Taylor disk precision. -/
@@ -275,12 +248,11 @@ theorem retained_horizontal_comparison_of_clearance_payment (q ordinal J k : PTm
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap (termValue q e) (termValue J e) : ℝ)*ε/μ^2) := by
   intro T R s α lead ε
-  have clear (i : ℕ) (hi : i ∈ s) : η ≤ |t-(α i).im| := by
-    simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi)
-  have pay : ε < ‖lead‖*η^s.card := by simpa only [s,Finset.card_range] using hpay
-  have comparison := horizontal_comparison_of_clearance_payment χ hχ (termValue J e) y h s α lead
-    hy hh c t η ε hc₀ hc₂ ht₀ htJ hη clear (by positivity) pay
+  simpa only [s,Finset.card_range] using
+    horizontal_comparison_of_clearance_payment χ hχ (termValue J e) y h s α lead
+      hy hh c t η ε hc₀ hc₂ ht₀ htJ hη
+      (fun i hi => by simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi))
+      (by positivity) (by simpa only [s,Finset.card_range] using hpay)
       (retained_split_disk_error q ordinal J k e χ hχ hrows hk)
-  simpa only [s,Finset.card_range] using comparison
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourEulerComparison

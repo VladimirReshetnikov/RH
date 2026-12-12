@@ -87,12 +87,12 @@ private theorem raw_in_at (s i : PTm n) (xs : Fin 10 → PTm n) :
 
 theorem raw_body_at (s i q m ordinal a b tpos tneg den R stride : PTm n) :
     Γ ⊢[PRAAx] inst2 rawBody i (pairT s (data q m ordinal a b tpos tneg den R stride)) ≐
-      rawAt s i q m ordinal a b tpos tneg den R stride := by
+      rawAt s i q m ordinal a b tpos tneg den R stride :=
   let x := data q m ordinal a b tpos tneg den R stride
-  have run : Γ ⊢[PRAAx] inst2 rawBody i (pairT s x) ≐ rawIn s i x := by
-    ipra_congr (rawIn (var 0) (var 1) (var 2) : PTm 3)
-      with [fst_pair s x,.eqRefl i,snd_pair s x] using [rawBody,inst2]
-  exact run.eqTrans (raw_in_at s i ![q,m,ordinal,a,b,tpos,tneg,den,R,stride])
+  (by ipra_congr (rawIn (var 0) (var 1) (var 2) : PTm 3)
+      with [fst_pair s x,.eqRefl i,snd_pair s x] using [rawBody,inst2] :
+    Γ ⊢[PRAAx] inst2 rawBody i (pairT s x) ≐ rawIn s i x).eqTrans
+    (raw_in_at s i ![q,m,ordinal,a,b,tpos,tneg,den,R,stride])
 
 private theorem cost_in_at (i : PTm n) (xs : Fin 10 → PTm n) :
     Γ ⊢[PRAAx] costIn i (pack xs) ≐ costAt i (xs 0) (xs 1) (xs 2) (xs 3) (xs 4)
@@ -105,12 +105,11 @@ private theorem cost_in_at (i : PTm n) (xs : Fin 10 → PTm n) :
 
 private theorem cost_body_at (i q m ordinal a b tpos tneg den R stride : PTm n) :
     Γ ⊢[PRAAx] inst2 costBody i (data q m ordinal a b tpos tneg den R stride) ≐
-      costAt i q m ordinal a b tpos tneg den R stride := by
-  let x := data q m ordinal a b tpos tneg den R stride
-  have run : Γ ⊢[PRAAx] inst2 costBody i x ≐ costIn i x := by
-    simp only [costBody,inst2,subst_costIn,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-    exact .eqRefl _
-  exact run.eqTrans (cost_in_at i ![q,m,ordinal,a,b,tpos,tneg,den,R,stride])
+      costAt i q m ordinal a b tpos tneg den R stride :=
+  (by simp only [costBody,inst2,subst_costIn,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]; exact .eqRefl _ :
+    Γ ⊢[PRAAx] inst2 costBody i (data q m ordinal a b tpos tneg den R stride) ≐
+      costIn i (data q m ordinal a b tpos tneg den R stride)).eqTrans
+    (cost_in_at i ![q,m,ordinal,a,b,tpos,tneg,den,R,stride])
 
 theorem radius_positive : Γ ⊢[PRAAx] le one (ChangedLevelEulerFactorName.radius : PTm n) :=
   le_add_right _ _
@@ -136,9 +135,8 @@ private theorem level_source (i q m ordinal a b tpos tneg den R stride : PTm n)
     Γ ⊢[PRAAx] RawCharacterStridedName.source (level q m i) (changedIndex q (level q m i) ordinal)
       a b tpos tneg den R stride := by
   have hp := level_positive q m i h.andE₁ hm
-  have hl := changedIndex_live (Common.pos_of_one_le h.andE₁) (Common.pos_of_one_le hp)
-    (source_divides_level q m i h.andE₁ hm) h.andE₂.andE₁
-  exact .andI hp (.andI hl.andE₁ h.andE₂.andE₂)
+  exact .andI hp (.andI (changedIndex_live (Common.pos_of_one_le h.andE₁) (Common.pos_of_one_le hp)
+    (source_divides_level q m i h.andE₁ hm) h.andE₂.andE₁).andE₁ h.andE₂.andE₂)
 
 /-- At any edge, the exact named-factor table gives the successor sample
 with the one-prime error at the common precision. -/
@@ -158,44 +156,35 @@ theorem sampled_edge (s i q m ordinal a b tpos tneg den R stride : PTm n)
   let A := costAt i q m ordinal a b tpos tneg den R stride
   have step := level_step q m i hm
   refine .orE step.andE₁ ?_ ?_
-  · have hp : ((p ≐ one) :: Γ) ⊢[PRAAx] p ≐ one := Prf.hyp0
-    have eq : ((p ≐ one) :: Γ) ⊢[PRAAx] level q m (succ i) ≐ Q :=
-      step.andE₂.wk.eqTrans ((congrMul (.eqRefl Q) hp).eqTrans (Common.mul_one_right Q))
-    have e := raw_congr s a b tpos tneg den R stride eq (index_congr q ordinal eq)
-    have f := ChangedLevelNamedFactorTable.padding_edge_factor s q m ordinal a b tpos tneg den i hp
-    have mul : ((p ≐ one) :: Γ) ⊢[PRAAx] qmul V (edgeFactor i q m Z) ≐ V :=
-      (qmul_congr (.eqRefl V) f).eqTrans (qmul_one_right V (source_sample_canonical s Q j a b tpos tneg den R stride))
-    have d : ((p ≐ one) :: Γ) ⊢[PRAAx] distanceBounded V V A (unit s) :=
-      distance_radius_mono_same (unit_positive s) (zero_le A)
-      (distance_refl_zero V (unit s) (unit_positive s))
-    exact .andI (distance_congr e.eqSymm mul.eqSymm (.eqRefl _) (.eqRefl _) d)
+  · have eq : ((p ≐ one) :: Γ) ⊢[PRAAx] level q m (succ i) ≐ Q :=
+      step.andE₂.wk.eqTrans ((congrMul (.eqRefl Q) Prf.hyp0).eqTrans (Common.mul_one_right Q))
+    have f := ChangedLevelNamedFactorTable.padding_edge_factor s q m ordinal a b tpos tneg den i (Prf.hyp0 : (p ≐ one) :: Γ ⊢[PRAAx] _)
+    exact .andI
+      (distance_congr (raw_congr s a b tpos tneg den R stride eq (index_congr q ordinal eq)).eqSymm
+        ((qmul_congr (.eqRefl V) f).eqTrans (qmul_one_right V (source_sample_canonical s Q j a b tpos tneg den R stride))).eqSymm
+        (.eqRefl _) (.eqRefl _)
+        (distance_radius_mono_same (unit_positive s) (zero_le A) (distance_refl_zero V (unit s) (unit_positive s))))
       (bound_congr f.eqSymm (.eqRefl _) (.eqRefl _)
         (GaussianCoefficientNameBounds.bounded_radius_mono_same (le_refl one) radius_positive qone_bounded))
-  · let Δ := prime p :: Γ
-    have hp : Δ ⊢[PRAAx] prime p := Prf.hyp0
-    have hm' : Δ ⊢[PRAAx] le one m := hm.wk
-    have h' : Δ ⊢[PRAAx] RawCharacterStridedName.source q ordinal a b tpos tneg den R stride := h.wk
-    have src := level_source i q m ordinal a b tpos tneg den R stride hm' h'
-    have hq := Common.pos_of_one_le h'.andE₁
-    have hj := h'.andE₂.andE₁
+  · have src := level_source (Γ := prime p :: Γ) i q m ordinal a b tpos tneg den R stride hm.wk h.wk
+    have hq := Common.pos_of_one_le (Γ := prime p :: Γ) h.wk.andE₁
+    have hj : prime p :: Γ ⊢[PRAAx] _ := h.wk.andE₂.andE₁
     have hQ := Common.pos_of_one_le src.andE₁
-    have hdiv := source_divides_level q m i h'.andE₁ hm'
-    have hpos := Common.one_le_of_pos (prime_eq_succ_pred hp)
-    have hpq := Common.pos_of_one_le (positive_product Q p src.andE₁ hpos)
-    have hQp : (prime p :: Γ) ⊢[PRAAx] dvd Q (Q*p) := dvd_of_eq' hQ (.eqRefl _)
-    have eIndex := (index_congr q ordinal step.andE₂.wk).eqTrans
-      (ChangedLevelComposition.changed_index_trans q Q (Q*p) ordinal hq hQ hpq hdiv hQp hj)
-    have rawEq := raw_congr s a b tpos tneg den R stride step.andE₂.wk eIndex
+    have hpos := Common.one_le_of_pos (prime_eq_succ_pred (Prf.hyp0 : prime p :: Γ ⊢[PRAAx] _))
     have fe := ChangedLevelNamedFactorTable.prime_edge_against_level_name s q m ordinal a b tpos tneg den i
-      hq hm.wk hj hp
-    have fsrc : (prime p :: Γ) ⊢[PRAAx] ChangedLevelEulerFactorName.source Q j p b den :=
-      .andI src.andE₁ (.andI src.andE₂.andE₁
-        (.andI hpos (.andI src.andE₂.andE₂.andE₁ src.andE₂.andE₂.andE₂.andE₂.andE₁)))
+      hq hm.wk hj Prf.hyp0
     exact .andI
-      (distance_congr rawEq.eqSymm (qmul_congr (.eqRefl V) fe.eqSymm) (.eqRefl _) (.eqRefl _)
-        (single_clock_error s Q p j a b tpos tneg den R stride src hp))
+      (distance_congr
+        (raw_congr s a b tpos tneg den R stride step.andE₂.wk ((index_congr q ordinal step.andE₂.wk).eqTrans
+          (ChangedLevelComposition.changed_index_trans q Q (Q*p) ordinal hq hQ
+            (Common.pos_of_one_le (positive_product Q p src.andE₁ hpos))
+            (source_divides_level q m i h.wk.andE₁ hm.wk) (dvd_of_eq' hQ (.eqRefl _)) hj))).eqSymm
+        (qmul_congr (.eqRefl V) fe.eqSymm) (.eqRefl _) (.eqRefl _)
+        (single_clock_error s Q p j a b tpos tneg den R stride src Prf.hyp0))
       (bound_congr fe.eqSymm (.eqRefl _) (.eqRefl _)
-        (ChangedLevelEulerFactorName.name_bound s Q j p a b tpos tneg den fsrc))
+        (ChangedLevelEulerFactorName.name_bound s Q j p a b tpos tneg den
+          (.andI src.andE₁ (.andI src.andE₂.andE₁
+            (.andI hpos (.andI src.andE₂.andE₂.andE₁ src.andE₂.andE₂.andE₂.andE₂.andE₁))))))
 
 private theorem sampled_edges (s q m ordinal a b tpos tneg den R stride : PTm n)
     (hm : Γ ⊢[PRAAx] le one m)
@@ -206,30 +195,27 @@ private theorem sampled_edges (s q m ordinal a b tpos tneg den R stride : PTm n)
       radiusBody m (pairT s x) (ChangedLevelPrimeProduct.chainData q m Z) x (unit s) := by
   ipra_enter [hin] with [h' := h] using [RawCharacterStridedName.subst_source]
   let sh (v : PTm n) := Syn.shift v
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (sh m) :: Γ.map Fm.shift
+  let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
   have hm' : Δ ⊢[PRAAx] le one (sh m) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
-      using hm.shift.wk
+    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hm.shift.wk
   let Z := ChangedLevelNamedFactorTable.table (sh s) (sh q) (sh m) (sh ordinal) (sh a) (sh b)
     (sh tpos) (sh tneg) (sh den)
-  have est := sampled_edge (sh s) i (sh q) (sh m) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
+  have est := sampled_edge (sh s) (var 0) (sh q) (sh m) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
     (sh R) (sh stride) hm' h'
-  have e₁ := raw_body_at (Γ := Δ) (sh s) (succ i) (sh q) (sh m) (sh ordinal) (sh a) (sh b)
-    (sh tpos) (sh tneg) (sh den) (sh R) (sh stride)
-  have e₂ := raw_body_at (Γ := Δ) (sh s) i (sh q) (sh m) (sh ordinal) (sh a) (sh b)
-    (sh tpos) (sh tneg) (sh den) (sh R) (sh stride)
-  have ef := ChangedLevelPrimeProduct.chain_at (Γ := Δ) i (sh q) (sh m) Z
-  have ec := cost_body_at (Γ := Δ) i (sh q) (sh m) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg)
-    (sh den) (sh R) (sh stride)
-  have er (x : PTm (n+1)) : Δ ⊢[PRAAx] inst2 radiusBody i x ≐ ChangedLevelEulerFactorName.radius := by
-    simp only [inst2,radiusBody,ChangedLevelEulerFactorName.radius,pw,num,one,
-      PTm.subst_add,PTm.subst_mul,subst_ap2,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
-    exact .eqRefl _
-  simpa only [sh,i,Δ,Z,Syn.shift,subst_pairT,subst_data,subst_unit,
+  have ef := ChangedLevelPrimeProduct.chain_at (Γ := Δ) (var 0) (sh q) (sh m) Z
+  simpa only [sh,Δ,Z,Syn.shift,subst_pairT,subst_data,subst_unit,
     ChangedLevelPrimeProduct.subst_chainData,ChangedLevelNamedFactorTable.subst_table] using
-    (Prf.andI (distance_congr e₁.eqSymm (qmul_congr e₂.eqSymm ef.eqSymm) ec.eqSymm (.eqRefl _) est.andE₁)
-      (bound_congr ef.eqSymm (er _).eqSymm (.eqRefl _) est.andE₂))
+    (Prf.andI
+      (distance_congr (raw_body_at (Γ := Δ) (sh s) (succ (var 0)) (sh q) (sh m) (sh ordinal) (sh a) (sh b)
+          (sh tpos) (sh tneg) (sh den) (sh R) (sh stride)).eqSymm
+        (qmul_congr (raw_body_at (Γ := Δ) (sh s) (var 0) (sh q) (sh m) (sh ordinal) (sh a) (sh b)
+          (sh tpos) (sh tneg) (sh den) (sh R) (sh stride)).eqSymm ef.eqSymm)
+        (cost_body_at (Γ := Δ) (var 0) (sh q) (sh m) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg)
+          (sh den) (sh R) (sh stride)).eqSymm (.eqRefl _) est.andE₁)
+      (bound_congr ef.eqSymm
+        (by simp only [inst2,radiusBody,ChangedLevelEulerFactorName.radius,pw,num,one,
+              PTm.subst_add,PTm.subst_mul,subst_ap2,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]; exact .eqRefl _ :
+          Δ ⊢[PRAAx] inst2 radiusBody (var 0) _ ≐ ChangedLevelEulerFactorName.radius).eqSymm (.eqRefl _) est.andE₂))
 
 /-- The explicit, clock-independent numerator for the whole chain. -/
 def budget (q m ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
@@ -249,22 +235,20 @@ theorem sampled_quotient (s q Q ordinal a b tpos tneg den R stride : PTm n)
       (qmul (ap2 rawF s (RawCharacterStridedName.data q ordinal a b tpos tneg den R stride)) (chainProduct q m Z))
       (budget q m ordinal a b tpos tneg den R stride) (unit s) := by
   intro m Z
-  let x := data q m ordinal a b tpos tneg den R stride
-  let y := ChangedLevelPrimeProduct.chainData q m Z
   have hq := Common.pos_of_one_le h.andE₁
   have endpts := ChangedLevelPrimeChain.quotient_endpoints q Q hq hQ hdiv
-  have eo := (index_congr q ordinal endpts.andE₂.andE₁).eqTrans
-    (ChangedLevelReflexivity.changed_index_self q ordinal hq h.andE₂.andE₁)
   have start := (raw_body_at s zero q m ordinal a b tpos tneg den R stride).eqTrans
-    (raw_congr s a b tpos tneg den R stride endpts.andE₂.andE₁ eo)
-  have finish := (raw_body_at s m q m ordinal a b tpos tneg den R stride).eqTrans
-    (raw_congr s a b tpos tneg den R stride endpts.andE₂.andE₂ (index_congr q ordinal endpts.andE₂.andE₂))
-  have hc := canonical_congr start (source_sample_canonical s q ordinal a b tpos tneg den R stride)
-  have comparison := product_chain rawBody ChangedLevelPrimeProduct.chainBody costBody radiusBody
-    m (pairT s x) y x (unit s) (unit_positive s) hc
-    (sampled_edges s q m ordinal a b tpos tneg den R stride endpts.andE₁ h)
-  exact distance_congr finish (qmul_congr start (.eqRefl (chainProduct q m Z)))
-    (.eqRefl _) (.eqRefl _) comparison
+    (raw_congr s a b tpos tneg den R stride endpts.andE₂.andE₁
+      ((index_congr q ordinal endpts.andE₂.andE₁).eqTrans (ChangedLevelReflexivity.changed_index_self q ordinal hq h.andE₂.andE₁)))
+  exact distance_congr
+    ((raw_body_at s m q m ordinal a b tpos tneg den R stride).eqTrans
+      (raw_congr s a b tpos tneg den R stride endpts.andE₂.andE₂ (index_congr q ordinal endpts.andE₂.andE₂)))
+    (qmul_congr start (.eqRefl (chainProduct q m Z))) (.eqRefl _) (.eqRefl _)
+    (product_chain rawBody ChangedLevelPrimeProduct.chainBody costBody radiusBody
+      m (pairT s (data q m ordinal a b tpos tneg den R stride)) (ChangedLevelPrimeProduct.chainData q m Z)
+      (data q m ordinal a b tpos tneg den R stride) (unit s) (unit_positive s)
+      (canonical_congr start (source_sample_canonical s q ordinal a b tpos tneg den R stride))
+      (sampled_edges s q m ordinal a b tpos tneg den R stride endpts.andE₁ h))
 
 def correctionAt (s q Q ordinal a b tpos tneg den : PTm n) : PTm n :=
   GaussianEulerCorrection.correction Q (ChangedLevelNamedFactorTable.table s q (quo Q q) ordinal a b tpos tneg den)
@@ -284,16 +268,14 @@ theorem sampled_correction (s q Q ordinal a b tpos tneg den R stride : PTm n)
   let m := quo Q q
   let Z := ChangedLevelNamedFactorTable.table s q m ordinal a b tpos tneg den
   have hq := Common.pos_of_one_le h.andE₁
-  have hm := (ChangedLevelPrimeChain.quotient_endpoints q Q hq hQ hdiv).andE₁
-  have eQ := LeanProofs.IPRA.DiophantineNumberTheory.Coprime.eq_of_dvd' hq hdiv
-  have adjust : Γ ⊢[PRAAx] GaussianEulerCorrection.correction (q*m) Z ≐ correctionAt s q Q ordinal a b tpos tneg den := by
-    unfold correctionAt
-    ipra_congr (GaussianEulerCorrection.correction (var 0) (var 1) : PTm 2)
-      with [eQ.eqSymm,.eqRefl Z] using [GaussianEulerCorrection.subst_correction]
-  have prod := (ChangedLevelNamedFactorTable.chain_product_eq_correction s q m ordinal a b tpos tneg den
-    hq hm h.andE₂.andE₁).eqTrans adjust
-  exact distance_congr (.eqRefl _) (qmul_congr (.eqRefl _) prod) (.eqRefl _) (.eqRefl _)
-    (sampled_quotient s q Q ordinal a b tpos tneg den R stride hQ hdiv h)
+  exact distance_congr (.eqRefl _)
+    (qmul_congr (.eqRefl _)
+      ((ChangedLevelNamedFactorTable.chain_product_eq_correction s q m ordinal a b tpos tneg den
+        hq (ChangedLevelPrimeChain.quotient_endpoints q Q hq hQ hdiv).andE₁ h.andE₂.andE₁).eqTrans
+        (by unfold correctionAt; ipra_congr (GaussianEulerCorrection.correction (var 0) (var 1) : PTm 2)
+              with [(LeanProofs.IPRA.DiophantineNumberTheory.Coprime.eq_of_dvd' hq hdiv).eqSymm,.eqRefl Z]
+              using [GaussianEulerCorrection.subst_correction])))
+    (.eqRefl _) (.eqRefl _) (sampled_quotient s q Q ordinal a b tpos tneg den R stride hQ hdiv h)
 
 theorem sampled_correction_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 11
     (((var 2 ≐ succ (pred (var 2))) ⋏ dvd (var 1) (var 2) ⋏

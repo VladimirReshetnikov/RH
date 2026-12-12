@@ -60,10 +60,7 @@ def crossingBit (J S L U r : PTm n) : PTm n := bit crossingTemplate ![J,S,L,U,r]
 @[simp] theorem subst_crossingBit {m : ℕ} (σ : Fin n → PTm m) (J S L U r : PTm n) :
     Syn.subst σ (crossingBit J S L U r) = crossingBit (Syn.subst σ J) (Syn.subst σ S)
       (Syn.subst σ L) (Syn.subst σ U) (Syn.subst σ r) := by
-  rw [crossingBit,bit_subst,crossingBit]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  rw [crossingBit,bit_subst,crossingBit]; congr 1; funext i; fin_cases i <;> rfl
 
 /-- The exact object iPRA reflection for the cleared rectangle test. -/
 theorem crossing_bit_iff (J S L U r : PTm n) :
@@ -90,10 +87,8 @@ private theorem crossing_test_scale (J S L U r K : PTm n)
   · have h : formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ ⊢[PRAAx]
         le ((K*L)*D+(K*S)*xNeg) ((K*S)*x) ⋏ (le x (two*D+xNeg) ⋏
           (le ((K*S)*yNeg) ((K*U)*D+(K*S)*y) ⋏ le ((K*S)*y) ((K*U)*D+(K*S)*yNeg))) := .hyp0
-    have cancel {u v : PTm n}
-        (p : formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ ⊢[PRAAx] le (K*u) (K*v)) :
-        formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ ⊢[PRAAx] le u v :=
-      mul_le_cancel_at (Common.pos_of_one_le hK.wk) p
+    let cancel {u v : PTm n} := mul_le_cancel_at (Γ := formula (crossingSyntax J (K*S) (K*L) (K*U) r) :: Γ)
+      (a := u) (b := v) (Common.pos_of_one_le hK.wk)
     exact .andI (cancel (le_congr (by ipra_ring) e.wk h.andE₁))
       (.andI h.andE₂.andE₁ (.andI
         (cancel (le_congr (by ipra_ring) (by ipra_ring) h.andE₂.andE₂.andE₁))
@@ -110,23 +105,14 @@ private theorem crossing_test_scale (J S L U r K : PTm n)
 unchanged, including roots on a tested boundary. -/
 theorem crossing_bit_scale (J S L U r K : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] crossingBit J (K*S) (K*L) (K*U) r ≐ crossingBit J S L U r := by
-  let b := crossingBit J S L U r
-  let c := crossingBit J (K*S) (K*L) (K*U) r
   have hb := crossing_bit_iff (Γ := Γ) J S L U r
   have hc := crossing_bit_iff (Γ := Γ) J (K*S) (K*L) (K*U) r
   have eq := crossing_test_scale J S L U r K hK
-  refine .orE (crossing_bit_cases J S L U r) ?_ ?_
-  · have miss : (b ≐ zero) :: Γ ⊢[PRAAx] b ≐ zero := .hyp0
-    refine .orE (crossing_bit_cases J (K*S) (K*L) (K*U) r) ?_ ?_
-    · exact (Prf.hyp0 : (c ≐ zero) :: (b ≐ zero) :: Γ ⊢[PRAAx] c ≐ zero).eqTrans miss.wk.eqSymm
-    · have hit : (c ≐ one) :: (b ≐ zero) :: Γ ⊢[PRAAx] c ≐ one := .hyp0
-      have both : (c ≐ one) :: (b ≐ zero) :: Γ ⊢[PRAAx] b ≐ one :=
-        .impE hb.andE₂.wk.wk (.impE eq.andE₁.wk.wk (.impE hc.andE₁.wk.wk hit))
-      exact .botE _ (Foundations.BoundedReflection.one_ne_zero _ (both.eqSymm.eqTrans miss.wk))
-  · have hit : (b ≐ one) :: Γ ⊢[PRAAx] b ≐ one := .hyp0
-    have both : (b ≐ one) :: Γ ⊢[PRAAx] c ≐ one :=
-      .impE hc.andE₂.wk (.impE eq.andE₂.wk (.impE hb.andE₁.wk hit))
-    exact both.eqTrans hit.eqSymm
+  exact .orE (crossing_bit_cases J S L U r)
+    (.orE (crossing_bit_cases J (K*S) (K*L) (K*U) r) (Prf.hyp0.eqTrans Prf.hyp1.eqSymm)
+      (.botE _ (Foundations.BoundedReflection.one_ne_zero _
+        ((Prf.impE hb.andE₂.wk.wk (Prf.impE eq.andE₁.wk.wk (Prf.impE hc.andE₁.wk.wk Prf.hyp0))).eqSymm.eqTrans Prf.hyp1))))
+    ((Prf.impE hc.andE₂.wk (Prf.impE eq.andE₂.wk (Prf.impE hb.andE₁.wk Prf.hyp0))).eqTrans Prf.hyp0.eqSymm)
 
 /-- The physical position of an occurrence returned by the centered split. -/
 noncomputable def physicalRoot (r J : PTm n) (e : Fin n → ℕ) : ℂ :=
@@ -139,24 +125,10 @@ private theorem cleared_membership (x xNeg y yNeg D S L U : ℕ) (hD : 0 < D) (h
   have hs : (0 : ℝ) < S := by exact_mod_cast hS
   have hd : (0 : ℝ) < D := by exact_mod_cast hD
   rw [div_le_div_iff₀ hs hd,div_le_iff₀ hd,div_le_div_iff₀ hs hd,div_le_div_iff₀ hd hs]
-  have hx₁ : L*D+S*xNeg ≤ S*x ↔ (L : ℝ)*D ≤ ((x : ℝ)-xNeg)*S := by
-    rw [← Nat.cast_le (α := ℝ)]
-    push_cast
-    constructor <;> intro h <;> linarith only [h]
-  have hx₂ : x ≤ 2*D+xNeg ↔ (x : ℝ)-xNeg ≤ 2*D := by
-    rw [← Nat.cast_le (α := ℝ)]
-    push_cast
-    constructor <;> intro h <;> linarith only [h]
-  have hy₁ : S*yNeg ≤ U*D+S*y ↔ -(U : ℝ)*D ≤ ((y : ℝ)-yNeg)*S := by
-    rw [← Nat.cast_le (α := ℝ)]
-    push_cast
-    constructor <;> intro h <;> linarith only [h]
-  have hy₂ : S*y ≤ U*D+S*yNeg ↔ ((y : ℝ)-yNeg)*S ≤ (U : ℝ)*D := by
-    rw [← Nat.cast_le (α := ℝ)]
-    push_cast
-    constructor <;> intro h <;> linarith only [h]
-  rw [hx₁,hx₂,hy₁,hy₂]
-  tauto
+  simp only [← Nat.cast_le (α := ℝ),Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
+  constructor
+  · rintro ⟨h1,h2,h3,h4⟩; exact ⟨⟨by linarith,by linarith⟩,⟨by linarith,by linarith⟩⟩
+  · rintro ⟨⟨h1,h2⟩,⟨h3,h4⟩⟩; exact ⟨by linarith,by linarith,by linarith,by linarith⟩
 
 private theorem holds_crossing_iff (J S L U r : PTm n) (e : Fin n → ℕ)
     (hS : 0 < termValue S e) :
@@ -171,16 +143,13 @@ private theorem holds_crossing_iff (J S L U r : PTm n) (e : Fin n → ℕ)
   let yNeg := (im w).neg
   have hD : 0 < termValue D e := (holds_le _ _ e).1
     (naturalTerms_sound (raw_den_positive (Γ := []) r) e (by simp))
-  have hd : (0 : ℝ) < termValue D e := by exact_mod_cast hD
   have read := readGaussian_represented r w D e (raw_represents r) hD
   have rx : (physicalRoot r J e).re = ((termValue x e : ℝ)-termValue xNeg e)/termValue D e := by
     have hr := congrArg Complex.re read
     simp only [physicalRoot,Complex.add_re,Complex.natCast_re,x,xNeg,eval_add,eval_mul,eval_anchor,
       Nat.cast_add,Nat.cast_mul]
     simp only [readInteger,w] at hr
-    rw [hr]
-    field_simp [hd.ne']
-    ring
+    rw [hr]; field_simp [(by exact_mod_cast hD : (0 : ℝ) < termValue D e).ne']; ring
   have ry : (physicalRoot r J e).im = ((termValue y e : ℝ)-termValue yNeg e)/termValue D e := by
     simpa only [physicalRoot,Complex.add_im,Complex.natCast_im,_root_.add_zero,readInteger,y,yNeg] using
       congrArg Complex.im read
@@ -301,24 +270,15 @@ theorem read_selected_mesh (J N M a b : PTm n) (e : Fin n → ℕ)
         OneSidedLeftMesh.abscissa (termValue N e) (termValue a e) ∧
       (termValue (heightNumerator J N M b) e : ℝ)/termValue S e =
         OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e) := by
-  have hp : 0 < termValue (meshDenominator N M) e := by
-    simp only [meshDenominator,eval_mul,eval_numeral]
-    exact Nat.mul_pos (Nat.mul_pos (by decide) hN) hM
   have hNr : (0 : ℝ) < termValue N e := by exact_mod_cast hN
   have hMr : (0 : ℝ) < termValue M e := by exact_mod_cast hM
-  have left : (termValue (leftNumerator N M a) e : ℝ)/termValue (meshDenominator N M) e =
-      OneSidedLeftMesh.abscissa (termValue N e) (termValue a e) := by
-    rw [OneSidedLeftMesh.abscissa_eq_nat_ratio hN]
-    simp only [leftNumerator,meshDenominator,eval_mul,eval_add,eval_two,eval_numeral,
-      Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
+  refine ⟨by simp only [meshDenominator,eval_mul,eval_numeral]; exact Nat.mul_pos (Nat.mul_pos (by decide) hN) hM, ?_, ?_⟩
+  · rw [OneSidedLeftMesh.abscissa_eq_nat_ratio hN]
+    simp only [leftNumerator,meshDenominator,eval_mul,eval_add,eval_two,eval_numeral,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
     field_simp
-  have height : (termValue (heightNumerator J N M b) e : ℝ)/termValue (meshDenominator N M) e =
-      OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e) := by
-    rw [OneSidedHorizontalMesh.height_eq_nat_ratio _ hM]
-    simp only [heightNumerator,meshDenominator,eval_mul,eval_add,eval_numeral,
-      Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
+  · rw [OneSidedHorizontalMesh.height_eq_nat_ratio _ hM]
+    simp only [heightNumerator,meshDenominator,eval_mul,eval_add,eval_numeral,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
     field_simp
-  exact ⟨hp,left,height⟩
 
 /-- Exact residue count at the original pair of selected mesh indices. -/
 theorem read_selected_crossing_count (q ordinal J k N M a b : PTm n) (e : Fin n → ℕ)
@@ -331,8 +291,7 @@ theorem read_selected_crossing_count (q ordinal J k N M a b : PTm n) (e : Fin n 
       (crossed (Finset.range (termValue (length R) e)) (fun i => physicalRoot (entry R (num i)) J e)
         c 2 (-h) h).card := by
   obtain ⟨hp,left,height⟩ := read_selected_mesh J N M a b e hN hM
-  have h := read_retained_crossing_count q ordinal J k (meshDenominator N M)
+  simpa only [neg_div,left,height] using read_retained_crossing_count q ordinal J k (meshDenominator N M)
     (leftNumerator N M a) (heightNumerator J N M b) e hp
-  simpa only [neg_div,left,height] using h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRectangleRootSelection

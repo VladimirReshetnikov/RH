@@ -48,47 +48,31 @@ theorem reference_factors (z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] factorBounds body (pairT z B) (factorSize R) zero := by
   refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  let a := Syn.shift z
-  let r := Syn.shift R
-  let d := Syn.shift B
+  let sh (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := Syn.shift (zero : PTm n)+var 0
-  have hd : Δ ⊢[PRAAx] le one d := by simpa [Fm.shift,Syn.shift,Δ,d,one] using hB.shift
-  have ha : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded a (r*d) := by
-    simpa [Fm.shift,Syn.shift,Δ,a,r,d] using hz.shift
-  have p : Δ ⊢[PRAAx] le one (succ j*succ j) := positive_product _ _ (zero_lt_succ _) (zero_lt_succ _)
-  have mono : Δ ⊢[PRAAx] le (r*r) (factorSize r) := by
-    unfold factorSize
-    exact le_of_eq_add (d := num 15*(r*r)) (by ipra_ring)
-  have step := distance_radius_mono_same p mono (sine_factor_bound j a r d hd ha)
-  have result : Δ ⊢[PRAAx] distanceBounded (inst2 body j (pairT a d)) qone (factorSize r) (succ j*succ j) :=
-    distance_congr (square_factor_at j a d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) step
-  change Δ ⊢[PRAAx] distanceBounded (inst2 body j (Syn.shift (pairT z B))) qone
+  have hd : Γ.map Fm.shift ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh,one] using hB.shift
+  have ha : Γ.map Fm.shift ⊢[PRAAx] ComplexLogarithmRemainder.bounded (sh z) (sh R*sh B) := by
+    simpa [Fm.shift,Syn.shift,sh] using hz.shift
+  change Γ.map Fm.shift ⊢[PRAAx] distanceBounded (inst2 body j (Syn.shift (pairT z B))) qone
     (Syn.shift (factorSize R)) (succ j*succ j)
-  simpa only [Δ,a,r,d,subst_factorSize,subst_pairT,Syn.shift] using result
+  simpa only [sh,subst_factorSize,subst_pairT,Syn.shift] using
+    distance_congr (square_factor_at j (sh z) (sh B)).eqSymm (.eqRefl qone) (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same (positive_product _ _ (zero_lt_succ _) (zero_lt_succ _))
+        (le_of_eq_add (d := num 15*(sh R*sh R)) (by unfold factorSize; dsimp only [sh,Syn.shift]; ipra_ring))
+        (sine_factor_bound j (sh z) (sh R) (sh B) hd ha))
 
 private theorem shifted_factors (f : PTm 2) (x C K : PTm n)
     (h : Γ ⊢[PRAAx] factorBounds f x C zero) : Γ ⊢[PRAAx] factorBounds f x C K := by
   ipra_enter with [hs := h]
-  let Δ := Γ.map Fm.shift
-  let x' := Syn.shift x
-  let C' := Syn.shift C
-  let K' := Syn.shift K
-  let j : PTm (n+1) := var 0
-  have e : Δ ⊢[PRAAx] zero+(K'+j) ≐ K'+j := zero_add _
+  have e : Γ.map Fm.shift ⊢[PRAAx] zero+(Syn.shift K+var 0) ≐ Syn.shift K+var 0 := zero_add _
   exact distance_congr (congrInst2 f e (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-    (congrMul (congrSucc e) (congrSucc e)) (factor_bound_at f x' C' zero (K'+j) hs)
+    (congrMul (congrSucc e) (congrSucc e)) (factor_bound_at f (Syn.shift x) (Syn.shift C) zero (Syn.shift K+var 0) hs)
 
 private theorem growth_budget (R : PTm n) (hR : Γ ⊢[PRAAx] le one R) :
     Γ ⊢[PRAAx] le (two*unit (two*factorSize R)) (unit (num 68*(R*R))) := by
-  let H := R*R
-  have sq : Γ ⊢[PRAAx] le one H := positive_product R R hR hR
-  have exponent : Γ ⊢[PRAAx] le (succ (two*factorSize R)) (num 68*H) := by
-    unfold factorSize
-    dsimp only [H] at sq ⊢
-    ipra_le 35*𝔞 R*𝔞 R+sl sq
+  have sq : Γ ⊢[PRAAx] le one (R*R) := positive_product R R hR hR
   exact le_congr ((pw_succ two (two*factorSize R)).eqTrans (mul_comm _ _)) (.eqRefl _)
-    (unit_monotone _ _ exponent)
+    (unit_monotone _ _ (by unfold factorSize; ipra_le 35*𝔞 R*𝔞 R+sl sq))
 
 private theorem growth_le (R : PTm n) :
     Γ ⊢[PRAAx] le (unit (two*factorSize R)) (unit (num 68*(R*R))) :=
@@ -102,39 +86,27 @@ private theorem tail_large (f : PTm 2) (x R K J : PTm n)
   let C := factorSize R
   let r := monus J K
   let P := qprod f K x
-  let T := GaussianInverseSquareProductTail.product f K r x
   let G := unit (two*C)
-  let W := unit (num 68*(R*R))
   have D := GaussianInverseSquareProductTail.denominator_positive K r hK
-  have h := sharp_tail f x C K r hK hcut (shifted_factors f x C K hf)
-  have eq : Γ ⊢[PRAAx] qprod f J x ≐ qmul P T :=
-    (product_index_congr f (eq_add_of_le hJ) (.eqRefl _)).eqTrans (product_split f K r x)
-  have raw := distance_congr eq.eqSymm (qmul_one_right P (product_canonical f K x))
-    (.eqRefl _) (.eqRefl _) (multiply_distance P T qone G (two*C*r) (K*(K+r)) D (uniform_bound f x C K hf) h)
-  have scaled : Γ ⊢[PRAAx] distanceBounded (qprod f J x) P (G*(two*C)) K :=
-    distance_radius_mono _ _ _ _ _ _ D hK (by ipra_le 𝔞 G*2*𝔞 C*𝔞 K*𝔞 K) raw
-  have mono : Γ ⊢[PRAAx] le G W := growth_le R
   exact distance_radius_mono _ _ _ _ _ _ hK hK
-    (le_congr (by ipra_ring) (by dsimp only [W,C,factorSize]; ipra_ring)
-      (le_mul_mono mono (le_refl (two*C*K))))
-    scaled
+    (le_congr (by ipra_ring) (by dsimp only [C,factorSize]; ipra_ring)
+      (le_mul_mono (growth_le R) (le_refl (two*C*K))))
+    (distance_radius_mono _ _ _ _ (G*(two*C)) K D hK (by ipra_le 𝔞 G*2*𝔞 C*𝔞 K*𝔞 K)
+      (distance_congr ((product_index_congr f (eq_add_of_le hJ) (.eqRefl _)).eqTrans (product_split f K r x)).eqSymm
+        (qmul_one_right P (product_canonical f K x)) (.eqRefl _) (.eqRefl _)
+        (multiply_distance P (GaussianInverseSquareProductTail.product f K r x) qone G (two*C*r) (K*(K+r)) D
+          (uniform_bound f x C K hf) (sharp_tail f x C K r hK hcut (shifted_factors f x C K hf)))))
 
 theorem tail_estimate (f : PTm 2) (x R K J : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hK : Γ ⊢[PRAAx] le one K)
     (hJ : Γ ⊢[PRAAx] le K J) (hf : Γ ⊢[PRAAx] factorBounds f x (factorSize R) zero) :
-    Γ ⊢[PRAAx] distanceBounded (qprod f J x) (qprod f K x) (unit (num 68*(R*R))*(num 32*(R*R))) K := by
-  let G := unit (two*factorSize R)
+    Γ ⊢[PRAAx] distanceBounded (qprod f J x) (qprod f K x) (unit (num 68*(R*R))*(num 32*(R*R))) K :=
   let C := factorSize R
-  refine .orE (le_total (two*C) K) (tail_large f x R K J hK.wk Prf.hyp0 hJ.wk hf.wk) ?_
-  have small : le K (two*C) :: Γ ⊢[PRAAx] le K (two*C) := Prf.hyp0
-  have hP := uniform_bound (Γ := le K (two*C) :: Γ) f x C J hf.wk
-  have hQ := uniform_bound (Γ := le K (two*C) :: Γ) f x C K hf.wk
-  have raw : le K (two*C) :: Γ ⊢[PRAAx] distanceBounded (qprod f J x) (qprod f K x) (two*G) one :=
-    bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (bounded_sum_one hP (bounded_negative _ _ _ (le_refl one) hQ))
-  exact distance_radius_mono _ _ _ _ _ _ (le_refl one) hK.wk
-    (le_congr (.eqRefl _) (by unfold C factorSize; ipra_ring)
-      (le_mul_mono (growth_budget R hR.wk) small)) raw
+  .orE (le_total (two*C) K) (tail_large f x R K J hK.wk Prf.hyp0 hJ.wk hf.wk)
+    (distance_radius_mono _ _ _ _ _ _ (le_refl one) hK.wk
+      (le_congr (.eqRefl _) (by unfold C factorSize; ipra_ring) (le_mul_mono (growth_budget R hR.wk) Prf.hyp0))
+      (bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+        (bounded_sum_one (uniform_bound f x C J hf.wk) (bounded_negative _ _ _ (le_refl one) (uniform_bound f x C K hf.wk)))))
 
 theorem t6 (f : PTm 2) (x z R B K : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B) (hK : Γ ⊢[PRAAx] le one K)
@@ -148,21 +120,16 @@ theorem t6 (f : PTm 2) (x z R B K : PTm n)
   let D := squareDenominator R K
   let G := unit (two*C)
   let W := unit (num 68*H)
-  let J := halfIndex R K
   have hD := GaussianSineProductT4Budget.denominator_positive (Γ := Γ) R K
   have den := positive_product K D hK hD
-  have tail : Γ ⊢[PRAAx] distanceBounded (qprod f J x) (qprod f K x) (W*(num 32*H)) K :=
-    tail_estimate f x R K J hR hK (cutoff_le_half_index R K hR hK) hf
-  have head := compare_products f body x (pairT z B) C (num 96*H) H D K hD hf
-    (reference_factors z R B hB hz) he
-  have hl := distance_radius_mono _ _ _ _ (W*(num 32*H)*D) _ hK den
-    (le_of_eq_add (d := zero) (by ipra_ring)) tail
-  have mono : Γ ⊢[PRAAx] le G W := growth_le R
-  have hr := distance_radius_mono _ _ _ _ (W*headError R K*K) _ hD den
-    (le_congr (by unfold headError; dsimp only [G,H]; ipra_ring) (by ipra_ring)
-      (le_mul_mono mono (le_refl (headError R K*K*D)))) head
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold productError; dsimp only [W,H,D]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ den hl hr)
+    (distance_triangle_same _ _ _ _ _ _ den
+      (distance_radius_mono _ _ _ _ (W*(num 32*H)*D) _ hK den (le_of_eq_add (d := zero) (by dsimp only [W,H,D]; ipra_ring))
+        (tail_estimate f x R K (halfIndex R K) hR hK (cutoff_le_half_index R K hR hK) hf))
+      (distance_radius_mono _ _ _ _ (W*headError R K*K) _ hD den
+        (le_congr (by unfold headError; dsimp only [G,H]; ipra_ring) (by ipra_ring)
+          (le_mul_mono (growth_le R) (le_refl (headError R K*K*D))))
+        (compare_products f body x (pairT z B) C (num 96*H) H D K hD hf (reference_factors z R B hB hz) he)))
 
 theorem prefactor_estimate (f : PTm 2) (x s R K : PTm n)
     (hf : Γ ⊢[PRAAx] factorBounds f x (factorSize R) zero)
@@ -172,16 +139,14 @@ theorem prefactor_estimate (f : PTm 2) (x s R K : PTm n)
   let P := qprod f (halfIndex R K) x
   let C := factorSize R
   let D := squareDenominator R K
-  let G := unit (two*C)
-  let W := unit (num 64*(R*R))
   have hD := GaussianSineProductT4Budget.denominator_positive (Γ := Γ) R K
-  have raw := distance_congr (qmul_commutative P s) (qmul_one_right P (product_canonical f _ x))
-    (.eqRefl _) (.eqRefl _) (multiply_distance P s qone G (num 8*(R*R)) D hD
-      (uniform_bound f x C (halfIndex R K) hf) hs)
-  have large : Γ ⊢[PRAAx] le G W := unit_monotone _ _ (by unfold C factorSize; ipra_le 32*𝔞 R*𝔞 R)
   exact distance_radius_mono _ _ _ _ _ _ hD hD
-    (le_congr (by ipra_ring) (by unfold prefactorError; dsimp only [W]; ipra_ring)
-      (le_mul_mono large (le_refl (num 8*(R*R)*D)))) raw
+    (le_congr (by dsimp only [D,unit,GaussianBalancedRadiusSyntax.unit]; ipra_ring)
+      (by unfold prefactorError; dsimp only [D,unit,GaussianBalancedRadiusSyntax.unit]; ipra_ring)
+      (le_mul_mono (unit_monotone _ _ (by unfold C factorSize; ipra_le 32*𝔞 R*𝔞 R) :
+        Γ ⊢[PRAAx] le (unit (two*C)) (unit (num 64*(R*R)))) (le_refl (num 8*(R*R)*D))))
+    (distance_congr (qmul_commutative P s) (qmul_one_right P (product_canonical f _ x)) (.eqRefl _) (.eqRefl _)
+      (multiply_distance P s qone (unit (two*C)) (num 8*(R*R)) D hD (uniform_bound f x C (halfIndex R K) hf) hs))
 
 theorem t4_finite (f : PTm 2) (x s z R B K : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B) (hK : Γ ⊢[PRAAx] le one K)
