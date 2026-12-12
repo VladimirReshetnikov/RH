@@ -223,33 +223,63 @@ columns. [Row recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion
 uses the leading units successively, so the two coordinate readers
 agree everywhere. Bounded pigeonhole proves the count.
 
-The next step is to combine this record with the covector injection
-and the first vector. For the split matrices this requires choosing
-reference frames and transporting the matrices to those frames,
-preserving distinctness within each fibre. The target count at a
-single place is
+### Count the entire list
+
+The [joint injection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovJointInject.lean)
+pairs the short record with the displaced covector. When the first
+vector is fixed, the [resulting bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovJointCount.lean)
+is $p^{k+a+k^2}$. The list may contain the same last covector many
+times. The short record distinguishes its occurrences.
+
+For a variable first vector, prepend its word. A collision identifies
+the common orbit data, so the triangular probe argument recovers
+the last covector and the $L+1$ probe digits. Use the last covector
+word to select the same reference frame for both relative matrices.
+The short record recovers that matrix, and pairwise separation in
+the fibre identifies the original list index. Thus a list of length
+$B$ satisfies
 
 $$
-p^{n+k+k^2+a}=p^{n^2-a}.
+p^{L+1} B ≤ p^n p^n p^{a+k^2}, \qquad p^a B ≤ p^{n^2}.
 $$
+
+[**`SpreadKrylov.count_matrices`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaceMatrices.lean)
+proves the latter inequality in iPRA. It uses the following data.
+
+* The first-vector word indexes the original orbit, the reference
+  for the probes and its reverse row recurrence. The actual matrices
+  give the observations and have the prescribed chain product.
+* Each endpoint pair indexes a reference frame for relative
+  coordinates. The relative matrices have to satisfy the hypotheses
+  of `count_fixed`. In particular they must have the individual chain
+  coefficients of this frame modulo $p$.
+* Within each endpoint pair, equality of relative matrices modulo $p$
+  must imply equality of indices. It suffices to establish this for
+  the actual list. The first and last labels need not be unique.
 
 ## Recover the bound
 
-Over $s$ places the count for fixed $X,t$ is at most $p^{s(n^2-a)}$.
-Multiplying by $|V|=p^{sa}$ leaves $p^{sn^2}$. A singular $n$ by $n$
-matrix kills at least $p-1$ nonzero vectors. Each nonzero vector is
-killed by exactly $p^{n(n-1)}$ matrices, by solving for one column.
-The fraction of singular matrices is therefore at most $1/(p-1)$.
-A union bound over the places shows $|G|≥p^{sn^2}/2$. Substitution
-gives the desired bound of two for the squared class mean.
+[**`SpreadKrylov.count_places`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaces.lean)
+multiplies the local estimates for lists of lengths $B_j$, giving
+$p^{sa}\prod_j B_j ≤ p^{sn^2}$. For a global count $H$ at fixed
+$X,t$, the theorem `level_bound` gives $|V|H ≤ 2|G|$ assuming
+$H ≤ \prod_j B_j$, the local hypotheses above, $2s≤p-1$ and the
+following two inequalities for a count $D$ of bad tuples.
 
-[The volume calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadDualVolume.lean)
-in iPRA uses the vector and covector together with the two blocks as
-labels, cancelling the probe multiplicity only after counting. It takes
-the injection bound and the singular count as hypotheses.
+$$
+p^{sn^2} ≤ |G|+D, \qquad (p-1)D ≤ s p^{sn^2}.
+$$
 
-The construction needs a finite enumeration of the split matrix
-groups, the actual trace and action identities, the two cancellations
-and the indicated injections in iPRA. It addresses only the character
-term in the level tests. The Gram, residual and moment estimates have
-separate hypotheses.
+To prove the second inequality, a singular $n$ by $n$ matrix kills
+at least $p-1$ nonzero vectors. Each nonzero vector is killed by
+exactly $p^{n(n-1)}$ matrices, by solving for one column. Sum this
+incidence bound over the places. The resulting lower bound for
+$|G|$ is checked by [`SpreadDualVolume.density`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadDualVolume.lean)
+given the two inequalities.
+
+The remaining tasks are to enumerate the actual split groups and
+admissible tuples, supply the recurrences and relative frames,
+prove separation and the global product bound, prove the singular
+matrix estimates and derive the trace and averaging identities.
+This argument concerns the character term in the level tests.
+The Gram, residual and moment estimates have separate hypotheses.
