@@ -36,7 +36,7 @@ private theorem matrix_at (q Q j places τ i : PTm n) :
     Γ ⊢[PRAAx] inst3 matrix τ i (data q Q j places) ≐ cell q Q j τ (entry places i) := by
   ipra_eval [matrix,data,subst_cell,subst_entry]
 
-private def mask (q Q τ : PTm n) := unitMask Q τ*classOneMask q τ
+def mask (q Q τ : PTm n) := unitMask Q τ*classOneMask q τ
 
 private theorem subst_mask {m : ℕ} (σ : Fin n → PTm m) (q Q τ : PTm n) :
     Syn.subst σ (mask q Q τ) = mask (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ τ) := by
@@ -92,7 +92,7 @@ private theorem column_at (q Q j places i : PTm n)
     ((matrix_at (sh q) (sh Q) (sh j) (sh places) (var 0) (sh i)).eqTrans
       (body_at (sh q) (sh Q) (sh j) (var 0) (entry (sh places) (sh i))).eqSymm)
 
-private def marked (q Q j places τ : PTm n) :=
+def marked (q Q j places τ : PTm n) :=
   mask q Q τ*selected places (partnerAt Q j τ)
 
 ipra_subst marked [subst_mask,subst_selected,subst_partner]
@@ -101,7 +101,7 @@ def body : PTm 2 :=
   let z := var 1
   marked (fstT (fstT z)) (sndT (fstT z)) (fstT (sndT z)) (sndT (sndT z)) (var 0)
 
-private theorem body_read (q Q j places τ : PTm n) :
+theorem body_read (q Q j places τ : PTm n) :
     Γ ⊢[PRAAx] inst2 body τ (data q Q j places) ≐ marked q Q j places τ := by
   ipra_eval [body,subst_marked]
   dsimp only [data]
