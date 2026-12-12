@@ -52,6 +52,7 @@ import IPRADerivations.Core.Header
 import IPRADerivations.Algebra.CayleyHamilton
 import IPRADerivations.Algebra.AdjugateInverse
 import IPRADerivations.Algebra.CayleyHamiltonGeneral
+import IPRADerivations.Algebra.IsometryNewtonStep
 import IPRADerivations.Algebra.AdjugatePolynomial
 import IPRADerivations.Algebra.PrincipalMinors
 import IPRADerivations.Algebra.DeterminantLaws
