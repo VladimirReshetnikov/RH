@@ -6184,8 +6184,10 @@ The four tasks below describe what is needed for a determinant proof.
    the actual columns and prove the original diagonal formula
    and scale-32 comparison for these same matrices. The
    [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
-   reduces the latter to a moment bound before restricting
-   the group index and a translation identity on the chosen rows.
+   uses the moment bound before restricting the group index.
+   Verify the [product laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProducts.lean)
+   for the projection and each raw error, and the [Gram identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselNormalize.lean)
+   for the amplitudes. These imply the required translation identity.
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -6209,7 +6211,11 @@ The four tasks below describe what is needed for a determinant proof.
    handles conductor two with symmetry and one simultaneous
    residue solution. For each larger selected frequency, prove
    the ordinary or doubled block condition or exhibit a nonzero
-   response on the radical. Identify the independent equations
+   response on the radical. A [coprime completion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussGoodChannels.lean)
+   of the weighted trace columns suffices for the block condition.
+   One [simultaneous completion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackRank.lean)
+   works for all frequencies with an invertible digit.
+   Identify the independent equations
    and compare the shell count with the resulting series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
@@ -6250,8 +6256,10 @@ The four tasks below describe what is needed for a determinant proof.
    obeys the lattice translation law to within `1/E` at the
    scheduled precision. The [normalized evaluator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiPointName.lean)
    gives a complex point name with the [canonical lattice phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCanonicalPhase.lean).
-   Identify it with the normalized theta section and recover
-   its algebraic values and conjugates at the period addresses.
+   A [scheduled comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeSchedule.lean)
+   with the damped holomorphic series now includes the Gaussian
+   and phase factors. Identify the resulting section algebraically
+   and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
@@ -6281,9 +6289,14 @@ The four tasks below describe what is needed for a determinant proof.
    at exceptional primes one can use [unpowered coefficient bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean)
    when both extra charges are nonnegative. The
    [inverse tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexPrograms.lean)
-   are computed from the forward changes. Supply the actual
-   matrices, weighted columns, forward identity, full rank of
-   the changed action and prices for the [nonzero minors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMinors.lean).
+   are computed from the forward changes. Supply the matrices,
+   weighted columns and forward identity. In the power basis,
+   two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
+   suffice for rank and the inverse prices. Alternatively prove
+   the [three integral inclusions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexImages.lean)
+   on a common local lattice with a nonsingular basis. Both
+   approaches accept [cofactor identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCofactorPair.lean)
+   in the defining polynomial quotient.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
