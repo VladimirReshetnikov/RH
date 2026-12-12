@@ -94,7 +94,8 @@ original modulus. -/
 def unitMask (Q τ : PTm n) := eqb (gcd τ Q) one
 def classOneMask (q τ : PTm n) := eqb (rem τ q) (rem one q)
 
-private def aBody : PTm 2 :=
+/-- The class-one place contribution, including its unit mask. -/
+def aBody : PTm 2 :=
   let τ := var 0
   let z := fstT (var 1)
   let s := sndT (var 1)
@@ -103,7 +104,8 @@ private def aBody : PTm 2 :=
   let N := sndT cuts
   unitMask Q τ*classOneMask (fstT s) τ*localSum N z (sndT s) τ
 
-private def totalBody : PTm 2 :=
+/-- The contribution of every unit place at its own selected weight. -/
+def totalBody : PTm 2 :=
   let τ := var 0
   let z := var 1
   let rhs := sndT z

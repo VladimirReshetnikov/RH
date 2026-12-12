@@ -107,6 +107,31 @@ theorem supported (s : SourceData) (w : PTm 2) (N y : PTm n)
       exact (both.allOpen.wk.impE inside).andE₂
     exact congrAdd pos neg.eqSymm
 
+/-- The unrounded positive sum uses only primes below the far
+cutoff. Within that prefix the supported weight is the full weight. -/
+theorem positive_prefix (s : SourceData) (w : PTm 2) (N y : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one (scalarAt s.conductor y))
+    (hx : Γ ⊢[PRAAx] le one (scalarAt s.near y))
+    (hN : Γ ⊢[PRAAx] le (scalarAt s.near y) (scalarAt s.far y))
+    (hb : Γ ⊢[PRAAx] le one (scalarAt s.base y))
+    (div : Γ ⊢[PRAAx] dvd (scalarAt s.conductor y*scalarAt s.far y) (scalarAt s.base y))
+    (inside : Γ ⊢[PRAAx] le (scalarAt s.far y) N) :
+    Γ ⊢[PRAAx] ap2 (sumF (s.signed.pos*column s w)) N y ≐
+      ap2 (sumF (s.signed.pos*w)) (scalarAt s.far y) y := by
+  let X := scalarAt s.far y
+  have cut : Γ ⊢[PRAAx] ap2 (sumF (s.signed.pos*column s w)) N y ≐
+      ap2 (sumF (s.signed.pos*column s w)) X y := by
+    ipra_sum_cut from inside [small] with [hQ,hx,hN,hb,div] using [X,subst_scalarAt]
+    rw [inst2_mul]
+    let y' := Syn.shift y
+    exact mul_eq_zero_of_left (TerminalPrimeExponentSupport.positive_zero_after_far s _ y'
+      hQ hx hN hb div (le_add_right _ _))
+  refine cut.eqTrans ?_
+  ipra_sum_congr [small] using [X,subst_scalarAt]
+  have positive := le_trans (Common.one_le_monus_of_lt _ _ small)
+    (le_add_right _ (eqb (var 0) (scalarAt s.exceptionPrime (Syn.shift y))))
+  exact weight_eq_of_mask s w s.signed.pos (var 0) (Syn.shift y) (Common.sg_of_one_le positive)
+
 /-- The literal support pays one logarithm per row below the far
 cutoff, plus the logarithm of the level prime. -/
 theorem log_budget (s : SourceData) (w : PTm 2) (y M F : PTm n)
@@ -132,6 +157,7 @@ theorem log_budget (s : SourceData) (w : PTm 2) (y M F : PTm n)
     ipra_specialize logBound at P as bound with [self] using [subst_logNum]
     exact le_trans (column_le s w P y) bound
 
+#print axioms positive_prefix
 #print axioms supported
 #print axioms log_budget
 

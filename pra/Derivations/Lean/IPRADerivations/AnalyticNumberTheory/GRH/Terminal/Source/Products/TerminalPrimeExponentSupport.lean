@@ -33,6 +33,22 @@ private theorem rounded_zero (a : ZB) (D : PTm 2) (i y : PTm n)
     ipra_ring
   exact .andI ((congrAp2 quoF (z.eqTrans eq) (.eqRefl d)).eqTrans (quo_zero d)) hn
 
+/-- The original positive numerator vanishes from the far cutoff onward. -/
+theorem positive_zero_after_far (s : SourceData) (i y : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one (scalarAt s.conductor y))
+    (hx : Γ ⊢[PRAAx] le one (scalarAt s.near y))
+    (hN : Γ ⊢[PRAAx] le (scalarAt s.near y) (scalarAt s.far y))
+    (hb : Γ ⊢[PRAAx] le one (scalarAt s.base y))
+    (div : Γ ⊢[PRAAx] dvd (scalarAt s.conductor y*scalarAt s.far y) (scalarAt s.base y))
+    (large : Γ ⊢[PRAAx] le (scalarAt s.far y) i) :
+    Γ ⊢[PRAAx] inst2 s.signed.pos i y ≐ zero := by
+  have hp := le_trans hx (le_trans hN large)
+  have gain := TerminalOriginalPrimeGainSum.zero_after_far (scalarAt s.twist y) i (scalarAt s.modulus y)
+    (scalarAt s.conductor y) (scalarAt s.places y) (scalarAt s.near y) (scalarAt s.far y)
+    (scalarAt s.base y) (scalarAt s.lifts y) (scalarAt s.rank y) hQ hp hx hN hb div large
+  rw [s.gain_at]
+  exact (congrMul gain (.eqRefl _)).eqTrans (zero_mul _)
+
 /-- The actual rounded signed gain vanishes except below the far
 cutoff and at the selected level prime. Both natural halves vanish. -/
 theorem zero_after_far (s : SourceData) (i y : PTm n)
@@ -44,17 +60,12 @@ theorem zero_after_far (s : SourceData) (i y : PTm n)
     (large : Γ ⊢[PRAAx] le (scalarAt s.far y) i)
     (other : Γ ⊢[PRAAx] neg (i ≐ scalarAt s.exceptionPrime y)) :
     Γ ⊢[PRAAx] inst2 s.rounded.pos i y ≐ zero ⋏ inst2 s.rounded.neg i y ≐ zero := by
-  have hp := le_trans hx (le_trans hN large)
-  have gain := TerminalOriginalPrimeGainSum.zero_after_far (scalarAt s.twist y) i (scalarAt s.modulus y)
-    (scalarAt s.conductor y) (scalarAt s.places y) (scalarAt s.near y) (scalarAt s.far y)
-    (scalarAt s.base y) (scalarAt s.lifts y) (scalarAt s.rank y) hQ hp hx hN hb div large
   have loss := TerminalOriginalPrimeLoss.beyond_cutoff (scalarAt s.twist y) i (scalarAt s.far y)
     (scalarAt s.exceptionPrime y) (scalarAt s.lifts y) (scalarAt s.placeCount y)
     (scalarAt s.near y*scalarAt s.base y) (scalarAt s.base y)
     (scalarAt s.baseLogNum y) (scalarAt s.baseLogDen y) large other
   apply rounded_zero
-  · rw [s.gain_at]
-    exact (congrMul gain (.eqRefl _)).eqTrans (zero_mul _)
+  · exact positive_zero_after_far s i y hQ hx hN hb div large
   · rwa [s.loss_at]
 
 #print axioms zero_after_far
