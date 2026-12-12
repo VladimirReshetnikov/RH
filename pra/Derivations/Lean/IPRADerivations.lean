@@ -2873,6 +2873,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealMagnitud
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealShares
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourPrimeShare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRowBound
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinSeed
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWindowWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourEnvelope
