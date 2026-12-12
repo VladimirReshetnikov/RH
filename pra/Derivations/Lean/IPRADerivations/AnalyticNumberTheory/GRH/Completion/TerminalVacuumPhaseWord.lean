@@ -50,7 +50,8 @@ ipra_subst actual [GaussianRationalTupleExpansion.subst_choiceProduct,subst_data
 ipra_subst allowance [cap,cyclicProductBudget,CharacterRootWrappedProduct.wrapBudget,
   CharacterRootPhaseCutoffs.productBudget,pw,PTm.subst_num,two]
 
-private theorem exponent_at (P w r i : PTm n) :
+/-- A live exponent summand is the corresponding coordinate product. -/
+theorem exponent_at (P w r i : PTm n) :
     Γ ⊢[PRAAx] inst2 exponentBody i (data P w r) ≐ entry w i*digit P r i := by
   simp only [exponentBody,inst2,subst_digit,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_mul]
