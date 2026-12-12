@@ -380,35 +380,61 @@ This step assumes the stated value of $F(I+A)$ and the Fourier
 formula at $gAg^{-1}$. The latter must also hold when the
 conjugated matrix falls outside $V$.
 
-For a list of $D>0$ terms of the dual average, write $B_i$ for
-the global count of admissible bases at term $i$. The
+## Compute the count in the correlation formula
+
+Index the $D=(p-1)|H|$ pairs $(X,t)$ with $X\in H$ and
+$t\in\mathbf F_p^\times$ by $i<D$. At a fixed $i$ the
+[restriction test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAdmissible.lean)
+accepts $g$ when
+
+$$
+tL(A)=\langle g^{-1}Xg,A\rangle\qquad\text{for every }A\in V.
+$$
+
+Let $B_i$ be the [number of accepted indices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTally.lean)
+in the group list. Given the support indices, vanishing off the
+support, the support values and Fourier inversion, the
+[reordered sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitReorder.lean)
+expresses $DC$ as a sum over $i$, then $g$, then $A\in V$.
+
+For accepted $g$ the innermost sum is $|V|$. Otherwise
+[bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDisagreement.lean)
+chooses the first $A_0$ where the two functionals disagree.
+Assume that $A\mapsto A+jA_0$ permutes the support indices for
+each $j\in\mathbf F_p$ and that the two functionals on this line
+have their prescribed affine values. Their slopes differ, so
+they [agree at one residue](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitSlope.lean).
+For fixed $A$ the [sum over $j$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitSweep.lean)
+is $1+(p-1)(-1/(p-1))=0$. Summing first over $A$ instead
+[repeats the original sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitOrbit.lean)
+$p$ times. Hence the original sum vanishes.
+
+Under these hypotheses the [correlation identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPrice.lean)
+and, given the local basis lists and global comparison, the
 [aggregate bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCounting.lean)
-sums the local estimates, given the basis lists and global
-comparison, to obtain
+give
 
 $$
-|V|\sum_{i<D} B_i \le 2D|G|.
+DC=|V|\sum_{i<D} B_i \le 2D|G|.
 $$
 
-Thus the remaining correlation comparison is
-$DC\le |V|\sum_{i<D} B_i$. In the proposed argument the terms
-are the pairs $(X,t)$ in $H\times\mathbf F_p^\times$ and
-the comparison is an equality. The
-[level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLevel.lean)
-accepts the inequality and transfers the bound to the original
-character under the phase-trace and projection hypotheses.
+The [level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTallyLevel.lean)
+takes the computed counts as the global sizes in the basis test
+and transfers the estimate to the original character under the
+phase-trace and projection hypotheses.
 
 ## What remains
 
-Construct the actual reduction to the split model, including the
-scalar conjugations and the phase-trace identity. Construct the
-dual list and prove the Fourier formula on and off the support.
-For the counting step, supply admissible lists, recurrences and
-relative frames. Prove separation in each fibre and the global
-product bound, then compare the full correlation with these
-counts by the change of summation order above.
-The projection still needs orthogonality, conjugacy invariance of
-its scaled first row and the diagonal bound.
+* Construct the split model, the support and dual lists, and the
+  scalar conjugations. Verify the support indexing, the character
+  values and Fourier inversion, including off the support.
+* Implement the translations on the encoded support. Verify the
+  inverse permutations and the two affine laws used above.
+* For the computed counts $B_i$, supply the local admissible lists,
+  recurrences and relative frames. Prove separation in each fibre
+  and the global product bound.
+* Verify the phase-trace identity, orthogonality of the projection,
+  conjugacy invariance of its scaled first row and the diagonal bound.
 
 This argument concerns the character term in the level tests.
 The Gram, residual and moment estimates have separate hypotheses.
