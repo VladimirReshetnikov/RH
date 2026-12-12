@@ -32,7 +32,7 @@ private theorem subst_gcd {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
 
 private theorem subst_partner {m : ℕ} (σ : Fin n → PTm m) (Q p e τ : PTm n) :
     Syn.subst σ (partner Q p e τ) = partner (Syn.subst σ Q) (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ τ) := by
-  simp only [partner,subst_gcd,pw,rem,subst_ap2,subst_eqb,PTm.subst_mul,PTm.subst_add,
+  simp only [partner,TerminalOriginalPrimeGain.partnerAt,subst_gcd,pw,rem,subst_ap2,subst_eqb,PTm.subst_mul,PTm.subst_add,
     PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,one]
 ipra_subst selected [sg,length,subst_ap2]
 ipra_subst gainRow [subst_partner,subst_selected,PrimeRemainderPlaceWeights.subst_placeWeight,subst_row,fact]
@@ -42,7 +42,7 @@ second pair stores the near and far cutoffs. -/
 def data (d p Q places x N b : PTm n) :=
   pairT (pairT d p) (pairT (pairT Q places) (pairT (pairT x N) b))
 
-private def placeData (z Y τ : PTm n) := pairT z (pairT Y τ)
+def placeData (z Y τ : PTm n) := pairT z (pairT Y τ)
 
 private def powerTerm (e y : PTm n) :=
   let z := fstT y
@@ -52,7 +52,7 @@ private def powerTerm (e y : PTm n) :=
     (fstT (fstT rhs)) (sndT (fstT rhs)) (fstT (fstT lower)) (sndT (fstT lower)) (sndT lower)
     (fstT (sndT y)) (sndT (sndT y))
 
-private def powerBody : PTm 2 := powerTerm (var 0) (var 1)
+def powerBody : PTm 2 := powerTerm (var 0) (var 1)
 
 ipra_subst data
 ipra_subst placeData

@@ -24,10 +24,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The original partner action reads the class of (-p^e), with the
 identity class as the fallback. -/
-def partner (Q p e τ : PTm n) :=
-  let q := pw p e
-  let unit := eqb (gcd q Q) one
-  rem (τ*(unit*monus Q (rem q Q)+monus one unit)) Q
+def partnerAt (Q j τ : PTm n) :=
+  let unit := eqb (gcd j Q) one
+  rem (τ*(unit*monus Q (rem j Q)+monus one unit)) Q
+
+def partner (Q p e τ : PTm n) := partnerAt Q (pw p e) τ
 
 private def visit : PTm 2 :=
   eqb (entry (fstT (var 1)) (var 0)) (sndT (var 1))
@@ -73,6 +74,29 @@ theorem original_zero (d p e Q places x N b Y τ : PTm n)
   exact zero_at_exponent d p e Y W (fact N) N hp
     (weight_cap m Q x N b Y hQ hx hN hb div hY) large
 
+theorem zero_at_zero_exponent (d p e Q places x N b Y τ : PTm n)
+    (atZero : Γ ⊢[PRAAx] e ≐ zero) :
+    Γ ⊢[PRAAx] gainRow d p e Q places x N b Y τ ≐ zero := by
+  have vanish := (Common.congrSg atZero).eqTrans sg_zero
+  have countZero : Γ ⊢[PRAAx] TerminalLocalPrimeGain.multiplicity d p e ≐ zero := by
+    unfold TerminalLocalPrimeGain.multiplicity
+    exact (congrMul vanish (.eqRefl _)).eqTrans (zero_mul _)
+  exact mul_eq_zero_of_left countZero
+
+/-- Every prime power from the far cutoff onward gives a zero
+local gain at either computed partner weight. -/
+theorem zero_at_far_power (d p e Q places x N b Y τ : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hp : Γ ⊢[PRAAx] le one p)
+    (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
+    (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
+    (hY : Γ ⊢[PRAAx] le Y (x*b)) (far : Γ ⊢[PRAAx] le N (pw p e)) :
+    Γ ⊢[PRAAx] gainRow d p e Q places x N b Y τ ≐ zero := by
+  let m := selected places (partner Q p e τ)
+  let W := placeWeight m x N b
+  have vanish := zero_at_cutoff p e Y W (fact N) N hp far
+    (weight_cap m Q x N b Y hQ hx hN hb div hY)
+  exact mul_eq_zero_of_right vanish
+
 /-- A prime at or above the far cutoff gives zero local gain at
 every exponent. -/
 theorem zero_after_far (d p e Q places x N b Y τ : PTm n)
@@ -81,23 +105,10 @@ theorem zero_after_far (d p e Q places x N b Y τ : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
     (hY : Γ ⊢[PRAAx] le Y (x*b)) (large : Γ ⊢[PRAAx] le N p) :
     Γ ⊢[PRAAx] gainRow d p e Q places x N b Y τ ≐ zero := by
-  let m := selected places (partner Q p e τ)
-  let W := placeWeight m x N b
-  change Γ ⊢[PRAAx] row d p e Y W (fact N) ≐ zero
-  unfold row
-  refine .orE (zero_or_succ e) ?_ ?_
-  · ipra_branch atZero
-    have vanish := (Common.congrSg atZero).eqTrans sg_zero
-    have countZero : (e ≐ zero)::Γ ⊢[PRAAx] TerminalLocalPrimeGain.multiplicity d p e ≐ zero := by
-      unfold TerminalLocalPrimeGain.multiplicity
-      exact (congrMul vanish (.eqRefl _)).eqTrans (zero_mul _)
-    exact (congrMul countZero (.eqRefl _)).eqTrans (zero_mul _)
-  · ipra_branch positive with [far := large, primePositive := hp, qPositive := hQ,
-      nearPositive := hx, cut := hN, basePositive := hb, divides := div, weight := hY]
-    have cutPower := le_trans far (le_base_pw (Common.one_le_of_pos positive))
-    have vanish := zero_at_cutoff p e Y W (fact N) N primePositive cutPower
-      (weight_cap m Q x N b Y qPositive nearPositive cut basePositive divides weight)
-    exact (congrMul (.eqRefl _) vanish).eqTrans (mul_zero _)
+  refine .orE (zero_or_succ e) (zero_at_zero_exponent _ _ _ _ _ _ _ _ _ _ Prf.hyp0) ?_
+  ipra_branch positive with [large,hp,hQ,hx,hN,hb,div,hY]
+  have cutPower := le_trans large (le_base_pw (Common.one_le_of_pos positive))
+  exact zero_at_far_power d p e Q places x N b Y τ hQ hp hx hN hb div hY cutPower
 
 #print axioms zero_after_far
 #print axioms original_zero

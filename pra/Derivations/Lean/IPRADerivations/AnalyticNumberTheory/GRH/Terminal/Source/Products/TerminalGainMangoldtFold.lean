@@ -107,7 +107,7 @@ private theorem dense_weighted_at (f w : PTm 2) (j y z : PTm n) :
   exact congrMul (congrInst2 f (.eqRefl _) (fst_pair y z))
     (congrAp2 (sumF (lamB w)) (.eqRefl _) (congrPairT (.eqRefl _) (snd_pair y z)))
 
-private def primeTerm (f w : PTm 2) (N p y z : PTm n) :=
+def primeTerm (f w : PTm 2) (N p y z : PTm n) :=
   (isP p*inst2 w p z)*ap2 (sumF (powerBody f)) (binaryLength N) (pairT N (pairT p y))
 
 ipra_subst primeTerm [subst_isP,subst_inst2,subst_binaryLength,subst_ap2]
@@ -116,7 +116,7 @@ def primeWeighted (f w : PTm 2) : PTm 2 :=
   let data := sndT (var 1)
   primeTerm f w (fstT (var 1)) (var 0) (fstT data) (sndT data)
 
-private theorem prime_weighted_at (f w : PTm 2) (N p y z : PTm n) :
+theorem prime_weighted_at (f w : PTm 2) (N p y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (primeWeighted f w) p (pairT N (pairT y z)) ≐ primeTerm f w N p y z := by
   simp only [primeWeighted,inst2,subst_primeTerm,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
