@@ -1339,6 +1339,70 @@ $$
 The second Gram identity now has size $K\times K$.
 Both energy estimates still apply to the original $Y_0$.
 
+### A scalar correction at a split prime
+
+[The scalar observation theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbePrime.lean)
+offers another way to pay the same $128d$ at one prime. Its purpose
+is to let the arithmetic construction approximate a scalar sum
+without transporting a local isometry at every selected address.
+
+Keep $D_g$, $Z$, $Y_0=aZ$, $K=2b^4$ and the same split-prime and
+commutation hypotheses. Let $E_g$ be the regular action on each
+of $C$ disjoint blocks of $G$ rows. Choose $J,\lambda\ge1$ and two
+Gaussian rational matrices $V,F$ of size $CG\times\ell$ with
+
+$$
+\|V\|_F^2\le\lambda Jd,\qquad
+\lambda K^2\|F\|_F^2\le Jd.
+$$
+
+The [old moment allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeAllowance.lean)
+$b^{12}\|F\|_F^2\le Jd$ suffices for $4\lambda\le b^4$.
+For example, $\lambda=4$ works from $b=2$ onward.
+Consider the scalar function
+
+$$
+Y_g=\frac{J\operatorname{tr}(Z^*D_g Z)
+             -\operatorname{tr}(V^*E_g F)}{Jd}.
+$$
+
+Use the squared error test on $MY-R$ above, or check
+$|Y_g-z_g|\le1/W$ against the same rounded samples. To see why
+this suffices, put $Q=\sum_g w_g E_g$. This is an orthogonal
+projector. The [weighted square inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeBound.lean)
+applied to $V-\lambda K QF$ gives
+
+$$
+K\operatorname{Re}\operatorname{tr}(V^*QF)\le Jd.
+$$
+
+In fact the [trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeEnergy.lean)
+gives the following identity for the removed frame $X$,
+
+$$
+J\|X\|_F^2=32Jd\operatorname{Re}\langle a,Y\rangle
+           +32K\operatorname{Re}\operatorname{tr}(V^*QF),
+\qquad a_g=K P_{0,g}.
+$$
+
+The rational reference costs at most $64Jd$, the error in the
+scalar comparison at most $32Jd$, and the correction at most
+$32Jd$. Division by $J$ gives the required bound.
+
+When $D_g$ and $E_g$ read rows by $f_g$ and $t_g$, respectively,
+the [undivided test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeEntries.lean)
+uses only entries of two fixed products,
+
+$$
+\left|J\sum_{i<M}(ZZ^*)_{f_g(i),i}
+      -\sum_{j<CG}(FV^*)_{t_g(j),j}-Jd z_g\right|\le Jd/W.
+$$
+
+It also suffices to check that every translating matrix $U$ satisfies
+$U_{f_g(i),f_g(j)}=U_{i,j}$. [Simultaneous invariance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeTranslate.lean)
+gives commutation even if the entries use different rational codes.
+The proof still needs the split action law on the ambient rows.
+
 ### Open inputs
 
 * Realize the good tuples as types in the actual representation.
@@ -1359,5 +1423,9 @@ Both energy estimates still apply to the original $Y_0$.
   by bounding the total squared error on scalar means or testing
   the original traces. The weighted diagonal criterion above
   remains an alternative.
+* For the scalar correction, construct $Z,V,F$ and the split action.
+  Prove the two norm bounds, the scalar comparison, the commutation
+  and the identity-translate scaling. This route removes the selected
+  addresses and their class laws from the hypotheses.
 
 The unprojected Gram and second-moment bounds also remain open.
