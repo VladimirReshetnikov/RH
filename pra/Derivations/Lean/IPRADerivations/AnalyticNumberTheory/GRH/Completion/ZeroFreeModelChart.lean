@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelPole
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ZeroFreeModelAlgebra
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LastCentreGerm
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumChartZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ModelJoinProduct
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
 
@@ -90,7 +91,7 @@ open PoleSumGerm (weightsBounded)
 open PoleSumChart (polarApart polarBounds polarRadius polarCap polarChart polar_chart_length
   polar_chart_evaluation polar_germ_cap_point polar_overlap)
 open PoleSumStage (polar_radius_cap)
-open LastCentreGerm (truncated_product_zero polar_chart_zero)
+open PoleSumChartZero (truncated_product_zero polar_chart_zero)
 open ZeroFreeModelPole (poleChart pole_chart_length pole_radius_cap pole_overlap pole_chart_zero)
 open ZeroFreeModelAlgebra (zeroFreeModel)
 
