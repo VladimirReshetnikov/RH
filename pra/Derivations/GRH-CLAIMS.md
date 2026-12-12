@@ -5816,9 +5816,15 @@ determinant argument.
   added summand. For determinant `D^i` at rank `i`, the
   [common discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborRankTests.lean)
   and quotient can be computed from the height of the tower.
-  We still need the integral forms and maps, their determinant
-  formulas, a good prime, the forward generator and trace
-  conditions, lattice lists, marked splittings, frames and shell counts.
+  The [repeated trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborReplicatedDeterminant.lean)
+  obtains `D^i` from one block and a recorded product of unitriangular
+  changes of basis. The [generated family](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGeneratedDimension.lean)
+  supplies both prime-square scales and the determinant of the
+  complement. The [discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFamilyDiscriminant.lean)
+  can be computed from the integral block given its determinant sign.
+  Construct the integral block and basis tables, prove that sign and
+  the metric bounds, and give a good prime, maps, local agreements,
+  lattice lists, marked splittings, cardinalities and shell counts.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -5865,8 +5871,13 @@ determinant argument.
   coordinate. The [signed Gauss square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSquare.lean)
   controls specialization of a [product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticProductRows.lean).
   The [frame bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFrameCoordinateBound.lean)
-  uses the stored coefficients. We still need the actual table,
-  its torsion values, the embedding bounds and a common generator.
+  uses the stored coefficients. Given integral coefficient rows,
+  the [shift calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftRows.lean)
+  combines denominators `M, P, P²` and applies the signed trace to
+  get denominator `M P³`. The [matrix calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierShiftMatrix.lean)
+  reads both coordinates in the basis `1, (1+G)/2`. We still need
+  those integral rows for the actual representatives, the torsion
+  values, the embedding bounds and a common generator.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -5901,8 +5912,16 @@ determinant argument.
   [sum has energy at most X²H](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedEnergy.lean).
   This gives a sufficient [path bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedPathLimit.lean).
   The [unweighted variant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRestrictedResponseReadings.lean)
-  also charges the square of a uniform coefficient bound. It
-  remains to show the bounds fit the actual support and weights.
+  also charges the square of a uniform coefficient bound.
+  A [weighted Cauchy estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedWeyl.lean)
+  gives `L²R` if the absolute real and imaginary coefficient parts
+  sum to `L` and every unweighted response has energy at most `R`.
+  This avoids a separate support size factor. The
+  [power criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSupportPower.lean)
+  pays for the coefficient mass using the Euclidean sum bound
+  `M^(3 f t N²)`, the sampling precision and the condition
+  `binaryLength(M) · 3 f t N² ≤ x^60`. The actual sum, approximation,
+  precision, responses and size comparisons remain to be proved.
 * **Finite primes.** [The Newton polygon](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean)
   recovers sorted valuations from local partial product data aligned
   with the final polynomial. A separate [local basis test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalConjugation.lean)
