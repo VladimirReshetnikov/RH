@@ -4772,13 +4772,20 @@ embeddings, and a logarithm scale. The prime programs are computed.
   [row estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassIncidence.lean)
   charges only coincident zeros, at most the marked count divided by
   `J−1`. The total must be at most twice the size of the averaging
-  group. Constructing the matrices, proving the scalar sum, finding the
-  shifts and bounding the counts for the actual groups remain open.
+  group. At a prime `J`, the [scalar sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassTableTrace.lean)
+  follows if the conjugated trace on the support has entries
+  `Z(u·j mod J)` at the nonzero scalars, where `u < J`, `Z(0) = 1` and
+  `∑ Z = 0`, with zero samples off the support. Constructing the matrices
+  and this table, verifying the entries, finding the shifts and bounding
+  the counts for the actual groups remain open.
 * **Second moment.** One [sufficient mass estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquare.lean)
   uses vectors of norm `p²` as marks. The finite transport bound allows
   repeated labels for each lower-rank class. A lower count at half the
   predicted density suffices with the [available allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquareSeries.lean).
-  Both the transport construction and the lower count remain open.
+  The [orientation count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBound.lean)
+  allows the reverse label to depend on the chosen isometry of the
+  complement. Constructing the actual lattice transports and proving
+  the lower count remain open.
 
 The character and mass estimates address parts of the
 [two-level test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean).
@@ -4786,6 +4793,26 @@ The full Gram and residual estimates are also needed, as are the
 determinant construction, the embedding estimates and the final
 comparison of costs. The criteria below are alternative ways to obtain
 the scalar inequalities.
+
+**Alternative using a rational norm.** The same two-level estimates
+can also be used with [one nonzero rational number](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedComparison.lean)
+at the selected rank. The intended number is the field norm of the
+determinant. This route needs a bound on its absolute value, the prime
+bounds and the comparison of costs. It allows signed corrections for
+the index, denominators and change of volume. When deriving a local
+bound by [averaging over embeddings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalEmbeddingMean.lean),
+the multiplicities must sum to the field degree and the weighted
+valuations must recover the valuation of this very rational number.
+The common field, norm and bounds still have to be constructed.
+
+One part of the [cost estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchActualPrice.lean)
+uses three disjoint sets of places. The first-row excess occurs on all
+class-one places, the larger weight only on the sparse class-minus-one
+places. The remaining places have neither. This corrects an earlier
+model in which the excess and larger weight occurred together.
+The [mask calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchDisjointPlaces.lean)
+proves disjointness. The numerical estimate for these rows still needs
+to be related to the determinant at the complex embeddings.
 
 **Product-group criterion.**
 
