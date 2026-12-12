@@ -46,62 +46,48 @@ def scalarBody : PTm 2 := scalarMajorant (field0 (var 1)) (fstT (field5 (var 1))
 theorem scalar_body_at (i p v q M a C E R N : PTm n) : Γ ⊢[PRAAx]
     inst2 scalarBody i (sampleData p M a C E (majorantData v q R N)) ≐
       scalarMajorant p v q R (a*M+C*i) (E*M) N := by
-  let x := sampleData p M a C E (majorantData v q R N)
-  have dataRead := field5_at (Γ := Γ) p M a C E (majorantData v q R N)
-  have e0 := (congrFst dataRead).eqTrans (fst_pair v (pairT q (pairT R N)))
-  have e1 := (congrFst (congrSnd dataRead)).eqTrans ((congrFst (snd_pair v (pairT q (pairT R N)))).eqTrans (fst_pair q (pairT R N)))
-  have e2 := (congrFst (congrSnd (congrSnd dataRead))).eqTrans
-    ((congrFst (congrSnd (snd_pair v (pairT q (pairT R N))))).eqTrans ((congrFst (snd_pair q (pairT R N))).eqTrans (fst_pair R N)))
-  have e3 := (congrSnd (congrSnd (congrSnd dataRead))).eqTrans
-    ((congrSnd (congrSnd (snd_pair v (pairT q (pairT R N))))).eqTrans ((congrSnd (snd_pair q (pairT R N))).eqTrans (snd_pair R N)))
-  have atTime : Γ ⊢[PRAAx] field2 x*field1 x+field3 x*i ≐ a*M+C*i :=
-    congrAdd (congrMul (field2_at p M a C E (majorantData v q R N)) (field1_at p M a C E (majorantData v q R N)))
-      (congrMul (field3_at p M a C E (majorantData v q R N)) (.eqRefl i))
-  have atDen : Γ ⊢[PRAAx] field4 x*field1 x ≐ E*M :=
-    congrMul (field4_at p M a C E (majorantData v q R N)) (field1_at p M a C E (majorantData v q R N))
+  let x := sampleData p M a C E (majorantData v q R N); have dR := field5_at (Γ := Γ) p M a C E (majorantData v q R N)
   have in5 : ![field0 x,fstT (field5 x),fstT (sndT (field5 x)),fstT (sndT (sndT (field5 x))),field2 x*field1 x+field3 x*i,field4 x*field1 x,sndT (sndT (sndT (field5 x)))] (5 : Fin 7) = field4 x*field1 x := rfl
   have in6 : ![field0 x,fstT (field5 x),fstT (sndT (field5 x)),fstT (sndT (sndT (field5 x))),field2 x*field1 x+field3 x*i,field4 x*field1 x,sndT (sndT (sndT (field5 x)))] (6 : Fin 7) = sndT (sndT (sndT (field5 x))) := rfl
-  have out5 : ![p,v,q,R,a*M+C*i,E*M,N] (5 : Fin 7) = E*M := rfl
-  have out6 : ![p,v,q,R,a*M+C*i,E*M,N] (6 : Fin 7) = N := rfl
+  have out5 : ![p,v,q,R,a*M+C*i,E*M,N] (5 : Fin 7) = E*M := rfl; have out6 : ![p,v,q,R,a*M+C*i,E*M,N] (6 : Fin 7) = N := rfl
   ipra_congr (scalarMajorant (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7) with
-    [field0_at p M a C E _, e0, e1, e2, atTime, atDen, e3] using [scalarBody, inst2, x, in5, in6, out5, out6]
+    [field0_at p M a C E _, (congrFst dR).eqTrans (fst_pair _ _),
+      (congrFst (congrSnd dR)).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)),
+      (congrFst (congrSnd (congrSnd dR))).eqTrans ((congrFst (congrSnd (snd_pair _ _))).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))),
+      congrAdd (congrMul (field2_at p M a C E _) (field1_at p M a C E _)) (congrMul (field3_at p M a C E _) (.eqRefl i)),
+      congrMul (field4_at p M a C E _) (field1_at p M a C E _),
+      (congrSnd (congrSnd (congrSnd dR))).eqTrans ((congrSnd (congrSnd (snd_pair _ _))).eqTrans ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))]
+    using [scalarBody, inst2, x, in5, in6, out5, out6]
 
 def scaledEval (r t x : PTm n) : PTm n := scaledMonomial r (fstT x) (fstT t) (sndT t) (sndT x)
 def scaledF : PR 3 := PTm.toPR (scaledEval (var 0) (var 1) (var 2))
 ipra_subst scaledEval
 
 theorem scaled_at (r t d N : PTm n) : Γ ⊢[PRAAx]
-    ap3 scaledF r t (pairT d N) ≐ qmul (radiusPoint one N) (ap3 GaussianMonomialDecayQuadrature.evaluatorF r t d) := by
-  have raw : Γ ⊢[PRAAx] ap3 scaledF r t (pairT d N) ≐ scaledEval r t (pairT d N) := by
-    simpa [scaledF,ap3] using toPR_eq (Γ := Γ) (scaledEval (var 0) (var 1) (var 2) : PTm 3) ![r,t,pairT d N]
-  have read : Γ ⊢[PRAAx] scaledEval r t (pairT d N) ≐ scaledMonomial r d (fstT t) (sndT t) N := by
-    ipra_congr (scaledMonomial (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-      [.eqRefl r, fst_pair d N, .eqRefl (fstT t), .eqRefl (sndT t), snd_pair d N] using [scaledEval]
-  have eta : Γ ⊢[PRAAx] ap3 GaussianMonomialDecayQuadrature.evaluatorF r t d ≐ GaussianMonomialDecayMajorant.sample r d (fstT t) (sndT t) :=
-    by simpa [GaussianMonomialDecayQuadrature.evaluatorF,ap3,GaussianMonomialDecayQuadrature.evaluator] using
-      toPR_eq (Γ := Γ) (GaussianMonomialDecayQuadrature.evaluator (var 0) (var 1) (var 2) : PTm 3) ![r,t,d]
-  exact raw.eqTrans (read.eqTrans (qmul_congr (.eqRefl _) eta.eqSymm))
+    ap3 scaledF r t (pairT d N) ≐ qmul (radiusPoint one N) (ap3 GaussianMonomialDecayQuadrature.evaluatorF r t d) :=
+  (show Γ ⊢[PRAAx] ap3 scaledF r t (pairT d N) ≐ scaledEval r t (pairT d N) by
+    simpa [scaledF,ap3] using toPR_eq (Γ := Γ) (scaledEval (var 0) (var 1) (var 2) : PTm 3) ![r,t,pairT d N]).eqTrans
+    ((show Γ ⊢[PRAAx] scaledEval r t (pairT d N) ≐ scaledMonomial r d (fstT t) (sndT t) N by
+      ipra_congr (scaledMonomial (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
+        [.eqRefl r, fst_pair d N, .eqRefl (fstT t), .eqRefl (sndT t), snd_pair d N] using [scaledEval]).eqTrans
+      (qmul_congr (.eqRefl _) (show Γ ⊢[PRAAx] ap3 GaussianMonomialDecayQuadrature.evaluatorF r t d ≐
+          GaussianMonomialDecayMajorant.sample r d (fstT t) (sndT t) by
+        simpa [GaussianMonomialDecayQuadrature.evaluatorF,ap3,GaussianMonomialDecayQuadrature.evaluator] using
+          toPR_eq (Γ := Γ) (GaussianMonomialDecayQuadrature.evaluator (var 0) (var 1) (var 2) : PTm 3) ![r,t,d]).eqSymm))
 
 theorem scaled_quadrature (r M a C E d N : PTm n) : Γ ⊢[PRAAx]
     quadrature scaledF r M a C E (pairT d N) ≐
       qmul (radiusPoint one N) (quadrature GaussianMonomialDecayQuadrature.evaluatorF r M a C E d) := by
-  let f := sampleBody scaledF
-  let g := sampleBody GaussianMonomialDecayQuadrature.evaluatorF
-  let x := sampleData r M a C E (pairT d N)
-  let y := sampleData r M a C E d
-  let c := radiusPoint one N
-  let w := weight C E M
-  let S := sum g M y
+  let f := sampleBody scaledF; let g := sampleBody GaussianMonomialDecayQuadrature.evaluatorF
+  let x := sampleData r M a C E (pairT d N); let y := sampleData r M a C E d
+  let c := radiusPoint one N; let w := weight C E M; let S := sum g M y
   have rows : Γ ⊢[PRAAx] termsEqual f (multiplyBody g) M x (pairT c y) := by
-    unfold termsEqual
-    ipra_enter [_hi] using [x, y, c]
-    let i : PTm (n + 1) := var 0
-    exact ((sample_body_at scaledF i _ _ _ _ _ _).eqTrans
-      ((scaled_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) (sample_body_at GaussianMonomialDecayQuadrature.evaluatorF i _ _ _ _ _ _).eqSymm))).eqTrans
-        (multiply_body_at g _ i _).eqSymm
-  have sumEq := (GaussianRationalFiniteSum.sum_congr_bounded f (multiplyBody g) M x (pairT c y) rows).eqTrans
-    (GaussianRationalFiniteSum.sum_multiply g c M y)
-  exact (qmul_congr (.eqRefl w) sumEq).eqTrans
+    unfold termsEqual; ipra_enter [_hi] using [x, y, c]
+    exact ((sample_body_at scaledF (var 0) _ _ _ _ _ _).eqTrans ((scaled_at _ _ _ _).eqTrans
+      (qmul_congr (.eqRefl _) (sample_body_at GaussianMonomialDecayQuadrature.evaluatorF (var 0) _ _ _ _ _ _).eqSymm))).eqTrans
+      (multiply_body_at g _ (var 0) _).eqSymm
+  exact (qmul_congr (.eqRefl w) ((GaussianRationalFiniteSum.sum_congr_bounded f (multiplyBody g) M x (pairT c y) rows).eqTrans
+      (GaussianRationalFiniteSum.sum_multiply g c M y))).eqTrans
     ((GaussianReciprocalHorner.qmul_associative w c S).eqSymm.eqTrans
       ((qmul_congr (GaussianRationalPowerAlgebra.qmul_commutative w c) (.eqRefl S)).eqTrans
         (GaussianReciprocalHorner.qmul_associative c w S)))
@@ -111,23 +97,16 @@ ipra_subst source [GaussianEulerUpperPowerCoefficients.source, ComplexLogarithmR
 theorem grid_guards (i z R B a C E T N M : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (h : Γ ⊢[PRAAx] source z R B a C E T N M) : Γ ⊢[PRAAx]
     GaussianBetaUpperRowDampedError.source z R B (a*M+C*i) (E*M) N ⋏ le (a*M+C*i) (T*(E*M)) := by
-  have he := h.andE₂.andE₁
   have hm := h.andE₂.andE₂.andE₁
-  have ha := h.andE₂.andE₂.andE₂.andE₁
-  have ht := h.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hn := h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have htn := h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have den := positive_product E M he hm
-  have high : Γ ⊢[PRAAx] le (E*M) (a*M+C*i) := le_trans (mul_le_mul_right M ha) (le_add_right _ _)
-  have time := le_trans den high
+  have den := positive_product E M h.andE₂.andE₁ hm
+  have high : Γ ⊢[PRAAx] le (E*M) (a*M+C*i) := le_trans (mul_le_mul_right M h.andE₂.andE₂.andE₂.andE₁) (le_add_right _ _)
   have first : Γ ⊢[PRAAx] le (a*M+C*i) ((a+C)*M) :=
     le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (a*M) (mul_le_mul_right C (le_of_lt hi)))
-  have last : Γ ⊢[PRAAx] le (a*M+C*i) (T*(E*M)) :=
-    le_trans first (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right M ht))
-  have small : Γ ⊢[PRAAx] le (two*(a*M+C*i)) ((E*M)*N) :=
-    le_trans (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl two) first)
-      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right M htn))
-  exact .andI (.andI (.andI h.andE₁ (.andI (.andI time den) high)) (.andI den (.andI hn small))) last
+  exact .andI (.andI (.andI h.andE₁ (.andI (.andI (le_trans den high) den) high))
+      (.andI den (.andI h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+        (le_trans (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl two) first)
+          (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right M h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂))))))
+    (le_trans first (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right M h.andE₂.andE₂.andE₂.andE₂.andE₁)))
 
 theorem rows_majorized (p v q z R B a C E T N M : PTm n)
     (h : Γ ⊢[PRAAx] source z R B a C E T N M) : Γ ⊢[PRAAx]
@@ -174,32 +153,26 @@ theorem original_grid_from_monomial_bound (p v q r z R B a C E T N M U V : PTm n
       (quadrature GaussianEulerIntegrandName.evaluatorF v M a C E (GaussianEulerIntegrandName.fixedData z B))
       ((C*comparisonNumerator p v q r (R+two) T N)*(N*V)+U*(E*comparisonDenominator p v q r N))
       ((E*comparisonDenominator p v q r N)*(N*V)) := by
-  let f := sampleBody GaussianBetaKernelGridComparison.evaluatorF
-  let g := sampleBody GaussianEulerIntegrandName.evaluatorF
+  let f := sampleBody GaussianBetaKernelGridComparison.evaluatorF; let g := sampleBody GaussianEulerIntegrandName.evaluatorF
   let X := sampleData p M a C E (GaussianBetaKernelGridComparison.sampleDataBeta z B N)
   let Y := sampleData v M a C E (GaussianEulerIntegrandName.fixedData z B)
-  let Z := sampleData p M a C E (majorantData v q R N)
-  let W := sampleData r M a C E (pairT (R+two) N)
-  let A := comparisonNumerator p v q r (R+two) T N
+  let Z := sampleData p M a C E (majorantData v q R N); let W := sampleData r M a C E (pairT (R+two) N)
   let D := comparisonDenominator p v q r N
-  have he := h.andE₂.andE₁
-  have hm := h.andE₂.andE₂.andE₁
-  have hn := h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have he := h.andE₂.andE₁; have hm := h.andE₂.andE₂.andE₁; have hn := h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ (positive_product _ _
     (positive_product _ _ hn (unit_positive q)) (unit_positive r)) (unit_positive p)) (unit_positive v)
   have hnv := positive_product (Γ := Γ) N V hn hV
-  have dist := GaussianCompactScalarMajorant.common_mesh_distance (RationalGaussianRealPart.embedBody scalarBody) (sampleBody scaledF)
-    M Z W C E A D hm he hd (reference_rows p v q r z R B a C E T N M h)
-  have error := distance_congr (GaussianCompactScalarMajorant.scalar_left_embedding scalarBody M Z C E he hm).eqSymm
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) dist
-  have scaled : Γ ⊢[PRAAx] bounded (quadrature scaledF r M a C E (pairT (R+two) N)) U (N*V) :=
-    GaussianRationalReciprocal.bound_congr (scaled_quadrature r M a C E (R+two) N).eqSymm (one_mul _) (.eqRefl _)
-      (GaussianRationalReciprocal.bounded_product _ _ one N U V hn hV (radius_bounded one N hn) hMono)
-  have norm := GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ (positive_product _ _ he hd) hnv error scaled
-  have major := GaussianCompactScalarMajorant.weighted_majorant (differenceBody f g) scalarBody M (pairT X Y) Z C E hm he
-    (rows_majorized p v q z R B a C E T N M h)
   exact GaussianRationalReciprocal.bound_congr (weighted_difference f g M X Y C E).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianRationalSumMajorant.majorant_bound _ _ _ _ (positive_product _ _ (positive_product _ _ he hd) hnv) major norm)
+    (GaussianRationalSumMajorant.majorant_bound _ _ _ _ (positive_product _ _ (positive_product _ _ he hd) hnv)
+      (GaussianCompactScalarMajorant.weighted_majorant (differenceBody f g) scalarBody M (pairT X Y) Z C E hm he
+        (rows_majorized p v q z R B a C E T N M h))
+      (GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ (positive_product _ _ he hd) hnv
+        (distance_congr (GaussianCompactScalarMajorant.scalar_left_embedding scalarBody M Z C E he hm).eqSymm
+          (.eqRefl _) (.eqRefl _) (.eqRefl _)
+          (GaussianCompactScalarMajorant.common_mesh_distance (RationalGaussianRealPart.embedBody scalarBody) (sampleBody scaledF)
+            M Z W C E (comparisonNumerator p v q r (R+two) T N) D hm he hd (reference_rows p v q r z R B a C E T N M h)))
+        (GaussianRationalReciprocal.bound_congr (scaled_quadrature r M a C E (R+two) N).eqSymm (one_mul _) (.eqRefl _)
+          (GaussianRationalReciprocal.bounded_product _ _ one N U V hn hV (radius_bounded one N hn) hMono))))
 
 def monomialBoundNumerator (r s R M C E : PTm n) : PTm n :=
   GaussianMonomialDecayQuadrature.cap (R+two)*GaussianMonomialDecayQuadrature.errorDenominator r s M E+
@@ -220,13 +193,11 @@ theorem original_upper_grid_monomial_cap (p v q r s z R B C E T N M : PTm n)
     distanceBounded
       (quadrature GaussianBetaKernelGridComparison.evaluatorF p M E C E (GaussianBetaKernelGridComparison.sampleDataBeta z B N))
       (quadrature GaussianEulerIntegrandName.evaluatorF v M E C E (GaussianEulerIntegrandName.fixedData z B))
-      (numerator p v q r s R C E T N M) (denominator p v q r s E N M) := by
-  have he := h.andE₂.andE₁
-  have hm := h.andE₂.andE₂.andE₁
-  have bound := GaussianMonomialDecayQuadrature.original_grid_uniform_bound r s M C E (R+two) hm hC he hstep
-  have hd := GaussianEulerHalfDecayLeftNorm.error_denominator_positive r s M E hm he
-  exact original_grid_from_monomial_bound p v q r z R B E C E T N M
-    (monomialBoundNumerator r s R M C E) (monomialBoundDenominator r s M E) h hd bound
+      (numerator p v q r s R C E T N M) (denominator p v q r s E N M) :=
+  original_grid_from_monomial_bound p v q r z R B E C E T N M
+    (monomialBoundNumerator r s R M C E) (monomialBoundDenominator r s M E) h
+    (GaussianEulerHalfDecayLeftNorm.error_denominator_positive r s M E h.andE₂.andE₂.andE₁ h.andE₂.andE₁)
+    (GaussianMonomialDecayQuadrature.original_grid_uniform_bound r s M C E (R+two) h.andE₂.andE₂.andE₁ hC h.andE₂.andE₁ hstep)
 
 theorem actual_original_upper_shared_grid_monomial_transfer_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 15

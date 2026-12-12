@@ -91,127 +91,83 @@ theorem argument_input (z R B K x : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hK : Γ ⊢[PRAAx] le one K) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] input nameF one (angleData z R B K x) ⋏
-      observationBound nameF (angleData z R B K x) (num 4*R) (modulus (halfIndex R K)) := by
-  let m := modulus (halfIndex R K)
-  have hm : Γ ⊢[PRAAx] le one m := zero_lt_succ _
-  exact .andI (unit_disk_input z R B m x hB hm hz
+      observationBound nameF (angleData z R B K x) (num 4*R) (modulus (halfIndex R K)) :=
+  .andI (unit_disk_input z R B _ x hB (zero_lt_succ _) hz
     (le_congr (.eqRefl _) (modulus_eq R K).eqSymm (GaussianSineProductT4Budget.argument_disk R K hR hK)))
-    (observation_bound z R B m x hB hm hz)
+    (observation_bound z R B _ x hB (zero_lt_succ _) hz)
 
 theorem root_input (R K i x : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hK : Γ ⊢[PRAAx] le one K) (hi : Γ ⊢[PRAAx] lt i K) :
     Γ ⊢[PRAAx] input nameF one (rootData R K i x) ⋏
-      observationBound nameF (rootData R K i x) (num 4*succ i) (modulus (halfIndex R K)) := by
-  let m := modulus (halfIndex R K)
-  let k := succ i
-  let a := ComplexLogarithmRemainder.scale k ComplexLogarithmRemainder.oneCode
-  have hm : Γ ⊢[PRAAx] le one m := zero_lt_succ _
-  exact .andI (unit_disk_input a k one m x (le_refl one) hm (natural_code_bound k)
-    (le_congr (.eqRefl _) (modulus_eq R K).eqSymm (GaussianSineProductT4Budget.root_disk R K k hR hK hi)))
-    (observation_bound a k one m x (le_refl one) hm (natural_code_bound k))
+      observationBound nameF (rootData R K i x) (num 4*succ i) (modulus (halfIndex R K)) :=
+  let a := ComplexLogarithmRemainder.scale (succ i) ComplexLogarithmRemainder.oneCode
+  .andI (unit_disk_input a (succ i) one _ x (le_refl one) (zero_lt_succ _) (natural_code_bound (succ i))
+    (le_congr (.eqRefl _) (modulus_eq R K).eqSymm (GaussianSineProductT4Budget.root_disk R K (succ i) hR hK hi)))
+    (observation_bound a (succ i) one _ x (le_refl one) (zero_lt_succ _) (natural_code_bound (succ i)))
 
 theorem sine_factor_error (d p : PTm n) (h : Γ ⊢[PRAAx] input nameF one d) :
     Γ ⊢[PRAAx] distanceBounded (ap2 angleSineF p (sineData (imaginaryF nameF) one d))
-      (qmul (ap2 nameF p d) (sincValue p d)) (FactorBudget d) (unit p) := by
-  let g := GaussianNamedSinc.nameF nameF
-  let y := GaussianNamedSinc.data nameF one d
-  have c := GaussianNamedSineSincFactorization.original_sine_factors nameF one d h
-  have first := cross_diagonal_at p c
-  have next := multiply_sample_error nameF g d y p h.andE₁ (GaussianNamedSinc.name_regular nameF one d h)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold FactorBudget; dsimp only [g,y]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) first next)
+      (qmul (ap2 nameF p d) (sincValue p d)) (FactorBudget d) (unit p) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (by unfold FactorBudget; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive p)
+      (cross_diagonal_at p (GaussianNamedSineSincFactorization.original_sine_factors nameF one d h))
+      (multiply_sample_error nameF (GaussianNamedSinc.nameF nameF) d (GaussianNamedSinc.data nameF one d) p
+        h.andE₁ (GaussianNamedSinc.name_regular nameF one d h)))
 
 private theorem root_factor_error (R K i x p : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hK : Γ ⊢[PRAAx] le one K) (hi : Γ ⊢[PRAAx] lt i K)
     (h : Γ ⊢[PRAAx] input nameF one (rootData R K i x)) :
     Γ ⊢[PRAAx] distanceBounded (qmul (ap2 nameF p (rootData R K i x)) (sincValue p (rootData R K i x)))
       (sampledRoot R K i x p) (FactorBudget (rootData R K i x)+num 11) (unit p) := by
-  let k := succ i
-  let J := halfIndex R K
-  let m := modulus J
-  let d := rootData R K i x
-  have hk := le_trans hi (cutoff_le_half_index R K hR hK)
-  have hp := unit_positive (Γ := Γ) p
-  have first := distance_symmetric _ _ _ _ hp (sine_factor_error d p h)
-  have sinEq := root_sine_cross k m x one (odd_source k J hk) h
-  have middle := cross_diagonal_at p sinEq
-  have last := raw_root_error_later p (GaussianSineSampleRootGuards.clock p J) k J x hk
-    (GaussianSineSampleRootGuards.clock_later p J)
+  let J := halfIndex R K; have hk := le_trans hi (cutoff_le_half_index R K hR hK); have hp := unit_positive (Γ := Γ) p
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hp (distance_triangle_same _ _ _ _ _ _ hp first middle) last)
+    (distance_triangle_same _ _ _ _ _ _ hp
+      (distance_triangle_same _ _ _ _ _ _ hp (distance_symmetric _ _ _ _ hp (sine_factor_error _ p h))
+        (cross_diagonal_at p (root_sine_cross (succ i) (modulus J) x one (odd_source (succ i) J hk) h)))
+      (raw_root_error_later p (GaussianSineSampleRootGuards.clock p J) (succ i) J x hk
+        (GaussianSineSampleRootGuards.clock_later p J)))
 
 theorem transport (z R B K i x p : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hK : Γ ⊢[PRAAx] le one K) (hB : Γ ⊢[PRAAx] le one B)
     (hi : Γ ⊢[PRAAx] lt i K) (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] distanceBounded (actualFactor z R B K i x p) (sincFactor z R B K i x p) (budget z R B K i x) (unit p) := by
-  let J := halfIndex R K
-  let m := modulus J
-  let k := succ i
-  let D := GaussianSineSampleRootGuards.sineDenominator J
-  let U := unit p
-  let a := angleData z R B K x
-  let d := rootData R K i x
-  let x₁ := ap2 nameF p a
-  let x₂ := ap2 nameF p d
-  let s := sincValue p a
-  let t := sincValue p d
-  let u := ap2 angleSineF p (angleSineData z R B K x)
-  let v := sampledRoot R K i x p
-  let b := relative z B k
-  let P := qmul b s
-  let W := productRadius z R B K x
-  let N := GaussianNameBounds.U angleSineF (angleSineData z R B K x)
-  have hp := unit_positive (Γ := Γ) p
-  have hk : Γ ⊢[PRAAx] le one k := zero_lt_succ _
-  have hm : Γ ⊢[PRAAx] le one m := zero_lt_succ _
-  have hiJ : Γ ⊢[PRAAx] lt i J := le_trans hi (cutoff_le_half_index R K hR hK)
-  have hu := argument_input z R B K x hR hK hB hz
-  have hv := root_input R K i x hR hK hi
-  have bu : Γ ⊢[PRAAx] le (num 4*R) m := le_congr (.eqRefl _) (modulus_eq R K).eqSymm
-    (GaussianSineProductT4Budget.argument_disk R K hR hK)
-  have bv : Γ ⊢[PRAAx] le (num 4*k) m := le_congr (.eqRefl _) (modulus_eq R K).eqSymm
-    (GaussianSineProductT4Budget.root_disk R K k hR hK hi)
-  have hs : Γ ⊢[PRAAx] bounded s two one := unit_disk_bound nameF one a _ m p hm bu hu.andE₂
+  let J := halfIndex R K; let m := modulus J; let k := succ i
+  let D := GaussianSineSampleRootGuards.sineDenominator J; let U := unit p
+  let a := angleData z R B K x; let d := rootData R K i x
+  let s := sincValue p a; let t := sincValue p d
+  let u := ap2 angleSineF p (angleSineData z R B K x); let v := sampledRoot R K i x p
+  let b := relative z B k; let P := qmul b s; let W := productRadius z R B K x
+  have hp := unit_positive (Γ := Γ) p; have hk : Γ ⊢[PRAAx] le one k := zero_lt_succ _; have hm : Γ ⊢[PRAAx] le one m := zero_lt_succ _
+  have hu := argument_input z R B K x hR hK hB hz; have hv := root_input R K i x hR hK hi
+  have bv : Γ ⊢[PRAAx] le (num 4*k) m := le_congr (.eqRefl _) (modulus_eq R K).eqSymm (GaussianSineProductT4Budget.root_disk R K k hR hK hi)
+  have hs : Γ ⊢[PRAAx] bounded s two one := unit_disk_bound nameF one a _ m p hm
+    (le_congr (.eqRefl _) (modulus_eq R K).eqSymm (GaussianSineProductT4Budget.argument_disk R K hR hK)) hu.andE₂
   have ht : Γ ⊢[PRAAx] bounded t two one := unit_disk_bound nameF one d _ m p hm bv hv.andE₂
-  have hb : Γ ⊢[PRAAx] bounded b R one := bounded_radius_mono_den (le_refl one) hk (relative_bound z R B k hB hk hz)
-  have hP : Γ ⊢[PRAAx] bounded P (two*R) one :=
-    bound_congr (.eqRefl _) (mul_comm _ _) (one_mul one) (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) hb hs)
-  have uBound : Γ ⊢[PRAAx] bounded u N one :=
-    GaussianNameBounds.sample_bound _ _ p (sine_regular _ _ _ (imaginary_input _ _ _ hu.andE₁))
-  have vBound : Γ ⊢[PRAAx] bounded v one one :=
-    GaussianSineSampleRootList.sine_bound (GaussianSineSampleRootGuards.clock p J) k J x
-  have leftBound : Γ ⊢[PRAAx] bounded (qmul u t) W one :=
-    bounded_radius_mono _ _ _ _ _ (le_refl _) (le_refl _)
-      (by unfold W productRadius; dsimp only [N]; ipra_le 2*𝔞 R)
-      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-        (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) uBound ht))
-  have rightBound : Γ ⊢[PRAAx] bounded (qmul v P) W one :=
-    bounded_radius_mono _ _ _ _ _ (le_refl _) (le_refl _)
+  have hP : Γ ⊢[PRAAx] bounded P (two*R) one := bound_congr (.eqRefl _) (mul_comm _ _) (one_mul one)
+    (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) (bounded_radius_mono_den (le_refl one) hk (relative_bound z R B k hB hk hz)) hs)
+  have midEq : Γ ⊢[PRAAx] qmul t (qmul (qmul b (ap2 nameF p d)) s) ≐ qmul (qmul (ap2 nameF p d) t) P :=
+    (qmul_commutative _ _).eqTrans ((qmul_associative _ _ _).eqTrans ((qmul_shuffle b (ap2 nameF p d) s t).eqTrans (qmul_commutative _ _)))
+  exact corrected_factor_error u v b s t _ U W D hp (GaussianSineSampleRootGuards.sine_denominator_positive J)
+    (GaussianSineSampleRootList.sine_margin_at (GaussianSineSampleRootGuards.clock p J) J x D i
+      (GaussianSineSampleRootGuards.sine_margins _ J x (GaussianSineSampleRootGuards.clock_fine p J))
+      (le_trans hi (cutoff_le_half_index R K hR hK)))
+    (square_lower nameF one d _ m p hm bv hv.andE₂)
+    (bounded_radius_mono _ _ _ _ _ (le_refl _) (le_refl _) (by unfold W productRadius; ipra_le 2*𝔞 R)
+      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one) (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _)
+        (GaussianNameBounds.sample_bound _ _ p (sine_regular _ _ _ (imaginary_input _ _ _ hu.andE₁))) ht)))
+    (bounded_radius_mono _ _ _ _ _ (le_refl _) (le_refl _)
       (by unfold W productRadius; ipra_le 2*𝔞 (GaussianNameBounds.U angleSineF (angleSineData z R B K x)))
-      (bound_congr (.eqRefl _) (one_mul _) (one_mul one)
-        (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _) vBound hP))
-  have left : Γ ⊢[PRAAx] distanceBounded (qmul u t) (qmul (qmul x₁ s) t) (two*FactorBudget a) U :=
-    distance_congr (qmul_commutative t u) (qmul_commutative t (qmul x₁ s)) (.eqRefl _) (.eqRefl _)
-      (multiply_distance t u _ two _ U hp ht (sine_factor_error a p hu.andE₁))
-  have link : Γ ⊢[PRAAx] distanceBounded x₁ (qmul b x₂) ((two*R)*two) U :=
-    relative_sample_error z R B m k x p hB hm hk hz
-  have midRaw : Γ ⊢[PRAAx] distanceBounded (qmul x₁ s) (qmul (qmul b x₂) s) (two*((two*R)*two)) U :=
-    distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
-      (multiply_distance s _ _ two _ U hp hs link)
-  have midEq : Γ ⊢[PRAAx] qmul t (qmul (qmul b x₂) s) ≐ qmul (qmul x₂ t) P :=
-    (qmul_commutative _ _).eqTrans ((qmul_associative _ _ _).eqTrans
-      ((qmul_shuffle b x₂ s t).eqTrans (qmul_commutative _ _)))
-  have middle := distance_congr (qmul_commutative _ _) midEq (.eqRefl _) (.eqRefl _)
-      (multiply_distance t _ _ two _ U hp ht midRaw)
-  have right := distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
-    (multiply_distance P _ _ (two*R) _ U hp hP (root_factor_error R K i x p hR hK hi hv.andE₁))
-  have e : Γ ⊢[PRAAx] distanceBounded (qmul u t) (qmul v P) (crossCost z R B K i x) U :=
-    distance_triangle_same _ _ _ _ _ _ hp (distance_triangle_same _ _ _ _ _ _ hp left middle) right
-  have vLower : Γ ⊢[PRAAx] lower v one D :=
-    GaussianSineSampleRootList.sine_margin_at (GaussianSineSampleRootGuards.clock p J) J x D i
-      (GaussianSineSampleRootGuards.sine_margins _ J x (GaussianSineSampleRootGuards.clock_fine p J)) hiJ
-  exact corrected_factor_error u v b s t _ U W D hp (GaussianSineSampleRootGuards.sine_denominator_positive J) vLower
-    (square_lower nameF one d _ m p hm bv hv.andE₂) leftBound rightBound e
+      (bound_congr (.eqRefl _) (one_mul _) (one_mul one) (bounded_product _ _ _ _ _ _ (le_refl _) (le_refl _)
+        (GaussianSineSampleRootList.sine_bound (GaussianSineSampleRootGuards.clock p J) k J x) hP)))
+    (distance_triangle_same _ _ _ _ _ _ hp
+      (distance_triangle_same _ _ _ _ _ _ hp
+        (distance_congr (qmul_commutative t u) (qmul_commutative t _) (.eqRefl _) (.eqRefl _)
+          (multiply_distance t u _ two _ U hp ht (sine_factor_error a p hu.andE₁)))
+        (distance_congr (qmul_commutative _ _) midEq (.eqRefl _) (.eqRefl _)
+          (multiply_distance t _ _ two _ U hp ht (distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+            (multiply_distance s _ _ two _ U hp hs (relative_sample_error z R B m k x p hB hm hk hz))))))
+      (distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+        (multiply_distance P _ _ (two*R) _ U hp hP (root_factor_error R K i x p hR hK hi hv.andE₁))))
 
 private theorem observation_denominator_congr (f : PR 2) (x A B C : PTm n)
     (h : Γ ⊢[PRAAx] observationBound f x A B) (e : Γ ⊢[PRAAx] B ≐ C) :
