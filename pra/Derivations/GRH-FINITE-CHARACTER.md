@@ -371,10 +371,10 @@ uses the same $t$ across all places. Summing it over a list of
 $X$ and [reading the actual correlation entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAffine.lean)
 gives
 
-$
+$$
 (p-1)|H|\overline{F(I+A)} F(I+gAg^{-1}) =
 \sum_{X\in H}\sum_{t\ne0} P(tL(A)-\langle g^{-1}Xg,A\rangle).
-$
+$$
 
 This step assumes the stated value of $F(I+A)$ and the Fourier
 formula at $gAg^{-1}$. The latter must also hold when the
