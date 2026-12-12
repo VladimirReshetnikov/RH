@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedRealKernelPrecision
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalFiniteGeometric
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricPowerTail
+import IPRADerivations.Core.OrderTactics
 
 /-! # A uniform rational disk for a translated pole in a strict half-plane -/
 
@@ -14,7 +15,7 @@ open LeanProofs.IPRA.Probability.Variance (ad)
 open ComplexLogarithmRemainder (code scale oneCode normSq normSq_code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal equal_of_values re_sub im_sub re_scale im_scale re_mul im_mul re_one im_one)
 open GaussianRationalHorner (qmul canonical_unique ofGaussian ofGaussian_represents ofGaussian_canonical
-  qmul_represents qmul_canonical represents_congr positive_product)
+  qmul_represents qmul_canonical represents_congr)
 open GaussianRationalMetric (qsub qsub_represents qsub_canonical bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal qone qone_represents_scaled power power_canonical reciprocal_identity)
 open GaussianRationalFiniteGeometric (geometricSum)
@@ -69,21 +70,17 @@ ipra_subst inverseScale
 ipra_subst chart
 
 theorem scale_positive (H Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
-    Γ ⊢[PRAAx] le one (scaleDenominator H Q) :=
-  positive_product _ _ (positive_product _ _ Common.one_le_two hQ)
-    (positive_product _ _ (le_add_left one H) (le_add_left one H))
+    Γ ⊢[PRAAx] le one (scaleDenominator H Q) := by
+  ipra_pos using [scaleDenominator]
 
 theorem scale_covers (H Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
     Γ ⊢[PRAAx] le H (scaleDenominator H Q) := by
-  have h : Γ ⊢[PRAAx] le H ((H+one)*(H+one)) := by ipra_le 𝔞 H^2+𝔞 H+1
-  exact le_trans h (le_congr (one_mul _) (.eqRefl _)
-    (mul_le_mul_right _ (positive_product _ _ Common.one_le_two hQ)))
+  ipra_le! with [mul_le_mul_right (two*((H+one)*(H+one))) hQ] using [scaleDenominator]
 
 theorem disk_contraction_den_positive (C Q : PTm n)
     (hC : Γ ⊢[PRAAx] le one C) (hQ : Γ ⊢[PRAAx] le one Q) :
     Γ ⊢[PRAAx] le two (diskContractionDen C Q) := by
-  have h := positive_product _ _ hQ hC
-  exact le_congr (Common.mul_one_right two) (mul_assoc _ _ _).eqSymm (mul_le_mul_left two h)
+  ipra_le! with [mul_le_mul_left (two*Q) hC, hQ] using [diskContractionDen]
 
 theorem disk_contraction_succ (C Q : PTm n)
     (hC : Γ ⊢[PRAAx] le one C) (hQ : Γ ⊢[PRAAx] le one Q) :
@@ -123,10 +120,7 @@ private theorem half_plane_box (H Q x S t : PTm n)
     (hx : Γ ⊢[PRAAx] le x (H*S)) (ht : Γ ⊢[PRAAx] le t (H*S)) :
     Γ ⊢[PRAAx] le (Q*(x*x+t*t)) (scaleDenominator H Q*(S*S)) := by
   have sq := add_le_add₂ (Common.mul_le_mul hx hx) (Common.mul_le_mul ht ht)
-  have more : Γ ⊢[PRAAx] le ((H*S)*(H*S)+(H*S)*(H*S)) (two*((H+one)*(H+one))*(S*S)) := by
-    ipra_le (4*𝔞 H+2)*𝔞 S^2
-  exact le_congr (.eqRefl _) (by unfold scaleDenominator; ipra_ring)
-    (mul_le_mul_left Q (le_trans sq more))
+  ipra_le! with [mul_le_mul_left Q sq] using [scaleDenominator]
 
 private theorem disk_clearance_squared (C Q x S t : PTm n)
     (hxC : Γ ⊢[PRAAx] le x (C*S))
@@ -136,19 +130,8 @@ private theorem disk_clearance_squared (C Q x S t : PTm n)
     Γ ⊢[PRAAx] le (Q*(g*g+t*t)+C*(S*S)) (Q*((C*S)*(C*S))) := by
   let g := monus (C*S) x
   have e : Γ ⊢[PRAAx] x+g ≐ C*S := (eq_add_of_le hxC).eqSymm
-  have eq : Γ ⊢[PRAAx] g*g+two*(C*S)*x ≐ (C*S)*(C*S)+x*x := by
-    have p := natEq e
-    simp only [IPRA.Q.mk_add,IPRA.Q.mk_mul,map_add,map_mul] at p
-    ipra_lc (𝔞 g+𝔞 C*𝔞 S-𝔞 x)*p
-  have cross : Γ ⊢[PRAAx] le (two*C*(S*S)) (two*Q*(C*S)*x) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (two*C*S) hl)
-  have pay : Γ ⊢[PRAAx] le (Q*(x*x+t*t)+C*(S*S)) (two*Q*(C*S)*x) :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (C*(S*S)) hBox)) cross
-  have neq : Γ ⊢[PRAAx] Q*(g*g)+two*Q*(C*S)*x ≐ Q*((C*S)*(C*S))+Q*(x*x) :=
-    (by ipra_ring : Γ ⊢[PRAAx] Q*(g*g)+two*Q*(C*S)*x ≐ Q*(g*g+two*(C*S)*x)).eqTrans
-      ((congrMul (.eqRefl Q) eq).eqTrans (by ipra_ring))
-  exact le_of_add_le_add_right (c := Q*(x*x))
-    (le_congr (by ipra_ring) neq (add_le_add_left (Q*(g*g)) pay))
+  ipra_le! with [hBox, mul_le_mul_left (two*C*S) hl,
+    congrMul (.eqRefl Q) (congrMul e e), congrMul (.eqRefl (two*Q*x)) e]
 
 /-- Any scaled disk satisfying the box clearance contracts independently of the mesh denominator. -/
 theorem disk_chart_contracts (C Q x S a b : PTm n)
@@ -161,26 +144,14 @@ theorem disk_chart_contracts (C Q x S a b : PTm n)
   let B := diskContractionNum C Q
   let P := (C*S)*(C*S)
   let N := normSq (chartNumerator C x S a b)
-  have hCS := positive_product _ _ hC hS
+  have hCS : Γ ⊢[PRAAx] le one (C*S) := by ipra_pos
   have hM := le_trans Common.one_le_two (disk_contraction_den_positive C Q hC hQ)
-  have bound : Γ ⊢[PRAAx] le (Q*N+C*(S*S)) (Q*P) := by
-    have b₀ := disk_clearance_squared C Q x S (ad b a) hxC hBox hl
-    exact le_congr (congrAdd (congrMul (.eqRefl _) (chart_norm C x S a b).eqSymm) (.eqRefl _)) (.eqRefl _) b₀
-  have paid : Γ ⊢[PRAAx] le (M*M*N+two*M*P) (M*M*P) :=
-    le_congr (by unfold M diskContractionDen P; ipra_ring) (by unfold M diskContractionDen; ipra_ring)
-      (mul_le_mul_left (num 4*Q*(C*C)) bound)
-  have bb : Γ ⊢[PRAAx] B*B+two*M ≐ M*M+one := by
-    have e := natEq (disk_contraction_succ C Q hC hQ)
-    change 𝔞 (B+one) = 𝔞 M at e
-    simp only [IPRA.Q.mk_add,map_add,IPRA.Q.mk_one,map_one] at e
-    ipra_lc (𝔞 B+𝔞 M-1)*e
-  have grow := le_trans paid (le_add_right (M*M*P) P)
-  have rhs : Γ ⊢[PRAAx] M*M*P+P ≐ B*B*P+two*M*P :=
-    (by ipra_ring : Γ ⊢[PRAAx] M*M*P+P ≐ (M*M+one)*P).eqTrans
-      ((congrMul bb.eqSymm (.eqRefl _)).eqTrans (by ipra_ring))
-  have finish := le_of_add_le_add_right (c := two*M*P) (le_congr (.eqRefl _) rhs grow)
-  exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hCS hM
-    (ofGaussian_represents _ _ hCS) finish
+  have succ : Γ ⊢[PRAAx] B+one ≐ two*Q*C := disk_contraction_succ C Q hC hQ
+  have finish : Γ ⊢[PRAAx] le (M*M*N) (B*B*P) := by
+    dsimp only [M, diskContractionDen, P]
+    ipra_le! with [mul_le_mul_left (num 4*Q*(C*C)) (disk_clearance_squared C Q x S (ad b a) hxC hBox hl),
+      chart_norm (Γ := Γ) C x S a b, congrMul succ succ, succ]
+  exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hCS hM (ofGaussian_represents _ _ hCS) finish
 
 /-- All points of a strict positive-real box belong to one rational
 disk, with a contraction independent of the mesh denominator. -/
@@ -200,7 +171,7 @@ theorem disk_chart_complement (C x S a b : PTm n)
   let g := monus D x
   let X := code (ZT.ofNat x) (⟨a,b⟩ : ZT n)
   let Y := chartNumerator C x S a b
-  have hD := positive_product _ _ hC hS
+  have hD : Γ ⊢[PRAAx] le one (C*S) := by ipra_pos
   have v := qsub_represents qone (diskChart C x S a b) (scale D oneCode) Y D hD
     (qone_represents_scaled D) (ofGaussian_represents Y D hD)
   have u := qmul_represents (diskInverseScale C) (point x S a b) oneCode X C S hC hS
@@ -233,7 +204,7 @@ theorem disk_chart_value (C x S a b : PTm n)
     (hC : Γ ⊢[PRAAx] le one C) (hS : Γ ⊢[PRAAx] le one S) (hxC : Γ ⊢[PRAAx] le x (C*S)) :
     Γ ⊢[PRAAx] qsub qone (qmul (diskInverseScale C) (point x S a b)) ≐ diskChart C x S a b := by
   let w := diskChart C x S a b
-  have hD := positive_product _ _ hC hS
+  have hD : Γ ⊢[PRAAx] le one (C*S) := by ipra_pos
   exact (qsub_congr (.eqRefl _) (disk_chart_complement C x S a b hC hS hxC).eqSymm).eqTrans
     ((qsub_congr (GaussianRationalLinearProduct.add_sub_right w qone qone_canonical).eqSymm (.eqRefl _)).eqTrans
       (qsub_add_cancel w _ (ofGaussian_canonical _ _ hD)))

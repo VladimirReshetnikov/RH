@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDecayErrorBound
 import IPRADerivations.Foundations.FiniteObservations.MetricKernel
+import IPRADerivations.Core.OrderTactics
 
 /-! Sum the dyadically decaying entry error independently of the prime cutoff. -/
 
@@ -121,19 +122,10 @@ private theorem prefix_step (data : Observation) (smoothing : SmoothingData) (r 
   let D := ap2 (sumF (offB f)) (monus V U) (pairT U x)
   have pay : Γ ⊢[PRAAx] le (two*(unit r*D)) C :=
     mul_le_mul_left two (clipped_block data smoothing r N x hMesh hHorizon hb)
-  have tail := add_le_add₂ (le_refl (two*(unit r*A))) (add_le_add₂ pay (le_refl C))
-  have step : Γ ⊢[PRAAx] le ((unit r*two)*(A+D)+C) (two*(unit r*C)) :=
-    le_trans (le_congr (by ipra_ring) (by ipra_ring) tail) (mul_le_mul_left two ih)
   have sumEq : Γ ⊢[PRAAx] B ≐ A+D :=
     (congrAp2 (sumF f) (eq_add_of_le (prefix_mono r s N)) (.eqRefl x)).eqTrans (sum_split f U (monus V U) x)
-  have rate := pw_succ (Γ := Γ) two r
-  exact le_congr
-    ((show Γ ⊢[PRAAx] (unit r*two)*(A+D)+C ≐ unit (succ r)*B+C by
-      exact congrAdd (congrMul rate.eqSymm sumEq.eqSymm) (.eqRefl _)))
-    ((show Γ ⊢[PRAAx] two*(unit r*C) ≐ unit (succ r)*C by
-      exact (by ipra_ring : Γ ⊢[PRAAx] two*(unit r*C) ≐ (unit r*two)*C).eqTrans
-        (congrMul rate.eqSymm (.eqRefl _))))
-    step
+  have rate : Γ ⊢[PRAAx] unit (succ r) ≐ unit r*two := pw_succ two r
+  ipra_le! with [pay, mul_le_mul_left two ih, congrMul rate sumEq, congrMul rate (.eqRefl C)]
 
 /-- The sampled contribution to the actual rounding discrepancy has a
 finite upper bound independent of the cutoff. -/
@@ -211,7 +203,6 @@ theorem sampled_sum_bound (data : Observation) (smoothing : SmoothingData) (N x 
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
 open PrimeRemainderEntryFold (weightedBody weightedErrorBody)
 open PrimeRemainderObservedEntryFold (cutoffClocks geometricBody negativeBody decayErrorBody
@@ -248,19 +239,15 @@ theorem negative_fold_uniform_radius (data : Observation) (smoothing : Smoothing
   have hb : Γ ⊢[PRAAx] le one E :=
     GaussianFactorBudget.power_positive (scalarAt data.grid.scale x) (num 3) hClocks.andE₂.andE₁
   have sample := sampled_sum_bound data smoothing N x hMesh hHorizon hb
-  have round := rounding_sum_bound data smoothing N x hMesh hHorizon
-  have payRound : Γ ⊢[PRAAx] le (ap2 (sumF (decayComponentBody false data smoothing)) (succ N) x) (num 8*F*K) :=
-    le_trans round (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 8*F) hRounding))
-  have bound : Γ ⊢[PRAAx] le p (F*C*K) :=
-    le_congr (decay_error_split data smoothing (succ N) x).eqSymm (by unfold C; ipra_ring)
-      (add_le_add₂ sample payRound)
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ _
+  have bound : Γ ⊢[PRAAx] le p (F*C*K) := by
+    dsimp only [C]
+    ipra_le! with [sample, rounding_sum_bound data smoothing N x hMesh hHorizon,
+      mul_le_mul_left (num 8*F) hRounding, decay_error_split (Γ := Γ) data smoothing (succ N) x]
   have aBound : Γ ⊢[PRAAx] le A (B*K) :=
     le_congr (decay_error_numerator_factor data smoothing x).eqSymm (by unfold B; ipra_ring)
       (mul_le_mul_left (E*fact N) bound)
-  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ _
-  have hDK : Γ ⊢[PRAAx] le one (D*K) := positive_product D K hD (unit_positive _)
-  exact distance_radius_mono _ _ A (D*K) B D hDK hD
-    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right D aBound))
+  exact distance_radius_mono _ _ A (D*K) B D (by ipra_pos) hD (by ipra_le! with [mul_le_mul_right D aBound])
     (decaying_negative_fold_distance data smoothing x hClocks)
 
 open PrimeRemainderHarmonicBound (logNum)

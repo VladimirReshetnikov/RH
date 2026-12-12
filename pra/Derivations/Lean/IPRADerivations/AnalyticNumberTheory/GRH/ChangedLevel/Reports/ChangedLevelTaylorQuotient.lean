@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelNamedEulerQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelTaylorPrimeVertex
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # The full Euler correction at the original shared report vertex
@@ -79,12 +80,8 @@ theorem quotient_vertex_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 9
         (data (var 1) (changedIndex (var 0) (var 1) (var 2)) (var 4) (var 5) (var 6) (var 7) (var 8))
         (productData (var 0) (var 1) (var 2) (var 3) (var 5) (var 6) (var 7) (var 8))) := by
   apply closeUniv 9
-  refine .impI ?_
-  exact quotient_at_vertex (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
-    Prf.hyp0.andE₁ Prf.hyp0.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  ipra_enter_only [h]
+  ipra_rcases h as ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+  exact quotient_at_vertex _ _ _ _ _ _ _ _ _ h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelTaylorQuotient

@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawC
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterCommonTaylorRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridFormula
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedGridResolutionTerm
+import IPRADerivations.Core.OrderTactics
 
 /-! A geometric cutoff paid directly by the term count and coefficient
 reserve at the original principal Taylor stage. -/
@@ -81,9 +82,8 @@ private theorem strict_bound (x : PTm n) : Γ ⊢[PRAAx] le x (unit (strictBinar
     (binary_length_correct _).andE₁
 
 private theorem anchor_two (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) := by
-  have e10 : Γ ⊢[PRAAx] pw two (num 10) ≐ num 1024 := pw_numeral 2 10; have h10 := natEq e10
-  have pow := GaussianFactorBudget.power_positive (Γ := Γ) (J+num 12) two (by ipra_le 11 + 𝔞 J)
-  unfold anchor; ipra_le 1024 * sl pow + 1022 with -𝔞 (pw (J+num 12) two) * h10
+  have e10 : Γ ⊢[PRAAx] pw two (num 10) ≐ num 1024 := pw_numeral 2 10
+  ipra_le! with [e10, GaussianFactorBudget.power_positive (Γ := Γ) (J+num 12) two (by ipra_pos)] using [anchor]
 
 /-- The literal coefficient clock already pays the full literal term
 count, through its existing `(A+1)^M` factor. -/
@@ -202,8 +202,7 @@ private theorem strict_cap {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
     Γ ⊢[PRAAx] le (strictBinaryLength x) (b+two) := by
   have grow : Γ ⊢[PRAAx] unit (b+two) ≐ num 4*unit b :=
     ((pw_add two b two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2))).eqTrans (mul_comm _ _)
-  have hgrow := natEq grow
-  exact length_paid (by ipra_le 3 * sl (unit_positive b) + sl h + sl (Common.monus_le_self x one) + 1 with -hgrow)
+  exact length_paid (by ipra_le! with [grow, unit_positive (Γ := Γ) b, h, Common.monus_le_self (Γ := Γ) x one])
 
 /-- The original report magnitude controls both the anchor and modulus. -/
 theorem majorant_caps (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
@@ -212,7 +211,6 @@ theorem majorant_caps (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let X := two*majorantT q (J+num 8); let V := J+num 8+num 8; let B := majorantBits q J
   have shape : Γ ⊢[PRAAx] X ≐ (num 512*succ q)*pw V two := by unfold X majorantT V; ipra_ring
   have coeff : Γ ⊢[PRAAx] le (num 1024) (num 512*succ q) := by ipra_le 512 * sl hq
-  have hp : Γ ⊢[PRAAx] le one (pw V two) := pw_one_le (by dsimp only [V]; ipra_le 15 + 𝔞 J) two
   have square : Γ ⊢[PRAAx] le (num 256) (pw V two) :=
     le_congr (pw_numeral 16 2) (.eqRefl _) (pw_le_pw two (by dsimp only [V]; ipra_le 𝔞 J))
   have large : Γ ⊢[PRAAx] le (unit (num 18)) X :=
@@ -220,8 +218,8 @@ theorem majorant_caps (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   have ach : Γ ⊢[PRAAx] le (anchor J) X :=
     le_congr (congrMul (pw_numeral 2 10) (.eqRefl _)).eqSymm shape.eqSymm
       (le_mul_mono coeff (pw_le_pw two (by dsimp only [V]; ipra_le 4)))
-  have hX := natEq shape
-  have qch : Γ ⊢[PRAAx] le (succ q) X := by ipra_le 512 * 𝔞 (succ q) * sl hp + 511 * sl (Common.one_le_succ q) + 511 with hX
+  have qch : Γ ⊢[PRAAx] le (succ q) X :=
+    le_congr (Common.mul_one_right _) shape.eqSymm (le_mul_mono (by ipra_le!) (by ipra_le! with [square]))
   have cap : Γ ⊢[PRAAx] le X (unit B) := (binary_length_correct X).andE₁
   exact .andI (LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le (le_trans large cap))
     (.andI (le_trans ach cap) (le_trans qch cap))
@@ -247,18 +245,17 @@ private theorem prescribed_caps (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] le (num 10) B ⋏ le (num 10) v ⋏ le (binaryLength (termCountFor q J k)) (two*B+v+num 13) ⋏
       le (binaryLength q) B := by
   intro B v k
-  let w := offset q J; let E := B*(num 13+num 11*v)
+  let w := offset q J
   have caps := majorant_caps q J hq
   have hB : Γ ⊢[PRAAx] le (num 10) B := by ipra_le sl caps.andE₁ + 8
   have Bpos : Γ ⊢[PRAAx] le one B := le_trans (Common.one_le_succ (num 9)) hB
   have hv : Γ ⊢[PRAAx] le (num 10) v := LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le
     (le_trans (le_congr ((pw_numeral 2 10).eqTrans (by ipra_ring)).eqSymm (.eqRefl _) (mul_le_mul_left (num 128) hL))
       (binary_length_correct (num 128*L)).andE₁)
-  have add : Γ ⊢[PRAAx] le (E+num 4+w) (B*(num 44+num 11*v)) := by
-    have h := offset_bound q J B caps.andE₂.andE₁ caps.andE₂.andE₂
-    dsimp only [E]; ipra_le sl h + 27 * sl Bpos
-  have kw : Γ ⊢[PRAAx] le (k+w) (B*(num 44+num 11*v)) :=
-    le_congr (congrAdd (prescribed_stage_eq q J L).eqSymm (.eqRefl _)) (.eqRefl _) add
+  have kw : Γ ⊢[PRAAx] le (k+w) (B*(num 44+num 11*v)) := by
+    dsimp only [w]
+    ipra_le! with [offset_bound q J B caps.andE₂.andE₁ caps.andE₂.andE₂, Bpos,
+      (prescribed_stage_eq q J L : Γ ⊢[PRAAx] k ≐ B*(num 13+num 11*v)+num 4)]
   have linear : Γ ⊢[PRAAx] le (num 44+num 11*v) (unit (num 6+v)) := le_trans (by ipra_le 53 * 𝔞 v + 20)
     (le_congr (congrMul (pw_numeral 2 6) (.eqRefl _)) (.eqRefl _)
       (product (le_refl (unit (num 6))) (RationalClosure.succ_le_two_pow v)))

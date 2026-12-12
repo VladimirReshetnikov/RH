@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostDiskMask
 import IPRADerivations.DiophantineNumberTheory.MinkowskiPigeonhole
 import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.CanonicalDecomposition
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Select the actual radius without a boundary root
@@ -21,8 +22,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRadiusMark
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.AnalyticNumberTheory.CanonicalDecomposition (ad_zero)
@@ -33,7 +33,6 @@ open RetainedHorizontalCostDiskMask (center physicalCenter radiusNumerator clear
   diskBit disk_bit_cases disk_bit_lt_iff)
 open GaussianRationalMetric (qsub)
 open GaussianRationalL1 (rawDen raw_den_positive)
-open GaussianRationalHorner (positive_product)
 open OneSidedRadiusChoice (radiusChoice)
 open RetainedRectangleRootSelection (physicalRoot)
 open StandardArithmetic (holds_le)
@@ -108,9 +107,8 @@ private theorem boundary_before_mark (J R a : PTm n) (top : Bool)
   have spec := Search.search_spec (Γ := Γ) (f := selectBody top) (succ (length R)) a (pairT J R)
   have rejected := spec.andE₂.andE₂.impE below
   refine .orE (lt_or_eq_of_le (boundary_index_le J R a top)) Prf.hyp0 ?_
-  have equal : (boundaryIndex J R a top ≐ length R) :: Γ ⊢[PRAAx]
-      boundaryIndex J R a top ≐ length R := Prf.hyp0
-  have zeroTest := (congrMonus (.eqRefl one) (eqb_of_eq equal)).eqTrans (monus_self one)
+  have zeroTest := (congrMonus (.eqRefl one)
+    (eqb_of_eq (Prf.hyp0 : (boundaryIndex J R a top ≐ length R) :: Γ ⊢[PRAAx] _))).eqTrans (monus_self one)
   exact .botE _ (rejected.wk.impE ((select_body_at J R a top).wk.eqTrans zeroTest))
 
 private theorem boundary_of_failed_search (J R a : PTm n) (top : Bool)
@@ -177,7 +175,7 @@ private theorem cleared_radius_strict (J R i j r : PTm n) (top : Bool)
   have square : Γ ⊢[PRAAx] lt (A*A) (B*B) :=
     lt_of_le_of_lt (mul_le_mul_left A (le_of_lt ab)) (Order.mul_lt_mul_right hb ab)
   have d : Γ ⊢[PRAAx] le one D := raw_den_positive _
-  exact Order.mul_lt_mul_right (positive_product D D d d) square
+  exact Order.mul_lt_mul_right (by ipra_pos) square
 
 private theorem boundary_collision_impossible (J R i j : PTm n) (top : Bool)
     (hi : Γ ⊢[PRAAx] lt (boundaryIndex J R i top) (length R))

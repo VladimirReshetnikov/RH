@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SideMarksLines
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # A left abscissa and a half-height at distance `e/S` from every root of a list
@@ -48,17 +49,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TubeMarksSearch
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalL1 (rawDen subst_rawDen)
+open GaussianRationalL1 (rawDen)
 open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNegative)
 open SideMarksSearch (mark subst_mark mark_in_range mark_away)
-open SideMarksLines (subst_realPositive subst_realNegative subst_imagPositive subst_imagNegative)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private abbrev v (t : PTm n) : Groth (Q Γ) := Groth.ι (Q.mk Γ t)
 
 /-! ## Distance tests for natural numbers -/
 
@@ -125,14 +123,12 @@ ipra_subst topTube
 private theorem same_clash (L e D P Q i j : PTm n) (hij : Γ ⊢[PRAAx] lt i j)
     (h1 : Γ ⊢[PRAAx] lt Q ((L+(e+e)*i)*D+P+e*D))
     (h2 : Γ ⊢[PRAAx] lt ((L+(e+e)*j)*D+P) (Q+e*D)) : Γ ⊢[PRAAx] Fm.bot :=
-  lt_irrefl zero _ (by ipra_le (sl h1 + sl h2 + (v e + v e) * v D * sl hij + 1))
+  lt_irrefl zero _ (by ipra_le! with [h1, h2, mul_le_mul_left ((e+e)*D) hij])
 
 private theorem cross_clash (U e D P Q i j : PTm n) (hij : Γ ⊢[PRAAx] lt i j)
     (h1 : Γ ⊢[PRAAx] lt ((U+(e+e)*i)*D+P) (Q+e*D))
     (h2 : Γ ⊢[PRAAx] lt ((U+(e+e)*j)*D+Q) (P+e*D)) : Γ ⊢[PRAAx] Fm.bot :=
-  lt_irrefl zero _ (by
-    ipra_le (sl h1 + sl h2 + (v e + v e) * v D * sl hij + v U * v D * 2 +
-      (v e + v e) * v D * v i * 2 + 1))
+  lt_irrefl zero _ (by ipra_le! with [h1, h2, mul_le_mul_left ((e+e)*D) hij])
 
 private theorem left_clash (J S L e r i j : PTm n) (h : Γ ⊢[PRAAx] lt i j)
     (hi : Γ ⊢[PRAAx] leftNear J S (L+(e+e)*i) e r ≐ zero)

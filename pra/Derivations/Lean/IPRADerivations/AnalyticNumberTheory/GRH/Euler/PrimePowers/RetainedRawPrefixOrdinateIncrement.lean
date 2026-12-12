@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedPhaseIncrementSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianReciprocalSquarePrefixDistance
+import IPRADerivations.Core.OrderTactics
 
 /-! Sum the phase increment on the actual finite raw Dirichlet prefix with a reciprocal-square error budget. -/
 
@@ -16,10 +17,10 @@ open ChangedLevelPrimeFactor (primeSample)
 open ChangedLevelPrimePrefix (prefixData source_row)
 open ComplexQuarticVariation (weight weight_bound)
 open CorrectedCharacterWeightedTail (body)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono unit)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalRoundedPower (multiplication_difference)
@@ -46,17 +47,16 @@ theorem amplitude_bound (q o c K a b N : PTm n)
     (ha : Γ ⊢[PRAAx] le (two*b) a) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (amplitude q o c K a b N) two (N*N) := by
   let W := N*N
-  have hW := positive_product N N hN hN
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have read : Γ ⊢[PRAAx] pw N two ≐ W := Common.pw_two N
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos
   have weightBound : Γ ⊢[PRAAx] bounded (weight K a b N) one W :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive K) hW
-      (le_congr ((congrMul read (.eqRefl (rootWeight K a b N))).eqTrans (mul_comm _ _))
-        (one_mul _).eqSymm (square_weight K a b N hb ha hN)) (weight_bound K a b N)
-  have raw := bounded_product (sample q o c N) (weight K a b N) (num 65) (num 64) one W h64 hW
+    bounded_radius_mono _ _ (unit K) _ _ (by ipra_pos) hW
+      (by dsimp only [W]
+          ipra_le! with [square_weight K a b N hb ha hN, Common.pw_two (Γ := Γ) N]) (weight_bound K a b N)
+  have raw := bounded_product (sample q o c N) (weight K a b N) (num 65) (num 64) one W (by ipra_pos) hW
     (sample_unit_reserve q o c N hq ho hc) weightBound
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ h64 hW) hW
-    (le_of_eq_add (d := num 63*W) (by dsimp only [W]; ipra_ring)) raw
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos : Γ ⊢[PRAAx] le one (num 64*W)) hW
+    (by dsimp only [W]
+        ipra_le!) raw
 
 def linearRow (q o c K s a b tpos tneg D N : PTm n) : PTm n :=
   qmul (amplitude q o c K a b N) (linearSample s N tpos tneg D)
@@ -81,13 +81,12 @@ theorem row_increment (q o c K p s a b tpos tneg D N B : PTm n)
   let C := errorNumerator B D p s
   let E := errorDenominator D p s
   let W := N*N
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hD hD) (unit_positive p)) (unit_positive s)
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
   have step : Γ ⊢[PRAAx] qsub (primeSample q o c K p N a b (succ tpos) tneg D) (primeSample q o c K p N a b tpos tneg D) ≐
       qmul A (qsub u v) :=
     (qsub_congr (qmul_associative (sample q o c N) (weight K a b N) u).eqSymm
       (qmul_associative (sample q o c N) (weight K a b N) v).eqSymm).eqTrans (multiplication_difference A u v)
-  have error := bounded_product A (qsub (qsub u v) t) two W C E (positive_product _ _ hN hN) hE
+  have error := bounded_product A (qsub (qsub u v) t) two W C E (by ipra_pos) hE
     (amplitude_bound q o c K a b N hq ho hc hb ha hN) (literal_phase_increment N tpos tneg D B p s hN hD hB hBD)
   exact bound_congr ((qsub_congr step (.eqRefl _)).eqTrans (multiplication_difference A (qsub u v) t)).eqSymm
     (.eqRefl _) (mul_comm W E) error
@@ -109,25 +108,13 @@ theorem linear_body_at (q o c K s a b tpos tneg D i : PTm n) :
       linearRow q o c K s a b tpos tneg D (succ i) := by
   let X := pairT (pairT q o) (pairT c K)
   let Y := pairT (pairT s (pairT a b)) (pairT tpos (pairT tneg D))
-  let L := linearData q o c K s a b tpos tneg D
-  have xx : Γ ⊢[PRAAx] fstT L ≐ X := fst_pair X Y
-  have yy : Γ ⊢[PRAAx] sndT L ≐ Y := snd_pair X Y
-  have qo := (congrFst xx).eqTrans (fst_pair (pairT q o) (pairT c K))
-  have ck := (congrSnd xx).eqTrans (snd_pair (pairT q o) (pairT c K))
-  have sab := (congrFst yy).eqTrans (fst_pair (pairT s (pairT a b)) (pairT tpos (pairT tneg D)))
-  have signs := (congrSnd yy).eqTrans (snd_pair (pairT s (pairT a b)) (pairT tpos (pairT tneg D)))
-  have ab := (congrSnd sab).eqTrans (snd_pair s (pairT a b))
-  have negden := (congrSnd signs).eqTrans (snd_pair tpos (pairT tneg D))
-  change Γ ⊢[PRAAx] Syn.subst ![i,L] linearBody ≐ _
-  simp only [linearBody,subst_linearRow,subst_fstT,subst_sndT,Syn.subst_var,PTm.subst_succ,Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  have xx : Γ ⊢[PRAAx] fstT (linearData q o c K s a b tpos tneg D) ≐ X := fst_pair X Y
+  have yy : Γ ⊢[PRAAx] sndT (linearData q o c K s a b tpos tneg D) ≐ Y := snd_pair X Y
   ipra_congr (linearRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
     (var 8) (var 9) (var 10) : PTm 11) with
-    [(congrFst qo).eqTrans (fst_pair q o),(congrSnd qo).eqTrans (snd_pair q o),
-      (congrFst ck).eqTrans (fst_pair c K),(congrSnd ck).eqTrans (snd_pair c K),
-      (congrFst sab).eqTrans (fst_pair s (pairT a b)),(congrFst ab).eqTrans (fst_pair a b),
-      (congrSnd ab).eqTrans (snd_pair a b),(congrFst signs).eqTrans (fst_pair tpos (pairT tneg D)),
-      (congrFst negden).eqTrans (fst_pair tneg D),(congrSnd negden).eqTrans (snd_pair tneg D),.eqRefl _]
+    [xx.fstE.fstE, xx.fstE.sndE, xx.sndE.fstE, xx.sndE.sndE, yy.fstE.fstE, yy.fstE.sndE.fstE,
+      yy.fstE.sndE.sndE, yy.sndE.fstE, yy.sndE.sndE.fstE, yy.sndE.sndE.sndE, .eqRefl _]
+    using [linearBody, inst2, subst_linearRow, subst_fstT, subst_sndT, PTm.subst_succ]
 
 /-- The literal finite prefix changes by the sampled derivative sum
 with a leading error budget independent of the number of live rows. -/
@@ -145,24 +132,17 @@ theorem prefix_increment (q o c K p s a b tpos tneg D r B : PTm n)
   let C := errorNumerator B D p s
   let E := errorDenominator D p s
   let f := GaussianRationalQuadratureDifference.differenceBody body body
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hD hD) (unit_positive p)) (unit_positive s)
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos
   have rows : Γ ⊢[PRAAx] liveRows f linearBody (succ r) (two*C) E (pairT x y) z := by
-    ipra_enter [hi] with [hqs := hq] using [Fm.subst_eq, PTm.subst_succ, PTm.subst_pred]
+    ipra_enter [hi] with [hqs := hq, hos := ho, hcs := hc, hbs := hb, has := ha, hDs := hD, hBs := hB, hBDs := hBD]
+      using [Fm.subst_eq, subst_le, PTm.subst_succ, PTm.subst_pred, GeneratedExponentTables.subst_count,
+        PTm.subst_num, one, two, PTm.subst_zero, PTm.subst_mul, GaussianCoefficientNameBounds.subst_unit]
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (succ (sh r)) :: Γ.map Fm.shift
-    have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-      simpa only [Δ,sh,Syn.shift,GeneratedExponentTables.subst_count] using (Order.shift_lt ho).wk
-    have hcs : Δ ⊢[PRAAx] le (num 552) (sh c) := by
-      simpa only [Δ,sh,Syn.shift,PTm.subst_num] using (Order.shift_le hc).wk
-    have has : Δ ⊢[PRAAx] le (two*sh b) (sh a) := by
-      simpa only [Δ,sh,Syn.shift,two,PTm.subst_succ,PTm.subst_zero,PTm.subst_mul] using (Order.shift_le ha).wk
-    have hBs : Δ ⊢[PRAAx] le (succ (sh r)) (unit (sh B)) := by
-      simpa only [Δ,sh,Syn.shift,PTm.subst_succ,GaussianCoefficientNameBounds.subst_unit] using (Order.shift_le hB).wk
     have hvalue := row_increment (sh q) (sh o) (sh c) (sh K) (sh p) (sh s) (sh a) (sh b)
-      (sh tpos) (sh tneg) (sh D) (succ i) (sh B) hqs hos hcs (Order.shift_one_le hb).wk has
-      (Common.one_le_succ _) (Order.shift_one_le hD).wk (le_trans hi hBs) (Order.shift_le hBD).wk
+      (sh tpos) (sh tneg) (sh D) (succ i) (sh B) hqs hos hcs hbs has
+      (Common.one_le_succ _) hDs (le_trans hi hBs) hBDs
     have next := source_row (sh q) (sh o) (sh c) (sh K) (sh p) (sh a) (sh b) (succ (sh tpos)) (sh tneg) (sh D) i hqs
     have base := source_row (sh q) (sh o) (sh c) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh D) i hqs
     have left := (GaussianRationalQuadratureDifference.difference_body_at body body i _ _).eqTrans (qsub_congr next base)

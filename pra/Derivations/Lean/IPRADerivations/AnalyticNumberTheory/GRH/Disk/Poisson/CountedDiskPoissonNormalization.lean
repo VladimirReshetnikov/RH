@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonArithmetic
 import IPRADerivations.Analysis.Series.Poisson.DiskPoissonSeries
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
+import IPRADerivations.Core.OrderTactics
 
 /-! # The Fourier coordinate of the counted disk -/
 
@@ -10,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPoissonNormalizati
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open CountedDiskPoissonArithmetic (circleNumerator queryNumerator cleared_radii denominator_lower
   kernel kernelNumerator kernelDenominator rational_kernel_bounds)
 open ComplexLogarithmRemainder (normSq normSq_eval normSq_mul mul add scale oneCode zeroCode)
@@ -18,7 +18,7 @@ open GaussianRootAlgebra (sub equal equal_of_values re_sub im_sub re_mul im_mul
   re_scale im_scale re_one im_one re_zero im_zero re_add im_add)
 open GaussianRationalReciprocal (conjugate norm_conjugate re_conjugate im_conjugate qone)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical qmul qadd qzero
-  qmul_canonical qmul_represents qadd_represents canonical_unique represents_congr positive_product represents)
+  qmul_canonical qmul_represents qadd_represents canonical_unique represents_congr represents)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalMetric (qnormSq bounded bounded_iff qsub qsub_represents)
 open GaussianRationalLowerBounds (lower lower_from_representation)
@@ -40,8 +40,7 @@ def normalize (u v : PTm n) : PTm n :=
 
 private theorem circle_norm_positive {U E : PTm n} (hE : Γ ⊢[PRAAx] le one E)
     (hU : Γ ⊢[PRAAx] normSq U ≐ num 196*(E*E)) : Γ ⊢[PRAAx] le one (normSq U) :=
-  le_congr (.eqRefl _) hU.eqSymm
-    (positive_product _ _ (Common.one_le_succ (num 195)) (positive_product _ _ hE hE))
+  le_congr (.eqRefl _) hU.eqSymm (by ipra_pos)
 
 /-- The normalized Fourier argument times the circle point recovers the
 query, with the original raw input normalized by multiplication by one. -/
@@ -53,8 +52,8 @@ theorem normalize_mul_circle (u v : PTm n)
   let U := circleNumerator u v
   let V := queryNumerator u v
   let L := normSq U
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (raw_den_positive u) (raw_den_positive v)
+  have hE : Γ ⊢[PRAAx] le one (rawDen u*rawDen v) := by
+    ipra_pos with [raw_den_positive (Γ := Γ) u, raw_den_positive (Γ := Γ) v]
   have hU : Γ ⊢[PRAAx] L ≐ num 196*(E*E) := (cleared_radii u v hu hv).andE₁
   have hL : Γ ⊢[PRAAx] le one L := circle_norm_positive hE hU
   have repU : Γ ⊢[PRAAx] represents u U E :=
@@ -72,7 +71,7 @@ theorem normalize_mul_circle (u v : PTm n)
   have ordinary := qmul_represents v qone V (scale L oneCode) E L hE hL repV
     (GaussianRationalReciprocal.qone_represents_scaled L)
   exact canonical_unique _ _ _ _ (qmul_canonical _ _) (qmul_canonical _ _)
-    (positive_product L E hL hE)
+    (by ipra_pos : Γ ⊢[PRAAx] le one (L*E))
     (represents_congr (.eqRefl _) circleProduct (.eqRefl _) mulRep)
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm E L) ordinary)
 
@@ -100,7 +99,8 @@ theorem normalized_fourier_argument (u v ξ : PTm n)
   have unwinds : Γ ⊢[PRAAx] qmul u w ≐ qone :=
     (qmul_congr hshape (.eqRefl w)).eqTrans ((qmul_shuffle (naturalPoint R) ξ c (point ξ)).eqTrans
       ((qmul_congr radiusInv unitInv).eqTrans (qmul_one_right _ qone_canonical)))
-  have e := positive_product _ _ (raw_den_positive (Γ := Γ) u) (raw_den_positive v)
+  have e : Γ ⊢[PRAAx] le one (rawDen u*rawDen v) := by
+    ipra_pos with [raw_den_positive (Γ := Γ) u, raw_den_positive (Γ := Γ) v]
   have canonical : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z :=
     ofGaussian_canonical _ _ (circle_norm_positive e (cleared_radii u v hu hv).andE₁)
   have cancel : Γ ⊢[PRAAx] qmul (qmul z u) w ≐ z :=
@@ -160,8 +160,8 @@ theorem normalized_bounds (u v : PTm n)
   let V := queryNumerator u v
   let L := normSq U
   let z := normalize u v
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (raw_den_positive u) (raw_den_positive v)
+  have hE : Γ ⊢[PRAAx] le one (rawDen u*rawDen v) := by
+    ipra_pos with [raw_den_positive (Γ := Γ) u, raw_den_positive (Γ := Γ) v]
   have hU : Γ ⊢[PRAAx] L ≐ num 196*(E*E) := (cleared_radii u v hu hv).andE₁
   have hV : Γ ⊢[PRAAx] le (normSq V) (num 144*(E*E)) := (cleared_radii u v hu hv).andE₂
   have hL : Γ ⊢[PRAAx] le one L := circle_norm_positive hE hU
@@ -171,23 +171,14 @@ theorem normalized_bounds (u v : PTm n)
   have distance : Γ ⊢[PRAAx] le (num 4*(E*E)) (normSq (sub V U)) :=
     le_congr (.eqRefl _) (squared_sub_swap U V) (denominator_lower U V E hU hV)
   refine .andI ((bounded_iff _ _ _ _ _ hL h7 rep).iffMpr ?_) ?_
-  · have mulBound := le_mul_mono (mul_le_mul_left (num 7*num 7) hV) (le_refl L)
-    exact le_congr
-      ((show Γ ⊢[PRAAx] ((num 7*num 7)*normSq V)*L ≐ (num 7*num 7)*(normSq V*L)
-          by ipra_ring).eqTrans (congrMul (.eqRefl _) (squared_mul_conj V U).eqSymm))
-      ((show Γ ⊢[PRAAx] ((num 7*num 7)*(num 144*(E*E)))*L ≐
-          num 6*num 6*((num 196*(E*E))*L) by ipra_ring).eqTrans
-        (congrMul (.eqRefl _) (congrMul hU.eqSymm (.eqRefl L)))) mulBound
+  · ipra_le! with [mul_le_mul_right L hV,
+      (squared_mul_conj V U : Γ ⊢[PRAAx] normSq (mul V (conjugate U)) ≐ normSq V*L), hU]
   · have repD : Γ ⊢[PRAAx] represents (qsub z qone) (mul (sub V U) (conjugate U)) L :=
       represents_congr (.eqRefl _) (difference_product U V) (.eqRefl _)
         (qsub_represents _ _ _ _ L hL rep (GaussianRationalReciprocal.qone_represents_scaled L))
     apply lower_from_representation _ _ _ _ _ hL h7 repD
-    have mulBound := le_mul_mono (mul_le_mul_left (num 7*num 7) distance) (le_refl L)
-    exact le_congr
-      ((show Γ ⊢[PRAAx] ((num 7*num 7)*(num 4*(E*E)))*L ≐ (num 196*(E*E))*L
-          by ipra_ring).eqTrans ((congrMul hU.eqSymm (.eqRefl L)).eqTrans (by ipra_ring)))
-      ((show Γ ⊢[PRAAx] ((num 7*num 7)*normSq (sub V U))*L ≐ (num 7*num 7)*(normSq (sub V U)*L)
-          by ipra_ring).eqTrans (congrMul (.eqRefl _) (squared_mul_conj (sub V U) U).eqSymm)) mulBound
+    ipra_le! with [mul_le_mul_right L distance,
+      (squared_mul_conj (sub V U) U : Γ ⊢[PRAAx] normSq (mul (sub V U) (conjugate U)) ≐ normSq (sub V U)*L), hU]
 
 /-- At the original disk radii the error is bounded by `14 (6/7)^m`. -/
 theorem normalized_finite_error (u v m : PTm n)
@@ -242,13 +233,13 @@ theorem kernel_identity (u v : PTm n)
   let y := ofGaussian g D
   let r := GaussianRationalReciprocal.reciprocal d
   let m : PTm n := qsub qzero qone
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (raw_den_positive u) (raw_den_positive v)
+  have hE : Γ ⊢[PRAAx] le one (rawDen u*rawDen v) := by
+    ipra_pos with [raw_den_positive (Γ := Γ) u, raw_den_positive (Γ := Γ) v]
   have hU : Γ ⊢[PRAAx] L ≐ num 196*(E*E) := (cleared_radii u v hu hv).andE₁
   have hV : Γ ⊢[PRAAx] le (normSq V) (num 144*(E*E)) := (cleared_radii u v hu hv).andE₂
   have hL : Γ ⊢[PRAAx] le one L := circle_norm_positive hE hU
   have hD : Γ ⊢[PRAAx] le one D := (rational_kernel_bounds u v hu hv).andE₁
-  have hLD := positive_product L D hL hD
+  have hLD : Γ ⊢[PRAAx] le one (L*D) := by ipra_pos
   have h7 : Γ ⊢[PRAAx] le one (num 7) := Common.one_le_succ (num 6)
   have repY : Γ ⊢[PRAAx] represents y g D := ofGaussian_represents _ _ hD
   have repDiff : Γ ⊢[PRAAx] represents d (mul (sub V U) (conjugate U)) L :=
@@ -269,9 +260,7 @@ theorem kernel_identity (u v : PTm n)
     (qmul_congr (.eqRefl r) prod.eqSymm).eqTrans ((qmul_associative r d y).eqSymm.eqTrans
       ((qmul_congr inv (.eqRefl y)).eqTrans ((qmul_commutative qone y).eqTrans
         (qmul_one_right y (ofGaussian_canonical _ _ hD)))))
-  have hVU : Γ ⊢[PRAAx] le (normSq V) L := le_trans hV
-    (le_congr (.eqRefl _) hU.eqSymm
-      (le_of_eq_add (d := num 52*(E*E)) (by ipra_ring)))
+  have hVU : Γ ⊢[PRAAx] le (normSq V) L := by ipra_le! with [hV, hU]
   have numerator : Γ ⊢[PRAAx] L ≐ normSq V+N := eq_add_of_le hVU
   have repSym := qsub_represents (qadd y (point y)) qone _ _ D hD
     (qadd_represents y (point y) g (conjugate g) D hD repY (point_represents y g D hD repY))
@@ -308,13 +297,9 @@ theorem order_pays (k : PTm n) :
     le_congr ((pw_mul_bases two (pw (num 6) (num 5)) r).eqTrans
       (congrMul (.eqRefl _) (pw_pow (num 6) (num 5) r))) (pw_pow (num 7) (num 5) r)
       (pw_le_pw r block)
-  have initial : Γ ⊢[PRAAx] le (num 14*pw two k) (pw two r) := by
-    have hr : Γ ⊢[PRAAx] pw two r ≐ pw two k*num 16 :=
-      (pw_add two k (num 4)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 4))
-    exact le_congr (.eqRefl _) hr.eqSymm
-      (le_of_eq_add (d := two*pw two k) (by ipra_ring))
-  have absorb := le_mul_mono initial (le_refl (pw (num 6) (order k)))
-  exact le_trans (le_congr (by ipra_ring) (.eqRefl _) absorb) powered
+  have hr : Γ ⊢[PRAAx] pw two r ≐ pw two k*num 16 :=
+    (pw_add two k (num 4)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 4))
+  ipra_le! with [powered, hr]
 
 /-- Use the computed truncation order at any requested dyadic precision. -/
 theorem actual_kernel_paid_error (u v k : PTm n)
