@@ -2555,6 +2555,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkCardinal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkRatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkDimensions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkTerminal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkLevel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkGrowth
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjection
