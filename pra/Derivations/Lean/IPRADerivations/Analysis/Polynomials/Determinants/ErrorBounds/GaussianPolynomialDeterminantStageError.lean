@@ -55,39 +55,30 @@ ipra_subst stageDifference
 ipra_subst errorLaw
 
 theorem factor_difference_at (A B m L w E j : PTm n) (h : Γ ⊢[PRAAx] factorDifferences A B m L w E)
-    (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] rationalLE (coefficientNorm (factorDifference A B m L w j)) E := by
-  have at_j : Γ ⊢[PRAAx] lt j m ⟶ rationalLE (coefficientNorm (factorDifference A B m L w j)) E := by
+    (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] rationalLE (coefficientNorm (factorDifference A B m L w j)) E :=
+  Prf.impE (show Γ ⊢[PRAAx] lt j m ⟶ rationalLE (coefficientNorm (factorDifference A B m L w j)) E by
     simpa only [factorDifferences, Fm.subst_imp, subst_lt, RationalArgmin.subst_rationalLE,
-      GaussianCoefficientL1.subst_coefficientNorm, subst_factorDifference, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE j
-  exact .impE at_j hj
+      GaussianCoefficientL1.subst_coefficientNorm, subst_factorDifference, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE j) hj
 
 /-- Scale the exact natural budget recurrence by the actual rational input. -/
 theorem budget_succ_scale (R E j : PTm n) : Γ ⊢[PRAAx]
     add (multiply (multiply (natCode (budget R one j)) E) (natCode R))
-        (multiply (natCode (pw R j)) E) ≐ multiply (natCode (budget R one (succ j))) E := by
-  let K := natCode (budget R one j)
-  let P := natCode (pw R j)
-  let Q := natCode R
-  have rotate : Γ ⊢[PRAAx] multiply (multiply K E) Q ≐ multiply E (multiply K Q) :=
-    (multiply_congr (multiply_commutative K E) (.eqRefl Q)).eqTrans (multiply_associative E K Q)
-  have sum := add_congr (Γ := Γ) rotate (multiply_commutative P E)
-  have unit : Γ ⊢[PRAAx] pw R j ≐ pw R j * one :=
-    ((mul_comm (pw R j) one).eqTrans (one_mul (pw R j))).eqSymm
-  have natural : Γ ⊢[PRAAx] add (multiply K Q) P ≐ natCode (budget R one (succ j)) :=
-    (add_congr (natCode_multiply _ _) (.eqRefl P)).eqTrans
-      ((natCode_add _ _).eqTrans (natCode_congr
-        ((congrAdd (.eqRefl _) unit).eqTrans (budget_step R one j))))
-  exact sum.eqTrans ((multiply_add E (multiply K Q) P).eqSymm.eqTrans
-    ((multiply_congr (.eqRefl E) natural).eqTrans (multiply_commutative _ _)))
+        (multiply (natCode (pw R j)) E) ≐ multiply (natCode (budget R one (succ j))) E :=
+  let K := natCode (budget R one j); let P := natCode (pw R j); let Q := natCode R
+  (add_congr ((multiply_congr (multiply_commutative K E) (.eqRefl Q)).eqTrans (multiply_associative E K Q))
+      (multiply_commutative P E)).eqTrans
+    ((multiply_add E (multiply K Q) P).eqSymm.eqTrans
+      ((multiply_congr (.eqRefl E) ((add_congr (natCode_multiply _ _) (.eqRefl P)).eqTrans
+        ((natCode_add _ _).eqTrans (natCode_congr
+          ((congrAdd (.eqRefl _) ((mul_comm (pw R j) one).eqTrans (one_mul (pw R j))).eqSymm).eqTrans
+            (budget_step R one j)))))).eqTrans (multiply_commutative _ _)))
 
-theorem error_zero (A B m L w R E : PTm n) : Γ ⊢[PRAAx] errorLaw A B m L w R E zero := by
-  refine .impI ?_
-  have eq := subCoefficients_congr (Γ := le zero m :: Γ) (stage_zero A m L w) (stage_zero B m L w)
-    (.eqRefl (succ (zero*L)))
-  have lhs := (coefficientNorm_congr eq).eqTrans (self_difference_norm _ _)
-  have rhs : le zero m :: Γ ⊢[PRAAx] multiply (natCode (budget R one zero)) E ≐ natCode zero :=
-    (multiply_congr (natCode_congr (budget_zero R one)) (.eqRefl E)).eqTrans (natural_scale_zero E)
-  exact rationalLE_congr lhs.eqSymm rhs.eqSymm (reflexive (natCode zero))
+theorem error_zero (A B m L w R E : PTm n) : Γ ⊢[PRAAx] errorLaw A B m L w R E zero :=
+  .impI (rationalLE_congr
+    ((coefficientNorm_congr (subCoefficients_congr (stage_zero A m L w) (stage_zero B m L w)
+      (.eqRefl (succ (zero*L))))).eqTrans (self_difference_norm _ _)).eqSymm
+    ((multiply_congr (natCode_congr (budget_zero R one)) (.eqRefl E)).eqTrans (natural_scale_zero E)).eqSymm
+    (reflexive (natCode zero)))
 
 theorem error_step (A B m L w R E j : PTm n)
     (ha : Γ ⊢[PRAAx] tableShape A m L) (hb : Γ ⊢[PRAAx] tableShape B m L)
@@ -99,31 +90,21 @@ theorem error_step (A B m L w R E j : PTm n)
   let Δ := le (succ j) m :: Γ
   have hJ' : Δ ⊢[PRAAx] le j m := le_of_lt hJ
   have hd := factor_difference_at A B m L w E j hf.wk hJ
-  have he := GaussianRationalL1.nonnegative_of_lower _ _ (coefficient_numerator_nonnegative _) hd
-  have prior := Prf.impE ih.wk hJ'
-  have hA := factor_at A m w R j hfa.wk hJ
-  have hB := stage_norm B m L w R j hb.wk hfb.wk hJ'
-  have firstBound := multiply_monotone (coefficientNorm (stageDifference A B m L w j)) _ _
-    (coefficient_numerator_nonnegative _) hA
-  have firstBudget := multiply_monotone (natCode R) _ _ (natCode_nonnegative _) prior
-  have first := transitive firstBound (rationalLE_congr (multiply_commutative _ _)
-    (multiply_commutative _ _) firstBudget)
-  have secondBound := multiply_monotone (coefficientNorm (stage B m L w j)) _ _
-    (coefficient_numerator_nonnegative _) hd
-  have secondBudget := multiply_monotone E _ _ he hB
-  have second := transitive secondBound (rationalLE_congr (multiply_commutative _ _)
-    (multiply_commutative _ _) secondBudget)
-  have stepInput : Δ ⊢[PRAAx] GaussianPolynomialConvolutionDifference.input
-      (stage A m L w j) (factor A m w j) (stage B m L w j) (factor B m w j) (j*L) L :=
-    .andI (stage_length _ _ _ _ _) (.andI (factor_length _ _ _ _ _ ha.wk hJ)
-      (.andI (stage_length _ _ _ _ _) (factor_length _ _ _ _ _ hb.wk hJ)))
-  have step := GaussianPolynomialConvolutionDifference.error_norm_bound _ _ _ _ _ _ stepInput
-  have lhs : Δ ⊢[PRAAx] stageDifference A B m L w (succ j) ≐
-      GaussianPolynomialConvolutionDifference.difference
-        (stage A m L w j) (factor A m w j) (stage B m L w j) (factor B m w j) (j*L) L :=
-    subCoefficients_congr (stage_succ _ _ _ _ _) (stage_succ _ _ _ _ _) (congrSucc (succ_mul j L))
-  exact rationalLE_congr (coefficientNorm_congr lhs).eqSymm (budget_succ_scale R E j)
-    (transitive step (add_monotone _ _ _ _ first second))
+  exact rationalLE_congr
+    (coefficientNorm_congr (subCoefficients_congr (stage_succ _ _ _ _ _) (stage_succ _ _ _ _ _) (congrSucc (succ_mul j L)))).eqSymm
+    (budget_succ_scale R E j)
+    (transitive (GaussianPolynomialConvolutionDifference.error_norm_bound _ _ _ _ _ _
+      (.andI (stage_length _ _ _ _ _) (.andI (factor_length _ _ _ _ _ ha.wk hJ)
+        (.andI (stage_length _ _ _ _ _) (factor_length _ _ _ _ _ hb.wk hJ)))))
+      (add_monotone _ _ _ _
+        (transitive (multiply_monotone (coefficientNorm (stageDifference A B m L w j)) _ _
+            (coefficient_numerator_nonnegative _) (factor_at A m w R j hfa.wk hJ))
+          (rationalLE_congr (multiply_commutative _ _) (multiply_commutative _ _)
+            (multiply_monotone (natCode R) _ _ (natCode_nonnegative _) (Prf.impE ih.wk hJ'))))
+        (transitive (multiply_monotone (coefficientNorm (stage B m L w j)) _ _ (coefficient_numerator_nonnegative _) hd)
+          (rationalLE_congr (multiply_commutative _ _) (multiply_commutative _ _)
+            (multiply_monotone E _ _ (GaussianRationalL1.nonnegative_of_lower _ _ (coefficient_numerator_nonnegative _) hd)
+              (stage_norm B m L w R j hb.wk hfb.wk hJ'))))))
 
 theorem stage_error (A B m L w R E j : PTm n)
     (ha : Γ ⊢[PRAAx] tableShape A m L) (hb : Γ ⊢[PRAAx] tableShape B m L)
@@ -140,22 +121,21 @@ theorem stage_error (A B m L w R E j : PTm n)
       · simpa only [Fm.shift, Syn.shift, GaussianPolynomialDeterminantStageNorm.subst_factorBounds] using hfa.shift.wk
       · simpa only [Fm.shift, Syn.shift, GaussianPolynomialDeterminantStageNorm.subst_factorBounds] using hfb.shift.wk
       · simpa only [Fm.shift, Syn.shift, subst_factorDifferences] using hf.shift.wk
-  have rule : Γ ⊢[PRAAx] errorLaw A B m L w R E j := by
-    simpa only [subst_errorLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE j
-  exact .impE rule hj
+  exact Prf.impE (show Γ ⊢[PRAAx] errorLaw A B m L w R E j by
+    simpa only [subst_errorLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE j) hj
 
 theorem signed_term_error (A B m L w R E : PTm n)
     (ha : Γ ⊢[PRAAx] tableShape A m L) (hb : Γ ⊢[PRAAx] tableShape B m L)
     (hfa : Γ ⊢[PRAAx] factorBounds A m w R) (hfb : Γ ⊢[PRAAx] factorBounds B m w R)
     (hf : Γ ⊢[PRAAx] factorDifferences A B m L w E) :
     Γ ⊢[PRAAx] rationalLE (coefficientNorm (subCoefficients (term A m L w) (term B m L w) (succ (m*L))))
-      (multiply (natCode (budget R one m)) E) := by
-  have scale := GaussianPolynomialCoefficientDifferences.scaled_difference_norm
-    (stage A m L w m) (stage B m L w m) (succ (m*L)) (signPoint m w)
-    (stage_length (Γ := Γ) _ _ _ _ _) (stage_length _ _ _ _ _)
-  have eq := (multiply_congr (sign_norm (Γ := Γ) m w) (.eqRefl (coefficientNorm (stageDifference A B m L w m)))).eqTrans
-    ((multiply_commutative _ _).eqTrans (GaussianRationalLinearProduct.scalar_multiply_one _ (GaussianCoefficientL1.norm_guard _)))
-  exact transitive (rationalLE_congr (.eqRefl _) eq scale) (stage_error _ _ _ _ _ _ _ _ ha hb hfa hfb hf (le_refl m))
+      (multiply (natCode (budget R one m)) E) :=
+  transitive (rationalLE_congr (.eqRefl _)
+    ((multiply_congr (sign_norm m w) (.eqRefl (coefficientNorm (stageDifference A B m L w m)))).eqTrans
+      ((multiply_commutative _ _).eqTrans (GaussianRationalLinearProduct.scalar_multiply_one _ (GaussianCoefficientL1.norm_guard _))))
+    (GaussianPolynomialCoefficientDifferences.scaled_difference_norm (stage A m L w m) (stage B m L w m)
+      (succ (m*L)) (signPoint m w) (stage_length _ _ _ _ _) (stage_length _ _ _ _ _)))
+    (stage_error _ _ _ _ _ _ _ _ ha hb hfa hfb hf (le_refl m))
 
 def pairInput (A B m L w R E : PTm n) : Fm PTm n :=
   (tableShape A m L ⋏ tableShape B m L) ⋏
@@ -165,12 +145,9 @@ theorem actual_stage_error_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) ⟶
       errorLaw (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)) := by
   refine closeUniv 8 (.impI (.impI ?_))
-  let H := pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (n := 8)
-  have h : le (var 7) (var 2) :: [H] ⊢[PRAAx] H := Prf.hyp1
-  have shapes := Prf.andE₁ h
-  have factors := Prf.andE₁ (Prf.andE₂ h)
-  exact stage_error _ _ _ _ _ _ _ _ (.andE₁ shapes) (.andE₂ shapes)
-    (.andE₁ factors) (.andE₂ factors) (.andE₂ (.andE₂ h)) Prf.hyp0
+  have h : le (var 7) (var 2) :: [pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (n := 8)] ⊢[PRAAx]
+      pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) := Prf.hyp1
+  exact stage_error _ _ _ _ _ _ _ _ h.andE₁.andE₁ h.andE₁.andE₂ h.andE₂.andE₁.andE₁ h.andE₂.andE₁.andE₂ h.andE₂.andE₂ Prf.hyp0
 
 theorem actual_signed_term_error_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     (pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) ⟶
@@ -178,11 +155,8 @@ theorem actual_signed_term_error_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ
         (term (var 1) (var 2) (var 3) (var 4)) (succ (var 2*var 3))))
         (multiply (natCode (budget (var 5) one (var 2))) (var 6))) := by
   refine closeUniv 7 (.impI ?_)
-  let H := pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (n := 7)
-  have h : [H] ⊢[PRAAx] H := Prf.hyp0
-  have shapes := Prf.andE₁ h
-  have factors := Prf.andE₁ (Prf.andE₂ h)
-  exact signed_term_error _ _ _ _ _ _ _ (.andE₁ shapes) (.andE₂ shapes)
-    (.andE₁ factors) (.andE₂ factors) (.andE₂ (.andE₂ h))
+  have h : [pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (n := 7)] ⊢[PRAAx]
+      pairInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) := Prf.hyp0
+  exact signed_term_error _ _ _ _ _ _ _ h.andE₁.andE₁ h.andE₁.andE₂ h.andE₂.andE₁.andE₁ h.andE₂.andE₁.andE₂ h.andE₂.andE₂
 
 end LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantStageError

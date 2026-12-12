@@ -43,21 +43,16 @@ theorem power_split (a j : PTm n) : Γ ⊢[PRAAx] pw a (degree j) ≐ pw a j*a*a
 theorem native_geometric_comparison (R N j : PTm n) (hh : Γ ⊢[PRAAx] le (two*R) N) : Γ ⊢[PRAAx]
     le (pw R (degree j)*(N*pw two (succ j)))
       ((R*R)*(degree j*(pred (degree j)*pw N (pred (degree j))))) := by
-  have coeff : Γ ⊢[PRAAx] le two (degree j*succ j) :=
-    le_congr (by ipra_ring) (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono
-      (GaussianGammaZetaDegreeName.degree_positive j) (zero_lt_succ j))
-  have base := LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono coeff (pw_le_pw j hh)
-  have scaled := mul_le_mul_right (R*R*N) base
-  have er := natEq (power_split (Γ := Γ) R j)
-  have et := natEq (pw_succ (Γ := Γ) two j)
+  have coeff : Γ ⊢[PRAAx] le two (degree j*succ j) := le_congr (by ipra_ring) (.eqRefl _)
+    (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (GaussianGammaZetaDegreeName.degree_positive j) (zero_lt_succ j))
+  have er := natEq (power_split (Γ := Γ) R j); have et := natEq (pw_succ (Γ := Γ) two j)
   have ep := natEq (GaussianProductStability.power_product (Γ := Γ) two R j)
-  have eN : Γ ⊢[PRAAx] pw N (pred (degree j)) ≐ pw N j*N :=
-    (congrAp2 powF (pred_succ (succ j)) (.eqRefl N)).eqTrans (pw_succ N j)
+  have eN : Γ ⊢[PRAAx] pw N (pred (degree j)) ≐ pw N j*N := (congrAp2 powF (pred_succ (succ j)) (.eqRefl N)).eqTrans (pw_succ N j)
   have eD : Γ ⊢[PRAAx] pred (degree j) ≐ succ j := pred_succ (succ j)
-  have en := natEq eN
-  have ed := natEq eD
+  have en := natEq eN; have ed := natEq eD
   exact le_congr (by apply deriveNat; ipra_simps; rw [er,et,ep]; ring)
-    (by apply deriveNat; ipra_simps; rw [en,ed]; ring) scaled
+    (by apply deriveNat; ipra_simps; rw [en,ed]; ring)
+    (mul_le_mul_right (R*R*N) (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono coeff (pw_le_pw j hh)))
 
 theorem geometric_coefficient (q N j R : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hh : Γ ⊢[PRAAx] le (two*R) N) : Γ ⊢[PRAAx]
@@ -77,20 +72,15 @@ theorem budget_congr {R N j R' N' j' : PTm n} (hR : Γ ⊢[PRAAx] R ≐ R')
 
 theorem budget_step (R N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     RationalArithmetic.add (budget R N (succ j)) (budget R N (succ j)) ≐ budget R N j := by
-  have hD := budget_denominator R N (succ j) hN
-  have hE := budget_denominator R N j hN
-  have rep := RationalRepresentations.represents_add (Γ := Γ) (budget R N (succ j)) (budget R N (succ j))
-    (ZT.ofNat (R*R)) (ZT.ofNat (R*R)) (N*pw two (succ j)) (N*pw two (succ j))
-    (fraction_represents _ _ hD) (fraction_represents _ _ hD)
+  have hD := budget_denominator R N (succ j) hN; have hE := budget_denominator R N j hN
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ hE) rep (fraction_represents _ _ hE)
-    (GaussianRationalHorner.positive_product _ _ hD hD) hE
-  apply ZT.derive
-  simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat]
-  ipra_simps
-  rw [natEq (pw_succ (Γ := Γ) two j)]
-  ipra_simps
-  ring
+    (RationalNormalForm.normalize_well_formed _ _ hE)
+    (RationalRepresentations.represents_add (budget R N (succ j)) (budget R N (succ j))
+      (ZT.ofNat (R*R)) (ZT.ofNat (R*R)) (N*pw two (succ j)) (N*pw two (succ j))
+      (fraction_represents _ _ hD) (fraction_represents _ _ hD))
+    (fraction_represents _ _ hE) (GaussianRationalHorner.positive_product _ _ hD hD) hE
+  apply ZT.derive; simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat]; ipra_simps
+  rw [natEq (pw_succ (Γ := Γ) two j)]; ipra_simps; ring
 
 theorem degree_difference (L i : PTm n) (hi : Γ ⊢[PRAAx] le i L) : Γ ⊢[PRAAx]
     monus (degree L) i ≐ degree (monus L i) :=
@@ -105,98 +95,86 @@ theorem entry_at (q N L R i : PTm n) (hi : Γ ⊢[PRAAx] le i (degree L)) : Γ �
 
 theorem entry_geometric (q N L R i : PTm n) (hi : Γ ⊢[PRAAx] le i L)
     (hN : Γ ⊢[PRAAx] le one N) (hh : Γ ⊢[PRAAx] le (two*R) N) : Γ ⊢[PRAAx]
-    rationalLE (qL1 (entry (buffer q N L R) i)) (budget R N (succ (monus L i))) := by
-  have range : Γ ⊢[PRAAx] le i (degree L) := le_trans hi (le_of_eq_add (d := two) (by unfold degree; ipra_ring))
-  have same := (entry_at q N L R i range).eqTrans
-    (GaussianRationalSyntheticDivision.qmul_congr
-      (GaussianGammaZetaCoefficientPolynomial.coefficient_congr (.eqRefl _) (.eqRefl _) (degree_difference L i hi))
-      (congrAp2 GaussianRationalReciprocal.powerF (degree_difference L i hi) (.eqRefl _)))
-  exact RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr same).eqSymm (.eqRefl _)
+    rationalLE (qL1 (entry (buffer q N L R) i)) (budget R N (succ (monus L i))) :=
+  RationalArgmin.rationalLE_congr (GaussianCoefficientL1.qL1_congr
+    ((entry_at q N L R i (le_trans hi (le_of_eq_add (d := two) (by unfold degree; ipra_ring)))).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_congr
+        (GaussianGammaZetaCoefficientPolynomial.coefficient_congr (.eqRefl _) (.eqRefl _) (degree_difference L i hi))
+        (congrAp2 GaussianRationalReciprocal.powerF (degree_difference L i hi) (.eqRefl _))))).eqSymm (.eqRefl _)
     (geometric_coefficient q N (monus L i) R hN hh)
 
 def prefixLaw (q N L R i : PTm n) : Fm PTm n := le i (succ L) ⟶
   rationalLE (prefixNorm (buffer q N L R) i) (budget R N (monus (succ L) i))
 ipra_subst prefixLaw
 
-theorem prefix_zero (q N L R : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] prefixLaw q N L R zero := by
-  refine .impI ?_
-  exact RationalArgmin.rationalLE_congr
+theorem prefix_zero (q N L R : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] prefixLaw q N L R zero :=
+  .impI (RationalArgmin.rationalLE_congr
     ((GaussianCoefficientL1.prefix_zero _).eqTrans GaussianRationalLinearProduct.scalar_zero_code.eqSymm).eqSymm
     (.eqRefl _) (fraction_order zero one (R*R) (N*pw two (monus (succ L) zero))
       (le_refl one) (budget_denominator R N _ hN.wk)
-      (le_congr (by ipra_ring) (by ipra_ring) (zero_le (R*R))))
+      (le_congr (by ipra_ring) (by ipra_ring) (zero_le (R*R)))))
 
 theorem prefix_step (q N L R i : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hh : Γ ⊢[PRAAx] le (two*R) N) (hi : Γ ⊢[PRAAx] le (succ i) (succ L))
     (ih : Γ ⊢[PRAAx] prefixLaw q N L R i) : Γ ⊢[PRAAx]
     rationalLE (prefixNorm (buffer q N L R) (succ i)) (budget R N (monus (succ L) (succ i))) := by
   have inside : Γ ⊢[PRAAx] le i L := (succ_monus_succ i L).eqSymm.eqTrans hi
-  have old := Prf.impE ih (le_trans inside (le_succ_self L))
-  have oldEq := budget_congr (Γ := Γ) (.eqRefl R) (.eqRefl N)
-    (GaussianRationalPowerExpansion.remaining_before L i inside)
-  have oldBound := RationalArgmin.rationalLE_congr (.eqRefl _) oldEq old
-  have newBound := entry_geometric q N L R i inside hN hh
-  have joined := GaussianRationalSyntheticBounds.add_monotone _ _ _ _ oldBound newBound
-  have finalEq := (budget_step R N (monus L i) hN).eqTrans
-    (budget_congr (.eqRefl _) (.eqRefl _) (succ_monus_succ L i).eqSymm)
-  exact RationalArgmin.rationalLE_congr (GaussianCoefficientL1.prefix_succ _ _).eqSymm finalEq joined
+  exact RationalArgmin.rationalLE_congr (GaussianCoefficientL1.prefix_succ _ _).eqSymm
+    ((budget_step R N (monus L i) hN).eqTrans (budget_congr (.eqRefl _) (.eqRefl _) (succ_monus_succ L i).eqSymm))
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
+      (RationalArgmin.rationalLE_congr (.eqRefl _)
+        (budget_congr (.eqRefl R) (.eqRefl N) (GaussianRationalPowerExpansion.remaining_before L i inside))
+        (Prf.impE ih (le_trans inside (le_succ_self L))))
+      (entry_geometric q N L R i inside hN hh))
 
 /-- Genuine guarded QF induction over the original descending stored
 coefficient indices, uniformly in original sampling precision and degree. -/
 theorem prefix_bound (q N L R i : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hh : Γ ⊢[PRAAx] le (two*R) N) (hi : Γ ⊢[PRAAx] le i (succ L)) : Γ ⊢[PRAAx]
     rationalLE (prefixNorm (buffer q N L R) i) (budget R N (monus (succ L) i)) := by
-  have ns : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (two*Syn.shift R) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hh.shift
   have all : Γ ⊢[PRAAx] .all (prefixLaw (Syn.shift q) (Syn.shift N) (Syn.shift L) (Syn.shift R) (var 0)) := by
     ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_prefixLaw]
     · exact prefix_zero q N L R hN
-    · exact .impI (prefix_step _ _ _ _ _ ns.wk.wk hs.wk.wk Prf.hyp0 Prf.hyp1)
-  have rule : Γ ⊢[PRAAx] prefixLaw q N L R i := by
-    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
-  exact .impE rule hi
+    · exact .impI (prefix_step _ _ _ _ _
+        (by simpa [Fm.shift,Syn.shift] using hN.shift.wk.wk)
+        (by simpa [Fm.shift,Syn.shift] using hh.shift.wk.wk) Prf.hyp0 Prf.hyp1)
+  exact Prf.impE (show Γ ⊢[PRAAx] prefixLaw q N L R i by
+    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i) hi
 
 theorem zero_entries (q N L R : PTm n) : Γ ⊢[PRAAx]
     qL1 (entry (buffer q N L R) (succ L)) ≐ GaussianRationalSyntheticBounds.natCode zero ⋏
-      qL1 (entry (buffer q N L R) (degree L)) ≐ GaussianRationalSyntheticBounds.natCode zero := by
-  have linearShape : Γ ⊢[PRAAx] monus (degree L) (succ L) ≐ one :=
-    (GaussianRationalPowerExpansion.remaining_before (succ L) (succ L) (le_refl _)).eqTrans
-      (congrSucc (monus_self (succ L)))
-  have constantShape := monus_self (Γ := Γ) (degree L)
-  have linearRange : Γ ⊢[PRAAx] le (succ L) (degree L) := le_succ_self (succ L)
-  have lin := (entry_at q N L R (succ L) linearRange).eqTrans
-    ((GaussianRationalSyntheticDivision.qmul_congr
-      ((GaussianGammaZetaCoefficientPolynomial.coefficient_congr (.eqRefl _) (.eqRefl _) linearShape).eqTrans
-        (GaussianGammaZetaCoefficientPolynomial.coefficient_one q N)) (.eqRefl _)).eqTrans
-          (GaussianRationalSyntheticDivision.qmul_zero_left _))
-  have con := (entry_at q N L R (degree L) (le_refl _)).eqTrans
-    ((GaussianRationalSyntheticDivision.qmul_congr
-      ((GaussianGammaZetaCoefficientPolynomial.coefficient_congr (.eqRefl _) (.eqRefl _) constantShape).eqTrans
-        (GaussianGammaZetaCoefficientPolynomial.coefficient_zero q N)) (.eqRefl _)).eqTrans
-          (GaussianRationalSyntheticDivision.qmul_zero_left _))
-  exact .andI ((GaussianCoefficientL1.qL1_congr lin).eqTrans GaussianRationalLinearProduct.qzero_norm)
-    ((GaussianCoefficientL1.qL1_congr con).eqTrans GaussianRationalLinearProduct.qzero_norm)
+      qL1 (entry (buffer q N L R) (degree L)) ≐ GaussianRationalSyntheticBounds.natCode zero :=
+  .andI
+    ((GaussianCoefficientL1.qL1_congr ((entry_at q N L R (succ L) (le_succ_self (succ L))).eqTrans
+      ((GaussianRationalSyntheticDivision.qmul_congr
+        ((GaussianGammaZetaCoefficientPolynomial.coefficient_congr (.eqRefl _) (.eqRefl _)
+          ((GaussianRationalPowerExpansion.remaining_before (succ L) (succ L) (le_refl _)).eqTrans
+            (congrSucc (monus_self (succ L))))).eqTrans
+          (GaussianGammaZetaCoefficientPolynomial.coefficient_one q N)) (.eqRefl _)).eqTrans
+        (GaussianRationalSyntheticDivision.qmul_zero_left _)))).eqTrans GaussianRationalLinearProduct.qzero_norm)
+    ((GaussianCoefficientL1.qL1_congr ((entry_at q N L R (degree L) (le_refl _)).eqTrans
+      ((GaussianRationalSyntheticDivision.qmul_congr
+        ((GaussianGammaZetaCoefficientPolynomial.coefficient_congr (.eqRefl _) (.eqRefl _) (monus_self (degree L))).eqTrans
+          (GaussianGammaZetaCoefficientPolynomial.coefficient_zero q N)) (.eqRefl _)).eqTrans
+        (GaussianRationalSyntheticDivision.qmul_zero_left _)))).eqTrans GaussianRationalLinearProduct.qzero_norm)
 
 theorem full_norm_reduction (q N L R : PTm n) : Γ ⊢[PRAAx]
     GaussianCoefficientL1.coefficientNorm (buffer q N L R) ≐ prefixNorm (buffer q N L R) (succ L) := by
   have z := zero_entries (Γ := Γ) q N L R
-  have last : Γ ⊢[PRAAx] GaussianCoefficientL1.coefficientNorm (buffer q N L R) ≐ prefixNorm (buffer q N L R) (degree L) :=
-    (GaussianRationalLinearProduct.norm_length _ _ (GaussianRationalPolynomialDilation.dilated_length _ _ _)).eqTrans
-      ((GaussianCoefficientL1.prefix_succ _ _).eqTrans
-        ((RationalAlgebra.add_congr (.eqRefl _) z.andE₂).eqTrans
-          (GaussianRationalLinearProduct.scalar_add_zero _ (RationalFiniteSum.sum_well_formed _ _ _))))
-  exact last.eqTrans ((GaussianCoefficientL1.prefix_succ _ _).eqTrans
-    ((RationalAlgebra.add_congr (.eqRefl _) z.andE₁).eqTrans
+  exact ((GaussianRationalLinearProduct.norm_length _ _ (GaussianRationalPolynomialDilation.dilated_length _ _ _)).eqTrans
+    ((GaussianCoefficientL1.prefix_succ _ _).eqTrans ((RationalAlgebra.add_congr (.eqRefl _) z.andE₂).eqTrans
+      (GaussianRationalLinearProduct.scalar_add_zero _ (RationalFiniteSum.sum_well_formed _ _ _))))).eqTrans
+    ((GaussianCoefficientL1.prefix_succ _ _).eqTrans ((RationalAlgebra.add_congr (.eqRefl _) z.andE₁).eqTrans
       (GaussianRationalLinearProduct.scalar_add_zero _ (RationalFiniteSum.sum_well_formed _ _ _))))
 
 theorem original_tail_weighted_norm (q N L R : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hh : Γ ⊢[PRAAx] le (two*R) N) : Γ ⊢[PRAAx]
-    rationalLE (weightedNorm (polynomial q N L) (degree L) (radiusPoint R one)) (fraction (R*R) N) := by
-  have first := prefix_bound q N L R (succ L) hN hh (le_refl _)
-  have finalEq := (budget_congr (Γ := Γ) (.eqRefl R) (.eqRefl N) (monus_self (succ L))).eqTrans
-    (RationalNonnegativePowers.fraction_congr (.eqRefl (R*R))
-      ((congrMul (.eqRefl N) (pw_zero two)).eqTrans (show Γ ⊢[PRAAx] N*one ≐ N by ipra_ring)))
-  exact RationalArgmin.rationalLE_congr (full_norm_reduction q N L R).eqSymm finalEq first
+    rationalLE (weightedNorm (polynomial q N L) (degree L) (radiusPoint R one)) (fraction (R*R) N) :=
+  RationalArgmin.rationalLE_congr (full_norm_reduction q N L R).eqSymm
+    ((budget_congr (.eqRefl R) (.eqRefl N) (monus_self (succ L))).eqTrans
+      (RationalNonnegativePowers.fraction_congr (.eqRefl (R*R))
+        ((congrMul (.eqRefl N) (pw_zero two)).eqTrans (show Γ ⊢[PRAAx] N*one ≐ N by ipra_ring))))
+    (prefix_bound q N L R (succ L) hN hh (le_refl _))
 
 theorem original_sampled_zeta_polynomial_weighted_norm_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (le one (var 1) ⟶ (le (two*var 3) (var 1) ⟶

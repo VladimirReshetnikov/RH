@@ -39,10 +39,9 @@ private theorem swap_index_congr {i j r s : PTm n} (h : Γ ⊢[PRAAx] r ≐ s) :
 private theorem swap_index_left (i j : PTm n) : Γ ⊢[PRAAx] swapIndex i j i ≐ j :=
   sel_one (eqb_of_eq (.eqRefl _))
 
-private theorem swap_index_right (i j : PTm n) : Γ ⊢[PRAAx] swapIndex i j j ≐ i := by
-  refine .orE (eq_or_ne j i) ?_ ?_
-  · exact (sel_one (eqb_of_eq Prf.hyp0)).eqTrans Prf.hyp0
-  · exact (sel_zero (eqb_of_ne Prf.hyp0)).eqTrans (sel_one (eqb_of_eq (.eqRefl _)))
+private theorem swap_index_right (i j : PTm n) : Γ ⊢[PRAAx] swapIndex i j j ≐ i :=
+  .orE (eq_or_ne j i) ((sel_one (eqb_of_eq Prf.hyp0)).eqTrans Prf.hyp0)
+    ((sel_zero (eqb_of_ne Prf.hyp0)).eqTrans (sel_one (eqb_of_eq (.eqRefl _))))
 
 private theorem swap_index_other {i j r : PTm n}
     (hi : Γ ⊢[PRAAx] neg (r ≐ i)) (hj : Γ ⊢[PRAAx] neg (r ≐ j)) :
@@ -52,30 +51,22 @@ private theorem swap_index_other {i j r : PTm n}
 /-- Applying the concrete selector twice gives back every original index. -/
 theorem swap_index_involutive (i j r : PTm n) :
     Γ ⊢[PRAAx] swapIndex i j (swapIndex i j r) ≐ r := by
-  refine .orE (eq_or_ne r i) ?_ ?_
-  · let Δ := (r ≐ i) :: Γ
-    have h : Δ ⊢[PRAAx] r ≐ i := Prf.hyp0
-    have e := (swap_index_congr (i := i) (j := j) h).eqTrans (swap_index_left i j)
-    exact (swap_index_congr e).eqTrans ((swap_index_right i j).eqTrans h.eqSymm)
-  · refine .orE (eq_or_ne r j) ?_ ?_
-    · let Δ := (r ≐ j) :: neg (r ≐ i) :: Γ
-      have h : Δ ⊢[PRAAx] r ≐ j := Prf.hyp0
-      have e := (swap_index_congr (i := i) (j := j) h).eqTrans (swap_index_right i j)
-      exact (swap_index_congr e).eqTrans ((swap_index_left i j).eqTrans h.eqSymm)
-    · have e := swap_index_other (Γ := neg (r ≐ j) :: neg (r ≐ i) :: Γ)
-        (i := i) (j := j) (r := r) Prf.hyp1 Prf.hyp0
-      exact (swap_index_congr e).eqTrans e
+  refine .orE (eq_or_ne r i)
+    ((swap_index_congr ((swap_index_congr (i := i) (j := j) Prf.hyp0).eqTrans (swap_index_left i j))).eqTrans
+      ((swap_index_right i j).eqTrans Prf.hyp0.eqSymm))
+    (.orE (eq_or_ne r j)
+      ((swap_index_congr ((swap_index_congr (i := i) (j := j) Prf.hyp0).eqTrans (swap_index_right i j))).eqTrans
+        ((swap_index_left i j).eqTrans Prf.hyp0.eqSymm)) ?_)
+  have e := swap_index_other (Γ := neg (r ≐ j) :: neg (r ≐ i) :: Γ) (i := i) (j := j) (r := r) Prf.hyp1 Prf.hyp0
+  exact (swap_index_congr e).eqTrans e
 
 private theorem swap_index_bound {m i j r : PTm n}
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) (hr : Γ ⊢[PRAAx] lt r m) :
-    Γ ⊢[PRAAx] lt (swapIndex i j r) m := by
-  refine .orE (eq_or_ne r i) ?_ ?_
-  · exact lt_congr ((swap_index_congr Prf.hyp0).eqTrans (swap_index_left i j)).eqSymm
-      (.eqRefl _) hj.wk
-  · refine .orE (eq_or_ne r j) ?_ ?_
-    · exact lt_congr ((swap_index_congr Prf.hyp0).eqTrans (swap_index_right i j)).eqSymm
-        (.eqRefl _) hi.wk.wk
-    · exact lt_congr (swap_index_other Prf.hyp1 Prf.hyp0).eqSymm (.eqRefl _) hr.wk.wk
+    Γ ⊢[PRAAx] lt (swapIndex i j r) m :=
+  .orE (eq_or_ne r i) (lt_congr ((swap_index_congr Prf.hyp0).eqTrans (swap_index_left i j)).eqSymm (.eqRefl _) hj.wk)
+    (.orE (eq_or_ne r j)
+      (lt_congr ((swap_index_congr Prf.hyp0).eqTrans (swap_index_right i j)).eqSymm (.eqRefl _) hi.wk.wk)
+      (lt_congr (swap_index_other Prf.hyp1 Prf.hyp0).eqSymm (.eqRefl _) hr.wk.wk))
 
 private def swapBody : PTm 2 := swapIndex (fstT (var 1)) (sndT (var 1)) (var 0)
 
@@ -95,42 +86,32 @@ private theorem swap_cell (A m i j r c : PTm n)
     (hc : Γ ⊢[PRAAx] lt c m) :
     Γ ⊢[PRAAx] cell (swapTable A m i j) r c ≐ recode (cell A (swapIndex i j r) c) := by
   have idx := swap_body_at (Γ := Γ) i j r
-  have bound := lt_congr idx.eqSymm (.eqRefl _) (swap_index_bound hi hj hr)
-  exact (selected_lookup swapBody A m (pairT i j) r c hr hc bound).eqTrans
+  exact (selected_lookup swapBody A m (pairT i j) r c hr hc (lt_congr idx.eqSymm (.eqRefl _) (swap_index_bound hi hj hr))).eqTrans
     (recode_congr (cell_congr (.eqRefl _) idx (.eqRefl _)))
 
 private theorem swap_twice_cell (A m i j r c : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) (hr : Γ ⊢[PRAAx] lt r m)
     (hc : Γ ⊢[PRAAx] lt c m) :
-    Γ ⊢[PRAAx] valueEqual (cell (swapTable (swapTable A m i j) m i j) r c) (cell A r c) := by
-  let k := swapIndex i j r
-  have first := swap_cell (swapTable A m i j) m i j r c hi hj hr hc
-  have second := swap_cell A m i j k c hi hj (swap_index_bound hi hj hr) hc
-  have back := recode_congr (cell_congr (.eqRefl A) (swap_index_involutive (Γ := Γ) i j r) (.eqRefl c))
-  have e := first.eqTrans (recode_congr (second.eqTrans back))
-  exact normalized_read_value (e.eqTrans (recode_eq _ (recode_canonical _)))
+    Γ ⊢[PRAAx] valueEqual (cell (swapTable (swapTable A m i j) m i j) r c) (cell A r c) :=
+  normalized_read_value (((swap_cell (swapTable A m i j) m i j r c hi hj hr hc).eqTrans
+    (recode_congr ((swap_cell A m i j (swapIndex i j r) c hi hj (swap_index_bound hi hj hr) hc).eqTrans
+      (recode_congr (cell_congr (.eqRefl A) (swap_index_involutive i j r) (.eqRefl c)))))).eqTrans
+    (recode_eq _ (recode_canonical _)))
 
 /-- A zero determinant of the row-swapped table gives zero for the original table. -/
 theorem swap_determinant_zero_reflect (A m i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (h : Γ ⊢[PRAAx] scalarDet (swapTable A m i j) m ≐ qzero) :
     Γ ⊢[PRAAx] scalarDet A m ≐ qzero := by
-  have cells : Γ ⊢[PRAAx] scalarCellsEqual (swapTable (swapTable A m i j) m i j) A m := by
-    refine .allI (.impI (.allI (.impI ?_)))
-    let a := Syn.shift (Syn.shift A)
-    let b := Syn.shift (Syn.shift m)
-    let p := Syn.shift (Syn.shift i)
-    let q := Syn.shift (Syn.shift j)
-    let Δ := lt (var 0) b :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-    have rp : Δ ⊢[PRAAx] lt p b := (Order.shift_lt (Order.shift_lt hi)).wk.wk
-    have rq : Δ ⊢[PRAAx] lt q b := (Order.shift_lt (Order.shift_lt hj)).wk.wk
-    have rr : Δ ⊢[PRAAx] lt (var 1) b :=
-      (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift m) Prf.hyp0).wk
-    have cc : Δ ⊢[PRAAx] lt (var 0) b := Prf.hyp0
-    simpa only [Δ, a, b, p, q, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_swapTable, subst_cell] using
-      swap_twice_cell a b p q (var 1) (var 0) rp rq rr cc
-  exact (scalar_det_congr _ _ _ cells).eqSymm.eqTrans
+  refine (scalar_det_congr (swapTable (swapTable A m i j) m i j) A m (.allI (.impI (.allI (.impI ?_))))).eqSymm.eqTrans
     (selected_determinant_zero swapBody (swapTable A m i j) m (pairT i j) h)
+  let a := Syn.shift (Syn.shift A); let b := Syn.shift (Syn.shift m)
+  let p := Syn.shift (Syn.shift i); let q := Syn.shift (Syn.shift j)
+  let Δ := lt (var 0) b :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
+  simpa only [Δ, a, b, p, q, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_swapTable, subst_cell] using
+    swap_twice_cell (Γ := Δ) a b p q (var 1) (var 0) (Order.shift_lt (Order.shift_lt hi)).wk.wk
+      (Order.shift_lt (Order.shift_lt hj)).wk.wk
+      (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift m) Prf.hyp0).wk Prf.hyp0
 
 /-- Two rows agree on the native Gaussian rational value of every bounded
 column. -/
@@ -142,16 +123,12 @@ ipra_subst equalRows [Syn.subst_shift, Syn.shift_subst]
 
 /-- Read the bounded field equality for one column. -/
 theorem equal_rows_at (A m i j c : PTm n) (h : Γ ⊢[PRAAx] equalRows A m i j)
-    (hc : Γ ⊢[PRAAx] lt c m) : Γ ⊢[PRAAx] valueEqual (cell A i c) (cell A j c) := by
-  have rule : Γ ⊢[PRAAx] lt c m ⟶ valueEqual (cell A i c) (cell A j c) := by
-    simpa [equalRows] using h.allE c
-  exact .impE rule hc
-
+    (hc : Γ ⊢[PRAAx] lt c m) : Γ ⊢[PRAAx] valueEqual (cell A i c) (cell A j c) :=
+  Prf.impE (show Γ ⊢[PRAAx] lt c m ⟶ valueEqual (cell A i c) (cell A j c) by simpa [equalRows] using h.allE c) hc
 
 theorem equal_rows_symm {A m i j : PTm n} (h : Γ ⊢[PRAAx] equalRows A m i j) :
-    Γ ⊢[PRAAx] equalRows A m j i := by
-  refine .allI (.impI ?_)
-  exact value_equal_symm _ _ (Prf.impE h.allOpen.wk Prf.hyp0)
+    Γ ⊢[PRAAx] equalRows A m j i :=
+  .allI (.impI (value_equal_symm _ _ (Prf.impE h.allOpen.wk Prf.hyp0)))
 
 private theorem equal_rows_resize {A m d i j : PTm n}
     (dim : Γ ⊢[PRAAx] m ≐ d) (h : Γ ⊢[PRAAx] equalRows A m i j) :
@@ -164,27 +141,19 @@ private theorem swapped_last_repeats (A last i j : PTm n)
     (h : Γ ⊢[PRAAx] equalRows A (succ last) i j) :
     Γ ⊢[PRAAx] repeatedLastRow (swapTable A (succ last) j last) last i := by
   ipra_enter [cc] with [read := h] using [PTm.subst_succ, subst_equalRows]
-  let a := Syn.shift A
-  let l := Syn.shift last
-  let r := Syn.shift i
-  let s := Syn.shift j
-  let c : PTm (n + 1) := var 0
+  let a := Syn.shift A; let l := Syn.shift last; let r := Syn.shift i; let s := Syn.shift j; let c : PTm (n + 1) := var 0
   let Δ := lt c (succ l) :: Γ.map Fm.shift
   have rr : Δ ⊢[PRAAx] lt r s := (Order.shift_lt hi).wk
-  have ss : Δ ⊢[PRAAx] lt s (succ l) := by
-    simpa only [Δ, s, l, Syn.shift, PTm.subst_succ] using (Order.shift_lt hj).wk
-  have ll : Δ ⊢[PRAAx] lt l (succ l) := le_refl _
+  have ss : Δ ⊢[PRAAx] lt s (succ l) := by simpa only [Δ, s, l, Syn.shift, PTm.subst_succ] using (Order.shift_lt hj).wk
   have rl : Δ ⊢[PRAAx] lt r l := lt_of_lt_of_le rr ((succ_monus_succ _ _).eqSymm.eqTrans ss)
-  have swappedLast := normalized_read_value
-    ((swap_cell a (succ l) s l l c ss ll ll cc).eqTrans
-      (recode_congr (cell_congr (.eqRefl _) (swap_index_right s l) (.eqRefl _))))
-  have swappedEarly := normalized_read_value
-    ((swap_cell a (succ l) s l r c ss ll (lt_of_lt_of_le rr (le_of_lt ss)) cc).eqTrans
-      (recode_congr (cell_congr (.eqRefl _) (swap_index_other (Common.ne_of_lt rr) (Common.ne_of_lt rl)) (.eqRefl _))))
-  have original := equal_rows_at a (succ l) r s c read cc
-  have e := value_equal_trans _ _ _ swappedLast
-    (value_equal_trans _ _ _ (value_equal_symm _ _ original) (value_equal_symm _ _ swappedEarly))
-  simpa only [Δ, a, l, r, s, c, Syn.shift, PTm.subst_succ, subst_swapTable] using e
+  simpa only [Δ, a, l, r, s, c, Syn.shift, PTm.subst_succ, subst_swapTable] using
+    value_equal_trans _ _ _
+      (normalized_read_value ((swap_cell a (succ l) s l l c ss (le_refl _) (le_refl _) cc).eqTrans
+        (recode_congr (cell_congr (.eqRefl _) (swap_index_right s l) (.eqRefl _)))))
+      (value_equal_trans _ _ _ (value_equal_symm _ _ (equal_rows_at a (succ l) r s c read cc))
+        (value_equal_symm _ _ (normalized_read_value
+          ((swap_cell a (succ l) s l r c ss (le_refl _) (lt_of_lt_of_le rr (le_of_lt ss)) cc).eqTrans
+            (recode_congr (cell_congr (.eqRefl _) (swap_index_other (Common.ne_of_lt rr) (Common.ne_of_lt rl)) (.eqRefl _)))))))
 
 /-- If an earlier row agrees with a later row, the scalar determinant vanishes. -/
 theorem scalar_det_zero_of_ordered_equal_rows (A m i j : PTm n)
@@ -193,13 +162,12 @@ theorem scalar_det_zero_of_ordered_equal_rows (A m i j : PTm n)
   let l := pred m
   have dim : Γ ⊢[PRAAx] m ≐ succ l := Common.pos_of_one_le (le_trans (zero_lt_succ j) hj)
   have js := lt_congr (.eqRefl _) dim hj
-  have hs := equal_rows_resize dim h
-  have il : Γ ⊢[PRAAx] lt i l := lt_of_lt_of_le hi ((succ_monus_succ j l).eqSymm.eqTrans js)
-  have duplicated := swapped_last_repeats A l i j hi js hs
-  have vanish := repeated_last_determinant (swapTable A (succ l) j l) l i il duplicated
-  have cong : Γ ⊢[PRAAx] scalarDet A m ≐ scalarDet A (succ l) := by
-    ipra_congr (scalarDet (var 0) (var 1) : PTm 2) with [.eqRefl A, dim]
-  exact cong.eqTrans (swap_determinant_zero_reflect _ _ _ _ js (le_refl _) vanish)
+  exact (show Γ ⊢[PRAAx] scalarDet A m ≐ scalarDet A (succ l) by
+      ipra_congr (scalarDet (var 0) (var 1) : PTm 2) with [.eqRefl A, dim]).eqTrans
+    (swap_determinant_zero_reflect _ _ _ _ js (le_refl _)
+      (repeated_last_determinant (swapTable A (succ l) j l) l i
+        (lt_of_lt_of_le hi ((succ_monus_succ j l).eqSymm.eqTrans js))
+        (swapped_last_repeats A l i j hi js (equal_rows_resize dim h))))
 
 /-- A repeated pair of distinct rows in a bounded Gaussian scalar square
 table forces the actual runtime determinant to vanish. -/

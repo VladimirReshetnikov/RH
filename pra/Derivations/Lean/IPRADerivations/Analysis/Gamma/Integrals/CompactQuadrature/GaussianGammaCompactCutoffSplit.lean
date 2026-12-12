@@ -53,16 +53,9 @@ theorem euler_data_congr (z R B a C E T a' C' E' T' : PTm n) (ha : Γ ⊢[PRAAx]
     (hC : Γ ⊢[PRAAx] C ≐ C') (hE : Γ ⊢[PRAAx] E ≐ E') (hT : Γ ⊢[PRAAx] T ≐ T') : Γ ⊢[PRAAx]
     GaussianEulerCompactAdditivity.data z R B a C E T ≐ GaussianEulerCompactAdditivity.data z R B a' C' E' T' := by
   simpa using Prf.eqCongr
-      (GaussianEulerCompactAdditivity.data (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-      (σ := ![z,R,B,a,C,E,T]) (σ' := ![z,R,B,a',C',E',T']) (fun i => by
-        fin_cases i
-        · exact .eqRefl _
-        · exact .eqRefl _
-        · exact .eqRefl _
-        · exact ha
-        · exact hC
-        · exact hE
-        · exact hT)
+    (GaussianEulerCompactAdditivity.data (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
+    (σ := ![z,R,B,a,C,E,T]) (σ' := ![z,R,B,a',C',E',T'])
+    (fun i => by fin_cases i <;> first | exact .eqRefl _ | exact ha | exact hC | exact hE | exact hT)
 
 theorem add_data_congr (x x' y y' : PTm n) (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y') : Γ ⊢[PRAAx]
     addData x y ≐ addData x' y' :=
@@ -88,18 +81,19 @@ theorem right_endpoint (p q A R : PTm n) (h : Γ ⊢[PRAAx] le p q) : Γ ⊢[PRA
     (upper_endpoint p q A R h))
 
 theorem lower_source (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) : Γ ⊢[PRAAx]
-    intervalSource z R B one (lowerWidth p q A) (etaDen q A R) (top q A R) := by
-  have bound := le_add_right (Γ := Γ) (one+lowerWidth p q A) (middleWidth p q A R+upperWidth p q A R)
-  have endp := GaussianGammaCompactCutoffGeometry.three_endpoint p q A R h.andE₂.andE₂
-  exact piece_source z R B p q A _ _ h (le_refl one) (le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx]
-    (one+lowerWidth p q A)+(middleWidth p q A R+upperWidth p q A R) ≐ one+(lowerWidth p q A+middleWidth p q A R+upperWidth p q A R)).eqTrans endp) bound)
+    intervalSource z R B one (lowerWidth p q A) (etaDen q A R) (top q A R) :=
+  piece_source z R B p q A _ _ h (le_refl one) (le_congr (.eqRefl _)
+    ((by ipra_ring : Γ ⊢[PRAAx] (one+lowerWidth p q A)+(middleWidth p q A R+upperWidth p q A R) ≐
+      one+(lowerWidth p q A+middleWidth p q A R+upperWidth p q A R)).eqTrans
+      (GaussianGammaCompactCutoffGeometry.three_endpoint p q A R h.andE₂.andE₂))
+    (le_add_right (one+lowerWidth p q A) (middleWidth p q A R+upperWidth p q A R)))
 
 theorem middle_source (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) : Γ ⊢[PRAAx]
-    intervalSource z R B (ratio p q A) (middleWidth p q A R) (etaDen q A R) (top q A R) := by
-  have later := mul_le_mul_right (etaDen q A R) (GaussianGammaCompactCutoffGeometry.top_monotone p q A R h.andE₂.andE₂)
-  exact piece_source z R B p q A _ _ h (GaussianGammaCompactCutoffGeometry.ratio_positive p q A)
+    intervalSource z R B (ratio p q A) (middleWidth p q A R) (etaDen q A R) (top q A R) :=
+  piece_source z R B p q A _ _ h (GaussianGammaCompactCutoffGeometry.ratio_positive p q A)
     (le_congr (GaussianGammaCompactCutoffGeometry.middle_endpoint p q A R h.andE₂.andE₂).eqSymm (by ipra_ring)
-      (le_congr (by ipra_ring) (.eqRefl _) later))
+      (le_congr (by ipra_ring) (.eqRefl _)
+        (mul_le_mul_right (etaDen q A R) (GaussianGammaCompactCutoffGeometry.top_monotone p q A R h.andE₂.andE₂))))
 
 theorem upper_source (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) : Γ ⊢[PRAAx]
     intervalSource z R B (etaDen q A R*top p A R) (upperWidth p q A R) (etaDen q A R) (top q A R) :=
@@ -126,57 +120,54 @@ theorem original_regular (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p
 
 theorem strict_geometric_split (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) (hpq : Γ ⊢[PRAAx] lt p q) : Γ ⊢[PRAAx]
     crossEquivalent nameF tripleF (GaussianGammaEulerCompactQuadrature.data z R B q A) (geometricData z R B p q A) := by
-  let l := lowerWidth p q A
-  let m := middleWidth p q A R
-  let u := upperWidth p q A R
-  let E := etaDen q A R
-  let T := top q A R
-  have lp := GaussianGammaCompactCutoffGeometry.lower_positive p q A h.andE₂.andE₁ hpq
+  let l := lowerWidth p q A; let m := middleWidth p q A R; let u := upperWidth p q A R
+  let E := etaDen q A R; let T := top q A R
   have mp := GaussianGammaCompactCutoffGeometry.middle_positive (Γ := Γ) p q A R
-  have up := GaussianGammaCompactCutoffGeometry.upper_positive p q A R hpq
-  have endpoint : Γ ⊢[PRAAx] le (one+(l+(m+u))) (E*T) :=
-    le_congr ((by ipra_ring : Γ ⊢[PRAAx] one+(l+(m+u)) ≐ one+(l+m+u)).eqTrans
-      (GaussianGammaCompactCutoffGeometry.three_endpoint p q A R h.andE₂.andE₂)).eqSymm (.eqRefl _) (le_refl _)
-  have firstSource : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.source z R B one l (m+u) E T :=
-    .andI (piece_source z R B p q A _ _ h (le_refl one) endpoint) (.andI lp (le_trans mp (le_add_right m u)))
-  have secondSource : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.source z R B (ratio p q A) m u E T :=
-    .andI (right_source z R B p q A h) (.andI mp up)
-  have first := GaussianEulerCompactAdditivity.name_additivity z R B one l (m+u) E T firstSource
-  have leftEq : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.data z R B one (l+(m+u)) E T ≐ GaussianGammaEulerCompactQuadrature.data z R B q A :=
-    euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (.eqRefl _)
-      (((add_assoc l m u).eqSymm).eqTrans (GaussianGammaCompactCutoffGeometry.widths_total p q A R h.andE₂.andE₂)) (.eqRefl _) (.eqRefl _)
-  have rightEq : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.addedData z R B one l (m+u) E T ≐ addData (lowerData z R B p q A) (rightData z R B p q A) :=
-    add_data_congr _ _ _ _ (.eqRefl _) (euler_data_congr _ _ _ _ _ _ _ _ _ _ _
-      (GaussianGammaCompactCutoffGeometry.lower_endpoint p q A) (.eqRefl _) (.eqRefl _) (.eqRefl _))
-  have movedFirst := cross_data_congr _ _ _ _ _ _ leftEq rightEq first
-  have second := GaussianEulerCompactAdditivity.name_additivity z R B (ratio p q A) m u E T secondSource
-  have rightSecond : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.addedData z R B (ratio p q A) m u E T ≐
-      addData (middleData z R B p q A) (upperData z R B p q A) :=
-    add_data_congr _ _ _ _ (.eqRefl _) (euler_data_congr _ _ _ _ _ _ _ _ _ _ _
-      (GaussianGammaCompactCutoffGeometry.middle_endpoint p q A R h.andE₂.andE₂) (.eqRefl _) (.eqRefl _) (.eqRefl _))
-  have movedSecond := cross_data_congr _ _ _ _ _ _ (.eqRefl (rightData z R B p q A)) rightSecond second
-  have proper := GaussianNameArithmetic.add_equivalent nameF nameF nameF (addF nameF nameF)
-    (lowerData z R B p q A) (lowerData z R B p q A) (rightData z R B p q A) (addData (middleData z R B p q A) (upperData z R B p q A))
-    (lower_regular z R B p q A h) (lower_regular z R B p q A h) (right_regular z R B p q A h)
-    (GaussianNameArithmetic.add_fast _ _ _ _ (middle_regular z R B p q A h) (upper_regular z R B p q A h))
-    (GaussianNameEquivalence.diagonal_refl _ _) (cross_to_diagonal _ _ _ _ movedSecond)
-  exact cross_trans _ _ _ _ _ _ movedFirst proper
+  exact cross_trans _ _ _ _ _ _
+    (cross_data_congr _ _ _ _ _ _
+      (euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (.eqRefl _)
+        ((add_assoc l m u).eqSymm.eqTrans (GaussianGammaCompactCutoffGeometry.widths_total p q A R h.andE₂.andE₂))
+        (.eqRefl _) (.eqRefl _))
+      (add_data_congr _ _ _ _ (.eqRefl _)
+        (euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (GaussianGammaCompactCutoffGeometry.lower_endpoint p q A)
+          (.eqRefl _) (.eqRefl _) (.eqRefl _)))
+      (GaussianEulerCompactAdditivity.name_additivity z R B one l (m+u) E T
+        (.andI (piece_source z R B p q A _ _ h (le_refl one)
+            (le_congr ((by ipra_ring : Γ ⊢[PRAAx] one+(l+(m+u)) ≐ one+(l+m+u)).eqTrans
+              (GaussianGammaCompactCutoffGeometry.three_endpoint p q A R h.andE₂.andE₂)).eqSymm (.eqRefl _) (le_refl _)))
+          (.andI (GaussianGammaCompactCutoffGeometry.lower_positive p q A h.andE₂.andE₁ hpq)
+            (le_trans mp (le_add_right m u))))))
+    (GaussianNameArithmetic.add_equivalent nameF nameF nameF (addF nameF nameF)
+      (lowerData z R B p q A) (lowerData z R B p q A) (rightData z R B p q A)
+      (addData (middleData z R B p q A) (upperData z R B p q A))
+      (lower_regular z R B p q A h) (lower_regular z R B p q A h) (right_regular z R B p q A h)
+      (GaussianNameArithmetic.add_fast _ _ _ _ (middle_regular z R B p q A h) (upper_regular z R B p q A h))
+      (GaussianNameEquivalence.diagonal_refl _ _)
+      (cross_to_diagonal _ _ _ _ (cross_data_congr _ _ _ _ _ _ (.eqRefl (rightData z R B p q A))
+        (add_data_congr _ _ _ _ (.eqRefl _)
+          (euler_data_congr _ _ _ _ _ _ _ _ _ _ _
+            (GaussianGammaCompactCutoffGeometry.middle_endpoint p q A R h.andE₂.andE₂) (.eqRefl _) (.eqRefl _) (.eqRefl _)))
+        (GaussianEulerCompactAdditivity.name_additivity z R B (ratio p q A) m u E T
+          (.andI (right_source z R B p q A h) (.andI mp (GaussianGammaCompactCutoffGeometry.upper_positive p q A R hpq)))))))
 
 theorem replace_middle (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) : Γ ⊢[PRAAx]
-    crossEquivalent tripleF tripleF (geometricData z R B p q A) (splitData z R B p q A) := by
-  have old := GaussianGammaCompactCutoffAlignment.original_middle_alignment z R B p q A (.andI h.andE₁ h.andE₂.andE₂)
-  have inner := GaussianNameArithmetic.add_equivalent nameF nameF nameF nameF
-    (middleData z R B p q A) (GaussianGammaEulerCompactQuadrature.data z R B p A) (upperData z R B p q A) (upperData z R B p q A)
-    (middle_regular z R B p q A h) (original_regular z R B p q A h) (upper_regular z R B p q A h) (upper_regular z R B p q A h)
-    (cross_to_diagonal _ _ _ _ (cross_symm _ _ _ _ old)) (GaussianNameEquivalence.diagonal_refl _ _)
-  exact GaussianNameArithmetic.add_equivalent nameF nameF (addF nameF nameF) (addF nameF nameF)
+    crossEquivalent tripleF tripleF (geometricData z R B p q A) (splitData z R B p q A) :=
+  GaussianNameArithmetic.add_equivalent nameF nameF (addF nameF nameF) (addF nameF nameF)
     (lowerData z R B p q A) (lowerData z R B p q A)
     (addData (middleData z R B p q A) (upperData z R B p q A))
     (addData (GaussianGammaEulerCompactQuadrature.data z R B p A) (upperData z R B p q A))
     (lower_regular z R B p q A h) (lower_regular z R B p q A h)
     (GaussianNameArithmetic.add_fast _ _ _ _ (middle_regular z R B p q A h) (upper_regular z R B p q A h))
     (GaussianNameArithmetic.add_fast _ _ _ _ (original_regular z R B p q A h) (upper_regular z R B p q A h))
-    (GaussianNameEquivalence.diagonal_refl _ _) (cross_to_diagonal _ _ _ _ inner)
+    (GaussianNameEquivalence.diagonal_refl _ _)
+    (cross_to_diagonal _ _ _ _ (GaussianNameArithmetic.add_equivalent nameF nameF nameF nameF
+      (middleData z R B p q A) (GaussianGammaEulerCompactQuadrature.data z R B p A)
+      (upperData z R B p q A) (upperData z R B p q A)
+      (middle_regular z R B p q A h) (original_regular z R B p q A h)
+      (upper_regular z R B p q A h) (upper_regular z R B p q A h)
+      (cross_to_diagonal _ _ _ _ (cross_symm _ _ _ _
+        (GaussianGammaCompactCutoffAlignment.original_middle_alignment z R B p q A (.andI h.andE₁ h.andE₂.andE₂))))
+      (GaussianNameEquivalence.diagonal_refl _ _)))
 
 theorem strict_original_split (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) (hpq : Γ ⊢[PRAAx] lt p q) : Γ ⊢[PRAAx]
     crossEquivalent nameF tripleF (GaussianGammaEulerCompactQuadrature.data z R B q A) (splitData z R B p q A) :=
@@ -184,38 +175,33 @@ theorem strict_original_split (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z 
 
 theorem same_original_split (z R B p A : PTm n) (h : Γ ⊢[PRAAx] source z R B p p A) : Γ ⊢[PRAAx]
     crossEquivalent nameF tripleF (GaussianGammaEulerCompactQuadrature.data z R B p A) (splitData z R B p p A) := by
-  let E := etaDen p A R
-  let T := top p A R
+  let E := etaDen p A R; let T := top p A R
   let L := GaussianGammaEulerCompactQuadrature.localFactor p A R
-  let X := GaussianEulerIntegrandName.fixedData z B
-  let old := GaussianGammaEulerCompactQuadrature.data z R B p A
-  have oc := original_regular z R B p p A h
-  have lc := lower_regular z R B p p A h
-  have uc := upper_regular z R B p p A h
-  have lowSource := piece_source z R B p p A one zero h (le_refl one)
-    (le_congr (add_zero one).eqSymm (.eqRefl _) (GaussianRationalHorner.positive_product _ _
-      (GaussianGammaIntegralCutoffs.eta_den_positive p A R) (GaussianGammaIntegralCutoffs.top_positive p A R)))
-  have upperSource := piece_source z R B p p A (E*T) zero h
-    (GaussianRationalHorner.positive_product _ _ (GaussianGammaIntegralCutoffs.eta_den_positive p A R) (GaussianGammaIntegralCutoffs.top_positive p A R))
-    (le_congr (add_zero (E*T)).eqSymm (.eqRefl _) (le_refl (E*T)))
-  have lowRaw := GaussianCompactZeroWidth.name_zero GaussianEulerIntegrandName.evaluatorF one E L T X old
-    (GaussianEulerCompactAdditivity.compact_input _ _ _ _ _ _ _ lowSource)
-  have upperRaw := GaussianCompactZeroWidth.name_zero GaussianEulerIntegrandName.evaluatorF (E*T) E L T X old
-    (GaussianEulerCompactAdditivity.compact_input _ _ _ _ _ _ _ upperSource)
-  have lowEq : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.data z R B one zero E T ≐ lowerData z R B p p A :=
-    euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (.eqRefl _) (GaussianGammaCompactCutoffGeometry.same_lower p A).eqSymm (.eqRefl _) (.eqRefl _)
-  have upperEq : Γ ⊢[PRAAx] GaussianEulerCompactAdditivity.data z R B (E*T) zero E T ≐ upperData z R B p p A :=
-    euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (.eqRefl _) (GaussianGammaCompactCutoffGeometry.same_upper p A R).eqSymm (.eqRefl _) (.eqRefl _)
-  have lowZero := cross_data_congr _ _ _ _ _ _ lowEq (.eqRefl old) lowRaw
-  have upperZero := cross_data_congr _ _ _ _ _ _ upperEq (.eqRefl old) upperRaw
-  have innerProper := GaussianNameArithmetic.add_equivalent nameF nameF nameF GaussianNameRingLaws.zeroF old old
-    (upperData z R B p p A) old oc oc uc (GaussianNameRingLaws.zero_fast old)
-    (GaussianNameEquivalence.diagonal_refl _ _) (cross_to_diagonal _ _ _ _ upperZero)
-  have innerZero := cross_trans _ _ _ _ _ _ innerProper (GaussianNameRingLaws.add_zero nameF old oc)
-  have outerProper := GaussianNameArithmetic.add_equivalent nameF GaussianNameRingLaws.zeroF (addF nameF nameF) nameF
-    (lowerData z R B p p A) old (addData old (upperData z R B p p A)) old lc (GaussianNameRingLaws.zero_fast old)
-    (GaussianNameArithmetic.add_fast _ _ _ _ oc uc) oc (cross_to_diagonal _ _ _ _ lowZero) (cross_to_diagonal _ _ _ _ innerZero)
-  exact cross_symm _ _ _ _ (cross_trans _ _ _ _ _ _ outerProper (GaussianNameRingLaws.add_zero_left nameF old oc))
+  let X := GaussianEulerIntegrandName.fixedData z B; let old := GaussianGammaEulerCompactQuadrature.data z R B p A
+  have oc := original_regular z R B p p A h; have uc := upper_regular z R B p p A h
+  have hET := GaussianRationalHorner.positive_product (Γ := Γ) _ _
+    (GaussianGammaIntegralCutoffs.eta_den_positive p A R) (GaussianGammaIntegralCutoffs.top_positive p A R)
+  exact cross_symm _ _ _ _ (cross_trans _ _ _ _ _ _
+    (GaussianNameArithmetic.add_equivalent nameF GaussianNameRingLaws.zeroF (addF nameF nameF) nameF
+      (lowerData z R B p p A) old (addData old (upperData z R B p p A)) old
+      (lower_regular z R B p p A h) (GaussianNameRingLaws.zero_fast old)
+      (GaussianNameArithmetic.add_fast _ _ _ _ oc uc) oc
+      (cross_to_diagonal _ _ _ _ (cross_data_congr _ _ _ _ _ _
+        (euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (.eqRefl _) (GaussianGammaCompactCutoffGeometry.same_lower p A).eqSymm (.eqRefl _) (.eqRefl _))
+        (.eqRefl old) (GaussianCompactZeroWidth.name_zero GaussianEulerIntegrandName.evaluatorF one E L T X old
+          (GaussianEulerCompactAdditivity.compact_input _ _ _ _ _ _ _
+            (piece_source z R B p p A one zero h (le_refl one) (le_congr (add_zero one).eqSymm (.eqRefl _) hET))))))
+      (cross_to_diagonal _ _ _ _ (cross_trans _ _ _ _ _ _
+        (GaussianNameArithmetic.add_equivalent nameF nameF nameF GaussianNameRingLaws.zeroF old old
+          (upperData z R B p p A) old oc oc uc (GaussianNameRingLaws.zero_fast old)
+          (GaussianNameEquivalence.diagonal_refl _ _)
+          (cross_to_diagonal _ _ _ _ (cross_data_congr _ _ _ _ _ _
+            (euler_data_congr _ _ _ _ _ _ _ _ _ _ _ (.eqRefl _) (GaussianGammaCompactCutoffGeometry.same_upper p A R).eqSymm (.eqRefl _) (.eqRefl _))
+            (.eqRefl old) (GaussianCompactZeroWidth.name_zero GaussianEulerIntegrandName.evaluatorF (E*T) E L T X old
+              (GaussianEulerCompactAdditivity.compact_input _ _ _ _ _ _ _
+                (piece_source z R B p p A (E*T) zero h hET (le_congr (add_zero (E*T)).eqSymm (.eqRefl _) (le_refl (E*T)))))))))
+        (GaussianNameRingLaws.add_zero nameF old oc))))
+    (GaussianNameRingLaws.add_zero_left nameF old oc))
 
 /-- The actual later compact cutoff equals the normalized sum of its
 lower piece, the UNCHANGED original earlier compact name, and upper
@@ -223,20 +209,11 @@ piece. Includes p=q with the genuine two zero-width original pieces. -/
 theorem original_three_piece_split (z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) : Γ ⊢[PRAAx]
     crossEquivalent nameF tripleF (GaussianGammaEulerCompactQuadrature.data z R B q A) (splitData z R B p q A) := by
   refine .orE (lt_or_eq_of_le h.andE₂.andE₂) (strict_original_split z R B p q A h.wk Prf.hyp0) ?_
-  have original : (p ≐ q) :: Γ ⊢[PRAAx] crossEquivalent nameF tripleF
-      (GaussianGammaEulerCompactQuadrature.data z R B p A) (splitData z R B p p A) :=
-    same_original_split z R B p A (.andI h.andE₁.wk (.andI h.andE₂.andE₁.wk (le_refl p)))
   simpa using Prf.eqSubst (crossEquivalent nameF tripleF
     (GaussianGammaEulerCompactQuadrature.data (var 0) (var 1) (var 2) (var 4) (var 5))
     (splitData (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)) : Fm PTm 6)
-    ![z,R,B,p,p,A] ![z,R,B,p,q,A] (fun i => by
-      fin_cases i
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact Prf.hyp0
-      · exact .eqRefl _) (by simpa using original)
+    ![z,R,B,p,p,A] ![z,R,B,p,q,A] (fun i => by fin_cases i <;> first | exact .eqRefl _ | exact Prf.hyp0)
+    (by simpa using same_original_split z R B p A (.andI h.andE₁.wk (.andI h.andE₂.andE₁.wk (le_refl p))))
 
 def rawSum (t z R B p q A : PTm n) : PTm n := GaussianRationalHorner.qadd (ap2 nameF t (lowerData z R B p q A))
   (GaussianRationalHorner.qadd (ap2 nameF t (GaussianGammaEulerCompactQuadrature.data z R B p A)) (ap2 nameF t (upperData z R B p q A)))
@@ -244,17 +221,17 @@ ipra_subst rawSum
 
 theorem normalized_to_raw (t z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R B p q A) : Γ ⊢[PRAAx]
     GaussianRationalMetric.distanceBounded (ap2 tripleF t (splitData z R B p q A)) (rawSum t z R B p q A) (num 6) (GaussianCoefficientNameBounds.unit t) := by
-  have lc := lower_regular z R B p q A h
-  have oc := original_regular z R B p q A h
-  have uc := upper_regular z R B p q A h
-  have inner := GaussianNameRingLaws.add_sample_error nameF nameF (GaussianGammaEulerCompactQuadrature.data z R B p A) (upperData z R B p q A) t oc uc
-  have outer := GaussianNameRingLaws.add_sample_error nameF (addF nameF nameF) (lowerData z R B p q A)
-    (addData (GaussianGammaEulerCompactQuadrature.data z R B p A) (upperData z R B p q A)) t lc (GaussianNameArithmetic.add_fast _ _ _ _ oc uc)
-  have held := GaussianRationalPowerDifference.distance_refl_zero (Γ := Γ) (ap2 nameF t (lowerData z R B p q A))
-    (GaussianCoefficientNameBounds.unit t) (GaussianCoefficientNameBounds.unit_positive t)
-  have lifted := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ (GaussianCoefficientNameBounds.unit_positive t) held inner
+  have oc := original_regular z R B p q A h; have uc := upper_regular z R B p q A h
   exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _) (by unfold GaussianNameRingLaws.three; ipra_ring) (.eqRefl _)
-    (GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (GaussianCoefficientNameBounds.unit_positive t) outer lifted)
+    (GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ (GaussianCoefficientNameBounds.unit_positive t)
+      (GaussianNameRingLaws.add_sample_error nameF (addF nameF nameF) (lowerData z R B p q A)
+        (addData (GaussianGammaEulerCompactQuadrature.data z R B p A) (upperData z R B p q A)) t
+        (lower_regular z R B p q A h) (GaussianNameArithmetic.add_fast _ _ _ _ oc uc))
+      (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ (GaussianCoefficientNameBounds.unit_positive t)
+        (GaussianRationalPowerDifference.distance_refl_zero (ap2 nameF t (lowerData z R B p q A))
+          (GaussianCoefficientNameBounds.unit t) (GaussianCoefficientNameBounds.unit_positive t))
+        (GaussianNameRingLaws.add_sample_error nameF nameF
+          (GaussianGammaEulerCompactQuadrature.data z R B p A) (upperData z R B p q A) t oc uc)))
 
 /-- Original requested observations compare directly with the actual
 three scalar summands, keeping the real normalized addition errors. -/
@@ -262,15 +239,14 @@ theorem raw_observations (s t z R B p q A : PTm n) (h : Γ ⊢[PRAAx] source z R
     GaussianRationalMetric.distanceBounded (ap2 nameF s (GaussianGammaEulerCompactQuadrature.data z R B q A)) (rawSum t z R B p q A)
       (GaussianCoefficientNameBounds.unit t+num 7*GaussianCoefficientNameBounds.unit s)
       (GaussianCoefficientNameBounds.unit s*GaussianCoefficientNameBounds.unit t) := by
-  have us := GaussianCoefficientNameBounds.unit_positive (Γ := Γ) s
   have ut := GaussianCoefficientNameBounds.unit_positive (Γ := Γ) t
-  have den := GaussianRationalHorner.positive_product (Γ := Γ) _ _ us ut
-  have named := GaussianNameEquivalence.cross_at nameF tripleF _ _ s t (original_three_piece_split z R B p q A h)
-  have raw := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ (num 6*GaussianCoefficientNameBounds.unit s)
-    (GaussianCoefficientNameBounds.unit s*GaussianCoefficientNameBounds.unit t) ut den
-    (le_of_eq_add (d := zero) (by ipra_ring)) (normalized_to_raw t z R B p q A h)
+  have den := GaussianRationalHorner.positive_product (Γ := Γ) _ _ (GaussianCoefficientNameBounds.unit_positive s) ut
   exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ den named raw)
+    (GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ den
+      (GaussianNameEquivalence.cross_at nameF tripleF _ _ s t (original_three_piece_split z R B p q A h))
+      (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ (num 6*GaussianCoefficientNameBounds.unit s)
+        (GaussianCoefficientNameBounds.unit s*GaussianCoefficientNameBounds.unit t) ut den
+        (le_of_eq_add (d := zero) (by ipra_ring)) (normalized_to_raw t z R B p q A h)))
 
 def output (s t z R B p q A : PTm n) : PTm n := pairT (ap2 nameF s (GaussianGammaEulerCompactQuadrature.data z R B q A))
   (pairT (rawSum t z R B p q A) (pairT (GaussianCoefficientNameBounds.unit t+num 7*GaussianCoefficientNameBounds.unit s)
