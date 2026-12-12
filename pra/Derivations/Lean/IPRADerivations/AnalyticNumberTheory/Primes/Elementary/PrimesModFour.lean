@@ -46,47 +46,33 @@ theorem one_lt_of_two_le {p : PTm k} (hp2 : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRA
 theorem fact_mul_zero {p N c : PTm k} (hp2 : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] le p N) :
     Γ ⊢[PRAAx] rem (fact N * c) p ≐ zero := by
   have hp1 := p_pos hp2
-  have d : Γ ⊢[PRAAx] dvd p (fact N) :=
-    dvd_congr_left hp1.eqSymm (dvd_fact (le_congr hp1 (.eqRefl _) h))
-  have d' : Γ ⊢[PRAAx] rem (fact N) p ≐ rem zero p := d.eqTrans (rem_zero p).eqSymm
-  exact (rem_mul_congr2 hp1 d' (.eqRefl (rem c p))).eqTrans
-    ((congrAp2 remF (zero_mul c) (.eqRefl _)).eqTrans (rem_zero p))
+  exact (rem_mul_congr2 hp1 ((dvd_congr_left hp1.eqSymm (dvd_fact (le_congr hp1 (.eqRefl _) h))).eqTrans (rem_zero p).eqSymm)
+    (.eqRefl (rem c p))).eqTrans ((congrAp2 remF (zero_mul c) (.eqRefl _)).eqTrans (rem_zero p))
 
 /-- A number `p ≥ 2` dividing `N! c + 1` exceeds `N`. -/
 theorem gt_of_dvd {p N c : PTm k} (hp2 : Γ ⊢[PRAAx] le two p)
-    (hd : Γ ⊢[PRAAx] dvd p (fact N * c + one)) : Γ ⊢[PRAAx] lt N p := by
-  have hp1 := p_pos hp2
-  refine .orE (lt_or_le N p) Prf.hyp0 ?_
-  have z := fact_mul_zero (c := c) hp2.wk (Prf.hyp0 (Γ := Γ) (φ := le p N))
-  have a := rem_add_congr hp1.wk (z.eqTrans (rem_zero p).eqSymm) (.eqRefl (rem one p))
-  have b : (le p N :: Γ) ⊢[PRAAx] rem (zero + one) p ≐ one :=
-    (congrAp2 remF (zero_add one) (.eqRefl _)).eqTrans (rem_small (one_lt_of_two_le hp2.wk))
-  exact one_ne_zero _ ((a.eqTrans b).eqSymm.eqTrans hd.wk)
+    (hd : Γ ⊢[PRAAx] dvd p (fact N * c + one)) : Γ ⊢[PRAAx] lt N p :=
+  .orE (lt_or_le N p) Prf.hyp0 (one_ne_zero _
+    (((rem_add_congr (p_pos hp2).wk ((fact_mul_zero (c := c) hp2.wk Prf.hyp0).eqTrans (rem_zero p).eqSymm)
+      (.eqRefl (rem one p))).eqTrans
+      ((congrAp2 remF (zero_add one) (.eqRefl _)).eqTrans (rem_small (one_lt_of_two_le hp2.wk)))).eqSymm.eqTrans hd.wk))
 
 /-- A number `p ≥ 2` dividing `T`, where `T + 1 = N! c`, exceeds `N`. -/
 theorem gt_of_dvd' {p N c T : PTm k} (hp2 : Γ ⊢[PRAAx] le two p) (hd : Γ ⊢[PRAAx] dvd p T)
-    (e : Γ ⊢[PRAAx] T + one ≐ fact N * c) : Γ ⊢[PRAAx] lt N p := by
-  have hp1 := p_pos hp2
-  refine .orE (lt_or_le N p) Prf.hyp0 ?_
-  have z := fact_mul_zero (c := c) hp2.wk (Prf.hyp0 (Γ := Γ) (φ := le p N))
-  have a := rem_add_congr (Γ := le p N :: Γ) hp1.wk (hd.wk.eqTrans (rem_zero p).eqSymm) (.eqRefl (rem one p))
-  have b : (le p N :: Γ) ⊢[PRAAx] rem (zero + one) p ≐ one :=
-    (congrAp2 remF (zero_add one) (.eqRefl _)).eqTrans (rem_small (one_lt_of_two_le hp2.wk))
-  exact one_ne_zero _ ((a.eqTrans b).eqSymm.eqTrans ((congrAp2 remF e.wk (.eqRefl _)).eqTrans z))
+    (e : Γ ⊢[PRAAx] T + one ≐ fact N * c) : Γ ⊢[PRAAx] lt N p :=
+  .orE (lt_or_le N p) Prf.hyp0 (one_ne_zero _
+    (((rem_add_congr (p_pos hp2).wk (hd.wk.eqTrans (rem_zero p).eqSymm) (.eqRefl (rem one p))).eqTrans
+      ((congrAp2 remF (zero_add one) (.eqRefl _)).eqTrans (rem_small (one_lt_of_two_le hp2.wk)))).eqSymm.eqTrans
+      ((congrAp2 remF e.wk (.eqRefl _)).eqTrans (fact_mul_zero (c := c) hp2.wk Prf.hyp0))))
 
 /-! ## The class `1` -/
 
 private theorem mod4_of_odd {p b r : PTm k} (hp : Γ ⊢[PRAAx] par p ≐ one)
     (hb : Γ ⊢[PRAAx] par (half p) ≐ b) (hr : Γ ⊢[PRAAx] two * b + one ≐ r)
-    (hlt : Γ ⊢[PRAAx] lt r (two * two)) : Γ ⊢[PRAAx] rem p (two * two) ≐ r := by
-  have hHalf := (half_par (Γ := Γ) (half p)).eqTrans (congrAdd (.eqRefl _) hb)
-  have hDouble := congrAdd (congrMul (.eqRefl two) hHalf) hp
-  have hRearrange : Γ ⊢[PRAAx] two * (two * half (half p) + b) + one ≐
-      (two * two) * half (half p) + (two * b + one) :=
-    (congrAdd ((mul_add _ _ _).eqTrans
-      (congrAdd (mul_assoc _ _ _).eqSymm (.eqRefl _))) (.eqRefl _)).eqTrans (add_assoc _ _ _)
-  exact (dmu four_pos ((half_par p).eqTrans
-    (hDouble.eqTrans (hRearrange.eqTrans (congrAdd (.eqRefl _) hr)))) hlt).andE₂
+    (hlt : Γ ⊢[PRAAx] lt r (two * two)) : Γ ⊢[PRAAx] rem p (two * two) ≐ r :=
+  (dmu four_pos ((half_par p).eqTrans ((congrAdd (congrMul (.eqRefl two) ((half_par (half p)).eqTrans (congrAdd (.eqRefl _) hb))) hp).eqTrans
+    ((by ipra_ring : Γ ⊢[PRAAx] two * (two * half (half p) + b) + one ≐ (two * two) * half (half p) + (two * b + one)).eqTrans
+      (congrAdd (.eqRefl _) hr)))) hlt).andE₂
 
 theorem mod4_of_parities {p : PTm k} (po : Γ ⊢[PRAAx] par p ≐ one) (hz : Γ ⊢[PRAAx] par (half p) ≐ zero) :
     Γ ⊢[PRAAx] rem p (two * two) ≐ one :=
@@ -109,32 +95,19 @@ theorem prime_one_mod_four {N : PTm k} (hN : Γ ⊢[PRAAx] le two N) :
   have hT : Γ ⊢[PRAAx] le two (T1 N) := by
     ipra_le 𝔞 (pred (fact N)) * 𝔞 (pred (fact N)) + 2 * 𝔞 (pred (fact N)) with
       (𝔞 (fact N) + 𝔞 (pred (fact N)) + 1) * fp
-  have hp := lpf_prime' hT
-  have hd := lpf_dvd' hT
-  have hp2 := prime_two hp
-  have hp1 := p_pos hp2
+  have hp := lpf_prime' hT; have hd := lpf_dvd' hT; have hp2 := prime_two hp; have hp1 := p_pos hp2
   have hgt := gt_of_dvd hp2 hd
-  have hle := dvd_le' hp1 hd (p_pos hT)
-  -- `P1 N ≠ 2`, hence odd
-  have hne : Γ ⊢[PRAAx] neg (P1 N ≐ two) :=
-    .impI (le_lt_absurd _ hN.wk (lt_congr (.eqRefl _) Prf.hyp0 hgt.wk))
-  have po := odd_of_prime_ne_two hp hne
-  -- `N!` is a root of `−1`
-  have e1 : Γ ⊢[PRAAx] rem (fact N * fact N + one) (P1 N) ≐ rem (pred (P1 N) + one) (P1 N) :=
-    hd.eqTrans (((congrAp2 remF (pred_alg hp1) (.eqRefl _)).eqTrans
-      ((rem_add_mul hp1 one zero).eqTrans (rem_zero _))).eqSymm)
-  have e2 : Γ ⊢[PRAAx] rem (fact N * fact N) (P1 N) ≐ rem (pred (P1 N)) (P1 N) :=
-    rem_cancel hp1 ((congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans
-      (e1.eqTrans (congrAp2 remF (add_comm _ _) (.eqRefl _))))
+  have po := odd_of_prime_ne_two hp (.impI (le_lt_absurd _ hN.wk (lt_congr (.eqRefl _) Prf.hyp0 hgt.wk)))
   have rr := Division.rem_idempotent (x := fact N) hp1
   have val : Γ ⊢[PRAAx] inst2 sqB (rem (fact N) (P1 N)) (pairT (P1 N) (pred (P1 N))) ≐ one :=
-    (sq_at _ _ _).eqTrans (eqb_of_eq ((rem_mul_congr2 hp1 rr rr).eqTrans e2))
-  have r1 : Γ ⊢[PRAAx] rb (P1 N) (pred (P1 N)) ≐ one :=
-    ex_intro sqB (.impI (one_ne_zero _ (val.wk.eqSymm.eqTrans Prf.hyp0))) (rem_lt' hp1 _)
-  have s0 : Γ ⊢[PRAAx] signBit (P1 N) (pred (P1 N)) ≐ zero :=
-    (sign_eq _ _).eqTrans ((congrMonus (.eqRefl _) r1).eqTrans (monus_self one))
-  have hz := (minus_one_law hp po).eqSymm.eqTrans s0
-  exact .andI hp (.andI hgt (.andI (mod4_of_parities po hz) hle))
+    (sq_at _ _ _).eqTrans (eqb_of_eq ((rem_mul_congr2 hp1 rr rr).eqTrans
+      (rem_cancel hp1 ((congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans
+        ((hd.eqTrans (((congrAp2 remF (pred_alg hp1) (.eqRefl _)).eqTrans
+          ((rem_add_mul hp1 one zero).eqTrans (rem_zero _))).eqSymm)).eqTrans (congrAp2 remF (add_comm _ _) (.eqRefl _)))))))
+  exact .andI hp (.andI hgt (.andI (mod4_of_parities po ((minus_one_law hp po).eqSymm.eqTrans
+    ((sign_eq _ _).eqTrans ((congrMonus (.eqRefl _)
+      (ex_intro sqB (.impI (one_ne_zero _ (val.wk.eqSymm.eqTrans Prf.hyp0))) (rem_lt' hp1 _))).eqTrans (monus_self one)))))
+    (dvd_le' hp1 hd (p_pos hT))))
 
 /-! ## The class `3` -/
 
@@ -158,12 +131,10 @@ theorem bits_alg {a b c : PTm k} (ha : Γ ⊢[PRAAx] a ≐ one) (hb : Γ ⊢[PRA
 
 /-- A prime divisor `≡ 3 (mod 4)` at most `n` makes the bit `1`. -/
 theorem q3_intro {n d : PTm k} (hd : Γ ⊢[PRAAx] prime d) (hdv : Γ ⊢[PRAAx] dvd d n)
-    (h3 : Γ ⊢[PRAAx] rem d (two * two) ≐ succ two) (hle : Γ ⊢[PRAAx] le d n) : Γ ⊢[PRAAx] Q3 n ≐ one := by
-  have val : Γ ⊢[PRAAx] inst2 qB d n ≐ one := by
-    rw [inst2_qB]
-    exact bits_alg (isP_of_prime hd) (eqb_of_eq hdv) (eqb_of_eq h3)
-  exact ex_intro qB (.impI (one_ne_zero _ (val.wk.eqSymm.eqTrans Prf.hyp0)))
-    (Order.succ_le_succ hle)
+    (h3 : Γ ⊢[PRAAx] rem d (two * two) ≐ succ two) (hle : Γ ⊢[PRAAx] le d n) : Γ ⊢[PRAAx] Q3 n ≐ one :=
+  ex_intro qB (.impI (one_ne_zero _
+    ((show Γ ⊢[PRAAx] inst2 qB d n ≐ one by rw [inst2_qB]; exact bits_alg (isP_of_prime hd) (eqb_of_eq hdv) (eqb_of_eq h3)).wk.eqSymm.eqTrans
+      Prf.hyp0))) (Order.succ_le_succ hle)
 
 theorem ne_left {a b : PTm k} (h : Γ ⊢[PRAAx] neg (a * b ≐ zero)) : Γ ⊢[PRAAx] neg (a ≐ zero) :=
   (Order.factors_ne_zero h).andE₁
@@ -171,35 +142,26 @@ theorem ne_left {a b : PTm k} (h : Γ ⊢[PRAAx] neg (a * b ≐ zero)) : Γ ⊢[
 theorem ne_right {a b : PTm k} (h : Γ ⊢[PRAAx] neg (a * b ≐ zero)) : Γ ⊢[PRAAx] neg (b ≐ zero) :=
   (Order.factors_ne_zero h).andE₂
 
-theorem eq_of_eqb_ne {a b : PTm k} (h : Γ ⊢[PRAAx] neg (eqb a b ≐ zero)) : Γ ⊢[PRAAx] a ≐ b := by
-  refine .orE (eqb_cases a b) ?_ ?_
-  · exact .botE _ (.impE h.wk Prf.hyp0)
-  · exact eq_of_eqb Prf.hyp0
+theorem eq_of_eqb_ne {a b : PTm k} (h : Γ ⊢[PRAAx] neg (eqb a b ≐ zero)) : Γ ⊢[PRAAx] a ≐ b :=
+  .orE (eqb_cases a b) (.botE _ (.impE h.wk Prf.hyp0)) (eq_of_eqb Prf.hyp0)
 
 /-- The bit `1` gives the prime divisor `q3 n ≡ 3 (mod 4)` of `n`, with `q3 n ≤ n`. -/
 theorem q3_elim {n : PTm k} (h : Γ ⊢[PRAAx] Q3 n ≐ one) :
     Γ ⊢[PRAAx] prime (q3 n) ⋏ (dvd (q3 n) n ⋏ ((rem (q3 n) (two * two) ≐ succ two) ⋏ le (q3 n) n)) := by
-  have ee := ex_elim qB h
-  have ne := Prf.andE₂ ee
-  rw [inst2_qB] at ne
-  have hP : Γ ⊢[PRAAx] isP (q3 n) ≐ one := by
-    refine .orE (isP_01 (q3 n)) ?_ Prf.hyp0
-    exact .botE _ (.impE (ne_left ne).wk Prf.hyp0)
-  exact .andI (prime_of_isP hP) (.andI (eq_of_eqb_ne (ne_left (ne_right ne)))
-    (.andI (eq_of_eqb_ne (ne_right (ne_right ne))) (Order.le_of_lt_succ (Prf.andE₁ ee))))
+  have ee := ex_elim qB h; have ne := Prf.andE₂ ee; rw [inst2_qB] at ne
+  exact .andI (prime_of_isP (.orE (isP_01 (q3 n)) (.botE _ (.impE (ne_left ne).wk Prf.hyp0)) Prf.hyp0))
+    (.andI (eq_of_eqb_ne (ne_left (ne_right ne)))
+      (.andI (eq_of_eqb_ne (ne_right (ne_right ne))) (Order.le_of_lt_succ (Prf.andE₁ ee))))
 
 /-! ### The step of the strong induction -/
 
 theorem ge_two_of_three {n q : PTm k} (e : Γ ⊢[PRAAx] n ≐ (two * two) * q + succ two) :
     Γ ⊢[PRAAx] le two n := by
-  have a := natEq e
-  ipra_le 4 * 𝔞 q + 1 with a
+  have a := natEq e; ipra_le 4 * 𝔞 q + 1 with a
 
 theorem odd_of_three {n q : PTm k} (e : Γ ⊢[PRAAx] n ≐ (two * two) * q + succ two) :
-    Γ ⊢[PRAAx] par n ≐ one := by
-  have e' : Γ ⊢[PRAAx] n ≐ two * (two * q + one) + one := by
-    ipra_lc natEq e
-  exact (congrAp1 parF e').eqTrans (par_double_succ _)
+    Γ ⊢[PRAAx] par n ≐ one :=
+  (congrAp1 parF (show Γ ⊢[PRAAx] n ≐ two * (two * q + one) + one by ipra_lc natEq e)).eqTrans (par_double_succ _)
 
 theorem even_mul {n l c a r' : PTm k} (eN : Γ ⊢[PRAAx] n ≐ l * c + zero)
     (el : Γ ⊢[PRAAx] l ≐ (two * two) * a + two * r') : Γ ⊢[PRAAx] n ≐ two * ((two * a + r') * c) := by
@@ -227,67 +189,47 @@ theorem inst2_vQ (N x : PTm k) : inst2 vQ N x = eqb (rem N (two * two)) (succ tw
   simp [inst2]
 
 theorem bit_of_viol {c : PTm k} (h3 : Γ ⊢[PRAAx] rem c (two * two) ≐ succ two)
-    (hv : Γ ⊢[PRAAx] eqb (rem c (two * two)) (succ two) * monus one (Q3 c) ≐ zero) : Γ ⊢[PRAAx] Q3 c ≐ one := by
-  refine .orE (ex_cases qB (succ c) c) ?_ Prf.hyp0
-  have m1 := (congrMonus (.eqRefl (one : PTm k)) (Prf.hyp0 (Γ := Γ) (φ := Q3 c ≐ zero))).eqTrans (monus_zero one)
-  exact one_ne_zero _ (((congrMul (eqb_of_eq h3.wk) m1).eqTrans (one_mul one)).eqSymm.eqTrans hv.wk)
+    (hv : Γ ⊢[PRAAx] eqb (rem c (two * two)) (succ two) * monus one (Q3 c) ≐ zero) : Γ ⊢[PRAAx] Q3 c ≐ one :=
+  .orE (ex_cases qB (succ c) c) (one_ne_zero _
+    (((congrMul (eqb_of_eq h3.wk) ((congrMonus (.eqRefl one) Prf.hyp0).eqTrans (monus_zero one))).eqTrans (one_mul one)).eqSymm.eqTrans
+      hv.wk)) Prf.hyp0
 
 /-- If the search succeeds at every smaller number `≡ 3 (mod 4)`, it succeeds at `N ≡ 3 (mod 4)`. -/
 theorem q3_step {N x : PTm k} (hS : Γ ⊢[PRAAx] ap2 (sumF vQ) N x ≐ zero)
     (h3 : Γ ⊢[PRAAx] rem N (two * two) ≐ succ two) : Γ ⊢[PRAAx] Q3 N ≐ one := by
   have dN := (Prf.andE₁ (dm (Γ := Γ) four_pos N)).eqTrans (congrAdd (.eqRefl _) h3)
-  have hN2 := ge_two_of_three dN
-  have po := odd_of_three dN
-  have hp := lpf_prime' hN2
-  have hp2 := prime_two hp
-  have hp1 := p_pos hp2
+  have hN2 := ge_two_of_three dN; have po := odd_of_three dN
+  have hp := lpf_prime' hN2; have hp2 := prime_two hp; have hp1 := p_pos hp2
   have eN : Γ ⊢[PRAAx] N ≐ lpf N * quo N (lpf N) + zero :=
     (Prf.andE₁ (dm hp1 N)).eqTrans (congrAdd (.eqRefl _) (lpf_dvd' hN2))
-  let p := lpf N
-  let c := quo N p
+  let p := lpf N; let c := quo N p
   have hcN := cofactor_lt hp2 (cofactor_pos hN2 eN) eN
-  have hpSplit := half_par (Γ := Γ) p
-  refine .orE (par_cases p) ?_ ?_
-  · have hEven : ((par p ≐ zero) :: Γ) ⊢[PRAAx] p ≐ two * half p :=
-      (hpSplit.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)).eqTrans (add_zero _)
-    have hProduct : ((par p ≐ zero) :: Γ) ⊢[PRAAx] N ≐ two * (half p * c) :=
-      (eN.wk.eqTrans (add_zero _)).eqTrans
-        ((congrMul hEven (.eqRefl c)).eqTrans (mul_assoc _ _ _))
-    exact even_absurd _ po.wk hProduct
-  · have hOdd : ((par p ≐ one) :: Γ) ⊢[PRAAx] par p ≐ one := Prf.hyp0
-    refine .orE (par_cases (half p)) ?_ ?_
-    · -- The least prime factor has residue one, so its cofactor has residue three.
-      have hResidue := mod4_of_parities hOdd.wk Prf.hyp0
-      have hFactor := (dm four_pos p).andE₁.eqTrans (congrAdd (.eqRefl _) hResidue)
-      have hProduct := one_mul_alg eN.wk.wk hFactor
-      have hc3 := (rem_add_mul four_pos _ _).eqSymm.eqTrans
-        ((congrAp2 remF hProduct.eqSymm (.eqRefl _)).eqTrans h3.wk.wk)
-      have hc := sum_zero_elim (Γ := (par (half p) ≐ zero) :: (par p ≐ one) :: Γ)
-        vQ hS.wk.wk hcN.wk.wk
-      rw [inst2_vQ] at hc
-      have hd := q3_elim (bit_of_viol hc3 hc)
-      have hd1 := p_pos (prime_two hd.andE₁)
-      have hcSplit := (dm hd1 c).andE₁.eqTrans (congrAdd (.eqRefl _) hd.andE₂.andE₁)
-      exact q3_intro hd.andE₁ (dvd_chain hd1 eN.wk.wk hcSplit) hd.andE₂.andE₂.andE₁
-        (le_trans hd.andE₂.andE₂.andE₂ (le_of_lt hcN.wk.wk))
-    · -- An odd half makes the least prime factor itself have residue three.
-      have hOffset : Γ ⊢[PRAAx] two * one + one ≐ succ two :=
-        (congrAdd (Common.mul_one_right two) (.eqRefl one)).eqTrans (succ_eq_add_one two).eqSymm
-      have hLt : Γ ⊢[PRAAx] lt (succ two) (two * two) := by ipra_le 0
-      have hResidue := mod4_of_odd hOdd.wk Prf.hyp0 hOffset.wk.wk hLt.wk.wk
-      exact q3_intro hp.wk.wk (lpf_dvd' hN2).wk.wk hResidue
-        (dvd_le' hp1 (lpf_dvd' hN2) (p_pos hN2)).wk.wk
+  refine .orE (par_cases p)
+    (even_absurd _ po.wk ((eN.wk.eqTrans (add_zero _)).eqTrans
+      ((congrMul (((half_par p).eqTrans (congrAdd (.eqRefl _) Prf.hyp0)).eqTrans (add_zero _)) (.eqRefl c)).eqTrans
+        (mul_assoc _ _ _)))) ?_
+  have hOdd : ((par p ≐ one) :: Γ) ⊢[PRAAx] par p ≐ one := Prf.hyp0
+  refine .orE (par_cases (half p)) ?_ ?_
+  · have hc3 := (rem_add_mul four_pos _ _).eqSymm.eqTrans ((congrAp2 remF
+      (one_mul_alg eN.wk.wk ((dm four_pos p).andE₁.eqTrans (congrAdd (.eqRefl _) (mod4_of_parities hOdd.wk Prf.hyp0)))).eqSymm
+      (.eqRefl _)).eqTrans h3.wk.wk)
+    have hc := sum_zero_elim (Γ := (par (half p) ≐ zero) :: (par p ≐ one) :: Γ) vQ hS.wk.wk hcN.wk.wk
+    rw [inst2_vQ] at hc
+    have hd := q3_elim (bit_of_viol hc3 hc); have hd1 := p_pos (prime_two hd.andE₁)
+    exact q3_intro hd.andE₁ (dvd_chain hd1 eN.wk.wk ((dm hd1 c).andE₁.eqTrans (congrAdd (.eqRefl _) hd.andE₂.andE₁)))
+      hd.andE₂.andE₂.andE₁ (le_trans hd.andE₂.andE₂.andE₂ (le_of_lt hcN.wk.wk))
+  · exact q3_intro hp.wk.wk (lpf_dvd' hN2).wk.wk
+      (mod4_of_odd hOdd.wk Prf.hyp0 ((congrAdd (Common.mul_one_right two) (.eqRefl one)).eqTrans (succ_eq_add_one two).eqSymm)
+        (by ipra_le 0))
+      (dvd_le' hp1 (lpf_dvd' hN2) (p_pos hN2)).wk.wk
 
 /-- Every `n ≡ 3 (mod 4)` has a prime divisor `≡ 3 (mod 4)`: the search succeeds. -/
 theorem q3_all {n : PTm k} (h3 : Γ ⊢[PRAAx] rem n (two * two) ≐ succ two) : Γ ⊢[PRAAx] Q3 n ≐ one := by
   have h := strong_ind (Γ := Γ) vQ (fun N x hS => by
     rw [inst2_vQ]
-    refine .orE (eqb_cases (rem N (two * two)) (succ two)) ?_ ?_
-    · exact mul_eq_zero_of_left Prf.hyp0
-    · have q := q3_step hS.wk (eq_of_eqb Prf.hyp0)
-      exact mul_eq_zero_of_right ((congrMonus (.eqRefl _) q).eqTrans (monus_self one))) n zero
-  rw [inst2_vQ] at h
-  exact bit_of_viol h3 h
+    exact .orE (eqb_cases (rem N (two * two)) (succ two)) (mul_eq_zero_of_left Prf.hyp0)
+      (mul_eq_zero_of_right ((congrMonus (.eqRefl _) (q3_step hS.wk (eq_of_eqb Prf.hyp0))).eqTrans (monus_self one)))) n zero
+  rw [inst2_vQ] at h; exact bit_of_viol h3 h
 
 /-! ### The selected prime -/
 
@@ -301,19 +243,9 @@ abbrev P3 (N : PTm k) : PTm k := q3 (T3 N)
 theorem prime_three_mod_four (N : PTm k) :
     Γ ⊢[PRAAx] prime (P3 N) ⋏ (lt N (P3 N) ⋏ ((rem (P3 N) (two * two) ≐ succ two) ⋏ le (P3 N) (T3 N))) := by
   have fp := natEq (fact_pos (Γ := Γ) N)
-  have h1 : Γ ⊢[PRAAx] le one ((two * two) * fact N) := by
-    ipra_le 4 * 𝔞 (pred (fact N)) + 3 with 4 * fp
-  have eT := eq_add_of_le h1
-  have e3 : Γ ⊢[PRAAx] T3 N ≐ (two * two) * pred (fact N) + succ two := by
-    ipra_lc 4 * fp - natEq eT
-  have l3 : Γ ⊢[PRAAx] lt (succ two : PTm k) (two * two) :=
-    le_of_eq_add (d := zero) (by ipra_ring)
-  have r3 := Prf.andE₂ (dmu four_pos e3 l3)
-  have qc := q3_elim (q3_all r3)
-  have hd := Prf.andE₁ qc
-  have e' : Γ ⊢[PRAAx] T3 N + one ≐ fact N * (two * two) := by
-    ipra_lc -natEq eT
-  exact .andI hd (.andI (gt_of_dvd' (prime_two hd) (Prf.andE₁ (Prf.andE₂ qc)) e')
-    (.andI (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ qc))) (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ qc)))))
+  have eT := eq_add_of_le (show Γ ⊢[PRAAx] le one ((two * two) * fact N) by ipra_le 4 * 𝔞 (pred (fact N)) + 3 with 4 * fp)
+  have e3 : Γ ⊢[PRAAx] T3 N ≐ (two * two) * pred (fact N) + succ two := by ipra_lc 4 * fp - natEq eT
+  have qc := q3_elim (q3_all (dmu four_pos e3 (le_of_eq_add (d := zero) (by ipra_ring))).andE₂)
+  exact .andI qc.andE₁ (.andI (gt_of_dvd' (c := two * two) (prime_two qc.andE₁) qc.andE₂.andE₁ (by ipra_lc -natEq eT)) qc.andE₂.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PrimesModFour

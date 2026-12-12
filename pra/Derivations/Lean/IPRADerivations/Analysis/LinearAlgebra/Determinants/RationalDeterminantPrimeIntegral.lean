@@ -56,12 +56,9 @@ private theorem integral_congr (p : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] x �
 
 theorem integral_normalize (p D : PTm n) (a : ZT n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] neg (dvd p D)) :
-    Γ ⊢[PRAAx] integral p (normalize a D) := by
-  have den := normalize_denominator a D hd
-  have eq := reduced_denominator_identity a D hd
-  exact .impI (.impE h.wk (dvd_congr
-    ((mul_comm _ _).eqTrans eq.wk.eqSymm)
-    (dvd_mul' (Common.pos_of_two_le hp.andE₁).wk (divisor a D) (dvd_congr den.wk Prf.hyp0))))
+    Γ ⊢[PRAAx] integral p (normalize a D) :=
+  .impI (.impE h.wk (dvd_congr ((mul_comm _ _).eqTrans (reduced_denominator_identity a D hd).wk.eqSymm)
+    (dvd_mul' (Common.pos_of_two_le hp.andE₁).wk (divisor a D) (dvd_congr (normalize_denominator a D hd).wk Prf.hyp0))))
 
 private theorem product_den_unit (p x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) (hy : Γ ⊢[PRAAx] integral p y) :
@@ -93,10 +90,8 @@ def integralTerms (body : PTm 2) (p x N : PTm n) : Fm PTm n :=
 ipra_subst integralTerms [subst_inst2, Syn.subst_shift, Syn.shift_subst]
 
 private theorem integral_at (body : PTm 2) (p x N i : PTm n) (h : Γ ⊢[PRAAx] integralTerms body p x N)
-    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] integral p (inst2 body i x) := by
-  have all : Γ ⊢[PRAAx] lt i N ⟶ integral p (inst2 body i x) := by
-    ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_integral,subst_inst2] using h.allE i
-  exact .impE all hi
+    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] integral p (inst2 body i x) :=
+  .impE (by ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_integral,subst_inst2] using h.allE i) hi
 
 private theorem prefix_integral (body fold : PTm 2) (p x N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] integralTerms body p x N)
@@ -110,49 +105,32 @@ private theorem prefix_integral (body fold : PTm 2) (p x N : PTm n)
     ipra_qfind (⟨le_QF _ _,by simp [integral,dvd,neg,Fm.QF]⟩) [subst_le,subst_integral,subst_inst2]
     · exact .impI h0.wk
     · refine .impI ?_
-      let p' := Syn.shift p
-      let x' := Syn.shift x
-      let N' := Syn.shift N
-      let i : PTm (n+1) := var 0
-      let Δ := le (succ i) N' :: (le i N' ⟶ integral p' (inst2 fold i x')) :: Γ.map Fm.shift
-      have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
-      have hp' : Δ ⊢[PRAAx] prime p' := by
-        simpa only [Δ,p',Fm.shift,AnalyticNumberTheory.Fermat.subst_prime,Syn.shift] using hp.shift.wk.wk
-      have hall : Δ ⊢[PRAAx] integralTerms body p' x' N' := by
-        simpa only [Δ,p',x',N',Fm.shift,subst_integralTerms,Syn.shift] using h.shift.wk.wk
-      exact step p' x' i hp' (.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_trans (le_succ_self i) hi))
-        (integral_at body p' x' N' i hall hi)
-  have atN : Γ ⊢[PRAAx] le N N ⟶ integral p (inst2 fold N x) := by
-    ipra_simpa_inst [Fm.subst_imp,subst_le,subst_integral,subst_inst2] using all.allE N
-  exact .impE atN (le_refl N)
+      let s : PTm n → PTm (n+1) := Syn.shift; let i : PTm (n+1) := var 0
+      let Δ := le (succ i) (s N) :: (le i (s N) ⟶ integral (s p) (inst2 fold i (s x))) :: Γ.map Fm.shift
+      exact step (s p) (s x) i
+        (by simpa only [Δ,s,Fm.shift,AnalyticNumberTheory.Fermat.subst_prime,Syn.shift] using hp.shift.wk.wk)
+        (.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_trans (le_succ_self i) Prf.hyp0))
+        (integral_at body (s p) (s x) (s N) i
+          (by simpa only [Δ,s,Fm.shift,subst_integralTerms,Syn.shift] using h.shift.wk.wk) Prf.hyp0)
+  exact .impE (by ipra_simpa_inst [Fm.subst_imp,subst_le,subst_integral,subst_inst2] using all.allE N) (le_refl N)
 
 theorem integral_product (body : PTm 2) (p x N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integralTerms body p x N) : Γ ⊢[PRAAx] integral p (product body N x) := by
   let fold : PTm 2 := product body (var 0) (var 1)
   have atI {j : ℕ} (i x : PTm j) : inst2 fold i x = product body i x := by
     simp only [fold,inst2,subst_product,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have result := prefix_integral body fold p x N hp h
+  simpa only [atI] using prefix_integral body fold p x N hp h
     (by rw [atI]; exact integral_congr p (product_zero _ _) (integral_one p hp))
-    (by
-      intro j Δ q y i hq hi hy
-      rw [atI] at hi ⊢
-      exact integral_congr q (product_succ body i y) (integral_multiply q _ _ hq hi hy))
-  simpa only [atI] using result
+    (fun q y i hq hi hy => by rw [atI] at hi ⊢; exact integral_congr q (product_succ body i y) (integral_multiply q _ _ hq hi hy))
 
 theorem integral_sum (body : PTm 2) (p x N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integralTerms body p x N) : Γ ⊢[PRAAx] integral p (RationalFiniteSum.sum body N x) := by
   let fold : PTm 2 := RationalFiniteSum.sum body (var 0) (var 1)
   have atI {j : ℕ} (i x : PTm j) : inst2 fold i x = RationalFiniteSum.sum body i x := by
     simp only [fold,inst2,RationalFiniteSum.subst_sum,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have z : Γ ⊢[PRAAx] denominatorOf (integerCode (ZT.natLit 0)) ≐ (one : PTm n) := by
-    exact congrSucc (snd_pair _ _)
-  have result := prefix_integral body fold p x N hp h
-    (by rw [atI]; exact integral_congr p (RationalFiniteSum.sum_zero _ _) (integral_of_den_one p _ hp z))
-    (by
-      intro j Δ q y i hq hi hy
-      rw [atI] at hi ⊢
-      exact integral_congr q (RationalFiniteSum.sum_succ body i y) (integral_add q _ _ hq hi hy))
-  simpa only [atI] using result
+  simpa only [atI] using prefix_integral body fold p x N hp h
+    (by rw [atI]; exact integral_congr p (RationalFiniteSum.sum_zero _ _) (integral_of_den_one p _ hp (congrSucc (snd_pair _ _))))
+    (fun q y i hq hi hy => by rw [atI] at hi ⊢; exact integral_congr q (RationalFiniteSum.sum_succ body i y) (integral_add q _ _ hq hi hy))
 
 def integralRow (p A m i : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ integral (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
@@ -162,12 +140,10 @@ ipra_subst integralRow [Syn.subst_shift,Syn.shift_subst]
 ipra_subst integralMatrix [Syn.subst_shift,Syn.shift_subst]
 
 private theorem integral_cell (p A m i j : PTm n) (h : Γ ⊢[PRAAx] integralMatrix p A m)
-    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] integral p (cell A i j) := by
-  have r : Γ ⊢[PRAAx] lt i m ⟶ integralRow p A m i := by
-    ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_integralRow] using h.allE i
-  have c : Γ ⊢[PRAAx] lt j m ⟶ integral p (cell A i j) := by
-    ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_integral,subst_cell] using (Prf.impE r hi).allE j
-  exact .impE c hj
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] integral p (cell A i j) :=
+  .impE (by ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_integral,subst_cell] using
+    (Prf.impE (show Γ ⊢[PRAAx] lt i m ⟶ integralRow p A m i by
+      ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_integralRow] using h.allE i) hi).allE j) hj
 
 private theorem integral_sign (p m w : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integral p (sign m w) :=
@@ -179,15 +155,10 @@ private theorem integral_word_product (p A m w : PTm n) (hp : Γ ⊢[PRAAx] prim
     (h : Γ ⊢[PRAAx] integralMatrix p A m) : Γ ⊢[PRAAx] integral p (rawProduct A m w) := by
   apply integral_product factorBody p (factorData A m w) m hp
   ipra_enter [hj] with [h' := h] using [subst_integralMatrix]
-  let p' := Syn.shift p
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let w' := Syn.shift w
-  let j : PTm (n+1) := var 0
-  let Δ := lt j m' :: Γ.map Fm.shift
-  have hi := digit_bound m' w' j hj
-  have e := integral_congr p' (factor_body_at A' m' w' j) (integral_cell p' A' m' _ _ h' hi hj)
-  simpa only [Δ,p',A',m',w',j,Syn.shift,GaussianScalarDeterminant.subst_factorData] using e
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0
+  simpa only [s,j,Syn.shift,GaussianScalarDeterminant.subst_factorData] using
+    integral_congr (s p) (factor_body_at (s A) (s m) (s w) j)
+      (integral_cell (s p) (s A) (s m) _ _ h' (digit_bound (s m) (s w) j hj) hj)
 
 /-- Every term in the actual retained determinant scan has prime-unit
 denominator, so the determinant has one as well, including at zero. -/
@@ -196,16 +167,11 @@ theorem determinant_integral (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   apply integral_sum signedBody p (pairT A m) (count m) hp
   ipra_enter [hin] with [hp' := hp, h' := h] using [AnalyticNumberTheory.Fermat.subst_prime,
     subst_integralMatrix]
-  let p' := Syn.shift p
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let j : PTm (n+1) := var 0
-  let w := GaussianPolynomialDeterminant.wordCode m' j
-  let Δ := lt j (Syn.shift (count m)) :: Γ.map Fm.shift
-  have sg := integral_sign p' m' w hp'
-  have D := integral_word_product p' A' m' w hp' h'
-  have e := integral_congr p' (signed_body_at A' m' j) (integral_multiply p' _ _ hp' sg D)
-  simpa only [Δ,p',A',m',j,Syn.shift,subst_pairT,RationalFiniteSum.term] using e
+  let s : PTm n → PTm (n+1) := Syn.shift; let j : PTm (n+1) := var 0
+  let w := GaussianPolynomialDeterminant.wordCode (s m) j
+  simpa only [s,j,Syn.shift,subst_pairT,RationalFiniteSum.term] using
+    integral_congr (s p) (signed_body_at (s A) (s m) j)
+      (integral_multiply (s p) _ _ hp' (integral_sign (s p) (s m) w hp') (integral_word_product (s p) (s A) (s m) w hp' h'))
 
 /-- The decoded denominator of each matrix entry is one. -/
 def integerRow (A m i : PTm n) : Fm PTm n :=
@@ -221,31 +187,25 @@ private theorem integral_of_integer_matrix (p A m : PTm n) (hp : Γ ⊢[PRAAx] p
     (h : Γ ⊢[PRAAx] integerMatrix A m) : Γ ⊢[PRAAx] integralMatrix p A m := by
   unfold integralMatrix integralRow
   ipra_enter [hi, hj] with [hp, h] using [subst_integral, subst_integerMatrix, AnalyticNumberTheory.Fermat.subst_prime]
-  let A' := Syn.shift (Syn.shift A)
-  let m' := Syn.shift (Syn.shift m)
-  let p' := Syn.shift (Syn.shift p)
-  let Δ := lt (var 0) m' :: lt (var 1) m' :: Γ.map (Fm.shift ∘ Fm.shift)
-  change Δ ⊢[PRAAx] integerMatrix A' m' at h
-  change Δ ⊢[PRAAx] lt (var 1) m' at hi
-  change Δ ⊢[PRAAx] lt (var 0) m' at hj
-  have row : Δ ⊢[PRAAx] integerRow A' m' (var 1) := by
+  let s2 (t : PTm n) := Syn.shift (Syn.shift t)
+  let Δ := lt (var 0) (s2 m) :: lt (var 1) (s2 m) :: Γ.map (Fm.shift ∘ Fm.shift)
+  change Δ ⊢[PRAAx] integerMatrix (s2 A) (s2 m) at h
+  change Δ ⊢[PRAAx] lt (var 1) (s2 m) at hi; change Δ ⊢[PRAAx] lt (var 0) (s2 m) at hj
+  have row : Δ ⊢[PRAAx] integerRow (s2 A) (s2 m) (var 1) := by
     ipra_elim h at (var 1) with [hi] using [integerMatrix, subst_integerRow]
-  have denom : Δ ⊢[PRAAx] denominatorOf (cell A' (var 1) (var 0)) ≐ one := by
+  have denom : Δ ⊢[PRAAx] denominatorOf (cell (s2 A) (var 1) (var 0)) ≐ one := by
     ipra_elim row at (var 0) with [hj] using [integerRow, subst_cell, RationalSupMetric.subst_denominatorOf, one]
-  exact integral_of_den_one p' _ hp denom
+  exact integral_of_den_one (s2 p) _ hp denom
 
 /-- The actual scalar determinant of an integer matrix is integral.
 Any larger denominator would have a least prime factor, contradicting
 the existing prime-integrality result at that prime. -/
 theorem determinant_denominator_one (A m : PTm n) (h : Γ ⊢[PRAAx] integerMatrix A m) :
     Γ ⊢[PRAAx] denominatorOf (determinant A m) ≐ one := by
-  let D := denominatorOf (determinant A m)
-  refine .orE (lt_or_le one D) ?_ ?_
-  · ipra_branch large with [h]
-    have prime := lpf_prime' large
-    have localIntegral := determinant_integral _ A m prime (integral_of_integer_matrix _ A m prime h)
-    exact .botE _ (.impE localIntegral (lpf_dvd' large))
-  · exact le_antisymm Prf.hyp0 (denominator_positive _)
+  refine .orE (lt_or_le one (denominatorOf (determinant A m))) ?_ (le_antisymm Prf.hyp0 (denominator_positive _))
+  ipra_branch large with [h]
+  have prime := lpf_prime' large
+  exact .botE _ (.impE (determinant_integral _ A m prime (integral_of_integer_matrix _ A m prime h)) (lpf_dvd' large))
 
 theorem denominator_valuation_zero (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integral p x) : Γ ⊢[PRAAx] val p (denominatorOf x) ≐ zero :=
@@ -265,22 +225,21 @@ private theorem unit_of_nonnegative_product (p x y : PTm n)
   have oneVal := RationalPrimeValuation.value_of_representation p scalarOne one (ZT.ofNat one) hp
     (le_congr (.eqRefl _) (zabs_ofNat one).eqSymm (le_refl one)) (le_refl one)
     (normalize_preserves_value _ _ (le_refl one))
-  have unit := RationalPrimeValuation.congr_value p (multiply x y) scalarOne hp oneVal.andE₁ h
-  have mul := RationalPrimeValuation.value_multiply p x y hp nx ny
-  have eq := (ZT.toZ_eq mul.andE₂).symm.trans ((ZT.toZ_eq unit.andE₂).trans (ZT.toZ_eq oneVal.andE₂))
+  have eq := (ZT.toZ_eq (RationalPrimeValuation.value_multiply p x y hp nx ny).andE₂).symm.trans
+    ((ZT.toZ_eq (RationalPrimeValuation.congr_value p (multiply x y) scalarOne hp oneVal.andE₁ h).andE₂).trans
+      (ZT.toZ_eq oneVal.andE₂))
   have dx := denominator_valuation_zero p x hp hx
   have dy := denominator_valuation_zero p y hp hy
   have nxny : Γ ⊢[PRAAx] val p (zabs (numeratorOf x)) + val p (zabs (numeratorOf y)) ≐ zero := by
-    have oneNum := (AnalyticNumberTheory.ValuationMul.val_congr p (zabs_ofNat one)).eqTrans (val_one hp.andE₁)
-    have d1 := val_one hp.andE₁
     apply deriveNat
     rw [ZT.toZ_add] at eq
     simp only [RationalPrimeValuation.value, ZT.toZ, Q.mk_add, map_add] at eq ⊢
-    rw [natEq dx, natEq dy, natEq oneNum, natEq d1] at eq
+    rw [natEq dx, natEq dy, natEq ((AnalyticNumberTheory.ValuationMul.val_congr p (zabs_ofNat one)).eqTrans (val_one hp.andE₁)),
+      natEq (val_one hp.andE₁)] at eq
     simpa only [Q.mk_zero, map_zero, _root_.sub_zero, sub_self] using eq
-  have xn := le_antisymm (le_congr (.eqRefl _) nxny (le_add_right _ _)) (zero_le _)
   change Γ ⊢[PRAAx] val p (zabs (numeratorOf x)) + zero ≐ zero + val p (denominatorOf x)
-  exact (add_zero _).eqTrans (xn.eqTrans ((zero_add zero).eqSymm.eqTrans (congrAdd (.eqRefl zero) dx.eqSymm)))
+  exact (add_zero _).eqTrans ((le_antisymm (le_congr (.eqRefl _) nxny (le_add_right _ _)) (zero_le _)).eqTrans
+    ((zero_add zero).eqSymm.eqTrans (congrAdd (.eqRefl zero) dx.eqSymm)))
 
 /-- Inverting the presented matrix with prime-integral entries certifies
 its actual rational determinant as a unit at that prime. -/
@@ -289,27 +248,21 @@ theorem determinant_unit_of_integral_inverse (p A B m : PTm n)
     (hb : Γ ⊢[PRAAx] integralMatrix p B m) (h : Γ ⊢[PRAAx] inverseAgreement A B m) :
     Γ ⊢[PRAAx] RationalPrimeValuation.nonzero (determinant A m) ⋏
       ZT.eq (RationalPrimeValuation.value p (determinant A m)) (ZT.ofNat zero) := by
-  let da := scalarDet (onAxis A m) m
-  let db := scalarDet (onAxis B m) m
+  let da := scalarDet (onAxis A m) m; let db := scalarDet (onAxis B m) m
   have prod : Γ ⊢[PRAAx] qmul da db ≐ GaussianRationalSyntheticDivision.qone :=
     (GaussianScalarDeterminantMultiplication.scalar_det_multiply (onAxis A m) (onAxis B m) m).eqSymm.eqTrans
       (identity_det_of_values _ _ h)
-  have na : Γ ⊢[PRAAx] neg (da ≐ qzero) := by
-    refine .impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
-      (prod.wk.eqSymm.eqTrans ?_))
-    exact (qmul_congr Prf.hyp0 (.eqRefl db)).eqTrans (qmul_zero_left db)
-  have nb : Γ ⊢[PRAAx] neg (db ≐ qzero) := by
-    refine .impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
-      (prod.wk.eqSymm.eqTrans ?_))
-    exact (qmul_congr (.eqRefl da) Prf.hyp0).eqTrans (qmul_zero_right da)
-  have an := RationalDeterminantPrimeProduct.determinant_numerator_positive A m na
-  have bn := RationalDeterminantPrimeProduct.determinant_numerator_positive B m nb
-  have eq := (embed_eq_iff (multiply (determinant A m) (determinant B m)) scalarOne).iffMp
-    ((embed_multiply _ _).eqTrans
-      ((qmul_congr (determinant_embedding A m) (determinant_embedding B m)).eqTrans
-        (prod.eqTrans embed_one.eqSymm)))
+  have an := RationalDeterminantPrimeProduct.determinant_numerator_positive A m
+    (.impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
+      (prod.wk.eqSymm.eqTrans ((qmul_congr Prf.hyp0 (.eqRefl db)).eqTrans (qmul_zero_left db)))))
   exact .andI an (unit_of_nonnegative_product p _ _ hp (determinant_integral p A m hp ha)
-    (determinant_integral p B m hp hb) an bn eq)
+    (determinant_integral p B m hp hb) an
+    (RationalDeterminantPrimeProduct.determinant_numerator_positive B m
+      (.impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
+        (prod.wk.eqSymm.eqTrans ((qmul_congr (.eqRefl da) Prf.hyp0).eqTrans (qmul_zero_right da))))))
+    ((embed_eq_iff (multiply (determinant A m) (determinant B m)) scalarOne).iffMp
+      ((embed_multiply _ _).eqTrans ((qmul_congr (determinant_embedding A m) (determinant_embedding B m)).eqTrans
+        (prod.eqTrans embed_one.eqSymm)))))
 
 theorem determinant_unit_of_integral_inverse_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4

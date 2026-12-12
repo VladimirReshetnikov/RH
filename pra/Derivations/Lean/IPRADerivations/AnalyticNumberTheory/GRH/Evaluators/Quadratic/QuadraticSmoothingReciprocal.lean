@@ -50,9 +50,8 @@ private theorem kernel_weight_at (i X Y z : PTm k) :
   simp only [kernelWeight, quadraticSmoothingKernel, inst2, quo, subst_ap2, subst_pairT, subst_fstT,
     subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have hx := fst_pair (Γ := Γ) X (pairT Y z)
-  have hz := Prf.sndE (snd_pair (Γ := Γ) X (pairT Y z))
   exact congrAp2 (sumF (multipleWeight smoothingWeightBody)) (congrAp2 quoF hx (.eqRefl _))
-    (congrPairT (.eqRefl _) (congrPairT hx hz))
+    (congrPairT (.eqRefl _) (congrPairT hx (snd_pair (Γ := Γ) X (pairT Y z)).sndE))
 
 private def characterWeighted (χp χm w : PTm 2) : ZB :=
   ⟨AbelParts.agB (smoothingCharacterIndex χp) w, AbelParts.agB (smoothingCharacterIndex χm) w⟩
@@ -80,9 +79,8 @@ private theorem kernel_sum_cut (χ : PTm 2) {X Y : PTm k} (z : PTm k) (hXY : Γ 
   refine (congrAp2 (sumF f) (eq_add_of_le hXY) (.eqRefl w)).eqTrans
     (sum_cut_add f X (monus Y X) w (.allI ?_))
   simp only [f, w, smoothingParam, shift_pairT, AbelParts.inst2_agB]
-  have hx := Order.lt_succ_of_le (le_add_right (Γ := Γ.map Fm.shift) (Syn.shift X) (var 0))
   exact mul_eq_zero_of_right ((kernel_weight_at _ _ _ _).eqTrans
-    (kernel_zero_after _ (Common.succ_pos _) hx))
+    (kernel_zero_after _ (Common.succ_pos _) (Order.lt_succ_of_le (le_add_right (Syn.shift X) (var 0)))))
 
 private theorem signed_shift_sum (b : ZB) (X y : PTm k) :
     ZT.toZ Γ (b.sum (succ X) y) =
@@ -95,29 +93,25 @@ private theorem kernel_character_sum (χp χm : PTm 2) (X Y q t : PTm k) :
     Γ ⊢[PRAAx] ZT.eq ((smoothedCharacterBody χp χm).sum (succ X) v)
       ((characterWeighted χp χm kernelWeight).sum X (smoothingParam X Y y)) := by
   intro y v
-  let b := smoothedCharacterBody χp χm
-  let b' : ZB := ⟨shiftBody b.pos, shiftBody b.neg⟩
+  let b := smoothedCharacterBody χp χm; let b' : ZB := ⟨shiftBody b.pos, shiftBody b.neg⟩
   let f := characterWeighted χp χm kernelWeight
-  have hz : ZT.toZ Γ (b.val zero v) = 0 := by
-    rw [ZT.toZ_eq (smoothed_character_at (Γ := Γ) χp χm zero X q t), ZT.toZ_mul, ZT.toZ_ofNat,
-      natEq (mul_eq_zero_of_left (Γ := Γ) sg_zero), Q.mk_zero, map_zero]
-    ring
-  have h := ZB.toZ_sum_congr (Γ := Γ) b' f v (smoothingParam X Y y) X (.allI (.impI (by
-    simp only [v, y, smoothingParam, shift_pairT]
-    let C := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
-    have read (χ : PTm 2) := natEq (character_weight_at (Γ := C) χ kernelWeight (var 0)
-      (Syn.shift X) (Syn.shift Y) (pairT (Syn.shift q) (Syn.shift t)) _ (kernel_weight_at _ _ _ _))
-    have regroup := ZT.toZ_eq (smoothed_character_at (Γ := C) χp χm (succ (var 0))
-      (Syn.shift X) (Syn.shift q) (Syn.shift t))
-    apply ZT.derive
-    simp only [b', f, characterWeighted, ZB.toZ_val, inst2_shiftBody]
-    rw [← ZB.toZ_val, regroup]
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, natEq (sg_succ (Γ := C) (var 0)),
-      Q.mk_mul, map_mul, Q.mk_one, map_one, _root_.one_mul, ZB.toZ_val, realPeriodicBody]
-    rw [read χp, read χm, Q.mk_mul, Q.mk_mul, map_mul, map_mul]
-    ring)))
   apply ZT.derive
-  rw [signed_shift_sum b X v, hz, _root_.zero_add, h]
+  rw [signed_shift_sum b X v,
+    show ZT.toZ Γ (b.val zero v) = 0 by
+      rw [ZT.toZ_eq (smoothed_character_at χp χm zero X q t), ZT.toZ_mul, ZT.toZ_ofNat,
+        natEq (mul_eq_zero_of_left sg_zero), Q.mk_zero, map_zero]; ring,
+    _root_.zero_add, ZB.toZ_sum_congr b' f v (smoothingParam X Y y) X (.allI (.impI (by
+      simp only [v, y, smoothingParam, shift_pairT]
+      let C := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
+      have read (χ : PTm 2) := natEq (character_weight_at (Γ := C) χ kernelWeight (var 0)
+        (Syn.shift X) (Syn.shift Y) (pairT (Syn.shift q) (Syn.shift t)) _ (kernel_weight_at _ _ _ _))
+      apply ZT.derive
+      simp only [b', f, characterWeighted, ZB.toZ_val, inst2_shiftBody]
+      rw [← ZB.toZ_val, ZT.toZ_eq (smoothed_character_at (Γ := C) χp χm (succ (var 0))
+        (Syn.shift X) (Syn.shift q) (Syn.shift t))]
+      simp only [ZT.toZ_mul, ZT.toZ_ofNat, natEq (sg_succ (Γ := C) (var 0)),
+        Q.mk_mul, map_mul, Q.mk_one, map_one, _root_.one_mul, ZB.toZ_val, realPeriodicBody]
+      rw [read χp, read χm, Q.mk_mul, Q.mk_mul, map_mul, map_mul]; ring)))]
 
 private theorem smoothed_divisor_as_kernel (χp χm : PTm 2) {X Y : PTm k} (q t : PTm k)
     (hXY : Γ ⊢[PRAAx] le X Y) :
@@ -133,9 +127,7 @@ private def scaledBody (f : PTm 2) : PTm 2 := fstT (var 1) * LeanProofs.IPRA.snd
 
 private theorem scaled_body_at (f : PTm 2) (i K z : PTm k) :
     Γ ⊢[PRAAx] inst2 (scaledBody f) i (pairT K z) ≐ K * inst2 f i z := by
-  unfold scaledBody
-  change Γ ⊢[PRAAx] Syn.subst ![i, pairT K z] (fstT (var 1) * LeanProofs.IPRA.sndB f) ≐ _
-  simp only [PTm.subst_mul, subst_fstT, Syn.subst_var, Matrix.cons_val_one]
+  simp only [scaledBody, inst2, PTm.subst_mul, subst_fstT, Syn.subst_var, Matrix.cons_val_one]
   change Γ ⊢[PRAAx] fstT (pairT K z) * inst2 (LeanProofs.IPRA.sndB f) i (pairT K z) ≐ _
   rw [LeanProofs.IPRA.inst2_sndB]
   exact congrMul (fst_pair _ _) (congrInst2 f (.eqRefl _) (snd_pair _ _))
@@ -143,8 +135,7 @@ private theorem scaled_body_at (f : PTm 2) (i K z : PTm k) :
 private theorem scaled_sum (f : PTm 2) (N K z : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (scaledBody f)) N (pairT K z) ≐ K * ap2 (sumF f) N z := by
   refine sum_scale_bounded _ _ N K z (pairT K z) (.allI (.impI ?_))
-  simp only [shift_pairT]
-  exact scaled_body_at f _ _ _
+  simp only [shift_pairT]; exact scaled_body_at f _ _ _
 
 private theorem reciprocal_row_split (χ : PTm 2) (X Y z : PTm k) :
     let w := smoothingParam X Y z
@@ -153,42 +144,31 @@ private theorem reciprocal_row_split (χ : PTm 2) (X Y z : PTm k) :
       (num 6 * fact Y) * ap2 (sumF (AbelParts.agB a kernelWeight)) Y w +
         ap2 (sumF (AbelParts.agB a smoothingErrorWeight)) Y w := by
   intro w a
-  let kr := AbelParts.agB a kernelWeight
-  let er := AbelParts.agB a smoothingErrorWeight
-  let tr := reciprocalCharacterBody χ
-  let D := two * cube X
-  let F := num 6 * fact Y
-  have he := sum_add2 (Γ := Γ) (scaledBody kr) er (scaledBody tr) (K := Y)
-    (x := pairT F w) (x' := w) (z := pairT D (pairT Y z)) (.allI (.impI (by
-      simp only [w, smoothingParam, shift_pairT, D, F, cube, square, SumPhi.shift_mul']
-      let C := lt (var 0) (Syn.shift Y) :: Γ.map Fm.shift
-      let i : PTm (k + 1) := var 0
-      let X' := Syn.shift X
-      let Y' := Syn.shift Y
-      let z' := Syn.shift z
-      have erW := (smoothing_error_weight_at (Γ := C) i X' Y' z').eqTrans
-        ((congrMul (Totatives.sg_lt Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _))
-      let D' := two * cube X'
-      let F' := num 6 * fact Y'
-      have ht := natEq ((scaled_body_at (Γ := C) tr i D' (pairT Y' z')).eqTrans
-        (congrMul (.eqRefl _) (reciprocal_character_at χ i Y' z')))
-      have hk := natEq ((scaled_body_at (Γ := C) kr i F' (smoothingParam X' Y' z')).eqTrans
-        (congrMul (.eqRefl _) (character_weight_at χ kernelWeight i X' Y' z' _ (kernel_weight_at _ _ _ _))))
-      have hr := natEq (character_weight_at (Γ := C) χ smoothingErrorWeight i X' Y' z' _ erW)
-      have hs : C ⊢[PRAAx] D' * quo (fact Y') (succ i) ≐
-          F' * quadraticSmoothingKernel (succ i) X' z' + quadraticSmoothingError (succ i) X' Y' z' :=
-        (quadratic_smoothing_error_bounds (Common.succ_pos i) Prf.hyp0 z').andE₁
-      have hf : Syn.shift (fact Y) = fact Y' := by simp [Syn.shift, Y', fact]
-      have hn₂ : Syn.shift (two : PTm k) = two := by simp [Syn.shift, two]
-      have hn₆ : Syn.shift (num 6 : PTm k) = num 6 := by simp [Syn.shift]
-      rw [hf, hn₂, hn₆]
-      apply deriveNat
-      rw [ht, Q.mk_add, map_add, hk, hr]
-      have hsZ := natEq hs
-      ipra_simps
-      linear_combination 𝔞 (inst2 (perB χ) (succ i) z') * hsZ)))
+  let kr := AbelParts.agB a kernelWeight; let er := AbelParts.agB a smoothingErrorWeight
+  let tr := reciprocalCharacterBody χ; let D := two * cube X; let F := num 6 * fact Y
   exact (scaled_sum tr Y D (pairT Y z)).eqSymm.eqTrans
-    (he.eqTrans (congrAdd (scaled_sum kr Y F w) (.eqRefl _)))
+    ((sum_add2 (scaledBody kr) er (scaledBody tr) (K := Y) (x := pairT F w) (x' := w) (z := pairT D (pairT Y z))
+      (.allI (.impI (by
+        simp only [w, smoothingParam, shift_pairT, D, F, cube, square, SumPhi.shift_mul']
+        let s : PTm k → PTm (k + 1) := Syn.shift; let i : PTm (k + 1) := var 0
+        let C := lt i (s Y) :: Γ.map Fm.shift; let D' := two * cube (s X); let F' := num 6 * fact (s Y)
+        have ht := natEq ((scaled_body_at (Γ := C) tr i D' (pairT (s Y) (s z))).eqTrans
+          (congrMul (.eqRefl _) (reciprocal_character_at χ i (s Y) (s z))))
+        have hk := natEq ((scaled_body_at (Γ := C) kr i F' (smoothingParam (s X) (s Y) (s z))).eqTrans
+          (congrMul (.eqRefl _) (character_weight_at χ kernelWeight i (s X) (s Y) (s z) _ (kernel_weight_at _ _ _ _))))
+        have hr := natEq (character_weight_at (Γ := C) χ smoothingErrorWeight i (s X) (s Y) (s z) _
+          ((smoothing_error_weight_at i (s X) (s Y) (s z)).eqTrans
+            ((congrMul (Totatives.sg_lt Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _))))
+        have hsZ := natEq ((quadratic_smoothing_error_bounds (Γ := C) (X := s X) (Common.succ_pos i) Prf.hyp0 (s z)).andE₁)
+        rw [show Syn.shift (fact Y) = fact (s Y) by simp [Syn.shift, s, fact],
+          show Syn.shift (two : PTm k) = two by simp [Syn.shift, two],
+          show Syn.shift (num 6 : PTm k) = num 6 by simp [Syn.shift]]
+        change C ⊢[PRAAx] inst2 (scaledBody tr) i (pairT D' (pairT (s Y) (s z))) ≐
+          inst2 (scaledBody kr) i (pairT F' (smoothingParam (s X) (s Y) (s z))) +
+            inst2 er i (smoothingParam (s X) (s Y) (s z))
+        apply deriveNat; rw [ht, Q.mk_add, map_add, hk, hr]; dsimp only [D', F']; ipra_simps
+        linear_combination 𝔞 (inst2 (perB χ) (succ i) (s z)) * hsZ)))).eqTrans
+      (congrAdd (scaled_sum kr Y F w) (.eqRefl _)))
 
 /-- The exact signed reciprocal split for the actual smoothed divisor and error rows. -/
 theorem real_char_reciprocal_split (χp χm : PTm 2) {X Y : PTm k} (q t : PTm k)
@@ -222,28 +202,18 @@ theorem real_char_finite_reciprocal_margin (χp χm : PTm 2) {u q t Y : PTm k}
     (hY : Γ ⊢[PRAAx] le (num 4 * square q) Y) :
     let T := (reciprocalCharacter χp χm).sum Y (pairT Y (pairT q t))
     Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * q * T.neg) (num 8 * q * T.pos) := by
-  let B := ap2 (sumF χm) q t
-  let N := two * succ B
-  let X := square N
-  let y := pairT q t
-  let T := (reciprocalCharacter χp χm).sum Y (pairT Y y)
-  let S := (smoothedDivisorBody (realCharDivisorBody χp χm)).sum (succ X) (pairT X y)
-  let E := (reciprocalSmoothingError χp χm).sum Y (smoothingParam X Y y)
-  have hq1 := le_trans Common.one_le_two hq
-  have hq' := Common.pos_of_one_le hq1
+  let B := ap2 (sumF χm) q t; let N := two * succ B; let X := square N; let y := pairT q t
+  have hq1 := le_trans Common.one_le_two hq; have hq' := Common.pos_of_one_le hq1
   have mul := real_periodic_mul χp χm hq1 hp hm
   have hc := real_char_period_cancel χp χm hq hu huq mul huP huM
-  have h0 := real_char_zero_cancel χp χm hq huq mul huP huM
-  have count := (real_char_prefix_budget χp χm hq' hb hc zero).andE₂
-  have hB := smoothing_count_cutoff hq count
+  have hB := smoothing_count_cutoff hq (real_char_prefix_budget χp χm hq' hb hc zero).andE₂
   have hN : Γ ⊢[PRAAx] le one N := Common.one_le_mul two (succ B) Common.one_le_two (Common.one_le_succ B)
   have hX : Γ ⊢[PRAAx] le one X := Common.one_le_mul N N hN hN
-  have hXY : Γ ⊢[PRAAx] le X Y := by
-    have hsq := sq_le_sq (mul_le_mul_left two hB)
-    exact le_trans (le_congr (.eqRefl _) (by dsimp only [square]; ipra_ring) hsq) hY
-  have hS := real_char_smoothed_mass_lower χp χm hq1 hp hm hb h1P h1M hN
-  have hE := real_char_smoothing_error_budget χp χm hq' hb hc h0 hX (le_trans hX hXY)
-  have hT := real_char_reciprocal_split χp χm q t hXY
-  exact quadratic_margin_from_sums B q (fact Y) S E T hB hS hE hT
+  have hXY : Γ ⊢[PRAAx] le X Y :=
+    le_trans (le_congr (.eqRefl _) (by dsimp only [square]; ipra_ring) (sq_le_sq (mul_le_mul_left two hB))) hY
+  exact quadratic_margin_from_sums B q (fact Y) _ _ _ hB
+    (real_char_smoothed_mass_lower χp χm hq1 hp hm hb h1P h1M hN)
+    (real_char_smoothing_error_budget χp χm hq' hb hc (real_char_zero_cancel χp χm hq huq mul huP huM) hX (le_trans hX hXY))
+    (real_char_reciprocal_split χp χm q t hXY)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -51,24 +51,17 @@ private theorem fst_zero : Γ ⊢[PRAAx] fstT (qzero : PTm n) ≐ scalarZero :=
     ((fst_pair _ _).eqTrans RationalGaussianEmbedding.scalar_recode_zero)
 
 private theorem same_query (x y t : PTm n) (h : Γ ⊢[PRAAx] distanceBounded x y (unit t+unit t) (unit t*unit t)) :
-    Γ ⊢[PRAAx] upper (fstT x) (fstT y) two (unit t) := by
-  have u := unit_positive (Γ := Γ) t
-  have dist := distance_two_errors_same u h
-  exact upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ u dist)
+    Γ ⊢[PRAAx] upper (fstT x) (fstT y) two (unit t) :=
+  upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ (unit_positive t) (distance_two_errors_same (unit_positive t) h))
 
 private theorem real_prefix_scaled (t z R B A k j a b : PTm n)
     (h : Γ ⊢[PRAAx] Prefix t (argument z) R B A k j a b) : Γ ⊢[PRAAx]
     upper (fstT (ap2 nameF t (firstData (argument z) R B A k j a b))) (fstT qzero)
       (A*unit t+num 7*unit (height k A R)) (unit (height k A R)*unit t) := by
-  let r := argument z
-  let X := firstData r R B A k j a b
-  let Y := restData r R B A k j a b
-  let W := wholeData r R B A k j a b
-  let V := GaussianGammaCompactCutoffSplit.lowerData r R B k j A
-  let H := unit (height k A R)
-  let U := unit t
-  have hH := unit_positive (Γ := Γ) (height k A R)
-  have hU := unit_positive (Γ := Γ) t
+  let r := argument z; let X := firstData r R B A k j a b; let Y := restData r R B A k j a b
+  let W := wholeData r R B A k j a b; let V := GaussianGammaCompactCutoffSplit.lowerData r R B k j A
+  let H := unit (height k A R); let U := unit t
+  have hH := unit_positive (Γ := Γ) (height k A R); have hU := unit_positive (Γ := Γ) t
   have hD : Γ ⊢[PRAAx] le one (H*U) := positive_product _ _ hH hU
   have sources := GaussianEulerIncompleteLowerPrefixGeometry.interval_sources t r R B A k j a b h
   have whole := GaussianEulerIncompleteLowerPrefixGeometry.original_whole_alignment t r R B A k j a b h
@@ -76,120 +69,94 @@ private theorem real_prefix_scaled (t z R B A k j a b : PTm n)
     GaussianEulerNamedLowerTail.lower_observation_bound t r R B k j A
       (.andI h.andE₁.andE₁.andE₂.andE₁ h.andE₁.andE₁) h.andE₂.andE₂.andE₂.andE₂.andE₁
   refine .orE (lt_or_eq_of_le h.andE₂.andE₂.andE₂.andE₁) ?_ ?_
-  · have add := GaussianEulerIncompleteLowerPrefixGeometry.original_strict_additivity t r R B A k j a b h.wk Prf.hyp0
-    have align := cross_trans _ _ _ _ W V (cross_symm _ _ _ _ add) whole.wk
-    have nonnegative := GaussianEulerIncompleteRealCompactNonnegative.original_compact_nonnegative
-      (Γ := lt (a*etaDen k A R) b :: Γ) t r R B _ _ _ _
-      (.andI sources.wk.andE₂.andE₁ (GaussianEulerVerticalNativeProjection.imaginary_zero z))
-    exact prefix_bound nameF t X Y V A H hH.wk
-      (name_regular r R B _ _ _ _ sources.wk.andE₁) (name_regular r R B _ _ _ _ sources.wk.andE₂.andE₁)
+  · exact prefix_bound nameF t X Y V A H hH.wk (name_regular r R B _ _ _ _ sources.wk.andE₁)
+      (name_regular r R B _ _ _ _ sources.wk.andE₂.andE₁)
       (GaussianCompactRiemannName.name_canonical GaussianEulerIntegrandName.evaluatorF t _ _ _ _ _ _)
-      (upper_congr fst_zero.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) nonnegative) tail.wk align
-  · have eq := GaussianEulerIncompleteLowerPrefixGeometry.whole_eq_first
-      (Γ := (a*etaDen k A R ≐ b) :: Γ) r R B A k j a b Prf.hyp0
-    have align := GaussianGammaCompactCutoffAlignment.cross_data_congr nameF nameF W X V V eq (.eqRefl _) whole.wk
-    have first := same_query (ap2 nameF t X) (ap2 nameF t V) t (cross_at _ _ _ _ t t align)
-    have last := upper_of_radius (Γ := (a*etaDen k A R ≐ b) :: Γ) _ _ _ _ (scalar_coordinate_distance _ _ _ _ hD.wk
-      ((GaussianReconstructionRoots.distance_zero_iff _ _ _ hD.wk).iffMpr tail.wk))
-    have small := extend_bound _ _ A H U two one hH.wk hU.wk first
-      (upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) last)
-    exact upper_mono _ _ _ _ _ _ hD.wk small
+      (upper_congr fst_zero.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (GaussianEulerIncompleteRealCompactNonnegative.original_compact_nonnegative
+          (Γ := lt (a*etaDen k A R) b :: Γ) t r R B _ _ _ _
+          (.andI sources.wk.andE₂.andE₁ (GaussianEulerVerticalNativeProjection.imaginary_zero z))))
+      tail.wk (cross_trans _ _ _ _ W V (cross_symm _ _ _ _
+        (GaussianEulerIncompleteLowerPrefixGeometry.original_strict_additivity t r R B A k j a b h.wk Prf.hyp0)) whole.wk)
+  · exact upper_mono _ _ _ _ _ _ hD.wk
+      (extend_bound _ _ A H U two one hH.wk hU.wk
+        (same_query (ap2 nameF t X) (ap2 nameF t V) t (cross_at _ _ _ _ t t
+          (GaussianGammaCompactCutoffAlignment.cross_data_congr nameF nameF W X V V
+            (GaussianEulerIncompleteLowerPrefixGeometry.whole_eq_first (Γ := (a*etaDen k A R ≐ b) :: Γ) r R B A k j a b Prf.hyp0)
+            (.eqRefl _) whole.wk)))
+        (upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+          (upper_of_radius (Γ := (a*etaDen k A R ≐ b) :: Γ) _ _ _ _ (scalar_coordinate_distance _ _ _ _ hD.wk
+            ((GaussianReconstructionRoots.distance_zero_iff _ _ _ hD.wk).iffMpr tail.wk)))))
       (le_of_eq_add (d := num 4*H*(H*U)) (by dsimp only [H,U]; ipra_ring))
 
 theorem original_compact_prefix_bound (t z R B A k j a b : PTm n)
     (h : Γ ⊢[PRAAx] Prefix t z R B A k j a b) : Γ ⊢[PRAAx]
     bounded (ap2 nameF t (originalData z R B A j a b))
       (A*unit t+num 10*unit (height k A R)) (unit (height k A R)*unit t) := by
-  let r := argument z
-  let U := unit t
-  let H := unit (height k A R)
+  let r := argument z; let U := unit t; let H := unit (height k A R)
   let C := GaussianEulerIncompleteCutoff.lowerWidth j A R a b
-  let E := GaussianEulerIncompleteCutoff.denominator j A R b
-  let T := top j A R
-  let X := ap2 nameF t (originalData z R B A j a b)
-  let Y := ap2 nameF t (originalData r R B A j a b)
+  let E := GaussianEulerIncompleteCutoff.denominator j A R b; let T := top j A R
+  let X := ap2 nameF t (originalData z R B A j a b); let Y := ap2 nameF t (originalData r R B A j a b)
   let c := GaussianEulerVerticalCompactInterval.correction t C E T
-  have hH := unit_positive (Γ := Γ) (height k A R)
-  have hU := unit_positive (Γ := Γ) t
+  have hH := unit_positive (Γ := Γ) (height k A R); have hU := unit_positive (Γ := Γ) t
   have hD : Γ ⊢[PRAAx] le one (H*U) := positive_product _ _ hH hU
   have hr : Γ ⊢[PRAAx] Prefix t r R B A k j a b :=
     .andI (.andI (GaussianEulerVerticalNativeProjection.lower_source _ _ _ _ h.andE₁.andE₁) h.andE₁.andE₂) h.andE₂
-  have equal := GaussianEulerIncompleteLowerPrefixGeometry.original_first_alignment t r R B A k j a b hr
-  have reversed := cross_symm _ _ _ _ equal
-  have first := same_query Y (ap2 nameF t (firstData r R B A k j a b)) t (cross_at _ _ _ _ t t reversed)
-  have realBound : Γ ⊢[PRAAx] upper (fstT Y) (fstT qzero) (A*U+num 9*H) (H*U) :=
-    upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (extend_bound _ _ A H U two (num 7) hH hU first (real_prefix_scaled t z R B A k j a b hr))
   have native := (GaussianEulerIncompleteCutoffParts.piece_sources t j z R B A a b
     (GaussianEulerIncompleteLowerPrefixGeometry.cutoff_source t z R B A k j a b h)
     h.andE₂.andE₂.andE₂.andE₂.andE₂).andE₁
-  have hC : Γ ⊢[PRAAx] le C (E*T) := le_trans (le_add_left _ _) native.andE₂.andE₂
-  have correction := GaussianEulerVerticalCompactInterval.correction_coordinate t C E T native.andE₁.andE₂.andE₁ hC
-  have joined := RationalUpperAddition.add_upper _ _ _ _ _ _ _ _ realBound correction
-  have zeroSum : Γ ⊢[PRAAx] RationalArithmetic.add (fstT qzero) (fstT qzero) ≐ scalarZero :=
-    (RationalGaussianRealPart.real_add qzero qzero).eqSymm.eqTrans
-      ((congrFst (GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qzero_canonical)).eqTrans fst_zero)
-  have realSum := upper_congr (RationalGaussianRealPart.real_add Y c).eqSymm zeroSum (.eqRefl _) (.eqRefl _) joined
-  have exactBound : Γ ⊢[PRAAx] upper (fstT (qadd Y c)) scalarZero (A*U+num 10*H) (H*U) :=
-    upper_mono _ _ _ _ _ _ (positive_product _ _ hD hU) realSum
-      (le_congr (.eqRefl _) (by dsimp only [U,H]; ipra_ring) (le_refl _))
-  have lower := GaussianPositiveRadiusFiniteSum.enlarge_radius X (qadd Y c) scalarZero zero one _ _
-    (GaussianEulerVerticalCompactInterval.original_bound t z R B b C E T native)
-    (le_refl one) hD (RationalGaussianEmbedding.scalar_zero_represents one) exactBound
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
-    (positive_product _ _ (le_refl one) hD) hD (le_congr (.eqRefl _) (by ipra_ring) (le_refl _)) lower
+  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hD) hD
+    (le_congr (.eqRefl _) (by dsimp only [U,H]; ipra_ring) (le_refl _))
+    (GaussianPositiveRadiusFiniteSum.enlarge_radius X (qadd Y c) scalarZero zero one (A*U+num 10*H) (H*U)
+      (GaussianEulerVerticalCompactInterval.original_bound t z R B b C E T native)
+      (le_refl one) hD (RationalGaussianEmbedding.scalar_zero_represents one)
+      (upper_mono _ _ _ _ (A*U+num 10*H) (H*U) (positive_product _ _ hD hU)
+        (upper_congr (RationalGaussianRealPart.real_add Y c).eqSymm
+          ((RationalGaussianRealPart.real_add qzero qzero).eqSymm.eqTrans
+            ((congrFst (GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qzero_canonical)).eqTrans fst_zero))
+          (.eqRefl _) (.eqRefl _)
+          (RationalUpperAddition.add_upper _ _ _ _ (A*U+num 9*H) (H*U) _ _
+            (upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+              (extend_bound _ _ A H U two (num 7) hH hU
+                (same_query Y (ap2 nameF t (firstData r R B A k j a b)) t
+                  (cross_at _ _ _ _ t t (cross_symm _ _ _ _
+                    (GaussianEulerIncompleteLowerPrefixGeometry.original_first_alignment t r R B A k j a b hr))))
+                (real_prefix_scaled t z R B A k j a b hr)))
+            (GaussianEulerVerticalCompactInterval.correction_coordinate t C E T native.andE₁.andE₂.andE₁
+              (le_trans (le_add_left _ _) native.andE₂.andE₂))))
+        (le_congr (.eqRefl _) (by dsimp only [U,H]; ipra_ring) (le_refl _))))
 
 private theorem lower_slack (p t z R B A k a b : PTm n) (h : Γ ⊢[PRAAx] source z R B A k a b) :
     Γ ⊢[PRAAx] slack (ap2 lowerF p (data z R B A a b))
       (A*unit p+unit (height k A R)) (unit (height k A R)*unit p) (num 12) t := by
-  let P := unit p
-  let U := unit t
-  let H := unit (height k A R)
-  let C := GaussianEulerIncompleteCutoff.clock t a b
-  let j := k+C
-  let J := unit (height j A R)
-  let K := combined A R
-  let D := H*P*U
-  let V := ap2 lowerF p (data z R B A a b)
-  let X := ap2 nameF t (originalData z R B A j a b)
-  have hP := unit_positive (Γ := Γ) p
-  have hU := unit_positive (Γ := Γ) t
-  have hH := unit_positive (Γ := Γ) (height k A R)
-  have hJ := unit_positive (Γ := Γ) (height j A R)
+  let P := unit p; let U := unit t; let H := unit (height k A R)
+  let C := GaussianEulerIncompleteCutoff.clock t a b; let j := k+C; let J := unit (height j A R)
+  let K := combined A R; let D := H*P*U
+  let V := ap2 lowerF p (data z R B A a b); let X := ap2 nameF t (originalData z R B A j a b)
+  have hP := unit_positive (Γ := Γ) p; have hU := unit_positive (Γ := Γ) t
+  have hH := unit_positive (Γ := Γ) (height k A R); have hJ := unit_positive (Γ := Γ) (height j A R)
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ hH hP) hU
   have hj : Γ ⊢[PRAAx] le C j := le_add_left _ _
-  have later := le_trans (GaussianEulerIncompleteCutoff.clock_later (Γ := Γ) t a b) hj
-  have budget := GaussianEulerIncompleteCofinalRate.cutoff_budget t j A R later
-  have lc : Γ ⊢[PRAAx] le t (GaussianEulerCutoffCauchyComparison.clock t) := le_add_right _ _
-  have tail : Γ ⊢[PRAAx] le (K*U) J :=
-    le_trans (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl K) (GaussianExponentialReference.unit_monotone lc)) budget
-  have rates := GaussianEulerIncompleteFixedCutoff.original_cutoff_rates t j z R B A a b (.andI h.andE₁ hj)
-  have first : Γ ⊢[PRAAx] distanceBounded V X ((U+two*P)*H) D :=
-    distance_radius_mono _ _ _ _ _ _ (GaussianNamedInverseRate.denominator_positive J p t hJ) hD
-      (by dsimp only [D,P,U,K,H,J,rateNumerator,rateDenominator]
-          ipra_le (𝔞(unit (height k A R))*𝔞(unit p)*𝔞(unit p)*𝔞(unit t))*sl tail)
-      (rate_at _ _ _ _ _ _ p t rates.andE₁)
-  have prefixSource : Γ ⊢[PRAAx] Prefix t z R B A k j a b :=
-    .andI h.andE₁.andE₁ (.andI h.andE₁.andE₂.andE₁
-      (.andI h.andE₁.andE₂.andE₂ (.andI h.andE₂ (.andI (le_add_right _ _) hj))))
+  have tail : Γ ⊢[PRAAx] le (K*U) J := le_trans
+    (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl K) (GaussianExponentialReference.unit_monotone (le_add_right _ _)))
+    (GaussianEulerIncompleteCofinalRate.cutoff_budget t j A R (le_trans (GaussianEulerIncompleteCutoff.clock_later t a b) hj))
   have td : Γ ⊢[PRAAx] le one (H*U) := positive_product _ _ hH hU
-  have last : Γ ⊢[PRAAx] distanceBounded X qzero ((A*U+num 10*H)*P) D :=
-    distance_radius_mono _ _ _ _ _ _ td hD
-      (le_of_eq_add (d := zero) (by dsimp only [D]; ipra_ring))
-      ((GaussianReconstructionRoots.distance_zero_iff _ _ _ td).iffMpr (original_compact_prefix_bound t z R B A k j a b prefixSource))
-  have total := distance_triangle_same V X qzero _ _ D hD first last
   exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hD).iffMp
-    (distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [P,U,H,unit]; ipra_ring) (.eqRefl _) total)
+    (distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [P,U,H,unit]; ipra_ring) (.eqRefl _)
+      (distance_triangle_same V X qzero ((U+two*P)*H) ((A*U+num 10*H)*P) D hD
+        (distance_radius_mono _ _ _ _ _ _ (GaussianNamedInverseRate.denominator_positive J p t hJ) hD
+          (by dsimp only [D,P,U,K,H,J,rateNumerator,rateDenominator]
+              ipra_le (𝔞(unit (height k A R))*𝔞(unit p)*𝔞(unit p)*𝔞(unit t))*sl tail)
+          (rate_at _ _ _ _ _ _ p t (GaussianEulerIncompleteFixedCutoff.original_cutoff_rates t j z R B A a b (.andI h.andE₁ hj)).andE₁))
+        (distance_radius_mono _ _ _ _ _ _ td hD (le_of_eq_add (d := zero) (by dsimp only [D]; ipra_ring))
+          ((GaussianReconstructionRoots.distance_zero_iff _ _ _ td).iffMpr (original_compact_prefix_bound t z R B A k j a b
+            (.andI h.andE₁.andE₁ (.andI h.andE₁.andE₂.andE₁ (.andI h.andE₁.andE₂.andE₂ (.andI h.andE₂ (.andI (le_add_right _ _) hj))))))))))
 
 theorem original_lower_small_rational_bound (p z R B A k a b : PTm n) (h : Γ ⊢[PRAAx] source z R B A k a b) :
     Γ ⊢[PRAAx] bounded (ap2 lowerF p (data z R B A a b))
-      (A*unit p+unit (height k A R)) (unit (height k A R)*unit p) := by
-  let V := ap2 lowerF p (data z R B A a b)
-  let N := A*unit p+unit (height k A R)
-  let D := unit (height k A R)*unit p
-  let t := precision V N D (num 12)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive _) (unit_positive _)
-  exact slack_removal_at V N D (num 12) hD (lower_slack p t z R B A k a b h)
+      (A*unit p+unit (height k A R)) (unit (height k A R)*unit p) :=
+  slack_removal_at _ _ _ (num 12) (positive_product _ _ (unit_positive _) (unit_positive _))
+    (lower_slack p (precision _ _ _ (num 12)) z R B A k a b h)
 
 theorem original_upper_small_rational_rate (z R B A k a b : PTm n) (h : Γ ⊢[PRAAx] source z R B A k a b) :
     Γ ⊢[PRAAx] independentRate upperF gammaF (data z R B A a b) (gammaData z R B A) A (unit (height k A R)) := by
@@ -197,12 +164,11 @@ theorem original_upper_small_rational_rate (z R B A k a b : PTm n) (h : Γ ⊢[P
     A (unit (height k A R)) (num 6) (unit_positive _) (original_regular_names z R B A a b h.andE₁).andE₂
     (GaussianEulerIntegralGammaIdentification.original_gamma_regular z R B A h.andE₁.andE₁)
   ipra_enter with [hs := h] using [subst_source]
-  have lower := original_lower_small_rational_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B)
-    (Syn.shift A) (Syn.shift k) (Syn.shift a) (Syn.shift b) hs
   simpa [GaussianNamedLipschitzRate.diagonalEnvelope, Syn.shift, height, GaussianGammaIntegralCutoffs.tailCoefficient] using
     GaussianEulerIncompleteDyadicEndpoint.original_upper_diagonal_of_lower (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B)
       (Syn.shift A) (Syn.shift a) (Syn.shift b) (unit (height (Syn.shift k) (Syn.shift A) (Syn.shift R)))
-      hs.andE₁ (unit_positive _) lower
+      hs.andE₁ (unit_positive _) (original_lower_small_rational_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B)
+        (Syn.shift A) (Syn.shift k) (Syn.shift a) (Syn.shift b) hs)
 
 theorem actual_original_lower_incomplete_small_rational_bound_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
