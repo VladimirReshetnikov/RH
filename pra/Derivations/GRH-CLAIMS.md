@@ -6716,7 +6716,8 @@ The four tasks below describe what is needed for a determinant proof.
    minor bounds at the exceptional primes. The [general construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimes.lean)
    computes a simultaneous lattice for the three commuting
    actions. Provide the integral monic recurrences on the
-   successive starting bases, the frame certificates, the
+   [unit basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeTransfer.lean),
+   the frame certificates, the
    cofactor identities and the local loss estimates.
    In the power basis,
    two [scaled unit equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUnitTests.lean)
