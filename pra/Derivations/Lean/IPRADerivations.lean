@@ -4208,6 +4208,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainLogMesh
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSmoothedMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainCopies
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainCeiling
@@ -4854,6 +4855,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.Termina
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassSmooth
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassNumerator
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainCofinalPlaces
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainCofinalSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassCentered
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainMeshFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeLoss
