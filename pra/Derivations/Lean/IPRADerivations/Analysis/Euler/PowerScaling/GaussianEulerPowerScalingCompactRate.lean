@@ -61,13 +61,11 @@ private theorem negative_diagonal (F G : PR 2) (p x y A D : PTm n)
   let k := GaussianFastValueCut.exponent (one+one) p
   have kd : Γ ⊢[PRAAx] le p k := le_add_right _ _
   have rd := positive_product _ _ hd (unit_positive k)
-  have raw := GaussianNamedInverseRate.diagonal_rate F G x y A D k hd hr
-  have neg := GaussianNamedDifference.negative_distance _ _ _ _ rd raw
-  have shrink := mul_le_mul_right (two*D*D) (unit_monotone kd)
-  have aligned := add_le_add_right (A*D*unit p*unit k) shrink
-  have near := distance_radius_mono _ _ _ _ (A*unit p+two*D) (D*unit p) rd (positive_product _ _ hd (unit_positive p))
-    (le_congr (by ipra_ring) (by ipra_ring) aligned) neg
-  exact distance_congr (negative_at F p x).eqSymm (negative_at G p y).eqSymm (.eqRefl _) (.eqRefl _) near
+  exact distance_congr (negative_at F p x).eqSymm (negative_at G p y).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_radius_mono _ _ _ _ (A*unit p+two*D) (D*unit p) rd (positive_product _ _ hd (unit_positive p))
+      (le_congr (by ipra_ring) (by ipra_ring)
+        (add_le_add_right (A*D*unit p*unit k) (mul_le_mul_right (two*D*D) (unit_monotone kd))))
+      (GaussianNamedDifference.negative_distance _ _ _ _ rd (GaussianNamedInverseRate.diagonal_rate F G x y A D k hd hr)))
 
 theorem negative_rate (F G : PR 2) (x y A D : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN F x) (hg : Γ ⊢[PRAAx] pointCN G y)
@@ -84,10 +82,8 @@ theorem chart_disk (e f d h Q S E T a b : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianEulerPositivePowerChart.source e f d h Q S E T a b) : Γ ⊢[PRAAx]
     GaussianRadiusExponentialName.input chartF (GaussianEulerPositivePowerChart.majorant Q S E T)
       (GaussianEulerPositivePowerChart.data e f d h S a b) := by
-  refine .andI (GaussianEulerPositivePowerChart.name_regular e f d h Q S E T a b hs) (.allI ?_)
-  have ss : Γ.map Fm.shift ⊢[PRAAx] GaussianEulerPositivePowerChart.source (Syn.shift e) (Syn.shift f)
-      (Syn.shift d) (Syn.shift h) (Syn.shift Q) (Syn.shift S) (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b) := by
-    simpa only [Fm.shift,Syn.shift,GaussianEulerPositivePowerChart.subst_source] using hs.shift
+  refine .andI (GaussianEulerPositivePowerChart.name_regular e f d h Q S E T a b hs) ?_
+  ipra_enter with [ss := hs] using [GaussianEulerPositivePowerChart.subst_source]
   simpa only [GaussianRadiusExponentialName.boundedSamples,GaussianEulerPositivePowerChart.subst_majorant,
     GaussianEulerPositivePowerChart.subst_data,Syn.shift] using
     GaussianEulerPositivePowerChart.original_bound (var 0) (Syn.shift e) (Syn.shift f) (Syn.shift d) (Syn.shift h)
@@ -98,74 +94,61 @@ theorem original_decay_bound (e f d h Q S E T a b : PTm n)
     GaussianNamedMultiplyRate.sampleBound (decayF chartF)
       (decayData chartF (GaussianEulerPositivePowerChart.data e f d h S a b)) (decayBound Q S E T) := by
   ipra_enter with [ss := hs] using [GaussianEulerPositivePowerChart.subst_source]
-  let x := GaussianEulerPositivePowerChart.data (Syn.shift e) (Syn.shift f) (Syn.shift d) (Syn.shift h)
-    (Syn.shift S) (Syn.shift a) (Syn.shift b)
-  let M := GaussianEulerPositivePowerChart.majorant (Syn.shift Q) (Syn.shift S) (Syn.shift E) (Syn.shift T)
-  have hi := GaussianExponentialInverse.negative_input chartF M x (chart_disk _ _ _ _ _ _ _ _ _ _ ss)
-  have hb : Γ.map Fm.shift ⊢[PRAAx] bounded (ap2 (decayF chartF) (var 0) (decayData chartF x)) (decayBound
-      (Syn.shift Q) (Syn.shift S) (Syn.shift E) (Syn.shift T)) one :=
-    GaussianEulerExponentialNamedKernelRate.inner_observation_bound (negativeF chartF) (var 0) M (negativeData x) hi
-  simpa only [x,GaussianNamedMultiplyRate.sampleBound,GaussianEulerDampedNamedIntegrand.subst_decayData,
-    GaussianEulerPositivePowerChart.subst_data,decayBound,GaussianEulerExponentialNamedKernelRate.subst_innerBound,
-    GaussianEulerPositivePowerChart.subst_majorant,Syn.shift] using
-    hb
+  simp only [decayBound,GaussianEulerExponentialNamedKernelRate.subst_innerBound,
+    GaussianEulerPositivePowerChart.subst_majorant]
+  exact GaussianEulerExponentialNamedKernelRate.inner_observation_bound (negativeF chartF) (var 0) _ _
+    (GaussianExponentialInverse.negative_input chartF _ _ (chart_disk _ _ _ _ _ _ _ _ _ _ ss))
 
 theorem original_observation_bound (p z R B e f d h Q S E T a b : PTm n)
     (hz : Γ ⊢[PRAAx] GaussianEulerExponentCompactBounds.source z R B E)
     (hs : Γ ⊢[PRAAx] GaussianEulerPositivePowerChart.source e f d h Q S E T a b) : Γ ⊢[PRAAx]
-    bounded (ap2 nameF p (data z B e f d h S a b)) (majorant R Q S E T) one := by
+    bounded (ap2 nameF p (data z B e f d h S a b)) (majorant R Q S E T) one :=
   let P := GaussianEulerIntegrandName.powerF
   let x := GaussianEulerIntegrandName.powerData z B a b
   let D := decayF chartF
   let y := decayData chartF (GaussianEulerPositivePowerChart.data e f d h S a b)
   let k := GaussianFastValueCut.exponent (GaussianNameArithmetic.multiplyModulus P D x y) p
-  have read := (GaussianNameArithmetic.multiply_at (Γ := Γ) P D x y p).eqTrans
-    (GaussianExponentialReference.recode_fixed (qmul (ap2 P k x) (ap2 D k y)) (GaussianRationalHorner.qmul_canonical _ _))
-  have left := GaussianEulerCompactPowerMajorant.original_power_observation k z R B E T a b hz hs.andE₂.andE₂
-  have right := GaussianNamedMultiplyRate.sample_bound_at D y (decayBound Q S E T) k
-    (original_decay_bound e f d h Q S E T a b hs)
-  exact GaussianRationalReciprocal.bound_congr read.eqSymm (.eqRefl _) (by ipra_ring)
-    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) left right)
+  GaussianRationalReciprocal.bound_congr
+    ((GaussianNameArithmetic.multiply_at P D x y p).eqTrans
+      (GaussianExponentialReference.recode_fixed (qmul (ap2 P k x) (ap2 D k y)) (GaussianRationalHorner.qmul_canonical _ _))).eqSymm
+    (.eqRefl _) (by ipra_ring)
+    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+      (GaussianEulerCompactPowerMajorant.original_power_observation k z R B E T a b hz hs.andE₂.andE₂)
+      (GaussianNamedMultiplyRate.sample_bound_at D y (decayBound Q S E T) k (original_decay_bound e f d h Q S E T a b hs)))
 
 theorem original_rate (z R B e f d h Q S E T a b c v A D : PTm n)
     (hs : Γ ⊢[PRAAx] source z R B e f d h Q S E T a b c v A D) : Γ ⊢[PRAAx]
     independentRate nameF nameF (data z B e f d h S a b) (data z B e f d h S c v) (lipschitz R Q S E T*A) D := by
-  let C := chartF
   let M := GaussianEulerPositivePowerChart.majorant Q S E T
   let x := GaussianEulerPositivePowerChart.data e f d h S a b
   let y := GaussianEulerPositivePowerChart.data e f d h S c v
   let P := GaussianEulerIntegrandName.powerF
-  let u := GaussianEulerIntegrandName.powerData z B a b
-  let w := GaussianEulerIntegrandName.powerData z B c v
   have hfirst := hs.andE₂.andE₁
   have hsecond : Γ ⊢[PRAAx] GaussianEulerPositivePowerChart.source e f d h Q S E T c v :=
     .andI hfirst.andE₁ (.andI hfirst.andE₂.andE₁ hs.andE₂.andE₂.andE₁)
-  have ha := hfirst.andE₂.andE₂
-  have hc := hsecond.andE₂.andE₂
   have hd := hs.andE₂.andE₂.andE₂.andE₁
   have hx := chart_disk e f d h Q S E T a b hfirst
   have hy := chart_disk e f d h Q S E T c v hsecond
-  have positive := GaussianEulerPositivePowerChart.original_rate e f d h Q S E T a b c v A D hs.andE₂
-  have negative := negative_rate C C x y _ D hx.andE₁ hy.andE₁ hd positive
-  have decay := GaussianEulerExponentialNamedKernelRate.inner_rate (negativeF C) (negativeF C) M
-    (negativeData x) (negativeData y) _ D (GaussianExponentialInverse.negative_input C M x hx)
-    (GaussianExponentialInverse.negative_input C M y hy) hd negative
-  have power := GaussianEulerCompactPowerVariation.original_power_rate z R B E T a b c v A D
-    (.andI hs.andE₁ (.andI ha (.andI hc hs.andE₂.andE₂.andE₂)))
-  have first := GaussianEulerIntegrandName.power_regular z B a b (.andI hs.andE₁.andE₁ ha.andE₁)
-  have second := GaussianEulerIntegrandName.power_regular z B c v (.andI hs.andE₁.andE₁ hc.andE₁)
-  have raw := GaussianNamedMultiplyRate.independent_rate P (decayF C) P (decayF C)
-    u (decayData C x) w (decayData C y) _ D _ D _ _ hd hd
-    first (GaussianEulerDampedNamedIntegrand.decay_regular C x hx.andE₁)
-    second (GaussianEulerDampedNamedIntegrand.decay_regular C y hy.andE₁)
-    (original_decay_bound e f d h Q S E T a b hfirst)
-    (GaussianEulerDampedTimeRate.power_sample_bound z R B E T c v hs.andE₁ hc) power decay
-  have aligned : Γ ⊢[PRAAx] independentRate nameF nameF (data z B e f d h S a b) (data z B e f d h S c v)
-      ((lipschitz R Q S E T*A)*D) (D*D) :=
-    GaussianEulerCompactModulus.rate_congr _ _ _ _ _ _ _
-      (by unfold GaussianNamedMultiplyRate.leadingNumerator lipschitz decayBound; ipra_ring) raw
   exact GaussianNamedRateRadius.weaken _ _ _ _ _ _ _ _ (positive_product _ _ hd hd) hd
-    (le_congr (.eqRefl _) (by ipra_ring) (le_refl _)) aligned
+    (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
+    (GaussianEulerCompactModulus.rate_congr _ _ _ _ _ ((lipschitz R Q S E T*A)*D) _
+      (by unfold GaussianNamedMultiplyRate.leadingNumerator lipschitz decayBound; ipra_ring)
+      (GaussianNamedMultiplyRate.independent_rate P (decayF chartF) P (decayF chartF)
+        (GaussianEulerIntegrandName.powerData z B a b) (decayData chartF x)
+        (GaussianEulerIntegrandName.powerData z B c v) (decayData chartF y) _ D _ D _ _ hd hd
+        (GaussianEulerIntegrandName.power_regular z B a b (.andI hs.andE₁.andE₁ hfirst.andE₂.andE₂.andE₁))
+        (GaussianEulerDampedNamedIntegrand.decay_regular chartF x hx.andE₁)
+        (GaussianEulerIntegrandName.power_regular z B c v (.andI hs.andE₁.andE₁ hsecond.andE₂.andE₂.andE₁))
+        (GaussianEulerDampedNamedIntegrand.decay_regular chartF y hy.andE₁)
+        (original_decay_bound e f d h Q S E T a b hfirst)
+        (GaussianEulerDampedTimeRate.power_sample_bound z R B E T c v hs.andE₁ hsecond.andE₂.andE₂)
+        (GaussianEulerCompactPowerVariation.original_power_rate z R B E T a b c v A D
+          (.andI hs.andE₁ (.andI hfirst.andE₂.andE₂ (.andI hsecond.andE₂.andE₂ hs.andE₂.andE₂.andE₂))))
+        (GaussianEulerExponentialNamedKernelRate.inner_rate (negativeF chartF) (negativeF chartF) M
+          (negativeData x) (negativeData y) _ D (GaussianExponentialInverse.negative_input chartF M x hx)
+          (GaussianExponentialInverse.negative_input chartF M y hy) hd
+          (negative_rate chartF chartF x y _ D hx.andE₁ hy.andE₁ hd
+            (GaussianEulerPositivePowerChart.original_rate e f d h Q S E T a b c v A D hs.andE₂)))))
 
 theorem actual_original_power_damped_compact_rate_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 17

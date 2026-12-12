@@ -50,32 +50,22 @@ theorem multiplier_positive (H k A R : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
 
 theorem support_and_exterior_width (k A R N : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hTop : Γ ⊢[PRAAx] le N (top k A R)) :
-    Γ ⊢[PRAAx] supportWidth (etaDen k A R) N+exteriorWidth k A R N ≐ width k A R := by
-  let E := etaDen k A R
-  let U := supportWidth E N
-  let X := exteriorWidth k A R N
-  have hs := support_width_endpoint E N (eta_den_positive k A R) hN
-  have hx : Γ ⊢[PRAAx] E*N+X ≐ E*top k A R := by
-    exact (eq_add_of_le (mul_le_mul_left E hTop)).eqSymm
-  apply add_left_cancel (a := one)
-  exact (show Γ ⊢[PRAAx] one+(U+X) ≐ (one+U)+X by ipra_ring).eqTrans
-    ((congrAdd hs (.eqRefl X)).eqTrans (hx.eqTrans (exact_right_endpoint k A R).eqSymm))
+    Γ ⊢[PRAAx] supportWidth (etaDen k A R) N+exteriorWidth k A R N ≐ width k A R :=
+  add_left_cancel (a := one) ((show Γ ⊢[PRAAx] one+(supportWidth (etaDen k A R) N+exteriorWidth k A R N) ≐
+      (one+supportWidth (etaDen k A R) N)+exteriorWidth k A R N by ipra_ring).eqTrans
+    ((congrAdd (support_width_endpoint (etaDen k A R) N (eta_den_positive k A R) hN) (.eqRefl _)).eqTrans
+      ((eq_add_of_le (mul_le_mul_left (etaDen k A R) hTop)).eqSymm.eqTrans (exact_right_endpoint k A R).eqSymm)))
 
 private theorem exterior_at_shared_count (p a C E K z B N : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hK : Γ ⊢[PRAAx] le one K) (hN : Γ ⊢[PRAAx] le one N)
     (ha : Γ ⊢[PRAAx] le (E*N) a) :
-    Γ ⊢[PRAAx] GaussianBetaZeroExtendedGrid.sample p (C*K) a C E z B N ≐ qzero := by
-  let F := GaussianBetaZeroExtension.evaluatorF
-  let x := sampleDataBeta z B N
-  apply Prf.orE (zero_or_succ C)
-  · have hc : (C ≐ zero) :: Γ ⊢[PRAAx] C*K ≐ zero :=
-      (congrMul Prf.hyp0 (.eqRefl K)).eqTrans (zero_mul K)
-    exact (quadrature_congr F (.eqRefl p) hc (.eqRefl a) (.eqRefl C) (.eqRefl E) (.eqRefl x)).eqTrans
-      (quadrature_empty F p a C E x)
-  · have hp : (C ≐ succ (pred C)) :: Γ ⊢[PRAAx] le one C :=
-      Order.zero_lt_of_eq_succ Prf.hyp0
-    exact GaussianBetaZeroExtendedGrid.exterior_grid_zero p (C*K) a C E z B N
-      hE.wk (positive_product _ _ hp hK.wk) hN.wk ha.wk
+    Γ ⊢[PRAAx] GaussianBetaZeroExtendedGrid.sample p (C*K) a C E z B N ≐ qzero :=
+  Prf.orE (zero_or_succ C)
+    ((quadrature_congr GaussianBetaZeroExtension.evaluatorF (.eqRefl p) ((congrMul Prf.hyp0 (.eqRefl K)).eqTrans (zero_mul K))
+      (.eqRefl a) (.eqRefl C) (.eqRefl E) (.eqRefl (sampleDataBeta z B N))).eqTrans
+      (quadrature_empty GaussianBetaZeroExtension.evaluatorF p a C E (sampleDataBeta z B N)))
+    (GaussianBetaZeroExtendedGrid.exterior_grid_zero p (C*K) a C E z B N
+      hE.wk (positive_product _ _ (Order.zero_lt_of_eq_succ Prf.hyp0) hK.wk) hN.wk ha.wk)
 
 /-- The full extended grid and the original finite-support grid differ by
 the aligned-time error alone. -/
@@ -94,19 +84,15 @@ theorem finite_support_comparison (p k A R K z B N : PTm n)
   have hE := eta_den_positive (Γ := Γ) k A R
   have hs := support_width_endpoint E N hE hN
   have hw := support_and_exterior_width k A R N hN hTop
-  have aligned := GaussianBetaZeroExtensionAligned.original_aligned_samples z R B E N (U+X)
-    (.andI h.andE₁ (.andI hE h.andE₂)) hN
-  have split := GaussianCompactAlignedSplit.shared_step_additivity F p one U X E K x
-    (.andI (le_refl one) (.andI hE (.andI hK aligned)))
-  have headEq := quadrature_congr F (.eqRefl p) (congrMul hw (.eqRefl K))
-    (.eqRefl one) hw (.eqRefl E) (.eqRefl x)
-  have tailEq := exterior_at_shared_count p (one+U) X E K z B N hE hK hN
-    (le_congr (.eqRefl _) hs.eqSymm (le_refl _))
-  have remove := (qadd_congr (.eqRefl (quadrature F p (U*K) one U E x)) tailEq).eqTrans
-    (GaussianRationalLinearProduct.qadd_zero_right _ (quadrature_canonical F p (U*K) one U E x))
-  have supported := GaussianBetaZeroExtendedGrid.same_supported_grid p (U*K) one U E z B N
-    (le_congr hs.eqSymm (.eqRefl _) (le_refl _))
-  exact distance_congr headEq (remove.eqTrans supported) (congrMul (.eqRefl two) hw) (.eqRefl _) split
+  exact distance_congr (quadrature_congr F (.eqRefl p) (congrMul hw (.eqRefl K)) (.eqRefl one) hw (.eqRefl E) (.eqRefl x))
+    (((qadd_congr (.eqRefl (quadrature F p (U*K) one U E x))
+        (exterior_at_shared_count p (one+U) X E K z B N hE hK hN (le_congr (.eqRefl _) hs.eqSymm (le_refl _)))).eqTrans
+      (GaussianRationalLinearProduct.qadd_zero_right _ (quadrature_canonical F p (U*K) one U E x))).eqTrans
+      (GaussianBetaZeroExtendedGrid.same_supported_grid p (U*K) one U E z B N (le_congr hs.eqSymm (.eqRefl _) (le_refl _))))
+    (congrMul (.eqRefl two) hw) (.eqRefl _)
+    (GaussianCompactAlignedSplit.shared_step_additivity F p one U X E K x
+      (.andI (le_refl one) (.andI hE (.andI hK
+        (GaussianBetaZeroExtensionAligned.original_aligned_samples z R B E N (U+X) (.andI h.andE₁ (.andI hE h.andE₂)) hN)))))
 
 /-- The shared extended-grid observation approximates the original finite
 Euler name at an independent query. -/
@@ -123,26 +109,18 @@ theorem original_finite_euler (t p q k z R B A N K : PTm n)
         (unit t+two*unit q) (unit t*unit q) := by
   let E := etaDen k A R
   let W := width k A R
-  let T := top k A R
   let U := unit t
   have hu := unit_positive (Γ := Γ) t
-  have hv := unit_positive (Γ := Γ) q
-  have hd := positive_product _ _ hu hv
-  have src : Γ ⊢[PRAAx] GaussianGammaEulerCompactQuadrature.source z R B :=
-    h.andE₁.andE₂.andE₁
-  have split := finite_support_comparison p k A R K z B N src
-    (GaussianBetaFiniteEulerComparison.degree_positive z R B A N h) hTop hK
-  have compare : Γ ⊢[PRAAx] le (two*W*U) (one*(E*unit p)) := by
-    have wr := mul_le_mul_right U (mul_le_mul_right two (width_bound (Γ := Γ) k A R))
-    exact le_trans (le_congr (by ipra_ring) (show Γ ⊢[PRAAx] (E*T)*two*U ≐ (two*T*U)*E by ipra_ring) wr)
-      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right E hTime))
-  have first := distance_radius_mono _ _ _ _ _ _
-    (positive_product E _ (eta_den_positive k A R) (unit_positive p)) hu compare split
-  have second := GaussianBetaFiniteEulerAtCutoff.original_at_cutoff t p q k z R B A N
-    (supportWidth E N*K) h hk hM hp
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu hd) hd
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
-    (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hu hd first second)
+  have hd := positive_product _ _ hu (unit_positive q)
+  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu hd) hd (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
+    (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hu hd
+      (distance_radius_mono _ _ _ _ one U (positive_product E _ (eta_den_positive k A R) (unit_positive p)) hu
+        (le_trans (le_congr (by ipra_ring) (show Γ ⊢[PRAAx] (E*top k A R)*two*U ≐ (two*top k A R*U)*E by ipra_ring)
+          (mul_le_mul_right U (mul_le_mul_right two (width_bound k A R))))
+          (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right E hTime)))
+        (finite_support_comparison p k A R K z B N h.andE₁.andE₂.andE₁
+          (GaussianBetaFiniteEulerComparison.degree_positive z R B A N h) hTop hK))
+      (GaussianBetaFiniteEulerAtCutoff.original_at_cutoff t p q k z R B A N (supportWidth E N*K) h hk hM hp))
 
 /-- The common multiplier refines the compact grid used by the actual
 improper sampler. An independent output query costs its own observation error. -/
@@ -155,34 +133,27 @@ theorem original_improper_euler (t p v k z R B A H : PTm n)
       (unit t+num 4*unit v) (unit t*unit v) := by
   let W := width k A R
   let q := k+num 4
-  let M := conservativeCells q k A R
-  let x := GaussianEulerIntegrandName.fixedData z B
   let U := unit t
   let V := unit v
   have hu := unit_positive (Γ := Γ) t
   have hv := unit_positive (Γ := Γ) v
   have hd := positive_product _ _ hu hv
-  have later := GaussianExponentialReference.unit_monotone (Γ := Γ) ht
-  have muchLater : Γ ⊢[PRAAx] le U (unit (q+num 6)) :=
-    GaussianExponentialReference.unit_monotone (le_trans ht (le_trans (le_add_right _ _) (le_add_right _ _)))
-  have hWH := positive_product W H (GaussianGammaCompactCutoffGeometry.width_positive k A R) hH
-  have refined := GaussianBetaRefinedFixedCompactComparison.original_euler_refinement p q (W*H) z R B k A h.andE₁ hWH hp
-  have meshEq : Γ ⊢[PRAAx] W*(H*M) ≐ (W*H)*M := by ipra_ring
-  have leftEq := quadrature_congr GaussianEulerIntegrandName.evaluatorF
-    (.eqRefl p) meshEq (.eqRefl one) (.eqRefl W) (.eqRefl (etaDen k A R)) (.eqRefl x)
-  have first := distance_radius_mono _ _ _ _ _ _ (unit_positive (q+num 6)) hu
-    (mul_le_mul_right (num 3) muchLater |> le_congr (mul_comm _ _) (mul_comm _ _))
-    (distance_congr leftEq.eqSymm (GaussianEulerImproperName.original_observation k z R B A).eqSymm
-      (.eqRefl _) (.eqRefl _) refined)
-  have bridge : Γ ⊢[PRAAx] le ((unit k+V)*(U*V)) ((U+V)*(unit k*V)) := by
-    have term := mul_le_mul_right (V*V) later
-    have add := add_le_add_right (unit k*U*V) term
-    exact le_congr (by ipra_ring) (by ipra_ring) add
-  have second := distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive k) hv) hd bridge
-    (GaussianEulerImproperName.observations k v z R B A h)
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu hd) hd
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
-    (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hu hd first second)
+  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu hd) hd (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
+    (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hu hd
+      (distance_radius_mono _ _ _ _ (num 3) U (unit_positive (q+num 6)) hu
+        (mul_le_mul_right (num 3) (GaussianExponentialReference.unit_monotone
+          (le_trans ht (le_trans (le_add_right _ _) (le_add_right _ _)))) |> le_congr (mul_comm _ _) (mul_comm _ _))
+        (distance_congr
+          (quadrature_congr GaussianEulerIntegrandName.evaluatorF (.eqRefl p)
+            (by ipra_ring : Γ ⊢[PRAAx] W*(H*conservativeCells q k A R) ≐ (W*H)*conservativeCells q k A R)
+            (.eqRefl one) (.eqRefl W) (.eqRefl (etaDen k A R)) (.eqRefl (GaussianEulerIntegrandName.fixedData z B))).eqSymm
+          (GaussianEulerImproperName.original_observation k z R B A).eqSymm (.eqRefl _) (.eqRefl _)
+          (GaussianBetaRefinedFixedCompactComparison.original_euler_refinement p q (W*H) z R B k A h.andE₁
+            (positive_product W H (GaussianGammaCompactCutoffGeometry.width_positive k A R) hH) hp)))
+      (distance_radius_mono _ _ _ _ (U+V) (U*V) (positive_product _ _ (unit_positive k) hv) hd
+        (le_congr (by ipra_ring) (by ipra_ring)
+          (add_le_add_right (unit k*U*V) (mul_le_mul_right (V*V) (GaussianExponentialReference.unit_monotone ht))))
+        (GaussianEulerImproperName.observations k v z R B A h)))
 
 theorem actual_extended_grid_original_finite_Euler_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 10
