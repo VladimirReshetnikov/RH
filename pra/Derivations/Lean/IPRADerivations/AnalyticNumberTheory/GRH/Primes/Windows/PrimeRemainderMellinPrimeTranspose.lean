@@ -51,7 +51,7 @@ private theorem arithmetic_zero (s : SmoothingData) (x : PTm n) :
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_succ,PTm.subst_zero]
   exact mul_eq_zero_of_left (mul_eq_zero_of_right h)
 
-private theorem first_radius_zero (s : SmoothingData) (a b x : PTm n)
+theorem first_radius_zero (s : SmoothingData) (a b x : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] inst2 (normalizedBody (body (arithmeticCoefficient s))) zero
         (pairT (parameters one a b x) (panelMass s a b x)) ≐ qzero := by
