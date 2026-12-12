@@ -4237,11 +4237,39 @@ instances would leave this quantifier open.
 | [`Path.traverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionTraverse.lean) | The first determinant margin opens the real path. Joint induction propagates the observation and the margins to the terminal test. |
 | [`rh_of_integer_ranges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIntegerEndpoint.lean) | The two fixed-grid estimates imply the closed ordinary RH judgment. |
 
-One route to the missing inequality is
-[`DeterminantTenRootCap.scalar11_of_determinant_bound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/DeterminantTenRootCap.lean).
-Its rank, local prime, determinant and logarithm hypotheses must all hold for compatible data.
+### The finite matrix comparison
+
+[`OrdinaryInvolutionBounded.rh_of_stack_comparisons`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionStackEndpoint.lean)
+is a second entry point. Each of its two witnesses supplies a translation program, a
+reference table, a norm matrix and an iPRA derivation of the
+[finite checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStackComparison.lean)
+under the corresponding guard. The selected rank and preimage scores come from
+[pivot search on the actual translated columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadStackOrbit.lean).
+The two auxiliary gains cancel, and setting the auxiliary main height to zero maximizes
+the [price target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalOrbitTarget.lean)
+when the rank is at most the target dimension.
+
+**What is proved on product grids.** With `c ≥ 1` blocks of `f` cyclic factors of
+length `z+1` and `z ≥ 1`, the primitive recursive transform takes `c·z^f` signed
+coefficients to `c·(z+1)^f` signed entries. Each step pads a fibre with zero endpoints,
+takes adjacent differences and transposes the result. The following statements
+are uniform in the grid parameters.
+
+| Checked statement | Consequence |
+|---|---|
+| [`SpreadRamifiedTrace.axis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedAxis.lean) | Each output has zero sum along every cyclic coordinate. |
+| [`SpreadRamifiedTensor.short`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedShort.lean) | The entries of every basis column have absolute value at most one. |
+| [`SpreadRamifiedTensor.lower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedTensor.lean) | Input squared norm is at most `(z+1)^(2f)` times output squared norm. |
+| [`SpreadRamifiedTensor.expand_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedLinear.lean) | Matrix multiplication by the images of the unit inputs computes the transform. |
+| [`SpreadTensorMatrix.full_rank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadTensorRank.lean) | The corresponding Gaussian rational matrix has rank `c·z^f`. |
+
+**What remains for RH.** Construct the actual source and target data and justify the
+orbit identification. Prove the required preimage, covariance and reference moment
+bounds for those translates. Supply a compatible full-rank norm matrix with the
+archimedean determinant bound, the [local lattice tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean)
+and the [signed logarithmic price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainPrice.lean).
 The [determinant chapter](../docs/reports/grh_ipra_proof/sections/determinant_branch.tex)
-describes the remaining mathematical constructions.
+gives the mathematical background.
 
 ### Earlier design notes from 9–10 December 2026
 
