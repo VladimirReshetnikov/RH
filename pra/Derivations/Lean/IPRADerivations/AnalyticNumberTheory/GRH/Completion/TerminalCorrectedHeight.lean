@@ -21,7 +21,7 @@ open RationalGaussianEmbedding (embed)
 open RationalPrimeProductHeight (signedBounds)
 open RationalPrimeValuation (nonzero)
 open RationalScalarPowerGaussianEmbedding (power power_embedding)
-open TerminalCorrectedPrice (caps cost demand at_gain)
+open TerminalCorrectedPrice (capsAt cost demandAt at_extended)
 open TerminalOrbitComparison (Height)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalPlaceCeiling (top bottom)
@@ -47,6 +47,7 @@ structure Data where
   denominator : PTm 1
   exponent : ZT 1
   debit : ZT 1
+  extra : PTm 1 := zero
 
 structure Price where
   mesh : PTm 1
@@ -58,13 +59,14 @@ namespace Data
 
 variable {Γ : List (Fm PTm 1)} (a : Data)
 
-def cutoff := support a.rational a.scale (count a.weights)
-def table (r : PTm 1) := caps a.weights a.correction r a.scale a.cutoff
+def extent := count a.weights+a.extra
+def cutoff := support a.rational a.scale a.extent
+def table (r : PTm 1) := capsAt a.weights a.correction r a.scale a.extent a.cutoff
 def upper := top a.denominator a.degree a.exponent
 def lower := bottom a.denominator a.degree a.exponent
 
 def height (r : PTm 1) : Height :=
-  ⟨a.rational,a.table r,count a.weights,a.scale,a.degree,a.upper,a.lower,a.denominator,
+  ⟨a.rational,a.table r,a.extent,a.scale,a.degree,a.upper,a.lower,a.denominator,
     binaryLength (mesh (a.table r) a.cutoff a.degree a.denominator)⟩
 
 def guards := le one a.degree ⋏ le one a.scale ⋏ le one a.denominator
@@ -72,7 +74,7 @@ def guards := le one a.degree ⋏ le one a.scale ⋏ le one a.denominator
 def sizes (r : PTm 1) :=
   nonzero a.rational ⋏ bounded (embed a.rational) a.upper a.lower ⋏
     TerminalCorrectedGain.tests (copiesAt a.weights r) a.correction a.scale
-      a.rational a.scale a.degree (count a.weights) a.cutoff (var 0)
+      a.rational a.scale a.degree a.extent a.cutoff (var 0)
 
 def source :=
   let s := a.weights
@@ -83,12 +85,12 @@ def payments (r : PTm 1) (b : ZT 1) (p : Price) :=
   let s := a.weights
   let M := p.mesh
   let L := p.horizon
-  le one M ⋏ le (M*count s) L ⋏ le (demand s a.correction r a.scale a.denominator) M ⋏
+  le one M ⋏ le (M*a.extent) L ⋏ le (demandAt s a.correction r a.scale a.denominator a.extent) M ⋏
     le one p.divisor ⋏
     le (factor s*ap2 (sumF (s.lossCost M (fact L))) (count s) (var 0)) (lossBound s (fact L)) ⋏
     zle p.gain (ZT.ofNat p.divisor*ZT.ofNat (value s M L)) ⋏
     check s r a.denominator one p.divisor M L (a.exponent+a.debit) b p.gain ⋏
-    cost a.correction (count s) a.scale a.denominator M L a.debit
+    cost a.correction a.extent a.scale a.denominator M L a.debit
 
 def checks (r : PTm 1) (b : ZT 1) (p : Price) :=
   a.guards ⋏ a.sizes r ⋏ a.source ⋏ a.payments r b p
@@ -104,14 +106,14 @@ theorem estimates (r : PTm 1) (b : ZT 1) (p : Price)
   dsimp only [checks,guards,sizes,source,payments] at h
   ipra_rcases h as ⟨⟨hm,hs,hD⟩,⟨nz,bound,places⟩,⟨hF,hQ,hx,hN,hb,div,hp⟩,
     hM,hL,funded,hJ,loss,gain,pay,finite⟩
-  have hc : Γ ⊢[PRAAx] le (count a.weights) a.cutoff := le_add_left _ _
-  have balance := at_gain a.weights a.correction r a.cutoff a.scale a.degree a.denominator
-    p.divisor p.mesh p.horizon a.exponent a.debit b p.gain hs hm hD hc hM hL funded
+  have hc : Γ ⊢[PRAAx] le a.extent a.cutoff := le_add_left _ _
+  have balance := at_extended a.weights a.correction r a.extent a.cutoff a.scale a.degree a.denominator
+    p.divisor p.mesh p.horizon a.exponent a.debit b p.gain hs hm hD (le_add_right _ _) hc hM hL funded
     hF hQ hx hN hb div hp hJ loss gain pay finite
   have read := TerminalPlaceCeiling.fixed (a.table r) a.cutoff a.scale a.degree a.denominator
     a.exponent b hD balance
   have signed := TerminalCorrectedGain.signed (copiesAt a.weights r) a.correction a.scale
-    a.rational a.scale a.degree (count a.weights) a.cutoff (var 0) hc places
+    a.rational a.scale a.degree a.extent a.cutoff (var 0) hc places
   exact .andI hm (.andI hs (.andI read.andE₁ (.andI hD (.andI nz (.andI signed
     (.andI (arch _ _ _ _ read.andE₁ bound) read.andE₂))))))
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCorrectedGain
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSourceMeshPrice
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCorrectedSupport
 
 /-! Price a corrected table at the same mesh as the unrounded
 class and unit place sums. The scale of the finite corrections
@@ -65,11 +65,46 @@ theorem paid (a E : ZB) (N C S m D M L : PTm 1) (v δ b : ZT 1)
 def corrected (s : SourceData) (E : ZB) (r S : PTm 1) :=
   net (copiesAt s r) E S
 
+def demandAt (s : SourceData) (E : ZB) (r S D N : PTm 1) :=
+  charge (corrected s E r S) N (var 0) D
+
+def capsAt (s : SourceData) (E : ZB) (r S N C : PTm 1) :=
+  table (corrected s E r S) N C (var 0)
+
 def demand (s : SourceData) (E : ZB) (r S D : PTm 1) :=
-  charge (corrected s E r S) (count s) (var 0) D
+  demandAt s E r S D (count s)
 
 def caps (s : SourceData) (E : ZB) (r S C : PTm 1) :=
-  table (corrected s E r S) (count s) C (var 0)
+  capsAt s E r S (count s) C
+
+theorem at_extended (s : SourceData) (E : ZB) (r N C S m D J M L : PTm 1) (v δ b g : ZT 1)
+    (hs : Δ ⊢[PRAAx] le one S) (hm : Δ ⊢[PRAAx] le one m) (hD : Δ ⊢[PRAAx] le one D)
+    (long : Δ ⊢[PRAAx] le (count s) N) (h : Δ ⊢[PRAAx] le N C)
+    (hM : Δ ⊢[PRAAx] le one M) (hL : Δ ⊢[PRAAx] le (M*N) L)
+    (funded : Δ ⊢[PRAAx] le (demandAt s E r S D N) M)
+    (hF : Δ ⊢[PRAAx] le one s.baseLogDen) (hQ : Δ ⊢[PRAAx] le one s.conductor)
+    (hx : Δ ⊢[PRAAx] le one s.near) (hN : Δ ⊢[PRAAx] le s.near s.far)
+    (hb : Δ ⊢[PRAAx] le one s.base) (div : Δ ⊢[PRAAx] dvd (s.conductor*s.far) s.base)
+    (hp : Δ ⊢[PRAAx] le s.far s.exceptionPrime) (hJ : Δ ⊢[PRAAx] le one J)
+    (loss : Δ ⊢[PRAAx] le (factor s*ap2 (sumF (s.lossCost M (fact L))) (count s) (var 0))
+      (lossBound s (fact L)))
+    (gain : Δ ⊢[PRAAx] zle g (ZT.ofNat J*ZT.ofNat (value s M L)))
+    (pay : Δ ⊢[PRAAx] check s r D one J M L (v+δ) b g)
+    (finite : Δ ⊢[PRAAx] cost E N S D M L δ) :
+    let T := capsAt s E r S N C
+    let R := mesh T C m D
+    Δ ⊢[PRAAx] balance T C S D R (R*C) v b := by
+  intro T R
+  have cmp := TerminalSourceMeshPrice.at_gain s r D one J M L (v+δ) b g
+    hQ hx hN hb div hp hJ gain pay
+  refine paid (copiesAt s r) E N C S m D M L v δ b hs hm hD h hM hL funded ?_ finite
+  have eq := TerminalCorrectedSupport.unchanged (Γ := Δ) s r (column M L) N (var 0)
+  simp only [at_variable] at eq
+  have same := eq hQ hx hN hb div hp long
+  have short := TerminalSourceGain.copied s (weights s M L) r (count s) M L D _ (rounding s M L) _
+    hF (support s M L hQ hx hN hb div) (le_refl _) (rounded s M L hp)
+    (TerminalSourceCredit.cleared s (weights s M L) r D (fact L) _ (rounding s M L) _ hF loss cmp)
+  exact zle_congr rfl (by rw [ZT.toZ_mul,ZT.toZ_mul,ZT.toZ_eq same,count]) short
 
 theorem at_gain (s : SourceData) (E : ZB) (r C S m D J M L : PTm 1) (v δ b g : ZT 1)
     (hs : Δ ⊢[PRAAx] le one S) (hm : Δ ⊢[PRAAx] le one m) (hD : Δ ⊢[PRAAx] le one D)
@@ -88,15 +123,11 @@ theorem at_gain (s : SourceData) (E : ZB) (r C S m D J M L : PTm 1) (v δ b g : 
     let T := caps s E r S C
     let R := mesh T C m D
     Δ ⊢[PRAAx] balance T C S D R (R*C) v b := by
-  intro T R
-  have cmp := TerminalSourceMeshPrice.at_gain s r D one J M L (v+δ) b g
-    hQ hx hN hb div hp hJ gain pay
-  refine paid (copiesAt s r) E (count s) C S m D M L v δ b hs hm hD h hM hL funded ?_ finite
-  exact TerminalSourceGain.copied s (weights s M L) r (count s) M L D _ (rounding s M L) _
-    hF (support s M L hQ hx hN hb div) (le_refl _) (rounded s M L hp)
-    (TerminalSourceCredit.cleared s (weights s M L) r D (fact L) _ (rounding s M L) _ hF loss cmp)
+  exact at_extended s E r (count s) C S m D J M L v δ b g hs hm hD (le_refl _) h hM hL
+    funded hF hQ hx hN hb div hp hJ loss gain pay finite
 
 #print axioms adjust
+#print axioms at_extended
 #print axioms at_gain
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalCorrectedPrice
