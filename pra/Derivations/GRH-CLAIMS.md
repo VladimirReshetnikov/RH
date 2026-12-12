@@ -6422,7 +6422,13 @@ determinant argument.
   For [both tests at one prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselResidual.lean)
   it remains to verify the original diagonal and the scale-32
   comparison for those columns, in addition to the projection
-  identity and size conditions.
+  identity and size conditions. The
+  [ordered residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
+  uses the original normalization by `(8b²)²`. It suffices that the
+  preprojection error has squared norm at most `Jd/b¹²` and
+  that the `J` selected projected rows are isometric translates
+  of this residual. Prove these estimates and identities for
+  the same projection and restriction.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -6524,6 +6530,15 @@ determinant argument.
   conductor two a [symmetric row and column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussParity.lean)
   in all trace forms force the corresponding polar entry to
   vanish modulo two. No dual probe can recover that coordinate.
+  The [mixed test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussMixedDensity.lean)
+  keeps the original selector. [At two](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussTwoDensity.lean)
+  one simultaneous solution and symmetry modulo two suffice.
+  Above two a [nonzero radical response](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussDirect.lean)
+  gives cancellation directly. At conductors at least four,
+  [a doubled block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussHalfRank.lean)
+  on twice the required width suffices even for even moduli.
+  Literal symmetry gives these probes from an [ordinary inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussForward.lean)
+  on the larger block. The global comparison is still required.
   Construct the integral
   block and factor codes and give a good prime, maps, local agreements,
   lattice lists, marked splittings, cardinalities and shell counts.
@@ -6540,7 +6555,10 @@ determinant argument.
   One [Newton step](Lean/IPRADerivations/Algebra/HermitianNewtonStep.lean)
   squares the modulus of an approximate isometry. The size is a
   numeral in these modules. The coded tables of variable rank need
-  their own proofs of the same statements.
+  their own proofs of the same statements. The fixed-size
+  [coordinate bounds](Lean/IPRADerivations/Algebra/GramBounds.lean)
+  and [isometry bounds](Lean/IPRADerivations/Algebra/IsometryBounds.lean)
+  give estimates for the corresponding lattice searches.
 * **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
   uses one full-rank matrix of power traces for the monic relation
   and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
@@ -6644,10 +6662,14 @@ determinant argument.
   is one at the origin with matching windows, and the lattice
   translation law has error at most `1/E`. At fixed `c/d ≥ 1`,
   two [independently extended windows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCofinal.lean)
-  differ by at most `3/E`. For varying `π√d/2` observations,
-  extend the [single-sample comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiScaleComparison.lean)
-  to the whole normalized window. Identify the result with
-  the normalized theta function.
+  differ by at most `3/E`. This [estimate persists](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFullCofinal.lean)
+  under changes in the observed Gaussian coefficient. The
+  [normalized estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNormalizedCofinal.lean)
+  controls the independently advanced numerator and origin
+  windows within `1/E`. The [scheduled evaluator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiScheduled.lean)
+  yields a point name at the [Fourier address](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFourierJacobiName.lean).
+  Identify it with the normalized holomorphic section after
+  accounting for the Gaussian factor.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -6745,7 +6767,12 @@ determinant argument.
   When both extra charges are nonnegative, the [matched test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean)
   asks for two changed blocks, two unpowered inverse coefficient
   bounds and three identities modulo the defining polynomial.
-  These inputs for the actual determinants remain open.
+  One [forward change](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexForward.lean)
+  and [full rank of the changed action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexFactorRank.lean)
+  suffice for the product identities of the computed inverse
+  tables. Check the weighted columns and the valuations of the
+  [nonzero first-column replacement determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMinors.lean)
+  for these changes.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
