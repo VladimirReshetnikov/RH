@@ -569,20 +569,44 @@ $$
 \sum_{g\in G}|F^\natural(g)|^2\le 2.
 $$
 
+## Scalar conjugations
+
+For a nonzero scalar $t$ put the [diagonal](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonal.lean)
+entry $t^{2r-j}$ at chain position $j$, numbered from zero.
+All extra coordinates in $K$ use the middle weight $t^r$.
+The same diagonal $D_t$ works at each place. Its powers are units,
+so the [kernel is trivial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalUnit.lean).
+The [selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalRank.lean) computes its index
+from the parameters already stored with the character.
+
+If $Y=D_t X D_t^{-1}$, the equation $D_t X=Y D_t$ gives
+$w_i X_{ij}=w_j Y_{ij}$ for the diagonal weights $w_i$.
+Zeros are preserved in both directions. We
+[recover the new support code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalSupport.lean)
+from the free entries and [exclude a hit from outside](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalOutside.lean)
+by applying the inverse change. Along each chain edge the weights
+differ by one factor of $t$. Summing over the diagonal entries
+and all places gives the [trace identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalTrace.lean)
+
+$$
+L(D_t A D_t^{-1})=tL(A)\pmod p.
+$$
+
+Thus the [sample tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalTests.lean) follow from
+the original trace rule at each group element. All $p-1$ scalar
+indices and the corresponding trace identities are derived.
+
 ## What remains for the character
 
-[The level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPhaseLevel.lean)
-applies to the original trace once the following data have been
-constructed and verified.
+[SpreadSplit.level_of_trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalLevel.lean)
+requires the following data in addition to primality and $2s≤p-1$.
 
 * Split the actual reductions, verify the nonzero pairing at the
   middle block and identify the functional after rescaling the chain.
-* Supply the conjugating group indices for the nonzero scalars.
-  Use a common table $Z$ with $Z(0)=1$ and total zero. For each
-  $j=1,\ldots,p-1$ the conjugated trace must vanish off the support
-  and equal $Z(jL(A)\bmod p)$ at $1+A$ on the support. The
-  [scalar calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPhaseTrace.lean)
-  computes the residue and derives the averaged trace identity.
+* Prove the [original trace rule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalSample.lean)
+  for the resulting representation. Its character must vanish off
+  the support and equal $Z(L(A))$ at $1+A$ for one common table
+  with $Z(0)=1$ and $\sum_{u=0}^{p-1}Z(u)=0$.
 * Prove orthogonality of the projection, conjugacy invariance of its
   scaled first row and the diagonal bound.
 
