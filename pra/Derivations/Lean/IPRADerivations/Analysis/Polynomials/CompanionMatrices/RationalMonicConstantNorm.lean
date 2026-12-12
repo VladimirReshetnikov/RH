@@ -104,7 +104,7 @@ private theorem constant_matrix_cell (F G m x d r j : PTm n)
   exact (multiplication_matrix_cell F G m zero zero x r j hr hj).eqTrans
     (read.eqTrans ((singleton_orbit F m zero x j d s hs).eqTrans ((qmul_congr value (.eqRefl _)).eqTrans diag.eqSymm)))
 
-private theorem scalar_det_at_constant (F G m x d : PTm n)
+theorem scalar_det_at_constant (F G m x d : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hF : Γ ⊢[PRAAx] rowShape F m zero) (hG : Γ ⊢[PRAAx] rowShape G m zero)
     (h : Γ ⊢[PRAAx] constantValues G m x d) :
     Γ ⊢[PRAAx] GaussianScalarDeterminant.scalarDet
