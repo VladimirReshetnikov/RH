@@ -5035,16 +5035,33 @@ determinant argument.
   reference and separation conditions. The
   [product theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaces.lean)
   combines the local estimates and the group-size comparison.
-  We still need the actual split matrices, enumerations and relative
-  frames, the global count comparison, the singular matrix estimates
-  and the character averaging identity.
+  The [singular count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCount.lean)
+  gives `(p−1)D ≤ s p^(s n²)` for `D` distinct tuples, each with a
+  normalized kernel vector at a designated place. The
+  [filtered comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularFilter.lean)
+  computes both list sizes and proves that at least half the words
+  remain when `2s ≤ p−1` and each rejected tuple has such a witness.
+  We still need a test whose survivors form the intended group,
+  the actual split matrices and relative frames, the admissible
+  lists and global count comparison, and the averaging identity.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
   The [shell program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborShellProgram.lean)
   computes a list of the marked vectors with coverage and uniqueness.
-  The actual global charts, classification of the lattices and a
-  sufficient lower bound on the number of marks remain open.
+  [Choosing one representative per class](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborQuotient.lean)
+  and [computing the weights across ranks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborProgramSeries.lean)
+  work with finite candidate lists. We need lists covering all the
+  intended lattices, compatible charts and a lower bound on the
+  weighted number of marked vectors.
+* **Polynomial data.** [The trace solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceRecovery.lean)
+  uses one full-rank matrix of power traces for the monic relation
+  and the source polynomials. [The sampling bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceClock.lean)
+  gives a common precision for recovering integer traces. The
+  [theta tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTracePacket.lean)
+  use the same ordering of generator images. We must construct
+  that generator, label the conjugates consistently, and prove
+  the trace, full-rank and approximation hypotheses.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
