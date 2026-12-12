@@ -4766,6 +4766,11 @@ iPRA derivations.
 
 ### The finite matrix comparison
 
+[A finite character calculation](GRH-FINITE-CHARACTER.md) gives a proposed
+route to the factor of two at one prime. It uses the first vector and
+the last dual covector to bound the number of admissible bases.
+The count and its connection to the source still need formalization.
+
 [**`OrdinaryInvolutionBounded.rh_of_valuations`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionValuationEndpoint.lean)
 takes one [finite comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalValuationComparison.lean)
 at each of `N` and `2N`. **Both witnesses remain open.** At each cutoff
