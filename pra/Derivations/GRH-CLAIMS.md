@@ -4652,6 +4652,50 @@ iPRA derivations.
 
 ### The finite matrix comparison
 
+[**`OrdinaryInvolutionBounded.rh_of_residues`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionResidueEndpoint.lean)
+uses two guarded [residue comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalResidueComparison.lean).
+**Both witnesses remain open.** At each cutoff provide a positive logarithm
+scale, the following finite data and an iPRA derivation of the checks under
+the cofinal guard.
+
+* **The character bound.** Write `G` for the size of the product of the
+  two residue groups and `Y` for the normalized character on this product.
+  For a conjugating element `g`, put
+  `C(g) = ∑ᵢ conj(Y(i)) Y(g i g⁻¹)`.
+  [The averaging identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassCorrelation.lean)
+  identifies the squared norm of the mean character with `∑g C(g) / G`.
+  At a common positive denominator `D`, supply natural charges `c(g)`
+  with `∑g c(g) ≤ 2 D G`. For each row either show that `c(g) − D C(g)`
+  is real and nonnegative, or [cancel the row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassCancellation.lean)
+  by giving a nonempty list of permutations whose shifted summands add
+  to zero at every index.
+  [The two level tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassProgram.lean)
+  follow from this estimate, the action and projection conditions, and
+  the trace formulas where one component is the identity. The concrete
+  group programs, trace formulas and row estimates remain open. The
+  [action comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalResidueAction.lean)
+  also needs the two residual bounds, full Gram estimate and reference moment.
+* **The determinant at the complex embeddings.** For the rank chosen from
+  the actual column count, give the polynomial pair, prove the inverse
+  tests and bound the remainders at both the selected and auxiliary
+  embeddings. [The joint test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCrossIndexed.lean)
+  uses the same determinant and the same signed target for these bounds
+  and the local checks below.
+* **The prime bounds.** At each prime one may use the column checks below
+  or [split the determinant into two factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedSource.lean).
+  The two signed allowances must add up to the prescribed one. Each factor
+  can have its own index loss. The [monic recurrence test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedAnnihilator.lean)
+  takes a degree-`m` monic relation for the charged factor with coefficients
+  integral at the prime. [The clearing exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedDenominator.lean)
+  is computed from the denominators of its first `m` power vectors.
+  [The two programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedChecks.lean)
+  compute the losses separately, including at primes beyond the original
+  cutoff where the two signed allowances must sum to zero.
+  The determinant construction and its local certificates remain open.
+
+**Column criterion.**
+
+
 [**`OrdinaryInvolutionBounded.rh_of_columns`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionColumnEndpoint.lean)
 combines the two level estimates with local checks on the selected columns.
 At each of `N` and `2N` supply a `ColumnWitness` with the primitive recursive
