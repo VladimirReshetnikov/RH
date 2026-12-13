@@ -11462,15 +11462,48 @@ place and its partner. The following steps work at any lift precision.
   sides by the common jet denominator times `d!`, the comparison
   needs precision equal to the valuation of that clearing factor.
 
+#### Coefficients of the paired product after substitution
+
+Fix a place `s`, its partner `t` along an edge of exponent `e`, and
+one row. Write `L(s,a)` and `L(t,a)` for the two linear forms read
+from the actual transpose at common source column `a`. For
+`k = p^e < d`, the product of degree `k+1` fits the radix `d+1`.
+[The coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffNetwork.lean)
+at index `j` and lift coordinate `l` is computed from the sparse
+products in `∑_{a<m} L(s,a)^k L(t,a)` modulo `p^(H+1)`.
+
+* [LiftSubst.power_coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffFormula.lean)
+  proves the exact multinomial formula for a single linear power
+  of any degree at most `d`. The quantifier-free induction tests all
+  packed labels simultaneously. Group the words by their last letter,
+  remove one occurrence, and [sum the predecessor counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerFactorTotal.lean)
+  in natural arithmetic. This avoids dividing by the degree in the lift.
+* For a partner slot `v` with positive multiplicity in the label of
+  `j`, [substituted_block_at](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffEdge.lean)
+  identifies its contribution at full lift precision with the weighted
+  contraction at `j − (d+1)^v`. The charge of this smaller label plus
+  the price of `v` is the original charge. Absent digits contribute
+  zero. [Interchanging the sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerProductTotals.lean)
+  recovers the coefficient before reduction.
+* [LiftSubst.edge_coefficient_grade](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffAll.lean)
+  proves the graded divisibility equations in iPRA at **every** output
+  index under the network hypotheses and `k < d`. Out-of-range
+  labels and labels of other degrees give zero. In a generated model,
+  [LiftSubst.from_coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffSummands.lean)
+  supplies the `fromSum` premise for any factor congruent modulo `p`
+  to a scalar multiple of this coefficient when the assigned grade
+  covers the full label charge.
+
 **Remaining application to RH.** Construct the powered expansions of
 the actual scaled transposed pairings and prove the cleared comparisons
 in [LiftDual.poweredRows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPowered.lean).
-Identifying the full series from the coupling coefficients
-still needs the support and exponent bounds and the Gaussian block
-identities. Choose the actual selectors and permutations, bound their
-counts and fees, and exhibit nonvanishing for the same determinant
-used in the global size estimate. The two cofinal bounds for the
-ordinary queries remain open.
+The paired product covers one edge and row. The full series still
+needs the Gaussian block identities, support and exponent bounds,
+and control of the denominators when combining the factors. Choose
+the actual selectors and permutations, bound their counts and fees,
+and exhibit nonvanishing for the same determinant used in the global
+size estimate. The two cofinal bounds for the ordinary queries remain
+open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
