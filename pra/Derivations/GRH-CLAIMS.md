@@ -10183,7 +10183,34 @@ slot filling coefficients. [`matrix_row`](Lean/IPRADerivations/AnalyticNumberThe
 row of the required degree against the given functional.
 [`comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableComparison.lean) supplies this single matrix in the
 generated model if the two polynomial tests hold for the chosen
-directions. Neither test assumes an iPRA derivation of RH.
+directions.
+
+**Recovering the coefficients.** [`exact_coefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageExact.lean) interpolates
+a weighted sum of filling polynomials over the Gaussian rationals.
+A common grid covers the output horizon, all the input buffers
+and the exponent being read. Interchanging two finite sums recovers
+the weighted coefficients, with zero beyond each individual buffer.
+[`image_coefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageSlot.lean) applies this to the substituted slot
+polynomial. Each term is the left filling coefficient times the
+direction factor and the right minor.
+
+For a network, [`records_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceConstruction.lean) constructs the
+selectors from the site indices and assembles the right table from
+the local matrices. The site setup still requires valid slot ranges
+and the prefix diagram identity. [`local_accuracy`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageLocal.lean) combines
+interpolation, real projection and integrality of the filling
+matrix. One congruence on the weight of each accepted word suffices
+for every coefficient. The two masks vanish on rejected words.
+
+**Divided powers.** [`direction_row_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearJetSum.lean) factors the
+slot multi-index factorial out of the derivative action. The
+remaining functional uses the product of direction powers divided
+by their individual factorials. [`source_series_expansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearJetExpansion.lean)
+exchanges its finite sum with the sum over exponential orders.
+[`network_image_pullback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearJetImage.lean) reduces the calculation to
+a transpose identity, a polynomial identity at each selected order
+and a powered series. [`dual_from_symmetry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearJetDual.lean) gives the
+transpose test from support and equality of divided coefficients.
 
 #### The outer exponential
 
@@ -10211,11 +10238,31 @@ multipliers and charges from the direction indices. This sufficient
 condition still needs witnesses for the actual gamma coefficients,
 especially the mixed terms.
 
-The RH application still needs the permutations, fillings and
-families from `New/Derivatives/Divisibility/Count.lean`. For the
-actual lifted data, identify the image coefficients with the scaled
-retained sum to the required precision and the supported row
-actions with the slot factorial times the powered series. The two
+[`power_euler`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedPower.lean) proves the Euler identity for the
+ascending coefficient arrays. For a polynomial integral at `p`,
+[`mixed_power_clears`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedDivisibility.lean) shows that the numerator
+of the coefficient of degree `k` in its `p^e`-th power is divisible
+by `p` whenever `p^e` does not divide `k` in the stated degree range.
+[`sparse_direction_series`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedReplay.lean) uses this extra prime
+under a support condition on the remaining degrees. Mixed terms
+can still occur at multiples of `p^e`.
+
+**Current derivative criterion.** [`derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageEstimate.lean)
+applies the estimate to the assembled family. At each coordinate
+detected by the lifted Schur test it asks for one choice of right
+evaluation parameters satisfying two conditions.
+
+* At every accepted word, the scaled lifted coordinate agrees
+  with the real part of the direction factor times the right
+  product modulo `p^(P+1)`.
+* On every supported slot exponent of the right total degree,
+  the divided pullback is a powered coefficient.
+
+The RH application still needs the permutations, families and
+local diagrams from `New/Derivatives/Divisibility/Count.lean`.
+The scalar congruence and the realization of the pullbacks for
+those data remain open. In particular, projection to one coordinate
+of a product in the lifted algebra requires justification. The two
 cofinal bounds for the ordinary queries also remain open.
 
 **The determinant estimate is open.** In particular, replication
