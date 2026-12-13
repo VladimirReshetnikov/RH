@@ -12,31 +12,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
 open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open MinorSource (table subst_table fixed subst_fixed context weights family width sites targets addressed)
-open MinorAxis (setup)
-open MonomialValue (matrixCell subst_matrixCell)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open ImageReadout (inputs scales)
-open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
-  pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (exponents_at factorial_terms_at)
-open GaussianRationalSyntheticBounds (natCode)
-open MinorSource (records records_addressed)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalPrimeValuation (nonzero)
 open Primes (prime)
-open GaussianRationalHorner (qzero)
-open ImageReadout (record_layout)
+open MinorSource (family width records)
+open MinorAxis (setup)
+open ImageReadout (inputs)
+open MinorSubst (volume)
+open RationalPrimeValuation (nonzero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open MinorSource (sites targets)
+open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
+open TerminalFillingKronecker (totalDegree)
+open GaussianRationalHorner (qzero)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -54,7 +45,7 @@ def networkRows (T G C m b D I P J u : PTm 1) (F : PTm 2) (Ω : Set (Fm PTm 1)) 
     networkReadout a T D I P u (jets T a.records G C m a.Q b d i (nodes a) F J) Ω
 
 theorem network_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory M x)
-    (D I K : PTm 1) (hD : le one D ∈ theory M x)
+    (D I K : PTm 1)
     (hI : le I D ∈ theory M x) (hs : TerminalJetExponential.scales a.p D I K ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
@@ -79,7 +70,7 @@ theorem network_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theo
   have nz := mass_nonzero a g E B G C m b localData
   refine grid_derivative_estimate a g hp D I K hI hs perm lim b hb ok i hi fits E B G C m w F shape nz hq ?_
   intro l _ _ _ e he live deg
-  exact weighted_jet a g T D I P b l u _ hp hD nz (read e he live deg)
+  exact weighted_jet a g T D I P b l u _ hp hs.1 nz (read e he live deg)
 
 #print axioms network_derivative_estimate
 

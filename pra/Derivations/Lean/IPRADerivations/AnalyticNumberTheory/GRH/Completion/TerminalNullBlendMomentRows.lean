@@ -11,31 +11,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
 open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open MinorSource (table subst_table fixed subst_fixed context weights family width sites targets addressed)
-open MinorAxis (setup)
-open MonomialValue (matrixCell subst_matrixCell)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open ImageReadout (inputs scales)
-open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
-  pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (exponents_at factorial_terms_at)
-open GaussianRationalSyntheticBounds (natCode)
-open MinorSource (records records_addressed)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalPrimeValuation (nonzero)
 open Primes (prime)
+open MinorSource (width sites targets)
+open TerminalFillingTraceLabelCounts (traceHeightSum)
 open GaussianRationalHorner (qzero)
-open ImageReadout (record_layout)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {Γ : List (Fm PTm 1)}
 

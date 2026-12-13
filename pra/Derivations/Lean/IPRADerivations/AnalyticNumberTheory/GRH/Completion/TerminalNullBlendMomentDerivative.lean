@@ -10,38 +10,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
 open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open MinorSource (table subst_table fixed subst_fixed context weights family width sites targets addressed)
-open MinorAxis (setup)
-open MonomialValue (matrixCell subst_matrixCell)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open ImageReadout (inputs scales)
-open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
-  pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (exponents_at factorial_terms_at)
-open GaussianRationalSyntheticBounds (natCode)
-open MinorSource (records records_addressed)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalPrimeValuation (nonzero)
 open Primes (prime)
-open GaussianRationalHorner (qzero)
-open ImageReadout (record_layout)
+open MinorSource (family width records)
+open MinorAxis (setup)
+open ImageReadout (inputs)
+open MinorSubst (volume)
+open RationalPrimeValuation (nonzero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open MinorSource (records_addressed)
+open ImageReadout (record_layout)
 
 variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 theorem order_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory M x)
-    (D I K : PTm 1) (hD : le one D ∈ theory M x)
+    (D I K : PTm 1)
     (hI : le I D ∈ theory M x) (hs : TerminalJetExponential.scales a.p D I K ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
@@ -66,7 +55,7 @@ theorem order_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory
   intro F T A r d U R J u H P localData hq read
   have ctx := prepend shape (by simp [Uses] : Uses (theory M x) [])
   have addr := close (maximal M x) ctx (records_addressed a.records E B G C m a.Q b)
-  exact network_derivative_estimate a g hp D I K hD hI hs perm lim b hb ok i hi fits
+  exact network_derivative_estimate a g hp D I K hI hs perm lim b hb ok i hi fits
     E B G C m w F shape localData hq
     (sampled_rows a g T G C m b D I W Y Z t L J P u hp perm
       (record_layout a T G C m b shape addr) read)
