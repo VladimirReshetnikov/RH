@@ -56,11 +56,14 @@ private theorem raw_at (j R S d : PTm n) :
       (by ipra_pair_simp using [x,rawData])] using [subst_sample]
 
 def nameF : PR 2 := GaussianFastValueCut.nameF rawF
-def nameData (N d H J : PTm n) :=
-  let S := radialGap H J
-  GaussianFastValueCut.nameData (budget d S) (rawData (denominatorBase N) S d)
-def snapshot (d H J j : PTm n) := exponent (budget d (radialGap H J)) j
+def radialData (R S d : PTm n) := GaussianFastValueCut.nameData (budget d S) (rawData R S d)
+def radialClock (d S j : PTm n) := exponent (budget d S) j
 
+def nameData (N d H J : PTm n) := radialData (denominatorBase N) (radialGap H J) d
+def snapshot (d H J j : PTm n) := radialClock d (radialGap H J) j
+
+ipra_subst radialData
+ipra_subst radialClock
 ipra_subst nameData
 ipra_subst snapshot
 
@@ -97,20 +100,24 @@ private theorem raw_regular (R S d : PTm n)
   exact distance_congr (raw_at j (sh R) (sh S) (sh d)).eqSymm (raw_at k (sh R) (sh S) (sh d)).eqSymm
     (.eqRefl _) (.eqRefl _) pair
 
+/-- A nonnegative radial rational times the native CM coefficient
+gives a convergent Gaussian name with an explicit precision schedule. -/
+theorem radial_name (R S d : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hd : Γ ⊢[PRAAx] le (num 5) d) :
+    Γ ⊢[PRAAx] pointCN nameF (radialData R S d) :=
+  GaussianFastValueCut.name_fast rawF _ _ (raw_regular R S d hR hd)
+
 theorem point_name (N d H J : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le (num 5) d) :
     Γ ⊢[PRAAx] pointCN nameF (nameData N d H J) :=
-  GaussianFastValueCut.name_fast rawF _ _ (raw_regular _ _ _ (base_positive N hN) hd)
+  radial_name _ _ _ (base_positive N hN) hd
 
 private theorem sample_canonical (v R S d : PTm n) : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (sample v R S d) :=
   GaussianRadiusExponentialName.sample_canonical constantF _ v (decayPoint _ _)
 
-theorem name_at (N d H J j : PTm n) :
-    Γ ⊢[PRAAx] ap2 nameF j (nameData N d H J) ≐
-      transition (snapshot d H J j) N (numerator d (snapshot d H J j)) (denominator (snapshot d H J j)) H J := by
-  let R := denominatorBase N
-  let S := radialGap H J
-  let v := snapshot d H J j
+theorem radial_at (R S d j : PTm n) :
+    Γ ⊢[PRAAx] ap2 nameF j (radialData R S d) ≐ sample (radialClock d S j) R S d := by
+  let v := radialClock d S j
   let T := sample v R S d
   have eq : Γ ⊢[PRAAx] GaussianFastValueCut.recode T ≐ T :=
     canonical_unique _ _ _ _ (GaussianFastValueCut.recode_canonical T) (sample_canonical _ _ _ _)
@@ -118,19 +125,32 @@ theorem name_at (N d H J j : PTm n) :
   exact (GaussianFastValueCut.name_at rawF (budget d S) (rawData R S d) j).eqTrans
     ((recode_congr (raw_at v R S d)).eqTrans eq)
 
+theorem name_at (N d H J j : PTm n) :
+    Γ ⊢[PRAAx] ap2 nameF j (nameData N d H J) ≐
+      transition (snapshot d H J j) N (numerator d (snapshot d H J j)) (denominator (snapshot d H J j)) H J :=
+  radial_at (denominatorBase N) (radialGap H J) d j
+
+theorem against_radial_name (q r R S d j k : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hd : Γ ⊢[PRAAx] le (num 5) d)
+    (hr : Γ ⊢[PRAAx] le j r) (hq : Γ ⊢[PRAAx] le j q) (hk : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] distanceBounded
+      (observation (numerator d r*S) (denominator r*R) q)
+      (ap2 nameF k (radialData R S d)) (budget d S) (unit j) := by
+  let v := radialClock d S k
+  have hv : Γ ⊢[PRAAx] le j v := le_trans hk (le_add_right _ _)
+  have rate := decay_close q v R S S d r v j hR hd (le_refl S) hr hv hq hv
+  exact distance_congr (.eqRefl _) (radial_at R S d k).eqSymm (.eqRefl _) (.eqRefl _) rate
+
 theorem against_name (q r N d H J j k : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le (num 5) d)
     (hr : Γ ⊢[PRAAx] le j r) (hq : Γ ⊢[PRAAx] le j q) (hk : Γ ⊢[PRAAx] le j k) :
     Γ ⊢[PRAAx] distanceBounded
       (transition q N (numerator d r) (denominator r) H J)
-      (ap2 nameF k (nameData N d H J)) (budget d (radialGap H J)) (unit j) := by
-  let v := snapshot d H J k
-  let S := radialGap H J
-  have hv : Γ ⊢[PRAAx] le j v := le_trans hk (le_add_right _ _)
-  have rate := decay_close q v (denominatorBase N) S S d r v j
-    (base_positive N hN) hd (le_refl S) hr hv hq hv
-  exact distance_congr (.eqRefl _) (name_at N d H J k).eqSymm (.eqRefl _) (.eqRefl _) rate
+      (ap2 nameF k (nameData N d H J)) (budget d (radialGap H J)) (unit j) :=
+  against_radial_name q r (denominatorBase N) (radialGap H J) d j k (base_positive N hN) hd hr hq hk
 
+#print axioms radial_name
+#print axioms against_radial_name
 #print axioms point_name
 #print axioms name_at
 #print axioms against_name

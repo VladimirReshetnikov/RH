@@ -25,32 +25,34 @@ open TerminalVacuumJacobiCoefficient (numerator denominator coefficient_range)
 open TerminalVacuumJacobiGaugeSamples (denominator_positive)
 open TerminalVacuumJacobiGaugeTransition (radialGap)
 open TerminalVacuumJacobiOriginFloor (decay_floor)
-open TerminalVacuumJacobiTransitionName (denominatorBase snapshot)
+open TerminalVacuumJacobiTransitionName (denominatorBase radialData radialClock radial_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
-def ceiling (d H J : PTm n) := (two*d)*radialGap H J
-def divisor (d H J : PTm n) := num 8*pw (num 3) (ceiling d H J)
-def height (d H J : PTm n) := binaryLength (divisor d H J)
+def radialCeiling (d S : PTm n) := (two*d)*S
+def radialDivisor (d S : PTm n) := num 8*pw (num 3) (radialCeiling d S)
+def radialHeight (d S : PTm n) := binaryLength (radialDivisor d S)
 
-theorem transition_apart (N d H J : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le (num 5) d) :
-    Γ ⊢[PRAAx] apart tF (height d H J) (tData N d H J) := by
-  let k := height d H J
-  let v := snapshot d H J (anchor k)
-  let S := radialGap H J
+def ceiling (d H J : PTm n) := radialCeiling d (radialGap H J)
+def divisor (d H J : PTm n) := radialDivisor d (radialGap H J)
+def height (d H J : PTm n) := radialHeight d (radialGap H J)
+
+/-- A native radial exponential is apart from zero at a computed
+observation, uniformly for the independent CM and exponential clocks. -/
+theorem radial_apart (R S d : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hd : Γ ⊢[PRAAx] le (num 5) d) :
+    Γ ⊢[PRAAx] apart tF (radialHeight d S) (radialData R S d) := by
+  let k := radialHeight d S
+  let v := radialClock d S (anchor k)
   let e := denominator v
   let c := numerator d v
-  let R := denominatorBase N
   let D := e*R
-  let T := ceiling d H J
-  let B := divisor d H J
-  let u := ap2 tF (anchor k) (tData N d H J)
+  let T := radialCeiling d S
+  let B := radialDivisor d S
+  let u := ap2 tF (anchor k) (radialData R S d)
   have coeff := coefficient_range d v hd
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_mul (two*N) (two*N)
-    (Common.one_le_mul two N Common.one_le_two hN) (Common.one_le_mul two N Common.one_le_two hN)
-  have hD := denominator_positive N e hN coeff.andE₁
+  have hD := Common.one_le_mul e R coeff.andE₁ hR
   have time : Γ ⊢[PRAAx] le (c*S) (T*D) := by
     change Γ ⊢[PRAAx] le (c*S) ((two*d*S)*(e*R))
     have scale : Γ ⊢[PRAAx] le c ((two*d)*e) := coeff.andE₂.andE₂
@@ -60,11 +62,17 @@ theorem transition_apart (N d H J : PTm n)
   have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (by ipra_le!)
     (GaussianFactorBudget.power_positive _ _ (by ipra_le!))
   have floor := decay_floor v (c*S) D T hD time (le_trans cap (unit_monotone late))
-  have exactRead := TerminalVacuumJacobiTransitionName.name_at (Γ := Γ) N d H J (anchor k)
+  have exactRead := radial_at (Γ := Γ) R S d (anchor k)
   have native : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower u (num 7) B :=
     lower_congr exactRead.eqSymm (.eqRefl _) (.eqRefl _) floor
   exact name_lower u (num 7) (unit k) (by ipra_le!) (le_trans hB cap)
     (weaken_denominator u (num 7) B (unit k) hB cap native)
+
+theorem transition_apart (N d H J : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le (num 5) d) :
+    Γ ⊢[PRAAx] apart tF (height d H J) (tData N d H J) := by
+  have h := Common.one_le_mul two N Common.one_le_two hN
+  exact radial_apart (denominatorBase N) (radialGap H J) d (Common.one_le_mul _ _ h h) hd
 
 def inverseF : PR 2 := GaussianNameReciprocal.nameF tF
 def inverseData (N d H J : PTm n) :=
@@ -102,6 +110,7 @@ theorem invert_overlap (N d H J : PTm n) (a b : ZT n)
   exact cross_trans _ _ _ _ _ _ (cross_trans _ _ _ _ _ _ (cross_trans _ _ _ _ _ _ enter assoc) cancel)
     (multiply_one_left cF z zt)
 
+#print axioms radial_apart
 #print axioms transition_apart
 #print axioms invert_overlap
 
