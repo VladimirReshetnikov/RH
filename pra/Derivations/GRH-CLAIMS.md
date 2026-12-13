@@ -9491,13 +9491,72 @@ chosen separately for each internal series index in a generated
 model. The proof uses this freedom because the target is existence
 of an iPRA derivation.
 
-The ordinary RH application still needs the actual partner
-permutations, the Schur derivative row and the identification of
-its determinant expansion with this jet. In particular, the
-substituted normal form has to supply the expansion lists and
-the congruence in the same replay. These local requirements from
-`New/Derivatives/Divisibility/Count.lean` precede the two cofinal
-bounds for the ordinary queries.
+#### Computing the derivative row and comparing the two actions
+
+[`FamilyNetwork.extra_detect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullExtraDetect.lean) uses the same computation modulo
+`p^(H+2)` for the Schur sum and the expansion. First detect an entry
+after multiplying all weights by `p`. The scaling law
+[`schur_scale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullScaleSchur.lean) pulls that factor out of the sum.
+Cancelling it gives a surviving coordinate modulo `p^(H+1)`.
+This avoids any compatibility requirement on separate choices of
+directions at different precisions.
+
+At a chosen coordinate one can use signed integer representatives
+of the complete determinant products. Multiplication takes place
+before coordinate extraction. The representatives have to agree
+with those products on valid words. [`rational_schur_represents`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPairSchur.lean)
+proves that their signed sum against the cleared row represents
+the rational pairing over the original common denominator.
+[`rational_schur_match`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPairMatch.lean) turns a scaled equality of rational values
+into the required congruence without inverting that denominator.
+
+For a family of fillings indexed by words, [`fillingMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceJetMatrix.lean)
+uses the real components of the actual Gaussian polynomial
+coefficients. These are integral by [`filling_coefficient_code`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRealCanonical.lean).
+The source series supplies the other factor, including the
+multi-index factorials. [`full_derivative_gaussian`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceJetFull.lean) identifies
+each entry of the resulting row with the real part of the Gaussian
+jet at that word's own horizon and proves that the imaginary part
+vanishes. The matrix has a common width given by the sum of the
+individual widths. [`jet_tail`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceJetTail.lean) justifies the extra columns.
+
+[`schur_matrix_value`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTransposePolynomial.lean) applies finite summation in the two
+orders. The first matrix evaluates the derivative row. The second
+computes the substituted series and may include projection to a
+single extension coordinate. It suffices to compare the transposed
+actions on each source monomial. [`FamilyNetwork.action_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTransposeEstimate.lean)
+works for arbitrary matrices satisfying the two identities.
+[`FamilyNetwork.filling_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceJetEstimate.lean) discharges the row
+identity for the computed table of filling jets.
+
+#### Finite support in the substituted exponential
+
+With zero constant terms and the specified partner permutations,
+a coupling at exponent `e` starts in degree at least `p^e+1`.
+[`chosen_support`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCutoffSelected.lean) bounds the number of factors and their
+total multiplicity by half the available degree. For the coefficient
+of degree `k`, [`chosen_series_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCutoffNormal.lean) truncates the exponential
+after order `⌊k/2⌋`. It also removes an appended tail of terms for
+which the sum of the edge and power indices reaches the digit
+bound of the working degree.
+
+In a term with `m` powered couplings, [`power_sum_eq`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerBlockSum.lean)
+retains the denominator `p^m m!` and selects the last occurrence
+from each power. The other occurrences contribute to the weight.
+[`powered_replay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerBlockCoefficient.lean) therefore needs a coordinate
+realization only for each selected factor. In a generated model,
+[`gaussian_of_actions`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTransposeGaussian.lean) allows an independent expansion for
+each supported coefficient. The argument for proof existence needs
+no uniform program choosing those expansions.
+
+The ordinary RH application still needs the actual permutations,
+families and series from `New/Derivatives/Divisibility/Count.lean`.
+One must identify the Schur row, including the effect of the basis
+change, and prove the projected polynomial identity and the powered
+expansion for the same substitution. The cutoff lemmas establish
+stability of finite sums. Identification of those sums with the
+substituted normal form is open. The two cofinal bounds for the
+ordinary queries are also outstanding.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
