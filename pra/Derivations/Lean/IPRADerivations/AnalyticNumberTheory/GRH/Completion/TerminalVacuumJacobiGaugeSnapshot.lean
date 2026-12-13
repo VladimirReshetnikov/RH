@@ -23,7 +23,7 @@ open GaussianExponentialReference (unit_monotone)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (product_distance)
 open GaussianNameEquivalence (point_at)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_triangle_same distance_two_errors)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_two_errors)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product_one_right)
 open TerminalVacuumJacobiCoefficient (numerator denominator coefficient_range)
@@ -78,6 +78,21 @@ private theorem decay_snapshot (q R S T d r s x t : PTm n)
     (unit_positive q)
   exact distance_radius_mono _ _ _ _ _ _ hD (unit_positive t) pay
     (decay_at_snapshots q S R d r s x hR hd)
+
+/-- The CM exponential at a fixed nonnegative radial argument permits
+independent coefficient snapshots and independent observation clocks. -/
+theorem decay_close (q q' R S T d r s t : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hd : Γ ⊢[PRAAx] le (num 5) d)
+    (hS : Γ ⊢[PRAAx] le S T) (hr : Γ ⊢[PRAAx] le t r) (hs : Γ ⊢[PRAAx] le t s)
+    (hq : Γ ⊢[PRAAx] le t q) (hq' : Γ ⊢[PRAAx] le t q') :
+    Γ ⊢[PRAAx] distanceBounded
+      (observation (numerator d r*S) (denominator r*R) q)
+      (observation (numerator d s*S) (denominator s*R) q')
+      (num 16*(d+num 4)*T+num 16) (unit t) := by
+  have snap := decay_snapshot q R S T d r s zero t hR hd hS hr hs hq
+  have later := decay_later q q' t (numerator d s*S) (denominator s*R) hq hq'
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive t) snap later)
 
 private theorem phase_later (p p' O r t : PTm n)
     (hO : Γ ⊢[PRAAx] le one O) (hR : Γ ⊢[PRAAx] le r O)
@@ -165,6 +180,7 @@ theorem sample_bound (p q N c e H : PTm n) (a b i : ZT n)
     (observation_bound q _ _ (denominator_positive N e hN he))
     (root_sample_bounded p O v hO (le_of_lt (remainder_range (holomorphicIndex N a b i) O hO)))
 
+#print axioms decay_close
 #print axioms sample_close
 #print axioms gauge_close
 #print axioms sample_bound
