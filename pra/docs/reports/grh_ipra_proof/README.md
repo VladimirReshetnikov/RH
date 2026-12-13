@@ -18,13 +18,13 @@ This unified document describes both the existing Lean formalization under [`pra
 
 For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.md`](../../../Derivations/GRH-CLAIMS.md).
 
-## Addendum of 12 December 2026
+## Addendum of 12 and 13 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `b8c0332cd` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `ebbdfae16` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - what has to be proved, namely that a derivation exists, and the means this allows, each with the library theorem that provides it: choices in the metatheory, classical logic through the negative translation, reasoning in each maximal consistent extension (`TerminalMaximalContext.of_maximal`), truth in all countable models (`ModelCompleteness.pra_of_models`), truth at numerals, and a threshold that is not computed (`OrdinaryDerivability.rh_of_eventual`, `derivable_iff`); and what it does not allow (truth of a universal sentence does not give its derivability);
-- the ordinary RH milestone and its checked endpoints, `rh_of_scalar11` and `rh_of_local` (along with the post-pin non-uniform maximal-consistent-context criterion `OrdinaryInvolutionBounded.rh_of_local_scalars`), whose witnesses remain open;
+- the ordinary RH milestone and its checked endpoints, `rh_of_scalar11` and `rh_of_local` (along with the post-pin non-uniform maximal-consistent-context criterion `OrdinaryInvolutionBounded.rh_of_local_scalars`), whose witnesses remain open, and the criterion of 13 December, `OrdinaryInvolutionBounded.rh_of_determinant_witnesses`, which asks in each generated model for one of two determinant claims and for no orbit sample;
 - the fields used by the lattice route, `K = Q(sqrt(-d))` and `E = K(zeta)`, with the reference citations, and the integer trace form of one summand as a Kronecker product (paper-level), with the checked instance for `d = 9239`, the modules that now build on it, the prime powers and totient of the ordinary conductor, and the discriminant condition of the row tests, with the argument and the modules that now prove it for the conductor lattice, and the modules that compute the local data at a split prime;
 - the producers of the scalar witness: the signed height producer `TerminalSignedProducer.scalar_short`, whose inputs have producers, and the product-formula interface, reduced to the greedy data and four hypotheses on the long completion; with a correction of earlier versions;
 - a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version (`scripts/frontier.py` lists, for one theorem, the statements that conclude each hypothesis, with `--fields` does the same for the membership conditions of a structure, and with `--open` lists everything a criterion asks for, following nested structures);

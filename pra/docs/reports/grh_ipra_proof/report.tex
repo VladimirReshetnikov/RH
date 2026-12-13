@@ -33,8 +33,8 @@
 \newcommand{\cmod}[1]{\href{\CompletionURL/#1.lean}{\code{#1}}}
 \newcommand{\cdecl}[2]{\href{\CompletionURL/#1.lean}{\code{#1.#2}}}
 % Second pin, used only by the addendum (sections/addendum.tex).
-\newcommand{\AmendPin}{b8c0332cd8f83c7195d263601842f843acbd61cd}
-\newcommand{\AmendShortPin}{b8c0332cd}
+\newcommand{\AmendPin}{ebbdfae163f4392b8f1072648b32f6198455ff93}
+\newcommand{\AmendShortPin}{ebbdfae16}
 \newcommand{\AmendURL}{https://github.com/VladimirReshetnikov/RH/blob/\AmendPin}
 \newcommand{\amod}[2]{\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/#1.lean}{\code{#2}}}
 \newcommand{\adecl}[2]{\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/#1.lean}{\code{#1.#2}}}
@@ -146,7 +146,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}Dirichlet GRH in iPRA}
 \fancyhead[R]{\small\sffamily\color{muted}Architecture, derivations, and roadmap}
-\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (8 December 2026); addendum pin: \AmendShortPin{} (12 December 2026)}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (8 December 2026); addendum pin: \AmendShortPin{} (13 December 2026)}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -173,7 +173,7 @@
 \vspace{0.15in}
 \textbf{Addendum revision} (Section~\ref{sec:addendum} only)\par
 {\small\ttfamily\AmendPin}\par
-12 December 2026\par
+13 December 2026\par
 \vfill
 \begin{minipage}{0.95\textwidth}
 \textbf{Scope.} This document gives a unified technical account of the formalization of Dirichlet's Generalized Riemann Hypothesis in intuitionistic primitive recursive arithmetic (\IPRA{}) under \code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}. For each subsystem it documents both what is already proved in Lean and what remains open, keeping uniform object derivations, conditional proof constructors, fixed-input generators, and standard-model theorems explicitly distinguished.

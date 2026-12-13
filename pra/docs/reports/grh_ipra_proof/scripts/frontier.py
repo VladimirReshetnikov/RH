@@ -87,7 +87,7 @@ def judgements(st: str):
     return hyps, concl
 
 
-MEMBER = re.compile(r"∈\s*[A-ZΩ]\w*")
+MEMBER = re.compile(r"∈\s*(?:theory\s+\w+\s+\w+|[A-ZΩ]\w*)")
 
 
 def members(text: str):
@@ -314,7 +314,11 @@ def main() -> int:
             bound = re.findall(r"∃\s+(\w+)\s*:\s*([A-Z][\w']*)([^,]*),", body)
             flat = re.sub(r"∃[^,]*,", " ∧ ", body)
             for part in [x.strip() for x in flat.split("∧") if x.strip()]:
-                condition("", part, space, opens, "  ", True)
+                if ":=" in part or "∀" in part:
+                    part = re.split(r":=[^∈]*?(?=\b(?:le|lt)\b|\()", part)[-1] if "∈" in part else ""
+                    part = part.rsplit("→", 1)[-1].strip()
+                if part:
+                    condition("", part, space, opens, "  ", True)
             for variable, name, rest in bound:
                 q = home(name, path)
                 if q is None:
