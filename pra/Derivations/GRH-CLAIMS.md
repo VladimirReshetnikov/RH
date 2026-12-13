@@ -7495,8 +7495,14 @@ The four tasks below describe what is needed for a determinant proof.
    now works for every rational source polynomial of degree below
    the generator degree. Specify the common coefficient list and
    the two tables of indices so that the [fixed determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFixed.lean)
-   represents the intended translates. Construct the rational filling
-   matrix and bound its rows and both projected sides at
+   represents the intended translates. For a source table, choose a
+   bounded height profile and exhibit a filling in its cell.
+   [Counting earlier rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramOccupied.lean)
+   proves that each column fits its colour fibre. This gives
+   a [full rank rational filling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCell.lean)
+   with a computed coefficient bound, using the
+   [marking search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramMarking.lean).
+   Identify the intended cell and bound both projected sides at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The general route also needs two multiplier estimates. On
    the paired route [unit packets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLift.lean)
@@ -7627,8 +7633,14 @@ The four tasks below describe what is needed for a determinant proof.
    by `K`, a coordinate error of `E/R` costs at most `N K E/R`.
    A [successful bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramSearch.lean)
    with valid marked rows and fillings supplies the filling rank
-   and coefficient bound. Prove the minor, height and discrepancy
-   tests for the actual source tables on the chosen mesh.
+   and coefficient bound. At positive rank the [coordinate minor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFilling.lean)
+   forces the class and coordinate counts to be positive. The
+   [computed marking](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleMarked.lean)
+   then also gives a positive row count. For an occupied cell,
+   [rank and the root cap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleCell.lean)
+   require no additional filling tests. Prove the minor, height,
+   discrepancy and upper estimates for the intended data on one
+   mesh and check the ceiling comparison.
    The [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
    on all three factors remain an alternative without the field test.
    The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
