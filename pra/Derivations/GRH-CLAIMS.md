@@ -7314,6 +7314,13 @@ level primes is [`OrdinaryInvolutionBounded.rh_of_traces`](Lean/IPRADerivations/
 It uses two guarded trace witnesses with the corrected height
 bound. This option uses the cofinal guard and the same selected
 rank in the action and price. Neither witness has been built.
+The [cutoff eleven product formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleJoin.lean)
+also accepts the sampled determinant at the rank computed by
+[greedy selection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJoinGreedy.lean). Its full rank and
+archimedean root bound follow from the frame tests in step 3,
+the upper estimates and [one numerical comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleCeiling.lean)
+with the exponential ceiling. This still requires greedy data,
+prime certificates and a logarithmic budget for the same scalar.
 The four tasks below describe what is needed for a determinant proof.
 
 1. **Build the finite matrices and bound their moments.** Choose a
@@ -7461,7 +7468,14 @@ The four tasks below describe what is needed for a determinant proof.
    denominator bounds, and establish the weighted mass estimate.
    At full split rank, the [integral chart](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeUnimodular.lean)
    supplies the local lift and [preserves the discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeDiscriminant.lean).
-   Match its basis to the marked places and treat smaller split ranks.
+   For every rank from zero through half the dimension, a
+   [partial chart](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitPartialLift.lean)
+   gives a local isometry at every prime power precision. A
+   [common denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitPartialScaled.lean)
+   clears its inverse. This leaves the global integral basis
+   problem at smaller ranks. Match the charts to the marked places.
+   Use the [two trace forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedTraceFamily.lean)
+   to recover a CM Hermitian isometry when both forms are preserved.
    Apply the [tower isometry bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedTowerBoxes.lean) in the required coordinates.
    Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
@@ -7534,10 +7548,14 @@ The four tasks below describe what is needed for a determinant proof.
    The [shifted candidate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaName.lean)
    has the sigma phase and [vanishes at zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaOrigin.lean).
    The damped chart has a [simple zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaChartZero.lean)
-   at the real half-period. Carry its reciprocal derivative through
-   the shift and exponential factor, check compatibility when the
-   rational denominator changes and identify the normalized section
-   with the CM reference. For Fourier uniqueness, use the
+   at the real half-period. The [normalized candidate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaNormalize.lean)
+   multiplied by its weight has [derivative one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaChartModulus.lean)
+   at the shifted origin, uniformly over positive refinements.
+   The candidate itself has a [reciprocal](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaIsolated.lean)
+   in a punctured neighborhood. Show the weight tends to one
+   to recover the unweighted derivative. Check compatibility
+   when the rational denominator changes and identify the
+   normalized section with the CM reference. For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
    and boundary conditions for the weighted period samples on
@@ -7584,9 +7602,28 @@ The four tasks below describe what is needed for a determinant proof.
    `H` and show that each entry of `A X − I` has norm at most
    `1/(1 + 2s)`, where `s` is the determinant sensitivity at
    size `m` and radius two. The [inverse estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleInverse.lean)
-   yields `B = 2 detCap(m,H)`. Constructing this witness or
-   proving a lower bound some other way for the intended matrix
-   is open. The [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
+   yields `B = 2 detCap(m,H)`.
+
+   The [frame construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFrameSizes.lean)
+   computes this inverse witness from one nonzero row minor
+   of the original sampled table at one root label. It uses
+   the [exact inverse of its Gram matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramInverse.lean)
+   for the perturbed product. Choose an [advance bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleAdvance.lean)
+   on the inverse height, then take one mesh fine enough for
+   the frame, the upper estimates and any sparse probes.
+   At that mesh verify the height bound and compare the conjugate
+   table to the original one at the same label. With the field,
+   multiplier, dimension, price and local tests, `sizes_of_minor`
+   gives the corrected height estimates.
+
+   For an injective filling, [check the minor and discrepancy](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRaw.lean)
+   before filling. With `N` coordinates and filling entries bounded
+   by `K`, a coordinate error of `E/R` costs at most `N K E/R`.
+   A [successful bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramSearch.lean)
+   with valid marked rows and fillings supplies the filling rank
+   and coefficient bound. Prove the minor, height and discrepancy
+   tests for the actual source tables on the chosen mesh.
+   The [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
    on all three factors remain an alternative without the field test.
    The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
    [covers the source exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexSupport.lean).
