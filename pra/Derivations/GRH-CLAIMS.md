@@ -7744,8 +7744,10 @@ For [bounded formulas](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/
 handle all terms below the internal bound. A [search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalContextSearch.lean)
 produces a counterexample term if a bounded universal fails.
 For example the [projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalContextProjection.lean) may be
-checked one row and one pair of rows at a time. This does not give
-term witnesses for arbitrary unbounded existentials.
+checked one row and one pair of rows at a time. In general such
+a maximal extension need not supply witnesses for unbounded
+existentials. At a generator [all quantifiers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelInstances.lean)
+can be read over unary term values, even when unbounded.
 One uniform derivation could still cover both cutoffs via
 `rh_of_scalar11`. The estimates compare the near and far
 smoothed prime remainders, with opposite signs collected in
@@ -8097,8 +8099,16 @@ The four tasks below describe what is needed for a determinant proof.
    and constant term tests from step 2, it suffices to give
    [one nonzero value](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean)
    of the reduced Gram determinant at any Gaussian rational point.
+   For the [domain property](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelDomain.lean), take any
+   two rational coefficient lists of the prescribed shape, each
+   with a nonzero coefficient below the field degree. Find one
+   nonzero coefficient of their product reduced by the modulus.
+   With a positive degree, integral coefficients and a nonzero
+   constant, this gives the [field test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelFieldInput.lean).
    For each active multiplier exhibit one nonzero coefficient of
    degree below the field degree in its original polynomial.
+   The same file derives such an index from a nonzero evaluation
+   of its normalized polynomial at any Gaussian rational point.
    The gamma test drops out when the auxiliary exponent is zero.
 
    To use the paired matrices directly, prove a
