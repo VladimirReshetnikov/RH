@@ -11085,17 +11085,52 @@ exponents used to fit in a live exponent vector.
 [GradeBudget.inside_scaled](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetKronecker.lean) derives this
 containment from a scaled exponent equality and a degree bound.
 
+**One matrix for both tests.** [ReplayLinear.record_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearRecord.lean)
+gives a sufficient condition for the cleared derivative estimate
+in a generated model. Choose a row charge table and one vector of
+input factors. The proof constructs the polynomial width, the
+lifted substitution matrix and the two polynomial representatives.
+The following steps explain which assumptions remain.
+
+* The [source reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationRecords.lean) expresses the
+  scaled coordinate through a weighted sum of raw determinants.
+  [SourceEvaluation.interpolate_records](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationInterpolateRaw.lean)
+  reduces its comparison with the unscaled replay product to an
+  interpolation identity for each site and coordinate. Agreement
+  is required for each completed sum. This avoids an integrality
+  assumption on the individual interpolation weights.
+* [SlotEvaluation.filling_value](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationFilling.lean) evaluates
+  the slot polynomial as a product of lifted minors. The
+  [network assignment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearNetwork.lean) uses the same
+  Kronecker powers as the source evaluation. If the total charge
+  is `f ≤ u`, multiply each output vector by the common factor
+  scaled by `p^(u − f)`. The [charged identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearBudget.lean)
+  then has scalar `p^u` on both sides. Carry out multiplication at
+  lift index `P + 1` and [reduce the final sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearDrop.lean)
+  by one digit. [ReplayLinear.paired_tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearPaired.lean)
+  also preserves the derivative row test for this same matrix.
+* For degree `d`, all live rows can be checked at
+  `K = guardDigits + νₚ(d!)` after multiplication by the
+  [row multinomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearGuardCommon.lean).
+  [ReplayLinear.dual_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearDual.lean) gives a second
+  sufficient criterion. For a live row α and degree word β prove
+  `m(α) B(α,β) = m(β) C(β,α)` at the full lift precision, with
+  `m` the multinomial and `B` the substitution before the common
+  multiplier. Prove that the weighted column of `C` vanishes
+  modulo `p^K`. The [weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearGuardValue.lean) represent
+  the original jet coefficients multiplied by `D d!`, where
+  `D` is the common denominator of the factorial-weighted jet.
+
 **Remaining application to RH.** Construct the permutations,
 families, diagrams and nonvanishing witnesses of
-`New/Derivatives/Divisibility/Count.lean`. Build the common matrix
-and its representatives, establish the evaluation identity and
-prove the supported row congruences. The replay computation still
-requires raw nonvanishing for a live witness. For the series,
-prove the support and scaled exponent conditions on the actual
-terms and the equality of the Gaussian block sums. Rounding row
-charges down bounds the determinant cost but does not establish
-divisibility of the couplings. The two cofinal bounds for the
-ordinary queries remain open.
+`New/Derivatives/Divisibility/Count.lean`. Choose compatible
+input factors and charges and prove the local interpolation
+identities. For the dual criterion, prove the multinomial identity
+for the transposed substitution and the required column vanishing.
+The series argument still needs support, the scaled exponent
+conditions and equality of the Gaussian block sums for the actual
+terms. Rounding row charges down only bounds the determinant cost.
+The two cofinal bounds for the ordinary queries remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
