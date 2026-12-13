@@ -2,6 +2,7 @@
 r"""For one theorem, list its hypotheses and the theorems that conclude each of them.
 
 Usage: frontier.py /path/to/RH Module.theorem [MAX_PRODUCERS]
+       frontier.py /path/to/RH Module.theorem --tree [DEPTH]
 
 `Module` is the file name without extension, in GRH/Completion or among the OrdinaryInvolution
 endpoint modules; `theorem` is the name as written after the keyword `theorem` in that file. For each
@@ -13,9 +14,17 @@ hypotheses first. A hypothesis that is an equation, an order relation or a divis
 `relation`. A head defined outside the scanned files is printed as `external`, with the producers
 whose conclusion is spelled the same way.
 
+With `--tree` the script follows producers recursively. Every predicate gets a cost: 1 if no scanned
+theorem concludes it, otherwise the least, over the theorems that conclude it, of the sum of the costs
+of their predicate hypotheses (relations cost nothing). The tree printed for the theorem shows, for
+each predicate hypothesis, the cheapest producer and its hypotheses in turn, down to DEPTH levels
+(default 6), and ends with the list of predicates of cost 1 that the tree reaches: those are the
+inputs for which the library has no producer along the cheapest chain.
+
 A producer listed here concludes the predicate for some arguments, under its own hypotheses. Whether
-it applies to the arguments of the theorem asked about is not checked. This is a text scan with the
-limits stated in open_predicates.py.
+it applies to the arguments of the theorem asked about is not checked, so the tree is an optimistic
+reading: it can only understate what remains. This is a text scan with the limits stated in
+open_predicates.py.
 """
 from pathlib import Path
 import collections
@@ -64,7 +73,9 @@ def main() -> int:
         return 2
     root = Path(sys.argv[1])
     module, _, wanted = sys.argv[2].partition(".")
-    most = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+    tree = len(sys.argv) > 3 and sys.argv[3] == "--tree"
+    depth = int(sys.argv[4]) if tree and len(sys.argv) > 4 else 6
+    most = int(sys.argv[3]) if len(sys.argv) > 3 and not tree else 3
     files = sorted((root / base.GRH / "Completion").glob("*.lean"))
     files += sorted((root / base.GRH / "Primes" / "Progressions").glob("OrdinaryInvolution*.lean"))
     by_base = collections.defaultdict(set)
@@ -103,7 +114,19 @@ def main() -> int:
                 return hits.pop()
         return "?" + last
 
+    def relation(head: str, shown: str) -> bool:
+        words = shown.split()
+        return head in RELATIONS or "≐" in words[1:6] and head.split(".")[-1] not in by_base
+
+    def label(key: str) -> str:
+        if key.startswith("!"):
+            return key[1:] + " (external)"
+        if key.startswith("?"):
+            return key[1:] + " (several definitions)"
+        return key.split("GRH.")[-1]
+
     producers = collections.defaultdict(list)
+    needs = {}
     target = None
     for path, (_, opens, theorems) in scanned.items():
         for space, name, st, included in theorems:
@@ -111,27 +134,72 @@ def main() -> int:
             hyps = included + hyps
             if path.stem == module and name == wanted:
                 target = (space, opens, hyps)
+            keys = [resolve(head, space, opens) for head, shown in hyps if not relation(head, shown)]
+            needs[(path.stem, name)] = keys
             for head in concl:
                 producers[resolve(head, space, opens)].append((len(hyps), path.stem, name))
     if target is None:
         print(f"theorem {wanted} not found in {module}")
         return 1
     space, opens, hyps = target
+    if tree:
+        big = 10 ** 9
+        cost = collections.defaultdict(lambda: 1)
+        for key in producers:
+            cost[key] = big
+        best = {}
+        for _ in range(60):
+            changed = False
+            for key, made in producers.items():
+                for count, stem, name in made:
+                    total = sum(cost[k] for k in needs[(stem, name)])
+                    if total < cost[key]:
+                        cost[key] = total
+                        best[key] = (stem, name)
+                        changed = True
+            if not changed:
+                break
+        leaves = collections.Counter()
+
+        def show(key: str, level: int, seen: tuple) -> None:
+            pad = "  " * level
+            if key not in producers:
+                leaves[key] += 1
+                print(f"{pad}OPEN  {label(key)}")
+                return
+            if cost[key] >= big or key in seen:
+                leaves[key] += 1
+                print(f"{pad}LOOP  {label(key)}")
+                return
+            stem, name = best[key]
+            print(f"{pad}{label(key)}  <- {stem}.{name}  [cost {cost[key]}]")
+            if level >= depth:
+                if cost[key]:
+                    print(f"{pad}  ... {cost[key]} open below")
+                return
+            for sub in dict.fromkeys(needs[(stem, name)]):
+                show(sub, level + 1, seen + (key,))
+
+        total = 0
+        print(f"{module}.{wanted}")
+        for head, shown in hyps:
+            if relation(head, shown):
+                continue
+            key = resolve(head, space, opens)
+            total += cost[key] if cost[key] < big else 1
+            show(key, 1, ())
+        print(f"cost {total}; predicates without a producer on the cheapest chains: {len(leaves)}")
+        for key, count in sorted(leaves.items(), key=lambda kv: (-kv[1], kv[0])):
+            print(f"  {label(key)}")
+        return 0
     print(f"{module}.{wanted}: {len(hyps)} hypotheses")
     for head, shown in hyps:
         key = resolve(head, space, opens)
-        last = head.split(".")[-1]
-        words = shown.split()
-        if head in RELATIONS or "≐" in words[1:6] and last not in by_base:
+        if relation(head, shown):
             print(f"  relation       {shown}")
             continue
         made = sorted(p for p in producers.get(key, []) if not (p[1] == module and p[2] == wanted))
-        label = key.split("GRH.")[-1]
-        if key.startswith("!"):
-            label = key[1:] + " (external)"
-        elif key.startswith("?"):
-            label = key[1:] + " (several definitions)"
-        print(f"  {len(made):3d} producers  {label}")
+        print(f"  {len(made):3d} producers  {label(key)}")
         for count, stem, name in made[:most]:
             print(f"                 {stem}.{name} ({count} hypotheses)")
     return 0
