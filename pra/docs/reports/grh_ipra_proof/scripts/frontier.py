@@ -3,6 +3,7 @@ r"""For one theorem, list its hypotheses and the theorems that conclude each of 
 
 Usage: frontier.py /path/to/RH Module.theorem [MAX_PRODUCERS]
        frontier.py /path/to/RH Module.theorem --tree [DEPTH]
+       frontier.py /path/to/RH --mentions NAME [NAME ...]
 
 `Module` is the file name without extension, in GRH/Completion or among the OrdinaryInvolution
 endpoint modules; `theorem` is the name as written after the keyword `theorem` in that file. For each
@@ -20,6 +21,11 @@ of their predicate hypotheses (relations cost nothing). The tree printed for the
 each predicate hypothesis, the cheapest producer and its hypotheses in turn, down to DEPTH levels
 (default 6), and ends with the list of predicates of cost 1 that the tree reaches: those are the
 inputs for which the library has no producer along the cheapest chain.
+
+With `--mentions` the script lists the scanned files in which every given identifier occurs as a
+whole word outside comments, with the number of occurrences of each. Use it before writing a statement
+that combines several predicates: a file that already mentions all of them is likely to contain the
+combination, possibly behind the fields of a structure, where the other two modes do not see it.
 
 A producer listed here concludes the predicate for some arguments, under its own hypotheses. Whether
 it applies to the arguments of the theorem asked about is not checked, so the tree is an optimistic
@@ -72,6 +78,24 @@ def main() -> int:
         print(__doc__)
         return 2
     root = Path(sys.argv[1])
+    if sys.argv[2] == "--mentions":
+        names = sys.argv[3:]
+        files = sorted((root / base.GRH / "Completion").glob("*.lean"))
+        files += sorted((root / base.GRH / "Primes" / "Progressions").glob("OrdinaryInvolution*.lean"))
+        rows = []
+        for path in files:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            text = re.sub(r"/-.*?-/", " ", text, flags=re.S)
+            text = re.sub(r"--[^\n]*", " ", text)
+            counts = [len(re.findall(r"(?<![\w.'])(?:[\w']+\.)*" + re.escape(name) + r"(?![\w'])", text))
+                      for name in names]
+            if all(counts):
+                rows.append((sum(counts), path.stem, counts))
+        rows.sort(reverse=True)
+        print(f"{len(rows)} of {len(files)} files mention all of: {' '.join(names)}")
+        for _, stem, counts in rows:
+            print(f"  {stem:48s} {' '.join(str(c) for c in counts)}")
+        return 0
     module, _, wanted = sys.argv[2].partition(".")
     tree = len(sys.argv) > 3 and sys.argv[3] == "--tree"
     depth = int(sys.argv[4]) if tree and len(sys.argv) > 4 else 6
