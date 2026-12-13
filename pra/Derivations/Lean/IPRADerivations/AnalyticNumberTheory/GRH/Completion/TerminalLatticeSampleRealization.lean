@@ -36,8 +36,9 @@ open TerminalContext (shape_of_rows identity_of_entries)
 
 variable {Γ : List (Fm PTm 1)}
 
-structure Realization (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1)) where
-  p : OrbitSample s t
+/-- Tests shared by the direct and precomputed choices of sample. -/
+structure Readings (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1))
+    (p : OrbitSample s t) (o : SourceData) (h k : PTm 1) where
   X : Coordinates
   B : PTm 2
   perm : PTm 2
@@ -49,11 +50,8 @@ structure Realization (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1)) where
   gm : PTm 1
   j : PTm 1
   j' : PTm 1
-  o : SourceData
   F : PTm 1
   τ : PTm 1
-  h : PTm 1
-  k : PTm 1
   g : PTm 2
   w : PTm 2
   D : PTm 1
@@ -67,7 +65,6 @@ structure Realization (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1)) where
   positive : p.rates.positive ∈ Ω
   hF : le one F ∈ Ω
   hD : le one D ∈ Ω
-  charge : charges o h k ∈ Ω
   group : le one p.a.group ∈ Ω
   rows : (length p.Q ≐ p.a.columns) ∈ Ω
   cols : ∀ i : PTm 1, lt i p.a.columns ∈ Ω → (length (entry p.Q i) ≐ p.R) ∈ Ω
@@ -77,11 +74,19 @@ structure Realization (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1)) where
   live : liveEntries p.data p.L p.r j j' ∈ Ω
   primary : primaryChecks p.data p.L p.r p.rates p.margins p.S p.q p.l p.u ∈ Ω
   label : lt p.i p.a.degree ∈ Ω
-  cap : le (heightAt p.data p.L p.r (referenceAt p.data p.L p.r p.u p.i)) p.V ∈ Ω
-  paired : p.partners Ω
   probes : localCheck p.data p.L p.r o F τ h k g w p.u ∈ Ω
   payment : rateReading p.data p.L p.r p.rates o F τ h k g w D extra
     (allowance s cutoffCoordinate t p.M p.r p.a.columns p.m height gp gm) ∈ Ω
+
+structure Realization (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1)) where
+  p : OrbitSample s t
+  o : SourceData
+  h : PTm 1
+  k : PTm 1
+  tests : Readings s t Ω p o h k
+  charge : charges o h k ∈ Ω
+  cap : le (heightAt p.data p.L p.r (referenceAt p.data p.L p.r p.u p.i)) p.V ∈ Ω
+  paired : p.partners Ω
 
 namespace Realization
 
@@ -93,11 +98,12 @@ private theorem keep {a : Fm PTm 1} (ha : a ∈ Ω) (h : Uses Ω Γ) : Uses Ω (
 private theorem get (_ : Uses Ω Γ) (i : Fin Γ.length) : Γ ⊢[PRAAx] Γ.get i :=
   .hyp (List.get_mem _ _)
 
-theorem local_estimate (r : Realization s t Ω) (max : Maximal Consistent Ω)
+theorem local_estimate (w : Realization s t Ω) (max : Maximal Consistent Ω)
     (srcF : source s.leftModulus s.twist ∈ Ω) (srcG : source s.rightModulus s.twist ∈ Ω)
     (large : le (cutoffWithPlaces s t) cutoffCoordinate ∈ Ω) :
     ∃ m : PTm 1, le one m ∈ Ω ∧ scalarAtCutoff11 s t m ∈ Ω := by
-  let p := r.p
+  let p := w.p
+  let r := w.tests
   have empty : Uses Ω [] := by simp [Uses]
   have sq := shape_of_rows max _ _ _ r.rows r.cols
   have iso := identity_of_entries max _ _ r.orth
@@ -106,14 +112,14 @@ theorem local_estimate (r : Realization s t Ω) (max : Maximal Consistent Ω)
     keep iso <| keep r.primary empty
   have read := get use
   have caps := close max use (p.caps_ready (read 0) (read 1) (read 2) (read 3) (read 4) (read 5) (read 6))
-  have raw := p.raw_ready max r.cellIndex r.occupied hv r.group r.label sq iso r.field r.paired
+  have raw := p.raw_ready max r.cellIndex r.occupied hv r.group r.label sq iso r.field w.paired
   have layout := packed_layout (Γ := []) p.j₀ p.d p.a.columns p.R p.m p.Q p.key p.payload
   exact local_of_packets max s t p.M r.X p.P p.second frontReader backReader frontReader p.inner
     r.B r.perm r.inv p.j₀ p.c p.z p.f r.H r.W p.request r.height r.gp r.gm p.a p.L₀ p.rates p.b
-    p.S p.q p.l p.Q one p.V p.u p.i r.j r.j' r.o r.F r.τ r.h r.k r.g r.w r.D r.extra
-    srcF srcG large r.hM r.orbit r.cellIndex r.occupied r.support r.positive r.hF r.hD r.charge r.group
+    p.S p.q p.l p.Q one p.V p.u p.i r.j r.j' w.o r.F r.τ w.h w.k r.g r.w r.D r.extra
+    srcF srcG large r.hM r.orbit r.cellIndex r.occupied r.support r.positive r.hF r.hD w.charge r.group
     r.rows r.cols r.orth (close max empty layout) (close max empty (front_at p.j₀ p.d p.R p.m p.key p.payload))
-    r.field r.live caps (close max empty p.grid_ready) r.label r.cap raw r.probes r.payment
+    r.field r.live caps (close max empty p.grid_ready) r.label w.cap raw r.probes r.payment
 
 end Realization
 
