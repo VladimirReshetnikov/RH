@@ -8161,10 +8161,40 @@ in [`volumeCheck`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/Ordi
    costs by the completion cost.
 
 The [orbit requirements](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountVolume.lean) already give
-`1 ≤ rank ≤ columns`. The [volume cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean)
+`1 ≤ rank ≤ columns`. The [volume cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeCancellation.lean)
 uses zero surplus, which [suffices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainSurplus.lean) at the
-full computed margin. The four bounds and the remaining sample
-data have yet to be constructed in every required model.
+full computed margin. For `k` equal to the ramified dimension, set
+`h = 2k` and take the computed number of translates. Then the copy
+comparison is reflexive. The [assigned index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountIndexRows.lean)
+and [cofinal fee estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountIndex.lean) prove inequality 3
+at the actual field prime. [Three inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountGeometry.lean)
+remain for the [resulting sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryGeometrySamples.lean).
+
+**Use signed volume prices for the determinant argument.** In
+`New.Data.heightLe_chainDeterminant_one_div` the height bound for the
+ratio of chain determinants subtracts the main amount. In inequality 2
+the corresponding jet gap is a positive debit. The
+[coarse envelope](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountEnvelope.lean) charges a nonnegative
+binary length for the volume entry and loses the possible saving.
+[`rh_of_signed_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinarySignedSamples.lean) permits a negative
+contribution. Each model can choose the three signed prices for
+covolume, gamma and volume. It must verify the
+[two Gram and two scalar bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountMeasured.lean) on the
+grid determined by those prices. The short price is still computed.
+
+A [reciprocal logarithm bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountReciprocal.lean) gives
+`log(a/(a+c)) ≤ −c/(a+c)` for positive `a`. The
+[rational Horner bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountHorner.lean) retains the common
+denominator `B` of each scalar polynomial. If the cleared bound `H`
+satisfies `H·4^j ≤ 2^p·B`, the [signed price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountLibrary.lean)
+is `D·(p−j)` for the rate denominator `D`, uniformly over the
+conjugates. [`rh_of_coefficient_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCoefficientSamples.lean)
+uses this test for [both scalars](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCoefficients.lean)
+and allows either direct determinant bounds or the
+[ambient Gram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountGram.lean). The remaining work
+includes finding the two samples with these polynomials and proving
+that their combined archimedean and finite costs meet inequalities
+1, 2 and 4.
 
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
@@ -8393,8 +8423,15 @@ The four tasks below describe what is needed for a determinant proof.
    uses covariance on the subgroup and an energy sum over a larger
    set. For the [unfolded version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectedOrbitUnfolding.lean),
    prove the amplitude identity and bound the off-subgroup energy
-   by `J d / b^12`. The action, two level shares and the link
-   price still have to hold for the same packet.
+   by `J d / b^12`. For the [two-level residue sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitResidue.lean),
+   regular translation on the two general linear groups supplies
+   the packet action. [Averaging a seed](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPacketActionStable.lean)
+   gives invariant kernels. [`regular_mem`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitRegular.lean)
+   requires only the energy share at the identity for each level.
+   For a source permutation the [unfolded criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitUnfolding.lean)
+   reduces covariance to address identities.
+   Establish these shares, the projection and Bessel estimates, and
+   the link price for the same packet.
    The [projected frame theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
    supplies the Gram identity for a unitary representation.
    The [two multiplication laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeEquivariant.lean)
@@ -8569,8 +8606,20 @@ The four tasks below describe what is needed for a determinant proof.
    `(classCount + C − 1)/C²` and
    [overlap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithTernaryOverlap.lean) at least
    `(hits + C − 1)/C²` after normalization, when the source prime
-   differs from three. Bound the number of matching classes, prove
-   the required coverage and match the full cyclotomic marking to the places.
+   differs from three. For positive ranks at distinct primes `p,q`
+   the [exact denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorExact.lean)
+   of the imaginary block of a transition is `p q`, also the denominator
+   of the whole transition. For a fixed source and target prime the
+   [transition word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorDisjoint.lean)
+   determines the target rank and isometry index. The
+   [sum over target ranks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorAggregate.lean)
+   therefore uses one grid per source. The [mass estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorMass.lean)
+   needs a bound on the number of solutions of the two CM trace
+   equations on this grid. The
+   [small-prime check](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorCount.lean)
+   concerns the algebraic list outside the admissible progression.
+   Bound the number of matching classes, prove the required coverage
+   and match the full cyclotomic marking to the places.
    Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
@@ -8690,11 +8739,16 @@ The four tasks below describe what is needed for a determinant proof.
    factors through two column sums, giving the [four-point relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityPlucker.lean).
    The [skew cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityPrecision.lean) differs
    from the original product by at most `2^(-m)` at an explicit
-   precision. Use the [inverse addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityTarget.lean)
-   and [cell identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityCell.lean) to reindex the
-   retained terms. Transfer to the named rectangles on a common mesh
-   and prove interpolation at arbitrary arguments. Exclude zeros of sigma
-   outside the isolated neighborhoods and identify the section with the CM reference.
+   precision. [Finite reindexing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityReindex.lean)
+   handles the omitted cells and [transposition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityTranspose.lean)
+   restores determinant order. The [sampling estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParitySchedule.lean)
+   gives explicit thresholds for four independent clocks and the
+   [common phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityNativeMinor.lean)
+   recovers the minor at each native sample. The [square error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityTableSquare.lean)
+   compares with the common-clock Plücker table. Reconcile the nested
+   sum clocks and prove interpolation at
+   arbitrary arguments. Exclude zeros of sigma outside the isolated
+   neighborhoods and identify the section with the CM reference.
    For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
