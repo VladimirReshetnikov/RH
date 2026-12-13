@@ -56,6 +56,28 @@ def estimate (u : ZT 1) :=
   let x := cutoffCoordinate
   product (entries s t B P r) (count (data s x t B P)) (denominator s x t B) u
 
+theorem source_guards
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hB : Γ ⊢[PRAAx] le one B) :
+    let z := data s cutoffCoordinate t B P
+    Γ ⊢[PRAAx] le one z.conductor ⋏ le one z.near ⋏ le z.near z.far ⋏
+      le one z.base ⋏ dvd (z.conductor*z.far) z.base := by
+  intro z
+  let x := cutoffCoordinate
+  let a := (atNear s x t).geometry.scale
+  let places := length z.places
+  let c := totalPlaceCount x
+  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
+  have ratio := fixed_place_ratio s x t floor (radix_room s x t large)
+  have Q := selected_conductor s x t places c a sources.andE₁ sources.andE₂ floor
+    ratio.andE₁ (le_refl a) ratio.andE₂
+  ipra_rcases selected_scale_separation s x t places c a B sources.andE₁ sources.andE₂ floor
+    ratio.andE₁ (le_refl a) ratio.andE₂ hB as ⟨hx,pwBound,_,baseBound,div,_⟩
+  have hN := le_trans (le_base_pw (Common.one_le_succ (num 999999))) pwBound
+  have hb := le_trans (Common.one_le_succ (num 4)) baseBound
+  exact .andI Q.andE₁ (.andI hx (.andI hN (.andI hb div)))
+
 theorem at_source (v τ : PTm 1) (u : ZT 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
@@ -81,22 +103,12 @@ theorem at_source (v τ : PTm 1) (u : ZT 1)
   have fund := scheduled s x t B P I (mesh z r N D) N left right sources large hB win
   unfold TerminalRateSchedule.funded at fund
   ipra_rcases fund as ⟨hM,hL,paid,hJ,loss,gain⟩
-  let a := (atNear s x t).geometry.scale
-  let places := length z.places
-  let c := totalPlaceCount x
-  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t floor (radix_room s x t large)
-  have Q := selected_conductor s x t places c a sources.andE₁ sources.andE₂ floor
-    ratio.andE₁ (le_refl a) ratio.andE₂
-  ipra_rcases selected_scale_separation s x t places c a B sources.andE₁ sources.andE₂ floor
-    ratio.andE₁ (le_refl a) ratio.andE₂ hB as ⟨hx,pwBound,_,baseBound,div,_⟩
-  have hN := le_trans (le_base_pw (Common.one_le_succ (num 999999))) pwBound
-  have hb := le_trans (Common.one_le_succ (num 4)) baseBound
-  have cmp := at_gain z r D one p.divisor M L u _ p.gain Q.andE₁ hx hN hb div win.andE₁
+  ipra_rcases source_guards s t B P sources large hB as ⟨hQ,hx,hN,hb,div⟩
+  have cmp := at_gain z r D one p.divisor M L u _ p.gain hQ hx hN hb div win.andE₁
     hJ gain pay
   have hF : Γ ⊢[PRAAx] le one z.baseLogDen := factorial_positive _
   have short := TerminalSourceGain.copied z (weights z M L) r N M L D _ (rounding z M L) _
-    hF (support z M L Q.andE₁ hx hN hb div) (le_refl _) (rounded z M L win.andE₁)
+    hF (support z M L hQ hx hN hb div) (le_refl _) (rounded z M L win.andE₁)
     (TerminalSourceCredit.cleared z (weights z M L) r D (Products.fact L) _ (rounding z M L) _
       hF loss cmp)
   have logs := column_reads (Γ := Γ) M L N (var 0)
@@ -105,6 +117,7 @@ theorem at_source (v τ : PTm 1) (u : ZT 1)
     (TerminalGainPrice.price (copiesAt z r) (column M L) N N (var 0) D one one M L one u _
       hd (le_refl _) (le_refl _) hM hL (le_congr (.eqRefl _) (one_mul M).eqSymm paid) logs short)
 
+#print axioms source_guards
 #print axioms at_source
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct

@@ -89,6 +89,36 @@ theorem settled (A N : PTm 1)
     E M L f (totalPlaceCount x) H U _ _ (comparison_at s t B I M L r v τ hf)
     reserve pay.andE₁ pay.andE₂.andE₁ pay.andE₂.andE₂
 
+theorem checked (A N : PTm 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one I ⋏ le I (TerminalRateSelected.limit s cutoffCoordinate))
+    (win : Γ ⊢[PRAAx] window (data s cutoffCoordinate t B
+      (TerminalGainArchCofinal.level s cutoffCoordinate t I)))
+    (hr : Γ ⊢[PRAAx] le one r) :
+    let x := cutoffCoordinate
+    let p := TerminalGainArchCofinal.level s x t I
+    let fee := price s x t B p I A N
+    let u := volume s t B I fee.mesh fee.horizon r v τ
+    Γ ⊢[PRAAx] TerminalSourceMeshPrice.check (data s x t B p) r (denominator s x t B) one
+      fee.divisor fee.mesh fee.horizon u (target s t B r v τ one) fee.gain := by
+  intro x p fee u
+  let M := fee.mesh
+  let L := fee.horizon
+  let g := allowance s x t B r v τ one
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have zeroMargin := settled s t B I r v τ A N left right sources places hB win hr
+  have pay := TerminalRateChainBalance.test_of_zero s t B I M L r (margin s x t B I M L) u g zeroMargin
+  have dir := TerminalRateChainBalance.reduce s t B I A N r u g (margin s x t B I M L)
+    left sources large div hB bounds (le_refl _) pay
+  have arch := TerminalRateDirectionBalance.reduce s t B I A N r u g left sources large div hB bounds dir
+  have levelPay := TerminalRateArchSchedule.reduce s t B I A N r u g left sources large div hB bounds arch
+  exact TerminalRateResidual.residual s x t B p M L r v τ one u right sources.andE₁ sources.andE₂
+    places hB levelPay
+
 def test :=
   let x := cutoffCoordinate
   let p := TerminalGainArchCofinal.level s x t I
@@ -111,26 +141,15 @@ theorem at_level
   let x := cutoffCoordinate
   let p := TerminalGainArchCofinal.level s x t I
   let z := data s x t B p
-  let fee := schedule s t B p I r
-  let M := fee.mesh
-  let L := fee.horizon
   let N := count z
   let A := mesh z r N (denominator s x t B)
-  let u := volume s t B I M L r v τ
-  let g := allowance s x t B r v τ one
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have zeroMargin := settled s t B I r v τ A N left right sources places hB win hr
-  have pay := TerminalRateChainBalance.test_of_zero s t B I M L r (margin s x t B I M L) u g zeroMargin
-  have dir := TerminalRateChainBalance.reduce s t B I A N r u g (margin s x t B I M L)
-    left sources large div hB bounds (le_refl _) pay
-  have arch := TerminalRateDirectionBalance.reduce s t B I A N r u g left sources large div hB bounds dir
-  have levelPay := TerminalRateArchSchedule.reduce s t B I A N r u g left sources large div hB bounds arch
-  exact at_source s t B p I r v τ u left right sources places hB win hr fit rank steps bound
-    (TerminalRateResidual.residual s x t B p M L r v τ one u right sources.andE₁ sources.andE₂
-      places hB levelPay)
+  exact at_source s t B p I r v τ _ left right sources places hB win hr fit rank steps bound
+    (checked s t B I r v τ A N left right sources large div hB bounds win hr)
 
 #print axioms settled
+#print axioms checked
 #print axioms at_level
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
