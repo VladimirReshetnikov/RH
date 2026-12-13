@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDetermi
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarDiagonalDeterminant
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
@@ -59,7 +60,36 @@ theorem signed_balance {a b c d : PTm n} (h : Γ ⊢[PRAAx] signed a b ≐ signe
   have m2 := monus_max (Γ := Γ) c d
   ipra_lc natEq m2 - natEq m1 + natEq u - natEq v
 
-variable {R B m D K c e p : PTm n}
+variable {R B m D K c e p a b : PTm n}
+
+/-! ### Products of signed codes
+
+These statements do not mention tables. They apply to the determinant of a product in
+either product formalism once that determinant is written as a product of two codes. -/
+
+/-- If `(a − b)(c − e) = K` as signed codes, then `K + a e + b c = a c + b e`. -/
+theorem scalar_balance (h : Γ ⊢[PRAAx] qmul (signed a b) (signed c e) ≐ signed K zero) :
+    Γ ⊢[PRAAx] K + (a*e + b*c) ≐ a*c + b*e := by
+  have E := h.eqSymm.eqTrans (signed_mul a b c e)
+  exact (signed_balance E).eqTrans (add_zero _)
+
+/-- A common divisor of both parts of the first factor divides the product. Since one of
+`a ∸ b`, `b ∸ a` is zero, this says that the absolute value of `a − b` divides `K`. -/
+theorem scalar_divisor (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
+    (h : Γ ⊢[PRAAx] qmul (signed a b) (signed c e) ≐ signed K zero)
+    (hu : Γ ⊢[PRAAx] dvd p (monus a b)) (hv : Γ ⊢[PRAAx] dvd p (monus b a)) :
+    Γ ⊢[PRAAx] dvd p K := by
+  have bal := scalar_balance h
+  ipra_rcases le_total b a as l | l with [hp,bal,hu,hv]
+  · have ea := eq_add_of_le l
+    have t : (le b a :: Γ) ⊢[PRAAx] K + monus a b*e ≐ monus a b*c := by
+      ipra_lc natEq bal - Groth.ι (Q.mk _ e) * natEq ea + Groth.ι (Q.mk _ c) * natEq ea
+    exact dvd_sub' hp (dvd_congr t.eqSymm (dvd_mul' hp c hu)) (dvd_mul' hp e hu)
+  · have eb := eq_add_of_le l
+    have t : (le a b :: Γ) ⊢[PRAAx] K + monus b a*c ≐ monus b a*e := by
+      ipra_lc natEq bal - Groth.ι (Q.mk _ c) * natEq eb + Groth.ι (Q.mk _ e) * natEq eb
+    exact dvd_sub' hp (dvd_congr t.eqSymm (dvd_mul' hp e hv)) (dvd_mul' hp c hv)
+
 
 /-- With integer determinants `D` of `R`, `c − e` of `B` and `K` of the product: `K = D (c − e)`. -/
 theorem product_balance (dR : Γ ⊢[PRAAx] scalarDet R m ≐ signed D zero)
@@ -189,5 +219,6 @@ theorem prime_to_weak_inverse {C : PTm n} (hp : Γ ⊢[PRAAx] prime p)
 #print axioms scalar_product_det
 #print axioms prime_to_scalar
 #print axioms prime_to_weak_inverse
+#print axioms scalar_divisor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborDeterminantDivisor
