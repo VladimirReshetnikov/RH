@@ -1062,4 +1062,3 @@ theorem block_kron_discriminant_coprime {K C G M_cyc b m q p : PTm n}
 #print axioms block_kron_discriminant_coprime
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDeterminant
-
