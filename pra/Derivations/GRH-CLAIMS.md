@@ -9025,10 +9025,54 @@ The [denominator calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Comp
 `p` to divide the denominator. The filling, sign and coefficient table
 can be chosen after the surviving coordinate is known.
 
-For the ordinary RH determinant the concrete partner permutations,
-input coefficient and expansion still need to be identified. This is
-where the weighted substitution and coefficient arguments of
-`New/Derivatives/Divisibility/Count.lean` enter.
+#### Detecting a coefficient of the marked family
+
+[`FrameData.estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotEstimate.lean) starts with a
+valid source family, a nonzero entry `q = R[i]` of a row of rational
+codes and the scale and route hypotheses. The test constructs the
+evaluation and finds a surviving coordinate after changing directions.
+It uses the [signed numerators](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotSigns.lean) of the whole
+row with the same multiplier `p^u`. The expansion at the end still
+uses the denominator of the target. When applying the result to a
+rational linear combination, the input row must therefore encode the
+intended clearing of denominators.
+
+* [Search backwards](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotSearch.lean) for the last weight
+  nonzero modulo `p^(H+1)`. On its [pivot column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotColumn.lean)
+  every earlier coefficient is zero, the diagonal coefficient is one
+  and the later weights vanish. The pivot need not belong to row `i`.
+* [Evaluate the combination](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotEvaluation.lean) at basis
+  monomials with exponents `p^J b^k` in the monic quotient. Products
+  of the powers read from the digits of `j` give the basis vector at
+  `p^J j`. Thus the [actual marking](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotFamily.lean) retains
+  the detected weight. [One common degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotFrame.lean)
+  accommodates both the table and the place labels.
+* For a single column, [`determinant_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPivotVector.lean)
+  identifies the full lifted determinant with the original polynomial
+  minor reduced at the spaced degrees, with zeroes between them.
+  For several places, [products of supported traces](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullKroneckerProduct.lean)
+  encode the individual degrees in disjoint blocks. A
+  [different degree at any one place](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullKroneckerSelection.lean)
+  gives zero at the selected coordinate.
+
+#### Prime-power couplings
+
+For total degree `p^e`, the [multinomial dichotomy](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMultinomialPure.lean)
+proves divisibility by `p` for every mixed term. A pure term has
+coefficient one and its [contraction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMultinomialCoupling.lean)
+is exactly the lifted Frobenius pairing. For the resulting
+[`couplingCoefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMultinomialNetwork.lean),
+[`network_coefficient_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMultinomialPrice.lean) gives
+coordinatewise divisibility by `p` or total price at least `p^J`.
+The total uses the exponent-weighted source charges plus the target
+row charge, including their neighbor contributions.
+
+The ordinary RH application still requires the partner permutations
+and the row of derivative coefficients. The signed minor identity
+must be extended to the full filling product. The coupling estimates
+must be carried through the substituted normal form to supply the
+signed expansion of the surviving coordinate. These are the remaining
+comparisons here with `New/Derivatives/Divisibility/Count.lean`.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
