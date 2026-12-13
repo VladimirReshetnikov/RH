@@ -8024,19 +8024,19 @@ RH judgment in iPRA from the two existence statements.
 calibrated prices, and [`rh_of_cofinal_rates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCofinalRates.lean)
 permits a different prime with a proof of its window.
 
-The balance `affordable` is the comparison `check` with the centred credit
-[`TerminalRateResidual.credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateResidual.lean). On the columns route the same
-comparison is reduced three times ([arch](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchSchedule.lean),
-[direction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirectionBalance.lean), [chain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainBalance.lean)).
-The lemmas of the first step do not mention the columns:
-[`at_level`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchRows.lean) bounds the arch credit by the width times the centred
-credit at the level prime of a normalized discriminant, and
-[`apply_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchCredit.lean) holds for any rank, bill and allowance; the
-`apply_credit` of the chain step is stated the same way. The field prime is the level prime of
-`fieldDiscriminant`. So the same reductions should apply to `affordable`, and no module of the
-sample route uses them. This is from reading the statements. It was not compiled, the direction
-step was not read in full, and the mesh and horizon floors of `at_level` were not compared with
-the sample's schedule.
+A second sufficient condition fixes the schedule input `I` to
+`fieldDiscriminant` and uses the full diagram margin. The
+[chain comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountChain.lean) keeps the sample's
+own rank, bill and allowance. The [chain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainBalance.lean),
+[direction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirectionBalance.lean) and
+[archimedean](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchSchedule.lean) estimates now work at any
+discriminant satisfying the level bounds. The shared clock supplies
+the mesh and horizon inequalities for this schedule. Consequently
+[`affordable_of_chain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCredit.lean) gives the original
+balance `affordable` in the pointed theory.
+[`rh_of_chain_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryChainSamples.lean) suffices if one can
+construct the samples with that comparison at both observations.
+The original criterion still allows a free choice of `I`.
 
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
@@ -8050,6 +8050,11 @@ the range needed for prime selection. The chosen prime has both
 [window bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrime.lean). For field degree `E`,
 [`dominates.root_window`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRootWindow.lean) proves
 `(n^11)^E ≤ D ≤ (n^12)^E` for this same `D`.
+The [link tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLink.lean) and [mass estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClocks.lean)
+use the same prime. The [dimension comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDimension.lean)
+now has two inputs at the query. Supply the reduced maps and weighted
+shell lower bound at each marked rank, then prove the cardinality
+inequalities for the resulting table.
 
 For the lower bound write the conductor as `r d`, where `d` is the original
 modulus. [Bézout coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicTowerBezout.lean) for the substituted
@@ -8255,6 +8260,13 @@ The four tasks below describe what is needed for a determinant proof.
    cancellation between group elements. The
    [orbit estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselOrbit.lean)
    uses the moment bound before restricting the group index.
+   [Compression](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectedOrbitCompression.lean) can retain a share of
+   the total projected score. The [Bessel reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitBessel.lean)
+   uses covariance on the subgroup and an energy sum over a larger
+   set. For the [unfolded version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectedOrbitUnfolding.lean),
+   prove the amplitude identity and bound the off-subgroup energy
+   by `J d / b^12`. The action, two level shares and the link
+   price still have to hold for the same packet.
    The [projected frame theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeFrame.lean)
    supplies the Gram identity for a unitary representation.
    The [two multiplication laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeEquivariant.lean)
@@ -8293,6 +8305,23 @@ The four tasks below describe what is needed for a determinant proof.
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
    [integral columns in the box](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDimension.lean).
+   The ordinary source rank `k` and the place count `f` satisfy
+   [`k + nearRank n < f`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryRank.lean). Thus
+   [every dominating query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRank.lean) refutes the premise
+   `2f + 7 ≤ k + 1` of the regular auxiliary system. Use the
+   [direct dimension theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborQuarterDimension.lean)
+   with a quarter of the rounded main term for the actual count.
+   One approach is the [finite Euler comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryZeta.lean).
+   With `2f` slots at each integer from 2 to `L+1`, multiply the
+   geometric sums through exponent `h` at inverse power `48n+3`.
+   The [product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadZetaRank.lean) is `1 + 2^(-n)`, uniformly
+   in both cutoffs. Twice the successor of this inverse power fits
+   the rank at every step. Show that the nonprincipal frequencies
+   cost at most the excess of this product times the main term,
+   allowing half the main term for the other errors.
+   The [cleared comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadZetaRows.lean) permits a separate
+   pair of cutoffs at each row. Establishing it remains open.
+
    A [common modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxModulus.lean)
    detects the simultaneous quadratic equations. This reduces
    the count to a [modular density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborModularDimension.lean).
@@ -8403,9 +8432,17 @@ The four tasks below describe what is needed for a determinant proof.
    at each prime bounds the class count and normalized mass below.
    With `N` original ranks, the class count times the number of
    nonempty CM map grids is at least `N²`. The normalized mass times
-   the sum of map counts is also at least `N²`. Bound these counts
-   from above, prove the required coverage and match the full
-   cyclotomic marking to the places.
+   the sum of map counts is also at least `N²`. [Ternary rigidity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithTernaryCount.lean)
+   bounds the number of isometries for a fixed pair by
+   `3^(width²)`. Write `C = 3^(halfRank²)`. Away from three the
+   [two CM blocks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithTernaryPairCount.lean) give
+   `C²`. Counting the rank-zero class at its sharper rate yields
+   [mass](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithTernaryCMMass.lean) at least
+   `(classCount + C − 1)/C²` and
+   [overlap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithTernaryOverlap.lean) at least
+   `(hits + C − 1)/C²` after normalization, when the source prime
+   differs from three. Bound the number of matching classes, prove
+   the required coverage and match the full cyclotomic marking to the places.
    Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
@@ -8520,9 +8557,15 @@ The four tasks below describe what is needed for a determinant proof.
    cover the signed mesh for the shifted pair and the interpolation
    columns. The [parity substitution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityInverse.lean)
    gives a signed inverse, and the [two products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityBlock.lean)
-   combine into a determinant at each frequency pair. Sum that identity,
-   control the cutoff errors and apply the [minor relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaKernelMinor.lean)
-   to prove interpolation at arbitrary arguments. Exclude zeros of sigma
+   combine into a determinant at each frequency pair.
+   On arbitrary finite rectangles the [double sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityRectangle.lean)
+   factors through two column sums, giving the [four-point relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityPlucker.lean).
+   The [skew cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityPrecision.lean) differs
+   from the original product by at most `2^(-m)` at an explicit
+   precision. Use the [inverse addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityTarget.lean)
+   and [cell identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityCell.lean) to reindex the
+   retained terms. Transfer to the named rectangles on a common mesh
+   and prove interpolation at arbitrary arguments. Exclude zeros of sigma
    outside the isolated neighborhoods and identify the section with the CM reference.
    For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
@@ -9170,6 +9213,10 @@ determinant argument.
   uses the weighted comparison and class alignment. The latter
   follows from a [reference presentation and simultaneous change of basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassGenerated.lean)
   with the [distinguished unit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnit.lean).
+  For ordinary RH the [width inequality fails](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRank.lean).
+  The [alternative comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborQuarterCoordinate.lean)
+  fixes the number of places, height and seed by construction and
+  uses the [weighted shell count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryCredit.lean) directly.
   A [partial count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPartial.lean)
   credits only selected representatives and keeps the full
   denominator. Prove the required weighted lower bound for a
