@@ -8042,6 +8042,25 @@ balance `affordable` in the pointed theory.
 construct the samples with that comparison at both observations.
 The original criterion still allows a free choice of `I`.
 
+For a more explicit target, [`rh_of_volume_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryVolumeSamples.lean)
+keeps the same orbit, identification, tracked minor, ratio and local
+tests. At the computed schedule prove the [four inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeCancellation.lean)
+in [`volumeCheck`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryVolume.lean) for that sample.
+
+1. Bound the covolume at the selected rank by the two jet terms
+   after subtracting the level-prime contribution.
+2. Bound the long volume together with the gap between the unit
+   column and its jet approximation.
+3. Bound the index fee by the charge for the actual translation count.
+4. Bound the auxiliary multiplicity times the short and gamma
+   costs by the completion cost.
+
+The [orbit requirements](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountVolume.lean) already give
+`1 ≤ rank ≤ columns`. The [volume cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean)
+uses zero surplus, which [suffices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainSurplus.lean) at the
+full computed margin. The four bounds and the remaining sample
+data have yet to be constructed in every required model.
+
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
 query. [Bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntermediate.lean) gives smaller such
