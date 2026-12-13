@@ -31,14 +31,14 @@ variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
-theorem order_of_expansion (p X w b cost a : PTm 1)
+theorem order_of_expansion (p X w b cost W a : PTm 1)
     (hp : prime p ∈ theory M x) (hx : le one X ∈ theory M x)
     (live : (a ≐ zero) ∉ theory M x)
-    (jet : jetExpansion (theory M x) p (val p (pw p w*X)) b cost a) :
-    le b (monus p one*(w+val p X+cost)) ∈ theory M x := by
+    (jet : jetExpansion (theory M x) p (val p (pw p w*X)) b cost W a) :
+    le (b+monus p one*val p W) (monus p one*(w+val p X+cost)) ∈ theory M x := by
   have cases := close (maximal M x) (by simp [Uses] : Uses (theory M x) [])
-    (lt_or_le (monus p one*(w+val p X+cost)) b)
-  exact Or.resolve_left cases (fun low => live (expansion_zero p X w b cost a hp hx low jet))
+    (lt_or_le (monus p one*(w+val p X+cost)) (b+monus p one*val p W))
+  exact Or.resolve_left cases (fun low => live (expansion_zero p X w b cost W a hp hx low jet))
 
 theorem one_coordinate_bound (g : Generated M x) (p X w D S m J U M₀ K A B E N r Q Y i : PTm 1)
     (hp : prime p ∈ theory M x) (hx : le one X ∈ theory M x)
@@ -50,8 +50,8 @@ theorem one_coordinate_bound (g : Generated M x) (p X w D S m J U M₀ K A B E N
     let V := liftMul p D S H Z Y
     ∃ l : PTm 1, lt l (width (liftPacket p D S H)) ∈ theory M x ∧
       (entry V l ≐ zero) ∉ theory M x ∧
-      (∀ b cost : PTm 1, jetExpansion (theory M x) p H b cost (entry V l) →
-        le b (monus p one*(w+val p X+cost)) ∈ theory M x) := by
+      (∀ b cost W : PTm 1, jetExpansion (theory M x) p H b cost W (entry V l) →
+        le (b+monus p one*val p W) (monus p one*(w+val p X+cost)) ∈ theory M x) := by
   intro H Z V
   have live : (rem (entry Y i) (pw p (succ H)) ≐ zero) ∉ theory M x := by
     intro vanish
@@ -63,7 +63,7 @@ theorem one_coordinate_bound (g : Generated M x) (p X w D S m J U M₀ K A B E N
     exact (Valuation.val_not_dvd (item use 0).andE₁ (Common.pos_of_one_le pos)).impE
       ((item use 2).eqSymm.eqTrans (item use 3))
   obtain ⟨l,hl,nz⟩ := surviving_coordinate g p D S H m J U M₀ K A B E N r Q Y i hp hD hi live
-  exact ⟨l,hl,nz,fun b cost => order_of_expansion p X w b cost _ hp hx nz⟩
+  exact ⟨l,hl,nz,fun b cost W => order_of_expansion p X w b cost W _ hp hx nz⟩
 
 #print axioms order_of_expansion
 #print axioms one_coordinate_bound
