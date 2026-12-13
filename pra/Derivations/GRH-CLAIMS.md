@@ -3535,6 +3535,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftSubstPreserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstPreserve.lean) | Preserve homogeneity when another linear factor is included. |
 | [`GRH/Completion/TerminalNullLiftSubstHomogeneity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstHomogeneity.lean) | Track the degree of the completed expansion. |
 | [`GRH/Completion/TerminalNullLiftSubstSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSupport.lean) | Restrict nonzero terms to the required degree. |
+| [`GRH/Completion/TerminalNullLiftSubstWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstWeights.lean) | Transport an action across weights agreeing on the support. |
+| [`GRH/Completion/TerminalNullLiftSubstRestricted`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRestricted.lean) | Apply weight replacement to the pulled action. |
+| [`GRH/Completion/TerminalNullLiftSubstVanish`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstVanish.lean) | Identify off-degree coefficients with the packed zero vector. |
 | [`GRH/Completion/TerminalNullReplaySourcePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourcePrecision.lean) | Cancel a known prime power from the reduced product. |
 | [`GRH/Completion/TerminalNullReplaySourceReadout`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceReadout.lean) | Recover the raw coordinate and preserve a nonzero remainder. |
 | [`GRH/Completion/TerminalNullSelectionFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSelectionFamily.lean) | Obtain the exact heights and selector bounds for the raw marking of the source family. |
