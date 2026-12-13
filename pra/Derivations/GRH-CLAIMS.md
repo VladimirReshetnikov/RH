@@ -11309,17 +11309,41 @@ The following steps explain which assumptions remain.
   coefficients with their left weights and the interpolation sum.
   It derives integrality of the left weights at natural inputs.
 
-**Remaining application to RH.** Recover the replay coefficients
-from the site samples at the required precision and identify them
-with the weighted coefficients above. Construct the permutations,
-families, diagrams and nonvanishing witnesses of
-`New/Derivatives/Divisibility/Count.lean`. Choose compatible
-input factors and charges. Prove integrality of the actual pairings
-for the transposed network. The series argument still needs support,
-the scaled exponent conditions and equality of the Gaussian block
-sums for the actual terms. Rounding row charges down only bounds
-the determinant cost. The two cofinal bounds for the ordinary
-queries remain open.
+* [SiteRead.replay_agreement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadAgreement.lean)
+  proves all the interpolation rows for the unit input in iPRA.
+  The [auxiliary vector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadBufferSample.lean)
+  contains every retained polynomial with its actual left residue.
+  It gives the same scalar sample as the replay at an arbitrary
+  point. [One separating point](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadRecover.lean)
+  at higher precision determines all the requested coefficients.
+  [SiteRead.stable_site](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadStableSite.lean)
+  transfers them to the original lift.
+* [SiteRead.full_interpolation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadInterpolation.lean)
+  proves the comparison with the full determinant sum directly in
+  iPRA. Supply the selector table with height at most the rank and
+  strictly below the slot bound, with each row index in range.
+  [SiteRead.full_network](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteCanonicalNetwork.lean)
+  constructs the single-colour records, diagrams and labels and
+  supplies the layout and validity proofs.
+* [LiftDual.budget_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetEstimate.lean)
+  uses the part of the shift `u` left after the actual row charge
+  `f`. Integrality of each complete transposed pairing multiplied
+  by `p^(u−f)` suffices when `f ≤ u`. With `f ≤ w`, the unused
+  exponent [covers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetDegree.lean)
+  `⌊d/D⌋`, where `D` is the uniformizer degree.
+  [LiftDual.selector_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetSelectors.lean)
+  combines the explicit network with this degree-only criterion.
+
+**Remaining application to RH.** Choose the actual column selectors,
+permutations, charges and nonvanishing witnesses for the application
+of `New/Derivatives/Divisibility/Count.lean`. Prove the scaled
+integrality of the transposed pairings for the actual series.
+The series argument still needs support, the scaled exponent
+conditions and equality of the Gaussian block sums for the actual
+terms. Rounding row charges down only bounds the determinant cost.
+These local results must give the prime estimates for the same
+nonzero determinant used for the global size estimate. The two
+cofinal bounds for the ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
