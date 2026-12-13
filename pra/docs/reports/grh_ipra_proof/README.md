@@ -20,11 +20,12 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `6e06d34bb` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `7627de27b` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - the ordinary RH milestone and its two checked endpoints, `rh_of_scalar11` and `rh_of_local`, both of whose witnesses are open;
 - the fields used by the lattice route, `K = Q(sqrt(-d))` and `E = K(zeta)`, with the reference citations, and the integer trace form of one summand as a Kronecker product (paper-level), with the checked instance for `d = 9239`, the modules that now build on it, the prime powers and totient of the ordinary conductor, and the discriminant condition of the row tests with a paper-level proof of what it needs;
+- a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`;
 - the fragments checked after the pin that bear on work packages A1-A2 and B2.
 
 The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, whose targets were checked by hand at the addendum commit.
@@ -38,6 +39,6 @@ The addendum changes the status of no work package, so the registry under `artif
 | `generated/` | Generated LaTeX tables (`work_package_status.tex`, `work_packages.tex`). |
 | `artifacts/` | Machine-readable work-package registry (`work_packages.csv`, `work_packages.json`) and anchor check records. |
 | `figures/` | Family import heatmap (`family_imports.*`); architectural and status diagrams are rendered natively via TikZ in the LaTeX source. |
-| `scripts/` | Registry builder (`build_plan_artifacts.py`), anchor and completion-reference verifiers (`check_source_anchors.py`, `check_completion_refs.py`), source census (`audit_sources.py`), and expository arithmetic checks. |
+| `scripts/` | Registry builder (`build_plan_artifacts.py`), anchor and completion-reference verifiers (`check_source_anchors.py`, `check_completion_refs.py`), source census (`audit_sources.py`), and expository arithmetic checks. `open_predicates.py` lists predicates that are assumed and never concluded (used by the addendum). |
 | [`verification/`](verification/README.md) | Recipe (`CheckExistingEndpoints.lean`, `reproduce_lean_checks.sh`) for printing endpoint types and axioms in Lean. |
 | `build.sh` | Regenerates tables, optionally checks source anchors and completion refs against a checkout, and compiles `report.pdf` with XeLaTeX. |
