@@ -8616,6 +8616,62 @@ gives the required rational ceiling. The theorem
 [`rh_of_combined_norms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormEstimates.lean) also requires
 nonvanishing and the original local bounds for that same norm.
 
+#### Principal valuations and the two ordinary queries
+
+The [local norm criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalNorms.lean) is an existence
+statement. In each generated arithmetic model at each guarded query,
+choose one nonzero rational norm `Q`, the dimensions and a residual
+row. The choices may depend on the model and the query. For a prime
+in the model, prove the corresponding valuation inequality. The
+[pointwise argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLocalFactors.lean) permits a
+different decomposition at each prime, as long as its valuation is
+at most that of `Q`. Generation covers the nonstandard primes too.
+The global logarithm estimate uses the actual numerator and denominator
+of this same `Q`. The theorem `rh_of_local_norms` combines the results
+at `cutoff` and `two * cutoff` by model completeness.
+
+Here is the [principal inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean)
+before rounding. Put `P = S A` for the clearing factor, where `S` is
+the far factorial. At a given prime let `X` be the principal exponent,
+`L` the negative part of the original signed gain numerator,
+`H = Z²` the squared base logarithm denominator and `R` the residual
+correction. The required comparison is
+
+```
+h (A r (m X H − L) − H R) ≤ H P ord_p(Q).
+```
+
+The [unit sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnitBalance.lean) cancels exactly at the
+replicated rank. The remaining [joint price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean)
+is an estimate at the original rank on the actual replicated mesh.
+An alternative [factor criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFactorEstimates.lean)
+combines the [valuations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrincipal.lean) and
+[logarithm prices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrices.lean) of a variable
+number of rational factors. The ceiling errors disappear by dyadic
+refinement. For a width `v`, the [discriminant identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetPrice.lean)
+pays the remaining `v − r` copies of the unit contribution against
+the corresponding jet term.
+
+#### Divisibility of integral homogeneous jets
+
+For a prime `p` and degree `D < p^L`, the [factorial estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetMultiIndex.lean)
+applies to an encoded vector of `N` exponents of total degree `D`.
+Its product of factorials is divisible by `p^k`, where
+`k = max(0, ceil(D/(p−1)) − N L)`. This carries through the
+[signed homogeneous jet sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetHomogeneous.lean), including
+when the sum vanishes. For a nonzero sum `J` the cleared inequality
+is `D ≤ (p−1)(ord_p(|J|) + N L)`.
+
+The [filling degree calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetFillingDegree.lean) recovers
+`D` as the sum of the column heights for each supported exponent.
+The [coordinate specialization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetFillingCoefficients.lean)
+uses either stored signed numerator of the Gaussian rational coefficients
+and arbitrary signed integer series coefficients. This proves the
+integer calculation underlying the factorial estimate in
+`New/Derivatives/Divisibility/Count.lean`. The comparison to the
+field-valued derivatives, the charged substitution and the resulting
+principal gain remain to be established.
+
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
 bound for the powered norm. A proof of the direct product inequality
