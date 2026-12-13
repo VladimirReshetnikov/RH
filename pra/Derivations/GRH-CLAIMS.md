@@ -3482,6 +3482,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftSubstSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSparse.lean) | Represent polynomial terms by exponent and lifted coefficient pairs. |
 | [`GRH/Completion/TerminalNullLiftSubstProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstProduct.lean) | Multiply two lists by enumerating their pairs of terms. |
 | [`GRH/Completion/TerminalNullLiftSubstMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstMultiply.lean) | Distribute a lifted coefficient over the evaluation of a list. |
+| [`GRH/Completion/TerminalNullLiftSubstBlock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstBlock.lean) | Identify a block of terms in the sparse product. |
+| [`GRH/Completion/TerminalNullLiftSubstEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstEvaluation.lean) | Prove multiplicativity of sparse evaluation in the lifted algebra. |
+| [`GRH/Completion/TerminalNullLiftSubstUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstUnit.lean) | Evaluate the single term of the constant unit. |
+| [`GRH/Completion/TerminalNullLiftSubstBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstBound.lean) | Bound the exponents occurring in the list of product terms. |
 | [`GRH/Completion/TerminalNullReplaySourcePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourcePrecision.lean) | Cancel a known prime power from the reduced product. |
 | [`GRH/Completion/TerminalNullReplaySourceReadout`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceReadout.lean) | Recover the raw coordinate and preserve a nonzero remainder. |
 | [`GRH/Completion/TerminalNullSelectionFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSelectionFamily.lean) | Obtain the exact heights and selector bounds for the raw marking of the source family. |
