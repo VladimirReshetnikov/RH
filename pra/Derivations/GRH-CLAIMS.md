@@ -11157,25 +11157,44 @@ The following steps explain which assumptions remain.
 * For degree `d`, all live rows can be checked at
   `K = guardDigits + νₚ(d!)` after multiplication by the
   [row multinomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearGuardCommon.lean).
-  [ReplayLinear.dual_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearDual.lean) gives a second
-  sufficient criterion. For a live row α and degree word β prove
-  `m(α) B(α,β) = m(β) C(β,α)` at the full lift precision, with
-  `m` the multinomial and `B` the substitution before the common
-  multiplier. Prove that the weighted column of `C` vanishes
-  modulo `p^K`. The [weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearGuardValue.lean) represent
-  the original jet coefficients multiplied by `D d!`, where
-  `D` is the common denominator of the factorial-weighted jet.
+  [ReplayLinear.dual_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearDual.lean) uses a
+  second substitution to check these rows by columns. For the
+  actual transpose, [LiftDual.transpose](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTranspose.lean)
+  proves `m(α) B(α,β) = m(β) C(β,α)` in iPRA at full lift precision.
+  Here `m` is the multinomial, `B` is the substitution before the
+  common multiplier and `C` substitutes the transposed matrix.
+  The induction removes one occupied digit on each side and
+  interchanges the two finite sums. It works even when `p` divides
+  `d!` because it never divides by a factorial in the lifted ring.
+* The [weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLinearGuardValue.lean)
+  represent the original jet coefficients multiplied by `D d!`,
+  where `D` is the common denominator of the factorial-weighted jet.
+  [LiftDual.dual_column_zero_prf](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualIntegralColumn.lean)
+  proves in iPRA that the weighted column vanishes modulo `p^K`
+  if each coordinate of the rational pairing is integral at `p`.
+  Integrality is required only after summation over the degree
+  words. [LiftDual.integral_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualEstimate.lean)
+  applies both results to the network in a generated model.
 
 **Remaining application to RH.** Construct the permutations,
 families, diagrams and nonvanishing witnesses of
 `New/Derivatives/Divisibility/Count.lean`. Choose compatible
-input factors and charges and prove the local interpolation
-identities. For the dual criterion, prove the multinomial identity
-for the transposed substitution and the required column vanishing.
+input factors and charges. Prove the local interpolation identities
+and integrality of the actual pairings for the transposed network.
 The series argument still needs support, the scaled exponent
 conditions and equality of the Gaussian block sums for the actual
 terms. Rounding row charges down only bounds the determinant cost.
 The two cofinal bounds for the ordinary queries remain open.
+
+**Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
+takes a finite list of cases for each of `cutoff` and `two * cutoff`.
+Prove in iPRA that at least one case holds under the supply guard
+and an extra query bound. Each case gives a positive scale and
+repetition count and proves either the product test or the corrected
+norm test. The sum of the lifted supply floor and the extra bound
+is an explicit threshold for the near row. The [model criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean)
+allows choices that depend on the generated model and needs no
+list of cases in advance.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
