@@ -10675,13 +10675,62 @@ estimate, one part of the determinant argument.
   Here `u` is the common shift. The bound is independent of the
   choice of mixed directions and of the detected coordinate.
 
-To apply this criterion to RH we still need the permutations,
-families, diagrams and local nonvanishing checks from
-`New/Derivatives/Divisibility/Count.lean`. We need to identify the
-specific homogeneous parts after substitution, supply the admissible
-mixed directions, and expand the supported cells with the displayed
-valuation bound. The two cofinal bounds for the ordinary queries
-also remain open.
+**A finite comparison for lifted directions.** Use
+[`full_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWideJetFull.lean) for the next step of the determinant
+argument. Its inputs may be chosen in each generated model. The aim
+is to establish the hypotheses of the ordinary RH completeness theorem
+without having to exhibit a single iPRA derivation.
+
+At each detected coordinate we need one ordinary matrix `Z` satisfying
+two tests. It may depend on that coordinate and its precision.
+
+* Compare the retained coefficients, after the common shift, with
+  the slot columns of `Z` at precision `P + 1`. Compute `P` using
+  the larger of the common determinant width and `(d + 1)^U`.
+  [`wider_pairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWideJetPairing.lean) preserves the original Schur pairing.
+  Only the source needs a zero tail. Extra columns of the
+  substitution may cancel after summation.
+* For each live slot of degree `d`, the valuation of its nonzero
+  row sum must be at least that of its slot factorial. By
+  [`prices_of_residues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWideJetCongruence.lean) it suffices to match each row to an
+  integral multiple of that factorial modulo `p^νₚ(d!)`. This
+  precision is independent of the column comparison. The quotient
+  supplies a constant power record by [`integral_powered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderRows.lean).
+
+**Degree and order.** Reading a base-`d + 1` exponent alone can
+confuse different total degrees. For example, at base three the
+monomials `x₀⁴` and `x₀ x₁` have exponent four. For a term of
+degree `k` and exponent `e`, use `e + k (1 + d (d + 1)^U)`.
+[`marked_hit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkWeight.lean) recovers the degree and exponent, and
+[`marked_entry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkDecode.lean) recovers every original exponent.
+The support condition is preserved by [`support_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkConvolution.lean)
+for descending Gaussian buffers and by
+[`rational_order`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkRationalOrder.lean) for the ascending rational series.
+
+**A sufficient test for a common rational frame.** When a single
+polynomial expansion works over the grid, [`frame_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderEstimate.lean)
+computes a frame from integral inverse pairs, the row charges and
+the actual height multiplicities. For a raw term of order `l`
+with extra grade `e`, write `d = D s + r` and
+`(p + 1) l + e = D q + r` with the same `r`. The multiplier is
+`p^q / (p^s p^l l!)`. If the remaining factor has valuation at
+least `y`, the test is `I l + D f ≤ e + D (w + y)`, with filling
+charge `f ≤ w`. [`covered_with_charges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetCharges.lean) accounts for the
+determinants. [`weighted_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderWeighted.lean) tests the contracted sum.
+Pointwise divisibility alone cannot justify a coefficient bound,
+as `X^p − X` illustrates on integer samples.
+
+**Remaining application to RH.** Construct the permutations,
+families, diagrams and nonvanishing witnesses of
+`New/Derivatives/Divisibility/Count.lean`. Build the projected
+matrix from the [`Site.replay_action`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySite.lean) determinant identity
+and prove both finite comparisons above. In particular, match
+the marked coefficient programs to the actual homogeneous parts
+and pay for the lifted directions. Rounding row charges down
+bounds the determinant cost but does not establish divisibility
+of the couplings. The common rational frame test would additionally
+require a basis valid across the grid. The two cofinal bounds for
+the ordinary queries remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
