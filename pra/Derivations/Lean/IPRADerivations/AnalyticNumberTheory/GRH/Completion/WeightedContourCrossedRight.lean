@@ -13,7 +13,8 @@ entries that the closed rectangle actually meets.
 
 * `crossedRight J S L U R`: every entry `r` of `R` with `crossingBit J S L U r = 1` (in the closed
   rectangle `[L/S, 2] × [−U/S, U/S]`) has real part different from `2`. It follows from
-  `offRight J R` (`crossed_of_off_right`) and is closed under concatenation (`crossed_append`).
+  `offRight J R` (`crossed_of_off_right`), holds for a list with crossing count zero
+  (`crossed_of_count_zero`), and is closed under concatenation (`crossed_append`).
 * `off_sides_of_crossed_mark`, `marked_off_sides_crossed`: the side marks of `SideMarksLines` keep
   every entry off the sides of the marked rectangle under `crossedRight` alone
   (`SideMarksLines.marked_entry_off_sides` already takes the conditional form).
@@ -41,7 +42,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WeightedContourCrossedRight
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append subst_length)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (reciprocal qone)
@@ -73,7 +74,7 @@ open RHRootGuardExclusion (rootContext roots RootExclusion rh_of_root_exclusion)
 open RHContourExclusion (anchorJ theRoot rootList of_outer)
 open RHEndpointUnit (cutoff unitContext)
 open RHEndpoint (cutoff_ge)
-open RHContourCount (count_ne_of_entry)
+open RHContourCount (count_ne_of_entry count_positive_of_entry)
 open RHContour (IsCutoff AtCutoffs unitJ unitRoot unitRoots mesh)
 open RHContourListsMarked (unitMarkS unitMarkL unitMarkU)
 open WeightedContourTables (chartPoint chartOne weightTable polyTable)
@@ -81,6 +82,9 @@ open WeightedContourNode (residue)
 open WeightedContourSides (chartAgreeH chartAgreeV)
 open WeightedContourContradiction (reference_contour_contradiction)
 open scoped Fm
+
+open private countData from
+  IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedRectangleRootSelection
 
 section Crossed
 
@@ -115,6 +119,24 @@ theorem crossed_of_off_right (J S L U R : PTm n) (h : Γ ⊢[PRAAx] offRight J R
   unfold crossedRight
   exact .allI (.impI (.impI
     ((off_right_at _ _ (var 0) (off_right_shift J R h)).wk.wk.impE Prf.hyp1)))
+
+ipra_subst crossingCount [countData, subst_length]
+
+/-- **A list with no entry in the closed rectangle satisfies the condition vacuously.** If
+`crossingCount J S L U R = 0`, no entry has crossing bit one (a summand is at most the sum,
+`RHContourCount.count_positive_of_entry`). -/
+theorem crossed_of_count_zero (J S L U R : PTm n)
+    (none : Γ ⊢[PRAAx] crossingCount J S L U R ≐ zero) :
+    Γ ⊢[PRAAx] crossedRight J S L U R := by
+  unfold crossedRight
+  have z : Γ.map Fm.shift ⊢[PRAAx] crossingCount (Syn.shift J) (Syn.shift S) (Syn.shift L)
+      (Syn.shift U) (Syn.shift R) ≐ zero := by
+    simpa only [Syn.shift, subst_crossingCount, PTm.subst_zero] using Order.shift_eq none
+  refine .allI (.impI (.impI ?_))
+  exact le_lt_absurd _
+    (le_congr (.eqRefl one) z.wk.wk
+      (count_positive_of_entry _ _ _ _ _ (var 0) Prf.hyp1 Prf.hyp0))
+    (Order.lt_succ_of_le (le_refl zero))
 
 /-- The condition on one point respects equality of points. -/
 theorem crossed_row_congr (J S L U : PTm n) (Δ : List (Fm PTm n)) (r r' : PTm n)
@@ -405,6 +427,7 @@ theorem rh_of_reference_contour_crossed
 end Contour
 
 #print axioms crossed_of_off_right
+#print axioms crossed_of_count_zero
 #print axioms crossed_append
 #print axioms marked_off_sides_crossed
 #print axioms marked_cut_rectangle_crossed

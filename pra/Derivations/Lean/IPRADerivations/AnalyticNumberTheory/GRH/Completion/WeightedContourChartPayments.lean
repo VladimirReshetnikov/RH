@@ -12,7 +12,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourChartF
 * `one_le_right_of_half`, `one_le_right_of_one`: positivity of the right factor of a product;
 * `payR`, `payX₂`, `payX₃`, `perR`, `perX`: the two sides of the three payments;
 * `ChartFrontierPaid`: `ChartFrontier` without `e₂ e₃ δ` and without `pay`, `payQ`, `perimeter`,
-  with the three quotients written into `budget` (15 conjuncts);
+  with the three quotients written into `budget` (14 conjuncts);
 * `chart_frontier_of_paid : ChartFrontierPaid → ChartFrontier` and
   `rh_of_chart_frontier_paid : ChartFrontierPaid → [] ⊢ RiemannIPRA.RH`.
 
@@ -131,7 +131,7 @@ abbrev perX (Ru Rt T Ld ε : PTm 1 → PTm 2) (y : PTm 1) : PTm 2 :=
 
 /-- **The unit chart frontier with the payment quotients fixed.** `ChartFrontier` with
 `e₂ := succ (payX₂ / payR)`, `e₃ := succ (payX₃ / payR)`, `δ := succ (perX / perR)`; the conjuncts
-are, in order, `live`, `same`, `none`, `rightU`, `rightT`, `hP`, `capP`, `hhalf`, `room`, `hD`,
+are, in order, `live`, `same`, `none`, `rightU`, `hP`, `capP`, `hhalf`, `room`, `hD`,
 `bottom`, `top`, `right`, `left`, `budget`. -/
 def ChartFrontierPaid : Prop :=
   ∃ (Ru k Rt T Pw d Ld M ε D K κ : PTm 1 → PTm 2),
@@ -141,7 +141,6 @@ def ChartFrontierPaid : Prop :=
         crossingCount (unitJ y) (unitMarkS Ru Rt y) (unitMarkL Ru Rt y) (unitMarkU Ru Rt y) (Rt y) ≐
           zero) ∧
     (AtCutoffs fun y => unitCrossed Ru Rt Ru y) ∧
-    (AtCutoffs fun y => unitCrossed Ru Rt Rt y) ∧
     (AtCutoffs fun y => length (Pw y) ≐ succ (d y)) ∧
     (AtCutoffs fun y => diskCap (Pw y) (two*Ld y) one (M y) one) ∧
     (AtCutoffs fun y => le two (Ld y*(frontierMesh Ru Rt K T y*unitMarkS Ru Rt y))) ∧
@@ -178,7 +177,7 @@ def ChartFrontierPaid : Prop :=
 
 /-- `ChartFrontier` from `ChartFrontierPaid`: the three payments hold for the ceiling quotients. -/
 theorem chart_frontier_of_paid (h : ChartFrontierPaid) : ChartFrontier := by
-  obtain ⟨Ru, k, Rt, T, Pw, d, Ld, M, ε, D, K, κ, live, same, none, rightU, rightT, hP, capP, hhalf,
+  obtain ⟨Ru, k, Rt, T, Pw, d, Ld, M, ε, D, K, κ, live, same, none, rightU, hP, capP, hhalf,
     room, hD, bottom, top, right, left, budget⟩ := h
   have hAS : AtCutoffs fun y => le one (frontierMesh Ru Rt K T y*unitMarkS Ru Rt y) :=
     fun y hy => one_le_right_of_half _ _ (hhalf y hy)
@@ -189,7 +188,7 @@ theorem chart_frontier_of_paid (h : ChartFrontierPaid) : ChartFrontier := by
   exact ⟨Ru, k, Rt, T, Pw, d, Ld, M, fun y => succ (quo (payX₂ Ru Rt K T Ld M y) (payR Ru Rt K T Ld y)),
     ε, D, fun y => succ (quo (perX Ru Rt T Ld ε y) (perR Ru Rt D y)), K, κ,
     fun y => succ (quo (payX₃ Ru Rt K T Ld κ y) (payR Ru Rt K T Ld y)),
-    live, same, none, rightU, rightT, hP, capP, hhalf, room,
+    live, same, none, rightU, hP, capP, hhalf, room,
     fun y hy => le_succ_quo_mul _ _ (hR y hy), fun y hy => le_succ_quo_mul _ _ (hR y hy), hD,
     bottom, top, right, left, fun y hy => le_succ_quo_mul _ _ (hRp y hy), budget⟩
 

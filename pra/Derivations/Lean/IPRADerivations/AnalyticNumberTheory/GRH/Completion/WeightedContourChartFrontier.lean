@@ -9,8 +9,8 @@ The chain `WeightedContourChartRH` → `…ChartUnit` → `…ChartCaps` → `�
 and fixes the corresponding parameters. What is left is stated here as one proposition:
 
 * `ChartFrontier`: there are parameters `Ru k Rt T Pw d Ld M e₂ ε D δ K κ e₃` (functions of the
-  cutoff) for which the 18 remaining formulas are derivable in the context of a crossed root to
-  the right of the cut, at both cutoffs;
+  cutoff) for which 17 of the 18 remaining formulas are derivable in the context of a crossed root
+  to the right of the cut, at both cutoffs (the eighteenth, `rightT`, follows from `none`);
 * `rh_of_chart_frontier : ChartFrontier → [] ⊢ RiemannIPRA.RH`.
 
 `ChartFrontier` is a statement of existence: the parameters need not be given by a uniform
@@ -45,7 +45,7 @@ open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open ContourCountRoots (capped)
 open ContourJoinTwoLists (leftOn widthOn heightOn)
-open WeightedContourCrossedRight (unitCrossed)
+open WeightedContourCrossedRight (unitCrossed crossed_of_count_zero)
 open RHEndpointUnit (cutoff unitContext)
 open RHEndpoint (cutoff_ge)
 open RHRootGuardExclusion (RootExclusion rh_of_root_exclusion)
@@ -77,12 +77,13 @@ abbrev frontierMesh (Ru Rt K T : PTm 1 → PTm 2) (y : PTm 1) : PTm 2 :=
   mesh (chartF (chartG Ru Rt (chartH Ru Rt) (chartQ Ru Rt) (constSize K) T)) Ru Rt y
 
 /-- **The open part of the unit chart contour route.** There are parameters (functions of the
-cutoff `y`, terms over the variable `t` and the root index `i`) such that the 18 formulas below are
+cutoff `y`, terms over the variable `t` and the root index `i`) such that the 17 formulas below are
 derivable in the context `unitRootContext y` of a crossed root to the right of the cut, at both
-cutoffs `y = n`, `y = 2n`. The conjuncts are, in order, `live`, `same`, `none`, `rightU`, `rightT`, `hP`, `capP`, `hhalf`, `room`, `pay`, `payQ`, `hD`, `bottom`, `top`, `right`, `left`, `perimeter`, `budget`: the first list `Ru` has an
+cutoffs `y = n`, `y = 2n`. The conjuncts are, in order, `live`, `same`, `none`, `rightU`, `hP`, `capP`, `hhalf`, `room`, `pay`, `payQ`, `hD`, `bottom`, `top`, `right`, `left`, `perimeter`, `budget`: the first list `Ru` has an
 entry equal to the root (`live`, `same`); the second list `Rt` has no entry in the cut rectangle
-(`none`); no entry of either list that the marked cut rectangle crosses has real part exactly `2`
-(`rightU`, `rightT`, in the form `WeightedContourCrossedRight.unitCrossed`); the window table
+(`none`); no entry of `Ru` that the marked cut rectangle crosses has real part exactly `2`
+(`rightU`, in the form `WeightedContourCrossedRight.unitCrossed`; the same condition for `Rt` is
+derived from `none` by `WeightedContourCrossedRight.crossed_of_count_zero`); the window table
 `Pw` of length `d + 1` has the disk cap `M` on `|z| ≤ 2·Ld` (`hP`, `capP`), the disk contains the
 window (`hhalf`, `room`), the payments `pay`, `payQ`, `perimeter`, `budget` hold, `1 ≤ D`
 (`hD`), and `Pw` agrees within `ε/D` with the finite reference model `Ψ` at the nodes of the four
@@ -95,7 +96,6 @@ def ChartFrontier : Prop :=
         crossingCount (unitJ y) (unitMarkS Ru Rt y) (unitMarkL Ru Rt y) (unitMarkU Ru Rt y) (Rt y) ≐
           zero) ∧
     (AtCutoffs fun y => unitCrossed Ru Rt Ru y) ∧
-    (AtCutoffs fun y => unitCrossed Ru Rt Rt y) ∧
     (AtCutoffs fun y => length (Pw y) ≐ succ (d y)) ∧
     (AtCutoffs fun y => diskCap (Pw y) (two*Ld y) one (M y) one) ∧
     (AtCutoffs fun y => le two (Ld y*(frontierMesh Ru Rt K T y*unitMarkS Ru Rt y))) ∧
@@ -145,9 +145,9 @@ def ChartFrontier : Prop :=
 /-- **`RiemannIPRA.RH` from the open part of the unit chart contour route.** -/
 theorem rh_of_chart_frontier (h : ChartFrontier) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
-  obtain ⟨Ru, k, Rt, T, Pw, d, Ld, M, e₂, ε, D, δ, K, κ, e₃, live, same, none, rightU, rightT, hP, capP, hhalf, room, pay, payQ, hD, bottom, top, right, left, perimeter, budget⟩ := h
+  obtain ⟨Ru, k, Rt, T, Pw, d, Ld, M, e₂, ε, D, δ, K, κ, e₃, live, same, none, rightU, hP, capP, hhalf, room, pay, payQ, hD, bottom, top, right, left, perimeter, budget⟩ := h
   exact rh_of_sized_chart_contour Ru k Rt T Pw d Ld M e₂ ε D δ K κ e₃
-    live same none rightU rightT hP capP hhalf room pay payQ hD bottom top right left perimeter budget
+    live same none rightU (fun y hy => crossed_of_count_zero _ _ _ _ _ (none y hy)) hP capP hhalf room pay payQ hD bottom top right left perimeter budget
 
 end Contour
 

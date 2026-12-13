@@ -26,7 +26,7 @@ principal part inside the concatenation does not matter.
 * `principalJoin Rv y = append (unitRoots y) (Rv y)`;
 * `ChartFrontierPrincipal`: `ChartFrontierPaid` at `Ru = principalJoin Rv`, `k = var 0`, without
   `live`, `same`, and with `rightU` replaced by `rightV : unitCrossed (principalJoin Rv) Rt Rv y`
-  (13 conjuncts);
+  (12 conjuncts; `rightT` is derived from `none` in `WeightedContourChartFrontier`);
 * `paid_of_principal : ChartFrontierPrincipal → ChartFrontierPaid`;
 * `rh_of_chart_frontier_principal : ChartFrontierPrincipal → [] ⊢ RiemannIPRA.RH`.
 
@@ -100,14 +100,13 @@ abbrev principalJoin (Rv : PTm 1 → PTm 2) (y : PTm 1) : PTm 2 := append (unitR
 
 /-- **The unit chart frontier with the principal root list in front.** `ChartFrontierPaid` at
 `Ru = principalJoin Rv`, `k = var 0`. The conjuncts are, in order, `none`, `rightV`,
-`rightT`, `hP`, `capP`, `hhalf`, `room`, `hD`, `bottom`, `top`, `right`, `left`, `budget`. -/
+`hP`, `capP`, `hhalf`, `room`, `hD`, `bottom`, `top`, `right`, `left`, `budget`. -/
 def ChartFrontierPrincipal : Prop :=
   ∃ (Rv Rt T Pw d Ld M ε D K κ : PTm 1 → PTm 2),
     (AtCutoffs fun y =>
         crossingCount (unitJ y) (unitMarkS (principalJoin Rv) Rt y) (unitMarkL (principalJoin Rv) Rt y) (unitMarkU (principalJoin Rv) Rt y) (Rt y) ≐
           zero) ∧
     (AtCutoffs fun y => unitCrossed (principalJoin Rv) Rt Rv y) ∧
-    (AtCutoffs fun y => unitCrossed (principalJoin Rv) Rt Rt y) ∧
     (AtCutoffs fun y => length (Pw y) ≐ succ (d y)) ∧
     (AtCutoffs fun y => diskCap (Pw y) (two*Ld y) one (M y) one) ∧
     (AtCutoffs fun y => le two (Ld y*(frontierMesh (principalJoin Rv) Rt K T y*unitMarkS (principalJoin Rv) Rt y))) ∧
@@ -145,12 +144,12 @@ def ChartFrontierPrincipal : Prop :=
 /-- `ChartFrontierPaid` from `ChartFrontierPrincipal`: the root of the context is the entry
 `var 0` of the principal part. -/
 theorem paid_of_principal (h : ChartFrontierPrincipal) : ChartFrontierPaid := by
-  obtain ⟨Rv, Rt, T, Pw, d, Ld, M, ε, D, K, κ, none, rightV, rightT, hP, capP, hhalf, room,
+  obtain ⟨Rv, Rt, T, Pw, d, Ld, M, ε, D, K, κ, none, rightV, hP, capP, hhalf, room,
     hD, bottom, top, right, left, budget⟩ := h
   exact ⟨principalJoin Rv, fun _ => var 0, Rt, T, Pw, d, Ld, M, ε, D, K, κ,
     fun y _ => (entry_append_left _ (Rv y) _ _ (root_live unitContext cutoff y one) (.eqRefl _)).andE₁,
     fun y _ => (entry_append_left _ (Rv y) _ _ (root_live unitContext cutoff y one) (.eqRefl _)).andE₂,
-    none, fun y hy => unit_principal_join_crossed Rv Rt y (rightV y hy), rightT, hP, capP, hhalf,
+    none, fun y hy => unit_principal_join_crossed Rv Rt y (rightV y hy), hP, capP, hhalf,
     room, hD, bottom, top, right, left, budget⟩
 
 /-- **`RiemannIPRA.RH` from the unit chart frontier with the principal root list in front.** -/
