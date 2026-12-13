@@ -8637,6 +8637,19 @@ plus `2r·z`, where `z` is zero except for the [level loss](Lean/IPRADerivations
 accepts either the divisibility or a separate relation at each remaining
 prime.
 
+The [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectedTests.lean) now needs only a
+[basis at each remaining prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableBasis.lean). Keep the original
+matrix `A` and the direct exponents `b,d` above. In the initial coordinates
+test each entry `N/B` by `p^max(0, v_p(B) + d − b) ∣ |N|`.
+If the computed recurrence fails and some entry fails, choose a
+nonsingular rational basis `S` in the generated model. Check the same
+divisibility on the entries of the [computed solution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableCanonical.lean)
+of `S U = A S`. This is [equivalent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableAdjustments.lean) to the required
+family of invariant lattices under the source and degree hypotheses.
+The choices may depend on the prime. The [determinant descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableDecision.lean)
+recovers the bounded pivot test for the integral full-rank field data.
+No uniform program selecting the bases is required.
+
 [`rh_of_packet_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPacketSamples.lean) combines this
 test with a reflected projection. The [order of construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReflectionOrder.lean)
 matters because the packet reads the final precision. Compute the prices
@@ -8648,6 +8661,18 @@ route to the two queries. It leaves open the simultaneous choice of
 packet and field, the estimates below, the tracked minor and live
 entries, the residual arithmetic tests and all three cost inequalities.
 The choices may depend on the generated model and the query.
+
+The [full-width construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiteralPlans.lean) specializes
+this implication to one concrete packet. Set the number of columns
+to `K·classes`, take zero extra ramification and use the ninth power
+of the weight base for the scale. Three literal labels give the
+[exact Gram calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitLiteralGram.lean). The
+[clocked packet](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingletonClocked.lean) retains these labels when
+the companion library is appended. [Domination](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiteralBase.lean)
+supplies the precision guard. A valid [one-class level](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPacketActionSingleton.lean)
+is available from empty tuples. The determinant, field, live entries,
+local tests and costs must still hold for the same configured sample.
+In particular, the one-class level does not fix the source width `K`.
 
 For the reflected packet, [the singleton action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingletonOrbit.lean)
 supplies the source permutation and its identity discrepancy. The
@@ -9102,6 +9127,15 @@ The four tasks below describe what is needed for a determinant proof.
    imply at least two classes and improve the [mass bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryMass.lean)
    for `q ≠ 3`. Establish their availability at the required primes. The
    [small-prime check](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorCount.lean)
+   On the admissible progression, [one computed norm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryDecision.lean)
+   detects representation by `i² + 9239j² = q`. If the norm differs
+   from `q`, the [class and mass bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryGain.lean)
+   follow directly. Equality alone does not produce an isometry.
+   Any actual rank-zero to rank-one return must have
+   [height](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinarySpectrum.lean) `4qj²` or `16i²j²`.
+   The [small-height case](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryEstimate.lean)
+   `y < 16q` forces `q = 1 + 9239j²` and `y = 16j²`. Control the
+   represented primes or show that enough other primes remain.
    concerns the algebraic list outside the admissible progression.
    Bound the number of matching classes, prove the required coverage
    and match the full cyclotomic marking to the places.
@@ -9238,17 +9272,18 @@ The four tasks below describe what is needed for a determinant proof.
    with an effective reciprocal off the center in each isolation
    neighborhood. The [origin column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaKernelOriginFiber.lean)
    supplies a canonical invertible multiplier for every zero.
-   At [dyadic torsion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDyadicZeros.lean) the zeros
-   are exactly the lattice points. This covers all signed addresses on
-   [power-of-two meshes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDyadicMesh.lean) for `d ≥ 5`.
-   The [interpolation determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDyadicFiberLaw.lean)
-   has a computed inverse away from the two signed lattice diagonals.
-   On general meshes an extra zero forces [three-mode cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaBandObstruction.lean)
-   at a middle-third residue after doubling. In the vertical case
-   the [central time](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaBandTimes.lean) is at most
-   `T/9` and the adjacent times are at least `25(T−1)/9`. Exclude
-   cancellation there and on the horizontal middle third of an integral
-   row. Identify the section with the CM reference.
+   The [vertical](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaVerticalLaw.lean) and
+   [horizontal](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaHorizontalExcludes.lean) middle-third
+   estimates exclude cancellation on arbitrary signed meshes.
+   For `B ≥ 1` and `d ≥ 5`, [the zeros](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaGlobalZeros.lean)
+   are exactly the pairs with both signed coordinates divisible by
+   `2B`, with explicit quotients. Away from the two signed diagonals
+   the [two-node determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaGlobalDeterminant.lean)
+   has a computed inverse. The [interpolation theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaGlobalDataLaw.lean)
+   characterizes the data that can be fitted. At a singular pair the
+   [null space](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaGlobalNullLine.lean) is a line determined by
+   one sample at a separated auxiliary node. Identify the section
+   with the CM reference.
    For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
