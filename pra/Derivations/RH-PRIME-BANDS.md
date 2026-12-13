@@ -357,9 +357,11 @@ There are at least $L/(32\pi)-2$ such intervals
 `unitContext`). This gives
 the component count required for the dilation band when the
 available window has length comparable to the log scale and
-the height bound is fixed. Still open: using this count to exclude
-the high-ordinate crossed roots, which is the remaining
-`RootExclusion` → `RiemannIPRA.RH` step.
+the height bound is fixed. [`rh_of_high_root_exclusion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerHighOrdinate.lean)
+records the resulting reduction: `[] ⊢ RiemannIPRA.RH` follows from
+`HighRootExclusion` at the two cutoffs. That hypothesis excludes crossed
+roots right of the cut with $|\gamma|>1/16$. Still open: proving the two
+high-ordinate exclusions.
 
 ### Separate all the prime samples at once
 
