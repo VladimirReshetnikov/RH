@@ -58,10 +58,20 @@ private theorem defect {A M : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   qDivisible_congr _ _ ((matSub_at _ _ _ _ _ _ hi hj).eqTrans (qsub_congr ha hb)).eqSymm
     (valuation hp u e r)
 
+/- `SpreadNeighborSplitChart.columns` and `SpreadNeighborSplitChart.rows` are also declared by
+`SpreadNeighborTraceClassSplitCatalogImage` and `SpreadNeighborTraceClassSplitRows`, and the umbrella
+imports all three modules. The two tables of this module therefore live in `Cube` and are exported:
+modules that import this one keep writing `columns` and `rows`. -/
+namespace Cube
+
 def columns (a b t : PTm n) := four a b t t
 def rows (a b t w : PTm n) := four w (b*w) (t*w) (t*a*w)
 ipra_subst columns [subst_four]
 ipra_subst rows [subst_four]
+
+end Cube
+
+export Cube (columns rows subst_columns subst_rows)
 
 theorem inverse_chart {M a b t w : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (u : Γ ⊢[PRAAx] M ≐ succ (pred M))
