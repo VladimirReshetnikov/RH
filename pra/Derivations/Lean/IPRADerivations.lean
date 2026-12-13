@@ -7243,6 +7243,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelGuard
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHenkinParameter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHenkinTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHenkinChain
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHenkinPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelInduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelTerms
