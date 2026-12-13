@@ -11380,16 +11380,49 @@ The following steps explain which assumptions remain.
   [LiftDual.selector_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetSelectors.lean)
   combines the explicit network with this degree-only criterion.
 
-**Remaining application to RH.** Choose the actual column selectors,
-permutations, charges and nonvanishing witnesses for the application
-of `New/Derivatives/Divisibility/Count.lean`. Prove the scaled
-integrality of the transposed pairings for the actual series.
-The series argument still needs support, the scaled exponent
-conditions and equality of the Gaussian block sums for the actual
-terms. Rounding row charges down only bounds the determinant cost.
-These local results must give the prime estimates for the same
-nonzero determinant used for the global size estimate. The two
-cofinal bounds for the ordinary queries remain open.
+#### Grades for the actual transposed coupling
+
+Write `V = p^J` and let `D` denote the uniformizer degree. For the
+matrix used in the dual jet, fix a place, an edge of exponent `e`
+and a row. Restrict the transpose to the source variables at the
+place and its partner. The following steps work at any lift precision.
+
+* [ReplayLinear.contracted_pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripPair.lean)
+  evaluates the contraction over the common source column. A pair of
+  live slots with row fees `x,y` contributes the old direction pairing
+  times `p^((p^e)*x + y)`, reduced in the lift. A nonzero coordinate
+  [determines both addresses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripAddresses.lean).
+* [ReplayLinear.coupling_grade](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripCoupling.lean)
+  proves the divisibility equations in iPRA for every source
+  multi-index of total degree `p^e` and every partner slot. A mixed
+  multinomial supplies a factor of `p`. A pure one uses the contraction
+  above. The residual grade counts the frame prices after the row
+  fees have been paid. An inactive slot gets the threshold `V I`,
+  which [leaves the charge unchanged](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayResidualPadTrace.lean)
+  on every supported determinant word.
+* If the selected column counts fit the network counts and the total
+  row fee `f` fits `w`, the [per-word allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripAllowance.lean)
+  gives `⌊(V d + g)/(V D)⌋ ≤ u−f` for a word of degree `d` and
+  residual charge `g`. This is the exponent used to scale its
+  transposed pairing.
+* [ReplayLinear.edge_powers_integral](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripPowers.lean)
+  proves integrality of a sum of powered terms with integral scalar
+  weights. Each selected factor must agree modulo `p` with a sum of
+  scalar multiples of contracted coefficients whose grades fit its
+  assigned grade. [LiftDual.powered_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPoweredSelectors.lean)
+  uses such sums for the derivative estimate. After multiplying both
+  sides by the common jet denominator times `d!`, the comparison
+  needs precision equal to the valuation of that clearing factor.
+
+**Remaining application to RH.** Construct the powered expansions of
+the actual scaled transposed pairings and prove the cleared comparisons
+in [LiftDual.poweredRows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPowered.lean).
+Identifying the full series from the coupling coefficients
+still needs the support and exponent bounds and the Gaussian block
+identities. Choose the actual selectors and permutations, bound their
+counts and fees, and exhibit nonvanishing for the same determinant
+used in the global size estimate. The two cofinal bounds for the
+ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
