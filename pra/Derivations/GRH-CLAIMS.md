@@ -4432,6 +4432,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullGradeBudgetDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDigits.lean) | Compute exponent measurements of sums and ledgers. |
 | [`GRH/Completion/TerminalNullGradeBudgetWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetWeights.lean) | Read the encoded exponent of a scaled pair. |
 | [`GRH/Completion/TerminalNullGradeBudgetKronecker`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetKronecker.lean) | Use scaled exponent equality to prove containment for a ledger. |
+| [`GRH/Completion/TerminalNullGradeBudgetDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDegree.lean) | Compute the total degree of an individual mixed exponent vector. |
+| [`GRH/Completion/TerminalNullGradeBudgetExtent`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetExtent.lean) | Sum the degrees over the selected mixed terms. |
 | [`GRH/Completion/TerminalNullRawOrderUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderUnit.lean) | The empty direction list contributes a unit fraction at every denominator scale. |
 | [`GRH/Completion/TerminalNullRawOrderConstant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderConstant.lean) | Compute the power sum of one constant record exactly for any well-formed rational. |
 | [`GRH/Completion/TerminalNullRawOrderRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderRows.lean) | Turn a direct integrality proof into a powered coefficient at arbitrary precision. |
