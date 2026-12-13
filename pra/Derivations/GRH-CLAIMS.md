@@ -7303,8 +7303,11 @@ The four tasks below describe what is needed for a determinant proof.
    nonzero constant term tests. These give the [Euler rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
    in positive degree. The [labelled grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceCauchy.lean)
    supplies Cauchy names for its roots. Identify them with the
-   required embeddings and prove the mixed readings. Construct
-   the rational filling matrix and bound its rows and conjugates at
+   required embeddings. For each source element `H`, prove the
+   [sample comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicSampling.lean)
+   with its [computed signed readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicEncoding.lean)
+   at their common scale. Construct the rational filling matrix
+   and bound its rows and conjugates at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The general route also needs two multiplier estimates. On
    the paired route [unit packets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLift.lean)
@@ -8017,11 +8020,20 @@ determinant argument.
   The [labelled samples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceAgreement.lean)
   recover the normalized modulus and the same Hankel matrix as the
   integer companion powers. Both programs select [the same basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourcePivot.lean).
-  [Mixed samples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceMoments.lean)
+  For any rational polynomial `H` of degree below `m`,
+  [multiplying the Hankel matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicObservation.lean)
+  by its ascending coefficient column gives the traces
+  `tr(A^i H(A))` for `i < m`. [Clearing that column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicClearing.lean)
+  produces a positive common denominator and signed integers.
+  The [arithmetic calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicEncoding.lean)
+  recovers both lists of normalized coefficients. This verifies
+  the encoding for a given `H`. To identify the [labelled solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicSampling.lean)
+  outputs, compare the scaled samples with these integers under
+  the trace clock's bounds. The [mixed power sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceMoments.lean)
   have an explicit Cauchy bound. A [single accurate comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceNumerical.lean)
-  at a sufficiently late mesh transfers to the prescribed grid.
-  Establish that comparison for the actual source readings and
-  prove irreducibility and the required integral mixed traces.
+  at a sufficiently late mesh transfers to the prescribed grid
+  for the mixed trace test. Establish the required comparisons
+  for the actual source readings and prove irreducibility.
   For the cyclotomic part, the [identity trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDegree.lean)
   is `φ(P)`. The [scaled coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumZetaCoordinate.lean)
   has error at most `NA/(P·2^t)` for `N` coefficients bounded by `A`
