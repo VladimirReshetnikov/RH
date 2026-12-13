@@ -8365,9 +8365,41 @@ matrix. The relation can depend on the prime. This tests the combined
 Gram and scalar product, so checking only the denominator of the
 volume entry would be insufficient.
 
-The open existence problem is
-to meet the orbit, determinant, scalar and local requirements and all
-three cost tests on the same sample at each query.
+For a fixed sample the [unscaled recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeRecurrenceSlope.lean)
+is independent of the prime. At a required prime let `m` be its degree,
+`i` the selected worst index and `b,d` the positive and negative
+direct exponents. If `i < m`, put `k = m − i` and write the stored
+coefficient as `N/B`. The [single divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeRecurrenceWorst.lean)
+`p^max(0, v_p(B) + k·d − k·b) ∣ |N|` is sufficient for the vector test.
+It is equivalent to the computed slope condition. This does not assert
+that every possible local relation passes this particular test.
+
+A positive debit forces an [actual contributor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeSupport.lean).
+The gain must pay the loss and a whole rounding unit. There must be a
+unit place and a positive power below the far cutoff, at the twist
+prime or with the inert sign and odd exponent. The [two cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeProfile.lean)
+use the partner cutoff for a class-one place or require a selected
+place, an unselected partner and `near·p^e < far`.
+Outside that profile a prime survives only if it divides a corrected
+entry denominator **and** the selected coefficient denominator contains
+the [first uncovered power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeRecurrenceDenominator.lean).
+The allowance per degree step is twice the direct index request,
+plus `2r·z`, where `z` is zero except for the [level loss](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeRecurrenceLevel.lean)
+`2·lifts·placeCount·base` at the exceptional prime. The [residual test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryResidual.lean)
+accepts either the divisibility or a separate relation at each remaining
+prime.
+
+[`rh_of_packet_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPacketSamples.lean) combines this
+test with a reflected projection. The [order of construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReflectionOrder.lean)
+matters because the packet reads the final precision. Compute the prices
+and conjugation parameters, reflect at that precision, and copy the
+resulting matrix onto the initial sample. Applying the price and
+conjugation steps now gives exactly the same final packet. Its dimensions
+and orthogonality follow from the slot range. This is one sufficient
+route to the two queries. It leaves open the simultaneous choice of
+packet and field, the estimates below, the tracked minor and live
+entries, the residual arithmetic tests and all three cost inequalities.
+The choices may depend on the generated model and the query.
 
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
@@ -8639,6 +8671,14 @@ The four tasks below describe what is needed for a determinant proof.
    needs the second Gram only on the first retained space.
    The more general [joint test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLevelEnergy.lean) permits
    any split of the total energy allowance `256d`.
+   For the [reflected construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitReflection.lean),
+   reflect in the range of a generated packet matrix and retain slots
+   below `D`. The [lost energy](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPacketProjectionSlotLoss.lean) is exactly
+   the squared norm on the omitted slots. One can bound each omitted
+   entry and each raw amplitude difference separately. The
+   [signed discrepancy](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitDiscrepancy.lean) then needs
+   no independent witness. Prove these bounds, the source address
+   identities and the link price in the [ordinary packet test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRawOrbit.lean).
    For the second moment, supply the integral lattice data,
    basis codes and marked maps, and
    prove the weighted lower bound for the count of
@@ -8788,7 +8828,12 @@ The four tasks below describe what is needed for a determinant proof.
    [sum over target ranks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorAggregate.lean)
    therefore uses one grid per source. The [mass estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorMass.lean)
    needs a bound on the number of solutions of the two CM trace
-   equations on this grid. The
+   equations on this grid. At the base rank, the [imaginary block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithSlimExact.lean)
+   determines the modified rank by its nonzero columns. Count all
+   isometries to ranks below `r` in one [filtered grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithSlimCut.lean)
+   at scale `p`. A [strict shortfall](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithSlimBudget.lean)
+   `shortCount(p,r) < r·baseOrder` for some `r ≤ sampleSize` forces at
+   least two classes. The strict bound remains to be proved. The
    [small-prime check](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorCount.lean)
    concerns the algebraic list outside the admissible progression.
    Bound the number of matching classes, prove the required coverage
@@ -8918,10 +8963,16 @@ The four tasks below describe what is needed for a determinant proof.
    gives explicit thresholds for four independent clocks and the
    [common phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityNativeMinor.lean)
    recovers the minor at each native sample. The [square error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityTableSquare.lean)
-   compares with the common-clock Plücker table. Reconcile the nested
-   sum clocks and prove interpolation at
-   arbitrary arguments. Exclude zeros of sigma outside the isolated
-   neighborhoods and identify the section with the CM reference.
+   compares with the common-clock Plücker table. A [common cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaParityLimit.lean)
+   controls all six entries. The [four-point law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaKernelFour.lean)
+   and [two-node interpolation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaKernelAddition.lean)
+   now hold at all signed addresses, including coincident points and
+   zeros. The zeros form a [uniformly discrete subgroup](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaZeroGroupLaw.lean)
+   with an effective reciprocal off the center in each isolation
+   neighborhood. The [origin column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaKernelOriginFiber.lean)
+   supplies a canonical invertible multiplier for every zero.
+   Exclude additional zeros away from the lattice and identify the
+   section with the CM reference.
    For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
