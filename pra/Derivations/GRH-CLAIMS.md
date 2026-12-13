@@ -4613,6 +4613,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftDualError`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualError.lean) | Test a scaled transpose equality at indices of the specified degree. |
 | [`GRH/Completion/TerminalNullLiftDualLayer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualLayer.lean) | State the full induction invariant by a quantifier-free equation. |
 | [`GRH/Completion/TerminalNullLiftDualExchange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualExchange.lean) | Read and reverse the rectangular transpose hypothesis. |
+| [`GRH/Completion/TerminalNullLiftDualTableFlip`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTableFlip.lean) | Choose a rectangular transpose using the existing table constructor. |
+| [`GRH/Completion/TerminalNullLiftDualTableTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTableTest.lean) | Reduce the guarded test to columns of the transposed substitution given balance. |
 | [`GRH/Completion/TerminalNullLiftDualTermData`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermData.lean) | Encode the terms of the predecessor sum. |
 | [`GRH/Completion/TerminalNullLiftDualTermSelector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermSelector.lean) | Recognize the exponent selector of a linear product. |
 | [`GRH/Completion/TerminalNullLiftDualTermMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermMultiply.lean) | Commute the coefficient sum with a lifted multiplier. |
