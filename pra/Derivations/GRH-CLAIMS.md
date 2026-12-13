@@ -8199,10 +8199,24 @@ is `D·(p−j)` for the rate denominator `D`, uniformly over the
 conjugates. [`rh_of_coefficient_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCoefficientSamples.lean)
 uses this test for [both scalars](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCoefficients.lean)
 and allows either direct determinant bounds or the
-[ambient Gram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountGram.lean). The remaining work
-includes finding the two samples with these polynomials and proving
-that their combined archimedean and finite costs meet inequalities
-1, 2 and 4.
+[ambient Gram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountGram.lean).
+
+[`rh_of_local_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryLocalSamples.lean) fixes the two
+[scalar rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalCosts.lean) at multiplicity one for gamma
+and the number of columns for volume. The [finite fees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCorrections.lean)
+then fit automatically. The [remaining cost tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountChecks.lean)
+are the covolume inequality, a natural-number lower bound on volume
+decay relative to growth and the jet gap, and a [bit bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountFillingBits.lean)
+on the filling parameters including the gamma price. The last test pays
+for [all auxiliary columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountAuxiliary.lean).
+
+For example, the [literal entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountReciprocalEntry.lean)
+`4⁻ʲ` has a nonzero coefficient and meets the signed archimedean
+bound at price `−D·j` on every sampling grid. This proves only those
+two properties. In particular, the fixed rows must still pass the local
+valuation tests for the chosen entries. The open existence problem is
+to meet the orbit, determinant, scalar and local requirements and all
+three cost tests on the same sample at each query.
 
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
