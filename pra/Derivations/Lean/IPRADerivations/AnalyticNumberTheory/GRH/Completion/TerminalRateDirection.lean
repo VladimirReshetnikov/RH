@@ -80,16 +80,16 @@ def scale (s : Inputs) (x t B M L : PTm 1) :=
   let w := offWeight x z.far b
   fact z.far*levelPower f*(u*b+monus f u*w)*logNum M (fact L) b
 
-theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
+theorem at_discriminant (s : Inputs) (x t B D M L : PTm 1)
     (left : s.leftModulus = num 18480)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
     (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
     (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s x))
     (mesh : Γ ⊢[PRAAx] le (meshFloor s x t) M)
-    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t (normalize s x seed)) L) :
-    let D := normalize s x seed
+    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t D) L) :
     let p := level s x t D
     let z := data s x t B p
     let E := levelPower (fullCount s.leftModulus x)
@@ -98,15 +98,15 @@ theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
     let Z := scale s x t B M L
     Γ ⊢[PRAAx] (E*U+Δ ≐ fact z.far*jets s x t B D M L) ⋏
       le (num 13*Z) Δ ⋏ le Δ (num 30*Z) := by
-  intro D p z E U Δ Z
+  intro p z E U Δ Z
   let H := harmonicHorizon (atNear s x t)
   have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) principal
   have orig : Γ ⊢[PRAAx] dvd (num 18480) s.leftModulus := by
     rw [left]
     exact dvd_self' (Common.succ_pos (num 18479))
-  have cert := TerminalRateLevel.choose s x t B seed srcF srcG large orig div
-  have bounds := TerminalRateLevel.bounds s x t seed srcF srcG places
+  have cert := TerminalRateSelected.selected s x t B D srcF srcG large orig div
+    bounds.andE₁ bounds.andE₂
   have guards := cofinal_weight_guards s x t B srcF srcG principal orig
   have hM := mesh_positive (x*z.base) (fullCount s.leftModulus x)
     (scaledExponent (nearRank x) (fullCount s.leftModulus x)) E M guards.andE₂.andE₁ mesh
@@ -125,6 +125,30 @@ theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
     (monus (fullCount s.leftModulus x) (length z.places)) z.base (offWeight x z.far z.base)
     z.far U hM off.andE₁ off.andE₂ hRow price.andE₂ unit.andE₂
 
+theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
+    (left : s.leftModulus = num 18480)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (mesh : Γ ⊢[PRAAx] le (meshFloor s x t) M)
+    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t (normalize s x seed)) L) :
+    let D := normalize s x seed
+    let p := level s x t D
+    let z := data s x t B p
+    let E := levelPower (fullCount s.leftModulus x)
+    let U := allUnits z (column M L) z.far (var 0)
+    let Δ := amount s x t B D M L
+    let Z := scale s x t B M L
+    Γ ⊢[PRAAx] (E*U+Δ ≐ fact z.far*jets s x t B D M L) ⋏
+      le (num 13*Z) Δ ⋏ le Δ (num 30*Z) := by
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  exact at_discriminant s x t B (normalize s x seed) M L left srcF srcG large div hB
+    (TerminalRateLevel.bounds s x t seed srcF srcG places) mesh horizon
+
+#print axioms at_discriminant
 #print axioms at_level
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateDirection

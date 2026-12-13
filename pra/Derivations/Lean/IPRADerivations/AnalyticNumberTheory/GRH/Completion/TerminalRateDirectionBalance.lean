@@ -65,7 +65,7 @@ def diagram (s : Inputs) (x t B D M L : PTm 1) :=
 
 def branch (x m f F P : PTm 1) := F*overhead x m+f*m*pw (auxiliaryRank x) (num 8)*P
 
-def balance (s : Inputs) (t B D M L : PTm 1) (a : Columns) (cost : ZT 1) :=
+def test (s : Inputs) (t B D M L : PTm 1) (r : PTm 1) (cost creditLimit : ZT 1) :=
   let x := cutoffCoordinate
   let p := level s x t D
   let z := data s x t B p
@@ -81,21 +81,24 @@ def balance (s : Inputs) (t B D M L : PTm 1) (a : Columns) (cost : ZT 1) :=
   let g := credit F f E z.lifts (x*b) z.rank (totalPlaceCount x) A P (logNum M F (x*b)) W
     (diagram s x t B D M L) (branch x z.lifts f F P) q u (logNum M F x) (logNum M F z.far)
     (fact z.far) (amount s x t B D M L)
-  check z (selected s t B a) (denominator s x t B) one (divisor F E z.lifts q) M L cost (ceiling s t B a) g
+  check z r (denominator s x t B) one (divisor F E z.lifts q) M L cost creditLimit g
 
-theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (cost : ZT 1)
+def balance (s : Inputs) (t B D M L : PTm 1) (a : Columns) (cost : ZT 1) :=
+  test s t B D M L (selected s t B a) cost (ceiling s t B a)
+
+theorem reduce (s : Inputs) (t B D demand N : PTm 1) (r : PTm 1) (cost creditLimit : ZT 1)
     (left : s.leftModulus = num 18480)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
     (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
-    (hB : Γ ⊢[PRAAx] le one B) :
+    (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate)) :
     let x := cutoffCoordinate
-    let D := normalize s x seed
     let p := level s x t D
     let fee := price s x t B p D demand N
-    (Γ ⊢[PRAAx] balance s t B D fee.mesh fee.horizon a cost) →
-    (Γ ⊢[PRAAx] TerminalRateArchSchedule.balance s t B D fee.mesh fee.horizon a cost) := by
-  intro x D p fee h
+    (Γ ⊢[PRAAx] test s t B D fee.mesh fee.horizon r cost creditLimit) →
+    (Γ ⊢[PRAAx] TerminalRateArchSchedule.test s t B D fee.mesh fee.horizon r cost creditLimit) := by
+  intro x p fee h
   let M := fee.mesh
   let L := fee.horizon
   let z := data s x t B p
@@ -109,15 +112,35 @@ theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (cost : 
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have clock := TerminalGainArchSharedClock.paid s x t D (succ demand) N sources.andE₁ sources.andE₂ places
-  have main := TerminalRateDirection.at_level s x t B seed M L left sources.andE₁ sources.andE₂
-    large div hB clock.andE₁ clock.andE₂.andE₁
-  exact apply_credit z (selected s t B a) (denominator s x t B) M L F f z.lifts x b z.rank
+  have main := TerminalRateDirection.at_discriminant s x t B D M L left sources.andE₁ sources.andE₂
+    large div hB bounds clock.andE₁ clock.andE₂.andE₁
+  exact apply_credit z r (denominator s x t B) M L F f z.lifts x b z.rank
     (totalPlaceCount x) A P (logNum M F (x*b)) W (diagram s x t B D M L)
     (jets s x t B D M L) (branch x z.lifts f F P) (rate z.far)
     (fact (harmonicHorizon (atNear s x t))) z.far (fact x) (fact z.far) (phi s.leftModulus)
     u (logNum M F x) (logNum M F z.far) (allUnits z (column M L) z.far (var 0))
-    (amount s x t B D M L) cost (ceiling s t B a) main.andE₁ h
+    (amount s x t B D M L) cost creditLimit main.andE₁ h
 
+theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (cost : ZT 1)
+    (left : s.leftModulus = num 18480)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B) :
+    let x := cutoffCoordinate
+    let D := normalize s x seed
+    let p := level s x t D
+    let fee := price s x t B p D demand N
+    (Γ ⊢[PRAAx] balance s t B D fee.mesh fee.horizon a cost) →
+    (Γ ⊢[PRAAx] TerminalRateArchSchedule.balance s t B D fee.mesh fee.horizon a cost) := by
+  intro x D p fee
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have bounds := TerminalRateLevel.bounds s x t seed sources.andE₁ sources.andE₂ places
+  exact reduce s t B D demand N (selected s t B a) cost (ceiling s t B a) left
+    sources large div hB bounds
+
+#print axioms reduce
 #print axioms at_price
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateDirectionBalance

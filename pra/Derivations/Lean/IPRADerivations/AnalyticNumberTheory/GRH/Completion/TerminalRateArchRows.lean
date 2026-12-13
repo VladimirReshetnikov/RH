@@ -102,21 +102,21 @@ def credit (s : Inputs) (x t B D M L : PTm 1) :=
   TerminalRateArchCredit.credit z.base V H h (phi z.modulus) (length z.places) (totalPlaceCount x)
     (logNum M F x) (logNum M F z.far) (V*coefficient s x t) U (width s x t L) (diagram s x t B D M L)
 
-theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
+theorem at_discriminant (s : Inputs) (x t B D M L : PTm 1)
     (left : s.leftModulus = num 18480)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
     (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
     (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s x))
     (mesh : Γ ⊢[PRAAx] le (meshFloor s x t) M)
-    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t (normalize s x seed)) L) :
-    let D := normalize s x seed
+    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t D) L) :
     let p := level s x t D
     let w := width s x t L
     Γ ⊢[PRAAx] le one w ⋏ zle (credit s x t B D M L)
       (ZT.ofNat w*TerminalRateResidual.credit s x t B p M L) := by
-  intro D p w
+  intro p w
   let z := data s x t B p
   let f := fullCount s.leftModulus x
   let cfg := atNear s x t
@@ -130,8 +130,8 @@ theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
   have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
     rw [left]
     exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
-  have cert := TerminalRateLevel.choose s x t B seed srcF srcG large orig div
-  have bounds := TerminalRateLevel.bounds s x t seed srcF srcG places
+  have cert := TerminalRateSelected.selected s x t B D srcF srcG large orig div
+    bounds.andE₁ bounds.andE₂
   have price := TerminalGainArchActualPrice.cofinal s x t B D M L srcF srcG principal orig six hB
     bounds.andE₁ bounds.andE₂ cert.andE₁ cert.andE₂.andE₁ mesh horizon
   refine .andI ?_ ?_
@@ -152,6 +152,26 @@ theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
       (z.rank*allUnits z (column M L) z.far (var 0))
       (centreAt H L (scalarAt src.centerPos (var 0))) (centreAt H L (scalarAt src.centerNeg (var 0))) price
 
+theorem at_level (s : Inputs) (x t B seed M L : PTm 1)
+    (left : s.leftModulus = num 18480)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (mesh : Γ ⊢[PRAAx] le (meshFloor s x t) M)
+    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t (normalize s x seed)) L) :
+    let D := normalize s x seed
+    let p := level s x t D
+    let w := width s x t L
+    Γ ⊢[PRAAx] le one w ⋏ zle (credit s x t B D M L)
+      (ZT.ofNat w*TerminalRateResidual.credit s x t B p M L) := by
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  exact at_discriminant s x t B (normalize s x seed) M L left srcF srcG large div hB
+    (TerminalRateLevel.bounds s x t seed srcF srcG places) mesh horizon
+
+#print axioms at_discriminant
 #print axioms at_level
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateArchRows
