@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinarySignedSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountGram
 
-/-! A coefficient test for each scalar and either the direct Gram estimates or the ambient size estimate suffice for the signed sample criterion. -/
+/-! A direct or coefficient bound for each scalar and either the direct Gram estimates or the ambient size estimate suffice for the signed sample criterion. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1890000
@@ -60,7 +60,7 @@ theorem signed_of_coefficients (y : PTm 1) (h : coefficientSamples y) : signedSa
       src.andE₁.wk src.andE₂.wk
       (le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)) (item use 0)).andE₁
   have sides : determinants q a ∈ theory M x := det.elim id (u.determinants_of_size gen a hd)
-  exact ⟨p,C,X,word,a,conj,minor,u.measure c g v hd fit sides,u,ht,pay⟩
+  exact ⟨p,C,X,word,a,conj,minor,(TerminalRateAccount.measured_iff (p := q) c g v).mpr ⟨fit,sides⟩,u,ht,pay⟩
 
 theorem rh_of_coefficient_samples (first : coefficientSamples cutoff)
     (second : coefficientSamples (two*cutoff)) :
