@@ -93,7 +93,7 @@ open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open ContourCountRoots (capped)
 open ContourJoinTwoLists (leftOn widthOn heightOn)
-open SideMarksOffSides (offRight)
+open WeightedContourCrossedRight (unitCrossed)
 open RHEndpointUnit (cutoff unitContext)
 open RHEndpoint (cutoff_ge)
 open RHRootGuardExclusion (RootExclusion rh_of_root_exclusion)
@@ -128,8 +128,8 @@ theorem rh_of_based_chart_contour
     (none : AtCutoffs fun y =>
       crossingCount (unitJ y) (unitMarkS Ru Rt y) (unitMarkL Ru Rt y) (unitMarkU Ru Rt y) (Rt y) ≐
         zero)
-    (rightU : AtCutoffs fun y => offRight (unitJ y) (Ru y))
-    (rightT : AtCutoffs fun y => offRight (unitJ y) (Rt y))
+    (rightU : AtCutoffs fun y => unitCrossed Ru Rt Ru y)
+    (rightT : AtCutoffs fun y => unitCrossed Ru Rt Rt y)
     (capsU : AtCutoffs fun y =>
       capped (unitJ y) (unitMarkS Ru Rt y) (unitMarkU Ru Rt y) (Ru y) (H y) (Q y))
     (capsT : AtCutoffs fun y =>

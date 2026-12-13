@@ -45,7 +45,7 @@ open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open ContourCountRoots (capped)
 open ContourJoinTwoLists (leftOn widthOn heightOn)
-open SideMarksOffSides (offRight)
+open WeightedContourCrossedRight (unitCrossed)
 open RHEndpointUnit (cutoff unitContext)
 open RHEndpoint (cutoff_ge)
 open RHRootGuardExclusion (RootExclusion rh_of_root_exclusion)
@@ -81,7 +81,8 @@ cutoff `y`, terms over the variable `t` and the root index `i`) such that the 18
 derivable in the context `unitRootContext y` of a crossed root to the right of the cut, at both
 cutoffs `y = n`, `y = 2n`. The conjuncts are, in order, `live`, `same`, `none`, `rightU`, `rightT`, `hP`, `capP`, `hhalf`, `room`, `pay`, `payQ`, `hD`, `bottom`, `top`, `right`, `left`, `perimeter`, `budget`: the first list `Ru` has an
 entry equal to the root (`live`, `same`); the second list `Rt` has no entry in the cut rectangle
-(`none`); no entry of either list has real part exactly `2` (`rightU`, `rightT`); the window table
+(`none`); no entry of either list that the marked cut rectangle crosses has real part exactly `2`
+(`rightU`, `rightT`, in the form `WeightedContourCrossedRight.unitCrossed`); the window table
 `Pw` of length `d + 1` has the disk cap `M` on `|z| ≤ 2·Ld` (`hP`, `capP`), the disk contains the
 window (`hhalf`, `room`), the payments `pay`, `payQ`, `perimeter`, `budget` hold, `1 ≤ D`
 (`hD`), and `Pw` agrees within `ε/D` with the finite reference model `Ψ` at the nodes of the four
@@ -93,8 +94,8 @@ def ChartFrontier : Prop :=
     (AtCutoffs fun y =>
         crossingCount (unitJ y) (unitMarkS Ru Rt y) (unitMarkL Ru Rt y) (unitMarkU Ru Rt y) (Rt y) ≐
           zero) ∧
-    (AtCutoffs fun y => offRight (unitJ y) (Ru y)) ∧
-    (AtCutoffs fun y => offRight (unitJ y) (Rt y)) ∧
+    (AtCutoffs fun y => unitCrossed Ru Rt Ru y) ∧
+    (AtCutoffs fun y => unitCrossed Ru Rt Rt y) ∧
     (AtCutoffs fun y => length (Pw y) ≐ succ (d y)) ∧
     (AtCutoffs fun y => diskCap (Pw y) (two*Ld y) one (M y) one) ∧
     (AtCutoffs fun y => le two (Ld y*(frontierMesh Ru Rt K T y*unitMarkS Ru Rt y))) ∧

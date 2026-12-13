@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourRH
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourCrossedRight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourChartHalf
 
 /-!
@@ -12,7 +12,9 @@ With the chart origin `r0 y = chartOrigin (unitJ y)` and the pole `rb y = half (
 `WeightedContourChartPositions.chart_av0`, `chart_av1` and `WeightedContourChartHalf.chart_miss_half`.
 
 * `rh_of_chart_contour`: `[] ⊢[PRAAx] RiemannIPRA.RH` from the remaining hypotheses of
-  `rh_of_reference_contour`, with `r0` and `rb` substituted and `av0`, `av1`, `miss` removed.
+  `rh_of_reference_contour`, with `r0` and `rb` substituted and `av0`, `av1`, `miss` removed. It
+  is built on `WeightedContourCrossedRight.rh_of_reference_contour_crossed`, so `rightU`, `rightT`
+  only ask the crossed entries of `Ru`, `Rt` to be off `Re s = 2` (`unitCrossed`).
 
 Nothing else is discharged: the list and count hypotheses (`live`, `same`, `none`, `rightU`,
 `rightT`, `capsU`, `capsT`), the window table and weight (`hP`, `hLd`, `capP`, `hc`, `hhalf`,
@@ -45,7 +47,7 @@ open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open ContourCountRoots (capped)
 open ContourJoinTwoLists (leftOn widthOn heightOn)
-open SideMarksOffSides (offRight)
+open WeightedContourCrossedRight (unitCrossed rh_of_reference_contour_crossed)
 open RHEndpointUnit (cutoff unitContext)
 open RHEndpoint (cutoff_ge)
 open RHRootGuardExclusion (RootExclusion rh_of_root_exclusion)
@@ -75,8 +77,8 @@ theorem rh_of_chart_contour
     (none : AtCutoffs fun y =>
       crossingCount (unitJ y) (unitMarkS Ru Rt y) (unitMarkL Ru Rt y) (unitMarkU Ru Rt y) (Rt y) ≐
         zero)
-    (rightU : AtCutoffs fun y => offRight (unitJ y) (Ru y))
-    (rightT : AtCutoffs fun y => offRight (unitJ y) (Rt y))
+    (rightU : AtCutoffs fun y => unitCrossed Ru Rt Ru y)
+    (rightT : AtCutoffs fun y => unitCrossed Ru Rt Rt y)
     (capsU : AtCutoffs fun y =>
       capped (unitJ y) (unitMarkS Ru Rt y) (unitMarkU Ru Rt y) (Ru y) (H y) (Q y))
     (capsT : AtCutoffs fun y =>
@@ -153,7 +155,7 @@ theorem rh_of_chart_contour
     (budget : AtCutoffs fun y =>
       lt (num 5*length (Ru y)+num 5*length (Rt y)+δ y+(e₂ y+e₃ y+one)) (num 6*T y)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_reference_contour Ru k Rt F H Q N t z T Pw d Ld M Kb e₂ ε D δ K (fun y => WeightedContourChartHalf.half (unitJ y)) κ f (fun y => chartOrigin (unitJ y)) G Mw M₃ e₃ Hb Qb Nb Bc Dc
+  rh_of_reference_contour_crossed Ru k Rt F H Q N t z T Pw d Ld M Kb e₂ ε D δ K (fun y => WeightedContourChartHalf.half (unitJ y)) κ f (fun y => chartOrigin (unitJ y)) G Mw M₃ e₃ Hb Qb Nb Bc Dc
     hF hT live same none rightU rightT capsU capsT hN hM hm hp hP hLd capP hc hhalf room hf capW capQ pay payQ (chart_av0 Ru Rt) (chart_av1 Ru Rt) (chart_miss_half Ru Rt) hFG hG hHb hQb hDc hres hNb hMb hD bottom top right left perimeter budget
 
 #print axioms rh_of_chart_contour

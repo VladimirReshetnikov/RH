@@ -77,7 +77,7 @@ open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedExteriorPoleTolerance (perimeterBound)
 open ContourCountRoots (capped)
 open ContourJoinTwoLists (leftOn widthOn heightOn)
-open SideMarksOffSides (offRight)
+open WeightedContourCrossedRight (unitCrossed)
 open RHEndpointUnit (cutoff unitContext)
 open RHEndpoint (cutoff_ge)
 open RHRootGuardExclusion (RootExclusion rh_of_root_exclusion)
@@ -140,8 +140,8 @@ def ChartFrontierPaid : Prop :=
     (AtCutoffs fun y =>
         crossingCount (unitJ y) (unitMarkS Ru Rt y) (unitMarkL Ru Rt y) (unitMarkU Ru Rt y) (Rt y) ≐
           zero) ∧
-    (AtCutoffs fun y => offRight (unitJ y) (Ru y)) ∧
-    (AtCutoffs fun y => offRight (unitJ y) (Rt y)) ∧
+    (AtCutoffs fun y => unitCrossed Ru Rt Ru y) ∧
+    (AtCutoffs fun y => unitCrossed Ru Rt Rt y) ∧
     (AtCutoffs fun y => length (Pw y) ≐ succ (d y)) ∧
     (AtCutoffs fun y => diskCap (Pw y) (two*Ld y) one (M y) one) ∧
     (AtCutoffs fun y => le two (Ld y*(frontierMesh Ru Rt K T y*unitMarkS Ru Rt y))) ∧
