@@ -2456,6 +2456,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisIndependen
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMinor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAuxiliary
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCell
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateTuple
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
