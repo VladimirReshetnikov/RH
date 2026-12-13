@@ -7075,9 +7075,12 @@ The four tasks below describe what is needed for a determinant proof.
    find integral `C,L,Z` with `C X ≡ Z C mod p^v` and
    `G ≡ L C mod p^(v+1)`. The auxiliary dimension may vary.
    Construct these tables for the corrected Gram element,
-   including at nonsplit primes. The [mixed trace alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotTrace.lean)
-   uses integral defining coefficients and integral entries of
-   `G X^j e₀` through `j = m v + 1`.
+   including at nonsplit primes. Both tests use the [same
+   generator grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverGenerator.lean).
+   The [mixed trace alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverProgram.lean)
+   needs the finite recurrence on the exact generator traces
+   and integral entries of `G X^j e₀` through `j = m v + 1`
+   when the trace solver gives the defining modulus.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
@@ -7970,7 +7973,14 @@ determinant argument.
     samples. Prove the [longer recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartRecurrence.lean)
     on the exact signed traces. The resulting [row guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartNormalized.lean)
     applies to coefficients normalized by multiplication by one.
-    Connect it to the companion calculation on the original codes.
+    The [backward elimination invariant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverRewind.lean)
+    proves that the [solver entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverCanonical.lean)
+    already have well-formed rational codes. This gives the
+    [original companion rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverRows.lean)
+    and [discharges the coefficient premise](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverProgram.lean).
+    The [two generator tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSolverGenerator.lean)
+    both use the same short numerical grid. Only the mixed
+    trace test requires the longer exact recurrence.
   * A [rectangular evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotChart.lean)
     also works when `C X = Z C + E G` and `G = L C` with integral
     data. For a nonsingular integral Vandermonde matrix `C`,
