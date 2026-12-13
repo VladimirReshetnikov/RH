@@ -20,6 +20,8 @@ The certificates of the first interface are used only to derive the valuation bo
 This module moves the other two inputs across, so that the norm can be used with valuation bounds
 and no certificate.
 
+* `signed_of_certificates`: place certificates give the valuation bounds of the norm. So every
+  statement below also holds with `primeCertificates` in place of `signedBounds`.
 * `nonzero_of_rank`: full rank of the multiplication matrix gives a nonzero norm.
 * `archimedean_of_roots`: the root product bound is the archimedean bound of the norm.
 * `reading_of_ceiling`: the ceiling payment and the comparison of the named logarithm of the finite
@@ -44,6 +46,16 @@ and no certificate.
 
 Not proved: the greedy data, full rank, the valuation bounds, the root bound, and the reading or the
 budget.
+
+Relation to existing statements. `TerminalOrbitCeiling.Data.checks` with
+`TerminalOrbitComparison.scalar` already reach the same witness from a monic norm with the valuation
+bounds `signedBounds` and the integer balance at the same computable ceiling. There the archimedean
+input is a bound for the determinant of the embedded matrix and the family input is the orbit
+requirements; `TerminalOrbitCeiling.Data.places_of_tests` obtains the valuation bounds from local
+matrix tests. The statements of this module differ in their inputs: the root product bound in the
+form `archimedeanRootCap`, which `TerminalLatticeSampleJoin.rank_and_cap` concludes for a sampled
+frame, the greedy data, and, in `reading_of_ceiling`, the comparison of named logarithms of the
+product-formula interface.
 -/
 
 set_option autoImplicit false
@@ -75,6 +87,8 @@ open TerminalCompletionHeightLogarithm (completion_height_logarithm_split)
 open TerminalSignedHeight (support clock archimedean reading)
 open private original_logarithm_charge_sum from
   IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionCeilingHeight
+open private place_certificate_sound from
+  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicFiniteHeight
 
 local notation "logData" => GaussianPositiveRationalLogarithm.data
 
@@ -91,6 +105,23 @@ def capNum (D k r pCap : PTm n) (a e : ZT n) : PTm n :=
 def capDen (D k r pCap : PTm n) (a e : ZT n) : PTm n :=
   ceilingDenominator constantF (capRadius D (completionExponent k r a e))
     (embed (normalize (completionExponent k r a e) D)) pCap
+
+/-- Place certificates give the signed upper bounds for the valuations of the norm. This is the
+step of `RationalMonicFiniteHeight.norm_finite_height` that uses the certificates. -/
+theorem signed_of_certificates (F G T W N S m : PTm n)
+    (hl : Γ ⊢[PRAAx] RationalMonicFiniteHeight.primeCertificates F G T W N S m) :
+    Γ ⊢[PRAAx] signedBounds T N (norm F G m) S m := by
+  refine .allI (.impI (.impI ?_))
+  let p : PTm (n+1) := var 0
+  let Δ := LeanProofs.IPRA.AnalyticNumberTheory.Primes.prime p :: lt p (Syn.shift N) ::
+    Γ.map Fm.shift
+  have h : Δ ⊢[PRAAx] RationalMonicFiniteHeight.placeCertificate (Syn.shift F) (Syn.shift G)
+      (LeanProofs.IPRA.Foundations.MasterCertificate.entry (Syn.shift W) p) p (Syn.shift S)
+      (Syn.shift m)
+      (LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductHeight.signedCap (Syn.shift T) p) :=
+    .impE (.impE hl.allOpen.wk.wk Prf.hyp1) Prf.hyp0
+  simpa only [Δ,p,Syn.shift,RationalMonicScalarNorm.subst_norm] using
+    place_certificate_sound _ _ _ _ _ _ _ Prf.hyp0 h
 
 /-- A root product bound is the archimedean bound of the norm. -/
 theorem archimedean_of_roots (F G m S U V K : PTm n)
@@ -293,6 +324,7 @@ theorem scalar11_of_signed_ceiling (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
     F G T C₀ S deg _ _ K Dc extra srcF srcG large hM obs hdeg hS br.andE₁ hDc fullRank
     places roots br.andE₂
 
+#print axioms signed_of_certificates
 #print axioms reading_of_ceiling
 #print axioms scalar11_of_norm_reading
 #print axioms scalar11_of_norm_balance
