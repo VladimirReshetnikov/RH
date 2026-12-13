@@ -4,6 +4,7 @@ r"""For one theorem, list its hypotheses and the theorems that conclude each of 
 Usage: frontier.py /path/to/RH Module.theorem [MAX_PRODUCERS]
        frontier.py /path/to/RH Module.theorem --tree [DEPTH]
        frontier.py /path/to/RH --mentions NAME [NAME ...]
+       frontier.py /path/to/RH --fields Module.Structure [MAX_PRODUCERS]
 
 `Module` is the file name without extension, in GRH/Completion or among the OrdinaryInvolution
 endpoint modules; `theorem` is the name as written after the keyword `theorem` in that file. For each
@@ -26,6 +27,12 @@ With `--mentions` the script lists the scanned files in which every given identi
 whole word outside comments, with the number of occurrences of each. Use it before writing a statement
 that combines several predicates: a file that already mentions all of them is likely to contain the
 combination, possibly behind the fields of a structure, where the other two modes do not see it.
+
+With `--fields` the script reads the fields of a structure whose conditions are memberships
+`statement ∈ Ω` in a set of formulas, such as a maximal consistent extension. For the head of each such
+statement it lists the scanned theorems that conclude it as a derivation and those that conclude it as
+a membership. A derivation gives the membership when its hypotheses are members. Fields without `∈`
+are listed as data or as conditions on the set.
 
 A producer listed here concludes the predicate for some arguments, under its own hypotheses. Whether
 it applies to the arguments of the theorem asked about is not checked, so the tree is an optimistic
@@ -73,6 +80,48 @@ def judgements(st: str):
     return hyps, concl
 
 
+MEMBER = re.compile(r"∈\s*[A-ZΩ]\w*")
+
+
+def members(text: str):
+    """The heads of the statements `head args ∈ Set` in a piece of a type."""
+    heads = []
+    for m in MEMBER.finditer(text):
+        start = max(text.rfind(mark, 0, m.start()) + len(mark) for mark in ("∧", ",", "→", "⋏"))
+        start = max(start, 0) if start >= 1 else 0
+        piece = text[start:m.start()].strip().lstrip("(").strip()
+        head = re.match(base.NAME, piece)
+        if head:
+            heads.append((head.group(0), " ".join(piece.split())[:100]))
+    return heads
+
+
+def fields_of(path: Path, name: str):
+    """The namespace in force and the fields (name, type) of a structure in a file."""
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    text = re.sub(r"/-.*?-/", " ", text, flags=re.S)
+    text = re.sub(r"--[^\n]*", " ", text)
+    lines = text.split("\n")
+    opening = re.compile(r"structure\s+" + re.escape(name) + r"(?![\w.'])")
+    first = next((i for i, line in enumerate(lines) if opening.match(line)), None)
+    if first is None:
+        return None, []
+    start = next((i for i in range(first, len(lines)) if re.search(r"\bwhere\s*$", lines[i])), None)
+    if start is None:
+        return None, []
+    spaces = [m.group(1) for line in lines[:first] for m in [re.match(r"namespace\s+(\S+)", line)] if m]
+    out = []
+    for line in lines[start + 1:]:
+        if line.strip() and not line.startswith((" ", "\t")):
+            break
+        if re.match(r"^  [^\W\d][\w']*\s*:", line):
+            field, _, typ = line.strip().partition(":")
+            out.append([field.strip(), typ.strip()])
+        elif line.strip() and out:
+            out[-1][1] += " " + line.strip()
+    return (spaces[-1] if spaces else ""), out
+
+
 def main() -> int:
     if len(sys.argv) < 3:
         print(__doc__)
@@ -96,10 +145,15 @@ def main() -> int:
         for _, stem, counts in rows:
             print(f"  {stem:48s} {' '.join(str(c) for c in counts)}")
         return 0
-    module, _, wanted = sys.argv[2].partition(".")
-    tree = len(sys.argv) > 3 and sys.argv[3] == "--tree"
+    fields = sys.argv[2] == "--fields"
+    if fields and len(sys.argv) < 4:
+        print(__doc__)
+        return 2
+    module, _, wanted = sys.argv[3 if fields else 2].partition(".")
+    tree = not fields and len(sys.argv) > 3 and sys.argv[3] == "--tree"
     depth = int(sys.argv[4]) if tree and len(sys.argv) > 4 else 6
-    most = int(sys.argv[3]) if len(sys.argv) > 3 and not tree else 3
+    most = int(sys.argv[4]) if fields and len(sys.argv) > 4 else (
+        int(sys.argv[3]) if len(sys.argv) > 3 and not tree and not fields else 3)
     files = sorted((root / base.GRH / "Completion").glob("*.lean"))
     files += sorted((root / base.GRH / "Primes" / "Progressions").glob("OrdinaryInvolution*.lean"))
     by_base = collections.defaultdict(set)
@@ -150,18 +204,50 @@ def main() -> int:
         return key.split("GRH.")[-1]
 
     producers = collections.defaultdict(list)
+    belongs = collections.defaultdict(list)
     needs = {}
     target = None
     for path, (_, opens, theorems) in scanned.items():
         for space, name, st, included in theorems:
             hyps, concl = judgements(st)
             hyps = included + hyps
+            for head, _ in members(st.split("→")[-1]):
+                belongs[resolve(head.split(".")[-1] if head[:1].islower() and "." in head else head,
+                                space, opens)].append((len(hyps), path.stem, name))
             if path.stem == module and name == wanted:
                 target = (space, opens, hyps)
             keys = [resolve(head, space, opens) for head, shown in hyps if not relation(head, shown)]
             needs[(path.stem, name)] = keys
             for head in concl:
                 producers[resolve(head, space, opens)].append((len(hyps), path.stem, name))
+    if fields:
+        path = next((q for q in scanned if q.stem == module), None)
+        space, listed = fields_of(path, wanted) if path else (None, [])
+        if not listed:
+            print(f"structure {wanted} not found in {module}")
+            return 1
+        opens = scanned[path][1]
+        print(f"{module}.{wanted}: {len(listed)} fields")
+        for field, typ in listed:
+            found = members(typ)
+            if not found:
+                kind = "condition" if re.search(r"\bΩ\b|\bProp\b", typ) else "data"
+                print(f"  {kind:14s} {field} : {typ[:90]}")
+                continue
+            head, shown = found[-1]
+            if relation(head, shown) or "≐" in shown.split():
+                print(f"  relation       {field} : {shown}")
+                continue
+            short = head.split(".")[-1] if head[:1].islower() and "." in head else head
+            key = resolve(short, space, opens)
+            made = sorted(producers.get(key, []))
+            held = sorted(belongs.get(key, []))
+            print(f"  {len(made):3d} derivations, {len(held):2d} memberships  {field} : {label(key)}")
+            for count, stem, name in made[:most]:
+                print(f"                 {stem}.{name} ({count} hypotheses)")
+            for count, stem, name in held[:most]:
+                print(f"                 {stem}.{name} (membership)")
+        return 0
     if target is None:
         print(f"theorem {wanted} not found in {module}")
         return 1
