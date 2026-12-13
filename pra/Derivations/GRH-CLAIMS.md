@@ -6176,6 +6176,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborTraceScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceScale.lean) | Preserve a trace identity under common scaling at a rank. |
 | [`GRH/Completion/SpreadNeighborScaleAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborScaleAdjoint.lean) | Scaling commutes with the adjoint up to conjugation of the scalar. A rational multiple of the transport of a self-adjoint form is self-adjoint. |
 | [`GRH/Completion/SpreadRealSymmetric`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRealSymmetric.lean) | Real tables are closed under adjoints, products and transport of forms. A self-adjoint real table is literally symmetric, `cell A j i = cell A i j`; so is every transport of a real self-adjoint form by a real matrix. |
+| [`GRH/Completion/SpreadNeighborTraceSymmetry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceSymmetry.lean) | The symmetry hypothesis of the Gauss sum modules in its own shape: `selfAdjoint T d f x`, stated with the bodies of `axis`, `traceAxis` and `selfAdjoint` of `SpreadNeighborGaussSymmetric`, holds when every trace table is self-adjoint and real, and in particular when every table is the transport of one real self-adjoint table by integral tables. Integral tables are real. |
 | [`GRH/Completion/SpreadNeighborIsometries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIsometries.lean) | Read back the mark and complement orientation from a rational isometry with the prescribed coordinate images. |
 | [`GRH/Completion/SpreadNeighborUniqueness`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborUniqueness.lean) | Recover the original mark and orientation from equality of the relative isometries. |
 | [`GRH/Completion/SpreadNeighborMatched`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMatched.lean) | Derive the oriented bound using ambient representative equality and membership of the relative isometry in its group. |
@@ -7588,7 +7589,10 @@ determinant argument.
   Literal symmetry gives these probes from an [ordinary inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussForward.lean)
   on the larger block. For a trace form transported from a real
   self-adjoint form by a real matrix, [that symmetry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRealSymmetric.lean)
-  holds entry by entry. A [scaled adjugate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussAdjugateRank.lean)
+  holds entry by entry. When every trace table of a program is such
+  a transport by an integral matrix, the
+  [program hypothesis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceSymmetry.lean)
+  follows in the form the probes consume. A [scaled adjugate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussAdjugateRank.lean)
   supplies the probes when the chosen columns admit a completion
   with determinant coprime to the conductor. The [stacked matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGaussStackRank.lean)
   can be fixed across frequencies with a unit digit, even when
