@@ -36,7 +36,7 @@ theorem pack_same (p d X Y : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   have hl : Δ ⊢[PRAAx] lt (var 0) (Syn.shift d) := Prf.hyp0
   have pos : Δ ⊢[PRAAx] le one (Syn.shift p) := (Order.shift_one_le hp).wk
   have r := same.allOpen.wk.impE hl
-  simp only [Syn.shift,subst_packResidueVector,ConciseIPRA.PTm.subst_zero]
+  simp only [Syn.shift,subst_packResidueVector]
   exact (pack_residue_vector_at _ _ _ _ pos hl).eqTrans
     ((congrAp2 remF r (.eqRefl _)).eqTrans (pack_residue_vector_at _ _ _ _ pos hl).eqSymm)
 
