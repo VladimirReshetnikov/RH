@@ -329,22 +329,37 @@ the squared upper estimate, it is at most $39/40$ at low height.
 A rational upper bound $W/B$ on $|P_N(s)|$ satisfying
 $\beta\le\beta E/Z+W/B$ must therefore be at least $1/80$.
 The partial summation estimate and the comparison between the
-actual Taylor report and this finite sum still need proofs in iPRA.
+actual Taylor report and this finite sum are now proved in iPRA.
+The [prefix lower bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerPrefixLower.lean)
+shows $|P_N(s)|\ge1/32$ for $|\gamma|\le1/16$ and
+$1/2\le\beta\le2$, at every cutoff and all sufficiently late
+precision clocks. The [root sample bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerRootSample.lean)
+shows that the same literal prefix has modulus at most $1/160$
+at every crossed root of the principal Taylor split.
 The certificate allows rounding slack because
 $1/\beta-2/27<26/(27\beta)$ for $\beta>1/2$.
 
-If that comparison gives $W/B<1/80$, then
-$1/16<|\gamma_\star|\le H$. In a log dilation window of length
+Combining the two bounds gives $1/16<|\gamma_\star|$ for every
+crossed root right of $1/2+1/(16L)$
+([`crossed_root_ordinate_gt_sixteenth`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerRootOrdinate.lean),
+specialized to `unitContext` as
+`unitContext_crossed_root_ordinate_gt_sixteenth`).
+These are unconditional iPRA theorems: each one has the form
+`Prf PRAAx Γ φ`, which says that an iPRA derivation of `φ`
+exists. Nobody needs to write that derivation out explicitly. In a log dilation window of length
 $L$, the signed peak phase varies linearly with slope of magnitude
 $|\gamma_\star|$. Keep the full phase intervals
 $[2\pi k-1/2,2\pi k+1/2]$ inside the window. The cosine exceeds
 $3/4$ on them. Their log lengths are between $1/H$ and $16$,
 and their gaps are between $(2\pi-1)/H$ and $16(2\pi-1)$.
-There are at least $L/(32\pi)-2$ such intervals. This gives
+There are at least $L/(32\pi)-2$ such intervals
+(`unitContext_phase_window_count`, again unconditional in
+`unitContext`). This gives
 the component count required for the dilation band when the
 available window has length comparable to the log scale and
-the height bound is fixed. One must still implement the phase
-selection with finite precision and verify that the window fits.
+the height bound is fixed. Still open: using this count to exclude
+the high-ordinate crossed roots, which is the remaining
+`RootExclusion` → `RiemannIPRA.RH` step.
 
 ### Separate all the prime samples at once
 
