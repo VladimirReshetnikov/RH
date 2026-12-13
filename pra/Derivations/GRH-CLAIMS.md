@@ -3945,6 +3945,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSeriesMixedStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedStep.lean) | Obtain the recurrence for the power with one marked factor. |
 | [`GRH/Completion/TerminalNullSeriesMixedPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedPower.lean) | Prove the ascending-coefficient Euler identity for a whole power. |
 | [`GRH/Completion/TerminalNullSeriesMixedIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedIntegral.lean) | Verify prime integrality of the marked coefficient. |
+| [`GRH/Completion/TerminalNullImageReal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageReal.lean) | Take the real coordinate after multiplying by the integral filling entry. |
+| [`GRH/Completion/TerminalNullImageColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageColumn.lean) | Read the weighted real sum as the rational source column. |
+| [`GRH/Completion/TerminalNullImageScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageScale.lean) | Absorb the common factor into the individual retained weights. |
+| [`GRH/Completion/TerminalNullImageNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageNetwork.lean) | Project the exact grid identity to the source filling matrix of the same network. |
 | [`GRH/Completion/TerminalNullMinorWordsFactorization`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsFactorization.lean) | Identify the factorized minor grid. |
 | [`GRH/Completion/TerminalNullMinorWordsInterpolate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsInterpolate.lean) | Interpolate the two filling families at a specified coefficient. |
 | [`GRH/Completion/TerminalNullMinorWordsRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsRecovery.lean) | Recover the bilinear pairing by interpolation along both independent axes. |
