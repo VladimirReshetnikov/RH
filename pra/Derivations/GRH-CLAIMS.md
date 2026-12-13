@@ -6921,9 +6921,11 @@ The four tasks below describe what is needed for a determinant proof.
    now approximates that block at arbitrary precision. Its
    [four quadrants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryLabels.lean)
    use the two quadratic signs and the primitive residues.
-   Identify these labels with all embeddings of the chosen
-   number field, justify the integral basis and prove the
-   weighted comparison with the series.
+   The [same matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassOrderWitness.lean)
+   respects addition exactly and multiplication to any requested
+   precision on the presented order. Identify the labels with
+   all embeddings of the chosen field, justify the integral basis,
+   bound the discriminant primes and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6979,8 +6981,9 @@ The four tasks below describe what is needed for a determinant proof.
    is compared to a point name for the derivative. The
    [normalized values](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeValueName.lean)
    are point names, and [common refinement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNameScale.lean)
-   preserves both names. The [local derivative estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiLocalDerivative.lean)
-   allows independently late readings on the rational chart.
+   preserves both names. The [native quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiQuotientName.lean)
+   now satisfies the [internal derivative condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiHolomorphicChart.lean)
+   at all rational interior anchors of the selected band.
    Extend it to a holomorphic section on overlapping charts.
    Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
@@ -7058,16 +7061,17 @@ The four tasks below describe what is needed for a determinant proof.
    the minimum valuation by combining both losses with the Gram
    gain at the same embedding. The direct construction uses
    nonnegative auxiliary charges.
-   A [determinant descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotLimit.lean)
-   now avoids choosing any local roots. For the charged action
-   `X` and the integral Hankel matrix `C` of the trace solver,
-   let `v` be the numerator valuation of `det C`. The
-   [all-primes theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotTrace.lean)
-   needs full rank, integral defining coefficients and integral
-   entries of `C X^j e₀` for `0 ≤ j ≤ m v + 1` at each
-   exceptional prime. Identify these entries with mixed traces
-   and prove their integrality for the corrected Gram element.
-   The same trace matrix serves all primes.
+   The [determinant descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotLimit.lean)
+   avoids choosing local roots. Write `G` for the trace solver's
+   integral Hankel matrix, `X` for the charged action and
+   `v = vₚ(num(det G))`. Prove full rank and supply [local tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxProgram.lean)
+   at the exceptional primes. For each such prime it suffices to
+   find integral `C,L,Z` with `C X ≡ Z C mod p^v` and
+   `G ≡ L C mod p^(v+1)`. The auxiliary dimension may vary.
+   Construct these tables for the corrected Gram element,
+   including at nonsplit primes. The [mixed trace alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotTrace.lean)
+   uses integral defining coefficients and integral entries of
+   `G X^j e₀` through `j = m v + 1`.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
@@ -7518,9 +7522,16 @@ determinant argument.
   give trace one and approximate the roots of `T² − T + 2310`.
   The [square sample table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBinaryLattice.lean)
   combines both factors with a uniform error of at most `2⁻ᵗ`
-  at the requested precision. Prove that the labelled products
-  represent the full integral basis and embeddings of the field,
-  then bound the weighted rows.
+  at the requested precision. For the order presented by
+  `ω² − ω + 2310 = 0` and `Φ_q(U) = 0`, the [integral product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassOrderClosure.lean)
+  returns two blocks of `φ(q)` coefficients. At the ordinary
+  conductor the [joint estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassOrderWitness.lean)
+  uses one matrix for both signs and all primitive labels.
+  For given integral operands it preserves addition exactly
+  and approximates multiplication and the trace metric to
+  `2⁻ᵗ` at arbitrarily late phases. Prove that the labelled
+  products represent the full integral basis and embeddings
+  of the field, then bound the weighted rows.
   The native rows also require every selected split prime to be
   prime to the measured discriminant of this lattice, and that
   determinant has not been computed. By the
@@ -7708,10 +7719,19 @@ determinant argument.
   gives one dyadic neighborhood for each precision and separate
   clocks for the two values, derivative and displacement. Under
   the chart band and height conditions, the sampled difference
-  quotient is within `2⁻ᵗ` of the sampled derivative. Transport
-  this to the holomorphic section and identify the Galois action
-  on the addresses. The embedding estimates and a common
-  generator remain open.
+  quotient is within `2⁻ᵗ` of the sampled derivative. The
+  [reciprocal step name](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiReciprocalStepName.lean)
+  multiplies with the displacement to give one. The
+  [native divided difference](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedDerivative.lean)
+  and derivative admit independently late samples. In the
+  [chart predicate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiChartDerivative.lean)
+  a precision fixes a radius before the step is chosen.
+  Each admissible nonzero step then has an observation floor
+  valid for all later samples. This holds at [every rational
+  interior anchor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiHolomorphicChart.lean) in the band.
+  Transport the result to the holomorphic section and identify
+  the Galois action on the addresses. The embedding estimates
+  and a common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -7912,6 +7932,23 @@ determinant argument.
   so `G B_N` is integral. Its determinant rules out `N`
   strict drops. The [basis program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotMoments.lean)
   uses this test only at primes failing the standard basis test.
+  * For the nonsingular trace Hankel observation `G`, set
+    `v = vₚ(num(det G))`. The [two congruences](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxCongruence.lean)
+    above suffice with `C` of size `s × m`, `L` of size `m × s`
+    and `Z` of size `s × s`. The [adjugate construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxObservation.lean)
+    and [division of the errors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxCorrection.lean)
+    give integral `E,B` with `C X = Z C + E G` and
+    `G = L C + B(pG)`. If `C X^j` is integral, the second
+    equation [removes the denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxContraction.lean)
+    of `G X^j` one factor at a time. The first then gives
+    [integrality at the next power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxPowers.lean).
+    The [prime binder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxProgram.lean) eliminates the
+    auxiliary tables before computing the basis. It also accepts
+    `G = p^v I` with a prescribed `v`. For any `d` clearing the
+    denominators of `X`, take [representatives](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxDigits.lean)
+    `U ≡ p^d X mod p^(d+v)` and `V ≡ G mod p^(v+1)`.
+    Test `C U ≡ p^d Z C` and `V ≡ L C` at the respective precisions.
+    No precision depends on the exponent of the orbit.
   * With `G = p^v I` and integral defining coefficients the
     [remainder test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotCoefficients.lean)
     asks for integral coefficients of `p^v (p^(2t−2rk) H)^j mod F`
@@ -7920,6 +7957,14 @@ determinant argument.
     just the first column. The [Hankel version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotTrace.lean)
     computes `v` from the trace determinant. Prove the integral
     mixed readings for the actual family, including nonsplit primes.
+    For the defining coefficients a [finite Gauss argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartGauss.lean)
+    uses the last adjugate row to [isolate a nonzero moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartLoss.lean).
+    The [generator theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartGenerator.lean)
+    needs the numerical comparison only for the original `2m`
+    samples. Prove the [longer recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartRecurrence.lean)
+    on the exact signed traces. The resulting [row guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartNormalized.lean)
+    applies to coefficients normalized by multiplication by one.
+    Connect it to the companion calculation on the original codes.
   * A [rectangular evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotChart.lean)
     also works when `C X = Z C + E G` and `G = L C` with integral
     data. For a nonsingular integral Vandermonde matrix `C`,
