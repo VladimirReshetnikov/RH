@@ -11239,15 +11239,35 @@ The following steps explain which assumptions remain.
   words. [LiftDual.integral_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualEstimate.lean)
   applies both results to the network in a generated model.
 
-**Remaining application to RH.** Construct the permutations,
+* [SiteRead.site_sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadSample.lean)
+  evaluates the actual replay vector for the constant unit input.
+  For a valid canonical site with the record layout and rank bounds,
+  its value at any natural `t` agrees modulo `p^(H+1)` with the
+  scalar minor product at `t^W`, where `W` is the site weight.
+  [ReplayLabel.canonical_layout](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLabelLayout.lean)
+  supplies the site layout for single-colour fibres given the label
+  and slot data. [SiteRead.realize_det](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteReadDeterminant.lean)
+  tracks the degree through the signed determinant expansion.
+  [ReplayLabel.height_budget_lt](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLabelBudgetHeight.lean)
+  bounds the total degree using the sum of the column heights, so
+  reduction in the lifted ring preserves this evaluation.
+* On the coefficient side,
+  [SourceEvaluation.source_interpolation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationCoefficientSource.lean)
+  proves agreement modulo `p^k` between the sum of the lifted
+  coefficients with their left weights and the interpolation sum.
+  It derives integrality of the left weights at natural inputs.
+
+**Remaining application to RH.** Recover the replay coefficients
+from the site samples at the required precision and identify them
+with the weighted coefficients above. Construct the permutations,
 families, diagrams and nonvanishing witnesses of
 `New/Derivatives/Divisibility/Count.lean`. Choose compatible
-input factors and charges. Prove the local interpolation identities
-and integrality of the actual pairings for the transposed network.
-The series argument still needs support, the scaled exponent
-conditions and equality of the Gaussian block sums for the actual
-terms. Rounding row charges down only bounds the determinant cost.
-The two cofinal bounds for the ordinary queries remain open.
+input factors and charges. Prove integrality of the actual pairings
+for the transposed network. The series argument still needs support,
+the scaled exponent conditions and equality of the Gaussian block
+sums for the actual terms. Rounding row charges down only bounds
+the determinant cost. The two cofinal bounds for the ordinary
+queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
