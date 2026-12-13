@@ -22,32 +22,32 @@ open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrBinom)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def update (x i old : PTm n) :=
+private def multinomialIndexUpdate (x i old : PTm n) :=
   eqb x zero*old + monus one (eqb x zero)*i
-ipra_subst update
+ipra_subst multinomialIndexUpdate
 
-private def step : PTm 3 := update (entry (var 2) (var 0)) (var 0) (var 1)
+private def step : PTm 3 := multinomialIndexUpdate (entry (var 2) (var 0)) (var 0) (var 1)
 
 def lastPositive (A N : PTm n) := ap2 (rec2 zero step) N A
 ipra_subst lastPositive
 
 private theorem next (A i : PTm n) :
-    Γ ⊢[PRAAx] lastPositive A (succ i) ≐ update (entry A i) i (lastPositive A i) := by
-  simpa only [step,lastPositive,subst_update,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
+    Γ ⊢[PRAAx] lastPositive A (succ i) ≐ multinomialIndexUpdate (entry A i) i (lastPositive A i) := by
+  simpa only [step,lastPositive,subst_multinomialIndexUpdate,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
     Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
       rec2_succ (Γ := Γ) zero step i A
 
 theorem last_skip (A i : PTm n) (z : Γ ⊢[PRAAx] entry A i ≐ zero) :
     Γ ⊢[PRAAx] lastPositive A (succ i) ≐ lastPositive A i := by
   refine (next A i).eqTrans ?_
-  unfold update
+  unfold multinomialIndexUpdate
   exact (congrAdd ((congrMul (eqb_of_eq z) (.eqRefl _)).eqTrans (one_mul _))
     (mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq z))).eqTrans (add_zero _)
 
 theorem last_take (A i : PTm n) (nz : Γ ⊢[PRAAx] neg (entry A i ≐ zero)) :
     Γ ⊢[PRAAx] lastPositive A (succ i) ≐ i := by
   refine (next A i).eqTrans ?_
-  unfold update
+  unfold multinomialIndexUpdate
   exact (congrAdd (mul_eq_zero_of_left (eqb_of_ne nz))
     ((congrMul (Common.eqb_compl_one_of_ne nz) (.eqRefl _)).eqTrans (one_mul _))).eqTrans (zero_add _)
 
