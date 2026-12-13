@@ -9573,14 +9573,6 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
-**Repository defect, open (found 13 December 2026, 10:24 PST).** The name
-`TerminalNullFrame.sample_row` is declared in two modules:
-[`TerminalNullProjectionRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullProjectionRow.lean) (commit `1f0c066b0`) and
-[`TerminalNullSeriesBlendRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesBlendRow.lean) (commit `0b9273a12`, 10:16).
-Each compiles alone. A module that imports both fails with "environment already contains", and
-the umbrella imports both, so the umbrella and `Checks/Axioms` do not build. One of the two
-needs another name or a namespace of its own. [`tools/name_clash.py`](tools/name_clash.py) reports it.
-
 The missing import reported in `bfd7001f3` was repaired in `13a995598`.
 [`TerminalDomainFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainFactors.lean) supplies the nonvanishing
 test used by [sample detection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean).

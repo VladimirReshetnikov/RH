@@ -46,7 +46,7 @@ theorem flat_sum (g : Generated M x) (W Y V T : PTm 2) (p R D r H t : PTm 1)
     rw [blend_body_at]
     exact (RationalAlgebra.multiply_congr (.eqRefl _) (item ctx 1)).eqTrans
       ((RationalFiniteFubini.row_sum_at _ _ _ _).eqTrans
-        (sample_row W V T p R D H t i (item ctx 0))).eqSymm
+        (padded_power_row W V T p R D H t i (item ctx 0))).eqSymm
   have ctx := prepend h (prepend eq nil)
   exact close (maximal M x) ctx ((item ctx 0).eqTrans (item ctx 1).eqSymm)
 

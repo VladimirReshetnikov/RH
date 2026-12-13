@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMatch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesBlendSlots
 
 /-! Pass from a pointwise sample computation in a generated model
@@ -29,15 +30,8 @@ variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 theorem sample_sum_eq (g : Generated M x) (W Y : PTm 2) (N t u : PTm 1)
     (read : ∀ i : PTm 1, lt i N ∈ theory M x →
       (inst2 W i t ≐ inst2 Y i u) ∈ theory M x) :
-    (RationalFiniteSum.sum W N t ≐ RationalFiniteSum.sum Y N u) ∈ theory M x := by
-  have eq : Fm.all (lt (var 0) (Syn.shift N) ⟶
-      inst2 W (var 0) (Syn.shift t) ≐ inst2 Y (var 0) (Syn.shift u)) ∈ theory M x := by
-    rw [all_iff g]
-    simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_inst2,Syn.subst_inst_shift,
-      Syn.subst_var,Syn.inst_zero]
-    exact read
-  have ctx := prepend eq (by simp [Uses] : Uses (theory M x) [])
-  exact close (maximal M x) ctx (TerminalJetChain.sum_eq _ _ _ _ _ (item ctx 0))
+    (RationalFiniteSum.sum W N t ≐ RationalFiniteSum.sum Y N u) ∈ theory M x :=
+  Blend.sum_in_model g W Y N t u read
 
 #print axioms sample_sum_eq
 

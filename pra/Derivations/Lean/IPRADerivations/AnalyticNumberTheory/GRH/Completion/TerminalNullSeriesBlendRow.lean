@@ -23,7 +23,7 @@ open GaussianRationalFubini (row_body_at row_entry)
 open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem sample_row (W V T : PTm 2) (p R D H x i : PTm n)
+theorem padded_power_row (W V T : PTm 2) (p R D H x i : PTm n)
     (ht : Γ ⊢[PRAAx] le (inst2 T i x) H) :
     Γ ⊢[PRAAx] RationalFiniteFubini.row (termMatrix (sampleMatrix W V T)) i H (powerData p R D x) ≐
       multiply (inst2 W i x) (powerSum p R D (inst2 V i x) (inst2 T i x)) := by
@@ -42,6 +42,6 @@ theorem sample_row (W V T : PTm 2) (p R D H x i : PTm n)
   unfold RationalFiniteSum.term at e
   ipra_rw [e] using [subst_keepPath]
 
-#print axioms sample_row
+#print axioms padded_power_row
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
