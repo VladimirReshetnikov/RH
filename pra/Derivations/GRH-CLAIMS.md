@@ -4607,6 +4607,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftDualWordPositive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordPositive.lean) | Show how a single power changes each decoded digit without a carry. |
 | [`GRH/Completion/TerminalNullLiftDualWordSubtract`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordSubtract.lean) | Subtract one occurrence without changing the other counts. |
 | [`GRH/Completion/TerminalNullLiftDualWordLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordLower.lean) | Prove the predecessor is a degree word and identify every digit. |
+| [`GRH/Completion/TerminalNullLiftDualWordFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordFactor.lean) | Compare the factorial prefixes for the decremented counts. |
+| [`GRH/Completion/TerminalNullLiftDualWordRatio`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordRatio.lean) | Compute degree times the predecessor multiplicity at any digit. |
+| [`GRH/Completion/TerminalNullLiftDualWordPascal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordPascal.lean) | Sum the predecessor multiplicities to recover the multinomial. |
 | [`GRH/Completion/TerminalNullLiftDualError`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualError.lean) | Test a scaled transpose equality at indices of the specified degree. |
 | [`GRH/Completion/TerminalNullLiftDualLayer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualLayer.lean) | State the full induction invariant by a quantifier-free equation. |
 | [`GRH/Completion/TerminalNullLiftDualTermData`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermData.lean) | Encode the terms of the predecessor sum. |
