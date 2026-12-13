@@ -1,8 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePlain
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableColumns
 
 /-! Use the same observed coefficient table for the upper and
 lower bounds. With sparse local probes this table also serves
-for the finite primes. Vector tests add no mesh requirement. -/
+for the finite primes. The vector and invariant lattice
+tests add no mesh requirement. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 600000
@@ -26,7 +28,8 @@ variable (s : SourceData) (P τ h k : PTm 1) (g w : PTm 2)
 def localCheck (u : PTm 1) :=
   vectors a L r s P τ h k g w ⋎
   (normalized a.generator a.degree ≐ a.generator ⋏
-   le (probeCost s P τ h k r (fixed a L r) g w) u ⋏ sparse a L r s P τ h k g w u)
+   le (probeCost s P τ h k r (fixed a L r) g w) u ⋏ sparse a L r s P τ h k g w u) ⋎
+  TerminalStable.lattices s P τ h r g w a L k
 
 theorem at_places (u : PTm 1) (ha : Γ ⊢[PRAAx] admissible a) (hc : Γ ⊢[PRAAx] charges s h k)
     (p : Γ ⊢[PRAAx] localCheck a L r s P τ h k g w u) :
@@ -34,8 +37,10 @@ theorem at_places (u : PTm 1) (ha : Γ ⊢[PRAAx] admissible a) (hc : Γ ⊢[PRA
   unfold localCheck at p
   ipra_cases p as [x,y] with [ha,hc]
   · exact vector_places _ _ _ _ _ _ _ _ _ _ ha hc x
-  · ipra_rcases y as ⟨f,t,e⟩
+  ipra_cases y as [sparseTest,lattice] with [ha,hc]
+  · ipra_rcases sparseTest as ⟨f,t,e⟩
     exact sparse_places _ _ _ _ _ _ _ _ _ _ _ (.andI ha f) hc t e
+  · exact TerminalStable.places _ _ _ _ _ _ _ _ _ _ ha hc lattice
 
 def liveEntries (j l : PTm 1) :=
   (monus a.columns r ≐ zero ⋎ witness (polynomial L a.gamma) a.degree j) ⋏
