@@ -4609,6 +4609,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftDualWordLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordLower.lean) | Prove the predecessor is a degree word and identify every digit. |
 | [`GRH/Completion/TerminalNullLiftDualError`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualError.lean) | Test a scaled transpose equality at indices of the specified degree. |
 | [`GRH/Completion/TerminalNullLiftDualLayer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualLayer.lean) | State the full induction invariant by a quantifier-free equation. |
+| [`GRH/Completion/TerminalNullLiftDualTermData`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermData.lean) | Encode the terms of the predecessor sum. |
+| [`GRH/Completion/TerminalNullLiftDualTermSelector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermSelector.lean) | Recognize the exponent selector of a linear product. |
+| [`GRH/Completion/TerminalNullLiftDualTermMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermMultiply.lean) | Commute the coefficient sum with a lifted multiplier. |
+| [`GRH/Completion/TerminalNullLiftDualTermOffset`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermOffset.lean) | Read each contribution at its block offset. |
+| [`GRH/Completion/TerminalNullLiftDualTermBlock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermBlock.lean) | Sum the contributions for a single variable. |
+| [`GRH/Completion/TerminalNullLiftDualTermCoefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualTermCoefficient.lean) | Identify the product coefficient with its predecessor sum. |
 | [`GRH/Completion/TerminalNullLiftDualUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualUnit.lean) | Track the single unit term in an expansion of degree zero. |
 | [`GRH/Completion/TerminalNullLiftDualEmpty`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualEmpty.lean) | Establish the transpose equality at total degree zero. |
 | [`GRH/Completion/TerminalNullLiftDualMoveIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualMoveIndex.lean) | Identify matching addresses of terms in a triple product. |
