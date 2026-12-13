@@ -25,14 +25,16 @@ def betaSecond (a b : ZT n) := a+b
 def barFirst (d : PTm n) (a b : ZT n) := a+ZT.ofNat (basisConstant d)*b
 def barSecond (a : ZT n) := -a
 
-private theorem bit_range (a : ZT n) :
+/-- Every signed coordinate has one of the two possible parity residues. -/
+theorem bit_range (a : ZT n) :
     Γ ⊢[PRAAx] (bit a ≐ zero) ⋎ (bit a ≐ one) := by
   have h := (euclidean a two (Γ := Γ) Common.one_le_two).andE₂
   refine .orE (lt_or_le (bit a) one) ?_ ?_
   · exact .orI₁ (le_antisymm (Order.le_of_lt_succ Prf.hyp0) (zero_le _))
   · exact .orI₂ (le_antisymm (Order.le_of_lt_succ h.wk) Prf.hyp0)
 
-private theorem bit_natural (r : PTm n) (hr : Γ ⊢[PRAAx] lt r two) :
+/-- Natural bits read back unchanged through signed Euclidean reduction. -/
+theorem bit_natural (r : PTm n) (hr : Γ ⊢[PRAAx] lt r two) :
     Γ ⊢[PRAAx] bit (ZT.ofNat r) ≐ r := by
   have e := (div_mod_unique_at (.eqRefl two) (by ipra_ring : Γ ⊢[PRAAx] r ≐ two*zero+r) hr).andE₂
   have read : Γ ⊢[PRAAx] bit (ZT.ofNat r) ≐ residue r zero two := by
