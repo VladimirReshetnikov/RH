@@ -27,8 +27,10 @@ open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric dist
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product_one_right)
 open TerminalVacuumJacobiCoefficient (numerator denominator coefficient_range)
-open TerminalVacuumJacobiGaugeCoordinates (holomorphicIndex radialSquare)
-open TerminalVacuumJacobiGaugeSamples (holomorphicSample rotation denominator_positive)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open GaussianRationalHorner (qmul)
+open TerminalVacuumJacobiGaugeCoordinates (holomorphicIndex radialSquare radialCorrection phaseCorrection)
+open TerminalVacuumJacobiGaugeSamples (gauge holomorphicSample rotation denominator_positive)
 open TerminalVacuumJacobiScaleComparison (rate decay_at_snapshots)
 open TerminalVacuumJacobiSummand (phaseOrder order_positive)
 
@@ -85,6 +87,42 @@ private theorem phase_later (p p' O r t : PTm n)
     (distance_symmetric _ _ _ _ (unit_positive t) (rootSample_precision_distance p p' O r t hO.wk hR.wk hp.wk Prf.hyp0))
     (rootSample_precision_distance p' p O r t hO.wk hR.wk hp'.wk Prf.hyp0)
 
+/-- The literal Gaussian coefficient and rotation can have
+independently refined snapshots at the same rational chart argument. -/
+private theorem rotated_close (p p' q q' N d r s R T x t : PTm n) (i : ZT n)
+    (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le (num 5) d)
+    (hT : Γ ⊢[PRAAx] le R T)
+    (hr : Γ ⊢[PRAAx] le t r) (hs : Γ ⊢[PRAAx] le t s)
+    (hq : Γ ⊢[PRAAx] le t q) (hq' : Γ ⊢[PRAAx] le t q')
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p) (hp' : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p') :
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (observation (numerator d r*R) (TerminalVacuumJacobiGaugeSamples.denominator N (TerminalVacuumJacobiCoefficient.denominator r)) q) (rotation p N i))
+      (qmul (observation (numerator d s*R) (TerminalVacuumJacobiGaugeSamples.denominator N (TerminalVacuumJacobiCoefficient.denominator s)) q') (rotation p' N i))
+      (sampleBudget T d) (unit t) := by
+  let U := unit t
+  let S := R
+  let P := (two*N)*(two*N)
+  let A := numerator d r*S
+  let D := denominator r*P
+  let A' := numerator d s*S
+  let D' := denominator s*P
+  let O := phaseOrder N
+  let v := remainder i O
+  have hP := Common.one_le_mul two N Common.one_le_two hN
+  have hR := Common.one_le_mul _ _ hP hP
+  have hD' := Common.one_le_mul _ _ (coefficient_range d s hd).andE₁ hR
+  have hO := order_positive N hN
+  have hv : Γ ⊢[PRAAx] le v O := le_of_lt (remainder_range i O hO)
+  have same := decay_snapshot q P S T d r s x t hR hd hT hr hs hq
+  have refineClock := decay_later q q' t A' D' hq hq'
+  have decay := distance_triangle_same (observation A D q) (observation A' D' q) (observation A' D' q') _ _ U
+    (unit_positive t) same refineClock
+  have phase := phase_later p p' O v t hO hv hp hp'
+  have result := product_distance _ _ _ _ _ _ _ _ _ (unit_positive t) decay phase
+    (root_sample_bounded p O v hO hv) (observation_bound q' A' D' hD')
+  exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _)
+    (by unfold sampleBudget; ipra_ring) (.eqRefl _) result
+
 /-- Every literal damped sample agrees at independent phase, decay
 and CM snapshot clocks. The cap can cover a whole fixed prefix. -/
 theorem sample_close (p p' q q' N d r s H T x t : PTm n) (a b i : ZT n)
@@ -96,30 +134,25 @@ theorem sample_close (p p' q q' N d r s H T x t : PTm n) (a b i : ZT n)
     Γ ⊢[PRAAx] distanceBounded
       (holomorphicSample p q N (numerator d r) (denominator r) H a b i)
       (holomorphicSample p' q' N (numerator d s) (denominator s) H a b i)
-      (sampleBudget T d) (unit t) := by
-  let U := unit t
-  let S := radialSquare N H b i
-  let R := (two*N)*(two*N)
-  let A := numerator d r*S
-  let D := denominator r*R
-  let A' := numerator d s*S
-  let D' := denominator s*R
-  let O := phaseOrder N
-  let v := remainder (holomorphicIndex N a b i) O
-  have hP := Common.one_le_mul two N Common.one_le_two hN
-  have hR := Common.one_le_mul _ _ hP hP
-  have hD' := Common.one_le_mul _ _ (coefficient_range d s hd).andE₁ hR
-  have hO := order_positive N hN
-  have hv : Γ ⊢[PRAAx] le v O := le_of_lt (remainder_range (holomorphicIndex N a b i) O hO)
-  have same := decay_snapshot q R S T d r s x t hR hd hT hr hs hq
-  have refineClock := decay_later q q' t A' D' hq hq'
-  have decay := distance_triangle_same (observation A D q) (observation A' D' q) (observation A' D' q') _ _ U
-    (unit_positive t) same refineClock
-  have phase := phase_later p p' O v t hO hv hp hp'
-  have result := product_distance _ _ _ _ _ _ _ _ _ (unit_positive t) decay phase
-    (root_sample_bounded p O v hO hv) (observation_bound q' A' D' hD')
-  exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _)
-    (by unfold sampleBudget; ipra_ring) (.eqRefl _) result
+      (sampleBudget T d) (unit t) :=
+  rotated_close p p' q q' N d r s (radialSquare N H b i) T x t (holomorphicIndex N a b i)
+    hN hd hT hr hs hq hq' hp hp'
+
+/-- The literal damping and rotation gauge converges at independent
+phase, Gaussian and CM coefficient clocks. -/
+theorem gauge_close (p p' q q' N d r s H x t : PTm n) (a b : ZT n)
+    (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le (num 5) d)
+    (hr : Γ ⊢[PRAAx] le t r) (hs : Γ ⊢[PRAAx] le t s)
+    (hq : Γ ⊢[PRAAx] le t q) (hq' : Γ ⊢[PRAAx] le t q')
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p) (hp' : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p') :
+    Γ ⊢[PRAAx] distanceBounded
+      (gauge p q N (numerator d r) (denominator r) H a b)
+      (gauge p' q' N (numerator d s) (denominator s) H a b)
+      (sampleBudget (num 4*(H*H)) d) (unit t) := by
+  have radius : Γ ⊢[PRAAx] le (radialCorrection H b) (num 4*(H*H)) :=
+    mul_le_mul_left (num 4) (Common.monus_le_self _ _)
+  exact rotated_close p p' q q' N d r s (radialCorrection H b) (num 4*(H*H)) x t (-phaseCorrection a b)
+    hN hd radius hr hs hq hq' hp hp'
 
 /-- A literal damped sample is bounded at any phase and Gaussian clock. -/
 theorem sample_bound (p q N c e H : PTm n) (a b i : ZT n)
@@ -133,6 +166,7 @@ theorem sample_bound (p q N c e H : PTm n) (a b i : ZT n)
     (root_sample_bounded p O v hO (le_of_lt (remainder_range (holomorphicIndex N a b i) O hO)))
 
 #print axioms sample_close
+#print axioms gauge_close
 #print axioms sample_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiGaugeSnapshot
