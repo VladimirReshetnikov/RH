@@ -36,10 +36,12 @@ With `S'`, `L'`, `U'` the marks of the marked cut rectangle (`unitMarkS`, `unitM
 * the positions `av0`, `av1`, `miss` of the chart points `r0` (`s = 0`), `r0 + 1` (`s = 1`) and
   `rb` (`s = β`) relative to the marked rectangle: the first two outside the closed rectangle or
   strictly inside, the third outside. They are statements about three explicit Gaussian rationals
-  and the search terms of the marks, and they are not derived here, also not for
-  `r0 = chartOrigin J` (where they should follow from `RHContourListsCut.marked_cut_left`,
-  `1/2 < L'/S' < 1/2 + 1/(16 T)`: the point `s = 0` to the left of the rectangle, the point
-  `s = 1` strictly inside it when `1 ≤ U'`);
+  and the search terms of the marks, and they are not derived here. For `r0 = chartOrigin J`
+  they are derived from `RHContourListsCut.marked_cut_left` (`1/2 < L'/S' < 1/2 + 1/(16 T)`) in
+  `WeightedContourChartPositions` (`chart_av0`, `chart_av1`: `s = 0` left of the rectangle,
+  `s = 1` strictly inside), and `miss` for `rb = half J` (`β = 1/2`) in `WeightedContourChartHalf`
+  (`chart_miss_half`); `WeightedContourChartRH.rh_of_chart_contour` is this theorem with them
+  removed;
 * the exterior pole: `hFG : F = G · rawDen rb`, `1 ≤ G`, the caps `hHb`, `hQb`, the bound `hres`
   of the residue `f·K·β(β − 1)` with `1 ≤ Dc`, and the costs `hNb`, `hMb`;
 * the node agreement `bottom`, `top`, `right`, `left` of `Pw` with `Ψ` in the chart, within `ε/D`,
