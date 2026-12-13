@@ -67,6 +67,8 @@ same for models (`derivable_iff_models`, `derivable_iff_nonstandard`): the sente
 holds in every countable model of the axioms, and if and only if it is true in the standard model and its matrix
 holds at every nonstandard element of every such model. Passing to models therefore loses nothing. The witnesses
 that the criteria below ask for in each model are sufficient; they are not shown to be necessary.
+[`Checks/ExistenceMeans`](Lean/IPRADerivations/Checks/ExistenceMeans.lean) audits the axioms of every declaration in the modules that
+state these means. It loads 47 modules and builds without the rest of the library.
 
 For ordinary RH we can restrict the model test further.
 [`derivable_iff_dominant_queries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantDerivability.lean)
