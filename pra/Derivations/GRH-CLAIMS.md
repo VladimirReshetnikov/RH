@@ -9104,11 +9104,43 @@ coordinatewise divisibility by `p` or total price at least `p^J`.
 The total uses the exponent-weighted source charges plus the target
 row charge, including their neighbor contributions.
 
+#### From column determinants to a single contribution
+
+[`polynomial_mul`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSparseProduct.lean) proves that sparse reduction preserves
+multiplication of integral coefficient buffers when the combined
+degree times the spacing is smaller than the degree of the monic
+relation. In the overlap of the two sums the translated coefficient
+at degree `k` has index `k − i`. Above that overlap either the
+translation starts too late or the first polynomial has run out of
+coefficients. Both tails therefore vanish. The proof works for all
+positive spacings, including one.
+
+[`filling_vector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFillingVector.lean) applies the identity to the forward
+product of column determinants, starting with the empty filling.
+The final horizon bounds all its prefixes. For a marked row,
+[`marked_direction_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFillingSite.lean) obtains those same
+determinants from the original row selectors at the first Kronecker
+site. The sharp degree bound for each minor comes from the radix
+and the label range. The common table horizon separately controls
+the partial products.
+
+[`FrameData.changed_products`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRowFrame.lean) assumes that the available
+direction blocks cover the source labels. It expresses the changed
+sample as a weighted sum of actual determinant products at the same
+precision and with exactly the signed row weights.
+[`FrameData.product_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRowEstimate.lean) selects a live coordinate of
+this sum and one [live weighted contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRowWitness.lean)
+at that coordinate in the generated model. This second row index can
+differ from both the original target and the triangular pivot. A jet
+expansion at either residue implies the same cleared estimate. When
+the derivative identity needs cancellations between rows, the full
+sum is still available.
+
 The ordinary RH application still requires the partner permutations
-and the row of derivative coefficients. The signed minor identity
-must be extended to the full filling product. The coupling estimates
-must be carried through the substituted normal form to supply the
-signed expansion of the surviving coordinate. These are the remaining
+and a row encoding the derivative coefficients with the intended
+denominator clearing. We must propagate the coupling estimates
+through the substituted normal form to supply the jet expansion,
+including its degree and cost bounds. These are the remaining local
 comparisons here with `New/Derivatives/Divisibility/Count.lean`.
 
 **The determinant estimate is open.** In particular, replication
