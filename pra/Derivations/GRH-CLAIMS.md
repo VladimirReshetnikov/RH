@@ -7597,6 +7597,12 @@ instances would leave this quantifier open.
 
 The [local scalar endpoint](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalScalar.lean) lets each maximal consistent
 extension of each cofinal guard choose its own determinant data.
+In particular, [`rh_of_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinarySampleExistence.lean)
+only asks for a nonempty type of [realizations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRealization.lean)
+in each such extension at `cutoff` and `two * cutoff`. Both
+existence statements remain open. A realization contains a
+finite sample and its tests. Its proof can depend on the extension.
+The construction of the sample need not be an iPRA program.
 For [bounded formulas](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalContextBounded.lean) it suffices to
 handle all terms below the internal bound. A [search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalContextSearch.lean)
 produces a counterexample term if a bounded universal fails.
@@ -7812,10 +7818,16 @@ The four tasks below describe what is needed for a determinant proof.
    preserves both trace forms modulo every requested prime power
    and intertwines the quadratic action exactly. The [inverse checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithMarkedInverse.lean)
    include exact preservation of the two forms away from the split prime.
+   The [two-place criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithPairCriterion.lean)
+   recovers simultaneous isometries between neighbors from
+   half-size CM similitude pairs. For primes `p,q` and
+   `c = pq`, the multiplier is `c²`. Only entries
+   [in the box](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithPairBox.lean)
+   `|A| < 3c`, `18|B| < c` need be considered. At the base tower
+   the two-form automorphisms correspond exactly to
+   [residual isometries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDoubleLift.lean).
+   Prove the needed count with the marking and weights.
    Match the full cyclotomic marking to the places.
-   Use the [two trace forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedTraceFamily.lean)
-   to recover a CM Hermitian isometry when both forms are preserved.
-   Apply the [tower isometry bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedTowerBoxes.lean) in the required coordinates.
    Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
@@ -7905,9 +7917,12 @@ The four tasks below describe what is needed for a determinant proof.
    and [transport laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaTransportLaw.lean) give
    quasiperiodicity with composition and reversal. One radius
    [isolates each lattice zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaZeroSeparation.lean).
-   Determine the actual derivatives there and exclude additional
-   zeros outside these neighborhoods. Identify this section with
-   the CM reference.
+   The [lattice derivative law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaSlopeLaw.lean)
+   computes the slope at every lattice site under the mesh and
+   parameter hypotheses. The [reflection law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaReflectionLaw.lean)
+   gives oddness of sigma and evenness of the lattice slopes.
+   Exclude zeros outside the isolated neighborhoods and identify
+   this section with the CM reference.
    For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
@@ -7925,8 +7940,8 @@ The four tasks below describe what is needed for a determinant proof.
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
    on both the original and conjugate sides. Supply the source
    tables, coefficient bounds, successive matrices and growth
-   estimates, approximation errors, [class counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
-   and auxiliary columns.
+   estimates, approximation errors and [class counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftClassCount.lean)
+   for the primary determinant estimates.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
    for multiplication by the corrected element. With the field
@@ -7995,12 +8010,24 @@ The four tasks below describe what is needed for a determinant proof.
    sample list. The [occupied cell bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleClassBook.lean)
    supplies a common size `1 + q^(heightTotal S l)` for the literal
    range, independent of the number of classes. The [selected entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisShortLift.lean)
-   retain the bound. Use the [same pivots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePacketLift.lean)
-   on the addresses before evaluating the original table.
-   Choose the packet programs, projection, field, library and mesh
-   together. The mesh enters the sample key used in the orbit,
-   while the required grid size depends on the resulting rank.
-   Check the height, discrepancy and upper estimates at that mesh.
+   retain the bound. The [same pivots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePacketLift.lean)
+   now act on both address tables. For each supplemental column,
+   [one class contributes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisShortDiagonal.lean) to its squared
+   length. With `b` retained filling rows, the
+   [common price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSupplement.lean)
+   is `b * (q^(heightTotal S l))²`. On both sides it remains
+   to [check the primary Gram determinants](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePrimary.lean)
+   at every label, pay this price and control the scalar factors.
+
+   The [orbit request](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitPlan.lean)
+   sets the grid using the column count before selecting the rank.
+   Prove the proposed height cap at that grid. For conjugacy,
+   [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairPartners.lean)
+   builds the second program. At the chosen label give a sufficiently
+   close conjugate partner for each scalar in the
+   [original prefix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairPrefix.lean).
+   The [sample checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitChecks.lean)
+   supply the discrepancy for the selected packets.
    The [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
    on all three factors remain an alternative without the field test.
    The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
