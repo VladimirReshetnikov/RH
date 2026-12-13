@@ -10533,19 +10533,50 @@ required degree. The setup, network and row hypotheses still apply.
   records with the same picks. For aligned powers,
   [`moment_live`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesBlendMomentLive.lean) checks integrality and
   replay using the nonzero interpolation moments.
-* [`network_radix_pullback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeNetwork.lean) clips the source
-  sum to the radix range. [`linear_pairing_transpose`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreePairing.lean)
-  proves the bilinear identity for the computed sparse transpose.
-  [`exponential_word_kronecker`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeKronecker.lean) evaluates
-  one exponential word at two power vectors.
 
-The transpose argument still needs the homogeneous sum over words
-and coefficient extraction in both variables. The RH application
-also needs the permutations, families and local diagrams from
-`New/Derivatives/Divisibility/Count.lean`, verification of the local
-factor tests or another proof of nonvanishing, and power expansions
-with the required replay and integrality for the computed weighted
-pullbacks. The two cofinal bounds for the ordinary queries remain open.
+**The finite order comparison.** For a finite exponential source,
+[`order_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendMomentDerivative.lean) proves the cleared
+derivative estimate from local block tests and comparisons at
+supported slots. [`mixed_orders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendMomentOrdered.lean) supplies those
+comparisons from a common network on the grid. The indices,
+direction tables and polynomial expansions may be chosen inside
+each generated model. This is a sufficient condition for that
+estimate, one part of the determinant argument.
+
+* [`slot_radix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendMomentRadix.lean) recovers the address bound
+  and total degree from the trace of a live determinant coefficient.
+  [`divided_entry_transpose`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearHomogeneousTranspose.lean) proves the
+  divided-power transpose identity by two finite coefficient
+  extractions. [`transposed_orders_of_parts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearHomogeneousParts.lean)
+  reduces the remaining coefficient comparisons to equality of
+  homogeneous parts on power vectors, once per sample and order.
+* [`all_moments_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendMomentAll.lean) proves integrality
+  of the unadjusted grid moment at the prime for arbitrary
+  monomial exponents. Reduction modulo the monic polynomial of
+  the nodes preserves every evaluation and leaves an integral
+  remainder of degree below the number of nodes.
+  [`shared_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendMomentShared.lean) applies this to the
+  contracted coefficient after the common adjustment.
+* [`record_kernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorMomentKernel.lean) shows that if every
+  weighted output vanishes, each natural input coefficient in the
+  radix box vanishes modulo `p^(P+2)`.
+  [`separate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorMomentSeparation.lean) detects any nonzero
+  input by choosing the precision from one of its nonzero entries.
+* [`mixed_cell_polynomials`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesSampleOrdered.lean) reduces the
+  integrality test to the original linear cells with a live sample.
+  For a term with nonzero coefficient `y` at exponential order
+  `i`, [`orderPolynomial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesSampleOrder.lean) asks for
+  `νₚ(mass) + i + νₚ(scalar p D I i) ≤ u + νₚ(y)`.
+  Here `u` is the common shift. The bound is independent of the
+  choice of mixed directions and of the detected coordinate.
+
+To apply this criterion to RH we still need the permutations,
+families, diagrams and local nonvanishing checks from
+`New/Derivatives/Divisibility/Count.lean`. We need to identify the
+specific homogeneous parts after substitution, supply the admissible
+mixed directions, and expand the supported cells with the displayed
+valuation bound. The two cofinal bounds for the ordinary queries
+also remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
