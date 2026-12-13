@@ -8,7 +8,7 @@ The body of this report describes the repository at the pinned commit {\small\tt
 
 \begin{itemize}
 \item \textbf{First target.} The live ledger \code{pra/Derivations/GRH-CLAIMS.md} now takes the ordinary Riemann hypothesis \code{RiemannIPRA.RH} (modulus one) as the first milestone; see Section~\ref{sec:addendum-rh}. The body speaks only of \code{RiemannIPRA.GRH}.
-\item \textbf{Source census.} The counts of Section~\ref{sec:atlas} hold at the pin. At the addendum commit the umbrella file \code{IPRADerivations.lean} imports 12{,}590 modules and \code{GRH/Completion} contains 4{,}273 Lean files (313 at the pin).
+\item \textbf{Source census.} The counts of Section~\ref{sec:atlas} hold at the pin. At the addendum commit the umbrella file \code{IPRADerivations.lean} imports 12{,}692 modules and \code{GRH/Completion} contains 4{,}375 Lean files (313 at the pin).
 \item \textbf{CM jets.} Section~\ref{sec:det-cm-jets} says that no theta jets are formalized in \code{IPRADerivations}. The ledger's section ``Remaining work for ordinary RH'' lists later modules on finite Jacobi sums, a normalized evaluator and its lattice phase. They are not reviewed here. The identification with the normalized theta section and the recovery of its algebraic values are listed there as open.
 \item \textbf{Moved statements.} A later deduplication moved three statements cited by the body out of \code{GRH/Completion}. \code{SpreadDecayLogBinomial.binomial_third} is now \amod{Analysis/Inequalities/NonnegativeArithmetic/BinomialCubicLower}{BinomialCubicLower.binomial_third}, \code{SpreadDecayLogBase.monus_base} is now \amod{Analysis/Inequalities/NonnegativeArithmetic/GeometricDecayBase}{GeometricDecayBase.monus_base} (both cited in Section~\ref{sec:det-branch-b}), and \code{ActualLaplaceFarNode.harmonic_doublings} is now \amod{AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicLower}{HarmonicLower.harmonic_doublings}. The body's links point to the pinned commit and still resolve there. The script \code{scripts/check_completion_refs.py}, run against the addendum commit, reports exactly these three names as unresolved.
 \item \textbf{An independent proof.} The note \code{pra/Derivations/RH-PRIME-BANDS.md} compares the present route with a proof of the extended Riemann hypothesis for Dedekind zeta functions made public on 11 December 2026. It recommends keeping the determinant route as the main one and lists what a finite version of the other argument would need: a finite explicit formula, a quantitative tensor comparison and a common scale. That note is not reviewed here.
@@ -86,7 +86,7 @@ The step from such a product to the prime divisors is formal: \adecl{SpreadNeigh
 \subsection{Predicates assumed and never concluded}
 \label{sec:addendum-open}
 
-The script \code{scripts/open_predicates.py} reads the theorem statements of \code{GRH/Completion} and of the \code{OrdinaryInvolution} endpoint modules. It lists the predicates that are defined there, occur as the head of a hypothesis in at least five theorems of at least three files, and never occur as the head of a conclusion or of a conjunct of one. At the addendum commit it scans 4{,}411 files and lists 53 names. This is a text scan: a predicate concluded under another name or through a structure field is still listed. The names below were also checked by a second search for lines in which they are not hypotheses. They are inputs that the present derivations take and do not produce.
+The script \code{scripts/open_predicates.py} reads the theorem statements of \code{GRH/Completion} and of the \code{OrdinaryInvolution} endpoint modules. It lists the predicates that are defined there, occur as the head of a hypothesis in at least five theorems of at least three files, and never occur as the head of a conclusion or of a conjunct of one. At the addendum commit it scans 4{,}513 files and lists 52 names. This is a text scan: a predicate concluded under another name or through a structure field is still listed. The names below were also checked by a second search for lines in which they are not hypotheses. They are inputs that the present derivations take and do not produce.
 
 \begin{longtable}{P{0.25\textwidth}P{0.12\textwidth}P{0.55\textwidth}}
 \toprule
@@ -94,20 +94,17 @@ Predicate and module & Theorems, files & Content \\
 \midrule\endfirsthead
 \toprule Predicate and module & Theorems, files & Content \\\midrule\endhead
 \adecl{NearRowsCofinal}{scalarAtCutoff} & 17, 9 & The scalar comparison at the cutoff coordinate with constant $10$. It implies the comparison with constant $11$ that the endpoint of Section~\ref{sec:addendum-rh} consumes (\code{scalarAtCutoff11}), which is otherwise concluded only from further hypotheses. \\
-\adecl{SpreadNeighborMassScale}{cardinalities} & 34, 34 & The denominator is at least one, and the two comparisons of rank masses that the dimension estimate consumes. \\
-\adecl{TerminalIndexDeterminants}{nonsingular}, \adecl{TerminalTraceRecovery}{nonsingular} & 27, 16 & Two predicates of this name: multiplication by the changed element has full rank; the Hankel table of the traces is regular. \\
+\adecl{SpreadNeighborMassScale}{cardinalities} & 35, 35 & The denominator is at least one, and the two comparisons of rank masses that the dimension estimate consumes. \\
 \adecl{SpreadSplitBesselRank}{complement} & 20, 20 & The coefficient at the identity of the complementary projection for the list of good tuples at a split prime. \\
-\adecl{TerminalGeneratorSide}{generator} & 20, 12 & A list of labels of one generator with images, separation, a denominator bound and closeness at the working precision. \\
-\adecl{SpreadNeighborGaussSymmetric}{selfAdjoint} & 14, 10 & Transpose symmetry of every trace table of a family. \\
 \adecl{TerminalIndexMinors}{minors} & 10, 6 & The first-column minor test at a prime, for every column. \\
 \adecl{SpreadSplitBesselModel}{originalDiagonal} & 8, 6 & The row test against the original Hermitian model on the projected columns. \\
-\adecl{TerminalLatticeChartRecurrence}{recurs} & 7, 4 & The recovered monic column annihilates every window of consecutive traces. \\
 \adecl{TerminalJoinCeiling}{scalarFullRank}, \code{denominatorCoverage} & 7, 3 each & Full rank of the embedded multiplication matrix; the prime cutoff exceeds the denominator of a power of the norm. \\
-\adecl{TerminalLatticeChartDiagonal}{firstIntegral} & 6, 5 & Integrality at a prime of the first column of a chart. \\
 \bottomrule
 \end{longtable}
 
-If the trace table is the sequence of power traces of a root of unity, \code{recurs} is the recurrence of the cyclotomic polynomial and the Hankel form of \code{nonsingular} is the nonvanishing of the discriminant. These are the two facts used in the paragraph on the discriminant condition in Section~\ref{sec:addendum-block}. The remaining names of the list belong to earlier lines of the development or are fields of program structures; the script prints them.
+The list is a snapshot, and it shrinks faster than the set of open inputs: a name leaves it as soon as some theorem concludes it, whatever that theorem assumes. At the previous pin, commit \code{7627de27b} of the same afternoon, it also contained \code{nonsingular} (the Hankel table of the traces is regular, and multiplication by the changed element has full rank), \code{generator} (labels of one generator), \code{recurs} (the recovered monic column annihilates every window of consecutive traces), \code{firstIntegral} and \code{selfAdjoint}. Since then \adecl{TerminalLatticeChartSurvey}{survey_rank}, \adecl{TerminalLatticeChartLong}{recurs_of_survey} and \adecl{TerminalLatticeChartMixedRows}{row} conclude the Hankel rank, the recurrence and the first-column integrality from a checked survey of the generator, so the input has moved to that survey. \adecl{SpreadNeighborTraceSymmetry}{self_adjoint_of_pulled} concludes the formula of \code{selfAdjoint}, under a copy of the definition, for tables that are transports of one real self-adjoint table by integral tables.
+
+For the power traces of a root of unity, \code{recurs} is the recurrence of the cyclotomic polynomial and the Hankel form of \code{nonsingular} is the nonvanishing of the discriminant; the paragraph on the discriminant condition in Section~\ref{sec:addendum-block} gives exact routes to both. The remaining names of the list belong to earlier lines of the development or are fields of program structures; the script prints them.
 
 \subsection{Fragments checked after the pin}
 \label{sec:addendum-fragments}
@@ -147,6 +144,7 @@ Module and statement & Content \\
 \adecl{SpreadNeighborOrdinaryBlock}{block_gram} & The block of Section~\ref{sec:addendum-block}. \\
 \adecl{SpreadNeighborOrdinaryConductor}{degree_totient} & The prime powers and the totient of the conductor of Section~\ref{sec:addendum-fields}. \\
 \adecl{SpreadNeighborDeterminantDivisor}{prime_to_scalar} & The determinant of a factor divides the determinant of a product; a product equal to $N$ times the identity bounds the primes of the determinant of a factor. \\
+\adecl{SpreadNeighborTraceSymmetry}{self_adjoint_of_pulled} & Integral tables are real; transports of a real self-adjoint table by integral tables satisfy the symmetry hypothesis of the Gauss sum modules. \\
 \bottomrule
 \end{longtable}
 
