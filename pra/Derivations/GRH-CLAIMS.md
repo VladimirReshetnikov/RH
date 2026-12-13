@@ -8483,6 +8483,26 @@ coefficient as `N/B`. The [single divisibility](Lean/IPRADerivations/AnalyticNum
 It is equivalent to the computed slope condition. This does not assert
 that every possible local relation passes this particular test.
 
+An equivalent [choice at each residual prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussChoices.lean)
+allows multiplication of this monic recurrence by any monic rational
+polynomial. Write both coefficient lists from the leading term down.
+In each list select an index minimizing the valuation of the nonzero
+coefficient plus the index times `b−d`, breaking ties by the tilt in
+the [weighted Gauss lemma](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussProduct.lean). Test the same
+divisibility at the sum of the two indices on the product, with
+`k` now that sum. The [single test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussMultiple.lean) is equivalent
+to the price bounds on both lists. For the converse choice of a
+multiple, take the [square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussQuery.lean).
+
+One [common certificate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussFamily.lean) can also handle many
+primes. Choose positive integers `T,S` and a monic multiple as above.
+For every product coefficient `N/B` at distance `k` from the leading
+term, prove `B·S^k ∣ |N|·T^k`. The [rational rescaling theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussRational.lean)
+proves this for the product exactly when it holds for both factors.
+It discharges [all residual primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGaussResidual.lean) with
+`v_p(T) + d ≤ v_p(S) + b`. Finding such a multiple and paying for
+the uncovered primes remain open.
+
 A positive debit forces an [actual contributor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeSupport.lean).
 The gain must pay the loss and a whole rounding unit. There must be a
 unit place and a positive power below the far cutoff, at the twist
@@ -8509,6 +8529,17 @@ route to the two queries. It leaves open the simultaneous choice of
 packet and field, the estimates below, the tracked minor and live
 entries, the residual arithmetic tests and all three cost inequalities.
 The choices may depend on the generated model and the query.
+
+For the reflected packet, [the singleton action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingletonOrbit.lean)
+supplies the source permutation and its identity discrepancy. The
+[original address sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingletonOriginal.lean) suffice under the
+size and omitted-entry hypotheses. With base `b`, dimension `d` and
+`G` translates, prove a squared error at most
+[`4096/(b⁴·d)`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPacketBudgetScale.lean) at the identity. For the other
+translates choose a profile with sum at most `T·G` and bound each
+squared pairing at `g` by `accuracy(b)⁴·F(g)/(T·v)`, where `v` counts
+the columns. These estimates concern the same packet at its final
+precision.
 
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
@@ -8942,7 +8973,15 @@ The four tasks below describe what is needed for a determinant proof.
    isometries to ranks below `r` in one [filtered grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithSlimCut.lean)
    at scale `p`. A [strict shortfall](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithSlimBudget.lean)
    `shortCount(p,r) < r·baseOrder` for some `r ≤ sampleSize` forces at
-   least two classes. The strict bound remains to be proved. The
+   least two classes. The strict bound remains to be proved.
+   Alternatively, a [rank zero to one isometry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryWitness.lean)
+   forces `x² + 9239y² = 4q²y` with `y > 0` at the target prime `q`.
+   The [primitive pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryCandidate.lean)
+   then has norm dividing `4q²`. To rule this out, for each `m = q,q²`
+   find coprime naturals `a,b` with `b > 0`, `q ∤ 2a` and
+   `a² + 9239b² = Lm` for `4 < L ≤ 577`. These [two certificates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryCertificate.lean)
+   imply at least two classes and improve the [mass bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithBinaryMass.lean)
+   for `q ≠ 3`. Establish their availability at the required primes. The
    [small-prime check](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSmithDenominatorCount.lean)
    concerns the algebraic list outside the admissible progression.
    Bound the number of matching classes, prove the required coverage
@@ -9080,8 +9119,17 @@ The four tasks below describe what is needed for a determinant proof.
    with an effective reciprocal off the center in each isolation
    neighborhood. The [origin column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaKernelOriginFiber.lean)
    supplies a canonical invertible multiplier for every zero.
-   Exclude additional zeros away from the lattice and identify the
-   section with the CM reference.
+   At [dyadic torsion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDyadicZeros.lean) the zeros
+   are exactly the lattice points. This covers all signed addresses on
+   [power-of-two meshes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDyadicMesh.lean) for `d ≥ 5`.
+   The [interpolation determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDyadicFiberLaw.lean)
+   has a computed inverse away from the two signed lattice diagonals.
+   On general meshes an extra zero forces [three-mode cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaBandObstruction.lean)
+   at a middle-third residue after doubling. In the vertical case
+   the [central time](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaBandTimes.lean) is at most
+   `T/9` and the adjacent times are at least `25(T−1)/9`. Exclude
+   cancellation there and on the horizontal middle third of an integral
+   row. Identify the section with the CM reference.
    For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
