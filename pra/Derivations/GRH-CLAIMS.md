@@ -3479,6 +3479,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSlotEvaluationRing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationRing.lean) | Record the residue algebra laws used for slot evaluation. |
 | [`GRH/Completion/TerminalNullSlotEvaluationPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationPower.lean) | Evaluate powers of a slot input in the lifted algebra. |
 | [`GRH/Completion/TerminalNullSlotEvaluationValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationValue.lean) | Read the individual terms of a lifted slot polynomial. |
+| [`GRH/Completion/TerminalNullSlotEvaluationSingle`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationSingle.lean) | Evaluate a single slot variable. |
+| [`GRH/Completion/TerminalNullSlotEvaluationEmpty`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationEmpty.lean) | Compute the constant term on no variables. |
+| [`GRH/Completion/TerminalNullSlotEvaluationAddress`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationAddress.lean) | Multiply monomials by adding their occupied exponents. |
+| [`GRH/Completion/TerminalNullSlotEvaluationAppend`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationAppend.lean) | Extend a term by one label at its occupied address. |
+| [`GRH/Completion/TerminalNullSlotEvaluationGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationGrid.lean) | Index the signed terms by a rectangular grid. |
+| [`GRH/Completion/TerminalNullSlotEvaluationRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationRows.lean) | Read the exponent rows of the signed grid. |
 | [`GRH/Completion/TerminalNullLiftSubstSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSparse.lean) | Represent polynomial terms by exponent and lifted coefficient pairs. |
 | [`GRH/Completion/TerminalNullLiftSubstProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstProduct.lean) | Multiply two lists by enumerating their pairs of terms. |
 | [`GRH/Completion/TerminalNullLiftSubstMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstMultiply.lean) | Distribute a lifted coefficient over the evaluation of a list. |
