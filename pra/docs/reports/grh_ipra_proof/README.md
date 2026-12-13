@@ -30,7 +30,7 @@ The body of the report is still pinned to `22f696fb31ca`. A final section, [`sec
 - a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version (`scripts/frontier.py` lists, for one theorem, the statements that conclude each hypothesis, and with `--fields` does the same for the membership conditions of a structure);
 - the fragments checked after the pin that bear on work packages A1-A2 and B2.
 
-The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, whose targets were checked by hand at the addendum commit.
+The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, which `scripts/check_addendum_refs.py` checks against the checkout: the file exists, the cited name occurs in it, and a line range lies within the file.
 
 ## Layout
 
