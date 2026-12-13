@@ -1,7 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryReflectedGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleOrbitProjected
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableScreen
 
-/-! Build the ordinary account from a projected orbit, a coisometry and the residual prime choices. The two scalar rows and all clock parameters use the actual configured sample. -/
+/-! Build the ordinary account from a projected orbit, a coisometry and basis changes at the residual primes. The two scalar rows and all clock parameters use the actual configured sample. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2200000
@@ -24,7 +25,7 @@ open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainCofinalSource (data)
 open SpreadGreedyScalar (translates)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
-open TerminalPrimeRecurrence (choices)
+open TerminalStable (changes local_of_changes)
 open GaussianRationalRowElimination (shape)
 open SpreadInducedAction (coisometry identity_at)
 open SpreadPacketAction (Levels)
@@ -43,7 +44,7 @@ def original (p : OrbitSample s t) :=
   data s cutoffCoordinate t p.M (fieldPrime s t)
 
 def remaining (p : OrbitSample s t) (F : PTm 1) :=
-  choices (original p) F (selected p) (two*p.m) p.m p.r p.data p.L
+  changes (original p) F (selected p) (two*p.m) p.m p.r p.data p.L
 
 def costs (p : OrbitSample s t) (F : PTm 1) (c : ZT 1) (g v : Exponents) :=
   let o := original p
@@ -76,7 +77,8 @@ theorem dominates.projected_tests (dom : dominates M x) (gen : Generated M x) (y
   intro r s t Ω p H F c g v sq h paid
   obtain ⟨j,l,live⟩ := h.live
   let o := original p
-  have probe := dom.residual_probes gen y F p h.hM h.field h.primes
+  have probe := local_of_changes o F (selected p) (two*p.m) p.m p.r p.data p.L p.u gen
+    (dom.valid_source y p.M (fieldPrime s t) h.hM) (dom.fieldWindow y p.M).1 h.field.1 h.primes
   have orth : coisometry p.Q p.a.columns p.R ∈ Ω := sq.2
   refine ⟨⟨SpreadProjectedOrbit.numerator p.T,p.a.columns*p.projectedScale H,p.projectedMoment H,
     j,l,F,selected p,row o F one,row o F p.a.columns,h.hM,h.orbit,h.cellIndex,h.occupied,
