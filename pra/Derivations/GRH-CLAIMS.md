@@ -7384,9 +7384,10 @@ The four tasks below describe what is needed for a determinant proof.
    now generates the complement chart at each scheduled prime.
    Construct the marked isometries, prove their column and
    denominator bounds, and establish the weighted mass estimate.
-   For the [local lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWeakFinite.lean)
-   construct an adapted chart with the required Gram support
-   modulo `p³` and a right inverse modulo `p`.
+   At full split rank, the [integral chart](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeUnimodular.lean)
+   supplies the local lift and [preserves the discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeDiscriminant.lean).
+   Match its basis to the marked places and treat smaller split ranks.
+   Apply the [tower isometry bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedTowerBoxes.lean) in the required coordinates.
    Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
@@ -7395,11 +7396,12 @@ The four tasks below describe what is needed for a determinant proof.
    nonzero constant term tests. These give the [Euler rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
    in positive degree. The [labelled grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceCauchy.lean)
    supplies Cauchy names for its roots. Identify them with the
-   required embeddings. For each source element `H`, prove the
-   [sample comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicSampling.lean)
-   with its [computed signed readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicEncoding.lean)
-   at their common scale. Construct the rational filling matrix
-   and bound its rows and conjugates at
+   required embeddings. [Trace recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRecovery.lean)
+   now works for every rational source polynomial of degree below
+   the generator degree. Specify the common coefficient list and
+   the two tables of indices so that the [fixed determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFixed.lean)
+   represents the intended translates. Construct the rational filling
+   matrix and bound its rows and both projected sides at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The general route also needs two multiplier estimates. On
    the paired route [unit packets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLift.lean)
@@ -7456,10 +7458,11 @@ The four tasks below describe what is needed for a determinant proof.
    Extend it to a holomorphic section on overlapping charts.
    The [shifted candidate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaName.lean)
    has the sigma phase and [vanishes at zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaOrigin.lean).
-   Prove a positive lower bound for the derivative there by
-   comparing the two leading terms against the [relative tails](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaRelativeTail.lean)
-   and the sampling errors. Normalize the derivative and identify
-   the section with the CM reference. For Fourier uniqueness, use the
+   The damped chart has a [simple zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaChartZero.lean)
+   at the real half-period. Carry its reciprocal derivative through
+   the shift and exponential factor, check compatibility when the
+   rational denominator changes and identify the normalized section
+   with the CM reference. For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
    and boundary conditions for the weighted period samples on
@@ -7572,12 +7575,16 @@ The four tasks below describe what is needed for a determinant proof.
    Alternatively [supply rectangular tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxWitness.lean)
    with integral `C,L,Z`, `C X ≡ Z C mod p^v` and
    `G ≡ L C mod p^(v+1)`.
-   The [mixed trace alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartMixedSharedColumns.lean)
-   uses one table of rational targets for the uncharged mixed
-   moments. Prove the tuple comparisons, pure moment accuracy and
-   approximations to that table on the fine grid. Show that the
-   cofactor times the relevant power of the local charge clears
-   each required denominator.
+   To check the monic relation, it suffices to supply a
+   [single vector equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceVector.lean) with locally integral
+   coefficients at each nonsimple prime. This
+   [algebraic route](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceVectorSize.lean) only uses a root grid to
+   estimate the archimedean factors.
+   For the [numerical alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSparseSizes.lean),
+   prove the required near-integer estimates on the shared list
+   of roots. For each positive power let `R` be its orbit spacing
+   and `Q = p^vₚ(R)`. Only powers with `Q > 1` require estimates,
+   with tolerance `1/(2Q+2)` after multiplying by the cofactor.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
@@ -8087,7 +8094,14 @@ determinant argument.
   With the prime and entry bounds, an inverse modulo `p^m`
   [supplies a lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWeakFinite.lean)
   at every requested precision. Taking `m = 1` requires the
-  supported form modulo `p³` and the inverse modulo `p`. An exact global mark is still needed.
+  supported form modulo `p³` and the inverse modulo `p`. At split
+  rank `φ(q)`, the [two isotropic columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeIntegral.lean)
+  give an integral frame with determinant minus one in dimension
+  two. [Tensoring](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeExact.lean) preserves the integral
+  inverse. The [full split](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeUnimodular.lean) works at every
+  precision for primes in the prescribed progression and
+  [preserves the tower discriminant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitCubeDiscriminant.lean).
+  An exact global mark and the lower-rank construction remain open.
   One [Newton step](Lean/IPRADerivations/Algebra/HermitianNewtonStep.lean)
   squares the modulus of an approximate isometry. At variable
   rank, [coded divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedPAdicIntegrality.lean)
@@ -8118,14 +8132,16 @@ determinant argument.
   `tr(A^i H(A))` for `i < m`. [Clearing that column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicClearing.lean)
   produces a positive common denominator and signed integers.
   The [arithmetic calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicEncoding.lean)
-  recovers both lists of normalized coefficients. This verifies
-  the encoding for a given `H`. To identify the [labelled solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicSampling.lean)
-  outputs, compare the scaled samples with these integers under
-  the trace clock's bounds. The [mixed power sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceMoments.lean)
-  have an explicit Cauchy bound. A [single accurate comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceNumerical.lean)
-  at a sufficiently late mesh transfers to the prescribed grid
-  for the mixed trace test. Establish the required comparisons
-  for the actual source readings and prove irreducibility.
+  recovers both lists of normalized coefficients. On the
+  [computed mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRecovery.lean), the labelled solver
+  recovers those same lists for any such `H`. The
+  [mixed trace error](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleAccuracy.lean) meets any requested positive
+  precision. [Cancelling the common scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSource.lean)
+  leaves the unscaled Horner evaluation for the height bound.
+  Thus the [common mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleList.lean) is computable after fixing
+  the heights. [Canonical normalization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceEulerRank.lean)
+  preserves integrality and Euler rank. Irreducibility and the
+  intended source elements still have to be established.
   For the cyclotomic part, the [identity trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDegree.lean)
   is `φ(P)`. The [scaled coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumZetaCoordinate.lean)
   has error at most `NA/(P·2^t)` for `N` coefficients bounded by `A`
@@ -8316,10 +8332,15 @@ determinant argument.
   Its [derivative rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDerivativeRows.lean)
   have signed odd frequencies at the real half-period. With phase
   bound `65/64`, each [finite relative half-tail](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaRelativeTail.lean)
-  has norm at most `8/35`. Establish that the leading pair dominates
-  both tails and the finite errors. The derivative normalization,
-  common coefficient comparisons and modulus for the reference
-  sigma section still need proofs.
+  has norm at most `8/35`. The [leading pair](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDerivativeHead.lean)
+  has ideal lower bound `3/2` and error at most `1/8` after factoring.
+  For `d ≥ 5`, the [finite derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDerivativeApart.lean)
+  has lower bound `42/(64·3^((H²+1)d))` at the computed precisions.
+  This yields [a reciprocal](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDerivativeNameApart.lean)
+  and a [simple zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaChartZero.lean) for the damped chart at
+  the real half-period. Transfer the derivative normalization through
+  the shift and gauge and prove the coefficient comparisons and
+  modulus for the reference sigma section.
   The Galois action, embedding estimates and a common generator
   remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -8339,10 +8360,16 @@ determinant argument.
   rounding error. The [Gram norm estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorSchedule.lean)
   now derives coverage and separation at one trace precision,
   dispensing with the inverse derivative witness for this factor.
-  It still needs the labelled observations, filling bounds,
-  source estimates on both sides and strict Gram margins.
-  The [joint calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorProducer.lean)
-  uses the same samples for the Gram, gamma and volume factors.
+  Given a common list of coefficient polynomials, the
+  [sample pool](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePool.lean) supplies all the labelled
+  observations for the two [packet layouts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFamily.lean).
+  The [exact table identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleAlgebraic.lean) fixes the
+  determinant before the mesh is chosen. The
+  [norm theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleTransfer.lean) needs the rational filling
+  bounds, strict margins, both projected reference estimates
+  and the gamma and volume bounds. All three norms use the same
+  samples. The [size theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleShared.lean) also permits the
+  local probes to use that very list in the same order.
   The [corrected comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorComparison.lean)
   uses the rank of multiplication by the corrected element to
   construct its inverse. A [shared grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
@@ -8683,8 +8710,22 @@ determinant argument.
     supplies `j = 0`. Thus only `i < m` and `1 ≤ j ≤ v+1` remain.
     A [single local monic equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicMonic.lean)
     for the charged action implies these bounds by a common
-    lattice. The exceptional-prime input remains open for the
-    intended corrected element.
+    lattice. The action [commutes with the original companion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceVectorAction.lean).
+    Thus it suffices to check the equation on the companion's
+    [first cyclic vector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceVector.lean). This supplies the
+    [column tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceVectorColumns.lean) with the computed arithmetic
+    basis. The coefficients and vector equalities remain open
+    for the intended corrected element.
+  * For the [finite alternative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceFinite.lean), compute the
+    precision for all primes from the fixed field data. The
+    [converse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceInvariant.lean) transfers the test between
+    sufficiently fine meshes without matching their labels.
+    Multiplying by the prime-free cofactor leaves a denominator
+    [dividing the p-part](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDenominator.lean) `Q` of the orbit
+    spacing. If `Q = 1`, the row is already integral. Otherwise
+    [linear precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePrimeGap.lean) in `Q` suffices.
+    This reduces the [required estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSparseWindow.lean)
+    while keeping the previous solver budget.
   * A [rectangular evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotChart.lean)
     also works when `C X = Z C + E G` and `G = L C` with integral
     data. For a nonsingular integral Vandermonde matrix `C`,
