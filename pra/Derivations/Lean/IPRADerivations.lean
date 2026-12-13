@@ -6485,6 +6485,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIdentityT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullNonzero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIdentityRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPairing
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullShear
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPreserve
