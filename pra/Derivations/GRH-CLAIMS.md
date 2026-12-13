@@ -8219,7 +8219,17 @@ For example, the [literal entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/C
 `4⁻ʲ` has a nonzero coefficient and meets the signed archimedean
 bound at price `−D·j` on every sampling grid. This proves only those
 two properties. In particular, the fixed rows must still pass the local
-valuation tests for the chosen entries. The open existence problem is
+valuation tests for the chosen entries. For the [vector test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeExceptions.lean)
+one can work prime by prime in the generated model. Below the probe
+cutoff, a prime needs a [polynomial relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeVectors.lean)
+on the first orbit of the charged action exactly when the [common
+debit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeDebit.lean) is positive or the prime [divides an
+entry denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimePoles.lean) of the unpowered corrected
+matrix. The relation can depend on the prime. This tests the combined
+Gram and scalar product, so checking only the denominator of the
+volume entry would be insufficient.
+
+The open existence problem is
 to meet the orbit, determinant, scalar and local requirements and all
 three cost tests on the same sample at each query.
 
