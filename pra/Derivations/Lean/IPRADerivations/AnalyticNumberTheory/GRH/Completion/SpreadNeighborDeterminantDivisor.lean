@@ -14,7 +14,8 @@ is N^m, so a prime that does not divide N does not divide the
 determinant of R. The row tests ask that a split prime be prime to
 the measured discriminant of a reference table; by this criterion it
 suffices to exhibit a table B with integer determinant and R B = N.
-The determinant of R is taken in the form signed D zero. -/
+The weaker identity R B R = N R suffices when the determinant of R is
+at least one. The determinant of R is taken in the form signed D zero. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 400000
@@ -141,10 +142,52 @@ theorem prime_to_scalar (hp : Γ ⊢[PRAAx] prime p)
     (hN : Γ ⊢[PRAAx] neg (rem N p ≐ zero)) : Γ ⊢[PRAAx] neg (rem D p ≐ zero) :=
   prime_to_factor (prime_eq_succ_pred hp) dR dB (scalar_product_det h) (prime_to_power hp hN m)
 
+/-! ### A product that reproduces the factor up to a scalar
+
+The identity `C B C = N C` asks less than `C B = N`. It still bounds the primes of the
+determinant of `C` when that determinant is at least one. -/
+
+/-- If `C B C = N C` on the square of size `m` and `det C = D ≥ 1`, then `D (c − e) = N^m`. -/
+theorem weak_inverse_balance {C : PTm n} (hD : Γ ⊢[PRAAx] le one D)
+    (dC : Γ ⊢[PRAAx] scalarDet C m ≐ signed D zero)
+    (dB : Γ ⊢[PRAAx] scalarDet B m ≐ signed c e)
+    (h : Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (matrixProduct C B m) C m)
+      (matrixProduct (diagonal (naturalPoint N) m m) C m) m) :
+    Γ ⊢[PRAAx] D*c ≐ pw N m + D*e := by
+  have left : Γ ⊢[PRAAx] scalarDet (matrixProduct (matrixProduct C B m) C m) m ≐
+      signed ((D*c + zero*e)*D + (D*e + zero*c)*zero) ((D*c + zero*e)*zero + (D*e + zero*c)*D) :=
+    (scalar_det_multiply _ C m).eqTrans ((qmul_congr ((scalar_det_multiply C B m).eqTrans
+      ((qmul_congr dC dB).eqTrans (signed_mul D zero c e))) dC).eqTrans (signed_mul _ _ D zero))
+  have scalar : Γ ⊢[PRAAx] scalarDet (diagonal (naturalPoint N) m m) m ≐ signed (pw N m) zero :=
+    (diagonal_det (naturalPoint N) m m (le_refl m)).eqTrans
+      ((natural_power N m).eqTrans (natural_signed _))
+  have right : Γ ⊢[PRAAx] scalarDet (matrixProduct (diagonal (naturalPoint N) m m) C m) m ≐
+      signed (pw N m*D + zero*zero) (pw N m*zero + zero*D) :=
+    (scalar_det_multiply _ C m).eqTrans ((qmul_congr scalar dC).eqTrans (signed_mul _ zero D zero))
+  have b := signed_balance (left.eqSymm.eqTrans ((scalar_det_congr _ _ m h).eqTrans right))
+  have t : Γ ⊢[PRAAx] D*(D*c) ≐ D*(pw N m + D*e) := by
+    ipra_lc natEq b
+  exact Common.mul_cancel_eq (Common.pos_of_one_le hD) t
+
+/-- If `C B C = N C` with integer determinants and `det C ≥ 1`, a prime not dividing `N`
+does not divide the determinant of `C`. -/
+theorem prime_to_weak_inverse {C : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (dC : Γ ⊢[PRAAx] scalarDet C m ≐ signed D zero)
+    (dB : Γ ⊢[PRAAx] scalarDet B m ≐ signed c e)
+    (h : Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (matrixProduct C B m) C m)
+      (matrixProduct (diagonal (naturalPoint N) m m) C m) m)
+    (hN : Γ ⊢[PRAAx] neg (rem N p ≐ zero)) : Γ ⊢[PRAAx] neg (rem D p ≐ zero) := by
+  have hq := prime_eq_succ_pred hp
+  have b := weak_inverse_balance hD dC dB h
+  refine .impI (.impE (prime_to_power hp hN m).wk ?_)
+  exact dvd_sub' hq.wk (dvd_congr b.wk (dvd_mul' hq.wk c Prf.hyp0)) (dvd_mul' hq.wk e Prf.hyp0)
+
 #print axioms signed_balance
 #print axioms product_balance
 #print axioms prime_to_factor
 #print axioms scalar_product_det
 #print axioms prime_to_scalar
+#print axioms prime_to_weak_inverse
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborDeterminantDivisor
