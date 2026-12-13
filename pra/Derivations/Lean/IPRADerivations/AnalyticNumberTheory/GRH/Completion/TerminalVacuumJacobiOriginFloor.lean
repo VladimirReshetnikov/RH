@@ -21,6 +21,7 @@ open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_one)
 open GaussianEulerDecayLowerEnvelope (compact_decay_lower)
+open GaussianEulerDecayMesh (observation)
 open GaussianEulerDecayRealSamples (original_observation_axis)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveExponentialTermBound (as_lower_bound)
@@ -64,15 +65,15 @@ private theorem paid_scalar_floor (y B H : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   exact .andI (RationalArithmetic.order_of_representations _ _ _ _ _ _
     (radius_real_representation _ _ hM) (represents_self y) hM hE paid) signRead
 
-theorem head_gaussian_floor (q c d : PTm n) (hd : Γ ⊢[PRAAx] le one d)
-    (clock : Γ ⊢[PRAAx] le (num 8*lowerDenominator c d) (unit q)) :
-    Γ ⊢[PRAAx] lower (spatial q c d zero) (num 7) (num 8*lowerDenominator c d) := by
-  let B := lowerDenominator c d
-  let T := ceiling c d
-  let z := spatial q c d zero
-  have hd' := denominator_positive d hd
+/-- A compact nonnegative exponential has a checked fractional norm
+floor at an observation clock that pays its explicit exponent bound. -/
+theorem decay_floor (q A D T : PTm n) (hd : Γ ⊢[PRAAx] le one D)
+    (hA : Γ ⊢[PRAAx] le A (T*D)) (clock : Γ ⊢[PRAAx] le (num 8*pw (num 3) T) (unit q)) :
+    Γ ⊢[PRAAx] lower (observation A D q) (num 7) (num 8*pw (num 3) T) := by
+  let B := pw (num 3) T
+  let z := observation A D q
   have hB : Γ ⊢[PRAAx] le one B := GaussianFactorBudget.power_positive _ _ (by ipra_le!)
-  have old := compact_decay_lower q (time c zero) (timeDenominator d) T hd' (head_time c d hd)
+  have old := compact_decay_lower q A D T hd hA
   have point : Γ ⊢[PRAAx] fstT (radiusPoint one B) ≐ GaussianEuclideanDistanceName.fraction one B := by
     have exactSample := (GaussianEulerDecayOrder.fraction_embedding one B hB).eqTrans
       (GaussianEulerDecayFactorBounds.fraction_is_radius_point one B hB)
@@ -81,9 +82,14 @@ theorem head_gaussian_floor (q c d : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   have fields := paid_scalar_floor (fstT z) B (unit q) hB clock
     (upper_congr point.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) old)
   have positive : Γ ⊢[PRAAx] positive z :=
-    .andI (original_observation_axis q _ _ hd') fields.andE₂
+    .andI (original_observation_axis q _ _ hd) fields.andE₂
   exact as_lower_bound z (num 7) (num 8*B) positive
     (GaussianRadiusExponentialName.sample_canonical _ _ _ _) (Common.one_le_mul _ _ (by ipra_le!) hB) fields.andE₁
+
+theorem head_gaussian_floor (q c d : PTm n) (hd : Γ ⊢[PRAAx] le one d)
+    (clock : Γ ⊢[PRAAx] le (num 8*lowerDenominator c d) (unit q)) :
+    Γ ⊢[PRAAx] lower (spatial q c d zero) (num 7) (num 8*lowerDenominator c d) :=
+  decay_floor q (time c zero) (timeDenominator d) (ceiling c d) (denominator_positive d hd) (head_time c d hd) clock
 
 def phaseClock (n : ℕ) : PTm n := phasePrecisionFloor (binaryLength (num 8*productBudget))
 
@@ -142,6 +148,7 @@ theorem head_pair_floor (p q c d : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   exact lower_congr (by ipra_gauss_eq using [x,radiusPoint,GaussianDominantPairAlgebra.radiusNumerator])
     (by ipra_ring) (by unfold lowerDenominator; ipra_ring) doubled
 
+#print axioms decay_floor
 #print axioms head_gaussian_floor
 #print axioms phase_floor
 #print axioms head_pair_floor
