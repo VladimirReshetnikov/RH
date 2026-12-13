@@ -135,4 +135,21 @@ theorem actual_rank_le_spanning_rows_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] 
       le (rank (var 0) (var 2) (var 4)) (var 3)) :=
   closeUniv 5 (.impI (.impI (rank_le_spanning_rows _ _ _ _ _ Prf.hyp1 Prf.hyp0)))
 
+/-- The original columns at the computed pivots are independent.
+The same scatter operation used for the span bound takes a dependence
+on these columns to a null vector supported on pivot positions. -/
+theorem retained_full_rank (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
+    let H := finalHistory A M N
+    let K := retainedCount H N
+    Γ ⊢[PRAAx] rank (restrictColumns A M N H) M K ≐ K := by
+  intro H K
+  let B := restrictColumns A M N H
+  refine .orE (lt_or_eq_of_le (GaussianRationalRankNullityCriterion.rank_bound B M K)) ?_ Prf.hyp0
+  have cert := GaussianRationalAnnihilatorVector.returned_certificate (Γ := lt (rank B M K) K :: Γ)
+    B M K (.andI (restricted_shape A M N H) Prf.hyp0)
+  have h := null_scatter A M N H _ cert.andE₂.andE₂
+  exact .botE _ (zero_nonzero_absurd _ K (retained_zero A M N _ hA.wk h) cert.andE₂.andE₁)
+
+#print axioms retained_full_rank
+
 end LeanProofs.IPRA.Analysis.GaussianRationalSpanRankBound
