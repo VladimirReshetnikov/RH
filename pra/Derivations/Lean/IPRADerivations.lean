@@ -4350,6 +4350,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerSubsti
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerPair
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerBezout
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicFactorPrimeExact
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SubstPairLemmas
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SubstPairPole
