@@ -6478,6 +6478,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCovered
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullEdge
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIdentityRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIdentityTable
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullNonzero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullShear
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPreserve
