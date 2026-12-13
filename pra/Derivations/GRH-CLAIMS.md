@@ -68,6 +68,19 @@ holds in every countable model of the axioms, and if and only if it is true in t
 holds at every nonstandard element of every such model. Passing to models therefore loses nothing. The witnesses
 that the criteria below ask for in each model are sufficient; they are not shown to be necessary.
 
+For ordinary RH we can restrict the model test further.
+[`derivable_iff_dominant_queries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantDerivability.lean)
+tests the RH matrix at the **second** coordinate of a generator.
+The first coordinate must exceed every unary primitive recursive
+term applied to the second. The second coordinate can still be a
+numeral, so this equivalence needs no separate standard truth
+hypothesis. For the reverse direction,
+[`query_reflection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantReflection.lean)
+extracts one cutoff bound by compactness and substitutes the pair
+of that bound and the free query. This identifies exactly which
+RH instances suffice. Their truth and the determinant estimates
+used to approach them remain open.
+
 ## The current reduction
 
 The strongest endpoint so far is `GRH/Primes/Progressions/ProgressionEndpoint.grh_of_progression_bounds`:
