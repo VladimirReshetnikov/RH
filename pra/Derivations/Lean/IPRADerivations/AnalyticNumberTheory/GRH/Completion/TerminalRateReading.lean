@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceCeiling
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmOrder
 import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.Endpoints.Order.GaussianEulerPowerChartTimeOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalMaximalContext
 
 /-!
 # The sampled reading at rational rates below the exponential ceiling
@@ -20,6 +21,8 @@ balance suffices as soon as the rate does not exceed the ceiling:
   `(v+1)/D` (`paid_ceiling_logarithm_order`), and the named order is transitive.
 * `reading_of_rates`: under the same comparison, the balance at the exponent `v` gives the reading at
   `A^m`, `B^m`, at the precision of `TerminalPlaceCeiling.fixed`.
+* `reading_member`: the same in a maximal consistent extension. The reading is a member as soon as
+  `1 ≤ D`, the positivity of the rate, the comparison with the ceiling and the balance are members.
 
 So the reading at rates is reduced to two finite statements: one comparison of natural numbers
 between the rate and the ceiling, and one inequality between signed integers. Neither is proved here
@@ -46,6 +49,7 @@ open TerminalCompletionCeilingLogarithm
 open TerminalPlacePrice (mesh)
 open TerminalPlaceSchedule (balance support_of_horizon)
 open TerminalSignedHeight (reading)
+open TerminalContext (Uses Consistent close)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "logData" => GaussianPositiveRationalLogarithm.data
@@ -87,7 +91,30 @@ theorem reading_of_rates (T C S m D A B : PTm n) (v b : ZT n) (hD : Γ ⊢[PRAAx
   exact .andI power.andE₂ (TerminalPlaceSchedule.read T C S m (pw A m) (pw B m) D M (M*C) v b hD
     (le_refl _) (support_of_horizon _ _ _ _ (le_refl _)) power order finite)
 
+/-- **The reading at rates as a member of a maximal consistent extension.** The four statements
+that `reading_of_rates` uses are members; so are the reading and the positivity of the denominator.
+The exponent `v` and the rate may depend on the extension. -/
+theorem reading_member {Ω : Set (Fm PTm n)} (max : Maximal Consistent Ω)
+    (T C S m D A B : PTm n) (v b : ZT n)
+    (hD : le one D ∈ Ω) (src : source A B ∈ Ω)
+    (below : le (A*ceilingDen D v) (B*ceilingNum D v) ∈ Ω)
+    (finite : balance T C S D (mesh T C m D) (mesh T C m D*C) v b ∈ Ω) :
+    le one (pw B m) ∈ Ω ∧
+      reading T C S m (pw A m) (pw B m) D (binaryLength (mesh T C m D)) b ∈ Ω := by
+  let Δ : List (Fm PTm n) := [le one D, source A B, le (A*ceilingDen D v) (B*ceilingNum D v),
+    balance T C S D (mesh T C m D) (mesh T C m D*C) v b]
+  have use : Uses Ω Δ := by
+    intro a ha
+    simp only [Δ, List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl | rfl | rfl <;> assumption
+  have h : Δ ⊢[PRAAx] le one (pw B m) ⋏
+      reading T C S m (pw A m) (pw B m) D (binaryLength (mesh T C m D)) b :=
+    reading_of_rates T C S m D A B v b (.hyp (by simp [Δ])) (.hyp (by simp [Δ]))
+      (.hyp (by simp [Δ])) (.hyp (by simp [Δ]))
+  exact ⟨close max use h.andE₁, close max use h.andE₂⟩
+
 #print axioms rate_order
 #print axioms reading_of_rates
+#print axioms reading_member
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateReading
