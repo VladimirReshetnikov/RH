@@ -22,7 +22,11 @@ def localEstimate (y : PTm 1) : Prop :=
   let r := (ordinary y).actual cutoff y
   localScalar r.movingInputs (movingOrder r.tailOrder) (r.cofinalGuard r.tailOrder)
 
-theorem integers_of_local (y : PTm 1) (h : localEstimate y) :
+def nearEstimate (y : PTm 1) : Prop :=
+  let r := (ordinary y).actual cutoff y
+  [r.cofinalGuard r.tailOrder] ⊢[PRAAx] TerminalContext.nearRow r.movingInputs (movingOrder r.tailOrder)
+
+theorem integers_of_near (y : PTm 1) (near : nearEstimate y) :
     unitContext ⊢[PRAAx] integerRange y (Path.tailIndex cutoff y) := by
   let s := ordinary y
   let r := s.actual cutoff y
@@ -35,7 +39,6 @@ theorem integers_of_local (y : PTm 1) (h : localEstimate y) :
   let J := RHContourQuery.lift r.w.J
   have hN : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left _ _
   have large := r.cofinal_large t
-  have near := of_local_scalar r.movingInputs order G (r.cofinal_source t) large h
   obtain ⟨hd,hq,hJ,ht⟩ := r.moving_fields L
   ipra_rcases s.tail_floor (Γ := unitContext) cutoff y as ⟨floor,power⟩
   have mesh := (s.fixed_budget (Γ := unitContext) cutoff y).andE₂.andE₂
@@ -43,10 +46,17 @@ theorem integers_of_local (y : PTm 1) (h : localEstimate y) :
   exact NearRowsMeshTransfer.of_near_row g r.movingInputs order J G hd hq hJ ht large near
     x (s.stage cutoff y) (s.precision cutoff y) r.κ j L (s.center_data cutoff y hN) mesh power guards
 
+theorem integers_of_local (y : PTm 1) (h : localEstimate y) :
+    unitContext ⊢[PRAAx] integerRange y (Path.tailIndex cutoff y) := by
+  let r := (ordinary y).actual cutoff y
+  exact integers_of_near y (of_local_scalar r.movingInputs (movingOrder r.tailOrder)
+    (r.cofinalGuard r.tailOrder) (r.cofinal_source r.tailOrder) (r.cofinal_large r.tailOrder) h)
+
 theorem rh_of_local_scalars (first : localEstimate cutoff) (second : localEstimate (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   rh_of_integer_ranges _ _ (integers_of_local cutoff first) (integers_of_local (two*cutoff) second)
 
+#print axioms integers_of_near
 #print axioms integers_of_local
 #print axioms rh_of_local_scalars
 
