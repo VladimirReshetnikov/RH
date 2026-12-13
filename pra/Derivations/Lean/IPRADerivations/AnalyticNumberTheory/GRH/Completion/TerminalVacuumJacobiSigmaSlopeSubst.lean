@@ -1,0 +1,81 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaSlopeLimit
+
+/-! Substitutions for the lattice derivative modulus. The sigma
+and displacement parameters refer to the same positive grid. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 600000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaSlopeSubst
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (subst_remainder)
+open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
+open GaussianCoefficientNameBounds (subst_unit)
+open GaussianNameArithmetic (subst_multiplyData)
+open GaussianNameBounds (subst_U)
+open GaussianRootSchedule (subst_binaryLength)
+open TerminalVacuumJacobiChartDerivative (subst_size)
+open TerminalVacuumJacobiHermitianBasis (subst_realCoordinate subst_normNumerator)
+open TerminalVacuumJacobiLatticeLaw (subst_displace)
+open TerminalVacuumJacobiSigmaChartModulus (subst_stepData subst_sigma subst_radialHeight)
+open TerminalVacuumJacobiSigmaSlopeLimit (radius bits clock)
+open TerminalVacuumJacobiSigmaSlopeValue (value)
+open TerminalVacuumJacobiSigmaSlopeQuotient (shifted)
+open TerminalVacuumJacobiSigmaUnweightedRate (subst_working)
+
+ipra_subst TerminalVacuumJacobiSigmaSlopePair.mass
+ipra_subst TerminalVacuumJacobiSigmaSlopeNorm.slope
+ipra_subst TerminalVacuumJacobiSigmaSlopeFactor.charge
+  [TerminalVacuumJacobiSigmaWeightRate.subst_cost,TerminalVacuumJacobiTransitionName.subst_budget]
+ipra_subst TerminalVacuumJacobiHermitianSection.inverseData [TerminalVacuumJacobiHermitianSection.factorHeight,
+  GaussianNameReciprocal.subst_nameData]
+ipra_subst TerminalVacuumJacobiSigmaPeriodSign.signBit [TerminalVacuumThetaCharacteristic.bit]
+ipra_subst value [TerminalVacuumJacobiNamedPhaseAdd.subst_data,ZT.subst_ofNat]
+ipra_subst shifted
+
+namespace Weight
+
+ipra_subst TerminalVacuumJacobiSigmaSlopeWeight.bits [TerminalVacuumJacobiSigmaChartModulus.subst_precision]
+ipra_subst TerminalVacuumJacobiSigmaSlopeWeight.radius
+
+end Weight
+
+namespace Phase
+
+ipra_subst TerminalVacuumJacobiSigmaSlopePhase.radius
+
+end Phase
+
+namespace Product
+
+ipra_subst TerminalVacuumJacobiSigmaSlopeRate.cost [TerminalVacuumJacobiSigmaWeightRate.subst_cost,
+  TerminalVacuumJacobiSigmaWeightPhase.cost,TerminalVacuumJacobiSignedPhaseLinear.budget,
+  TerminalVacuumJacobiPhaseLinear.budget,CharacterRootConjugateComplement.conjugateBudget,
+  CharacterRootComplement.complementProductBudget,CharacterRootPhaseCutoffs.productBudget,
+  GaussianRadiusExponentialLipschitzRate.subst_factor,TwistThetaPiFrozenArgument.subst_scaleRadius,pw]
+ipra_subst TerminalVacuumJacobiSigmaSlopeRate.bits
+ipra_subst TerminalVacuumJacobiSigmaSlopeRate.radius [Phase.subst_radius,TerminalVacuumJacobiSigmaUnweightedRate.subst_radius]
+ipra_subst TerminalVacuumJacobiSigmaSlopeRate.clock [TerminalVacuumJacobiSigmaUnweightedRate.subst_clock]
+
+end Product
+
+namespace Relative
+
+ipra_subst TerminalVacuumJacobiSigmaSlopeTransfer.radius [Weight.subst_radius,Product.subst_radius]
+ipra_subst TerminalVacuumJacobiSigmaSlopeTransfer.clock [Weight.subst_radius,Product.subst_clock]
+
+end Relative
+
+ipra_subst TerminalVacuumJacobiSigmaSlopeAbsolute.precision
+ipra_subst bits
+ipra_subst radius [Relative.subst_radius]
+ipra_subst clock [Relative.subst_clock]
+
+#print axioms subst_shifted
+#print axioms subst_value
+#print axioms subst_radius
+#print axioms subst_clock
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaSlopeSubst
