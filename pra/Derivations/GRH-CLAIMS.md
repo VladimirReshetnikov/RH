@@ -4426,6 +4426,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullGradeBudgetOrdinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetOrdinal.lean) | Relate the nested sum to the selected source heights. |
 | [`GRH/Completion/TerminalNullGradeBudgetHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetHeight.lean) | Bound the contribution of all occupied heights. |
 | [`GRH/Completion/TerminalNullGradeBudgetOuter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetOuter.lean) | Pay for the mixed grade including its routed partner. |
+| [`GRH/Completion/TerminalNullGradeBudgetMultinomial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetMultinomial.lean) | Bound the sum of a list of mixed grades. |
+| [`GRH/Completion/TerminalNullGradeBudgetDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDigits.lean) | Compute exponent measurements of sums and ledgers. |
+| [`GRH/Completion/TerminalNullGradeBudgetWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetWeights.lean) | Read the encoded exponent of a scaled pair. |
+| [`GRH/Completion/TerminalNullGradeBudgetKronecker`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetKronecker.lean) | Use scaled exponent equality to prove containment for a ledger. |
 | [`GRH/Completion/TerminalNullRawOrderUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderUnit.lean) | The empty direction list contributes a unit fraction at every denominator scale. |
 | [`GRH/Completion/TerminalNullRawOrderConstant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderConstant.lean) | Compute the power sum of one constant record exactly for any well-formed rational. |
 | [`GRH/Completion/TerminalNullRawOrderRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderRows.lean) | Turn a direct integrality proof into a powered coefficient at arbitrary precision. |
