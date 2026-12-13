@@ -8857,8 +8857,21 @@ It uses [finite truncation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Comple
 [integral substitutions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialDirections.lean). The
 exponents of the direction determinants and their prices are summed
 with [the same multiplicities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialCosts.lean).
-Identifying the actual multivariate derivative with the chosen
-component of the finite expansion remains open.
+The [divided-power kernel](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetChainKernel.lean) sums products of
+`Mᵢⱼ^Lᵢⱼ / Lᵢⱼ!` over tables with prescribed margins. The
+[two finite transformations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetChainTransfer.lean) are adjoint
+under factorial weighting. On a border layout,
+[`border_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetChainBorderEstimate.lean) constructs the
+scaled matrix from the row prices. [Removing a border](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetChainLoss.lean)
+decreases the charge by the price of the removed row times the number
+of boxes lost.
+
+Two identities for the actual derivative still need proofs. The
+scaled substitution must compute the specified series coefficients
+(`compareSeries`), and the unscaled transpose must give the determinant
+factor on the polynomial (`comparePolynomial`). The estimate also
+requires support, a nonzero target and the local scale, unit and cost
+data.
 
 #### Weighted null frames over the residue field
 
@@ -8890,11 +8903,35 @@ p^J ≤ p^e (X + R a) + (Y + R b)
 
 or a vanishing pairing column evaluation opposite a singleton. Here
 `R ≥ p^J`. The coordinate alternatives would make a whole basis row
-zero, [contradicting determinant one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullNonzero.lean). The
-pairing columns are arbitrary inputs at this stage. To recover the
-local divisibility argument of `New/Derivatives/Divisibility/NullFrames.lean`,
-one still needs the particular Frobenius pairings and a lift of the
-residue-field calculation that controls the directional valuations.
+zero, [contradicting determinant one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullNonzero.lean). This step allows
+arbitrary pairing columns.
+
+#### Frobenius pairings at finite precision
+
+For prime `p`, degree `D ≥ 1` and precision `p^(H+1)`,
+[`network_directions`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftNetwork.lean) uses one frame per
+place and height for all edges at once. The input consists of direction
+tables, marks, height multiplicities and [permutations of the places
+with their inverses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullNetwork.lean), one per exponent `e ≤ J`.
+The [pairing columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFrobeniusOpposite.lean) use row zero
+of the opposite table, with [inverse Frobenius](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFrobeniusRoot.lean)
+at the source and forward Frobenius at the target.
+
+For any two live rows of the [lifted directions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDirections.lean),
+the price inequality above holds or every one of the `D` coefficients
+of `∑ₖ xₖ^(p^e) yₖ` in the monic quotient is
+[divisible by `p`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftRead.lean). The [total row cost](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceNetwork.lean),
+weighted by column multiplicities over all places and heights below
+`N`, is bounded by the [sum of the directed deductions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceSum.lean)
+with weights `p^(J−e)`. Neighbor charges are accounted for separately.
+
+The determinant product uses the same height multiplicities.
+[`cancel_network`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftProduct.lean) cancels it from a zero
+product modulo the **full** `p^(H+1)` using a computed inverse.
+Applying this result to the ordinary RH determinant still requires
+the concrete partner permutations and the passage from these pairings
+to the weighted substitution and coefficient estimates in
+`New/Derivatives/Divisibility/Count.lean`.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
