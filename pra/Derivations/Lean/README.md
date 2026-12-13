@@ -13,4 +13,4 @@ lake build IPRADerivations
 | Path | Role |
 |---|---|
 | [`IPRADerivations.lean`](IPRADerivations.lean) | Root umbrella file importing all mathematical modules in the library (excluding `Checks/`). |
-| [`IPRADerivations/`](IPRADerivations/README.md) | All 8,078 Lean modules organized across 11 mathematical and foundational areas, including the WIP GRH proof under `AnalyticNumberTheory/GRH/`. |
+| [`IPRADerivations/`](IPRADerivations/README.md) | All 12,627 Lean modules organized across 11 mathematical and foundational areas, including the WIP GRH proof under `AnalyticNumberTheory/GRH/`. |

@@ -40,21 +40,21 @@ lake build IPRADerivations
 
 ## Library layout
 
-The Lean sources live under [`Lean/`](Lean/README.md) ([`Lean/IPRADerivations.lean`](Lean/IPRADerivations.lean) and [`Lean/IPRADerivations/`](Lean/IPRADerivations/README.md)), built bottom-up across 11 areas (~8,078 Lean modules). Per-area module catalogs (extracted from the former monolithic table here) live as `MODULES.md` files inside each area, Analysis topic, and GRH family directory.
+The Lean sources live under [`Lean/`](Lean/README.md) ([`Lean/IPRADerivations.lean`](Lean/IPRADerivations.lean) and [`Lean/IPRADerivations/`](Lean/IPRADerivations/README.md)), built bottom-up across 11 areas (~12,627 Lean modules). Per-area module catalogs (extracted from the former monolithic table here) live as `MODULES.md` files inside each area, Analysis topic, and GRH family directory.
 
 | Area | Lean files | Scope |
 |---|---:|---|
-| [`Core/`](Lean/IPRADerivations/Core/README.md) | 65 | Semiring laws, integer difference ring (`Q Γ`, `Groth`), order, pairing, search, gcd/Bézout, descent, bounded sums/products, and proof-producing tactics (`ipra_ring`, `ipra_le`, `ipra_zle`, `ipra_congr`). |
-| [`Foundations/`](Lean/IPRADerivations/Foundations/README.md) | 341 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and representation obstructions. |
-| [`Algebra/`](Lean/IPRADerivations/Algebra/README.md) | 91 | Cayley–Hamilton (fixed and general size), determinants/adjugates, Lagrange inversion, algebraic irrationality/impossibility, Bring radicals, and stable spectral observables. |
-| [`Analysis/`](Lean/IPRADerivations/Analysis/README.md) | 3,651 | Represented real/complex analysis across 22 topic subdirectories: Gamma, Barnes G, Beta, Euler integrals, Stirling/Binet, polynomials & FTA, quadrature, exponential/log/trig, regular names, and quantum bounds. |
-| [`AnalyticNumberTheory/`](Lean/IPRADerivations/AnalyticNumberTheory/README.md) | 3,261 | Arithmetic functions, prime counting & Bertrand, effective Prime Number Theorem, sieves, Robin/Riemann criteria, zeta contracts, and the **WIP Dirichlet GRH proof** in [`AnalyticNumberTheory/GRH/`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) (2,895 files). |
-| [`Combinatorics/`](Lean/IPRADerivations/Combinatorics/README.md) | 113 | Binomial, Catalan, Fibonacci, Lucas, and Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey bounds; and finite graph theory. |
-| [`DiophantineNumberTheory/`](Lean/IPRADerivations/DiophantineNumberTheory/README.md) | 211 | Quadratic reciprocity, Fermat two-squares, Lagrange four-squares, FLT for small exponents, Pell equations, Diophantine approximation, Wilson's theorem, and Minkowski certificates. |
+| [`Core/`](Lean/IPRADerivations/Core/README.md) | 67 | Semiring laws, integer difference ring (`Q Γ`, `Groth`), order, pairing, search, gcd/Bézout, descent, bounded sums/products, and proof-producing tactics (`ipra_ring`, `ipra_le`, `ipra_zle`, `ipra_congr`). |
+| [`Foundations/`](Lean/IPRADerivations/Foundations/README.md) | 357 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and representation obstructions. |
+| [`Algebra/`](Lean/IPRADerivations/Algebra/README.md) | 113 | Cayley–Hamilton (fixed and general size), determinants/adjugates, Lagrange inversion, algebraic irrationality/impossibility, Bring radicals, and stable spectral observables. |
+| [`Analysis/`](Lean/IPRADerivations/Analysis/README.md) | 3,925 | Represented real/complex analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler integrals, Stirling/Binet, polynomials & FTA, quadrature, exponential/log/trig, regular names, and quantum bounds. |
+| [`AnalyticNumberTheory/`](Lean/IPRADerivations/AnalyticNumberTheory/README.md) | 7,481 | Arithmetic functions, prime counting & Bertrand, effective Prime Number Theorem, sieves, Robin/Riemann criteria, zeta contracts, and the **WIP Dirichlet GRH proof** in [`AnalyticNumberTheory/GRH/`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) (7,090 files). |
+| [`Combinatorics/`](Lean/IPRADerivations/Combinatorics/README.md) | 115 | Binomial, Catalan, Fibonacci, Lucas, and Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey bounds; and finite graph theory. |
+| [`DiophantineNumberTheory/`](Lean/IPRADerivations/DiophantineNumberTheory/README.md) | 221 | Quadratic reciprocity, Fermat two-squares, Lagrange four-squares, FLT for small exponents, Pell equations, Diophantine approximation, Wilson's theorem, and Minkowski certificates. |
 | [`Geometry/`](Lean/IPRADerivations/Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trigonometry, Platonic solids, isoperimetric/cuboid/oloid extrema, and tilings. |
 | [`Probability/`](Lean/IPRADerivations/Probability/README.md) | 97 | Finite probability spaces, independence, LOTUS, moments, concentration, CLT/normal bounds, medians, optional stopping, and Kolmogorov iid gluing. |
 | [`Topology/`](Lean/IPRADerivations/Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, invariance of dimension, hairy ball, knots, and finite sheaf/homology modules. |
-| [`Checks/`](Lean/IPRADerivations/Checks/README.md) | 14 | Library-wide axiom audit (`Axioms.lean`) and 13 tactic test suites (excluded from `IPRADerivations.lean`). |
+| [`Checks/`](Lean/IPRADerivations/Checks/README.md) | 17 | Library-wide axiom audit (`Axioms.lean`) and 15 tactic test suites (excluded from `IPRADerivations.lean`). |
 
 ## Proof methods and working patterns
 
