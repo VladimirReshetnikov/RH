@@ -7782,6 +7782,20 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
+**Repository defect, open (found 12 December 2026, 23:30 PST).**
+[`TerminalLatticeSampleDetection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean) imports
+`GRH/Completion/TerminalDomainFactors`, and no file of that name is in the repository. It never
+was: the import arrived with commit `510453e54` (12 December, 19:26). `factorsLive`, which the
+module uses, is defined nowhere in the tree. From a clean checkout this module does not compile,
+and neither do the modules that depend on it, 187 at the time of writing. They include every sample criterion of this
+section (`rh_of_samples`, `rh_of_calibrated_samples`, `rh_of_model_samples`,
+`rh_of_generated_samples`, `rh_of_rate_samples`) and, through the umbrella, `Checks/Axioms`.
+The two endpoints, `rh_of_local_scalars` and `TerminalModelScalar` do not depend on it.
+The file has to be committed from the machine that has it. Until then the statements below that
+rest on it are checked only on that machine.
+[`tools/missing_imports.py`](tools/missing_imports.py) reports such imports; it also finds that the
+umbrella does not reach `OrdinaryPrimePowerExpRatio` and `OrdinaryPrimePowerRootSample`.
+
 The first target is the closed judgment `Prf PRAAx [] RiemannIPRA.RH` at modulus one. It is a
 proposition: what has to be proved is that a derivation exists (see
 [What this allows](#grh-formalization-ledger) above and
