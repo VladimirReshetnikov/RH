@@ -7189,9 +7189,11 @@ The four tasks below describe what is needed for a determinant proof.
    the existing prime bound [excludes both kinds of divisors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductorDiscriminant.lean).
    The [selected prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSelected.lean)
    also gives a factorization of the cyclotomic metric modulo
-   `p²` on these same primitive labels. Construct the quadratic
-   factor at that prime and combine the two local maps. Identify
-   the labels with all embeddings of the field, justify the
+   `p²` on these same primitive labels. The [quadratic extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWitness.lean)
+   gives the full tensor pairing there. At each enlarged rank,
+   supply the preceding ordinary chart at the scheduled prime,
+   the [marked local maps and payment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRows.lean).
+   Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
@@ -7259,8 +7261,11 @@ The four tasks below describe what is needed for a determinant proof.
    arbitrarily fine meshes. [Strip transport](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFourierStripTransport.lean)
    and the [frequency shift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFourierFrequencyShift.lean)
    give the two inputs to the [coefficient step](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFourierCoefficientStep.lean).
-   Use the [finite comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCoefficientStability.lean),
-   prove Fourier synthesis and fix the scalar by normalization.
+   Use the [finite comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiCoefficientStability.lean)
+   to supply signed coefficient rows on one grid for the origin
+   and the target. Establish the [circular modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFejerContinuity.lean)
+   and the complementary arc bounds. The [finite uniqueness theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFiniteFourierUniqueness.lean)
+   handles normalization and restores the half-frequency.
    Recover the values and conjugates at the period addresses.
    For each selected column and embedding, prove the
    [lift observations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSamples.lean)
@@ -7346,6 +7351,16 @@ The four tasks below describe what is needed for a determinant proof.
    element at the exceptional primes, including nonsplit ones.
    The [computed polynomial operator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePolynomialOperator.lean)
    satisfies the numerator and commutator identities exactly.
+   For the [direct Hankel test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointDirect.lean),
+   construct the generator model, prove its annihilator, and
+   identify the initial traces. A [single spectral estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointInitial.lean)
+   on the original separated grid gives both that identification
+   and rank for a bounded integer matrix. For a companion, prove
+   the scalar root residual at each label. At each exceptional
+   prime prove local integrality of `tr(A^i Y^j)`, where `A` is
+   the generator and `Y` is its corrected product including the
+   local charge, for `0 ≤ i ≤ 2m−2` and `0 ≤ j ≤ v+1`.
+   This version uses no refinement of the generator grid.
    To use [one model at all primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksEndpoint.lean),
    verify the exact traces through degree `2m−2` and the monic
    relation once. At each exceptional prime construct a basis in
@@ -7844,7 +7859,15 @@ determinant argument.
   `p²`. The [forward and reciprocal evaluations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitPair.lean)
   on the primitive labels thus give the cyclotomic metric up to an
   explicit signed matrix times `p²`. The [prime selection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSelected.lean)
-  works above any cutoff.
+  works above any cutoff. At that prime the [quadratic roots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRoots.lean)
+  of `ω² − ω + 2310` give both orientations of the binary
+  pairing. The [tensor calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitAgreement.lean)
+  verifies the trace products for the doubled cyclotomic block.
+  The [extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitAppended.lean)
+  also works with an existing ordinary chart at that same prime.
+  The [stage schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitStage.lean)
+  selects the prime above the rank-dependent floor. The previous
+  chart, local maps and payment still have to be realized.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
@@ -8056,9 +8079,16 @@ determinant argument.
   uses the signed phase and the ratio of the radial weights.
   The [reference half-period](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiReferenceCharacteristic.lean)
   gives the same multiplier under the two nonlattice conditions.
-  Establish analytic uniqueness for the sigma-defined CM section
-  and prove the Galois action on the addresses. The embedding estimates
-  and a common generator remain open.
+  [Dephasing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFourierDephase.lean)
+  reads a signed half-integer coefficient at the corresponding
+  negative cyclic frequency. The [finite comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFiniteFourierUniqueness.lean)
+  uses one coefficient packet at the point and the origin, where
+  the normalization removes the common scalar. A [local modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFejerContinuity.lean)
+  with the stated arc and precision bounds pays for the convolution
+  estimate. Supply effective reference samples, the common coefficient
+  comparisons and the modulus for the sigma-defined CM section.
+  The Galois action, embedding estimates and a common generator
+  remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
   bounds the normalized sum at any requested precision given
   pointwise bounds at the actual nodes. The
@@ -8385,7 +8415,30 @@ determinant argument.
     with weight `J c^j` for the cofactor `J`. The [table criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartMixedSharedColumns.lean)
     needs numerical estimates for the uncharged targets and
     denominator one for the weighted entries, only at the
-    exponents requested for each prime.
+    exponents requested for each prime. For the [exact targets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointGram.lean)
+    the charged entries equal actual mixed traces. Local
+    integrality suffices for [the cofactor and probe tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartMixedProbes.lean).
+    The [first-column version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointColumns.lean)
+    uses `i < m` and `j ≤ m v + 1`. A [scalar root estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeChartMixedSpectrumColumns.lean)
+    can supply the fine pure moments.
+  * For the [full Hankel version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointDirect.lean),
+    let `A` be the generator in a space of positive dimension,
+    `Y` its charged polynomial product, and `X` the corresponding
+    action in the degree-`m` quotient. The [factorization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointHankel.lean)
+    of the initial Hankel matrix `G` and cyclicity of trace give
+    [every entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointRectangle.lean)
+    `(G X^j)ᵢₖ = tr(A^(k+i) Y^j)`. Testing all `2m−1` generator
+    exponents makes the product integral. Use `G` directly in
+    the [pivot descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointHorizon.lean)
+    through `j = v+1`, where `v = vₚ(|num(det G)|)`. This avoids
+    both the extended recurrence and the separate coefficient
+    integrality test. For a bounded integer matrix, [one initial
+    estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointSpectrum.lean)
+    gives the exact power traces and rank. For a companion the
+    [column theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointInitial.lean)
+    uses one scalar root residual per original label. It still
+    requires the recovered annihilator and the local integrality
+    of the mixed traces.
   * A [rectangular evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotChart.lean)
     also works when `C X = Z C + E G` and `G = L C` with integral
     data. For a nonsingular integral Vandermonde matrix `C`,
