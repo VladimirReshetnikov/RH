@@ -7290,7 +7290,11 @@ The four tasks below describe what is needed for a determinant proof.
    integral. [Repeating the generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksOrbit.lean)
    supplies the trace observation. For rational matrices it
    suffices to prove [replacement determinant comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksColumns.lean)
-   on the images of a single local basis.
+   on the images of a single local basis. With a model of degree
+   `m` and a refined generator survey, one can instead prove
+   [one monic equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksSingle.lean)
+   of degree `m` with locally integral coefficients for the charged
+   product. This constructs the basis at each exceptional prime.
    Alternatively [supply rectangular tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxWitness.lean)
    with integral `C,L,Z`, `C X ≡ Z C mod p^v` and
    `G ≡ L C mod p^(v+1)`.
@@ -8253,6 +8257,21 @@ determinant argument.
     of `det B`. The [coordinate solver](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksMinors.lean)
     gives both inclusions. The [resulting tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksColumns.lean)
     use the same `A,W` at every prime.
+  * A [double extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksExtension.lean)
+    constructs the local basis from two monic equations. Extend
+    the unit lattice by `A`, then by `c W`. The polynomial
+    [identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksCentral.lean) gives commutation, so the
+    second extension preserves the first action. Both equations
+    can be checked on the original unit columns. If the matrix
+    dimension is the generator degree `m`, the [common annihilator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksAnnihilator.lean)
+    gives the first equation on every starting column. The
+    [fine survey](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksSurvey.lean) proves its coefficient
+    integrality. In [`single_monic_columns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksSingle.lean)
+    the only extra local input is a relation
+    `(c W)^m = Σ_{j<m} bⱼ (c W)^j` with `p`-integral rational
+    coefficients at each exceptional prime. The common model,
+    power traces, product identification and grid hypotheses
+    still have to be proved for the actual data.
   * With `G = p^v I` and integral defining coefficients the
     [remainder test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotCoefficients.lean)
     asks for integral coefficients of `p^v (p^(2t−2rk) H)^j mod F`
