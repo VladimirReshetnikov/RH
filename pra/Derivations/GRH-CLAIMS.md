@@ -7491,12 +7491,26 @@ The four tasks below describe what is needed for a determinant proof.
    and auxiliary columns.
 3. **Prove nonvanishing and control the finite primes.** Choose a
    positive power. Prove [full rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalInverseProducer.lean)
-   for multiplication by the corrected element. One option is to
-   establish the [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
-   for the Gram, gamma and volume factors. Verify separation,
-   upper bounds and positive lower bounds at the computed
-   precision. This supplies full rank independently of the
-   invertibility test on the power trace matrix.
+   for multiplication by the corrected element. With the field
+   and constant term tests from step 2, it suffices to give
+   [one nonzero value](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean)
+   of the reduced Gram determinant at any Gaussian rational point.
+   For each active multiplier exhibit one nonzero coefficient of
+   degree below the field degree in its original polynomial.
+   The gamma test drops out when the auxiliary exponent is zero.
+
+   To use the paired matrices directly, prove a
+   [lower bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleGram.lean)
+   of `1/B` at one solver index, with `B ≥ 1`. For the computed
+   Gram error numerator `K`, take `t` equal to the binary length
+   of `1 + K B` and a solver denominator at least `2^t`.
+   The [error comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFloor.lean)
+   gives `K / 2^t < 1/B`. The
+   [size criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSize.lean)
+   combines this test with either the local vector relations or
+   the sparse probes. The lower bound for the intended matrix
+   is open. The [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
+   on all three factors remain an alternative without the field test.
    The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
    [covers the source exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIndexSupport.lean).
    The [standard basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStandardChoice.lean)
