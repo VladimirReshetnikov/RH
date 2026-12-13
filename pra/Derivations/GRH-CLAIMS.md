@@ -7254,6 +7254,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalOrbitRootCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalOrbitRootCap.lean) | **Checked (conditional).** The archimedean outputs of the sampled frame in the orbit comparison. `full_of_rank`: `TerminalJoinCeiling.scalarFullRank` is `Data.full` of the datum of `TerminalOrbitCeiling`; `determinant_of_cap`: `archimedeanRootCap` at the precision `ceilingClock` gives `Data.determinant`, by `determinant_bound`. `scalar_of_root_cap`: `1 ≤ M` and `scalarAtCutoff11` from the source guards, the cutoff floor, the orbit requirements, `1 ≤ deg, S, D`, `scalarFullRank`, `archimedeanRootCap`, `Data.places` and `Data.price`, through `TerminalOrbitCeiling.Data.checks` and `TerminalOrbitComparison.scalar`. Not proved: those inputs. |
 | [`GRH/Completion/TerminalRateReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateReading.lean) | **Checked (conditional).** The sampled reading of `TerminalSignedHeight` at powers of a rational rate. `rate_order`: a positive rational `A/B` with `A·Vc ≤ B·Uc`, where `Uc/Vc` is the computable ceiling of `exp(v/D)`, has named logarithm at most `(v+1)/D` (monotonicity of the logarithm, the ceiling bound, transitivity). `reading_of_rates`: then the integer balance `TerminalPlaceSchedule.balance` at the exponent `v` gives `reading T C S m (A^m) (B^m) D (binaryLength mesh) b`, the shape of `rateReading`. Not proved: the comparison of a rate with the ceiling and the balance, for any particular data. `reading_of_rates` is applied to the actual signed table by `TerminalRateAccount.read`. |
 | [`GRH/Completion/TerminalRateMember`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateMember.lean) | **Checked.** `reading_member`: in a maximal consistent extension, the reading at powers of a rate is a member when `1 ≤ D`, the positivity of the rate, the comparison of the rate with the exponential ceiling and the integer balance are members ([rate reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateReading.lean) with `TerminalContext.close`). The exponent and the rate may depend on the extension. Kept apart from `TerminalRateReading`, which `TerminalRateAccount` imports. |
+| [`GRH/Completion/TerminalDeterminantTables`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTables.lean) | **Checked (conditional).** The scalar witness from any table at the computed dimensions. `payment`: the integer balance of a table `T` with cutoff `C`, denominator `D` and exponent `a`, at the target of the dimensions `rank`, `width`, `steps` of `TerminalDeterminantDimensions`. `scalar_of_table`: the guards, `1 ≤ B`, `1 ≤ k`, `1 ≤ D`, the cleared product inequality `product T C D a` and `payment` give `scalarAtCutoff11 s t B` (`TerminalDeterminantProduct.scalar` with `dimensions`). `scalar_member`: the same as membership in a maximal consistent extension; the table and its parameters may depend on the extension. Nothing is proved about any particular table: with a table that has no entries the two statements are the scalar inequality itself. |
 | [`GRH/Completion/TerminalRateAdvance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAdvance.lean) | Pay for all four rates at any earlier upper bound on the auxiliary count. |
 | [`GRH/Completion/TerminalRateAccount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccount.lean) | Obtain the signed reading at rational rates from local payments and the logarithmic bound. |
 | [`GRH/Completion/TerminalRateAccountFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountFees.lean) | Compute all three signed correction fees after choosing the four observation rates. |
@@ -9568,6 +9569,14 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
+**Repository defect, open (found 13 December 2026, 10:24 PST).** The name
+`TerminalNullFrame.sample_row` is declared in two modules:
+[`TerminalNullProjectionRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullProjectionRow.lean) (commit `1f0c066b0`) and
+[`TerminalNullSeriesBlendRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesBlendRow.lean) (commit `0b9273a12`, 10:16).
+Each compiles alone. A module that imports both fails with "environment already contains", and
+the umbrella imports both, so the umbrella and `Checks/Axioms` do not build. One of the two
+needs another name or a namespace of its own. [`tools/name_clash.py`](tools/name_clash.py) reports it.
+
 The missing import reported in `bfd7001f3` was repaired in `13a995598`.
 [`TerminalDomainFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainFactors.lean) supplies the nonvanishing
 test used by [sample detection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean).
@@ -9670,6 +9679,11 @@ proof of this reduction uses no orbit selection or minor tracking.
   rounded fee for the whole row. [The product formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNorm.lean)
   handles the additional primes from powering. The [norm test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNormTest.lean)
   uses only the combined scalar.
+
+The table can also be left free. For any table, cutoff, denominator and exponent,
+[`scalar_member`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTables.lean) gives the scalar row in a maximal
+consistent extension from the cleared product inequality and the integer balance at the same
+dimensions. It names no table, so it adds a form of the witness and no estimate.
 
 For a determinant of rank `r`, norm degree `h` and local clearing
 factor `A`, take `k = A h r` and `J = K Z`.
