@@ -9219,12 +9219,70 @@ expansion at either residue implies the same cleared estimate. When
 the derivative identity needs cancellations between rows, the full
 sum is still available.
 
-The ordinary RH application still requires the partner permutations
-and a row encoding the derivative coefficients with the intended
-denominator clearing. We must propagate the coupling estimates
-through the substituted normal form to supply the jet expansion,
-including its degree and cost bounds. These are the remaining local
-comparisons here with `New/Derivatives/Divisibility/Count.lean`.
+#### Preserving determinants at the detection precision
+
+[`replay_determinants`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayDeterminant.lean) takes the pivot choices and shear
+coefficients from elimination modulo `p` and applies those same shears
+at precision `p^(H+1)`. The resulting matrix has determinant one and
+preserves the selected determinants exactly. The
+[reduction of each prefix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayFrame.lean)
+still agrees with the field calculation. This gives the coupling
+estimate and the determinant identity for the same direction tables.
+
+For a single family, [`FrameData.replay_live`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySample.lean) keeps the original
+detecting coordinate of the full weighted sum. No additional
+determinant factor or search for a new coordinate is needed.
+[`FrameData.replay_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayEstimate.lean) reduces the cleared estimate to
+writing this one residue as a [`JetCombination`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayCombination.lean) at this one
+precision. The class allows congruence, arbitrary scalar multiples,
+addition and internally bounded sums of admissible jets. In a generated
+model, vanishing at every index implies vanishing of the sum, even
+when the number of terms is nonstandard. Hence some jet survives.
+
+#### Combining different sites
+
+Give site `s` the spacing `b_s = p^(J+c*s)`. Its local table extent
+and its label range must fit in `p^c`. The
+[common width](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixWidth.lean)
+can be computed from the extents, radices and ambient dimensions.
+With `Q` sites it suffices to have `F ≥ p^J (p^c)^Q`. The coupling
+parameter remains `J`.
+
+* [`Family.site_transport_pivot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixCoordinates.lean) reads the entry at the
+  pivot of row `j` as the Kronecker delta for every row `i ≤ j`.
+* [`simultaneous_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandInduction.lean) uses quantifier-free induction to
+  append each factor. Its chosen degree is `b_s P[s]`, where `P[s]`
+  is the local pivot. The preceding degrees sum to less than `b_s`,
+  so no other block contributes at the combined address.
+* [`replayed_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandModel.lean) reads the joint coefficient as the
+  product of those local entries modulo `p^(H+1)`. The lists of
+  pivots and factors must be coded in the model. Each site's family
+  and comparison can be supplied separately. This proves an identity
+  for one product, before summing over tuples of rows.
+
+#### Mixed heights and the exponential denominator
+
+[`outer_table_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOuterNetwork.lean) handles all source heights in the
+prime-power coupling. If several heights contribute, the outer
+multinomial is divisible by `p`. For a single height the contraction
+is the original inner coefficient. [`outer_table_grade`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOuterGrade.lean) separates
+the frame and neighbor charges. With `W = p^J` and `I ≤ D`, each
+coordinate `z` of grade `a` admits `z = p^k z'` and
+`a + WD k = WI + a'` for `k` equal to zero or one and `a' ≥ 0`.
+
+For an internal list satisfying these equations and the scale
+conditions, [`graded_exponential_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedIntegral.lean) proves that
+`p^floor((W(p+1)m + sum a)/(WD)) (product z) / (p^m m!)` is
+integral at `p`. The [digit surplus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedExponential.lean)
+accounts for the loss to the factorial. Applying this calculation
+to a congruence requires enough precision **before** division.
+
+The ordinary RH application still needs the actual partner
+permutations and the derivative row with its denominator clearing.
+We must isolate the chosen tuple in the weighted sum over sites,
+identify the substituted normal form with the required jets and
+bound their degree and cost. These are local comparisons with
+`New/Derivatives/Divisibility/Count.lean`.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
