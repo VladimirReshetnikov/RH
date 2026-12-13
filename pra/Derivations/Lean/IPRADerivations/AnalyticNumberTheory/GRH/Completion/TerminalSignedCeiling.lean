@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSignedProducer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJoinPayments
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceCeiling
 
 /-!
 # The product formula of a norm in the signed height interface
@@ -24,13 +25,22 @@ and no certificate.
 * `reading_of_ceiling`: the ceiling payment and the comparison of the named logarithm of the finite
   cap product give the sampled reading at the ceiling, with reading error one at the clock of
   `TerminalSignedHeight`. The positivity of the cap products is `TerminalCapsPositive.caps_positive`.
-* `scalar11_of_signed_ceiling`: the witness `scalarAtCutoff11` from the guards, the data of one
-  greedy sequence, `1 ≤ deg, S, Dc`, full rank, the valuation bounds `signedBounds` for the norm, the
-  root cap and the budget. The rank, the translate count, the level and the rounding allowances are
-  those of `TerminalSignedProducer.scalar_short`; the allowance for the ceiling is
-  `TerminalJoinPayments.ceilingAllowance`.
+* `scalar11_of_norm_reading`: the witness `scalarAtCutoff11` from the guards, the data of one greedy
+  sequence, full rank, the valuation bounds `signedBounds` for the norm, a root product bound with any
+  numerator and positive denominator, and a reading at the same numerator and denominator. This is
+  `TerminalSignedProducer.scalar_short` at the norm; it accepts a reading from any producer.
+* `scalar11_of_norm_balance`: the same with the reading obtained from the integer logarithmic balance
+  of `TerminalPlaceSchedule` by `TerminalPlaceCeiling.fixed`. The root product bound is taken at the
+  computable ceiling `top`, `bottom` of that module for a free signed exponent `v`. Every input of
+  this statement is a finite statement: the greedy data, full rank, valuation bounds, a root product
+  bound and an inequality between signed integers.
+* `scalar11_of_signed_ceiling`: the same with the root cap at the exponential ceiling and the reading
+  obtained from the budget by `reading_of_ceiling`. The rank, the translate count, the level and the
+  rounding allowances are those of `TerminalSignedProducer.scalar_short`; the allowance for the
+  ceiling is `TerminalJoinPayments.ceilingAllowance`.
 
-Not proved: the greedy data, full rank, the valuation bounds, the root cap and the budget.
+Not proved: the greedy data, full rank, the valuation bounds, the root bound, and the reading or the
+budget.
 -/
 
 set_option autoImplicit false
@@ -150,6 +160,69 @@ open TerminalSignedProducer (difference)
 
 variable {Γ : List (Fm PTm 1)}
 
+/-- **The witness `scalarAtCutoff11` from the norm, valuation bounds and a reading.** The scalar is
+`G` in the monic algebra of `F`; the root product bound and the reading use the same `U` and `V`. -/
+theorem scalar11_of_norm_reading (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
+    (dim d dimR f Z A B y height gp gm : PTm 1)
+    (F G T C₀ S deg U V K D extra : PTm 1)
+    (srcF : Γ ⊢[PRAAx] PrimeRemainderCenterName.source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] PrimeRemainderCenterName.source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hM : Γ ⊢[PRAAx] le one M)
+    (obs : Γ ⊢[PRAAx] data s cutoffCoordinate t M q R P dim d dimR f Z A B y)
+    (hdeg : Γ ⊢[PRAAx] le one deg) (hS : Γ ⊢[PRAAx] le one S)
+    (hV : Γ ⊢[PRAAx] le one V) (hD : Γ ⊢[PRAAx] le one D)
+    (fullRank : Γ ⊢[PRAAx] scalarFullRank F G deg) :
+    let n := cutoffCoordinate
+    let r := rank s n t M q R dim dimR y
+    let x := norm F G deg
+    let C := support x S C₀
+    let vp := shortPosHalf s n t M r height gp (error s n t M r)
+    let vm := shortNegHalf s n t M r gm
+    (Γ ⊢[PRAAx] signedBounds T C x S deg) →
+    (Γ ⊢[PRAAx] rootProductBounds (embeddedMatrix F G deg) deg U V K) →
+    (Γ ⊢[PRAAx] reading T C S deg U V D extra
+      (difference s n t M r dim height vp vm gp gm (translates s n t M dim dimR) dimR)) →
+    (Γ ⊢[PRAAx] scalarAtCutoff11 s t M) := by
+  intro n r x C vp vm places roots read
+  exact TerminalSignedProducer.scalar_short s t M q R P dim d dimR f Z A B y height gp gm
+    x T C₀ S deg U V D extra srcF srcG large hM obs hdeg hS hV hD
+    (nonzero_of_rank F G deg fullRank) places (archimedean_of_roots F G deg S U V K hdeg hV roots) read
+
+/-- **The witness `scalarAtCutoff11` from the norm, valuation bounds and an integer balance.** The
+root product bound is taken at the computable ceiling of `TerminalPlaceCeiling` for the signed
+exponent `v`, and the logarithmic budget is the inequality `balance` between signed integers at the
+mesh of the cap table. -/
+theorem scalar11_of_norm_balance (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
+    (dim d dimR f Z A B y height gp gm : PTm 1)
+    (F G T C₀ S deg K D : PTm 1) (v : ZT 1)
+    (srcF : Γ ⊢[PRAAx] PrimeRemainderCenterName.source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] PrimeRemainderCenterName.source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hM : Γ ⊢[PRAAx] le one M)
+    (obs : Γ ⊢[PRAAx] data s cutoffCoordinate t M q R P dim d dimR f Z A B y)
+    (hdeg : Γ ⊢[PRAAx] le one deg) (hS : Γ ⊢[PRAAx] le one S) (hD : Γ ⊢[PRAAx] le one D)
+    (fullRank : Γ ⊢[PRAAx] scalarFullRank F G deg) :
+    let n := cutoffCoordinate
+    let r := rank s n t M q R dim dimR y
+    let x := norm F G deg
+    let C := support x S C₀
+    let vp := shortPosHalf s n t M r height gp (error s n t M r)
+    let vm := shortNegHalf s n t M r gm
+    let mesh := TerminalPlacePrice.mesh T C deg D
+    (Γ ⊢[PRAAx] signedBounds T C x S deg) →
+    (Γ ⊢[PRAAx] rootProductBounds (embeddedMatrix F G deg) deg
+      (TerminalPlaceCeiling.top D deg v) (TerminalPlaceCeiling.bottom D deg v) K) →
+    (Γ ⊢[PRAAx] TerminalPlaceSchedule.balance T C S D mesh (mesh*C) v
+      (difference s n t M r dim height vp vm gp gm (translates s n t M dim dimR) dimR)) →
+    (Γ ⊢[PRAAx] scalarAtCutoff11 s t M) := by
+  intro n r x C vp vm mesh places roots finite
+  have br := TerminalPlaceCeiling.fixed T C S deg D v
+    (difference s n t M r dim height vp vm gp gm (translates s n t M dim dimR) dimR) hD finite
+  exact scalar11_of_norm_reading s t M q R P dim d dimR f Z A B y height gp gm
+    F G T C₀ S deg _ _ K D _ srcF srcG large hM obs hdeg hS br.andE₁ hD fullRank
+    places roots br.andE₂
+
 /-- **The witness `scalarAtCutoff11` from the norm with valuation bounds.** The scalar is `G` in the
 monic algebra of `F`. Its finite places enter through `signedBounds` for the norm, at the support of
 the `S`-th power of the norm extended by `C₀`; no place certificate is used. -/
@@ -182,12 +255,13 @@ theorem scalar11_of_signed_ceiling (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
   have br := reading_of_ceiling T C S deg Dc k r pCap capError extra a e
     (difference s n t M r dim height vp vm gp gm (translates s n t M dim dimR) dimR)
     hdeg hS hDc (ceiling_paid Dc k r pCap a e) budget
-  have cap := archimedean_of_roots F G deg S _ _ K hdeg br.andE₁ roots
-  exact TerminalSignedProducer.scalar_short s t M q R P dim d dimR f Z A B y height gp gm
-    x T C₀ S deg _ _ Dc extra srcF srcG large hM obs hdeg hS br.andE₁ hDc
-    (nonzero_of_rank F G deg fullRank) places cap br.andE₂
+  exact scalar11_of_norm_reading s t M q R P dim d dimR f Z A B y height gp gm
+    F G T C₀ S deg _ _ K Dc extra srcF srcG large hM obs hdeg hS br.andE₁ hDc fullRank
+    places roots br.andE₂
 
 #print axioms reading_of_ceiling
+#print axioms scalar11_of_norm_reading
+#print axioms scalar11_of_norm_balance
 #print axioms scalar11_of_signed_ceiling
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSignedCeiling
