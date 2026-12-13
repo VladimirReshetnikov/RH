@@ -105,3 +105,11 @@ The same few techniques carry these rules through a proof:
   [`Foundations/BoundedSyntax`](Lean/IPRADerivations/Foundations/BoundedSyntax.lean)). A decidable side condition can also be multiplied in as a 0/1 factor
   (`eqb s t`, `sg d`), so that a summand identity holds at every index.
 
+## Checks that a single-module build cannot perform
+
+A module that compiles alone can still break the library. Two checks are kept in [`tools/`](tools/):
+
+- [`tools/name_clash.py`](tools/name_clash.py) lists fully qualified names declared in more than one module. Each of the two modules compiles, but no file can import both, so the umbrella `IPRADerivations.lean` and the axiom audit `Checks/Axioms.lean` stop loading ("environment already contains ..."). Run it before pushing a new module, and give each module its own namespace rather than adding short names to `LeanProofs.IPRA`.
+- [`tools/links.py`](tools/links.py) lists links of `GRH-CLAIMS.md` and of the `MODULES.md` catalogs whose target file no longer exists, resolves them through git's rename history, and with `--apply` re-points them and moves stale catalog rows to the catalog of the module's new directory.
+
+Both take the repository root as argument and are text scans; their docstrings say what they do not see.
