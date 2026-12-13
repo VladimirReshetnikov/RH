@@ -8509,6 +8509,57 @@ instances would leave this quantifier open.
 
 ### Remaining work for ordinary RH
 
+#### The determinant inequality
+
+[`rh_of_determinant_witnesses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean) reduces the
+closed iPRA judgment to two existence statements. At each of `cutoff`
+and `two * cutoff`, take any generated arithmetic model and input
+satisfying the [domination condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean) and
+the cofinal guard. Find a positive logarithm scale `B` and positive
+repetition count `k` in that model. Prove either of the two bounds
+below at those parameters. The [scalar reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean)
+reflects the resulting row to the original model and uses compactness
+to obtain the two eventual bounds. The choices may vary with the model.
+
+Write `K` for the rank factor and `L/Z` for the computed logarithm of
+the weight base. The [numerical dimensions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDimensions.lean)
+are rank `K Z k`, width `(K+1) Z k` and `3 (K+1) L k` translates of
+source dimension one. They attain both numerical bounds exactly. The
+proof of this reduction uses no orbit selection or minor tracking.
+
+* **Direct product.** Form the [signed table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSource.lean)
+  by repeating the rounded source gains twice per rank. Write `P/Q`
+  for its denominator product divided by its numerator product, and
+  `U/V` for the rational exponential ceiling at the [computed
+  exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantVolume.lean). Prove `P V ≤ Q U`.
+  [`at_level`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSchedule.lean) discharges the remaining
+  logarithmic comparison using the selected level and the same table.
+* **Corrected norm.** Choose a rational `q ≠ 0`, a power `S` and a
+  signed correction row `R`. For each prime below the original count
+  plus `1 + denominator(q)`, prove
+  `2 rank · roundedGain(p) ≤ R(p) + S · ord_p(q)`. Prove
+  `|q^S| ≤ U/V` with the [corrected ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCorrections.lean).
+  Its mesh uses the corrected table and its exponent deducts one
+  rounded fee for the whole row. [The product formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNorm.lean)
+  handles the additional primes from powering. The [norm test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNormTest.lean)
+  uses only the combined scalar.
+
+For a determinant of rank `r`, norm degree `h` and local clearing
+factor `A`, take `k = A h r` and `J = K Z`.
+[Replication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplication.lean) scales the original
+correction row by `J h` and the rational norm by the power `J A`.
+The resulting width covers `J A h` times the original width under the
+rank fraction bound. [`witness_of_bounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormReplication.lean)
+uses the original local tests and the powered archimedean bound at
+these dimensions.
+
+**The determinant estimate is open.** In particular, replication
+does not establish the original valuation inequalities or the upper
+bound for the powered norm. A proof of the direct product inequality
+at both queries would also suffice by [`rh_of_determinant_products`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean).
+
+#### Sufficient conditions using explicit samples
+
 The [local scalar endpoint](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalScalar.lean) lets each maximal consistent
 extension of each cofinal guard choose its own determinant data.
 The [model criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryModelSamples.lean) uses only the
@@ -8587,14 +8638,15 @@ grid determined by those prices. The short price is still computed.
 
 A [reciprocal logarithm bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountReciprocal.lean) gives
 `log(a/(a+c)) ≤ −c/(a+c)` for positive `a`. The
-[rational Horner bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountHorner.lean) retains the common
-denominator `B` of each scalar polynomial. If the cleared bound `H`
-satisfies `H·4^j ≤ 2^p·B`, the [signed price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountLibrary.lean)
-is `D·(p−j)` for the rate denominator `D`, uniformly over the
-conjugates. [`rh_of_coefficient_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCoefficientSamples.lean)
-uses this test for [both scalars](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCoefficients.lean)
-and allows either direct determinant bounds or the
-[ambient Gram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountGram.lean).
+[rational Horner bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountLibrary.lean) retains the common
+denominator `B` of each scalar polynomial. At price `D·(p−j)`,
+[`rh_of_coefficient_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCoefficientSamples.lean) now allows
+[direct checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCoefficients.lean) of both scalar values
+at the conjugates on the requested grid. Alternatively, compare the
+Horner bound `H/B` with the [sampled exponential ceiling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountRadius.lean)
+by cross multiplication. The older bound `H·4^j ≤ 2^p·B` implies this
+comparison. The two Gram bounds can still be supplied directly or
+through the ambient Gram estimate.
 
 [`rh_of_local_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryLocalSamples.lean) fixes the two
 [scalar rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalCosts.lean) at multiplicity one for gamma
@@ -8699,6 +8751,15 @@ supplies the precision guard. A valid [one-class level](Lean/IPRADerivations/Ana
 is available from empty tuples. The determinant, field, live entries,
 local tests and costs must still hold for the same configured sample.
 In particular, the one-class level does not fix the source width `K`.
+
+A [unit packet](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitPacket.lean) uses an empty diagram with
+one retained word. Its [rank is one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitRank.lean) and its
+[reference Gram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitGram.lean) equals the square of the
+accuracy, independently of the reflection. The [computed pilot](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitPilot.lean)
+tracks the minor at word zero. [`rh_of_unit_plans`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitPlans.lean)
+still requires the field and conjugation data, the scalar and
+determinant estimates, a live volume coefficient, the remaining
+local tests and the costs.
 
 For the reflected packet, [the singleton action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingletonOrbit.lean)
 supplies the source permutation and its identity discrepancy. The
