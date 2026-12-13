@@ -4559,6 +4559,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHRootGuardAggregate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHRootGuardGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHRootGuardEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHRootGuardExclusion
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHRootModelExclusion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourExclusion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCut
