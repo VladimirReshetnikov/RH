@@ -8721,6 +8721,15 @@ correction. The required comparison is
 h (A r (m X H − L) − H R) ≤ H P ord_p(Q).
 ```
 
+On the cofinal data the [reduced test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalTest.lean)
+requires a residual inequality at small nonsplit primes outside
+the two distinguished residue classes, and a net integrality bound
+[elsewhere](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalReduction.lean). Pairing adjacent prime powers
+gives a [sharper residual test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalParityResidual.lean).
+The [uniform loss bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalPaidLifts.lean) covers
+`15000 φ(q)` copies of the principal term with its lift multiplier
+at every prime under the cofinal hypotheses.
+
 The [unit sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnitBalance.lean) cancels exactly at the
 replicated rank. The remaining [joint price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean)
 is an estimate at the original rank on the actual replicated mesh.
@@ -8751,6 +8760,58 @@ integer calculation underlying the factorial estimate in
 `New/Derivatives/Divisibility/Count.lean`. The comparison to the
 field-valued derivatives, the charged substitution and the resulting
 principal gain remain to be established.
+
+The [rational estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialFinite.lean) applies to
+a nonzero signed filling coordinate once its finite directional
+expansion and unit data are available. With the local notation of
+[the weighted inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialCharge.lean), the bound is
+
+```
+(C − 1) d ≤ D (ord_p(x) + w + N L) + I t.
+```
+
+It uses [finite truncation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialTruncation.lean) and
+[integral substitutions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialDirections.lean). The
+exponents of the direction determinants and their prices are summed
+with [the same multiplicities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJetExponentialCosts.lean).
+Identifying the actual multivariate derivative with the chosen
+component of the finite expansion remains open.
+
+#### Weighted null frames over the residue field
+
+For any positive row count and a list of linear forms with nonnegative
+integer prices, [`null_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFrame.lean) constructs a matrix
+of determinant one over the prescribed finite field. The row costs sum
+to the sum of the prices. A form vanishes on every row costing strictly
+less than its price. All dimensions and entries are iPRA terms. A
+[minimum-cost pivot](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSelection.lean) pays for the current
+form, so every [earlier vanishing test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullThreshold.lean)
+survives the shear. If the current form is zero, its price can still be
+charged to a row. No independence assumption is needed.
+
+Use a [common basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSimultaneous.lean) at each place and
+height, with one block per incident edge. Each block of the
+[test matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIdentityTable.lean) contains a pairing column
+and the identity columns. For an edge of exponent `e ≤ J`, the
+[combined directional cost](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) is exactly
+`p^(J−e)` times the deduction after summing over height multiplicities.
+The [neighbor correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceConjugate.lean) cancels across
+the two fillings when the marked row counts match.
+
+For row costs `X,Y` and the two prescribed neighbor charges `a,b`,
+[`paid_or_pairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPairing.lean) gives
+
+```
+p^J ≤ p^e (X + R a) + (Y + R b)
+```
+
+or a vanishing pairing column evaluation opposite a singleton. Here
+`R ≥ p^J`. The coordinate alternatives would make a whole basis row
+zero, [contradicting determinant one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullNonzero.lean). The
+pairing columns are arbitrary inputs at this stage. To recover the
+local divisibility argument of `New/Derivatives/Divisibility/NullFrames.lean`,
+one still needs the particular Frobenius pairings and a lift of the
+residue-field calculation that controls the directional valuations.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
