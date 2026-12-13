@@ -30,7 +30,6 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalRowElimination (shape)
 open SourceCoefficientReductionCellDiagram (cellDiagram)
 open SpreadColumnBasis (classLift)
-open SpreadGramEntries (Coordinates)
 open SpreadGreedyStack (datum score rankBody)
 open SpreadRamifiedOrbit (count)
 open SpreadTranslateStack (stack width)
@@ -54,14 +53,15 @@ private theorem factAt {Ω : Set (Fm PTm 1)} {Γ : List (Fm PTm 1)}
     (_ : Uses Ω Γ) (i : Fin Γ.length) : Γ ⊢[PRAAx] Γ.get i := .hyp (List.get_mem _ _)
 
 theorem local_of_packets {Ω : Set (Fm PTm 1)} (max : Maximal Consistent Ω) (s : Inputs) (t M : PTm 1)
-    (X : Coordinates) (P P' : PTm 3) (θ σ ρ y₀ : PTm 1) (B p inv : PTm 2) (j₀ c z f H W x : PTm 1)
+    (P P' : PTm 3) (θ σ ρ y₀ : PTm 1) (numerator : PTm 2) (j₀ c z f H W x : PTm 1)
     (height gp gm : PTm 1) (a : Data 1) (L₀ : PTm 1) (rates : Rates) (b : Margins)
     (S q l Q E V u i j j' : PTm 1) (o : SourceData) (F τ h k : PTm 1) (g w : PTm 2) (D extra : PTm 1)
     (srcF : source s.leftModulus s.twist ∈ Ω)
     (srcG : source s.rightModulus s.twist ∈ Ω)
     (large : le (cutoffWithPlaces s t) cutoffCoordinate ∈ Ω)
     (hM : le one M ∈ Ω)
-    (orbit : SpreadStackOrbit.checks s cutoffCoordinate t M X (compressed σ ρ (packetProgram P θ)) B p inv j₀ a.columns c z f H W x ∈ Ω)
+    (orbit : orbitRequirements s t M (compressed σ ρ (packetProgram P θ)) numerator
+      j₀ a.columns c z f H W x ∈ Ω)
     (hl : lt l (tableSize S) ∈ Ω) (ht : le one (length (familyAt S q l)) ∈ Ω)
     (hx : le one a.support ∈ Ω) (hz : rates.positive ∈ Ω)
     (hF : le one F ∈ Ω) (hD : le one D ∈ Ω) (hc : charges o h k ∈ Ω) :
@@ -116,7 +116,7 @@ theorem local_of_packets {Ω : Set (Fm PTm 1)} (max : Maximal Consistent Ω) (s 
     addFact fit <| addFact probes <| addFact pay (show Uses Ω [] by simp [Uses])
   refine ⟨M, hM, close max use ?_⟩
   have get := factAt use
-  exact scalar11_of_packets s t M X P P' θ σ ρ y₀ B p inv j₀ c z f H W x height gp gm a L₀ rates b
+  exact scalar11_of_packets s t M P P' θ σ ρ y₀ numerator j₀ c z f H W x height gp gm a L₀ rates b
     S q l Q E V u i j j' o F τ h k g w D extra
     (get 0) (get 1) (get 2) (get 3) (get 4) (get 5) (get 6) (get 7) (get 8) (get 9)
     (get 10) (get 11) (get 12) (get 13) (get 14) (get 15) (get 16) (get 17) (get 18) (get 19)

@@ -23,7 +23,6 @@ open GaussianRationalConjugation (point)
 open GaussianRationalMetric (distanceBounded)
 open TerminalContext (Uses Consistent close)
 open TerminalOriginalPrimeExponent (SourceData)
-open SpreadGramEntries (Coordinates)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open ScalarElevenCofinal (scalarAtCutoff11)
@@ -39,12 +38,9 @@ variable {Γ : List (Fm PTm 1)}
 /-- Tests shared by the direct and precomputed choices of sample. -/
 structure Readings (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1))
     (p : OrbitSample s t) (o : SourceData) (h k : PTm 1) where
-  X : Coordinates
-  B : PTm 2
-  perm : PTm 2
-  inv : PTm 2
-  H : PTm 1
-  W : PTm 1
+  numerator : PTm 2
+  orbitScale : PTm 1
+  orbitMoment : PTm 1
   height : PTm 1
   gp : PTm 1
   gm : PTm 1
@@ -57,8 +53,8 @@ structure Readings (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1))
   D : PTm 1
   extra : PTm 1
   hM : le one p.M ∈ Ω
-  orbit : SpreadStackOrbit.checks s cutoffCoordinate t p.M X p.T B perm inv p.j₀ p.a.columns
-    p.c p.z p.f H W p.request ∈ Ω
+  orbit : TerminalLatticeSample.orbitRequirements s t p.M p.T numerator p.j₀ p.a.columns
+    p.c p.z p.f orbitScale orbitMoment p.request ∈ Ω
   cellIndex : lt p.l (tableSize p.S) ∈ Ω
   occupied : le one (length (familyAt p.S p.q p.l)) ∈ Ω
   support : le one p.a.support ∈ Ω
@@ -114,8 +110,8 @@ theorem local_estimate (w : Realization s t Ω) (max : Maximal Consistent Ω)
   have caps := close max use (p.caps_ready (read 0) (read 1) (read 2) (read 3) (read 4) (read 5) (read 6))
   have raw := p.raw_ready max r.cellIndex r.occupied hv r.group r.label sq iso r.field w.paired
   have layout := packed_layout (Γ := []) p.j₀ p.d p.a.columns p.R p.m p.Q p.key p.payload
-  exact local_of_packets max s t p.M r.X p.P p.second frontReader backReader frontReader p.inner
-    r.B r.perm r.inv p.j₀ p.c p.z p.f r.H r.W p.request r.height r.gp r.gm p.a p.L₀ p.rates p.b
+  exact local_of_packets max s t p.M p.P p.second frontReader backReader frontReader p.inner
+    r.numerator p.j₀ p.c p.z p.f r.orbitScale r.orbitMoment p.request r.height r.gp r.gm p.a p.L₀ p.rates p.b
     p.S p.q p.l p.Q one p.V p.u p.i r.j r.j' w.o r.F r.τ w.h w.k r.g r.w r.D r.extra
     srcF srcG large r.hM r.orbit r.cellIndex r.occupied r.support r.positive r.hF r.hD w.charge r.group
     r.rows r.cols r.orth (close max empty layout) (close max empty (front_at p.j₀ p.d p.R p.m p.key p.payload))

@@ -51,7 +51,7 @@ theorem Tests.readings (gen : Generated M x) (p : OrbitSample s t) (C X : PTm 1)
   have pos := close (maximal M x) (prepend hd (by simp [Uses] : Uses (theory M x) []))
     (positive (budget (ready p C X)) (unitCost p) p.a.columns .hyp0)
   have caps := u.upper_ready gen hd rfl rfl
-  exact ⟨⟨u.X,u.B,u.perm,u.inv,u.H,u.W,zero,zero,zero,u.j,u.j',u.F,u.τ,u.g,u.w,
+  exact ⟨⟨u.numerator,u.orbitScale,u.orbitMoment,zero,zero,zero,u.j,u.j',u.F,u.τ,u.g,u.w,
     unitCost p,u.extra,u.hM,u.orbit,u.cellIndex,u.occupied,u.support,pos,u.hF,hd,u.group,
     u.rows,u.cols,u.orth,u.field,u.live,caps,u.label,u.probes,pay⟩⟩
 

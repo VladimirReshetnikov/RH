@@ -24,7 +24,6 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open TerminalSourceFamilyTable (familyAt tableSize)
 open TerminalContext (Uses close shape_of_rows identity_of_entries)
-open SpreadGramEntries (Coordinates)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (delta)
@@ -35,12 +34,9 @@ variable {Γ : List (Fm PTm 1)}
 
 structure Tests (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1))
     (p : OrbitSample s t) (prime h k : PTm 1) where
-  X : Coordinates
-  B : PTm 2
-  perm : PTm 2
-  inv : PTm 2
-  H : PTm 1
-  W : PTm 1
+  numerator : PTm 2
+  orbitScale : PTm 1
+  orbitMoment : PTm 1
   j : PTm 1
   j' : PTm 1
   F : PTm 1
@@ -48,8 +44,8 @@ structure Tests (s : Inputs) (t : PTm 1) (Ω : Set (Fm PTm 1))
   g : PTm 2
   w : PTm 2
   hM : le one p.M ∈ Ω
-  orbit : SpreadStackOrbit.checks s cutoffCoordinate t p.M X p.T B perm inv p.j₀ p.a.columns
-    p.c p.z p.f H W p.request ∈ Ω
+  orbit : TerminalLatticeSample.orbitRequirements s t p.M p.T numerator p.j₀ p.a.columns
+    p.c p.z p.f orbitScale orbitMoment p.request ∈ Ω
   cellIndex : lt p.l (tableSize p.S) ∈ Ω
   occupied : le one (length (familyAt p.S p.q p.l)) ∈ Ω
   support : le one p.a.support ∈ Ω

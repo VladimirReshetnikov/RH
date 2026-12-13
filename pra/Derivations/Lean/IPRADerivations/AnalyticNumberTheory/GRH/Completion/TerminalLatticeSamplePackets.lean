@@ -32,7 +32,6 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalRowElimination (shape)
 open SourceCoefficientReductionCellDiagram (cellDiagram)
 open SpreadColumnBasis (classLift)
-open SpreadGramEntries (Coordinates)
 open SpreadGreedyStack (datum score rankBody)
 open SpreadRamifiedOrbit (count)
 open SpreadTranslateStack (stack width)
@@ -48,14 +47,15 @@ def packetData (a : Data 1) (J J' : PTm 1) : Data 1 :=
   {a with original := J, conjugate := J'}
 
 theorem scalar11_of_packets (s : Inputs) (t M : PTm 1)
-    (X : Coordinates) (P P' : PTm 3) (θ σ ρ y₀ : PTm 1) (B p inv : PTm 2) (j₀ c z f H W x : PTm 1)
+    (P P' : PTm 3) (θ σ ρ y₀ : PTm 1) (numerator : PTm 2) (j₀ c z f H W x : PTm 1)
     (height gp gm : PTm 1) (a : Data 1) (L₀ : PTm 1) (rates : Rates) (b : Margins)
     (S q l Q E V u i j j' : PTm 1) (o : SourceData) (F τ h k : PTm 1) (g w : PTm 2) (D extra : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
     (hM : Γ ⊢[PRAAx] le one M)
-    (orbit : Γ ⊢[PRAAx] SpreadStackOrbit.checks s cutoffCoordinate t M X (compressed σ ρ (packetProgram P θ)) B p inv j₀ a.columns c z f H W x)
+    (orbit : Γ ⊢[PRAAx] orbitRequirements s t M (compressed σ ρ (packetProgram P θ)) numerator
+      j₀ a.columns c z f H W x)
     (hl : Γ ⊢[PRAAx] lt l (tableSize S)) (ht : Γ ⊢[PRAAx] le one (length (familyAt S q l)))
     (hx : Γ ⊢[PRAAx] le one a.support) (hz : Γ ⊢[PRAAx] rates.positive)
     (hF : Γ ⊢[PRAAx] le one F) (hD : Γ ⊢[PRAAx] le one D) (hc : Γ ⊢[PRAAx] charges o h k) :
@@ -108,7 +108,7 @@ theorem scalar11_of_packets (s : Inputs) (t M : PTm 1)
     a.classes labels m v Y (projectedClasses diagram deg a.classes Q v)
     (classColumns diagram deg a.classes) width' r hi (Common.one_le_succ _) hg
     (classes_fit S q l a.classes hl ht) full hr shapeData.andE₁ reader
-  exact scalar11_of_orbit s t M X T (ambient σ U) B p inv j₀ c z f H W x height gp gm a' L rates b
+  exact scalar11_of_requirements s t M T (ambient σ U) numerator j₀ c z f H W x height gp gm a' L rates b
     S q l Q E V u i j j' o F τ h k g w D extra srcF srcG large hM orbit hl ht hx hz hF hD hc
     sq onto proj table field live caps hu hi hV fit probes pay
 
