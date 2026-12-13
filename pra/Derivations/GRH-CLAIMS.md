@@ -10366,23 +10366,48 @@ by `p` whenever `p^e` does not divide `k` in the stated degree range.
 under a support condition on the remaining degrees. Mixed terms
 can still occur at multiples of `p^e`.
 
-**Current derivative criterion.** [`derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullImageEstimate.lean)
-applies the estimate to the assembled family. At each coordinate
-detected by the lifted Schur test it asks for one choice of right
-evaluation parameters satisfying two conditions.
+**The grid derivative criterion.** [`grid_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendDerivative.lean)
+computes the nodes and rational weights at every coordinate detected
+by the lifted Schur test. The grid has `(1 + horizon)^Q` points.
+The same weighted matrix handles the retained columns and the jet
+rows. It is enough to prove that the real part of the common
+direction factor is nonzero and that the weighted jet pullbacks
+are powered coefficients at the supported slot indices of the
+required degree. The setup, network and row hypotheses still apply.
 
-* At every accepted word, the scaled lifted coordinate agrees
-  with the real part of the direction factor times the right
-  product modulo `p^(P+1)`.
-* On every supported slot exponent of the right total degree,
-  the divided pullback is a powered coefficient.
+* [`target_expansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorLiftTarget.lean) expands the lifted product
+  in basis words before projecting to a coordinate. Interpolation
+  and a finite sum exchange isolate a weight independent of the
+  retained word. This avoids assuming that projection preserves
+  multiplication.
+* [`real_word`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendReal.lean) proves that grid evaluation of
+  each retained word is a real integer. [`grid_accuracy`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendLive.lean)
+  then absorbs the common direction factor into the weights and
+  proves the retained congruence after summation. Individual weights
+  may have denominators divisible by the prime.
+* [`mass_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendMass.lean) reduces the nonzero real factor
+  to real nonzero determinants and selected label weights on the
+  original blocks. These tests are independent of the grid and of
+  the detected coordinate.
+* [`row_identity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBlendRow.lean) factors the slot factorial out
+  of the weighted pullback. [`merged_powered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesBlendMerge.lean)
+  permits cancellation before testing integrality by collecting
+  records with the same picks. For aligned powers,
+  [`moment_live`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesBlendMomentLive.lean) checks integrality and
+  replay using the nonzero interpolation moments.
+* [`network_radix_pullback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeNetwork.lean) clips the source
+  sum to the radix range. [`linear_pairing_transpose`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreePairing.lean)
+  proves the bilinear identity for the computed sparse transpose.
+  [`exponential_word_kronecker`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeKronecker.lean) evaluates
+  one exponential word at two power vectors.
 
-The RH application still needs the permutations, families and
-local diagrams from `New/Derivatives/Divisibility/Count.lean`.
-The scalar congruence and the realization of the pullbacks for
-those data remain open. In particular, projection to one coordinate
-of a product in the lifted algebra requires justification. The two
-cofinal bounds for the ordinary queries also remain open.
+The transpose argument still needs the homogeneous sum over words
+and coefficient extraction in both variables. The RH application
+also needs the permutations, families and local diagrams from
+`New/Derivatives/Divisibility/Count.lean`, verification of the local
+factor tests or another proof of nonvanishing, and power expansions
+with the required replay and integrality for the computed weighted
+pullbacks. The two cofinal bounds for the ordinary queries remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
