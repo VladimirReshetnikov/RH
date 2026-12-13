@@ -3717,6 +3717,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullMinorSiteWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteWeights.lean) | Read the selected weight from the coded list. |
 | [`GRH/Completion/TerminalNullMinorSiteGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteGrid.lean) | Evaluate the filling grid in the same indexing. |
 | [`GRH/Completion/TerminalNullMinorSiteExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteExpansion.lean) | Expand the mixed product over the source filling grid for arbitrary left matrices. |
+| [`GRH/Completion/TerminalNullRejectedSearch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRejectedSearch.lean) | Detect an out-of-range retained digit by internal bounded search. |
+| [`GRH/Completion/TerminalNullRejectedColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRejectedColumn.lean) | Show the entire signed Schur column vanishes for any rejected retained word. |
 | [`GRH/Completion/TerminalNullMinorWordsFactorization`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsFactorization.lean) | Identify the factorized minor grid. |
 | [`GRH/Completion/TerminalNullMinorWordsInterpolate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsInterpolate.lean) | Interpolate the two filling families at a specified coefficient. |
 | [`GRH/Completion/TerminalNullMinorWordsRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsRecovery.lean) | Recover the bilinear pairing by interpolation along both independent axes. |
