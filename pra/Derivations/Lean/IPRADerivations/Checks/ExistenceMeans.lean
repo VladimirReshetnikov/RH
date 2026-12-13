@@ -6,6 +6,7 @@ import IPRADerivations.Foundations.StandardModel.StandardBoundedNumerals
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryModelDerivability
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.HypothesisModelDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalConsistentContext
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalMaximalContext
 import IPRADerivations.Checks.AxiomCommand
@@ -17,7 +18,8 @@ The judgment `Γ ⊢[PRAAx] φ` is a proposition, and the reductions of the RH m
 from weaker-looking statements by a small number of general means: a derivation in classical PRA
 (the negative translation), truth at numerals and bounded case distinction, a maximal consistent
 extension of a context, and truth in every countable model. This file imports exactly the modules
-that state those means and the two modules that apply them to the sentence `RiemannIPRA.RH`, and
+that state those means and the modules that apply them to the sentences `RiemannIPRA.RH`,
+`RiemannIPRA.GRH` and `RiemannIPRA.ERH`, and
 audits every declaration of every module so loaded: each may depend only on `propext`,
 `Quot.sound` and `Classical.choice`.
 
@@ -39,7 +41,7 @@ open LeanProofs.IPRA LeanProofs.IPRA.Foundations LeanProofs.IPRA.AnalyticNumberT
 
 #ipra_axiom_audit
 
--- The number of library modules audited (47 when this file was written). It is printed, not
+-- The number of library modules audited (48 when this was last edited). It is printed, not
 -- checked, so that a new import in one of the modules above does not fail this file.
 open Lean in
 #eval show CoreM Unit from do
@@ -72,3 +74,9 @@ open Lean in
 -- The RH sentence: derivable exactly when true in every countable model.
 #print axioms OrdinaryModelDerivability.derivable_iff_models
 #print axioms OrdinaryModelDerivability.derivable_iff_nonstandard
+-- Any retained sentence, and the GRH and ERH sentences: derivable exactly when true in every
+-- countable model.
+#print axioms HypothesisModelDerivability.derivable_iff
+#print axioms HypothesisModelDerivability.derivable_iff_open
+#print axioms HypothesisModelDerivability.grh_iff_models
+#print axioms HypothesisModelDerivability.erh_iff_models
