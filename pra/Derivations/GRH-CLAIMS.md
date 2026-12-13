@@ -10876,20 +10876,68 @@ with extra grade `e`, write `d = D s + r` and
 least `y`, the test is `I l + D f ≤ e + D (w + y)`, with filling
 charge `f ≤ w`. [`covered_with_charges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetCharges.lean) accounts for the
 determinants. [`weighted_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderWeighted.lean) tests the contracted sum.
-Pointwise divisibility alone cannot justify a coefficient bound,
-as `X^p − X` illustrates on integer samples.
+Pointwise divisibility at fixed precision alone cannot justify a
+coefficient bound, as `X^p − X` illustrates on integer samples.
+
+**Recovering coefficients with extra precision.** For two lists of
+`J` natural coefficients and a target of `k` digits,
+[VectorGrid.separate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridSeparation.lean) uses a bounded search.
+At index `i < J` put `tᵢ = k (J + 1)^(J − i − 1)`. Search for
+the first pair that differs modulo `p^tᵢ`. If there is one,
+evaluate the two polynomials at `p^tᵢ`. Agreement modulo
+`p^(k (J + 1)^J)` would imply agreement modulo
+`p^((i + 1)tᵢ)`. All terms above `i` vanish at this precision.
+Earlier coefficients agree to at least this precision by the
+choice of `i`. Cancelling `p^(i tᵢ)` in the remaining term
+contradicts the search result. Consequently agreement at that
+single adaptive node suffices for all coefficients modulo `p^k`.
+
+[VectorGrid.derivative_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridEstimate.lean) applies this
+argument in the generated models. Choose a width `J` covering the
+original columns. With detection order `H`, take
+`k = H + 1 + guardDigits` and lift at `P = H + k (J + 1)^J`.
+The same vector matrix must pass both tests.
+
+* For each coordinate, give polynomial representatives of the
+  shifted source and slot columns modulo `p^k`. Their values must
+  agree at the selected node modulo `p^(P + 1)`. The
+  [weight calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridWeighted.lean) spends the guard
+  digits on the denominators.
+* At each supported slot index of the required degree, the
+  [cleared row vector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetPrices.lean) must vanish modulo the
+  power of `p` with exponent `guardDigits + νₚ(slotFactor)`.
+
+[VectorJet.derivative_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetEstimate.lean) is also available
+when the column vectors already agree at the smaller working precision.
+
+**Inputs to these tests.** [ReplaySource.record_coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceActual.lean)
+computes the actual charged slot coordinate as the raw product
+coordinate times `p^f`, reduced modulo `p^(H + 1)`, where `f` is
+the original filling charge. If `f ≤ H + 1`,
+[ReplaySource.recover_raw](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceReadout.lean) recovers the raw
+coordinate modulo `p^(H + 1 − f)`. For the row test,
+[DegreeMark.series_of_blocks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkCriterion.lean) reduces the
+series comparison to equality of consecutive Gaussian block sums.
+[DegreeMark.xi_part](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkXiBlock.lean) gives that block for the
+actual xi sum under the support and weighting hypotheses.
+[GradeBudget.grid_budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetTotal.lean) and
+[GradeBudget.mixed_budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetMultinomial.lean) bound the
+total selected grade, counting repetitions. They require the
+exponents used to fit in a live exponent vector.
+[GradeBudget.inside_scaled](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetKronecker.lean) derives this
+containment from a scaled exponent equality and a degree bound.
 
 **Remaining application to RH.** Construct the permutations,
 families, diagrams and nonvanishing witnesses of
-`New/Derivatives/Divisibility/Count.lean`. Build the projected
-matrix from the [`Site.replay_action`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySite.lean) determinant identity
-and prove both finite comparisons above. In particular, match
-the marked coefficient programs to the actual homogeneous parts
-and pay for the lifted directions. Rounding row charges down
-bounds the determinant cost but does not establish divisibility
-of the couplings. The common rational frame test would additionally
-require a basis valid across the grid. The two cofinal bounds for
-the ordinary queries remain open.
+`New/Derivatives/Divisibility/Count.lean`. Build the common matrix
+and its representatives, establish the evaluation identity and
+prove the supported row congruences. The replay computation still
+requires raw nonvanishing for a live witness. For the series,
+prove the support and scaled exponent conditions on the actual
+terms and the equality of the Gaussian block sums. Rounding row
+charges down bounds the determinant cost but does not establish
+divisibility of the couplings. The two cofinal bounds for the
+ordinary queries remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
