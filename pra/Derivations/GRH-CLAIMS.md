@@ -3476,6 +3476,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullReplaySourceRestrictedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceRestrictedProduct.lean) | Compute the restricted product of replayed minors. |
 | [`GRH/Completion/TerminalNullReplaySourceActual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceActual.lean) | Read the actual family replay including its filling charge. |
 | [`GRH/Completion/TerminalNullLiftSubstMonomial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstMonomial.lean) | Evaluate a slot monomial by folding the lifted powers. |
+| [`GRH/Completion/TerminalNullSlotEvaluationRing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationRing.lean) | Record the residue algebra laws used for slot evaluation. |
+| [`GRH/Completion/TerminalNullSlotEvaluationPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationPower.lean) | Evaluate powers of a slot input in the lifted algebra. |
+| [`GRH/Completion/TerminalNullSlotEvaluationValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationValue.lean) | Read the individual terms of a lifted slot polynomial. |
 | [`GRH/Completion/TerminalNullLiftSubstSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSparse.lean) | Represent polynomial terms by exponent and lifted coefficient pairs. |
 | [`GRH/Completion/TerminalNullLiftSubstProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstProduct.lean) | Multiply two lists by enumerating their pairs of terms. |
 | [`GRH/Completion/TerminalNullLiftSubstMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstMultiply.lean) | Distribute a lifted coefficient over the evaluation of a list. |
