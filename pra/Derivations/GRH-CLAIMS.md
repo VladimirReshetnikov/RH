@@ -3498,6 +3498,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSlotEvaluationSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationSupport.lean) | Bound the support of the polynomial product. |
 | [`GRH/Completion/TerminalNullSlotEvaluationConvRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationConvRows.lean) | Read the rows of its convolution. |
 | [`GRH/Completion/TerminalNullSlotEvaluationShift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationShift.lean) | Split a monomial at an occupied position. |
+| [`GRH/Completion/TerminalNullSlotEvaluationConvColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationConvColumns.lean) | Evaluate the shifted columns of the no-carry convolution. |
+| [`GRH/Completion/TerminalNullSlotEvaluationProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationProduct.lean) | Commute the lifted evaluation with a no-carry product. |
+| [`GRH/Completion/TerminalNullSlotEvaluationAdjoin`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationAdjoin.lean) | Verify the support bounds for adjoining a single labelled minor. |
 | [`GRH/Completion/TerminalNullLiftSubstSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSparse.lean) | Represent polynomial terms by exponent and lifted coefficient pairs. |
 | [`GRH/Completion/TerminalNullLiftSubstProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstProduct.lean) | Multiply two lists by enumerating their pairs of terms. |
 | [`GRH/Completion/TerminalNullLiftSubstMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstMultiply.lean) | Distribute a lifted coefficient over the evaluation of a list. |
