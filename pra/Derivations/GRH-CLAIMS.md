@@ -3485,6 +3485,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSlotEvaluationAppend`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationAppend.lean) | Extend a term by one label at its occupied address. |
 | [`GRH/Completion/TerminalNullSlotEvaluationGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationGrid.lean) | Index the signed terms by a rectangular grid. |
 | [`GRH/Completion/TerminalNullSlotEvaluationRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationRows.lean) | Read the exponent rows of the signed grid. |
+| [`GRH/Completion/TerminalNullSlotEvaluationWord`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationWord.lean) | Identify the monomial of a single permutation term. |
+| [`GRH/Completion/TerminalNullSlotEvaluationColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationColumns.lean) | Read each occupied column of the coefficient grid. |
+| [`GRH/Completion/TerminalNullSlotEvaluationPacked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationPacked.lean) | Reduce the packed sum at the provably equal algebra width. |
+| [`GRH/Completion/TerminalNullSlotEvaluationDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSlotEvaluationDeterminant.lean) | Compute each determinant coordinate by summing the grid columns. |
 | [`GRH/Completion/TerminalNullLiftSubstSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSparse.lean) | Represent polynomial terms by exponent and lifted coefficient pairs. |
 | [`GRH/Completion/TerminalNullLiftSubstProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstProduct.lean) | Multiply two lists by enumerating their pairs of terms. |
 | [`GRH/Completion/TerminalNullLiftSubstMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstMultiply.lean) | Distribute a lifted coefficient over the evaluation of a list. |
