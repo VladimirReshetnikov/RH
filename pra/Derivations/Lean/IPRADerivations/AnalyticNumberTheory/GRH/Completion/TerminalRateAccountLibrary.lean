@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountHorner
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountRadius
 
-/-! A single coefficient comparison pays for every conjugate at any observation precision. The radius 2ᵖ/4ʲ has signed logarithmic price p − j. -/
+/-! Compare a single coefficient bound with the actual rational ceiling at every observation precision. The simpler radius 2ᵖ/4ʲ remains sufficient at price p − j. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1050000
@@ -36,14 +36,15 @@ def within (e : Exponents) (F m L i : PTm 1) :=
   let H := address L i
   le (height F H m*pw (num 4) e.decay) (pw two e.growth*divisor H m)
 
+def clears (e : Exponents) (F m L i D k : PTm 1) :=
+  let H := address L i
+  accepts (height F H m) (divisor H m) D k (e.price D)
+
 end Exponents
 
-theorem library_price (F m L u i D k : PTm 1) (e : Exponents)
-    (hm : Γ ⊢[PRAAx] le one m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)
-    (hd : Γ ⊢[PRAAx] le one D) (fit : Γ ⊢[PRAAx] e.within F m L i) :
-    let a := raw k (e.price D)
-    Γ ⊢[PRAAx] caps (get (pool F m L u) i) m (top (scale D k) a) (bottom (scale D k) a) := by
-  intro a
+private theorem growth_decay (e : Exponents) (D k : PTm 1) (hd : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] accepts (pw two e.growth*pw one (two*e.decay))
+      (one*pw (one+one) (two*e.decay)) D k (e.price D) := by
   let X := pw two e.growth
   have hx : Γ ⊢[PRAAx] le one X := pw_one_le Common.one_le_two _
   have init : Γ ⊢[PRAAx] under X one one (ZT.ofNat e.growth*ZT.ofNat one) :=
@@ -54,14 +55,38 @@ theorem library_price (F m L u i D k : PTm 1) (e : Exponents)
     ipra_simps
     ring
   have h := product hd cost (reciprocal_power D e.decay hd)
-  refine caps_of_log _ _ _ _ _ _ _ hd h
-    (caps_mono _ _ _ _ _ _ (denominator_positive _) h.andE₁.andE₂ ?_ (library_caps F m L u i hm rank))
+  exact accepts_of_log _ _ _ _ _ hd h
+
+theorem clears_of_within (e : Exponents) (F m L i D k : PTm 1)
+    (hd : Γ ⊢[PRAAx] le one D) (fit : Γ ⊢[PRAAx] e.within F m L i) :
+    Γ ⊢[PRAAx] e.clears F m L i D k := by
+  let X := pw two e.growth
+  have hy := pw_one_le (Γ := Γ) (le_add_right (one : PTm 1) one) (two*e.decay)
+  refine accepts_mono _ _ _ _ _ _ _ (Common.one_le_mul _ _ (le_refl one) hy) ?_
+    (growth_decay e D k hd)
   have four : Γ ⊢[PRAAx] pw (one+one) two ≐ num 4 := by
     ipra_rw [pw_succ (one+one) one,pw_one]
     ipra_ring
   ipra_rw [pw_base_one,← pw_pow (one+one) two e.decay,four,one_mul,Common.mul_one_right X]
   exact fit
 
+theorem library_of_clears (F m L u i D k : PTm 1) (e : Exponents)
+    (hm : Γ ⊢[PRAAx] le one m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)
+    (hd : Γ ⊢[PRAAx] le one D) (fit : Γ ⊢[PRAAx] e.clears F m L i D k) :
+    let a := raw k (e.price D)
+    Γ ⊢[PRAAx] caps (get (pool F m L u) i) m (top (scale D k) a) (bottom (scale D k) a) := by
+  intro a
+  exact caps_of_radius _ _ _ _ _ _ _ hd (denominator_positive _) fit (library_caps F m L u i hm rank)
+
+theorem library_price (F m L u i D k : PTm 1) (e : Exponents)
+    (hm : Γ ⊢[PRAAx] le one m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)
+    (hd : Γ ⊢[PRAAx] le one D) (fit : Γ ⊢[PRAAx] e.within F m L i) :
+    let a := raw k (e.price D)
+    Γ ⊢[PRAAx] caps (get (pool F m L u) i) m (top (scale D k) a) (bottom (scale D k) a) := by
+  exact library_of_clears F m L u i D k e hm rank hd (clears_of_within e F m L i D k hd fit)
+
+#print axioms clears_of_within
+#print axioms library_of_clears
 #print axioms library_price
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateAccount
