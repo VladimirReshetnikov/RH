@@ -9614,14 +9614,47 @@ realization only for each selected factor. In a generated model,
 each supported coefficient. The argument for proof existence needs
 no uniform program choosing those expansions.
 
+#### Determinant substitution and signed straightening
+
+For any slot layout, [`column_det_product_subst`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSubstIdentity.lean)
+evaluates the substituted filling as the product of the row charges
+and determinant factors times the original product of minors.
+The assignment allows arbitrary Gaussian rational entries.
+[`slot_power_specialization`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSubstSpecialization.lean) relates the power
+assignment to evaluation of the encoded filling polynomial.
+
+At each site the signed matrix expresses a retained filling in
+terms of the marked ones. [`whole_word`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStraightProduct.lean) multiplies
+these identities in the lifted ring. For scalar product inputs,
+[`pivot_scalar_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeAction.lean) contracts the resulting matrix
+one site at a time. This scalar calculation does not apply directly
+to a single coordinate of an extension-ring product. Projection must
+account for all factors together.
+
+[`changed_summand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeSummand.lean) identifies the contribution of
+each retained word to a marked derivative with the signed coefficient
+times the jet at its own horizon. In a generated model,
+[`changed_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeEstimate.lean) reduces the cleared
+estimate for this row to the product readings and two conditions
+on the same substitution for each surviving coordinate. The first
+compares individual source coefficients after the basis change.
+The second expands the action on each supported direction monomial.
+
+#### Paths in a powered coupling
+
+[`xi_flat_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFlattenXi.lean) expands the finite coupling sum over
+edge choices and paths of cumulative degrees. With prime-integral
+inputs, [`xi_flat_factor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFlattenFactor.lean) factors a nonzero term into
+the last coefficient and a prime-integral multiplier. Under the
+coupling support bounds, [`xi_flat_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFlattenCutoff.lean) gives the
+digit cutoff for each surviving path, including when other terms
+cancel it in the sum.
+
 The ordinary RH application still needs the actual permutations,
-families and series from `New/Derivatives/Divisibility/Count.lean`.
-One must identify the Schur row, including the effect of the basis
-change, and prove the projected polynomial identity and the powered
-expansion for the same substitution. The cutoff lemmas establish
-stability of finite sums. Identification of those sums with the
-substituted normal form is open. The two cofinal bounds for the
-ordinary queries are also outstanding.
+fillings, families and series from `New/Derivatives/Divisibility/Count.lean`.
+The projected coefficient comparison, the expansion through the outer
+exponential and its prefactor, and the two cofinal bounds for the
+ordinary queries remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
