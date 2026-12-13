@@ -2433,6 +2433,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextBounde
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextPackets
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalScalarContext
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextInterval
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionDecay
@@ -12594,6 +12595,7 @@ import IPRADerivations.Foundations.GuardedTrace
 import IPRADerivations.Foundations.StructuralRules
 import IPRADerivations.Foundations.SealingVariants
 import IPRADerivations.Foundations.NegativeTranslation
+import IPRADerivations.Foundations.ModelCompleteness
 import IPRADerivations.Foundations.TreeDescent
 import IPRADerivations.Foundations.OdeUniqueness
 import IPRADerivations.Foundations.CoherentMinimizer
