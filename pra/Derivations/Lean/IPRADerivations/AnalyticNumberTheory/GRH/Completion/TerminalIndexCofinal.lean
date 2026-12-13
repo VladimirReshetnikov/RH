@@ -55,7 +55,7 @@ theorem read (s : Inputs) (t B : PTm 1) (a : Columns) :
     Γ ⊢[PRAAx] copies s t B a*TerminalAmountReserve.level s cutoffCoordinate t B ≐ index s t B a :=
   read_at s t B a.target (count a.blocks a.interior a.factors)
 
-theorem paid_at (s : Inputs) (t B D demand N v d : PTm 1) (z : Chart)
+theorem paid_copies (s : Inputs) (t B D demand N T : PTm 1) (z : Chart)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
@@ -66,9 +66,9 @@ theorem paid_at (s : Inputs) (t B D demand N v d : PTm 1) (z : Chart)
     let p := level s x t D
     let w := data s x t B p
     let c := price s x t B p D demand N
-    (Γ ⊢[PRAAx] caps z w (copiesAt s t B v d)) →
+    (Γ ⊢[PRAAx] caps z w T) →
     (Γ ⊢[PRAAx] zle (fee z w (denominator s x t B) c.mesh c.horizon z.index)
-      (ZT.ofNat (indexAt s t B v d))) := by
+      (ZT.ofNat (T*TerminalAmountReserve.level s x t B))) := by
   intro x p w c h
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -87,8 +87,26 @@ theorem paid_at (s : Inputs) (t B D demand N v d : PTm 1) (z : Chart)
     exact le_trans (le_trans (by ipra_le!)
       (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ logs.andE₁))) logs.andE₂
   have scale := TerminalRateVolumeScale.cofinal s x t B p right sources.andE₁ sources.andE₂ places hB hL
-  have pay := TerminalIndexLossFee.index z w (denominator s x t B) c.mesh c.horizon
-    (copiesAt s t B v d) (TerminalAmountReserve.level s x t B) hz win.andE₁ logs.andE₁ h cost scale
+  exact TerminalIndexLossFee.index z w (denominator s x t B) c.mesh c.horizon
+    T (TerminalAmountReserve.level s x t B) hz win.andE₁ logs.andE₁ h cost scale
+
+theorem paid_at (s : Inputs) (t B D demand N v d : PTm 1) (z : Chart)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B) (hz : Γ ⊢[PRAAx] le one z.clearing)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate)) :
+    let x := cutoffCoordinate
+    let p := level s x t D
+    let w := data s x t B p
+    let c := price s x t B p D demand N
+    (Γ ⊢[PRAAx] caps z w (copiesAt s t B v d)) →
+    (Γ ⊢[PRAAx] zle (fee z w (denominator s x t B) c.mesh c.horizon z.index)
+      (ZT.ofNat (indexAt s t B v d))) := by
+  intro x p w c h
+  have pay := paid_copies s t B D demand N (copiesAt s t B v d) z
+    left right sources large div hB hz bounds h
   ipra_zle zsl pay with -natEq (read_at (Γ := Γ) s t B v d)
 
 theorem paid (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (z : Chart)
@@ -112,6 +130,7 @@ theorem paid (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (z : Chart)
     sources large div hB hz (TerminalRateLevel.bounds s x t seed sources.andE₁ sources.andE₂ places)
 
 #print axioms read_at
+#print axioms paid_copies
 #print axioms paid_at
 #print axioms read
 #print axioms paid
