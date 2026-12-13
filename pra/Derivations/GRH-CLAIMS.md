@@ -3531,6 +3531,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftSubstRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRoom.lean) | Reserve enough digits to pay for the factorial of the degree. |
 | [`GRH/Completion/TerminalNullLiftSubstPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstPrecision.lean) | Use the supported degree to transfer the weighted row at full precision. |
 | [`GRH/Completion/TerminalNullLiftSubstRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRows.lean) | Compare the sparse row test and the vector test in generated models. |
+| [`GRH/Completion/TerminalNullLiftSubstHomogeneous`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstHomogeneous.lean) | Specify homogeneity of a lifted expansion. |
+| [`GRH/Completion/TerminalNullLiftSubstPreserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstPreserve.lean) | Preserve homogeneity when another linear factor is included. |
+| [`GRH/Completion/TerminalNullLiftSubstHomogeneity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstHomogeneity.lean) | Track the degree of the completed expansion. |
+| [`GRH/Completion/TerminalNullLiftSubstSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstSupport.lean) | Restrict nonzero terms to the required degree. |
 | [`GRH/Completion/TerminalNullReplaySourcePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourcePrecision.lean) | Cancel a known prime power from the reduced product. |
 | [`GRH/Completion/TerminalNullReplaySourceReadout`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceReadout.lean) | Recover the raw coordinate and preserve a nonzero remainder. |
 | [`GRH/Completion/TerminalNullSelectionFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSelectionFamily.lean) | Obtain the exact heights and selector bounds for the raw marking of the source family. |
