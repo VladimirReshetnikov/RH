@@ -43,7 +43,16 @@ def frontBody : PTm 3 :=
   cell (packet (fstT (fstT (var 2))) (sndT (fstT (var 2))) u k (var 1))
     (var 0) (index u k (var 1))
 
+/- `SpreadNeighborSplitChart.front` is also declared by `SpreadNeighborTraceClassSplitAdjoin`, and
+the umbrella imports both modules. This table and its substitution lemma therefore live in `Partial`
+and are exported: modules that import this one keep writing `front` and `subst_front`. -/
+namespace Partial
+
 def front (A B u k : PTm n) := table frontBody (two*u) (two*u) (pairT (pairT A B) (pairT u k))
+
+end Partial
+
+export Partial (front)
 
 def returnBody : PTm 3 :=
   let u := fstT (sndT (var 2))
@@ -55,7 +64,14 @@ def rear (A B u k : PTm n) := table returnBody (two*u) (two*u) (pairT (pairT A B
 
 ipra_subst packet [subst_side]
 ipra_subst index [subst_side,subst_digit]
+namespace Partial
+
 ipra_subst front [subst_table]
+
+end Partial
+
+export Partial (subst_front)
+
 ipra_subst rear [subst_table]
 
 theorem front_col (A B k : PTm n) (hj : Γ ⊢[PRAAx] lt j (two*u)) :
