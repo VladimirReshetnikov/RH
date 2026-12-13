@@ -4,8 +4,9 @@ r"""List predicates that theorems assume and that no theorem concludes.
 Usage: open_predicates.py /path/to/RH [N] [MIN_THEOREMS] [MIN_FILES]
 
 Scans the theorem statements of GRH/Completion and of the OrdinaryInvolution endpoint modules. For each
-theorem it reads the heads of the judgements `Γ ⊢[PRAAx] head ...` among the hypotheses (binders and
-premises before an arrow) and the head of the conclusion and of each conjunct of the conclusion. It
+theorem it reads the heads of the judgements `Γ ⊢[PRAAx] head ...` among the hypotheses (binders,
+premises before an arrow, and section variables named by an `include` command in force) and the head
+of the conclusion and of each conjunct of the conclusion. It
 prints the names that occur as a hypothesis head in at least MIN_THEOREMS theorems (default 5) of at
 least MIN_FILES files (default 3) and never occur as a conclusion head. The first N rows are printed
 (default 60): number of theorems, number of files, name, defining module.
@@ -38,8 +39,10 @@ NAME = r"[A-Za-z_][\w.']*"
 JUDGEMENT = re.compile(r"⊢\[PRAAx\]\s*\(?\s*(" + NAME + ")")
 CONJUNCT = re.compile(r"⋏\s*\(?\s*(" + NAME + ")")
 COMMAND = re.compile(
-    r"^(?:(?:private|protected|noncomputable)\s+)*(theorem|def|abbrev|namespace|section|end|open)\b[ \t]*([^\n]*)",
+    r"^(?:(?:private|protected|noncomputable)\s+)*"
+    r"(theorem|def|abbrev|namespace|section|end|open|variable|include)\b[ \t]*([^\n]*)",
     re.M)
+BINDER = re.compile(r"\(([\w'\s]+):[^⊢()]*⊢\[PRAAx\]\s*\(?\s*(" + NAME + r")([^\n]*)")
 
 
 def statement(body: str) -> str:
@@ -99,11 +102,16 @@ def parse_open(text: str):
 
 
 def scan(path: Path):
-    """Definitions, opens and theorems of a file, with the namespace in force at each."""
+    """Definitions, opens and theorems of a file.
+
+    A theorem is (namespace, name, statement, included), where `included` lists the judgement
+    hypotheses, as (head, text), of the section variables that an `include` command in force names.
+    """
     text = path.read_text(encoding="utf-8", errors="ignore")
     text = re.sub(r"/-.*?-/", " ", text, flags=re.S)
     text = re.sub(r"--[^\n]*", " ", text)
     stack = []
+    frames = [({}, [])]
     defs, opens, theorems = [], [], []
     commands = list(COMMAND.finditer(text))
     for k, m in enumerate(commands):
@@ -112,11 +120,21 @@ def scan(path: Path):
         end = commands[k + 1].start() if k + 1 < len(commands) else len(text)
         if kind == "namespace":
             stack.append(("namespace", rest.split()[0] if rest.split() else ""))
+            frames.append(({}, []))
         elif kind == "section":
             stack.append(("section", rest.split()[0] if rest.split() else ""))
+            frames.append(({}, []))
         elif kind == "end":
             if stack:
                 stack.pop()
+                frames.pop()
+        elif kind == "variable":
+            for b in BINDER.finditer(text[m.start():end]):
+                shown = " ".join((b.group(2) + b.group(3)).split()).split(") (")[0].rstrip(") ")[:110]
+                for name in b.group(1).split():
+                    frames[-1][0][name] = (b.group(2), shown)
+        elif kind == "include":
+            frames[-1][1].extend(text[m.start(2):end].split())
         elif kind == "open":
             block = rest
             for line in text[m.end():end].split("\n")[1:]:
@@ -131,7 +149,12 @@ def scan(path: Path):
         else:
             body = text[m.start(2):end]
             words = body.split(None, 1)
-            theorems.append((space, statement(words[1]) if len(words) > 1 else ""))
+            known = {}
+            for variables, _ in frames:
+                known.update(variables)
+            included = [known[name] for _, names in frames for name in names if name in known]
+            theorems.append((space, words[0] if words else "",
+                             statement(words[1]) if len(words) > 1 else "", included))
     return defs, opens, theorems
 
 
@@ -157,6 +180,11 @@ def main() -> int:
         """The qualified definition a head refers to, or `?base` when that is not determined."""
         base = head.split(".")[-1]
         found = [full for full in by_base.get(base, ()) if full == head or full.endswith("." + head)]
+        named = [name for name, names in opens if names is not None and base in names]
+        if named and "." not in head and not any(
+                full[:-len(head) - 1] == name or full[:-len(head) - 1].endswith("." + name)
+                for full in found for name in named):
+            return ("?" if "base" == "base" else "!") + (named[0] + "." + head if "base" != "base" else base)
         if len(found) == 1:
             return found[0]
         if not found:
@@ -185,8 +213,9 @@ def main() -> int:
     loose = collections.Counter()
     any_base = collections.Counter()
     for path, (_, opens, theorems) in scanned.items():
-        for space, st in theorems:
+        for space, _, st, included in theorems:
             hyp, concl = heads(st)
+            hyp = hyp + [head for head, _ in included]
             for head in hyp:
                 key = resolve(head, space, opens)
                 assumed[key] += 1

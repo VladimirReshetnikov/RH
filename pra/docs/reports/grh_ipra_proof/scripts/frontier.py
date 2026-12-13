@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+r"""For one theorem, list its hypotheses and the theorems that conclude each of them.
+
+Usage: frontier.py /path/to/RH Module.theorem [MAX_PRODUCERS]
+
+`Module` is the file name without extension, in GRH/Completion or among the OrdinaryInvolution
+endpoint modules; `theorem` is the name as written after the keyword `theorem` in that file. For each
+hypothesis of the form `Γ ⊢[PRAAx] head ...`, including the section variables named by an `include`
+command in force, the script prints the head, resolved to its definition
+as in open_predicates.py, the number of theorems in the scanned files whose conclusion, or a conjunct
+of it, has the same head, and the first MAX_PRODUCERS of them (default 3), those with the fewest
+hypotheses first. A hypothesis that is an equation, an order relation or a divisibility is printed as
+`relation`. A head defined outside the scanned files is printed as `external`, with the producers
+whose conclusion is spelled the same way.
+
+A producer listed here concludes the predicate for some arguments, under its own hypotheses. Whether
+it applies to the arguments of the theorem asked about is not checked. This is a text scan with the
+limits stated in open_predicates.py.
+"""
+from pathlib import Path
+import collections
+import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import open_predicates as base  # noqa: E402
+
+RELATIONS = {"le", "lt", "dvd", "prime", "neg", "zle", "zlt", "rem", "ZT.eq", "Primes.prime"}
+
+
+def judgements(st: str):
+    """The hypothesis judgements of a statement, as (head, text) pairs, and the conclusion heads."""
+    depth = 0
+    split = -1
+    for i, ch in enumerate(st):
+        if ch in "([{⟨":
+            depth += 1
+        elif ch in ")]}⟩":
+            depth -= 1
+        elif ch == ":" and depth == 0 and st[i + 1:i + 2] != "=":
+            split = i
+            break
+    if split < 0:
+        return [], []
+    binders, typ = st[:split], st[split + 1:]
+    hyps = []
+    for m in base.JUDGEMENT.finditer(binders):
+        tail = binders[m.end():]
+        cut = tail.find(")")
+        hyps.append((m.group(1), " ".join((m.group(1) + tail[:cut if cut >= 0 else 80]).split())[:110]))
+    parts = typ.split("→")
+    for part in parts[:-1]:
+        m = base.JUDGEMENT.search(part)
+        if m:
+            hyps.append((m.group(1), " ".join(part[m.start(1):].split()).rstrip(") ")[:110]))
+    final = parts[-1]
+    concl = base.JUDGEMENT.findall(final)[:1] + base.CONJUNCT.findall(final)
+    return hyps, concl
+
+
+def main() -> int:
+    if len(sys.argv) < 3:
+        print(__doc__)
+        return 2
+    root = Path(sys.argv[1])
+    module, _, wanted = sys.argv[2].partition(".")
+    most = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+    files = sorted((root / base.GRH / "Completion").glob("*.lean"))
+    files += sorted((root / base.GRH / "Primes" / "Progressions").glob("OrdinaryInvolution*.lean"))
+    by_base = collections.defaultdict(set)
+    scanned = {path: base.scan(path) for path in files}
+    for defs, _, _ in scanned.values():
+        for full in defs:
+            by_base[full.split(".")[-1]].add(full)
+
+    def resolve(head: str, space: str, opens) -> str:
+        last = head.split(".")[-1]
+        found = [full for full in by_base.get(last, ()) if full == head or full.endswith("." + head)]
+        named = [name for name, names in opens if names is not None and last in names]
+        if named and "." not in head and not any(
+                full[:-len(head) - 1] == name or full[:-len(head) - 1].endswith("." + name)
+                for full in found for name in named):
+            return ("?" if "last" == "base" else "!") + (named[0].split(".")[-1] + "." + head if "last" != "base" else last)
+        if len(found) == 1:
+            return found[0]
+        if not found:
+            return "!" + head
+        parts = space.split(".") if space else []
+        for k in range(len(parts), -1, -1):
+            full = ".".join(parts[:k] + [head])
+            if full in found:
+                return full
+        for listed in (True, False):
+            hits = set()
+            for name, names in opens:
+                if listed != (names is not None) or (listed and last not in names):
+                    continue
+                for full in found:
+                    prefix = full[:-len(head) - 1]
+                    if prefix == name or prefix.endswith("." + name):
+                        hits.add(full)
+            if len(hits) == 1:
+                return hits.pop()
+        return "?" + last
+
+    producers = collections.defaultdict(list)
+    target = None
+    for path, (_, opens, theorems) in scanned.items():
+        for space, name, st, included in theorems:
+            hyps, concl = judgements(st)
+            hyps = included + hyps
+            if path.stem == module and name == wanted:
+                target = (space, opens, hyps)
+            for head in concl:
+                producers[resolve(head, space, opens)].append((len(hyps), path.stem, name))
+    if target is None:
+        print(f"theorem {wanted} not found in {module}")
+        return 1
+    space, opens, hyps = target
+    print(f"{module}.{wanted}: {len(hyps)} hypotheses")
+    for head, shown in hyps:
+        key = resolve(head, space, opens)
+        last = head.split(".")[-1]
+        words = shown.split()
+        if head in RELATIONS or "≐" in words[1:6] and last not in by_base:
+            print(f"  relation       {shown}")
+            continue
+        made = sorted(p for p in producers.get(key, []) if not (p[1] == module and p[2] == wanted))
+        label = key.split("GRH.")[-1]
+        if key.startswith("!"):
+            label = key[1:] + " (external)"
+        elif key.startswith("?"):
+            label = key[1:] + " (several definitions)"
+        print(f"  {len(made):3d} producers  {label}")
+        for count, stem, name in made[:most]:
+            print(f"                 {stem}.{name} ({count} hypotheses)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

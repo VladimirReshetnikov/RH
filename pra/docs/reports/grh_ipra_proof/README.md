@@ -20,13 +20,13 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `3827e0bf6` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `bf8add401` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - the ordinary RH milestone and its two checked endpoints, `rh_of_scalar11` and `rh_of_local`, both of whose witnesses are open;
 - the fields used by the lattice route, `K = Q(sqrt(-d))` and `E = K(zeta)`, with the reference citations, and the integer trace form of one summand as a Kronecker product (paper-level), with the checked instance for `d = 9239`, the modules that now build on it, the prime powers and totient of the ordinary conductor, and the discriminant condition of the row tests, with the argument and the modules that now prove it for the conductor lattice, and the modules that compute the local data at a split prime;
-- the hypotheses of the producer of the scalar witness: five of the nine named ones and the two bookkeeping bounds are removed in general, and six remain;
-- a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version;
+- the producers of the scalar witness: the signed height producer `TerminalSignedProducer.scalar_short`, whose inputs have producers, and the product-formula interface, reduced to the greedy data and four hypotheses on the long completion; with a correction of earlier versions;
+- a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version (`scripts/frontier.py` lists, for one theorem, the statements that conclude each hypothesis);
 - the fragments checked after the pin that bear on work packages A1-A2 and B2.
 
 The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, whose targets were checked by hand at the addendum commit.
