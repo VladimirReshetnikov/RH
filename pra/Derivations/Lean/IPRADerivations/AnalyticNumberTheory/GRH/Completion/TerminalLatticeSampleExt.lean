@@ -1,9 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleField
 
-/-! Canonical sequence and rectangular table programs admit
-entrywise comparison even if they use different cell terms and
-data. This lets us compare the reconstructed coefficient tables
-with direct algebraic tables as codes. -/
+/-! Compare canonical rectangular tables entry by entry, even
+when the cell programs and their input codes differ. Apply this
+to the trace and algebraic constructions of the same table. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 390000
@@ -13,23 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open RationalGaussianEmbedding (embed embed_congr)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (qmul)
-open TerminalLatticeCyclic (moments scale packet subst_moments subst_scale subst_packet)
-open TerminalTraceRecovery (vector subst_vector signed)
-open TerminalGeneratorProjection (source subst_source)
-open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
-open GaussianScalarColumnSelection (cell_congr)
-open TerminalThetaPolynomial (response support group)
-open GaussianRationalFiberVandermonde (row table_row subst_table subst_row)
-open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry)
+open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
+open GaussianRationalFiberVandermonde (table table_row subst_table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -44,12 +29,8 @@ ipra_subst sameCells [Syn.subst_shift,Syn.shift_subst]
 
 theorem list_ext (f g : PTm 2) (k x y : PTm n)
     (h : Γ ⊢[PRAAx] sameList (sequence f k x) (sequence g k y) k) :
-    Γ ⊢[PRAAx] sequence f k x ≐ sequence g k y := by
-  refine sequence_congr_bounded f g k x y ?_
-  ipra_enter [hi] with [h] using [subst_sameList]
-  ipra_scope i sh Δ shifting [x,y]
-  ipra_specialize h at i as e with [hi] using [sameList]
-  exact (sequence_decode f (x := x') hi).eqSymm.eqTrans (e.eqTrans (sequence_decode g (x := y') hi))
+    Γ ⊢[PRAAx] sequence f k x ≐ sequence g k y :=
+  sequences_equal_of_entries f g k x y h
 
 theorem row_ext (f g : PTm 3) (a b x y i : PTm n)
     (h : Γ ⊢[PRAAx] sameCells (table f a b x) (table g a b y) a b)
