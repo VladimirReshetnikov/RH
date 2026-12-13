@@ -4605,6 +4605,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftDualBasic`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBasic.lean) | Define the predecessors used to compare multinomial-weighted coefficients. |
 | [`GRH/Completion/TerminalNullLiftDualWordActive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordActive.lean) | Recover the address from a predecessor at an occupied digit. |
 | [`GRH/Completion/TerminalNullLiftDualWordPositive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordPositive.lean) | Show how a single power changes each decoded digit without a carry. |
+| [`GRH/Completion/TerminalNullLiftDualWordSubtract`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordSubtract.lean) | Subtract one occurrence without changing the other counts. |
+| [`GRH/Completion/TerminalNullLiftDualWordLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualWordLower.lean) | Prove the predecessor is a degree word and identify every digit. |
 | [`GRH/Completion/TerminalNullLiftDualUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualUnit.lean) | Track the single unit term in an expansion of degree zero. |
 | [`GRH/Completion/TerminalNullLiftDualEmpty`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualEmpty.lean) | Establish the transpose equality at total degree zero. |
 | [`GRH/Completion/TerminalNullLiftDualMoveIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualMoveIndex.lean) | Identify matching addresses of terms in a triple product. |
