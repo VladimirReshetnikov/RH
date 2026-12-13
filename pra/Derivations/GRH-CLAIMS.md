@@ -8558,6 +8558,21 @@ rank fraction bound. [`witness_of_bounds`](Lean/IPRADerivations/AnalyticNumberTh
 uses the original local tests and the powered archimedean bound at
 these dimensions.
 
+The [combined norm criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormEstimates.lean) lets one
+prove the upper bound before rounding. Bound the logarithm of
+`|q^(J A)|` by `arch/D` with `D` the arithmetic clearing denominator.
+Use the [same corrected mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNetTest.lean) to sum the
+finite charges. Write `W` for that weighted sum, `S` for the factorial
+of the far cutoff, `r*` for the repeated rank, `m` for the number of
+lifts, `d` for the source rank and `U` for the full unit column.
+Prove `S W ≤ r* m d U + S W′` and the [residual inequality
+`netBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCancellation.lean) for `arch` and `W′`.
+The unit term cancels. [One numerator unit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRounding.lean)
+covers both roundings, and the [logarithm comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLog.lean)
+gives the required rational ceiling. The theorem
+[`rh_of_combined_norms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormEstimates.lean) also requires
+nonvanishing and the original local bounds for that same norm.
+
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
 bound for the powered norm. A proof of the direct product inequality
