@@ -20,7 +20,7 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 and 13 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `ed8522607` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `3a0dc7714` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - what has to be proved, namely that a derivation exists, and the means this allows, each with the library theorem that provides it: choices in the metatheory, classical logic through the negative translation, reasoning in each maximal consistent extension (`TerminalMaximalContext.of_maximal`), truth in all countable models (`ModelCompleteness.pra_of_models`), truth at numerals, and a threshold that is not computed (`OrdinaryDerivability.rh_of_eventual`, `derivable_iff`); and what it does not allow (truth of a universal sentence does not give its derivability);
