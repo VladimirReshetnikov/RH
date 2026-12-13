@@ -9769,11 +9769,64 @@ coupling support bounds, [`xi_flat_cutoff`](Lean/IPRADerivations/AnalyticNumberT
 digit cutoff for each surviving path, including when other terms
 cancel it in the sum.
 
+#### Projection after the complete product
+
+[`projected_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCoordinatesProduct.lean) expands a product in the
+lifted algebra as a sum over coordinate words. A digit chooses
+one coordinate from each factor. Multiply the corresponding basis
+vectors, apply the common multiplier, and take one output coordinate
+of that product. This supplies a weight independent of the marked word.
+The unreduced sum of the weighted products gives the integer lift
+used in [`projected_reads`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCoordinatesRead.lean).
+
+[`projected_schur_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullProjectionSchur.lean) moves the signed change
+inside this projection by interchanging two finite sums.
+[`projected_coefficient_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullProjectionCoefficient.lean) also moves the
+sum over retained fillings inside it. The projection therefore
+keeps all mixed terms from the extension-ring multiplication.
+
+#### The determinant grid and source coefficients
+
+When each column height is at most the intermediate dimension,
+[`minor_prod_eq_sum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsProduct.lean) expands the rectangular
+minor product into a sum over retained row selections.
+[`minor_coefficients`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsCoefficients.lean) extracts the two sets
+of coefficients using independent Kronecker grids over the Gaussian
+rationals. [`source_grid_basis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsSource.lean) gives the projected
+identity at the common horizon assuming full source rank and the
+source filling grid expansion. Applying this identity to the
+specific source families still requires proving these hypotheses
+and reconciling the two retained indexings.
+
+#### Precision in the derivative comparison
+
+Write `H` for the order used by the detector and `v` for the sum
+of the prime valuations of all derivative-weight denominators.
+[`precision_witness`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrecisionWitness.lean) raises the detection order and
+the shift together, preserving the final nondivisibility test at `H`.
+[`divisible_times_weight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullAccuracyMultiply.lean) bounds the loss from each
+derivative weight. In [`projected_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullAccuracyProjected.lean)
+the projected polynomial coefficients need only agree modulo
+`p^(H+v+1)`. The coefficient comparison and the supported expansion
+must use the same substitution for each surviving coordinate.
+Both conditions remain to be established for the RH input.
+
+#### The outer exponential
+
+[`expand_series`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicesSeries.lean) writes the finite exponential,
+including its prefactor and scalar, as one rational sum.
+[`xi_cell_split`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicesLeaf.lean) separates a nonzero summand into its
+scalar, a prime-integral multiplier and selected coupling coefficients.
+[`xi_cell_slot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicesSlot.lean) identifies each selected entry with
+its index bounds. [`selected_entry_order`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicesOrder.lean) recovers the
+individual degree lower bound.
+
 The ordinary RH application still needs the actual permutations,
 fillings, families and series from `New/Derivatives/Divisibility/Count.lean`.
-The projected coefficient comparison, the expansion through the outer
-exponential and its prefactor, and the two cofinal bounds for the
-ordinary queries remain open.
+In particular the selected entries and the scalar factors of the
+finite series must be realized by the graded network for the
+substitution used in the determinant comparison. The two cofinal
+bounds for the ordinary queries also remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
