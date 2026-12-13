@@ -10008,11 +10008,15 @@ coordinates of the marked projection.
 actions over the network's retained words. A nonzero product has
 a contributing word by [`witness_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteWitness.lean).
 [`lifted_factor_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteLift.lean) reads the lifted coefficient from
-the same polynomial as the Gaussian evaluation. For the prefix
-diagrams [`prefix_summand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteMatch.lean) identifies the action
-weight and the retained polynomial at one compact index.
-Transport from the actual RH layouts to these diagrams still
-needs proof.
+the same polynomial as the Gaussian evaluation. For a valid family of uniform dimension,
+[`coefficients_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorAxisCanonical.lean) derives both coefficient
+identities with labels and selectors computed from the diagram.
+Under the network layout and validity hypotheses,
+[`directions_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorAxisNetwork.lean) separates the direction factors
+from the retained sum. If the direction product is nonzero,
+[`survival_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorAxisSurvival.lean) extracts one word for which both
+minor products survive at every site. The RH application still
+needs the layouts and the nonvanishing hypothesis.
 
 #### Precision in the derivative comparison
 
@@ -10047,6 +10051,24 @@ factorial times a powered coefficient. [`divided_column`](Lean/IPRADerivations/A
 and `divided_row` justify this convention over the rationals,
 including when the prime divides the factorial.
 
+**One matrix for the two tests.** Take the radix to be one more
+than the number of boxes. [`filling_value`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableFilling.lean) evaluates an
+encoded filling at arbitrary slot values. At each multiplication
+only pairs of nonzero coefficients require a carry check. The
+degrees of their determinant words add to at most the number
+of boxes. [`image_expansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableExpansion.lean) evaluates the polynomial
+obtained by linear substitution at any Gaussian rational parameter
+as the direction factor times the sum over retained selections.
+
+The matrix takes real parts of coefficients of the substituted
+monomials. [`matrix_column`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableReadout.lean) identifies its column sum
+with the real part of the image coefficient, using reality of the
+slot filling coefficients. [`matrix_row`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableAction.lean) evaluates each
+row of the required degree against the given functional.
+[`comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableComparison.lean) supplies this single matrix in the
+generated model if the two polynomial tests hold for the chosen
+directions. Neither test assumes an iPRA derivation of RH.
+
 #### The outer exponential
 
 [`expand_series`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicesSeries.lean) writes the finite exponential,
@@ -10065,12 +10087,20 @@ is a unit at the chosen prime and meets the grade bound,
 [`unit_network_powered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesUnits.lean) computes the multiplier
 and uses zero charge.
 
+[`local_direction_series`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesLiftLocal.lean) allows a pairing with
+positive valuation. For each active coefficient the valuation of
+the pairing must fit within that of the numerator, and the remaining
+valuation must pay for any excess grade. The theorem computes the
+multipliers and charges from the direction indices. This sufficient
+condition still needs witnesses for the actual gamma coefficients,
+especially the mixed terms.
+
 The RH application still needs the permutations, fillings and
-families from `New/Derivatives/Divisibility/Count.lean`. Construct
-the ordinary substitution matrix for these data, prove its column
-congruence and identify its supported row values with the series
-at the required scale. Realizing the gamma inputs and proving
-both cofinal bounds for the ordinary queries also remain open.
+families from `New/Derivatives/Divisibility/Count.lean`. For the
+actual lifted data, identify the image coefficients with the scaled
+retained sum to the required precision and the supported row
+actions with the slot factorial times the powered series. The two
+cofinal bounds for the ordinary queries also remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
