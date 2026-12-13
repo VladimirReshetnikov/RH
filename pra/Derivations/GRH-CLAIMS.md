@@ -9896,9 +9896,20 @@ minor product into a sum over retained row selections.
 of coefficients using independent Kronecker grids over the Gaussian
 rationals. [`source_grid_basis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsSource.lean) gives the projected
 identity at the common horizon assuming full source rank and the
-source filling grid expansion. Applying this identity to the
-specific source families still requires proving these hypotheses
-and reconciling the two retained indexings.
+source filling grid expansion.
+[`basis_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteClosed.lean) now derives both hypotheses from
+family validity, and `projection_closed` recovers the intrinsic
+coordinates of the marked projection.
+
+[`product_eq_sum_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteSum.lean) expands a product of site
+actions over the network's retained words. A nonzero product has
+a contributing word by [`witness_closed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteWitness.lean).
+[`lifted_factor_at`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteLift.lean) reads the lifted coefficient from
+the same polynomial as the Gaussian evaluation. For the prefix
+diagrams [`prefix_summand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteMatch.lean) identifies the action
+weight and the retained polynomial at one compact index.
+Transport from the actual RH layouts to these diagrams still
+needs proof.
 
 #### Precision in the derivative comparison
 
@@ -9911,7 +9922,27 @@ derivative weight. In [`projected_derivative_estimate`](Lean/IPRADerivations/Ana
 the projected polynomial coefficients need only agree modulo
 `p^(H+v+1)`. The coefficient comparison and the supported expansion
 must use the same substitution for each surviving coordinate.
-Both conditions remain to be established for the RH input.
+
+#### One retained sum and one substitution
+
+Set `P = H + v`. At every admissible retained word,
+[`grid_column_agrees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReductionColumn.lean) compares the signed grid
+column with the chosen coordinate of the retained product times
+the common factor. Both sides vanish on inadmissible words after
+applying the mask in [`retained_schur_agrees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReductionMask.lean).
+The filling matrix has integer entries, so contraction with it
+preserves this precision. Thus [`retained_coefficient_agrees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReductionCoefficient.lean)
+computes the projected coefficient modulo `p^(P+2)` by a single
+sum over retained words.
+
+[`ordinary_derivative_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReductionEstimate.lean) reduces the
+remaining comparison to one matrix of ordinary substitution
+coefficients. Each column must send the slot filling coefficients
+to the scaled retained sum modulo `p^(P+1)`. On each supported
+row the derivative functional must give the slot multi-index
+factorial times a powered coefficient. [`divided_column`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReductionActions.lean)
+and `divided_row` justify this convention over the rationals,
+including when the prime divides the factorial.
 
 #### The outer exponential
 
@@ -9923,12 +9954,20 @@ scalar, a prime-integral multiplier and selected coupling coefficients.
 its index bounds. [`selected_entry_order`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicesOrder.lean) recovers the
 individual degree lower bound.
 
-The ordinary RH application still needs the actual permutations,
-fillings, families and series from `New/Derivatives/Divisibility/Count.lean`.
-In particular the selected entries and the scalar factors of the
-finite series must be realized by the graded network for the
-substitution used in the determinant comparison. The two cofinal
-bounds for the ordinary queries also remain open.
+[`network_series_powered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesNetwork.lean) constructs a powered
+coefficient for the routed series given the input bounds and a
+realization of each relevant nonzero gamma entry by one graded
+coordinate with its multiplier and charge. When the coordinate
+is a unit at the chosen prime and meets the grade bound,
+[`unit_network_powered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesUnits.lean) computes the multiplier
+and uses zero charge.
+
+The RH application still needs the permutations, fillings and
+families from `New/Derivatives/Divisibility/Count.lean`. Construct
+the ordinary substitution matrix for these data, prove its column
+congruence and identify its supported row values with the series
+at the required scale. Realizing the gamma inputs and proving
+both cofinal bounds for the ordinary queries also remain open.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
