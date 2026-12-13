@@ -3746,6 +3746,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullMinorSiteLocal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteLocal.lean) | Split a local expansion into admissible terms and a zero tail. |
 | [`GRH/Completion/TerminalNullMinorSitePrograms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSitePrograms.lean) | Decode the local factors of the tuple expansion. |
 | [`GRH/Completion/TerminalNullMinorSiteRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteRow.lean) | Evaluate a padded sum using only the retained portion of the site. |
+| [`GRH/Completion/TerminalNullMinorSiteTuple`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteTuple.lean) | Decode the two factors and rule out a live tuple with an invalid digit. |
+| [`GRH/Completion/TerminalNullMinorSiteProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteProduct.lean) | Expand the simultaneous product over the actual network sites. |
+| [`GRH/Completion/TerminalNullMinorSiteLive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSiteLive.lean) | Recover both full products and the retained bounds for every nonzero term. |
 | [`GRH/Completion/TerminalNullMinorWordsFactorization`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsFactorization.lean) | Identify the factorized minor grid. |
 | [`GRH/Completion/TerminalNullMinorWordsInterpolate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsInterpolate.lean) | Interpolate the two filling families at a specified coefficient. |
 | [`GRH/Completion/TerminalNullMinorWordsRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorWordsRecovery.lean) | Recover the bilinear pairing by interpolation along both independent axes. |
