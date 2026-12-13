@@ -32,6 +32,13 @@ in the form `ScalarElevenCofinal.scalarAtCutoff11` that the endpoint consumes. T
 hypotheses (the guards, the selected family, the bookkeeping, and `scalarFullRank`,
 `denominatorCoverage`, `primeCertificates`, `archimedeanRootCap`, `finitePlaceBudget`) are not proved
 here.
+
+The prime cutoff `C` is constrained from below only by `denominatorCoverage`. At the least admissible
+value, `coverageCutoff`, one more than the denominator of the power of the norm, that hypothesis holds
+by definition; `scalar11_of_completion_ceiling_covered` is the statement at this cutoff, with `C` and
+`denominatorCoverage` removed. It asks for the prime certificates and the finite-place budget at that
+cutoff, which is the smallest set of primes the product formula needs. The statements with a free
+cutoff remain available when a simpler upper bound for the denominator is at hand.
 -/
 
 set_option autoImplicit false
@@ -168,11 +175,53 @@ theorem scalar11_of_completion_ceiling_paid (s : Inputs)
       levelNumerator translates dimR F G T W C S deg K Dc k pCap a e srcF srcG large hM hr hrv rank
       count reserve levelPay hdeg hS hDc hel fullRank coverage places roots finitePaid)
 
+/-- One more than the denominator of the `S`-th power of the norm: the least cutoff that covers
+it. -/
+def coverageCutoff (F G S deg : PTm 1) : PTm 1 :=
+  succ (RationalSupMetric.denominatorOf
+    (RationalScalarPowerGaussianEmbedding.power (RationalMonicScalarNorm.norm F G deg) S))
+
+/-- The coverage hypothesis holds at the least cutoff. -/
+theorem coverage_paid (F G S deg : PTm 1) :
+    Γ ⊢[PRAAx] denominatorCoverage F G (coverageCutoff F G S deg) S deg := by
+  unfold denominatorCoverage coverageCutoff
+  ipra_le!
+
+/-- **The witness `scalarAtCutoff11` at the least prime cutoff.** The hypotheses of
+`scalar11_of_completion_ceiling_paid` without the cutoff and its coverage; the prime certificates and
+the finite-place budget are taken at `coverageCutoff`. -/
+theorem scalar11_of_completion_ceiling_covered (s : Inputs)
+    (t M r dim height gp gm eu el levelNumerator translates dimR : PTm 1)
+    (F G T W S deg K Dc k pCap : PTm 1) (a e : ZT 1)
+    (srcF : Γ ⊢[PRAAx] PrimeRemainderCenterName.source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] PrimeRemainderCenterName.source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hM : Γ ⊢[PRAAx] le one M)
+    (hr : Γ ⊢[PRAAx] le one r) (hrv : Γ ⊢[PRAAx] le r dim)
+    (rank : Γ ⊢[PRAAx] rankFraction s cutoffCoordinate t r dim)
+    (count : Γ ⊢[PRAAx] translateCount s cutoffCoordinate t M translates dimR dim)
+    (reserve : Γ ⊢[PRAAx] roundingReserve s cutoffCoordinate t M r eu el)
+    (levelPay : Γ ⊢[PRAAx] levelAllowance s cutoffCoordinate t M levelNumerator)
+    (hdeg : Γ ⊢[PRAAx] le one deg) (hS : Γ ⊢[PRAAx] le one S) (hDc : Γ ⊢[PRAAx] le one Dc)
+    (hel : Γ ⊢[PRAAx] le two ((deg*S)*el))
+    (fullRank : Γ ⊢[PRAAx] scalarFullRank F G deg)
+    (places : Γ ⊢[PRAAx] primeCertificates F G T W (coverageCutoff F G S deg) S deg)
+    (roots : Γ ⊢[PRAAx] archimedeanRootCap F G deg K Dc k r pCap a e)
+    (finitePaid : Γ ⊢[PRAAx] finitePlaceBudget s cutoffCoordinate t M levelNumerator r dim height
+      (shortPosHalf s cutoffCoordinate t M r height gp eu) (shortNegHalf s cutoffCoordinate t M r gm)
+      gp gm translates dimR T (coverageCutoff F G S deg) S deg Dc (ceilingAllowance Dc k r pCap a e)
+      k a e) :
+    Γ ⊢[PRAAx] scalarAtCutoff11 s t M :=
+  scalar11_of_completion_ceiling_paid s t M r dim height gp gm eu el levelNumerator translates dimR
+    F G T W (coverageCutoff F G S deg) S deg K Dc k pCap a e srcF srcG large hM hr hrv rank count
+    reserve levelPay hdeg hS hDc hel fullRank (coverage_paid F G S deg) places roots finitePaid
+
 #print axioms reading_paid
 #print axioms error_paid
 #print axioms ceiling_paid
 #print axioms payments_necessary
 #print axioms near_scalar_of_completion_ceiling_paid
 #print axioms scalar11_of_completion_ceiling_paid
+#print axioms scalar11_of_completion_ceiling_covered
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJoinPayments
