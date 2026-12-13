@@ -18,11 +18,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (qzero subst_qzero qmul subst_qmul)
+open RationalArithmetic (select select_zero select_one subst_select)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table table_lookup table_row_length)
 open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarDot scalarData subst_scalarData
   scalar_body_at productBody productData subst_productData product_body_at matrixProduct
   subst_matrixProduct product_lookup)
@@ -62,16 +63,46 @@ theorem direction_term_at (X Y T b k a j : PTm n) :
   · exact entry_congr (entry_congr t.fstE (.eqRefl _)) (.eqRefl _)
   · exact entry_congr (entry_congr t.sndE.fstE (.eqRefl _)) t.sndE.sndE.sndE
 
+/-- The sequence decoder repeats its last entry beyond the row.
+Append a zero so unused direction slots have zero weight, even at height zero. -/
+def terminalDirection : PTm 3 :=
+  select (eqb (var 1) (sndT (sndT (var 2)))) productBody qzero
+
 def newDirections (Y G m h : PTm n) :=
-  table productBody m h (productData Y (transpose G h h) h)
+  table terminalDirection m (succ h) (productData Y (transpose G h h) h)
 ipra_subst newDirections
+
+theorem terminal_direction_at (Y T h a k : PTm n) :
+    Γ ⊢[PRAAx] Syn.subst ![a,k,productData Y T h] terminalDirection ≐
+      select (eqb k h) (scalarDot Y T h a k) qzero := by
+  simp only [terminalDirection,subst_select,subst_eqb,subst_sndT,Syn.subst_var,
+    Matrix.cons_val_one,Matrix.cons_val_two,subst_qzero]
+  have v : Γ ⊢[PRAAx] sndT (sndT (productData Y T h)) ≐ h := (snd_pair _ _).sndE
+  ipra_rw [v,product_body_at Y T h a k] using [subst_select,subst_eqb]
 
 theorem new_direction_at (Y G m h a k : PTm n) (ha : Γ ⊢[PRAAx] lt a m)
     (hk : Γ ⊢[PRAAx] lt k h) :
-    Γ ⊢[PRAAx] cell (newDirections Y G m h) a k ≐ scalarDot Y (transpose G h h) h a k :=
-  (table_lookup _ _ _ _ _ _ ha hk).eqTrans (product_body_at _ _ _ _ _)
+    Γ ⊢[PRAAx] cell (newDirections Y G m h) a k ≐ scalarDot Y (transpose G h h) h a k := by
+  have ne : Γ ⊢[PRAAx] neg (k ≐ h) :=
+    .impI (lt_irrefl h _ (lt_congr Prf.hyp0 (.eqRefl _) hk.wk))
+  refine (table_lookup _ _ _ _ _ _ ha (le_trans hk (le_succ_self h))).eqTrans ?_
+  exact (terminal_direction_at _ _ _ _ _).eqTrans (select_zero _ _ _ (eqb_of_ne ne))
+
+theorem new_direction_outside (Y G m h a k : PTm n) (ha : Γ ⊢[PRAAx] lt a m)
+    (hk : Γ ⊢[PRAAx] le h k) : Γ ⊢[PRAAx] cell (newDirections Y G m h) a k ≐ qzero := by
+  let D := newDirections Y G m h
+  have len : Γ ⊢[PRAAx] fstT (entry D a) ≐ succ h := table_row_length _ _ _ _ _ ha
+  have top : Γ ⊢[PRAAx] monus (fstT (entry D a)) (succ k) ≐ monus (fstT (entry D a)) (succ h) :=
+    (le_congr len.eqSymm (.eqRefl _) (Common.succ_le_succ hk)).eqTrans
+      (le_congr len.eqSymm (.eqRefl _) (le_refl (succ h))).eqSymm
+  have last : Γ ⊢[PRAAx] cell D a k ≐ cell D a h :=
+    congrFst (congrAp2 _ top (.eqRefl _))
+  refine last.eqTrans ((table_lookup _ _ _ _ _ _ ha (le_refl _)).eqTrans ?_)
+  exact (terminal_direction_at _ _ _ _ _).eqTrans (select_one _ _ _ (eqb_of_eq (.eqRefl _)))
 
 #print axioms direction_term_at
+#print axioms terminal_direction_at
 #print axioms new_direction_at
+#print axioms new_direction_outside
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorSubst
