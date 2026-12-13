@@ -3492,6 +3492,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftSubstEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstEvaluation.lean) | Prove multiplicativity of sparse evaluation in the lifted algebra. |
 | [`GRH/Completion/TerminalNullLiftSubstUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstUnit.lean) | Evaluate the single term of the constant unit. |
 | [`GRH/Completion/TerminalNullLiftSubstBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstBound.lean) | Bound the exponents occurring in the list of product terms. |
+| [`GRH/Completion/TerminalNullLiftSubstPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstPower.lean) | Evaluate powers of sparse polynomials. |
+| [`GRH/Completion/TerminalNullLiftSubstPowerBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstPowerBound.lean) | Propagate the exponent bound through a power. |
+| [`GRH/Completion/TerminalNullLiftSubstLinear`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstLinear.lean) | Encode the linear form of one variable at the Kronecker powers. |
 | [`GRH/Completion/TerminalNullReplaySourcePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourcePrecision.lean) | Cancel a known prime power from the reduced product. |
 | [`GRH/Completion/TerminalNullReplaySourceReadout`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceReadout.lean) | Recover the raw coordinate and preserve a nonzero remainder. |
 | [`GRH/Completion/TerminalNullSelectionFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSelectionFamily.lean) | Obtain the exact heights and selector bounds for the raw marking of the source family. |
