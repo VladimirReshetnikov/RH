@@ -44,6 +44,10 @@ Lean's metatheory with the three axioms above is admissible:
   extension of the context, where every formula is decided and the terms may depend on the extension
   ([`GRH/Completion/TerminalMaximalContext`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalMaximalContext.lean) `of_maximal`,
   used by [`GRH/Completion/TerminalScalarContext`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarContext.lean) and `rh_of_local_scalars`);
+* truth in every countable model of the axioms, for a sentence built from quantifier-free formulas by
+  `∧`, `→`, `∀` ([`Foundations/ModelCompleteness`](Lean/IPRADerivations/Foundations/ModelCompleteness.lean)
+  `pra_of_models`; `pra_of_nonstandard_and_standard` splits it into the numeral instances and the
+  nonstandard elements);
 * truth in the standard model for an equation at numerals or below a numeral bound, however that
   truth is proved ([`Core/Evaluation`](Lean/IPRADerivations/Core/Evaluation.lean) `eval_eq`,
   [`Foundations/BoundedDecision`](Lean/IPRADerivations/Foundations/BoundedDecision.lean) `bounded_decide`,
@@ -52,7 +56,7 @@ Lean's metatheory with the three axioms above is admissible:
 * a conservation theorem for a system stronger than classical PRA, once it is itself proved in Lean.
   A search of the library found none.
 
-Not admissible: the derivability of a universal sentence does not follow from its truth, nor from a
+Not admissible: the derivability of a universal sentence does not follow from its truth in the natural numbers alone, nor from a
 derivation of each numeral instance. For the RH sentence
 [`GRH/Completion/OrdinaryDerivability`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDerivability.lean) states these means
 (`rh_of_classical`, `rh_of_threshold`, `rh_of_eventual`) and the exact form of what remains
