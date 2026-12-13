@@ -8018,6 +8018,20 @@ RH judgment in iPRA from the two existence statements.
 calibrated prices, and [`rh_of_cofinal_rates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCofinalRates.lean)
 permits a different prime with a proof of its window.
 
+The balance `affordable` is the comparison `check` with the centred credit
+[`TerminalRateResidual.credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateResidual.lean). On the columns route the same
+comparison is reduced three times ([arch](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchSchedule.lean),
+[direction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDirectionBalance.lean), [chain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainBalance.lean)).
+The lemmas of the first step do not mention the columns:
+[`at_level`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchRows.lean) bounds the arch credit by the width times the centred
+credit at the level prime of a normalized discriminant, and
+[`apply_credit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateArchCredit.lean) holds for any rank, bill and allowance; the
+`apply_credit` of the chain step is stated the same way. The field prime is the level prime of
+`fieldDiscriminant`. So the same reductions should apply to `affordable`, and no module of the
+sample route uses them. This is from reading the statements. It was not compiled, the direction
+step was not read in full, and the mesh and horizon floors of `at_level` were not compared with
+the sample's schedule.
+
 Domination gives the [full supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySupply.lean) at either
 observation. The [near scale](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNear.lean), [two ranks and field exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRanks.lean) also dominate every unary term in the
 query. [Bounded search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntermediate.lean) gives smaller such
