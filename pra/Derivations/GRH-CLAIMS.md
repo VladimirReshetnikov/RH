@@ -7511,7 +7511,17 @@ The four tasks below describe what is needed for a determinant proof.
    gives `K / 2^t < 1/B`. The
    [size criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSize.lean)
    combines this test with either the local vector relations or
-   the sparse probes. The lower bound for the intended matrix
+   the sparse probes.
+
+   One way to obtain the lower bound is to choose an entry
+   bound `H ≥ 1` and use the [computed mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairedInverse.lean)
+   for `H`. At one index, write `A` for the paired matrix of
+   size `m`. Construct a matrix `X` with entry norms at most
+   `H` and show that each entry of `A X − I` has norm at most
+   `1/(1 + 2s)`, where `s` is the determinant sensitivity at
+   size `m` and radius two. The [inverse estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleInverse.lean)
+   yields `B = 2 detCap(m,H)`. Constructing this witness or
+   proving a lower bound some other way for the intended matrix
    is open. The [common grid bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSharedGridRank.lean)
    on all three factors remain an alternative without the field test.
    The [index table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexTable.lean)
