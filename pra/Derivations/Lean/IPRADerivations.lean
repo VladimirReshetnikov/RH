@@ -2444,6 +2444,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotHistory
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotExtension
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisPivots
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAppend
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateTuple
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
