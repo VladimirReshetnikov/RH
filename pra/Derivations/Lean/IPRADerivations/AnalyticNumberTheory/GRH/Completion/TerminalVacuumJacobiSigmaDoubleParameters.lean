@@ -1,0 +1,79 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaDoubleApart
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaKernelAllSlices
+
+/-! Substitution for the reciprocal clocks of the peak charts and kernel columns. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 200000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaDoubleParameters
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open GaussianNameArithmetic (subst_multiplyData subst_addData)
+open GaussianNameReciprocal (subst_nameData)
+open GaussianBoundedInverseApartness (subst_height)
+open GaussianNameBounds (subst_U)
+open TerminalVacuumJacobiSigmaChartModulus (subst_sigma subst_derivativeData subst_undo)
+open TerminalVacuumJacobiSigmaKernelAllSlices (subst_kernel subst_square)
+open TerminalVacuumJacobiSigmaCoordinates (subst_halfAddress subst_gaugeIndex subst_sigmaIndex)
+open TerminalVacuumJacobiHermitianSection (subst_factorData)
+open TerminalVacuumJacobiSummand (subst_phaseOrder)
+open TerminalVacuumJacobiSigmaHalfTwisted (halfPoint)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+ipra_subst halfPoint [ZT.subst_neg,ZT.subst_ofNat]
+ipra_subst TerminalVacuumJacobiSigmaHalfScalar.restore
+ipra_subst TerminalVacuumJacobiSigmaHalfUnit.reciprocal [ZT.subst_ofNat]
+ipra_subst TerminalVacuumJacobiSigmaKernelScalar.scale
+ipra_subst TerminalVacuumJacobiSigmaKernelColumns.originColumn [ZT.subst_ofNat]
+ipra_subst TerminalVacuumJacobiSigmaKernelDeterminant.term
+ipra_subst TerminalVacuumJacobiSigmaDoubleFactor.cofactor [ZT.subst_add]
+
+ipra_subst TerminalVacuumJacobiSigmaPeakJacobi.accuracy
+  [TerminalVacuumJacobiWindowBound.cap,TerminalVacuumJacobiWindowBound.subst_rowCap,
+    GaussianRootSchedule.subst_binaryLength,pw]
+ipra_subst TerminalVacuumJacobiSigmaPeakUndo.ungauge
+  [TerminalVacuumJacobiNamedPhaseAdd.subst_data,ZT.subst_neg,TerminalVacuumJacobiChartOverlap.jData,
+    TerminalVacuumJacobiPointName.subst_data]
+
+namespace Peak
+
+ipra_subst TerminalVacuumJacobiSigmaPeakUndo.undo
+ipra_subst TerminalVacuumJacobiSigmaPeakEither.cost
+ipra_subst TerminalVacuumJacobiSigmaPeakEither.here [ZT.subst_add]
+ipra_subst TerminalVacuumJacobiSigmaPeakEither.there [ZT.subst_add]
+
+end Peak
+
+ipra_subst TerminalVacuumJacobiSigmaTwistedPeriod.phase [TerminalVacuumJacobiNamedPhaseAdd.subst_data]
+ipra_subst TerminalVacuumJacobiSigmaPeriodFactor.multiplier [TerminalVacuumJacobiLatticeLaw.subst_displace,
+  TerminalVacuumJacobiHermitianSection.inverseData,TerminalVacuumJacobiHermitianSection.factorHeight]
+ipra_subst TerminalVacuumJacobiSigmaHalfMultiplier.mu [ZT.subst_neg,ZT.subst_ofNat]
+
+namespace Product
+
+ipra_subst GaussianNamedProductApartness.height
+
+end Product
+
+ipra_subst TerminalVacuumJacobiSigmaPeakDivision.inverse [GaussianNameRingLaws.subst_negativeData]
+ipra_subst TerminalVacuumJacobiSigmaPeakDivision.cost
+ipra_subst TerminalVacuumJacobiSigmaPeakSection.squareCost [Product.subst_height]
+ipra_subst TerminalVacuumJacobiSigmaPeakSection.rowCost [ZT.subst_add,ZT.subst_sub,ZT.subst_ofNat,Peak.subst_there]
+ipra_subst TerminalVacuumJacobiSigmaPeakColumns.scaleCost [ZT.subst_ofNat]
+ipra_subst TerminalVacuumJacobiSigmaPeakColumns.originCost [Peak.subst_there,Product.subst_height]
+ipra_subst TerminalVacuumJacobiSigmaZeroReciprocal.recovery
+ipra_subst TerminalVacuumJacobiSigmaDoubleApart.recoveredCost [ZT.subst_add,Product.subst_height]
+
+namespace Step
+
+ipra_subst TerminalVacuumJacobiSigmaDoubleApart.cost [Peak.subst_here,Product.subst_height]
+
+end Step
+#print axioms Step.subst_cost
+
+
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaDoubleParameters
