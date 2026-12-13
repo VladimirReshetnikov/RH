@@ -40,6 +40,10 @@ Lean's metatheory with the three axioms above is admissible:
   conclusion is built from quantifier-free formulas by `∧`, `→`, `∀`
   ([`Foundations/NegativeTranslation`](Lean/IPRADerivations/Foundations/NegativeTranslation.lean):
   `proof_translation`, `qf_conservative`, `retained_transfer`);
+* for a quantifier-free conclusion, an argument carried out separately in each maximal consistent
+  extension of the context, where every formula is decided and the terms may depend on the extension
+  ([`GRH/Completion/TerminalMaximalContext`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalMaximalContext.lean) `of_maximal`,
+  used by [`GRH/Completion/TerminalScalarContext`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarContext.lean) and `rh_of_local_scalars`);
 * truth in the standard model for an equation at numerals or below a numeral bound, however that
   truth is proved ([`Core/Evaluation`](Lean/IPRADerivations/Core/Evaluation.lean) `eval_eq`,
   [`Foundations/BoundedDecision`](Lean/IPRADerivations/Foundations/BoundedDecision.lean) `bounded_decide`,

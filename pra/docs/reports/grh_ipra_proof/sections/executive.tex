@@ -22,7 +22,7 @@ No closed, hypothesis-free declaration of type \code{Prf PRAAx [] RiemannIPRA.GR
 
 Four kinds of Lean results recur and are kept distinct throughout:
 \begin{itemize}
-\item An \emph{object derivation} has type \code{Prf PRAAx Gamma A}.
+\item An \emph{object derivation} has type \code{Prf PRAAx Gamma A}. This type is a proposition: a Lean theorem of this type states that a derivation exists and need not exhibit one. The target of the development is such a statement, and any argument of Lean's metatheory under the audited axioms may be used for it; Section~\ref{sec:addendum-existence} lists the means this allows and what it does not allow.
 \item A \emph{conditional constructor} accepts specified proof arguments and returns an object derivation; its remaining inputs remain visible in its signature.
 \item A \emph{fixed-input constructor} turns data about closed numerals into an empty-context proof at those numerals without introducing universal object binders.
 \item A \emph{standard-model theorem} identifies a compiled program's value, a finite matrix, or an analytic function in ordinary Lean mathematics.

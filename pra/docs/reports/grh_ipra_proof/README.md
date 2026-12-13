@@ -20,9 +20,10 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `8816d1168` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `414075e5b` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
+- what has to be proved, namely that a derivation exists, and the means this allows, each with the library theorem that provides it: choices in the metatheory, classical logic through the negative translation, reasoning in each maximal consistent extension (`TerminalMaximalContext.of_maximal`), truth at numerals, and a threshold that is not computed (`OrdinaryDerivability.rh_of_eventual`, `derivable_iff`); and what it does not allow (truth of a universal sentence does not give its derivability);
 - the ordinary RH milestone and its checked endpoints, `rh_of_scalar11` and `rh_of_local` (along with the post-pin non-uniform maximal-consistent-context criterion `OrdinaryInvolutionBounded.rh_of_local_scalars`), whose witnesses remain open;
 - the fields used by the lattice route, `K = Q(sqrt(-d))` and `E = K(zeta)`, with the reference citations, and the integer trace form of one summand as a Kronecker product (paper-level), with the checked instance for `d = 9239`, the modules that now build on it, the prime powers and totient of the ordinary conductor, and the discriminant condition of the row tests, with the argument and the modules that now prove it for the conductor lattice, and the modules that compute the local data at a split prime;
 - the producers of the scalar witness: the signed height producer `TerminalSignedProducer.scalar_short`, whose inputs have producers, and the product-formula interface, reduced to the greedy data and four hypotheses on the long completion; with a correction of earlier versions;
