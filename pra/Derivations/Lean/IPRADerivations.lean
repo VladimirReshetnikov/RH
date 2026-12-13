@@ -2727,6 +2727,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaGeometric
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaCredit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryZeta
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassNeighbors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquareSeries
