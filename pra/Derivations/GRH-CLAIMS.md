@@ -9339,12 +9339,69 @@ integral at `p`. The [digit surplus](Lean/IPRADerivations/AnalyticNumberTheory/G
 accounts for the loss to the factorial. Applying this calculation
 to a congruence requires enough precision **before** division.
 
+[`replayed_expansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrecisionReplay.lean) handles the precision loss. Compute the
+raw coordinates modulo `p^(H+2)`. In the weighted sum of normalized
+exponential terms, changing any higher digits gives the same residue
+modulo `p^(H+1)`. This statement uses one fixed replay. It does not
+identify two independently computed replays.
+
+#### Detecting a coefficient in the Schur product
+
+Take a coded list of site families. Pack the tuples of rows as words
+in a common radix larger than the family sizes. Give invalid words
+weight zero. At the last word with nonzero weight modulo `p^(H+1)`,
+choose the combined pivot of its digits. Every earlier word has
+[a strictly smaller digit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleDigitOrder.lean)
+somewhere. Its local factor vanishes at that pivot and the selected
+word contributes one before weighting.
+[`supported_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleSupported.lean) reads off the last surviving weight from
+the full sum. The word used for detection may differ from the word
+whose coefficient we want to bound.
+
+The common factor in the Schur expansion is a product of leading
+determinants. At a site of rank `h` below the target rank, the power
+is the number of columns of height `h`. At equal ranks it is zero.
+[`square_nonzero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleCapacity.lean) proves the required nonvanishing even
+with binary radix. [`FamilyNetwork.schur_detect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleSchur.lean) finds a surviving
+coordinate after multiplication by the common factor.
+
+[`clearRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleClear.lean) puts a rational input row over the product `W`
+of its denominators. [`clear_weight_match`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleClearWeight.lean) computes the cross
+products of the signed weights with the original entries, including
+the common scale `p^u W`. For a chosen nonzero entry, take `H` to be
+the order of its numerator after clearing and scaling by `p^u`.
+[`rational_order`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleRational.lean) uses one congruence of the surviving
+coordinate with `W` times a prime-integral rational jet. Powers of
+`p` in `W` contribute to the inequality and cancel when transferring
+the bound to the original rational valuation.
+
+#### The direction polynomial and its cost
+
+For `Q` sites and target rank `N`, [`columnSlot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnLabel.lean) sends the
+indices `(site, height, direction, row)` to distinct addresses below
+`Q N³`. Equal heights at the same site reuse the variables. Each
+input column records a list of target rows and a height below `N`.
+[`slot_boxes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnFilling.lean) proves that replacing the columns by their
+matrices of direction variables preserves the box count `d`.
+[`slot_homogeneous`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnJet.lean) applies the filling polynomial computation
+to the real numerator coordinates. The factorial cost is `Q N³ L`,
+with [`slotDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnCost.lean) computing the least `L` such that `d < p^L`.
+
+[`FamilyNetwork.schur_column_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnEstimate.lean) combines these results for
+a valid network and a chosen nonzero input entry. Its local hypothesis
+asks for the series terms of the substituted jet and a cross product
+congruence at a surviving coordinate. The expansion lists may be
+chosen separately for each internal series index in a generated
+model. The proof uses this freedom because the target is existence
+of an iPRA derivation.
+
 The ordinary RH application still needs the actual partner
-permutations and the derivative row with its denominator clearing.
-We must isolate the chosen tuple in the weighted sum over sites,
-identify the substituted normal form with the required jets and
-bound their degree and cost. These are local comparisons with
-`New/Derivatives/Divisibility/Count.lean`.
+permutations, the Schur derivative row and the identification of
+its determinant expansion with this jet. In particular, the
+substituted normal form has to supply the expansion lists and
+the congruence in the same replay. These local requirements from
+`New/Derivatives/Divisibility/Count.lean` precede the two cofinal
+bounds for the ordinary queries.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
