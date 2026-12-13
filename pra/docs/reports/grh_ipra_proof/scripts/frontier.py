@@ -5,6 +5,7 @@ Usage: frontier.py /path/to/RH Module.theorem [MAX_PRODUCERS]
        frontier.py /path/to/RH Module.theorem --tree [DEPTH]
        frontier.py /path/to/RH --mentions NAME [NAME ...]
        frontier.py /path/to/RH --fields Module.Structure [MAX_PRODUCERS]
+       frontier.py /path/to/RH --open Module.definition
 
 `Module` is the file name without extension, in GRH/Completion or among the OrdinaryInvolution
 endpoint modules; `theorem` is the name as written after the keyword `theorem` in that file. For each
@@ -33,6 +34,12 @@ With `--fields` the script reads the fields of a structure whose conditions are 
 statement it lists the scanned theorems that conclude it as a derivation and those that conclude it as
 a membership. A derivation gives the membership when its hypotheses are members. Fields without `∈`
 are listed as data or as conditions on the set.
+
+With `--open` the script reads a definition of a proposition, such as an existence criterion, and
+lists what it asks for: its membership statements, its other conjuncts that mention the set, and for
+each bound variable whose type is a structure of the scanned files, the conditions of that structure,
+followed through nested structures. Data fields and relations are only counted. This gives the list
+of open conditions of a criterion in one run.
 
 A producer listed here concludes the predicate for some arguments, under its own hypotheses. Whether
 it applies to the arguments of the theorem asked about is not checked, so the tree is an optimistic
@@ -89,8 +96,11 @@ def members(text: str):
     for m in MEMBER.finditer(text):
         start = max(text.rfind(mark, 0, m.start()) + len(mark) for mark in ("∧", ",", "→", "⋏"))
         start = max(start, 0) if start >= 1 else 0
-        piece = text[start:m.start()].strip().lstrip("(").strip()
-        head = re.match(base.NAME, piece)
+        raw = text[start:m.start()].strip()
+        piece = raw.lstrip("(").strip()
+        method = re.match(r"\([^()]*\)\.(" + base.NAME + ")", raw)
+        head = method if method is None else re.match(base.NAME, method.group(1))
+        head = head or re.match(base.NAME, piece)
         if head:
             heads.append((head.group(0), " ".join(piece.split())[:100]))
     return heads
@@ -145,7 +155,8 @@ def main() -> int:
         for _, stem, counts in rows:
             print(f"  {stem:48s} {' '.join(str(c) for c in counts)}")
         return 0
-    fields = sys.argv[2] == "--fields"
+    opening = sys.argv[2] == "--open"
+    fields = sys.argv[2] == "--fields" or opening
     if fields and len(sys.argv) < 4:
         print(__doc__)
         return 2
@@ -221,32 +232,100 @@ def main() -> int:
             for head in concl:
                 producers[resolve(head, space, opens)].append((len(hyps), path.stem, name))
     if fields:
-        path = next((q for q in scanned if q.stem == module), None)
-        space, listed = fields_of(path, wanted) if path else (None, [])
-        if not listed:
-            print(f"structure {wanted} not found in {module}")
-            return 1
-        opens = scanned[path][1]
-        print(f"{module}.{wanted}: {len(listed)} fields")
-        for field, typ in listed:
+        texts = {}
+
+        def source(q: Path) -> str:
+            if q not in texts:
+                texts[q] = q.read_text(encoding="utf-8", errors="ignore")
+            return texts[q]
+
+        homes = {}
+
+        def home(name: str, first: Path):
+            """The scanned file that declares the structure `name`: `first` if it does, otherwise the
+            only file that does. Several structures share short names such as Data, so a name declared
+            in more than one other file is left unexpanded."""
+            if name not in homes:
+                pattern = re.compile(r"^structure\s+" + re.escape(name) + r"(?![\w.'])", re.M)
+                homes[name] = [q for q in scanned if pattern.search(source(q))]
+            found = homes[name]
+            if first in found:
+                return first
+            return found[0] if len(found) == 1 else None
+
+        def condition(shown_as: str, typ: str, space: str, opens, pad: str, verbose: bool):
+            """Print one condition; return 'data', 'relation' or 'other'."""
             found = members(typ)
             if not found:
                 kind = "condition" if re.search(r"\bΩ\b|\bProp\b", typ) else "data"
-                print(f"  {kind:14s} {field} : {typ[:90]}")
-                continue
+                if verbose or kind == "condition":
+                    print(f"{pad}{kind:14s} {shown_as}{typ[:90]}")
+                return "other" if kind == "condition" else "data"
             head, shown = found[-1]
             if relation(head, shown) or "≐" in shown.split():
-                print(f"  relation       {field} : {shown}")
-                continue
+                if verbose:
+                    print(f"{pad}relation       {shown_as}{shown}")
+                return "relation"
             short = head.split(".")[-1] if head[:1].islower() and "." in head else head
             key = resolve(short, space, opens)
             made = sorted(producers.get(key, []))
             held = sorted(belongs.get(key, []))
-            print(f"  {len(made):3d} derivations, {len(held):2d} memberships  {field} : {label(key)}")
+            print(f"{pad}{len(made):3d} derivations, {len(held):2d} memberships  {shown_as}{label(key)}")
             for count, stem, name in made[:most]:
-                print(f"                 {stem}.{name} ({count} hypotheses)")
+                print(f"{pad}               {stem}.{name} ({count} hypotheses)")
             for count, stem, name in held[:most]:
-                print(f"                 {stem}.{name} (membership)")
+                print(f"{pad}               {stem}.{name} (membership)")
+            return "other"
+
+        def structure(q: Path, name: str, pad: str, verbose: bool, seen: tuple) -> bool:
+            space, listed = fields_of(q, name)
+            if not listed:
+                return False
+            opens = scanned[q][1]
+            print(f"{pad}{q.stem}.{name}: {len(listed)} fields")
+            counts = collections.Counter()
+            for field, typ in listed:
+                inner = re.match(r"([A-Z][\w']*)\b", typ)
+                nested = home(inner.group(1), q) if inner and inner.group(1) not in seen else None
+                if nested is not None and not members(typ):
+                    print(f"{pad}  structure      {field} : {typ[:80]}")
+                    structure(nested, inner.group(1), pad + "    ", verbose, seen + (name,))
+                    counts["other"] += 1
+                    continue
+                counts[condition(f"{field} : ", typ, space, opens, pad + "  ", verbose)] += 1
+            if not verbose:
+                print(f"{pad}  ({counts['data']} data fields and {counts['relation']} relations not listed)")
+            return True
+
+        path = next((q for q in scanned if q.stem == module), None)
+        if opening:
+            text = re.sub(r"/-.*?-/", " ", source(path), flags=re.S) if path else ""
+            text = re.sub(r"--[^\n]*", " ", text)
+            m = re.search(r"^def\s+" + re.escape(wanted) + r"(?![\w.'])(.*?)(?=^\S)", text, flags=re.M | re.S)
+            if not m:
+                print(f"definition {wanted} not found in {module}")
+                return 1
+            body = " ".join(m.group(1).split())
+            body = body.split(":=", 1)[1] if ":=" in body else body
+            spaces = re.findall(r"^namespace\s+(\S+)", text[:m.start()], flags=re.M)
+            space = spaces[-1] if spaces else ""
+            opens = scanned[path][1]
+            print(f"{module}.{wanted}")
+            bound = re.findall(r"∃\s+(\w+)\s*:\s*([A-Z][\w']*)([^,]*),", body)
+            flat = re.sub(r"∃[^,]*,", " ∧ ", body)
+            for part in [x.strip() for x in flat.split("∧") if x.strip()]:
+                condition("", part, space, opens, "  ", True)
+            for variable, name, rest in bound:
+                q = home(name, path)
+                if q is None:
+                    print(f"  data           {variable} : {name}{rest[:60]}")
+                    continue
+                print(f"  structure      {variable} : {name}{rest[:70]}")
+                structure(q, name, "    ", False, ())
+            return 0
+        if path is None or not structure(path, wanted, "", True, ()):
+            print(f"structure {wanted} not found in {module}")
+            return 1
         return 0
     if target is None:
         print(f"theorem {wanted} not found in {module}")
