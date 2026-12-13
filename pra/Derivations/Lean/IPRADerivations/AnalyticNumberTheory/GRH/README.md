@@ -4,20 +4,21 @@ Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/R
 
 This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**2,911 Lean modules**, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
-The target is an unconditional, closed object-theory derivation:
+The target is a Lean proof of the proposition:
 
 ```lean
 Prf PRAAx [] RiemannIPRA.GRH
 ```
 
-for the literal arithmetic sentence `RiemannIPRA.GRH` defined in [`../Riemann/Hypotheses.lean`](../Riemann/Hypotheses.lean) (expressing a quantitative dyadic prime-product bound for all moduli and cutoffs). The standalone classical/Mathlib proof in [`grh/Lean/grh/`](../../../../../../grh/Lean/grh/README.md) serves as a **read-only mathematical reference** and is not imported here.
+for the literal arithmetic sentence `RiemannIPRA.GRH` defined in [`../Riemann/Hypotheses.lean`](../Riemann/Hypotheses.lean) (expressing a quantitative dyadic prime-product bound for all moduli and cutoffs). Because `Prf` is a Lean `Prop`, we only need to prove in Lean (under `[propext, Classical.choice, Quot.sound]`) that an iPRA derivation *exists* — we do not necessarily need to construct an explicit or computable proof term (distinct from standard-model truth `NaturalSentenceHolds` in `ℕ`, which does not by itself rule out nonstandard models/extensions). The standalone classical/Mathlib proof in [`grh/Lean/grh/`](../../../../../../grh/Lean/grh/README.md) serves as a **read-only mathematical reference** and is not imported here.
 
 ## Ordinary RH in iPRA
 
-The active milestone is `Prf PRAAx [] RiemannIPRA.RH`. The theorem
+The active milestone is `Prf PRAAx [] RiemannIPRA.RH` (existence of an iPRA derivation of ordinary RH). Alongside the uniform scalar reduction
 [`OrdinaryInvolutionBounded.rh_of_scalar11`](Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean)
-reduces it to two guarded iPRA proofs of the eleven-unit scalar estimate with positive
-logarithm parameters. **The scalar estimates remain open.** The
+(which reduces it to two guarded iPRA derivations of the eleven-unit scalar estimate with positive logarithm parameters), the non-uniform criterion
+[`OrdinaryInvolutionBounded.rh_of_local_scalars`](Primes/Progressions/OrdinaryInvolutionLocalScalar.lean)
+(via [`TerminalMaximalContext`](Completion/TerminalMaximalContext.lean) and [`TerminalContextPackets`](Completion/TerminalContextPackets.lean)) proves existence of the derivation by allowing each maximal consistent extension of each cofinal guard to choose its own witness classically. **Both routes' scalar/local estimates remain open.** The
 [RH milestone in the ledger](../../../../GRH-CLAIMS.md#the-rh-milestone) traces the
 checked reductions and links to the determinant argument.
 

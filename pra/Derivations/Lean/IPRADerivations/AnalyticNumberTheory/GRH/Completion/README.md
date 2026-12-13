@@ -7,6 +7,7 @@ This directory contains **296 Lean modules** written against the 37 work package
 ## Conventions
 
 - Every module here is a self-contained addition (it imports from the other 12 `GRH/` families and is not imported by them).
+- `Prf PRAAx` is a Lean `Prop`, so proving a `Prf PRAAx` theorem only requires proving the *existence* of an iPRA derivation in Lean's classical metatheory (`[propext, Classical.choice, Quot.sound]`); explicit proof terms are not required (as in the maximal-consistent-extension `Terminal*Context*` modules).
 - Every open mathematical input is passed as an explicit, named Lean definition (such as `SourceNodeFloor`, `RetainedRootGuard`, `spreadShare`, `columnIdentification`, or `quadratureOverlap`), never hidden as an added axiom or structure field. A theorem's signature shows its exact conditional scope.
 - Module doc comments state what the module proves and explicitly note what it does not prove.
 
@@ -22,6 +23,7 @@ This directory contains **296 Lean modules** written against the 37 work package
 | `SelectedLevel*`, `CyclotomicRows*` | Discharges prime-supply hypotheses for the final principal level (`SelectedLevelFinalPrime`) and computes the discriminant rows from any monic integer divisor $F \mid X^{q_1}-1$ (`CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor`). |
 | `SourceCoefficientReduction*` | Proves in one closed derivation that the original marking search succeeds on every valid source input (`SourceCoefficientReductionUniqueSource.source_search_result_closed`). |
 | `TerminalScalarReduction`, `TerminalJoin*`, `ShortSideCap*` | Reduces `terminalComparisons` to one scalar inequality $T \le W + 10 U$ (`TerminalScalarReduction.near_bound_of_scalar`) and exposes the lattice/covolume/completion route leaves as named hypotheses. |
+| `TerminalConsistentContext`, `TerminalMaximalContext`, `TerminalContext*`, `TerminalScalarContext` | Classical maximal-consistent-extension machinery via Zorn's lemma, enabling non-uniform choice of witnesses per maximal consistent context for quantifier-free bounds (`TerminalScalarContext.of_local_scalar`, `TerminalContextPackets.local_of_packets`). |
 | `EffectiveIndex*` | Derives a power-of-two bound for the effective index product and pays the index charge from the translate count. |
 | `SpreadSelection*`, `SpreadDecayLog*`, `SpreadWeightLog*` | Formalizes greedy translate selection on a rank sequence: rank fraction, translate count, and the logarithm inequality at the actual weight base (`SpreadWeightLogNear.near_selection_of_first_step`). |
 | `FinitePolePilot*`, `ActualLaplace*`, `ActualSchedule*`, `WideCap*` | Finite continuation step for positive quadratures, backward-demand iteration, box contradiction, concrete schedule on the prime-remainder Laplace quadrature, and chart-overlap derivation from a radius-32 germ cap (`WideCapAssembly.wide_pole_contradiction`). |

@@ -6,7 +6,7 @@ Back to [`pra/docs/reports/README.md`](../README.md).
 
 ## What this report covers
 
-This unified document describes both the existing Lean formalization under [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) and the remaining work needed to construct a closed, unconditional derivation `Prf PRAAx [] RiemannIPRA.GRH`. Each mathematical subsystem is covered once — presenting what is proved, by which methods, and what remains open — so new Lean commits update a single place.
+This unified document describes both the existing Lean formalization under [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) and the remaining work needed to prove the existence of a closed, unconditional derivation `Prf PRAAx [] RiemannIPRA.GRH` (since `Prf` is a Lean `Prop`, proving existence in Lean's classical metatheory suffices without necessarily constructing an explicit proof term, though it remains distinct from truth in `ℕ` alone). Each mathematical subsystem is covered once — presenting what is proved, by which methods, and what remains open — so new Lean commits update a single place.
 
 - **Pinned revision:** `22f696fb31ca` (8 December 2026; 2,928 Lean files in the GRH subtree, including 313 in `GRH/Completion`).
 - **Key checked frontiers:**
@@ -23,7 +23,7 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `8816d1168` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
-- the ordinary RH milestone and its two checked endpoints, `rh_of_scalar11` and `rh_of_local`, both of whose witnesses are open;
+- the ordinary RH milestone and its checked endpoints, `rh_of_scalar11` and `rh_of_local` (along with the post-pin non-uniform maximal-consistent-context criterion `OrdinaryInvolutionBounded.rh_of_local_scalars`), whose witnesses remain open;
 - the fields used by the lattice route, `K = Q(sqrt(-d))` and `E = K(zeta)`, with the reference citations, and the integer trace form of one summand as a Kronecker product (paper-level), with the checked instance for `d = 9239`, the modules that now build on it, the prime powers and totient of the ordinary conductor, and the discriminant condition of the row tests, with the argument and the modules that now prove it for the conductor lattice, and the modules that compute the local data at a split prime;
 - the producers of the scalar witness: the signed height producer `TerminalSignedProducer.scalar_short`, whose inputs have producers, and the product-formula interface, reduced to the greedy data and four hypotheses on the long completion; with a correction of earlier versions;
 - a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version (`scripts/frontier.py` lists, for one theorem, the statements that conclude each hypothesis);

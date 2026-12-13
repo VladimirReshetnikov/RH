@@ -26,6 +26,10 @@ replaced by modules checked against the library itself.
 **Checked** means an ordinary `Prf PRAAx` derivation (or a Lean theorem about such
 derivations) with the axiom report `propext`, `Classical.choice`, `Quot.sound`.
 **Open** means that no derivation exists yet. The obligation identifiers are those of the report.
+Because `Prf` is a Lean `Prop`, proving `Prf PRAAx [] φ` establishes the *existence* of an iPRA
+derivation — we do not need to construct an explicit or computable proof term, so classical and
+non-constructive metaproofs in Lean under the standard axioms (distinct from standard-model truth
+in `ℕ` alone) are valid.
 
 ## The current reduction
 

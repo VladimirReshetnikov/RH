@@ -12,7 +12,7 @@ The derivations live in the embedded calculus `Prf PRAAx` of [`ConciseIPRA`](../
 ([] : List (Fm PTm 0)) ⊢[PRAAx] φ
 ```
 
-for an explicit iPRA sentence `φ`, checked by Lean's kernel. The library also contains conditional constructors, externally parameterized proof families (schemas), and semantic or obstruction metatheorems; inspect each declaration's type and its ledger entry to distinguish these roles. The transfer theorem `ConciseIPRA.pra_iff_native` applies to ordinary object derivations.
+for an explicit iPRA sentence `φ`, checked by Lean's kernel. Crucially, `Prf` is an inductive `Prop`, so proving `([] : List (Fm PTm 0)) ⊢[PRAAx] φ` establishes the *existence* of an iPRA derivation — it does not require constructing an explicit or computable derivation term. Classical and non-constructive metatheoretic proofs in Lean (for instance via Zorn's lemma and maximal consistent extensions, negative translation `Foundations/NegativeTranslation.lean`, or completeness/conservation metatheorems over all models of `PRAAx`, though not truth in `ℕ` alone) are valid as long as they pass [`Checks/Axioms.lean`](Lean/IPRADerivations/Checks/Axioms.lean). The library also contains conditional constructors, externally parameterized proof families (schemas), and semantic or obstruction metatheorems; inspect each declaration's type and its ledger entry to distinguish these roles. The transfer theorem `ConciseIPRA.pra_iff_native` applies to ordinary object derivations.
 
 The audit file [`Checks/Axioms.lean`](Lean/IPRADerivations/Checks/Axioms.lean) checks every declaration of every module in the library (nothing is registered by hand): the build fails unless each depends only on Lean's standard `propext`, `Quot.sound`, and `Classical.choice` in the metatheory.
 
