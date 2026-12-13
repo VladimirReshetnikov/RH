@@ -8937,10 +8937,42 @@ with weights `p^(J−e)`. Neighbor charges are accounted for separately.
 The determinant product uses the same height multiplicities.
 [`cancel_network`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftProduct.lean) cancels it from a zero
 product modulo the **full** `p^(H+1)` using a computed inverse.
-Applying this result to the ordinary RH determinant still requires
-the concrete partner permutations and the passage from these pairings
-to the weighted substitution and coefficient estimates in
-`New/Derivatives/Divisibility/Count.lean`.
+
+#### One coordinate at one precision
+
+For proof existence the comparison can be local to a generated model.
+In [`network_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetNetwork.lean) write `F` for the
+residue degree, `D = (p−1)C` for the root scale, `W = p^J` for the
+price denominator, `t` for the total frame cost and `f` for the
+directed fees. For degree `d`, neighbor charge `w` and nonzero rational
+target `q`, use the [single quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetPrice.lean)
+
+```
+u = floor((W d + I t) / (W D)) + w,
+X = p^u |numerator(q)|,     H = ord_p(X).
+```
+
+Suppose some input coordinate equals `X` modulo `p^(H+1)`.
+[Cancellation and generation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetDetection.lean) give a term
+naming a nonzero coordinate after multiplication by the determinant
+product. This holds even for nonstandard `F` and `H`. At this coordinate
+alone, supply a [signed expansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetExpansion.lean) modulo
+that same power as a filling jet times the denominator of `q`.
+Its degree must be at least `d` and its factorial loss at most `c`.
+Then [the jet bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetBound.lean) and `t ≤ f` give
+
+```
+W (C − 1) d ≤ W D (ord_p(q) + w + c) + I f.
+```
+
+The [denominator calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetDenominator.lean) allows
+`p` to divide the denominator. The filling, sign and coefficient table
+can be chosen after the surviving coordinate is known.
+
+For the ordinary RH determinant the concrete partner permutations,
+input coefficient and expansion still need to be identified. This is
+where the weighted substitution and coefficient arguments of
+`New/Derivatives/Divisibility/Count.lean` enter.
 
 **The determinant estimate is open.** In particular, replication
 does not establish the original valuation inequalities or the upper
