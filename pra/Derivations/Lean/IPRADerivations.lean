@@ -5517,6 +5517,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourContra
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourRH
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourChartPositions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourChartHalf
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourChartRH
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterSign
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterCone
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterSum
