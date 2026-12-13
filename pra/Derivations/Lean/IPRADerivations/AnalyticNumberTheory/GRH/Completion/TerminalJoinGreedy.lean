@@ -20,10 +20,12 @@ elsewhere in the library, and this module uses those derivations.
 
 The hypotheses of `scalar11_of_greedy_ceiling` are the two source guards, the cutoff floor, `1 ≤ M`,
 the greedy data, `1 ≤ deg, S, Dc`, and `scalarFullRank`, `primeCertificates`, `archimedeanRootCap`
-and `finitePlaceBudget`. The last four are not proved, and no statement of the library concludes
-them. `TerminalSignedProducer.scalar_short` reaches the same witness from the same greedy data
-through a different height interface (a nonzero rational with valuation and absolute-value bounds),
-whose inputs have producers; this module does not replace it.
+and `finitePlaceBudget`. The last four are not proved here.
+`TerminalLatticeSampleJoin.scalar11_of_frame` applies this statement to a sampled Gram frame and
+derives `scalarFullRank` and `archimedeanRootCap` there; `primeCertificates` and `finitePlaceBudget`
+remain inputs of that statement. `TerminalSignedProducer.scalar_short` reaches the same witness from
+the same greedy data through a different height interface (a nonzero rational with valuation and
+absolute-value bounds); this module does not replace it.
 -/
 
 set_option autoImplicit false
