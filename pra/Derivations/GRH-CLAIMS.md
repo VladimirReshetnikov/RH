@@ -7281,16 +7281,23 @@ The four tasks below describe what is needed for a determinant proof.
    The [selected prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitSelected.lean)
    also gives a factorization of the cyclotomic metric modulo
    `p²` on these same primitive labels. The [quadratic extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWitness.lean)
-   gives the full tensor pairing there. At each enlarged rank,
-   supply the preceding ordinary chart at the scheduled prime,
-   the [marked local maps and payment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitRows.lean).
+   gives the full tensor pairing there. The [dimension argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitDimension.lean)
+   now generates the complement chart at each scheduled prime.
+   Construct the marked isometries, prove their column and
+   denominator bounds, and establish the weighted mass estimate.
+   For the [local lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWeakFinite.lean)
+   construct an adapted chart with the required Gram support
+   modulo `p³` and a right inverse modulo `p`.
    Identify the labels with all field embeddings, justify the
    integral basis and prove the weighted comparison.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
-2. **Realize all the readings in one number field.** Give separated
-   labels for one generator and prove accurate power and mixed
-   traces. Construct the rational filling matrix and bound the
-   original and conjugate rows at
+2. **Realize all the readings in one number field.** Construct the
+   integral monic source polynomial and prove the field and
+   nonzero constant term tests. These give the [Euler rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainProducer.lean)
+   in positive degree. The [labelled grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceCauchy.lean)
+   supplies Cauchy names for its roots. Identify them with the
+   required embeddings and prove the mixed readings. Construct
+   the rational filling matrix and bound its rows and conjugates at
    the [computed precision](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateObservations.lean).
    The general route also needs two multiplier estimates. On
    the paired route [unit packets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalTraceOneLift.lean)
@@ -7345,7 +7352,12 @@ The four tasks below describe what is needed for a determinant proof.
    now satisfies the [internal derivative condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiHolomorphicChart.lean)
    at all rational interior anchors of the selected band.
    Extend it to a holomorphic section on overlapping charts.
-   To identify the section by Fourier coefficients, use the
+   The [shifted candidate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaName.lean)
+   has the sigma phase and [vanishes at zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaOrigin.lean).
+   Prove a positive lower bound for the derivative there by
+   comparing the two leading terms against the [relative tails](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaRelativeTail.lean)
+   and the sampling errors. Normalize the derivative and identify
+   the section with the CM reference. For Fourier uniqueness, use the
    [native recurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedModeRecurrence.lean).
    For the reference section, prove the derivative estimates
    and boundary conditions for the weighted period samples on
@@ -7435,23 +7447,18 @@ The four tasks below describe what is needed for a determinant proof.
    The [determinant descent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotLimit.lean)
    avoids choosing local roots. Write `G` for the trace solver's
    integral Hankel matrix, `X` for the charged action and
-   `v = vₚ(num(det G))`. On a sufficiently accurate separated
-   generator grid the [one-vector criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeKrylovColumns.lean)
-   supplies full rank and the column program. Construct the
-   [local certificates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeKrylovCertificate.lean) for the corrected Gram
-   element at the exceptional primes, including nonsplit ones.
-   The [computed polynomial operator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePolynomialOperator.lean)
-   satisfies the numerator and commutator identities exactly.
-   For the [direct Hankel test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointDirect.lean),
-   construct the generator model, prove its annihilator, and
-   identify the initial traces. A [single spectral estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointInitial.lean)
-   on the original separated grid gives both that identification
-   and rank for a bounded integer matrix. For a companion, prove
-   the scalar root residual at each label. At each exceptional
-   prime prove local integrality of `tr(A^i Y^j)`, where `A` is
-   the generator and `Y` is its corrected product including the
-   local charge, for `0 ≤ i ≤ 2m−2` and `0 ≤ j ≤ v+1`.
-   This version uses no refinement of the generator grid.
+   `v = vₚ(num(det G))`. The [arithmetic program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicProgram.lean)
+   computes `G` from integer powers of the degree-`m` source
+   companion `A`. Given positive degree, integral coefficients
+   and Euler rank, the [short test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicShort.lean)
+   suffices. At every exceptional prime, including nonsplit
+   ones, prove local integrality of `tr(A^i X^j)` for
+   `0 ≤ i < m` and `1 ≤ j ≤ v+1`. The [charged action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicAction.lean)
+   uses multiplication by the corrected element scaled by the
+   local charge. Alternatively establish
+   [one monic relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicCharged.lean)
+   with locally integral coefficients on that charged action.
+   Both tests use the supplied coefficients directly.
    To use [one model at all primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksEndpoint.lean),
    verify the exact traces through degree `2m−2` and the monic
    relation once. At each exceptional prime construct a basis in
@@ -7459,11 +7466,7 @@ The four tasks below describe what is needed for a determinant proof.
    integral. [Repeating the generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksOrbit.lean)
    supplies the trace observation. For rational matrices it
    suffices to prove [replacement determinant comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksColumns.lean)
-   on the images of a single local basis. With a model of degree
-   `m` and a refined generator survey, one can instead prove
-   [one monic equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeBlocksSingle.lean)
-   of degree `m` with locally integral coefficients for the charged
-   product. This constructs the basis at each exceptional prime.
+   on the images of a single local basis.
    Alternatively [supply rectangular tables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeApproxWitness.lean)
    with integral `C,L,Z`, `C X ≡ Z C mod p^v` and
    `G ≡ L C mod p^(v+1)`.
@@ -7957,8 +7960,12 @@ determinant argument.
   The [extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitAppended.lean)
   also works with an existing ordinary chart at that same prime.
   The [stage schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitStage.lean)
-  selects the prime above the rank-dependent floor. The previous
-  chart, local maps and payment still have to be realized.
+  selects the prime above the rank-dependent floor. The
+  [complement chart](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitGenerated.lean)
+  and [local trace agreement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitMaps.lean)
+  feed the [dimension reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitDimension.lean).
+  Supply the marked maps, their column tests, integrality after
+  clearing by a denominator below the prime, and the mass bound.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
@@ -7967,8 +7974,18 @@ determinant argument.
   and an integer matrix that preserves `Tr(h)` and `Tr(ω h)` of
   nondegenerate forms is a
   [Hermitian isometry](Lean/IPRADerivations/Algebra/TraceFamily.lean).
-  At a split prime the [neighbor determinant](Lean/IPRADerivations/Algebra/SplitNeighbor.lean)
-  is unchanged under the row and column divisibility hypotheses.
+  At a split prime the [neighbor determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedSplitNeighborDeterminant.lean)
+  is unchanged under scaling. For an integral adapted Gram matrix,
+  the [weaker block test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWeakMatrix.lean)
+  permits unit entries between the leading and middle blocks.
+  The factors `p` and `1/p` cancel there. Require divisibility by
+  `p` on the middle and tail pairings and by `p²` on the middle
+  square. A [supported model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWeakSupport.lean)
+  at precision `p^(m+2)` pays for the inverse factors twice.
+  With the prime and entry bounds, an inverse modulo `p^m`
+  [supplies a lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassSplitWeakFinite.lean)
+  at every requested precision. Taking `m = 1` requires the
+  supported form modulo `p³` and the inverse modulo `p`. An exact global mark is still needed.
   One [Newton step](Lean/IPRADerivations/Algebra/HermitianNewtonStep.lean)
   squares the modulus of an approximate isometry. At variable
   rank, [coded divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedPAdicIntegrality.lean)
@@ -7987,10 +8004,17 @@ determinant argument.
   use the same ordering of generator images. The [generator calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGeneratorIntegral.lean)
   gives full rank and recovers the integer power traces from bounded,
   separated tuples, close samples in the same order and reference
-  sums close to integers. We still need these labelled tuples and
-  bounds for the actual conjugates, including the corresponding
-  integral mixed traces for the source entries. Full rank alone
-  does not prove irreducibility of the recovered polynomial.
+  sums close to integers. Starting with a positive-degree integral
+  monic polynomial satisfying the Euler rank test, [matching](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceConsistency.lean)
+  against a fixed initial grid yields [Cauchy root names](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceCauchy.lean).
+  The [labelled samples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceAgreement.lean)
+  recover the normalized modulus and the same Hankel matrix as the
+  integer companion powers. Both programs select [the same basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourcePivot.lean).
+  [Mixed samples](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceMoments.lean)
+  have an explicit Cauchy bound. A [single accurate comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceNumerical.lean)
+  at a sufficiently late mesh transfers to the prescribed grid.
+  Establish that comparison for the actual source readings and
+  prove irreducibility and the required integral mixed traces.
   For the cyclotomic part, the [identity trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRamanujanDegree.lean)
   is `φ(P)`. The [scaled coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumZetaCoordinate.lean)
   has error at most `NA/(P·2^t)` for `N` coefficients bounded by `A`
@@ -8176,8 +8200,15 @@ determinant argument.
   uses one coefficient packet at the point and the origin, where
   the normalization removes the common scalar. A [local modulus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiFejerContinuity.lean)
   with the stated arc and precision bounds pays for the convolution
-  estimate. Supply effective reference samples, the common coefficient
-  comparisons and the modulus for the sigma-defined CM section.
+  estimate. The [native candidate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaName.lean)
+  obeys the named phase identity and [vanishes at the origin](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaOrigin.lean).
+  Its [derivative rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaDerivativeRows.lean)
+  have signed odd frequencies at the real half-period. With phase
+  bound `65/64`, each [finite relative half-tail](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSigmaRelativeTail.lean)
+  has norm at most `8/35`. Establish that the leading pair dominates
+  both tails and the finite errors. The derivative normalization,
+  common coefficient comparisons and modulus for the reference
+  sigma section still need proofs.
   The Galois action, embedding estimates and a common generator
   remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -8526,10 +8557,23 @@ determinant argument.
     integrality test. For a bounded integer matrix, [one initial
     estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointSpectrum.lean)
     gives the exact power traces and rank. For a companion the
-    [column theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeJointInitial.lean)
-    uses one scalar root residual per original label. It still
-    requires the recovered annihilator and the local integrality
-    of the mixed traces.
+    [operator equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicEquation.lean)
+    follows from its columns. With the first `2m` power readings,
+    [uniqueness](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicRecovery.lean) and
+    [canonicalization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicCanonical.lean)
+    recover the coefficient list. [Integer matrix powers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicAgreement.lean)
+    supply those readings for the integral source modulus.
+  * The [shorter test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicShort.lean)
+    reads `m(v+1)` traces of the actual companion and charged action.
+    For fixed `j`, the map `B ↦ tr(B X^j)` is a [linear functional](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicFunctional.lean).
+    Each later generator power has [integral coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicExtension.lean)
+    in the first `m` powers, obtained from the first column of a
+    companion power. [Source integrality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicPositive.lean)
+    supplies `j = 0`. Thus only `i < m` and `1 ≤ j ≤ v+1` remain.
+    A [single local monic equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeCyclicMonic.lean)
+    for the charged action implies these bounds by a common
+    lattice. The exceptional-prime input remains open for the
+    intended corrected element.
   * A [rectangular evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePivotChart.lean)
     also works when `C X = Z C + E G` and `G = L C` with integral
     data. For a nonsingular integral Vandermonde matrix `C`,
