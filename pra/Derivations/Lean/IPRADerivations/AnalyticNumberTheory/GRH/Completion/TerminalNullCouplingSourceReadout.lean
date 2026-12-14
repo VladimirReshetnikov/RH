@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourceSelector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourceTerms
 
 /-! Evaluate a finite source polynomial in the lifted algebra. Each label carries its natural multiplicity and the full-degree test. -/
 
