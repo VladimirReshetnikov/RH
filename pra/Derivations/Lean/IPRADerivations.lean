@@ -778,6 +778,7 @@ import IPRADerivations.Algebra.FiniteSeries.CongruenceRow
 import IPRADerivations.Algebra.FiniteSeries.ScalarGap
 import IPRADerivations.Algebra.FiniteSeries.CoefficientTest
 import IPRADerivations.Algebra.FiniteSeries.ScalarCoefficient
+import IPRADerivations.Algebra.FiniteSeries.VelocityTest
 import IPRADerivations.Algebra.FiniteSeries.WeightedInput
 import IPRADerivations.Algebra.FiniteSeries.InputDivisibility
 import IPRADerivations.Algebra.FiniteSeries.RawScalarInput
