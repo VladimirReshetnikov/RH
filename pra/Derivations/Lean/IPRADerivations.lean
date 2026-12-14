@@ -335,6 +335,9 @@ import IPRADerivations.Algebra.FiniteSeries.DegreeActions
 import IPRADerivations.Algebra.FiniteSeries.OffsetDilation
 import IPRADerivations.Algebra.FiniteSeries.OffsetProduct
 import IPRADerivations.Algebra.FiniteSeries.OffsetPower
+import IPRADerivations.Algebra.FiniteSeries.ZeroSeries
+import IPRADerivations.Algebra.FiniteSeries.UnitSum
+import IPRADerivations.Algebra.FiniteSeries.DilationConstants
 import IPRADerivations.Algebra.FiniteSeries.WordDilation
 import IPRADerivations.Algebra.FiniteSeries.WordBalance
 import IPRADerivations.Algebra.FiniteSeries.ProductNormalization
