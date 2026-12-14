@@ -338,6 +338,8 @@ import IPRADerivations.Algebra.FiniteSeries.ScalarSeparation
 import IPRADerivations.Algebra.FiniteSeries.NumeralSeparation
 import IPRADerivations.Algebra.FiniteSeries.PrimitiveScalarLift
 import IPRADerivations.Algebra.FiniteSeries.PowerSeparator
+import IPRADerivations.Algebra.FiniteSeries.GapSeparation
+import IPRADerivations.Algebra.FiniteSeries.PrimeRootSeparation
 import IPRADerivations.Algebra.FiniteSeries.NumeralSeparator
 import IPRADerivations.Algebra.FiniteSeries.LiftNormSeparator
 import IPRADerivations.Algebra.FiniteSeries.EulerOperator

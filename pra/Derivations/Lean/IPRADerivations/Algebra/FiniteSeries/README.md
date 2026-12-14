@@ -814,3 +814,8 @@ the shifted square when the even powers of the parameter agree.
 programs for successive extensions. [SplitChain](SplitChain.lean)
 and [LinearChain](LinearChain.lean) return along the two projections
 in reverse order and prove the retraction and module laws.
+
+[GapSeparation](GapSeparation.lean) turns an inverse of 1 − Z into
+a normalized separator. [PrimeRootSeparation](PrimeRootSeparation.lean)
+uses this one inverse to separate every nontrivial power of Z
+when the period is prime.
