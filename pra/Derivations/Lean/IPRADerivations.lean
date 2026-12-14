@@ -364,6 +364,9 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationEntry
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOrder
 import IPRADerivations.Algebra.FiniteSeries.PowerPrefix
 import IPRADerivations.Algebra.FiniteSeries.PowerLeading
+import IPRADerivations.Algebra.FiniteSeries.EvaluationLeading
+import IPRADerivations.Algebra.FiniteSeries.GeneratorLeading
+import IPRADerivations.Algebra.FiniteSeries.InverseTangent
 import IPRADerivations.Algebra.FiniteSeries.EvaluationPrefix
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusMonomial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationFrobenius
