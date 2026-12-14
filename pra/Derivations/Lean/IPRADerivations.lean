@@ -617,6 +617,7 @@ import IPRADerivations.Algebra.FiniteSeries.RescaleIteration
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
 import IPRADerivations.Algebra.FiniteSeries.CubicIteration
+import IPRADerivations.Algebra.FiniteSeries.CubicCoefficients
 import IPRADerivations.Algebra.FiniteSeries.CubicSubstitution
 import IPRADerivations.Algebra.FiniteSeries.JetProductPrefix
 import IPRADerivations.Algebra.FiniteSeries.CubicPrefix
