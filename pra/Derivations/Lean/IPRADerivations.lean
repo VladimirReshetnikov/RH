@@ -439,6 +439,10 @@ import IPRADerivations.Algebra.DividedPowers.CurveMotionMap
 import IPRADerivations.Algebra.DividedPowers.TableInduction
 import IPRADerivations.Algebra.DividedPowers.EulerInduction
 import IPRADerivations.Algebra.DividedPowers.EulerAddition
+import IPRADerivations.Algebra.DividedPowers.TableScalars
+import IPRADerivations.Algebra.DividedPowers.TableReaders
+import IPRADerivations.Algebra.DividedPowers.CurvePoint
+import IPRADerivations.Algebra.DividedPowers.CurveMotion
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
