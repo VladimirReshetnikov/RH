@@ -11734,12 +11734,51 @@ derivations handle one product in the Gaussian expansion.
   evaluates this same polynomial as a product of the selected
   powers and the monomial prefactor.
 
-**Remaining application to RH.** Derive the Gaussian expansion of
-the actual source jet, including integrality of the corrected
-scalars. Sum the coefficient estimates over that expansion at a
-common precision and prove the cleared comparison with each finite
-dual column. Choose the actual selectors and permutations, bound
-their counts and fees, and prove nonvanishing for the same determinant
+#### From the source coefficients to the selector estimate
+
+The [source expansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceTerms.lean)
+uses a single finite list of terms for all live labels and lift
+coordinates. For a term `t`, let `R(j,t)` be its natural coefficient
+at source word `j`, and let `c(t)` be its scalar including the
+rational correction `p^u / (p^v p^m m!)` above. The following three
+checks suffice for [LiftDual.source_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceSelector.lean).
+
+1. Each term has in-range edges and a prime-integral scalar before
+   the correction. The source monomial has a valid exponent word,
+   and its degree plus the total coupling degree is at most `d`.
+2. On each source word of degree `d` in the finite grid, the original
+   coefficient and `∑ₜ c(t) R(j,t)` differ by a prime-integral rational.
+3. For each term, live output label and lift coordinate, contract
+   `R(j,t)` over the degree-`d` source words against the corresponding
+   entry of the transposed substitution matrix. This natural sum
+   must agree modulo `p^d` with the coordinate of the substituted
+   source monomial times the selected coupling powers.
+
+Here is why these checks are sufficient.
+
+* [LiftSubst.source_coordinate_integral](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceProduct.lean)
+  treats the source monomial as a homogeneous polynomial after
+  substitution. [Grouping by prefactor term](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingOuterCoefficient.lean)
+  allows the single-monomial estimate to apply to all its terms.
+  Each coupling uses at least two degrees. This gives the
+  [uniform bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingUniformDegree.lean)
+  `s ≤ d` on the loss. The existing [adaptive grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingUniformGuard.lean)
+  covers both the common order and this loss.
+* [LiftDual.pairing_approximation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingPairApproximation.lean)
+  passes the integral error through the degree projection and the
+  natural matrix entries. [Exchanging the finite sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingPairFubini.lean)
+  leaves one rational scalar times a natural contraction per term.
+  [LiftSubst.source_terms_integral](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceBound.lean)
+  gives the required bound for the pairing, and
+  [LiftSubst.graded_of_source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceRows.lean)
+  supplies all live rows to the graded selector theorem.
+
+**Remaining application to RH.** Construct this expansion for the
+actual theta jet. Derive its projected scalars with the rounded
+correction, prove the source approximation, and identify the
+natural contractions with the substituted coefficients modulo
+`p^d`. Choose the actual selectors and permutations, bound their
+counts and fees, and prove nonvanishing for the same determinant
 used in the global size estimate. The two cofinal bounds for the
 ordinary queries remain open.
 
