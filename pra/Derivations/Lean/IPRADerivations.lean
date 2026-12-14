@@ -349,6 +349,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordResidual
 import IPRADerivations.Algebra.FiniteSeries.WordSums
 import IPRADerivations.Algebra.FiniteSeries.WordIndicator
 import IPRADerivations.Algebra.FiniteSeries.TupleProduct
+import IPRADerivations.Algebra.FiniteSeries.ProductFactors
+import IPRADerivations.Algebra.FiniteSeries.WeightedProduct
 import IPRADerivations.Algebra.FiniteSeries.Blocks
 import IPRADerivations.Algebra.FiniteSeries.Tail
 import IPRADerivations.Algebra.FiniteSeries.Telescoping
