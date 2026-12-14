@@ -572,6 +572,7 @@ import IPRADerivations.Algebra.DividedPowers.WeightedPolynomialMap
 import IPRADerivations.Algebra.DividedPowers.PolynomialMapAction
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
+import IPRADerivations.Algebra.DividedPowers.OrdinaryVelocity
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
 import IPRADerivations.Algebra.DividedPowers.FactorialScalars
