@@ -301,6 +301,7 @@ import IPRADerivations.Algebra.FiniteSeries.WordOrder
 import IPRADerivations.Algebra.FiniteSeries.WordTable
 import IPRADerivations.Algebra.FiniteSeries.WordProjection
 import IPRADerivations.Algebra.FiniteSeries.WordLow
+import IPRADerivations.Algebra.FiniteSeries.WordResidual
 import IPRADerivations.Algebra.FiniteSeries.WordSums
 import IPRADerivations.Algebra.FiniteSeries.WordIndicator
 import IPRADerivations.Algebra.FiniteSeries.TupleProduct
