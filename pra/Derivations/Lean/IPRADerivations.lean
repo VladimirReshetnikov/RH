@@ -349,6 +349,7 @@ import IPRADerivations.Algebra.FiniteSeries.CoefficientLift
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
+import IPRADerivations.Algebra.FiniteSeries.BinomialLinear
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
 import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
