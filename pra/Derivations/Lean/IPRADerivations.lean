@@ -453,6 +453,10 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryThetaPair
 import IPRADerivations.Algebra.DividedPowers.OrdinaryDilation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryPrincipal
 import IPRADerivations.Algebra.DividedPowers.OrdinaryPower
+import IPRADerivations.Algebra.DividedPowers.OrdinaryDilationRoot
+import IPRADerivations.Algebra.DividedPowers.OrdinaryWeightPair
+import IPRADerivations.Algebra.DividedPowers.OrdinaryRatio
+import IPRADerivations.Algebra.DividedPowers.MixedRatio
 import IPRADerivations.Algebra.DividedPowers.OrdinaryDilationWitness
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFactor
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
