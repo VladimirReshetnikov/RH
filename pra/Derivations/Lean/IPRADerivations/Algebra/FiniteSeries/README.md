@@ -847,3 +847,6 @@ series through a coefficient homomorphism at the same prime.
 
 [AdditiveSupport](AdditiveSupport.lean) transports support, initial
 vanishing and normalization using an additive coefficient map.
+
+[GapPrecision](GapPrecision.lean) proves equality of gap sums at
+any two indices beyond the vanishing threshold.

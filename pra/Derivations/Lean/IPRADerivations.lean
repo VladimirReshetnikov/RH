@@ -903,6 +903,7 @@ import IPRADerivations.Algebra.FiniteSeries.FormOrder
 import IPRADerivations.Algebra.FiniteSeries.BoundedSums
 import IPRADerivations.Algebra.FiniteSeries.WordSquare
 import IPRADerivations.Algebra.FiniteSeries.GapCutoff
+import IPRADerivations.Algebra.FiniteSeries.GapPrecision
 import IPRADerivations.Algebra.FiniteSeries.GapCoefficient
 import IPRADerivations.Algebra.FiniteSeries.GapProgression
 import IPRADerivations.Algebra.FiniteSeries.DiagonalWeights
