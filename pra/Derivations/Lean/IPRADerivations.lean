@@ -780,6 +780,9 @@ import IPRADerivations.Algebra.FiniteSeries.RescaleIteration
 import IPRADerivations.Algebra.FiniteSeries.JetRescaleIteration
 import IPRADerivations.Algebra.FiniteSeries.FactorIteration
 import IPRADerivations.Algebra.FiniteSeries.RescaleFactorPower
+import IPRADerivations.Algebra.FiniteSeries.MixedNorm
+import IPRADerivations.Algebra.FiniteSeries.MixedSpeedInitial
+import IPRADerivations.Algebra.DividedPowers.OrdinaryQuadratic
 import IPRADerivations.Algebra.FiniteSeries.ActionComposition
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
