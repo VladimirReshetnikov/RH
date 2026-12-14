@@ -323,6 +323,12 @@ import IPRADerivations.Algebra.FiniteSeries.WordOccurrences
 import IPRADerivations.Algebra.FiniteSeries.OccurrenceCount
 import IPRADerivations.Algebra.FiniteSeries.OccurrenceScale
 import IPRADerivations.Algebra.FiniteSeries.WordOverflow
+import IPRADerivations.Algebra.FiniteSeries.WordTarget
+import IPRADerivations.Algebra.FiniteSeries.WordReconstruction
+import IPRADerivations.Algebra.FiniteSeries.SingleSlot
+import IPRADerivations.Algebra.FiniteSeries.RightProduct
+import IPRADerivations.Algebra.FiniteSeries.WordMonomialSum
+import IPRADerivations.Algebra.FiniteSeries.WordTableProduct
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
