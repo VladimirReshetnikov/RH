@@ -306,6 +306,9 @@ import IPRADerivations.Algebra.FiniteSeries.LinearTwist
 import IPRADerivations.Algebra.FiniteSeries.DegreeClass
 import IPRADerivations.Algebra.FiniteSeries.CongruencePart
 import IPRADerivations.Algebra.FiniteSeries.CongruenceStep
+import IPRADerivations.Algebra.FiniteSeries.JetEuler
+import IPRADerivations.Algebra.FiniteSeries.JetEulerProduct
+import IPRADerivations.Algebra.FiniteSeries.JetEulerPower
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
 import IPRADerivations.Algebra.FiniteSeries.CongruencePowers
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSum
