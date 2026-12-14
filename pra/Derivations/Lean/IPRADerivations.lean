@@ -460,6 +460,10 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryExpression
 import IPRADerivations.Algebra.DividedPowers.OrdinaryInverse
 import IPRADerivations.Algebra.DividedPowers.OrdinaryAddition
 import IPRADerivations.Algebra.DividedPowers.OrdinarySum
+import IPRADerivations.Algebra.DividedPowers.OrdinaryPoint
+import IPRADerivations.Algebra.DividedPowers.PointUnit
+import IPRADerivations.Algebra.DividedPowers.PointAddition
+import IPRADerivations.Algebra.DividedPowers.PointIteration
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
