@@ -358,6 +358,7 @@ import IPRADerivations.Algebra.FiniteSeries.WeightedFactors
 import IPRADerivations.Algebra.FiniteSeries.WordFamily
 import IPRADerivations.Algebra.FiniteSeries.WordPowers
 import IPRADerivations.Algebra.FiniteSeries.WordPrograms
+import IPRADerivations.Algebra.FiniteSeries.WeightedWords
 import IPRADerivations.Algebra.FiniteSeries.WordOrders
 import IPRADerivations.Algebra.FiniteSeries.Blocks
 import IPRADerivations.Algebra.FiniteSeries.Tail
