@@ -610,3 +610,7 @@ complementary power. [RawScalarInput](RawScalarInput.lean) combines
 these operations. At m = p² specialization gives
 [PrimeSquareInput](PrimeSquareInput.lean). A [change of multiplier](DivisibleShift.lean)
 then removes the factorial in [PrimeSquareResidue](PrimeSquareResidue.lean).
+
+[EvaluationOrigin](EvaluationOrigin.lean) reads the constant of an
+ordinary substitution. The outer degree bound and the length of the
+output may be chosen independently.

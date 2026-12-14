@@ -89,20 +89,29 @@ that moves nothing.
 | Section 10.3: the factorization itself (first positive pivot, Schur complement) | Not written. The modules take `L` and the weights as given. |
 | Section 14.1: a separate cap for each column | Not written. The bound has two caps. |
 
-Section 15 lists ten first changes. Change 3 is covered as above.
-Changes 1 and 2 are the two files in [`outlines/`](outlines/). At
-`c7d5f04a8` the library contains none of `original_net_mono`,
-`principal_net_of_unsplit`, `comparison_product_floor` and
-`finite_product_floor`. The outlines were not elaborated in this
-session. `UnsplitNet.lean` imports `TerminalDeterminantValuationModels`,
-which rests on 8,115 modules, 4,172 of them out of date in this session's
-cache. `SelectorAdapters.lean` imports four `TerminalNull…` modules that
-rest on about 10,200 modules each. A rebuild is running here and will
-take most of a day. A session with the determinant route compiled can
-elaborate `UnsplitNet.lean` directly.
+Section 15 lists ten first changes. Change 3 is covered above.
+Changes 1 and 2 were implemented in `6df3718e5` and `3f9674b7c`.
+The four theorems named in [the outlines](outlines/) now compile
+in the library.
 
-The two standalone files were elaborated in this session as well, with
-Lean 4.32.0. Their eight axiom reports agree name by name with
-`lean/check.txt` and `lean/euler-check.txt`. For this section,
-Sections 1 to 5 and 9 to 16 of the report were read in full, and
-Sections 6 to 8 by their headings.
+## Using the report in the embedded proof
+
+* **Section 3.** [The unsplit estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnsplitNet.lean)
+  keeps the exact price and bounds the weighted row from above.
+  The joint inequality is still an input.
+* **Sections 6 and 7.** [Theta addition](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean)
+  holds on the cleared curve at arbitrary speeds. The
+  [inert construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertPolynomial.lean)
+  uses the rational action certificate and the derivative congruence
+  separately. The [degree-seven identities](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticMap.lean)
+  include the theta polynomial of section 6. At k = 0 in
+  characteristic seven the translated y-coordinate retains
+  a term 4ax⁷ unless it vanishes for a further reason.
+* **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
+  take either a comparison or a finite source at the changed
+  row's trace height. Both require a tariff after subtracting
+  the valuation of the multiplying coefficient.
+
+These results implement the two outlines and parts of the local
+calculation. Constructing the global family with its rank and
+price bounds remains open.

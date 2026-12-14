@@ -12946,6 +12946,13 @@ p^(p+1). This uses the [projected row](Lean/IPRADerivations/AnalyticNumberTheory
 [Wilson's theorem on the unit part](Lean/IPRADerivations/Combinatorics/FactorialSquareUnit.lean).
 The congruence for the intended CM data remains open.
 
+The [frontier report](../docs/reports/rh_ipra_frontier/README.md)
+explains why the scalar comparison can fail before summing over
+the residue field. The [rational action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean)
+and [theta addition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean)
+are now available on the cleared history. The coefficient extension,
+uniform CM input and global bounds remain open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

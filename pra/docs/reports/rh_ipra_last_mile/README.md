@@ -1625,3 +1625,34 @@ The actual raw congruence for the CM family remains to be proved,
 along with the action at α, the split maps and the generator tests.
 The ramified criterion is separate. Its scalar leading coefficient
 assumption still needs justification for the chosen model.
+
+## Rational actions and theta addition through `3f9674b7c`
+
+**Items 6 and 7.** The [frontier report](../rh_ipra_frontier/README.md)
+proposes using the same map for the action and the theta quotient.
+The [translated action](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean)
+takes polynomial tables for the numerator, denominator and
+velocity multiplier. It supplies the symmetry used by the
+[inert criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertPolynomial.lean).
+The norm, generator, split coefficient maps and congruence on
+the derivative at p² remain inputs.
+
+The [addition law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean)
+on the cleared history reads
+
+```
+T(r+s) T(r−s) = T(r)² T(s)² (1 − x(r)x(s)).
+```
+
+Here each argument means the same variable rescaled by that speed.
+The [proof on raw tables](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerThetaAddition.lean)
+uses both Euler additions. Put D = 1 − x(r)x(s) and let Q be
+the difference of the negative logarithmic derivatives of the
+two theta products. Then D D″ − D′² = −D² Q′. The initial values
+and [linear uniqueness](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableLogDerivative.lean)
+give DQ + D′ = 0 and then the displayed identity. This argument
+also works in characteristic two.
+
+[Regression tests](tests/euler_theta.py) exercise the identity
+over rings with zero divisors, perturb its last row and check
+the degree-seven theta quotient modulo 37² and 53².

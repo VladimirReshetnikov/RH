@@ -170,3 +170,35 @@ ring and keep the denominators explicit.
 [CurveHistoryPrefix](CurveHistoryPrefix.lean) allows a computation
 to stop at the requested derivative. Each of the four columns agrees
 at that row with the corresponding column in any longer history.
+
+## Polynomial actions on the computed curve
+
+Work at length N + 1 and take derivatives at length N.
+[TableChainRule](TableChainRule.lean) differentiates a polynomial
+of variable degree. [TableFinite](TableFinite.lean) gives ring
+expressions at a fixed degree. The extra row of the polynomial can
+still contribute to its derivative. [TableEvaluationHom](TableEvaluationHom.lean)
+sends ordinary jets to derivative tables at an argument of positive order.
+
+Write v = 2y + ax. A [rational map](CurveRationalMap.lean) with
+coordinate A/B and velocity Cv/B² is determined by two differential
+identities, A(0) = 0 and B(0) = 1. The proof compares the two
+cross products by induction. Use [CurvePolynomialCertificate](CurvePolynomialCertificate.lean)
+for tests at the source x-coordinate or [JetPolynomialCertificate](JetPolynomialCertificate.lean)
+for identities in ordinary jets. [PolynomialMapAction](PolynomialMapAction.lean)
+recovers the y-coordinate after weighting when 2 is invertible.
+
+At discriminant −7 see [QuadraticCertificate](QuadraticCertificate.lean)
+for the degree-two example and [SepticMap](SepticMap.lean) for the
+degree-seven identities over a commutative ring. The latter also
+computes the residue when a² vanishes and a may survive.
+
+## Theta addition
+
+[TableLogDerivative](TableLogDerivative.lean) proves L = FD from
+a cleared second derivative identity by two uses of
+[linear uniqueness](TableLinearUniqueness.lean). [EulerThetaAddition](EulerThetaAddition.lean)
+uses this argument with D = 1 − x(rz)x(sz). For a computed
+history use [CurveThetaAddition](CurveThetaAddition.lean), then
+[WeightedThetaAddition](WeightedThetaAddition.lean) for any
+multiplicative weights that preserve the constant term.
