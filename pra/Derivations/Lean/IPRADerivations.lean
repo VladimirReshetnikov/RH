@@ -302,6 +302,9 @@ import IPRADerivations.Algebra.DividedPowers.CurvePrefix
 import IPRADerivations.Algebra.DividedPowers.CurveEquations
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
+import IPRADerivations.Algebra.DividedPowers.FactorialScalars
+import IPRADerivations.Algebra.DividedPowers.FactorialStep
+import IPRADerivations.Algebra.DividedPowers.FactorialAgreement
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
 import IPRADerivations.Algebra.FiniteSeries.Associativity
