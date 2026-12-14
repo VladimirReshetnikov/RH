@@ -70,6 +70,15 @@ map at τ. The report's theta quotient also needs a logarithmic
 identity. Existence and integrality of the seeds uniformly in the
 discriminant remain open.
 
+### A new marked point at seven
+
+The [degree-seven calculation](septic_descent.md) changes the
+marked two-torsion point to obtain integral coefficients over the
+scalar packet with X¹² = −7. The [finite checks](tests/septic_descent.py)
+compare the formulas and their reductions. In the new chart the
+y-coordinate reduces to the seventh power. Relating the marked
+theta multiplier to the global word reading remains open.
+
 ## The global side: the size bound and the proposed changes
 
 This section was added on 14 December at `c7d5f04a8` by the session that
