@@ -1,7 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualMoveAssociate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingWordList
 
-/-! When degrees fit the radix, the two ways to evaluate a pair of terms agree at its product index. -/
+/-! When degrees fit the radix, the two ways to evaluate a pair of terms agree at its product index.
+The source stores only the exponents of interest. Its vector parameters
+can be fixed independently of the algebra used for evaluation. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1820000
@@ -26,10 +28,11 @@ theorem word_product_term (p F S H X d U P Q a b i j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F)
     (h : Γ ⊢[PRAAx] homogeneous d U P a) (g : Γ ⊢[PRAAx] homogeneous d U Q b)
     (room : Γ ⊢[PRAAx] le (a+b) d)
-    (hi : Γ ⊢[PRAAx] lt i (count P)) (hj : Γ ⊢[PRAAx] lt j (count Q)) :
+    (hi : Γ ⊢[PRAAx] lt i (count P)) (hj : Γ ⊢[PRAAx] lt j (count Q))
+    (F₀ : PTm n := F) (S₀ : PTm n := S) (H₀ : PTm n := H) :
     let A := wordList p F S H X d U P
     let B := wordList p F S H X d U Q
-    Γ ⊢[PRAAx] term (wordList p F S H X d U (product p F S H P Q)) (count P*j+i) ≐
+    Γ ⊢[PRAAx] term (wordList p F S H X d U (product p F₀ S₀ H₀ P Q)) (count P*j+i) ≐
       term (product p F S H A B) (count P*j+i) := by
   intro A B
   have e := word_at _ _ _ _ _ h hi
@@ -37,7 +40,7 @@ theorem word_product_term (p F S H X d U P Q a b i j : PTm n)
   have hA := word_count (Γ := Γ) p F S H X d U P
   have hB := word_count (Γ := Γ) p F S H X d U Q
   have hit := lt_congr (congrAdd (mul_comm _ _) (.eqRefl i)) (mul_comm _ _) (Order.mul_add_lt_mul hj hi)
-  have index := lt_congr (.eqRefl _) (product_count p F S H P Q).eqSymm hit
+  have index := lt_congr (.eqRefl _) (product_count p F₀ S₀ H₀ P Q).eqSymm hit
   have address := SlotEvaluation.addresses p F S H X d U _ _ _ _ hp hF f.andE₁ e.andE₁
     (le_congr (((congrAdd f.andE₂ e.andE₂).eqTrans (add_comm _ _)).eqSymm) (.eqRefl _) room)
   refine (word_term _ _ _ _ _ _ _ _ _ index).eqTrans ?_
