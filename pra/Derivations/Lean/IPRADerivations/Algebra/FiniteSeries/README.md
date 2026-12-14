@@ -170,6 +170,39 @@ alone. To rescale the entire argument by `X`, use
 [GapRescale](GapRescale.lean). Each coefficient acquires the factor
 `X^((p^e+1)p^j)` at gap `e` and lower index `j`.
 
+## Clearing by homogeneous degree
+
+For a packed series on the [word mask](WordSupport.lean), let `D(A)`
+multiply degree `j` by `p^j` and `E(A)` multiply it by `p^(d-j)`.
+The scalar `p` can be a nonunit. The [degree weights](DegreeWeights.lean)
+are applied by the coefficient system's scalar action.
+
+- [Degree bounds](WordDegreeBounds.lean) and [additivity](WordDegreeAdd.lean)
+  give the exact degrees on each supported convolution diagonal.
+  [Scalar transfer](ScaleProduct.lean) and [scaled convolution](ScaledConvolution.lean)
+  turn entrywise facts into product identities.
+- [Dilation](WordDilation.lean) gives `D(A B) = D(A) D(B)`.
+  [Complementary weights](WordBalance.lean) give `E(D(A) B) = A E(B)`.
+  In the [top block](WordTopProduct.lean), applying `E` leaves a
+  product unchanged. [Normalization](ProductNormalization.lean)
+  proves the needed action of one on products even if arbitrary
+  input codes are not normalized.
+- [Word products](WordProduct.lean) project the convolution back
+  to the exponent indices. [Interchange](Interchange.lean) regroups
+  two products of two factors each.
+- For an argument vanishing below degree `a`, use [offset
+  dilation](OffsetDilation.lean) to multiply degree `j ≥ a` by
+  `p^(j-a)`. Offsets [add in products](OffsetProduct.lean) and
+  [multiply by the exponent in powers](OffsetPower.lean).
+  [Scalar and constant actions](DegreeActions.lean) commute with
+  degree weights. [Factoring an action](FactorActions.lean) splits
+  a scalar multiplier across a product.
+- [Degree layers](DegreeLayers.lean) assemble a table from the
+  matching blocks of a family. Compare sums [at a single
+  entry](EntrySum.lean) or [after scaling it](ScaledEntrySum.lean).
+  For equal-length tables built by the sequence constructor, use
+  [equality of decoded entries](../../Foundations/SequenceEntries.lean).
+
 ## Counting repeated monomials
 
 `evalOccurrences` adds one monomial per index. The address and the

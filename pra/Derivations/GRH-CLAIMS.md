@@ -12488,6 +12488,25 @@ in a generated model with one [network and coefficient table](Lean/IPRADerivatio
 for the original source under the prime, branch, denominator, scale
 and source hypotheses.
 
+**Clearing the product by degree.** [`cleared_factors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedFactors.lean)
+multiplies two integral prefactors and adds two exponents of order
+at least two at the same modulus. [`cleared_exp_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedExpProduct.lean)
+uses [clearing twice per order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderExp.lean), the
+[binomial weight identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightProduct.lean), the
+[product of two terms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMainProduct.lean) and the
+[triangular sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderProduct.lean). The [remaining scalar](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderWeight.lean)
+moves into the [argument of each power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderArgument.lean).
+This identifies the [sum by order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedOrder.lean) with the
+[table by degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedExp.lean).
+
+The [weight shift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightShift.lean) passes to [the coefficient action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMainShift.lean),
+[each supported term](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMainDegree.lean) and [the finite sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExpDegree.lean).
+The [top block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedProduct.lean) gives exactly the original
+[normalized read](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedRead.lean).
+[`comparison_of_cleared_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedJet.lean) accepts that read
+on the cleared product, conditional on the packet, curve rows,
+integrality, scales and arithmetic hypotheses.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12521,9 +12540,9 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-original jet and reduced curve equations at these forms. Prove agreement
-on retained coordinates, integrality and the comparison with the scalar
-target. Produce one family of independent short columns and its metric, prove
+integral factors and reduced curve equations at these forms. Assemble
+the weighted product, then prove agreement on retained coordinates,
+integrality and the normalized read for the scalar target. Produce one family of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
 cofinal norm witnesses remain open.

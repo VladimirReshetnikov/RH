@@ -2,10 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **362 Lean modules** (343 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **363 Lean modules** (344 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
+- [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries.
 - [Kronecker substitution](KroneckerSubstitution.lean) and [degree recovery](KroneckerDegrees.lean) encode exponent vectors as integers and recover their digits under an explicit degree bound.
 - **Bounded logic and induction:** bounded Boolean reflection (`BoundedReflection`, `BoundedSyntax`, `BoundedSyntaxInduction`), strong induction (`StrongInduction`), bounded descent (`BoundedDescent`, `LeastBoundedWitness`), guarded loops (`GuardedLoop`), and negative translation (`NegativeTranslation`).
 - **Signed sums, products, and arithmetic infrastructure:** [`BlockedSum`](BlockedSum.lean), [quotient coordinates](QuotientCoordinates.lean), [opposite residues](OppositeResidues.lean), `SignedSums`, `DoubleSumScale`, `ProductPowers`, `InvolutionPairing`, `NumeralPrimes`, and general Chinese Remainder Theorem (`ChineseRemainder`, `CrtGeneral`, `CrtLcm`, `CrtCoprime`).

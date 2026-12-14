@@ -437,3 +437,58 @@ half and double weights, which agree in characteristic three.
 recurrence, the exponent equation and the agreement of coefficient
 representations. The normalized read, the determinant estimates and
 both cofinal RH norm witnesses remain open.
+
+## Homogeneous clearing through `8af122b78`
+
+The clearing lemma in Section 7 now works for two factors inside
+iPRA. [`cleared_factors`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedFactors.lean) computes the product
+of the cleared versions of
+
+```
+W exp(X^(p+1) A / p)     and     V exp(X^(p+1) B / p)
+```
+
+as the cleared version with prefactor `W V` and argument `A + B`.
+Here `W` and `V` are integral word tables. Both arguments must be
+supported on valid words and vanish below degree two. The proof uses
+a prime `p`, a modulus `p^k ≥ 2`, a positive coefficient width and
+the bound on the monic relation code. The quotient, factorial and
+exponential in this display describe the coefficients mathematically.
+The finite computation uses integral weights throughout.
+
+1. A convolution at a valid packed address has [additive
+   degrees](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordDegreeAdd.lean) on supported summands. Scaling
+   degree `j` by `p^j` therefore [preserves products](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordDilation.lean).
+   The product of prefactors can be [projected back](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordProduct.lean)
+   onto exponent words.
+2. At order `m`, terms below degree `2m` vanish. At degree `j ≥ 2m`,
+   split the weight into `p^(2m)/(p^m m!)` and `p^(j-2m)`.
+   [Offset dilation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OffsetPower.lean) puts the latter into the
+   argument by multiplying degree `r ≥ 2` by `p^(r-2)`.
+   [`cleared_order`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedOrder.lean) proves equality of the
+   resulting tables.
+3. The [binomial identity for the first weight](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightProduct.lean)
+   converts the triangular sum into a [product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderProduct.lean).
+   With cutoff `⌊d/2⌋`, omitted terms have degree greater than `d`.
+   This proves the [exponential addition law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedExpProduct.lean)
+   at the same modulus as the two inputs.
+
+For the determinant application set `k = 2d`. The [uniformly cleared
+source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedProduct.lean) at degree `j` is the new product scaled
+by `p^(d-j)`. Thus the [normalized read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedRead.lean) at degree
+`d` is unchanged. [`comparison_of_cleared_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedJet.lean)
+transfers the new input to the existing comparison, including the
+degree-zero branch. No cancellation of a power of `p` is needed.
+
+Run `python3 tests/homogeneous_clearing.py` for the [independent
+coefficient check](tests/homogeneous_clearing.py). It solves the Euler
+derivative equation over the rationals in two variables, compares the
+two ways of clearing and checks products with signed coefficients
+for primes 2 and 3 through degree 8. A separate example detects
+information lost by clearing both inputs uniformly by `p^d`.
+
+**What remains.** Iterate the product over the forms with their actual
+multiplicities. The integral prefactors, the curve and its reduced
+equations, agreement of coordinates and the scalar target still
+require a uniform construction. The determinant estimates and the
+two cofinal norm witnesses remain open.
