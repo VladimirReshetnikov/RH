@@ -14,6 +14,7 @@ The reports are architectural guides, surveys, and plans. None of them is a proo
 | how to shorten existing proofs without changing their statements | [`ipra_derivations_simplification_2026-12-05`](ipra_derivations_simplification_2026-12-05/README.md) |
 | what three external research reports say about the remaining inputs of the RH derivation (unverified proposals) | [`external_research_2026-12-10`](external_research_2026-12-10/README.md) |
 | what separates the reference Lean proof of RH from a derivation in iPRA, with a recommended target, finite lemmas and an implementation order (a review with proposals, 13 December 2026) | [`rh_ipra_last_mile`](rh_ipra_last_mile/README.md) |
+| why Fourier contraction needs the residue field, how to check CM maps and what remains for the two RH queries (14 December 2026) | [rh_ipra_frontier](rh_ipra_frontier/README.md) |
 
 A reasonable order for a new reader is the first three rows from top to bottom.
 
@@ -69,6 +70,10 @@ Contents: `guide.tex`, `guide.pdf`, `grh-simplification.tex`, `grh-simplificatio
 A source review with proposed proofs by OpenAI Codex, pinned to commit `3e8473d9eeee` (13 December 2026). It locates the logical gap at the nonstandard elements of countable models, recommends a pair of proofs of `localNorms` as the target (`OrdinaryInvolutionBounded.rh_of_local_norms`), proves a primewise determinant bound from a stack of allowed rows, and orders the remaining work in nine items, of which it calls two routine and six substantive mathematics. It contains no derivation of `RiemannIPRA.RH`. Its README records what was reproduced and which of its items the repository has implemented since.
 
 Contents: `rh_ipra_last_mile.tex`, `rh_ipra_last_mile.pdf`, `lean/` (three standalone checks over Lean's integers, with their axiom reports), `outlines/` (two proposals written against the project, not elaborated by their author).
+
+### rh_ipra_frontier/
+
+The [follow-up](rh_ipra_frontier/README.md) gives a rank obstruction to a rowwise scalar comparison and proposes summation over a coefficient extension. It also describes rational maps on the translated cubic, two starting values for the theta recurrence, and the remaining rank and cost estimates for one common family. The directory includes standalone Lean checks and an independent four-site test.
 
 ## Reading the status claims
 

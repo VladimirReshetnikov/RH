@@ -1,6 +1,6 @@
 # From the Lean proof of RH to a derivation in iPRA
 
-Back to [`pra/docs/reports/README.md`](../README.md).
+Back to [`pra/docs/reports/README.md`](../README.md). See the [follow-up report](../rh_ipra_frontier/README.md) for the Fourier obstruction, the coefficient extension and the CM map construction.
 
 **PDF:** [`rh_ipra_last_mile.pdf`](rh_ipra_last_mile.pdf) | **Source:** [`rh_ipra_last_mile.tex`](rh_ipra_last_mile.tex)
 
