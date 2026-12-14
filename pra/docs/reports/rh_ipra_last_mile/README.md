@@ -1508,9 +1508,9 @@ global estimates are still open.
 The outline of Section 10 obtains the logarithmic size of `Q` in the step
 `under_of_columns`: Hadamard's inequality for `Q = det(Yᵀ H Y)`, caps for
 the columns, and the product rule for logarithms. The repository had
-Hadamard's inequality for weighted Gram tables of row tables only. Six
-modules connect it to the rational matrix of the criterion
-`rh_of_gram_norms`. They are general statements. None concerns an actual
+Hadamard's inequality for weighted Gram tables of row tables only. Seven
+modules connect it to the rational matrix of the criteria
+`rh_of_gram_norms` and `rh_of_reserved_ceilings`. They are general statements. None concerns an actual
 family.
 
 | Module | Statement |
@@ -1521,15 +1521,16 @@ family.
 | [`RationalGramDiagonal`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) | The diagonal matrix `D` of the weights, nonsingular for positive weights. For a square rational `L` the metric `Lᵀ D L` has the frame `L`, so the bound needs caps on the columns of `L Y` only. Every positive definite rational form has this shape. |
 | [`RationalGramCertificate`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) | A metric given by its own table has the frame `L` when its cells equal those of `Lᵀ D L`. Its code and all other matrices are unchanged. |
 | [`TerminalDeterminantGramCap`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | The step to `under`: if `D·log` of the two caps is at most `α` and `β`, then `D·log\|Q\| ≤ γ` for every `γ ≥ s·α + (m−s)·β`, and `Q ≠ 0` for the metric `Lᵀ D L` with positive weights and nonsingular `L`, `Y`. |
+| [`TerminalDeterminantGramCeiling`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) | The step to the comparison of `ceilingNorms`: with `U/V` the product of the caps, `U·bot ≤ top·V` gives `\|num Q\|·bot ≤ top·den Q`. No logarithm of the caps is taken. |
 
 The two caps match the split of Section 9 into selected and auxiliary
 columns. A cap for each column separately would need a version of the
-mixed bound with a list of caps. All six modules were compiled here
+mixed bound with a list of caps. All seven modules were compiled here
 against stored objects of their imports. Their theorems depend on
 `propext`, `Classical.choice` and `Quot.sound` only.
 
-Not done for this step: the criterion that feeds `certified_under` into
-`gramNorms`; a matrix `L` for the metric of an actual family; and the
+Not done for this step: the two criteria that feed `certified_under`
+into `gramNorms` and `certified_ceiling` into `ceilingNorms`; a matrix `L` for the metric of an actual family; and the
 caps themselves, which are the shortness estimate of item 5. The
 [follow-up report](../rh_ipra_frontier/README.md) takes up the same step
 in its Sections 10.3 and 14.1.

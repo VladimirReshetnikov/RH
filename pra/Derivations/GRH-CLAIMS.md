@@ -3046,6 +3046,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalGramFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) | Proves the same identification and both bounds for a metric presented by a weighted frame of rows, with caps on the weighted squared norms of the framed columns. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) | Shows that tables with equal rational cells have the same determinant, and applies the bounds to a metric whose cells equal those of `Lᵀ D L`, leaving its code unchanged. |
 | [`GRH/Completion/TerminalDeterminantGramCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | Prices the logarithm of the Gram determinant by the prices of two column caps with their column counts, allows every larger exponent, and proves the determinant nonzero for the metric `Lᵀ D L`. |
+| [`GRH/Completion/TerminalDeterminantGramCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) | Shows that a rational bounded by a natural fraction passes every product test that the fraction passes, and applies it to the Gram determinant with the product of two column caps: the comparison of `ceilingNorms` follows from one inequality between natural numbers. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -13079,8 +13080,14 @@ size bound of the criterion: if `D·log` of the two caps is at most `α`
 and `β`, then `under` holds for the determinant at every exponent above
 `s·α + (m-s)·β`, and the determinant is not zero. This is the first
 route of Section 14.1 of the
-[frontier report](../docs/reports/rh_ipra_frontier/README.md). The
-criterion that feeds it into `gramNorms` is not written. No `L` has been
+[frontier report](../docs/reports/rh_ipra_frontier/README.md).
+[`certified_ceiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) is the second
+route. Write `U/V` for the product of the caps with their column counts.
+If `U·bot ≤ top·V` for natural numbers `bot` and `top`, then
+`|num Q|·bot ≤ top·den Q`. This is the comparison of `ceilingNorms` when
+`bot` and `top` are its `bottom` and `top` at the height, and it takes
+no logarithm of the caps. The two criteria that feed these theorems into
+`gramNorms` and `ceilingNorms` are not written. No `L` has been
 produced for the metric of an actual family, and the column norms of an
 actual family are not bounded.
 

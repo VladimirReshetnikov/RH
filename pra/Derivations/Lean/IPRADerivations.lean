@@ -17634,3 +17634,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDiagonal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCertificate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramCeiling
