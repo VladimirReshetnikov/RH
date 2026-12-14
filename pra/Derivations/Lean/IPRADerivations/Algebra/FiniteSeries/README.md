@@ -742,3 +742,14 @@ correction using the square of Y−Yᵖ. For changing only the quadratic
 coefficient use [JetEulerDilationMonomial](JetEulerDilationMonomial.lean).
 [PrimeScalarTwist](PrimeScalarTwist.lean) handles the inverse-square
 weight of a lifted scalar speed.
+
+## Prime rows and scalar generators
+
+[BinomialPrimeRow](BinomialPrimeRow.lean) isolates the endpoint of a
+prime row when the first factor has zero constant term. It computes
+the quotient of the mixed terms by p before passing to coefficients.
+
+[ScalarSeparation](ScalarSeparation.lean) turns the lower order bound
+for a residue modulo p into exact separators for powers of its lift
+at every precision. [NumeralSeparation](NumeralSeparation.lean) checks
+the bound for a fixed pair of numerals and applies it to 3 modulo 7.

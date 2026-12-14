@@ -34,6 +34,7 @@ Run these commands from this directory with Lean 4.32 and Python 3.
 lean lean/Euler.lean
 lean lean/Frontier.lean
 python3 -B tests/four_site.py -v
+python3 -B tests/septic_descent.py -v
 ```
 
 The two standalone files passed. Their eight axiom reports contain
@@ -76,7 +77,11 @@ The [degree-seven calculation](septic_descent.md) changes the
 marked two-torsion point to obtain integral coefficients over the
 scalar packet with X¹² = −7. The [finite checks](tests/septic_descent.py)
 compare the formulas and their reductions. In the new chart the
-y-coordinate reduces to the seventh power. Relating the marked
+y-coordinate reduces to the seventh power. The iPRA derivation
+[ramified_seven_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenTests.lean) supplies all three
+tests of section 7 at every positive truncation, including the
+choice of generator. [The matrix consequence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenMatrix.lean)
+uses the same correction for all programs. Relating the marked
 theta multiplier to the global word reading remains open.
 
 ## The global side: the size bound and the proposed changes
@@ -141,8 +146,10 @@ in the library.
   scalar between the dilation and twist. For h = X^(p−1) A the
   [slope calculation](../rh_ipra_last_mile/README.md#ramified-substitution-through-3121a1e84)
   needs only the comparison x⁽ᵖ⁻¹⁾(0) ≡ 4A modulo (p, X^(p−1))
-  when d > p. Constructing the curve data with this comparison
-  and matching the global source remain open.
+  when d > p. The [prime row calculation](../rh_ipra_last_mile/README.md#a-complete-local-example-at-seven-through-d0d5c8dd3)
+  obtains this comparison from the theta map and the dilation.
+  The map and its agreement with global data remain to be
+  established uniformly.
 * **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
   take either a comparison or a finite source at the changed
   row's trace height. Both require a tariff after subtracting

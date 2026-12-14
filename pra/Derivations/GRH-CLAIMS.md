@@ -13095,6 +13095,16 @@ conditional derivations. The scalar action, arithmetic data and
 their compatibility with the prescribed global source still require
 witnesses.
 
+For the marked model of discriminant −7 at the ramified prime 7,
+[ramified_seven_tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenTests.lean) now proves all three
+tests with the sole premise 1 ≤ d. The lifted seed is 3, and the
+[horizontal comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSepticRead.lean) follows from the
+theta identity and dilation. [ramified_seven_matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenMatrix.lean)
+gives the projected correction and the slope inputs for all programs.
+See the [change of marked point](../docs/reports/rh_ipra_frontier/septic_descent.md).
+The original global word comparison and the construction at arbitrary
+discriminants remain open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

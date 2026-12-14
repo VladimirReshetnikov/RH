@@ -2010,3 +2010,57 @@ comparison. A choice of A made solely to satisfy this last congruence
 would also have to agree with h in the common source. There is still
 a separate comparison with the auxiliary field, followed by the global
 rank and price arguments.
+
+## A complete local example at seven through `d0d5c8dd3`
+
+For every d ≥ 1 and every auxiliary code S the iPRA derivation
+[ramified_seven_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenTests.lean) computes a packet
+and proves its dilation, integral twist, logarithmic slope tests
+and projected correction. It has no hypotheses about the curve,
+the lift of the generator or the horizontal read. In the theory
+of any model element [ramified_seven_matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenMatrix.lean)
+gives the projected correction and `slopeInputs` for every matrix
+program, with all of the curve data chosen before the program.
+
+### Recovering the horizontal row
+
+The argument for an arbitrary prime uses the [theta identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedThetaMap.lean)
+with speed α divisible by ρ, α² = −p and constant −4ρA.
+Suppose d > p. In the table of derivatives write xⱼ, yⱼ for
+the derivatives at zero. The [dilation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedPrimeTangent.lean)
+gives [ρ yₚ = −p modulo pρ](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedPrimeCalibration.lean).
+The derivative of the denominator P must have a factor ρ.
+This follows, for instance, from P = 1 + ρQ.
+
+In a product of divided powers of positive order with a second
+series, only the endpoint at p contributes to row p modulo p.
+Keeping the factor ρ in the [logarithmic derivative](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TablePrimeLog.lean)
+gives the stronger modulus pρ. The [prime row](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurvePrimeTheta.lean)
+of the theta identity then gives
+
+    p xₚ₋₁ = 4p A + pρ Z
+
+for a table Z. [Cancelling p in the packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPacketCancelTable.lean)
+loses one digit. There is still enough precision to give the
+[horizontal read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedCurveRead.lean) modulo (p, ρ). The
+argument does not cancel p as a unit of the coefficient ring.
+For d ≤ p the read is vacuous.
+
+### Specializing the coefficients
+
+The [change of marked point](../rh_ipra_frontier/septic_descent.md)
+gives a model with ρ = X⁶, ρ² = −7. Take α = −ρ, w = (1−ρ)/2,
+A = (1−w)/2 and h = ρA. The [coefficient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSepticCoefficient.lean)
+has 2a² = 15 − 3ρ and a ≡ 2 modulo ρ. The
+[scalar action](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSepticAction.lean) and the
+[theta read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSepticRead.lean) use the same arrays. In particular
+the motion reduces to seventh power on y as well as x.
+The [scalar separation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarSeparation.lean) uses the inverse
+of 1 minus a nonidentity power of the lift. The
+[five powers of 3](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/NumeralSeparation.lean) give the required order
+six without a hypothesis on the seed.
+
+This is a local calculation for one discriminant and one prime.
+It leaves the comparison of the marked theta series with the
+prescribed global source, the uniform construction for the
+other local rings and the global determinant estimates open.

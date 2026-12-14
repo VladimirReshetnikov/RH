@@ -289,3 +289,30 @@ it to the two finite sums at the dilated argument.
 derivative equation for the finite primitive with ρ² = pU. Its inner
 and outer inputs both have degree class zero modulo p−1. The coefficient
 at p−1 of the inverse velocity uses the corrected digit law.
+
+## Derivatives at a prime index
+
+[TableCoefficient](TableCoefficient.lean) reads a single derivative
+as a constant table. [TablePrimeRow](TablePrimeRow.lean) and
+[TablePrimeLog](TablePrimeLog.lean) keep the extra scalar factor in
+the prime row of a logarithmic derivative. The
+[curve comparison](CurvePrimeTheta.lean) uses this to read a
+derivative at p−1 from the second-order theta identity.
+[TableDerivativeFactor](TableDerivativeFactor.lean) supplies the
+divisibility of P′ from a presentation P = 1 + ρQ.
+
+## A degree-seven map with a different marked point
+
+[DescendedSepticMap](DescendedSepticMap.lean) uses w² + 2 = w and
+a² = 6 + 3w. [DescendedSepticExplicit](DescendedSepticExplicit.lean)
+computes all four coefficient arrays and proves both the map and
+theta certificates. [TableAffineRows](TableAffineRows.lean) reads
+fixed lists of affine expressions and [TableHalving](TableHalving.lean)
+computes halves at odd modulus. The [quadratic iteration](QuadraticIteration.lean)
+and [square lift](NilpotentSquareRoot.lean) compute a root congruent
+to two at a nilpotent parameter.
+
+The [map of ordinary jets](OrdinaryMap.lean) transports the
+[rational identities](OrdinaryRationalResidue.lean) along a coefficient
+map. [DescendedSepticProjection](DescendedSepticProjection.lean) uses
+this to prove seventh-power reduction on both coordinates.
