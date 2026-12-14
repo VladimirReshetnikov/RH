@@ -486,6 +486,9 @@ import IPRADerivations.Algebra.DividedPowers.RationalMapIdentity
 import IPRADerivations.Algebra.DividedPowers.RationalMapExpressions
 import IPRADerivations.Algebra.DividedPowers.RationalVelocity
 import IPRADerivations.Algebra.DividedPowers.WeightedVelocity
+import IPRADerivations.Algebra.DividedPowers.RationalMapData
+import IPRADerivations.Algebra.DividedPowers.RationalMapStep
+import IPRADerivations.Algebra.DividedPowers.RationalMapInduction
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
