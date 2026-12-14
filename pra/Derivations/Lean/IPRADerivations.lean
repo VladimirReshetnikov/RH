@@ -344,6 +344,7 @@ import IPRADerivations.Algebra.FiniteSeries.TaylorAdd
 import IPRADerivations.Algebra.FiniteSeries.TaylorSingle
 import IPRADerivations.Algebra.FiniteSeries.TaylorLinearQuadratic
 import IPRADerivations.Algebra.FiniteSeries.TaylorWeights
+import IPRADerivations.Algebra.FiniteSeries.TaylorOrder
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
 import IPRADerivations.Algebra.FiniteSeries.ConstantCoefficient
 import IPRADerivations.Algebra.FiniteSeries.SumConstant
