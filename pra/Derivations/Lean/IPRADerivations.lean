@@ -470,6 +470,9 @@ import IPRADerivations.Algebra.DividedPowers.TableScalars
 import IPRADerivations.Algebra.DividedPowers.TableReaders
 import IPRADerivations.Algebra.DividedPowers.CurvePoint
 import IPRADerivations.Algebra.DividedPowers.CurveMotion
+import IPRADerivations.Algebra.DividedPowers.CurveThetaMotion
+import IPRADerivations.Algebra.DividedPowers.ThetaSpeedSum
+import IPRADerivations.Algebra.DividedPowers.ThetaPairProducts
 import IPRADerivations.Algebra.DividedPowers.TableRescaleProduct
 import IPRADerivations.Algebra.DividedPowers.TableRescaleDerivative
 import IPRADerivations.Algebra.DividedPowers.TableRescale
