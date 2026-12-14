@@ -307,6 +307,7 @@ import IPRADerivations.Algebra.FiniteSeries.OppositeScale
 import IPRADerivations.Algebra.FiniteSeries.LogOrbit
 import IPRADerivations.Algebra.FiniteSeries.LogNorm
 import IPRADerivations.Algebra.FiniteSeries.LogResidual
+import IPRADerivations.Algebra.FiniteSeries.EulerSeeds
 import IPRADerivations.Algebra.FiniteSeries.FourierPoints
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
