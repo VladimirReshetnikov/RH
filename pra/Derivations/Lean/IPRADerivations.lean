@@ -551,6 +551,8 @@ import IPRADerivations.Algebra.DividedPowers.TableUnitStep
 import IPRADerivations.Algebra.DividedPowers.TableLinearUniqueness
 import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
 import IPRADerivations.Algebra.DividedPowers.TableCoefficient
+import IPRADerivations.Algebra.DividedPowers.TableHalving
+import IPRADerivations.Algebra.DividedPowers.DescendedSepticScalars
 import IPRADerivations.Algebra.DividedPowers.TablePrimeRow
 import IPRADerivations.Algebra.DividedPowers.TablePrimeLog
 import IPRADerivations.Algebra.DividedPowers.TablePrimeVelocity
