@@ -574,6 +574,8 @@ import IPRADerivations.Algebra.FiniteSeries.UpperBound
 import IPRADerivations.Algebra.FiniteSeries.CutBelow
 import IPRADerivations.Algebra.FiniteSeries.TwoTerms
 import IPRADerivations.Algebra.FiniteSeries.EvaluationNormalize
+import IPRADerivations.Algebra.FiniteSeries.JetDivisibility
+import IPRADerivations.Algebra.FiniteSeries.EvaluationTangent
 import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
