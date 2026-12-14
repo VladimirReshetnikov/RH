@@ -320,6 +320,9 @@ import IPRADerivations.Algebra.FiniteSeries.TableSums
 import IPRADerivations.Algebra.FiniteSeries.ScaledEntrySum
 import IPRADerivations.Algebra.FiniteSeries.EntrySum
 import IPRADerivations.Algebra.FiniteSeries.Binomial
+import IPRADerivations.Algebra.FiniteSeries.UnitBinomial
+import IPRADerivations.Algebra.FiniteSeries.UnitTail
+import IPRADerivations.Algebra.FiniteSeries.UnitOrder
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
