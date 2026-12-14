@@ -353,6 +353,9 @@ import IPRADerivations.Algebra.FiniteSeries.LogWeightRows
 import IPRADerivations.Algebra.FiniteSeries.JetEulerRectangle
 import IPRADerivations.Algebra.FiniteSeries.LogWeightSums
 import IPRADerivations.Algebra.FiniteSeries.LogWeightEuler
+import IPRADerivations.Algebra.FiniteSeries.LogDifferentialLaw
+import IPRADerivations.Algebra.FiniteSeries.LogWeightInner
+import IPRADerivations.Algebra.FiniteSeries.RootPowerAction
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
