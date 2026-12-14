@@ -338,6 +338,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordRescale
 import IPRADerivations.Algebra.FiniteSeries.RescaleProduct
 import IPRADerivations.Algebra.FiniteSeries.WordTwist
 import IPRADerivations.Algebra.FiniteSeries.TwistOrbit
+import IPRADerivations.Algebra.FiniteSeries.TwistStep
+import IPRADerivations.Algebra.FiniteSeries.TwistIteration
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
