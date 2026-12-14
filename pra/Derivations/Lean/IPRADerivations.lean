@@ -991,6 +991,7 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
 import IPRADerivations.Algebra.FiniteSeries.Indeterminate
 import IPRADerivations.Algebra.FiniteSeries.CoefficientMap
+import IPRADerivations.Algebra.FiniteSeries.DescendHom
 import IPRADerivations.Algebra.FiniteSeries.JetMap
 import IPRADerivations.Algebra.FiniteSeries.JetMapDilation
 import IPRADerivations.Algebra.FiniteSeries.JetMapRescale

@@ -837,3 +837,7 @@ evaluation by comparing the coefficients through the truncation degree.
 [MapFourier](MapFourier.lean) transports the ordinary and copied
 Fourier matrices entry by entry, allowing different representatives
 of the common scale.
+
+[DescendHom](DescendHom.lean) changes the source of a coefficient
+homomorphism when the two presentations have a common projection
+and the map is unchanged by that projection.
