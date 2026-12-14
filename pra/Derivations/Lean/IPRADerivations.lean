@@ -451,6 +451,9 @@ import IPRADerivations.Algebra.DividedPowers.CurveThetaJet
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRescale
 import IPRADerivations.Algebra.DividedPowers.OrdinaryThetaPair
 import IPRADerivations.Algebra.DividedPowers.OrdinaryDilation
+import IPRADerivations.Algebra.DividedPowers.OrdinaryPrincipal
+import IPRADerivations.Algebra.DividedPowers.OrdinaryPower
+import IPRADerivations.Algebra.DividedPowers.OrdinaryDilationWitness
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFactor
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
 import IPRADerivations.Algebra.DividedPowers.TableMonomial
