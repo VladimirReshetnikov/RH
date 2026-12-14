@@ -432,6 +432,11 @@ import IPRADerivations.Algebra.DividedPowers.EulerExpressions
 import IPRADerivations.Algebra.DividedPowers.EulerStep
 import IPRADerivations.Algebra.DividedPowers.EulerInitial
 import IPRADerivations.Algebra.DividedPowers.EulerTableStep
+import IPRADerivations.Algebra.DividedPowers.TableRestriction
+import IPRADerivations.Algebra.DividedPowers.TableShift
+import IPRADerivations.Algebra.DividedPowers.TableLocalMap
+import IPRADerivations.Algebra.DividedPowers.CurveMotionMap
+import IPRADerivations.Algebra.DividedPowers.TableInduction
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
