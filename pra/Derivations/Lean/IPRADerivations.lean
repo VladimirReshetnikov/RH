@@ -550,6 +550,9 @@ import IPRADerivations.Algebra.DividedPowers.TableCancellation
 import IPRADerivations.Algebra.DividedPowers.TableUnitStep
 import IPRADerivations.Algebra.DividedPowers.TableLinearUniqueness
 import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
+import IPRADerivations.Algebra.DividedPowers.TableCoefficient
+import IPRADerivations.Algebra.DividedPowers.TablePrimeRow
+import IPRADerivations.Algebra.DividedPowers.TablePrimeLog
 import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
 import IPRADerivations.Algebra.DividedPowers.TableInitial
