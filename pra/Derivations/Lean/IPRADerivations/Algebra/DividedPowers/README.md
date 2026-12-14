@@ -232,3 +232,34 @@ and [CurveThetaJet](CurveThetaJet.lean) convert the identity to
 ordinary jets. [OrdinaryRescale](OrdinaryRescale.lean) and
 [OrdinaryFactor](OrdinaryFactor.lean) recover equality of the
 rescaled tables themselves.
+
+## Dilation of theta ratios
+
+[CurveThetaMap](CurveThetaMap.lean) and
+[CurveThetaWeightsMap](CurveThetaWeightsMap.lean) transport V
+and T together with the two coordinates of the curve.
+
+[OrdinaryDilation](OrdinaryDilation.lean) defines membership
+in the image of dilation. [OrdinaryPrincipal](OrdinaryPrincipal.lean)
+handles cancellation and [OrdinaryPower](OrdinaryPower.lean)
+handles arbitrary internal exponents. Recover the preimage of
+a principal unit with [OrdinaryDilationWitness](OrdinaryDilationWitness.lean),
+or its dilation property from a coprime power with
+[OrdinaryDilationRoot](OrdinaryDilationRoot.lean).
+[OrdinaryRatio](OrdinaryRatio.lean) divides by a variable power
+using one inverse. [OrdinaryRatioFactor](OrdinaryRatioFactor.lean)
+connects this quotient to an exact rescaling identity.
+
+[OrdinaryThetaPair](OrdinaryThetaPair.lean) transports addition
+through changes of variable and correction factors. The
+parallelogram identities for quadratic coefficients and exponent
+weights are in [OrdinaryQuadratic](OrdinaryQuadratic.lean) and
+[OrdinaryWeightPair](OrdinaryWeightPair.lean).
+
+[MixedRatio](MixedRatio.lean) removes two weights at the speed
+l + mα. See [MixedRatioInitial](MixedRatioInitial.lean) for the
+four starting values and [MixedRatioStep](MixedRatioStep.lean)
+for propagation along each axis. [MixedRatioSpecial](MixedRatioSpecial.lean)
+uses α² = −δ to compare α − δ with (1 + α)α.
+[MixedRatioRecovery](MixedRatioRecovery.lean) restores the
+removed mixed factor when p does not divide 2δ.

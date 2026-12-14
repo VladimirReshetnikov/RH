@@ -1692,3 +1692,65 @@ through x and P. The [quotient calculation](../../../Derivations/Lean/IPRADeriva
 then uses an inverse of j modulo q^(d+1). The required generator,
 inverse, scalar identities, polynomial test and dilation are
 hypotheses. A uniform family of such data remains to be constructed.
+
+## The two inert tests through `a0a310c35`
+
+[The degree-seven theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSeptic.lean)
+gives the parameter packet, curve dilation and integral twist
+of the mapped series in one embedded conjunction. Its four
+coefficient tables are checked through degree twelve for A, B, C
+and degree three for P. The more general
+[polynomial criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertPolynomialTwist.lean)
+works with any speed α satisfying α² = −δ, with p odd and p ∤ δ.
+The scalar, extension, generator, inverse residue and degree-p²
+derivative conditions are still required. In particular this
+argument does not handle the ramified prime 7 for δ = 7.
+
+**One map suffices for mixed speeds.** Write F for the corrected
+curve series and let α be the speed of the map. In the truncated
+jet ring define
+
+```
+H(l,m) = F((l+mα)t) / F(t)^(l²+δm²)
+C      = H(1,1)
+U(l,m) = H(l,m) / C^(lm).
+```
+
+The input at α gives H(0,1). The other three starting values of
+U are one. Both exponents obey the parallelogram identity, so
+[theta addition](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesAddition.lean)
+propagates divisibility of U along either coordinate. In
+[the embedded induction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveMixedGrid.lean)
+the quantifier-free test compares a table with the dilation
+of its computed quotient. The induction carries two neighbors
+at a time. First take rows 0 and 1, then any column.
+
+At (δ,1) compare α − δ with (1 + α)α. The
+[composition identity](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/MixedRatioSpecial.lean)
+gives C^(2δ) times two factors already known to be dilations.
+Cancel the principal factors and use the inverse of 2δ modulo
+the principal unit period to recover C. Thus
+[every H(l,m)](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveGridRatio.lean)
+is a dilation. No new differential test is needed at l + mα.
+
+**Lifting the speed.** Put Z = l + mα and j = l² + δm².
+If F(Zt) = F(t)^j W(pt), then the correction before dilation
+at step i+1 is W(t)^(j^i) times the previous correction at Zt.
+[Iteration](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RescaleFactorPower.lean)
+uses this formula at each step. With q = p^k and d+1 ≤ k the
+[inverse residue](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistLiftInverse.lean)
+gj ≡ 1 modulo p suffices for the q^k-th power lift at precision
+q^(d+1). The [twist theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveMixedTwist.lean)
+uses the resulting factor at the lifted generator.
+[Transport of F](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesMap.lean)
+identifies the extension series with the image of the base series.
+
+[Mixed-ratio tests](tests/mixed_theta.py) check 32 lattice points
+each at p = 3 and 5, through degree p²−1. At both primes F fails
+index divisibility in degree p+1 while the ratios pass. The tests
+detect a change to C even after recomputing U.
+[Iteration tests](tests/factor_iteration.py) compare direct and
+binary composition and detect a wrong exponent at four primes.
+
+Section 7's logarithmic rows, the uniform source of the local data,
+and the global comparison remain open.

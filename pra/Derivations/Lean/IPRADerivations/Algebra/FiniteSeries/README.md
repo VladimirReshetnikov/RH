@@ -627,3 +627,18 @@ before a filtered coordinate change, including the power lost by
 shifting. [TwistQuotientFactor](TwistQuotientFactor.lean) reduces
 the twist quotient to a power of a single factor when the exponents
 are inverse modulo the period of a principal unit.
+
+[JetMapDilation](JetMapDilation.lean) transports dilation
+witnesses after normalizing the source. [JetMapRescale](JetMapRescale.lean)
+and [MonomialScaleMap](MonomialScaleMap.lean) transport changes of
+variable and scaled powers of monomials.
+
+[JetRescaleIteration](JetRescaleIteration.lean) commutes rescaling
+and dilation. [FactorIteration](FactorIteration.lean) computes the
+successive factors in [RescaleFactorPower](RescaleFactorPower.lean).
+[TwistLiftInverse](TwistLiftInverse.lean) lifts a single modular
+inverse to the precision required by [LiftedTwistFactor](LiftedTwistFactor.lean).
+
+[MixedNorm](MixedNorm.lean) computes the norm and the product lm
+on the lattice of speeds l + mα. [MixedSpeedInitial](MixedSpeedInitial.lean)
+identifies the boundary values and the product (1 + α)α.

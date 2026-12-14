@@ -115,6 +115,13 @@ in the library.
   also needs a generator with an invertible exponent, a compatible
   scalar correction and the curve dilation. See the
   [calculation and tests](../rh_ipra_last_mile/README.md#from-one-polynomial-to-the-integral-twist-through-8598b4079).
+* **Section 7, inert tests one and two.** The
+  [joint criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSeptic.lean)
+  uses a single degree-seven map for both tests. The
+  [mixed ratio calculation](../rh_ipra_last_mile/README.md#the-two-inert-tests-through-a0a310c35)
+  explains how the identity at α suffices at l + mα and its
+  lift. Constructing the arithmetic inputs and deriving the
+  logarithmic rows are separate obligations.
 * **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
   take either a comparison or a finite source at the changed
   row's trace height. Both require a tariff after subtracting

@@ -12989,6 +12989,14 @@ recovers index divisibility and proves the integral twist.
 The degree-seven example checks the differential test. Its
 exponent cannot supply the required inverse at 7.
 
+The [mixed-speed theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveMixedTwist.lean)
+uses only the polynomial test at α to obtain the twist at the lift of
+l + mα. The [degree-seven specialization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSeptic.lean)
+gives this twist together with the inert parameter packet and curve
+dilation. It assumes the finite coefficient rows, extension data,
+scalar and residue identities, and a derivative test. The logarithmic
+rows and uniform supply of these inputs remain open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
