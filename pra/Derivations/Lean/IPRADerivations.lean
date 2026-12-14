@@ -526,6 +526,7 @@ import IPRADerivations.Algebra.DividedPowers.RationalMapMotion
 import IPRADerivations.Algebra.DividedPowers.CurveRationalMap
 import IPRADerivations.Algebra.DividedPowers.RationalMapCertificate
 import IPRADerivations.Algebra.DividedPowers.CurvePolynomialCertificate
+import IPRADerivations.Algebra.DividedPowers.JetPolynomialCertificate
 import IPRADerivations.Algebra.DividedPowers.WeightedRationalMap
 import IPRADerivations.Algebra.DividedPowers.WeightedPolynomialMap
 import IPRADerivations.Algebra.DividedPowers.PolynomialMapAction
