@@ -56,6 +56,11 @@ itself has no GRH imports.
 | Expand a product over odd gaps | [LacunaryGaps](LacunaryGaps.lean), [LacunaryOdd](LacunaryOdd.lean), [FrobeniusProducts](FrobeniusProducts.lean) |
 | Split a square into diagonal and off-diagonal terms | [LacunaryDiagonal](LacunaryDiagonal.lean), [LacunarySquare](LacunarySquare.lean), [DiagonalHead](DiagonalHead.lean) |
 | Isolate the initial square and solve a doubled coefficient equation | [FrobeniusLeading](FrobeniusLeading.lean), [DoubleBelow](DoubleBelow.lean), [DoubleAt](DoubleAt.lean), [FrobeniusProjection](FrobeniusProjection.lean) |
+| Change coefficient systems, preserving addition, multiplication and powers | [CoefficientMap](CoefficientMap.lean), [JetMap](JetMap.lean), [JetMapScale](JetMapScale.lean) |
+| Map sums, monomials, exceptional coefficients and Frobenius gaps | [JetMapSums](JetMapSums.lean), [JetMapDouble](JetMapDouble.lean), [JetMapGaps](JetMapGaps.lean) |
+| Map occurrences and packed sums without removing repetitions | [JetMapOccurrences](JetMapOccurrences.lean), [JetMapWords](JetMapWords.lean) |
+| Bound the order of the gap sums and choose a quotient with initial zeros | [GapOrder](GapOrder.lean), [CutBelow](CutBelow.lean) |
+| Recover a residual on plain words from a supported equality | [WordResidual](WordResidual.lean) |
 
 ## Solving an additive Frobenius equation
 

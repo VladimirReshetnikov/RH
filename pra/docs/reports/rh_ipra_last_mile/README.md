@@ -160,3 +160,64 @@ logarithm, and justify the precision of the reduction to the parameter
 quotient. Then transport the linear forms and their multiplicities
 through the coupling identities and compare the original integral jet.
 The one-curve result alone gives no norm witness at either RH query.
+
+## The parameter quotient and the routed sum through `b386f8575`
+
+**Item 6 now has a computed residual.** In the degree-`D` presentation,
+take `X` to be the generator and let `Q = p^(2d)`, with `d > 0`.
+The [parameter hypotheses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedPacket.lean)
+include `1 ≤ I ≤ D`, the vanishing modulo `p` of the first `I`
+coefficients of the monic relation, `X^D = pU` and `UV = 1`.
+They hold for the two signed binomial examples above.
+[Projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectHom.lean) keeps the first
+`I` coefficients modulo `p`, with multiplication modulo `X^I`.
+Thus for the ramified example the projected coefficient algebra still
+has nilpotents. Dropping all positive powers of `X` would lose data.
+
+Given equal projections of two vectors, write their coordinatewise
+difference modulo `Q` as `pH + T` with `0 ≤ Tᵢ < p`. The first `I`
+entries of `T` are zero. The [quotient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaKernelLift.lean)
+is `X^(D-I) V H` plus the tail of `T` shifted down by `I` positions.
+Multiplication by `X^I` recovers the difference. The
+[series construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaKernelJet.lean)
+sets the low coefficients of the quotient to zero explicitly when
+the two series vanish there. Cancellation would fail, for instance
+because `(Q/p) X^(D-I)` is nonzero and annihilated by `X^I`.
+Run `python3 tests/parameter_quotient.py` for [independent checks](tests/parameter_quotient.py)
+using integer polynomial multiplication and monic reduction.
+
+**One curve.** [The lifting theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveLift.lean)
+allow separate multiples of `X^I` in the parameter and logarithm
+equations. They project the equations, solve them in the smaller
+algebra, then lift the difference from the main sum to a single
+residual with zero constant and linear coefficients. This step
+requires normalized input and the stated order bounds.
+
+**The network.** For an edge `i` with gap `eᵢ` and route `Tᵢ`, write
+`Hᵢ = ∑ᵤ zᵤ^(p^eᵢ) z_{Tᵢ(u)}`, with the route acting on the site
+and keeping the other indices fixed.
+[`project_xi_words`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectNetwork.lean) proves that the
+packed coupling projects to
+
+```text
+∑_{j < d} ∑_{i < r} ρ(Λᵢⱼ) Hᵢ^(p^j).
+```
+
+The [weight acts after powering](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrequencyAction.lean).
+The sum counts repeated monomials and the formula also holds
+when the degree is above the budget. Given this same expression
+for the projected source, [`projection_of_routed_sum`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectNetwork.lean)
+establishes the required equality for a supported, normalized source
+of order at least two. [`network_lift`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaNetworkLift.lean)
+computes one plain residual word table.
+[`comparison_of_projected_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedJet.lean)
+uses it in the previous determinant comparison, retaining the original
+integrality and source coefficient requirements, including degree zero.
+
+**What is open.** The curve side still needs its normalized generator,
+the two initial equations with precision control, the resolution for
+the integral linear forms and their multiplicities, and identification
+of the original integral series with the vacuum. The projected sum
+above is the target for that resolution. A larger local algebra may
+require the more general [original jet criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean).
+Neither of the two RH norm witnesses has been constructed.

@@ -12344,6 +12344,22 @@ verify the root and unit equations for the two indicated signs.
 Identifying the normalized curve unit and deriving its two residue
 equations are open.
 
+**Lifting through the parameter.** [Projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectHom.lean)
+reduces coefficients modulo `p` and keeps the first `I` coordinates.
+In the degree-`D` generator presentation,
+[`kernel_lift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaKernelLift.lean)
+computes a quotient by `X^I` for two inputs with the same image.
+[`inert_curve_lift` and `ramified_curve_lift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveLift.lean)
+give the one-curve expansions at the original precision from the
+specified parameter and exponent equations with errors.
+[`project_xi_words`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectNetwork.lean)
+identifies the projected coupling as a sum of weighted powers of
+routed pairs. [The projected jet criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedJet.lean)
+then needs equality with the projected source exponent, its support,
+order and normalization, the packet conditions, integrality and the
+original normalized read. [The residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaNetworkLift.lean)
+is computed once, before the word or coordinate is selected.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12377,8 +12393,8 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-original jet and residual, including integrality and the comparison
-with the scalar target. Produce one family of independent short columns and its metric, prove
+original jet and projected network identity, including integrality and
+the comparison with the scalar target. Produce one family of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
 cofinal norm witnesses remain open.
