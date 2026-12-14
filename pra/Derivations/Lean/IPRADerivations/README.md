@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **16,887 Lean modules** on 13 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **16,907 Lean modules** on 14 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -10,7 +10,7 @@ The library is built bottom-up:
 1. **`Core/`** — primitive arithmetic, provable-equality quotients (`Q Γ`), integer difference rings (`Groth (Q Γ)`), bounded sums/products/search, descent, and proof-producing tactics.
 2. **`Foundations/`** — bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and representation obstructions.
 3. **Subject libraries** — `Algebra/`, `Combinatorics/`, `DiophantineNumberTheory/`, `Geometry/`, `Probability/`, `Topology/`, represented `Analysis/`, and `AnalyticNumberTheory/`.
-4. **WIP Dirichlet GRH in iPRA** — [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 modules on 13 December 2026), tracked live in [`GRH-CLAIMS.md`](../../GRH-CLAIMS.md).
+4. **WIP Dirichlet GRH in iPRA** — [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 modules on 14 December 2026), tracked live in [`GRH-CLAIMS.md`](../../GRH-CLAIMS.md).
 5. **`Checks/`** — library-wide axiom audit (`Axioms.lean`), a stand-alone audit of the existence layer (`ExistenceMeans.lean`) and tactic test suites.
 
 When reading any theorem, inspect its Lean type to distinguish four roles (explained in [`ipra_proofs_structure`](../../../docs/reports/ipra_proofs_structure/README.md) and [`ipra_source_guide`](../../../docs/reports/ipra_source_guide/README.md)):
@@ -25,9 +25,9 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 |---|---:|---|
 | [`Core/`](Core/README.md) | 67 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
 | [`Foundations/`](Foundations/README.md) | 362 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 5 subdirectories. |
-| [`Algebra/`](Algebra/README.md) | 258 | [Finite series](Algebra/FiniteSeries/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
+| [`Algebra/`](Algebra/README.md) | 269 | [Finite series](Algebra/FiniteSeries/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
 | [`Analysis/`](Analysis/README.md) | 3,933 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
-| [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 11,582 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
+| [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 11,591 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
 | [`Combinatorics/`](Combinatorics/README.md) | 115 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
 | [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 221 | Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |

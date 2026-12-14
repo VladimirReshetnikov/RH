@@ -387,3 +387,53 @@ equations, including the coefficient representation and the scaling
 of each degree. The calculation above uses an auxiliary field. It
 does not identify that field with the reduction of the source. The
 common determinant and both RH norm bounds remain open.
+
+## From the two curve equations to the network through `34d553027`
+
+**Item 6.** [`comparison_of_curve_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveJet.lean)
+now uses the two reduced equations separately at each form. The
+tables in those equations may depend on the row. The argument
+scale `α` and exponent coefficient `λ` are common to all rows.
+
+Write `L` for one computed linear form, `A = αL` and `Y` for its
+reduced parameter. The hypothesis on `Y` is vanishing of the
+constant block and `Y = A + Y^q`, with the term `A` represented by
+its normalized first power. The [order of the form](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormOrder.lean)
+and [support of its square](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormSquare.lean) are proved from
+the packed variable table. The two calculations are as follows.
+
+| Branch | q | Reduced exponent | Gaps and weights before rescaling |
+|---|---|---|---|
+| [Inert](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertForm.lean) | `p²` | `λ Y^(p+1)` | `e = 2i+1` has weight `λ` |
+| [Ramified](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedForm.lean), odd p | `p` | `λ (Y² − A²/2)` | `e = 0` has weight `λ/2` at `j = 0`, then `λ`. Each positive gap has weight `2λ`. |
+
+The ramified input uses a normalized exponent and equality with
+`λ Y²` after doubling the exponent below the cubic block. This
+implements the correction without dividing a code by two.
+[Rescaling](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapRescale.lean) contributes the factor
+`α^((p^e+1)p^j)` to the coefficient of `L^((p^e+1)p^j)`.
+
+For positive `d`, [choose the least T](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean) with
+`d < p^T`. This is the digit count already used in the factorial
+estimate. Take `0 ≤ i < T` in the inert case and `0 ≤ e ≤ T`
+in the ramified case. The [outer sum](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapCutoff.lean) may run up
+to `j < d` because all rows from `T` on vanish. The proof at
+degree zero uses the original integrality condition alone.
+
+[Each source row](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveRow.lean) still has to be supported, have
+zero constant and linear blocks, and agree with the reduced exponent
+on the first `I` coordinates. [Quantification at a generator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveInputs.lean)
+allows separate witnesses for each row. The [network](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean)
+fixes all gaps, weights and permutations from the common data.
+
+Run `python3 tests/curve_forms.py` for an [independent comparison](tests/curve_forms.py)
+of direct iteration of the recurrence with the power sums. Over
+the field of order 27 the tests check 16 degree limits through 36
+and detect an omitted scale, a missing Frobenius shift on the scale
+and an incorrect shift on `λ`. The field of order 25 separates the
+half and double weights, which agree in characteristic three.
+
+**What remains.** The actual integral curve must supply the
+recurrence, the exponent equation and the agreement of coefficient
+representations. The normalized read, the determinant estimates and
+both cofinal RH norm witnesses remain open.

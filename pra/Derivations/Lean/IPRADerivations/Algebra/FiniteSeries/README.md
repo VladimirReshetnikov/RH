@@ -149,6 +149,27 @@ series. Only identifying the Frobenius powers needs characteristic
 its exact index. The more general `doubleBelow` applies to a whole
 initial range, including any preceding zero coefficients.
 
+## Evaluating the gap series of a linear form
+
+[FormOrder](FormOrder.lean) gives a lower bound for any linear
+combination. [BoundedSums](BoundedSums.lean) and [WordSquare](WordSquare.lean)
+bound the square of a packed linear form strictly below the cubic
+block. For degree limit `d`, take any `T ≤ d` with `d < p^T`.
+[GapCutoff](GapCutoff.lean) proves that the rows with lower Frobenius
+index `j ≥ T` vanish. Thus a table with just `T` columns suffices
+even in a sum written with `d` columns.
+
+Use [GapCoefficient](GapCoefficient.lean) to act by a coefficient
+representative on a power. [GapProgression](GapProgression.lean) reads
+the terms with gaps `1+k i` and a common weight. For the square,
+[DiagonalWeights](DiagonalWeights.lean) allows an exceptional first
+weight. [GapDiagonalRow](GapDiagonalRow.lean) separates gap zero
+from the doubled terms, and [GapDiagonal](GapDiagonal.lean) sums the
+rows. [ScaledDiagonal](ScaledDiagonal.lean) scales the first square
+alone. To rescale the entire argument by `X`, use
+[GapRescale](GapRescale.lean). Each coefficient acquires the factor
+`X^((p^e+1)p^j)` at gap `e` and lower index `j`.
+
 ## Counting repeated monomials
 
 `evalOccurrences` adds one monomial per index. The address and the

@@ -12456,6 +12456,21 @@ and [projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/Termin
 give [`comparison_of_cyclotomic_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicJet.lean)
 under the arithmetic, scale and source hypotheses.
 
+**Using the local recurrence on each form.** For positive degree take
+[the least digit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean) `T` with `d < p^T`.
+The [order of a packed form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormOrder.lean) and the
+[upper bound on its square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormSquare.lean) give the support
+conditions for the expansion on the scaled form. The
+[inert](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertForm.lean) and [ramified](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedForm.lean)
+identities put the argument scale to the power `(p^e+1)p^j`.
+The common exponent coefficient stays outside this power.
+A [single source row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveRow.lean) supplies its two reduced
+equations and agreement on retained coordinates. [Assemble the rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveInputs.lean)
+in a generated model with one [network and coefficient table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean).
+[`comparison_of_curve_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveJet.lean) then gives the comparison
+for the original source under the prime, branch, denominator, scale
+and source hypotheses.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12489,8 +12504,9 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-original jet and individual exponent equations for these computed forms,
-including integrality and the comparison with the scalar target. Produce one family of independent short columns and its metric, prove
+original jet and reduced curve equations at these forms. Prove agreement
+on retained coordinates, integrality and the comparison with the scalar
+target. Produce one family of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
 cofinal norm witnesses remain open.
