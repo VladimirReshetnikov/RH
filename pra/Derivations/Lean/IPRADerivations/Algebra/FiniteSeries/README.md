@@ -827,3 +827,6 @@ lists using only zero preservation and additivity.
 
 [MapSeparation](MapSeparation.lean) transports the period and all
 separation witnesses through a coefficient homomorphism.
+
+[MapLinearForm](MapLinearForm.lean) transports a linear form under a
+coefficient homomorphism from agreement on its live columns.
