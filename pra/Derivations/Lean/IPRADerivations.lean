@@ -281,6 +281,10 @@ import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
 import IPRADerivations.Algebra.FiniteSeries.Associativity
+import IPRADerivations.Algebra.FiniteSeries.Tables
+import IPRADerivations.Algebra.FiniteSeries.Constants
+import IPRADerivations.Algebra.FiniteSeries.Distributivity
+import IPRADerivations.Algebra.FiniteSeries.Order
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
