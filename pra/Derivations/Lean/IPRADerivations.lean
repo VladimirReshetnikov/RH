@@ -329,6 +329,7 @@ import IPRADerivations.Algebra.FiniteSeries.SingleSlot
 import IPRADerivations.Algebra.FiniteSeries.RightProduct
 import IPRADerivations.Algebra.FiniteSeries.WordMonomialSum
 import IPRADerivations.Algebra.FiniteSeries.WordTableProduct
+import IPRADerivations.Algebra.FiniteSeries.ActionSum
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
