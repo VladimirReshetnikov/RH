@@ -345,6 +345,9 @@ import IPRADerivations.Algebra.FiniteSeries.RescaleSum
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMonomial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDilation
 import IPRADerivations.Algebra.FiniteSeries.EvaluationRescale
+import IPRADerivations.Algebra.FiniteSeries.EvaluationArgument
+import IPRADerivations.Algebra.FiniteSeries.EvaluationTwist
+import IPRADerivations.Algebra.FiniteSeries.JetRescaleInitial
 import IPRADerivations.Algebra.FiniteSeries.EulerTaylor
 import IPRADerivations.Algebra.FiniteSeries.TaylorLog
 import IPRADerivations.Algebra.FiniteSeries.TaylorAction
