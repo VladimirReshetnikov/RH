@@ -285,3 +285,59 @@ from the normalized curve and a justified substitution into the linear
 form, with precision and coordinate compatibility. Identify the
 integral prefactor and source read with the original vacuum. The
 global rank, cost and norm obligations at the two RH queries remain.
+
+## The Fourier frame through `e4cc242f8`
+
+**Item 6 now has an explicit construction of the matrices.**
+The inputs for this construction are a root, site labels and small
+arithmetic tests. Supply the root `Z` in the auxiliary
+coefficient algebra with `Z^H = 1` and `H > 0`. For every `0 < j < H`,
+require an inverse of `1 − Z^j`. The labels `K[u]` must be distinct
+modulo `H`. For each edge at gap `e` with site permutation `T`, check
+
+```text
+p^e K[u] + K[T(u)] ≡ 0  (mod H).
+```
+
+This sign uses labels of the **dagger** coefficients. Let `H c = B²`,
+with `B` and `k` prime to `p`. Use the [computed inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FrameNormalization.lean)
+`a = (B k)⁻¹ mod p`. For each `h < H` form two rows on the sites,
+
+```text
+M[h,u] = a Z^(h K[u])      Y[h,u] = a Z^(−h K[u])      W[h] = c k².
+```
+
+All exponents are reduced modulo `H`. The [opposite labels](../../../Derivations/Lean/IPRADerivations/Foundations/OppositeResidues.lean)
+are computed with natural arithmetic. [The character calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CharacterOrthogonality.lean)
+gives `Yᵀ diag(W) M = 1`. The diagonal is `H c k² a² = 1`.
+For different columns the ratio `A` is a nontrivial power of `Z`.
+Write `D = (1−A)⁻¹`. The tail `A^h D` is periodic, and
+`A^h D = A^h + A^(h+1) D`. [Summing this identity](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GeometricCoefficients.lean)
+makes the off-diagonal entry zero.
+
+The [Fourier frame proof](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FourierFrame.lean)
+also gives `M[h,u]^(p^e) = Y[h,T(u)]`. For every local coordinate
+`s < b m`, [copy each row](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateCopies.lean)
+into the columns with remainder `s` and set its other entries to zero.
+The [copying argument](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GramCopies.lean)
+retains the resolved entry at equal remainders and gives zero at
+different remainders. The [network theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierRoutes.lean)
+now supplies every scalar equation used by the previous section.
+[`projection_of_fourier`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierProjection.lean)
+uses the result with the high-precision packet and the individual
+input equations. No matrix sum identity occurs in its hypotheses.
+
+Run `python3 tests/fourier_frame.py` for [independent checks](tests/fourier_frame.py)
+by polynomial multiplication with two local coordinates. Modulo
+`Φ₉` over `F₂`, the labels `1,7,4` give a three-cycle at gap one.
+Modulo `Φ₇` over `F₅`, the labels `1,2,4` do the same with weight
+28 and scale `1/14`. In `F₅[X]/(X²−1)`, the element `X` has order
+two but `1−X` annihilates `1+X`. The normalized diagonal is one
+while an off-diagonal entry is nonzero.
+
+**What remains.** Supply a compatible root and labels at the network
+primes. The proof combines repetitions into the integer weight in
+the finite algebra. Agreement with the characteristic-zero vacuum
+and its individual integral inputs still needs justification. The
+curve equations, precision control and the original source read
+remain open, as do the common determinant and both RH norm bounds.

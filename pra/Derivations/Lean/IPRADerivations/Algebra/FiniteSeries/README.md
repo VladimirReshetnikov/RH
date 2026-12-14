@@ -92,6 +92,37 @@ of further powers and coefficients. The multiplicities are integers.
 An arbitrary coefficient acts after the power and need not be fixed
 by Frobenius.
 
+## Building the matrix from character values
+
+Use [DualFrame](DualFrame.lean) to specify a weighted resolution
+`Yᵀ diag(W) M = 1`. [DualFrobenius](DualFrobenius.lean) computes
+the Gram row when the Frobenius power of a column of `M` is the
+corresponding column of `Y`. [ColumnPartners](ColumnPartners.lean)
+lifts this result to a matrix with independent coordinate copies.
+[CoordinateCopies](CoordinateCopies.lean) stores one row for each
+old row and residue class. [GramBlock](GramBlock.lean) evaluates
+that row's contribution, and [GramCopies](GramCopies.lean) uses
+[CoefficientBlocks](CoefficientBlocks.lean) to sum over the copies.
+
+For a concrete construction, [FourierFrame](FourierFrame.lean)
+takes one root of unity, distinct labels modulo its period, a scale
+and a weight. [SeparatedPowers](SeparatedPowers.lean) requires each
+nontrivial power to differ from one by a unit. [RootPowers](RootPowers.lean)
+reduces exponents modulo the period. [RootTable](RootTable.lean)
+and [FourierPoints](FourierPoints.lean) build the two tables of
+evaluation points. [PrimeScalar](PrimeScalar.lean) verifies that the
+scale is fixed by Frobenius and checks the normalization.
+
+For an arbitrary list of points, use [CharacterPoints](CharacterPoints.lean)
+and [CharacterTable](CharacterTable.lean) directly. [CharacterPair](CharacterPair.lean)
+computes a summand. [CharacterOrthogonality](CharacterOrthogonality.lean)
+evaluates its sum using [ConstantFold](ConstantFold.lean) or the
+[geometric sum](GeometricCoefficients.lean). The latter follows
+from [periodic telescoping](CoefficientPeriodic.lean).
+[CharacterPartners](CharacterPartners.lean) and
+[CoefficientPowers](CoefficientPowers.lean) transport a congruence
+of the points to every character power.
+
 ## Solving an additive Frobenius equation
 
 For a prime `p`, the extra class `ModularCoefficients` requires a scalar

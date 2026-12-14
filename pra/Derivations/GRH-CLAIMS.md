@@ -12388,6 +12388,17 @@ the sum of the actual exponents from separate equations for the terms.
 the per-form equations, the parameter presentation, integrality and
 the normalized read of that sum in the original source.
 
+**Building the matrix from a root of unity.** The
+[Fourier frame](Lean/IPRADerivations/Algebra/FiniteSeries/FourierFrame.lean)
+uses distinct labels modulo the order `H` and a root whose nontrivial
+powers differ from one by units. [Copying over the local coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSiteResolution.lean)
+reduces the [route equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierRoutes.lean)
+to `p^e K[u] + K[T(u)] ≡ 0 mod H` and the scalar normalization.
+[`projection_of_fourier`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierProjection.lean)
+computes the weights and the network projection from these inputs
+and the individual form equations. The root, labels and agreement
+with the actual curve remain to be established at the required primes.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12421,7 +12432,7 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-original jet, scalar resolution and individual exponent equations,
+original jet, compatible root and labels, and individual exponent equations,
 including integrality and the comparison with the scalar target. Produce one family of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
