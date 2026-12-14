@@ -12699,6 +12699,7 @@ import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Foundations.CrossingSearch
 import IPRADerivations.Foundations.BlockPartitionSum
 import IPRADerivations.Foundations.QuotientCoordinates
+import IPRADerivations.Foundations.OppositeResidues
 import IPRADerivations.Foundations.CoverLocal
 import IPRADerivations.Foundations.SumLocal
 import IPRADerivations.Foundations.EmbeddingBasics
