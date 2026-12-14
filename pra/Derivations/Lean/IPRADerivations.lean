@@ -606,6 +606,10 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryEvaluation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryExpression
 import IPRADerivations.Algebra.DividedPowers.OrdinaryInverse
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRationalMap
+import IPRADerivations.Algebra.DividedPowers.OrdinaryCubic
+import IPRADerivations.Algebra.DividedPowers.OrdinaryMap
+import IPRADerivations.Algebra.DividedPowers.OrdinaryFinite
+import IPRADerivations.Algebra.DividedPowers.OrdinaryRationalResidue
 import IPRADerivations.Algebra.DividedPowers.RationalAction
 import IPRADerivations.Algebra.DividedPowers.OrdinaryAddition
 import IPRADerivations.Algebra.DividedPowers.OrdinarySum
