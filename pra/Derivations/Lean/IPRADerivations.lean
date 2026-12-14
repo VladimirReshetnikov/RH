@@ -310,6 +310,7 @@ import IPRADerivations.Algebra.FiniteSeries.JetEuler
 import IPRADerivations.Algebra.FiniteSeries.JetEulerProduct
 import IPRADerivations.Algebra.FiniteSeries.JetEulerPower
 import IPRADerivations.Algebra.FiniteSeries.JetDilationSum
+import IPRADerivations.Algebra.FiniteSeries.ShiftDilationAction
 import IPRADerivations.Algebra.FiniteSeries.LogWeightDilation
 import IPRADerivations.Algebra.FiniteSeries.JetEulerMonomial
 import IPRADerivations.Algebra.FiniteSeries.JetEulerDilation
