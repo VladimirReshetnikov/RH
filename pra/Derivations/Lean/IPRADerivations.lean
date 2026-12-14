@@ -525,6 +525,7 @@ import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
 import IPRADerivations.Algebra.DividedPowers.SepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticThetaValues
+import IPRADerivations.Algebra.DividedPowers.SepticThetaTest
 import IPRADerivations.Algebra.DividedPowers.TableQuadratic
 import IPRADerivations.Algebra.DividedPowers.QuadraticCertificate
 import IPRADerivations.Algebra.DividedPowers.RationalMapExpressions
