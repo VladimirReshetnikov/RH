@@ -467,6 +467,8 @@ import IPRADerivations.Algebra.DividedPowers.CurveAddition
 import IPRADerivations.Algebra.DividedPowers.CurveAdditionDerivation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRing
 import IPRADerivations.Algebra.DividedPowers.WeightHom
+import IPRADerivations.Algebra.DividedPowers.WeightedPower
+import IPRADerivations.Algebra.DividedPowers.WeightedEvaluation
 import IPRADerivations.Algebra.DividedPowers.WeightedAddition
 import IPRADerivations.Algebra.DividedPowers.OrdinaryEvaluation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryExpression
