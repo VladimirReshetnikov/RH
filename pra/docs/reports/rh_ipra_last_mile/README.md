@@ -1193,3 +1193,31 @@ displayed endomorphism data for that same curve.
 The [remaining slope rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyData.lean) use the computed `Y`.
 They still require the logarithmic identity. The reduced products,
 integral twist, arithmetic reads and global estimates are also open.
+
+## The computed curve parameter through `0a123a4a3`
+
+**Item 6.** [`curve_parameter_equation`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveEndomorphism.lean)
+now uses the [parameter](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveParameter.lean) obtained from the
+same cleared table as the theta and slope calculations. If `y` is
+the translated coordinate, retain the terms of `y(pz)` of degree
+[congruent to one](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CongruencePart.lean) modulo `I`. This defines
+`T` without an auxiliary ordinary Taylor table. In the recurrence
+`y′ = 1 + 3x² − a y` we have `x(0) = y(0) = 0`. The
+[first cleared step](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedTangent.lean) therefore gives tangent
+`p`, and the selection preserves it.
+
+The [finite test](tests/curve_parameter.py) uses the inert exponents
+at `p = 3` through degree 17. For `a = 0`, the unscaled coefficient
+of degree 9 is `2/15`. Hence `b = (3^9−3)(2/15) = 2624` is a unit
+at 3. For both `a = 0` and `a = 3`, the test computes the degree 17
+term over the rationals and checks the endomorphism identity modulo
+`3^34` against the cleared table. It also checks exact division and
+the resulting residue equation.
+
+**Why the curve choice matters.** In the same scalar calculation
+with `π = p`, `ν = p²`, the first nonlinear row requires
+`p^ν b = (p^ν−p) T_ν`. For `(p,a) = (3,1)` or `(5,0)` the right
+side fails divisibility by `p^ν`. The recurrence alone cannot
+supply the endomorphism. We still need the CM construction giving
+the signed unit, gaps and identity at every required degree,
+as well as the logarithmic rows and the other open inputs above.

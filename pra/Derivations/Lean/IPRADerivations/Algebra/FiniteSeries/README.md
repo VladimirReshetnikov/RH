@@ -423,6 +423,11 @@ to zero. If `J Hₘ = 1` and the remainder starts in degree `m+I`,
 turns `T(Pz) = g(T)` into `P A = P E(A) + A(Pz)` for the shifted
 rescaling `A` of a positive-order series `T`.
 
+[Select a degree class](CongruencePart.lean) in a univariate series
+by retaining exactly the entries in degrees `j ≡ a mod m`. This preserves
+order bounds and keeps the linear coefficient when `a = 1`. Selected
+coefficient codes pass through unchanged.
+
 ## Taylor coefficients and derivatives
 
 [Binomial convolution](BinomialConvolution.lean) is the product rule

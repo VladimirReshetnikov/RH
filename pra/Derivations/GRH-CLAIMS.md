@@ -12829,6 +12829,13 @@ uses precision `p^(2d)` anew at each degree. The
 the slope rows for the same curve, reduced products, the integral
 twist and arithmetic reads.
 
+The [curve parameter](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveParameter.lean) is computed from the
+cleared translated coordinate by selecting degrees congruent to one
+modulo `I`. The [tangent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedTangent.lean) is `p`.
+[`curve_parameter_equation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveEndomorphism.lean) proves the
+dilation and lifted equation for this table under the remaining
+endomorphism hypotheses.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

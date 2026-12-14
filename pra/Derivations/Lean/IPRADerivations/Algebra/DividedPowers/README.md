@@ -23,7 +23,10 @@ V' = b + X            T' = −TV
 
 The minus signs use the natural scalar `q−1` at modulus `q`.
 The [history constructor](../../Foundations/SequenceHistory.lean)
-makes the partial table available to each update.
+makes the partial table available to each update. At the initial row
+both terms involving `X,Y` in the equation for `Y′` vanish. The
+[ordinary Taylor recurrence](CurveTangent.lean) therefore gives
+`Y′(0) = 1` in the coefficient algebra.
 [Projection on a prefix](CurvePrefix.lean) and
 [bounded induction on prefixes](../../Foundations/SequencePrefix.lean)
 show that only previous rows are read.
