@@ -631,6 +631,7 @@ import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticCertificate
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticThetaValues
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticThetaTest
+import IPRADerivations.Algebra.DividedPowers.DescendedSepticFactor
 import IPRADerivations.Algebra.DividedPowers.SepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticThetaValues
 import IPRADerivations.Algebra.DividedPowers.SepticThetaTest
