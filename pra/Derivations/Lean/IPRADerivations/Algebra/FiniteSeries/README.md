@@ -833,3 +833,7 @@ coefficient homomorphism from agreement on its live columns.
 
 [MapTaylor](MapTaylor.lean) maps a generated Taylor sum to a stored
 evaluation by comparing the coefficients through the truncation degree.
+
+[MapFourier](MapFourier.lean) transports the ordinary and copied
+Fourier matrices entry by entry, allowing different representatives
+of the common scale.
