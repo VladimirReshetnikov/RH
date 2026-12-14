@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **136 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **137 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -48,6 +48,15 @@ When the two caps are natural fractions `a/b` and `c/e`, the
 [same determinant](Gram/RationalGramBound.lean) satisfies
 `bounded (embed Q) (a^r · c^(m-r)) (b^r · e^(m-r))`. This is the form in
 which a product of scalar caps is priced by a sum of logarithms.
+
+The metric need not be diagonal. [A frame](Gram/RationalGramFrame.lean)
+is a table `A` of `b` rows with natural row weights whose weighted Gram
+determinant is `det H`. This is a presentation of the form as a weighted
+sum of squares of linear forms. Then `det(Yᵀ H Y)` is the weighted Gram
+determinant of the columns of `Y` read in the frame, and the two bounds
+hold with caps on the weighted squared norms of those framed columns.
+These norms are the diagonal entries of `Yᵀ H Y`. The proof uses the
+[column change](Gram/RowGramChange.lean) of a weighted Gram table.
 
 ## Catalog and related ledgers
 

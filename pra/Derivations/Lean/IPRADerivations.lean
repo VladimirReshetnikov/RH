@@ -17399,3 +17399,4 @@ import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Checks.AxiomCommand
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFrame

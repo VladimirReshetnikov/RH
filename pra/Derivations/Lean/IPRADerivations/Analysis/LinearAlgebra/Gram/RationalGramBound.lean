@@ -20,7 +20,8 @@ open GaussianRationalFiniteProduct (qprod)
 open GaussianRationalHorner (scalar_congr)
 open GaussianRationalL1 (nonnegative_of_representation nonnegative_of_lower)
 open GaussianRationalMetric (bounded bounded_of_cleared comparison_to_cleared)
-open RationalArgmin (denominator_positive)
+open GaussianRationalSyntheticBounds (natCode)
+open RationalArgmin (rationalLE denominator_positive)
 open RationalArithmetic (multiply represents)
 open RationalDeterminantGramMatrix (gramMatrix)
 open RationalGaussianEmbedding (embed embed_from_representation native scalarZero
@@ -63,6 +64,30 @@ private theorem natural_norm (X : PTm n) :
   rw [native, normSq_code]
   simp [ZT.toZ_ofNat, pow_two]
 
+/-- A nonnegative rational below `(a/b)^r·(c/e)^k` is bounded by the
+natural fraction with numerator `a^r·c^k` and denominator `b^r·e^k`. -/
+theorem fraction_bounded (Q a b c e r k : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (he : Γ ⊢[PRAAx] le one e)
+    (lower : Γ ⊢[PRAAx] rationalLE (natCode zero) Q)
+    (upper : Γ ⊢[PRAAx] rationalLE Q (multiply (power (ratio a b) r) (power (ratio c e) k))) :
+    Γ ⊢[PRAAx] bounded (embed Q) (pw a r*pw c k) (pw b r*pw e k) := by
+  let U := pw a r*pw c k
+  let V := pw b r*pw e k
+  let X := numerator Q
+  let d := denominatorOf Q
+  have hz : Γ ⊢[PRAAx] sign (scalarZero : PTm n) :=
+    nonnegative_of_representation _ zero one (le_refl one) (scalar_zero_represents one)
+  have rq := natural_representation Q (nonnegative_of_lower scalarZero Q hz lower)
+  have rc := cap_represents (ratio a b) (ratio c e) a b c e r k
+    (ratio_represents a b hb) (ratio_represents c e he)
+  have hV : Γ ⊢[PRAAx] le one V := Common.one_le_mul _ _ (pw_one_le hb r) (pw_one_le he k)
+  have cmp : Γ ⊢[PRAAx] le (V*X) (U*d) := comparison_to_cleared Q _ X U d V rq rc upper
+  refine bounded_of_cleared (embed Q) (native (ZT.ofNat X)) d U V (denominator_positive Q) hV
+    (embed_from_representation Q _ _ rq) ?_
+  exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] (V*X)*(V*X) ≐ (V*V)*(X*X)).eqTrans
+      (congrMul (.eqRefl _) (natural_norm X).eqSymm))
+    (by ipra_ring) (Common.mul_le_mul cmp cmp)
+
 /-- The determinant of `Yᵀ H Y` is bounded by the product of the caps
 of its weighted squared column norms, written as one natural fraction. -/
 theorem gram_bounded (w : PTm 2) (H Y m r x a b c e : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -72,27 +97,11 @@ theorem gram_bounded (w : PTm 2) (H Y m r x a b c e : PTm n) (hm : Γ ⊢[PRAAx]
     (aux : Γ ⊢[PRAAx] auxiliaryColumns w (matrix Y m m) m m r x (ratio c e)) :
     Γ ⊢[PRAAx] bounded (embed (determinant (gramMatrix H Y m) m))
       (pw a r*pw c (monus m r)) (pw b r*pw e (monus m r)) := by
-  let Q := determinant (gramMatrix H Y m) m
-  let k := monus m r
-  let U := pw a r*pw c k
-  let V := pw b r*pw e k
-  let X := numerator Q
-  let d := denominatorOf Q
   have h := gram_hadamard w H Y m r x (ratio a b) (ratio c e) hm hH hr
     (ratio_sign a b hb) (ratio_sign c e he) short aux
-  have hz : Γ ⊢[PRAAx] sign (scalarZero : PTm n) :=
-    nonnegative_of_representation _ zero one (le_refl one) (scalar_zero_represents one)
-  have rq := natural_representation Q (nonnegative_of_lower scalarZero Q hz h.andE₁)
-  have rc := cap_represents (ratio a b) (ratio c e) a b c e r k
-    (ratio_represents a b hb) (ratio_represents c e he)
-  have hV : Γ ⊢[PRAAx] le one V := Common.one_le_mul _ _ (pw_one_le hb r) (pw_one_le he k)
-  have cmp : Γ ⊢[PRAAx] le (V*X) (U*d) := comparison_to_cleared Q _ X U d V rq rc h.andE₂
-  refine bounded_of_cleared (embed Q) (native (ZT.ofNat X)) d U V (denominator_positive Q) hV
-    (embed_from_representation Q _ _ rq) ?_
-  exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] (V*X)*(V*X) ≐ (V*V)*(X*X)).eqTrans
-      (congrMul (.eqRefl _) (natural_norm X).eqSymm))
-    (by ipra_ring) (Common.mul_le_mul cmp cmp)
+  exact fraction_bounded _ a b c e r (monus m r) hb he h.andE₁ h.andE₂
 
+#print axioms fraction_bounded
 #print axioms gram_bounded
 
 end LeanProofs.IPRA.Analysis.RationalGramBound
