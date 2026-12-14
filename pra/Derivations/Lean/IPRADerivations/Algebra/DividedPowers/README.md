@@ -3,13 +3,14 @@
 Back to [Algebra](../README.md). The coefficient operations come from
 [Finite series](../FiniteSeries/README.md). Import
 `IPRADerivations.Algebra.DividedPowers.FactorialAgreement` for the
-full calculation and open `LeanProofs.IPRA.Algebra.DividedPowers`.
+comparison with ordinary coefficients and open `LeanProofs.IPRA.Algebra.DividedPowers`.
 
 For an ordinary coefficient `aᵢ` store the derivative `i! aᵢ`. In these
 coordinates differentiation shifts the index by one, and multiplication
 uses [binomial convolution](../FiniteSeries/BinomialConvolution.lean).
 The change of coordinates can lose information at finite precision.
-Every theorem here works in the direction of multiplying by factorials.
+The comparison only multiplies by factorials. The differential
+equations can also be used directly in these coordinates.
 
 ## Compute four series at once
 
@@ -46,3 +47,19 @@ identifies the computed derivatives with the transformed rows of
 any ordinary solution under the stated coefficient bounds and
 normalization of `b`. This implication does not require existence or
 uniqueness of an ordinary solution over the finite ring.
+
+## Recover the cubic
+
+[Readers](Readers.lean) specify the columns and their shifts.
+The [product rule](ProductRule.lean) differentiates the square
+and cube without factorials. [Linearity](ProductLinear.lean)
+allows multiplying either [differential equation](CurveProducts.lean)
+by an arbitrary derivative table.
+
+The [first integral](CurveInvariant.lean) follows by collecting the
+terms with `Y′` into `X′Y′` and using the second equation to eliminate
+`Y′`. [CurveCubic](CurveCubic.lean) supplies the initial value. Its
+conclusion for raw derivatives is `Y² + aXY = U X + X³` with products
+taken by binomial convolution. Here `U` denotes the coefficient unit.
+Keeping its action explicit allows general codes whose reduction
+may change their representation.

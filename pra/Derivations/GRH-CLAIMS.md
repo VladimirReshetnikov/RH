@@ -12884,6 +12884,12 @@ polynomial action of the lifted symmetry. They compute the
 Inert descent requires a retraction linear over the base.
 The two actions and residue tests remain arithmetic inputs.
 
+The [cubic](Lean/IPRADerivations/Algebra/DividedPowers/CurveCubic.lean) holds for the computed derivatives.
+[Clearing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean) and [finite iteration](Lean/IPRADerivations/Algebra/FiniteSeries/CubicEvaluation.lean)
+express [translated X](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedCubic.lean) as a polynomial in
+translated Y over the given packet. This supplies the second
+coordinate for the action problem.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

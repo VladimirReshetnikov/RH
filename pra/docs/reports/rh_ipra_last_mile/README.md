@@ -1370,3 +1370,50 @@ normalization give the correct selected series.
 the inert extension maps need uniform arithmetic realizations on
 the intended CM curves. The logarithmic twist, reduced comparison
 and global determinant estimates remain separate obligations.
+
+## Recovering one translated coordinate from the other through `80b2f9466`
+
+**Item 6.** Let `X, Y` be the translated coordinates from the
+differential system in [CurveHistory](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveHistory.lean).
+The [raw derivative identity](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveCubic.lean) uses binomial
+convolution. The calculation is
+
+```
+(Y² + aXY)′ = (2Y + aX)Y′ + aX′Y = X′(1 + 3X²) = (X + X³)′.
+```
+
+The coefficient unit acts on the linear `X` in the generic statement.
+The two constant terms vanish. These facts identify the full tables
+because differentiation of raw derivatives shifts the index by one.
+The [product rule](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ProductRule.lean) and
+[associativity](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/BinomialProduct.lean) hold even at orders divisible
+by the modulus.
+
+[Clearing the cube](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeCube.lean) requires applying the
+factorial weight product rule twice. This gives the
+[ordinary cubic](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean) for the computed series at
+`pz` modulo `p^k`. Apply the [iteration](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicIteration.lean)
+
+```
+R₀(t) = 0
+Rᵢ₊₁(t) = t² + at Rᵢ(t) − Rᵢ(t)³  mod t^(d+1)
+```
+
+to the cleared table. [Each step](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicPrefix.lean) gains one
+coefficient, so [the final evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicEvaluation.lean)
+recovers `X`. In particular,
+[`translated_x_polynomial`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedCubic.lean) proves
+`X(pz) = R_d(Y(pz))` through degree `d ≥ 1`. The tangent of `Y(pz)`
+is `p`, which need not be invertible. The same construction works
+at `p = 2`.
+
+[Checks](tests/translated_cubic.py) compare the outer polynomial
+against inversion over the rationals at the original unit tangent.
+They also give distinct polynomials with the same value after
+clearing. The theorem identifies a value, without claiming
+uniqueness of the outer coefficients from that value.
+
+This computes the other coordinate for use in addition and isogeny
+formulas. The action identities and the leading coefficient test for
+the intended CM data, the logarithmic identity, the reduced comparison
+and the global estimates are still open.

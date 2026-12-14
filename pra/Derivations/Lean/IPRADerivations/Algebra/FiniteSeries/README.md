@@ -511,6 +511,23 @@ sends a Cauchy product to this convolution without inverting any
 integers. See [Divided powers](../DividedPowers/README.md) for a
 simultaneous differential system computed this way.
 
+For raw derivatives, use [linearity](BinomialLinear.lean),
+[commutativity](BinomialComm.lean), the
+[degree-zero test](BinomialInitial.lean) and the [Leibniz rule](BinomialLeibniz.lean).
+To reassociate three factors, [restrict both sums](BoundedTriangles.lean)
+to the triangle, [count two disjoint choices](../../Combinatorics/BinomialDisjoint.lean)
+and [interchange the first two factors](BinomialAssociativity.lean).
+[BinomialProduct](BinomialProduct.lean) gives full associativity.
+
+To recover `X` from `Y` on `X + X³ = Y² + aXY`, use
+[CubicIteration](CubicIteration.lean) and [CubicEvaluation](CubicEvaluation.lean).
+[Product prefixes](JetProductPrefix.lean) give each
+[step](CubicPrefix.lean) one extra degree of agreement when both
+coordinates have zero constant term. [Substitution](CubicSubstitution.lean)
+commutes with the step at the indicated cutoff.
+[CubicCoefficients](CubicCoefficients.lean) evaluates the same step
+on two columns of one table.
+
 [Taylor evaluation](TaylorEvaluation.lean) evaluates a finite coefficient
 program at a jet, with separate bounds for the polynomial and the
 argument. [Dilation](TaylorDilation.lean) moves a scalar on the
