@@ -850,3 +850,8 @@ vanishing and normalization using an additive coefficient map.
 
 [GapPrecision](GapPrecision.lean) proves equality of gap sums at
 any two indices beyond the vanishing threshold.
+
+[FoldExchange](FoldExchange.lean) exchanges nested coefficient sums on a rectangle.
+[CharacterTrace](CharacterTrace.lean) computes the sum of a polynomial with m
+coefficients evaluated on the powers of a separated root of period m.
+The result is m times its constant coefficient.

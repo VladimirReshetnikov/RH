@@ -294,6 +294,8 @@ import IPRADerivations.Algebra.FiniteSeries.RootPowers
 import IPRADerivations.Algebra.FiniteSeries.SeparatedPowers
 import IPRADerivations.Algebra.FiniteSeries.SeparationLift
 import IPRADerivations.Algebra.FiniteSeries.CharacterProjection
+import IPRADerivations.Algebra.FiniteSeries.FoldExchange
+import IPRADerivations.Algebra.FiniteSeries.CharacterTrace
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitAverage
