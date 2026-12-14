@@ -672,6 +672,7 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateNormalization
 import IPRADerivations.Algebra.FiniteSeries.EvaluationComposition
 import IPRADerivations.Algebra.FiniteSeries.RescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RescaleIteration
+import IPRADerivations.Algebra.FiniteSeries.ActionComposition
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
 import IPRADerivations.Algebra.FiniteSeries.CubicIteration
