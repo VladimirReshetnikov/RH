@@ -293,6 +293,8 @@ import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
 import IPRADerivations.Algebra.FiniteSeries.GradedProduct
+import IPRADerivations.Algebra.FiniteSeries.Support
+import IPRADerivations.Algebra.FiniteSeries.SupportPower
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
