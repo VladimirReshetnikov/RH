@@ -387,6 +387,7 @@ import IPRADerivations.Algebra.FiniteSeries.RamifiedLogEuler
 import IPRADerivations.Algebra.FiniteSeries.JetEulerSumAction
 import IPRADerivations.Algebra.FiniteSeries.RamifiedInnerEuler
 import IPRADerivations.Algebra.FiniteSeries.RamifiedDifferentialLaw
+import IPRADerivations.Algebra.FiniteSeries.QuadraticDifferential
 import IPRADerivations.Algebra.FiniteSeries.RamifiedDifferentialProduct
 import IPRADerivations.Algebra.FiniteSeries.CongruenceZeroLeading
 import IPRADerivations.Algebra.FiniteSeries.SumActionScale
