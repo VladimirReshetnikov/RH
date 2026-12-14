@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **135 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **136 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -43,6 +43,11 @@ the transpose with its columns scaled, so the product rule, the scaling
 rule and the transpose rule give `(∏ w) · det(Y)²` on both sides. The
 bound itself is the [mixed Hadamard bound](Gram/RowGramMixedHadamard.lean)
 for weighted row tables.
+
+When the two caps are natural fractions `a/b` and `c/e`, the
+[same determinant](Gram/RationalGramBound.lean) satisfies
+`bounded (embed Q) (a^r · c^(m-r)) (b^r · e^(m-r))`. This is the form in
+which a product of scalar caps is priced by a sum of logarithms.
 
 ## Catalog and related ledgers
 

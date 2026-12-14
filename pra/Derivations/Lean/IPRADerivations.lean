@@ -17382,3 +17382,4 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.Gauss
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Checks.AxiomCommand
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramHadamard
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramBound
