@@ -348,6 +348,7 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationRescale
 import IPRADerivations.Algebra.FiniteSeries.EvaluationArgument
 import IPRADerivations.Algebra.FiniteSeries.EvaluationTwist
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDegree
+import IPRADerivations.Algebra.FiniteSeries.EvaluationEntry
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOrder
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusMonomial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationFrobenius
