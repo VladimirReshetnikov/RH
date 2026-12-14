@@ -12058,6 +12058,33 @@ products agree. The exponential weight already accounts for `L!`.
   tag and vanish at rejected indices. [The sum identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean)
   proves agreement with the filtered list.
 
+#### A divisible error in the exponential
+
+One step of the normal-form argument replaces an exponent by a
+congruent one. Suppose their difference before applying the factor
+`X^(p+1)/p` is `X^I E`. In the same monic algebra, write
+`v = m + v_p(m!)`. The scale equations `D = (p−1)C` and
+`p+1+I = D+C` give the [parameter power identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPower.lean)
+
+```
+X^((p+1+I)m) = p^v · U^v · X^(C · digitSum_p(m)).
+```
+
+The [ratio](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRatio.lean) `p^v / (p^m m!)` is integral at `p`. Multiplying
+its residue by `U^v · X^(C · digitSum_p(m))` computes the
+[correction coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrection.lean) at arbitrary positive
+prime-power precision. Multiplication by the original denominator
+recovers the parameter power. A separate [scaling identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaAbsorb.lean)
+allows a larger common clearing exponent without cancelling a
+nonunit in the residue algebra.
+
+Given a coefficient of each of `E^0, …, E^H`, the
+[truncated sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionSum.lean) constructs the integral contribution
+of this exponential to that coefficient. For `2H ≤ d`, multiplying
+the result by `p^d` gives the sum cleared term by term. This step
+still needs the actual divisibility of the error and the coefficient
+data for its powers.
+
 **Remaining application to RH.** Identify the rational jet and
 realize the simultaneous comparisons for the actual theta series.
 This requires the algebra, root and unit, the two integral tables,
