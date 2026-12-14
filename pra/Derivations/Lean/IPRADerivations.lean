@@ -455,6 +455,9 @@ import IPRADerivations.Algebra.DividedPowers.CurveAdditionDerivation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRing
 import IPRADerivations.Algebra.DividedPowers.WeightHom
 import IPRADerivations.Algebra.DividedPowers.WeightedAddition
+import IPRADerivations.Algebra.DividedPowers.OrdinaryEvaluation
+import IPRADerivations.Algebra.DividedPowers.OrdinaryExpression
+import IPRADerivations.Algebra.DividedPowers.OrdinaryInverse
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
