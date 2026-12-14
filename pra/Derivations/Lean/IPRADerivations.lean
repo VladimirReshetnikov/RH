@@ -309,6 +309,9 @@ import IPRADerivations.Algebra.FiniteSeries.CongruenceStep
 import IPRADerivations.Algebra.FiniteSeries.JetEuler
 import IPRADerivations.Algebra.FiniteSeries.JetEulerProduct
 import IPRADerivations.Algebra.FiniteSeries.JetEulerPower
+import IPRADerivations.Algebra.FiniteSeries.JetDilationSum
+import IPRADerivations.Algebra.FiniteSeries.LogWeightDilation
+import IPRADerivations.Algebra.FiniteSeries.JetEulerMonomial
 import IPRADerivations.Algebra.FiniteSeries.JetEulerDilation
 import IPRADerivations.Algebra.FiniteSeries.JetEulerRescale
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
