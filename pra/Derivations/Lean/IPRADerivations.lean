@@ -350,6 +350,7 @@ import IPRADerivations.Core.MultiSums
 import IPRADerivations.Core.Permutation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Halving
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderPower
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
