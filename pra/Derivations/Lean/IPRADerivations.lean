@@ -11729,6 +11729,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrbitColu
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrbitIndices
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Generator
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrderRoot
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.RootDegree
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.PaddedDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Separation
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Constants
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.RootIndex
