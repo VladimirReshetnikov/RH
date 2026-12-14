@@ -11533,16 +11533,57 @@ products in `∑_{a<m} L(s,a)^k L(t,a)` modulo `p^(H+1)`.
   to a scalar multiple of this coefficient when the assigned grade
   covers the full label charge.
 
-**Remaining application to RH.** Construct the powered expansions of
-the actual scaled transposed pairings and prove the cleared comparisons
-in [LiftDual.poweredRows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPowered.lean).
-The paired product covers one edge and row. The full series still
-needs the Gaussian block identities, support and exponent bounds,
-and control of the denominators when combining the factors. Choose
-the actual selectors and permutations, bound their counts and fees,
-and exhibit nonvanishing for the same determinant used in the global
-size estimate. The two cofinal bounds for the ordinary queries remain
-open.
+#### Products of paired coefficients and the finite dual column
+
+For a fixed network, degree bound `d` and lift precision, a
+[record](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordChargeRecord.lean)
+contains a list of `m` exponents `J`, an occurrence table, a prefactor
+monomial and a rational scalar. Block `i` contains `p^(J[i])` occurrences.
+Each occurrence specifies the edge, site, row, lift coordinate and
+output label of its own paired coefficient. Let `Z` be the product
+of these coefficients.
+
+* The [support test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductFiltered.lean)
+  returns zero if the sum of degrees including the prefactor exceeds
+  `d`, or if the sum of packed labels misses the requested output.
+  For a surviving nonzero product the
+  [exact charge identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductPrefactor.lean)
+  follows from the degrees of all occurrences and addition without
+  carries. Only the [last address in each block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordChargeSelected.lean)
+  must pass the edge, site, row and coordinate bounds.
+* Before multiplying by the scalar the rational term is
+  `p^u Z / (p^v p^m m!)`. Write `a = (p+1)m`.
+  [Choose](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordScaleBalanceChoice.lean)
+  `u = ⌈max(a−d,0)/D⌉` and `v = ⌊max(d−a,0)/D⌋`.
+  The difference `u−v` is minimal subject to `a + Dv ≤ d + Du`.
+  Any extra prime power can be
+  [absorbed into the scalar](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductCanonical.lean).
+  This also handles exponent-zero edges.
+* [LiftSubst.word_sum_integral](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductSum.lean)
+  proves in iPRA that multiplying the entire filtered sum by `p^h`
+  gives a prime-integral rational, where `h` is the output allowance
+  `needed`. The hypotheses on the table are the selected address
+  bounds and prime integrality of its scalars. The result uses the
+  original network, primality and scale hypotheses.
+* Let `c` be the common jet denominator times `d!` and `K = v_p(c)`.
+  [LiftSubst.columnExpansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductExpansion.lean)
+  asks for a valid table and agreement of its sum times `c` with the
+  actual finite dual column at precision `max(K−h,0)`.
+  [Multiplication by the allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductPrecision.lean)
+  restores the full clearing order. If such tables exist for every
+  live output and lift coordinate,
+  [graded_of_expansions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductRows.lean)
+  supplies the hypothesis of
+  [LiftDual.graded_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors.lean).
+
+**Remaining application to RH.** Construct those tables for the source
+jet. Derive the Gaussian block expansion, prove that its scalars are
+prime-integral after the degree correction and verify the finite
+column comparison. The word estimate alone gives no such identity.
+Choose the actual selectors and permutations, bound their counts and
+fees, and exhibit nonvanishing for the same determinant used in the
+global size estimate. The two cofinal bounds for the ordinary queries
+remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
