@@ -606,6 +606,7 @@ import IPRADerivations.Algebra.DividedPowers.ImaginaryLift
 import IPRADerivations.Algebra.DividedPowers.EighthLift
 import IPRADerivations.Algebra.DividedPowers.ConstantPowerTest
 import IPRADerivations.Algebra.DividedPowers.ExtensionRoots
+import IPRADerivations.Algebra.DividedPowers.ShiftedPower
 import IPRADerivations.Algebra.DividedPowers.SepticPrimeTheta
 import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
