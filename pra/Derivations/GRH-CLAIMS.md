@@ -11629,14 +11629,49 @@ of these coefficients.
   supplies the hypothesis of
   [LiftDual.graded_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors.lean).
 
-**Remaining application to RH.** Construct those tables for the source
-jet. Derive the Gaussian block expansion, prove that its scalars are
-prime-integral after the degree correction and verify the finite
-column comparison. The word estimate alone gives no such identity.
-Choose the actual selectors and permutations, bound their counts and
-fees, and exhibit nonvanishing for the same determinant used in the
-global size estimate. The two cofinal bounds for the ordinary queries
-remain open.
+#### From coupling powers to a finite table
+
+Write `q = p^(H+1)` for the lift modulus and `F` for its degree.
+Fix a list of edges `A` and exponents `J`. The following iPRA
+derivations handle one product in the Gaussian expansion.
+
+* [LiftSubst.eval_coupling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingGamma.lean)
+  evaluates the substituted polynomial of an edge on a lifted
+  assignment. In the original sum, the two factors use the same
+  row and column, and the second site is the image of the first
+  under the edge permutation. [LiftSubst.eval_selected_product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingProducts.lean)
+  proves the corresponding evaluation for a product of selected
+  powers with a prefactor, under the route, range and degree
+  conditions. This is an evaluation identity.
+* Let `R = ∑ᵢ p^(J[i])` and `W = (d+1)^N` for `N` output slots.
+  The product has [one choice among Q·b·W terms per occurrence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingWidth.lean).
+  For each prefactor term the [table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingCatalogue.lean)
+  uses all pairs `t < (Q·b·W)^R` and `w < F^R`. The two indices
+  independently select polynomial terms and lift coordinates.
+  The [total degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSchedule.lean) depends only on the
+  edge and exponent lists. [LiftSubst.catalogue_integral](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingCatalogueSum.lean)
+  proves the allowance estimate for this entire table given
+  in-range edges, a prime-integral scalar and the network and
+  scale hypotheses. Natural multipliers may depend on `w`.
+* At a fixed `t`, [LiftSubst.network_weight](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNetworkWeight.lean)
+  identifies the product of selected coordinates with the
+  numerator product before reduction. Choose the multipliers
+  from the [products of basis vectors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingBasis.lean) and
+  a common lift multiplier. Then
+  [LiftSubst.raw_network_projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingProjection.lean)
+  proves that summing these raw terms over `w` and reducing
+  modulo `q` gives the specified coordinate of the lifted product
+  of the selected vectors, including the common multiplier.
+
+**Remaining application to RH.** Match the packed label and vector
+of each sparse product term with the selected occurrences. Pass
+from the raw sum to the filtered, scaled rational sum. Derive the
+Gaussian expansion of the actual source jet, including integrality
+of the corrected scalars, and prove the cleared comparison with
+each finite dual column. Choose the actual selectors and permutations,
+bound their counts and fees, and prove nonvanishing for the same
+determinant used in the global size estimate. The two cofinal
+bounds for the ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
