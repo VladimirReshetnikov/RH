@@ -277,6 +277,9 @@ import IPRADerivations.Algebra.DescentPigeonhole
 import IPRADerivations.Algebra.FiniteSeries.Coefficients
 import IPRADerivations.Algebra.FiniteSeries.Folds
 import IPRADerivations.Algebra.FiniteSeries.CoefficientBinomial
+import IPRADerivations.Algebra.FiniteSeries.CoefficientPowers
+import IPRADerivations.Algebra.FiniteSeries.CoefficientPeriodic
+import IPRADerivations.Algebra.FiniteSeries.CharacterTable
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
