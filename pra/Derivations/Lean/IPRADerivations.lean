@@ -444,6 +444,10 @@ import IPRADerivations.Algebra.DividedPowers.ThetaPolynomialTest
 import IPRADerivations.Algebra.DividedPowers.CurveThetaQuotient
 import IPRADerivations.Algebra.DividedPowers.ThetaRationalMap
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
+import IPRADerivations.Algebra.DividedPowers.TableMonomial
+import IPRADerivations.Algebra.DividedPowers.GaussianRows
+import IPRADerivations.Algebra.DividedPowers.TableGaussian
+import IPRADerivations.Algebra.DividedPowers.GaussianParity
 import IPRADerivations.Algebra.DividedPowers.TableFinite
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
