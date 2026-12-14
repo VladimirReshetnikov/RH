@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCharge
 
 /-! Exact coefficient prices at a finite place, including vanishing
@@ -12,41 +13,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedValuation
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_greatest')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open PolynomialBisection (zle_congr)
 open Primes (prime)
 open RationalArithmetic (multiply multiply_guard)
 open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero)
-open RationalNormalForm (wellFormed denominator_positive)
+open RationalNormalForm (wellFormed)
 open RationalPrimeValuation (nonzero value value_multiply value_ratio)
-open RationalSupMetric (numeratorOf denominatorOf)
 open TerminalIndexedCharge (weight)
 open TerminalIndexedFactors (factors)
-open Valuation (val val_eq_succ_pred_of_dvd)
-open ValuationMul (val_zero_of_not_dvd not_dvd_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem integral_of_nonnegative (p x : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] wellFormed x)
     (h : Γ ⊢[PRAAx] nonzero x ⟶ zle (ZT.ofNat zero) (value p x)) :
-    Γ ⊢[PRAAx] integral p x := by
-  let A := zabs (numeratorOf x)
-  let D := denominatorOf x
-  have hd := Common.pos_of_one_le (denominator_positive (Γ := Γ) x)
-  change Γ ⊢[PRAAx] neg (dvd p D)
-  ipra_enter [bad] with [hp,hx,h,hd]
-  have u : dvd p D :: Γ ⊢[PRAAx] neg (dvd p A) := .impI
-    ((not_dvd_one hp.andE₁).wk.impE (dvd_congr hx.andE₂.andE₂.wk
-      (gcd_greatest' (prime_eq_succ_pred hp.wk) Prf.hyp0 bad.wk)))
-  ipra_cases (zero_or_succ A) as [hz,hs] with [hp,h,hd,bad,u]
-  · exact u.impE (dvd_congr hz.eqSymm (rem_zero p))
-  have ua := val_zero_of_not_dvd hp.andE₁ hs u
-  have vd := Order.zero_lt_of_eq_succ (val_eq_succ_pred_of_dvd hp.andE₁ hd bad)
-  have paid := h.impE (Order.zero_lt_of_eq_succ hs)
-  have bound := le_congr (zero_add (val p D)) ((add_zero (val p A)).eqTrans ua) paid
-  exact le_lt_absurd _ bound vd
+    Γ ⊢[PRAAx] integral p x :=
+  RationalPrimeIntegralSum.integral_of_nonnegative p x hp hx h
 
 def pays (p x a b k : PTm n) :=
   nonzero x ⟶ zle (ZT.ofNat zero) (value p x + ZT.ofNat k*(⟨a,b⟩ : ZT n))
@@ -82,6 +64,7 @@ theorem scaled (p x a b k : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       le_congr ((zero_add _).eqTrans d).eqSymm (.eqRefl _) (zero_le _)
     exact zle_congr rfl (ZT.toZ_eq (read p x a b k hp hx)) ok
 
+#print axioms integral_of_nonnegative
 #print axioms scaled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedValuation
