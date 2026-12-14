@@ -134,5 +134,40 @@ coefficient needs a preimage in the base algebra.
 The univariate coefficient test and the equality of the entire
 weighted sum with the embedded base exponent remain hypotheses.
 The theorem also assumes distinct labels, compatible routes,
-1 ≤ I ≤ 8, T ≤ d and d < 3ᵀ. It does not identify the result with
+1 ≤ I ≤ 8 and d < 3ᵀ. It does not identify the result with
 a global source or supply either ordinary determinant bound.
+
+## The four-site coefficient calculation at three
+
+The [coefficient test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeTable.lean) now holds for the
+[explicit slope program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeCoefficients.lean) in the degree-32
+extension. The proof [lifts the table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLiftedTable.lean) through the
+[residue embedding](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueEmbedding.lean). For this choice of
+coefficients no univariate table identity remains to check.
+
+[three_network](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeNetwork.lean) uses the four primitive labels
+of period five. For any r and 1 ≤ d < 3ʳ it computes both the edge
+table and an exponent in the base algebra. The
+[precision comparison](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapPrecision.lean) lets one r work over
+the whole range. The [return map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReturnProjection.lean) acts on
+the sum of the rows **before** exponentiation. Thus the
+[projected network](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaObservedNetwork.lean) needs no preassigned
+base exponent. This does not prove the lift of an independently
+specified exponent agrees with the original sum, as required
+in the earlier [quartic resolution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticResolution.lean).
+
+For any prefactor, [three_read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeRead.lean) computes each
+coordinate for every word of the given degree in a generated
+model. [threeSource](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeComparison.lean) still asks for integrality
+of 3^(2d) times each prescribed coefficient at three. In positive
+degree it also asks for one choice of parameters and prefactor
+that gives the prescribed normalized vector for every word.
+These are conditions on the actual global coefficients.
+
+[three_product_floor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFloor.lean) applies the comparison at the
+trace height of the changed row. It takes 2r ≤ J+1, the degree
+cutoff, the source above, the column and budget conditions and
+the numerical tariff. It supplies a lower bound for the valuation
+of one product. Construction of the common family, the other
+local estimates and the determinant bounds at N and 2N remain
+open.
