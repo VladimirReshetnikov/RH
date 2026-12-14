@@ -366,6 +366,7 @@ import IPRADerivations.Algebra.FiniteSeries.JetMapPair
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogProjection
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogPair
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogOff
+import IPRADerivations.Algebra.FiniteSeries.RamifiedLogShort
 import IPRADerivations.Algebra.FiniteSeries.LogWeightProjection
 import IPRADerivations.Algebra.FiniteSeries.CongruencePeriod
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
