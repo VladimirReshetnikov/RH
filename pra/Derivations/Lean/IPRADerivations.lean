@@ -284,6 +284,10 @@ import IPRADerivations.Algebra.FiniteSeries.GeometricCoefficients
 import IPRADerivations.Algebra.FiniteSeries.ConstantFold
 import IPRADerivations.Algebra.FiniteSeries.CharacterPair
 import IPRADerivations.Algebra.FiniteSeries.CharacterPartners
+import IPRADerivations.Algebra.FiniteSeries.CharacterOrthogonality
+import IPRADerivations.Algebra.FiniteSeries.CharacterPoints
+import IPRADerivations.Algebra.FiniteSeries.RootTable
+import IPRADerivations.Algebra.FiniteSeries.RootPowers
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
