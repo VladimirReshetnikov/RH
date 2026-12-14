@@ -327,6 +327,7 @@ import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
+import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
 import IPRADerivations.Algebra.FiniteSeries.ConstantCoefficient
 import IPRADerivations.Algebra.FiniteSeries.SumConstant
