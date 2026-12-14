@@ -501,6 +501,8 @@ import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerKummer
 import IPRADerivations.Algebra.DividedPowers.RationalMapIdentity
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
+import IPRADerivations.Algebra.DividedPowers.TableQuadratic
+import IPRADerivations.Algebra.DividedPowers.QuadraticCertificate
 import IPRADerivations.Algebra.DividedPowers.RationalMapExpressions
 import IPRADerivations.Algebra.DividedPowers.RationalVelocity
 import IPRADerivations.Algebra.DividedPowers.WeightedVelocity
