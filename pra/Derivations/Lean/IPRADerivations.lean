@@ -337,6 +337,8 @@ import IPRADerivations.Algebra.FiniteSeries.PairingColumns
 import IPRADerivations.Algebra.FiniteSeries.GapTerm
 import IPRADerivations.Algebra.FiniteSeries.PairingGap
 import IPRADerivations.Algebra.FiniteSeries.WeightedColumns
+import IPRADerivations.Algebra.FiniteSeries.WeightedMap
+import IPRADerivations.Algebra.FiniteSeries.WeightedSupport
 import IPRADerivations.Algebra.FiniteSeries.GapSeries
 import IPRADerivations.Algebra.FiniteSeries.GapFamily
 import IPRADerivations.Algebra.FiniteSeries.GapExchange
