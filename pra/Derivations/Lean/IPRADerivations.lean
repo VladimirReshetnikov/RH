@@ -328,6 +328,9 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusSum
 import IPRADerivations.Algebra.FiniteSeries.LinearForm
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusSumIterate
 import IPRADerivations.Algebra.FiniteSeries.LinearFrobenius
+import IPRADerivations.Algebra.FiniteSeries.FormPairing
+import IPRADerivations.Algebra.FiniteSeries.PairingRows
+import IPRADerivations.Algebra.FiniteSeries.PairingColumns
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusTails
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusUnique
