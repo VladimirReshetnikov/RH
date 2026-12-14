@@ -171,3 +171,44 @@ the numerical tariff. It supplies a lower bound for the valuation
 of one product. Construction of the common family, the other
 local estimates and the determinant bounds at N and 2N remain
 open.
+
+## The four-site exponent in the base algebra
+
+[three_exponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeExponent.lean) identifies the exponent in
+[threeResult](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeNetwork.lean) for every positive degree. It equals
+a term computed in the base algebra without choosing either
+auxiliary quadratic extension. The equality holds at full
+precision, before reducing modulo 3. The other component of
+[threeResult](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeNetwork.lean), the edge table, still uses the
+extension.
+
+Here is the calculation for a general period m ≥ 2. Replace the
+auxiliary root Z by a symbol X with Xᵐ = 1. At a fixed copy c,
+[specialize row one](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FourierSpecialize.lean) by evaluating X at Zʰ.
+This gives row h of the target matrix. The same
+[evaluation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicPoint.lean) transports [every power of the
+form](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicFourier.lean). For each word address, summing the m
+evaluations of the resulting polynomial gives m times its
+[constant coefficient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CharacterTrace.lean). This uses the
+separation of the powers of Z and requires no division by m.
+
+[cyclic_descent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicDescent.lean) gives a base table for each
+sum of powers. [Exchange the sums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TaylorTrace.lean) over the
+Fourier points and the Taylor indices to [descend a copy](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicTaylor.lean).
+Then [regroup the rows](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SumStrides.lean) by their copy index and
+apply the common weight once. [cyclic_weighted](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicWeighted.lean)
+proves that the lift of this explicit table is the full weighted
+sum. [observed_trace](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicReturn.lean) proves that the earlier
+linear return recovers this same table.
+
+[threeSource](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeComparison.lean) now asks for S and W in positive
+degree, with no auxiliary s or t. The integrality and normalized
+equality with the prescribed global coefficients are still open.
+The calculation does not establish the column bounds or numerical
+tariff, nor the two determinant estimates for ordinary RH.
+
+[Independent checks](tests/quartic_three.py) compare cyclic
+convolution with direct Horner evaluation for a sample polynomial
+of degree eight, at precision 3, 9 and 6561, with 0, 1 and 3 copies.
+All four primitive fifth roots give the same result. Repeating the
+point 1 instead would give the wrong trace already for X.

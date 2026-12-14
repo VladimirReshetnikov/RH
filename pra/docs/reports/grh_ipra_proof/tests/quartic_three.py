@@ -101,6 +101,45 @@ class QuarticThree(unittest.TestCase):
                 basis = [r.mul(r.power(r.x, i), a) for i in range(D) for a in powers[:4]]
                 self.assertEqual(rank(basis), r.n)
 
+    def test_cyclic_taylor_sum(self):
+        """Compare cyclic convolution with direct evaluation at each Fourier point."""
+        for k in (1, 2, 8):
+            r = Quartic(k)
+            z = r.fifth()
+            # Include a constant and coefficients outside the scalar subring.
+            coeffs = [r.add(r.power(r.x, j % D), r.scale(2*j + 1, r.one))
+                      for j in range(9)]
+            for copies in (0, 1, 3):
+                with self.subTest(k=k, copies=copies):
+                    forms = [[0] + [(3*c + u*u + 1) * pow(SITES, -1, r.q) % r.q
+                                    for u in LABELS] for c in range(copies)]
+                    # Multiply by each form modulo X^5 - 1 and take coordinate zero.
+                    base = r.zero
+                    for form in forms:
+                        power = [1] + [0] * (SITES - 1)
+                        for a in coeffs:
+                            base = r.add(base, r.scale(SITES * power[0], a))
+                            power = [sum(power[i] * form[(j-i) % SITES]
+                                         for i in range(SITES)) % r.q for j in range(SITES)]
+                    # Vary the primitive root, sum in row order and use Horner's rule.
+                    for step in LABELS:
+                        points = [r.power(z, step*h % SITES) for h in range(SITES)]
+                        direct = r.zero
+                        for h in range(SITES):
+                            for form in forms:
+                                arg = r.add(*(r.scale(form[u], points[u*h % SITES]) for u in LABELS))
+                                value = r.zero
+                                for a in reversed(coeffs):
+                                    value = r.add(a, r.mul(value, arg))
+                                direct = r.add(direct, r.scale(SITES, value))
+                        self.assertEqual(direct, r.scale(SITES, base))
+
+    def test_separation_needed(self):
+        # Repeating the root 1 gives fifth power 1 and nonzero trace on X.
+        r = Quartic(2)
+        self.assertEqual(r.power(r.one, SITES), r.one)
+        self.assertNotEqual(r.add(*([r.one] * SITES)), r.zero)
+
     def test_four_site(self):
         r = Quartic(2 * DEGREE)
         self.assertEqual(r.q, Q)
