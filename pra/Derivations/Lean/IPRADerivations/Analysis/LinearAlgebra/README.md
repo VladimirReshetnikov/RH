@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **138 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **139 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -65,6 +65,13 @@ is nonsingular for positive weights. For a square rational `L`, the
 metric `Lᵀ D L` has the embedded `L` as a frame. Every positive definite
 rational form has this shape, and the bound for `det(Yᵀ Lᵀ D L Y)` needs
 caps on the weighted squared norms of the columns of `L Y` only.
+
+A metric given by its own table, for example a trace form, takes part
+through a [factorization certificate](Gram/RationalGramCertificate.lean):
+a matrix `L` and weights such that each cell of `H` equals the
+corresponding cell of `Lᵀ D L`. Tables with equal rational cells have the
+same determinant, so `H` has the frame `L`, and the bounds hold for
+`det(Yᵀ H Y)` with the code of `H` and every other matrix unchanged.
 
 ## Catalog and related ledgers
 
