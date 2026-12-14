@@ -424,6 +424,7 @@ import IPRADerivations.Algebra.FiniteSeries.BinomialInitial
 import IPRADerivations.Algebra.DividedPowers.CurveInvariant
 import IPRADerivations.Algebra.DividedPowers.CurveCubic
 import IPRADerivations.Algebra.DividedPowers.TableProduct
+import IPRADerivations.Algebra.DividedPowers.TableEvaluation
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
