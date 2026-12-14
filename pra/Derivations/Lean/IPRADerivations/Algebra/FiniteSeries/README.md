@@ -807,3 +807,10 @@ pass identities through linear combinations and powers.
 powers as images of powers of the translated generator.
 [LinearBasis](LinearBasis.lean) reduces the module law to a spanning
 family. [LinearImage](LinearImage.lean) proves it on both parity classes.
+
+[ShiftedPowers](ShiftedPowers.lean) compares all lower powers of
+the shifted square when the even powers of the parameter agree.
+[CoefficientChain](CoefficientChain.lean) composes the two coefficient
+programs for successive extensions. [SplitChain](SplitChain.lean)
+and [LinearChain](LinearChain.lean) return along the two projections
+in reverse order and prove the retraction and module laws.

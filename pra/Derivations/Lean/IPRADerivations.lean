@@ -9276,6 +9276,10 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.Algebra.FiniteSeries.CoefficientSubtraction
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquare
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareRoot
+import IPRADerivations.Algebra.FiniteSeries.ShiftedPowers
+import IPRADerivations.Algebra.FiniteSeries.CoefficientChain
+import IPRADerivations.Algebra.FiniteSeries.SplitChain
+import IPRADerivations.Algebra.FiniteSeries.LinearChain
 import IPRADerivations.Algebra.FiniteSeries.MapActionSum
 import IPRADerivations.Algebra.FiniteSeries.MapPowerAction
 import IPRADerivations.Algebra.FiniteSeries.ShiftedRetraction
