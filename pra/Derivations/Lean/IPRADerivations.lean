@@ -353,6 +353,8 @@ import IPRADerivations.Algebra.FiniteSeries.TwistLift
 import IPRADerivations.Algebra.FiniteSeries.TwistPrecision
 import IPRADerivations.Algebra.FiniteSeries.ScalarCharacter
 import IPRADerivations.Algebra.FiniteSeries.PrimeCharacter
+import IPRADerivations.Algebra.FiniteSeries.InverseCharacter
+import IPRADerivations.Algebra.FiniteSeries.LiftCharacter
 import IPRADerivations.Algebra.FiniteSeries.TwistEquations
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
 import IPRADerivations.Algebra.FiniteSeries.TwistStep
