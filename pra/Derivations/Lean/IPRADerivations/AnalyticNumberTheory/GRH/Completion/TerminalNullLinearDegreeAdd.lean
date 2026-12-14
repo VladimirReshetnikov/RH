@@ -11,15 +11,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open TerminalFillingKronecker (zero_counts_exponent zero_counts_total_degree
-  label_power_sum_as_substitution label_counts_total_degree merge_counts_total_degree
-  merge_counts_exponent)
+open TerminalFillingKronecker (label_power_sum_as_substitution label_counts_total_degree)
 open MonomialValue (letter_range letter_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem degree_word_zero (T U : PTm n) : Γ ⊢[PRAAx] degreeWord T U zero zero :=
-  degree_word_of_counts _ _ _ _ _ (zero_counts_exponent _ _) (zero_counts_total_degree _) (zero_le _)
+  LeanProofs.IPRA.Foundations.KroneckerDegrees.word_zero T U
 
 theorem degree_word_power (T U i : PTm n) (room : Γ ⊢[PRAAx] le one T)
     (hi : Γ ⊢[PRAAx] lt i U) :
@@ -34,9 +32,7 @@ theorem degree_word_add (T U e f k l : PTm n)
     (hf : Γ ⊢[PRAAx] degreeWord T U f l)
     (room : Γ ⊢[PRAAx] le (k+l) T) :
     Γ ⊢[PRAAx] degreeWord T U (e+f) (k+l) :=
-  degree_word_of_counts _ _ _ _ _
-    ((merge_counts_exponent _ _ _ _).eqTrans (congrAdd he.andE₁ hf.andE₁))
-    ((merge_counts_total_degree _ _ _).eqTrans (congrAdd he.andE₂ hf.andE₂)) room
+  LeanProofs.IPRA.Foundations.KroneckerDegrees.word_add T U e f k l he hf room
 
 #print axioms degree_word_zero
 #print axioms degree_word_power

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.KroneckerDegrees
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingSupportTrace
 
 /-!
@@ -300,20 +301,14 @@ theorem trace_weighted_counts (g : PTm 2) (F b d e N x k : PTm n)
   exact .impE (show Γ ⊢[PRAAx] traceWeightLaw g F b d e N x k by
     ipra_simpa_inst [subst_traceWeightLaw] using all.allE k) hk
 
-private def digitBody : PTm 2 := dg (fstT (var 1)) (var 0) (sndT (var 1))
+/-- The retained trace uses the shared Kronecker digit decoder. -/
+def degreeCounts (b e N : PTm n) : PTm n := LeanProofs.IPRA.Foundations.KroneckerDegrees.decode b e N
 
-/-- Read the first (N) multiplicity digits of a numerical degree. -/
-def degreeCounts (b e N : PTm n) : PTm n := sequence digitBody N (pairT b e)
-
-ipra_subst degreeCounts [subst_sequence, subst_pairT]
+ipra_subst degreeCounts [LeanProofs.IPRA.Foundations.KroneckerDegrees.subst_decode]
 
 private theorem degree_counts_at (b e N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] entry (degreeCounts b e N) i ≐ dg b i e := by
-  refine (sequence_decode digitBody hi).eqTrans ?_
-  simp only [digitBody, inst2, dg, pw, subst_ap2, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (dg (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair b e, .eqRefl i, snd_pair b e] using [dg, pw, subst_ap2, subst_pairT]
+    Γ ⊢[PRAAx] entry (degreeCounts b e N) i ≐ dg b i e :=
+  LeanProofs.IPRA.Foundations.KroneckerDegrees.decode_at b e N i hi
 
 /-- A weight read from a supported product degree equals the sum of
 that weight over all labels of the actual retained factor words. -/
