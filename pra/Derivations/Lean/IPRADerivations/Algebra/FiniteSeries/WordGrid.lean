@@ -42,13 +42,13 @@ theorem grid_body_at (g : PTm 2) (d U q F R S L M K x J : PTm n) :
   ipra_eval [gridBody,gridData,subst_jetSum,subst_tupleData,subst_rowChoiceData,subst_wordLength,pw]
 
 theorem grid_row (g : PTm 2) (d U q F M K J x i : PTm n) :
-    let z := wordLiftData d U q F (rowData d U q F K x)
-    Γ ⊢[PRAAx] inst2 (choiceBody (repeatRow (wordLift (rowBody g)))) i (choiceData M J z) ≐
+    let z := wordLiftData d U q F (wordRowData d U q F K x)
+    Γ ⊢[PRAAx] inst2 (choiceBody (repeatRow (wordLift (wordRowBody g)))) i (choiceData M J z) ≐
       jetSum (rowChoice g) q F (wordLength d U) K (pairT i (rowChoiceData d U q F M J x)) := by
   intro z
   refine (repeat_choice_at _ _ _ _ _).eqTrans ?_
   refine (word_lift_at _ _ _ _ _ _ _).eqTrans ?_
-  ipra_rw [row_at] using [subst_wordTable]
+  ipra_rw [word_row_at] using [subst_wordTable]
   refine (word_table_sum _ _ _ _ _ _ _).eqTrans ?_
   refine jet_sum_congr _ _ _ _ _ _ _ _ ?_
   ipra_enter [_hv] using [subst_wordLiftData,subst_rowChoiceData,subst_digit]
@@ -57,12 +57,12 @@ theorem grid_row (g : PTm 2) (d U q F M K J x i : PTm n) :
 theorem grid_tuple (g : PTm 2) (d U q F R S L M K x J : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
     let N := wordLength d U
-    let z := wordLiftData d U q F (rowData d U q F K x)
-    Γ ⊢[PRAAx] inst2 (tupleBody (repeatRow (wordLift (rowBody g)))) J (tupleData q F R S N L M z) ≐
+    let z := wordLiftData d U q F (wordRowData d U q F K x)
+    Γ ⊢[PRAAx] inst2 (tupleBody (repeatRow (wordLift (wordRowBody g)))) J (tupleData q F R S N L M z) ≐
       inst2 (gridBody g) J (gridData d U q F R S L M K x) := by
   refine (tuple_at _ _ _ _ _ _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (grid_body_at _ _ _ _ _ _ _ _ _ _ _ _).eqSymm)
   refine jet_product_sums _ _ _ _ _ _ _ _ _ _ _ hq hF hR ?_
-  ipra_enter [_hi] using [subst_choiceData,subst_wordLiftData,subst_rowData,subst_wordLength,
+  ipra_enter [_hi] using [subst_choiceData,subst_wordLiftData,subst_wordRowData,subst_wordLength,
     subst_rowChoiceData,subst_jetSum,subst_inst2]
   exact grid_row _ _ _ _ _ _ _ _ _ _
 

@@ -18,11 +18,11 @@ variable [Coefficients]
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- For each outer index j the K inner terms have parameters (j,x). -/
-def rowData (d U q F K x : PTm n) := wordLiftData d U q F (pairT K x)
+def wordRowData (d U q F K x : PTm n) := wordLiftData d U q F (pairT K x)
 omit [Coefficients] in
-ipra_subst rowData [subst_wordLiftData]
+ipra_subst wordRowData [subst_wordLiftData]
 
-def rowBody (g : PTm 2) : PTm 2 :=
+def wordRowBody (g : PTm 2) : PTm 2 :=
   let a := fstT (var 1)
   let b := sndT (var 1)
   let c := fstT b
@@ -30,10 +30,10 @@ def rowBody (g : PTm 2) : PTm 2 :=
   jetSum g (fstT c) (sndT c) (wordBlock (fstT a) (sndT a)) (fstT u)
     (pairT (var 0) (sndT u))
 
-theorem row_at (g : PTm 2) (d U q F K x j : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rowBody g) j (rowData d U q F K x) ≐
+theorem word_row_at (g : PTm 2) (d U q F K x j : PTm n) :
+    Γ ⊢[PRAAx] inst2 (wordRowBody g) j (wordRowData d U q F K x) ≐
       jetSum g q F (wordBlock d U) K (pairT j x) := by
-  ipra_eval [rowBody,rowData,wordLiftData,subst_jetSum,subst_wordBlock]
+  ipra_eval [wordRowBody,wordRowData,wordLiftData,subst_jetSum,subst_wordBlock]
 
 /-- At position i the outer word J prescribes the row. -/
 def rowChoiceData (d U q F M J x : PTm n) := wordLiftData d U q F (choiceData M J x)
@@ -72,7 +72,7 @@ theorem row_factor_at (g : PTm 2) (d U q F M K J A x i : PTm n) :
   refine (choice_at _ _ _ _ _).eqTrans ?_
   exact (row_choice_at _ _ _ _ _ _ _ _ _ _).eqTrans (word_lift_at _ _ _ _ _ _ _)
 
-#print axioms row_at
+#print axioms word_row_at
 #print axioms row_choice_arg
 #print axioms row_choice_at
 #print axioms row_factor_at

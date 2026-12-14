@@ -21,8 +21,8 @@ the L-th power enumerates all ordered pairs of length-L choices. -/
 theorem word_grid_power (g : PTm 2) (d U q F R S L M K x : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
     let N := wordLength d U
-    let z := rowData d U q F K x
-    let C := jetSum (rowBody g) q F (wordBlock d U) M z
+    let z := wordRowData d U q F K x
+    let C := jetSum (wordRowBody g) q F (wordBlock d U) M z
     Γ ⊢[PRAAx] jetPower q F R S N (wordTable d U q F C) L ≐
       jetSum (gridBody g) q F N (pw M L) (gridData d U q F R S L M K x) := by
   dsimp only
@@ -30,7 +30,7 @@ theorem word_grid_power (g : PTm 2) (d U q F R S L M K x : PTm n)
   refine (jet_power_sum _ _ _ _ _ _ _ _ _ hq hF hR).eqTrans ?_
   refine jet_sum_congr _ _ _ _ _ _ _ _ ?_
   ipra_enter [_hj] with [hq,hF,hR] using [subst_tupleData,subst_wordLength,subst_wordLiftData,
-    subst_rowData,subst_gridData,pw]
+    subst_wordRowData,subst_gridData,pw]
   exact grid_tuple _ _ _ _ _ _ _ _ _ _ _ _ hq hF hR
 
 /-- A separately implemented outer sum may be used when each row
@@ -45,10 +45,10 @@ theorem word_grid_expansion (f g : PTm 2) (d U q F R S L M K x y : PTm n)
     Γ ⊢[PRAAx] jetPower q F R S N (wordTable d U q F C) L ≐
       jetSum (gridBody g) q F N (pw M L) (gridData d U q F R S L M K x) := by
   have h : Γ ⊢[PRAAx] jetSum f q F (wordBlock d U) M y ≐
-      jetSum (rowBody g) q F (wordBlock d U) M (rowData d U q F K x) := by
+      jetSum (wordRowBody g) q F (wordBlock d U) M (wordRowData d U q F K x) := by
     refine jet_sum_congr _ _ _ _ _ _ _ _ ?_
-    ipra_enter [hi] using [subst_rowData]
-    exact (rows.allOpen.wk.impE hi).eqTrans (row_at _ _ _ _ _ _ _ _).eqSymm
+    ipra_enter [hi] using [subst_wordRowData]
+    exact (rows.allOpen.wk.impE hi).eqTrans (word_row_at _ _ _ _ _ _ _ _).eqSymm
   dsimp only
   ipra_rw [h] using [subst_jetPower,subst_wordTable]
   exact word_grid_power _ _ _ _ _ _ _ _ _ _ _ hq hF hR
