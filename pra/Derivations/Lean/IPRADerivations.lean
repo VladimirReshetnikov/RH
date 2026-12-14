@@ -274,6 +274,9 @@ import IPRADerivations.Algebra.FTABounds
 import IPRADerivations.Algebra.HenselStep
 import IPRADerivations.Algebra.PolynomialTranslation
 import IPRADerivations.Algebra.DescentPigeonhole
+import IPRADerivations.Algebra.FiniteSeries.Coefficients
+import IPRADerivations.Algebra.FiniteSeries.Folds
+import IPRADerivations.Algebra.FiniteSeries.CoefficientBinomial
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
