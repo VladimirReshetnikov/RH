@@ -409,6 +409,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordRoot
 import IPRADerivations.Algebra.FiniteSeries.WordFactorProduct
 import IPRADerivations.Algebra.FiniteSeries.WordRescale
 import IPRADerivations.Algebra.FiniteSeries.RescaleProduct
+import IPRADerivations.Algebra.FiniteSeries.ShiftRescale
+import IPRADerivations.Algebra.FiniteSeries.ShiftRescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RescaleIdentity
 import IPRADerivations.Algebra.FiniteSeries.RescaleComposition
 import IPRADerivations.Algebra.FiniteSeries.RescalePower
