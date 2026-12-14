@@ -305,6 +305,7 @@ import IPRADerivations.Algebra.FiniteSeries.OrbitSeed
 import IPRADerivations.Algebra.FiniteSeries.LinearTwist
 import IPRADerivations.Algebra.FiniteSeries.DegreeClass
 import IPRADerivations.Algebra.FiniteSeries.CongruencePart
+import IPRADerivations.Algebra.FiniteSeries.CongruenceStep
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSum
 import IPRADerivations.Algebra.FiniteSeries.CongruenceFixed
