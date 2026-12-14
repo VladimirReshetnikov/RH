@@ -1009,6 +1009,7 @@ import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialPrimePower
 import IPRADerivations.Combinatorics.BinomialIdentities
+import IPRADerivations.Combinatorics.BinomialNumeral
 import IPRADerivations.Combinatorics.BinomialOne
 import IPRADerivations.Combinatorics.BinomialTheorem
 import IPRADerivations.Combinatorics.BinomialTransform
