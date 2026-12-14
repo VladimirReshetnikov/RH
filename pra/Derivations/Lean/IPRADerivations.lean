@@ -583,6 +583,8 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationComposition
 import IPRADerivations.Algebra.FiniteSeries.RescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
+import IPRADerivations.Algebra.FiniteSeries.InverseEvaluation
+import IPRADerivations.Algebra.FiniteSeries.CoordinateSubstitution
 import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
