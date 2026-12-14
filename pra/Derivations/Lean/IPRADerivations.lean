@@ -355,6 +355,7 @@ import IPRADerivations.Algebra.FiniteSeries.TupleProduct
 import IPRADerivations.Algebra.FiniteSeries.ProductFactors
 import IPRADerivations.Algebra.FiniteSeries.WeightedProduct
 import IPRADerivations.Algebra.FiniteSeries.WeightedFactors
+import IPRADerivations.Algebra.FiniteSeries.CommonPower
 import IPRADerivations.Algebra.FiniteSeries.WordFamily
 import IPRADerivations.Algebra.FiniteSeries.WordPowers
 import IPRADerivations.Algebra.FiniteSeries.WordPrograms
