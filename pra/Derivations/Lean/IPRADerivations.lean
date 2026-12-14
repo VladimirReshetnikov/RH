@@ -555,6 +555,9 @@ import IPRADerivations.Algebra.DividedPowers.TablePrimeRow
 import IPRADerivations.Algebra.DividedPowers.TablePrimeLog
 import IPRADerivations.Algebra.DividedPowers.TablePrimeVelocity
 import IPRADerivations.Algebra.DividedPowers.TablePrimeSpeed
+import IPRADerivations.Algebra.DividedPowers.TableThetaInitial
+import IPRADerivations.Algebra.DividedPowers.CurveThetaLog
+import IPRADerivations.Algebra.DividedPowers.CurvePrimeTheta
 import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
 import IPRADerivations.Algebra.DividedPowers.TableInitial
