@@ -290,6 +290,11 @@ import IPRADerivations.Algebra.FiniteSeries.Binomial
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
+import IPRADerivations.Algebra.FiniteSeries.SumLinear
+import IPRADerivations.Algebra.FiniteSeries.SumTranspose
+import IPRADerivations.Algebra.FiniteSeries.CoefficientActionSum
+import IPRADerivations.Algebra.FiniteSeries.SumDelta
+import IPRADerivations.Algebra.FiniteSeries.MonomialUnit
 import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
