@@ -20,7 +20,7 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 to 14 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `fc322da93` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. The addendum, [`sections/addendum.tex`](sections/addendum.tex), and the thirteen sections on the ordinary Riemann hypothesis described below are pinned to commit `fc322da93` and have their own links to that commit. The addendum records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - the state of the RH milestone in one table (sentence, means of existence, exactness of the reduction, criteria, the open step of each route, truth in the natural numbers, the judgment), and what the sentence means: it is true in the natural numbers exactly when Mathlib's `RiemannHypothesis` holds (`SemanticEquivalenceOrdinary.literal_rh_iff_riemannHypothesis`), and the judgment holds exactly when that hypothesis holds and the matrix holds at every nonstandard element of every countable model (`OrdinaryHypothesisDerivability.derivable_iff_riemannHypothesis`);
@@ -32,17 +32,38 @@ The body of the report is still pinned to `22f696fb31ca`. A final section, [`sec
 - the producers of the scalar witness: the signed height producer `TerminalSignedProducer.scalar_short`, whose inputs have producers, and the product-formula interface, reduced to the greedy data and four hypotheses on the long completion; with a correction of earlier versions;
 - a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version (`scripts/frontier.py` lists, for one theorem, the statements that conclude each hypothesis, with `--fields` does the same for the membership conditions of a structure, and with `--open` lists everything a criterion asks for, following nested structures);
 - the fragments checked after the pin that bear on work packages A1-A2 and B2;
-- seven modules of 14 December that bound the determinant of `Yᵀ H Y` by caps on column norms and derive from the bound the size bound `under` that the criterion `rh_of_gram_norms` asks for and the product comparison that `rh_of_reserved_ceilings` asks for (`RationalGramFrame.framed_hadamard`, `RationalGramHadamard.gram_hadamard`, `RationalGramBound.fraction_bounded`, `RationalGramDiagonal.certified_bounded`, `RationalGramCertificate.factored_bounded`, `TerminalDeterminantGramCap.certified_under`, `TerminalDeterminantGramCeiling.certified_ceiling`). They were compiled here. The two criteria that use them and the caps for an actual family are open;
-- the second review, [`rh_ipra_frontier`](../rh_ipra_frontier/README.md) (14 December): what it changes, what of it was checked here and what was not.
 
-The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, which `scripts/check_addendum_refs.py` checks against the checkout: the file exists, the cited name occurs in it, and a line range lies within the file.
+The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, which `scripts/check_addendum_refs.py` checks against the checkout: the file exists, the cited name occurs in it, and a line range lies within the file. The same script checks the sections on the ordinary Riemann hypothesis, including their links to fixed revisions.
+
+## The ordinary Riemann hypothesis: plan and state (the last thirteen sections)
+
+The first target is `Prf PRAAx [] RiemannIPRA.RH`. **It is not proved**, and neither of its two ordinary queries is discharged. Thirteen sections after the addendum say what a proof still has to supply, in what order, and what the library has for each step. Every step is marked as in the library (with the declaration), proved on paper only, or open. Where the library implements a step, the text describes the Lean statements, with their hypotheses, and not a proposal.
+
+| Section file | Contents |
+|---|---|
+| `sections/rh_endpoint.tex` | The target, its quantifiers, the five query predicates with their conjuncts, the proof boundary, and one table of the nine items of the plan with their state. |
+| `sections/rh_reference.tex` | What to transport from the reference proof under `grh/Lean/grh`. |
+| `sections/rh_price.tex` | The price of the Gram determinant: stacks of allowed rows, the exact cost and one unit of rounding, pricing the local rows, the single joint inequality. |
+| `sections/rh_words.tex` | Stored series, multivariate words and the scalar read. |
+| `sections/rh_field.tex` | A rank obstruction to the rowwise scalar comparison, and the repair that keeps the coefficient field until the Fourier sum is complete. |
+| `sections/rh_theta.tex` | The theta coefficient identity, CM map certificates and the three local tests: the plan, with what the library has for each step. |
+| `sections/rh_curve_a.tex`, `rh_curve_b.tex`, `rh_curve_c.tex` | The curve calculation at one prime as the library has it, theorem by theorem, with what remains open on the local side. |
+| `sections/rh_carry.tex` | From theta words to the carry matrix; replaying one changed row. |
+| `sections/rh_global.tex` | The common global family, rank selection, the lower determinant, and the size of the Gram determinant from column norms. |
+| `sections/rh_order.tex` | The order of work with the state of each entry, acceptance tests for what is not done, and the shape of the last step. |
+| `sections/rh_checks.tex` | The standalone Lean files and the test programs, what they establish, and how to run them. |
+
+These sections replace the two former report directories `rh_ipra_last_mile` and `rh_ipra_frontier`, whose text, running accounts, standalone Lean files and tests are merged here. New entries about work on the plan go to [`progress.md`](progress.md) in this directory; they are folded into the sections when the report is next rebuilt.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | [`report.tex`](report.tex), [`report.pdf`](report.pdf) | Main XeLaTeX driver and compiled PDF. |
-| `sections/` | 12 unified section files covering executive overview, status, foundations, arithmetic target, certificates/contours, report branch, source/Hecke, determinant branch, zero exclusion, semantic equivalence, roadmap/validation, and appendices. |
+| `sections/` | 12 unified section files covering executive overview, status, foundations, arithmetic target, certificates/contours, report branch, source/Hecke, determinant branch, zero exclusion, semantic equivalence, roadmap/validation, and appendices; the addendum; and the thirteen `rh_*.tex` sections on the ordinary Riemann hypothesis. |
+| `lean/` | Five standalone Lean files over the integers, lists and commutative rings (`Packing`, `Accounting`, `Selection`, `Frontier`, `Euler`) with their axiom reports. They import `Std` only. |
+| `tests/` | Python programs (standard library only) that compare formulas of the `rh_*.tex` sections with direct finite calculations. Run one with `python3 -B tests/<name>.py -v` from this directory. |
+| [`progress.md`](progress.md) | Entries about work on the plan made after the last rebuild of the report. |
 | `generated/` | Generated LaTeX tables (`work_package_status.tex`, `work_packages.tex`). |
 | `artifacts/` | Machine-readable work-package registry (`work_packages.csv`, `work_packages.json`) and anchor check records. |
 | `figures/` | Family import heatmap (`family_imports.*`); architectural and status diagrams are rendered natively via TikZ in the LaTeX source. |

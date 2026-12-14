@@ -1,0 +1,226 @@
+\section{Ordinary RH: stored series, multivariate words and the scalar read}\label{sec:rh-words}
+
+The local input of the determinant comparison is a finite family of coefficients of a truncated multivariate series over a finite local algebra. This section fixes how such a series is stored in one table, states the read theorems of the library for the stored series, and lists what a proof of the scalar read for the actual vacuum still has to supply. Three kinds of statements occur. The packing, the address test and the word read (item 1 of the plan in Section~\ref{lm:sec:plan}) are \emph{in the library}. The ring-theoretic explanation of the packing and the degree-four example are \emph{proved here on paper} and checked by standalone programs. The scalar read for the actual CM jet is \emph{open}: every comparison theorem below takes it as a hypothesis.
+
+\subsection{From one stored series to all multivariate words}\label{lm:sec:pack}
+We now turn to the local input. The argument has a useful feature. The theorem
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetProduct.lean\#L40}{\id{jet_}\allowbreak{}\id{transfer_}\allowbreak{}\id{prefactor}} allows the \emph{number of stored coefficients} to differ from the \emph{clearing degree}. We can exploit this to avoid writing a second library for truncated multivariate products.
+
+In \adecl{TerminalNullCouplingThetaJetProduct}{jet_transfer_prefactor} the tables \(W,A,E\) have \(N\) entries in the monic residue algebra of degree \(F\) modulo \(q=p^k\), and the exponential is cleared at degree \(d\) and summed through order \(m\). Its hypotheses are: \(p\) is prime, \code{scales p D I C} (that is \(D\ge1\), \(D=(p-1)C\) and \(p+1+I=D+C\)), \(2\le p^k\), \(1\le F\), the bound \(R<q^F\) on the code of the monic relation, the root relation \(X^D=pU\) (equality of \code{monicPower q F R S X D} and \code{scalarVector q F p U}), \(m+m\le d\), vanishing of \(A\) and of \(E\) below position \(a\) (\code{jetVanish}), and \(N\le a(m+1)\). Its conclusion is
+\[
+ W\cdot M_m(A+X^IE)=\bigl(W\cdot T_m(E)\bigr)\cdot M_m(A)
+\]
+as tables of length \(N\), where \(M_m\) is \code{jetExponential} (the sum through order \(m\) of the terms cleared at degree \(d\)), \(T_m\) is \code{jetCorrection} (the integral correction built from the powers of \(E\)), and the products are truncated Cauchy products \code{jetMul}. The only relations between \(N\) and \(d\) are \(m+m\le d\) and \(N\le a(m+1)\).
+
+\subsubsection{Why the plain radix encoding is insufficient}
+Fix a positive degree \(d\) and \(u\) source variables. A word \(\alpha=(\alpha_0,\ldots,\alpha_{u-1})\) has mass \(|\alpha|=\sum_i\alpha_i\). The usual exponent code is \(j(\alpha)=\sum_i\alpha_i(d+1)^i\). On \(|\alpha|\le d\) this is injective. It does not in general commute with \emph{truncating by mass}. In two variables \(z_0^{d+1}\) collides with \(z_1\) if the product is formed first on an ungraded radix tape. Moreover an entry supported in total degree two might be placed at position two in an enormous table. Then the lower bound needed by the exponential theorem is too small.
+
+\begin{theorem}[A degree followed by the existing word]\label{lm:th:pack}
+Set
+\[
+ B_d=(d+1)^u,\quad N_d=(d+1)B_d,\quad
+ \iota(\alpha)=B_d|\alpha|+j(\alpha).
+\]
+For any commutative ring \(A\), the assignment \(z_i\mapsto t^{B_d+(d+1)^i}\) induces an injective ring map
+\begin{equation}\label{lm:eq:pack}
+ A[z_0,\dots,z_{u-1}]/(z_0,\dots,z_{u-1})^{d+1}
+ \longrightarrow A[t]/(t^{N_d}).
+\end{equation}
+Its image consists precisely of the tables supported on the valid addresses. If a polynomial has no terms of degree below two, its image vanishes below \(2B_d\).
+\end{theorem}
+\begin{proof}
+For mass at most \(d\), the \(u\) digits have values at most \(d\), so \(j<B_d\). Quotient and remainder by \(B_d\) recover the mass and word uniquely. Every larger mass has address at least \(N_d\), whether or not a digit has overflowed. Both summands of \(\iota\) are additive for unrestricted vectors. Thus a product term survives exactly when its total mass is at most \(d\), in which case it lands at the unique correct address. Linearity proves multiplicativity and injectivity by coefficient extraction. Every supported table is the image of the polynomial formed by its valid entries. The vanishing bound follows from the first summand.
+\end{proof}
+
+\begin{corollary}[Exact fit to the current product theorem]\label{lm:cor:guard}
+Take \(m_0=\lfloor d/2\rfloor,\ a=2B_d,\ N=N_d,\ k=2d\). Then \(m_0+m_0\le d\) and \(N\le a(m_0+1)\). Two exponent inputs of order at least two meet both vanishing guards. The modulus is \(p^{2d}\) even when \(N\) is much larger.
+\end{corollary}
+\begin{proof}
+Multiply \(d+1\le2(\lfloor d/2\rfloor+1)\) by \(B_d\). For odd \(d\) this is equality, which is sufficient because stored positions are strictly below \(N\). The remaining conditions follow from Theorem~\ref{lm:th:pack}.
+\end{proof}
+
+For example, \(u=2,d=3\) gives \(B_d=16,N_d=64\). The variables have addresses \(17,20\). Products \(z_0^2,z_0z_1,z_1^2\) lie at \(34,37,40\). A product of two quadratic terms is already outside the table. The first omitted order is two, and the bound is exactly \(64\). Taking \(N_d+1\) would fail the numerical guard used here. No unit or coefficient cancellation is needed for this calculation.
+
+The ring map of Theorem~\ref{lm:th:pack} is proved here on paper. The library does not state it as a ring homomorphism. It proves the consequences that the read theorems use: the address arithmetic, the closure of the valid positions under retained sums, the two numerical guards of Corollary~\ref{lm:cor:guard}, and the values of products through lists of occurrences. The arithmetic of the address alone is also proved over Lean's natural numbers in the standalone file \id{lean/Packing.lean} (\id{keep_iff}, \id{uniqueAddr}, \id{addAddr}, \id{vanishing}, \id{jet_guards}); those are statements of the ambient logic and not embedded derivations.
+
+\subsubsection{An internal address test}
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeWord.lean\#L25}{\id{degreeWord}} checks a re-encoding equality and the total degree. The same pair of conditions is the formula \amod{Foundations/KroneckerDegrees}{KroneckerDegrees.word}: for a radix \(T+1\), a number of variables \(U\) and a code \(e\), the term \code{decode (succ T) e U} lists the first \(U\) digits of \(e\), and \code{word T U e k} states
+\[
+ \mathrm{substitutedExponent}(A,T+1,U)=e,\qquad \mathrm{totalDegree}(A,U)=k,\qquad A=\mathrm{decode}(T+1,e,U).
+\]
+The first equation rules out high digits outside the prescribed number of variables. The module proves \code{word_of_counts} (any list of counts with total degree \(k\le T\) gives a word), \code{word_bound} (\(e<(T+1)^U\) when \(k\le T\)), \code{word_zero}, and \code{word_add}: from \code{word T U e k}, \code{word T U f l} and \(k+l\le T\) it derives \code{word T U (e+f) (k+l)}. The last proof applies \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/Foundations/KroneckerSubstitution.lean\#L318}{\id{merge_}\allowbreak{}\id{counts_}\allowbreak{}\id{total_}\allowbreak{}\id{degree}} and \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/Foundations/KroneckerSubstitution.lean\#L329}{\id{merge_}\allowbreak{}\id{counts_}\allowbreak{}\id{exponent}}. Each assertion about indices is an object formula at arbitrary arity. An external enumeration of standard \(u\) would miss the intended application.
+
+The address is defined in \amod{Algebra/FiniteSeries/WordIndex}{WordIndex.wordIndex}:
+\begin{gather*}
+ \mathrm{wordBlock}(d,U)=(d+1)^U=B_d,\qquad \mathrm{wordLength}(d,U)=B_d(d+1)=N_d,\\
+ \mathrm{wordIndex}(d,U,e,k)=B_dk+e ,
+\end{gather*}
+so that \(\iota(\alpha)=\mathrm{wordIndex}(d,u,j(\alpha),|\alpha|)\). At \(i<N_d\) the test of \amod{Algebra/FiniteSeries/WordSupport}{WordSupport.wordTest} sets
+\[
+ b=\lfloor i/B_d\rfloor,\qquad j=i\bmod B_d,\qquad
+ A_i=\mathrm{decode}(d+1,j,u),
+\]
+and returns \(1\monus\mathrm{eqb}\bigl(\langle\mathrm{substitutedExponent}(A_i,d+1,u),\mathrm{totalDegree}(A_i,u)\rangle,\langle j,b\rangle\bigr)\). The term \code{wordMask} is this test as a two-argument primitive recursive term, with the second argument the pair \(\langle d,u\rangle\) (\code{word_mask_at}). Its zeros are exactly the permitted positions: \code{word_of_mask} derives \code{word d U (rem i B) (quo i B)} from a zero of the test at \(i\), and \code{word_mask_of_index} derives a zero at \code{wordIndex d U e k} from \code{word d U e k} and \(k\le d\). The block \(B_d\) is positive for all \(d\) and \(u\) (\code{word_block_pos}), so all divisions are by positive numbers. The construction also makes sense for \(u=0\), when only the constant survives. Handle \(d=0\) in the selector's constant case before introducing a prime-power modulus: in \code{comparison} and \code{originalJet} below, the data at a prime-power modulus are required only under \(1\le d\), and degree zero uses integrality alone.
+
+The library has the following counterparts of the five steps of the calculation.
+\begin{enumerate}
+\item \textbf{Reading an address.} \amod{Algebra/FiniteSeries/WordIndex}{WordIndex.word_index_read}: given \code{word d U e k} and \(k\le d\), the quotient and the remainder of \(B_dk+e\) by \(B_d\) are \(k\) and \(e\). The proof applies \code{word_bound} (the counterpart of \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeWord.lean\#L51}{\id{degree_}\allowbreak{}\id{word_}\allowbreak{}\id{bound}}), quotient-remainder uniqueness and \(B_d>0\). \code{word_index_lt} gives the strict bound \(B_dk+e<N_d\), and \code{word_index_unique} shows that two words within the budget with the same address have the same degree and the same code.
+\item \textbf{Adding addresses.} \code{word_index_add} is the identity \((B_dk+e)+(B_dl+f)=B_d(k+l)+(e+f)\), with no hypothesis. \code{word_index_room}: if \(B_dk+e<N_d\) then \(k\le d\); a mass of at least \(d+1\) would force the opposite inequality, and no bound on the low part \(e\) is needed. In \amod{Algebra/FiniteSeries/WordOrder}{WordOrder.word_product_lt}, two words with \(k+l\le d\) have a sum of addresses below \(N_d\), and \code{word_product_room} is the reverse direction: a sum of two addresses below \(N_d\) has \(k+l\le d\). Then \code{word_add} applies to the merged counts (it is the counterpart of \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLinearDegreeWord.lean\#L35}{\id{degree_}\allowbreak{}\id{word_}\allowbreak{}\id{of_}\allowbreak{}\id{counts}}), and the digits add without a carry.
+\item \textbf{Closure of the valid positions.} \amod{Algebra/FiniteSeries/Support}{Support.jetSupport} uses the convention that permitted positions are the zeros of a test: \code{jetSupport f x q F N A} states that every entry \(A_i\), \(i<N\), at which \(f(i,x)\ne0\) is the zero coefficient. \code{supportDiagonal f x m} states that for \(i\le m\) zeros of the test at \(i\) and at \(m-i\) give a zero at \(m\), and \code{supportClosed f x N} is this statement on every diagonal \(m<N\). Closure is thus needed only on the diagonal being read, with \(i,m-i\) as the input positions. \amod{Algebra/FiniteSeries/WordSupport}{WordSupport.word_mask_add} proves it for the word test (zeros at \(i\) and \(j\) and \(i+j<N_d\) give a zero at \(i+j\)), \code{word_mask_zero} that the zero word is valid, and \code{word_support_closed} that \code{supportClosed wordMask (pairT d U) (wordLength d U)} holds. No unbounded search is involved.
+\item \textbf{Values of products.} Terms outside the support vanish: \amod{Algebra/FiniteSeries/Support}{Support.jet_support_mul} shows that the truncated Cauchy product of two supported tables is supported when the test is closed. The surviving terms and their multiplicities are not computed by a coefficient formula for the packed product. They are carried by lists of occurrences. \amod{Algebra/FiniteSeries/Monomial}{Monomial.jetMonomial} is a one-term table, and \amod{Algebra/FiniteSeries/MonomialProduct}{MonomialProduct.jet_monomial_mul} multiplies two of them: the positions add and the coefficients multiply, also when a position or the sum reaches the truncation bound. \amod{Algebra/FiniteSeries/MonomialShift}{MonomialShift.jet_monomial_mul_at} reads the product of a monomial with an arbitrary table. \amod{Algebra/FiniteSeries/OccurrenceList}{OccurrenceList.evalOccurrences} evaluates a list of \(m\) occurrences, each with an address and a coefficient; repeated addresses are retained, and \code{eval_occurrences_at} reads one coefficient as the sum over the occurrences that hit its address. \amod{Algebra/FiniteSeries/OccurrenceProduct}{OccurrenceProduct.eval_product} multiplies two evaluations: the product is the evaluation of the list of the \(mk\) ordered pairs (\amod{Algebra/FiniteSeries/OccurrencePairs}{OccurrencePairs.pairAddress}, \code{pairCoeff}), with added addresses and multiplied coefficients. Every pair contributes once, even if several pairs have the same address. This proves equality of multiplicities, even when an edge has equal endpoints. The rectangle of pairs comes from \amod{Algebra/FiniteSeries/CartesianSums}{CartesianSums.jet_sum_mul_sum}; \amod{Algebra/FiniteSeries/OccurrenceScale}{OccurrenceScale.pair_coeff_normalized} and \amod{Algebra/FiniteSeries/OccurrenceCount}{OccurrenceCount.eval_count_at} handle reduced coefficients and the multiplicity of an address in a list with a common coefficient. Finally \amod{Algebra/FiniteSeries/WordOccurrences}{WordOccurrences.word_table_monomial} and \code{word_table_occurrences} place a monomial, and a list of occurrences homogeneous of degree \(k\le d\), in the block of degree \(k\): the address \(e\) becomes \(B_dk+e\) and the coefficients are unchanged.
+\item \textbf{Powers.} \code{jet_monomial_power} proves by induction over the power that the \(m\)-th power of a monomial at position \(e\) is the monomial at \(em\) with the \(m\)-th power of the coefficient; the empty product has coefficient one at position zero and zero elsewhere. For a sum of \(M\) rows of \(K\) plain word tables, \amod{Algebra/FiniteSeries/WordExpansion}{WordExpansion.word_grid_power} and \code{word_grid_expansion} expand the \(L\)-th power of the packed sum as a sum over the \(M^L\) ordered tuples of row indices, the term of a tuple being the sum over the \(K^L\) tuples of column indices of the ordered products of the chosen tables (\amod{Algebra/FiniteSeries/WordGrid}{WordGrid.grid_tuple}, \amod{Algebra/FiniteSeries/WordRows}{WordRows.row_factor_at}); the hypotheses are \(2\le q\), \(1\le F\) and \(R<q^F\). Orders of vanishing of powers come from \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrderPower.lean\#L21}{\id{jet_}\allowbreak{}\id{vanish_}\allowbreak{}\id{power}}.
+\end{enumerate}
+
+\textbf{Order and the numerical guards.} \code{wordOrder d U q F A r} in \amod{Algebra/FiniteSeries/WordOrder}{WordOrder.wordOrder} states that the entries of \(A\) at valid positions of total degree below \(r\) vanish. \code{word_order_vanish} combines it with the support: a supported table of word order \(r\) vanishes below position \(B_dr\) (\code{jetVanish}). \code{word_half_cutoff} is Corollary~\ref{lm:cor:guard}: with \(m=\lfloor d/2\rfloor\) it proves \(m+m\le d\) and \(N_d\le 2B_d(m+1)\).
+
+\textbf{Plain tables.} The decoder of the original tags uses tables indexed by the exponent word alone. \amod{Algebra/FiniteSeries/WordTable}{WordTable.wordTable} stores such a raw table \(W\) of length \(B_d\) in the degree blocks: the entry of \code{wordTable d U q F W} at a valid position \(i\) is \(W_{i\bmod B_d}\), and it is zero at every other position (\code{word_table_at}, \code{word_table_hit}). Use \code{word_table_read} and \code{word_table_support} on the way in: the first reads \(W_e\) at \code{wordIndex d U e k} for a word within the budget, the second states that every such table is supported. \amod{Algebra/FiniteSeries/WordProjection}{WordProjection.wordProjection} goes back: it is the table of length \(B_d\) whose entry at \(e\) is the entry of \(A\) at \code{wordIndex d U e (wordDegree d U e)}. Use \code{word_projection_read} on the way out; \code{word_projection_table} is the round trip on a raw table. The projection proof distinguishes \code{word_table_projection_at} (every bounded entry of a supported table is recovered) from \code{word_table_projection} (equality of codes for a sequence constructed at that length). This difference is relevant to the exponential read theorem below. \amod{Algebra/FiniteSeries/WordLow}{WordLow.wordLow} is the low-degree condition on a raw table: \code{wordLow d U q F W r} states that \(W_e=0\) for every valid word \(e\) of degree at most \(d\) and below \(r\); \code{word_table_order} and \code{word_table_vanish} transfer it to the packed table.
+
+\subsubsection{Transfer through total degree \(d\)}
+The transfer theorem preserves the support. In \adecl{TerminalNullCouplingThetaJetSupport}{jet_prefactor_support}, for any test \(f\) that accepts zero and is closed below \(N\), supported tables \(W\) and \(E\) give a supported corrected prefactor \(W\cdot T_m(E)\); \code{jet_exponential_support} and \code{jet_correction_support} are the same statement for \(M_m(A)\) and \(T_m(E)\).
+
+The combined theorem is \adecl{TerminalNullCouplingThetaJetWords}{word_transfer_prefactor}. It allows a direct application with \(k=d+d\). Its hypotheses are those of \code{jet_transfer_prefactor} that concern the algebra (\(p\) prime, \code{scales p D I C}, \(2\le p^k\), \(1\le F\), \(R<(p^k)^F\) and \(X^D=pU\)), together with \code{jetSupport} of \(A\) and of \(E\) for \code{wordMask} with parameter \code{pairT d L}, and \code{wordOrder} at two for \(A\) and for \(E\): the exponent and its error have no terms in total degrees zero or one. The precision \(N=\mathrm{wordLength}(d,L)\) and the summation bound \(m=\lfloor d/2\rfloor\) are computed from \(d\) and \(L\). The conclusion is
+\[
+ W\cdot M_m(A+X^IE)=\bigl(W\cdot T_m(E)\bigr)\cdot M_m(A),\qquad m=\lfloor d/2\rfloor ,
+\]
+for an arbitrary table \(W\) of length \(N\). The proof calls \code{jet_transfer_prefactor} with \(a=2B_d\), using \code{word_half_cutoff} and \code{word_order_vanish}. The theorem uses \(B_dk+j\) at degree \(k\). The address was first proposed in the form \(j+B_dk\) (Section~\ref{rh:checks-outlines}); use commutativity if comparing the two. \code{word_prefactor_support} states that the corrected prefactor \(W\cdot T_m(E)\) is supported on the valid words when \(W\) and \(E\) are, including at degree zero. The support of the corrected prefactor is useful even though the transfer equality itself does not need the support of \(W\).
+
+\adecl{TerminalNullCouplingThetaCorrectedWords}{raw_transfer_prefactor} restates the transfer for raw tables \(W,A,E\) indexed by exponent words. With \(J=\mathrm{wordTable}(d,L,q,F,\cdot)\) and under the same algebraic hypotheses and \code{wordLow d L q F A two}, \code{wordLow d L q F E two}, it proves
+\begin{gather*}
+ J(W)\cdot M_m\bigl(J(A)+X^IJ(E)\bigr)=J(W')\cdot M_m\bigl(J(A)\bigr),\\
+ W'=\mathrm{correctedWords}(p,k,F,R,S,X,U,C,d,L,W,E).
+\end{gather*}
+Here \code{correctedWords} is the projection \code{wordProjection} of \code{correctedJet}, the product \(J(W)\cdot T_m(J(E))\), and \code{corrected_words_table} proves \(J(W')=J(W)\cdot T_m(J(E))\) as codes by \code{word_table_projection}. A single corrected word table serves all retained coefficients.
+
+\subsection{The word read in the library}\label{rh:acct:further-results}
+Fix a network \code{a : FamilyNetwork} with prime \(p=\) \code{a.p}, an edge list of length \code{a.r} and its routes, and write \(L=\) \code{volume a.Q b a.m} for the number of variables, \(q=p^{2d}\), \(N=\mathrm{wordLength}(d,L)\) and \(J=\mathrm{wordTable}(d,L,q,F,\cdot)\). The stored data are three raw tables over a monic residue algebra of degree \(F\) modulo \(q\): the prefactor \(W\), the coupling coefficients \(\Lambda\) and the residual \(E\).
+
+\textbf{The exponent of the network.} \adecl{TerminalNullCouplingThetaCouplingTransfer}{couplingExponent} is the raw word table of the routed coupling exponent of the network with coefficients \(\Lambda\) (the term \code{xiWords}). \code{coupling_exponent_low} proves \code{wordLow} at two for it from primality of \(p\) and \code{a.permutation}: it has no constant or linear term. \code{coupling_transfer} is \code{raw_transfer_prefactor} for this exponent. Its hypotheses are \(p\) prime, \code{a.permutation}, \code{scales p D I C}, \(2\le p^k\), \(1\le F\), \(R<(p^k)^F\), \(X^D=pU\) and \code{wordLow} at two for \(E\). Only the error still needs a low-degree condition.
+
+\textbf{The two jets and the read.} \adecl{TerminalNullCouplingThetaWordRead}{exponentialJet} and \code{perturbedJet} are the stored series
+\[
+ \mathrm{exponentialJet}=J(W)\cdot M_{\lfloor d/2\rfloor}\bigl(J(A_\Lambda)\bigr),\qquad
+ \mathrm{perturbedJet}=J(W)\cdot M_{\lfloor d/2\rfloor}\bigl(J(A_\Lambda)+X^IJ(E)\bigr),
+\]
+with \(A_\Lambda\) the coupling exponent, both at precision \(k=d+d\). In the second the residual is inside the exponential before the correction. \code{normalizedRead p D d L F R S X V Y j l} reads the coefficient vector of \(Y\) at the address \code{wordIndex d L j d} of the degree-\(d\) word \(j\), multiplies it by the common degree factor \(X^{(D-1)d}V^d\) (\adecl{TerminalNullCouplingThetaContributionResidue}{degreeFactor}) and takes the algebra coordinate \(l\). The theorem \code{word_transfer_read} compares the normalized coordinates before and after correction: under the hypotheses of \code{coupling_transfer} at \(k=d+d\),
+\begin{align*}
+ &\mathrm{normalizedRead}\bigl(\mathrm{perturbedJet}(W,\Lambda,E)\bigr)(j,l)\\
+ &\qquad=\mathrm{normalizedRead}\bigl(\mathrm{exponentialJet}(W',\Lambda)\bigr)(j,l),\\
+ &W'=\mathrm{correctedWords}(\ldots,W,E),
+\end{align*}
+for all \(j\) and \(l\). The corrected prefactor \(W'\) is an entire plain table determined before choosing a word.
+
+\textbf{Powers of the exponent.} Write \(\ell\) for the length of an ordered list of factors and \(r\) for the number of edges. \adecl{TerminalNullCouplingThetaGridExpansion}{coupling_grid} expands each power \(J(A_\Lambda)^{\ell}\) as a sum over the \(d^{\ell}\) ordered words of power indices of the sums over the \(r^{\ell}\) ordered words of edge labels (\code{xiProduct}), by \code{word_grid_expansion}. \adecl{TerminalNullCouplingThetaGridProduct}{xi_product_list} follows both lists through every prefix. The ordered power calculation \adecl{TerminalNullCouplingThetaGridFrequency}{xi_product_frequency} then gives the source frequency table for each retained pair of words. Let \(h\) be the total degree \(\sum_{i<\ell}(p^{a[e_i]}+1)p^{j_i}\) of the selected factors (\code{couplingTotal}), where \(a[e]\) is the exponent of edge \(e\). Under \(p\) prime, the routes, \(2\le q\), \(1\le F\), \(R<q^F\) and an edge word below \(r^{\ell}\), it proves both
+\[
+ h\le d\;\Longrightarrow\;\mathrm{xiProduct}=J\bigl(\mathrm{frequencyTable}(P,V)\bigr),\qquad
+ d<h\;\Longrightarrow\;\mathrm{xiProduct}=0 ,
+\]
+where \(P\) is the list of selected coupling words (\code{couplingWords}) and \(V\) the product of the selected coefficients (\code{lambdaProduct}). The empty product gives the unit and each over-degree pair contributes zero. Equal monomials retain their multiplicities.
+
+\textbf{The comparison theorem.} The target of the local calculation is \adecl{TerminalNullCouplingThetaComparison}{comparison}. For a coefficient program \(G\) it asks for integrality at \(p\) of \(p^{2d}G_j\) at every degree-\(d\) word \(j\), and, if \(1\le d\), for \(F,R,S,X,U,V,W,\Lambda\) with \(1\le F\), \(R<q^F\), \(X^D=pU\), \(UV=1\) and, for every word \(j\) and every \(l<F\),
+\[
+ \mathrm{coefficient}(a,b,D,d,F,R,S,X,V,W,\Lambda,j,l)=\bigl[\Res_q(p^{2d}G_j)\cdot1\bigr]_l .
+\]
+The left side (\adecl{TerminalNullCouplingThetaCoefficient}{coefficient}) is the sum of the tagged ordered terms over the entire bounded box, reduced once modulo \(p^{2d}\); the right side is coordinate \(l\) of \code{target}. \adecl{TerminalNullCouplingThetaComparisonJet}{exponentialRead} is the finite coefficient calculation that links the stored series to this box: for a set of formulas \(\Omega\), \code{exponentialRead} at \((a,\Omega,b,D,d,F,R,S,X,V,W,\Lambda)\) states that for every degree-\(d\) word \(j\) and every \(l<F\) (as members of \(\Omega\)) the equation
+\[
+ \mathrm{normalizedRead}\bigl(\mathrm{exponentialJet}(W,\Lambda)\bigr)(j,l)=\mathrm{coefficient}(\ldots,W,\Lambda,j,l)
+\]
+belongs to \(\Omega\). This statement makes no reference to the original coefficient program \(G\). The comparison theorem \code{comparison_of_jet} takes \code{exponentialRead} as a hypothesis. Its hypotheses are membership in the theory of the model of: \(p\) prime, \code{a.permutation}, \code{scales p D I C}; integrality of \(p^{2d}G_j\) at every degree-\(d\) word; if \(1\le d\), tables \(F,R,S,X,U,V,W,\Lambda,E\) with \(2\le q\), \(1\le F\), \(R<q^F\), \(X^D=pU\), \(UV=1\), \code{wordLow} at two for \(E\) and the read of the perturbed jet
+\[
+ \mathrm{normalizedRead}\bigl(\mathrm{perturbedJet}(W,\Lambda,E)\bigr)(j,l)=\bigl[\Res_q(p^{2d}G_j)\cdot1\bigr]_l
+\]
+at all words \(j\) and all \(l<F\); and \code{exponentialRead} for all tables. Its conclusion is \code{comparison a (theory M x) b D d G}. The proof chooses the one corrected plain prefactor \(W'\) before the word and the coordinate are introduced and applies \code{word_transfer_read}. Item 1 requires summing the weighted powers and prefactor against the original tag box. This finite identity is separate from item 6, which must identify the original CM jet.
+
+\subsubsection{The finite expansion}\label{rh:acct:progress}
+\textbf{Items 1 and 2 have their finite proofs.} Item 2, the stack of rows of Theorem~\ref{lm:th:stack}, is treated in Section~\ref{sec:rh-price}. For item 1, \adecl{TerminalNullCouplingThetaExponentialRead}{word_exponential_read} proves \code{exponentialRead} in a generated model for arbitrary stored tables under the prime, routing and arithmetic bounds: for a generated model, if \(p\) prime, \code{a.permutation}, \(2\le p^{2d}\), \(1\le F\) and \(R<(p^{2d})^F\) belong to its theory, then \code{exponentialRead} holds for that theory and all \(b,D,d,F,R,S,X,V,W,\Lambda\). No realization hypothesis on the two stored coefficient tables is needed. The argument applies to all ordered lists including the empty product. Each ordered choice retains its multiplicity.
+
+The proof has three layers. \adecl{TerminalNullCouplingThetaBox}{coefficient_blocks} splits \code{coefficient} into four nested sums, over lengths, power words, edge words and prefactor words, with one residue after the full sum. The pointwise calculation \adecl{TerminalNullCouplingThetaWeightedTag}{weighted_tag} matches a decoded summand before the four sums are taken: for a degree-\(d\) word \(j\), a length \(\ell\le\lfloor d/2\rfloor\), an edge word below \(r^{\ell}\), a power word below \(d^{\ell}\), a prefactor word and \(l<F\), the normalized coordinate \(l\) at the address of \(j\) of the weighted term (prefactor monomial times the exponential piece of the selected product) equals the summand of the box at that tag modulo \(p^{2d}\), both when the tag passes the degree test and when it fails it, where both sides are zero. It uses \code{contribution_residue} and the frequency count \adecl{TerminalNullCouplingThetaSourceFrequency}{source_frequency}. The three outer ranges can be extended to their stored lengths because the omitted terms vanish: \adecl{TerminalNullCouplingThetaBoxTail}{box_labels_tail}, \code{box_powers_tail} and \code{box_length_tail} prove that the blocks with an edge word at least \(r^{\ell}\), with a power word at least \(d^{\ell}\), and with a length above \(\lfloor d/2\rfloor\) are zero in a generated model, by invalidity of the decoded tags. \adecl{TerminalNullCouplingThetaReadPowers}{read_powers} and the modules \code{TerminalNullCouplingThetaReadEdges} and \code{TerminalNullCouplingThetaReadPrefactor} perform the three inner sums.
+
+\adecl{TerminalNullCouplingThetaOriginalJet}{comparison_of_original_jet} uses the result on the corrected table. Its hypothesis \code{originalJet}, at \((a,\Omega,b,D,I,d,G)\), consists of the integrality of \(p^{2d}G_j\) at every degree-\(d\) word \(j\) (this clause also covers degree zero), and, if \(1\le d\), of tables \(F,R,S,X,U,V,W,\Lambda,E\) with \(1\le F\), \(R<q^F\), \(X^D=pU\), \(UV=1\), \code{wordLow d L q F E two} and, for all degree-\(d\) words \(j\) and all \(l<F\),
+\[
+ \mathrm{normalizedRead}\bigl(\mathrm{perturbedJet}(a,b,I,d,F,R,S,X,W,\Lambda,E)\bigr)(j,l)=\bigl[\Res_q(p^{2d}G_j)\cdot1\bigr]_l .
+\]
+The local presentation, prefactor, coupling and residual are fixed before either the word or the coordinate is chosen. The theorem states: in a generated model whose theory contains \(p\) prime, \code{a.permutation} and \code{scales p D I C}, \code{originalJet} implies \code{comparison a (theory M x) b D d G}. The finite expansion is discharged internally. Item 6 still has to produce the uncorrected jet and prove its integrality and coordinate identities.
+
+Run \code{python3 tests/word_read.py} to compare exact ordered expansion with modular convolution in the two-variable example of Section~\ref{lm:sec:plan}. The test checks the decoded arithmetic with zero residual and scalar table entries. At address 112 it finds 54 before normalization and 1458 in coordinate 4 afterwards. The nonzero coordinate illustrates why the scalar comparison needs a separate proof.
+
+\subsection{The scalar read, with a complete degree-four test}\label{fr:sec:words}
+\subsubsection{What has to agree with the actual vacuum}
+Fix one restriction, with \(L\) variables and degree \(d\). The monomial input \(G_\alpha\) must be the coefficient of the original restricted function, in the normalization of the changed row. Record a tuple giving the lattice, level, translated function, rational prefactor, derivative convention, field embedding, basis and linear substitution. Compute the Taylor coefficients by the chosen arithmetic model. The following are separate proofs.
+
+\begin{enumerate}
+\item \id{vacuum_}\allowbreak{}\id{to_}\allowbreak{}\id{product}. Factor the standard kernel as an integral unit or integral prefactor times a weighted product of one-variable factors, allowing a finite sum of such expressions for a general test vector. Prove the integral resolution and its scale for this very factorization. Use the addition, translation and lattice identities of \bp{New/Derivatives/Vacuum/StandardDataProducts}{1}{StandardDataProducts} as the specification. A formal solution of the ODE at the origin does not establish a translated vacuum identity.
+\item \id{product_}\allowbreak{}\id{to_}\allowbreak{}\id{perturbed}. For every factor use the integral twist and logarithmic rows to separate an integral prefactor and the selected exponent. Move weights through the cleared exponential by finite convolution. Compute the sum of selected exponents in the coefficient extension. Section~\ref{fr:sec:tower} gives its reduction. Write the exact sum as \(A+X^I E_{\rm err}\), with \(A\) the lifted routed terms. Supply \id{wordLow} for \(E_{\rm err}\). Do not divide the high table by \(p\) to infer unspecified digits.
+\item \id{perturbed_}\allowbreak{}\id{to_}\allowbreak{}\id{read}. When the input is rational prove, at every degree-\(d\) address,
+\[
+ X^{(D-1)d}V^d\, [\theta_{\rm packed}]_\alpha
+     = \operatorname{res}_q(p^{2d}G_\alpha)\,1,\qquad V=U^{-1}.
+\]
+Indeed the cleared coefficient before this last factor represents \(p^dX^d G_\alpha\). Use the scale identity before reduction to prove integrality and the vector equality. Include vanishing of every nonscalar slot. Prove \(p^{2d}G_\alpha\) integral independently when the preceding argument has already reduced the inputs.
+\end{enumerate}
+This supplies the exact \id{originalJet} clause and allows a single call to \id{comparison_}\allowbreak{}\id{of_}\allowbreak{}\id{original_}\allowbreak{}\id{jet}. In degree zero use the integral constant term. For vector-valued readings use the next construction.
+
+\textbf{State of the three proofs.} None of the three is in the library as a statement about the actual vacuum, and no declaration has one of the three names. The library has conditional parts of the second and the third.
+\begin{itemize}
+\item For \id{vacuum_to_product} nothing is proved. The assembly of a product of factors, \adecl{TerminalNullCouplingThetaFactorJet}{comparison_of_factor_jet} (Section~\ref{rh:acct:two-sufficient-tests-for-the-original-coefficien}), takes the individual factor identities and the curve rows as hypotheses. It does not construct the factors.
+\item For \id{product_to_perturbed}, the weights are moved through the cleared exponential by \adecl{TerminalNullCouplingThetaClearedFactors}{cleared_factors} and \adecl{TerminalNullCouplingThetaClearedWeighted}{cleared_exp_weighted} (Sections~\ref{rh:acct:homogeneous-clearing} and~\ref{rh:acct:weighted-products-and-scalar-normalization}). The decomposition \(A+X^IE_{\rm err}\) with \id{wordLow} for the error is \adecl{TerminalNullCouplingThetaNetworkLift}{network_lift} (Section~\ref{rh:acct:the-parameter-quotient-and-the-routed-sum}): in the degree-\(D\) presentation with \(X\) the generator, from \code{networkProjection} (the packet conditions, support, vanishing below degree two and normalization of the source exponent, and equality of its projection with the projection of the routed exponent) it computes one residual table \(E\), proves \code{wordLow} at two for it and proves that \code{perturbedJet} with this residual equals \code{sourceJet}, the stored series of the given source exponent. The equality of projections is its input. The sum of selected exponents in the coefficient extension of Section~\ref{fr:sec:tower} is not in the library.
+\item For \id{perturbed_to_read}, the displayed equation is the last clause of \code{originalJet} and remains a hypothesis of \code{comparison_of_original_jet}. The use of the scale identity before reduction is \adecl{TerminalNullCouplingThetaRescaledCoefficient}{rescaled_read}: with \(d=Dt+r\), \(0\le r<D\), in the degree-\(D\) presentation under \code{parameterPacket}, integrality at \(p\) of \(p^{d+t}G_\alpha\) and the entry equality \([\theta_{\rm packed}]_\alpha=\Res_q(p^{d+t}G_\alpha)\,X^rU^t\) (\code{rescaledCoefficient}) imply the normalized read. The criterion \adecl{TerminalNullCouplingThetaRescaledJet}{comparison_of_rescaled_jet} (Section~\ref{rh:acct:two-sufficient-tests-for-the-original-coefficien}) accepts this entry equality in place of the read. The entry equality for the actual vacuum, with its denominator bound, is open.
+\end{itemize}
+
+\subsubsection{When a scalar equality is too strong}
+Let \(G_\alpha\in\cA[1/p]\) in an integral characteristic-zero lift of the tower. Assume the preceding vector equality, and scalar integral word polynomials for the ordered terms of the expansion. For a term of length \(i\) put
+\[
+ H_i=(D-1)d+(p+1)i,\quad k_i=\lceil H_i/D\rceil,\quad
+ r_i=H_i+D-1-Dk_i.
+\]
+There are \(2i\le d\) and \(0\le r_i<D\). The \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRootWeight.lean\#L32}{\id{root_weight}} identity gives
+\[
+ X^{H_i+D-1}=p^{k_i}U^{k_i}X^{r_i},\qquad
+ \mathrm{expWeight}_i\,p^{k_i}\equiv p^d\mathrm{naturalWeight}_i\bmod p^{2d}.
+\]
+Multiply by \(X^{D-1}\) before reading one coordinate \(\ell\). For the tag consisting of a prefactor word \(\beta\) and ordered edges \((e_s,j_s)\), store the least residue modulo \(p^d\) of
+\[
+ \left[U^{k_i} X^{r_i}V^d W_\beta
+                \prod_{s=1}^{i}\Lambda_{e_s,j_s}\right]_\ell .
+\]
+Here \(W\) includes the integral exponential of the error. Each multiplier is independent of the target word. Every rejected tag gets zero. After collecting the ordinary word coefficients, obtain \(p^{2d}[X^{D-1}G_\alpha]_\ell\equiv p^d S_{\ell,\alpha}\pmod{p^{2d}}\). Divide ideal membership in the free lattice. This proves integrality and the residue equation of \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean\#L36}{\id{finite}\allowbreak{}\id{Source}}. Use \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSelector.lean\#L35}{\id{finite_}\allowbreak{}\id{selector}} separately on each coordinate.
+
+This construction is not in the library. Both \code{comparison} and \code{originalJet} ask for the scalar target \(\Res_q(p^{2d}G_\alpha)\cdot1\) in every coordinate, so they apply only when every nonscalar slot vanishes. The identities it starts from are in the library: \adecl{TerminalNullCouplingRootWeight}{root_weight} proves \(\mathrm{expWeight}\cdot p^{k}\equiv p^d\,\mathrm{naturalWeight}\pmod{p^{2d}}\), with \(k\) the term \code{rootOrder}, for a prime \(p\), \(1\le D\) and a length \(i\) with \(i+i\le d\), and \adecl{TerminalNullCouplingFiniteSource}{finiteSource} is the system of natural congruences that a source plan has to solve at every degree-\(d\) word. The division \(H+(D-1)=Dk+r\) with \(k=\lfloor(H+D-1)/D\rfloor\) and \(r<D\) is the theorem \id{top_slot} of the standalone file \id{lean/Frontier.lean}, a statement of the ambient logic.
+
+\begin{proposition}[A lossless read]\label{fr:prop:top}
+If the coefficients \(G_\alpha\) lie in \(E[1/p]\), all their base coordinates are obtained without a valuation loss by taking only the \(X^{D-1}\) slots of \(X^{D-1}G_\alpha\). More generally, if \(G_\alpha\) also have higher \(X\)-slots, the top slot still recovers their constant \(E\)-slot.
+\end{proposition}
+\begin{proof}
+Multiplication by \(X^{D-1}\) sends the \(j=0\) term to the top and each \(1\le j<D\) to \(pU X^{j-1}\) when \(U\in E\). No other term meets the top.
+\end{proof}
+For the full vector the general relation \(XVX^{D-1}=p\) costs at most one valuation unit. Charge that loss explicitly when needed. The top-slot trick requires an actual comparison of the local basis with the global coefficient readings, including denominators of the inverse change.
+
+\subsubsection{Degree four from the minus-seven model}
+Take the parameters of the stress test of Section~\ref{fr:sec:obstruction}, \(p=3,\ H_c=5,\ d=4,\ D=I=8\), with \(X^8=3\), and the curve of the worked certificate of Section~\ref{fr:sec:seven}. In the fifth cyclotomic order take
+\[
+ L_j=\tfrac15\sum_{u=1}^4 w^{ju}z_u,\quad F_i=5\sum_{j=0}^4L_j^i,\quad
+ \Pi=\sum_{u=1}^4 z_u^3z_{-3u}.
+\]
+The product is \(\prod_j\theta(L_j)^5\). Since \(x(z)=z^2+O(z^4)\), the log series begins \(-\beta z^2/2-z^4/12\). With \(\beta=2/\sqrt7\) the fourth homogeneous coefficient is exactly
+\[
+ G=F_2^2/14-F_4/12,\qquad W_4=F_2^2/14,\quad
+ \Lambda=-1/4,\quad E_{\rm err}=-(F_4-\Pi)/12 .
+\]
+The error is 3-integral by Fourier contraction. In degree four the selected exponent has no repeated factors and there is no cross term with a degree-two selected exponent. Thus
+\[
+ [\theta_{\rm packed}]_4=X^4\{3^4 W_4+3^3(\Lambda\Pi+3E_{\rm err})\}.
+\]
+After multiplying by \(X^{28}\), the result is \(3^8G\), scalar. This verifies the desired normalization without any rowwise prefix comparison.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule Check for the word \((3,1,0,0)\)&Value\\\midrule
+Address \(4\cdot5^4+3+5\)&2508\\
+\(F_4,\ W_4,\ E_{\rm err}\)& \(4/25,\ 0,\ 7/100\)\\
+\(G\)&\(-1/75\)\\
+Coefficient of \(X^4\) modulo \(3^8\)&1836\\
+Scalar after final multiplication modulo \(3^8\)&4374\\\bottomrule
+\end{tabular}
+\end{center}
+The program \id{tests/}\allowbreak{}\id{four_}\allowbreak{}\id{site.}\allowbreak{}\id{py} expands the individual forms by ordered choices, reduces powers by the fifth cyclotomic polynomial, and checks all 35 words, including the 31 whose normalized residue is zero. It also verifies the shorter congruence after putting the error into the prefactor. It tests the polynomial and cleared coefficient calculation. An actual \id{Family}\allowbreak{}\id{Network}, the changed-row minor and its price still have to be realized.
+
+The degree-four test is a calculation on paper checked by this Python program (\id{test_scalar_read}; four of the 35 normalized reads are 4374 modulo \(3^8=6561\) and the rest are zero). It has no counterpart in Lean, neither in the library nor in the standalone files. In the library the same read would be an instance of the last clause of \code{originalJet}, for a network that has not been constructed.

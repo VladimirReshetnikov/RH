@@ -1,0 +1,377 @@
+\section{The ordinary Riemann hypothesis: what remains}\label{sec:rh-endpoint}
+
+Sections~\ref{sec:rh-endpoint} to~\ref{sec:rh-checks} concern the first milestone: the closed judgment \code{Prf PRAAx [] RiemannIPRA.RH} for the sentence of modulus one. \textbf{It is not proved}, and neither of the two ordinary queries on which the criteria of this section rest is discharged. These sections say what a proof must establish, describe the reductions that the library has, give the finite arguments that are proved on paper, and state the constructions and estimates that remain open. Section~\ref{sec:addendum-rh} lists the criteria that return the judgment. The present section fixes the target and its quantifiers, describes the interface of the two queries as the library states it, and records the state of the nine items into which Section~\ref{lm:sec:plan} divides the remaining work.
+
+\flag{Finding.}{The logical gap is validity of the ordinary RH inequality at nonstandard elements. The most useful construction target is a pair of proofs of \id{localNorms}, or of one of the later criteria that imply it (Sections~\ref{lm:sec:contract} and~\ref{fr:sec:end}). Each must control one nonzero rational number at every required prime and at infinity. Given a coefficient identity, the theta calculation bounds one entry of a transformed row. It still needs a proof that those entries supply the required valuations of that number.}
+
+\textbf{The two sides.} The reference Lean development proves Mathlib's Riemann hypothesis. The embedded calculus asks for the existence of a derivation of a particular universal arithmetic sentence. Section~\ref{lm:sec:logic} traces the connections between them through the sources, and Section~\ref{sec:rh-reference} says which part of the reference proof is worth transporting. Two concrete reductions serve the work that remains. The first concerns the series layout of the library. Prefixing an exponent word by its total degree turns the one-variable series theorem into a multivariate truncation rule with exactly the two required cutoffs (Section~\ref{lm:sec:pack}). Second, a lattice of rows from several allowed twists gives a primewise determinant bound. Intersecting it with the integrality conditions from the auxiliary columns makes the optimized cost monotone under adding rows (Sections~\ref{lm:sec:stack} and~\ref{lm:sec:optimal}). The signed residual required by the Lean interface and a test for the global budget are derived there and in Section~\ref{lm:sec:slack}. The library computes that residual from the norm (\id{valuationRow}) and states the budget test as an equivalence (\id{maximum_iff_valuation}); see Section~\ref{fr:sec:end}. Neither construction assumes that standard truth transfers to every arithmetic model.
+
+\textbf{The main decision.} Keep the word decoder and the determinant proof. Change the order of two operations in the proposed local construction. Contract the Fourier rows over their actual coefficient field, then extract scalar coordinates. Extracting coordinates of the individual products first leads to a rank obstruction already in degree four. Section~\ref{fr:sec:obstruction} gives a proof and an explicit stress test, Section~\ref{fr:sec:tower} the repair, and Section~\ref{fr:sec:replay} two ways to feed a corrected construction into the existing selectors (in the library: \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor} and \code{finite_product_floor}).
+
+\textbf{What is proved and what is not.} These sections prove finite lemmas, describe statements of the library and supply an implementation plan for the rest. A large part of item 6, the theta realization, consists of proved implications. Three arithmetic constructions remain essential. One must realize the CM actions and logarithm, exhibit a single family with enough short independent columns, and prove simultaneous local and archimedean prices for its actual norm. The uniform CM identities, orbit bounds and joint height estimate remain research obligations. There is no unconditional derivation of \(\RHar\), and neither ordinary query has been discharged in the library. The standalone Lean checks (\code{lean/}) and the finite tests (\code{tests/}) are kept apart from the library; Section~\ref{sec:rh-checks} lists them, and says where the library has the statements that were first proposed as project code.
+
+\textbf{Finite arguments given on paper.} A first-visible-coefficient rank test (Section~\ref{fr:sec:obstruction}), a power-basis repair (Section~\ref{fr:sec:tower}), a lossless case of coordinate descent (Section~\ref{fr:sec:words}), two polynomial identities for a CM certificate (Section~\ref{fr:sec:cm}), a one-unit test for the exact budget (Section~\ref{fr:sec:cost}), and a root-free rank argument (Section~\ref{fr:sec:rank}). Exact computations accompany the local and rounding arguments. Each of those sections says what the library has of them. The proposed uniform iPRA constructions are research obligations.
+
+\flag{First implementation milestone}{Verify one degree-four, four-site example through a lifted coefficient algebra, the routed sum, the scalar read and a changed-row entry. Separately connect a degree-seven CM map to the translated curve. These tests isolate two different problems that a single large formalization would mix.}
+
+Of the two halves of this milestone the library has part of the second. The identities of a degree-seven map at discriminant \(-7\) and its theta certificate are \amod{Algebra/DividedPowers/SepticMap}{RationalMap.septic_theta} and \amod{Algebra/DividedPowers/SepticThetaTest}{TableRing.septic_theta_test}. \adecl{TerminalNullCouplingThetaInertSeptic}{inert_septic_twist} uses that fixed map in the inert criterion for the translated curve: the same four finite coefficient tables give both polynomial certificates. \adecl{TerminalNullCouplingThetaInertSepticTests}{inert_septic_tests} adds the logarithmic comparison and returns the first three inert tests. Both are stated for an odd prime that does not divide \(7\). The derivative test, the coefficient extension and the scalar and residue identities remain hypotheses of both (Sections~\ref{rh:acct:local-maps} and~\ref{sec:rh-curve-c}). The ramified prime \(7\) is treated with a degree-seven map at another marked point of the same discriminant, whose coefficients lie in the scalar packet with \(X^{12}=-7\): \adecl{TerminalNullCouplingThetaRamifiedSevenTests}{ramified_seven_tests} proves the three ramified local tests for that curve at every cutoff \(d\ge1\), with no hypothesis on the curve (Sections~\ref{rh:curve-septic-note} and~\ref{rh:acct:a-complete-local-example-at-seven}). This is a local calculation for one discriminant and one prime. The comparison of its marked theta series with the prescribed global source is open. The degree-four example is reproduced by the finite test \code{tests/four_site.py} (Section~\ref{fr:sec:words}). The lifted coefficient algebra of Section~\ref{fr:sec:tower}, through which the milestone asks to verify it, is not in the library.
+
+\medskip
+{\sffamily\color{teal}\bfseries Reading map}\par
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}X@{}}
+\toprule
+Section~\ref{sec:rh-endpoint} & The target and its quantifiers, the interface of the two queries, other sufficient endpoints, and the state of the nine items.\\
+Section~\ref{sec:rh-reference} & The part of the reference proof worth transporting: the three inputs of its main inequality, what the height proof multiplies, and a fallback along the regular-twist proof.\\
+Section~\ref{sec:rh-price} & The determinant price: a primewise bound from a stack of allowed rows, the exact joint cost, the exact cost test, the pricing of local rows and the joint estimate.\\
+Section~\ref{sec:rh-words} & Stored series and multivariate words; the scalar read, with a complete degree-four test.\\
+Section~\ref{sec:rh-field} & The rank obstruction in the local comparison and its repair by keeping the coefficient field.\\
+Section~\ref{sec:rh-theta} & The theta coefficient identity, CM map certificates and the three local tests.\\
+Sections~\ref{sec:rh-curve-a}, \ref{sec:rh-curve-b} and~\ref{sec:rh-curve-c} & The curve calculation as the library has it.\\
+Section~\ref{sec:rh-carry} & From theta words to the carry matrix; the replay of one changed row over the whole matrix.\\
+Section~\ref{sec:rh-global} & The common global family: short columns, rank selection, the lower determinant and the size bound.\\
+Section~\ref{sec:rh-order} & The order of work, acceptance tests and the final wrapper.\\
+Section~\ref{sec:rh-checks} & What was checked and how to reproduce it.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+{\sffamily\color{teal}\bfseries Two useful places to start}\par
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}X@{}}
+\toprule
+\textbf{For a Lean change} & Section~\ref{lm:sec:plan} specifies a coefficient equality as the first change, with a proof by multiplying tables supported at one position. That equality is in the library (\amod{Algebra/FiniteSeries/MonomialProduct}{MonomialProduct.jet_monomial_mul} for the product of two such tables, \adecl{TerminalNullCouplingThetaExponentialRead}{word_exponential_read} for the read; Section~\ref{sec:rh-words}). The next changes are those of the milestone above and of Section~\ref{fr:sec:stages}.\\
+\textbf{For a feasibility test} & Sections~\ref{lm:sec:optimal} and~\ref{lm:sec:slack} reduce the combined local cost to two minima of minor valuations and an explicit global allowance.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Evidence, notation and scope}\label{rh:endpoint:notation}
+Three kinds of statements are kept apart in Sections~\ref{sec:rh-endpoint} to~\ref{sec:rh-checks}.
+
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
+\toprule
+\st{In the library} & A declaration and proof body appear in the library at the cited place. The tags \st{In source} and \emph{in source} mean the same. Many of these theorems are conditional: their hypotheses are inputs that nobody has produced, and the text says which.\\
+\st{Proved here} & A finite mathematical argument given in the text. It operates on explicit finite data and is not formalized: it still requires translation into the derivability judgment of the library. Statements checked in the standalone Lean files are identified separately.\\
+\st{Proposed} & An implementation, a new interface, including Lean-style excerpts, or a sufficient estimate. Where a mathematical input is missing, the text identifies it. \st{Open} marks what is proved nowhere.\\
+\bottomrule
+\end{tabularx}
+
+Teal identifiers link to declarations where available.
+The repository uses long filenames and shorter namespaces. Links on declaration names open the defining source. A link with a line anchor points to one of two fixed revisions of the repository; the others point to the revision of Section~\ref{sec:addendum}. Unless otherwise specified, the prefix for iPRA statements is
+\id{Lean}\allowbreak{}\id{Proofs.}\allowbreak{}\id{IPRA.}\allowbreak{}\id{Analytic}\allowbreak{}\id{Number}\allowbreak{}\id{Theory.}\allowbreak{}\id{GRH}. For example,
+\id{Ordinary}\allowbreak{}\id{Query}\allowbreak{}\id{Local}\allowbreak{}\id{Norms.}\allowbreak{}\id{lean} is a file and its theorem lives in
+\id{Ordinary}\allowbreak{}\id{Involution}\allowbreak{}\id{Bounded}. Code fragments are outlines unless listed as standalone checks. Symbols in displayed formulas denote the mathematical readings of the encoded terms. In the object language all negative quantities use signed pairs and every division or real comparison has a specified representation.
+The standalone Lean files under \code{lean/} import only Std.
+
+\textbf{Four scales to keep separate.} \(N=t+100\) is the external dyadic input. \(x\) is the moving near cutoff in the model. \(x_1\) is the chosen far cutoff. A local homogeneous degree is \(d\). We write \(\delta\) for the discriminant prime called \(d\) in the reference proof. Symbols for local rings are scoped to their sections.
+
+\textbf{Scope.} The human-readable \href{\github/tree/\PlanPinB/grh/docs/guide}{guide} and ordinary Lean proof specify a mathematical route. The task is to recover the arithmetic estimates in a much weaker object theory. A proof in Lean's ambient logic does not provide that interpretation. Sections~\ref{fr:sec:global}--\ref{fr:sec:finish} identify where the route may still require new mathematics. The research goal is ordinary RH.
+
+\subsection{What the proof must establish}\label{lm:sec:logic}
+The declaration in the \href{\github/tree/\PlanPinA/grh/Lean/grh}{classical tree} of the reference proof is
+\href{\github/blob/\PlanPinA/grh/Lean/grh/src/Main.lean\#L5}{\id{riemann}\allowbreak{}\id{Hypothesis}}. Its body applies \id{New.}\allowbreak{}\id{zeta_}\allowbreak{}\id{zeros_}\allowbreak{}\id{on_}\allowbreak{}\id{line} to \id{New.grh}. Its type is \id{Riemann}\allowbreak{}\id{Hypothesis}. The target in the \href{\github/tree/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}{arithmetic tree} is
+\Needspace{6\baselineskip}\begin{lean}
+([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.RH
+\end{lean}
+Here \id{Prf} is an inductive proposition in Lean. A metatheoretic existence proof is sufficient. Within that proof, a witness that is an object-language term must still be a term of the indicated arity, and an asserted derivability judgment still needs a proof.
+
+\subsubsection{Read the literal matrix first}
+The \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hierarchy.lean\#L27}{\id{RHOf}} specialization supplies offsets \(0,0,0,1,t\) to
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean\#L36}{\id{excess}}. Write \(\lambda\) for the program \id{logCode} and
+\(P(u)\) for \id{primeProduct} at \(1,0,0,1,u\). With \(D_N=|\lambda(P(2N))-2\lambda(P(N))|\), the matrix is
+\begin{equation}\label{lm:eq:target}
+ D_N^2\ \mathbin{\dot{-}}\ N\big[64000(1+\lambda(2N))^2\big]^2=0 .
+\end{equation}
+Indeed the actual degree is one and the height is zero, so the coefficient in
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean\#L30}{\id{allowance}} is \(1000\cdot 2^4\cdot 2^2\). The arithmetic uses truncated subtraction. Formula~\eqref{lm:eq:target} leaves the actual logarithm program intact. Replacing it with a real logarithm requires error estimates. The outer quantifier ranges over \(t\). In Lean, \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDerivability.lean\#L59}{\id{matrix}} is definitionally the equality of \id{excessAt} with zero, and universal introduction closes it. The modulus in this sentence is one even though an auxiliary source uses 18480.
+
+\subsubsection{Two exact characterizations}
+Two equivalences locate the logical gap. Write \(\D\) for the desired derivability judgment and \(P_M(u)\) for the interpretation of the matrix in a countable \id{PRAModel}. The library gives
+\begin{align}
+ \D &\ \longleftrightarrow\
+ \texttt{RiemannHypothesis}\ \land\
+ \forall M,u,\ M.\mathrm{Nonstandard}(u)\Rightarrow P_M(u),\label{lm:eq:models}\\
+ \D &\ \longleftrightarrow\
+ \forall M,z,\ \mathrm{Generated}(M,z)\land\mathrm{dominates}(M,z)
+ \Rightarrow P_M(\mathrm{snd}(z)).\label{lm:eq:dom}
+\end{align}
+For \eqref{lm:eq:models}, see \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryHypothesisDerivability.lean\#L43}{\id{derivable_}\allowbreak{}\id{iff_}\allowbreak{}\id{riemann}\allowbreak{}\id{Hypothesis}} and
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SemanticEquivalenceOrdinary.lean\#L145}{\id{literal_}\allowbreak{}\id{rh_}\allowbreak{}\id{iff_}\allowbreak{}\id{riemann}\allowbreak{}\id{Hypothesis}}. For \eqref{lm:eq:dom}, see
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantDerivability.lean\#L45}{\id{derivable_}\allowbreak{}\id{iff_}\allowbreak{}\id{dominant_}\allowbreak{}\id{queries}}. They expose different useful quantifiers.
+
+As the source states them, \adecl{OrdinaryHypothesisDerivability}{derivable_iff_riemannHypothesis} says that the judgment holds if and only if \id{RiemannHypothesis} holds and \code{M.tm.Holds matrix ![x]} for every \id{PRAModel} \(M\) and every \(x\) with \id{M.Nonstandard x}. It requires both Mathlib RH and validity of the matrix at every nonstandard element of the designated models. It is \adecl{OrdinaryModelDerivability}{derivable_iff_nonstandard}, which has truth of the sentence in the standard model in place of \id{RiemannHypothesis}, joined with \code{literal_rh_iff_riemannHypothesis}. The module also proves \code{not_derivable_of_not_riemannHypothesis}, \code{nonstandard_counterexample} and \code{trichotomy}; none of them decides which case holds. \adecl{OrdinaryDominantDerivability}{derivable_iff_dominant_queries} gives the generated-model formulation: the judgment holds if and only if, for every \(N\) and \(z\) with \id{Generated N z} and \id{dominates N z}, the matrix holds at \code{N.tm.eval (sndT (var 0)) ![z]}, the query coordinate of the generator. It needs no separate hypothesis of standard truth, and the query may be a numeral. \code{dominant_counterexample} is its contrapositive. Neither side of either equivalence is proved.
+
+The standard theorem supplies the first conjunct of \eqref{lm:eq:models} in a common metatheory. Even a proof for every \emph{standard numeral} leaves the second conjunct. The project's \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDerivability.lean\#L124}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{eventual}} can combine standard truth with a classical PRA proof above a fixed numeral. Such a tail proof would itself be substantial.
+
+The \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDerivability.lean\#L74}{\id{negative translation}} fixes this particular sentence. It permits the classical version of the embedded calculus. Unrestricted classical Lean with Mathlib is a stronger environment than that calculus. The fact that two proofs use the same small list of Lean axioms does not identify their conclusions.
+
+\subsubsection{How model-dependent choices are used}
+In \eqref{lm:eq:dom}, \(\mathrm{Generated}(M,z)\) means every element of the model is the value at \(z\) of some unary syntactic term. Put \(x=\mathrm{fst}(z)\), \(u=\mathrm{snd}(z)\). The definition of \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean\#L32}{\id{dominates}} requires \(b(u)\le x\) for every unary term \(b\). Applying it to a successor gives strict inequality. Thus \(x\) is nonstandard. The query \(u\) can be standard. A bound involving \(x\) on its own right side is outside this inference.
+
+Set \(\Omega=\{\varphi:M,z\models\varphi\}\).
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelInstances.lean\#L33}{\id{all_iff}} allows testing a universal formula by all unary terms at the generator. A function returning a separate external witness for each \(p\) need not be represented by one coded list in \(M\). In particular the signed row \(R\) in Section~\ref{lm:sec:contract} has to be supplied before the universal prime test. Declaring a Lean function from model points to rows does not by itself build that row. In the later criteria of Section~\ref{fr:sec:end} the row is one fixed program computed from the norm.
+
+The proof of \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean\#L32}{\id{eventual_}\allowbreak{}\id{of_}\allowbreak{}\id{scalar_}\allowbreak{}\id{models}} descends the guard to the generated hull, chooses a scale there and uses \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ScalarElevenCofinal.lean\#L120}{\id{near_}\allowbreak{}\id{bound_}\allowbreak{}\id{of_}\allowbreak{}\id{scalar11}}. It reflects the resulting quantifier-free near inequality and invokes \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalHenkinThreshold.lean\#L35}{\id{uniform}}. If no single bound worked, finite joins of the bounds and the Henkin construction would give a point above every bound where the row failed. This explains why the chosen scale may vary. It also explains why one should reflect the near inequality after eliminating the witnesses. Reflection of an arbitrary existential statement from ambient structures to their term hulls would be unjustified.
+
+\flag{Working rule.}{Use external choice to select among proved possibilities. For an internal number of steps, supply a coded recursion, an invariant and a bounded induction proof. A nonstandard list cannot be traversed by ordinary induction on a Lean natural number.}
+
+\subsection{An exact interface for the two queries}\label{lm:sec:contract}
+The interface is in the library. For each of the two syntactic queries \(y\), namely \id{cutoff} and \id{two*cutoff}, five predicates of the metatheory are defined in the namespace \id{OrdinaryInvolutionBounded}: \id{localNorms}, \id{valuationNorms}, \id{gramNorms}, \id{maximumNorms} and \id{ceilingNorms}. A proof of any one of them at both queries returns the closed judgment. None of them is proved at either query. This subsection describes the first, \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalNorms.lean\#L37}{\id{localNorms}}, and the reduction beneath it. Section~\ref{fr:sec:end} describes the four that are built on it. \id{localNorms} allows a different proof at each prime after the global data have been fixed, and removes from the producer the arithmetic of replication and final rounding. In this section every unqualified comparison represents a formula required in \(\Omega\). The prime quantifier on the outside is a Lean quantifier over terms.
+
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}X@{}}
+\toprule
+\textbf{Predicate; its witnesses in binding order} & \textbf{What it asks after the four common conjuncts, and the theorems that use it}\\\midrule
+\id{localNorms} \(y\)\newline \(B,R,Q,A,h,r,v,\alpha\) & \id{principalAt} at each prime term below \(n_*\); \id{under}; \id{principalNet}. \adecl{OrdinaryQueryLocalNorms}{principal_of_local_norms} passes to \id{principalNorms}, and \code{rh_of_local_norms} returns the judgment.\\[3pt]
+\id{valuationNorms} \(y\)\newline \(B,Q,h,r,v,\alpha\) & \id{under}; \id{principalNet} at the computed row \(R=\id{valuationRow}\ z\ Q\ h\ r\) and the computed clearing \(A=\id{valuationClearing}\ z\ h\). \adecl{OrdinaryQueryValuationNorms}{local_of_valuation_norms} passes to \id{localNorms}; \code{rh_of_valuation_norms}.\\[3pt]
+\id{gramNorms} \(y\)\newline \(B,H_0,Y,h,r,v,\alpha\) & \(Q=\det(Y^{\mathsf t}H_0Y)\) of order \(hv\), with \(\det H_0\ne0\) and \(\det Y\ne0\) in place of \(Q\ne0\); \id{under}; \id{stackEstimates}. \adecl{OrdinaryQueryGramNorms}{valuation_of_gram_norms} passes to \id{valuationNorms}; \code{rh_of_gram_norms}.\\[3pt]
+\id{maximumNorms} \(y\)\newline \(B,Q,h,r,v\) & \id{under} at the computed exponent \(h\,\alpha_{\max}\). \adecl{OrdinaryQueryMaximum}{maximum_iff_valuation}: equivalent to \id{valuationNorms} \(y\); \code{rh_of_maximum_norms}.\\[3pt]
+\id{ceilingNorms} \(y\) \id{reserve}\newline \(B,Q,h,r,v\) & One comparison of natural numbers at \(h\,\alpha_{\max}\), or one unit below it. \adecl{OrdinaryQueryCeilings}{ceiling_of_maximum}: \id{maximumNorms} gives the form in which \id{reserve} is false. \code{maximum_of_reserved_ceiling}: the form in which \id{reserve} is true gives \id{maximumNorms}; \code{rh_of_reserved_ceilings}.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+The four common conjuncts are \(1\le B\), \(1\le Phr\), \(Q\ne0\) and the rank fraction, in this order. The symbols are those of the next paragraphs.
+
+\subsubsection{The arguments, in binding order}
+For one of the two syntactic choices \(y\), each of the five definitions begins with
+\Needspace{6\baselineskip}\begin{lean}
+let a := (ordinary y).actual cutoff y
+let t := a.tailOrder
+let s := a.movingInputs
+let T := movingOrder t
+∀ (M : PRAModel) (x : M.V), Generated M x → dominates M x →
+  M.tm.Holds (a.cofinalGuard t) ![x] → ∃ ...
+\end{lean}
+and continues with an existential over terms and a conjunction of memberships in \(\Omega=\id{theory M x}\). Here \id{theory M x} is the set of formulas in one free variable that hold in \(M\) at \(x\) (\adecl{TerminalModelGuard}{theory}); it is a maximal consistent set (\code{maximal}). \id{Generated} and \id{dominates} are as in Section~\ref{lm:sec:logic}. The guard \id{a.cofinalGuard t} is the conjunction of the source condition for the left modulus and the twist of \(s\) with \(\id{cutoffWithPlaces}\ s\ T\le\id{cutoffCoordinate}\) (\amod{AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMovingSource}{cofinalGuard}).
+
+For every generated \(M,z_0\) satisfying domination and
+\(M,z_0\models a.\mathrm{cofinalGuard}(t)\), \id{localNorms} asks for
+\[
+ B,\quad R:\texttt{ZB},\quad Q,\ A,\ h,\ r,\ v,\quad
+ \alpha:\texttt{ZT 1}.
+\]
+The existential binds them in this order; \(\alpha\) is \id{arch} in the source. The unannotated variables are unary terms. \(B\) is the logarithm scale, \(Q\) a rational code, \(A\) a clearing parameter, \(h\) a degree or normalization factor, and \(\alpha\) a signed upper bound. Put \(z=\id{principal}\allowbreak{}\id{Data}\ a\ t\ B\), with the computed field prime \(\mathfrak l\) as in \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrincipalEstimates.lean\#L41}{\id{principal}\allowbreak{}\id{Data}}: it is \code{data s cutoffCoordinate T B (fieldPrime s T)}, and \(\mathfrak l=\id{fieldPrime}\ s\ T\) is the level prime of \id{fieldDiscriminant s} (\adecl{OrdinaryQueryPrime}{fieldPrime}). Define
+\[
+ S=(z.\mathrm{far})!,\quad H=(z.\mathrm{baseLogDen})^2,\quad P=SA,\quad
+ n_*=\mathrm{count}(z)+1+\mathrm{denominatorOf}(Q).
+\]
+In the source \(P\) is \id{clearing z A} and \(n_*\) is \id{count z+extra} with \code{extra := succ (denominatorOf Q)}. The definition is a conjunction of seven memberships in \(\Omega\). In order, they are as follows.
+\begin{enumerate}
+\item \(1\le B\).
+\item \(1\le Phr\).
+\item \(Q\ne0\), as \id{nonzero Q}.
+\item \(\id{rankFraction}\ s\ x\ T\ r\ v\). This test is \(Kv\le(K+1)r\) for \(K=2x_1^2b\). The proposed geometric construction also proves \(r\le v\).
+\item At \emph{each} prime \(p<n_*\), \id{principalAt}: for every unary term \(p\) such that \(p<n_*\) and \id{prime p} are in \(\Omega\), the formula \code{principalAt z R A h r p Q (var 0)} is in \(\Omega\). Put \(X_p=(\mathrm{principal}\ z)(p)\), \(L_p=z.\mathrm{signed.neg}(p)\), and \(m=z.\mathrm{lifts}\). With \(\vord(p)=1\) and \(\lambda_p=mX_p H-L_p\), the exact signed inequality is
+\begin{equation}\label{lm:eq:principal}
+ h(Ar\lambda_p-HR_p)\ \le\ HSA\,\vord(Q).
+\end{equation}
+See \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipal.lean\#L26}{\id{principal}\allowbreak{}\id{Bound}} and \adecl{TerminalDeterminantPrincipalPlaces}{principalAt}. The negative part is inside the parentheses multiplied by \(Ar\). One must not silently replace \(\lambda_p\) by its positive part.
+\item For \(D_0=\id{denominator}\ s\ x\ T\ B\), \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCeiling.lean\#L38}{\id{under}} on the actual absolute numerator and denominator of \(Q\), with exponent \(h\alpha\). Its mathematical reading is \(\log |Q|\le h\alpha/D_0\). The Lean formula includes a valid positive source and an order on named reals.
+\item \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean\#L55}{\id{principalNet}} at the field discriminant, for this \(R,Q,A,h,r,v,\alpha\): the formula \code{principalNet s T B (fieldDiscriminant s) A h r R extra v arch}. This obligation is expanded below.
+\end{enumerate}
+Choosing \(R\) anew inside the fifth conjunct would invalidate the seventh. Different witnesses to the valuation of a fixed \(Q\) may be chosen there. The extra denominator term in \(n_*\) uses the stored denominator, which need not be in lowest terms.
+
+\subsubsection{The exact global price}
+Let \((M_*,L_*)\) be the mesh and horizon computed by \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean\#L40}{\id{principal}\allowbreak{}\id{Price}}, \(F=L_*!\), and \(W_R\) the signed weighted sum \id{principal}\allowbreak{}\id{Residual} through \(n_*\) with the resulting prime column. Let \(E\) be the level power, \(c_0\) the total place count at \(x\), \(a_0=x\,z.\mathrm{base}\), \(J_*\) the function \id{jet} at the scheduled period, and \(l_*=\mathrm{logNum}(M_*,F,\mathfrak l)\). Write \(\ell\) for the level numerator and \(U_0\) for the loss numerator. In the source \id{principalNet} is \id{originalNet} at these arguments, with the room \(L_{\rm room}\) as \id{perCopy}. The definition of \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoomPower.lean\#L25}{\id{originalNet}} is
+\begin{align}
+ L_{\rm room}&=2r\ell+v(2\ell+7U_0),\nonumber\\
+ E\big[PF(\alpha-L_{\rm room})+D_0W_R\big]
+ &\le D_0Pr\,\big[mc_0J_*-Ea_0c_0 l_*\big].\label{lm:eq:net}
+\end{align}
+This formula has two distinct factorials, \(S\) in the clearing and \(F\) in the price. Confusing them is especially costly for residuals of either sign. A convenient intermediate target is to find signed \(A_\infty,B_f,G_*\) with
+\begin{align}
+ \alpha&\le A_\infty,& D_0W_R&\le PF B_f,\nonumber\\
+ E(A_\infty+B_f-L_{\rm room})&\le G_*,&
+ F G_*&\le D_0r(mc_0J_*-Ea_0c_0 l_*).\label{lm:eq:split}
+\end{align}
+The implication follows by multiplication by nonnegative factors and addition. It is in the library: \adecl{TerminalDeterminantPrincipalStack}{net_of_split} derives \id{originalNet} in iPRA from the four inequalities, with the multipliers \(EPF\), \(E\), \(PF\) and \(P\); the standalone \code{lean/Accounting.lean} checks the same statement over the integers. Use the multiplied form in iPRA. The four bounds deliberately isolate the analytic size, the local sum, the common budget and the period calculation. \id{stackEstimates} of Section~\ref{fr:sec:end} asks for exactly these four, with the residual replaced by the weighted sum of an upper row.
+
+\textbf{Order of construction.} Fix the data, scale \(B\), column set, metric, \(Q\) and local row program. Form \(R\) by a bounded computation independent of the later price mesh. Only then unfold \id{principal}\allowbreak{}\id{Price}. The function uses the corrected row copied \(K\,\mathrm{baseLogDen}\,h\) times and rank computed with \(k=Phr\). A proposed proof which picks a cheaper mesh first must supply a comparison theorem on the actual mesh. A change to \(\alpha\) alone does not change this price.
+
+\subsubsection{What is already discharged downstream}
+\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalNorms.lean\#L56}{\id{principal_}\allowbreak{}\id{of_}\allowbreak{}\id{local_}\allowbreak{}\id{norms}} packages pointwise prime tests by generatedness: \adecl{TerminalDeterminantLocalFactors}{principal_iff} turns the termwise tests into the bounded universal formula \id{principalPlaces}, and \adecl{TerminalDeterminantFactorsRational}{absolute_cap} supplies the cap of \(|Q|\) by its own absolute numerator and denominator, which \id{principalNorms} carries as two further terms. \id{principal}\allowbreak{}\id{Norms} feeds \id{combined}\allowbreak{}\id{Norms} (\adecl{OrdinaryQueryPrincipalEstimates}{combined_of_principal}) and then the corrected determinant witness (\adecl{OrdinaryQueryNormEstimates}{witnesses_of_norms}, which concludes \id{determinantWitnesses}). In the first of these steps \code{estimates_of_principal} derives the replicated estimates in iPRA under the supply guard and \(1\le B\): with \(J=K\cdot\mathrm{baseLogDen}\) (\id{repetitions}), the norm enters with the power \(JP\), the row is the corrected row copied \(Jh\) times, the height numerator is \(JPh\,\alpha\) and the residual is \(Jh\,W_R\). The \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDimensions.lean\#L33}{\id{replicated dimensions}} have rank \(K Z_0 k\), width \((K+1)Z_0 k\) and \(3(K+1)L_0 k\) translates with formal source dimension one, where \(L_0/Z_0\) is the base logarithm. These are arithmetic equalities used in the reduction. They say nothing about the existence of \(r\) independent source images. The unit cancellation, replication and rounding then give a scalar row (\adecl{OrdinaryQueryDeterminant}{scalar_models_of_witnesses}, which concludes \id{scalarModels}). \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean\#L54}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{scalar_}\allowbreak{}\id{models}} uses the two eventual near estimates (\code{eventual_of_scalar_models}, then \adecl{OrdinaryEventualRows}{rh_of_eventual_rows}). The whole final call is available as
+\Needspace{6\baselineskip}\begin{lean}
+exact OrdinaryInvolutionBounded.rh_of_local_norms first second
+\end{lean}
+A different implementation could target \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean\#L82}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{determinant_}\allowbreak{}\id{cases}} by proving a finite disjunction under a supply guard and a query bound. This is useful if all choices can be made by explicit programs. The two proof styles share the underlying estimate.
+
+\subsection{A precise endpoint and its quantifiers}\label{fr:sec:end}
+The four later predicates remove inputs from \id{localNorms} or replace them by computed terms. Each of them implies \id{localNorms}, the last in its reserved form, so the reduction of Section~\ref{lm:sec:contract} is used unchanged. The two guarded norm problems, one at each query, are sufficient by these more specialized reductions. They are open.
+
+\subsubsection{The row computed from the norm}
+Let \(y\) be either \id{cutoff} or \id{two*cutoff}. Use these bindings literally.
+\begin{lean}
+let a := (ordinary y).actual cutoff y
+let t := a.tailOrder
+let s := a.movingInputs
+let T := movingOrder t
+let z := principalData a t B
+let R := valuationRow z Q h r
+let A := valuationClearing z h
+let extra := succ (denominatorOf Q)
+\end{lean}
+For every \id{PRAModel} \(M\) and generator \(x\), assume \id{Generated M x}, \id{dominates M x} and the cofinal guard of \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean\#L34}{\id{valuation}\allowbreak{}\id{Norms}}. Write \(\Omega=\id{theory M x}\). Supply unary terms \(B,Q,h,r,v\) and a signed term \(a_{\rm ht}\), bound in this order. The signed term is the \(\alpha\) of Section~\ref{lm:sec:contract} and \id{arch} in the source. In \(\Omega\) prove
+\begin{enumerate}
+\item \(1\le B\), \(1\le\id{clearing}(z,A)hr\), and \id{nonzero Q},
+\item \(\id{rank}\allowbreak{}\id{Fraction}(s,\id{cutoff}\allowbreak{}\id{Coordinate},T,r,v)\),
+\item \(\id{under}(|\mathrm{num}(Q)|,\mathrm{den}(Q),D_0,h a_{\rm ht})\), with \(D_0=\id{denominator}(s,\id{cutoff}\allowbreak{}\id{Coordinate},T,B)\),
+\item \(\id{principal}\allowbreak{}\id{Net}(s,T,B,\id{field}\allowbreak{}\id{Discriminant}(s),A,h,r,R,\mathrm{extra},v,a_{\rm ht})\).
+\end{enumerate}
+These are the six conjuncts of the definition in their order. Products and inequalities between represented integers abbreviate the repository operations.
+
+The clearing and the row are computed, not chosen. \id{valuationClearing z h} is \(hH\), and \id{valuationRow z Q h r} is a program in two arguments, the prime and the generator, whose value at a prime \(p\) is the exact signed cost of the valuation of \(Q\) at that clearing,
+\[
+ R_p\ =\ hr\,\lambda_p-HS\,\vord(Q)
+\]
+(\adecl{TerminalDeterminantPrincipalStack}{valuationFee}), and whose two parts are zero at an argument that is not prime (\adecl{TerminalDeterminantValuationRow}{valuation_row_off_prime}). With \(A=hH\) and this row both sides of \eqref{lm:eq:principal} equal \(hH^2S\,\vord(Q)\). Accordingly \adecl{TerminalDeterminantValuationRow}{principal_valuation_row} derives \code{principalAt z (valuationRow z Q h r) (valuationClearing z h) h r p Q (var 0)} from \id{prime p} alone, and \adecl{OrdinaryQueryValuationNorms}{local_of_valuation_norms} proves \(\id{valuationNorms}\ y\to\id{localNorms}\ y\). The inequality at each prime, which \id{localNorms} takes as a hypothesis, is a theorem. What \id{valuationNorms} leaves as input is the scale, one nonzero rational norm, the rank fraction, the archimedean bound for that norm, and the net inequality at the price computed from the row of its valuations.
+
+\subsubsection{One Gram determinant and four estimates}
+The Gram route fixes \(Q=\det(Y^{\mathsf t}H_0Y)\), with square rational matrices of order \(hv\), and proves nonzero determinants separately. The height is signed. Its factor \(h\) must agree with rationalization and the price formula. In \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L34}{\id{gramNorms}} the bindings after the common prefix are
+\begin{lean}
+∃ (B H Y h r v : PTm 1) (arch : ZT 1),
+  let m := h*v
+  let Q := determinant (gramMatrix H Y m) m
+  let z := principalData a t B
+  let A := valuationClearing z h
+\end{lean}
+where \id{gramMatrix H Y m} is the product of the transpose of \(Y\), the metric and \(Y\) (\amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix}{RationalDeterminantGramMatrix.gramMatrix}); the metric is written \(H_0\) in the formulas, since \(H\) is taken, and \id{H} in the source. The metric and the completed basis are chosen before any prime is considered. The conjuncts are, in order: \(1\le B\); \(1\le\id{clearing}(z,A)hr\); \id{nonzero (determinant H m)}; \id{nonzero (determinant Y m)}; the rank fraction; \id{under} for \(Q\) with exponent \(h a_{\rm ht}\); and \code{stackEstimates s T B (fieldDiscriminant s) Q h r v arch} for \(\Omega\).
+
+\adecl{TerminalDeterminantValuationNet}{stackEstimates} replaces the net inequality. Compute the mesh, the horizon and the other quantities of \eqref{lm:eq:net} for the exact row \(R=\id{valuationRow}\ z\ Q\ h\ r\). The predicate asks for one signed program \(U\) in the prime and the generator and for signed terms \(A_\infty,B_f,G_*\) (\id{U}, \id{a}, \id{b}, \id{g} in the source) with the following in \(\Omega\).
+\begin{enumerate}
+\item \id{localStacks}: for every unary term \(p\) such that \(p<n_*\) and \id{prime p} are in \(\Omega\) there are signed terms \(k_p,e_p,t_p,g_p\) with
+\[
+ g_p+2(hr\,k_p-e_p-t_p)\ \le\ \vord(Q)
+ \qquad\text{and}\qquad
+ hr\big(\lambda_p-2SH\,k_p\big)+HS\big(2(e_p+t_p)-g_p\big)\ \le\ U_p .
+\]
+The left side of the second inequality is \id{stackFee}. Its four terms are the gain, the carry cost, the cost of the chosen rows including auxiliaries, and the metric contribution. All are signed, and they may be chosen anew at each prime: only the upper row \(U\) is common.
+\item \(a_{\rm ht}\le A_\infty\).
+\item \(D_0\sum_{p<n_*}w_pU_p\le PF\,B_f\), where the sum is the weighted sum of \(U\) with the prime column of the mesh and horizon of the exact row.
+\item \(E(A_\infty+B_f-L_{\rm room})\le G_*\).
+\item \(F\,G_*\le D_0r\,(mc_0J_*-Ea_0c_0l_*)\).
+\end{enumerate}
+The last four are the split \eqref{lm:eq:split} with \(W_R\) replaced by the weighted sum of \(U\). So the four estimates are: stacks at each prime that bound the valuation row of the determinant by one common upper row, a bound for the archimedean term, a bound for the weighted sum of the upper row at the price computed from the exact valuation row, and the room and period inequalities that close the budget. \adecl{TerminalDeterminantValuationNet}{principal_net_of_stacks} derives \id{principalNet} at the exact row from them: each stack bounds the row at its prime (\code{valuation_row_le_stack}), \adecl{TerminalDeterminantValuationModels}{valuation_residual_le} bounds \(W_R\) by the weighted sum of \(U\), and \code{net_of_split} concludes. \adecl{OrdinaryQueryGramNorms}{valuation_of_gram_norms} obtains \(Q\ne0\) from the two determinants (\code{gram_matrix_value}) and proves \(\id{gramNorms}\ y\to\id{valuationNorms}\ y\). For a Gram determinant a stack at a prime can be read from integral transforms chosen at that prime (\adecl{TerminalDeterminantGramModels}{local_stacks_of_gram}; Section~\ref{lm:sec:stack}).
+
+After \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L71}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{gram_}\allowbreak{}\id{norms}}, what a proof at each query has to supply in each generated model is: a positive scale; a metric and a completed basis whose determinants are nonzero, the norm being the determinant of their Gram matrix; the rank fraction; the archimedean bound for that determinant (\id{under}); and the four estimates of \id{stackEstimates}. Splitting the price into three separately rounded estimates can cost one unit against the single comparison at the exact row (Section~\ref{fr:sec:cost}). \adecl{TerminalDeterminantUnsplitNet}{principal_net_of_unsplit} is the direct bridge: it keeps \id{localStacks} and replaces the other four memberships by one, \id{upperNet}, which is \eqref{lm:eq:net} with \(W_R\) replaced by the weighted sum of \(U\) on the schedule of the exact row. That joint inequality remains an input (Section~\ref{fr:sec:unsplit}).
+
+\subsubsection{Eliminating the free height}
+For fixed \(B,Q,h,r,v\) the net inequality \eqref{lm:eq:net} at the exact row is an upper bound for the height numerator. Solving it gives
+\[
+ \alpha_{\max}\ =\ L_{\rm room}+\Big\lfloor\frac{D_0Pr\,(mc_0J_*-Ea_0c_0l_*)-ED_0W_R}{EPF}\Big\rfloor ,
+\]
+with one signed floor, even when the residual exceeds the period credit (\adecl{TerminalDeterminantMaximum}{archMaximum}). \code{original_net_iff_maximum} proves in iPRA, from \(1\le E\), \(1\le P\) and \(1\le F\), that \id{originalNet} at \(\alpha\) is equivalent to \(\alpha\le\alpha_{\max}\). \adecl{TerminalDeterminantPrincipalMaximum}{principalMaximum} is \(\alpha_{\max}\) on the schedule of a given row, and \code{principal_net_iff_maximum} is the equivalence for \id{principalNet} under the two source guards, the cutoff floor and \(1\le Phr\). \adecl{OrdinaryQueryMaximum}{maximumHeight} evaluates it at the exact row, the computed clearing and \id{succ (denominatorOf Q)}.
+
+\adecl{OrdinaryQueryMaximum}{maximumNorms} binds \(B,Q,h,r,v\) and asks for five memberships: \(1\le B\); \(1\le\id{clearing}(z,A)hr\); \id{nonzero Q}; the rank fraction; and
+\[
+ \id{under}\big(|\mathrm{num}(Q)|,\ \mathrm{den}(Q),\ D_0,\ h\,\alpha_{\max}\big),
+\]
+that is, \(D_0\log|Q|\le h\,\alpha_{\max}\) with \(\alpha_{\max}=\id{maximumHeight a t B Q h r v}\). \adecl{OrdinaryQueryMaximum}{maximum_iff_valuation} proves \(\id{maximumNorms}\ y\leftrightarrow\id{valuationNorms}\ y\) for every \(y\). From left to right the witness is \(a_{\rm ht}=\alpha_{\max}\) (\code{net_at_maximum}). From right to left \id{under} is weakened along \(a_{\rm ht}\le\alpha_{\max}\) (\code{height_at_maximum}). The norm, the scale and the dimensions are the same on both sides, and the free archimedean numerator disappears. The comparison is not smaller than the estimate it replaces: Section~\ref{sec:addendum-rh} shows on paper where its content sits, and Sections~\ref{lm:sec:slack} and~\ref{fr:sec:cost} use it as a feasibility test.
+
+\subsubsection{An integer test at the computed height}
+\adecl{OrdinaryQueryCeilings}{ceilingNorms} takes \(y\) and a Boolean \id{reserve}. It binds \(B,Q,h,r,v\) and puts
+\begin{lean}
+let D := denominator s cutoffCoordinate T B
+let bound := ZT.ofNat h*maximumHeight a t B Q h r v
+let num := if reserve then bound-ZT.ofNat one else bound
+\end{lean}
+Its conjuncts are \(1\le B\), \(1\le\id{clearing}(z,A)hr\), \id{nonzero Q}, the rank fraction, and one comparison of natural numbers,
+\[
+ |\mathrm{num}(Q)|\cdot\id{bottom}(D,\mathit{num})\ \le\ \id{top}(D,\mathit{num})\cdot\mathrm{den}(Q).
+\]
+Here \(\id{top}(D,a)/\id{bottom}(D,a)\) is the computable rational ceiling of \(\exp(a/D)\) (\adecl{TerminalRateCeiling}{top}); no named real occurs in the comparison. \adecl{OrdinaryQueryCeilings}{ceiling_of_maximum} proves \(\id{maximumNorms}\ y\to\id{ceilingNorms}\ y\ \id{false}\): the test at the computed maximum is necessary for these witnesses (\adecl{TerminalRateCeiling}{fits}). \code{maximum_of_reserved_ceiling} proves \(\id{ceilingNorms}\ y\ \id{true}\to\id{maximumNorms}\ y\): reserving one numerator unit after multiplication by \(h\) is sufficient (\adecl{TerminalRateCeilingTest}{under_of_ceiling}). A failure only of the stricter test is inconclusive. \adecl{OrdinaryQueryCeilings}{rh_of_reserved_ceilings} takes \id{ceilingNorms cutoff true} and \id{ceilingNorms (two*cutoff) true}. It requires the reserved comparison and all the other witness conditions at both cutoffs.
+
+In the library each of the five predicates is concluded only from another of the five. None is established at a query, and neither query is discharged. The common family, the rank, the CM calculation and the joint cost estimates of items 3 to 8 (Section~\ref{rh:acct:what-the-repository-has-implemented-since}) remain the main construction problems.
+
+\subsubsection{How to work in a generated model}
+Construct primitive recursive terms for variable-sized lists, parameters, finite fields and matrices. Prove fixed-shape identities in \(\Gamma\vdash_{\rm PRAAx}\phi\). Transfer them using \id{prepend}, \id{item} and \id{close (maximal M x)}. Use \id{all_iff} with generation to convert a pointwise statement for every term into a bounded universal. Use \id{ipra_enter}, \id{ipra_scope}, substitution lemmas and bounded induction on coded lengths for the inner constructions.
+
+A standard finite computation over each external natural number does not cover a nonstandard input. An externally chosen list of its factors, an ordinary existential theorem about an algebraic closure, and search with an unspecified stopping time each leave a logical gap.
+
+\subsubsection{Design the common data before the local witnesses}
+Use a record of term programs, plus separate proof predicates. This layout specifies dependency order. Names in italics are suggestions. A block can be a pair-coded sequence with a fixed header giving strides, bounds and precision.
+\begin{enumerate}
+\item \emph{ScaleData} takes the exact query and supplies integer bounds, lattice ranks and a field presentation. Derive positivity, separation and permitted losses from the cofinal guard for this query. Put any demand for a stronger guard in an explicit lemma.
+\item \emph{SpaceData} describes source, good subspace, level and test vectors, adjoints, base integral lattices, actions of a finite group, metric and coordinate maps. Prove each matrix identity after clearing denominators.
+\item \emph{FamilyData} gives short integral columns, selected translates, long completion, lifts and admissible restricted rows. The same data determine \(H_0,Y,h,r,v\) and \(Q\). Record a lower bound on rank, a nonsingular minor, and witnesses for basis completion.
+\item \emph{PlaceData} is read after fixing the family. For \(p<N\) prime it selects a specialization, restrictions, a column transformation, a shift \(k\), and bounds \(e,t,g\). It may use a different valuation basis at each \(p\). It cannot change the norm, selected columns or meaning of a field coordinate.
+\item \emph{CostData} supplies one signed two-input term \(U\), an archimedean exponent and estimates on the actual \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean\#L40}{\id{principal}\allowbreak{}\id{Price}} grid. If \(U\) uses local choices, prove a coded selection bound or give a formula dominating every accepted choice.
+\end{enumerate}
+
+\textbf{Quantifier test.} Fix \(Y,H_0\) before choosing \(p\). Fix the local column transform before choosing a row, twist, target coordinate or embedding. The finite-sum expression for an entry can depend on both indices. Within that expression the theta table may depend on the restriction, but its multipliers have to serve all words of the stated degree.
+
+\textbf{Avoiding cycles.} Specify the geometric scale before the norm. The norm determines the price grid. Bound approximation errors monotonically for any grid above proved thresholds, or compute bounds on that very grid. If a chosen denominator, precision or \(B\) changes \(Q\)'s code, recompute the grid. Equality of decoded rationals alone does not preserve \id{denominator}\allowbreak{}\id{Of}.
+
+\subsection{The actual proof boundary}\label{lm:sec:history}
+The table lists statements of the library that fix where a completion proof begins. The ledger \code{pra/Derivations/GRH-CLAIMS.md} and Section~\ref{sec:addendum-rh} follow the milestone statement by statement.
+
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}p{.36\linewidth}X@{}}
+\toprule
+\textbf{In the library} & \textbf{What it means for a completion proof}\\\midrule
+\adecl{DeterminantTenCountermodel}{ten_fails_with_excess_nine}, \code{eleven_attained}, \code{ten_fails_at_eleven}, \code{ten_fails_at_full_rank} & Exhibits counterexamples to the ten-unit inference from the generic terminal rows. The eleven-unit conclusion is sharp for those hypotheses.\\
+The ledger, on the rational norm route & Tracks the height multipliers. If a proof uses a global multiplier, it changes both the finite valuations and the complex estimate.\\
+\adecl{TerminalPrincipalResidual}{residual_at}, \adecl{TerminalPrincipalSplit}{split_sum}; \adecl{OrdinaryDominantDerivability}{derivable_iff_dominant_queries}, \adecl{OrdinaryDominantReflection}{query_reflection} & Reduces part of the principal inequality to residual primes and gives the generated-model equivalence. The latter includes queries which are numerals.\\
+\amod{AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerRootOrdinate}{OrdinaryPrimePowerRootOrdinate.crossed_root_ordinate_gt_sixteenth}; \amod{AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerHighOrdinate}{OrdinaryPrimePowerHighOrdinate.rh_of_high_root_exclusion} & Excludes low ordinates and exposes two conditional high-ordinate exclusions. The threshold is \(1/16\).\\
+\adecl{OrdinaryQueryDeterminantCases}{rh_of_determinant_cases} & Permits a finite disjunction of determinant tests proved inside iPRA. The cases may use different scales.\\
+\adecl{SemanticEquivalenceOrdinary}{literal_rh_iff_riemannHypothesis}; \adecl{OrdinaryHypothesisDerivability}{derivable_iff_riemannHypothesis} & Establishes the standard equivalence for ordinary RH and the exact nonstandard condition in \eqref{lm:eq:models}.\\
+\adecl{TerminalNullCouplingLocalSelector}{local_selector}; \adecl{TerminalNullCouplingThetaComparison}{comparison}, \adecl{TerminalNullCouplingThetaSource}{local_of_comparison}, \adecl{TerminalNullCouplingThetaSelector}{theta_selector} & Replaces term-by-term choices with a simultaneous comparison in one finite algebra, then constructs the ordered theta sum from two coefficient tables.\\
+\adecl{TerminalNullCouplingThetaCorrectionPrefix}{absorb_prefix}, \adecl{TerminalNullCouplingThetaPrefactor}{transfer_prefactor}, \adecl{TerminalNullCouplingThetaPrefactorTotal}{transfer_total}; \adecl{TerminalNullCouplingThetaJetSeparate}{jet_separate} & Moves the divisible exponential error into a prefactor and separates the two orders in a stored product.\\
+\amod{Algebra/FiniteSeries/Coefficients}{Coefficients.sum_congr}, \amod{Algebra/FiniteSeries/GradedProduct}{GradedProduct.jet_triangle_product}; \adecl{TerminalNullCouplingThetaCoefficients}{scalar_sum_vec} & Extracts reusable finite series, proves the triangle-to-rectangle step and instantiates the coefficient operations in the monic residue algebra.\\
+\adecl{TerminalNullCouplingThetaJetExponentialAdd}{jet_exponential_add}, \adecl{TerminalNullCouplingThetaJetProduct}{jet_transfer_prefactor}, \adecl{TerminalNullCouplingThetaJetColumn}{correction_at_degree} & Gives exponential addition for tables, transfers the prefactor and identifies a correction coefficient at a fixed stored degree.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+The decisive distinction among these statements is between computing the right side of an identity and identifying it with the left side arising from the actual CM data. The \ledA{12150}{12183} records both independent bounds on the finite series. Reimplementing their product theorem would duplicate completed work. A separate global issue is recorded in the \ledA{13313}{13328}.
+
+\subsubsection{Other sufficient endpoints}
+The direct endpoint \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint.lean\#L46}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{scalar11}} accepts a guarded derivation at each of \(y=N,2N\). A proof of \(\mathcal T\le\mathcal W+11\mathcal U\) at a positive scale suffices. The paired source uses moduli \(18480,1\) and a common twist, as seen in \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionPairedSource.lean\#L33}{\id{pairedSource}} and \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDimension.lean\#L67}{\id{query_}\allowbreak{}\id{modulus}}. The two queries may choose independent data. The older sufficient estimate with ten units remains useful if obtained independently. The formal \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/DeterminantTenCountermodel.lean\#L71}{\id{ten_}\allowbreak{}\id{fails_}\allowbreak{}\id{at_}\allowbreak{}\id{eleven}} rules out deriving it just by improving the algebra on the generic rows.
+
+An alternative is \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryPrimePowerHighOrdinate.lean\#L63}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{high_}\allowbreak{}\id{root_}\allowbreak{}\id{exclusion}} in namespace \id{Ordinary}\allowbreak{}\id{Prime}\allowbreak{}\id{Bands}. The indexed point must occur in the computed principal split, have its crossing bit set and satisfy the strict cut test
+\[
+ (8T+1)\operatorname{rawDen}(z)<16T\operatorname{rootAbscissa}(J,z).
+\]
+The high context adds \(\operatorname{rawDen}(z)<16|\operatorname{ImNum}(z)|\). The two missing terms are derivations of absurdity in those contexts for modulus one. A root of a finite approximation at a model-dependent scale cannot be fed to a theorem about an exact complex zero. The \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/WeightedContourChartPrincipal.lean\#L156}{\id{chart endpoint}} is another sufficient formulation. No simultaneous proof of those premises is needed if the determinant argument succeeds. Likewise the four mesh floors for the general Dirichlet statement are outside the proposed path. Section~\ref{sec:addendum-rh} describes these endpoints and their state: each is conditional on premises that are open.
+
+\subsection{The state of the nine items}\label{rh:acct:what-the-repository-has-implemented-since}
+Section~\ref{lm:sec:plan} divides the work into nine items. The table gives, for each item, what the library has and what is open. Items 1 and 2 are in the library. Items 4, 6 and 7 are partial. Items 3, 5 and 8 are open. Item 9 is conditional on them.
+
+\begingroup\small
+\begin{longtable}{@{}P{0.21\textwidth}P{0.45\textwidth}P{0.27\textwidth}@{}}
+\toprule
+Item & In the library & Open \\
+\midrule\endfirsthead
+\toprule Item & In the library & Open \\\midrule\endhead
+\bottomrule\endlastfoot
+1. Word expansion (\id{ThetaWordRead})\newline\st{In source} & The occurrence algebra of \code{Algebra/FiniteSeries}: \code{Monomial}, \code{MonomialProduct}, \code{MonomialShift}, \code{OccurrenceList}, \code{OccurrenceProduct}, \code{OccurrencePairs}, \code{OccurrenceCount}, \code{OccurrenceScale}, \code{CartesianSums}, \code{WordExpansion}, \code{WordGrid}, \code{WordRows}, \code{WordOccurrences}. In \code{GRH/Completion}: \adecl{TerminalNullCouplingThetaWordRead}{word_transfer_read} compares the normalized coordinates before and after correction; \code{TerminalNullCouplingThetaGridExpansion}, \code{TerminalNullCouplingThetaGridFrequency} and the \code{TerminalNullCouplingThetaFrequency...} modules give the source frequency table for each retained pair of words; \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialRead.lean\#L34}{\id{word_}\allowbreak{}\id{exponential_}\allowbreak{}\id{read}} reconciles the ordered decoder with the exponential: it proves \id{exponentialRead} in a generated model for arbitrary stored tables under the prime, routing and arithmetic bounds. \adecl{TerminalNullCouplingThetaComparisonJet}{comparison_of_jet} takes \id{exponentialRead} as a hypothesis, and \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean\#L57}{\id{comparison_}\allowbreak{}\id{of_}\allowbreak{}\id{original_}\allowbreak{}\id{jet}} consumes an uncorrected jet (Section~\ref{sec:rh-words}). & Nothing in the finite identity. Retain multiplicities and addresses. The read theorem and the reduction of the comparison to the original jet exist; the identification with the actual CM jet (item 6) does not. \\
+2. Determinant floor (\id{PrincipalStack})\newline\st{In source} & \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean\#L51}{\id{principal_}\allowbreak{}\id{of_}\allowbreak{}\id{stack}}, with \code{stackFee} and \code{net_of_split} in the same module; in \code{Analysis/LinearAlgebra/Determinants}, \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeFloor}{RationalDeterminantPrimeFloor.two_sided_floor}, \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramFloor}{RationalDeterminantGramFloor.gram_floor} and \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix}{RationalDeterminantGramMatrix.gram_matrix_floor}; \adecl{TerminalDeterminantGramStack}{gram_row_le_stack}, \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean\#L40}{\id{valuation}\allowbreak{}\id{Row}}, \adecl{TerminalDeterminantValuationPrice}{principal_residual_le}, \adecl{TerminalDeterminantValuationModels}{valuation_residual_le}, \adecl{TerminalDeterminantValuationNet}{principal_net_of_stacks} and \adecl{TerminalDeterminantGramModels}{local_stacks_of_gram}. They implement the numerical interface, and take it two steps further. \code{rh_of_valuation_norms} computes the signed row from the proposed norm, so the per-prime inequality of \id{localNorms} is no longer a hypothesis. \code{rh_of_gram_norms} takes the norm to be the determinant of one rational Gram matrix and replaces the net inequality by four separate estimates (Sections~\ref{fr:sec:end} and~\ref{sec:rh-price}). & Nothing in the interface. Selecting and pricing useful rows is separate (items 7 and 8). \\
+3. Common realization (\id{OrdinaryFiniteData})\newline\st{Open} & No module realizes the common family. The field data of the query are computed (\id{fieldDiscriminant} and \id{fieldPrime}, Section~\ref{lm:sec:contract}), and a local Fourier frame supplies only a small part of this family (Section~\ref{sec:rh-curve-a}). & Produce one field, lattice, metric, maps, bases, all conjugate readings and prime specializations. \\
+4. Scale and price (\id{OrdinaryBudget})\newline\st{Partial} & The exact row, horizon, mesh, maximum and signed comparison are implemented: \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean\#L40}{\id{principal}\allowbreak{}\id{Price}} and \code{principalNet}, \adecl{TerminalDeterminantMaximum}{original_net_iff_maximum}, \adecl{TerminalDeterminantPrincipalMaximum}{principalMaximum}, \adecl{OrdinaryQueryMaximum}{maximum_iff_valuation}, \adecl{OrdinaryQueryCeilings}{ceilingNorms}, and the joint form \adecl{TerminalDeterminantUnsplitNet}{principal_net_of_unsplit} (Section~\ref{fr:sec:end}). & The constructed bounds must hold at those arguments. The rank and price schedules are to be computed on the representation of item 3, which does not exist. \\
+5. Short columns and rank (\id{OrdinaryShortSpan})\newline\st{Open} & General statements only; none concerns an actual family. The size of \(\det(Y^{\mathsf t}H_0Y)\) from caps on column norms: \amod{Analysis/LinearAlgebra/Gram/RationalGramFrame}{RationalGramFrame.framed_hadamard}, \amod{Analysis/LinearAlgebra/Gram/RationalGramHadamard}{RationalGramHadamard.gram_hadamard}, \amod{Analysis/LinearAlgebra/Gram/RationalGramBound}{RationalGramBound.fraction_bounded}, \amod{Analysis/LinearAlgebra/Gram/RationalGramDiagonal}{RationalGramDiagonal.certified_bounded}, \amod{Analysis/LinearAlgebra/Gram/RationalGramCertificate}{RationalGramCertificate.factored_bounded}, and the steps to \id{under} and to the comparison of \id{ceilingNorms}, \adecl{TerminalDeterminantGramCap}{certified_under} and \adecl{TerminalDeterminantGramCeiling}{certified_ceiling}, with \adecl{TerminalDeterminantGramFactored}{factored_under} and \code{factored_ceiling} for a metric given by its own table (Section~\ref{rh:acct:the-size-bound-from-column-norms-14-december}). & Construct the source lattice, its index and a large short basis. Prove finite moment estimates or a direct rank witness. Preserve the chosen columns at every place. The two criteria that feed the size bound into \id{gramNorms} and \id{ceilingNorms} are not written, and the caps on the column norms are this item. \\
+6. Theta realization (\id{OrdinaryCMJet})\newline\st{Partial} & Large reductions to local actions, a logarithmic equation, products and coordinate comparisons (Sections~\ref{sec:rh-curve-a} to~\ref{sec:rh-curve-c}), among them \adecl{TerminalNullCouplingThetaFunctionalJet}{comparison_of_functional_jet}, \adecl{TerminalNullCouplingThetaTranslatedScalarAction}{translated_scalar_action}, \adecl{TerminalNullCouplingThetaTranslatedThetaAddition}{translated_theta_addition}, \adecl{TerminalNullCouplingThetaCurveSeriesFactor}{curve_series_factor}, \adecl{TerminalNullCouplingThetaCurveDilationTwist}{curve_dilation_twist}, \adecl{TerminalNullCouplingThetaCurveMixedTwist}{curve_mixed_twist}, \adecl{TerminalNullCouplingThetaInertLogData}{inert_log_data}, the degree-seven criterion \adecl{TerminalNullCouplingThetaInertSepticTests}{inert_septic_tests} and the ramified criterion \adecl{TerminalNullCouplingThetaRamifiedScalarTests}{ramified_scalar_tests}. All are implications whose arithmetic inputs are hypotheses. One example has no hypothesis on its curve: \adecl{TerminalNullCouplingThetaRamifiedSevenTests}{ramified_seven_tests} proves the three ramified local tests at the prime 7 for one model of discriminant \(-7\), and \adecl{TerminalNullCouplingThetaRamifiedSevenMatrix}{ramified_seven_matrix} gives the projected correction and the slope inputs of every matrix program from the same data (Section~\ref{rh:acct:a-complete-local-example-at-seven}). & The actual local algebra, integral factors and reduced curve equations at the forms; the endomorphism and slope identities; integrality and the identification of the product entries with the original scalar coefficients at a sufficient precision; a uniform supply of the arithmetic inputs. For the example at 7: the comparison of its marked theta series with the prescribed global source, and the construction for the other local rings. Sections~\ref{fr:sec:obstruction}--\ref{fr:sec:words} give a revised route. \\
+7. Restriction and carry (\id{OrdinaryCarry})\newline\st{Partial} & A conditional integrality argument. \adecl{TerminalNullJetFloor}{selector_floor} proves the signed price test. \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProductFloor.lean\#L40}{\id{theta_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}} applies it to a multiplier and a changed-row entry at the actual trace height. \adecl{TerminalDeterminantReplay}{replay_matrix} uses the bounded sums to prove integrality for one common matrix, and \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean\#L29}{\id{local_}\allowbreak{}\id{stacks_}\allowbreak{}\id{of_}\allowbreak{}\id{replay}} passes that result to the determinant bound. They connect estimates to matrices. \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor} and \code{finite_product_floor} take a comparison or a finite source at the trace height of the changed row; both require a tariff after subtracting the valuation of the multiplying coefficient (Section~\ref{sec:rh-carry}). & Prove actual restrictions, tariffs, simultaneous column changes and exceptional bounds. The restriction identities, exceptional entries, numerical prices and determinant costs of the changes of basis still have to be proved for the chosen family. \\
+8. Joint price (\id{OrdinaryLiftCost})\newline\st{Open} & No estimate for an actual norm. The interfaces that would receive one are \id{stackEstimates} and \id{upperNet} (Section~\ref{fr:sec:end}). & Prove a weighted estimate for one rational norm, including the long columns, index, lattice denominators, all exceptional places and the exact period comparison. \\
+9. Two query instances (\id{OrdinaryRealization})\newline\st{Conditional} & \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L71}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{gram_}\allowbreak{}\id{norms}}, \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean\#L63}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{valuation_}\allowbreak{}\id{norms}}, \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean\#L90}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{maximum_}\allowbreak{}\id{norms}} and \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean\#L82}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{reserved_}\allowbreak{}\id{ceilings}} finish with suitable inputs. & The two inputs are the purpose of items 3--8. This item waits on them. \\
+\end{longtable}
+\endgroup
+
+\medskip
+\flag{What to count as progress}{An implication is useful when its inputs are cheaper to construct. Each major bridge in Sections~\ref{sec:rh-price} to~\ref{sec:rh-global} comes with a witness to synthesize, an identity to check, and a failure condition. The global realization and its quantitative estimates remain the largest uncertainty.}
+
+\subsubsection{Which parts of the history to keep}
+Successive target predicates give different stopping points for an implementation. Reading only the last one hides useful alternatives.
+
+\begin{description}[style=nextline,leftmargin=0pt]
+\item[Determinants, words, replay.]
+The global norm determines its valuation row. The price can be compared to a computed maximum. A local family can supply bounded sums for entries after one common change. An arbitrary original jet can reach the comparison without redoing the ordered expansion. See Section~\ref{fr:sec:end} and Sections~\ref{rh:acct:further-results} and~\ref{rh:acct:progress}.
+\item[Reduced algebra and routes.]
+The two branches reduce to particular linearized series. Products involving their powers contract using partner labels and a Gram relation. The Fourier frame, orthogonality, computed root, label permutation and copies implement an explicit finite route. They work in the auxiliary field. See Sections~\ref{rh:acct:one-curve} to~\ref{rh:acct:computed-roots-and-cyclotomic-sites}.
+\item[Products and clearing.]
+Network formation, homogeneous clearing, weighted products, scalar normalization and a prefactor criterion reduce the desired identity to tests on shorter series. These steps still require the intended target coefficients and a bridge to the reduced products. See Sections~\ref{rh:acct:from-the-two-curve-equations-to-the-network} to~\ref{rh:acct:from-the-curve-recurrence-to-a-prefactor-test}.
+\item[Twists.]
+Cyclic twists, computed characters, Euler tests and a one-variable quotient replace a large matrix of tests. \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesTest.lean\#L41}{\id{seriesTest}} distinguishes the scalar ramified seed from the inert extension. Directly prove its quotient test if the CM map is available. See Sections~\ref{rh:acct:a-cyclic-twist-criterion} to~\ref{rh:acct:the-univariate-twist-and-the-two-reduced-polynom}.
+\item[Functional equations.]
+The high-precision correction is determined by slope data. A parameter equation and a logarithmic relation suffice for the local functional route. Dilation, formal changes, selected lifts and orbit averaging reduce the parameter equation to two actions. The last reduction uses a linear retraction. See Sections~\ref{rh:acct:a-correction-determined-by-the-curve} to~\ref{rh:acct:computing-the-coordinate-by-a-cyclic-action}.
+\item[Raw derivatives.]
+Binomial convolution supports Leibniz, associativity, squares and cubes. The translated cubic follows from the differentiated equations. Finite iteration recovers the vanishing coordinate. Further modules connect that calculation to the cleared series. See Sections~\ref{rh:acct:recovering-one-translated-coordinate-from-the-ot} and~\ref{rh:acct:euler-addition-for-the-computed-derivatives}.
+\end{description}
+The decoder, determinant reductions and selected-coordinate arguments remain useful even if a stronger predicate about individual Fourier products is abandoned.

@@ -17872,3 +17872,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDiagonal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCertificate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramCeiling
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored

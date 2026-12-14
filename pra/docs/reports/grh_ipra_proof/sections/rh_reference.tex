@@ -1,0 +1,75 @@
+\section{Ordinary RH: the part of the reference proof worth transporting}\label{sec:rh-reference}\label{lm:sec:ref}
+
+The reference proof is the ordinary Lean proof under \code{grh/Lean/grh}, with its guide under \code{grh/docs/guide}. It proves Mathlib's \id{RiemannHypothesis} and is a blueprint for the arithmetic argument. It is not a dependency of the library, and Section~\ref{rh:ref:import} explains why importing its theorem would not help. This section says which of its statements a finite version has to reproduce, in terms of the main inequality and its three inputs, and which intermediate targets are worth keeping. Statements about the reference proof are read from its sources at the linked lines. Where the library has a counterpart, the declaration is cited. The finite replacements of Section~\ref{rh:ref:fallback} are a paper argument and a proposal; no library declaration is cited for them.
+
+\subsection{The main inequality and its signed combination}\label{rh:ref:main}
+Read \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/MainInequality.lean\#L85}{\id{New.}\allowbreak{}\id{star_}\allowbreak{}\id{inequality}} from the inside out. The heavy work is in its inputs. The result is
+\[
+ m\,\mathrm{totalRemainder}\ \le\ 11 f a\log^4 b .
+\]
+In the classical notation \(a=xb\), \(m\) is the number of lifts, \(f\) counts infinite places and \(b\) is the weight base. For a discriminant prime \(\delta\), \(R_q(x)\) is the centered prime remainder formed from the terms \(\Lambda(n)(1-\chi_\delta(n))(1/n-1/x)\) in class \(1\bmod q\). The signed combination in \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/OneSidedBound.lean\#L38}{\id{Data.}\allowbreak{}\id{signed_}\allowbreak{}\id{prime}\allowbreak{}\id{Remainder_}\allowbreak{}\id{bound}} is
+\[
+ R_{q_0}(x)-R_{q_0}(x_1)+
+ \frac{\#\Phi_a}{\#\Phi_b}R_1(x_1).
+\]
+The coefficient of the last term matters. The existing arithmetic argument already uses paired windows, selected far cutoffs and its own continuation. Transporting the analytic proof after this comparison would create a second route to an endpoint already available conditionally: the library returns the judgment from a guarded derivation of the scalar comparison \(\mathcal T\le\mathcal W+11\,\mathcal U\) at each of the two cutoffs (\amod{AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionScalarEndpoint}{OrdinaryInvolutionBounded.rh_of_scalar11}; Sections~\ref{lm:sec:history} and~\ref{sec:addendum-rh}). What has to be transported is therefore the part before the comparison.
+
+\subsection{The three inputs share a family}\label{rh:ref:family}
+Let \(v\) be the target dimension, \(r\) the number of independent selected columns, \(U=f a\log^4 b\), \(M_0\) the main amount, \(G\) the gain budget and \(J=m\,\mathrm{totalRemainder}\). The following are the source roles of the main results.
+\begin{enumerate}[label=\textbf{\Alph*.}]
+\item \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean\#L183}{\id{span_}\allowbreak{}\id{short_}\allowbreak{}\id{integral}\allowbreak{}\id{Ramified_}\allowbreak{}\id{eq_}\allowbreak{}\id{top}} supplies a spanning family of short integral sources. The images at all required translates and embeddings have squared norm at most \(\exp(M_0-J+U+2G)\). The \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean\#L297}{\id{index theorem}} charges the set of translates used, even if only some columns from each translate are kept.
+\item \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean\#L312}{\id{enough_forms}} supplies a nearly full span using a bounded number of translates. Select a basis of that span from the images of the short sources. This is where the translate count enters the index estimate \(3vU\).
+\item \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean\#L140}{\id{integral_}\allowbreak{}\id{forms_}\allowbreak{}\id{long}} gives a lower bound on the same family. The proof completes it to a basis, varies the allowed twist with the place and pays for both auxiliary denominators and the lift determinant ratio.
+\end{enumerate}
+Hadamard's inequality and the lower bound give
+\begin{equation}\label{lm:eq:maincompare}
+ v(M_0-3U)+2rG\ \le\ r(M_0-J+U+2G)+6vU .
+\end{equation}
+Subtracting the two gain terms, using \(r\le v\) and \(M_0+U\ge0\), gives \(rJ\le10vU\). From \(10v\le11r\), \(r>0\) and \(U\ge0\) we get \(J\le11U\). The standalone check \id{scalar_}\allowbreak{}\id{eleven} in \code{lean/Accounting.lean} verifies this algebra for signed integers. It is the calculation after clearing denominators. The arithmetic implementation already has the corresponding terminal steps: \adecl{TerminalJoinNearBound}{near_scalar_at_short_halves} concludes \(\mathcal T\le\mathcal W+11\,\mathcal U\) in iPRA from the two source guards, the cutoff floor, a positive scale, \(1\le r\le v\), the rank fraction \id{rankFraction} (\(Kv\le(K+1)r\) with \(K=2x_1^2b\)), the translate count \id{translateCount}, the rounding reserve, the level allowance and a height budget for the long completion (\id{longHeightBudget}), all of which are hypotheses; \adecl{ScalarElevenProducer}{scalar11_of_completion_ceiling} is the same step from the product formula of the long completion (Section~\ref{sec:det-scalar}). The library does not produce the family that these hypotheses describe.
+
+\subsection{What the height proof actually multiplies}\label{rh:ref:height}
+Write \(B_0=[Y\ Z]\) for a completed basis and \(G_\xi\) for the Gram determinant of its images for the twist \(\xi\). Let \(Z_\xi\) denote the lift volume, a scalar, and \(c=v-r\). The crucial factorization in \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean\#L490}{\id{covolume_}\allowbreak{}\id{add_}\allowbreak{}\id{index_}\allowbreak{}\id{nonneg}} reads
+\begin{equation}\label{lm:eq:classical}
+ G_1=(|\gamma_\xi|^{2c}G_\xi)\,|\gamma_\xi|^{-2c}\,(Z_1/Z_\xi).
+\end{equation}
+The identity relies on a \emph{full basis}. For a partial family, a determinant of a restriction generally has a ratio depending on the subspace. Replacing the volume ratio of the full lift by that of an arbitrary minor loses the identity. The local proof uses carries at the given and conjugate places for the same allowed twist. The height witnesses may themselves multiply \(G_1\). Any such global multiplier must also appear in the absolute-value estimate.
+
+The result \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean\#L517}{\id{New.}\allowbreak{}\id{exists_}\allowbreak{}\id{is}\allowbreak{}\id{Regular}\allowbreak{}\id{Family}} and the single-lift estimates used in \id{LongForms} are not just ways of proving that a certain matrix is invertible. They bound the cost of its inverse and its denominators. A successful finite replacement has to bound a weighted sum with the correct leading term. Section~\ref{lm:sec:stack} changes how this cost may be certified.
+
+\subsection{A fallback that follows the regular-twist proof}\label{rh:ref:fallback}
+There is a reason to keep the full comparison with \id{LongForms} even if the mixed rows of Section~\ref{lm:sec:stack} look promising. A single admissible family can bound their cost. The source fixes a place \(\kappa\) above a rational prime \(p\) and chooses \emph{one} twist \(\tau_\kappa\) whose powers work for every lift index. In \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean\#L475}{\id{exists_}\allowbreak{}\id{m}\allowbreak{}\id{Fold}\allowbreak{}\id{Twist_}\allowbreak{}\id{has}\allowbreak{}\id{Denominators}\allowbreak{}\id{Le}}, the choice has three simultaneous properties.
+\begin{enumerate}
+\item Its auxiliary norm is coprime to \(p\).
+\item For every \(j\), ramified critical pair and sign, the inverse of the corresponding ratio at \(\tau_\kappa^j\) has norm at most \(p^{\mathrm{twistError}(p)}\).
+\item For every \(j\), the denominator allowance in units of \(\log p\) is
+\[
+ \mathrm{clearingBound}(p)+
+ \vord(\#\mathrm{StdClasses}_{U(1)}).
+\]
+The assertions for projections of good lifts and for the pairings on the line of the trivial lift both matter. The class-number term comes from the latter bound.
+\end{enumerate}
+The proof collects good eigensystems at the final space and main critical pairs. It uses a main summand for each required pair of indices and a second collection for the rank-one data. The existence theorem for twists supplies simultaneous length and ratio bounds for both collections. Even if each individual constraint admits a solution, interchanging this joint existence with a choice for each \(j\) can invalidate the chain factorization.
+
+The exact intermediate targets are unusually useful. Let \(k_0\) and \(D_{\rm dir}\) be the classical \id{k} and \id{direction}\allowbreak{}\id{Amount}, with \(M_0=mk_0D_{\rm dir}\). Write \(\mathrm{ht}\le c\) for the source's \id{HeightLe} assertion on a place-indexed family. The required inequalities are
+\begin{align*}
+ \mathrm{ht}\left(Z_j(1)/Z_j(\tau_\kappa^j)\right)
+   &\le v\left(U/m-k_0D_{\rm dir}\right)\quad(1\le j\le m),\\
+ \mathrm{ht}\left(Z(1)/Z(\tau_\kappa)\right)
+   &\le v(b+U-M_0).
+\end{align*}
+See \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean\#L90}{\id{exists_}\allowbreak{}\id{has}\allowbreak{}\id{Small}\allowbreak{}\id{Ratios_}\allowbreak{}\id{height}\allowbreak{}\id{Le_}\allowbreak{}\id{lift}\allowbreak{}\id{Determinant_}\allowbreak{}\id{div}} and \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean\#L110}{\id{height}\allowbreak{}\id{Le_}\allowbreak{}\id{chain}\allowbreak{}\id{Determinant_}\allowbreak{}\id{one_}\allowbreak{}\id{div}}. The first bound can be negative. Replacing a signed ratio bound by an upper bound on its denominator alone could erase the main term. The second follows by multiplying the \(m\) ratios and accounting for the scalar in the chain. The auxiliary theorem \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean\#L56}{\id{exists_}\allowbreak{}\id{span_}\allowbreak{}\id{is}\allowbreak{}\id{Auxiliary}\allowbreak{}\id{Form_}\allowbreak{}\id{eq_}\allowbreak{}\id{top}} pays \(2x_1^2b^2\) for the squared norm and \(b\) for the inverse squared scale. The identity
+\[
+ (v-r)(2x_1^2b^2+b)=(v-r)(K+1)b\le vb
+\]
+explains the specific threshold \(K=2x_1^2b\). With \(b\le U\), the chain, scalar and completion consume at most \(3vU\), giving the left side of \eqref{lm:eq:maincompare} after the index terms are moved.
+
+\textbf{Finite replacement for a projection denominator} (\st{Proved here}, on paper)\textbf{.} At a discrete valuation ring with uniformizer \(\pi\), let \(C\) be an independent column matrix spanning the desired subspace and \(H\) a nonsingular Hermitian pairing with \(G=C^*HC\) nonsingular. Compute the projection \(P_C=CG^{-1}C^*H\) over the fraction field. To show it has denominator at most \(\pi^a\), it suffices and is necessary in the chosen integral bases that
+\[
+ \pi^a C\,\operatorname{adj}(G)\,C^*H\equiv0\pmod{\pi^{\ord_\pi(\det G)}} ,
+\]
+when the entries are integral. This follows by dividing the exact adjugate identity by the determinant. Bound \(\ord_\pi(\det G)\) by an exhibited nonvanishing precision, or compute it exactly in the global number field presentation. Include the conjugate place in the construction of \(C^*\). Use the corresponding scalar version on a line. These tests can replace an exceptional collection of denominator claims without importing the theory that originally proved them.
+
+\textbf{A bounded menu of twists} (\st{Proposed}; open)\textbf{.} For the uniform theorem, one proposal is to give a bounded list of twists and prove that the union of the bad subsets is smaller than the list. Count failures for the \emph{joint} numerator tests just described, the line test and the signed ratio. If \(\sum_i B_i<|\mathcal T|\) where each \(B_i\) bounds the number failing test \(i\), summing indicator functions proves existence by bounded search. A sequential variant keeps a provable lower bound on survivors after each test, avoiding an overly large union bound. This proposal requires both a primitive recursive construction of the menu and new estimates of the exceptional counts. The alternative of following the existing Selmer proof must supply finite presentations and correctness theorems for its Galois and cohomological inputs. Truncating a known presentation helps with length. It does not construct the presentation or bound the search for the auxiliary places. The uniform theorem is open on either course. Section~\ref{fr:sec:lower} returns to what a regular-twist construction has to supply, and Sections~\ref{lm:sec:stack} and~\ref{fr:sec:mix} to the alternative of pricing a stack of rows.
+
+\subsection{Why importing the theorem is insufficient}\label{rh:ref:import}
+The root \href{\github/blob/\PlanPinA/lakefile.toml}{Lake project} requires Mathlib v4.32.0. The standalone \href{\github/blob/\PlanPinA/grh/Lean/grh/lakefile.toml}{reference project} uses a separate Mathlib commit and its \href{\github/blob/\PlanPinA/grh/Lean/grh/README.md}{README} specifies Lean 4.35. The reference has genuine quantification over number fields, embeddings, complex analytic objects and real bounds. The declaration \id{star_}\allowbreak{}\id{inequality} quantifies over its own \id{New.Data P}. In a nonstandard model neither the dimension nor its table of translations can simply be installed as a Lean \id{Fintype}. Even a successful common build would leave the proof-theoretic issue unchanged: by \adecl{OrdinaryHypothesisDerivability}{derivable_iff_riemannHypothesis} the judgment needs, beyond \id{RiemannHypothesis}, the matrix of the sentence at every nonstandard element of every countable model of the axioms (Section~\ref{lm:sec:logic}).

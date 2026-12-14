@@ -1,0 +1,409 @@
+\section{Ordinary RH: the price of the Gram determinant}\label{sec:rh-price}
+
+Each ordinary query offers one nonzero rational number \(Q\). In the Gram criterion \(Q\) is the determinant of a Gram matrix. The query pays for it at every prime below the bound of its test, by a lower bound for \(\vord(Q)\), and at the archimedean place, by an upper bound for \(\log|Q|\). This section is about the finite payment and about the way the two payments are added. Section~\ref{lm:sec:stack} gives the local lower bound from a stack of allowed rows. Section~\ref{fr:sec:cost} gives the signed row that the bound contributes, the exact form of the global inequality, and the loss of its split form. Section~\ref{fr:sec:mix} is about the choice of the rows and about what a menu of rows can gain at best. Section~\ref{rh:price:joint} states one cleared inequality for the joint estimate, and Section~\ref{rh:price:state} lists what the library has and what is open.
+
+Three kinds of statements occur and are kept apart. \st{In the library}: the determinant inequality for exhibited matrices, the exact row and the stack row, the split and the unsplit form of the global inequality, and the exact maximum test. Each is cited with its declaration and with the inputs it leaves, and each is conditional on those inputs. \st{On paper}: the computation of the row cost, its behaviour when rows are added, the filtered lattice and the feasibility tests are finite arguments given in the text and are not formalized. \st{Open}: no uniform bound for the cost of an actual family is proved anywhere, the joint inequality is an input of every theorem that uses it, and neither ordinary query is discharged.
+
+\subsection{A primewise determinant bound using all allowed rows}\label{lm:sec:stack}
+The classical lower bound chooses an allowed twist separately at different places. The following finite calculation permits mixing rows of different allowed maps at a prime. It exposes exactly what one would need to bound to avoid that choice. It is a finite mathematical argument on paper, with no claim that the RH data already meet its numerical hypothesis. The library has the resulting determinant inequality for matrices that are exhibited (Section~\ref{rh:price:floor}).
+
+\subsubsection{The rational data one would construct}
+Let \(n=hv,\ u=hr,\ c=n-u\). Take a nonsingular rational matrix
+\(B_0=[Y\ Z]\) with \(u\) selected columns and \(c\) auxiliary columns, and a positive definite rational symmetric matrix \(H_0\) in the same ambient coordinates. Put
+\begin{equation}\label{lm:eq:q}
+ Q=\det(B_0^{\mathsf T}H_0B_0),\qquad
+ g_p=\vord(\det H_0).
+\end{equation}
+Here \(H_0\) and \(H\) of \eqref{lm:eq:principal} are different. The archimedean proof uses the left expression in \eqref{lm:eq:q}. The finite proof uses \(Q=\det H_0\cdot(\det B_0)^2\). The matrices in \eqref{lm:eq:q} are global. We may choose different testing rows at different primes.
+
+One way to obtain \eqref{lm:eq:q} is to work over a finite number field \(K\) of degree \(h\) with involution and a \(K\)-valued Hermitian form \(H_K\). In a fixed rational basis \(e_i\) of \(K\), replace each column by all its \(e_i\) multiples and take the trace of the form. A change of \(K\)-basis with determinant \(b\) has rational determinant \(N_{K/\Q}(b)\). The trace Gram matrix of the original basis contributes its own determinant. If \(G=(\tr_{K/\Q}(\bar e_i e_j))_{ij}\), the trace metric has determinant \((\det G)^v N_{K/\Q}(\det H_K)\). Indeed its matrix is the trace metric for the identity followed by the regular matrix for \(H_K\). The same formula applied in the completed basis gives
+\[
+ Q=(\det G)^v N_{K/\Q}\big(\det(B_K^*H_KB_K)\big).
+\]
+One must prove positivity of the trace form in the chosen presentation, for example by a CM involution and positive forms at all complex places. The factor \((\det G)^v\) is real arithmetic cost. It can instead be divided out of \(Q\) with matching changes to \(g_p\) and the logarithm bound. Using an integral basis for one estimate and an uncharged power basis for the other would be an error. A finite rational descent of the metric and columns is itself a separate requirement.
+
+\st{In the library.} The Gram matrix is \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix}{RationalDeterminantGramMatrix.gramMatrix}: for coded rational square matrices, \id{gramMatrix H B m} is the product \(B^{\mathsf T}HB\). Here \code{m} is the dimension, which is \(hv\) in the queries. \code{determinant_gram} proves, without hypotheses, that its determinant equals \(\det H\cdot(\det B)^2\) as a rational number. This product is \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramFloor}{RationalDeterminantGramFloor.gramProduct}. For a prime \(p\), \code{gram_matrix_value} proves from \(\det H\ne0\) and \(\det B\ne0\) that the Gram determinant is not zero and that
+\[
+ \vord\det(B^{\mathsf T}HB)=\vord(\det H)+2\,\vord(\det B).
+\]
+With \(H=H_0\) and \(B=B_0\) these are the two readings of \(Q\) in \eqref{lm:eq:q}. In every theorem of this section the metric and the completed basis are two coded rational matrices with nonzero determinants. How they are obtained is not part of these theorems. The construction over \(K\), the positivity of the trace form, the charge \((\det G)^v\) and the rational descent are to be supplied with the global family (Section~\ref{fr:sec:global}).
+
+\subsubsection{A computable measure of the row cost}
+Fix \(p\) and put \(\Oh=\Z_{(p)}\). For a rational matrix \(T\) with \(n\) columns of full column rank define
+\[
+ \mi(T)=\min_{|I|=n,\,\det T_I\ne0}\vord(\det T_I).
+\]
+The row lattice \(L(T)\subset\Q^{1\times n}\) is its \(\Oh\)-span. For zero columns the empty minor has valuation zero. Define
+\begin{equation}\label{lm:eq:cost}
+ \beta_p(T,Z)=-\mi\begin{pmatrix} I_c\\TZ\end{pmatrix},\qquad
+ t_p(T,Z)=\mi(T)+\beta_p(T,Z).
+\end{equation}
+The \(\mu_p\) in the first expression uses \(c\) columns. The identity block gives \(\beta_p\ge0\). The auxiliary matrix may have uneven denominators. Charging their maximum once per auxiliary column can be very wasteful.
+
+\begin{lemma}[Exact cost of enforcing auxiliary integrality]\label{lm:lem:rows}
+The determinant valuation of any \(\Oh\)-basis of
+\[
+ L^Z(T)=\{w\in L(T):wZ\in\Oh^{1\times c}\}
+\]
+is \(t_p(T,Z)\). In particular, stacking more rows under \(T\) can only decrease this quantity.
+\end{lemma}
+\begin{proof}
+Choose a nonsingular row minor \(D\) realizing \(\mi(T)\). Every row of \(T\) has integral coordinates in \(D\) by Cramer's rule, since replacing one row of \(D\) cannot decrease its determinant valuation. Thus \(D\) is a basis of \(L(T)\). The same argument works for the augmented matrix in \eqref{lm:eq:cost}. The map \(w\mapsto wZ\bmod\Oh^c\) from \(L(T)\) has kernel \(L^Z(T)\) and image
+\((\Oh^c+L(T)Z)/\Oh^c\). This image has length \(\beta_p(T,Z)\), by diagonalizing a basis inclusion over the discrete valuation ring. The determinant valuation therefore increases by \(\beta_p\) in passing to the kernel. An inclusion \(L(T)\subset L(T')\) gives \(L^Z(T)\subset L^Z(T')\) even if the image length increases. Taking determinants gives the assertion.
+\end{proof}
+
+For a direct bounded implementation, avoid any appeal to the existence of a module basis in a nonstandard structure. Enumerate row subsets, discard zero minors and keep the first minimizer. For \(D\) as above, clear a common denominator of \(DZ\). Diagonalize by selecting a nonzero entry of least valuation, exchanging it into the first position and subtracting integral multiples to clear its row and column. The active dimension drops at every step. For diagonal exponents \(s_j\), with zero entries omitted, \(\beta_p=\sum_j\max(0,-s_j)\). The diagonal calculation produces a square \(c\)-column change \(V\) integral over \(\Oh\) with \(TZV\) integral and \(\vord(\det V)=\beta_p\). In fact if \(U_1(TZ)V_1\) is diagonal with unimodular operations, take \(V=V_1\diag(p^{\max(0,-s_j)})\), using exponent zero in null directions. Applying these operations to \(DZ\) gives the same result because \(D\) and \(T\) generate the same lattice.
+
+\begin{theorem}[One norm and a stack of local maps]\label{lm:th:stack}
+Suppose \(T_p\) has full column rank and the selected columns admit a nonsingular \(u\times u\) matrix \(U_p\) over \(\Oh\) with
+\[
+ p^{-k_p}T_p Y U_p\ \text{integral at }p,\qquad
+ \vord(\det U_p)\le e_p .
+\]
+The gain \(k_p\) can be a signed integer. Then
+\begin{equation}\label{lm:eq:stack}
+ \vord(Q)\ \ge\ g_p+2\big(hr k_p-e_p-t_p(T_p,Z)\big).
+\end{equation}
+The same conclusion holds when \(t_p\) is replaced by any larger certified cost.
+\end{theorem}
+\begin{proof}
+Take \(D\) from the minimizing minor of \(T_p\) and \(V\) from the preceding calculation. The matrix
+\[
+ D B_0\diag(p^{-k_p}U_p,V)=[p^{-k_p}D Y U_p\ \ D Z V]
+\]
+is integral and nonsingular. Its determinant has valuation
+\(\mi(T_p)+\vord(\det B_0)-hrk_p+\vord(\det U_p)+\beta_p\ge0\).
+Insert this inequality into \eqref{lm:eq:q}. Equivalently one can use a basis of \(L^Z(T_p)\) and take \(V=I_c\).
+\end{proof}
+
+\textbf{Why the same carry matters.} Combining rows is legitimate if every stacked row takes the \emph{same} \(p^{-k_p}YU_p\) to integral values. This matches the quantifier order of the classical integral-vector condition for a fixed place. Different \(U_p\)'s for different blocks need a new estimate for their common refinement. Intersecting many lattices may consume the whole gain. For an implementation in rational coordinates, include the pairings with the integral dual basis of every output order, and require a demonstration that they test exactly the claimed integrality.
+
+\subsubsection{The local bound in the library}\label{rh:price:floor}
+The library proves the determinant inequality behind Theorem~\ref{lm:th:stack} for matrices that are exhibited. The modules cited here do not compute \(\mi\), a minimizing minor, a diagonalization or the lattice \(L^Z(T)\). The square row matrix and the column change are inputs, each with an upper bound for the valuation of its determinant. All valuations are signed integers, so denominators on either side contribute to the bound.
+
+\amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeFloor}{RationalDeterminantPrimeFloor.two_sided_floor} has the following hypotheses. The term \(p\) is prime. \(D\), \(B\), \(V\) are coded rational square matrices of one dimension with nonzero determinants. The product \((DB)V\) is integral at \(p\), which means that \(p\) divides the denominator of none of its entries (\amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeIntegral}{RationalDeterminantPrimeIntegral.integralMatrix}). For signed \(t,e,\gamma\), where \(\gamma\) is the argument \code{gain}, \(\vord(\det D)\le t\) and \(\vord(\det V)\le e-\gamma\). The conclusion is
+\[
+ \gamma-e-t\ \le\ \vord(\det B).
+\]
+Integrality is required only of the final product. The step before it is \code{two_sided_nonnegative}, which states \(0\le\vord(\det D)+\vord(\det B)+\vord(\det V)\). With a metric, \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix}{RationalDeterminantGramMatrix.gram_matrix_floor} adds the hypotheses \(\det H\ne0\) and \(g\le\vord(\det H)\) and concludes
+\[
+ g+2(\gamma-e-t)\ \le\ \vord\det(B^{\mathsf T}HB).
+\]
+\amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramFloor}{RationalDeterminantGramFloor.gram_floor} is the same bound for the product \(\det H\cdot(\det B)^2\).
+
+Theorem~\ref{lm:th:stack} is the case \(B=B_0\), \(H=H_0\), \(\gamma=hrk_p\), with either of two choices of the outer matrices. In the first, \(D\) is the minimizing minor of \(T_p\) and the column change is \(\diag(p^{-k_p}U_p,V_{\rm aux})\), where \(V_{\rm aux}\) is the \(c\)-column change called \(V\) in the proof of the theorem. Then \(\vord(\det D)=\mi(T_p)\), and the column change has determinant valuation \(\vord(\det U_p)+\beta_p-hrk_p\). One may then take the library's \(t\) and \(e\) to be \(\mi(T_p)\) and \(e_p+\beta_p\). In the second, \(D\) is a basis of \(L^Z(T_p)\) and the column change is \(\diag(p^{-k_p}U_p,I_c)\). Then \(\vord(\det D)=t_p(T_p,Z)\) by Lemma~\ref{lm:lem:rows}, and one may take \(t=t_p\) and \(e=e_p\). The sum \(e+t\) is the same in both. The statement in the library does not mention the selected columns. It asks for integrality of the whole product, and the uniform gain on the first \(hr\) columns enters only through the determinant of \(V\). Everything that the lemma and the theorem compute is an input of the library's statement: the matrices \(D\) and \(V\) at each prime, the integrality of \(DB_0V\), and the three bounds \(g,t,e\).
+
+\subsection{The exact cost test and one unit of rounding}\label{fr:sec:cost}
+The local bound enters a query through one signed row indexed by the primes, and the row enters the global inequality through one weighted sum. This subsection fixes the row, states the global inequality in the forms the library has, and compares them.
+
+\subsubsection{One row, two ways of estimating it}
+In this section \(S=(z.\mathrm{far})!\), \(H=(z.\mathrm{baseLogDen})^2\), \(m=z.\mathrm{lifts}\), \(A=hH\) and \(P=\id{clearing}(z,A)=SA\) in value. Let \(X_p\) be the principal entry and \(L_p\) the entry of \(z.\mathrm{signed.neg}\). For prime \(p\), put
+\[
+ \lambda_p=m X_p H-L_p,\qquad R_p=hr\lambda_p-HS\,\vord(Q).
+\]
+The signed components of \id{valuation}\allowbreak{}\id{Row} have a primality mask. A bound on negative components alone reverses the direction of comparison. Work with signed \id{zle} throughout.
+
+\st{In the library.} The exact row is computed from the norm. In \adecl{TerminalDeterminantPrincipalStack}{valuationFee},
+\[
+ \code{valuationFee}(H,S,h,r,m,X,L;\,b)=hr\,(mXH-L)-HS\,b
+\]
+is the exact signed cost of a lower bound \(b\) for the valuation, at the clearing \(A=hH\). \code{principal_of_fee} proves that every signed \(R\) with \(\code{valuationFee}(\ldots;b)\le R\) satisfies \code{principalBound} at this clearing. This is \eqref{lm:eq:principal} with \(b\) in the place of \(\vord(Q)\). \code{fee_of_principal} is the converse, for \(h\ge1\) and \(H\ge1\). So \(R_p\) above is the least row that passes the local test for the given \(Q\). In \adecl{TerminalDeterminantValuationRow}{valuationRow}, \code{valuationClearing}\((z,h)\) is \(h\cdot(z.\mathrm{baseLogDen})^2\), \code{valuationAt} is the fee at \(b=\vord(Q)\) read at the generator, and \code{valuationRow}\((z,Q,h,r)\) is the signed program in two arguments, the prime and the generator, whose two components are those of \code{valuationAt} multiplied by the bit \code{isP} of the first argument. \code{valuation_row_at} proves that at a prime the row equals \code{valuationAt}. \code{valuation_row_off_prime} proves that off the primes both components are zero. \code{principal_at_valuation}, \code{principal_valuation_row} and \code{principal_places_valuation} prove that the row satisfies \code{principalAt} at every prime, from primality alone. The criterion \adecl{OrdinaryQueryValuationNorms}{valuationNorms} therefore has no local clause (compare the interface of Section~\ref{lm:sec:contract}, whose form with a free row is \adecl{OrdinaryQueryLocalNorms}{localNorms}). The row and the clearing are computed from the proposed \(Q,h,r\). What is left is the scale, nonvanishing and rank conditions, the size bound, and the global inequality on the price of this row.
+
+Write \(Y\) for the completed basis, which is \(B_0\) of \eqref{lm:eq:q}. If \(D_pYV_p\) is integral, \(g\le\vord\det H_0\), \(\vord\det D_p\le t\), and \(\vord\det V_p\le e-hrk\), then the determinant gives
+\[
+ \vord Q\ge g+2(hrk-e-t),\qquad
+ R_p\le hr(\lambda_p-2SHk)+HS\{2(e+t)-g\}=:U^{\rm stack}_p .
+\]
+This is the \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean\#L41}{\id{stackFee}} sign convention. The excess \(U^{\rm stack}_p-R_p\) equals \(HS\) times the slack of the first inequality. For diagnosis split that slack into the metric error, twice each determinant upper error, and \(2\vord\det(D_pYV_p)\). The last summand detects an unsaturated image even when all quoted determinant prices are exact.
+
+\st{In the library.} The first inequality of the display is \code{gram_matrix_floor} of Section~\ref{rh:price:floor} with \(\gamma=hrk\). The upper row is
+\[
+ \code{stackFee}(H,S,h,r,m,X,L;\,k,e,t,g)=hr\,(mXH-L-2SHk)+HS\,\bigl(2(e+t)-g\bigr),
+\]
+where \(k\) is the gain, \(e\) the carry cost, \(t\) the cost of the chosen rows including auxiliaries, and \(g\) the metric contribution. All four are signed. \code{valuation_fee_le_stack} proves \(\code{valuationFee}(\ldots;q)\le\code{stackFee}(\ldots;k,e,t,g)\) from \(g+2(hrk-e-t)\le q\). At a prime \(p\), \adecl{TerminalDeterminantValuationRow}{valuation_row_le_stack} gives the same for the computed row: from \(g+2(hrk-e-t)\le\vord(Q)\), the value of \code{valuationRow}\((z,Q,h,r)\) at \(p\) is at most the stack fee with \(X=X_p\) and \(L=L_p\). \adecl{TerminalDeterminantGramStack}{gram_row_le_stack} composes this with the Gram bound. For \(Q=\det(B^{\mathsf T}HB)\) it assumes that \(p\) is prime, that \(H,D,B,V\) have nonzero determinants, that \((DB)V\) is integral at \(p\), and that \(g\le\vord(\det H)\), \(\vord(\det D)\le t\), \(\vord(\det V)\le e-hrk\). It concludes that the value of the row at \(p\) is at most \(U^{\rm stack}_p\). The integral transform and its two determinant costs may depend on the prime.
+
+\subsubsection{The signed stack row as a witness of the local test}\label{rh:price:stackrow}
+A practical advantage of this argument is that the witness required by \eqref{lm:eq:principal} can be written down. Choose \(A=hH\), and, for every prime in the test, let
+\begin{equation}\label{lm:eq:R}
+ \boxed{\quad R_p=hr(\lambda_p-2SHk_p)
+      +HS\big(2(e_p+t_p)-g_p\big).\quad}
+\end{equation}
+All the products are integer products. Set the row to zero on nonprimes. The formula permits signed \(t_p,g_p\). For a different normalization of \(Q\), include the corresponding valuation in \(g_p\).
+This is the row \(U^{\rm stack}_p\) above, with the witnesses of the prime \(p\). In \eqref{lm:eq:R} and in \eqref{lm:eq:three} it carries the letter \(R_p\) because it is offered there as the row of the test itself.
+\begin{proof}[Proof of the local implication]
+Expanding the left side of \eqref{lm:eq:principal} with \eqref{lm:eq:R} gives exactly
+\[
+ HSA\,\big[g_p+2(hrk_p-e_p-t_p)\big].
+\]
+The multiplier is nonnegative, so \eqref{lm:eq:stack} gives \eqref{lm:eq:principal}.
+\end{proof}
+
+\st{In the library.} This implication is \adecl{TerminalDeterminantPrincipalStack}{principal_of_stack}. For natural-number terms \(H,S,h,r,m,X,L\) and signed terms \(k,e,t,g,q\), it derives in \(\ip\), from the hypothesis \(g+2(hrk-e-t)\le q\), the formula \code{principalBound} at the clearing \(hH\), with \(q\) in the place of the valuation and \code{stackFee}\((H,S,h,r,m,X,L;k,e,t,g)\) in the place of the row. The derivation is \code{valuation_fee_le_stack}, which multiplies the hypothesis by \(HS\), followed by \code{principal_of_fee}, which multiplies by \(hH\). The hypothesis is \eqref{lm:eq:stack} at \(q=\vord(Q)\) and remains an input. The criteria of the library that start from a Gram determinant do not take the stack row as the row of the test. They fix the row of the test to be the exact \(R_p\) and use stack rows only under an upper row in the weighted sum (Section~\ref{rh:price:interface}). The price schedule is then computed from the exact row and does not move when a local estimate changes.
+
+For a first trial take \(k_p=\lfloor\lambda_p/(2SH)\rfloor\) by signed floor division. This makes \(0\le\lambda_p-2SHk_p<2SH\). It still requires a carry at that gain. If only a lower gain can be proved, substitute that gain and charge the full difference. The repository's original rounded row also involves the unit term. Equating the two gains without the unit calculation is invalid. Formula~\eqref{lm:eq:R} works with any actually proved \(k_p\).
+
+\subsubsection{The interface for the local witnesses}\label{rh:price:interface}
+The weighted sum of the global inequality needs one row that is a program in the prime. The witnesses that justify its value at one prime need not be programs. The library separates the two in \adecl{TerminalDeterminantValuationModels}{localStacks}. Let \(\Omega\) be a set of formulas, in the applications the theory of a generated model at its generator, let \(U\) be a signed program in the prime and the generator, and let \(N\) be a bound. Then \code{localStacks}\((z,Q,h,r,N,U,\Omega)\) says that for every unary term \(p\) with \(p<N\) and \(p\) prime in \(\Omega\) there are signed terms \(k,e,t,g\) with
+\[
+ g+2(hrk-e-t)\le\vord(Q)\qquad\text{and}\qquad
+ \code{stackFee}(H,S,h,r,m,X_p,L_p;\,k,e,t,g)\le U_p
+\]
+in \(\Omega\). The four numbers are chosen in the metatheory, separately at each prime. Only \(U\) and the exact row are summed in the model. In a generated model \code{majorant_of_stacks} derives from \code{localStacks} the bounded statement \adecl{TerminalDeterminantValuationPrice}{primeMajorant}, which says \(R_p\le U_p\) for all primes \(p<N\), with \(R=\code{valuationRow}(z,Q,h,r)\). \code{weighted_column_le} sums a prime majorant against the prime-masked column: for every mesh \(M\), horizon \(L\) and bound \(N\),
+\[
+ \sum_{p<N}\id{column}(M,L)_p\,R_p\ \le\ \sum_{p<N}\id{column}(M,L)_p\,U_p .
+\]
+The terms off the primes vanish because the column carries the mask. \code{principal_residual_le} is this statement on the mesh and horizon that \code{principalPrice} computes from \(R\), where the left side is \code{principalResidual}. A larger row is used only in the estimate and never changes the schedule. \code{valuation_residual_le} is the same for the valuation row on the range of the query, from \code{localStacks} in a generated model.
+
+\textbf{A subtlety in the interface.} The proposition \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean\#L50}{\id{localStacks}} itself asks for two numerical inequalities per prime. Setting \(k=e=t=0\), \(g=\vord Q\) works with \(U=R\). The identity uses \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean\#L33}{\id{valuationAt}} at a prime and removal of the mask. This explains exactly why proving only the existence of local stacks can fail to advance the construction. Useful witnesses make the \emph{weighted sum} inexpensive to bound. \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean\#L58}{\id{majorant_}\allowbreak{}\id{of_}\allowbreak{}\id{stacks}} and \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationPrice.lean\#L60}{\id{principal_}\allowbreak{}\id{residual_}\allowbreak{}\id{le}} then transfer the estimate to the true row.
+
+Two theorems produce \code{localStacks} for a Gram determinant. In \adecl{TerminalDeterminantGramModels}{local_stacks_of_gram} the metric \(H\) and the completed basis \(B\) are fixed before the prime is given, with nonzero determinants in \(\Omega\). For each prime \(p<N\) one supplies terms \(D,V\) with nonzero determinants and signed \(k,e,t,g\) such that \((DB)V\) is integral at \(p\), \(g\le\vord(\det H)\), \(\vord(\det D)\le t\), \(\vord(\det V)\le e-hrk\), and the stack fee is at most \(U_p\), all in \(\Omega\). The conclusion is \code{localStacks} for \(Q=\det(B^{\mathsf T}HB)\). No program for selecting the local changes of basis is required. \adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay} replaces the integrality hypothesis by \adecl{TerminalDeterminantReplay}{columnReplay} in a generated model. Every entry of \((DB)V\) in the first \(hr\) columns equals \(p^{-k}\) times a bounded rational sum whose nonzero terms have valuation at least \(k\) (\code{entryReplay}). One transformation \(V\) and one gain \(k\) serve the full selected block. Every entry in the remaining columns is integral at \(p\). \code{replay_matrix} turns this into \code{integralMatrix}. The replay itself is the subject of Section~\ref{fr:sec:replay}.
+
+\textbf{Uniformity.} Write \(N=\id{count}(z)+1+\mathrm{den}(Q)\). Primes beyond the principal support still occur in this range. For a positive numerator valuation the contribution can improve the budget. For a denominator valuation it has the opposite sign. Keep the range literal even if using a sparse support lemma.
+
+\subsubsection{Eliminating the auxiliary prices exactly}
+Take the mesh \(M\) and horizon \(L\) of \id{principal}\allowbreak{}\id{Price} at \(R\) with the actual extra range. Set \(F=L!\), \(E=\id{levelPower}(\id{fullCount}(\cdots))\), \(c=\id{total}\allowbreak{}\id{Place}\allowbreak{}\id{Count}(x_0)\), \(x_0=\id{cutoff}\allowbreak{}\id{Coordinate}\). Let \(J\) be the jet at that grid and its \id{periodAt} value. With \(\ell,U_0\) the level and loss used by \id{perCopy}, write
+\begin{align*}
+ \mathcal R&=2r\ell+v(2\ell+7U_0), &
+ W(U)&=\sum_{p<N}\id{column}(M,L)_p\,U_p,\\
+ T_*&=mcJ-E(x_0 z.\mathrm{base})c\,\id{logNum}(M,F,\mathrm{level}_p),&
+ A_*&=\frac{D_0 rT_*}{EF},\qquad B_U=\frac{D_0 W(U)}{PF}.
+\end{align*}
+Here \(\mathrm{level}_p\) means the archimedean cofinal level parameter, constant over the sum. All three denominators \(E,P,F\) are positive by the same proof as \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalMaximum.lean\#L52}{\id{principal_}\allowbreak{}\id{net_}\allowbreak{}\id{iff_}\allowbreak{}\id{maximum}}.
+
+\st{In the library.} Write \(a_{\rm ht}\) for the signed height numerator, the argument \code{arch}. The size bound \code{under} of a query is stated at \(h\,a_{\rm ht}\). In the notation above the global clause of a query, \code{principalNet} at the exact row, is
+\[
+ E\bigl[PF(a_{\rm ht}-\mathcal R)+D_0W(R)\bigr]\ \le\ D_0Pr\,T_* .
+\]
+This is \eqref{lm:eq:net}. The inequality between the integer terms is \adecl{TerminalDeterminantRoomPower}{originalNet}. The library has it in three forms.
+
+\emph{The split form.} \adecl{TerminalDeterminantPrincipalStack}{net_of_split} derives \code{originalNet} from four inequalities with signed terms \(a,b,g\) (the arguments \code{A}, \code{B}, \code{G}):
+\[
+ a_{\rm ht}\le a,\qquad D_0W\le PF\,b,\qquad E(a+b-\mathcal R)\le g,\qquad Fg\le D_0r\,T_* .
+\]
+This is \eqref{lm:eq:split}. The derivation multiplies the four by \(EPF\), \(E\), \(PF\) and \(P\) and adds. \adecl{TerminalDeterminantValuationNet}{stackEstimates} is the proposition, for a set of formulas \(\Omega\), that there are a signed program \(U\) and signed terms \(a,b,g\) such that \code{localStacks} holds for \(U\) on the range \(N\) and the four inequalities belong to \(\Omega\) with \(W=W(U)\). All of it is stated on the mesh \(M\) and horizon \(L\) that \code{principalPrice} computes from the exact row \code{valuationRow}\((z,Q,h,r)\) with the extension \(1+\mathrm{den}(Q)\), with \(P=\id{clearing}(z,hH)\), \(F=L!\), the level power \(E\), the jet at \id{periodAt}, the logarithm \id{logNum}\((M,F,\cdot)\) at the archimedean cofinal level, and \(\mathcal R=\id{perCopy}(r,v,\ell,U_0)\). \code{principal_net_of_stacks} proves that in a generated model \code{stackEstimates} in its theory gives \code{principalNet} at the exact row in the same theory. Its proof takes \(W(R)\le W(U)\) from \code{valuation_residual_le} and closes with \code{net_of_split}. The row \(U\) and the three auxiliary prices are existential. The local stacks and the four inequalities are inputs.
+
+\emph{The exact maximum.} \adecl{TerminalDeterminantMaximum}{archMaximum} is
+\[
+ \code{archMaximum}=\mathcal R+\Bigl\lfloor\frac{D_0Pr\,T_*-ED_0W}{EPF}\Bigr\rfloor ,
+\]
+one signed floor division, also when the residual exceeds the period credit. \code{original_net_iff_maximum} proves in \(\ip\), from \(E,P,F\ge1\), that \code{originalNet} at \(a_{\rm ht}\) and \(W\) is equivalent to \(a_{\rm ht}\le\code{archMaximum}\). This is the exact slack test \eqref{lm:eq:maximum} with the exact quantities in the place of the enclosures. \adecl{TerminalDeterminantPrincipalMaximum}{principalMaximum} evaluates it on the row's own mesh with \(W=W(R)\). \code{principal_net_iff_maximum} is the equivalence for \code{principalNet}. Its hypotheses are the two sources, the cutoff beyond \id{cutoffWithPlaces}, and \(1\le Phr\). \code{net_at_maximum} is the net at the maximum itself. \code{height_at_maximum} transports a size bound \code{under} from any admissible \(a_{\rm ht}\) to the maximum, and needs \(1\le B\) for the logarithm scale \(B\) in addition.
+
+\emph{The unsplit form} is the subject of Section~\ref{fr:sec:unsplit}. The split form and the exact maximum do not accept the same heights.
+
+\begin{proposition}\label{fr:prop:split}
+Fix \(U\) and its local witnesses. The three signed auxiliary prices of \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean\#L42}{\id{stack}\allowbreak{}\id{Estimates}} exist precisely when
+\[
+ a_{\rm ht}\le\mathcal R+\lfloor A_*\rfloor-\lceil B_U\rceil .
+\]
+In contrast, the single \id{principal}\allowbreak{}\id{Net} at the exact row allows
+\(a_{\rm ht}\le\mathcal R+\lfloor A_*-B_R\rfloor\).
+For \(U=R\) the second ceiling is greater by one exactly when
+\(0<\{B_R\}\le\{A_*\}\), and otherwise they agree.
+\end{proposition}
+\begin{proof}
+The four inequalities require \(a\ge a_{\rm ht}\), \(b\ge B_U\), \(g\ge E(a+b-\mathcal R)\), and \(Fg\le D_0rT_*\). Choose the three successive minima, with \(b=\lceil B_U\rceil\). The second formula is \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMaximum.lean\#L21}{\id{archMaximum}}. Subtract the integer parts of the two fractions and compare their nonnegative remainders over \(EPF\). This also handles negative costs.
+\end{proof}
+
+For example \(A_*=B_R=1/2\) permits \(a_{\rm ht}=\mathcal R\) in the exact test. The split test rejects it. The one-unit assertion holds at equal rows. A loose majorant can lose arbitrarily more. The optional \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean\#L33}{\id{ceiling}\allowbreak{}\id{Norms}} reserve subtracts a unit \emph{after} multiplication by \(h\), a different operation.
+
+\subsubsection{The exact test and the Gram criterion at the two queries}\label{rh:price:queries}
+The exact slack test \eqref{lm:eq:maximum} applies to the ordinary queries. \adecl{TerminalDeterminantMaximum}{original_net_iff_maximum} uses signed floor division. \adecl{OrdinaryQueryMaximum}{maximum_iff_valuation} keeps the norm, replication, scale and rank parameters fixed and eliminates the existential height. Its left side \code{maximumNorms}\((y)\) asks, in every generated dominated model that satisfies the cofinal guard, for terms \(B,Q,h,r,v\) with \(1\le B\), \(1\le Phr\), \(Q\ne0\), the rank fraction test, and the single size bound
+\[
+ \code{under}\bigl(|\mathrm{num}\,Q|,\ \mathrm{den}\,Q,\ D_0,\ h\cdot\code{maximumHeight}\bigr),
+\]
+that is \(\log|Q|\le h\cdot\code{maximumHeight}/D_0\). Here \code{maximumHeight} is \code{principalMaximum} at the field discriminant, the clearing \(hH\), the row \code{valuationRow}\((z,Q,h,r)\) and the extension \(1+\mathrm{den}(Q)\). The theorem states that \code{maximumNorms}\((y)\) and \code{valuationNorms}\((y)\) are equivalent. \code{rh_of_maximum_norms} derives \code{RiemannIPRA.RH} in \(\ip\) from \code{maximumNorms} at the cutoff and at twice the cutoff.
+
+In \adecl{OrdinaryQueryCeilings}{ceilingNorms} the size bound is replaced by one comparison of natural numbers,
+\[
+ |\mathrm{num}\,Q|\cdot\code{bottom}(D_0,\nu)\ \le\ \code{top}(D_0,\nu)\cdot\mathrm{den}\,Q ,
+\]
+where \(\nu=h\cdot\code{maximumHeight}\) when the flag \code{reserve} is \code{false} and \(\nu=h\cdot\code{maximumHeight}-1\) when it is \code{true}. The fraction \code{top}/\code{bottom} of \adecl{TerminalRateCeiling}{top} is a computed rational ceiling for the exponential of \(\nu/D_0\). Two of its properties are used, both for \(D_0\ge1\): by \code{fits} the size bound \code{under} at \(\nu\) implies the comparison at \(\nu\), and by \code{under_of_ceiling} the comparison at \(\nu-1\) implies \code{under} at \(\nu\) when \(Q\ne0\). The test at the computed maximum (\code{false}) is necessary for these witnesses: \code{ceiling_of_maximum} derives it from \code{maximumNorms}. Reserving one numerator unit after multiplication by the field degree (\code{true}) is sufficient: this is \code{maximum_of_reserved_ceiling}. A failure only of the stricter test is inconclusive. The conditional RH theorem \code{rh_of_reserved_ceilings} requires the reserved comparison and all the other witness conditions at both cutoffs.
+
+The Gram criterion \adecl{OrdinaryQueryGramNorms}{gramNorms} uses one metric and one completed basis per query. In every generated dominated model that satisfies the cofinal guard it asks for terms \(B,H,Y,h,r,v\) and a signed \(a_{\rm ht}\) such that, with dimension \(hv\) and \(Q=\det(Y^{\mathsf T}HY)\), the theory of the model contains \(1\le B\), \(1\le Phr\), \(\det H\ne0\), \(\det Y\ne0\), the rank fraction test and the size bound \(\code{under}(|\mathrm{num}\,Q|,\mathrm{den}\,Q,D_0,h\,a_{\rm ht})\), and such that \code{stackEstimates} holds at the field discriminant for this \(Q\) and \(a_{\rm ht}\). In this paragraph \(B\) is the logarithm scale and \(Y\) the completed basis. \code{valuation_of_gram_norms} proves that \code{gramNorms}\((y)\) implies \code{valuationNorms}\((y)\). The nonvanishing of \(Q\) comes from \code{gram_matrix_value} and the net from \code{principal_net_of_stacks}. \code{local_of_gram_norms} and \code{rh_of_gram_norms} follow. The local matrix calculation \adecl{TerminalDeterminantGramModels}{local_stacks_of_gram} allows independent choices of integral transforms at each prime. The global estimate \adecl{TerminalDeterminantValuationNet}{stackEstimates} requires a common upper row evaluated at the exact valuation price.
+
+\st{Open.} The two applications of \code{gramNorms} in \code{rh_of_gram_norms} remain open, and so do the two applications of \code{ceilingNorms} in \code{rh_of_reserved_ceilings}. Neither query is discharged. The common family, rank, CM calculation and joint cost estimates in items 3 through 8 of the list in Section~\ref{lm:sec:history} remain the main construction problems.
+
+\subsubsection{The direct bridge for tight budgets}
+\label{fr:sec:unsplit}
+The loss of Proposition~\ref{fr:prop:split} disappears when no auxiliary price is introduced. The library has this bridge, \adecl{TerminalDeterminantUnsplitNet}{principal_net_of_unsplit}, in the determinant namespace. The unsplit estimate keeps the exact price and bounds the weighted row from above. It retains the exact-row mesh and requests one cleared inequality
+\begin{equation}\label{fr:eq:joint}
+ EPF(a_{\rm ht}-\mathcal R)+ED_0 W(U)\ \le\ D_0PrT_* .
+\end{equation}
+\adecl{TerminalDeterminantUnsplitNet}{original_net_mono} is the monotonicity of \code{originalNet} in its weighted sum, with independent scalars and two signed residuals. From \(W\le W'\) and \code{originalNet} at \(W'\) it derives \code{originalNet} at \(W\), with all other arguments unchanged. The proof is linear in \(W\): it multiplies \(W\le W'\) by \(ED_0\) and adds the supplied inequality. \code{upperNet}\((s,t,B,I,Q,h,r,v,a_{\rm ht};U)\) is \code{originalNet} with exactly the arguments of \code{principalNet} at the exact row, that is with the same jet, level, \(P\), \(E\), \(F\) and mesh, all computed from \code{valuationRow}\((z,Q,h,r)\) with the extension \(1+\mathrm{den}(Q)\), except that the weighted sum is \(W(U)\) on the range \(N\). Only the weighted sum changes. The price always sees the exact row. So \code{upperNet} is \eqref{fr:eq:joint}. \code{principal_net_of_unsplit} proves the following for a generated model. If \code{localStacks}\((z,Q,h,r,N,U)\) holds in its theory and \code{upperNet} at \(U\) belongs to its theory, then \code{principalNet} at the exact row, the clearing \(hH\), the extension \(1+\mathrm{den}(Q)\) and the height \(a_{\rm ht}\) belongs to its theory. The proof takes \(W(R)\le W(U)\) from \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean\#L69}{\id{valuation_}\allowbreak{}\id{residual_}\allowbreak{}\id{le}} and applies \code{original_net_mono}. For a majorant that does not come from \id{localStacks}, \id{principal_}\allowbreak{}\id{residual_}\allowbreak{}\id{le} gives the same comparison from \code{primeMajorant}, and \code{original_net_mono} applies in the same way.
+
+The conclusion of \code{principal_net_of_unsplit} is the last component of \id{valuation}\allowbreak{}\id{Norms}. The library has no criterion at the level of the queries that consumes it, since \code{gramNorms} asks for \code{stackEstimates}. A Gram criterion with \code{upperNet} in the place of \code{stackEstimates} can reuse the determinant nonvanishing argument in \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L54}{\id{valuation_}\allowbreak{}\id{of_}\allowbreak{}\id{gram_}\allowbreak{}\id{norms}}. The joint inequality \eqref{fr:eq:joint} is still an input. Section~\ref{rh:price:joint} lists what its proof needs.
+
+\textbf{Decision procedure for experiments.} First check \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean\#L33}{\id{maximum}\allowbreak{}\id{Height}} and the unreserved comparison for the actual norm. If it fails, no choice of auxiliary prices for these exact witnesses can help. If it passes, measure the difference between its numerator and the actual log bound. Then replace \(R\) by the proposed \(U\) at the same grid and test \eqref{fr:eq:joint}. Only after that check the split version. This distinguishes a bad family, a bad local price, and a rounding loss.
+
+\textbf{Lean regression.} \id{Frontier.}\allowbreak{}\id{split_}\allowbreak{}\id{gap} in the standalone file \code{lean/Frontier.lean} proves the signed remainder identity for arbitrary integer parts and positive common denominator. The Python sweep covers 110,889 pairs including negative values, with 27,264 one-unit differences. Use the project floor inequalities and \(\lceil z\rceil=-\lfloor-z\rfloor\) for the embedded version of Proposition~\ref{fr:prop:split}, which is not among the modules cited here. The direct bridge need not formalize floors.
+
+\subsection{Choosing and pricing the local rows}\label{fr:sec:mix}
+The interface of Section~\ref{rh:price:interface} accepts any matrices \(D_p,V_p\) and any bounds \(k,e,t,g\) at each prime. This subsection is about which rows to offer, how to obtain the matrices from them, and what a given menu of rows can yield at best. The modules cited in this section contain none of these computations. They take the results as the inputs of \code{local_stacks_of_gram}. The arguments below are finite arguments on paper, and the uniform bounds they call for are open.
+
+\subsubsection{Where mixing helps and where it cannot help}
+Take \(n=2,u=1,\ Z=(1/p,1/p)^{\mathsf T}\), and \(a\ge1\). The two admissible test blocks
+\[
+ T_1=\diag(1,p^a),\qquad T_2=\diag(p^a,1)
+\]
+each cost \(a+1\). The stack costs \(1\), because its first and last rows are a unit basis and \(\beta_p=1\). With \(Y=(1,0)^{\mathsf T},H_0=I,k_p=e_p=0\), the new bound gives \(\vord(Q)\ge-2\), exactly attained. No individual block is optimal. Conversely, if all the rows are contained in \(p^a\Oh^n\), their full minors cost at least \(na\). Merely having many twists gives no saving.
+
+More generally suppose a single allowed block \(T_\xi\) has full rank, \(H_\xi=T_\xi^{\mathsf T} G_\xi T_\xi\) with \(G_\xi\) integral, and \(p^{b_\xi}T_\xi Z\) integral for \(b_\xi\ge0\). By Cauchy--Binet twice,
+\(\vord(\det H_\xi)\ge2\mi(T_\xi)\) when \(\det H_\xi\ne0\). Hence
+\begin{equation}\label{lm:eq:dominance}
+ 2t_p(T_{\rm all},Z)-g_p
+ \le \vord(\det H_\xi)-g_p+2c b_\xi .
+\end{equation}
+This comparison is within a common rational presentation. If a local metric is not integral, its denominator has to be added to the right side. If the reference uses a different twist for each prime ideal over \(p\), one must first express those choices on the respective local summands, including their multiplicities and any lattice change. The inequality does not assert the existence of such integral presentations.
+
+Under a rational change of target coordinates \(C\), the substitutions \(T\mapsto TC,\ Z\mapsto C^{-1}Z,\ H_0\mapsto C^{\mathsf T}H_0 C\) leave \(2t_p-g_p\) unchanged. This gives a test for hidden basis costs. It does not license free changes to the output lattice.
+
+\subsubsection{What if adding rows changes the carry?}\label{lm:sec:optimal}
+The monotonicity in Lemma~\ref{lm:lem:rows} concerns \(t_p\). The common change \(U_p\) may have to shrink the selected lattice when the menu grows. Here is a diagnostic that measures the whole effect. Suppress \(p\), write \(\mu=\mu_p\), and assume \(TY\) has elementary exponents \(s_1,\ldots,s_u\), possibly negative. It has full column rank because \(T\) is injective and \(Y\) is independent.
+
+\begin{proposition}[Exact joint cost]\label{lm:prop:joint}
+For fixed \(T\) and gain \(k\), the least possible \(\vord(\det U_p)\) under the conditions of Theorem~\ref{lm:th:stack} is
+\[
+ e_{\min}(k)=-\mu\begin{pmatrix}I_u\\p^{-k}TY\end{pmatrix}
+             =\sum_{i=1}^u\max(0,k-s_i).
+\]
+Consequently the best lower bound on \(\vord(\det B_0)\) given by that theorem, allowing any \(k\), is \(\mu(TY)-t_p(T,Z)\). Its deficit from the true value is
+\begin{equation}\label{lm:eq:defect}
+ \vord(\det B_0)-\mu(TY)+t_p(T,Z)
+ =\operatorname{length}_{\Oh}(\mathcal S/\mathcal N),\qquad
+ \begin{cases}
+ \mathcal S=\Oh^c+L(T)Z,\\
+ \mathcal N=\{wZ:w\in L(T),\,wY=0\}.
+ \end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+In diagonal coordinates the \(i\)-th row of the transformed \(U_p\) must be divisible by \(p^{\max(0,k-s_i)}\). Taking exactly those diagonal entries and undoing the unimodular basis change attains the minimum. The displayed augmented matrix has the asserted valuation by the same diagonalization. Now \(uk-e_{\min}(k)=\sum_i\min(k,s_i)\), which reaches \(\mu(TY)\) when \(k\ge\max s_i\). Project the row lattice \(L(T)B_0\) to the first \(u\) coordinates. Lift a basis of the image and adjoin a basis of its kernel. The resulting block triangular matrix gives
+\[
+ \mu(T)+\vord(\det B_0)=\mu(TY)+\ord(\mathcal N),
+\]
+where \(\ord\) is the determinant valuation of a lattice basis. Subtract \(\ord(\mathcal S)=-\beta_p\). Both lattices have rank \(c\), and \(\mathcal N\subset\mathcal S\). This gives \eqref{lm:eq:defect}.
+\end{proof}
+
+\textbf{Counterexample to unconditional monotonicity.} Take \(B_0=I_2\) with one selected column. Start with \(T=I_2\), then adjoin \((p^{-1},p^{-1})\). The cost \(t_p\) stays zero, but \(\mu(TY)\) changes from zero to \(-1\). The sharp bound from the original rows has deteriorated by one. Projecting all output directions to rational coordinates without tracking denominators could have exactly this effect.
+
+\textbf{A sharper order of operations.} First restrict to \(M=L^Z(T)\) and choose a basis \(D\) of \(M\). Then compute the carry for \(DY\). The new determinant bound is \(\mu(DY)-t_p(T,Z)\), at least as good because \(M\subset L(T)\). Now its defect is
+\[
+ \operatorname{length}_{\Oh}\big(\Oh^c/(\mathcal N\cap\Oh^c)\big).
+\]
+This follows by the same projection with \(M\) in place of \(L(T)\). The defect can only decrease when more rows are offered, even after optimizing the carry. At fixed \(k\) the same monotonicity holds. Indeed the inclusion of the two restricted lattices has length \(t_{\rm old}-t_{\rm new}\). Mapping \(w\) to \(p^{-k}wY\) modulo \(\Oh^u\) gives a surjection from that quotient onto the quotient of the two images. The increase of \(e_{\min}(k)\) is therefore at most \(t_{\rm old}-t_{\rm new}\).
+
+For a way to test the optimized calculation define
+\[
+ J=\begin{pmatrix}TY&TZ\\0&I_c\end{pmatrix}.
+\]
+The determinant valuation of its row lattice is \(\mu(J)=\mu(DY)+\ord(\mathcal S)\), by projection on the last block. The kernel there is exactly \(MY\), because a row with integral last block can be corrected by the identity rows. Hence
+\begin{equation}\label{lm:eq:quotient}
+ \boxed{\quad \mu(DY)-t_p(T,Z)=\mu(J)-\mu(T).\quad}
+\end{equation}
+A version at fixed \(k\) replaces the upper left block by \(p^{-k}TY\), appends the rows \([I_u\ 0]\), and adds \(uk\) to the difference. This computation uses maximal minors only. When \(c=0\), \eqref{lm:eq:quotient} is an identity for the entire determinant. It produces no new independent estimate in that case.
+
+\textbf{Use in the proof.} Keep the original rows for the selector. Filter them by the auxiliary condition using integral row combinations, which preserve any already proved carry. If the full carry is too expensive, bound the smaller image of the filtered rows modulo \(\Oh^u\), using the actual combined constraints. The scalar factor two in \eqref{lm:eq:stack} doubles any saving. This is a precise reason to try the filtered version before searching for better twists. Computing the optimal cost and proving an asymptotic upper bound for it are separate problems.
+
+\subsubsection{Give the determinant proof actual matrices}
+Fix one prime. Let \(\Oh=\Z_{(p)}\), and let \(T\) be a full-column-rank stack of allowed rational rows, \(n=hv\) columns. Write \(\mu(T)\) for the least valuation of a nonzero full minor. Let \(Y=[Y_s\ Z]\) be the fixed global basis of Section~\ref{fr:sec:replay} with \(u=hr\) selected columns and \(c=n-u\) auxiliaries. The following construction makes the filtered method of Section~\ref{lm:sec:optimal} an input to \code{local_stacks_of_gram} (Section~\ref{rh:price:interface}). In the notation of Section~\ref{lm:sec:stack} the basis \(Y\) is \(B_0\), and \(Y_s\) is the block called \(Y\) there.
+
+\begin{enumerate}
+\item Choose the first full row minor \(D_0'\) achieving \(\mu(T)\). Every row of \(T\) is an integral combination of its rows by Cramer's rule. Let \(\mathcal L\) be this free row lattice.
+\item Compute \(\mathcal S=\Oh^c+\mathcal L Z\) and the filtered lattice \(\mathcal M=\{a\in\mathcal L:aZ\in\Oh^c\}\). A basis \(D_p\) of \(\mathcal M\) has determinant valuation
+\[
+ t=\mu(T)-\mu\begin{pmatrix}I_c\\TZ\end{pmatrix}.
+\]
+Indeed \(\mathcal L/\mathcal M\simeq\mathcal S/\Oh^c\). One can verify this without a quotient-module library by diagonalizing \(D_0' Z\) and multiplying the corresponding rows by the exact denominator powers.
+\item Diagonalize \(D_pY_s\) by integral invertible operations, with invariant valuations \(s_i\). Choose a column change \(U_p\) whose image in diagonal coordinates has individual factors \(p^{\max(0,k-s_i)}\). Then \(p^{-k}D_pY_sU_p\) is integral and
+\(e=\sum_i\max(0,k-s_i)\). Set \(V_p=\diag(p^{-k}U_p,I_c)\). It has \(\vord\det V_p=e-uk\), with integral auxiliary block automatically after \(D_pY\).
+\end{enumerate}
+
+For all diagonalizations clear a common denominator first, select a nonzero least-valuation pivot, interchange rows and columns, and eliminate by integral ratios. Store the two transforms and their inverses. Terminate by decreasing the smaller dimension. Empty blocks have determinant one and cost zero. The mathematical argument produces a valid local matrix. It earns a useful price only when the resulting \(t,e\) can be bounded uniformly. If the direct Smith calculation certifies integrality, use the direct Gram lemma \adecl{TerminalDeterminantGramModels}{local_stacks_of_gram}. Replay (\adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay}) is useful for a structural bound on the \(s_i\).
+
+\subsubsection{What adding rows can and cannot improve}
+Set
+\[
+ J_k(T)=\begin{pmatrix}
+ p^{-k}TY_s&TZ\\ I_u&0\\0&I_c
+ \end{pmatrix}.
+\]
+Projection of its row lattice onto the last block has image \(\mathcal S\) and kernel \(\Oh^u+p^{-k}\mathcal M Y_s\). The latter has determinant valuation \(-e\). Use a block-triangular basis, chosen by lifting a basis of \(\mathcal S\). Therefore
+\[
+ uk+\mu(J_k(T))-\mu(T)=uk-e-t .
+\]
+For a fixed \(k\), adding admissible rows cannot decrease this number. Indeed enlarge \(\mathcal L\) to \(\mathcal L'\). The quotient of the new \(J_k\)-lattice by the old is a quotient of \(\mathcal L'/\mathcal L\) by the defining linear map. Thus the decrease of \(\mu(J_k)\) cannot exceed that of \(\mu(T)\). An arbitrary increase of a row menu can raise \(e\) itself, so optimizing \(t\) alone gives no assurance. The matrix \(J_k(T)\) is the version at fixed \(k\) of the matrix \(J\) of \eqref{lm:eq:quotient}, with \(Y_s\) for the selected block. The monotonicity is the one obtained at fixed \(k\) in Section~\ref{lm:sec:optimal} by comparing the two restricted lattices, and the last remark is the counterexample given there.
+
+\textbf{A useful upper bound on possible returns.} The quantity equals \(\sum_i\min(k,s_i)-t\). It stabilizes at \(k\ge\max_i s_i\), if \(u>0\). The stabilized ceiling is
+\[
+ \mu\begin{pmatrix}TY_s&TZ\\0&I_c\end{pmatrix}-\mu(T),
+\]
+by the same projection. This gives a rejection test for an entire row menu even before proving tariffs. Compare \(g+2(uk-e-t)\) with the required local contribution. If the stabilized value is insufficient, improving the selector alone cannot solve that menu. With all inputs explicitly rational, computing these minima can be as expensive as the determinant itself. Their value is as a structural comparison. The stabilized ceiling is the right side of \eqref{lm:eq:quotient}.
+
+\textbf{The proof that is still needed.} Construct a menu containing a witness subfamily of controlled cost, or count sufficiently many independent residual rows in its successive layers. For layer \(j\), give the cleared combination vectors and a unit minor modulo \(p\) proving its dimension. Bound the sum of missing dimensions, which is the colength by diagonalization. Neither a list of individually good twists nor many rows on a single layer proves a multilevel colength bound.
+
+\textbf{Sign check.} Buying one extra auxiliary denominator unit raises \(t\) by one and costs \(2HS\) in the prime row. A unit increase of \(g\) saves only \(HS\). Testing a negative \(k\) is legitimate when only denominators can be bounded.
+
+\subsubsection{A finite test for the hard part of Theorem C}\label{lm:sec:synthesis}
+Theorem C is the statement of the reference proof that integral forms are long (\code{New/Determinant/Twist/LongForms}). For intuition divide \eqref{lm:eq:R} by \(P=ShH\). With \(w_p\) the scheduled column weights and the same support as in \id{principal}\allowbreak{}\id{Residual}, the resulting sum is
+\begin{equation}\label{lm:eq:three}
+ \frac{W_R}{P}=
+ \sum_p w_p\left[
+ r\left(\frac{\lambda_p}{SH}-2k_p\right)
+ +\frac{2e_p}{h}+\frac{2t_p-g_p}{h}\right].
+\end{equation}
+In a proof keep this identity cleared. It separates the rounding or gain shortfall, the index and the cost of auxiliary columns and lift comparisons. The last cost may be negative and should retain its sign. Here \(W_R\) is the weighted sum of the stack row \eqref{lm:eq:R}. When the row of the test is the exact row, as in the criteria of Section~\ref{fr:sec:cost}, the same identity holds for \(W(U^{\rm stack})\) with \(w_p=\id{column}(M,L)_p\) on the mesh of the exact row.
+
+\textbf{Concrete search target.} Before scanning twists, fix an allowed list and a common carry theorem for its rows. Construct a full-rank square matrix \(D_p=C_p T_p\) with integral \(C_p\) and \(D_p Z\) integral. Then \(t_p\le\vord(\det D_p)\). One can prove this upper bound by exhibiting combination coefficients and a nonzero determinant, without computing any minimum. Another choice is to diagonalize the stack and use its exact cost. Compute such witnesses by the following steps.
+\begin{enumerate}
+\item Order the candidate maps by conductor and the finite local choices used in the single-lift formulas. Eliminate duplicate rows in one fixed output lattice. Retain a certificate of the change applied to each row.
+\item After a common \(p^a\) clearing, compute the Smith pivots of the stack and the augmented auxiliary matrix. For an integral \(b\)-column matrix with full rank and elementary exponents \(s_i\), \(\sum_i s_i=\sum_{j\ge1}\#\{i:s_i\ge j\}\). Only \(j\) up to the valuation of one nonzero maximal minor need be used. Undo the common clearing by \(ab\). Prove this identity by summing the indicator of \(j\le s_i\) in both orders.
+\item For every unpaid layer, try to span its missing residue directions by rows from another allowed local lift. A useful certificate is a pivot minor on the remaining quotient, with row combinations reducing to the identity there. Lift it to the stated precision and recompute the residual exponents. Charge the change in auxiliary denominators by Lemma~\ref{lm:lem:rows}. The search requires an internal bound on its menu. The rank statement for the menu is a new theorem to prove.
+\item If the mixed rows do not yield a tractable bound, specialize \eqref{lm:eq:dominance} to regular twists. Follow \id{Fit}\allowbreak{}\id{Twists}\allowbreak{}\id{Exist} through the local denominator estimate, the comparison operator, the single-lift ratio and the chain product. Replace a length constraint \(\operatorname{length}(M)\le b\) for a finite-length DVR module by its test on \(M[\pi^{b+1}]\). Indeed the elementary exponents \(s_i\) become \(\min(s_i,b+1)\), so this detects every excess. A bounded test still requires a proof of the existence of an admissible twist. In this route the finite realizations of the congruence and Selmer estimates are indispensable until replaced by another argument.
+\end{enumerate}
+The \emph{required output} is a bound on the last sum of \eqref{lm:eq:three} after subtracting the proved first and second sums from \(F B_f/D_0\), where \(B_f\) is the budget of \eqref{lm:eq:split}. This is a concrete target for estimates on ranks of successive reductions. No individual requirement that all the matrices have unit determinant follows. The identity shows how to test a proposed weaker theorem quantitatively. The full weighted estimate for the RH family is open.
+
+\flag{A limitation that matters.}{Defining \(T_p\) to be the rows of \(B_0^{-1}\) makes the local inequality an identity and transfers all the difficulty to its price. To gain information, derive the rows from an independent family with proved carries and controlled indices.}
+
+\subsubsection{Exceptional primes and simultaneous clearing}
+Use a disjoint partition with explicitly proved priority, for instance bad lattice or level first, then the ramified discriminant, ordinary inert support, and all remaining primes. An overlap must inherit every required debit. On the last class give a direct denominator proof. The metric and field-basis index can contribute even when the theta coefficients are integral.
+
+At exceptional primes the \guide{jets-and-seesaw}{608}{guide's elementary divisor argument} is more precise than a near inverse modulo the target scalar. Suppose \(Q_0\) is a split inclusion of \(R\) origin columns, the enlargement \(B_0\) obeys \(AB_0\equiv aI\bmod u_0\), and \(u_0=a w_0\) with \(w_0\) in the maximal ideal. Let \(S\) be the allowed residue space for an edge slice after division by \(u_0\). The letters \(A,B_0,Q_0,R,S,X,G,C,D\) of this argument are local to it and follow the guide. They are not the clearing, the completed basis, the rows or the factorial of the preceding subsections. Implement the following proof.
+\begin{enumerate}
+\item Project the columns of \(B_0\) off the image of \(Q_0\) using a chosen retraction. Diagonalize the remaining matrix as \(t_j v_j\) within the complementary summand. Keep \(v_j\) whenever \(t_j\mid u_0\).
+\item For each retained vector and each column of \(Q_0\), prove membership of \(u_0v\) in the required edge condition. Their reductions are independent and lie in \(S^X\), where \(X\) indexes the slices. Thus there are at most \(|X|\dim S-R\) extra vectors.
+\item Let \(G\) be generated by \(AQ_0\) and the \(Av_j\) retained. The omitted part is divisible by \(u_0\), so \(aI=GC+u_0D\) for integral matrices. Since \(I-w_0D\) is invertible modulo the maximal ideal, invert it by adjugate and deduce \(aI=GC(I-w_0D)^{-1}\). This finite identity is the exact inclusion needed.
+\end{enumerate}
+With \(w^2=p,\ a=p^{2h_0}\) and \(u_0=w^{5h_0-1}\), strictness follows from \(5h_0-1\ge4h_0+1\) for \(h_0\ge2\). The exponent \(h_0\) here is an edge parameter. The separate precision \(p^j\) charges at most \(j\) units per missing generator. For \(u_0=a\) the zero matrix passes the near-inverse test, demonstrating the need for strictness.
+
+The remaining work is to identify \(A,B_0,Q_0,S,X\) in the finite family and verify all edge conditions and counts. Scalar changes at a different embedding have to be glued back to the same rational lattice.
+
+\subsection{A single inequality for the joint estimate}\label{rh:price:joint}
+The input of the direct bridge is the one inequality \eqref{fr:eq:joint}, in the library the formula \code{upperNet}. Nothing below is in the library, and none of the four groups of obligations is proved.
+
+An accounting method that makes the cancellation verifiable is to assign a common signed gain \(G\) and two explicitly computed error budgets \(E_A,E_P\) in the cleared units of \eqref{fr:eq:joint}. Choose the normalization of \(G\) once. For instance, with common local gain \(k_p\) at each prime take
+\[
+ G=2ED_0HShr\sum_{p<N}\omega_p k_p,\quad
+ \omega_p=\id{column}(M,L)_p.
+\]
+Here \(H,S\) again have the valuation-row meanings of Section~\ref{fr:sec:cost}. With \(U_p=U_p^{\rm stack}+\epsilon_p\), \(\epsilon_p\ge0\), this gives an identity
+\begin{align*}
+ ED_0W(U)+G
+  &= ED_0\sum_{p<N}\omega_p
+     \bigl(hr\lambda_p+HS(2(e_p+t_p)-g_p)+\epsilon_p\bigr).
+\end{align*}
+Prove \(EPF(a_{\rm ht}-\mathcal R)-G\le E_A\), bound the last display by \(E_P\), and show \(E_A+E_P\le D_0PrT_*\). Add the three inequalities. The cancellation is exact even for negative \(G\).
+
+\textbf{Proof obligations by term.}
+\begin{enumerate}
+\item Map the expected finite gain, floors and losses of the short-vector estimate into \(G\). Bound each change from \(\log p\) to \(\omega_p/F\) using an absolute error times \(|k_p|\), since signs may differ. Count the support and the rounding slack. The guide's \(2G_*\) appears for each selected column.
+\item Supply the carry cost from the rank-selected translates, the price of any mixed row basis or regular twist, and the metric or discriminant correction. Keep the \(h\)-fold dimensions and the factor two from determinant squaring.
+\item Bound the weighted sum over the complementary primes including the denominator tail. Use the actual \(M,L,N\), including off-support zeros. The factorial \(S\) clears the principal row, whereas \(F\) clears the grid weights.
+\item Lower-bound the actual period jet \(J\), upper-bound the subtracted log term with the correct level, and compare the resulting integers. Record all period, area, different and normalization constants on both sides of that conversion. The \guide{jets-and-seesaw}{244}{archimedean normalization} includes a simultaneous period statement. Treat its effective arithmetic version as an independent theorem.
+\end{enumerate}
+
+\subsection{What the library has and what is open}\label{rh:price:state}
+\begin{itemize}
+\item \st{In the library.} The Gram determinant and its valuation (\code{gramMatrix}, \code{gram_matrix_value}). The two-sided bound for exhibited matrices (\code{two_sided_floor}, \code{gram_matrix_floor}). The exact row computed from the norm (\code{valuationRow}) and the stack row (\code{stackFee}), with \code{principal_of_stack}, \code{valuation_row_le_stack} and \code{gram_row_le_stack}. The interface \code{localStacks} with its two sources \code{local_stacks_of_gram} and \code{local_stacks_of_replay}. The weighted comparison on the exact mesh (\code{principal_residual_le}, \code{valuation_residual_le}). The split net (\code{net_of_split}, \code{stackEstimates}, \code{principal_net_of_stacks}). The unsplit net (\code{original_net_mono}, \code{upperNet}, \code{principal_net_of_unsplit}). The exact maximum (\code{original_net_iff_maximum}, \code{principalMaximum}, \code{maximum_iff_valuation}) and the two integer comparisons of \code{ceilingNorms}. The conditional derivations \code{rh_of_gram_norms}, \code{rh_of_maximum_norms} and \code{rh_of_reserved_ceilings}. Every one of these is conditional. The matrices, the local witnesses, the upper row, the size bound and the global inequalities are hypotheses.
+\item \st{On paper.} Lemma~\ref{lm:lem:rows}, Theorem~\ref{lm:th:stack}, the comparison \eqref{lm:eq:dominance}, Proposition~\ref{lm:prop:joint} with the filtered order of operations and \eqref{lm:eq:quotient}, the identity for \(J_k(T)\) with its monotonicity and its stabilized value, Proposition~\ref{fr:prop:split}, the elementary divisor argument for the exceptional primes, and the cancellation identity of Section~\ref{rh:price:joint}. The integer identity behind Proposition~\ref{fr:prop:split} is \id{Frontier.}\allowbreak{}\id{split_}\allowbreak{}\id{gap}.
+\item \st{Open.} A menu of rows for the actual family with a common carry. A uniform bound for the costs \(e_p+t_p\), which needs the multilevel colength bound of Section~\ref{fr:sec:mix}, and for the metric term \(g_p\). The identification of \(A,B_0,Q_0,S,X\) at the exceptional primes. The upper row \(U\) as one program. The joint inequality \eqref{fr:eq:joint} with its four groups of obligations. The two applications of \code{gramNorms}, or of \code{ceilingNorms}, at the cutoff and at twice the cutoff.
+\end{itemize}

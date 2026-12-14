@@ -10,11 +10,9 @@ The reports are architectural guides, surveys, and plans. None of them is a proo
 |---|---|
 | how a theorem is stated and proved inside iPRA, with worked examples | [`ipra_proofs_structure`](ipra_proofs_structure/README.md) |
 | what the whole `IPRADerivations` library contains, area by area | [`ipra_source_guide`](ipra_source_guide/README.md) |
-| what the GRH part of the library proves, how it works, and what remains open | [`grh_ipra_proof`](grh_ipra_proof/README.md) |
+| what the GRH part of the library proves, how it works, and what remains open; and the plan for the ordinary Riemann hypothesis with the state of the library on each step | [`grh_ipra_proof`](grh_ipra_proof/README.md) |
 | how to shorten existing proofs without changing their statements | [`ipra_derivations_simplification_2026-12-05`](ipra_derivations_simplification_2026-12-05/README.md) |
 | what three external research reports say about the remaining inputs of the RH derivation (unverified proposals) | [`external_research_2026-12-10`](external_research_2026-12-10/README.md) |
-| what separates the reference Lean proof of RH from a derivation in iPRA, with a recommended target, finite lemmas and an implementation order (a review with proposals, 13 December 2026) | [`rh_ipra_last_mile`](rh_ipra_last_mile/README.md) |
-| why Fourier contraction needs the residue field, how to check CM maps and what remains for the two RH queries (14 December 2026) | [rh_ipra_frontier](rh_ipra_frontier/README.md) |
 
 A reasonable order for a new reader is the first three rows from top to bottom.
 
@@ -51,9 +49,9 @@ The unified guide and completion roadmap for [`pra/Derivations/Lean/IPRADerivati
 - the standard-model semantic biconditional (`SemanticForward.literal_grh_iff_dirichlet_grh`);
 - the 37-work-package status registry (14 done, 3 partly done, 10 reduced to named hypotheses, 10 open), open research questions, and validation specification.
 
-Progress beyond its commit pin is recorded in [`pra/Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md).
+An addendum and thirteen further sections, pinned to a later commit, cover the first target, the ordinary Riemann hypothesis: the plan for what remains and, for every step of it, what the library has (in the library, proved on paper only, or open). They replace the former reports `rh_ipra_last_mile` and `rh_ipra_frontier`. Progress beyond its commit pin is recorded in [`pra/Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md).
 
-Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures/`, `artifacts/` (`work_packages.{csv,json}`), `scripts/` (registry builder, source-anchor and completion-ref checks, expository arithmetic checks), `verification/`, and `build.sh`.
+Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures/`, `artifacts/` (`work_packages.{csv,json}`), `scripts/` (registry builder, source-anchor and completion-ref checks, expository arithmetic checks), `verification/`, `lean/` (five standalone Lean files with their axiom reports), `tests/` (Python programs for the finite calculations), `progress.md` (entries made since the report was last rebuilt), and `build.sh`.
 
 ### `ipra_derivations_simplification_2026-12-05/`
 
@@ -62,18 +60,6 @@ Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures
 Guidance for making existing proofs shorter while preserving every statement. `guide.tex` is the active library-wide simplification guide pinned to commit `46dec25cf`, covering the preservation contract, single-file validation workflow, live inventory of all 13 landed leaf tactic suites and operational pitfalls, and the remaining open work items (O1–O13). `grh-simplification.tex` consolidates and deduplicates the GRH-specific simplification proposals against commit `46dec25cf` into 21 open work packages (W1–W21), compiled prototypes, and a 5-stage rollout plan.
 
 Contents: `guide.tex`, `guide.pdf`, `grh-simplification.tex`, `grh-simplification.pdf`.
-
-### `rh_ipra_last_mile/`
-
-*From the Lean proof of RH to a derivation in iPRA: the two ordinary queries, the theta coefficients, and a common determinant for the local and global bounds.*
-
-A source review with proposed proofs by OpenAI Codex, pinned to commit `3e8473d9eeee` (13 December 2026). It locates the logical gap at the nonstandard elements of countable models, recommends a pair of proofs of `localNorms` as the target (`OrdinaryInvolutionBounded.rh_of_local_norms`), proves a primewise determinant bound from a stack of allowed rows, and orders the remaining work in nine items, of which it calls two routine and six substantive mathematics. It contains no derivation of `RiemannIPRA.RH`. Its README records what was reproduced and which of its items the repository has implemented since.
-
-Contents: `rh_ipra_last_mile.tex`, `rh_ipra_last_mile.pdf`, `lean/` (three standalone checks over Lean's integers, with their axiom reports), `outlines/` (two proposals written against the project, not elaborated by their author).
-
-### rh_ipra_frontier/
-
-The [follow-up](rh_ipra_frontier/README.md) gives a rank obstruction to a rowwise scalar comparison and proposes summation over a coefficient extension. It also describes rational maps on the translated cubic, two starting values for the theta recurrence, and the remaining rank and cost estimates for one common family. The directory includes standalone Lean checks and an independent four-site test.
 
 ## Reading the status claims
 

@@ -1,0 +1,135 @@
+\section{Ordinary RH: what was checked and how to reproduce it}\label{sec:rh-checks}
+
+Sections~\ref{sec:rh-endpoint} to~\ref{sec:rh-order} contain statements of three kinds: theorems of the library, finite arguments proved on paper, and open inputs. This section lists the finite checks that accompany them, where their files are, and what they do and do not establish. Which modules of the library were compiled from their sources, and on what state of their imports, is recorded in Section~\ref{sec:addendum-checked}. None of the checks below is a derivation in \(\ip\), and none of them touches the two ordinary queries, which are open.
+
+\subsection{Standalone Lean files}\label{lm:sec:checks}
+Five files under \id{lean/} in the directory of this document are proofs in Lean's ambient logic over the integers, the natural numbers, lists and commutative rings. They import \id{Std} only and have no project imports. In particular they do not import the embedded calculus, and they do not formalize the existence of the lattices or the orbit estimates.
+\begin{itemize}
+\item \href{\AmendURL/pra/docs/reports/grh_ipra_proof/lean/Packing.lean}{\id{lean/Packing.lean}} proves the address properties for lists of Section~\ref{lm:sec:pack}, including the exact survival test for arbitrary digits.
+\item \href{\AmendURL/pra/docs/reports/grh_ipra_proof/lean/Accounting.lean}{\id{lean/Accounting.lean}} checks the scalar eleven calculation, the principal bound, the split budget and the arithmetic consequences of the minor formulas of Section~\ref{lm:sec:stack}.
+\item \href{\AmendURL/pra/docs/reports/grh_ipra_proof/lean/Selection.lean}{\id{lean/Selection.lean}} checks the integer part of the projection formulas, the strict tariff test and the geometric rank contraction.
+\item \href{\AmendURL/pra/docs/reports/grh_ipra_proof/lean/Frontier.lean}{\id{lean/Frontier.lean}} proves the scalar symmetry and its obstruction of Section~\ref{sec:rh-field}, the cube residues, the signed gap of Section~\ref{fr:sec:cost}, and the slot indexing.
+\item \href{\AmendURL/pra/docs/reports/grh_ipra_proof/lean/Euler.lean}{\id{lean/Euler.lean}} proves the Euler denominator and Wronskian identities, the norm parallelogram and the price invariance in commutative rings.
+\end{itemize}
+The axiom reports of the first three files are the 18 entries of \id{lean/checks.txt}; those of the other two are the eight entries of \id{lean/check.txt} and \id{lean/euler-check.txt}. The only names reported are \id{propext}, \id{Classical.choice} and \id{Quot.sound}, with some proofs requiring fewer. All five files elaborate without error under Lean 4.32.0, the toolchain of the repository, and the 26 axiom reports they print agree with the three lists name by name. To repeat this, run from the directory of this document
+\begin{lean}
+lean lean/Packing.lean
+lean lean/Accounting.lean
+lean lean/Selection.lean
+lean lean/Frontier.lean
+lean lean/Euler.lean
+\end{lean}
+Keep \href{\github/blob/\PlanPinB/lean-toolchain}{the root project} and \href{\github/blob/\PlanPinB/grh/Lean/grh/lean-toolchain}{the ordinary project} in separate environments.
+
+The two arithmetic implications of \id{Accounting.lean} about the principal bound and the original net have their counterparts in \(\ip\) in the library (Section~\ref{sec:rh-price}), and the address properties of \id{Packing.lean} have theirs in the word modules (Section~\ref{sec:rh-words}). The standalone files remain useful as short statements of the arithmetic, checked independently of the embedded calculus.
+
+\subsection{Proposed project code and what the library has in its place}\label{rh:checks-outlines}
+The plan came with four files of proposed code written against the project. None of them was ever elaborated. The library now contains every statement they proposed, in the same or in another form, so the files are not kept beside this document. The list records where each statement is and how the library's form differs, so that nothing of the proposals is lost. Code of this kind belongs in the root project only, never in the project of the reference proof.
+\begin{itemize}
+\item \textbf{The direct bridge.} \id{original_net_mono}, \id{upperNet} and \id{principal_net_of_unsplit} are in \adecl{TerminalDeterminantUnsplitNet}{principal_net_of_unsplit} with identical statements (Section~\ref{fr:sec:unsplit}). The proposal opened \id{PolynomialBisection} for two order lemmas that the module does not need. Nothing of the proposal is missing.
+\item \textbf{The two selector adapters.} \id{comparison_product_floor} and \id{finite_product_floor} are in \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor} with identical statements (Section~\ref{fr:sec:replay}). The library proof is factored through one private lemma. Nothing of the proposal is missing.
+\item \textbf{The stack fee.} \id{stackFee} and \id{principal_of_stack} are in \adecl{TerminalDeterminantPrincipalStack}{principal_of_stack} with the same definition and the same statement; the proof there goes through \id{valuationFee}, \id{principal_of_fee} and \id{valuation_fee_le_stack}.
+\item \textbf{The packed transfer.} The proposed layout \id{stride}, \id{address}, \id{storage} with \id{storage_bound} and \id{packed_transfer} is not in the library under these names. The same layout is \id{wordBlock}, \id{wordIndex}, \id{wordLength} of \amod{Algebra/FiniteSeries/WordIndex}{WordIndex.wordIndex}, and the theorem in this place is \adecl{TerminalNullCouplingThetaJetWords}{word_transfer_prefactor}, with \id{word_half_cutoff} and \id{word_order_vanish} of \amod{Algebra/FiniteSeries/WordOrder}{WordOrder.word_half_cutoff}. The proposal keeps a free half-degree \(m\) with the two hypotheses \(m+m\le d\) and \(d+1\le2(m+1)\), and assumes \id{jetVanish} of \(A\) and \(E\) at twice the stride directly. The library fixes \(m=\lfloor d/2\rfloor\), for which both inequalities are proved, and assumes support (\id{jetSupport wordMask}) and order (\id{wordOrder} at two) of \(A\) and \(E\), from which it derives \id{jetVanish}. So the proposal has two inequalities on \(m\) that the library does not need, and the library has two support hypotheses that the proposal does not have. Both are instances of \adecl{TerminalNullCouplingThetaJetProduct}{jet_transfer_prefactor}, which is in the library. The bound on the storage for a general \(m\) is not in the library; it is one line.
+\item \textbf{The final combination.} The proposed \id{close_two_queries} is not in the library. It is \adecl{OrdinaryQueryLocalNorms}{rh_of_local_norms} applied to a supply function, with a visible supply hypothesis; the library theorem takes the two hypotheses separately. The shape proposed later for the last step is in Section~\ref{rh:order:wrapper}.
+\item \textbf{The word transfer.} For the proposed \id{word_transfer_at_plain} the library has \adecl{TerminalNullCouplingThetaWordRead}{word_transfer_read}, with \id{raw_transfer_prefactor} and \id{corrected_words_at} of \adecl{TerminalNullCouplingThetaCorrectedWords}{raw_transfer_prefactor}. The proposal states \id{entry left (wordIndex d L j d) = entry (wordProjection d L right) j} for arbitrary packed tables \(W\), \(A\), \(E\) under support and order hypotheses for \(A\) and \(E\) and the word condition at \(j\). The library states the equality for plain tables lifted by \id{wordTable}, already multiplied by the degree factor and read at a coordinate (\id{normalizedRead}), with the corrected prefactor returned as a plain table (\id{correctedWords}). It assumes only \id{wordLow} of \(E\) at two and the permutation condition of the network, because the order of the coupling exponent is proved (\id{coupling_exponent_low}). The proposal's literal form, with \id{wordProjection} applied to the whole product on the right, is not in the library.
+\item \textbf{The comparison from readouts.} For the proposed \id{comparison_of_readouts} the library has \adecl{TerminalNullCouplingThetaComparisonJet}{comparison_of_jet}. The proposal takes, for each word and coordinate, three equalities (original, move, read) between two abstract terms, which are metalevel abbreviations for the normalized expressions and carry no mathematical content of their own, and it has no hypotheses on the prime, the permutation or the scales. The library takes the original read of the perturbed jet (with the residual \(E\), \id{wordLow} and \(2\le q\)) and \id{exponentialRead}, proves the middle equality itself by \id{word_transfer_read}, and for that needs the prime, permutation and scale hypotheses. \adecl{TerminalNullCouplingThetaOriginalJet}{comparison_of_original_jet} then removes \id{exponentialRead} and \(2\le q\).
+\end{itemize}
+
+
+\subsection{Test programs}\label{rh:checks-tests}
+The directory \id{tests/} holds 35 Python programs. They use exact integer and rational arithmetic on small data and need Python 3 only. Each compares a formula of Sections~\ref{sec:rh-words} to~\ref{sec:rh-carry} with an independent direct calculation, and several perturb an input to show that the test detects the change. A passing test is evidence about a finite calculation on the data it runs. It proves nothing about the family that the proof needs, and the tests make no claim that such a family is realized. Run one with
+\begin{lean}
+python3 -B tests/four_site.py -v
+\end{lean}
+from the directory of this document. The programs import the standard library only (\id{unittest}, \id{fractions}, \id{math}, \id{itertools} and the like). All 35 were run under Python 3.14 for this document: they contain 104 tests, and all 104 pass. The sections that use a test say what it found. The table gives the description each program carries and the number of its tests.
+
+{\small
+\begin{longtable}{P{0.27\textwidth}P{0.065\textwidth}P{0.585\textwidth}}
+\toprule
+Program & Tests & What it checks \\
+\midrule\endfirsthead
+\toprule Program & Tests & What it checks \\\midrule\endhead
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/coprime_power.py}{\id{coprime_power.py}} & 3 & Finite power recovery and cyclic norm tests in (Z/p\textasciicircum{}k)[X]/(X\textasciicircum{}(d+1)). \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/curve_derivatives.py}{\id{curve_derivatives.py}} & 2 & Check the split curve and inverse correction on packed bivariate forms. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/curve_forms.py}{\id{curve_forms.py}} & 4 & Compare rescaled formal parameters with the two finite gap expansions. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/curve_parameter.py}{\id{curve_parameter.py}} & 2 & Compare the filtered curve program with two rows of the endomorphism. The examples use the inert exponents and scalar parameters. They test the local computation only, without asserting a CM realization. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/curve_substitution.py}{\id{curve_substitution.py}} & 2 & Transport one univariate twist witness to several bivariate linear forms. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/cyclotomic_frame.py}{\id{cyclotomic_frame.py}} & 3 & Check the signed unit action and the timing of coefficient projection. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/divided_theta.py}{\id{divided_theta.py}} & 3 & Check the divided-power theta recurrences against ordinary Taylor series. These are formal scalar examples. In particular p = 2 exercises the arithmetic at two, and a denominator p for b tests the weaker bound on p*b used in the quadratic split. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/euler_addition.py}{\id{euler_addition.py}} & 3 & Euler addition on raw derivatives and factorial-cleared ordinary series. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/euler_theta.py}{\id{euler_theta.py}} & 2 & Check theta addition and the discriminant -7 quotient on raw tables. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/factor_iteration.py}{\id{factor_iteration.py}} & 1 & Check factor iteration against explicit substitution and a lifted twist. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/four_site.py}{\id{four_site.py}} & 4 & Reproduce the Fourier obstruction and the four-site scalar read. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/fourier_frame.py}{\id{fourier_frame.py}} & 3 & Check the copied Fourier construction by direct polynomial arithmetic. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/functional_equation.py}{\id{functional_equation.py}} & 2 & Solve the cleared functional equation in the inert and ramified packets. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/gaussian_quotient.py}{\id{gaussian_quotient.py}} & 2 & Gaussian correction and the degree-seven factor at the ramified prime. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/homogeneous_clearing.py}{\id{homogeneous_clearing.py}} & 2 & Test homogeneous clearing against exact bivariate exponential coefficients. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/inert_derivative.py}{\id{inert_derivative.py}} & 3 & Check the inert derivative test on scalar examples. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/isogeny_parameter.py}{\id{isogeny_parameter.py}} & 5 & Check shifted rescaling and recovery from a finite isogeny equation. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/lifted_twist.py}{\id{lifted_twist.py}} & 3 & Twist lifts and dilation descent over quadratic coefficient extensions. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/linear_action.py}{\id{linear_action.py}} & 1 & Polynomial actions in (Z/q)[i] on the translated curve with a = 0. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/mixed_theta.py}{\id{mixed_theta.py}} & 3 & Mixed theta ratios for discriminant -7 at two inert primes. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/one_curve.py}{\id{one_curve.py}} & 4 & Compare the one-curve formulas with direct finite coefficient recursion. The test uses scalar residues. The formal proofs cover general packed monic residues. The tests start after the reduction by the parameter. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/orbit_coordinate.py}{\id{orbit_coordinate.py}} & 3 & Select a coordinate by iterating a single action in a quadratic algebra. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/parameter_quotient.py}{\id{parameter_quotient.py}} & 3 & Independent checks of the parameter quotient in the two binomial examples. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/projected_log.py}{\id{projected_log.py}} & 2 & Projected theta logarithm at p = 3 and 5 for a² = 3k, k² = 7. The tangent-one parameter is T(z) = [y(z)]\_1 = [x'(z)/2]\_1. Work over the rationals until an explicitly integral reduction. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/ramified_log.py}{\id{ramified_log.py}} & 2 & Ramified logarithmic rows and their two surviving terms. Use rho = X\textasciicircum{}(p-1), rho\textasciicircum{}2 = p U, U V = 1. The weight tests use formal rho and arbitrary unit U. The exact curve test uses p=7, k\textasciicircum{}2=7, a\textasciicircum{}2=3k and rho=-k, hence U=1. In this normalization 2h=rho gamma. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/residue_lifts.py}{\id{residue_lifts.py}} & 3 & Residue lifts for the finite curve calculation, with no CM assumptions. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/routed_forms.py}{\id{routed_forms.py}} & 3 & Independent polynomial checks for the resolution of routed pairings. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/scalar_action.py}{\id{scalar_action.py}} & 3 & Check the polynomial for integer multiplication on the translated cubic. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/scaled_rows.py}{\id{scaled_rows.py}} & 2 & Check both slope congruences after losing p(j−1) in a derivative. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/septic_descent.py}{\id{septic_descent.py}} & 6 & Exact and finite-ring checks of a degree-seven map on a different marked cubic. All symbolic coefficients belong to Q[alpha]/(alpha\textasciicircum{}2+7). The tests check the polynomial identities directly, including their signs and normalization. No division by alpha enters the formulas for the new map. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/slope_quotient.py}{\id{slope_quotient.py}} & 3 & Check c X\textasciicircum{}b f = B in (Z/qZ)[X]/(X\textasciicircum{}D - p U), including a nonconstant U. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/sparse_substitution.py}{\id{sparse_substitution.py}} & 5 & Selection and linear replacement at finite precision. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/translated_cubic.py}{\id{translated_cubic.py}} & 3 & The translated cubic before and after factorial clearing. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/weighted_factors.py}{\id{weighted_factors.py}} & 3 & Check repeated cleared factors against one rational exponential. \\
+\href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/word_read.py}{\id{word_read.py}} & 6 & Finite occurrence regression for section 10 of rh\_ipra\_last\_mile.tex. Two variables, p=3, X\textasciicircum{}8=3, U=V=1, E=0, scalar W and Lambda. Each list entry (e, routes, weights) labels a sum of z\_s\textasciicircum{}(3\textasciicircum{}e) z\_t over routes (s,t). weights[j] multiplies its (3\textasciicircum{}j)-th power. Missing weights are zero. We check decoded polynomial identities only. Formal labels need not be realizable networks, and the scalar comparison is a separate obligation. \\
+\bottomrule
+\end{longtable}
+}
+
+\subsubsection{The four-site example}\label{rh:checks-four-site}
+\id{tests/four_site.py} implements the calculations of Sections~\ref{fr:sec:obstruction}, \ref{fr:sec:tower} and~\ref{fr:sec:words} independently. It finds the following.
+\begin{itemize}
+\item For every nonzero row and all 80 nonzero linear readings over the field of order 81, the pairing has rank four. After summation the entries at \((1,2)\) and \((2,1)\) are 1 and 0 modulo 3.
+\item The powers of \(w+X\) have rank 32 modulo 3. Solving for \(X\) and the monic relation modulo 6561 gives \(X^8=3\) in the new basis.
+\item Expanding the five forms by ordered choices in the fifth cyclotomic ring reproduces all 35 degree-four words. The error is 3-integral. Four normalized reads are 4374 modulo 6561 and the rest are zero. Address 2508 has original coefficient \(-1/75\) and packed \(X^4\) coefficient 1836. A changed row of the actual family and its price are still needed.
+\end{itemize}
+
+\subsubsection{Programs that are cited and are not in the repository}\label{rh:checks-absent}
+The plan was written with further programs that were never added to the repository. Their reported results are recorded here because several arguments of the preceding sections refer to them. They have not been reproduced, and nothing in this document depends on them.
+\begin{itemize}
+\item \id{tests/verify.py} uses exact integers and fractions. In \(0\le d\le7,\ 0\le u\le4\) it checks 204,690 ordered pairs. It tests 16 strict improvements and 587 seeded nonsingular matrix examples, including changes of basis, the filtered bound at fixed and optimized gain and the counterexample in Section~\ref{lm:sec:optimal}. It checks 1,000 signed principal identities and 30 synthetic two-variable exponential calculations in the free algebra \(X^D=p\), for \(p=3,5,7\) and \(1\le d\le10\). The latter give 2,497 nonzero output cells. These are consistency tests on deliberately small data. They use no claim of a realization of the RH family. A companion \id{tests/worked.py} is cited with it.
+\item \id{tests/finite_checks.py}: Fourier ranks, the asymmetric aggregate, the rank of the power basis, signed prices and slot arithmetic. In the repository, \id{tests/four_site.py} covers the ranks, the aggregate and the power basis independently.
+\item \id{tests/cm_pade.py}: three exact maps, both polynomial identities, the common constant and two reductions.
+\item \id{tests/euler_seed.py}: the symbolic denominator identity, the even mixed map and the recovery of the norm-11 polynomial.
+\item \id{tests/gram_transform.py}: congruence, replay and local price invariance for rational matrices, on 50 rational examples at five primes each.
+\item A driver \id{tests/run_all.py}, for SymPy 1.14, with 73 passing tests reported for 23 scripts.
+\end{itemize}
+
+\subsection{Library facts the local sections rely on}\label{fr:sec:checks}\label{fr:sec:diff}
+Six groups of declarations of the library are used throughout Sections~\ref{sec:rh-theta} to~\ref{sec:rh-curve-c} and in Section~\ref{sec:rh-global}. They are collected here with what each provides.
+\begin{description}[style=nextline,leftmargin=0pt]
+\item[The cleared cubic]
+The derivative cube, \href{\github/blob/80b2f9466c992e73ad9a41bc354d1b13f8b58f93/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean}{\id{cleared_}\allowbreak{}\id{cubic}} and \id{translated_}\allowbreak{}\id{x_}\allowbreak{}\id{polynomial} connect the computed coordinates to the finite cubic iteration. The ordinary cleared variable is \(y(pz)\), with a nonunit tangent. The proof avoids formal inversion at that tangent.
+\item[Derivative tables and Euler addition]
+The library constructs the ring of derivative tables modulo derivable equalities, its restriction and slope maps, polynomial evaluation with tangent, and a paired induction for cleared errors. \href{\github/blob/18672608de95050871b2954cc0e11e52f6d431f6/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerAddition.lean}{\id{euler_}\allowbreak{}\id{addition}} is proved at arbitrary term precision.
+\item[Addition at two speeds]
+The computed point and velocity, the rescaling rule and \id{curve_}\allowbreak{}\id{addition} specialize the addition theorem to two arbitrary speeds. The output has the square and cube of the denominator. Section~\ref{fr:sec:euler} uses the square and both signs of the second speed.
+\item[The weighted Hadamard inequality]
+The rational Gram determinant has a weighted Hadamard inequality (Section~\ref{sec:rh-global}). The accompanying tests distinguish raw addition from ordinary-coordinate CM actions.
+\item[Weights]
+Diagonal weighting and \id{weightHom} allow a divided-power identity to pass to ordinary jets when the binomial and Cauchy weights agree. Check \(w_0=1\) and \(\binom{i+j}i w_{i+j}=w_iw_j\) on all retained pairs. The intended \(w_i=p^i/i!\) is integral as a \(p\)-local rational. \id{gram_}\allowbreak{}\id{bounded} packages the two length caps in one natural fraction, and is the consumer for Section~\ref{fr:sec:had}.
+\item[Weighted addition] \href{\github/blob/6ec4407dec23cddcf28b073bcccbe46b92ba9cf6/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/WeightedAddition.lean}{\id{weighted_}\allowbreak{}\id{addition}} transports both Euler formulas to the ordinary weighted rows given a unit weight at zero and the multiplicativity proof on tables. The concrete weights and the arithmetic actions still need to be supplied.
+\end{description}
+These declarations narrow the finite work. They do not provide uniform CM seeds, a global family or the two ordinary instances.
+
+\subsection{Sources}\label{rh:checks-sources}
+The mathematical reference is the \href{\github/tree/\PlanPinA/grh/Lean/grh}{Lean development of Alpöge's proof}, in particular its \href{\github/blob/\PlanPinA/grh/Lean/grh/src/Main.lean}{public theorem}, with its human-readable \href{\github/tree/\PlanPinB/grh/docs/guide}{guide}, together with the \href{\github/tree/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}{embedded development} and its \href{\github/blob/\PlanPinA/pra/Derivations/GRH-CLAIMS.md}{claim ledger}. The \href{https://en.wikipedia.org/wiki/Alp\%C3\%B6ge\%27s_proof_of_the_Riemann_hypothesis}{background article} identifies the mathematical context. All statements about the proof interfaces in Sections~\ref{sec:rh-endpoint} to~\ref{sec:rh-order} use the repository. No independent mathematical priority claim is made for any finite argument. The reference proof specifies a mathematical route; a proof in Lean's ambient logic does not provide the interpretation in the weaker object theory, and neither its theorem nor a compiled module of its toolchain can stand in for a derivation.
+
+Links on declaration names open the defining source. Links into the reference proof and a number of links into the library are anchored to lines and therefore go to two fixed revisions of the repository; the other links go to the revision named in the footer.
+
+\subsection{Where this leaves the proof}\label{rh:checks-conclusion}
+\flag{The local goal and the global goal.}{The immediate local goal is a coefficient read theorem followed by identification with the actual CM jet. The decisive global goal is a single family passing the signed price test. The filtered minor formula gives a way to measure the best available local bound before investing in its proof. The remaining uniform estimates must still be supplied to derive ordinary RH in \(\ip\).}
+
+\flag{Bottom line.}{The finite algebra gives several routes to the same arithmetic target. The rank test selects a viable coefficient architecture, and the two seed maps give a concrete local research program. A proof of ordinary RH in \(\ip\) still depends on the uniform arithmetic realization and the joint estimate for both guarded queries.}

@@ -3047,6 +3047,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalGramCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) | Shows that tables with equal rational cells have the same determinant, and applies the bounds to a metric whose cells equal those of `Lᵀ D L`, leaving its code unchanged. |
 | [`GRH/Completion/TerminalDeterminantGramCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | Prices the logarithm of the Gram determinant by the prices of two column caps with their column counts, allows every larger exponent, and proves the determinant nonzero for the metric `Lᵀ D L`. |
 | [`GRH/Completion/TerminalDeterminantGramCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) | Shows that a rational bounded by a natural fraction passes every product test that the fraction passes, and applies it to the Gram determinant with the product of two column caps: the comparison of `ceilingNorms` follows from one inequality between natural numbers. |
+| [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | States the logarithmic bound and the product comparison for the Gram determinant of a metric given by its own table, from a cellwise certificate against `Lᵀ D L`; the code of the metric is unchanged. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -11249,6 +11250,19 @@ be found by a search.
  the wider check. The result is pending. Details are in the section "How this
 addendum was checked" of the [blueprint](../docs/reports/grh_ipra_proof/README.md).
 
+**Reports merged (14 December 2026).** The directories
+`pra/docs/reports/rh_ipra_last_mile` and `pra/docs/reports/rh_ipra_frontier`
+no longer exist. Their text, their running accounts, the standalone Lean
+files and the test programs are in the
+[blueprint](../docs/reports/grh_ipra_proof/README.md): the plan and the
+state of the library on each step are its last thirteen sections, the
+files are in its `lean/` and `tests/` directories. Write new entries about
+work on the plan to
+[`progress.md`](../docs/reports/grh_ipra_proof/progress.md) there, put new
+test programs in `pra/docs/reports/grh_ipra_proof/tests/`, and run them
+from `pra/docs/reports/grh_ipra_proof/`. Please do not recreate the two
+directories.
+
 The missing import reported in `bfd7001f3` was repaired in `13a995598`.
 [`TerminalDomainFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainFactors.lean) supplies the nonvanishing
 test used by [sample detection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean).
@@ -12723,7 +12737,7 @@ gives the prefactor identity through total degree `d` under the same
 arithmetic hypotheses. The corrected prefactor retains valid support
 when the original prefactor does.
 
-**Application of the [last-mile review](../docs/reports/rh_ipra_last_mile/README.md).**
+**Application of the [last-mile review](../docs/reports/grh_ipra_proof/README.md).**
 The input and output of the tag decoder use plain exponent words.
 [Table packing](Lean/IPRADerivations/Algebra/FiniteSeries/WordTable.lean)
 and [projection](Lean/IPRADerivations/Algebra/FiniteSeries/WordProjection.lean)
@@ -13074,7 +13088,7 @@ p^(p+1). This uses the [projected row](Lean/IPRADerivations/AnalyticNumberTheory
 [Wilson's theorem on the unit part](Lean/IPRADerivations/Combinatorics/FactorialSquareUnit.lean).
 The congruence for the intended CM data remains open.
 
-The [frontier report](../docs/reports/rh_ipra_frontier/README.md)
+The [frontier report](../docs/reports/grh_ipra_proof/README.md)
 explains why the scalar comparison can fail before summing over
 the residue field. The [rational action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean)
 and [theta addition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean)
@@ -13129,7 +13143,7 @@ tests with the sole premise 1 ≤ d. The lifted seed is 3, and the
 [horizontal comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSepticRead.lean) follows from the
 theta identity and dilation. [ramified_seven_matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenMatrix.lean)
 gives the projected correction and the slope inputs for all programs.
-See the [change of marked point](../docs/reports/rh_ipra_frontier/septic_descent.md).
+See the [change of marked point](../docs/reports/grh_ipra_proof/README.md).
 The original global word comparison and the construction at arbitrary
 discriminants remain open.
 
@@ -13196,14 +13210,16 @@ matrices stay as they are.
 size bound of the criterion: if `D·log` of the two caps is at most `α`
 and `β`, then `under` holds for the determinant at every exponent above
 `s·α + (m-s)·β`, and the determinant is not zero. This is the first
-route of Section 14.1 of the
-[frontier report](../docs/reports/rh_ipra_frontier/README.md).
+of the two routes from a length bound to the comparison in the
+[blueprint](../docs/reports/grh_ipra_proof/README.md), section "The common global family".
 [`certified_ceiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) is the second
 route. Write `U/V` for the product of the caps with their column counts.
 If `U·bot ≤ top·V` for natural numbers `bot` and `top`, then
 `|num Q|·bot ≤ top·den Q`. This is the comparison of `ceilingNorms` when
 `bot` and `top` are its `bottom` and `top` at the height, and it takes
-no logarithm of the caps. The two criteria that feed these theorems into
+no logarithm of the caps. For a metric given by its own table with a
+cellwise certificate, [`factored_under` and `factored_ceiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean)
+state the same two conclusions. The two criteria that feed these theorems into
 `gramNorms` and `ceilingNorms` are not written. No `L` has been
 produced for the metric of an actual family, and the column norms of an
 actual family are not bounded.

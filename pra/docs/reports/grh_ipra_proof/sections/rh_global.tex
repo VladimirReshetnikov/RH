@@ -1,0 +1,392 @@
+\section{Ordinary RH: the common global family}\label{sec:rh-global}\label{lm:sec:global}
+
+A proof of every formal power series identity above would still leave an independent global problem. The following gives an order of construction, two quantitative alternatives for the rank argument and a criterion to decide when precision is the real obstruction.
+
+The global side is one family of columns common to all primes. Section~\ref{fr:sec:global} constructs it, Section~\ref{fr:sec:rank} selects enough translates, Section~\ref{fr:sec:lower} treats the lower determinant and the supply of twists, Section~\ref{rh:acct:the-size-bound-from-column-norms-14-december} bounds the archimedean size of the determinant \(Q\), and Section~\ref{fr:sec:finish} compares that size with the exact price. Three groups of statements of this section are in the library. All three are general, and none concerns an actual family: Hadamard's bound for the rational Gram determinant with the two steps to the comparisons of the criteria (Section~\ref{rh:acct:the-global-side-the-size-bound-and-the-proposed}); the largest archimedean numerator that a proposed norm admits (Section~\ref{rh:global-maximum}); and the arithmetic of a greedy selection on a rank sequence (Section~\ref{rh:global-selection}), with determinant floors at one prime (Section~\ref{rh:global-floors}). Two theorems on the selection and one proposition on the metric are proved here on paper; the library does not state them. Everything else is open for the finite objects of this section: the construction of the family, the moment inequalities, the column caps, the lower determinant and the supply of twists. Neither ordinary query is discharged.
+
+\subsection{Constructing the common global family}\label{fr:sec:global}
+\subsubsection{Short columns first}
+Fix the paired source at the chosen query. In the classical proof, \id{scaled}\allowbreak{}\id{Inclusion}, \id{projected}\allowbreak{}\id{Poincare} and \id{integral}\allowbreak{}\id{Ramified} precede any choice of a small set of translates. Preserve this order. Write \(d_s\) for the dimension of the ramified source. Build a matrix \(C_s\) with \(d_s\) independent short columns, integral for every ramified constraint. If the natural construction produces a larger spanning list, take pivots from the original columns. Row reduction that replaces the columns by arbitrary rational combinations can destroy shortness. The same restriction applies in the target.
+
+Here is a finite specification of what is needed from a construction of the source.
+\begin{enumerate}
+\item Enumerate the finite modules, maps and relations that give the chosen spaces. For an orbit calculation, give explicit representatives and a reducing map, check that every object reduces and that the stabilizer action fixes the stored value, and include stabilizer factors in the measure. For an invariant space presented by relations use an echelon basis, keeping kernels and images as matrices. Verify projection identities by multiplying those matrices. If a quotient is defined initially by an infinite group, the finite reduction and the bound on representatives are the first arithmetic lemmas required.
+\item Build the common integral source by clearing the ramified conditions in one basis. Exhibit membership and the allowed colength using pivots. A bounded search for short vectors is justified once the metric has an inverse-norm bound. For instance, if \(G\) is positive definite on a rational lattice with basis matrix \(C\), a vector \(Cn\) of squared norm at most \(U\) has
+\[
+ n_i^2\le U\big((C^{\mathsf T}GC)^{-1}\big)_{ii}.
+\]
+This is Cauchy--Schwarz against the dual coordinate. After clearing fractions one can take \(1+\) the ceiling of the right side as a bound for \(|n_i|\). This gives a legitimate box. It supplies no spanning claim. A proof of enough independent vectors, via the short-form construction or an independent estimate for the last successive minimum, is essential.
+\item For the upper bound follow the actual two stages in \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean\#L156}{\id{exists_}\allowbreak{}\id{lower}\allowbreak{}\id{Chain_}\allowbreak{}\id{poincare_}\allowbreak{}\id{eq}} and \href{\github/blob/\PlanPinA/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean\#L183}{\id{span_}\allowbreak{}\id{short_}\allowbreak{}\id{integral}\allowbreak{}\id{Ramified_}\allowbreak{}\id{eq_}\allowbreak{}\id{top}}. First express the lower chain as a finite combination on the source and bound the Weyl norm of every component. Then apply the projection and translation bound. Store both numerators separately. In the reference proof the extra \(x^{99}\) and error units are absorbed before the final displayed bound. A finite replacement needs a proved absorption at the scheduled parameters. The height of unnormalized coordinates need not satisfy the same estimate.
+\item Apply the integral projected map \(P_g\) for each eligible translate \(g\) and put \(Y_g=P_g C_s\). Use the same \(P_g\) for the equality \eqref{lm:eq:replay}, including all normalization factors. Select translates and then pivot columns from their concatenation. Extend to a square basis with an independent auxiliary pool of known metric size and denominator bounds. A canonical complement chosen only by rank can be too expensive.
+\end{enumerate}
+
+\subsubsection{Port the consequences of the guide in three separate steps}
+In the guide, A supplies short inputs and an index uniform in twists, B supplies enough independent translates, and C supplies a lower determinant estimate. The iPRA endpoint uses different normalizations. Prove a conversion lemma for each input to the final inequality. Maintain a table of field degree, squared versus unsquared lengths, which group acts, logarithm denominator, number of lifts and precision at every crossing.
+
+\textbf{First construct the finite spaces.} Present the coefficient field by multiplication tables of a rational basis, a conjugation permutation or matrix, trace and integral lattices. For each level give representative lists, stabilizer orders, coordinates for vector-valued functions fixed by the stabilizers, and double-coset action tables. A list requires a covering proof. One strategy enumerates reduced integral lattices of fixed discriminant with an auxiliary marking for the level. Bound Gram entries using a reduction argument for positive forms, enumerate all matrices below that bound, test integrality, local type and marking, then quotient by a bounded change-of-basis test. For the last test a positive lower eigenvalue bound follows from determinant and trace. Missing bounds on representatives, genera or local equivalence are genuine existence obligations.
+
+\textbf{Then build the metric and good projector.} Verify group multiplication, inverses and transport of stabilizer equations. Construct the weighted direct-sum metric, including the reciprocals of stabilizer sizes. Check positive pivots and the matrix identities for the adjoint. For the good projector produce either character sums with their orthogonality proof or explicit matrices \(e^2=e=e^*\) commuting with the action and a certificate identifying their ranges. Produce the integral numerator \(|G|e\), its eigenconditions and bounds under every embedding.
+
+\textbf{Then identify the lifts.} Build coordinates on each space of the chain, including the auxiliary spaces used by the lower bound. Prove the finite kernel sum equals the intended operator on an integral basis. Require invariance under changes of representatives and the matched local data. Store the projection and restriction maps for each admissible twist. Prove the archimedean and local normalizations of a common algebraic map. Choosing independent models just because their dimensions agree leaves the determinant comparison unproved.
+
+\flag{Stop condition}{Until a single short column has both the required archimedean bound and a local restricted expansion for every relevant prime on the same algebraic basis, further work reducing the abstract RH endpoint has low priority.}
+
+\subsubsection{The short source and the index are different outputs}
+The \guide{jets-and-seesaw}{308}{two clauses of Theorem A} specify the quantifiers. In guide units put \(\mathcal E=fa(\log b)^3,\ E_0=\mathcal E\log b\). The following is a construction order.
+\begin{enumerate}
+\item Construct an integral spanning family of the ramified subspace. Realize the ramification constraints as kernels of finite maps on a lattice. Compute local lengths by diagonal reduction. Assemble a global sublattice by intersection, using CRT for coprime congruences. Verify membership, a rank minor and a bound for its relative index.
+\item Produce short vectors with simultaneous embedding bounds. If using a box argument, count points in a fundamental box modulo the constraint lattice, find two in one coset and take their difference. To obtain full rank, show at each stage that one collision leaves the current span, for example by bounding the number of points of every coset in a translate of that span. A bound for one shortest vector alone is insufficient. Use the source symmetry that moves a short vector through a spanning orbit where it is available. Verify the numerical size cap for the resulting basis.
+\item Apply translations and the cleared projector. In the reference normalization, transport each \(g\) separately along every lift. Certify the determinant-one condition on all later blocks and the trivial tame factors. The \guide{jets-and-seesaw}{595}{projector identity} becomes a finite sum over \(t\) of translated evaluations with integral coefficients. The squared group factor can be bounded by \(|G|^4\) before class count. Verify the specific allowance \(x^{99}\) on this scale.
+\item Bound the untwisted squared length of every surviving column under every embedding by a rational enclosure of
+\(\exp(H_{\rm main}-m\mathcal R_{\rm long}+E_0+2G_*)\).
+The guide absorbs the projection and gain slack using \(x^{99}+4\mathcal E+2b\le E_0\). Prove these inequalities after mapping the parameters. Include long completion columns separately in the rational Gram bound.
+\item For any selected set of translates \(J\), construct local clearing matrices with total logarithmic index at most \(|J|a_0\mathcal E\), where \(a_0\) is the ramified rank. Group columns by their source translate and bound the index of the induced lattice on any chosen subfamily by the parent quotient length. This last assertion follows from the injection of the restricted quotient into the full quotient. Each clearing must serve every admissible twist at once.
+\end{enumerate}
+The simultaneous archimedean statement concerns the untwisted lift. Finite integrality ranges over a whole twist family. Their shared input columns are what permit cancellation.
+
+\subsubsection{Rationalize a Hermitian calculation exactly}
+Let \(K/\Q\) be the coefficient field of degree \(h\), with basis \(e_i\) and conjugation \(*\). For a \(K\)-matrix \(B\) let \(\mathcal M(B)\) be its block regular representation. For a Hermitian metric \(G\) on \(K^v\) set
+\[
+ (H_0)_{(a,i),(b,j)}=\tr_{K/\Q}(e_i^*G_{ab}e_j),\qquad
+ Y=\mathcal M(B).
+\]
+Then \(Y^{\mathsf t}H_0Y\) is exactly the trace metric of \(B^*GB\). For \(\Delta=\det(\tr(e_i^*e_j))\) we have
+\[
+ \det H_0=\Delta^v N_{K/\Q}(\det G),\qquad
+ \det Y=N_{K/\Q}(\det B).
+\]
+These formulas follow by factoring the trace metric through the identity metric and by block elimination on \(B\). Verify the norm formula on swaps, diagonal scalings and row additions. Handle singular matrices by a kernel vector and nonzero ones by fraction-free elimination. The trace factor can be large. Carry it on both sides or explicitly divide it out and reprice the resulting \(Q\).
+
+\textbf{Archimedean consequence.} At each embedding bound the determinant by the product of diagonal squared norms, using positive Schur complements. For example after pivot \(a>0\), the remaining diagonal entries become \(b_{ii}-|b_{i1}|^2/a\le b_{ii}\). This proves Hadamard with elementary rational inequalities after encoding real algebraic signs. Combine conjugates, then insert \(|\Delta|^v\). Alternatively apply the same calculation directly to the rational Gram matrix. This can lose a basis-conditioning factor. Measure it before choosing the route. The library has the second alternative: Hadamard's bound for the rational Gram matrix \(Y^{\mathsf T}H_0Y\), in Section~\ref{rh:acct:the-global-side-the-size-bound-and-the-proposed}. A version at the embeddings of the coefficient field, with the combination of conjugates and the factor \(|\Delta|^v\), is not among the modules described there.
+
+\textbf{Local consequence.} Clear the index of the chosen order in the local maximal order or supply a change matrix and inverse. Where the basis is integral and split into valuation blocks, add residue-degree-weighted determinant valuations with consistent uniformizer units. For \(v_p(p)=1\), a block of ramification \(e_i\) and residue degree \(f_i\) carries weight \(e_if_i\). For integer uniformizer order the weight is \(f_i\). A field matrix over a completion is not itself an allowed rational matrix. Approximate it on the rational lattice to certified precision or use the rational filtration in Section~\ref{fr:sec:mix}. Prove nonvanishing and determinant valuation by precision strictly exceeding the relevant order.
+
+\subsection{Rank selection with rational inequalities}\label{fr:sec:rank}
+Two sufficient tests for enough translates follow. The first starts from the moment interface that the library has and adds a test from two scalar orbit estimates (Theorem~\ref{lm:th:rank}). The second uses the moment refinement of the guide and a greedy lemma without square roots (Theorem~\ref{fr:thm:greedy}). Both theorems are proved here on paper. Their inputs for the actual translates are open. Section~\ref{rh:global-selection} describes the part of the selection that is in the library.
+
+\subsubsection{What a finite proof of enough translates can check}
+The first choice is to instantiate \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadOriginalMoments.lean\#L31}{\id{Spread}\allowbreak{}\id{Induced}\allowbreak{}\id{Request.}\allowbreak{}\id{estimates}}. On the identity translate this requires the energy of its normalized Gram deviation to be strictly below \(d_s\), and the discarded energy to be strictly below \(d_s w\), together with the translated budget. Its \id{tests} additionally require \(h_{\rm test}\ge1\), coisometry, stability and an action. The theorem \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadOriginalMoments.lean\#L47}{\id{verify}} transfers these to retained moments in the specified layout. It does not prove the estimates for the actual translates.
+
+For this route, expand each energy as a double sum in a fixed basis. Replace the group indices by orbits of an ordered pair with their exact stabilizer counts. Prove the action law and the retained projection commutation first, so that the discarded norm can be evaluated at the identity. Separate diagonal from off-diagonal contributions before estimating the latter. In particular a crude bound on the entire pair sum prior to subtracting the identity term could be too large to prove strict positivity. The reference's \id{enough_forms} uses a loss of at most \((8b^2)^{-1}\) for restricting the domain and a comparison with \(1/(16(K+1))\). Those constants apply to that geometry. They cannot be assumed from the encoded target dimensions.
+
+Here is another sufficient test, with its own explicit constants. It can also be used to diagnose the difficult part of an attempted moment bound. Work in the \(v\)-dimensional target over a fixed embedding, with its positive metric. For a nonempty finite translate set \(\mathcal G\) choose Hermitian matrices \(B_g\) supported on \(\Img Y_g\) and satisfying \(B_g\preceq\Pi_g\), the orthogonal projector on that image. Put
+\[
+ \bar B=|\mathcal G|^{-1}\sum_g B_g,\quad
+ \rho=\tr(\bar B)/v,\quad
+ \Delta^2=|\mathcal G|^{-2}\sum_{g,h}\tr(B_g B_h)-v\rho^2.
+\]
+The last quantity is the squared Hilbert--Schmidt norm of \(\bar B-\rho I\). A rational choice \(0<\eta=a_1/b_1\le1\) must satisfy
+\begin{equation}\label{lm:eq:orbit}
+ \rho\ge\eta,\qquad (K+1)\Delta^2\le v(\rho-\eta)^2 .
+\end{equation}
+If the translates are conjugates under a finite unitary group, the double average is just the single average of \(\tr(B_1 B_g)\), by changing the second index to the relative group element. For a homogeneous space use the group average with its multiplicities.
+
+\begin{theorem}[Rank from two scalar orbit estimates]\label{lm:th:rank}
+Suppose \eqref{lm:eq:orbit} holds. For any integer \(j\ge0\) satisfying
+\begin{equation}\label{lm:eq:steps}
+ (K+1)(b_1-a_1)^j\le b_1^j,\qquad
+ j\,d_s Z_0\le3vL_0 ,
+\end{equation}
+one can select at most \(j\) translates with span dimension \(r\) satisfying \(\id{rankFraction}\). The selection can use exact ranks only.
+\end{theorem}
+\begin{proof}
+Let the current orthogonal complement have projector \(Q_0\) and dimension \(l>v/(K+1)\). The increase from \(g\) is \(\operatorname{rank}(Q_0Y_g)\). This is at least \(\tr(Q_0\Pi_g)\), since \(Q_0\Pi_g Q_0\) is a positive contraction of that rank. Hence the mean increase is at least
+\[
+ \tr(Q_0\bar B)\ \ge\ \rho l-\sqrt{l}\Delta\ \ge\ \eta l.
+\]
+For the last inequality square the nonnegative terms and use \eqref{lm:eq:orbit}. Some translate gives at least this increase. Choose the first with maximal rank gain. Stop as soon as \(l(K+1)\le v\). If the process has not stopped earlier, after \(j\) steps the remaining dimension satisfies \(b_1^j l\le(b_1-a_1)^jv\). Now \eqref{lm:eq:steps} implies the stop condition. The translate count is paid by the second inequality of \eqref{lm:eq:steps}.
+\end{proof}
+
+One can drop \eqref{lm:eq:orbit} if the lower bound \(\tr(Q_0\bar B)\ge\eta l\) is proved directly on the complements attained before stopping. A full spectral gap on the target would be stronger than needed. At an embedding of a number field, the rank of a matrix over that field is witnessed by a nonzero minor. The same minor stays nonzero at every embedding. This permits making the greedy selection once. In rational coordinates select whole field columns and then expand each column to \(h\) rational columns. Selecting unrelated pivots at different embeddings does not give a global family.
+
+\textbf{A test avoiding the inverse of a large Gram matrix.} Normalize the maps by one positive scale and set \(D_g=Y_gY_g^*/s\) for \(s>0\). Use
+\[
+ B_g=2D_g-D_g^2 .
+\]
+It vanishes on the complementary space and \(\Pi_g-B_g=(\Pi_g-D_g)^2\succeq0\). Negative eigenvalues are harmless for the lower test. Moreover
+\[
+ \tr B_g=d_s-\|Y_g^*Y_g/s-I_{d_s}\|_{\rm HS}^2 .
+\]
+This gives a concrete bridge from a small Gram energy to the mean. The second moment is a separate requirement and may be more expensive than the retained moment approach. For a first quantitative test with \(0<d_s\le v\), use \(\eta=2d_s/(5v)\). It suffices that the mean Gram error be at most \(d_s/5\) and \((K+1)\Delta^2\le4d_s^2/(25v)\). For intuition, \(j=\lceil(5v/(2d_s))\log(K+1)\rceil\) suffices for the first part of \eqref{lm:eq:steps} by \(1-x\le e^{-x}\). The second follows if \(1+\log(K+1)\le(6/5)L_0/Z_0\). For an arithmetic implementation find the least \(j\) passing the power test up to the exact second bound. Prove existence there with the scheduled log comparison. No computation of an exact real ceiling is necessary.
+
+\subsubsection{The precise moment inputs to prove}
+Use the \guide{rank}{757}{guide's moment refinement}. Write \(s\) for full source rank, \(a_0\) for ramified rank, \(v>0\) for good target rank, \(Q_0\) for the orthogonal ramified projector, \(\Pi\) for the good projector, and \(P_0\) for the scaled map. The finite group acts unitarily, commuting with \(\Pi\). The target inputs are
+\begin{align}
+ \|P_0^*P_0-I_s\|_{\HS}^2&\le b^{-12}s,\quad
+ \|\Pi P_0Q_0\|_{\HS}^2\ge a_0-5b^{-4}s,\label{fr:eq:mom1}\\
+ v\EE_g\|P_0^*gP_0\|_{\HS}^2&\le (1+9b^{-4})s^2,\quad
+ (1-b^{-8})s\le a_0\le s .\label{fr:eq:mom2}
+\end{align}
+Here \(K=2x_1^2b+1,\ b\ge1000,\ K\le b^2,\ 1+\log K\le(6/5)\log b\). Use the exact finite group size to clear averages. Record the invertible changes and nonzero scalar identifying the ranks of these projected maps with the actual selected images.
+
+\textbf{How to attack the moments.} Form an integer-indexed table for each pair of source frames occurring in the unfolded sum. Partition by orbit invariants and separate the diagonal. Show the diagonal contributes the normalized identity. Bound the tail by shells with stated cardinality and weight bounds, using a finite geometric majorant for the remainder. Prove the ramified energy loss by subtracting the trace of the discarded projector. For the second moment, group pairs by rational frame rank before summing local factors. Match each orbit stabilizer to the weight in the chosen metric. The ordinary sources are \bp{New/Spanning/Unfolding/Moments}{432}{Moments}, \bp{New/Spanning/SecondMoment/SpanningTheorem}{239}{SpanningTheorem} and \bp{New/UpperBound/Size/ShortColumns}{942}{ShortColumns}.
+
+For the hard analytic estimates use a rational interval summation theorem parameterized by finite cutoff, absolute majorant and tail modulus. If the diagonal is known only to error \(\epsilon\), debit it before using \eqref{fr:eq:mom1}--\eqref{fr:eq:mom2}. In particular, an approximation to a Poincaré map cannot by itself certify exact rank or exact compatibility with the arithmetic map. The moment inequalities are open inputs, even though the selection below is elementary.
+
+\subsubsection{A root-free greedy lemma}
+\begin{theorem}\label{fr:thm:greedy}
+Given the preceding inputs and \(s>0\), while the missing dimension is \(l>v/K\), one translate increases the span by at least
+\[
+ \frac{199}{200}\frac{l}{v}a_0 .
+\]
+Selecting by maximum exact rank reaches \((K-1)v\le Kr\), with \(r\) the final selected rank, at a cost \(|J|a_0\le (240/199)v\log b\).
+\end{theorem}
+\begin{proof}
+Write \(u=l/v\), \(A=\EE_g\Pi gP_0Q_0P_0^*g^*\Pi\) restricted to the good space and \(B=\EE_g gP_0P_0^*g^*\). Expansion of two group averages gives \(\tr B^2=\EE_g\|P_0^*gP_0\|_{\HS}^2\). Positive compression and \(0\le Q_0\le I\) give \(\tr A^2\le\tr B^2\). Indeed for \(0\le C\le D\) use \(\tr((D-C)(D+C))\ge0\) by sums of squares. Also \(\tr A=\|\Pi P_0 Q_0\|_{\HS}^2\). With \(Z=vA/s-I\) on the good space, expansion gives
+\[
+ \tr Z^2\le v(19b^{-4}+2b^{-8})\le21vb^{-4}.
+\]
+Let \(D_l\) project onto the missing subspace. Expand \(\tr(Z+D_l/200)^2\ge0\) to obtain
+\[
+ \tr(D_l Z)\ge-l/400-100\tr Z^2.
+\]
+Choose a translate with energy at least \(\tr(D_l A)\). If its rank gain is \(k\), project the source onto the orthogonal complement of the kernel within the ramified space, with projector \(C_k\). Contraction gives energy at most \(\tr(C_k P_0^*P_0)\). Expanding \(\tr(P_0^*P_0-I-b^{-6} C_k)^2\ge0\) bounds this by \(k+b^{-6}s\). Consequently
+\[
+ k\ge su(1-1/400-2100b^{-4}/u-b^{-6}/u)
+   \ge(199/200)su .
+\]
+Indeed \(u^{-1}<K\le b^2\) and \(1/400+2100/b^2+b^{-4}<1/200\). Put \(\lambda=199a_0/(200v)\). The first step gives \(\lambda\le1\). Residuals contract by \(1-\lambda\). At most \(\lceil\log K/\lambda\rceil\) steps suffice, giving the cost since \(1+\log K\le(6/5)\log b\). All selected translates before stopping have positive gain.
+\end{proof}
+This refines the guide's \(40/33\) at the same hypotheses. It uses no norm radicals. The upper energy estimate needs the kernel complement. Dropping it can invalidate the rank conclusion.
+
+\subsubsection{Replace the last logarithm argument by an integer test}
+Compute exact ranks by row reduction or maximal minors of the original algebraic matrices. At each iteration scan the entire finite group, compare ranks, and choose the first maximizer. Stop when \(Kl\le v\). Use \(v\) iterations with an inactive state after stopping. No real number or spectral maximizer enters this program.
+
+For a sharper verified cost, use \(A=200v,\ B=199a_0\) and the first \(j\) with
+\[
+ K(A-B)^j\le A^j .
+\]
+The rank recurrence is \(A l_{i+1}\le(A-B)l_i\) until stopping. For \(B=A\), one step suffices. For \(0<B<A\), \((A/(A-B))^j\ge1+jB/A\), so scanning through \(AK\) is a sufficient elementary bound. When \(j>0\), minimality yields
+\[
+ (j-1)B/A\le(j-1)\log(A/(A-B))<\log K .
+\]
+One can instead certify the exact integer inequality for a proposed cap and compare that cap with the actual payment, avoiding another analytic lemma. For a rational proof of the display, sum the elementary inequality \(\log x\ge1-1/x\) at the factors and use certified log intervals on the two endpoints. A strict integer separation gives an explicit precision target.
+
+\textbf{Projectors without orthonormalization.} Given a full column matrix \(C\) in metric \(G\), use \(C(C^*GC)^{-1}C^*G\). Record the determinant and adjugate of the restricted Gram matrix. Produce the missing projector by subtracting the selected projector from \(\Pi\), and the source kernel projector by solving the exact kernel equations. Positive trace squares follow from the metric adjoint by a positive diagonal decomposition. This removes the need to adjoin arbitrary square roots. The selection of the library uses cleared projectors of this kind in fixed coordinates (Section~\ref{rh:global-selection}).
+
+\textbf{Price in guide units.} With the same \(E_0,G_*\) as above, the guide's final inequality has the form
+\[
+ v(H_{\rm main}-3E_0)+2rG_*
+ \le r(H_{\rm main}-m\mathcal R_{\rm long}+E_0+2G_*)+2\delta .
+\]
+Insert \(\delta\le(240/199)vE_0\), cancel the signed term and use \(0<r\le v,\ H_{\rm main}\ge0\). Then
+\(rm\mathcal R_{\rm long}\le(1276/199)vE_0\).
+With \(K\ge2001\), the coefficient after division by \(r\) is still below \(13/2\). This is a conditional paper calculation. The \guide{rank}{813}{guide} distinguishes its refined estimate from the ordinary source coefficient 11. No savings in the iPRA net should be booked until the normalization to \eqref{fr:eq:joint} is proved.
+
+\subsubsection{The arithmetic of the selection in the library}\label{rh:global-selection}
+The decay argument that ends the proofs of Theorems~\ref{lm:th:rank} and~\ref{fr:thm:greedy} is in the library as arithmetic on a rank sequence. No linear algebra occurs in it. In \adecl{SpreadSelectionDecay}{rank_fraction_of_spread} the rank after \(k\) selected translates is the value \(\rho(k)\) of a program, the target dimension is a term \(d\), and \(a,b,c,E,E_1\) are arbitrary terms. The number of steps, the argument \code{K} of the Lean statement, is written \(j\) here, because \(K\) is the constant of the rank fraction in this section. The hypotheses are \(1\le b\), \(b\le c+a\) and \(E+1\le E_1\); the formula \code{rankSequence}, which says \(\rho(k)\le d\) for \(k\le j\) and \(\rho(k)\le\rho(k+1)\) for \(k<j\); the formula \code{spreadGain}, which says for every \(k<j\) that
+\[
+ E_1\,\rho(k)<E\,d\ \Longrightarrow\ b\,\rho(k)+c\,d\le b\,\rho(k+1)+c\,\rho(k),
+\]
+so that below the rank fraction the next translate adds at least the share \(c/b\) of the missing dimension \(d-\rho(k)\); and the power inequality \(E_1a^{j}\le b^{j}\). The conclusion is \(E\,d\le E_1\,\rho(j)\). The proof is a quantifier-free induction on the invariant ``the rank fraction is reached at \(\rho(k)\), or \(b^kd\le a^kd+b^k\rho(k)\)'', which states the geometric decay of the codimension without subtraction (\code{decay_step}, \code{geometric_decay}). The value \(\rho(0)\) is not constrained.
+
+Both theorems above are instances of these constants. For Theorem~\ref{lm:th:rank} take \(b=b_1\), \(c=a_1\), \(a=b_1-a_1\), \(E=K\) and \(E_1=K+1\). The power inequality is the first part of \eqref{lm:eq:steps}, and the conclusion \(Kv\le(K+1)r\) is the stop condition \(l(K+1)\le v\). For Theorem~\ref{fr:thm:greedy} and the integer test take \(b=A=200v\), \(c=B=199a_0\), \(a=A-B\), \(E=K-1\) and \(E_1=K\). The power inequality is \(K(A-B)^j\le A^j\), and the conclusion is \((K-1)v\le Kr\). In both cases the library theorem leaves three inputs: the rank sequence, the gain at every step below the rank fraction, and the power inequality at the number of steps. The gain is the content of the two theorems above and comes from the moment inequalities.
+
+The constants of the reference proof are fixed in \adecl{SpreadSelectionCount}{rank_fraction}: \(b=5d\) and \(c=2d_R\), where \(d\) is the target dimension (\code{dim}) and \(d_R\) the dimension of the ramified source (\code{dimR}). The share is \(2d_R/(5d)\), which is the value \(\eta=2d_s/(5v)\) of the first quantitative test above. The formula \code{spreadDecay} is \code{spreadGain} at these constants with \(E_1=E+1\), and \code{decayEnough E dim dimR j} is
+\[
+ (E+1)\,\bigl(5d\mathbin{\dot{-}}2d_R\bigr)^{j}\le(5d)^{j},
+\]
+the first part of \eqref{lm:eq:steps} at \(a_1/b_1=2d_R/(5d)\) with \(E\) in the place of \(K\). It passes from \(j\) to every larger number of steps (\code{decay_enough_mono}). The number of translates is \code{stepCount dim dimR logB logDen}, the quotient of \(3\,d\,\mathit{logB}\) by \(d_R\,\mathit{logDen}\). It is the largest \(t\) allowed by the count \(t\,d_R\,\mathit{logDen}\le3\,d\,\mathit{logB}\) (\code{step_count_le}, \code{le_step_count}), which is the second part of \eqref{lm:eq:steps} with \(\mathit{logB}/\mathit{logDen}\) for \(L_0/Z_0\). So the library takes the largest number of steps that the payment allows, in place of the least \(j\) that passes the power test.
+
+That this number of steps passes the power test is proved from one inequality between natural numbers. \adecl{SpreadDecayLogCount}{decay_enough_at_step_count} derives \code{decayEnough} at \code{stepCount} from \(1\le d\), \(1\le d_R\), \(1\le\mathit{logDen}\), the rate guard \(2d_R\le5d\) and the formula \code{logEnough E logB logDen},
+\[
+ \bigl(8(E+1)\bigr)^{5\,\mathit{logDen}}\,3^{6\,\mathit{logB}}\le 8^{6\,\mathit{logB}}\,3^{5\,\mathit{logDen}},
+\]
+that is \(\bigl((8/3)(E+1)\bigr)^5\le(8/3)^{6L}\) for \(L=\mathit{logB}/\mathit{logDen}\). This is the arithmetic form of the scheduled log comparison \(1+\log(K+1)\le(6/5)L_0/Z_0\). The decay is compared with the rational base \(8/3\) in place of \(e\), so the hypothesis reads \(\log(E+1)\le\log(8/3)\,((6/5)L-1)\) and is slightly stronger than the real one, and no real ceiling is computed. The rate guard cannot be dropped. It follows from \(d_R\le d\) (\code{rate_of_le}) or from the first greedy step (\adecl{SpreadWeightLogRate}{rate_of_first_step}). \adecl{SpreadWeightLogEnough}{log_enough_at_weight_base} proves \code{logEnough} at the terms of the terminal comparison: the weight base \(b=\code{weightBase q N}\), the numerator \(E=\code{rankFactor N b}=2N^2b\) of the rank fraction, and the harmonic logarithm of \(b\) at a mesh \(M\) with the factorial of the horizon as denominator, from \(1\le M\), \(1\le q\le N\) and \(2\le N\). \adecl{SpreadSelectionFamily}{selected_family_at_step_count} collects the outputs in the formula \code{selection N level dim dimR logB logDen r t}: the rank fraction \(2N^2\mathit{level}\cdot d\le(2N^2\mathit{level}+1)\,r\), the bounds \(1\le r\) and \(r\le d\), and the translate count. Its hypotheses are \code{rankSequence}, \code{spreadDecay} and \code{decayEnough} at the step count.
+
+The greedy tuple itself is a primitive recursive program. In \adecl{SpreadGreedySequence}{history} the score \(q(i,(c,y))\) is the dimension of the preimage, under translate \(i\), of the span coded by \(c\). Each step appends the least index that minimizes the score (\code{chosen}, an \code{argmin} over the indices up to the last translate index), and \code{ranks} reads the rank program on the resulting code. A minimal preimage is a maximal rank gain, so this is the scan of the integer test above: at each iteration all translates are compared and the first maximizer is chosen. The theorems \code{sequence} and \code{decay} derive \code{rankSequence} and \code{spreadDecay} for this literal sequence from two formulas. The formula \code{rows} imposes conditions on the initial segments of the sequence only: the rank bound, the rank identity \(R'+Q=r+s\) between the next rank \(R'\), the chosen score \(Q\le s\), the current rank \(r\) and the dimension \(s\) of the ramified source, and, below the rank fraction, the finite projection and near-isometry estimates. This is the variant in which the lower bound is proved directly on the complements attained before stopping. The formula \code{common} holds the common second moment and dimension bounds. The projectors are cleared by one scale \(D\ge1\), computed from the same stack as the pivot-rank score, with squared Frobenius size at most \(D^2r\) at rank \(r\) (\adecl{SpreadStackProjector}{paid}); \adecl{SpreadProjectorGram}{upper} pairs a cleared projector with the row Gram matrix of the translated columns and divides once after summing, which replaces a change to an adapted orthonormal basis. \adecl{SpreadGreedySelection}{select} concludes \code{selection} at the weight base for the computed tuple from one formula \code{conditions} and the guards \(1\le M\), \(1\le q\le N\) and \(2\le N\). The rate guard is obtained there from the first step, with no separate premise.
+
+None of these modules proves its conditions for actual translates. The formulas \code{rows} and \code{conditions}, and the estimates and tests of \code{SpreadInducedRequest} at the beginning of this section, are hypotheses, and no rank program of an actual family is constructed. Not in the library: the test \eqref{lm:eq:orbit} and Theorem~\ref{lm:th:rank} for a general \(\eta\); the inequalities \eqref{fr:eq:mom1}--\eqref{fr:eq:mom2} and the gain \(199/200\) of Theorem~\ref{fr:thm:greedy}; and a proof that some \(j\) passes \(K(A-B)^j\le A^j\) within the payment at the constants \(A=200v\), \(B=199a_0\).
+
+\subsection{The lower determinant and the arithmetic of twists}\label{fr:sec:lower}
+\subsubsection{A direct comparison first, an exchange proof if needed}
+For each required prime try to certify the filtered lattice bound using the whole menu. The fallback is to show the menu contains a family of sufficiently cheap regular twists and inherit the bound by monotonicity. The \guide{lower}{26}{guide's exchange calculation} explains why multiplying determinants of consecutive rectangular lifts is invalid.
+
+Let \(L\) be a first lift, \(R\) the remaining composite and \(G\) the terminal metric. The required Gram form is \(L^*R^*G R L\). If \(L=CB\) for a basis \(C\) of its image and a square \(B\), the determinant equals \(|\det B|^2\det(C^*R^*GRC)\). For example \(L=(1,0)^{\mathsf t}\), \(R=\diag(2,3)\), \(G=I\) gives 4, whereas the naive product is 36. A singular \(R\) can even be injective on the selected image.
+
+\textbf{Finite exchange program.}
+\begin{enumerate}
+\item Label each space by a consecutive interval of blocks. Supply forward, adjoint and descent matrices with their Gram data, dimension proofs and maps for twists \(\xi^j\). Clear denominators in the adjoint equation \(G_1L^\dagger=L^*G_2\).
+\item Verify every crossing square with the specified scalar. Match the two test functions modulo the full ideal including its exponents. Check split support is nonempty, has at most one member of each conjugate pair, and the first required powers remain ramified. Record quotient characters \(\xi^{j-i}\). Price the scalar and its inverse in the right direction.
+\item Prove the stem identity for each row of the triangle in the valid rank range. Prove positive definiteness or injectivity before cancelling any determinant. Supply the multiplicity comparison transporting the stem action between good spaces. The elementary rank inequality fails on later arrows of the unmodified chain.
+\item Induct on interval length. Move one descent across the subsequent lifts, record each scalar with the dimension of the restricted square block, then use the stem equality. For three blocks check the crossings \((1,2),(1,3),(2,3)\) explicitly. At the end reduce to the determinant of exactly the metric and rows of the upper construction.
+\end{enumerate}
+The finite matrix induction is downstream of the automorphic identities. The latter require a proof that the chosen arithmetic kernel satisfies each square, and a quantitative bound on the stem factors.
+
+\subsubsection{What a regular-twist construction has to supply}
+The \bp{New/Congruences/FitTwistsExist}{517}{ordinary regular family theorem} is a guide to quantifier order. For each required place collect the good eigensystems, all main and ramified critical pairs, both signs, and the rank-one auxiliary conditions in a single list. The chosen auxiliary norm must be prime to \(p\). Bound the inverse ratios at all requested powers by the allowed twist error, and the denominator exponents by the clearing bound plus the \(p\)-valuation of the order of the standard rank-one class set. Losing the second family can lose precisely this class-number term.
+
+\textbf{Separate the finite descent.} Following \guide{lower}{950}{the two-precision descent}, for each datum \(i\) build a finite module at precisions \(0,\ldots,e\), with nondecreasing length profile \(f_i\). Compute length by diagonalizing the finite presentation. Define
+\[
+ a(f)=\min\{t:f(t)=f(e)\},\qquad
+ P(f)=(e+1)f(e)+e-a(f).
+\]
+At an active datum choose \(k\ge a(f)\) with the strict drop \(g(k)<f(k)\) and \(g(e)\le f(e)\). A top drop wins by \(e+1\). With equal tops, \(a(g)>k\). Require passive data to have a top drop or weak decrease at all relevant points sufficient to prevent an earlier full precision. The total potential falls, so its initial value bounds the recursion. If at most \(2d_i\min(2,e)\) bad residues arise in the active step, exclude zero as well and prove the required residue field size. For a union across several data count the union, or use a theorem that already accounts for the whole list.
+
+\textbf{Specialization.} The \guide{lower}{375}{positive-radius condition} is indispensable. Store a rational \(r_0>0\), reference points with each coordinate of valuation at least \(r_0\), and finite upper bounds \(\beta_i\) on polynomial values in valuation units. The output is one tuple of roots with all \(1\le j\le m\) tests at \((\zeta_u^j-1)_u\). For the one-variable Newton bound replace harmonic divergence by dyadic blocks. Each full block from \(2^t\) through \(2^{t+1}-1\) contributes at least \(1/2\) to \(\sum(h+1)^{-1}\). Start beyond the first \(h\) with \(1/\varphi(p^h)\le r_0\) and take more than \(2B/\epsilon\) blocks for threshold \(B\). Feed the resulting positive lower radius into the next variable with a divided error budget.
+
+\subsubsection{Which existence claims remain beyond descent}
+The descent ranks and the dyadic bound make only part of the reference argument effective. A complete port must handle the following dependencies. They should be isolated as named propositions early, so that they can be bypassed if the row method succeeds.
+
+\begin{description}[style=nextline,leftmargin=0pt]
+\item[\id{Finite}\allowbreak{}\id{Representations} and \id{Local}\allowbreak{}\id{Conditions}]
+Present the finite coefficient quotients, the group action, the local conditions defining the modules, and exact kernels and cokernels used in each length calculation. Prove compatibility under reduction and transport of the chosen basis. Establish the arithmetic inputs for reciprocity or give another proof of the required length bounds.
+\item[\id{PrimeSupply}]
+Construct an auxiliary place or a finite character realizing the allowed residue conditions and Frobenius constraints, avoiding the previous support. If using a search, prove a primitive recursive upper bound from the current field, modulus and exclusions, valid in the generated-model proof. An ineffective existence or density statement over ordinary number fields is insufficient. Avoid calling an RH-dependent prime estimate on this route.
+\item[\id{Specialize}\allowbreak{}\id{Together}]
+Verify each reference value, the positive-radius hypothesis and a uniform bound on the loss at the permitted powers. For multivariable reduction preserve a coefficient witness for each remaining polynomial. Prove compatibility of the chosen roots with a common class character. The root-order bound alone does not create that character.
+\item[\id{Twist}\allowbreak{}\id{To}\allowbreak{}\id{Price}]
+Produce a testable matrix for each chosen lift and each rank-one scalar, and bound the actual cost of its inverse or denominator. Sum over dimensions and places before rounding. Match this calculation to \(e+t\) and \(g\) in \id{stackFee}, including the auxiliary restriction and any trace-basis index. Check all powers against the same clearing matrix.
+\end{description}
+
+\textbf{A useful alternative experiment.} At small level enumerate all certified admissible local characters, compute restricted matrices and compare the best single family with the values of \(\mu(J_k)-\mu(T)\) for the union. Check whether failure modes occur in complementary residue directions. If they do, try to prove a spanning lemma per residue layer by character orthogonality. If they align, the stack offers little, and the regular-twist lower estimate deserves priority.
+
+\flag{Scope of this alternative}{The stack method can bypass a twist-existence argument only if its own row supply and price theorem are proved independently. Monotonicity alone cannot replace the arithmetic of good lifts.}
+
+\subsubsection{Determinant floors in the library}\label{rh:global-floors}
+Three general modules bound the valuation of a Gram determinant from below at one prime. They are the local step of a direct comparison, and they assume the integral product that a menu of rows would have to supply. In \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeFloor}{RationalDeterminantPrimeFloor.two_sided_floor}, \(p\) is a prime and \(D,B,V\) are square rational matrices of size \(m\) with nonzero determinants such that the product \((DB)V\) is integral at \(p\) (\code{integralMatrix}). If \(\vord(\det D)\le t\) and \(\vord(\det V)\le e-\mathit{gain}\) for signed integers \(t,e,\mathit{gain}\), then
+\[
+ \mathit{gain}-e-t\le\vord(\det B).
+\]
+All three valuations are signed, so denominators on either side contribute, and integrality is required of the final matrix only (\code{two_sided_nonnegative}). \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramFloor}{RationalDeterminantGramFloor.gram_floor} adds a metric \(H\) with nonzero determinant and \(g\le\vord(\det H)\), and concludes \(g+2(\mathit{gain}-e-t)\le\vord\bigl(\det H\,(\det B)^2\bigr)\). \amod{Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix}{RationalDeterminantGramMatrix.gram_matrix_floor} states the same floor for \(\vord\bigl(\det(B^{\mathsf T}HB)\bigr)\), where \code{gramMatrix H B m} is the product \((B^{\mathsf T}H)B\). The identity \(\det(B^{\mathsf T}HB)=\det H\,(\det B)^2\) is proved there as an equality of rationals with no hypothesis (\code{determinant_gram}), and for nonsingular \(H\) and \(B\) the Gram determinant is nonzero with \(\vord\bigl(\det(B^{\mathsf T}HB)\bigr)=\vord(\det H)+2\,\vord(\det B)\) (\code{gram_matrix_value}). The last statement is the source of \(Q\ne0\) in the criterion \code{gramNorms} and in Section~\ref{rh:acct:the-global-side-the-size-bound-and-the-proposed}.
+
+These floors hold for one triple \(D,B,V\) at one prime, and they do not produce the matrices. The rest of Section~\ref{fr:sec:lower} is open: the exchange program, the family of regular twists, the two-precision descent, the specialization and the four named existence claims are not formalized. The pricing of local rows by stacks is the subject of Section~\ref{sec:rh-price}.
+
+\subsection{The archimedean size from column norms}\label{rh:acct:the-size-bound-from-column-norms-14-december}
+\subsubsection{The absolute value}
+A field-valued Gram matrix can be treated at each embedding, followed by a product over embeddings. Alternatively use the rational trace Gram in \eqref{lm:eq:q} and pay the trace constants. For positive definite \(G_0=B_0^{\mathsf T}H_0B_0\), exact fraction-free elimination gives
+\[
+ 0<\det G_0\le\prod_{i=1}^{hv}(G_0)_{ii}.
+\]
+Indeed each successive Schur complement is positive and its diagonal decreases. To formalize this, scale the Schur complement by the positive leading pivot before updating the remaining entries, prove the determinant scaling, and cancel positive factors at the end. Use the sharper embedding product if taking a trace before Hadamard consumes too much room.
+
+The library has this inequality for the rational Gram matrix, in a form with two caps that is described next. It proves \(0\le Q\) and the upper bound. The product of the individual diagonal entries is not stated there, and \(Q\ne0\) is obtained from the nonsingularity of the factors and not from positive definiteness. The bound at each embedding of a coefficient field is not among those modules.
+
+\subsubsection{Hadamard's bound for the rational Gram determinant in the library}\label{rh:acct:the-global-side-the-size-bound-and-the-proposed}
+The criterion \code{rh_of_gram_norms} asks, in each generated model, for the bound \code{under} on the logarithm of \(|Q|\), where \(Q\) is the determinant of \code{gramMatrix H Y m} (\adecl{OrdinaryQueryGramNorms}{gramNorms}). The outline of the final wrapper in Section~\ref{sec:rh-order} obtains the logarithmic size of \(Q\) in its step \code{under_of_columns}: Hadamard's inequality for \(Q=\det(Y^{\mathsf T}HY)\), caps for the columns, and the product rule for logarithms. Hadamard's inequality for weighted Gram tables of row tables is \amod{Analysis/LinearAlgebra/Gram/RowGramMixedHadamard}{mixed_weighted_gram_hadamard}. Eight modules connect it to the rational matrix \(Y^{\mathsf T}HY\) of the determinant route, which is the matrix of the criteria \code{rh_of_gram_norms} and \code{rh_of_reserved_ceilings}. They are general statements. None concerns an actual family.
+
+Throughout, \(w\) is a table of natural row weights. The weighted squared norm of column \(i\) of a table \(A\) with \(b\) rows is \(\sum_{k<b}w_k|A_{ki}|^2\), a nonnegative rational (\code{diagonalValue}). The formula \code{shortColumns w A b r x L} says that the columns \(i<r\) have weighted squared norm at most the rational \(L\), and \code{auxiliaryColumns w A b N r x M} says that the columns \(r\le i<N\) have it at most \(M\). In the items below \(D\) is the diagonal matrix of the weights and \(D_0\) is the scale of a logarithm.
+
+\begin{itemize}
+\item \amod{Analysis/LinearAlgebra/Gram/RationalGramFrame}{RationalGramFrame.framed_hadamard}. The metric \(H\) is presented by a frame: a table \(A\) of \(b\) rows with natural row weights \(w\) whose weighted Gram determinant is \(\det H\). The hypothesis equates the embedded \code{determinant H m} with \code{scalarDet (weightedGram w A b m x) m}. This is a presentation of the form as a weighted sum of squares of linear forms. Then \(\det(Y^{\mathsf T}HY)\) equals the weighted Gram determinant of the columns of \(Y\) read in the frame (\code{framed_determinant}); the table of these columns is \code{framed A Y b m}, the product of \(A\) with the embedded matrix \(Y\). For \(1\le b\), \(r\le m\) and nonnegative rational caps \(L\) and \(M\), the determinant is nonnegative, and it is at most \(L^{r}M^{m-r}\) when the weighted squared norms of the first \(r\) framed columns are at most \(L\) and those of the others at most \(M\). When \(H\) is the Gram matrix of the frame, these norms are the diagonal entries of \(Y^{\mathsf T}HY\); the hypothesis is on \(\det H\) only. The proof is the column change of a weighted Gram table, \amod{Analysis/LinearAlgebra/Gram/RowGramChange}{weighted_gram_change_determinant}, applied to the embedded matrix \(Y\), whose conjugate determinant is itself.
+\item \amod{Analysis/LinearAlgebra/Gram/RationalGramHadamard}{RationalGramHadamard.gram_hadamard}. The coordinate case, in which \(\det H\) is the product of the weights (\code{qprod (weight w) m x}) and the rows are the coordinates, so that the caps bound the weighted squared norms of the columns of \(Y\) itself; here \(1\le m\). The proof compares determinants and sums over no matrix cells: the weighted adjoint is the transpose with its columns scaled, so the product rule, the scaling rule and the transpose rule give \((\prod w)\det(Y)^2\) on both sides (\code{gram_determinant}).
+\item \amod{Analysis/LinearAlgebra/Gram/RationalGramBound}{RationalGramBound.fraction_bounded}. The term \code{ratio A B} is the rational \(A/B\). A nonnegative rational \(q\) with \(q\le(a/b)^r(c/e)^k\), for natural \(a,b,c,e\) with \(1\le b\) and \(1\le e\), satisfies \code{bounded (embed q) (a^r * c^k) (b^r * e^k)}, where the predicate \code{bounded z U V} of \code{GaussianRationalMetric} says \(|z|^2\le(U/V)^2\). For caps \(a/b\) and \(c/e\) with natural terms the determinant therefore satisfies \code{bounded (embed Q) (a^r * c^(m-r)) (b^r * e^(m-r))} in both cases (\code{gram_bounded}, \code{framed_bounded}).
+\item \amod{Analysis/LinearAlgebra/Gram/RationalGramDiagonal}{RationalGramDiagonal.certified_bounded}. Metrics to which the bounds apply. The diagonal matrix \(D\) of the weights (\code{metric w m x}) has their product as determinant (\code{metric_determinant}) and is nonsingular when the weights are positive (\code{positiveWeights}, \code{metric_nonzero}); \code{metric_hadamard} and \code{metric_bounded} are the bounds in this metric. For a square rational matrix \(L\) the metric \(L^{\mathsf T}DL\) is \code{certified w L m x}, defined as \code{gramMatrix (metric w m x) L m}. It has the embedded \(L\) as a frame (\code{certified_frame}), and it is nonsingular for positive weights and nonsingular \(L\) (\code{certified_nonzero}). So the bound for \(\det(Y^{\mathsf T}L^{\mathsf T}DLY)\) needs caps on the weighted squared norms of the columns of \(LY\) only (\code{certified_hadamard}, \code{certified_bounded}). Every positive definite rational form has this shape.
+\item \amod{Analysis/LinearAlgebra/Gram/RationalGramCertificate}{RationalGramCertificate.factored_bounded}. A metric given by a table of its own, for instance a trace form, has the same frame when each of its cells equals the corresponding cell of \(L^{\mathsf T}DL\). The certificate is the formula \code{sameCells H (certified w L m x) m}, a bounded comparison of rational cells (\code{factored_frame}); tables with equal rational cells have equal determinants (\code{determinant_congr}). With positive weights and nonsingular \(L\) the metric is nonsingular (\code{factored_nonzero}), and the two bounds hold for \(\det(Y^{\mathsf T}HY)\) with caps on the columns of \(LY\) (\code{factored_hadamard}, \code{factored_bounded}). The code of \(H\), the matrix \(Y\) and the witnesses stay as they are, so there is one fee. The alternative of Section~\ref{fr:sec:had} moves the factor into \(Y\) and into every local witness and has to check that the local fee is unchanged.
+\item \adecl{TerminalDeterminantGramCap}{certified_under}. The step to \code{under}. The formula \code{under A B D a} of \code{TerminalRateCeiling} is the named-real order \(D_0\log(A/B)\le a\) for natural \(A,B\ge1\), a natural scale \(D_0\) and a signed integer \(a\). The hypotheses are \(1\le m\), \(1\le D_0\), \(s\le m\), positive weights, nonsingular \(L\) and \(Y\), the two column conditions for the columns of \(LY\) with the caps \(a/b\) and \(c/e\), the two prices \(D_0\log(a/b)\le\alpha\) and \(D_0\log(c/e)\le\beta\) in the form \code{under}, and \(s\alpha+(m-s)\beta\le\gamma\). The conclusion, for the determinant \(Q\) of \(Y^{\mathsf T}L^{\mathsf T}DLY\), is \(Q\ne0\) and \(D_0\log|Q|\le\gamma\), that is \code{under} for \(|\mathrm{num}\,Q|\) and \(\mathrm{den}\,Q\). With \(m=hv\) and \(s=hr\) this is the first route of Section~\ref{rh:global-routes}. The sum is the product and power rule for \code{under} (\adecl{TerminalRateProduct}{product}, \code{power}); the passage to a larger exponent is \code{under_weaken}. The theorems \code{framed_under} and \code{gram_under} give the price \(r\alpha+(m-r)\beta\) for a metric with a frame and in the coordinate case; they take \(Q\ne0\) as a hypothesis. The module repeats the four-line argument of \adecl{TerminalDeterminantFactorsRational}{absolute_under} privately, so that it rests on \code{TerminalRateProduct} and not on the determinant-factor modules.
+\item \adecl{TerminalDeterminantGramCeiling}{certified_ceiling}. The step to the comparison of \code{ceilingNorms}, which is the second route of that section and takes no logarithm of the caps. Write \(U/V\) for the product of the caps with their column counts, \(U=a^{s}c^{m-s}\) and \(V=b^{s}e^{m-s}\), with \(1\le b\) and \(1\le e\). If \(U\cdot\mathit{bot}\le\mathit{top}\cdot V\) for natural terms \(\mathit{bot}\) and \(\mathit{top}\), then \(|\mathrm{num}\,Q|\cdot\mathit{bot}\le\mathit{top}\cdot\mathrm{den}\,Q\), and \(Q\ne0\) under the same conditions as before. The general step (\code{cross_ceiling}) clears the bound to \(V\,|\mathrm{num}\,Q|\le U\,\mathrm{den}\,Q\) by \adecl{DeterminantTenRootCap}{cleared_bound}, multiplies the two inequalities and cancels \(V\ge1\). With \code{bottom} and \code{top} of \code{TerminalRateCeiling} at the height in place of the two terms this is the last conjunct of \code{ceilingNorms}. The terms are arbitrary in the theorem, so the module does not import the module that computes them from the height, nor the determinant route.
+\item \adecl{TerminalDeterminantGramFactored}{factored_under} and \code{factored_ceiling}. The same two steps for a metric \(H\) given by a table of its own. The hypothesis is the certificate \code{sameCells H (certified w L m x) m}, with positive weights and nonsingular \(L\) and \(Y\) as before; the conclusions are those of \code{certified_under} and \code{certified_ceiling} for the determinant of \code{gramMatrix H Y m}. The code of \(H\) is not changed. The proofs compose \code{framed_under} and \code{cross_ceiling} with the three theorems of \code{RationalGramCertificate}.
+\end{itemize}
+
+The bound has two caps, one for the selected columns and one for the auxiliary columns, as the mixed bound has. The two caps match the split into selected and auxiliary columns of Section~\ref{fr:sec:global}. A cap for each column separately would need a version of the mixed bound with a list of caps.
+
+The following is not done for this step. The two criteria that feed \code{certified_under} into \code{gramNorms} and \code{certified_ceiling} into \code{ceilingNorms} are not written; they import the whole determinant route. The two theorems are stated for the metric \code{certified w L m x} itself. For a table \(H\) with a certificate, \adecl{TerminalDeterminantGramFactored}{factored_under} and \code{factored_ceiling} state the same two conclusions for the determinant of \(Y^{\mathsf T}HY\); they compose \code{framed_under} and \code{cross_ceiling} with \code{factored_frame}, \code{factored_nonzero} and \code{factored_bounded}. No matrix \(L\) has been produced for the metric of an actual family, and no procedure that computes \(L\) and the weights from a positive definite table is formalized: the factorization of Section~\ref{fr:sec:had} (first positive pivot, Schur complement) is not written, and the modules take \(L\) and the weights as given. A separate cap for each column is not written; the bound has two caps. Nothing bounds the column norms of an actual family. The caps themselves are the shortness estimate of item~5 of the plan in Section~\ref{lm:sec:plan}, and it is open.
+
+Of the first ten changes of Section~\ref{fr:sec:stages}, the third (\id{Rational}\allowbreak{}\id{Gram}\allowbreak{}\id{Weights}) is covered by these modules in the form that moves nothing. The first two are in the library as \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor} with \code{finite_product_floor}, and \adecl{TerminalDeterminantUnsplitNet}{original_net_mono} with \code{principal_net_of_unsplit}. These four theorems were first proposed as project code (Section~\ref{rh:checks-outlines}).
+
+\subsubsection{Use the Hadamard theorem at no local price penalty}
+\label{fr:sec:had}
+The coordinate case is given by \href{\github/blob/a7ebc22e5aca1f4a300c5716d524a5b4fbd216f0/pra/Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramHadamard.lean}{\id{gram_}\allowbreak{}\id{hadamard}} and \href{\github/blob/7eb0f4a7d7e80a00487980ea84838f04e5296eea/pra/Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBound.lean}{\id{gram_}\allowbreak{}\id{bounded}}. These two theorems expect natural weights \(w\), a proof that the embedded determinant of the metric equals their product, and upper bounds for the weighted squared lengths of the first block and the auxiliaries. Only the determinant of the metric occurs in the matching hypothesis. A rational trace metric may have a nonintegral determinant. There are two exact ways to solve the mismatch. Both start from a factorization
+\[
+ H_0=L\,\diag(a_i/b_i)\,L^{\mathsf t},\qquad L\ \text{unit lower triangular},\quad a_i,b_i>0\ \text{integers},
+\]
+and both use \(W=\diag(a_ib_i)\) and \(C=\diag(1/b_i)L^{\mathsf t}\), for which \(C^{\mathsf t}WC=H_0\).
+
+\textbf{The route of the library: a certificate.} The identity \(C^{\mathsf t}WC=H_0\) says that \(H_0\) is the Gram matrix of the frame \(C\) with the natural weights \(a_ib_i\). In the notation of Section~\ref{rh:acct:the-global-side-the-size-bound-and-the-proposed}, the frame \(L\) of the modules is this matrix \(C\), their diagonal matrix \(D\) is \(W\), and the certificate \code{sameCells H (certified w L m x) m} is the cell by cell check of \(H_0=C^{\mathsf t}WC\). Then \code{factored_hadamard} and \code{factored_bounded} bound \(\det(Y^{\mathsf t}H_0Y)\) from caps on the weighted squared norms of the columns of \(CY\). The table of \(H_0\) keeps its own code, and \(Y\) and every local witness are unchanged. There is one determinant \(Q\), one code and one fee, so no comparison of fees is needed. The frame need not be triangular: any square rational \(C\) and positive natural weights with \(C^{\mathsf t}WC=H_0\) cell by cell will do.
+
+\textbf{The alternative: transform the columns and the witnesses.} The following exact transformation moves the factor into the columns and into every local witness. The library does not use it. The statement is correct and is proved here on paper; it shows that the transformed data cost the same.
+
+\begin{proposition}
+Suppose \(H_0=L\diag(a_i/b_i)L^{\mathsf t}\) with \(L\) unit lower triangular and \(a_i,b_i>0\) integers. Set
+\[
+ W=\diag(a_i b_i),\qquad C=\diag(1/b_i)L^{\mathsf t},\qquad Y'=CY .
+\]
+Then \(Y'^{\mathsf t}WY'=Y^{\mathsf t}H_0Y\). For any \(D_p\) take \(D_p'=D_p C^{-1}\), and write \(j_p=\sum_i\vord b_i\). Replace \(t\) by \(t+j_p\) and \(g\) by \(g+2j_p\). All replayed entries and the numerical \id{stackFee} are unchanged.
+\end{proposition}
+\begin{proof}
+Multiplication gives \(C^{\mathsf t}WC=H_0\) and \(D_p'Y'V_p=D_pYV_p\). Since \(\vord\det C=-j_p\), the determinant shifts have the asserted signs, and \(2(e+t+j_p)-(g+2j_p)=2(e+t)-g\).
+\end{proof}
+The last identity of the proof is \code{fee_invariance} of the standalone file \id{lean/}\allowbreak{}\id{Euler.}\allowbreak{}\id{lean}, for elements of a commutative ring. On this route use \(W,Y'\) from the start when choosing the actual code for \(Q\). The identity is a rational equality, and the horizon uses the code's denominator. A program \id{tests/gram_transform.py}, which is not in the repository (Section~\ref{rh:checks-absent}), is reported to test the transform on 50 rational examples at five primes each.
+
+\textbf{The factorization.} Neither route has the factorization in the library: the modules take the frame and the weights as given. For the factorization choose the first positive pivot, replace the tail by the Schur complement and record all rational multipliers. Prove positivity of the remainder by evaluating the original form on vectors whose first coordinate minimizes the first square. If the metric is semidefinite, first pass to the full-rank subspace with a proved nonsingular Gram restriction.
+
+\textbf{The instance.} In \code{factored_bounded}, or in \id{gram_}\allowbreak{}\id{bounded} on the alternative route, take \(m=hv\), the prefix length \(hr\), and caps \(a/b,c/e\) with positive denominators. The result is a single fraction
+\[
+ U_c/V_c=a^{hr}c^{h(v-r)}\big/\bigl(b^{hr}e^{h(v-r)}\bigr).
+\]
+Instantiate the weight term by the diagonal of \(W\), prove \id{short}\allowbreak{}\id{Columns} and \id{auxiliary}\allowbreak{}\id{Columns}, then use the nonnegative rational representation to read the bound on \(|Q|\): \adecl{DeterminantTenRootCap}{cleared_bound} turns \code{bounded (embed Q) U V} with \(1\le V\) into \(V\,|\mathrm{num}\,Q|\le U\,\mathrm{den}\,Q\). The matrix \(C\), the columns \(Y\) and the caps of an actual family are open inputs.
+
+\subsection{Paying the exact price and finishing the queries}\label{fr:sec:finish}
+\subsubsection{Convert length bounds to the comparison actually used}\label{rh:global-routes}
+Use the shorter of these two routes on the constructed family. The first can use a height weaker than the computed maximum. The second verifies only the maximum. The library has each route as a general theorem, described in Section~\ref{rh:acct:the-global-side-the-size-bound-and-the-proposed}.
+\begin{enumerate}
+\item \textbf{Via a signed height.} Obtain \(0<|Q|\le U_c/V_c\) from Section~\ref{fr:sec:had}, with nonzero \(Q\) proved separately. Bound \(D_0\log(U_c/V_c)\) above by \(h a_{\rm ht}\). Transfer the inequality using monotonicity and \id{under} in the repository's rational-log representation. In the library this route is \adecl{TerminalDeterminantGramCap}{certified_under} with \(m=hv\), \(s=hr\) and \(\gamma=h a_{\rm ht}\): from \(D_0\log(a/b)\le\alpha\), \(D_0\log(c/e)\le\beta\) and \(hr\,\alpha+h(v-r)\,\beta\le h a_{\rm ht}\) it concludes \(Q\ne0\) and \(D_0\log|Q|\le h a_{\rm ht}\). The theorem prices the two caps separately and adds the prices with the column counts, and it proves \(Q\ne0\) from positive weights and nonsingular \(L\) and \(Y\), so on this route nonvanishing needs no separate proof. A single common cap for a highly nonuniform block may be costly. If necessary, retain the product of individual caps by iterating the weighted Gram inequality before replacing each diagonal by a maximum. That version, with a cap for each column, is not in the library.
+\item \textbf{Via a natural cross product.} Let \(M_*=\id{maximum}\allowbreak{}\id{Height}(a,t,B,Q,h,r,v)\) and \(z_*=hM_*-1\). Prove
+\[
+ U_c\,\id{bottom}(D_0,z_*)\le \id{top}(D_0,z_*)\,V_c.
+\]
+Combine with \(|\mathrm{num}(Q)|V_c\le U_c\mathrm{den}(Q)\) and cancel positive \(V_c\). This gives exactly the reserved \id{ceiling}\allowbreak{}\id{Norms} comparison. In the library the combination is \adecl{TerminalDeterminantGramCeiling}{certified_ceiling} with \(\mathit{bot}=\id{bottom}(D_0,z_*)\) and \(\mathit{top}=\id{top}(D_0,z_*)\). The theorem is stated for arbitrary natural terms in their place, and it also gives \(Q\ne0\). Use \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean\#L70}{\id{maximum_}\allowbreak{}\id{of_}\allowbreak{}\id{reserved_}\allowbreak{}\id{ceiling}}, which derives \code{maximumNorms} from \code{ceilingNorms} with the reserve. If the reserve fails, recompute at \(hM_*\) for the necessary test. Passing only the latter calls for a direct height proof.
+\end{enumerate}
+Both theorems are general statements about a metric \(L^{\mathsf T}DL\) and two column caps. Not in the library: the two criteria that feed them into \code{gramNorms} and \code{ceilingNorms}; a separate cap for each column; the approximation rule for logarithms below; a matrix \(L\) for an actual metric; and the caps themselves.
+
+\subsubsection{Caps, logarithms and the signed sum}
+Let \(c_i\) be strictly positive rational caps for the diagonal terms, including the auxiliary columns, and \(a_i\) signed bounds with \(D_0\log c_i\le a_i\). If \(\sum a_i\le h\alpha\), monotonicity and the finite logarithm product identity yield \id{under}. If normalizing \(Q\) by a positive factor, include a lower bound for the logarithm of that factor. The proof inside iPRA must establish the corresponding named-real order. In the library that order is the formula \code{under} (\adecl{TerminalRateCeiling}{under}), the product identity is \adecl{TerminalRateProduct}{product} with \code{power}, and the statement with two caps is \code{certified_under}. The sum over individual columns is not in the library.
+
+\textbf{Approximation rule.} An explicit upper approximation for a rational \(c>0\) is obtained by extracting \(2^j\), for a signed integer \(j\), with \(1\le 2^{-j}c<2\), then setting \(z=(2^{-j}c-1)/(2^{-j}c+1)\). For \(0\le z\le1/3\),
+\[
+ 0\le\log\frac{1+z}{1-z}-2\sum_{i=0}^{t-1}\frac{z^{2i+1}}{2i+1}
+ \le \frac{2z^{2t+1}}{(2t+1)(1-z^2)} .
+\]
+Thus the truncation error of \(2\sum_{i<t}z^{2i+1}/(2i+1)\) lies between \(0\) and the right side. Use the same endpoints for \(\log2\), computed by the same formula at \(z=1/3\), and reverse bounds, that is the opposite endpoint, for negative \(j\). The finite geometric remainder proves the estimate by summing the positive tail. Connect these bounds to the repository's log name before using them: prove agreement with the project's log bounds by common refinements. Alternatively use its existing log bounds, its own verified enclosures, throughout. Add rational intervals first and round their sum once. This avoids an unnecessary unit per column. When the slack is known, give the truncation count as a term. If the slack can vanish, supply an exact equality proof or an independent separating bound. A loop until the intervals separate is insufficient. The approximation rule is not in the library. The second route above needs no logarithm of a cap: \code{top D z} and \code{bottom D z} of \code{TerminalRateCeiling} are natural numbers with \(\exp(z/D_0)\le\mathit{top}/\mathit{bottom}\) and \(D_0\log(\mathit{top}/\mathit{bottom})\le z+1\) (\code{ceiling}, \code{paid}); \code{fits} derives the cross product at \(z\) from \code{under} at \(z\), and \adecl{TerminalRateCeilingTest}{under_of_ceiling} derives \code{under} at \(z\) from the cross product at \(z-1\).
+
+For the finite sum \eqref{lm:eq:three} the coefficient of the log can have either sign. If intervals for the exact scheduled weights are \([l_p,u_p]\) and \(R_p=R_p^+-R_p^-\), sum \(R_p^+u_p-R_p^-l_p\). The overestimate is at most \(\sum(R_p^++R_p^-)(u_p-l_p)\). Normalize signed pairs before bounding this quantity if their representation has artificial common parts. If approximation is necessary for the period term on the right of \eqref{lm:eq:net}, use a lower enclosure for the jet and an upper enclosure for the level logarithm.
+
+\subsubsection{An exact slack test}\label{rh:global-maximum}
+Given an upper \(\widehat W\) for \(W_R\) and a lower \(\widehat T\) for \(mc_0J_*-Ea_0c_0l_*\), the maximum integer archimedean numerator allowed by these enclosures is
+\begin{equation}\label{lm:eq:maximum}
+ \alpha_{\max}=L_{\rm room}+
+ \left\lfloor\frac{D_0Pr\widehat T-ED_0\widehat W}{EPF}\right\rfloor .
+\end{equation}
+Here \(E,P,F>0\). Multiply out to recover \eqref{lm:eq:net}. Compare a proved upper bound for \(\lceil D_0\log|Q|/h\rceil\) against \(\alpha_{\max}\). A positive gap pays for outward rounding and interval errors. If the gap is negative even with exact quantities for a proposed family and row, increasing precision cannot rescue those witnesses. If the gap straddles zero, refine only the pieces contributing the largest weighted uncertainty. A termination proof needs either a proved positive separation with a primitive recursive modulus or an exact equality argument. An unbounded loop waiting for a strict comparison would reintroduce the problem.
+
+In the library the maximum is computed from the quantities of \eqref{lm:eq:net} themselves, sampled on the mesh of the row, and no enclosure enters. The term \code{archMaximum} of \adecl{TerminalDeterminantMaximum}{original_net_iff_maximum} is the right side of \eqref{lm:eq:maximum}:
+\[
+ \code{archMaximum}=\code{perCopy}(r,v,\ell,U)+\left\lfloor\frac{D\,P\,r\,T-E\,D\,W}{E\,P\,F}\right\rfloor,\qquad T=m\,c\,H-E\,a\,c\,p,
+\]
+where \code{perCopy} has the value \(2r\ell+v(2\ell+7U)\), the room \(L_{\rm room}\), \(W\) is the signed residual, the letters \(D,c,H,a,p\) of the Lean statement stand for \(D_0,c_0,J_*,a_0,l_*\), and the division is one signed floor, also when the residual exceeds the period credit. The theorem states, for \(1\le E\), \(1\le P\) and \(1\le F\), that the formula \code{originalNet} (\adecl{TerminalDeterminantRoomPower}{originalNet}), which is \eqref{lm:eq:net} in the form \(E\,(PF(\mathit{arch}-\code{perCopy})+D\,W)\le D\,P\,r\,T\), is equivalent to \(\mathit{arch}\le\code{archMaximum}\). \adecl{TerminalDeterminantPrincipalMaximum}{principalMaximum} evaluates the maximum on the row's own mesh and horizon, those of \code{principalPrice}: the jet and the level logarithm are sampled there, and \(W\) is \code{principalResidual}. Its theorem \code{principal_net_iff_maximum} is the same equivalence for \code{principalNet}, from the two source guards, the cutoff guard and \(1\le\code{clearing}\cdot h\cdot r\). The theorem \code{net_at_maximum} is the net inequality at the maximum, and \code{height_at_maximum} transports a bound \code{under} at the exponent \(h\cdot\mathit{arch}\), for any \(\mathit{arch}\) that satisfies \code{principalNet}, to the exponent \(h\cdot\code{principalMaximum}\), given \(1\le B\) and the same guards.
+
+At the two queries the free archimedean numerator is eliminated. \adecl{OrdinaryQueryMaximum}{maximum_iff_valuation} states \code{maximumNorms y} \(\Leftrightarrow\) \code{valuationNorms y}. The criterion \code{maximumNorms} asks, in each generated dominating model with the cofinal guard, for \(B,Q,h,r,v\) with \(1\le B\), \(1\le\code{clearing}\cdot h\cdot r\), \(Q\ne0\), the rank fraction, and \code{under} for \(|\mathrm{num}\,Q|\) and \(\mathrm{den}\,Q\) at the exponent \(h\cdot\code{maximumHeight}\). Here \code{maximumHeight a t B Q h r v} is \code{principalMaximum} at the clearing and the signed row computed from \(Q\) (\code{valuationClearing}, \code{valuationRow}) and at the denominator extension \code{succ (denominatorOf Q)}. The comparison of a proved upper bound for \(\lceil D_0\log|Q|/h\rceil\) with \(\alpha_{\max}\) is thus the one remaining size condition of \code{maximumNorms}. \adecl{OrdinaryQueryCeilings}{ceilingNorms} replaces it by a comparison of natural numbers, \(|\mathrm{num}\,Q|\cdot\code{bottom}(D_0,z)\le\code{top}(D_0,z)\cdot\mathrm{den}\,Q\), at \(z=h\cdot\code{maximumHeight}\) or, with the reserve, one unit below. The relaxed test at the maximum is necessary for the same witnesses (\code{ceiling_of_maximum}), and the reserved test is sufficient (\code{maximum_of_reserved_ceiling}); \code{rh_of_reserved_ceilings} is the resulting criterion at the two queries. These are equivalences and implications between criteria. They produce no witness \(Q\), and both queries remain open. The refinement of enclosures and the termination argument of the preceding paragraph are not in the library, because its maximum has no enclosure.
+
+The existing \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalLongFormBudget.lean\#L52}{\id{lower_}\allowbreak{}\id{volume_}\allowbreak{}\id{of_}\allowbreak{}\id{height_}\allowbreak{}\id{and_}\allowbreak{}\id{index}} is a useful cross-check. Its hypotheses include \(r\le v\), the rank test, level bounded by loss, index at most \(3v\) times loss and the underlying \id{heightBudget}. In its normalization the doubled index uses six units and the level and completion costs use two. In \eqref{lm:eq:net} the room is already fixed. Derive the conversion of units explicitly and never add a second copy of that room.
+
+\subsubsection{How far can the local method possibly go?}\label{lm:sec:slack}
+An exact feasibility test is available for a fixed menu. Keep every global choice fixed and use the optimal filtered carry of Section~\ref{lm:sec:optimal}. For each prime put
+\[
+ b_p=\mi(J_p)-\mi(T_p),\qquad
+ \delta_p=\vord(\det B_0)-b_p\ge0 .
+\]
+Here \(J_p\) is the block matrix of \eqref{lm:eq:quotient}. These quantities are independent of the precision of a logarithm. By \eqref{lm:eq:R}, the smallest row in this calculation has the two equivalent readings
+\begin{align}
+ R_p^*&=hr\lambda_p-HS(g_p+2b_p),\nonumber\\
+ \frac{R_p^*}{P}
+ &=r\,\frac{\lambda_p}{SH}-\frac{\vord(Q)}{h}+\frac{2\delta_p}{h} .\label{lm:eq:best}
+\end{align}
+Indeed the previous formula depends on the carry only through \(hrk_p-e_p-t_p\), whose filtered optimum is \(b_p\). The second line follows from \(\vord(Q)=g_p+2\vord(\det B_0)\). In this comparison the normalization of \(Q\) is \eqref{lm:eq:q}. With a certified lower bound \(b'_p\le b_p\), add \(b_p-b'_p\) to the defect. The diagnostic value of \eqref{lm:eq:best} is that a local algebra problem has become the length of a quotient with just \(c=h(v-r)\) ambient directions.
+
+Compute the mesh for this very row. Write \(T_*=mc_0J_*-Ea_0c_0l_*\), and \(w_p\) for the exact nonnegative prime-masked \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainWeight.lean}{logarithm column}. All sums below use \(p<n_*\). Expanding \eqref{lm:eq:net} shows that the exact allowance for the defects is
+\begin{align}
+ \frac{2D_0}{hF}\sum_p w_p\delta_p
+ &\le L_{\rm room}+\frac{D_0rT_*}{EF}
+ -\frac{D_0r}{F}\sum_p w_p\frac{\lambda_p}{SH}\nonumber\\
+ &\quad-\left(\alpha-\frac{D_0}{hF}\sum_p w_p\vord(Q)\right).\label{lm:eq:defectbudget}
+\end{align}
+This is just substitution with positive denominators. It is useful even on instances too large for full search. First estimate the right side with the actual schedule. If it cannot pay a known lower bound for the defects, that combination of menu, row and schedule fails. An improved row can change the schedule, so a failed test is local to those choices. The parenthesized term is sensitive to the exact mesh, archimedean rounding, and any numerator primes outside the test. Replacing the finite sum there by \(\log|Q|\) without a one-sided tail argument is unjustified.
+
+\textbf{A more focused lifting lemma.} To certify \(\delta_p\le a_p\), it is sufficient to exhibit \(c\) rows \(W_p\) in the integral span of the stack with
+\[
+ W_pY=0,\qquad W_pZ\in M_c(\Oh),\qquad
+ \det(W_pZ)\ne0,\qquad \vord(\det(W_pZ))\le a_p .
+\]
+The rows of \(W_pZ\) span a sublattice of \(\mathcal N\cap\Oh^c\). The quotient length formula for the filtered bound proves the claim. One explicit synthesis is to row-reduce \(T_pY\) by unimodular \(p\)-integral operations, retaining the change matrix. The last rows with zero selected block generate the integral relations. Apply them to \(T_pZ\) and diagonalize again. Sum the positive exponents after intersecting with \(\Oh^c\). Thus one can try to prove an estimate on the auxiliary directions using relations between twists. In the full-rank case \(c=0\) the defect is zero automatically, yet the right side of \eqref{lm:eq:defectbudget} still has to be nonnegative. The defect test is a way to rule out inefficient constructions and locate losses. It cannot independently prove the height estimate on its right.
+
+In the library the row of a proposed norm is \code{valuationRow}. At a prime it is \code{valuationFee} (\adecl{TerminalDeterminantPrincipalStack}{valuationFee}) evaluated at \(\vord(Q)\) itself, \(hr\lambda_p-HS\,\vord(Q)\), which is \(R_p^*-2HS\delta_p\): the row of \eqref{lm:eq:best} with the defect removed. It is at most \code{stackFee} at every \(k,e,t,g\) with \(g+2(hrk-e-t)\le\vord(Q)\) (\adecl{TerminalDeterminantValuationRow}{valuation_row_le_stack}), so no certified stack gives a smaller row than this one. The criterion \code{maximumNorms} of Section~\ref{rh:global-maximum} is the test with this row, and in the terms of \eqref{lm:eq:defectbudget} it asks that the right side be nonnegative with no defect on the left. The bookkeeping of the defects \(\delta_p\) for a given menu, the test \eqref{lm:eq:defectbudget} on an actual schedule and the lifting lemma are not in the library.

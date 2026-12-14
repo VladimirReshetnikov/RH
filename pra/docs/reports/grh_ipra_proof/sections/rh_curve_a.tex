@@ -1,0 +1,671 @@
+\section{Ordinary RH: the curve calculation in the library, I}\label{sec:rh-curve-a}
+
+Sections~\ref{sec:rh-curve-a}, \ref{sec:rh-curve-b} and~\ref{sec:rh-curve-c} describe what the library proves about the local input at one prime. This input is the theta realization, item~6 of the plan (Section~\ref{lm:sec:plan}; the state of the nine items is in Section~\ref{sec:rh-endpoint}). Section~\ref{sec:rh-theta} is the plan for it: the target \adecl{TerminalNullCouplingThetaComparison}{comparison}, the finite identity \eqref{lm:eq:theta}, the one-curve congruence, the passage from the curve to the network, the clearing by homogeneous degree (Lemma~\ref{lm:lem:clear}), the CM map certificates and the three local tests. The three sections here give, step by step, the modules and declarations that exist for that plan, with their hypotheses and conclusions.
+
+Every theorem cited in the three sections is an implication. Most are derivations in \(\ip\) from the listed hypotheses, in an arbitrary context. The criteria named \code{comparison_of_..._jet}, and the reductions between their data, are statements about the theory \id{theory M x} of a generated model (hypothesis \id{Generated M x}). The conclusion of each criterion is the local comparison \code{comparison} for one network, one prime and one degree \(d\). Each step replaces the input of the preceding criterion by inputs that are smaller, or computed by a fixed program. No step constructs the CM curve, its integral factors, or the identification of the source coefficients with the vacuum. These inputs are open in all three sections. The common determinant, its estimates and the two norm witnesses of Section~\ref{sec:rh-endpoint} are open as well, and nothing in these sections discharges either ordinary query.
+
+The present section goes from the two reduced equations of one curve to a test of one integral prefactor at each form: the one-curve expansion (Section~\ref{rh:acct:one-curve}), the quotient by the parameter and the routed sum of the network (Section~\ref{rh:acct:the-parameter-quotient-and-the-routed-sum}), the resolution of the linear forms and its construction from a root of unity (Sections~\ref{rh:acct:from-the-linear-forms-to-the-network}, \ref{rh:acct:the-fourier-frame} and~\ref{rh:acct:computed-roots-and-cyclotomic-sites}), the passage from the two curve equations at each form to the network (Section~\ref{rh:acct:from-the-two-curve-equations-to-the-network}), the clearing by homogeneous degree with its products and normalization (Sections~\ref{rh:acct:homogeneous-clearing} and~\ref{rh:acct:weighted-products-and-scalar-normalization}), and the cleared curve recurrence with a divisibility test at each form (Section~\ref{rh:acct:from-the-curve-recurrence-to-a-prefactor-test}). Section~\ref{sec:rh-curve-b} replaces that divisibility test and the supplied correction by identities on the curve: cyclic twists, Euler tests, a derivative check on one list of coefficients, two functional equations and the recovery of the parameter from an endomorphism identity. Section~\ref{sec:rh-curve-c} computes the data of those identities from the cleared curve table: the parameter, the changes of coordinate, Euler addition, the integer and inert actions, theta addition, the integral twist and the inert logarithmic rows.
+
+\subsection{One curve}\label{rh:acct:one-curve}
+
+\textbf{The last coefficient calculation in item 6 has a finite proof.}
+Start in a monic residue algebra of characteristic \texttt{p}. Let \texttt{Y} be
+the given rescaled parameter of order at least one, \texttt{E} the given
+projected exponent, \texttt{z} the indeterminate, and \texttt{L} a coefficient.
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOneCurve.lean}{one-curve theorems}
+(\code{inert_one_curve} and \code{ramified_one_curve})
+take separate input tables for \texttt{Y} and \texttt{E}. They eliminate \texttt{Y} from
+the answer through degree \texttt{d}. Each is a derivation in \(\ip\) for a prime \texttt{p},
+a coefficient width \(F\ge1\) and a relation code \(R<p^F\). The residue equations in the
+second column of the table are hypotheses on the two tables. They are not derived from a curve.
+
+{\def\LTcaptype{none}\small
+\begin{longtable}[]{@{}P{0.30\textwidth}P{0.30\textwidth}P{0.30\textwidth}@{}}
+\toprule\noalign{}
+Case & Input residue equations & Output coefficients \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Inert & \texttt{Y\ =\ z\ +\ Y\^{}(p²)}, \texttt{E\ =\ L\ Y\^{}(p+1)} & Weight \texttt{L} at each degree \texttt{(p\^{}e+1)p\^{}j} with odd positive \texttt{e} \\
+Ramified, odd prime & \texttt{Y\ =\ z\ +\ Y\^{}p}, \texttt{E\ =\ L\ Y²} away from degree two, \texttt{2E₂\ =\ L\ {[}z²{]}Y²} & Weight \texttt{L/2} at degree two, \texttt{L} at \texttt{2p\^{}j} for positive \texttt{j}, and \texttt{2L} at \texttt{(p\^{}e+1)p\^{}j} for positive \texttt{e} \\
+\end{longtable}
+}
+
+Here \texttt{j} starts at zero unless indicated. Each output is a bounded
+sum of powers. The ramified theorem requires the code of \texttt{E} to be
+reduced, that is, adding the zero table to \texttt{E} returns \texttt{E}. The correction subtracts half the initial square, leaving
+a \textbf{positive} half at degree two. The ramified congruence is modulo
+the parameter \texttt{π} with \texttt{π²\ =\ −p}. Passing to characteristic \texttt{p} does
+not identify this ideal with \texttt{(p)}.
+
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusSolution.lean}{additive equation}
+has a unique solution at the specified order. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusUnique.lean}{Telescoping}
+proves that any supplied solution equals the finite sum, including at
+truncations where the first omitted term lands exactly at the cutoff.
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusProjection.lean}{projected square}
+uses the agreement of the two squares in low degrees and the vanishing
+of the initial square in high degrees. The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/one_curve.py}{\code{tests/one_curve.py}}
+is a scalar check by direct convolution.
+
+In detail, let \(A\) have order at least \(a\) (its entries below index \(a\) vanish), let \(k\ge1\), and let the table length \(N\) satisfy \(N\le a\,p^T\). Then \code{frobenius_solution} proves that the finite sum \(Y=\sum_{i<T}A^{p^{ki}}\) (\amod{Algebra/FiniteSeries/Lacunary}{Lacunary.lacunary}) has order at least \(a\) and satisfies \(Y=A+Y^{p^k}\), and \code{frobenius_stable} proves that the sum is the same for every such \(T\). Conversely \code{frobenius_unique} proves that every \(Y\) of order at least \(a\) with \(Y=A+Y^{p^k}\) is this sum. It needs no order bound on \(A\). In \code{frobenius_projection} the hypotheses are that \(A\) and \(Y\) have order at least \(a\), that \(A^2\) vanishes from index \(3a\) on, that \(Y=A+Y^p\), that \(E\) is reduced and satisfies \(2E=LY^2\) below \(3a\) and \(E=LY^2\) from \(3a\) on, and that a scalar \(h\) halves \(E\), that is \(h(E+E)=E\). The conclusion is \(L(hA^2)+E=LY^2\).
+
+\textbf{Separate arithmetic inputs.} At precision \texttt{p\^{}(2d)} the
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRamifiedRoot.lean}{binomial examples}
+realize \texttt{X\^{}D\ =\ p} for \texttt{D\ =\ p²−1} and \texttt{X\^{}D\ =\ −p} for \texttt{D\ =\ 2(p−1)}.
+The second gives \texttt{π\ =\ X\^{}(p−1)}. The declarations are \code{inert_parameter}, \code{ramified_parameter} and \code{ramified_square}, for \(p\ge2\) and \(d\ge1\). In the second presentation \(U=V=-1\). The
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ProjectedRecurrence.lean}{signed recurrence solvers}
+invert the nonexceptional scalar factors given their right sides: \code{difference_solution} and \code{sum_solution} solve \(x\mp(ap)^{t+1}x=b\) modulo \(p^h\) for \(p\ge2\) and \(h\ge1\), the solution below \(p^h\) is unique, and it is congruent to \(b\) modulo \(p\).
+Neither calculation supplies the leading unit of a chosen curve.
+
+\textbf{Still needed for item 6.} Match the normalization
+\texttt{ϖ\^{}(q−1)\ =\ −π/\allowbreak{}b₁} of the source parameter, derive both residue
+equations from the characteristic-zero curve and its projected
+logarithm, and justify the precision of the reduction to the parameter
+quotient. Then transport the linear forms and their multiplicities
+through the coupling identities and compare the original integral jet.
+The one-curve result alone gives no norm witness at either RH query.
+
+The later subsections take up these points as follows. Section~\ref{rh:acct:the-parameter-quotient-and-the-routed-sum} constructs the quotient by the parameter: under the parameter hypotheses stated there, two series with equal projections differ at precision \(p^{2d}\) by a computed multiple of \(X^I\). Sections~\ref{rh:acct:from-the-linear-forms-to-the-network}, \ref{rh:acct:the-fourier-frame} and~\ref{rh:acct:computed-roots-and-cyclotomic-sites} prove the transport of the linear forms and their multiplicities, inside an auxiliary coefficient field. The first residue equation is derived from a finite endomorphism identity on the cleared curve in Section~\ref{rh:acct:recovering-the-parameter}, with the precision of the division in Section~\ref{rh:acct:why-the-precision-suffices}. Section~\ref{rh:acct:choosing-the-lift-from-a-residue} chooses the presentation so that the normalization holds exactly for a scalar whose residue is tested on the curve. Section~\ref{rh:acct:inert-substitution} derives the projected logarithm in the inert case. For the ramified case the library has a criterion for a supplied logarithmic table, \code{TerminalNullCouplingThetaRamifiedLogData.ramified_log_data} (for \(p\ge3\)). The projection of the table and its row comparisons are hypotheses of that criterion (Section~\ref{rh:curve-ramified}). Section~\ref{rh:acct:ramified-substitution} derives both for a series built from the curve, given the quadratic correction in the form \(X^{p-1}A\) and, when \(p<d\), one comparison of a derivative of the curve. In all of these the identities on the curve and their arithmetic tests are hypotheses. They are not proved for the intended CM curves. For one curve at the ramified prime 7 they are proved (Section~\ref{rh:acct:a-complete-local-example-at-seven}); that curve is not compared with the global source. The comparison with the original integral jet is open.
+
+\subsection{The parameter quotient and the routed sum}\label{rh:acct:the-parameter-quotient-and-the-routed-sum}
+
+\textbf{Item 6 has a computed residual.} In the degree-\texttt{D} presentation,
+take \texttt{X} to be the generator and let \texttt{Q\ =\ p\^{}(2d)}, with \texttt{d\ \textgreater{}\ 0}.
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedPacket.lean}{parameter hypotheses}
+include \texttt{1\ ≤\ I\ ≤\ D}, the vanishing modulo \texttt{p} of the first \texttt{I}
+coefficients of the monic relation, \texttt{X\^{}D\ =\ pU} and \texttt{UV\ =\ 1}.
+They hold for the two signed binomial examples above.
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectHom.lean}{Projection} keeps the first
+\texttt{I} coefficients modulo \texttt{p}, with multiplication modulo \texttt{X\^{}I}.
+Thus for the ramified example the projected coefficient algebra still
+has nilpotents. Dropping all positive powers of \texttt{X} would lose data.
+
+The parameter hypotheses form one formula, \code{parameterPacket}, with arguments \(Q,p,D,I,R,S,U,V\). In full it says \(p\ge2\), \(Q\ge2\), \(p\mid Q\), \(1\le I\le D\), \(D\ge2\), \(R<Q^D\) for the code \(R\) of the monic relation, the condition \amod{AnalyticNumberTheory/GRH/Arithmetic/Residue/MonicProjection}{MonicProjection.lowZero} that \(p\) divides each of the first \(I\) coefficients of the relation, \(X^D=pU\) and \(UV=1\). It is proved for the two examples by \code{inert_packet} (\(I=D=p^2-1\), \(U=V=1\)) and \code{ramified_packet} (\(D=2(p-1)\), \(I=p-1\), \(U=V=-1\)), for \(p\ge2\) and \(d\ge1\). Every later criterion of this section takes a packet as a hypothesis. A packet does not relate \(X^I\) to the parameter of a curve. The projection of a series is \code{projectJet}, and \code{projection_hom} proves, from the conditions of the packet that do not involve \(U\) and \(V\), that the projection is a homomorphism of coefficient algebras to the algebra of width \(I\) modulo \(p\) whose relation code is zero, that is to \(\Fp[X]/(X^I)\).
+
+Given equal projections of two vectors, write their coordinatewise
+difference modulo \texttt{Q} as \texttt{pH\ +\ T} with \texttt{0\ ≤\ Tᵢ\ \textless{}\ p}. The first \texttt{I}
+entries of \texttt{T} are zero. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaKernelLift.lean}{quotient}
+(\code{parameterQuotient}, with the theorem \code{kernel_lift})
+is \texttt{X\^{}(D-I)\ V\ H} plus the tail of \texttt{T} shifted down by \texttt{I} positions.
+Multiplication by \texttt{X\^{}I} recovers the difference. The
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaKernelJet.lean}{series construction}
+(\code{kernel_jet} and \code{residual_jet})
+sets the low coefficients of the quotient to zero explicitly when
+the two series vanish there. Cancellation would fail, for instance
+because \texttt{(Q/\allowbreak{}p)\ X\^{}(D-I)} is nonzero and annihilated by \texttt{X\^{}I}.
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/parameter_quotient.py}{\code{tests/parameter_quotient.py}} gives independent checks
+using integer polynomial multiplication and monic reduction.
+
+\textbf{One curve.} \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveLift.lean}{The lifting theorems}
+(\code{inert_curve_lift} and \code{ramified_curve_lift})
+allow separate multiples of \texttt{X\^{}I} in the parameter and logarithm
+equations. They project the equations, solve them in the smaller
+algebra, then lift the difference from the main sum to a single
+residual with zero constant and linear coefficients. This step
+requires normalized input and the stated order bounds. The hypotheses are a packet, a prime \(p\), a series \(Y\) of order at least one with \(Y=z+Y^{p^2}+X^IZ\) (inert) or \(Y=z+Y^{p}+X^IZ\) (ramified), and a reduced exponent \(A\) of order at least two with \(A=LY^{p+1}+X^IW\) in the inert case. In the ramified case \(p\) and \(Q\) are odd, and \(A\) equals \(LY^2+X^IW\) away from degree two while twice its coefficient of degree two equals that of \(LY^2+X^IW\). The conclusion is \(A=B+X^IE\), where \(B\) is the main sum of Section~\ref{rh:acct:one-curve} (\adecl{TerminalNullCouplingThetaCurveSums}{inertMain}, \code{ramifiedMain}) and \(E\) is the computed residual \code{residualJet}, of order at least two.
+
+\textbf{The network.} For an edge \texttt{i} with gap \texttt{eᵢ} and route \texttt{Tᵢ}, write
+\texttt{Hᵢ\ =\ ∑ᵤ\ zᵤ\^{}(p\^{}eᵢ)\ z\_\allowbreak{}\{Tᵢ(u)\}}, with the route acting on the site
+and keeping the other indices fixed.
+\adecl{TerminalNullCouplingThetaProjectNetwork}{project_xi_words} proves that the
+packed coupling projects to
+
+\begin{verbatim}
+∑_{j < d} ∑_{i < r} ρ(Λᵢⱼ) Hᵢ^(p^j).
+\end{verbatim}
+
+Its hypotheses are a prime \(p\), a packet, and that the forward and inverse site tables of every edge are mutually inverse maps of the sites (\adecl{TerminalNullIncidencePair}{routes}). The right side is the term \code{projectedCoupling}.
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrequencyAction.lean}{weight acts after powering}
+(\code{coupling_atom_power}).
+The sum counts repeated monomials and the formula also holds
+when the degree is above the budget. Given this same expression
+for the projected source, \adecl{TerminalNullCouplingThetaProjectNetwork}{projection_of_routed_sum}
+establishes the required equality for a supported, normalized source
+of order at least two. The required equality is the formula \code{networkProjection}: a packet at precision \(p^{2d}\), a source exponent \(A\) that is supported on valid words, vanishes in degrees zero and one and is reduced, and whose projection equals the projection of the packed coupling exponent of the network. \adecl{TerminalNullCouplingThetaNetworkLift}{network_lift}
+computes one plain residual word table. From \code{networkProjection}, a prime \(p\) and the permutation property of the network it derives the ring data \(D\ge1\), \(R<q^D\), \(X^D=pU\), \(UV=1\), the vanishing of the residual \(E\) (\code{networkResidual}) below degree two, and the equality of the corrected jet \adecl{TerminalNullCouplingThetaWordRead}{perturbedJet}, built from the coupling and \(E\), with the exponential \code{sourceJet} of the given exponent \(A\) and prefactor \(W\).
+\adecl{TerminalNullCouplingThetaProjectedJet}{comparison_of_projected_jet}
+uses it in the comparison criterion of Section~\ref{rh:acct:progress} (through \code{original_jet_of_projected} and \code{comparison_of_original_jet}), retaining the original
+integrality and source coefficient requirements, including degree zero. In a generated model its hypotheses are: \(p\) prime, the permutation property of the network, the scale conditions \(D\ge1\), \(D=(p-1)C\) and \(p+1+I=D+C\) (\adecl{TerminalJetExponential}{scales}), and the data \code{projectedJet}. These data are the integrality at \(p\) of \(p^{2d}G_j\) for every word \(j\) of degree \(d\), where \(G\) is the source coefficient program, and, for \(d\ge1\), one choice of \(R,S,U,V,W,\Lambda,A\) with \code{networkProjection} and with the normalized read of \code{sourceJet} at every top word and every coordinate equal to the target vector of \(G_j\). The conclusion is \code{comparison} for the given network. Thus the projected equality of the exponent, the prefactor \(W\) and the normalized read are the inputs that remain at this stage.
+
+\textbf{What is open.} The curve side still needs its normalized generator,
+the two initial equations with precision control, the resolution for
+the integral linear forms and their multiplicities, and identification
+of the original integral series with the vacuum. The projected sum
+above is the target for that resolution. A larger local algebra may
+require the more general \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean}{original jet criterion}
+(\code{comparison_of_original_jet}, with the data \code{originalJet}), in which the coefficient width, the relation, the element \(X\) with \(X^D=pU\), the prefactor, the coupling coefficients and the residual are all chosen existentially.
+Neither of the two RH norm witnesses has been constructed.
+
+Of these points, the resolution for the linear forms and their multiplicities is supplied in Sections~\ref{rh:acct:from-the-linear-forms-to-the-network}, \ref{rh:acct:the-fourier-frame} and~\ref{rh:acct:computed-roots-and-cyclotomic-sites}, in an auxiliary coefficient field and for projected inputs given form by form. The normalized generator and the two initial equations are reduced to finite identities on the cleared curve in Sections~\ref{sec:rh-curve-b} and~\ref{sec:rh-curve-c} (see the end of Section~\ref{rh:acct:one-curve}). The identification of the original integral series with the vacuum is open. Section~\ref{fr:sec:tower} takes up the larger local algebra and the original jet criterion.
+
+\subsection{From the linear forms to the network}\label{rh:acct:from-the-linear-forms-to-the-network}
+
+\textbf{Item 6 has a scalar resolution test.} Fix one matrix of coefficients
+\texttt{M} and natural multiplicities \texttt{W} for the linear forms
+\texttt{Lₕ\ =\ ∑ᵤ\ Mₕᵤ\ zᵤ}. At each edge with gap \texttt{e} and route \texttt{T}, the
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGramRoute.lean}{required matrix equation}
+(the formula \code{gramRoute}) is
+
+\begin{verbatim}
+∑ₕ Wₕ Mₕᵤ^(p^e) Mₕᵥ = δ_{T(u),v}  for all u,v.
+\end{verbatim}
+
+The equation is independent of the truncation. Its orientation matters.
+The larger exponent is on the \textbf{source} coordinate.
+\amod{Algebra/FiniteSeries/GramResolution}{GramResolution.gram_resolution}
+multiplies the row identity by the variables and sums to recover
+\texttt{z\_\allowbreak{}\{T(u)\}}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PairingColumns.lean}{The column calculation}
+(\code{pairing_columns})
+uses the additivity of the iterated Frobenius and exchanges the two sums.
+\adecl{TerminalNullCouplingThetaPairResolution}{pair_resolution} therefore gives
+
+\begin{verbatim}
+∑ₕ Wₕ Lₕ^(p^e) Lₕ = ∑ᵤ zᵤ^(p^e) z_{T(u)}.
+\end{verbatim}
+
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusScale.lean}{Integer multiplicities} commute with a
+further \texttt{p\^{}j} power (\code{jet_frobenius_scale}). The coefficient \texttt{ρ(Λᵢⱼ)} acts after this step.
+\adecl{TerminalNullCouplingThetaNetworkResolution}{network_resolution}
+sums the result over all edges and indices. It proves equality with
+the projected coupling for a sum of \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapSeries.lean}{gap series}
+(\code{gapSeries}) evaluated on the individual forms. All these equalities are between
+finite series codes, including repeated occurrences and overflow.
+The hypotheses of \code{network_resolution} are a prime \(p\), a width \(I\ge1\), a relation code \(R<p^I\), the property \code{routes} of the site tables, and the matrix equation at every edge (\code{gramRoutes}). The matrix equation is an input of this theorem. It is constructed in Sections~\ref{rh:acct:the-fourier-frame} and~\ref{rh:acct:computed-roots-and-cyclotomic-sites}.
+
+\textbf{How to apply it.} Supply a program for the high-precision exponent
+of each form. \adecl{TerminalNullCouplingThetaFormInputs}{formInput} asks for support,
+vanishing in degrees zero and one, and projected equality with the
+gap series of that form. \adecl{TerminalNullCouplingThetaFormProjection}{projection_of_forms}
+constructs the weighted sum and proves its network congruence. The
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormJet.lean}{comparison criterion}
+(\code{comparison_of_form_jet}) uses this computed exponent
+for the normalized read. The same matrix and weights serve every
+power, word and coordinate at this truncation.
+The hypothesis of \code{projection_of_forms}, besides a prime \(p\) and the permutation property of the network, is the formula \code{formEquations}: a packet, a relation code \(P<p^I\) for the projected calculation, \code{gramRoutes}, and \code{formInput} for every index (\code{formInputs}). Its conclusion is \code{networkProjection} for the weighted sum \code{sourceExponent} of the supplied exponents. The data \code{formJet} of the comparison criterion consist of the integrality of \(p^{2d}G_j\) and, for \(d\ge1\), of \code{formEquations} together with a prefactor table and the normalized read of the resulting source. The criterion also assumes the scale conditions and the permutation property. It contains no hypothesis that compares the whole exponent with a coupling.
+
+\textbf{Choice of algebra.} In the truncated ring \texttt{F\_\allowbreak{}p{[}X{]}/\allowbreak{}X\^{}I}, reducing
+the matrix equation at \texttt{X\ =\ 0} makes the left side symmetric since
+Frobenius fixes the prime field. A permutation matrix on the right
+must then be an involution. The resolution proof allows a different
+monic polynomial of the same width for the auxiliary calculation.
+It still requires the projected inputs to agree in the chosen
+coordinates. This choice alone does not construct the needed
+embedding or prove its compatibility with the curve.
+Section~\ref{fr:sec:obstruction} examines the comparison of the projected inputs with products in an auxiliary field, and Section~\ref{fr:sec:tower} the alternative of keeping the coefficient field.
+
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/routed_forms.py}{\code{tests/routed_forms.py}} makes direct polynomial checks.
+Over \texttt{F₃{[}X{]}/(X³−X−1)} the three rows with entries
+\texttt{Mₕᵤ\ =\ (X+h+u)²−1} and unit weights realize the routes
+\texttt{u\ ↦\ u+e\ mod\ 3}. Cubing advances a column by one. The tests also
+cover a transposition with repeated forms and a nilpotent example
+where cubing erases a discrepancy. These small examples are external
+checks and do not provide the CM data.
+
+\textbf{Still open.} Construct the actual resolution of the identity and
+the partner congruences for the required primes. Derive each input
+from the normalized curve and a justified substitution into the linear
+form, with precision and coordinate compatibility. Identify the
+integral prefactor and source read with the original vacuum. The
+global rank, cost and norm obligations at the two RH queries remain.
+
+The first of these is closed in an auxiliary field: Section~\ref{rh:acct:the-fourier-frame} constructs the matrix and the weights from a root of unity and site labels, and Section~\ref{rh:acct:computed-roots-and-cyclotomic-sites} computes the root, the labels and the site permutations for every prime \(p\) with \(Hc=B^2\), \(p\nmid B\) and \(p\nmid k\). The second is reduced in Section~\ref{rh:acct:from-the-two-curve-equations-to-the-network} to the two reduced equations at each form and an agreement on the first \(I\) coordinates. The coordinate compatibility is not proved: see Sections~\ref{rh:acct:compute-the-reduced-exponent} and~\ref{fr:sec:obstruction}. The other points are open.
+
+\subsection{The Fourier frame}\label{rh:acct:the-fourier-frame}
+
+\textbf{Item 6 has an explicit construction of the matrices.}
+The inputs for this construction are a root, site labels and small
+arithmetic tests. Supply the root \texttt{Z} in the auxiliary
+coefficient algebra with \texttt{Z\^{}H\ =\ 1} and \texttt{H\ \textgreater{}\ 0}. For every \texttt{0\ \textless{}\ j\ \textless{}\ H},
+require an inverse of \texttt{1\ −\ Z\^{}j}. The labels \texttt{K{[}u{]}} must be distinct
+modulo \texttt{H}. For each edge at gap \texttt{e} with site permutation \texttt{T}, check
+
+\begin{verbatim}
+p^e K[u] + K[T(u)] ≡ 0  (mod H).
+\end{verbatim}
+
+This sign uses labels of the \textbf{dagger} coefficients. Let \texttt{H\ c\ =\ B²},
+with \texttt{B} and \texttt{k} prime to \texttt{p}. Use the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FrameNormalization.lean}{computed inverse}
+\texttt{a\ =\ (B\ k)⁻¹\ mod\ p} (the term \code{frameInverse}, equal to \((Bk)^{p-2}\); \code{frame_normalization} proves \(H\,ck^2a^2\equiv1\) modulo \(p\)). For each \texttt{h\ \textless{}\ H} form two rows on the sites,
+
+\begin{verbatim}
+M[h,u] = a Z^(h K[u])      Y[h,u] = a Z^(−h K[u])      W[h] = c k².
+\end{verbatim}
+
+All exponents are reduced modulo \texttt{H}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Foundations/OppositeResidues.lean}{opposite labels}
+are computed with natural arithmetic. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CharacterOrthogonality.lean}{The character calculation}
+gives \texttt{Yᵀ\ diag(W)\ M\ =\ 1}. The diagonal is \texttt{H\ c\ k²\ a²\ =\ 1}.
+For different columns the ratio \texttt{A} is a nontrivial power of \texttt{Z}.
+Write \texttt{D\ =\ (1−A)⁻¹}. The tail \texttt{A\^{}h\ D} is periodic, and
+\texttt{A\^{}h\ D\ =\ A\^{}h\ +\ A\^{}(h+1)\ D}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GeometricCoefficients.lean}{Summing this identity}
+makes the off-diagonal entry zero.
+
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FourierFrame.lean}{Fourier frame proof}
+also gives \texttt{M{[}h,u{]}\^{}(p\^{}e)\ =\ Y{[}h,T(u){]}}. For every local coordinate
+\texttt{s\ \textless{}\ b\ m}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateCopies.lean}{copy each row}
+into the columns with remainder \texttt{s} and set its other entries to zero.
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GramCopies.lean}{copying argument}
+retains the resolved entry at equal remainders and gives zero at
+different remainders. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierRoutes.lean}{network theorem}
+(\code{gram_routes_of_fourier})
+supplies every scalar equation used by the previous section, that is \code{gramRoutes} of Section~\ref{rh:acct:from-the-linear-forms-to-the-network} for the copied matrix \code{fourierForms} and the weights \code{fourierWeights}.
+\adecl{TerminalNullCouplingThetaFourierProjection}{projection_of_fourier}
+uses the result with the high-precision packet and the individual
+input equations. No matrix sum identity occurs in its hypotheses.
+
+The inputs listed at the beginning form the formula \code{fourierData} of the module of \code{projection_of_fourier}: \(H\ge1\), the root condition \amod{Algebra/FiniteSeries/SeparatedPowers}{SeparatedPowers.separatedPowers} (\(Z^H=1\), and for \(0<j<H\) there is a \(D\) with \(D=1+Z^jD\)), distinct labels modulo \(H\) (\amod{Algebra/FiniteSeries/FourierPoints}{FourierPoints.distinctResidues}), the displayed congruence at every edge (\code{labelRoutes}), \(Hc=B^2\), \(p\nmid B\) and \(p\nmid k\). The theorem \code{projection_of_fourier} assumes in addition a prime \(p\), the permutation property of the network, a packet at precision \(p^{2d}\), a relation code \(P<p^I\), and \code{formInput} of Section~\ref{rh:acct:from-the-linear-forms-to-the-network} for each of the \((bm)H\) copied Fourier rows. Its conclusion is \code{networkProjection} for the sum of the supplied exponents with the weights \(ck^2\). The root, the labels and the per-form inputs are hypotheses here.
+
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/fourier_frame.py}{\code{tests/fourier_frame.py}} gives independent checks
+by polynomial multiplication with two local coordinates. Modulo
+\texttt{Φ₉} over \texttt{F₂}, the labels \texttt{1,7,4} give a three-cycle at gap one.
+Modulo \texttt{Φ₇} over \texttt{F₅}, the labels \texttt{1,2,4} do the same with weight
+28 and scale \texttt{1/14}. In \texttt{F₅{[}X{]}/(X²−1)}, the element \texttt{X} has order
+two but \texttt{1−X} annihilates \texttt{1+X}. The normalized diagonal is one
+while an off-diagonal entry is nonzero.
+
+\textbf{What remains.} Supply a compatible root and labels at the network
+primes. The proof combines repetitions into the integer weight in
+the finite algebra. Agreement with the characteristic-zero vacuum
+and its individual integral inputs still needs justification. The
+curve equations, precision control and the original source read
+remain open, as do the common determinant and both RH norm bounds.
+
+The first point is closed by Section~\ref{rh:acct:computed-roots-and-cyclotomic-sites}: for a prime \(p\) with \(Hc=B^2\), \(p\nmid B\), \(p\nmid k\) and \(I\ge1\), the root, the labels and the site permutations are computed, and the matrix equations \code{gramRoutes} are proved for them in an auxiliary field of degree \(F\ge I\) over \(\Fp\). The other points stay as stated.
+
+\subsection{Computed roots and cyclotomic sites}\label{rh:acct:computed-roots-and-cyclotomic-sites}
+
+For a prime \texttt{p}, assume \texttt{H\ c\ =\ B²}, \texttt{p\ ∤\ B}, \texttt{p\ ∤\ k} and
+\texttt{I\ ≥\ 1}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicSites.lean}{The scalar resolution}
+(\code{cyclotomic_resolution}, with \code{cyclotomic_routes})
+computes all site permutations and the entries of the frame.
+It works for every list of gaps. The network \id{cyclotomicNetwork a H} keeps the prime, the gaps and the local coordinates of a given network \texttt{a} and replaces its sites by the \(\varphi(H)\) units modulo \texttt{H} and its two site tables by the computed ones. From \(Hc=B^2\) and \(p\nmid B\), \code{cyclotomic_routes} proves the permutation property, the distinctness of the labels and the label congruences of Section~\ref{rh:acct:the-fourier-frame}. Under all four assumptions \code{cyclotomic_resolution} proves \(I\le F\) and the matrix equations \code{gramRoutes} of Section~\ref{rh:acct:from-the-linear-forms-to-the-network} at width \(F\), for the computed matrix \adecl{TerminalNullCouplingThetaFieldFrame}{fieldForms} and the weights \(ck^2\). The construction has three parts.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FramePeriod.lean}{The square relation}
+  (\code{period_of_square})
+  gives \texttt{H\ ≥\ 1} and \texttt{p\ ∤\ H}. Choose \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PaddedDegree.lean}{\texttt{F\ =\ ord\_\allowbreak{}H(p)\ I}}
+  (\code{paddedDegree}).
+  Then \texttt{F\ ≥\ I} and \texttt{H} divides \texttt{p\^{}F\ −\ 1}. Raise a generator of the
+  searched field to \texttt{(p\^{}F\ −\ 1)/\allowbreak{}H}. Its \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrderRoot.lean}{order is H}
+  (\code{order_root}).
+  For every nontrivial power \texttt{A}, computing \texttt{D\ =\ (1−A)⁻¹} gives
+  \texttt{D\ =\ 1\ +\ A\ D}. Both facts pass to the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldRoot.lean}{packed coefficients}
+  (\code{field_root}: the term \code{fieldRoot} satisfies \code{separatedPowers}).
+\item
+  Label the sites by the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSiteRank.lean}{units in increasing order}
+  modulo \texttt{H} (\code{siteRank}, \code{distinct_labels}). At gap \texttt{e} multiply each label by \texttt{−p\^{}e} and return
+  the rank of the resulting residue. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSitePartners.lean}{The inverse}
+  uses \texttt{−p\^{}(e(φ(H)−1))}. This includes \texttt{e\ =\ 0} and the one site
+  for \texttt{H\ =\ 1}. The labels satisfy the congruence required for the
+  copied Fourier rows with scale \texttt{1/(Bk)} and weight \texttt{c\ k²}.
+  The two tables are \code{forwardSites} and \code{inverseSites}. For \(H\ge1\) and a prime \(p\nmid H\), \code{partner_permutations} proves that they are mutually inverse at every edge and \code{partner_labels} proves the congruences.
+\item
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkForms.lean}{Compare each source exponent}
+  with its corresponding form after retaining the first \texttt{I}
+  coordinates of both results (\code{shrinkInput}). The comparison passes through the
+  weighted sum by linearity (\code{project_shrink_sum}). To evaluate the right side, first use
+  the frame identity at width \texttt{F}. The resulting routed sum has
+  a presentation in \texttt{F\_\allowbreak{}p{[}X{]}/(X\^{}F)}, where \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkNetwork.lean}{restriction to width I}
+  respects products (\code{shrink_coupling}, \code{shrink_resolution}). In the auxiliary field, early restriction
+  could lose low coefficients produced by polynomial reduction.
+\end{enumerate}
+
+\adecl{TerminalNullCouplingThetaCyclotomicProjection}{projection_of_cyclotomic}
+uses these calculations with the parameter packet and the individual
+input equations. \adecl{TerminalNullCouplingThetaCyclotomicJet}{comparison_of_cyclotomic_jet}
+also takes the scale conditions, integrality and the normalized
+read of the original source in a generated model.
+
+The individual input equations are the formula \code{cyclotomicInputs}. For each of the \((bm)H\) indices it asks that the supplied high-precision exponent is supported on valid words, vanishes in degrees zero and one, and has the same projection to width \(I\) as the gap series of the corresponding computed form, evaluated at width \(F\) (\code{shrinkInput}). The conclusion of \code{projection_of_cyclotomic} is \code{networkProjection} for the cyclotomic network and the weighted sum \adecl{TerminalNullCouplingThetaFieldProjection}{fieldExponent} of the supplied exponents. The data \code{cyclotomicJet} of the comparison are the integrality of \(p^{2d}G_j\) and, for \(d\ge1\), a number \(k\) prime to \(p\), a packet, \code{cyclotomicInputs}, a prefactor table and the normalized read of the resulting source. Neither the field presentation nor the site permutations are part of these data. The per-form inputs and the read remain hypotheses.
+
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/cyclotomic_frame.py}{\code{tests/cyclotomic_frame.py}} gives independent checks.
+They cover site permutations for periods 1 through 35 and a four-cycle
+over a concrete field with 256 elements. There \texttt{I\ =\ 2} and \texttt{F\ =\ 8}.
+The first two coordinates of \texttt{X\ ·\ X⁷} are \texttt{1\ +\ X}, even though the first
+two coordinates of \texttt{X⁷} vanish.
+
+\textbf{What remains.} Relate the actual integral curve data to the per-form
+equations, including the coefficient representation and the scaling
+of each degree. The calculation above uses an auxiliary field. It
+does not identify that field with the reduction of the source. The
+common determinant and both RH norm bounds remain open.
+
+Section~\ref{rh:acct:from-the-two-curve-equations-to-the-network} derives the per-form equations from the two reduced curve equations at each form, with the scaling of each degree. The agreement of the coefficient representations stays a hypothesis there. The identification with the reduction of the source is not closed by any later subsection. Theorem~\ref{fr:thm:obstruct} concerns a rowwise comparison in which one side is the reduced series of a single projected linear form in \(\Fp[X]/(X^I)\) and the other side consists of the retained coordinates of a product in the auxiliary field. Under its assumptions (an inert prime, a prime modulus in which \(p\) has order greater than one, and a first coefficient that survives the restriction) the two sides cannot be equal. This limits the construction of per-form inputs of that kind. It does not affect the implications of this subsection, which assume the inputs. Section~\ref{fr:sec:tower} gives the alternative that keeps the residue field until the sum over the forms is complete.
+
+\subsection{From the two curve equations to the network}\label{rh:acct:from-the-two-curve-equations-to-the-network}
+
+\adecl{TerminalNullCouplingThetaCurveJet}{comparison_of_curve_jet}
+uses the two reduced equations separately at each form. The
+tables in those equations may depend on the row. The argument
+scale \texttt{α} and exponent coefficient \texttt{λ} are common to all rows.
+
+The theorem is stated for a branch \code{CurveBranch}, inert or ramified, in a generated model. Its hypotheses are: \(p\) prime, the guard of the branch (\(p\ge2\) inert, \(p\) odd ramified), \(Hc=B^2\), \(p\nmid B\), the scale conditions, and the data \code{curveJet}. These data are the integrality of \(p^{2d}G_j\) at every word of degree \(d\) and, for \(d\ge1\), one choice of a number \(k\) prime to \(p\), a packet, the coefficient \texttt{λ}, the scale \texttt{α}, a prefactor table and a family of source exponents such that the rows below hold at every index (\code{curveRows}) and the normalized read of the resulting source equals the target vector of \(G_j\) at every top word and coordinate. The conclusion is \code{comparison} for the network \code{curveNetwork}, the cyclotomic network of Section~\ref{rh:acct:computed-roots-and-cyclotomic-sites} with the gaps chosen below.
+
+Write \texttt{L} for one computed linear form, \texttt{A\ =\ αL} and \texttt{Y} for its
+reduced parameter. The hypothesis on \texttt{Y} is vanishing of the
+constant block and \texttt{Y\ =\ A\ +\ Y\^{}q}, with the term \texttt{A} represented by
+its normalized first power. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormOrder.lean}{order of the form}
+(\code{network_form_vanish})
+and \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormSquare.lean}{support of its square}
+(\code{form_square_bound}, \code{scaled_form_square}) are proved from
+the packed variable table. The two calculations are as follows.
+
+{\def\LTcaptype{none}\small
+\begin{longtable}[]{@{}P{0.22\textwidth}P{0.22\textwidth}P{0.22\textwidth}P{0.22\textwidth}@{}}
+\toprule\noalign{}
+Branch & q & Reduced exponent & Gaps and weights before rescaling \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertForm.lean}{Inert} & \texttt{p²} & \texttt{λ\ Y\^{}(p+1)} & \texttt{e\ =\ 2i+1} has weight \texttt{λ} \\
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedForm.lean}{Ramified}, odd p & \texttt{p} & \texttt{λ\ (Y²\ −\ A²/2)} & \texttt{e\ =\ 0} has weight \texttt{λ/2} at \texttt{j\ =\ 0}, then \texttt{λ}. Each positive gap has weight \texttt{2λ}. \\
+\end{longtable}
+}
+
+The two rows of the table are the formulas \code{inertForm} and \code{ramifiedForm}, and the theorems \code{inert_form_gaps} and \code{ramified_form_gaps} rewrite the reduced exponent as a gap series of the form \texttt{L} with the coefficient table of the branch (\code{inertTable}, \code{ramifiedTable}).
+The ramified input uses a normalized exponent and equality with
+\texttt{λ\ Y²} after doubling the exponent below the cubic block. This
+implements the correction without dividing a code by two.
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapRescale.lean}{Rescaling}
+(\code{gap_series_rescale}) contributes the factor
+\texttt{α\^{}((p\^{}e+1)p\^{}j)} to the coefficient of \texttt{L\^{}((p\^{}e+1)p\^{}j)}.
+
+For positive \texttt{d}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean}{choose the least T} with
+\texttt{d\ \textless{}\ p\^{}T} (\code{curve_digits}, which also gives \(T\le d\)). This is the digit count already used in the factorial
+estimate. Take \texttt{0\ ≤\ i\ \textless{}\ T} in the inert case and \texttt{0\ ≤\ e\ ≤\ T}
+in the ramified case. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapCutoff.lean}{outer sum}
+(\code{gap_series_cut}) may run up
+to \texttt{j\ \textless{}\ d} because all rows from \texttt{T} on vanish. The proof at
+degree zero uses the original integrality condition alone.
+
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveRow.lean}{Each source row}
+(\code{curveRow}) still has to be supported, have
+zero constant and linear blocks, and agree with the reduced exponent
+on the first \texttt{I} coordinates. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveInputs.lean}{Quantification at a generator}
+(\code{curveInputs})
+allows separate witnesses for each row. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean}{network}
+(\code{curveNetwork}, \code{curveWeights}, \code{curveRows})
+fixes all gaps, weights and permutations from the common data.
+In \code{curveRow} the reduced parameter \texttt{Y} and the reduced exponent are tables at the width \(F\) of the auxiliary field, and they satisfy the equations of the branch for the computed form. The source row is a table at precision \(p^{2d}\). The agreement is the equality of the two projections to the first \texttt{I} coordinates modulo \(p\). For each row the statement \code{curveInputs} asks for the existence of the two reduced tables. It does not ask for a uniform choice.
+
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/curve_forms.py}{\code{tests/curve_forms.py}} is an independent comparison
+of direct iteration of the recurrence with the power sums. Over
+the field of order 27 the tests check 16 degree limits through 36
+and detect an omitted scale, a missing Frobenius shift on the scale
+and an incorrect shift on \texttt{λ}. The field of order 25 separates the
+half and double weights, which agree in characteristic three.
+
+\textbf{What remains.} The actual integral curve must supply the
+recurrence, the exponent equation and the agreement of coefficient
+representations. The normalized read, the determinant estimates and
+both cofinal RH norm witnesses remain open.
+
+The reduced tables themselves are computed in Section~\ref{rh:acct:compute-the-reduced-exponent}: for positive \(d\) every solution of the reduced equations at a row has the exponent given there. What the actual curve must supply is taken up in Sections~\ref{rh:acct:two-functional-equations} and~\ref{rh:acct:recovering-the-parameter} for the recurrence and in Sections~\ref{rh:acct:inert-logarithmic-rows} and~\ref{rh:acct:inert-substitution} for the exponent equation in the inert case, in each case from hypotheses on the cleared curve that are not proved for the intended CM curves. The agreement of the coefficient representations is not derived (Section~\ref{fr:sec:obstruction}).
+
+\subsection{Homogeneous clearing}\label{rh:acct:homogeneous-clearing}
+
+The clearing lemma of Section~\ref{lm:sec:theta} (Lemma~\ref{lm:lem:clear}) works for two factors inside
+iPRA. \adecl{TerminalNullCouplingThetaClearedFactors}{cleared_factors} computes the product
+of the cleared versions of
+
+\begin{verbatim}
+W exp(X^(p+1) A / p)     and     V exp(X^(p+1) B / p)
+\end{verbatim}
+
+as the cleared version with prefactor \texttt{W\ V} and argument \texttt{A\ +\ B}.
+Here \texttt{W} and \texttt{V} are integral word tables. Both arguments must be
+supported on valid words and vanish below degree two. The proof uses
+a prime \texttt{p}, a modulus \texttt{p\^{}k\ ≥\ 2}, a positive coefficient width and
+the bound on the monic relation code. The quotient, factorial and
+exponential in this display describe the coefficients mathematically.
+The finite computation uses integral weights throughout.
+The cleared version of a factor is the term \code{clearedProduct}: the word table of the prefactor with degree \(j\) multiplied by \(p^j\), times the cleared exponential \adecl{TerminalNullCouplingThetaClearedExp}{clearedExp} of the argument with the sum cut at order \(\lfloor d/2\rfloor\). The product of the two prefactors is \code{wordProduct}. The conditions just listed are all the hypotheses of \code{cleared_factors}. It has no input from the curve.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A convolution at a valid packed address has \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordDegreeAdd.lean}{additive
+  degrees} on supported summands (\code{word_degree_add}). Scaling
+  degree \texttt{j} by \texttt{p\^{}j} therefore \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordDilation.lean}{preserves products}
+  (\code{word_dilation_mul}, for two supported tables and an arbitrary scalar in place of \texttt{p}).
+  The product of prefactors can be \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordProduct.lean}{projected back}
+  onto exponent words (\code{wordProduct}, \code{word_dilation_product}).
+\item
+  At order \texttt{m}, terms below degree \texttt{2m} vanish. At degree \texttt{j\ ≥\ 2m},
+  split the weight into \texttt{p\^{}(2m)/(p\^{}m\ m!)} and \texttt{p\^{}(j-2m)}.
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OffsetPower.lean}{Offset dilation}
+  (\code{offset_dilation_power}) puts the latter into the
+  argument by multiplying degree \texttt{r\ ≥\ 2} by \texttt{p\^{}(r-2)}.
+  \adecl{TerminalNullCouplingThetaClearedOrder}{cleared_order} proves equality of the
+  resulting tables.
+\item
+  The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightProduct.lean}{binomial identity for the first weight}
+  (\code{weight_product})
+  converts the triangular sum into a \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderProduct.lean}{product}
+  (\code{order_exp_product}).
+  With cutoff \texttt{⌊d/2⌋}, omitted terms have degree greater than \texttt{d}.
+  This proves the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedExpProduct.lean}{exponential addition law}
+  (\code{cleared_exp_product})
+  at the same modulus as the two inputs.
+\end{enumerate}
+
+For the determinant application set \texttt{k\ =\ 2d}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedProduct.lean}{uniformly cleared
+source} at degree \texttt{j} is the homogeneously cleared product scaled
+by \texttt{p\^{}(d-j)} (\code{cleared_product_balance}; the two agree entry by entry in the top block, \code{cleared_product_top}). Thus the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedRead.lean}{normalized read} at degree
+\texttt{d} is unchanged (\code{cleared_source_read}). \adecl{TerminalNullCouplingThetaClearedJet}{comparison_of_cleared_jet}
+transfers this input to the comparison of Section~\ref{rh:acct:from-the-two-curve-equations-to-the-network}, including the
+degree-zero branch. No cancellation of a power of \texttt{p} is needed.
+Its data \code{clearedJet} are those of \code{curveJet} in Section~\ref{rh:acct:from-the-two-curve-equations-to-the-network}, with the normalized read taken on the homogeneously cleared source \code{clearedSource}, and its other hypotheses are the same.
+
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/homogeneous_clearing.py}{\code{tests/homogeneous_clearing.py}} is the independent
+coefficient check. It solves the Euler
+derivative equation over the rationals in two variables, compares the
+two ways of clearing and checks products with signed coefficients
+for primes 2 and 3 through degree 8. A separate example detects
+information lost by clearing both inputs uniformly by \texttt{p\^{}d}.
+
+\textbf{What remains.} Iterate the product over the forms with their actual
+multiplicities. The integral prefactors, the curve and its reduced
+equations, agreement of coordinates and the scalar target still
+require a uniform construction. The determinant estimates and the
+two cofinal norm witnesses remain open.
+
+The iteration of the product over the forms with their multiplicities is proved in Section~\ref{rh:acct:weighted-products-and-scalar-normalization}. The integral prefactors are computed from a divisibility test in Section~\ref{rh:acct:a-test-at-each-form}. The remaining points are open.
+
+\subsection{Weighted products and scalar normalization}\label{rh:acct:weighted-products-and-scalar-normalization}
+
+The iteration of the clearing lemma of Section~\ref{lm:sec:theta} over a family of factors is proved in the embedded calculus.
+Let \texttt{E(A)} denote the cleared exponential from the preceding section (Section~\ref{rh:acct:homogeneous-clearing}).
+For a family of supported arguments \texttt{Aᵢ} vanishing below degree two,
+a \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WeightedProduct.lean}{natural weight table} \texttt{W} gives
+
+\begin{verbatim}
+E(Σᵢ Wᵢ Aᵢ) = ∏ᵢ E(Aᵢ)^Wᵢ.
+\end{verbatim}
+
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedPower.lean}{power law}
+(\code{cleared_exp_power}: \(E(tA)=E(A)^t\) for a natural number \(t\)) handles zero multiplicity and
+the normalization performed by scalar action. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedWeighted.lean}{family law}
+(\code{cleared_exp_weighted})
+uses the same support and order bounds for every prefix. Both the
+length and each multiplicity can be nonstandard. With integral
+prefactors, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedFactors.lean}{one equation per factor} suffices
+(\code{cleared_weighted_factors}).
+The product of the prefactors is computed by \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WeightedWords.lean}{packing, multiplication
+and projection} (\code{weightedWords}).
+The weighted product is the term \code{weightedProduct}. The hypotheses of the family law are a prime \(p\), \(p^k\ge2\), a width \(F\ge1\), a relation code \(R<(p^k)^F\), and the support and order of every argument (\amod{Algebra/FiniteSeries/WordOrders}{WordOrders.wordOrders}). In \code{cleared_weighted_factors} the equation per factor is \code{factorMatches}: the factor with index \(i\) equals the cleared version, in the sense of Section~\ref{rh:acct:homogeneous-clearing}, of the prefactor and the argument with index \(i\). The conclusion is that the weighted product of the factors is the cleared version of the weighted product of the prefactors and the weighted sum of the arguments. The factor equations are inputs of this theorem.
+
+\subsubsection{Two sufficient tests for the original coefficients}\label{rh:acct:two-sufficient-tests-for-the-original-coefficien}
+
+Let \texttt{Y} be the product of the actual high-precision factors over
+\texttt{(b\ m)\ H} indices, raised to \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCommonSource.lean}{one common power}
+\texttt{c\ k²} and multiplied by the degree-scaled residual integral series
+(the term \code{commonSource}).
+The residual enters once. Both tests require the same curve rows,
+parameter packet, arithmetic conditions and individual factor identities.
+In the notation of the declarations these are \code{curveRows} of Section~\ref{rh:acct:from-the-two-curve-equations-to-the-network}, a packet at precision \(p^{2d}\), the conditions \(p\) prime, the guard of the branch, \(Hc=B^2\), \(p\nmid B\), \(p\nmid k\) and the scale conditions, and the statement \adecl{TerminalNullCouplingThetaFactorInputs}{factorInputs}: at every index the supplied factor equals the cleared version of a supplied integral prefactor and of the source exponent with that index. The factors, the prefactors, the source exponents and the residual series are chosen existentially for \(d\ge1\). They are inputs.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \adecl{TerminalNullCouplingThetaFactorJet}{comparison_of_factor_jet} uses integrality at
+  \texttt{p} of \texttt{p\^{}(2d)\ Gα} and the normalized coordinate reads of \texttt{Y}.
+  The combined prefactor and exponent are derived in the proof.
+\item
+  \adecl{TerminalNullCouplingThetaRescaledJet}{comparison_of_rescaled_jet} accepts a
+  vector equality \textbf{before} applying the degree factor. Write
+  \texttt{d\ =\ D\ t\ +\ r} with \texttt{0\ ≤\ r\ \textless{}\ D}. Require integrality at \texttt{p} of
+  \texttt{p\^{}(d+t)\ Gα} and the following entry for each top word.
+
+\begin{verbatim}
+Yα = Res_(p^(2d))(p^(d+t) Gα) · X^r U^t
+\end{verbatim}
+
+  This is the form of \texttt{p\^{}d\ X\^{}d\ Gα} obtained from \texttt{X\^{}D\ =\ p\ U}.
+  The integrality assumption can be stronger than in the first test.
+  To see why it works, \texttt{(D−1)d+r\ =\ D(d−t)} and \texttt{U\ V\ =\ 1} imply
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDegreeRemainder.lean}{the identity}
+  \texttt{(X\^{}((D−1)d)\ V\^{}d)(X\^{}r\ U\^{}t)\ =\ p\^{}(d−t)\ ·\ 1}
+  (\code{degree_factor_split}). The
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarDrop.lean}{scalar calculation}
+  (\code{scalar_drop}) supplies the same multiplier
+  on residues, yielding the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledCoefficient.lean}{target vector}
+  (\code{rescaled_target}, \code{rescaled_read}; the right side of the display is the term \code{rescaledCoefficient}).
+  This proof also gives integrality at exponent \texttt{2d}.
+  The second test is reduced to the first by \code{factor_of_rescaled_jet}.
+\end{enumerate}
+
+The test \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/weighted_factors.py}{\code{tests/weighted_factors.py}} gives the independent checks.
+They compare repeated products with an exact rational calculation,
+including common weights 27 and 8, unequal weights, zero weights
+and empty families. The normalization check takes rational coefficients
+requiring the full \texttt{d+t} powers of the prime and reduces products in
+three binomial rings through degrees exceeding twice the block size.
+
+\textbf{What remains.} The identities assemble supplied data. They do not
+construct the CM curve or the integral factors. The rescaled equality
+still has to follow from a coefficient calculation for the original
+vacuum, with a proof of the denominator bound. The determinant estimates
+and both cofinal norm witnesses remain open.
+
+Section~\ref{rh:acct:a-test-at-each-form} replaces the supplied factors and prefactors by fixed programs: the factor at a form is computed from the cleared curve recurrence, and the prefactor is obtained from it by a divisibility test. The rescaled equality and the denominator bound are not closed by any later subsection.
+
+\subsection{From the curve recurrence to a prefactor test}\label{rh:acct:from-the-curve-recurrence-to-a-prefactor-test}
+
+Section~\ref{lm:sec:theta} warns against solving for the next Taylor coefficient by
+division after reduction. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/README.md}{divided-power program}
+(\amod{Algebra/DividedPowers/CurveHistory}{CurveHistory.curveHistory})
+instead computes the derivatives of four series. Write \texttt{g} for the
+negative logarithm and \texttt{V\ =\ g′}. In the notation of the
+\href{\AmendURL/grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetRecurrence.lean}{reference recurrence}
+the two parameters are \texttt{a\ =\ a₁} and \texttt{b\ =\ 2\ {[}z²{]}g}. The equations are
+
+\begin{verbatim}
+X′ = 2Y + aX        Y′ = 1 + 3X² − aY
+V′ = b + X          T′ = −TV
+(X,Y,V,T)(0) = (0,0,0,1).
+\end{verbatim}
+
+Here \texttt{X,Y} are the translated coordinates and \texttt{T} is theta.
+At order \texttt{i} replace each coefficient by \texttt{i!} times that coefficient.
+Products acquire the factor \texttt{binom(i,j)} on the pair of orders
+\texttt{j,\ i−j}. The resulting system determines \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveEquations.lean}{a unique prefix}:
+\code{curve_history_equations} proves that the computed table satisfies the system \code{curveEquations} through any order \(N\), and \code{curve_unique} that two tables satisfying it agree through order \(N\).
+If ordinary Taylor data exist in the same coefficient system,
+\amod{Algebra/DividedPowers/FactorialAgreement}{FactorialAgreement.factorial_agreement} gives the exact
+comparison: for a modulus \(q\ge2\), a width \(F\ge1\), a relation code \(R<q^F\), a reduced parameter \texttt{b} and a table \(H\) satisfying the ordinary Taylor recurrence \amod{Algebra/DividedPowers/TaylorEquations}{TaylorEquations.taylorEquations}, the computed row of order \(i\le N\) is \(i!\) times the row of \(H\). The latter hypothesis is too strong in general.
+
+\subsubsection{Clearing directly}\label{rh:acct:clearing-directly}
+
+Multiply the derivative of order \texttt{i} by the integral weight
+\texttt{wᵢ\ =\ p\^{}i/\allowbreak{}i!} at precision \texttt{p\^{}k}. The following two laws hold at
+this precision, including when \texttt{i!} is a zero divisor.
+
+\begin{verbatim}
+(i+1) wᵢ₊₁ = p wᵢ
+binom(i,j) wᵢ = wⱼ wᵢ₋ⱼ
+\end{verbatim}
+
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeWeight.lean}{first law}
+(\code{derivative_weight_step}) handles differentiation.
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeConvolution.lean}{second}
+(\code{derivative_pair}, \code{derivative_convolution}) turns the two products
+back into Cauchy products. Hence \adecl{TerminalNullCouplingThetaClearedCurve}{cleared_curve_equations}
+constructs a solution with each right hand side multiplied by \texttt{p},
+as for substitution of \texttt{p\ z}. It requires the ring bounds and
+normalization of \texttt{b}, with no hypothesis of an ordinary Taylor solution.
+There is no uniqueness claim for the cleared equations. When ordinary
+data are available, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeRows.lean}{entry}
+(\code{cleared_curve_agreement}) and
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSubstitution.lean}{substitution}
+(\code{theta_taylor_at}, \code{parameter_taylor_at}) lemmas identify this
+specific solution with degree clearing.
+The solution is the table \code{clearedCurve}, the computed derivative of order \(i\) multiplied by \(w_i\), and the cleared equations are the formula \code{clearedEquations}: the initial row, and \((i+1)\) times the row of order \(i+1\) equal to \(p\) times the right hand sides evaluated on the table. The ring bounds are \(p\) prime, \(p^k\ge2\), \(F\ge1\) and \(R<(p^k)^F\).
+
+\subsubsection{A test at each form}\label{rh:acct:a-test-at-each-form}
+
+Use the translated recurrence with \texttt{b\ =\ 0}. Write \texttt{Z} for the local
+parameter times a linear form, and supply the integral parameter
+\texttt{h\ =\ −p\ b/2} separately. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitCurve.lean}{split program}
+(\code{splitCurve}) multiplies
+the cleared polynomial for the zero-parameter theta by the cleared
+exponential of \texttt{h\ Z²/\allowbreak{}p}. This formulation permits the input \texttt{h} to be
+integral even when \texttt{b} is not. Establishing this interpretation for
+the actual curve still requires a source proof.
+The module proves that the product is supported on valid words and is reduced when \texttt{Z} is supported and has no constant block (\code{split_curve_support}, \code{split_curve_unit}). It proves no relation between this product and a theta factor of a curve.
+
+Let \texttt{Y} denote that product and \texttt{E(A)} the existing cleared exponential
+of the proposed correction at the local parameter. For each form
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProgram.lean}{Compute} \texttt{P\ =\ Y\ E(−A)}
+  (\code{curveAtForm} for \texttt{Y}, \code{removeExponential} for \texttt{P}). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedInverse.lean}{inverse law}
+  (\code{cleared_exp_inverse}: \(E((p^k-1)A)\,E(A)=1\))
+  follows from \texttt{E(A)\^{}(p\^{}k)\ =\ E(0)\ =\ 1} under the support and order bounds.
+\item
+  Check \adecl{TerminalNullCouplingThetaDegreeQuotient}{degreeDivisible} on \texttt{P}. In degree \texttt{j}
+  every residue coordinate must be divisible by \texttt{p\^{}j}.
+\item
+  Take integer quotients and project the resulting layers onto
+  exponent words (\code{quotientWords}). \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRedilation.lean}{Redilation}
+  (\code{redilation}) recovers the original
+  table, also off the word mask. It follows that the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorDivision.lean}{factor
+  equation} holds for the computed prefactor
+  (\code{factor_of_divisibility}, and \code{curve_at_form_factor} for the curve at a form).
+  A quotient is only a representative at reduced precision.
+\end{enumerate}
+
+The hypotheses of \code{curve_at_form_factor} are the ring bounds, the support of the correction \texttt{A} and its vanishing in degrees zero and one, the support of the form and its vanishing in degree zero, and the divisibility test of step 2. The conclusion is the factor equation of Section~\ref{rh:acct:weighted-products-and-scalar-normalization}: \texttt{Y} is the cleared version of the computed prefactor and of \texttt{A}. The divisibility is an input. Section~\ref{rh:acct:a-cyclic-twist-criterion} derives it from three identities on the curve, which are hypotheses there.
+
+\adecl{TerminalNullCouplingThetaComputedJet}{comparison_of_computed_jet} uses
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedInputs.lean}{these tests at every index}
+(\code{computedInputs}). The source
+and prefactor programs are both fixed by the data. The common product,
+the residual and the test on \texttt{p\^{}(d+⌊d/\allowbreak{}D⌋)\ Gα} are as in the preceding
+section (Section~\ref{rh:acct:two-sufficient-tests-for-the-original-coefficien}). The high-precision arguments still have to be supplied.
+The data \code{computedJet} are, for \(d\ge1\): a program for the high-precision linear forms, a program for the corrections, the two curve constants \texttt{a} and \texttt{h}, a number \(k\) prime to \(p\), a packet, the residual table, \code{curveRows} for the corrections, \code{computedInputs}, and the entry equality of the second test of Section~\ref{rh:acct:two-sufficient-tests-for-the-original-coefficien} for the common product of the computed factors. The other hypotheses of the theorem are those of \code{comparison_of_curve_jet}. The module also proves \code{rescaled_of_computed_jet}, which reduces these data to the data of that second test.
+
+The test for this subsection is \href{\AmendURL/pra/docs/reports/grh_ipra_proof/tests/divided_theta.py}{\code{tests/divided_theta.py}}.
+The scalar checks eliminate \texttt{Y}, integrate twice and exponentiate
+over the rationals. They compare all four derivative sequences and
+the split construction through degree 18 at 2, 3, 5 and 7. A second
+construction recovers a prescribed prefactor and rejects a perturbed
+quadratic correction. These are formal examples, including the
+arithmetic stress case at 2.
+
+\textbf{What remains.} Construct the normalized CM parameters, the forms,
+the reduced curve data and the residual. Prove divisibility for the
+actual factors and identify their product with the original vacuum
+at the required precision, with its denominator bound. The
+criterion does not discharge the global determinant estimates or the
+two cofinal norm witnesses.
+
+Sections~\ref{sec:rh-curve-b} and~\ref{sec:rh-curve-c} continue from this criterion. The divisibility for the factors is derived from an integral twist relation, a cycle and a norm identity (Section~\ref{rh:acct:a-cyclic-twist-criterion}). The norm identity is replaced by two logarithmic derivative equations (Section~\ref{rh:acct:computed-characters-and-the-euler-test}), and the twist relation at all forms is obtained from one divisibility test on a univariate quotient (Section~\ref{rh:acct:the-univariate-twist-and-the-two-reduced-polynom}). The corrections, which are supplied form by form here, are reduced to one list of univariate coefficients in Section~\ref{rh:acct:one-derivative-check-for-the-matrix} and computed from the curve, under gcd tests, in Section~\ref{rh:acct:a-correction-determined-by-the-curve}. The reduced curve data are computed in Section~\ref{rh:acct:compute-the-reduced-exponent}. Each of these steps has hypotheses on the curve that are not proved for the intended CM curves. The normalized CM parameters, the forms, the residual and the identification of the product with the original vacuum, with its denominator bound, are not closed by any later subsection.

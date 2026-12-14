@@ -1,0 +1,204 @@
+\section{Ordinary RH: from theta words to the carry matrix}\label{sec:rh-carry}
+
+This section leads from the local coefficient identities of Section~\ref{sec:rh-theta} to the integrality of one transformed matrix at each prime. The entries of a fixed matrix are expressed by changed rows, each changed-row entry is priced by the selector at the trace height that the selector itself computes, and the priced entries are replayed into the determinant bound of Section~\ref{lm:sec:stack}. This is item 7 of the plan in Section~\ref{lm:sec:plan}.
+
+\subsection{What the library proves and what stays an input}\label{rh:carry:state}
+\textbf{Item 7 has a conditional integrality argument.} \adecl{TerminalNullJetFloor}{selector_floor} proves the signed price test. \adecl{TerminalNullCouplingThetaProductFloor}{theta_product_floor} applies it to a multiplier and a changed-row entry at the actual trace height. \adecl{TerminalDeterminantReplay}{replay_matrix} uses the bounded sums to prove integrality for one common matrix. \adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay} passes that result to the determinant bound. The restriction identities, exceptional entries, numerical prices and determinant costs of the changes of basis still have to be proved for the chosen family.
+
+The two product floor theorems \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor} and \code{finite_product_floor} take either a comparison or a finite source at the changed row's trace height. Both require a tariff after subtracting the valuation of the multiplying coefficient.
+
+The chain of implications in the library is therefore complete from a priced changed-row entry to \id{localStacks}, the local hypothesis of the determinant bound, and every link of it is conditional. The next table lists the links in the order in which they are applied. Their statements are given in Sections~\ref{lm:sec:carry} and~\ref{fr:sec:replay}. No module of the library proves an instance of \id{selectorTariff}, of \id{entryReplay} or of \id{columnReplay} for an actual network or family, and no module applies one of the three product floors.
+
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}p{.36\linewidth}X@{}}
+\toprule
+Library theorem & What it leaves as a hypothesis\\
+\midrule
+\adecl{TerminalNullCouplingThetaSelector}{theta_selector}, \adecl{TerminalNullCouplingFiniteSelector}{finite_selector} & The comparison or the finite source at the computed trace height, the table bounds, the fit of the tuple, the histogram inequality, the budget \(w\), and that the entry is not zero.\\[3pt]
+\adecl{TerminalNullJetFloor}{selector_floor}, \code{selector_strict_floor}, \code{selector_product_floor} & The numerical tariff \id{selectorTariff} at the computed height, width and fees.\\[3pt]
+\adecl{TerminalNullCouplingThetaProductFloor}{theta_product_floor}, \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor}, \code{finite_product_floor} & The original jet, the comparison or the finite source, and the tariff at the target lowered by the valuation of the multiplier.\\[3pt]
+\adecl{TerminalDeterminantReplay}{replay_matrix} & For every cell of the selected block an equality with a scaled bounded sum of terms that vanish or have valuation at least \(k\) (the restriction identity), and integrality of every auxiliary cell.\\[3pt]
+\adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay} & At each prime the two changes of basis with nonzero determinants, upper bounds for the valuations of both determinants, a lower bound for the valuation of the determinant of the metric, and the inequality between \id{stackFee} and the common upper row.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection{From theta words to the carry matrix}\label{lm:sec:carry}
+The next task is to express the entries of a fixed matrix in terms of the changed rows. Two subtleties are the type of the coefficient and the dependence of its degree on the network.
+
+\subsubsection{A coordinate version if the jet is not scalar}
+It is worth testing the scalar condition before spending time on a realization of \id{comparison}. A norm of a vector is not a scalarization that generally preserves a linear row identity. The following variant works with a free algebra and costs at most one unit of valuation at the very end, under explicit linearity assumptions. It is proved here on paper. The library does not contain it. The library has \id{finiteSource}, \id{finite_}\allowbreak{}\id{of_}\allowbreak{}\id{twist} and \id{finite_}\allowbreak{}\id{selector}, to which the text after the proof connects the proposition.
+
+\begin{proposition}[One extra power for vector descent]\label{lm:prop:descent}
+Let \(d>0\), let \(\cA\) be a finite free commutative \(\Z_{(p)}\)-algebra with an explicit basis, and let \(X^D=pU,\ UV=1,\ D\ge1\). Suppose \(G_\alpha\in\cA[1/p]\) have integral \(p^{2d}G_\alpha\) and satisfy the vector version of \eqref{lm:eq:theta} modulo \(p^{2d}\), with the scalar embedding omitted. Suppose the ordered expansion has integral scalar word polynomials, as required by the finite source plan. For each coordinate \(\ell\), the coefficients
+\[
+ G'_{\ell,\alpha}=[X^{D-1}G_\alpha]_\ell
+\]
+have integral \(p^dG'_{\ell,\alpha}\), and one table of natural multipliers modulo \(p^d\) for all words gives their cleared congruences. If a common rational linear combination \(L\) of the \(G_\alpha\) has \(\vord(L(G'_{\ell}))\ge k\) in every coordinate, with zeros allowed, then \(L(G)\in p^{k-1}\cA\).
+\end{proposition}
+\begin{proof}
+An ordered term of length \(i\) has \(2i\le d\). Put
+\[
+ H_i=(D-1)d+(p+1)i,\quad k_i=\lceil H_i/D\rceil,\quad
+ r_i=H_i+D-1-Dk_i .
+\]
+Then \(0\le r_i<D\) and \(X^{D-1+H_i}=p^{k_i}U^{k_i}X^{r_i}\). By \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRootWeight.lean\#L32}{\id{root_weight}},
+\[
+ \mathrm{expWeight}_i\,p^{k_i}\equiv p^d\,\mathrm{naturalWeight}_i
+ \pmod {p^{2d}}.
+\]
+Multiply the vector equality by \(X^{D-1}\). For the ordered term with prefactor word \(\beta\), take the least residue modulo \(p^d\) of
+\[
+ \left[U^{k_i}X^{r_i}V^d W_\beta\prod_{s=1}^{i}\Lambda_{e_s,j_s}\right]_\ell
+\]
+as its multiplier. Every target word uses this same table. The target dependence occurs only in the ordinary scalar coefficient of the term's word polynomial. Thus
+\(p^{2d}G'_{\ell,\alpha}\equiv p^d S_{\ell,\alpha}\pmod{p^{2d}}\)
+with \(S\) the natural weighted sum. Divide this ideal membership by \(p^d\) in the free module. This proves both the integrality and the congruence modulo \(p^d\). Finally \(X^{D-1}L(G)\in p^k\cA\). Multiply by \(XV\) to get \(pL(G)\in p^k\cA\), proving the last assertion.
+\end{proof}
+
+The natural plan must include a proof of its shape, truncation and multiplier bounds. Use the same tag encoding as in Proposition~\ref{lm:prop:theta} with zero on rejected tags. To reach \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean\#L36}{\id{finiteSource}}, prove \id{residue}\allowbreak{}\id{Equation} by the displayed congruence and the rational normal form rules. Another option is \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingTwistDescent.lean\#L31}{\id{finite_}\allowbreak{}\id{of_}\allowbreak{}\id{twist}} with \(u=1\). Apply \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSelector.lean\#L35}{\id{finite_}\allowbreak{}\id{selector}} to each projected scalar program. The vector argument needs an exact rational-coordinate model of multiplication by \(X^{D-1}\) and \(XV\), or a separate proof controlling the precision of their lifts when coefficients have denominators. A root in a residue algebra alone supplies neither. If the original identity has a scalar left side and a primitive coordinate of \(X^{D-1}\) is available, the existing unit descent avoids the extra power.
+
+The loss is incurred once on each vector estimate. It can still cost \(hr\) in a determinant, so one must test that cost in \eqref{lm:eq:three}. A more economical sufficient condition is that the final output map factor on the relevant submodule through \(X^{D-1}\) by an integral matrix. In this case applying that matrix to the proved coordinates incurs no loss. This is a finite system of linear congruences with a specified precision, or a rational linear system with \(p\)-integrality constraints when equality is needed.
+
+\subsubsection{The exact numerical output of the selector}
+Use \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSelector.lean\#L35}{\id{theta_}\allowbreak{}\id{selector}} in \id{Terminal}\allowbreak{}\id{Null}\allowbreak{}\id{Frame.}\allowbreak{}\id{Lift}\allowbreak{}\id{Dual}. For a generated model and a family network \(a\), the hypotheses include primality, \(I\le D\), \id{scales}, permutation, \id{limited}, \(b\le a.N\) and a proved \id{tableBounds}. All of them are memberships in the theory \(\Omega\) of the model at its generator. The condition \id{scales}\ \(p\ D\ I\ C\) is \(1\le D\), \(D=(p-1)C\) and \(p+1+I=D+C\). The theorem then computes a full network \(A'=\id{fullNetwork}\ a\ V\ b\), tariffs, labels, records \(T'\), targets \(Y'\), width \(r'\), degree \(d\), volume \(u\) and changed row. In particular
+\[
+ d=\id{trace}\allowbreak{}\id{Height}\allowbreak{}\id{Sum}\ Y'\ r'\ r',\qquad u=\id{volume}\ A'.Q\ b\ A'.m .
+\]
+The field \id{A'.Q} here is a local network parameter. Its type and role differ from the global rational code \(Q\). Choose an index \(i<A'.\mathrm{words}\), prove \id{tupleFits}, histogram sufficiency, and \(\id{Minor}\allowbreak{}\id{Budget.}\allowbreak{}\id{total}\le w\). For a nonzero entry \(q\) of this row and the comparison, which must be \id{Lift}\allowbreak{}\id{Subst.}\allowbreak{}\id{Theta.}\allowbreak{}\id{comparison} at the computed \(d\), the conclusion \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetPrice.lean\#L27}{\id{cleared}\allowbreak{}\id{Estimate}} reads
+\begin{equation}\label{lm:eq:sel}
+ p^J(C-1)d\le p^JD(\vord(q)+w+\sigma)+I\,\mathrm{fees}.
+\end{equation}
+Here \(p=\id{A'.p}\), \(J=\id{A'.J}\), \(\mathrm{fees}=\id{A'.fees}\), and \(\sigma=\href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnCost.lean\#L27}{\id{slotCost}}\ p\ A'.Q\ b\ d\) is the number of slots times \id{least}\allowbreak{}\id{Exponent} at \(p,d+1\). The factor \(C-1\) is the truncated difference. The width, height and fees belong to that very network. \adecl{TerminalNullCouplingFiniteSelector}{finite_selector} has the same hypotheses and the same conclusion, with \id{Lift}\allowbreak{}\id{Subst.}\allowbreak{}\id{finite}\allowbreak{}\id{Source} at the computed \(d\) in place of the comparison.
+
+For any signed target \(l\), the sufficient test
+\begin{equation}\label{lm:eq:tariff}
+ p^JD(l+w+\sigma)+I\,\mathrm{fees}\le p^J(C-1)d
+\end{equation}
+implies \(\vord(q)\ge l\) by transitivity and positive cancellation. The library has this step. The formula \eqref{lm:eq:tariff} is the definition \adecl{TerminalNullJetFloor}{selectorTariff}, applied to \(p,J,D,I,C,d,\sigma,w,\mathrm{fees}\) and a signed term \(l\). The theorem \code{selector_floor} holds in an arbitrary context \(\Gamma\) and for an arbitrary rational code \(x\):
+\begin{gather*}
+ \Gamma\vdash \id{prime}\ p,\quad \Gamma\vdash\id{scales}\ p\ D\ I\ C,\quad
+ \Gamma\vdash\id{selectorTariff}\ \dots\ l,\quad \Gamma\vdash\id{clearedEstimate}\ \dots\ x\\
+ \Longrightarrow\quad \Gamma\vdash l\le\id{value}\ p\ x .
+\end{gather*}
+Its proof adds the two inequalities, cancels \(I\,\mathrm{fees}\) and the equal \(w+\sigma\) terms, and then cancels the positive scale \(p^JD\). Positivity comes from the prime and from the clause \(1\le D\) of \id{scales}. To use it inside the theory of a generated model, put the four members of \(\Omega\) into a finite context and close the derivation there, as the product floors of Section~\ref{fr:sec:replay} do.
+
+An exact version exploiting discreteness replaces \(l\) on the left by \(l-1\) and uses a strict inequality. This is \code{selector_strict_floor}: from the negation of
+\[
+ p^J(C-1)d\ \le\ p^JD\big((l-1)+w+\sigma\big)+I\,\mathrm{fees}
+\]
+and the cleared estimate for \(x\) it derives \(l\le\id{value}\ p\ x\). It needs neither primality nor \id{scales}, since the case \(\id{value}\ p\ x+1\le l\) contradicts the strict test directly.
+
+If \(q=0\), prove integral membership directly. Never apply the valuation theorem to the zero code. The selectors require \id{nonzero} of the entry for this reason. The assumption on the degree is only used in proving the tariff. Do not set \(d\) by solving \eqref{lm:eq:tariff} and then silently substitute it for the computed trace height. The tariff at the computed height is a numerical inequality about the chosen network. It is an input of every theorem of this section.
+
+\subsubsection{A necessary interface between the two calculations}
+Here is a specific statement to prove for the chosen family before attempting any large asymptotic bound. For each prime, construct a single column transformation \(U_p\) and, for each entry, a bounded rational identity
+\begin{equation}\label{lm:eq:replay}
+ (T_pYU_p)_{ij}=\sum_{s<L_{ij}} c_{ijs}q_{ijs}.
+\end{equation}
+Each \(q_{ijs}\) must literally be the indicated changed-row entry, a certified integral exceptional term with a known order, or a specified coordinate descent as above. For nonzero \(c_{ijs}\) use target \(l=k_p-\vord(c_{ijs})\) in \eqref{lm:eq:tariff}, adding one where Proposition~\ref{lm:prop:descent} needs it. The induction on the number of summands has invariant that the partial sum, multiplied by \(p^{-k_p}\), is integral. It uses only closure under addition and multiplication. No cancellation between unverified terms is permitted. A cancellation essential for the gain must occur in a proved changed row or an exact regrouping before this test.
+
+The library has the consumer of this statement and not the statement. The product floors of Section~\ref{fr:sec:replay} give the bound for one summand \(c_{ijs}q_{ijs}\) with exactly the target \(k_p-\vord(c_{ijs})\). The induction on the number of summands is \amod{Analysis/LinearAlgebra/Determinants/RationalPrimeSumFloor}{RationalPrimeSumFloor.sum_floor} and \amod{Analysis/LinearAlgebra/Determinants/RationalPrimeIntegralTransfer}{RationalPrimeIntegralTransfer.integral_of_sum_floor}, and \code{replay_matrix} applies it to every cell. The identity \eqref{lm:eq:replay} itself, for an actual restriction map, is proved nowhere.
+
+To prove \eqref{lm:eq:replay}, expand the actual restriction map on a basis of the chosen short lattice. Commute the finite sums over the chosen translates, derivatives and the local row functional. Identify the recorded multiplicities and the change from monomials to fillings by an equality of finite matrices. Prove it on an arbitrary input basis vector first, and then apply it to the computed short columns. This order isolates determinant signs, factorials and basis denominators. Apply the same proof to every permitted output coordinate. For Proposition~\ref{lm:prop:descent} also show that the change of row commutes with the fixed projections, by induction on those sums. If the row itself varies with the coordinate, that proposition cannot be applied without a new intertwining identity.
+
+\textbf{The other half of the carry.} Record the basis change \(U_p\) as products of permutations, unipotent operations and diagonal pivots, or exhibit its determinant and inverse directly. Accumulate \(e_p\) from the pivots. For constraints given by multiple translates, a useful general fact is that the diagonal map from a lattice modulo an intersection to the sum of the separate quotients is injective. Thus intersection indices in valuation units cost at most their sum. Count a translate once only if its entire block is covered by that constraint. If these indices exceed the budget, compute the combined Smith data before trying to increase the gain.
+
+\subsubsection{Prime coverage}
+There are two possible schedules. The direct schedule proves \eqref{lm:eq:principal} at every tested prime. Where the main term vanishes, even a negative \(k_p\) proved by denominator clearing is legitimate, with its cost. The shorter schedule uses \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalTest.lean\#L35}{\id{cofinal_}\allowbreak{}\id{principal_}\allowbreak{}\id{test}}. Its \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalReduction.lean\#L26}{\id{residual}\allowbreak{}\id{Prime}} requires a small nonsplit prime and \id{ordinary}\allowbreak{}\id{Residue}, excluding \(p\equiv\pm1\pmod m\). On the complement one still needs \id{netIntegral}. The test \id{residualAt} already has the corresponding debit removed. \href{\github/blob/\PlanPinA/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalPaidLifts.lean\#L70}{\id{cofinal_}\allowbreak{}\id{paid_}\allowbreak{}\id{lifts}} supplies a bound
+\[
+ 15000\varphi(q_0)\,\mathrm{liftMultiplier}(m,p)\,X_p H\le L_p
+\]
+under its cofinal hypotheses. Use that payment once. In particular, after forming \(\lambda_p=mX_pH-L_p\) do not subtract the same allowance again. Spell out the cases \(p=2\), bad level, ramification, excluded residues and primes of the stored denominator. Off-support terms of the signed price also require proof. Primes outside the principal range are handled by the downstream product argument when its exact denominator guard is met.
+
+\subsection{From one changed row to the whole matrix}\label{fr:sec:replay}
+\subsubsection{Three adapters and the trace-height problem}
+A summand of the replayed cell is a rational multiple \(c\,R_i\) of a changed-row entry. Its floor is the object theorem \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean\#L57}{\id{selector_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}}: in any context, from \id{prime}\ \(p\), \id{scales}\ \(p\ D\ I\ C\), \id{nonzero}\ \(c\), \id{nonzero}\ \(x\), the tariff \id{selectorTariff} at the target \(k-\id{value}\ p\ c\) and the cleared estimate for \(x\), it derives
+\[
+ \id{nonzero}\ (c\cdot x)\quad\text{and}\quad k\le\id{value}\ p\ (c\cdot x).
+\]
+The valuation of the multiplier is charged once, in the target for \(x\). The proof is \id{selector_}\allowbreak{}\id{floor} followed by additivity of the valuation on a product of two nonzero codes.
+
+Three theorems of the library apply it in a generated model \(M,x\) with theory \(\Omega\), one for each source of the cleared estimate. For an existing \id{originalJet}, call \adecl{TerminalNullCouplingThetaProductFloor}{theta_product_floor}. For a proved comparison call \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor}, which uses \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSelector.lean\#L35}{\id{theta_}\allowbreak{}\id{selector}}. For a finite scalar plan call \code{finite_product_floor}, which uses \id{finite_}\allowbreak{}\id{selector} in the same position. The three statements differ in one hypothesis only. Their common part is as follows.
+
+\begin{itemize}
+\item \emph{Data.} A family network \(a\), a generated model, terms \(D,I,C,b,i,V,G,Z,w,c\), a program \(L\) with two variables for the coefficients, and a signed term \(k\).
+\item \emph{Hypotheses on the network, all members of \(\Omega\).} \id{prime}\ \id{a.p}, \(I\le D\), \id{scales}\ \id{a.p}\ \(D\ I\ C\), \id{a.permutation}, \id{a.limited}, \(b\le\id{a.N}\) and \id{tableBounds}\ \(V\ \id{a.m}\ \id{a.Q}\ b\).
+\item \emph{Computed objects.} \(A=\id{fullNetwork}\ a\ V\ b\), the tariffs \(W=\id{tariffsAt}\ A\ b\), the labels \(E=\id{fullLabels}\ \id{A.m}\ \id{A.Q}\), the records \(T\), the targets \(Y\), the width \(r=\id{width}\ \id{A.records}\ \id{A.Q}\),
+\[
+ d=\id{traceHeightSum}\ Y\ r\ r,\qquad U=\id{volume}\ \id{A.Q}\ b\ \id{A.m},
+\]
+and the changed row \(R=\id{A.changedRow}\ (\id{fillings}\ T\ \id{A.records}\ \id{A.Q})\ r\ d\ U\ L\).
+\item \emph{Hypotheses on the computed objects, all members of \(\Omega\).} \(i<\id{A.words}\), \id{tupleFits}\ \id{A.Q}\ \id{A.base}\ \id{A.records}\ \(i\), the histogram inequality \id{enough}\ (\id{histogram}\ \(A\ V\))\ \id{A.counts}\ \id{A.Q}\ \id{A.N}, and the budget \(\id{MinorBudget.total}\ \id{MinorBudget.chargeBody}\ \id{A.records}\ W\ V\ \id{A.Q}\le w\).
+\item \emph{The source at the computed height.} One of \id{Lift}\allowbreak{}\id{Subst.}\allowbreak{}\id{Theta.}\allowbreak{}\id{originalJet}\ \(a\ \Omega\ b\ D\ I\ d\ L\) (for \id{theta_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}), \id{Lift}\allowbreak{}\id{Subst.}\allowbreak{}\id{Theta.}\allowbreak{}\id{comparison}\ \(a\ \Omega\ b\ D\ d\ L\) (for \id{comparison_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}), or \id{Lift}\allowbreak{}\id{Subst.}\allowbreak{}\id{finite}\allowbreak{}\id{Source}\ \(a\ \Omega\ b\ D\ d\ L\) (for \id{finite_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}). The degree in the source is the term \(d\) computed above. It is not a free parameter.
+\item \emph{The tariff.} If \(\id{nonzero}\ c\in\Omega\) and \(\id{nonzero}\ (\id{entry}\ R\ i)\in\Omega\), then
+\[
+ \id{selectorTariff}\ \id{A.p}\ \id{A.J}\ D\ I\ C\ d\ (\id{slotCost}\ \id{A.p}\ \id{A.Q}\ b\ d)\ w\ \id{A.fees}\ \big(k-\id{value}\ \id{A.p}\ c\big)\in\Omega .
+\]
+The tariff is required only when both factors are nonzero.
+\item \emph{Conclusion.} \(\id{atLeast}\ \id{A.p}\ k\ \big(c\cdot\id{entry}\ R\ i\big)\in\Omega\), that is, the product is zero or its valuation at \id{A.p} is at least \(k\).
+\end{itemize}
+
+In the proof the product is assumed nonzero. \amod{Analysis/RationalArithmetic/Representations/RationalPrimeFactors}{RationalPrimeFactors.factors} gives that both factors are nonzero. The selector then gives the cleared estimate for the entry, and the six members of \(\Omega\) (prime, scales, the two nonzero statements, the adjusted tariff, the estimate) are put into one finite context in which \id{selector_}\allowbreak{}\id{product_}\allowbreak{}\id{floor} is closed by maximality. In \id{theta_}\allowbreak{}\id{product_}\allowbreak{}\id{floor} the original jet is first turned into a comparison by \adecl{TerminalNullCouplingThetaOriginalJet}{comparison_of_original_jet}. The two theorems of \id{Terminal}\allowbreak{}\id{Null}\allowbreak{}\id{Coupling}\allowbreak{}\id{Selector}\allowbreak{}\id{Floors} share this argument as one private lemma, which takes the estimate as an implication from the nonvanishing of the entry.
+
+What the three theorems leave open is the same in each case: the source at the height that the selector computes, the four conditions on the computed network, and the numerical tariff.
+
+\textbf{A type mismatch to anticipate.} \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalJet.lean\#L75}{\id{comparison_}\allowbreak{}\id{of_}\allowbreak{}\id{functional_}\allowbreak{}\id{jet}} concludes a comparison at \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean\#L44}{\id{curve}\allowbreak{}\id{Network}} \(s\,a\,H_c\,d\). Its edge count, gaps, number of sites and routes come from that construction. The selector recomputes \(d\) from the data. Reducing the types by declaring the two networks interchangeable would conceal a substantive layout condition.
+
+\textbf{Proposed layout proof.} First fix the cyclotomic labels and copies. Form the restriction table from the selected minor, fillings, grades and column directions. Prove the length, \id{tableBounds}, \id{tupleFits} and exact target digits. Compute \(d_0\) by summing the target heights. Only then form the degree-truncated edges from \(d_0\). Unfold \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean\#L40}{\id{curveEdges}}, \id{curve}\allowbreak{}\id{Network}, \id{fullNetwork}, \id{records}, \id{targets} and \id{trace}\allowbreak{}\id{Height}\allowbreak{}\id{Sum}. Prove that every read used to recompute the heights is unchanged. If a base or stride changes, supply an injective re-encoding plus equality of decoded digits. Should any size depend on the new edges, fix a common upper bound before encoding and prove zero padding on the surplus. Output the literal equality \(d=d_0\) and transport the comparison along it.
+
+Prove \id{permutation}, \id{limited} and the histogram inequality on the final network. The certificate must price its actual edge table and fees, even if its underlying coupling has a simpler presentation.
+
+\subsubsection{Synthesize the tariff from the restriction}
+Identify an unscaled restricted summand as \(c\,R_i\), where \(R_i\) is the entry computed by \id{changedRow}. Expand the exterior powers using a fixed ordering of columns, then expand each determinant with its permutation sign. Record all changes of direction, divided-power or ordinary factorial factors, scalar normalizations, coefficients of the test vector and row combinations exactly once. Prove the equality in rational arithmetic by induction on the blocks. Preserve zero summands. The valuation proof for a nonzero product uses \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedFactors.lean\#L23}{\id{factors}} to obtain both nonzero hypotheses.
+
+With \(\sigma=\id{slotCost}(p,Q_s,b,d)\) and \(Q_s\) the number of sites, the literal price \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean\#L23}{\id{selector}\allowbreak{}\id{Tariff}} is
+\begin{equation}\label{fr:eq:tariff}
+ p^J D(k-\vord c+w+\sigma)+I\,\mathrm{fees}
+ \ \le\ p^J(C\mathbin{\dot-}1)d .
+\end{equation}
+The minor budget requires \(w\) at least the computed total charge. Use \(D=(p-1)C,\ p+1+I=D+C\), with \(C=p+1\) inert and \(C=2\) ramified. For each nonzero summand compute the floor of the allowed \(k\) by one signed division by \(p^JD\). Take a common lower value or group terms by a stronger proved bound. The strict variant \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean\#L40}{\id{selector_}\allowbreak{}\id{strict_}\allowbreak{}\id{floor}} can certify \(k\) by a strict test at \(k-1\).
+
+\textbf{The guide's direction changes.} For a source label \(\tau\), partner \(\tau'\), let \(t\) count singleton columns, \(r\) count other columns below the cutoff and \(b\) their boxes. The useful combinatorial target from the \guide{jets-and-seesaw}{147}{direction estimate} is
+\[
+ \min(t_\tau/p^e,t_{\tau'}+r_{\tau'})
+  + r_\tau/p^e+\min(b_\tau/p^e,b_{\tau'}).
+\]
+Represent the two choices by Boolean comparisons after multiplying by \(p^e\). For each linear condition choose a least-valuation nonzero pivot, clear the other entries by integral ratios, and scale the pivot. A zero row costs zero. Use the original opposite directions for all simultaneous conditions. Taking \(p^e\)-th roots on the source side requires a specified extension and descent of the determinant cost. Prove that the computed histograms and \id{Minor}\allowbreak{}\id{Budget.}\allowbreak{}\id{total} respect the resulting bound. Recover the factor \(v_p(\pi)\) and any ramified quadratic correction before applying \eqref{fr:eq:tariff}.
+
+\subsubsection{Entry replay is an equality, with one scale}
+Write \(n=hv,\ u=hr\) and \(Y=[Y_s\ Z]\) with \(u\) selected columns. For each prime choose square invertible \(D_p,V_p\). A convenient form is \(V_p=\diag(p^{-k}U_p,I_{n-u})\). The carry matrix \(U_p\) is fixed for all rows. For \(j<u\) prove
+\[
+ (D_pYV_p)_{ij}
+    =p^{-k}\sum_{s<N_{ij}} f_{ij}(s,z_{ij}),\quad
+    f_{ij}(s,z_{ij})=0\quad\text{or}\quad \vord f_{ij}(s,z_{ij})\ge k.
+\]
+These are the exact roles of \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean\#L35}{\id{entryReplay}} and \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeSumFloor.lean\#L24}{\id{atLeast}}. In the first identity the ratio is coded with \(k.\mathrm{neg}\) in the numerator and \(k.\mathrm{pos}\) in the denominator. For \(j\ge u\) supply \id{integral} of the actual transformed cell. There is no local gain required there, but the column must still be accounted for.
+
+\textbf{The statements in the library.} Let \(\Omega\) be the theory of a generated model at its generator, and write \(A\cdot B\) for the coded product of two rational \(m\times m\) matrices. The module \adecl{TerminalDeterminantReplay}{entryReplay} defines, for a term \(y\) and a signed term \(k\), the proposition \id{entryReplay}\ \(\Omega\ p\ y\ k\): there are a summand program \(f\) with two variables and terms \(N,z\) such that the rational equality
+\[
+ y=\id{ratio}\ p\ k.\mathrm{neg}\ k.\mathrm{pos}\cdot\sum_{s<N}f(s,z)
+\]
+belongs to \(\Omega\), and \(\id{atLeast}\ p\ k\ f(s,z)\in\Omega\) for every term \(s\) with \((s<N)\in\Omega\). The entry \(y\) already includes the scaling in the column transformation. Both the length and the summand program can depend on the two indices of the cell. Here \id{atLeast}\ \(p\ k\ x\) is the formula \(\id{nonzero}\ x\rightarrow k\le\id{value}\ p\ x\), so a common lower bound imposes no constraint on a zero term.
+\begin{itemize}
+\item \code{replay_term}. If \(\id{prime}\ p\in\Omega\), the rational equality \(y=t\) is in \(\Omega\) and \(\id{atLeast}\ p\ k\ t\in\Omega\), then \(\id{atLeast}\ p\ k\ y\in\Omega\).
+\item \code{replay_integral}. If \(\id{prime}\ p\in\Omega\), \(\id{wellFormed}\ y\in\Omega\) and \id{entryReplay}\ \(\Omega\ p\ y\ k\) holds, then \(\id{integral}\ p\ y\in\Omega\). The termwise floors are first collected into one bounded universal formula of \(\Omega\). The object theorem \id{integral_}\allowbreak{}\id{of_}\allowbreak{}\id{sum_}\allowbreak{}\id{floor} is then closed in a finite context.
+\item \id{columnReplay}\ \(\Omega\ p\ D\ B\ V\ m\ u\ k\). For all terms \(i,j\) with \((i<m),(j<m)\in\Omega\): if \((j<u)\in\Omega\), then \id{entryReplay}\ \(\Omega\ p\ c_{ij}\ k\) holds for the cell \(c_{ij}\) of \((D\cdot B)\cdot V\), and if \((u\le j)\in\Omega\), then \(\id{integral}\ p\ c_{ij}\in\Omega\). One transformation \(V\) and one gain \(k\) serve the full selected block. The auxiliary columns have their own integrality obligation.
+\item \code{replay_matrix}. If \(\id{prime}\ p\in\Omega\) and \id{columnReplay}\ \(\Omega\ p\ D\ B\ V\ m\ u\ k\) holds, then \(\id{integralMatrix}\ p\ ((D\cdot B)\cdot V)\ m\in\Omega\). The case distinction \(j<u\) or \(u\le j\) is decided in \(\Omega\) by maximality, and the cell of a product is well formed by \id{product_}\allowbreak{}\id{cell_}\allowbreak{}\id{guard}.
+\item \adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay}. Fix source data \(z\), a metric \(H\) and a basis \(B\) of size \(m\), with \(\id{nonzero}\ (\det H)\) and \(\id{nonzero}\ (\det B)\) in \(\Omega\), numbers \(h,r,N\) and a signed program \(U\) for the upper row. Suppose that for every term \(p\) with \((p<N)\in\Omega\) and \(\id{prime}\ p\in\Omega\) there are matrices \(D,V\) and signed terms \(k,e,t,g\) such that \(\Omega\) contains \(\id{nonzero}\ (\det D)\) and \(\id{nonzero}\ (\det V)\), such that \id{columnReplay}\ \(\Omega\ p\ D\ B\ V\ m\ (hr)\ k\) holds, and such that \(\Omega\) contains
+\[
+ g\le\vord(\det H),\qquad \vord(\det D)\le t,\qquad \vord(\det V)\le e-hr\,k,\qquad
+ \id{stackFee}(\dots;k,e,t,g)\le U(p).
+\]
+Then \id{localStacks}\ \(z\ \det(\id{gramMatrix}\ H\ B\ m)\ h\ r\ N\ U\ \Omega\) holds. The fee is \id{stackFee} of Section~\ref{lm:sec:stack} at the data of \(z\) and the prime \(p\). The first \(hr\) columns are scaled at the common gain \(k\), and the fee for \(V\) uses exactly this multiplicity and gain. Both the metric and the basis are fixed for all primes. The proof is \id{replay_}\allowbreak{}\id{matrix} followed by \adecl{TerminalDeterminantGramModels}{local_stacks_of_gram}, which takes the integrality of \((D\cdot B)\cdot V\) as its hypothesis.
+\end{itemize}
+In the notation of the first paragraph, \(B\) is \(Y\), \(D\) and \(V\) are \(D_p\) and \(V_p\), \(m=n=hv\) and \(u=hr\). The conclusion \id{localStacks} says that at every prime \(p<N\) of the model there are signed \(k,e,t,g\) with \(g+2(hr\,k-e-t)\le\vord(Q)\) and \(\id{stackFee}(\dots;k,e,t,g)\le U(p)\), where \(Q\) is the Gram determinant. It is the hypothesis \id{rows} of \adecl{TerminalDeterminantUnsplitNet}{principal_net_of_unsplit} and the first clause of \id{stackEstimates} in \adecl{TerminalDeterminantValuationNet}{principal_net_of_stacks}.
+
+\textbf{Implementation sequence.} None of the following four steps is carried out in the library for a family. The theorems named in the fourth step are the ones just stated.
+\begin{enumerate}
+\item \id{restricted_}\allowbreak{}\id{cell}. Flatten the projection, translate, lift, restriction, basis and row sums into one bounded list. Decode a tuple by mixed-radix division with explicit zero-range cases. Use a separate term parameter for the row and column data. Prove equality via the repository finite-sum lemmas.
+\item \id{summand_}\allowbreak{}\id{floor}. Split zero, exceptional and ordinary cases. For ordinary summands call a selector adapter, that is, one of the three product floors above, with \eqref{fr:eq:tariff}. Reinsert integral coefficients by the product valuation. When the only available bound is for a sum with cancellation, group the cancelling terms into one new summand.
+\item \id{one_}\allowbreak{}\id{column_}\allowbreak{}\id{matrix}. Assemble \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean\#L65}{\id{column}\allowbreak{}\id{Replay}} with the chosen \(D_p,V_p\). Any proof for uncleared rows must still show the row-combination coefficients preserve the floor. For auxiliary columns prove actual integrality after filtering the rows.
+\item \id{local_}\allowbreak{}\id{prices}. Apply \href{\github/blob/\PlanPinB/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean\#L72}{\id{replay_}\allowbreak{}\id{matrix}} and \id{local_}\allowbreak{}\id{stacks_}\allowbreak{}\id{of_}\allowbreak{}\id{replay} with upper bounds on both determinant costs, a lower metric valuation and the one signed majorant. The factor \(p^{-k}\) was already included in \(V_p\). Counting it again in the summands makes the budget wrong.
+\end{enumerate}
+Failure of a termwise bound is evidence about this expansion. A direct proof of matrix integrality can still use the Gram interface without replay: \id{local_}\allowbreak{}\id{stacks_}\allowbreak{}\id{of_}\allowbreak{}\id{gram} asks for \id{integralMatrix} of \((D\cdot B)\cdot V\) and for the same four inequalities.
