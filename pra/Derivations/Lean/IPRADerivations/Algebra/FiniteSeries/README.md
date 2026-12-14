@@ -591,3 +591,22 @@ coefficients with the product of the two sums through `m`.
 [GradedProduct](GradedProduct.lean) states this as `jet_triangle_product`.
 The bound includes equality because the last stored degree is strictly
 less than `N`.
+
+## The first nonlinear coefficient at speed p
+
+If a series T has tangent p and support in the class of one modulo
+I, use [CongruenceRow](CongruenceRow.lean) to read the first
+possible nonlinear row of `T(pz) = G(T(z))`.
+[ScalarGap](ScalarGap.lean) gives `p^m T_m = p^m G_m + p T_m` for
+`m = I+1`. For p-divisible T and m below the precision exponent,
+[CoefficientTest](CoefficientTest.lean) and
+[ScalarCoefficient](ScalarCoefficient.lean) test a proposed residue
+using only T.
+
+When the input was obtained by clearing a derivative, use
+[WeightedInput](WeightedInput.lean) to extract the unit factor
+and [InputDivisibility](InputDivisibility.lean) to multiply by the
+complementary power. [RawScalarInput](RawScalarInput.lean) combines
+these operations. At m = p² specialization gives
+[PrimeSquareInput](PrimeSquareInput.lean). A [change of multiplier](DivisibleShift.lean)
+then removes the factorial in [PrimeSquareResidue](PrimeSquareResidue.lean).

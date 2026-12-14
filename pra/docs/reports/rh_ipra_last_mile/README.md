@@ -1565,3 +1565,60 @@ intended family remain open. The [Kummer identities](../../../Derivations/Lean/I
 eliminate both second coordinates from the product of the two
 first coordinates at a sum and a difference. The degree bound for
 multiplication by the prime still needs a proof.
+
+## One derivative in the inert case through `3a6172dce`
+
+**Item 6.** The new [inert criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertResidue.lean) asks for a
+single congruence on the raw curve history. Put `m = p²` and let
+`A` be the mth derivative at zero of the second coordinate before
+substituting `pz`. The history can [stop at m](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveHistoryPrefix.lean).
+For the proposed leading coefficient `B`, test the following when
+`m ≤ d`.
+
+```
+A + p^p B ≡ 0   mod p^(p+1)
+```
+
+In the coefficient packet, the congruence means divisibility by
+`p^(p+1)` of the sum computed at precision `p^(2d)`. It does not
+assume that an arbitrary quotient representation can be reduced
+to a smaller one. Below degree `m` there is no derivative test.
+
+**Why this suffices.** Let `k = 2d`. Filter the translated parameter
+at `pz` to degrees congruent to one modulo `m−1`, obtaining `T`.
+Use the orbit average to change coordinates. This gives
+`T(pz) = G(T(z))` for the conjugate `G` of multiplication by `p`.
+At degree `m`, [the support and tangent](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CongruenceRow.lean)
+give the [following equality](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarGap.lean) modulo `p^k`.
+
+```
+p^m T_m = p^m G_m + p T_m
+```
+
+Multiply by `p^(k−1−m)`. The left side vanishes because every
+coefficient of `T` is divisible by `p`. The [input test](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarCoefficient.lean)
+`p^(k−m) T_m + p^(k−1) B = 0` now gives
+`p^(k−1) G_m = p^(k−1) B`.
+[Cancel after projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarInput.lean) to get the row
+required by the [residue equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueEquation.lean).
+This [argument on the curve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveScalarInput.lean) bypasses the
+order test on the unfiltered multiplication polynomial.
+
+**Removing the weight.** The filter [keeps degree m](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertDerivative.lean),
+so `T_m = w A` with `w m! ≡ p^m` modulo `p^k`. Write
+`m! = p^v u`. We have [v = p + 1](../../../Derivations/Lean/IPRADerivations/Combinatorics/FactorialPrimeSquare.lean) and
+[m + v ≤ k](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PrimeSquareInput.lean). Multiply the weight identity
+by `p^(k−m−v)`. This gives
+`u p^(k−m) T_m = p^(k−v) A`. The [unit computation](../../../Derivations/Lean/IPRADerivations/Combinatorics/FactorialSquareUnit.lean)
+gives `u ≡ 1` modulo `p`. Thus the displayed raw congruence implies
+the [input test](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RawScalarInput.lean) by cancelling only the unit.
+
+[Scalar examples](tests/inert_derivative.py) compare the weighted
+and raw tests at two precisions, including cases where no choice
+of residue works. For `a = 0` they give `B = −1` at 3, 7 and 11.
+At 5 and 13 the derivative fails divisibility even by `p^p`.
+
+The actual raw congruence for the CM family remains to be proved,
+along with the action at α, the split maps and the generator tests.
+The ramified criterion is separate. Its scalar leading coefficient
+assumption still needs justification for the chosen model.

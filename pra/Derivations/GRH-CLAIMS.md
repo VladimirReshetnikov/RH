@@ -12930,6 +12930,14 @@ identifies the extension curve with the image of the base curve.
 [The resulting criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLinear.lean) still needs the maps,
 the action at α and the residue tests.
 
+The [inert derivative criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertResidue.lean)
+replaces the order and leading term tests on multiplication by p
+by one congruence. If p² is stored, its [raw derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertDerivative.lean)
+must equal −p^p times the proposed leading coefficient modulo
+p^(p+1). This uses the [projected row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarInput.lean) and
+[Wilson's theorem on the unit part](Lean/IPRADerivations/Combinatorics/FactorialSquareUnit.lean).
+The congruence for the intended CM data remains open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

@@ -166,3 +166,7 @@ When only the first coordinate matters, [EulerKummer](EulerKummer.lean)
 gives the doubling formula and the product of the first coordinates
 at the sum and the difference. The identities hold in any commutative
 ring and keep the denominators explicit.
+
+[CurveHistoryPrefix](CurveHistoryPrefix.lean) allows a computation
+to stop at the requested derivative. Each of the four columns agrees
+at that row with the corresponding column in any longer history.
