@@ -335,6 +335,7 @@ import IPRADerivations.Algebra.FiniteSeries.TwistSum
 import IPRADerivations.Algebra.FiniteSeries.TwistProjection
 import IPRADerivations.Algebra.FiniteSeries.SeedProjection
 import IPRADerivations.Algebra.FiniteSeries.ScalarSeparation
+import IPRADerivations.Algebra.FiniteSeries.NumeralSeparation
 import IPRADerivations.Algebra.FiniteSeries.EulerOperator
 import IPRADerivations.Algebra.FiniteSeries.LogProduct
 import IPRADerivations.Algebra.FiniteSeries.EulerProduct
