@@ -634,6 +634,7 @@ import IPRADerivations.Algebra.DividedPowers.OrdinarySecondTarget
 import IPRADerivations.Algebra.DividedPowers.OrdinarySecondReduction
 import IPRADerivations.Algebra.DividedPowers.OrdinaryLogSecond
 import IPRADerivations.Algebra.DividedPowers.OrdinaryLogDilation
+import IPRADerivations.Algebra.DividedPowers.OrdinaryRamifiedLog
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
 import IPRADerivations.Algebra.DividedPowers.FactorialScalars
