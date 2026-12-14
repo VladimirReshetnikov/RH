@@ -473,6 +473,11 @@ import IPRADerivations.Algebra.DividedPowers.CurveMotion
 import IPRADerivations.Algebra.DividedPowers.CurveThetaMotion
 import IPRADerivations.Algebra.DividedPowers.ThetaSpeedSum
 import IPRADerivations.Algebra.DividedPowers.ThetaPairProducts
+import IPRADerivations.Algebra.DividedPowers.TableConstantSub
+import IPRADerivations.Algebra.DividedPowers.ThetaPoint
+import IPRADerivations.Algebra.DividedPowers.EulerThetaAddition
+import IPRADerivations.Algebra.DividedPowers.CurveThetaAddition
+import IPRADerivations.Algebra.DividedPowers.WeightedThetaAddition
 import IPRADerivations.Algebra.DividedPowers.TableRescaleProduct
 import IPRADerivations.Algebra.DividedPowers.TableRescaleDerivative
 import IPRADerivations.Algebra.DividedPowers.TableRescale
