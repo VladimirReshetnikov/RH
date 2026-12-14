@@ -359,6 +359,9 @@ import IPRADerivations.Algebra.FiniteSeries.LogDifferentialProduct
 import IPRADerivations.Algebra.FiniteSeries.LogOuterVelocity
 import IPRADerivations.Algebra.FiniteSeries.LogWeightInner
 import IPRADerivations.Algebra.FiniteSeries.RootPowerAction
+import IPRADerivations.Algebra.FiniteSeries.RootPowerOffset
+import IPRADerivations.Algebra.FiniteSeries.SumActionScale
+import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
