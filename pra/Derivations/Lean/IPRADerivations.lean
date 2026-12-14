@@ -458,6 +458,8 @@ import IPRADerivations.Algebra.DividedPowers.WeightedAddition
 import IPRADerivations.Algebra.DividedPowers.OrdinaryEvaluation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryExpression
 import IPRADerivations.Algebra.DividedPowers.OrdinaryInverse
+import IPRADerivations.Algebra.DividedPowers.OrdinaryAddition
+import IPRADerivations.Algebra.DividedPowers.OrdinarySum
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
