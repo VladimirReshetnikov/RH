@@ -298,6 +298,8 @@ import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitProjection
+import IPRADerivations.Algebra.FiniteSeries.OrbitCoordinate
+import IPRADerivations.Algebra.FiniteSeries.OrbitSeed
 import IPRADerivations.Algebra.FiniteSeries.LinearTwist
 import IPRADerivations.Algebra.FiniteSeries.DegreeClass
 import IPRADerivations.Algebra.FiniteSeries.CongruencePart
