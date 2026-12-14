@@ -326,6 +326,7 @@ import IPRADerivations.Algebra.FiniteSeries.SupportPower
 import IPRADerivations.Algebra.FiniteSeries.WordIndex
 import IPRADerivations.Algebra.FiniteSeries.WordSupport
 import IPRADerivations.Algebra.FiniteSeries.WordDegreeAdd
+import IPRADerivations.Algebra.FiniteSeries.DegreeLayers
 import IPRADerivations.Algebra.FiniteSeries.WordDegreeBounds
 import IPRADerivations.Algebra.FiniteSeries.DegreeWeights
 import IPRADerivations.Algebra.FiniteSeries.WordDilation
