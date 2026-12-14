@@ -43,6 +43,9 @@ itself has no GRH imports.
 | Transfer vanishing and finite sums from plain to packed tables | [WordLow](WordLow.lean), [WordSums](WordSums.lean), [WordLift](WordLift.lean) |
 | Expand a double sum by an ordered pair of words | [WordRows](WordRows.lean), [WordGrid](WordGrid.lean), [WordExpansion](WordExpansion.lean) |
 | Pack occurrence lists and handle the empty product and omitted degrees | [WordOccurrences](WordOccurrences.lean), [WordOverflow](WordOverflow.lean) |
+| Recover the source word and degree at a table position | [WordReconstruction](WordReconstruction.lean), [WordTarget](WordTarget.lean) |
+| Sum isolated coefficients and expand multiplication by a word table | [SingleSlot](SingleSlot.lean), [WordMonomialSum](WordMonomialSum.lean), [WordTableProduct](WordTableProduct.lean) |
+| Distribute right multiplication and a fixed scalar action over a sum | [RightProduct](RightProduct.lean), [ActionSum](ActionSum.lean) |
 
 ## Counting repeated monomials
 

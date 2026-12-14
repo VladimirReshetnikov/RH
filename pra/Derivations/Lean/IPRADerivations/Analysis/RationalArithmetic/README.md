@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **312 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **313 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -22,7 +22,7 @@ This directory contains **312 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Norms/` | 23 | Polynomial norms and Gaussian-rational norm bounds. |
 | `OrderBounds/` | 20 | Slack removal and Gaussian term/division budgets. |
 | `Powers/` | 28 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
-| `Representations/` | 14 | Canonical rational/Gaussian encodings. |
+| `Representations/` | 15 | Canonical rational/Gaussian encodings and [nonzero rational factors](Representations/RationalPrimeFactors.lean). |
 | `Scaling/` | 3 | Dyadic and rational scaling lemmas. |
 | `Spans/` | 42 | Row-span pivoting, membership, minors, rank, and annihilators. |
 | `Translations/` | 4 | Translation invariance and shift lemmas. |

@@ -64,3 +64,52 @@ allows independent choices of integral transforms at each prime. The
 [global estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean)
 requires a common upper row evaluated at the exact valuation price.
 The two applications of `gramNorms` in `rh_of_gram_norms` remain open.
+
+## Progress through `1f44c895b`
+
+**Items 1 and 2 have their finite proofs.** For item 1,
+[`word_exponential_read`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialRead.lean)
+proves `exponentialRead` in a generated model for arbitrary stored
+tables under the prime, routing and arithmetic bounds. Each ordered
+choice retains its multiplicity. The [pointwise calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedTag.lean)
+matches a decoded summand before the four sums are taken. The three
+outer ranges can be extended to their stored lengths because the
+[omitted terms vanish](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaBoxTail.lean).
+[`comparison_of_original_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean)
+uses the result on the corrected table. Item 6 still has to produce
+the uncorrected jet and prove its integrality and coordinate identities.
+
+Run `python3 tests/word_read.py` from this directory to compare exact
+ordered expansion with modular convolution in the two-variable example
+from section 10. The [test](tests/word_read.py) checks the decoded
+arithmetic with zero residual and scalar table entries. At address 112
+it finds 54 before normalization and 1458 in coordinate 4 afterwards.
+The nonzero coordinate illustrates why the scalar comparison needs
+a separate proof.
+
+**Item 7 has a conditional integrality argument.**
+[`selector_floor`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean)
+proves the signed price test. [`theta_product_floor`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProductFloor.lean)
+applies it to a multiplier and a changed-row entry at the actual trace
+height. [`replay_matrix`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean)
+uses the bounded sums to prove integrality for one common matrix.
+[`local_stacks_of_replay`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean)
+passes that result to the determinant bound. The restriction identities,
+exceptional entries, numerical prices and determinant costs of the
+changes of basis still have to be proved for the chosen family.
+
+**The exact budget test in section 9 now applies to the ordinary queries.**
+[`original_net_iff_maximum`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMaximum.lean)
+uses signed floor division. [`maximum_iff_valuation`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean)
+keeps the norm, replication, scale and rank parameters fixed and
+eliminates the existential height. In
+[`ceilingNorms`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean), the test at the computed
+maximum (`false`) is necessary for these witnesses. Reserving one
+numerator unit after multiplication by the field degree (`true`) is
+sufficient. A failure only of the stricter test is inconclusive.
+
+The [conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean)
+requires the reserved comparison and all the other witness conditions
+at both cutoffs. Neither query is discharged. The common family, rank,
+CM calculation and joint cost estimates in items 3 through 8 remain
+the main construction problems.

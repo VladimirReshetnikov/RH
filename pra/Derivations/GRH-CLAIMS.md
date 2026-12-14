@@ -12283,8 +12283,11 @@ admissible contribution with the original tagged summand modulo
 [`word_transfer_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWordRead.lean) moves the correction across
 the normalized coordinate read. [`comparison_of_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparisonJet.lean)
 chooses one corrected plain prefactor before introducing the word and
-coordinate. Its inputs still include integrality, the original perturbed
-jet identity and the finite coefficient equality `exponentialRead`.
+coordinate. [`word_exponential_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialRead.lean)
+proves the finite expansion by summing over prefactor words, labels,
+powers and lengths. [`comparison_of_original_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean)
+now needs the actual original jet and integrality. The coefficient
+identity for arbitrary stored tables is proved internally.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
@@ -12300,12 +12303,28 @@ the size bound, weighted sum bound, common budget and period inequality.
 [`rh_of_gram_norms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean) applies this
 sufficient criterion at the cutoff and twice the cutoff.
 
-**Remaining application to RH.** Prove `exponentialRead` by summing
-the weighted tuple contributions and prefactor over exactly the tag
-box. Construct the actual local algebra, original jet and residual,
-including integrality and the comparison with the scalar target.
-Produce one family of independent short columns and its metric, prove
-the carry and lift estimates at the required primes, and bound the
+**Local integrality.** [`theta_product_floor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProductFloor.lean)
+applies the tariff at the computed trace height. A rational multiplier
+changes the target by its own valuation. The [sum bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeSumFloor.lean)
+requires a lower bound only on nonzero terms.
+[`local_stacks_of_replay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean)
+allows a bounded rational sum for each selected entry of the transformed
+basis, with one gain and one column transformation at each prime. The
+auxiliary entries must be integral as well.
+
+**Testing a proposed norm.** [`principalMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalMaximum.lean)
+computes the largest height numerator allowed by the signed residual
+on the norm's schedule. [`maximum_iff_valuation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean)
+eliminates the free height without changing the norm or dimensions.
+[`rh_of_reserved_ceilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean)
+suffices if each query passes the integer comparison one numerator
+unit below the scaled maximum. The relaxed test at the maximum is
+necessary for the same witnesses.
+
+**Remaining application to RH.** Construct the actual local algebra,
+original jet and residual, including integrality and the comparison
+with the scalar target. Produce one family of independent short columns and its metric, prove
+the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
 cofinal norm witnesses remain open.
 
