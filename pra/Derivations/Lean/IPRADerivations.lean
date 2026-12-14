@@ -554,6 +554,10 @@ import IPRADerivations.Algebra.DividedPowers.GaussianParity
 import IPRADerivations.Algebra.DividedPowers.GaussianWeights
 import IPRADerivations.Algebra.DividedPowers.TableFinite
 import IPRADerivations.Algebra.DividedPowers.TableAffineRows
+import IPRADerivations.Algebra.DividedPowers.TableBinomialNumeral
+import IPRADerivations.Algebra.DividedPowers.CurveNinthPolynomial
+import IPRADerivations.Algebra.DividedPowers.CurveNinth
+import IPRADerivations.Algebra.DividedPowers.SepticSquareResidue
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
