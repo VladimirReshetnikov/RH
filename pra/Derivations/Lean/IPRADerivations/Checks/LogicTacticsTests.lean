@@ -205,6 +205,28 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) :
   · exact .eqRefl _
   · exact .eqRefl _
 
+-- A goal may already be elaborated at the literal arity 2.
+private example {Γ : List (Fm PTm 2)} (a : PTm 1) :
+    Γ ⊢[PRAAx] var 0 + Syn.shift a ≐ var 0 + Syn.shift a := by
+  ipra_scope i sh Δ shifting [a]
+  change Δ ⊢[PRAAx] i + a' ≐ i + sh a
+  exact .eqRefl _
+
+private example {Γ : List (Fm PTm 2)} (a : PTm 0) :
+    Γ ⊢[PRAAx] var 1 + Syn.shift (Syn.shift a) ≐ var 1 + Syn.shift (Syn.shift a) := by
+  ipra_scope [r, i] sh Δ shifting [a]
+  have _ : i = var 0 := rfl
+  change Δ ⊢[PRAAx] r + a' ≐ r + sh a
+  exact .eqRefl _
+
+private example {Γ : List (Fm PTm 0)} : Γ ⊢[PRAAx] zero ≐ zero := by
+  fail_if_success ipra_scope _ _ _
+  exact .eqRefl _
+
+private example {Γ : List (Fm PTm 1)} : Γ ⊢[PRAAx] zero ≐ zero := by
+  fail_if_success ipra_scope [r, i] sh Δ
+  exact .eqRefl _
+
 /-! ## `ipra_by_contra` and `ipra_by_cases`: QF DNE and excluded middle -/
 
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (A : Fm PTm n) (hAQF : A.QF)

@@ -1214,6 +1214,9 @@ private def peelOneSucc? (e : Expr) : MetaM (Option Expr) := do
   let eW ← instantiateMVars (← whnfR e)
   if eW.isAppOfArity ``Nat.succ 1 then
     return some eW.getAppArgs[0]!
+  -- A closed arity can reduce to a literal even when it arose by shifting.
+  if let some k := natLitOf? eW then
+    return if k == 0 then none else some (mkNatLit (k - 1))
   if eW.isAppOfArity ``HAdd.hAdd 6 then
     let a := eW.getAppArgs
     if let some k := natLitOf? a[5]! then
