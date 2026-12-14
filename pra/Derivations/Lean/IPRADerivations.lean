@@ -353,6 +353,8 @@ import IPRADerivations.Algebra.FiniteSeries.EulerSeeds
 import IPRADerivations.Algebra.FiniteSeries.FourierPoints
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRows
+import IPRADerivations.Algebra.FiniteSeries.JetMapInitial
+import IPRADerivations.Algebra.FiniteSeries.LogWeightProjection
 import IPRADerivations.Algebra.FiniteSeries.JetEulerRectangle
 import IPRADerivations.Algebra.FiniteSeries.LogWeightSums
 import IPRADerivations.Algebra.FiniteSeries.LogWeightEuler
