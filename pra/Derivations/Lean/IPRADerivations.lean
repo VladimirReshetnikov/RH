@@ -298,6 +298,8 @@ import IPRADerivations.Algebra.FiniteSeries.DegreeClass
 import IPRADerivations.Algebra.FiniteSeries.TwistSum
 import IPRADerivations.Algebra.FiniteSeries.TwistProjection
 import IPRADerivations.Algebra.FiniteSeries.SeedProjection
+import IPRADerivations.Algebra.FiniteSeries.EulerOperator
+import IPRADerivations.Algebra.FiniteSeries.LogProduct
 import IPRADerivations.Algebra.FiniteSeries.FourierPoints
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
