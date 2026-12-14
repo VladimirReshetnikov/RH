@@ -432,6 +432,7 @@ import IPRADerivations.Algebra.DividedPowers.TableSumProducts
 import IPRADerivations.Algebra.DividedPowers.TableTriangle
 import IPRADerivations.Algebra.DividedPowers.TableGradedProduct
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationProduct
+import IPRADerivations.Algebra.DividedPowers.TableEvaluationHom
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationInitial
 import IPRADerivations.Algebra.DividedPowers.TableActionSlope
 import IPRADerivations.Algebra.DividedPowers.TablePowerSlope
