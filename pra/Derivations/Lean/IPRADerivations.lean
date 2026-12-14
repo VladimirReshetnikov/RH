@@ -11030,6 +11030,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LiteralRatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductEndpoint
 import IPRADerivations.Foundations.FilteredProduct
 import IPRADerivations.Foundations.BlockedProduct
+import IPRADerivations.Foundations.BlockedSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparatorTailBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparatorSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffEndpoint
