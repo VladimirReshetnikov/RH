@@ -461,6 +461,29 @@ determines the [linear action](EvaluationLinearTerm.lean) on that multiple. When
 [every coefficient is divisible by p](JetDivisibility.lean),
 [replace the linear term](RescaleTangent.lean) by `Pz` after evaluation.
 
+### Recovering a filtered coordinate from one symmetry
+
+If `Y(Z z) = g(Y(z))`, [iterate the substitution](RescaleIteration.lean)
+to obtain the action of every power of `Z`. [Character averaging](CharacterAverage.lean)
+selects one degree class, multiplied by the order of `Z`. The
+[orbit polynomial](OrbitAverage.lean) computes the same sum before
+substitution. An inverse of the order gives the
+[projection](OrbitProjection.lean). [Prime and square seeds](OrbitSeed.lean)
+supply the required inverse and separation from the twist data.
+
+For class one, [remove the constant](EvaluationConstant.lean) and
+[replace the linear term](CoordinateTangent.lean) after evaluation.
+[Opposite coefficients](EvaluationOpposite.lean) express the
+[normalized coordinate](CoordinateNormalization.lean) as `z − E(z)`
+with `E` of order at least two. [OrbitCoordinate](OrbitCoordinate.lean)
+combines these steps.
+
+If the symmetry is only available in an extension, [map the selected
+class](CongruenceMap.lean), then use a [linear retraction](LinearRetraction.lean).
+[Substitution](LinearEvaluation.lean) descends because all powers of
+the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
+applies the normalization after returning to the base algebra.
+
 ### Reading the first surviving term
 
 * [Products and powers](PowerLeading.lean) at the sum of the order

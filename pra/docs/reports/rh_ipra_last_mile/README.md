@@ -1320,3 +1320,53 @@ proved uniformly for the intended CM curves in the chosen algebras.
 These results supply the local parameter calculation conditional on
 those inputs. The logarithmic identities, the comparison with the
 reduced forms, and the global rank and norm estimates remain open.
+
+## Computing the coordinate by a cyclic action through `ade996aac`
+
+**Item 6.** The [ramified](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSymmetry.lean) and
+[inert](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetry.lean) theorems now compute the change of
+coordinate. Supply two polynomial actions on the full translated
+table `y`, at the same precision as above.
+
+- `y(Pz) = f(y)` with the projected test on `f` as before.
+- `y(Zz) = g(y)` for one separated generator of order `I`. This
+  identity can be taken in an extension in the inert case.
+
+The [averaging seeds](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitSeed.lean) use the same lifted scalar
+or inverse norm residue as the twist calculation. [Iteration](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RescaleIteration.lean)
+gives `g^∘i(y) = y(Z^i z)` including the zeroth iterate. Thus the
+[polynomial in the outer variable](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitAverage.lean)
+
+`C(t) = I⁻¹ ∑_{0 ≤ i < I} Z^(−i) g^∘i(t)`
+
+satisfies `C(y) = T` by [character averaging](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CharacterAverage.lean)
+and [inversion of the order](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitProjection.lean). For a
+[symmetry in an extension](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSymmetryDescent.lean), the
+forward map preserves products. The projection back to the base
+must be a retraction on normalized elements and
+[linear over the base](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearRetraction.lean).
+This suffices to [descend evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearEvaluation.lean)
+since each power of the argument comes from the base.
+
+The [translated coordinate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedInitial.lean) is divisible
+by `p` with tangent `p`. Since `T` has the same constant and
+linear terms as `y`, [normalization](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateNormalization.lean)
+replaces the first two coefficients of the outer polynomial by
+zero and one after evaluation. This produces `H(t) = t − E(t)`
+with `E` of order two or higher,
+[directly](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitCoordinate.lean) or [after descent](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitDescent.lean).
+The [curve criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSymmetry.lean) therefore needs no
+separately supplied `H`.
+
+[Tests](tests/orbit_coordinate.py) at `p = 3` use an eighth root in
+a quadratic extension modulo `3^34` and compare all eight iterates
+with rescalings. The projected polynomial agrees with the one
+obtained by rational inversion for `a = 0, 3`. A scalar example at
+`p = 7` perturbs the tangent of the generator by `7^25` modulo
+`7^26`. The average has the wrong tangent, and both it and its
+normalization give the correct selected series.
+
+**Still open.** The two action identities, residue conditions and
+the inert extension maps need uniform arithmetic realizations on
+the intended CM curves. The logarithmic twist, reduced comparison
+and global determinant estimates remain separate obligations.

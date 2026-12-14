@@ -12873,6 +12873,14 @@ checked when `I+1 ≤ d`. The [actual coefficient](Lean/IPRADerivations/Analytic
 can differ from `b` at full precision. Uniform CM instances and
 the logarithmic identities remain open.
 
+The [ramified](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSymmetry.lean) and [inert](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetry.lean)
+generator calculations replace the coordinate identity by one
+polynomial action of the lifted symmetry. They compute the
+[average of the iterates](Lean/IPRADerivations/Algebra/FiniteSeries/OrbitAverage.lean) and
+[normalize the coordinate](Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateNormalization.lean).
+Inert descent requires a retraction linear over the base.
+The two actions and residue tests remain arithmetic inputs.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
