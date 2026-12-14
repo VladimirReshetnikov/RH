@@ -20,16 +20,16 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem map_network_form (f : PTm 2) (q F R S p J r t x d L P M h : PTm n)
+theorem map_network_rows (f : PTm 2) (q F R S p J r t x d L P M h j : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw p J))
     (hom : Γ ⊢[PRAAx] coeffHom f q F R S p J r t x)
     (row : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift L) ⟶
       inst2 f (entry (Syn.shift (entry P h)) (var 0)) (Syn.shift x) ≐
-        entry (Syn.shift (entry M h)) (var 0))) :
+        entry (Syn.shift (entry M j)) (var 0))) :
     Γ ⊢[PRAAx] jetMap f (wordLength d L) x (networkForm q F R S d L P h) ≐
-      networkForm p J r t d L M h := by
+      networkForm p J r t d L M j := by
   refine map_linear_form f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hom row ?_
   ipra_enter [hu] with [hq,hp,hF,hR,hJ,hr,hom] using
     [subst_coeffHom,subst_variableTable,subst_wordLength,subst_jetMap,pw]
@@ -41,6 +41,18 @@ theorem map_network_form (f : PTm 2) (q F R S p J r t x d L P M h : PTm n)
   refine (jet_map_congr f _ _ src).eqTrans (Prf.eqTrans ?_ dst.eqSymm)
   exact (jet_map_monomial f _ _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans
     (jet_monomial_congr _ _ _ (.eqRefl _) hom.andE₂.andE₁)
+
+theorem map_network_form (f : PTm 2) (q F R S p J r t x d L P M h : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
+    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw p J))
+    (hom : Γ ⊢[PRAAx] coeffHom f q F R S p J r t x)
+    (row : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift L) ⟶
+      inst2 f (entry (Syn.shift (entry P h)) (var 0)) (Syn.shift x) ≐
+        entry (Syn.shift (entry M h)) (var 0))) :
+    Γ ⊢[PRAAx] jetMap f (wordLength d L) x (networkForm q F R S d L P h) ≐
+      networkForm p J r t d L M h :=
+  map_network_rows f q F R S p J r t x d L P M h h hq hp hF hR hJ hr hom row
 
 def residueRow (p F L P M h : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift L) ⟶
@@ -60,6 +72,7 @@ theorem full_form (q p F R S t d L P M h : PTm n)
   ipra_enter [hu] using [subst_entry,subst_inst2]
   exact (project_body _ _ _).eqTrans (row.allOpen.wk.impE hu)
 
+#print axioms map_network_rows
 #print axioms map_network_form
 #print axioms full_form
 
