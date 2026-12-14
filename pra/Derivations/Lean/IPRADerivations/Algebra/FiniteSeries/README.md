@@ -1,0 +1,47 @@
+# Finite series in iPRA
+
+Back to [Algebra](../README.md).
+
+Use this library when the precision `N` is itself a term of iPRA. A series
+is a code for the coefficients in degrees `0` through `N-1`. Both the
+length and the number of terms in an outer sum can vary inside one
+derivation. For lists of integer terms at a fixed external precision,
+see [TruncatedSeries](../TruncatedSeries.lean).
+
+## Using a coefficient system
+
+Import the module that proves the required result and open
+`LeanProofs.IPRA.Algebra.FiniteSeries`. Generic proofs take
+`[Coefficients]`. A concrete application supplies the programs and the
+substitution and arithmetic proofs in [Coefficients](Coefficients.lean).
+The arithmetic fields are iPRA derivations under the bounds in each
+signature. A code may change when reduced, so identities such as adding
+zero are stated for the relevant outputs of operations.
+
+For example, the [monic residue instance](../../AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCoefficients.lean)
+selects the operations with a scoped instance. The finite-series library
+itself has no GRH imports.
+
+## Choosing a result
+
+| Task | Modules |
+|---|---|
+| Reindex finite sums and expand powers of coefficients | [Folds](Folds.lean), [CoefficientBinomial](CoefficientBinomial.lean) |
+| Compute one Cauchy coefficient or a prefix of the product | [Convolution](Convolution.lean), [PrefixProduct](PrefixProduct.lean) |
+| Exchange the two summations in a triangle and reassociate three factors | [Triangles](Triangles.lean), [Associativity](Associativity.lean) |
+| Compute a table and read an entry of a product or sum | [Tables](Tables.lean), [TableSums](TableSums.lean) |
+| Multiply by a sum, compute powers by primitive recursion and expand a binomial | [Distributivity](Distributivity.lean), [Constants](Constants.lean), [Binomial](Binomial.lean) |
+| Bound orders of vanishing of products, powers and scalar actions | [Order](Order.lean), [OrderPower](OrderPower.lean) |
+| Sum the outer convolution through order `m` | [IteratedProducts](IteratedProducts.lean), [TotalOrder](TotalOrder.lean) |
+| Extend sums by zero terms and replace the triangle with a full product | [Extend](Extend.lean), [Rectangle](Rectangle.lean), [GradedProduct](GradedProduct.lean) |
+
+## Why a triangular sum can be a product
+
+Suppose the terms of two families at outer index `i` vanish in degrees
+below `a*i`. The product at indices `i,j` vanishes below `a*(i+j)`.
+If `N ≤ a*(m+1)`, every pair omitted by the cutoff `i+j ≤ m` vanishes
+through degree `N-1`. Thus the triangular sum agrees at all stored
+coefficients with the product of the two sums through `m`.
+[GradedProduct](GradedProduct.lean) states this as `jet_triangle_product`.
+The bound includes equality because the last stored degree is strictly
+less than `N`.

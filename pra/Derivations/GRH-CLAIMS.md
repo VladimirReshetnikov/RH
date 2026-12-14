@@ -12147,19 +12147,43 @@ Consequently the [prefactor identity](Lean/IPRADerivations/AnalyticNumberTheory/
 ```
 
 holds at every admissible order and [after summing through that order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPrefactorTotal.lean).
-The index here counts exponential order. To substitute the actual
-multivariate series for `A` and `E`, we still need to compute the
-coefficients of their powers and relate the cutoff to word degree.
+#### From exponential order to series degree
 
-**Remaining application to RH.** Identify the rational jet and
-realize the simultaneous comparisons for the actual theta series.
-This requires the algebra, root and unit, the two integral tables,
-and a proof of the coefficient identity. The enumeration, the
-integral vectors computed from these tables and the descent to
-the rounded weights are checked. Choose the actual selectors and
-permutations, bound their counts and fees, and prove nonvanishing
-for the same determinant used in the global size estimate. The
-two cofinal bounds for the ordinary queries remain open.
+The index in the preceding calculation counts exponential order. Now
+take `A`, `E` and a prefactor `W` to be univariate tables of length `N`
+over the [same residue algebra](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCoefficients.lean).
+Compute powers by [truncated Cauchy multiplication](Lean/IPRADerivations/Algebra/FiniteSeries/Constants.lean).
+The [order identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetExponentialAdd.lean)
+then holds for all stored coefficients. Its [sum through order m](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetTotal.lean)
+retains only pairs with `i+j ≤ m`.
+
+Suppose both inputs vanish below degree `a`. The [order bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetOrder.lean)
+give degree at least `a*(i+j)` for the product of terms at orders `i,j`.
+When `N ≤ a*(m+1)`, the [graded product theorem](Lean/IPRADerivations/Algebra/FiniteSeries/GradedProduct.lean)
+therefore restores the whole rectangle. With the same scaling and root
+conditions as above and `2m ≤ d`, let `M_m` and `T_m` denote the sums
+through order `m`. The [two product identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetProduct.lean)
+hold through degree `N-1`, with products now taken in the series variable.
+
+```
+M_m(A + X^I E) = M_m(A) * T_m(E)
+W * M_m(A + X^I E) = (W * T_m(E)) * M_m(A)
+```
+
+For each `l < N`, [the degree-l calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetColumn.lean)
+feeds the entries of `E^j` at that degree into the integral correction
+program. Its output equals the entry of `T_m(E)` at `l`. The cleared
+error sum is exactly `p^d` times that entry.
+
+**Remaining application to RH.** Relate the stored coefficients and
+precision bound to the multivariate word degrees of the theta series.
+Identify the rational jet and realize the simultaneous comparisons
+with the actual algebra, root, unit and two integral tables. The
+enumeration, the integral vectors computed from these tables and the
+descent to the rounded weights are checked. Choose the actual selectors
+and permutations, bound their counts and fees, and prove nonvanishing
+for the same determinant used in the global size estimate. The two
+cofinal bounds for the ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
