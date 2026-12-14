@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetActPower
+import IPRADerivations.Algebra.FiniteSeries.Constants
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeparate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoefficients
 
 /-! Apply the two exponential weights to whole coefficient tables at a fixed order. -/
 
@@ -10,6 +11,7 @@ set_option maxRecDepth 7100
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)

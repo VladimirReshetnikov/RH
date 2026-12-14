@@ -1,5 +1,5 @@
+import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPrefactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTriangle
 
 /-! Collect all admissible orders after transferring the correction to the prefactor. -/
 
@@ -10,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Fermat (subst_prime)
@@ -43,18 +44,18 @@ theorem transfer_total (w : PTm 2) (a : PTm n) (p k F R S X U D I C d A E m : PT
     let x := mainData p k F R S X d A
     let y := residualData p k F R S X U C E
     let z := mainData p k F R S X d (sumVector q F A B)
-    Γ ⊢[PRAAx] residueVectorSumFold (productBody w mainBody) q F (succ m) (productData q F R S a z) ≐
-      cauchy (productBody w residualBody) (prefixBody mainBody) q F R S
-        (productData q F R S a y) (prefixData q F x) m := by
+    Γ ⊢[PRAAx] residueVectorSumFold (Algebra.FiniteSeries.productBody w mainBody) q F (succ m) (Algebra.FiniteSeries.productData q F R S a z) ≐
+      cauchy (Algebra.FiniteSeries.productBody w residualBody) (prefixBody mainBody) q F R S
+        (Algebra.FiniteSeries.productData q F R S a y) (prefixData q F x) m := by
   dsimp only
   refine triangle_sum _ _ _ _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) ?_
   unfold rowsThrough
   ipra_enter [hi] with [hp,hs,hq,hF,hR,root,h] using [subst_prime,TerminalJetExponential.subst_scales,
     subst_monicPower,subst_scalarVector,subst_mainData,subst_perturbation,subst_residualData,
-    subst_sumVector,subst_productData,pw]
+    subst_sumVector,Algebra.FiniteSeries.subst_productData,pw]
   ipra_scope i sh Δ shifting [a,p,k,F,R,S,X,U,D,I,C,d,A,E]
   have leq := Common.le_of_lt_succ hi
-  exact (product_at _ _ _ _ _ _ _ _ _).eqTrans
+  exact (Algebra.FiniteSeries.product_at _ _ _ _ _ _ _ _ _).eqTrans
     (transfer_prefactor w a' p' k' F' R' S' X' U' D' I' C' d' A' E' i hp hs hq hF hR root
       (le_trans (add_le_add₂ leq leq) h))
 

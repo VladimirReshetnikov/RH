@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTriangle
+import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaExponentialAdd
 
 /-! Sum the perturbed exponential with a shared cutoff on total order. -/
@@ -10,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Fermat (subst_prime)

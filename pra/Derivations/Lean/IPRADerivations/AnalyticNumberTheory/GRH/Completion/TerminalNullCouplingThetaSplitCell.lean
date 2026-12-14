@@ -1,5 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinomial
+import IPRADerivations.Algebra.FiniteSeries.CoefficientBinomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMulPower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoefficients
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeparate
 
 /-! The weighted binomial cell at position i factors at the complementary indices i and m minus i. -/
 
@@ -10,6 +12,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Fermat (subst_prime)

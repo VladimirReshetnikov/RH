@@ -1,6 +1,6 @@
+import IPRADerivations.Algebra.FiniteSeries.Distributivity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetPiece
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSplitCell
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetMulAction
 
 /-! Split a weighted binomial term of two series at the same precision as a scalar entry. -/
 
@@ -11,6 +11,7 @@ set_option maxRecDepth 7100
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
@@ -67,7 +68,7 @@ theorem jet_separate (p k F R S X U D I C d N i j A B : PTm n)
     subst_monicPower,subst_scalarVector,subst_weight,subst_jetAct,subst_jetPiece,subst_jetErrorPiece,
     binom,bden,fact,pw]
   dsimp only [jetActionRow]
-  ipra_enter [hr] with [hp,hs,hq,hF,hR,root,h,hl] using [subst_entry,subst_monicMul,subst_prime,TerminalJetExponential.subst_scales,
+  ipra_enter [hr] with [hp,hs,hq,hF,hR,root,h,hl] using [subst_entry,Coefficients.subst_coeffMul,Coefficients.subst_coeffScale,subst_monicMul,subst_prime,TerminalJetExponential.subst_scales,
     subst_monicPower,subst_scalarVector,subst_weight,subst_jetAct,subst_jetPiece,subst_jetErrorPiece,
     binom,bden,fact,pw]
   exact separate_entries _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp hs hq hF hR root h _ _ hl hr

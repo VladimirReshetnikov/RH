@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaAssoc
+import IPRADerivations.Algebra.FiniteSeries.Associativity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaExponentialAdd
 
 /-! Transfer the integral exponential correction into an arbitrary prefactor. -/
@@ -10,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Fermat (subst_prime)
@@ -44,7 +45,7 @@ theorem transfer_prefactor (w : PTm 2) (a : PTm n) (p k F R S X U D I C d A E m 
     let y := residualData p k F R S X U C E
     let z := mainData p k F R S X d (sumVector q F A B)
     Γ ⊢[PRAAx] cauchy w mainBody q F R S a z m ≐
-      cauchy (productBody w residualBody) mainBody q F R S (productData q F R S a y) x m := by
+      cauchy (Algebra.FiniteSeries.productBody w residualBody) mainBody q F R S (Algebra.FiniteSeries.productData q F R S a y) x m := by
   intro q B x y z
   have pos := le_trans Common.one_le_two hq
   refine .eqTrans ?_ ((cauchy_left_comm w mainBody residualBody q F R S a x y m hq hF hR).eqTrans
@@ -55,10 +56,10 @@ theorem transfer_prefactor (w : PTm 2) (a : PTm n) (p k F R S X U D I C d A E m 
   · dsimp only [z,x,y,q,B]
     ipra_enter [hi] with [hp,hs,hq,hF,hR,root,h] using [subst_prime,TerminalJetExponential.subst_scales,
       subst_monicPower,subst_scalarVector,subst_mainData,subst_perturbation,subst_residualData,
-      subst_sumVector,subst_productData,pw]
+      subst_sumVector,Algebra.FiniteSeries.subst_productData,pw]
     ipra_scope i sh Δ shifting [p,k,F,R,S,X,U,D,I,C,d,A,E]
     have leq := Common.le_of_lt_succ hi
-    refine (main_at _ _ _ _ _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (product_at _ _ _ _ _ _ _ _ _).eqSymm)
+    refine (main_at _ _ _ _ _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (Algebra.FiniteSeries.product_at _ _ _ _ _ _ _ _ _).eqSymm)
     exact exponential_add p' k' F' R' S' X' U' D' I' C' d' A' E' i hp hs hq hF hR root
       (le_trans (add_le_add₂ leq leq) h)
 

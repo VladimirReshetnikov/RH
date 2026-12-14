@@ -1,6 +1,6 @@
+import IPRADerivations.Algebra.FiniteSeries.Folds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactors
 
 /-! Evaluating the correction on the powers of E gives exactly the
@@ -13,6 +13,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
 open Primes (prime)
 open TerminalJetExponential (scales)
 open HeckeColengthResidueSums (scalarVector weightedVector)
