@@ -342,6 +342,7 @@ import IPRADerivations.Algebra.FiniteSeries.RescaleComposition
 import IPRADerivations.Algebra.FiniteSeries.RescalePower
 import IPRADerivations.Algebra.FiniteSeries.WordTwist
 import IPRADerivations.Algebra.FiniteSeries.TwistOrbit
+import IPRADerivations.Algebra.FiniteSeries.TwistComposition
 import IPRADerivations.Algebra.FiniteSeries.TwistStep
 import IPRADerivations.Algebra.FiniteSeries.TwistIteration
 import IPRADerivations.Algebra.FiniteSeries.TwistNormProduct
