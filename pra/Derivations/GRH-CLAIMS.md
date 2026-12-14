@@ -12815,6 +12815,17 @@ follow, including the [ramified half weight](Lean/IPRADerivations/AnalyticNumber
 these equations for the curve, the [reduced products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalMatrix.lean),
 the integral twist and both source reads.
 
+**From the unscaled endomorphism.** Take `I = ν−1` with the branch
+exponent above. For `T` of order one with tangent `p`, assume
+`T(πz) = g(T(z))` where `g = πz + b z^ν + O(z^(ν+I))`, `J b = 1`
+and `π J + X^I = 0`. The [finite calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEndomorphismParameter.lean)
+proves `A(z) = Y(pz)` for the shifted rescaling `A` of `T`, then
+`Y = z + Y^ν + X^I W` with computed `Y,W`. The [induction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyStep.lean)
+uses precision `p^(2d)` anew at each degree. The
+[source criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyJet.lean) still needs these data and
+the slope rows for the same curve, reduced products, the integral
+twist and arithmetic reads.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12849,8 +12860,8 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the local functional equations, reduced products and twist test or
-one of the other sufficient criteria with the corresponding
+the endomorphism and slope identities, reduced products and twist test
+or one of the other sufficient criteria with the corresponding
 arithmetic reads.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family

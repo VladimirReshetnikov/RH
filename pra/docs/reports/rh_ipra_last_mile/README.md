@@ -1109,3 +1109,87 @@ commutes with substitution on an argument of positive order.
 `k ≥ j+2`. These are tools for the first identity. The reduced
 matrix comparison, twist data, both arithmetic reads and the global
 rank and norm estimates still need proofs for a common family.
+
+## Recovering the parameter through `127e23b39`
+
+**Item 6.** [`comparison_of_isogeny_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyJet.lean)
+replaces the first functional equation above with a finite equation
+before division. It computes both `Y` and its error term. The
+isogeny and the slope identity for the actual curve remain open.
+
+### The input before division
+
+For `d ≥ 1`, work at precision `q = p^(2d)` through degree `d`.
+Use the preceding parameter packet, including `X^D = pU` and
+`UV = 1`. Suppose `ρ(π) = 0` and `Kπ = p`. In particular, when
+`π = X^I L` and `L L′ = 1`, [take](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyUnit.lean)
+`K = X^(D−I) V L′`. Here `L` denotes the unit in the factorization.
+
+The [finite equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyEquation.lean) for a normalized series
+`A` with constant term zero and tangent `p` is
+
+```text
+π A(z) = π E(A(z)) + A(πz).
+```
+
+The series `E` begins in degree at least two. For the residue
+calculation assume `ρ(E) = z^ν` with `ν = p²` or `p` as above.
+This condition is unnecessary for the divisibility calculation.
+
+### Why the precision suffices
+
+Compute `Yⱼ` by [integer quotient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyDivision.lean) of each
+coordinate of `Aⱼ` by `p^j`. The [induction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyStep.lean)
+proves `A(z) = Y(pz)`. Suppose equality holds below degree `j ≥ 2`.
+Because `E` has no constant or linear term, the [next coefficient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationPrefix.lean)
+of `E(A)` agrees with that of `E(Y(pz))`. By [dilation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/JetDilationEvaluation.lean)
+it is `p^j Hⱼ` for `H = E(Y)`. Put `N = π^(j−1)`.
+The equation becomes `π Aⱼ = π p^j Hⱼ + N π Aⱼ`.
+
+Since `ρ(N) = 0`, the [finite geometric inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyCoefficient.lean)
+`G` of `1−N` projects to one. Multiplication by `K` gives
+`p Aⱼ = p^(j+1) G Hⱼ`. The [scalar divisibility lemma](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ScaledDivisibility.lean)
+gives `p^j ∣ Aⱼ` coordinatewise. [One further digit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaParameterQuotient.lean)
+gives `ρ(Yⱼ) = ρ(Hⱼ)` because `j+1 < 2d`. Each row starts again at
+precision `q`. The losses do not accumulate with the induction.
+
+The [tangent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyLinear.lean) projects to one. Combining
+it with the higher rows gives [`ρ(Y) = z + ρ(Y)^ν`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyResidue.lean)
+even when `ν > d`. The [kernel calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyParameter.lean)
+now computes `W` in `Y = z + Y^ν + X^I W`.
+
+Run [`python3 tests/isogeny_parameter.py`](tests/isogeny_parameter.py)
+for both signs, a nonscalar leading unit, both branches, small cutoffs and
+a change in the last row killed by `π`. For `p = d = 2`, `π = 2`
+and `E = z^4`, the spurious solution `A = 2z + 4z²` satisfies the
+equation modulo 8. Its quotient `z + z²` fails the residue equation.
+Working modulo 16 excludes this example.
+
+### Starting with the original endomorphism
+
+[`endomorphism_parameter`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEndomorphismParameter.lean)
+proves both the dilation identity and the lifted equation starting
+from [the unscaled identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnscaledIsogeny.lean).
+Let `I = ν−1` and let `T` have constant coefficient zero and tangent
+`p`. Assume the normalized multiplier `π` and the coefficients
+`b,J` satisfy
+
+```text
+J b = 1,     π J + X^I = 0,
+T(πz) = g(T(z)),     g(z) = π z + b z^ν + R(z),     ord R ≥ ν+I.
+```
+
+The [signed factorization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEndomorphismFactor.lean) gives
+`π = X^I (−b)` with inverse `−J` for the unit. Take `Aⱼ = X^(j−1) Tⱼ`
+in positive degrees. Set `Eⱼ = J X^(j−ν) gⱼ` for `j ≥ ν` and zero
+below. The [first gap](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OffsetRescaleTail.lean) gives the split
+linear term, and [shifted substitution](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ShiftRescaleSplit.lean)
+gives the equation for `A`. The [second gap](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OffsetRescaleLeading.lean)
+gives `E = z^ν + X^I Z`, including when the leading term is truncated.
+This supplies the required reduction without prescribing it.
+
+**Still open.** Build `T` from the cleared curve and prove the
+displayed endomorphism data for that same curve.
+The [remaining slope rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyData.lean) use the computed `Y`.
+They still require the logarithmic identity. The reduced products,
+integral twist, arithmetic reads and global estimates are also open.

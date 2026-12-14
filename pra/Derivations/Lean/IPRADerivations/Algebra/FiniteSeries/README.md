@@ -159,7 +159,9 @@ exponent `t−1` to [solve](GeometricEquation.lean) `B = Z + N B`.
 For `X^e = pU` modulo `p^k`, a [multiple of X^i](ParameterNilpotence.lean)
 has zero `t`-th power once `i t ≥ e k`. To treat `N = −1`,
 [move a summand](CoefficientSubtraction.lean) across the equality
-and [halve](HalvingEquation.lean) at odd modulus.
+and [halve](HalvingEquation.lean) at odd modulus. When `J b = 1`,
+[opposite units](OppositeUnits.lean) convert `P J + X^I = 0` to
+`P = X^I (−b)` with inverse `−J` for the unit.
 
 ## Evaluating the gap series of a linear form
 
@@ -378,6 +380,14 @@ argument with `N ≤ a(d+1)`. This discards the omitted tail.
 algebra](EvaluationMap.lean) require no order bound.
 [Vanishing and the linear term](EvaluationOrder.lean) handle arbitrary
 jet codes, including the unit multiplication in a first power.
+For a positive-order argument, [a truncated monomial](EvaluationTruncatedPower.lean)
+with unit coefficient gives the corresponding power even above
+the cutoff. If two such arguments agree through degree `j`, then
+[powers of exponent at least two](PowerPrefix.lean) and more generally
+[substitutions of order at least two](EvaluationPrefix.lean) agree
+through degree `j+1`. [Reassemble the tangent](LinearTail.lean)
+after proving the equality in higher degrees. [Natural dilation](JetDilationEvaluation.lean)
+commutes with univariate substitution for arbitrary input codes.
 
 For a supported homogeneous linear form the [degree of an
 address](EvaluationDegree.lean) selects one input coefficient.
@@ -403,6 +413,15 @@ For an input of order at least `a`, [rescale with an offset](ShiftRescale.lean)
 by multiplying degree `j ≥ a` by `X^(j−a)`. At offset one this
 operation [commutes with substitution](ShiftRescaleEvaluation.lean)
 on a positive-order argument, even when `X` is a zero divisor.
+The [initial coefficient](ShiftRescaleInitial.lean) is preserved for
+a natural multiple of the unit. For `g = Pz + H` with `H` of order
+at least `m ≥ 1` and `P J + X^(m−1) = 0`, [compute the tail](OffsetRescaleTail.lean)
+`Eⱼ = J X^(j−m) Hⱼ` in degrees `j ≥ m`, setting earlier terms
+to zero. If `J Hₘ = 1` and the remainder starts in degree `m+I`,
+[extract the leading term](OffsetRescaleLeading.lean) to obtain
+`E = z^m + X^I W`. The [split identity](ShiftRescaleSplit.lean)
+turns `T(Pz) = g(T)` into `P A = P E(A) + A(Pz)` for the shifted
+rescaling `A` of a positive-order series `T`.
 
 ## Taylor coefficients and derivatives
 
