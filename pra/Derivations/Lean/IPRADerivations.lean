@@ -345,6 +345,9 @@ import IPRADerivations.Algebra.FiniteSeries.GapExchange
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
 import IPRADerivations.Algebra.FiniteSeries.DualFrame
 import IPRADerivations.Algebra.FiniteSeries.DualFrobenius
+import IPRADerivations.Algebra.FiniteSeries.CoefficientBlocks
+import IPRADerivations.Algebra.FiniteSeries.CoordinateCopies
+import IPRADerivations.Algebra.FiniteSeries.GramBlock
 import IPRADerivations.Algebra.FiniteSeries.GramRows
 import IPRADerivations.Algebra.FiniteSeries.GramResolution
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
