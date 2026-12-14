@@ -320,6 +320,10 @@ import IPRADerivations.Algebra.FiniteSeries.GapOrder
 import IPRADerivations.Algebra.FiniteSeries.Frobenius
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusPower
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusSum
+import IPRADerivations.Algebra.FiniteSeries.LinearForm
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusSumIterate
+import IPRADerivations.Algebra.FiniteSeries.LinearFrobenius
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusTails
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusUnique
 import IPRADerivations.Algebra.FiniteSeries.VanishingSums
