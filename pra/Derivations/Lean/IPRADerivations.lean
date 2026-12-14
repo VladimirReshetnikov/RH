@@ -474,6 +474,7 @@ import IPRADerivations.Algebra.FiniteSeries.GeneratorLeading
 import IPRADerivations.Algebra.FiniteSeries.InverseTangent
 import IPRADerivations.Algebra.FiniteSeries.EvaluationPrefix
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusMonomial
+import IPRADerivations.Algebra.FiniteSeries.MapFrobenius
 import IPRADerivations.Algebra.FiniteSeries.EvaluationFrobenius
 import IPRADerivations.Algebra.FiniteSeries.HalfPrefix
 import IPRADerivations.Algebra.FiniteSeries.HalvingEquation

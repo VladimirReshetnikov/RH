@@ -841,3 +841,6 @@ of the common scale.
 [DescendHom](DescendHom.lean) changes the source of a coefficient
 homomorphism when the two presentations have a common projection
 and the map is unchanged by that projection.
+
+[MapFrobenius](MapFrobenius.lean) transports the linear Frobenius
+series through a coefficient homomorphism at the same prime.
