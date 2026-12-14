@@ -13156,6 +13156,7 @@ import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Foundations.SequenceHistory
 import IPRADerivations.Foundations.SequencePrefix
+import IPRADerivations.Foundations.SequenceTruncation
 import IPRADerivations.Foundations.FamilyComposition
 import IPRADerivations.Foundations.BlockComplement
 import IPRADerivations.Foundations.DemandClosure
