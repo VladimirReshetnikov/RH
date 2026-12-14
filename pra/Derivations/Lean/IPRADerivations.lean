@@ -312,6 +312,8 @@ import IPRADerivations.Algebra.FiniteSeries.HomogeneousPower
 import IPRADerivations.Algebra.FiniteSeries.HomogeneousForms
 import IPRADerivations.Algebra.FiniteSeries.EulerSums
 import IPRADerivations.Algebra.FiniteSeries.EulerMap
+import IPRADerivations.Algebra.FiniteSeries.LinearOrder
+import IPRADerivations.Algebra.FiniteSeries.SlopeMatch
 import IPRADerivations.Algebra.FiniteSeries.ScalarMap
 import IPRADerivations.Algebra.FiniteSeries.ScaleResidue
 import IPRADerivations.Algebra.FiniteSeries.LogEuler
