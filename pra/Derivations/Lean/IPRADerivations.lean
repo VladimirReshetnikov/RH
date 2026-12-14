@@ -298,6 +298,8 @@ import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.DividedPowers.CurveRows
 import IPRADerivations.Algebra.DividedPowers.CurveHistory
+import IPRADerivations.Algebra.DividedPowers.CurvePrefix
+import IPRADerivations.Algebra.DividedPowers.CurveEquations
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
 import IPRADerivations.Algebra.FiniteSeries.Associativity
