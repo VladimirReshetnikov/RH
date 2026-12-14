@@ -573,6 +573,7 @@ import IPRADerivations.Algebra.DividedPowers.CurveMarkedTheta
 import IPRADerivations.Algebra.DividedPowers.MarkedSeptic
 import IPRADerivations.Algebra.DividedPowers.CurveMarkedSeptic
 import IPRADerivations.Algebra.DividedPowers.DescendedMarkedChange
+import IPRADerivations.Algebra.DividedPowers.CommonSepticCurves
 import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
 import IPRADerivations.Algebra.DividedPowers.TableCoefficient
 import IPRADerivations.Algebra.DividedPowers.TableHalving
