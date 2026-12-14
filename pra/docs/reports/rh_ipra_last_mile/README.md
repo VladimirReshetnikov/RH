@@ -1530,3 +1530,38 @@ Not done for this step: the passage from `bounded` to `under` through
 `absolute_under` and the product and power rules for `under`; a matrix
 `L` for the metric of an actual family; and the caps themselves, which
 are the shortness estimate of item 5.
+
+## Inert generator actions through `725bb53ef`
+
+**Item 6.** Suppose the extension has a speed α with a polynomial
+`g` describing its action on the translated parameter `Y`.
+For positive integers ℓ and m, put `Z = ℓ + mα`. Work at precision
+`q = p^k` through degree `d ≥ 1`. The [new criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLinear.lean)
+constructs the action at the lift of `Z` from `g`.
+
+1. [Compose](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ActionComposition.lean) to obtain `g(F_m(t))` at
+   speed `mα`, where `F_m` is the integer multiplication polynomial.
+2. [Add](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedActionSum.lean) the action `F_ℓ` at speed ℓ.
+   The [two first coordinates](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/PointActionSum.lean) are obtained
+   by evaluating the same cubic recovery polynomial. Call the new
+   second coordinate `h`.
+3. [Iterate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedLinearAction.lean) the substitution by `h`
+   exactly `q^k` times. It now acts at speed `Z^(q^k)`.
+
+[Changing the coefficient ring](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMap.lean) before
+forming the curve gives the same parameter as mapping the base
+parameter. This uses the [raw recurrence](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveMap.lean) and
+[the weights on each derivative](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveWeightsMap.lean).
+
+[An example](tests/linear_action.py) uses `a = 0`, `p = 3`,
+`k = 18`, `d = 9` and `α = i`. Here `g(t) = it`. The test compares both
+actions against direct rescaling in the Gaussian integers modulo
+`3^18`. The lifts of `1+i`, `2+i` and `1+2i` have order eight. The lift
+of `3+i` has smaller order.
+
+The example uses a special curve. The general CM action at α,
+the split coefficient maps and the residue conditions for the
+intended family remain open. The [Kummer identities](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerKummer.lean)
+eliminate both second coordinates from the product of the two
+first coordinates at a sum and a difference. The degree bound for
+multiplication by the prime still needs a proof.

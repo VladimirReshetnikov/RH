@@ -466,7 +466,9 @@ determines the [linear action](EvaluationLinearTerm.lean) on that multiple. When
 ### Recovering a filtered coordinate from one symmetry
 
 If `Y(Z z) = g(Y(z))`, [iterate the substitution](RescaleIteration.lean)
-to obtain the action of every power of `Z`. [Character averaging](CharacterAverage.lean)
+to obtain the action of every power of `Z`. More generally,
+[compose two actions](ActionComposition.lean) to multiply their speeds.
+[Character averaging](CharacterAverage.lean)
 selects one degree class, multiplied by the order of `Z`. The
 [orbit polynomial](OrbitAverage.lean) computes the same sum before
 substitution. An inverse of the order gives the
@@ -515,6 +517,9 @@ simultaneous differential system computed this way.
 In the reverse direction [degree weights](JetWeights.lean) can take
 derivative tables to ordinary coefficients when the weights satisfy
 the [product comparison](../DividedPowers/WeightHom.lean).
+A homomorphism carries [binomial products](BinomialMap.lean) to
+products. For [arbitrary weights](JetWeightsMap.lean), check
+normalization under scaling by one on each side.
 
 [Additive inverses](ActionInverse.lean) of coefficient actions use the
 natural scalar `q−1`. This works even when the input codes need reduction.
@@ -530,6 +535,8 @@ To recover `X` from `Y` on `X + X³ = Y² + aXY`, use
 [CubicIteration](CubicIteration.lean) and [CubicEvaluation](CubicEvaluation.lean).
 [Every iterate starts at zero](CubicInitial.lean), and
 [evaluation is reduced](EvaluationFixed.lean) for arbitrary input jets.
+Substituting a jet of positive order [detects the reduced constant
+term](EvaluationInitial.lean) of the outer polynomial.
 [Product prefixes](JetProductPrefix.lean) give each
 [step](CubicPrefix.lean) one extra degree of agreement when both
 coordinates have zero constant term. [Substitution](CubicSubstitution.lean)

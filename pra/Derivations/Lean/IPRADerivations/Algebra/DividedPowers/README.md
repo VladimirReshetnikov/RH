@@ -146,3 +146,23 @@ equations between the evaluations and the rescaled inputs.
 speed. [IntegerAction](IntegerAction.lean) applies this to the cubic
 iteration. [ScalarAction](ScalarAction.lean) extracts the polynomial
 for the second coordinate.
+
+## Change the coefficient ring or the speed
+
+A homomorphism carries the [table product](TableMap.lean) to the
+product on the target tables. In the curve recurrence, [normalize the
+second coordinate](CurveNormalization.lean) before comparing the
+[updates](CurveMapStep.lean). [The two columns](CurveMap.lean) commute
+with the map at fixed modulus, even for different auxiliary inputs.
+[Row weights](CurveWeightsMap.lean) preserve this equality.
+
+Given `X = U(Y)` and an action `g` on `Y`, [recover both coordinates](CoordinateAction.lean)
+as `(U(g),g)`. To add two speeds, [apply Euler addition](PointActionSum.lean)
+to the two recovered points. [LinearAction](LinearAction.lean) forms
+the expression for `u + vz` from the action at `z` and two integer
+multiplication polynomials.
+
+When only the first coordinate matters, [EulerKummer](EulerKummer.lean)
+gives the doubling formula and the product of the first coordinates
+at the sum and the difference. The identities hold in any commutative
+ring and keep the denominators explicit.

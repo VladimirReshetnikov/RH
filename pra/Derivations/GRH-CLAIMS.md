@@ -12919,6 +12919,12 @@ multiplication-by-p polynomial. The [ramified criterion](Lean/IPRADerivations/An
 computes the symmetry polynomial. Each retains a non-scalar
 action and arithmetic tests.
 
+For an inert seed of the form ℓ + mα the [lifted action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedLinearAction.lean)
+is now computed from the action of α. [Change of coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMap.lean)
+identifies the extension curve with the image of the base curve.
+[The resulting criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLinear.lean) still needs the maps,
+the action at α and the residue tests.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
