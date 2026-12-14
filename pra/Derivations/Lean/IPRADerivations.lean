@@ -373,6 +373,8 @@ import IPRADerivations.Algebra.FiniteSeries.TwistIteration
 import IPRADerivations.Algebra.FiniteSeries.TwistNormProduct
 import IPRADerivations.Algebra.FiniteSeries.TwistNormFixed
 import IPRADerivations.Algebra.FiniteSeries.TwistRoot
+import IPRADerivations.Algebra.FiniteSeries.TwistFactor
+import IPRADerivations.Algebra.FiniteSeries.TwistCorrection
 import IPRADerivations.Algebra.FiniteSeries.TwistInverse
 import IPRADerivations.Algebra.FiniteSeries.TwistFixedRoot
 import IPRADerivations.Algebra.FiniteSeries.TwistCycle
