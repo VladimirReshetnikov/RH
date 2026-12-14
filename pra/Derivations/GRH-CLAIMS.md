@@ -11691,15 +11691,34 @@ derivations handle one product in the Gaussian expansion.
   modulo `q` gives the specified coordinate of the lifted product
   of the selected vectors, including the common multiplier.
 
-**Remaining application to RH.** Match the packed label and vector
-of each sparse product term with the selected occurrences. Pass
-from the raw sum to the filtered, scaled rational sum. Derive the
-Gaussian expansion of the actual source jet, including integrality
-of the corrected scalars, and prove the cleared comparison with
-each finite dual column. Choose the actual selectors and permutations,
-bound their counts and fees, and prove nonvanishing for the same
-determinant used in the global size estimate. The two cofinal
-bounds for the ordinary queries remain open.
+* [LiftSubst.network_table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNetworkTable.lean)
+  matches the label and vector of each term of the sparse
+  polynomial with its selected occurrences. It computes the
+  filtered rational sum with the common scalar factored out.
+  [LiftSubst.network_reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNetworkReduction.lean)
+  identifies the natural sum at each label modulo `q` with the
+  corresponding coordinate of the polynomial coefficient.
+* Let `s` bound the remaining denominator exponent after the
+  common powers of `p` cancel. If `k + s ≤ H + 1`, then
+  [LiftSubst.network_agreement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNetworkAgreement.lean)
+  gives agreement to precision `k` after scaling. At `k = 0` the
+  difference is prime-integral. For positive term width and total
+  degree at most `d`, including the prefactor, the table estimate
+  thus gives [LiftSubst.network_coefficient_integral](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingCoefficient.lean).
+  Multiplying the scaled coefficient at label `j` by the output
+  power of `p` specified by `needed` makes each coordinate
+  prime-integral. [LiftSubst.eval_network_polynomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNetworkEvaluation.lean)
+  evaluates this same polynomial as a product of the selected
+  powers and the monomial prefactor.
+
+**Remaining application to RH.** Derive the Gaussian expansion of
+the actual source jet, including integrality of the corrected
+scalars. Sum the coefficient estimates over that expansion at a
+common precision and prove the cleared comparison with each finite
+dual column. Choose the actual selectors and permutations, bound
+their counts and fees, and prove nonvanishing for the same determinant
+used in the global size estimate. The two cofinal bounds for the
+ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
