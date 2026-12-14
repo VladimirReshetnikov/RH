@@ -351,6 +351,9 @@ import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialLinear
 import IPRADerivations.Algebra.FiniteSeries.BinomialLeibniz
+import IPRADerivations.Algebra.FiniteSeries.BinomialComm
+import IPRADerivations.Algebra.FiniteSeries.BoundedTriangles
+import IPRADerivations.Algebra.FiniteSeries.BinomialAssociativity
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
 import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
