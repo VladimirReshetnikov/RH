@@ -52,19 +52,31 @@ theorem unit_below_double (q F R S N A a : PTm n)
   · exact (jet_power_congr _ _ _ _ _ hA (.eqRefl _)).eqTrans
       (jet_modulus_expansion _ _ _ _ _ _ hq hF hR)
 
+theorem jet_order_from_tail (q F R S N A a t : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
+    (fixed : Γ ⊢[PRAAx] jetMul q F R S N A (jetUnit q F R S N) ≐ A)
+    (ha : Γ ⊢[PRAAx] le one a) (init : Γ ⊢[PRAAx] unitBelow q F R S N A a) :
+    Γ ⊢[PRAAx] unitBelow q F R S N (jetPower q F R S N A (pw q t)) (a * pw two t) := by
+  ipra_binduct t using [subst_unitBelow,subst_jetPower,pw]
+  · have pos := le_trans Common.one_le_two hq
+    ipra_rw [pw_zero,pw_zero,Common.mul_one_right,jet_first_power _ _ _ _ _ _ pos hF fixed]
+      using [subst_unitBelow,subst_jetPower]
+    exact init
+  · ipra_step [ih] with [hq,hF,hR,ha] using [subst_unitBelow,subst_jetPower,pw]
+    ipra_rw [pw_succ,pw_succ,(mul_assoc _ _ _).eqSymm,(jet_power_power _ _ _ _ _ _ _ _ hq hF hR).eqSymm]
+      using [subst_unitBelow,subst_jetPower]
+    exact unit_below_double _ _ _ _ _ _ _ hq hF hR
+      (Common.one_le_mul _ _ ha (pw_one_le Common.one_le_two _)) ih
+
 theorem jet_order_at_modulus_power (q F R S N A t : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (fixed : Γ ⊢[PRAAx] jetMul q F R S N A (jetUnit q F R S N) ≐ A)
     (init : Γ ⊢[PRAAx] entry A zero ≐ coeffUnit q F R S) :
     Γ ⊢[PRAAx] unitBelow q F R S N (jetPower q F R S N A (pw q t)) (pw two t) := by
-  ipra_binduct t using [subst_unitBelow,subst_jetPower,pw]
-  · have pos := le_trans Common.one_le_two hq
-    ipra_rw [pw_zero,pw_zero,jet_first_power _ _ _ _ _ _ pos hF fixed] using [subst_unitBelow,subst_jetPower]
-    exact unit_below_initial _ _ _ _ _ _ pos fixed init
-  · ipra_step [ih] with [hq,hF,hR] using [subst_unitBelow,subst_jetPower,pw]
-    ipra_rw [pw_succ,pw_succ,(jet_power_power _ _ _ _ _ _ _ _ hq hF hR).eqSymm]
-      using [subst_unitBelow,subst_jetPower]
-    exact unit_below_double _ _ _ _ _ _ _ hq hF hR (pw_one_le Common.one_le_two _) ih
+  have base := unit_below_initial _ _ _ _ _ _ (le_trans Common.one_le_two hq) fixed init
+  have h := jet_order_from_tail _ _ _ _ _ _ one t hq hF hR fixed (le_refl one) base
+  ipra_rw [one_mul] at h using [subst_unitBelow]
+  exact h
 
 theorem jet_modulus_period (q F R S N A t : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
@@ -78,6 +90,7 @@ theorem jet_modulus_period (q F R S N A t : PTm n)
 #print axioms unit_below_initial
 #print axioms jet_first_power
 #print axioms unit_below_double
+#print axioms jet_order_from_tail
 #print axioms jet_order_at_modulus_power
 #print axioms jet_modulus_period
 
