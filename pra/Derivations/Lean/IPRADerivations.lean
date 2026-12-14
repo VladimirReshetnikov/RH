@@ -313,6 +313,8 @@ import IPRADerivations.Algebra.FiniteSeries.JetDilationSum
 import IPRADerivations.Algebra.FiniteSeries.LogWeightDilation
 import IPRADerivations.Algebra.FiniteSeries.JetEulerMonomial
 import IPRADerivations.Algebra.FiniteSeries.JetEulerDilation
+import IPRADerivations.Algebra.FiniteSeries.DegreeClassProduct
+import IPRADerivations.Algebra.FiniteSeries.LogSecondTarget
 import IPRADerivations.Algebra.FiniteSeries.JetEulerRescale
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
 import IPRADerivations.Algebra.FiniteSeries.CongruencePowers
