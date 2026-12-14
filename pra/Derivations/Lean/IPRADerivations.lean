@@ -336,6 +336,10 @@ import IPRADerivations.Algebra.FiniteSeries.PairingRows
 import IPRADerivations.Algebra.FiniteSeries.PairingColumns
 import IPRADerivations.Algebra.FiniteSeries.GapTerm
 import IPRADerivations.Algebra.FiniteSeries.PairingGap
+import IPRADerivations.Algebra.FiniteSeries.WeightedColumns
+import IPRADerivations.Algebra.FiniteSeries.GapSeries
+import IPRADerivations.Algebra.FiniteSeries.GapFamily
+import IPRADerivations.Algebra.FiniteSeries.GapExchange
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
 import IPRADerivations.Algebra.FiniteSeries.GramRows
 import IPRADerivations.Algebra.FiniteSeries.GramResolution
