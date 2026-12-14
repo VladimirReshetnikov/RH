@@ -307,6 +307,8 @@ import IPRADerivations.Algebra.FiniteSeries.EulerActions
 import IPRADerivations.Algebra.FiniteSeries.EulerPower
 import IPRADerivations.Algebra.FiniteSeries.EulerLinear
 import IPRADerivations.Algebra.FiniteSeries.WordHomogeneous
+import IPRADerivations.Algebra.FiniteSeries.HomogeneousProduct
+import IPRADerivations.Algebra.FiniteSeries.HomogeneousPower
 import IPRADerivations.Algebra.FiniteSeries.HomogeneousForms
 import IPRADerivations.Algebra.FiniteSeries.EulerSums
 import IPRADerivations.Algebra.FiniteSeries.EulerMap
