@@ -12594,6 +12594,22 @@ Use the [two programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/
 This test still needs the divisibility proofs for the actual curve
 and the rescaled read of its product with the residual.
 
+**Cyclic twist criterion.** The [constant coefficient of the exponential](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialConstant.lean)
+gives [the corrected constant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveConstant.lean), and the
+[unit and support laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveUnit.lean) allow finite root recovery.
+For the original curve `Y` at a form, let `T(Y) = Y(zX)^s`, let
+`D` multiply degree `j` by `p^j` and take `m = p^e − 1` with `e ≥ 1`.
+Suppose `Y = T(Y) D(W)`, `T^m(Y) = Y` and the product of the first
+`m` iterates is `E^m`, where `E` is the prescribed cleared exponential.
+[The cycle](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistCycle.lean) forces `E` and its inverse to be
+fixed. [Removing the exponential](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistSource.lean) leaves a
+series of norm one. [Coprime root recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistDivisibility.lean)
+and [degree divisibility of dilations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDivisibleDilation.lean) then
+supply the computed test. [At each form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedInputs.lean)
+these conditions suffice for [`comparison_of_twisted_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedJet.lean)
+with the same integrality and rescaled read requirements. The three
+identities still need proofs for the actual CM data.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12628,8 +12644,8 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the corrected divisibility tests or the individual factor identities,
-and agreement on retained coordinates.
+the cyclic twist conditions, the corrected divisibility tests or the
+individual factor identities, and agreement on retained coordinates.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family
 of independent short columns and its metric, prove

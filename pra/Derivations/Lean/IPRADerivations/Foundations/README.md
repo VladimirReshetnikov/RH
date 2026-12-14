@@ -2,12 +2,13 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **367 Lean modules** (348 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **368 Lean modules** (349 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.
 - [Block complements](BlockComplement.lean) compute the remaining multiples of a block size after division with remainder.
+- [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.
 - [Sequence histories](SequenceHistory.lean) allow an update to read all previous entries. [Prefix induction](SequencePrefix.lean) proves agreement through a variable cutoff.
 - [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries.
 - [Kronecker substitution](KroneckerSubstitution.lean) and [degree recovery](KroneckerDegrees.lean) encode exponent vectors as integers and recover their digits under an explicit degree bound.

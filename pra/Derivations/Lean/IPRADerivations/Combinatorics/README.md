@@ -2,11 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **115 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **116 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
-- **Classical sequences and identities:** binomial coefficients, Catalan numbers, Fibonacci and Lucas identities (`FibonacciGcd`), Bell numbers (`BellTouchard`), Stirling/Narayana/derangement identities.
+- **Classical sequences and identities:** binomial coefficients including the [linear term](BinomialOne.lean), Catalan numbers, Fibonacci and Lucas identities (`FibonacciGcd`), Bell numbers (`BellTouchard`), Stirling/Narayana/derangement identities.
 - **Prime-power and modular congruences:** Legendre's factorial valuation (`LegendreFact`, `LegendreDigits`), Lucas's theorem (`LucasStep`, `LucasDigits`), Kummer's carry theorem (`KummerCarries`, `KummerDigits`), and Touchard congruences.
 - **Finite Ramsey and graph theory:** explicit finite Ramsey bounds and witnesses (`RamseySixteen`, `RamseySeventeen`, $R(3,3)=6$, $R(3,3,3)=17$), handshaking, trees/forests, cut spaces, and finite colouring/matching certificates.
 

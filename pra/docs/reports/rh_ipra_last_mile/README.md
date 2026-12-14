@@ -642,3 +642,74 @@ actual factors and identify their product with the original vacuum
 at the required precision, with its denominator bound. The new
 criterion does not discharge the global determinant estimates or the
 two cofinal norm witnesses.
+
+## A cyclic twist criterion through `deafe9bd5`
+
+The [averaging argument in the reference proof](../../../../grh/Lean/grh/src/New/Derivatives/FormalGroup/Exponent.lean#L189-L251)
+projects `g = −log θ` onto degrees congruent to `p+1` modulo
+`m = p^e − 1`. It expresses a power of the corrected theta as
+a product over roots of unity. We can reduce the finite version
+to **one integral relation** together with a cycle and a norm identity.
+
+### What must be checked at a form
+
+Take the original split curve `Y` and the cleared exponential
+`E = E(A)` from the preceding section. Work through degree `d` at
+modulus `q = p^k` with `k ≥ d` and `k ≥ 1`. Write `D` for multiplication
+of degree `j` by `p^j`. For a coefficient `z` and a natural exponent
+`s`, write `T(F) = F(zX)^s` and `N(F) = ∏_{0 ≤ i < m} T^i(F)`.
+The intended choices of `z` and `s` encode a root of unity and the
+action of its inverse `(p+1)`-st power. The finite theorem uses only
+the following identities, with `e ≥ 1` and a supported table `W`.
+
+```
+Y = T(Y) D(W)          T^m(Y) = Y          N(Y) = E^m
+```
+
+[`curve_cycle_divisible`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistCycle.lean) proves the entire
+degree test for `P = Y E(−A)`. In particular, the input contains
+no divisibility assertion on `P`. The formalization uses only
+multiplication, powers and bounded induction for the cyclic argument.
+
+### Why the reduction works
+
+1. [Rotate the factors](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistCycle.lean) to prove `T(N(Y)) = N(Y)`.
+   The exponential starts at one. Since `p ∤ m`, [recover it](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistNormRoot.lean)
+   from `E^m` and conclude `T(E) = E`. The [inverse](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistInverse.lean)
+   is fixed too. [Cancel](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistSource.lean) to get `N(P) = 1`
+   and `P = T(P) D(W)`.
+2. Put `C₀ = 1` and `Cᵢ₊₁ = T(Cᵢ) W`. Since `T` respects
+   multiplication and commutes with `D`, [induction](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistIteration.lean)
+   gives `P = T^i(P) D(Cᵢ)`. [Multiply all rows](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordFactorProduct.lean)
+   to get `P^m = D(B)`, where `B` is the product of the `Cᵢ`
+   with a unit factor for normalization.
+3. [The first degree block](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WordHead.lean) contains only the
+   constant coefficient on the word mask. Raising a series
+   `1 + V` to the power `q` [at least doubles](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ModulusTail.lean)
+   the order of its tail because the linear term vanishes modulo
+   `q`. Hence `P^(q^t) = 1` for `d < 2^t` and `t ≥ 1`.
+   [Invert](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerRecovery.lean)
+   `m` modulo `q^t`. With the resulting inverse `r` we have
+   [`P = D(B^r)`](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistRoot.lean). The theorem takes `t = d+1`.
+   [Each coordinate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDivisibleDilation.lean) in degree `j` is
+   therefore divisible by `p^j`.
+
+[`comparison_of_twisted_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedJet.lean) uses this
+[criterion at each form](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedInputs.lean) with `k = 2d` for
+positive `d`. The degree-zero branch is unchanged. The resulting
+comparison has the same target as `comparison_of_computed_jet`.
+
+Run [`python3 tests/coprime_power.py`](tests/coprime_power.py).
+It checks power periods and recovers a prescribed correction from
+the norm at 3, 5 and 7. Negative controls include a unit modulo
+`p³` whose coefficient of degree three is `p²`. Its `p`-th power
+is one through degree three, although the original series fails
+the degree test. Even for coprime powers, inverting modulo `q`
+alone can give the wrong answer.
+
+**What remains.** Prove the cycle for the actual roots and exponent
+lifts. Establish the norm identity from the congruence projection
+and the single integral relation from complex multiplication.
+These steps still require the correct local algebra and parameters.
+The reduced curve data, product read, denominator bound and global
+determinant estimates remain separate obligations.

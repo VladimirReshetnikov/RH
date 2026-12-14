@@ -229,6 +229,45 @@ both constant tables. For the arithmetic of a degree `d = D t + r`,
 [block complements](../../Foundations/BlockComplement.lean) give
 `(D−1)d + r = D(d−t)` for positive `D`.
 
+## Recovering powers and computing cyclic norms
+
+A normalized series with constant coefficient one has a finite
+power period at modulus `q ≥ 2`. To see why, write it as `1 + V`
+where the [tail](UnitTail.lean) starts in order `a ≥ 1`. Raising
+to the power `q` kills the linear term by [binomial expansion](UnitBinomial.lean)
+and leaves [a tail of order at least `2a`](ModulusTail.lean). The
+[bounded predicate](UnitOrder.lean) records agreement below a variable
+order. [Iterate the argument](ModulusPeriod.lean) to reach any cutoff.
+
+For packed series [only the origin](WordHead.lean) occurs in the
+first degree block. Consequently [`q^t` is a period](WordPeriod.lean)
+as soon as `d < 2^t`, independently of the number of variables.
+When `q = p^k` and `p ∤ m`, [invert `m` modulo this period](../../AnalyticNumberTheory/ModularArithmetic/PowerRecovery.lean)
+and [recover the original series](CoprimePower.lean) from its `m`-th
+power. If that power is a degree dilation, [`word_dilation_root`](WordRoot.lean)
+constructs a witness for the root. There is also a [family version](WordFamilyDilation.lean).
+
+Let `D` multiply degree `j` by `p^j` and put `T(A) = A(zX)^s`.
+[Rescaling](WordRescale.lean) by any coefficient [preserves products](RescaleProduct.lean).
+The [twist](WordTwist.lean) commutes with `D`. Its [orbit and norm](TwistOrbit.lean)
+use [iteration with a fixed parameter](../../Foundations/Iteration.lean).
+Two useful consequences follow.
+
+* Given `A = T(A) D(W)`, [propagate the equation](TwistStep.lean)
+  by [bounded induction](TwistIteration.lean). [Multiply the rows](WordFactorProduct.lean)
+  to obtain a dilation of `A^m` if the norm is one. [`word_twist_root`](TwistRoot.lean)
+  computes the resulting dilation witness for `A` when `p ∤ m`.
+* The norm [preserves products](TwistNormProduct.lean) and takes
+  [fixed factors](TwistNormFixed.lean) to ordinary powers. When
+  `T^m(A) = A`, the [norm is fixed](TwistCycle.lean). Invariance
+  passes to [normalized inverses](TwistInverse.lean) and to
+  [roots of order prime to `p`](TwistFixedRoot.lean). In particular
+  [a normalized root of a cyclic norm](TwistNormRoot.lean) is fixed.
+
+The initial coefficient can be checked separately for
+[products](ConstantCoefficient.lean), [sums](SumConstant.lean) and
+[Taylor evaluations](TaylorConstant.lean).
+
 ## Taylor coefficients and derivatives
 
 [Binomial convolution](BinomialConvolution.lean) is the product rule
