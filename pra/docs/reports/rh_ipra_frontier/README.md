@@ -127,6 +127,13 @@ in the library.
   from the same coordinate and input test. The
   [joint degree-seven criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSepticTests.lean)
   supplies all three tests. The auxiliary field comparison remains open.
+* **Section 7, ramified tests one to three.** The
+  [scalar criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTests.lean) shares the primitive
+  scalar between the dilation and twist. For h = X^(p−1) A the
+  [slope calculation](../rh_ipra_last_mile/README.md#ramified-substitution-through-3121a1e84)
+  needs only the comparison x⁽ᵖ⁻¹⁾(0) ≡ 4A modulo (p, X^(p−1))
+  when d > p. Constructing the curve data with this comparison
+  and matching the global source remain open.
 * **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
   take either a comparison or a finite source at the changed
   row's trace height. Both require a tariff after subtracting

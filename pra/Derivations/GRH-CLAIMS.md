@@ -13072,6 +13072,15 @@ combines them with the dilation and twist under the same arithmetic
 assumptions. Supplying those assumptions and comparing the result
 with the auxiliary field remain open.
 
+The [ramified scalar criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTests.lean) uses the
+same lifted scalar for the coordinate change and twist. For h = Xᴵ A
+the [slope criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedCurveLog.lean) requires one additional
+horizontal derivative comparison when d > p. The
+[short truncation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedLogShort.lean) needs none. These are
+conditional derivations. The scalar action, arithmetic data and
+their compatibility with the prescribed global source still require
+witnesses.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

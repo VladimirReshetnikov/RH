@@ -704,3 +704,41 @@ the sums. [JetMapInitial](JetMapInitial.lean) isolates an initial term
 under projection. [LogWeightProjection](LogWeightProjection.lean) applies
 it twice, and [LogWeightLeading](LogWeightLeading.lean) clears the first
 denominator before reduction.
+
+### Ramified logarithms
+
+The replacement for X^I = pU is ρ = X^I with ρ² = pU.
+[QuadraticRootPower](QuadraticRootPower.lean),
+[QuadraticWeightProduct](QuadraticWeightProduct.lean) and
+[QuadraticWeightShift](QuadraticWeightShift.lean) move powers of p
+into the two factors in [QuadraticIntegration](QuadraticIntegration.lean).
+[RamifiedLogWeights](RamifiedLogWeights.lean) specializes the exponents.
+[RamifiedLogSums](RamifiedLogSums.lean) assembles the finite primitives.
+Use [JetEulerSumAction](JetEulerSumAction.lean) for the summand actions
+and [RamifiedLogEuler](RamifiedLogEuler.lean) for the outer derivative.
+[RamifiedInnerEuler](RamifiedInnerEuler.lean) handles the inner one.
+
+The inverse velocity needs one replacement. The first power row in
+[ParameterFirstPower](ParameterFirstPower.lean) and the cleared identity
+in [VelocityShift](VelocityShift.lean) determine the exceptional quotient.
+[QuadraticDifferential](QuadraticDifferential.lean) supplies the corrected
+[coefficient law](RamifiedDifferentialLaw.lean).
+[RamifiedDifferentialProduct](RamifiedDifferentialProduct.lean)
+uses it strictly below the truncation. Read the first positive row
+with [CongruenceZeroLeading](CongruenceZeroLeading.lean) and
+[CongruenceZeroTangent](CongruenceZeroTangent.lean).
+
+For the reduction, [JetMapPair](JetMapPair.lean) keeps two consecutive
+indices. [RamifiedLogProjection](RamifiedLogProjection.lean) identifies
+them in the flattened double sum and [RamifiedLogOff](RamifiedLogOff.lean)
+kills the other terms. [RamifiedOuterInitial](RamifiedOuterInitial.lean)
+and [InverseScalarAction](InverseScalarAction.lean) evaluate the weights.
+[RamifiedLogPair](RamifiedLogPair.lean) identifies the two remaining powers.
+[RamifiedLogShort](RamifiedLogShort.lean) treats lengths at most p+1.
+
+[ActionSquare](ActionSquare.lean), [FrobeniusSquare](FrobeniusSquare.lean)
+and [LinearFrobeniusLeading](LinearFrobeniusLeading.lean) identify the
+correction using the square of Y−Yᵖ. For changing only the quadratic
+coefficient use [JetEulerDilationMonomial](JetEulerDilationMonomial.lean).
+[PrimeScalarTwist](PrimeScalarTwist.lean) handles the inverse-square
+weight of a lifted scalar speed.

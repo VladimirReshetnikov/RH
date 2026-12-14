@@ -1942,5 +1942,71 @@ The surviving terms are 4 Y⁸ and 5 Y¹⁴ modulo 7. Since Y−Y⁷ = z,
 their sum is Y²−z². With 2h = ργ, adding γ z²/2 gives the required
 γ(Y²−z²/2) when γ ≡ 2. If γ = 0, the degree-two term vanishes but
 the coefficient at eight is still 4. The calculation motivates a
-separate compatibility test χ₁ ≡ 2γ. Its general proof and the
-ramified integration argument remain open.
+separate compatibility test χ₁ ≡ 2γ. The following section proves the
+integration argument and reduces compatibility to one curve derivative.
+
+## Ramified substitution through `3121a1e84`
+
+The [scalar criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTests.lean) proves three local tests
+in iPRA for an odd prime p and d ≥ 1. It gives the packet and dilation,
+the integral twist, and the slope tests with their projected correction
+table. As in the inert calculation, the result is conditional on curve
+data. In the ramified case the prescribed quadratic correction matters.
+
+Take I = p−1, D = 2I, q = p^(2d), ρ = X^I. Write π for reduction
+modulo (p, X^I). For a correction h = ρA the extra condition in
+[ramifiedCurveRead](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedLogProjection.lean) is
+
+    p < d  →  π(x⁽ᵖ⁻¹⁾(0)) = 4π(A).
+
+Here x⁽ᵖ⁻¹⁾(0) is the derivative stored at index I in the curve history.
+The test reads no auxiliary series. If d ≤ p, even this derivative
+is unnecessary.
+
+### The scalar seed
+
+Start with a unit b modulo p, the [scalar curve action](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalar.lean)
+at speed −ρb and a scalar w whose lift has the prescribed primitive
+residue. The packet has ρ² = pU and UV = 1. The lift of w supplies the
+[coordinate change](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedCoordinate.lean) and the
+[twist](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTwist.lean). The [scalar ratio](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveScalarTwist.lean)
+has exponent w², so the twist uses the inverse-square weight and
+works for every h. The same seed also gives the
+[matrix twists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedMatrixTests.lean) for all programs.
+
+### The two surviving powers
+
+The [valuation bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/RamifiedLogBound.lean) proves nonnegativity of
+the exponent in the preceding numerical check for every index, and
+strict positivity away from the two leading pairs for r ≥ 1. The
+r = 0 terms also disappear under projection. At s = 1 the inverse
+differential needs Ω = ρ W₁ / p. The [calibration](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedCalibration.lean)
+uses p+1 < 2d when p ≤ d to prove the exact division and π(Ω) = −1.
+The [replacement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedDigits.lean) is required only for I < d.
+
+The [finite sums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RamifiedLogSums.lean) use the corrected weights with
+no division by p in the coefficient algebra. Their
+[second derivative](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryRamifiedLog.lean) specializes to the
+[curve equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedLogSecond.lean) independently of h.
+The [two exceptional coefficients](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedOuterLeading.lean) project to
+π(χ₁) and −π(χ₁)/2. Wilson's theorem absorbs the sign and the
+factorial in [π(χ₁) = π(x⁽ᵖ⁻¹⁾(0))](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedChiHistory.lean).
+Writing γ = 2π(A) and Y for the reduced parameter, the two powers
+therefore give
+
+    2γ Y^(p+1) − γ Y^(2p) = γ (Y² − z²),      z = Y − Yᵖ.
+
+Add γ z² to the primitive to obtain the raw target γ Y².
+The reduced series then halves the quadratic row, giving
+γ(Y² − z²/2). This accounts for the factor 1/2 in the numerical
+check. The [quadratic adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedLogReduction.lean) preserves the
+second derivative comparison above degree two. The prescribed h
+gives the separate [degree-two row](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSlopeTwo.lean).
+When d ≤ p, [both higher powers vanish](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedLogShort.lean).
+
+The [resulting table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedCurveLog.lean) still needs the scalar action,
+the residue and correction witnesses and, for p < d, the horizontal
+comparison. A choice of A made solely to satisfy this last congruence
+would also have to agree with h in the common source. There is still
+a separate comparison with the auxiliary field, followed by the global
+rank and price arguments.

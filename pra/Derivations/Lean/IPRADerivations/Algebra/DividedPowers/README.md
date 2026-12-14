@@ -284,3 +284,8 @@ that both representatives already absorb reduction.
 [OrdinaryLogSecond](OrdinaryLogSecond.lean) gives the resulting
 iPRA equality. [OrdinaryLogDilation](OrdinaryLogDilation.lean) applies
 it to the two finite sums at the dilated argument.
+
+[OrdinaryRamifiedLog](OrdinaryRamifiedLog.lean) proves the second
+derivative equation for the finite primitive with ρ² = pU. Its inner
+and outer inputs both have degree class zero modulo p−1. The coefficient
+at p−1 of the inverse velocity uses the corrected digit law.
