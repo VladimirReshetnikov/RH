@@ -5,7 +5,8 @@ import IPRADerivations.Algebra.DividedPowers.MixedRatioInitial
 
 /-! # The two induction steps for mixed speeds on the curve
 
-The induction predicate checks the entries of one finite table.
+The induction predicate compares one finite table with the dilation
+of its computed quotient, keeping the test quantifier-free.
 Use the ordinary jet ring to prove the successor step and recover
 the embedded formula at the end of each step. -/
 
@@ -29,9 +30,10 @@ open DividedPowers.TableRing DividedPowers.OrdinaryRing
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def curveMixedTest (p k F R S X d a h α δ l m : PTm n) :=
-  indexDivisible p F (succ d) (mixedRatio (pw p k) F R S (succ d)
-    (curveSeries p k F R S X d a h) α δ l m)
-ipra_subst curveMixedTest [subst_indexDivisible,subst_mixedRatio,subst_curveSeries,pw]
+  let q := pw p k
+  let U := mixedRatio q F R S (succ d) (curveSeries p k F R S X d a h) α δ l m
+  jetDilation q F (succ d) p (indexQuotient p F (succ d) U) ≐ U
+ipra_subst curveMixedTest [subst_jetDilation,subst_indexQuotient,subst_mixedRatio,subst_curveSeries,pw]
 
 theorem curve_mixed_iff (p k F R S X d a h α δ l m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d) (hk : Γ ⊢[PRAAx] le d k)
@@ -44,8 +46,14 @@ theorem curve_mixed_iff (p k F R S X d a h α δ l m : PTm n)
       IsDilation c p (ofJet c (mixedRatio q F R S (succ d) T α δ l m)) := by
   intro q hq c T
   have ht := curve_series_principal p k F R S X d a h hp hq hF hR
-  exact index_divisible_iff_dilation p k F R S d _ hp hd hk hF hR
-    (ht.mixed_ratio α δ l m (Common.one_le_succ d))
+  let U := mixedRatio q F R S (succ d) T α δ l m
+  have hu := ht.mixed_ratio α δ l m (Common.one_le_succ d)
+  constructor
+  · exact fun eq => ⟨indexQuotient p F (succ d) U, of_jet_congr c eq⟩
+  · intro hit
+    have div := (index_divisible_iff_dilation p k F R S d U hp hd hk hF hR hu).mpr hit
+    have norm := (monic_jet_mul_unit_as_scale_one q F R S (succ d) U hq hF hR).eqSymm.eqTrans hu.fixed
+    exact jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) norm div
 
 theorem curve_mixed_horizontal_step (p k F R S X d a h α δ l m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d) (hk : Γ ⊢[PRAAx] le d k)
