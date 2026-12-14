@@ -380,6 +380,9 @@ import IPRADerivations.Algebra.FiniteSeries.QuadraticWeightShift
 import IPRADerivations.Algebra.FiniteSeries.QuadraticIntegration
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogWeights
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogSums
+import IPRADerivations.Algebra.FiniteSeries.RamifiedLogEuler
+import IPRADerivations.Algebra.FiniteSeries.RamifiedDifferentialLaw
+import IPRADerivations.Algebra.FiniteSeries.CongruenceZeroLeading
 import IPRADerivations.Algebra.FiniteSeries.SumActionScale
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
