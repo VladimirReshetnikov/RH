@@ -361,3 +361,10 @@ construct a² = 3K and K² = 7. [SepticThreeTransport](SepticThreeTransport.lean
 transfers those identities with the correction 7h = −3K.
 [SepticTables](SepticTables.lean) and [SepticScalars](SepticScalars.lean)
 supply the polynomial coefficients and the corresponding scalar tests.
+
+## Perturbing unit squares
+
+[SquarePerturbation](SquarePerturbation.lean) returns the correction
+to the root as a multiple of the nilpotent parameter.
+[ShiftedSquareUnits](ShiftedSquareUnits.lean) supplies inverses of
+the squares in two successive shifted extensions.
