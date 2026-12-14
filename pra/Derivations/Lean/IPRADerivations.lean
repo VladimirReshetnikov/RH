@@ -683,6 +683,7 @@ import IPRADerivations.Algebra.FiniteSeries.ScalarCoefficient
 import IPRADerivations.Algebra.FiniteSeries.WeightedInput
 import IPRADerivations.Algebra.FiniteSeries.InputDivisibility
 import IPRADerivations.Algebra.FiniteSeries.RawScalarInput
+import IPRADerivations.Algebra.FiniteSeries.PrimeSquareInput
 import IPRADerivations.Algebra.FiniteSeries.EvaluationConstant
 import IPRADerivations.Algebra.FiniteSeries.EvaluationInitial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOpposite
