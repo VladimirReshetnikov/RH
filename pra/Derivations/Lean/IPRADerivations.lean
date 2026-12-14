@@ -597,6 +597,7 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusSolution
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProducts
 import IPRADerivations.Algebra.FiniteSeries.WordFrobenius
 import IPRADerivations.Algebra.FiniteSeries.ActionAdd
+import IPRADerivations.Algebra.FiniteSeries.ActionInverse
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusLeading
 import IPRADerivations.Algebra.FiniteSeries.UpperBound
 import IPRADerivations.Algebra.FiniteSeries.CutBelow
