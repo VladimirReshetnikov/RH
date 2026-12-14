@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem tower_row (q F R S X A j : PTm n) :
+theorem tower_summand (q F R S X A j : PTm n) :
     Γ ⊢[PRAAx] inst2 towerBody j (crossData q F R S X A zero) ≐
       coeffMul q F R S (coeffPower q F R S X j) (entry A j) :=
   (tower_body_at _ _ _ _ _ _ _ _).eqTrans
@@ -35,10 +35,10 @@ theorem tower_eval_add (q F R S X D A B : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   unfold towerEval towerTail
   refine fold_add _ _ _ _ _ _ _ _ _ hq ?_
   ipra_enter [hj] with [hq] using [subst_crossData,subst_jetAdd]
-  refine (tower_row _ _ _ _ _ _ _).eqTrans ?_
+  refine (tower_summand _ _ _ _ _ _ _).eqTrans ?_
   refine (mul_pair_congr _ _ _ _ (.eqRefl _) (jet_add_at _ _ _ _ _ _ hj)).eqTrans ?_
   exact (mul_add_vec _ _ _ _ _ _ _ hq).eqTrans
-    (sum_congr _ _ (tower_row _ _ _ _ _ _ _).eqSymm (tower_row _ _ _ _ _ _ _).eqSymm)
+    (sum_congr _ _ (tower_summand _ _ _ _ _ _ _).eqSymm (tower_summand _ _ _ _ _ _ _).eqSymm)
 
 theorem tower_eval_scale (q F R S X D a A : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hF : Γ ⊢[PRAAx] le one F) :
@@ -47,10 +47,10 @@ theorem tower_eval_scale (q F R S X D a A : PTm n)
   unfold towerEval towerTail
   refine Prf.eqSymm (fold_scale _ _ _ _ _ _ _ _ hq ?_)
   ipra_enter [hj] with [hq,hF] using [subst_crossData,subst_jetScale]
-  refine Prf.eqSymm ((tower_row _ _ _ _ _ _ _).eqTrans ?_)
+  refine Prf.eqSymm ((tower_summand _ _ _ _ _ _ _).eqTrans ?_)
   refine (mul_pair_congr _ _ _ _ (.eqRefl _) (jet_scale_at _ _ _ _ _ _ hj)).eqTrans ?_
   exact (coeff_scalar_right _ _ _ _ _ _ _ hq hF).eqTrans
-    (scalar_right_congr _ _ _ (tower_row _ _ _ _ _ _ _).eqSymm)
+    (scalar_right_congr _ _ _ (tower_summand _ _ _ _ _ _ _).eqSymm)
 
 theorem tower_eval_scale_rows (q F R S X D a A H : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hF : Γ ⊢[PRAAx] le one F)
@@ -61,11 +61,11 @@ theorem tower_eval_scale_rows (q F R S X D a A H : PTm n)
   unfold towerEval towerTail
   refine Prf.eqSymm (fold_scale _ _ _ _ _ _ _ _ hq ?_)
   ipra_enter [hj] with [hq,hF] using [subst_crossData]
-  refine Prf.eqSymm ((tower_row _ _ _ _ _ _ _).eqTrans ?_)
+  refine Prf.eqSymm ((tower_summand _ _ _ _ _ _ _).eqTrans ?_)
   refine (tower_reduce _ _ _ _ _ _ hq hF).eqTrans ?_
   refine (mul_pair_congr _ _ _ _ (.eqRefl _) (rows.allOpen.wk.impE hj)).eqTrans ?_
   exact (coeff_scalar_right _ _ _ _ _ _ _ hq hF).eqTrans
-    (scalar_right_congr _ _ _ (tower_row _ _ _ _ _ _ _).eqSymm)
+    (scalar_right_congr _ _ _ (tower_summand _ _ _ _ _ _ _).eqSymm)
 
 private def towerRowsZero (q F D A : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift D) ⟶
@@ -99,6 +99,7 @@ theorem tower_eval_vanish (q F R S X D A : PTm n)
     Γ ⊢[PRAAx] towerEval q F R S X D A ≐ coeffZero q F :=
   tower_tail_vanish _ _ _ _ _ _ _ _ _ hq hF (le_congr (zero_add _).eqSymm (.eqRefl _) (le_refl _)) rows
 
+#print axioms tower_summand
 #print axioms tower_eval_add
 #print axioms tower_eval_scale
 #print axioms tower_eval_scale_rows

@@ -442,6 +442,10 @@ import IPRADerivations.Algebra.FiniteSeries.TowerEvaluation
 import IPRADerivations.Algebra.FiniteSeries.TowerLinear
 import IPRADerivations.Algebra.FiniteSeries.TowerKernel
 import IPRADerivations.Algebra.FiniteSeries.TowerDifference
+import IPRADerivations.Algebra.FiniteSeries.BoundedTriangleProduct
+import IPRADerivations.Algebra.FiniteSeries.TowerConvolution
+import IPRADerivations.Algebra.FiniteSeries.TowerPadding
+import IPRADerivations.Algebra.FiniteSeries.TowerProduct
 import IPRADerivations.Algebra.FiniteSeries.LinearTail
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDilation
 import IPRADerivations.Algebra.FiniteSeries.EvaluationRescale
