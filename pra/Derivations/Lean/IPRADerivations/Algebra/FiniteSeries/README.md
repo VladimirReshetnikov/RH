@@ -855,3 +855,7 @@ any two indices beyond the vanishing threshold.
 [CharacterTrace](CharacterTrace.lean) computes the sum of a polynomial with m
 coefficients evaluated on the powers of a separated root of period m.
 The result is m times its constant coefficient.
+
+[FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
+the parameter in row one to the h-th power of the target parameter.
+The same statement holds in any fixed copy.
