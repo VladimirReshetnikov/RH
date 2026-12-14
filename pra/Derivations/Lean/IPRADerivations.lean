@@ -395,6 +395,7 @@ import IPRADerivations.Algebra.FiniteSeries.PowerPrefix
 import IPRADerivations.Algebra.FiniteSeries.PowerLeading
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLeading
 import IPRADerivations.Algebra.FiniteSeries.EvaluationClassZero
+import IPRADerivations.Algebra.FiniteSeries.SparseEvaluation
 import IPRADerivations.Algebra.FiniteSeries.ClassZeroInverse
 import IPRADerivations.Algebra.FiniteSeries.VelocityLeading
 import IPRADerivations.Algebra.FiniteSeries.ChangeLeading
