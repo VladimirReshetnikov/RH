@@ -1,61 +1,76 @@
-import IPRADerivations.Core.InductTactics
-import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Foundations.MasterCertificate
 
-/-! # Equality of prefixes as a quantifier-free induction invariant
+/-! # Inducting on agreement of two sequence prefixes
 
-To compare two sequences through a variable length, it suffices to
-establish equality at each index under agreement at all lower indices.
-The invariant compares the stacks of the two lists of earlier entries. -/
+A recurrence may read any earlier entry. To prove uniqueness through
+a given index it suffices to compare the initial entries and propagate
+equality of the entire prefix to the next entry.
+-/
 
 set_option autoImplicit false
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.Foundations.SequenceComposition
+namespace LeanProofs.IPRA.Foundations.SequencePrefix
 
-open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry subst_entry sequence sequence_decode stack stack_zero stack_succ)
+open_ipra exports
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def readEntry : PTm 2 := entry (var 1) (var 0)
+def sameThrough (A B m : PTm n) :=
+  Fm.all (le (var 0) (Syn.shift m) ⟶
+    entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))
+ipra_subst sameThrough [subst_entry,Syn.subst_shift,Syn.shift_subst]
 
-theorem read_entry (A i : PTm n) :
-    Γ ⊢[PRAAx] inst2 readEntry i A ≐ entry A i := by
-  simp only [readEntry, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact .eqRefl _
-
-def samePrefix (A B j : PTm n) :=
-  stack readEntry j A ≐ stack readEntry j B
-ipra_subst samePrefix
-
-theorem same_prefix_at {A B j i : PTm n}
-    (eq : Γ ⊢[PRAAx] samePrefix A B j) (hi : Γ ⊢[PRAAx] lt i j) :
+theorem same_through_at {A B m i : PTm n}
+    (rows : Γ ⊢[PRAAx] sameThrough A B m) (hi : Γ ⊢[PRAAx] le i m) :
     Γ ⊢[PRAAx] entry A i ≐ entry B i := by
-  have nodes : Γ ⊢[PRAAx] sequence readEntry j A ≐ sequence readEntry j B :=
-    Common.congrPairT (.eqRefl _) eq
-  refine ((sequence_decode readEntry hi).eqTrans (read_entry A i)).eqSymm.eqTrans ?_
-  exact (entry_congr nodes (.eqRefl _)).eqTrans
-    ((sequence_decode readEntry hi).eqTrans (read_entry B i))
+  ipra_elim rows at i with [hi] using [sameThrough,subst_entry]
 
-theorem same_prefix_succ {A B j : PTm n}
-    (ih : Γ ⊢[PRAAx] samePrefix A B j) (eq : Γ ⊢[PRAAx] entry A j ≐ entry B j) :
-    Γ ⊢[PRAAx] samePrefix A B (succ j) := by
-  refine (stack_succ readEntry j A).eqTrans (Prf.eqTrans ?_ (stack_succ readEntry j B).eqSymm)
-  exact Common.congrPairT ((read_entry A j).eqTrans (eq.eqTrans (read_entry B j).eqSymm)) ih
+/-- Use a strict bound for the bounded induction rule. -/
+private def belowSucc (A B m : PTm n) :=
+  Fm.all (lt (var 0) (Syn.shift (succ m)) ⟶
+    entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))
+ipra_subst belowSucc [subst_entry,Syn.subst_shift,Syn.shift_subst]
 
-theorem same_prefix_induction (A B N : PTm n)
-    (step : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      samePrefix (Syn.shift A) (Syn.shift B) (var 0) ⟶
-      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
-    Γ ⊢[PRAAx] samePrefix A B N := by
-  ipra_induct_upto N (trivial) using [subst_samePrefix]
-  · exact (stack_zero readEntry A).eqTrans (stack_zero readEntry B).eqSymm
-  · ipra_step [ih,hi] using [subst_samePrefix]
-    exact same_prefix_succ ih ((step.allOpen.wk2.impE hi).impE ih)
+private theorem through_of_below {A B m : PTm n} (h : Γ ⊢[PRAAx] belowSucc A B m) :
+    Γ ⊢[PRAAx] sameThrough A B m := by
+  unfold sameThrough
+  ipra_enter [hi] using [subst_entry]
+  exact h.allOpen.wk.impE (Common.lt_succ_of_le hi)
 
-#print axioms read_entry
-#print axioms same_prefix_at
-#print axioms same_prefix_succ
-#print axioms same_prefix_induction
+private theorem extend_prefix {A B m : PTm n} (prior : Γ ⊢[PRAAx] sameThrough A B m)
+    (last : Γ ⊢[PRAAx] entry A (succ m) ≐ entry B (succ m)) :
+    Γ ⊢[PRAAx] belowSucc A B (succ m) := by
+  unfold belowSucc
+  ipra_enter [hj] with [prior,last] using [subst_sameThrough,subst_entry]
+  ipra_cases (lt_or_eq_of_le (Common.le_of_lt_succ hj)) as [small,eq] with [prior,last]
+  · exact same_through_at prior (Common.le_of_lt_succ small)
+  · ipra_rw [eq] using [subst_entry]
+    exact last
 
-end LeanProofs.IPRA.Foundations.SequenceComposition
+theorem same_through_induct (A B m : PTm n)
+    (init : Γ ⊢[PRAAx] entry A zero ≐ entry B zero)
+    (step : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
+      sameThrough (Syn.shift A) (Syn.shift B) (var 0) ⟶
+      entry (Syn.shift A) (succ (var 0)) ≐ entry (Syn.shift B) (succ (var 0)))) :
+    Γ ⊢[PRAAx] sameThrough A B m := by
+  apply through_of_below
+  ipra_binduct_upto m using [subst_belowSucc]
+  · unfold belowSucc
+    ipra_enter [hi] with [init] using [subst_entry]
+    ipra_rw [le_antisymm (Common.le_of_lt_succ hi) (zero_le _)] using [subst_entry]
+    exact init
+  · ipra_step [ih,hi] using [subst_belowSucc]
+    have prior := through_of_below ih
+    exact extend_prefix prior ((step.allOpen.wk2.impE hi).impE prior)
+
+#print axioms subst_sameThrough
+#print axioms same_through_at
+#print axioms same_through_induct
+
+end LeanProofs.IPRA.Foundations.SequencePrefix
