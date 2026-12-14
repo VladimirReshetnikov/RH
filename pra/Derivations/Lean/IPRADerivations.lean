@@ -327,6 +327,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordFrobenius
 import IPRADerivations.Algebra.FiniteSeries.ActionAdd
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusLeading
 import IPRADerivations.Algebra.FiniteSeries.UpperBound
+import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.DiagonalHead
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
 import IPRADerivations.Algebra.FiniteSeries.TupleSums
