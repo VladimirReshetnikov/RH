@@ -311,6 +311,7 @@ import IPRADerivations.Algebra.FiniteSeries.JetEulerProduct
 import IPRADerivations.Algebra.FiniteSeries.JetEulerPower
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
 import IPRADerivations.Algebra.FiniteSeries.CongruencePowers
+import IPRADerivations.Algebra.FiniteSeries.CongruenceLeading
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSum
 import IPRADerivations.Algebra.FiniteSeries.CongruenceFixed
 import IPRADerivations.Algebra.FiniteSeries.CongruenceEvaluation
