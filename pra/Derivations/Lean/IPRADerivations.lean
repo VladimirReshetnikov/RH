@@ -334,6 +334,8 @@ import IPRADerivations.Algebra.FiniteSeries.Indeterminate
 import IPRADerivations.Algebra.FiniteSeries.CoefficientMap
 import IPRADerivations.Algebra.FiniteSeries.JetMap
 import IPRADerivations.Algebra.FiniteSeries.JetMapSums
+import IPRADerivations.Algebra.FiniteSeries.JetMapScale
+import IPRADerivations.Algebra.FiniteSeries.JetMapGaps
 import IPRADerivations.Algebra.FiniteSeries.DoubleAt
 import IPRADerivations.Algebra.FiniteSeries.DiagonalHead
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
