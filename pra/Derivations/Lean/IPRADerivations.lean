@@ -570,6 +570,8 @@ import IPRADerivations.Algebra.FiniteSeries.ActionAdd
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusLeading
 import IPRADerivations.Algebra.FiniteSeries.UpperBound
 import IPRADerivations.Algebra.FiniteSeries.CutBelow
+import IPRADerivations.Algebra.FiniteSeries.TwoTerms
+import IPRADerivations.Algebra.FiniteSeries.EvaluationNormalize
 import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
