@@ -12710,6 +12710,7 @@ import IPRADerivations.Combinatorics.BellTriangle
 import IPRADerivations.Combinatorics.Stirling
 import IPRADerivations.Combinatorics.StirlingPowers
 import IPRADerivations.Combinatorics.FallingFactorial
+import IPRADerivations.Combinatorics.BinomialDisjoint
 import IPRADerivations.Combinatorics.StirlingBinomial
 import IPRADerivations.Combinatorics.BellStirling
 import IPRADerivations.Combinatorics.BellPascalInversion
