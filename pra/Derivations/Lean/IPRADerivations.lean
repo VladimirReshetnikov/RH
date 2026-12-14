@@ -708,6 +708,7 @@ import IPRADerivations.Algebra.FiniteSeries.DivisibleShift
 import IPRADerivations.Algebra.FiniteSeries.PrimeSquareResidue
 import IPRADerivations.Algebra.FiniteSeries.EvaluationConstant
 import IPRADerivations.Algebra.FiniteSeries.EvaluationInitial
+import IPRADerivations.Algebra.FiniteSeries.EvaluationOrigin
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOpposite
 import IPRADerivations.Algebra.FiniteSeries.CoordinateTangent
 import IPRADerivations.Algebra.FiniteSeries.CoordinateNormalization
