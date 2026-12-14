@@ -35,6 +35,21 @@ itself has no GRH imports.
 | Sum the outer convolution through order `m` | [IteratedProducts](IteratedProducts.lean), [TotalOrder](TotalOrder.lean) |
 | Extend sums by zero terms and replace the triangle with a full product | [Extend](Extend.lean), [Rectangle](Rectangle.lean), [GradedProduct](GradedProduct.lean) |
 
+## Multivariate coefficients
+
+[Support](Support.lean) and [SupportPower](SupportPower.lean) prove that
+a table vanishing outside an allowed set keeps that property under
+products and powers when the set contains zero and is closed under
+addition below the precision. The test for membership is a primitive
+recursive program with parameters.
+
+[WordIndex](WordIndex.lean) assigns the exponent word `e` of total
+degree `k` the position `B*k + e`, where `B = (d+1)^U` for `U` variables
+and degree limit `d`. Use [KroneckerDegrees](../../Foundations/KroneckerDegrees.lean)
+to check a word. [WordSupport](WordSupport.lean) proves closure of this
+index test. [WordOrder](WordOrder.lean) converts vanishing in low total
+degrees into vanishing on an initial segment of the table.
+
 ## Why a triangular sum can be a product
 
 Suppose the terms of two families at outer index `i` vanish in degrees

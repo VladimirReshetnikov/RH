@@ -12177,15 +12177,41 @@ feeds the entries of `E^j` at that degree into the integral correction
 program. Its output equals the entry of `T_m(E)` at `l`. The cleared
 error sum is exactly `p^d` times that entry.
 
-**Remaining application to RH.** Relate the stored coefficients and
-precision bound to the multivariate word degrees of the theta series.
-Identify the rational jet and realize the simultaneous comparisons
-with the actual algebra, root, unit and two integral tables. The
-enumeration, the integral vectors computed from these tables and the
-descent to the rounded weights are checked. Choose the actual selectors
-and permutations, bound their counts and fees, and prove nonvanishing
-for the same determinant used in the global size estimate. The two
-cofinal bounds for the ordinary queries remain open.
+#### Total degree in the multivariate series
+
+For `L` variables and total degree at most `d`, encode the exponent
+vector as a [word](Lean/IPRADerivations/Foundations/KroneckerDegrees.lean)
+`e` in radix `d+1`. Put `B = (d+1)^L`. A word of total degree `k`
+occupies [position](Lean/IPRADerivations/Algebra/FiniteSeries/WordIndex.lean)
+`B*k + e` in a table of length `B*(d+1)`. An index is valid if
+decoding its remainder modulo `B` recovers both the remainder and its
+degree, given by the quotient. All other entries are required to be zero.
+
+A sum of two valid positions fits in the table exactly when the sum of
+their degrees is at most `d`. Then the exponent digits add without a
+carry. The [test of valid positions](Lean/IPRADerivations/Algebra/FiniteSeries/WordSupport.lean)
+is therefore closed under retained products. [Support is preserved](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetSupport.lean)
+by both scaled series and by multiplication into the prefactor.
+
+Suppose the supported tables `A` and `E` have zero constant and linear
+terms. Their first `2B` positions vanish wherever stored. Taking
+`m = floor(d/2)` gives [both bounds](Lean/IPRADerivations/Algebra/FiniteSeries/WordOrder.lean)
+`2m ≤ d` and `B*(d+1) ≤ 2B*(m+1)`. Thus
+[`word_transfer_prefactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaJetWords.lean)
+gives the prefactor identity through total degree `d` under the same
+arithmetic hypotheses. The corrected prefactor retains valid support
+when the original prefactor does.
+
+**Remaining application to RH.** Identify these encoded tables with
+the actual theta coefficients and prove their support, low-degree
+vanishing and perturbation identity. Identify the rational jet and
+realize the simultaneous comparisons with the actual algebra, root,
+unit and two integral tables. The enumeration, the integral vectors
+computed from these tables and the descent to the rounded weights are
+checked. Choose the actual selectors and permutations, bound their
+counts and fees, and prove nonvanishing for the same determinant used
+in the global size estimate. The two cofinal bounds for the ordinary
+queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
