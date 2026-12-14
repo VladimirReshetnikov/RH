@@ -12128,6 +12128,44 @@ the result by `p^d` gives the sum cleared term by term. This step
 still needs the actual divisibility of the error and the coefficient
 data for its powers.
 
+#### Transferring the correction to a prefactor
+
+For elements `A` and `E` of the finite monic algebra, let `M(A)` be the
+series indexed by exponential order whose term of order `i` is
+
+```
+M(A)[i] = res(p^d / (p^i i!)) · X^((p+1)i) · A^i.
+```
+
+Let `T(E)[j]` be the correction coefficient above multiplied by
+`E^j`. Here `res` takes the residue of a rational integral at `p`.
+For `2m ≤ d`, the [binomial expansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaBinomial.lean)
+and [separation of a single term](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeparate.lean)
+give the [addition formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialAdd.lean)
+
+```
+M(A + X^I E)[m] = sum_{i=0}^m M(A)[i] · T(E)[m-i].
+```
+
+Both sides use the same modulus and the same clearing exponent.
+The [truncated version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTotal.lean)
+includes exactly the pairs with `i+j ≤ m`. The [prefix comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionPrefix.lean)
+identifies the correction sums on powers of `E` with prefixes of `T(E)`.
+
+For any coefficient program `w`, let `*` denote Cauchy product.
+[Reversing each diagonal](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranspose.lean)
+proves the exchange law used in [associativity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaAssoc.lean).
+Consequently the [prefactor identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPrefactor.lean)
+
+```
+(w * M(A + X^I E))[m] = ((w * T(E)) * M(A))[m]
+```
+
+holds at every admissible order and [after summing through that order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPrefactorTotal.lean).
+The index here counts exponential order. To substitute the actual
+multivariate series for `A` and `E`, we still need to compute the
+coefficients of their powers and relate the cutoff to word degree.
+
 **Remaining application to RH.** Identify the rational jet and
 realize the simultaneous comparisons for the actual theta series.
 This requires the algebra, root and unit, the two integral tables,
