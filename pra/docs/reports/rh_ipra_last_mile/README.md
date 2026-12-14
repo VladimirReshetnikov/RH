@@ -113,3 +113,50 @@ requires the reserved comparison and all the other witness conditions
 at both cutoffs. Neither query is discharged. The common family, rank,
 CM calculation and joint cost estimates in items 3 through 8 remain
 the main construction problems.
+
+## One curve through `f4475d104`
+
+**The last coefficient calculation in item 6 now has a finite proof.**
+Start in a monic residue algebra of characteristic `p`. Let `Y` be
+the given rescaled parameter of order at least one, `E` the given
+projected exponent, `z` the indeterminate, and `L` a coefficient.
+The [one-curve theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOneCurve.lean)
+take separate input tables for `Y` and `E`. They eliminate `Y` from
+the answer through degree `d`.
+
+| Case | Input residue equations | Output coefficients |
+| --- | --- | --- |
+| Inert | `Y = z + Y^(p²)`, `E = L Y^(p+1)` | Weight `L` at each degree `(p^e+1)p^j` with odd positive `e` |
+| Ramified, odd prime | `Y = z + Y^p`, `E = L Y²` away from degree two, `2E₂ = L [z²]Y²` | Weight `L/2` at degree two, `L` at `2p^j` for positive `j`, and `2L` at `(p^e+1)p^j` for positive `e` |
+
+Here `j` starts at zero unless indicated. Each output is a bounded
+sum of powers. The ramified theorem requires the code of `E` to be
+reduced. The correction subtracts half the initial square, leaving
+a **positive** half at degree two. The ramified congruence is modulo
+the parameter `π` with `π² = −p`. Passing to characteristic `p` does
+not identify this ideal with `(p)`.
+
+The [additive equation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusSolution.lean)
+has a unique solution at the specified order. [Telescoping](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusUnique.lean)
+proves that any supplied solution equals the finite sum, including at
+truncations where the first omitted term lands exactly at the cutoff.
+The [projected square](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusProjection.lean)
+uses the agreement of the two squares in low degrees and the vanishing
+of the initial square in high degrees. Run `python3 tests/one_curve.py`
+for a [scalar check](tests/one_curve.py) by direct convolution.
+
+**Separate arithmetic inputs.** At precision `p^(2d)` the
+[binomial examples](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRamifiedRoot.lean)
+realize `X^D = p` for `D = p²−1` and `X^D = −p` for `D = 2(p−1)`.
+The second gives `π = X^(p−1)`. The
+[signed recurrence solvers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ProjectedRecurrence.lean)
+invert the nonexceptional scalar factors given their right sides.
+Neither calculation supplies the leading unit of a chosen curve.
+
+**Still needed for item 6.** Match the normalization
+`ϖ^(q−1) = −π/b₁` of the source parameter, derive both residue
+equations from the characteristic-zero curve and its projected
+logarithm, and justify the precision of the reduction to the parameter
+quotient. Then transport the linear forms and their multiplicities
+through the coupling identities and compare the original integral jet.
+The one-curve result alone gives no norm witness at either RH query.

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,237 Lean modules** on 13 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,248 Lean modules** on 13 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -35,7 +35,7 @@ Census of 13 December 2026, by filename prefix. The subjects are taken from the 
 
 | Prefix | Modules | Added | Subject |
 |---|---:|---|---|
-| `TerminalNull*` | 2,165 | 13 Dec | The local estimate under construction for the determinant claim: weighted null frames over the residue field, Frobenius pairings at finite precision, detection of a surviving coordinate, the derivative comparison. The ledger states that the determinant estimate is open. |
+| `TerminalNull*` | 2,176 | 13 Dec | The local estimate under construction for the determinant claim: weighted null frames over the residue field, Frobenius pairings at finite precision, detection of a surviving coordinate, the [one-curve residue calculation](TerminalNullCouplingThetaOneCurve.lean) and the derivative comparison. The ledger states that the determinant estimate is open. |
 | `SpreadNeighbor*` | 995 | 11–13 Dec | Neighbour lattices of the lattice route: lines over the residue field, trace forms and their class splits. |
 | `TerminalVacuum*` | 609 | 12–13 Dec | Finite Fourier normalization and vacuum samples. |
 | `TwistTheta*` | 594 | 11 Dec | Theta weights and their twists, with exponent-cleared rational bounds. |

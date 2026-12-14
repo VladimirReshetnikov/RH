@@ -46,6 +46,40 @@ itself has no GRH imports.
 | Recover the source word and degree at a table position | [WordReconstruction](WordReconstruction.lean), [WordTarget](WordTarget.lean) |
 | Sum isolated coefficients and expand multiplication by a word table | [SingleSlot](SingleSlot.lean), [WordMonomialSum](WordMonomialSum.lean), [WordTableProduct](WordTableProduct.lean) |
 | Distribute right multiplication and a fixed scalar action over a sum | [RightProduct](RightProduct.lean), [ActionSum](ActionSum.lean) |
+| Shift and telescope variable-length sums | [Tail](Tail.lean), [Telescoping](Telescoping.lean) |
+| Control orders, upper support and cutoff powers | [VanishingSums](VanishingSums.lean), [UpperBound](UpperBound.lean), [PowerCutoff](PowerCutoff.lean), [MonomialOrder](MonomialOrder.lean) |
+| Compose powers and distribute coefficient actions | [PowerComposition](PowerComposition.lean), [ActionAdd](ActionAdd.lean) |
+| Add Frobenius powers in characteristic p | [Frobenius](Frobenius.lean), [FrobeniusPower](FrobeniusPower.lean), [FrobeniusSum](FrobeniusSum.lean) |
+| Sum powers with a fixed stride and advance the initial index | [Lacunary](Lacunary.lean), [LacunaryIterate](LacunaryIterate.lean) |
+| Solve the additive equation and compare cutoffs | [FrobeniusTails](FrobeniusTails.lean), [FrobeniusUnique](FrobeniusUnique.lean), [FrobeniusSolution](FrobeniusSolution.lean) |
+| Choose a bound from total degree and evaluate the indeterminate | [WordFrobenius](WordFrobenius.lean), [Indeterminate](Indeterminate.lean) |
+| Expand a product over odd gaps | [LacunaryGaps](LacunaryGaps.lean), [LacunaryOdd](LacunaryOdd.lean), [FrobeniusProducts](FrobeniusProducts.lean) |
+| Split a square into diagonal and off-diagonal terms | [LacunaryDiagonal](LacunaryDiagonal.lean), [LacunarySquare](LacunarySquare.lean), [DiagonalHead](DiagonalHead.lean) |
+| Isolate the initial square and solve a doubled coefficient equation | [FrobeniusLeading](FrobeniusLeading.lean), [DoubleBelow](DoubleBelow.lean), [DoubleAt](DoubleAt.lean), [FrobeniusProjection](FrobeniusProjection.lean) |
+
+## Solving an additive Frobenius equation
+
+For a prime `p`, the extra class `ModularCoefficients` requires a scalar
+divisible by `p` to act as zero at modulus `p`. There is no field or
+reduced-ring assumption. At fixed length `N`, let `A` vanish in degrees
+below `a`. For positive `k` and `N ≤ a*p^T`, the equation
+
+```text
+Y = A¹ + Y^(p^k)
+```
+
+has a unique solution vanishing below `a`. The first power normalizes
+the code of the input series. The solution is the sum of `A^(p^(k*i))`
+for `0 ≤ i < T`. Apply `frobenius_solution` to construct the solution,
+`frobenius_unique` to identify a supplied table, and `frobenius_stable`
+to compare different sufficient bounds. For a packed word table of
+positive order, `word_frobenius_solution` takes `T = d`.
+
+The product expansions use addition and multiplication of truncated
+series. Only identifying the Frobenius powers needs characteristic
+`p`. For an exceptional doubled coefficient, `doubleAt` singles out
+its exact index. The more general `doubleBelow` applies to a whole
+initial range, including any preceding zero coefficients.
 
 ## Counting repeated monomials
 

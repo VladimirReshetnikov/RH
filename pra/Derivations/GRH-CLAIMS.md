@@ -12301,6 +12301,18 @@ powers and lengths. [`comparison_of_original_jet`](Lean/IPRADerivations/Analytic
 now needs the actual original jet and integrality. The coefficient
 identity for arbitrary stored tables is proved internally.
 
+**One curve in the residue algebra.** The
+[additive equation](Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusSolution.lean)
+has a unique solution at the prescribed order. Given the residue
+equations for the rescaled parameter and projected exponent,
+[`inert_one_curve` and `ramified_one_curve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOneCurve.lean)
+compute the latter as a sum over odd gaps or a square with the initial
+half subtracted. The ramified equation doubles only the degree-two
+coefficient. The [binomial roots](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRamifiedRoot.lean)
+verify the root and unit equations for the two indicated signs.
+Identifying the normalized curve unit and deriving its two residue
+equations are open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
