@@ -404,6 +404,7 @@ import IPRADerivations.Algebra.FiniteSeries.DualFrame
 import IPRADerivations.Algebra.FiniteSeries.DualFrobenius
 import IPRADerivations.Algebra.FiniteSeries.CoefficientBlocks
 import IPRADerivations.Algebra.FiniteSeries.CoordinateCopies
+import IPRADerivations.Algebra.FiniteSeries.CopyConstant
 import IPRADerivations.Algebra.FiniteSeries.GramBlock
 import IPRADerivations.Algebra.FiniteSeries.GramCopies
 import IPRADerivations.Algebra.FiniteSeries.ColumnPartners
