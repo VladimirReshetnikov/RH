@@ -277,6 +277,10 @@ import IPRADerivations.Algebra.DescentPigeonhole
 import IPRADerivations.Algebra.FiniteSeries.Coefficients
 import IPRADerivations.Algebra.FiniteSeries.Folds
 import IPRADerivations.Algebra.FiniteSeries.CoefficientBinomial
+import IPRADerivations.Algebra.FiniteSeries.Convolution
+import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
+import IPRADerivations.Algebra.FiniteSeries.Triangles
+import IPRADerivations.Algebra.FiniteSeries.Associativity
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
