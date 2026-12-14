@@ -450,6 +450,7 @@ import IPRADerivations.Algebra.DividedPowers.TableMonomial
 import IPRADerivations.Algebra.DividedPowers.GaussianRows
 import IPRADerivations.Algebra.DividedPowers.TableGaussian
 import IPRADerivations.Algebra.DividedPowers.GaussianParity
+import IPRADerivations.Algebra.DividedPowers.GaussianWeights
 import IPRADerivations.Algebra.DividedPowers.TableFinite
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
