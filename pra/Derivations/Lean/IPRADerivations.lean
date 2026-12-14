@@ -437,6 +437,7 @@ import IPRADerivations.Algebra.DividedPowers.TableEvaluationInitial
 import IPRADerivations.Algebra.DividedPowers.TableActionSlope
 import IPRADerivations.Algebra.DividedPowers.TablePowerSlope
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
+import IPRADerivations.Algebra.DividedPowers.TableFinite
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
