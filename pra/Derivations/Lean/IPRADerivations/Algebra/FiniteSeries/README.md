@@ -149,6 +149,18 @@ series. Only identifying the Frobenius powers needs characteristic
 its exact index. The more general `doubleBelow` applies to a whole
 initial range, including any preceding zero coefficients.
 
+[LinearFrobeniusUnique](LinearFrobeniusUnique.lean) identifies a
+solution for a single linear monomial.
+
+## Solving a coefficient equation
+
+If `N^t = 0`, use the [geometric sum](GeometricInverse.lean) through
+exponent `t−1` to [solve](GeometricEquation.lean) `B = Z + N B`.
+For `X^e = pU` modulo `p^k`, a [multiple of X^i](ParameterNilpotence.lean)
+has zero `t`-th power once `i t ≥ e k`. To treat `N = −1`,
+[move a summand](CoefficientSubtraction.lean) across the equality
+and [halve](HalvingEquation.lean) at odd modulus.
+
 ## Evaluating the gap series of a linear form
 
 [FormOrder](FormOrder.lean) gives a lower bound for any linear
@@ -386,6 +398,11 @@ times the corresponding entry of the same power of the form.
   [evaluates](EvaluationFrobenius.lean) to the solution on the rescaled
   argument. [Halving a prefix](HalfPrefix.lean) in odd characteristic
   gives the [quadratic weight after substitution](EvaluationHalf.lean).
+
+For an input of order at least `a`, [rescale with an offset](ShiftRescale.lean)
+by multiplying degree `j ≥ a` by `X^(j−a)`. At offset one this
+operation [commutes with substitution](ShiftRescaleEvaluation.lean)
+on a positive-order argument, even when `X` is a zero divisor.
 
 ## Taylor coefficients and derivatives
 

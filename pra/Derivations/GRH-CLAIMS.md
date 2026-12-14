@@ -12752,6 +12752,18 @@ eliminates the unknown correction. It still needs the tests, agreement
 on projected products, the twist and its character data, the CM
 parameters and both arithmetic reads.
 
+**From the local functional equations.** For positive-order
+`Y = z + Y^ν + X^I W`, let `H = L Y^m + X^I T`. The inert pair
+`(ν,m)` is `(p²,p+1)` and the ramified pair is `(p,2)`. For
+`m ≤ j ≤ d` require `Bⱼ = c X^(p+1) Hⱼ + Nⱼ Bⱼ` at the original
+precision. The [explicit multipliers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalMultiplier.lean)
+are `p^(j−2)` and `−π^(j−2)`, with `π` projecting to zero in the
+second case. [Both gcd tests and the projected correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalData.lean)
+follow, including the [ramified half weight](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalQuadratic.lean).
+[`comparison_of_functional_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalJet.lean) still needs
+these equations for the curve, the [reduced products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalMatrix.lean),
+the integral twist and both source reads.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12786,8 +12798,9 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the slope divisibility, projection and twist tests or one of the
-other sufficient criteria with the corresponding arithmetic reads.
+the local functional equations, reduced products and twist test or
+one of the other sufficient criteria with the corresponding
+arithmetic reads.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family
 of independent short columns and its metric, prove

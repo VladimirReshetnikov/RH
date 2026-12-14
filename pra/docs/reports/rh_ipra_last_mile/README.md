@@ -1035,3 +1035,75 @@ Proving the gcd conditions, the projected identities and the
 integral twist for compatible CM data remains open. So do the
 identification and denominator bound for the source and the
 global determinant and norm estimates.
+
+## Two functional equations through `1c49db41b`
+
+**Item 6.** [`comparison_of_functional_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalJet.lean)
+derives the preceding criterion from a pair of finite identities
+and a comparison of products in the two smaller algebras. The
+identities are hypotheses about the high precision curve. They give
+both gcd tests and all the coefficients of the projected correction.
+
+### Which identities to prove
+
+Keep the preceding notation `q = p^(2d)`, `b = p+1 ≤ D`, `X^D = pU`,
+`c = j p^(j−1)` and the filtered slope target `Bⱼ`. Write `ρ`
+for reduction modulo `(p,X^I)`. The [data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalData.lean)
+consist of a series `Y` of positive order, two error series `W,T`
+and a multiplier `L`. In the ramified case take `ρ(π) = 0`.
+Through degree `d` the required equations are
+
+```text
+Y = z + Y^ν + X^I W
+H = L Y^m + X^I T
+Bⱼ = c X^b Hⱼ + Nⱼ Bⱼ     for m ≤ j ≤ d.
+```
+
+Here `H` is defined by the middle line. The branch determines the
+exponents and the [multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalMultiplier.lean).
+
+| Branch | ν | m | Nⱼ |
+|---|---|---|---|
+| Inert | p² | p+1 | p^(j−2) |
+| Ramified, p odd | p | 2 | −π^(j−2) |
+
+The [norm identities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalRatio.lean) are `p² Nⱼ = p^j`
+and, when `π² = −p`, `p Nⱼ = π^j`. The theorem uses the displayed
+values of `Nⱼ` directly. Multiplying the last equation by the norm
+can lose digits since the norm is a zero divisor at this precision.
+
+### Why the correction has the right residue
+
+[Reducing the first two lines](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalSource.lean) gives
+`ρ(Y) = ∑ z^(ν^i)` through the cutoff and `ρ(H) = ρ(L) ρ(Y)^m`.
+For `j > 2`, the multiplier has [zero projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPacketNilpotence.lean)
+and is nilpotent. A [finite geometric sum](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GeometricEquation.lean)
+gives `fⱼ = (1 + Nⱼ + ⋯) Hⱼ` with `c X^b fⱼ = Bⱼ` and
+`ρ(fⱼ) = ρ(Hⱼ)`. The [computed quotient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeResult.lean)
+therefore exists and has this same projection. Two small cases matter.
+
+* In the inert branch the [degree filter](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertQuadratic.lean)
+  kills degrees 2 through `p`, including the case `p = 2`.
+* In the ramified branch `N₂ = −1`. The [doubled equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalQuadratic.lean)
+  gives `f₂ = H₂/2` using the inverse of two modulo `q`.
+  Its [projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectInverse.lean) has the required half weight.
+
+[The matrix calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalMatrix.lean) now compares
+each product in the source quotient with the retained coordinates
+of a product in the auxiliary field. It uses a ring map on the
+source side alone. This distinction matters even for a single form.
+
+Run [`python3 tests/functional_equation.py`](tests/functional_equation.py)
+to check the signs, the half weight, the first mixed Frobenius terms
+and the projection of the gcd solver at small primes. A change in the
+top digit can preserve both gcd tests and violate the last equation
+for fixed `H`.
+
+**Still open.** Derive these identities from the actual CM isogeny
+and logarithm. [Rescaling degree j by X^(j−1)](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ShiftRescaleEvaluation.lean)
+commutes with substitution on an argument of positive order.
+[Cancellation after scaling](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaParameterCancellation.lean) determines
+`ρ(A) = ρ(B)` from `p^j X^I A = p^j X^I B` at precision `p^k` when
+`k ≥ j+2`. These are tools for the first identity. The reduced
+matrix comparison, twist data, both arithmetic reads and the global
+rank and norm estimates still need proofs for a common family.
