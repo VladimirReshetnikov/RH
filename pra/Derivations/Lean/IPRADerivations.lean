@@ -484,6 +484,8 @@ import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerKummer
 import IPRADerivations.Algebra.DividedPowers.RationalMapIdentity
 import IPRADerivations.Algebra.DividedPowers.RationalMapExpressions
+import IPRADerivations.Algebra.DividedPowers.RationalVelocity
+import IPRADerivations.Algebra.DividedPowers.WeightedVelocity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
