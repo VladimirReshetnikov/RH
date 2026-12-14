@@ -14,7 +14,7 @@ Top-level coordination documents:
 | Path | What it is | Status |
 |---|---|---|
 | [`ConciseIPRA/`](ConciseIPRA/README.md) | Minimal complete presentations of theories bi-interpretable with iPRA, the unified article, executable checker artifacts, and the `ConciseIPRA` Lean library (`Prf PRAAx`, `T_eq`, `NPrf`). | Lean library, checked by the kernel |
-| [`Derivations/`](Derivations/README.md) | The `IPRADerivations` Lean library (~8,078 modules across 11 areas) proving theorems in `ConciseIPRA`'s `Prf PRAAx`, including the **WIP Dirichlet GRH proof** in [`AnalyticNumberTheory/GRH/`](Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md). | Lean library, checked by the kernel (GRH closed judgment open) |
+| [`Derivations/`](Derivations/README.md) | The `IPRADerivations` Lean library (about 16,600 modules across 11 areas on 13 December 2026) proving theorems in `ConciseIPRA`'s `Prf PRAAx`, including the **WIP Dirichlet GRH proof** in [`AnalyticNumberTheory/GRH/`](Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md). | Lean library, checked by the kernel (GRH closed judgment open) |
 | [`Bridge/`](Bridge/README.md) | `IPRABridge`: transport between Foundation iPRA (used in ProveIt's Busy Beaver / DiophantineConsistency work) and `ConciseIPRA`'s `Prf PRAAx`. | Lean library, checked in ProveIt |
 | [`docs/`](docs/README.md) | Long-form guides/plans ([`docs/reports/`](docs/reports/README.md)), 183 delivered proof packets ([`docs/proofs/`](docs/proofs/README.md)), archived reports ([`docs/archived/`](docs/archived/README.md)), and incoming drop box (`docs/incoming/`). | Mixed (see subdirectory READMEs) |
 
@@ -26,7 +26,7 @@ Top-level coordination documents:
 
 [`Derivations/`](Derivations/README.md) is the Lake library `IPRADerivations` (namespace `LeanProofs.IPRA`). Closed object-theory theorems have type `[] ⊢[PRAAx] φ` (`Prf PRAAx [] φ`) and are checked by Lean's kernel (with `Checks/Axioms.lean` auditing every declaration for standard axioms only). Because `Prf` is a Lean `Prop`, proving `[] ⊢[PRAAx] φ` establishes the *existence* of an iPRA derivation rather than requiring an explicit or computable proof term, so classical and non-constructive metatheoretic proofs in Lean (distinct from standard-model truth in `ℕ`) are valid. The library is built bottom-up from [`Core/`](Derivations/Lean/IPRADerivations/Core/README.md) and [`Foundations/`](Derivations/Lean/IPRADerivations/Foundations/README.md) through algebra, represented analysis, combinatorics, diophantine number theory, geometry, probability, topology, and analytic number theory.
 
-The largest single development is the **work-in-progress formalization of Dirichlet GRH in iPRA** under [`Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) (2,895 modules), tracked live in [`Derivations/GRH-CLAIMS.md`](Derivations/GRH-CLAIMS.md).
+The largest single development is the **work-in-progress formalization of Dirichlet GRH in iPRA** under [`Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) (about 11,000 modules on 13 December 2026), tracked live in [`Derivations/GRH-CLAIMS.md`](Derivations/GRH-CLAIMS.md).
 
 ## Reports
 

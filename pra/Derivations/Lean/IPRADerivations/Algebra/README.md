@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **91 Lean modules** deriving algebraic theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **113 Lean modules** deriving algebraic theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 

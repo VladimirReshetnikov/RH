@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **447 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler integrals and logarithmic/power exhaustion machinery supporting Gamma, Beta, and Stirling estimates.
+This directory contains **456 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler integrals and logarithmic/power exhaustion machinery supporting Gamma, Beta, and Stirling estimates.
 
 ## Subdirectories
 
@@ -12,11 +12,11 @@ This directory contains **447 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Derivatives/` | 10 | Derivative estimates for Euler integrals. |
 | `ExponentialSubstitution/` | 12 | Compact kernels, logarithmic grids, and improper exhaustion under exponential substitution. |
 | `HarmonicLogarithms/` | 11 | Powers/products, monotone meshes, logarithm names, and quadratic bounds. |
-| `Integration/` | 90 | Decay bounds, incomplete Euler integrals (including integer values), integration by parts, and parameter handling. |
+| `Integration/` | 92 | Decay bounds, incomplete Euler integrals (including integer values), integration by parts, and parameter handling. |
 | `Logarithms/` | 52 | Compact quadrature, improper logarithmic integrals, exhaustion, and parameter rates. |
-| `PositiveAxis/` | 178 | Power charts, sharp rates, lower bounds, unit kernels, unit substitutions, and unit time. |
+| `PositiveAxis/` | 183 | Power charts, sharp rates, lower bounds, unit kernels, unit substitutions, and unit time. |
 | `PowerScaling/` | 30 | Quadrature, exhaustion, observation estimates, and named power-scaled Euler formulas. |
-| `QuadraticSubstitution/` | 21 | Improper cutoffs, transformed kernels, Jacobian/time geometry, and inverse factors. |
+| `QuadraticSubstitution/` | 23 | Improper cutoffs, transformed kernels, Jacobian/time geometry, and inverse factors. |
 | `VerticalBounds/` | 16 | Projections, integrand estimates, and vertical quadrature bounds. |
 
 ## Catalog and related ledgers

@@ -28,6 +28,8 @@ lake build IPRADerivations
 |---|---|
 | [`PROGRESS.md`](PROGRESS.md) | Overall proof-packet formalization progress, theorem additions, and packet inventory. |
 | [`GRH-CLAIMS.md`](GRH-CLAIMS.md) | Live obligation-by-obligation and module-by-module ledger for the WIP GRH formalization in iPRA. |
+| [`GRH-FINITE-CHARACTER.md`](GRH-FINITE-CHARACTER.md) | A finite count for the ordinary RH character estimate: the factor of two for the normalized split phase, and what the ordinary RH application still requires. |
+| [`RH-PRIME-BANDS.md`](RH-PRIME-BANDS.md) | A finite comparison of the ordinary RH milestone with the OpenAI proof of RH; it recommends keeping the determinant proof as the main route and testing Gaussian smoothing at the finite root cut as a separate one. |
 | [`GAMMA-CLAIMS.md`](GAMMA-CLAIMS.md) | Source-ledger audit for all 62 Gamma-function claim families. |
 | [`FINITE-DEMAND-CLAIMS.md`](FINITE-DEMAND-CLAIMS.md) | Audit of all 17 theorem environments in the finite-demand packet. |
 | [`FIBER-CLAIMS.md`](FIBER-CLAIMS.md) | Audit of every claim in the FIBER packet with checked scope and remaining obligations. |
@@ -38,23 +40,35 @@ lake build IPRADerivations
 | [`../docs/reports/grh_ipra_proof/`](../docs/reports/grh_ipra_proof/README.md) | Unified guide and completion roadmap for the GRH-in-iPRA proof (existing derivations, 37 work packages, and current frontier). |
 | [`../docs/reports/ipra_derivations_simplification_2026-12-05/`](../docs/reports/ipra_derivations_simplification_2026-12-05/README.md) | Proof-engineering guide for shortening existing derivations without changing statements. |
 
+## Source checks that need no build
+
+Five scripts under [`tools/`](tools/) read the sources and the ledger as text. Each takes the path of the repository, prints what it finds and exits with status 1 on a finding. They check nothing about proofs.
+
+| Script | What it reports |
+|---|---|
+| [`tools/name_clash.py`](tools/name_clash.py) | Fully qualified names declared in more than one module. Each such module compiles alone, but the umbrella cannot import both. |
+| [`tools/missing_imports.py`](tools/missing_imports.py) | Imports with no source file; imports of a file that git does not track; imports that match a module only up to letter case; import cycles; modules the umbrella does not reach. |
+| [`tools/holes.py`](tools/holes.py) | `sorry`, `admit` as a tactic, axiom declarations, `native_decide` and related constructs. |
+| [`tools/links.py`](tools/links.py) | Links from the ledger and the module catalogs to Lean files that no longer exist; with `--apply` it follows git's rename history and repairs them. |
+| [`tools/ledger_names.py`](tools/ledger_names.py) | Identifiers cited in the ledger that occur in no source file. |
+
 ## Library layout
 
-The Lean sources live under [`Lean/`](Lean/README.md) ([`Lean/IPRADerivations.lean`](Lean/IPRADerivations.lean) and [`Lean/IPRADerivations/`](Lean/IPRADerivations/README.md)), built bottom-up across 11 areas (~12,627 Lean modules). Per-area module catalogs (extracted from the former monolithic table here) live as `MODULES.md` files inside each area, Analysis topic, and GRH family directory.
+The Lean sources live under [`Lean/`](Lean/README.md) ([`Lean/IPRADerivations.lean`](Lean/IPRADerivations.lean) and [`Lean/IPRADerivations/`](Lean/IPRADerivations/README.md)), built bottom-up across 11 areas (about 16,600 Lean modules on 13 December 2026). Per-area module catalogs (extracted from the former monolithic table here) live as `MODULES.md` files inside each area, Analysis topic, and GRH family directory.
 
 | Area | Lean files | Scope |
 |---|---:|---|
 | [`Core/`](Lean/IPRADerivations/Core/README.md) | 67 | Semiring laws, integer difference ring (`Q Γ`, `Groth`), order, pairing, search, gcd/Bézout, descent, bounded sums/products, and proof-producing tactics (`ipra_ring`, `ipra_le`, `ipra_zle`, `ipra_congr`). |
-| [`Foundations/`](Lean/IPRADerivations/Foundations/README.md) | 357 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and representation obstructions. |
+| [`Foundations/`](Lean/IPRADerivations/Foundations/README.md) | 358 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and representation obstructions. |
 | [`Algebra/`](Lean/IPRADerivations/Algebra/README.md) | 113 | Cayley–Hamilton (fixed and general size), determinants/adjugates, Lagrange inversion, algebraic irrationality/impossibility, Bring radicals, and stable spectral observables. |
 | [`Analysis/`](Lean/IPRADerivations/Analysis/README.md) | 3,925 | Represented real/complex analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler integrals, Stirling/Binet, polynomials & FTA, quadrature, exponential/log/trig, regular names, and quantum bounds. |
-| [`AnalyticNumberTheory/`](Lean/IPRADerivations/AnalyticNumberTheory/README.md) | 7,481 | Arithmetic functions, prime counting & Bertrand, effective Prime Number Theorem, sieves, Robin/Riemann criteria, zeta contracts, and the **WIP Dirichlet GRH proof** in [`AnalyticNumberTheory/GRH/`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) (7,090 files). |
+| [`AnalyticNumberTheory/`](Lean/IPRADerivations/AnalyticNumberTheory/README.md) | 11,423 | Arithmetic functions, prime counting & Bertrand, effective Prime Number Theorem, sieves, Robin/Riemann criteria, zeta contracts, and the **WIP Dirichlet GRH proof** in [`AnalyticNumberTheory/GRH/`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
 | [`Combinatorics/`](Lean/IPRADerivations/Combinatorics/README.md) | 115 | Binomial, Catalan, Fibonacci, Lucas, and Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey bounds; and finite graph theory. |
 | [`DiophantineNumberTheory/`](Lean/IPRADerivations/DiophantineNumberTheory/README.md) | 221 | Quadratic reciprocity, Fermat two-squares, Lagrange four-squares, FLT for small exponents, Pell equations, Diophantine approximation, Wilson's theorem, and Minkowski certificates. |
 | [`Geometry/`](Lean/IPRADerivations/Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trigonometry, Platonic solids, isoperimetric/cuboid/oloid extrema, and tilings. |
 | [`Probability/`](Lean/IPRADerivations/Probability/README.md) | 97 | Finite probability spaces, independence, LOTUS, moments, concentration, CLT/normal bounds, medians, optional stopping, and Kolmogorov iid gluing. |
 | [`Topology/`](Lean/IPRADerivations/Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, invariance of dimension, hairy ball, knots, and finite sheaf/homology modules. |
-| [`Checks/`](Lean/IPRADerivations/Checks/README.md) | 17 | Library-wide axiom audit (`Axioms.lean`) and 15 tactic test suites (excluded from `IPRADerivations.lean`). |
+| [`Checks/`](Lean/IPRADerivations/Checks/README.md) | 18 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 15 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
 
 ## Proof methods and working patterns
 

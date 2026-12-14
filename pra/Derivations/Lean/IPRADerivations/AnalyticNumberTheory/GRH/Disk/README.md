@@ -2,16 +2,16 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **134 Lean modules**. Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports.
+This family contains **132 Lean modules**. Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Certificates/` | 22 | Counted-disk certificate definitions and soundness lemmas. |
-| `Counting/` | 6 | Jensen/disk zero-count arithmetic and charge bounds. |
-| `Mercator/` | 26 | Mercator logarithm series and error estimates on disks. |
-| `Poisson/` | 22 | Discrete Poisson-kernel bounds and harmonic majorants. |
+| `Certificates/` | 25 | Counted-disk certificate definitions and soundness lemmas. |
+| `Counting/` | 5 | Jensen/disk zero-count arithmetic and charge bounds. |
+| `Mercator/` | 23 | Mercator logarithm series and error estimates on disks. |
+| `Poisson/` | 21 | Discrete Poisson-kernel bounds and harmonic majorants. |
 | `Principal/` | 58 | Principal-character real-axis/pole region guards and reports. |
 
 ## Catalog and status

@@ -2,15 +2,15 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **61 Lean modules**. Generated character transport between dividing moduli, literal Euler corrections, common meshes and resolutions, and report-margin transfer.
+This family contains **70 Lean modules**. Generated character transport between dividing moduli, literal Euler corrections, common meshes and resolutions, and report-margin transfer.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Characters/` | 6 | Character induction and transport between dividing levels. |
-| `Euler/` | 29 | Literal Euler-factor corrections across changed levels. |
-| `Reports/` | 26 | Common mesh/resolution alignment and report-margin transfer across levels. |
+| `Characters/` | 15 | Character induction and transport between dividing levels. |
+| `Euler/` | 31 | Literal Euler-factor corrections across changed levels. |
+| `Reports/` | 24 | Common mesh/resolution alignment and report-margin transfer across levels. |
 
 ## Catalog and status
 

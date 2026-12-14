@@ -2,14 +2,14 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **137 Lean modules**. Finite prime-power tables, reciprocal and Euler-factor estimates, original sample comparisons, and scheduled right-line bounds.
+This family contains **129 Lean modules**. Finite prime-power tables, reciprocal and Euler-factor estimates, original sample comparisons, and scheduled right-line bounds.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `PrimePowers/` | 60 | Finite prime-power tables and truncated Euler-product sums. |
-| `Reciprocal/` | 50 | Reciprocal Euler-factor bounds and inversion estimates. |
+| `PrimePowers/` | 59 | Finite prime-power tables and truncated Euler-product sums. |
+| `Reciprocal/` | 43 | Reciprocal Euler-factor bounds and inversion estimates. |
 | `RightLine/` | 27 | Scheduled right-line comparisons between Euler products and evaluators. |
 
 ## Catalog and status

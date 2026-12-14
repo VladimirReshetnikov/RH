@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **25 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Infinite and finite series estimates: Basel identity, Bernoulli numbers/bounds, harmonic series, reciprocal squares, and telescoping series.
+This directory contains **29 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Infinite and finite series estimates: Basel identity, Bernoulli numbers/bounds, harmonic series, reciprocal squares, and telescoping series.
 
 ## Subdirectories
 
@@ -10,8 +10,8 @@ This directory contains **25 Lean modules** (namespace `LeanProofs.IPRA.Analysis
 |---|---:|---|
 | `Basel/` | 6 | Constructive Basel identity estimates. |
 | `Bernoulli/` | 3 | Bernoulli bounds and increments. |
-| `Harmonic/` | 5 | Harmonic series bounds. |
-| `ReciprocalSquares/` | 8 | Reciprocal-square tail and sum bounds. |
+| `Harmonic/` | 7 | Harmonic series bounds. |
+| `ReciprocalSquares/` | 9 | Reciprocal-square tail and sum bounds. |
 | `Telescoping/` | 3 | Telescoping series identities and remainders. |
 
 ## Catalog and related ledgers

@@ -2,11 +2,11 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **296 Lean modules** written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,167 Lean modules** on 13 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
-- Every module here is a self-contained addition (it imports from the other 12 `GRH/` families and is not imported by them).
+- Modules here import from the other 12 `GRH/` families. Until 12 December none of those families imported from here; on 13 December 2026, 105 of their modules do, mostly the `Ordinary*` modules of `Primes/Progressions`.
 - `Prf PRAAx` is a Lean `Prop`, so proving a `Prf PRAAx` theorem only requires proving the *existence* of an iPRA derivation in Lean's classical metatheory (`[propext, Classical.choice, Quot.sound]`); explicit proof terms are not required (as in the maximal-consistent-extension `Terminal*Context*` modules).
 - Every open mathematical input is passed as an explicit, named Lean definition (such as `SourceNodeFloor`, `RetainedRootGuard`, `spreadShare`, `columnIdentification`, or `quadratureOverlap`), never hidden as an added axiom or structure field. A theorem's signature shows its exact conditional scope.
 - Module doc comments state what the module proves and explicitly note what it does not prove.
@@ -28,3 +28,25 @@ This directory contains **296 Lean modules** written against the 37 work package
 | `SpreadSelection*`, `SpreadDecayLog*`, `SpreadWeightLog*` | Formalizes greedy translate selection on a rank sequence: rank fraction, translate count, and the logarithm inequality at the actual weight base (`SpreadWeightLogNear.near_selection_of_first_step`). |
 | `FinitePolePilot*`, `ActualLaplace*`, `ActualSchedule*`, `WideCap*` | Finite continuation step for positive quadratures, backward-demand iteration, box contradiction, concrete schedule on the prime-remainder Laplace quadrature, and chart-overlap derivation from a radius-32 germ cap (`WideCapAssembly.wide_pole_contradiction`). |
 | `NearRows*`, `NearRowsBlock*`, `BlockCover*` | Derives the positivity input (`nearRows`) of the Laplace quadrature from the cofinal estimate inside one scale block and feeds it into staged continuation (`BlockCoverPole.block_pole_contradiction`). |
+
+## Families added after the report's pin
+
+Census of 13 December 2026, by filename prefix. The subjects are taken from the headers of the modules and from [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md), which describes every family; they are a guide, not a statement of what is proved.
+
+| Prefix | Modules | Added | Subject |
+|---|---:|---|---|
+| `TerminalNull*` | 2,111 | 13 Dec | The local estimate under construction for the determinant claim: weighted null frames over the residue field, Frobenius pairings at finite precision, detection of a surviving coordinate, the derivative comparison. The ledger states that the determinant estimate is open. |
+| `SpreadNeighbor*` | 995 | 11–13 Dec | Neighbour lattices of the lattice route: lines over the residue field, trace forms and their class splits. |
+| `TerminalVacuum*` | 609 | 12–13 Dec | Finite Fourier normalization and vacuum samples. |
+| `TwistTheta*` | 594 | 11 Dec | Theta weights and their twists, with exponent-cleared rational bounds. |
+| `TerminalLattice*` | 558 | 12–13 Dec | Local lattices, maps between them by integral coordinate matrices, and the calibrated samples of the sample criteria. |
+| `SpreadSplit*` | 387 | 12 Dec | Survivor indices under inverse multipliers and the averaging formulas. |
+| `RHContour*`, `WeightedContour*` | 291 | 9–13 Dec | The contour form of the root exclusion, ending in `WeightedContourChartPrincipal.rh_of_chart_frontier_principal`. |
+| `TerminalIndex*` | 147 | 11–12 Dec | Index and price tests in the monic quotient. |
+| `TerminalRate*` | 82 | 12–13 Dec | The rate account of a sample: ceilings, margins and the balance. |
+| `Ordinary*` | 83 | 12–13 Dec | Criteria for the RH judgment (samples, generated models, determinant witnesses and cases) and the equivalences `OrdinaryDerivability`, `OrdinaryModelDerivability`, `OrdinaryDominantDerivability`, `OrdinaryHypothesisDerivability`. |
+| `TerminalJet*` | 54 | 13 Dec | Divisibility of integral homogeneous jets (the factorial estimate). |
+| `TerminalModel*` | 46 | 12–13 Dec | Countable models of the axioms applied to the terminal bounds: `TerminalModelScalar.rh_of_models`, hulls, generated models. |
+| `TerminalDeterminant*` | 45 | 13 Dec | The determinant claim: the product inequality, the dimensions, the schedule and the norm test. |
+| `RHRoot*` | 7 | 9–12 Dec | The root exclusion: `RHRootGuardExclusion.rh_of_root_exclusion` and its form in countable models. |
+| `Semantic*Ordinary`, `HypothesisModelDerivability`, `DirichletHypothesisDerivability` | 4 | 13 Dec | What the RH and GRH sentences mean (`literal_rh_iff_riemannHypothesis`) and when their judgments hold. |

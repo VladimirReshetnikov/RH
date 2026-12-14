@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **416 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, and translation.
+This directory contains **437 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, and translation.
 
 ## Subdirectories
 
@@ -14,17 +14,17 @@ This directory contains **416 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Determinants/` | 18 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
-| `Evaluation/` | 11 | Named polynomial evaluations, majorants, and Lipschitz bounds. |
+| `Evaluation/` | 18 | Named polynomial evaluations, majorants, and Lipschitz bounds. |
 | `FiniteDifferences/` | 12 | Forward differences of polynomials on grids. |
-| `GridSums/` | 3 | Polynomial sums over finite grids. |
-| `Horner/` | 30 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
+| `GridSums/` | 5 | Polynomial sums over finite grids. |
+| `Horner/` | 32 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 23 | Coefficient convolution, linear factors, and polynomial powers. |
-| `Representation/` | 14 | Polynomial representations and Gaussian embeddings. |
-| `RootFinding/` | 152 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
+| `Products/` | 28 | Coefficient convolution, linear factors, and polynomial powers. |
+| `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
+| `RootFinding/` | 154 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |
-| `Taylor/` | 11 | Gaussian-rational Taylor bounds and weighted tails. |
-| `Translation/` | 7 | Polynomial shift/translation identities. |
+| `Taylor/` | 12 | Gaussian-rational Taylor bounds and weighted tails. |
+| `Translation/` | 8 | Polynomial shift/translation identities. |
 
 ## Catalog and related ledgers
 

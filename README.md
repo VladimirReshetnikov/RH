@@ -3,8 +3,8 @@
 This repository combines two related Lean 4 formalization efforts around the Generalized Riemann Hypothesis (GRH) and intuitionistic primitive recursive arithmetic (iPRA):
 
 - **[`grh/Lean/grh/`](grh/Lean/grh/README.md)** contains a **complete proof of RH and Dirichlet GRH** in Lean 4 + Mathlib (unrestricted, not limited to iPRA), provided here as a **read-only reference** (separate Lake project on Lean `v4.35.0`).
-- **[`pra/Derivations/Lean/IPRADerivations/`](pra/Derivations/Lean/IPRADerivations/README.md)** proves a large body of mathematics across 11 areas inside the embedded iPRA proof calculus `Prf PRAAx` (~8,078 Lean modules).
-- **[`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md)** contains the **work-in-progress proof of Dirichlet GRH embedded in iPRA** (~2,895 Lean modules), targeting `Prf PRAAx [] RiemannIPRA.GRH` (and `RiemannIPRA.RH`). Because `Prf` is a Lean `Prop`, proving either target only requires proving in Lean that an iPRA derivation exists, without needing to construct an explicit or computable proof term.
+- **[`pra/Derivations/Lean/IPRADerivations/`](pra/Derivations/Lean/IPRADerivations/README.md)** proves a large body of mathematics across 11 areas inside the embedded iPRA proof calculus `Prf PRAAx` (about 16,600 Lean modules on 13 December 2026).
+- **[`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md)** contains the **work-in-progress proof of Dirichlet GRH embedded in iPRA** (about 11,000 Lean modules on 13 December 2026), targeting `Prf PRAAx [] RiemannIPRA.GRH` (and `RiemannIPRA.RH`). Because `Prf` is a Lean `Prop`, proving either target only requires proving in Lean that an iPRA derivation exists, without needing to construct an explicit or computable proof term.
 
 ## Repository map
 

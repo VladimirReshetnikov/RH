@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **12,627 Lean modules** (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **16,571 Lean modules** on 13 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -10,8 +10,8 @@ The library is built bottom-up:
 1. **`Core/`** — primitive arithmetic, provable-equality quotients (`Q Γ`), integer difference rings (`Groth (Q Γ)`), bounded sums/products/search, descent, and proof-producing tactics.
 2. **`Foundations/`** — bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and representation obstructions.
 3. **Subject libraries** — `Algebra/`, `Combinatorics/`, `DiophantineNumberTheory/`, `Geometry/`, `Probability/`, `Topology/`, represented `Analysis/`, and `AnalyticNumberTheory/`.
-4. **WIP Dirichlet GRH in iPRA** — [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (7,090 modules), tracked live in [`GRH-CLAIMS.md`](../../GRH-CLAIMS.md).
-5. **`Checks/`** — library-wide axiom audit (`Axioms.lean`) and tactic test suites.
+4. **WIP Dirichlet GRH in iPRA** — [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 modules on 13 December 2026), tracked live in [`GRH-CLAIMS.md`](../../GRH-CLAIMS.md).
+5. **`Checks/`** — library-wide axiom audit (`Axioms.lean`), a stand-alone audit of the existence layer (`ExistenceMeans.lean`) and tactic test suites.
 
 When reading any theorem, inspect its Lean type to distinguish four roles (explained in [`ipra_proofs_structure`](../../../docs/reports/ipra_proofs_structure/README.md) and [`ipra_source_guide`](../../../docs/reports/ipra_source_guide/README.md)):
 - **Closed object derivation:** `([] : List (Fm PTm 0)) ⊢[PRAAx] φ`.
@@ -24,15 +24,15 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | Directory | Lean files | Scope |
 |---|---:|---|
 | [`Core/`](Core/README.md) | 67 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
-| [`Foundations/`](Foundations/README.md) | 357 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 4 subdirectories. |
+| [`Foundations/`](Foundations/README.md) | 358 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 4 subdirectories. |
 | [`Algebra/`](Algebra/README.md) | 113 | Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
 | [`Analysis/`](Analysis/README.md) | 3,925 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
-| [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 7,481 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (2,895 files). |
+| [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 11,423 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
 | [`Combinatorics/`](Combinatorics/README.md) | 115 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
 | [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 221 | Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |
 | [`Probability/`](Probability/README.md) | 97 | Finite probability, independence, LOTUS, moments, concentration, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
 | [`Topology/`](Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, dimension invariance, hairy ball, knots, finite sheaves & rational homology. |
-| [`Checks/`](Checks/README.md) | 17 | Library-wide axiom audit (`Axioms.lean`) and 15 tactic test suites (excluded from `IPRADerivations.lean`). |
+| [`Checks/`](Checks/README.md) | 18 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 15 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
 
 See [`PATTERNS.md`](../../PATTERNS.md) for recurring proof techniques and [`ipra_source_guide`](../../../docs/reports/ipra_source_guide/README.md) for an in-depth library survey.

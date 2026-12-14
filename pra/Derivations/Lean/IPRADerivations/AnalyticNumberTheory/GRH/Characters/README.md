@@ -2,14 +2,14 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **128 Lean modules**. Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation.
+This family contains **130 Lean modules**. Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Arithmetic/` | 20 | Character group arithmetic, orthogonality, and exact exponent codes. |
-| `Phases/` | 56 | Machin phase arithmetic, root-of-unity sampling, and phase separation bounds. |
+| `Arithmetic/` | 27 | Character group arithmetic, orthogonality, and exact exponent codes. |
+| `Phases/` | 51 | Machin phase arithmetic, root-of-unity sampling, and phase separation bounds. |
 | `Tables/` | 52 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
 ## Catalog and status

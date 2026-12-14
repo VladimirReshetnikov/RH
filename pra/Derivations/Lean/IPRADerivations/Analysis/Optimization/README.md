@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **26 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive optimization: aggregates, convexity (secants, moduli, regular names), and cube infimum estimates.
+This directory contains **27 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive optimization: aggregates, convexity (secants, moduli, regular names), and cube infimum estimates.
 
 ## Subdirectories
 
