@@ -361,6 +361,8 @@ import IPRADerivations.Algebra.FiniteSeries.FourierPoints
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRows
 import IPRADerivations.Algebra.FiniteSeries.JetMapInitial
+import IPRADerivations.Algebra.FiniteSeries.JetMapPair
+import IPRADerivations.Algebra.FiniteSeries.RamifiedLogProjection
 import IPRADerivations.Algebra.FiniteSeries.LogWeightProjection
 import IPRADerivations.Algebra.FiniteSeries.CongruencePeriod
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
