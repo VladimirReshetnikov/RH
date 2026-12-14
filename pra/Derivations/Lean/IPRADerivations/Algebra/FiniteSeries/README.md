@@ -319,6 +319,42 @@ reduce the desired dilation to a dilation of the residual norm.
 For the arithmetic at twice the degree cutoff see
 [DegreeAnnihilation](../../AnalyticNumberTheory/ModularArithmetic/DegreeAnnihilation.lean).
 
+## Checking weighted identities on all linear forms
+
+To prove a weighted identity uniformly on linear forms, use
+[`taylor_weights`](TaylorWeights.lean). The two Taylor expansions
+can have different degree weights. One has a fixed multiplier on
+the output, the other a multiplier on the argument. Check the
+resulting coefficient equations before substituting the form.
+
+* [Homogeneity](WordHomogeneous.lean) specifies the degree exactly.
+  [Monomials and linear forms](HomogeneousForms.lean) have degree one
+  under the stated index conditions. [Order](LinearOrder.lean) follows.
+  [Convolution](HomogeneousProduct.lean) adds degrees on supported
+  inputs. [Powers](HomogeneousPower.lean) of a supported linear form
+  therefore have degree equal to the exponent. This is why a weight
+  on total degree acts on the entire power by one scalar.
+* [Addition](TaylorAdd.lean), [coefficient actions](TaylorAction.lean),
+  [multiplication](TaylorProduct.lean) and [order bounds](TaylorOrder.lean)
+  work directly on Taylor evaluations. [Shifting](TaylorShift.lean) and
+  [selecting a monomial](TaylorSingle.lean) account for the last index
+  dropped by truncation. [The linear and quadratic terms](TaylorLinearQuadratic.lean)
+  give an explicit coefficient list for `c Z f(Z) + H Z²`.
+* [Degree projections](DegreeClassActions.lean) commute with sums
+  and coefficient actions. A homogeneous factor [shifts the selected
+  class](DegreeClassShift.lean). [Unit action](UnitAction.lean) keeps
+  track of when multiplication by the unit returns the same code.
+
+For derivatives use [Euler actions](EulerActions.lean), [sums](EulerSums.lean),
+[the power rule](EulerPower.lean) and [linear inputs](EulerLinear.lean).
+[Euler differentiation of a Taylor series](EulerTaylor.lean) and
+[the logarithmic recurrence](TaylorLog.lean) give a derivative
+equation after substitution. [Scalar residues](ScaleResidue.lean)
+and [scalar maps](ScalarMap.lean) control the scalar operations.
+[Mapping Euler equations](EulerMap.lean) and [transport of a projected
+pair](SlopeMatch.lean) allow the integral twist relation to be
+checked in an extension.
+
 ## Taylor coefficients and derivatives
 
 [Binomial convolution](BinomialConvolution.lean) is the product rule

@@ -12654,9 +12654,23 @@ derivative of the norm times the inverse exponential to the orbit
 length then vanishes. At precision `p^(2d)` this implies
 [degree divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDivisibility.lean). [Recover a dilation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDilation.lean)
 and [descend it at the form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean) to obtain
-[`comparison_of_euler_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean). Constructing the
-local data, proving the derivative equations and establishing the
-integral twist relation for the actual curve remain open.
+[`comparison_of_euler_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean). The following
+matrix criterion computes both derivatives.
+
+**One slope check for the matrix.** The [split derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitSlope.lean)
+gives `δY = Y U` with `U = −p Z V(Z) + 2ph Z²`. The [inverse
+derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedEuler.lean) gives `δH = −H D(A)`. Check the
+[univariate rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeRows.lean) against the
+[velocity coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean) in the original
+coefficient algebra. By [weighted Taylor evaluation](Lean/IPRADerivations/Algebra/FiniteSeries/TaylorWeights.lean)
+this suffices for `D(A) = ΠU` on every linear form. The
+[form and correction programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixPrograms.lean) give support
+and order from the matrix and two initial zeros.
+[`comparison_of_matrix_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixJet.lean) requires one such
+coefficient list, the matrix, the curve constants, the projected
+reduced equations and integral twist data on each form, the
+parameter packet and both arithmetic reads. Constructing these
+inputs for the actual CM curve remains open.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
@@ -12692,7 +12706,7 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the Euler conditions or one of the other sufficient tests and
+the matrix criterion or one of the other sufficient tests and
 agreement on retained coordinates.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family

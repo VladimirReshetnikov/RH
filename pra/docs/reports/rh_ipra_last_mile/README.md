@@ -800,3 +800,71 @@ does not establish this match. Construct the residue seeds, extension
 and separation witnesses and prove the single integral relation from
 CM. The arithmetic read, denominator estimate and global determinant
 obligations remain open.
+
+## One derivative check for the matrix through `d11e7cf9d`
+
+**Item 6.** [`comparison_of_matrix_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixJet.lean)
+uses one high precision matrix and one list of univariate
+coefficients for the correction. Both are still inputs. The derivative
+test on the list is independent of the matrix and the number of
+variables. It replaces the two logarithmic derivative hypotheses
+at each form.
+
+### The two derivatives
+
+Work at precision `q = p^(2d)`, for positive cutoff `d`. Write `B` for
+a linear form given by one row of the matrix, `X` for the parameter
+in the coefficient algebra and `Z = X B`. The [packed variables
+and their linear combinations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormHomogeneous.lean) are supported
+and homogeneous of degree one. Let `δ` multiply each term by its
+total degree.
+
+* Write `Y` for the split curve at `Z` and `V` for the velocity series
+  of its cleared core with the second constant set to zero.
+  The [core recurrence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedLogStep.lean) gives the
+  [Taylor contribution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorSlope.lean) and the isolated
+  [quadratic term](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSlope.lean) contributes `2ph Z²`.
+  Thus [`δY = Y U`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitSlope.lean) with `U = −p Z V(Z) + 2ph Z²`.
+* Let `A = f(B)`, with `f₀ = f₁ = 0`. For the inverse exponential `H`,
+  the [order expansion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderEuler.lean) gives
+  [`δH = −H D(A)`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedEuler.lean). On degree `j` the
+  [operator D](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeAction.lean) multiplies by
+  `p j p^max(j−2,0) X^(p+1)`. This uses the first cleared
+  exponential weight and avoids dividing by the degree.
+
+### The common coefficient test
+
+Put `m = p−1` in the odd ramified case and `m = p²−1` in the inert
+case. Use the [coefficient formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean) to set
+`u₀ = 0` and `uⱼ = −p V_{j−1} + [j=2] 2ph` for `j > 0`.
+[`slopeRows`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeRows.lean) asks for the following equalities
+in the original coefficient algebra through degree `d`.
+
+```text
+p j p^max(j−2,0) X^(p+1) fⱼ = [j ≡ p+1 mod m] uⱼ X^j
+```
+
+[Homogeneity of powers](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/HomogeneousPower.lean) makes the degree
+weight constant on every surviving term of `B^j`.
+[Weighted Taylor comparison](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TaylorWeights.lean) then proves
+`D(A) = ΠU` simultaneously for all supported homogeneous forms.
+The [two logarithmic equations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSlope.lean) can be
+[transported together](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SlopeMatch.lean) in the inert case.
+The [matrix programs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixPrograms.lean) compute both `B` and
+`A` and supply support and order. The [matrix reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixInputs.lean)
+keeps the reduced equations, the projection of `A` and the integral
+twist relation as separate per-form obligations.
+
+Run [`python3 tests/curve_derivatives.py`](tests/curve_derivatives.py).
+It compares the cleared and rational calculations on bivariate forms
+at 2, 3 and 5. In the example at 3, changing the coefficient of
+`B⁴` by 3 preserves its residue and breaks the derivative equation
+modulo `3^12`.
+
+**Remaining work.** Construct the actual `fⱼ` with both the displayed
+identities and the prescribed reduction. Cancelling the factor
+`p j` in the finite algebra would lose precision. Supply the matrix,
+curve constants and parameter packet, establish the reduced equations
+and projection, and prove the integral twist with its residue and
+extension data from CM. The read of the original product, the denominator
+bound and the global determinant and cofinality arguments remain open.
