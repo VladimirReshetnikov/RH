@@ -413,6 +413,10 @@ import IPRADerivations.Algebra.DividedPowers.CurveProducts
 import IPRADerivations.Algebra.FiniteSeries.BinomialInitial
 import IPRADerivations.Algebra.DividedPowers.CurveInvariant
 import IPRADerivations.Algebra.DividedPowers.CurveCubic
+import IPRADerivations.Algebra.DividedPowers.TableProduct
+import IPRADerivations.Algebra.DividedPowers.TableZero
+import IPRADerivations.Algebra.DividedPowers.TableLinear
+import IPRADerivations.Algebra.DividedPowers.TableDerivative
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
