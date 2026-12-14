@@ -449,6 +449,8 @@ import IPRADerivations.Algebra.DividedPowers.TableRescaleProduct
 import IPRADerivations.Algebra.DividedPowers.TableRescaleDerivative
 import IPRADerivations.Algebra.DividedPowers.TableRescale
 import IPRADerivations.Algebra.DividedPowers.CurveRescale
+import IPRADerivations.Algebra.DividedPowers.CurveAddition
+import IPRADerivations.Algebra.DividedPowers.CurveAdditionDerivation
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
