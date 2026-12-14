@@ -308,6 +308,7 @@ import IPRADerivations.Algebra.FiniteSeries.WordHomogeneous
 import IPRADerivations.Algebra.FiniteSeries.EulerSums
 import IPRADerivations.Algebra.FiniteSeries.EulerMap
 import IPRADerivations.Algebra.FiniteSeries.ScalarMap
+import IPRADerivations.Algebra.FiniteSeries.ScaleResidue
 import IPRADerivations.Algebra.FiniteSeries.LogEuler
 import IPRADerivations.Algebra.FiniteSeries.LogPower
 import IPRADerivations.Algebra.FiniteSeries.OppositeScale
