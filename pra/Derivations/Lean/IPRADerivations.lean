@@ -304,6 +304,7 @@ import IPRADerivations.Algebra.FiniteSeries.EulerProduct
 import IPRADerivations.Algebra.FiniteSeries.EulerActions
 import IPRADerivations.Algebra.FiniteSeries.EulerPower
 import IPRADerivations.Algebra.FiniteSeries.EulerSums
+import IPRADerivations.Algebra.FiniteSeries.EulerMap
 import IPRADerivations.Algebra.FiniteSeries.LogEuler
 import IPRADerivations.Algebra.FiniteSeries.LogPower
 import IPRADerivations.Algebra.FiniteSeries.OppositeScale
