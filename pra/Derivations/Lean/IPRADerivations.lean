@@ -295,6 +295,7 @@ import IPRADerivations.Algebra.FiniteSeries.SeparatedPowers
 import IPRADerivations.Algebra.FiniteSeries.SeparationLift
 import IPRADerivations.Algebra.FiniteSeries.CharacterProjection
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
+import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.LinearTwist
 import IPRADerivations.Algebra.FiniteSeries.DegreeClass
 import IPRADerivations.Algebra.FiniteSeries.CongruencePart
