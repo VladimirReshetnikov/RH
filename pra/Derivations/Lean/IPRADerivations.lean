@@ -436,6 +436,10 @@ import IPRADerivations.Algebra.FiniteSeries.JetDilationEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RescaleSum
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMonomial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationTruncatedPower
+import IPRADerivations.Algebra.FiniteSeries.TowerEvaluation
+import IPRADerivations.Algebra.FiniteSeries.TowerLinear
+import IPRADerivations.Algebra.FiniteSeries.TowerKernel
+import IPRADerivations.Algebra.FiniteSeries.TowerDifference
 import IPRADerivations.Algebra.FiniteSeries.LinearTail
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDilation
 import IPRADerivations.Algebra.FiniteSeries.EvaluationRescale
