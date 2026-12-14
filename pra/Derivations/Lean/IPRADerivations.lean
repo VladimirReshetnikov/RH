@@ -587,6 +587,10 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationTangent
 import IPRADerivations.Algebra.FiniteSeries.CongruenceDivisibility
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLinearTerm
 import IPRADerivations.Algebra.FiniteSeries.RescaleTangent
+import IPRADerivations.Algebra.FiniteSeries.EvaluationConstant
+import IPRADerivations.Algebra.FiniteSeries.EvaluationOpposite
+import IPRADerivations.Algebra.FiniteSeries.CoordinateTangent
+import IPRADerivations.Algebra.FiniteSeries.CoordinateNormalization
 import IPRADerivations.Algebra.FiniteSeries.EvaluationComposition
 import IPRADerivations.Algebra.FiniteSeries.RescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RescaleIteration
