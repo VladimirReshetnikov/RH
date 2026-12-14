@@ -779,6 +779,14 @@ the upper diagonals down with multiplier pU.
 [TowerResidue](TowerResidue.lean) proves that reduction to the first
 I rows modulo p preserves the product.
 
+## Mapping a scaled action and returning a product
+
+[ScaledActionMap](ScaledActionMap.lean) moves a natural multiple of
+the action of a coefficient power on a series power across a ring
+map. [RetractProduct](RetractProduct.lean) recovers a product after
+the map, including a product with an entry of a mapped series.
+Only a left inverse on normalized coefficients is required.
+
 ## Quadratic extensions
 
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in

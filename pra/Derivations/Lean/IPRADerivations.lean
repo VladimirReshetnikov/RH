@@ -980,6 +980,7 @@ import IPRADerivations.Algebra.FiniteSeries.JetMapDilation
 import IPRADerivations.Algebra.FiniteSeries.JetMapRescale
 import IPRADerivations.Algebra.FiniteSeries.MonomialScaleMap
 import IPRADerivations.Algebra.FiniteSeries.ScaledActionMap
+import IPRADerivations.Algebra.FiniteSeries.RetractProduct
 import IPRADerivations.Algebra.FiniteSeries.JetMapSums
 import IPRADerivations.Algebra.FiniteSeries.JetMapOccurrences
 import IPRADerivations.Algebra.FiniteSeries.JetMapWords
