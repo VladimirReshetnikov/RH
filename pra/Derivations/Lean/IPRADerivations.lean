@@ -331,6 +331,8 @@ import IPRADerivations.Algebra.FiniteSeries.ModulusPeriod
 import IPRADerivations.Algebra.FiniteSeries.CoprimePower
 import IPRADerivations.Algebra.FiniteSeries.WordHead
 import IPRADerivations.Algebra.FiniteSeries.WordPeriod
+import IPRADerivations.Algebra.FiniteSeries.WordFamilyDilation
+import IPRADerivations.Algebra.FiniteSeries.WordRoot
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
