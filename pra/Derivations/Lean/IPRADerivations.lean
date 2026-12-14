@@ -1009,6 +1009,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivisionReadi
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.MonicProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.MonicProjectionProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.MonicRemainder
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.WideRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueWord
