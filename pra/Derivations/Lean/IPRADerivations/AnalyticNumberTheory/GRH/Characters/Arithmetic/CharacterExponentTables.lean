@@ -30,13 +30,13 @@ variable {k : ℕ}
 
 private def buffer : List (PTm k) → PTm k
   | [] => pairT zero zero
-  | a::as => append (singleton a) (buffer as)
+  | a::rest => append (singleton a) (buffer rest)
 
 private theorem buffer_length {Γ : List (Fm PTm k)} (xs : List (PTm k)) :
     Γ ⊢[PRAAx] length (buffer xs) ≐ num xs.length := by
   induction xs with
   | nil => exact fst_pair _ _
-  | cons a as ih =>
+  | cons a rest ih =>
     refine (append_length _ _).eqTrans ((congrAdd (singleton_length a) ih).eqTrans ?_)
     apply deriveNat
     ipra_simps
@@ -47,13 +47,13 @@ private theorem buffer_lookup {Γ : List (Fm PTm k)} (xs : List (PTm k)) (j : �
     Γ ⊢[PRAAx] entry (buffer xs) (num j) ≐ xs[j] := by
   induction xs generalizing j with
   | nil => simp at hj
-  | cons a as ih =>
+  | cons a rest ih =>
     cases j with
     | zero => exact (append_left (Order.zero_lt_of_eq_succ (singleton_length a))).eqTrans (singleton_lookup a)
     | succ j =>
-      have hs : j < as.length := by simpa using hj
-      have hb : Γ ⊢[PRAAx] lt (num j) (length (buffer as)) :=
-        lt_congr (.eqRefl _) (buffer_length as).eqSymm (num_le hs)
+      have hs : j < rest.length := by simpa using hj
+      have hb : Γ ⊢[PRAAx] lt (num j) (length (buffer rest)) :=
+        lt_congr (.eqRefl _) (buffer_length rest).eqSymm (num_le hs)
       have hp : Γ ⊢[PRAAx] length (singleton a)+num j ≐ num (j+1) := by
         refine (congrAdd (singleton_length a) (.eqRefl _)).eqTrans ?_
         apply deriveNat
