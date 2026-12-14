@@ -12859,6 +12859,15 @@ at finite precision. [Divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GR
 linear replacement without cancelling the tangent. The CM inputs,
 signed unit and first nonlinear row still need proofs.
 
+The [inert and ramified prime calculations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPrimeCurve.lean)
+choose a scalar lift `b` and [compute its inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerInverse.lean).
+They obtain the packet and the lifted equation from
+[two curve identities and a test on the original action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarCurve.lean).
+Only degrees through `I+1` of the action modulo `(p, X^I)` need to be
+checked when `I+1 ≤ d`. The [actual coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueAction.lean)
+can differ from `b` at full precision. Uniform CM instances and
+the logarithmic identities remain open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

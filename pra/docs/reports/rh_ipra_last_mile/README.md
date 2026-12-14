@@ -1269,3 +1269,54 @@ that the normalized multiplier `P` and a unit `b` with inverse `J`
 satisfy `P J + X^I = 0`. It tests `g_{I+1} = b` when that row is in
 range. Establishing the unit and this test, the logarithmic identities,
 and the remaining local and global determinant estimates is still open.
+
+## Choosing the lift from a residue through `73e4eb95e`
+
+**Item 6.** [The two prime theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPrimeCurve.lean)
+derive the packet, dilation and lifted parameter equation from
+[tests on the original curve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarCurve.lean).
+Fix a prime `p`, a cutoff `d ≥ 1`, a scalar `b` nonzero modulo `p`
+and `q = p^(2d)`. Compute [the inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerInverse.lean)
+`j = b⁻¹ mod q`. Write `X` for the generator of the
+[binomial algebra](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedRoot.lean) modulo `q`.
+
+| Branch | Width `I` | Degree `D` | Relation | Multiplier `P` |
+|---|---|---|---|---|
+| [Inert](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedPacket.lean) | `p²−1` | `I` | `X^D = −p j` | `p` |
+| [Ramified](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSignedAction.lean) | `p−1 ≥ 2` | `2I` | `X^D = −p j²` | `−b X^I` |
+
+Both choices give `P j + X^I = 0` exactly. In the ramified case
+[`P² = −p`](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OppositeSquare.lean) holds at full precision.
+The proof of the [complementary factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedAction.lean)
+uses the chosen inverse pair.
+
+For the full translated table `y` and the selected part `T`, supply
+`T = H(y)` and `y(Pz) = f(y)`, where `H(z) = z − E(z)` and `E` has
+order at least two. When `I+1 ≤ d`, the only further test on `f`
+is that its image modulo `(p, X^I)` agrees with `b z^(I+1)` through
+degree `I+1`. This is equality in the **whole** truncated algebra
+`𝔽_p[X]/(X^I)`. At a smaller cutoff the test is vacuous.
+
+1. The [tangent-one change of coordinates](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateMapLeading.lean)
+   preserves the [first possible row after projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCoordinateResidue.lean).
+   Write `c` for the actual degree `I+1` coefficient of the conjugate.
+2. [Rescaling](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OffsetRescaleCoefficient.lean) keeps `j c` at that
+   degree and extracts `X^I` from the higher tail. The factor `j c`
+   [projects to one](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueAction.lean) because `c` and `b` have
+   the same image. We do not require `j c = 1` modulo `q`.
+3. [The sparse equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueEquation.lean) and
+   [the curve calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveResidueEquation.lean) give
+   `A(z) = Y(pz)` and `Y = z + Y^(I+1) + X^I W` for computed `Y,W`.
+
+[Finite checks](tests/residue_lifts.py) use `p = 3`, `d = 17` and
+`a = 0, 3`. For `a = 0`, the conjugate has coefficient 2624.
+Lifts 2, 5 and 2624 give distinct binomial relations, and all three
+give the claimed reduced equation. The tests also check the ramified
+square with a nonzero high coordinate in the actual row, and show
+why lower terms must vanish in the projected test.
+
+**Open arithmetic.** The identities and residue test must still be
+proved uniformly for the intended CM curves in the chosen algebras.
+These results supply the local parameter calculation conditional on
+those inputs. The logarithmic identities, the comparison with the
+reduced forms, and the global rank and norm estimates remain open.

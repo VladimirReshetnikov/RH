@@ -460,6 +460,24 @@ If the tangent of `T` is `p` times the unit, the [degree-one row](EvaluationTang
 determines the [linear action](EvaluationLinearTerm.lean) on that multiple. When
 [every coefficient is divisible by p](JetDivisibility.lean),
 [replace the linear term](RescaleTangent.lean) by `Pz` after evaluation.
+
+### Reading the first surviving term
+
+* [Products and powers](PowerLeading.lean) at the sum of the order
+  bounds give [the first possible coefficient of a substitution](EvaluationLeading.lean).
+  An [outer generator](GeneratorLeading.lean) tangent to one preserves
+  that row. Use [both substitutions](ChangeLeading.lean) together with
+  [the inverse tangent](InverseTangent.lean) to
+  [test the original polynomial after a map](CoordinateMapLeading.lean).
+* The [offset calculation](OffsetRescaleCoefficient.lean) keeps the
+  actual leading coefficient. [After projection](MapLeadingUnit.lean),
+  an inverse of any lift of its image suffices. An invisible monomial
+  needs no coefficient test.
+* [Scalar units](ScalarUnits.lean) turn modular inverses into inverse
+  pairs in a coefficient system. [Signed powers](SignedPower.lean)
+  realize the association `P J + X^I = 0`. For a binomial of degree
+  `2I`, [squaring the multiplier](OppositeSquare.lean) uses the two
+  opposite squares of the inverse pair.
 This works even if multiplication by `p` has a nontrivial kernel.
 
 ## Taylor coefficients and derivatives
