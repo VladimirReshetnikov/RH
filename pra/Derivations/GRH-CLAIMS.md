@@ -12418,8 +12418,34 @@ reduces the [route equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Comp
 to `p^e K[u] + K[T(u)] ≡ 0 mod H` and the scalar normalization.
 [`projection_of_fourier`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierProjection.lean)
 computes the weights and the network projection from these inputs
-and the individual form equations. The root, labels and agreement
-with the actual curve remain to be established at the required primes.
+and the individual form equations.
+
+**Computing the root and the site permutations.** Given `H c = B²`,
+`p ∤ B k` and `I ≥ 1`, use the [padded degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PaddedDegree.lean)
+`F = ord_H(p) I`. The [order calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/RootDegree.lean)
+allows an [order-H power of a generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrderRoot.lean)
+and [inverse witnesses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Separation.lean)
+in the searched field of size `p^F`. The [evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldEvaluation.lean)
+and [packing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPackEquality.lean)
+lemmas transport [field operations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldCode.lean)
+and [separation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldSeparation.lean)
+to the [coefficient root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldRoot.lean)
+used in the [frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldFrame.lean).
+
+[Project the weighted sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkWeights.lean)
+by linearity from [individual equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkForms.lean).
+After resolution the [atoms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkAtom.lean)
+and [network](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkNetwork.lean)
+restrict from `F` to `I` in the truncated polynomial ring. This gives the
+[field projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldProjection.lean)
+and [local comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldJet.lean).
+For the cyclotomic sites use [ranks of units](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSiteRank.lean)
+and [multiplication on the labels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSiteAction.lean)
+to compute the [partners](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSitePartners.lean)
+at every gap. The [scalar resolution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicSites.lean)
+and [projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicProjection.lean)
+give [`comparison_of_cyclotomic_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicJet.lean)
+under the arithmetic, scale and source hypotheses.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
@@ -12454,7 +12480,7 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-original jet, compatible root and labels, and individual exponent equations,
+original jet and individual exponent equations for these computed forms,
 including integrality and the comparison with the scalar target. Produce one family of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two

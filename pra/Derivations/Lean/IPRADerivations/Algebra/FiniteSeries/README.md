@@ -118,7 +118,9 @@ and [CharacterTable](CharacterTable.lean) directly. [CharacterPair](CharacterPai
 computes a summand. [CharacterOrthogonality](CharacterOrthogonality.lean)
 evaluates its sum using [ConstantFold](ConstantFold.lean) or the
 [geometric sum](GeometricCoefficients.lean). The latter follows
-from [periodic telescoping](CoefficientPeriodic.lean).
+from [periodic telescoping](CoefficientPeriodic.lean). To justify this step
+for a nontrivial ratio `A`, [RootSeparation](RootSeparation.lean) takes
+a witness `D` satisfying `D = 1 + A D` in the coefficient ring.
 [CharacterPartners](CharacterPartners.lean) and
 [CoefficientPowers](CoefficientPowers.lean) transport a congruence
 of the points to every character power.

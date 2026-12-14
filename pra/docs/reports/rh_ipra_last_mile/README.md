@@ -341,3 +341,49 @@ the finite algebra. Agreement with the characteristic-zero vacuum
 and its individual integral inputs still needs justification. The
 curve equations, precision control and the original source read
 remain open, as do the common determinant and both RH norm bounds.
+
+## Computed roots and cyclotomic sites through `1277e71ff`
+
+**Item 6.** For a prime `p`, assume `H c = B²`, `p ∤ B`, `p ∤ k` and
+`I ≥ 1`. [The scalar resolution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicSites.lean)
+now computes all site permutations and the entries of the frame.
+It works for every list of gaps. The construction has three parts.
+
+1. [The square relation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FramePeriod.lean)
+   gives `H ≥ 1` and `p ∤ H`. Choose [`F = ord_H(p) I`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PaddedDegree.lean).
+   Then `F ≥ I` and `H` divides `p^F − 1`. Raise a generator of the
+   searched field to `(p^F − 1)/H`. Its [order is H](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrderRoot.lean).
+   For every nontrivial power `A`, computing `D = (1−A)⁻¹` gives
+   `D = 1 + A D`. Both facts pass to the [packed coefficients](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldRoot.lean).
+2. Label the sites by the [units in increasing order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSiteRank.lean)
+   modulo `H`. At gap `e` multiply each label by `−p^e` and return
+   the rank of the resulting residue. [The inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSitePartners.lean)
+   uses `−p^(e(φ(H)−1))`. This includes `e = 0` and the one site
+   for `H = 1`. The labels satisfy the congruence required for the
+   copied Fourier rows with scale `1/(Bk)` and weight `c k²`.
+3. [Compare each source exponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkForms.lean)
+   with its corresponding form after retaining the first `I`
+   coordinates of both results. The comparison passes through the
+   weighted sum by linearity. To evaluate the right side, first use
+   the frame identity at width `F`. The resulting routed sum has
+   a presentation in `F_p[X]/(X^F)`, where [restriction to width I](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShrinkNetwork.lean)
+   respects products. In the auxiliary field, early restriction
+   could lose low coefficients produced by polynomial reduction.
+
+[`projection_of_cyclotomic`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicProjection.lean)
+uses these calculations with the parameter packet and the individual
+input equations. [`comparison_of_cyclotomic_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclotomicJet.lean)
+also takes the scale conditions, integrality and the normalized
+read of the original source in a generated model.
+
+Run `python3 tests/cyclotomic_frame.py` for [independent checks](tests/cyclotomic_frame.py).
+They cover site permutations for periods 1 through 35 and a four-cycle
+over a concrete field with 256 elements. There `I = 2` and `F = 8`.
+The first two coordinates of `X · X⁷` are `1 + X`, even though the first
+two coordinates of `X⁷` vanish.
+
+**What remains.** Relate the actual integral curve data to the per-form
+equations, including the coefficient representation and the scaling
+of each degree. The calculation above uses an auxiliary field. It
+does not identify that field with the reduction of the source. The
+common determinant and both RH norm bounds remain open.

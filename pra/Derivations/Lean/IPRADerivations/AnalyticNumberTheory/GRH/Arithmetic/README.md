@@ -2,13 +2,14 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **196 Lean modules**. Finite counting and algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the literal GRH target and finite analysis.
+This family contains **200 Lean modules**. Finite counting and algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the literal GRH target and finite analysis.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Finite/` | 64 | Aggregate compiler reading (`AggregateReading`), finite sums/products, and bounded arithmetic helpers. |
+| `FiniteField/` | 98 | Finite-field word arithmetic, [roots of given order](FiniteField/OrderRoot.lean), [separation](FiniteField/Separation.lean) and [extension degree](FiniteField/PaddedDegree.lean). |
 | `Gaussian/` | 8 | Gaussian-integer and Gaussian-rational arithmetic specialized for GRH bounds. |
 | `Polynomials/` | 16 | Finite-field polynomial factor budgets (`FactorBudget`, `DegreeReduction`) establishing the algebraic degree bound. |
 | `Residue/` | 14 | Base-p residue word representations (`ResidueWord`) and modular polynomial arithmetic, including [binomial reduction](Residue/BinomialReduction.lean) and [projection modulo a parameter](Residue/MonicProjection.lean). |
