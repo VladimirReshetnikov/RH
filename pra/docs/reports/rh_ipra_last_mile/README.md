@@ -1417,3 +1417,40 @@ This computes the other coordinate for use in addition and isogeny
 formulas. The action identities and the leading coefficient test for
 the intended CM data, the logarithmic identity, the reduced comparison
 and the global estimates are still open.
+
+## Euler addition for the computed derivatives through `6a7760fc6`
+
+**Item 6.** For the translated cubic, take `(x,y)`, `(z,w)` and `(X,Y)`
+from [one history](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveHistory.lean) by multiplying the
+derivative of order `i` by `r^i`, `s^i` and `(r+s)^i`, respectively.
+Write products as binomial convolutions. Then
+[`curve_addition_derivation`](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveAdditionDerivation.lean)
+proves both identities in iPRA through any degree `N` after applying the
+coefficient unit.
+
+```
+t = xz                  L = 1 − t                   u = xw + yz
+L² X = (1+t)(x+z) + 2yw + au + a²t
+L³ Y = L((1+t)(y+w) − ayw) + ((3+t)(x+z) + a²t)(u + at)
+```
+
+The [speed change](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveRescale.lean) works for every coefficient
+of the algebra. Doubling is the case `r = s`. The only hypotheses
+of the derivation are the coefficient bounds `2 ≤ q`, `1 ≤ F` and
+`R < q^F`. The coefficient system supplies the modular arithmetic.
+
+For the proof, let `V,W` be the differences between the two sides.
+The [derivative identities](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerErrors.lean) give
+`L V′ = L W′ = 0` when `V = W = 0` at the current precision. Since
+`L(0) = 1`, the [next coefficient](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableCancellation.lean)
+of each error is zero. A [bounded induction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerInduction.lean)
+on one equality of pairs proves the result. This works at orders
+divisible by the residue characteristic. The [ring](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableRing.lean)
+used in this calculation identifies codes by provable equality of
+their reductions in the given iPRA context.
+
+The [checks](tests/euler_addition.py) also evaluate the formulas
+after clearing by `p^i/i!` and compare against a rational recurrence.
+The transfer of addition to ordinary coefficients, construction of
+the required CM actions, their leading terms, the logarithmic identity
+and the global estimates remain to be proved.

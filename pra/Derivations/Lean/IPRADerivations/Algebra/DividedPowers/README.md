@@ -63,3 +63,55 @@ conclusion for raw derivatives is `Y² + aXY = U X + X³` with products
 taken by binomial convolution. Here `U` denotes the coefficient unit.
 Keeping its action explicit allows general codes whose reduction
 may change their representation.
+
+## Calculate in the ring of derivative tables
+
+For a given iPRA context and length, [reduce](TableReduction.lean) each
+table by applying the coefficient unit. [Two classes agree](TableQuotient.lean)
+exactly when the reduced tables are provably equal in that context.
+[TableRing](TableRing.lean) gives a commutative ring with
+[binomial product](TableProduct.lean). The laws use
+[distributivity](TableLinear.lean), [zero](TableZero.lean) and
+[constant actions](TableScalars.lean). The proof works with arbitrary
+codes for the inputs.
+
+[Restriction](TableRestriction.lean) is a ring homomorphism by the
+[prefix laws](TablePrefix.lean). [Differentiation](TableDerivative.lean)
+reads one extra row. The [product rule](TableDifferential.lean) then has
+the same form as in the full series ring. A fixed [polynomial](../SeriesExpr.lean)
+gives both the [table computation](TableExpression.lean) and the expression
+for its derivative. The [constant term](TableInitial.lean) can be read
+separately.
+
+## Prove the addition law
+
+For two solutions at speeds `r,s`, consider a third at speed `r+s`. Form
+the two polynomial errors of Euler addition, with denominators cleared.
+[Differentiate the numerators](EulerIdentity.lean) and
+[eliminate the output coordinates](EulerErrors.lean) using vanishing of
+the errors at the current length. The algebra takes place over an
+arbitrary commutative ring.
+
+[The expressions](EulerExpressions.lean) have [initial value zero](EulerInitial.lean).
+The [tangent equations](EulerStep.lean) give the [next coefficient](EulerTableStep.lean).
+The key fact is that multiplying a derivative by `xz` cannot affect its
+first possible nonzero row if `x` starts at zero. See
+[order](TableOrder.lean), [vanishing](TableVanishing.lean) and
+[cancellation](TableCancellation.lean).
+
+Use [one bounded induction](TableInduction.lean) on the equality of two
+pairs of codes. The [shift](TableShift.lean) followed by restriction
+gives the [map into the step](TableLocalMap.lean) that
+[transports the curve equations](CurveMotionMap.lean).
+[Both errors vanish](EulerInduction.lean), giving
+[the general law](EulerAddition.lean).
+
+Finally, [read the two coordinates](TableReaders.lean) of the computed
+history to obtain [a point on the cubic](CurvePoint.lean) with
+[the required velocity](CurveMotion.lean). [Rescaling](TableRescale.lean)
+preserves [products](TableRescaleProduct.lean) and satisfies the
+[chain rule](TableRescaleDerivative.lean). It changes the
+[speed](CurveRescale.lean) by the desired factor.
+Use [curve_addition](CurveAddition.lean) for calculations in the ring
+and [curve_addition_derivation](CurveAdditionDerivation.lean) for a
+proof of both identities in the embedded calculus.

@@ -395,7 +395,9 @@ address](EvaluationDegree.lean) selects one input coefficient.
 times the corresponding entry of the same power of the form.
 
 * [Univariate rescaling](JetRescale.lean) uses either natural scalars
-  or coefficients of the algebra. [Rescaling a sum](RescaleSum.lean)
+  or coefficients of the algebra. The coefficient version preserves
+  [sums and zero](JetRescaleLinear.lean) and commutes with
+  [constant actions](JetRescaleAction.lean). [Rescaling a sum](RescaleSum.lean)
   and homogeneity give the [natural dilation](EvaluationDilation.lean)
   and [coefficient rescaling](EvaluationRescale.lean) laws. A multiplier
   of the [argument](EvaluationArgument.lean) can be included in the table.
@@ -511,6 +513,8 @@ sends a Cauchy product to this convolution without inverting any
 integers. See [Divided powers](../DividedPowers/README.md) for a
 simultaneous differential system computed this way.
 
+[Additive inverses](ActionInverse.lean) of coefficient actions use the
+natural scalar `q−1`. This works even when the input codes need reduction.
 For raw derivatives, use [linearity](BinomialLinear.lean),
 [commutativity](BinomialComm.lean), the
 [degree-zero test](BinomialInitial.lean) and the [Leibniz rule](BinomialLeibniz.lean).

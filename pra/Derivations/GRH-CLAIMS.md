@@ -12890,6 +12890,12 @@ express [translated X](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/
 translated Y over the given packet. This supplies the second
 coordinate for the action problem.
 
+The [Euler formulas](Lean/IPRADerivations/Algebra/DividedPowers/CurveAddition.lean)
+hold on the computed derivative tables at any two speeds and
+their sum. [One iPRA derivation](Lean/IPRADerivations/Algebra/DividedPowers/CurveAdditionDerivation.lean)
+proves both cleared identities. The input speeds can coincide.
+The CM actions on the ordinary parameter are still required.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
