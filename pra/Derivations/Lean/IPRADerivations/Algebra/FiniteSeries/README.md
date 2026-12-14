@@ -824,3 +824,6 @@ when the period is prime.
 addition and natural scalar multiplication across different moduli.
 [AdditiveOccurrences](AdditiveOccurrences.lean) transports monomial
 lists using only zero preservation and additivity.
+
+[MapSeparation](MapSeparation.lean) transports the period and all
+separation witnesses through a coefficient homomorphism.
