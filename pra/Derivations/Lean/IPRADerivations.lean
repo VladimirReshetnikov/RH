@@ -295,6 +295,8 @@ import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
+import IPRADerivations.Algebra.DividedPowers.CurveRows
+import IPRADerivations.Algebra.DividedPowers.CurveHistory
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
 import IPRADerivations.Algebra.FiniteSeries.Associativity
