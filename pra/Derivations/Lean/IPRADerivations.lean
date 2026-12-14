@@ -370,6 +370,9 @@ import IPRADerivations.Algebra.FiniteSeries.LogOuterVelocity
 import IPRADerivations.Algebra.FiniteSeries.LogWeightInner
 import IPRADerivations.Algebra.FiniteSeries.RootPowerAction
 import IPRADerivations.Algebra.FiniteSeries.RootPowerOffset
+import IPRADerivations.Algebra.FiniteSeries.QuadraticRootPower
+import IPRADerivations.Algebra.FiniteSeries.QuadraticWeightProduct
+import IPRADerivations.Algebra.FiniteSeries.QuadraticWeightShift
 import IPRADerivations.Algebra.FiniteSeries.SumActionScale
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
