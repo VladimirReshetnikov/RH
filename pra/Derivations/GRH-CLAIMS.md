@@ -13133,6 +13133,16 @@ See the [change of marked point](../docs/reports/rh_ipra_frontier/septic_descent
 The original global word comparison and the construction at arbitrary
 discriminants remain open.
 
+The [inert derivation at three](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertThreeComputed.lean) now supplies
+all three tests at discriminant −7, for every d ≥ 1. The
+[computed extension](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShiftedEmbedding.lean) is split and linear over
+the base. The [matrix result](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertThreeMatrix.lean) uses this same
+extension and speed for every matrix program. At seven, the
+[comparison of marked series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShiftedSeven.lean) constructs the two
+fourth roots in a single degree-24 packet. See the
+[remaining obligations](../docs/reports/rh_ipra_frontier/README.md#where-the-determinant-proof-stands-on-14-december-2026)
+for the step from local calculations to the two ordinary queries.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

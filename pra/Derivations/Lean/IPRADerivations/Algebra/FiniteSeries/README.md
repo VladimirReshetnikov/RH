@@ -753,3 +753,43 @@ the quotient of the mixed terms by p before passing to coefficients.
 for a residue modulo p into exact separators for powers of its lift
 at every precision. [NumeralSeparation](NumeralSeparation.lean) checks
 the bound for a fixed pair of numerals and applies it to 3 modulo 7.
+
+[PrimitiveScalarLift](PrimitiveScalarLift.lean) computes a scalar of
+maximal order at any prime. For general coefficients,
+[PowerSeparator](PowerSeparator.lean) and
+[CoefficientFrobenius](CoefficientFrobenius.lean) control the error
+after raising a separator to a prime power.
+[PrimitiveLift](PrimitiveLift.lean) transfers the residue test to
+the lift. [NumeralSeparator](NumeralSeparator.lean) and
+[LiftNormSeparator](LiftNormSeparator.lean) handle the small powers
+needed for an inverse norm at three.
+
+## Coefficients in a tower
+
+[TowerEvaluation](TowerEvaluation.lean) and [TowerLinear](TowerLinear.lean)
+evaluate a bounded sequence of coefficients at X. When X^D = pU and
+UV = 1, [TowerKernel](TowerKernel.lean) and
+[TowerDifference](TowerDifference.lean) compute a quotient by X^I
+from divisibility of the first I rows by p, for I ≤ D.
+
+[BoundedTriangleProduct](BoundedTriangleProduct.lean),
+[TowerConvolution](TowerConvolution.lean) and [TowerPadding](TowerPadding.lean)
+cover the product diagonals. [TowerProduct](TowerProduct.lean) folds
+the upper diagonals down with multiplier pU.
+[TowerResidue](TowerResidue.lean) proves that reduction to the first
+I rows modulo p preserves the product.
+
+## Quadratic extensions
+
+[ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
+(1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
+to prescribe this power by a relation on Y^(2D).
+
+[MapActionSum](MapActionSum.lean) and [MapPowerAction](MapPowerAction.lean)
+pass identities through linear combinations and powers.
+[ShiftedRetraction](ShiftedRetraction.lean) reads the even powers,
+[ShiftedOdd](ShiftedOdd.lean) handles the odd ones and
+[ShiftedSquareImage](ShiftedSquareImage.lean) identifies the even
+powers as images of powers of the translated generator.
+[LinearBasis](LinearBasis.lean) reduces the module law to a spanning
+family. [LinearImage](LinearImage.lean) proves it on both parity classes.

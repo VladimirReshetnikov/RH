@@ -8,6 +8,43 @@ the local input of the determinant proof. The two ordinary queries
 remain open. The final sections list the global family, rank and
 simultaneous price estimates that a proof still requires.
 
+## Where the determinant proof stands on 14 December 2026
+
+[rh_of_gram_norms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean)
+is a sufficient condition for the closed iPRA judgment. Its two
+hypotheses ask for witnesses at the cutoff and at twice the cutoff.
+Each ranges over generated arithmetic models under a growth
+condition and a guard. The witnesses can depend on the model and
+the query. In either query the local estimates must concern the same
+nonzero determinant as the ordinary size estimate.
+
+For the discriminant −7, the [inert example at 3](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertThreeComputed.lean)
+and [ramified example at 7](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSevenTests.lean) now supply the three
+local tests of section 7 under the single assumption 1 ≤ d. Both
+examples construct the curves, the lifts and the corrections. The
+[comparison of marked series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShiftedSeven.lean) works in a degree-24
+extension at 7. The [construction notes](../rh_ipra_last_mile/README.md#what-is-computed-at-three)
+describe the degree-16 extension at 3.
+
+The main remaining steps of this route are as follows.
+
+1. Supply compatible curves, maps and reduction data for all
+   discriminants and places required by the global family.
+2. Identify the computed local products with the restricted global
+   coefficients. Preserve the coefficient field through summation.
+3. Construct one family with short integral columns, a metric and
+   compatible translates. Prove the required rank fraction, nonzero
+   determinant and lower estimate using simultaneous choices.
+4. Account for every changed row, denominator, exceptional prime
+   and rounding loss. Combine the resulting local bounds with the
+   size of this determinant at the price computed from its valuations.
+5. Discharge both queries. Neither has been discharged.
+
+The [semantic theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryHypothesisDerivability.lean)
+explains the quantifier over models. The sentence agrees with RH in
+the standard natural numbers. Derivability also requires validity of
+its matrix at nonstandard elements of countable models.
+
 ## Keep the coefficient field until the Fourier sum is complete
 
 Sections 4 and 5 explain a restriction on the
@@ -134,13 +171,14 @@ in the library.
   uses a single degree-seven map for both tests. The
   [mixed ratio calculation](../rh_ipra_last_mile/README.md#the-two-inert-tests-through-a0a310c35)
   explains how the identity at α suffices at l + mα and its
-  lift. The arithmetic inputs still need to be constructed.
+  lift. The arithmetic inputs are now constructed at 3.
 * **Section 7, inert test three.** The
   [substitution calculation](../rh_ipra_last_mile/README.md#inert-substitution-through-285b9fb4e)
   gives the [slope tests and projected correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLogData.lean)
   from the same coordinate and input test. The
   [joint degree-seven criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSepticTests.lean)
-  supplies all three tests. The auxiliary field comparison remains open.
+  supplies all three tests. The comparison with the global source
+  remains open.
 * **Section 7, ramified tests one to three.** The
   [scalar criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTests.lean) shares the primitive
   scalar between the dilation and twist. For h = X^(p−1) A the

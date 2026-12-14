@@ -316,3 +316,48 @@ The [map of ordinary jets](OrdinaryMap.lean) transports the
 [rational identities](OrdinaryRationalResidue.lean) along a coefficient
 map. [DescendedSepticProjection](DescendedSepticProjection.lean) uses
 this to prove seventh-power reduction on both coordinates.
+
+## A change of marked point
+
+[MarkedCoordinate](MarkedCoordinate.lean), [MarkedGaussian](MarkedGaussian.lean)
+and [MarkedIdentity](MarkedIdentity.lean) give the coordinate and
+correction identities in the derivative ring. The two simultaneous
+solutions are compared by [TablePairUniqueness](TablePairUniqueness.lean).
+[MarkedTheta](MarkedTheta.lean) and [CurveMarkedTheta](CurveMarkedTheta.lean)
+supply the squared theta identity. [WeightedMarkedTheta](WeightedMarkedTheta.lean)
+and [OrdinaryMarkedSquare](OrdinaryMarkedSquare.lean) transfer it to
+ordinary series. [OrdinaryRecovery](OrdinaryRecovery.lean) recovers the
+normalized factor using a power in the truncated ring.
+
+For the degree-seven map see [MarkedSeptic](MarkedSeptic.lean),
+[MarkedSigned](MarkedSigned.lean), [CurveMarkedSeptic](CurveMarkedSeptic.lean),
+[DescendedMarkedChange](DescendedMarkedChange.lean) and
+[MarkedBalance](MarkedBalance.lean). [CommonSepticCurves](CommonSepticCurves.lean)
+realizes both parameters together.
+
+## Reading and transporting constants
+
+Use [FixedCoefficient](FixedCoefficient.lean) and
+[TableSquareRoot](TableSquareRoot.lean) to recover equalities of
+representatives. [InitialMap](InitialMap.lean) applies a coefficient
+homomorphism to the first row, then returns a constant table.
+[ConstantPowerTest](ConstantPowerTest.lean) and [ShiftedPower](ShiftedPower.lean)
+pass between scalar powers and table identities.
+[ImaginaryLift](ImaginaryLift.lean), [EighthLift](EighthLift.lean) and
+[ExtensionRoots](ExtensionRoots.lean) construct the required roots from
+a generator whose square is X − 1.
+
+## The degree-seven map at three
+
+[TableBinomialNumeral](TableBinomialNumeral.lean) expands a finite
+Leibniz sum at a numeral index. [CurveNinthPolynomial](CurveNinthPolynomial.lean)
+and [CurveNinth](CurveNinth.lean) evaluate the ninth derivative.
+[SepticSquareResidue](SepticSquareResidue.lean) verifies its congruence.
+[NumeralNorm](NumeralNorm.lean) and [SepticNorm](SepticNorm.lean)
+give the primitive lift for the speed 1 + α.
+
+[SepticThreeLifts](SepticThreeLifts.lean) and [SepticThreeCurve](SepticThreeCurve.lean)
+construct a² = 3K and K² = 7. [SepticThreeTransport](SepticThreeTransport.lean)
+transfers those identities with the correction 7h = −3K.
+[SepticTables](SepticTables.lean) and [SepticScalars](SepticScalars.lean)
+supply the polynomial coefficients and the corresponding scalar tests.
