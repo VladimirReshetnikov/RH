@@ -13154,7 +13154,7 @@ the base. The [matrix result](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Comp
 extension and speed for every matrix program. At seven, the
 [comparison of marked series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShiftedSeven.lean) constructs the two
 fourth roots in a single degree-24 packet. See the
-[remaining obligations](../docs/reports/rh_ipra_frontier/README.md#where-the-determinant-proof-stands-on-14-december-2026)
+[remaining obligations](../docs/reports/grh_ipra_proof/progress.md#where-the-determinant-proof-stands-on-14-december-2026)
 for the step from local calculations to the two ordinary queries.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
