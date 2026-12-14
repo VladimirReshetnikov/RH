@@ -789,6 +789,7 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateSubstitution
 import IPRADerivations.Algebra.FiniteSeries.CongruenceAction
 import IPRADerivations.Algebra.FiniteSeries.CoordinateGenerator
 import IPRADerivations.Algebra.FiniteSeries.FilteredCoordinate
+import IPRADerivations.Algebra.FiniteSeries.FilteredDilation
 import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
