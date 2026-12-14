@@ -12525,6 +12525,29 @@ The [top block](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/Termina
 on the cleared product, conditional on the packet, curve rows,
 integrality, scales and arithmetic hypotheses.
 
+**Multiplication over the full Fourier family.** The
+[initial weight](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightUnit.lean) and [zero argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderZero.lean)
+give the [base case](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedBase.lean). Move a
+[multiplicity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedPower.lean) from the argument to a power,
+then [iterate over all indices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedWeighted.lean).
+A [single evaluator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedMap.lean) computes the exponential
+at each argument. [Combine the integral prefactors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedFactors.lean)
+with the same exponents and include the [residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidualFactor.lean)
+once. [Specialization to the Fourier weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorSource.lean)
+gives a [common power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCommonSource.lean) of the ordinary product.
+[Curve rows and factor equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorInputs.lean) imply the
+[source identity at a generator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorModel.lean).
+[`comparison_of_factor_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorJet.lean) accepts the normalized
+read of that product.
+
+**An alternative scalar criterion.** With `d = D t + r` by division,
+[pair the inverse powers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnitRemainder.lean) and
+[apply the degree factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDegreeRemainder.lean) to `X^r U^t`.
+[Transfer the residue](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarDrop.lean) from `p^(d+t) G` to
+`p^(2d) G` by multiplication. The [rescaled coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledCoefficient.lean)
+therefore suffices for [`comparison_of_rescaled_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledJet.lean).
+This criterion requires integrality already at exponent `d+t`.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12558,9 +12581,11 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-integral factors and reduced curve equations at these forms. Assemble
-the weighted product, then prove agreement on retained coordinates,
-integrality and the normalized read for the scalar target. Produce one family of independent short columns and its metric, prove
+integral factors and reduced curve equations at these forms. Verify
+the individual factor identities and agreement on retained coordinates.
+Prove integrality and identify the product entries with the original
+scalar coefficients at a sufficient precision. Produce one family
+of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
 cofinal norm witnesses remain open.

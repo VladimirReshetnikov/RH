@@ -203,6 +203,32 @@ are applied by the coefficient system's scalar action.
   For equal-length tables built by the sequence constructor, use
   [equality of decoded entries](../../Foundations/SequenceEntries.lean).
 
+## Products with natural multiplicities
+
+Use [`weightedProduct`](WeightedProduct.lean) to form a product
+whose factor at `i` has exponent `entry W i`. Both the length and
+the multiplicities are terms. [Products of pairs](ProductFactors.lean)
+split into two products, also [with the same weights](WeightedFactors.lean).
+A [constant weight](CommonPower.lean) gives a single power of the
+ordinary product. [Copying a constant table](CopyConstant.lean)
+preserves this property even when the number of copies is zero.
+
+For coefficient tables indexed by exponent words, [pack each
+factor](WordPrograms.lean) by [composition with an indexed
+family](../../Foundations/FamilyComposition.lean).
+[Weighted products](WordFamily.lean) preserve the word mask.
+[`weightedWords`](WeightedWords.lean) projects the result back to the
+original indexing. [Dilation](WordPowers.lean) commutes with powers
+and weighted products. [Common orders of vanishing](WordOrders.lean)
+hold throughout a weighted sum of arguments, including the empty prefix.
+
+The [zero series](ZeroSeries.lean) is supported on every mask.
+A [sum with the unit at index zero](UnitSum.lean) and all other terms
+zero is exactly the unit. [Dilation](DilationConstants.lean) preserves
+both constant tables. For the arithmetic of a degree `d = D t + r`,
+[block complements](../../Foundations/BlockComplement.lean) give
+`(D−1)d + r = D(d−t)` for positive `D`.
+
 ## Counting repeated monomials
 
 `evalOccurrences` adds one monomial per index. The address and the

@@ -492,3 +492,64 @@ multiplicities. The integral prefactors, the curve and its reduced
 equations, agreement of coordinates and the scalar target still
 require a uniform construction. The determinant estimates and the
 two cofinal norm witnesses remain open.
+
+## Weighted products and scalar normalization through `7563a5e11`
+
+The iteration in Section 7 is now proved in the embedded calculus.
+Let `E(A)` denote the cleared exponential from the preceding section.
+For a family of supported arguments `Aᵢ` vanishing below degree two,
+a [natural weight table](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WeightedProduct.lean) `W` gives
+
+```
+E(Σᵢ Wᵢ Aᵢ) = ∏ᵢ E(Aᵢ)^Wᵢ.
+```
+
+The [power law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedPower.lean) handles zero multiplicity and
+the normalization performed by scalar action. The [family law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedWeighted.lean)
+uses the same support and order bounds for every prefix. Both the
+length and each multiplicity can be nonstandard. With integral
+prefactors, [one equation per factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedFactors.lean) suffices.
+The product of the prefactors is computed by [packing, multiplication
+and projection](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WeightedWords.lean).
+
+### Two sufficient tests for the original coefficients
+
+Let `Y` be the product of the actual high-precision factors over
+`(b m) H` indices, raised to [one common power](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCommonSource.lean)
+`c k²` and multiplied by the degree-scaled residual integral series.
+The residual enters once. Both tests require the same curve rows,
+parameter packet, arithmetic conditions and individual factor identities.
+
+1. [`comparison_of_factor_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorJet.lean) uses integrality at
+   `p` of `p^(2d) Gα` and the normalized coordinate reads of `Y`.
+   The combined prefactor and exponent are derived in the proof.
+2. [`comparison_of_rescaled_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledJet.lean) accepts a
+   vector equality **before** applying the degree factor. Write
+   `d = D t + r` with `0 ≤ r < D`. Require integrality at `p` of
+   `p^(d+t) Gα` and the following entry for each top word.
+
+   ```
+   Yα = Res_(p^(2d))(p^(d+t) Gα) · X^r U^t
+   ```
+
+   This is the form of `p^d X^d Gα` obtained from `X^D = p U`.
+   The integrality assumption can be stronger than in the first test.
+   To see why it works, `(D−1)d+r = D(d−t)` and `U V = 1` imply
+   [the identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDegreeRemainder.lean)
+   `(X^((D−1)d) V^d)(X^r U^t) = p^(d−t) · 1`. The
+   [scalar calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarDrop.lean) supplies the same multiplier
+   on residues, yielding the [target vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledCoefficient.lean).
+   This proof also gives integrality at exponent `2d`.
+
+Run `python3 tests/weighted_factors.py` for the [independent checks](tests/weighted_factors.py).
+They compare repeated products with an exact rational calculation,
+including common weights 27 and 8, unequal weights, zero weights
+and empty families. The normalization check takes rational coefficients
+requiring the full `d+t` powers of the prime and reduces products in
+three binomial rings through degrees exceeding twice the block size.
+
+**What remains.** The identities assemble supplied data. They do not
+construct the CM curve or the integral factors. The rescaled equality
+still has to follow from a coefficient calculation for the original
+vacuum, with a proof of the denominator bound. The determinant estimates
+and both cofinal norm witnesses remain open.
