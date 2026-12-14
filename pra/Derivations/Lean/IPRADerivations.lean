@@ -309,6 +309,9 @@ import IPRADerivations.Algebra.FiniteSeries.TupleChoices
 import IPRADerivations.Algebra.FiniteSeries.TupleSums
 import IPRADerivations.Algebra.FiniteSeries.TupleExpansion
 import IPRADerivations.Algebra.FiniteSeries.WordLift
+import IPRADerivations.Algebra.FiniteSeries.WordRows
+import IPRADerivations.Algebra.FiniteSeries.WordGrid
+import IPRADerivations.Algebra.FiniteSeries.WordExpansion
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
