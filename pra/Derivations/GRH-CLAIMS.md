@@ -11861,14 +11861,49 @@ coordinate.
   and value of an ordered product once these properties are known
   for each selected coupling.
 
-**Remaining application to RH.** Form the exponent lists for the
-routed couplings, include the prefactor monomial and use the
-multiplicity construction for the actual theta jet. Derive the
-projected scalars with the rounded correction and prove the source
-approximation. Choose the actual selectors and permutations, bound
-their counts and fees, and prove nonvanishing for the same determinant
-used in the global size estimate. The two cofinal bounds for the
-ordinary queries remain open.
+#### A simultaneous system for the source coefficients
+
+A [source plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourcePlan.lean) specifies a list of terms. Each term
+has selected edges and powers, a prefactor word and a scalar. Require
+the coupling degrees plus the prefactor degree to equal `d`.
+[SourcePlan.evaluates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourcePlanEvaluation.lean) now proves the polynomial
+identity above for all such plans. It uses the [list of exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceWords.lean)
+of the routed product with its prefactor. Counting occurrences of the
+word `j` in term `t` gives `R(j,t)`. These counts do not depend on the
+lift precision, the later grid, or the chosen determinant row.
+
+For prime `p` and positive `D`, put `q = p^d`. Write `res` for the
+[representative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingScalarResidue.lean) in `[0,q)` of a prime-integral
+rational. For each term of length `L(t)`, let
+`W(t) = res(q · unitScale(p,D,d,L(t),1))`. For fixed term shapes,
+seek a single list of natural scalars `c(t) < q`. For every degree-`d`
+source word `j` require `q · G(j)` to be prime-integral and require
+
+```
+sum_t W(t) · c(t) · R(j,t) ≡ res(q · G(j))  (mod q).
+```
+
+* [LiftSubst.finite_iff_planned](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteCriterion.lean) proves equivalence
+  in a generated model with the cleared rational approximation by
+  an exact-degree plan. The [forward calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNaturalRow.lean)
+  reads the natural sum. In the other direction,
+  [replacing the scalars](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourcePlanResidues.lean) preserves the required
+  agreement at every word at once.
+* [LiftSubst.finite_of_words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingVectorDescent.lean) also accepts solutions
+  by residue vectors of any positive width when the target is the
+  prescribed scalar times the first basis vector. Taking the first
+  coordinate [commutes with each row sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingVectorRow.lean) and decoding the
+  words supplies the bound on each scalar.
+* [LiftDual.finite_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSelector.lean) turns a solution into
+  the cleared estimate under the other selector hypotheses.
+
+**Remaining application to RH.** Choose the term shapes for the actual
+theta jet and prove integrality and simultaneous solvability with
+the rounded correction. The equivalence above does not supply these
+witnesses. Choose the actual selectors and permutations, bound their
+counts and fees, and prove nonvanishing for the same determinant used
+in the global size estimate. The two cofinal bounds for the ordinary
+queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
