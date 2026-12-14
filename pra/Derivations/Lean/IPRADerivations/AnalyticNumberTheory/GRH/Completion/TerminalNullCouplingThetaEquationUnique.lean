@@ -27,7 +27,7 @@ theorem equations_gap_series (s : CurveBranch) (p F R S d L M h C X Y E : PTm n)
   have bounds := (curve_digits p d hp hd).andE₂
   cases s with
   | inert =>
-    exact inert_form_gaps p F R S d L M h C X Y E _ hp hF hR bounds.andE₁ bounds.andE₂ data
+    exact inert_form_gaps p F R S d L M h C X Y E _ hp hF hR bounds.andE₂ data
   | ramified =>
     exact ramified_form_gaps p F R S d L M h C X Y E _ hp hF hR bounds.andE₁ bounds.andE₂ guard data
 

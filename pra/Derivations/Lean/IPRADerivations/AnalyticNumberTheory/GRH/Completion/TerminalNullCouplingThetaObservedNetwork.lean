@@ -31,7 +31,7 @@ theorem observed_network (g u : PTm 2) (a : FamilyNetwork n)
     (b d D I R S U V F P T t Z H K c w y v C X : PTm n)
     (edges : a.edges = positiveGaps two a.r)
     (hp : Γ ⊢[PRAAx] prime a.p) (perm : Γ ⊢[PRAAx] a.permutation)
-    (hT : Γ ⊢[PRAAx] le a.r d) (cut : Γ ⊢[PRAAx] lt d (pw a.p a.r))
+    (cut : Γ ⊢[PRAAx] lt d (pw a.p a.r))
     (hH : Γ ⊢[PRAAx] le one H)
     (labels : Γ ⊢[PRAAx] labelRoutes a.p H a.Q K a.edges a.forward a.r)
     (inj : Γ ⊢[PRAAx] distinctResidues H a.Q K)
@@ -65,7 +65,7 @@ theorem observed_network (g u : PTm 2) (a : FamilyNetwork n)
   have res := full_routes q p F P T t Z H a.Q b a.m K _ a.forward a.inverse a.r c w
     hq hp hd hF hP hH root perm labels inj norm
   have mat := full_fourier q p F P T t Z H a.Q b a.m K c hq hp.andE₁ hd hF hP
-  have rows := full_rows u q p F P T t d L M _ _ v C X a.r hq hp hd hF hP hT cut mat coeff
+  have rows := full_rows u q p F P T t d L M _ _ v C X a.r hq hp hd hF hP cut mat coeff
   have hr := residue_relation_lt q p F P (le_trans Common.one_le_two hp.andE₁)
   exact project_return_sum g (liftedBody u) p q F D I r t d a.Q b a.m _ a.forward a.inverse _
     a.r _ W _ y _ hp pos hd hi hI hF hr perm res lin rows

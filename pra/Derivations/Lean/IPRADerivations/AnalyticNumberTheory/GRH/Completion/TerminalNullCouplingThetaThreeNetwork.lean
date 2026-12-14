@@ -60,7 +60,7 @@ def threeResult (a : FamilyNetwork n) (b d S s t : PTm n) : PTm n × PTm n :=
   (Λ,Y)
 
 theorem three_network (a : FamilyNetwork n) (b d S s t : PTm n)
-    (hd : Γ ⊢[PRAAx] le one d) (hr : Γ ⊢[PRAAx] le a.r d)
+    (hd : Γ ⊢[PRAAx] le one d)
     (cut : Γ ⊢[PRAAx] lt d (pw (num 3) a.r)) :
     let p : PTm n := num 3
     let q := pw p (d+d)
@@ -101,7 +101,7 @@ theorem three_network (a : FamilyNetwork n) (b d S s t : PTm n)
   have root := quartic_separation q (d+d) s t (le_trans hd (le_add_right d d)) (.eqRefl _)
   exact observed_network quarticRetraction threeProgram (threeNetwork a) b d D D R S (L u) V F P t t Z H K
     (frameInverse p H one) (H*(one*one)) y (pairT h.1 x) C (unit (monicPacket p F r t))
-    rfl hp routes.andE₁ hr cut hH routes.andE₂.andE₂ routes.andE₂.andE₁ norm
+    rfl hp routes.andE₁ cut hH routes.andE₂.andE₂ routes.andE₂.andE₁ norm
     packet split.andE₁ split.andE₂.andE₁ root lin ord (three_table d S s t hd)
 
 #print axioms three_network

@@ -26,7 +26,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem full_resolution (f g u : PTm 2) (q p F I R S t d Q b m K A B T Z H a w x y v C X Y : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] dvd p q)
     (hi : Γ ⊢[PRAAx] le one I) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
-    (hT : Γ ⊢[PRAAx] le T d) (cut : Γ ⊢[PRAAx] lt d (pw p T))
+    (cut : Γ ⊢[PRAAx] lt d (pw p T))
     (hH : Γ ⊢[PRAAx] le one H) (root : Γ ⊢[PRAAx] separatedPowers q F R S Z H)
     (perm : Γ ⊢[PRAAx] routes A B Q T)
     (labels : Γ ⊢[PRAAx] labelRoutes p H Q K (positiveGaps two T) A T)
@@ -47,7 +47,7 @@ theorem full_resolution (f g u : PTm 2) (q p F I R S t d Q b m K A B T Z H a w x
   intro L N P W Λ sum
   have res := full_routes q p F R S t Z H Q b m K _ A B T a w hq hp hd hF hR hH root perm labels inj norm
   have mat := full_fourier q p F R S t Z H Q b m K a hq hp.andE₁ hd hF hR
-  have rows := full_rows u q p F R S t d L P _ _ v C X T hq hp hd hF hR hT cut mat coeff
+  have rows := full_rows u q p F R S t d L P _ _ v C X T hq hp hd hF hR cut mat coeff
   have hr := residue_relation_lt q p F R (le_trans Common.one_le_two hp.andE₁)
   exact returned_projection f g (liftedBody u) p q F I _ t d Q b m _ A B Λ T _ W _ x y _ Y
     hp (le_trans Common.one_le_two hq) hd hi hF hr perm res lin red ret sum rows

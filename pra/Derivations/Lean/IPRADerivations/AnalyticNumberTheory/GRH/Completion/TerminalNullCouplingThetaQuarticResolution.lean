@@ -31,7 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem quartic_resolution (u : PTm 2) (k I d Q b m K A B T s t v C X Y : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (hi : Γ ⊢[PRAAx] le one I)
     (hI : Γ ⊢[PRAAx] le I (inertDegree (num 3)))
-    (hT : Γ ⊢[PRAAx] le T d) (cut : Γ ⊢[PRAAx] lt d (pw (num 3) T))
+    (cut : Γ ⊢[PRAAx] lt d (pw (num 3) T))
     (inj : Γ ⊢[PRAAx] distinctResidues (num 5) Q K)
     (labels : Γ ⊢[PRAAx] labelRoutes (num 3) (num 5) Q K (positiveGaps two T) A T)
     (perm : Γ ⊢[PRAAx] routes A B Q T) :
@@ -76,7 +76,7 @@ theorem quartic_resolution (u : PTm 2) (k I d Q b m K A B T s t v C X Y : PTm n)
   have back := quartic_return q p D I zero s t a hq pos hd hD hI
   have red := projected_output quarticRetraction p I (quarticReturn q p D zero s a) pos
   exact full_resolution quarticEmbedding g u q p F I R t t d Q b m K A B T Z H
-    (frameInverse p H one) (H*(one*one)) x y v C X Y hq hp hd hi hF hR hT cut hH root
+    (frameInverse p H one) (H*(one*one)) x y v C X Y hq hp hd hi hF hR cut hH root
     perm labels inj norm back.andE₁ red back.andE₂ coeff sum
 
 #print axioms quartic_resolution

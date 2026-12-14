@@ -1,3 +1,5 @@
+import IPRADerivations.Algebra.FiniteSeries.GapPrecision
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFormOrder
 import IPRADerivations.Algebra.FiniteSeries.GapProgression
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedExponent
@@ -39,7 +41,7 @@ ipra_subst inertForm [subst_wordLength,subst_wordBlock,subst_jetAct,subst_networ
 
 theorem inert_form_gaps (p F R S d L M h C X Y E T : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F))
-    (hT : Γ ⊢[PRAAx] le T d) (cut : Γ ⊢[PRAAx] lt d (pw p T))
+    (cut : Γ ⊢[PRAAx] lt d (pw p T))
     (data : Γ ⊢[PRAAx] inertForm p F R S d L M h C X Y E) :
     let N := wordLength d L
     let A := networkForm p F R S d L M h
@@ -55,7 +57,8 @@ theorem inert_form_gaps (p F R S d L M h C X Y E T : PTm n)
     factor).eqTrans ?_
   refine (gap_progression _ _ _ _ _ _ _ _ _ hp.andE₁ hF hR).eqTrans ?_
   refine (gap_series_rescale _ _ _ _ _ _ _ _ _ _ _ hp.andE₁ hF hR).eqTrans ?_
-  exact (gap_series_cut _ _ _ _ _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) ord last hT).eqSymm
+  exact gap_series_agree _ _ _ _ _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁)
+    ord last (word_cut_at d L p d (Valuation.lt_pw hp.andE₁ d))
 
 #print axioms inert_form_gaps
 

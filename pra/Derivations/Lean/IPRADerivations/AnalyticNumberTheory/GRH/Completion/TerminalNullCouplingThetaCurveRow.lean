@@ -69,7 +69,7 @@ theorem shrink_of_curve_row (s : CurveBranch) (q D p I F R S d L M h C X Y E A t
   ipra_rcases data as ⟨supp,low,eqn,read⟩
   refine .andI supp (.andI low (read.eqTrans (jet_map_congr _ _ _ ?_)))
   cases s with
-  | inert => exact inert_form_gaps _ _ _ _ _ _ _ _ _ _ _ _ _ hp hF hR hT cut eqn
+  | inert => exact inert_form_gaps _ _ _ _ _ _ _ _ _ _ _ _ _ hp hF hR cut eqn
   | ramified => exact ramified_form_gaps _ _ _ _ _ _ _ _ _ _ _ _ _ hp hF hR hT cut valid eqn
 
 #print axioms shrink_of_curve_row

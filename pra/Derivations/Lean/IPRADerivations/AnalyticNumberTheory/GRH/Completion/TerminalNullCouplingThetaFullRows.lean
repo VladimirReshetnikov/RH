@@ -47,7 +47,7 @@ ipra_subst residueMatrix [Syn.subst_shift,Syn.shift_subst,subst_residueRow]
 theorem full_rows (f : PTm 2) (q p F R S t d L P M H x C X T : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] dvd p q)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
-    (hT : Γ ⊢[PRAAx] le T d) (cut : Γ ⊢[PRAAx] lt d (pw p T))
+    (cut : Γ ⊢[PRAAx] lt d (pw p T))
     (rows : Γ ⊢[PRAAx] residueMatrix p F H L P M)
     (coeff : Γ ⊢[PRAAx] projectedTable f p F d x (inertSeries p F (residueRelation q p F R) t d C X)) :
     let r := residueRelation q p F R
@@ -55,13 +55,13 @@ theorem full_rows (f : PTm 2) (q p F R S t d L P M H x C X T : PTm n)
       (inertTable p F r t T C X) T M H (pairT p F) (liftedData q F R S d L P x) := by
   intro r
   unfold extendedRows r
-  ipra_enter [hi] with [hq,hp,hd,hF,hR,hT,cut,coeff] using [subst_prime,dvd,pw,subst_jetMap,
+  ipra_enter [hi] with [hq,hp,hd,hF,hR,cut,coeff] using [subst_prime,dvd,pw,subst_jetMap,
     subst_inst2,subst_wordLength,subst_liftedData,subst_projectedTable,subst_inertSeries,
     subst_residueRelation,FiniteSeries.subst_familyData,subst_variableTable,subst_positiveGaps,
     subst_inertTable]
   refine (jet_map_congr projectBody _ _ (lifted_body_at f _ _ _ _ _ _ _ _ _)).eqTrans ?_
   refine Prf.eqTrans ?_ (form_series_at _ _ _ _ _ _ _ _ _ _ _ _ _).eqSymm
-  exact full_correction f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hp hd hF hR hT cut
+  exact full_correction f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hp hd hF hR cut
     (rows.allOpen.wk.impE hi) coeff
 
 #print axioms lifted_body_at
