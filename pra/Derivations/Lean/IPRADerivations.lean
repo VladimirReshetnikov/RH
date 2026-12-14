@@ -768,6 +768,8 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateTangent
 import IPRADerivations.Algebra.FiniteSeries.CoordinateNormalization
 import IPRADerivations.Algebra.FiniteSeries.EvaluationComposition
 import IPRADerivations.Algebra.FiniteSeries.RescaleEvaluation
+import IPRADerivations.Algebra.FiniteSeries.MonomialRescale
+import IPRADerivations.Algebra.FiniteSeries.RescaleProducts
 import IPRADerivations.Algebra.FiniteSeries.RescaleIteration
 import IPRADerivations.Algebra.FiniteSeries.ActionComposition
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
