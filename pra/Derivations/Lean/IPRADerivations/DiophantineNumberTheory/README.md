@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **221 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **225 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 ## Main themes
 
@@ -10,8 +10,12 @@ This directory contains **221 Lean modules** deriving elementary, algebraic, and
 - **Fermat's Last Theorem (small exponents) and Pell equations:** Fermat's quartic descent (`FermatQuartic`) and small-exponent multiples (`FLTMultiples`), Brahmagupta's identity, Pell equation existence and indexing (`PellExistence`, `PellAll`, `PellIndex`).
 - **Diophantine approximation & geometry of numbers:** Dirichlet's approximation theorem (`Dirichlet`), continued fractions and Khinchin/Hurwitz bounds (`CfReal`, `KhinchinK2`), Apéry irrationality fragments, and the Minkowski convex-body certificate extractor (`MinkowskiCertificate`).
 
+## Linear congruences
+
+The [scalar solver](LinearCongruenceSolver.lean) computes a bounded representative from the Bézout candidates. Apply it to [a vector](LinearCongruenceVector.lean) with a common scalar and modulus. The [coordinate tests](LinearCongruenceCriteria.lean) use gcd divisibility. To require a solution divisible by a given factor, [include that factor in the scalar](LinearCongruenceMultiples.lean).
+
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — full 211-module catalog.
+- [`MODULES.md`](MODULES.md) — original 211-module catalog.
 - [`MINKOWSKI-CLAIMS.md`](../../../MINKOWSKI-CLAIMS.md) — source-claim audit for the Minkowski packet.
 - [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — source-claim audit for the 106-environment number theory survey.

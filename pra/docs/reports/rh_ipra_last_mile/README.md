@@ -961,3 +961,77 @@ presentation and matrix. The slope rows, quotient divisibility,
 character and extension data must be established from the CM
 construction. The original arithmetic reads and the global
 determinant and norm obligations remain open.
+
+## A correction determined by the curve through `f1375d7d9`
+
+**Item 6.** At the specified inert and ramified degrees,
+[`matched_jet_iff_divisibility`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDivisibilityJet.lean)
+removes the existential correction program and its data from
+the preceding criterion. The new input `divisibilityJet` uses
+two families of gcd tests and compares the computed products.
+It retains both arithmetic reads, the original curve, the matrix
+and the integral twist test.
+
+### Test a target without dividing it
+
+Let `q = p^(2d)`, `b = p+1` and suppose `X^D = p U` with `UV = 1`.
+Here `b` denotes the exponent of the generator, independently of
+the matrix size. The [width bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeWidth.lean) `b ≤ D` holds
+for `D = p²−1` and for `D = 2(p−1)` at an odd prime.
+In the monic presentation the defining polynomial is `X^D + R`,
+so [the remainder of the leading monomial](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/MonicRemainder.lean)
+is `−R`. The root equation forces all coordinates of `R` to vanish
+modulo `p`. We may therefore [change the projection width](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPacketWidth.lean)
+from `I` to `b` for this calculation.
+
+The [initial velocity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeInitial.lean) makes degrees zero and
+one automatic. For each `2 ≤ j ≤ d` put
+
+```text
+c = j p^(j−1)
+B = [j ≡ p+1 mod m] uⱼ X^j
+```
+
+The [bounded test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTests.lean) for `c X^b fⱼ = B` is
+
+| Coordinates of the reduced target B | Required divisor |
+|---|---|
+| All D | gcd(c, q) |
+| First b | gcd(cp, q) |
+
+[Both checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeDivisibility.lean) are necessary because
+`X^b fⱼ` vanishes in the quotient by `(p,X^b)`.
+
+### Construct a solution at the original precision
+
+1. Solve `c W = B` coordinatewise with the [Bézout program](../../../Derivations/Lean/IPRADerivations/DiophantineNumberTheory/LinearCongruenceSolver.lean).
+   The first gcd check gives a [simultaneous solution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaVectorCriteria.lean).
+2. On the first `b` coordinates the stronger gcd gives solutions
+   divisible by `p`. [Every solution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeZero.lean) vanishes
+   there modulo `p`. Indeed `0 < cp = j p^j < q`, so even
+   multiplication by `cp` modulo `q` [determines the input modulo p](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerCancellation.lean).
+3. Write `W = p H + T` with each coordinate of `T` below `p`.
+   Its first `b` entries are zero. The [quotient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeQuotient.lean)
+   uses `X^(D−b) V H + T/X^b`, with the last term given by a shift.
+   The [reconstructed rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeReconstruction.lean) satisfy
+   the original equations modulo `q`.
+
+For two solutions, [multiplication by the complementary factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaKernelFactor.lean)
+leaves the scalar `cp`. Thus the coefficients have the same residue
+modulo `p`, even if `p` divides `j`. [Transporting the projected
+products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTransport.lean) uses the multiplication law in
+the original packet at width `I`. It requires no such law in the
+auxiliary field. The [same correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedRows.lean) works
+throughout the matrix.
+
+Run [`python3 tests/slope_quotient.py`](tests/slope_quotient.py).
+The script exhausts sources and targets modulo 16 for `X³ = 2`
+and `X⁴ = 2(1−X)`. For the first packet at `j = 2`, the outputs
+on 0 and 1 are 0 and 8. Dropping one binary digit would lose
+uniqueness of the projected input.
+
+**Remaining work.** This determines what to test on the curve.
+Proving the gcd conditions, the projected identities and the
+integral twist for compatible CM data remains open. So do the
+identification and denominator bound for the source and the
+global determinant and norm estimates.

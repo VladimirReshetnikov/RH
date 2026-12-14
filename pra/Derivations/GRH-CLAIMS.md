@@ -12722,6 +12722,18 @@ of the products modulo `p`.
 the equality of these projections, the slope equations, twist
 divisibility and residue, the CM data and both arithmetic reads.
 
+**A computed correction for the curve.** At each degree from
+two to `d`, let `c = j p^(j−1)`. [Test the slope target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTests.lean)
+for divisibility by `gcd(c,q)` on all coordinates and by
+`gcd(cp,q)` on the first `p+1`. The [two conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeDivisibility.lean)
+are necessary and sufficient in the packet. The [computed quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeQuotient.lean)
+solves the original equation. [Cancellation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerCancellation.lean)
+applies because `cp < q = p^(2d)`, and fixes the projected solution.
+At the [specified degrees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeWidth.lean), [`comparison_of_divisibility_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDivisibilityJet.lean)
+eliminates the unknown correction. It still needs the tests, agreement
+on projected products, the twist and its character data, the CM
+parameters and both arithmetic reads.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12756,8 +12768,8 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the matched coefficient criterion or one of the other sufficient
-tests with the corresponding arithmetic reads.
+the slope divisibility, projection and twist tests or one of the
+other sufficient criteria with the corresponding arithmetic reads.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family
 of independent short columns and its metric, prove
