@@ -321,6 +321,7 @@ import IPRADerivations.Algebra.FiniteSeries.OccurrenceList
 import IPRADerivations.Algebra.FiniteSeries.OccurrenceProduct
 import IPRADerivations.Algebra.FiniteSeries.WordOccurrences
 import IPRADerivations.Algebra.FiniteSeries.OccurrenceCount
+import IPRADerivations.Algebra.FiniteSeries.OccurrenceScale
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
