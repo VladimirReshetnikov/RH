@@ -12370,6 +12370,20 @@ order and normalization, the packet conditions, integrality and the
 original normalized read. [The residual](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaNetworkLift.lean)
 is computed once, before the word or coordinate is selected.
 
+**Resolution of the linear forms.** [The scalar test](Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusGram.lean)
+requires a single matrix and vector of natural multiplicities. Its
+weighted Gram matrix, with the first coordinate raised to `p^e`,
+must equal the permutation matrix of the edge at gap `e`.
+[`pair_resolution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPairResolution.lean) proves the coupling identity.
+[`network_resolution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaNetworkResolution.lean) sums the weighted
+gap expansions of the linear forms, using an arbitrary valid monic
+relation in the auxiliary algebra at the given width.
+[`projection_of_forms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormProjection.lean) gives the congruence for
+the sum of the actual exponents from separate equations for the terms.
+[`comparison_of_form_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormJet.lean) still requires the scalar test,
+the per-form equations, the parameter presentation, integrality and
+the normalized read of that sum in the original source.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12403,8 +12417,8 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-original jet and projected network identity, including integrality and
-the comparison with the scalar target. Produce one family of independent short columns and its metric, prove
+original jet, scalar resolution and individual exponent equations,
+including integrality and the comparison with the scalar target. Produce one family of independent short columns and its metric, prove
 the restriction identities, carry and lift estimates at the required primes, and bound the
 signed sum and archimedean size for the same determinant. The two
 cofinal norm witnesses remain open.

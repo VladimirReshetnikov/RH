@@ -61,6 +61,36 @@ itself has no GRH imports.
 | Map occurrences and packed sums without removing repetitions | [JetMapOccurrences](JetMapOccurrences.lean), [JetMapWords](JetMapWords.lean) |
 | Bound the order of the gap sums and choose a quotient with initial zeros | [GapOrder](GapOrder.lean), [CutBelow](CutBelow.lean) |
 | Recover a residual on plain words from a supported equality | [WordResidual](WordResidual.lean) |
+| Exchange two bounded sums and transpose the summand program | [SumExchange](SumExchange.lean), [SumLinear](SumLinear.lean), [SumTranspose](SumTranspose.lean) |
+| Count series with integer multiplicities and change the order of summation | [WeightedSum](WeightedSum.lean), [WeightedExchange](WeightedExchange.lean), [WeightedColumns](WeightedColumns.lean) |
+| Transport weights and preserve their common mask and order bounds | [WeightedMap](WeightedMap.lean), [WeightedSupport](WeightedSupport.lean) |
+| Evaluate a sum acting on one variable and select a single nonzero slot | [CoefficientActionSum](CoefficientActionSum.lean), [MonomialUnit](MonomialUnit.lean), [SumDelta](SumDelta.lean) |
+| Expand a linear form under an iterated Frobenius power | [LinearForm](LinearForm.lean), [FrobeniusSumIterate](FrobeniusSumIterate.lean), [LinearFrobenius](LinearFrobenius.lean) |
+| Commute integer multiplicities with Frobenius and act after the power | [FrobeniusScale](FrobeniusScale.lean), [FrobeniusActionSum](FrobeniusActionSum.lean) |
+| Compute a pairing by linear forms or by variables | [FormPairing](FormPairing.lean), [PairingRows](PairingRows.lean), [PairingColumns](PairingColumns.lean) |
+| Derive a linear identity from the entries of a weighted Gram matrix | [FrobeniusGram](FrobeniusGram.lean), [GramRows](GramRows.lean), [GramResolution](GramResolution.lean) |
+| Evaluate a coefficient at a Frobenius gap | [GapTerm](GapTerm.lean), [PairingGap](PairingGap.lean) |
+| Apply one schedule of gap coefficients to a family of linear forms | [GapSeries](GapSeries.lean), [GapFamily](GapFamily.lean), [GapExchange](GapExchange.lean) |
+
+## Resolving a pairing
+
+Let `M` be a matrix of coefficients, `W` a table of natural multiplicities
+and `Z` a table of series. The series `Lₕ` in [LinearForm](LinearForm.lean)
+is the linear combination of `Z` given by row `h`. The scalar test for a
+partner `v` of coordinate `u` checks that
+
+```text
+∑ₕ Wₕ Mₕᵤ^(p^e) Mₕᵢ = δᵥᵢ  for every i.
+```
+
+[GramResolution](GramResolution.lean) then recovers `Zᵥ` with the
+coefficient unit acting on it. [PairingColumns](PairingColumns.lean)
+rewrites `∑ₕ Wₕ Lₕ^(p^e) Lₕ` as the sum of `Zᵤ^(p^e)` times those
+resolved series. This works even when distinct variables have the
+same code. [GapExchange](GapExchange.lean) treats a finite schedule
+of further powers and coefficients. The multiplicities are integers.
+An arbitrary coefficient acts after the power and need not be fixed
+by Frobenius.
 
 ## Solving an additive Frobenius equation
 

@@ -221,3 +221,67 @@ of the original integral series with the vacuum. The projected sum
 above is the target for that resolution. A larger local algebra may
 require the more general [original jet criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean).
 Neither of the two RH norm witnesses has been constructed.
+
+## From the linear forms to the network through `0bfcf114e`
+
+**Item 6 has a scalar resolution test.** Fix one matrix of coefficients
+`M` and natural multiplicities `W` for the linear forms
+`Lₕ = ∑ᵤ Mₕᵤ zᵤ`. At each edge with gap `e` and route `T`, the
+[required matrix equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGramRoute.lean) is
+
+```text
+∑ₕ Wₕ Mₕᵤ^(p^e) Mₕᵥ = δ_{T(u),v}  for all u,v.
+```
+
+The equation is independent of the truncation. Its orientation matters.
+The larger exponent is on the **source** coordinate.
+[`gram_resolution`](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GramResolution.lean)
+multiplies the row identity by the variables and sums to recover
+`z_{T(u)}`. [The column calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PairingColumns.lean)
+uses the additivity of the iterated Frobenius and exchanges the two sums.
+[`pair_resolution`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPairResolution.lean) therefore gives
+
+```text
+∑ₕ Wₕ Lₕ^(p^e) Lₕ = ∑ᵤ zᵤ^(p^e) z_{T(u)}.
+```
+
+[Integer multiplicities](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusScale.lean) commute with a
+further `p^j` power. The coefficient `ρ(Λᵢⱼ)` acts after this step.
+[`network_resolution`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaNetworkResolution.lean)
+sums the result over all edges and indices. It proves equality with
+the projected coupling for a sum of [gap series](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapSeries.lean)
+evaluated on the individual forms. All these equalities are between
+finite series codes, including repeated occurrences and overflow.
+
+**How to apply it.** Supply a program for the high-precision exponent
+of each form. [`formInput`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormInputs.lean) asks for support,
+vanishing in degrees zero and one, and projected equality with the
+gap series of that form. [`projection_of_forms`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormProjection.lean)
+constructs the weighted sum and proves its network congruence. The
+[comparison criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormJet.lean) uses this computed exponent
+for the normalized read. The same matrix and weights serve every
+power, word and coordinate at this truncation.
+
+**Choice of algebra.** In the truncated ring `F_p[X]/X^I`, reducing
+the matrix equation at `X = 0` makes the left side symmetric since
+Frobenius fixes the prime field. A permutation matrix on the right
+must then be an involution. The resolution proof allows a different
+monic polynomial of the same width for the auxiliary calculation.
+It still requires the projected inputs to agree in the chosen
+coordinates. This choice alone does not construct the needed
+embedding or prove its compatibility with the curve.
+
+Run `python3 tests/routed_forms.py` for [direct polynomial checks](tests/routed_forms.py).
+Over `F₃[X]/(X³−X−1)` the three rows with entries
+`Mₕᵤ = (X+h+u)²−1` and unit weights realize the routes
+`u ↦ u+e mod 3`. Cubing advances a column by one. The tests also
+cover a transposition with repeated forms and a nilpotent example
+where cubing erases a discrepancy. These small examples are external
+checks and do not provide the CM data.
+
+**Still open.** Construct the actual resolution of the identity and
+the partner congruences for the required primes. Derive each input
+from the normalized curve and a justified substitution into the linear
+form, with precision and coordinate compatibility. Identify the
+integral prefactor and source read with the original vacuum. The
+global rank, cost and norm obligations at the two RH queries remain.
