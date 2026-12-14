@@ -322,6 +322,11 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusUnique
 import IPRADerivations.Algebra.FiniteSeries.VanishingSums
 import IPRADerivations.Algebra.FiniteSeries.LacunaryIterate
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusSolution
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusProducts
+import IPRADerivations.Algebra.FiniteSeries.WordFrobenius
+import IPRADerivations.Algebra.FiniteSeries.ActionAdd
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusLeading
+import IPRADerivations.Algebra.FiniteSeries.UpperBound
 import IPRADerivations.Algebra.FiniteSeries.DiagonalHead
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
 import IPRADerivations.Algebra.FiniteSeries.TupleSums
