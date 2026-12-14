@@ -310,6 +310,7 @@ import IPRADerivations.Algebra.FiniteSeries.JetEuler
 import IPRADerivations.Algebra.FiniteSeries.JetEulerProduct
 import IPRADerivations.Algebra.FiniteSeries.JetEulerPower
 import IPRADerivations.Algebra.FiniteSeries.JetEulerDilation
+import IPRADerivations.Algebra.FiniteSeries.JetEulerRescale
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
 import IPRADerivations.Algebra.FiniteSeries.CongruencePowers
 import IPRADerivations.Algebra.FiniteSeries.CongruenceLeading
