@@ -9,7 +9,8 @@ positive definite rational form is presented as a weighted sum of
 squares of linear forms. The determinant of `Yᵀ H Y` is then the
 weighted Gram determinant of the columns of `Y` read in the frame, and
 Hadamard's bound caps it by the weighted squared norms of those columns.
-These norms are the diagonal entries of `Yᵀ H Y`. -/
+When `H` is the Gram matrix of the frame, these norms are the diagonal
+entries of `Yᵀ H Y`. The hypothesis here is on `det H` only. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000

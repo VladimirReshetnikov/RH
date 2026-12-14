@@ -17407,3 +17407,4 @@ import IPRADerivations.Checks.AxiomCommand
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDiagonal

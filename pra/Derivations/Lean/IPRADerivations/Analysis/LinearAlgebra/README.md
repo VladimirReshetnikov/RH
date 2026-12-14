@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **137 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **138 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -55,8 +55,16 @@ determinant is `det H`. This is a presentation of the form as a weighted
 sum of squares of linear forms. Then `det(Yᵀ H Y)` is the weighted Gram
 determinant of the columns of `Y` read in the frame, and the two bounds
 hold with caps on the weighted squared norms of those framed columns.
-These norms are the diagonal entries of `Yᵀ H Y`. The proof uses the
+When `H` is the Gram matrix of the frame, these norms are the diagonal
+entries of `Yᵀ H Y`. The proof uses the
 [column change](Gram/RowGramChange.lean) of a weighted Gram table.
+
+[Two metrics](Gram/RationalGramDiagonal.lean) are constructed. The
+diagonal matrix `D` of the weights has their product as determinant and
+is nonsingular for positive weights. For a square rational `L`, the
+metric `Lᵀ D L` has the embedded `L` as a frame. Every positive definite
+rational form has this shape, and the bound for `det(Yᵀ Lᵀ D L Y)` needs
+caps on the weighted squared norms of the columns of `L Y` only.
 
 ## Catalog and related ledgers
 
