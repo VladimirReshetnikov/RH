@@ -479,6 +479,7 @@ import IPRADerivations.Algebra.FiniteSeries.ActionSum
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
+import IPRADerivations.Combinatorics.BinomialOne
 import IPRADerivations.Combinatorics.BinomialTheorem
 import IPRADerivations.Combinatorics.BinomialTransform
 import IPRADerivations.Combinatorics.BinomialTwo
