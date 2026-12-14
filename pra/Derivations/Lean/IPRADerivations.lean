@@ -298,6 +298,8 @@ import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
 import IPRADerivations.Algebra.FiniteSeries.Associativity
 import IPRADerivations.Algebra.FiniteSeries.Tables
+import IPRADerivations.Algebra.FiniteSeries.ScaleProduct
+import IPRADerivations.Algebra.FiniteSeries.ScaledConvolution
 import IPRADerivations.Algebra.FiniteSeries.Constants
 import IPRADerivations.Algebra.FiniteSeries.Distributivity
 import IPRADerivations.Algebra.FiniteSeries.Order
