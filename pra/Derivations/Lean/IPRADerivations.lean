@@ -345,6 +345,7 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationMap
 import IPRADerivations.Algebra.FiniteSeries.JetRescale
 import IPRADerivations.Algebra.FiniteSeries.RescaleSum
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMonomial
+import IPRADerivations.Algebra.FiniteSeries.EvaluationTruncatedPower
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDilation
 import IPRADerivations.Algebra.FiniteSeries.EvaluationRescale
 import IPRADerivations.Algebra.FiniteSeries.EvaluationArgument
