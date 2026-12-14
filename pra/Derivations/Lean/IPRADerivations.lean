@@ -678,6 +678,8 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationLinearTerm
 import IPRADerivations.Algebra.FiniteSeries.RescaleTangent
 import IPRADerivations.Algebra.FiniteSeries.CongruenceRow
 import IPRADerivations.Algebra.FiniteSeries.ScalarGap
+import IPRADerivations.Algebra.FiniteSeries.CoefficientTest
+import IPRADerivations.Algebra.FiniteSeries.ScalarCoefficient
 import IPRADerivations.Algebra.FiniteSeries.EvaluationConstant
 import IPRADerivations.Algebra.FiniteSeries.EvaluationInitial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOpposite
