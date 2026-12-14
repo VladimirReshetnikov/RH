@@ -357,6 +357,7 @@ import IPRADerivations.Algebra.FiniteSeries.InverseCharacter
 import IPRADerivations.Algebra.FiniteSeries.LiftCharacter
 import IPRADerivations.Algebra.FiniteSeries.TwistEquations
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
+import IPRADerivations.Algebra.FiniteSeries.TwistSeeds
 import IPRADerivations.Algebra.FiniteSeries.TwistStep
 import IPRADerivations.Algebra.FiniteSeries.TwistIteration
 import IPRADerivations.Algebra.FiniteSeries.TwistNormProduct
