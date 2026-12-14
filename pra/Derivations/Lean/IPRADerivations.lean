@@ -383,6 +383,7 @@ import IPRADerivations.Algebra.FiniteSeries.QuadraticWeightProduct
 import IPRADerivations.Algebra.FiniteSeries.QuadraticWeightShift
 import IPRADerivations.Algebra.FiniteSeries.QuadraticIntegration
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogWeights
+import IPRADerivations.Algebra.FiniteSeries.RamifiedOuterInitial
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogSums
 import IPRADerivations.Algebra.FiniteSeries.RamifiedLogEuler
 import IPRADerivations.Algebra.FiniteSeries.JetEulerSumAction
