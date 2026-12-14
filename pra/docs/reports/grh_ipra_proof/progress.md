@@ -104,3 +104,35 @@ These finite checks do not supply the two coefficient identities
 in iPRA. The global source comparison, integrality and support
 conditions, uniform construction at other places and both
 determinant estimates remain open.
+
+## One table for all lifted rows at three
+
+[quartic_resolution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticResolution.lean) uses the period-five
+root in degree 32 at q = 3ᵏ for k ≥ 1. It constructs the lifted
+Fourier matrix and evaluates a [Taylor program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullRows.lean) at
+each row. For the inert gaps, the caller now checks one list of
+d+1 coefficients, independent of the number of sites and rows.
+Its reduction must equal the [inert series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedInert.lean) for
+the supplied C and X. This replaces the hypothesis about every
+projected row for this particular program.
+
+[Reduce the packed monic relation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullProduct.lean) along with
+the coefficients. At full width the resulting [homomorphism](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullHom.lean)
+preserves multiplication. The proof uses [convolution agreement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullConvolution.lean)
+before monic division. This carries the [separated powers](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapSeparation.lean)
+and the [copied Fourier entries](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapFourier.lean) to the same algebra.
+The [residue matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullFourier.lean) consequently uses the actual
+image of the lifted root. Transport of [linear forms](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapLinearForm.lean)
+and [Taylor sums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapTaylor.lean) gives the [row evaluation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullCorrection.lean)
+using the [unchanged variable addresses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullForm.lean).
+
+[full_resolution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullResolution.lean) sums the resulting rows before
+applying the return map. The [returned table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReturnedTable.lean)
+is computed from the full inert table. No individual edge
+coefficient needs a preimage in the base algebra.
+
+The univariate coefficient test and the equality of the entire
+weighted sum with the embedded base exponent remain hypotheses.
+The theorem also assumes distinct labels, compatible routes,
+1 ≤ I ≤ 8, T ≤ d and d < 3ᵀ. It does not identify the result with
+a global source or supply either ordinary determinant bound.
