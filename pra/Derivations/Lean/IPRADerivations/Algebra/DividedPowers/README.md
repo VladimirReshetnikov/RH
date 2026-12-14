@@ -373,3 +373,7 @@ the squares in two successive shifted extensions.
 2X⁸ = −3. [FifthDiscriminant](FifthDiscriminant.lean) uses the first
 correction to solve the second quadratic. [FifthRoot](FifthRoot.lean)
 takes the half-sum and verifies its power and cyclotomic identities.
+
+[FifthCycle](FifthCycle.lean) returns the cyclotomic sum to the coefficient algebra.
+[FifthSeparation](FifthSeparation.lean) computes an inverse for one minus the root when five is invertible.
+[FifthWitness](FifthWitness.lean) proves both equations and the fifth power for the same normalized element.

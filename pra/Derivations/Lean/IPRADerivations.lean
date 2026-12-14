@@ -608,6 +608,9 @@ import IPRADerivations.Algebra.DividedPowers.ShiftedSquareUnits
 import IPRADerivations.Algebra.DividedPowers.FifthTrace
 import IPRADerivations.Algebra.DividedPowers.FifthDiscriminant
 import IPRADerivations.Algebra.DividedPowers.FifthRoot
+import IPRADerivations.Algebra.DividedPowers.FifthCycle
+import IPRADerivations.Algebra.DividedPowers.FifthSeparation
+import IPRADerivations.Algebra.DividedPowers.FifthWitness
 import IPRADerivations.Algebra.DividedPowers.EighthLift
 import IPRADerivations.Algebra.DividedPowers.ConstantPowerTest
 import IPRADerivations.Algebra.DividedPowers.ExtensionRoots
