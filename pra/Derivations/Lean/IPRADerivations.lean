@@ -589,6 +589,7 @@ import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.OrdinaryVelocity
 import IPRADerivations.Algebra.DividedPowers.OrdinaryInverseSupport
 import IPRADerivations.Algebra.DividedPowers.OrdinaryEuler
+import IPRADerivations.Algebra.DividedPowers.OrdinaryEulerVelocity
 import IPRADerivations.Algebra.DividedPowers.EulerLogDerivative
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
