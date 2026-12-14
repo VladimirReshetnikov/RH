@@ -389,6 +389,7 @@ import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
 import IPRADerivations.Algebra.FiniteSeries.JetEvaluation
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLinear
 import IPRADerivations.Algebra.FiniteSeries.EvaluationProduct
+import IPRADerivations.Algebra.FiniteSeries.EvaluationIdentities
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMap
 import IPRADerivations.Algebra.FiniteSeries.JetRescale
 import IPRADerivations.Algebra.FiniteSeries.JetRescaleLinear
