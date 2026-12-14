@@ -315,6 +315,9 @@ import IPRADerivations.Algebra.FiniteSeries.LacunaryOdd
 import IPRADerivations.Algebra.FiniteSeries.LacunaryDiagonal
 import IPRADerivations.Algebra.FiniteSeries.LacunarySquare
 import IPRADerivations.Algebra.FiniteSeries.Frobenius
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusPower
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusSum
+import IPRADerivations.Algebra.FiniteSeries.DiagonalHead
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
 import IPRADerivations.Algebra.FiniteSeries.TupleSums
 import IPRADerivations.Algebra.FiniteSeries.TupleExpansion
