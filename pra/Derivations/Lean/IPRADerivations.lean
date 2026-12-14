@@ -365,6 +365,8 @@ import IPRADerivations.Algebra.FiniteSeries.GapProgression
 import IPRADerivations.Algebra.FiniteSeries.DiagonalWeights
 import IPRADerivations.Algebra.FiniteSeries.GapDiagonalRow
 import IPRADerivations.Algebra.FiniteSeries.GapDiagonal
+import IPRADerivations.Algebra.FiniteSeries.GapRescale
+import IPRADerivations.Algebra.FiniteSeries.ScaledDiagonal
 import IPRADerivations.Algebra.FiniteSeries.GapFamily
 import IPRADerivations.Algebra.FiniteSeries.GapExchange
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
