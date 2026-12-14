@@ -312,6 +312,9 @@ import IPRADerivations.Algebra.FiniteSeries.Lacunary
 import IPRADerivations.Algebra.FiniteSeries.PowerComposition
 import IPRADerivations.Algebra.FiniteSeries.LacunaryGaps
 import IPRADerivations.Algebra.FiniteSeries.LacunaryOdd
+import IPRADerivations.Algebra.FiniteSeries.LacunaryDiagonal
+import IPRADerivations.Algebra.FiniteSeries.LacunarySquare
+import IPRADerivations.Algebra.FiniteSeries.Frobenius
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
 import IPRADerivations.Algebra.FiniteSeries.TupleSums
 import IPRADerivations.Algebra.FiniteSeries.TupleExpansion
