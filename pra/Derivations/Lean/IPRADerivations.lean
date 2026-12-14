@@ -554,6 +554,7 @@ import IPRADerivations.Algebra.DividedPowers.TableCancellation
 import IPRADerivations.Algebra.DividedPowers.TableUnitStep
 import IPRADerivations.Algebra.DividedPowers.TableLinearUniqueness
 import IPRADerivations.Algebra.DividedPowers.MarkedIdentity
+import IPRADerivations.Algebra.DividedPowers.MarkedSigned
 import IPRADerivations.Algebra.DividedPowers.TablePairUniqueness
 import IPRADerivations.Algebra.DividedPowers.MarkedCoordinate
 import IPRADerivations.Algebra.DividedPowers.MarkedTheta
