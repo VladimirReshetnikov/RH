@@ -429,6 +429,9 @@ import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
 import IPRADerivations.Algebra.DividedPowers.TableInitial
 import IPRADerivations.Algebra.DividedPowers.EulerExpressions
+import IPRADerivations.Algebra.DividedPowers.EulerStep
+import IPRADerivations.Algebra.DividedPowers.EulerInitial
+import IPRADerivations.Algebra.DividedPowers.EulerTableStep
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
