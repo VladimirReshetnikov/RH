@@ -268,3 +268,19 @@ removed mixed factor when p does not divide 2δ.
 velocity 1 + 3X² − aY in ordinary coefficients. It gives the
 initial value, commutes with substitution and reads the recurrence
 coefficient from the two input jets.
+
+[OrdinaryEuler](OrdinaryEuler.lean) defines the degree operator on
+the ordinary jet ring. [OrdinaryEulerVelocity](OrdinaryEulerVelocity.lean)
+expresses the velocity equation in this ring and
+[OrdinaryInverseSupport](OrdinaryInverseSupport.lean) handles the
+support of an inverse. [EulerLogDerivative](EulerLogDerivative.lean)
+uses two cleared integration identities to obtain the second derivative.
+
+For concrete coefficient tables, [OrdinaryConstants](OrdinaryConstants.lean)
+identifies scalar actions with multiplication by constants.
+[OrdinarySecondTarget](OrdinarySecondTarget.lean) interprets the signed
+cube and [OrdinarySecondReduction](OrdinarySecondReduction.lean) proves
+that both representatives already absorb reduction.
+[OrdinaryLogSecond](OrdinaryLogSecond.lean) gives the resulting
+iPRA equality. [OrdinaryLogDilation](OrdinaryLogDilation.lean) applies
+it to the two finite sums at the dilated argument.

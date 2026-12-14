@@ -120,14 +120,13 @@ in the library.
   uses a single degree-seven map for both tests. The
   [mixed ratio calculation](../rh_ipra_last_mile/README.md#the-two-inert-tests-through-a0a310c35)
   explains how the identity at α suffices at l + mα and its
-  lift. Constructing the arithmetic inputs and deriving the
-  logarithmic rows are separate obligations.
+  lift. The arithmetic inputs still need to be constructed.
 * **Section 7, inert test three.** The
-  [scaled comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogData.lean)
-  permits the factor p(j−1) on both sides through degree d.
-  [The coefficient argument](../rh_ipra_last_mile/README.md#inert-logarithmic-rows-through-59f3752b2)
-  separates the proved denominator and velocity results from
-  the remaining substitution and projection calculations.
+  [substitution calculation](../rh_ipra_last_mile/README.md#inert-substitution-through-285b9fb4e)
+  gives the [slope tests and projected correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLogData.lean)
+  from the same coordinate and input test. The
+  [joint degree-seven criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSepticTests.lean)
+  supplies all three tests. The auxiliary field comparison remains open.
 * **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
   take either a comparison or a finite source at the changed
   row's trace height. Both require a tariff after subtracting

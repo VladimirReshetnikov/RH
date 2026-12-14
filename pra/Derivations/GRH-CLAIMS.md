@@ -13036,8 +13036,14 @@ degree p. The factor p(j−1) can stay on both sides at precision p^(2d).
 The [first velocity residue](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedVelocityResidue.lean)
 follows from the coordinate change and scalar input test. The
 [coefficient identities](Lean/IPRADerivations/Algebra/FiniteSeries/LogWeightRows.lean)
-for both integrations have compatible witnesses. Assembling their
-series and proving its comparison with the curve remain open.
+for both integrations have compatible witnesses. The
+[finite logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLogData.lean)
+now gives the slope tests and projected table from the curve
+hypotheses at every positive truncation length.
+[The degree-seven criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSepticTests.lean)
+combines them with the dilation and twist under the same arithmetic
+assumptions. Supplying those assumptions and comparing the result
+with the auxiliary field remain open.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero

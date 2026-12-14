@@ -658,3 +658,49 @@ coefficient by coefficient. Its first input includes the desired sign.
 Its second input omits the factor p at index one. The corresponding
 [scalar choices](../../AnalyticNumberTheory/ArithmeticFunctions/Factorization/LogWeightScalars.lean)
 are independent of the coefficient algebra.
+
+## Euler differentiation and logarithmic sums
+
+[JetEuler](JetEuler.lean) multiplies the coefficient at j by j.
+It respects the [product rule](JetEulerProduct.lean),
+[powers](JetEulerPower.lean), [monomials](JetEulerMonomial.lean)
+and [rescaling](JetEulerRescale.lean). Use
+[JetEulerDilation](JetEulerDilation.lean) for the second derivative
+in the form E(E−1). [LogSecondTarget](LogSecondTarget.lean) reads
+the matching row of a rescaled series multiplied by (Xz)².
+
+For an inverse series supported in degrees divisible by I, use
+[ClassZeroInverse](ClassZeroInverse.lean). The
+[first possible term](CongruenceLeading.lean) of a product only
+uses the inverse's constant term. [CongruencePeriod](CongruencePeriod.lean)
+transports the period and [CongruencePowers](CongruencePowers.lean)
+tracks the support of powers. [DegreeClassProduct](DegreeClassProduct.lean)
+moves the filter across a shift in the coefficient index.
+[EvaluationIdentities](EvaluationIdentities.lean) evaluates both
+inverse and signed product equations at series vanishing at zero.
+
+The finite logarithm uses two integrations. Start with the
+[three finite sums](LogWeightSums.lean) and the
+[rectangular sum rule](JetEulerRectangle.lean).
+[LogWeightInner](LogWeightInner.lean) and [LogWeightEuler](LogWeightEuler.lean)
+give the differentiated sums. To replace sparse terms by an
+evaluation, use [SparseEvaluation](SparseEvaluation.lean),
+[SumActionScale](SumActionScale.lean) and
+[RightProductCongruence](RightProductCongruence.lean).
+[RootPowerAction](RootPowerAction.lean) and
+[RootPowerOffset](RootPowerOffset.lean) implement the substitution
+X^I = pU in [LogWeightRescale](LogWeightRescale.lean).
+
+[LogDifferentialLaw](LogDifferentialLaw.lean) only requires the
+inverse coefficients strictly below degree d.
+[LogDifferentialProduct](LogDifferentialProduct.lean) explains
+why the Euler factor makes this enough for
+[LogOuterVelocity](LogOuterVelocity.lean).
+[ShiftDilationAction](ShiftDilationAction.lean) restores the
+generator after a shifted substitution.
+[JetDilationSum](JetDilationSum.lean) and
+[LogWeightDilation](LogWeightDilation.lean) move the dilation through
+the sums. [JetMapInitial](JetMapInitial.lean) isolates an initial term
+under projection. [LogWeightProjection](LogWeightProjection.lean) applies
+it twice, and [LogWeightLeading](LogWeightLeading.lean) clears the first
+denominator before reduction.

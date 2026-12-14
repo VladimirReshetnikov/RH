@@ -1844,3 +1844,103 @@ high digits while preserving the cleared slopes at these precisions.
 [Scaled congruence tests](tests/scaled_rows.py) perturb the target
 by an invisible multiple and check the projected quotient. At
 equality in the size bound the test exhibits a changed residue.
+
+## Inert substitution through `285b9fb4e`
+
+The [degree-seven criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSepticTests.lean)
+now returns the slope tests and the projected correction table along
+with the parameter packet, dilation and integral twist. It uses the same
+input hypotheses as the earlier two-test criterion. In particular the
+only test of the raw curve derivative remains conditional on p² ≤ d.
+
+### Why the same hypotheses suffice
+
+The [coordinate change](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertCoordinate.lean)
+comes from the lifted symmetry. The [two differentials](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedDifferentials.lean)
+are W = 1/B and χ = −GW. Here B is the selected velocity and G is the
+class p−1 part of the horizontal coordinate in the selected parameter.
+W is supported on multiples of I = p²−1 and has constant coefficient one.
+When d > I the same scalar test at p² permits us to divide W₁ by p,
+where W₁ denotes its coefficient at I.
+[The precise coefficient law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedOmegaLaw.lean)
+only reads sI < d. If sI = d then multiplying by a series with zero
+constant term kills its contribution to all stored rows. This is why
+there is no extra test at d = p²−1.
+
+Write E for the Euler operator z d/dz, Z for the indeterminate,
+J = Y(pz) for the dilated divided parameter and X for the generator.
+The [dilation calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedDilation.lean)
+gives XJ = T(Xz). In the following equations B, W, χ and G stand
+for their evaluations at XJ. Let A and H be the inner and outer sums
+at J. The [outer](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LogOuterVelocity.lean)
+and [inner](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LogWeightRescale.lean)
+calculations give the last two identities below.
+
+    X E(J) = p X Z B,      W B = 1,      χ B = −G,
+    E(H) = A W E(J),
+    X^(p−1) E(A) = p χ E(J).
+
+Put L = X^(p+1) H. Using the first line in each differentiation gives
+
+    E(L) = p X^(p+1) Z A,
+    E(E(L)−L) = −p³ X² Z² G.
+
+[The ring proof](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerLogDerivative.lean)
+keeps both factors of X. Both sides [absorb reduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinarySecondReduction.lean),
+so [the identity](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryLogSecond.lean)
+holds in the embedded calculus for the original coefficient tables.
+The [finite-sum theorem](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryLogDilation.lean)
+commutes the substitution z ↦ pz with the two sums.
+
+### Reading the two outputs
+
+For j > p the [shifted curve recurrence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTargetHigh.lean)
+identifies the right side at j with p(j−1) times the slope target.
+The left side has the same multiplier on the weighted coefficient
+of the outer sum at Y. This proves the [comparison for all rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogRowsSecond.lean)
+required by the preceding section.
+
+[Projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogProjection.lean)
+retains only the initial scalar times the (p+1)-st power of the
+reduced parameter. When d ≥ p−1, the [scalar](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogLeading.lean)
+is minus the horizontal coordinate at p−1 modulo p. Using the
+initial term itself lets [inert_log_data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLogData.lean)
+cover every d ≥ 1. The [symmetry and derivative version](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertDerivativeLog.lean)
+and the [polynomial version](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertPolynomialTests.lean)
+supply the same coefficient to the projected correction.
+
+The arithmetic hypotheses of the criterion still need witnesses.
+The projected table gives one side of the comparison with the
+auxiliary field. The equality of the contracted sums, the ramified
+calculation and the global family with its rank and cost estimates
+remain open. Neither ordinary RH query follows from this local result.
+
+### Numerical check of a ramified variant
+
+The [ramified tests](tests/ramified_log.py) concern a possible
+extension of the argument. Put I = p−1, ρ = X^I, ρ² = pU, UV = 1.
+Use χ = −GW with G in class zero and G(0) = 0. For r ≥ 1 and s ≥ 0
+the proposed coefficients are
+
+    k = 1+rI,    j = 2+(r+s)I,
+    A_r = p ρ^(r−1) χ_r / k,    Ψ_(r,s) = A_r ρ^s W_s / j.
+
+To check the two divisions, write u = v_p(k), v = v_p(j) and
+b = s + [s=1]. Suppose ρ W₁ = p Ω. Then put W′₁ = V Ω and W′_s = W_s
+otherwise. Invert only the prime-to-p parts of k and j. The remaining
+factor for the double sum is
+
+    ρ^(r+1+b−2(u+v)) U^(u+v) V χ_r W′_s.
+
+The test checks 37,248 pairs across eight primes. Only (1,0) and
+(1,1) have exponent zero in this range. At p = 3 the bonus when
+s = 1 also matters at (4,1).
+
+For the example with k² = 7, a² = 3k, ρ = −k and p = 7,
+exact arithmetic through degree 338 gives χ₁ = −3/8 and Ω = 33/16.
+The surviving terms are 4 Y⁸ and 5 Y¹⁴ modulo 7. Since Y−Y⁷ = z,
+their sum is Y²−z². With 2h = ργ, adding γ z²/2 gives the required
+γ(Y²−z²/2) when γ ≡ 2. If γ = 0, the degree-two term vanishes but
+the coefficient at eight is still 4. The calculation motivates a
+separate compatibility test χ₁ ≡ 2γ. Its general proof and the
+ramified integration argument remain open.
