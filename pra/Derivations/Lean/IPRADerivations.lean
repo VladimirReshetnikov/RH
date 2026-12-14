@@ -526,6 +526,7 @@ import IPRADerivations.Algebra.FiniteSeries.JetMapWords
 import IPRADerivations.Algebra.FiniteSeries.JetMapScale
 import IPRADerivations.Algebra.FiniteSeries.JetMapSupport
 import IPRADerivations.Algebra.FiniteSeries.UnitSeries
+import IPRADerivations.Algebra.FiniteSeries.UnitAction
 import IPRADerivations.Algebra.FiniteSeries.DilationDescent
 import IPRADerivations.Algebra.FiniteSeries.JetMapGaps
 import IPRADerivations.Algebra.FiniteSeries.JetMapDouble
