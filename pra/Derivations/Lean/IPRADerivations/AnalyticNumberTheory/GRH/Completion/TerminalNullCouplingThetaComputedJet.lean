@@ -40,7 +40,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable {M : PRAModel} {x : M.V}
 
-def computedJet (s : CurveBranch) (a : FamilyNetwork 1) (Ω : Set (Fm PTm 1))
+/-- The comparison data with a choice of local test on the form and correction programs. -/
+def curveJetWith
+    (check : (Ω : Set (Fm PTm 1)) → (l f : PTm 2) →
+      (p k F R S X d L W a h z u : PTm 1) → Prop)
+    (s : CurveBranch) (a : FamilyNetwork 1) (Ω : Set (Fm PTm 1))
     (H c B b D I d : PTm 1) (G : PTm 2) : Prop :=
   let v := curveNetwork s a H d
   let q := pw a.p (d+d)
@@ -53,10 +57,12 @@ def computedJet (s : CurveBranch) (a : FamilyNetwork 1) (Ω : Set (Fm PTm 1))
     let Y := commonSource J v H c b D d R S C k (var 0)
     neg (dvd a.p k) ∈ Ω ∧ parameterPacket q a.p D I R S U V ∈ Ω ∧
     curveRows s Ω f a H b D I d T Z A B k u ∧
-    computedInputs Ω l f a.p (d+d) D R S X d L ((b*a.m)*H) r h z u ∧
+    check Ω l f a.p (d+d) D R S X d L ((b*a.m)*H) r h z u ∧
     ∀ j : PTm 1, word j →
       (entry Y (FiniteSeries.wordIndex d L j d) ≐
         rescaledCoefficient a.p D d R S U (inst2 G j (var 0))) ∈ Ω)
+
+def computedJet := curveJetWith computedInputs
 
 theorem rescaled_of_computed_jet (s : CurveBranch) (a : FamilyNetwork 1)
     (H c B b D I d : PTm 1) (G : PTm 2) (hp : prime a.p ∈ theory M x)
