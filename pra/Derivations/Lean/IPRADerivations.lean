@@ -286,6 +286,7 @@ import IPRADerivations.Algebra.FiniteSeries.CharacterPair
 import IPRADerivations.Algebra.FiniteSeries.CharacterPartners
 import IPRADerivations.Algebra.FiniteSeries.CharacterOrthogonality
 import IPRADerivations.Algebra.FiniteSeries.CharacterPoints
+import IPRADerivations.Algebra.FiniteSeries.RootSeparation
 import IPRADerivations.Algebra.FiniteSeries.RootTable
 import IPRADerivations.Algebra.FiniteSeries.RootPowers
 import IPRADerivations.Algebra.FiniteSeries.SeparatedPowers
