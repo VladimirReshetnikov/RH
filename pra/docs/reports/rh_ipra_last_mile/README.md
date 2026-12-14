@@ -1502,3 +1502,31 @@ At `a = 0` the first surviving terms modulo 3 and 7 occur in degrees
 The two remaining non-scalar actions, the arithmetic tests on the
 intended CM data, logarithmic identities, reduced comparison and
 global estimates are still open.
+
+## The size bound from column norms (14 December)
+
+The outline of Section 10 obtains the logarithmic size of `Q` in the step
+`under_of_columns`: Hadamard's inequality for `Q = det(Yᵀ H Y)`, caps for
+the columns, and the product rule for logarithms. The repository had
+Hadamard's inequality for weighted Gram tables of row tables only. Four
+modules connect it to the rational matrix of the criterion
+`rh_of_gram_norms`. They are general statements. None concerns an actual
+family.
+
+| Module | Statement |
+|---|---|
+| [`RationalGramFrame`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) | The metric `H` is presented by a frame: a table of `b ≥ 1` rows with natural row weights whose weighted Gram determinant is `det H`. Then `det(Yᵀ H Y)` is the weighted Gram determinant of the columns of `Y` read in the frame. It is nonnegative and at most `L^r · M^(m-r)` for caps `L` on the weighted squared norms of the first `r` framed columns and `M` on the others. |
+| [`RationalGramHadamard`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramHadamard.lean) | The coordinate case: `det H` is the product of the weights and the rows are the coordinates. |
+| [`RationalGramBound`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBound.lean) | For caps `a/b` and `c/e` the determinant satisfies `bounded (embed Q) (a^r · c^(m-r)) (b^r · e^(m-r))`. |
+| [`RationalGramDiagonal`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) | The diagonal matrix `D` of the weights, nonsingular for positive weights. For a square rational `L` the metric `Lᵀ D L` has the frame `L`, so the bound needs caps on the columns of `L Y` only. Every positive definite rational form has this shape. |
+
+The two caps match the split of Section 9 into selected and auxiliary
+columns. A cap for each column separately would need a version of the
+mixed bound with a list of caps. All four modules were compiled here
+against stored objects of their imports. Their theorems depend on
+`propext`, `Classical.choice` and `Quot.sound` only.
+
+Not done for this step: the passage from `bounded` to `under` through
+`absolute_under` and the product and power rules for `under`; a matrix
+`L` for the metric of an actual family; and the caps themselves, which
+are the shortness estimate of item 5.

@@ -3040,6 +3040,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RowGramPivotBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramPivotBlock.lean) | Identifies the first scalar block and the remaining weighted Gram cells of the actual determinant-scaled pivot table. |
 | [`Analysis/LinearAlgebra/Gram/RowGramPivot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramPivot.lean) | Compiles the first-pivot column change from the original Gram cells and verifies its exact determinant multiplier. Reads the determinant-scaled table cellwise as the actual cleared residual columns and the canonically recoded first column. |
 | [`Analysis/LinearAlgebra/Gram/RowGramMixedHadamard`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramMixedHadamard.lean) | Proves the mixed Hadamard bound for separate original and auxiliary column cohorts using the exact fraction-free Gram table. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramHadamard`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramHadamard.lean) | Identifies the determinant of the rational matrix `Yᵀ H Y` with the weighted Gram determinant of the embedded matrix when `det H` is the product of the row weights, and derives Hadamard's bound with separate caps for the first `r` columns and the others. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBound.lean) | Bounds a nonnegative rational below `(a/b)^r·(c/e)^k` by one natural numerator and denominator in the predicate `bounded`, and applies this to the Gram determinant. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramDiagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) | Constructs the diagonal metric `D` of a table of natural weights, computes its determinant and proves it nonsingular for positive weights. Shows that `Lᵀ D L` has the frame `L` and applies the bounds to both metrics. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) | Proves the same identification and both bounds for a metric presented by a weighted frame of rows, with caps on the weighted squared norms of the framed columns. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -12946,6 +12950,24 @@ eliminates the free height without changing the norm or dimensions.
 suffices if each query passes the integer comparison one numerator
 unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
+
+**The size bound from column norms.** [Hadamard's inequality](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean)
+holds for `determinant (gramMatrix H Y m) m` when the metric is presented
+by a frame: a table of `b ≥ 1` rows with natural row weights whose weighted
+Gram determinant is `det H`. The determinant is nonnegative. It is at most
+`L^r · M^(m-r)` when the weighted squared norms of the first `r` columns
+of `Y`, read in the frame, are at most `L` and the others at most `M`.
+When `H` is the Gram matrix of the frame, these norms are the diagonal
+entries of `Yᵀ H Y`.
+[`fraction_bounded`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBound.lean) states the bound with one natural
+numerator and denominator. The [coordinate case](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramHadamard.lean)
+has `det H` equal to the product of the weights. The
+[diagonal matrix `D` of the weights](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) is such a metric,
+nonsingular for positive weights, and `Lᵀ D L` has the frame `L` for
+every square rational `L`. No `L` has been produced for the metric of an
+actual family. The step from this bound to the size bound `under` of the
+criterion is not written. The column norms of an actual family are not
+bounded.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
