@@ -297,6 +297,7 @@ import IPRADerivations.Algebra.FiniteSeries.Support
 import IPRADerivations.Algebra.FiniteSeries.SupportPower
 import IPRADerivations.Algebra.FiniteSeries.WordIndex
 import IPRADerivations.Algebra.FiniteSeries.WordSupport
+import IPRADerivations.Algebra.FiniteSeries.WordOrder
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
