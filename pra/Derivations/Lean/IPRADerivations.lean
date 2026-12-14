@@ -501,6 +501,9 @@ import IPRADerivations.Algebra.DividedPowers.PointActionSum
 import IPRADerivations.Algebra.DividedPowers.LinearAction
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerKummer
+import IPRADerivations.Algebra.DividedPowers.EulerThetaIdentity
+import IPRADerivations.Algebra.DividedPowers.EulerDifference
+import IPRADerivations.Algebra.DividedPowers.EulerThetaDenominator
 import IPRADerivations.Algebra.DividedPowers.RationalMapIdentity
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.TableQuadratic
