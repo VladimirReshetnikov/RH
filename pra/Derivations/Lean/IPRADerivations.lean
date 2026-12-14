@@ -298,6 +298,9 @@ import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
+import IPRADerivations.Algebra.FiniteSeries.ConstantCoefficient
+import IPRADerivations.Algebra.FiniteSeries.SumConstant
+import IPRADerivations.Algebra.FiniteSeries.TaylorConstant
 import IPRADerivations.Algebra.DividedPowers.CurveRows
 import IPRADerivations.Algebra.DividedPowers.CurveHistory
 import IPRADerivations.Algebra.DividedPowers.CurvePrefix
