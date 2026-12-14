@@ -908,6 +908,7 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.FrobeniusSum
 import IPRADerivations.Combinatorics.KummerDigits
 import IPRADerivations.Combinatorics.FactorialValuationBound
 import IPRADerivations.Combinatorics.FactorialPrimeSquare
+import IPRADerivations.Combinatorics.FactorialSquareUnit
 import IPRADerivations.AnalyticNumberTheory.Primes.Counting.GolombSolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderOfPower
 import IPRADerivations.DiophantineNumberTheory.FareyMediant
