@@ -620,6 +620,8 @@ import IPRADerivations.Algebra.FiniteSeries.JetMapSupport
 import IPRADerivations.Algebra.FiniteSeries.UnitSeries
 import IPRADerivations.Algebra.FiniteSeries.UnitAction
 import IPRADerivations.Algebra.FiniteSeries.DilationDescent
+import IPRADerivations.Algebra.FiniteSeries.LinearRetraction
+import IPRADerivations.Algebra.FiniteSeries.LinearEvaluation
 import IPRADerivations.Algebra.FiniteSeries.JetMapGaps
 import IPRADerivations.Algebra.FiniteSeries.JetMapDouble
 import IPRADerivations.Algebra.FiniteSeries.DoubleAt
