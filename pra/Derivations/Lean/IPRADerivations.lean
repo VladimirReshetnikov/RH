@@ -12843,6 +12843,7 @@ import IPRADerivations.Foundations.StrongMinimizer
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Foundations.SequenceHistory
 import IPRADerivations.Foundations.FamilyComposition
 import IPRADerivations.Foundations.BlockComplement
 import IPRADerivations.Foundations.DemandClosure
