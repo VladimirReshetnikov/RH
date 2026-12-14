@@ -561,6 +561,8 @@ import IPRADerivations.Algebra.DividedPowers.TableThetaInitial
 import IPRADerivations.Algebra.DividedPowers.CurveThetaLog
 import IPRADerivations.Algebra.DividedPowers.CurvePrimeTheta
 import IPRADerivations.Algebra.DividedPowers.TableDerivativeFactor
+import IPRADerivations.Algebra.DividedPowers.QuadraticIteration
+import IPRADerivations.Algebra.DividedPowers.NilpotentSquareRoot
 import IPRADerivations.Algebra.DividedPowers.SepticPrimeTheta
 import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
