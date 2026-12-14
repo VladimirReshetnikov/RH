@@ -263,3 +263,8 @@ for propagation along each axis. [MixedRatioSpecial](MixedRatioSpecial.lean)
 uses α² = −δ to compare α − δ with (1 + α)α.
 [MixedRatioRecovery](MixedRatioRecovery.lean) restores the
 removed mixed factor when p does not divide 2δ.
+
+[OrdinaryVelocity](OrdinaryVelocity.lean) expresses the translated
+velocity 1 + 3X² − aY in ordinary coefficients. It gives the
+initial value, commutes with substitution and reads the recurrence
+coefficient from the two input jets.

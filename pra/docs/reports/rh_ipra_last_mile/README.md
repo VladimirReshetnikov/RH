@@ -1754,3 +1754,92 @@ binary composition and detect a wrong exponent at four primes.
 
 Section 7's logarithmic rows, the uniform source of the local data,
 and the global comparison remain open.
+
+## Inert logarithmic rows through `59f3752b2`
+
+### What Lean proves
+
+[One extension](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertMatrixTests.lean)
+and character suffice for all matrix programs once the joint
+inert test has been derived. For the next test, the new
+[logarithmic criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogData.lean)
+takes an arbitrary jet H, its projection and the comparisons below.
+It returns both the divisibility checks and the projected correction.
+A second version obtains the projection from the parameter equation
+when H is a leading term plus a multiple of X^I.
+
+Put q = p^(2d), p ≥ 3, I = p²−1, m = p+1, and X^I = pU in
+the packet of width I. Write B_j for `slopeTarget`. The
+[row comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogRow.lean)
+needed for p < j ≤ d is
+
+    p(j−1) j p^(j−1) X^m H_j = p(j−1) B_j     (mod q).
+
+The factor p(j−1) can be a zero divisor. To see why keeping it
+works, put c = j p^(j−1) and t = p(j−1). The
+[consecutive-index estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerConsecutive.lean)
+gives c p t < q, even for 2 ≤ j ≤ p. The
+[product of the gcds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerGcdProduct.lean)
+of cp and t with q therefore divides q. Replace t by its gcd using
+a Bézout solution, and [transport divisibility](../../../Derivations/Lean/IPRADerivations/DiophantineNumberTheory/LinearCongruenceScale.lean)
+at both c and cp. This gives an exact solution at the original
+precision. To compare its projection with H, multiply by the
+complementary generator power and [cancel only for the residue](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScaledSlopeResult.lean).
+The [low rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogRemainders.lean) follow directly
+from the degree filter.
+
+### Constructing the two coefficient arrays
+
+Let T(z) denote the cleared parameter at pz. The
+[outer coordinate inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedCoordinate.lean)
+expresses x(pz) as L(T(z)). Put G = [L]_(p−1), where brackets retain
+one class modulo I. The [velocity equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedVelocity.lean)
+is T′ = p B(T), with B(0) = 1 and B supported on multiples of I.
+Here B is the velocity polynomial and B_j above denotes the slope target.
+At degree I the [tangent calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/VelocityLeading.lean)
+gives p^(I+1) [t^I] B = p² [z^(I+1)] T. When I+1 ≤ d, the
+[same scalar input test at p²](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedVelocityResidue.lean)
+forces [t^I] B to vanish modulo p, in every coordinate.
+
+Write ω = 1/B, χ = −Gω. Let ω_s and χ_r be their coefficients
+at sI and p−1+rI. For k = p+rI and j = m+(r+s)I, seek
+
+    A_k = p^(r+1) U^r χ_r / k,
+    Ψ_(r,s) = A_k (pU)^s ω_s / j.
+
+Use the [compatible scalar choices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/LogWeightScalars.lean),
+which solve the two multiplication equations and keep A_k
+independent of s. For r+s positive the
+[denominator bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/LogWeightGcd.lean) is
+
+    v_p(k) + v_p(j) ≤ r+s + [s=1].
+
+The [coefficient theorem](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LogWeightRows.lean)
+uses ω₁ with its factor of p removed. Each such outer term then
+has an explicit factor of p. The term r=s=0 uses the inverse of
+p+1 and contributes χ₀/(p+1) when ω₀=1.
+
+### Remaining substitution argument
+
+For the intended construction let Ψ be the sum of the outer terms
+at degree j. Take H = Ψ(Y), where J(z) = Y(pz) and XJ(z) = T(Xz).
+The identities to formalize are
+
+    Ψ′(t) = A(t) ω(Xt),
+    X^(p−1) A′(t) = −p G(Xt) ω(Xt),
+    X ω(XJ) J′ = pX.
+
+Together they give X^m (Ψ(J))″ = −p³ X² G(XJ). Its coefficient
+at j−2 should give the comparison above by the cleared curve
+recurrence. This still requires assembly of the sums, proof of the
+identities after truncated substitution, and identification of the
+projection with the required reduced series. The uniform arithmetic
+inputs, ramified calculation and global comparison also remain open.
+
+[Exact-rational tests](tests/projected_log.py) recover the slopes
+through degree 84 at p = 3 and 630 at p = 5. They include the
+extra denominator at (p,r,s) = (3,3,1). Canonical division changes
+high digits while preserving the cleared slopes at these precisions.
+[Scaled congruence tests](tests/scaled_rows.py) perturb the target
+by an invisible multiple and check the projected quotient. At
+equality in the size bound the test exhibits a changed residue.

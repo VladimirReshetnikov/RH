@@ -13009,6 +13009,16 @@ dilation. It assumes the finite coefficient rows, extension data,
 scalar and residue identities, and a derivative test. The logarithmic
 rows and uniform supply of these inputs remain open.
 
+**Second derivatives at inert primes.** The
+[logarithmic comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogData.lean)
+takes a projected table and the second derivative identities above
+degree p. The factor p(j−1) can stay on both sides at precision p^(2d).
+The [first velocity residue](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedVelocityResidue.lean)
+follows from the coordinate change and scalar input test. The
+[coefficient identities](Lean/IPRADerivations/Algebra/FiniteSeries/LogWeightRows.lean)
+for both integrations have compatible witnesses. Assembling their
+series and proving its comparison with the curve remain open.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

@@ -642,3 +642,19 @@ inverse to the precision required by [LiftedTwistFactor](LiftedTwistFactor.lean)
 [MixedNorm](MixedNorm.lean) computes the norm and the product lm
 on the lattice of speeds l + mα. [MixedSpeedInitial](MixedSpeedInitial.lean)
 identifies the boundary values and the product (1 + α)α.
+
+## Sparse differential equations
+
+[CongruenceStep](CongruenceStep.lean) projects a derivative recurrence,
+shifting the selected residue class by one. When B is supported in
+degrees divisible by I, [EvaluationClassZero](EvaluationClassZero.lean)
+computes the first positive coefficient of B(T) from the tangent of T.
+[VelocityLeading](VelocityLeading.lean) applies this to T′ = p B(T).
+[VelocityTest](VelocityTest.lean) uses a scalar test at row I+1 to
+show that the top digit of the first correction vanishes after scaling.
+
+[LogWeightRows](LogWeightRows.lean) gives two successive primitives
+coefficient by coefficient. Its first input includes the desired sign.
+Its second input omits the factor p at index one. The corresponding
+[scalar choices](../../AnalyticNumberTheory/ArithmeticFunctions/Factorization/LogWeightScalars.lean)
+are independent of the coefficient algebra.

@@ -122,6 +122,12 @@ in the library.
   explains how the identity at α suffices at l + mα and its
   lift. Constructing the arithmetic inputs and deriving the
   logarithmic rows are separate obligations.
+* **Section 7, inert test three.** The
+  [scaled comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogData.lean)
+  permits the factor p(j−1) on both sides through degree d.
+  [The coefficient argument](../rh_ipra_last_mile/README.md#inert-logarithmic-rows-through-59f3752b2)
+  separates the proved denominator and velocity results from
+  the remaining substitution and projection calculations.
 * **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
   take either a comparison or a finite source at the changed
   row's trace height. Both require a tariff after subtracting
