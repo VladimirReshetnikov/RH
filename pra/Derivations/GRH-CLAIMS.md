@@ -12565,6 +12565,26 @@ read of that product.
 therefore suffices for [`comparison_of_rescaled_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledJet.lean).
 This criterion requires integrality already at exponent `d+t`.
 
+**Computed factors.** [Four derivatives at once](Lean/IPRADerivations/Algebra/DividedPowers/README.md)
+give the theta and translated parameter coefficients. The
+[weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorialWeight.lean) convert factorial scaling into degree
+clearing. [Weighted convolution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeConvolution.lean) computes the two
+[nonlinear products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeProducts.lean) of the [cleared rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeRows.lean).
+The [successor law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeWeight.lean) and [four right hand sides](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeStep.lean)
+yield [the cleared equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCurve.lean) without an ordinary
+Taylor solution. [Evaluate on jets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSubstitution.lean) and
+[separate the quadratic term](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitCurve.lean) before reduction of its parameter.
+
+[Invert](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedInverse.lean) the proposed exponential. If each coordinate of
+the corrected source in degree `j` is divisible by `p^j`, [exact
+quotients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExactQuotient.lean) and [degree projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDegreeQuotient.lean)
+give a prefactor. [Multiplying back](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRedilation.lean) recovers the corrected
+table and [proves the factor identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorDivision.lean).
+Use the [two programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProgram.lean) on
+[all the forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedInputs.lean) in [`comparison_of_computed_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedJet.lean).
+This test still needs the divisibility proofs for the actual curve
+and the rescaled read of its product with the residual.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
@@ -12598,8 +12618,9 @@ unit below the scaled maximum. The relaxed test at the maximum is
 necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
-integral factors and reduced curve equations at these forms. Verify
-the individual factor identities and agreement on retained coordinates.
+integral factors and reduced curve equations at these forms. Prove
+the corrected divisibility tests or the individual factor identities,
+and agreement on retained coordinates.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family
 of independent short columns and its metric, prove

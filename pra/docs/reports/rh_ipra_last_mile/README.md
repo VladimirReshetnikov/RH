@@ -553,3 +553,92 @@ construct the CM curve or the integral factors. The rescaled equality
 still has to follow from a coefficient calculation for the original
 vacuum, with a proof of the denominator bound. The determinant estimates
 and both cofinal norm witnesses remain open.
+
+## From the curve recurrence to a prefactor test through `19c54eafe`
+
+Section 7 warns against solving for the next Taylor coefficient by
+division after reduction. The [divided-power program](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/README.md)
+instead computes the derivatives of four series. Write `g` for the
+negative logarithm and `V = g′`. In the notation of the
+[reference recurrence](../../../../grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetRecurrence.lean)
+the two parameters are `a = a₁` and `b = 2 [z²]g`. The equations are
+
+```
+X′ = 2Y + aX        Y′ = 1 + 3X² − aY
+V′ = b + X          T′ = −TV
+(X,Y,V,T)(0) = (0,0,0,1).
+```
+
+Here `X,Y` are the translated coordinates and `T` is theta.
+At order `i` replace each coefficient by `i!` times that coefficient.
+Products acquire the factor `binom(i,j)` on the pair of orders
+`j, i−j`. The resulting system determines [a unique prefix](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveEquations.lean).
+If ordinary Taylor data exist in the same coefficient system,
+[`factorial_agreement`](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/FactorialAgreement.lean) gives the exact
+comparison. The latter hypothesis is too strong in general.
+
+### Clearing directly
+
+Multiply the derivative of order `i` by the integral weight
+`wᵢ = p^i/i!` at precision `p^k`. The following two laws hold at
+this precision, including when `i!` is a zero divisor.
+
+```
+(i+1) wᵢ₊₁ = p wᵢ
+binom(i,j) wᵢ = wⱼ wᵢ₋ⱼ
+```
+
+The [first law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeWeight.lean) handles differentiation.
+The [second](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeConvolution.lean) turns the two products
+back into Cauchy products. Hence [`cleared_curve_equations`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCurve.lean)
+constructs a solution with each right hand side multiplied by `p`,
+as for substitution of `p z`. It requires the ring bounds and
+normalization of `b`, with no hypothesis of an ordinary Taylor solution.
+There is no uniqueness claim for the cleared equations. When ordinary
+data are available, the [entry](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeRows.lean) and
+[substitution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSubstitution.lean) lemmas identify this
+specific solution with degree clearing.
+
+### A test at each form
+
+Use the translated recurrence with `b = 0`. Write `Z` for the local
+parameter times a linear form, and supply the integral parameter
+`h = −p b/2` separately. The [split program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitCurve.lean) multiplies
+the cleared polynomial for the zero-parameter theta by the cleared
+exponential of `h Z²/p`. This formulation permits the input `h` to be
+integral even when `b` is not. Establishing this interpretation for
+the actual curve still requires a source proof.
+
+Let `Y` denote that product and `E(A)` the existing cleared exponential
+of the proposed correction at the local parameter. For each form
+
+1. [Compute](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProgram.lean) `P = Y E(−A)`. The [inverse law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedInverse.lean)
+   follows from `E(A)^(p^k) = E(0) = 1` under the support and order bounds.
+2. Check [`degreeDivisible`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDegreeQuotient.lean) on `P`. In degree `j`
+   every residue coordinate must be divisible by `p^j`.
+3. Take integer quotients and project the resulting layers onto
+   exponent words. [Redilation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRedilation.lean) recovers the original
+   table, also off the word mask. It follows that the [factor
+   equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorDivision.lean) holds for the computed prefactor.
+   A quotient is only a representative at reduced precision.
+
+[`comparison_of_computed_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedJet.lean) uses
+[these tests at every index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedInputs.lean). The source
+and prefactor programs are both fixed by the data. The common product,
+the residual and the test on `p^(d+⌊d/D⌋) Gα` are as in the preceding
+section. The high-precision arguments still have to be supplied.
+
+Run [`python3 tests/divided_theta.py`](tests/divided_theta.py).
+The scalar checks eliminate `Y`, integrate twice and exponentiate
+over the rationals. They compare all four derivative sequences and
+the split construction through degree 18 at 2, 3, 5 and 7. A second
+construction recovers a prescribed prefactor and rejects a perturbed
+quadratic correction. These are formal examples, including the
+arithmetic stress case at 2.
+
+**What remains.** Construct the normalized CM parameters, the forms,
+the reduced curve data and the residual. Prove divisibility for the
+actual factors and identify their product with the original vacuum
+at the required precision, with its denominator bound. The new
+criterion does not discharge the global determinant estimates or the
+two cofinal norm witnesses.

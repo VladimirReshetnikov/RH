@@ -229,6 +229,20 @@ both constant tables. For the arithmetic of a degree `d = D t + r`,
 [block complements](../../Foundations/BlockComplement.lean) give
 `(D−1)d + r = D(d−t)` for positive `D`.
 
+## Taylor coefficients and derivatives
+
+[Binomial convolution](BinomialConvolution.lean) is the product rule
+for derivatives at zero. [Factorial scaling](FactorialConvolution.lean)
+sends a Cauchy product to this convolution without inverting any
+integers. See [Divided powers](../DividedPowers/README.md) for a
+simultaneous differential system computed this way.
+
+[Taylor evaluation](TaylorEvaluation.lean) evaluates a finite coefficient
+program at a jet, with separate bounds for the polynomial and the
+argument. [Dilation](TaylorDilation.lean) moves a scalar on the
+argument to its powers on the coefficients. [Scaling by the modulus](ModularScale.lean)
+annihilates the whole jet in a modular coefficient system.
+
 ## Counting repeated monomials
 
 `evalOccurrences` adds one monomial per index. The address and the

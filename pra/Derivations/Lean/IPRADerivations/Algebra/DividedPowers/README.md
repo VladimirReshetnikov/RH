@@ -1,0 +1,45 @@
+# Divided powers in iPRA
+
+Back to [Algebra](../README.md). The coefficient operations come from
+[Finite series](../FiniteSeries/README.md). Import
+`IPRADerivations.Algebra.DividedPowers.FactorialAgreement` for the
+full calculation and open `LeanProofs.IPRA.Algebra.DividedPowers`.
+
+For an ordinary coefficient `aᵢ` store the derivative `i! aᵢ`. In these
+coordinates differentiation shifts the index by one, and multiplication
+uses [binomial convolution](../FiniteSeries/BinomialConvolution.lean).
+The change of coordinates can lose information at finite precision.
+Every theorem here works in the direction of multiplying by factorials.
+
+## Compute four series at once
+
+[Rows](CurveRows.lean) store `X, Y, V, T`. The [program](CurveHistory.lean)
+starts at `(0,0,0,1)` and implements the system
+
+```
+X' = 2Y + aX          Y' = 1 + 3X² − aY
+V' = b + X            T' = −TV
+```
+
+The minus signs use the natural scalar `q−1` at modulus `q`.
+The [history constructor](../../Foundations/SequenceHistory.lean)
+makes the partial table available to each update.
+[Projection on a prefix](CurvePrefix.lean) and
+[bounded induction on prefixes](../../Foundations/SequencePrefix.lean)
+show that only previous rows are read.
+[`curve_history_equations` and `curve_unique`](CurveEquations.lean)
+give existence and entrywise uniqueness through order `N`, inclusive.
+The order is an iPRA term.
+
+## Compare with ordinary coefficients
+
+The [ordinary equations](TaylorEquations.lean) multiply each new
+coefficient by its index. [Factorial rows](FactorialRows.lean)
+multiply every entry by the factorial of its order.
+[Constants and derivative indices](FactorialScalars.lean) and
+[the four right hand sides](FactorialStep.lean) transform under
+this operation. [`factorial_agreement`](FactorialAgreement.lean)
+identifies the computed derivatives with the transformed rows of
+any ordinary solution under the stated coefficient bounds and
+normalization of `b`. This implication does not require existence or
+uniqueness of an ordinary solution over the finite ring.
