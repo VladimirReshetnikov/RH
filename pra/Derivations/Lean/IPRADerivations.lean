@@ -608,6 +608,9 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryEuler
 import IPRADerivations.Algebra.DividedPowers.OrdinaryEulerVelocity
 import IPRADerivations.Algebra.DividedPowers.EulerLogDerivative
 import IPRADerivations.Algebra.DividedPowers.OrdinaryConstants
+import IPRADerivations.Algebra.DividedPowers.OrdinarySecondTarget
+import IPRADerivations.Algebra.DividedPowers.OrdinarySecondReduction
+import IPRADerivations.Algebra.DividedPowers.OrdinaryLogSecond
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
 import IPRADerivations.Algebra.DividedPowers.FactorialScalars
