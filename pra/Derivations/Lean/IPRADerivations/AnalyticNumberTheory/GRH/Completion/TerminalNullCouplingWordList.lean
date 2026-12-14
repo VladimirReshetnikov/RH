@@ -23,7 +23,7 @@ open MinorSubst (degreeWord subst_degreeWord)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def wordBody : PTm 2 :=
+def sourceWordBody : PTm 2 :=
   let a := fstT (fstT (var 1))
   let m := fstT (fstT a)
   let r := sndT (fstT a)
@@ -33,7 +33,7 @@ def wordBody : PTm 2 :=
 
 /-- Each entry contributes its source monomial once. Repetitions are retained. -/
 def wordList (p F S H X d U P : PTm n) :=
-  make wordBody (count P) (pairT (SlotEvaluation.point p F S H X (succ d) U) P)
+  make sourceWordBody (count P) (pairT (SlotEvaluation.point p F S H X (succ d) U) P)
 ipra_subst wordList [subst_make,subst_count,SlotEvaluation.subst_point]
 
 def wordValue (p F S H X d U P : PTm n) :=
@@ -47,8 +47,8 @@ theorem word_count (p F S H X d U P : PTm n) :
 theorem word_term (p F S H X d U P i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count P)) :
     Γ ⊢[PRAAx] term (wordList p F S H X d U P) i ≐
       pairT zero (SlotEvaluation.term p F S H X (succ d) U (exponent P i)) := by
-  refine (term_make wordBody _ _ _ hi).eqTrans ?_
-  ipra_eval [wordBody,SlotEvaluation.point,params,SlotEvaluation.subst_term,subst_exponent]
+  refine (term_make sourceWordBody _ _ _ hi).eqTrans ?_
+  ipra_eval [sourceWordBody,SlotEvaluation.point,params,SlotEvaluation.subst_term,subst_exponent]
 
 theorem word_vector (p F S H X d U P i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count P)) :
     Γ ⊢[PRAAx] vector (wordList p F S H X d U P) i ≐
