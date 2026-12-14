@@ -12841,6 +12841,14 @@ modulo `I`. The [tangent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completi
 dilation and lifted equation for this table under the remaining
 endomorphism hypotheses.
 
+[`curve_coordinate_equation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation.lean) obtains the
+same conclusion from an action on the [full translated table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinate.lean)
+and a change of coordinate tangent to the identity. It computes the
+inverse by iteration and [extracts the sparse equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveAction.lean)
+at finite precision. [Divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDivisibility.lean) permits
+linear replacement without cancelling the tangent. The CM inputs,
+signed unit and first nonlinear row still need proofs.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

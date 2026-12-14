@@ -428,6 +428,40 @@ by retaining exactly the entries in degrees `j ≡ a mod m`. This preserves
 order bounds and keeps the linear coefficient when `a = 1`. Selected
 coefficient codes pass through unchanged.
 
+## Changing a formal coordinate
+
+If `T` is supported in class one, its [powers](CongruenceSupport.lean)
+have the expected degree classes. Consequently
+[selecting any class after substitution](CongruenceEvaluation.lean)
+is the same as selecting that class in the outer series first.
+[Rescaling the variable](RescaleEvaluation.lean) also commutes with
+substitution and acts on the inner series. Selection preserves
+[scalar actions](CongruenceAction.lean), [finite sums](CongruenceSum.lean)
+and [divisibility](CongruenceDivisibility.lean). It
+[fixes a constructed sequence](CongruenceFixed.lean) already
+supported in the chosen class.
+
+To pass from `Y` to `T = H(Y)` with [generator](CoordinateGenerator.lean)
+`H = X − E` and `E` of order at
+least two, compute [the inverse iteration](InverseIteration.lean)
+`V₀ = 0`, `Vᵢ₊₁ = X + E(Vᵢ)`. [Substitution by E](SubstitutionPrefix.lean)
+gains one coefficient of agreement, so [evaluating V_d at T](InverseEvaluation.lean)
+recovers `Y` through degree `d`. [Composition](EvaluationComposition.lean)
+then [transports an action](CoordinateSubstitution.lean) `Y(Pz) = f(Y)` to the outer polynomial
+`H(f(V_d))` in the [selected coordinate](FilteredCoordinate.lean).
+The unit must fix the original table.
+
+For a [rescaling equation](CongruenceRescale.lean) with modulus
+`I ≥ 2`, the [only selected powers](CongruenceTerms.lean) below `2I+1` are `1` and `I+1`.
+[Split off these two terms](TwoTerms.lean) after adding zero to
+normalize raw coefficient codes. This operation
+[preserves evaluation](EvaluationNormalize.lean).
+If the tangent of `T` is `p` times the unit, the [degree-one row](EvaluationTangent.lean)
+determines the [linear action](EvaluationLinearTerm.lean) on that multiple. When
+[every coefficient is divisible by p](JetDivisibility.lean),
+[replace the linear term](RescaleTangent.lean) by `Pz` after evaluation.
+This works even if multiplication by `p` has a nontrivial kernel.
+
 ## Taylor coefficients and derivatives
 
 [Binomial convolution](BinomialConvolution.lean) is the product rule

@@ -1221,3 +1221,51 @@ side fails divisibility by `p^ν`. The recurrence alone cannot
 supply the endomorphism. We still need the CM construction giving
 the signed unit, gaps and identity at every required degree,
 as well as the logarithmic rows and the other open inputs above.
+
+## Changing the translated coordinate through `881a56495`
+
+**Item 6.** [`curve_coordinate_equation`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation.lean)
+proves the dilation and lifted parameter equation using two
+polynomials over the finite coefficient algebra. Write `y` for the
+[full translated coordinate at pz](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinate.lean) and `T`
+for its part in degrees congruent to one modulo `I`. At cutoff
+`d ≥ 1` and precision `p^(2d)`, the coordinate inputs are
+
+- `T = H(y)` with `H(X) = X − E(X)` and `E` of order at least two.
+- `y(Pz) = f(y)`.
+
+The following steps take place in iPRA.
+
+1. [Iterate](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/InverseIteration.lean) `V₀ = 0`,
+   `Vᵢ₊₁ = X + E(Vᵢ)` modulo `X^(d+1)`. Agreement of
+   [prefix codes](../../../Derivations/Lean/IPRADerivations/Foundations/SequenceTruncation.lean) gives a quantifier-free
+   induction proving [`V_d(T) = y`](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/InverseEvaluation.lean).
+   [Conjugating the action](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FilteredCoordinate.lean) gives
+   `T(Pz) = g(T)` for the computed `g = H(f(V_d))`.
+2. [Selection commutes with substitution](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CongruenceEvaluation.lean)
+   at `T`. Apply it to the equation for `g`. For `I ≥ 2`, the
+   [first two possible degrees](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ProgressionGap.lean) are `1` and
+   `I+1`. The [tail](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CongruenceRescale.lean) is computed by
+   cutting off the selected series below `2I+1`.
+3. [Legendre's formula](../../../Derivations/Lean/IPRADerivations/Combinatorics/FactorialValuationBound.lean) gives
+   `v_p(j!) < j` for positive `j`. Thus every positive
+   [clearing weight](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightFactor.lean) contains a factor of
+   `p`. The [whole parameter](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDivisibility.lean) is divisible
+   by `p` and has tangent `p`. Comparing degree one allows
+   [replacement of the linear term](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RescaleTangent.lean) by `Pz`
+   after substitution. This proves the
+   [sparse equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveAction.lean) without cancelling `p`
+   or assuming uniqueness of the outer polynomial.
+
+[Finite tests](tests/sparse_substitution.py) recover `H` and `f`
+over the rationals for `p = 3`, `a = 0, 3` through degree 17.
+They verify every inverse prefix and the transferred action modulo
+`3^34`. They also exhibit distinct solutions at finite precision
+and a case where divisibility of the tangent alone would be insufficient.
+
+**Remaining inputs.** We still need a uniform CM construction of
+the packet and the two coordinate identities. The theorem assumes
+that the normalized multiplier `P` and a unit `b` with inverse `J`
+satisfy `P J + X^I = 0`. It tests `g_{I+1} = b` when that row is in
+range. Establishing the unit and this test, the logarithmic identities,
+and the remaining local and global determinant estimates is still open.
