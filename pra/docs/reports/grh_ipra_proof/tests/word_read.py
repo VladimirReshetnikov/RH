@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite occurrence regression for section 10 of rh_ipra_last_mile.tex.
+"""Finite occurrence regression for the two-variable example of the word read.
 
 Two variables, p=3, X^8=3, U=V=1, E=0, scalar W and Lambda. Each list
 entry (e, routes, weights) labels a sum of z_s^(3^e) z_t over routes (s,t).
