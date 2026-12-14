@@ -868,3 +868,7 @@ table of powers summed over the evaluation points.
 
 [TaylorTrace](TaylorTrace.lean) lifts a sum of Taylor evaluations
 from the coefficient program and the sums of individual powers.
+
+[SumStrides](SumStrides.lean) regroups terms with the same remainder.
+[MapStrides](MapStrides.lean) uses one lift per remainder to descend a
+weighted sum with constant weight.

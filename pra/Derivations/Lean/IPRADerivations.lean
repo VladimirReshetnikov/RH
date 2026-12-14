@@ -820,6 +820,8 @@ import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
 import IPRADerivations.Algebra.FiniteSeries.SumLinear
 import IPRADerivations.Algebra.FiniteSeries.SumTranspose
+import IPRADerivations.Algebra.FiniteSeries.SumStrides
+import IPRADerivations.Algebra.FiniteSeries.MapStrides
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusActionSum
 import IPRADerivations.Algebra.FiniteSeries.WeightedSum
 import IPRADerivations.Algebra.FiniteSeries.WeightedExchange
