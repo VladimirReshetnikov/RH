@@ -634,6 +634,8 @@ import IPRADerivations.Algebra.FiniteSeries.CoefficientActionSum
 import IPRADerivations.Algebra.FiniteSeries.SumDelta
 import IPRADerivations.Algebra.FiniteSeries.MonomialUnit
 import IPRADerivations.Algebra.FiniteSeries.MonomialScale
+import IPRADerivations.Algebra.FiniteSeries.EvenMonomialSum
+import IPRADerivations.Algebra.FiniteSeries.EvenMonomialRead
 import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
