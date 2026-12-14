@@ -300,6 +300,7 @@ import IPRADerivations.Algebra.FiniteSeries.WordSupport
 import IPRADerivations.Algebra.FiniteSeries.WordOrder
 import IPRADerivations.Algebra.FiniteSeries.WordTable
 import IPRADerivations.Algebra.FiniteSeries.WordProjection
+import IPRADerivations.Algebra.FiniteSeries.WordLow
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
