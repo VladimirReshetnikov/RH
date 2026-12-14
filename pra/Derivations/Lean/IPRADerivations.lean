@@ -437,6 +437,8 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationClassZero
 import IPRADerivations.Algebra.FiniteSeries.SparseEvaluation
 import IPRADerivations.Algebra.FiniteSeries.ClassZeroInverse
 import IPRADerivations.Algebra.FiniteSeries.VelocityLeading
+import IPRADerivations.Algebra.FiniteSeries.VelocityShift
+import IPRADerivations.Algebra.FiniteSeries.ParameterFirstPower
 import IPRADerivations.Algebra.FiniteSeries.ChangeLeading
 import IPRADerivations.Algebra.FiniteSeries.CoordinateMapLeading
 import IPRADerivations.Algebra.FiniteSeries.GeneratorLeading
