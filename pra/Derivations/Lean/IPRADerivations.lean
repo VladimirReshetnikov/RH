@@ -685,6 +685,9 @@ import IPRADerivations.Algebra.DividedPowers.DescendedSepticTables
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticExplicit
 import IPRADerivations.Algebra.DividedPowers.NumeralNorm
 import IPRADerivations.Algebra.DividedPowers.SepticNorm
+import IPRADerivations.Algebra.DividedPowers.FixedCoefficient
+import IPRADerivations.Algebra.DividedPowers.SepticScalars
+import IPRADerivations.Algebra.DividedPowers.SepticTables
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticFactor
 import IPRADerivations.Algebra.DividedPowers.SepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticThetaValues
