@@ -11933,13 +11933,57 @@ sum_t W(t) · c(t) · R(j,t) ≡ res(q · G(j))  (mod q).
 * [LiftDual.finite_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSelector.lean) turns a solution into
   the cleared estimate under the other selector hypotheses.
 
-**Remaining application to RH.** Choose the term shapes for the actual
-theta jet and prove integrality and simultaneous solvability with
-the rounded correction. The equivalence above does not supply these
-witnesses. Choose the actual selectors and permutations, bound their
-counts and fees, and prove nonvanishing for the same determinant used
-in the global size estimate. The two cofinal bounds for the ordinary
-queries remain open.
+#### Descent from an untwisted local expansion
+
+[LiftDual.local_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSelector.lean) gives a sufficient input
+for the same estimate using the original exponential denominator.
+[The input](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSource.lean) at positive degree is a monic quotient
+of positive rank over the residues modulo `q = p^(2d)`, an element
+`X` with `X^D = pU`, an inverse for `U`, and one integral vector
+`A(t)` for each of the exact-degree terms. No irreducibility
+assumption on the monic relation is needed.
+
+Write `H(t) = (D−1)d + (p+1)L(t)`. For each degree-`d` word the
+[coefficient comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalExpansion.lean) requires `q · G(j)`
+to be prime-integral and the following equality in the quotient.
+
+```
+res(q · G(j)) · 1 = sum_t res(p^d / (p^L(t) · L(t)!)) · R(j,t) · X^H(t) · A(t)
+```
+
+Here `res` uses modulus `q`. Perform the rational operations
+before taking residues. The bound `2L(t) ≤ d` pays for the
+[exponential denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRootFraction.lean). In a parameter
+expansion with `X^D = pU`, clearing the source factor `X^(−d)`
+by `p^d` accounts for `X^((D−1)d)` and a factor `U^(−d)` in
+the integral part. The remaining `p^d` clears the denominator.
+
+* The [rounded order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRootOrder.lean) is
+  `k = ceil(H(t)/D) = d + scaleDebit − scaleCredit`.
+  Multiplying the whole equality by `T = X^(D−1)` gives
+  [the exact split](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingTwistPower.lean)
+  `T · X^H(t) = p^k · U^k · X^r`, where
+  [the remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingTwist.lean) satisfies `0 ≤ r < D`.
+* [Primitivity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingTwistPrimitive.lean) follows from `p² | q`.
+  If `T = pY`, the root relation and the inverse of `U` would
+  give `p · 1 = p · Z · X` for some `Z`. Iterating this
+  [to exponent D](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingTwistIteration.lean) would make `p · 1`
+  divisible by `p²`, contradicting the first coordinate.
+* [Multiplication through the sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRawProduct.lean) and
+  [comparison of the weights](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRootWeight.lean) recover the
+  degree-precision system after cancelling a common `p^d`.
+  [One unit coordinate of T](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingTwistDescent.lean) works for
+  every word. This proves the integrality of `p^d · G(j)` and
+  supplies the bounded scalars. [Degree zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalConstant.lean)
+  only needs integrality of the constant term.
+
+**Remaining application to RH.** Realize the untwisted comparison for
+the actual theta jet, including the choice of rational target, local
+algebra, terms and integral vectors. The descent above handles the
+rounding once that comparison is available. Choose the actual selectors
+and permutations, bound their counts and fees, and prove nonvanishing
+for the same determinant used in the global size estimate. The two
+cofinal bounds for the ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
