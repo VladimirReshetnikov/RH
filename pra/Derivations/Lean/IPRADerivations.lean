@@ -446,6 +446,7 @@ import IPRADerivations.Algebra.DividedPowers.ThetaRationalMap
 import IPRADerivations.Algebra.DividedPowers.CurveThetaGaussian
 import IPRADerivations.Algebra.DividedPowers.WeightedThetaQuotient
 import IPRADerivations.Algebra.DividedPowers.CurveThetaJet
+import IPRADerivations.Algebra.DividedPowers.OrdinaryRescale
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
 import IPRADerivations.Algebra.DividedPowers.TableMonomial
 import IPRADerivations.Algebra.DividedPowers.GaussianRows
