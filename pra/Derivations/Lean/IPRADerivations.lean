@@ -9272,6 +9272,10 @@ import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.MapActionSum
 import IPRADerivations.Algebra.FiniteSeries.MapPowerAction
 import IPRADerivations.Algebra.FiniteSeries.ShiftedRetraction
+import IPRADerivations.Algebra.FiniteSeries.ShiftedOdd
+import IPRADerivations.Algebra.FiniteSeries.LinearBasis
+import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareImage
+import IPRADerivations.Algebra.FiniteSeries.LinearImage
 import IPRADerivations.Algebra.FiniteSeries.OppositeUnits
 import IPRADerivations.Algebra.FiniteSeries.ScalarUnits
 import IPRADerivations.Algebra.FiniteSeries.SignedPower
