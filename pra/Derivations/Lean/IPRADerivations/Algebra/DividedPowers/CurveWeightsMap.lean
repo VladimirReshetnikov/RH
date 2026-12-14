@@ -54,7 +54,7 @@ theorem curve_y_one (q F R S a b d : PTm n)
 
 variable [ModularCoefficients]
 
-private theorem map_weights_to {f : PTm 2} (w : PTm 2) {q D R S J r s x N t A B : PTm n}
+theorem jet_map_weights_to {f : PTm 2} (w : PTm 2) {q D R S J r s x N t A B : PTm n}
     (hq : Γ ⊢[PRAAx] le one q) (hom : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x)
     (src : Γ ⊢[PRAAx] jetScale q D N one A ≐ A) (dst : Γ ⊢[PRAAx] jetScale q J N one B ≐ B)
     (eq : Γ ⊢[PRAAx] jetMap f N x A ≐ B) :
@@ -72,7 +72,7 @@ theorem jet_map_curve_weights_y (f w : PTm 2) (q D R S J r s x a b c d t : PTm n
       jetWeights w q J (succ d) t
         (sequence readY (succ d) (curveHistory q J r s (inst2 f a x) c d)) := by
   have pos := le_trans Common.one_le_two hq
-  exact map_weights_to w pos hom
+  exact jet_map_weights_to w pos hom
     (curve_y_one _ _ _ _ _ _ _ hq hD hR) (curve_y_one _ _ _ _ _ _ _ hq hJ hr)
     (jet_map_curve_pair f _ _ _ _ _ _ _ _ _ _ _ _ hq hD hR hJ hr hom).andE₂
 
@@ -85,10 +85,11 @@ theorem jet_map_curve_weights_x (f w : PTm 2) (q D R S J r s x a b c d t : PTm n
       jetWeights w q J (succ d) t
         (sequence readX (succ d) (curveHistory q J r s (inst2 f a x) c d)) := by
   have pos := le_trans Common.one_le_two hq
-  exact map_weights_to w pos hom
+  exact jet_map_weights_to w pos hom
     (curve_x_one _ _ _ _ _ _ _ pos) (curve_x_one _ _ _ _ _ _ _ pos)
     (jet_map_curve_pair f _ _ _ _ _ _ _ _ _ _ _ _ hq hD hR hJ hr hom).andE₁
 
+#print axioms jet_map_weights_to
 #print axioms curve_x_normal
 #print axioms curve_x_one
 #print axioms curve_y_one

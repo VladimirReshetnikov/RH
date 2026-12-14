@@ -51,7 +51,7 @@ private theorem map_unit_row (f : PTm 2) (q D R S J r s x i : PTm n)
 
 variable [ModularCoefficients]
 
-private theorem map_scaled (f : PTm 2) (q D R S J r s x m U V : PTm n)
+theorem coeff_map_scale_to (f : PTm 2) (q D R S J r s x m U V : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x)
     (left : Γ ⊢[PRAAx] coeffScale q D one U ≐ U)
     (right : Γ ⊢[PRAAx] coeffScale q J one V ≐ V)
@@ -76,7 +76,7 @@ theorem curve_map_step {f : PTm 2} {q D R S J r s x a b c N A B i : PTm n}
   refine .andI ?_ ?_
   · refine (congrInst2 f (readX_row sa) (.eqRefl _)).eqTrans (Prf.eqTrans ?_ (readX_row sb).eqSymm)
     refine (coeff_map_add f _ _ _ _ _ _ _ _ _ _ _ h).eqTrans (sum_congr _ _ ?_ ?_)
-    · exact map_scaled f _ _ _ _ _ _ _ _ _ _ _ pos h
+    · exact coeff_map_scale_to f _ _ _ _ _ _ _ _ _ _ _ pos h
         (curve_y_normal hq hD hR ha (le_of_lt hi)) (curve_y_normal hq hJ hr hb (le_of_lt hi)) row.andE₂
     · exact (coeff_map_mul f _ _ _ _ _ _ _ _ _ _ _ h).eqTrans (mul_pair_congr _ _ _ _ (.eqRefl _) row.andE₁)
   · have xx : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift i) ⟶
@@ -88,11 +88,12 @@ theorem curve_map_step {f : PTm 2} {q D R S J r s x a b c N A B i : PTm n}
     refine (coeff_map_add f _ _ _ _ _ _ _ _ _ _ _ h).eqTrans (sum_congr _ _ ?_ ?_)
     · refine (coeff_map_add f _ _ _ _ _ _ _ _ _ _ _ h).eqTrans
         (sum_congr _ _ (map_unit_row _ _ _ _ _ _ _ _ _ _ h) ?_)
-      exact map_scaled f _ _ _ _ _ _ _ _ _ _ _ pos h
+      exact coeff_map_scale_to f _ _ _ _ _ _ _ _ _ _ _ pos h
         (binomial_scale_one _ _ _ _ _ _ _ _ _ pos) (binomial_scale_one _ _ _ _ _ _ _ _ _ pos) sq
     · refine (coeff_map_scaled_product f _ _ _ _ _ _ _ _ _ _ _ _ pos pos h).eqTrans ?_
       exact scalar_right_congr _ _ _ (mul_pair_congr _ _ _ _ (.eqRefl _) row.andE₂)
 
+#print axioms coeff_map_scale_to
 #print axioms curve_mapped_at
 #print axioms curve_map_step
 
