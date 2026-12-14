@@ -577,6 +577,7 @@ import IPRADerivations.Algebra.FiniteSeries.ModulusTail
 import IPRADerivations.Algebra.FiniteSeries.ModulusPeriod
 import IPRADerivations.Algebra.FiniteSeries.UnitQuotient
 import IPRADerivations.Algebra.FiniteSeries.TwistQuotient
+import IPRADerivations.Algebra.FiniteSeries.TwistQuotientFactor
 import IPRADerivations.Algebra.FiniteSeries.PowerPeriod
 import IPRADerivations.Algebra.FiniteSeries.CoprimePower
 import IPRADerivations.Algebra.FiniteSeries.WordHead
