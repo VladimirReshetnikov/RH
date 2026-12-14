@@ -580,6 +580,7 @@ import IPRADerivations.Algebra.FiniteSeries.CongruenceDivisibility
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLinearTerm
 import IPRADerivations.Algebra.FiniteSeries.RescaleTangent
 import IPRADerivations.Algebra.FiniteSeries.EvaluationComposition
+import IPRADerivations.Algebra.FiniteSeries.RescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
 import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
