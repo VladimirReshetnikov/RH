@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **134 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **135 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -26,6 +26,23 @@ of a scaled sum follows from a [signed valuation bound](Determinants/RationalPri
 on each nonzero term. [Transport through rational equality](Determinants/RationalPrimeIntegralTransfer.lean)
 requires a reduced destination. [Matrix product entries](Matrices/RationalMatrixProductGuard.lean)
 satisfy this condition automatically.
+
+## An upper bound for a Gram determinant
+
+The valuation bounds above are lower bounds at each prime. The matching
+upper bound for the absolute value is
+[Hadamard's inequality](Gram/RationalGramHadamard.lean) for
+`determinant (gramMatrix H Y m) m`. Let `w` assign a natural weight to each
+row and let `det H` be the product of these weights. Then the determinant
+of `Yᵀ H Y` equals the determinant of the weighted Gram table of the
+embedded matrix. For `m ≥ 1` it is nonnegative. If the weighted squared norms of the
+first `r` columns of `Y` are at most `L` and the others are at most `M`,
+the determinant is at most `L^r · M^(m-r)`. The proof compares
+determinants and uses no sum over matrix cells: the weighted adjoint is
+the transpose with its columns scaled, so the product rule, the scaling
+rule and the transpose rule give `(∏ w) · det(Y)²` on both sides. The
+bound itself is the [mixed Hadamard bound](Gram/RowGramMixedHadamard.lean)
+for weighted row tables.
 
 ## Catalog and related ledgers
 
