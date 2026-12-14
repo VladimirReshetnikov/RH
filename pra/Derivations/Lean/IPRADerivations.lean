@@ -365,6 +365,8 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationOrder
 import IPRADerivations.Algebra.FiniteSeries.PowerPrefix
 import IPRADerivations.Algebra.FiniteSeries.PowerLeading
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLeading
+import IPRADerivations.Algebra.FiniteSeries.ChangeLeading
+import IPRADerivations.Algebra.FiniteSeries.CoordinateMapLeading
 import IPRADerivations.Algebra.FiniteSeries.GeneratorLeading
 import IPRADerivations.Algebra.FiniteSeries.InverseTangent
 import IPRADerivations.Algebra.FiniteSeries.EvaluationPrefix
