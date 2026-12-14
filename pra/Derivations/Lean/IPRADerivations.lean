@@ -523,6 +523,7 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryThetaPair
 import IPRADerivations.Algebra.DividedPowers.OrdinaryDilation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryPrincipal
 import IPRADerivations.Algebra.DividedPowers.OrdinaryPower
+import IPRADerivations.Algebra.DividedPowers.OrdinaryRecovery
 import IPRADerivations.Algebra.DividedPowers.OrdinaryDilationRoot
 import IPRADerivations.Algebra.DividedPowers.OrdinaryWeightPair
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRatio
