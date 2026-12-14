@@ -292,6 +292,9 @@ import IPRADerivations.Algebra.FiniteSeries.RootPowers
 import IPRADerivations.Algebra.FiniteSeries.SeparatedPowers
 import IPRADerivations.Algebra.FiniteSeries.FourierPoints
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
+import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
+import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
+import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
