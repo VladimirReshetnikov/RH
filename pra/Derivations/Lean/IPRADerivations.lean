@@ -438,6 +438,8 @@ import IPRADerivations.Algebra.DividedPowers.TableActionSlope
 import IPRADerivations.Algebra.DividedPowers.TablePowerSlope
 import IPRADerivations.Algebra.DividedPowers.TableSecondDerivative
 import IPRADerivations.Algebra.DividedPowers.ThetaPower
+import IPRADerivations.Algebra.DividedPowers.ThetaQuotientSpeed
+import IPRADerivations.Algebra.DividedPowers.ThetaQuotientCorrection
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
 import IPRADerivations.Algebra.DividedPowers.TableFinite
 import IPRADerivations.Algebra.DividedPowers.TableMap
