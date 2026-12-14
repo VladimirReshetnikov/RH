@@ -411,6 +411,10 @@ import IPRADerivations.Algebra.DividedPowers.CurveRows
 import IPRADerivations.Algebra.DividedPowers.CurveHistory
 import IPRADerivations.Algebra.DividedPowers.CurvePrefix
 import IPRADerivations.Algebra.DividedPowers.CurveEquations
+import IPRADerivations.Algebra.DividedPowers.CurveNormalization
+import IPRADerivations.Algebra.DividedPowers.CurveMapStep
+import IPRADerivations.Algebra.DividedPowers.CurveMap
+import IPRADerivations.Algebra.DividedPowers.CurveWeightsMap
 import IPRADerivations.Algebra.DividedPowers.Readers
 import IPRADerivations.Algebra.DividedPowers.ProductRule
 import IPRADerivations.Algebra.DividedPowers.ProductLinear
