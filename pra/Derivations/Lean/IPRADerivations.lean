@@ -623,6 +623,8 @@ import IPRADerivations.Algebra.DividedPowers.EulerThetaDenominator
 import IPRADerivations.Algebra.DividedPowers.RationalMapIdentity
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
+import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap
+import IPRADerivations.Algebra.DividedPowers.DescendedSepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticThetaValues
 import IPRADerivations.Algebra.DividedPowers.SepticThetaTest
