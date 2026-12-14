@@ -450,6 +450,8 @@ import IPRADerivations.Algebra.DividedPowers.TableOrder
 import IPRADerivations.Algebra.DividedPowers.TableVanishing
 import IPRADerivations.Algebra.DividedPowers.TableCancellation
 import IPRADerivations.Algebra.DividedPowers.TableUnitStep
+import IPRADerivations.Algebra.DividedPowers.TableLinearUniqueness
+import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
 import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
 import IPRADerivations.Algebra.DividedPowers.TableInitial
