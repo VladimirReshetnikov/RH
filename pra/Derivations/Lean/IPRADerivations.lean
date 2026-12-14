@@ -312,6 +312,9 @@ import IPRADerivations.Algebra.FiniteSeries.WordLift
 import IPRADerivations.Algebra.FiniteSeries.WordRows
 import IPRADerivations.Algebra.FiniteSeries.WordGrid
 import IPRADerivations.Algebra.FiniteSeries.WordExpansion
+import IPRADerivations.Algebra.FiniteSeries.Monomial
+import IPRADerivations.Algebra.FiniteSeries.MonomialShift
+import IPRADerivations.Algebra.FiniteSeries.MonomialProduct
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
