@@ -616,6 +616,8 @@ import IPRADerivations.Algebra.FiniteSeries.RescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RescaleIteration
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
+import IPRADerivations.Algebra.FiniteSeries.CubicIteration
+import IPRADerivations.Algebra.FiniteSeries.CubicSubstitution
 import IPRADerivations.Algebra.FiniteSeries.InverseEvaluation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateSubstitution
 import IPRADerivations.Algebra.FiniteSeries.CongruenceAction
