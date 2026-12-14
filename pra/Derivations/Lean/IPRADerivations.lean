@@ -345,6 +345,8 @@ import IPRADerivations.Algebra.FiniteSeries.TwistNormFixed
 import IPRADerivations.Algebra.FiniteSeries.TwistRoot
 import IPRADerivations.Algebra.FiniteSeries.TwistInverse
 import IPRADerivations.Algebra.FiniteSeries.TwistFixedRoot
+import IPRADerivations.Algebra.FiniteSeries.TwistCycle
+import IPRADerivations.Algebra.FiniteSeries.TwistNormRoot
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
