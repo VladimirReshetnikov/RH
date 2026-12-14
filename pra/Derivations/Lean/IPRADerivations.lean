@@ -553,6 +553,8 @@ import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
 import IPRADerivations.Algebra.DividedPowers.TableCoefficient
 import IPRADerivations.Algebra.DividedPowers.TablePrimeRow
 import IPRADerivations.Algebra.DividedPowers.TablePrimeLog
+import IPRADerivations.Algebra.DividedPowers.TablePrimeVelocity
+import IPRADerivations.Algebra.DividedPowers.TablePrimeSpeed
 import IPRADerivations.Algebra.SeriesExpr
 import IPRADerivations.Algebra.DividedPowers.TableExpression
 import IPRADerivations.Algebra.DividedPowers.TableInitial
