@@ -331,6 +331,9 @@ import IPRADerivations.Algebra.FiniteSeries.DoubleBelow
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
 import IPRADerivations.Algebra.FiniteSeries.Indeterminate
+import IPRADerivations.Algebra.FiniteSeries.CoefficientMap
+import IPRADerivations.Algebra.FiniteSeries.JetMap
+import IPRADerivations.Algebra.FiniteSeries.JetMapSums
 import IPRADerivations.Algebra.FiniteSeries.DoubleAt
 import IPRADerivations.Algebra.FiniteSeries.DiagonalHead
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
