@@ -500,6 +500,9 @@ import IPRADerivations.Algebra.DividedPowers.RationalMapStep
 import IPRADerivations.Algebra.DividedPowers.RationalMapInduction
 import IPRADerivations.Algebra.DividedPowers.RationalMapMotion
 import IPRADerivations.Algebra.DividedPowers.CurveRationalMap
+import IPRADerivations.Algebra.DividedPowers.RationalMapCertificate
+import IPRADerivations.Algebra.DividedPowers.CurvePolynomialCertificate
+import IPRADerivations.Algebra.DividedPowers.WeightedRationalMap
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
