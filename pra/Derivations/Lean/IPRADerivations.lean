@@ -314,6 +314,10 @@ import IPRADerivations.Algebra.FiniteSeries.ShiftDilationAction
 import IPRADerivations.Algebra.FiniteSeries.LogWeightDilation
 import IPRADerivations.Algebra.FiniteSeries.JetEulerMonomial
 import IPRADerivations.Algebra.FiniteSeries.JetEulerDilation
+import IPRADerivations.Algebra.FiniteSeries.LinearFrobeniusLeading
+import IPRADerivations.Algebra.FiniteSeries.ActionSquare
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusSquare
+import IPRADerivations.Algebra.FiniteSeries.JetEulerDilationMonomial
 import IPRADerivations.Algebra.FiniteSeries.DegreeClassProduct
 import IPRADerivations.Algebra.FiniteSeries.LogSecondTarget
 import IPRADerivations.Algebra.FiniteSeries.JetEulerRescale
