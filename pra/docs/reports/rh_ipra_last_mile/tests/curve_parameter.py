@@ -10,9 +10,9 @@ from math import factorial
 import unittest
 
 if __package__:
-    from .curve_derivatives import divided, ordinary, product, residue
+    from .divided_theta import divided, ordinary, product, residue
 else:
-    from curve_derivatives import divided, ordinary, product, residue
+    from divided_theta import divided, ordinary, product, residue
 
 
 def series_power(f, k, q):
