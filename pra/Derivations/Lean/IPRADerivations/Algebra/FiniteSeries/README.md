@@ -844,3 +844,6 @@ and the map is unchanged by that projection.
 
 [MapFrobenius](MapFrobenius.lean) transports the linear Frobenius
 series through a coefficient homomorphism at the same prime.
+
+[AdditiveSupport](AdditiveSupport.lean) transports support, initial
+vanishing and normalization using an additive coefficient map.
