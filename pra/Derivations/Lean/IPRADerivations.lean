@@ -408,6 +408,8 @@ import IPRADerivations.Algebra.DividedPowers.CurvePrefix
 import IPRADerivations.Algebra.DividedPowers.CurveEquations
 import IPRADerivations.Algebra.DividedPowers.Readers
 import IPRADerivations.Algebra.DividedPowers.ProductRule
+import IPRADerivations.Algebra.DividedPowers.ProductLinear
+import IPRADerivations.Algebra.DividedPowers.CurveProducts
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
