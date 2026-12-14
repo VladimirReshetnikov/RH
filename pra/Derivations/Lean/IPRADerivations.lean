@@ -608,6 +608,7 @@ import IPRADerivations.Algebra.FiniteSeries.TwistComposition
 import IPRADerivations.Algebra.FiniteSeries.TwistPeriod
 import IPRADerivations.Algebra.FiniteSeries.TwistLift
 import IPRADerivations.Algebra.FiniteSeries.TwistPrecision
+import IPRADerivations.Algebra.FiniteSeries.TwistLiftInverse
 import IPRADerivations.Algebra.FiniteSeries.ScalarCharacter
 import IPRADerivations.Algebra.FiniteSeries.PrimeCharacter
 import IPRADerivations.Algebra.FiniteSeries.InverseCharacter
