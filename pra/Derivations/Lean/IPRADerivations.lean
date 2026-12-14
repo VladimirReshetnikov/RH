@@ -336,6 +336,8 @@ import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
 import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
 import IPRADerivations.Algebra.FiniteSeries.EulerTaylor
 import IPRADerivations.Algebra.FiniteSeries.TaylorLog
+import IPRADerivations.Algebra.FiniteSeries.TaylorAction
+import IPRADerivations.Algebra.FiniteSeries.TaylorShift
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
 import IPRADerivations.Algebra.FiniteSeries.ConstantCoefficient
 import IPRADerivations.Algebra.FiniteSeries.SumConstant
