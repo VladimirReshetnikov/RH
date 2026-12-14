@@ -268,6 +268,57 @@ The initial coefficient can be checked separately for
 [products](ConstantCoefficient.lean), [sums](SumConstant.lean) and
 [Taylor evaluations](TaylorConstant.lean).
 
+## Computing twists and extracting a residue class
+
+For a twist `T(A) = A(zX)^s`, [composition of rescalings](RescaleComposition.lean),
+[rescaling by the unit](RescaleIdentity.lean) and
+[compatibility with powers](RescalePower.lean) give the
+[iterate formula](TwistComposition.lean) `T^i(A) = A(z^i X)^(s^i)`.
+Use [PowerPeriod](PowerPeriod.lean) to reduce an exponent.
+[TwistPeriod](TwistPeriod.lean) closes an orbit when the coefficient
+and exponent have the required periods. [TwistLift](TwistLift.lean)
+computes a valid natural exponent, and [TwistPrecision](TwistPrecision.lean)
+reduces it back to coefficient precision.
+
+Choose the coefficient using [PrimeCharacter](PrimeCharacter.lean)
+for a scalar seed or [LiftCharacter](LiftCharacter.lean) for an inverse
+norm congruence. The latter uses [scalar powers](ScalarCharacter.lean),
+[reduction of scalars](CoefficientRemainder.lean), [nilpotence](ScalarNilpotence.lean),
+[modulus errors](ModulusError.lean), [principal units](NilpotentUnit.lean),
+[coefficient lifting](CoefficientLift.lean) and the
+[period of an inverse pair](InverseCharacter.lean).
+[TwistSeeds](TwistSeeds.lean) supplies the [twist equations](TwistEquations.lean).
+For computations in an extension, [JetMapSupport](JetMapSupport.lean)
+and [UnitSeries](UnitSeries.lean) transport normalized series.
+[DilationDescent](DilationDescent.lean) and [TwistDescent](TwistDescent.lean)
+return a dilation along a scalar-compatible retraction.
+
+Use [SeparationLift](SeparationLift.lean) to lift witnesses for the
+invertibility of `1 − z^i`. [CharacterProjection](CharacterProjection.lean)
+and [ShiftedCharacter](ShiftedCharacter.lean) evaluate the corresponding
+geometric sum. [LinearTwist](LinearTwist.lean) and [TwistSum](TwistSum.lean)
+apply it entrywise. [TwistProjection](TwistProjection.lean) gives the
+orbit length times the [degree filter](DegreeClass.lean).
+[SeedProjection](SeedProjection.lean) specializes this to the class `p+1`.
+
+## Controlling a norm by its Euler derivative
+
+The [Euler operator](EulerOperator.lean) multiplies a coefficient
+by its total degree. Its [product rule](EulerProduct.lean) works on
+supported jets. [LogEuler](LogEuler.lean) expresses `δA = A U` and
+rescales it. [LogProduct](LogProduct.lean) and [LogPower](LogPower.lean)
+give the rules for multiplying and taking powers.
+[LogOrbit](LogOrbit.lean) computes the derivative of an iterate.
+[LogNorm](LogNorm.lean) turns the product into a sum of linear twists.
+
+[OppositeScale](OppositeScale.lean) and [LogResidual](LogResidual.lean)
+cancel that sum against the contribution from a correction.
+[EulerSeeds](EulerSeeds.lean) uses the two computed characters.
+[TwistFactor](TwistFactor.lean) and [TwistCorrection](TwistCorrection.lean)
+reduce the desired dilation to a dilation of the residual norm.
+For the arithmetic at twice the degree cutoff see
+[DegreeAnnihilation](../../AnalyticNumberTheory/ModularArithmetic/DegreeAnnihilation.lean).
+
 ## Taylor coefficients and derivatives
 
 [Binomial convolution](BinomialConvolution.lean) is the product rule

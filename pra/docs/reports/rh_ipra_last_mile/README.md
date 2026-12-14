@@ -713,3 +713,90 @@ and the single integral relation from complex multiplication.
 These steps still require the correct local algebra and parameters.
 The reduced curve data, product read, denominator bound and global
 determinant estimates remain separate obligations.
+
+## Computed characters and the Euler test through `f1493f8b3`
+
+There are now two ways to finish the cyclic argument at a form.
+[The first](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedJet.lean) computes the cycle and keeps the exact norm
+identity. [The second](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean) uses the degree projection
+in the reference proof to eliminate the norm identity. In both cases
+the local CM construction is still required.
+
+### Choosing the twist
+
+Take `d ≥ 1`, `k = 2d`, `q = p^k` and `m = p^e − 1`. For a scalar
+unit `g` modulo `p`, put `τ(b,g) = g^(p^(b−1))`. Compute
+`s = τ(k(d+1),g) mod q^(d+1)`. Its [power period](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistLift.lean)
+gives `s^m ≡ 1 mod q^(d+1)`, and its [coefficient action](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistPrecision.lean)
+is the same as that of `τ(k,g)` modulo `q`. The exponent has to act
+on an entire jet in the multiplicative twist.
+
+| Branch | Input | Rescaling and scalar |
+| --- | --- | --- |
+| [Ramified](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PrimeCharacter.lean), `e = 1` | Odd prime and `a` nonzero modulo `p` | `z = τ(k,a)·1`, `g = a^(p−3)` |
+| [Inert](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LiftCharacter.lean), `e = 2` | A scalar unit `g` and coefficients satisfying `Z^(p+1) g = 1 + pV` | `z = Z^(q^k)` |
+
+Both choices give `z^m = 1` and `z^(p+1) s = 1` in the coefficient
+algebra. For the second choice, raising a principal unit to the
+power `q` squares the ideal containing its error. After `k` steps
+the [error vanishes](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoefficientLift.lean). The input can live in
+a larger algebra. The [forward map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistExtension.lean) respects
+the ring operations and the return map must commute with scalar
+multiplication and retract normalized coefficients. This allows a
+root of order `p²−1` to be supplied in an extension.
+
+Write `Y` for the curve, `E` for its correction exponential and
+`H = E(−A)` for the inverse exponential. [Normalization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesUnits.lean)
+and [iteration](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistComposition.lean) give
+`T^i(Y) = Y(z^i X)^(s^i)` and `T^m(Y) = Y`.
+[`comparison_of_seed_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedJet.lean) therefore asks for
+[one supported factor and an exact norm](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedInputs.lean),
+`Y = T(Y) D(W)` and `N(Y) = E^m`. These tests do not need primitivity.
+
+### Replacing the norm by logarithmic derivative equations
+
+Let `δ` multiply degree `j` by `j`, and let `Π` select degrees
+`j ≡ p+1 mod m`. In addition to the seeds, require witnesses that
+`1 − z^i` is invertible modulo `p` for `0 < i < m`. These
+[lift to exact witnesses](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SeparationLift.lean). The geometric sum
+of `(z^j s)^i` for `0 ≤ i < m` is then `m` on the selected class
+and zero elsewhere. [This holds on the whole packed table](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SeedProjection.lean).
+
+Use a supported table `U` fixed by multiplication by the unit. Check
+
+```
+Y = T(Y) D(W)          δY = Y U          δH = H (−ΠU).
+```
+
+These are the [new local inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerInputs.lean). They require
+no formal division or logarithm in the residue algebra. The
+[product rule](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EulerProduct.lean) and [sum over iterates](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LogNorm.lean)
+give `δN(Y) = N(Y) m ΠU`. The term from `H^m` cancels this contribution,
+so [the residual norm](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LogResidual.lean) `Q = N(Y) H^m` satisfies
+`δQ = 0`.
+
+**The precision is essential.** A coefficient at degree `p` can equal
+`p^(2d−1)` and have zero Euler derivative. For each coordinate `x` at
+degree `0 < j ≤ d`, we have `p^(2d) ∣ j x`. Since `v_p(j) ≤ j`,
+it follows that `p^j ∣ x`. Degree zero is automatic. Thus
+[the degree test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDivisibility.lean) holds and we can write
+`Q = D(C)`. Multiplying the iterated twist relations gives
+[`(Y H)^m = Q D(B)`](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistFactor.lean). The same coprime root
+argument as before [recovers a dilation of `Y H`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDilation.lean)
+from `D(C B)`. In the inert case [descend this dilation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean).
+Only the final product needs to descend.
+[`comparison_of_euler_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean) applies this at each form.
+
+Run [`python3 tests/lifted_twist.py`](tests/lifted_twist.py) for scalar
+and quadratic examples, including the quadratic residue field at 2.
+A perturbation in degree `p` gives `Q ≠ 1` with `δQ = 0`. The test
+checks the degree divisibility of both `Q` and `Y H`.
+
+**Remaining local work.** Derive `U` from the cleared curve equations
+after substitution of a homogeneous linear form. Differentiate the
+inverse exponential and match its exponent to the selected degrees
+of `U` at the required precision. The reduced coefficient read alone
+does not establish this match. Construct the residue seeds, extension
+and separation witnesses and prove the single integral relation from
+CM. The arithmetic read, denominator estimate and global determinant
+obligations remain open.

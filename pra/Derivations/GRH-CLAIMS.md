@@ -12616,8 +12616,27 @@ series of norm one. [Coprime root recovery](Lean/IPRADerivations/AnalyticNumberT
 and [degree divisibility of dilations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDivisibleDilation.lean) then
 supply the computed test. [At each form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedInputs.lean)
 these conditions suffice for [`comparison_of_twisted_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedJet.lean)
-with the same integrality and rescaled read requirements. The three
-identities still need proofs for the actual CM data.
+with the same integrality and rescaled read requirements. The next two criteria reduce
+these hypotheses further.
+
+**Computed twists and the Euler test.** For a scalar unit at an
+odd ramified prime or an inverse norm residue in the inert case,
+the [per-form tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedInputs.lean) compute the rescaling and
+exponent. [Unit series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesUnits.lean) and the [extension
+argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistExtension.lean) allow the inert test in a larger
+coefficient algebra. [The resulting comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedJet.lean)
+uses one twist relation and the exact norm identity.
+
+A second route uses [logarithmic derivative equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerInputs.lean)
+and separation modulo `p` for the nontrivial powers of the rescaling.
+The character sum selects degrees congruent to `p+1`. The Euler
+derivative of the norm times the inverse exponential to the orbit
+length then vanishes. At precision `p^(2d)` this implies
+[degree divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDivisibility.lean). [Recover a dilation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDilation.lean)
+and [descend it at the form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean) to obtain
+[`comparison_of_euler_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean). Constructing the
+local data, proving the derivative equations and establishing the
+integral twist relation for the actual curve remain open.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
@@ -12653,8 +12672,8 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the cyclic twist conditions, the corrected divisibility tests or the
-individual factor identities, and agreement on retained coordinates.
+the Euler conditions or one of the other sufficient tests and
+agreement on retained coordinates.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family
 of independent short columns and its metric, prove
