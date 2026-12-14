@@ -390,6 +390,7 @@ import IPRADerivations.Algebra.FiniteSeries.RamifiedDifferentialLaw
 import IPRADerivations.Algebra.FiniteSeries.QuadraticDifferential
 import IPRADerivations.Algebra.FiniteSeries.RamifiedDifferentialProduct
 import IPRADerivations.Algebra.FiniteSeries.CongruenceZeroLeading
+import IPRADerivations.Algebra.FiniteSeries.CongruenceZeroTangent
 import IPRADerivations.Algebra.FiniteSeries.SumActionScale
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
