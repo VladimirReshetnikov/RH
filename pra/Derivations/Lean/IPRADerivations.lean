@@ -307,6 +307,7 @@ import IPRADerivations.Algebra.FiniteSeries.DegreeClass
 import IPRADerivations.Algebra.FiniteSeries.CongruencePart
 import IPRADerivations.Algebra.FiniteSeries.CongruenceStep
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSupport
+import IPRADerivations.Algebra.FiniteSeries.CongruencePowers
 import IPRADerivations.Algebra.FiniteSeries.CongruenceSum
 import IPRADerivations.Algebra.FiniteSeries.CongruenceFixed
 import IPRADerivations.Algebra.FiniteSeries.CongruenceEvaluation
