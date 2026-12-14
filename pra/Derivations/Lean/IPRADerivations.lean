@@ -307,6 +307,8 @@ import IPRADerivations.Algebra.FiniteSeries.TupleProduct
 import IPRADerivations.Algebra.FiniteSeries.Blocks
 import IPRADerivations.Algebra.FiniteSeries.Tail
 import IPRADerivations.Algebra.FiniteSeries.Telescoping
+import IPRADerivations.Algebra.FiniteSeries.PowerCutoff
+import IPRADerivations.Algebra.FiniteSeries.Lacunary
 import IPRADerivations.Algebra.FiniteSeries.TupleChoices
 import IPRADerivations.Algebra.FiniteSeries.TupleSums
 import IPRADerivations.Algebra.FiniteSeries.TupleExpansion
