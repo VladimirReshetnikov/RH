@@ -605,6 +605,9 @@ import IPRADerivations.Algebra.DividedPowers.NilpotentSquareRoot
 import IPRADerivations.Algebra.DividedPowers.ImaginaryLift
 import IPRADerivations.Algebra.DividedPowers.SquarePerturbation
 import IPRADerivations.Algebra.DividedPowers.ShiftedSquareUnits
+import IPRADerivations.Algebra.DividedPowers.FifthTrace
+import IPRADerivations.Algebra.DividedPowers.FifthDiscriminant
+import IPRADerivations.Algebra.DividedPowers.FifthRoot
 import IPRADerivations.Algebra.DividedPowers.EighthLift
 import IPRADerivations.Algebra.DividedPowers.ConstantPowerTest
 import IPRADerivations.Algebra.DividedPowers.ExtensionRoots

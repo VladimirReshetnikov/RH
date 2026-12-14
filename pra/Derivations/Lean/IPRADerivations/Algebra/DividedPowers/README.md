@@ -368,3 +368,8 @@ supply the polynomial coefficients and the corresponding scalar tests.
 to the root as a multiple of the nilpotent parameter.
 [ShiftedSquareUnits](ShiftedSquareUnits.lean) supplies inverses of
 the squares in two successive shifted extensions.
+
+[FifthTrace](FifthTrace.lean) lifts the trace of a fifth root using
+2X⁸ = −3. [FifthDiscriminant](FifthDiscriminant.lean) uses the first
+correction to solve the second quadratic. [FifthRoot](FifthRoot.lean)
+takes the half-sum and verifies its power and cyclotomic identities.
