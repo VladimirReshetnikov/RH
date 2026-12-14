@@ -115,3 +115,34 @@ preserves [products](TableRescaleProduct.lean) and satisfies the
 Use [curve_addition](CurveAddition.lean) for calculations in the ring
 and [curve_addition_derivation](CurveAdditionDerivation.lean) for a
 proof of both identities in the embedded calculus.
+
+## Compute multiplication by a positive integer
+
+The [ordinary ring](OrdinaryRing.lean) uses the same equality on
+tables and replaces binomial multiplication with Cauchy multiplication.
+Any [degree weights](../FiniteSeries/JetWeights.lean) starting at one
+that send one product to the other give a [ring map](WeightHom.lean).
+This [transfers the addition formulas](WeightedAddition.lean).
+
+Use the following construction with a parameter `Y` of zero constant
+term and a polynomial `U` satisfying `X = U(Y)`. Let `T` be the outer
+indeterminate. Start at `(U,T)` and [add this point on the left](PointIteration.lean)
+at each step. For a current pair `(Z,W)` the denominator is
+`L = 1 − UZ`. It starts at one because `U` starts at zero.
+[Compute its inverse](OrdinaryInverse.lean) by raising its reduction
+to the power `q^N − 1` for tables of length `N`.
+
+[Evaluate the numerators](OrdinaryExpression.lean) and
+[multiply by the square and cube](OrdinaryAddition.lean) of that
+inverse. [Substitution](OrdinaryEvaluation.lean) preserves the inverse
+equation. Hence [the cleared formulas determine the outputs](OrdinarySum.lean).
+
+The [representation predicate](OrdinaryPoint.lean) asserts two iPRA
+equations between the evaluations and the rescaled inputs.
+[Speed one](PointUnit.lean) uses the recovery equation and
+[addition](PointAddition.lean) uses the cleared formulas.
+[The successor rule](PointMultiple.lean) and
+[induction](PointMultiples.lean) then cover every positive integer
+speed. [IntegerAction](IntegerAction.lean) applies this to the cubic
+iteration. [ScalarAction](ScalarAction.lean) extracts the polynomial
+for the second coordinate.

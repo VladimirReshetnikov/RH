@@ -1454,3 +1454,51 @@ after clearing by `p^i/i!` and compare against a rational recurrence.
 The transfer of addition to ordinary coefficients, construction of
 the required CM actions, their leading terms, the logarithmic identity
 and the global estimates remain to be proved.
+
+## Positive integer actions through `eff150b4c`
+
+**Item 6.** Let `Y(z)` be the second translated coordinate and write
+`T = Y(pz)`. At any precision `q = p^k ≥ 2`, through degree `d ≥ 1`,
+[`translated_scalar_action`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction.lean)
+gives the following equation in iPRA for every positive integer `m`.
+
+```
+Y(mpz) = F_m(T)    mod (q, z^(d+1))
+```
+
+The [program for F_m](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarAction.lean) takes the modulus,
+coefficient packet, curve parameter, degree and multiplier. It
+does not read the coefficients of `Y`. Start at the outer point
+`(R_d(t), t)` from [cubic iteration](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicIteration.lean).
+Repeatedly add this same point by [Euler addition](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryAddition.lean).
+The denominator has constant term one at every iteration. Its inverse
+is computed by [a power](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryInverse.lean) in the finite ring.
+
+The proof [transfers the product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeMap.lean) by the
+weights `p^i/i!`, [identifies the two columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeMapRows.lean)
+and obtains the [ordinary addition law](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedAddition.lean)
+without cancelling `p`. [One induction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMultiples.lean)
+keeps both coordinates and proves the statement for a multiplier
+given by an iPRA term.
+
+This removes a separate action hypothesis in each local criterion.
+
+* [Inert](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertScalar.lean). Use `F_p` itself as the endomorphism.
+  When `p² ≤ d`, its projection must still vanish below degree `p²`
+  and have the prescribed scalar coefficient there. The action of the
+  generator in the extension and the extension data are still needed.
+* [Ramified](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalar.lean). The generator lift is a positive
+  scalar, so its polynomial is computed. The order test and the
+  action of the ramified endomorphism with its residue test remain.
+
+[Checks](tests/scalar_action.py) compare both outer polynomials against
+rational inversion and test the evaluated identities separately.
+For `p = 3`, `a = 0` and modulus 9, the polynomials for 8 and −1
+differ by `6t^9` through degree 9. Their evaluations on `T` agree.
+The residue test must therefore refer to the chosen polynomial.
+At `a = 0` the first surviving terms modulo 3 and 7 occur in degrees
+9 and 49 respectively, whereas modulo 5 the first occurs in degree 5.
+
+The two remaining non-scalar actions, the arithmetic tests on the
+intended CM data, logarithmic identities, reduced comparison and
+global estimates are still open.

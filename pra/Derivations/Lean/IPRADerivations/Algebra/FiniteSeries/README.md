@@ -512,6 +512,9 @@ for derivatives at zero. [Factorial scaling](FactorialConvolution.lean)
 sends a Cauchy product to this convolution without inverting any
 integers. See [Divided powers](../DividedPowers/README.md) for a
 simultaneous differential system computed this way.
+In the reverse direction [degree weights](JetWeights.lean) can take
+derivative tables to ordinary coefficients when the weights satisfy
+the [product comparison](../DividedPowers/WeightHom.lean).
 
 [Additive inverses](ActionInverse.lean) of coefficient actions use the
 natural scalar `q−1`. This works even when the input codes need reduction.
@@ -525,6 +528,8 @@ and [interchange the first two factors](BinomialAssociativity.lean).
 
 To recover `X` from `Y` on `X + X³ = Y² + aXY`, use
 [CubicIteration](CubicIteration.lean) and [CubicEvaluation](CubicEvaluation.lean).
+[Every iterate starts at zero](CubicInitial.lean), and
+[evaluation is reduced](EvaluationFixed.lean) for arbitrary input jets.
 [Product prefixes](JetProductPrefix.lean) give each
 [step](CubicPrefix.lean) one extra degree of agreement when both
 coordinates have zero constant term. [Substitution](CubicSubstitution.lean)

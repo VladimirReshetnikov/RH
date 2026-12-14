@@ -12903,6 +12903,14 @@ their sum. [One iPRA derivation](Lean/IPRADerivations/Algebra/DividedPowers/Curv
 proves both cleared identities. The input speeds can coincide.
 The CM actions on the ordinary parameter are still required.
 
+The [ordinary addition law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedAddition.lean)
+and the [integer iteration](Lean/IPRADerivations/Algebra/DividedPowers/IntegerAction.lean) give
+[a polynomial for every positive scalar](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction.lean).
+The [inert criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertScalar.lean) now computes the
+multiplication-by-p polynomial. The [ramified criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalar.lean)
+computes the symmetry polynomial. Each retains a non-scalar
+action and arithmetic tests.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
