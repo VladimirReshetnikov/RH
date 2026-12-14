@@ -295,6 +295,7 @@ import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
+import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
