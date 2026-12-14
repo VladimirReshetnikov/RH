@@ -830,3 +830,6 @@ separation witnesses through a coefficient homomorphism.
 
 [MapLinearForm](MapLinearForm.lean) transports a linear form under a
 coefficient homomorphism from agreement on its live columns.
+
+[MapTaylor](MapTaylor.lean) maps a generated Taylor sum to a stored
+evaluation by comparing the coefficients through the truncation degree.

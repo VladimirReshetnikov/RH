@@ -998,6 +998,7 @@ import IPRADerivations.Algebra.FiniteSeries.ScaledActionMap
 import IPRADerivations.Algebra.FiniteSeries.RetractProduct
 import IPRADerivations.Algebra.FiniteSeries.JetMapSums
 import IPRADerivations.Algebra.FiniteSeries.MapLinearForm
+import IPRADerivations.Algebra.FiniteSeries.MapTaylor
 import IPRADerivations.Algebra.FiniteSeries.JetMapOccurrences
 import IPRADerivations.Algebra.FiniteSeries.JetMapWords
 import IPRADerivations.Algebra.FiniteSeries.JetMapScale
