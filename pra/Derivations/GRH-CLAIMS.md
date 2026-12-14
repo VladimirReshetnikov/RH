@@ -12012,13 +12012,51 @@ the integral part. The remaining `p^d` clears the denominator.
   supplies the bounded scalars. [Degree zero](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalConstant.lean)
   only needs integrality of the constant term.
 
-**Remaining application to RH.** Realize the untwisted comparison for
-the actual theta jet, including the choice of rational target, local
-algebra, terms and integral vectors. The descent above handles the
-rounding once that comparison is available. Choose the actual selectors
-and permutations, bound their counts and fees, and prove nonvanishing
-for the same determinant used in the global size estimate. The two
-cofinal bounds for the ordinary queries remain open.
+#### Computing the ordered theta terms
+
+[LiftDual.theta_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSelector.lean) uses a [finite coefficient comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparison.lean)
+with two tables of integral elements of the local algebra. Write
+`W[z]` for the prefactor coefficients, `Λ[e,j]` for the coupling
+coefficients and `V` for the inverse of `U`. At positive degree the
+same tables and algebra must work for every source word. At degree
+zero [only integrality is required](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSource.lean).
+
+Let `a[e]` be the exponent assigned to edge `e`. For each length
+`L ≤ d`, take ordered lists of edges `e_i` and powers `j_i` of
+length `L` and a prefactor word `z`. Retain the terms satisfying
+
+```
+deg(z) + sum_{i<L} (p^(a[e_i]) + 1) · p^(j_i) = d.
+```
+
+The [computed source plan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPlan.lean) uses
+`A(t) = V^d · W[z] · product_{i<L} Λ[e_i,j_i]` in the preceding
+formula. The factor `R(j,t)` counts the occurrences of word `j` in
+the product of the monomial for `z` with the indicated powers of
+the couplings. Distinct orderings are retained even when their
+products agree. The exponential weight already accounts for `L!`.
+
+* [The degree bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEncode.lean) gives `j_i < d` and bounds the length.
+  [The tag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCode.lean) records the length separately from the two
+  radix words and the prefactor. Thus a trailing zero digit is
+  distinct from a shorter list.
+* [The position maps](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocate.lean) invert each other on the valid tags.
+  [The coefficient product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaValue.lean) is unchanged by replacing either
+  list by its canonical digits up to the specified length.
+* [The coordinate formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCoefficient.lean) sums over the original finite box.
+  [Its summands](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSummand.lean) have the stated value at every admissible
+  tag and vanish at rejected indices. [The sum identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean)
+  proves agreement with the filtered list.
+
+**Remaining application to RH.** Identify the rational jet and
+realize the simultaneous comparisons for the actual theta series.
+This requires the algebra, root and unit, the two integral tables,
+and a proof of the coefficient identity. The enumeration, the
+integral vectors computed from these tables and the descent to
+the rounded weights are checked. Choose the actual selectors and
+permutations, bound their counts and fees, and prove nonvanishing
+for the same determinant used in the global size estimate. The
+two cofinal bounds for the ordinary queries remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.
