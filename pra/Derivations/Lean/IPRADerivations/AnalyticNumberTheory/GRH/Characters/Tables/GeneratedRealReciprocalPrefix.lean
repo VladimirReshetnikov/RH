@@ -31,7 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private def fraction (z : ZT n) (D : PTm n) : PTm n := ofGaussian (code z (ZT.ofNat zero)) D
 
-ipra_subst fraction [ZT.subst,ZT.ofNat,subst_code,subst_ofGaussian]
+ipra_subst fraction [ZT.subst_ofNat,subst_code,subst_ofGaussian]
 
 private theorem subst_val {k : ℕ} (σ : Fin n → PTm k) (b : ZB) (i x : PTm n) :
     ZT.subst σ (b.val i x) = b.val (Syn.subst σ i) (Syn.subst σ x) := by
