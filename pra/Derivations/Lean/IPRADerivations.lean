@@ -425,6 +425,9 @@ import IPRADerivations.Algebra.DividedPowers.CurveInvariant
 import IPRADerivations.Algebra.DividedPowers.CurveCubic
 import IPRADerivations.Algebra.DividedPowers.TableProduct
 import IPRADerivations.Algebra.DividedPowers.TableEvaluation
+import IPRADerivations.Algebra.DividedPowers.TableEvaluationLinear
+import IPRADerivations.Algebra.DividedPowers.TablePower
+import IPRADerivations.Algebra.DividedPowers.TableEvaluationMonomial
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationInitial
 import IPRADerivations.Algebra.DividedPowers.TableActionSlope
 import IPRADerivations.Algebra.DividedPowers.TablePowerSlope
