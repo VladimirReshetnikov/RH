@@ -469,6 +469,7 @@ import IPRADerivations.Algebra.DividedPowers.PointMultiples
 import IPRADerivations.Algebra.DividedPowers.IntegerAction
 import IPRADerivations.Algebra.DividedPowers.ScalarAction
 import IPRADerivations.Algebra.DividedPowers.CoordinateAction
+import IPRADerivations.Algebra.DividedPowers.PointActionSum
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
