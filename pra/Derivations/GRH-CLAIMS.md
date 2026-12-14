@@ -12233,16 +12233,55 @@ gives the prefactor identity through total degree `d` under the same
 arithmetic hypotheses. The corrected prefactor retains valid support
 when the original prefactor does.
 
-**Remaining application to RH.** Identify these encoded tables with
-the actual theta coefficients and prove their support, low-degree
-vanishing and perturbation identity. Identify the rational jet and
-realize the simultaneous comparisons with the actual algebra, root,
-unit and two integral tables. The enumeration, the integral vectors
-computed from these tables and the descent to the rounded weights are
-checked. Choose the actual selectors and permutations, bound their
-counts and fees, and prove nonvanishing for the same determinant used
-in the global size estimate. The two cofinal bounds for the ordinary
-queries remain open.
+**Application of the [last-mile review](../docs/reports/rh_ipra_last_mile/README.md).**
+The input and output of the tag decoder use plain exponent words.
+[Table packing](Lean/IPRADerivations/Algebra/FiniteSeries/WordTable.lean)
+and [projection](Lean/IPRADerivations/Algebra/FiniteSeries/WordProjection.lean)
+connect these to the degree blocks. [`corrected_words_table`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectedWords.lean)
+recovers the whole stored correction. The main exponent now comes from
+the network. [`coupling_transfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCouplingTransfer.lean) proves the
+prefactor transfer for that exponent given the low-degree condition on
+the residual and the arithmetic and routing hypotheses.
+
+[`coupling_grid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGridExpansion.lean) expands each power of the
+packed exponent over the two ordered words of power indices and edge
+labels. [`xi_product_list`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGridProduct.lean) follows both lists
+through every prefix, including the empty product.
+[`xi_product_frequency`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGridFrequency.lean) identifies each retained
+term with its packed frequency table and proves that every term above
+the degree limit vanishes. Equal monomials retain their multiplicities.
+[`diagonal_summand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDiagonalVector.lean) compares an individual
+admissible contribution with the original tagged summand modulo
+`p^(2d)`.
+
+[`word_transfer_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWordRead.lean) moves the correction across
+the normalized coordinate read. [`comparison_of_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparisonJet.lean)
+chooses one corrected plain prefactor before introducing the word and
+coordinate. Its inputs still include integrality, the original perturbed
+jet identity and the finite coefficient equality `exponentialRead`.
+
+**A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
+computes the signed row from the proposed rational norm. It is zero
+off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
+bound at the chosen clearing. For a Gram determinant, the
+[two-sided valuation bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeFloor.lean)
+and [Gram identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix.lean)
+allow [`local_stacks_of_gram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramModels.lean) to use different
+integral transforms at each prime. [`principal_net_of_stacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean)
+uses one coded majorant, evaluated at the mesh and horizon of the
+valuation row with the denominator extension. The four estimates are
+the size bound, weighted sum bound, common budget and period inequality.
+[`rh_of_gram_norms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean) applies this
+sufficient criterion at the cutoff and twice the cutoff.
+
+**Remaining application to RH.** Prove `exponentialRead` by summing
+the weighted tuple contributions and prefactor over exactly the tag
+box. Construct the actual local algebra, original jet and residual,
+including integrality and the comparison with the scalar target.
+Produce one family of independent short columns and its metric, prove
+the carry and lift estimates at the required primes, and bound the
+signed sum and archimedean size for the same determinant. The two
+cofinal norm witnesses remain open.
 
 **Direct iPRA alternative.** [rh_of_determinant_cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean)
 takes a finite list of cases for each of `cutoff` and `two * cutoff`.

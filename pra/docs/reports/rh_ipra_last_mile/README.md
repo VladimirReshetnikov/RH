@@ -44,3 +44,23 @@ State at commit `f2e8d181b` (13 December 2026, 21:00), seventeen minutes after t
 | 9. `OrdinaryRealization` | None. | Waits on 3 to 8. |
 
 After `rh_of_valuation_norms`, what a proof at each query has to supply in each generated model is: a positive scale, one nonzero rational norm with its clearing data, the rank fraction, the archimedean bound for that norm (`under`), and the net inequality (`principalNet`) for the valuation row of that same norm.
+
+## Further results at `6f245b76e`
+
+The [ordered power calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGridFrequency.lean)
+now gives the source frequency table for each retained pair of words.
+The empty product gives the unit and each over-degree pair contributes
+zero. [`word_transfer_read`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWordRead.lean)
+compares the normalized coordinates before and after correction.
+The [comparison theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparisonJet.lean)
+still takes `exponentialRead` as a hypothesis. Item 1 requires summing the
+weighted powers and prefactor against the original tag box. This finite
+identity is separate from item 6, which must identify the original CM jet.
+
+The [Gram criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean)
+uses one metric and one completed basis per query. The
+[local matrix calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramModels.lean)
+allows independent choices of integral transforms at each prime. The
+[global estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean)
+requires a common upper row evaluated at the exact valuation price.
+The two applications of `gramNorms` in `rh_of_gram_norms` remain open.

@@ -34,6 +34,24 @@ itself has no GRH imports.
 | Bound orders of vanishing of products, powers and scalar actions | [Order](Order.lean), [OrderPower](OrderPower.lean) |
 | Sum the outer convolution through order `m` | [IteratedProducts](IteratedProducts.lean), [TotalOrder](TotalOrder.lean) |
 | Extend sums by zero terms and replace the triangle with a full product | [Extend](Extend.lean), [Rectangle](Rectangle.lean), [GradedProduct](GradedProduct.lean) |
+| Split sums into equal blocks and flatten a product of two sums | [Blocks](Blocks.lean), [CartesianSums](CartesianSums.lean) |
+| Expand a product of sums or a power as a sum over ordered tuples | [TupleProduct](TupleProduct.lean), [TupleChoices](TupleChoices.lean), [TupleSums](TupleSums.lean), [TupleExpansion](TupleExpansion.lean) |
+| Multiply single monomials and handle truncation | [Monomial](Monomial.lean), [MonomialShift](MonomialShift.lean), [MonomialProduct](MonomialProduct.lean) |
+| Read a sum of monomials and count equal addresses | [OccurrenceList](OccurrenceList.lean), [OccurrenceCount](OccurrenceCount.lean) |
+| Multiply two lists of occurrences | [OccurrencePairs](OccurrencePairs.lean), [OccurrenceProduct](OccurrenceProduct.lean), [OccurrenceScale](OccurrenceScale.lean) |
+| Pack and project plain word tables and test the degree of a sum | [WordTable](WordTable.lean), [WordProjection](WordProjection.lean), [WordIndicator](WordIndicator.lean) |
+| Transfer vanishing and finite sums from plain to packed tables | [WordLow](WordLow.lean), [WordSums](WordSums.lean), [WordLift](WordLift.lean) |
+| Expand a double sum by an ordered pair of words | [WordRows](WordRows.lean), [WordGrid](WordGrid.lean), [WordExpansion](WordExpansion.lean) |
+| Pack occurrence lists and handle the empty product and omitted degrees | [WordOccurrences](WordOccurrences.lean), [WordOverflow](WordOverflow.lean) |
+
+## Counting repeated monomials
+
+`evalOccurrences` adds one monomial per index. The address and the
+coefficient each have an evaluation program. For two lists of lengths
+`m` and `k`, `eval_product` puts a pair `(i,j)` at `i*k+j`. If two
+choices of labels yield the same monomial, the square includes both
+mixed orders. The right factor varies fastest. A source enumeration
+whose left factor varies fastest can use commutativity before expansion.
 
 ## Multivariate coefficients
 
@@ -49,6 +67,13 @@ and degree limit `d`. Use [KroneckerDegrees](../../Foundations/KroneckerDegrees.
 to check a word. [WordSupport](WordSupport.lean) proves closure of this
 index test. [WordOrder](WordOrder.lean) converts vanishing in low total
 degrees into vanishing on an initial segment of the table.
+
+Keep the two storage conventions separate. A raw table stores a vector
+at the exponent word alone. `wordTable` packs it into degree blocks
+and sets invalid slots to zero. `wordProjection` recovers raw entries
+by computing their total degree. A supported table round-trips at
+each bounded position. Equality of the entire code also requires the
+sequence representation at the prescribed length.
 
 ## Why a triangular sum can be a product
 

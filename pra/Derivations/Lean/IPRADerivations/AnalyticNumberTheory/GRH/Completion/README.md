@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,180 Lean modules** on 13 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,211 Lean modules** on 13 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -35,7 +35,7 @@ Census of 13 December 2026, by filename prefix. The subjects are taken from the 
 
 | Prefix | Modules | Added | Subject |
 |---|---:|---|---|
-| `TerminalNull*` | 2,124 | 13 Dec | The local estimate under construction for the determinant claim: weighted null frames over the residue field, Frobenius pairings at finite precision, detection of a surviving coordinate, the derivative comparison. The ledger states that the determinant estimate is open. |
+| `TerminalNull*` | 2,146 | 13 Dec | The local estimate under construction for the determinant claim: weighted null frames over the residue field, Frobenius pairings at finite precision, detection of a surviving coordinate, the derivative comparison. The ledger states that the determinant estimate is open. |
 | `SpreadNeighbor*` | 995 | 11–13 Dec | Neighbour lattices of the lattice route: lines over the residue field, trace forms and their class splits. |
 | `TerminalVacuum*` | 609 | 12–13 Dec | Finite Fourier normalization and vacuum samples. |
 | `TwistTheta*` | 594 | 11 Dec | Theta weights and their twists, with exponent-cleared rational bounds. |
@@ -44,9 +44,9 @@ Census of 13 December 2026, by filename prefix. The subjects are taken from the 
 | `RHContour*`, `WeightedContour*` | 291 | 9–13 Dec | The contour form of the root exclusion, ending in `WeightedContourChartPrincipal.rh_of_chart_frontier_principal`. |
 | `TerminalIndex*` | 147 | 11–12 Dec | Index and price tests in the monic quotient. |
 | `TerminalRate*` | 82 | 12–13 Dec | The rate account of a sample: ceilings, margins and the balance. |
-| `Ordinary*` | 83 | 12–13 Dec | Criteria for the RH judgment (samples, generated models, determinant witnesses and cases) and the equivalences `OrdinaryDerivability`, `OrdinaryModelDerivability`, `OrdinaryDominantDerivability`, `OrdinaryHypothesisDerivability`. |
+| `Ordinary*` | 85 | 12–13 Dec | Criteria for the RH judgment (samples, generated models, determinant witnesses and cases) and the equivalences `OrdinaryDerivability`, `OrdinaryModelDerivability`, `OrdinaryDominantDerivability`, `OrdinaryHypothesisDerivability`. |
 | `TerminalJet*` | 54 | 13 Dec | Divisibility of integral homogeneous jets (the factorial estimate). |
 | `TerminalModel*` | 46 | 12–13 Dec | Countable models of the axioms applied to the terminal bounds: `TerminalModelScalar.rh_of_models`, hulls, generated models. |
-| `TerminalDeterminant*` | 45 | 13 Dec | The determinant claim: the product inequality, the dimensions, the schedule and the norm test. |
+| `TerminalDeterminant*` | 52 | 13 Dec | The determinant claim: the product inequality, the dimensions, the schedule and the norm test. |
 | `RHRoot*` | 7 | 9–12 Dec | The root exclusion: `RHRootGuardExclusion.rh_of_root_exclusion` and its form in countable models. |
 | `Semantic*Ordinary`, `HypothesisModelDerivability`, `DirichletHypothesisDerivability` | 4 | 13 Dec | What the RH and GRH sentences mean (`literal_rh_iff_riemannHypothesis`) and when their judgments hold. |
