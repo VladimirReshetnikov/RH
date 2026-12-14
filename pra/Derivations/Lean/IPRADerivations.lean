@@ -736,6 +736,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RatioEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.DegreeReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivisionReading
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.WideRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueWord
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyWords
