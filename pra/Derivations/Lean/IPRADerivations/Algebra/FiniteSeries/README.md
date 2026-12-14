@@ -355,6 +355,38 @@ and [scalar maps](ScalarMap.lean) control the scalar operations.
 pair](SlopeMatch.lean) allow the integral twist relation to be
 checked in an extension.
 
+## Evaluating a univariate jet on many inputs
+
+[`evalJet`](JetEvaluation.lean) reads coefficients through degree
+`d` from a table and evaluates at an argument of output length `N`.
+For [products and powers](EvaluationProduct.lean) and
+[monomials](EvaluationMonomial.lean) supply an order bound `a` on the
+argument with `N ≤ a(d+1)`. This discards the omitted tail.
+[Linearity](EvaluationLinear.lean) and [change of coefficient
+algebra](EvaluationMap.lean) require no order bound.
+[Vanishing and the linear term](EvaluationOrder.lean) handle arbitrary
+jet codes, including the unit multiplication in a first power.
+
+For a supported homogeneous linear form the [degree of an
+address](EvaluationDegree.lean) selects one input coefficient.
+[The entry formula](EvaluationEntry.lean) reads that coefficient
+times the corresponding entry of the same power of the form.
+
+* [Univariate rescaling](JetRescale.lean) uses either natural scalars
+  or coefficients of the algebra. [Rescaling a sum](RescaleSum.lean)
+  and homogeneity give the [natural dilation](EvaluationDilation.lean)
+  and [coefficient rescaling](EvaluationRescale.lean) laws. A multiplier
+  of the [argument](EvaluationArgument.lean) can be included in the table.
+* [Twist evaluation](EvaluationTwist.lean) lifts one integral relation
+  to all such forms. [Initial values](JetRescaleInitial.lean),
+  [division by unit series](UnitQuotient.lean) and the
+  [quotient by a twist](TwistQuotient.lean) compute the candidate
+  factor before testing divisibility.
+* The [Frobenius solution](FrobeniusMonomial.lean) on a linear monomial
+  [evaluates](EvaluationFrobenius.lean) to the solution on the rescaled
+  argument. [Halving a prefix](HalfPrefix.lean) in odd characteristic
+  gives the [quadratic weight after substitution](EvaluationHalf.lean).
+
 ## Taylor coefficients and derivatives
 
 [Binomial convolution](BinomialConvolution.lean) is the product rule

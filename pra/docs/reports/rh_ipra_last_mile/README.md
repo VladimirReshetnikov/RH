@@ -868,3 +868,96 @@ curve constants and parameter packet, establish the reduced equations
 and projection, and prove the integral twist with its residue and
 extension data from CM. The read of the original product, the denominator
 bound and the global determinant and cofinality arguments remain open.
+
+## The univariate twist and the two reduced polynomials through `3ad3aec13`
+
+**Item 6.** [`comparison_of_univariate_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnivariateJet.lean)
+uses a single character and one coefficient divisibility test for
+the whole matrix. In the inert branch this includes just one choice
+of extension. [`comparison_of_matched_jet`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatchedJet.lean)
+also computes both of the reduced series. The remaining comparison
+between their values and the high precision correction takes place
+after evaluation on the forms.
+
+### Test the quotient before substituting any form
+
+Write `N = d+1`, `q = p^(2d)`. First compute the [univariate split
+curve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnivariateCurve.lean) `Y` with `N` coefficients. Multiply
+the cleared core by the [quadratic exponential](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEvaluateQuadratic.lean)
+and include the parameter `X` by rescaling degree `j` by `X^j`.
+The parameter can be a nonunit. Removing it before testing
+divisibility could change the test.
+
+Use the character `z` and exponent `s` of the Euler criterion.
+In the inert case map the univariate table into the extension
+first. Form the following products truncated through degree `d`.
+
+```text
+T(t) = Y(zt)^s
+Q(t) = T(t)^(q^N − 1) Y(t)
+```
+
+The [constant term calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesInitial.lean) and
+[period theorem](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ModulusPeriod.lean) give `T^(q^N) = 1`.
+The [inverse power](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnitQuotient.lean) computes the quotient
+in the finite algebra, including when the algebra has zero divisors.
+At each index `j` require every coordinate of `Qⱼ` to be divisible
+by `p^j`. Then [divide the coordinates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnivariateDivision.lean)
+to obtain `W` with `Y(t) = T(t) W(pt)`.
+[Both implications](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIntegralTwist.lean) hold at the working
+precision. The separate primitive residue test is unchanged.
+
+For a linear form `B` the [substitution](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/JetEvaluation.lean) of
+`B` into a univariate series respects [products](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationProduct.lean),
+[dilation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationDilation.lean), [coefficient rescaling](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationRescale.lean)
+and [coefficient maps](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationMap.lean). In particular
+[`matrix_twists_of_series`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesTest.lean) supplies every
+witness by evaluating the same `W`.
+
+### Compute the reduced exponent
+
+Work in the full auxiliary field. Let `α` be the argument scale
+and `λ` the exponent multiplier. With `u = p²` in the inert case
+and `u = p` in the ramified case form
+
+```text
+y(t) = ∑_{0 ≤ i < d} (αt)^(u^i)  mod t^(d+1).
+```
+
+The next power has degree greater than `d`, so this solves
+[`y = αt + y^u`](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusMonomial.lean). The [inert
+exponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedInert.lean) is `λ y^(p+1)`.
+At an [odd ramified prime](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedRamified.lean) use `λ y²`
+and halve its quadratic coefficient. The [halved prefix](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationHalf.lean)
+gives exactly the doubling equation below the cubic block.
+For positive `d`, [every solution of the reduced equations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedSeries.lean)
+has this same exponent after evaluation on the row.
+
+For a packed address of degree `j` compare the two products
+
+```text
+fⱼ · [address] B^j       and       Eⱼ · [address] L^j
+```
+
+where `B` is the high precision row, `L` is its auxiliary Fourier
+row and `E` is the reduced exponent polynomial above.
+[Read the degree](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationEntry.lean) and multiply in each
+original algebra, then retain the first `I` coordinates modulo `p`.
+Multiplication in the auxiliary field can move high coefficients
+back into low positions. [The equivalence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatchedRows.lean)
+compares the retained entries without commuting projection with
+multiplication in that field.
+
+Run [`python3 tests/curve_substitution.py`](tests/curve_substitution.py).
+The tests compare the inverse power with recursive division, reuse
+a single witness on two forms and check the reduced equations at
+2, 3 and 5. For the two quadratic examples, dropping the extension
+coordinate breaks the twist.
+
+**Remaining work.** The computed polynomials solve the finite
+reduced equations. Identifying their retained entries with the
+actual high precision data still requires a compatible coefficient
+presentation and matrix. The slope rows, quotient divisibility,
+character and extension data must be established from the CM
+construction. The original arithmetic reads and the global
+determinant and norm obligations remain open.

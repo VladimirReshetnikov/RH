@@ -12686,8 +12686,23 @@ and order from the matrix and two initial zeros.
 [`comparison_of_matrix_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixJet.lean) requires one such
 coefficient list, the matrix, the curve constants, the projected
 reduced equations and integral twist data on each form, the
-parameter packet and both arithmetic reads. Constructing these
-inputs for the actual CM curve remains open.
+parameter packet and both arithmetic reads. The next
+criterion computes the twist witnesses and the reduced tables.
+
+**One twist test and explicit reduced tables.** Form the
+[univariate curve](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnivariateCurve.lean) and compute its
+[quotient by the character twist](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIntegralTwist.lean) at
+precision `p^(2d)`. Divisibility by `p^j` in degree `j` computes
+one integral witness. [Substitution on the matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesTest.lean)
+uses a common character and, in the inert case, a common extension.
+[The reduced exponents](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedSeries.lean) come from a finite
+Frobenius sum. For each address, multiply the selected coefficient
+by the corresponding entry of the power of the form in each original
+algebra. [Compare](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatchedRows.lean) the first `I` coordinates
+of the products modulo `p`.
+[`comparison_of_matched_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatchedJet.lean) still needs
+the equality of these projections, the slope equations, twist
+divisibility and residue, the CM data and both arithmetic reads.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
@@ -12723,8 +12738,8 @@ necessary for the same witnesses.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
-the matrix criterion or one of the other sufficient tests and
-agreement on retained coordinates.
+the matched coefficient criterion or one of the other sufficient
+tests with the corresponding arithmetic reads.
 Prove integrality and identify the product entries with the original
 scalar coefficients at a sufficient precision. Produce one family
 of independent short columns and its metric, prove
