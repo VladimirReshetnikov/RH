@@ -11796,12 +11796,46 @@ Here is why these checks are sufficient.
   [LiftSubst.graded_of_source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceRows.lean)
   supplies all live rows to the graded selector theorem.
 
-**Remaining application to RH.** Construct this expansion for the
-actual theta jet. Derive its projected scalars with the rounded
-correction, prove the source approximation, and identify the
-natural contractions with the substituted coefficients modulo
-`p^d`. Choose the actual selectors and permutations, bound their
-counts and fees, and prove nonvanishing for the same determinant
+#### Recovering the columns from the source polynomial
+
+[LiftDual.expansion_selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingExpansionSelector.lean) replaces check 3 by
+one [identity on the source variables](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceIdentity.lean) per term. At any
+assignment in the lifted algebra, sum the source monomials with
+multiplicities `R(j,t)`, retaining the words of degree `d`. This
+sum must give the selected coupling powers times the prefactor
+monomial. The identity is independent of the output label and
+coordinate.
+
+* [Exchanging the sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingContractionEvaluation.lean) shows that the polynomial
+  whose coefficients are the natural contractions evaluates to this
+  source sum on the assignment induced by the transpose. On the
+  same assignment the substituted product gives the other side.
+  [One adaptive sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSampleSeparation.lean) therefore recovers the
+  [column congruence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceMatch.lean) modulo `p^d`.
+* For `N` output slots and `U` source variables put `T = (d+1)^N d`.
+  The [exponents of the substituted product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingBoundSource.lean) are at most
+  `T + TU`. Take output width `W` greater than this bound and
+  covering the output labels. The [input grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceGrid.lean) covers
+  the old grid, all `(d+1)^U` possible source words and `d+W+1`.
+  Its existing guard then covers the [separation depth](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingOutputPrecision.lean)
+  `d (W+1)^W`. The [wider selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors.lean)
+  gives the same cleared estimate.
+* For a homogeneous list of degree `d`,
+  [LiftSubst.read_word_list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingWordCoefficients.lean) constructs the coefficients
+  by counting equal exponents and proves that reading the resulting
+  table gives the sum of the monomials with all repetitions. The
+  [two-variable factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLettersTerm.lean) has the required value even
+  when both indices coincide. The [product law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingWordProduct.lean) and
+  [induction over coupling powers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingWordBlocks.lean) give the exact degree
+  and value of an ordered product once these properties are known
+  for each selected coupling.
+
+**Remaining application to RH.** Form the exponent lists for the
+routed couplings, include the prefactor monomial and use the
+multiplicity construction for the actual theta jet. Derive the
+projected scalars with the rounded correction and prove the source
+approximation. Choose the actual selectors and permutations, bound
+their counts and fees, and prove nonvanishing for the same determinant
 used in the global size estimate. The two cofinal bounds for the
 ordinary queries remain open.
 
