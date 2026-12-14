@@ -319,6 +319,7 @@ import IPRADerivations.Algebra.FiniteSeries.CartesianSums
 import IPRADerivations.Algebra.FiniteSeries.OccurrencePairs
 import IPRADerivations.Algebra.FiniteSeries.OccurrenceList
 import IPRADerivations.Algebra.FiniteSeries.OccurrenceProduct
+import IPRADerivations.Algebra.FiniteSeries.WordOccurrences
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
