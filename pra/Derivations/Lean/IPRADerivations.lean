@@ -559,6 +559,8 @@ import IPRADerivations.Algebra.DividedPowers.MarkedCoordinate
 import IPRADerivations.Algebra.DividedPowers.MarkedTheta
 import IPRADerivations.Algebra.DividedPowers.MarkedGaussian
 import IPRADerivations.Algebra.DividedPowers.CurveMarkedTheta
+import IPRADerivations.Algebra.DividedPowers.MarkedSeptic
+import IPRADerivations.Algebra.DividedPowers.CurveMarkedSeptic
 import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
 import IPRADerivations.Algebra.DividedPowers.TableCoefficient
 import IPRADerivations.Algebra.DividedPowers.TableHalving
