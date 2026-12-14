@@ -64,7 +64,9 @@ theorem inert_three_computed (d S s : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     let z := coeffLift p k J r s Z
     let g := polynomialMapAction q J r s d (inst2 monicEvalBody a x) (num 11) A B C
     let E := inertCoordinate monicEvalBody evenRetraction p k D D d a J r s x y one one α g
-    Γ ⊢[PRAAx] parameterPacket q p D D R S (L u) V ⋏ curveDilation p d D D R S V a ⋏
+    Γ ⊢[PRAAx] splitCoeffMap monicEvalBody evenRetraction q D R S J r s x y ⋏
+      inverseNormResidue p k J r s Z two (septicNormError q J r s α) ⋏
+      parameterPacket q p D D R S (L u) V ⋏ curveDilation p d D D R S V a ⋏
       integralTwist p k J r s d two z two
         (jetMap monicEvalBody (succ d) x (curveSeries p k D R S X d a h)) ⋏
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
@@ -83,11 +85,12 @@ theorem inert_three_computed (d S s : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   obtain ⟨hs,ha,_⟩ := inert_three_curve k S one hk
   obtain ⟨curve,square,fixed,weight⟩ :=
     septic_three_transport c b monicEvalBody x hom (le_refl _) k a K rfl hk ha hs
-  obtain ⟨hα,_,norm,he,balance,speed,shift⟩ :=
+  obtain ⟨hα,sq,norm,he,balance,speed,shift⟩ :=
     septic_scalars b i M (inst2 monicEvalBody h x) hd hi square fixed weight
   let P := septicTableP q J r s M
   let e := septicShift q J r s M
   let w := septicCorrection q J r s M
+  refine .andI split (.andI (septic_norm_three k J r s α hk b.hF b.hR sq) ?_)
   refine inert_three_tests monicEvalBody evenRetraction d S J r s x y α A B C h P e w hd
     split maps.andE₂ (septic_table_a_initial q J r s M) (septic_table_b_initial q J r s M)
     hα (septic_table_p_initial q J r s M) norm he balance ?_
