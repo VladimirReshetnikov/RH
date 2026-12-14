@@ -289,6 +289,7 @@ import IPRADerivations.Algebra.FiniteSeries.TableSums
 import IPRADerivations.Algebra.FiniteSeries.Binomial
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
+import IPRADerivations.Algebra.FiniteSeries.SumExchange
 import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
