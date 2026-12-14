@@ -572,6 +572,8 @@ import IPRADerivations.Algebra.DividedPowers.MarkedGaussian
 import IPRADerivations.Algebra.DividedPowers.CurveMarkedTheta
 import IPRADerivations.Algebra.DividedPowers.MarkedSeptic
 import IPRADerivations.Algebra.DividedPowers.CurveMarkedSeptic
+import IPRADerivations.Algebra.DividedPowers.WeightedMarkedTheta
+import IPRADerivations.Algebra.DividedPowers.OrdinaryMarkedSquare
 import IPRADerivations.Algebra.DividedPowers.DescendedMarkedChange
 import IPRADerivations.Algebra.DividedPowers.CommonSepticCurves
 import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
