@@ -141,7 +141,8 @@ def main() -> int:
     loops = cycles(imports)
     outside = untracked(Path(sys.argv[1]))
     floating = [] if outside is None else sorted(
-        (name, module) for module, wanted in imports.items() for name in wanted if name in outside)
+        [(name, module) for module, wanted in imports.items() for name in wanted if name in outside]
+        + [(name, "the umbrella IPRADerivations.lean") for name in umbrella if name in outside])
     tracked = "not a git checkout, not checked" if outside is None else str(len(floating))
     print(f"imports of a source file that git does not track: {tracked}; "
           f"module names that differ only in letter case: {len(twins)}; import cycles: {len(loops)}")
