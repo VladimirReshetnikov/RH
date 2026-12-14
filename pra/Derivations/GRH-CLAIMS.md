@@ -3044,6 +3044,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalGramBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBound.lean) | Bounds a nonnegative rational below `(a/b)^r·(c/e)^k` by one natural numerator and denominator in the predicate `bounded`, and applies this to the Gram determinant. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramDiagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) | Constructs the diagonal metric `D` of a table of natural weights, computes its determinant and proves it nonsingular for positive weights. Shows that `Lᵀ D L` has the frame `L` and applies the bounds to both metrics. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) | Proves the same identification and both bounds for a metric presented by a weighted frame of rows, with caps on the weighted squared norms of the framed columns. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) | Shows that tables with equal rational cells have the same determinant, and applies the bounds to a metric whose cells equal those of `Lᵀ D L`, leaving its code unchanged. |
+| [`GRH/Completion/TerminalDeterminantGramCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | Prices the logarithm of the Gram determinant by the prices of two column caps with their column counts, allows every larger exponent, and proves the determinant nonzero for the metric `Lᵀ D L`. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -12989,10 +12991,19 @@ numerator and denominator. The [coordinate case](Lean/IPRADerivations/Analysis/L
 has `det H` equal to the product of the weights. The
 [diagonal matrix `D` of the weights](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) is such a metric,
 nonsingular for positive weights, and `Lᵀ D L` has the frame `L` for
-every square rational `L`. No `L` has been produced for the metric of an
-actual family. The step from this bound to the size bound `under` of the
-criterion is not written. The column norms of an actual family are not
-bounded.
+every square rational `L`. A metric given by its own table has the same
+frame when its cells equal those of `Lᵀ D L`
+([certificate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean)); its code and all other
+matrices stay as they are.
+[`certified_under`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) turns the bound into the
+size bound of the criterion: if `D·log` of the two caps is at most `α`
+and `β`, then `under` holds for the determinant at every exponent above
+`s·α + (m-s)·β`, and the determinant is not zero. This is the first
+route of Section 14.1 of the
+[frontier report](../docs/reports/rh_ipra_frontier/README.md). The
+criterion that feeds it into `gramNorms` is not written. No `L` has been
+produced for the metric of an actual family, and the column norms of an
+actual family are not bounded.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove

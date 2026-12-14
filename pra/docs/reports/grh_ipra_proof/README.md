@@ -20,7 +20,7 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 to 14 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `11bf0a61d` and has its own links to that commit. It records:
+The body of the report is still pinned to `22f696fb31ca`. A final section, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `c7d5f04a8` and has its own links to that commit. It records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - the state of the RH milestone in one table (sentence, means of existence, exactness of the reduction, criteria, the open step of each route, truth in the natural numbers, the judgment), and what the sentence means: it is true in the natural numbers exactly when Mathlib's `RiemannHypothesis` holds (`SemanticEquivalenceOrdinary.literal_rh_iff_riemannHypothesis`), and the judgment holds exactly when that hypothesis holds and the matrix holds at every nonstandard element of every countable model (`OrdinaryHypothesisDerivability.derivable_iff_riemannHypothesis`);
@@ -32,7 +32,8 @@ The body of the report is still pinned to `22f696fb31ca`. A final section, [`sec
 - the producers of the scalar witness: the signed height producer `TerminalSignedProducer.scalar_short`, whose inputs have producers, and the product-formula interface, reduced to the greedy data and four hypotheses on the long completion; with a correction of earlier versions;
 - a table of predicates that the derivations assume and never conclude, computed by `scripts/open_predicates.py`, with a correction of its first version (`scripts/frontier.py` lists, for one theorem, the statements that conclude each hypothesis, with `--fields` does the same for the membership conditions of a structure, and with `--open` lists everything a criterion asks for, following nested structures);
 - the fragments checked after the pin that bear on work packages A1-A2 and B2;
-- four modules of 14 December that bound the determinant of `Yᵀ H Y` by caps on column norms (`RationalGramFrame.framed_hadamard`, `RationalGramHadamard.gram_hadamard`, `RationalGramBound.fraction_bounded`, `RationalGramDiagonal.certified_bounded`): the first part of the size bound `under` that the criterion `rh_of_gram_norms` asks for. They were compiled here. The step to `under` and the caps for an actual family are open.
+- six modules of 14 December that bound the determinant of `Yᵀ H Y` by caps on column norms and derive the size bound `under` that the criterion `rh_of_gram_norms` asks for (`RationalGramFrame.framed_hadamard`, `RationalGramHadamard.gram_hadamard`, `RationalGramBound.fraction_bounded`, `RationalGramDiagonal.certified_bounded`, `RationalGramCertificate.factored_bounded`, `TerminalDeterminantGramCap.certified_under`). They were compiled here. The criterion that uses them and the caps for an actual family are open;
+- the second review, [`rh_ipra_frontier`](../rh_ipra_frontier/README.md) (14 December): what it changes, what of it was checked here and what was not.
 
 The addendum changes the status of no work package, so the registry under `artifacts/` and the generated tables are unchanged. The check scripts read `\cmod`, `\cdecl` and `\src`; the addendum uses the separate macros `\amod`, `\adecl` and `\asrc`, which `scripts/check_addendum_refs.py` checks against the checkout: the file exists, the cited name occurs in it, and a line range lies within the file.
 

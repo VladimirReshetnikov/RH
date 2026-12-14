@@ -38,6 +38,7 @@ The largest single development is the **work-in-progress formalization of Dirich
 - [`ipra_derivations_simplification_2026-12-05/`](docs/reports/ipra_derivations_simplification_2026-12-05/README.md) — proof-engineering guide for shortening existing proofs.
 - [`external_research_2026-12-10/`](docs/reports/external_research_2026-12-10/README.md) — three external research reports on the remaining inputs of the RH derivation (unverified proposals).
 - [`rh_ipra_last_mile/`](docs/reports/rh_ipra_last_mile/README.md) — a review of 13 December 2026 of what separates the reference Lean proof of RH from a derivation in iPRA, with a recommended target and an implementation order.
+- [`rh_ipra_frontier/`](docs/reports/rh_ipra_frontier/README.md) — the follow-up of 14 December 2026: a rank obstruction in the local comparison with a repair, CM map certificates, and what remains for the global family, the rank and the joint price.
 
 Earlier superseded reports — notably the original GRH-to-iPRA translation study — are archived in [`docs/archived/`](docs/archived/README.md).
 

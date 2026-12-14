@@ -69,3 +69,40 @@ uses ω = (1 + τ)/2. It is a separate example from the degree-seven
 map at τ. The report's theta quotient also needs a logarithmic
 identity. Existence and integrality of the seeds uniformly in the
 discriminant remain open.
+
+## The global side: the size bound and the proposed changes
+
+This section was added on 14 December at `c7d5f04a8` by the session that
+wrote the Hadamard modules. Sections 10.3 and 14.1 of the report concern
+the archimedean size of `Q = det(Yᵀ H₀ Y)`. Section 10.3 cites
+`gram_hadamard` and `gram_bounded`, observes that they match the metric
+through its determinant only, and proposes to factor
+`H₀ = L diag(aᵢ/bᵢ) Lᵀ` and to move the factor into the columns and into
+every local witness. The repository now has the same result in a form
+that moves nothing.
+
+| What the report asks | In the repository |
+|---|---|
+| Section 10.3: a diagonal form of the metric with the fee unchanged | [`RationalGramFrame`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) bounds `det(Yᵀ H Y)` for a metric presented by a weighted frame. [`RationalGramDiagonal`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonal.lean) gives the frame `L` to the metric `Lᵀ D L` (`certified_frame`). [`RationalGramCertificate`](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) gives it to any table `H` whose cells equal those of `Lᵀ D L` (`factored_bounded`). The code of `H`, the matrix `Y` and the local witnesses are unchanged, so there are no two fees to compare. |
+| Section 14.1, first route: from `0 < \|Q\| ≤ U/V` to `under` at the exponent `h·a` | [`TerminalDeterminantGramCap`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean): `framed_under`, `certified_under` and `under_weaken`. If `D·log` of the two caps is at most `α` and `β`, then `D·log\|Q\| ≤ γ` for every `γ ≥ s·α + (m−s)·β`. Take `m = hv` and `s = hr`. |
+| Section 14.1, second route: the natural cross product for `ceilingNorms` | Not written. |
+| Section 10.3: the factorization itself (first positive pivot, Schur complement) | Not written. The modules take `L` and the weights as given. |
+| Section 14.1: a separate cap for each column | Not written. The bound has two caps. |
+
+Section 15 lists ten first changes. Change 3 is covered as above.
+Changes 1 and 2 are the two files in [`outlines/`](outlines/). At
+`c7d5f04a8` the library contains none of `original_net_mono`,
+`principal_net_of_unsplit`, `comparison_product_floor` and
+`finite_product_floor`. The outlines were not elaborated in this
+session. `UnsplitNet.lean` imports `TerminalDeterminantValuationModels`,
+which rests on 8,115 modules, 4,172 of them out of date in this session's
+cache. `SelectorAdapters.lean` imports four `TerminalNull…` modules that
+rest on about 10,200 modules each. A rebuild is running here and will
+take most of a day. A session with the determinant route compiled can
+elaborate `UnsplitNet.lean` directly.
+
+The two standalone files were elaborated in this session as well, with
+Lean 4.32.0. Their eight axiom reports agree name by name with
+`lean/check.txt` and `lean/euler-check.txt`. For this section,
+Sections 1 to 5 and 9 to 16 of the report were read in full, and
+Sections 6 to 8 by their headings.
