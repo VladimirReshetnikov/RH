@@ -323,6 +323,8 @@ import IPRADerivations.Algebra.FiniteSeries.Binomial
 import IPRADerivations.Algebra.FiniteSeries.UnitBinomial
 import IPRADerivations.Algebra.FiniteSeries.UnitTail
 import IPRADerivations.Algebra.FiniteSeries.UnitOrder
+import IPRADerivations.Algebra.FiniteSeries.ModulusTail
+import IPRADerivations.Algebra.FiniteSeries.ModulusPeriod
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
 import IPRADerivations.Algebra.FiniteSeries.SumExchange
