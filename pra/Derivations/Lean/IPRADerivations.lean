@@ -363,6 +363,8 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationLinear
 import IPRADerivations.Algebra.FiniteSeries.EvaluationProduct
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMap
 import IPRADerivations.Algebra.FiniteSeries.JetRescale
+import IPRADerivations.Algebra.FiniteSeries.JetRescaleLinear
+import IPRADerivations.Algebra.FiniteSeries.JetRescaleAction
 import IPRADerivations.Algebra.FiniteSeries.JetDilationEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RescaleSum
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMonomial
