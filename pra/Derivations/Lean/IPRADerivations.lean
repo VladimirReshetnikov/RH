@@ -354,6 +354,8 @@ import IPRADerivations.Algebra.FiniteSeries.JetEulerRectangle
 import IPRADerivations.Algebra.FiniteSeries.LogWeightSums
 import IPRADerivations.Algebra.FiniteSeries.LogWeightEuler
 import IPRADerivations.Algebra.FiniteSeries.LogDifferentialLaw
+import IPRADerivations.Algebra.FiniteSeries.RightProductCongruence
+import IPRADerivations.Algebra.FiniteSeries.LogDifferentialProduct
 import IPRADerivations.Algebra.FiniteSeries.LogWeightInner
 import IPRADerivations.Algebra.FiniteSeries.RootPowerAction
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
