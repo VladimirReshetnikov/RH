@@ -633,6 +633,7 @@ import IPRADerivations.Algebra.FiniteSeries.WeightedExchange
 import IPRADerivations.Algebra.FiniteSeries.CoefficientActionSum
 import IPRADerivations.Algebra.FiniteSeries.SumDelta
 import IPRADerivations.Algebra.FiniteSeries.MonomialUnit
+import IPRADerivations.Algebra.FiniteSeries.MonomialScale
 import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
