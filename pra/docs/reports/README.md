@@ -40,7 +40,7 @@ Contents: `report.tex` with `chapters/`, `report.pdf`, and `scripts/` (inventory
 
 *Dirichlet GRH in iPRA: Architecture, Existing Derivations, and Completion Roadmap.*
 
-The unified guide and completion roadmap for [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH`](../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md), pinned to commit `1a695e29f758` (8 December 2026; 2,911 Lean files, including 296 in `GRH/Completion`). Each mathematical subsystem is covered once — presenting both what is already proved and what remains open:
+The unified guide and completion roadmap for [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH`](../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md), pinned to commit `22f696fb31ca` (8 December 2026; 2,928 Lean files, including 313 in `GRH/Completion`). A final section, the addendum of 12 and 13 December, is pinned separately to a later commit: it tabulates the state of the ordinary RH milestone `Prf PRAAx [] RiemannIPRA.RH` (not proved), says what the sentence means and what has to be proved, and describes the two open routes. Each mathematical subsystem is covered once — presenting both what is already proved and what remains open:
 
 - the exact arithmetic reductions of `RiemannIPRA.GRH`, evaluators, certificates, contours, changed-level transfer, and Hecke-colength / Smith pipelines;
 - the report branch, reduced to four finite-mesh polynomial floors (`RetainedMeshFloorGoal.grh_of_mesh_floors`);
