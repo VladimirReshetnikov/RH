@@ -417,6 +417,11 @@ import IPRADerivations.Algebra.DividedPowers.TableProduct
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
 import IPRADerivations.Algebra.DividedPowers.TableDerivative
+import IPRADerivations.Algebra.DividedPowers.TableReduction
+import IPRADerivations.Algebra.DividedPowers.TableQuotient
+import IPRADerivations.Algebra.DividedPowers.TableRing
+import IPRADerivations.Algebra.DividedPowers.TablePrefix
+import IPRADerivations.Algebra.DividedPowers.TableDifferential
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
