@@ -408,6 +408,8 @@ import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit
 import IPRADerivations.Algebra.FiniteSeries.CoefficientLift
+import IPRADerivations.Algebra.FiniteSeries.CoefficientFrobenius
+import IPRADerivations.Algebra.FiniteSeries.PrimitiveLift
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
