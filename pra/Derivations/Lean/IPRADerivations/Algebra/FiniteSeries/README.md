@@ -859,3 +859,6 @@ The result is m times its constant coefficient.
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.
+
+[ScalarCoordinates](ScalarCoordinates.lean) transports an entire table of
+scaled initial coordinates along a coefficient map preserving natural scalars.
