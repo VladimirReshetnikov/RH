@@ -165,4 +165,31 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (N M : PTm n)
   fail_if_success (have _ : Γ ⊢[PRAAx] .all (var 0 ≐ var 0) ⋎ neg (.all (var 0 ≐ var 0)) := by ipra_bdec)
   exact .andI hUnb hDec
 
+/-! ## Arity-independent instances in induction and bounded quantifier bounds -/
+
+private class UniformOperation where
+  op {n : ℕ} : PTm n → PTm n
+  subst_op {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    Syn.subst σ (op x) = op (Syn.subst σ x)
+
+open UniformOperation
+
+private example [UniformOperation] {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] op N ≐ op N := by
+  ipra_binduct N using [subst_op]
+  · exact .eqRefl _
+  · exact .eqRefl _
+
+private example [UniformOperation] {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] op N ≐ op N := by
+  ipra_binduct_upto N using [subst_op]
+  · exact .eqRefl _
+  · exact .eqRefl _
+
+-- Lowering the bound through the binder must preserve the same instance.
+private example [UniformOperation] {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (op (Syn.shift N)) ⟶ var 0 ≐ var 0) ⋎
+      neg (.all (lt (var 0) (op (Syn.shift N)) ⟶ var 0 ≐ var 0)) := by
+  ipra_bdec using [Syn.shift, subst_op]
+
 end LeanProofs.IPRA.Checks.BoundedInductTacticTests

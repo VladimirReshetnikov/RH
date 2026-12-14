@@ -264,11 +264,13 @@ private def abstractApp (depth : Nat) (n n1 : Expr) (e : Expr)
       let pDecl ← param.fvarId!.getDecl
       if some param.fvarId! == arityParam? then
         optArgs := optArgs.push (some n1)
+      else if arityParam?.isSome && !hasAnyFVar depVars pDecl.type then
+        -- Keep arity-independent instances. Re-synthesizing one inside
+        -- the telescope can capture a temporary local instance.
+        optArgs := optArgs.push (some arg)
       else if pDecl.binderInfo.isInstImplicit then
         depVars := depVars.insert param.fvarId!
         optArgs := optArgs.push none
-      else if arityParam?.isSome && !hasAnyFVar depVars pDecl.type then
-        optArgs := optArgs.push (some arg)
       else if let some tyKind ← classifyTypeArg n arg then
         depVars := depVars.insert param.fvarId!
         match tyKind with
@@ -580,11 +582,11 @@ private partial def unshiftApp? (k k1 : Expr) (e : Expr)
       let pDecl ← param.fvarId!.getDecl
       if some param.fvarId! == arityParam? then
         optArgs := optArgs.push (some k)
+      else if arityParam?.isSome && !hasAnyFVar depVars pDecl.type then
+        optArgs := optArgs.push (some arg)
       else if pDecl.binderInfo.isInstImplicit then
         depVars := depVars.insert param.fvarId!
         optArgs := optArgs.push none
-      else if arityParam?.isSome && !hasAnyFVar depVars pDecl.type then
-        optArgs := optArgs.push (some arg)
       else if let some tyKind ← classifyTypeArg k1 arg then
         depVars := depVars.insert param.fvarId!
         match tyKind with
