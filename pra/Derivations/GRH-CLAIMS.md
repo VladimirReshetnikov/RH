@@ -12963,6 +12963,15 @@ and [theta addition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/Te
 are now available on the cleared history. The coefficient extension,
 uniform CM input and global bounds remain open.
 
+The [polynomial factor theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesFactor.lean)
+absorbs the Gaussian correction on the actual curve series.
+Given a symmetry, curve dilation, polynomial test and the
+required scalar and generator data, the
+[twist theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDilationTwist.lean)
+recovers index divisibility and proves the integral twist.
+The degree-seven example checks the differential test. Its
+exponent cannot supply the required inverse at 7.
+
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
 off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)

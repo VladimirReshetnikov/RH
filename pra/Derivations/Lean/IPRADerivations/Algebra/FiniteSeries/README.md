@@ -614,3 +614,16 @@ then removes the factorial in [PrimeSquareResidue](PrimeSquareResidue.lean).
 [EvaluationOrigin](EvaluationOrigin.lean) reads the constant of an
 ordinary substitution. The outer degree bound and the length of the
 output may be chosen independently.
+
+[MonomialScale](MonomialScale.lean) and [MonomialRescale](MonomialRescale.lean)
+compute a monomial power with a scalar multiplier and the action of a
+change of variable on a monomial. [EvenMonomialSum](EvenMonomialSum.lean)
+and [EvenMonomialRead](EvenMonomialRead.lean) read the quadratic
+exponential one row at a time. [RescaleProducts](RescaleProducts.lean)
+moves rescaling through products and powers.
+
+[FilteredDilation](FilteredDilation.lean) recovers a dilation witness
+before a filtered coordinate change, including the power lost by
+shifting. [TwistQuotientFactor](TwistQuotientFactor.lean) reduces
+the twist quotient to a power of a single factor when the exponents
+are inverse modulo the period of a principal unit.

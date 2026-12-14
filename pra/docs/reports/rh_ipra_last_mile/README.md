@@ -1656,3 +1656,39 @@ also works in characteristic two.
 [Regression tests](tests/euler_theta.py) exercise the identity
 over rings with zero divisors, perturb its last row and check
 the degree-seven theta quotient modulo 37² and 53².
+
+## From one polynomial to the integral twist through `8598b4079`
+
+**Items 6 and 7.** Write T for the theta series with the constant
+term of its logarithmic derivative's derivative set to zero, and
+Q(h) for exp(p h t²). For F(t) = T(pt) Q(h) the
+[polynomial factor theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesFactor.lean)
+gives the following identity, also after rescaling t by X.
+
+```
+F(zt) = F(t)^j P(x(pt)).
+```
+
+The [raw quotient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaQuotient.lean) has
+an extra factor G(pt) with G′ = −e t G. For −e = 2u the
+[weighted Gaussian](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGaussianRows.lean) is Q(pu).
+Thus pu + z² h = j h absorbs the correction. The identities
+use integral tables throughout, even when 2 or a factorial
+is a zero divisor.
+
+The [degree-seven test](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThetaTest.lean)
+takes k² = 7, i² = −1, a² = 3k, z = ik and 14b + e = 4k.
+At b = 0 and p = 7 take e = 4k, u = −2k, h = −k.
+[Regression tests](tests/gaussian_quotient.py) check this factor
+identity in a ramified ring, perturb h, and test the Gaussian
+at four primes. The exponent 7 has no inverse modulo 7, so this
+example alone cannot supply the twist.
+
+For the [integral twist](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDilationTwist.lean),
+one symmetry and the filtered dilation give
+[index divisibility](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDilationIndex.lean) after
+undoing the coordinate change. Substitution carries the dilation
+through x and P. The [quotient calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistQuotientFactor.lean)
+then uses an inverse of j modulo q^(d+1). The required generator,
+inverse, scalar identities, polynomial test and dilation are
+hypotheses. A uniform family of such data remains to be constructed.

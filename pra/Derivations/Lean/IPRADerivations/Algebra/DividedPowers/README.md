@@ -202,3 +202,33 @@ uses this argument with D = 1 − x(rz)x(sz). For a computed
 history use [CurveThetaAddition](CurveThetaAddition.lean), then
 [WeightedThetaAddition](WeightedThetaAddition.lean) for any
 multiplicative weights that preserve the constant term.
+
+## Polynomial theta quotients
+
+[ThetaPower](ThetaPower.lean) handles a variable natural exponent.
+[ThetaQuotientSpeed](ThetaQuotientSpeed.lean) and
+[ThetaQuotientCorrection](ThetaQuotientCorrection.lean) reduce the
+quotient to a cleared differential identity. Use
+[TableSecondDerivative](TableSecondDerivative.lean) and
+[ThetaPolynomialTest](ThetaPolynomialTest.lean) to check that
+identity after substitution. [ThetaRationalMap](ThetaRationalMap.lean)
+uses the numerator of the map when its denominator is the square
+of the proposed theta polynomial. For a concrete degree-seven
+example see [SepticCertificate](SepticCertificate.lean),
+[SepticThetaValues](SepticThetaValues.lean) and
+[SepticThetaTest](SepticThetaTest.lean).
+
+[TableMonomial](TableMonomial.lean) gives the index multiplier
+needed to prove G′ = −e t G in [TableGaussian](TableGaussian.lean).
+[GaussianRows](GaussianRows.lean) computes G by recurrence,
+[GaussianParity](GaussianParity.lean) gives the odd product in
+even degree, and [GaussianWeights](GaussianWeights.lean) extracts
+the quadratic parameter under −e = 2u.
+
+[CurveThetaQuotient](CurveThetaQuotient.lean) and
+[CurveThetaGaussian](CurveThetaGaussian.lean) apply the differential
+test to histories. [WeightedThetaQuotient](WeightedThetaQuotient.lean)
+and [CurveThetaJet](CurveThetaJet.lean) convert the identity to
+ordinary jets. [OrdinaryRescale](OrdinaryRescale.lean) and
+[OrdinaryFactor](OrdinaryFactor.lean) recover equality of the
+rescaled tables themselves.

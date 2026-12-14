@@ -107,6 +107,14 @@ in the library.
   include the theta polynomial of section 6. At k = 0 in
   characteristic seven the translated y-coordinate retains
   a term 4ax⁷ unless it vanishes for a further reason.
+* **Sections 6 and 7, polynomial quotient.** The
+  [degree-seven certificate](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThetaTest.lean)
+  checks the differential identity with a Gaussian correction.
+  The [factor theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesFactor.lean)
+  handles arbitrary exponents. The [twist theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDilationTwist.lean)
+  also needs a generator with an invertible exponent, a compatible
+  scalar correction and the curve dilation. See the
+  [calculation and tests](../rh_ipra_last_mile/README.md#from-one-polynomial-to-the-integral-twist-through-8598b4079).
 * **Section 9.** The two [product floor theorems](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSelectorFloors.lean)
   take either a comparison or a finite source at the changed
   row's trace height. Both require a tariff after subtracting
