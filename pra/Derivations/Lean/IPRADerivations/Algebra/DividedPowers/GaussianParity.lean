@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.DividedPowers.GaussianRows
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
+import IPRADerivations.Combinatorics.FactorialEven
 
 /-! # Explicit coefficients of the Gaussian correction
 
@@ -14,6 +15,7 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.TableRing
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.Combinatorics.FactorialEven (odd_product_succ)
 open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,14 +38,6 @@ private theorem gaussian_factor (q F R S e a b V : PTm n)
     coeff_scalar_right _ _ _ _ _ _ _ hq hF,scale_mul _ _ b a _ hq,mul_comm b a,
     scale_mul _ _ (pred q) (a*b) _ hq,mul_comm (pred q) (a*b),scale_mul _ _ (a*b) (pred q) _ hq]
     using [subst_coeffScale,subst_coeffMul]
-
-omit [Coefficients] in
-private theorem odd_product_succ (j : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF (succ (var 0 + var 0))) (succ j) zero ≐
-      ap2 (prodF (succ (var 0 + var 0))) j zero * succ (j+j) := by
-  refine (prod_succ _ _ _).eqTrans (congrMul (.eqRefl _) ?_)
-  simp
-  exact .eqRefl _
 
 theorem gaussian_row_even (q F R S e j : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
