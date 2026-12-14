@@ -11041,9 +11041,14 @@ A source search of all 8,573 found no second instance of this loop and no use
 of the reserved word `as` as a bound name. A defect of another form would not
 be found by a search.
 
-**Wanted from a session with a full build tree:** compile the closure of
-`OrdinaryQueryCeilings` from source with the checkout held at one commit, and
-record that commit and the result here. Details are in the section "How this
+**Rebuild started on 14 December at `1c49db41b`.** A separate build
+ uses a fixed Git archive of the two local Lean libraries, Lean 4.32.0
+ and the external packages pinned in the manifest. It compiles the
+ 8,573 derivation modules and eight ConciseIPRA modules needed for
+ `OrdinaryQueryCeilings` in dependency order into a fresh directory.
+ The search path excludes all previous local build products. The other
+ criteria above and the new local series calculations are included in
+ the wider check. The result is pending. Details are in the section "How this
 addendum was checked" of the [blueprint](../docs/reports/grh_ipra_proof/README.md).
 
 The missing import reported in `bfd7001f3` was repaired in `13a995598`.
