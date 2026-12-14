@@ -289,11 +289,14 @@ private def abstractApp (n n1 targetN var0 : Expr) (e : Expr)
       let pDecl ← param.fvarId!.getDecl
       if some param.fvarId! == arityParam? then
         optArgs := optArgs.push (some n1)
+      else if arityParam?.isSome && !hasAnyFVar depVars pDecl.type then
+        -- Keep arity-independent instances. Re-synthesizing one inside
+        -- forallBoundedTelescope can capture its temporary local instance,
+        -- which goes out of scope before we instantiate the induction formula.
+        optArgs := optArgs.push (some arg)
       else if pDecl.binderInfo.isInstImplicit then
         depVars := depVars.insert param.fvarId!
         optArgs := optArgs.push none
-      else if arityParam?.isSome && !hasAnyFVar depVars pDecl.type then
-        optArgs := optArgs.push (some arg)
       else if let some tyKind ← classifyTypeArg n arg then
         depVars := depVars.insert param.fvarId!
         match tyKind with

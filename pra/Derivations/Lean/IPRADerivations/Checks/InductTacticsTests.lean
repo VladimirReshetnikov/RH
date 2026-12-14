@@ -263,4 +263,25 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (bad : Nat)
   fail_if_success ipra_obtain ⟨h1, h2⟩ := hPair with [hEq]
   exact hPair
 
+/- The operation depends on the arity, but its supplying instance does
+not. Rebuilding the application must preserve the section instance. -/
+private class UniformOperation where
+  op {n : ℕ} : PTm n → PTm n
+  subst_op {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    Syn.subst σ (op x) = op (Syn.subst σ x)
+
+open UniformOperation
+
+private example [UniformOperation] {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] op N ≐ op N := by
+  ipra_induct N using [subst_op]
+  · exact .eqRefl _
+  · exact .eqRefl _
+
+private example [UniformOperation] {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] op N ≐ op N := by
+  ipra_induct_upto N using [subst_op]
+  · exact .eqRefl _
+  · exact .eqRefl _
+
 end LeanProofs.IPRA.Checks.InductTacticsTests
