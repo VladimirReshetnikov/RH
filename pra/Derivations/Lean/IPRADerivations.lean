@@ -343,6 +343,8 @@ import IPRADerivations.Algebra.FiniteSeries.GapSeries
 import IPRADerivations.Algebra.FiniteSeries.GapFamily
 import IPRADerivations.Algebra.FiniteSeries.GapExchange
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
+import IPRADerivations.Algebra.FiniteSeries.DualFrame
+import IPRADerivations.Algebra.FiniteSeries.DualFrobenius
 import IPRADerivations.Algebra.FiniteSeries.GramRows
 import IPRADerivations.Algebra.FiniteSeries.GramResolution
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
