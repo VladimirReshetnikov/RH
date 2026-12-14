@@ -301,6 +301,8 @@ import IPRADerivations.Algebra.FiniteSeries.SeedProjection
 import IPRADerivations.Algebra.FiniteSeries.EulerOperator
 import IPRADerivations.Algebra.FiniteSeries.LogProduct
 import IPRADerivations.Algebra.FiniteSeries.EulerProduct
+import IPRADerivations.Algebra.FiniteSeries.EulerActions
+import IPRADerivations.Algebra.FiniteSeries.EulerPower
 import IPRADerivations.Algebra.FiniteSeries.LogEuler
 import IPRADerivations.Algebra.FiniteSeries.LogPower
 import IPRADerivations.Algebra.FiniteSeries.OppositeScale
