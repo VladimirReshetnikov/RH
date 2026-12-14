@@ -288,6 +288,10 @@ import IPRADerivations.Algebra.FiniteSeries.Order
 import IPRADerivations.Algebra.FiniteSeries.TableSums
 import IPRADerivations.Algebra.FiniteSeries.Binomial
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
+import IPRADerivations.Algebra.FiniteSeries.Extend
+import IPRADerivations.Algebra.FiniteSeries.OrderPower
+import IPRADerivations.Algebra.FiniteSeries.Rectangle
+import IPRADerivations.Algebra.FiniteSeries.TotalOrder
 import IPRADerivations.Algebra.DescentDomination
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Combinatorics.BinomialIdentities
