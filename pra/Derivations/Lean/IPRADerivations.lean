@@ -428,6 +428,8 @@ import IPRADerivations.Algebra.FiniteSeries.ShiftRescaleEvaluation
 import IPRADerivations.Algebra.FiniteSeries.ShiftRescaleSplit
 import IPRADerivations.Algebra.FiniteSeries.OffsetRescaleTail
 import IPRADerivations.Algebra.FiniteSeries.OffsetRescaleLeading
+import IPRADerivations.Algebra.FiniteSeries.OffsetRescaleCoefficient
+import IPRADerivations.Algebra.FiniteSeries.MapLeadingUnit
 import IPRADerivations.Algebra.FiniteSeries.ShiftRescaleInitial
 import IPRADerivations.Algebra.FiniteSeries.RescaleIdentity
 import IPRADerivations.Algebra.FiniteSeries.RescaleComposition
