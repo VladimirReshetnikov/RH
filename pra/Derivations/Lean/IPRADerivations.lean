@@ -381,6 +381,7 @@ import IPRADerivations.Algebra.DividedPowers.CurveHistory
 import IPRADerivations.Algebra.DividedPowers.CurvePrefix
 import IPRADerivations.Algebra.DividedPowers.CurveEquations
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
+import IPRADerivations.Algebra.DividedPowers.CurveTangent
 import IPRADerivations.Algebra.DividedPowers.FactorialRows
 import IPRADerivations.Algebra.DividedPowers.FactorialScalars
 import IPRADerivations.Algebra.DividedPowers.FactorialStep
