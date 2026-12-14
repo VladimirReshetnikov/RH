@@ -30,12 +30,14 @@ The largest single development is the **work-in-progress formalization of Dirich
 
 ## Reports
 
-[`docs/reports/`](docs/reports/README.md) holds four long-form LaTeX/PDF reports about `IPRADerivations`:
+[`docs/reports/`](docs/reports/README.md) holds long-form LaTeX/PDF reports about `IPRADerivations`:
 
 - [`ipra_proofs_structure/`](docs/reports/ipra_proofs_structure/README.md) — general architecture of iPRA proofs in this library.
 - [`ipra_source_guide/`](docs/reports/ipra_source_guide/README.md) — area-by-area survey of `IPRADerivations`.
 - [`grh_ipra_proof/`](docs/reports/grh_ipra_proof/README.md) — unified guide and completion roadmap for Dirichlet GRH in iPRA (existing derivations, `Completion` modules, 37 work packages, and current frontier).
 - [`ipra_derivations_simplification_2026-12-05/`](docs/reports/ipra_derivations_simplification_2026-12-05/README.md) — proof-engineering guide for shortening existing proofs.
+- [`external_research_2026-12-10/`](docs/reports/external_research_2026-12-10/README.md) — three external research reports on the remaining inputs of the RH derivation (unverified proposals).
+- [`rh_ipra_last_mile/`](docs/reports/rh_ipra_last_mile/README.md) — a review of 13 December 2026 of what separates the reference Lean proof of RH from a derivation in iPRA, with a recommended target and an implementation order.
 
 Earlier superseded reports — notably the original GRH-to-iPRA translation study — are archived in [`docs/archived/`](docs/archived/README.md).
 
