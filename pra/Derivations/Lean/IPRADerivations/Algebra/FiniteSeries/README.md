@@ -862,3 +862,6 @@ The same statement holds in any fixed copy.
 
 [ScalarCoordinates](ScalarCoordinates.lean) transports an entire table of
 scaled initial coordinates along a coefficient map preserving natural scalars.
+
+[TaylorMoments](TaylorMoments.lean) represents a Taylor sum by a
+table of powers summed over the evaluation points.

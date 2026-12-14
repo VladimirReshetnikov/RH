@@ -429,6 +429,7 @@ import IPRADerivations.Algebra.FiniteSeries.BinomialAssociativity
 import IPRADerivations.Algebra.FiniteSeries.BinomialProduct
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
+import IPRADerivations.Algebra.FiniteSeries.TaylorMoments
 import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
 import IPRADerivations.Algebra.FiniteSeries.JetEvaluation
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLinear
