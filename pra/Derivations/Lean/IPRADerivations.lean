@@ -288,6 +288,9 @@ import IPRADerivations.Algebra.FiniteSeries.CharacterOrthogonality
 import IPRADerivations.Algebra.FiniteSeries.CharacterPoints
 import IPRADerivations.Algebra.FiniteSeries.RootTable
 import IPRADerivations.Algebra.FiniteSeries.RootPowers
+import IPRADerivations.Algebra.FiniteSeries.SeparatedPowers
+import IPRADerivations.Algebra.FiniteSeries.FourierPoints
+import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.Convolution
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
