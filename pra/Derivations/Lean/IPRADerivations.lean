@@ -422,6 +422,9 @@ import IPRADerivations.Algebra.DividedPowers.TableQuotient
 import IPRADerivations.Algebra.DividedPowers.TableRing
 import IPRADerivations.Algebra.DividedPowers.TablePrefix
 import IPRADerivations.Algebra.DividedPowers.TableDifferential
+import IPRADerivations.Algebra.DividedPowers.TableOrder
+import IPRADerivations.Algebra.DividedPowers.TableVanishing
+import IPRADerivations.Algebra.DividedPowers.TableCancellation
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
 import IPRADerivations.Algebra.DividedPowers.EulerErrors
 import IPRADerivations.Algebra.DividedPowers.TaylorEquations
