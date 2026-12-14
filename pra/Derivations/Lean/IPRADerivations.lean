@@ -304,6 +304,7 @@ import IPRADerivations.Algebra.FiniteSeries.Constants
 import IPRADerivations.Algebra.FiniteSeries.Distributivity
 import IPRADerivations.Algebra.FiniteSeries.Order
 import IPRADerivations.Algebra.FiniteSeries.TableSums
+import IPRADerivations.Algebra.FiniteSeries.ScaledEntrySum
 import IPRADerivations.Algebra.FiniteSeries.Binomial
 import IPRADerivations.Algebra.FiniteSeries.IteratedProducts
 import IPRADerivations.Algebra.FiniteSeries.Extend
