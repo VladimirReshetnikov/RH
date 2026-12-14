@@ -819,3 +819,8 @@ in reverse order and prove the retraction and module laws.
 a normalized separator. [PrimeRootSeparation](PrimeRootSeparation.lean)
 uses this one inverse to separate every nontrivial power of Z
 when the period is prime.
+
+[LinearReduction](LinearReduction.lean) composes maps that preserve zero,
+addition and natural scalar multiplication across different moduli.
+[AdditiveOccurrences](AdditiveOccurrences.lean) transports monomial
+lists using only zero preservation and additivity.
