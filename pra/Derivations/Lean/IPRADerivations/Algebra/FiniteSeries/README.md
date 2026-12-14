@@ -787,6 +787,12 @@ map. [RetractProduct](RetractProduct.lean) recovers a product after
 the map, including a product with an entry of a mapped series.
 Only a left inverse on normalized coefficients is required.
 
+[AdditiveReduction](AdditiveReduction.lean) passes a linear map
+through a weighted sum, even when the moduli differ.
+[ReductionComposite](ReductionComposite.lean) compares the final
+projection of a base series with that of the reduced rows. Only
+the sum of the original rows must belong to the image of the base.
+
 ## Quadratic extensions
 
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in

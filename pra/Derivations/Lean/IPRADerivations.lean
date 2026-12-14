@@ -879,6 +879,8 @@ import IPRADerivations.Algebra.FiniteSeries.GapTerm
 import IPRADerivations.Algebra.FiniteSeries.PairingGap
 import IPRADerivations.Algebra.FiniteSeries.WeightedColumns
 import IPRADerivations.Algebra.FiniteSeries.WeightedMap
+import IPRADerivations.Algebra.FiniteSeries.AdditiveReduction
+import IPRADerivations.Algebra.FiniteSeries.ReductionComposite
 import IPRADerivations.Algebra.FiniteSeries.WeightedSupport
 import IPRADerivations.Algebra.FiniteSeries.GapSeries
 import IPRADerivations.Algebra.FiniteSeries.FormOrder
