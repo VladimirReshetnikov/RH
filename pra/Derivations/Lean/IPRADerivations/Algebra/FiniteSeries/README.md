@@ -865,3 +865,6 @@ scaled initial coordinates along a coefficient map preserving natural scalars.
 
 [TaylorMoments](TaylorMoments.lean) represents a Taylor sum by a
 table of powers summed over the evaluation points.
+
+[TaylorTrace](TaylorTrace.lean) lifts a sum of Taylor evaluations
+from the coefficient program and the sums of individual powers.
