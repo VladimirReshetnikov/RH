@@ -37,10 +37,10 @@ theorem gap_edge_at (p F R S N A E Λ r j i : PTm n) :
       gapTerm p F R S N A (entry E i) j (coeffScale p F one (entry (entry Λ i) j)) := by
   ipra_eval [gapEdge,gapData,subst_gapTerm,subst_coeffScale,subst_entry]
 
-def gapRow (p F R S N A E Λ r j : PTm n) :=
+def gapSeriesRow (p F R S N A E Λ r j : PTm n) :=
   jetSum gapEdge p F N r (pairT j (gapData p F R S N A E Λ r))
 omit [Coefficients] in
-ipra_subst gapRow [subst_jetSum,subst_gapData]
+ipra_subst gapSeriesRow [subst_jetSum,subst_gapData]
 
 def gapIndex : PTm 2 :=
   let a := fstT (fstT (var 1))
@@ -49,8 +49,8 @@ def gapIndex : PTm 2 :=
 
 theorem gap_index_at (p F R S N A E Λ r j : PTm n) :
     Γ ⊢[PRAAx] inst2 gapIndex j (gapData p F R S N A E Λ r) ≐
-      gapRow p F R S N A E Λ r j := by
-  unfold gapRow
+      gapSeriesRow p F R S N A E Λ r j := by
+  unfold gapSeriesRow
   ipra_eval [gapIndex,gapData,subst_jetSum]
 
 /-- For each i < r and j < d take the term at (p^Eᵢ + 1)p^j.

@@ -64,14 +64,14 @@ def formRowBody : PTm 2 :=
   let l := sndT (fstT (sndT x))
   let g := fstT (sndT (sndT x))
   let z := sndT (sndT (sndT x))
-  gapRow (fstT a) (sndT a) (fstT b) (sndT b) (fstT c)
+  gapSeriesRow (fstT a) (sndT a) (fstT b) (sndT b) (fstT c)
     (linearForm (fstT a) (sndT a) (fstT b) (sndT b) (fstT c) (sndT c) (entry (fstT l) (var 0)) (sndT l))
     (fstT g) (sndT g) (fstT z) (fstT (var 1))
 
 theorem form_row_at (p F R S N t M Z E Λ r d h j : PTm n) :
     Γ ⊢[PRAAx] inst2 formRowBody h (pairT j (familyData p F R S N t M Z E Λ r d)) ≐
-      gapRow p F R S N (linearForm p F R S N t (entry M h) Z) E Λ r j := by
-  ipra_eval [formRowBody,familyData,subst_gapRow,subst_linearForm,subst_entry]
+      gapSeriesRow p F R S N (linearForm p F R S N t (entry M h) Z) E Λ r j := by
+  ipra_eval [formRowBody,familyData,subst_gapSeriesRow,subst_linearForm,subst_entry]
 
 def formEdgeBody : PTm 2 :=
   let x := sndT (sndT (var 1))
