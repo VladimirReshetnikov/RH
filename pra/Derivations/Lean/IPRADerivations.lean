@@ -356,6 +356,8 @@ import IPRADerivations.Algebra.FiniteSeries.WeightedColumns
 import IPRADerivations.Algebra.FiniteSeries.WeightedMap
 import IPRADerivations.Algebra.FiniteSeries.WeightedSupport
 import IPRADerivations.Algebra.FiniteSeries.GapSeries
+import IPRADerivations.Algebra.FiniteSeries.FormOrder
+import IPRADerivations.Algebra.FiniteSeries.GapCutoff
 import IPRADerivations.Algebra.FiniteSeries.GapFamily
 import IPRADerivations.Algebra.FiniteSeries.GapExchange
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
