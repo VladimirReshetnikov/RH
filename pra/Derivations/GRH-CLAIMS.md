@@ -11016,6 +11016,36 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
+**Build from source (14 December 2026).**
+[`GeneratedRealReciprocalPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedRealReciprocalPrefix.lean)
+could not be compiled from its source between `fec6249b6` (12 December, 10:55)
+and `8fc786393` (14 December, 00:07). An import added beneath it brought a simp
+lemma into scope that looped against an unfolding the module requested. The
+module itself had not changed.
+
+The module is in the import closure of every criterion of this section added in
+that interval: `rh_of_local_scalars`, `rh_of_determinant_witnesses`,
+`rh_of_determinant_cases`, `rh_of_local_norms`, `rh_of_valuation_norms`,
+`rh_of_gram_norms`, `rh_of_maximum_norms`, `rh_of_reserved_ceilings`, and of
+`OrdinaryDominantDerivability`. Each of them was therefore compiled against a
+stored object of that module from before the change. No build of the chain from
+the sources of the day can have succeeded in those 37 hours. Until one does,
+"checked" below means that each module compiled against stored objects of its
+imports.
+
+State on one machine at `8fc786393`: of the 8,573 modules beneath
+[`OrdinaryQueryCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean),
+3,520 were recompiled in dependency order, each newer than the last commit to
+its source and newer than every module it imports. The other 5,053 were not.
+A source search of all 8,573 found no second instance of this loop and no use
+of the reserved word `as` as a bound name. A defect of another form would not
+be found by a search.
+
+**Wanted from a session with a full build tree:** compile the closure of
+`OrdinaryQueryCeilings` from source with the checkout held at one commit, and
+record that commit and the result here. Details are in the section "How this
+addendum was checked" of the [blueprint](../docs/reports/grh_ipra_proof/README.md).
+
 The missing import reported in `bfd7001f3` was repaired in `13a995598`.
 [`TerminalDomainFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDomainFactors.lean) supplies the nonvanishing
 test used by [sample detection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDetection.lean).
