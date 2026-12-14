@@ -700,6 +700,7 @@ import IPRADerivations.Algebra.FiniteSeries.TwistLiftInverse
 import IPRADerivations.Algebra.FiniteSeries.LiftedTwistFactor
 import IPRADerivations.Algebra.FiniteSeries.ScalarCharacter
 import IPRADerivations.Algebra.FiniteSeries.PrimeCharacter
+import IPRADerivations.Algebra.FiniteSeries.PrimeScalarTwist
 import IPRADerivations.Algebra.FiniteSeries.InverseCharacter
 import IPRADerivations.Algebra.FiniteSeries.LiftCharacter
 import IPRADerivations.Algebra.FiniteSeries.TwistEquations
