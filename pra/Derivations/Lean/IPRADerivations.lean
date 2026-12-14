@@ -336,6 +336,9 @@ import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
 import IPRADerivations.Algebra.FiniteSeries.FactorialConvolution
 import IPRADerivations.Algebra.FiniteSeries.TaylorEvaluation
 import IPRADerivations.Algebra.FiniteSeries.TaylorProduct
+import IPRADerivations.Algebra.FiniteSeries.JetEvaluation
+import IPRADerivations.Algebra.FiniteSeries.EvaluationLinear
+import IPRADerivations.Algebra.FiniteSeries.EvaluationProduct
 import IPRADerivations.Algebra.FiniteSeries.EulerTaylor
 import IPRADerivations.Algebra.FiniteSeries.TaylorLog
 import IPRADerivations.Algebra.FiniteSeries.TaylorAction
