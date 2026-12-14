@@ -334,6 +334,8 @@ import IPRADerivations.Algebra.FiniteSeries.LinearFrobenius
 import IPRADerivations.Algebra.FiniteSeries.FormPairing
 import IPRADerivations.Algebra.FiniteSeries.PairingRows
 import IPRADerivations.Algebra.FiniteSeries.PairingColumns
+import IPRADerivations.Algebra.FiniteSeries.GapTerm
+import IPRADerivations.Algebra.FiniteSeries.PairingGap
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
 import IPRADerivations.Algebra.FiniteSeries.GramRows
 import IPRADerivations.Algebra.FiniteSeries.GramResolution
