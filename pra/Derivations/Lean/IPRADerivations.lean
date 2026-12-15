@@ -834,6 +834,8 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction
 import IPRADerivations.Algebra.FiniteSeries.ProjectDivisibleScale
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.BasisOutside
 import IPRADerivations.Algebra.FiniteSeries.GeneratorProjection
+import IPRADerivations.Algebra.FiniteSeries.ProjectedKernel
+import IPRADerivations.Algebra.FiniteSeries.ProjectedEquations
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertAction
 import IPRADerivations.Algebra.DividedPowers.InitialPolynomialRows
 import IPRADerivations.Algebra.DividedPowers.InertActionExistence

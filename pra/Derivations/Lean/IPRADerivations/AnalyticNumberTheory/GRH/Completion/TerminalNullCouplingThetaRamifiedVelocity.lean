@@ -32,12 +32,9 @@ theorem parameter_first_projection (q p D I R S U V d m Y W : PTm n)
   unfold parameterPacket at packet
   ipra_rcases packet as ⟨hp,hq,div,hi,hI,hD,hR,zeroR,root,_⟩
   have hom := projection_hom p q D I R S zero hp hq div hi hI hR zeroR
-  have low := jet_map_vanish _ _ _ _ _ _ _ _ _ _ _ _ _ hom eq.andE₁
-  have z := pw_one_le (le_trans Common.one_le_two hp) I
-  have atM := Common.lt_succ_of_le live
-  have proj := project_parameter _ _ _ _ _ _ zero _ _ _ _ _ hp hq div hi hI hD hR zeroR root eq.andE₂
-  exact (project_jet_at _ _ _ _ _ atM).eqSymm.eqTrans
-    (parameter_first_power _ _ _ _ _ _ _ hp hi z hm atM low proj).andE₂
+  have kill := MonicCoefficients.project_generator_power p q D I R S U hp hq div hI hD hR root
+  exact projected_parameter_row hom kill (succ d) Y m W hp hi
+    (pw_one_le (le_trans Common.one_le_two hp) I) hm (Common.lt_succ_of_le live) eq.andE₁ eq.andE₂
 
 theorem ramified_velocity_row (p d D R S U V a E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (live : Γ ⊢[PRAAx] le p d)

@@ -27,6 +27,13 @@ the truncation width. It uses the power basis below the defining
 degree and [the factor of the new modulus](ProjectDivisibleScale.lean)
 at full width.
 
+[ProjectedKernel](ProjectedKernel.lean) removes multiples of any
+coefficient killed by a projection, including multiples of an entire
+jet. [ProjectedEquations](ProjectedEquations.lean) applies the result
+to the parameter equation, a scaled power and a doubled equation with
+one exceptional row. It also reads the first power coefficient after
+projection.
+
 ## Choosing a result
 
 | Task | Modules |
