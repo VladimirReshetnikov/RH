@@ -452,6 +452,12 @@ reduce the desired dilation to a dilation of the residual norm.
 For the arithmetic at twice the degree cutoff see
 [DegreeAnnihilation](../../AnalyticNumberTheory/ModularArithmetic/DegreeAnnihilation.lean).
 
+[EulerProductDivisibility](EulerProductDivisibility.lean) turns the
+prime or quadratic Euler test into divisibility by `p^j` at every
+degree `j` of the product of two series. In the quadratic case the
+test can take place in a split extension. The divisibility conclusion
+holds in the base algebra.
+
 ## Checking weighted identities on all linear forms
 
 To prove a weighted identity uniformly on linear forms, use

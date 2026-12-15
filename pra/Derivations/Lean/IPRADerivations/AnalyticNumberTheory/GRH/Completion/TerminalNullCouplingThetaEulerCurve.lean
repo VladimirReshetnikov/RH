@@ -1,7 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesUnits
-import IPRADerivations.Algebra.FiniteSeries.EulerDilation
-import IPRADerivations.Algebra.FiniteSeries.EulerSeeds
-import IPRADerivations.Algebra.FiniteSeries.TwistDescent
+import IPRADerivations.Algebra.FiniteSeries.EulerProductDivisibility
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-! # Apply the projected logarithmic derivative test at one form
@@ -23,7 +21,6 @@ open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open ModularArithmetic (prime_not_dvd_pred_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,15 +40,8 @@ theorem curve_prime_euler_divisible (p F R S X d L a h B A w W U : PTm n)
   have hq := le_trans hp.andE₁ (le_base_pw hk)
   have src := curve_unit_series p (d+d) F R S X d L a h B hp hq hF hR form ord
   have inv := inverse_unit_series p (d+d) F R S X d L A hp hq hF hR supp low
-  have data := prime_euler_test p (d+d) F R S d L w W _ _ U hp hk hF hR
-    (PhiLower.three_le_of_odd_prime hp odd) hw src inv tests
-  have eq := dilation_of_euler_twist p F R S d L _ _ _ _ W _ hp hd hF hR
-    (prime_not_dvd_pred_power p one hp (le_refl _)) src inv
-    data.andE₁ data.andE₂.andE₁ data.andE₂.andE₂
-  unfold correctedCurve removeExponential
-  dsimp only
-  ipra_rw [eq] using [subst_degreeDivisible]
-  exact degree_divisible_dilation _ _ _ _ _ _ hp (le_add_right d d)
+  exact prime_euler_product_divisible p F R S d L _ _ w W U hp hd hF hR src inv
+    (PhiLower.three_le_of_odd_prime hp odd) hw tests
 
 theorem curve_square_euler_divisible (φ ψ : PTm 2) (p F R S X d L a h B A J r t x y Z g V W U : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -70,22 +60,8 @@ theorem curve_square_euler_divisible (φ ψ : PTm 2) (p F R S X d L a h B A J r 
   have hq := le_trans hp.andE₁ (le_base_pw hk)
   have src := curve_unit_series p (d+d) F R S X d L a h B hp hq hF hR form ord
   have inv := inverse_unit_series p (d+d) F R S X d L A hp hq hF hR supp low
-  have hom := maps.andE₂.andE₂.andE₁
-  have pair := maps.andE₂.andE₂.andE₂
-  have Y := word_unit_series_map φ _ _ _ _ _ _ _ _ _ _ _ _ hom src
-  have H := word_unit_series_map φ _ _ _ _ _ _ _ _ _ _ _ _ hom inv
-  have data := square_euler_test p (d+d) J r t d L Z g V W _ _ U hp hk maps.andE₁ maps.andE₂.andE₁
-    hg res Y H tests
-  have ext := dilation_of_euler_twist p J r t d L _ _ _ _ W _ hp hd maps.andE₁ maps.andE₂.andE₁
-    (prime_not_dvd_pred_power _ _ hp Common.one_le_two) Y H
-    data.andE₁ data.andE₂.andE₁ data.andE₂.andE₂
-  have eq := word_dilation_descent_product _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (le_trans Common.one_le_two hq) pair.andE₁ pair.andE₂
-    ((jet_map_mul φ _ _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans ext)
-  unfold correctedCurve removeExponential
-  dsimp only
-  ipra_rw [eq] using [subst_degreeDivisible]
-  exact degree_divisible_dilation _ _ _ _ _ _ hp (le_add_right d d)
+  exact square_euler_product_divisible φ ψ p F R S d L _ _ J r t x y Z g V W U
+    hp hd src inv maps hg res tests
 
 #print axioms curve_prime_euler_divisible
 #print axioms curve_square_euler_divisible
