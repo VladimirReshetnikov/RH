@@ -890,6 +890,8 @@ import IPRADerivations.Algebra.FiniteSeries.MonicMatrixProjection
 import IPRADerivations.Algebra.FiniteSeries.MatrixGapReduction
 import IPRADerivations.Algebra.FiniteSeries.FourierMatrixProjection
 import IPRADerivations.Algebra.DividedPowers.SepticSquareFourier
+import IPRADerivations.Algebra.FiniteSeries.QuadraticOrbit
+import IPRADerivations.Algebra.DividedPowers.SepticSquareOrbit
 import IPRADerivations.Algebra.FiniteSeries.ScalarParameterReduction
 import IPRADerivations.Algebra.FiniteSeries.LogParameterReduction
 import IPRADerivations.Algebra.DividedPowers.FilteredLogProjection

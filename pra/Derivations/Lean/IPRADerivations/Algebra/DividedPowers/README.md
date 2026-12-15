@@ -820,6 +820,14 @@ rows have the required order. Their projections are the odd-gap
 series whenever the truncation order is below the cutoff power.
 The root can be arbitrary for these two identities.
 
+## A full orbit in the quartic algebra
+
+[QuadraticOrbit](../FiniteSeries/QuadraticOrbit.lean) lifts the
+quadratic generator to a separated orbit of order p²−1.
+[SepticSquareOrbit](SepticSquareOrbit.lean) constructs the required
+square root of −7 in the quartic algebra for each positive precision
+and every multiplier u.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

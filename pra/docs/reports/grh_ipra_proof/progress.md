@@ -1463,3 +1463,12 @@ d < p^B. The projection retains the full coefficient width.
 Separation and normalization for a Gram calculation are separate
 requirements. The global coefficient comparison and determinant
 bounds remain open.
+
+## Separation at period p²−1
+
+[septic_square_orbit](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareOrbit.lean)
+supplies the separated root and the averaging inverse in the same
+quartic algebra as the correction, for any multiplier. This holds for
+each fixed prime in classes 5, 13 and 17 modulo 28, including at
+precisions given by terms. Matching the resulting Fourier sum with
+the global coefficient family remains open.
