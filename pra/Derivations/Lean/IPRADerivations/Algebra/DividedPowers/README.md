@@ -429,6 +429,11 @@ velocity for nonzero speed over an integrally closed domain with
 cancels a polynomial with invertible constant coefficient modulo
 the square of the speed. This calculation precedes reduction.
 
+[OddMapDescent](OddMapDescent.lean) proves the motion and theta
+equations over the fraction field and reflects them back to the
+integral model. The three [cleared identities](OddMapReduction.lean)
+then pass along any ring homomorphism. The speed may become zero.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
