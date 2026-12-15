@@ -14353,6 +14353,9 @@ import IPRADerivations.Algebra.FiniteFields.Words.Orthogonality
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitColumns
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitRows
 import IPRADerivations.Algebra.FiniteFields.Words.Generator
+import IPRADerivations.Algebra.FiniteFields.Quadratic
+import IPRADerivations.Algebra.FiniteFields.GeneratorPowers
+import IPRADerivations.Algebra.FiniteFields.QuadraticGenerator
 import IPRADerivations.Algebra.FiniteFields.Words.Constants
 import IPRADerivations.Algebra.FiniteFields.Words.OrderRoot
 import IPRADerivations.Algebra.FiniteFields.Words.RootIndex

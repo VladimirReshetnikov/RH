@@ -260,15 +260,14 @@ theorem xw_mul {p N s n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     Γ ⊢[PRAAx] pmul p N (xw p s) (xw p n) ≐ xw p (s + n) :=
   xw_mul_word hp2 (le_trans (le_succ_self _) hN)
 
-/-- `X^g ≡ 1` modulo `F = X^g − 1`: `X^g = 1 + 1 · F`. -/
-theorem rmod_xg {p N g : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 : Γ ⊢[PRAAx] le (succ zero) g)
-    (hgp : Γ ⊢[PRAAx] le g (monus p (succ zero))) (hN : Γ ⊢[PRAAx] le (succ p) N) :
-    Γ ⊢[PRAAx] rmod p N g (monus p (succ zero)) (xw p g) ≐ succ zero := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hpm := pred_word_lt hp
-  have hD := cyclo_word_lt hp2 hg1
-  have hpN := le_trans (le_succ_self _) (cyclo_width hp hN)
-  have hgN' := le_trans (Order.succ_le_succ hgp) hpN
+/-- Reduce the leading power modulo `X^g + c` using any additive inverse digit of `c`. -/
+theorem rmod_binomial {p N g c z : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hg1 : Γ ⊢[PRAAx] le (succ zero) g) (hgN' : Γ ⊢[PRAAx] lt g N)
+    (hc : Γ ⊢[PRAAx] lt c p) (hz : Γ ⊢[PRAAx] lt z p)
+    (e : Γ ⊢[PRAAx] rem (c + z) p ≐ zero) :
+    Γ ⊢[PRAAx] rmod p N g c (xw p g) ≐ z := by
+  have hp := le_trans le_one_two hp2
+  have hD := lt_of_lt_of_le hc (le_base_pw hg1)
   have hgN := le_trans (le_succ_self g) hgN'
   have hN1 := le_trans hg1 hgN
   have h1p : Γ ⊢[PRAAx] lt (succ zero) p := hp2
@@ -276,15 +275,24 @@ theorem rmod_xg {p N g : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 : Γ ⊢
   have hFN := full_lt_width hp2 hD hgN'
   have hB : Γ ⊢[PRAAx] lt (succ zero) (pw p (monus N g)) :=
     lt_of_lt_of_le h1p (le_base_pw (Common.one_le_monus_of_lt g N hgN'))
-  have hR : Γ ⊢[PRAAx] lt (succ zero) (pw p g) := lt_of_lt_of_le h1p (le_base_pw hg1)
+  have hR : Γ ⊢[PRAAx] lt z (pw p g) := lt_of_lt_of_le hz (le_base_pw hg1)
   refine rmod_eq_of_split hp2 hD hgN hXN hB hR ?_
-  -- `1 + (X^g + (p − 1)) = X^g + ((p − 1) + 1) = X^g + 0`.
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    ((pmul_one_left p N _ hp2 hFN).eqTrans (cyc_word hp2 hg1 hgN'))).eqTrans ?_
+    ((pmul_one_left p N _ hp2 hFN).eqTrans (binomial_word hp2 hg1 hgN' hc))).eqTrans ?_
   refine (padd_comm _ _ hp _ _).eqTrans ((padd_assoc _ _ hp _ _ _).eqTrans ?_)
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    ((padd_low_word hp hpm h1p hN1).eqTrans (rem_pred_add_one hp))).eqTrans ?_
+    ((padd_low_word hp hc hz hN1).eqTrans e)).eqTrans ?_
   exact padd_zero_right _ _ hp hXN
+
+/-- `X^g ≡ 1` modulo `F = X^g − 1`: `X^g = 1 + 1 · F`. -/
+theorem rmod_xg {p N g : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 : Γ ⊢[PRAAx] le (succ zero) g)
+    (hgp : Γ ⊢[PRAAx] le g (monus p (succ zero))) (hN : Γ ⊢[PRAAx] le (succ p) N) :
+    Γ ⊢[PRAAx] rmod p N g (monus p (succ zero)) (xw p g) ≐ succ zero := by
+  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
+  have hpm := pred_word_lt hp
+  have hpN := le_trans (le_succ_self _) (cyclo_width hp hN)
+  exact rmod_binomial hp2 hg1 (le_trans (Order.succ_le_succ hgp) hpN)
+    hpm hp2 (rem_pred_add_one hp)
 
 /-- If `X^g ≡ 1` modulo the monic `(g, D)`, then `X^{g t} ≡ 1`, at width `N ≥ g t + 2`. -/
 theorem rmod_xw_mul {p N g D t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)

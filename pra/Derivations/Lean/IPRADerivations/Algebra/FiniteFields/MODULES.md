@@ -119,3 +119,11 @@ Back to the [proof guide](README.md).
 | [`AnnihilatorDisjoint`](Annihilators/AnnihilatorDisjoint.lean) | `disjoint` excludes nonzero residues both fixed by X^j and in the image of X^j−1 when p divides m+1. |
 | [`AnnihilatorLower`](Annihilators/AnnihilatorLower.lean) | `degree_ge` uses the sieve and the shift identity to exclude all smaller degrees. |
 | [`Existence`](Annihilators/Existence.lean) | `WordField.existence_closed` proves in iPRA that the first monic irreducibility search gives a valid field at every prime and positive degree. |
+
+## Generators and norms
+
+| Module | Result |
+|---|---|
+| [`Quadratic`](Quadratic.lean) | Construct the quotient by a rootless quadratic and evaluate the basis square. |
+| [`GeneratorPowers`](GeneratorPowers.lean) | Exclude small powers of a generator from the prime subfield. |
+| [`QuadraticGenerator`](QuadraticGenerator.lean) | Recover the two nonzero digits of a generator and produce one by bounded search. |
