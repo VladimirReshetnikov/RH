@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearingResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRescaledCoefficient
 
 /-! # From a cleared derivative to the normalized coefficient

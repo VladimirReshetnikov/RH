@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTwistPower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 
 /-! Obtain the coordinate comparison from a scalar multiple of the unit before twisting. -/
 

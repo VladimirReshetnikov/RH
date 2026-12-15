@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSitePrecisionEntries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayUnitActionCell
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationResidues
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationFilling
 
 /-! At each coordinate the two replays select the same sum of source powers. Compare
 both at the common precision before passing to the selected block entries. -/

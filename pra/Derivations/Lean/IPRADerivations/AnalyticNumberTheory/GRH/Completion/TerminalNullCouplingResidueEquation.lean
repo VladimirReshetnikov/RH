@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarCriterion
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 
 /-! Compare a cleared rational coefficient with a natural linear expression by an integrality test and one equality of bounded residues. -/
 

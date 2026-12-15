@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarTransfer
 
 /-! One natural weight per block length represents the cleared rational

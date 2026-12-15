@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarCriterion
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionFactorial
 
 /-! Recover the rational target by cancelling a unit coordinate, without assuming target integrality. -/

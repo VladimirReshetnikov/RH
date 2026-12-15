@@ -4616,7 +4616,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullVectorJetSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetSource.lean) | Use the same projection rule with the actual source filling matrix. |
 | [`GRH/Completion/TerminalNullVectorJetRetained`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetRetained.lean) | The vector contraction of the retained samples agrees with the retained input coefficient. |
 | [`GRH/Completion/TerminalNullVectorJetAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetAgreement.lean) | An equality of the two vector columns supplies the ordinary coefficient comparison simultaneously at every coordinate. |
-| [`GRH/Completion/TerminalNullVectorJetClear`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetClear.lean) | Encode a cleared rational weight by its signed numerator and complementary factor. |
 | [`GRH/Completion/TerminalNullVectorJetDenominator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetDenominator.lean) | The positive product of denominators clears every entry of the functional. |
 | [`GRH/Completion/TerminalNullVectorJetRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetRow.lean) | The weighted vector sum computes the cleared projected derivative row. |
 | [`GRH/Completion/TerminalNullVectorJetCancel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetCancel.lean) | Cancel the order of the positive common denominator in a row valuation bound. |
@@ -4639,7 +4638,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSourceEvaluationTerm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationTerm.lean) | Transfer the residue of a real filling coefficient through its monomial. |
 | [`GRH/Completion/TerminalNullSourceEvaluationExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationExpansion.lean) | Expand evaluation up to a padded width beyond the filling horizon. |
 | [`GRH/Completion/TerminalNullSourceEvaluationFilling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationFilling.lean) | Prove prime-power agreement for the entire evaluated source filling. |
-| [`GRH/Completion/TerminalNullSourceEvaluationResidues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationResidues.lean) | Recover congruence of natural representatives from Gaussian agreement. |
 | [`GRH/Completion/TerminalNullSourceEvaluationWord`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationWord.lean) | Match each evaluated row to its masked source word weight. |
 | [`GRH/Completion/TerminalNullSourceEvaluationReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationReading.lean) | Use the actual family of source fillings as the polynomial rows. |
 | [`GRH/Completion/TerminalNullSourceEvaluationGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationGrid.lean) | Arrange the interpolation and retained weights on one grid. |
@@ -5025,10 +5023,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingSourceWords`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceWords.lean) | Form the list of the full source product including its prefactor and verify the degree and value of every term of exact degree. |
 | [`GRH/Completion/TerminalNullCouplingFrequencyBinders`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFrequencyBinders.lean) | Specialize the count formula under the two binders for source terms and lifted assignments. |
 | [`GRH/Completion/TerminalNullCouplingSourcePlanEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourcePlanEvaluation.lean) | Generate the full source polynomial identity from a list of terms of the required degree, for all precisions and sufficient grid widths. |
-| [`GRH/Completion/TerminalNullCouplingScalarResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingScalarResidue.lean) | Represent each prime-integral scalar by a natural number below the prime power using the inverse of its denominator. |
 | [`GRH/Completion/TerminalNullCouplingPlannedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingPlannedSource.lean) | Turn the finite source comparison at the radix width into the full expansion for any admissible comparison grid. |
 | [`GRH/Completion/TerminalNullCouplingPlanSelector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingPlanSelector.lean) | Derive the cleared selector estimate from the same finite source calculation for all rows of degree d. |
-| [`GRH/Completion/TerminalNullCouplingScalarCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingScalarCriterion.lean) | Identify agreement on integral rationals by equality of bounded representatives. |
 | [`GRH/Completion/TerminalNullCouplingSourcePlanResidues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourcePlanResidues.lean) | Replace every scalar by its bounded natural representative without changing any required integral error. |
 | [`GRH/Completion/TerminalNullCouplingNaturalWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNaturalWeight.lean) | Compute the bounded residue weight of a cleared unit term. |
 | [`GRH/Completion/TerminalNullCouplingNaturalRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingNaturalRow.lean) | Evaluate a cleared source row by a natural sum linear in the plan scalars. |
@@ -5362,8 +5358,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaAdd`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaAdd.lean) | Reassociate and exchange packed sums, retaining the correct code when starting with zero. |
 | [`GRH/Completion/TerminalNullCouplingThetaDistribute`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDistribute.lean) | Distribute multiplication and scalar addition over the residue vectors. |
 | [`GRH/Completion/TerminalNullCouplingThetaBinWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaBinWeight.lean) | Retain the same clearing exponent on the main term and the exact denominator exponent on the error. Uses the general rules for [products of cleared weights](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ExponentialWeight.lean). |
-| [`GRH/Completion/TerminalNullCouplingThetaScalarDrop`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarDrop.lean) | Transfer integrality and the residue of a scalar from d+t to 2d powers of the prime at fixed precision. |
-| [`GRH/Completion/TerminalNullCouplingThetaClearingResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearingResidue.lean) | For a positive a with vₚ(a) ≤ k and an integral product a·x, compute the bounded residue of p^k·x at every positive precision from any representative of a·x. Only the prime-free cofactor is inverted. |
 | [`GRH/Completion/TerminalNullCouplingThetaTaylorWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorWeight.lean) | At the split d=i+2j, reduce the degree-scaled rational term of a signed Taylor series times exp(h Z²/p) to the two existing factorial weights applied to the signed numerators. Uses the general rules for [Taylor coefficients at fixed precision](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticResidues.lean). |
 | [`GRH/Completion/TerminalNullCouplingThetaTaylorRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorRow.lean) | Assuming the raw theta derivatives equal the signed entries in the monic algebra, read a row of the cleared derivative sequence at its factorial weight. |
 | [`GRH/Completion/TerminalNullCouplingThetaTaylorPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorPower.lean) | In the packed monic algebra the j-th power of the signed scalar, times the exponential weight, is the scalar image of the signed Taylor weight. |
@@ -12525,7 +12519,7 @@ word `j` in term `t` gives `R(j,t)`. These counts do not depend on the
 lift precision, the later grid, or the chosen determinant row.
 
 For prime `p` and positive `D`, put `q = p^d`. Write `res` for the
-[representative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingScalarResidue.lean) in `[0,q)` of a prime-integral
+[representative](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidue.lean) in `[0,q)` of a prime-integral
 rational. For each term of length `L(t)`, let
 `W(t) = res(q · unitScale(p,D,d,L(t),1))`. For fixed term shapes,
 seek a single list of natural scalars `c(t) < q`. For every degree-`d`
@@ -12904,7 +12898,7 @@ read of that product.
 **An alternative scalar criterion.** With `d = D t + r` by division,
 [pair the inverse powers](Lean/IPRADerivations/Algebra/FiniteSeries/RootPowerBlocks.lean) and
 [apply the degree factor](Lean/IPRADerivations/Algebra/FiniteSeries/RootPowerBlocks.lean) to `X^r U^t`.
-[Transfer the residue](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaScalarDrop.lean) from `p^(d+t) G` to
+[Transfer the residue](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarClearing.lean) from `p^(d+t) G` to
 `p^(2d) G` by multiplication. The [rescaled coefficient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledCoefficient.lean)
 therefore suffices for [`comparison_of_rescaled_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRescaledJet.lean).
 This criterion requires integrality already at exponent `d+t`.

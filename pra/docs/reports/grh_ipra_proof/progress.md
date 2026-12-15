@@ -235,7 +235,7 @@ There are two ways to compute a representative modulo p^k.
 
 * Given a representative of a·y for a positive a with vₚ(a) ≤ d,
   [remove the common power](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClearingResidue.lean) over the
-  natural numbers. [Invert the prime-free cofactor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearingResidue.lean)
+  natural numbers. [Invert the prime-free cofactor](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/FactorClearing.lean)
   to recover p^d·y for k ≥ 1. This works even if p^k divides a.
   [Normalize the vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeTarget.lean) obtained by multiplying
   this representative by X^d. At three, [the derivative criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeDerivatives.lean)

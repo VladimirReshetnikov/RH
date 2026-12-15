@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScalarCriterion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourceProduct
 
 /-! To replace the natural coefficient by a source contraction it suffices to match their residues modulo the prime to the degree. -/
@@ -31,11 +32,9 @@ open SiteRead (unitInput)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem natural_agreement {p k x y : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (e : Γ ⊢[PRAAx] rem x (pw p k) ≐ rem y (pw p k)) :
-    Γ ⊢[PRAAx] agreesAt p k (natCode x) (natCode y) :=
-  agree_chain hp (VectorJet.reverse_agreement hp (agree_remainder _ _ _ hp))
-    (agree_congr (natCode_congr e.eqSymm) (.eqRefl _) (agree_remainder _ _ _ hp))
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (natural_agreement scalarResidue subst_scalarResidue
+  scalar_residue_lt scalar_residue scalar_residue_eq_of_agreement agreement_of_scalar_residue_eq
+  integral_of_scalar_agreement)
 
 theorem source_residue_integral (a : FamilyNetwork n) (H b D I C d A J L k c r l j x : PTm n)
     (hp : Γ ⊢[PRAAx] prime a.p) (hl : Γ ⊢[PRAAx] lt l a.degree)
@@ -60,7 +59,6 @@ theorem source_residue_integral (a : FamilyNetwork n) (H b D I C d A J L k c r l
   exact integral_of_agreement hp (VectorJet.nat_integral _ _ hp) comp
     (source_coordinate_integral a H b D I C d A J L k c r l j hp hl hW ha hc high hI sc hb perm lim room w)
 
-#print axioms natural_agreement
 #print axioms source_residue_integral
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst

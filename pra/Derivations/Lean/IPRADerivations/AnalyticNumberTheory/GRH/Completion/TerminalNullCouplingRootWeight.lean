@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingRootFraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarCriterion
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 
 /-! Separate the uncorrected exponential weight at precision 2d from the actual root numerator. -/
 

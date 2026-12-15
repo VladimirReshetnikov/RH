@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.DenominatorClearing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPairRepresentation
 
 /-! An exact rational value identity after scaling implies the signed
@@ -28,17 +29,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (integer_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem scaled_represents (c x y D : PTm n) (a : ZT n)
-    (h : Γ ⊢[PRAAx] represents x a D)
-    (eq : Γ ⊢[PRAAx] rationalEq y (multiply (normalize (ZT.ofNat c) one) x)) :
-    Γ ⊢[PRAAx] represents y (ZT.ofNat c*a) D := by
-  let t := multiply (normalize (ZT.ofNat c) one) x
-  have scalar : Γ ⊢[PRAAx] represents (normalize (ZT.ofNat c) one) (ZT.ofNat c) one :=
-    normalize_preserves_value _ _ (le_refl one)
-  have prod := represents_multiply _ _ _ _ _ _ scalar h
-  have cross := rational_cross y t eq
-  apply integer_cancel (denominatorOf t) _ _ (denominator_positive t)
-  ipra_lc [represents] 𝔞 (denominatorOf y) * ZT.toZ_eq prod - 𝔞 D * ZT.toZ_eq cross
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (scaled_represents)
 
 theorem represented_signed_match (p H c D y : PTm n) (a : ZT n)
     (h : Γ ⊢[PRAAx] represents y (ZT.ofNat c*a) D) :
@@ -50,7 +41,6 @@ theorem represented_signed_match (p H c D y : PTm n) (a : ZT n)
     ring
   exact dvd_congr ((zabs_congr z).eqTrans (zabs_ofNat _)).eqSymm (rem_zero _)
 
-#print axioms scaled_represents
 #print axioms represented_signed_match
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

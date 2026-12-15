@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NaturalAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationExpansion
 
 /-! Evaluate a padded list of residue representatives against the original Gaussian filling. -/
@@ -7,6 +8,8 @@ set_option maxHeartbeats 1900000
 set_option maxRecDepth 7000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SourceEvaluation
+
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (natural_size difference ordered residues)
 
 open_ipra
 open LeanProofs.IPRA.Analysis

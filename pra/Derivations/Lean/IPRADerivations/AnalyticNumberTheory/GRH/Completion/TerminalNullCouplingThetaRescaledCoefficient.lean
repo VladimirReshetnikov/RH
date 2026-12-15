@@ -1,6 +1,7 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.FactorClearing
 import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContributionResidue
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalarDrop
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedJet
 
 /-! Read an original scalar coefficient in the rescaled variables.
@@ -17,6 +18,8 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 export LeanProofs.IPRA.Algebra.FiniteSeries (parameterPart subst_parameterPart degree_factor_split)
+
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (scalar_drop scalar_clearing)
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries

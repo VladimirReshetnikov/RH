@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearSampleTests
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationResidues
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationFilling
 
 /-! Compare adaptive coordinates from the unscaled determinant identity and the charge inequality. -/
 

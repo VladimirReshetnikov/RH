@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.DenominatorClearing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRealCanonical
 
@@ -28,18 +29,8 @@ open HeckeColengthResidueSums (coordinateBody coordinate_body_at weightedCoordin
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem reverse_agreement {p k a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (h : Γ ⊢[PRAAx] agreesAt p k a b) : Γ ⊢[PRAAx] agreesAt p k b a :=
-  agrees_of_q_embed (q_agree_symm hp (q_agree_embed hp h))
-
-theorem nat_integral (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] integral p (natCode a) := by
-  refine .impI ?_
-  exact .botE _ ((ValuationMul.not_dvd_one hp.andE₁.wk).impE
-    (dvd_congr (RationalIntegerNormalization.normalize_unit_denominator _) Prf.hyp0))
-
-def residue (q t : PTm n) := basisWeight q (fstT t)
-ipra_subst residue [subst_basisWeight]
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (reverse_agreement nat_integral multiply_natural
+  residue subst_residue remove_denominator cleared subst_cleared cleared_agreement)
 
 theorem filling_residue (p k F r d e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     let v := fstT (coefficient F r d e)
@@ -50,15 +41,6 @@ theorem filling_residue (p k F r d e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       (normalized_integer _))
   exact reverse_agreement hp (agree_congr (.eqRefl _) eq.eqSymm (basis_agreement p k (fstT v) hp))
 
-theorem multiply_natural {p k t y : PTm n} (a : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (h : Γ ⊢[PRAAx] agreesAt p k t (natCode y)) :
-    Γ ⊢[PRAAx] agreesAt p k (multiply t (natCode a)) (natCode (y*a)) :=
-  agree_congr (multiply_commutative _ _) ((multiply_commutative _ _).eqTrans
-    (natCode_multiply _ _)) (agree_integral_factor hp (nat_integral p a hp) h)
-
-#print axioms reverse_agreement
-#print axioms nat_integral
 #print axioms filling_residue
-#print axioms multiply_natural
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorJet

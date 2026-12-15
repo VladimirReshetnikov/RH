@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetClear
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetWeights
 
 /-! Tabulate the functional before clearing it so every source exponent
 uses the same positive denominator, including at an empty horizon. -/

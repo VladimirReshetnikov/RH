@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePlanEvaluation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingScalarTransferSeries
 
 /-! Replace the scalar list by bounded natural residues simultaneously on every source word. -/
