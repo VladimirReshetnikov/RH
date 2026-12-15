@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionDerivative
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainPower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainFinite
 
 /-! Cancel the slot factorial over the rationals before reduction at the prime. -/
 

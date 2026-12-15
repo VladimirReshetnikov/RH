@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualUnit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialAxis
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 
 /-! The scaled transpose identity at total degree zero, including empty alphabets. -/
 

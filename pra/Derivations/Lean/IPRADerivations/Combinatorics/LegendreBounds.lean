@@ -3,19 +3,23 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.SumSplit
 
-/-! Legendre's factorial bound for the local jet estimate. Truncate the digit telescope at any L with m < p^L, so the loss is L digits even for nonstandard degrees. -/
+/-! # Legendre's bound with a specified digit budget
+
+Truncate the sum at any L with m < p^L. The estimate loses at most L
+digits, including for nonstandard degrees. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 830000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetDivisibility
+namespace LeanProofs.IPRA.Combinatorics.LegendreBounds
 
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm dB dB_at qB' quo_small telescope)
 open LeanProofs.IPRA.Combinatorics.LegendreFact (legendre_fact)
 open LeanProofs.IPRA.Combinatorics.KummerCarries (Qs_ext)
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
 open Valuation (val pw_pos')
 open ValuationMul (p_pos)
@@ -52,4 +56,4 @@ theorem factorial_lower (p L m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms quotient_prefix
 #print axioms factorial_lower
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetDivisibility
+end LeanProofs.IPRA.Combinatorics.LegendreBounds

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialSplit
+import IPRADerivations.Combinatorics.Multinomial.Split
 
 /-! Characterization of the exceptional pure power. Its exponents
 vanish on every other coordinate. No dimension bound is assumed. -/
@@ -7,15 +7,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1330000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Combinatorics.Multinomial
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq binom_zero' binom_self')
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (multiFact subst_multiFact multiFact_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (totalDegree)
+open MultiIndexFactorial (multiFact subst_multiFact multiFact_succ)
 open Primes (prime)
 open private degreeBody from IPRADerivations.Foundations.KroneckerSubstitution
 
@@ -90,4 +91,4 @@ theorem mixed_divisible (p e A N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms multinomial_dichotomy
 #print axioms mixed_divisible
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Combinatorics.Multinomial

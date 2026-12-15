@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrincipalRow
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetLegendre
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetPrimePower
 
 /-! The degree-zero summand vanishes. The remaining powers cost at most
 the digit budget of the factorial, for any partner selection. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainPower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainFinite
 
 /-! Charge each direction row by a power of the same scalar. The
 factor on a table is the scalar to its weighted sum of entries. -/

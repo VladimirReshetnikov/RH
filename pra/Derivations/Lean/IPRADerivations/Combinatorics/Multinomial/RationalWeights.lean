@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialValuation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainPower
+import IPRADerivations.Combinatorics.Multinomial.Valuation
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
 
 /-! The coefficient of a prime-power expansion at a coded exponent
 vector, over exact rationals. A pure exponent selects a single
@@ -9,24 +10,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1320000
 set_option maxRecDepth 7200
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Combinatorics.Multinomial
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat)
-open TerminalFillingKronecker (totalDegree)
-open Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (totalDegree)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply integral_normalize)
 open RationalGaussianEmbedding (scalarOne)
 open RationalIntegerNormalization (normalize subst_normalize)
 open RationalScalarDeterminantGaussianEmbedding (product product_zero product_succ subst_product)
 open RationalScalarPowerGaussianEmbedding (power power_zero power_succ power_canonical subst_power)
 open RationalSumConstants (multiply_one_right)
-open SpreadCodedPAdicIntegrality (sDivisible sDivisible_QF subst_sDivisible sDivisible_congr
-  sDivisible_normalize sDivisible_zero_exp sDivisible_multiply sDivisible_congr_exp)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -63,7 +59,7 @@ theorem powers_pure (Z A N t i : PTm n) (h : Γ ⊢[PRAAx] pureAt A N t i) :
   · ipra_rw [powers_zero,degree_zero,power_zero] using [subst_power]
   · ipra_step [ih,hj] with [h] using [subst_powers,subst_power,subst_entry,totalDegree,subst_pureAt]
     refine (powers_step _ _ _).eqTrans ((multiply_congr ih (pure_factor _ _ _ _ _ _ h hj)).eqTrans ?_)
-    exact ((congrAp2 _ (degree_succ _ _) (.eqRefl _)).eqTrans (TerminalJetChain.joined _ _ _)).eqSymm
+    exact ((congrAp2 _ (degree_succ _ _) (.eqRefl _)).eqTrans (RationalDividedPowers.joined _ _ _)).eqSymm
 
 theorem weighted_pure (Z A N t i : PTm n) (degree : Γ ⊢[PRAAx] totalDegree A N ≐ t)
     (h : Γ ⊢[PRAAx] pureAt A N t i) (oneCoeff : Γ ⊢[PRAAx] multinomial A N ≐ one) :
@@ -77,4 +73,4 @@ theorem weighted_pure (Z A N t i : PTm n) (degree : Γ ⊢[PRAAx] totalDegree A 
 #print axioms powers_pure
 #print axioms weighted_pure
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Combinatorics.Multinomial

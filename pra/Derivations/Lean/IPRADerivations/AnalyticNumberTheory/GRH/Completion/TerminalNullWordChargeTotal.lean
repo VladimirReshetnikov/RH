@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordChargeAdd
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialPure
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 
 /-! A list of charged words fits in the common radix as soon as its
 total degree does. Every prefix then accumulates the exact same charges. -/

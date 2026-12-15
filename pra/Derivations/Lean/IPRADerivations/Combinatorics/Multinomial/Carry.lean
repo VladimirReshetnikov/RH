@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
+import IPRADerivations.Combinatorics.Multinomial.Basic
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 
 /-! A split of p^e into two positive integers has a carry into
@@ -10,15 +10,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1330000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Combinatorics.Multinomial
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq binom_zero' binom_self')
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (multiFact subst_multiFact multiFact_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (totalDegree)
+open MultiIndexFactorial (multiFact subst_multiFact multiFact_succ)
 open Primes (prime)
 open LeanProofs.IPRA.Combinatorics.KummerCarries
   (cy cyB cy_at cy_zero congr_cy quo_add_split kummer_carries)
@@ -69,4 +70,4 @@ theorem binomial_prime_power (p e a b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms carry_valuation
 #print axioms binomial_prime_power
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Combinatorics.Multinomial

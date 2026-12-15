@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetPrices
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 
 /-! The order of the total degree factorial supplies one precision for every slot factorial at that degree. -/
 

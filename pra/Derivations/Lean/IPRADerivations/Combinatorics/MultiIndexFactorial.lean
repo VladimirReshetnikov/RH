@@ -1,21 +1,26 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetLegendre
+import IPRADerivations.Combinatorics.LegendreBounds
+import IPRADerivations.Probability.SortingBound
 import IPRADerivations.Foundations.KroneckerSubstitution
 import IPRADerivations.Core.InductTactics
 
-/-! The product of the coordinate factorials of an encoded multi-index has valuation at least its total degree divided by p−1, up to L per coordinate. The induction invariant also keeps the product positive. -/
+/-! # Product of the coordinate factorials of a coded multi-index
+
+The valuation is at least the total degree divided by p−1, up to L
+per coordinate. The induction also proves positivity. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1100000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetDivisibility
+namespace LeanProofs.IPRA.Combinatorics.MultiIndexFactorial
 
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Probability.SortingBound (fact_pos)
-open TerminalFillingKronecker (totalDegree)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
 open Valuation (val)
 open ValuationMul (val_mul val_congr)
@@ -53,7 +58,7 @@ private theorem step (p L A i : PTm n)
   have deg : Γ ⊢[PRAAx] totalDegree A (succ i) ≐ totalDegree A i+entry A i := by
     simpa only [totalDegree,degree_body_at] using sum_succ' (Γ := Γ) degreeBody i A
   refine .andI (le_congr (.eqRefl _) e.eqSymm (Common.one_le_mul _ _ ih.andE₁ pos)) ?_
-  ipra_le sl ih.andE₂ + sl (factorial_lower p L (entry A i) hp small)
+  ipra_le sl ih.andE₂ + sl (LegendreBounds.factorial_lower p L (entry A i) hp small)
     with natEq deg - 𝔞 (monus p one)*natEq eq
 
 theorem multiIndex_lower (p L A N : PTm n)
@@ -71,4 +76,4 @@ theorem multiIndex_lower (p L A N : PTm n)
 #print axioms multiFact_succ
 #print axioms multiIndex_lower
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetDivisibility
+end LeanProofs.IPRA.Combinatorics.MultiIndexFactorial

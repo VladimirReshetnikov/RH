@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialPure
+import IPRADerivations.Combinatorics.Multinomial.Pure
 
 /-! The exact valuation budget, with a strict gain for two distinct
 positive exponents or for one exponent strictly inside (0,p^e). -/
@@ -7,15 +7,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1330000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Combinatorics.Multinomial
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq binom_zero' binom_self')
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (multiFact subst_multiFact multiFact_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (totalDegree)
+open MultiIndexFactorial (multiFact subst_multiFact multiFact_succ)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry_congr)
 open LeanProofs.IPRA.Probability.SortingBound (fact_pos)
@@ -79,4 +80,4 @@ theorem two_positive_divisible (p e A N i j : PTm n) (hp : Γ ⊢[PRAAx] prime p
 #print axioms interior_divisible
 #print axioms two_positive_divisible
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Combinatorics.Multinomial

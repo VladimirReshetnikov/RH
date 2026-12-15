@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainMargins
 
 /-! Exponent tables, read in row-major order from a single radix word.
@@ -40,8 +41,8 @@ theorem table_at (b v w i j : PTm n) :
   ipra_rw [snd_pair b (pairT v w),fst_pair b (pairT v w),fst_pair v w,snd_pair v w]
     using [subst_digit]
 
-def dividedPower (c e : PTm n) := multiply (power c e) (normalize (ZT.ofNat one) (fact e))
-ipra_subst dividedPower [fact]
+export RationalDividedPowers
+  (dividedPower subst_dividedPower shuffle one_squared joined iterated distributed divided_scale)
 
 def factor (M v w k : PTm n) := dividedPower (entry M k) (digit v w k)
 ipra_subst factor

@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialWeight
+import IPRADerivations.Combinatorics.Multinomial.RationalWeights
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainFinite
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartEvaluation
 
 /-! The mixed alternative gives divisibility of the actual reduced
@@ -11,6 +13,8 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra exports
+export LeanProofs.IPRA.Combinatorics.Multinomial
+  (powers subst_powers weighted subst_weighted powers_zero powers_step powers_pure weighted_pure)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat)

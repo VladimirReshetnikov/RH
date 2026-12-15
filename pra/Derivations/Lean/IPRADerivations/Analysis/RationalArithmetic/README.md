@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **357 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **358 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -21,7 +21,7 @@ This directory contains **357 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Intervals/` | 7 | Interval arithmetic and enclosures. |
 | `Norms/` | 23 | Polynomial norms and Gaussian-rational norm bounds. |
 | `OrderBounds/` | 21 | Slack removal and Gaussian term/division budgets. |
-| `Powers/` | 28 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
+| `Powers/` | 29 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
 | `PrimeDivisibility/` | 29 | Prime powers in [rational](PrimeDivisibility/Scalar.lean) and [Gaussian rational](PrimeDivisibility/Gaussian.lean) arithmetic, [agreement](PrimeDivisibility/Agreement.lean) of rational codes, [integer representatives](PrimeDivisibility/IntegerAgreement.lean), [Gaussian congruence](PrimeDivisibility/GaussianAgreement.lean), [finite sums and products](PrimeDivisibility/GaussianAgreementSums.lean), [real-axis embedding](PrimeDivisibility/GaussianAgreementEmbedding.lean), [denominator loss](PrimeDivisibility/DenominatorLoss.lean) and [scaled natural sums](PrimeDivisibility/ScaledNaturalSums.lean). |
 | `Representations/` | 15 | Canonical rational/Gaussian encodings and [nonzero rational factors](Representations/RationalPrimeFactors.lean). |
 | `Scaling/` | 3 | Dyadic and rational scaling lemmas. |

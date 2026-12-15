@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstPreserve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialPure
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 
 /-! All terms retain their homogeneous degree when the total fits in the radix. -/
 
