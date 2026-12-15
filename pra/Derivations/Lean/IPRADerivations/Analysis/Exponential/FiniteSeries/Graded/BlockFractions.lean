@@ -1,31 +1,24 @@
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.BlockProducts
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockNumerator
 
-/-! Split the original normalized coefficient as an exact rational
-product. The denominator is p^m m! for m exponential slots, regardless
-of the number of occurrences in their coupling powers. -/
+/-! # Absorb the preceding factors into a prime-integral weight -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1840000
-set_option maxRecDepth 7000
+set_option maxHeartbeats 1600000
+set_option maxRecDepth 7900
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.PowerBlocks
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at coordinateBody coordinate_body_at)
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open Primes (prime)
-open RationalArithmetic (multiply multiply_guard subst_multiply)
+open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_associative multiply_congr)
-open RationalRepresentations (represents_multiply)
-open RationalNormalForm (normalize_well_formed)
-open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply integral_normalize)
-open TerminalJetExponential (divisor subst_divisor divisor_positive)
+open RationalIntegerNormalization (normalize subst_normalize)
+open RationalDeterminantPrimeIntegral (integral integral_multiply integral_normalize)
+open ExponentialScalar (divisor subst_divisor divisor_positive)
 open ValuationMul (not_dvd_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -60,4 +53,4 @@ theorem power_fraction_split (p W D J A X m t w : PTm n)
 #print axioms power_weight_integral
 #print axioms power_fraction_split
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.GradedExponential

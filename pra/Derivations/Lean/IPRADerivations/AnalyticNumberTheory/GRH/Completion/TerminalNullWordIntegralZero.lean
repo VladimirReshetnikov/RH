@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedFraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordIntegralFraction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
 
 /-! A vanishing product needs no grade estimate. Otherwise every entry in every occupied block is nonzero. -/
 

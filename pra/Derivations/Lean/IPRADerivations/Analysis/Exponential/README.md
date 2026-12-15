@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **127 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **137 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 For a product of graded factors, [Factors](FiniteSeries/Graded/Factors.lean)
 and [Products](FiniteSeries/Graded/Products.lean) extract the powers of
@@ -11,12 +11,21 @@ adds the common contribution before division, and
 [Integral](FiniteSeries/Graded/Integral.lean) proves integrality at the
 prime after dividing by pᵐm!.
 
+[PowerRecords](FiniteSeries/Graded/PowerRecords.lean) encodes products in blocks.
+[BlockSelection](FiniteSeries/Graded/BlockSelection.lean) reads their grades and
+values, and [PowerSums](FiniteSeries/Graded/PowerSums.lean) equates the resulting
+sum with a weighted [expansion](FiniteSeries/Graded/Expansion.lean).
+[Constants](FiniteSeries/Graded/Constants.lean) covers empty products and singleton
+sums. [BlockDegree](FiniteSeries/Graded/BlockDegree.lean) bounds the total degree,
+and [PaidFraction](FiniteSeries/Graded/PaidFraction.lean) proves integrality
+when the available valuation covers the denominator.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Estimates/` | 19 | Lipschitz and magnitude bounds for the exponential function. |
-| `FiniteSeries/` | 27 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
+| `FiniteSeries/` | 37 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `Names/` | 25 | Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |
 | `Polynomials/` | 18 | Polynomial exponential coefficients and recomposition. |

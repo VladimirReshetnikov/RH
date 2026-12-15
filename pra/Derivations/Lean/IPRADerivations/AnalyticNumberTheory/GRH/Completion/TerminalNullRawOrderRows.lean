@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRawOrderConstant
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRawOrderValue
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Constants
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockCoefficient
 
 /-! A direct integral estimate on a canonical rational suffices for every replay precision. -/
@@ -19,7 +20,7 @@ open TerminalRateAccount (prepend item)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalNormalForm (wellFormed)
-open RawOrder (singleton singleton_at singleton_sum)
+open LeanProofs.IPRA.Analysis.GradedExponential (singleton_at singleton_sum)
 open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 variable {Γ : List (Fm PTm 1)}
@@ -45,7 +46,7 @@ theorem constant_rows (D I P V T z : PTm 1)
 theorem integral_powered (D I P z : PTm 1)
     (hz : wellFormed z ∈ theory M x) (hi : integral a.p z ∈ theory M x) :
     a.poweredCoefficient D I (theory M x) P z := by
-  refine ⟨RawOrder.singleton z,one,a.constant_rows D I P _ _ z hi ?_,?_⟩
+  refine ⟨GradedExponential.singleton z,one,a.constant_rows D I P _ _ z hi ?_,?_⟩
   · intro i h
     have ctx := prepend h (by simp [Uses] : Uses (theory M x) [])
     exact close (maximal M x) ctx (singleton_at z i (item ctx 0))

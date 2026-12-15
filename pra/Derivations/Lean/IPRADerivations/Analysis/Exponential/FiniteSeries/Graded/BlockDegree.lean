@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockNumerator
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.BlockProducts
 
 /-! Count all occurrences in every powered block. The last occurrence of each block alone supplies a uniform lower bound. -/
 
@@ -6,16 +6,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
+namespace LeanProofs.IPRA.Analysis.GradedExponential.BlockDegree
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.PowerBlocks
-open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalFillingKronecker (totalDegree)
+open GRH.TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
+open LeanProofs.IPRA.Combinatorics.Multinomial (coordinate_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,4 +50,4 @@ theorem mass_lower (p J B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms last_degree_at
 #print axioms mass_lower
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
+end LeanProofs.IPRA.Analysis.GradedExponential.BlockDegree

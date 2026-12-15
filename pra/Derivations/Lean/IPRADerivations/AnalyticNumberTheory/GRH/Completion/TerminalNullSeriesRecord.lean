@@ -29,41 +29,6 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open RationalScalarDeterminantGaussianEmbedding (product_zero product_succ)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def packPower (J i G Z t a : PTm n) :=
-  pairT (pairT J i) (pairT (pairT G Z) (pairT t a))
-ipra_subst packPower
-
-theorem pack_length (J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerLength (packPower J i G Z t a) ≐ i :=
-  (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
-
-theorem pack_scalar (J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerScalar (packPower J i G Z t a) ≐ a :=
-  (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
-
-
-theorem pack_indices (J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerIndices (packPower J i G Z t a) ≐ J :=
-  (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-
-theorem pack_grades (J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerGrades (packPower J i G Z t a) ≐ G :=
-  (congrFst ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (fst_pair _ _)
-
-theorem pack_values (J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerValues (packPower J i G Z t a) ≐ Z :=
-  (congrSnd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (snd_pair _ _)
-
-theorem pack_extra (J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerExtra (packPower J i G Z t a) ≐ t :=
-  (congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
-
-theorem pack_term (p W D J i G Z t a : PTm n) :
-    Γ ⊢[PRAAx] powerTerm p W D (packPower J i G Z t a) ≐
-      multiply a (powerFraction p W D J G Z i t) := by
-  unfold powerTerm
-  ipra_rw [pack_scalar,pack_indices,pack_grades,pack_values,pack_length,pack_extra] using [subst_multiply,subst_powerFraction]
-
 def seriesPack (p W D I J G Z C U i b : PTm n) :=
   packPower J i (endList p J zero G i) (endList p J one Z i)
     (seriesExtra W D I G i (totalDegree C i)) (multiply b (seriesUnits U i))
@@ -78,21 +43,6 @@ theorem series_pack_at (p W D I J G Z C U i b j : PTm n) (hj : Γ ⊢[PRAAx] lt 
   ipra_rw [pack_indices,pack_grades,pack_values] using [subst_picked]
   exact .andI (end_list_picked _ _ _ _ _ _ hj) (end_list_picked _ _ _ _ _ _ hj)
 
-def emptyPack : PTm n := packPower zero zero zero zero zero scalarZero
-ipra_subst emptyPack
-
-theorem empty_pack_term (p W D : PTm n) :
-    Γ ⊢[PRAAx] powerTerm p W D emptyPack ≐ scalarZero :=
-  (pack_term _ _ _ _ _ _ _ _ _).eqTrans (multiply_zero_left _)
-
-#print axioms pack_length
-#print axioms pack_scalar
-#print axioms pack_indices
-#print axioms pack_grades
-#print axioms pack_values
-#print axioms pack_extra
-#print axioms pack_term
 #print axioms series_pack_at
-#print axioms empty_pack_term
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

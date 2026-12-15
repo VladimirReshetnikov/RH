@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Expansion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionExponential
 
 /-! Finite weighted expansions at a common prime. At each index L
@@ -42,23 +43,9 @@ theorem precision_weighted (p k W D I C l x y : PTm n)
   residue_multiply p _ k _ _ _ _ hp (.eqRefl _) h.andE₁
     (precision_exponential p k W D I C _ _ _ _ hp hW scale hI h.andE₂.andE₁ h.andE₂.andE₂)
 
-def expansionData (p W D L X : PTm n) := pairT (pairT p (pairT W D)) (pairT L X)
-ipra_subst expansionData
-
-def expansionBody : PTm 2 :=
-  let u := fstT (var 1)
-  let v := sndT (var 1)
-  expansionTerm (fstT u) (fstT (sndT u)) (sndT (sndT u))
-    (entry (fstT v) (var 0)) (entry (sndT v) (var 0))
-
-theorem expansion_body_at (p W D L X i : PTm n) :
-    Γ ⊢[PRAAx] inst2 expansionBody i (expansionData p W D L X) ≐
-      expansionTerm p W D (entry L i) (entry X i) := by
-  ipra_eval [expansionBody,expansionData,subst_expansionTerm,subst_entry]
-
-def expansionSum (p W D L X N : PTm n) :=
-  RationalFiniteSum.sum expansionBody N (expansionData p W D L X)
-ipra_subst expansionSum [RationalFiniteSum.subst_sum]
+export LeanProofs.IPRA.Analysis.GradedExponential
+  (expansionData subst_expansionData expansionBody expansion_body_at expansionSum
+   subst_expansionSum)
 
 def expansionPrecision (p k W D I L X Y N : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶
@@ -98,7 +85,6 @@ theorem precision_sum_value (p k W D I C L X Y N : PTm n)
   exact value_of_prime_power_congruence p k _ _ hp s.andE₁ s.andE₂.andE₁ hy hk s.andE₂.andE₂
 
 #print axioms precision_weighted
-#print axioms expansion_body_at
 #print axioms expansion_precision_at
 #print axioms precision_sum
 #print axioms precision_sum_value

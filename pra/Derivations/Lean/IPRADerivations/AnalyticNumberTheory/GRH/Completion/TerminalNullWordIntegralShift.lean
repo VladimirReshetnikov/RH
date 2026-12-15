@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordIntegralFraction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
 
 /-! Transfer a signed prime-power shift across an exponential denominator by combining the exponents before cancellation. -/
 

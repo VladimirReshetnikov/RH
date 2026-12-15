@@ -1,23 +1,18 @@
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Integral
 import IPRADerivations.Foundations.PowerBlocks
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullExtraEstimate
 
-/-! Separate the integral factor left after extracting one coupling
-per exponential slot. Compute the root exponent from the full grade
-once, allowing an additional nonnegative grade t from the prefactor. -/
+/-! # Splitting powers into the final entry and its preceding factors -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
-set_option maxRecDepth 7000
+set_option maxRecDepth 7900
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.PowerBlocks
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at coordinateBody coordinate_body_at)
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -52,4 +47,4 @@ theorem power_numerator (p W D J A X m t : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms power_whole_le
 #print axioms power_numerator
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.GradedExponential

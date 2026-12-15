@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordProductMap
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordScaleMass
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordChargeTotal
 
 /-! Carry the encoded degree and additive slot charge through a list of powered factors. -/

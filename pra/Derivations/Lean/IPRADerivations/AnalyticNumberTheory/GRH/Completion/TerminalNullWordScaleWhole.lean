@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordScaleMass
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
 
 /-! Compute the whole root exponent before taking its quotient. Unused degree contributes W per unit. -/
 

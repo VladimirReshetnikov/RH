@@ -1,23 +1,16 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockRecord
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.PowerRecords
 
-/-! Compute the grade and weight tables simultaneously with the
-unabridged sum of normalized powers, using the same input records. -/
+/-! # Reading power terms and their selected tables -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
-set_option maxRecDepth 7000
+set_option maxRecDepth 7900
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open Primes (prime)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode)
-open TerminalFillingKronecker (totalDegree)
-open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -63,4 +56,4 @@ theorem selected_table_at (p W D V T i : PTm n) (hi : Γ ⊢[PRAAx] lt i T) :
 #print axioms grade_table_at
 #print axioms selected_table_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.GradedExponential

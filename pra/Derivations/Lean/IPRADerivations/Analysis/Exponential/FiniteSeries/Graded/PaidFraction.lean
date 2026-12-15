@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockRational
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.BlockFractions
 
 /-! One paid product of coupling powers is integral at the base prime. The denominator depends only on the number of exponential factors. -/
 
@@ -6,17 +6,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.PowerBlocks
-open LeanProofs.IPRA.Analysis
 open Primes (prime)
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open RationalArithmetic (multiply)
 open RationalIntegerNormalization (normalize subst_normalize)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply integral_normalize)
-open TerminalJetExponential (scales divisor subst_divisor divisor_positive)
+open ExponentialScales (scales)
+open ExponentialScalar (divisor subst_divisor divisor_positive)
+open RationalNaturalFractions (scale_fraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -58,4 +60,4 @@ theorem paid_fraction_weighted (p W D I C u J A X m t w : PTm n)
 #print axioms paid_fraction_integral
 #print axioms paid_fraction_weighted
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
+end LeanProofs.IPRA.Analysis.GradedExponential
