@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayScaleSum
 import IPRADerivations.Algebra.FiniteSeries.Coefficients
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
@@ -19,7 +20,8 @@ open_ipra
 -- Keep the coordinate laws available with the packed coefficient instance.
 export LeanProofs.IPRA.Algebra.FiniteAlgebra
   (add_assoc_vec add_comm_vec zero_scalar one_vec weighted_fold
-   project_at project_zero project_sum project_scale basisSumBody basis_sum_at basis_sum)
+   project_at project_zero project_sum project_scale basisSumBody basis_sum_at basis_sum
+   empty_add_empty scalar_zero_vec scalar_sum_vec)
 
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthMonicResidueRepack (monic_raw_residue_tensor_assoc)
@@ -30,41 +32,6 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open HeckeColengthResidueVectorSumFold (residueVectorSumFold subst_residueVectorSumFold
   residue_vector_sum_fold_zero residue_vector_sum_fold_succ)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
-
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
-open HeckeColengthResidueAdd (sum_vector_at)
-open HeckeColengthResidueSums (scalar_vector_at scalar_vector_coordinates)
-open HeckeColengthResidueZeroFold (packed_zero_coordinates)
-open TerminalJetResidueProducts (zero_coordinates_at)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem empty_add_empty (q F : PTm n) :
-    Γ ⊢[PRAAx] sumVector q F (digitRows q F zero) (digitRows q F zero) ≐ digitRows q F zero := by
-  refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] using [subst_sumVector,subst_digitRows]
-  ipra_scope l sh Δ shifting [q,F]
-  have z := zero_coordinates_at _ _ _ (packed_zero_coordinates q' F') hl
-  refine (sum_vector_at _ _ _ _ _ hl).eqTrans (Prf.eqTrans ?_ z.eqSymm)
-  exact (congrAp2 remF ((congrAdd z z).eqTrans (zero_add _)) (.eqRefl _)).eqTrans (rem_zero _)
-
-theorem scalar_zero_vec (q F a : PTm n) :
-    Γ ⊢[PRAAx] scalarVector q F a (digitRows q F zero) ≐ digitRows q F zero := by
-  refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] using [subst_scalarVector,subst_digitRows]
-  have z := zero_coordinates_at _ _ _ (packed_zero_coordinates (Syn.shift q) _) hl
-  refine (scalar_vector_at _ _ _ _ _ hl).eqTrans ?_
-  exact (congrAp2 remF (mul_eq_zero_of_right z) (.eqRefl _)).eqTrans ((rem_zero _).eqTrans z.eqSymm)
-
-theorem scalar_sum_vec (q F a A B : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] scalarVector q F a (sumVector q F A B) ≐
-      sumVector q F (scalarVector q F a A) (scalarVector q F a B) := by
-  refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hq] using [subst_scalarVector,subst_sumVector]
-  ipra_scope l sh Δ shifting [q,F,a,A,B]
-  have step := ReplayLinear.scale_sum q' F' a' A' _ B' _ hq
-    (scalar_vector_coordinates _ _ _ _) (scalar_vector_coordinates _ _ _ _)
-  exact (scalar_vector_at _ _ _ _ _ hl).eqTrans (ReplaySource.scale_entry _ _ _ _ _ _ step hl).eqSymm
 
 scoped instance residueCoefficients : LeanProofs.IPRA.Algebra.FiniteSeries.Coefficients where
   coeffZero q F := digitRows q F zero

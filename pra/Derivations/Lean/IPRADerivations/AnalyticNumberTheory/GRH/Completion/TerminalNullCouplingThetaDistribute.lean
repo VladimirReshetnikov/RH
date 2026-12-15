@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionSum
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
 
@@ -36,17 +37,7 @@ theorem add_mul_vec (q F R S A B C : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   ipra_rw [fields.andE₁,fields.andE₂.andE₁] using [subst_sumVector,subst_productVector]
   exact product_vector_add_left _ _ _ _ _ _ hq
 
-theorem scalar_add_vec (q F a b A : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] scalarVector q F (a+b) A ≐
-      sumVector q F (scalarVector q F a A) (scalarVector q F b A) := by
-  refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hq] using [subst_scalarVector,subst_sumVector]
-  ipra_scope l sh Δ shifting [q,F,a,b,A]
-  have pos := Common.pos_of_one_le hq
-  refine (scalar_vector_at _ _ _ _ _ hl).eqTrans ((congrAp2 remF (add_mul _ _ _) (.eqRefl _)).eqTrans ?_)
-  exact ((sum_vector_at _ _ _ _ _ hl).eqTrans (rem_add_congr pos
-    (rem_eq_of_eq_rem pos (scalar_vector_at q' F' a' A' l hl))
-    (rem_eq_of_eq_rem pos (scalar_vector_at q' F' b' A' l hl)))).eqSymm
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (scalar_add_vec)
 
 #print axioms mul_add_vec
 #print axioms add_mul_vec

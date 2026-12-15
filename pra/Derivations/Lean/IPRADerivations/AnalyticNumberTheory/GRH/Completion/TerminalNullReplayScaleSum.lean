@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayScalePower
 
 /-! Scalar multiplication distributes over reduced vector sums, including the initial zero vector. -/
@@ -31,19 +32,7 @@ theorem scale_lift_zero (p F H c : PTm n) :
   exact z.eqTrans ((congrAp2 remF ((congrMul (.eqRefl _) z).eqTrans (mul_zero _))
     (.eqRefl _)).eqTrans (rem_zero _)).eqSymm
 
-theorem scale_sum (q F c X U Y V : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (hx : Γ ⊢[PRAAx] scaledCoordinates q F c X U)
-    (hy : Γ ⊢[PRAAx] scaledCoordinates q F c Y V) :
-    Γ ⊢[PRAAx] scaledCoordinates q F c (sumVector q F X Y) (sumVector q F U V) := by
-  unfold scaledCoordinates
-  ipra_enter [hl] with [hq,hx,hy] using [subst_sumVector,subst_scaledCoordinates,subst_entry]
-  have pos := Common.pos_of_one_le hq
-  refine (sum_vector_at _ _ _ _ _ hl).eqTrans ?_
-  refine (rem_add_congr pos (rem_eq_of_eq_rem pos (scale_entry _ _ _ _ _ _ hx hl))
-    (rem_eq_of_eq_rem pos (scale_entry _ _ _ _ _ _ hy hl))).eqTrans ?_
-  refine Prf.eqTrans ?_ (rem_mul_congr pos (.eqRefl _)
-    (rem_eq_of_eq_rem pos (sum_vector_at _ _ _ _ _ hl))).eqSymm
-  exact congrAp2 remF (mul_add _ _ _).eqSymm (.eqRefl _)
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (scale_sum)
 
 #print axioms scale_lift_zero
 #print axioms scale_sum

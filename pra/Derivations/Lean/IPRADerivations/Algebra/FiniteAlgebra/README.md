@@ -28,6 +28,8 @@ assembles the results into vectors and iterates multiplication.
   [Linearity](ResidueFoldLinearity.lean) applies at one factor.
 - [Addition laws](ResidueAdditionLaws.lean) cover exact reassociation,
   normalization of products and comparison of weighted and iterated sums.
+  [Scalar laws](ResidueScalarLaws.lean) give both distributive laws,
+  scaling by a multiple of the modulus and the zero identities.
   [Projection](ResidueProjection.lean) reduces both dimension and modulus.
   [Basis expansion](ResidueBasis.lean) recovers the normalized input from
   the sum of its scaled radix powers.

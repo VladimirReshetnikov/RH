@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplaySourceIdentity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullScaleLift
 
@@ -23,10 +24,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem scale_entry (q F c X Y l : PTm n) (h : Γ ⊢[PRAAx] scaledCoordinates q F c X Y)
-    (hl : Γ ⊢[PRAAx] lt l F) :
-    Γ ⊢[PRAAx] entry Y l ≐ rem (c * entry X l) q := by
-  ipra_elim h at l with [hl] using [scaledCoordinates,subst_entry]
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (scale_entry)
 
 theorem unit_reduced (P l : PTm n) (pos : Γ ⊢[PRAAx] le one (modulus P))
     (hl : Γ ⊢[PRAAx] lt l (width P)) :
