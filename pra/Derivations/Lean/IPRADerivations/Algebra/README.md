@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,522 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,525 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -15,6 +15,8 @@ This directory contains **1,522 Lean modules** deriving algebraic theorems in `P
 - [**Divided powers**](DividedPowers/README.md) for differential recurrences without division by the order of a coefficient, including [Euler addition](DividedPowers/CurveAdditionDerivation.lean) and [integer multiplication](DividedPowers/IntegerAction.lean) for the translated cubic.
 - **Matrix algebra:** Cayley–Hamilton theorem in fixed sizes and as an arbitrary-dimension schema (`CayleyHamilton`, `CayleyHamiltonGeneral`), adjugate inverses and polynomials (`AdjugateInverse`, `AdjugatePolynomial`), principal minors, and determinant laws (`DeterminantLaws`).
 - **Polynomials, radicals, and impossibility:** irrationality of $\sqrt[3]{2}$ (`CubeRootTwo`) and straightedge-and-compass impossibilities, Lagrange inversion (`LagrangeInversion`), Bring radicals and quintic reductions, Abel–Ruffini obstruction certificates, Puiseux/observation-algebra identities, and stable spectral observables.
+
+[SimpleResidueRoot](SimpleResidueRoot.lean) constructs a local characteristic-zero domain from a simple root modulo p. [FourthPowerResidue](FourthPowerResidue.lean) and [NestedSquareResidue](NestedSquareResidue.lean) lift two nested square roots for primes congruent to 3 modulo 4.
 
 [SimpleResidueGenerator](SimpleResidueGenerator.lean) obtains a presentation from a monic relation with simple residue root. [SimpleResidueLocalization](SimpleResidueLocalization.lean) transports the presentation to the localization at the residue kernel.
 

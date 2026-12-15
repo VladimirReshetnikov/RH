@@ -2021,6 +2021,9 @@ import IPRADerivations.Algebra.PrincipalLocalDomain
 import IPRADerivations.Algebra.SimpleResidueLocal
 import IPRADerivations.Algebra.SimpleResidueLocalization
 import IPRADerivations.Algebra.SimpleResidueGenerator
+import IPRADerivations.Algebra.SimpleResidueRoot
+import IPRADerivations.Algebra.FourthPowerResidue
+import IPRADerivations.Algebra.NestedSquareResidue
 import IPRADerivations.Algebra.RamifiedQuadraticLocal
 import IPRADerivations.Algebra.RamifiedRoot
 import IPRADerivations.Algebra.LocalResidueUnits
