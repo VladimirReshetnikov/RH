@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ExponentialRatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingUniform
 
 /-! Each coupling contributes at least two degrees. Those two places per block
@@ -19,13 +20,7 @@ open TerminalJetExponential (divisor divisor_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem divisor_cost_double (p L : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] le (val p (divisor p L)) (L + L) := by
-  ipra_rw [divisor_value p L hp]
-  apply add_le_add_left L
-  have low := Common.one_le_monus_of_lt _ _ hp.andE₁
-  refine le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ low)) ?_
-  exact le_congr (.eqRefl _) (legendre_sum hp L) (le_add_left _ _)
+export ExponentialScalar (divisor_cost_double)
 
 theorem scale_loss_degree (p D d L : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hD : Γ ⊢[PRAAx] le one D)
@@ -47,7 +42,6 @@ theorem network_loss_degree (a : FamilyNetwork n) (b D d A J L R : PTm n)
   scale_loss_degree _ _ _ _ hp hD
     (coupling_length_double a.p d (chosenExponents a.edges A L) J L hp (le_trans (le_add_right _ _) hd))
 
-#print axioms divisor_cost_double
 #print axioms scale_loss_degree
 #print axioms network_loss_degree
 

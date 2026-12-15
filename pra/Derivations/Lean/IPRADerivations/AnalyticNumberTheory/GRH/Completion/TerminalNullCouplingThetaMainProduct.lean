@@ -2,7 +2,7 @@ import IPRADerivations.Algebra.FiniteSeries.ActionAdd
 import IPRADerivations.Algebra.FiniteSeries.FactorActions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetSplit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
 
 /-! Split one binomial cell into two ordinary exponential terms.
 

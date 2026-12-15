@@ -242,8 +242,8 @@ There are two ways to compute a representative modulo p^k.
   uses a = F.
 * For the displayed coefficient, [split the scaling](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticScaling.lean)
   over the rationals into p^i and p^(2j). This leaves the two
-  [weights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorWeight.lean) p^i/i! and p^j/j! acting on Aᵢ and
-  hʲ. [Sum the residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorSum.lean) at the same precision
+  [weights](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticResidues.lean) p^i/i! and p^j/j! acting on Aᵢ and
+  hʲ. [Sum the residues](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticResidues.lean) at the same precision
   and [apply the degree factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorTarget.lean). This second proof
   works also at p = 2.
 
@@ -267,7 +267,7 @@ from representatives outside the standard residue range.
 For one curve, [curve_taylor_vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorCurve.lean) computes the degree-d
 entry of the stored series from the raw theta derivatives and a signed
 quadratic parameter. [Signed powers](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalSignedPower.lean)
-retain their [natural representatives](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPowerAgreement.lean) under
+retain their [natural representatives](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalSignedResidues.lean) under
 exponentiation. The [monomial at 2j](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorMonomial.lean) selects the
 [derivative at d − 2j](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorContribution.lean). [Sum the resulting weights](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarProductSum.lean)
 before multiplying by Xᵈ. This gives precisely the vector of the

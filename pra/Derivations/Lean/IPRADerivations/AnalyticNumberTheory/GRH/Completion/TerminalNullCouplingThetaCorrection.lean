@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRatio
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingLocalSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
 
 /-! Compute the integral exponential correction at a prime-power precision in a monic algebra. -/
@@ -60,7 +59,7 @@ theorem correction_weighted (p k F R S X U D I C d m : PTm n)
   have e := correction_power q F R S X U p D I C m hp hs hq hF hR root
   ipra_rw [e] using [subst_scalarVector]
   exact scalar_product_congr _ _ _ _ _ _ _ (le_trans Common.one_le_two hq)
-    (correction_scale p k d m hp h)
+    (ExponentialScalar.correction_scale p k d m hp h)
 
 #print axioms correction_cleared
 #print axioms correction_weighted

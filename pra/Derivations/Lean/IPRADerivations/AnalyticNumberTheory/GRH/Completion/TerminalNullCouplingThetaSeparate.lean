@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ScaleProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPiece
 
 /-! Extract the integral correction from any one binomial term without increasing the clearing power. -/
@@ -24,10 +25,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem mul_pair_congr (q F R S : PTm n) {a a' b b' : PTm n}
-    (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] monicMul q F R S a b ≐ monicMul q F R S a' b' :=
-  product_congr _ _ _ ha hb
+export LeanProofs.IPRA.Algebra.FiniteSeries (mul_pair_congr)
 
 theorem separate (p k F R S X U D I C d i j A B : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] scales p D I C)
@@ -54,10 +52,10 @@ theorem separate (p k F R S X U D I C d i j A B : PTm n)
   refine (scalar_right_congr _ _ _ ((scalar_right_congr _ _ _ pull).eqTrans
     (scalar_vector_multiply _ _ _ _ _ pos))).eqTrans ?_
   refine (scalar_product_congr _ _ _ _ _ _ _ pos (bin_weight p k d i j hp h)).eqTrans ?_
-  exact (scalar_mul_pair q F R S (weight p k d i) (weight p k (factorialCost p j) j) T Z pos hF).eqSymm.eqTrans
+  exact (Algebra.FiniteSeries.coeff_scalar_pair q F R S (weight p k d i) (weight p k (factorialCost p j) j)
+    T Z pos hF).eqSymm.eqTrans
     (mul_pair_congr q F R S (.eqRefl _) (monic_scalar_left q F R S _ _ _ pos).eqSymm)
 
-#print axioms mul_pair_congr
 #print axioms separate
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -26,16 +26,7 @@ open TerminalJetExponential (divisor divisor_positive subst_divisor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Clear only the exponential denominator. The local numerator still
-contains the full power of the parameter. -/
-def expRatio (p d L : PTm n) :=
-  normalize (ZT.ofNat (pw p d * one)) (divisor p L)
-ipra_subst expRatio [subst_normalize,ZT.subst_ofNat,subst_divisor]
-
-theorem exp_ratio_integral (p d L : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hL : Γ ⊢[PRAAx] le (L + L) d) : Γ ⊢[PRAAx] integral p (expRatio p d L) :=
-  graded_fraction_integral _ _ _ _ hp (divisor_positive _ _ hp)
-    (le_trans (divisor_cost_double _ _ hp) hL)
+export ExponentialScalar (expRatio subst_expRatio exp_ratio_integral correction_integral correction_ratio)
 
 theorem root_fraction (p D d L : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] multiply (natCode (pw p (rootOrder p D d L))) (expRatio p d L) ≐
@@ -57,7 +48,6 @@ theorem root_fraction (p D d L : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hD : Γ �
     (normalize_preserves_value _ _ hc) hd hc ?_
   ipra_lc 𝔞 (pw p d * divisor p L) * natEq e - 𝔞 (pw p (scaleDebit p D d L) * divisor p L) * natEq pair
 
-#print axioms exp_ratio_integral
 #print axioms root_fraction
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
