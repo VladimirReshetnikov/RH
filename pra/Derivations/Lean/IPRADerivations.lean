@@ -430,6 +430,8 @@ import IPRADerivations.Algebra.FiniteSeries.PackedEvaluation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
 import IPRADerivations.Algebra.FiniteSeries.MonicCoefficients
 import IPRADerivations.Algebra.FiniteSeries.MonicRelations
+import IPRADerivations.Algebra.FiniteSeries.MonicUnitAction
+import IPRADerivations.Algebra.FiniteSeries.MonicFactorization
 import IPRADerivations.Algebra.FiniteSeries.MonicEvaluation
 import IPRADerivations.Algebra.FiniteSeries.EvenProjection
 import IPRADerivations.Algebra.FiniteSeries.MonicShift

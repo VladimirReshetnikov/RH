@@ -945,6 +945,11 @@ from the lower even powers and compares the translated powers below D.
 construct a monic algebra of degree 2D with X = Y² + δ and X^D = pu.
 The original translation by one uses the same calculation of the top power.
 
+[MonicUnitAction](MonicUnitAction.lean) proves that the unit reduces the
+coordinates of any input, including in degree one.
+[MonicFactorization](MonicFactorization.lean) uses X^D = pU and UV = 1
+to extract X^I from pH whenever I ≤ D.
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).
