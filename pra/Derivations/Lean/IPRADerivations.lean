@@ -505,6 +505,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NegativeAgreement
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.UnitDivisionAgreement
 import IPRADerivations.Algebra.FiniteSeries.RationalTrace
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceScaling
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceWeights
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceEntry
 import IPRADerivations.Algebra.FiniteSeries.RationalRootPrefix
 import IPRADerivations.Algebra.FiniteSeries.RationalRootConvolution

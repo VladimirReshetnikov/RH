@@ -556,6 +556,8 @@ to recover index divisibility from divisibility by total degree.
 
 [RationalWordAverage](RationalWordAverage.lean) moves a common divisor of a sum inside the weights, independently of the divisor attached to each word.
 
+[RationalTraceScaling](RationalTraceScaling.lean) proves scalar linearity and integrality of the normalized trace. [RationalTraceWeights](RationalTraceWeights.lean) takes an integral matrix of coordinates to an integral list of trace weights for any positive unit divisor.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
