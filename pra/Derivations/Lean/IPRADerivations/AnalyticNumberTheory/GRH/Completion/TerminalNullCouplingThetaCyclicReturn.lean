@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicWeighted
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReturnSupport
+import IPRADerivations.Algebra.FiniteSeries.ObservedTaylor
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
 
 /-! # Identify the returned exponent before any reduction

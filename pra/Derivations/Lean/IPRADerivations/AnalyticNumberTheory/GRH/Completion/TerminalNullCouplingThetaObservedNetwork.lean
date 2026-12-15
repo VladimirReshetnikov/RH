@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReturnProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReturnSupport
+import IPRADerivations.Algebra.FiniteSeries.ObservedTaylor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullFourier
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectNetwork
 
@@ -67,7 +67,7 @@ theorem observed_network (g u : PTm 2) (a : FamilyNetwork n)
   have mat := full_fourier q p F P T t Z H a.Q b a.m K c hq hp.andE₁ hd hF hP
   have rows := full_rows u q p F P T t d L M _ _ v C X a.r hq hp hd hF hP cut mat coeff
   have hr := residue_relation_lt q p F P (le_trans Common.one_le_two hp.andE₁)
-  exact project_return_sum g (liftedBody u) p q F D I r t d a.Q b a.m _ a.forward a.inverse _
+  exact project_return_sum g (matrixTaylorBody u) p q F D I r t d a.Q b a.m _ a.forward a.inverse _
     a.r _ W _ y _ hp pos hd hi hI hF hr perm res lin rows
 
 #print axioms observed_network

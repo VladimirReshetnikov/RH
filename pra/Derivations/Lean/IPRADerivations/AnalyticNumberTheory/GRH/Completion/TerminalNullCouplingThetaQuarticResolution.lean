@@ -54,7 +54,7 @@ theorem quartic_resolution (u : PTm 2) (k I d Q b m K A B T s t v C X Y : PTm n)
     let Λ := inertTable p F r t T C X
     (Γ ⊢[PRAAx] projectedTable u p F d v (inertSeries p F r t d C X)) →
     (Γ ⊢[PRAAx] jetMap quarticEmbedding N x Y ≐
-      weightedSum (liftedBody u) q F N ((b*m)*H) W (liftedData q F R t d L P v)) →
+      weightedSum (matrixTaylorBody u) q F N ((b*m)*H) W (tripleData q F R t d L P v)) →
     (Γ ⊢[PRAAx] projectJet p I N Y ≐
       projectedCoupling p d Q b m (positiveGaps two T) A (returnedTable g p F d T y Λ) I T) := by
   intro p q H D F L N a R r x y g Z P W Λ coeff sum

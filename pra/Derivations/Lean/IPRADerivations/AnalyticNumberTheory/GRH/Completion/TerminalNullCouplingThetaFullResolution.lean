@@ -41,7 +41,7 @@ theorem full_resolution (f g u : PTm 2) (q p F I R S t d Q b m K A B T Z H a w x
     let W := fourierWeights H b m w
     let Λ := inertTable p F (residueRelation q p F R) t T C X
     (Γ ⊢[PRAAx] jetMap f N x Y ≐
-      weightedSum (liftedBody u) q F N ((b*m)*H) W (liftedData q F R S d L P v)) →
+      weightedSum (matrixTaylorBody u) q F N ((b*m)*H) W (tripleData q F R S d L P v)) →
     (Γ ⊢[PRAAx] projectJet p I N Y ≐
       projectedCoupling p d Q b m (positiveGaps two T) A (returnedTable g p F d T y Λ) I T) := by
   intro L N P W Λ sum
@@ -49,7 +49,7 @@ theorem full_resolution (f g u : PTm 2) (q p F I R S t d Q b m K A B T Z H a w x
   have mat := full_fourier q p F R S t Z H Q b m K a hq hp.andE₁ hd hF hR
   have rows := full_rows u q p F R S t d L P _ _ v C X T hq hp hd hF hR cut mat coeff
   have hr := residue_relation_lt q p F R (le_trans Common.one_le_two hp.andE₁)
-  exact returned_projection f g (liftedBody u) p q F I _ t d Q b m _ A B Λ T _ W _ x y _ Y
+  exact returned_projection f g (matrixTaylorBody u) p q F I _ t d Q b m _ A B Λ T _ W _ x y _ Y
     hp (le_trans Common.one_le_two hq) hd hi hF hr perm res lin red ret sum rows
 
 #print axioms full_resolution

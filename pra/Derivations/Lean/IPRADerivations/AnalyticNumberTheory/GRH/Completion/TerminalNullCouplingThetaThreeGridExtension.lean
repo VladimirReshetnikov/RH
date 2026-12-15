@@ -44,8 +44,8 @@ def threeGridSum (v : FamilyNetwork n) (b d S s t : PTm n) :=
   let x := quarticData q p D s t u
   let C := (threeCoefficients d S s).1
   let W := fourierWeights H b z.m (H*(one*one))
-  weightedSum (liftedBody threeProgram) q F (wordLength d L) ((b*z.m)*H) W
-    (liftedData q F T t d L M (pairT C x))
+  weightedSum (matrixTaylorBody threeProgram) q F (wordLength d L) ((b*z.m)*H) W
+    (tripleData q F T t d L M (pairT C x))
 
 theorem three_grid_sum (v : FamilyNetwork n) (b d S s t : PTm n)
     (hd : Γ ⊢[PRAAx] le one d) :

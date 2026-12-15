@@ -502,6 +502,11 @@ rescaling identity determines the entire product of linear substitutions.
 and a rescaling identity for a scalar power series through a coefficient
 homomorphism that preserves natural scaling.
 
+[MatrixTaylorOrder](MatrixTaylorOrder.lean) applies one Taylor program
+to each row of a matrix and records support and order for all rows.
+[ObservedTaylor](ObservedTaylor.lean) preserves the two zero blocks
+when taking a weighted sum and applying an additive reduction.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

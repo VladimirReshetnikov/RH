@@ -36,7 +36,7 @@ def traceTaylorBody (u : PTm 2) : PTm 2 :=
 theorem trace_taylor_at (u : PTm 2) (q D B T d L t m K a w c U : PTm n) :
     Γ ⊢[PRAAx] inst2 (traceTaylorBody u) c (traceData q D B T d L t m K a w U) ≐
       tracedTaylor u q D B T d L t m K a w c U := by
-  ipra_eval [traceTaylorBody,traceData,liftedData,subst_tracedTaylor]
+  ipra_eval [traceTaylorBody,traceData,tripleData,subst_tracedTaylor]
 
 def tracedSum (u : PTm 2) (q D B T d L t m K a w l U : PTm n) :=
   let N := wordLength d L
@@ -53,13 +53,13 @@ theorem cyclic_weighted (g u : PTm 2) (q D B T F R S Z d L t m K a w l y U : PTm
     let P := copyMatrix q F t m w (fourierTable q F R S t m Z K a)
     let W := copyWeights m w (constantWeights m l)
     Γ ⊢[PRAAx] jetMap g N y (tracedSum u q D B T d L t m K a w l U) ≐
-      weightedSum (liftedBody (coeffChain u g)) q F N (w*m) W (liftedData q F R S d L P (pairT U y)) := by
+      weightedSum (matrixTaylorBody (coeffChain u g)) q F N (w*m) W (tripleData q F R S d L P (pairT U y)) := by
   dsimp only
-  refine map_strided_sum g (traceTaylorBody u) (liftedBody (coeffChain u g)) q D B T q F R S y
+  refine map_strided_sum g (traceTaylorBody u) (matrixTaylorBody (coeffChain u g)) q D B T q F R S y
     (wordLength d L) w m l (traceData q D B T d L t m K a w U) _ (le_trans Common.one_le_two hq)
     hom (hom_nat_scale_at _ _ _ _ _ _ _ sca) ?_
   ipra_enter [hc] with [hq,hF,hR,hm,hL,hz,hom,sca] using
-    [subst_wordLength,subst_traceData,subst_liftedData,subst_copyMatrix,subst_fourierTable,
+    [subst_wordLength,subst_traceData,subst_tripleData,subst_copyMatrix,subst_fourierTable,
      subst_coeffHom,subst_homNatScale,subst_separatedPowers,pw]
   ipra_scope c sh Δ shifting [q,D,B,T,F,R,S,Z,d,L,t,m,K,a,w,y,U]
   refine (jet_map_congr g _ _ (trace_taylor_at u _ _ _ _ _ _ _ _ _ _ _ _ _)).eqTrans ?_

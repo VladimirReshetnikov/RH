@@ -34,27 +34,27 @@ theorem cyclic_taylor (g u : PTm 2) (q D B T F R S Z d L t m K a w c y U : PTm n
     (hom : Γ ⊢[PRAAx] coeffHom g q D B T q F R S y)
     (sca : Γ ⊢[PRAAx] homNatScale g q D q F y) :
     let P := copyMatrix q F t m w (fourierTable q F R S t m Z K a)
-    let v := liftedBody (coeffChain u g)
-    let b := liftedData q F R S d L P (pairT U y)
+    let v := matrixTaylorBody (coeffChain u g)
+    let b := tripleData q F R S d L P (pairT U y)
     Γ ⊢[PRAAx] jetMap g (wordLength d L) y (tracedTaylor u q D B T d L t m K a w c U) ≐
       jetSum (strideCell v) q F (wordLength d L) m (pairT c (pairT w b)) := by
   dsimp only
   refine taylor_trace g u (coeffChain u g) tracePowerBody copyFormBody
-    (strideCell (liftedBody (coeffChain u g))) q D B T q F R S y (wordLength d L) m (succ d) U
+    (strideCell (matrixTaylorBody (coeffChain u g))) q D B T q F R S y (wordLength d L) m (succ d) U
     (pairT U y) (traceData q D B T d L t m K a w c)
-    (liftedData q F R S d L (copyMatrix q F t m w (fourierTable q F R S t m Z K a)) (pairT w c))
+    (tripleData q F R S d L (copyMatrix q F t m w (fourierTable q F R S t m Z K a)) (pairT w c))
     _ (le_trans Common.one_le_two hq) hom ?_ ?_ ?_
   · ipra_enter [_hj]
     exact (coeff_chain_at _ _ _ _ _).eqSymm
   · ipra_enter [hj] with [hq,hF,hR,hm,hL,hc,hz,hom,sca] using
-      [subst_wordLength,subst_traceData,subst_liftedData,subst_copyMatrix,subst_fourierTable,
+      [subst_wordLength,subst_traceData,subst_tripleData,subst_copyMatrix,subst_fourierTable,
        subst_coeffHom,subst_homNatScale,subst_separatedPowers,pw]
     ipra_scope j sh Δ shifting [q,D,B,T,F,R,S,Z,d,L,t,m,K,a,w,c,y,U]
     refine (jet_map_congr g _ _ (trace_power_at _ _ _ _ _ _ _ _ _ _ _ _ _)).eqTrans ?_
     exact cyclic_descent g (powerCell copyFormBody) q' D' B' T' F' R' S' Z' d' L' t' m' K' a' w' c'
       j y' _ hq hF hR hm hL hc hz hom sca (copied_power_cells _ _ _ _ _ _ _ _ _ _ _ _ _ _ (pairT U' y'))
-  · ipra_enter [_hh] using [subst_wordLength,subst_liftedData,subst_copyMatrix,subst_fourierTable]
-    refine (stride_cell_at _ _ _ _ _).eqTrans ((lifted_body_at _ _ _ _ _ _ _ _ _ _).eqTrans ?_)
+  · ipra_enter [_hh] using [subst_wordLength,subst_tripleData,subst_copyMatrix,subst_fourierTable]
+    refine (stride_cell_at _ _ _ _ _).eqTrans ((matrix_taylor_body_at _ _ _ _ _ _ _ _ _ _).eqTrans ?_)
     ipra_rw [copy_form_at] using [subst_taylorAt]
 
 #print axioms cyclic_taylor
