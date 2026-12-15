@@ -403,6 +403,12 @@ from the polynomial cross product alone, using
 [degree control](../PolynomialHomogeneousTop.lean) for homogeneous
 substitution. `exists_common_shift` chooses one β for all such maps.
 
+[OddMapCalibration](OddMapCalibration.lean) computes β from row one
+by scalar multiplication with an inverse of δ. The computation
+commutes with coefficient maps preserving natural scaling.
+[OddMapFamily](OddMapFamily.lean) uses the resulting single table
+entry to set the shift for all commuting maps in the chart.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

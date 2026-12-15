@@ -995,3 +995,13 @@ This is a commutative ring theorem, applicable to the ring of coded
 tables at a fixed external polynomial degree. It leaves the maps and
 their commutation to be constructed, and does not compare β with the
 vacuum normalization.
+
+## Reading the local parameter
+
+[odd_map_family_tests](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapFamily.lean)
+uses the same coded β for every commuting map. If row one of the
+calibrating denominator is the image of a base coefficient b₁,
+[inert_calibrated_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertCalibration.lean)
+uses β = δ⁻¹ b₁ in the base, and h = −pβ/2. The row comparison
+and the odd map, degree, initial entries and derivative residue
+are still inputs. The global source must have this normalization.
