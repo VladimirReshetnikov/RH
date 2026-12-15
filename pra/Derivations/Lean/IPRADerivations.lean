@@ -1223,6 +1223,7 @@ import IPRADerivations.Algebra.FiniteSeries.LinearRetraction
 import IPRADerivations.Algebra.FiniteSeries.LinearConvolution
 import IPRADerivations.Algebra.FiniteSeries.LinearWordRescale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridPrefactor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridMatch
 import IPRADerivations.Algebra.FiniteSeries.LinearEvaluation
 import IPRADerivations.Algebra.FiniteSeries.JetMapGaps
 import IPRADerivations.Algebra.FiniteSeries.JetMapDouble

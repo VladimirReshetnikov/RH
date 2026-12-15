@@ -736,3 +736,16 @@ deduces integrality at precision 3²ᵈ and the base target equation
 from those hypotheses. Finding the data for the vacuum and proving
 the two identities remain open. This does not settle the zero-degree
 integrality condition or either determinant query.
+
+The first identity can now be checked before projection.
+[three_grid_sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridExtension.lean)
+identifies the lifted exponent with the weighted sum of the row
+corrections. For any extension prefactor W,
+[three_grid_prefactor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridPrefactor.lean)
+constructs a single base prefactor by projecting W coefficientwise.
+The exponential is in the image of the base, so projection commutes
+with multiplication by this factor.
+[three_source_of_expansion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridMatch.lean)
+therefore reduces the modular comparison to agreement on degree-d
+words in one quartic extension. The factorization proving this
+agreement and the rational value identity still need proofs.

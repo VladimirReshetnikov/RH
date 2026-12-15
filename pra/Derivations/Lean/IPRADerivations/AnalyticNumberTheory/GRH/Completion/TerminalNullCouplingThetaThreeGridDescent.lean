@@ -28,7 +28,7 @@ open LeanProofs.IPRA.Analysis.RationalPolynomialPrimeIntegral (coefficients)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def threeGridProduct (v : FamilyNetwork n) (b d S s t A r : PTm n) :=
+def threeGridPowerTable (v : FamilyNetwork n) (b d s t A r : PTm n) :=
   let p : PTm n := num 3
   let H : PTm n := num 5
   let k := d+d
@@ -49,8 +49,18 @@ def threeGridProduct (v : FamilyNetwork n) (b d S s t A r : PTm n) :=
   let C := integralWordTable p k F T t X d L A
   let W := wordDilation q F d L p (wordTable d L q F C)
   let N := wordLength d L
-  let P := jetMul q F T t N W (jetPower q F T t N B r)
-  jetMap quarticRetraction N (quarticReturn q p D S s u) P
+  jetMul q F T t N W (jetPower q F T t N B r)
+
+def threeGridProduct (v : FamilyNetwork n) (b d S s t A r : PTm n) :=
+  let p : PTm n := num 3
+  let k := d+d
+  let q := pw p k
+  let D := inertDegree p
+  let z := threeNetwork v
+  let L := volume z.Q b z.m
+  let u := pred q * primePowerInverse p k two
+  jetMap quarticRetraction (wordLength d L) (quarticReturn q p D S s u)
+    (threeGridPowerTable v b d s t A r)
 
 theorem three_grid_descent (v : FamilyNetwork n) (b d S s t A r e j : PTm n)
     (hd : Γ ⊢[PRAAx] le one d) (hr : Γ ⊢[PRAAx] le one r)
