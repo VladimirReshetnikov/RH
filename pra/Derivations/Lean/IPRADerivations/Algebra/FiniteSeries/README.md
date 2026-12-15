@@ -579,6 +579,10 @@ applies a separate exponent to each sample.
 [RationalPhaseAverage](RationalPhaseAverage.lean) constructs one
 prime-integral scalar prefactor for the normalized trace average.
 
+[RationalPhaseOrbit](RationalPhaseOrbit.lean) uses
+[cyclic reindexing](../../Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCyclicShift.lean)
+to prove that a complete cycle of phases has zero trace.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

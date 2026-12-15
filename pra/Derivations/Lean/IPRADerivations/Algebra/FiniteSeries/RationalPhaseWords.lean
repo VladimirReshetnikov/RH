@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.CyclicAction
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseRows
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceFamily
 
@@ -22,9 +23,6 @@ open RationalNaturalFractions (unitWeight subst_unitWeight)
 open private response_congr from IPRADerivations.Algebra.FiniteSeries.RationalTraceFamily
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def phaseVector (m k Z : PTm n) := rationalProduct (cyclicTensor m) m (rationalBasis m k) Z
-ipra_subst phaseVector [subst_rationalProduct,subst_cyclicTensor,subst_rationalBasis]
 
 private theorem normalize_read {a b c : PTm n} (h : Γ ⊢[PRAAx] a ≐ unitWeight b c) :
     Γ ⊢[PRAAx] recode a ≐ unitWeight b c := by

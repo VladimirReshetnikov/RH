@@ -58,3 +58,5 @@ encodes multiplication modulo Xᵐ − 1 independently of the precision.
  coordinate when the corresponding slice of the tensor is a delta.
  [CyclicRotation](CyclicRotation.lean) gives the forward and inverse
  index formulas for multiplication by a power of X.
+ [CyclicAction](CyclicAction.lean) proves invariance under simultaneous
+ translation of the phase and the output coordinate.

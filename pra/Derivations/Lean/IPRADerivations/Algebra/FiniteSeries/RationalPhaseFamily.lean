@@ -15,6 +15,7 @@ set_option maxRecDepth 8200
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open FiniteAlgebra (phaseVector subst_phaseVector)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
