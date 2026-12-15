@@ -19,7 +19,6 @@ open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.PTm (num)
 open TerminalModelGuard (theory maximal)
 open TerminalContext (Uses close)
@@ -87,10 +86,9 @@ theorem septic_square_original_jet {p₀ : ℕ} (hp : p₀.Prime)
     obtain ⟨j,matchAt⟩ := value e word
     have test := prepend word (prepend matchAt ctx)
     have h := ((read e j (inst2 G e (var 0))).wk.wk.impE (item test 0)).impE (item test 1)
-    have top := entry_congr (eq W) (.eqRefl (FiniteSeries.wordIndex d L e d))
-    have prod := mul_pair_congr q F P zero (.eqRefl (degreeFactor q F P zero X V D d)) top
     exact And.intro (close (maximal M x) test h.andE₁)
-      (fun l : PTm 1 => close (maximal M x) test (entry_congr (prod.wk.wk.eqTrans h.andE₂) (.eqRefl l)))
+      (fun l : PTm 1 => close (maximal M x) test
+        (normalized_read_of_entry p D d L F P zero X V Y _ e l _ (eq W).wk.wk h.andE₂))
   refine ⟨close (maximal M x) ctx network.andE₁, fun e w => (reads e w).1, ?_⟩
   intro _
   exact ⟨F,P,zero,X,U,V,W,Λ,E,close (maximal M x) ctx hF, close (maximal M x) ctx hP,

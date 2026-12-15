@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.NormalizedWordRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaGridExpansion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContributionResidue
 
@@ -21,23 +22,14 @@ open LeanProofs.IPRA.Foundations.KroneckerDegrees (word subst_word)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open LeanProofs.IPRA.Algebra
 open TerminalJetExponential (scales)
-open HeckeColengthResidueAlgebra (product_congr)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Read the coefficient vector first, multiply by the common degree
-factor and then take the requested algebra coordinate. -/
-def normalizedRead (p D d L F R S X V Y j l : PTm n) :=
-  let q := pw p (d+d)
-  let v := entry Y (FiniteSeries.wordIndex d L j d)
-  entry (monicMul q F R S (degreeFactor q F R S X V D d) v) l
+/-- Specialize the finite series read to the theta coefficient instance. -/
+abbrev normalizedRead (p D d L F R S X V Y j l : PTm n) :=
+  FiniteSeries.WordRead.normalizedRead p D d L F R S X V Y j l
 
-theorem normalized_read_congr (p D d L F R S X V Y Z j l : PTm n)
-    (eq : Γ ⊢[PRAAx] Y ≐ Z) :
-    Γ ⊢[PRAAx] normalizedRead p D d L F R S X V Y j l ≐
-      normalizedRead p D d L F R S X V Z j l :=
-  entry_congr (product_congr _ _ _ (.eqRefl _) (entry_congr eq (.eqRefl _))) (.eqRefl _)
+export FiniteSeries.WordRead (normalized_read_congr normalized_read_of_entry)
 
 /-- W and Λ are plain tables for the existing decoder. -/
 def exponentialJet (a : FamilyNetwork n) (b d F R S X W Λ : PTm n) :=
@@ -73,7 +65,6 @@ theorem word_transfer_read (a : FamilyNetwork n) (b D I C d F R S X U V W Λ E j
   normalized_read_congr _ _ _ _ _ _ _ _ _ _ _ _ _
     (coupling_transfer a b (d+d) F R S X U D I C d W Λ E hp perm hs hq hF hR root low)
 
-#print axioms normalized_read_congr
 #print axioms word_transfer_read
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

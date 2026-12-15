@@ -880,6 +880,9 @@ products and powers when the set contains zero and is closed under
 addition below the precision. The test for membership is a primitive
 recursive program with parameters.
 
+[NormalizedWordRead](NormalizedWordRead.lean) reads a top-degree coordinate
+after multiplying by the degree factor and transports it across equal series.
+
 [WordIndex](WordIndex.lean) assigns the exponent word `e` of total
 degree `k` the position `B*k + e`, where `B = (d+1)^U` for `U` variables
 and degree limit `d`. Use [KroneckerDegrees](../../Foundations/KroneckerDegrees.lean)

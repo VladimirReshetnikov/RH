@@ -660,6 +660,7 @@ import IPRADerivations.Algebra.FiniteSeries.SumActionScale
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.RootPowerBlocks
+import IPRADerivations.Algebra.FiniteSeries.NormalizedWordRead
 import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
 import IPRADerivations.Algebra.FiniteSeries.QuadraticTaylorResidue
 import IPRADerivations.Algebra.FiniteSeries.RationalInput
