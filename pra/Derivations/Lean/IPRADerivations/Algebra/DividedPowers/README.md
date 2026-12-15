@@ -387,3 +387,8 @@ horizontal coordinate and velocity. [CurveSecondOrder](CurveSecondOrder.lean)
 shows that the theta table for the translated curve depends on a² and b.
 
 [ScalarQuadraticIteration](ScalarQuadraticIteration.lean) evaluates the quadratic iteration on natural residues. [ScalarSquareLift](ScalarSquareLift.lean) recovers the selected square root of seven from this scalar program.
+
+For signed integer derivatives, [SignedConvolution](SignedConvolution.lean)
+computes the binomial product before any modulus is chosen.
+[SignedConvolutionImage](SignedConvolutionImage.lean) identifies its
+image with the modular convolution using only the two input prefixes.
