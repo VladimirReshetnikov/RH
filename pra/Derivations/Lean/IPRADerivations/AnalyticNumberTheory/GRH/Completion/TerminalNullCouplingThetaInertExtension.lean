@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertGenerator
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingBinomialRoot
 import IPRADerivations.Algebra.DividedPowers.MonicRoot
+import IPRADerivations.Algebra.DividedPowers.PackedQuadraticWeight
 import IPRADerivations.Algebra.FiniteSeries.TranslatedEmbedding
 
 /-! # A computed quadratic extension for the inert tests
@@ -85,10 +86,7 @@ theorem inert_extension_tests (p d S a b s u₀ A B C h δ t P e w : PTm n)
   have hD := le_trans Common.one_le_two (ExponentialScales.inert_degree p hp.andE₁)
   have unit := noRoot_not_dvd (le_trans Common.one_le_two hp.andE₁) miss
   have root := monic_root p k D s u δ hp hk hD odd unit
-  have eval := monic_eval_at (Γ := Γ) q J r s (translatedParameter q p D s u δ) D h
-  have norm : Γ ⊢[PRAAx] coeffScale q J one H ≐ H :=
-    (scalar_right_congr q J one eval).eqTrans
-      ((monic_eval_reduced _ _ _ _ _ _ _ (le_trans Common.one_le_two hq)).eqTrans eval.eqSymm)
+  have norm := (packed_eval_fixed ctx (translatedParameter q p D s u δ) D h).normalized
   exact inert_generator_tests φ ψ p d S a b J r s x y α u₀ A B C h δ t P e w hp hd odd hb miss
     (.andI split (.andI maps.andE₂ deriv)) hA hB cert root.andE₁ root.andE₂ hP norm he balance test
 

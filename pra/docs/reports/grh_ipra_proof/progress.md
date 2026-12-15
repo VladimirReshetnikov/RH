@@ -900,3 +900,18 @@ twist and logarithmic conclusions under the remaining hypotheses.
 These include the derivative residue when d ≥ p², the curve map,
 the correction identities and the theta test. Identifying the local
 series with the global source remains open.
+
+## One weight for the inert curve and theta test
+
+For a coefficient β in the base algebra put H = −pβ/2. At an odd
+modulus and for a speed α with α² = −δ, the
+[quadratic balance](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuadraticWeight.lean)
+gives −e = 2w and pw + α²H = δH with e = 2δβ and w = −δβ.
+[Evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/PackedQuadraticWeight.lean)
+transports these identities to the extension even for an unreduced β.
+
+Consequently [inert_weight_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertWeight.lean)
+takes a single β and a theta test at the computed shift. It requires
+neither correction identity as a hypothesis. Constructing the curve and
+theta certificates, proving the derivative residue, and identifying β
+with the global normalization remain open.

@@ -369,6 +369,11 @@ Dk for the correction.
 For any δ prime to the odd prime p, the root squares to −δ in the degree 2D
 extension modulo pᵏ and is fixed by multiplication by one.
 
+[QuadraticWeight](QuadraticWeight.lean) derives both correction identities
+from a single β and a speed with square −δ at odd modulus.
+[PackedQuadraticWeight](PackedQuadraticWeight.lean) transports the identities
+by polynomial evaluation, including for unreduced input codes.
+
 ## The degree-seven map at three
 
 [TableBinomialNumeral](TableBinomialNumeral.lean) expands a finite
