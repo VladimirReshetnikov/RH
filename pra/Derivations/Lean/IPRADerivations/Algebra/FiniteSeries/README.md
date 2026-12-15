@@ -254,6 +254,13 @@ one cyclic product, even for composite periods.
 For any fixed m, [CyclicGridDifferences](CyclicGridDifferences.lean)
 constructs the weight as a product of 1 − X^(m/p) over distinct prime
 divisors p. [PowerDifferences](PowerDifferences.lean) expands by shifts.
+[PrimeDifferences](PrimeDifferences.lean) computes the product of
+1 − X^(m/p) over prime divisors p of a variable period m, through
+an internal bound. [PrimeDifferenceAction](PrimeDifferenceAction.lean)
+identifies each update on a monomial as a difference of two shifts.
+[FactorialSteps](../../AnalyticNumberTheory/ModularArithmetic/FactorialSteps.lean)
+separates the new shift from the subgroup killed by the previous factorial.
+
 [CyclicDifferences](CyclicDifferences.lean) proves vanishing on unwanted
 powers. [CyclicSteps](CyclicSteps.lean) and [CyclicConstant](CyclicConstant.lean)
 show that only the empty subset contributes to the constant term.

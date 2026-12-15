@@ -532,6 +532,9 @@ import IPRADerivations.Algebra.FiniteSeries.PowerDifferences
 import IPRADerivations.Algebra.FiniteSeries.CyclicDifferences
 import IPRADerivations.Algebra.FiniteSeries.CyclicSteps
 import IPRADerivations.Algebra.FiniteSeries.CyclicConstant
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FactorialSteps
+import IPRADerivations.Algebra.FiniteSeries.PrimeDifferences
+import IPRADerivations.Algebra.FiniteSeries.PrimeDifferenceAction
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridDifferences
 import IPRADerivations.Algebra.FiniteAlgebra.RationalDifference
 import IPRADerivations.Algebra.FiniteSeries.RationalCyclicDifferences
