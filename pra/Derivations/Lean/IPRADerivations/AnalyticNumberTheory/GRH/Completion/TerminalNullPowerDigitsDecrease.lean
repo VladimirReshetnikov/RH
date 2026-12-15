@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerDigitsLower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerFactorDegree
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 
 /-! The digit change after removing one variable is exactly the decrease used by the multinomial recursion. -/
 

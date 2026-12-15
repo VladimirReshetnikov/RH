@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerMonoAdd
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerFactorDegree
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesLiftPoint
 
 /-! Removing one occurrence of a direction extracts its entry from the monomial. The input cells need no reduction hypothesis. -/

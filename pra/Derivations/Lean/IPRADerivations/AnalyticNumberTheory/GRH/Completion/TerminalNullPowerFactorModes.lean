@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerFactorMultinomial
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerDigitsDecrease
 
 /-! Count words with a prescribed last direction. A zero digit contributes
