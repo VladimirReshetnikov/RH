@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open TerminalFillingKronecker (totalDegree)
-open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
+export LeanProofs.IPRA.Foundations.KroneckerEncoding (sum_point)
 open private priceBody from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialPrice
 open TerminalNullChoice (neighborCharge subst_neighborCharge)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -40,17 +40,6 @@ theorem height_point_contraction (p F S H e X Y N h i j m l : PTm n)
   unfold A
   ipra_rw [height_point_here N h i (pw p e) hh] using [subst_entry,subst_couplingCoefficient]
   exact point_contraction _ _ _ _ _ _ _ _ _ _ _ _ hp hi hl
-
-theorem sum_point (f : PTm 2) (x N i q : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      inst2 f (var 0) (Syn.shift x) ≐ eqb (Syn.shift i) (var 0) * Syn.shift q)) :
-    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ q := by
-  refine Prf.eqTrans ?_ (point_degree N i q hi)
-  apply sum_congr_bounded f degreeBody
-  ipra_enter [hj] using [subst_pointPowers]
-  rw [degree_body_at]
-  have eq := h.allOpen.wk.impE hj
-  exact eq.eqTrans (point_powers_at _ _ _ _ hj).eqSymm
 
 theorem point_price_at (N i q Z u j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] inst2 priceBody j (pairT (pointPowers N i q) (pairT Z u)) ≐
@@ -77,7 +66,6 @@ theorem zero_price (N i Z u : PTm n) :
 
 #print axioms height_point_pure
 #print axioms height_point_contraction
-#print axioms sum_point
 #print axioms point_price_at
 #print axioms point_price
 #print axioms zero_price

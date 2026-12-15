@@ -22,12 +22,6 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem before_empty (A N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
-    (h : Γ ⊢[PRAAx] entry A i ≐ totalDegree A N) :
-    Γ ⊢[PRAAx] totalDegree A i ≐ zero := by
-  have b := le_congr (degree_succ A i) h.eqSymm (degree_mono _ _ _ hi)
-  exact le_antisymm (by ipra_le sl b) (zero_le _)
-
 private theorem select_step (p D S H X k A N t i j : PTm n)
     (h : Γ ⊢[PRAAx] pureAt A N t i)
     (z : Γ ⊢[PRAAx] totalDegree A i ≐ zero) (nz : Γ ⊢[PRAAx] neg (entry A i ≐ zero))

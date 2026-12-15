@@ -1,3 +1,4 @@
+import IPRADerivations.Combinatorics.Multinomial.Point
 import IPRADerivations.Combinatorics.Multinomial.Decrement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetPrimePower
 import IPRADerivations.Combinatorics.Multinomial.Valuation
@@ -13,7 +14,7 @@ export LeanProofs.IPRA.Combinatorics.Multinomial
    multinomial_skip multinomial_empty multinomial_first concentrated subst_concentrated alternative
    subst_alternative prime_power_split degree_mono distinct_bound other_zero pureAt subst_pureAt pure_of_full
    pure_other multinomial_dichotomy mixed_divisible multinomial_positive multinomial_valuation
-   mixed_strict interior_mixed interior_divisible two_positive_divisible)
+   mixed_strict interior_mixed interior_divisible two_positive_divisible before_empty)
 
 namespace LiftSubst
 

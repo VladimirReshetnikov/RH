@@ -12696,6 +12696,8 @@ import IPRADerivations.Foundations.KroneckerSubstitution
 import IPRADerivations.Foundations.KroneckerDegrees
 import IPRADerivations.Foundations.KroneckerWeights
 import IPRADerivations.Foundations.KroneckerDigits
+import IPRADerivations.Foundations.KroneckerCoordinates
+import IPRADerivations.Combinatorics.Multinomial.Point
 import IPRADerivations.Foundations.KroneckerLetters
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor

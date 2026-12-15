@@ -24,7 +24,6 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open private before_empty from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialSelect
 
 variable (f : PTm 2) (op : PTm 3)
 
