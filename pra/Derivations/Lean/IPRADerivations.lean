@@ -1006,6 +1006,9 @@ import IPRADerivations.Algebra.DividedPowers.EulerThetaDenominator
 import IPRADerivations.Algebra.DividedPowers.RationalMapIdentity
 import IPRADerivations.Algebra.DividedPowers.KummerRelation
 import IPRADerivations.Algebra.DividedPowers.KummerSpeeds
+import IPRADerivations.Algebra.DividedPowers.KummerSeries
+import IPRADerivations.Algebra.DividedPowers.KummerAddition
+import IPRADerivations.Algebra.DividedPowers.KummerMultiples
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap

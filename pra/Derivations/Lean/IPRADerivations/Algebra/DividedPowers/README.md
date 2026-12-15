@@ -641,6 +641,13 @@ difference. [KummerSpeeds](KummerSpeeds.lean) compares the squares of
 the three differential terms by the discriminant identity and proves
 that the third speed is determined up to the choice of sign.
 
+[KummerSeries](KummerSeries.lean) identifies the pullback multiplier
+from the tangent at zero. [KummerAddition](KummerAddition.lean)
+uses this test to recover the sum from the known difference.
+[KummerMultiples](KummerMultiples.lean) constructs all consecutive
+multiples as formal series and proves the doubling and odd-step
+identities for any representatives with the required speeds.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
