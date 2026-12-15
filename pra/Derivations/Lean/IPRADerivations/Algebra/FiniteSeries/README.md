@@ -564,6 +564,10 @@ to recover index divisibility from divisibility by total degree.
 
 [RationalTraceFamily](RationalTraceFamily.lean) applies the coordinate calculation to any finite family of matrices.
 
+[RationalProductRows](RationalProductRows.lean) applies a fixed algebra
+element to every vector coefficient and groups the outputs by coordinate.
+It preserves integrality at a prime, including for cyclic basis elements.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
