@@ -21,6 +21,31 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 
 variable [Coefficients] [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
+omit [ModularCoefficients] in
+theorem monic_linear_mul_of_square (f j : PTm 2) (q D R S J r s x y U B A : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
+    (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hJ : Γ ⊢[PRAAx] le two J)
+    (hr : Γ ⊢[PRAAx] lt r (pw q J))
+    (hom : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x)
+    (hx : Γ ⊢[PRAAx] inst2 f U x ≐
+      coeffPower q J r s (basis q J one) two)
+    (add : Γ ⊢[PRAAx] coeffAdditive j q J D y) (scale : Γ ⊢[PRAAx] homNatScale j q J q D y)
+    (ret : Γ ⊢[PRAAx] coeffRetraction f j q D x y)
+    (kill : Γ ⊢[PRAAx] killsImage f j q D J r s x y (basis q J one)) :
+    Γ ⊢[PRAAx] linearMul f j q D R S J r s x y B A := by
+  have pos := le_trans Common.one_le_two hq
+  refine linear_mul_of_one _ _ _ _ _ _ _ _ _ _ _ _ _ pos scale ?_
+  refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _ (coordinate_basis_sum q J B hq).eqSymm ?_
+  refine linear_mul_sum f j basisSumBody _ _ _ _ _ _ _ _ _ _ _ _ pos add ?_
+  ipra_enter [hi] with [hq,pos,hD,hR,hJ,hr,hom,hx,scale,ret,kill]
+    using [subst_linearMul,subst_inst2,subst_coeffHom,subst_coeffPower,subst_basis,
+      subst_homNatScale,subst_coeffRetraction,subst_killsImage,pw]
+  refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _ (coordinate_basis_at _ _ _ _) ?_
+  refine linear_mul_scale _ _ _ _ _ _ _ _ _ _ _ _ _ _ pos scale ?_
+  refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _
+    (generator_power _ _ _ (Syn.shift s) _ hq hJ hr hi).eqSymm ?_
+  exact linear_mul_square_image _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hD hR
+    (le_trans Common.one_le_two hJ) hr hom hx ret kill
 
 theorem monic_shifted_linear_mul (f j : PTm 2) (q D R S J r s x y B A : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
@@ -32,20 +57,10 @@ theorem monic_shifted_linear_mul (f j : PTm 2) (q D R S J r s x y B A : PTm n)
     (add : Γ ⊢[PRAAx] coeffAdditive j q J D y) (scale : Γ ⊢[PRAAx] homNatScale j q J q D y)
     (ret : Γ ⊢[PRAAx] coeffRetraction f j q D x y)
     (kill : Γ ⊢[PRAAx] killsImage f j q D J r s x y (basis q J one)) :
-    Γ ⊢[PRAAx] linearMul f j q D R S J r s x y B A := by
-  have pos := le_trans Common.one_le_two hq
-  refine linear_mul_of_one _ _ _ _ _ _ _ _ _ _ _ _ _ pos scale ?_
-  refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _ (coordinate_basis_sum q J B hq).eqSymm ?_
-  refine linear_mul_sum f j basisSumBody _ _ _ _ _ _ _ _ _ _ _ _ pos add ?_
-  ipra_enter [hi] with [hq,pos,hD,hR,hJ,hr,hom,hx,scale,ret,kill]
-    using [subst_linearMul,subst_inst2,subst_coeffHom,subst_shiftedSquare,subst_basis,
-      subst_homNatScale,subst_coeffRetraction,subst_killsImage,pw]
-  refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _ (coordinate_basis_at _ _ _ _) ?_
-  refine linear_mul_scale _ _ _ _ _ _ _ _ _ _ _ _ _ _ pos scale ?_
-  refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _
-    (generator_power _ _ _ (Syn.shift s) _ hq hJ hr hi).eqSymm ?_
-  exact linear_mul_shifted_power _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hD hR
-    (le_trans Common.one_le_two hJ) hr hom hx ret kill
+    Γ ⊢[PRAAx] linearMul f j q D R S J r s x y B A :=
+  monic_linear_mul_of_square f j q D R S J r s x y _ B A hq hD hR hJ hr hom
+    (map_shifted_minus_one f q D R S J r s _ _ x hq hD hR (le_trans Common.one_le_two hJ) hr hom hx)
+    add scale ret kill
 
 theorem even_linear (f : PTm 2) (q D R S r s x : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le two D)
@@ -79,6 +94,7 @@ theorem even_split_linear (f : PTm 2) (q D R S r s x : PTm n)
   .andI (even_split f _ _ _ _ _ _ _ hq hD hR hr hom hx)
     (even_linear f _ _ _ _ _ _ _ hq hD hR hr hom hx)
 
+#print axioms monic_linear_mul_of_square
 #print axioms monic_shifted_linear_mul
 #print axioms even_linear
 #print axioms even_split_linear

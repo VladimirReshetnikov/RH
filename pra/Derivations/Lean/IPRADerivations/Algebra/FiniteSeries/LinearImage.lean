@@ -62,21 +62,21 @@ theorem linear_mul_killed_image (f j : PTm 2) (q F R S J r s x y Y V A : PTm n)
   exact (empty_left_product _ _ _ _ _).eqSymm.eqTrans
     (mul_pair_congr _ _ _ _ (kills_image_at _ _ _ _ _ _ _ _ _ _ _ kill hv).eqSymm (.eqRefl _))
 
-variable [ModularCoefficients]
-
-theorem linear_mul_shifted_power (f j : PTm 2) (q F R S J r s X Y x y i A : PTm n)
+/-- Linearity on the powers only needs Y² in the image, together with
+retraction on the image and vanishing on its multiples by Y. -/
+theorem linear_mul_square_image (f j : PTm 2) (q F R S J r s U Y x y i A : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
     (hR : Γ ⊢[PRAAx] lt R (pw q F)) (hJ : Γ ⊢[PRAAx] le one J)
     (hr : Γ ⊢[PRAAx] lt r (pw q J))
     (hom : Γ ⊢[PRAAx] coeffHom f q F R S q J r s x)
-    (hx : Γ ⊢[PRAAx] inst2 f X x ≐ shiftedSquare q J r s Y)
+    (hx : Γ ⊢[PRAAx] inst2 f U x ≐ coeffPower q J r s Y two)
     (ret : Γ ⊢[PRAAx] coeffRetraction f j q F x y)
     (kill : Γ ⊢[PRAAx] killsImage f j q F J r s x y Y) :
     Γ ⊢[PRAAx] linearMul f j q F R S J r s x y (coeffPower q J r s Y i) A := by
-  let U := coeffAdd q F X (coeffScale q F (pred q) (coeffUnit q F R S))
   have pos := le_trans Common.one_le_two hq
   have hv := one_fixes_power q F R S U (half i) hq hF hR
-  have even := map_shifted_even_power f q F R S J r s X Y x (half i) hq hF hR hJ hr hom hx
+  have even := (coeff_map_power f q F R S q J r s x U (half i) hom).eqTrans
+    ((coeff_power_congr _ _ _ _ hx (.eqRefl _)).eqTrans (coeff_power_mul _ _ _ _ _ _ _ hq hJ hr).eqSymm)
   ipra_cases (even_or_odd i) as [e,o] with [pos,hq,hJ,hr,hom,ret,kill,hv,even]
   · refine linear_mul_congr _ _ _ _ _ _ _ _ _ _ _ _
       ((coeff_power_congr _ _ _ _ (.eqRefl _) e).eqTrans even.eqSymm) ?_
@@ -87,9 +87,24 @@ theorem linear_mul_shifted_power (f j : PTm 2) (q F R S J r s X Y x y i A : PTm 
       ((coeff_power_congr _ _ _ _ (.eqRefl _) o).eqTrans odd) ?_
     exact linear_mul_killed_image _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hJ hr hom kill hv
 
+variable [ModularCoefficients]
+
+theorem linear_mul_shifted_power (f j : PTm 2) (q F R S J r s X Y x y i A : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw q F)) (hJ : Γ ⊢[PRAAx] le one J)
+    (hr : Γ ⊢[PRAAx] lt r (pw q J))
+    (hom : Γ ⊢[PRAAx] coeffHom f q F R S q J r s x)
+    (hx : Γ ⊢[PRAAx] inst2 f X x ≐ shiftedSquare q J r s Y)
+    (ret : Γ ⊢[PRAAx] coeffRetraction f j q F x y)
+    (kill : Γ ⊢[PRAAx] killsImage f j q F J r s x y Y) :
+    Γ ⊢[PRAAx] linearMul f j q F R S J r s x y (coeffPower q J r s Y i) A :=
+  linear_mul_square_image f j q F R S J r s _ Y x y i A hq hF hR hJ hr hom
+    (map_shifted_minus_one f q F R S J r s X Y x hq hF hR hJ hr hom hx) ret kill
+
 #print axioms linear_mul_image
 #print axioms kills_image_at
 #print axioms linear_mul_killed_image
+#print axioms linear_mul_square_image
 #print axioms linear_mul_shifted_power
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
