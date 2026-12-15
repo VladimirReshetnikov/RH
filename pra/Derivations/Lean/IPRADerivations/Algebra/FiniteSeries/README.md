@@ -258,6 +258,12 @@ modulus and width. [CyclicEntry](CyclicEntry.lean) and
 [CyclicGridLift](CyclicGridLift.lean) use that table to lift a rational
 matrix product to prime-power precision.
 
+[RationalCyclicDifferences](RationalCyclicDifferences.lean) lifts the
+selector and the constant coordinate of its product with a vector.
+[RationalCyclicGrid](RationalCyclicGrid.lean) assembles a rational table
+on word support from the Fourier copies. The same table works at all
+precisions and for all separated roots of the given period.
+
 ## Solving an additive Frobenius equation
 
 For a prime `p`, the extra class `ModularCoefficients` requires a scalar

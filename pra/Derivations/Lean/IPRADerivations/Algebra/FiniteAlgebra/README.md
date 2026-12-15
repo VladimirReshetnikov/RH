@@ -5,6 +5,9 @@ Back to [Algebra](../README.md).
 A multiplication table gives the coefficients of each product of two
 basis vectors. The width and the entries can be terms of iPRA.
 
+[RationalDifference](RationalDifference.lean) subtracts coordinate
+vectors while preserving a shared clearing factor.
+
 [BasisOutside](Monic/BasisOutside.lean) proves that every power-basis
 vector beyond the retained coordinates has the zero code.
 

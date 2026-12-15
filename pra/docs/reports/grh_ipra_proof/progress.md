@@ -1731,3 +1731,13 @@ matrix dimensions and root remain variable inside the derivation.
 For the quartic grid one takes M = p²−1 at each external prime p.
 The result computes a scalar read in the residue algebra. A lift of
 that read to rationals is still needed.
+
+## A rational Fourier product at each fixed period
+
+[rational_cyclic_grid](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalCyclicGrid.lean)
+compares a single rational word table with the matrix product at any
+prime-power precision satisfying the bounds and input condition. It
+uses neither the lifted Fourier root nor the target algebra in the
+rational definition. Subtraction in the selector adds no new clearing
+factor. The rational table is masked off word support, which allows
+the product and power lemmas to apply directly.

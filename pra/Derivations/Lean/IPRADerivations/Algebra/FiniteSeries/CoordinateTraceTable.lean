@@ -45,19 +45,29 @@ theorem matrix_product_support (q F R S d L m M A : PTm n) :
       (matrixProduct q F R S d L m M A) :=
   form_product_support _ _ _ _ _ _ _ _ _ _ (matrix_body_forms _ _ _ _ _ _ _ _)
 
-theorem scaled_trace_word [ModularCoefficients] {p k F R S X t d L B A i : PTm n}
+theorem scaled_masked_word [ModularCoefficients] {p k F R S X d L A i x y : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i (wordLength d L))
     (support : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) A)
     (h : Γ ⊢[PRAAx] scaledEntry p k F R S X (quo i (wordBlock d L))
-      (rationalTrace (entry B i) t) (entry A i)) :
-    Γ ⊢[PRAAx] scaledWordAt p k F R S X d L i (entry (maskedTraceTable t d L B) i) (entry A i) := by
-  refine scaled_slot_congr (masked_trace_at _ _ _ _ _ hi) (.eqRefl _) ?_
+      x (entry A i))
+    (read : Γ ⊢[PRAAx] y ≐ select (eqb (inst2 wordMask i (pairT d L)) zero) scalarZero x) :
+    Γ ⊢[PRAAx] scaledWordAt p k F R S X d L i y (entry A i) := by
+  refine scaled_slot_congr read (.eqRefl _) ?_
   ipra_cases (eq_or_ne (inst2 wordMask i (pairT d L)) zero) as [ok,miss] with [hp,hi,support,h]
   · exact scaled_slot_congr (select_one _ _ _ (eqb_of_eq ok)) (.eqRefl _)
       (.andI h (.impI (.botE _ (Prf.hyp0.impE ok.wk))))
   · exact scaled_slot_zero hp (select_zero _ _ _ (eqb_of_ne miss))
       (jet_support_at _ _ _ _ _ _ _ support hi miss)
 
+theorem scaled_trace_word [ModularCoefficients] {p k F R S X t d L B A i : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i (wordLength d L))
+    (support : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) A)
+    (h : Γ ⊢[PRAAx] scaledEntry p k F R S X (quo i (wordBlock d L))
+      (rationalTrace (entry B i) t) (entry A i)) :
+    Γ ⊢[PRAAx] scaledWordAt p k F R S X d L i (entry (maskedTraceTable t d L B) i) (entry A i) :=
+  scaled_masked_word hp hi support h (masked_trace_at _ _ _ _ _ hi)
+
+#print axioms scaled_masked_word
 #print axioms masked_trace_at
 #print axioms matrix_product_support
 #print axioms scaled_trace_word

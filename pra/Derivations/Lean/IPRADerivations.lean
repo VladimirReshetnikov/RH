@@ -527,6 +527,9 @@ import IPRADerivations.Algebra.FiniteSeries.CyclicDifferences
 import IPRADerivations.Algebra.FiniteSeries.CyclicSteps
 import IPRADerivations.Algebra.FiniteSeries.CyclicConstant
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridDifferences
+import IPRADerivations.Algebra.FiniteAlgebra.RationalDifference
+import IPRADerivations.Algebra.FiniteSeries.RationalCyclicDifferences
+import IPRADerivations.Algebra.FiniteSeries.RationalCyclicGrid
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitAverage
