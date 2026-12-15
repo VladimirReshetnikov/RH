@@ -926,3 +926,10 @@ needed.
 with a variable exponent. The intermediate result includes exponent zero
 by padding the singleton constant. For positive exponents use
 `scaled_words_power` on the stored coefficients.
+
+[RationalRootWordRead](RationalRootWordRead.lean) reads one coefficient
+of a prefactor times a positive power. The rational expression is
+independent of the prime, precision and root. To divide a coefficient by
+a positive integer prime to p, use [RationalRootDivision](RationalRootDivision.lean).
+The corresponding modular operation is multiplication by the inverse
+of that integer modulo pᵏ.

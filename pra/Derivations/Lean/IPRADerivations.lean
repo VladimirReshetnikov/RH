@@ -432,6 +432,9 @@ import IPRADerivations.Algebra.FiniteSeries.RationalRootSlot
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWords
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWordProduct
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWordPower
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueWeight
+import IPRADerivations.Algebra.FiniteSeries.RationalRootDivision
+import IPRADerivations.Algebra.FiniteSeries.RationalRootWordRead
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit
