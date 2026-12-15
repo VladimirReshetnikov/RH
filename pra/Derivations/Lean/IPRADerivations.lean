@@ -1011,6 +1011,9 @@ import IPRADerivations.Algebra.DividedPowers.KummerAddition
 import IPRADerivations.Algebra.DividedPowers.KummerMultiples
 import IPRADerivations.Algebra.DividedPowers.KummerHomogeneous
 import IPRADerivations.Algebra.DividedPowers.KummerCoprime
+import IPRADerivations.Algebra.DividedPowers.KummerDegree
+import IPRADerivations.Algebra.DividedPowers.KummerFraction
+import IPRADerivations.Algebra.DividedPowers.KummerRecursion
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap

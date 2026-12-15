@@ -653,6 +653,12 @@ relation for two fractions. [KummerCoprime](KummerCoprime.lean)
 proves that both binary steps preserve coprimality when the
 discriminant factor is a unit, by testing in residue fields.
 
+[KummerDegree](KummerDegree.lean) tracks both coefficients at
+degree n². [KummerFraction](KummerFraction.lean) combines these
+bounds with coprimality, normalization and the series representative.
+[KummerRecursion](KummerRecursion.lean) obtains such a fraction for
+every positive integer by strong induction using the two binary steps.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
