@@ -719,6 +719,12 @@ Full reduction works with any admissible packed monic relation.
 The weighted degree p²−1 case also gives the original projection
 to the truncated polynomial ring.
 
+[PolynomialResidueUnit](PolynomialResidueUnit.lean) supplies the
+denominator inverses for [SepticUnramifiedModel](SepticUnramifiedModel.lean).
+[SepticSquareAction](SepticSquareAction.lean) gives the full signed
+action for the three quartic classes at −7, with one sign for all
+precisions and all weights.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

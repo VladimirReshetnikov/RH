@@ -1356,3 +1356,15 @@ all 4D coordinates with the reduced relation while the leading row remains
 p². The sign is chosen once on an integral model. An integral model mapping
 to these coefficients is still needed for the extra residue classes, along
 with the subsequent parameter and determinant arguments.
+
+## The signed action in the quartic classes
+
+[SepticSquareAction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareAction.lean)
+proves `septic_square_action_classes` for every fixed prime congruent to
+5, 13 or 17 modulo 28. A localized integral model maps to the computed
+root of 63 in dimension 4(p²−1). Its signed action at p has leading
+row p² in the full reduction. The nonzero multiplier is chosen before
+the positive precision, truncation length and weight. This discharges
+the model and action requirements from the preceding entry. Passing
+to the weighted parameter and the determinant over the extended
+coefficients remains open.
