@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeExponent
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSourceMap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaNetworkLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeOrbit
 import IPRADerivations.Algebra.FiniteSeries.RetractWordRescale
 
@@ -114,7 +117,8 @@ theorem three_grid_extension (v : FamilyNetwork n) (b d S s t W : PTm n)
   have maps := (quartic_split_linear q p D S s t u hq inert_three_width).andE₁.andE₂.andE₂
   refine retract_word_rescale quarticEmbedding quarticRetraction q D R S F T t x y d L Z P _
     pos maps.andE₁ maps.andE₂.andE₁ ?_
-  refine (jet_map_source quarticEmbedding z b d D R S F T t x W _ _ pos maps.andE₁
+  refine (jet_map_source quarticEmbedding p d L D R S F T t x (MonicBasis.basis q D one)
+    (wordTable d L q D W) _ _ pos maps.andE₁
     (three_grid_sum v b d S s t hd)).eqTrans ?_
   refine jet_mul_congr _ _ _ _ _ (.eqRefl _) ?_
   ipra_rw [quartic_generator q p D s t u hq inert_three_width] using [subst_jetExponential]

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.SourceMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWordLift
 
 /-! Compute the exponent correction for a routed network at precision p^(2d).
@@ -41,16 +42,7 @@ def networkResidual (a : FamilyNetwork n) (b D I d R S V Λ A : PTm n) :=
 def sourceJet (a : FamilyNetwork n) (b d D R S W A : PTm n) :=
   let q := pw a.p (d+d)
   let L := volume a.Q b a.m
-  let N := wordLength d L
-  let X := MonicBasis.basis q D one
-  jetMul q D R S N (wordTable d L q D W) (jetExponential a.p (d+d) D R S X d N A (quo d two))
-
-private theorem source_congr (p d D R S X N W A B : PTm n)
-    (eq : Γ ⊢[PRAAx] A ≐ B) :
-    let J := fun Y => jetMul (pw p (d+d)) D R S N W (jetExponential p (d+d) D R S X d N Y (quo d two))
-    Γ ⊢[PRAAx] J A ≐ J B := by
-  refine jet_mul_congr _ _ _ _ _ (.eqRefl _) ?_
-  ipra_rw [eq] using [subst_jetExponential]
+  extendedSource a.p d L D R S (MonicBasis.basis q D one) (wordTable d L q D W) A
 
 theorem network_lift (a : FamilyNetwork n) (b D I d R S U V W Λ A : PTm n)
     (hp : Γ ⊢[PRAAx] prime a.p) (perm : Γ ⊢[PRAAx] a.permutation)

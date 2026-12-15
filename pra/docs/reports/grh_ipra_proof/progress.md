@@ -38,7 +38,7 @@ individual scalar lifts discussed in the section on keeping the
 coefficient field.
 
 The [cleared exponential](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ExponentialMap.lean) commutes with f at
-fixed modulus. The [source calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSourceMap.lean) uses the
+fixed modulus. The [source calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SourceMap.lean) uses the
 image of X and keeps the original ramification degree D. After
 multiplication by the degree factor, a [left inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSourceRetraction.lean)
 on normalized coefficients returns the product to the base.

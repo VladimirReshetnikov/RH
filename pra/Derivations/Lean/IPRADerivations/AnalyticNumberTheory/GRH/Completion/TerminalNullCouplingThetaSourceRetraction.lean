@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSourceMap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaNetworkLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedJet
 
 /-! # Return to the base after multiplying by the degree factor
@@ -49,17 +52,9 @@ theorem retract_source_read (f g : PTm 2) (a : FamilyNetwork n)
   intro X Y
   let q := pw a.p (d+d)
   let L := volume a.Q b a.m
-  let N := wordLength d L
-  let P := jetMap f N x (wordTable d L q D W)
-  let T := extendedSource a.p d L J r s (inst2 f X x) P B
-  let H := degreeFactor q D R S X V D d
-  let C := degreeFactor q J r s (inst2 f X x) (inst2 f V x) D d
-  have h : Γ ⊢[PRAAx] inst2 f H x ≐ C := map_degree_factor f q D R S J r s x X V D d hom
-  have t : Γ ⊢[PRAAx] jetMap f N x Y ≐ T :=
-    jet_map_source f a b d D R S J r s x W A B hq hom sum
   have hi := word_index_lt d L j d wj (le_refl d)
-  have back := retract_product_at f g q D R S J r s x y N H Y C T
-    (FiniteSeries.wordIndex d L j d) hq hom ret h t hi
+  have back := retract_source_at f g a.p d L D R S J r s x y X V D
+    (wordTable d L q D W) A B (FiniteSeries.wordIndex d L j d) hq hom ret sum hi
   exact entry_congr back (.eqRefl l)
 
 #print axioms retract_source_read
