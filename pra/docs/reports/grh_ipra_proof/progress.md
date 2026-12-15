@@ -261,3 +261,54 @@ the common family nor proves the determinant bounds at N and 2N.
 with the differential recurrence for exp(b Z + h Z²/p), test the
 two weights through degree 24 at 2, 3, 5 and 7, and exercise recovery
 from representatives outside the standard residue range.
+
+## A second-order test for the inert curve at three
+
+For one curve, [curve_taylor_vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorCurve.lean) computes the degree-d
+entry of the stored series from the raw theta derivatives and a signed
+quadratic parameter. [Signed powers](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalSignedPower.lean)
+retain their [natural representatives](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPowerAgreement.lean) under
+exponentiation. The [monomial at 2j](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorMonomial.lean) selects the
+[derivative at d − 2j](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorContribution.lean). [Sum the resulting weights](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarProductSum.lean)
+before multiplying by Xᵈ. This gives precisely the vector of the
+preceding section, including when X is a nonunit.
+
+The curve calculation can now avoid the fourth root used to construct
+a. The horizontal coordinate x and the other coordinate y satisfy
+
+    x′ = 2y + ax,    y′ = 1 + 3x² − ay.
+
+Consequently x″ = 2 + 6x² + a²x. For two solutions with the same
+a² the difference w of their horizontal coordinates satisfies
+w″ = (6(x₁+x₂) + a²)w. The [linear system on w and w′](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableDifferenceSystem.lean)
+has zero initial data. [Uniqueness](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaSecondOrder.lean) then gives
+equality of the logarithmic derivatives and theta tables too.
+[Apply this to the stored curve](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveSecondOrder.lean) and
+[recover the exact packed entries](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorReduction.lean) by normalization.
+
+At q = 3ᵏ the selected square root s of seven is 2 modulo 3.
+The [scalar iteration](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarQuadraticIteration.lean) starts at U = 0.
+Iterate U ↦ −2/32 + 3U² modulo q exactly k times. Then
+[s = 2 − 12U](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarSquareLift.lean) in the coefficient algebra.
+The construction has K = −s and a² = 3K. The
+[computed correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorScalarCorrection.lean) r = 3s/7 modulo q
+therefore satisfies a² = −7r in the same algebra.
+
+For k = 2d and d positive, [computed_three_curve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeScalarCurve.lean)
+takes a signed derivative table for T and three auxiliary tables
+solving the following system in the divided-power ring.
+
+    x′ = u,    u′ = 2 + 6x² − 7rx,    v′ = x,    T′ = −vT
+    x(0) = u(0) = v(0) = 0,    T(0) = 1.
+
+It computes the coefficient of the actual inert curve used at three.
+[three_curve_taylor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeCurveTaylor.lean) allows any signed input
+satisfying the balance 7r = −3K. The [arithmetic tests](tests/inert_curve_taylor.py)
+compare the root with digit lifting through k = 52, compare both
+differential systems through degree 26 and check the corrected series.
+
+The signed solution of the displayed system still has to be supplied.
+A residue r alone gives no characteristic-zero identity with a
+prescribed global coefficient. Passing from a single curve to the
+full product with its linear substitutions, identifying the global
+coefficient and proving the estimates at N and 2N remain open.
