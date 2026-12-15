@@ -42,6 +42,8 @@ assembles the results into vectors and iterates multiplication.
 to the residues of a common multiple of its entries.
 [RationalLinear](RationalLinear.lean) constructs the basis and zero vectors
 and handles addition and scalar multiplication.
+[RationalVectorSum](RationalVectorSum.lean) transports bounded sums of
+rational vectors to residue vectors using a common clearing factor.
 [RationalProducts](RationalProducts.lean) multiplies the two clearing
 factors at fixed prime-power precision. [CyclicTensor](CyclicTensor.lean)
 encodes multiplication modulo Xᵐ − 1 independently of the precision.

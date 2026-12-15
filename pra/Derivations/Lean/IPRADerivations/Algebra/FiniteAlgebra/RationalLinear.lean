@@ -77,17 +77,24 @@ theorem rational_scale_at (m x Y l : PTm n) (hl : Γ ⊢[PRAAx] lt l m) :
   refine (sequence_decode scaleBody hl).eqTrans ?_
   ipra_eval [scaleBody,subst_multiply,subst_entry]
 
+theorem cleared_add_at {p k c m X Y A B l : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hl : Γ ⊢[PRAAx] lt l m)
+    (hx : Γ ⊢[PRAAx] agreesAt p k (multiply (natCode c) (entry X l)) (natCode (entry A l)))
+    (hy : Γ ⊢[PRAAx] agreesAt p k (multiply (natCode c) (entry Y l)) (natCode (entry B l))) :
+    Γ ⊢[PRAAx] agreesAt p k (multiply (natCode c) (entry (rationalAdd m X Y) l))
+      (natCode (entry (sumVector (pw p k) m A B) l)) := by
+  have h := agree_add hp hx hy
+  refine agree_congr (multiply_congr (.eqRefl _) (rational_add_at m X Y l hl).eqSymm)
+    (natCode_congr (sum_vector_at (pw p k) m A B l hl).eqSymm) ?_
+  exact agree_chain hp (agree_congr (multiply_add _ _ _).eqSymm (natCode_add _ _) h)
+    (reverse_agreement hp (agree_remainder _ _ _ hp))
+
 theorem cleared_add (p k c m X Y A B : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] clearedTable p k c m X A) (hy : Γ ⊢[PRAAx] clearedTable p k c m Y B) :
     Γ ⊢[PRAAx] clearedTable p k c m (rationalAdd m X Y) (sumVector (pw p k) m A B) := by
   unfold clearedTable
   ipra_enter [hl] with [hp] using [subst_prime,subst_rationalAdd,subst_sumVector]
-  ipra_scope l sh Δ shifting [p,k,c,m,X,Y,A,B]
-  have h := agree_add hp (hx.allOpen.wk.impE hl) (hy.allOpen.wk.impE hl)
-  refine agree_congr (multiply_congr (.eqRefl _) (rational_add_at m' X' Y' l hl).eqSymm)
-    (natCode_congr (sum_vector_at (pw p' k') m' A' B' l hl).eqSymm) ?_
-  exact agree_chain hp (agree_congr (multiply_add _ _ _).eqSymm (natCode_add _ _) h)
-    (reverse_agreement hp (agree_remainder _ _ _ hp))
+  exact cleared_add_at hp hl (hx.allOpen.wk.impE hl) (hy.allOpen.wk.impE hl)
 
 theorem cleared_scale (p k c d m x Y a B : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] agreesAt p k (multiply (natCode c) x) (natCode a))
@@ -132,6 +139,7 @@ theorem cleared_zero (p k c q m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
 #print axioms cleared_zero
 #print axioms cleared_natural_scale
 #print axioms cleared_basis
+#print axioms cleared_add_at
 #print axioms cleared_add
 #print axioms cleared_scale
 

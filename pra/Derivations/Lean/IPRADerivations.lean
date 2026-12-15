@@ -302,6 +302,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 import IPRADerivations.Algebra.FiniteAlgebra.ClearedCoordinates
 import IPRADerivations.Algebra.FiniteAlgebra.RationalLinear
+import IPRADerivations.Algebra.FiniteAlgebra.RationalVectorSum
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
