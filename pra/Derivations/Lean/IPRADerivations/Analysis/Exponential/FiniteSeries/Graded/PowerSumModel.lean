@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionModel
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.PowerIntegral
+import IPRADerivations.Foundations.MaximalContexts.Instances
 
 /-! Prove integrality of the powered exponential expansion from the grade equations on the selected occurrences. -/
 
@@ -7,22 +7,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1750000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open TerminalJetExponential (scales)
-open RationalDeterminantPrimeIntegral (integral integralTerms subst_integral integral_multiply integral_sum)
-open GradedExponential (graded_eq_congr power_integral_at)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory maximal Generated all_iff)
+open LeanProofs.IPRA.Foundations.MaximalContexts (Uses close prepend item)
+open ExponentialScales (scales)
+open RationalDeterminantPrimeIntegral (integral integralTerms subst_integral integral_sum)
 
 variable {M : PRAModel} {x : M.V}
 
@@ -79,4 +75,4 @@ theorem power_sum_integral (g : Generated M x) (p W D I C V T : PTm 1)
 #print axioms selected_graded_list
 #print axioms power_sum_integral
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
+end LeanProofs.IPRA.Analysis.GradedExponential

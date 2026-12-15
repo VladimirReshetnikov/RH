@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairTranslate
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextBounded
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextSearch
 
 /-! In a maximal consistent family, proving conjugacy separately
 for each translate and entry suffices. The bounds may depend on

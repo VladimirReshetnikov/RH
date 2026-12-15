@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **146 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **147 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 For a product of graded factors, [Factors](FiniteSeries/Graded/Factors.lean)
 and [Products](FiniteSeries/Graded/Products.lean) extract the powers of
@@ -34,12 +34,15 @@ power of the base carried by padded blocks. [PaddedRecords](FiniteSeries/Graded/
 recovers the selected values. [PowerIntegral](FiniteSeries/Graded/PowerIntegral.lean)
 proves prime integrality at a selected term.
 
+[PowerSumModel](FiniteSeries/Graded/PowerSumModel.lean) proves integrality
+in any generated PRA model from the grade equations on the selected entries.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Estimates/` | 19 | Lipschitz and magnitude bounds for the exponential function. |
-| `FiniteSeries/` | 46 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
+| `FiniteSeries/` | 47 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `Names/` | 25 | Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |
 | `Polynomials/` | 18 | Polynomial exponential coefficients and recomposition. |

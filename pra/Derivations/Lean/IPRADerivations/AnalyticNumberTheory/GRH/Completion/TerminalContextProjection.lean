@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextBounded
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCoisometry
 
 /-! Use pointwise facts in a single maximal extension for the

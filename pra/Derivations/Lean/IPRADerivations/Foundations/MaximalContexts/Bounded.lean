@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextSearch
+import IPRADerivations.Foundations.MaximalContexts.Search
 
 /-! The bounded quantifiers in the maximal family range over terms.
 The internal bound can itself be an arbitrary term. -/
@@ -7,7 +7,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 550000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalContext
+namespace LeanProofs.IPRA.Foundations.MaximalContexts
 
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
@@ -57,4 +57,4 @@ theorem exists_iff (A : BFm (n+1)) (B : PTm n) :
 #print axioms forall_iff
 #print axioms exists_iff
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalContext
+end LeanProofs.IPRA.Foundations.MaximalContexts

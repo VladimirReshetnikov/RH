@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.MaximalContexts.Model
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryCalibratedSamples
 
@@ -14,20 +15,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.NegativeTranslation (Retained)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open OrdinaryInvolutionQueryRule (Request)
-open TerminalContext (Consistent Uses incompatible)
-
-variable {Γ : List (Fm PTm 1)}
-
-def theory (M : PRAModel) (x : M.V) : Set (Fm PTm 1) := {φ | M.tm.Holds φ ![x]}
-
-theorem maximal (M : PRAModel) (x : M.V) : Maximal Consistent (theory M x) := by
-  constructor
-  · intro Δ use bot
-    exact M.sound bot ![x] use
-  · intro T ok sub φ h
-    by_contra absent
-    have neg : (φ ⟶ Fm.bot) ∈ theory M x := absent
-    exact incompatible ok h (sub neg)
+export LeanProofs.IPRA.Foundations.GeneratedModels
+  (theory maximal)
 
 theorem retained (r : Request) (t : PTm 1) : Retained (r.cofinalGuard t) := by
   refine .and (.and (.qf (le_QF _ _)) (.and (.and (.qf (le_QF _ _))
@@ -35,7 +24,6 @@ theorem retained (r : Request) (t : PTm 1) : Retained (r.cofinalGuard t) := by
     (.qf ⟨trivial,trivial⟩))) (.qf (le_QF _ _))
   exact ⟨trivial,trivial⟩
 
-#print axioms maximal
 #print axioms retained
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelGuard

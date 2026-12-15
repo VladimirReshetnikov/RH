@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayScaleExponential
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.PowerSumModel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionModel
 
 /-! Apply the graded exponential argument when each selected block factor is a sum of actual transposed couplings modulo the prime. -/
 
@@ -43,7 +45,7 @@ theorem edge_powers_integral (gen : Generated M x) (H b D I C V T : PTm 1)
     integral a.p (powerSum a.p (pw a.p a.J) D V T) ∈ theory M x := by
   have u := prepend hp (by simp [Uses] : Uses (theory M x) [])
   have pos := close (maximal M x) u (pw_one_le (le_trans Common.one_le_two (item u 0).andE₁) a.J)
-  refine power_sum_integral gen a.p (pw a.p a.J) D I C V T hp pos hI hs ?_
+  refine GradedExponential.power_sum_integral gen a.p (pw a.p a.J) D I C V T hp pos hI hs ?_
   intro i hi
   obtain ⟨ht,factors⟩ := h i hi
   exact ⟨ht,fun j hj => factor_grade a gen H b D I _ _ hp hI hb perm lim (factors j hj)⟩

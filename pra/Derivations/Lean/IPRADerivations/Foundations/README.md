@@ -2,10 +2,13 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **388 Lean modules** (356 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **396 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
+- [Consistent contexts](MaximalContexts/Consistent.lean) admit maximal extensions. [Closure](MaximalContexts/Closure.lean) recovers quantifier-free derivations from all such extensions. [Search](MaximalContexts/Search.lean) and [bounded quantifiers](MaximalContexts/Bounded.lean) give term witnesses at internal bounds.
+- [Model truth sets](MaximalContexts/Model.lean) are maximal. At a generator, [term instances](MaximalContexts/Instances.lean) suffice for arbitrary quantifiers.
+- [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
 - [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.
 
 - [Digits of powers](PowerDigit.lean) identifies the single nonzero digit of a power of the radix.
@@ -34,7 +37,9 @@ This directory contains **388 Lean modules** (356 at the top level plus 5 subdir
 |---|---:|---|
 | `Category/` | 3 | Finite categorical density, local Yoneda, and representability (`Density`, `LocalYoneda`, `Representability`). |
 | `FiniteObservations/` | 4 | Complex/metric/topological finite-observation objects and uniform minima. |
+| `MaximalContexts/` | 6 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
+| `StandardModel/` | 6 | Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers

@@ -7,8 +7,7 @@ import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryModelDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.HypothesisModelDerivability
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalConsistentContext
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalMaximalContext
+import IPRADerivations.Foundations.MaximalContexts.Closure
 import IPRADerivations.Checks.AxiomCommand
 
 /-!
@@ -63,10 +62,10 @@ open Lean in
 -- Bounded formulas at numerals.
 #print axioms StandardBoundedNumerals.prove_bounded_at_numerals
 -- A maximal consistent extension of a context.
-#print axioms TerminalContext.extend
-#print axioms TerminalContext.of_maximal
-#print axioms TerminalContext.decide_formula
-#print axioms TerminalContext.close
+#print axioms MaximalContexts.extend
+#print axioms MaximalContexts.of_maximal
+#print axioms MaximalContexts.decide_formula
+#print axioms MaximalContexts.close
 -- Truth in every countable model.
 #print axioms ModelCompleteness.pra_of_models
 #print axioms ModelCompleteness.pra_of_models_open

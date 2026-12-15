@@ -9,15 +9,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 550000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalContext
+namespace LeanProofs.IPRA.Foundations.MaximalContexts
 
 open_ipra
-
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T : Set (Fm PTm n)} {φ : Fm PTm n}
 
 def Uses (S : Set (Fm PTm n)) (Δ : List (Fm PTm n)) : Prop :=
   ∀ a ∈ Δ, a ∈ S
+
+theorem prepend {Ω : Set (Fm PTm n)} {a : Fm PTm n} (ha : a ∈ Ω) (h : Uses Ω Γ) : Uses Ω (a :: Γ) := by
+  simpa only [Uses,List.forall_mem_cons] using And.intro ha h
+
+theorem item {Ω : Set (Fm PTm n)} (_ : Uses Ω Γ) (i : Fin Γ.length) : Γ ⊢[PRAAx] Γ.get i :=
+  .hyp (List.get_mem _ _)
 
 def Consistent (S : Set (Fm PTm n)) : Prop :=
   ∀ {Δ}, Uses S Δ → ¬ (Δ ⊢[PRAAx] Fm.bot)
@@ -71,4 +76,7 @@ theorem refute (max : Maximal Consistent T) (h : φ ∉ T) :
 #print axioms extend
 #print axioms refute
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalContext
+#print axioms prepend
+#print axioms item
+
+end LeanProofs.IPRA.Foundations.MaximalContexts

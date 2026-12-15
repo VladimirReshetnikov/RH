@@ -73,18 +73,12 @@ def Tests.affordable (u : Tests s t Ω p prime h k) (I : PTm 1) :=
   let z := chart p.data p.L p.r o u.F u.τ h k u.g u.w
   balance s cutoffCoordinate t p.M prime I p.r p.a.columns p.m z (budget p)
 
-theorem prepend {a : Fm PTm 1} (ha : a ∈ Ω) (h : Uses Ω Γ) : Uses Ω (a :: Γ) := by
-  simpa only [Uses,List.forall_mem_cons] using And.intro ha h
-
-theorem item (_ : Uses Ω Γ) (i : Fin Γ.length) : Γ ⊢[PRAAx] Γ.get i :=
-  .hyp (List.get_mem _ _)
+export LeanProofs.IPRA.Foundations.MaximalContexts (prepend item)
 
 theorem Tests.columns (u : Tests s t Ω p prime h k) (max : Maximal TerminalContext.Consistent Ω) :
     le one p.a.columns ∈ Ω :=
   close max (prepend u.orbit (by simp [Uses] : Uses Ω [])) Prf.hyp0.andE₁
 
-#print axioms prepend
-#print axioms item
 #print axioms Tests.columns
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateAccount
