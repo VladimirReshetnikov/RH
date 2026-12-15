@@ -954,6 +954,9 @@ from a polynomial table cleared by a common multiplier when p does
 not divide t. [RationalTraceEntry](RationalTraceEntry.lean) applies
 this calculation to a coefficient of specified degree.
 
+[RationalInput](RationalInput.lean) puts each rational coefficient into the
+unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
+
 [RationalRootSeries](RationalRootSeries.lean) maps a rational coefficient
 in degree i to the residue of pⁱ times that coefficient, multiplied by
 Xⁱ in the coefficient algebra. The precision k in the modulus pᵏ is

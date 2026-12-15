@@ -453,6 +453,8 @@ import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.RootPowerBlocks
 import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
+import IPRADerivations.Algebra.FiniteSeries.RationalInput
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridInput
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueProducts
 import IPRADerivations.Algebra.FiniteSeries.RationalRootProduct
