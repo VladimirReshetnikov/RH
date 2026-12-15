@@ -56,7 +56,7 @@ theorem source_residue_integral (a : FamilyNetwork n) (H b D I C d A J L k c r l
   have eq := SpreadCodedPAdicIntegrality.sDivisible_mono hp
     (le_congr (zero_add _).eqSymm (.eqRefl _) loss) (natural_agreement hp e)
   have comp := coupling_precision a.p zero _ _ _ _ hp (unit_scale_net a.p D d L c hp hc) eq
-  exact integral_of_agreement hp (VectorJet.nat_integral _ _ hp) comp
+  exact RationalPrimeDivisibility.integral_of_agreement hp (VectorJet.nat_integral _ _ hp) comp
     (source_coordinate_integral a H b D I C d A J L k c r l j hp hl hW ha hc high hI sc hb perm lim room w)
 
 #print axioms source_residue_integral

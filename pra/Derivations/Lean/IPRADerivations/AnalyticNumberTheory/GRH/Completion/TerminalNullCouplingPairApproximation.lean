@@ -54,7 +54,7 @@ theorem pairing_integral_of_approximation (d U i : PTm 1) (G G' : PTm 2) (B : PT
       agreesAt (Syn.shift p) zero (inst2 G (var 0) (Syn.shift x)) (inst2 G' (var 0) (Syn.shift x))))
     (paid : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p r)) (pairing d U i G' B J x l))) :
     Γ ⊢[PRAAx] integral p (multiply (natCode (pw p r)) (pairing d U i G B J x l)) :=
-  LiftSubst.integral_of_agreement hp (VectorJet.nat_integral _ _ hp)
+  RationalPrimeDivisibility.integral_of_agreement hp (VectorJet.nat_integral _ _ hp)
     (pairing_approximation d U i G G' B J p x l hp h) paid
 
 #print axioms pairing_approximation

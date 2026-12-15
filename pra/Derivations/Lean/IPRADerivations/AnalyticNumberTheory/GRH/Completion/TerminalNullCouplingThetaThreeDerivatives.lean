@@ -32,19 +32,10 @@ open TerminalJetExponential (inertDegree)
 open MinorSubst (volume degreeWord)
 open ModularArithmetic (primePowerInverse)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalArithmetic (multiply multiply_guard)
+open RationalArithmetic (multiply)
+open RationalPrimeDivisibility (integral_of_product_agreement)
 open RationalQuadraticFactorial (quadraticFactorial quadratic_bound quadratic_clear)
-open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem three_integral (d y r : PTm n)
-    (h : Γ ⊢[PRAAx] agreesAt (num 3) (d+d)
-      (multiply (natCode (quadraticFactorial (num 3) d)) y) (natCode r)) :
-    Γ ⊢[PRAAx] integral (num 3) (multiply (natCode (quadraticFactorial (num 3) d)) y) := by
-  have hp : Γ ⊢[PRAAx] prime (num 3) := prime_num 3 1 (by decide) (by decide) (by decide)
-  exact integral_of_scalar_agreement hp (multiply_guard _ _) (VectorJet.nat_integral _ _ hp) h
 
 variable {M : PRAModel} {x : M.V}
 
@@ -72,14 +63,14 @@ theorem three_source_of_derivatives (a : FamilyNetwork 1) (b d : PTm 1) (G B : P
   · intro j w
     have ctx := prepend (residues j w) nil
     exact close (maximal M x) ctx (quadratic_clear p d _ _ hp.wk (le_refl _)
-      (le_add_right d d) (three_integral d _ _ Prf.hyp0))
+      (le_add_right d d) (integral_of_product_agreement hp.wk (item ctx 0)))
   intro hd
   obtain ⟨S,W,read⟩ := data hd
   refine ⟨S,W,?_⟩
   intro V A H j w
   have ctx := prepend hd (prepend (residues j w) (prepend (read j w) nil))
   have packet := (three_coefficients d S zero (item ctx 0)).andE₁
-  have hi := three_integral d _ _ (item ctx 1)
+  have hi := integral_of_product_agreement hp.wk.wk.wk (item ctx 1)
   refine close (maximal M x) ctx ((mul_pair_congr q D R S (.eqRefl _) (item ctx 2)).eqTrans ?_)
   exact derivative_target p D D d R S _ _ F _ _ hp.wk.wk.wk (item ctx 0) packet
     (RationalQuadraticFactorial.positive p d hp.wk.wk.wk) (quadratic_bound p d hp.wk.wk.wk (le_refl _))

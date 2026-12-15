@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingOuterTerm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSubstitution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingIntegralReduction
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.IntegralReduction
 
 /-! Collect all monomials of a homogeneous prefactor. The same output power clears their sum and the reduced product coefficient. -/
 
@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open RationalPrimeDivisibility (integral_natural_sum integral_after_reduction)
 open Primes (prime)
 open Fermat (subst_prime)
 open RationalArithmetic (multiply subst_multiply)

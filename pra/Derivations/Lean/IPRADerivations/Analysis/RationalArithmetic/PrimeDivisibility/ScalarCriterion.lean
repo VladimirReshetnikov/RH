@@ -47,6 +47,20 @@ theorem integral_of_scalar_agreement {p k a b : PTm n} (hp : Γ ⊢[PRAAx] prime
   exact ((RationalAlgebra.swap_tail _ _ _).eqTrans
     (RationalHalfNinthProductLower.add_negative_cancel _ _ wa)).eqSymm
 
+theorem integral_of_agreement {p k c x y : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hc : Γ ⊢[PRAAx] integral p c) (h : Γ ⊢[PRAAx] agreesAt p k x y)
+    (hy : Γ ⊢[PRAAx] integral p (RationalArithmetic.multiply c y)) :
+    Γ ⊢[PRAAx] integral p (RationalArithmetic.multiply c x) :=
+  integral_of_scalar_agreement hp (RationalArithmetic.multiply_guard _ _) hy (agree_integral_factor hp hc h)
+
+theorem integral_of_product_agreement {p k c x r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] agreesAt p k (RationalArithmetic.multiply c x)
+      (GaussianRationalSyntheticBounds.natCode r)) :
+    Γ ⊢[PRAAx] integral p (RationalArithmetic.multiply c x) :=
+  integral_of_scalar_agreement hp (RationalArithmetic.multiply_guard _ _) (nat_integral _ _ hp) h
+
+#print axioms integral_of_agreement
+#print axioms integral_of_product_agreement
 #print axioms scalar_residue_eq_of_agreement
 #print axioms agreement_of_scalar_residue_eq
 #print axioms integral_of_scalar_agreement
