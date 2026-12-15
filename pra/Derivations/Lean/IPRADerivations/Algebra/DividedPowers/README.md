@@ -382,6 +382,10 @@ Jacobian give the [differential identities](OddMapDifferential.lean) by
 [cancelling a polynomial with invertible constant term](../PolynomialConstantCancellation.lean).
 Under the degree and normalization assumptions the same data determine the theta identity.
 
+[PolynomialRows](PolynomialRows.lean) connects fixed-degree polynomial evaluations and
+derivatives to coded tables. [OddMapEvaluation](OddMapEvaluation.lean) and
+[OddMapTests](OddMapTests.lean) give the curve and theta tests for these tables.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

@@ -811,6 +811,9 @@ import IPRADerivations.Algebra.DividedPowers.ThetaConstant
 import IPRADerivations.Algebra.PolynomialConstantCancellation
 import IPRADerivations.Algebra.DividedPowers.OddMapDifferential
 import IPRADerivations.Algebra.DividedPowers.OddMap
+import IPRADerivations.Algebra.DividedPowers.PolynomialRows
+import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
+import IPRADerivations.Algebra.DividedPowers.OddMapTests
 import IPRADerivations.Algebra.DividedPowers.CurveThetaGaussian
 import IPRADerivations.Algebra.DividedPowers.WeightedThetaQuotient
 import IPRADerivations.Algebra.DividedPowers.CurveThetaJet

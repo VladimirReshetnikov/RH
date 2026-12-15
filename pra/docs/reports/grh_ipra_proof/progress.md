@@ -945,3 +945,21 @@ This is a Lean theorem about polynomials. Applying it to iPRA
 requires the polynomial data and their evaluation on the coded
 tables. The construction of the maps, the hypotheses on reduction
 and the identification of the constant with the vacuum remain open.
+
+## The curve and theta tests from an odd map
+
+[OddMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMap.lean) takes the coordinate V/P² and velocity
+multiplier D/P³. Its hypotheses include the Jacobian relation
+V′P − 2VP′ = zD, the cubic identity, coprimality of P and V, units
+2 and z, the prescribed values at zero and the leading terms.
+[Differentiating the cubic](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapDifferential.lean) and
+cancelling 2D gives the second motion identity.
+
+[PolynomialRows](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/PolynomialRows.lean) records the coefficients
+of an ordinary polynomial in the ring of derivative tables. The
+[odd map tests](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapTests.lean) use rows for V, P², PD and P,
+the two initial entries for V and P², the exponent 2d + 1 and the
+shift 2P′(0). They imply both `curvePolynomialCertificate` and
+`curveThetaTest` at variable precision. The polynomial bounds are
+external natural numbers. A uniform construction still needs the
+maps, the coded coefficients and the normalization of the shift.
