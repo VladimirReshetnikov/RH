@@ -615,6 +615,12 @@ of the second map. Its square may be fixed. The argument uses
 [leading terms under substitution](../PowerSeries/SubstitutionOrder.lean)
 after reducing the formal identity.
 
+[OddMapInertExtension](OddMapInertExtension.lean) lets the second
+coordinate live over a characteristic-zero extension. Both reductions
+land in the same domain. It tests the velocity over the extension,
+then completes the two contractions on the base cover and chooses a
+numeral sign for the action.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

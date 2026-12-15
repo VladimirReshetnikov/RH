@@ -2,10 +2,10 @@ import IPRADerivations.Algebra.DividedPowers.OddMapLinear
 import IPRADerivations.Algebra.DividedPowers.OddMapCommutingOrder
 import IPRADerivations.Algebra.DividedPowers.OddMapContraction
 
-/-! # A degree-p² map commuting with a non-Frobenius-fixed tangent
+/-! # Two successive contractions of a degree-p² map
 
 The first contraction leaves degree p. Its tangent is row p of
-the original numerator. Commutation forces that row to vanish.
+the original numerator. The final lemma uses commutation to kill that row.
 A second contraction therefore leaves degree one. -/
 
 set_option autoImplicit false
@@ -18,11 +18,11 @@ open Polynomial
 variable {R : Type*} [CommRing R] [IsDomain R] {p n e r : ℕ} [CharP R p]
   {a : R} {V P D U Q : R[X]}
 
-theorem inert_shape (h : OddCover a a V P D n)
+theorem inert_shape_of_contraction (h : OddCover a a V P D n)
     (hp : p.Prime) (half : 2*r+1 = p) (degree : 2*n+1 = p*p)
     (two : IsUnit (2 : R)) (good : IsUnit (a^4 - 64)) (zero : jacobian V P = 0)
-    (comm : CommuteCoordinates V P U Q n e) (u0 : U.coeff 0 = 0) (q0 : Q.coeff 0 = 1)
-    (different : U.coeff 1 ^ p ≠ U.coeff 1) :
+    (vanish : ∀ E : R[X], D = H (C a) X ^ r * expand R p E →
+      OddCover (a^p) a (contract p V) (contract p P) E r → (contract p V).coeff 1 = 0) :
     ∃ b : R, IsUnit b ∧ b^4 = 1 ∧ V = C (b^2) * X^(p*p) ∧ P = 1 ∧
       D = C b * H (C a) X ^ n := by
   have index : n = r*p+r := by
@@ -34,16 +34,7 @@ theorem inert_shape (h : OddCover a a V P D n)
   obtain ⟨dv, dp⟩ := h.zero_derivatives two zero
   have v := expand_contract p dv hp.ne_zero
   have q := expand_contract p dp hp.ne_zero
-  have low : X^p ∣ V := by
-    apply X_pow_dvd_iff.mpr
-    intro i hi
-    by_cases eq : i = 0
-    · rw [eq, h.v0]
-    rw [← v, coeff_expand hp.pos, if_neg (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero eq) hi)]
-  have tangent : (contract p V).coeff 1 = 0 := by
-    rw [coeff_contract hp.ne_zero, one_mul]
-    exact comm.vanish hp.pos (by rw [degree]; exact Nat.le_mul_of_pos_left _ hp.pos)
-      low h.p0 u0 q0 different
+  have tangent := vanish E ed first
   letI : Fact p.Prime := ⟨hp⟩
   have good' : IsUnit ((a^p)^4 - 64) := by
     simpa only [map_sub, map_pow, map_ofNat, frobenius_def] using good.map (frobenius R p)
@@ -66,6 +57,27 @@ theorem inert_shape (h : OddCover a a V P D n)
     Nat.mul_comm r p, pow_mul]
   ring
 
+theorem inert_shape (h : OddCover a a V P D n)
+    (hp : p.Prime) (half : 2*r+1 = p) (degree : 2*n+1 = p*p)
+    (two : IsUnit (2 : R)) (good : IsUnit (a^4 - 64)) (zero : jacobian V P = 0)
+    (comm : CommuteCoordinates V P U Q n e) (u0 : U.coeff 0 = 0) (q0 : Q.coeff 0 = 1)
+    (different : U.coeff 1 ^ p ≠ U.coeff 1) :
+    ∃ b : R, IsUnit b ∧ b^4 = 1 ∧ V = C (b^2) * X^(p*p) ∧ P = 1 ∧
+      D = C b * H (C a) X ^ n := by
+  apply h.inert_shape_of_contraction hp half degree two good zero
+  intro E _ _
+  have v := expand_contract p (h.zero_derivatives two zero).1 hp.ne_zero
+  have low : X^p ∣ V := by
+    apply X_pow_dvd_iff.mpr
+    intro i hi
+    by_cases eq : i = 0
+    · rw [eq, h.v0]
+    rw [← v, coeff_expand hp.pos, if_neg (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero eq) hi)]
+  rw [coeff_contract hp.ne_zero, one_mul]
+  exact comm.vanish hp.pos (by rw [degree]; exact Nat.le_mul_of_pos_left _ hp.pos)
+    low h.p0 u0 q0 different
+
+#print axioms inert_shape_of_contraction
 #print axioms inert_shape
 
 end LeanProofs.IPRA.Algebra.DividedPowers.RationalMap.OddCover
