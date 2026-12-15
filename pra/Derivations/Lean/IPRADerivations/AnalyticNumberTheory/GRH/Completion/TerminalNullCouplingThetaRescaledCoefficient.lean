@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDegreeRemainder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContributionResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalarDrop
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedJet
 
@@ -14,6 +14,8 @@ set_option maxHeartbeats 1910000
 set_option maxRecDepth 7400
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+
+export LeanProofs.IPRA.Algebra.FiniteSeries (parameterPart subst_parameterPart degree_factor_split)
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries

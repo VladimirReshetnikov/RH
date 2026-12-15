@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.RootPowerBlocks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContribution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPiece
 
@@ -22,10 +23,11 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The factor X^((D−1)d) V^d is independent of the ordered list. -/
-def degreeFactor (q F R S X V D d : PTm n) :=
-  monicMul q F R S (monicPower q F R S X (monus D one * d)) (monicPower q F R S V d)
-ipra_subst degreeFactor [subst_monicMul,subst_monicPower]
+/-- Specialize the block factor to the monic coefficient system. -/
+abbrev degreeFactor (q F R S X V D d : PTm n) :=
+  LeanProofs.IPRA.Algebra.FiniteSeries.degreeFactor q F R S X V D d
+
+export LeanProofs.IPRA.Algebra.FiniteSeries (subst_degreeFactor)
 
 theorem numerator_factor (q F R S p D d L X V y u : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
