@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicPrimeDivision
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.DivisionReduction
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimePrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordLift
 
 /-!
@@ -15,8 +16,8 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
-open HeckeColengthMonicPrimeDivision (monic_prime_division_agreement)
-open HeckeColengthMonicPrimeReduction (primeWordAgreement)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (monic_prime_division_agreement)
+open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement)
 open HeckeColengthMonicTensor (monicPowerWord monicProductWord monic_product_word_digit_at)
 open HeckeColengthMonicUnitReading (power_digit)
 open HeckeColengthMonicWordLift (liftMonicWord subst_liftMonicWord lift_monic_word_digit_at)

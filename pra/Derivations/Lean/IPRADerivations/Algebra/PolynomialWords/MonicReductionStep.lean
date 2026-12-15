@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimePrecision
+import IPRADerivations.Algebra.PolynomialWords.ResidueAgreement
+import IPRADerivations.Foundations.ChineseRemainder
 
 /-!
 # Monic polynomial division commutes with prime reduction at one step
@@ -8,33 +9,18 @@ at both precisions. Its subtracting coefficient agrees modulo the
 prime because the higher modulus is a multiple of the prime.
 -/
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicPrimeReduction
+namespace LeanProofs.IPRA.Algebra.PolynomialWords
 
-open_ipra exports
+open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 open PacketLanguage
-open HeckeColengthPrimePrecision (rem_of_multiple_precision)
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-/-- Two polynomial words agree at the prime coefficient by coefficient. -/
-def primeWordAgreement (q p N A B : PTm k) : Fm PTm k :=
-  .all (lt (var 0) (Syn.shift N) ⟶
-    rem (coef (Syn.shift q) (Syn.shift A) (var 0)) (Syn.shift p) ≐ coef (Syn.shift p) (Syn.shift B) (var 0))
-
-ipra_subst primeWordAgreement [coef, pw, quo, rem, subst_ap2, Syn.subst_shift, Syn.shift_subst]
-
-private theorem prime_word_agreement_at (q p N A B l : PTm k)
-    (h : Γ ⊢[PRAAx] primeWordAgreement q p N A B) (hl : Γ ⊢[PRAAx] lt l N) :
-    Γ ⊢[PRAAx] rem (coef q A l) p ≐ coef p B l := by
-  have read : Γ ⊢[PRAAx] lt l N ⟶ rem (coef q A l) p ≐ coef p B l := by
-    ipra_simpa_inst [primeWordAgreement, coef, rem, quo, pw, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_ap2] using
-      Prf.allE l h
-  exact read.impE hl
 
 private theorem monic_at_congr_index (q d F : PTm k) {i j : PTm k} (h : Γ ⊢[PRAAx] i ≐ j) :
     Γ ⊢[PRAAx] app PacketPolynomial.monicAt (four q d F i) ≐ app PacketPolynomial.monicAt (four q d F j) := by
@@ -56,7 +42,7 @@ private theorem monic_at_prime_agreement (q p d Aq Ap l : PTm k)
     have lhs := (monic_low (p := q) (w := Aq) hl).eqTrans (digit_lib q Aq l hq.wk)
     have rhs := (monic_low (p := p) (w := Ap) hl).eqTrans (digit_lib p Ap l hp.wk)
     exact (congrAp2 remF lhs (.eqRefl p)).eqTrans
-      (rem_eq_of_eq_rem (Common.pos_of_one_le hp.wk) (prime_word_agreement_at q p d Aq Ap l h.wk hl).eqSymm |>.eqSymm |>.eqTrans
+      (rem_eq_of_eq_rem (Common.pos_of_one_le hp.wk) (agreement_at q p d Aq Ap l h.wk hl).eqSymm |>.eqSymm |>.eqTrans
         (congrAp2 remF rhs.eqSymm (.eqRefl p)))
   · let Δ := le d l :: Γ
     have hl : Δ ⊢[PRAAx] le d l := Prf.hyp0
@@ -98,16 +84,18 @@ theorem monic_prime_step_at (q p m N d Fq Fp Rq Rp s cq cp l : PTm k)
   let x := coef q Rq l + monus q cq * leBit s l * f
   let y := coef p Rp l + monus p cp * leBit s l * g
   have pos := Common.pos_of_one_le hp
-  have w := rem_eq_of_eq_rem pos (prime_word_agreement_at q p N Rq Rp l word hl).eqSymm
+  have w := rem_eq_of_eq_rem pos (agreement_at q p N Rq Rp l word hl).eqSymm
   have c := subtracting_coefficient_agrees q p m cq cp hp multiple hcq hcp clear
   have monic := monic_at_prime_agreement q p d Fq Fp (monus l s) hq hp rel
   have same : Γ ⊢[PRAAx] rem x p ≐ rem y p :=
-    rem_add_congr pos w.eqSymm (rem_mul_congr pos (rem_mul_congr pos c (.eqRefl _)) monic)
+    AnalyticNumberTheory.GRH.rem_add_congr pos w.eqSymm (rem_mul_congr pos (rem_mul_congr pos c (.eqRefl _)) monic)
   have left : Γ ⊢[PRAAx] coef q (stepTm q N d Fq Rq s cq) l ≐ rem x q :=
     (step_coef q N d Fq Rq s cq hq hl).eqTrans (stepVal_lib q d Fq Rq s cq l hq)
   have right : Γ ⊢[PRAAx] coef p (stepTm p N d Fp Rp s cp) l ≐ rem y p :=
     (step_coef p N d Fp Rp s cp hp hl).eqTrans (stepVal_lib p d Fp Rp s cp l hp)
   exact (congrAp2 remF left (.eqRefl p)).eqTrans
-    ((rem_of_multiple_precision q p m x hq hp multiple).eqTrans (same.eqTrans right.eqSymm))
+    ((Division.rem_rem_of_mul pos (Common.pos_of_one_le hq) multiple).eqTrans (same.eqTrans right.eqSymm))
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicPrimeReduction
+#print axioms monic_prime_step_at
+
+end LeanProofs.IPRA.Algebra.PolynomialWords

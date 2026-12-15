@@ -1,22 +1,24 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullConvolution
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.DivisionReduction
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicWordProjection
+import IPRADerivations.Algebra.PolynomialWords.PolyMonomial
+import IPRADerivations.Core.InductTactics
 
-/-! # Compute the full product at the reduced relation
+/-! # Reduction of a packed product at the full quotient width
 
-Keep the packet width unchanged and reduce all digits of the
-defining relation. The claim includes products whose ordinary
-convolution crosses the full width. -/
+Pad both inputs through the convolution width. Agreement of the
+resulting words is preserved by every step of monic division. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1750000
+set_option maxHeartbeats 1700000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.PolynomialWords
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
-open HeckeColengthMonicPrimeReduction (primeWordAgreement subst_primeWordAgreement)
-open HeckeColengthMonicPrimeDivision (monic_prime_division_agreement)
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector pack_residue_vector_at
   pack_residue_vector_lt)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
@@ -27,20 +29,18 @@ open TerminalRowMultiplicity (subst_digitRows)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def residueRelation (q p F R : PTm n) :=
-  packResidueVector p F (residueWordVector q F R)
-ipra_subst residueRelation [subst_packResidueVector,residueWordVector,subst_digitRows]
-
-theorem residue_relation_lt (q p F R : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx] lt (residueRelation q p F R) (pw p F) :=
-  pack_residue_vector_lt _ _ _ hp
-
-theorem residue_relation_agrees (q p F R : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx] primeWordAgreement q p F R (residueRelation q p F R) := by
+theorem packed_agreement (q p F N A : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hp : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] dvd p q) :
+    Γ ⊢[PRAAx] primeWordAgreement q p N (packResidueVector q F A)
+      (packResidueVector p F (scalarVector p F one A)) := by
   unfold primeWordAgreement
-  ipra_enter [hj] with [hp] using [subst_residueRelation]
-  exact (congrAp2 remF (residue_word_vector_at _ _ _ _ hj).eqSymm (.eqRefl _)).eqTrans
-    (pack_residue_vector_at _ _ _ _ hp hj).eqSymm
+  ipra_enter [_hj] with [hq,hp,hd] using [subst_packResidueVector,subst_scalarVector,dvd]
+  ipra_scope j sh Δ shifting [q,p,F,A]
+  ipra_cases (lt_or_le j F') as [lo,hi] with [hq,hp,hd]
+  · exact agreement_at _ _ _ _ _ _ (pack_project p' q' F' F' A' hp hq hd (le_refl _)) lo
+  · refine (congrAp2 remF (coef_high_zero hq (pack_residue_vector_lt _ _ _ hq) hi)
+      (.eqRefl _)).eqTrans ?_
+    exact (rem_zero _).eqTrans (coef_high_zero hp (pack_residue_vector_lt _ _ _ hp) hi).eqSymm
 
 theorem full_product_digit (q p F R A B j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hp : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] dvd p q)
@@ -62,8 +62,7 @@ theorem full_product_digit (q p F R A B j : PTm n)
     (coef_congr (.eqRefl _)
       (remAt_congr (.eqRefl _) (.eqRefl _) width.eqSymm (.eqRefl _) (.eqRefl _) width.eqSymm) (.eqRefl _))
 
-#print axioms residue_relation_lt
-#print axioms residue_relation_agrees
+#print axioms packed_agreement
 #print axioms full_product_digit
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteAlgebra

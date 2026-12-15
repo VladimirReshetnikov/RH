@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullProduct
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.ProductReduction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
 
 /-! # A coefficient homomorphism at full residue width
@@ -13,10 +15,10 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (residueRelation subst_residueRelation
+  residue_relation_lt residue_relation_agrees full_product_digit)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
-open HeckeColengthMonicPrimeReduction (primeWordAgreement subst_primeWordAgreement)
-open HeckeColengthMonicPrimeDivision (monic_prime_division_agreement)
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector pack_residue_vector_at
   pack_residue_vector_lt)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)

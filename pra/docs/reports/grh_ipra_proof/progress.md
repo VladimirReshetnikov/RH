@@ -116,9 +116,9 @@ Its reduction must equal the [inert series](../../../Derivations/Lean/IPRADeriva
 the supplied C and X. This replaces the hypothesis about every
 projected row for this particular program.
 
-[Reduce the packed monic relation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullProduct.lean) along with
+[Reduce the packed monic relation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/ProductReduction.lean) along with
 the coefficients. At full width the resulting [homomorphism](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullHom.lean)
-preserves multiplication. The proof uses [convolution agreement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullConvolution.lean)
+preserves multiplication. The proof uses [convolution agreement](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/ResidueAgreement.lean)
 before monic division. This carries the [separated powers](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapSeparation.lean)
 and the [copied Fourier entries](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapFourier.lean) to the same algebra.
 The [residue matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullFourier.lean) consequently uses the actual
@@ -1311,7 +1311,7 @@ the discriminant factor to be a unit in the integral model.
 
 ## Ramified prime tests from one integral realization
 
-`ramified_realization` in the theta namespace treats a fixed prime p of degree 2r+1 and arbitrary positive precision term d. It assumes a normalized odd coordinate over an integrally closed domain, with nonzero speed y, 2 invertible and good reduction to the prime field with kernel (y). A realization in the weighted table must carry the curve parameter and speed to the specified constants.
+[`ramified_realization`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedRealization.lean) in the theta namespace treats a fixed prime p of degree 2r+1 and arbitrary positive precision term d. It assumes a normalized odd coordinate over an integrally closed domain, with nonzero speed y, 2 invertible and good reduction to the prime field with kernel (y). A realization in the weighted table must carry the curve parameter and speed to the specified constants.
 
 Reduction selects a single nonzero residue multiplier before d is chosen. The projection kills the signed speed. The denominator reduces to 1, so dividing its tail by y gives both the coded sum and the correction with −4ρA = 2P′(0). The same realization supplies the scalar action, dilation, integral twist and ramified logarithm. The action, denominator, context change and theta lemmas are in Algebra.
 

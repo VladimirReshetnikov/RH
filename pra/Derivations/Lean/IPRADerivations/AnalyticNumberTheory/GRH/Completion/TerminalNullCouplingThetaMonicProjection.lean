@@ -1,6 +1,5 @@
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicWordProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTwistPower
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicPrimeReduction
 
 /-! # Project the packed monic multiplication to a smaller quotient
 

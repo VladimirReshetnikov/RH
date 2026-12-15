@@ -54,15 +54,16 @@ theorem monic_packet_product (P R A B : PTm n) (hq : Γ ⊢[PRAAx] le two (modul
   exact monic_residue_word_product P (D+D) R (W A) (W B) hq hD hR (le_refl _)
     (pack_residue_vector_lt _ _ _ pos) (pack_residue_vector_lt _ _ _ pos)
 
-private theorem pack_project (p Q D I A : PTm n)
+open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement)
+
+theorem pack_project (p Q D I A : PTm n)
     (hp : Γ ⊢[PRAAx] le one p) (hQ : Γ ⊢[PRAAx] le one Q)
     (hdiv : Γ ⊢[PRAAx] dvd p Q) (hD : Γ ⊢[PRAAx] le I D) :
     let X := packResidueVector Q D A
     let Y := packResidueVector p I (scalarVector p I one A)
-    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift I) ⟶
-      rem (coef (Syn.shift Q) (Syn.shift X) (var 0)) (Syn.shift p) ≐
-        coef (Syn.shift p) (Syn.shift Y) (var 0)) := by
+    Γ ⊢[PRAAx] primeWordAgreement Q p I X Y := by
   dsimp only
+  unfold primeWordAgreement
   ipra_enter [hj] with [hp,hQ,hdiv,hD] using [subst_packResidueVector,subst_scalarVector,dvd]
   ipra_scope j sh Δ shifting [p,Q,D,I,A]
   have pos := Common.pos_of_one_le hp
@@ -92,6 +93,7 @@ theorem project_monic_words (p Q D I R A B : PTm n)
 
 #print axioms subst_monicProductCode
 #print axioms monic_packet_product
+#print axioms pack_project
 #print axioms project_monic_words
 
 end LeanProofs.IPRA.Algebra.FiniteAlgebra
