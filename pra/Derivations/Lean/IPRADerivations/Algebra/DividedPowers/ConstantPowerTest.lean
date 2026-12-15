@@ -31,6 +31,15 @@ theorem constant_power_exact (A B : PTm n) (m : ℕ)
   of_table_const_exact c hn (coeff_power_unit _ _ _ _ _ _ c.hq c.hF c.hR) fixed
     ((constant_table_power_num c A m).trans eq)
 
+theorem constant_power_natural (A : PTm n) (m p : ℕ)
+    (hn : Γ ⊢[PRAAx] le one c.N)
+    (eq : constantTable c A ^ m = (p : Carrier c)) :
+    Γ ⊢[PRAAx] coeffPower c.q c.F c.R c.S A (num m) ≐
+      coeffScale c.q c.F (num p) (coeffUnit c.q c.F c.R c.S) := by
+  refine constant_power_exact c A _ m hn (scalar_unit_fixed _ _ _ _ _ c.hq c.hF c.hR) ?_
+  rw [constant_table_scale_num,constant_table_one,mul_one]
+  exact eq
+
 theorem table_scalar_neg_one : tableScalar c (pred c.q) = -1 :=
   (of_table_const_neg c (coeffUnit c.q c.F c.R c.S)).trans (congrArg Neg.neg (constant_table_one c))
 
@@ -81,6 +90,7 @@ theorem constant_power_negative_half (A : PTm n) (m p : ℕ)
   linear_combination (p : Carrier c) * half
 
 #print axioms constant_power_exact
+#print axioms constant_power_natural
 #print axioms table_scalar_neg_one
 #print axioms constant_power_neg_one
 #print axioms constant_power_scalar
