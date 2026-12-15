@@ -39,7 +39,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def factorSource (h : PTm 2) (a : FamilyNetwork n) (H c b D d R S C k z : PTm n) :=
   let L := volume a.Q b a.m
   let W := fourierWeights H b a.m (c*(k*k))
-  factorProduct h (pw a.p (d+d)) D R S a.p d L C ((b*a.m)*H) W z
+  residualProduct h (pw a.p (d+d)) D R S a.p d L C ((b*a.m)*H) W z
 
 def factorWords (g : PTm 2) (a : FamilyNetwork n) (H c b D d R S C k y : PTm n) :=
   let L := volume a.Q b a.m

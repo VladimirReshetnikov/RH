@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedExp
-import IPRADerivations.Algebra.FiniteSeries.WordTopProduct
-import IPRADerivations.Algebra.FiniteSeries.WordTable
+import IPRADerivations.Algebra.FiniteSeries.BalancedProduct
 
 /-! Multiply the integral prefactor and the cleared exponential.
 
@@ -42,9 +41,8 @@ theorem cleared_product_balance (p k F R S X d L W A m : PTm n)
     Γ ⊢[PRAAx] jetMul q F R S N (wordTable d L q F W) (jetExponential p k F R S X d N A m) ≐
       wordBalance q F d L p (clearedProduct p k F R S X d L W A m) := by
   have hq := pw_one_le (le_trans Common.one_le_two hp.andE₁) k
-  refine (jet_mul_congr _ _ _ _ _ (.eqRefl _) (cleared_exp_balance _ _ _ _ _ _ _ _ _ _ hp hA)).eqTrans ?_
-  exact (word_balance_mul _ _ _ _ _ _ _ _ _ hq hF (word_table_support _ _ _ _ _)
-    (cleared_exp_support _ _ _ _ _ _ _ _ _ _ supp)).eqSymm
+  exact balanced_word_product _ _ _ _ _ _ _ _ _ _ hq hF
+    (cleared_exp_support _ _ _ _ _ _ _ _ _ _ supp) (cleared_exp_balance _ _ _ _ _ _ _ _ _ _ hp hA)
 
 theorem cleared_product_top (p k F R S X d L W A m e : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F)
@@ -57,8 +55,8 @@ theorem cleared_product_top (p k F R S X d L W A m e : PTm n)
     Γ ⊢[PRAAx] entry (jetMul q F R S N (wordTable d L q F W) (jetExponential p k F R S X d N A m)) i ≐
       entry (clearedProduct p k F R S X d L W A m) i := by
   have hq := pw_one_le (le_trans Common.one_le_two hp.andE₁) k
-  refine (entry_congr (cleared_product_balance _ _ _ _ _ _ _ _ _ _ _ hp hF supp hA) (.eqRefl _)).eqTrans ?_
-  exact word_balance_top _ _ _ _ _ _ _ _ _ _ hq w
+  exact balanced_word_product_top _ _ _ _ _ _ _ _ _ _ _ hq hF
+    (cleared_exp_support _ _ _ _ _ _ _ _ _ _ supp) (cleared_exp_balance _ _ _ _ _ _ _ _ _ _ hp hA) w
 
 #print axioms cleared_product_balance
 #print axioms cleared_product_top

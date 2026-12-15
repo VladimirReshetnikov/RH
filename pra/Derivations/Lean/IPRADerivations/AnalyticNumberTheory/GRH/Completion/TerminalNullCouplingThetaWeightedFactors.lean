@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedProduct
-import IPRADerivations.Algebra.FiniteSeries.WeightedFactors
-import IPRADerivations.Algebra.FiniteSeries.WeightedWords
+import IPRADerivations.Algebra.FiniteSeries.WeightedPrefactor
 
 /-! Assemble the entire family from the individual cleared factors.
 
@@ -46,12 +45,10 @@ theorem cleared_weighted_factors (h f g : PTm 2) (p k F R S X d L H W z x y : PT
       clearedProduct p k F R S X d L (weightedWords g d L q F R S H W y)
         (weightedSum f q F N H W x) (quo d two) := by
   intro q N
-  have pref := word_dilation_weighted_words g d L q F R S p H W y hq hF hR
   have exps := cleared_exp_weighted f _ p k F R S X d L H W x _ hp hq hF hR rows
     (exp_matches_map _ _ _ _ _ _ _ _ _ _ _)
-  refine Prf.eqTrans ?_ (jet_mul_congr q F R S N pref exps).eqSymm
-  refine weighted_product_mul _ _ _ _ _ _ _ _ _ _ _ _ _ hq hF hR ?_
-  unfold N q
+  refine weighted_prefactor h g _ q F R S p d L H W z y _ _ hq hF hR exps ?_
+  unfold q
   ipra_enter [hi] using [subst_wordLength,subst_dilateData,subst_expData,pw]
   refine (factors.allOpen.wk.impE hi).eqTrans ?_
   exact (jet_mul_congr _ _ _ _ _ (dilate_map_at _ _ _ _ _ _ _ _)

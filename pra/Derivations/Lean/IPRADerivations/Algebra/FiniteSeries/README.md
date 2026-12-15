@@ -489,6 +489,11 @@ class](CongruenceMap.lean), then use a [linear retraction](LinearRetraction.lean
 only the right factor comes from the base. [LinearWordRescale](LinearWordRescale.lean)
 allows the left factor to be an arbitrary word table in the extension
 and the product to be rescaled by the image of a base parameter.
+[BalancedProduct](BalancedProduct.lean) transfers the complementary
+powers of a scalar to a word table and recovers the top coefficients.
+[WeightedPrefactor](WeightedPrefactor.lean) combines the dilated tables
+in a family of products and includes one extra table with weight one.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
