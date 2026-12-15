@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistCharacterPowerBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.Foundations.PowerTactics
 
 /-! The logarithmic cost of the direct ordinary Mellin head fits the

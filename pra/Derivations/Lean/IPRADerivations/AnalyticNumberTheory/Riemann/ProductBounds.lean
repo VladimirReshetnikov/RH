@@ -1,6 +1,6 @@
 import IPRADerivations.Core.ClockedDescent
 import ConciseIPRA.Lindenbaum
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LogReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
 import IPRADerivations.Core.BoundedSums
 import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.OrderCertificates
@@ -9,7 +9,7 @@ import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
 
 /-!
-# GRH in iPRA, step 5: bounds for compiled products and their binary logarithms
+# Bounds for compiled products and their binary logarithms
 
 Elementary estimates used for the trivial range of the sentence and, later, for the floor
 errors of the bit-logarithm:
@@ -28,6 +28,7 @@ open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
 open scoped Fm
+open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
@@ -138,5 +139,66 @@ theorem blog_mono {x y : PTm k} (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] le (b
   · have hy := Common.pos_of_one_le (show ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] le (succ zero) y by ipra_le! with [hx, h])
     exact le_of_pw_two_lt_succ (lt_of_le_of_lt (le_trans (by ipra_rw [hx]; exact blog_le (pred x)) h)
       (by ipra_rw [hy]; exact lt_blog (pred y)))
+
+/-! ## Sums whose terms vanish after the first -/
+
+/-- If every term after the first vanishes, the running sum is constant from index `1` on. -/
+theorem agg_sum_from_one {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
+    (N : PTm k)
+    (hf : (Γ.map Fm.shift) ⊢[PRAAx]
+      bodyAt body (succ (var 0)) (fun i => Syn.shift (w i)) ≐ zero) :
+    Γ ⊢[PRAAx] aggAt .total body (succ N) w ≐ aggAt .total body (succ zero) w := by
+  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+  let P : Fm PTm (k + 1) :=
+    aggAt .total body (succ (var 0)) ws ≐ Syn.shift (aggAt .total body (succ zero) w)
+  simpa only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+    Syn.inst_zero, Syn.subst_inst_shift] using qfIndUpTo (P := P) N trivial
+    (by simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+          Syn.inst_zero, Syn.subst_inst_shift]; exact .eqRefl _)
+    (by simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+          Syn.repl_zero, subst_repl_shift]
+        exact .impI ((agg_sum_succ body (succ (var 0)) ws).eqTrans
+          ((congrAdd (.eqRefl _) (hf.weaken (List.subset_cons_of_subset _ (List.subset_cons_self _ _)))).eqTrans
+            ((add_zero _).eqTrans Prf.hyp1))))
+
+/-- A nonempty sum whose later terms vanish is its term at zero. -/
+theorem agg_sum_first {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) {J : PTm k}
+    (hJ : Γ ⊢[PRAAx] le (succ zero) J)
+    (hf : (Γ.map Fm.shift) ⊢[PRAAx] bodyAt body (succ (var 0)) (fun i => Syn.shift (w i)) ≐ zero) :
+    Γ ⊢[PRAAx] aggAt .total body J w ≐ bodyAt body zero w :=
+  (aggAt_bound_congr .total body w (Common.pos_of_one_le hJ)).eqTrans
+    ((agg_sum_from_one body w (pred J) hf).eqTrans ((agg_sum_succ body zero w).eqTrans
+      ((congrAdd (agg_zero_total body w) (.eqRefl _)).eqTrans (zero_add _))))
+
+theorem pw_two_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 2) ≐ a * a := by
+  have e0 : Γ ⊢[PRAAx] pw a (num 0) ≐ succ zero := pw_zero a
+  have e1 : Γ ⊢[PRAAx] pw a (num 1) ≐ pw a (num 0) * a := pw_succ a (num 0)
+  have e2 : Γ ⊢[PRAAx] pw a (num 2) ≐ pw a (num 1) * a := pw_succ a (num 1)
+  ipra_lc natEq e2 + 𝔞 a * natEq e1 + 𝔞 a ^ 2 * natEq e0
+
+theorem pw_four_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 4) ≐ a * a * a * a := by
+  have e0 : Γ ⊢[PRAAx] pw a (num 0) ≐ succ zero := pw_zero a
+  have e1 : Γ ⊢[PRAAx] pw a (num 1) ≐ pw a (num 0) * a := pw_succ a (num 0)
+  have e2 : Γ ⊢[PRAAx] pw a (num 2) ≐ pw a (num 1) * a := pw_succ a (num 1)
+  have e3 : Γ ⊢[PRAAx] pw a (num 3) ≐ pw a (num 2) * a := pw_succ a (num 2)
+  have e4 : Γ ⊢[PRAAx] pw a (num 4) ≐ pw a (num 3) * a := pw_succ a (num 3)
+  ipra_lc natEq e4 + 𝔞 a * natEq e3 + 𝔞 a ^ 2 * natEq e2 + 𝔞 a ^ 3 * natEq e1 + 𝔞 a ^ 4 * natEq e0
+
+/-- For `X ≥ 1`: `X ≤ 2^{b(X)+1}`. -/
+theorem le_pw_blog {X : PTm k} (hx : Γ ⊢[PRAAx] le (succ zero) X) :
+    Γ ⊢[PRAAx] le X (pw (num 2) (succ (blog X))) := by
+  have hX : Γ ⊢[PRAAx] X ≐ succ (pred X) := Common.pos_of_one_le hx
+  have e : Γ ⊢[PRAAx] blog (succ (pred X)) ≐ blog X := (congrAp1 logCode hX).eqSymm
+  exact le_of_lt (lt_congr hX.eqSymm (congrAp2 powF (congrSucc e) (.eqRefl _)) (lt_blog (pred X)))
+
+/-- Raising `X` successively to `M`, `b(X)`, and `R` gives a bound with dyadic exponent
+`(b(X) + 1) * M * b(X) * R`. -/
+theorem nested_pw_le_dyadic {X : PTm k} (hx : Γ ⊢[PRAAx] le (succ zero) X) (M R : PTm k) :
+    Γ ⊢[PRAAx] le (pw (pw (pw X M) (blog X)) R)
+      (pw (num 2) (succ (blog X) * M * blog X * R)) := by
+  have raise {a e : PTm k} (d : PTm k) (h : Γ ⊢[PRAAx] le a (pw (num 2) e)) :
+      Γ ⊢[PRAAx] le (pw a d) (pw (num 2) (e * d)) :=
+    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw d h)
+  exact raise R (raise (blog X) (raise M (le_pw_blog hx)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

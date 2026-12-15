@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticDyadic
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LogReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianL1
 

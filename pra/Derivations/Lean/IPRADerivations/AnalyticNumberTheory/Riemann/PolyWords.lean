@@ -1,15 +1,16 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueWord
+import IPRADerivations.AnalyticNumberTheory.Riemann.CallReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.DivisionReading
 
 /-!
-# GRH in iPRA, step 12: coefficients of the packet's monic words
+# Coefficients of the packet's monic words
 
-First step of the plan for `factorWordBound` (`GRH-CLAIMS.md`, F2). The packet encodes a monic
+The packet encodes a monic
 polynomial of degree `d` over `F_p` by a base-`p` word `w` holding its `d` lower coefficients; the
 leading `1` is implicit. `PacketPolynomial.monicAt(p, d, w, j)` reads coefficient `j`:
 
 * `monic_top`: at `j = d` it is `1`;
 * `monic_low`: below `d` it is the packet's digit `pmod(quotientR(w, p^j), p)`, which is
-  the library's `coef p w j = (w quo p^j) rem p` (`digit_lib`, through `GRH/Arithmetic/Residue/DivisionReading`);
+  the library's `coef p w j = (w quo p^j) rem p` (`digit_lib`, through `Riemann/DivisionReading`);
 * `monic_high`: above `d` it is `0`.
 
 These are the coefficient statements that `productEquals`, `divides` and `irred` are built from.

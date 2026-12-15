@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Riemann.CallReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.SignedEndpoint
 
 /-!
@@ -41,26 +42,6 @@ open LeanProofs.IPRA.PTm (monus num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
-
-/-! ## Six-argument calls -/
-
-abbrev six {α : Type} (a b c d e f : α) : Fin 6 → α := Fin.cases a (five b c d e f)
-
-theorem casesSix (i : Fin 6) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by omega
-
-theorem readCall6 (g : PR 6) {a b c d t s : E ctx} {w} {x y z u r q : PTm k}
-    (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) (hc : Reads (Γ := Γ) c w z)
-    (hd : Reads (Γ := Γ) d w u) (ht : Reads (Γ := Γ) t w r) (hs : Reads (Γ := Γ) s w q) :
-    Reads (Γ := Γ) (call g [a, b, c, d, t, s]) w (app g (six x y z u r q)) := by
-  refine (PRA.comp g _ _).eqTrans (congrApp g ?_)
-  intro i; rcases casesSix i with e | e | e | e | e | e <;> subst i <;>
-    first | exact ha | exact hb | exact hc | exact hd | exact ht | exact hs
-
-theorem subst_six {m : Nat} (σ : Fin k → PTm m) (f : PR 6) (a b c d e g : PTm k) :
-    Syn.subst σ (app f (six a b c d e g)) =
-      app f (six (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d)
-        (Syn.subst σ e) (Syn.subst σ g)) := by
-  simp only [five, subst_counter_app, subst_counter_args]
 
 /-! ## The compiled prime product -/
 
@@ -109,21 +90,7 @@ theorem readAllowance (m n : PTm k) :
     (readPow (readAdd (readNum _ _) (readCall1 logCode (readMul (readNum _ _) (readVar _ _))))
       (readNum _ _))
 
-/-! ## Powers with numeral exponents and the allowance as a polynomial -/
-
-theorem pw_two_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 2) ≐ a * a := by
-  have e0 : Γ ⊢[PRAAx] pw a (num 0) ≐ succ zero := pw_zero a
-  have e1 : Γ ⊢[PRAAx] pw a (num 1) ≐ pw a (num 0) * a := pw_succ a (num 0)
-  have e2 : Γ ⊢[PRAAx] pw a (num 2) ≐ pw a (num 1) * a := pw_succ a (num 1)
-  ipra_lc natEq e2 + 𝔞 a * natEq e1 + 𝔞 a ^ 2 * natEq e0
-
-theorem pw_four_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 4) ≐ a * a * a * a := by
-  have e0 : Γ ⊢[PRAAx] pw a (num 0) ≐ succ zero := pw_zero a
-  have e1 : Γ ⊢[PRAAx] pw a (num 1) ≐ pw a (num 0) * a := pw_succ a (num 0)
-  have e2 : Γ ⊢[PRAAx] pw a (num 2) ≐ pw a (num 1) * a := pw_succ a (num 1)
-  have e3 : Γ ⊢[PRAAx] pw a (num 3) ≐ pw a (num 2) * a := pw_succ a (num 2)
-  have e4 : Γ ⊢[PRAAx] pw a (num 4) ≐ pw a (num 3) * a := pw_succ a (num 3)
-  ipra_lc natEq e4 + 𝔞 a * natEq e3 + 𝔞 a ^ 2 * natEq e2 + 𝔞 a ^ 3 * natEq e1 + 𝔞 a ^ 4 * natEq e0
+/-! ## The allowance as a polynomial -/
 
 /-- `A = 4000 (m+1)⁴ (1 + b(2n))²`. -/
 abbrev allowPoly (m n : PTm k) : PTm k :=
@@ -139,23 +106,6 @@ theorem allowance_poly (m n : PTm k) : Γ ⊢[PRAAx] allowTm m n ≐ allowPoly m
     1000 * 𝔞 (pw (zero + num 2) (num 2)) * 𝔞 (pw (num 1 + blog (num 2 * n)) (num 2)) * natEq e4 +
     1000 * 𝔞 (m + num 1) ^ 4 * 𝔞 (pw (num 1 + blog (num 2 * n)) (num 2)) * natEq e2 +
     4000 * 𝔞 (m + num 1) ^ 4 * natEq eR
-
-/-! ## Selection terms -/
-
-theorem ite_of_succ {s q X Y : PTm k} (h : Γ ⊢[PRAAx] s ≐ succ q) :
-    Γ ⊢[PRAAx] sg s * X + monus (succ zero) s * Y ≐ X :=
-  weighted_select_left ((Common.congrSg h).eqTrans (sg_succ _))
-    ((congrMonus (.eqRefl _) h).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
-
-theorem ite_of_zero {s X Y : PTm k} (h : Γ ⊢[PRAAx] s ≐ zero) :
-    Γ ⊢[PRAAx] sg s * X + monus (succ zero) s * Y ≐ Y :=
-  weighted_select_right ((Common.congrSg h).eqTrans sg_zero) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))
-
-theorem ite_le {s X Y C : PTm k} (hX : Γ ⊢[PRAAx] le X C) (hY : Γ ⊢[PRAAx] le Y C) :
-    Γ ⊢[PRAAx] le (sg s * X + monus (succ zero) s * Y) C := by
-  refine .orE (zero_or_succ s) ?_ ?_
-  · exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _) hY.wk
-  · exact le_congr (ite_of_succ Prf.hyp0).eqSymm (.eqRefl _) hX.wk
 
 /-! ## The exponent bound (part of F2) -/
 
@@ -250,23 +200,6 @@ theorem primeProduct_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (
     (pw (pw (Syn.shift X) (Syn.shift M)) (blog (Syn.shift X)))
     (by simp only [Syn.shift, pw, blog, subst_ap2, subst_ap1]) hf
   exact le_congr (readPrimeProduct w5).eqSymm (.eqRefl _) h
-
-/-- For `X ≥ 1`: `X ≤ 2^{b(X)+1}`. -/
-theorem le_pw_blog {X : PTm k} (hx : Γ ⊢[PRAAx] le (succ zero) X) :
-    Γ ⊢[PRAAx] le X (pw (num 2) (succ (blog X))) := by
-  have hX : Γ ⊢[PRAAx] X ≐ succ (pred X) := Common.pos_of_one_le hx
-  have e : Γ ⊢[PRAAx] blog (succ (pred X)) ≐ blog X := (congrAp1 logCode hX).eqSymm
-  exact le_of_lt (lt_congr hX.eqSymm (congrAp2 powF (congrSucc e) (.eqRefl _)) (lt_blog (pred X)))
-
-/-- Raising `X` successively to `M`, `b(X)`, and `R` gives a bound with dyadic exponent
-`(b(X) + 1) * M * b(X) * R`. -/
-theorem nested_pw_le_dyadic {X : PTm k} (hx : Γ ⊢[PRAAx] le (succ zero) X) (M R : PTm k) :
-    Γ ⊢[PRAAx] le (pw (pw (pw X M) (blog X)) R)
-      (pw (num 2) (succ (blog X) * M * blog X * R)) := by
-  have raise {a e : PTm k} (d : PTm k) (h : Γ ⊢[PRAAx] le a (pw (num 2) e)) :
-      Γ ⊢[PRAAx] le (pw a d) (pw (num 2) (e * d)) :=
-    le_congr (.eqRefl _) (pw_pow _ _ _) (pw_le_pw d h)
-  exact raise R (raise (blog X) (raise M (le_pw_blog hx)))
 
 /-- The bound `(b(X)+1)·M·b(X)·(X+1)` for `b(A_M(X))`. -/
 abbrev bitsBound (M X : PTm k) : PTm k := ((succ (blog X) * M) * blog X) * (X + num 1)

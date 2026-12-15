@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivisionReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.DivisionReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.WideRange
 
 /-!
@@ -8,7 +8,7 @@ The factor count of obligation F2 runs over the base-`p` word `residueWord(m, H,
 lower coefficients of the monic polynomial of the sentence. At `(H, u, v) = (0, 0, 1)` that
 polynomial is `X^m − 1`: its constant coefficient is `−1 ≡ p − 1` and the others vanish. This module
 proves inside iPRA that `residueWord(m, 0, 0, 1, p) = p ∸ 1` for `m ≥ 1` and `p ≥ 2`
-(`residue_eq`). It reads the packet's digit extraction through `GRH/Arithmetic/Residue/DivisionReading`, so every step
+(`residue_eq`). It reads the packet's digit extraction through `Riemann/DivisionReading`, so every step
 is a statement of `Core/Division`.
 
 With it, the remaining finite-field premise no longer mentions the coefficient word:
@@ -31,50 +31,6 @@ open LeanProofs.IPRA.PTm (monus num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
-
-/-! ## The packet's remainder -/
-
-/-- `modE x y` as the packet computes it: `x ∸ quotientR(x, y)·y`. -/
-abbrev pmod (x y : PTm k) : PTm k := monus x (ap2 quotientR x y * y)
-
-theorem pmod_congr {x x' y y' : PTm k} (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y') :
-    Γ ⊢[PRAAx] pmod x y ≐ pmod x' y' :=
-  congrMonus hx (congrMul (congrAp2 quotientR hx hy) hy)
-
-theorem pmod_of_zero {x y : PTm k} (hx : Γ ⊢[PRAAx] x ≐ zero) : Γ ⊢[PRAAx] pmod x y ≐ zero :=
-  (congrMonus hx (.eqRefl _)).eqTrans (zero_monus _)
-
-theorem pquo_zero_left (b : PTm k) : Γ ⊢[PRAAx] ap2 quotientR zero b ≐ zero :=
-  .orE (zero_or_succ b) ((congrAp2 quotientR (.eqRefl _) Prf.hyp0).eqTrans (quotient_zero zero))
-    ((quotient_eq_at zero Prf.hyp0).eqTrans (quo_zero _))
-
-theorem pmod_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
-    Γ ⊢[PRAAx] pmod x y ≐ x :=
-  (mod_eq_at x (Common.pos_of_one_le hy)).eqTrans
-    (Prf.andE₂ (Division.div_mod_of_lt (Common.pos_of_one_le hy) h))
-
-theorem pquo_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
-    Γ ⊢[PRAAx] ap2 quotientR x y ≐ zero :=
-  (quotient_eq_at x (Common.pos_of_one_le hy)).eqTrans
-    (Prf.andE₁ (Division.div_mod_of_lt (Common.pos_of_one_le hy) h))
-
-/-- Dividing a positive term by itself gives quotient one and remainder zero. -/
-private theorem div_mod_self_at {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) :
-    Γ ⊢[PRAAx] (quo y y ≐ succ zero) ⋏ (rem y y ≐ zero) :=
-  div_mod_unique_at (Common.pos_of_one_le hy)
-    ((congrAdd (Common.mul_one_right y) (.eqRefl _)).eqTrans (add_zero y)).eqSymm hy
-
-theorem pmod_self {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) : Γ ⊢[PRAAx] pmod y y ≐ zero :=
-  (mod_eq_at y (Common.pos_of_one_le hy)).eqTrans (Prf.andE₂ (div_mod_self_at hy))
-
-theorem pquo_one_one : Γ ⊢[PRAAx] ap2 quotientR (succ zero : PTm k) (succ zero) ≐ succ zero :=
-  (quotient_eq (succ zero) zero).eqTrans (Prf.andE₁ (div_mod_self_at (le_refl _)))
-
-/-- `digitE word base index` reads as `pmod(quotientR(word, base^index), base)`. -/
-theorem readDigit {a b c : E ctx} {w} {x y z : PTm k}
-    (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) (hc : Reads (Γ := Γ) c w z) :
-    Reads (Γ := Γ) (digitE a b c) w (pmod (ap2 quotientR x (pw y z)) y) :=
-  readModE (readDivE ha (readPow hb hc)) hb
 
 /-! ## The coefficients -/
 
@@ -127,36 +83,6 @@ theorem res_term_succ (e : Fin 5 → PTm k) (i : PTm k) (h1 : e 1 = zero) (h2 : 
   exact (congrMul ((pmod_congr ((congrMonus ((congrAdd (pmod_of_zero (pquo_zero_left _)) (.eqRefl (e 4))).eqTrans (zero_add _))
         (pmod_of_zero (pmod_of_zero (pquo_of_lt (le_trans le_one_two hP2) hP2)))).eqTrans (monus_zero _)) (.eqRefl (e 4))).eqTrans
       (pmod_self (le_trans le_one_two hp))) (.eqRefl _)).eqTrans (zero_mul _)
-
-/-! ## Sums whose terms vanish after the first -/
-
-/-- If every term after the first vanishes, the running sum is constant from index `1` on. -/
-theorem agg_sum_from_one {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
-    (N : PTm k)
-    (hf : (Γ.map Fm.shift) ⊢[PRAAx]
-      bodyAt body (succ (var 0)) (fun i => Syn.shift (w i)) ≐ zero) :
-    Γ ⊢[PRAAx] aggAt .total body (succ N) w ≐ aggAt .total body (succ zero) w := by
-  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
-  let P : Fm PTm (k + 1) :=
-    aggAt .total body (succ (var 0)) ws ≐ Syn.shift (aggAt .total body (succ zero) w)
-  simpa only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using qfIndUpTo (P := P) N trivial
-    (by simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-          Syn.inst_zero, Syn.subst_inst_shift]; exact .eqRefl _)
-    (by simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-          Syn.repl_zero, subst_repl_shift]
-        exact .impI ((agg_sum_succ body (succ (var 0)) ws).eqTrans
-          ((congrAdd (.eqRefl _) (hf.weaken (List.subset_cons_of_subset _ (List.subset_cons_self _ _)))).eqTrans
-            ((add_zero _).eqTrans Prf.hyp1))))
-
-/-- A nonempty sum whose later terms vanish is its term at zero. -/
-theorem agg_sum_first {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) {J : PTm k}
-    (hJ : Γ ⊢[PRAAx] le (succ zero) J)
-    (hf : (Γ.map Fm.shift) ⊢[PRAAx] bodyAt body (succ (var 0)) (fun i => Syn.shift (w i)) ≐ zero) :
-    Γ ⊢[PRAAx] aggAt .total body J w ≐ bodyAt body zero w :=
-  (aggAt_bound_congr .total body w (Common.pos_of_one_le hJ)).eqTrans
-    ((agg_sum_from_one body w (pred J) hf).eqTrans ((agg_sum_succ body zero w).eqTrans
-      ((congrAdd (agg_zero_total body w) (.eqRefl _)).eqTrans (zero_add _))))
 
 /-! ## The word of `X^m − 1` -/
 

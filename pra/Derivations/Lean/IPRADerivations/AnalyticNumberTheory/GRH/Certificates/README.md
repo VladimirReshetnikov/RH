@@ -2,13 +2,13 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **29 Lean modules**. Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems.
+This family contains **28 Lean modules**. Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Reports/` | 29 | Signed/modulus endpoints (`SignedEndpoint`, `ModulusEndpoint`), accepted-report checkers, and zero-free-box certificate interfaces. |
+| `Reports/` | 28 | Signed/modulus endpoints (`SignedEndpoint`, `ModulusEndpoint`), accepted-report checkers, and zero-free-box certificate interfaces. |
 
 ## Catalog and status
 

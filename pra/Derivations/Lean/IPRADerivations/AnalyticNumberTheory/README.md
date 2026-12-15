@@ -2,14 +2,14 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **11,909 Lean modules** on 14 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
+This directory contains **11,910 Lean modules** on 14 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
 
 ## Subdirectories
 
 | Directory | Lean files | Scope |
 |---|---:|---|
-| **[`GRH/`](GRH/README.md)** | **11,469** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
-| [`Riemann/`](Riemann/README.md) | 81 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
+| **[`GRH/`](GRH/README.md)** | **11,460** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
+| [`Riemann/`](Riemann/README.md) | 92 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
 | [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 95 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, and Euler's totient `φ`. |
 | [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 75 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |
 | [`Sieve/`](Sieve/README.md) | 39 | Finite/Legendre sieve counting, denominator smoothness bounds, quadratic-form bilinear expansions, and sieve weight bounds. |

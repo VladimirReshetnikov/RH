@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.WordDigits
+import IPRADerivations.AnalyticNumberTheory.Riemann.WordDigits
 
 /-!
-# GRH in iPRA, step 17: algebra of the packet's sums
+# Algebra of the packet's sums
 
 Coefficient identities of polynomials modulo `p` are identities between packet sums
 `Σ_{i < J} body(i)` (`aggAt .total`). This module gives their basic algebra for arbitrary compiled
@@ -16,7 +16,7 @@ bodies and environments:
 * `agg_sum_single`: a sum whose terms vanish away from one index `s < J` equals the term at `s`.
 
 Premises about the body at the counter are stated in the shifted context, as in
-`GRH/Primes/Bounds/ProductBounds.agg_prod_le`.
+`Riemann/ProductBounds.agg_prod_le`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH

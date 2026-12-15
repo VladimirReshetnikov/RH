@@ -1,12 +1,13 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueWord
 import IPRADerivations.Foundations.DivisionBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.SumAlgebra
+import IPRADerivations.AnalyticNumberTheory.Riemann.SumAlgebra
 
 /-!
 # GRH in iPRA, step 18: one step of long division modulo `p`
 
 Step (b) of the plan for `factorWordBound`. Long division of a word `R` (coefficients below `N`)
 by a monic word `(d, D)` subtracts `c · X^s · D` with `s = t − d` and `c` the coefficient of `R` at
-`t`. Here it is a coefficientwise digit word (`GRH/Arithmetic/Finite/WordDigits`):
+`t`. Here it is a coefficientwise digit word (`Riemann/WordDigits`):
 
     step(p, N, d, D, R, s, c)_j = (R_j + (p − c) · [s ≤ j] · D_{j−s}) mod p     (j < N)
 

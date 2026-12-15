@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **81 Lean modules** (53 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
+This directory contains **92 Lean modules** (64 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
 
 ## Subdirectories
 
@@ -10,6 +10,13 @@ This directory contains **81 Lean modules** (53 at the top level plus 2 subdirec
 |---|---:|---|
 | `Equivalences/` | 9 | Energy, Jordan, Möbius, and Abel-rate equivalences among arithmetic RH formulations. |
 | `PrimeCriteria/` | 19 | Cube scans, power-residue arithmetic, finite Möbius/divisor inversion, and split-prime single-cutoff criteria. |
+
+## Packet arithmetic
+
+[Call and selection rules](CallReading.lean), [binary logarithms](LogReading.lean), [product and power bounds](ProductBounds.lean) and [division](DivisionReading.lean) read compiled arithmetic in iPRA.
+[Bounded tests](BoundedTests.lean) and [divisor witnesses](DivisorWitness.lean) justify searches over [monic polynomial words](PolyWords.lean) and their [product test](ProductTest.lean).
+[Digit bounds](WordDigits.lean) and [finite sums](SumAlgebra.lean) support coefficient calculations.
+These modules share the namespace of [AggregateReading](AggregateReading.lean) for compatibility with existing proofs.
 
 ## Catalog
 

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.DegreeReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivisionReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.DivisionReading
 import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateOrder
 
 /-!

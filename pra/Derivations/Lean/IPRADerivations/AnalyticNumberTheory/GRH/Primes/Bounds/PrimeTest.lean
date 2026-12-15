@@ -12,7 +12,7 @@ This module proves the converse (`test_of_prime`): for a prime `p`,
 
 The comparison bit is `1` because `2 ≤ p`; each scan row is `1` because `2 ≤ i + 2 < p` is not a
 divisor (`PrimeGaps.prime_no_divisor`); the universal aggregate is then `1`
-(`GRH/Certificates/Reports/BoundedTests.all_intro`). Together with `prime_of_test`, the packet's test is exactly
+(`Riemann/BoundedTests.all_intro`). Together with `prime_of_test`, the packet's test is exactly
 primality (`test_iff_prime`), so the analytic route can read the compiled product `A_m` as a
 product over the primes.
 -/

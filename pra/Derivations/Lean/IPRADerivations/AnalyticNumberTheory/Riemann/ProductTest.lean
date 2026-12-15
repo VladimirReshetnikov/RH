@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.BoundedTests
+import IPRADerivations.AnalyticNumberTheory.Riemann.BoundedTests
 
 /-!
-# GRH in iPRA, step 14: the packet's product and divisibility tests
+# The packet's product and divisibility tests
 
-Step (a) of the plan for `factorWordBound` (`GRH-CLAIMS.md`, F2), continued. The packet compares a
+The packet compares a
 product of monic words coefficient by coefficient and tests divisibility by enumerating quotients:
 
     productEquals(p, e, a, h, b, w) = allTo_{j ≤ e+h} [ (Σ_{i ≤ j} a_i · b_{j−i}) mod p = w_j ]

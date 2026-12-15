@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
 import IPRADerivations.Core.EuclidLemma
 
@@ -11,7 +11,7 @@ The packet tests primality by trial division,
 
 and the endpoint carries the premise `primeCode(p) ≥ 1` (`GRH/Arithmetic/Polynomials/DegreeReduction.primeTest`). This module
 reads it as the library's predicate `Primes.prime` (`prime_of_test`): `2 ≤ p`, and no `d` with
-`2 ≤ d < p` divides `p`. The reading uses `GRH/Certificates/Reports/BoundedTests.all_elim` at the scan index `d − 2`.
+`2 ≤ d < p` divides `p`. The reading uses `Riemann/BoundedTests.all_elim` at the scan index `d − 2`.
 The `allTo` aggregate is a product of signs, so it is at most `1` (`every_le_one`). A positive test
 therefore makes it exactly `1`.
 

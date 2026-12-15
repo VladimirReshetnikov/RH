@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicWeightedWindow
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.SumAlgebra
+import IPRADerivations.AnalyticNumberTheory.Riemann.SumAlgebra
 
 /-!
 # The higher prime powers in the signed harmonic comparison for GRH

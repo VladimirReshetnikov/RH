@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticDyadicTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticPrecision
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LogReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics

@@ -5,7 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 # GRH in iPRA, step 22: the ring operations on coefficient words
 
 Polynomials modulo `p` are base-`p` words; an operation produces the word of length `N` whose
-coefficients are given coefficientwise (`GRH/Arithmetic/Finite/WordDigits`):
+coefficients are given coefficientwise (`Riemann/WordDigits`):
 
     add(p, N, a, b)_j   = (a_j + b_j) mod p
     smul(p, N, c, a)_j  = (c · a_j) mod p

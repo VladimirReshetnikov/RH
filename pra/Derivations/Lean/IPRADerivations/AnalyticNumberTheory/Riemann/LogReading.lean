@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateReading
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 
 /-!
-# GRH in iPRA, step 4: the compiled binary logarithm
+# The compiled binary logarithm
 
 The sentence `RiemannIPRA.GRH` compares binary logarithms `b(v) = ⌊log₂ v⌋` of the compiled
 prime products. The packet computes them with

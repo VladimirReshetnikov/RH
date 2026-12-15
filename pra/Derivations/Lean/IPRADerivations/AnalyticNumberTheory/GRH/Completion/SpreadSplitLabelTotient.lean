@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelEuler
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 
 /-! Bound the primitive fraction with an integer block length.
 The bit length of p controls all the distinct prime divisors

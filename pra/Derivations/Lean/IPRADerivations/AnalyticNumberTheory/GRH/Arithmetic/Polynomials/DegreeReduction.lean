@@ -35,20 +35,6 @@ open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 
-/-! ## Four-argument calls -/
-
-abbrev four {α : Type} (a b c d : α) : Fin 4 → α := Fin.cases a (three b c d)
-
-theorem casesFour (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
-
-theorem readCall4 (g : PR 4) {a b c d : E ctx} {w} {x y z u : PTm k}
-    (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) (hc : Reads (Γ := Γ) c w z)
-    (hd : Reads (Γ := Γ) d w u) :
-    Reads (Γ := Γ) (call g [a, b, c, d]) w (app g (four x y z u)) := by
-  refine (PRA.comp g _ _).eqTrans (congrApp g ?_)
-  intro i; rcases casesFour i with e | e | e | e <;> subst i <;>
-    first | exact ha | exact hb | exact hc | exact hd
-
 /-! ## Reading `rootDegree` -/
 
 /-- `residueWord(m, 0, 0, 1, p)`: the base-`p` word of the lower coefficients of `X^m − 1`. -/

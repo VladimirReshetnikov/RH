@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronTwoCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedComparatorHarmonicRetiming
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
 import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
 import IPRADerivations.Core.OrderTactics

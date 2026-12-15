@@ -1,8 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
+import IPRADerivations.AnalyticNumberTheory.Riemann.CallReading
+import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.Division
 
 /-!
-# GRH in iPRA, step 9: the packet's division is the library's division
+# The packet's division is the library's division
 
 The packet language divides by a bounded search,
 
@@ -13,7 +14,7 @@ and builds `modE` and `digitE` on it; the polynomial words of the factor count (
 every positive divisor, the compiled quotient is the library's `quo` (`quotient_eq_at`), and
 `modE` is the library's `rem` (`mod_eq_at`). Then every statement of `Core/Division` applies to
 the compiled terms. The proof is one quantifier-free induction on the running maximum, as for
-the binary logarithm (`GRH/Primes/Progressions/LogReading`), with `2^i` replaced by `i·b`. Uniqueness of the quotient
+the binary logarithm (`Riemann/LogReading`), with `2^i` replaced by `i·b`. Uniqueness of the quotient
 (`Division.le_quo_of_mul_le`, `Division.quo_lt_of_lt_mul`) identifies the two.
 -/
 
@@ -146,5 +147,49 @@ theorem readModE {a b : E ctx} {w} {x y : PTm k}
     (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) :
     Reads (Γ := Γ) (modE a b) w (monus x (ap2 quotientR x y * y)) :=
   readSub ha (readMul (readDivE ha hb) hb)
+
+/-! ## The packet's remainder -/
+
+/-- `modE x y` as the packet computes it: `x ∸ quotientR(x, y)·y`. -/
+abbrev pmod (x y : PTm k) : PTm k := monus x (ap2 quotientR x y * y)
+
+theorem pmod_congr {x x' y y' : PTm k} (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y') :
+    Γ ⊢[PRAAx] pmod x y ≐ pmod x' y' :=
+  congrMonus hx (congrMul (congrAp2 quotientR hx hy) hy)
+
+theorem pmod_of_zero {x y : PTm k} (hx : Γ ⊢[PRAAx] x ≐ zero) : Γ ⊢[PRAAx] pmod x y ≐ zero :=
+  (congrMonus hx (.eqRefl _)).eqTrans (zero_monus _)
+
+theorem pquo_zero_left (b : PTm k) : Γ ⊢[PRAAx] ap2 quotientR zero b ≐ zero :=
+  .orE (zero_or_succ b) ((congrAp2 quotientR (.eqRefl _) Prf.hyp0).eqTrans (quotient_zero zero))
+    ((quotient_eq_at zero Prf.hyp0).eqTrans (quo_zero _))
+
+theorem pmod_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
+    Γ ⊢[PRAAx] pmod x y ≐ x :=
+  (mod_eq_at x (Common.pos_of_one_le hy)).eqTrans
+    (Prf.andE₂ (Division.div_mod_of_lt (Common.pos_of_one_le hy) h))
+
+theorem pquo_of_lt {x y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) (h : Γ ⊢[PRAAx] lt x y) :
+    Γ ⊢[PRAAx] ap2 quotientR x y ≐ zero :=
+  (quotient_eq_at x (Common.pos_of_one_le hy)).eqTrans
+    (Prf.andE₁ (Division.div_mod_of_lt (Common.pos_of_one_le hy) h))
+
+/-- Dividing a positive term by itself gives quotient one and remainder zero. -/
+private theorem div_mod_self_at {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) :
+    Γ ⊢[PRAAx] (quo y y ≐ succ zero) ⋏ (rem y y ≐ zero) :=
+  div_mod_unique_at (Common.pos_of_one_le hy)
+    ((congrAdd (Common.mul_one_right y) (.eqRefl _)).eqTrans (add_zero y)).eqSymm hy
+
+theorem pmod_self {y : PTm k} (hy : Γ ⊢[PRAAx] le (succ zero) y) : Γ ⊢[PRAAx] pmod y y ≐ zero :=
+  (mod_eq_at y (Common.pos_of_one_le hy)).eqTrans (Prf.andE₂ (div_mod_self_at hy))
+
+theorem pquo_one_one : Γ ⊢[PRAAx] ap2 quotientR (succ zero : PTm k) (succ zero) ≐ succ zero :=
+  (quotient_eq (succ zero) zero).eqTrans (Prf.andE₁ (div_mod_self_at (le_refl _)))
+
+/-- `digitE word base index` reads as `pmod(quotientR(word, base^index), base)`. -/
+theorem readDigit {a b c : E ctx} {w} {x y z : PTm k}
+    (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) (hc : Reads (Γ := Γ) c w z) :
+    Reads (Γ := Γ) (digitE a b c) w (pmod (ap2 quotientR x (pw y z)) y) :=
+  readModE (readDivE ha (readPow hb hc)) hb
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

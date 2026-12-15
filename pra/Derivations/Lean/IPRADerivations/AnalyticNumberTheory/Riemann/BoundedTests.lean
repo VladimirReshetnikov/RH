@@ -1,8 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyWords
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Riemann.PolyWords
 import IPRADerivations.Core.BinderTactics
 
 /-!
-# GRH in iPRA, step 13: the packet's bounded tests `allTo` and `anyTo`
+# The packet's bounded tests `allTo` and `anyTo`
 
 The packet's polynomial predicates (`productEquals`, `divides`, `irred`) are bounded universal and
 existential tests, compiled as `allTo` (`everyBit`) and `anyTo` (`someBit`) aggregates. This module
@@ -14,7 +15,7 @@ gives their logical reading inside iPRA, for any compiled body and environment:
 
 Each is one bounded induction (`Core/BoundedSums.qfIndUpTo`) on the running value, with the
 index `i` carried as a shifted parameter. Premises about the body at the counter are stated in the
-shifted context, as in `GRH/Primes/Bounds/ProductBounds.agg_prod_le`.
+shifted context, as in `Riemann/ProductBounds.agg_prod_le`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH

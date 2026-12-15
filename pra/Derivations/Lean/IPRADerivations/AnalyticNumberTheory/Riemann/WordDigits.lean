@@ -1,10 +1,10 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.DivisorWitness
+import IPRADerivations.AnalyticNumberTheory.Riemann.DivisorWitness
 import IPRADerivations.Foundations.RuntimeWordAppend
 
 /-!
-# GRH in iPRA, step 16: words from digit bodies
+# Words from digit bodies
 
-Step (b) of the plan for `factorWordBound` builds polynomial arithmetic modulo `p` on base-`p`
+The packet builds polynomial arithmetic modulo `p` on base-`p`
 words. Every operation is defined coefficientwise, as a packet sum
 
     word(c, J) = Σ_{j < J} c_j · p^j      (the body `c_j · p^j` is `wordBody dg ip`),
@@ -64,14 +64,14 @@ theorem word_spec {name : String} (dg : E (name :: ctx)) (ip : Fin ctx.length)
   have hPs : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (ws ip) := Order.shift_one_le hP
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
     simp only [P, ws, wordAt, aggAt, bodyAt, coef, rem, quo, pw, Fm.subst_and, Fm.subst_imp,
-      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, 
+      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     refine .andI ?_ (.impI (lt_zero_absurd _ Prf.hyp0))
     exact lt_congr (agg_zero_total (wordBody dg ip) w).eqSymm (pw_zero _).eqSymm (le_refl _)
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, ws, wordAt, aggAt, bodyAt, coef, rem, quo, pw, Fm.subst_and, Fm.subst_imp,
-      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, 
+      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     ipra_enter [hin] with [hm := hPs.wk]
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
@@ -99,8 +99,8 @@ theorem word_spec {name : String} (dg : E (name :: ctx)) (ip : Fin ctx.length)
         ((digit_new _ _ _ _ hm.wk.wk hT.wk.wk hv.wk.wk).eqTrans (bodyAt_congr dg ws he).eqSymm)
   have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial, trivial⟩ base step
   simp only [P, ws, wordAt, aggAt, bodyAt, coef, rem, quo, pw, Fm.subst_and, Fm.subst_imp,
-    Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
+    Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
   exact h
 
 theorem word_lt {name : String} (dg : E (name :: ctx)) (ip : Fin ctx.length)

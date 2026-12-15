@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductTest
 
 /-!
-# GRH in iPRA, step 15: witnesses for `anyTo`, and the quotient of a divisor
+# Witnesses for `anyTo`, and the quotient of a divisor
 
-`GRH/Certificates/Reports/BoundedTests.any_intro` turns one positive body into `anyTo = 1`. The converse needs a witness,
+`Riemann/BoundedTests.any_intro` turns one positive body into `anyTo = 1`. The converse needs a witness,
 and iPRA has no unbounded choice: the witness is a term. For any compiled body, the running maximum
 
     witAt body J w = max_{i < J} i · sg(body(i)),
