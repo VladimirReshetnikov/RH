@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.FiniteSeries.Coefficients
+import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
 import IPRADerivations.Algebra.FiniteAlgebra.RationalVectorSum
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAlgebra
@@ -19,10 +19,6 @@ open_ipra
 open Coefficients
 open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (scalarVector)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMultiplicity (digitRows)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueAdd (sumVector)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueVectorSumFold (residueVectorSumFold)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueAlgebra
   (productVector subst_productVector product_vector_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetResidueProducts
@@ -37,13 +33,6 @@ theorem product_vector_entry_of_slice {n : ℕ} {Γ : List (Fm PTm n)} (q m T U 
     ((product_coordinate_congr_residue_slice _ _ _ _ _ _ _ _ _ hq
       (.allI (.impI (.eqRefl _))) (.allI (.impI (.eqRefl _))) h).eqTrans
       (product_vector_at _ _ _ _ _ _ hl).eqSymm)
-
-class CoordinateCoefficients [Coefficients] where
-  coordinate_zero {n : ℕ} (q m : PTm n) : coeffZero q m = digitRows q m zero
-  coordinate_scale {n : ℕ} (q m a A : PTm n) : coeffScale q m a A = scalarVector q m a A
-  coordinate_add {n : ℕ} (q m A B : PTm n) : coeffAdd q m A B = sumVector q m A B
-  coordinate_sum {n : ℕ} (f : PTm 2) (q m N x : PTm n) :
-    coeffSum f q m N x = residueVectorSumFold f q m N x
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -954,6 +954,11 @@ from a polynomial table cleared by a common multiplier when p does
 not divide t. [RationalTraceEntry](RationalTraceEntry.lean) applies
 this calculation to a coefficient of specified degree.
 
+[CoordinateCoefficients](CoordinateCoefficients.lean) specifies the residue
+coordinate representation of zero, addition, scaling and summation.
+[CoordinateEvaluation](CoordinateEvaluation.lean) derives additivity and
+compatibility with scalar multiplication for polynomial evaluation.
+
 [CoordinateTensor](CoordinateTensor.lean) compares a product program with a
 fixed multiplication tensor on every coordinate. The resulting clearing
 factor is the product of the two input factors.
@@ -995,6 +1000,8 @@ both integrality after clearing and equality with the proposed output.
 [RationalRootFold](RationalRootFold.lean) transport arithmetic and bounded
 sums. [RationalRootConvolution](RationalRootConvolution.lean) compares
 the stored rational polynomial product with modular jet multiplication.
+[RationalRootDescent](RationalRootDescent.lean) retracts a scaled entry
+when the forward map preserves powers and natural scalars.
 [RationalRootUnit](RationalRootUnit.lean) and
 [RationalRootWindow](RationalRootWindow.lean) handle zero extension,
 including the singleton polynomial 1.

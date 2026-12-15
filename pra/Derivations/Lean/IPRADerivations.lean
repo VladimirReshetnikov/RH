@@ -349,6 +349,8 @@ import IPRADerivations.Algebra.FiniteSeries.UniformTrace
 import IPRADerivations.Algebra.FiniteSeries.TraceAtOne
 import IPRADerivations.Algebra.FiniteSeries.TraceDescent
 import IPRADerivations.Algebra.FiniteSeries.PackedEvaluation
+import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
+import IPRADerivations.Algebra.FiniteSeries.CoordinateEvaluation
 import IPRADerivations.Algebra.FiniteSeries.PackedTrace
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage

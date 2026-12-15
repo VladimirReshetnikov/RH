@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayScaleSum
-import IPRADerivations.Algebra.FiniteSeries.Coefficients
+import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDistribute
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedFold
@@ -72,6 +72,13 @@ scoped instance residueCoefficients : LeanProofs.IPRA.Algebra.FiniteSeries.Coeff
   coeff_scalar_right := @monic_scalar_right
   scale_mul := @scalar_vector_multiply
 
+scoped instance packetCoordinates : LeanProofs.IPRA.Algebra.FiniteSeries.CoordinateCoefficients where
+  coordinate_zero _ _ := rfl
+  coordinate_scale _ _ _ _ := rfl
+  coordinate_add _ _ _ _ := rfl
+  coordinate_sum _ _ _ _ _ := rfl
+
+#print axioms packetCoordinates
 #print axioms empty_add_empty
 #print axioms scalar_zero_vec
 #print axioms scalar_sum_vec

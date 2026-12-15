@@ -31,7 +31,8 @@ def evenRetraction : PTm 2 :=
 theorem even_retraction_at (q D R S U A : PTm n) :
     Γ ⊢[PRAAx] inst2 evenRetraction A (evenData q D R S U) ≐
       monicEval q D R S U D (evenVector D A) := by
-  ipra_eval [evenRetraction,evenData,monicEvalData,subst_inst2,subst_evenVector]
+  unfold evenData monicEvalData packedEvalData
+  ipra_eval [evenRetraction,subst_inst2,subst_evenVector,subst_packedEval]
 
 theorem even_additive (q D R S U : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] coeffAdditive evenRetraction q (two*D) D (evenData q D R S U) := by

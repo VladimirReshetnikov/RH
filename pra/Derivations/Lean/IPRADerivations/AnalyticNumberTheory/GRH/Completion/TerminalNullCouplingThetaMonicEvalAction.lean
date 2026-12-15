@@ -23,15 +23,6 @@ open TerminalRowMultiplicity (digitRows subst_digitRows)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem monic_eval_additive (q J r s X F : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] coeffAdditive monicEvalBody q F J (monicEvalData q J r s X F) := by
-  refine Prf.andI ((monic_eval_at _ _ _ _ _ _ _).eqTrans (monic_eval_zero _ _ _ _ _ _ hq)) ?_
-  ipra_enter with [hq] using [subst_homAdd,subst_monicEvalData]
-  unfold homAdd
-  refine (monic_eval_at _ _ _ _ _ _ _).eqTrans ?_
-  exact (monic_eval_add _ _ _ _ _ _ _ _ hq).eqTrans
-    (sum_congr _ _ (monic_eval_at _ _ _ _ _ _ _).eqSymm (monic_eval_at _ _ _ _ _ _ _).eqSymm)
-
 theorem monic_eval_action (q F R S J r s X B Z A : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hJ : Γ ⊢[PRAAx] le one J)
     (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift F) ⟶
@@ -57,7 +48,6 @@ theorem monic_eval_action (q F R S J r s X B Z A : PTm n)
   exact (monic_scalar_right _ _ _ _ _ _ _ pos hJ).eqSymm.eqTrans
     (mul_pair_congr _ _ _ _ (.eqRefl _) (monic_eval_term _ _ _ _ _ _ _).eqSymm)
 
-#print axioms monic_eval_additive
 #print axioms monic_eval_action
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

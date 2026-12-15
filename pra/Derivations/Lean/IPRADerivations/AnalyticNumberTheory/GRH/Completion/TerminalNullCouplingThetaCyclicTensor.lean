@@ -96,12 +96,6 @@ theorem cyclic_packet_slice (q m l : PTm n)
   ipra_enter [hi,hj] with [hq,hm,hl] using [subst_cyclicPacketTable,subst_cyclicTensor]
   exact congrAp2 remF (cyclic_packet_entry _ _ _ _ _ hq hm hi hj hl) (.eqRefl _)
 
-scoped instance packetCoordinates : CoordinateCoefficients where
-  coordinate_zero _ _ := rfl
-  coordinate_scale _ _ _ _ := rfl
-  coordinate_add _ _ _ _ := rfl
-  coordinate_sum _ _ _ _ _ := rfl
-
 private theorem cyclic_coordinate (q m A B l : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) (hl : Γ ⊢[PRAAx] lt l m) :
     Γ ⊢[PRAAx] entry (monicMul q m (weightedRoot q one one) zero A B) l ≐

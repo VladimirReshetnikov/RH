@@ -20,14 +20,6 @@ open Coefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem monic_eval_scales (q J r s X F : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] homNatScale monicEvalBody q F q J (monicEvalData q J r s X F) := by
-  unfold homNatScale homScale
-  ipra_enter with [hq] using [subst_inst2,subst_monicEvalData,subst_coeffScale]
-  refine (monic_eval_at _ _ _ _ _ _ _).eqTrans ?_
-  exact (monic_eval_scale _ _ _ _ _ _ _ _ hq).eqTrans
-    (scalar_right_congr _ _ _ (monic_eval_at _ _ _ _ _ _ _).eqSymm)
-
 def quarticEmbedding := coeffChain monicEvalBody monicEvalBody
 def quarticRetraction := coeffChain evenRetraction evenRetraction
 
@@ -63,7 +55,6 @@ theorem quartic_split_linear (q p D S s t u : PTm n)
     (.andI (coeff_chain_linear _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ a.andE₂ b.andE₂)
       (coeff_chain_scale _ _ _ _ _ _ _ _ _ _ c e))
 
-#print axioms monic_eval_scales
 #print axioms quartic_split_linear
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
