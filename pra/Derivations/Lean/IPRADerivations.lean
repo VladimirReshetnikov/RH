@@ -294,6 +294,8 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumReading
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 import IPRADerivations.Algebra.FiniteAlgebra.ClearedCoordinates
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
+import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
