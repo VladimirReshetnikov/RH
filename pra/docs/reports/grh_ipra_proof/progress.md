@@ -1264,3 +1264,19 @@ supplies the iPRA oddness proof from the degree of the base map.
 The model and its reduction conditions, the two realizations and the
 base preimage of the slope remain inputs. This construction still has
 fixed prime and degrees.
+
+## One base realization suffices for a ground-ring tangent
+
+[inert_base_realization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseRealization.lean)
+takes the symmetry as two polynomials over the same ring as the
+degree-p² map. Its tangent is −δ. The sign test uses Euler's criterion
+in the residue domain, even if this domain contains no square root
+of −δ. The square root needed for motion is constructed later in the
+translated table ring.
+
+The [initial-row map](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TangentRealization.lean)
+transports the coefficients and supplies a base code for the slope.
+The theorem chooses β and the local witness. A separate realization of
+an integral extension and a supplied slope preimage are unnecessary
+in this case. The ground-ring coordinates, good reduction and one base
+realization remain inputs. Prime and degrees are still fixed in Lean.

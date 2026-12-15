@@ -630,6 +630,11 @@ applies the [nonresidue power test](../QuadraticFrobenius.lean) before
 adjoining a square root. A symmetry over the base ring suffices even
 when its speed exists only after extension.
 
+[TangentRealization](TangentRealization.lean) transports a horizontal
+coordinate over a ground ring along an initial-row map. A square root
+in the target tables gives the motion and theta identities. The
+denominator slope has a source code by construction.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
