@@ -1589,3 +1589,12 @@ at arbitrary positive precision and truncation order. The signed history has
 forcing 56 and linear term −42. Cancelling the clearing factor identifies the
 quadratic exponential with the one presented by 6/3 at three. This leaves
 the passage through the Fourier rows and the return to the base algebra.
+
+## A common change of variable on the quartic grid
+
+[septic_square_rescale](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareRescale.lean)
+chooses the scale before the network and any residual table. After the
+inverse change on the residual, every top-degree word of the rescaled
+source agrees with the product formed from the fixed rational series.
+This still takes place in the extension. The rational descent at period
+five uses primality, which is unavailable for period p²−1.

@@ -1,8 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridDescent
-import IPRADerivations.Algebra.FiniteSeries.ResidualRescale
-import IPRADerivations.Algebra.FiniteSeries.CopyConstant
-import IPRADerivations.Algebra.FiniteSeries.MatrixRescale
+import IPRADerivations.Algebra.FiniteSeries.MatrixResidualRescale
 
 /-! # Recover the powered grid from the unscaled curve on every row
 
@@ -69,18 +67,16 @@ theorem three_grid_rows (v : FamilyNetwork n) (b d S s t A : PTm n)
     let r := H*(one*one)
     let W := fourierWeights H b z.m r
     let U := threeGridResidual v b d S s t A
-    let V := tripleData q F T t d L (threeGridCurve k S s t d) (formData q F T t d L M)
-    let Y := residualProduct (evalFormBody matrixRowBody) q F T t p d L U ((b*z.m)*H) W V
+    let Y := matrixResidual q F T t p d L U ((b*z.m)*H) W (threeGridCurve k S s t d) M
     Γ ⊢[PRAAx] wordRescale q F T t d L a Y ≐ threeGridPowerTable v b d s t A r := by
-  intro p H k q D F z L K u T Z M R x a r W U V Y
+  intro p H k q D F z L K u T Z M R x a r W U Y
   let X := quarticParameter q p D s t u
   let C := integralWordTable p k F T t X d L A
   have hk := le_trans hd (le_add_left d d)
   obtain ⟨hq,hF,hT,_⟩ := three_trace_inputs k s t hk
   have curve := three_grid_curve k S s t d hk
-  exact rescale_residual_forms matrixRowBody q F T t p d L a _ ((b*z.m)*H) W
-    (formData q F T t d L M) (threeGridCurve k S s t d) _ C r hq hF hT
-    (copy_constant_weights H (b*z.m) r) (matrix_body_forms _ _ _ _ _ _ _ _) curve.andE₁ curve.andE₂
+  exact rescale_matrix_residual q F T t p d L a _ H (b*z.m) M (threeGridCurve k S s t d)
+    _ C r hq hF hT curve.andE₁ curve.andE₂
 
 #print axioms three_grid_rows
 
