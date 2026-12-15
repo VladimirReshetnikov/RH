@@ -554,6 +554,8 @@ to recover index divisibility from divisibility by total degree.
 
 [RationalWordCombination](RationalWordCombination.lean) proves that packing a weighted table agrees with the weighted sum of the packed tables. [RationalWordLinear](RationalWordLinear.lean) combines the resulting word reads with a common right factor and a common denominator.
 
+[RationalWordAverage](RationalWordAverage.lean) moves a common divisor of a sum inside the weights, independently of the divisor attached to each word.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

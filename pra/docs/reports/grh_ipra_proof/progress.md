@@ -821,3 +821,22 @@ is integral at three. [Packing](../../../Derivations/Lean/IPRADerivations/Algebr
 and [reading a word](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordLinear.lean)
 give exact identities before reduction. The theorem still needs the
 actual vacuum expansion, its scale and the constant coefficient check.
+
+## Common denominators in the sample formula at three
+
+[three_source_of_average_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeAverageGrid.lean)
+takes rational sums with a common divisor (h²)ʳ, the shape of the
+normalization in `exists_vacuumInversionSamples` in
+`New/Derivatives/Vacuum/StandardDataProducts.lean`. Here h is positive
+and prime to three. The exponent r and the number of samples can be
+internal. Degree zero needs only an average of integral samples. For a
+nonzero slice in a positive degree 4j the same raw weights and integral
+prefactors must give every word, with the separate divisor 28ʲ.
+
+[Weight scaling](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightScaling.lean)
+keeps the coefficients integral, and
+[the word identity](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordAverage.lean)
+absorbs the common divisor into a single prefactor. This handles the
+normalization of a rational expansion. Producing the expansion,
+including descent from the phase factors and the identification of the
+translated products, remains open.
