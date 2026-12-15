@@ -1231,3 +1231,17 @@ from the [nonsquare assumption](../../../Derivations/Lean/IPRADerivations/Algebr
 All three derivations work in any context. The bounded numeral split
 depends on the prime. This step supplies no derivation quantified over
 a variable prime.
+
+## Commutation from the two pullbacks
+
+[translated_inert_action](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedInertAction.lean)
+derives commutation on the integral model. The residue characteristic
+and the nonzero lift of p force characteristic zero. Coprimality
+and the degree conditions rule out zero speed. The two orders of
+composition now have the same nonzero tangent, so formal uniqueness
+identifies them.
+
+This removes the composition identity from the hypotheses of
+[inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean).
+The two odd coordinates, the symmetry and its slope preimage, and
+the realizations still have to be supplied at fixed prime and degrees.

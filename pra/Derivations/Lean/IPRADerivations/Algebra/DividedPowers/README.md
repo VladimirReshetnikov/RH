@@ -546,7 +546,9 @@ obtains a numeral representative for the multiplier when the reduced
 parameter is nonzero and its square is fixed by the second Frobenius.
 
 [TranslatedInertAction](TranslatedInertAction.lean) chooses the
-velocity and sign on the integral model. For compatible tables it
+velocity and sign on the integral model. It derives commutation
+from the two pullbacks by [formal uniqueness](OddMapCommutation.lean)
+using [regularity under reduction](OddMapRegular.lean). For compatible tables it
 then proves the action and its residue in iPRA, using
 [projection of multiples of p](../FiniteSeries/ProjectDivisibleScale.lean).
 

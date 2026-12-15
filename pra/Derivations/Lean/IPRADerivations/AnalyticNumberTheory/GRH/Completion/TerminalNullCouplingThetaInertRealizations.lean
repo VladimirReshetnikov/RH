@@ -42,7 +42,6 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
     {v y : L} {V P U Q : Polynomial L} {α : K}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
     (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
-    (comm : CommuteCoordinates V P U Q r e)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
@@ -108,7 +107,7 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
     rw [parity] at h
     exact h
   have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
-  obtain ⟨b, hb, action⟩ := inert_model_action ρ kernel first second comm prime₀ degree twoUnit nz
+  obtain ⟨b, hb, action⟩ := inert_model_action ρ kernel first second prime₀ degree twoUnit nz
     good mixed square nonsquare ne fixed p hp (.eqRefl _) odd
   refine ⟨b, hb, ?_⟩
   intro d S a s b₁ hd δ k q D u R J r x y α hq maps split ctx φ ψ hD hR baseCtx τ base χ param speed slope

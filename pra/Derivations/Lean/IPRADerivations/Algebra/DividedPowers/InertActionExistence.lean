@@ -37,7 +37,6 @@ theorem exists_translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
     {v y : L} {V P U Q : Polynomial L} {α : K}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
     (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
-    (comm : CommuteCoordinates V P U Q r e)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
@@ -59,7 +58,7 @@ theorem exists_translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b f := by
   obtain ⟨W, j, _, sign, action⟩ :=
-    translated_inert_action (Γ := Γ) ρ kernel first second comm prime₀ degree twoUnit nz good
+    translated_inert_action (Γ := Γ) ρ kernel first second prime₀ degree twoUnit nz good
       mixed square nonsquare ne fixed
   refine ⟨j, sign, ?_⟩
   intro p k D I R S d a b hp hq hD hR hd odd hi short hk modulus index lift hom q c z φ base

@@ -1,8 +1,9 @@
+import IPRADerivations.Algebra.DividedPowers.OddMapRegular
 import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction
 import IPRADerivations.Algebra.DividedPowers.OddMapInertSign
 import IPRADerivations.Algebra.FiniteSeries.ProjectDivisibleScale
 
-/-! # The iPRA action test from two commuting integral coordinates
+/-! # The iPRA action test from two integral coordinates
 
 First determine the sign over the model, before choosing the
 precision or any coefficient tables. For that sign use the same
@@ -37,7 +38,6 @@ theorem translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
     {v y : L} {V P U Q : Polynomial L} {α : K}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
     (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
-    (comm : CommuteCoordinates V P U Q r e)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
@@ -64,6 +64,7 @@ theorem translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
         PolynomialRows c C (m+1) ((P*W).map φ) →
         (Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b
           (polynomialMapAction q D R S d a (num m) A B C)) := by
+  have comm := first.commute_of_reduction second ρ prime₀.one_lt nz
   have zeroSpeed : ρ (p₀ : L) = 0 := by rw [map_natCast, CharP.cast_eq_zero K p₀]
   obtain ⟨W, j, jac, ids, sign, numV, den, vel⟩ :=
     first.inert_sign second comm ρ prime₀ degree twoUnit nz zeroSpeed good mixed square nonsquare ne fixed

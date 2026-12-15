@@ -30,7 +30,6 @@ theorem inert_model_action {L K : Type*} [CommRing L] [IsDomain L]
     {v y : L} {V P U Q : Polynomial L} {α : K}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
     (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
-    (comm : CommuteCoordinates V P U Q r e)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
@@ -51,7 +50,7 @@ theorem inert_model_action {L K : Type*} [CommRing L] [IsDomain L]
       let ctx : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
       ∀ φ : L →+* Carrier ctx, φ v = constantTable ctx a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p (d+d) D D R S d a (actionScalar q D R S p) b f := by
-  obtain ⟨b, hb, action⟩ := exists_signed_square_action ρ kernel first second comm prime₀ degree
+  obtain ⟨b, hb, action⟩ := exists_signed_square_action ρ kernel first second prime₀ degree
     twoUnit nz good mixed square nonsquare ne fixed p hp modulus odd
   refine ⟨b, hb, ?_⟩
   intro d S a hd q j D u R hq hD hR ctx
