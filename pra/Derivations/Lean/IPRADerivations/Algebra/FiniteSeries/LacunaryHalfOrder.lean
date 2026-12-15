@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.GapOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedSquare
+import IPRADerivations.Algebra.FiniteSeries.LacunaryHalfSquare
 
 /-! The half-square and the remaining gap terms have the same lower
 bound on their order before reduction to characteristic p. -/
@@ -8,13 +8,12 @@ set_option autoImplicit false
 set_option maxHeartbeats 1200000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem head_half_order (q F R S N A a : PTm n)
     (hA : Γ ⊢[PRAAx] jetVanish q F N A a) :
@@ -35,4 +34,4 @@ theorem ramified_order (q F R S N A p t a : PTm n)
 #print axioms head_half_order
 #print axioms ramified_order
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

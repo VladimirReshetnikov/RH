@@ -2,7 +2,6 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedSquare
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaHalfDouble
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCancellation
 
 /-! The residue of the one-curve exponent from its two projected equations.

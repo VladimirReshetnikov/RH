@@ -55,6 +55,8 @@ itself has no GRH imports.
 | Solve the additive equation and compare cutoffs | [FrobeniusTails](FrobeniusTails.lean), [FrobeniusUnique](FrobeniusUnique.lean), [FrobeniusSolution](FrobeniusSolution.lean) |
 | Choose a bound from total degree and evaluate the indeterminate | [WordFrobenius](WordFrobenius.lean), [Indeterminate](Indeterminate.lean) |
 | Expand a product over odd gaps | [LacunaryGaps](LacunaryGaps.lean), [LacunaryOdd](LacunaryOdd.lean), [FrobeniusProducts](FrobeniusProducts.lean) |
+| Halve vectors and jets at an odd modulus | [CoefficientHalving](CoefficientHalving.lean), [JetHalving](JetHalving.lean) |
+| Isolate half the initial square and bound both orders of vanishing | [LacunaryHalfSquare](LacunaryHalfSquare.lean), [LacunaryHalfOrder](LacunaryHalfOrder.lean) |
 | Split a square into diagonal and off-diagonal terms | [LacunaryDiagonal](LacunaryDiagonal.lean), [LacunarySquare](LacunarySquare.lean), [DiagonalHead](DiagonalHead.lean) |
 | Isolate the initial square and solve a doubled coefficient equation | [FrobeniusLeading](FrobeniusLeading.lean), [DoubleBelow](DoubleBelow.lean), [DoubleAt](DoubleAt.lean), [FrobeniusProjection](FrobeniusProjection.lean) |
 | Change coefficient systems, preserving addition, multiplication and powers | [CoefficientMap](CoefficientMap.lean), [JetMap](JetMap.lean), [JetMapScale](JetMapScale.lean) |
