@@ -90,7 +90,7 @@ and use [linear_projection](../../../Derivations/Lean/IPRADerivations/AnalyticNu
 The [linear observation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearResidue.lean) into characteristic p
 annihilates multiples of p. This gives [linearity on residues](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearResidue.lean)
 and [a return map](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SplitResidue.lean) from a split extension.
-[quartic_return](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticReturn.lean) uses the two even projections
+[quartic_return](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuarticReturn.lean) uses the two even projections
 in reverse order and reduces the answer to the requested prefix.
 
 [quartic_three.py](tests/quartic_three.py) uses the Z power basis

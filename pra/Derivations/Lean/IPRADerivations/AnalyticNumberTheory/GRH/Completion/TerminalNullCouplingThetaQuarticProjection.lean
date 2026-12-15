@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuarticReturn
+import IPRADerivations.Algebra.FiniteSeries.QuarticReturn
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuarticRoutes
 
 /-! # Resolve period-five rows in the lifted coefficient space at three
@@ -14,6 +16,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients (quartic_return)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers.TableRing
 open LeanProofs.IPRA.PTm (num)

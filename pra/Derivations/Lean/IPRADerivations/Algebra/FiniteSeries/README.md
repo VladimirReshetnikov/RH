@@ -161,6 +161,10 @@ different from the dimension of the coefficient algebra.
 | Evaluate a coefficient at a Frobenius gap | [GapTerm](GapTerm.lean), [PairingGap](PairingGap.lean) |
 | Apply one schedule of gap coefficients to a family of linear forms | [GapSeries](GapSeries.lean), [GapFamily](GapFamily.lean), [GapExchange](GapExchange.lean) |
 
+[QuarticReturn](QuarticReturn.lean) reads a prefix of the base
+coefficients after two quadratic extensions. It covers successive
+shifted squares and a fourth power plus an arbitrary constant.
+
 ## Resolving a pairing
 
 Let `M` be a matrix of coefficients, `W` a table of natural multiplicities
