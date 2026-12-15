@@ -67,8 +67,8 @@ separate comparison of individual rows in the smaller algebra.
 
 ### Computing the root
 
-[Adjoin a shifted square root](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDoubleEmbedding.lean) twice. In the
-[degree-32 algebra](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticEmbedding.lean) the [base parameter](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticParameter.lean)
+[Adjoin a shifted square root](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/DoubleEmbedding.lean) twice. In the
+[degree-32 algebra](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuarticEmbedding.lean) the [base parameter](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuarticParameter.lean)
 is X = Y² + 1 with Y = Z² + 1. For q = 3ᵏ and 2X⁸ = −3,
 [quartic_three_fifth](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticThree.lean) computes the normalized W
 for every k ≥ 1. The [first correction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/FifthTrace.lean) gives a
@@ -186,7 +186,7 @@ Here is the calculation for a general period m ≥ 2. Replace the
 auxiliary root Z by a symbol X with Xᵐ = 1. At a fixed copy c,
 [specialize row one](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FourierSpecialize.lean) by evaluating X at Zʰ.
 This gives row h of the target matrix. The same
-[evaluation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicPoint.lean) transports [every power of the
+[evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicPoint.lean) transports [every power of the
 form](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicFourier.lean). For each word address, summing the m
 evaluations of the resulting polynomial gives m times its
 [constant coefficient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CharacterTrace.lean). This uses the
@@ -880,3 +880,23 @@ preserves integrality at three. The [family calculation](../../../Derivations/Le
 applies this to every sample and passes the result to the same scalar
 criterion. Producing the coordinate tables and proving their agreement
 with the original vacuum remain open.
+
+## Computing the coefficient algebra for the inert tests
+
+Let p be an odd prime, d ≥ 1, and assume b is nonzero modulo p
+and X² + δ has no root modulo p. Put q = p^(2d), D = p² − 1,
+and u = −1/b modulo q. In the algebra X^D = pu,
+[adjoin Y with Y² + δ = X](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TranslatedEmbedding.lean).
+The projection keeps the even powers of Y and evaluates them at X − δ.
+It is linear over the base and recovers each normalized input.
+
+In this same extension [monic_root](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/MonicRoot.lean)
+corrects Y to a square root of −δ. The
+[quadratic generator](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticSeeds.lean)
+supplies the two residue tests and the inverse norm.
+[inert_extension_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertExtension.lean)
+uses these results together to derive the parameter, dilation,
+twist and logarithmic conclusions under the remaining hypotheses.
+These include the derivative residue when d ≥ p², the curve map,
+the correction identities and the theta test. Identifying the local
+series with the global source remains open.

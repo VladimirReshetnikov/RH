@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicPoint
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullForm
 import IPRADerivations.Algebra.FiniteSeries.FourierProduct
 import IPRADerivations.Algebra.FiniteSeries.OrbitProductTrace

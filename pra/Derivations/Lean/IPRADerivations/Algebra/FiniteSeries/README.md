@@ -970,6 +970,11 @@ X − δ as a preimage of Y².
 [TranslatedImage](TranslatedImage.lean) proves that the projection kills Y times the image and is linear over the base.
 [TranslatedEmbedding](TranslatedEmbedding.lean) packages the split extension X ↦ Y² + δ for any scalar δ.
 
+[DoubleRelation](DoubleRelation.lean) and [DoubleEmbedding](DoubleEmbedding.lean) adjoin a square root of X − 1 for an arbitrary monic relation.
+[QuarticEmbedding](QuarticEmbedding.lean) composes the two embeddings, and
+[QuarticParameter](QuarticParameter.lean) computes the image of X.
+[CyclicPoint](CyclicPoint.lean) evaluates a cyclic algebra at any power of a root of unity.
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).

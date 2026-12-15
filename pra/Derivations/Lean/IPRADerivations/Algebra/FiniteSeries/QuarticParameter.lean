@@ -1,5 +1,5 @@
+import IPRADerivations.Algebra.FiniteSeries.QuarticEmbedding
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareImage
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuarticEmbedding
 
 /-! # Recover the ramification parameter after two doublings
 
@@ -10,27 +10,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1700000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
+open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis subst_basis)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
+open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot subst_weightedRoot)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def quarticRelation (q p D s u : PTm n) :=
   doublePacket q (two*D) (shiftedRelation q p D u) s
+omit [Coefficients] in
 ipra_subst quarticRelation [subst_doublePacket,subst_shiftedRelation]
 
 def quarticParameter (q p D s t u : PTm n) :=
   let J := two*D
   let T := quarticRelation q p D s u
   shiftedSquare q (two*J) T t (doubleParameter q J T t)
+omit [Coefficients] in
 ipra_subst quarticParameter [subst_shiftedSquare,subst_quarticRelation,subst_doubleParameter]
+
+variable [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
 
 theorem quartic_generator (q p D s t u : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le two D) :
-    Γ ⊢[PRAAx] inst2 quarticEmbedding (MonicBasis.basis q D one) (quarticData q p D s t u) ≐
+    Γ ⊢[PRAAx] inst2 quarticEmbedding (basis q D one) (quarticData q p D s t u) ≐
       quarticParameter q p D s t u := by
   let J := two*D
   let r := shiftedRelation q p D u
@@ -39,9 +45,9 @@ theorem quartic_generator (q p D s t u : PTm n)
   have hJ := doubled_degree D (le_trans Common.one_le_two hD)
   have hr := shifted_relation_lt q p D u (le_trans Common.one_le_two hq)
   have hom := (double_split_linear q J r s t hq hJ hr).andE₁.andE₂.andE₂.andE₁
-  refine (coeff_chain_at monicEvalBody monicEvalBody _ _ x).eqTrans ?_
-  refine (congrInst2 monicEvalBody (shifted_generator q p D s u hq hD) (.eqRefl _)).eqTrans ?_
-  refine (map_shifted_square monicEvalBody q J r s q (two*J) T t x (MonicBasis.basis q J one) hom).eqTrans ?_
+  refine (coeff_chain_at packedEvalBody packedEvalBody _ _ x).eqTrans ?_
+  refine (congrInst2 packedEvalBody (shifted_generator q p D s u hq hD) (.eqRefl _)).eqTrans ?_
+  refine (map_shifted_square packedEvalBody q J r s q (two*J) T t x (basis q J one) hom).eqTrans ?_
   exact sum_congr _ _ (coeff_power_congr _ _ _ _ (double_generator q J r s t hq hJ) (.eqRefl _))
     (.eqRefl _)
 
@@ -67,4 +73,4 @@ theorem quartic_parameter_power (q p D s t u : PTm n)
 #print axioms quartic_generator
 #print axioms quartic_parameter_power
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients

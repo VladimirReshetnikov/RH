@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaShiftedEmbedding
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuarticEmbedding
+import IPRADerivations.Algebra.FiniteSeries.EvaluationHom
+import IPRADerivations.Algebra.FiniteSeries.RootPowers
 
 /-! # Evaluate a cyclic packet at a power of the Fourier root
 
@@ -10,26 +10,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueVectorSumFold (residueVectorSumFold subst_residueVectorSumFold)
 open Coefficients
+open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis subst_basis)
+open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot subst_weightedRoot)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def cyclicPoint (q F R S Z m h : PTm n) :=
-  monicEvalData q F R S (monicPower q F R S Z h) m
-ipra_subst cyclicPoint [subst_monicEvalData,subst_monicPower]
+  packedEvalData q F R S (coeffPower q F R S Z h) m
+omit [Coefficients] in
+ipra_subst cyclicPoint [subst_packedEvalData,subst_coeffPower]
 
-theorem cyclic_hom (q F R S Z m h : PTm n)
+theorem cyclic_hom [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients] (q F R S Z m h : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hm : Γ ⊢[PRAAx] le two m)
-    (root : Γ ⊢[PRAAx] monicPower q F R S Z m ≐ unit (monicPacket q F R S)) :
-    Γ ⊢[PRAAx] coeffHom monicEvalBody q m (weightedRoot q one one) zero q F R S
+    (root : Γ ⊢[PRAAx] coeffPower q F R S Z m ≐ coeffUnit q F R S) :
+    Γ ⊢[PRAAx] coeffHom packedEvalBody q m (weightedRoot q one one) zero q F R S
       (cyclicPoint q F R S Z m h) := by
   refine monic_eval_weighted_hom _ _ _ _ _ _ _ _ _ hq hm hF hR ?_
   have pos := le_trans Common.one_le_two hq
@@ -39,11 +38,11 @@ theorem cyclic_hom (q F R S Z m h : PTm n)
   refine (root_power_period q F R S Z m h hq hF hR root).eqTrans ?_
   exact ((scalar_right_congr q F one norm).eqTrans norm).eqSymm
 
-theorem cyclic_generator (q F R S Z m h : PTm n)
+theorem cyclic_generator [ModularCoefficients] (q F R S Z m h : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hm : Γ ⊢[PRAAx] le two m) :
-    Γ ⊢[PRAAx] inst2 monicEvalBody (MonicBasis.basis q m one) (cyclicPoint q F R S Z m h) ≐
-      monicPower q F R S Z h := by
+    Γ ⊢[PRAAx] inst2 packedEvalBody (basis q m one) (cyclicPoint q F R S Z m h) ≐
+      coeffPower q F R S Z h := by
   refine (monic_eval_at _ _ _ _ _ _ _).eqTrans ((monic_eval_basis _ _ _ _ _ _ _ hq hF hR hm).eqTrans ?_)
   exact (coeff_power_mul q F R S Z h one hq hF hR).eqSymm.eqTrans
     (coeff_power_congr _ _ _ _ (.eqRefl _) (Common.mul_one_right h))
@@ -51,4 +50,4 @@ theorem cyclic_generator (q F R S Z m h : PTm n)
 #print axioms cyclic_hom
 #print axioms cyclic_generator
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients

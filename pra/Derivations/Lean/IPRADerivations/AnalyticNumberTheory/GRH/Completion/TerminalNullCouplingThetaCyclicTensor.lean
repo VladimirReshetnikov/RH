@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.CoordinateTensor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicPoint
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
 
 /-! # The structure constants in the cyclic monic packet
