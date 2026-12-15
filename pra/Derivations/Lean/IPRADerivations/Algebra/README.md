@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,510 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,513 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -15,6 +15,8 @@ This directory contains **1,510 Lean modules** deriving algebraic theorems in `P
 - [**Divided powers**](DividedPowers/README.md) for differential recurrences without division by the order of a coefficient, including [Euler addition](DividedPowers/CurveAdditionDerivation.lean) and [integer multiplication](DividedPowers/IntegerAction.lean) for the translated cubic.
 - **Matrix algebra:** Cayley–Hamilton theorem in fixed sizes and as an arbitrary-dimension schema (`CayleyHamilton`, `CayleyHamiltonGeneral`), adjugate inverses and polynomials (`AdjugateInverse`, `AdjugatePolynomial`), principal minors, and determinant laws (`DeterminantLaws`).
 - **Polynomials, radicals, and impossibility:** irrationality of $\sqrt[3]{2}$ (`CubeRootTwo`) and straightedge-and-compass impossibilities, Lagrange inversion (`LagrangeInversion`), Bring radicals and quintic reductions, Abel–Ruffini obstruction certificates, Puiseux/observation-algebra identities, and stable spectral observables.
+
+[QuadraticSpanLift](QuadraticSpanLift.lean) extends ring maps along a quadratic basis. [RamifiedQuadraticBasis](RamifiedQuadraticBasis.lean) deduces independence and computes the new residue kernel for a square root of −p.
 
 [FractionLift](FractionLift.lean) extends a map across any denominators whose images are units. [SimpleResiduePresentation](SimpleResiduePresentation.lean) applies it to a polynomial generator with a simple root at the chosen residue.
 

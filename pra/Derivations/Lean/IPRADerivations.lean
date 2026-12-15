@@ -2013,6 +2013,9 @@ import IPRADerivations.Algebra.FractionLift
 import IPRADerivations.Algebra.DividedPowers.TableScalarUnits
 import IPRADerivations.Algebra.SimpleResiduePresentation
 import IPRADerivations.Algebra.DividedPowers.TableSimpleLift
+import IPRADerivations.Algebra.QuadraticSpanLift
+import IPRADerivations.Algebra.RamifiedQuadraticBasis
+import IPRADerivations.Algebra.DividedPowers.TableQuadraticLift
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerPhi

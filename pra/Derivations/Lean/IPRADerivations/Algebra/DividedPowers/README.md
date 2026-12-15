@@ -690,6 +690,8 @@ degree-seven map.
 
 [TableSimpleLift](TableSimpleLift.lean) realizes a coefficient ring given by one simple residue root and fractions of polynomial values. [TableScalarUnits](TableScalarUnits.lean) proves invertibility of every denominator nonzero at that root by iterating the equation for an inverse.
 
+[TableQuadraticLift](TableQuadraticLift.lean) extends a simple presentation to a ramified quadratic basis at arbitrary positive precision using a prescribed coded square root of −p.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
