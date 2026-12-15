@@ -68,10 +68,18 @@ theorem lower (h : PolynomialTop P (d+1) 0) : P.natDegree ≤ d := by
   · exact h.coeff
   exact coeff_eq_zero_of_natDegree_lt (h.bound.trans_lt lt)
 
-/-- A divisor with unit top coefficient and constant term one determines
-the entire quotient when the dividend has the same degree bound. -/
-theorem eq_constant_mul (h : PolynomialTop P d a) (unit : IsUnit a) (one : P.coeff 0 = 1)
-    (bound : Q.natDegree ≤ d) (div : P ∣ Q) : Q = C (Q.coeff 0) * P := by
+theorem left_regular (h : PolynomialTop P d a) (unit : IsUnit a) : IsLeftRegular P := by
+  intro B C eq
+  change P * B = P * C at eq
+  have v : P * (B - C) = 0 := by rw [mul_sub, eq, sub_self]
+  have top : PolynomialTop (B-C) (B-C).natDegree (B-C).leadingCoeff := ⟨le_rfl, rfl⟩
+  have row := (h.mul top).coeff
+  rw [v, coeff_zero] at row
+  exact sub_eq_zero.mp (leadingCoeff_eq_zero.mp
+    (unit.mul_right_inj.mp (row.symm.trans (mul_zero a).symm)))
+
+theorem exists_constant_mul (h : PolynomialTop P d a) (unit : IsUnit a)
+    (bound : Q.natDegree ≤ d) (div : P ∣ Q) : ∃ b : R, Q = C b * P := by
   obtain ⟨B, rfl⟩ := div
   have small : B.natDegree ≤ 0 := by
     by_contra! pos
@@ -80,11 +88,17 @@ theorem eq_constant_mul (h : PolynomialTop P d a) (unit : IsUnit a) (one : P.coe
       (coeff_eq_zero_of_natDegree_lt (bound.trans_lt (Nat.lt_add_of_pos_right pos)))
     have z : B = 0 := leadingCoeff_eq_zero.mp (unit.mul_right_inj.mp (eq.trans (mul_zero a).symm))
     simp [z] at pos
-  have val : (P * B).coeff 0 = B.coeff 0 := by
-    change constantCoeff (P * B) = constantCoeff B
-    rw [map_mul, show constantCoeff P = 1 from one, one_mul]
-  rw [val, mul_comm P, ← eq_C_of_natDegree_le_zero small]
+  exact ⟨B.coeff 0, by rw [← eq_C_of_natDegree_le_zero small, mul_comm]⟩
 
+/-- A divisor with unit top coefficient and constant term one determines
+the entire quotient when the dividend has the same degree bound. -/
+theorem eq_constant_mul (h : PolynomialTop P d a) (unit : IsUnit a) (one : P.coeff 0 = 1)
+    (bound : Q.natDegree ≤ d) (div : P ∣ Q) : Q = C (Q.coeff 0) * P := by
+  obtain ⟨b, eq⟩ := h.exists_constant_mul unit bound div
+  rw [eq, coeff_C_mul, one, mul_one]
+
+#print axioms left_regular
+#print axioms exists_constant_mul
 #print axioms euler
 #print axioms eq_constant_mul
 

@@ -15,6 +15,12 @@ This directory contains **1,400 Lean modules** deriving algebraic theorems in `P
 - **Matrix algebra:** Cayley–Hamilton theorem in fixed sizes and as an arbitrary-dimension schema (`CayleyHamilton`, `CayleyHamiltonGeneral`), adjugate inverses and polynomials (`AdjugateInverse`, `AdjugatePolynomial`), principal minors, and determinant laws (`DeterminantLaws`).
 - **Polynomials, radicals, and impossibility:** irrationality of $\sqrt[3]{2}$ (`CubeRootTwo`) and straightedge-and-compass impossibilities, Lagrange inversion (`LagrangeInversion`), Bring radicals and quintic reductions, Abel–Ruffini obstruction certificates, Puiseux/observation-algebra identities, and stable spectral observables.
 
+The [top coefficient calculus](PolynomialTop.lean) gives cancellation
+and identifies a quotient of equal degree over rings with zero divisors.
+[PolynomialHalfDifferential](PolynomialHalfDifferential.lean) solves
+2 W D′ + W′ D = 0 in characteristic p under a coprimality condition
+on W and W′ and a degree bound on D.
+
 ## Catalog
 
 - [`MODULES.md`](MODULES.md) — 152-module catalog linking each Lean file to its source packet and proved theorems.
