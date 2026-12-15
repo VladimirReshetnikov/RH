@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectVector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 
 /-! Packing remembers precisely the reduced entries. Its equality
 therefore suffices for any initial projection and for reduced vectors. -/

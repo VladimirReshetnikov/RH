@@ -26,6 +26,11 @@ assembles the results into vectors and iterates multiplication.
   [One exceptional factor](ResidueUnitFold.lean) determines a product
   whose other factors equal the specified identity vector.
   [Linearity](ResidueFoldLinearity.lean) applies at one factor.
+- [Addition laws](ResidueAdditionLaws.lean) cover exact reassociation,
+  normalization of products and comparison of weighted and iterated sums.
+  [Projection](ResidueProjection.lean) reduces both dimension and modulus.
+  [Basis expansion](ResidueBasis.lean) recovers the normalized input from
+  the sum of its scaled radix powers.
 - [ResidueDeterminant](ResidueDeterminant.lean) computes a signed
   permutation sum, proves row addition and reads its determinant.
 

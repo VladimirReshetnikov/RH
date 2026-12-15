@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectVector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceCriteria
 
 /-! # Divisibility characterizes scalar equations on reduced vectors

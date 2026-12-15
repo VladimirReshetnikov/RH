@@ -2,7 +2,7 @@ import IPRADerivations.Algebra.FiniteSeries.CongruenceZeroLeading
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDifferentials
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedPacket
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectVector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 
 /-! # The signed differential for period p−1
 

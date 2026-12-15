@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayScaleSum
 import IPRADerivations.Algebra.FiniteSeries.Coefficients
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaAdd
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDistribute
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaZeroProduct
@@ -15,6 +15,12 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+
+-- Keep the coordinate laws available with the packed coefficient instance.
+export LeanProofs.IPRA.Algebra.FiniteAlgebra
+  (add_assoc_vec add_comm_vec zero_scalar one_vec weighted_fold
+   project_at project_zero project_sum project_scale basisSumBody basis_sum_at basis_sum)
+
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthMonicResidueRepack (monic_raw_residue_tensor_assoc)
 open HeckeColengthResidueAdd (sumVector subst_sumVector)

@@ -1,14 +1,15 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdditionLaws
 
-/-! Restrict monic coefficient vectors to a shorter initial segment and a smaller modulus. -/
+/-! Restrict residue vectors to a shorter initial segment and a smaller modulus. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
@@ -69,4 +70,4 @@ theorem project_scale (p Q D I a A : PTm n)
 #print axioms project_sum
 #print axioms project_scale
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteAlgebra

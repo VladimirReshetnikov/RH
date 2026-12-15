@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectVector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 
 /-! Absorb the scalar p into the factor X^I when X^D = pU and UV = 1.
 The unit in a packed quotient acts by reducing the input coordinates. -/
