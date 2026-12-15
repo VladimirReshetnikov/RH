@@ -573,6 +573,12 @@ permute whole prefactor rows, using [equality of constructed rows](../../Analysi
 [RationalPhaseWords](RationalPhaseWords.lean) transports every
 coordinate word read from the unshifted matrix to any cyclic phase.
 
+[RationalWordReadVector](RationalWordReadVector.lean) computes a vector
+of coefficient reads. [RationalPhaseFamily](RationalPhaseFamily.lean)
+applies a separate exponent to each sample.
+[RationalPhaseAverage](RationalPhaseAverage.lean) constructs one
+prime-integral scalar prefactor for the normalized trace average.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
