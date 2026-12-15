@@ -1,4 +1,5 @@
 import IPRADerivations.Algebra.FiniteFields.QuadraticNormOrder
+import IPRADerivations.Algebra.FiniteFields.ScalarOrder
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerInverse
 
 /-! Positive digit choices and a unit inverse for a rootless quadratic form. -/
@@ -53,6 +54,17 @@ theorem primitive_parameters (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.pri
   exact .andI z.andE₁ (.andI z.andE₂.andE₁ (.andI z.andE₂.andE₂
     (norm_inverse hp (field hp h) z.andE₁)))
 
+/-- The scalar order test accepts every inverse of the generator norm. -/
+theorem primitive_inverse {a : PTm n} (h : Γ ⊢[PRAAx] valid p two (rem c p))
+    (hg : Γ ⊢[PRAAx] generator p two (rem c p) g)
+    (inv : let x := rem g p
+           let y := coef p g one
+           Γ ⊢[PRAAx] rem (a * (x*x + c*(y*y))) p ≐ one) :
+    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (pred p)) ⟶ neg (var 0 ≐ zero) ⟶
+      neg (rem (pw (Syn.shift a) (var 0)) (Syn.shift p) ≐ one)) :=
+  inverse_order_test h ((primitive_norm h hg).andE₂.eqTrans (prime_size h)) inv
+
+#print axioms primitive_inverse
 #print axioms norm_inverse
 #print axioms primitive_parameters
 

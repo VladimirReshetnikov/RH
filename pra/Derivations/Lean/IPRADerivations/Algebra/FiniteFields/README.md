@@ -21,6 +21,8 @@ For digits `x, y`, the [generator norm](QuadraticNorm.lean) is `x² + c y²` mod
 
 The norm has [order p − 1](QuadraticNormOrder.lean). The [inverse norm construction](QuadraticNormInverse.lean) chooses both digits and a prime-to-p inverse by bounded programs.
 
+[Scalar order](ScalarOrder.lean) converts an order in the extension into a test on ordinary powers. In particular, an inverse of the primitive norm has no positive return before `p − 1`.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

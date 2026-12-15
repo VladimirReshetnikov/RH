@@ -132,3 +132,4 @@ Back to the [proof guide](README.md).
 | [`QuadraticNorm`](QuadraticNorm.lean) | Compute the generator norm from its two base-p digits. |
 | [`QuadraticNormOrder`](QuadraticNormOrder.lean) | Prove that the norm has order p − 1 for an arbitrary defining constant. |
 | [`QuadraticNormInverse`](QuadraticNormInverse.lean) | Produce a pair of positive digits and an inverse of the quadratic form modulo p. |
+| [`ScalarOrder`](ScalarOrder.lean) | Read powers of a scalar word as residues and test an inverse for early returns. |
