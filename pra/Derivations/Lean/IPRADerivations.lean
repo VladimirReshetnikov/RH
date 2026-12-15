@@ -9854,6 +9854,8 @@ import IPRADerivations.Algebra.DividedPowers.OddMapInert
 import IPRADerivations.Algebra.QuadraticFrobenius
 import IPRADerivations.Algebra.DividedPowers.OddMapBaseChange
 import IPRADerivations.Algebra.DividedPowers.OddMapInertReduction
+import IPRADerivations.Algebra.DividedPowers.OddMapSign
+import IPRADerivations.Algebra.DividedPowers.OddMapInertSign
 import IPRADerivations.Algebra.DividedPowers.OddMapInfinity
 import IPRADerivations.Algebra.DividedPowers.OddMapInput
 import IPRADerivations.Algebra.PolynomialScalarDivisibility

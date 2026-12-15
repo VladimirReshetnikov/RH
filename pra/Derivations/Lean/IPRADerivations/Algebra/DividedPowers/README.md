@@ -540,6 +540,11 @@ This requires that the projection kill the speed, that the first
 reduction detect divisibility by it, and that its velocity multiplier
 have a numeral representative.
 
+[OddMapSign](OddMapSign.lean) compares the squared parameters by
+evaluating the curve equation at one. [OddMapInertSign](OddMapInertSign.lean)
+obtains a numeral representative for the multiplier when the reduced
+parameter is nonzero and its square is fixed by the second Frobenius.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
