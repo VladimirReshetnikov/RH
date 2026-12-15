@@ -1316,3 +1316,11 @@ the discriminant factor to be a unit in the integral model.
 Reduction selects a single nonzero residue multiplier before d is chosen. The projection kills the signed speed. The denominator reduces to 1, so dividing its tail by y gives both the coded sum and the correction with −4ρA = 2P′(0). The same realization supplies the scalar action, dilation, integral twist and ramified logarithm. The action, denominator, context change and theta lemmas are in Algebra.
 
 This still requires an integral model and realizations for the desired parameters. The theorem fixes p externally and does not supply an iPRA derivation uniform in the prime or the global determinant argument.
+
+## Constructing the realization at bounded precision
+
+The [ramified](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedBoundedModel.lean) and [inert](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBoundedModel.lean) criteria no longer need an input table map when reduction is to the prime field and iPRA proves d+d ≤ N for an external numeral N. The integral source hypotheses remain. The ramified speed must square to −p, and the inert base needs the specified quadratic tangent and nonsquare condition.
+
+[Successive digits](../../../Derivations/Lean/IPRADerivations/Algebra/PrincipalResidueDigits.lean) give an integer polynomial modulo each power of the kernel generator. The [unique lift](../../../Derivations/Lean/IPRADerivations/Algebra/PrincipalResidueLift.lean) evaluates any such representative at a nilpotent solution of the same relation. [Table realization](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/PrincipalTableLift.lean) applies this to p or a square root of −p and reads the parameter from the initial coefficient.
+
+The conclusion supplies a parameter code existentially. Its identification with the global source, construction of the required integral coordinates, and uniformity in unbounded precision and the prime remain open.
