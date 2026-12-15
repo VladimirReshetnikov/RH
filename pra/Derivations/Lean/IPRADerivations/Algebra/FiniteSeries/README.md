@@ -75,6 +75,11 @@ before projection uses the actual coefficient.
 [IsogenyCongruence](IsogenyCongruence.lean) compares the projections
 of the two integral series before computing a quotient in the kernel.
 
+[FullParameterJet](FullParameterJet.lean) uses X^D = pU with U invertible
+to divide a difference by X^I for any I ≤ D when all residue coordinates
+agree. The algebra can have arbitrary width. [FullWordResidual](FullWordResidual.lean)
+preserves common low zeros when returning the error to plain word indices.
+
 [FullKernelJet](FullKernelJet.lean) computes the quotient of a jet
 difference by the residue modulus when the full projections agree.
 [ScalarIsogeny](ScalarIsogeny.lean) applies this to the divided
