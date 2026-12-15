@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerGradeDecrease
+import IPRADerivations.Combinatorics.Multinomial.WeightedDegree
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBasic
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradeBudgetUsage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerCoeffLast
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripCoupling
 
@@ -11,6 +13,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.Multinomial (lower_charge)
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Fermat (subst_prime)

@@ -1,3 +1,4 @@
+import IPRADerivations.Combinatorics.Multinomial.WeightedDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayScaleMixed
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradeBudgetUsage
 
@@ -10,26 +11,13 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.Multinomial (pure_charge)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Primes (prime)
 open TerminalFillingKronecker (totalDegree)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem pure_entry (A N q i k : PTm n)
-    (h : Γ ⊢[PRAAx] pureAt A N q i) (hk : Γ ⊢[PRAAx] lt k N) :
-    Γ ⊢[PRAAx] entry A k ≐ eqb i k * q := by
-  ipra_cases (eq_or_ne k i) as [eq,ne] with [h,hk]
-  · ipra_rw [eq,h.andE₂.andE₁,eqb_of_eq (.eqRefl i),one_mul] using [subst_entry]
-  · ipra_rw [pure_other _ _ _ _ _ h hk ne,eqb_of_ne (Order.ne_symm ne),zero_mul]
-
-theorem pure_charge (C A N q i : PTm n) (h : Γ ⊢[PRAAx] pureAt A N q i) :
-    Γ ⊢[PRAAx] TerminalJetChain.charge C A N ≐ q * entry C i := by
-  apply sum_point _ _ _ _ _ h.andE₁
-  ipra_enter [hk] with [h] using [subst_pairT,subst_pureAt,subst_entry]
-  exact (TerminalJetChain.charge_at _ _ _).eqTrans
-    ((congrMul (.eqRefl _) (pure_entry _ _ _ _ _ h hk)).eqTrans (GradeBudget.point_entry _ _ _ _))
 
 def pairGrades (p F S H e X Y N j m l V D I C : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶
@@ -60,8 +48,6 @@ theorem weighted_coupling (p F S H e A X Y N j m l V D I C : PTm n)
   ipra_rw [pure_charge (Syn.shift C) _ _ _ _ a] using [subst_gradedEquations]
   exact pair_grade_at _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h hi
 
-#print axioms pure_entry
-#print axioms pure_charge
 #print axioms pair_grade_at
 #print axioms weighted_coupling
 

@@ -26,22 +26,10 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPolynomialDeterminant (wordCode)
 open TerminalFillingPolynomialMinor (selectedLabelWord subst_selectedLabelWord selected_label_at)
 open TerminalFillingKronecker (weightOfLabel weightedLabels weighted_labels_body_at weightedCounts)
-open private weightedCountsBody weighted_counts_body_at from IPRADerivations.Foundations.KroneckerSubstitution
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def labelWeight : PTm 2 := entry (var 1) (var 0)
-
-theorem label_at (C i : PTm n) : inst2 labelWeight i C = entry C i := by
-  simp only [labelWeight,inst2,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-
-theorem charge_weights (C A n' : PTm n) :
-    Γ ⊢[PRAAx] charge C A n' ≐ weightedCounts labelWeight A C n' := by
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [_i] using [subst_pairT]
-  refine (charge_at _ _ _).eqTrans (Prf.eqTrans ?_ (weighted_counts_body_at _ _ _ _).eqSymm)
-  rw [label_at]
-  exact mul_comm _ _
+export LeanProofs.IPRA.Foundations.WeightedCounts (labelWeight label_at charge_weights)
 
 def uniformRow (C E m r : PTm n) := Fm.all (lt (var 0) (Syn.shift m) ⟶
   entry (Syn.shift C) (cell (Syn.shift E) (Syn.shift r) (var 0)) ≐
@@ -88,7 +76,6 @@ theorem retained_charge (C E m t : PTm n) (h : Γ ⊢[PRAAx] uniformRows C E m)
       rowSum C E m :=
   word_charge _ _ _ _ h (retained_bound m t ht) ((checker_reflection _ _).iffMpr (retained_valid _ _ ht))
 
-#print axioms charge_weights
 #print axioms uniform_at
 #print axioms row_at
 #print axioms word_charge
