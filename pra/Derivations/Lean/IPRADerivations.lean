@@ -371,6 +371,7 @@ import IPRADerivations.Algebra.FiniteSeries.EulerSeeds
 import IPRADerivations.Algebra.FiniteSeries.FourierPoints
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.InverseScalarAction
+import IPRADerivations.Algebra.FiniteSeries.PrimePowerUnscale
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRows
 import IPRADerivations.Algebra.FiniteSeries.JetMapInitial
 import IPRADerivations.Algebra.FiniteSeries.JetMapPair
