@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **151 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **152 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -88,6 +88,13 @@ metric `Lᵀ D L` and for a metric with a factorization certificate. It rests
 on a statement about one rational: a code whose embedding is bounded by
 `U/V` has `V · |num q| ≤ U · den q`
 ([`RationalEmbeddedBound`](../RationalArithmetic/Embeddings/RationalEmbeddedBound.lean)).
+
+For a symmetric metric with positive pivots, the
+ [diagonal test](Gram/RationalGramDiagonalCeiling.lean) uses the exact
+ product of the diagonal entries of `Yᵀ H Y`. This avoids choosing
+ column caps. The [order lemma](../RationalArithmetic/Embeddings/RationalOrderCeiling.lean)
+ passes a cleared inequality from any rational upper bound to a
+ nonnegative rational below it. Only the stored denominators need to be positive.
 
 ## Catalog and related ledgers
 
