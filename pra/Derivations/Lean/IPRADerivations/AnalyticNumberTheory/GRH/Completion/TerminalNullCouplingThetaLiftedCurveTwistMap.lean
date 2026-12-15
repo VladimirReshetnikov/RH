@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveTwistMap
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLiftedCurveTwist
+import IPRADerivations.Algebra.DividedPowers.LiftedCurveTwist
 
 /-! # A single seed test for the mapped curve
 
@@ -14,6 +14,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (curve_series_lifted_twist jet_map_curve_index jet_map_curve_series)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)

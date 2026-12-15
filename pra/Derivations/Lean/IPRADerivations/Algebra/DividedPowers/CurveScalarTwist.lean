@@ -1,8 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalarTwist
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRatioFactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveMixedGrid
+import IPRADerivations.Algebra.DividedPowers.CurveMixedGrid
 import IPRADerivations.Algebra.FiniteSeries.IntegralTwist
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
 
 /-! # Integral twists at prime-field scalar speeds
 
@@ -12,19 +11,22 @@ Lifting this identity gives the twist at the prime-field lift of w.
 No separate polynomial action on the theta series is needed. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 2600000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra.DividedPowers
-open OrdinaryRing
-open Primes (prime)
-open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients OrdinaryRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open TableRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+
+variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] [UnitReduction]
 
 theorem curve_scalar_ratio (p k F R S X d a h w : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d) (hk : Γ ⊢[PRAAx] le d k)
@@ -88,4 +90,4 @@ theorem curve_scalar_twist (p k F R S X d a h w : PTm n)
 #print axioms curve_scalar_ratio
 #print axioms curve_scalar_twist
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

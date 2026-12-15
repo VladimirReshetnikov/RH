@@ -1,6 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSeriesFactor
+import IPRADerivations.Algebra.DividedPowers.TranslatedSeries
+import IPRADerivations.Algebra.DividedPowers.TranslatedTheta
 import IPRADerivations.Algebra.DividedPowers.OrdinaryThetaPair
 import IPRADerivations.Algebra.DividedPowers.OrdinaryQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticPower
 
 /-! # Theta addition for the literal curve series
 
@@ -9,23 +11,21 @@ the parallelogram identity. Thus the correction used to handle
 the prime denominator preserves the theta addition formula. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
+set_option maxHeartbeats 1950000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open DividedPowers.TableRing DividedPowers.OrdinaryRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients OrdinaryRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open TableRing
+
+variable [ModularCoefficients]
 
 theorem quadratic_pair (p k F R S d h r s : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -64,4 +64,4 @@ theorem curve_series_addition (p k F R S X d a h r s : PTm n)
 #print axioms quadratic_pair
 #print axioms curve_series_addition
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

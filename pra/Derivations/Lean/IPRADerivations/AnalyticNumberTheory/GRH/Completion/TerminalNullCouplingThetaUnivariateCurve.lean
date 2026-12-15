@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProgram
 import IPRADerivations.Algebra.FiniteSeries.EvaluationArgument
+import IPRADerivations.Algebra.DividedPowers.TranslatedSeries
 
 /-! # A common univariate series for the matrix of curve factors
 
@@ -25,16 +26,8 @@ open LeanProofs.IPRA.Algebra.DividedPowers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def splitSeries (p k F R S d a h : PTm n) :=
-  let q := pw p k
-  let C := clearedCurve p k F R S a (coeffZero q F) d
-  jetMul q F R S (succ d) (sequence readT (succ d) C) (quadraticSeries p k F R S d h)
-ipra_subst splitSeries [pw,subst_clearedCurve,subst_coeffZero,subst_jetMul,subst_sequence,
-  subst_quadraticSeries]
-
-def curveSeries (p k F R S X d a h : PTm n) :=
-  jetRescale (pw p k) F R S (succ d) X (splitSeries p k F R S d a h)
-ipra_subst curveSeries [pw,subst_jetRescale,subst_splitSeries]
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (splitSeries subst_splitSeries curveSeries subst_curveSeries split_series_initial)
 
 theorem eval_split_series (p k F R S d L a h Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))

@@ -1,6 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveIndexDescent
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveIndexMap
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSeriesMap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
+import IPRADerivations.Algebra.DividedPowers.CurveIndexMap
+import IPRADerivations.Algebra.DividedPowers.CurveSeriesMap
+import IPRADerivations.Algebra.DividedPowers.CurveSeriesTwist
 
 /-! # Integral twist on the image of the base curve series
 
@@ -15,6 +19,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (jet_map_curve_index jet_map_curve_series curve_series_integral_twist)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)

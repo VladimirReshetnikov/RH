@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetExponentialAdd
+import IPRADerivations.Algebra.FiniteSeries.ExponentialMap
 
 /-! Sum the order identities through m with all N series coefficients retained. -/
 
@@ -28,9 +29,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def jetExponential (p k F R S X d N A m : PTm n) :=
-  jetSum jetMainBody (pw p k) F N (succ m) (jetMainData p k F R S X d N A)
-ipra_subst jetExponential [subst_jetSum,subst_jetMainData]
+export LeanProofs.IPRA.Algebra.FiniteSeries (jetExponential subst_jetExponential)
 
 def jetCorrection (p k F R S X U C N E m : PTm n) :=
   jetSum jetResidualBody (pw p k) F N (succ m) (jetResidualData p k F R S X U C N E)

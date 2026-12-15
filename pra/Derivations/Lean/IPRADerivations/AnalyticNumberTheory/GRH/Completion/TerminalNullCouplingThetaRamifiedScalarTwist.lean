@@ -1,6 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveScalarTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveDilationIndex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
+import IPRADerivations.Algebra.DividedPowers.CurveScalarTwist
 
 /-! # The ramified packet, dilation and integral twist from the scalar seed
 
@@ -14,6 +16,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (curve_scalar_twist)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open Primes (prime)
 open HeckeColengthResidueSums (scalarVector)

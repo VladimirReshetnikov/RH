@@ -1,10 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOrderProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
-import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
-import IPRADerivations.Algebra.FiniteSeries.MonomialRescale
+import IPRADerivations.Algebra.FiniteSeries.ExponentialProduct
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeries
 import IPRADerivations.Algebra.FiniteSeries.ScalarMap
 
 /-! # Addition in the parameter of the quadratic exponential
@@ -14,21 +9,19 @@ Taking a variable power only multiplies the parameter by the
 exponent. Use a normalized parameter in the successor step. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1750000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 
 theorem quadratic_add (p k F R S d h v : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -66,4 +59,4 @@ theorem quadratic_power (p k F R S d h j : PTm n)
 #print axioms quadratic_add
 #print axioms quadratic_power
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSeriesTwist
+import IPRADerivations.Algebra.DividedPowers.CurveSeriesTwist
 import IPRADerivations.Algebra.FiniteSeries.LiftedTwistFactor
 
 /-! # An integral twist from the polynomial test before lifting
@@ -7,23 +7,22 @@ The inverse is needed only modulo p. Use the computed coefficient
 lift in the primitive residue test and in the conclusion. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1950000
+set_option maxHeartbeats 2600000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open DividedPowers.TableRing DividedPowers.OrdinaryRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients OrdinaryRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open TableRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+
+variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] [UnitReduction]
 
 theorem curve_series_lifted_twist (p k F R S X d a h z j m P e u l g : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -60,4 +59,4 @@ theorem curve_series_lifted_twist (p k F R S X d a h z j m P e u l g : PTm n)
 
 #print axioms curve_series_lifted_twist
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

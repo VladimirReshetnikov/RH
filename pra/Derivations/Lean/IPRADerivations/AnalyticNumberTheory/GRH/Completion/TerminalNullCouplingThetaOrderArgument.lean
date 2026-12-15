@@ -1,7 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOrderWeight
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOrderProduct
 import IPRADerivations.Algebra.FiniteSeries.OffsetPower
 import IPRADerivations.Algebra.FiniteSeries.DegreeActions
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
+import IPRADerivations.Algebra.FiniteSeries.ExponentialProduct
 
 /-! Put the remaining powers of p into the exponential argument.
 

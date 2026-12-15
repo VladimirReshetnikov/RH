@@ -1,12 +1,12 @@
 import IPRADerivations.Algebra.DividedPowers.WeightedMarkedTheta
 import IPRADerivations.Algebra.DividedPowers.OrdinaryMarkedSquare
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTranslatedThetaAddition
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaGaussianRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuadraticPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
+import IPRADerivations.Algebra.DividedPowers.TranslatedTheta
+import IPRADerivations.Algebra.DividedPowers.GaussianQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticPower
 
 /-! # Comparing the two marked curves after clearing at p
 
@@ -22,6 +22,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (gaussian_quadratic)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)

@@ -1,5 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuadraticMap
+import IPRADerivations.Algebra.FiniteSeries.ClearedExponential
 import IPRADerivations.Algebra.FiniteSeries.ScaledActionMap
 
 /-! # Change the coefficient algebra in the cleared exponential
@@ -13,13 +12,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+variable [Coefficients]
+
+def jetExponential (p k F R S X d N A m : PTm n) :=
+  jetSum jetMainBody (pw p k) F N (succ m) (jetMainData p k F R S X d N A)
+omit [Coefficients] in
+ipra_subst jetExponential [subst_jetSum,subst_jetMainData]
+
+variable [ModularCoefficients]
 
 theorem jet_map_exponential (φ : PTm 2) (p k D R S J r s x X d N A m : PTm n)
     (hq : Γ ⊢[PRAAx] le one (pw p k))
@@ -34,4 +41,4 @@ theorem jet_map_exponential (φ : PTm 2) (p k D R S J r s x X d N A m : PTm n)
 
 #print axioms jet_map_exponential
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

@@ -1,9 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMainProduct
 import IPRADerivations.Algebra.FiniteSeries.EulerActions
 import IPRADerivations.Algebra.FiniteSeries.EulerPower
 import IPRADerivations.Combinatorics.BinomialOne
+import IPRADerivations.Algebra.FiniteSeries.ExponentialProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 
 /-! # Euler derivative of an exponential summand
 

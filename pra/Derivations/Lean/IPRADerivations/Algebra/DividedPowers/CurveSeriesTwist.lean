@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSeriesFactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTwistFactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesInitial
+import IPRADerivations.Algebra.DividedPowers.TranslatedFactor
+import IPRADerivations.Algebra.FiniteSeries.IntegralTwistFactor
 
 /-! # Integral twist from the rescaled parameter and a theta certificate
 
@@ -10,23 +9,22 @@ the theta polynomial. This proves the divisibility test on the full
 twist quotient, with no inverse of the parameter scale. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2350000
+set_option maxHeartbeats 2600000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open DividedPowers.TableRing DividedPowers.OrdinaryRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients OrdinaryRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open TableRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+
+variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] [UnitReduction]
 
 theorem translated_factor_dilation (p k F R S X d a m P : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -43,16 +41,9 @@ theorem translated_factor_dilation (p k F R S X d a m P : PTm n)
     let E t := evalJet q F R S m (succ d) t P
     Γ ⊢[PRAAx] jetDilation q F (succ d) p (E x₀) ≐ E x := by
   intro q D x y y₀ x₀ E
-  have fixed := (jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
-    (jet_rescale_fixed _ _ _ _ _ _ _ hq hF hR)
-  have lift := jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) fixed div
   refine (jet_dilation_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqTrans ?_
-  refine eval_jet_congr _ _ _ _ _ _ ?_ (.eqRefl _)
-  refine (jet_dilation_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqTrans ?_
-  refine (eval_jet_congr _ _ _ _ _ _ lift (.eqRefl _)).eqTrans ?_
-  exact (jet_rescale_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqSymm.eqTrans
-    (jet_rescale_congr _ _ _ _ _ (.eqRefl _)
-      (translated_x_polynomial p k F R S d a hp hq hF hR hd).eqSymm)
+  exact eval_jet_congr _ _ _ _ _ _
+    (translated_x_dilation_witness p k F R S X d a hp hq hF hR hd div) (.eqRefl _)
 
 theorem curve_series_integral_twist (p k F R S X d a h z j m P e u l g : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -88,4 +79,4 @@ theorem curve_series_integral_twist (p k F R S X d a h z j m P e u l g : PTm n)
 #print axioms translated_factor_dilation
 #print axioms curve_series_integral_twist
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

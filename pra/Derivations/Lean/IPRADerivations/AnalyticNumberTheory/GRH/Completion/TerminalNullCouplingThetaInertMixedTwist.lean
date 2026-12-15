@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.DividedPowers.DescendedLinearOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertResidue
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveMixedTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveTwistMap
+import IPRADerivations.Algebra.DividedPowers.CurveMixedTwist
 
 /-! # Both local conclusions with one symmetry speed
 
@@ -17,6 +17,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (curve_mixed_twist jet_map_curve_index jet_map_curve_series)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)

@@ -1,8 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.Algebra.DividedPowers.DerivativeMap
 import IPRADerivations.Algebra.DividedPowers.GaussianWeights
 import IPRADerivations.Algebra.FiniteSeries.MonomialScale
 import IPRADerivations.Algebra.FiniteSeries.EvenMonomialRead
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeries
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ExponentialWeightFactorial
 
 /-! # Reading the weighted Gaussian as a quadratic exponential
 
@@ -14,20 +15,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 2100000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open DividedPowers.TableRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients TableRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open LeanProofs.IPRA.Analysis.ExponentialScalar (weight weight_even)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
+
+variable [ModularCoefficients]
 
 theorem gaussian_even_rows (p k F R S d e u : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -90,4 +91,4 @@ theorem gaussian_quadratic (p k F R S d e u : PTm n)
 #print axioms gaussian_even_rows
 #print axioms gaussian_quadratic
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

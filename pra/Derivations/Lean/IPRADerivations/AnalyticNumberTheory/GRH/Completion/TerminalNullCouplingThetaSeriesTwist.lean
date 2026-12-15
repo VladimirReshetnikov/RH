@@ -1,7 +1,9 @@
 import IPRADerivations.Algebra.FiniteSeries.TwistSubstitution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesInitial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveConstant
+import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
 
 /-! # From the quotient test to the twist of any matrix row -/
 

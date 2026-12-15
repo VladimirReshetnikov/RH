@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaNetworkLift
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaExponentialMap
 import IPRADerivations.Algebra.FiniteSeries.RetractProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticMap
 
 /-! # Evaluate the full source series in a coefficient extension
 

@@ -277,7 +277,7 @@ after evaluation on the forms. The predicate \code{univariateJet} replaces the t
 
 \subsubsection{Test the quotient before substituting any form}\label{rh:acct:test-the-quotient-before-substituting-any-form}
 
-Write \texttt{N\ =\ d+1}, \texttt{q\ =\ p\^{}(2d)}. First compute the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnivariateCurve.lean}{univariate split
+Write \texttt{N\ =\ d+1}, \texttt{q\ =\ p\^{}(2d)}. First compute the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSeries.lean}{univariate split
 curve} (\code{splitSeries}, \code{curveSeries}) \texttt{Y} with \texttt{N} coefficients. Multiply
 the cleared core by the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticSeries.lean}{quadratic exponential} (\code{quadraticSeries})
 and include the parameter \texttt{X} by rescaling degree \texttt{j} by \texttt{X\^{}j}.
@@ -293,7 +293,7 @@ T(t) = Y(zt)^s
 Q(t) = T(t)^(q^N − 1) Y(t)
 \end{verbatim}
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesInitial.lean}{constant term calculation} (\code{split_series_initial}) and
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSeries.lean}{constant term calculation} (\code{split_series_initial}) and
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ModulusPeriod.lean}{period theorem} (\code{jet_modulus_period}) give \texttt{T\^{}(q\^{}N)\ =\ 1}.
 The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnitQuotient.lean}{inverse power} (\code{jetQuotient}) computes the quotient
 in the finite algebra, including when the algebra has zero divisors.

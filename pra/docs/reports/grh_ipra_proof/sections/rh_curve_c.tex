@@ -501,7 +501,7 @@ the derivative at p² remain inputs.
 
 The hypotheses of \code{translated_rational_action} are: \texttt{p} an odd prime, \(p^k\ge2\), \(D\ge1\), \(R<(p^k)^D\), \(d\ge1\), tables \texttt{A}, \texttt{B}, \texttt{C} with \(A(0)=0\) and \(B(0)=1\), and the certificate \amod{Algebra/DividedPowers/CurvePolynomialCertificate}{CurvePolynomialCertificate.curvePolynomialCertificate} for the speed \texttt{z} and the degree bound \texttt{m}. The certificate is a pair of identities in the ring of divided-power tables of length \texttt{d}, for \texttt{A}, \texttt{B}, \texttt{C} and their formal derivatives evaluated at the \texttt{x} column of the raw curve history (\code{polynomialIdentities}); it is a hypothesis about the raw history, tested at one row less than the desired precision. The conclusion is \(Y(zt)=g(Y)\) on the translated table for the computed polynomial \code{polynomialMapAction q D R S d a m A B C}. The criterion \code{inert_polynomial_equation} has the hypotheses of \code{inert_derivative_equation} with the action at \texttt{α} replaced by: \texttt{p} odd, tables \texttt{A}, \texttt{B}, \texttt{C} over the extension with \(A(0)=0\), \(B(0)=1\), and the certificate over the extension for the curve parameter \(\varphi(a)\) and the speed \texttt{α}. Its conclusion is again the packet and \code{curveDilation p d D D R S V a}. So the certificate is an input in addition to those named above.
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean}{addition law}
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedTheta.lean}{addition law}
 on the cleared history reads
 
 \begin{verbatim}
@@ -517,7 +517,7 @@ and \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/T
 give DQ + D′ = 0 and then the displayed identity. This argument
 also works in characteristic two.
 
-The theorem is \adecl{TerminalNullCouplingThetaTranslatedThetaAddition}{translated_theta_addition}. It assumes only \texttt{p} prime, \(p^k\ge2\), \(D\ge1\) and \(R<(p^k)^D\), and it holds for the theta column \texttt{T} and the \texttt{x} column of \code{clearedCurve p k D R S a b d} with any \texttt{b} and any coefficients \texttt{r}, \texttt{s}; the equality is in the ring of ordinary tables of length \(d+1\). The proof on raw tables is \amod{Algebra/DividedPowers/EulerThetaAddition}{EulerThetaAddition.euler_theta_addition}, and the two integration steps are \code{table_log_derivative_zero} and \code{table_log_derivative}.
+The theorem is \amod{Algebra/DividedPowers/TranslatedTheta}{TranslatedTheta.translated_theta_addition}. It assumes only \texttt{p} prime, \(p^k\ge2\), \(D\ge1\) and \(R<(p^k)^D\), and it holds for the theta column \texttt{T} and the \texttt{x} column of \code{clearedCurve p k D R S a b d} with any \texttt{b} and any coefficients \texttt{r}, \texttt{s}; the equality is in the ring of ordinary tables of length \(d+1\). The proof on raw tables is \amod{Algebra/DividedPowers/EulerThetaAddition}{EulerThetaAddition.euler_theta_addition}, and the two integration steps are \code{table_log_derivative_zero} and \code{table_log_derivative}.
 
 The regression tests \code{tests/euler_theta.py} exercise the identity
 over rings with zero divisors, perturb its last row and check
@@ -528,7 +528,7 @@ the degree-seven theta quotient modulo 37² and 53².
 \textbf{Items 6 and 7.} Write T for the theta series with the constant
 term of its logarithmic derivative\textquotesingle s derivative set to zero, and
 Q(h) for exp(p h t²). For F(t) = T(pt) Q(h) the
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesFactor.lean}{polynomial factor theorem} \adecl{TerminalNullCouplingThetaCurveSeriesFactor}{curve_series_factor}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFactor.lean}{polynomial factor theorem} \amod{Algebra/DividedPowers/TranslatedFactor}{TranslatedFactor.curve_series_factor}
 gives the following identity, also after rescaling t by X.
 
 \begin{verbatim}
@@ -537,14 +537,14 @@ F(zt) = F(t)^j P(x(pt)).
 
 Here \texttt{F} is \code{curveSeries p k F R S X d a h} and the identity is conditional. Besides \texttt{p} prime and the bounds on the coefficient packet, the theorem assumes \(P(0)=1\), \texttt{h} normalized, a pair \texttt{e}, \texttt{u} with \(-e=2u\), the balance \(pu+z^2h=jh\), and the polynomial test \amod{Algebra/DividedPowers/CurveThetaQuotient}{CurveThetaQuotient.curveThetaTest} for the curve parameter \texttt{a}, the speed \texttt{z}, the exponent \texttt{j}, the degree bound \texttt{m}, the polynomial \texttt{P} and the constant \texttt{e}. The test is one identity in the ring of divided-power tables of length \texttt{d}, between \texttt{P}, its first two formal derivatives and the \texttt{x} column of the raw history at the two speeds (\code{thetaPolynomialTest}).
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaQuotient.lean}{raw quotient} has
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedTheta.lean}{raw quotient} has
 an extra factor G(pt) with G′ = −e t G. For −e = 2u the
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGaussianRows.lean}{weighted Gaussian} is Q(pu).
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/GaussianQuadratic.lean}{weighted Gaussian} is Q(pu).
 Thus pu + z² h = j h absorbs the correction. The identities
 use integral tables throughout, even when 2 or a factorial
 is a zero divisor.
 
-The raw quotient is \adecl{TerminalNullCouplingThetaTranslatedThetaQuotient}{translated_theta_quotient}: under \(P(0)=1\) and the test \code{curveThetaTest} for an arbitrary \texttt{b}, the theta column \texttt{T} of the cleared curve satisfies \(T(zt)=T(t)^j\,G\,P(x)\), where \texttt{G} is the image of the table \code{gaussian q F R S (succ d) e} under the factorial weights. The Gaussian is evaluated by \adecl{TerminalNullCouplingThetaGaussianRows}{gaussian_quadratic}, and \code{quadratic_balance} combines it with the rescaled quadratic exponential \code{quadraticSeries} into its \texttt{j}-th power.
+The raw quotient is \amod{Algebra/DividedPowers/TranslatedTheta}{TranslatedTheta.translated_theta_quotient}: under \(P(0)=1\) and the test \code{curveThetaTest} for an arbitrary \texttt{b}, the theta column \texttt{T} of the cleared curve satisfies \(T(zt)=T(t)^j\,G\,P(x)\), where \texttt{G} is the image of the table \code{gaussian q F R S (succ d) e} under the factorial weights. The Gaussian is evaluated by \amod{Algebra/DividedPowers/GaussianQuadratic}{GaussianQuadratic.gaussian_quadratic}, and \code{quadratic_balance} combines it with the rescaled quadratic exponential \code{quadraticSeries} into its \texttt{j}-th power.
 
 The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThetaTest.lean}{degree-seven test}
 takes k² = 7, i² = −1, a² = 3k, z = ik and 14b + e = 4k.
@@ -593,9 +593,9 @@ U(l,m) = H(l,m) / C^(lm).
 
 The input at α gives H(0,1). The other three starting values of
 U are one. Both exponents obey the parallelogram identity, so
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesAddition.lean}{theta addition}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveSeriesAddition.lean}{theta addition}
 propagates divisibility of U along either coordinate. In
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveMixedGrid.lean}{the embedded induction}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveMixedGrid.lean}{the embedded induction}
 the quantifier-free test compares a table with the dilation
 of its computed quotient. The induction carries two neighbors
 at a time. First take rows 0 and 1, then any column.
@@ -605,7 +605,7 @@ At (δ,1) compare α − δ with (1 + α)α. The
 gives C\^{}(2δ) times two factors already known to be dilations.
 Cancel the principal factors and use the inverse of 2δ modulo
 the principal unit period to recover C. Thus
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveGridRatio.lean}{every H(l,m)}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveGridRatio.lean}{every H(l,m)}
 is a dilation. No new differential test is needed at l + mα.
 
 \textbf{Lifting the speed.} Put Z = l + mα and j = l² + δm².
@@ -615,12 +615,12 @@ at step i+1 is W(t)\^{}(j\^{}i) times the previous correction at Zt.
 uses this formula at each step. With q = p\^{}k and d+1 ≤ k the
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistLiftInverse.lean}{inverse residue}
 gj ≡ 1 modulo p suffices for the q\^{}k-th power lift at precision
-q\^{}(d+1). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveMixedTwist.lean}{twist theorem}
+q\^{}(d+1). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveMixedTwist.lean}{twist theorem}
 uses the resulting factor at the lifted generator.
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesMap.lean}{Transport of F}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveSeriesMap.lean}{Transport of F}
 identifies the extension series with the image of the base series.
 
-The statements are as follows. The theta addition for \texttt{F} is \adecl{TerminalNullCouplingThetaCurveSeriesAddition}{curve_series_addition}, the formula \code{ThetaPair} for \code{curveSeries} and the rescaled \texttt{x} column at arbitrary speeds \texttt{r}, \texttt{s}; it has no hypothesis beyond \texttt{p} prime and the bounds on the packet. The induction is \adecl{TerminalNullCouplingThetaCurveMixedGrid}{curve_mixed_grid}: for \texttt{p} prime and \(1\le d\le k\), from the index divisibility of the translated coordinate rescaled by \texttt{X}, the normalization of \texttt{α}, and the test \code{curveMixedTest} at \((0,1)\), the test holds at every \((l,m)\). The theorem \adecl{TerminalNullCouplingThetaCurveGridRatio}{curve_grid_ratio} adds \(\alpha^2=-\delta\), \texttt{p} odd, \(p\nmid\delta\), and the hypothesis that the ratio of \texttt{F} at \texttt{α} with exponent \texttt{δ} is a dilation by \texttt{p}; it concludes that \code{gridRatio} at every \((l,m)\) is a dilation by \texttt{p}. The composition identity is \code{mixed_ratio_special}. The iteration is \code{rescale_factor_power} and the inverse is \code{twist_lift_inverse}. The twist is \adecl{TerminalNullCouplingThetaCurveMixedTwist}{curve_mixed_twist}: for \(d+1\le k\), with the index divisibility, the same conditions on \texttt{p}, \texttt{α} and \texttt{δ}, the test \code{primitiveResidue} of order \(p^2-1\) for the lift of \(Z=l+m\alpha\), a number \texttt{g} with \(g\,(l^2+\delta m^2)\equiv1\) modulo \texttt{p}, and the hypotheses of \code{curve_series_factor} at the speed \texttt{α} with exponent \texttt{δ}, it concludes \code{integralTwist p k F R S d 2} at the lift of \texttt{Z} with the number \texttt{g} for \code{curveSeries p k F R S X d a h}. The transport is \code{jet_map_curve_series}.
+The statements are as follows. The theta addition for \texttt{F} is \amod{Algebra/DividedPowers/CurveSeriesAddition}{CurveSeriesAddition.curve_series_addition}, the formula \code{ThetaPair} for \code{curveSeries} and the rescaled \texttt{x} column at arbitrary speeds \texttt{r}, \texttt{s}; it has no hypothesis beyond \texttt{p} prime and the bounds on the packet. The induction is \amod{Algebra/DividedPowers/CurveMixedGrid}{CurveMixedGrid.curve_mixed_grid}: for \texttt{p} prime and \(1\le d\le k\), from the index divisibility of the translated coordinate rescaled by \texttt{X}, the normalization of \texttt{α}, and the test \code{curveMixedTest} at \((0,1)\), the test holds at every \((l,m)\). The theorem \amod{Algebra/DividedPowers/CurveGridRatio}{CurveGridRatio.curve_grid_ratio} adds \(\alpha^2=-\delta\), \texttt{p} odd, \(p\nmid\delta\), and the hypothesis that the ratio of \texttt{F} at \texttt{α} with exponent \texttt{δ} is a dilation by \texttt{p}; it concludes that \code{gridRatio} at every \((l,m)\) is a dilation by \texttt{p}. The composition identity is \code{mixed_ratio_special}. The iteration is \code{rescale_factor_power} and the inverse is \code{twist_lift_inverse}. The twist is \amod{Algebra/DividedPowers/CurveMixedTwist}{CurveMixedTwist.curve_mixed_twist}: for \(d+1\le k\), with the index divisibility, the same conditions on \texttt{p}, \texttt{α} and \texttt{δ}, the test \code{primitiveResidue} of order \(p^2-1\) for the lift of \(Z=l+m\alpha\), a number \texttt{g} with \(g\,(l^2+\delta m^2)\equiv1\) modulo \texttt{p}, and the hypotheses of \code{curve_series_factor} at the speed \texttt{α} with exponent \texttt{δ}, it concludes \code{integralTwist p k F R S d 2} at the lift of \texttt{Z} with the number \texttt{g} for \code{curveSeries p k F R S X d a h}. The transport is \code{jet_map_curve_series}.
 
 The mixed-ratio tests \code{tests/mixed_theta.py} check 32 lattice points
 each at p = 3 and 5, through degree p²−1. At both primes F fails
@@ -916,14 +916,14 @@ Start with a unit b modulo p, the \href{\AmendURL/pra/Derivations/Lean/IPRADeriv
 at speed −ρb and a scalar w whose lift has the prescribed primitive
 residue. The packet has ρ² = pU and UV = 1. The lift of w supplies the
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedCoordinate.lean}{coordinate change} and the
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTwist.lean}{twist}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveScalarTwist.lean}{scalar ratio}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalarTwist.lean}{twist}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveScalarTwist.lean}{scalar ratio}
 has exponent w², so the twist uses the inverse-square weight and
 works for every h. The same seed also gives the
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedMatrixTests.lean}{matrix twists} for all programs.
 
 The coordinate change is \adecl{TerminalNullCouplingThetaRamifiedCoordinate}{ramified_coordinate_change}. For \texttt{p} prime, \(k\ge1\), \(D\ge1\), \(R<(p^k)^D\), \(d\ge1\), \(p\nmid w\) and \code{primitiveResidue} of order \(p-1\) for the lift \texttt{Z} of \texttt{w}, the computed series \code{ramifiedCoordinate p k D R S d a w} has order at least two and satisfies \texttt{T\ =\ H(y)} for the parameter \texttt{T} of width \(p-1\). The series is the orbit coordinate \code{orbitCoordinate} of Section~\ref{rh:acct:computing-the-coordinate-by-a-cyclic-action} for \texttt{Z} and for the polynomial \texttt{F\_m}, \(m=w^{p^{k-1}}\), of \code{translated_prime_lift} (Section~\ref{rh:acct:positive-integer-actions}), so no action identity is a hypothesis. The form \code{ramified_coordinate_of_packet} takes the bounds from a packet at precision \(p^{2d}\).
 
-The scalar ratio is \adecl{TerminalNullCouplingThetaCurveScalarTwist}{curve_scalar_ratio}. For \texttt{p} prime, \(1\le d\le k\), a coefficient packet of degree \(F\ge1\) and the index divisibility of the translated coordinate rescaled by \texttt{X}, it proves that the ratio \code{thetaRatio} of the series \code{curveSeries p k F R S X d a h} at the integer speed \texttt{w} with exponent \(w^2\) is a dilation by \texttt{p}. The proof is the horizontal induction of Section~\ref{rh:acct:the-two-inert-tests} along \(m=0\), started at the two trivial ratios at the speeds 0 and 1. It uses no theta test and no polynomial \texttt{P}, and \texttt{h} is arbitrary. The theorem \code{curve_scalar_twist} adds \(p\ge3\), \(d+1\le k\), \(p\nmid w\) and \code{primitiveResidue} for the lift of \texttt{w}, and concludes \code{integralTwist p k F R S d one} at the lift with the seed \code{inverseWeight p w}. This seed is \(w^{p-3}\), an inverse of \(w^2\) modulo \texttt{p} (\code{inverse_weight_square}).
+The scalar ratio is \amod{Algebra/DividedPowers/CurveScalarTwist}{CurveScalarTwist.curve_scalar_ratio}. For \texttt{p} prime, \(1\le d\le k\), a coefficient packet of degree \(F\ge1\) and the index divisibility of the translated coordinate rescaled by \texttt{X}, it proves that the ratio \code{thetaRatio} of the series \code{curveSeries p k F R S X d a h} at the integer speed \texttt{w} with exponent \(w^2\) is a dilation by \texttt{p}. The proof is the horizontal induction of Section~\ref{rh:acct:the-two-inert-tests} along \(m=0\), started at the two trivial ratios at the speeds 0 and 1. It uses no theta test and no polynomial \texttt{P}, and \texttt{h} is arbitrary. The theorem \code{curve_scalar_twist} adds \(p\ge3\), \(d+1\le k\), \(p\nmid w\) and \code{primitiveResidue} for the lift of \texttt{w}, and concludes \code{integralTwist p k F R S d one} at the lift with the seed \code{inverseWeight p w}. This seed is \(w^{p-3}\), an inverse of \(w^2\) modulo \texttt{p} (\code{inverse_weight_square}).
 
 The twist from the dilation is \adecl{TerminalNullCouplingThetaRamifiedScalarTwist}{ramified_dilation_twist}. For \texttt{p} prime, \(d\ge1\), \(D\ge1\), \(R<q^D\), \(p-1\ge2\), \(p\nmid w\), \code{primitiveResidue} for the lift of \texttt{w} and \code{curveDilation p d D (monus p one) R S V a}, it concludes the integral twist of \code{curveSeries p (d+d) D R S X d a h} at the lift of \texttt{w}, for every \texttt{h}. The index divisibility comes from \code{curve_symmetry_index} (Section~\ref{rh:acct:from-one-polynomial-to-the-integral-twist}) with the seed \code{prime_orbit_seed} and the action \code{translated_prime_lift}. The theorem \code{ramified_scalar_twist} has the hypotheses of \code{ramified_scalar_equation} and adds this twist to its conclusion.
 

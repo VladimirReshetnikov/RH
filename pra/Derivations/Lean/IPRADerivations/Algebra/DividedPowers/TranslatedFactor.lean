@@ -1,37 +1,31 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTranslatedThetaQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaGaussianRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuadraticPower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
+import IPRADerivations.Algebra.DividedPowers.TranslatedSeries
+import IPRADerivations.Algebra.DividedPowers.TranslatedTheta
+import IPRADerivations.Algebra.DividedPowers.GaussianQuadratic
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFactor
+import IPRADerivations.Algebra.FiniteSeries.QuadraticPower
 
-/-! # The polynomial factor of the rescaled curve series
+/-! # Polynomial factor for the quadratically corrected series
 
-The stored curve omits the quadratic term. Its quotient has
-a Gaussian correction of parameter e. Choose −e = 2u and
-p u + z² h = j h. The two exponentials then combine into the
-j-th power of the original quadratic exponential. -/
+The scalar balance absorbs the weighted Gaussian into the change
+of scale of the quadratic exponential. The remaining factor is a
+polynomial in the translated cubic coordinate. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2350000
+set_option maxHeartbeats 1950000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open DividedPowers.TableRing DividedPowers.OrdinaryRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients OrdinaryRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open TableRing
+
+variable [ModularCoefficients]
 
 theorem quadratic_balance (p k F R S d h z j e u : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -87,4 +81,4 @@ theorem curve_series_factor (p k F R S X d a h z j m P e u : PTm n)
 #print axioms quadratic_balance
 #print axioms curve_series_factor
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

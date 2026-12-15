@@ -1,5 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveJetDilation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSeriesAddition
+import IPRADerivations.Algebra.DividedPowers.CurveSeriesAddition
 import IPRADerivations.Algebra.DividedPowers.MixedRatioStep
 import IPRADerivations.Algebra.DividedPowers.MixedRatioInitial
 
@@ -11,30 +10,31 @@ Use the ordinary jet ring to prove the successor step and recover
 the embedded formula at the end of each step. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2200000
+set_option maxHeartbeats 2600000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open DividedPowers.TableRing DividedPowers.OrdinaryRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open Coefficients OrdinaryRing
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+open TableRing
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+
+variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] [UnitReduction]
 
 def curveMixedTest (p k F R S X d a h α δ l m : PTm n) :=
   let q := pw p k
   let U := mixedRatio q F R S (succ d) (curveSeries p k F R S X d a h) α δ l m
   jetDilation q F (succ d) p (indexQuotient p F (succ d) U) ≐ U
+omit [Coefficients] in
 ipra_subst curveMixedTest [subst_jetDilation,subst_indexQuotient,subst_mixedRatio,subst_curveSeries,pw]
 
+omit [MonicCoefficients] in
 theorem curve_mixed_iff (p k F R S X d a h α δ l m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d) (hk : Γ ⊢[PRAAx] le d k)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) :
@@ -104,4 +104,4 @@ theorem curve_mixed_vertical_step (p k F R S X d a h α δ l m : PTm n)
 #print axioms curve_mixed_horizontal_step
 #print axioms curve_mixed_vertical_step
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

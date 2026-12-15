@@ -770,6 +770,20 @@ test to divide the exceptional reciprocal coefficient by p.
 equation with a free coefficient width and a parameter satisfying
 X^(p²−1) = pU. The projection period is independent of that width.
 
+## Quadratic corrections and integral twists
+
+[TranslatedSeries](TranslatedSeries.lean) constructs the corrected curve
+series. [TranslatedTheta](TranslatedTheta.lean) proves the addition and
+quotient laws. [TranslatedFactor](TranslatedFactor.lean) identifies the
+polynomial factor after a speed change. The induction in
+[CurveMixedGrid](CurveMixedGrid.lean) extends the two starting ratios to
+every mixed speed.
+
+[InternalQuadraticTwist](InternalQuadraticTwist.lean) chooses a primitive
+lift and an inverse norm from a nonsplit quadratic symmetry inside the
+coefficient algebra. [SepticSquareTwist](SepticSquareTwist.lean) applies
+this to the quartic parameter at primes congruent to 5, 13 or 17 modulo 28.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

@@ -56,6 +56,29 @@ theorem index_divisible_iff_dilation (p k F R S d T : PTm n)
 
 variable [ModularCoefficients] [MonicCoefficients]
 
+theorem translated_x_dilation_witness (p k F R S X d a : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) (hd : Γ ⊢[PRAAx] le one d)
+    (div : let q := pw p k
+      Γ ⊢[PRAAx] indexDivisible p F (succ d)
+        (jetRescale q F R S (succ d) X (translatedCoordinate p k F R S d a))) :
+    let q := pw p k
+    let D := jetRescale q F R S (succ d) X
+    let x := D (translatedX p k F R S d a)
+    let y := D (translatedCoordinate p k F R S d a)
+    let y₀ := indexQuotient p F (succ d) y
+    let x₀ := evalJet q F R S d (succ d) y₀ (cubicIteration q F R S d a d)
+    Γ ⊢[PRAAx] jetDilation q F (succ d) p x₀ ≐ x := by
+  intro q D x y y₀ x₀
+  have fixed := (jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
+    (jet_rescale_fixed _ _ _ _ _ _ _ hq hF hR)
+  have lift := jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) fixed div
+  refine (jet_dilation_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqTrans ?_
+  refine (eval_jet_congr _ _ _ _ _ _ lift (.eqRefl _)).eqTrans ?_
+  exact (jet_rescale_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqSymm.eqTrans
+    (jet_rescale_congr _ _ _ _ _ (.eqRefl _)
+      (translated_x_polynomial p k F R S d a hp hq hF hR hd).eqSymm)
+
 theorem translated_x_dilation (p k F R S X d a : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d) (hk : Γ ⊢[PRAAx] le d k)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
@@ -67,18 +90,9 @@ theorem translated_x_dilation (p k F R S X d a : PTm n)
     let c : TableContext Γ := ⟨q, F, R, S, succ d, hq, hF, hR⟩
     IsDilation c p (ofJet c (jetRescale q F R S (succ d) X (translatedX p k F R S d a))) := by
   intro q hq c
-  let y := jetRescale q F R S (succ d) X (translatedCoordinate p k F R S d a)
-  have fixed := (jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
-    (jet_rescale_fixed _ _ _ _ _ _ _ hq hF hR)
-  have lift := jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) fixed div
-  refine ⟨evalJet q F R S d (succ d) (indexQuotient p F (succ d) y)
-    (cubicIteration q F R S d a d), of_jet_congr c ?_⟩
-  refine (jet_dilation_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqTrans ?_
-  refine (eval_jet_congr _ _ _ _ _ _ lift (.eqRefl _)).eqTrans ?_
-  exact (jet_rescale_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqSymm.eqTrans
-    (jet_rescale_congr _ _ _ _ _ (.eqRefl _)
-      (translated_x_polynomial p k F R S d a hp hq hF hR hd).eqSymm)
+  exact ⟨_, of_jet_congr c (translated_x_dilation_witness p k F R S X d a hp hq hF hR hd div)⟩
 
+#print axioms translated_x_dilation_witness
 #print axioms rescaled_principal
 #print axioms index_divisible_iff_dilation
 #print axioms translated_x_dilation
