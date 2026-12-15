@@ -33,7 +33,7 @@ variable [IsDomain M] [CharZero M] [IsDomain R] [IsIntegrallyClosed R]
 theorem OddCoordinate.inert_sign_of_tangent (h : OddCoordinate a z V P d)
     (aux : InertTangent M a ρ p) (hp : p.Prime) (degree : 2*d+1 = p*p)
     (two : IsUnit (2 : R)) (nz : z ≠ 0) (zero : ρ z = 0)
-    (good : IsUnit ((ρ a)^4 - 64)) (ne : ρ a ≠ 0) (fixed : ((ρ a)^2)^(p*p) = (ρ a)^2) :
+    (good : IsUnit ((ρ a)^4 - 64)) (top : V.coeff (p*p) = 1) :
     ∃ (D : R[X]) (j : ℕ), jacobian V P = C z * D ∧ OddIdentities a z V P D d ∧
       (j = 1 ∨ j = p-1) ∧ V.map ρ = C ((j : S)^2) * X^(p*p) ∧ P.map ρ = 1 ∧
       D.map ρ = C (j : S) * H (C (ρ a)) X ^ d := by
@@ -45,7 +45,7 @@ theorem OddCoordinate.inert_sign_of_tangent (h : OddCoordinate a z V P d)
   have odd := hp.eq_two_or_odd.resolve_left (by intro eq; rw [eq] at degree; omega)
   have half : 2*(p/2)+1 = p := by omega
   have reduced := cover.map (φ.comp ι)
-  obtain ⟨b, _, root, num, den, vel⟩ :=
+  obtain ⟨b, _, _, num, den, vel⟩ :=
     reduced.inert_shape_of_contraction hp half degree unit good j (by
       intro E row first
       have ji : jacobian (V.map ι) (P.map ι) = C (ι z) * D.map ι := by
@@ -53,7 +53,8 @@ theorem OddCoordinate.inert_sign_of_tangent (h : OddCoordinate a z V P d)
       have vanish := (h.map ι).inert_velocity k ji φ half unit nonzero diff (E := E)
         (by rw [map_map]; exact row)
       rw [first.tangent unit good, vanish, zero_pow (by decide : 2 ≠ 0)])
-  obtain ⟨j, sign, eq⟩ := reduced.sign_numeral hp degree (sq p).symm root num den vel ne fixed
+  obtain ⟨j, sign, eq⟩ := OddCover.sign_of_top hp
+    (by rw [coeff_map, top, map_one]) num
   exact ⟨D, j, jac, ids, sign, by rw [eq, num], den, by rw [eq, vel]⟩
 
 #print axioms OddCoordinate.map

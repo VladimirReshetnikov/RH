@@ -48,8 +48,7 @@ theorem inert_base_realization {L K : Type*} [CommRing L] [IsDomain L]
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
     (symmetry : TangentCoordinate v (-((2*r₀+1 : ℕ) : L)) V₀ P₀ r₀)
     (prime₀ : p₀.Prime) (twoUnit : IsUnit (2 : L))
-    (good : IsUnit (v^4 - 64)) (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀)))
-    (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2) :
+    (good : IsUnit (v^4 - 64)) (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀))) :
     let p := (num p₀ : PTm n)
     let hp := num_prime (Γ := Γ) prime₀
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -90,7 +89,7 @@ theorem inert_base_realization {L K : Type*} [CommRing L] [IsDomain L]
         (jetMap φ (succ d) x (curveSeries p k D R S X d a h)) ⋏
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
   intro p hp
-  obtain ⟨r, V, P, degree, first, _⟩ := Kummer.prime_multiplication ρ prime₀ twoUnit good
+  obtain ⟨r, V, P, degree, first, top⟩ := Kummer.prime_multiplication ρ prime₀ twoUnit good
   have reduced : IsUnit ((ρ v)^4 - 64) := by
     simpa only [map_sub, map_pow, map_ofNat] using good.map ρ
   have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd_of_square degree
@@ -98,7 +97,7 @@ theorem inert_base_realization {L K : Type*} [CommRing L] [IsDomain L]
   have aux := InertTangent.of_nonsquare ρ symmetry prime₀ twoUnit nonsquare
   have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
   obtain ⟨b, hb, action⟩ := inert_model_action ρ kernel first aux prime₀
-    degree twoUnit nz reduced ne fixed p hp (.eqRefl _) odd
+    degree twoUnit nz reduced top p hp (.eqRefl _) odd
   refine ⟨b, hb, ?_⟩
   intro d S a s hd δ k q D u R J r x y α hq φ ψ hD hR baseCtx τ base
   have dim := ExponentialScales.inert_degree p hp.andE₁

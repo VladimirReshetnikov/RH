@@ -541,7 +541,9 @@ reduction detect divisibility by it, and that its velocity multiplier
 have a numeral representative.
 
 [OddMapSign](OddMapSign.lean) compares the squared parameters by
-evaluating the curve equation at one. [OddMapInertSign](OddMapInertSign.lean)
+evaluating the curve equation at one. For a monic numerator,
+the leading coefficient alone gives the sign even at parameter zero.
+[OddMapInertSign](OddMapInertSign.lean)
 obtains a numeral representative for the multiplier when the reduced
 parameter is nonzero and its square is fixed by the second Frobenius.
 

@@ -34,7 +34,7 @@ theorem inert_model_action {L M K : Type*} [CommRing L] [IsDomain L]
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64))
-    (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2)
+    (top : V.coeff (p₀*p₀) = 1)
     (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (modulus : Γ ⊢[PRAAx] num p₀ ≐ p)
     (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -51,7 +51,7 @@ theorem inert_model_action {L M K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier ctx, φ v = constantTable ctx a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p (d+d) D D R S d a (actionScalar q D R S p) b f := by
   obtain ⟨b, hb, action⟩ := exists_signed_square_action ρ kernel first aux prime₀ degree
-    twoUnit nz good ne fixed p hp modulus odd
+    twoUnit nz good top p hp modulus odd
   refine ⟨b, hb, ?_⟩
   intro d S a hd q j D u R hq hD hR ctx
   have hk := le_trans hd (le_add_right d d)

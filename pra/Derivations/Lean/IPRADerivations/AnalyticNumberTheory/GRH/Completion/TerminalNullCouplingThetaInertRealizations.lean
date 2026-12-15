@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.KummerCoordinate
 import IPRADerivations.Foundations.NumeralParity
 import IPRADerivations.Algebra.DividedPowers.OddMapQuadraticSpeed
 import IPRADerivations.Algebra.PolynomialWords.QuadraticNumeral
@@ -41,15 +42,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem inert_realizations {L L₀ K : Type*} [CommRing L] [IsDomain L]
     [IsIntegrallyClosed L] [CommRing L₀] [IsDomain L₀] [IsIntegrallyClosed L₀] [CharZero L₀]
-    [CommRing K] [IsDomain K] {p₀ r r₀ : ℕ} [CharP K p₀]
-    {v : L} {V P : Polynomial L} {z₀ : L₀} {V₀ P₀ : Polynomial L₀}
+    [CommRing K] [IsDomain K] {p₀ r₀ : ℕ} [CharP K p₀]
+    {v : L} {z₀ : L₀} {V₀ P₀ : Polynomial L₀}
     (ι : L →+* L₀) (π : L₀ →+* K) (kernel : ∀ x, π (ι x) = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (symmetry : OddCoordinate (ι v) z₀ V₀ P₀ r₀)
-    (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀) (twoUnit : IsUnit (2 : L))
-    (good : IsUnit ((π (ι v))^4 - 64))
+    (symmetry : OddCoordinate (ι v) z₀ V₀ P₀ r₀)
+    (prime₀ : p₀.Prime) (twoUnit : IsUnit (2 : L))
+    (good : IsUnit (v^4 - 64))
     (square : (π z₀)^2 = -((2*r₀+1 : ℕ) : K))
-    (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀)))
-    (ne : π (ι v) ≠ 0) (fixed : ((π (ι v))^2)^(p₀*p₀) = (π (ι v))^2) :
+    (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀))) :
     let p := (num p₀ : PTm n)
     let hp := num_prime (Γ := Γ) prime₀
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -95,11 +95,15 @@ theorem inert_realizations {L L₀ K : Type*} [CommRing L] [IsDomain L]
         (jetMap φ (succ d) x (curveSeries p k D R S X d a h)) ⋏
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
   intro p hp
-  have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd_of_square degree
   obtain ⟨nz, aux, W₀, ids⟩ := symmetry.inert_data ι π prime₀ twoUnit square nonsquare
+  letI := charZero_of_residue_map (π.comp ι) prime₀.one_lt nz
+  obtain ⟨r, V, P, degree, first, top⟩ := Kummer.prime_multiplication (π.comp ι) prime₀ twoUnit good
+  have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd_of_square degree
+  have reduced : IsUnit (((π.comp ι) v)^4 - 64) := by
+    simpa only [map_sub, map_pow, map_ofNat] using good.map (π.comp ι)
   have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
   obtain ⟨b, hb, action⟩ := inert_model_action (π.comp ι) kernel first aux prime₀
-    degree twoUnit nz good ne fixed p hp (.eqRefl _) odd
+    degree twoUnit nz reduced top p hp (.eqRefl _) odd
   refine ⟨b, hb, ?_⟩
   intro d S a s b₁ hd δ k q D u R J r x y α hq maps split ctx φ ψ hD hR baseCtx τ base χ param speed slope
   have hk := le_trans hd (le_add_right d d)

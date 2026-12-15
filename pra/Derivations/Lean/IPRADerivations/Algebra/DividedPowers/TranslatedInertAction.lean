@@ -41,7 +41,7 @@ theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64))
-    (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2) :
+    (top : V.coeff (p₀*p₀) = 1) :
     ∃ (W : Polynomial L) (j : ℕ), jacobian V P = Polynomial.C (p₀ : L) * W ∧
       (j = 1 ∨ j = p₀-1) ∧
       ∀ (m : ℕ) (p k D I R S d a b A B C : PTm n)
@@ -65,7 +65,7 @@ theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
           (polynomialMapAction q D R S d a (num m) A B C)) := by
   have zeroSpeed : ρ (p₀ : L) = 0 := by rw [map_natCast, CharP.cast_eq_zero K p₀]
   obtain ⟨W, j, jac, ids, sign, numV, den, vel⟩ :=
-    first.inert_sign_of_tangent aux prime₀ degree twoUnit nz zeroSpeed good ne fixed
+    first.inert_sign_of_tangent aux prime₀ degree twoUnit nz zeroSpeed good top
   refine ⟨W, j, jac, sign, ?_⟩
   intro m p k D I R S d a b A B C hp hq hD hR hd odd hi short hk modulus index lift hom hA hB
     q c z φ base ra rb rc

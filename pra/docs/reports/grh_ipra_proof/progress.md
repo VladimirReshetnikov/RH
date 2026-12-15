@@ -1295,3 +1295,16 @@ now constructs the multiplication map. This version needs the unit
 condition on the integral model itself. The construction is in Lean
 for each fixed prime. The symmetry, model and base realization remain
 inputs to the iPRA application.
+
+## A sign without restrictions on the reduced parameter
+
+The leading coefficient of the numerator of the multiplication
+map is one. After both contractions it is the square of the velocity
+multiplier. [sign_of_top](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapSign.lean)
+therefore gives a sign without the assumptions that the reduced
+parameter is nonzero or its square fixed by the second Frobenius.
+
+Both [inert_base_realization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseRealization.lean)
+and [inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean)
+now construct multiplication and use this sign test. Both require
+the discriminant factor to be a unit in the integral model.

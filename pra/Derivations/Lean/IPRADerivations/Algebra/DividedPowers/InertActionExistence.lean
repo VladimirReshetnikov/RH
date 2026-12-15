@@ -41,7 +41,7 @@ theorem exists_translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64))
-    (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2) :
+    (top : V.coeff (p₀*p₀) = 1) :
     ∃ j : ℕ, (j = 1 ∨ j = p₀-1) ∧
       ∀ (p k D I R S d a b : PTm n)
         (_hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -58,7 +58,7 @@ theorem exists_translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b f := by
   obtain ⟨W, j, _, sign, action⟩ :=
-    translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good ne fixed
+    translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good top
   refine ⟨j, sign, ?_⟩
   intro p k D I R S d a b hp hq hD hR hd odd hi short hk modulus index lift hom q c z φ base
   obtain ⟨m, A, B, C, ha, hb, ra, rb, rc⟩ := initial_action_rows c hd φ V P W first.v0 first.p0

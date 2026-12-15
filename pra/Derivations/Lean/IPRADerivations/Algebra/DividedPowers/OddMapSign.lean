@@ -5,7 +5,8 @@ import Mathlib.Algebra.CharP.Frobenius
 
 Evaluate the curve equation at one. When the squared parameter is
 nonzero and fixed by the given Frobenius power, this forces a fourth
-root of unity to be a sign. No assertion is made at parameter zero. -/
+root of unity to be a sign. For a monic numerator the leading
+coefficient gives the sign test even at parameter zero. -/
 
 set_option autoImplicit false
 
@@ -42,6 +43,19 @@ theorem parameter_relation (h : OddCover a a V P D r)
   rw [lhs, fr, rhs, mul_add] at row
   exact add_left_cancel row
 
+theorem sign_of_square [IsDomain R] (hp : p.Prime) (one : b^2 = 1) :
+    ∃ j : ℕ, (j = 1 ∨ j = p-1) ∧ (j : R) = b := by
+  rcases sq_eq_one_iff.mp one with pos | neg
+  · exact ⟨1, Or.inl rfl, by rw [Nat.cast_one, pos]⟩
+  · exact ⟨p-1, Or.inr rfl, by rw [Nat.cast_sub hp.pos, Nat.cast_one,
+      CharP.cast_eq_zero R p, zero_sub, neg]⟩
+
+theorem sign_of_top [IsDomain R] (hp : p.Prime) (top : V.coeff ν = 1)
+    (num : V = C (b^2) * X^ν) :
+    ∃ j : ℕ, (j = 1 ∨ j = p-1) ∧ (j : R) = b := by
+  apply sign_of_square hp
+  rwa [num, coeff_C_mul_X_pow, if_pos rfl] at top
+
 theorem sign_numeral [IsDomain R] (h : OddCover a a V P D r)
     (hp : p.Prime) (degree : 2*r+1 = ν) (power : ν = p^ℓ)
     (root : b^4 = 1) (num : V = C (b^2) * X^ν) (den : P = 1)
@@ -51,12 +65,10 @@ theorem sign_numeral [IsDomain R] (h : OddCover a a V P D r)
   have eq := h.parameter_relation hp degree power root num den vel
   rw [fixed] at eq
   have one : b^2 = 1 := mul_right_cancel₀ (pow_ne_zero 2 nz) (eq.trans (one_mul _).symm)
-  rcases sq_eq_one_iff.mp one with pos | neg
-  · exact ⟨1, Or.inl rfl, by rw [Nat.cast_one, pos]⟩
-  · exact ⟨p-1, Or.inr rfl, by rw [Nat.cast_sub hp.pos, Nat.cast_one,
-      CharP.cast_eq_zero R p, zero_sub, neg]⟩
+  exact sign_of_square hp one
 
 #print axioms parameter_relation
+#print axioms sign_of_top
 #print axioms sign_numeral
 
 end LeanProofs.IPRA.Algebra.DividedPowers.RationalMap.OddCover

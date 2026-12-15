@@ -43,7 +43,7 @@ theorem exists_signed_square_action {L M K : Type*} [CommRing L] [IsDomain L]
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64))
-    (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2)
+    (top : V.coeff (p₀*p₀) = 1)
     (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (modulus : Γ ⊢[PRAAx] num p₀ ≐ p)
     (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -59,7 +59,7 @@ theorem exists_signed_square_action {L M K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p k D D R S d a z b f := by
   obtain ⟨j, sign, act⟩ :=
-    exists_translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good ne fixed
+    exists_translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good top
   refine ⟨num j, ?_, ?_⟩
   · have bound := prime₀.two_le
     have small := CrtBijection.rem_small (Γ := Γ) (num_pos prime₀.pos) (num_lt (a := j) (by omega))
