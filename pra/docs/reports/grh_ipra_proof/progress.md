@@ -749,3 +749,18 @@ with multiplication by this factor.
 therefore reduces the modular comparison to agreement on degree-d
 words in one quartic extension. The factorization proving this
 agreement and the rational value identity still need proofs.
+
+[three_grid_rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridRows.lean)
+uses the inverse fourth root of 28 to prescribe the residual factor
+and proves the rescaling identity for the powered grid. Each row
+in each copy has weight five.
+[three_grid_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridFactors.lean)
+deduces agreement for all degree-d entries from factorizations of
+the individual rows. The slope program supplies the order condition
+on each correction.
+[three_source_of_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridReduction.lean)
+therefore leaves two concrete tasks for positive degree. Prove the
+row factorizations for the curve in the extension and identify the
+rational vacuum coefficient using an integral prefactor and the
+fifth power of the grid table. The row hypothesis does not involve
+the choice of that rational prefactor.
