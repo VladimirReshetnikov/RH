@@ -14351,6 +14351,8 @@ import IPRADerivations.Algebra.FiniteFields.QuadraticGenerator
 import IPRADerivations.Algebra.FiniteFields.ConjugateSquare
 import IPRADerivations.Algebra.FiniteFields.ConjugateNorm
 import IPRADerivations.Algebra.FiniteFields.QuadraticNorm
+import IPRADerivations.Algebra.FiniteFields.QuadraticNormOrder
+import IPRADerivations.Algebra.FiniteFields.QuadraticNormInverse
 import IPRADerivations.Algebra.FiniteFields.Words.Constants
 import IPRADerivations.Algebra.FiniteFields.Words.OrderRoot
 import IPRADerivations.Algebra.FiniteFields.Words.RootIndex

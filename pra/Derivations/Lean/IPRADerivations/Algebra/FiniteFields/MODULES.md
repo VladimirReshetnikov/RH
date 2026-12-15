@@ -130,3 +130,5 @@ Back to the [proof guide](README.md).
 | [`ConjugateSquare`](ConjugateSquare.lean) | Frobenius sends a nonscalar with scalar square to its additive inverse. |
 | [`ConjugateNorm`](ConjugateNorm.lean) | Multiply a sum by its conjugate to evaluate the norm. |
 | [`QuadraticNorm`](QuadraticNorm.lean) | Compute the generator norm from its two base-p digits. |
+| [`QuadraticNormOrder`](QuadraticNormOrder.lean) | Prove that the norm has order p − 1 for an arbitrary defining constant. |
+| [`QuadraticNormInverse`](QuadraticNormInverse.lean) | Produce a pair of positive digits and an inverse of the quadratic form modulo p. |

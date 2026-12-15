@@ -19,6 +19,8 @@ When `X² + c` has no root modulo the prime `p`, [Quadratic](Quadratic.lean) bui
 
 For digits `x, y`, the [generator norm](QuadraticNorm.lean) is `x² + c y²` modulo `p`. This follows from the [Frobenius action](ConjugateSquare.lean) and [difference of squares](ConjugateNorm.lean).
 
+The norm has [order p − 1](QuadraticNormOrder.lean). The [inverse norm construction](QuadraticNormInverse.lean) chooses both digits and a prime-to-p inverse by bounded programs.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).
