@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRescaledCoefficient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedPacket
-import IPRADerivations.Algebra.FiniteSeries.RationalRootFold
+import IPRADerivations.Algebra.FiniteSeries.RationalDegreeFactor
 import IPRADerivations.Foundations.NumeralPrimes
 
 /-! # From a scaled entry to the scalar target at three
@@ -22,7 +22,6 @@ open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num)
 open Primes (prime)
 open TerminalJetExponential (inertDegree)
 open ModularArithmetic (primePowerInverse prime_power_inverse base_divides_power)
-open HeckeColengthResidueAlgebra (product_congr)
 open HeckeColengthResidueSums (scalarVector)
 open RationalDeterminantPrimeIntegral (integral)
 open RationalArithmetic (multiply)
@@ -52,10 +51,11 @@ theorem three_scaled_target (d S y a : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   have packet := (inert_signed_action q p D S j two hp.andE₁ (le_trans hp.andE₁ (le_base_pw hk))
     (base_divides_power p k hp.andE₁ hk) (MonicBasis.inert_degree p hp.andE₁)
     (prime_power_inverse p k two hp hk hb)).andE₁
-  have scale := rescaled_of_power p D D d R S (L u) V y hp packet h.andE₁
-  have full := RationalPrimeDivisibility.scalar_shift p k d k d y hp (.eqRefl _) h.andE₁
-  exact .andI full.andE₁ ((product_congr _ _ _ (.eqRefl _) (h.andE₂.eqTrans scale.andE₂)).eqTrans
-    (rescaled_target p D D d R S (L u) V y hp packet scale.andE₁))
+  have params := packet.andE₂.andE₂.andE₂.andE₂.andE₂
+  have eqs := params.andE₂.andE₂.andE₂
+  have hD := le_trans Common.one_le_two params.andE₁
+  exact scaled_entry_target p D R S D X (L u) V d y a hp packet.andE₂.andE₁ hD
+    params.andE₂.andE₁ hD h eqs.andE₁ eqs.andE₂
 
 #print axioms three_scaled_target
 

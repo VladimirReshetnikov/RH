@@ -1380,6 +1380,10 @@ the stored rational polynomial product with modular jet multiplication.
 [RationalRootDescent](RationalRootDescent.lean) retracts a scaled entry
 when the forward map preserves powers and natural scalars.
 [RationalRootUnscale](RationalRootUnscale.lean) reverses an invertible change of variable at a single word, including zero reads in arbitrary degrees.
+[RationalDegreeFactor](RationalDegreeFactor.lean) clears a scaled entry
+at double precision, allowing the root degree to differ from the width.
+[RationalUnscaledTarget](RationalUnscaledTarget.lean) recovers the scalar
+target of an unscaled product at any top-degree word.
 [RationalRootUnit](RationalRootUnit.lean) and
 [RationalRootWindow](RationalRootWindow.lean) handle zero extension,
 including the singleton polynomial 1.

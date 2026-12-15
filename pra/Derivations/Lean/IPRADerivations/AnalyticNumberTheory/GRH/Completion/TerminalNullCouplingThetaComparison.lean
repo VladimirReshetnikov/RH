@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoefficients
+import IPRADerivations.Algebra.FiniteSeries.RationalDegreeFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoefficient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoordinates
 
@@ -35,8 +37,7 @@ variable {Γ : List (Fm PTm 1)}
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 def target {n : ℕ} (p d F R S y : PTm n) :=
-  let q := pw p (d+d)
-  scalarVector q F (scalarResidue p (d+d) (multiply (natCode q) y)) (unit (monicPacket q F R S))
+  LeanProofs.IPRA.Algebra.FiniteSeries.clearedScalar p d F R S y
 
 /-- Compare the original series coefficient by coefficient. At positive
 degree the same X, inverse unit V and tables W and Λ serve every word. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.FactorClearing
-import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
+import IPRADerivations.Algebra.FiniteSeries.RationalDegreeFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContributionResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedJet
@@ -25,29 +25,12 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open MinorSubst (volume)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Algebra
-open TerminalJetExponential (scales)
-open MinorSubst (degreeWord)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integral)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open WordField (paddedDegree)
-open ModularArithmetic (period_of_square)
-open HeckeColengthMonicResidueRepack (monic_raw_residue_tensor_assoc)
-open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthResidueAlgebra (product_congr)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open LeanProofs.IPRA.Foundations.BlockComplement
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -55,9 +38,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def rescaledCoefficient (p D d R S U y : PTm n) :=
   let q := pw p (d+d)
   let X := MonicBasis.basis q D one
-  let t := quo d D
-  let c := scalarResidue p (d+d) (multiply (natCode (pw p (d+t))) y)
-  scalarVector q D c (parameterPart q D R S X U t (rem d D))
+  blockCoefficient p (d+d) D R S X U d (quo d D) (rem d D) y
 
 /-- For inputs already integral after clearing by p^d, the ordinary
 scaled power and the block form compute exactly the same code. -/
@@ -86,17 +67,12 @@ theorem rescaled_target (p D I d R S U V y : PTm n)
       (rescaledCoefficient p D d R S U y) ≐ target p d D R S y := by
   intro q X
   have hq := packet.andE₂.andE₁
-  have pos := le_trans Common.one_le_two hq
   have params := packet.andE₂.andE₂.andE₂.andE₂.andE₂
   have hD := le_trans Common.one_le_two params.andE₁
   have eqs := params.andE₂.andE₂.andE₂
   have split := div_mod_at (x := d) (Common.pos_of_one_le hD)
-  have parts := degree_factor_split q D R S p D d X U V (quo d D) (rem d D)
-    hq hD params.andE₂.andE₁ hD split.andE₁ eqs.andE₁ eqs.andE₂
-  have c := scalar_drop p d (quo d D) y hp (block_complement_div_mod D d hD).andE₁ hi
-  refine (monic_scalar_right _ _ _ _ _ _ _ pos hD).eqTrans ?_
-  refine (scalar_right_congr _ _ _ parts).eqTrans ?_
-  exact (scalar_vector_multiply _ _ _ _ _ pos).eqTrans (scalar_residue_congr _ _ _ _ _ pos c.andE₂)
+  exact (block_coefficient_target p D R S D X U V d _ _ y hp hq hD params.andE₂.andE₁ hD
+    split.andE₁ hi eqs.andE₁ eqs.andE₂).andE₂
 
 theorem rescaled_read (p D I d L R S U V Y j l y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)

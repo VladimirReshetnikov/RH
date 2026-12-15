@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
-import IPRADerivations.Algebra.FiniteSeries.RationalRootUnscale
+import IPRADerivations.Algebra.FiniteSeries.RationalUnscaledTarget
 import IPRADerivations.Algebra.DividedPowers.SepticThreeInverse
 
 /-! # Target comparison for the period-five grid at three
@@ -67,13 +67,12 @@ theorem three_grid_target (v : FamilyNetwork n) (b d S s t A W r e j G : PTm n)
   have hD := le_trans Common.one_le_two (inert_three_width (Γ := Γ) (n := n))
   have hR := weighted_root_lt q p D (pred q * primePowerInverse p k two) pos hD
   apply three_scaled_target d S G (entry P i) hd
-  refine scaled_entry_unscale p k D R S X d L Z (septicThreeInverse k D R S) (num 4) (num 28)
-    P e d j raw G hp hk hD hR (num_le (a := 1) (b := 28) (by decide))
-    (.impI (not_dvd_num 28 3 (by decide) (by decide) (.eqRefl _) .hyp0)) w (le_refl d) ?_
+  refine scaled_product_unscale p k D R S X d L Z (septicThreeInverse k D R S) (num 4) (num 28)
+    _ _ e j raw G hp hk hD hR (num_le (a := 1) (b := 28) (by decide))
+    (.impI (not_dvd_num 28 3 (by decide) (by decide) (.eqRefl _) .hyp0)) w
     (septic_three_inverse _ _ _ _ hk hD hR) (septic_three_fourth_power _ _ _ _ hk hD hR) ?_ value
-  · exact (jet_mul_comm _ _ _ _ _ _ _ pos hD).eqTrans (jet_product_unit_right _ _ _ _ _ _ _ hq hD hR)
-  · exact scaled_entry_congr (.eqRefl _) matchAt
-      (three_grid_descent v b d S s t A r e d hd hr w (le_refl d) ha)
+  exact scaled_entry_congr (.eqRefl _) matchAt
+    (three_grid_descent v b d S s t A r e d hd hr w (le_refl d) ha)
 
 #print axioms three_grid_target
 
