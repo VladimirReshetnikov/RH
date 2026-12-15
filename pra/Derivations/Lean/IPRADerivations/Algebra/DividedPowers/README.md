@@ -554,6 +554,12 @@ then proves the action and its residue in iPRA, using
 coordinate by averaging. The scalar action can come from a separate
 map, as long as it acts on the same translated series.
 
+[InitialPolynomialRows](InitialPolynomialRows.lean) composes a ring
+map with evaluation at the initial coefficient and constructs fixed
+sequences with prescribed constant rows.
+[InertActionExistence](InertActionExistence.lean) uses these sequences
+to obtain the scalar action without taking coefficient tables as inputs.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

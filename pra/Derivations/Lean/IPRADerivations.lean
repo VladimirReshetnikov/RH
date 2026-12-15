@@ -828,6 +828,8 @@ import IPRADerivations.Algebra.DividedPowers.OddMapResidue
 import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction
 import IPRADerivations.Algebra.FiniteSeries.ProjectDivisibleScale
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertAction
+import IPRADerivations.Algebra.DividedPowers.InitialPolynomialRows
+import IPRADerivations.Algebra.DividedPowers.InertActionExistence
 import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
 import IPRADerivations.Algebra.DividedPowers.OddMapTests
 import IPRADerivations.Algebra.DividedPowers.CurveThetaGaussian

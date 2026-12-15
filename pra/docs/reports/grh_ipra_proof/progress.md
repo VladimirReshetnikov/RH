@@ -1158,3 +1158,20 @@ The model, commutation, table realization and the separate symmetry
 and twist inputs remain to be supplied. The prime and polynomial
 degrees here are external naturals. The exceptional parameter and
 residue algebras with more general multipliers need separate treatment.
+
+## Constructing the three tables for the inert scalar action
+
+[exists_translated_inert_action](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/InertActionExistence.lean)
+chooses one sign on the integral model. For that sign, each ring map
+into the divided-power tables sending the curve parameter to the
+specified constant now gives an action in iPRA. The ring map may have
+nonconstant images. Taking its initial coefficient preserves the given
+parameter, and [initial_action_rows](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/InitialPolynomialRows.lean)
+codes V, P² and PW with a common finite bound. The first entries of V
+and P² are provably the literal zero and unit codes required by the
+evaluator.
+
+This removes the three table hypotheses and both initial-row hypotheses
+from the commuting-coordinate criterion. The model, coefficient ring
+map, good reduction and commuting coordinates remain hypotheses.
+The polynomial degrees and the prime are still external naturals.
