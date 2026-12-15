@@ -1245,3 +1245,22 @@ This removes the composition identity from the hypotheses of
 [inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean).
 The two odd coordinates, the symmetry and its slope preimage, and
 the realizations still have to be supplied at fixed prime and degrees.
+
+## One quadratic symmetry for both calculations
+
+[inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean)
+now uses two odd coordinates. The base map has speed p and degree p².
+The symmetry over a characteristic-zero integrally closed extension has
+odd degree δ and its reduced speed squares to −δ, a nonsquare in the
+prime field. There is no additional coordinate of speed 2 + α.
+
+The [velocity comparison](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapInertVelocity.lean)
+detects the change of sign under Frobenius even though the square of the
+speed is fixed. Only the composite reduction on the base has to detect
+divisibility by p. The pullback of the symmetry also supplies its theta
+identities. [Numeral parity](../../../Derivations/Lean/IPRADerivations/Foundations/NumeralParity.lean)
+supplies the iPRA oddness proof from the degree of the base map.
+
+The model and its reduction conditions, the two realizations and the
+base preimage of the slope remain inputs. This construction still has
+fixed prime and degrees.

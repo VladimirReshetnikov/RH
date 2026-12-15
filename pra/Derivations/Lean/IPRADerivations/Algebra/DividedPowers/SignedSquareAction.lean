@@ -34,15 +34,15 @@ variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
 
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le num_lt num_pos num_mul)
 
-theorem exists_signed_square_action {L K : Type*} [CommRing L] [IsDomain L]
-    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r e δ : ℕ} [CharP K p₀]
-    {v y : L} {V P U Q : Polynomial L} {α : K}
+theorem exists_signed_square_action {L M K : Type*} [CommRing L] [IsDomain L]
+    [CommRing M] [IsDomain M] [CharZero M]
+    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r : ℕ} [CharP K p₀]
+    {v : L} {V P : Polynomial L}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
+    (first : OddCoordinate v (p₀ : L) V P r) (aux : InertSpeed M v ρ p₀)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
-    (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
-    (square : α^2 = -(δ : K)) (nonsquare : ¬ IsSquare (-(δ : ZMod p₀)))
+    (good : IsUnit ((ρ v)^4 - 64))
     (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2)
     (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (modulus : Γ ⊢[PRAAx] num p₀ ≐ p)
     (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
@@ -59,8 +59,7 @@ theorem exists_signed_square_action {L K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p k D D R S d a z b f := by
   obtain ⟨j, sign, act⟩ :=
-    exists_translated_inert_action (Γ := Γ) ρ kernel first second prime₀ degree twoUnit nz good
-      mixed square nonsquare ne fixed
+    exists_translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good ne fixed
   refine ⟨num j, ?_, ?_⟩
   · have bound := prime₀.two_le
     have small := CrtBijection.rem_small (Γ := Γ) (num_pos prime₀.pos) (num_lt (a := j) (by omega))

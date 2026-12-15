@@ -1,10 +1,12 @@
+import IPRADerivations.Foundations.NumeralParity
+import IPRADerivations.Algebra.DividedPowers.OddMapQuadraticSpeed
 import IPRADerivations.Algebra.PolynomialWords.QuadraticNumeral
 import IPRADerivations.Algebra.DividedPowers.MappedSlope
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertModelWeight
 
 /-! # The inert criterion with a base preimage of the slope
 
-Select one sign for all precisions. The base ring and the quadratic
+Use the same quadratic symmetry for the sign and the theta identity. The base ring and the quadratic
 extension are then determined by the precision and the two packet
 parameters. The ring maps need only realize the curve parameters,
 the symmetry speed and a base preimage of the denominator slope. -/
@@ -18,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_remainder)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_odd_of_square)
 open Primes (prime)
 open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot noRoot_not_dvd)
 open Coefficients
@@ -37,25 +39,22 @@ open MonicCoefficients (translation_split_linear translationEmbeddingData transl
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
-    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r e δ₀ : ℕ} [CharP K p₀]
-    {v y : L} {V P U Q : Polynomial L} {α : K}
-    (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
-    (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
-    (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
-    (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
-    (square : α^2 = -(δ₀ : K)) (nonsquare : ¬ IsSquare (-(δ₀ : ZMod p₀)))
-    (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2)
-    {L₀ : Type*} [CommRing L₀] {v₀ z₀ : L₀}
-    {V₀ P₀ W₀ : Polynomial L₀} {r₀ : ℕ}
-    (ids : OddIdentities v₀ z₀ V₀ P₀ W₀ r₀) (hv : V₀.coeff 0 = 0) (hp0 : P₀.coeff 0 = 1)
-    (deg : δ₀ = 2*r₀+1) :
+theorem inert_realizations {L L₀ K : Type*} [CommRing L] [IsDomain L]
+    [IsIntegrallyClosed L] [CommRing L₀] [IsDomain L₀] [IsIntegrallyClosed L₀] [CharZero L₀]
+    [CommRing K] [IsDomain K] {p₀ r r₀ : ℕ} [CharP K p₀]
+    {v : L} {V P : Polynomial L} {z₀ : L₀} {V₀ P₀ : Polynomial L₀}
+    (ι : L →+* L₀) (π : L₀ →+* K) (kernel : ∀ x, π (ι x) = 0 → (p₀ : L) ∣ x)
+    (first : OddCoordinate v (p₀ : L) V P r) (symmetry : OddCoordinate (ι v) z₀ V₀ P₀ r₀)
+    (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀) (twoUnit : IsUnit (2 : L))
+    (good : IsUnit ((π (ι v))^4 - 64))
+    (square : (π z₀)^2 = -((2*r₀+1 : ℕ) : K))
+    (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀)))
+    (ne : π (ι v) ≠ 0) (fixed : ((π (ι v))^2)^(p₀*p₀) = (π (ι v))^2) :
     let p := (num p₀ : PTm n)
     let hp := num_prime (Γ := Γ) prime₀
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
     ∀ (d S a s b₁ : PTm n) (hd : Γ ⊢[PRAAx] le one d),
-    let δ := num δ₀
+    let δ := num (2*r₀+1)
     let k := d+d
     let q := pw p k
     let D := inertDegree p
@@ -76,7 +75,7 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
     let hR := weighted_root_lt q p D u (le_trans Common.one_le_two hq) hD
     let baseCtx : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
     ∀ τ : L →+* Carrier baseCtx, τ v = constantTable baseCtx a →
-    ∀ χ : L₀ →+* Carrier ctx, χ v₀ = constantTable ctx (inst2 φ a x) → χ z₀ = constantTable ctx α →
+    ∀ χ : L₀ →+* Carrier ctx, χ (ι v) = constantTable ctx (inst2 φ a x) → χ z₀ = constantTable ctx α →
     χ (P₀.coeff 1) = constantTable ctx (inst2 φ b₁ x) →
     let β := coeffScale q D (primePowerInverse p k δ) b₁
     let h := quadraticWeight q D p β
@@ -96,19 +95,11 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
         (jetMap φ (succ d) x (curveSeries p k D R S X d a h)) ⋏
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
   intro p hp
-  have parity : p₀ % 2 = 1 := by
-    have eq : p₀*p₀ % 2 = 1 := by rw [← degree]; omega
-    rw [Nat.mul_mod] at eq
-    rcases Nat.mod_two_eq_zero_or_one p₀ with zero | one
-    · simp [zero] at eq
-    · exact one
-  have odd : Γ ⊢[PRAAx] rem p two ≐ one := by
-    have h := num_remainder (Γ := Γ) p₀ 2 (by decide)
-    rw [parity] at h
-    exact h
+  have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd_of_square degree
+  obtain ⟨nz, aux, W₀, ids⟩ := symmetry.inert_data ι π prime₀ degree twoUnit square nonsquare
   have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
-  obtain ⟨b, hb, action⟩ := inert_model_action ρ kernel first second prime₀ degree twoUnit nz
-    good mixed square nonsquare ne fixed p hp (.eqRefl _) odd
+  obtain ⟨b, hb, action⟩ := inert_model_action (π.comp ι) kernel first aux prime₀
+    degree twoUnit nz good ne fixed p hp (.eqRefl _) odd
   refine ⟨b, hb, ?_⟩
   intro d S a s b₁ hd δ k q D u R J r x y α hq maps split ctx φ ψ hD hR baseCtx τ base χ param speed slope
   have hk := le_trans hd (le_add_right d d)
@@ -117,10 +108,10 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
   have scale := monic_eval_scales q J r s (translatedParameter q p D s u δ) D (table_modulus_pos ctx)
   have cal := normalize_mapped_slope (c := ctx) φ x D δ (primePowerInverse p k δ) b₁ inv scale slope
   have exponent : tableScalar ctx δ = 2 * (r₀ : Carrier ctx) + 1 := by
-    rw [table_scalar_num, deg]
+    rw [table_scalar_num]
     push_cast
     rfl
-  exact inert_model_weight ids hv hp0 p d S a b s _ δ hp hd odd hb miss
+  exact inert_model_weight ids symmetry.v0 symmetry.p0 p d S a b s _ δ hp hd odd hb miss
     (action d S a hd τ base) χ param speed exponent cal
 
 #print axioms inert_realizations

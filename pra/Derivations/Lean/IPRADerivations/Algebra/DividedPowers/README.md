@@ -546,9 +546,8 @@ obtains a numeral representative for the multiplier when the reduced
 parameter is nonzero and its square is fixed by the second Frobenius.
 
 [TranslatedInertAction](TranslatedInertAction.lean) chooses the
-velocity and sign on the integral model. It derives commutation
-from the two pullbacks by [formal uniqueness](OddMapCommutation.lean)
-using [regularity under reduction](OddMapRegular.lean). For compatible tables it
+velocity and sign on the integral model. It uses the [velocity comparison](OddMapVelocityAction.lean)
+over an extension with a speed moved by Frobenius. For compatible tables it
 then proves the action and its residue in iPRA, using
 [projection of multiples of p](../FiniteSeries/ProjectDivisibleScale.lean).
 
@@ -620,6 +619,10 @@ coordinate live over a characteristic-zero extension. Both reductions
 land in the same domain. It tests the velocity over the extension,
 then completes the two contractions on the base cover and chooses a
 numeral sign for the action.
+
+[OddMapQuadraticSpeed](OddMapQuadraticSpeed.lean) uses the nontrivial
+Frobenius action on a quadratic generator to supply both the inert
+speed and the symmetry identities from one odd coordinate.
 
 ## Computing the theta constant
 

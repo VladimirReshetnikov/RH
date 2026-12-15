@@ -25,15 +25,15 @@ open TerminalJetExponential (inertDegree inert_square)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem inert_model_action {L K : Type*} [CommRing L] [IsDomain L]
-    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r e δ : ℕ} [CharP K p₀]
-    {v y : L} {V P U Q : Polynomial L} {α : K}
+theorem inert_model_action {L M K : Type*} [CommRing L] [IsDomain L]
+    [CommRing M] [IsDomain M] [CharZero M]
+    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r : ℕ} [CharP K p₀]
+    {v : L} {V P : Polynomial L}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
+    (first : OddCoordinate v (p₀ : L) V P r) (aux : InertSpeed M v ρ p₀)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
-    (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
-    (square : α^2 = -(δ : K)) (nonsquare : ¬ IsSquare (-(δ : ZMod p₀)))
+    (good : IsUnit ((ρ v)^4 - 64))
     (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2)
     (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (modulus : Γ ⊢[PRAAx] num p₀ ≐ p)
     (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
@@ -50,8 +50,8 @@ theorem inert_model_action {L K : Type*} [CommRing L] [IsDomain L]
       let ctx : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
       ∀ φ : L →+* Carrier ctx, φ v = constantTable ctx a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p (d+d) D D R S d a (actionScalar q D R S p) b f := by
-  obtain ⟨b, hb, action⟩ := exists_signed_square_action ρ kernel first second prime₀ degree
-    twoUnit nz good mixed square nonsquare ne fixed p hp modulus odd
+  obtain ⟨b, hb, action⟩ := exists_signed_square_action ρ kernel first aux prime₀ degree
+    twoUnit nz good ne fixed p hp modulus odd
   refine ⟨b, hb, ?_⟩
   intro d S a hd q j D u R hq hD hR ctx
   have hk := le_trans hd (le_add_right d d)

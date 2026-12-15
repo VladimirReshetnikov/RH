@@ -9894,6 +9894,8 @@ import IPRADerivations.Algebra.DividedPowers.OddMapVelocityAction
 import IPRADerivations.Algebra.PowerSeries.SubstitutionOrder
 import IPRADerivations.Algebra.DividedPowers.OddMapInertVelocity
 import IPRADerivations.Algebra.DividedPowers.OddMapInertExtension
+import IPRADerivations.Foundations.NumeralParity
+import IPRADerivations.Algebra.DividedPowers.OddMapQuadraticSpeed
 import IPRADerivations.Algebra.PolynomialScalarDivisibility
 import IPRADerivations.Algebra.DividedPowers.OddMapIntegral
 import IPRADerivations.Algebra.DividedPowers.OddMapReduction

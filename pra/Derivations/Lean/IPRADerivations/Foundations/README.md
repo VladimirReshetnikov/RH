@@ -2,13 +2,14 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **402 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **403 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
 - [Consistent contexts](MaximalContexts/Consistent.lean) admit maximal extensions. [Closure](MaximalContexts/Closure.lean) recovers quantifier-free derivations from all such extensions. [Search](MaximalContexts/Search.lean) and [bounded quantifiers](MaximalContexts/Bounded.lean) give term witnesses at internal bounds.
 - [Model truth sets](MaximalContexts/Model.lean) are maximal. At a generator, [term instances](MaximalContexts/Instances.lean) suffice for arbitrary quantifiers.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
+- [Numeral parity](NumeralParity.lean) certifies oddness from a numeral or its square using the [remainder calculation](NumeralArithmetic.lean).
 - [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.
 
 - [Digits of powers](PowerDigit.lean) identifies the single nonzero digit of a power of the radix.

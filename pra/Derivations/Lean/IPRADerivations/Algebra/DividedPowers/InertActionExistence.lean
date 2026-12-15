@@ -32,15 +32,15 @@ variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
 
-theorem exists_translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
-    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r e δ : ℕ} [CharP K p₀]
-    {v y : L} {V P U Q : Polynomial L} {α : K}
+theorem exists_translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
+    [CommRing M] [IsDomain M] [CharZero M]
+    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r : ℕ} [CharP K p₀]
+    {v : L} {V P : Polynomial L}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
+    (first : OddCoordinate v (p₀ : L) V P r) (aux : InertSpeed M v ρ p₀)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
-    (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
-    (square : α^2 = -(δ : K)) (nonsquare : ¬ IsSquare (-(δ : ZMod p₀)))
+    (good : IsUnit ((ρ v)^4 - 64))
     (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2) :
     ∃ j : ℕ, (j = 1 ∨ j = p₀-1) ∧
       ∀ (p k D I R S d a b : PTm n)
@@ -58,8 +58,7 @@ theorem exists_translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
         ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b f := by
   obtain ⟨W, j, _, sign, action⟩ :=
-    translated_inert_action (Γ := Γ) ρ kernel first second prime₀ degree twoUnit nz good
-      mixed square nonsquare ne fixed
+    translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good ne fixed
   refine ⟨j, sign, ?_⟩
   intro p k D I R S d a b hp hq hD hR hd odd hi short hk modulus index lift hom q c z φ base
   obtain ⟨m, A, B, C, ha, hb, ra, rb, rc⟩ := initial_action_rows c hd φ V P W first.v0 first.p0

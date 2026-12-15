@@ -1,6 +1,5 @@
-import IPRADerivations.Algebra.DividedPowers.OddMapRegular
+import IPRADerivations.Algebra.DividedPowers.OddMapInertExtension
 import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction
-import IPRADerivations.Algebra.DividedPowers.OddMapInertSign
 import IPRADerivations.Algebra.FiniteSeries.ProjectDivisibleScale
 
 /-! # The iPRA action test from two integral coordinates
@@ -33,15 +32,15 @@ variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
 
-theorem translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
-    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r e δ : ℕ} [CharP K p₀]
-    {v y : L} {V P U Q : Polynomial L} {α : K}
+theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
+    [CommRing M] [IsDomain M] [CharZero M]
+    [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r : ℕ} [CharP K p₀]
+    {v : L} {V P : Polynomial L}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (second : OddCoordinate v y U Q e)
+    (first : OddCoordinate v (p₀ : L) V P r) (aux : InertSpeed M v ρ p₀)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
-    (good : IsUnit ((ρ v)^4 - 64)) (mixed : ρ y = 2 + α)
-    (square : α^2 = -(δ : K)) (nonsquare : ¬ IsSquare (-(δ : ZMod p₀)))
+    (good : IsUnit ((ρ v)^4 - 64))
     (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2) :
     ∃ (W : Polynomial L) (j : ℕ), jacobian V P = Polynomial.C (p₀ : L) * W ∧
       (j = 1 ∨ j = p₀-1) ∧
@@ -64,10 +63,9 @@ theorem translated_inert_action {L K : Type*} [CommRing L] [IsDomain L]
         PolynomialRows c C (m+1) ((P*W).map φ) →
         (Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b
           (polynomialMapAction q D R S d a (num m) A B C)) := by
-  have comm := first.commute_of_reduction second ρ prime₀.one_lt nz
   have zeroSpeed : ρ (p₀ : L) = 0 := by rw [map_natCast, CharP.cast_eq_zero K p₀]
   obtain ⟨W, j, jac, ids, sign, numV, den, vel⟩ :=
-    first.inert_sign second comm ρ prime₀ degree twoUnit nz zeroSpeed good mixed square nonsquare ne fixed
+    first.inert_sign_of_speed aux prime₀ degree twoUnit nz zeroSpeed good ne fixed
   refine ⟨W, j, jac, sign, ?_⟩
   intro m p k D I R S d a b A B C hp hq hD hR hd odd hi short hk modulus index lift hom hA hB
     q c z φ base ra rb rc
