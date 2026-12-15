@@ -492,6 +492,10 @@ import IPRADerivations.Algebra.FiniteSeries.IsogenyResidue
 import IPRADerivations.Algebra.FiniteSeries.UnscaledIsogeny
 import IPRADerivations.Algebra.FiniteSeries.RescaledAction
 import IPRADerivations.Algebra.FiniteSeries.IsogenyCongruence
+import IPRADerivations.Algebra.FiniteAlgebra.FullResidueKernel
+import IPRADerivations.Algebra.FiniteSeries.FullKernelJet
+import IPRADerivations.Algebra.FiniteSeries.ScalarIsogeny
+import IPRADerivations.Algebra.FiniteSeries.ScalarActionParameter
 import IPRADerivations.Algebra.FiniteSeries.UnitReduction
 import IPRADerivations.Algebra.FiniteSeries.WordVariable
 import IPRADerivations.Algebra.FiniteSeries.VariableDivisibility

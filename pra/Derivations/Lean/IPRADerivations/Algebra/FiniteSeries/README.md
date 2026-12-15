@@ -75,6 +75,16 @@ before projection uses the actual coefficient.
 [IsogenyCongruence](IsogenyCongruence.lean) compares the projections
 of the two integral series before computing a quotient in the kernel.
 
+[FullKernelJet](FullKernelJet.lean) computes the quotient of a jet
+difference by the residue modulus when the full projections agree.
+[ScalarIsogeny](ScalarIsogeny.lean) applies this to the divided
+parameter using the scalar factor `p`. Given the scalar input test
+and an action with period `I`,
+[ScalarActionParameter](ScalarActionParameter.lean) proves the
+dilation and the lifted equation `Y = z + Y^(I+1) + pW` at any
+`X` satisfying `X^I = −p/b`. The coefficient width is independent of
+the period.
+
 ## Choosing a result
 
 | Task | Modules |
