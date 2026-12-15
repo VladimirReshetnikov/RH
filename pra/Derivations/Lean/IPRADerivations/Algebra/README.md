@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,539 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,540 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -17,6 +17,8 @@ This directory contains **1,539 Lean modules** deriving algebraic theorems in `P
 - **Polynomials, radicals, and impossibility:** irrationality of $\sqrt[3]{2}$ (`CubeRootTwo`) and straightedge-and-compass impossibilities, Lagrange inversion (`LagrangeInversion`), Bring radicals and quintic reductions, Abel–Ruffini obstruction certificates, Puiseux/observation-algebra identities, and stable spectral observables.
 
 [NegativeSevenResidue](NegativeSevenResidue.lean) identifies the classes modulo 28 where −7 is nonsquare and p is 3 modulo 4.
+
+[QuarticBinomial](QuarticBinomial.lean) proves irreducibility of X⁴ − a when neither a nor −a is square. [NegativeSevenResidue](NegativeSevenResidue.lean) applies this to a = 63 for the classes 5, 13 and 17 modulo 28.
 
 [SimpleResidueRoot](SimpleResidueRoot.lean) constructs a local characteristic-zero domain from a simple root modulo p. [FourthPowerResidue](FourthPowerResidue.lean) and [NestedSquareResidue](NestedSquareResidue.lean) lift two nested square roots for primes congruent to 3 modulo 4.
 
