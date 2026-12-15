@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.WordDegree
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyAddLaws
+import IPRADerivations.Algebra.PolynomialWords.DivQuotient
+import IPRADerivations.Algebra.PolynomialWords.WordDegree
+import IPRADerivations.Algebra.PolynomialWords.PolyAddLaws
 
 /-!
-# GRH in iPRA, step 32: uniqueness of division by a monic polynomial
+# Uniqueness of division by a monic polynomial
 
 If a dividend has a decomposition `A = R + B · F` with `F = D + X^e` monic, `R` of width `e`
 and `B` of width `K`, then long division leaves the remainder `R` (`rem_eq_of_split`).

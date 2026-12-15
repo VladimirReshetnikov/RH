@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Generator
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerRead
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.MonoConv
+import IPRADerivations.Algebra.PolynomialWords.MonoConv
 
 /-! The constant words form the field presented by X.
 Transfer its Fermat identity to every larger degree. -/

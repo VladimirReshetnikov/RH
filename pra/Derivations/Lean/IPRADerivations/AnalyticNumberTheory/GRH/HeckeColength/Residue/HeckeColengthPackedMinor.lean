@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
+import IPRADerivations.Algebra.PolynomialWords.PolyStep
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde

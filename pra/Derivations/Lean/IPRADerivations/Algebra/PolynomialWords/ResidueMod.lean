@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.MonicDegree
+import IPRADerivations.Algebra.PolynomialWords.MonicDegree
 
 /-!
-# GRH in iPRA, step 36: residues modulo a monic polynomial at one working width
+# Residues modulo a monic polynomial at one working width
 
 The bounded inverse search of step (c) works with words of one fixed width `N` and with
 residues modulo a monic `F = D + X^d`, `d ≤ N`. This module supplies:
@@ -9,7 +9,7 @@ residues modulo a monic `F = D + X^d`, `d ≤ N`. This module supplies:
 * degree bounds for the operations: `conv_high_zero` and `pmul_low` (`a < p^u`, `b < p^v`,
   `u + v ≤ N` give `a · b < p^{u+v}`), and `padd_low`, `psmul_low`, `pneg_low`;
 * long division at the working width, `rmod` and `qmod` (the remainder and quotient of
-  `GRH/Arithmetic/Residue/DivQuotient` with `K = N ∸ d`, transported along `d + (N ∸ d) = N`): `msplit`, `rmod_lt`,
+  `Algebra/PolynomialWords/DivQuotient` with `K = N ∸ d`, transported along `d + (N ∸ d) = N`): `msplit`, `rmod_lt`,
   `qmod_lt`, `qmod_small`, `rmod_eq_of_split`, `rmod_low`;
 * the residue map is additive and linear (`red_add`, `red_smul`), kills multiples of `F`
   (`red_mul_zero`), and may reduce a factor first (`red_mul`, under a degree bound that keeps
@@ -128,6 +128,7 @@ variable {p N d D : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx
   (hdN : Γ ⊢[PRAAx] le d N)
 include hp2 hD hdN
 
+omit hp2 hD in
 theorem pw_width (A : PTm k) (hA : Γ ⊢[PRAAx] lt A (pw p N)) : Γ ⊢[PRAAx] lt A (pw p (d + monus N d)) :=
   lt_congr (.eqRefl _) (congrAp2 powF (width_eq hdN).eqSymm (.eqRefl p)) hA
 
@@ -136,16 +137,23 @@ theorem msplit (A : PTm k) (hA : Γ ⊢[PRAAx] lt A (pw p N)) :
     Γ ⊢[PRAAx] padd p N (rmod p N d D A) (pmul p N (qmod p N d D A) (fullWord p d D)) ≐ A :=
   (four_congr addProg (.eqRefl _) (width_eq hdN).eqSymm (.eqRefl _)
     (four_congr mulProg (.eqRefl _) (width_eq hdN).eqSymm (.eqRefl _) (.eqRefl _))).eqTrans
-    (long_division p d (monus N d) D A hp2 hD (pw_width hp2 hD hdN A hA))
+    (long_division p d (monus N d) D A hp2 hD (pw_width hdN A hA))
 
-theorem rmod_lt (A : PTm k) (hA : Γ ⊢[PRAAx] lt A (pw p N)) : Γ ⊢[PRAAx] lt (rmod p N d D A) (pw p d) :=
-  rem_lt_low p d (monus N d) D A (le_trans le_one_two hp2) (pw_width hp2 hD hdN A hA)
+omit hD in
+theorem rmod_lt_width (A : PTm k) (hA : Γ ⊢[PRAAx] lt A (pw p N)) : Γ ⊢[PRAAx] lt (rmod p N d D A) (pw p d) :=
+  rem_lt_low p d (monus N d) D A (le_trans le_one_two hp2) (pw_width hdN A hA)
 
-theorem qmod_lt (A : PTm k) : Γ ⊢[PRAAx] lt (qmod p N d D A) (pw p (monus N d)) :=
+omit hD hdN in
+theorem rmod_lt (_hD : Γ ⊢[PRAAx] lt D (pw p d)) (hdN : Γ ⊢[PRAAx] le d N) (A : PTm k) (hA : Γ ⊢[PRAAx] lt A (pw p N)) : Γ ⊢[PRAAx] lt (rmod p N d D A) (pw p d) :=
+  rmod_lt_width hp2 hdN A hA
+
+omit hD hdN in
+theorem qmod_lt (_hD : Γ ⊢[PRAAx] lt D (pw p d)) (_hdN : Γ ⊢[PRAAx] le d N) (A : PTm k) : Γ ⊢[PRAAx] lt (qmod p N d D A) (pw p (monus N d)) :=
   quot_lt p d (monus N d) D A (le_trans le_one_two hp2)
 
+omit hdN in
 /-- `d + v ≤ N` and `A < p^{d+v}` give `qmod A < p^v`. -/
-theorem qmod_small {v A : PTm k} (hv : Γ ⊢[PRAAx] le (d + v) N) (hA : Γ ⊢[PRAAx] lt A (pw p (d + v))) :
+theorem qmod_small (_hdN : Γ ⊢[PRAAx] le d N) {v A : PTm k} (hv : Γ ⊢[PRAAx] le (d + v) N) (hA : Γ ⊢[PRAAx] lt A (pw p (d + v))) :
     Γ ⊢[PRAAx] lt (qmod p N d D A) (pw p v) :=
   quot_small p d (monus N d) D A v hp2 hD (le_sub_width hv) hA
 
@@ -153,11 +161,12 @@ theorem qmod_small {v A : PTm k} (hv : Γ ⊢[PRAAx] le (d + v) N) (hA : Γ ⊢[
 theorem rmod_eq_of_split {A B R : PTm k} (hA : Γ ⊢[PRAAx] lt A (pw p N))
     (hB : Γ ⊢[PRAAx] lt B (pw p (monus N d))) (hR : Γ ⊢[PRAAx] lt R (pw p d))
     (h : Γ ⊢[PRAAx] padd p N R (pmul p N B (fullWord p d D)) ≐ A) : Γ ⊢[PRAAx] rmod p N d D A ≐ R :=
-  rem_eq_of_split p d (monus N d) D A B R hp2 hD (pw_width hp2 hD hdN A hA) hB hR
+  rem_eq_of_split p d (monus N d) D A B R hp2 hD (pw_width hdN A hA) hB hR
     ((four_congr addProg (.eqRefl _) (width_eq hdN) (.eqRefl _)
       (four_congr mulProg (.eqRefl _) (width_eq hdN) (.eqRefl _) (.eqRefl _))).eqTrans h)
 
-theorem rmod_low {R : PTm k} (hR : Γ ⊢[PRAAx] lt R (pw p d)) : Γ ⊢[PRAAx] rmod p N d D R ≐ R :=
+omit hdN in
+theorem rmod_low (_hdN : Γ ⊢[PRAAx] le d N) {R : PTm k} (hR : Γ ⊢[PRAAx] lt R (pw p d)) : Γ ⊢[PRAAx] rmod p N d D R ≐ R :=
   rem_of_low p d (monus N d) D R hp2 hD hR
 
 /-! ## The residue map -/

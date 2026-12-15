@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueMod
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.MonoConv
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.PacketDivides
+import IPRADerivations.Algebra.PolynomialWords.ResidueMod
+import IPRADerivations.Algebra.PolynomialWords.MonoConv
+import IPRADerivations.Algebra.PolynomialWords.PacketDivides
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-!
-# GRH in iPRA, step 37: one step of the bounded inverse search
+# One step of the bounded inverse search
 
 Fix a prime `p` and two monic words `H = Dh + X^e` (`e ≥ 1`) and `G = Dg + X^g`, at a working
 width `N ≥ e + (e + 1) + (g + 1)`. For a multiplier word `n < p^e` the residue
@@ -17,10 +17,10 @@ width `N ≥ e + (e + 1) + (g + 1)`. For a multiplier word `n < p^e` the residue
   word is `fullWord p s Dd`, and `resA (c · n) = c · α` (`res_scale`);
 * dividing `H` by this monic leaves `S` with `S < p^s`, and `S` is again a residue,
   `S = A(n')` for an explicit `n' < p^e` (`res_next`); the proof uses only the residue laws of
-  `GRH/Arithmetic/Residue/ResidueMod` and the unit law `pmul_one_left`;
+  `Algebra/PolynomialWords/ResidueMod` and the unit law `pmul_one_left`;
 * if `s ≥ 1`, `S ≠ 0` (`next_ne_zero`): otherwise the monic of degree `s < e` divides `H`,
   which the packet's irreducibility bit of `H` excludes (`no_proper_factor`, from
-  `GRH/Arithmetic/Residue/PacketDivides.divides_of_word` and `irred_no_div`);
+  `Algebra/PolynomialWords/PacketDivides.divides_of_word` and `irred_no_div`);
 * if `s = 0`, the scaled multiplier already has residue `1` (`res_unit`).
 -/
 
@@ -141,6 +141,7 @@ variable {p N e α : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hpr : Γ ⊢[PRA
   (heN : Γ ⊢[PRAAx] le e N) (hα : Γ ⊢[PRAAx] lt α (pw p e)) (hne : Γ ⊢[PRAAx] neg (α ≐ zero))
 include hp2 hpr heN hα hne
 
+omit hpr heN in
 theorem sdeg_lt : Γ ⊢[PRAAx] lt (sdeg p e α) e :=
   deg_lt (ne_zero_gap (le_trans le_one_two hp2) hα hne)
 
@@ -151,6 +152,7 @@ theorem nrm_top : Γ ⊢[PRAAx] coef p (nrm p N e α) (sdeg p e α) ≐ succ zer
   have hu := inv_unit hp2 hpr (deg_top hg) (rem_lt _ p hp)
   exact (psmul_coef _ _ _ _ hp hsN).eqTrans ((congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans hu)
 
+omit hpr in
 theorem nrm_lt : Γ ⊢[PRAAx] lt (nrm p N e α) (pw p (succ (sdeg p e α))) := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hg := ne_zero_gap hp hα hne
@@ -167,7 +169,7 @@ theorem nrm_lt : Γ ⊢[PRAAx] lt (nrm p N e α) (pw p (succ (sdeg p e α))) := 
 /-- The scaled residue is the monic `fullWord p s Dd`. -/
 theorem nrm_full :
     Γ ⊢[PRAAx] nrm p N e α ≐ fullWord p (sdeg p e α) (rem (nrm p N e α) (pw p (sdeg p e α))) :=
-  monic_of_top hp2 (nrm_lt hp2 hpr heN hα hne) (nrm_top hp2 hpr heN hα hne)
+  monic_of_top hp2 (nrm_lt hp2 heN hα hne) (nrm_top hp2 hpr heN hα hne)
 
 end
 
@@ -225,7 +227,7 @@ variable (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hpr : Γ ⊢[PRAAx] Primes.prime p)
   (hDh : Γ ⊢[PRAAx] lt Dh (pw p e)) (hDg : Γ ⊢[PRAAx] lt Dg (pw p g))
   (hN : Γ ⊢[PRAAx] le (e + succ e + succ g) N)
   (hn : Γ ⊢[PRAAx] lt n (pw p e)) (hne : Γ ⊢[PRAAx] neg (resA p N e Dh g Dg n ≐ zero))
-include hp2 hpr hDh hDg hN hn hne
+include hp2 hDh hN hne
 
 theorem step_bounds :
     (Γ ⊢[PRAAx] le e N) ∧ (Γ ⊢[PRAAx] lt e N) ∧ (Γ ⊢[PRAAx] le (succ zero) p) ∧
@@ -235,64 +237,68 @@ theorem step_bounds :
   have heN : Γ ⊢[PRAAx] le e N := le_trans (le_add_right _ _) hN1
   have he1N : Γ ⊢[PRAAx] lt e N := le_trans (le_add_left (succ e) e) hN1
   have hα := rmod_lt hp2 hDh heN _ (pmul_lt p N n (fullWord p g Dg) hp)
-  exact ⟨heN, he1N, hp, hα, sdeg_lt hp2 hpr heN hα hne⟩
+  exact ⟨heN, he1N, hp, hα, sdeg_lt hp2 hα hne⟩
 
 /-- `A(c · n) = D`. -/
 theorem res_mulM : Γ ⊢[PRAAx] resA p N e Dh g Dg (mulM p N e Dh g Dg n) ≐ monD p N e Dh g Dg n :=
-  res_scale hp2 hDh (step_bounds hp2 hpr hDh hDg hN hn hne).1 _ n
+  res_scale hp2 hDh (step_bounds hp2 hDh hN hne).1 _ n
 
+include hn in
 theorem mulM_lt : Γ ⊢[PRAAx] lt (mulM p N e Dh g Dg n) (pw p e) := by
-  obtain ⟨heN, _, hp, _, _⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, _, hp, _, _⟩ := step_bounds hp2 hDh hN hne
   exact psmul_low hp hn heN
 
+include hpr in
 theorem monD_full : Γ ⊢[PRAAx] monD p N e Dh g Dg n ≐
     fullWord p (degD p N e Dh g Dg n) (lowD p N e Dh g Dg n) := by
-  obtain ⟨heN, _, _, hα, _⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, _, _, hα, _⟩ := step_bounds hp2 hDh hN hne
   exact nrm_full hp2 hpr heN hα hne
 
 theorem lowD_lt : Γ ⊢[PRAAx] lt (lowD p N e Dh g Dg n) (pw p (degD p N e Dh g Dg n)) :=
-  rem_pw_lt (step_bounds hp2 hpr hDh hDg hN hn hne).2.2.1
+  rem_pw_lt (step_bounds hp2 hDh hN hne).2.2.1
 
+include hpr in
 /-- `H = S + Q' · D` at width `N`. -/
 theorem split_H : Γ ⊢[PRAAx] padd p N (remS p N e Dh g Dg n)
     (pmul p N (quoS p N e Dh g Dg n) (monD p N e Dh g Dg n)) ≐ fullWord p e Dh := by
-  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hDh hN hne
   have hHN := full_lt_width hp2 hDh he1N
   have hsN : Γ ⊢[PRAAx] le (degD p N e Dh g Dg n) N := le_trans (le_of_lt hs) heN
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (monD_full hp2 hpr hDh hDg hN hn hne))).eqTrans ?_
-  exact msplit hp2 (lowD_lt hp2 hpr hDh hDg hN hn hne) hsN _ hHN
+    (four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (monD_full hp2 hpr hDh hN hne))).eqTrans ?_
+  exact msplit hp2 (lowD_lt hp2 hDh hN hne) hsN _ hHN
 
 theorem remS_lt : Γ ⊢[PRAAx] lt (remS p N e Dh g Dg n) (pw p (degD p N e Dh g Dg n)) := by
-  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hDh hN hne
   have hHN := full_lt_width hp2 hDh he1N
-  exact rmod_lt hp2 (lowD_lt hp2 hpr hDh hDg hN hn hne) (le_trans (le_of_lt hs) heN) _ hHN
+  exact rmod_lt hp2 (lowD_lt hp2 hDh hN hne) (le_trans (le_of_lt hs) heN) _ hHN
 
 /-- `Q' < p^{e+1}`. -/
 theorem quoS_lt : Γ ⊢[PRAAx] lt (quoS p N e Dh g Dg n) (pw p (succ e)) := by
-  obtain ⟨heN, _, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, _, _, _, hs⟩ := step_bounds hp2 hDh hN hne
   have hN1 := (inverse_width_bounds hN).1
   have hsv : Γ ⊢[PRAAx] le (degD p N e Dh g Dg n + succ e) N :=
     le_trans (add_le_add_right (succ e) (le_of_lt hs)) hN1
   have hH := full_lt_width hp2 hDh (le_add_left (succ e) (degD p N e Dh g Dg n))
-  exact qmod_small hp2 (lowD_lt hp2 hpr hDh hDg hN hn hne) (le_trans (le_of_lt hs) heN) hsv hH
+  exact qmod_small hp2 (lowD_lt hp2 hDh hN hne) (le_trans (le_of_lt hs) heN) hsv hH
 
 theorem nextN_lt : Γ ⊢[PRAAx] lt (nextN p N e Dh g Dg n) (pw p e) := by
-  obtain ⟨heN, _, hp, _, _⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, _, hp, _, _⟩ := step_bounds hp2 hDh hN hne
   exact rmod_lt hp2 hDh heN _ (pneg_lt _ _ hp _)
 
+include hpr in
 /-- `S = −((Q' · D) rem H)`. -/
 theorem remS_eq : Γ ⊢[PRAAx] remS p N e Dh g Dg n ≐
     pneg p N (rmod p N e Dh (pmul p N (quoS p N e Dh g Dg n) (monD p N e Dh g Dg n))) := by
-  obtain ⟨heN, he1N, hp, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
-  have hSs := remS_lt hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, he1N, hp, _, hs⟩ := step_bounds hp2 hDh hN hne
+  have hSs := remS_lt hp2 hDh hN hne
   have hSe : Γ ⊢[PRAAx] lt (remS p N e Dh g Dg n) (pw p e) := lt_of_lt_of_le hSs (pw_le_pw_exp hp (le_of_lt hs))
   have hSN : Γ ⊢[PRAAx] lt (remS p N e Dh g Dg n) (pw p N) := lt_of_lt_of_le hSe (pw_le_pw_exp hp heN)
   have hHN := full_lt_width hp2 hDh he1N
   -- `S = H − Q' D`.
   have hS : Γ ⊢[PRAAx] remS p N e Dh g Dg n ≐
       padd p N (fullWord p e Dh) (pneg p N (pmul p N (quoS p N e Dh g Dg n) (monD p N e Dh g Dg n))) :=
-    sub_of_add hp hSN ((padd_comm _ _ hp _ _).eqTrans (split_H hp2 hpr hDh hDg hN hn hne))
+    sub_of_add hp hSN ((padd_comm _ _ hp _ _).eqTrans (split_H hp2 hpr hDh hN hne))
   refine (rmod_low hp2 hDh heN hSe).eqSymm.eqTrans ?_
   refine (rmod_congr_arg hS).eqTrans ?_
   refine (red_add hp2 hDh heN hHN (pneg_lt _ _ hp _)).eqTrans ?_
@@ -300,11 +306,12 @@ theorem remS_eq : Γ ⊢[PRAAx] remS p N e Dh g Dg n ≐
     (red_smul hp2 hDh heN _ (pmul_lt _ _ _ _ hp))).eqTrans ?_
   exact (padd_comm _ _ hp _ _).eqTrans (padd_zero_right _ _ hp (pneg_lt _ _ hp _))
 
+include hpr hDg hn in
 /-- The next multiplier has residue `S`. -/
 theorem res_next : Γ ⊢[PRAAx] resA p N e Dh g Dg (nextN p N e Dh g Dg n) ≐ remS p N e Dh g Dg n := by
-  obtain ⟨heN, _, hp, _, _⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
-  have hm := mulM_lt hp2 hpr hDh hDg hN hn hne
-  have hQ := quoS_lt hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, _, hp, _, _⟩ := step_bounds hp2 hDh hN hne
+  have hm := mulM_lt hp2 hDh hN hn hne
+  have hQ := quoS_lt hp2 hDh hN hne
   have hG := full_lt hp2 hDg
   have hN1 := (inverse_width_bounds hN).1
   -- `Q' · m < p^{e + (e+1)}`, and so is `W = −Q' · m`.
@@ -316,24 +323,25 @@ theorem res_next : Γ ⊢[PRAAx] resA p N e Dh g Dg (nextN p N e Dh g Dg n) ≐ 
   have hmGN := (inverse_width_bounds hN).2
   have hmG := pmul_low (N := N) hp hm hG hmGN
   have hN' : Γ ⊢[PRAAx] le (e + succ g + succ e) N := le_congr (by ipra_ring) (.eqRefl _) hN
-  have hα := res_mulM hp2 hpr hDh hDg hN hn hne
+  have hα := res_mulM hp2 hDh hN hne
   -- `A(n') = (W G) rem H = −((Q' (m G)) rem H) = −((Q' D) rem H)`.
   refine (red_mul hp2 hDh heN hW hG hN).eqSymm.eqTrans ?_
   refine (rmod_congr_arg ((pmul_psmul_left _ _ hp _ _ _).eqTrans
     (four_congr smulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_assoc _ _ _ _ _ hp)))).eqTrans ?_
   refine (red_smul hp2 hDh heN _ (pmul_lt _ _ _ _ hp)).eqTrans ?_
-  refine .eqTrans ?_ (remS_eq hp2 hpr hDh hDg hN hn hne).eqSymm
+  refine .eqTrans ?_ (remS_eq hp2 hpr hDh hN hne).eqSymm
   refine four_congr smulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) ?_
   refine (rmod_congr_arg (pmul_comm _ _ _ _ hp)).eqTrans ?_
   refine (red_mul hp2 hDh heN hmG hQ hN').eqTrans ?_
   exact rmod_congr_arg ((four_congr mulProg (.eqRefl _) (.eqRefl _) hα (.eqRefl _)).eqTrans
     (pmul_comm _ _ _ _ hp))
 
+include hpr in
 /-- At degree `0` the scaled multiplier has residue `1`. -/
 theorem res_unit (hs0 : Γ ⊢[PRAAx] degD p N e Dh g Dg n ≐ zero) :
     Γ ⊢[PRAAx] resA p N e Dh g Dg (mulM p N e Dh g Dg n) ≐ succ zero := by
-  exact (res_mulM hp2 hpr hDh hDg hN hn hne).eqTrans
-    ((monD_full hp2 hpr hDh hDg hN hn hne).eqTrans (fullWord_rem_at_zero_degree hs0))
+  exact (res_mulM hp2 hDh hN hne).eqTrans
+    ((monD_full hp2 hpr hDh hN hne).eqTrans (fullWord_rem_at_zero_degree hs0))
 
 end
 
@@ -498,20 +506,20 @@ theorem monic_quotient_mul_of_rmod_zero {p N s D d W : PTm k} (hp2 : Γ ⊢[PRAA
 
 section
 variable {p N e Dh g Dg n : PTm k}
-  (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hpr : Γ ⊢[PRAAx] Primes.prime p)
-  (hDh : Γ ⊢[PRAAx] lt Dh (pw p e)) (hDg : Γ ⊢[PRAAx] lt Dg (pw p g))
+  (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+  (hDh : Γ ⊢[PRAAx] lt Dh (pw p e))
   (hN : Γ ⊢[PRAAx] le (e + succ e + succ g) N)
-  (hn : Γ ⊢[PRAAx] lt n (pw p e)) (hne : Γ ⊢[PRAAx] neg (resA p N e Dh g Dg n ≐ zero))
+  (hne : Γ ⊢[PRAAx] neg (resA p N e Dh g Dg n ≐ zero))
   (hirr : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e Dh)))
-include hp2 hpr hDh hDg hN hn hne hirr
+include hp2 hDh hN hne hirr
 
 /-- At degree `s ≥ 1` the remainder `S` is nonzero. -/
 theorem next_ne_zero (hs1 : Γ ⊢[PRAAx] le (succ zero) (degD p N e Dh g Dg n)) :
     Γ ⊢[PRAAx] neg (remS p N e Dh g Dg n ≐ zero) := by
   refine .impI ?_
-  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hpr hDh hDg hN hn hne
+  obtain ⟨heN, he1N, _, _, hs⟩ := step_bounds hp2 hDh hN hne
   have hsN := le_trans (le_of_lt hs) heN
-  have e := monic_factor_eq_of_rmod_zero hp2.wk hirr.wk (lowD_lt hp2 hpr hDh hDg hN hn hne).wk
+  have e := monic_factor_eq_of_rmod_zero hp2.wk hirr.wk (lowD_lt hp2 hDh hN hne).wk
     hDh.wk hs1.wk hsN.wk he1N.wk Prf.hyp0
   exact lt_irrefl _ _ (lt_congr (.eqRefl _) e.andE₁.eqSymm hs.wk)
 

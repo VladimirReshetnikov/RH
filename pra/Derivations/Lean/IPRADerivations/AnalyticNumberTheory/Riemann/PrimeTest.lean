@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseSearch
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimeGaps
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 
 /-!
-# GRH in iPRA, step 43: every prime passes the packet's prime test
+# Every prime passes the packet's prime test
 
-`GRH/Primes/Bounds/PrimeReading.prime_of_test` reads a positive `primeCode(p)` as the library's `Primes.prime p`.
+`Riemann/PrimeReading.prime_of_test` reads a positive `primeCode(p)` as the library's `Primes.prime p`.
 This module proves the converse (`test_of_prime`): for a prime `p`,
 
     primeCode(p) = [2 ≤ p] · allTo_{i < p − 2} [[p mod (i + 2) = 0] = 0] = 1.
@@ -43,7 +43,7 @@ theorem test_of_prime {p : PTm k} (hpr : Γ ⊢[PRAAx] Primes.prime p) :
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift (monus p (num 2))) :: Γ.map Fm.shift
     have hprs : Δ ⊢[PRAAx] Primes.prime (Syn.shift p) := (AnalyticNumberTheory.Fermat.prime_shift hpr).wk
     have hshm : Δ ⊢[PRAAx] Syn.shift (monus p (num 2)) ≐ monus (Syn.shift p) (num 2) := by
-      rw [sh_monus, show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]]
+      simp [Syn.shift, PTm.subst_monus]
       exact .eqRefl _
     have hi := lt_congr (.eqRefl (var 0)) hshm Prf.hyp0
     have hlt := Prf.iffMp (prime_scan_bound (var 0) (Syn.shift p) hprs.andE₁) hi

@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyRing
+import IPRADerivations.Algebra.PolynomialWords.PolyRing
 
 /-!
-# GRH in iPRA, step 24: distributivity of the product over the sum
+# Distributivity of the product over the sum
 
 `a · (b + c) = a · b + a · c` for coefficient words modulo `p` (`pmul_add_right`). Coefficientwise
 (`conv_padd_right`), the term `a_i (b + c)_{j−i}` of the convolution is `a_i b_{j−i} + a_i c_{j−i}`

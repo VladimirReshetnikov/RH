@@ -1,12 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyAssoc
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyMonomial
+import IPRADerivations.Algebra.PolynomialWords.PolyAssoc
+import IPRADerivations.Algebra.PolynomialWords.PolyMonomial
 
 /-!
-# GRH in iPRA, step 31: the additive group of coefficient words, and scalars
+# The additive group of coefficient words, and scalars
 
 Step (c) of the plan for `factorWordBound` (Euclid's lemma for polynomials modulo `p`) computes
-remainders `f − q·r` and rescales them. This module completes the ring laws of `GRH/Arithmetic/Polynomials/PolyOps` for
-the sum and for scalar multiples, all by `GRH/Arithmetic/Polynomials/PolyRing.word_ext` and remainder arithmetic
+remainders `f − q·r` and rescales them. This module completes the ring laws of `Algebra/PolynomialWords/PolyOps` for
+the sum and for scalar multiples, all by `Algebra/PolynomialWords/PolyRing.word_ext` and remainder arithmetic
 (`GRH/Arithmetic/Residue/ModArith`):
 
 * `padd_comm`, `padd_assoc`, `padd_zero_right`: words below `p^N` form a commutative monoid;

@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivCongruence
+import IPRADerivations.Algebra.PolynomialWords.DivCongruence
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Foundations.FiniteSetExponential
 
 /-!
-# GRH in iPRA, step 29: the quotient word of long division
+# The quotient word of long division
 
-`GRH/Arithmetic/Residue/DivCongruence` shows that long division by the monic `D̃ = D + X^d` keeps
+`Algebra/PolynomialWords/DivCongruence` shows that long division by the monic `D̃ = D + X^d` keeps
 `(R_{K,j} + S_K(j)) mod p = A_j`, with the accumulated subtractions
 `S_K(j) = Σ_{t<K} c_t [s_t ≤ j] D̃_{j−s_t}`, `s_t = K − 1 − t`. This module collects the
 multipliers into the quotient word
@@ -16,7 +16,7 @@ the library's code of a table (`Foundations/FiniteSetExponential.code`, whose di
 by `ev_curry`). It proves `S_K(j) = conv(Q, D̃, j)` exactly (`sub_eq_conv`). The sum over `t` is
 reflected to `s = K − 1 − t` (`Core/SumReflect`). Both sides are then cut from the common body
 `Q_i [i ≤ j] D̃_{j−i}`: the convolution drops its terms `i > j`, the subtractions drop
-`Q_i = 0` for `i ≥ K` (`Core/SumSplit`). With the product of `GRH/Arithmetic/Polynomials/PolyOps` this is the division
+`Q_i = 0` for `i ≥ K` (`Core/SumSplit`). With the product of `Algebra/PolynomialWords/PolyOps` this is the division
 theorem
 
     A = R_K + Q · D̃   (words modulo `p` of length `d + K`)     (`long_division`).

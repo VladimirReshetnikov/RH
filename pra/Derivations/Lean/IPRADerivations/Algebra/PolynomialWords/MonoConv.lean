@@ -1,13 +1,13 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyMonomial
+import IPRADerivations.Algebra.PolynomialWords.PolyMonomial
 
 /-!
-# GRH in iPRA, step 26: the product with a monomial
+# The product with a monomial
 
 Long division subtracts `c · X^s · D`. As a convolution (`mono_conv`): for `c < p` and `s ≤ j`,
 
     conv(p, c · p^s, D, j) = c · coef(p, D, j − s).
 
-Each term `coef(c p^s, i) · coef(D, j − i)` is `[s = i] · c · coef(D, j − i)` (`GRH/Arithmetic/Polynomials/PolyMonomial`), so
+Each term `coef(c p^s, i) · coef(D, j − i)` is `[s = i] · c · coef(D, j − i)` (`Algebra/PolynomialWords/PolyMonomial`), so
 the library's delta sum (`Core/Fubini.sum_delta`) collapses the sum. The parameters
 `c, p, D, j` are packed into one pair.
 -/

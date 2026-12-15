@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Additive
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.LinearRoots
+import IPRADerivations.Algebra.PolynomialWords.LinearRoots
 
 /-! Additive laws needed for sums of powers. Use the polynomial
 width throughout, including for a constant residue. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparator
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 import IPRADerivations.Foundations.FilteredProduct
 import IPRADerivations.Foundations.BlockedProduct
 import IPRADerivations.Foundations.FiniteSetExponential

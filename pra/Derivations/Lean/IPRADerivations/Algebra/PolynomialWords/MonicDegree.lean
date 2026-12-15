@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivUnique
+import IPRADerivations.Algebra.PolynomialWords.DivUnique
 
 /-!
-# GRH in iPRA, step 35: remainder and quotient bounds for monic division
+# Remainder and quotient bounds for monic division
 
 Step (c) of the plan for `factorWordBound` follows the bounded inverse search of the report
 (formal chapter, `frm:bezout-supplier`): the residues `A_n` of `U_n · G` modulo the monic `H`

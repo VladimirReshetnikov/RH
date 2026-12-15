@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Constants
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 

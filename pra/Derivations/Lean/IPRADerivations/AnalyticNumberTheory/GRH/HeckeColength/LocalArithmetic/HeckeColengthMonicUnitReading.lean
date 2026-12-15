@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensor
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthRawPivotUnitReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.MonicDegree
+import IPRADerivations.Algebra.PolynomialWords.MonicDegree
 import IPRADerivations.Foundations.PowerDigit
 
 /-!

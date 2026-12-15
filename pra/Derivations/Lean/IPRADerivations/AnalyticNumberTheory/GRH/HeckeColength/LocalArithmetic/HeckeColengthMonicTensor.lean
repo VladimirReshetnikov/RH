@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitDeterminant
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivUnique
+import IPRADerivations.Algebra.PolynomialWords.DivUnique
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-!

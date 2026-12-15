@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ScanState
+import IPRADerivations.Algebra.PolynomialWords.ScanState
 import IPRADerivations.Foundations.BooleanizationCorollaries
 
 /-!

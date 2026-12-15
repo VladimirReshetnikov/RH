@@ -1,16 +1,16 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyOps
+import IPRADerivations.Algebra.PolynomialWords.PolyOps
 import IPRADerivations.Foundations.FiniteSetExponential
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 
 /-!
-# GRH in iPRA, step 23: equality of coefficient words, and the commutative product
+# Equality of coefficient words, and the commutative product
 
 Ring identities between polynomials modulo `p` are equalities of words, which are quantifier-free.
 They follow from equal coefficients:
 
 * `word_ext`: two words below `p^N` with the same coefficients below `N` are equal, since
   `FiniteSetExponential.curry_ev` reconstructs each word from those coefficients;
-* `pmul_comm`: `a · b = b · a` (`GRH/Arithmetic/Finite/Convolution.conv_comm`).
+* `pmul_comm`: `a · b = b · a` (`Algebra/PolynomialWords/Convolution.conv_comm`).
 
 The coefficient premise of `word_ext` is stated at the counter `var 0 < N` in the shifted context,
 where the operations are read through `shift_four`.

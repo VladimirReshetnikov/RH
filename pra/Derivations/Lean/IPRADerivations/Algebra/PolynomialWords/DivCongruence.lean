@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.MonoConv
+import IPRADerivations.Algebra.PolynomialWords.MonoConv
 
 /-!
-# GRH in iPRA, step 27: long division preserves the dividend modulo `p`
+# Long division preserves the dividend modulo `p`
 
-`GRH/Arithmetic/Polynomials/PolyDivide` reduces the degree of `R_u`. This module proves that nothing is lost: with the
+`Algebra/PolynomialWords/PolyDivide` reduces the degree of `R_u`. This module proves that nothing is lost: with the
 accumulated subtractions
 
     S_u(j) = Σ_{t < u} c_t · [s_t ≤ j] · D_{j − s_t},     s_t = K ∸ (t + 1),   c_t = coef(R_t, s_t + d),

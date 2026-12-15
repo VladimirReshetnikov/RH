@@ -1,26 +1,26 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseSearch
+import IPRADerivations.Algebra.PolynomialWords.InverseSearch
 
 /-!
-# GRH in iPRA, step 39: passing a later label through a removed factor
+# Passing a later label through a removed factor
 
 Step (d) of the plan for `factorWordBound` scans the accepted irreducible labels and divides
 each one out of a residual `R`. Its local step is the transfer of the report (formal chapter,
 `frm:budget-peel`): if two distinct accepted irreducible labels `G = (g, b)` and `L = (e, a)`
 both divide the residual `R = (r, Dr)`, then `L` divides the quotient `R / G`, read with the
 packet's own quotient word (`divides_transfer`). With the Bézout rows `U · G + V · L = 1` of
-step (c) (`GRH/Arithmetic/Residue/InverseSearch.bezout_rows`) and `R = G · Q = L · W`,
+step (c) (`Algebra/PolynomialWords/InverseSearch.bezout_rows`) and `R = G · Q = L · W`,
 
     Q = (U · G + V · L) · Q = U · L · W + V · L · Q = L · (U · W + V · Q).
 
-The cofactor `T = U · W + V · Q` is monic of degree `deg Q − e` (`GRH/Arithmetic/Residue/InverseStep.cofactor_full`),
-so the packet's divisor bit for `L` on `Q` is `1` (`GRH/Arithmetic/Residue/PacketDivides.divides_of_word`).
+The cofactor `T = U · W + V · Q` is monic of degree `deg Q − e` (`Algebra/PolynomialWords/InverseStep.cofactor_full`),
+so the packet's divisor bit for `L` on `Q` is `1` (`Algebra/PolynomialWords/PacketDivides.divides_of_word`).
 
 The supporting facts:
 * `conv_full_high`, `pmul_full_low`: a product of monic words of degrees `g` and `h` has no
   coefficient above `g + h`;
 * `pmul_shrink`: a product below `p^M` is the same word at the widths `N ≥ M` and `M` (this moves
   the packet's factorizations, read at width `r + 1`, to a common width);
-* `GRH/Arithmetic/Residue/InverseStep.deg_le_of_mul` bounds the divisor degree by the product degree;
+* `Algebra/PolynomialWords/InverseStep.deg_le_of_mul` bounds the divisor degree by the product degree;
 * `bezV_lt`: the second Bézout row is below `p^{g+1}`.
 -/
 

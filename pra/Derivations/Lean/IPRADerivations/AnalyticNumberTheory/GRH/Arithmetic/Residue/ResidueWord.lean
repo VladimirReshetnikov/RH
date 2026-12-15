@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Riemann.DivisionReading
+import IPRADerivations.Algebra.PolynomialWords.CyclotomicWord
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.WideRange
 
 /-!
@@ -6,7 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.WideRange
 
 The factor count of obligation F2 runs over the base-`p` word `residueWord(m, H, u, v, p)` of the
 lower coefficients of the monic polynomial of the sentence. At `(H, u, v) = (0, 0, 1)` that
-polynomial is `X^m − 1`: its constant coefficient is `−1 ≡ p − 1` and the others vanish. This module
+polynomial is `X^m − 1`: its constant coefficient is `−1 ≡ p − 1` and the others vanish. `Algebra/PolynomialWords/RootDegreeReading`
 proves inside iPRA that `residueWord(m, 0, 0, 1, p) = p ∸ 1` for `m ≥ 1` and `p ≥ 2`
 (`residue_eq`). It reads the packet's digit extraction through `Riemann/DivisionReading`, so every step
 is a statement of `Core/Division`.
@@ -14,7 +14,7 @@ is a statement of `Core/Division`.
 With it, the remaining finite-field premise no longer mentions the coefficient word:
 `factorWordBound` states `factorSum(p, j, m, p ∸ 1) ≤ m` for `p` passing the prime test,
 `p ≥ 2`, `j ≥ 1`, `m ≥ 1`, and
-`factor_of_word` derives `factorBound` from it (the case `m = 0` is an empty sum).
+`Algebra/PolynomialWords/CyclotomicWord.factor_of_word` derives `factorBound` from it (the case `m = 0` is an empty sum).
 `grh_of_word_and_ratio_bounds_wide` restates the endpoint.
 -/
 
@@ -31,114 +31,6 @@ open LeanProofs.IPRA.PTm (monus num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
-
-/-! ## The coefficients -/
-
-/-- The body of `residueWord`: coefficient `i` times `p^i`. -/
-abbrev resBody : E ["i", "d", "H", "u", "v", "p"] :=
-  (modE (digitE (v "u") (v "H" + 2) (v "i") + v "p" - modE (digitE (v "v") (v "H" + 2) (v "i")) (v "p"))
-    (v "p")) * powE (v "p") (v "i")
-
-/-- The value of the body at index `i` and environment `e = (d, H, u, v, p)`. -/
-abbrev resVal (e : Fin 5 → PTm k) (i : PTm k) : PTm k :=
-  pmod (monus (pmod (ap2 quotientR (e 2) (pw (e 1 + num 2) i)) (e 1 + num 2) + e 4)
-      (pmod (pmod (ap2 quotientR (e 3) (pw (e 1 + num 2) i)) (e 1 + num 2)) (e 4))) (e 4) *
-    pw (e 4) i
-
-theorem readResBody (i : PTm k) (e : Fin 5 → PTm k) :
-    Γ ⊢[PRAAx] bodyAt resBody i e ≐ resVal e i :=
-  readMul
-    (readModE
-      (readSub (readAdd (readDigit (readVar _ _) (readAdd (readVar _ _) (readNum _ _)) (readVar _ _))
-          (readVar _ _))
-        (readModE (readDigit (readVar _ _) (readAdd (readVar _ _) (readNum _ _)) (readVar _ _))
-          (readVar _ _)))
-      (readVar _ _))
-    (readPow (readVar _ _) (readVar _ _))
-
-theorem two_base : Γ ⊢[PRAAx] (zero + num 2 : PTm k) ≐ num 2 := zero_add _
-
-/-- The constant coefficient: `(0 + p − 1) mod p = p − 1`. -/
-theorem res_term_zero (e : Fin 5 → PTm k) (h1 : e 1 = zero) (h2 : e 2 = zero)
-    (h3 : e 3 = succ zero) (hp : Γ ⊢[PRAAx] le (num 2) (e 4)) :
-    Γ ⊢[PRAAx] resVal e zero ≐ monus (e 4) (succ zero) := by
-  simp only [resVal, h1, h2, h3]
-  have hp1 : Γ ⊢[PRAAx] le (succ zero) (e 4) := le_trans le_one_two hp
-  exact (congrMul ((pmod_congr (congrMonus ((congrAdd (pmod_of_zero (pquo_zero_left _)) (.eqRefl (e 4))).eqTrans (zero_add _))
-        ((pmod_congr ((pmod_congr ((congrAp2 quotientR (.eqRefl _) (pw_zero _)).eqTrans pquo_one_one) (.eqRefl _)).eqTrans
-          (pmod_of_lt (le_congr (.eqRefl _) two_base.eqSymm (Order.succ_le_succ (zero_le _)))
-            (le_congr (.eqRefl _) two_base.eqSymm (le_refl _)))) (.eqRefl (e 4))).eqTrans (pmod_of_lt hp1 hp))) (.eqRefl (e 4))).eqTrans
-      (pmod_of_lt hp1 (lt_congr ((monus_succ _ _).eqTrans (congrPred (monus_zero _))).eqSymm (.eqRefl _)
-        (le_congr (.eqRefl _) (Common.pos_of_one_le hp1).eqSymm (le_refl _))))) (pw_zero _)).eqTrans
-    ((mul_succ _ _).eqTrans ((congrAdd (mul_zero _) (.eqRefl _)).eqTrans (zero_add _)))
-
-/-- The higher coefficients: `(0 + p − 0) mod p = 0`. -/
-theorem res_term_succ (e : Fin 5 → PTm k) (i : PTm k) (h1 : e 1 = zero) (h2 : e 2 = zero)
-    (h3 : e 3 = succ zero) (hp : Γ ⊢[PRAAx] le (num 2) (e 4)) :
-    Γ ⊢[PRAAx] resVal e (succ i) ≐ zero := by
-  simp only [resVal, h1, h2, h3]
-  have hP2 : Γ ⊢[PRAAx] le (num 2) (pw (zero + num 2) (succ i)) :=
-    le_congr ((one_mul _).eqTrans two_base) (pw_succ _ _).eqSymm
-      (mul_le_mul_right (zero + num 2) (pw_one_le (le_congr (.eqRefl _) two_base.eqSymm (Order.succ_le_succ (zero_le _))) i))
-  exact (congrMul ((pmod_congr ((congrMonus ((congrAdd (pmod_of_zero (pquo_zero_left _)) (.eqRefl (e 4))).eqTrans (zero_add _))
-        (pmod_of_zero (pmod_of_zero (pquo_of_lt (le_trans le_one_two hP2) hP2)))).eqTrans (monus_zero _)) (.eqRefl (e 4))).eqTrans
-      (pmod_self (le_trans le_one_two hp))) (.eqRefl _)).eqTrans (zero_mul _)
-
-/-! ## The word of `X^m − 1` -/
-
-/-- `residueWord(m, 0, 0, 1, p) = p ∸ 1` for `m ≥ 1` and `p ≥ 2`. -/
-theorem residue_eq (m p : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) (hp : Γ ⊢[PRAAx] le (num 2) p) :
-    Γ ⊢[PRAAx] residueTm m p ≐ monus p (succ zero) := by
-  let e5 : Fin 5 → PTm k := five m zero zero (succ zero) p
-  have hp' : (Γ.map Fm.shift) ⊢[PRAAx] le (num 2) (Syn.shift p) := by
-    have h := Order.shift_le hp; rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h
-  exact (readAgg .total "i" resBody (readVar _ _)).eqTrans
-    ((agg_sum_first resBody e5 hm ((readResBody _ _).eqTrans (res_term_succ (fun i => Syn.shift (e5 i)) (var 0)
-      (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
-      (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
-      (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hp'))).eqTrans
-      ((readResBody zero e5).eqTrans (res_term_zero e5 rfl rfl rfl hp)))
-
-/-! ## The factor count without the word -/
-
-/-- The body of `factorSum`. -/
-abbrev fsBody : E ["t", "p", "k", "d", "w"] :=
-  eqB (modE (v "k") (v "t" + 1)) 0 * (v "t" + 1) *
-    (sumTo "a" (powE (v "p") (v "t" + 1)) <|
-      call PacketPolynomial.irred [v "p", v "t" + 1, v "a"] *
-      call PacketPolynomial.divides [v "p", v "t" + 1, v "a", v "d", v "w"])
-
-/-- At degree `0` the factor count is an empty sum. -/
-theorem factor_zero_degree (p j w : PTm k) :
-    Γ ⊢[PRAAx] app PacketPolynomial.factorSum (four p j zero w) ≐ zero :=
-  (readAgg (Γ := Γ) .total "t" fsBody (readVar _ _)).eqTrans (agg_zero_total fsBody _)
-
-/-- For `p` passing the prime test, `p ≥ 2`, `j ≥ 1`, `m ≥ 1`: `factorSum(p, j, m, p ∸ 1) ≤ m`.
-Variables: `2 = m`, `1 = p`, `0 = j`. -/
-abbrev factorWordBound : Fm PTm 3 :=
-  primeTest ⟶ (le (num 2) (var 1) ⟶ (le (succ zero) (var 0) ⟶ (le (succ zero) (var 2) ⟶
-    le (app PacketPolynomial.factorSum (four (var 1) (var 0) (var 2) (monus (var 1) (succ zero)))) (var 2))))
-
-/-- The factor count from its word form, in any context with the three hypotheses. -/
-theorem factor_core {Δ : List (Fm PTm 3)} (hw : Δ ⊢[PRAAx] factorWordBound)
-    (hpc : Δ ⊢[PRAAx] primeTest) (hp : Δ ⊢[PRAAx] le (num 2) (var 1))
-    (hj : Δ ⊢[PRAAx] le (succ zero) (var 0)) :
-    Δ ⊢[PRAAx] le (factorTm (var 2) (var 1) (var 0)) (var 2) := by
-  refine .orE (zero_or_succ (var 2)) ?_ ?_
-  · have hm : ((var 2 ≐ zero : Fm PTm 3) :: Δ) ⊢[PRAAx] var 2 ≐ zero := Prf.hyp0
-    exact le_congr ((congrApp PacketPolynomial.factorSum (us := four (var 1) (var 0) zero (residueTm (var 2) (var 1)))
-      (fun i => by rcases casesFour i with h | h | h | h <;> subst i <;> first | exact .eqRefl _ | exact hm)).eqTrans
-      (factor_zero_degree _ _ _)).eqSymm hm.eqSymm (le_refl _)
-  · have hm1 : ((var 2 ≐ succ (pred (var 2)) : Fm PTm 3) :: Δ) ⊢[PRAAx] le (succ zero) (var 2) :=
-      le_congr (.eqRefl _) (Prf.hyp0 (φ := var 2 ≐ succ (pred (var 2)))).eqSymm (Order.succ_le_succ (zero_le _))
-    exact le_congr (congrApp PacketPolynomial.factorSum (us := four (var 1) (var 0) (var 2) (monus (var 1) (succ zero)))
-      (fun i => by rcases casesFour i with h | h | h | h <;> subst i <;>
-        first | exact .eqRefl _ | exact residue_eq (var 2) (var 1) hm1 hp.wk)).eqSymm (.eqRefl _)
-      (.impE (.impE (.impE (.impE hw.wk hpc.wk) hp.wk) hj.wk) hm1)
-
-theorem factor_of_word (hw : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorWordBound) :
-    ([] : List (Fm PTm 3)) ⊢[PRAAx] factorBound :=
-  .impI (.impI (.impI (factor_core hw.wk.wk.wk hyp2 Prf.hyp1 Prf.hyp0)))
 
 /-- The closed judgment from the word form of the factor count and the two ratio bounds for
 `n > K(m)²`. -/

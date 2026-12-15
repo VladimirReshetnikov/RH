@@ -1,7 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.Reduction
 import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.SplitForm
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelWindowNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 
 /-! Compile and check the reduced-form row at every live prime
 window, using the original split-root and bounded Gauss reduction. -/

@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyDivide
+import IPRADerivations.Algebra.PolynomialWords.PolyDivide
 import IPRADerivations.Core.SumReflect
 import IPRADerivations.Core.Fubini
 
 /-!
-# GRH in iPRA, step 20: the convolution of coefficient words
+# The convolution of coefficient words
 
 Products of polynomials modulo `p` are convolutions of their coefficient words,
 

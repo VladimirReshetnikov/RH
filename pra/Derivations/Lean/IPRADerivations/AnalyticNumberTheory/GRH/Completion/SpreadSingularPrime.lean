@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularDetection
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseStep
+import IPRADerivations.Algebra.PolynomialWords.InverseStep
 
 /-! Use polynomial scalar multiplication on the vector words.
 Scaling preserves every row of the kernel equation. -/

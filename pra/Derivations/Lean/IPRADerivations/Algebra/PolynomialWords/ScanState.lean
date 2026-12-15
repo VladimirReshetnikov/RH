@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ScanTransfer
+import IPRADerivations.Algebra.PolynomialWords.ScanTransfer
 
 /-!
-# GRH in iPRA, step 40: the residual scan
+# The residual scan
 
 Step (d) of the plan for `factorWordBound` follows the scan of `factorSum(p, k, d, w)`: the labels
 `(e, a) = (t + 1, a)` are visited for `t < d` and, inside, for `a < p^{t+1}`. The scan carries a

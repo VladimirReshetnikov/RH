@@ -1,12 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivUnique
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeReading
+import IPRADerivations.Algebra.PolynomialWords.DivUnique
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 
 /-!
-# GRH in iPRA, step 34: the packet's `divides` and `irred` as word statements
+# The packet's `divides` and `irred` as word statements
 
 The packet's polynomial tests compare monic polynomials `(e, a)` (degree `e`, lower word `a`)
-coefficient by coefficient. With the full words `D + p^e` of `GRH/Arithmetic/Polynomials/PolyMonomial` they become word
-statements in the ring of `GRH/Arithmetic/Polynomials/PolyOps`:
+coefficient by coefficient. With the full words `D + p^e` of `Algebra/PolynomialWords/PolyMonomial` they become word
+statements in the ring of `Algebra/PolynomialWords/PolyOps`:
 
 * `SumAlgebra.agg_eq_sum`: a packet sum (`aggAt .total`) equals a library sum (`sumF`) with the same terms;
 * `convTm_eq`: the packet's convolution of two monic polynomials is the library convolution

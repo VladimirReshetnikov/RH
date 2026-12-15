@@ -1,8 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerInverse
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseStep
+import IPRADerivations.Algebra.PolynomialWords.InverseStep
 
 /-!
-# GRH in iPRA, step 38: the Bézout rows of two distinct accepted irreducible labels
+# The Bézout rows of two distinct accepted irreducible labels
 
 Step (c) of the plan for `factorWordBound`. For a prime `p` (the packet's test
 `primeCode(p) ≥ 1`) and two distinct accepted irreducible monic labels `H = (e, Dh)`, `G = (g, Dg)`,
@@ -13,7 +13,7 @@ Step (c) of the plan for `factorWordBound`. For a prime `p` (the packet's test
 with explicit primitive recursive `U`, `V`. It is the report's bounded inverse search
 (formal chapter, `frm:bezout-supplier`) with its least-degree argument run as a descent:
 
-* `idxAt t` iterates the step of `GRH/Arithmetic/Residue/InverseStep` from the multiplier `1`: a residue of
+* `idxAt t` iterates the step of `Algebra/PolynomialWords/InverseStep` from the multiplier `1`: a residue of
   degree `0` is kept, otherwise the multiplier moves to `n'`, whose residue has smaller degree
   (`idx_succ`);
 * the invariant `invAt` (the residue is nonzero, and its degree is `0` or at most `e − 1 − t`)
@@ -236,17 +236,17 @@ theorem inv_step {n t : PTm k} (hinv : Γ ⊢[PRAAx] invAt p N e Dh g Dg n t) :
       (.andI hn.wk (.andI hne.wk (.orI₁ Prf.hyp0)))
   · let Δ : List (Fm PTm k) := neg (degD p N e Dh g Dg n ≐ zero) :: Γ
     have hnz : Δ ⊢[PRAAx] neg (degD p N e Dh g Dg n ≐ zero) := Prf.hyp0
-    obtain ⟨_, _, hpΔ, _, hse⟩ := step_bounds (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
+    obtain ⟨_, _, hpΔ, _, hse⟩ := step_bounds (Γ := Δ) hp2.wk hDh.wk hN.wk hne.wk
     have hres := res_next (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
     have hne' : Δ ⊢[PRAAx] neg (resA p N e Dh g Dg (nextN p N e Dh g Dg n) ≐ zero) :=
-      .impI (.impE (next_ne_zero hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk hirrH.wk (one_le_of_ne hnz)).wk
+      .impI (.impE (next_ne_zero hp2.wk hDh.wk hN.wk hne.wk hirrH.wk (one_le_of_ne hnz)).wk
         (hres.wk.eqSymm.eqTrans Prf.hyp0))
-    have hlt := deg_lt_of_lt hpΔ (lt_congr hres.eqSymm (.eqRefl _) (remS_lt hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk))
+    have hlt := deg_lt_of_lt hpΔ (lt_congr hres.eqSymm (.eqRefl _) (remS_lt hp2.wk hDh.wk hN.wk hne.wk))
       (le_of_lt hse) hne'
     have hR : Δ ⊢[PRAAx] le (succ (degD p N e Dh g Dg n + t)) e :=
       .orE hinv.andE₂.andE₂.wk (.botE _ (.impE hnz.wk Prf.hyp0)) Prf.hyp0
     refine invAt_congr (weighted_select_right (eqb_of_ne hnz) (Common.eqb_compl_one_of_ne hnz)).eqSymm
-      (.andI (nextN_lt hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk) (.andI hne' (.orI₂ ?_)))
+      (.andI (nextN_lt hp2.wk hDh.wk hN.wk hne.wk) (.andI hne' (.orI₂ ?_)))
     show Δ ⊢[PRAAx] le (succ (degD p N e Dh g Dg (nextN p N e Dh g Dg n) + succ t)) e
     ipra_le sl hlt + sl hR
 
@@ -264,7 +264,7 @@ theorem invariant_of_initial_residue (he1 : Γ ⊢[PRAAx] le (succ zero) e)
   · simp only [P, s, subst_invAt, subst_idxAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     have h1 : Γ ⊢[PRAAx] lt (succ zero) (pw p e) := lt_of_lt_of_le (hp2 : Γ ⊢[PRAAx] lt (succ zero) p) (le_base_pw he1)
     exact invAt_congr (idx_zero p N e Dh g Dg).eqSymm (.andI h1 (.andI hne1 (.orI₂
-      (le_congr (congrSucc (add_zero _).eqSymm) (.eqRefl _) (step_bounds hp2 (prime_of_test hpc) hDh hDg hN h1 hne1).2.2.2.2))))
+      (le_congr (congrSucc (add_zero _).eqSymm) (.eqRefl _) (step_bounds hp2 hDh hN hne1).2.2.2.2))))
   · simp only [P, s, subst_invAt, subst_idxAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     exact invAt_congr (idx_succ (s p) (s N) (s e) (s Dh) (s g) (s Dg) (var 0)).eqSymm
@@ -303,8 +303,8 @@ theorem residue_inverse_of_initial_residue {p N e Dh g Dg : PTm k}
     Γ ⊢[PRAAx] lt (bezU p N e Dh g Dg) (pw p e) ⋏
       (resA p N e Dh g Dg (bezU p N e Dh g Dg) ≐ succ zero) := by
   have last := invariant_of_initial_residue hp2 hpc hDh hDg hN hirrH he1 initial
-  exact .andI (mulM_lt hp2 (prime_of_test hpc) hDh hDg hN last.andE₁ last.andE₂.andE₁)
-    (res_unit hp2 (prime_of_test hpc) hDh hDg hN last.andE₁ last.andE₂.andE₁
+  exact .andI (mulM_lt hp2 hDh hN last.andE₁ last.andE₂.andE₁)
+    (res_unit hp2 (prime_of_test hpc) hDh hN last.andE₂.andE₁
       (.orE last.andE₂.andE₂ Prf.hyp0 (not_succ_le_self _ _ (le_trans Prf.hyp0 (le_add_left e _)))))
 
 /-- `U · G + V · H = 1` for distinct accepted irreducible labels `H = (e, Dh)`, `G = (g, Dg)` at a

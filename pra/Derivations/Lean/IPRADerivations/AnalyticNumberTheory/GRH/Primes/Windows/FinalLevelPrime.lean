@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrincipalLevelPrimeWindowScan
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 
 /-! Compute the final level prime and its integral norm certificate
 when its integer interval is supplied. -/

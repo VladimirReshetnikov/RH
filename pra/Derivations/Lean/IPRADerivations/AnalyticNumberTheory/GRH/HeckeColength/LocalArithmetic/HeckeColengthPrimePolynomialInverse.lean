@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseSearch
+import IPRADerivations.Algebra.PolynomialWords.InverseSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordMultiplication
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthIrreducibleSearch
 
@@ -49,12 +49,12 @@ theorem prime_polynomial_inverse_correct (p N D F A : PTm k)
   have pos : Γ ⊢[PRAAx] le one p := le_trans le_one_two hp
   have prime := prime_of_test hpc
   have Dle : Γ ⊢[PRAAx] le D N := le_trans (le_trans (le_add_right D (succ D)) (le_add_right _ D)) hN
-  have smaller : Γ ⊢[PRAAx] lt e D := sdeg_lt hp prime Dle fit nonzero
+  have smaller : Γ ⊢[PRAAx] lt e D := sdeg_lt hp fit nonzero
   have widthBound : Γ ⊢[PRAAx] le (D+succ D+succ e) N :=
     le_trans (Common.add_le_add (le_refl (D+succ D)) smaller) hN
   have mf : Γ ⊢[PRAAx] M ≐ fullWord p e G := nrm_full hp prime Dle fit nonzero
   have mFit : Γ ⊢[PRAAx] lt M (pw p D) :=
-    lt_of_lt_of_le (nrm_lt hp prime Dle fit nonzero) (pw_le_pw_exp pos smaller)
+    lt_of_lt_of_le (nrm_lt hp Dle fit nonzero) (pw_le_pw_exp pos smaller)
   have composite : Γ ⊢[PRAAx] lt (fullWord p e G) (pw p N) :=
     lt_congr mf (.eqRefl _) (lt_of_lt_of_le mFit (pw_le_pw_exp pos Dle))
   have mNonzero : Γ ⊢[PRAAx] neg (M ≐ zero) := by

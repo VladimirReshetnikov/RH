@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensorReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.PacketDivides
+import IPRADerivations.Algebra.PolynomialWords.PacketDivides
 
 /-!
 # Read the packet divisibility test in the prime residue field

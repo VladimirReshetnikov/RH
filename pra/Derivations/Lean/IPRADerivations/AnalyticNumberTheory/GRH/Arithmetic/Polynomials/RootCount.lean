@@ -1,7 +1,7 @@
 import IPRADerivations.Core.SumOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.LinearRoots
+import IPRADerivations.Algebra.PolynomialWords.LinearRoots
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerRead
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
@@ -12,21 +12,21 @@ For a prime `p` (the packet's test), `p ≥ 2` and `m ≥ 1`, with `g = gcd(m, p
     factorSum(p, 1, m, p ∸ 1) = g                                      (`first_layer_gcd`),
 
 and so `rootDegree(m, 0, 0, 1, p, 1) = g` (`root_degree_one`, through `GRH/Arithmetic/Polynomials/DegreeReduction`'s
-reading of `rootDegree` and `GRH/Arithmetic/Residue/ResidueWord.residue_eq`). By `GRH/Evaluators/Shared/FirstLayerRead` the count is
+reading of `rootDegree` and `Algebra/PolynomialWords/RootDegreeReading.residue_eq`). By `GRH/Evaluators/Shared/FirstLayerRead` the count is
 `S(d, w) = Σ_{a<p} divides(p, 1, a, d, w)` (`rootCount`), the number of roots of the monic `(d, w)`.
 
 1. Exponents. For a residue `x`, `x^m ≡ 1` and `x^{p−1} ≡ 1` give `x^g ≡ 1` through Bézout's
    identity `g + s·A = t·B` (`rem_pw_of_comb`, no cancellation needed), and `g ∣ m` gives the
    converse (`rem_pw_of_dvd`). A root of `X^m − 1` is a unit (`unit_of_pw`), so Fermat applies
-   (`fermat_root`, from `Fermat.fermat_at` and the inverse of `GRH/Arithmetic/Residue/InverseStep.inv_unit`).
+   (`fermat_root`, from `Fermat.fermat_at` and the inverse of `Algebra/PolynomialWords/InverseStep.inv_unit`).
 2. Rows. `divides(p, 1, a, n, p ∸ 1) = 1` exactly when `rootOf(a)^n ≡ 1` (`pw_of_bit`,
-   `bit_of_pw`, from `GRH/Arithmetic/Polynomials/LinearRoots.res_cyclo`), hence the rows for `m` and `g` agree
+   `bit_of_pw`, from `Algebra/PolynomialWords/LinearRoots.res_cyclo`), hence the rows for `m` and `g` agree
    (`row_gcd`) and `S(m) = S(g)` (`count_eq_gcd`).
-3. Upper bound: `S(g) = factorSum(p, 1, g, p ∸ 1) ≤ g` (`GRH/Arithmetic/Polynomials/FactorBudget.factor_budget`).
+3. Upper bound: `S(g) = factorSum(p, 1, g, p ∸ 1) ≤ g` (`Algebra/PolynomialWords/FactorCount.factor_budget`).
 4. Lower bound. With `p − 1 = g t`, `X^g ≡ 1` modulo `F = X^g − 1` (`rmod_xg`), so
    `X^{g t} ≡ 1` (`rmod_xw_mul`, with the monomial law `xw_mul`) and `X^{p−1} − 1 ≡ 0`
    (`rmod_cyc_zero`); long division then gives `X^{p−1} − 1 = J · F` with `J` monic of degree
-   `u = p − 1 − g` (`cyc_cofactor`, by `GRH/Arithmetic/Residue/InverseStep.cofactor_full`). Every `a ∈ [1, p − 1]`
+   `u = p − 1 − g` (`cyc_cofactor`, by `Algebra/PolynomialWords/InverseStep.cofactor_full`). Every `a ∈ [1, p − 1]`
    is a root of `X^{p−1} − 1` (Fermat), so by `res_mul` and Euclid's lemma a root of `F` or of
    `J` (`row_cover`); summing, `S(g) + S(u, J) ≥ p − 1` (`count_pair_lower`), and
    `S(u, J) ≤ u` (`count_le_deg`) leaves `S(g) ≥ g` (`count_gcd_lower`).

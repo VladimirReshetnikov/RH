@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselCofinal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkConditions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkPrincipal
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 
 /-! Read all arithmetic tests for the link estimate from the
 cofinal data, the principal prime windows, and the computed final

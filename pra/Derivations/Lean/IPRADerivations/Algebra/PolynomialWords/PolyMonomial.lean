@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyLaws
+import IPRADerivations.Algebra.PolynomialWords.PolyLaws
 
 /-!
-# GRH in iPRA, step 25: degrees and monomials
+# Degrees and monomials
 
 Two coefficient facts used by the division congruence:
 

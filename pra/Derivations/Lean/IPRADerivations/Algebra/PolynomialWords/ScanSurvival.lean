@@ -1,17 +1,17 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ScanState
+import IPRADerivations.Algebra.PolynomialWords.ScanState
 
 /-!
-# GRH in iPRA, step 41: every accepted label survives until the scan reaches it
+# Every accepted label survives until the scan reaches it
 
 Fix a label `L = (t₀ + 1, a₀)` that is accepted for the input `F = (d, w)`: `irred(L) ≥ 1` and
-`divides(L, F) = 1`. Along the residual scan of `GRH/Certificates/Reports/ScanState`, `L` keeps dividing the residual
+`divides(L, F) = 1`. Along the residual scan of `Algebra/PolynomialWords/ScanState`, `L` keeps dividing the residual
 until its own position (`surv_outer`). Every earlier label `G` either leaves the residual alone
 (`χ = 0`) or is divided out of it (`χ = 1`); in the second case `G ≠ L` as labels (they sit at
-different positions) and `GRH/Certificates/Reports/ScanTransfer.divides_transfer` passes `L` through the quotient
+different positions) and `Algebra/PolynomialWords/ScanTransfer.divides_transfer` passes `L` through the quotient
 (`surv_step`).
 
 The label is a fixed parameter, so each induction formula is the single conjunction `survInv`:
-the accounting of `GRH/Certificates/Reports/ScanState.accInv` and the equation `divides(L, residual) = 1`. There are two
+the accounting of `Algebra/PolynomialWords/ScanState.accInv` and the equation `divides(L, residual) = 1`. There are two
 quantifier-free inductions, one inside the other: over `a` within one degree (`surv_inner`), and
 over the degrees `t ≤ t₀` (`surv_outer`).
 -/

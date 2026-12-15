@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
+import IPRADerivations.Algebra.PolynomialWords.PolyStep
 
 /-!
-# GRH in iPRA, step 19: long division modulo `p` reduces the degree
+# Long division modulo `p` reduces the degree
 
-Iterates the step of `GRH/Arithmetic/Polynomials/PolyStep`. For a monic divisor `(d, D)` and a word `A` with `N = d + K`
+Iterates the step of `Algebra/PolynomialWords/PolyStep`. For a monic divisor `(d, D)` and a word `A` with `N = d + K`
 coefficients, the remainder after `u` steps is
 
     R_0 = A,    R_{u+1} = step(p, d + K, d, D, R_u, s_u, coef(R_u, s_u + d)),    s_u = K ∸ (u + 1),
@@ -120,7 +120,7 @@ theorem rem_high_zero (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) 
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift K) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, R, sh, subst_remAt, coef, rem, quo, pw, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
-      subst_ap2, ConciseIPRA.PTm.subst_zero, PTm.subst_add, PTm.subst_monus, 
+      subst_ap2, ConciseIPRA.PTm.subst_zero, PTm.subst_add, PTm.subst_monus,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     ipra_enter [hin, hjlo, hjN] with [hpΔ := hps.wk]
     let Δ : List (Fm PTm (k + 1)) :=

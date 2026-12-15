@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.AnalyticNumberTheory.Riemann.CallReading
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.Division
@@ -191,5 +192,16 @@ theorem readDigit {a b c : E ctx} {w} {x y z : PTm k}
     (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) (hc : Reads (Γ := Γ) c w z) :
     Reads (Γ := Γ) (digitE a b c) w (pmod (ap2 quotientR x (pw y z)) y) :=
   readModE (readDivE ha (readPow hb hc)) hb
+
+/-! ## The packet remainder is below the modulus and is the library's -/
+
+theorem pmod_eq_rem (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
+    Γ ⊢[PRAAx] pmod x p ≐ rem x p :=
+  mod_eq_at x (Common.pos_of_one_le hp)
+
+export LeanProofs.IPRA.Foundations.DivisionBounds (rem_lt)
+
+theorem pmod_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (pmod x p) p :=
+  lt_congr (pmod_eq_rem x p hp).eqSymm (.eqRefl _) (rem_lt x p hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

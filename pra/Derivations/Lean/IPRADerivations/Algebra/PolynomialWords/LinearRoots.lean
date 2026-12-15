@@ -1,10 +1,10 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ScanTransfer
+import IPRADerivations.Algebra.PolynomialWords.ScanTransfer
 
 /-!
-# GRH in iPRA, step 44: residues modulo X + a, as evaluation at −a
+# Residues modulo X + a, as evaluation at −a
 
 For a prime `p` and `a < p` the monic linear word `X + a` (`linW`) has the residue map
-`resL p N a F = F rem (X + a)` at the working width `N` (`GRH/Arithmetic/Residue/ResidueMod.rmod` with `d = 1`).
+`resL p N a F = F rem (X + a)` at the working width `N` (`Algebra/PolynomialWords/ResidueMod.rmod` with `d = 1`).
 Its values are constants below `p` (`res_lt`), and it is evaluation at the root `−a`
 (`rootOf p a = (p − a) rem p`):
 
@@ -12,7 +12,7 @@ Its values are constants below `p` (`res_lt`), and it is evaluation at the root 
 * `res_x`: `X = rootOf + 1 · (X + a)`, so `X` has residue `rootOf` (`rmod_eq_of_split`);
 * `res_mul`: the residue is multiplicative, `res(X · Y) = (res X · res Y) rem p`, from
   `red_mul`, `red_smul` and two facts about constant words: a constant times a word is the
-  scalar multiple (`pmul_const`, by `GRH/Arithmetic/Finite/MonoConv.mono_conv` at `s = 0`), and constant words
+  scalar multiple (`pmul_const`, by `Algebra/PolynomialWords/MonoConv.mono_conv` at `s = 0`), and constant words
   multiply and add as residues (`psmul_low_word`, `padd_low_word`);
 * `xw_succ`, `res_pow`: `X · X^n = X^{n+1}` (`xw p n` is the word of `X^n`), and by
   quantifier-free induction `res(X^n) = rootOf^n rem p`;
@@ -21,9 +21,9 @@ Its values are constants below `p` (`res_lt`), and it is evaluation at the root 
 * the linear factor test (`res_of_divides`, `divides_of_res`): the packet's
   `divides(p, 1, a, d, w)` is `1` exactly when the monic `(d, w)` has residue `0` modulo `X + a`.
   The forward direction moves the packet's factorization to width `N`
-  (`GRH/Certificates/Reports/ScanTransfer.pmul_shrink`) and kills it (`red_mul_zero`); the converse reads the
-  quotient off `msplit`, makes it monic of degree `d − 1` (`GRH/Arithmetic/Residue/InverseStep.cofactor_full`) and
-  applies `GRH/Arithmetic/Residue/PacketDivides.divides_of_word`.
+  (`Algebra/PolynomialWords/ScanTransfer.pmul_shrink`) and kills it (`red_mul_zero`); the converse reads the
+  quotient off `msplit`, makes it monic of degree `d − 1` (`Algebra/PolynomialWords/InverseStep.cofactor_full`) and
+  applies `Algebra/PolynomialWords/PacketDivides.divides_of_word`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -414,7 +414,7 @@ theorem cyc_word {p N m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ ⊢
   have hc := pred_word_lt hp
   refine word_ext hp (lt_of_lt_of_le (full_lt hp2 (lt_of_lt_of_le hc (le_base_pw hm))) (pw_le_pw_exp hp hN))
     (padd_lt _ _ _ _ hp) ?_
-  simp only [shf_fullWord, shf_padd, shf_xw, sh_monus, shift_succ'', shf_zero]
+  simp only [shf_fullWord, shf_padd, sh_monus, shift_succ'', shf_zero]
   let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk

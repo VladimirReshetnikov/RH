@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **92 Lean modules** (64 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
+This directory contains **94 Lean modules** (66 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
 
 ## Subdirectories
 
@@ -16,6 +16,7 @@ This directory contains **92 Lean modules** (64 at the top level plus 2 subdirec
 [Call and selection rules](CallReading.lean), [binary logarithms](LogReading.lean), [product and power bounds](ProductBounds.lean) and [division](DivisionReading.lean) read compiled arithmetic in iPRA.
 [Bounded tests](BoundedTests.lean) and [divisor witnesses](DivisorWitness.lean) justify searches over [monic polynomial words](PolyWords.lean) and their [product test](ProductTest.lean).
 [Digit bounds](WordDigits.lean) and [finite sums](SumAlgebra.lean) support coefficient calculations.
+[Trial division](PrimeReading.lean) and [its converse](PrimeTest.lean) identify the prime test with primality.
 These modules share the namespace of [AggregateReading](AggregateReading.lean) for compatibility with existing proofs.
 
 ## Catalog

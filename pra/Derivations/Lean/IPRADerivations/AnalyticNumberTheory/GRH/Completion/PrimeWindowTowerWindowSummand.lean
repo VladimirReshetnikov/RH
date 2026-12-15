@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerWindowPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailClassSummand
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerRefutation
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 
 /-!
 # The tail of a class sum times a fixed number, over a window without primes of the class

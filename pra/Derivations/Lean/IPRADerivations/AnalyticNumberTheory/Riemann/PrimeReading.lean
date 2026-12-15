@@ -1,9 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.ProductTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
 import IPRADerivations.Core.EuclidLemma
 
 /-!
-# GRH in iPRA, step 33: the packet's prime test is primality
+# The packet's prime test is primality
 
 The packet tests primality by trial division,
 

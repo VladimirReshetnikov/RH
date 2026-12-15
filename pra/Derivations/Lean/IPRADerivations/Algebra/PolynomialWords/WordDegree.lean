@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyMonomial
+import IPRADerivations.Algebra.PolynomialWords.PolyMonomial
 import IPRADerivations.Core.Search
 
 /-!
-# GRH in iPRA, step 30: the degree of a coefficient word
+# The degree of a coefficient word
 
 Step (c) of the plan for `factorWordBound` normalizes remainders to monic polynomials, which
 needs their degree. For a word `w` with `N` coefficients, the library's bounded search

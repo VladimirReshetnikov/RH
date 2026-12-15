@@ -22,7 +22,7 @@ The steps:
    product of a body that is `1` at `j = 0` and agrees with the original from `j = 1` on.
    `x ≥ 2` gives `b(x) ≥ 1` (`one_le_blog_of_two_le`, from `Riemann/LogReading.lt_blog`).
 2. At `j = 0` the factor is `p^{rootDegree(m, 0, 0, 1, p, 1)} = p^{gcd(m, p − 1)}` for `p ≤ x` passing
-   the prime test (`GRH/Arithmetic/Polynomials/RootCount.root_degree_one`, with `p ≥ 2` from `GRH/Primes/Bounds/PrimeReading.test_facts`);
+   the prime test (`GRH/Arithmetic/Polynomials/RootCount.root_degree_one`, with `p ≥ 2` from `Riemann/PrimeReading.test_facts`);
    so the factor of `p` is `layerOneB'(p, m)` times the higher factor of `p` (`outer_prime`), and both
    sides are `1` when `p` fails the test (`outer_nonprime`).
 3. `agg_prod_lib_mul`: a packet product whose factors split as a library factor times a packet factor

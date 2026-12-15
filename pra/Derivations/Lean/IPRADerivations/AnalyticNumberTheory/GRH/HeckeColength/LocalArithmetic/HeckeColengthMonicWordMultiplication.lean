@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensor
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.LinearRoots
+import IPRADerivations.Algebra.PolynomialWords.LinearRoots
 
 /-!
 # Monic polynomial products at a shared working width

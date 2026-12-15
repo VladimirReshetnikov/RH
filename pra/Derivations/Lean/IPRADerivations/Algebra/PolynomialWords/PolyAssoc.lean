@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyLaws
+import IPRADerivations.Algebra.PolynomialWords.PolyLaws
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Foundations.EigenvalueBound
 
 /-!
-# GRH in iPRA, step 28: associativity of the product modulo `p`
+# Associativity of the product modulo `p`
 
 `(a · b) · c = a · (b · c)` for coefficient words modulo `p` (`pmul_assoc`). Coefficientwise, both
 sides are `Σ a_l b_m c_n` over `l + m + n = J` modulo `p`. The proof follows the library's

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.SourceIndexEffectiveProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 
 /-!
 # The source index product is positive at a positive level

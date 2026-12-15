@@ -2,13 +2,13 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **704 Lean modules**. Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and source remainder estimates.
+This family contains **702 Lean modules**. Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and source remainder estimates.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Bounds/` | 16 | Trivial range (`TrivialRange`), sieve-window endpoint (`SieveWindowEndpoint`), and higher-power error bounds. |
+| `Bounds/` | 14 | Trivial range (`TrivialRange`), sieve-window endpoint (`SieveWindowEndpoint`), and higher-power error bounds. |
 | `Progressions/` | 280 | Progression-product reductions (`ProgressionEndpoint`, `RatioEndpoint`) and the final report receiver (`RetainedCharacterPerronGRHEndpoint`). |
 | `Windows/` | 408 | Paired prime windows, cofinal near-scale receiver (`PrimeRemainderCofinalNearScale`), and source remainder estimates. |
 

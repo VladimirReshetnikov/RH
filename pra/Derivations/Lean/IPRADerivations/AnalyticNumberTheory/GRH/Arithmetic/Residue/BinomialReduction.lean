@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.LinearRoots
+import IPRADerivations.Algebra.PolynomialWords.LinearRoots
 
 /-! Binomial reduction using the packet's monic long division.
 A positive extra width stores the leading term before reduction. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceCount
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.SumOrder

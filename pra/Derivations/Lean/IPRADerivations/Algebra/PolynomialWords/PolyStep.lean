@@ -1,9 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueWord
-import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.AnalyticNumberTheory.Riemann.SumAlgebra
 
 /-!
-# GRH in iPRA, step 18: one step of long division modulo `p`
+# One step of long division modulo `p`
 
 Step (b) of the plan for `factorWordBound`. Long division of a word `R` (coefficients below `N`)
 by a monic word `(d, D)` subtracts `c · X^s · D` with `s = t − d` and `c` the coefficient of `R` at
@@ -35,17 +33,6 @@ open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
-
-/-! ## The packet remainder is below the modulus and is the library's -/
-
-theorem pmod_eq_rem (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
-    Γ ⊢[PRAAx] pmod x p ≐ rem x p :=
-  mod_eq_at x (Common.pos_of_one_le hp)
-
-export LeanProofs.IPRA.Foundations.DivisionBounds (rem_lt)
-
-theorem pmod_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (pmod x p) p :=
-  lt_congr (pmod_eq_rem x p hp).eqSymm (.eqRefl _) (rem_lt x p hp)
 
 /-! ## Words with reduced digits -/
 

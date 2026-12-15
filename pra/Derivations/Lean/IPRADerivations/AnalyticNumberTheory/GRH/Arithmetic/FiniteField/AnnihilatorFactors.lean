@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorLeast
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ScanTransfer
+import IPRADerivations.Algebra.PolynomialWords.ScanTransfer
 
 /-! If a product kills the selected residue, its inner factor
 either kills that residue or gives another nonzero residue of

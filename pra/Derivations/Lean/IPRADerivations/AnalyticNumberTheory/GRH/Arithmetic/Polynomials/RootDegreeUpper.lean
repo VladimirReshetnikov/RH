@@ -20,7 +20,7 @@ The packet's sum runs over `t < d` and `a < p^{t+1}` with the term
   previous module). Hence each term for `m` is at most the term for `g` (`label_le`, `row_le`).
 * The terms for `g` with `t ≥ g` vanish, because `divides` tests `t + 1 ≤ g` first (`row_vanish`).
   So the sum for `g` up to `m ≥ g` equals the sum up to `g` (`Riemann.agg_extend`).
-* `factorSum(p, k, g, p ∸ 1) ≤ g` is `GRH/Arithmetic/Polynomials/FactorBudget.factor_budget`.
+* `factorSum(p, k, g, p ∸ 1) ≤ g` is `Algebra/PolynomialWords/FactorCount.factor_budget`.
 
 The generic running-sum lemmas `agg_le_agg`, `agg_extend`, and `agg_mono` live in
 `AnalyticNumberTheory/Riemann/AggregateOrder.lean`. The matching lower bound (equality) is proved

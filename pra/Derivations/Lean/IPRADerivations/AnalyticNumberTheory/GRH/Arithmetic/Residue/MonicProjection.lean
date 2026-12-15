@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivCongruence
+import IPRADerivations.Algebra.PolynomialWords.DivCongruence
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.LogicTactics

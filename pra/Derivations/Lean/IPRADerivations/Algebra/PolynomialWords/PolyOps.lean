@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.Convolution
+import IPRADerivations.Algebra.PolynomialWords.Convolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-!
-# GRH in iPRA, step 22: the ring operations on coefficient words
+# The ring operations on coefficient words
 
 Polynomials modulo `p` are base-`p` words; an operation produces the word of length `N` whose
 coefficients are given coefficientwise (`Riemann/WordDigits`):
@@ -10,7 +10,7 @@ coefficients are given coefficientwise (`Riemann/WordDigits`):
     add(p, N, a, b)_j   = (a_j + b_j) mod p
     smul(p, N, c, a)_j  = (c · a_j) mod p
     xpow(p, N, s, a)_j  = ([s ≤ j] · a_{j−s}) mod p          (multiplication by X^s)
-    mul(p, N, a, b)_j   = conv(p, a, b, j) mod p               (GRH/Arithmetic/Finite/Convolution)
+    mul(p, N, a, b)_j   = conv(p, a, b, j) mod p               (Algebra/PolynomialWords/Convolution)
 
 for `j < N`. For each, this module proves `· < p^N` and the coefficient formula (`add_coef`,
 `smul_coef`, `xpow_coef`, `mul_coef`), with remainders written as the library's `rem`. The

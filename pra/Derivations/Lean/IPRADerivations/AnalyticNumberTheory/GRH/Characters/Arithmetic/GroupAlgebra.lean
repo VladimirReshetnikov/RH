@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.Convolution
+import IPRADerivations.Algebra.PolynomialWords.Convolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Foundations.EigenvalueBound
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
@@ -141,31 +141,23 @@ abbrev gaUnitB : PTm 2 := Totient.totBody
 theorem inst3_gaCellB (f g : PTm 2) (x y w : PTm k) :
     inst3 (gaCellB f g) x y w = eqb (rem (x * y) (fstT (sndT w))) (fstT w) *
       (inst2 f x (fstT (sndT (sndT w))) * inst2 g y (sndT (sndT (sndT w)))) := by
-  first
-  | (simp only [inst3, gaCellB, PTm.subst_mul, subst_eqb, rem, subst_ap2, subst_fstT, subst_sndT,
+  simp only [inst3, gaCellB, PTm.subst_mul, subst_eqb, rem, subst_ap2, subst_fstT, subst_sndT,
       subst_inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]; done)
-  | (simp [inst3, gaCellB]; done)
+      Matrix.head_cons, Matrix.tail_cons]
 
 theorem inst3_gaRowB (f g : PTm 2) (c x P : PTm k) :
     inst3 (gaRowB f g) c x P = ap2 (sumF (rowB (gaCellB f g))) (fstT P) (pairT x (pairT c P)) := by
-  first
-  | (simp only [inst3, gaRowB, subst_ap2, subst_fstT, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]; done)
-  | (simp [inst3, gaRowB]; done)
+  simp only [inst3, gaRowB, subst_ap2, subst_fstT, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
 theorem inst2_gaIdB (x q : PTm k) : inst2 gaIdB x q = eqb x (rem (succ zero) q) := by
-  first
-  | (simp only [inst2, gaIdB, subst_eqb, rem, subst_ap2, ConciseIPRA.PTm.subst_succ,
+  simp only [inst2, gaIdB, subst_eqb, rem, subst_ap2, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]; done)
-  | (simp [inst2, gaIdB]; done)
+      Matrix.head_cons]
 
 theorem inst2_gaPtB (y a : PTm k) : inst2 gaPtB y a = eqb y a := by
-  first
-  | (simp only [inst2, gaPtB, subst_eqb, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]; done)
-  | (simp [inst2, gaPtB]; done)
+  simp only [inst2, gaPtB, subst_eqb, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons]
 
 theorem inst2_gaUnitB (x q : PTm k) : inst2 gaUnitB x q = eqb (gcd x q) (succ zero) :=
   Totient.inst2_tot x q
@@ -391,29 +383,23 @@ theorem inst3_gaPushCellB (φ F G : PTm 2) (z y w : PTm k) :
     inst3 (gaPushCellB φ F G) z y w = inst2 φ z (fstT (sndT w)) *
       (eqb (rem (fstT w * y) (fstT (sndT (sndT w)))) z *
         (inst2 F (fstT w) (fstT (sndT (sndT (sndT w)))) * inst2 G y (sndT (sndT (sndT (sndT w)))))) := by
-  first
-  | (simp only [inst3, gaPushCellB, PTm.subst_mul, subst_eqb, rem, subst_ap2, subst_fstT, subst_sndT,
+  simp only [inst3, gaPushCellB, PTm.subst_mul, subst_eqb, rem, subst_ap2, subst_fstT, subst_sndT,
       subst_inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]; done)
-  | (simp [inst3, gaPushCellB]; done)
+      Matrix.head_cons, Matrix.tail_cons]
 
 theorem inst3_gaPushRowB (φ F G : PTm 2) (z b w : PTm k) :
     inst3 (gaPushRowB φ F G) z b w =
       ap2 (sumF (rowB (gaPushCellB φ F G))) (fstT (sndT w)) (pairT z (pairT b w)) := by
-  first
-  | (simp only [inst3, gaPushRowB, subst_ap2, subst_fstT, subst_sndT, subst_pairT, Syn.subst_var,
+  simp only [inst3, gaPushRowB, subst_ap2, subst_fstT, subst_sndT, subst_pairT, Syn.subst_var,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons]; done)
-  | (simp [inst3, gaPushRowB]; done)
+      Matrix.tail_cons]
 
 theorem inst3_gaPushOutB (φ F G : PTm 2) (b y w : PTm k) :
     inst3 (gaPushOutB φ F G) b y w = inst2 φ (rem (b * y) (fstT (sndT w))) (fstT w) *
       (inst2 F b (fstT (sndT (sndT w))) * inst2 G y (sndT (sndT (sndT w)))) := by
-  first
-  | (simp only [inst3, gaPushOutB, PTm.subst_mul, rem, subst_ap2, subst_fstT, subst_sndT,
+  simp only [inst3, gaPushOutB, PTm.subst_mul, rem, subst_ap2, subst_fstT, subst_sndT,
       subst_inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]; done)
-  | (simp [inst3, gaPushOutB]; done)
+      Matrix.head_cons, Matrix.tail_cons]
 
 theorem ga_push_cell_at (φ F G : PTm 2) (z y b p q U V : PTm k) :
     Γ ⊢[PRAAx] inst3 (gaPushCellB φ F G) z y (pairT b (pairT p (pairT q (pairT U V)))) ≐
