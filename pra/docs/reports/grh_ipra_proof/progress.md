@@ -1720,3 +1720,14 @@ nonprimitive power. On primitive powers reindexing gives the same product,
 so the weighted trace recovers each entry. The only division is by the
 period, a unit for the quartic grid. Constructing the polynomial and a
 rational version of the coefficient read are separate steps.
+
+## An explicit selector for each fixed period
+
+[cyclic_grid_differences](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicGridDifferences.lean)
+discharges the selector hypothesis for any fixed integer period M ≥ 2.
+The period term only needs an iPRA proof that it equals M. The prime
+divisors are chosen in Lean, while the evaluation exponent, precision,
+matrix dimensions and root remain variable inside the derivation.
+For the quartic grid one takes M = p²−1 at each external prime p.
+The result computes a scalar read in the residue algebra. A lift of
+that read to rationals is still needed.

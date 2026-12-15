@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **404 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **405 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -10,6 +10,7 @@ This directory contains **404 Lean modules** providing cross-domain iPRA infrast
 - [Model truth sets](MaximalContexts/Model.lean) are maximal. At a generator, [term instances](MaximalContexts/Instances.lean) suffice for arbitrary quantifiers.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
 - [GCD substitution](GcdSubstitution.lean) distributes a term substitution over both arguments of the Euclidean algorithm.
+- [Numeral divisors](NumeralDivisors.lean) splits noncoprimality with a positive numeral into cases on its prime divisors.
 - [Numeral parity](NumeralParity.lean) certifies oddness from a numeral or its square using the [remainder calculation](NumeralArithmetic.lean).
 - [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.
 

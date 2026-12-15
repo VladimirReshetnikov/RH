@@ -246,6 +246,12 @@ constant coefficient one kills every discrepancy.
 on all nonprimitive powers. [CyclicGridSelection](CyclicGridSelection.lean)
 then reads each entry of the whole grid from the constant coefficient of
 one cyclic product, even for composite periods.
+For any fixed m, [CyclicGridDifferences](CyclicGridDifferences.lean)
+constructs the weight as a product of 1 − X^(m/p) over distinct prime
+divisors p. [PowerDifferences](PowerDifferences.lean) expands by shifts.
+[CyclicDifferences](CyclicDifferences.lean) proves vanishing on unwanted
+powers. [CyclicSteps](CyclicSteps.lean) and [CyclicConstant](CyclicConstant.lean)
+show that only the empty subset contributes to the constant term.
 [CyclicTensorModel](CyclicTensorModel.lean) proves that the quotient by
 `X^m − 1` has the cyclic multiplication table. Its packet uses only the
 modulus and width. [CyclicEntry](CyclicEntry.lean) and

@@ -521,6 +521,12 @@ import IPRADerivations.Algebra.FiniteSeries.PackedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicWeightedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicSelection
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridSelection
+import IPRADerivations.Foundations.NumeralDivisors
+import IPRADerivations.Algebra.FiniteSeries.PowerDifferences
+import IPRADerivations.Algebra.FiniteSeries.CyclicDifferences
+import IPRADerivations.Algebra.FiniteSeries.CyclicSteps
+import IPRADerivations.Algebra.FiniteSeries.CyclicConstant
+import IPRADerivations.Algebra.FiniteSeries.CyclicGridDifferences
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitAverage
