@@ -527,6 +527,12 @@ the action of the three coded polynomials V, P² and PD when V, P
 and D have the Frobenius shape. [OrdinaryFrobeniusLeading](OrdinaryFrobeniusLeading.lean)
 recovers the rows below and at the Frobenius degree in iPRA.
 
+[TranslatedFrobeniusAction](TranslatedFrobeniusAction.lean)
+combines the motion and leading-row calculations on a single set
+of three tables. The result is the iPRA action test for a translated
+coordinate. [OrdinaryModulus](OrdinaryModulus.lean) identifies the
+characteristic relation in the target jet ring.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

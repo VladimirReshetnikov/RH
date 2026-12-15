@@ -1,10 +1,9 @@
-import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Algebra.DividedPowers.OrdinaryModulus
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticCertificate
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticResidue
 import IPRADerivations.Algebra.DividedPowers.OrdinaryCubic
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRationalResidue
 import IPRADerivations.Algebra.DividedPowers.PolynomialMapAction
-import IPRADerivations.Algebra.DividedPowers.TableDerivativeFactor
 
 /-! # Reducing the computed parameter action modulo the degree-seven speed
 
@@ -19,7 +18,6 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -38,19 +36,6 @@ private theorem mapped_values {R S T : Type*} [CommRing R] [CommRing S] [CommRin
 
 variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 variable (c : TableContext Γ)
-
-theorem jet_modulus_num (j : ℕ) (h : Γ ⊢[PRAAx] num j ≐ c.q) :
-    (j : Jet c) = 0 := by
-  let b := atLength c one
-  let G := initialJet b c.N (le_refl one)
-  have pos := table_modulus_pos c
-  have self : Γ ⊢[PRAAx] dvd c.q (num j) :=
-    dvd_of_eq' (Common.pos_of_one_le pos) (h.eqTrans (Common.mul_one_right c.q).eqSymm)
-  have eq : (j : Carrier b) = 0 := by
-    rw [← table_scalar_num]
-    exact (constant_table_congr b (ModularCoefficients.coeff_scale_dvd _ _ _ _ pos self)).trans
-      (constant_table_zero b)
-  exact (map_natCast G j).symm.trans ((congrArg G eq).trans (map_zero G))
 
 theorem jet_map_descended (b : TableContext Γ) (f : PTm 2) (x a z A B C : PTm n) (w : Carrier c)
     (hom : Γ ⊢[PRAAx] coeffHom f c.q c.F c.R c.S b.q b.F b.R b.S x)
@@ -102,7 +87,6 @@ theorem jet_map_descended (b : TableContext Γ) (f : PTm 2) (x a z A B C : PTm n
   rw [value A _ hA, value B _ hB, value C _ hC, vA, vB, vC, xa, xb]
   exact ⟨rfl,xc⟩
 
-#print axioms jet_modulus_num
 #print axioms jet_map_descended
 
 end LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing

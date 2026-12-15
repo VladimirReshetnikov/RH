@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.TranslatedFrobeniusAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalarCurve
@@ -33,13 +34,7 @@ open TerminalJetExponential (inertDegree inert_square)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def scalarCurveAction (p k D I R S d a P b f : PTm n) :=
-  let q := pw p k
-  let Y := translatedCoordinate p k D R S d a
-  let reduced := projectJet p I (succ d) f
-  jetRescale q D R S (succ d) P Y ≐ evalJet q D R S d (succ d) Y f ⋏
-    (lt (succ I) (succ d) ⟶ jetVanish p I (succ d) reduced (succ I) ⋏
-      entry reduced (succ I) ≐ actionScalar p I zero zero b)
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared (scalarCurveAction)
 
 theorem curve_symmetry (p k D I R S d a P b f Z g : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)

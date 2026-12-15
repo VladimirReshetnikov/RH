@@ -1123,3 +1123,15 @@ to obtain the leading-row test. This is a way to use the specialized
 map directly, without a derivative comparison for an independently
 computed multiplication action. Matching the integral model to the
 coefficient projection and treating variable degrees remain separate.
+
+## Motion and projection for the same polynomial tables
+
+[translated_frobenius_action](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFrobeniusAction.lean)
+derives the two parts of the scalar action used by the inert and
+ramified symmetry arguments. Supply the motion identities and the
+three polynomial tables at a given speed, a projection to the shorter
+algebra, and the shapes of V, P and D after projection. The table
+representing P² must start at one and that for V at zero. The result
+covers arbitrary precision terms, with fixed p and ν = p^ℓ identified
+by numeral equalities in the context. It still assumes the multiplier
+can be represented by a scalar in the projected coefficient algebra.
