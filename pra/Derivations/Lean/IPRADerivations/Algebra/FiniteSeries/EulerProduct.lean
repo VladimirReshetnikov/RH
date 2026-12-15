@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 open_ipra
 open Coefficients
 open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
-open private interchange from IPRADerivations.Algebra.FiniteSeries.Folds
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -32,7 +31,7 @@ theorem fold_scale_add (f g u : PTm 2) (q F a N x y z : PTm n) (hq : Γ ⊢[PRAA
   · ipra_step [ih,hi] with [hq] using [subst_coeffScale,subst_coeffSum,subst_coeffAdd]
     ipra_rw [coeff_sum_succ f,coeff_sum_succ g,coeff_sum_succ u,scalar_sum_vec _ _ _ _ _ hq]
       using [subst_coeffScale,subst_coeffAdd]
-    exact (sum_congr _ _ ih (h.allOpen.wk2.impE hi)).eqTrans (interchange _ _ _ _ _ _ hq)
+    exact (sum_congr _ _ ih (h.allOpen.wk2.impE hi)).eqTrans (coeff_add_interchange _ _ _ _ _ _ hq)
 
 private theorem euler_pair (q F R S d L A B m i : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hF : Γ ⊢[PRAAx] le one F)
