@@ -377,3 +377,11 @@ takes the half-sum and verifies its power and cyclotomic identities.
 [FifthCycle](FifthCycle.lean) returns the cyclotomic sum to the coefficient algebra.
 [FifthSeparation](FifthSeparation.lean) computes an inverse for one minus the root when five is invertible.
 [FifthWitness](FifthWitness.lean) proves both equations and the fifth power for the same normalized element.
+
+## Dependence on the square of the curve parameter
+
+[TableDifferenceSystem](TableDifferenceSystem.lean) gives uniqueness
+when the differences of two solutions satisfy a homogeneous linear
+system. [ThetaSecondOrder](ThetaSecondOrder.lean) applies it to the
+horizontal coordinate and velocity. [CurveSecondOrder](CurveSecondOrder.lean)
+shows that the theta table for the translated curve depends on a² and b.

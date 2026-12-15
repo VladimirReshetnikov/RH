@@ -585,6 +585,9 @@ import IPRADerivations.Algebra.DividedPowers.TableLinearUniqueness
 import IPRADerivations.Algebra.DividedPowers.MarkedIdentity
 import IPRADerivations.Algebra.DividedPowers.MarkedSigned
 import IPRADerivations.Algebra.DividedPowers.TablePairUniqueness
+import IPRADerivations.Algebra.DividedPowers.TableDifferenceSystem
+import IPRADerivations.Algebra.DividedPowers.ThetaSecondOrder
+import IPRADerivations.Algebra.DividedPowers.CurveSecondOrder
 import IPRADerivations.Algebra.DividedPowers.MarkedCoordinate
 import IPRADerivations.Algebra.DividedPowers.MarkedTheta
 import IPRADerivations.Algebra.DividedPowers.MarkedGaussian
