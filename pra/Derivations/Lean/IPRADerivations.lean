@@ -926,6 +926,8 @@ import IPRADerivations.Algebra.DividedPowers.DescendedMarkedChange
 import IPRADerivations.Algebra.DividedPowers.CommonSepticCurves
 import IPRADerivations.Algebra.DividedPowers.SepticThreeLifts
 import IPRADerivations.Algebra.DividedPowers.SepticThreeCurve
+import IPRADerivations.Algebra.DividedPowers.SepticThreeMonic
+import IPRADerivations.Algebra.DividedPowers.SepticThreeResidue
 import IPRADerivations.Algebra.DividedPowers.TableLogDerivative
 import IPRADerivations.Algebra.DividedPowers.TableCoefficient
 import IPRADerivations.Algebra.DividedPowers.TableHalving

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.SepticThreeResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertDerivative
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
 import IPRADerivations.Algebra.DividedPowers.CurveNormalization
@@ -20,7 +21,6 @@ open LeanProofs.IPRA.Algebra.DividedPowers
 open LeanProofs.IPRA.Algebra.DividedPowers.TableRing
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
-open Coefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -31,22 +31,8 @@ theorem septic_square_residue_three (k D R S a : PTm n)
       le_trans (num_le (a := 2) (b := 3) (by decide)) (le_base_pw hk), hD, hR⟩
       constantTable c a ^ 4 = 63) :
     Γ ⊢[PRAAx] primeSquareResidue (num 3) k D (inertDerivative (num 3) k D R S a)
-      (actionScalar (pw (num 3) k) D R S two) := by
-  let q := pw (num 3) k
-  let A := inertDerivative (num 3) k D R S a
-  let z := coeffZero q D
-  let m := (num 3 : PTm n) * num 3
-  have hq : Γ ⊢[PRAAx] le two q := le_trans (num_le (a := 2) (b := 3) (by decide)) (le_base_pw hk)
-  let c : TableContext Γ := ⟨q, D, R, S, one, hq, hD, hR⟩
-  have fixed : Γ ⊢[PRAAx] coeffMul q D R S (coeffUnit q D R S) A ≐ A :=
-    (monic_unit_action q D R S A hq hD hR).eqTrans
-      (curve_y_normal hq hD hR (curve_history_equations q D R S a z m) (le_refl _))
-  refine prime_square_residue_numeral 3 2 2159 k D R S A hq hD hR fixed ?_
-  have value : constantTable c A = 174825 := septic_ninth_value c a z ha
-  change constantTable c A + ((3 : ℕ) : Carrier c)^3 * (2 : ℕ) =
-    ((3 : ℕ) : Carrier c)^(3+1) * (2159 : ℕ)
-  rw [value]
-  norm_num
+      (actionScalar (pw (num 3) k) D R S two) :=
+  TableRing.septic_square_residue_three k D R S a hk hD hR ha
 
 #print axioms septic_square_residue_three
 

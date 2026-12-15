@@ -700,6 +700,12 @@ degree-seven map.
 
 [FourthRootLift](FourthRootLift.lean) corrects a fourth power across a nilpotent error using two quadratic corrections. [PrimePowerFourthRoot](PrimePowerFourthRoot.lean) reads the corrected identity on coefficient codes at an arbitrary positive prime-power precision.
 
+[SepticThreeMonic](SepticThreeMonic.lean) constructs the coefficients
+at 3 from the relation 2X⁸ = −3 for any implementation of the monic
+coefficient operations. [SepticThreeResidue](SepticThreeResidue.lean)
+turns the fourth-power identity into the prime-square residue for the
+computed ordinate in any admissible monic quotient.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
