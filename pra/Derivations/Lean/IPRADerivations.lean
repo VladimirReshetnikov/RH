@@ -18541,3 +18541,4 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryColumnNorms
