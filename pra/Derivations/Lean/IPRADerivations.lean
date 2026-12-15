@@ -1052,6 +1052,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeOrbit
 import IPRADerivations.Foundations.PowerDigit
 import IPRADerivations.Algebra.FiniteSeries.MapScalarPowerSeries
+import IPRADerivations.Algebra.FiniteSeries.MapRescaledSeries
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridCurve
 import IPRADerivations.Algebra.FiniteSeries.PackedBasis
 import IPRADerivations.Algebra.FiniteSeries.ProductFactors
 import IPRADerivations.Algebra.FiniteSeries.WeightedProduct
