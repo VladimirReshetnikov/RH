@@ -372,3 +372,23 @@ after substitution remains open, along with both determinant estimates.
 [Tests](tests/inert_curve_taylor.py) compare the initial coefficients
 of long and short tables for independently chosen precisions, including
 a correction with a negative representative.
+
+## A diagonal product test at the two ordinary cutoffs
+
+[The diagonal criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDiagonalCeilings.lean)
+uses one metric H with positive pivots and one nonsingular basis Y in
+each generated model satisfying the query guard. For m = hv, put
+
+    W = Yᵀ H Y,    Q = det W,    U = ∏ᵢ Wᵢᵢ.
+
+The [integer ceiling](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDiagonalCeiling.lean)
+uses the positive-pivot Hadamard theorem to pass a cleared bound for
+U to Q. No separate list of column caps is needed. In the maximum
+height, Q still determines the finite valuations. Substituting U
+there would change the available budget. The one-unit reserve is
+retained.
+
+This gives a sufficient condition. A basis with a large diagonal
+product can fail the test even when its determinant is small.
+Constructing the witnesses and meeting the inequalities at N and 2N
+remain open.
