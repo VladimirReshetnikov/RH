@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **401 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **402 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -45,6 +45,6 @@ This directory contains **401 Lean modules** providing cross-domain iPRA infrast
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (334 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (344 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.

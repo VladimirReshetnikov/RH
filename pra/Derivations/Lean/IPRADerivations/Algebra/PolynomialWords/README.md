@@ -17,4 +17,6 @@ A word encodes coefficients as digits, with the constant coefficient first. At w
 
 The programs use the [Riemann packet arithmetic](../../AnalyticNumberTheory/Riemann/README.md#packet-arithmetic). These files retain the packet proofs’ namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH` for existing callers. They import no modules from the GRH proof.
 
+[QuadraticNumeral](QuadraticNumeral.lean) turns a nonsquare in `ZMod p` into an iPRA derivation excluding roots of the corresponding quadratic for a fixed positive modulus.
+
 See the [algebra catalog](../MODULES.md) for individual lemmas.

@@ -1553,6 +1553,8 @@ import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SieveInversion
 import IPRADerivations.AnalyticNumberTheory.Sieve.Counting.SieveCount
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandSearch
 import IPRADerivations.Foundations.NumeralPrimes
+import IPRADerivations.Foundations.NumeralArithmetic
+import IPRADerivations.Algebra.PolynomialWords.QuadraticNumeral
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandCentral
 import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimorialUpper
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandMiddle

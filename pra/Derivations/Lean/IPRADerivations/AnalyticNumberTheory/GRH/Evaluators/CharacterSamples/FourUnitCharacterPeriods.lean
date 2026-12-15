@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.FourResiduePrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueCharacterRows
-import IPRADerivations.Foundations.NumeralPrimes
+import IPRADerivations.Foundations.NumeralArithmetic
+import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-! Certify a literal weighted period with four supported rows from the
 divisors of its omitted slots. Instantiations cover moduli 5, 8, 10 and 12. -/
@@ -30,19 +31,8 @@ private def terms (h y : ℕ) (head a b c d : PTm n) : ℕ → PTm n
     else if i+1 = y+h then qadd previous d
     else previous
 
-private theorem num_addition (r s : ℕ) : Γ ⊢[PRAAx] num r+num s ≐ (num (r+s) : PTm n) := by
-  apply deriveNat
-  ipra_simps
-  push_cast
-  ring
-
-private theorem factor {b d k : ℕ} (e : b=d*k) : Γ ⊢[PRAAx] (num b : PTm n) ≐ num d*num k := by
-  rw [e]
-  exact (Foundations.NumeralPrimes.num_mul d k).eqSymm
-
-private theorem multiple (N d k : PTm n) (hd : Γ ⊢[PRAAx] le one d) (e : Γ ⊢[PRAAx] N ≐ d*k) :
-    Γ ⊢[PRAAx] dvd d N :=
-  (div_mod_unique_at (Common.pos_of_one_le hd) (e.eqTrans (add_zero _).eqSymm) hd).andE₂
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_addition num_factor)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 
 private theorem block (q h y : ℕ) (large : 2≤q)
     (miss : ∀ i : Fin q, i.val+1 ≠ 1 → i.val+1 ≠ 1+h → i.val+1 ≠ y → i.val+1 ≠ y+h →
@@ -97,11 +87,11 @@ private theorem block (q h y : ℕ) (large : 2≤q)
       have hp := le_trans Common.one_le_two hd2
       obtain ⟨cq,eq⟩ := Nat.gcd_dvd_right (k+1) q
       obtain ⟨cr,er⟩ := Nat.gcd_dvd_left (k+1) q
-      have Qeq : Δ ⊢[PRAAx] Q ≐ num d*num cq := factor eq
+      have Qeq : Δ ⊢[PRAAx] Q ≐ num d*num cq := num_factor eq
       have Neq : Δ ⊢[PRAAx] succ (B+num k) ≐ num d*(M*num cq+num cr) :=
-        (here k).eqTrans ((congrAdd (congrMul (.eqRefl M) Qeq) (factor er)).eqTrans (by ipra_ring))
+        (here k).eqTrans ((congrAdd (congrMul (.eqRefl M) Qeq) (num_factor er)).eqTrans (by ipra_ring))
       have r := TwoResidueCharacterRows.zero_of_factor Q (num d) o c K p a b tp tn den (B+num k) pos hd2 ho
-        (multiple _ _ _ hp Qeq) (multiple _ _ _ hp Neq)
+        (dvd_of_eq' (Common.pos_of_one_le hp) Qeq) (dvd_of_eq' (Common.pos_of_one_le hp) Neq)
       have same := (next k).eqTrans ((qadd_congr (.eqRefl _) r).eqTrans ((qadd_zero_right _ (sum_canonical _ _ _)).eqTrans prev))
       simpa only [F,terms,if_neg ea,if_neg eb,if_neg ec,if_neg ed] using same
   have full := all q (Nat.le_refl _)
