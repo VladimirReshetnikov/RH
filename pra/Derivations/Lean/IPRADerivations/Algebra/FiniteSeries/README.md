@@ -958,6 +958,10 @@ this calculation to a coefficient of specified degree.
 fixed multiplication tensor on every coordinate. The resulting clearing
 factor is the product of the two input factors.
 
+[CoordinateWords](CoordinateWords.lean) checks the two addresses of a
+convolution pair before adding their degrees. [CoordinateWordProduct](CoordinateWordProduct.lean)
+sums these terms to give a rational product independent of precision.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 
