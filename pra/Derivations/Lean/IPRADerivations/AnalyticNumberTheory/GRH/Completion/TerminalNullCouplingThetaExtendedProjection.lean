@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.MatrixGapReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFieldProjection
 import IPRADerivations.Algebra.FiniteSeries.ReductionComposite
 
@@ -22,13 +23,6 @@ open Primes (prime)
 open MinorSubst (volume)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def extendedRows (π u : PTm 2) (p F P T d L E Λ r M H y v : PTm n) :=
-  let N := wordLength d L
-  let w := FiniteSeries.familyData p F P T N L M (variableTable p F d L) E Λ r d
-  Fm.all (lt (var 0) (Syn.shift H) ⟶
-    jetMap π (Syn.shift N) (Syn.shift y) (inst2 u (var 0) (Syn.shift v)) ≐
-      inst2 formSeriesBody (var 0) (Syn.shift w))
 
 def extendedEquations (f π u : PTm 2) (a : FamilyNetwork n)
     (b D I d R S U V Λ A J F P T M W H x y v : PTm n) :=

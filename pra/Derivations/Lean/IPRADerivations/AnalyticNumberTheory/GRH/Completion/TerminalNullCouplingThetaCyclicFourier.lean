@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullForm
+import IPRADerivations.Algebra.FiniteSeries.MonicMatrixProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.Algebra.FiniteSeries.FourierSpecialize
 import IPRADerivations.Algebra.FiniteSeries.DilationDescent
 
@@ -16,6 +18,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients (map_network_rows)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)

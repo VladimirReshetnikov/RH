@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairAlgebra
+import IPRADerivations.Algebra.FiniteSeries.MonicVariables
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectUnit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRoutedPairs
 import IPRADerivations.Algebra.FiniteSeries.GramResolution
 import IPRADerivations.Algebra.FiniteSeries.MonomialUnit
 
@@ -14,6 +16,8 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
+  (monic_same_unit packed_variable_unit packed_pair_independent)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)

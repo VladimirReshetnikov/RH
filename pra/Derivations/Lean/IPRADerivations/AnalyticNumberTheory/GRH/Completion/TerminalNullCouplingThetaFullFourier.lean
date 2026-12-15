@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullRows
+import IPRADerivations.Algebra.FiniteSeries.FourierMatrixProjection
+import IPRADerivations.Algebra.FiniteSeries.MatrixGapReduction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFourierProjection
 import IPRADerivations.Algebra.FiniteSeries.MapFourier
 import IPRADerivations.Algebra.FiniteSeries.MapSeparation
@@ -15,6 +18,8 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
+  (residueMatrix residueRow subst_residueMatrix subst_residueRow full_rows)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
@@ -32,16 +37,9 @@ theorem full_fourier (q p F R S t Z H Q b m K a : PTm n)
     Γ ⊢[PRAAx] residueMatrix p F ((b*m)*H) (volume Q b m)
       (fourierForms q F R S Z H Q b m K a) (fourierForms p F r t z H Q b m K a) := by
   intro r z
-  have hom := full_hom q p F R S t hq hp hd hF hR
-  have proj := project_linear q F p F (le_trans Common.one_le_two hp)
-    (le_trans Common.one_le_two hq) hd (le_refl _)
-  have scal := hom_nat_scale_at projectBody _ _ _ _ _ a proj.andE₂
-  unfold residueMatrix residueRow r z
-  ipra_enter [hi,hu] with [hom,scal] using [subst_fourierForms,subst_volume,subst_residueRelation,
-    subst_inst2,subst_entry,subst_scalarVector,subst_coeffHom,subst_homScale]
-  refine (project_body _ _ _).eqSymm.eqTrans ?_
-  exact map_fourier_copy projectBody _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hom scal hi
-    (lt_congr (.eqRefl _) (mul_assoc _ _ _) hu)
+  have eq : Γ ⊢[PRAAx] volume Q b m ≐ Q*(b*m) := mul_assoc _ _ _
+  ipra_rw [eq] using [subst_residueMatrix]
+  exact MonicCoefficients.full_fourier_copies q p F R S t Z H Q (b*m) K a hq hp hd hF hR
 
 theorem full_routes (q p F R S t Z H Q b m K E A B T a w : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] dvd p q)

@@ -37,7 +37,7 @@ then uses the existing Fourier calculation. This avoids the
 individual scalar lifts discussed in the section on keeping the
 coefficient field.
 
-The [cleared exponential](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialMap.lean) commutes with f at
+The [cleared exponential](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ExponentialMap.lean) commutes with f at
 fixed modulus. The [source calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSourceMap.lean) uses the
 image of X and keeps the original ramification degree D. After
 multiplication by the degree factor, a [left inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSourceRetraction.lean)
@@ -109,22 +109,22 @@ determinant estimates remain open.
 
 [quartic_resolution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticResolution.lean) uses the period-five
 root in degree 32 at q = 3ᵏ for k ≥ 1. It constructs the lifted
-Fourier matrix and evaluates a [Taylor program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullRows.lean) at
+Fourier matrix and evaluates a [Taylor program](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MatrixGapReduction.lean) at
 each row. For the inert gaps, the caller now checks one list of
 d+1 coefficients, independent of the number of sites and rows.
-Its reduction must equal the [inert series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedInert.lean) for
+Its reduction must equal the [inert series](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticFrobenius.lean) for
 the supplied C and X. This replaces the hypothesis about every
 projected row for this particular program.
 
 [Reduce the packed monic relation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/ProductReduction.lean) along with
-the coefficients. At full width the resulting [homomorphism](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullHom.lean)
+the coefficients. At full width the resulting [homomorphism](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PackedMonicProjection.lean)
 preserves multiplication. The proof uses [convolution agreement](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/ResidueAgreement.lean)
 before monic division. This carries the [separated powers](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapSeparation.lean)
 and the [copied Fourier entries](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapFourier.lean) to the same algebra.
 The [residue matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullFourier.lean) consequently uses the actual
 image of the lifted root. Transport of [linear forms](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapLinearForm.lean)
-and [Taylor sums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapTaylor.lean) gives the [row evaluation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullCorrection.lean)
-using the [unchanged variable addresses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullForm.lean).
+and [Taylor sums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapTaylor.lean) gives the [row evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MatrixGapReduction.lean)
+using the [unchanged variable addresses](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MonicMatrixProjection.lean).
 
 [full_resolution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFullResolution.lean) sums the resulting rows before
 applying the return map. The [returned table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReturnedTable.lean)
@@ -141,7 +141,7 @@ a global source or supply either ordinary determinant bound.
 
 The [coefficient test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeTable.lean) now holds for the
 [explicit slope program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeCoefficients.lean) in the degree-32
-extension. The proof [lifts the table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLiftedTable.lean) through the
+extension. The proof [lifts the table](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ProjectedTable.lean) through the
 [residue embedding](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueEmbedding.lean). For this choice of
 coefficients no univariate table identity remains to check.
 
@@ -1452,3 +1452,14 @@ and [change of coefficient table](../../../Derivations/Lean/IPRADerivations/Alge
 are available separately. Identification with the common global
 coefficients, uniformity in the prime and the two determinant bounds
 remain open.
+
+## Quartic Fourier rows
+
+[septic_square_fourier](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareFourier.lean)
+chooses one correction program before the root, labels, weight and
+copy count. For the primes and orders above it gives both order and
+the projected gap formula for all rows of the same matrix, provided
+d < p^B. The projection retains the full coefficient width.
+Separation and normalization for a Gram calculation are separate
+requirements. The global coefficient comparison and determinant
+bounds remain open.

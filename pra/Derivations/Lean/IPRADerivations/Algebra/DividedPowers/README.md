@@ -812,6 +812,14 @@ bound, the [slope equations](TranslatedSlopeRows.lean) and the
 program and the twist for the same quartic parameter at each fixed
 prime in the classes 5, 13 and 17 modulo 28.
 
+## Fourier matrices at the quartic primes
+
+[SepticSquareFourier](SepticSquareFourier.lean) applies the same
+correction program to every copied Fourier matrix. The lifted Taylor
+rows have the required order. Their projections are the odd-gap
+series whenever the truncation order is below the cutoff power.
+The root can be arbitrary for these two identities.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

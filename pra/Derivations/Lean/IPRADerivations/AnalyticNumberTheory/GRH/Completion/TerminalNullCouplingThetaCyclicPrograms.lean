@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicDescent
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullRows
+import IPRADerivations.Algebra.FiniteSeries.MatrixTaylorOrder
 import IPRADerivations.Algebra.FiniteSeries.TaylorMoments
 
 /-! # Programs for the base powers and the forms of a fixed copy -/

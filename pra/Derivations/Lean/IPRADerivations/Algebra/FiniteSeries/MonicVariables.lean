@@ -1,34 +1,31 @@
 import IPRADerivations.Algebra.FiniteSeries.MapMatrixRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRoutedPairs
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectUnit
+import IPRADerivations.Algebra.FiniteSeries.MonicCoefficients
 
-/-! Packed variables have the same constant coefficient in every monic
-algebra of the given width. Their pair products may therefore be computed
-before or after choosing the defining polynomial. -/
+/-! # Packed variables and matrix rows in monic algebras
+
+The unit has the same basis vector for every defining polynomial. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open MonicBasis (unit_basis)
+open Coefficients
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [MonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem monic_same_unit (p I R S : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hI : Γ ⊢[PRAAx] le one I) (hR : Γ ⊢[PRAAx] lt R (pw p I)) :
-    Γ ⊢[PRAAx] unit (monicPacket p I zero zero) ≐ unit (monicPacket p I R S) :=
+    Γ ⊢[PRAAx] coeffUnit p I zero zero ≐ coeffUnit p I R S :=
   (unit_basis p I zero zero hp hI (pw_one_le (le_trans Common.one_le_two hp) I)).eqTrans
     (unit_basis p I R S hp hI hR).eqSymm
 
 theorem packed_variable_unit (p I R S d L u : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hI : Γ ⊢[PRAAx] le one I) (hR : Γ ⊢[PRAAx] lt R (pw p I)) :
     Γ ⊢[PRAAx] packedVariable p I d L u ≐ jetMonomial p I (wordLength d L)
-      (FiniteSeries.wordIndex d L (pw (succ d) u) one) (unit (monicPacket p I R S)) :=
+      (FiniteSeries.wordIndex d L (pw (succ d) u) one) (coeffUnit p I R S) :=
   packed_variable_of_unit p I R S d L u (monic_same_unit _ _ _ _ hp hI hR)
 
 theorem packed_pair_independent (p I R S d L u v k : PTm n) (hp : Γ ⊢[PRAAx] le two p)
@@ -43,4 +40,4 @@ theorem packed_pair_independent (p I R S d L u v k : PTm n) (hp : Γ ⊢[PRAAx] 
 #print axioms packed_variable_unit
 #print axioms packed_pair_independent
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
