@@ -126,6 +126,50 @@ class InertCurveTest(unittest.TestCase):
                 if i % 4 == 0:
                     self.assertEqual(scale, pow(28, i//4, q))
 
+    def test_product_of_forms(self):
+        # A coefficient of total degree t always carries X^t.
+        # Work on the left in the packet with 2 X^8 = -3.
+        # On the right expand the fixed rational source first.
+        d = 12
+        fixed = scalar_rows(-42, d, forcing=56)
+        exact = [sum(Fraction(fixed[i-2*j] * 2**j, factorial(i-2*j) * factorial(j))
+                     for j in range(i//2+1)) for i in range(d+1)]
+        self.assertEqual(exact[4]/28, Fraction(-1, 84))
+        forms = [(1, 1), (2, -1), (-1, 3)]
+
+        def product(table, inputs, modulus=None):
+            out = {(0, 0): 1}
+            for a, b in inputs:
+                new = {}
+                for (t, u), old in out.items():
+                    for i in range(d+1-t):
+                        if not table[i]:
+                            continue
+                        for j in range(i+1):
+                            pos = (t+i, u+j)
+                            term = old * table[i] * comb(i, j) * a**j * b**(i-j)
+                            if modulus and t % 8 + i % 8 >= 8:
+                                term *= -3 * pow(2, -1, modulus)
+                            value = new.get(pos, 0) + term
+                            new[pos] = value % modulus if modulus else value
+                out = new
+            return out
+
+        for r in (0, 1, 3):
+            target = product(exact, forms*r)
+            for k in (1, 8, 24):
+                q = 3**k
+                s = root(k)
+                raw = [t for t, _ in curve_rows(-3*s, d, q)]
+                h = 3*s*pow(7, -1, q) % q
+                local = [weighted(raw, h, 3, k, i) * pow(-3*pow(2, -1, q), i//8, q) % q
+                         for i in range(d+1)]
+                actual = product(local, forms*r, q)
+                for t in range(0, d+1, 4):
+                    for u in range(t+1):
+                        coeff = Fraction(target.get((t, u), 0)) * 3**t * Fraction(-3, 2)**(t//8)
+                        self.assertEqual(actual.get((t, u), 0)*28**(t//4) % q, residue(coeff, q))
+
     def test_sign_matters(self):
         q = 3**12
         c = -3 * root(12)

@@ -449,3 +449,31 @@ The rescaling still matters. For a homogeneous output of degree 4j,
 z^(4j) = 28ʲ. The full substituted product, its identification with
 the prescribed global source and the determinant estimates at N and
 2N remain to be proved.
+
+## Products on supported linear forms at three
+
+[three_fixed_product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedProduct.lean)
+now carries the rational source through all the linear substitutions
+and an arbitrary power of their product. The input forms must be
+supported on the packed words and homogeneous of degree one. The
+[program comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProductRescale.lean)
+uses the actual curve program from the factor computation.
+
+Let P be the product of these curves and Q the product obtained by
+evaluating the fixed rational table with the same forms and the same
+packet variable. For every retained word e of total degree t = 4j
+and every multiplicity r, the equality of computed coefficients is
+
+    28ʲ · [e] Pʳ = [e] Qʳ.
+
+There is one factor 28ʲ for the whole word. This works at every
+positive precision, including empty products, with no assumption
+that the coefficient is nonzero. [The regression test](tests/inert_curve_taylor.py)
+compares two-variable products through degree twelve using 2X⁸ = −3
+on one side and exact rational arithmetic on the other.
+
+The right side still evaluates in the finite coefficient algebra.
+A global comparison must identify the forms and the coefficient
+before reduction, account for any separate dilated factor and
+establish which degrees occur. Neither the rank condition nor the
+two height inequalities follows from this identity alone.
