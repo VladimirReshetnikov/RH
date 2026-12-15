@@ -28,6 +28,16 @@ def noRoot (p c : PTm n) :=
 
 ipra_subst noRoot [Syn.subst_up_shift, rem, pw, two, one]
 
+/-- The constant term of a rootless quadratic is nonzero modulo the base. -/
+theorem noRoot_not_dvd (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] noRoot p c) :
+    Γ ⊢[PRAAx] neg (dvd p c) := by
+  unfold noRoot at h
+  ipra_specialize h at zero as nz with [hp] using [neg,rem,pw]
+  ipra_rw [pw_succ,mul_zero,zero_add] at nz using [neg]
+  exact nz
+
+#print axioms noRoot_not_dvd
+
 /-- Reduce the constant digit before constructing the coefficient word. -/
 theorem noRoot_mod (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] noRoot p c) :
     Γ ⊢[PRAAx] noRoot p (rem c p) := by
