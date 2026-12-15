@@ -37,27 +37,27 @@ theorem pair_image_delta [ModularCoefficients] (q F R S i : PTm n)
 
 variable (c : TableContext Γ)
 
-theorem integer_slope_x (C : PTm n) :
-    let col := fun f => integerColumn f c.q c.F c.R c.S c.N C
+theorem integer_slope_x (b : ℕ) (C : PTm n) :
+    let col := fun f => integerColumn b f c.q c.F c.R c.S c.N C
     slope c (col readX) = ofTable c (col readY) := by
   apply of_table_prefix
   ipra_enter [hi] using [subst_tableDiff,subst_integerColumn]
   ipra_scope i sh Δ shifting [C]
-  have rows := readY_through (integer_history_prefix C' _ _ (le_of_lt hi))
-  refine (table_diff_at _ _ _ hi).eqTrans ((integer_column_at _ _ _ _ _ _ _ _ hi).eqTrans ?_)
-  refine (pair_image_congr _ _ _ _ (readX_row (integer_history_step _ _ _ hi))).eqTrans ?_
-  exact pair_matches_at (integer_column_matches _ _ _ _ _ _ _ _ (le_of_lt hi) rows) (le_refl _)
+  have rows := readY_through (integer_history_prefix b C' _ _ (le_of_lt hi))
+  refine (table_diff_at _ _ _ hi).eqTrans ((integer_column_at b _ _ _ _ _ _ _ _ hi).eqTrans ?_)
+  refine (pair_image_congr _ _ _ _ (readX_row (integer_history_step b _ _ _ hi))).eqTrans ?_
+  exact pair_matches_at (integer_column_matches b _ _ _ _ _ _ _ _ (le_of_lt hi) rows) (le_refl _)
 
-theorem integer_slope_v (C : PTm n) :
-    let col := fun f => integerColumn f c.q c.F c.R c.S c.N C
+theorem integer_slope_v (b : ℕ) (C : PTm n) :
+    let col := fun f => integerColumn b f c.q c.F c.R c.S c.N C
     slope c (col readV) = ofTable c (col readX) := by
   apply of_table_prefix
   ipra_enter [hi] using [subst_tableDiff,subst_integerColumn]
   ipra_scope i sh Δ shifting [C]
-  have rows := readX_through (integer_history_prefix C' _ _ (le_of_lt hi))
-  refine (table_diff_at _ _ _ hi).eqTrans ((integer_column_at _ _ _ _ _ _ _ _ hi).eqTrans ?_)
-  refine (pair_image_congr _ _ _ _ (readV_row (integer_history_step _ _ _ hi))).eqTrans ?_
-  exact pair_matches_at (integer_column_matches _ _ _ _ _ _ _ _ (le_of_lt hi) rows) (le_refl _)
+  have rows := readX_through (integer_history_prefix b C' _ _ (le_of_lt hi))
+  refine (table_diff_at _ _ _ hi).eqTrans ((integer_column_at b _ _ _ _ _ _ _ _ hi).eqTrans ?_)
+  refine (pair_image_congr _ _ _ _ (readV_row (integer_history_step b _ _ _ hi))).eqTrans ?_
+  exact pair_matches_at (integer_column_matches b _ _ _ _ _ _ _ _ (le_of_lt hi) rows) (le_refl _)
 
 #print axioms pair_image_delta
 #print axioms integer_slope_x

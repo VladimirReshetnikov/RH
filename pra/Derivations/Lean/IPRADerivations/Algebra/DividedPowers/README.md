@@ -394,8 +394,9 @@ computes the binomial product before any modulus is chosen.
 image with the modular convolution using only the two input prefixes.
 
 [SignedHistory](SignedHistory.lean) stores integer derivatives for
-X″ = 2 + 6X² + CX, V′ = X and T′ = −VT with X, X′ and V initially
-zero and T initially one. The modulus is chosen only when reading
+X″ = b + 6X² + CX, V′ = X and T′ = −VT with X, X′ and V initially
+zero and T initially one. The forcing b is a natural number and C
+is a signed integer. The modulus is chosen only when reading
 the [columns](SignedRows.lean). The [linear](SignedLinearRows.lean)
 and [product](SignedProductRows.lean) equations give
 [integer_second_order](SignedTheta.lean) at every truncation.
@@ -405,3 +406,10 @@ and [product](SignedProductRows.lean) equations give
  an equal stored column can replace the final component.
  [SignedParameter](SignedParameter.lean) interprets negative multiples
  of an integer pair in any modular coefficient algebra.
+
+[SecondOrderRescale](SecondOrderRescale.lean) changes variables by
+ Z ↦ zZ in the differential system. Multiplying the horizontal coordinate
+ by z² changes the forcing to bz⁴ and the linear coefficient to Cz².
+ [CurveIntegerRescale](CurveIntegerRescale.lean) identifies the new theta
+ column with an integer history when these parameters come from integers.
+ The proof uses no inverse of z.

@@ -47,15 +47,15 @@ theorem signed_pair_image (p k F R S z : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   ipra_rw [monus_succ _ zero,monus_zero] using [rem]
 
 theorem signed_integer_column (p k F R S d C : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] signedTable p k F R S d (integerTheta C d) ≐
-      integerColumn readT (pw p k) F R S d C := by
+    Γ ⊢[PRAAx] signedTable p k F R S d (integerTheta 2 C d) ≐
+      integerColumn 2 readT (pw p k) F R S d C := by
   refine sequence_eq_of_entries _ _ _ _ _ ?_
   ipra_enter [hi] with [hp] using [subst_prime,subst_signedTable,subst_integerTheta,subst_integerColumn,pw]
   have live := Common.le_of_lt_succ hi
   refine (signed_table_at _ _ _ _ _ _ _ _ live).eqTrans ?_
   refine (signed_pair_image _ _ _ _ _ _ hp).eqTrans ?_
   exact (pair_image_congr _ _ _ _ (sequence_decode readT hi)).eqTrans
-    (integer_column_at readT _ _ _ _ _ _ _ live).eqSymm
+    (integer_column_at 2 readT _ _ _ _ _ _ _ live).eqSymm
 
 #print axioms signed_pair_image
 #print axioms signed_integer_column

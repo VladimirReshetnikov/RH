@@ -22,12 +22,12 @@ open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def integerTheta (C d : PTm n) := sequence readT (succ d) (integerHistory C d)
+def integerTheta (b : ℕ) (C d : PTm n) := sequence readT (succ d) (integerHistory b C d)
 ipra_subst integerTheta [subst_sequence,subst_integerHistory]
 
-theorem integer_theta_prefix (C d m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
-    Γ ⊢[PRAAx] sameThrough (integerTheta C m) (integerTheta C d) m := by
-  have eq := readT_through (integer_history_prefix C d m hm)
+theorem integer_theta_prefix (b : ℕ) (C d m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
+    Γ ⊢[PRAAx] sameThrough (integerTheta b C m) (integerTheta b C d) m := by
+  have eq := readT_through (integer_history_prefix b C d m hm)
   unfold sameThrough
   ipra_enter [hi] with [hm] using [subst_integerTheta,subst_integerHistory]
   refine (sequence_decode readT (Common.lt_succ_of_le hi)).eqTrans ?_
@@ -36,13 +36,13 @@ theorem integer_theta_prefix (C d m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
 
 variable [Coefficients] [ModularCoefficients] (c : TableContext Γ)
 
-theorem integer_second_order_of_column (C T : PTm n)
-    (eq : Γ ⊢[PRAAx] T ≐ integerColumn readT c.q c.F c.R c.S c.N C) :
-    let col := fun f => integerColumn f c.q c.F c.R c.S c.N C
+theorem integer_second_order_of_column (b : ℕ) (C T : PTm n)
+    (eq : Γ ⊢[PRAAx] T ≐ integerColumn b readT c.q c.F c.R c.S c.N C) :
+    let col := fun f => integerColumn b f c.q c.F c.R c.S c.N C
     SecondOrderTheta c (constantTable c (pairImage c.q c.F c.R c.S C)) 0
-      (col readX) (col readY) (col readV) T := by
+      (col readX) (col readY) (col readV) T (b : Carrier c) := by
   intro col
-  have s := integer_second_order c C
+  have s := integer_second_order c b C
   refine ⟨s.ix,s.iu,s.iv,(entry_congr eq (.eqRefl _)).eqTrans s.it,s.sx,s.su,s.sv,?_⟩
   rw [slope_congr c eq,of_table_congr c eq]
   exact s.st

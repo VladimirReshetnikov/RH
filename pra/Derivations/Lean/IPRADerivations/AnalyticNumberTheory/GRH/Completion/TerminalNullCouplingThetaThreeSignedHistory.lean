@@ -46,7 +46,7 @@ theorem three_signed_history (d S h : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     let c : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
     let r := tableScalar c (signedResidue p k h)
     7 * r = -(3 * constantTable c K) →
-    let A := integerTheta (thetaParameter h) d
+    let A := integerTheta 2 (thetaParameter h) d
     (Γ ⊢[PRAAx] entry (curveSeries p k D R S X d a V) d ≐ taylorVector p D d R S A h) := by
   intro p k q D R X j a K V hq hD hR c r balance A
   have hp : Γ ⊢[PRAAx] prime p := prime_num 3 1 (by decide) (by decide) (by decide)
@@ -64,7 +64,7 @@ theorem three_integer_taylor (d S : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     let K := septicThreeRadical q D R S j k
     let V := septicThreeWeight q D R S K k
     let h := signedNatural (threeCorrection k)
-    let A := integerTheta (thetaParameter h) d
+    let A := integerTheta 2 (thetaParameter h) d
     Γ ⊢[PRAAx] entry (curveSeries p k D R S X d a V) d ≐ taylorVector p D d R S A h := by
   intro p k q D R X j a K V h A
   refine three_signed_history d S h hd ?_

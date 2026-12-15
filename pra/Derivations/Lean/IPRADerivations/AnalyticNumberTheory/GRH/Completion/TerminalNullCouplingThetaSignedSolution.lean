@@ -47,8 +47,8 @@ theorem signed_parameter (c : TableContext Γ) (p k h : PTm n)
 theorem signed_solution (c : TableContext Γ) (p k h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : c.q = pw p k) :
     let C := thetaParameter h
-    let col := fun f => integerColumn f c.q c.F c.R c.S c.N C
-    let A := integerTheta C c.N
+    let col := fun f => integerColumn 2 f c.q c.F c.R c.S c.N C
+    let A := integerTheta 2 C c.N
     SecondOrderTheta c (-(7 * tableScalar c (signedResidue p k h))) 0
       (col readX) (col readY) (col readV) (signedTable p k c.F c.R c.S c.N A) := by
   intro C col A
@@ -57,7 +57,7 @@ theorem signed_solution (c : TableContext Γ) (p k h : PTm n)
     rw [hq]
     exact signed_integer_column _ _ _ _ _ _ _ hp
   rw [← signed_parameter c p k h hp hq]
-  exact integer_second_order_of_column c C _ eq
+  exact integer_second_order_of_column c 2 C _ eq
 
 #print axioms signed_parameter
 #print axioms signed_solution

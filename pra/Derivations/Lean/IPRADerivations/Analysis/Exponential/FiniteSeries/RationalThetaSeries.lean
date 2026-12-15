@@ -24,13 +24,13 @@ open GaussianRationalSyntheticBounds (natCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def thetaSeries (p d C h : PTm n) := series p d (integerTheta C d) h
+def thetaSeries (p d C h : PTm n) := series p d (integerTheta 2 C d) h
 ipra_subst thetaSeries [subst_series,subst_integerTheta]
 
 theorem theta_series_at (p d C h m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
-    Γ ⊢[PRAAx] entry (thetaSeries p d C h) m ≐ coefficient p m (integerTheta C m) h :=
+    Γ ⊢[PRAAx] entry (thetaSeries p d C h) m ≐ coefficient p m (integerTheta 2 C m) h :=
   (series_at _ _ _ _ _ hm).eqTrans
-    (coefficient_prefix _ _ _ _ _ (integer_theta_prefix C d m hm)).eqSymm
+    (coefficient_prefix _ _ _ _ _ (integer_theta_prefix 2 C d m hm)).eqSymm
 
 theorem theta_series_prefix (p d C h m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
     Γ ⊢[PRAAx] sameThrough (thetaSeries p m C h) (thetaSeries p d C h) m := by

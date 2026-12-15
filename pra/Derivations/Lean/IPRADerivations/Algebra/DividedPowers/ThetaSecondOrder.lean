@@ -2,7 +2,8 @@ import IPRADerivations.Algebra.DividedPowers.TableDifferenceSystem
 
 /-! # Recover theta from the squared curve parameter
 
-The equation for the horizontal coordinate is x″ = 2 + 6x² + Cx.
+The equation for the horizontal coordinate is x″ = A + 6x² + Cx.
+The forcing A is common to both solutions. It defaults to 2.
 For two solutions the difference has second derivative
 (6(x₁+x₂) + C)(x₁−x₂). This needs no division, even by two. -/
 
@@ -20,18 +21,18 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_deco
 variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 variable (c : TableContext Γ)
 
-structure SecondOrderTheta (C B : Carrier c) (x u v t : PTm n) : Prop where
+structure SecondOrderTheta (C B : Carrier c) (x u v t : PTm n) (A : Carrier c := 2) : Prop where
   ix : Γ ⊢[PRAAx] entry x zero ≐ coeffZero c.q c.F
   iu : Γ ⊢[PRAAx] entry u zero ≐ coeffZero c.q c.F
   iv : Γ ⊢[PRAAx] entry v zero ≐ coeffZero c.q c.F
   it : Γ ⊢[PRAAx] entry t zero ≐ coeffUnit c.q c.F c.R c.S
   sx : slope c x = ofTable c u
-  su : slope c u = 2 + 6 * ofTable c x ^ 2 + C * ofTable c x
+  su : slope c u = A + 6 * ofTable c x ^ 2 + C * ofTable c x
   sv : slope c v = B + ofTable c x
   st : slope c t = -ofTable c v * ofTable c t
 
-theorem second_order_theta_unique {C B : Carrier c} {x u v t X U V T : PTm n}
-    (s : SecondOrderTheta c C B x u v t) (r : SecondOrderTheta c C B X U V T) :
+theorem second_order_theta_unique {A C B : Carrier c} {x u v t X U V T : PTm n}
+    (s : SecondOrderTheta c C B x u v t A) (r : SecondOrderTheta c C B X U V T A) :
     let j := ofTable (atLength c (succ c.N))
     j x = j X ∧ j u = j U ∧ j v = j V ∧ j t = j T := by
   have pair := table_difference_system c 0 1 (6 * (ofTable c x + ofTable c X) + C) 0

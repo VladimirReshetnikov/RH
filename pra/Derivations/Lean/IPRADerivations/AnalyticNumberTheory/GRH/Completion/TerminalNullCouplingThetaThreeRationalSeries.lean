@@ -64,9 +64,9 @@ theorem three_rational_series (k d S : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
   refine raw_taylor_of_reduction _ _ _ _ _ _ _ _ hq hD hR ?_
   have system := signed_solution c p k h hp rfl
   refine curve_theta_of_second_order c a (coeffZero q D)
-    (x := integerColumn readX q D R S d (thetaParameter h))
-    (u := integerColumn readY q D R S d (thetaParameter h))
-    (v := integerColumn readV q D R S d (thetaParameter h)) ?_
+    (x := integerColumn 2 readX q D R S d (thetaParameter h))
+    (u := integerColumn 2 readY q D R S d (thetaParameter h))
+    (v := integerColumn 2 readV q D R S d (thetaParameter h)) ?_
   rw [sq,constant_table_zero]
   exact system
 
