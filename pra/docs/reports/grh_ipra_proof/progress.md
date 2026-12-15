@@ -643,3 +643,20 @@ Both cases give integrality of 3²ᵈ G and the required vector equality.
 This does not establish the vanishing hypothesis for the network.
 The matrix and prefactor, the comparison with the prescribed source
 and the global coefficients, and the determinant bounds remain open.
+
+## Scalar recovery for a cyclic product
+
+Consider a product of truncated series f(Zⁱ) over all indices 0 ≤ i < m,
+where m is prime and Z is a separated root of order m. Replacing Z by
+Zᵃ for 0 < a < m [permutes the factors](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnitReindex.lean).
+For any one entry, suppose the polynomial A of degree below m
+specializes to the entry of this product at each nonidentity power of Z.
+If m−1 is invertible modulo q then
+[orbit_product_descent](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitProductTrace.lean)
+recovers the normalized entry as a scalar multiple of the unit.
+The scalar is (m A₀ − A(1))/(m−1) modulo q.
+
+For period five at three the denominator is four. This method allows
+a product to be scalar even when its individual Fourier rows are not.
+The specialization of the intended factors, the rational lift of the
+result and the identification with the original vacuum still need proof.

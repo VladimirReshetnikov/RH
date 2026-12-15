@@ -870,6 +870,14 @@ sums and scaling given the corresponding entry equations modulo q.
 [PackedTrace](PackedTrace.lean) provides the trace and scalar recovery
 theorems for this representation.
 
+[ResiduePermutation](../../AnalyticNumberTheory/ModularArithmetic/ResiduePermutation.lean)
+constructs the checked permutation i ↦ ai mod m for a unit a.
+[UnitReindex](UnitReindex.lean) uses it to replace the generator in
+a product over the powers of a root.
+[OrbitProductTrace](OrbitProductTrace.lean) recovers the scalar
+coefficients of a product of prime period m when a single table
+specializes to the product at each nonidentity power and m−1 is a unit.
+
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.
