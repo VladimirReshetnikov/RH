@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.DividedPowers.CurvePrimeTheta
+import IPRADerivations.Algebra.DividedPowers.RamifiedThetaData
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPacketCancelTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedLogProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedPrimeCalibration
@@ -27,19 +27,6 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-structure RamifiedThetaData (c : TableContext Γ) (a p ρ α m P e A : PTm n) : Prop where
-  initial : Γ ⊢[PRAAx] entry P zero ≐ coeffUnit c.q c.F c.R c.S
-  square : constantTable c α ^ 2 = -tableScalar c p
-  factor : ∃ M : Carrier c, constantTable c α = constantTable c ρ * M
-  correction : constantTable c e = -(4 * constantTable c ρ * constantTable c A)
-  test : curveThetaTest c a (coeffZero c.q c.F) α p m P (constantTable c e)
-  derivative :
-    let H := curveHistory c.q c.F c.R c.S a (coeffZero c.q c.F) c.N
-    let x := Foundations.MasterCertificate.sequence readX (succ c.N) H
-    let dP := polyDerivative c.q c.F (succ (succ m)) P
-    let B := evalTable c.q c.F c.R c.S (succ m) (succ c.N) x dP
-    ∃ U : Carrier c, ofTable c B = constantTable c ρ * U
 
 theorem ramified_curve_read_at (p d D R S U V a A α m P e : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt p d)

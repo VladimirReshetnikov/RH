@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedThetaMap
+import IPRADerivations.Algebra.DividedPowers.RamifiedThetaData
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticFactor
 
 /-! # The ramified theta data from the descended degree-seven map
@@ -11,20 +11,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1750000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.TableRing
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open Primes (prime)
 open Coefficients
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Algebra.DividedPowers.TableRing
 open RationalMap
 open LeanProofs.IPRA.PTm (num)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem ramified_descended_data (c : TableContext Γ) (ρ a α A B C P : PTm n)
     (odd : Γ ⊢[PRAAx] rem c.q two ≐ one)
@@ -49,11 +45,7 @@ theorem ramified_descended_data (c : TableContext Γ) (ρ a α A B C P : PTm n)
   obtain ⟨rel,sign,corr⟩ := descended_scalar_equations c ρ odd sq
   have he : constantTable c (ramifiedThetaConstant c.q c.F h) =
       -(4 * constantTable c ρ * constantTable c H) := by
-    refine (of_table_const_neg c _).trans ?_
-    change -constantTable c (coeffScale c.q c.F two (coeffScale c.q c.F two h)) = _
-    unfold h
-    rw [constant_table_two,constant_table_two,constant_table_mul]
-    ring
+    rw [ramified_theta_constant, constant_table_mul, _root_.mul_assoc]
   refine ⟨iP, ?_, ⟨-1, ?_⟩, he, ?_, ?_⟩
   · rw [speed,neg_sq,sq,table_scalar_num]
     norm_num
@@ -68,4 +60,4 @@ theorem ramified_descended_data (c : TableContext Γ) (ρ a α A B C P : PTm n)
 
 #print axioms ramified_descended_data
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.TableRing

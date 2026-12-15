@@ -666,6 +666,12 @@ chain rule to recover the polynomial pullback. For each positive odd
 integer n it constructs an odd coordinate of speed n, monic numerator
 of degree n² and denominator square root of degree at most (n²−1)/2.
 
+[RamifiedThetaData](RamifiedThetaData.lean) packages the speed,
+correction and derivative factor for the prime-row calculation in
+any modular coefficient system. [DescendedSepticData](DescendedSepticData.lean)
+obtains such a certificate from the four arrays of the marked
+degree-seven map.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
