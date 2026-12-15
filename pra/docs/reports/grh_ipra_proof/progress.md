@@ -1047,3 +1047,22 @@ the reduction ring. In particular the characteristic-p argument
 alone does not prove the degree-p² shape at inert primes. The
 velocity, the choice of sign and the identification of the intended
 model and its coefficients are separate obligations.
+
+## Both coordinates of a ramified reduction
+
+[ramified_reduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapRamified.lean)
+combines the preceding integral and prime-degree results. It
+requires a normalized odd coordinate, a nonzero speed killed by the
+reduction, 2 invertible and the discriminant factor a⁴ − 64 a unit
+after reduction. The velocity polynomial D reduces to b H^((p−1)/2)
+for a unit b with b⁴ = 1, while V reduces to b² X^p and P to 1.
+The proof uses the second motion equation, separability of H and
+the degree bound on D. The two extreme rows of the reduced curve
+equation fix the relation between the scalars.
+
+In the original y chart, [frobenius_second_coordinate](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CubicFrobenius.lean)
+gives the correction (b a^p − a b²) x^p in twice the second
+coordinate. The theorem does not identify b with a prescribed
+packet scalar or remove that correction. The model construction,
+choice of chart, match to global data, variable-degree implementation
+and inert p² case remain separate.

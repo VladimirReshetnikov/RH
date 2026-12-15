@@ -458,6 +458,12 @@ of H and H′ to invertibility of 2 and a⁴ − 64.
 from the Jacobian before reduction, then uses the second motion
 equation to obtain a multiple of H^((p−1)/2).
 
+[OddMapRamified](OddMapRamified.lean) supplies one integral velocity
+and one residue unit b with b⁴ = 1. The numerator is b² X^p and
+the velocity is b H^((p−1)/2) after reduction.
+[CubicFrobenius](CubicFrobenius.lean) derives the coefficient
+relations and the correction term for the original Y coordinate.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
