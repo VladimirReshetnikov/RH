@@ -444,6 +444,9 @@ import IPRADerivations.Algebra.FiniteSeries.EvenRetraction
 import IPRADerivations.Algebra.FiniteSeries.EvenImage
 import IPRADerivations.Algebra.FiniteSeries.EvenLinear
 import IPRADerivations.Algebra.FiniteSeries.ShiftedEmbedding
+import IPRADerivations.Algebra.FiniteSeries.TranslatedRetraction
+import IPRADerivations.Algebra.FiniteSeries.TranslatedImage
+import IPRADerivations.Algebra.FiniteSeries.TranslatedEmbedding
 import IPRADerivations.Algebra.FiniteSeries.MonicShift
 import IPRADerivations.Algebra.FiniteSeries.MonicTranslation
 import IPRADerivations.Algebra.DividedPowers.MonicRoot

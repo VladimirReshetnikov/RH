@@ -62,6 +62,24 @@ theorem monic_shifted_linear_mul (f j : PTm 2) (q D R S J r s x y B A : PTm n)
     (map_shifted_minus_one f q D R S J r s _ _ x hq hD hR (le_trans Common.one_le_two hJ) hr hom hx)
     add scale ret kill
 
+omit [ModularCoefficients] in
+theorem monic_linear_of_square (f j : PTm 2) (q D R S J r s x y U : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
+    (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hJ : Γ ⊢[PRAAx] le two J)
+    (hr : Γ ⊢[PRAAx] lt r (pw q J))
+    (hom : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x)
+    (hx : Γ ⊢[PRAAx] inst2 f U x ≐
+      coeffPower q J r s (basis q J one) two)
+    (add : Γ ⊢[PRAAx] coeffAdditive j q J D y) (scale : Γ ⊢[PRAAx] homNatScale j q J q D y)
+    (ret : Γ ⊢[PRAAx] coeffRetraction f j q D x y)
+    (kill : Γ ⊢[PRAAx] killsImage f j q D J r s x y (basis q J one)) :
+    Γ ⊢[PRAAx] coeffLinear f j q D R S J r s x y := by
+  refine .andI add.andE₁ (.andI add.andE₂ ?_)
+  ipra_enter with [hq,hD,hR,hJ,hr,hom,hx,add,scale,ret,kill] using [subst_linearMul,
+    subst_inst2,subst_coeffHom,subst_coeffPower,subst_basis,subst_coeffAdditive,subst_homNatScale,
+    subst_coeffRetraction,subst_killsImage,pw]
+  exact monic_linear_mul_of_square _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hD hR hJ hr hom hx add scale ret kill
+
 theorem even_linear (f : PTm 2) (q D R S r s x : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le two D)
     (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hr : Γ ⊢[PRAAx] lt r (pw q (two*D)))
@@ -76,12 +94,9 @@ theorem even_linear (f : PTm 2) (q D R S r s x : PTm n)
   have scale := even_scale q D R S (generatorMinusOne q D R S) pos
   have ret := even_retraction f _ _ _ _ _ _ _ hq hD hR hr hom hx
   have kill := even_kills_image f _ _ _ _ _ _ (generatorMinusOne q D R S) _ hq hD hR hr hom hx
-  refine .andI add.andE₁ (.andI add.andE₂ ?_)
-  ipra_enter with [hq,d,hR,hJ,hr,hom,hx,add,scale,ret,kill] using [subst_linearMul,
-    subst_inst2,subst_coeffHom,subst_shiftedSquare,subst_basis,subst_evenShiftData,
-    subst_evenData,subst_generatorMinusOne,subst_coeffAdditive,subst_homNatScale,
-    subst_coeffRetraction,subst_killsImage,pw]
-  exact monic_shifted_linear_mul _ _ _ _ _ _ _ _ _ _ _ _ _ hq d hR hJ hr hom hx add scale ret kill
+  exact monic_linear_of_square f evenRetraction _ _ _ _ _ _ _ _ _ _ hq d hR hJ hr hom
+    (map_shifted_minus_one f _ _ _ _ _ _ _ _ _ _ hq d hR (le_trans Common.one_le_two hJ) hr hom hx)
+    add scale ret kill
 
 theorem even_split_linear (f : PTm 2) (q D R S r s x : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le two D)
@@ -96,6 +111,7 @@ theorem even_split_linear (f : PTm 2) (q D R S r s x : PTm n)
 
 #print axioms monic_linear_mul_of_square
 #print axioms monic_shifted_linear_mul
+#print axioms monic_linear_of_square
 #print axioms even_linear
 #print axioms even_split_linear
 

@@ -966,6 +966,10 @@ to extract X^I from pH whenever I ≤ D.
 their odd multiples. [ScalarShiftImage](ScalarShiftImage.lean) identifies
 X − δ as a preimage of Y².
 
+[TranslatedRetraction](TranslatedRetraction.lean) recovers X by evaluating even coefficients at X − δ.
+[TranslatedImage](TranslatedImage.lean) proves that the projection kills Y times the image and is linear over the base.
+[TranslatedEmbedding](TranslatedEmbedding.lean) packages the split extension X ↦ Y² + δ for any scalar δ.
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).
