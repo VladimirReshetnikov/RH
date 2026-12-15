@@ -16449,6 +16449,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalNorma
 import IPRADerivations.DiophantineNumberTheory.MinkowskiWellFormed
 import IPRADerivations.DiophantineNumberTheory.MinkowskiGuardChecker
 import IPRADerivations.Analysis.Exponential.FiniteSeries.FiniteExponential
+import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalSignedPower
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticExponential
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticScaling
 
