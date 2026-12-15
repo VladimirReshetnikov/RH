@@ -1402,3 +1402,14 @@ translated coordinate. The proof keeps the coordinate change from
 the original orbit descent.
 [CurveDilationIndex](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveDilationIndex.lean)
 transfers divisibility back through this change at arbitrary X.
+
+## Quartic logarithm at all positive orders
+
+For each fixed prime in classes 5, 13, 17 modulo 28,
+[septic_square_log](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareLog.lean)
+chooses a single unit parameter before the precision. The parameter
+equation, twist, logarithmic second derivative and residue formula
+then hold together at width 4(p²−1). The logarithm reduces to the
+horizontal derivative at p−1 acting on the (p+1)st power of the linear
+Frobenius series. Its short truncations vanish by order. Comparing the
+result with the slope correction in this same algebra remains necessary.

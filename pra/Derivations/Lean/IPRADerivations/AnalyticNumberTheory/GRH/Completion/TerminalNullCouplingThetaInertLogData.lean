@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.FilteredLogProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertLogSecond
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogData
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogProjection
@@ -16,6 +17,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projectedLogCoefficient subst_projectedLogCoefficient)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
@@ -27,13 +29,8 @@ open HeckeColengthResidueSums (scalarVector)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def inertLogCoefficient (p d R S U a E : PTm n) :=
-  let q := pw p (d+d)
-  let D := inertDegree p
-  let χ := projectedChi q p D D R S d a E
-  let ω := omegaDigits p D D d (projectedOmega q D D R S d a E)
-  logOuter p (d+d) D R S U zero zero (entry χ (pred p)) (entry ω zero)
-ipra_subst inertLogCoefficient [subst_inertDegree,subst_logOuter,subst_entry,subst_projectedChi,
-  subst_omegaDigits,subst_projectedOmega,pw]
+  projectedLogCoefficient p d (inertDegree p) R S U a E
+ipra_subst inertLogCoefficient [subst_inertDegree,subst_projectedLogCoefficient]
 
 def inertLogResult (p d R S V a h L : PTm n) :=
   let D := inertDegree p

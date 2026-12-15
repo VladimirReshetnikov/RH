@@ -784,6 +784,16 @@ lift and an inverse norm from a nonsplit quadratic symmetry inside the
 coefficient algebra. [SepticSquareTwist](SepticSquareTwist.lean) applies
 this to the quartic parameter at primes congruent to 5, 13 or 17 modulo 28.
 
+## Reading the projected logarithm
+
+[ProjectedLogHistory](ProjectedLogHistory.lean) computes the leading
+scalar directly from the horizontal derivative at order p−1.
+[FilteredLogHistory](FilteredLogHistory.lean) gives the full reduced
+series for every positive truncation order, including those too short
+to contain that derivative. [SepticSquareLog](SepticSquareLog.lean)
+combines this projection with the second derivative and integral twist
+in one quartic algebra.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

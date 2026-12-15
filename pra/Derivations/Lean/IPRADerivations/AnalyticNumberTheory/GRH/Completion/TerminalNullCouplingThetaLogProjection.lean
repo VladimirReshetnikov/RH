@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFunctionalSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectWeights
-import IPRADerivations.Algebra.FiniteSeries.LogWeightProjection
+import IPRADerivations.Algebra.FiniteSeries.LogParameterReduction
 
 /-! # Projecting the logarithmic integral in the inert branch
 
@@ -28,11 +28,8 @@ theorem project_log_outer_sum (p h D I R S U V d Y χ ω : PTm n)
     Γ ⊢[PRAAx] projectJet p I (succ d) (logOuterSum p h D R S (succ d) d U Y χ ω) ≐
       jetAct p I zero zero (succ d) (scalarVector p I one C)
         (jetPower p I zero zero (succ d) (projectJet p I (succ d) Y) (p+one)) := by
-  have hom := packet_hom _ _ _ _ _ _ _ _ packet
-  have scale := scale_family_at _ _ _ _ _ _ p (packet_scales _ _ _ _ _ _ _ _ packet)
-  refine (jet_map_log_outer_sum _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (le_trans Common.one_le_two packet.andE₁) hom scale).eqTrans ?_
-  exact jet_act_congr _ _ _ _ _ (project_body _ _ _) (jet_power_congr _ _ _ _ _ (.eqRefl _) (succ_eq_add_one _))
+  exact project_log_outer_sum_at _ _ _ _ _ _ _ _ _ _ _ _ _
+    (le_trans Common.one_le_two packet.andE₁) (packet_hom _ _ _ _ _ _ _ _ packet)
 
 theorem project_log_outer_raw (p h D I R S U V d Y W χ ω : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)

@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDilation
-import IPRADerivations.Algebra.DividedPowers.ProjectedLeading
+import IPRADerivations.Algebra.DividedPowers.ProjectedLogLeading
 
 /-! # The projected leading logarithmic coefficient
 
@@ -27,7 +27,7 @@ open LeanProofs.IPRA.Analysis.RationalArithmetic (select_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projected_chi_leading omega_digits_initial)
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projected_log_leading_at)
 
 theorem projected_log_leading (p h D I R S U V d a E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hh : Γ ⊢[PRAAx] le one h)
@@ -40,24 +40,10 @@ theorem projected_log_leading (p h D I R S U V d a E : PTm n)
     let C := logOuter p h D R S U zero zero (entry χ (pred p)) (entry ω zero)
     Γ ⊢[PRAAx] scalarVector p I one C ≐
       scalarVector p I (pred p) (entry (projectedX q D R S d a E) (pred p)) := by
-  let q := pw p h
-  let X := projectedX q D R S d a E
   unfold parameterPacket at packet
-  ipra_rcases packet as ⟨hp2,hq,hdiv,hI,hID,hD2,hR,_,_,_⟩
-  have pos := le_trans Common.one_le_two hp2
-  have big := le_trans Common.one_le_two hq
-  have hD := le_trans Common.one_le_two hD2
-  have fixed : Γ ⊢[PRAAx] jetAct q D R S (succ d) (coeffUnit q D R S) X ≐ X :=
-    eval_jet_fixed _ _ _ _ _ _ _ _ hq hD hR
-  have row := (jet_act_at q D R S (succ d) (coeffUnit q D R S) X (pred p) live).eqSymm.eqTrans
-    (entry_congr fixed (.eqRefl _))
-  have chi := projected_chi_leading q p D I R S d a E hq hD hR hd he gap live
-  have init := projected_omega_initial q D I R S d a E hq hD hR hd he
-  have omega := (omega_digits_initial p D I d _ hI hd).eqTrans init
-  have source := log_outer_leading p h D R S U _ _ _ hp hh hD hR row chi omega
-  refine coeff_projected_sign _ _ _ _ _ pos big hdiv ?_
-  refine (project_scale _ _ _ _ _ _ pos big hdiv hID).eqSymm.eqTrans ?_
-  exact (scalar_right_congr _ _ _ source).eqTrans (project_scale _ _ _ _ _ _ pos big hdiv hID)
+  ipra_rcases packet as ⟨_,_,_,hI,hID,hD2,hR,_,_,_⟩
+  exact projected_log_leading_at p h D I I R S U d a E hp hh
+    (le_trans Common.one_le_two hD2) hR hI hID hd he gap live
 
 theorem project_log_outer_leading (p h D I R S U V d a E Y W : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hh : Γ ⊢[PRAAx] le one h)
