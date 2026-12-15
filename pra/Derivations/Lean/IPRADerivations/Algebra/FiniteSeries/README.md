@@ -545,6 +545,9 @@ one packed variable and recovers the coefficient of each pure power.
 [VariableDivisibility](VariableDivisibility.lean) uses these addresses
 to recover index divisibility from divisibility by total degree.
 
+[CoordinateScalarMap](CoordinateScalarMap.lean) derives preservation of natural scalar actions on packed residue vectors from preservation of zero and addition.
+[TwistSubstitution](TwistSubstitution.lean) evaluates the computed integral twist witness after a change of coefficient algebra.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

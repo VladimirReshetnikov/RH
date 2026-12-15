@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTwistSubstitution
+import IPRADerivations.Algebra.FiniteSeries.TwistSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesInitial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
@@ -27,7 +27,7 @@ theorem series_relation (p k F R S X d L a h P i e z g : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (test : Γ ⊢[PRAAx] integralTwist p k F R S d e z g (curveSeries p k F R S X d a h)) :
     let B := networkForm (pw p k) F R S d L P i
-    let W := witnessAt p k F R S d L z g (curveSeries p k F R S X d a h) B
+    let W := integralTwistAt p k F R S d L z g (curveSeries p k F R S X d a h) B
     Γ ⊢[PRAAx] twistRelation p k F R S d L e z g W (curveAtForm p k F R S X d L a h B) := by
   have supp := network_form_support (Γ := Γ) (pw p k) F R S d L P i
   have hom := network_form_homogeneous (Γ := Γ) (pw p k) F R S d L P i
@@ -45,7 +45,7 @@ theorem mapped_series_relation (f j : PTm 2) (p k F R S X d L a h P i J r t x y 
     let B := networkForm (pw p k) F R S d L P i
     let N := wordLength d L
     let Y := jetMap f (succ d) x (curveSeries p k F R S X d a h)
-    let W := witnessAt p k J r t d L z g Y (jetMap f N x B)
+    let W := integralTwistAt p k J r t d L z g Y (jetMap f N x B)
     Γ ⊢[PRAAx] twistRelation p k J r t d L e z g W
       (jetMap f N x (curveAtForm p k F R S X d L a h B)) := by
   have supp := network_form_support (Γ := Γ) (pw p k) F R S d L P i
