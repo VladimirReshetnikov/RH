@@ -1220,3 +1220,14 @@ witness to the local conclusions in the given iPRA context. The chosen
 action does not require an independent derivative test at p². The
 model equations, realizations and slope preimage remain assumptions,
 and the prime and degrees are fixed in Lean.
+
+## Arithmetic at the fixed prime
+
+[inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean)
+now takes the prime from the model as a numeral. Primality follows
+by [trial division](../../../Derivations/Lean/IPRADerivations/Foundations/NumeralArithmetic.lean),
+oddness from the degree identity, and the bounded quadratic exclusion
+from the [nonsquare assumption](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/QuadraticNumeral.lean).
+All three derivations work in any context. The bounded numeral split
+depends on the prime. This step supplies no derivation quantified over
+a variable prime.

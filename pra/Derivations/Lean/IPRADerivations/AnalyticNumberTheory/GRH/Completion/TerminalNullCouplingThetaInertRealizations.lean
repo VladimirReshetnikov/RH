@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.PolynomialWords.QuadraticNumeral
 import IPRADerivations.Algebra.DividedPowers.MappedSlope
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertModelWeight
 
@@ -17,6 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_remainder)
 open Primes (prime)
 open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot noRoot_not_dvd)
 open Coefficients
@@ -49,9 +51,9 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
     {L₀ : Type*} [CommRing L₀] {v₀ z₀ : L₀}
     {V₀ P₀ W₀ : Polynomial L₀} {r₀ : ℕ}
     (ids : OddIdentities v₀ z₀ V₀ P₀ W₀ r₀) (hv : V₀.coeff 0 = 0) (hp0 : P₀.coeff 0 = 1)
-    (deg : δ₀ = 2*r₀+1)
-    (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (modulus : Γ ⊢[PRAAx] num p₀ ≐ p)
-    (odd : Γ ⊢[PRAAx] rem p two ≐ one) (miss : Γ ⊢[PRAAx] noRoot p (num δ₀)) :
+    (deg : δ₀ = 2*r₀+1) :
+    let p := (num p₀ : PTm n)
+    let hp := num_prime (Γ := Γ) prime₀
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
     ∀ (d S a s b₁ : PTm n) (hd : Γ ⊢[PRAAx] le one d),
     let δ := num δ₀
@@ -94,8 +96,20 @@ theorem inert_realizations {L K : Type*} [CommRing L] [IsDomain L]
       integralTwist p k J r s d two z c
         (jetMap φ (succ d) x (curveSeries p k D R S X d a h)) ⋏
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
+  intro p hp
+  have parity : p₀ % 2 = 1 := by
+    have eq : p₀*p₀ % 2 = 1 := by rw [← degree]; omega
+    rw [Nat.mul_mod] at eq
+    rcases Nat.mod_two_eq_zero_or_one p₀ with zero | one
+    · simp [zero] at eq
+    · exact one
+  have odd : Γ ⊢[PRAAx] rem p two ≐ one := by
+    have h := num_remainder (Γ := Γ) p₀ 2 (by decide)
+    rw [parity] at h
+    exact h
+  have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
   obtain ⟨b, hb, action⟩ := inert_model_action ρ kernel first second comm prime₀ degree twoUnit nz
-    good mixed square nonsquare ne fixed p hp modulus odd
+    good mixed square nonsquare ne fixed p hp (.eqRefl _) odd
   refine ⟨b, hb, ?_⟩
   intro d S a s b₁ hd δ k q D u R J r x y α hq maps split ctx φ ψ hD hR baseCtx τ base χ param speed slope
   have hk := le_trans hd (le_add_right d d)
