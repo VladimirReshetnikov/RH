@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Constants
+import IPRADerivations.Algebra.FiniteFields.Words.Constants
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 
 /-! Use the degree-one word field for a primitive root modulo any prime. The generator and its power separation are computed in the arithmetic. -/

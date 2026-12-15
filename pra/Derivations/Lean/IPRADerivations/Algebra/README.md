@@ -2,10 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,165 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,263 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
+- [**Finite fields**](FiniteFields/README.md) from monic polynomials, including primitive elements and Frobenius orbits.
 - [**Group algebra**](GroupAlgebra/README.md) for convolution on residues, signed norms and real characters.
 - [**Polynomial words**](PolynomialWords/README.md) for monic division, inversion and counting distinct irreducible factors over a prime field.
 - [**Finite algebras**](FiniteAlgebra/README.md) with a multiplication table, including residue arithmetic, determinants, rational representatives and cyclic convolution.

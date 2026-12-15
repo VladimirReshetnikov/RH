@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.FrobeniusProduct
+import IPRADerivations.Algebra.FiniteFields.Words.FrobeniusProduct
 
 /-! Iterated Frobenius on packed field elements. All identities apply to
 the zero word and to arbitrary iteration counts. -/

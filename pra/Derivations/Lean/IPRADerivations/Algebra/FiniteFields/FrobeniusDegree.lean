@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteFields.CyclotomicRoots
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorUpper
+import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorUpper
 
 /-!
 # Frobenius degree divisibility over `F_p`

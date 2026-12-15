@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFrobeniusCancel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIdentityTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Existence
+import IPRADerivations.Algebra.FiniteFields.Annihilators.Existence
 
 /-! A right factor with one direction per column. A zero orientation flag
 selects the inverse Frobenius of a source direction. Every other flag

@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPackEquality
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.SeparatedPowers
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Existence
+import IPRADerivations.Algebra.FiniteFields.Annihilators.Existence
 
 /-! A canonical vector for a word in the finite field.
 

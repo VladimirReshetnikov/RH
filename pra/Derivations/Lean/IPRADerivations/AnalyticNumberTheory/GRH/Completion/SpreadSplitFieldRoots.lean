@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelRootLevel
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.ConjugateProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Horner
+import IPRADerivations.Algebra.FiniteFields.Words.ConjugateProduct
+import IPRADerivations.Algebra.FiniteFields.Words.Horner
 
 /-! The product over the conjugates of g^a separates a least
 exponent from every smaller exponent. Only values through a

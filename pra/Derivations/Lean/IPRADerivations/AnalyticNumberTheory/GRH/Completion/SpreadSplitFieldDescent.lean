@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldCover
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.MonicCompare
+import IPRADerivations.Algebra.FiniteFields.Monic.MonicCompare
 
 /-! The orbit product has a prime-field word at every exponent.
 The bounded search for the first root therefore has the required

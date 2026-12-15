@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftUnits
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Translation
+import IPRADerivations.Algebra.FiniteFields.Words.Translation
 
 /-! A factor with nonzero reduction is invertible at every precision.
 Compute its inverse over the residue field, then correct the resulting

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFieldRoot
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.PaddedDegree
+import IPRADerivations.Algebra.FiniteFields.Words.PaddedDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFourierProjection
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FramePeriod
 

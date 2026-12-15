@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldPrime
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrbitConjugate
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitConjugate
 
 /-! Read the first root of an accepted word. It gives both an
 intrinsic certificate of primitivity and the exact descended

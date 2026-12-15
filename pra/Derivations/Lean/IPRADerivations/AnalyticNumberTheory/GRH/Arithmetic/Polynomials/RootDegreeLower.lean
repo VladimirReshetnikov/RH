@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeUpper
 import IPRADerivations.Algebra.FiniteFields.FormalDerivative
 import IPRADerivations.Algebra.FiniteFields.FrobeniusDegree
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorIrreducible
+import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorIrreducible
 
 /-!
 # `rootDegree` for `k ≥ 2`, part 3: the lower bound and exact exponent `gcd(m, p^k − 1)`

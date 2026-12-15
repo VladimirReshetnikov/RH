@@ -1,0 +1,121 @@
+# Finite fields in iPRA
+
+Back to the [proof guide](README.md).
+
+## Words
+
+| Module | Result |
+|---|---|
+| [`Product`](Words/Product.lean) | `WordField.cancel` and `closed` use the monic inverse search to multiply nonzero residues at a common working width. |
+| [`Additive`](Words/Additive.lean) | `WordField.minus_mem` distinguishes different reduced words. `distribute` proves the distributive law at the common width. |
+| [`Power`](Words/Power.lean) | `WordField.power_mem` and `power_add` iterate the reduced polynomial product at arbitrary exponents. |
+| [`SumLaws`](Words/SumLaws.lean) | `cancel_plus` and `plus_one` give additive cancellation and the constant increment at the field width. |
+| [`Period`](Words/Period.lean) | `WordField.cycle` and `minimal` compute the first positive return of every nonzero element. |
+| [`PowerReduction`](Words/PowerReduction.lean) | `WordField.reduce` and `divisible` reduce exponents modulo the computed order. `distinct` separates the powers in a single period. |
+| [`Coset`](Words/Coset.lean) | `WordField.arrive` finds a distance to the least residue of a multiplicative coset. `least_le` verifies minimality at every exponent. |
+| [`Translation`](Words/Translation.lean) | `WordField.same_coset` and `step_distance` derive invariance of the representative and the one-step law for powers of the translating element. |
+| [`UnitIndices`](Words/UnitIndices.lean) | `WordField.read_action` and `act_act` index multiplication and its inverse on the nonzero words. |
+| [`RootDegree`](Words/RootDegree.lean) | Choose field degrees with group size divisible by the desired order using the multiplicative order or Euler's theorem. |
+| [`UnitPermutation`](Words/UnitPermutation.lean) | `WordField.sum_eq` preserves the distance sum under this permutation. |
+| [`PaddedDegree`](Words/PaddedDegree.lean) | Multiply the multiplicative order by a requested width. The result meets the width bound and retains divisibility of the group size. |
+| [`Fermat`](Words/Fermat.lean) | `WordField.fermat` proves the return at p^d − 1 and `fixed` gives the p^d power of every word, including zero. |
+| [`Frobenius`](Words/Frobenius.lean) | `WordField.frobenius` computes the exponent of each conjugate. `read_exponent` recovers the rotation given a generator. |
+| [`ConjugateProduct`](Words/ConjugateProduct.lean) | `WordField.vanishes` and `nonzero` compute the conjugate product at its initial root and away from the orbit. |
+| [`Geom`](Words/Geom.lean) | `geom_head` removes the first term of a geometric sum, and `geom_one` reads the sum at one modulo p. |
+| [`Horner`](Words/Horner.lean) | `WordField.evaluate` reads a monic polynomial by Horner evaluation at the selected field power. |
+| [`Maximum`](Words/Maximum.lean) | `WordField.maximum` selects a nonzero residue of largest multiplicative order by bounded search. |
+| [`Orders`](Words/Orders.lean) | `order_factor` computes the order of a power by a divisor and `power_product` distributes powers over residue multiplication. |
+| [`ConjugateShift`](Words/ConjugateShift.lean) | `conjugate_power` moves the p-power map through the list of conjugates. |
+| [`CoprimeOrder`](Words/CoprimeOrder.lean) | `product_order_dvd` combines coprime orders into a divisor of the product element's order. |
+| [`Rotation`](Words/Rotation.lean) | `rotate` shows that starting at the next conjugate leaves the product over a complete orbit unchanged. |
+| [`Parts`](Words/Parts.lean) | `part_bound` controls each prime-power part of any order by that in the selected order. |
+| [`Exponent`](Words/Exponent.lean) | `common_return` shows that the maximal order is a return exponent for every nonzero word. |
+| [`Orthogonality`](Words/Orthogonality.lean) | `geom_fixed` kills all nonconstant powers below the common exponent, while `characteristic` shows the exponent survives modulo p. |
+| [`Generator`](Words/Generator.lean) | `WordField.cyclic` constructs a generator of order p^d − 1 for every accepted irreducible field presentation. |
+| [`Constants`](Words/Constants.lean) | `scalar_fixed` transfers the p-power identity on constants from the degree-one presentation. |
+| [`OrderRoot`](Words/OrderRoot.lean) | Raise the maximal word to the cofactor of a divisor of the group size and prove exact order. All smaller positive powers differ from one. |
+| [`RootIndex`](Words/RootIndex.lean) | `root_index_injective` packs k-th roots of unity into k slots by exact division of the scaled distance. |
+| [`FixedList`](Words/FixedList.lean) | `list_bound` indexes the nonzero constants and one additional candidate by slots below p−1. |
+| [`PrimeField`](Words/PrimeField.lean) | `fixed_iff_constant` proves in iPRA that the fixed words of the p-power map are precisely the words below p. |
+| [`Pascal`](Words/Pascal.lean) | `choose_step` transfers Pascal's identity to field coefficients and `choose_prime` annihilates the interior of row p. |
+| [`BinomialRow`](Words/BinomialRow.lean) | `term_step` gives the two contributions to each interior term of the binomial expansion at a field word. |
+| [`BinomialStep`](Words/BinomialStep.lean) | `row_next` sums the Pascal recurrence, including the two boundary terms. |
+| [`Binomial`](Words/Binomial.lean) | `shift_power` derives (1+x)^p = 1+x^p by evaluating the binomial expansion at row p. |
+| [`FrobeniusAdd`](Words/FrobeniusAdd.lean) | `frobenius_add` proves that the p-power map preserves addition for arbitrary field words. |
+| [`FrobeniusProduct`](Words/FrobeniusProduct.lean) | `frobenius_product` proves F(x)^p = F(x^p) for the complete product of linear factors. |
+| [`Separation`](Words/Separation.lean) | Compute the inverse D of one minus a field word A distinct from one, and prove D = 1 + A D for the geometric sum. |
+
+## Orbits
+
+| Module | Result |
+|---|---|
+| [`OrbitIndices`](Orbits/OrbitIndices.lean) | `recover` proves uniqueness of a word from its least representative and its bounded distance. |
+| [`OrbitGenerator`](Orbits/OrbitGenerator.lean) | `OrbitRead.unit_power` keeps full multiplicative order at every unit exponent. |
+| [`OrbitSum`](Orbits/OrbitSum.lean) | `rectangle` sums the powers of a multiplicative orbit by rows and `walk_power` interchanges the two exponents. |
+| [`OrbitColumn`](Orbits/OrbitColumn.lean) | `add_column` computes the contribution of an extra column by a single geometric sum. |
+| [`OrbitColumns`](Orbits/OrbitColumns.lean) | `orbit_sum` evaluates the square of powers by its constant column, giving the maximal order modulo p. |
+| [`OrbitRows`](Orbits/OrbitRows.lean) | `vanishing_rows` shows that the rectangular sum vanishes if the orbit of a nonzero word misses one. |
+| [`OrbitRead`](Orbits/OrbitRead.lean) | `OrbitRead.scan` evaluates any prefix of a word at a field element with the input length independent of the field degree. |
+| [`OrbitPadding`](Orbits/OrbitPadding.lean) | `OrbitRead.monic` agrees with the root test after adjoining the leading one. Leading zeros preserve readings. |
+| [`OrbitLinear`](Orbits/OrbitLinear.lean) | `OrbitRead.add` and `scale` prove linearity over the constants. |
+| [`OrbitShift`](Orbits/OrbitShift.lean) | `OrbitRead.shift` reads multiplication by X as multiplication by the evaluation point. |
+| [`OrbitReduction`](Orbits/OrbitReduction.lean) | `OrbitRead.reduce` preserves evaluation through one monic division at a root. |
+| [`OrbitPowers`](Orbits/OrbitPowers.lean) | `OrbitRead.powers` maps powers of the class of X in the monic quotient to the corresponding powers of the given root. |
+| [`OrbitRegular`](Orbits/OrbitRegular.lean) | `OrbitRead.distinct` and `regular` separate the powers of X modulo a word vanishing at a generator. |
+| [`OrbitAppend`](Orbits/OrbitAppend.lean) | `OrbitRead.bounded` indexes the extended list of powers and one requested nonzero word by predecessors. |
+| [`OrbitCover`](Orbits/OrbitCover.lean) | `OrbitRead.covers` produces a power index for each nonzero word without assuming the defining monic is irreducible. |
+| [`OrbitField`](Orbits/OrbitField.lean) | `OrbitRead.field` uses the complete power list to prove the irreducibility bit for a monic relation at a generator. |
+| [`OrbitPrimitive`](Orbits/OrbitPrimitive.lean) | `OrbitRead.of_unit_root` proves the word is irreducible and its class of X generates the nonzero elements. |
+| [`OrbitFaithful`](Orbits/OrbitFaithful.lean) | `OrbitRead.faithful` proves equality of lower words from equal evaluations at a generating root. |
+| [`OrbitUnique`](Orbits/OrbitUnique.lean) | `OrbitRead.canonical` identifies every monic relation of the field degree at a generator with the encoded conjugate product. |
+| [`OrbitConjugate`](Orbits/OrbitConjugate.lean) | `OrbitRead.rotated` transports the Horner root equation along any power of Frobenius. |
+
+## Monic
+
+| Module | Result |
+|---|---|
+| [`MonicCode`](Monic/MonicCode.lean) | `Monic.ext` equates packed monic polynomials from their lower coefficients in the extension field. |
+| [`MonicFactor`](Monic/MonicFactor.lean) | `Monic.adjoin_at` computes each coefficient of multiplication by X+a and bounds the new word. |
+| [`MonicOrbit`](Monic/MonicOrbit.lean) | `Monic.orbit_small` bounds the word of coefficients of the product through any number of conjugates. |
+| [`MonicPadding`](Monic/MonicPadding.lean) | `Monic.adjoin_all` computes every lower digit after adjoining a linear factor, including the zero tail. |
+| [`MonicValue`](Monic/MonicValue.lean) | `Monic.append` evaluates the next coefficient of the descending field word. |
+| [`MonicCommute`](Monic/MonicCommute.lean) | `Monic.commute` allows consecutive linear factors to be interchanged in the coefficient code. |
+| [`MonicTwist`](Monic/MonicTwist.lean) | `Monic.twist_all` applies Frobenius to the entire padded list. |
+| [`MonicPrefix`](Monic/MonicPrefix.lean) | `Monic.prefix_adjoin` compares every prefix with the corresponding two prefixes before multiplying by a linear factor. |
+| [`MonicRotation`](Monic/MonicRotation.lean) | `Monic.orbit_rotate` proves invariance of the coefficient word when the starting point is raised to the p-th power. |
+| [`MonicTwistFactor`](Monic/MonicTwistFactor.lean) | `Monic.twist_adjoin` commutes Frobenius with adjoining a linear factor. |
+| [`MonicEvaluate`](Monic/MonicEvaluate.lean) | `Monic.value_orbit` identifies the evaluated word with the conjugate product. |
+| [`MonicFixed`](Monic/MonicFixed.lean) | `Monic.fixed_coeff` bounds each coefficient of the full conjugate product by p. |
+| [`MonicDescent`](Monic/MonicDescent.lean) | `Monic.read_encode` identifies the prime-field digit at the index used by Horner evaluation. |
+| [`MonicCompare`](Monic/MonicCompare.lean) | `Monic.evaluate_product` evaluates the encoded prime-field polynomial at any field element. |
+
+## Annihilators
+
+| Module | Result |
+|---|---|
+| [`AnnihilatorAction`](Annihilators/AnnihilatorAction.lean) | `act_product` composes polynomial actions before any irreducibility assumption. |
+| [`AnnihilatorRotation`](Annihilators/AnnihilatorRotation.lean) | `period_of_power` transfers a period to every power in a monic quotient. |
+| [`AnnihilatorSearch`](Annihilators/AnnihilatorSearch.lean) | `minimal_word` bounds the first nonzero polynomial killing a nonzero element of a principal ideal. |
+| [`AnnihilatorWitness`](Annihilators/AnnihilatorWitness.lean) | `chosen` computes both the annihilator and a multiplier giving a nonzero residue it kills. |
+| [`AnnihilatorNormalize`](Annihilators/AnnihilatorNormalize.lean) | `normalized` scales the polynomial to a monic annihilator while preserving the selected nonzero residue. |
+| [`AnnihilatorLeast`](Annihilators/AnnihilatorLeast.lean) | `least_spec` gives positive degree and `short_zero` excludes lower-degree nonzero annihilators throughout the ideal. |
+| [`AnnihilatorFactors`](Annihilators/AnnihilatorFactors.lean) | `divisor_test` rules out every proper positive-degree divisor of the minimal annihilator. |
+| [`AnnihilatorRemainder`](Annihilators/AnnihilatorRemainder.lean) | `divides_modulus` proves the selected polynomial divides the original modulus by comparing its action with the remainder. |
+| [`AnnihilatorIrreducible`](Annihilators/AnnihilatorIrreducible.lean) | `field` gives a valid field presentation from each nonzero principal ideal of a monic quotient over a prime. |
+| [`AnnihilatorPoint`](Annihilators/AnnihilatorPoint.lean) | `product_at` matches multiplication in the selected field at the two polynomial widths. |
+| [`AnnihilatorPowers`](Annihilators/AnnihilatorPowers.lean) | `point_power` evaluates monomials at the class of X. |
+| [`AnnihilatorRoot`](Annihilators/AnnihilatorRoot.lean) | `root` gives the m-th power identity for the selected factor of X^m−1. |
+| [`AnnihilatorShift`](Annihilators/AnnihilatorShift.lean) | `period` shows that the shift X^j in the cyclic quotient has period dividing m. |
+| [`AnnihilatorDigits`](Annihilators/AnnihilatorDigits.lean) | `trunc_next` appends the next base-p digit by field addition of a scaled monomial. |
+| [`AnnihilatorTranslate`](Annihilators/AnnihilatorTranslate.lean) | `translated` sums a fixed increment through i shifts using its multiplier i mod p. |
+| [`AnnihilatorFrobenius`](Annihilators/AnnihilatorFrobenius.lean) | `iterate_add` and `iterate_basis` propagate a Frobenius period to sums and powers of X. |
+| [`AnnihilatorSpan`](Annihilators/AnnihilatorSpan.lean) | `iterate_field` extends the fixed-point identity from the class of X to every field element. |
+| [`AnnihilatorUpper`](Annihilators/AnnihilatorUpper.lean) | `degree_le` bounds the degree of a selected factor of X^(p^d−1)−1 by d. |
+| [`AnnihilatorInvariant`](Annihilators/AnnihilatorInvariant.lean) | `fixes_residue` proves invariance under the shift by p^e−1 for the selected irreducible of degree e. |
+| [`AnnihilatorSieve`](Annihilators/AnnihilatorSieve.lean) | `growth` bounds the coefficient width for adjoining the next binomial in the sieve. |
+| [`AnnihilatorNonzero`](Annihilators/AnnihilatorNonzero.lean) | `sieve_member` proves the product of the smaller-degree binomials remains nonzero in the quotient. |
+| [`AnnihilatorCofactor`](Annihilators/AnnihilatorCofactor.lean) | `cofactor_lt` bounds the code obtained by omitting one binomial. |
+| [`AnnihilatorMultiple`](Annihilators/AnnihilatorMultiple.lean) | `multiple` gives an explicit cofactor for every element of the sieve ideal and every positive index used. |
+| [`AnnihilatorDisjoint`](Annihilators/AnnihilatorDisjoint.lean) | `disjoint` excludes nonzero residues both fixed by X^j and in the image of X^j−1 when p divides m+1. |
+| [`AnnihilatorLower`](Annihilators/AnnihilatorLower.lean) | `degree_ge` uses the sieve and the shift identity to exclude all smaller degrees. |
+| [`Existence`](Annihilators/Existence.lean) | `WordField.existence_closed` proves in iPRA that the first monic irreducibility search gives a valid field at every prime and positive degree. |

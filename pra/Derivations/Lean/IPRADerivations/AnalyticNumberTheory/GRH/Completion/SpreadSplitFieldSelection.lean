@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldLevel
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Generator
+import IPRADerivations.Algebra.FiniteFields.Words.Generator
 
 /-! Choose the modulus by irreducibility search and the generator
 by the maximum-order program. The only field existence test is

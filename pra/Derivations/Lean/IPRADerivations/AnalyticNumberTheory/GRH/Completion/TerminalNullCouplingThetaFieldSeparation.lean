@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFieldCode
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Separation
+import IPRADerivations.Algebra.FiniteFields.Words.Separation
 import IPRADerivations.Algebra.FiniteSeries.RootSeparation
 
 /-! Transport an explicit finite-field inverse through the coefficient codes.

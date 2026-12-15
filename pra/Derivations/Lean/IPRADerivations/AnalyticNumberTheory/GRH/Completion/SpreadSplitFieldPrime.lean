@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldRealization
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Existence
+import IPRADerivations.Algebra.FiniteFields.Annihilators.Existence
 
 /-! At a prime the field, generator and coefficient programs
 are total. The split comparison now takes only the remaining

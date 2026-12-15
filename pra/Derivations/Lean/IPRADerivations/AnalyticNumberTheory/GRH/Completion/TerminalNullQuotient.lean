@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithPivotInverse
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Existence
+import IPRADerivations.Algebra.FiniteFields.Annihilators.Existence
 
 /-! A pivot of a null frame may be chosen by the cost of its row.
 A nonzero reduction at the prime makes it divide every reduced vector in

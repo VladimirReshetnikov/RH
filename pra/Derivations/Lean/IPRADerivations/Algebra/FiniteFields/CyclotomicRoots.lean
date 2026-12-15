@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorRoot
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.PowerReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Fermat
+import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorRoot
+import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorFactors
+import IPRADerivations.Algebra.FiniteFields.Words.PowerReduction
+import IPRADerivations.Algebra.FiniteFields.Words.Fermat
 
 /-!
 # Cyclotomic roots and Frobenius powers over `F_p`

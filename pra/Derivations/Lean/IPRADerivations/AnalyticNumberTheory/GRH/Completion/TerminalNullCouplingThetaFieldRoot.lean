@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFieldSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrderRoot
+import IPRADerivations.Algebra.FiniteFields.Words.OrderRoot
 
 /-! Construct the root required by the Fourier resolution.
 

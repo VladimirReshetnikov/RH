@@ -697,19 +697,19 @@ $$
 
 Fix a prime $p$ and an accepted irreducible monic polynomial $H$
 of degree $N$. The field elements are the $B=p^N$ words for
-residues modulo $H$. The [multiplication program](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Product.lean)
+residues modulo $H$. The [multiplication program](Lean/IPRADerivations/Algebra/FiniteFields/Words/Product.lean)
 admits cancellation by each nonzero residue. Multiplication by
 such a residue permutes the $m=B-1$ nonzero words. Summing
 the power indices within the cosets of its cyclic subgroup
-[proves](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Fermat.lean) $x^m=1$ for each nonzero $x$,
+[proves](Lean/IPRADerivations/Algebra/FiniteFields/Words/Fermat.lean) $x^m=1$ for each nonzero $x$,
 and $x^B=x$ for all words.
 
-**Constructing the generator.** The [bounded maximum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Maximum.lean)
+**Constructing the generator.** The [bounded maximum](Lean/IPRADerivations/Algebra/FiniteFields/Words/Maximum.lean)
 selects $ζ$ of order $e$ as large as possible. For each prime $q$,
 combine the $q$-part of any order with the prime-to-$q$ part of
-$e$. The two parts are orders of powers, and [their product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/CoprimeOrder.lean)
+$e$. The two parts are orders of powers, and [their product](Lean/IPRADerivations/Algebra/FiniteFields/Words/CoprimeOrder.lean)
 divides the order of the product of those powers. Hence every
-$q$-part fits inside that of $e$. The [valuation comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Exponent.lean)
+$q$-part fits inside that of $e$. The [valuation comparison](Lean/IPRADerivations/Algebra/FiniteFields/Words/Exponent.lean)
 gives $x^e=1$ for every nonzero word $x$.
 
 For such an $x$ form the finite sum
@@ -718,22 +718,22 @@ $$
 \sum_{j=0}^{e-1}\sum_{i=0}^{e-1}(xζ^j)^i.
 $$
 
-[Adding one column at a time](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitColumns.lean) gives
+[Adding one column at a time](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitColumns.lean) gives
 $e\bmod p$, since $ζ^i≠1$ for $0<i<e$. This is nonzero because
-$e$ divides $p^N-1$. If no $xζ^j$ were one, [every row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitRows.lean)
+$e$ divides $p^N-1$. If no $xζ^j$ were one, [every row](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitRows.lean)
 would sum to zero. Thus each $x$ has a distance $j<e$ to one.
 Cancellation makes these distances distinct and the
-[pigeonhole argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Generator.lean) gives $m≤e$. Since
+[pigeonhole argument](Lean/IPRADerivations/Algebra/FiniteFields/Words/Generator.lean) gives $m≤e$. Since
 $e≤m$, the chosen $ζ$ has order $m$.
 
 **Recognizing coefficients.** For a $k$-th root of unity, $m$
-divides $kj$. The [exact quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/RootIndex.lean) is less
+divides $kj$. The [exact quotient](Lean/IPRADerivations/Algebra/FiniteFields/Words/RootIndex.lean) is less
 than $k$ and determines the root. For $k=p-1$, all slots
 are occupied by the nonzero constants. Including zero gives
-[the fixed-point criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PrimeField.lean) $x^p=x$ if
+[the fixed-point criterion](Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimeField.lean) $x^p=x$ if
 and only if $x<p$ for field words $x$.
 
-**Evaluating the orbit polynomial.** [Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Horner.lean)
+**Evaluating the orbit polynomial.** [Horner evaluation](Lean/IPRADerivations/Algebra/FiniteFields/Words/Horner.lean)
 computes $E(a,v)$ at $ζ^a$ for the monic polynomial with lower
 coefficients encoded by $v$. For a leader $a$ consider
 
@@ -741,8 +741,8 @@ $$
 F_a(X)=\prod_{j=0}^{N-1}(X-(ζ^a)^{p^j}).
 $$
 
-The [product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/ConjugateProduct.lean) vanishes at $ζ^a$.
-If a factor vanished at $ζ^b$ for $b<a$, [reading the exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Frobenius.lean)
+The [product](Lean/IPRADerivations/Algebra/FiniteFields/Words/ConjugateProduct.lean) vanishes at $ζ^a$.
+If a factor vanished at $ζ^b$ for $b<a$, [reading the exponent](Lean/IPRADerivations/Algebra/FiniteFields/Words/Frobenius.lean)
 would give $b=a p^j\bmod m$, contradicting minimality.
 Thus the [first-root test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldTest.lean)
 holds for any monic word whose evaluations agree with $F_a(ζ^b)$
@@ -754,37 +754,37 @@ This argument only needs agreement through $a$. The
 [search version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSelection.lean)
 uses the first accepted modulus and the computed generator.
 
-**Frobenius and descent.** [Binomial expansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Binomial.lean)
+**Frobenius and descent.** [Binomial expansion](Lean/IPRADerivations/Algebra/FiniteFields/Words/Binomial.lean)
 gives $(1+x)^p=1+x^p$. Factoring out a nonzero summand
-[proves additivity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/FrobeniusAdd.lean) for arbitrary field
-words. Applying this to each linear factor and [rotating](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Rotation.lean)
-the product gives [the identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/FrobeniusProduct.lean)
+[proves additivity](Lean/IPRADerivations/Algebra/FiniteFields/Words/FrobeniusAdd.lean) for arbitrary field
+words. Applying this to each linear factor and [rotating](Lean/IPRADerivations/Algebra/FiniteFields/Words/Rotation.lean)
+the product gives [the identity](Lean/IPRADerivations/Algebra/FiniteFields/Words/FrobeniusProduct.lean)
 $F_a(x)^p=F_a(x^p)$ for every field word $x$. In particular,
 the values on constants are constants.
 
-For coefficient descent we [store the monic polynomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCode.lean)
+For coefficient descent we [store the monic polynomial](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicCode.lean)
 of degree $k$ as $k$ digits in base $p^N$, starting just below
-the implicit leading one. [Multiplication by a linear factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicPadding.lean)
+the implicit leading one. [Multiplication by a linear factor](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicPadding.lean)
 uses two adjacent coefficients. Consecutive factors
-[commute](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCommute.lean), so [rotating the orbit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicRotation.lean)
+[commute](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicCommute.lean), so [rotating the orbit](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicRotation.lean)
 preserves the code even if the orbit repeats. Applying
-[Frobenius to the digits](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicTwistFactor.lean) has exactly
+[Frobenius to the digits](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicTwistFactor.lean) has exactly
 this effect on the full product. Thus each coefficient
-[is fixed and lies below $p$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicFixed.lean).
+[is fixed and lies below $p$](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicFixed.lean).
 
-[Reversing the lower digits](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicDescent.lean) gives the
-base-$p$ word used in the root test. The [prefix calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicPrefix.lean)
+[Reversing the lower digits](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicDescent.lean) gives the
+base-$p$ word used in the root test. The [prefix calculation](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicPrefix.lean)
 proves that adjoining $X+c$ replaces the next partial value
 $V_{i+1}$ by $V_{i+1}+cV_i$. At the last step the padded
 coefficient is zero, so the new value is $(x+c)V_k$.
-[Horner evaluation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/MonicCompare.lean) of the resulting word
+[Horner evaluation](Lean/IPRADerivations/Algebra/FiniteFields/Monic/MonicCompare.lean) of the resulting word
 therefore agrees with $F_a(x)$ at every field element $x$.
 This [supplies the descent witness](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldDescent.lean)
 and removes it from the [level criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldRealization.lean).
 
 ### Finding the field in iPRA
 
-The [closed existence theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/Existence.lean)
+The [closed existence theorem](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/Existence.lean)
 proves that the first monic irreducibility search succeeds for
 every prime $p$ and positive degree $d$. Here is how the
 witness is constructed without first assuming a field of size $p^d$.
@@ -796,31 +796,31 @@ $$
 A=\prod_{1≤i<d}(X^{p^i-1}-1).
 $$
 
-Its [degree is below $m$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorNonzero.lean),
+Its [degree is below $m$](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorNonzero.lean),
 so it is nonzero in $R$. For $d=1$ the product is one.
-[Choose the least nonzero polynomial code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorWitness.lean)
+[Choose the least nonzero polynomial code](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorWitness.lean)
 annihilating some nonzero multiple $C$ of $A$ in $R$.
-The modulus itself is a candidate. [Normalize](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorNormalize.lean)
+The modulus itself is a candidate. [Normalize](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorNormalize.lean)
 the leading coefficient to one, obtaining $F$ of degree $e≥1$.
 Every polynomial of lower degree has smaller code.
 If $F=UV$ with both factors of positive degree, either $V$ kills
 $C$ or $U$ kills the nonzero multiple $VC$ of $A$. Both contradict
-minimality. Thus [$F$ is irreducible](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorIrreducible.lean).
-[Division with remainder](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorRemainder.lean)
+minimality. Thus [$F$ is irreducible](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorIrreducible.lean).
+[Division with remainder](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorRemainder.lean)
 shows that $F$ divides $X^m-1$, since the remainder also kills $C$.
 
 * **Upper bound.** In the field defined by $F$, the class $x$ of
   $X$ satisfies $x^m=1$. Hence $x^{p^d}=x$. The $d$-fold Frobenius
-  [fixes every word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorSpan.lean) by induction on its
+  [fixes every word](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorSpan.lean) by induction on its
   digits. In particular it fixes the generator of order $p^e-1$,
-  which [gives $e≤d$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorUpper.lean).
+  which [gives $e≤d$](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorUpper.lean).
 * **Lower bound.** Since $x^{p^e-1}=1$, multiplication by
-  $Z=X^{p^e-1}$ [fixes $C$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorInvariant.lean)
+  $Z=X^{p^e-1}$ [fixes $C$](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorInvariant.lean)
   in $R$. If $e<d$ the factor $Z-1$ occurs in $A$, so
-  [$C=(Z-1)D$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorMultiple.lean) for some $D$.
+  [$C=(Z-1)D$](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorMultiple.lean) for some $D$.
   Then $Z^i D=D+iC$. Take $i=m+1$. Since $Z^m=1$ and $p$
-  divides $m+1$, [this gives $ZD=D$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorDisjoint.lean),
-  contradicting $C≠0$. Hence [$d≤e$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/AnnihilatorLower.lean).
+  divides $m+1$, [this gives $ZD=D$](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorDisjoint.lean),
+  contradicting $C≠0$. Hence [$d≤e$](Lean/IPRADerivations/Algebra/FiniteFields/Annihilators/AnnihilatorLower.lean).
 
 The degree is exactly $d$. The [split comparison at a prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldPrime.lean)
 now computes its field, generator and coefficient words internally.
@@ -834,28 +834,28 @@ $d g=φ(p^d-1)$. Every accepted word defines a field in which the
 class of $X$ generates the multiplicative group.
 
 To see primitivity, take a monic $W$ of degree $d$ with root
-$x=ζ^a$ at a unit exponent. Then [$x$ has order $m=p^d-1$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitGenerator.lean).
+$x=ζ^a$ at a unit exponent. Then [$x$ has order $m=p^d-1$](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitGenerator.lean).
 Work in the quotient by $W$, which at this point could have zero
-divisors. [Evaluate the residue words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitRead.lean) at $x$.
+divisors. [Evaluate the residue words](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitRead.lean) at $x$.
 Multiplication by $X$ raises the degree to at most $d$, so
-[division by $W$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitReduction.lean) only subtracts a
+[division by $W$](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitReduction.lean) only subtracts a
 constant multiple of $W$. Evaluation is unchanged. Hence the
-[successive powers of the class of $X$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitPowers.lean)
+[successive powers of the class of $X$](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitPowers.lean)
 evaluate to the corresponding powers of $x$.
 
-The first $m$ powers are [nonzero and distinct](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitRegular.lean).
+The first $m$ powers are [nonzero and distinct](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitRegular.lean).
 Append any nonzero residue to that list and index all the entries
-by their predecessors. The [pigeonhole principle](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitCover.lean)
+by their predecessors. The [pigeonhole principle](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitCover.lean)
 forces a match with the appended entry. Every nonzero residue
 is therefore a power, and the product of two nonzero residues
-is nonzero. This supplies the [irreducibility certificate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitField.lean)
-and the [order of the class of $X$](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitPrimitive.lean).
+is nonzero. This supplies the [irreducibility certificate](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitField.lean)
+and the [order of the class of $X$](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitPrimitive.lean).
 
 Evaluation detects every nonzero lower word. By linearity it
-[separates any two lower words](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitFaithful.lean).
+[separates any two lower words](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitFaithful.lean).
 Cancel the leading term of two monic relations at $x$ to see
-that both [equal the conjugate product word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitUnique.lean).
-Since [every rotation of a root is a root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrbitConjugate.lean),
+that both [equal the conjugate product word](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitUnique.lean).
+Since [every rotation of a root is a root](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitConjugate.lean),
 the least unit root is its orbit leader. The polynomial search
 at that leader [returns the original word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldLeader.lean).
 Thus the list with [one search per leader](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCatalog.lean)

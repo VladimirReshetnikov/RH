@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPack
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Additive
+import IPRADerivations.Algebra.FiniteFields.Words.Additive
 
 /-! Addition commutes with packing the residue coordinates
 of the prescribed field. The intermediate vector may be any code
