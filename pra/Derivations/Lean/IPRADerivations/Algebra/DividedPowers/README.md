@@ -386,6 +386,10 @@ Under the degree and normalization assumptions the same data determine the theta
 derivatives to coded tables. [OddMapEvaluation](OddMapEvaluation.lean) and
 [OddMapTests](OddMapTests.lean) give the curve and theta tests for these tables.
 
+[OddMapQuadratic](OddMapQuadratic.lean) derives the unit conditions when the
+modulus is odd and the speed has square −δ for invertible δ. It compares
+the linear coefficient of P with δβ to determine the shift.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

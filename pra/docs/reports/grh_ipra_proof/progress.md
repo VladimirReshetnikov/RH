@@ -963,3 +963,18 @@ shift 2P′(0). They imply both `curvePolynomialCertificate` and
 `curveThetaTest` at variable precision. The polynomial bounds are
 external natural numbers. A uniform construction still needs the
 maps, the coded coefficients and the normalization of the shift.
+
+## The inert tests from an odd map
+
+In the computed quadratic extension the speed has square −δ.
+[The local unit argument](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapQuadratic.lean) uses the
+inverse of δ and the odd modulus to supply the two units for
+the odd map. [inert_odd_map_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertOddMap.lean)
+uses the two polynomial equations in place of the curve and theta
+certificates. It compares the exponent with the odd degree and
+the linear coefficient of P with δ times the image of β.
+
+The theorem still needs the map data and their rows, the initial
+entries, these comparisons and the derivative residue when p² ≤ d.
+The polynomial bounds are external. The result does not identify
+the local coefficients with the global source.

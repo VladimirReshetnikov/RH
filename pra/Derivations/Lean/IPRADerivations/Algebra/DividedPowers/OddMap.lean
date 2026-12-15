@@ -16,9 +16,7 @@ open Polynomial
 
 variable {R : Type*} [CommRing R]
 
-structure OddMap (a z : R) (V P D : R[X]) (d : ℕ) : Prop where
-  two : IsUnit (2 : R)
-  speed : IsUnit z
+structure OddMapData (a z : R) (V P D : R[X]) (d : ℕ) : Prop where
   p0 : P.coeff 0 = 1
   v0 : V.coeff 0 = 0
   d0 : D.coeff 0 = z
@@ -29,6 +27,11 @@ structure OddMap (a z : R) (V P D : R[X]) (d : ℕ) : Prop where
   lead : z ^ 2 * V.coeff (2*d+1) = P.coeff d ^ 2
   jac : derivative V * P - 2 * V * derivative P = C z * D
   curve : H (C a) X * D ^ 2 = oddCubic (C a) V P
+
+/-- The unit hypotheses can be derived separately from the local modulus. -/
+structure OddMap (a z : R) (V P D : R[X]) (d : ℕ) : Prop extends OddMapData a z V P D d where
+  two : IsUnit (2 : R)
+  speed : IsUnit z
 
 theorem H_derivative (a : R) : derivative (H (C a) X) = 2 * K (C a) X := by
   unfold H K
