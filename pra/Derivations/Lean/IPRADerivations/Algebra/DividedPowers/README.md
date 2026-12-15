@@ -392,3 +392,10 @@ For signed integer derivatives, [SignedConvolution](SignedConvolution.lean)
 computes the binomial product before any modulus is chosen.
 [SignedConvolutionImage](SignedConvolutionImage.lean) identifies its
 image with the modular convolution using only the two input prefixes.
+
+[SignedHistory](SignedHistory.lean) stores integer derivatives for
+X″ = 2 + 6X² + CX, V′ = X and T′ = −VT with X, X′ and V initially
+zero and T initially one. The modulus is chosen only when reading
+the [columns](SignedRows.lean). The [linear](SignedLinearRows.lean)
+and [product](SignedProductRows.lean) equations give
+[integer_second_order](SignedTheta.lean) at every truncation.
