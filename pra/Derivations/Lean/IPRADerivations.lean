@@ -14359,6 +14359,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.InversePowers
 import IPRADerivations.Algebra.FiniteFields.ScalarOrder
 import IPRADerivations.Algebra.FiniteFields.QuadraticNormInverse
 import IPRADerivations.Algebra.FiniteFields.Words.Constants
+import IPRADerivations.Algebra.FiniteFields.Words.ScalarAction
 import IPRADerivations.Algebra.FiniteFields.Words.OrderRoot
 import IPRADerivations.Algebra.FiniteFields.Words.RootIndex
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorDigits

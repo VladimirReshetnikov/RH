@@ -44,6 +44,7 @@ Back to the [proof guide](README.md).
 | [`FrobeniusAdd`](Words/FrobeniusAdd.lean) | `frobenius_add` proves that the p-power map preserves addition for arbitrary field words. |
 | [`FrobeniusProduct`](Words/FrobeniusProduct.lean) | `frobenius_product` proves F(x)^p = F(x^p) for the complete product of linear factors. |
 | [`Separation`](Words/Separation.lean) | Compute the inverse D of one minus a field word A distinct from one, and prove D = 1 + A D for the geometric sum. |
+| [`ScalarAction`](Words/ScalarAction.lean) | Read a sum and a product with a scalar digit by digit. |
 
 ## Orbits
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorPoint
-import IPRADerivations.Algebra.FiniteFields.Words.Constants
+import IPRADerivations.Algebra.FiniteFields.Words.ScalarAction
 
 /-! Recover a field word from its successive truncations.
 At step k add the k-th base-p digit times the monomial X^k.
@@ -11,6 +11,7 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WordField.Annihilator
 
 open_ipra exports
+open LeanProofs.IPRA.Algebra.FiniteFields (scalar_action scalar_digit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -25,20 +26,14 @@ theorem trunc_lt (h : Γ ⊢[PRAAx] valid p e W) (x : PTm n) (hk : Γ ⊢[PRAAx]
 
 theorem digit_scaled (h : Γ ⊢[PRAAx] valid p e W) (x : PTm n) (hk : Γ ⊢[PRAAx] lt k e) :
     Γ ⊢[PRAAx] mul p e W (coef p x k) (xw p k) ≐
-      psmul p (width e) (coef p x k) (xw p k) := by
-  have hp := pos h
-  have u := full_lt_width (base h) (zero_lt_pw hp k) hk
-  have a := pmul_const (N := width e) (Y := xw p k) hp (coef_lt p x k hp)
-  have b := rmod_low (base h) h.andE₂.andE₂.andE₁ (fits e)
-    (psmul_low (c := coef p x k) hp u (fits e))
-  exact (rmod_congr_arg a).eqTrans b
+      psmul p (width e) (coef p x k) (xw p k) :=
+  scalar_action h (coef_lt _ _ _ (pos h)) (full_lt_width (base h) (zero_lt_pw (pos h) k) hk)
 
 theorem digit_action (h : Γ ⊢[PRAAx] valid p e W) (x : PTm n)
     (hk : Γ ⊢[PRAAx] lt k e) (hi : Γ ⊢[PRAAx] lt i e) :
     Γ ⊢[PRAAx] coef p (mul p e W (coef p x k) (xw p k)) i ≐
-      rem (coef p x k * coef p (xw p k) i) p := by
-  exact (coef_congr (.eqRefl _) (digit_scaled h x hk) (.eqRefl _)).eqTrans
-    (psmul_coef _ _ _ _ (pos h) (lt_of_lt_of_le hi (fits e)))
+      rem (coef p x k * coef p (xw p k) i) p :=
+  scalar_digit h (coef_lt _ _ _ (pos h)) (full_lt_width (base h) (zero_lt_pw (pos h) k) hk) hi
 
 theorem trunc_digit (h : Γ ⊢[PRAAx] valid p e W) (x : PTm n)
     (hk : Γ ⊢[PRAAx] lt k e) (hi : Γ ⊢[PRAAx] lt i (succ k)) :
