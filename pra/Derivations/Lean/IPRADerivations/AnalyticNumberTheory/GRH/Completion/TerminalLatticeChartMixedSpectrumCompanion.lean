@@ -54,7 +54,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open TerminalLatticeChart (integerMoments)
 open GaussianRationalSeparatedDeflation (separation)
 
-open private bit_delta from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCompanion
+open RationalCompanionMatrix (bit_delta)
 open private delta_bound from IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalSquareInverse
 open RationalArithmetic (select_one select_zero)
 open RationalIntegerNormalization (normalize_unit_denominator)

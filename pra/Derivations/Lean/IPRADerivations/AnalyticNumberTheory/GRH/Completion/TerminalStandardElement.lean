@@ -22,7 +22,7 @@ open RationalGaussianEmbedding (scalarOne)
 open RationalMonicSplitProduct (productRemainder product_remainder_shape)
 open RationalSupMetric (denominatorOf)
 open TerminalCorrectedElement (matrix)
-open private integral_bit from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCompanion
+open RationalCompanionMatrix (integral_bit)
 open TerminalLocalCompanion (rows subst_rows)
 open TerminalLocalConstant (constant lookup)
 open TerminalLocalRemainder (iterate start advance subst_iterate shape)

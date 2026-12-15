@@ -2,7 +2,13 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **449 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, and translation.
+This directory contains **452 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, and translation.
+
+[Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
+coefficient test for polynomial powers. [Scalar rows](Horner/MonicDivision/RationalScalarRows.lean)
+give the rational representation of the
+[determinant remainder](Horner/MonicDivision/RationalDeterminantRemainder.lean)
+used to bound evaluation errors at approximate roots.
 
 ## Subdirectories
 
@@ -17,9 +23,9 @@ This directory contains **449 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Evaluation/` | 18 | Named polynomial evaluations, majorants, and Lipschitz bounds. |
 | `FiniteDifferences/` | 12 | Forward differences of polynomials on grids. |
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
-| `Horner/` | 32 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
+| `Horner/` | 34 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 40 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 41 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 154 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |

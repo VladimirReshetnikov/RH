@@ -2,7 +2,15 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **165 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **170 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+
+[Composition of rational matrices](Matrices/RationalSquareComposition.lean)
+preserves [equality of columns](Matrices/RationalColumnComposition.lean).
+[Scalar diagonal matrices](Matrices/RationalScalarDiagonal.lean) give
+[scalar multiplication](Matrices/RationalScalarComposition.lean).
+The [companion matrix](Matrices/RationalCompanionMatrix.lean) of a monic
+relation shifts the power basis and has prime-integral entries whenever
+the coefficients are prime-integral.
 
 ## Subdirectories
 
@@ -12,7 +20,7 @@ This directory contains **165 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Determinants/` | 81 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `Gram/` | 33 | Gram determinants, Hadamard bounds, pivot schedules, and weighted covolumes. |
 | `Local/` | 12 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, and local defect / quotient stacks. |
-| `Matrices/` | 22 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
+| `Matrices/` | 27 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
 | `StandardModel/` | 4 | Standard-model matrix/determinant helper evaluations. |
 
 ## Determinant valuations
