@@ -878,3 +878,7 @@ weighted sum with constant weight.
 [ProductSumPrefix](ProductSumPrefix.lean) truncates a sum inside a
 product when the omitted summands vanish at one requested degree.
 In particular, a monomial above that degree contributes zero.
+
+[ScalarPowerSeries](ScalarPowerSeries.lean) stores aᵢ Xⁱ for any
+scalar program and parameter X. For modular coefficients one can
+replace the program by another with the same residues.

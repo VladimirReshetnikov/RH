@@ -851,6 +851,7 @@ import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
 import IPRADerivations.Algebra.FiniteSeries.ScalarProductSum
 import IPRADerivations.Algebra.FiniteSeries.ProductSumPrefix
+import IPRADerivations.Algebra.FiniteSeries.ScalarPowerSeries
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
 import IPRADerivations.Algebra.FiniteSeries.GradedProduct
 import IPRADerivations.Algebra.FiniteSeries.Support
