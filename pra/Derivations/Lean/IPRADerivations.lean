@@ -417,6 +417,9 @@ import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.RootPowerBlocks
 import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueProducts
+import IPRADerivations.Algebra.FiniteSeries.RationalRootProduct
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit
