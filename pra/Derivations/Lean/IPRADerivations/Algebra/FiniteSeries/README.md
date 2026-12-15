@@ -855,6 +855,13 @@ any two indices beyond the vanishing threshold.
 [CharacterTrace](CharacterTrace.lean) computes the sum of a polynomial with m
 coefficients evaluated on the powers of a separated root of period m.
 The result is m times its constant coefficient.
+If all nonidentity powers give one common value C,
+[UniformTrace](UniformTrace.lean) separates the evaluation at 1 from
+the remaining m−1 copies of C. [TraceAtOne](TraceAtOne.lean) computes
+the evaluation at 1 as the sum of the coefficients.
+[TraceDescent](TraceDescent.lean) recovers the normalized C as a scalar
+when m−1 is invertible modulo the coefficient modulus. No choice of
+root appears in that scalar.
 
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.

@@ -306,6 +306,9 @@ import IPRADerivations.Algebra.FiniteSeries.SeparationLift
 import IPRADerivations.Algebra.FiniteSeries.CharacterProjection
 import IPRADerivations.Algebra.FiniteSeries.FoldExchange
 import IPRADerivations.Algebra.FiniteSeries.CharacterTrace
+import IPRADerivations.Algebra.FiniteSeries.UniformTrace
+import IPRADerivations.Algebra.FiniteSeries.TraceAtOne
+import IPRADerivations.Algebra.FiniteSeries.TraceDescent
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitAverage
