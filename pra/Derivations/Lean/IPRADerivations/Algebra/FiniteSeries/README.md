@@ -1271,3 +1271,7 @@ separates taking the residue from multiplying by the clearing power.
 polynomial and the modular input from a single table indexed by exponent
 words. [RationalWordDilation](RationalWordDilation.lean) proves their
 comparison under dilation by p.
+
+[ScalarResidueInput](ScalarResidueInput.lean) recovers the scalar input
+test from a single projected row. The two directions use the same
+[coefficient identity](CoefficientTest.lean) for the cleared series.

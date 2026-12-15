@@ -83,3 +83,7 @@ encodes multiplication modulo Xᵐ − 1 independently of the precision.
  index formulas for multiplication by a power of X.
  [CyclicAction](CyclicAction.lean) proves invariance under simultaneous
  translation of the phase and the output coordinate.
+
+[ResidueProjectionScale](ResidueProjectionScale.lean) compares a row
+modulo p with its multiple by t modulo tp. Scaling and cancellation work
+coordinate by coordinate, including for a noninvertible multiplier.

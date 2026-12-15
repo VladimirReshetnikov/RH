@@ -28,14 +28,14 @@ theorem coeff_top_of_divisible (p k F T : PTm n)
   ipra_rw [e.eqSymm] using [subst_coeffScale]
   exact ModularCoefficients.coeff_scale_dvd _ _ _ _ pos (dvd_self' (Common.pos_of_one_le pos))
 
-theorem coeff_test_of_gap (p k m F T A B : PTm n)
+theorem coeff_row_of_gap (p k m F T A : PTm n)
     (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] lt m k)
     (hT : Γ ⊢[PRAAx] coeffDivisible (pw p k) F p T)
     (gap : Γ ⊢[PRAAx] coeffScale (pw p k) F (pw p m) T ≐ coeffAdd (pw p k) F
-      (coeffScale (pw p k) F (pw p m) A) (coeffScale (pw p k) F p T))
-    (test : Γ ⊢[PRAAx] coeffAdd (pw p k) F (coeffScale (pw p k) F (pw p (monus k m)) T)
-      (coeffScale (pw p k) F (pw p (pred k)) B) ≐ coeffZero (pw p k) F) :
-    Γ ⊢[PRAAx] coeffScale (pw p k) F (pw p (pred k)) A ≐ coeffScale (pw p k) F (pw p (pred k)) B := by
+      (coeffScale (pw p k) F (pw p m) A) (coeffScale (pw p k) F p T)) :
+    Γ ⊢[PRAAx] coeffZero (pw p k) F ≐ coeffAdd (pw p k) F
+      (coeffScale (pw p k) F (pw p (pred k)) A)
+      (coeffScale (pw p k) F (pw p (monus k m)) T) := by
   have pos := le_trans Common.one_le_two hp
   have hq := pw_one_le pos k
   have atTop := coeff_top_of_divisible p k F T pos (lt_of_le_of_lt (zero_le m) hm) hT
@@ -48,11 +48,24 @@ theorem coeff_test_of_gap (p k m F T A B : PTm n)
   have row := (scalar_right_congr _ _ (pw p j) gap).eqTrans (scalar_sum_vec _ _ _ _ _ hq)
   ipra_rw [scale_mul _ _ _ _ T hq,scale_mul _ _ _ _ A hq,scale_mul _ _ _ p T hq,
     top.eqSymm,next.eqSymm,atTop] at row using [subst_coeffScale,subst_coeffAdd]
+  exact row
+
+theorem coeff_test_of_gap (p k m F T A B : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] lt m k)
+    (hT : Γ ⊢[PRAAx] coeffDivisible (pw p k) F p T)
+    (gap : Γ ⊢[PRAAx] coeffScale (pw p k) F (pw p m) T ≐ coeffAdd (pw p k) F
+      (coeffScale (pw p k) F (pw p m) A) (coeffScale (pw p k) F p T))
+    (test : Γ ⊢[PRAAx] coeffAdd (pw p k) F (coeffScale (pw p k) F (pw p (monus k m)) T)
+      (coeffScale (pw p k) F (pw p (pred k)) B) ≐ coeffZero (pw p k) F) :
+    Γ ⊢[PRAAx] coeffScale (pw p k) F (pw p (pred k)) A ≐ coeffScale (pw p k) F (pw p (pred k)) B := by
+  have hq := pw_one_le (le_trans Common.one_le_two hp) k
+  have row := coeff_row_of_gap p k m F T A hp hm hT gap
   refine (zero_scalar _ _ _ _ hq).eqSymm.eqTrans ((add_comm_vec _ _ _ _).eqTrans ?_)
   refine (sum_congr _ _ (.eqRefl _) test.eqSymm).eqTrans ((add_assoc_vec _ _ _ _ _ hq).eqSymm.eqTrans ?_)
   exact (sum_congr _ _ row.eqSymm (.eqRefl _)).eqTrans (zero_scalar _ _ _ _ hq)
 
 #print axioms coeff_top_of_divisible
+#print axioms coeff_row_of_gap
 #print axioms coeff_test_of_gap
 
 end LeanProofs.IPRA.Algebra.FiniteSeries

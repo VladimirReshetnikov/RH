@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerCancellation
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjectionScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelFactor
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
@@ -24,19 +24,7 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem packet_scalar_cancel (p k D I c A B : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx] le one c) (small : Γ ⊢[PRAAx] lt c (pw p k))
-    (hi : Γ ⊢[PRAAx] le I D)
-    (eq : Γ ⊢[PRAAx] scalarVector (pw p k) D c A ≐ scalarVector (pw p k) D c B) :
-    Γ ⊢[PRAAx] scalarVector p I one A ≐ scalarVector p I one B := by
-  refine packed_vectors_eq_of_entries I _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hp,hc,small,hi,eq] using [subst_prime,subst_scalarVector,subst_entry,pw]
-  ipra_scope l sh Δ shifting [p,k,D,c,A,B]
-  have high := lt_of_lt_of_le hl hi
-  refine (project_at _ _ _ _ hl).eqTrans (Prf.eqTrans ?_ (project_at _ _ _ _ hl).eqSymm)
-  refine cancel_small_scalar p' k' c' _ _ hp hc small ?_
-  exact (scalar_vector_at (pw p' k') D' c' A' l high).eqSymm.eqTrans
-    ((entry_congr eq (.eqRefl _)).eqTrans (scalar_vector_at (pw p' k') D' c' B' l high))
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (packet_scalar_cancel)
 
 theorem parameter_cancel_scaled (p k D I R S U V A B j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] lt (succ j) k)
@@ -51,7 +39,6 @@ theorem parameter_cancel_scaled (p k D I R S U V A B j : PTm n)
     small packet.andE₂.andE₂.andE₂.andE₂.andE₁ (replace_generator_factor (pw p k) p D I R S U V (pw p j) A B packet eq)
 
 
-#print axioms packet_scalar_cancel
 #print axioms parameter_cancel_scaled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

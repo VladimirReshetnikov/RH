@@ -1358,6 +1358,8 @@ import IPRADerivations.Algebra.FiniteSeries.RescaleTangent
 import IPRADerivations.Algebra.FiniteSeries.CongruenceRow
 import IPRADerivations.Algebra.FiniteSeries.ScalarGap
 import IPRADerivations.Algebra.FiniteSeries.CoefficientTest
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjectionScale
+import IPRADerivations.Algebra.FiniteSeries.ScalarResidueInput
 import IPRADerivations.Algebra.FiniteSeries.ScalarCoefficient
 import IPRADerivations.Algebra.FiniteSeries.VelocityTest
 import IPRADerivations.Algebra.FiniteSeries.WeightedInput
