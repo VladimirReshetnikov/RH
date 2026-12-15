@@ -11,11 +11,11 @@ set_option autoImplicit false
 set_option maxHeartbeats 720000
 set_option maxRecDepth 7200
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Foundations.KroneckerEncoding
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open TerminalFillingKronecker (weightedCounts subst_weightedCounts substitutedExponent
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (weightedCounts subst_weightedCounts substitutedExponent
   weightedLabels labelRange labelCounts weighted_label_counts labelPowerSum
   label_power_sum_as_substitution)
 open private weightedCountsBody weighted_counts_body_at exponentBody exponent_body_at from
@@ -74,4 +74,4 @@ theorem kronecker_exponent_root (p J e b A N : PTm n) (he : Γ ⊢[PRAAx] le e J
 #print axioms kronecker_root
 #print axioms kronecker_exponent_root
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Foundations.KroneckerEncoding

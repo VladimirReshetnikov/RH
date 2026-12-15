@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradeBudgetWeights
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKronecker
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerDegree
 
 /-! Check containment by a scaled Kronecker equality, together with
 the total degree bound that precludes radix carries. -/

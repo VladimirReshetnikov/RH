@@ -31,20 +31,7 @@ open RationalPrimeValuation (nonzero)
 open RationalFiniteFubini (column)
 open TerminalJetChain (first)
 open MinorLift (transform adjust adjust_mul)
-open TerminalFillingKronecker (labelRange)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open HeckeColengthResidueUnitSearch (coordinateVector)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem radix_range (b e Q B : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hB : Γ ⊢[PRAAx] le b B) :
-    Γ ⊢[PRAAx] labelRange (degreeCounts b e Q) Q B := by
-  have localRange := degree_digit_range b Q e hb
-  unfold labelRange
-  ipra_enter [hs] with [hB]
-  have h := localRange.allOpen.wk.impE hs
-  simp only [Syn.shift,TerminalFillingTraceLabelCounts.subst_degreeCounts] at h
-  exact lt_of_lt_of_le h hB
+open LeanProofs.IPRA.Foundations.KroneckerEncoding (radix_range)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -71,7 +58,6 @@ theorem record_column (g : Generated M x) (X V G C m P k u b j : PTm 1) (E : PTm
   exact ⟨l,hl,close (maximal M x) ctx (unscale a T P k l (pw a.p u) b j _ E
     (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3)),live⟩
 
-#print axioms radix_range
 #print axioms record_column
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorMoment

@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingTraceLabelCounts
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKronecker
+import IPRADerivations.Foundations.KroneckerWeights
+import IPRADerivations.Foundations.KroneckerDegrees
+import IPRADerivations.Foundations.RadixUniqueness
 import IPRADerivations.Foundations.ConstantRadixPacking
 import IPRADerivations.Core.CommonLemmas
 
@@ -10,13 +11,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 720000
 set_option maxRecDepth 7200
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Foundations.KroneckerEncoding
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed packed_lt packed_digit)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open TerminalFillingKronecker (substitutedExponent labelRange)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (substitutedExponent labelRange)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionRadix (eq_of_digits)
+open LeanProofs.IPRA.Foundations.KroneckerDegrees (decode subst_decode decode_at)
 open private digitBody from IPRADerivations.Foundations.ConstantRadixPacking
 open private degreeBody degree_body_at exponentBody from IPRADerivations.Foundations.KroneckerSubstitution
 
@@ -66,6 +69,32 @@ theorem kronecker_injective (p J b A B N i : PTm n) (hp : Γ ⊢[PRAAx] le one p
     ((congrAp2 remF (congrAp2 quoF (congrAp2 quoF eq (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans
       (kronecker_digit p J b B N i hp hb hi))
 
+theorem radix_range (b e Q B : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hB : Γ ⊢[PRAAx] le b B) :
+    Γ ⊢[PRAAx] labelRange (decode b e Q) Q B := by
+  unfold labelRange
+  ipra_enter [hi] with [hb,hB] using [subst_decode]
+  refine lt_of_lt_of_le ?_ hB
+  exact lt_congr (decode_at _ _ _ _ hi).eqSymm (.eqRefl _)
+    (div_mod_at (Common.pos_of_one_le hb)).andE₂
+
+theorem degree_digit_range (b N j : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] labelRange (decode b j N) N b :=
+  radix_range b j N b hb (le_refl _)
+
+theorem reencode_degree (b N j : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (hj : Γ ⊢[PRAAx] lt j (pw b N)) :
+    Γ ⊢[PRAAx] substitutedExponent (decode b j N) b N ≐ j := by
+  have h := degree_digit_range b N j hb
+  refine eq_of_digits b N _ j hb (entry_exponent_lt _ _ _ h) hj ?_
+  simp only [Syn.shift,substitutedExponent,subst_ap2,subst_pairT,subst_decode]
+  exact (entry_exponent_digit _ _ _ _ (degree_digit_range _ _ (Syn.shift j)
+    (Order.shift_one_le hb).wk) Prf.hyp0).eqTrans (decode_at _ _ _ _ Prf.hyp0)
+
+theorem degree_exponent (p J b N j : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (hj : Γ ⊢[PRAAx] lt j (pw b N)) :
+    Γ ⊢[PRAAx] kroneckerExponent p J b (decode b j N) N ≐ pw p J*j :=
+  (kronecker_scale p J b _ N).eqTrans (congrMul (.eqRefl _) (reencode_degree b N j hb hj))
+
 #print axioms entry_exponent_lt
 #print axioms entry_exponent_digit
 #print axioms kronecker_lt
@@ -73,4 +102,9 @@ theorem kronecker_injective (p J b A B N i : PTm n) (hp : Γ ⊢[PRAAx] le one p
 #print axioms kronecker_digit
 #print axioms kronecker_injective
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+#print axioms degree_digit_range
+#print axioms radix_range
+#print axioms reencode_degree
+#print axioms degree_exponent
+
+end LeanProofs.IPRA.Foundations.KroneckerEncoding

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerDigits
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMonomialAddress
 
 /-! A paired determinant word uses each numerical label at most once,

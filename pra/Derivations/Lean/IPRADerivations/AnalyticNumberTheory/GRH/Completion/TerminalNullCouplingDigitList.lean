@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingLocalSource
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerDigits
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerDegree
 
 /-! Encode a list of edge labels by a single radix word. The empty list
 is allowed even when the network has no edges. -/
