@@ -36,13 +36,6 @@ structure Charts where
   clearing : PTm 1
   radius : PTm 1
 
-private theorem coordinate (X : PTm 1) : inst1 X (var 0) = X := by
-  have e : (![var 0] : Fin 1 → PTm 1) = Syn.var := by
-    funext j
-    rw [Subsingleton.elim j 0]
-    rfl
-  rw [inst1, e, Syn.subst_id]
-
 structure Comparison where
   geometry : Fm PTm 1
   counts : Fm PTm 1
@@ -86,7 +79,7 @@ theorem at_coordinate (c : Charts) (R d L b q r N k ρ w u H P Q B C X D W a : P
   let Y₀ := {c.traces with places := f}
   have step := dimension_of_quarter (Γ := Γ) A₀ Y₀ X (succ c.seed) c.window c.chart
     c.forward c.inverse c.clearing c.radius R d L b q r N k ρ w u H P Q B C (var 0) D W a
-  simp only [coordinate] at step
+  simp only [inst1_var] at step
   exact step (.eqRefl _) arith hd clock (.eqRefl _) (Common.one_le_succ _)
 
 #print axioms at_coordinate

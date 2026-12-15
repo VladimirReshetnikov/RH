@@ -35,6 +35,15 @@ def inst1 (β : PTm 1) (b : PTm n) : PTm n := Syn.subst ![b] β
     Syn.subst σ (inst1 β b) = inst1 β (Syn.subst σ b) := by
   simp only [inst1, Syn.subst_subst, subst_vecCons, subst_vecEmpty]
 
+theorem inst1_var (t : PTm 1) : inst1 t (var 0) = t := by
+  have e : (![var 0] : Fin 1 → PTm 1) = Syn.var := by
+    funext i
+    rw [Subsingleton.elim i 0]
+    rfl
+  rw [inst1,e,Syn.subst_id]
+
+#print axioms inst1_var
+
 namespace Descent
 
 variable (χ : PTm 2) (β : PTm 1)

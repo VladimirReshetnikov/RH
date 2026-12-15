@@ -38,12 +38,7 @@ open TerminalJetExponential (rationalJet)
 
 variable {Γ : List (Fm PTm 1)}
 
-theorem slot_inst (t : PTm 1) : inst1 t (var 0) = t := by
-  have e : (![var 0] : Fin 1 → PTm 1) = Syn.var := by
-    funext i
-    rw [Subsingleton.elim i 0]
-    rfl
-  rw [inst1,e,Syn.subst_id]
+alias slot_inst := inst1_var
 
 def slotTerms (N S V r : PTm 1) :=
   succ (fillingHorizon (slotFilling N S V r) (succ (traceHeightSum V r r)) r)
