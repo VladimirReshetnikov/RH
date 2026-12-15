@@ -921,3 +921,8 @@ sums. [RationalRootWords](RationalRootWords.lean) proves the multiplication
 rule for a pair of positions. [RationalRootWordProduct](RationalRootWordProduct.lean)
 compares whole polynomial products, with zero extension on the left when
 needed.
+
+[RationalRootWordPower](RationalRootWordPower.lean) iterates this comparison
+with a variable exponent. The intermediate result includes exponent zero
+by padding the singleton constant. For positive exponents use
+`scaled_words_power` on the stored coefficients.

@@ -431,6 +431,7 @@ import IPRADerivations.Algebra.FiniteSeries.RationalRootPower
 import IPRADerivations.Algebra.FiniteSeries.RationalRootSlot
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWords
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWordProduct
+import IPRADerivations.Algebra.FiniteSeries.RationalRootWordPower
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit
