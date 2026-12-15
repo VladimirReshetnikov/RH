@@ -357,7 +357,7 @@ that vanish at the requested coefficient even when they contribute
 later. In the [quadratic exponential](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorCurve.lean) this cuts the
 sum at floor(m/2) while retaining the full derivative history.
 [Scalar power tables](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerSeries.lean) need only the scalar
-residues at the indices used. The [local calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorRational.lean)
+residues at the indices used. The [local calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticTaylorResidue.lean)
 identifies those residues and the [series comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorSeries.lean)
 uses one table for the entire curve.
 

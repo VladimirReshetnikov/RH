@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.Algebra.FiniteSeries.QuadraticTaylorResidue
 import IPRADerivations.Algebra.FiniteSeries.ProductSumPrefix
 
 /-! # Extracting a rational Taylor vector from the stored curve
@@ -96,11 +97,6 @@ theorem taylor_split (p k F R S d a A h : PTm n)
       L (taylorSum p k d A h) :=
   taylor_split_at p k F R S d a A h d hp hq hF hR rows (le_refl d)
 
-def taylorAt (p k F R S X m A h : PTm n) :=
-  let q := pw p k
-  scalarVector q F (taylorSum p k m A h) (monicPower q F R S X m)
-ipra_subst taylorAt [pw,subst_scalarVector,subst_taylorSum,subst_monicPower]
-
 theorem weighted_taylor_at (p k F R S X d T A h m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
@@ -109,7 +105,7 @@ theorem weighted_taylor_at (p k F R S X d T A h m : PTm n)
     let q := pw p k
     let V := actionScalar q F R S (signedResidue p k h)
     Γ ⊢[PRAAx] entry (jetRescale q F R S (succ d) X
-      (jetMul q F R S (succ d) T (quadraticSeries p k F R S d V))) m ≐ taylorAt p k F R S X m A h := by
+      (jetMul q F R S (succ d) T (quadraticSeries p k F R S d V))) m ≐ quadraticTaylorAt p k F R S X m A h := by
   intro q V
   have pos := le_trans Common.one_le_two hq
   have e := weighted_split_at p k F R S d T A h m hp hq hF hR rows hm
@@ -127,7 +123,7 @@ theorem curve_taylor_at (p k F R S X d a A h m : PTm n)
     (hm : Γ ⊢[PRAAx] le m d) :
     let q := pw p k
     let V := actionScalar q F R S (signedResidue p k h)
-    Γ ⊢[PRAAx] entry (curveSeries p k F R S X d a V) m ≐ taylorAt p k F R S X m A h :=
+    Γ ⊢[PRAAx] entry (curveSeries p k F R S X d a V) m ≐ quadraticTaylorAt p k F R S X m A h :=
   weighted_taylor_at _ _ _ _ _ _ _ _ _ _ _ hp hq hF hR
     (weighted_rows_of_raw _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) rows) hm
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorRational
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorCurve
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticSeries
 
 /-! # One scaled rational series for all coefficients of a corrected curve
@@ -37,7 +37,7 @@ open RationalQuadraticExponential (series series_at subst_series)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 export LeanProofs.IPRA.Algebra.FiniteSeries
-  (scaledRationalBody scaledRationalSeries subst_scaledRationalSeries scaled_rational_at)
+  (scaledRationalAt subst_scaledRationalAt scaledRationalBody scaledRationalSeries subst_scaledRationalSeries scaled_rational_at)
 
 theorem weighted_rational_series (p k F R S X d T A h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))

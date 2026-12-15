@@ -62,7 +62,7 @@ theorem three_source_of_taylor (a : FamilyNetwork 1) (b d : PTm 1) (G T K : PTm 
   · intro j w
     have ctx := prepend (source j w) nil
     refine close (maximal M x) ctx ?_
-    have e := taylor_agreement p d (inst2 T j (var 0)) (inst2 K j (var 0))
+    have e := RationalQuadraticExponential.taylor_agreement p (d+d) d (inst2 T j (var 0)) (inst2 K j (var 0))
       (inst2 G j (var 0)) hp.wk (item ctx 0)
     exact LiftDual.integral_raise p d (d+d) _ hp.wk (le_add_right d d) e.andE₁
   intro hd

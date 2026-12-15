@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ExponentialWeightFactorial
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaledNaturalSums
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticScaling
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScalarCriterion
 
 /-! # Reduce one signed Taylor term times a quadratic exponential term
 
@@ -83,6 +84,15 @@ theorem taylor_sum (p k d A h : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   ipra_rw [body_at,taylor_body] using [subst_agreesAt,subst_multiply,subst_natCode]
   exact taylor_weight _ _ _ _ _ _ hp (Order.le_of_lt_succ hj)
 
+theorem taylor_agreement (p k d A h y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (e : Γ ⊢[PRAAx] y ≐ RationalQuadraticExponential.coefficient p d A h) :
+    let v := multiply (natCode (pw p d)) y
+    Γ ⊢[PRAAx] integral p v ⋏ agreesAt p k v (natCode (taylorSum p k d A h)) := by
+  have u := agree_congr (RationalAlgebra.multiply_congr (.eqRefl _) e.eqSymm) (.eqRefl _)
+    (taylor_sum p k d A h hp)
+  exact .andI (integral_of_product_agreement hp u) u
+
+#print axioms taylor_agreement
 #print axioms taylor_body
 #print axioms taylor_sum
 

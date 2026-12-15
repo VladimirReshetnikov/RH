@@ -548,6 +548,8 @@ to recover index divisibility from divisibility by total degree.
 [CoordinateScalarMap](CoordinateScalarMap.lean) derives preservation of natural scalar actions on packed residue vectors from preservation of zero and addition.
 [TwistSubstitution](TwistSubstitution.lean) evaluates the computed integral twist witness after a change of coefficient algebra.
 
+[QuadraticTaylorResidue](QuadraticTaylorResidue.lean) identifies the action of a cleared quadratic Taylor sum on a power of a root with the action of its rational residue at arbitrary precision.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
