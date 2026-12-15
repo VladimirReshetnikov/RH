@@ -878,6 +878,13 @@ a product over the powers of a root.
 coefficients of a product of prime period m when a single table
 specializes to the product at each nonidentity power and m−1 is a unit.
 
+[MapMatrixRows](MapMatrixRows.lean) proves that linear forms in packed
+variables commute with a coefficient map when the two copies of the
+unit agree in each ring. [MapOrbitProduct](MapOrbitProduct.lean)
+transports a product over powers by checking one factor.
+[FourierOrbit](FourierOrbit.lean) supplies that check for a series
+evaluated on a copied Fourier row.
+
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.

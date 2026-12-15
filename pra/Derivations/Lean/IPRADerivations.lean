@@ -970,6 +970,9 @@ import IPRADerivations.Algebra.FiniteSeries.ProductPermutation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResiduePermutation
 import IPRADerivations.Algebra.FiniteSeries.UnitReindex
 import IPRADerivations.Algebra.FiniteSeries.OrbitProductTrace
+import IPRADerivations.Algebra.FiniteSeries.MapOrbitProduct
+import IPRADerivations.Algebra.FiniteSeries.MapMatrixRows
+import IPRADerivations.Algebra.FiniteSeries.FourierOrbit
 import IPRADerivations.Algebra.FiniteSeries.ProductFactors
 import IPRADerivations.Algebra.FiniteSeries.WeightedProduct
 import IPRADerivations.Algebra.FiniteSeries.WeightedFactors
