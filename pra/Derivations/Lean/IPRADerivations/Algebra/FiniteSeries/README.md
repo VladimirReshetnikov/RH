@@ -786,6 +786,7 @@ I rows modulo p preserves the product.
 the action of a coefficient power on a series power across a ring
 map. [RetractProduct](RetractProduct.lean) recovers a product after
 the map, including a product with an entry of a mapped series.
+[RetractWordRescale](RetractWordRescale.lean) recovers a rescaled word series by applying the product rule at each address.
 Only a left inverse on normalized coefficients is required.
 
 [AdditiveReduction](AdditiveReduction.lean) passes a linear map

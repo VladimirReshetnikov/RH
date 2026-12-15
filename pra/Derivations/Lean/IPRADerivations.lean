@@ -1206,6 +1206,8 @@ import IPRADerivations.Algebra.FiniteSeries.JetMapRescale
 import IPRADerivations.Algebra.FiniteSeries.MonomialScaleMap
 import IPRADerivations.Algebra.FiniteSeries.ScaledActionMap
 import IPRADerivations.Algebra.FiniteSeries.RetractProduct
+import IPRADerivations.Algebra.FiniteSeries.RetractWordRescale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridExtension
 import IPRADerivations.Algebra.FiniteSeries.JetMapSums
 import IPRADerivations.Algebra.FiniteSeries.MapLinearForm
 import IPRADerivations.Algebra.FiniteSeries.MapTaylor
