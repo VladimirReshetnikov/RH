@@ -471,6 +471,11 @@ the velocity is b H^((p−1)/2) after reduction.
 [CubicFrobenius](CubicFrobenius.lean) derives the coefficient
 relations and the correction term for the original Y coordinate.
 
+[OddMapJacobian](OddMapJacobian.lean) derives the scalar speed from
+the curve equation and the degree bounds for a map between possibly
+different cubics. Separability of the target gives divisibility by D.
+The top coefficient of the numerator gives a unit at the top of D.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

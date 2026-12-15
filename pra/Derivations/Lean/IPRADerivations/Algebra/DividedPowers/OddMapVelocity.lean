@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.DividedPowers.CubicSeparable
+import IPRADerivations.Algebra.DividedPowers.OddMapJacobian
 import IPRADerivations.Algebra.DividedPowers.OddMapFrobenius
 import IPRADerivations.Algebra.PolynomialHalfDifferential
 
@@ -19,12 +19,10 @@ variable {R S : Type*} [CommRing R] [CommRing S] {p d : ℕ}
 
 theorem OddCoordinate.velocity_degree [IsDomain R] (h : OddCoordinate a z V P d)
     (nz : z ≠ 0) (jac : jacobian V P = C z * D) : D.natDegree ≤ d*3 := by
-  have den : PolynomialTop P d (P.coeff d) := ⟨h.den, rfl⟩
-  have num : PolynomialTop V (2*d+1) (V.coeff (2*d+1)) := ⟨h.num, rfl⟩
-  have bound : (X * jacobian V P).natDegree ≤ 3*d+1 := (jacobian_top den num).bound
   refine natDegree_le_iff_coeff_eq_zero.mpr fun i hi => ?_
-  have zero := coeff_eq_zero_of_natDegree_lt (bound.trans_lt (show 3*d+1 < i+1 by omega))
-  rw [jac, coeff_X_mul, coeff_C_mul] at zero
+  have zero := coeff_eq_zero_of_natDegree_lt ((jacobian_degree h.den h.num).trans_lt
+    (show 3*d < i by omega))
+  rw [jac, coeff_C_mul] at zero
   exact (mul_eq_zero.mp zero).resolve_left nz
 
 theorem OddIdentities.prime_velocity [CharP R p] (h : OddIdentities a 0 V 1 D d)

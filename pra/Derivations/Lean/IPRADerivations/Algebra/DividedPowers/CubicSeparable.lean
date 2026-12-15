@@ -47,6 +47,43 @@ theorem H_coprime {R : Type*} [CommRing R] {a : R}
   simp only [K, map_add, map_pow, map_mul, map_ofNat]
   exact cubic_field u v root
 
+private theorem cubic_field_homogeneous {F : Type*} [Field F] {a v q : F}
+    (two : (2 : F) ≠ 0) (good : a^4 - 64 ≠ 0) (cop : q ≠ 0 ∨ v ≠ 0)
+    (root : oddCubic a v q = 0) : 2 * oddSlope a v q ≠ 0 := by
+  have nz : q ≠ 0 := by
+    intro zero
+    have nv := cop.resolve_left (not_not.mpr zero)
+    have four : (4 : F) ≠ 0 := by rw [show (4 : F) = 2*2 by ring]; exact mul_ne_zero two two
+    simp [oddCubic, zero, nv, four] at root
+  let x := v / q^2
+  have eq : v = x * q^2 := (div_mul_cancel₀ v (pow_ne_zero 2 nz)).symm
+  rw [eq] at root ⊢
+  unfold oddCubic at root
+  have r : H a x = 0 := by
+    apply mul_left_cancel₀ (pow_ne_zero 6 nz)
+    unfold H
+    linear_combination root
+  intro zero
+  unfold oddSlope at zero
+  apply cubic_field two good r
+  apply mul_left_cancel₀ (pow_ne_zero 4 nz)
+  unfold K
+  linear_combination zero
+
+theorem odd_cubic_coprime {R : Type*} [CommRing R] {a : R} {P V : R[X]}
+    (two : IsUnit (2 : R)) (good : IsUnit (a^4 - 64)) (cop : IsCoprime P V) :
+    IsCoprime (oddCubic (C a) V P) (2 * oddSlope (C a) V P) := by
+  apply coprime_of_field_tests
+  intro F inst f root
+  let g := f.comp C
+  have u : (2 : F) ≠ 0 := by simpa only [map_ofNat] using (two.map g).ne_zero
+  have v : f (C a) ^ 4 - 64 ≠ 0 := by
+    simpa only [map_sub, map_pow, map_ofNat, g, RingHom.comp_apply] using (good.map g).ne_zero
+  simp only [oddCubic, map_add, map_pow, map_mul, map_ofNat] at root
+  simp only [oddSlope, map_add, map_pow, map_mul, map_ofNat]
+  exact cubic_field_homogeneous u v (cop.map f).ne_zero_or_ne_zero root
+
+#print axioms odd_cubic_coprime
 #print axioms H_coprime
 
 end LeanProofs.IPRA.Algebra.DividedPowers.RationalMap

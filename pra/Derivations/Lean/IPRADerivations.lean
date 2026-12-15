@@ -9846,6 +9846,7 @@ import IPRADerivations.Algebra.DividedPowers.OddMapDescent
 import IPRADerivations.Algebra.PolynomialPrimeDerivative
 import IPRADerivations.Algebra.DividedPowers.OddMapFrobenius
 import IPRADerivations.Algebra.DividedPowers.CubicSeparable
+import IPRADerivations.Algebra.DividedPowers.OddMapJacobian
 import IPRADerivations.Algebra.DividedPowers.OddMapVelocity
 import IPRADerivations.Algebra.DividedPowers.CubicFrobenius
 import IPRADerivations.Algebra.DividedPowers.OddMapRamified
