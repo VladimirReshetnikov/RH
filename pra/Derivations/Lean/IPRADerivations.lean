@@ -2009,6 +2009,10 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ContractiveIterati
 import IPRADerivations.Algebra.DividedPowers.TablePolynomialScalar
 import IPRADerivations.Algebra.HenselContraction
 import IPRADerivations.Algebra.DividedPowers.TableHensel
+import IPRADerivations.Algebra.FractionLift
+import IPRADerivations.Algebra.DividedPowers.TableScalarUnits
+import IPRADerivations.Algebra.SimpleResiduePresentation
+import IPRADerivations.Algebra.DividedPowers.TableSimpleLift
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerPhi

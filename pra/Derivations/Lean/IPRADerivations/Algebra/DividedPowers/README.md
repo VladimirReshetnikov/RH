@@ -688,6 +688,8 @@ degree-seven map.
 
 [TableHensel](TableHensel.lean) lifts a simple root of an integer polynomial modulo a fixed prime to a scalar at every positive precision term. [HenselContraction](../HenselContraction.lean) proves the Taylor identity over any commutative target ring where the chosen derivative inverse is a unit.
 
+[TableSimpleLift](TableSimpleLift.lean) realizes a coefficient ring given by one simple residue root and fractions of polynomial values. [TableScalarUnits](TableScalarUnits.lean) proves invertibility of every denominator nonzero at that root by iterating the equation for an inverse.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
