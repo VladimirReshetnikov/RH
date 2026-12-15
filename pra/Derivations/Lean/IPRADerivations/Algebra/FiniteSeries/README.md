@@ -882,3 +882,11 @@ In particular, a monomial above that degree contributes zero.
 [ScalarPowerSeries](ScalarPowerSeries.lean) stores aᵢ Xⁱ for any
 scalar program and parameter X. For modular coefficients one can
 replace the program by another with the same residues.
+
+[JetRescaleWeights](JetRescaleWeights.lean) commutes two scalar
+substitutions and transports weighted powers. For multivariate series,
+[RescaleFamily](RescaleFamily.lean) preserves a whole product of
+supported factors under one rescaling. [RescaleForms](RescaleForms.lean)
+specializes this to linear forms. If zᵃ is a natural scalar b,
+[RescaleScalarDegree](RescaleScalarDegree.lean) reads the factor bʲ
+at degree aj without division.

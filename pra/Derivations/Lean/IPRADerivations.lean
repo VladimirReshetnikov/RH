@@ -809,6 +809,10 @@ import IPRADerivations.Algebra.FiniteSeries.ShiftRescaleInitial
 import IPRADerivations.Algebra.FiniteSeries.RescaleIdentity
 import IPRADerivations.Algebra.FiniteSeries.RescaleComposition
 import IPRADerivations.Algebra.FiniteSeries.RescalePower
+import IPRADerivations.Algebra.FiniteSeries.RescaleFamily
+import IPRADerivations.Algebra.FiniteSeries.RescaleForms
+import IPRADerivations.Algebra.FiniteSeries.RescaleScalarDegree
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProductRescale
 import IPRADerivations.Algebra.FiniteSeries.WordTwist
 import IPRADerivations.Algebra.FiniteSeries.TwistOrbit
 import IPRADerivations.Algebra.FiniteSeries.TwistComposition
