@@ -54,3 +54,7 @@ factors at fixed prime-power precision.
 of prime-integral vectors under these products.
 [CyclicTensor](CyclicTensor.lean)
 encodes multiplication modulo Xᵐ − 1 independently of the precision.
+ [RationalBasisProduct](RationalBasisProduct.lean) reads one input
+ coordinate when the corresponding slice of the tensor is a delta.
+ [CyclicRotation](CyclicRotation.lean) gives the forward and inverse
+ index formulas for multiplication by a power of X.

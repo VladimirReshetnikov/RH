@@ -308,6 +308,9 @@ import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProductIntegral
 import IPRADerivations.Algebra.FiniteSeries.RationalProductRows
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.SingleTerm
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisProduct
+import IPRADerivations.Algebra.FiniteAlgebra.CyclicRotation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
