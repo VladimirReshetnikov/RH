@@ -40,6 +40,8 @@ projection.
 
 [PackedMonicProjection](PackedMonicProjection.lean) proves full-width reduction and truncation for any coefficient implementation whose product is read by packed monic division. Each construction gives both the product equation and a coefficient homomorphism.
 
+[QuadraticSubstitution](QuadraticSubstitution.lean) and [QuadraticEmbedding](QuadraticEmbedding.lean) substitute X = Y² + δ in an arbitrary monic relation. The computed homomorphism has a linear retraction for any scalar term δ, including zero.
+
 ## Choosing a result
 
 | Task | Modules |

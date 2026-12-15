@@ -452,6 +452,8 @@ import IPRADerivations.Algebra.FiniteSeries.TranslatedImage
 import IPRADerivations.Algebra.FiniteSeries.TranslatedEmbedding
 import IPRADerivations.Algebra.FiniteSeries.DoubleRelation
 import IPRADerivations.Algebra.FiniteSeries.DoubleEmbedding
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSubstitution
+import IPRADerivations.Algebra.FiniteSeries.QuadraticEmbedding
 import IPRADerivations.Algebra.FiniteSeries.QuarticEmbedding
 import IPRADerivations.Algebra.FiniteSeries.CyclicPoint
 import IPRADerivations.Algebra.FiniteSeries.QuarticParameter
