@@ -559,3 +559,14 @@ univariate comparison alone does not construct B for a matrix of
 linear substitutions. One must still supply the reduced rows and
 identify the resulting rational coefficient with the required input G.
 The determinant estimates at N and 2N remain open.
+
+## Constructing the prefactor table at three
+
+[three_integral_read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeIntegralRead.lean)
+takes a rational prefactor indexed by exponent words. If all its entries
+are integral at three, [integral_word_dilation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordDilation.lean)
+constructs the modular input and proves the first comparison in
+`three_word_read`. Thus the source table is fixed before the exponent
+and word are chosen. The rational prefactor itself must still be chosen
+for the global identity. The comparison for the product of substituted
+rows and its relation to G remain open.

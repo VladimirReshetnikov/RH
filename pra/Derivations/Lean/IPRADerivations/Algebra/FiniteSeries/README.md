@@ -933,3 +933,10 @@ independent of the prime, precision and root. To divide a coefficient by
 a positive integer prime to p, use [RationalRootDivision](RationalRootDivision.lean).
 The corresponding modular operation is multiplication by the inverse
 of that integer modulo pᵏ.
+
+For rational inputs integral at p, [RationalRootIntegral](RationalRootIntegral.lean)
+separates taking the residue from multiplying by the clearing power.
+[RationalWordTable](RationalWordTable.lean) constructs the rational
+polynomial and the modular input from a single table indexed by exponent
+words. [RationalWordDilation](RationalWordDilation.lean) proves their
+comparison under dilation by p.
