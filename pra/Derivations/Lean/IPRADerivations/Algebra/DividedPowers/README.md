@@ -730,6 +730,11 @@ action through a descended orbit to the parameter coefficient test.
 The leading index p² is independent of both the coefficient dimension
 and the monic relation in the full reduction.
 
+[ScalarImaginaryUnit](ScalarImaginaryUnit.lean) negates a represented
+square at prime powers with p congruent to 1 modulo 4. When the speed
+is already present, [InternalTangent](InternalTangent.lean) constructs
+the motion and theta tests without a further algebra extension.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
