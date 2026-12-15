@@ -1109,6 +1109,9 @@ from a polynomial table cleared by a common multiplier when p does
 not divide t. [RationalTraceEntry](RationalTraceEntry.lean) applies
 this calculation to a coefficient of specified degree.
 
+[MonicCoefficients](MonicCoefficients.lean) computes generator powers from the unit and multiplication on basis vectors.
+[MonicRelations](MonicRelations.lean) prescribes a scalar or vector as the top power and compares lower even powers across presentations.
+
 [CoordinateCoefficients](CoordinateCoefficients.lean) specifies the residue
 coordinate representation of zero, addition, scaling and summation.
 [CoordinateEvaluation](CoordinateEvaluation.lean) derives additivity and

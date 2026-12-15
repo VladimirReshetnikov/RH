@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.MonicRelations
 import IPRADerivations.Algebra.PolynomialWords.WeightedBinomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedPacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEndomorphismFactor
@@ -22,10 +23,8 @@ theorem weighted_root_power (q p D S u : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (hD : Γ ⊢[PRAAx] le two D) :
     let R := weightedRoot q p u
     Γ ⊢[PRAAx] generatorPower q D R S D ≐
-      scalarVector q D p (scalarVector q D u (unit (monicPacket q D R S))) := by
-  have pos := le_trans Common.one_le_two hq
-  refine (MonicBasis.binomial_root q D S (rem (p*u) q) hq hD (rem_lt _ _ pos)).eqTrans ?_
-  exact (coeff_scale_rem _ _ _ _ pos).eqSymm.eqTrans (scale_mul _ _ _ _ _ pos).eqSymm
+      scalarVector q D p (scalarVector q D u (unit (monicPacket q D R S))) :=
+  MonicCoefficients.weighted_root_power q p D S u hq hD
 
 #print axioms weighted_root_power
 

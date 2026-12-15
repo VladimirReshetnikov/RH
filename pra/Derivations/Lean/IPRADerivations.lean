@@ -428,6 +428,8 @@ import IPRADerivations.Algebra.FiniteSeries.TraceAtOne
 import IPRADerivations.Algebra.FiniteSeries.TraceDescent
 import IPRADerivations.Algebra.FiniteSeries.PackedEvaluation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
+import IPRADerivations.Algebra.FiniteSeries.MonicCoefficients
+import IPRADerivations.Algebra.FiniteSeries.MonicRelations
 import IPRADerivations.Algebra.FiniteAlgebra.ExactDivision
 import IPRADerivations.Algebra.FiniteSeries.ExactQuotient
 import IPRADerivations.Algebra.FiniteSeries.DegreeQuotient
