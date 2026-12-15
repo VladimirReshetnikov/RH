@@ -678,6 +678,8 @@ degree-seven map.
 
 [PolynomialRowAction](PolynomialRowAction.lean) constructs rows for 1 + ρQ from the rows of Q and proves the exact initial code. The factorization in [PolynomialResidueTransfer](../PolynomialResidueTransfer.lean) supplies such a Q for normalized lifts of 1.
 
+[RamifiedDenominatorRows](RamifiedDenominatorRows.lean) extracts a denominator code and a correction from a normalized residue and a factor of the speed. [RamifiedThetaExistence](RamifiedThetaExistence.lean) uses prime reduction and the integral velocity to prove the full theta test for this code.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
