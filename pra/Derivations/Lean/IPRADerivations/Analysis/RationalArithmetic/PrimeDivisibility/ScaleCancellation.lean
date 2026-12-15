@@ -28,6 +28,22 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- Failure of a prime-power divisibility test detects a nonzero numerator. -/
+theorem nonzero_of_not_divisible {p k z : PTm n}
+    (hz : Γ ⊢[PRAAx] integral p z) (live : Γ ⊢[PRAAx] neg (sDivisible p k z)) :
+    Γ ⊢[PRAAx] RationalPrimeValuation.nonzero z := by
+  apply OrderTactics.one_le_of_ne_zero
+  exact .impI (live.wk.impE (.andI hz.wk (dvd_congr Prf.hyp0.eqSymm (rem_zero _))))
+
+theorem natural_nonzero (p k z x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] z ≐ natCode x) (live : Γ ⊢[PRAAx] neg (sDivisible p k z)) :
+    Γ ⊢[PRAAx] RationalPrimeValuation.nonzero z :=
+  nonzero_of_not_divisible
+    (sDivisible_congr p zero h.eqSymm (sDivisible_zero_exp (nat_integral p x hp))).andE₁ live
+
+#print axioms natural_nonzero
+#print axioms nonzero_of_not_divisible
+
 theorem cancel_power (p u k x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] dvd (pw p (u+k)) (pw p u * x)) :
     Γ ⊢[PRAAx] dvd (pw p k) x := by
