@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.JetRescale
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDivisibleDilation
+import IPRADerivations.Algebra.FiniteSeries.DivisibleDilation
 
 /-! # Recovering a univariate dilation witness
 
@@ -11,10 +11,12 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open Coefficients
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
@@ -44,6 +46,8 @@ theorem index_quotient_at (p F N A i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] entry (indexQuotient p F N A) i ≐ quotientVector (pw p i) F (entry A i) := by
   refine (sequence_decode indexQuotientBody hi).eqTrans ?_
   ipra_eval [indexQuotientBody,subst_quotientVector,pw,subst_entry]
+
+variable [Coefficients] [CoordinateCoefficients]
 
 theorem jet_dilation_quotient (q F N p A : PTm n)
     (hp : Γ ⊢[PRAAx] le one p)
@@ -75,4 +79,4 @@ theorem index_divisible_dilation (p k F d A : PTm n)
 #print axioms jet_dilation_quotient
 #print axioms index_divisible_dilation
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

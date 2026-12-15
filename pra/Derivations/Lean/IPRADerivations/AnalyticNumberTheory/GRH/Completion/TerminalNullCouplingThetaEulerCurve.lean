@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesUnits
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEulerDilation
+import IPRADerivations.Algebra.FiniteSeries.EulerDilation
 import IPRADerivations.Algebra.FiniteSeries.EulerSeeds
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower

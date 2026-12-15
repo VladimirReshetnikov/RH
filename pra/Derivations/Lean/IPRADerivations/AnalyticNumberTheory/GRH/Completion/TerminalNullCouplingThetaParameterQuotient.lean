@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ScaledDivisibility
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaParameterCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateDivision
+import IPRADerivations.Algebra.FiniteSeries.UnivariateDivision
 
 /-! # Quotient of a coefficient determined up to multiplication by p
 

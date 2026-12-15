@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDegreeQuotient
+import IPRADerivations.Algebra.FiniteSeries.DegreeQuotient
 
 /-! # Divisibility of the degree layers of a dilated series
 
@@ -9,23 +9,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open Coefficients
 open Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueSums (scalar_vector_at)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+open CoordinateCoefficients
+
+variable [Coefficients] [CoordinateCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem vector_multiple_power (p k F j B : PTm n)
     (pos : Γ ⊢[PRAAx] le one p) (hj : Γ ⊢[PRAAx] le j k) :
     Γ ⊢[PRAAx] vectorMultiple F (pw p j) (coeffScale (pw p k) F (pw p j) B) := by
+  rw [coordinate_scale]
   unfold vectorMultiple
-  ipra_enter [hl] with [pos,hj] using [subst_coeffScale,pw]
+  ipra_enter [hl] with [pos,hj] using [HeckeColengthResidueSums.subst_scalarVector,pw]
   ipra_scope l sh Δ shifting [p,k,F,j,B]
   have hd := Common.pos_of_one_le (pw_one_le pos j')
   have hq := Common.pos_of_one_le (pw_one_le pos k')
@@ -48,4 +53,4 @@ theorem degree_divisible_dilation (p k F d L A : PTm n)
 #print axioms vector_multiple_power
 #print axioms degree_divisible_dilation
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

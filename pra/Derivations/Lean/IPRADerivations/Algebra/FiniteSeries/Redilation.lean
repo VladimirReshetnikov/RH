@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDegreeQuotient
+import IPRADerivations.Algebra.FiniteSeries.DegreeQuotient
 
 /-! # Recover the cleared table from its degree quotients
 
@@ -9,18 +9,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1880000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [CoordinateCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem redilation_at (q p F d L A i : PTm n)
     (hp : Γ ⊢[PRAAx] le one p)
@@ -56,4 +56,4 @@ theorem redilation (f : PTm 2) (q p F d L x : PTm n) (hp : Γ ⊢[PRAAx] le one 
 #print axioms redilation_at
 #print axioms redilation
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

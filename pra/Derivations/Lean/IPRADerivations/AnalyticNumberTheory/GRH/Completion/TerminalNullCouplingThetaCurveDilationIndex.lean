@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveResidueEquation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSymmetry
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateDivision
+import IPRADerivations.Algebra.FiniteSeries.UnivariateDivision
 import IPRADerivations.Algebra.FiniteSeries.FilteredDilation
 
 /-! # Recover the rescaled parameter before the orbit projection

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaExactQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedProduct
+import IPRADerivations.Algebra.FiniteSeries.ExactQuotient
+import IPRADerivations.Algebra.FiniteSeries.WordDilation
 import IPRADerivations.Algebra.FiniteSeries.WordProjection
 
 /-! # Divide each coordinate by the clearing power of its degree
@@ -11,13 +11,13 @@ set_option autoImplicit false
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 
@@ -71,4 +71,4 @@ theorem quotient_words_at (p F d L A i : PTm n)
 #print axioms quotient_layers_at
 #print axioms quotient_words_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

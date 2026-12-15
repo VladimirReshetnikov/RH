@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateDivision
+import IPRADerivations.Algebra.FiniteSeries.UnivariateDivision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
 import IPRADerivations.Algebra.FiniteSeries.TwistQuotient
 

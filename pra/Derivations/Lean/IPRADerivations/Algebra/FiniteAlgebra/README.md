@@ -15,6 +15,10 @@ products, weighted sums and row actions in a commutative semiring.
 
 ## Residues
 
+[ExactDivision](ExactDivision.lean) proves that scaling the exact
+coordinate quotients recovers a normalized vector, including when
+the divisor has no inverse modulo the coefficient modulus.
+
 [ResidueProducts](ResidueProducts.lean) proves the coordinate laws
 modulo a positive integer. [ResidueAlgebra](ResidueAlgebra.lean)
 assembles the results into vectors and iterates multiplication.

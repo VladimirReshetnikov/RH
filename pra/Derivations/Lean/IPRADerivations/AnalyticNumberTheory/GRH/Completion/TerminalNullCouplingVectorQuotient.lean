@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.FiniteAlgebra.ResidueDivision
+import IPRADerivations.Algebra.FiniteAlgebra.ExactDivision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingPrimitive
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTwistPower
 
@@ -14,8 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (exact_vector_quotient)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields raw_packet_modulus_positive)
 open HeckeColengthMonicTensor (monicProductWord)
@@ -57,14 +56,10 @@ theorem power_of_imprimitive (q F R S p X i : PTm n)
     (h : Γ ⊢[PRAAx] neg (primitiveVector p F (monicPower q F R S X i))) :
     Γ ⊢[PRAAx] monicPower q F R S X i ≐
       scalarVector q F p (quotientVector p F (monicPower q F R S X i)) := by
-  refine (monic_power_reduced q F R S X i hq hF hR).eqSymm.eqTrans ?_
-  refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hp,h] using [Fermat.subst_prime,neg,subst_primitiveVector,subst_monicPower,
-    subst_scalarVector,subst_quotientVector]
-  have factor := eq_of_dvd' (Common.pos_of_two_le hp.andE₁) (imprimitive_at _ _ _ _ h hl)
-  refine (scalar_vector_at _ _ _ _ _ hl).eqTrans (Prf.eqTrans ?_ (scalar_vector_at _ _ _ _ _ hl).eqSymm)
-  exact congrAp2 remF ((one_mul _).eqTrans (factor.eqTrans
-    (congrMul (.eqRefl _) (quotient_vector_at _ _ _ _ hl).eqSymm))) (.eqRefl _)
+  refine (exact_vector_quotient q F p _ (le_trans Common.one_le_two hp.andE₁)
+    (monic_power_reduced q F R S X i hq hF hR) ?_).eqSymm
+  ipra_enter [hl] with [h] using [neg,subst_primitiveVector,subst_monicPower]
+  exact imprimitive_at _ _ _ _ h hl
 
 #print axioms imprimitive_at
 #print axioms monic_power_reduced

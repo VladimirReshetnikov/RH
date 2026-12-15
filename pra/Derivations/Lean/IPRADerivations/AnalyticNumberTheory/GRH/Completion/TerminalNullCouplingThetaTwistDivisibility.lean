@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveUnit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDivisibleDilation
+import IPRADerivations.Algebra.FiniteSeries.DivisibleDilation
 import IPRADerivations.Algebra.FiniteSeries.TwistRoot
 
 /-! # Recover all degree divisibilities from one twist and a norm

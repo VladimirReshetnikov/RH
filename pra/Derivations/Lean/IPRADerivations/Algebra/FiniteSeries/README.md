@@ -507,6 +507,18 @@ to each row of a matrix and records support and order for all rows.
 [ObservedTaylor](ObservedTaylor.lean) preserves the two zero blocks
 when taking a weighted sum and applying an additive reduction.
 
+[ExactQuotient](ExactQuotient.lean) recovers normalized coefficient
+vectors by exact division. [DegreeQuotient](DegreeQuotient.lean)
+packs the quotients for each degree into a single word table.
+[Redilation](Redilation.lean) recovers the original supported series.
+[DivisibleDilation](DivisibleDilation.lean) proves the converse under
+the precision bound, and [UnivariateDivision](UnivariateDivision.lean)
+does the same calculation with a single index.
+
+[EulerDivisibility](EulerDivisibility.lean) gives the degree divisibility
+test when the Euler derivative vanishes at double precision.
+[EulerDilation](EulerDilation.lean) applies the test to a twisted norm.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
