@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordIntegralShift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordScaleBalance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordProductBlocks
@@ -28,8 +29,7 @@ open RationalIntegerNormalization (subst_normalize)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open private zero_normalized from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedIntegral
+open RationalPrimeDivisibility (zero_normalized)
 
 theorem shifted_zero (p u v J Z m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] gradeInput (blockMap blockProduct p J Z m) m ≐ zero) :

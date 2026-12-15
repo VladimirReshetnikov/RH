@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWordIntegralFraction
 
 /-! A vanishing product needs no grade estimate. Otherwise every entry in every occupied block is nonzero. -/
@@ -20,8 +21,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private zero_normalized from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedIntegral
+open RationalPrimeDivisibility (zero_normalized)
 
 theorem paid_fraction_zero (p u J X m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] gradeInput (blockMap blockProduct p J X m) m ≐ zero) :

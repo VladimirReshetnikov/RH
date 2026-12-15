@@ -23,7 +23,7 @@ open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determin
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem zero_normalized (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+theorem zero_normalized (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] integral p (normalize (ZT.ofNat zero) d) := by
   have z (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :=
@@ -49,6 +49,7 @@ theorem graded_fraction_integral (p d k x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     exact le_congr (zero_add _).eqSymm (num.eqSymm.eqTrans (add_zero _).eqSymm)
       (le_trans paid (le_add_right _ _))
 
+#print axioms zero_normalized
 #print axioms graded_fraction_integral
 
 end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
