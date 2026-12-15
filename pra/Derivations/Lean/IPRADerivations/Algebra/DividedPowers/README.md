@@ -486,6 +486,11 @@ factor in characteristic p over an integral domain. It contracts
 both coordinate polynomials and the [remaining velocity](../PolynomialFrobeniusFactors.lean).
 The source parameter becomes u^p, and the target stays fixed.
 
+[OddMapCommutingOrder](OddMapCommutingOrder.lean) compares the
+[first possible nonzero row](../PolynomialHomogeneousOrder.lean)
+of a composition in either order. At order k, a second tangent t
+with t^k ≠ t forces that row to vanish over a domain.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

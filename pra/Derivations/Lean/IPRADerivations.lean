@@ -9837,6 +9837,8 @@ import IPRADerivations.Algebra.PolynomialHomogeneousCoprime
 import IPRADerivations.Algebra.PolynomialHomogeneousTop
 import IPRADerivations.Algebra.PolynomialHalfDifferential
 import IPRADerivations.Algebra.DividedPowers.OddMapCommuting
+import IPRADerivations.Algebra.PolynomialHomogeneousOrder
+import IPRADerivations.Algebra.DividedPowers.OddMapCommutingOrder
 import IPRADerivations.Algebra.DividedPowers.OddMapInfinity
 import IPRADerivations.Algebra.DividedPowers.OddMapInput
 import IPRADerivations.Algebra.PolynomialScalarDivisibility
