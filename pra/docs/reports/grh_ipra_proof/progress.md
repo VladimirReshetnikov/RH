@@ -1423,3 +1423,15 @@ and ramified comparisons use this result. At the quartic parameter,
 the second derivative now gives the required comparison above p,
 with p(j−1) still multiplying both sides. Removing the multiplier
 while preserving the projection requires a correction at full width.
+
+## Correcting each slope coefficient at full precision
+
+[log_correction_row](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/LogCorrectionRows.lean)
+takes a parameter satisfying X^(p²−1) = pU, an inverse of U, the
+second derivative identity and the vanishing of the projected
+logarithm through degree p. It computes an exact slope solution
+through degree d, preserving all coordinates modulo p. Above p the
+key inequality is j p^j p(j−1) < p^(2d). It allows the error to be
+written as c p H for the derivative weight c, and the correction
+uses X^(p²−1−(p+1)) U⁻¹ H. The program for all rows and the quartic
+specialization still have to be assembled.

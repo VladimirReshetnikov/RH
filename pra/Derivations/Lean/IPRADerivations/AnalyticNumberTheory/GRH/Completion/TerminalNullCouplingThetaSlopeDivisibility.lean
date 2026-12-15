@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeProgram
 import IPRADerivations.Algebra.FiniteSeries.DilationVanishing
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaVectorCriteria
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorDivisibility
 
 /-! # Two divisibility checks for a single slope
 
@@ -15,6 +15,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (vector_necessary vector_sufficient)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)

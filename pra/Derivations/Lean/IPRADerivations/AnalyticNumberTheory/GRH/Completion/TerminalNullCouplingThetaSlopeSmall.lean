@@ -13,6 +13,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (packet_scale_gcd)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
@@ -28,18 +29,6 @@ open PrimePowerCancellation (gcd_product_reserve)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_dvd' dvd_le' dvd_self')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem packet_scale_gcd {q D t A B : PTm n}
-    (hq : Γ ⊢[PRAAx] le one q) (ht : Γ ⊢[PRAAx] le one t)
-    (eq : Γ ⊢[PRAAx] scalarVector q D t A ≐ scalarVector q D t B) :
-    Γ ⊢[PRAAx] scalarVector q D (gcd t q) A ≐ scalarVector q D (gcd t q) B := by
-  let z := solve q t (gcd t q)
-  have div := dvd_self' (gcd_pos (B := q) (Common.pos_of_one_le ht))
-  have sol := (congrAp2 remF (mul_comm z t) (.eqRefl q)).eqTrans
-    (solve_of_divisible q t _ hq ht div)
-  have act (H : PTm n) := (scalar_vector_multiply q D z t H hq).eqTrans
-    (scalar_residue_congr _ _ _ _ _ hq sol)
-  exact (act A).eqSymm.eqTrans ((scalar_right_congr _ _ _ eq).eqTrans (act B))
 
 theorem slope_result_small (p d D I R S U V j B E A t : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (wide : Γ ⊢[PRAAx] le (p+one) D)
@@ -66,7 +55,6 @@ theorem slope_result_small (p d D I R S U V j B E A t : PTm n)
     (Common.one_le_of_pos pg) reserve ?_ (packet_scale_gcd hq ht eq) read
   exact lt_congr ((mul_comm _ _).eqTrans (mul_assoc _ _ _).eqSymm) (.eqRefl _) (lt_of_le_of_lt (mul_le_mul_left (c*p) low) small)
 
-#print axioms packet_scale_gcd
 #print axioms slope_result_small
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

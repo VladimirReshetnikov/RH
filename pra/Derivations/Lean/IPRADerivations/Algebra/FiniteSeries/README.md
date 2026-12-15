@@ -93,6 +93,16 @@ the sum with its factorial clearing, including the constant term and zero
 argument. [QuadraticSeries](QuadraticSeries.lean) specializes to a quadratic
 monomial and gives the rescaling rule without dividing by the scale.
 
+## Correcting a scaled equation
+
+[ScaledResidueError](ScaledResidueError.lean) extracts a prescribed
+factor c from a difference killed by t when c t is below the prime
+power modulus. [ParameterCorrection](ParameterCorrection.lean) applies
+this to c p and uses X^N = pU, with U a unit, to solve c X^b Z = B
+from the same equation multiplied by t. It keeps Z congruent to the
+proposed solution in every coordinate modulo p. The period N can be
+different from the dimension of the coefficient algebra.
+
 ## Choosing a result
 
 | Task | Modules |
