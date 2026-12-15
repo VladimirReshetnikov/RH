@@ -2015,6 +2015,10 @@ import IPRADerivations.Algebra.SimpleResiduePresentation
 import IPRADerivations.Algebra.DividedPowers.TableSimpleLift
 import IPRADerivations.Algebra.QuadraticSpanLift
 import IPRADerivations.Algebra.RamifiedQuadraticBasis
+import IPRADerivations.Algebra.SimpleResidueKernel
+import IPRADerivations.Algebra.PrincipalLocalDomain
+import IPRADerivations.Algebra.SimpleResidueLocal
+import IPRADerivations.Algebra.RamifiedQuadraticLocal
 import IPRADerivations.Algebra.DividedPowers.TableQuadraticLift
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
