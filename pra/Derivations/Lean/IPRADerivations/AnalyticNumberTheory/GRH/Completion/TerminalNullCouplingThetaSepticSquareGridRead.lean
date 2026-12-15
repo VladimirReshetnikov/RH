@@ -81,9 +81,10 @@ theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
       let N := wordLength d L
       (Γ ⊢[PRAAx] coefficients p I (FiniteSeries.wordBlock d L)) →
       (Γ ⊢[PRAAx] jetMap quarticRetraction N y T ≐ squareTrace a p b d S s u x) ∧
-      ∀ e : PTm n, (Γ ⊢[PRAAx] degreeWord d L e d) →
+      ∀ e : PTm n,
         let i := FiniteSeries.wordIndex d L e d
-        Γ ⊢[PRAAx] scaledEntry p k F P t X d (squareGridRead a p₀ b d I e)
+        Γ ⊢[PRAAx] degreeWord d L e d ⟶
+          scaledEntry p k F P t X d (squareGridRead a p₀ b d I e)
           (entry (wordRescale q F P t d L v B) i) := by
   intro p D F k q δ P X A Y
   have prime := num_prime (Γ := Γ) hp
@@ -98,15 +99,17 @@ theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
   intro a b S Z I orbit z L K c r H M W T y C J V U B N hI
   have grid := rescale a b S Z C orbit
   refine ⟨grid.1, ?_⟩
-  intro e word i
+  intro e i
   have h3 : 3 ≤ p₀ := by omega
   have fit : Γ ⊢[PRAAx] le L (z.Q*(b*z.m)) :=
     le_congr (mul_assoc _ _ _).eqSymm (.eqRefl _) (le_refl _)
   have hr := Common.one_le_mul D (one*one) (le_trans Common.one_le_two hD)
     (Common.one_le_mul _ _ (le_refl one) (le_refl one))
-  exact scaled_entry_congr (.eqRefl _) (grid.2 e word)
-    (septic_grid_power hp h3 k F P t Z X d L z.Q K c (b*z.m) I r e d hk hF ht fit hI hr word
-      (le_refl d) orbit)
+  refine .impI ?_
+  have word : degreeWord d L e d :: Γ ⊢[PRAAx] degreeWord d L e d := .hyp0
+  exact scaled_entry_congr (.eqRefl _) ((grid.2 e).wk.impE word)
+    (septic_grid_power hp h3 k F P t Z X d L z.Q K c (b*z.m) I r e d hk.wk hF.wk ht.wk fit.wk hI.wk hr.wk word
+      (le_refl d) orbit.wk)
 
 #print axioms septic_square_grid_read
 

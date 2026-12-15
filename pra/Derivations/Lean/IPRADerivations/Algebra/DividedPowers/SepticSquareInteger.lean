@@ -27,6 +27,17 @@ open TableRing Coefficients
 
 variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
+omit [Coefficients] [ModularCoefficients] in
+theorem septic_square_unit {p₀ : ℕ} (hp : p₀.Prime)
+    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
+    Γ ⊢[PRAAx] neg (dvd (num p₀) (num 28)) := by
+  have miss : ¬ p₀ ∣ 28 := by
+    rw [show 28 = 2 * (2 * 7) by decide]
+    simp only [hp.dvd_mul, Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 2),
+      Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 7)]
+    omega
+  exact .impI (not_dvd_num 28 p₀ hp.pos (mt Nat.dvd_of_mod_eq_zero miss) (.eqRefl _) .hyp0)
+
 theorem septic_square_integer {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
     (k F R S d a h : PTm n) (hk : Γ ⊢[PRAAx] le one k) (hd : Γ ⊢[PRAAx] le one d)
@@ -49,13 +60,7 @@ theorem septic_square_integer {p₀ : ℕ} (hp : p₀.Prime)
   have prime := num_prime (Γ := Γ) hp
   obtain ⟨z, _, fourth, lin, quadratic⟩ := septic_square_scale c hp residue k a h rfl hk root weight
   have power := constant_power_natural c z 4 28 hd (by simpa using fourth)
-  have unit : Γ ⊢[PRAAx] neg (dvd p (num 28)) := by
-    have miss : ¬ p₀ ∣ 28 := by
-      rw [show 28 = 2 * (2 * 7) by decide]
-      simp only [hp.dvd_mul, Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 2),
-        Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 7)]
-      omega
-    exact .impI (not_dvd_num 28 p₀ hp.pos (mt Nat.dvd_of_mod_eq_zero miss) (.eqRefl _) .hyp0)
+  have unit := septic_square_unit (Γ := Γ) hp residue
   refine ⟨z, .andI power (.andI (prime_power_root_inverse _ _ _ _ _ _ (num 3) (num 28)
     prime hk hF hR power unit) (.andI ?_ ?_))⟩
   · refine integer_rescale_rows 56 p k F R S d z septicLinear (curveHistory q F R S a (coeffZero q F) d)
@@ -71,6 +76,7 @@ theorem septic_square_integer {p₀ : ℕ} (hp : p₀.Prime)
     rw [table_scalar_num c 2, table_scalar_num c 0]
     norm_num
 
+#print axioms septic_square_unit
 #print axioms septic_square_integer
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

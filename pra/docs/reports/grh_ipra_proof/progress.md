@@ -1752,3 +1752,15 @@ dependence on the extension or the chosen root. It gives scaled entries
 in the extension and separately returns the exponent. The comparison
 with the global coefficients and the passage to a network source with
 an admissible error remain open.
+
+## A single prefactor for the unscaled quartic target
+
+[septic_square_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareTarget.lean)
+gives the integral and normalized coefficient inside the algebra of
+width 4D using a parameter of degree D. The word condition and the
+rational equality are internal implications. Thus the prefactor is
+chosen before adding either hypothesis to the context. For d = 4j
+the rational comparison divides the raw read by 28^j. In any degree
+there is also a branch for two zero values. The global rational
+comparison and the expression of the exponent as a perturbed coupling
+are still required.

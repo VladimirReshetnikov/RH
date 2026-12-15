@@ -72,9 +72,10 @@ theorem septic_square_rescale {p₀ : ℕ} (hp : p₀.Prime)
       let G := matrixProduct q F P t d L H M E
       let O := jetMul q F P t N (wordDilation q F d L p J) (jetPower q F P t N G r)
       (Γ ⊢[PRAAx] jetMap quarticRetraction N y T ≐ squareTrace a p b d S s u x) ∧
-      ∀ e : PTm n, (Γ ⊢[PRAAx] degreeWord d L e d) →
+      ∀ e : PTm n,
         let i := FiniteSeries.wordIndex d L e d
-        Γ ⊢[PRAAx] entry (wordRescale q F P t d L v B) i ≐ entry O i := by
+        Γ ⊢[PRAAx] degreeWord d L e d ⟶
+          entry (wordRescale q F P t d L v B) i ≐ entry O i := by
   intro p D F k q δ P X A Y E
   have prime := num_prime (Γ := Γ) hp
   have hk := le_trans hd (le_add_right d d)
@@ -89,11 +90,14 @@ theorem septic_square_rescale {p₀ : ℕ} (hp : p₀.Prime)
   intro a b S Z C orbit z L K c r H M W T y J V U B N G O
   have grid := septic_square_grid a p b d S s t u β x Z V prime hd index orbit
   refine ⟨grid.1, ?_⟩
-  intro e word i
+  intro e i
+  refine .impI ?_
+  have word : degreeWord d L e d :: Γ ⊢[PRAAx] degreeWord d L e d := .hyp0
+  have top := (septic_square_grid a p b d S s t u β x Z V prime.wk hd.wk index.wk orbit.wk).2 e word
   have hi := word_index_lt d L e d word (le_refl d)
-  refine (word_rescale_entry_congr q F P t d L v hi (grid.2 e word)).eqTrans ?_
+  refine (word_rescale_entry_congr q F P t d L v hi top).eqTrans ?_
   exact entry_congr (rescale_matrix_residual q F P t p d L v _ D (b*z.m) M Y E C r
-    hq hF ht hv.andE₂.andE₁ hv.andE₂.andE₂) (.eqRefl i)
+    hq.wk hF.wk ht.wk hv.andE₂.andE₁.wk hv.andE₂.andE₂.wk) (.eqRefl i)
 
 #print axioms septic_square_rescale
 
