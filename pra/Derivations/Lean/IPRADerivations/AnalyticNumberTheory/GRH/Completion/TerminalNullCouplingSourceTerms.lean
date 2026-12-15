@@ -73,12 +73,6 @@ def represents (b D d J : PTm 1) (G : PTm 2) :=
 
 end SourceTerms
 
-theorem source_index (f : PTm 2) : inst2 f (var 0) (Syn.shift (var 0)) = f := by
-  have h : (![var 0, Syn.shift (var 0)] : Fin 2 → PTm 2) = Syn.var := by
-    funext i
-    fin_cases i <;> rfl
-  rw [inst2,h,Syn.subst_id]
-
-#print axioms source_index
+alias source_index := LeanProofs.IPRA.inst2_shift_var
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst

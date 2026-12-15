@@ -68,6 +68,16 @@ def inst2 (body : PTm 2) (i x : PTm n) : PTm n := Syn.subst ![i, x] body
     Syn.subst σ (inst2 body i x) = inst2 body (Syn.subst σ i) (Syn.subst σ x) := by
   simp only [inst2, Syn.subst_subst, subst_vecCons, subst_vecEmpty]
 
+/-- Reinstantiating a two-variable body at the index and the shifted
+parameter leaves the body unchanged. -/
+theorem inst2_shift_var (body : PTm 2) : inst2 body (var 0) (Syn.shift (var 0)) = body := by
+  have h : (![var 0, Syn.shift (var 0)] : Fin 2 → PTm 2) = Syn.var := by
+    funext i
+    fin_cases i <;> rfl
+  rw [inst2, h, Syn.subst_id]
+
+theorem inst2_vars (body : PTm 2) : inst2 body (var 0) (var 1) = body := inst2_shift_var body
+
 theorem congrInst2 (body : PTm 2) {i i' x x' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i')
     (h₂ : Γ ⊢[PRAAx] x ≐ x') : Γ ⊢[PRAAx] inst2 body i x ≐ inst2 body i' x' :=
   Prf.eqCongr body fun j => by fin_cases j <;> assumption
