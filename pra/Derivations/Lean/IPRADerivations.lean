@@ -998,6 +998,8 @@ import IPRADerivations.Algebra.FiniteSeries.ClearedWeightedProduct
 import IPRADerivations.Algebra.FiniteSeries.CorrectedSeries
 import IPRADerivations.Algebra.FiniteSeries.CorrectedSeriesMap
 import IPRADerivations.Algebra.FiniteSeries.CorrectedMatrixProduct
+import IPRADerivations.Algebra.FiniteSeries.CorrectedCyclicProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSepticSquareGrid
 import IPRADerivations.Algebra.FiniteSeries.SourceMap
 import IPRADerivations.Algebra.DividedPowers.InternalQuadraticTwist
 import IPRADerivations.Algebra.DividedPowers.SepticSquareTwist

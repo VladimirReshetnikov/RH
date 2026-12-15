@@ -1554,3 +1554,17 @@ The [network certificate](../../../Derivations/Lean/IPRADerivations/AnalyticNumb
 keeps that equation alongside index divisibility. This specifies
 the weight needed for a change of scale with square −2K. It does
 not yet identify the resulting product with the global source.
+
+## The top degree of the quartic product
+
+[corrected_cyclic_top](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CorrectedCyclicProduct.lean)
+combines the univariate divisibility test with the trace of the
+Taylor sum. For any residual table, it gives a single prefactor
+before a word is chosen. On every word of top degree the resulting
+exponential product agrees with the original product on the rows.
+
+[septic_square_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareGrid.lean)
+applies the identity to the orbit and index witnesses from the
+network construction. The exponent in width 4D returns to the
+trace in width D. This leaves the return of the product and
+comparison with the global rational family open.

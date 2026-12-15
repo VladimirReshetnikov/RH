@@ -356,6 +356,9 @@ series](CorrectedSeries.lean), test divisibility of coefficient
 [corrected_matrix_top](CorrectedMatrixProduct.lean) uses that one
 test to compute a common prefactor for all words of top degree.
 It allows arbitrary rows, natural multiplicities and a residual table.
+ For [copies of a Fourier matrix](CorrectedCyclicProduct.lean) with
+ constant multiplicity, the exponent is a cyclic trace independent
+ of the choice of separated root. The prefactor may depend on it.
 
 ## Products with natural multiplicities
 
