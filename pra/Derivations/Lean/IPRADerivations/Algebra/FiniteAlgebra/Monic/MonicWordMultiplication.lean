@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensor
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensor
 import IPRADerivations.Algebra.PolynomialWords.ReducedProduct
 
 /-! Read the reduced basis products back from the packed tensor. -/

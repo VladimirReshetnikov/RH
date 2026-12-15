@@ -37,3 +37,15 @@ Back to [finite algebras](README.md).
 | [`SymmetricPowerReading`](SymmetricPower/SymmetricPowerReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identifies the literal bounded ordered-row assignment range and the computed residue cell with the original linear-factor coefficient. |
 | [`ColumnReading`](SymmetricPower/ColumnReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Proves the original homogeneous degree condition supplies a column search witness and identifies the decoded word's exact histogram. |
 | [`SymmetricPowerFromExponents`](SymmetricPower/SymmetricPowerFromExponents.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Uses the computed input column word to read the original symmetric-power coefficient directly from the exponent histograms. |
+
+## Monic quotients
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`MonicTensor`](Monic/MonicTensor.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Compute each power-basis product by monic long division and pack the multiplication table. |
+| [`MonicWordMultiplication`](Monic/MonicWordMultiplication.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identify tensor digits with coefficients of reduced products of basis powers. |
+| [`MonicUnitReading`](Monic/MonicUnitReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Show the bounded search accepts one as a unit. |
+| [`MonicCommutative`](Monic/MonicCommutative.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Prove commutativity by exchanging the indices of a basis product. |
+| [`MonicResidueReadback`](Monic/MonicResidueReadback.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identify multiplication on decoded words with reduced polynomial multiplication and prove associativity. |
+| [`MonicResidueRepack`](Monic/MonicResidueRepack.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Extend associativity to arbitrary vector codes by repacking the live residues. |
+| [`ResidueScalar`](Monic/ResidueScalar.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Pull scalars out of the left input of a residue product and out of either input of a monic product. |

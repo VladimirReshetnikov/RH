@@ -13,6 +13,16 @@ basis vectors. The width and the entries can be terms of iPRA.
 
 See the [module catalog](MODULES.md) for the derivations and their source packets.
 
+## Monic quotients
+
+[Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.
+The [unit test](Monic/MonicUnitReading.lean) accepts the constant polynomial one.
+[Commutativity](Monic/MonicCommutative.lean), [associativity](Monic/MonicResidueRepack.lean)
+and [scalar multiplication](Monic/ResidueScalar.lean) work for any packet
+whose modulus and width agree provably with those used to build the tensor.
+The proofs use [readback on bounded words](Monic/MonicResidueReadback.lean)
+before reducing arbitrary vector entries.
+
 ## Exact evaluation
 
 [BasisEmbedding](BasisEmbedding.lean) proves that the double sum for a

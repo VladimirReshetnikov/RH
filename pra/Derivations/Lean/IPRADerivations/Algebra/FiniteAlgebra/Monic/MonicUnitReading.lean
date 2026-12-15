@@ -1,0 +1,158 @@
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensor
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotUnitReading
+import IPRADerivations.Algebra.PolynomialWords.MonicDegree
+import IPRADerivations.Foundations.PowerDigit
+
+/-!
+# The unit search on the generated monic tensor
+
+The power basis has constant basis vector 1 at index zero. If the
+base is at least two, its one-digit representative is accepted by
+the original bounded unit check.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicUnitReading
+
+open_ipra exports
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
+open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
+open HeckeColengthMonicTensor
+  (monicPowerWord monicProductWord subst_monicProductWord monic_product_table_at)
+open HeckeColengthPackedMinor (width modulus)
+open HeckeColengthPackedProducts (productTable)
+open HeckeColengthQuotientWitness (scaledUnit vector_agreement_reflect)
+open HeckeColengthResidueAlgebra (product_vector_at)
+open HeckeColengthResidueUnitDeterminant (residueDimensions)
+open HeckeColengthResidueUnitSearch
+open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
+open TerminalJetResidueProducts
+  (columnSum column_sum_elementary_left product_coordinate_elementary_right)
+
+set_option autoImplicit false
+set_option maxHeartbeats 450000
+
+variable {k : ℕ} {Γ : List (Fm PTm k)}
+
+export LeanProofs.IPRA.Foundations.RuntimePermutationWords (power_digit)
+
+private theorem monic_power_zero_left (q D F j : PTm k) (hq : Γ ⊢[PRAAx] le two q)
+    (hF : Γ ⊢[PRAAx] lt F (pw q D)) (hj : Γ ⊢[PRAAx] lt j D) :
+    Γ ⊢[PRAAx] monicPowerWord q D F zero j ≐ pw q j := by
+  have inBase := pw_lt_exp hq hj
+  unfold monicPowerWord
+  have hA : Γ ⊢[PRAAx] pw q (zero+j) ≐ pw q j := congrAp2 powF (zero_add j) (.eqRefl q)
+  have inRange := lt_congr hA.eqSymm (.eqRefl _) inBase
+  exact (rem_of_low q D D F (pw q (zero+j)) hq hF inRange).eqTrans hA
+
+private theorem candidate_one_coordinates (q D : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      entry (Syn.shift (residueWordVector q D one)) (var 0) ≐ eqb (Syn.shift (zero : PTm k)) (var 0)) := by
+  ipra_enter [hin] with [hq' := hq]
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let l : PTm (k+1) := var 0
+  have swapped : Δ ⊢[PRAAx] eqb l zero ≐ eqb zero l :=
+    congrMonus (.eqRefl one) (add_comm (monus l zero) (monus zero l))
+  have eq := (residue_word_vector_at q' D' one l (Prf.hyp0 : Δ ⊢[PRAAx] lt l D')).eqTrans
+    ((digit_congr (.eqRefl q') (pw_zero q').eqSymm (.eqRefl l)).eqTrans
+      ((power_digit q' zero l hq').eqTrans swapped))
+  simpa only [Δ, q', D', l, Syn.shift, residueWordVector, TerminalRowMultiplicity.subst_digitRows,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using eq
+
+private theorem candidate_one_product_at (P F i l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two (modulus P)) (hD : Γ ⊢[PRAAx] le one (width P))
+    (hF : Γ ⊢[PRAAx] lt F (pw (modulus P) (width P)))
+    (hi : Γ ⊢[PRAAx] lt i (width P)) (hl : Γ ⊢[PRAAx] lt l (width P)) :
+    let C := monicProductWord (modulus P) (width P) F
+    Γ ⊢[PRAAx] entry (unitProduct P C one i) l ≐ entry (coordinateVector (width P) i) l := by
+  let q := modulus P
+  let D := width P
+  let C := monicProductWord q D F
+  let T := productTable P C
+  let A := residueWordVector q D one
+  let E := coordinateVector D i
+  have hE : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      entry (Syn.shift E) (var 0) ≐ eqb (var 0) (Syn.shift i)) := by
+    refine .allI (.impI ?_)
+    simpa only [E, Syn.shift, subst_coordinateVector] using
+      coordinate_vector_at (Syn.shift D) (Syn.shift i) (var 0) Prf.hyp0
+  have product := (product_vector_at q T D A E l hl).eqTrans
+    (product_coordinate_elementary_right q T D A E i l hi hE)
+  have constant := (column_sum_elementary_left T D A zero i l hD (candidate_one_coordinates q D hq)).eqTrans
+    ((monic_product_table_at P F zero i l (le_trans le_one_two hq) hD hD hi hl).eqTrans
+      ((digit_congr (.eqRefl q) (monic_power_zero_left q D F i hq hF hi) (.eqRefl l)).eqTrans
+        (power_digit q i l hq)))
+  have rem : Γ ⊢[PRAAx] rem (eqb l i) q ≐ eqb l i :=
+    (Division.div_mod_of_lt (Common.pos_of_one_le (le_trans le_one_two hq))
+      (lt_of_le_of_lt (Common.eqb_le_one l i) hq)).andE₂
+  exact product.eqTrans ((congrAp2 remF constant (.eqRefl q)).eqTrans
+    (rem.eqTrans (coordinate_vector_at D i l hl).eqSymm))
+
+private theorem candidate_one_check (P F i : PTm k)
+    (hq : Γ ⊢[PRAAx] le two (modulus P)) (hD : Γ ⊢[PRAAx] le one (width P))
+    (hF : Γ ⊢[PRAAx] lt F (pw (modulus P) (width P))) (hi : Γ ⊢[PRAAx] lt i (width P)) :
+    Γ ⊢[PRAAx] unitCheck P (monicProductWord (modulus P) (width P) F) one i ≐ one := by
+  let D := width P
+  let C := monicProductWord (modulus P) D F
+  refine (vector_agreement_reflect (unitProduct P C one i) (coordinateVector D i) D).iffMpr ?_
+  change Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+    entry (Syn.shift (unitProduct P C one i)) (var 0) ≐ entry (Syn.shift (coordinateVector D i)) (var 0))
+  ipra_enter [hin] with [hq' := hq, hD' := hD, hF' := hF, hi' := hi] using [subst_lt, subst_ap2, subst_fstT,
+    subst_sndT]
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let P' := Syn.shift P
+  let F' := Syn.shift F
+  let i' := Syn.shift i
+  have live : Δ ⊢[PRAAx] lt (var 0) (width P') := by
+    simpa only [Δ, D, P', Syn.shift, subst_fstT, subst_sndT] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D))
+  simpa only [Δ, D, C, P', F', i', Syn.shift, subst_unitProduct, subst_monicProductWord, subst_coordinateVector,
+    subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using
+    candidate_one_product_at P' F' i' (var 0) hq' hD' hF' hi' live
+
+/-- Candidate one passes the actual elementary-vector certificate for
+the monic tensor whose lower coefficient word is in range. -/
+theorem monic_candidate_one_accepted (P F : PTm k)
+    (hq : Γ ⊢[PRAAx] le two (modulus P)) (hD : Γ ⊢[PRAAx] le one (width P))
+    (hF : Γ ⊢[PRAAx] lt F (pw (modulus P) (width P))) :
+    Γ ⊢[PRAAx] unitBit P (monicProductWord (modulus P) (width P) F) one ≐ one := by
+  let D := width P
+  let C := monicProductWord (modulus P) D F
+  refine (unit_bit_reflect P C one).iffMpr ?_
+  change Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶ unitCheck (Syn.shift P) (Syn.shift C) (Syn.shift one) (var 0) ≐ one)
+  ipra_enter [hin] with [hq' := hq, hD' := hD, hF' := hF] using [subst_lt, subst_ap2, subst_fstT, subst_sndT]
+  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  let P' := Syn.shift P
+  let F' := Syn.shift F
+  have live : Δ ⊢[PRAAx] lt (var 0) (width P') := by
+    simpa only [Δ, D, P', Syn.shift, subst_fstT, subst_sndT] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D))
+  simpa only [Δ, D, C, P', F', Syn.shift, subst_monicProductWord, subst_fstT, subst_sndT,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using
+    candidate_one_check P' F' (var 0) hq' hD' hF' live
+
+/-- The search feeding the monic tensor's generated raw matrix has
+a witness in its literal search interval. -/
+theorem monic_tensor_unit_search_succeeds (q D F : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
+    (hF : Γ ⊢[PRAAx] lt F (pw q D)) :
+    Γ ⊢[PRAAx] lt (residueUnitWord (residueDimensions q D) (monicProductWord q D F)) (pw q D) := by
+  let P := residueDimensions q D
+  let C := monicProductWord q D F
+  have read := fst_pair (Γ := Γ) (pairT q D) (pairT zero (pairT zero zero))
+  have qEq : Γ ⊢[PRAAx] modulus P ≐ q := (congrFst read).eqTrans (fst_pair q D)
+  have dEq : Γ ⊢[PRAAx] width P ≐ D := (congrSnd read).eqTrans (snd_pair q D)
+  have boundEq : Γ ⊢[PRAAx] pw (modulus P) (width P) ≐ pw q D := congrAp2 powF dEq qEq
+  have tensorEq : Γ ⊢[PRAAx] monicProductWord (modulus P) (width P) F ≐ C := by
+    ipra_congr (monicProductWord (var 0) (var 1) (var 2) : PTm 3) with [qEq, dEq, .eqRefl F]
+  have pass := monic_candidate_one_accepted P F (le_congr (.eqRefl two) qEq.eqSymm hq)
+    (le_congr (.eqRefl one) dEq.eqSymm hD) (lt_congr (.eqRefl F) boundEq.eqSymm hF)
+  have test : Γ ⊢[PRAAx] unitBit P C one ≐ unitBit P (monicProductWord (modulus P) (width P) F) one := by
+    ipra_congr (unitBit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl P, tensorEq.eqSymm, .eqRefl one]
+  have inRange := lt_congr (pw_zero q) boundEq.eqSymm (pw_lt_exp hq hD)
+  exact lt_congr (.eqRefl _) boundEq (residue_unit_word_of_witness P C one inRange (test.eqTrans pass))
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicUnitReading

@@ -31,10 +31,6 @@ set_option maxHeartbeats 420000
 
 variable {k : ℕ}
 
-/-- A word describing the coefficient modulus and width before the
-unit, raw matrix, and selected determinant have been computed. -/
-abbrev residueDimensions (q D : PTm k) : PTm k := residuePacket q D zero zero zero
-
 /-- The original raw-matrix packet using the computed unit in its
 coefficient seed. The supplied data have no unit-word field. -/
 def rawPacketFromTensor (q D C S : PTm k) : PTm k :=

@@ -194,3 +194,16 @@ theorem read_residue_unit_word_of_witness (P C W : PTm k) (e : Fin k → ℕ)
     (naturalTerms_sound acceptProof e valid).trans (eval_numeral 1 e)⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitSearch
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitDeterminant
+
+open_ipra exports
+open HeckeColengthPackedMinor (residuePacket)
+
+variable {k : ℕ}
+
+/-- A word describing the coefficient modulus and width before the
+unit, raw matrix, and selected determinant have been computed. -/
+abbrev residueDimensions (q D : PTm k) : PTm k := residuePacket q D zero zero zero
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitDeterminant
