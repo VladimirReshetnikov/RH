@@ -51,7 +51,7 @@ theorem septic_square_correction {p₀ : ℕ} (hp : p₀.Prime)
         Γ ⊢[PRAAx] coeffPower q F T t X D ≐ coeffScale q F p U ⋏
           coeffMul q F T t U V ≐ coeffUnit q F T t ⋏
           coeffScale q F one h ≐ h ⋏
-          integralTwist p k F T t d two z g (curveSeries p k F T t X d a h) ⋏
+          squareIntegralTwist p k F T t d z g (curveSeries p k F T t X d a h) ⋏
           correctionOrder logProgram q F x ⋏
           slopeRows logProgram p k F T t X d a h (pred (pw p two)) x ⋏
           projectedTable logProgram p F d x (inertSeries p F r zero d C (coeffUnit p F r zero)) := by

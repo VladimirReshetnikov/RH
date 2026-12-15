@@ -46,7 +46,7 @@ theorem septic_square_twist {p₀ : ℕ} (hp : p₀.Prime)
         let h := quadraticWeight q F p β
         Γ ⊢[PRAAx] filteredParameterEquation p d F D T t a X ⋏
           coeffScale q F one h ≐ h ⋏
-          integralTwist p k F T t d two z g (curveSeries p k F T t X d a h) := by
+          squareIntegralTwist p k F T t d z g (curveSeries p k F T t X d a h) := by
   intro p D F
   haveI : Fact p₀.Prime := ⟨hp⟩
   letI : UnitReduction := ⟨monic_unit_action⟩

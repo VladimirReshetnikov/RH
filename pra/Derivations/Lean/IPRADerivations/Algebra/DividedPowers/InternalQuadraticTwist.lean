@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.SquareIntegralTwist
 import IPRADerivations.Algebra.DividedPowers.CurveMixedTwist
 import IPRADerivations.Algebra.DividedPowers.QuadraticWeight
 import IPRADerivations.Algebra.FiniteSeries.QuadraticSeeds
@@ -42,16 +43,17 @@ theorem internal_quadratic_twist (p k F R S X d a α δ β b P : PTm n)
     FixedCoefficient c β →
     (Γ ⊢[PRAAx] entry P zero ≐ coeffUnit q F R S) →
     curveThetaTest c a (coeffZero q F) α δ b P (constantTable c (quadraticShift q F δ β)) →
-    ∃ z g : PTm n, Γ ⊢[PRAAx] integralTwist p k F R S d two z g
+    ∃ z g : PTm n, Γ ⊢[PRAAx] squareIntegralTwist p k F R S d z g
       (curveSeries p k F R S X d a (quadraticWeight q F p β)) := by
   intro q hq c fixed square slope init test
   have seeds := quadratic_seeds hp (le_trans (Common.one_le_succ d) hk) hF hR miss fixed square
   have order := seeds.andE₂.andE₂.andE₂
   have balance := TableRing.quadratic_balance c p δ α β hd (odd_power p k odd) slope square
   have norm : FixedCoefficient c (quadraticWeight q F p β) := ((slope.scale p).scale _).scale _
-  exact ⟨_, _, curve_mixed_twist p k F R S X d a _ α δ _ _ _ b P _ _ hp hd hk hF hR
-    div fixed square odd (noRoot_not_dvd (le_trans Common.one_le_two hp.andE₁) miss)
-    order.andE₂.andE₂ order.andE₁ init norm.normalized balance.andE₁ balance.andE₂ test⟩
+  exact ⟨_, _, .andI seeds.andE₂.andE₂.andE₁ (.andI order.andE₂.andE₁
+    (curve_mixed_twist p k F R S X d a _ α δ _ _ _ b P _ _ hp hd hk hF hR
+      div fixed square odd (noRoot_not_dvd (le_trans Common.one_le_two hp.andE₁) miss)
+      order.andE₂.andE₂ order.andE₁ init norm.normalized balance.andE₁ balance.andE₂ test))⟩
 
 #print axioms internal_quadratic_twist
 

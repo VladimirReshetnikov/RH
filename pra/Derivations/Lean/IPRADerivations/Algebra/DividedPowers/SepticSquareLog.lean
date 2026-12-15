@@ -52,7 +52,7 @@ theorem septic_square_log {p₀ : ℕ} (hp : p₀.Prime)
         let h := quadraticWeight q F p β
         Γ ⊢[PRAAx] filteredParameterEquation p d F D T t a X ⋏
           coeffScale q F one h ≐ h ⋏
-          integralTwist p k F T t d two z g (curveSeries p k F T t X d a h) ⋏
+          squareIntegralTwist p k F T t d z g (curveSeries p k F T t X d a h) ⋏
           projectedLogSecond p k F T t X d a (projectedLogSeries p d F T t U Y a E) ⋏
           projectJet p F (succ d) (projectedLogSeries p d F T t U Y a E) ≐
             jetAct p F r zero (succ d) C (jetPower p F r zero (succ d) L (succ p)) := by

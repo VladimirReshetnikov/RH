@@ -828,6 +828,16 @@ quadratic generator to a separated orbit of order p²−1.
 square root of −7 in the quartic algebra for each positive precision
 and every multiplier u.
 
+### Keep the inverse norm with the twist
+
+[InternalQuadraticTwist](InternalQuadraticTwist.lean) now returns a
+[squareIntegralTwist](../FiniteSeries/SquareIntegralTwist.lean).
+The speed is recorded before lifting. Its lift gives the integral
+quotient, and the same witness retains nondivisibility of the weight
+and the inverse-norm residue required by the quadratic Euler test.
+[SepticSquareCorrection](SepticSquareCorrection.lean) carries all
+three facts alongside the slope rows for the same curve.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
