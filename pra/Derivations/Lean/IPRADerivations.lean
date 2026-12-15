@@ -2034,6 +2034,9 @@ import IPRADerivations.Algebra.SimpleResidueLocal
 import IPRADerivations.Algebra.SimpleResidueLocalization
 import IPRADerivations.Algebra.SimpleResidueGenerator
 import IPRADerivations.Algebra.SimpleResidueRoot
+import IPRADerivations.Algebra.AdjoinRootReduction
+import IPRADerivations.Algebra.PrincipalResidueLocalization
+import IPRADerivations.Algebra.AdjoinRootLocal
 import IPRADerivations.Algebra.FourthPowerResidue
 import IPRADerivations.Algebra.NestedSquareResidue
 import IPRADerivations.Algebra.RamifiedQuadraticLocal
