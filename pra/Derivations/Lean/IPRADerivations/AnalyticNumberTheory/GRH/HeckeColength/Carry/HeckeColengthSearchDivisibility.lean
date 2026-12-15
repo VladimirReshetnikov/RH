@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthQuotientSearch
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientSearch
 
 /-!
 # Divisibility readback for the bounded Hecke minor search

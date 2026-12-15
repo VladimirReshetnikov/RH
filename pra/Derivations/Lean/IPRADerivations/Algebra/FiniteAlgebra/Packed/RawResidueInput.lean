@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedMinor
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedMinor
 
 /-!
 # Read a raw edge input from the common native residue word

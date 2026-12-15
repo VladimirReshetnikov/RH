@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotPermutationProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthQuotientWitness
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotPermutationProduct
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientWitness
 
 /-!
 # The identity factor in the carrying determinant

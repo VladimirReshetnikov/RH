@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotMatrix
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
 import IPRADerivations.Foundations.RuntimePermutationInverse
 

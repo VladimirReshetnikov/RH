@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthQuotientWitness
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientWitness
 import IPRADerivations.Foundations.BoundedPairSearch
 
 /-!
-# A bounded search for the selected Hecke colength minor
+# A bounded search for a selected minor quotient
 
 A length-`m` selector has radix `2*m` for the two augmented column
 blocks. A length-`d` quotient word has radix the same residue

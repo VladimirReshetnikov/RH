@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotMatrix
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-!

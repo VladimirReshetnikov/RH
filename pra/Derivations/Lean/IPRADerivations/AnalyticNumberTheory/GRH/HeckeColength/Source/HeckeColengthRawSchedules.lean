@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthRawResidueInput
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.RawResidueInput
 
 /-!
 # Generate the edge letter schedules from the common raw word

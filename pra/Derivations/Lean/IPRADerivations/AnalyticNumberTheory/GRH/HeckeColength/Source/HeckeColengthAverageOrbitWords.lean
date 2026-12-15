@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitIncidence
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthSelectedDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.SelectedDeterminant
 
 /-! Decode the original two-block tensor-orbit incidence directly from
 radix words, in the same flattened order as the Schur generator. -/

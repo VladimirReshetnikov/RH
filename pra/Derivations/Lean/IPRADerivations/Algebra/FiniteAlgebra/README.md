@@ -5,6 +5,14 @@ Back to [Algebra](../README.md).
 A multiplication table gives the coefficients of each product of two
 basis vectors. The width and the entries can be terms of iPRA.
 
+## Packed determinants and symmetric powers
+
+- [Packed minors](Packed/PackedMinor.lean) read columns of a matrix augmented by a scalar identity block. Compute the [selected determinant](Packed/SelectedDeterminant.lean), [search for a quotient](Packed/QuotientSearch.lean) and [recover a unit](Packed/ResidueUnitSearch.lean) from the multiplication tensor.
+- [Pivot matrices](Pivot/PivotMatrix.lean) replace one identity column. The [determinant proof](Pivot/PivotUnitReading.lean) keeps the identity permutation and uses the recovered unit.
+- [Symmetric powers](SymmetricPower/SymmetricPowerFromExponents.lean) use [histograms](SymmetricPower/AssignmentHistogram.lean) to count occurrences in a word and select the required monomial.
+
+See the [module catalog](MODULES.md) for the derivations and their source packets.
+
 ## Exact evaluation
 
 [BasisEmbedding](BasisEmbedding.lean) proves that the double sum for a

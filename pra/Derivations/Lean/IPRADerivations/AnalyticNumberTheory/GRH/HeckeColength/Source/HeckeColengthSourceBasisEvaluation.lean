@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedMinor
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedMinor
 import IPRADerivations.Foundations.FiniteSetExponential
 import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 

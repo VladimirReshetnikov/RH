@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedProducts
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedProducts
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 
 /-!

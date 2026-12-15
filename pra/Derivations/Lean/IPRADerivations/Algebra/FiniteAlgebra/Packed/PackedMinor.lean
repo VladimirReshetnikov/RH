@@ -5,7 +5,7 @@ import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPe
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
 
 /-!
-# The selected augmented Hecke matrix from its packed residue entries
+# The selected augmented matrix from its packed residue entries
 
 The matrix word stores one integral basis vector per entry, with the
 basis coordinate varying fastest and the matrix in row-major order.

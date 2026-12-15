@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitWords
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageMomentWeight
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotMatrix
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 
 /-! The original dual Schur operator on one monomial, using the

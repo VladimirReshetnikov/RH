@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthSelectedDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.SelectedDeterminant
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
-# A finite quotient witness for the Hecke minor
+# A finite quotient witness for a selected minor
 
 Multiply the selected determinant vector by the packed quotient
 candidate at the same residue precision. Compare every coordinate

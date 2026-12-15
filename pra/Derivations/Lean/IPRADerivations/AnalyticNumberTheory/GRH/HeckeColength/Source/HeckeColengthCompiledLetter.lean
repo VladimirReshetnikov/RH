@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSymmetricPowerFromExponents
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.SymmetricPowerFromExponents
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthExponentReading
 
 /-!

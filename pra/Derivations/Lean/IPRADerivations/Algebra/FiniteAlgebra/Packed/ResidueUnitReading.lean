@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitSearch
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthQuotientSearch
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.ResidueUnitSearch
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientSearch
 
 /-!
 # Read the computed unit in the realized residue algebra

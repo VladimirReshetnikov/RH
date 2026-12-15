@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedMinor
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedMinor
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 import IPRADerivations.Foundations.RuntimeAdjacentPermutationSwap
 
 /-!
-# The packed product tensor for the Hecke residue basis
+# The packed product tensor for a residue basis
 
 The native multiplication word reads the output coordinate fastest.
 This module decodes the word into the actual nested table needed by

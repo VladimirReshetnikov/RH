@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSymmetricPowerCode
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.SymmetricPowerCode
 import IPRADerivations.Algebra.SymmetricAssignment
 
 /-!

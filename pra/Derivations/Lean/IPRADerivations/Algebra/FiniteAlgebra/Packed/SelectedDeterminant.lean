@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedProducts
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedProducts
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMultiplicity
 
 /-!
-# Determinant of the packed selected Hecke minor
+# Determinant of the packed selected minor
 
 The native matrix, unit, and multiplication words supply the three
 tables for the same finite residue determinant. The selected columns

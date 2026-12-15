@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitLaws
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotIdentity
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.ResidueUnitLaws
 
 /-!
 # The pivot determinant at the checked residue unit

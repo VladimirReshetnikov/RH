@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAssignmentHistogram
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthSelectedDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.AssignmentHistogram
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.SelectedDeterminant
 
 /-!
 # Compile the ordered assignments for one symmetric-power entry

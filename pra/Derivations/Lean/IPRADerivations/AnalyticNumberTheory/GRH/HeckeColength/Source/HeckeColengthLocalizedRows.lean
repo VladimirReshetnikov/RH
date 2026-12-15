@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSourceBasisReading
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthRawResidueInput
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.RawResidueInput
 
 /-!
 # Pack the bounded source quotients in the raw coefficient order

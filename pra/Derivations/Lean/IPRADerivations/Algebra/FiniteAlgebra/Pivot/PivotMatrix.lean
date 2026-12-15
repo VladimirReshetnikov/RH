@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotQuotient
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotQuotient
 import IPRADerivations.Foundations.GuardedTotalization
 
 /-!

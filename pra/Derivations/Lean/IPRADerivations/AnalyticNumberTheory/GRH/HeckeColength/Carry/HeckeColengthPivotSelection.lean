@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotMatrix
 
 /-!
 # Choose the row whose source coordinate divides every coordinate

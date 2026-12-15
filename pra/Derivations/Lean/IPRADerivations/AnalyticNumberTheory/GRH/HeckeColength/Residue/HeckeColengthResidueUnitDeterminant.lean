@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitReading
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.ResidueUnitReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthMixedRadixRawMatrix
 
 /-!

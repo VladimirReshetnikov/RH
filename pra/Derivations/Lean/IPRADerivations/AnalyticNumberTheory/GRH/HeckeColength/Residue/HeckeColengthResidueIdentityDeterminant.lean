@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixIdentity
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminantCongruence
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotPermutationProduct
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotPermutationProduct
 import IPRADerivations.Core.BinderTactics
 
 /-! The packed identity has determinant equal to the packet's residue unit. -/

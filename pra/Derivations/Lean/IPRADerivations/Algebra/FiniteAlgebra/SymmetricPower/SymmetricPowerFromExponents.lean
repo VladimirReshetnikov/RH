@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthColumnReading
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.ColumnReading
 
 /-!
 # Compute the symmetric power from both exponent buffers

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotPermutation
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotPermutation
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 
 /-!

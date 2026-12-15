@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerLabels
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitSearch
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.ResidueUnitSearch
 
 /-! The raw network input is a list of N by m matrices. Its first h
 rows supply the directions for every height h. Each entry is a complete

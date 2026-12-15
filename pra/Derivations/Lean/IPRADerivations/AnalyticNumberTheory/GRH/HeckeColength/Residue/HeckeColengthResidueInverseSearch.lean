@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicResidueRepack
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotQuotient
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotQuotient
 
 /-! Bounded inverse search in the same packed residue basis as the
 determinant. A certified inverse vector supplies a candidate even when

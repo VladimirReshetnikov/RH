@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthColumnWord
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSymmetricPowerReading
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.ColumnWord
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.SymmetricPowerReading
 
 /-!
 # The computed column word realizes the input monomial

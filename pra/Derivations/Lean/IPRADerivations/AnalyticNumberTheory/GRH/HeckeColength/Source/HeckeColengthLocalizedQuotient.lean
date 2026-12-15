@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthQuotientSearch
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientSearch
 import IPRADerivations.Foundations.BooleanizationCorollaries
 
 /-!

@@ -1,0 +1,39 @@
+# Packed finite algebras
+
+Back to [finite algebras](README.md).
+
+## Packed
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`PackedMinor`](Packed/PackedMinor.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Constructs and reads the original and scalar-identity columns of the selected augmented Hecke minor from packed residue words. |
+| [`PackedProducts`](Packed/PackedProducts.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Decodes the product tensor from the same packed residue basis and proves readback for the actual modular product. |
+| [`RawResidueInput`](Packed/RawResidueInput.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reads the exact residue coordinate of every raw input ordinal from one common packed word. |
+| [`SelectedDeterminant`](Packed/SelectedDeterminant.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Runs the exact residue-algebra determinant on the selected original augmented columns decoded from the native packed words. |
+| [`QuotientWitness`](Packed/QuotientWitness.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Checks the exact residue quotient equation for a supplied bounded packed candidate and reads it back in the original basis. |
+| [`QuotientSearch`](Packed/QuotientSearch.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes the bounded search for a selected augmented minor and quotient word satisfying the exact original finite residue test. |
+| [`ResidueUnitSearch`](Packed/ResidueUnitSearch.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes the unit coordinate word by bounded search using the original packed residue multiplication tensor. |
+| [`ResidueUnitLaws`](Packed/ResidueUnitLaws.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Extends the actual elementary-vector unit certificate to any live right vector coordinate in iPRA. |
+| [`ResidueUnitReading`](Packed/ResidueUnitReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identifies the computed word with one in a realized algebra over independent residue basis elements. |
+
+## Pivot
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`PivotQuotient`](Pivot/PivotQuotient.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Searches the exact finite quotient words for one original residue column relative to a proposed pivot and verifies every component. |
+| [`PivotMatrix`](Pivot/PivotMatrix.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Compiles the original column update and proves in iPRA that the accepted quotient clears each nonpivot coordinate. |
+| [`PivotPermutation`](Pivot/PivotPermutation.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes an outside-column mismatch and proves in iPRA that every genuine nonidentity term has a zero factor. |
+| [`PivotPermutationProduct`](Pivot/PivotPermutationProduct.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Proves zero in every output coordinate of the literal retained nonidentity pivot product inside iPRA. Computes the identity sign and reduces the literal residue determinant to the sole identity-permutation product inside iPRA. |
+| [`PivotIdentity`](Pivot/PivotIdentity.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes the original pivot determinant in each live coordinate as the original scaled unit, given the exact local unit equations. |
+| [`PivotUnitReading`](Pivot/PivotUnitReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Discharges all three packed unit-product equations from the existing certificate and computes the original chosen-pivot determinant with the searched unit. |
+
+## Symmetric powers
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`AssignmentHistogram`](SymmetricPower/AssignmentHistogram.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Runs the exact base-k assignment histogram test, and verifies its open iPRA readback and standard equivalence for all live output rows. |
+| [`ColumnWord`](SymmetricPower/ColumnWord.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Searches the exact radix factor-word range for an ordered column word with the literal input histogram. |
+| [`SymmetricPowerCode`](SymmetricPower/SymmetricPowerCode.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Runs the literal residue product for each ordered row assignment and sums the products selected by the original histogram. |
+| [`SymmetricPowerReading`](SymmetricPower/SymmetricPowerReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identifies the literal bounded ordered-row assignment range and the computed residue cell with the original linear-factor coefficient. |
+| [`ColumnReading`](SymmetricPower/ColumnReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Proves the original homogeneous degree condition supplies a column search witness and identifies the decoded word's exact histogram. |
+| [`SymmetricPowerFromExponents`](SymmetricPower/SymmetricPowerFromExponents.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Uses the computed input column word to read the original symmetric-power coefficient directly from the exponent histograms. |

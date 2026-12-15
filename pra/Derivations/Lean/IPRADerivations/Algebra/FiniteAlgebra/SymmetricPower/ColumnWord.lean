@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAssignmentHistogram
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.AssignmentHistogram
 import IPRADerivations.Foundations.BooleanizationCorollaries
 
 /-!
