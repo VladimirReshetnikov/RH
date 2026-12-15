@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockTables
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainTensor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainCovariance
 
 /-! The full expansion with an arbitrary list of power indices in each
 term equals the single-occurrence expansion on the computed tables.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainTensor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainCovariance
 
 /-! A finite rational weighted sum of the two families evaluated at
 the same sample and the same parameter. -/

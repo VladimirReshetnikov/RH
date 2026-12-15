@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialJet
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalFiniteFubini
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumLinearity
 
@@ -10,10 +10,9 @@ set_option autoImplicit false
 set_option maxHeartbeats 1450000
 set_option maxRecDepth 7800
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetChain
+namespace LeanProofs.IPRA.Analysis.RationalKernel
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_associative multiply_commutative)
 open RationalFiniteSum (sum subst_sum)
@@ -79,10 +78,11 @@ theorem column_value (j N y : PTm n) :
   rw [first_at]
   exact .eqRefl _
 
+#print axioms value_eq
 #print axioms sum_eq
 #print axioms first_at
 #print axioms second_at
 #print axioms row_value
 #print axioms column_value
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetChain
+end LeanProofs.IPRA.Analysis.RationalKernel

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualIntegralPair
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainTensor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainCovariance
 
 /-! Pair a finite sum of source functionals by interchanging the source
 index and the summand index. The degree projection stays on the source. -/

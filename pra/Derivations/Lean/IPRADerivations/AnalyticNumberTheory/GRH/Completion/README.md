@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,717 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,715 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -45,7 +45,7 @@ Census of 14 December 2026, by filename prefix. The subjects are taken from the 
 | `TerminalIndex*` | 147 | 11–12 Dec | Index and price tests in the monic quotient. |
 | `TerminalRate*` | 83 | 12–13 Dec | The rate account of a sample: ceilings, margins and the balance. |
 | `Ordinary*` | 87 | 12–13 Dec | Criteria for the RH judgment (samples, generated models, determinant witnesses and cases) and the equivalences `OrdinaryDerivability`, `OrdinaryModelDerivability`, `OrdinaryDominantDerivability`, `OrdinaryHypothesisDerivability`. |
-| `TerminalJet*` | 47 | 13 Dec | Divisibility of integral homogeneous jets (the factorial estimate). |
+| `TerminalJet*` | 45 | 13 Dec | Divisibility of integral homogeneous jets (the factorial estimate). |
 | `TerminalModel*` | 46 | 12–13 Dec | Countable models of the axioms applied to the terminal bounds: `TerminalModelScalar.rh_of_models`, hulls, generated models. |
 | `TerminalDeterminant*` | 56 | 13 Dec | The determinant claim: the product inequality, the dimensions, the schedule and the norm test. |
 | `RHRoot*` | 7 | 9–12 Dec | The root exclusion: `RHRootGuardExclusion.rh_of_root_exclusion` and its form in countable models. |
