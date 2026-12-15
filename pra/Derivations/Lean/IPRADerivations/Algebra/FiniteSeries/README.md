@@ -44,6 +44,13 @@ projection.
 
 [FourthPowerExtension](FourthPowerExtension.lean) and [FourthPowerParameter](FourthPowerParameter.lean) realize X = Z⁴ + δ with a linear retraction. The image of X still satisfies the degree-D power relation in the degree-4D algebra.
 
+[ParameterQuotient](ParameterQuotient.lean) and
+[DividedParameter](DividedParameter.lean) recover exact coefficient
+quotients, their dilations and their reductions from one extra
+precision digit. [ProjectedInverse](ProjectedInverse.lean) reduces
+geometric inverses through a coefficient homomorphism and transports
+halves between odd moduli.
+
 ## Choosing a result
 
 | Task | Modules |
