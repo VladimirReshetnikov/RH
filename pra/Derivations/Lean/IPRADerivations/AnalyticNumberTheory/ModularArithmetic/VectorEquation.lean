@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceVector
 import IPRADerivations.Core.LogicTactics
 
@@ -9,14 +9,12 @@ the packed representation of the target vector. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr packed_vectors_eq_of_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -37,4 +35,4 @@ theorem solve_vector (q D c B Z : PTm n)
 
 #print axioms solve_vector
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic

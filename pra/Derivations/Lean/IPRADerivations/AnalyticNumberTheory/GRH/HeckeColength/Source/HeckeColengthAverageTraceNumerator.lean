@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMinorBlock
 
 /-! The Cramer numerator for the original restricted averaging trace,

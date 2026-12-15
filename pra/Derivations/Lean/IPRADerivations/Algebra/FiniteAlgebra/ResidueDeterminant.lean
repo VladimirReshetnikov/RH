@@ -1,12 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueFoldLinearity
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueFoldLinearity
 import IPRADerivations.Foundations.RuntimePermutationInverse
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueUnitFold
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 
 /-!
-# Determinant in the coded Hecke residue algebra
+# Determinant in the coded residue algebra
 
 The retained permutation words select the actual matrix entries. Their
 products use the same residue tensor and their signs are read in the

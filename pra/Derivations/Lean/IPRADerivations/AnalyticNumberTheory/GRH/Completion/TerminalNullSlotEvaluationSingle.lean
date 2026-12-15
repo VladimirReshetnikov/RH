@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSlotEvaluationValue
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueUnitFold
 
 /-! Read the monomial of one variable, allowing unreduced input vectors. -/
 

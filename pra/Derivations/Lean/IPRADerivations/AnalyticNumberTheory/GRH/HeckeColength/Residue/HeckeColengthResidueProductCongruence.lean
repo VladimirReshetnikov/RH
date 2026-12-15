@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixCongruence
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 
 /-! The literal determinant factors depend only on the original residue coordinates. -/
 

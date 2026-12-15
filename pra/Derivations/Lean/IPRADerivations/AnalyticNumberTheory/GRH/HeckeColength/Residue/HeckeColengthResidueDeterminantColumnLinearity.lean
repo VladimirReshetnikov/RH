@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 
 /-! The retained determinant words index their factors by column,
 so a changed column changes the same factor in every retained word. -/

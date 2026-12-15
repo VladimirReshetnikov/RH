@@ -1,0 +1,38 @@
+# Finite algebras
+
+Back to [Algebra](../README.md).
+
+A multiplication table gives the coefficients of each product of two
+basis vectors. The width and the entries can be terms of iPRA.
+
+## Exact evaluation
+
+[BasisEmbedding](BasisEmbedding.lean) proves that the double sum for a
+coordinate computes multiplication under any embedding satisfying the
+basis identities. [Products](Products.lean), [WeightedSums](WeightedSums.lean)
+and [RowAction](RowAction.lean) give the corresponding rules for finite
+products, weighted sums and row actions in a commutative semiring.
+
+## Residues
+
+[ResidueProducts](ResidueProducts.lean) proves the coordinate laws
+modulo a positive integer. [ResidueAlgebra](ResidueAlgebra.lean)
+assembles the results into vectors and iterates multiplication.
+
+- [Addition](ResidueAdd.lean), [weighted sums](ResidueSums.lean),
+  [iterated sums](ResidueVectorSumFold.lean) and
+  [coordinate lookup](ResidueVectorSumReading.lean) handle finite sums.
+- A product with a [zero factor](ResidueZeroFold.lean) vanishes.
+  [One exceptional factor](ResidueUnitFold.lean) determines a product
+  whose other factors equal the specified identity vector.
+  [Linearity](ResidueFoldLinearity.lean) applies at one factor.
+- [ResidueDeterminant](ResidueDeterminant.lean) computes a signed
+  permutation sum, proves row addition and reads its determinant.
+
+## Rational representatives
+
+[ClearedCoordinates](ClearedCoordinates.lean) relates a rational vector
+to the residues of a common multiple of its entries.
+[RationalProducts](RationalProducts.lean) multiplies the two clearing
+factors at fixed prime-power precision. [CyclicTensor](CyclicTensor.lean)
+encodes multiplication modulo Xᵐ − 1 independently of the precision.

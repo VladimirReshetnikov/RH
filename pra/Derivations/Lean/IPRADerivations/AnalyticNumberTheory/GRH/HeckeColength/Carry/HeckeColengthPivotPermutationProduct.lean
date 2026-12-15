@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotPermutation
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 
 /-!
 # The nonidentity residue products of the carrying determinant vanish
