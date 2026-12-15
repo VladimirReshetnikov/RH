@@ -552,6 +552,8 @@ to recover index divisibility from divisibility by total degree.
 
 [RationalWordOrder](RationalWordOrder.lean) bounds the first possible packed coefficient of a rational prefactor times a power and proves vanishing for the all-zero prefactor.
 
+[RationalWordCombination](RationalWordCombination.lean) proves that packing a weighted table agrees with the weighted sum of the packed tables. [RationalWordLinear](RationalWordLinear.lean) combines the resulting word reads with a common right factor and a common denominator.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

@@ -805,3 +805,19 @@ and one integral prefactor A. Every requested coefficient must equal
 the matching coefficient of A B⁵ divided by 28ʲ. On an identically
 zero slice the [zero prefactor](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordOrder.lean)
 works in every degree without any hypothesis on B.
+
+## Weighted expansions at three
+
+[three_source_of_weighted_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeWeightedGrid.lean)
+accepts an internal finite sum of products instead of a single
+prefactor. The common fifth power B⁵ and denominator 28ʲ are fixed.
+The input weights and prefactors may vary across the summands but
+must be integral at three and chosen for the entire degree.
+
+[Weighted convolution](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalConvolutionLinear.lean)
+interchanges the degree and summation indices. The
+[combined table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedPolynomial.lean)
+is integral at three. [Packing](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordCombination.lean)
+and [reading a word](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordLinear.lean)
+give exact identities before reduction. The theorem still needs the
+actual vacuum expansion, its scale and the constant coefficient check.
