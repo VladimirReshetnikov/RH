@@ -159,6 +159,11 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N M x y : PTm n)
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF f) N x + ap2 (sumF g) M y) := by
   ipra_sum_lin on N
 
+-- The optional keyword stays local to the tactic, even when the bound is named `on`.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (on M x y : PTm n) :
+    Γ ⊢[PRAAx] le (ap2 (sumF f) on x) (ap2 (sumF f) on x + ap2 (sumF g) M y) := by
+  ipra_sum_lin on on
+
 -- 1k. Negative `ipra_sum_lin` checks
 private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N M K x y : PTm n) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF f) N x) := by

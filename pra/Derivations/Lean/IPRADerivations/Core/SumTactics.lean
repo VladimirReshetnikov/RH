@@ -2334,7 +2334,7 @@ private def runFubini (atHyp? : Option Ident) : TacticM Unit := do
 automated bounded linear sum induction via `qfIndUpTo_of_eq`, differentiating linear/monotone sum
 combinations without unfolding body abbreviations and entering the remaining pointwise invariant
 subgoal via `ipra_enter`. -/
-syntax "ipra_sum_lin" (" on " term:max)? (" [" ident "]")? (" with " "[" ipraCarry,* "]")?
+syntax "ipra_sum_lin" (&" on " term:max)? (" [" ident "]")? (" with " "[" ipraCarry,* "]")?
   (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 /-- `ipra_sum_unfold (at h)? (using [l₁, …])?`:
