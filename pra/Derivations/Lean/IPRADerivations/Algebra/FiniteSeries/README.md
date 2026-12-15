@@ -1275,3 +1275,6 @@ comparison under dilation by p.
 [ScalarResidueInput](ScalarResidueInput.lean) recovers the scalar input
 test from a single projected row. The two directions use the same
 [coefficient identity](CoefficientTest.lean) for the cleared series.
+
+[MonicUnitProjection](MonicUnitProjection.lean) projects the unit and its
+scalar multiples using [basis projection](../FiniteAlgebra/Monic/BasisProjection.lean).

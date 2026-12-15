@@ -31,12 +31,7 @@ theorem projection_hom (p Q D I R S s : PTm n)
   have big := le_trans Common.one_le_two hQ
   refine Prf.andI ((project_body _ _ _).eqTrans (project_zero _ _ _ _ hD)) ?_
   refine Prf.andI ((project_body _ _ _).eqTrans (project_unit _ _ _ _ _ _ _ hp hQ hi hD hR)) ?_
-  refine Prf.andI ?_ ?_
-  · ipra_enter with [pos,big,hd,hD] using [subst_homAdd,dvd]
-    unfold homAdd
-    refine (project_body _ _ _).eqTrans ?_
-    exact (project_sum _ _ _ _ _ _ pos big hd hD).eqTrans
-      (sum_congr _ _ (project_body _ _ _).eqSymm (project_body _ _ _).eqSymm)
+  refine Prf.andI (MonicCoefficients.project_additive p Q D I pos big hd hD) ?_
   · ipra_enter with [hp,hQ,hd,hi,hD,hR,low] using [subst_homMul,dvd,subst_lowZero]
     unfold homMul
     refine (project_body _ _ _).eqTrans ?_

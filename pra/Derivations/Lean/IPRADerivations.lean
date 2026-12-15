@@ -820,6 +820,9 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryFrobeniusAction
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFrobeniusLeading
 import IPRADerivations.Algebra.DividedPowers.OrdinaryModulus
 import IPRADerivations.Algebra.DividedPowers.TranslatedFrobeniusAction
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.BasisProjection
+import IPRADerivations.Algebra.FiniteSeries.MonicUnitProjection
+import IPRADerivations.Algebra.DividedPowers.TranslatedOrbit
 import IPRADerivations.Algebra.PolynomialResidueTransfer
 import IPRADerivations.Algebra.DividedPowers.OddMapResidue
 import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction

@@ -550,6 +550,10 @@ velocity and sign on the integral model. For compatible tables it
 then proves the action and its residue in iPRA, using
 [projection of multiples of p](../FiniteSeries/ProjectDivisibleScale.lean).
 
+[TranslatedOrbit](TranslatedOrbit.lean) uses one symmetry to select a
+coordinate by averaging. The scalar action can come from a separate
+map, as long as it acts on the same translated series.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
