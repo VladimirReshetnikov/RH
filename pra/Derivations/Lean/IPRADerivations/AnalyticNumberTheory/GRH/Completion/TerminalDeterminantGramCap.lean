@@ -61,7 +61,7 @@ theorem under_weaken {A B D : PTm n} {a b : ZT n} (hD : Γ ⊢[PRAAx] le one D)
 
 /-- The argument of `TerminalDeterminantProduct.absolute_under`. It is
 repeated so that this module does not rest on the determinant factors. -/
-private theorem rational_under (q U V D : PTm n) (b : ZT n)
+theorem rational_under (q U V D : PTm n) (b : ZT n)
     (hq : Γ ⊢[PRAAx] nonzero q) (cap : Γ ⊢[PRAAx] bounded (embed q) U V)
     (rate : Γ ⊢[PRAAx] under U V D b) :
     Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D b := by

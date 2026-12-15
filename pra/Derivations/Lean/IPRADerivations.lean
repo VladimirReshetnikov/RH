@@ -13195,6 +13195,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianFirstBlockDet
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivot
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramMixedHadamard
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramProjection
@@ -17974,4 +17975,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGr
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCertificate
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalEmbeddedBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCeiling
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramColumnBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
