@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedSquare
 import IPRADerivations.Algebra.FiniteSeries.JetMapScale
 import IPRADerivations.Algebra.FiniteSeries.JetMapGaps
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.HalfReduction
+import IPRADerivations.Algebra.FiniteSeries.ProjectedScalars
 
 /-! Project the complete ramified expansion, including its two different representatives of one half. -/
 
@@ -20,17 +20,7 @@ open ModularArithmetic (halfUnit subst_halfUnit half_reduction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem half_projection (p Q D I : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p) (hQ : Γ ⊢[PRAAx] le one Q)
-    (hdiv : Γ ⊢[PRAAx] dvd p Q) (hD : Γ ⊢[PRAAx] le I D)
-    (op : Γ ⊢[PRAAx] rem p two ≐ one) (oQ : Γ ⊢[PRAAx] rem Q two ≐ one) :
-    Γ ⊢[PRAAx] homScale projectBody Q D p I (pairT p I) (halfUnit Q) (halfUnit p) := by
-  unfold homScale
-  ipra_enter with [hp,hQ,hdiv,hD,op,oQ] using [dvd,subst_halfUnit]
-  refine (project_body _ _ _).eqTrans ?_
-  refine (project_scale _ _ _ _ _ _ hp hQ hdiv hD).eqTrans ?_
-  exact (scalar_residue_congr _ _ _ _ _ hp (half_reduction _ _ hp hQ hdiv op oQ)).eqTrans
-    (scalar_right_congr _ _ _ (project_body _ _ _).eqSymm)
+export LeanProofs.IPRA.Algebra.FiniteSeries (half_projection)
 
 theorem project_head_half (p Q D I R S s N A : PTm n)
     (h : Γ ⊢[PRAAx] coeffHom projectBody Q D R S p I zero s (pairT p I))
@@ -52,7 +42,6 @@ theorem project_ramified_series (p Q D I R S s N A t : PTm n)
   exact jet_add_congr _ _ _ ((jet_map_add _ _ _ _ _ _ _ _ _ _ _ _ _ h).eqTrans
     (jet_add_congr _ _ _ gap gap)) (jet_map_diagonal_tail _ _ _ _ _ _ _ _ _ _ _ _ _ _ h)
 
-#print axioms half_projection
 #print axioms project_head_half
 #print axioms project_ramified_series
 

@@ -36,6 +36,8 @@ projection.
 
 [MonicProjectionHom](MonicProjectionHom.lean) proves that truncation gives a coefficient homomorphism once it preserves multiplication. The power basis and coordinate laws supply the unit and additive parts.
 
+[ProjectedScalars](ProjectedScalars.lean) transports scaling across a projection whenever the scalar codes agree at the lower modulus. This includes the two representatives of one half at odd moduli.
+
 ## Choosing a result
 
 | Task | Modules |

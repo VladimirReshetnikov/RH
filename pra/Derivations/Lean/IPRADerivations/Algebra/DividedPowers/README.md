@@ -680,6 +680,8 @@ degree-seven map.
 
 [RamifiedDenominatorRows](RamifiedDenominatorRows.lean) extracts a denominator code and a correction from a normalized residue and a factor of the speed. [RamifiedThetaExistence](RamifiedThetaExistence.lean) uses prime reduction and the integral velocity to prove the full theta test for this code.
 
+[TableScaledDifference](TableScaledDifference.lean) reads an exact equality of scaled coefficient codes from a constant-table identity modulo a principal ideal. It uses the unit reduction law and applies at any positive table length.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
