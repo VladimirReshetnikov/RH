@@ -451,6 +451,8 @@ import IPRADerivations.Algebra.FiniteSeries.MapSeparation
 import IPRADerivations.Algebra.FiniteSeries.NumeralSeparator
 import IPRADerivations.Algebra.FiniteSeries.LiftNormSeparator
 import IPRADerivations.Algebra.FiniteSeries.PrimitiveProduct
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FirstDivisiblePower
+import IPRADerivations.Algebra.FiniteSeries.PrimitivePowerDivisor
 import IPRADerivations.Algebra.FiniteSeries.PrimitiveNorm
 import IPRADerivations.Algebra.FiniteSeries.EulerOperator
 import IPRADerivations.Algebra.FiniteSeries.LogProduct

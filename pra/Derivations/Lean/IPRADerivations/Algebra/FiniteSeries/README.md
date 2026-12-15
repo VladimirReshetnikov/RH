@@ -898,6 +898,8 @@ needed for an inverse norm at three.
 
 [PrimitiveProduct](PrimitiveProduct.lean) reduces the generator test at a product of two periods to the two complementary powers. [PrimitiveNorm](PrimitiveNorm.lean) applies this to a quadratic lift. A scalar test for the inverse norm accounts for the factor p−1, leaving the order p+1 test on the original coefficient raised to p−1.
 
+[PrimitivePowerDivisor](PrimitivePowerDivisor.lean) removes any factor dividing a power of the known period. The [first divisible power](../../AnalyticNumberTheory/ModularArithmetic/FirstDivisiblePower.lean) gives a separating exponent. For an odd prime and p+1 = 2^t u, the scalar norm accounts for the whole dyadic factor. Only the order-u test remains on the unlifted coefficient.
+
 ## Coefficients in a tower
 
 [TowerEvaluation](TowerEvaluation.lean) and [TowerLinear](TowerLinear.lean)

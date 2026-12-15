@@ -69,6 +69,13 @@ theorem coeff_power_commute (q F R S A i j : PTm n)
     ((coeff_power_congr _ _ _ _ (.eqRefl _) (mul_comm _ _)).eqTrans
       (coeff_power_mul _ _ _ _ _ _ _ hq hF hR))
 
+theorem coeff_power_factor_period (q F R S Z a b : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
+    (period : Γ ⊢[PRAAx] coeffPower q F R S Z (a*b) ≐ coeffUnit q F R S) :
+    Γ ⊢[PRAAx] coeffPower q F R S (coeffPower q F R S Z b) a ≐ coeffUnit q F R S :=
+  (coeff_power_commute _ _ _ _ _ _ _ hq hF hR).eqTrans
+    ((coeff_power_mul _ _ _ _ _ _ _ hq hF hR).eqSymm.eqTrans period)
+
 theorem coeff_power_product (p F R S A B k : PTm n)
     (hp : Γ ⊢[PRAAx] le two p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F)) :
     Γ ⊢[PRAAx] coeffPower p F R S (coeffMul p F R S A B) k ≐
@@ -89,6 +96,7 @@ theorem coeff_power_product (p F R S A B k : PTm n)
 #print axioms coeff_power_add
 #print axioms coeff_power_mul
 #print axioms coeff_power_commute
+#print axioms coeff_power_factor_period
 #print axioms coeff_power_product
 
 end LeanProofs.IPRA.Algebra.FiniteSeries

@@ -59,8 +59,7 @@ theorem primitive_residue_product (p k F R S Z a b : PTm n)
     (right : Γ ⊢[PRAAx] primitiveResidue p k F R S (coeffPower (pw p k) F R S Z a) b) :
     Γ ⊢[PRAAx] primitiveResidue p k F R S Z (a*b) := by
   have hq := le_trans hp (le_base_pw hk)
-  have cycle := (coeff_power_mul _ _ _ _ Z b a hq hF hR).eqSymm.eqTrans
-    ((coeff_power_congr _ _ _ _ (.eqRefl _) (mul_comm b a)).eqTrans period)
+  have cycle := coeff_power_factor_period _ _ _ _ _ _ _ hq hF hR period
   unfold primitiveResidue
   ipra_enter [hi,ne] with [hp,hk,hF,hR,ha,cycle,left,right]
     using [pw,subst_primitiveResidue,subst_coeffPower,subst_coeffUnit]
