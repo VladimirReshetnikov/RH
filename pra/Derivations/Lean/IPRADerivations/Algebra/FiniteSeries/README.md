@@ -336,6 +336,27 @@ are applied by the coefficient system's scalar action.
   For equal-length tables built by the sequence constructor, use
   [equality of decoded entries](../../Foundations/SequenceEntries.lean).
 
+### Clearing an exponential and evaluating its product
+
+[Degree shifts](ExponentialDegree.lean) let us [assemble the
+layers](ExponentialLayers.lean) of a cleared exponential.
+[Dilation](ExponentialDilation.lean) and [evaluation on a linear
+form](ExponentialEvaluation.lean) relate the result to the univariate
+calculation. See also [quadratic series](QuadraticSeriesEvaluation.lean).
+The [product with a word table](ClearedWordProduct.lean) agrees with
+the original product on all words of top degree.
+
+The [product law](ClearedExponentialLaws.lean) gives [powers and
+inverses](ClearedExponentialPowers.lean), [removal of a known
+exponential](ClearedFactorDivision.lean) and [products with
+multiplicities](ClearedWeightedProduct.lean). For the [corrected
+series](CorrectedSeries.lean), test divisibility of coefficient
+`j` by `p^j` before evaluating the matrix rows. The test can be
+[transported by a coefficient map](CorrectedSeriesMap.lean).
+[corrected_matrix_top](CorrectedMatrixProduct.lean) uses that one
+test to compute a common prefactor for all words of top degree.
+It allows arbitrary rows, natural multiplicities and a residual table.
+
 ## Products with natural multiplicities
 
 Use [`weightedProduct`](WeightedProduct.lean) to form a product

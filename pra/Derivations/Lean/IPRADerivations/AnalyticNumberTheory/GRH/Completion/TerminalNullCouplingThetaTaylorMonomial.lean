@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorPower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeriesEvaluation
 import IPRADerivations.Algebra.FiniteSeries.EvenMonomialRead
 import IPRADerivations.Algebra.FiniteSeries.MonomialScale
 

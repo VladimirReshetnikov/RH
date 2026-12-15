@@ -765,13 +765,13 @@ The row task now has a univariate sufficient condition.
 uses the explicit series `threeGridTest d S s t`. For each i from
 zero through d, show that every coordinate of coefficient i is
 divisible by 3ⁱ at precision 3²ᵈ. There are no network parameters
-in this test. [correction_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionFactors.lean)
+in this test. [correction_factors](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CorrectedSeries.lean)
 constructs the row prefactors from the quotients for any matrix.
 
 [three_source_of_base_test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeBaseTest.lean)
 reduces the test further to `threeBaseTest d S` in the original
 eight-coordinate algebra. The extension parameters s and t are no
-longer needed. [jet_map_corrected_series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionMap.lean)
+longer needed. [jet_map_corrected_series](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CorrectedSeriesMap.lean)
 maps the entire corrected series, and the explicit quotient witness
 passes to the extension.
 

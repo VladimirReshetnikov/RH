@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeriesEvaluation
 
 /-! # Corrected rational coefficients after a common change of variable
 

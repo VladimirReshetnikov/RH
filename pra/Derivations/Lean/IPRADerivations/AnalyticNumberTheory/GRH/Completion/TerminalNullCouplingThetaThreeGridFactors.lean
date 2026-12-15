@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridPrefactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaResidualFactor
+import IPRADerivations.Algebra.FiniteSeries.CorrectedMatrixProduct
 
 /-! # A row factorization suffices for the entire comparison at three
 
@@ -93,22 +93,16 @@ theorem three_grid_factors (g : PTm 2) (v : FamilyNetwork n) (b d S s t A y e : 
   let R := weightedRoot q p u
   let x := quarticData q p D s t u
   let c := (threeCoefficients d S s).1
-  let B := tripleData q F T t d L M (pairT c x)
-  let V := tripleData q F T t d L (threeGridCurve k S s t d) (formData q F T t d L M)
   have hp : Γ ⊢[PRAAx] Primes.prime p := prime_num 3 1 (by decide) (by decide) (by decide)
   obtain ⟨hq,hF,hT,_⟩ := three_trace_inputs k s t (le_trans hd (le_add_left d d))
   have maps := quartic_split_linear q p D S s t u hq inert_three_width
   have low : Γ ⊢[PRAAx] correctionOrder slopeProgram q D c := slope_program_order _ _ _ _ _ _ _ _
   have ord := correction_chain slopeProgram quarticEmbedding q D R S F T t c x low maps.andE₁.andE₂.andE₂.andE₁
-  have rows := matrix_taylor_orders threeProgram q F T t d L M (pairT c x) m ord
-  have sum := word_orders_prefix _ _ _ _ _ _ _ _ W _ rows (le_refl m)
-  have split := cleared_residual_factor (evalFormBody matrixRowBody) (matrixTaylorBody threeProgram) g
-    p k F T t X d L (threeGridResidual v b d S s t A) m W V B y hp hq hF hT rows factors
-  have top := cleared_product_top p k F T t X d L U (threeGridSum v b d S s t) (quo d two) e
-    hp hF sum.andE₁ sum.andE₂ word
+  have top := matrix_factor_top threeProgram g p k F T t X d L (threeGridResidual v b d S s t A)
+    m W (threeGridCurve k S s t d) M (pairT c x) y e hp hq hF hT ord factors word
   refine Prf.eqTrans ?_ (entry_congr (three_grid_rows v b d S s t A hd) (.eqRefl i))
   exact word_rescale_entry_congr _ _ _ _ _ _ _ (word_index_lt _ _ _ _ word (le_refl d))
-    (top.eqTrans (entry_congr split.eqSymm (.eqRefl i)))
+    top
 
 #print axioms three_grid_factors
 

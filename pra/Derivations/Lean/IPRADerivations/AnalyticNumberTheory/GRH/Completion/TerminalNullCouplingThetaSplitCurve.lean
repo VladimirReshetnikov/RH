@@ -1,5 +1,6 @@
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeriesEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSubstitution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedInverse
+import IPRADerivations.Algebra.FiniteSeries.ClearedExponentialPowers
 
 /-! # Separate the possibly nonintegral quadratic coefficient
 
@@ -25,10 +26,6 @@ open LeanProofs.IPRA.Algebra.DividedPowers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def quadraticTerm (q F R S N h Z : PTm n) :=
-  jetAct q F R S N h (jetPower q F R S N Z two)
-ipra_subst quadraticTerm [subst_jetAct,subst_jetPower]
-
 def splitCurve (p k F R S d L a h Z : PTm n) :=
   let q := pw p k
   let N := wordLength d L
@@ -37,13 +34,6 @@ def splitCurve (p k F R S d L a h Z : PTm n) :=
   jetMul q F R S N T (clearedExp p k F R S (coeffUnit q F R S) d L Q (quo d two))
 ipra_subst splitCurve [subst_jetMul,subst_thetaTaylor,subst_quadraticTerm,subst_clearedExp,
   subst_wordLength,subst_coeffZero,subst_coeffUnit,pw,quo]
-
-theorem quadratic_support (q F R S d L h Z : PTm n)
-    (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) q F (wordLength d L) Z) :
-    let N := wordLength d L
-    Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) q F N (quadraticTerm q F R S N h Z) :=
-  jet_support_act _ _ _ _ _ _ _ _ _
-    (jet_support_power _ _ _ _ _ _ _ _ _ (word_mask_zero _ _) (word_support_closed _ _) supp)
 
 theorem split_curve_support (p k F R S d L a h Z : PTm n)
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) Z) :
@@ -66,7 +56,6 @@ theorem split_curve_unit (p k F R S d L a h Z : PTm n)
   exact cleared_exp_unit _ _ _ _ _ _ _ _ _ hp hq hF hR (quadratic_support _ _ _ _ _ _ _ _ supp)
     (jet_vanish_act _ _ _ _ _ _ _ _ (jet_vanish_power _ _ _ _ _ _ _ _ low))
 
-#print axioms quadratic_support
 #print axioms split_curve_support
 #print axioms split_curve_unit
 

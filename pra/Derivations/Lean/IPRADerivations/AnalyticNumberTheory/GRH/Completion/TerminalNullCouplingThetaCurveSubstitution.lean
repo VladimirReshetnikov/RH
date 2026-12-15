@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedExp
 
 /-! # Evaluate cleared theta and parameter series at a packed argument
 

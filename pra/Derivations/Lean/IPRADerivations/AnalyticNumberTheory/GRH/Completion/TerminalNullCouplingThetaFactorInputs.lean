@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaResidualFactor
+import IPRADerivations.Algebra.FiniteSeries.ClearedWeightedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveInputs
 
 /-! Read the factor equations and the bounds on the arguments at a generator.

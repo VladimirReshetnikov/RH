@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedProduct
+import IPRADerivations.Algebra.FiniteSeries.ClearedWordProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaNetworkLift
 
 /-! Normalize the homogeneously cleared source at the original precision.

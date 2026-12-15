@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaExponentialConstant
+import IPRADerivations.Algebra.FiniteSeries.ClearedExponentialLaws
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProgram
 import IPRADerivations.Algebra.FiniteSeries.ConstantCoefficient
 import IPRADerivations.Algebra.FiniteSeries.TaylorConstant

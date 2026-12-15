@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeriesEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProgram
 import IPRADerivations.Algebra.FiniteSeries.EvaluationArgument
 import IPRADerivations.Algebra.DividedPowers.TranslatedSeries

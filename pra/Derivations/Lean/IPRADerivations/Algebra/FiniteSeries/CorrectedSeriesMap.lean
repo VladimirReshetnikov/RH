@@ -1,20 +1,23 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateCorrection
+import IPRADerivations.Algebra.FiniteSeries.CorrectedSeries
 import IPRADerivations.Algebra.FiniteSeries.MapIndexDivisibility
 import IPRADerivations.Algebra.FiniteSeries.ScaledActionMap
 
-/-! # Map the corrected series before applying the index divisibility test -/
+/-! # Map the corrected series before testing index divisibility -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2300000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem jet_map_order_exp (φ : PTm 2) (p k D R S J r s x X N A m : PTm n)
     (hq : Γ ⊢[PRAAx] le one (pw p k))
@@ -48,4 +51,4 @@ theorem jet_map_corrected_series (φ f : PTm 2) (p k D R S J r s x X Z d Y y : P
 #print axioms jet_map_order_exp
 #print axioms jet_map_corrected_series
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

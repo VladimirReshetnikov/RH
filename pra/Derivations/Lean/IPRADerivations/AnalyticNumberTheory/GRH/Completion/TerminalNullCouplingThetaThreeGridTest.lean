@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionFactors
+import IPRADerivations.Algebra.FiniteSeries.CorrectedSeries
 
 /-! # One divisibility test at three, independent of the network and copy count -/
 

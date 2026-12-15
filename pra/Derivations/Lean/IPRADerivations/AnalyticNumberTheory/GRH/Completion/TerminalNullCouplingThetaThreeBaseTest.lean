@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionMap
+import IPRADerivations.Algebra.FiniteSeries.CorrectedSeriesMap
 
 /-! # Test the corrected univariate series in the original algebra at three
 

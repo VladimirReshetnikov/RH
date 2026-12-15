@@ -1,24 +1,26 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
+import IPRADerivations.Algebra.FiniteSeries.ExponentialOrder
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLinear
 import IPRADerivations.Algebra.FiniteSeries.EvaluationProduct
 
 /-! # Evaluation of the cleared exponential
 
-The clearing weight and the monic coefficient are independent of the
-series argument. Substitution therefore acts only on its powers.
--/
+The clearing weights and distinguished coefficient stay fixed while
+substitution acts on the powers of the argument. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1300000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem eval_jet_main_term (p k F R S X u d N Z A i a : PTm n)
     (hq : Γ ⊢[PRAAx] le two (pw p k)) (hF : Γ ⊢[PRAAx] le one F)
@@ -50,4 +52,4 @@ theorem eval_order_exp (p k F R S X d N Z A m a : PTm n)
 #print axioms eval_jet_main_term
 #print axioms eval_order_exp
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

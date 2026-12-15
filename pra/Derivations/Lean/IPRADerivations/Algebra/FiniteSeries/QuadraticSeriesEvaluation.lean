@@ -1,36 +1,39 @@
+import IPRADerivations.Algebra.FiniteSeries.ExponentialEvaluation
+import IPRADerivations.Algebra.FiniteSeries.ExponentialDilation
 import IPRADerivations.Algebra.FiniteSeries.QuadraticSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSplitCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedOrder
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMonomial
 import IPRADerivations.Algebra.FiniteSeries.LinearOrder
 
-/-! # Substitution in the isolated quadratic exponential
-
-Compute the exponential on a univariate monomial. Its evaluation
-has exactly the quadratic offset required for clearing. -/
+/-! # Substitute a linear form into a quadratic exponential -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1700000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-export LeanProofs.IPRA.Algebra.FiniteSeries (quadraticSeries subst_quadraticSeries order_exp_congr
-  quadratic_series_initial quadratic_rescale rescale_order_exp)
+def quadraticTerm (q F R S N h Z : PTm n) :=
+  jetAct q F R S N h (jetPower q F R S N Z two)
+omit [Coefficients] in
+ipra_subst quadraticTerm [subst_jetAct,subst_jetPower]
 
-theorem eval_quadratic_series (p k F R S d L h Z : PTm n)
+theorem quadratic_support (q F R S d L h Z : PTm n)
+    (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) q F (wordLength d L) Z) :
+    let N := wordLength d L
+    Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) q F N (quadraticTerm q F R S N h Z) :=
+  jet_support_act _ _ _ _ _ _ _ _ _
+    (jet_support_power _ _ _ _ _ _ _ _ _ (word_mask_zero _ _) (word_support_closed _ _) supp)
+
+theorem eval_quadratic_series [ModularCoefficients] (p k F R S d L h Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) Z)
@@ -51,6 +54,7 @@ theorem eval_quadratic_series (p k F R S d L h Z : PTm n)
   exact (eval_jet_monomial _ _ _ _ _ _ _ _ _ _ hq hF hR low (le_refl _)).eqTrans
     (offset_linear_act_power q F R S d L p h Z two hq hF hR supp hom).eqSymm
 
+#print axioms quadratic_support
 #print axioms eval_quadratic_series
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

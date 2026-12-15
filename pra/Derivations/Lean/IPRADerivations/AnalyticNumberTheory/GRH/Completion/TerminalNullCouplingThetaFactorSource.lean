@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaResidualFactor
+import IPRADerivations.Algebra.FiniteSeries.ClearedWeightedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedJet
 
 /-! Assemble the source for the actual Fourier family.
