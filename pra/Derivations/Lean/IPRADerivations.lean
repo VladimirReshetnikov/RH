@@ -2018,6 +2018,8 @@ import IPRADerivations.Algebra.RamifiedQuadraticBasis
 import IPRADerivations.Algebra.SimpleResidueKernel
 import IPRADerivations.Algebra.PrincipalLocalDomain
 import IPRADerivations.Algebra.SimpleResidueLocal
+import IPRADerivations.Algebra.SimpleResidueLocalization
+import IPRADerivations.Algebra.SimpleResidueGenerator
 import IPRADerivations.Algebra.RamifiedQuadraticLocal
 import IPRADerivations.Algebra.RamifiedRoot
 import IPRADerivations.Algebra.LocalResidueUnits

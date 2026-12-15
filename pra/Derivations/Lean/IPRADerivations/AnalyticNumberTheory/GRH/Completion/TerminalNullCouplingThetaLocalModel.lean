@@ -1,3 +1,5 @@
+import IPRADerivations.Algebra.SimpleResidueLocalization
+import IPRADerivations.Algebra.SimpleResidueGenerator
 import IPRADerivations.Algebra.LocalResidueUnits
 import IPRADerivations.Algebra.SimpleResidueLocal
 import IPRADerivations.Algebra.RamifiedQuadraticLocal
@@ -65,6 +67,30 @@ theorem nonsplit_local_model {L : Type*} [CommRing L] [IsDomain L] [CharZero L] 
     exact ⟨b, hb, fun d S hd =>
       ⟨fun degree => (ns (disjoint degree)).elim, fun _ s => tests d S s hd⟩⟩
 
+/-- Start with the tangent over the common coefficient domain and
+localize at a simple root of any monic relation of its generator. -/
+theorem nonsplit_order_model {L : Type*} [CommRing L] [IsDomain L] [CharZero L]
+    {p₀ r : ℕ} {v : L} {V P : Polynomial L} {π : L →+* ZMod p₀}
+    {g : L} {F : Polynomial ℤ} (monic : F.Monic) (root : Polynomial.aeval g F = 0)
+    (simple : π (Polynomial.aeval g F.derivative) ≠ 0)
+    (clear : ∀ x : L, ∃ B A : Polynomial ℤ,
+      π (Polynomial.aeval g B) ≠ 0 ∧ Polynomial.aeval g B * x = Polynomial.aeval g A)
+    (tangent : TangentCoordinate v (-((2*r+1 : ℕ) : L)) V P r)
+    (prime₀ : p₀.Prime) (good : (π v)^4 ≠ 64)
+    (place : 2*r+1 = p₀ ∨ ¬ IsSquare (-((2*r+1 : ℕ) : ZMod p₀))) :
+    let p := (num p₀ : PTm n)
+    ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
+    ∀ d S : PTm n, (Γ ⊢[PRAAx] le one d) →
+      (2*r+1 = p₀ → ramifiedModelTests Γ p b d S) ∧
+      (¬ IsSquare (-((2*r+1 : ℕ) : ZMod p₀)) → ∀ s, inertModelTests r Γ p b d S s) := by
+  haveI : Fact p₀.Prime := ⟨prime₀⟩
+  obtain ⟨presentation⟩ := SimpleResiduePresentation.of_monic monic root simple clear
+  obtain ⟨M, ringM, domainM, charM, localM, ι, χ, extend, ⟨model⟩⟩ := presentation.localize
+  have coord := tangent.map ι
+  rw [map_neg, map_natCast] at coord
+  exact nonsplit_local_model model coord prime₀ (by rw [extend]; exact good) place
+
 #print axioms nonsplit_local_model
+#print axioms nonsplit_order_model
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
