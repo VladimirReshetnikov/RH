@@ -45,7 +45,7 @@ theorem septic_square_twist {p₀ : ℕ} (hp : p₀.Prime)
       ∃ β z g : PTm n,
         let h := quadraticWeight q F p β
         Γ ⊢[PRAAx] filteredParameterEquation p d F D T t a X ⋏
-          coeffScale q F one h ≐ h ⋏
+          (septicWeightEquation p k F T t a h ⋏ coeffScale q F one h ≐ h) ⋏
           squareIntegralTwist p k F T t d z g (curveSeries p k F T t X d a h) := by
   intro p D F
   haveI : Fact p₀.Prime := ⟨hp⟩
@@ -62,7 +62,7 @@ theorem septic_square_twist {p₀ : ℕ} (hp : p₀.Prime)
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
   have root := septic_extension_root hp residue k D s t u d hk hD
-  obtain ⟨α, β, _, r, P, fixed, sq, slope, _, init, test⟩ :=
+  obtain ⟨α, β, _, r, P, fixed, sq, slope, value, _, init, test⟩ :=
     septic_internal_tests hp mod4 ns k F T t d a hk hd hF ht root
   have eq := parameter d s t hd
   have odd := num_odd (Γ := Γ) (p := p₀) (Nat.odd_iff.mpr (by omega))
@@ -71,7 +71,7 @@ theorem septic_square_twist {p₀ : ℕ} (hp : p₀.Prime)
   obtain ⟨z, g, twist⟩ := internal_quadratic_twist p k F T t X d a α (num 7) β r P
     prime hd step hF ht eq.andE₂ odd (noRoot_numeral (c := 7) hp.pos (by simpa using ns))
     fixed sq slope init test
-  exact ⟨β, z, g, .andI eq.andE₁ (.andI (((slope.scale p).scale _).scale _).normalized twist)⟩
+  exact ⟨β, z, g, .andI eq.andE₁ (.andI (.andI value (((slope.scale p).scale _).scale _).normalized) twist)⟩
 
 #print axioms septic_square_twist
 

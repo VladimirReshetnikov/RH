@@ -1540,3 +1540,17 @@ norm and the projected slope rows at the same precision.
 This is divisibility before applying the linear return. The returned
 Taylor program still needs to give a simultaneous match to the
 global source after multiplication by a prefactor.
+
+## The quadratic correction at the quartic primes
+
+[Tangent realization](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TangentRealization.lean)
+retains the image of the linear coefficient of the denominator.
+For [the degree-seven map](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticInternalTests.lean)
+this is 2K, where K = a²/3 and K² = 7.
+The same h used in the integral twist now satisfies 7h = −pK.
+The proof cancels two in the odd modulus. It never divides by p.
+
+The [network certificate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
+keeps that equation alongside index divisibility. This specifies
+the weight needed for a change of scale with square −2K. It does
+not yet identify the resulting product with the global source.

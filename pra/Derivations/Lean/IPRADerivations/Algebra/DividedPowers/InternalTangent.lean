@@ -40,30 +40,34 @@ theorem internal_tangent_tests {r : ℕ} (p k D R S d a α j : PTm n)
     ∀ {V P : Polynomial (Carrier c)},
       TangentCoordinate (constantTable c a) (-((2*r+1 : ℕ) : Carrier c)) V P r →
       ∃ β g t T : PTm n, FixedCoefficient c β ∧
+        tableScalar c δ * constantTable c β =
+          initialMap c c _ _ (coeff_hom_identity q D R S zero) hd (P.coeff 1) ∧
         (Γ ⊢[PRAAx] jetRescale q D R S (succ d) α Y ≐ evalJet q D R S d (succ d) Y g) ∧
         (Γ ⊢[PRAAx] entry T zero ≐ coeffUnit q D R S) ∧
         curveThetaTest c a (coeffZero q D) α δ t T (constantTable c (quadraticShift q D δ β)) := by
   intro q c δ Y V P tangent
-  obtain ⟨b, U, Q, W, ids, hv, hp0, slope⟩ :=
+  obtain ⟨b, U, Q, W, ids, hv, hp0, slope, value⟩ :=
     tangent_realization (c := c) (b := c) tangent (coeff_hom_identity q D R S zero) hd a α j
       (ModularArithmetic.odd_power p k odd) inv square (RingHom.id _) rfl
   let β := coeffMul q D R S (coeffUnit q D R S) (coeffScale q D j b)
   have fixed : FixedCoefficient c β := (FixedCoefficient.unit c).mul _
-  have shift : constantTable c (quadraticShift q D δ β) = 2 * Q.coeff 1 := by
-    change constantTable c (quadraticShift c.q c.F δ
-      (coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) (coeffScale c.q c.F j b))) = _
-    unfold quadraticShift
-    rw [constant_table_two, constant_table_scale, constant_table_mul, constant_table_one,
-      _root_.one_mul, constant_table_scale, ← _root_.mul_assoc (tableScalar c δ),
-      table_scalar_inverse c δ j inv, _root_.one_mul, slope]
+  have weight : tableScalar c δ * constantTable c β = Q.coeff 1 := by
+    change tableScalar c δ * constantTable c
+      (coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) (coeffScale c.q c.F j b)) = _
+    rw [constant_table_mul, constant_table_one, _root_.one_mul, constant_table_scale,
+      ← _root_.mul_assoc (tableScalar c δ), table_scalar_inverse c δ j inv, _root_.one_mul, slope]
     rfl
+  have shift : constantTable c (quadraticShift q D δ β) = 2 * Q.coeff 1 := by
+    change constantTable c (quadraticShift c.q c.F δ β) = _
+    unfold quadraticShift
+    rw [constant_table_two, constant_table_scale, weight]
   have degree : tableScalar c δ = 2 * (r : Carrier c) + 1 := by
     rw [table_scalar_num]
     push_cast
     rfl
   obtain ⟨g, t, T, motion, unit, theta⟩ := exists_translated_odd_tests ids hv hp0 p k D R S d a α δ
     (quadraticShift q D δ β) hp hq hD hR hd odd (RingHom.id _) rfl rfl degree shift
-  exact ⟨β, g, t, T, fixed, motion, unit, theta⟩
+  exact ⟨β, g, t, T, fixed, weight.trans value, motion, unit, theta⟩
 
 #print axioms internal_tangent_tests
 

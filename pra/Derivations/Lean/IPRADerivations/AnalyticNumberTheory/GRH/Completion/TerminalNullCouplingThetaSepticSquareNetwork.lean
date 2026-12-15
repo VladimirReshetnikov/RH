@@ -79,7 +79,8 @@ def squareIndex (p d s t u β x : PTm n) :=
   let X := MonicCoefficients.fourthParameter q p D s t u δ
   let a := TableRing.monicFourthRoot p k D s t u δ
   let Y := curveSeries p k F P t X d a (TableRing.quadraticWeight q F p β)
-  correctionOrder logProgram q F x ⋏
+  septicWeightEquation p k F P t a (TableRing.quadraticWeight q F p β) ⋏
+    correctionOrder logProgram q F x ⋏
     indexDivisible p F (succ d) (correctedSeries logProgram p k F P t X d Y x)
 
 theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
@@ -124,7 +125,7 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
   have div := internal_correction_index logProgram p F P t
     (MonicCoefficients.fourthParameter q p D s t u δ) d A (TableRing.quadraticWeight q F p β) z₀ g x
     prime hd hF ht rows.andE₁ rows.andE₂.andE₁ twist
-  refine ⟨Z, x, β, orbit, .andI rows.andE₁ div, ?_⟩
+  refine ⟨Z, x, β, orbit, .andI tests.andE₂.andE₂.andE₁.andE₁ (.andI rows.andE₁ div), ?_⟩
   intro a b S cut L V data
   let y := fourthReturn q p D S s u δ
   let r := residueRelation q p F P

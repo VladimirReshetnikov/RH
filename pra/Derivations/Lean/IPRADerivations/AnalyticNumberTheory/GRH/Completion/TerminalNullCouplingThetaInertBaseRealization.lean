@@ -108,7 +108,7 @@ theorem inert_base_realization {L K : Type*} [CommRing L] [IsDomain L]
   have inv := ModularArithmetic.prime_power_inverse p k δ hp hk unit
   have root := monic_root p k D s u δ hp hk hD odd unit
   have hom := MonicCoefficients.translated_hom q p D S u δ s hq dim
-  obtain ⟨b₁, U, Q, W, ids, hv, hp0, slope⟩ :=
+  obtain ⟨b₁, U, Q, W, ids, hv, hp0, slope, _⟩ :=
     tangent_realization (c := baseCtx) (b := ctx) symmetry hom hd a α (primePowerInverse p k δ)
       (ModularArithmetic.odd_power p k odd) inv root.andE₂ τ base
   have scale := monic_eval_scales q J r s (translatedParameter q p D s u δ) D (table_modulus_pos ctx)

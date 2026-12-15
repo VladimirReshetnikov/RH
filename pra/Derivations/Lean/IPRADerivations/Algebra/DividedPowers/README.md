@@ -737,6 +737,10 @@ the motion and theta tests without a further algebra extension.
 
 [SepticInternalTests](SepticInternalTests.lean) realizes the speed,
 motion and theta test inside the quartic extension.
+ The denominator polynomial has linear term 2K with K = a²/3.
+ [QuadraticWeightSlope](QuadraticWeightSlope.lean) proves 7h = −pK
+ for the correction used in that very test. The logarithm, twist and
+ network construction retain this equation in coefficient codes.
 [InternalQuadraticInput](InternalQuadraticInput.lean) uses the primitive
 quadratic orbit and the full projection to obtain the parameter input.
 [SepticSquareInput](SepticSquareInput.lean) supplies both actions at

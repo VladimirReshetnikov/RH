@@ -50,7 +50,7 @@ theorem septic_square_correction {p₀ : ℕ} (hp : p₀.Prime)
         let h := quadraticWeight q F p β
         Γ ⊢[PRAAx] coeffPower q F T t X D ≐ coeffScale q F p U ⋏
           coeffMul q F T t U V ≐ coeffUnit q F T t ⋏
-          coeffScale q F one h ≐ h ⋏
+          (septicWeightEquation p k F T t a h ⋏ coeffScale q F one h ≐ h) ⋏
           squareIntegralTwist p k F T t d z g (curveSeries p k F T t X d a h) ⋏
           correctionOrder logProgram q F x ⋏
           slopeRows logProgram p k F T t X d a h (pred (pw p two)) x ⋏

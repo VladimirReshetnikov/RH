@@ -53,7 +53,7 @@ theorem septic_square_motion {p₀ : ℕ} (hp : p₀.Prime)
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
   have root := septic_extension_root hp residue k D s t u d hk hD
-  obtain ⟨α, _, g, _, _, fixed, sq, _, sym, _, _⟩ :=
+  obtain ⟨α, _, g, _, _, fixed, sq, _, _, sym, _, _⟩ :=
     septic_internal_tests hp mod4 ns k F T t d a hk hd hF ht root
   obtain ⟨f, action⟩ := act k d s t u hk hd
   exact internal_quadratic_input p d F T t a b (num 7) α g f prime hd hF ht

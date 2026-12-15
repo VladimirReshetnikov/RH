@@ -40,7 +40,8 @@ theorem tangent_realization {R : Type*} [CommRing R] {v : R} {V P : Polynomial R
     (τ : R →+* Carrier c) (base : τ v = constantTable c a) :
     ∃ (a₁ : PTm n) (U Q W : Polynomial (Carrier b)),
       OddIdentities (constantTable b (inst2 f a x)) (constantTable b α) U Q W d ∧
-      U.coeff 0 = 0 ∧ Q.coeff 0 = 1 ∧ Q.coeff 1 = constantTable b (inst2 f a₁ x) := by
+      U.coeff 0 = 0 ∧ Q.coeff 0 = 1 ∧ Q.coeff 1 = constantTable b (inst2 f a₁ x) ∧
+      Q.coeff 1 = initialMap c b f x hom hn (τ (P.coeff 1)) := by
   let χ := (initialMap c b f x hom hn).comp τ
   have sq : constantTable b α ^ 2 = χ (-(δ : R)) := by
     rw [_root_.sq, map_neg, map_natCast, ← table_scalar_num]
@@ -55,7 +56,8 @@ theorem tangent_realization {R : Type*} [CommRing R] {v : R} {V P : Polynomial R
   obtain ⟨a₁, slope⟩ := initial_map_code hom hn (τ (P.coeff 1))
   have ids := (coord.toOddMap twoUnit hi).identities
   rw [value] at ids
-  exact ⟨a₁, _, _, _, ids, coord.v0, coord.p0, (Polynomial.coeff_map _ _).trans slope⟩
+  exact ⟨a₁, _, _, _, ids, coord.v0, coord.p0, (Polynomial.coeff_map _ _).trans slope,
+    Polynomial.coeff_map _ _⟩
 
 #print axioms initial_map_code
 #print axioms tangent_realization

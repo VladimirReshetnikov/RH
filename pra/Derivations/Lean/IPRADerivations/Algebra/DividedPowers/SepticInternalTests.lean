@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.DividedPowers.ScalarImaginaryUnit
 import IPRADerivations.Algebra.DividedPowers.InternalTangent
+import IPRADerivations.Algebra.DividedPowers.QuadraticWeightSlope
 import IPRADerivations.Algebra.DividedPowers.SepticUnitExtension
 import IPRADerivations.Algebra.PolynomialWords.QuadraticNumeral
 import IPRADerivations.Foundations.NumeralParity
@@ -29,6 +30,24 @@ open TableRing OrdinaryRing RationalMap
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- The factor K is a²/3. Retain the weight equation in coefficient codes
+so it can be used at any truncation of the same algebra. -/
+def septicWeightEquation (p k D R S a h : PTm n) :=
+  let q := pw p k
+  let L := coeffScale q D
+  let K := L (primePowerInverse p k (num 3)) (coeffPower q D R S a two)
+  L (num 7) h ≐ L (pred q) (L p K)
+omit [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] in
+ipra_subst septicWeightEquation [pw,subst_coeffScale,subst_coeffPower,
+  LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.subst_primePowerInverse,num]
+
+omit [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] in
+theorem septic_denominator_linear {B : Type*} [CommRing B] (K : B) :
+    (septicP (Polynomial.C K) Polynomial.X).coeff 1 = 2 * K := by
+  simp only [septicP, Polynomial.coeff_add, Polynomial.coeff_mul_X_pow',
+    Polynomial.coeff_mul_X, Polynomial.coeff_one]
+  simp
+
 theorem septic_internal_tests {p₀ : ℕ} (hp : p₀.Prime) (mod4 : p₀ % 4 = 1)
     (ns : ¬ IsSquare (-7 : ZMod p₀)) (k D R S d a : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (hd : Γ ⊢[PRAAx] le one d)
@@ -43,6 +62,7 @@ theorem septic_internal_tests {p₀ : ℕ} (hp : p₀.Prime) (mod4 : p₀ % 4 = 
       ∃ α β g t T : PTm n, FixedCoefficient c α ∧
         (Γ ⊢[PRAAx] coeffMul q D R S α α ≐ coeffScale q D (pred q) (coeffScalar q D R S δ)) ∧
         FixedCoefficient c β ∧
+        (Γ ⊢[PRAAx] septicWeightEquation p k D R S a (quadraticWeight q D p β)) ∧
         (Γ ⊢[PRAAx] jetRescale q D R S (succ d) α Y ≐ evalJet q D R S d (succ d) Y g) ∧
         (Γ ⊢[PRAAx] entry T zero ≐ coeffUnit q D R S) ∧
         curveThetaTest c a (coeffZero q D) α δ t T (constantTable c (quadraticShift q D δ β)) := by
@@ -72,8 +92,23 @@ theorem septic_internal_tests {p₀ : ℕ} (hp : p₀.Prime) (mod4 : p₀ % 4 = 
     (V := septicA (Polynomial.C (tableScalar c j * constantTable c a ^ 2)) Polynomial.X)
     (P := septicP (Polynomial.C (tableScalar c j * constantTable c a ^ 2)) Polynomial.X)
     (by rw [show ((2*3+1 : ℕ) : Carrier c) = 7 by norm_num]; exact tangent)
-  exact ⟨β, g, t, T, fixed, speed, tests⟩
+  obtain ⟨good, value, rest⟩ := tests
+  refine ⟨β, g, t, T, fixed, speed, good, ?_, rest⟩
+  refine quadratic_weight_slope c p δ β z hd
+    (LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.odd_power p k odd) good
+    ((FixedCoefficient.power c a two).scale _) ?_
+  change tableScalar c δ * constantTable c β = 2 * constantTable c
+    (coeffScale c.q c.F j (coeffPower c.q c.F c.R c.S a two))
+  rw [constant_table_scale, constant_table_power_two, table_scalar_num]
+  norm_num
+  rw [table_scalar_num, septic_denominator_linear, map_mul, map_ofNat, map_mul, map_pow,
+    initialMap_constant] at value
+  unfold tableScalar at value
+  rw [initialMap_constant] at value
+  norm_num at value
+  exact value
 
+#print axioms septic_denominator_linear
 #print axioms septic_internal_tests
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
