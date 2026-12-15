@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTranslatedThetaAddition
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.Algebra.DividedPowers.CurveThetaJet
 
 /-! # A polynomial theta quotient on the cleared curve

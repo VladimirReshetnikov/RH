@@ -124,6 +124,15 @@ Any [degree weights](../FiniteSeries/JetWeights.lean) starting at one
 that send one product to the other give a [ring map](WeightHom.lean).
 This [transfers the addition formulas](WeightedAddition.lean).
 
+At a prime power, [the derivative weights](DerivativeWeights.lean)
+represent pⁱ/i!. [Weighted convolution](DerivativeConvolution.lean)
+absorbs the binomial coefficient and gives a [multiplicative map](DerivativeMap.lean)
+without inverting i! in the coefficient ring. Apply it to the four
+[derivative rows](DerivativeRows.lean). The [products](DerivativeProducts.lean)
+and [successor equations](DerivativeStep.lean) give a
+[solution after substituting pz](ClearedCurve.lean) even when the
+ordinary equations have no known solution in that ring.
+
 Use the following construction with a parameter `Y` of zero constant
 term and a polynomial `U` satisfying `X = U(Y)`. Let `T` be the outer
 indeterminate. Start at `(U,T)` and [add this point on the left](PointIteration.lean)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeMapRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.Algebra.DividedPowers.WeightedThetaAddition
 
 /-! # Theta addition on the cleared curve
@@ -25,17 +25,6 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr
 open DividedPowers.OrdinaryRing DividedPowers.Euler
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem derivative_map_T (p k F N H : PTm n) :
-    Γ ⊢[PRAAx] derivativeMap p k F (succ N) (sequence readT (succ N) H) ≐
-      sequence readT (succ N) (derivativeRows p k F N H) := by
-  refine sequence_eq_of_entries _ _ _ _ _ ?_
-  ipra_enter [hi] using [subst_derivativeMap,subst_sequence,subst_derivativeRows]
-  refine (derivative_map_at _ _ _ _ _ _ hi).eqTrans ?_
-  refine (scalar_right_congr _ _ _ (sequence_decode readT hi)).eqTrans ?_
-  exact ((sequence_decode readT hi).eqTrans
-    (readT_row (derivative_row_at _ _ _ _ _ _ (Common.le_of_lt_succ hi)))).eqSymm
-
 
 theorem translated_theta_addition (p k D R S d a b r s : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -64,7 +53,6 @@ theorem translated_theta_addition (p k D R S d a b r s : PTm n)
   exact weighted_theta_addition ⟨q, D, R, S, d, hq, hD, hR⟩ derivativeFactor (pairT p k) a b r s
     (derivative_factor_initial _ _ hp hq) (fun U V => derivative_map_mul p k D R S (succ d) U V hp hD)
 
-#print axioms derivative_map_T
 #print axioms translated_theta_addition
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

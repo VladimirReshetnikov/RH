@@ -1,5 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeWeight
+import IPRADerivations.Algebra.DividedPowers.DerivativeProducts
 
 /-! # Clear the right hand sides of the four derivative equations
 
@@ -10,31 +9,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1980000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.Analysis.ExponentialScalar
 open LeanProofs.IPRA.Algebra
+open Coefficients
 open Primes (prime)
 open Fermat (subst_prime)
-open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem derivative_constant (p k F i b : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hb : Γ ⊢[PRAAx] coeffScale (pw p k) F one b ≐ b) :
-    let q := pw p k
-    Γ ⊢[PRAAx] coeffScale q F (weight p k (i+i) i) (inst2 constantBody i (constantData q F b)) ≐
-      inst2 constantBody i (constantData q F b) := by
-  dsimp only
-  ipra_cases (zero_or_succ i) as [z,s] with [hp,hb]
-  · ipra_rw [z,constant_zero] using [subst_coeffScale,subst_inst2,subst_weight]
-    exact (derivative_weight_zero _ _ _ _ hp).eqTrans hb
-  · ipra_rw [s,constant_succ] using [subst_coeffScale,subst_inst2,subst_weight]
-    exact scalar_zero_vec _ _ _
+variable [Coefficients] [ModularCoefficients]
 
+omit [ModularCoefficients] in
 theorem derivative_next_X (p k F R S a H N i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) (hi : Γ ⊢[PRAAx] le i N) :
     let q := pw p k
@@ -83,10 +74,9 @@ theorem derivative_next_T (p k F R S H N i : PTm n)
   refine (DividedPowers.scale_swap _ _ _ _ _ pos).eqTrans (scalar_right_congr _ _ _ ?_)
   exact derivative_TV _ _ _ _ _ _ _ _ hp hF hi
 
-#print axioms derivative_constant
 #print axioms derivative_next_X
 #print axioms derivative_next_Y
 #print axioms derivative_next_V
 #print axioms derivative_next_T
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

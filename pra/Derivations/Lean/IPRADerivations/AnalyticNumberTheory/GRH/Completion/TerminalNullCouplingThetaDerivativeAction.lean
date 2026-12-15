@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedEuler
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorialWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.Algebra.FiniteSeries.ScaleResidue
 
 /-! # Identify the coefficient action in the cleared derivative
@@ -21,17 +21,8 @@ open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem derivative_weight_one (p k : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] rem (weight p k (one+one) one) (pw p k) ≐ rem p (pw p k) := by
-  have f : Γ ⊢[PRAAx] fact one ≐ one :=
-    (fact_succ zero zero).eqTrans ((Common.mul_one_right _).eqTrans (fact_zero zero))
-  have prod := (congrMul (.eqRefl (weight p k (one+one) one)) f).eqTrans (Common.mul_one_right _)
-  exact (congrAp2 remF prod.eqSymm (.eqRefl _)).eqTrans
-    ((weight_factorial p k one hp).eqTrans (congrAp2 remF (pw_one _) (.eqRefl _)))
 
 theorem order_derivative_eq (p k F R S X d L A : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     let q := pw p k
@@ -61,7 +52,6 @@ theorem cleared_derivative_at (p k F R S X d L A i : PTm n)
   exact (mul_pair_congr _ _ _ _ (.eqRefl _) (offset_dilation_at _ _ _ _ _ _ _ _ hi)).eqTrans
     (coeff_scalar_right _ _ _ _ _ _ _ pos hF)
 
-#print axioms derivative_weight_one
 #print axioms order_derivative_eq
 #print axioms cleared_derivative_at
 

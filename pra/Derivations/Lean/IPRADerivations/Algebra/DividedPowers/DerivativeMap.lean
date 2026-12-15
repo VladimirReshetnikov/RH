@@ -1,6 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeConvolution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
+import IPRADerivations.Algebra.DividedPowers.DerivativeConvolution
 import IPRADerivations.Algebra.DividedPowers.WeightHom
+import IPRADerivations.Algebra.DividedPowers.WeightedPower
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # The factorial weights take the binomial product to the Cauchy product
 
@@ -12,19 +13,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1690000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.Analysis.ExponentialScalar
 open LeanProofs.IPRA.Algebra
+open Coefficients
 open Primes (prime)
 open Fermat (subst_prime)
-open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
 
 def derivativeFactor : PTm 2 :=
   weight (fstT (var 1)) (sndT (var 1)) (var 0 + var 0) (var 0)
@@ -40,8 +43,11 @@ theorem derivative_factor_initial (p k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_rw [zero_add] using [subst_weight]
   exact weight_unit _ _ hp hq
 
+variable [Coefficients]
+
 def derivativeMap (p k F N X : PTm n) :=
   jetWeights derivativeFactor (pw p k) F N (pairT p k) X
+omit [Coefficients] in
 ipra_subst derivativeMap [subst_jetWeights,pw]
 
 theorem derivative_map_at (p k F N X i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
@@ -60,6 +66,8 @@ private theorem derivative_map_prefix (p k F N X m : PTm n) (hm : Γ ⊢[PRAAx] 
   exact (scalar_right_congr _ _ _ (jet_entry _ _)).eqTrans
     ((jet_entry _ _).eqTrans (derivative_map_at _ _ _ _ _ _ (lt_of_le_of_lt hi hm))).eqSymm
 
+variable [ModularCoefficients]
+
 theorem derivative_map_mul (p k F R S N X Y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) :
     let q := pw p k
@@ -72,9 +80,19 @@ theorem derivative_map_mul (p k F R S N X Y : PTm n)
   exact derivative_convolution _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp hF
     (derivative_map_prefix _ _ _ _ _ _ hm) (derivative_map_prefix _ _ _ _ _ _ hm)
 
+theorem derivative_product (p k D R S N : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] weightsMultiplicative derivativeFactor (pw p k) D R S N (pairT p k) := by
+  unfold weightsMultiplicative
+  ipra_enter [] with [hp,hD] using [subst_weightProduct,subst_prime,pw]
+  ipra_enter [] with [hp,hD] using [subst_weightProduct,subst_prime,pw]
+  exact derivative_map_mul _ _ _ _ _ _ _ _ hp hD
+
 #print axioms derivative_factor_at
 #print axioms derivative_factor_initial
 #print axioms derivative_map_at
 #print axioms derivative_map_mul
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+#print axioms derivative_product
+
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

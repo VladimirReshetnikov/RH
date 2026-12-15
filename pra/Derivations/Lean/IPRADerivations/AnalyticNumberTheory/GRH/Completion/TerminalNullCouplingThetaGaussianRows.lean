@@ -1,9 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeMap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.Algebra.DividedPowers.GaussianWeights
 import IPRADerivations.Algebra.FiniteSeries.MonomialScale
 import IPRADerivations.Algebra.FiniteSeries.EvenMonomialRead
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorialWeight
 
 /-! # Reading the weighted Gaussian as a quadratic exponential
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorialWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticResidues
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalSignedResidues
 

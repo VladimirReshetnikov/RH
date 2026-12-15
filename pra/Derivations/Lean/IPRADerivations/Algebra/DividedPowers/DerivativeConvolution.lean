@@ -1,8 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.BinomialConvolution
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.ScaleProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
+import IPRADerivations.Algebra.DividedPowers.DerivativeWeights
 
 /-! Convert a derivative product to a Cauchy product.
 
@@ -15,17 +14,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1700000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.Analysis.ExponentialScalar
+open LeanProofs.IPRA.Algebra
 open Coefficients
-open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
-open LeanProofs.IPRA.Analysis.Products (fact)
 open Primes (prime)
 open Fermat (subst_prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
+open LeanProofs.IPRA.Analysis.Products (fact)
+
+variable [Coefficients] [ModularCoefficients]
 
 theorem derivative_pair (p k F R S A B m i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) (hi : Γ ⊢[PRAAx] le i m) :
@@ -40,8 +46,7 @@ theorem derivative_pair (p k F R S A B m i : PTm n)
   have e := weight_product p k i j hp
   ipra_rw [(eq_add_of_le hi).eqSymm] at e using [subst_weight,binom,bden,fact,rem]
   refine (scale_mul _ _ _ _ _ hq).eqTrans (Prf.eqTrans ?_ (coeff_scale_product _ _ _ _ _ _ _ _ hq hF).eqSymm)
-  refine (coeff_scale_rem _ _ _ _ hq).eqTrans (Prf.eqTrans ?_ (coeff_scale_rem _ _ _ _ hq).eqSymm)
-  ipra_rw [e] using [subst_coeffScale]
+  exact coeff_scale_residue _ _ _ _ _ hq e
 
 private def derivativePrefix (g g' : PTm 2) (p k F B B' m : PTm n) :=
   Fm.all (le (var 0) (Syn.shift m) ⟶
@@ -49,8 +54,10 @@ private def derivativePrefix (g g' : PTm 2) (p k F B B' m : PTm n) :=
       (weight (Syn.shift p) (Syn.shift k) (var 0 + var 0) (var 0))
       (inst2 g (var 0) (Syn.shift B)) ≐ inst2 g' (var 0) (Syn.shift B'))
 
+omit [Coefficients] [ModularCoefficients] in
 ipra_subst derivativePrefix [subst_coeffScale,subst_inst2,subst_weight,pw,Syn.subst_shift,Syn.shift_subst]
 
+omit [ModularCoefficients] in
 private theorem derivative_prefix_at {g g' : PTm 2} {p k F B B' m i : PTm n}
     (h : Γ ⊢[PRAAx] derivativePrefix g g' p k F B B' m) (hi : Γ ⊢[PRAAx] le i m) :
     Γ ⊢[PRAAx] coeffScale (pw p k) F (weight p k (i+i) i) (inst2 g i B) ≐ inst2 g' i B' := by
@@ -84,4 +91,4 @@ theorem derivative_convolution (f g f' g' : PTm 2) (p k F R S A B A' B' m : PTm 
 #print axioms derivative_pair
 #print axioms derivative_convolution
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
