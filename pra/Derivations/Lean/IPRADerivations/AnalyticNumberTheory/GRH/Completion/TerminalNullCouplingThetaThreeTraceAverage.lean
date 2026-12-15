@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeAverageGrid
-import IPRADerivations.Algebra.FiniteSeries.RationalTraceFamily
+import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceTrace
 
 /-! # Take the period-five trace after combining the samples
 
@@ -19,8 +19,6 @@ open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num num_le not_dvd_num)
 open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open MinorSubst (volume degreeWord)
 open LeanProofs.IPRA.Analysis
 open RationalNaturalFractions (unitWeight)
@@ -62,25 +60,10 @@ theorem three_source_of_trace_samples (v : FamilyNetwork 1) (b d h r : PTm 1) (G
           wordPowerTerms f (sampleTrace g) d L W A T (threeGridTable v b d) (num 5) e d (pw (num 28) j) (pairT s u) ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L word y s N hh unit constant grid
-  have nil : Uses Ω [] := by simp [Uses]
   obtain ⟨hp,hs,cop⟩ := three_trace_units
-  have project (e T u : PTm 1) (g : PTm 2)
-      (value : (y e ≐ unitWeight (rationalTrace (coordinateSum g T (succ s) u) s) N) ∈ Ω) :
-      (y e ≐ unitWeight (RationalFiniteSum.sum (sampleTrace g) T (pairT s u)) N) ∈ Ω :=
-    close (maximal M x) (prepend value nil) (Prf.hyp0.eqTrans
-      (RationalAlgebra.multiply_congr (rational_trace_sum _ _ _ _) (.eqRefl _)))
-  refine three_source_of_average_grid v b d h r G hh unit ?_ ?_
-  · intro hd
-    obtain ⟨g,T,u,value,terms⟩ := constant hd
-    exact ⟨sampleTrace g,T,pairT s u,project _ _ _ _ value,
-      close (maximal M x) (prepend terms nil)
-        (integral_sample_traces g _ _ _ _ hp.wk hs.wk cop.wk .hyp0)⟩
-  intro hd live
-  obtain ⟨f,g,W,A,T,j,deg,hw,ha,read⟩ := grid hd live
-  refine ⟨f,sampleTrace g,W,A,T,j,deg,hw,ha,?_⟩
-  intro e w
-  obtain ⟨u,value,terms⟩ := read e w
-  exact ⟨pairT s u,project _ _ _ _ value,terms⟩
+  have source := word_slice_of_trace_samples (maximal M x) p d L (threeGridTable v b d)
+    (num 5) (num 4) (num 28) h r s y hp hs cop hh unit constant grid
+  exact three_source_of_live_grid v b d G source.1 source.2
 
 theorem three_source_of_trace_average (v : FamilyNetwork 1) (b d h r : PTm 1) (G : PTm 2) :
     let Ω := theory M x
@@ -105,17 +88,10 @@ theorem three_source_of_trace_average (v : FamilyNetwork 1) (b d h r : PTm 1) (G
           vectorWordTerms f g d L W A T (threeGridTable v b d) (num 5) e d (pw (num 28) j) u s ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L word y s N hh unit constant grid
-  have nil : Uses Ω [] := by simp [Uses]
   obtain ⟨hp,hs,cop⟩ := three_trace_units
-  refine three_source_of_trace_samples v b d h r G hh unit constant ?_
-  intro hd live
-  obtain ⟨f,g,W,A,T,j,deg,hw,ha,read⟩ := grid hd live
-  refine ⟨f,g,traceWeights W T s,A,T,j,deg,?_,ha,?_⟩
-  · exact close (maximal M x) (prepend hw nil) (integral_trace_weights _ _ _ _ hp.wk hs.wk cop.wk .hyp0)
-  intro e w
-  obtain ⟨u,value,terms⟩ := read e w
-  exact ⟨u,value,close (maximal M x) (prepend terms nil)
-    (trace_word_terms f g _ _ _ _ _ _ _ _ _ _ _ _ .hyp0)⟩
+  have source := word_slice_of_trace_average (maximal M x) p d L (threeGridTable v b d)
+    (num 5) (num 4) (num 28) h r s y hp hs cop hh unit constant grid
+  exact three_source_of_live_grid v b d G source.1 source.2
 
 theorem three_source_of_matrix_average (v : FamilyNetwork 1) (b d h r : PTm 1) (G : PTm 2) :
     let Ω := theory M x
@@ -140,20 +116,10 @@ theorem three_source_of_matrix_average (v : FamilyNetwork 1) (b d h r : PTm 1) (
           matrixWordTerms g s d L A T (threeGridTable v b d) (num 5) e d (pw (num 28) j) u ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L word y s N hh unit constant grid
-  have nil : Uses Ω [] := by simp [Uses]
   obtain ⟨hp,hs,cop⟩ := three_trace_units
-  refine three_source_of_trace_samples v b d h r G hh unit constant ?_
-  intro hd live
-  obtain ⟨g,A,T,j,deg,ha,read⟩ := grid hd live
-  let C := traceFamilyData s A (Algebra.FiniteSeries.wordBlock d L)
-  refine ⟨traceFamily,g,unitWeights T,C,T,j,deg,close (maximal M x) nil
-    (unit_weights_integral _ _ hp),?_,?_⟩
-  · exact close (maximal M x) (prepend ha nil) (integral_trace_family _ _ _ _ _ hp.wk hs.wk cop.wk .hyp0)
-  intro e w
-  obtain ⟨u,value,terms⟩ := read e w
-  have ctx := prepend w (prepend terms nil)
-  exact ⟨u,value,close (maximal M x) ctx (matrix_trace_terms g _ _ _ _ _ _ _ _ _ _ _
-    (item ctx 0) (le_refl d) (item ctx 1))⟩
+  have source := word_slice_of_matrix_average (maximal M x) p d L (threeGridTable v b d)
+    (num 5) (num 4) (num 28) h r s y hp hs cop hh unit constant grid
+  exact three_source_of_live_grid v b d G source.1 source.2
 
 #print axioms three_source_of_trace_samples
 #print axioms three_source_of_matrix_average

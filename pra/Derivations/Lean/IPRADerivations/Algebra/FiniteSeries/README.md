@@ -738,6 +738,10 @@ to recover index divisibility from divisibility by total degree.
 
 [QuadraticTaylorResidue](QuadraticTaylorResidue.lean) identifies the action of a cleared quadratic Taylor sum on a power of a root with the action of its rational residue at arbitrary precision.
 
+[RationalWordSliceFourier](RationalWordSliceFourier.lean) recovers
+a slice from phase or vector averages and from prime-period Fourier
+reads. The channel data may vary with the word.
+
 [RationalWordSliceTrace](RationalWordSliceTrace.lean) derives a
 homogeneous slice from a trace of a coordinate sum with scalar,
 vector or matrix input. It allows any positive trace denominator

@@ -714,6 +714,7 @@ import IPRADerivations.Algebra.FiniteSeries.RationalWordOrder
 import IPRADerivations.Algebra.FiniteSeries.RationalWordSlice
 import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceAverage
 import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceTrace
+import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceFourier
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSepticSquareSlice
 import IPRADerivations.Algebra.FiniteSeries.RationalWordCombination
 import IPRADerivations.Algebra.FiniteSeries.RationalWordLinear

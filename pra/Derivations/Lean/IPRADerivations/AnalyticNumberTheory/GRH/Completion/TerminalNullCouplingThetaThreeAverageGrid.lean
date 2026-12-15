@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeWeightedGrid
-import IPRADerivations.Algebra.FiniteSeries.RationalWordAverage
 
 /-! # Normalized rational sample expansions at three
 
@@ -21,18 +20,13 @@ open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num)
 open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open MinorSubst (volume degreeWord)
 open LeanProofs.IPRA.Analysis
 open RationalDeterminantPrimeIntegral (integral integralTerms)
-open RationalNaturalFractions (inverseNat unitWeight)
-open private integral_congr from
-  IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
+open RationalNaturalFractions (unitWeight)
 open RationalPolynomialPrimeIntegral (coefficients)
 open RationalGaussianEmbedding (scalarZero)
-open RationalConvolutionLinear (integralFamily weightedTable weighted_table_integral
-  integral_scale_weights scaleWeights integral_inverse_square_power integral_average)
+open RationalConvolutionLinear (integralFamily)
 
 variable {M : PRAModel} {x : M.V}
 
@@ -57,30 +51,12 @@ theorem three_source_of_average_grid (v : FamilyNetwork 1) (b d h r : PTm 1) (G 
           wordPowerTerms f g d L W A T (threeGridTable v b d) (num 5) e d (pw (num 28) j) u ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L word y N hh unit constant grid
-  have nil : Uses Ω [] := by simp [Uses]
   have hp : ([] : List (Fm PTm 1)) ⊢[PRAAx] Primes.prime p :=
     prime_num 3 1 (by decide) (by decide) (by decide)
-  have base := prepend hh (prepend unit nil)
   refine three_source_of_live_grid v b d G ?_ ?_
-  · intro hd
-    obtain ⟨g,T,u,value,terms⟩ := constant hd
-    have ctx := prepend value (prepend terms base)
-    exact close (maximal M x) ctx (integral_congr _ (item ctx 0)
-      (integral_average g _ _ _ _ _ hp.wk.wk.wk.wk (item ctx 2) (item ctx 3) (item ctx 1)))
-  intro hd live
-  obtain ⟨f,g,W,A,T,j,deg,hw,ha,read⟩ := grid hd live
-  let W' := scaleWeights (inverseNat N) W T
-  refine ⟨weightedTable f W' A T (Algebra.FiniteSeries.wordBlock d L),j,deg,?_,?_⟩
-  · have ctx := prepend hw (prepend ha base)
-    exact close (maximal M x) ctx (weighted_table_integral f _ _ _ _ _ hp.wk.wk.wk.wk
-      (integral_scale_weights _ _ _ _ hp.wk.wk.wk.wk
-        (integral_inverse_square_power _ _ _ hp.wk.wk.wk.wk (item ctx 2) (item ctx 3)) (item ctx 0))
-      (item ctx 1))
-  intro e w
-  obtain ⟨u,value,terms⟩ := read e w
-  have ctx := prepend w (prepend value (prepend terms nil))
-  exact close (maximal M x) ctx ((item ctx 1).eqTrans
-    (averaged_word_sum f g d L W A T _ _ e d _ u N (item ctx 0) (le_refl d) (item ctx 2)))
+  · exact fun hd => integral_slice_average (maximal M x) p h r _ hp hh unit (constant hd)
+  exact fun hd => live_slice_of_average (maximal M x) p d L (threeGridTable v b d)
+    (num 5) (num 4) (num 28) h r y hp hh unit (grid hd)
 
 #print axioms three_source_of_average_grid
 

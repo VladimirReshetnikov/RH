@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeRationalSource
-import IPRADerivations.Algebra.FiniteSeries.RationalWordLinear
+import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceAverage
 
 /-! # A weighted family of rational products at three
 
@@ -19,14 +19,12 @@ open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num)
 open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open MinorSubst (volume degreeWord)
 open LeanProofs.IPRA.Analysis
 open RationalDeterminantPrimeIntegral (integral)
 open RationalPolynomialPrimeIntegral (coefficients)
 open RationalGaussianEmbedding (scalarZero)
-open RationalConvolutionLinear (integralFamily weightedTable weighted_table_integral)
+open RationalConvolutionLinear (integralFamily)
 
 variable {M : PRAModel} {x : M.V}
 
@@ -48,20 +46,12 @@ theorem three_source_of_weighted_grid (v : FamilyNetwork 1) (b d : PTm 1) (G : P
           wordPowerTerms f g d L W A T (threeGridTable v b d) (num 5) e d (pw (num 28) j) u ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L word y constant grid
-  refine three_source_of_live_grid v b d G constant ?_
-  intro hd live
+  refine three_source_of_live_grid v b d G constant (fun hd => ?_)
+  refine live_slice_of_weighted (maximal M x) p d L (threeGridTable v b d) (num 5) (num 4)
+    (num 28) y (prime_num 3 1 (by decide) (by decide) (by decide)) ?_
+  intro live
   obtain ⟨f,g,W,A,T,j,deg,hw,ha,read⟩ := grid hd live
-  have nil : Uses Ω [] := by simp [Uses]
-  have hp : ([] : List (Fm PTm 1)) ⊢[PRAAx] Primes.prime p :=
-    prime_num 3 1 (by decide) (by decide) (by decide)
-  have rows := prepend hw (prepend ha nil)
-  refine ⟨weightedTable f W A T (Algebra.FiniteSeries.wordBlock d L),j,deg,?_,?_⟩
-  · exact close (maximal M x) rows (weighted_table_integral f _ _ _ _ _ hp.wk.wk (item rows 0) (item rows 1))
-  intro e w
-  obtain ⟨value,terms⟩ := read e w
-  have ctx := prepend w (prepend value (prepend terms nil))
-  exact close (maximal M x) ctx ((item ctx 1).eqTrans
-    (weighted_word_sum f g d L W A T _ _ e d _ _ (item ctx 0) (le_refl d) (item ctx 2)))
+  exact ⟨f,g,W,A,T,j,deg,hw,ha,fun e w => ⟨pairT e (var 0),read e w⟩⟩
 
 #print axioms three_source_of_weighted_grid
 

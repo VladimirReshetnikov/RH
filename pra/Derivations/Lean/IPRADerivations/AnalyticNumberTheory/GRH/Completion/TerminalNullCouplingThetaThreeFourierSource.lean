@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeTraceAverage
-import IPRADerivations.Algebra.FiniteSeries.RationalCyclotomicFourier
+import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceFourier
 
 /-! # A period-five Fourier test for the rational source at three
 
@@ -21,8 +21,6 @@ open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open MinorSubst (volume degreeWord)
 open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integral)
 open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (scalarZero)
@@ -53,24 +51,17 @@ theorem three_source_of_fourier_reads (v : FamilyNetwork 1) (b d : PTm 1) (G : P
             (readParams d L (threeGridTable v b d) (num 5) e d (pw (num 28) j)) ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L N word y s constant grid
-  have nil : Uses Ω [] := by simp [Uses]
   obtain ⟨hp,hs,cop⟩ := three_trace_units
   have period : ([] : List (Fm PTm 1)) ⊢[PRAAx] Primes.prime (succ s) :=
     prime_num 5 2 (by decide) (by decide) (by decide)
   have unit : ([] : List (Fm PTm 1)) ⊢[PRAAx] neg (dvd p (succ s)) :=
     .impI (not_dvd_num 5 3 (by decide) (by decide) (.eqRefl _) .hyp0)
-  refine three_source_of_live_grid v b d G constant ?_
+  suffices source : wordSliceSource Ω p d L (threeGridTable v b d) (num 5) (num 4) (num 28) y from
+    three_source_of_live_grid v b d G source.1 source.2
+  refine word_slice_of_fourier_reads (maximal M x) p d L _ _ _ _ s y hp hs cop period unit constant ?_
   intro hd live
   obtain ⟨F,a,V,j,deg,ha,hv,read⟩ := grid hd live
-  refine ⟨fourierPrefactor s N a V,j,deg,?_,?_⟩
-  · exact close (maximal M x) (prepend hv nil)
-      (integral_fourier_prefactor _ _ _ _ _ hp.wk hs.wk cop.wk unit.wk .hyp0)
-  intro e w
-  obtain ⟨value,terms⟩ := read e w
-  have ctx := prepend value (prepend terms (prepend w (prepend ha nil)))
-  exact close (maximal M x) ctx ((item ctx 0).eqTrans
-    (cyclotomic_prefactor_read s d L a V _ _ e d _ _ period.wk.wk.wk.wk
-      (item ctx 3) (item ctx 2) (le_refl d) (item ctx 1)))
+  exact ⟨a,V,j,deg,ha,hv,fun e w => ⟨inst2 F e (var 0),read e w⟩⟩
 
 #print axioms three_source_of_fourier_reads
 
