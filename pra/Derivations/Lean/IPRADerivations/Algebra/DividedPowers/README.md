@@ -742,6 +742,12 @@ quadratic orbit and the full projection to obtain the parameter input.
 [SepticSquareInput](SepticSquareInput.lean) supplies both actions at
 the computed root for the classes 5, 13 and 17 modulo 28.
 
+[FilteredParameter](FilteredParameter.lean) lifts the filtered
+curve action to a dilation and an integral parameter equation.
+[SepticSquareParameter](SepticSquareParameter.lean) applies the
+result in the quartic algebra at every fixed prime congruent to
+5, 13 or 17 modulo 28.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

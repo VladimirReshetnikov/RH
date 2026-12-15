@@ -1380,3 +1380,19 @@ test now holds for every positive term d at precision p^(2d) and
 any weight u, with the multiplier chosen before d. The weighted
 dilation and subsequent logarithm and twist steps still have to
 use the parameter (Z⁴ + δ) rather than the monic generator Z.
+
+## Weighted dilation in the quartic algebra
+
+[SepticSquareParameter](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareParameter.lean)
+proves `septic_square_parameter` for each fixed prime in the three
+classes above. The multiplier b is chosen before d. At every positive
+d, use the full width 4(p²−1) at precision p^(2d). With X = Z⁴ − 63
+and X^(p²−1) = −p/b, the rescaled curve parameter A satisfies
+A(z) = Y(pz), Y(0) = 0 and Y = z + Y^(p²) + pW. Both Y and W are
+computed by the terms in
+[FilteredParameter](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/FilteredParameter.lean).
+The residue equation uses the reduction of the actual monic relation.
+
+This gives the dilation and lifted parameter equation. The logarithm
+and twist identities still need to be transported to this algebra,
+followed by the determinant argument.

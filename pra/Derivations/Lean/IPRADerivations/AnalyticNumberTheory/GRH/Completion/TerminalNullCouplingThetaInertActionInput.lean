@@ -57,9 +57,10 @@ theorem inert_input_of_action (φ ψ : PTm 2) (p d S a b J r s x y l m α c W g 
   have signed := inert_signed_action q p D S j b hp.andE₁ hq
     (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk) (MonicBasis.inert_degree p hp.andE₁)
     (prime_power_inverse p (d+d) b hp hk hb)
-  exact descended_action_input φ ψ p d D R S zero zero a b J r s x y l m α c W g f
+  obtain ⟨_, motion⟩ := descended_action_input φ ψ p d D R S zero zero a b J r s x y l m α c W g f
     hp hd hD hR (pw_one_le (le_trans Common.one_le_two hp.andE₁) D)
     (packet_hom _ _ _ _ _ _ _ _ signed.andE₁) hc hl hm data
+  exact motion.andE₁
 
 #print axioms inert_input_of_action
 

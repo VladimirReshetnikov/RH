@@ -26,7 +26,7 @@ open LeanProofs.IPRA.PTm (num)
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
+theorem septic_square_motion {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
     let p := (num p₀ : PTm n)
     let D := inertDegree p
@@ -38,7 +38,7 @@ theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
       let δ := pred q * num 63
       let T := fourthRelation q p D s u δ
       let a := monicFourthRoot p k D s t u δ
-      Γ ⊢[PRAAx] curveInputTest p d F D T t a (coeffScalar q F T t b) := by
+      ∃ H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d F D T t a b H := by
   intro p D F
   haveI : Fact p₀.Prime := ⟨hp⟩
   obtain ⟨mod4, ns⟩ := nonsquare_neg_seven_one.mpr residue
@@ -59,6 +59,27 @@ theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
   exact internal_quadratic_input p d F T t a b (num 7) α g f prime hd hF ht
     (noRoot_numeral (c := 7) hp.pos (by simpa using ns)) fixed sq sym action
 
+theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
+    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
+    let p := (num p₀ : PTm n)
+    let D := inertDegree p
+    let F := two*(two*D)
+    ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
+      ∀ (d s t u : PTm n), (Γ ⊢[PRAAx] le one d) →
+      let k := d+d
+      let q := pw p k
+      let δ := pred q * num 63
+      let T := fourthRelation q p D s u δ
+      let a := monicFourthRoot p k D s t u δ
+      Γ ⊢[PRAAx] curveInputTest p d F D T t a (coeffScalar q F T t b) := by
+  intro p D F
+  obtain ⟨b, hb, motion⟩ := septic_square_motion (Γ := Γ) hp residue
+  refine ⟨b, hb, ?_⟩
+  intro d s t u hd
+  obtain ⟨_, test⟩ := motion d s t u hd
+  exact test.andE₁
+
+#print axioms septic_square_motion
 #print axioms septic_square_input
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

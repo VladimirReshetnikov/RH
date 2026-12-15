@@ -464,6 +464,8 @@ import IPRADerivations.Algebra.DividedPowers.SepticSquareAction
 import IPRADerivations.Algebra.DividedPowers.InternalQuadraticInput
 import IPRADerivations.Algebra.DividedPowers.SepticInternalTests
 import IPRADerivations.Algebra.DividedPowers.SepticSquareInput
+import IPRADerivations.Algebra.DividedPowers.FilteredParameter
+import IPRADerivations.Algebra.DividedPowers.SepticSquareParameter
 import IPRADerivations.Algebra.FiniteSeries.QuarticEmbedding
 import IPRADerivations.Algebra.FiniteSeries.CyclicPoint
 import IPRADerivations.Algebra.FiniteSeries.QuarticParameter

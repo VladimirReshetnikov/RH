@@ -42,17 +42,19 @@ theorem internal_quadratic_input (p d D R S a b δ α g f : PTm n)
       let U := residueRelation q p D R
       Γ ⊢[PRAAx] projectedCurveAction p (d+d) D (inertDegree p) D R S U zero d a
         (coeffScalar q D R S p) b f) :
-    Γ ⊢[PRAAx] curveInputTest p d D (inertDegree p) R S a (coeffScalar (pw p (d+d)) D R S b) := by
+    ∃ H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d D (inertDegree p) R S a b H := by
   let q := pw p (d+d)
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans hp.andE₁ (le_base_pw hk)
   have seeds := quadratic_seeds hp hk hD hR miss fixed square
   have maps := identity_split_linear q D R S zero zero hD hR
   have hom := full_hom q p D R S zero hq hp.andE₁ (base_divides_power _ _ hp.andE₁ hk) hD hR
-  ipra_rcases seeds as ⟨hl,hm,hc,_,norm,gen⟩
+  have order := seeds.andE₂.andE₂
+  have lift := order.andE₂.andE₂
   exact descended_action_input (var 0) (var 0) p d D R S _ zero a b D R S zero zero _ _ α _ _ g f
-    hp hd hD hR (residue_relation_lt _ _ _ _ (le_trans Common.one_le_two hp.andE₁)) hom hc hl hm
-    (.andI maps.andE₁ (.andI maps.andE₂ (.andI norm (.andI gen (.andI sym act)))))
+    hp hd hD hR (residue_relation_lt _ _ _ _ (le_trans Common.one_le_two hp.andE₁)) hom
+    order.andE₁ seeds.andE₁ seeds.andE₂.andE₁
+    (.andI maps.andE₁ (.andI maps.andE₂ (.andI lift.andE₁ (.andI lift.andE₂ (.andI sym act)))))
 
 #print axioms internal_quadratic_input
 
