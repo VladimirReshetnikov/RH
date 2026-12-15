@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualExchange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualTermCoefficient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualWordLower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBasic
 
 /-! Place the predecessor multiplicity inside each summand of the lifted product. -/
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstHomogeneity
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualWordPositive
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBasic
 
 /-! Multiplying a term of a linear power by a variable cannot produce a missing digit before the degree reaches the radix. -/
 

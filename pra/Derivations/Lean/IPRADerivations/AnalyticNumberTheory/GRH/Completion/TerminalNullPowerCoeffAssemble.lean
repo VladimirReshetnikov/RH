@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerCoeffAbsent
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerFactorTotal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBasic
 
 /-! Reconstruct a coefficient from last-letter blocks sharing one monomial. -/
 

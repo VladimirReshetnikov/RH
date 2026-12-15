@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualFlip
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualMoveComponent
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualWordPascal
+import IPRADerivations.Combinatorics.Multinomial.Predecessors
 
 /-! Compute the contribution of each occupied input digit and sum by the multinomial recurrence. -/
 
@@ -11,6 +11,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.Multinomial (modeBody mode_at mode_zero word_modes_total)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -62,13 +63,13 @@ theorem branch_row (p F S H M d N U a b i l k : PTm n)
     let q := pw p (succ H)
     let x := datum p F S H M d N U a b l
     Γ ⊢[PRAAx] rem (inst2 (oB branches) i (pairT U x)) q ≐
-      rem (entry (component p F S H M d N U a b) l * inst2 previousBody i (pairT (pairT d N) a)) q := by
+      rem (entry (component p F S H M d N U a b) l * inst2 modeBody i (pairT (succ d) (pairT a N))) q := by
   intro q x
   refine (branch_sum p F S H M d N U a b i l hp hF hl).eqTrans (congrAp2 remF ?_ (.eqRefl q))
-  refine (mul_comm _ _).eqTrans (Prf.eqTrans ?_ (congrMul (.eqRefl _) (previous_at _ _ _ _)).eqSymm)
+  refine (mul_comm _ _).eqTrans (Prf.eqTrans ?_ (congrMul (.eqRefl _) (mode_at (succ d) a N i)).eqSymm)
   ipra_cases (zero_or_succ (digitAt d N a i)) as [z,s] with [hp,hF,wa,wb,room,hi]
   · unfold previous
-    ipra_rw [active_of_zero _ _ _ _ z]
+    ipra_rw [active_of_zero _ _ _ _ z,mode_zero (succ d) a N i z]
     ipra_ring
   · exact congrMul (entry_congr (component_step _ _ _ _ _ _ _ _ _ _ _ _ hp hF wa wb room hi
       (Common.one_le_of_pos s)).eqSymm (.eqRefl _)) (.eqRefl _)
@@ -80,7 +81,7 @@ theorem branch_total (p F S H M d N U a b l k : PTm n)
     Γ ⊢[PRAAx] rem (boxSum branches N U (datum p F S H M d N U a b l)) (pw p (succ H)) ≐
       entry (scaled p F S H M d N U a b) l := by
   refine Prf.eqTrans ?_ (scalar_vector_at _ _ _ _ _ hl).eqSymm
-  refine Prf.eqTrans ?_ (congrAp2 remF ((congrMul (.eqRefl _) (pascal _ _ _ _ wa room)).eqTrans
+  refine Prf.eqTrans ?_ (congrAp2 remF ((congrMul (.eqRefl _) (word_modes_total _ _ _ _ wa room)).eqTrans
     (mul_comm _ _)) (.eqRefl _))
   refine rem_sum_factor _ _ _ _ _ _ _ (pw_one_le (le_trans Common.one_le_two hp.andE₁) _) ?_
   ipra_enter [hi] with [hp,hF,hl,wa,wb,room] using [subst_prime,subst_degreeWord,subst_datum,

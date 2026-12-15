@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualWordPositive
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBasic
 
 /-! Adding a variable selects the predecessor coefficient exactly at the occupied digits. -/
 

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualMove
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualTermCoefficient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualEmpty
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualWordLower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBasic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstHomogeneity
 
 /-! Lowering an occupied input digit gives the full component recurrence over output digits. -/
