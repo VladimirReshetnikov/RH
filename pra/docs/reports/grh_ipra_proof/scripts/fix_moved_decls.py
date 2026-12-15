@@ -72,6 +72,30 @@ def main() -> int:
         best = max(hits.values())
         return [p for p, n in hits.items() if n == best]
 
+    def qualifier(path: Path, leaf: str) -> str:
+        """The last component of the namespace in force where `leaf` is declared in `path`.
+
+        Several modules can share one namespace (e.g. `Algebra/FiniteSeries`), so the file stem is
+        not always the qualifier of the Lean name. Falls back to the stem.
+        """
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        stack: list[str | None] = []
+        for line in text.splitlines():
+            m = name.match(line)
+            if m and m.group(1) == leaf:
+                for ns in reversed(stack):
+                    if ns:
+                        return ns.split(".")[-1]
+                return path.stem
+            s = line.strip()
+            if s.startswith("namespace "):
+                stack.append(s.split()[1])
+            elif s.startswith("section"):
+                stack.append(None)
+            elif (s == "end" or s.startswith("end ")) and stack:
+                stack.pop()
+        return path.stem
+
     here = Path(__file__).resolve().parent.parent / "sections"
     fixed = problems = kept = 0
     for tex in [here / "addendum.tex"] + sorted(here.glob("rh_*.tex")):
@@ -98,6 +122,12 @@ def main() -> int:
                 target = by_stem[module][0]
             elif len(declares.get(leaf, [])) == 1:
                 target = declares[leaf][0]
+            if target is None and not moved_out:
+                # several files declare the name: follow the old module's content from the pin
+                cands = [p for p in moved_to(f"AnalyticNumberTheory/GRH/Completion/{module}")
+                         if p in declares.get(leaf, [])]
+                if len(cands) == 1:
+                    target = cands[0]
             if target is None:
                 problems += 1
                 where = by_stem.get(module, []) or declares.get(leaf, [])
@@ -106,7 +136,7 @@ def main() -> int:
                          "declared in " + ", ".join(str(p.relative_to(lib)) for p in where[:4])))
                 continue
             rel = target.relative_to(lib).as_posix()[:-len(".lean")]
-            out.append((m.start(), m.end(), "\\amod{%s}{%s.%s}" % (rel, target.stem, leaf)))
+            out.append((m.start(), m.end(), "\\amod{%s}{%s.%s}" % (rel, qualifier(target, leaf), leaf)))
             fixed += 1
         # plain links to a library file, and \amod citations, whose file has moved
         for pat, kind in ((r"\\href\{\\AmendURL/pra/Derivations/Lean/IPRADerivations/([^}#]*)\.lean", "href"),

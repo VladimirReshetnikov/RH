@@ -1598,3 +1598,41 @@ inverse change on the residual, every top-degree word of the rescaled
 source agrees with the product formed from the fixed rational series.
 This still takes place in the extension. The rational descent at period
 five uses primality, which is unavailable for period p²−1.
+
+## The queries from a positive definite metric
+
+[definiteNorms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefiniteNorms.lean)
+removes the frame from the criteria in "The two queries from caps on
+the columns of one frame" of the report. The factorization
+by first positive pivot and Schur complement, which that section
+lists as not written, is now
+[RationalSymmetricFactorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSymmetricFactorization.lean)
+with Hadamard's bound in
+[RationalPositiveDefiniteHadamard](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPositiveDefiniteHadamard.lean).
+Each query now asks for a symmetric rational metric H whose Schur pivots are
+positive, a basis Y with nonzero determinant, and for each i < m a
+cap a(i,q)/g(i,q) on the i-th diagonal cell of YᵀHY, that is on
+the squared length of the i-th column of Y in the metric. The
+Schur-complement factorization gives Q ≠ 0 for the determinant Q of
+YᵀHY and Hadamard's bound by the product of the caps.
+`definiteNorms` asks for the logarithmic price of that product and
+gives `gramNorms` (`gram_of_definite_norms`, `rh_of_definite_norms`);
+`definiteCeilings` asks for one comparison of natural numbers and
+gives `ceilingNorms y true` (`ceiling_of_definite_ceilings`,
+`rh_of_definite_ceilings`). No weights, no frame, and no reading of
+the columns in a frame are needed. The metric, the basis, the caps
+and the stack estimates remain inputs; nothing is discharged.
+
+The size bounds the criteria use are now outside `GRH`.
+[RationalLogarithmRate](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmRate.lean)
+holds the formula `under` (D·log(A/B) ≤ a) with its product, power,
+rescaling and weakening rules, `rational_under`, and the exponential
+ceiling `top`/`bottom` with `paid`, `ceiling`, `fits` and
+`under_of_ceiling`.
+[RationalGramLogBound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramLogBound.lean)
+holds all Gram size bounds (`certified_under`, `factored_under`,
+the per-column ones) and `symmetric_positive_gram_under`, which is
+the composition `gram_of_definite_norms` performs. The modules
+`TerminalRateCeiling`, `TerminalRateProduct` and
+`TerminalDeterminantGram{Cap,Factored,Column}` keep the old names as
+abbreviations, so the criteria compile unchanged.

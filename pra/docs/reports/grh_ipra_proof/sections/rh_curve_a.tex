@@ -409,7 +409,7 @@ The reduced tables themselves are computed in Section~\ref{rh:acct:compute-the-r
 \subsection{Homogeneous clearing}\label{rh:acct:homogeneous-clearing}
 
 The clearing lemma of Section~\ref{lm:sec:theta} (Lemma~\ref{lm:lem:clear}) works for two factors inside
-iPRA. \adecl{TerminalNullCouplingThetaClearedFactors}{cleared_factors} computes the product
+iPRA. \amod{Algebra/FiniteSeries/ClearedFactorDivision}{FiniteSeries.cleared_factors} computes the product
 of the cleared versions of
 
 \begin{verbatim}
@@ -423,7 +423,7 @@ a prime \texttt{p}, a modulus \texttt{p\^{}k\ ≥\ 2}, a positive coefficient wi
 the bound on the monic relation code. The quotient, factorial and
 exponential in this display describe the coefficients mathematically.
 The finite computation uses integral weights throughout.
-The cleared version of a factor is the term \code{clearedProduct}: the word table of the prefactor with degree \(j\) multiplied by \(p^j\), times the cleared exponential \adecl{TerminalNullCouplingThetaClearedExp}{clearedExp} of the argument with the sum cut at order \(\lfloor d/2\rfloor\). The product of the two prefactors is \code{wordProduct}. The conditions just listed are all the hypotheses of \code{cleared_factors}. It has no input from the curve.
+The cleared version of a factor is the term \code{clearedProduct}: the word table of the prefactor with degree \(j\) multiplied by \(p^j\), times the cleared exponential \amod{Algebra/FiniteSeries/ExponentialLayers}{FiniteSeries.clearedExp} of the argument with the sum cut at order \(\lfloor d/2\rfloor\). The product of the two prefactors is \code{wordProduct}. The conditions just listed are all the hypotheses of \code{cleared_factors}. It has no input from the curve.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -441,7 +441,7 @@ The cleared version of a factor is the term \code{clearedProduct}: the word tabl
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OffsetPower.lean}{Offset dilation}
   (\code{offset_dilation_power}) puts the latter into the
   argument by multiplying degree \texttt{r\ ≥\ 2} by \texttt{p\^{}(r-2)}.
-  \adecl{TerminalNullCouplingThetaClearedOrder}{cleared_order} proves equality of the
+  \amod{Algebra/FiniteSeries/ExponentialDilation}{FiniteSeries.cleared_order} proves equality of the
   resulting tables.
 \item
   The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ExponentialWeightShift.lean}{binomial identity for the first weight}
@@ -449,12 +449,12 @@ The cleared version of a factor is the term \code{clearedProduct}: the word tabl
   converts the triangular sum into a \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ExponentialProduct.lean}{product}
   (\code{order_exp_product}).
   With cutoff \texttt{⌊d/2⌋}, omitted terms have degree greater than \texttt{d}.
-  This proves the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedExpProduct.lean}{exponential addition law}
+  This proves the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedExponentialLaws.lean}{exponential addition law}
   (\code{cleared_exp_product})
   at the same modulus as the two inputs.
 \end{enumerate}
 
-For the determinant application set \texttt{k\ =\ 2d}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedProduct.lean}{uniformly cleared
+For the determinant application set \texttt{k\ =\ 2d}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedWordProduct.lean}{uniformly cleared
 source} at degree \texttt{j} is the homogeneously cleared product scaled
 by \texttt{p\^{}(d-j)} (\code{cleared_product_balance}; the two agree entry by entry in the top block, \code{cleared_product_top}). Thus the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedRead.lean}{normalized read} at degree
 \texttt{d} is unchanged (\code{cleared_source_read}). \adecl{TerminalNullCouplingThetaClearedJet}{comparison_of_cleared_jet}
@@ -488,13 +488,13 @@ a \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/Weig
 E(Σᵢ Wᵢ Aᵢ) = ∏ᵢ E(Aᵢ)^Wᵢ.
 \end{verbatim}
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedPower.lean}{power law}
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedExponentialPowers.lean}{power law}
 (\code{cleared_exp_power}: \(E(tA)=E(A)^t\) for a natural number \(t\)) handles zero multiplicity and
-the normalization performed by scalar action. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedWeighted.lean}{family law}
+the normalization performed by scalar action. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedWeightedProduct.lean}{family law}
 (\code{cleared_exp_weighted})
 uses the same support and order bounds for every prefix. Both the
 length and each multiplicity can be nonstandard. With integral
-prefactors, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedFactors.lean}{one equation per factor} suffices
+prefactors, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedWeightedProduct.lean}{one equation per factor} suffices
 (\code{cleared_weighted_factors}).
 The product of the prefactors is computed by \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/WeightedWords.lean}{packing, multiplication
 and projection} (\code{weightedWords}).
@@ -627,7 +627,7 @@ of the proposed correction at the local parameter. For each form
 \tightlist
 \item
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProgram.lean}{Compute} \texttt{P\ =\ Y\ E(−A)}
-  (\code{curveAtForm} for \texttt{Y}, \code{removeExponential} for \texttt{P}). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedInverse.lean}{inverse law}
+  (\code{curveAtForm} for \texttt{Y}, \code{removeExponential} for \texttt{P}). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedExponentialPowers.lean}{inverse law}
   (\code{cleared_exp_inverse}: \(E((p^k-1)A)\,E(A)=1\))
   follows from \texttt{E(A)\^{}(p\^{}k)\ =\ E(0)\ =\ 1} under the support and order bounds.
 \item
@@ -637,7 +637,7 @@ of the proposed correction at the local parameter. For each form
   Take integer quotients and project the resulting layers onto
   exponent words (\code{quotientWords}). \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/Redilation.lean}{Redilation}
   (\code{redilation}) recovers the original
-  table, also off the word mask. It follows that the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorDivision.lean}{factor
+  table, also off the word mask. It follows that the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedFactorDivision.lean}{factor
   equation} holds for the computed prefactor
   (\code{factor_of_divisibility}, and \code{curve_at_form_factor} for the curve at a form).
   A quotient is only a representative at reduced precision.
