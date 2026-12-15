@@ -17,6 +17,8 @@ See the [module catalog](MODULES.md) for individual theorems.
 
 When `X² + c` has no root modulo the prime `p`, [Quadratic](Quadratic.lean) builds the extension with lower word `c mod p`. [Small powers of generators](GeneratorPowers.lean) lie outside the prime field under an order bound. In degree two this forces [both digits of a generator](QuadraticGenerator.lean) to be positive.
 
+For digits `x, y`, the [generator norm](QuadraticNorm.lean) is `x² + c y²` modulo `p`. This follows from the [Frobenius action](ConjugateSquare.lean) and [difference of squares](ConjugateNorm.lean).
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

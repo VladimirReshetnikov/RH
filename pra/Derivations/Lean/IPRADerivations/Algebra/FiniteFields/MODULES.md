@@ -127,3 +127,6 @@ Back to the [proof guide](README.md).
 | [`Quadratic`](Quadratic.lean) | Construct the quotient by a rootless quadratic and evaluate the basis square. |
 | [`GeneratorPowers`](GeneratorPowers.lean) | Exclude small powers of a generator from the prime subfield. |
 | [`QuadraticGenerator`](QuadraticGenerator.lean) | Recover the two nonzero digits of a generator and produce one by bounded search. |
+| [`ConjugateSquare`](ConjugateSquare.lean) | Frobenius sends a nonscalar with scalar square to its additive inverse. |
+| [`ConjugateNorm`](ConjugateNorm.lean) | Multiply a sum by its conjugate to evaluate the norm. |
+| [`QuadraticNorm`](QuadraticNorm.lean) | Compute the generator norm from its two base-p digits. |
