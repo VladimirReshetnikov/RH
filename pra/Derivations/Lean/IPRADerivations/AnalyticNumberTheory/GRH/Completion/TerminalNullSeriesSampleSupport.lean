@@ -23,7 +23,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open TerminalModelGuard (theory maximal)
 open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
 open RationalDeterminantPrimeIntegral (integral integral_multiply)
@@ -53,7 +52,7 @@ theorem absent_polynomial (T u : PTm 1) (K : PTm 3) (s c : PTm 1) (V : PTm 2)
   have ctx := prepend hj nil
   exact False.elim ((maximal M x).1 ctx (lt_zero_absurd _ (item ctx 0)))
 
-theorem supported_polynomial (g : Generated M x) (T u : PTm 1) (K : PTm 3) (s b D : PTm 1) (V : PTm 2)
+theorem supported_polynomial (T u : PTm 1) (K : PTm 3) (s b D : PTm 1) (V : PTm 2)
     (hp : prime a.p ∈ theory M x)
     (read : ∀ i : PTm 1, lt i (Blend.size a) ∈ theory M x →
       let v := entry (inst2 V i (var 0)) s
@@ -64,7 +63,7 @@ theorem supported_polynomial (g : Generated M x) (T u : PTm 1) (K : PTm 3) (s b 
     Blend.polynomialColumn a T u V s (theory M x) := by
   let c := inverseFactor a.p (pw a.p a.J) D b
   by_cases live : a.supportedCell (theory M x) K s
-  · refine a.live_polynomial g T u K s c _ V hp ?_ (fun i hi => (read i hi).1) (raw live)
+  · refine a.live_polynomial T u K s c _ V hp ?_ (fun i hi => (read i hi).1) (raw live)
     obtain ⟨i,hi,nz⟩ := live
     obtain ⟨_,e,h⟩ := read i hi
     have nil : Uses (theory M x) [] := by simp [Uses]

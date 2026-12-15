@@ -20,7 +20,6 @@ open TerminalJetExponential (scalar)
 open PolynomialBisection (zle_add zle_congr zle_refl)
 open Primes (prime)
 local notation "ν" => RationalPrimeValuation.value
-open TerminalModelNumerals (Generated)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
@@ -31,7 +30,7 @@ open LeanProofs.ConciseIPRA
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
-theorem ordered_of_atoms (g : Generated M x) (Y u D I : PTm 1) (W : PTm 2)
+theorem ordered_of_atoms (Y u D I : PTm 1) (W : PTm 2)
     (N : PTm 1) (X : PTm 2) (c F J : PTm 1) (B : PTm 2) (m k r H : PTm 1)
     (hp : prime a.p ∈ theory M x)
     (poly :
@@ -49,7 +48,7 @@ theorem ordered_of_atoms (g : Generated M x) (Y u D I : PTm 1) (W : PTm 2)
   intro s hs live
   let R := succ (H*N+k)
   let A := a.sampleGammas N X c F m
-  refine a.atom_polynomial g Y u D I _ _ s _ _ hp
+  refine a.atom_polynomial Y u D I _ _ s _ _ hp
     (a.supported_product a.p D I W N A J B m R k r H s live) (poly s hs live ?_)
   exact a.supported_atom_source a.p D I W N A J B m R k r H s live
 

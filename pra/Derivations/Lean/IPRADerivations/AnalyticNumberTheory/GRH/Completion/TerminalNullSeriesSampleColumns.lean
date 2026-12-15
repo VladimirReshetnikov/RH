@@ -57,7 +57,7 @@ theorem sample_polynomials (g : Generated M x) (T D I P u : PTm 1) (W : PTm 2)
   intro R V s hs
   let K := linearSamples a.p D I W N A J B m R k r H
   let b := sharedSlot a.p (pw a.p a.J) D I N J m R k H G Z C s
-  refine a.supported_polynomial g T u K s b D V hp ?_ (raw s hs)
+  refine a.supported_polynomial T u K s b D V hp ?_ (raw s hs)
   intro i hi
   exact a.sample_program_scalar g D I P (Blend.size a) W N A E J B m k r H G Z C U hp hD data i s hi hs
 

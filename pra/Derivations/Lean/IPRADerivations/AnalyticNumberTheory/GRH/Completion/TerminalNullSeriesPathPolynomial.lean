@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalKernelScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesPathPrice
 
 /-! It suffices to expand the raw product of fixed input columns.
@@ -12,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open RationalKernel (sample_scaled_at sample_scaled_row)
 open RationalPrimeValuation (nonzero subst_nonzero value_multiply subst_value)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_commutative)
@@ -19,7 +21,6 @@ open TerminalJetExponential (scalar)
 open PolynomialBisection (zle_add zle_congr zle_refl)
 open Primes (prime)
 local notation "ν" => RationalPrimeValuation.value
-open TerminalModelNumerals (Generated)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
@@ -38,7 +39,7 @@ def atomPolynomial (Ω : Set (Fm PTm 1)) (T u i : PTm 1) (f : PTm 3) (h : PTm 1)
     (∀ j : PTm 1, lt j L ∈ Ω →
       atomPrice a.p u i (Blend.mass a T) (inst2 B j (var 0)) ∈ Ω)
 
-theorem atom_polynomial (g : Generated M x) (T u D I i : PTm 1) (K : PTm 3) (s : PTm 1)
+theorem atom_polynomial (T u D I i : PTm 1) (K : PTm 3) (s : PTm 1)
     (f : PTm 3) (h : PTm 1) (hp : prime a.p ∈ theory M x)
     (eq : ∀ d, (inst3 K d s (var 0) ≐ multiply (scalar a.p D I i)
       (pathBlock f (var 0) d h)) ∈ theory M x)
@@ -49,10 +50,9 @@ theorem atom_polynomial (g : Generated M x) (T u D I i : PTm 1) (K : PTm 3) (s :
   let c := scalar a.p D I i
   refine ⟨R,L,multiply (Syn.shift c) B,E,?_,?_⟩
   · intro d hd
-    have scale := sample_scaled_row g c B (Blend.powers a.Q (Blend.side a) R E) d L
-    have ctx := prepend (eq d) (prepend (eval d hd) (prepend scale nil))
+    have ctx := prepend (eq d) (prepend (eval d hd) nil)
     exact close (maximal M x) ctx ((item ctx 0).eqTrans ((multiply_commutative _ _).eqTrans
-      ((multiply_congr (item ctx 1) (.eqRefl _)).eqTrans (item ctx 2))))
+      ((multiply_congr (item ctx 1) (.eqRefl _)).eqTrans (sample_scaled_row c B _ _ _))))
   intro j hj
   dsimp only
   rw [sample_scaled_at]
