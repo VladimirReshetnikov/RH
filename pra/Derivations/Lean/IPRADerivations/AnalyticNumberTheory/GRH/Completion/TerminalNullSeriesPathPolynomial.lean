@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalKernelScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesPathPrice
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ValuationShift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesPathOriginal
 
 /-! It suffices to expand the raw product of fixed input columns.
 Scale its coefficients by the exponential scalar only after summing
@@ -14,13 +15,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalKernel (sample_scaled_at sample_scaled_row)
-open RationalPrimeValuation (nonzero subst_nonzero value_multiply subst_value)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_commutative)
 open TerminalJetExponential (scalar)
-open PolynomialBisection (zle_add zle_congr zle_refl)
 open Primes (prime)
-local notation "ν" => RationalPrimeValuation.value
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
@@ -37,7 +35,7 @@ def atomPolynomial (Ω : Set (Fm PTm 1)) (T u i : PTm 1) (f : PTm 3) (h : PTm 1)
       (pathBlock f (var 0) d h ≐ RationalFiniteFubini.row
         (TerminalJetChain.second B (Blend.powers a.Q (Blend.side a) R E)) d L (var 0)) ∈ Ω) ∧
     (∀ j : PTm 1, lt j L ∈ Ω →
-      atomPrice a.p u i (Blend.mass a T) (inst2 B j (var 0)) ∈ Ω)
+      RationalPrimeDivisibility.valuationBound a.p u i (Blend.mass a T) (inst2 B j (var 0)) ∈ Ω)
 
 theorem atom_polynomial (T u D I i : PTm 1) (K : PTm 3) (s : PTm 1)
     (f : PTm 3) (h : PTm 1) (hp : prime a.p ∈ theory M x)
@@ -57,7 +55,8 @@ theorem atom_polynomial (T u D I i : PTm 1) (K : PTm 3) (s : PTm 1)
   dsimp only
   rw [sample_scaled_at]
   have ctx := prepend hp (prepend (paid j hj) nil)
-  exact close (maximal M x) ctx (atom_price_scaled a.p u D I i _ _ (item ctx 0) (item ctx 1))
+  exact close (maximal M x) ctx
+    (RationalPrimeDivisibility.valuation_bound_mul a.p u i c _ _ (item ctx 0) (item ctx 1))
 
 #print axioms atom_polynomial
 

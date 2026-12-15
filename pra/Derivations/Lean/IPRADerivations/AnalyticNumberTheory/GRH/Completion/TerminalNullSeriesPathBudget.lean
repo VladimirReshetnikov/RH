@@ -40,7 +40,7 @@ theorem atom_price_from_rows (g : Generated M x) (T u i : PTm 1) (C : PTm 3) (S 
     (budget : zle (ν a.p (Blend.mass a T) + ZT.ofNat i)
       (ZT.ofNat u + ZT.ofNat (totalDegree S h)) ∈ theory M x)
     (w : PTm 1) (hw : lt w (pw L h) ∈ theory M x) :
-    atomPrice a.p u i (Blend.mass a T) (pickProduct C L h w (var 0)) ∈ theory M x := by
+    RationalPrimeDivisibility.valuationBound a.p u i (Blend.mass a T) (pickProduct C L h w (var 0)) ∈ theory M x := by
   have nil : Uses (theory M x) [] := by simp [Uses]
   have terms : atomCosts a.p C S L h w (var 0) ∈ theory M x := by
     unfold atomCosts

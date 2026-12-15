@@ -57,7 +57,7 @@ theorem atom_polynomial_of_rows (g : Generated M x) (T u i : PTm 1) (f : PTm 3) 
         (pickProduct P L h w (pairT d (var 0)) ≐
           inst3 (Blend.powers a.Q (Blend.side a) R E) d w (var 0)) ∈ theory M x)
     (paid : ∀ w, lt w (pw L h) ∈ theory M x →
-      atomPrice a.p u i (Blend.mass a T) (pickProduct C L h w (var 0)) ∈ theory M x) :
+      RationalPrimeDivisibility.valuationBound a.p u i (Blend.mass a T) (pickProduct C L h w (var 0)) ∈ theory M x) :
     a.atomPolynomial (theory M x) T u i f h := by
   refine ⟨R,pw L h,atomCoefficients C L h,E,?_,?_⟩
   · intro d hd
