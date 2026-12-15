@@ -374,6 +374,13 @@ from a single β and a speed with square −δ at odd modulus.
 [PackedQuadraticWeight](PackedQuadraticWeight.lean) transports the identities
 by polynomial evaluation, including for unreduced input codes.
 
+## Computing the theta constant
+
+[ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
+congruence to obtain divisibility by P². [ThetaInfinity](ThetaInfinity.lean)
+bounds the degree after subtracting the top term. [ThetaConstant](ThetaConstant.lean)
+combines the two calculations and reads the constant at zero.
+
 ## The degree-seven map at three
 
 [TableBinomialNumeral](TableBinomialNumeral.lean) expands a finite

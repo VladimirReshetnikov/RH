@@ -915,3 +915,33 @@ takes a single β and a theta test at the computed shift. It requires
 neither correction identity as a hypothesis. Constructing the curve and
 theta certificates, proving the derivative residue, and identifying β
 with the global normalization remain open.
+
+## Determining the constant from the curve equation
+
+For the odd map V/P² put J = V′P − 2VP′ and let u be the squared
+speed. Work in a commutative coefficient ring with H = XU and
+H′ = 2K. Assume P is coprime to each of 2, V and u. The congruence
+H J² ≡ 4uV³ modulo P² implies that P and P′ are coprime and that
+[the theta numerator](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaDenominator.lean)
+
+    E = H(P″P − P′²) + K P′P + uV
+
+is divisible by P². Indeed, put T = H P′² − uV. The congruence gives
+P² ∣ VT − PHV′P′. Differentiating gives P ∣ 2VE′. Together with
+P ∣ E and coprimality this supplies the second factor.
+
+Let d bound the degree of P. Assume U and K have degree at most
+two with quadratic coefficients 4 and 6. Suppose V has degree at
+most 2d + 1, the coefficient of P at d is a unit, and u times the
+coefficient of V at 2d + 1 is the square of that unit.
+[The leading terms](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaInfinity.lean)
+cancel, using [degree bounds](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialTop.lean)
+that allow zero divisors. With P(0) = 1, V(0) = 0 and K(0) = 2,
+[theta_constant](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaConstant.lean) gives
+
+    E = ((2d + 1)X + 2P′(0)) P².
+
+This is a Lean theorem about polynomials. Applying it to iPRA
+requires the polynomial data and their evaluation on the coded
+tables. The construction of the maps, the hypotheses on reduction
+and the identification of the constant with the vacuum remain open.
