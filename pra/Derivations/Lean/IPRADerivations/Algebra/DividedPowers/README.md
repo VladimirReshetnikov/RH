@@ -452,6 +452,12 @@ kills numerator rows 1 through p−1, then the unit top row kills
 the derivative of the denominator. This works in characteristic p
 without a reducedness assumption.
 
+The [discriminant test](CubicSeparable.lean) reduces coprimality
+of H and H′ to invertibility of 2 and a⁴ − 64.
+[OddMapVelocity](OddMapVelocity.lean) bounds the velocity degree
+from the Jacobian before reduction, then uses the second motion
+equation to obtain a multiple of H^((p−1)/2).
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
