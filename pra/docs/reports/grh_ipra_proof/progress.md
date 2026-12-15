@@ -688,3 +688,16 @@ input series gives the cyclic scalar times Xʲ in the degree-32 packet.
 This equality holds after reduction. Identifying the scalar with the
 reduction of the desired rational coefficient and relating the product
 to the original vacuum still require proofs.
+
+## Rational trace at three
+
+[three_grid_trace](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridSeries.lean)
+reduces the rational comparison at an address of degree j to the
+five entries of the cyclic packet. Suppose a rational polynomial B
+of degree below five has the property that 3ʲ Bᵢ agrees with packet
+entry i modulo 3²ᵈ for each i. Then (5 B₀ − B(1))/4 is a rational
+coefficient for the scaled matrix product at that address. Its
+multiple by 3ʲ is integral at three. This step uses no extra precision.
+
+Constructing B from the intended rational product and proving those
+five agreements remain open.

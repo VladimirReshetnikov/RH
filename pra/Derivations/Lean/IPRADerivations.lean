@@ -435,6 +435,10 @@ import IPRADerivations.Algebra.FiniteSeries.RationalRootProduct
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueAddition
 import IPRADerivations.Algebra.FiniteSeries.RationalRootAddition
 import IPRADerivations.Algebra.FiniteSeries.RationalRootFold
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NegativeAgreement
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.UnitDivisionAgreement
+import IPRADerivations.Algebra.FiniteSeries.RationalTrace
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceEntry
 import IPRADerivations.Algebra.FiniteSeries.RationalRootPrefix
 import IPRADerivations.Algebra.FiniteSeries.RationalRootConvolution
 import IPRADerivations.Algebra.FiniteSeries.RationalRootUnit

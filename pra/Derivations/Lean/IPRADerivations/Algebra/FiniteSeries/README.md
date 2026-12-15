@@ -946,6 +946,11 @@ at degree aj without division.
 
 ## Rational inputs at a scaled root
 
+[RationalTrace](RationalTrace.lean) recovers ((t+1)Y₀ − Y(1))/t
+from a polynomial table cleared by a common multiplier when p does
+not divide t. [RationalTraceEntry](RationalTraceEntry.lean) applies
+this calculation to a coefficient of specified degree.
+
 [RationalRootSeries](RationalRootSeries.lean) maps a rational coefficient
 in degree i to the residue of pⁱ times that coefficient, multiplied by
 Xⁱ in the coefficient algebra. The precision k in the modulus pᵏ is
