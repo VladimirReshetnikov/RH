@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.FactorialSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedWitness
 
 /-! A single factorial divisibility certificate removes all checks
@@ -11,47 +12,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_trans' dvd_le')
 open Primes (prime)
 open TerminalLocalDenominator (total subst_total positive)
 open TerminalWeightedDefault (programs)
 open TerminalWeightedWitness (Tables active)
-open ValuationMul (not_dvd_one)
 
 namespace TerminalWeightedSupport
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem combine (p A B : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (ha : Γ ⊢[PRAAx] neg (dvd p A)) (hb : Γ ⊢[PRAAx] neg (dvd p B)) :
-    Γ ⊢[PRAAx] neg (dvd p (A*B)) :=
-  .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) (ha.wk.wk.impE Prf.hyp0) (hb.wk.wk.impE Prf.hyp0))
-
-theorem factorial (p N : PTm n) (hp : Γ ⊢[PRAAx] prime p) (late : Γ ⊢[PRAAx] lt N p) :
-    Γ ⊢[PRAAx] neg (dvd p (fact N)) := by
-  ipra_induct_upto N (by exact ⟨trivial,trivial⟩) using [dvd,fact]
-  · exact .impI ((not_dvd_one hp.andE₁).wk.impE (dvd_congr (fact_zero _) Prf.hyp0))
-  · ipra_step [ih,hi] with [hp,late] using [Fermat.subst_prime,dvd,fact]
-    ipra_scope i sh Δ shifting [p]
-    have bound : Δ ⊢[PRAAx] lt (succ i) p' := le_trans ((succ_monus_succ _ _).eqTrans hi) late
-    have unit : Δ ⊢[PRAAx] neg (dvd p' (succ i)) :=
-      .impI (le_lt_absurd _ (dvd_le' (prime_eq_succ_pred hp.wk) Prf.hyp0
-        (Common.pos_of_one_le (Common.one_le_succ i))) bound.wk)
-    exact .impI ((combine _ _ _ hp ih unit).wk.impE (dvd_congr (fact_succ _ _) Prf.hyp0))
-
-theorem power (p A E : PTm n) (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] neg (dvd p A)) :
-    Γ ⊢[PRAAx] neg (dvd p (pw A E)) := by
-  ipra_induct_upto E (by exact ⟨trivial,trivial⟩) using [dvd]
-  · exact .impI ((not_dvd_one hp.andE₁).wk.impE (dvd_congr (pw_zero _) Prf.hyp0))
-  · ipra_step [ih,_hi] with [hp,ha] using [Fermat.subst_prime,dvd]
-    exact .impI ((combine _ _ _ hp ih ha).wk.impE (dvd_congr (pw_succ _ _) Prf.hyp0))
-
 theorem outside (p N E F m P Q h k d : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (late : Γ ⊢[PRAAx] lt N p)
     (den : Γ ⊢[PRAAx] dvd (total F m P Q h k d) (pw (fact N) E)) :
     Γ ⊢[PRAAx] neg (dvd p (total F m P Q h k d)) :=
-  .impI ((power _ _ E hp (factorial _ _ hp late)).wk.impE
-    (dvd_trans' (prime_eq_succ_pred hp.wk) (Common.pos_of_one_le (positive _ _ _ _ _ _ _)) Prf.hyp0 den.wk))
+  FactorialSupport.not_dvd_of_factorial_power p N E _ hp late
+    (Common.pos_of_one_le (positive _ _ _ _ _ _ _)) den
 
 end TerminalWeightedSupport
 
