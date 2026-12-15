@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFlattenLive
 
 /-! A nonzero term of the flattened coupling sum is a single
@@ -61,10 +62,7 @@ theorem xi_flat_choice (N L m t : PTm n)
     (ht : Γ ⊢[PRAAx] lt t (m*pathWidth N L)) :
     let W := pathWidth N L
     Γ ⊢[PRAAx] lt (quo t W) m ⋏ lt (rem t W) W := by
-  intro W
-  have h := path_width_positive (Γ := Γ) N L
-  exact .andI (Division.quo_lt_of_lt_mul (Common.pos_of_one_le h)
-    (lt_congr (.eqRefl _) (mul_comm _ _) ht)) (rem_lt t W h)
+  exact LeanProofs.IPRA.Foundations.DivisionBounds.rectangle_bounds m (pathWidth N L) t ht
 
 theorem xi_flat_factor (p N A J B L k t : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
