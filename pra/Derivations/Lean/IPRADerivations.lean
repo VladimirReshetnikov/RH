@@ -423,6 +423,8 @@ import IPRADerivations.Algebra.FiniteSeries.RationalRootProduct
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueAddition
 import IPRADerivations.Algebra.FiniteSeries.RationalRootAddition
 import IPRADerivations.Algebra.FiniteSeries.RationalRootFold
+import IPRADerivations.Algebra.FiniteSeries.RationalRootPrefix
+import IPRADerivations.Algebra.FiniteSeries.RationalRootConvolution
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit
