@@ -242,6 +242,10 @@ period it also applies a single trace when the period minus one is invertible.
 [CyclicWeightedTrace](CyclicWeightedTrace.lean) recovers a common value
 at arbitrary invertible period when multiplication by a polynomial with
 constant coefficient one kills every discrepancy.
+[CyclicSelection](CyclicSelection.lean) specializes to weights vanishing
+on all nonprimitive powers. [CyclicGridSelection](CyclicGridSelection.lean)
+then reads each entry of the whole grid from the constant coefficient of
+one cyclic product, even for composite periods.
 [CyclicTensorModel](CyclicTensorModel.lean) proves that the quotient by
 `X^m − 1` has the cyclic multiplication table. Its packet uses only the
 modulus and width. [CyclicEntry](CyclicEntry.lean) and

@@ -1711,3 +1711,12 @@ open.
 These are general statements. They do not construct the spaces, the
 lifts, the metric of an actual family or its short columns, and none of
 them is applied to one. `Prf PRAAx [] RiemannIPRA.RH` is not proved.
+
+## Fourier products at composite periods
+
+[cyclic_grid_selection](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicGridSelection.lean)
+requires a polynomial with constant coefficient one vanishing on every
+nonprimitive power. On primitive powers reindexing gives the same product,
+so the weighted trace recovers each entry. The only division is by the
+period, a unit for the quartic grid. Constructing the polynomial and a
+rational version of the coefficient read are separate steps.
