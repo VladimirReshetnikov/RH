@@ -330,6 +330,9 @@ import IPRADerivations.Algebra.FiniteSeries.RationalPhaseSum
 import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisExpansion
 import IPRADerivations.Algebra.FiniteSeries.RationalBasisSums
 import IPRADerivations.Algebra.FiniteSeries.RationalWeightedPhase
+import IPRADerivations.Algebra.FiniteSeries.RationalVectorFamily
+import IPRADerivations.Algebra.FiniteSeries.RationalVectorAverage
+import IPRADerivations.Algebra.FiniteSeries.RationalPhaseWeights
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseTransform
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseInversion
 import IPRADerivations.Algebra.FiniteSeries.RationalFourierPrefactor

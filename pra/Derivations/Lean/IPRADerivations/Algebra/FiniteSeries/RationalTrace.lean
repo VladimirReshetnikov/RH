@@ -39,6 +39,10 @@ def rationalTrace (Y t : PTm n) :=
 ipra_subst rationalTrace [subst_unitWeight,subst_add,subst_multiply,subst_entry,subst_natCode,
   subst_negative,subst_rationalAtOne]
 
+theorem rational_trace_congr {A B : PTm n} (s : PTm n) (e : Γ ⊢[PRAAx] A ≐ B) :
+    Γ ⊢[PRAAx] rationalTrace A s ≐ rationalTrace B s := by
+  ipra_rw [e] using [subst_rationalTrace]
+
 theorem cleared_at_one (p k c m Y A : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] clearedTable p k c m Y A) :
     Γ ⊢[PRAAx] agreesAt p k (multiply (natCode c) (rationalAtOne Y m)) (natCode (traceAtOne A m)) := by

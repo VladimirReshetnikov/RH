@@ -31,10 +31,6 @@ def cyclotomicReads (m N V Y u : PTm n) :=
 ipra_subst cyclotomicReads [subst_constantDifference,subst_phaseTransform,subst_wordReadVector,
   subst_phaseRows,subst_entry,Syn.subst_shift,Syn.shift_subst]
 
-private theorem trace_congr {A B : PTm n} (s : PTm n) (e : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] rationalTrace A s ≐ rationalTrace B s := by
-  ipra_rw [e] using [subst_rationalTrace]
-
 private theorem rotate_congr {k l : PTm n} (m Z : PTm n) (e : Γ ⊢[PRAAx] k ≐ l) :
     Γ ⊢[PRAAx] FiniteAlgebra.phaseVector m k Z ≐ FiniteAlgebra.phaseVector m l Z := by
   ipra_rw [e] using [subst_phaseVector]
@@ -49,10 +45,10 @@ theorem inverse_sample_trace (s N b V Y u i : PTm n)
   have bound := (Combinatorics.LegendreDigits.dm pos (monus m b * i)).andE₂
   have phase := (congrAp2 remF (inverse_phases_at m b i hi) (.eqRefl m)).eqTrans
     (Division.rem_idempotent pos)
-  refine (trace_congr s (inverse_transform_term s b Y i)).eqTrans
-    (Prf.eqTrans ?_ (trace_congr s (phase_sample_at m N (inversePhases m b) V u i)).eqSymm)
+  refine (rational_trace_congr s (inverse_transform_term s b Y i)).eqTrans
+    (Prf.eqTrans ?_ (rational_trace_congr s (phase_sample_at m N (inversePhases m b) V u i)).eqSymm)
   let Z := wordReadVector m (phaseRows m N zero (entry V i)) u
-  refine Prf.eqTrans ?_ (trace_congr s (rotate_congr m Z phase)).eqSymm
+  refine Prf.eqTrans ?_ (rational_trace_congr s (rotate_congr m Z phase)).eqSymm
   apply phase_trace_of_constant_difference s (phaseTransform m Y i) Z (inversePhase m b i) bound
   unfold cyclotomicReads at h
   ipra_elim h at i with [hi] using [subst_constantDifference,subst_phaseTransform,

@@ -614,6 +614,8 @@ sum of scaled basis actions. [Weighted phases](RationalWeightedPhase.lean)
 use this formula to absorb a fixed cyclic vector multiplier into one
 integral prefactor for the trace of every word.
 
+[Vector families](RationalVectorFamily.lean) use an independent integral cyclic multiplier for each sample. [Vector averages](RationalVectorAverage.lean) take their trace and normalize by a common divisor. [Phase weights](RationalPhaseWeights.lean) recover ordinary phase averages as the basis vector case.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
