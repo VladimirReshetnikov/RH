@@ -1,6 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraEmbedding
+import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
 import Mathlib.LinearAlgebra.Basis.Basic
+import Mathlib.Algebra.Algebra.Rat
 
 /-!
 # Literal coordinates of a finite rational algebra

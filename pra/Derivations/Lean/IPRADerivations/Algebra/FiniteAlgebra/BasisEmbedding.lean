@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 
@@ -19,7 +18,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul subst_qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalFubini (rowFirst row_sum_at row_entry)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open ComplexPhaseReading (read_qmul)
+open StandardGaussian (read_qmul)
 open StandardArithmetic (holds_lt eval_eq_single)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (eval_numeral read_sum read_eq_of_value_eq)
@@ -109,11 +108,11 @@ theorem read_basis_product_coordinate (T D A B l : PTm n) (e : Fin n → ℕ) :
   simp only [multiplicationTerm, read_qmul]
 
 /-- Interpret a coded vector in a specified finite list of embedded basis elements. -/
-noncomputable def readBasisVector {K : Type*} [CommRing K] (φ : ℂ →+* K) (A D : PTm n) (e : Fin n → ℕ)
+noncomputable def readBasisVector {K : Type*} [CommSemiring K] (φ : ℂ →+* K) (A D : PTm n) (e : Fin n → ℕ)
     (basis : Fin (termValue D e) → K) : K :=
   ∑ l : Fin (termValue D e), φ (readGaussian (entry A (num l.val)) e) * basis l
 
-theorem product_contraction {K : Type*} [CommRing K] {d : ℕ}
+theorem product_contraction {K : Type*} [CommSemiring K] {d : ℕ}
     (u v basis : Fin d → K) (T : Fin d → Fin d → Fin d → K)
     (h : ∀ i j, basis i * basis j = ∑ l, T i j l * basis l) :
     (∑ l, (∑ i, ∑ j, u i * v j * T i j l) * basis l) =
@@ -139,7 +138,7 @@ theorem product_contraction {K : Type*} [CommRing K] {d : ℕ}
         _ = _ := by rw [← h i j]; ring
     _ = _ := by rw [Finset.sum_mul]; simp only [Finset.mul_sum]
 
-theorem weighted_sum_contraction {K : Type*} [CommRing K] {N D : ℕ}
+theorem weighted_sum_contraction {K : Type*} [CommSemiring K] {N D : ℕ}
     (w : ℕ → K) (v : ℕ → Fin D → K) (basis : Fin D → K) :
     (∑ l : Fin D, (∑ j ∈ Finset.range N, w j * v j l) * basis l) =
       ∑ j ∈ Finset.range N, w j * ∑ l : Fin D, v j l * basis l := by
@@ -150,7 +149,7 @@ theorem weighted_sum_contraction {K : Type*} [CommRing K] {N D : ℕ}
 
 /-- For any embedding with the given finite basis multiplication law, the literal product code
 reads the product of the same embedded inputs. -/
-theorem basis_product_reads_mul {K : Type*} [CommRing K] (φ : ℂ →+* K)
+theorem basis_product_reads_mul {K : Type*} [CommSemiring K] (φ : ℂ →+* K)
     (T D A B : PTm n) (e : Fin n → ℕ) (basis : Fin (termValue D e) → K)
     (h : ∀ i j, basis i * basis j = ∑ l : Fin (termValue D e),
       φ (readGaussian (basisProductEntry T (num i.val) (num j.val) (num l.val)) e) * basis l) :

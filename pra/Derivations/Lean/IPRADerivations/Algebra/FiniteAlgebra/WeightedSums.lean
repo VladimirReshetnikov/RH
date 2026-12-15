@@ -1,5 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraEmbedding
+import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 
 /-!
 # Finite weighted sums in the common algebra
@@ -17,7 +16,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum subst_sum)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul subst_qmul)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open ComplexPhaseReading (read_qmul)
+open StandardGaussian (read_qmul)
 open StandardArithmetic (eval_eq_single holds_lt)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (eval_numeral read_sum read_eq_of_value_eq)
@@ -93,7 +92,7 @@ private theorem read_weighted_basis_sum_at (w t : PTm 2) (D N x : PTm k) (e : Fi
 /-- The literal weighted sum reads as the finite sum of the same embedded
 vectors with the original weights. No algebra multiplication law is needed
 for this linear operation. -/
-theorem weighted_basis_sum_reads_sum {K : Type*} [CommRing K] (φ : ℂ →+* K)
+theorem weighted_basis_sum_reads_sum {K : Type*} [CommSemiring K] (φ : ℂ →+* K)
     (w t : PTm 2) (D N x : PTm k) (e : Fin k → ℕ) (basis : Fin (termValue D e) → K) :
     readBasisVector φ (weightedBasisSum w t D N x) D e basis =
       ∑ j ∈ Finset.range (termValue N e),

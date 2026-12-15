@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedMinor
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalJetResidueProducts
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 import IPRADerivations.Foundations.RuntimeAdjacentPermutationSwap
 
 /-!

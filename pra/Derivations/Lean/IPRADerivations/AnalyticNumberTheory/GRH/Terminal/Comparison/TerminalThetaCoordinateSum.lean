@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraRowAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraProducts
+import IPRADerivations.Algebra.FiniteAlgebra.RowAction
+import IPRADerivations.Algebra.FiniteAlgebra.Products
 
 /-!
 # Two finite weighted sums for a lifted target coordinate

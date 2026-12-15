@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraSums
+import IPRADerivations.Algebra.FiniteAlgebra.Products
+import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 
 /-!

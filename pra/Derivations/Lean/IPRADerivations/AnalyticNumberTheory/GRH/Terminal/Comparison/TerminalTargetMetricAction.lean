@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalTargetValueMetric
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraSums
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraProducts
+import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
+import IPRADerivations.Algebra.FiniteAlgebra.Products
 
 /-!
 # The target metric acting on the literal lifted coordinates

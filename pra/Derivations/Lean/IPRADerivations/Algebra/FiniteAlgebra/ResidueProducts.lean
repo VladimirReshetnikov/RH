@@ -1,12 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraEmbedding
+import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import IPRADerivations.Core.Fubini
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import Mathlib.Data.ZMod.Basic
 
 /-!
-# Finite basis multiplication modulo the jet residue precision
+# Finite basis multiplication over a residue ring
 
 A finite integral basis supplies a multiplication table over the p-adic
 integers. At precision `p^h`, each table entry and vector coordinate is
@@ -54,7 +53,7 @@ private theorem body_at (T A B i j l : PTm k) :
   ipra_congr (summand (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [fst_pair T _, tail.fstE, bl.fstE, .eqRefl i, .eqRefl j, bl.sndE]
 
-private theorem row_body_at (T A B i j l : PTm k) :
+theorem row_body_at (T A B i j l : PTm k) :
     Γ ⊢[PRAAx] inst2 (rowB body) j (pairT i (data T A B l)) ≐ summand T A B i j l := by
   rw [inst2_rowB]; exact (congrInst3 body (fst_pair i _) (.eqRefl j) (snd_pair i _)).eqTrans (body_at T A B i j l)
 
@@ -447,7 +446,7 @@ def equalResidues (q D A B : PTm k) : Fm PTm k :=
 
 ipra_subst equalResidues [subst_entry, subst_ap2, Syn.subst_shift, Syn.shift_subst]
 
-private theorem equal_residues_at (q D A B i : PTm k)
+theorem equal_residues_at (q D A B i : PTm k)
     (h : Γ ⊢[PRAAx] equalResidues q D A B) (hi : Γ ⊢[PRAAx] lt i D) :
     Γ ⊢[PRAAx] rem (entry A i) q ≐ rem (entry B i) q := by
   ipra_elim h at i with [hi] using [equalResidues]
@@ -503,7 +502,7 @@ theorem product_coordinate_congr_residues (q T D A B A₀ B₀ l : PTm k)
 /-- The literal output lies in the canonical residue interval in iPRA. -/
 theorem product_coordinate_lt (q T D A B l : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (productCoordinate q T D A B l) q :=
-  rem_lt _ q hq
+  (div_mod_at (Common.pos_of_one_le hq)).andE₂
 
 /-- The open width and open modulus compute the exact natural residue
 of the double sum of the actual supplied table entries. -/

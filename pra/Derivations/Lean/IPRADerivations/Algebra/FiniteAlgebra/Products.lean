@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraEmbedding
+import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 
 /-!
@@ -67,7 +67,7 @@ theorem basis_product_fold_succ (t : PTm 2) (T D U N x : PTm k) :
     with [(congrFst td).eqTrans (fst_pair T D), (congrSnd td).eqTrans (snd_pair T D),
       .eqRefl _, .eqRefl N, (congrSnd ux).eqTrans (snd_pair U x)]
 
-theorem read_basis_vector_of_value_eq {K : Type*} [CommRing K] (φ : ℂ →+* K)
+theorem read_basis_vector_of_value_eq {K : Type*} [CommSemiring K] (φ : ℂ →+* K)
     {A B : PTm k} (D : PTm k) (e : Fin k → ℕ) (basis : Fin (termValue D e) → K)
     (h : termValue A e = termValue B e) :
     readBasisVector φ A D e basis = readBasisVector φ B D e basis := by
@@ -80,7 +80,7 @@ theorem read_basis_vector_of_value_eq {K : Type*} [CommRing K] (φ : ℂ →+* K
 
 /-- The actual fold evaluates to the finite product of the same coded factors
 under every embedding satisfying the basis multiplication law. -/
-theorem basis_product_fold_reads_prod {K : Type*} [CommRing K] (φ : ℂ →+* K)
+theorem basis_product_fold_reads_prod {K : Type*} [CommSemiring K] (φ : ℂ →+* K)
     (t : PTm 2) (T D U N x : PTm k) (e : Fin k → ℕ) (basis : Fin (termValue D e) → K)
     (h : ∀ i j, basis i * basis j = ∑ l : Fin (termValue D e),
       φ (readGaussian (basisProductEntry T (num i.val) (num j.val) (num l.val)) e) * basis l)

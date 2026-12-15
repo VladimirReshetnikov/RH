@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraEmbedding
+import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 
 /-!
 # Finite coefficient vectors for the source row action
@@ -107,7 +107,7 @@ private theorem read_basis_dot_entry (T D N A B : PTm n) (e : Fin n → ℕ)
 /-- The literal output interprets as the row action in each finite embedding.
 Taking the input lists from a single source fibre gives the transformed variable
 passed to the original product of minors. -/
-theorem basis_dot_reads_sum_mul {K : Type*} [CommRing K] (φ : ℂ →+* K)
+theorem basis_dot_reads_sum_mul {K : Type*} [CommSemiring K] (φ : ℂ →+* K)
     (T D N A B : PTm n) (e : Fin n → ℕ) (basis : Fin (termValue D e) → K)
     (h : ∀ i j, basis i * basis j = ∑ l : Fin (termValue D e),
       φ (readGaussian (basisProductEntry T (num i.val) (num j.val) (num l.val)) e) * basis l) :

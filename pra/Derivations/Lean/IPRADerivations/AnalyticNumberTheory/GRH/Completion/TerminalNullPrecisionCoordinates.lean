@@ -16,9 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_prod_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
-open TerminalJetResidueProducts (equalResidues subst_equalResidues)
-open private equal_residues_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalJetResidueProducts
+open TerminalJetResidueProducts (equalResidues subst_equalResidues equal_residues_at)
 open private quotient_of_mixed_remainder from
   IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotient
 open private scalarBodyG from

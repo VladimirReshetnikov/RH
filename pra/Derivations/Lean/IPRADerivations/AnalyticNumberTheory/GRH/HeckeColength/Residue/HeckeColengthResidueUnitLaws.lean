@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitSearch
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalJetResidueProducts
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 
 /-!
 # Multiplication by a certified Hecke residue unit
