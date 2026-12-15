@@ -962,6 +962,10 @@ coordinates of any input, including in degree one.
 [MonicFactorization](MonicFactorization.lean) uses X^D = pU and UV = 1
 to extract X^I from pH whenever I ≤ D.
 
+[ScalarShiftMap](ScalarShiftMap.lean) projects powers of Y² + δ and
+their odd multiples. [ScalarShiftImage](ScalarShiftImage.lean) identifies
+X − δ as a preimage of Y².
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).

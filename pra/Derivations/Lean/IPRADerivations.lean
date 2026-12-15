@@ -9596,6 +9596,8 @@ import IPRADerivations.Algebra.FiniteSeries.ShiftedSquare
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.ScalarShift
 import IPRADerivations.Algebra.FiniteSeries.ScalarShiftRoot
+import IPRADerivations.Algebra.FiniteSeries.ScalarShiftMap
+import IPRADerivations.Algebra.FiniteSeries.ScalarShiftImage
 import IPRADerivations.Algebra.FiniteSeries.ShiftedPowers
 import IPRADerivations.Algebra.FiniteSeries.CoefficientChain
 import IPRADerivations.Algebra.FiniteSeries.SplitChain
