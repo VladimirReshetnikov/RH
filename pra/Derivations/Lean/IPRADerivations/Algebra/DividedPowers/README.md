@@ -659,6 +659,11 @@ bounds with coprimality, normalization and the series representative.
 [KummerRecursion](KummerRecursion.lean) obtains such a fraction for
 every positive integer by strong induction using the two binary steps.
 
+[KummerCoordinate](KummerCoordinate.lean) reverses the formal
+chain rule to recover the polynomial pullback. For each positive odd
+integer n it constructs an odd coordinate of speed n, monic numerator
+of degree n² and denominator square root of degree at most (n²−1)/2.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

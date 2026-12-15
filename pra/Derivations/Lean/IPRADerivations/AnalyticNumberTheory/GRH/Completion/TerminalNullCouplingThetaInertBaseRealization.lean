@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.KummerCoordinate
 import IPRADerivations.Foundations.NumeralParity
 import IPRADerivations.Algebra.DividedPowers.OddMapQuadraticSpeed
 import IPRADerivations.Algebra.PolynomialWords.QuadraticNumeral
@@ -7,7 +8,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 
 /-! # The inert criterion from one realization over the base
 
-Use the horizontal tangent −δ in characteristic zero. After selecting
+Construct the degree-p² map by the Kummer recurrence and use the
+horizontal tangent −δ in characteristic zero. After selecting
 the sign, take the quadratic root in the translated coefficient ring.
 The base realization supplies both the extension coefficients and the
 slope used to choose the weight. -/
@@ -42,12 +44,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem inert_base_realization {L K : Type*} [CommRing L] [IsDomain L]
     [IsIntegrallyClosed L] [CharZero L] [CommRing K] [IsDomain K]
-    {p₀ r r₀ : ℕ} [CharP K p₀] {v : L} {V P V₀ P₀ : Polynomial L}
+    {p₀ r₀ : ℕ} [CharP K p₀] {v : L} {V₀ P₀ : Polynomial L}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r)
     (symmetry : TangentCoordinate v (-((2*r₀+1 : ℕ) : L)) V₀ P₀ r₀)
-    (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀) (twoUnit : IsUnit (2 : L))
-    (good : IsUnit ((ρ v)^4 - 64)) (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀)))
+    (prime₀ : p₀.Prime) (twoUnit : IsUnit (2 : L))
+    (good : IsUnit (v^4 - 64)) (nonsquare : ¬ IsSquare (-((2*r₀+1 : ℕ) : ZMod p₀)))
     (ne : ρ v ≠ 0) (fixed : ((ρ v)^2)^(p₀*p₀) = (ρ v)^2) :
     let p := (num p₀ : PTm n)
     let hp := num_prime (Γ := Γ) prime₀
@@ -89,12 +90,15 @@ theorem inert_base_realization {L K : Type*} [CommRing L] [IsDomain L]
         (jetMap φ (succ d) x (curveSeries p k D R S X d a h)) ⋏
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
   intro p hp
+  obtain ⟨r, V, P, degree, first, _⟩ := Kummer.prime_multiplication ρ prime₀ twoUnit good
+  have reduced : IsUnit ((ρ v)^4 - 64) := by
+    simpa only [map_sub, map_pow, map_ofNat] using good.map ρ
   have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd_of_square degree
   have nz : (p₀ : L) ≠ 0 := Nat.cast_ne_zero.mpr prime₀.ne_zero
   have aux := InertTangent.of_nonsquare ρ symmetry prime₀ twoUnit nonsquare
   have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
   obtain ⟨b, hb, action⟩ := inert_model_action ρ kernel first aux prime₀
-    degree twoUnit nz good ne fixed p hp (.eqRefl _) odd
+    degree twoUnit nz reduced ne fixed p hp (.eqRefl _) odd
   refine ⟨b, hb, ?_⟩
   intro d S a s hd δ k q D u R J r x y α hq φ ψ hD hR baseCtx τ base
   have dim := ExponentialScales.inert_degree p hp.andE₁

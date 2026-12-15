@@ -1280,3 +1280,18 @@ The theorem chooses β and the local witness. A separate realization of
 an integral extension and a supplied slope preimage are unnecessary
 in this case. The ground-ring coordinates, good reduction and one base
 realization remain inputs. Prime and degrees are still fixed in Lean.
+
+## Constructing multiplication by an odd integer
+
+[Kummer.odd_multiplication](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerCoordinate.lean)
+gives an odd coordinate of speed n in a characteristic-zero domain
+with v⁴ − 64 a unit. Its numerator is monic of degree n². The
+construction uses a symmetric quadratic addition relation, selects
+the correct formal branch by its tangent and proves coprimality and
+the two degree bounds by a binary recursion.
+
+[inert_base_realization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseRealization.lean)
+now constructs the multiplication map. This version needs the unit
+condition on the integral model itself. The construction is in Lean
+for each fixed prime. The symmetry, model and base realization remain
+inputs to the iPRA application.
