@@ -504,3 +504,19 @@ separately. Only the curve part supplies powers of the packet variable.
 To use this at the global comparison, we still need to choose W and
 justify its transformed coefficients, lift the linear forms and the
 product to rational coefficients, and treat the required degrees.
+
+## Top matrix entry at three
+
+[three_matrix_entry](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean)
+replaces the top coefficient of the complete common source by
+`threeMatrixValue` for **every** matrix of rows at positive degree
+d = 4j and the network prime set to three. The program and variable
+are the ones used by `matrixJet`. There is no hypothesis about the
+entries of the matrix. [Matrix linearity](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MatrixPrograms.lean)
+supplies the support and homogeneity conditions for the entire family.
+
+The replacement evaluates the fixed rational table in the coefficient
+algebra, transforms the residual table and removes the degree scalar.
+The remaining comparison is between this value and the rescaled
+coefficient of the global rational input G. The result does not assert
+that an arbitrary matrix supplies the required reduced rows.
