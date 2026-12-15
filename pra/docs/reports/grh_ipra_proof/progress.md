@@ -1568,3 +1568,15 @@ applies the identity to the orbit and index witnesses from the
 network construction. The exponent in width 4D returns to the
 trace in width D. This leaves the return of the product and
 comparison with the global rational family open.
+
+## The quartic scale
+
+[septic_square_scale](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareScale.lean)
+constructs the change of variable at any positive precision for
+the three quartic classes. It only needs the root equation and
+the weight equation from the previous construction. Lift the
+ratio −2/3 directly if it is a square in the prime field. Otherwise
+divide the ratio by seven, lift a square root of that ratio and
+multiply by K. The resulting w satisfies 3w² = −2. Thus z = wa
+has fourth power 28, the linear coefficient becomes −42 and the
+quadratic numerator becomes 2p. No larger extension is needed.

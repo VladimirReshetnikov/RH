@@ -686,6 +686,12 @@ degree-seven map.
 
 [TablePolynomialScalar](TablePolynomialScalar.lean) interprets an integer polynomial on scalar codes. The [contractive iteration](../../AnalyticNumberTheory/ModularArithmetic/ContractiveIteration.lean) then gives a solution of x = b + pH(x) modulo p^k for a variable precision term k.
 
+[ScalarSquareExtension](ScalarSquareExtension.lean) takes square roots
+of unit ratios at an odd prime in an algebra containing a square root
+of a nonsquare residue. [SepticSquareScale](SepticSquareScale.lean)
+uses the square root K of seven to solve 3w² = −2. With z = wa the
+curve has z⁴ = 28, z²a² = −42 and z²h = 2p.
+
 [TableHensel](TableHensel.lean) lifts a simple root of an integer polynomial modulo a fixed prime to a scalar at every positive precision term. [HenselContraction](../HenselContraction.lean) proves the Taylor identity over any commutative target ring where the chosen derivative inverse is a unit.
 
 [TableSimpleLift](TableSimpleLift.lean) realizes a coefficient ring given by one simple residue root and fractions of polynomial values. [TableScalarUnits](TableScalarUnits.lean) proves invertibility of every denominator nonzero at that root by iterating the equation for an inverse.
