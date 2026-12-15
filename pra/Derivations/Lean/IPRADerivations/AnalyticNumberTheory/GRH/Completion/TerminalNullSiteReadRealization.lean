@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSiteReadProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplaySourceFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionVisible
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCongruenceFinite
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyProjected
 
 /-! Track the supported degree and the Gaussian sample together. The residue
 comparison allows arbitrary Gaussian representatives for the samples. -/

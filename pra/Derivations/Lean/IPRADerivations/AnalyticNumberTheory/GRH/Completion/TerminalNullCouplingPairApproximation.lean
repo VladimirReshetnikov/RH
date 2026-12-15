@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualIntegralPair
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTransfer
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracySum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyCross
 
 /-! Transport a scaled integrality bound through a change of the functional
 on the degree slice seen by the transpose pairing. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionCoordinate
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCongruenceFinite
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyProjected
 
 /-! Each marked contribution agrees with the corresponding signed matrix term at the selected coordinate. -/
 

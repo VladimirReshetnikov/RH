@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionMask
 
 /-! Contraction with a column of the integer filling matrix preserves the prime power. -/
 

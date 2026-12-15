@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracySum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyCross
 
 /-! The finite adjoint comparison tolerates errors divisible to the required order after applying the derivative weights. -/
 
@@ -24,8 +24,6 @@ open RationalNormalForm (denominator_positive absolute_scale_right)
 open SpreadCodedPAdicIntegrality (sDivisible subst_sDivisible sDivisible_add sDivisible_congr
   sDivisible_of_represents sDivisible_normalize sDivisible_multiply sDivisible_zero_exp
   sDivisible_congr_exp)
-open private dvd_pw_cancel_of_not_dvd from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 open TerminalJetChain (pairing tensor pulls first row_pair column_value)
 open RationalFiniteFubini (column columnFirst column_sum_at)
 open RationalSumLinearity (sum_homogeneous scaled_term)

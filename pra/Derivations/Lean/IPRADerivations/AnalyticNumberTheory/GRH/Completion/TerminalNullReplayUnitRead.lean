@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayUnitSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullProjectionWeights
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCongruenceFinite
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyProjected
 
 /-! Compare the complete dot product against the sum of the powers whose
 labels hit the requested coordinate. The labels need not be injective. -/

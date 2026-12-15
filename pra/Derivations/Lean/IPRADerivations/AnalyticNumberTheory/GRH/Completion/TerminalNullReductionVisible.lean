@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionPadding
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCongruenceEmbed
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyProjected
 
 /-! Embed the natural and signed readings of a local matrix coefficient into the Gaussian congruence calculation. -/
 

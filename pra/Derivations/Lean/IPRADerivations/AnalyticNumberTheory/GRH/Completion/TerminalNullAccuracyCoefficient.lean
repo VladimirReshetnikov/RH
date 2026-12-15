@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyGuard
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyEstimate
 
 /-! Compare the projected coefficient before applying any derivative weights. Reserve enough digits for the entire table of denominators. -/
 
@@ -43,8 +43,6 @@ open RationalNormalForm (denominator_positive absolute_scale_right)
 open SpreadCodedPAdicIntegrality (sDivisible subst_sDivisible sDivisible_add sDivisible_congr
   sDivisible_of_represents sDivisible_normalize sDivisible_multiply sDivisible_zero_exp
   sDivisible_congr_exp)
-open private dvd_pw_cancel_of_not_dvd from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 open RationalIntegerNormalization (normalize)
 open RationalSupMetric (rowDenominator)
 open TerminalFillingTraceLabelCounts (traceHeightSum)

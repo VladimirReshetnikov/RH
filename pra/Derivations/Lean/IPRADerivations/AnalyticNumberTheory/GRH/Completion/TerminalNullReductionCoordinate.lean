@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionVisible
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCongruenceMultiply
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyProjected
 
 /-! Read a single coordinate of a straightened site as the residue of the weighted natural sum. -/
 

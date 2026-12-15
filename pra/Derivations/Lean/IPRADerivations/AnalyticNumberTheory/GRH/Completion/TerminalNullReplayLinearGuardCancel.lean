@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearGuardResidue
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyLoss
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyEstimate
 
 /-! Cancel a positive multiplier, spending precisely its prime valuation. -/
 
