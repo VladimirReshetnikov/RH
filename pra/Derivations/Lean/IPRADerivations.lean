@@ -286,6 +286,8 @@ import IPRADerivations.Algebra.PolynomialTranslation
 import IPRADerivations.Algebra.DescentPigeonhole
 import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
+import IPRADerivations.Algebra.FiniteAlgebra.ClearedCoordinates
+import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction

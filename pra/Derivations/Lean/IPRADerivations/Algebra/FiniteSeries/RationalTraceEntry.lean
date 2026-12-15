@@ -10,6 +10,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open Coefficients
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply)

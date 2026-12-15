@@ -17,6 +17,7 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthResidueSums (scalarVector)

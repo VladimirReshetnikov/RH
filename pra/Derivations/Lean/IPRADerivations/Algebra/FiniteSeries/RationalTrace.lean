@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.TraceDescent
-import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaledNaturalSums
+import IPRADerivations.Algebra.FiniteAlgebra.ClearedCoordinates
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NegativeAgreement
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.UnitDivisionAgreement
 
@@ -16,6 +16,7 @@ set_option maxRecDepth 7600
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Analysis
@@ -37,18 +38,6 @@ def rationalTrace (Y t : PTm n) :=
   unitWeight (add (multiply (entry Y zero) (natCode (succ t))) (negative (rationalAtOne Y (succ t)))) t
 ipra_subst rationalTrace [subst_unitWeight,subst_add,subst_multiply,subst_entry,subst_natCode,
   subst_negative,subst_rationalAtOne]
-
-def clearedTable (p k c m Y A : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift m) ⟶
-    agreesAt (Syn.shift p) (Syn.shift k)
-      (multiply (natCode (Syn.shift c)) (entry (Syn.shift Y) (var 0)))
-      (natCode (entry (Syn.shift A) (var 0))))
-ipra_subst clearedTable [subst_agreesAt,subst_multiply,subst_natCode,subst_entry,Syn.subst_shift,Syn.shift_subst]
-
-theorem cleared_table_at (p k c m Y A j : PTm n)
-    (h : Γ ⊢[PRAAx] clearedTable p k c m Y A) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] agreesAt p k (multiply (natCode c) (entry Y j)) (natCode (entry A j)) := by
-  ipra_elim h at j with [hj] using [clearedTable,subst_agreesAt,subst_multiply,subst_natCode,subst_entry]
 
 theorem cleared_at_one (p k c m Y A : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] clearedTable p k c m Y A) :
@@ -77,7 +66,6 @@ theorem rational_trace_agreement (p k c t u Y A : PTm n) (hp : Γ ⊢[PRAAx] pri
   ipra_rw [← multiply_associative] using [RationalDeterminantPrimeIntegral.subst_integral,subst_agreesAt]
   exact div
 
-#print axioms cleared_table_at
 #print axioms cleared_at_one
 #print axioms rational_trace_agreement
 
