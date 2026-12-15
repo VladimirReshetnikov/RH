@@ -944,6 +944,13 @@ single substitution into the univariate series.
 [RationalFormProduct](RationalFormProduct.lean) reduces this to one
 series comparison and the integral linear forms.
 
+From a rectangular rational matrix, [RationalMatrixForm](RationalMatrixForm.lean)
+packs each row as a linear form. [RationalMatrixReduction](RationalMatrixReduction.lean)
+reduces the same entries modulo pᵏ when their denominators are prime to p.
+[RationalMatrixProgram](RationalMatrixProgram.lean) gives the comparison
+needed by `scaled_linear_product` when the packed variables and the
+chosen algebra use the same unit.
+
 [RationalRootWordRead](RationalRootWordRead.lean) reads one coefficient
 of a prefactor times a positive power. The rational expression is
 independent of the prime, precision and root. To divide a coefficient by

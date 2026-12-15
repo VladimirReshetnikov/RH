@@ -591,7 +591,7 @@ determinant estimates remain separate obligations.
 ## Constructing the substituted product at three
 
 [three_matrix_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixTarget.lean)
-now takes a rational table Z of linear forms. On the packed prefix,
+at this stage took a rational table Z of linear forms. On the packed prefix,
 each row must agree with the corresponding modular matrix form at
 precision 3²ᵈ with clearing exponent zero. The fixed univariate
 series automatically satisfies its own clearing bound.
@@ -607,3 +607,19 @@ The rational prefactor, the matrix and matching rational rows still
 need to be chosen for the network. The source identification, the
 identity for G, the other degrees and the determinant estimates at
 N and 2N remain open.
+
+## Constructing both families of linear forms from one matrix
+
+For d = 4j positive and c u² positive,
+[three_matrix_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixTarget.lean)
+now takes a rectangular rational matrix W with entries integral at three.
+It computes the modular matrix entrywise at precision 3²ᵈ and constructs
+the rational linear forms using W itself. The [comparison for every row](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalMatrixProgram.lean)
+follows from that integrality and the common unit of the monic algebras.
+The theorem no longer assumes a comparison for the rows or their product.
+
+The input G must still equal the rational coefficient of the prefactor
+times the powered substituted product, divided by 28ʲ. One still needs
+the particular prefactor and matrix for the network, the identification
+of the source and of G, the other degrees, and the determinant estimates
+at N and 2N.

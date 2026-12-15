@@ -445,6 +445,9 @@ import IPRADerivations.Algebra.FiniteSeries.RationalUniformPrefix
 import IPRADerivations.Algebra.FiniteSeries.RationalUniformPower
 import IPRADerivations.Algebra.FiniteSeries.RationalLinearEvaluation
 import IPRADerivations.Algebra.FiniteSeries.RationalFormProduct
+import IPRADerivations.Algebra.FiniteSeries.RationalMatrixForm
+import IPRADerivations.Algebra.FiniteSeries.RationalMatrixReduction
+import IPRADerivations.Algebra.FiniteSeries.RationalMatrixProgram
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueWeight
 import IPRADerivations.Algebra.FiniteSeries.RationalRootDivision
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWordRead
