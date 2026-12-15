@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateQuadratic
-import IPRADerivations.Algebra.FiniteSeries.RescaleProducts
+import IPRADerivations.Algebra.FiniteSeries.JetRescaleWeights
 import IPRADerivations.Algebra.FiniteSeries.MonomialRescale
-import IPRADerivations.Algebra.FiniteSeries.JetRescaleAction
 
 /-! # Rescaling a cleared quadratic exponential
 
@@ -38,11 +37,7 @@ theorem rescale_order_exp (p k F R S X N z A m : PTm n)
   ipra_enter [_hi] with [hq,hF,hR] using [subst_jetMainData,subst_jetRescale,pw]
   refine (offset_rescale_at_zero _ _ _ _ _ _ _).eqTrans ?_
   ipra_rw [order_exp_at,order_exp_at] using [subst_jetRescale]
-  unfold jetMainTerm jetPiece
-  refine (jet_rescale_scale _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) hF).eqTrans ?_
-  refine jet_scale_congr _ _ _ (.eqRefl _) ?_
-  exact (jet_rescale_act _ _ _ _ _ _ _ _ hq hF hR).eqTrans
-    (jet_act_congr _ _ _ _ _ (.eqRefl _) (jet_rescale_power _ _ _ _ _ _ _ _ hq hF hR))
+  exact jet_rescale_weighted_power _ _ _ _ _ _ _ _ _ _ hq hF hR
 
 theorem quadratic_rescale (p k F R S d z h : PTm n)
     (hq : Γ ⊢[PRAAx] le two (pw p k))

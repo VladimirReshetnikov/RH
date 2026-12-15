@@ -402,14 +402,20 @@ and [product](SignedProductRows.lean) equations give
 [integer_second_order](SignedTheta.lean) at every truncation.
 
 [SignedThetaColumn](SignedThetaColumn.lean) proves that extending
- the derivative history preserves the signed theta sequence and that
- an equal stored column can replace the final component.
- [SignedParameter](SignedParameter.lean) interprets negative multiples
- of an integer pair in any modular coefficient algebra.
+the derivative history preserves the signed theta sequence and that
+an equal stored column can replace the final component.
+[SignedParameter](SignedParameter.lean) interprets negative multiples
+of an integer pair in any modular coefficient algebra.
 
 [SecondOrderRescale](SecondOrderRescale.lean) changes variables by
- Z ↦ zZ in the differential system. Multiplying the horizontal coordinate
- by z² changes the forcing to bz⁴ and the linear coefficient to Cz².
- [CurveIntegerRescale](CurveIntegerRescale.lean) identifies the new theta
- column with an integer history when these parameters come from integers.
- The proof uses no inverse of z.
+Z ↦ zZ in the differential system. Multiplying the horizontal coordinate
+by z² changes the forcing to bz⁴ and the linear coefficient to Cz².
+[CurveIntegerRescale](CurveIntegerRescale.lean) identifies the new theta
+column with an integer history when these parameters come from integers.
+The proof uses no inverse of z.
+
+[SepticThreeInteger](SepticThreeInteger.lean) rescales by a fourth
+root of 28. This gives forcing 56 and linear coefficient −42.
+[IntegerRescaleEntry](IntegerRescaleEntry.lean) and
+[SepticThreeCorrectionCode](SepticThreeCorrectionCode.lean) extract
+the stored derivatives and the transformed quadratic numerator.

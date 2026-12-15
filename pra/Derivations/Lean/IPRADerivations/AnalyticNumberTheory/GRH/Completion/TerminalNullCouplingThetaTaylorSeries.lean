@@ -56,6 +56,24 @@ theorem scaled_rational_at (p k F R S X d Y m : PTm n) (hm : Γ ⊢[PRAAx] le m 
     ipra_eval [scaledRationalBody,subst_scalarResidue,subst_multiply,subst_natCode,pw,subst_entry]
   ipra_rw [e] using [subst_coeffScale]
 
+theorem weighted_rational_series (p k F R S X d T A h : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
+    (rows : Γ ⊢[PRAAx] weightedRows p k F R S T A d) :
+    let q := pw p k
+    let V := actionScalar q F R S (signedResidue p k h)
+    Γ ⊢[PRAAx] jetRescale q F R S (succ d) X
+      (jetMul q F R S (succ d) T (quadraticSeries p k F R S d V)) ≐
+      scaledRationalSeries p k F R S X d (series p d A h) := by
+  refine sequence_eq_of_entries _ _ _ _ _ ?_
+  ipra_enter [hi] with [hp,hq,hF,hR,rows] using [pw,subst_prime,subst_weightedRows,
+    subst_jetRescale,subst_jetMul,subst_quadraticSeries,subst_actionScalar,subst_signedResidue,
+    subst_scaledRationalSeries,subst_series]
+  have hm := Common.le_of_lt_succ hi
+  refine (weighted_taylor_at _ _ _ _ _ _ _ _ _ _ _ hp hq hF hR rows hm).eqTrans ?_
+  refine .eqTrans ?_ (scaled_rational_at _ _ _ _ _ _ _ _ _ hm).eqSymm
+  exact (taylor_rational_at _ _ _ _ _ _ _ _ _ _ hp (series_at _ _ _ _ _ hm)).andE₂
+
 theorem curve_rational_series (p k F R S X d a A h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
@@ -64,16 +82,11 @@ theorem curve_rational_series (p k F R S X d a A h : PTm n)
     let q := pw p k
     let V := actionScalar q F R S (signedResidue p k h)
     Γ ⊢[PRAAx] curveSeries p k F R S X d a V ≐
-      scaledRationalSeries p k F R S X d (series p d A h) := by
-  refine sequence_eq_of_entries _ _ _ _ _ ?_
-  ipra_enter [hi] with [hp,hq,hF,hR,rows] using [pw,subst_prime,subst_rawTaylorRows,
-    subst_curveHistory,subst_coeffZero,subst_curveSeries,subst_actionScalar,subst_signedResidue,
-    subst_scaledRationalSeries,subst_series]
-  have hm := Common.le_of_lt_succ hi
-  refine (curve_taylor_at _ _ _ _ _ _ _ _ _ _ _ hp hq hF hR rows hm).eqTrans ?_
-  refine .eqTrans ?_ (scaled_rational_at _ _ _ _ _ _ _ _ _ hm).eqSymm
-  exact (taylor_rational_at _ _ _ _ _ _ _ _ _ _ hp (series_at _ _ _ _ _ hm)).andE₂
+      scaledRationalSeries p k F R S X d (series p d A h) :=
+  weighted_rational_series _ _ _ _ _ _ _ _ _ _ hp hq hF hR
+    (weighted_rows_of_raw _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) rows)
 
+#print axioms weighted_rational_series
 #print axioms scaled_rational_at
 #print axioms curve_rational_series
 

@@ -422,3 +422,30 @@ is for the derivatives and the correction parameter separately.
 It remains to transport the factorial and exponential weights, account
 for the common scale through products and linear substitutions, and
 establish the global comparison and both determinant estimates.
+
+## A rational source independent of precision for the corrected curve at three
+
+[three_fixed_series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSeries.lean)
+now includes the factorial weights, the quadratic exponential and the
+packet variable X. Use the preceding integer derivative table, with
+forcing 56 and linear coefficient −42. Write tᵢ for its ith derivative.
+Form the rational coefficients
+
+    Yₘ = ∑_{0 ≤ 2j ≤ m} tₘ₋₂ⱼ · 2ʲ / ((m−2j)! j!).
+
+For all positive k and all d, rescale the stored curve by the chosen
+fourth root z of 28. Through degree d this gives the reduction of
+3ᵐ Yₘ multiplied by Xᵐ. The same table Y works for every k and every
+packet parameter S.
+
+[The rescaling proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorRescale.lean)
+passes the weighted derivatives through the existing rational Taylor
+calculation. The [correction code](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThreeCorrectionCode.lean)
+reads z²h = 6 as an equality of computed representatives even at order
+zero. Thus the coefficient comparison tested above is now proved for
+arbitrary precision and order.
+
+The rescaling still matters. For a homogeneous output of degree 4j,
+z^(4j) = 28ʲ. The full substituted product, its identification with
+the prescribed global source and the determinant estimates at N and
+2N remain to be proved.
