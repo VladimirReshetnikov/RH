@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorGermProduct
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialPrefixZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumChart
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
@@ -13,15 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleSumChartZero
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate hornerF horner_succ qadd qmul qzero canonical)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_zero_right)
-open ChartDictionaryGerms (productTable product_table_length product_table_evaluation)
-open AnchorGermTruncation (truncatedTable truncated_length)
 open AnchorGermProduct (truncatedProduct)
 open PoleSumAlgebra (polarModel)
 open PoleSumChart (polarApart polarBounds polarRadius polarChart polar_chart_length
@@ -29,32 +27,7 @@ open PoleSumChart (polarApart polarBounds polarRadius polarChart polar_chart_len
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `P(0)` is the recoded last entry of a table of length `m + 1`. -/
-theorem evaluate_zero (P m : PTm n) (h : Γ ⊢[PRAAx] length P ≐ succ m) :
-    Γ ⊢[PRAAx] evaluate P qzero ≐ qadd qzero (entry P m) :=
-  (congrAp3 hornerF h (.eqRefl P) (.eqRefl qzero)).eqTrans
-    ((horner_succ P qzero m).eqTrans (qadd_congr (qmul_zero_right _) (.eqRefl _)))
-
-theorem evaluate_congr {P z z' : PTm n} (h : Γ ⊢[PRAAx] z ≐ z') :
-    Γ ⊢[PRAAx] evaluate P z ≐ evaluate P z' := by
-  ipra_congr (evaluate (var 0) (var 1) : PTm 2) with [.eqRefl P, h]
-
-/-- **A truncated table has the same value at zero.** -/
-theorem truncated_zero (P D d : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D) :
-    Γ ⊢[PRAAx] evaluate (truncatedTable P D d) qzero ≐ evaluate P qzero :=
-  (evaluate_zero (truncatedTable P D d) d (truncated_length P D d)).eqTrans
-    ((qadd_congr (.eqRefl qzero)
-        ((GaussianPolynomialLowPrefix.polynomial_lookup P D d d (le_refl d)).eqTrans
-          (entry_congr (.eqRefl P) (by ipra_rw [monus_self, monus_zero] : Γ ⊢[PRAAx] _ ≐ D)))).eqTrans
-      (evaluate_zero P D hP).eqSymm)
-
-/-- **The truncated product at zero is the product of the values at zero.** -/
-theorem truncated_product_zero (G H N M d : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ N)
-    (hH : Γ ⊢[PRAAx] length H ≐ succ M) :
-    Γ ⊢[PRAAx] evaluate (truncatedProduct G H N M d) qzero ≐
-      qmul (evaluate G qzero) (evaluate H qzero) :=
-  (truncated_zero (productTable G H N M) (N+M) d (product_table_length G H N M)).eqTrans
-    (product_table_evaluation G H N M qzero hG hH)
+export GaussianPolynomialLowPrefix (evaluate_zero evaluate_congr truncated_zero truncated_product_zero)
 
 /-- **The chart at zero against the model at the centre**: `|polarModel(c) − polarChart(0)| ≤
 A/(e·J^(d+1))` for every `J ≥ 2`. -/

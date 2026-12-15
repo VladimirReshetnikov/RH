@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.UniformCapChart
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialPrefixZero
 
 /-!
 # The low prefix of a long chart of the model as a chart of its own
@@ -16,7 +17,7 @@ of `zeroFreeChart … c μ d` without the compatibility:
 * `prefix_chart_length`: its length is `d + 1`;
 * `prefix_chart_zero`: **its value at the centre**:
   `|zeroFreeModel(c) − prefixChart(0)| ≤ centreNum/(e·e₀·J^(D+1))` for every `J ≥ 2`: the value at
-  zero of a low prefix is the value at zero of the long chart (`LastCentreGerm.truncated_zero`), so
+  zero of a low prefix is the value at zero of the long chart (`GaussianPolynomialLowPrefix.truncated_zero`), so
   the error at the centre decays in the LONG degree `D`; the root counts in `centreNum` are paid by
   `D`, not by the degree `d` of the continuation;
 * `prefix_chart_cap`: `|prefixChart(r·w)| ≤ 4·A` for `|w| ≤ 1/2` (`UniformCapChart.zero_free_prefix_cap`);
@@ -49,7 +50,7 @@ open GaussianRationalHorner (evaluate qadd qmul qzero canonical)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open AnchorGermTruncation (truncatedTable truncated_length subst_truncatedTable)
-open LastCentreGerm (truncated_zero)
+open GaussianPolynomialLowPrefix (truncated_zero)
 open PoleSumChart (polarApart)
 open ZeroFreeModelAlgebra (zeroFreeModel)
 open ZeroFreeModelChart (zeroFreeBounds zeroFreeChart subst_zeroFreeChart zero_free_chart_length

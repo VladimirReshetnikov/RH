@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumAnchor
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialPrefixZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumChartZero
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailExponential
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
@@ -41,21 +42,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LastCentreGerm
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled evaluation_linearity)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate hornerF horner_succ qadd qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_right)
 open GaussianGammaCanonicalTailExponential (scalar_zero_point)
-open ChartDictionaryGerms (productTable product_table_length product_table_evaluation)
 open AnchorGermTable (anchorGerm anchor_evaluation)
-open AnchorGermTruncation (truncatedTable truncated_length)
 open AnchorGermProduct (truncatedProduct)
 open PoleSumAlgebra (polarModel)
 open PoleSumChart (polarApart polarBounds polarRadius polarChart polar_chart_length
@@ -66,32 +63,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### The value of a table at zero -/
 
-/-- `P(0)` is the recoded last entry of a table of length `m + 1`. -/
-theorem evaluate_zero (P m : PTm n) (h : Γ ⊢[PRAAx] length P ≐ succ m) :
-    Γ ⊢[PRAAx] evaluate P qzero ≐ qadd qzero (entry P m) :=
-  PoleSumChartZero.evaluate_zero P m h
-
-theorem evaluate_congr {P z z' : PTm n} (h : Γ ⊢[PRAAx] z ≐ z') :
-    Γ ⊢[PRAAx] evaluate P z ≐ evaluate P z' :=
-  PoleSumChartZero.evaluate_congr h
-
-/-- **A truncated table has the same value at zero.** -/
-theorem truncated_zero (P D d : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D) :
-    Γ ⊢[PRAAx] evaluate (truncatedTable P D d) qzero ≐ evaluate P qzero :=
-  PoleSumChartZero.truncated_zero P D d hP
-
-/-- **The truncated product at zero is the product of the values at zero.** -/
-theorem truncated_product_zero (G H N M d : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ N)
-    (hH : Γ ⊢[PRAAx] length H ≐ succ M) :
-    Γ ⊢[PRAAx] evaluate (truncatedProduct G H N M d) qzero ≐
-      qmul (evaluate G qzero) (evaluate H qzero) :=
-  PoleSumChartZero.truncated_product_zero G H N M d hG hH
+export GaussianPolynomialLowPrefix (evaluate_zero evaluate_congr truncated_zero truncated_product_zero)
 
 /-! ### The anchor factor at zero -/
-
-theorem scalar_sum_congr {q q' K : PTm n} (h : Γ ⊢[PRAAx] q ≐ q') :
-    Γ ⊢[PRAAx] scalarSum q K ≐ scalarSum q' K := by
-  ipra_congr (scalarSum (var 0) (var 1) : PTm 2) with [h, .eqRefl K]
 
 /-- `(lam·anchorGerm κ K)(0) ≐ lam·1`. -/
 theorem anchor_scaled_zero (κ K lam : PTm n) :
@@ -99,7 +73,7 @@ theorem anchor_scaled_zero (κ K lam : PTm n) :
   (evaluation_linearity (anchorGerm κ K) lam qzero).eqTrans
     (qmul_congr (.eqRefl lam)
       ((anchor_evaluation κ K qzero).eqTrans
-        ((scalar_sum_congr (qmul_zero_right κ)).eqTrans (scalar_zero_point K))))
+        ((GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (qmul_zero_right κ)).eqTrans (scalar_zero_point K))))
 
 /-- **The germ of the anchored pole-sum model at zero**: `Q(0) ≐ lam·polarChart(0)`. -/
 theorem germ_zero_value (K rb q0 r0 Ru Wu Rt Wt c μ d κ lam : PTm n) :
