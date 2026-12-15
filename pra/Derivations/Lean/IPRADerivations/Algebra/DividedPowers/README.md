@@ -596,6 +596,12 @@ the denominator unit. [OddMapCommutation](OddMapCommutation.lean)
 deduces the polynomial commutation identity for two odd coordinates
 with nonzero speeds in a characteristic-zero domain.
 
+[OddMapRegular](OddMapRegular.lean) rules out zero speed for a
+nonconstant reduced coordinate in characteristic zero. A
+[residue map](../ResidueCharacteristic.lean) of characteristic p
+with p nonzero in the source domain supplies characteristic zero
+and hence commutation of any two odd coordinates.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

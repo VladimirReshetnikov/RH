@@ -9888,6 +9888,8 @@ import IPRADerivations.Algebra.PowerSeries.EulerUniqueness
 import IPRADerivations.Algebra.DividedPowers.OddMapSeries
 import IPRADerivations.Algebra.DividedPowers.OddMapSeriesAction
 import IPRADerivations.Algebra.DividedPowers.OddMapCommutation
+import IPRADerivations.Algebra.ResidueCharacteristic
+import IPRADerivations.Algebra.DividedPowers.OddMapRegular
 import IPRADerivations.Algebra.PolynomialScalarDivisibility
 import IPRADerivations.Algebra.DividedPowers.OddMapIntegral
 import IPRADerivations.Algebra.DividedPowers.OddMapReduction
