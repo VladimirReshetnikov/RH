@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeComparison
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetDegree
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaleCancellation
 
 /-! # The four-site test for a signed Taylor series with a quadratic correction
 
@@ -64,7 +64,7 @@ theorem three_source_of_taylor (a : FamilyNetwork 1) (b d : PTm 1) (G T K : PTm 
     refine close (maximal M x) ctx ?_
     have e := RationalQuadraticExponential.taylor_agreement p (d+d) d (inst2 T j (var 0)) (inst2 K j (var 0))
       (inst2 G j (var 0)) hp.wk (item ctx 0)
-    exact LiftDual.integral_raise p d (d+d) _ hp.wk (le_add_right d d) e.andE₁
+    exact RationalPrimeDivisibility.integral_raise p d (d+d) _ hp.wk (le_add_right d d) e.andE₁
   intro hd
   obtain ⟨S,W,read⟩ := data hd
   refine ⟨S,W,?_⟩

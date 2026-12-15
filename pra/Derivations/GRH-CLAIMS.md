@@ -4712,12 +4712,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftDualBudgetAxis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetAxis.lean) | Derive the row to column identity for the actual flipped matrix directly in iPRA. |
 | [`GRH/Completion/TerminalNullLiftDualBudgetIdentity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetIdentity.lean) | Scale the transposed jet column and row at the original common precision. |
 | [`GRH/Completion/TerminalNullLiftDualBudgetRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetRows.lean) | Recover scaled row divisibility from the scaled pairing criterion for every live slot word. |
-| [`GRH/Completion/TerminalNullLiftDualBudgetDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetDegree.lean) | Prove the unused shift covers the quotient of degree by the uniformizer scale. |
-| [`GRH/Completion/TerminalNullLiftDualBudgetReserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetReserve.lean) | Pass from the degree-only pairing allowance to the exact remaining power. |
+| [`GRH/Completion/TerminalNullLiftDualBudgetReserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetReserve.lean) | Pass from the degree-only pairing allowance to the exact remaining power. Uses the general rules for [scaled quotient bounds](Lean/IPRADerivations/Foundations/DivisionBounds.lean). |
 | [`GRH/Completion/TerminalNullLiftDualBudgetTransport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetTransport.lean) | Use the common scalar to obtain the actual derivative row conditions. |
 | [`GRH/Completion/TerminalNullLiftDualBudgetEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetEstimate.lean) | Use the entire shift remaining after row charges to clear the transposed pairings. |
 | [`GRH/Completion/TerminalNullLiftDualBudgetSelectors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetSelectors.lean) | Construct all record and layout data from bounded selectors and use the degree-only integrality allowance. |
-| [`GRH/Completion/TerminalNullLiftDualBudgetGraded`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGraded.lean) | Lift the per-word graded requirement to the common exponent used by the jet. |
+| [`GRH/Completion/TerminalNullLiftDualBudgetGraded`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGraded.lean) | Lift the per-word graded requirement to the common exponent used by the jet. Uses the general rules for [raising the clearing exponent](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScaleCancellation.lean). |
 | [`GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors.lean) | Deduce the derivative bound using the canonical tariff and the residual grade of each word. |
 | [`GRH/Completion/TerminalNullLiftDualBudgetComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetComparison.lean) | Compare each scaled rational with the powered expansion at the exact jet clearing order. Uses the general rules for [recovering integrality](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ClearedAgreement.lean). |
 | [`GRH/Completion/TerminalNullLiftDualBudgetPowered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPowered.lean) | Recover per-word integrality from powered comparisons with actual edge factors. |
@@ -12239,7 +12238,7 @@ The following steps explain which assumptions remain.
   uses the part of the shift `u` left after the actual row charge
   `f`. Integrality of each complete transposed pairing multiplied
   by `p^(u−f)` suffices when `f ≤ u`. With `f ≤ w`, the unused
-  exponent [covers](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetDegree.lean)
+  exponent [covers](Lean/IPRADerivations/Foundations/DivisionBounds.lean)
   `⌊d/D⌋`, where `D` is the uniformizer degree.
   [LiftDual.selector_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetSelectors.lean)
   combines the explicit network with this degree-only criterion.

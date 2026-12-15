@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePrecision
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetDegree
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaleCancellation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualEstimate
 
 /-! A full-degree output supplies the required width. With no slots its degree is zero, so the common scale is already integral. -/
 
@@ -55,7 +56,7 @@ theorem live_residue_integral (a : FamilyNetwork n) (H b D I C d A J L k c r l j
     have dbl := coupling_length_double a.p d (chosenExponents a.edges A L) J L hp
       (le_trans (le_add_right _ _) room)
     have loss := scale_loss_degree a.p D d L hp sc.andE₁ dbl
-    have paid := LiftDual.integral_raise a.p _ (needed a b D I d j) _ hp
+    have paid := RationalPrimeDivisibility.integral_raise a.p _ (needed a b D I d j) _ hp
       (le_trans (le_congr (.eqRefl _) hd loss) (zero_le _)) (unit_scale_net a.p D d L c hp hc)
     exact integral_congr _ (multiply_associative _ _ _).eqSymm
       (RationalDeterminantPrimeIntegral.integral_multiply _ _ _ hp paid (VectorJet.nat_integral _ _ hp))

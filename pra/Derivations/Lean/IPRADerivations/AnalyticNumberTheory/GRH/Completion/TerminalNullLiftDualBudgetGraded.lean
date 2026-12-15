@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetSelectors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripAllowance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripCoupling
@@ -87,7 +88,7 @@ theorem reserve_graded (P E V G Z b J D I w : PTm 1) (L : PTm 2)
   have bound := grade_allowance a E V G Z a.m b D I i w (item u 0) (item u 1) (item u 2) (item u 3)
     (item u 4) (item u 5) (item u 6)
   exact close (maximal M x) u
-    (integral_raise a.p (needed a b D I d i) (monus (a.shift D I d w) f) _ (item u 0) bound (item u 7))
+    (RationalPrimeDivisibility.integral_raise a.p (needed a b D I d i) (monus (a.shift D I d w) f) _ (item u 0) bound (item u 7))
 
 #print axioms reserve_graded
 

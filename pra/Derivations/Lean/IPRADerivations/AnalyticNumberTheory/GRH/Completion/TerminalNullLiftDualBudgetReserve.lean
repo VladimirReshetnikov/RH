@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetDegree
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaleCancellation
+import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetRows
 
 /-! Raise the degree-only allowance to the entire unused part of the shift for the given charge table. -/
@@ -55,7 +56,7 @@ theorem increase_scale (P R U b S V r J e f : PTm 1) (G : PTm 2)
   have ctx := prepend hp (prepend h (prepend (it i hi live degree l hl)
     (by simp [Uses] : Uses (theory M x) [])))
   exact close (maximal M x) ctx
-    (integral_raise a.p e f _ (item ctx 0) (item ctx 1) (item ctx 2))
+    (RationalPrimeDivisibility.integral_raise a.p e f _ (item ctx 0) (item ctx 1) (item ctx 2))
 
 theorem reserve_degree (P R U b S V r J D I w f : PTm 1) (G : PTm 2)
     (hp : prime a.p ∈ theory M x) (hd : le one D ∈ theory M x) (hf : le f w ∈ theory M x) :
@@ -65,7 +66,8 @@ theorem reserve_degree (P R U b S V r J D I w f : PTm 1) (G : PTm 2)
   intro d it
   have ctx := prepend hp (prepend hd (prepend hf (by simp [Uses] : Uses (theory M x) [])))
   have cap := close (maximal M x) ctx
-    (degree_allowance a.p a.J D I d w a.cost f (item ctx 0) (item ctx 1) (item ctx 2))
+    (Foundations.DivisionBounds.quo_le_scaled_remainder d D (pw a.p a.J) (I*a.cost) w f
+      (item ctx 1) (pw_one_le (le_trans Common.one_le_two (item ctx 0).andE₁) a.J) (item ctx 2))
   exact increase_scale a P R U b S V r J _ _ G hp cap it
 
 #print axioms increase_scale

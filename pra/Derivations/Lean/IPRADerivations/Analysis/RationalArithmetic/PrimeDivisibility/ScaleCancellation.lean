@@ -89,6 +89,20 @@ theorem coupling_precision (p k v c x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   exact sDivisible_congr _ _ ((multiply_add _ _ _).eqTrans (add_congr (.eqRefl _) (multiply_negative _ _)))
     (cancel_divisible_power p k v _ hp (multiply_guard _ _) scaled)
 
+theorem integral_raise (p a b y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] le a b) (it : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p a)) y)) :
+    Γ ⊢[PRAAx] integral p (multiply (natCode (pw p b)) y) := by
+  have e := (congrAp2 powF (eq_add_of_le h) (.eqRefl p)).eqTrans
+    ((pw_add p a (monus b a)).eqTrans (mul_comm _ _))
+  let q := pw p (monus b a)
+  have mul := RationalDeterminantPrimeIntegral.integral_multiply _ _ _ hp (nat_integral p q hp) it
+  have eq := (RationalAlgebra.multiply_congr (GaussianRationalSyntheticBounds.natCode_congr e) (.eqRefl y)).eqTrans
+    ((RationalAlgebra.multiply_congr (GaussianRationalSyntheticBounds.natCode_multiply _ _).eqSymm (.eqRefl y)).eqTrans
+      (multiply_associative _ _ _))
+  ipra_rw [eq] using [RationalDeterminantPrimeIntegral.subst_integral]
+  exact mul
+
+#print axioms integral_raise
 #print axioms cancel_divisible_power
 #print axioms coupling_precision
 
