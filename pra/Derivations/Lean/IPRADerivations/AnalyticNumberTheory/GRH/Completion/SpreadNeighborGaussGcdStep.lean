@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussStackPair
 
 /-! A modular Bézout step valid for arbitrary natural
@@ -30,9 +31,7 @@ namespace BezoutWord
 def first (q a b : PTm n) := sel (bC a b) (bS a b) (pred q*bS a b)
 def second (q a b : PTm n) := sel (bC a b) (pred q*bT a b) (bT a b)
 
-theorem subst_gcd {r : ℕ} (σ : Fin n → PTm r) (a b : PTm n) :
-    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gcd,subst_ex2,ConciseIPRA.PTm.subst_succ]
+export LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
 theorem subst_first {r : ℕ} (σ : Fin n → PTm r) (q a b : PTm n) :
     Syn.subst σ (first q a b) = first (Syn.subst σ q) (Syn.subst σ a) (Syn.subst σ b) := by

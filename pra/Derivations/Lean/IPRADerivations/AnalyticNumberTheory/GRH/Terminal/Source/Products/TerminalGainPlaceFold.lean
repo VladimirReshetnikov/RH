@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainMangoldtFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGainSum
@@ -24,9 +25,7 @@ open PrimeRemainderPlaceWeights (placeWeight subst_placeWeight)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_gcd {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gcd,subst_ex2,PTm.subst_succ]
+open LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
 private theorem subst_partnerAt {m : ℕ} (σ : Fin n → PTm m) (Q j τ : PTm n) :
     Syn.subst σ (partnerAt Q j τ) = partnerAt (Syn.subst σ Q) (Syn.subst σ j) (Syn.subst σ τ) := by

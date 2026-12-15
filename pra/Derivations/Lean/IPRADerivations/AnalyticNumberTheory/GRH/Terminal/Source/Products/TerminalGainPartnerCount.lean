@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerMatch
 import IPRADerivations.Core.EvalTactics
 
@@ -17,9 +18,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res inv bC bS bT)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem subst_gcd {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gcd,subst_ex2,PTm.subst_succ]
+export LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
 theorem shift_unit_lift (q Q j : PTm n) (h : Γ ⊢[PRAAx] (rem j q ≐ rem one q) ⟶ gcd j Q ≐ one) :
     Γ.map Fm.shift ⊢[PRAAx] (rem (Syn.shift j) (Syn.shift q) ≐ rem one (Syn.shift q)) ⟶

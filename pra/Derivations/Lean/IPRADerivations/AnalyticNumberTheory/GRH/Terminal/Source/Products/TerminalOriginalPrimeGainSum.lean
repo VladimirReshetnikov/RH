@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGain
 import IPRADerivations.Core.SumTactics
 
@@ -26,9 +27,7 @@ private theorem subst_multiplicity {m : ℕ} (σ : Fin n → PTm m) (d p e : PTm
 ipra_subst positivePart [pw,quo,subst_ap2]
 ipra_subst row [subst_multiplicity,subst_positivePart]
 
-private theorem subst_gcd {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gcd,subst_ex2,PTm.subst_succ]
+open LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
 private theorem subst_partner {m : ℕ} (σ : Fin n → PTm m) (Q p e τ : PTm n) :
     Syn.subst σ (partner Q p e τ) = partner (Syn.subst σ Q) (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ τ) := by

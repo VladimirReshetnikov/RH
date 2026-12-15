@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithBinaryReduce
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithBinaryWitness
 
@@ -54,9 +55,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_quotients gauss eq
 def candidate (q x y : PTm n) :=
   le x (two*q) ⋏ le (num 48*y) q ⋏ le one y ⋏ gcd y x ≐ one ⋏ dvd (norm x y) (num 4*(q*q))
 
-theorem subst_gcd {r : ℕ} (σ : Fin n → PTm r) (a b : PTm n) :
-    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gcd,subst_ex2,ConciseIPRA.PTm.subst_succ]
+export LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
 theorem subst_candidate {r : ℕ} (σ : Fin n → PTm r) (q x y : PTm n) :
     (candidate q x y).subst σ = candidate (Syn.subst σ q) (Syn.subst σ x) (Syn.subst σ y) := by

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
 import IPRADerivations.DiophantineNumberTheory.Coprime
 
@@ -32,9 +33,8 @@ open TerminalVacuumRamanujanTrace (contribution part part_at mobius coefficient_
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-@[simp] private theorem subst_gcd {l : ℕ} (σ : Fin n → PTm l) (a b : PTm n) :
-    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gcd,subst_ex2,PTm.subst_succ]
+open LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
+attribute [local simp] subst_gcd
 
 private theorem mask_mul_unit (F P a k : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (divides : Γ ⊢[PRAAx] dvd F P) (unitAct : Γ ⊢[PRAAx] gcd P a ≐ one) :

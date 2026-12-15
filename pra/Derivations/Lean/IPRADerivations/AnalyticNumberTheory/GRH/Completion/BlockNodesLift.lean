@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GcdSubstitution
 import Lean.Meta.Tactic.Unfold
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsBlockGrid
@@ -179,8 +180,7 @@ theorem floor_at_packed
 
 /-! ### The source guards -/
 
-theorem subst_gcd {m : ℕ} (σ : Fin n → PTm m) (u v : PTm n) :
-    Syn.subst σ (gcd u v) = gcd (Syn.subst σ u) (Syn.subst σ v) := by simp only [gcd, subst_ex2, PTm.subst_succ]
+export LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
 theorem subst_source {m : ℕ} (σ : Fin n → PTm m) (q d : PTm n) :
     (source q d).subst σ = source (Syn.subst σ q) (Syn.subst σ d) := by
