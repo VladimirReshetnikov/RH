@@ -37,12 +37,16 @@ theorem inverse_order_test (h : Γ ⊢[PRAAx] valid p d H)
   have eq := AnalyticNumberTheory.ModularArithmetic.inverse_power_one (base h) inv hit
   exact (proper_power per small ne).impE ((power_residue h _ _).eqTrans eq)
 
-theorem prime_size (h : Γ ⊢[PRAAx] valid p d H) :
-    Γ ⊢[PRAAx] size p one ≐ pred p := by
-  have e := (pw_one_eq p).eqSymm.eqTrans (cardinality (linear h))
-  have r := Common.pos_of_one_le (pos h)
-  ipra_lc natEq r - natEq e
+theorem group_size (h : Γ ⊢[PRAAx] valid p d H) :
+    Γ ⊢[PRAAx] size p d ≐ pred (pw p d) := by
+  have r := Common.pos_of_one_le (pw_one_le (pos h) d)
+  ipra_lc natEq r - natEq (cardinality h)
 
+theorem prime_size (h : Γ ⊢[PRAAx] valid p d H) :
+    Γ ⊢[PRAAx] size p one ≐ pred p :=
+  (group_size (linear h)).eqTrans (congrPred (pw_one_eq p))
+
+#print axioms group_size
 #print axioms power_residue
 #print axioms inverse_order_test
 #print axioms prime_size
