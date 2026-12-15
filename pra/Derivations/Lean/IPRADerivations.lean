@@ -979,6 +979,9 @@ import IPRADerivations.Algebra.FiniteSeries.ProductStrides
 import IPRADerivations.Algebra.FiniteSeries.FourierRows
 import IPRADerivations.Algebra.FiniteSeries.FourierStrides
 import IPRADerivations.Algebra.FiniteSeries.MatrixRowProgram
+import IPRADerivations.Algebra.FiniteSeries.ScalarSeriesRescale
+import IPRADerivations.Algebra.FiniteSeries.MatrixRescale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridSeries
 import IPRADerivations.Algebra.FiniteSeries.FourierGrid
 import IPRADerivations.Foundations.PermutationTables
 import IPRADerivations.Algebra.FiniteSeries.FourierRoutes

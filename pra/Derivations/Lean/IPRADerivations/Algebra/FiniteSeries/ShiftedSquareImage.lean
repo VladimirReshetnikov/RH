@@ -15,6 +15,12 @@ open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem map_shifted_square (f : PTm 2) (q D R S p J r s x X : PTm n)
+    (hom : Γ ⊢[PRAAx] coeffHom f q D R S p J r s x) :
+    Γ ⊢[PRAAx] inst2 f (shiftedSquare q D R S X) x ≐ shiftedSquare p J r s (inst2 f X x) :=
+  (coeff_map_add _ _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans
+    (sum_congr _ _ (coeff_map_power _ _ _ _ _ _ _ _ _ _ _ _ hom) hom.andE₂.andE₁)
+
 variable [ModularCoefficients]
 
 theorem map_shifted_minus_one (f : PTm 2) (q F R S J r s X Y x : PTm n)
@@ -53,6 +59,7 @@ theorem map_shifted_even_power (f : PTm 2) (q F R S J r s X Y x i : PTm n)
   exact (coeff_map_power f _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans
     ((coeff_power_congr _ _ _ _ base (.eqRefl _)).eqTrans (coeff_power_mul _ _ _ _ _ _ _ hq hJ hr).eqSymm)
 
+#print axioms map_shifted_square
 #print axioms map_shifted_minus_one
 #print axioms map_shifted_even_power
 

@@ -680,6 +680,11 @@ number of copies. Evaluation at each nonidentity power of the root
 permutes the factors in each group. This yields the same full product
 each time, so a single trace suffices, including for an empty family.
 
-The computation uses a scalar input sequence times the coefficient
-unit. The rational lift, the change of scale to the required parameter,
-and the identification with the original vacuum remain open.
+[three_grid_series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridSeries.lean)
+applies this to the fixed rational series at precision 3²ᵈ with d positive.
+It uses the labels, scale and number of copies of the network at three.
+At an address of degree j, inserting the quartic parameter X in the
+input series gives the cyclic scalar times Xʲ in the degree-32 packet.
+This equality holds after reduction. Identifying the scalar with the
+reduction of the desired rational coefficient and relating the product
+to the original vacuum still require proofs.

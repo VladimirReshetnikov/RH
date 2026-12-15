@@ -48,15 +48,14 @@ def formProduct (f : PTm 2) (q F R S d L m x A : PTm n) :=
 omit [Coefficients] in
 ipra_subst formProduct [subst_jetProduct,subst_wordLength,subst_tripleData]
 
-theorem rescale_form_product_power (f : PTm 2) (q F R S d L z m x A B r : PTm n)
+theorem rescale_form_product (f : PTm 2) (q F R S d L z m x A B : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (forms : Γ ⊢[PRAAx] linearForms f q F d L m x)
     (eq : Γ ⊢[PRAAx] jetRescale q F R S (succ d) z A ≐ B) :
     let P := formProduct f q F R S d L m x
-    let power := fun T => jetPower q F R S (wordLength d L) (P T) r
-    Γ ⊢[PRAAx] wordRescale q F R S d L z (power A) ≐ power B := by
-  refine word_rescale_product_power (evalFormBody f) (evalFormBody f) _ _ _ _ _ _ _ _ _ _ _
-    hq hF hR ?_
+    Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) q F (wordLength d L) (P A) ⋏
+      (wordRescale q F R S d L z (P A) ≐ P B) := by
+  refine word_rescale_product (evalFormBody f) (evalFormBody f) _ _ _ _ _ _ _ _ _ _ hq hF hR ?_
   unfold rescaledFactors
   unfold linearForms at forms
   ipra_enter [hi] with [hq,hF,hR,eq] using [subst_tripleData,subst_jetRescale,pw]
@@ -69,7 +68,19 @@ theorem rescale_form_product_power (f : PTm 2) (q F R S d L z m x A B r : PTm n)
   exact (word_rescale_eval _ _ _ _ _ _ _ _ _ hq hF hR row.andE₁ row.andE₂).eqTrans
     (eval_jet_congr _ _ _ _ _ _ (.eqRefl _) eq)
 
+theorem rescale_form_product_power (f : PTm 2) (q F R S d L z m x A B r : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
+    (forms : Γ ⊢[PRAAx] linearForms f q F d L m x)
+    (eq : Γ ⊢[PRAAx] jetRescale q F R S (succ d) z A ≐ B) :
+    let P := formProduct f q F R S d L m x
+    let power := fun T => jetPower q F R S (wordLength d L) (P T) r
+    Γ ⊢[PRAAx] wordRescale q F R S d L z (power A) ≐ power B := by
+  have h := rescale_form_product _ _ _ _ _ _ _ _ _ _ _ _ hq hF hR forms eq
+  refine (word_rescale_power _ _ _ _ _ _ _ _ _ hq hF hR h.andE₁).eqTrans ?_
+  exact jet_power_congr _ _ _ _ _ h.andE₂ (.eqRefl _)
+
 #print axioms eval_form_body
+#print axioms rescale_form_product
 #print axioms rescale_form_product_power
 
 end LeanProofs.IPRA.Algebra.FiniteSeries

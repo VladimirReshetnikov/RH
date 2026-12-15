@@ -929,6 +929,11 @@ replace the program by another with the same residues.
 [MapScalarPowerSeries](MapScalarPowerSeries.lean) transports the series
 along a coefficient map that preserves natural scaling.
 
+[ScalarSeriesRescale](ScalarSeriesRescale.lean) inserts the parameter X
+in a series of scalar multiples of the unit. [MatrixRescale](MatrixRescale.lean)
+shows that doing this for each row of a matrix multiplies a scalar
+coefficient by X raised to the degree of the word.
+
 [JetRescaleWeights](JetRescaleWeights.lean) commutes two scalar
 substitutions and transports weighted powers. For multivariate series,
 [RescaleFamily](RescaleFamily.lean) preserves a whole product of

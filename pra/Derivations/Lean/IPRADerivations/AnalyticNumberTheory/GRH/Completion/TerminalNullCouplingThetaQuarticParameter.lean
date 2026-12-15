@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareImage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuarticEmbedding
 
 /-! # Recover the ramification parameter after two doublings
@@ -27,12 +28,6 @@ def quarticParameter (q p D s t u : PTm n) :=
   shiftedSquare q (two*J) T t (doubleParameter q J T t)
 ipra_subst quarticParameter [subst_shiftedSquare,subst_quarticRelation,subst_doubleParameter]
 
-theorem map_shifted_square (f : PTm 2) (q D R S J r s x X : PTm n)
-    (hom : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x) :
-    Γ ⊢[PRAAx] inst2 f (shiftedSquare q D R S X) x ≐ shiftedSquare q J r s (inst2 f X x) :=
-  (coeff_map_add _ _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans
-    (sum_congr _ _ (coeff_map_power _ _ _ _ _ _ _ _ _ _ _ _ hom) hom.andE₂.andE₁)
-
 theorem quartic_generator (q p D s t u : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le two D) :
     Γ ⊢[PRAAx] inst2 quarticEmbedding (MonicBasis.basis q D one) (quarticData q p D s t u) ≐
@@ -46,7 +41,7 @@ theorem quartic_generator (q p D s t u : PTm n)
   have hom := (double_split_linear q J r s t hq hJ hr).andE₁.andE₂.andE₂.andE₁
   refine (coeff_chain_at monicEvalBody monicEvalBody _ _ x).eqTrans ?_
   refine (congrInst2 monicEvalBody (shifted_generator q p D s u hq hD) (.eqRefl _)).eqTrans ?_
-  refine (map_shifted_square monicEvalBody q J r s (two*J) T t x (MonicBasis.basis q J one) hom).eqTrans ?_
+  refine (map_shifted_square monicEvalBody q J r s q (two*J) T t x (MonicBasis.basis q J one) hom).eqTrans ?_
   exact sum_congr _ _ (coeff_power_congr _ _ _ _ (double_generator q J r s t hq hJ) (.eqRefl _))
     (.eqRefl _)
 
@@ -69,7 +64,6 @@ theorem quartic_parameter_power (q p D s t u : PTm n)
   exact scalar_right_congr _ _ _ ((coeff_map_scale _ _ _ _ _ _ _ _ _
     (hom_nat_scale_at _ _ _ _ _ _ u scale)).eqTrans (scalar_right_congr _ _ _ hom.andE₂.andE₁))
 
-#print axioms map_shifted_square
 #print axioms quartic_generator
 #print axioms quartic_parameter_power
 
