@@ -1489,3 +1489,21 @@ all valid words and coordinates, with an arbitrary prefactor. These
 are identities for the computed local source. They leave open the
 comparison with one global coefficient family, integrality of its
 target and treatment of an arbitrary prime term in the model.
+
+## Removing the auxiliary root from the quartic comparison
+
+[cyclic_evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicEvaluation.lean)
+uses the identity on the coefficient algebra to compute the whole
+weighted Taylor sum by a cyclic trace. Its coefficients can lie in
+the full extension. The [quartic exponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
+applies the linear return to this trace. Neither the exponent nor
+the gap table takes a Fourier root as an argument.
+
+[septic_square_comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareComparison.lean)
+chooses the local data before the copies and the target program in
+a generated model. It proves the network projection and reduces
+comparison to [weightedSource](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightedSource.lean).
+This asks for integrality of the scaled target and a single choice
+of presentation and prefactor matching its whole normalized vector
+at every valid word. It is the same comparison used at three.
+No such global family is supplied here.

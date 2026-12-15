@@ -32,6 +32,21 @@ def networkProjection (a : FamilyNetwork n) (b D I d R S U V Λ A : PTm n) :=
     (jetAdd q D N (jetZero q D N) A ≐ A) ⋏
     (projectJet a.p I N A ≐ projectJet a.p I N B)
 
+theorem network_projection_congr (a : FamilyNetwork n) (b D I d R S U V Λ A B : PTm n)
+    (eq : Γ ⊢[PRAAx] A ≐ B)
+    (data : Γ ⊢[PRAAx] networkProjection a b D I d R S U V Λ A) :
+    Γ ⊢[PRAAx] networkProjection a b D I d R S U V Λ B := by
+  unfold networkProjection at data ⊢
+  dsimp only at data ⊢
+  ipra_rcases data as ⟨packet,supp,low,norm,proj⟩
+  refine .andI packet (.andI ?_ (.andI ?_ (.andI ?_ ?_)))
+  · ipra_rw [← eq] using [subst_jetSupport]
+    exact supp
+  · ipra_rw [← eq] using [subst_jetVanish]
+    exact low
+  · exact (jet_add_congr _ _ _ (.eqRefl _) eq.eqSymm).eqTrans (norm.eqTrans eq)
+  · exact (jet_map_congr projectBody _ _ eq.eqSymm).eqTrans proj
+
 def networkResidual (a : FamilyNetwork n) (b D I d R S V Λ A : PTm n) :=
   let q := pw a.p (d+d)
   let L := volume a.Q b a.m
@@ -66,6 +81,7 @@ theorem network_lift (a : FamilyNetwork n) (b D I d R S U V W Λ A : PTm n)
   exact .andI (le_trans Common.one_le_two big) (.andI hR (.andI root (.andI inv
     (.andI pair.andE₁ (source_congr _ _ _ _ _ _ _ _ _ _ pair.andE₂.eqSymm)))))
 
+#print axioms network_projection_congr
 #print axioms network_lift
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
