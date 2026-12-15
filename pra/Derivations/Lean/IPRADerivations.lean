@@ -710,6 +710,8 @@ import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueWeig
 import IPRADerivations.Algebra.FiniteSeries.RationalRootDivision
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWordRead
 import IPRADerivations.Algebra.FiniteSeries.RationalWordOrder
+import IPRADerivations.Algebra.FiniteSeries.RationalWordSlice
+import IPRADerivations.Algebra.FiniteSeries.RationalWordSliceAverage
 import IPRADerivations.Algebra.FiniteSeries.RationalWordCombination
 import IPRADerivations.Algebra.FiniteSeries.RationalWordLinear
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightScaling

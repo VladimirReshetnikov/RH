@@ -731,6 +731,12 @@ to recover index divisibility from divisibility by total degree.
 
 [QuadraticTaylorResidue](QuadraticTaylorResidue.lean) identifies the action of a cleared quadratic Taylor sum on a power of a root with the action of its rational residue at arbitrary precision.
 
+[RationalWordSlice](RationalWordSlice.lean) handles the constant term
+and supplies a zero prefactor whenever a homogeneous slice vanishes.
+[RationalWordSliceAverage](RationalWordSliceAverage.lean) combines
+weighted and normalized sample families into a single integral
+prefactor shared by all words of a nonzero slice.
+
 [RationalWordOrder](RationalWordOrder.lean) bounds the first possible packed coefficient of a rational prefactor times a power and proves vanishing for the all-zero prefactor.
 
 [RationalWordCombination](RationalWordCombination.lean) proves that packing a weighted table agrees with the weighted sum of the packed tables. [RationalWordLinear](RationalWordLinear.lean) combines the resulting word reads with a common right factor and a common denominator.
