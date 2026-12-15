@@ -1368,3 +1368,15 @@ the positive precision, truncation length and weight. This discharges
 the model and action requirements from the preceding entry. Passing
 to the weighted parameter and the determinant over the extended
 coefficients remains open.
+
+## Parameter input at the quartic primes
+
+[SepticSquareInput](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareInput.lean)
+proves `septic_square_input` for each fixed prime congruent to 5, 13
+or 17 modulo 28. Lift a scalar square root of −1 and multiply by the
+computed square root of 7. The resulting speed realizes the symmetry
+in the same algebra as the signed square action. The full input
+test now holds for every positive term d at precision p^(2d) and
+any weight u, with the multiplier chosen before d. The weighted
+dilation and subsequent logarithm and twist steps still have to
+use the parameter (Z⁴ + δ) rather than the monic generator Z.

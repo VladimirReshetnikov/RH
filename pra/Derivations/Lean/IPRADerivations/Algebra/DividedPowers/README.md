@@ -735,6 +735,13 @@ square at prime powers with p congruent to 1 modulo 4. When the speed
 is already present, [InternalTangent](InternalTangent.lean) constructs
 the motion and theta tests without a further algebra extension.
 
+[SepticInternalTests](SepticInternalTests.lean) realizes the speed,
+motion and theta test inside the quartic extension.
+[InternalQuadraticInput](InternalQuadraticInput.lean) uses the primitive
+quadratic orbit and the full projection to obtain the parameter input.
+[SepticSquareInput](SepticSquareInput.lean) supplies both actions at
+the computed root for the classes 5, 13 and 17 modulo 28.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

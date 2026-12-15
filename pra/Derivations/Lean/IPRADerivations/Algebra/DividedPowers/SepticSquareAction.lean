@@ -56,6 +56,30 @@ theorem septic_square_action {p₀ : ℕ} (hp : p₀.Prime) (mod4 : p₀ % 4 = 1
   obtain ⟨φ, base⟩ := lift (constantTable c a) root (polynomial_residue_unit c hp.two_le hk rfl hd a)
   exact act k D R S d a hq hD hR hd hk φ base
 
+omit [PackedMonicCoefficients] in
+theorem septic_extension_root {p₀ : ℕ} (hp : p₀.Prime)
+    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+    (k D s t u d : PTm n) (hk : Γ ⊢[PRAAx] le one k) (hD : Γ ⊢[PRAAx] le two D) :
+    let p := (num p₀ : PTm n)
+    let q := pw p k
+    let δ := pred q * num 63
+    let F := two*(two*D)
+    let T := fourthRelation q p D s u δ
+    let a := monicFourthRoot p k D s t u δ
+    let hq := le_trans (num_prime hp).andE₁ (le_base_pw hk)
+    let hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
+    let hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
+    let ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
+    let c : TableContext Γ := ⟨q,F,T,t,d,hq,hF,ht⟩
+    constantTable c a ^ 4 = 63 := by
+  intro p
+  have miss (j : ℕ) (hj : j.Prime) (ne : p₀ ≠ j) : Γ ⊢[PRAAx] neg (dvd p (num j)) :=
+    .impI (not_dvd_num j p₀ hp.pos (mt Nat.dvd_of_mod_eq_zero
+      (mt (Nat.prime_dvd_prime_iff_eq hp hj).mp ne)) (.eqRefl _) .hyp0)
+  have prime := num_prime (Γ := Γ) hp
+  exact (septic_extension_tangent p k D s t u d prime hk hD (num_odd (hp.odd_of_ne_two (by omega)))
+    (miss 3 (by decide) (by omega)) (miss 7 (by decide) (by omega))).1
+
 theorem septic_square_action_classes {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
     let p := (num p₀ : PTm n)
@@ -75,9 +99,6 @@ theorem septic_square_action_classes {p₀ : ℕ} (hp : p₀.Prime)
   obtain ⟨b, hb, act⟩ := septic_square_action (Γ := Γ) hp mod4 ns
   refine ⟨b, hb, ?_⟩
   intro k d s t u hk hd q δ T U a
-  have miss (j : ℕ) (hj : j.Prime) (ne : p₀ ≠ j) : Γ ⊢[PRAAx] neg (dvd p (num j)) :=
-    .impI (not_dvd_num j p₀ hp.pos (mt Nat.dvd_of_mod_eq_zero
-      (mt (Nat.prime_dvd_prime_iff_eq hp hj).mp ne)) (.eqRefl _) .hyp0)
   have prime := num_prime (Γ := Γ) hp
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
@@ -85,9 +106,9 @@ theorem septic_square_action_classes {p₀ : ℕ} (hp : p₀.Prime)
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
   exact act k F T t d a hq hF ht hd hk
-    (septic_extension_tangent p k D s t u d prime hk hD (num_odd (hp.odd_of_ne_two (by omega)))
-      (miss 3 (by decide) (by omega)) (miss 7 (by decide) (by omega))).1
+    (septic_extension_root hp residue k D s t u d hk hD)
 
+#print axioms septic_extension_root
 #print axioms septic_square_action
 #print axioms septic_square_action_classes
 
