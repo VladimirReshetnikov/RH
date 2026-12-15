@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.GeneratorRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedPacket
 import IPRADerivations.Algebra.PolynomialWords.MonicRemainder
 
@@ -44,23 +45,6 @@ theorem generator_relation (q D R S : PTm n)
     (congrAp2 powF exp (.eqRefl q)) (.eqRefl D)).eqTrans (monic_remainder q D D R hq d hR)
   unfold monicPowerWord
   ipra_rw [red] using [residueWordVector,subst_digitRows]
-
-private theorem relation_low_at (q p D R U j : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p) (hq : Γ ⊢[PRAAx] le one q) (div : Γ ⊢[PRAAx] dvd p q)
-    (eq : Γ ⊢[PRAAx] residueWordVector q D (pneg q (D+D) R) ≐ scalarVector q D p U)
-    (hj : Γ ⊢[PRAAx] lt j D) :
-    Γ ⊢[PRAAx] dvd p (coef q R j) := by
-  have pos := Common.pos_of_one_le hp
-  have big := Common.pos_of_one_le hq
-  have row : Γ ⊢[PRAAx] coef q (pneg q (D+D) R) j ≐ rem (p * entry U j) q :=
-    (residue_word_vector_at _ _ _ _ hj).eqSymm.eqTrans
-      ((entry_congr eq (.eqRefl j)).eqTrans (scalar_vector_at _ _ _ _ _ hj))
-  have sum : Γ ⊢[PRAAx] dvd q (coef q R j + coef q (pneg q (D+D) R) j) :=
-    (padd_coef q (D+D) _ _ hq (lt_of_lt_of_le hj (le_add_right _ _))).eqSymm.eqTrans
-      ((coef_congr (.eqRefl q) (padd_neg _ _ hq R) (.eqRefl j)).eqTrans (coef_zero_word hq j))
-  refine dvd_sub' pos (dvd_trans' pos big div sum) ?_
-  refine (congrAp2 remF row (.eqRefl p)).eqTrans ?_
-  exact (Division.rem_rem_of_mul pos big (eq_of_dvd' pos div)).eqTrans (dvd_of_eq' pos (.eqRefl _))
 
 theorem packet_low_zero (q p D I R S U V : PTm n)
     (packet : Γ ⊢[PRAAx] parameterPacket q p D I R S U V) :

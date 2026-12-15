@@ -316,6 +316,8 @@ import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicResidueReadback
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicResidueRepack
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.ResidueScalar
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.PowerBasis
+import IPRADerivations.Algebra.PolynomialWords.WeightedBinomial
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.GeneratorRelation
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.UnitDigits
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.EvenVector
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAlgebra

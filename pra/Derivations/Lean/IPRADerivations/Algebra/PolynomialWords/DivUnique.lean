@@ -107,6 +107,19 @@ theorem pneg_low {p N a w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : �
     (hw : Γ ⊢[PRAAx] le w N) : Γ ⊢[PRAAx] lt (pneg p N a) (pw p w) :=
   psmul_low hp ha hw
 
+/-- Word negation is involutive within the specified width. -/
+theorem pneg_neg (q N A : PTm k) (hq : Γ ⊢[PRAAx] le (succ zero) q)
+    (ha : Γ ⊢[PRAAx] lt A (pw q N)) :
+    Γ ⊢[PRAAx] pneg q N (pneg q N A) ≐ A := by
+  have reduced := pneg_lt q N hq (pneg q N A)
+  refine (padd_zero_right q N hq reduced).eqSymm.eqTrans ((padd_comm _ _ hq _ _).eqTrans ?_)
+  refine (four_congr addProg (.eqRefl _) (.eqRefl _) (padd_neg q N hq A).eqSymm (.eqRefl _)).eqTrans ?_
+  refine (padd_assoc _ _ hq _ _ _).eqTrans ?_
+  exact (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (padd_neg _ _ hq _)).eqTrans
+    (padd_zero_right _ _ hq ha)
+
+#print axioms pneg_neg
+
 /-- Sums keep words below `p^w`, `w ≤ N`. -/
 theorem padd_low {p N a b w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p w))
     (hb : Γ ⊢[PRAAx] lt b (pw p w)) (hw : Γ ⊢[PRAAx] le w N) : Γ ⊢[PRAAx] lt (padd p N a b) (pw p w) := by
