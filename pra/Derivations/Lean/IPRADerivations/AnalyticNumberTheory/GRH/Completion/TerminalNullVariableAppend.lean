@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableLetter
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableSingle
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstSpecialization
+import IPRADerivations.Foundations.KroneckerLetters
 
 /-! Append one selected determinant entry to a product without a carry. -/
 
@@ -47,6 +49,8 @@ open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open MinorSubst (evaluation evaluation_at subst_evaluation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+export LeanProofs.IPRA.Foundations.KroneckerDegrees (letter subst_letter letter_at letter_range letter_power)
 
 def addresses (E b m u q N : PTm n) :=
   labelCounts (selectedLabelWord E m u q) b q N

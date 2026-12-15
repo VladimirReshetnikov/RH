@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeAdd
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeWord
 
 /-! Check the bounded coefficient support of a Kronecker polynomial.
 Outside the stored horizon the reader already returns zero. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeAdd
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeWord
 
 /-! Record the exponent and its total degree together in a quantifier-free support test. -/
 

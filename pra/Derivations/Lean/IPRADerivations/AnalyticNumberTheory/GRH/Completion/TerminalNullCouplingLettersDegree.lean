@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeAdd
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeWord
 
 /-! Pack a power of one variable followed by a single variable. The two
 letters may coincide since the total degree fits one digit. -/

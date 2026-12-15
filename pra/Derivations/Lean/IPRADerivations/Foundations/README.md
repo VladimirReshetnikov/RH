@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **370 Lean modules** (351 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **371 Lean modules** (352 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -11,7 +11,7 @@ This directory contains **370 Lean modules** (351 at the top level plus 5 subdir
 - [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.
 - [Sequence histories](SequenceHistory.lean) allow an update to read all previous entries. [Prefix induction](SequencePrefix.lean) proves agreement through a variable cutoff. [Truncation](SequenceTruncation.lean) represents this agreement by a code equality.
 - [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries.
-- [Kronecker substitution](KroneckerSubstitution.lean) and [degree recovery](KroneckerDegrees.lean) encode exponent vectors as integers and recover their digits under an explicit degree bound.
+- [Kronecker substitution](KroneckerSubstitution.lean), [degree recovery](KroneckerDegrees.lean) and [single letters](KroneckerLetters.lean) encode exponent vectors as integers and recover their digits under an explicit degree bound.
 - **Bounded logic and induction:** bounded Boolean reflection (`BoundedReflection`, `BoundedSyntax`, `BoundedSyntaxInduction`), strong induction (`StrongInduction`), bounded descent (`BoundedDescent`, `LeastBoundedWitness`), guarded loops (`GuardedLoop`), and negative translation (`NegativeTranslation`).
 - **Signed sums, products, and arithmetic infrastructure:** [`BlockedSum`](BlockedSum.lean), [quotient coordinates](QuotientCoordinates.lean), [opposite residues](OppositeResidues.lean), `SignedSums`, `DoubleSumScale`, `ProductPowers`, `InvolutionPairing`, `NumeralPrimes`, and general Chinese Remainder Theorem (`ChineseRemainder`, `CrtGeneral`, `CrtLcm`, `CrtCoprime`).
 - **Proof frameworks & compilers:** finite-demand scheduling and backward demand (`BackwardDemand`), FIBER/contract/module calculi (`FiberCompiler`, `TermCompiler`), setoid interpretations (`SetoidInterpretation`), and realizer graphs (`RealizerGraph`).

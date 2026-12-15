@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.HomogeneousForms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeAdd
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeWord
 
 /-! Each row of the network gives a homogeneous linear form on valid
 exponent words. The matrix, modulus and truncation degree are arbitrary. -/
