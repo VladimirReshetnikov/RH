@@ -301,6 +301,8 @@ import IPRADerivations.Algebra.FiniteSeries.QuadraticAction
 import IPRADerivations.Algebra.FiniteSeries.QuadraticRelation
 import IPRADerivations.Algebra.FiniteSeries.QuadraticEvaluation
 import IPRADerivations.Algebra.FiniteSeries.QuadraticSeparation
+import IPRADerivations.Algebra.FiniteSeries.QuadraticNormSeed
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeeds
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumFold

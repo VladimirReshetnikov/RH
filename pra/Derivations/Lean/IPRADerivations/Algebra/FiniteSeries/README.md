@@ -892,6 +892,7 @@ maximal order at any prime. For general coefficients,
 [QuadraticAction](QuadraticAction.lean) reduces multiplicativity to a single comparison on the square of the second basis vector.
 [QuadraticRelation](QuadraticRelation.lean) checks that comparison for a square root of −c. [QuadraticEvaluation](QuadraticEvaluation.lean) then evaluates products and arbitrary powers modulo p.
 [QuadraticSeparation](QuadraticSeparation.lean) transports the inverse of 1 − x and proves the full primitive-residue test for an evaluated generator.
+[QuadraticNormSeed](QuadraticNormSeed.lean) computes the corrected inverse norm. [QuadraticSeeds](QuadraticSeeds.lean) supplies both tests for the same positive digits of a generator.
 [ResidueError](ResidueError.lean) turns equality after scaling by t into an explicit multiple of p for coordinate algebras modulo tp.
 [ScaledSeeds](ScaledSeeds.lean) applies this to the separation and inverse norm tests at prime-power precision.
 [PowerSeparator](PowerSeparator.lean) and
