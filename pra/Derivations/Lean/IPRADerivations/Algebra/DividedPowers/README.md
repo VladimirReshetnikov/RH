@@ -674,6 +674,10 @@ degree-seven map.
 
 [RamifiedActionExistence](RamifiedActionExistence.lean) chooses the leading multiplier of a prime-degree odd coordinate in the prime residue field. At any precision where projection kills the speed, a realization of the integral model supplies the iPRA scalar action.
 
+[TableWeakening](TableWeakening.lean) maps the table ring to any context that preserves the original derivations. [CurveThetaContext](CurveThetaContext.lean) transports the theta identity along this map.
+
+[PolynomialRowAction](PolynomialRowAction.lean) constructs rows for 1 + ρQ from the rows of Q and proves the exact initial code. The factorization in [PolynomialResidueTransfer](../PolynomialResidueTransfer.lean) supplies such a Q for normalized lifts of 1.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

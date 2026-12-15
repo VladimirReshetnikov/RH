@@ -842,6 +842,9 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedInertAction
 import IPRADerivations.Algebra.DividedPowers.InitialPolynomialRows
 import IPRADerivations.Algebra.DividedPowers.InertActionExistence
 import IPRADerivations.Algebra.DividedPowers.RamifiedActionExistence
+import IPRADerivations.Algebra.DividedPowers.TableWeakening
+import IPRADerivations.Algebra.DividedPowers.CurveThetaContext
+import IPRADerivations.Algebra.DividedPowers.PolynomialRowAction
 import IPRADerivations.Algebra.DividedPowers.SignedSquareAction
 import IPRADerivations.Algebra.DividedPowers.OddActionExistence
 import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
