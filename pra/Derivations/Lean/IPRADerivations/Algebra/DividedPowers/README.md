@@ -508,6 +508,17 @@ For arbitrary coefficient algebras,
 [SignedTaylorRows](SignedTaylorRows.lean) passes a signed comparison
 of raw derivatives to the rows weighted by p^i / i!, including after
 a common rescaling of the variable. If the unit acts by reduction,
+[QuadraticTaylorTerm](QuadraticTaylorTerm.lean) reads the signed
+quadratic power that contributes at each even index.
+[QuadraticTaylorProduct](QuadraticTaylorProduct.lean) sums those
+contributions up to any retained index.
+[SecondOrderTaylor](SecondOrderTaylor.lean) obtains the input
+from a signed solution of the differential equations.
+[RationalCurveSeries](RationalCurveSeries.lean) compares all
+coefficients at once, including after a change of variable.
+[SepticThreeSigned](SepticThreeSigned.lean) computes the scalar
+used for the degree-seven curve at three.
+
 [SignedTaylorReduction](SignedTaylorReduction.lean) derives the raw
 comparison from equality in the divided-power table ring.
 

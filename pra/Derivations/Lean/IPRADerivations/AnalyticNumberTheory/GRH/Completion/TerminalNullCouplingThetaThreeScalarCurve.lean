@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorNatural
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeCurveTaylor
 
 /-! # A single second-order test for the computed curve at three
 
@@ -22,6 +22,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Algebra.DividedPowers
 open TableRing
+open Cleared (signedTable)
 open TerminalJetExponential (inertDegree)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num num_le)

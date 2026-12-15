@@ -264,12 +264,12 @@ from representatives outside the standard residue range.
 
 ## A second-order test for the inert curve at three
 
-For one curve, [curve_taylor_vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorCurve.lean) computes the degree-d
+For one curve, [curve_taylor_at](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuadraticTaylorProduct.lean) computes the degree-d
 entry of the stored series from the raw theta derivatives and a signed
 quadratic parameter. [Signed powers](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalSignedPower.lean)
 retain their [natural representatives](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalSignedResidues.lean) under
-exponentiation. The [monomial at 2j](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorMonomial.lean) selects the
-[derivative at d − 2j](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorContribution.lean). [Sum the resulting weights](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarProductSum.lean)
+exponentiation. The [monomial at 2j](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuadraticTaylorTerm.lean) selects the
+[derivative at d − 2j](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuadraticTaylorTerm.lean). [Sum the resulting weights](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarProductSum.lean)
 before multiplying by Xᵈ. This gives precisely the vector of the
 preceding section, including when X is a nonunit.
 
@@ -291,7 +291,7 @@ The [scalar iteration](../../../Derivations/Lean/IPRADerivations/Algebra/Divided
 Iterate U ↦ −2/32 + 3U² modulo q exactly k times. Then
 [s = 2 − 12U](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarSquareLift.lean) in the coefficient algebra.
 The construction has K = −s and a² = 3K. The
-[computed correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorScalarCorrection.lean) r = 3s/7 modulo q
+[computed correction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThreeSigned.lean) r = 3s/7 modulo q
 therefore satisfies a² = −7r in the same algebra.
 
 For k = 2d and d positive, [computed_three_curve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeScalarCurve.lean)
@@ -354,11 +354,11 @@ result by X^m in the coefficient algebra.
 
 The [general truncation lemma](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ProductSumPrefix.lean) drops summands
 that vanish at the requested coefficient even when they contribute
-later. In the [quadratic exponential](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorCurve.lean) this cuts the
+later. In the [quadratic exponential](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuadraticTaylorProduct.lean) this cuts the
 sum at floor(m/2) while retaining the full derivative history.
 [Scalar power tables](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerSeries.lean) need only the scalar
 residues at the indices used. The [local calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticTaylorResidue.lean)
-identifies those residues and the [series comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorSeries.lean)
+identifies those residues and the [series comparison](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/RationalCurveSeries.lean)
 uses one table for the entire curve.
 
 For a fixed signed h and C = −7h the
@@ -438,7 +438,7 @@ fourth root z of 28. Through degree d this gives the reduction of
 3ᵐ Yₘ multiplied by Xᵐ. The same table Y works for every k and every
 packet parameter S.
 
-[The rescaling proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorRescale.lean)
+[The rescaling proof](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/RationalCurveSeries.lean)
 passes the weighted derivatives through the existing rational Taylor
 calculation. The [correction code](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThreeCorrectionCode.lean)
 reads z²h = 6 as an equality of computed representatives even at order

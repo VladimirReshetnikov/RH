@@ -1,7 +1,8 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
 import IPRADerivations.Algebra.DividedPowers.SepticThreeCorrectionCode
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertThreeCurve
 import IPRADerivations.Algebra.DividedPowers.IntegerRescaleRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorRescale
+import IPRADerivations.Algebra.DividedPowers.RationalCurveSeries
 
 /-! # One rational source for the whole rescaled inert curve at three
 
@@ -24,6 +25,7 @@ open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Algebra.DividedPowers
 open TableRing
+open Cleared (curve_rational_rescale)
 open TerminalJetExponential (inertDegree subst_inertDegree)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le prime_num)

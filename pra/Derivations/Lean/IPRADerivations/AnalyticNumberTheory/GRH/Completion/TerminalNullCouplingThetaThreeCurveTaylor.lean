@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorSeven
+import IPRADerivations.Algebra.DividedPowers.SecondOrderTaylor
+import IPRADerivations.Algebra.DividedPowers.SepticThreeSigned
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertThreeComputed
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedPacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorTarget
 
 /-! # A Taylor test for the curve used by the inert construction at three
@@ -23,6 +27,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Algebra.DividedPowers
 open TableRing
+open Cleared (signedTable second_order_taylor)
 open TerminalJetExponential (inertDegree)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num num_le)
@@ -56,7 +61,8 @@ theorem three_curve_taylor (d S A h x u v : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   have sq : constantTable c a ^ 2 = -(7 * r) := by
     rw [balance,neg_neg]
     exact (inert_three_curve k S d hk).2.1
-  refine Prf.eqTrans ?_ (second_order_taylor p D R S d a A h x u v hp hq hD hR sq system)
+  rw [← sq] at system
+  refine Prf.eqTrans ?_ (second_order_taylor p k D R S X d a A h x u v d hp hq hD hR (le_refl d) system)
   change Γ ⊢[PRAAx] entry (curveSeries p k D R S X d a V) d ≐
     entry (curveSeries p k D R S X d a (actionScalar q D R S (signedResidue p k h))) d
   change Γ ⊢[PRAAx] V ≐ actionScalar q D R S (signedResidue p k h) at weight

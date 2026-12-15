@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeSignedHistory
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorSeries
+import IPRADerivations.Algebra.DividedPowers.RationalCurveSeries
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalThetaSeries
 
 /-! # Rational representation of the whole inert curve series at three
@@ -24,6 +24,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Algebra.DividedPowers
 open TableRing
+open Cleared (curve_rational_series)
 open TerminalJetExponential (inertDegree)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num num_le)
