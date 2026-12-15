@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.PowerIntegral
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBandModel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullOuterGrade
@@ -39,12 +40,7 @@ def outerFactorRealized (Ω : Set (Fm PTm 1))
     (outerDegree C N ≐ pw p (entry E a)) ∈ Ω ∧ lt j h ∈ Ω ∧ lt l F ∈ Ω ∧
     (g ≐ outerGrade p F S m J N U Y K A B E r s t h C j b D I) ∈ Ω ∧ (z ≐ entry X l) ∈ Ω
 
-private theorem graded_eq_congr {n : ℕ} {Γ : List (Fm PTm n)} {p W D I g z a b : PTm n}
-    (hg : Γ ⊢[PRAAx] g ≐ a) (hz : Γ ⊢[PRAAx] z ≐ b)
-    (h : Γ ⊢[PRAAx] gradedEquations p W D I a b) :
-    Γ ⊢[PRAAx] gradedEquations p W D I g z := by
-  ipra_rw [hg,hz] using [subst_gradedEquations]
-  exact h
+open GradedExponential (graded_eq_congr)
 
 theorem replayed_grade (gen : Generated M x) (p F S H m J N U Y K A B E r Q D I L Z d : PTm 1)
     (hp : prime p ∈ theory M x) (hF : le one F ∈ theory M x) (hI : le I D ∈ theory M x)

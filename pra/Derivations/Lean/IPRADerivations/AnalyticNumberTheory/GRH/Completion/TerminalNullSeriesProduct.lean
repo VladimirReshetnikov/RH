@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesExponent
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.PaddedRecords
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockCoefficient
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoicesOrder
 
 /-! Accumulate the integral factors, grade budget and coordinate
 product simultaneously over the selected coefficients. -/
@@ -8,6 +10,19 @@ set_option maxHeartbeats 1700000
 set_option maxRecDepth 7300
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+
+export LeanProofs.IPRA.Foundations.PowerBlocks
+  (padEntry subst_padEntry endBlockBody endBlock subst_endBlock end_block_at end_block_last
+   end_block_before series_degree_succ end_block_degree end_block_value endListBody endList
+   subst_endList end_list_at end_list_picked end_list_degree end_list_input)
+
+export LeanProofs.IPRA.Analysis.GradedExponential
+  (seriesBudget subst_seriesBudget seriesExtra subst_seriesExtra series_scale_quotient
+   series_power_whole series_power_fraction seriesUnits subst_seriesUnits series_units_next
+   seriesFactor subst_seriesFactor series_budget_next series_number_next seriesPack
+   subst_seriesPack series_pack_at series_scalar_reorder)
+
+export LeanProofs.IPRA.Analysis.RationalNaturalFractions (powerMultiple subst_powerMultiple)
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceProducts
@@ -30,17 +45,6 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open RationalScalarDeterminantGaussianEmbedding (product_zero product_succ)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def seriesUnits (U i : PTm n) := RationalScalarDeterminantGaussianEmbedding.product degreeBody i U
-ipra_subst seriesUnits [RationalScalarDeterminantGaussianEmbedding.subst_product]
-
-theorem series_units_next (U i : PTm n) :
-    Γ ⊢[PRAAx] seriesUnits U (succ i) ≐ multiply (seriesUnits U i) (entry U i) := by
-  simpa only [seriesUnits,degree_body_at] using product_succ (Γ := Γ) degreeBody i U
-
-def seriesFactor (p W D I g z c a y : PTm n) :=
-  integral p a ⋏ le g (W*I + W*D*c) ⋏ y ≐ multiply a (powerMultiple p c z)
-ipra_subst seriesFactor
-
 def seriesFactors (p W D I G Z C U M u x i : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift i) ⟶
     seriesFactor (Syn.shift p) (Syn.shift W) (Syn.shift D) (Syn.shift I)
@@ -55,20 +59,6 @@ def seriesPrefix (p W D I G Z C U M u x i : PTm n) :=
     pickProduct lastRows M i u x ≐
       multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (entryProduct Z i))
 ipra_subst seriesPrefix [totalDegree]
-
-theorem series_budget_next (W D I C i : PTm n) :
-    Γ ⊢[PRAAx] seriesBudget W D I (succ i) (totalDegree C (succ i)) ≐
-      seriesBudget W D I i (totalDegree C i) + (W*I + W*D*entry C i) := by
-  unfold seriesBudget
-  ipra_rw [series_degree_succ]
-  ipra_ring
-
-theorem series_number_next (p C Z i : PTm n) :
-    Γ ⊢[PRAAx] powerMultiple p (totalDegree C (succ i)) (entryProduct Z (succ i)) ≐
-      multiply (powerMultiple p (totalDegree C i) (entryProduct Z i))
-        (powerMultiple p (entry C i) (entry Z i)) := by
-  ipra_rw [series_degree_succ,entry_product_succ] using [subst_powerMultiple]
-  exact RationalNaturalFractions.power_multiple_mul _ _ _ _ _
 
 theorem series_prefix_next (p W D I G Z C U M u x i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (ih : Γ ⊢[PRAAx] seriesPrefix p W D I G Z C U M u x i)
@@ -103,9 +93,6 @@ theorem series_prefix (p W D I G Z C U M u x i : PTm n)
     refine series_prefix_next _ _ _ _ _ _ _ _ _ _ _ _ hp ih ?_
     ipra_elim h at (var 0) with [hj] using [seriesFactors,subst_seriesFactor,subst_entry,subst_inst3,subst_digit]
 
-#print axioms series_units_next
-#print axioms series_budget_next
-#print axioms series_number_next
 #print axioms series_prefix_next
 #print axioms series_prefix
 

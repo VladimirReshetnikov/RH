@@ -22,24 +22,7 @@ open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
 open TerminalJetExponential (scales)
 open RationalDeterminantPrimeIntegral (integral integralTerms subst_integral integral_multiply integral_sum)
-open private integral_congr from
-  IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
-open private graded_eq_congr from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionModel
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem power_integral_at (p W D I C V T i : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hW : Γ ⊢[PRAAx] le one W)
-    (hI : Γ ⊢[PRAAx] le I D) (hs : Γ ⊢[PRAAx] scales p D I C)
-    (hi : Γ ⊢[PRAAx] lt i T) (hw : Γ ⊢[PRAAx] integral p (powerScalar (entry V i)))
-    (grades : Γ ⊢[PRAAx] gradedList p W D I (fstT (entry (gradeTable p V T) i))
-      (sndT (entry (selectedTable p W D V T) i)) (sndT (entry (gradeTable p V T) i))) :
-    Γ ⊢[PRAAx] integral p (inst2 powerBody i (powerData p W D V)) := by
-  refine integral_congr _ ((power_term_at p W D V T i hp hW hs.andE₁ hi).eqTrans
-    (expansion_body_at _ _ _ _ _ _)) ?_
-  exact integral_multiply _ _ _ hp (picked_integral p W D V T i hp hi hw)
-    (graded_exponential_integral _ _ _ _ _ _ _ _ hp hW hs hI grades)
+open GradedExponential (graded_eq_congr power_integral_at)
 
 variable {M : PRAModel} {x : M.V}
 
@@ -93,7 +76,6 @@ theorem power_sum_integral (g : Generated M x) (p W D I C V T : PTm 1)
   have ctx := prepend hp (prepend terms nil)
   exact close (maximal M x) ctx (integral_sum _ _ _ _ (item ctx 0) (item ctx 1))
 
-#print axioms power_integral_at
 #print axioms selected_graded_list
 #print axioms power_sum_integral
 

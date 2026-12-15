@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **387 Lean modules** (356 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **388 Lean modules** (356 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -17,6 +17,7 @@ This directory contains **387 Lean modules** (356 at the top level plus 5 subdir
 - [Permutation invariance](RuntimePermutationInvariant.lean) extends a proof for adjacent swaps to every checked permutation word.
 - [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.
 - [Sequence histories](SequenceHistory.lean) allow an update to read all previous entries. [Prefix induction](SequencePrefix.lean) proves agreement through a variable cutoff. [Truncation](SequenceTruncation.lean) represents this agreement by a code equality.
+- [Power block padding](PowerBlockPadding.lean) places the selected entry last and preserves sums or products by padding with zeros or ones for any positive base.
 - [Sequence divisibility](SequenceDivisibility.lean) tests divisibility at every live index.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
 - [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries. The same criterion works for packed vectors whose entry programs are given by existence proofs.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesRecord
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesProduct
 
 /-! Evaluate the replay record, including the original exponential
 scalar and every rational multiplier. -/
@@ -29,11 +29,6 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open RationalScalarDeterminantGaussianEmbedding (product_zero product_succ)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem series_scalar_reorder (b u q s : PTm n) :
-    Γ ⊢[PRAAx] multiply (multiply b u) (multiply q s) ≐ multiply s (multiply b (multiply u q)) :=
-  (multiply_associative _ _ _).eqSymm.eqTrans ((multiply_commutative _ _).eqTrans
-    (multiply_congr (.eqRefl _) (multiply_associative _ _ _)))
-
 theorem series_pack_term (p W D I J G Z C U M u x i b : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hW : Γ ⊢[PRAAx] le one W) (hD : Γ ⊢[PRAAx] le one D)
     (hb : Γ ⊢[PRAAx] integral p b)
@@ -51,7 +46,6 @@ theorem series_pack_term (p W D I J G Z C U M u x i b : PTm n)
   exact (series_scalar_reorder _ _ _ _).eqTrans
     (multiply_congr (.eqRefl _) (multiply_congr (.eqRefl _) h.andE₂.andE₂.eqSymm))
 
-#print axioms series_scalar_reorder
 #print axioms series_pack_term
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
