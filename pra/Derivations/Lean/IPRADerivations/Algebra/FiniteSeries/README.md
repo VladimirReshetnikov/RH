@@ -562,6 +562,8 @@ to recover index divisibility from divisibility by total degree.
 
 [RationalTraceExpansion](RationalTraceExpansion.lean) expands the trace as a weighted sum with one repeated coordinate. [RationalCoordinatePrefactor](RationalCoordinatePrefactor.lean) builds a single integral prefactor when every coordinate starts with a different one.
 
+[RationalTraceFamily](RationalTraceFamily.lean) applies the coordinate calculation to any finite family of matrices.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

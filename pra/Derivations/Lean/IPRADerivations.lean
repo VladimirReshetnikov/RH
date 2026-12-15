@@ -510,6 +510,7 @@ import IPRADerivations.Algebra.FiniteSeries.RationalTraceWeights
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceSum
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceExpansion
 import IPRADerivations.Algebra.FiniteSeries.RationalCoordinatePrefactor
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceFamily
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceWords
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceEntry
 import IPRADerivations.Algebra.FiniteSeries.RationalRootPrefix

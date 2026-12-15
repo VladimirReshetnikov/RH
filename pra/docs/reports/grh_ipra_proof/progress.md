@@ -861,3 +861,22 @@ each sample. No identification of those vectors with the actual
 vacuum phases or of the prefactors with translated theta products
 is assumed by the general trace identities. Both identifications
 remain to be made in the application.
+
+## Separate prefactors in the five coordinates
+
+[three_source_of_matrix_average](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeTraceAverage.lean)
+allows a different rational polynomial in each coordinate of each
+sample. The whole family must still be fixed across the words of
+the degree. At a given word each coordinate is the coefficient of
+its prefactor times the common fifth power, divided by 28ʲ.
+No decomposition of a sample into a vector weight times one
+rational prefactor is required.
+
+[The trace functional](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalTraceExpansion.lean)
+uses coefficients −1 for the five coordinates and a second contribution
+of 5 from coordinate zero, all divided by 4.
+[Combining the rows](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalCoordinatePrefactor.lean)
+preserves integrality at three. The [family calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalTraceFamily.lean)
+applies this to every sample and passes the result to the same scalar
+criterion. Producing the coordinate tables and proving their agreement
+with the original vacuum remain open.
