@@ -28,6 +28,21 @@ theorem positive_gap_at (k T i : PTm n) (hi : Γ ⊢[PRAAx] lt i T) :
   refine (sequence_decode (succ (var 1 * var 0)) hi).eqTrans ?_
   ipra_eval []
 
+/- The largest entry of a nonempty progression of stride s+1 is
+(s+1)r − s. The shifted bound also works for an empty progression. -/
+omit [Coefficients] in
+theorem positive_gaps_bounded (s r J : PTm n)
+    (h : Γ ⊢[PRAAx] le (succ s*r) (J+s)) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
+      le (entry (Syn.shift (positiveGaps (succ s) r)) (var 0)) (Syn.shift J)) := by
+  ipra_enter [hi] with [h] using [subst_positiveGaps]
+  ipra_scope i sh Δ shifting [s,r,J]
+  have lim := le_trans (mul_le_mul_left (succ s') hi) h
+  refine le_congr (positive_gap_at (succ s') r' i hi).eqSymm (.eqRefl J') ?_
+  refine le_of_add_le_add_right (c := s') (le_congr ?_ (.eqRefl _) lim)
+  change Δ ⊢[PRAAx] succ s' * succ i ≐ succ (succ s' * i) + s'
+  ipra_ring
+
 def uniformGaps (T C : PTm n) := constantWeights T (constantWeights T C)
 omit [Coefficients] in
 ipra_subst uniformGaps [subst_constantWeights]
@@ -63,6 +78,7 @@ theorem gap_progression (p F R S N A k T C : PTm n)
     (gap_index_at _ _ _ _ _ _ _ _ _ _).eqSymm
 
 #print axioms positive_gap_at
+#print axioms positive_gaps_bounded
 #print axioms uniform_gap_at
 #print axioms progression_row
 #print axioms gap_progression

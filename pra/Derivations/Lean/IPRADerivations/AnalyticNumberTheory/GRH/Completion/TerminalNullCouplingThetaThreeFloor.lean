@@ -13,7 +13,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries (positiveGaps positive_gap_at subst_positiveGaps)
+open LeanProofs.IPRA.Algebra.FiniteSeries (positiveGaps positive_gaps_bounded)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
@@ -29,24 +29,13 @@ open TerminalContext (Uses close)
 open TerminalJetExponential (inertDegree)
 open RationalPrimeValuation (nonzero)
 open RationalPrimeSumFloor (atLeast)
-open TerminalRateAccount (prepend)
+open TerminalRateAccount (prepend item)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num)
 open TerminalNullFrame.LiftDual
 open ReplayLinear (tariffsAt)
 open SiteRead (tableBounds fullNetwork fullLabels)
 open GradeBudget (enough histogram)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem odd_edges (r J : PTm n) (h : Γ ⊢[PRAAx] le (two*r) (succ J)) :
-    Γ ⊢[PRAAx] boundedEdges (positiveGaps two r) J r := by
-  unfold boundedEdges
-  ipra_enter [hi] with [h] using [subst_positiveGaps]
-  ipra_scope i sh Δ shifting [r,J]
-  have lim := le_trans (mul_le_mul_left two hi) h
-  refine le_congr (positive_gap_at two r' i hi).eqSymm (.eqRefl J') (Order.le_of_lt_succ ?_)
-  exact le_congr (by ipra_ring) (.eqRefl _) lim
 
 variable {M : PRAModel} {x : M.V}
 
@@ -89,11 +78,11 @@ theorem three_product_floor (a : FamilyNetwork 1) (g : Generated M x)
     (close (maximal M x) ctx (le_refl D))
     (close (maximal M x) ctx (TerminalJetExponential.inert p hp))
     (close (maximal M x) ctx routes.andE₁)
-    (close (maximal M x) ctx (odd_edges a.r a.J Prf.hyp0))
+    (close (maximal M x) ctx (positive_gaps_bounded one a.r a.J
+      (le_congr (.eqRefl _) (by ipra_ring) (item ctx 0))))
     b hb i V G Z w L c k columns hi fits count charge
     (comparison_of_three_source a g b d L cut src) tariff
 
-#print axioms odd_edges
 #print axioms three_product_floor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
