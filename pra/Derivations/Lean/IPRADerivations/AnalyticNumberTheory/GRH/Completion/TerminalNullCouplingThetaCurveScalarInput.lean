@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.TranslatedScalarInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalarInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveResidueEquation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
@@ -30,10 +31,7 @@ open HeckeColengthResidueAdd (sumVector subst_sumVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def curveInputTest (p d D I R S a B : PTm n) :=
-  let T := curveParameter p (d+d) D I R S d a
-  lt (succ I) (succ d) ⟶ scalarInputTest p (d+d) D (succ I) T B
-ipra_subst curveInputTest [subst_scalarInputTest,subst_curveParameter]
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared (curveInputTest subst_curveInputTest)
 
 theorem curve_scalar_input (p d D I R S U V a J B E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)

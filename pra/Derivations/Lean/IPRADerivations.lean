@@ -823,6 +823,11 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedFrobeniusAction
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.BasisProjection
 import IPRADerivations.Algebra.FiniteSeries.MonicUnitProjection
 import IPRADerivations.Algebra.DividedPowers.TranslatedOrbit
+import IPRADerivations.Algebra.DividedPowers.TranslatedScalarInput
+import IPRADerivations.Algebra.FiniteSeries.ProjectedCoordinateLeading
+import IPRADerivations.Algebra.DividedPowers.ProjectedCoordinate
+import IPRADerivations.Algebra.FiniteSeries.ScalarInputProjection
+import IPRADerivations.Algebra.DividedPowers.TranslatedActionInput
 import IPRADerivations.Algebra.PolynomialResidueTransfer
 import IPRADerivations.Algebra.DividedPowers.OddMapResidue
 import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction

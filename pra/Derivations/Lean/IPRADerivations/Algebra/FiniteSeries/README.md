@@ -1278,3 +1278,8 @@ test from a single projected row. The two directions use the same
 
 [MonicUnitProjection](MonicUnitProjection.lean) projects the unit and its
 scalar multiples using [basis projection](../FiniteAlgebra/Monic/BasisProjection.lean).
+
+[ProjectedCoordinateLeading](ProjectedCoordinateLeading.lean) preserves
+the leading projected term under a coordinate change tangent to one.
+[ScalarInputProjection](ScalarInputProjection.lean) reads the first
+nonlinear term from the input test at any precision above the degree.

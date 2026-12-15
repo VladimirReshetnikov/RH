@@ -568,6 +568,13 @@ constructs the denominator table with a literal unit at its origin.
 residue term that works for every precision and every realization
 of the model at full projection width p²−1.
 
+[ProjectedCoordinate](ProjectedCoordinate.lean) expresses the two
+translated coordinates as series in the selected parameter.
+[TranslatedScalarInput](TranslatedScalarInput.lean) recovers the
+parameter test from a full projected row, and
+[TranslatedActionInput](TranslatedActionInput.lean) obtains that
+row before conjugating the action.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
