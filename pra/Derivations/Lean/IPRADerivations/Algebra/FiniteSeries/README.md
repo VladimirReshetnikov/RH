@@ -951,6 +951,11 @@ reduces the same entries modulo pᵏ when their denominators are prime to p.
 needed by `scaled_linear_product` when the packed variables and the
 chosen algebra use the same unit.
 
+[RationalRescale](RationalRescale.lean) recovers an entry before an
+invertible change of variable. If rescaling by z gives the rational
+read at X, the original entry is the read at z⁻¹X. A zero rational
+coefficient gives the same result for every X.
+
 [RationalRootWordRead](RationalRootWordRead.lean) reads one coefficient
 of a prefactor times a positive power. The rational expression is
 independent of the prime, precision and root. To divide a coefficient by

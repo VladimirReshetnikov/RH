@@ -1,4 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.RationalMatrixProgram
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGeneralRead
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeIntegralRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeTarget
@@ -7,8 +8,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 
 A single rational matrix supplies the two families of linear forms.
 Reduce its entries for the modular calculation and use the original
-rows for the rational product. Identifying the resulting coefficient
-with G gives both required conclusions. -/
+rows for the rational product. In degree 4j, divide the coefficient
+by 28^j. In any degree one can instead prove that both the raw read
+and G vanish. The same matrix and prefactor work in both cases. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000
@@ -25,6 +27,7 @@ open LeanProofs.IPRA.Analysis.RationalQuadraticExponential (series)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num)
 open Primes (prime)
+open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (scalarZero)
 open TerminalJetExponential (inertDegree)
 open ModularArithmetic (primePowerInverse)
 open MinorSubst (volume degreeWord)
@@ -39,7 +42,7 @@ variable {Γ : List (Fm PTm 1)}
 theorem three_matrix_target (v : FamilyNetwork 1) (H c b S d u W e j A G : PTm 1)
     (atThree : v.p = num 3) (hd : Γ ⊢[PRAAx] le one d)
     (w : Γ ⊢[PRAAx] degreeWord d (volume v.Q b v.m) e d)
-    (degree : Γ ⊢[PRAAx] d ≐ num 4*j) (hr : Γ ⊢[PRAAx] le one (c*(u*u))) :
+    (hr : Γ ⊢[PRAAx] le one (c*(u*u))) :
     let k := d+d
     let L := volume v.Q b v.m
     let p : PTm 1 := num 3
@@ -62,12 +65,13 @@ theorem three_matrix_target (v : FamilyNetwork 1) (H c b S d u W e j A G : PTm 1
     let B := rationalFormProduct d L (b*v.m*H) Z Y
     let T := scalarVector q D (pred q) (actionScalar q D R S two)
     let value := threeWordRead d L (rationalWordTable d L A) B c u e j
+    let raw := wordPowerRead d L (rationalWordTable d L A) B (c*(u*u)) e d
     (Γ ⊢[PRAAx] coefficients p A (Algebra.FiniteSeries.wordBlock d L)) →
     (Γ ⊢[PRAAx] integralRows p W (b*v.m*H) L) →
-    (Γ ⊢[PRAAx] G ≐ value) →
+    (Γ ⊢[PRAAx] (d ≐ num 4*j ⋏ G ≐ value) ⋎ (raw ≐ scalarZero ⋏ G ≐ scalarZero)) →
     (Γ ⊢[PRAAx] integral p (multiply (natCode q) G) ⋏
       monicMul q D R S (degreeFactor q D R S X T D d) (entry P i) ≐ target p d D R S G) := by
-  intro k L p q D R X y a K V M Z l U C P i Y B T value ha hw eq
+  intro k L p q D R X y a K V M Z l U C P i Y B T value raw ha hw eq
   have hp : Γ ⊢[PRAAx] prime p := prime_num 3 1 (by decide) (by decide) (by decide)
   have hk : Γ ⊢[PRAAx] le one k := le_trans hd (le_add_left d d)
   have hq := le_trans hp.andE₁ (le_base_pw hk)
@@ -81,7 +85,14 @@ theorem three_matrix_target (v : FamilyNetwork 1) (H c b S d u W e j A G : PTm 1
   have hb := scaled_linear_product l _ _ _ _ _ _ _ _ _ _ _ _ _ hp hq hD hR hz hs
     (matrix_linear_forms q D R S d L M (b*v.m*H))
   apply three_scaled_target d S G (entry P i) hd
-  exact scaled_entry_congr eq (.eqRefl _) (three_integral_read v H c b S d u M e j A B atThree hd w degree hr ha hb)
+  refine .orE eq ?_ ?_
+  · exact scaled_entry_congr Prf.hyp0.andE₂ (.eqRefl _)
+      (three_integral_read v H c b S d u M e j A B atThree hd.wk w.wk Prf.hyp0.andE₁ hr.wk ha.wk hb.wk)
+  · have read := three_general_read v H c b S d C u M e (rationalWordTable d L A) B atThree hd w hr
+      (integral_word_dilation p k D R S X d L A hp ha) hb
+    refine scaled_entry_congr Prf.hyp0.andE₂ (.eqRefl _) ?_
+    exact scaled_entry_zero_root p k D R S _ X d _ hp.wk
+      (scaled_entry_congr Prf.hyp0.andE₁.eqSymm (.eqRefl _) read.wk)
 
 #print axioms three_matrix_target
 

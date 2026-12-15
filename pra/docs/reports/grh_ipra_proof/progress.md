@@ -623,3 +623,23 @@ times the powered substituted product, divided by 28ʲ. One still needs
 the particular prefactor and matrix for the network, the identification
 of the source and of G, the other degrees, and the determinant estimates
 at N and 2N.
+
+## Removing the degree restriction for zero coefficients at three
+
+Let z be the chosen fourth root of 28 and let w be its computed inverse.
+For every positive degree d and positive exponent c u²,
+[three_general_read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGeneralRead.lean)
+identifies the modular source entry with the rational coefficient of
+the prefactor times the powered product, cleared by 3ᵈ and evaluated
+at wX. This uses the [inverse substitution](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalRescale.lean)
+on the whole product, including its prefactor.
+
+[three_matrix_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixTarget.lean)
+now accepts a disjunction inside iPRA. For d = 4j it suffices to identify
+G with the rational coefficient divided by 28ʲ. In any degree it also
+suffices to prove that the rational coefficient and G are both zero.
+Both cases give integrality of 3²ᵈ G and the required vector equality.
+
+This does not establish the vanishing hypothesis for the network.
+The matrix and prefactor, the comparison with the prescribed source
+and the global coefficients, and the determinant bounds remain open.
