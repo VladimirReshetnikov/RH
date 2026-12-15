@@ -87,8 +87,8 @@ identities even though the algebra contains nilpotents.
 before applying the linear map. This gives [the network identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearNetwork.lean)
 after summing. [Extend the coefficient table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearTable.lean) by f
 and use [linear_projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearProjection.lean) to read the sum.
-The [linear observation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearResidue.lean) into characteristic p
-annihilates multiples of p. This gives [linearity on residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResidueLinearity.lean)
+The [linear observation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearResidue.lean) into characteristic p
+annihilates multiples of p. This gives [linearity on residues](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearResidue.lean)
 and [a return map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitResidue.lean) from a split extension.
 [quartic_return](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticReturn.lean) uses the two even projections
 in reverse order and reduces the answer to the requested prefix.
@@ -701,3 +701,38 @@ multiple by 3ʲ is integral at three. This step uses no extra precision.
 
 Constructing B from the intended rational product and proving those
 five agreements remain open.
+
+## From the rational grid to the source test at three
+
+[three_grid_vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridLift.lean)
+constructs B by evaluating the rational series on the copied Fourier
+rows in the cyclic algebra with relation X⁵ = 1. It proves all five
+agreements above for every in-range address. The
+[coordinate calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateFourierGrid.lean)
+clears the vector coefficients by total degree. The trace is taken
+once after multiplication.
+
+[three_grid_rational_words](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridTable.lean)
+sets the unused entries to exact rational zero. Call the resulting
+table B and let A be a rational prefactor integral at three.
+[three_grid_descent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridDescent.lean)
+compares the coefficient of A Bʳ at any word of degree at most d
+with the projected product in the base algebra. It works for every
+positive exponent r. The rational calculation is independent of
+the auxiliary extension parameters.
+
+At positive degree d, [three_source_of_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridSource.lean)
+supplies the source hypothesis of the changed-row estimate at three,
+given common data for the words of degree d and two identities.
+
+1. Rescaling the source with the computed exponent by the fourth
+   root of 28 must give the projected grid product on those words.
+2. For d = 4j the requested rational value must equal the coefficient
+   of A Bʳ divided by 28ʲ. In any degree one can instead show that
+   the coefficient and requested value both vanish.
+
+[three_grid_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridTarget.lean)
+deduces integrality at precision 3²ᵈ and the base target equation
+from those hypotheses. Finding the data for the vacuum and proving
+the two identities remain open. This does not settle the zero-degree
+integrality condition or either determinant query.
