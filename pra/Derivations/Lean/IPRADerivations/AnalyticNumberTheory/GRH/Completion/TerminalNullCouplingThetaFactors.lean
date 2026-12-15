@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ClearedExponential
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSplitCell
 
 /-! Two coefficient programs for the Cauchy product of the main and residual exponentials. -/
@@ -29,10 +30,7 @@ open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero' binom_self')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Parameters of the main exponential after clearing by p^d. -/
-def mainData (p k F R S X d A : PTm n) :=
-  pairT (pairT (pairT p k) (pairT F R)) (pairT (pairT S X) (pairT d A))
-ipra_subst mainData
+export LeanProofs.IPRA.Algebra.FiniteSeries (mainData subst_mainData)
 
 def mainBody : PTm 2 :=
   let a := fstT (fstT (var 1))

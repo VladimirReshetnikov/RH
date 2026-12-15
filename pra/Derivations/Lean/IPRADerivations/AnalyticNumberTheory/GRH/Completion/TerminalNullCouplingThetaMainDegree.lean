@@ -24,12 +24,7 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem jet_main_below (p k F R S X d N A a m i : PTm n)
-    (hA : Γ ⊢[PRAAx] jetVanish (pw p k) F N A a)
-    (hi : Γ ⊢[PRAAx] lt i N) (low : Γ ⊢[PRAAx] lt i (a*m)) :
-    Γ ⊢[PRAAx] entry (jetMainTerm p k F R S X d N A m) i ≐ coeffZero (pw p k) F := by
-  refine jet_vanish_at _ _ _ _ _ _ ?_ hi low
-  exact jet_vanish_scale _ _ _ _ _ _ (jet_vanish_act _ _ _ _ _ _ _ _ (jet_vanish_power _ _ _ _ _ _ _ _ hA))
+export LeanProofs.IPRA.Algebra.FiniteSeries (jet_main_below)
 
 theorem jet_main_degree (p k F R S X d L A m i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
@@ -51,7 +46,6 @@ theorem jet_main_degree (p k F R S X d L A m i : PTm n)
     have shift := jet_main_shift p k F R S X d N A j m hp hq (word_degree_le d L i hi) paid
     exact (entry_congr shift (.eqRefl _)).eqTrans (jet_scale_at _ _ _ _ _ _ hi)
 
-#print axioms jet_main_below
 #print axioms jet_main_degree
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

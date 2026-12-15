@@ -29,9 +29,7 @@ open private binom_index from IPRADerivations.AnalyticNumberTheory.GRH.Completio
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def jetMainTerm (p k F R S X d N A i : PTm n) :=
-  jetPiece p k F R S X d N i (jetPower (pw p k) F R S N A i)
-ipra_subst jetMainTerm [subst_jetPiece,subst_jetPower]
+export LeanProofs.IPRA.Algebra.FiniteSeries (jetMainTerm subst_jetMainTerm)
 
 def jetResidualTerm (p k F R S X U C N E j : PTm n) :=
   jetErrorPiece p k F R S X U C N j (jetPower (pw p k) F R S N E j)

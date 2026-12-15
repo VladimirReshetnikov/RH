@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ClearedExponential
 import IPRADerivations.Algebra.FiniteSeries.Constants
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeparate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoefficients
@@ -29,11 +30,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def jetPiece (p k F R S X d N m A : PTm n) :=
-  let q := pw p k
-  jetScale q F N (weight p k d m)
-    (jetAct q F R S N (monicPower q F R S X ((p+one)*m)) A)
-ipra_subst jetPiece [subst_jetScale,subst_jetAct,subst_weight,subst_monicPower]
+export LeanProofs.IPRA.Algebra.FiniteSeries (jetPiece subst_jetPiece jet_piece_congr)
 
 def jetErrorPiece (p k F R S X U C N j B : PTm n) :=
   jetAct (pw p k) F R S N (correction p k F R S X U C j) B
@@ -48,13 +45,7 @@ theorem jet_error_piece_at (p k F R S X U C N j B l : PTm n) (hl : Γ ⊢[PRAAx]
       errorPiece p k F R S X U C j (entry B l) :=
   jet_act_at _ _ _ _ _ _ _ _ hl
 
-theorem jet_piece_congr (p k F R S X d N : PTm n) {m m' A A' : PTm n}
-    (hm : Γ ⊢[PRAAx] m ≐ m') (hA : Γ ⊢[PRAAx] A ≐ A') :
-    Γ ⊢[PRAAx] jetPiece p k F R S X d N m A ≐ jetPiece p k F R S X d N m' A' := by
-  ipra_rw [hm,hA] using [subst_jetPiece]
-
 #print axioms jet_piece_at
 #print axioms jet_error_piece_at
-#print axioms jet_piece_congr
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOrderExp
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetTotal
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLinear
 import IPRADerivations.Algebra.FiniteSeries.EvaluationProduct
 

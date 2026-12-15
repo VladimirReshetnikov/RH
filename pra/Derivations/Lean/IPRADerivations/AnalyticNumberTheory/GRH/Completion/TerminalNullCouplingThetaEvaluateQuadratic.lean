@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluateOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSplitCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedOrder
@@ -26,16 +27,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def quadraticSeries (p k F R S d h : PTm n) :=
-  let q := pw p k
-  orderExp p k F R S (coeffUnit q F R S) (succ d)
-    (jetMonomial q F (succ d) two h) (quo d two)
-ipra_subst quadraticSeries [pw,subst_orderExp,subst_coeffUnit,subst_jetMonomial,quo]
-
-theorem order_exp_congr (p k F R S X N m : PTm n) {A B : PTm n}
-    (eq : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] orderExp p k F R S X N A m ≐ orderExp p k F R S X N B m := by
-  ipra_rw [eq] using [subst_orderExp]
+export LeanProofs.IPRA.Algebra.FiniteSeries (quadraticSeries subst_quadraticSeries order_exp_congr
+  quadratic_series_initial quadratic_rescale rescale_order_exp)
 
 theorem eval_quadratic_series (p k F R S d L h Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -58,7 +51,6 @@ theorem eval_quadratic_series (p k F R S d L h Z : PTm n)
   exact (eval_jet_monomial _ _ _ _ _ _ _ _ _ _ hq hF hR low (le_refl _)).eqTrans
     (offset_linear_act_power q F R S d L p h Z two hq hF hR supp hom).eqSymm
 
-#print axioms order_exp_congr
 #print axioms eval_quadratic_series
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

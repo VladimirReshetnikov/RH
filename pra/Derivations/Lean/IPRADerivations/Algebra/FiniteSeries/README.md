@@ -85,6 +85,14 @@ dilation and the lifted equation `Y = z + Y^(I+1) + pW` at any
 `X` satisfying `X^I = −p/b`. The coefficient width is independent of
 the period.
 
+## Cleared exponentials
+
+[ClearedExponential](ClearedExponential.lean) gives the weighted summands
+and their order bounds. [ExponentialOrder](ExponentialOrder.lean) treats
+the sum with its factorial clearing, including the constant term and zero
+argument. [QuadraticSeries](QuadraticSeries.lean) specializes to a quadratic
+monomial and gives the rescaling rule without dividing by the scale.
+
 ## Choosing a result
 
 | Task | Modules |

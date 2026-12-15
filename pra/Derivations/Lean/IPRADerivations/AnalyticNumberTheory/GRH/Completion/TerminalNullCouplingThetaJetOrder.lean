@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ExponentialOrder
 import IPRADerivations.Algebra.FiniteSeries.GradedProduct
 import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetFactors
@@ -9,6 +10,9 @@ set_option maxHeartbeats 1900000
 set_option maxRecDepth 7400
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+
+export LeanProofs.IPRA.Algebra.FiniteSeries (orderExpBody order_exp_at orderExp subst_orderExp
+  order_exp_graded jet_main_initial jet_main_zero_arg order_exp_zero)
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries

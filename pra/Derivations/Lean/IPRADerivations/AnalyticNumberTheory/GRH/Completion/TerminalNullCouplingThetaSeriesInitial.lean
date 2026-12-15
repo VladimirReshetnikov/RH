@@ -25,20 +25,6 @@ open LeanProofs.IPRA.Algebra.DividedPowers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem quadratic_series_initial (p k F R S d h : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
-    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) :
-    Γ ⊢[PRAAx] entry (quadraticSeries p k F R S d h) zero ≐ coeffUnit (pw p k) F R S := by
-  have hN : Γ ⊢[PRAAx] lt zero (succ d) := Common.one_le_succ d
-  have low := jet_monomial_vanish (Γ := Γ) (pw p k) F (succ d) two h
-  refine jet_sum_constant _ _ _ _ _ _ _ _ hq hF hR hN ?_ ?_
-  · refine (entry_congr (order_exp_at _ _ _ _ _ _ _ _ _) (.eqRefl _)).eqTrans ?_
-    refine (entry_congr (jet_main_initial _ _ _ _ _ _ _ _ hp hq hF hR) (.eqRefl _)).eqTrans ?_
-    exact (sequence_decode constantBody hN).eqTrans (constant_zero _ _ _)
-  · ipra_enter [hi,_hm] with [hN,low] using [subst_jetMainData,subst_jetVanish,subst_jetMonomial,pw,quo]
-    refine (entry_congr (order_exp_at _ _ _ _ _ _ _ _ _) (.eqRefl _)).eqTrans ?_
-    exact jet_main_below _ _ _ _ _ _ _ _ _ _ _ _ low hN (Common.one_le_mul _ _ Common.one_le_two hi)
-
 theorem split_series_initial (p k F R S d a h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) :
@@ -49,7 +35,6 @@ theorem split_series_initial (p k F R S d a h : PTm n)
   exact (sequence_decode readT hN).eqTrans
     (readT_row (cleared_curve_initial _ _ _ _ _ _ _ _ hp hq hF hR))
 
-#print axioms quadratic_series_initial
 #print axioms split_series_initial
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
