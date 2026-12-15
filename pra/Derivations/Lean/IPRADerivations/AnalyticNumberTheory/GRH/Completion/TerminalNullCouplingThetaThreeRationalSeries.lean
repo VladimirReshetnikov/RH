@@ -43,7 +43,7 @@ theorem three_rational_series (k d S : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
     let K := septicThreeRadical q D R S j k
     let V := septicThreeWeight q D R S K k
     let h := signedNatural (threeCorrection k)
-    let Y := RationalQuadraticExponential.thetaSeries p d (thetaParameter h) h
+    let Y := RationalQuadraticExponential.thetaSeries p d (thetaParameter 7 h) h
     Γ ⊢[PRAAx] curveSeries p k D R S X d a V ≐ scaledRationalSeries p k D R S X d Y := by
   intro p q D R X j a K V h Y
   have hp : Γ ⊢[PRAAx] prime p := prime_num 3 1 (by decide) (by decide) (by decide)
@@ -62,11 +62,11 @@ theorem three_rational_series (k d S : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
   ipra_rw [weight] using [subst_curveSeries]
   refine curve_rational_series p k D R S X d a _ h hp hq hD hR ?_
   refine Cleared.raw_taylor_of_reduction _ _ _ _ _ _ _ _ hq hD hR ?_
-  have system := signed_solution c p k h hp rfl
+  have system := signed_solution c 2 7 p k h hp rfl
   refine curve_theta_of_second_order c a (coeffZero q D)
-    (x := integerColumn 2 readX q D R S d (thetaParameter h))
-    (u := integerColumn 2 readY q D R S d (thetaParameter h))
-    (v := integerColumn 2 readV q D R S d (thetaParameter h)) ?_
+    (x := integerColumn 2 readX q D R S d (thetaParameter 7 h))
+    (u := integerColumn 2 readY q D R S d (thetaParameter 7 h))
+    (v := integerColumn 2 readV q D R S d (thetaParameter 7 h)) ?_
   rw [sq,constant_table_zero]
   exact system
 

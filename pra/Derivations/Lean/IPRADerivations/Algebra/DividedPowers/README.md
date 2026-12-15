@@ -915,6 +915,15 @@ an equal stored column can replace the final component.
 [SignedParameter](SignedParameter.lean) interprets negative multiples
 of an integer pair in any modular coefficient algebra.
 
+[SignedColumnResidue](SignedColumnResidue.lean) compares the two ways
+to read a signed pair, directly as a difference or through its rational
+residue. The equality of entire columns works for any forcing term.
+[IntegerRescaleRows](IntegerRescaleRows.lean) applies the resulting
+identity to all derivatives in the factorial-weighted series.
+[SepticSquareInteger](SepticSquareInteger.lean) gives those rows and
+the inverse scale for the quartic classes with the same integer
+recurrence used at three.
+
 [SecondOrderRescale](SecondOrderRescale.lean) changes variables by
 Z ↦ zZ in the differential system. Multiplying the horizontal coordinate
 by z² changes the forcing to bz⁴ and the linear coefficient to Cz².

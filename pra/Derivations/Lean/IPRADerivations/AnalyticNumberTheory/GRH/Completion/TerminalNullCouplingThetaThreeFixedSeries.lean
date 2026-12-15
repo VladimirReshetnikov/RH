@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.DividedPowers.SepticThreeCorrectionCode
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedHistory
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedColumn
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertThreeCurve
+import IPRADerivations.Algebra.DividedPowers.IntegerRescaleRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorRescale
 
 /-! # One rational source for the whole rescaled inert curve at three
@@ -53,15 +53,9 @@ theorem three_fixed_series (k S d : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
   let c : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
   refine curve_rational_rescale p k D R S X d a V z (integerTheta 56 septicLinear d)
     (pairT (num 6) zero) hp hq hD hR ?_ ?_
-  · refine weighted_after_rescale p k D R S z (curveHistory q D R S a (coeffZero q D) d)
-      _ _ (le_trans Common.one_le_two hq) hD ?_
-    dsimp only [z,a,j,X,R,D,q,p] at hp ⊢
-    ipra_enter [hi] with [hk,hp] using [num,pw,subst_prime,subst_inertDegree,subst_weightedRoot,
-      subst_primePowerInverse,subst_septicThreeFourth,subst_curveHistory,subst_coeffZero,
-      subst_septicThreeCoefficient,MonicBasis.subst_basis,subst_integerTheta,subst_septicLinear]
-    ipra_scope i sh Δ shifting [k,S,d]
-    exact (three_fixed_history k' S' d' i hk hi).1.eqTrans
-      (signed_pair_image _ _ _ _ _ _ hp).eqSymm
+  · have sq := (inert_three_curve k S d hk).2.1
+    exact integer_rescale_rows 56 p k D R S d z septicLinear (curveHistory q D R S a (coeffZero q D) d)
+      hp hq hD hR (septic_three_integer c k a rfl hk sq).1
   · exact (septic_three_correction_code c k rfl hk).eqTrans
       (signed_pair_image _ _ _ _ _ _ hp).eqSymm
 

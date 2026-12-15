@@ -329,10 +329,10 @@ through the current order, which the [prefix proof](../../../Derivations/Lean/IP
 supplies. [integer_second_order](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedTheta.lean) establishes all
 four initial conditions and differential equations at every length.
 
-[The residue comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedColumn.lean) shows that taking the
+[The residue comparison](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedColumnResidue.lean) shows that taking the
 rational residue after normalizing an integer gives the same
 coefficient as reducing the difference of its two components.
-For any signed h, [signed_solution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedSolution.lean) uses C = −7h.
+For any signed h, [signed_solution](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedColumnResidue.lean) at multiplicity seven uses C = −7h.
 Thus [three_signed_history](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeSignedHistory.lean) only requires
 the balance 7h = −3K in the local algebra besides positive degree.
 The computed correction satisfies this balance at precision 3^(2d).
@@ -395,7 +395,7 @@ remain open.
 
 ## One integer history at every precision above three
 
-[three_fixed_history](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedHistory.lean)
+[septic_three_integer](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThreeInteger.lean)
 identifies the stored derivatives of the uncorrected curve after
 a change of variable. In the packet let K² = 7 and z² = −2K, with
 the chosen lift z. Write T for the original uncorrected column.

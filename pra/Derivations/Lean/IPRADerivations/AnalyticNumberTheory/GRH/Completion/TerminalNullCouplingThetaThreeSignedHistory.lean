@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedSolution
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeScalarCurve
+import IPRADerivations.Algebra.DividedPowers.SignedColumnResidue
 
 /-! # Compute the coefficient of the inert curve at three
 
@@ -46,11 +47,11 @@ theorem three_signed_history (d S h : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     let c : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
     let r := tableScalar c (signedResidue p k h)
     7 * r = -(3 * constantTable c K) →
-    let A := integerTheta 2 (thetaParameter h) d
+    let A := integerTheta 2 (thetaParameter 7 h) d
     (Γ ⊢[PRAAx] entry (curveSeries p k D R S X d a V) d ≐ taylorVector p D d R S A h) := by
   intro p k q D R X j a K V hq hD hR c r balance A
   have hp : Γ ⊢[PRAAx] prime p := prime_num 3 1 (by decide) (by decide) (by decide)
-  exact three_curve_taylor d S A h _ _ _ hd balance (signed_solution c p k h hp rfl)
+  exact three_curve_taylor d S A h _ _ _ hd balance (signed_solution c 2 7 p k h hp rfl)
 
 theorem three_integer_taylor (d S : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     let p : PTm n := num 3
@@ -64,7 +65,7 @@ theorem three_integer_taylor (d S : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     let K := septicThreeRadical q D R S j k
     let V := septicThreeWeight q D R S K k
     let h := signedNatural (threeCorrection k)
-    let A := integerTheta 2 (thetaParameter h) d
+    let A := integerTheta 2 (thetaParameter 7 h) d
     Γ ⊢[PRAAx] entry (curveSeries p k D R S X d a V) d ≐ taylorVector p D d R S A h := by
   intro p k q D R X j a K V h A
   refine three_signed_history d S h hd ?_
