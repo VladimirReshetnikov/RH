@@ -941,6 +941,18 @@ the sum of the original rows must belong to the image of the base.
 [ScalarShiftRoot](ScalarShiftRoot.lean) computes the relation in degree 2D
 from the lower even powers and compares the translated powers below D.
 
+[EvaluationAction](EvaluationAction.lean) reduces multiplication after
+evaluation to basis vectors. [MonicEvaluationProduct](MonicEvaluationProduct.lean)
+uses the defining relation to verify those products, giving an
+[evaluation homomorphism](EvaluationHom.lean). It has a
+[retraction](EvaluationRetraction.lean) if the projection recovers all
+the source powers.
+
+[EvenShift](EvenShift.lean) evaluates the even coordinates at X − 1.
+The [retraction](EvenRetraction.lean) kills [odd multiples of the image](EvenImage.lean)
+and is [linear over the base algebra](EvenLinear.lean).
+[ShiftedEmbedding](ShiftedEmbedding.lean) applies this to the weighted binomial.
+
 [MonicShift](MonicShift.lean) and [MonicTranslation](MonicTranslation.lean)
 construct a monic algebra of degree 2D with X = Y² + δ and X^D = pu.
 The original translation by one uses the same calculation of the top power.
