@@ -17,17 +17,35 @@ open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem single_sum (f : PTm 2) (N a u x : PTm n) (ha : Γ ⊢[PRAAx] lt a N)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      inst2 f (var 0) (Syn.shift x) ≐ eqb (Syn.shift a) (var 0) * Syn.shift u)) :
-    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ u := by
-  refine Prf.eqTrans ?_ (sum_delta (var 1) (x := u) ha)
+/-- An equality bit in a bounded sum selects the corresponding value of a weight body. -/
+theorem sum_weight_at (h f : PTm 2) {N c x z : PTm n} (hc : Γ ⊢[PRAAx] lt c N)
+    (hf : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 h (var 0) (Syn.shift z) ≐ eqb (Syn.shift c) (var 0) * inst2 f (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ inst2 f c x := by
+  refine Prf.eqTrans ?_ (sum_delta f hc)
   refine sum_congr_bounded _ _ _ _ _ ?_
   ipra_enter [hi]
   rw [inst2_dB]
-  simp only [inst2,Syn.subst_var,Matrix.cons_val_one]
-  refine (h.allOpen.wk.impE hi).eqTrans ?_
-  ipra_rw [fst_pair,snd_pair]
+  refine (hf.allOpen.wk.impE hi).eqTrans ?_
+  ipra_rw [fst_pair, snd_pair]
+
+/-- A sum whose terms below `N` vanish away from one index `c < N` is its term at `c`. -/
+theorem sum_supported_at (h : PTm 2) {N c z : PTm n} (hc : Γ ⊢[PRAAx] lt c N)
+    (hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (neg (Syn.shift c ≐ var 0) ⟶ (inst2 h (var 0) (Syn.shift z) ≐ zero)))) :
+    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ inst2 h c z := by
+  refine sum_weight_at h h hc ?_
+  ipra_enter [hi]
+  refine .orE (eq_or_ne (Syn.shift c) (var 0)) ?_ ?_
+  · exact ((congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
+  · exact (((hz.allOpen.wk.impE hi).wk).impE Prf.hyp0).eqTrans
+      (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
+
+theorem single_sum (f : PTm 2) (N a u x : PTm n) (ha : Γ ⊢[PRAAx] lt a N)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ eqb (Syn.shift a) (var 0) * Syn.shift u)) :
+    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ u :=
+  sum_weight_at f (var 1) (x := u) (z := x) ha h
 
 /-! ## Two sums that differ at one index -/
 
@@ -94,6 +112,8 @@ theorem delta_sum (g : ZB) (N i x : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
   unfold delta
   rw [natEq (sum_delta _ hi),natEq (sum_delta _ hi)]
 
+#print axioms sum_weight_at
+#print axioms sum_supported_at
 #print axioms single_sum
 #print axioms sum_single_change
 #print axioms delta_sum

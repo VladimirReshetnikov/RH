@@ -5,7 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 # GRH in iPRA, step 60: lifting and multiplying real characters
 
 A *real character modulo `q`* (parameter `t`) is a pair of bodies `χp χm : PTm 2` (variable `0` = residue,
-variable `1` = parameter) satisfying the five shared hypotheses of step 56 (`GRH/Characters/Arithmetic/GroupAlgebraEval`):
+variable `1` = parameter) satisfying the five shared hypotheses of step 56 (`Algebra/GroupAlgebra/RealEvaluation`):
 multiplicativity of the two parts (`realCharMulP`, `realCharMulM`, residue `rem (x y) q`, `x` the outer binder),
 the bound `χp + χm ≤ 1` below `q` (`hb`), and `χp(1 mod q) = 1`, `χm(1 mod q) = 0` (`h1P`, `h1M`). The twisted
 family of `dsk:group-twist` consists of products of real characters lifted to a common modulus. This module proves
@@ -115,9 +115,7 @@ theorem rcc_bound_hyp_at (a b : PTm 2) {q t : PTm k}
 /-! ## Moduli -/
 
 theorem rcc_shift_mul (a b : PTm k) : Syn.shift (a * b) = Syn.shift a * Syn.shift b := by
-  first
-  | (simp only [Syn.shift, PTm.subst_mul]; done)
-  | (simp [Syn.shift]; done)
+  simp only [Syn.shift, PTm.subst_mul]
 
 /-- A factorization `q = q₁ M` survives a shift. -/
 theorem rcc_shift_fac {q q₁ M : PTm k} (h : Γ ⊢[PRAAx] q ≐ q₁ * M) :
@@ -163,20 +161,17 @@ def mulMB (χp χm ψp ψm : PTm 2) : PTm 2 := rccFstB χp * rccSndB ψm + rccFs
 
 theorem inst2_liftB (χ : PTm 2) (c z : PTm k) :
     inst2 (liftB χ) c z = inst2 χ (rem c (fstT z)) (sndT z) := by
-  first
-  | (simp only [inst2, liftB, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp)
-  | (simp only [inst2, liftB, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp [rem])
-  | (simp only [inst2, liftB, rem, Syn.subst_subst]; congr 1; funext j; fin_cases j <;>
-      simp [subst_ap2, subst_fstT, subst_sndT])
+  simp only [inst2, liftB, Syn.subst_subst]
+  congr 1
+  funext j
+  fin_cases j <;> simp
 
 theorem inst2_mulPB (χp χm ψp ψm : PTm 2) (c z : PTm k) :
     inst2 (mulPB χp χm ψp ψm) c z =
       inst2 χp c (fstT z) * inst2 ψp c (sndT z) + inst2 χm c (fstT z) * inst2 ψm c (sndT z) := by
   have e : inst2 (mulPB χp χm ψp ψm) c z =
       inst2 (rccFstB χp) c z * inst2 (rccSndB ψp) c z + inst2 (rccFstB χm) c z * inst2 (rccSndB ψm) c z := by
-    first
-    | (simp only [mulPB, inst2, PTm.subst_add, PTm.subst_mul]; done)
-    | (simp [mulPB, inst2]; done)
+    simp only [mulPB, inst2, PTm.subst_add, PTm.subst_mul]
   rw [e]
   simp only [inst2_rccFstB, inst2_rccSndB]
 
@@ -353,7 +348,7 @@ theorem mul_oneP (χp χm ψp ψm : PTm 2) {q t s : PTm k}
     (hχ1 : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero)
     (hχ0 : Γ ⊢[PRAAx] inst2 χm (rem (succ zero) q) t ≐ zero)
     (hψ1 : Γ ⊢[PRAAx] inst2 ψp (rem (succ zero) q) s ≐ succ zero)
-    (hψ0 : Γ ⊢[PRAAx] inst2 ψm (rem (succ zero) q) s ≐ zero) :
+    (_hψ0 : Γ ⊢[PRAAx] inst2 ψm (rem (succ zero) q) s ≐ zero) :
     Γ ⊢[PRAAx] inst2 (mulPB χp χm ψp ψm) (rem (succ zero) q) (pairT t s) ≐ succ zero := by
   have p1 : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t * inst2 ψp (rem (succ zero) q) s ≐ succ zero :=
     (congrMul hχ1 hψ1).eqTrans (one_mul (succ zero))

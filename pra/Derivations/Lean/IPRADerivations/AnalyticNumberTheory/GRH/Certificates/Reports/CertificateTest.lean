@@ -1,19 +1,19 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraEval
+import IPRADerivations.Algebra.GroupAlgebra.RealEvaluation
 
 /-!
 # GRH in iPRA, step 68: the scaled group inequality and the residual test
 
-`GRH/Characters/Arithmetic/GroupAlgebraEval.ga_certificate` proves `1 ≤ |Û(χ)| · ‖V‖₁ + ‖e − U ∗ V‖₁` for integer vectors
+`Algebra/GroupAlgebra/RealEvaluation.ga_certificate` proves `1 ≤ |Û(χ)| · ‖V‖₁ + ‖e − U ∗ V‖₁` for integer vectors
 `U, V`. Certificates have rational entries; clearing denominators (`U' = a U`, `V' = b V` integer)
 replaces the unit `e` by `c · e` with `c = a b`, and `e − U ∗ V` becomes `(a b)⁻¹ (c · e − U' ∗ V')`.
 Proposition `thm:cert` of the translation report (chapter `disks`) then applies the residual test
 `‖e − U ∗ V‖₁ + ‖V‖₁ (ε + D_q r + η) ≤ 1` to get `|Û(χ)| ≥ ε + D_q r + η`. This module proves both steps
 over the naturals, for every real character (the shared hypotheses `hmP`, `hmM`, `hb`, `h1P`, `h1M` of
-`GRH/Characters/Arithmetic/GroupAlgebraEval`, verbatim).
+`Algebra/GroupAlgebra/RealEvaluation`, verbatim).
 
 **The scaled difference.** For a natural term `c` and a signed element `X = (X⁺, X⁻)` with parameter `w`,
 `c · e − X = (c · e + X⁻, X⁺)`: the positive part is the body `gaSubScPB X⁻`, the negative part is
-`GRH/Characters/Arithmetic/GroupAlgebraSigned.gaSubNB X⁺` unchanged. Both are read at the parameter `⟨⟨c, q⟩, w⟩`: the first
+`Algebra/GroupAlgebra/SignedNorm.gaSubNB X⁺` unchanged. Both are read at the parameter `⟨⟨c, q⟩, w⟩`: the first
 component `⟨c, q⟩` carries the scale and the modulus of the unit (`c · e(i)` is the body
 `Foundations/EigenvalueBound.mB gaIdB` read at `⟨c, q⟩`), the second is `X`'s parameter, as in
 `gaSubPB`'s packing `⟨q, w⟩` (`ga_subsc_pos_at`: `(c · e − X)⁺(i) = c · e(i) + X⁻(i)`).

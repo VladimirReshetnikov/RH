@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.Certificate
 /-!
 # GRH in iPRA, step 73: evaluation at a quartic character and the Gaussian certificate
 
-`GRH/Characters/Arithmetic/GroupAlgebraEval` and `GRH/Certificates/Reports/CertificateTest` prove the group inequality of the formal chapter
+`Algebra/GroupAlgebra/RealEvaluation` and `GRH/Certificates/Reports/CertificateTest` prove the group inequality of the formal chapter
 `dsk:group-algebra` and its residual test for **real** characters. The chapter adds: "For Gaussian
 rationals an upper bound from sums of absolute real and imaginary parts can replace the norms." This
 module carries that out for **quartic** characters, whose values lie in `{0, ±1, ±i}`. The size used is

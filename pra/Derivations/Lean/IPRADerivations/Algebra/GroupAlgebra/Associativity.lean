@@ -2,12 +2,12 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 
 /-!
-# GRH in iPRA, step 54: associativity of the group-algebra product
+# Associativity of the group-algebra product
 
-`GRH/Characters/Arithmetic/GroupAlgebra` represents an element of the group algebra of `(ℤ/q)^×` by a body `f : PTm 2`
+`Algebra/GroupAlgebra/ResidueConvolution` represents an element of the group algebra of `(ℤ/q)^×` by a body `f : PTm 2`
 read at residues `c < q` and a parameter `u`, and the product `f ∗ g` by the body `gaMulB f g` read
 at the parameter `gaPar q u v`. Being a body again, a product can be multiplied further, and this
 module proves (`ga_mul_assoc`), for arbitrary bodies `f, g, h`, terms `u, v, w, c` and `q ≥ 1`:
@@ -17,7 +17,7 @@ module proves (`ga_mul_assoc`), for arbitrary bodies `f, g, h`, terms `u, v, w, 
 that is `gaMul (gaMulB f g) h q c (gaPar q u v) w = gaMul f (gaMulB g h) q c u (gaPar q v w)`.
 The bound `c < q` is not needed.
 
-**The push lemma** from `GRH/Characters/Arithmetic/GroupAlgebra` (`ga_push`). For a weight body `φ` (parameter `p`),
+**The push lemma** from `Algebra/GroupAlgebra/ResidueConvolution` (`ga_push`). For a weight body `φ` (parameter `p`),
 
     Σ_{z<q} φ(z) · (F ∗ G)(z) = Σ_{b<q} Σ_{y<q} φ(b·y mod q) · F(b) · G(y)        (q ≥ 1).
 

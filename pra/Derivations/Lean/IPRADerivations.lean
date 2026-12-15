@@ -1806,6 +1806,11 @@ import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 import IPRADerivations.Algebra.PolynomialWords.ScanSurvival
 import IPRADerivations.Algebra.PolynomialWords.FactorCount
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
+import IPRADerivations.Algebra.GroupAlgebra.Associativity
+import IPRADerivations.Algebra.GroupAlgebra.UnitSum
+import IPRADerivations.Algebra.GroupAlgebra.SignedNorm
+import IPRADerivations.Algebra.GroupAlgebra.RealEvaluation
 import IPRADerivations.Algebra.PolynomialWords.RootDegreeReading
 import IPRADerivations.Algebra.PolynomialWords.CyclotomicWord
 import IPRADerivations.AnalyticNumberTheory.Riemann.DivisorWitness
@@ -1878,11 +1883,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueAssociated
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.FiniteGramEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraAssoc
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraSigned
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraEval
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest

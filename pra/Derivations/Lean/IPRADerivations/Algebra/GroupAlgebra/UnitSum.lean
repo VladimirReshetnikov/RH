@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 
 /-!
-# GRH in iPRA, step 59: the averaging element `S = Σ_g [g]`
+# The averaging element `S = Σ_g [g]`
 
 The formal chapter `dsk:group-algebra` of the translation report uses the averaging element
 `E = v⁻¹ Σ_g [g]` of the group algebra of `G = (ℤ/q)^×` (`v = |G| = φ(q)`), with
@@ -9,7 +9,7 @@ The formal chapter `dsk:group-algebra` of the translation report uses the averag
     E ∗ E = E        and        E ∗ a = (Σ_g a_g) · E   for `a` supported on `G`.
 
 Over natural-number coefficients the element is `S = v E`, the norm element `gaUnitB` of
-`GRH/Characters/Arithmetic/GroupAlgebra` (coefficient `1` on every unit residue). This module proves, for `q ≥ 2` and
+`Algebra/GroupAlgebra/ResidueConvolution` (coefficient `1` on every unit residue). This module proves, for `q ≥ 2` and
 `c < q`:
 
 1. `ga_mul_linear_right`: linearity of the product in its second factor, for arbitrary bodies,
@@ -59,10 +59,8 @@ theorem inst2_gaLinB (g f : PTm 2) (y w : PTm k) :
       inst2 (gaMulB g gaPtB) (fstT w)
         (pairT (fstT (sndT w)) (pairT (fstT (sndT w)) (pairT (fstT (sndT (sndT w))) y))) := by
   show Syn.subst ![y, w] (gaLinB g f) = _
-  first
-  | (simp only [gaLinB, PTm.subst_mul, subst_inst2, subst_fstT, subst_sndT, subst_pairT, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; done)
-  | (simp [gaLinB]; done)
+  simp only [gaLinB, PTm.subst_mul, subst_inst2, subst_fstT, subst_sndT, subst_pairT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 /-- The summand at `⟨c, ⟨q, ⟨u, v⟩⟩⟩`. -/
 theorem gav_lin_at (g f : PTm 2) (y c q u v : PTm k) :

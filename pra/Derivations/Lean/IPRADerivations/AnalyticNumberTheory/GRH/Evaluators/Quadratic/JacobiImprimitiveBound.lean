@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitiveColumn
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraSigned
+import IPRADerivations.Algebra.GroupAlgebra.SignedNorm
 
 /-! A uniform natural bound on the squarefree reflected prefixes pays
 one copy per positive divisor index of the imprimitive square root. -/

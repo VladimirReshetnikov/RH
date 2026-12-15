@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachPhi
 import IPRADerivations.DiophantineNumberTheory.SquareResidues

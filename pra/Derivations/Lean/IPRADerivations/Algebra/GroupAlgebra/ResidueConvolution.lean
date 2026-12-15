@@ -1,10 +1,11 @@
+import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Algebra.PolynomialWords.Convolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Foundations.EigenvalueBound
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 
 /-!
-# GRH in iPRA, step 53: the group algebra of `(ℤ/qℤ)^×`, without roots of unity
+# The group algebra of `(ℤ/qℤ)^×`, without roots of unity
 
 The disk certificates of the translation report (formal chapter `dsk:group-algebra`) work in the
 group algebra of `G = (ℤ/q)^×`: basis elements `[g]`, the unit `e = [1]`, the averaging element
@@ -75,37 +76,15 @@ theorem ga_sh_one : Syn.shift (succ zero : PTm k) = succ zero := by
 
 /-! ## Bounded sums with one selected index -/
 
-theorem ga_inst2_var1 (i x : PTm k) : inst2 (var 1 : PTm 2) i x = x := by
-  simp [inst2]
+alias ga_sum_delta_of := Foundations.SingleIndexSums.sum_weight_at
+alias ga_sum_single := Foundations.SingleIndexSums.sum_supported_at
 
-/-- An equality bit in a bounded sum selects the corresponding value of a weight body. -/
-theorem ga_sum_delta_of (h f : PTm 2) {N c x z : PTm k} (hc : Γ ⊢[PRAAx] lt c N)
-    (hf : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 h (var 0) (Syn.shift z) ≐ eqb (Syn.shift c) (var 0) * inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ inst2 f c x := by
-  refine (sum_congr_bounded h (dB f) z (pairT c x) N (.allI (.impI ?_))).eqTrans (sum_delta f hc)
-  rw [shift_pairT, inst2_dB]
-  exact (Prf.impE hf.allOpen.wk Prf.hyp0).eqTrans
-    (congrMul (Common.congrEqb (fst_pair _ _).eqSymm (.eqRefl _)) (congrInst2 f (.eqRefl _) (snd_pair _ _).eqSymm))
-
-/-- `Σ_{j<N} [c = j] · X = X` for `c < N`, for a body equal to `[c = j] · X` below `N`. -/
+/-- The constant-weight specialization with implicit endpoints. -/
 theorem ga_sum_delta_const (h : PTm 2) {N c X z : PTm k} (hc : Γ ⊢[PRAAx] lt c N)
     (hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 h (var 0) (Syn.shift z) ≐ eqb (Syn.shift c) (var 0) * Syn.shift X))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ X := by
-  simpa only [ga_inst2_var1] using ga_sum_delta_of h (var 1) (x := X) hc
-    (by simpa only [ga_inst2_var1] using hz)
-
-/-- A sum whose terms below `N` vanish away from one index `c < N` is its term at `c`. -/
-theorem ga_sum_single (h : PTm 2) {N c z : PTm k} (hc : Γ ⊢[PRAAx] lt c N)
-    (hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (neg (Syn.shift c ≐ var 0) ⟶ (inst2 h (var 0) (Syn.shift z) ≐ zero)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ inst2 h c z := by
-  refine ga_sum_delta_of h h hc (.allI (.impI ?_))
-  refine .orE (eq_or_ne (Syn.shift c) (var 0)) ?_ ?_
-  · exact ((congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
-  · exact (.impE (.impE hz.allOpen.wk.wk Prf.hyp1) Prf.hyp0 : _ ⊢[PRAAx] inst2 h (var 0) (Syn.shift z) ≐ zero).eqTrans
-      (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
+    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ X :=
+  Foundations.SingleIndexSums.single_sum h N c X z hc hz
 
 /-! ## The bodies -/
 

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraEval
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraAverage
+import IPRADerivations.Algebra.GroupAlgebra.RealEvaluation
+import IPRADerivations.Algebra.GroupAlgebra.UnitSum
 
 /-!
 # GRH in iPRA, step 63: the evaluator table and the eigenvalues of the regularized vector
@@ -13,8 +13,8 @@ regularized vector is the signed element `(Ũ⁺, Ũ⁻)` with
 
     Ũ⁺(g) = b q v · A(g) + b v N w_N · S(g),        Ũ⁻(g) = q (2b − a) (Σ_h A(h)) · S(g),
 
-where `S = gaUnitB` is the norm element of `GRH/Characters/Arithmetic/GroupAlgebra` (`S(g) = [gcd(g, q) = 1]`). Only real
-characters `χ = χ⁺ − χ⁻` (`GRH/Characters/Arithmetic/GroupAlgebraEval`) are evaluated; the analytic error bounds of the
+where `S = gaUnitB` is the norm element of `Algebra/GroupAlgebra/ResidueConvolution` (`S(g) = [gcd(g, q) = 1]`). Only real
+characters `χ = χ⁺ − χ⁻` (`Algebra/GroupAlgebra/RealEvaluation`) are evaluated; the analytic error bounds of the
 evaluator are not part of this module. The weights are an arbitrary body `W` read at `(n, y)`.
 
 **Packings.**

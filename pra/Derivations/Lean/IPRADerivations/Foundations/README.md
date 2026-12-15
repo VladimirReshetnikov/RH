@@ -15,7 +15,7 @@ This directory contains **399 Lean modules** providing cross-domain iPRA infrast
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.
 - [Block complements](BlockComplement.lean) compute the remaining multiples of a block size after division with remainder.
-- [Single-index sums](SingleIndexSums.lean) isolate one summand, compare a pair of sums that differ there, and evaluate a signed delta sum.
+- [Single-index sums](SingleIndexSums.lean) select a weighted term (`sum_weight_at`), isolate the only possible nonzero term (`sum_supported_at`), compare a pair of sums that differ there, and evaluate a signed delta sum.
 - [Adjacent collapse](AdjacentCollapse.lean) identifies two consecutive indices and compares the powers attached to paired labels.
 - [Permutation invariance](RuntimePermutationInvariant.lean) extends a proof for adjacent swaps to every checked permutation word.
 - [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.

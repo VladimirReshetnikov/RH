@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.Core.BlockSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
 
 /-!
@@ -185,9 +185,7 @@ theorem inst3_fibA (F : PTm 2) (i r x : PTm k) :
     inst3 (fibA F) i r x = eqb (fstT x) r * inst2 F i (sndT x) := by
   simp only [inst3, inst2, fibA, PTm.subst_mul, Syn.subst_subst]
   congr 1
-  · first
-    | (simp; done)
-    | (simp [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]; done)
+  · simp
   · congr 1; funext l; fin_cases l <;> simp
 
 theorem fibA_at (F : PTm 2) (i r g y : PTm k) :

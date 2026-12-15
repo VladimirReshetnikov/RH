@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraSigned
+import IPRADerivations.Algebra.GroupAlgebra.SignedNorm
 
 /-!
-# GRH in iPRA, step 56: evaluation at a real character and the group certificate inequality
+# Evaluation at a real character and the group certificate inequality
 
 The formal chapter `dsk:group-algebra` of the translation report proves the group inequality
 `|Û(χ)| ≥ (1 − ‖e − U ∗ V‖₁) / ‖V‖₁` from `|1 − Û V̂| ≤ ‖e − U ∗ V‖₁` and `|V̂| ≤ ‖V‖₁`. This module
@@ -16,7 +16,7 @@ with value `χ(c) = χ⁺(c, t) − χ⁻(c, t)`. It enters through the shared h
 statement below): `hmP`/`hmM` (multiplicativity of the two parts, `χ(x y mod q) = χ(x) χ(y)` for
 `x, y < q`), `hb` (`χ⁺(c) + χ⁻(c) ≤ 1` for `c < q`), `h1P`/`h1M` (`χ(1 mod q) = 1`).
 
-**Evaluation.** A signed element `F = (f⁺, f⁻)` of `GRH/Characters/Arithmetic/GroupAlgebraSigned` (parameter `u`) is
+**Evaluation.** A signed element `F = (f⁺, f⁻)` of `Algebra/GroupAlgebra/SignedNorm` (parameter `u`) is
 evaluated at `χ` as the signed value `evP − evM` of two natural sums, read at `⟨u, t⟩`:
 
     evP F = Σ_{c<q} (f⁺(c, u) χ⁺(c, t) + f⁻(c, u) χ⁻(c, t))       (body `gaEvPB`),
@@ -27,7 +27,7 @@ both sums of the products `gaEvB f w = f(c, fst z) · w(c, snd z)`.
 **Results.**
 
 1. `ga_weighted_mass`: `Σ_{c<q} (f ∗ g)(c) w(c, t) = Σ_{x<q} Σ_{y<q} f(x, u) g(y, v) w(x y mod q, t)`
-   (`q ≥ 1`), by the weighted push theorem `ga_push` from `GRH/Characters/Arithmetic/GroupAlgebra`.
+   (`q ≥ 1`), by the weighted push theorem `ga_push` from `Algebra/GroupAlgebra/ResidueConvolution`.
    With a multiplicative weight the double sum factors
    (`ga_eval_sep`): `Σ_c (f ∗ g)(c) χ^±(c)` is a sum of two products of single evaluations;
 2. `ga_eval_mul_pos`, `ga_eval_mul_neg`: the evaluation of a signed product is the signed product of the

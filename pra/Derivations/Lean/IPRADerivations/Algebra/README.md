@@ -2,10 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,152 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,157 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
+- [**Group algebra**](GroupAlgebra/README.md) for convolution on residues, signed norms and real characters.
 - [**Polynomial words**](PolynomialWords/README.md) for monic division, inversion and counting distinct irreducible factors over a prime field.
 - [**Finite algebras**](FiniteAlgebra/README.md) with a multiplication table, including residue arithmetic, determinants, rational representatives and cyclic convolution.
 - [**Finite series**](FiniteSeries/README.md) with precision given by an iPRA term, including Cauchy products, powers, binomial expansion, orders of vanishing, [substituting jets](FiniteSeries/README.md#evaluating-a-univariate-jet-on-many-inputs), [weighted Taylor identities](FiniteSeries/README.md#checking-weighted-identities-on-all-linear-forms), [Euler derivatives](FiniteSeries/README.md#controlling-a-norm-by-its-euler-derivative), [coprime powers and cyclic norms](FiniteSeries/README.md#recovering-powers-and-computing-cyclic-norms), [additive Frobenius equations](FiniteSeries/FrobeniusSolution.lean), [resolution of linear forms](FiniteSeries/GramResolution.lean) and [Fourier frames](FiniteSeries/FourierFrame.lean).
@@ -15,4 +16,4 @@ This directory contains **1,152 Lean modules** deriving algebraic theorems in `P
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 139-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 144-module catalog linking each Lean file to its source packet and proved theorems.

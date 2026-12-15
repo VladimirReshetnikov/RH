@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentBounded
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
+import IPRADerivations.Foundations.SingleIndexSums
 
 /-! Collapse the entire projection over coordinate words to its sole
 selected term before taking a residue. -/
@@ -24,7 +24,7 @@ theorem project_unique (p F S H Q A l J c P : PTm n)
     (h : Γ ⊢[PRAAx] fits p F J c P Q) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] projectedSum p F S H Q A (vectors p F J c P Q) l ≐
       entry (liftMul p F S H A (wordBasis p F S H Q (position p F J c P Q))) l := by
-  refine (ga_sum_single projectedTerm (position_lt _ _ _ _ _ _ h) ?_).eqTrans ?_
+  refine (Foundations.SingleIndexSums.sum_supported_at projectedTerm (position_lt _ _ _ _ _ _ h) ?_).eqTrans ?_
   · ipra_enter [hw,ne] with [h,hF] using [subst_position,subst_pairT,subst_projectData,
       subst_fits,subst_vectors]
     refine (projected_term_at _ _ _ _ _ _ _ _ _).eqTrans ?_

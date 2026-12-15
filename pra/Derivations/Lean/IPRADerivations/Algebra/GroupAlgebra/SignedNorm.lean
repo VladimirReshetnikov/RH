@@ -1,12 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
 
 /-!
-# GRH in iPRA, step 55: signed elements of the group algebra and the `ℓ¹` norm
+# Signed elements of the group algebra and the `ℓ¹` norm
 
 The certificate inequality of the translation report, `|Û(χ)| ≥ (1 − ‖e − U ∗ V‖₁) / ‖V‖₁`, needs
-signed coefficients and the true `ℓ¹` norm. `GRH/Characters/Arithmetic/GroupAlgebra` works over natural coefficients; here
+signed coefficients and the true `ℓ¹` norm. `Algebra/GroupAlgebra/ResidueConvolution` works over natural coefficients; here
 a signed element is a pair of natural bodies `(f⁺, f⁻)` (positive and negative part) read at one
 parameter `u`, with value `f(c) = f⁺(c, u) − f⁻(c, u)` at a residue `c < q`. Absolute values are
 `AnalyticNumberTheory/PrimeNumberTheorem/Selberg/AbsDiff.absd` (`|a − b| = (a ∸ b) + (b ∸ a)`).
@@ -15,7 +15,7 @@ parameter `u`, with value `f(c) = f⁺(c, u) − f⁻(c, u)` at a residue `c < q
 
 * `gaNorm f⁺ f⁻ q u = Σ_{c<q} |f⁺(c, u) − f⁻(c, u)|` (the body `AbsDiff.adB f⁺ f⁻`): the `ℓ¹` norm;
 * the signed product `(f⁺, f⁻) ∗ (g⁺, g⁻) = (f⁺∗g⁺ + f⁻∗g⁻, f⁺∗g⁻ + f⁻∗g⁺)`: the bodies `gaSPosB` and
-  `gaSNegB`, sums (`Core/SumLemmas.addBody`) of the products `gaMulB` of `GRH/Characters/Arithmetic/GroupAlgebra`, read at
+  `gaSNegB`, sums (`Core/SumLemmas.addBody`) of the products `gaMulB` of `Algebra/GroupAlgebra/ResidueConvolution`, read at
   that module's parameter `gaPar q u v = ⟨q, ⟨q, ⟨u, v⟩⟩⟩` (`f±` read `u`, `g±` read `v`);
 * the signed unit `(e, 0)`: the bodies `gaIdB` (parameter `q`) and `zero`;
 * the difference `e − X = (e + X⁻, X⁺)` of the unit and a signed element `(X⁺, X⁻)` with parameter
