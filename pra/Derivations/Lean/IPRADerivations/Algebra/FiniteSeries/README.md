@@ -528,6 +528,9 @@ coefficients by index before a linear substitution agrees with
 weighting by total degree afterwards. [EvaluationDivisibility](EvaluationDivisibility.lean)
 transfers an index divisibility test to every supported linear form.
 
+[MatrixQuotient](MatrixQuotient.lean) computes the degree quotients
+for the evaluation of one series on each row of a matrix.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
