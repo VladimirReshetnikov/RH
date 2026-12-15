@@ -584,6 +584,12 @@ when a linear retraction is available.
 from a base preimage and an inverse scalar. It does not require a coded
 denominator polynomial.
 
+[OddMapSeries](OddMapSeries.lean) proves uniqueness of the horizontal
+formal series of the translated cubic at a prescribed nonzero tangent
+over a characteristic-zero domain. It uses the general
+[Euler equation](../PowerSeries/EulerUniqueness.lean) for the difference
+of two solutions.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

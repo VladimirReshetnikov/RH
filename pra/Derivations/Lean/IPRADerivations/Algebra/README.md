@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,456 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,458 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -11,6 +11,7 @@ This directory contains **1,456 Lean modules** deriving algebraic theorems in `P
 - [**Polynomial words**](PolynomialWords/README.md) for monic division, inversion and counting distinct irreducible factors over a prime field.
 - [**Finite algebras**](FiniteAlgebra/README.md) with a multiplication table, including residue arithmetic, determinants, rational representatives and cyclic convolution.
 - [**Finite series**](FiniteSeries/README.md) with precision given by an iPRA term, including Cauchy products, powers, binomial expansion, orders of vanishing, [substituting jets](FiniteSeries/README.md#evaluating-a-univariate-jet-on-many-inputs), [weighted Taylor identities](FiniteSeries/README.md#checking-weighted-identities-on-all-linear-forms), [Euler derivatives](FiniteSeries/README.md#controlling-a-norm-by-its-euler-derivative), [coprime powers and cyclic norms](FiniteSeries/README.md#recovering-powers-and-computing-cyclic-norms), [additive Frobenius equations](FiniteSeries/FrobeniusSolution.lean), [resolution of linear forms](FiniteSeries/GramResolution.lean) and [Fourier frames](FiniteSeries/FourierFrame.lean).
+- [**Formal power series**](PowerSeries/EulerUniqueness.lean) for coefficientwise uniqueness of Euler differential equations over a domain.
 - [**Divided powers**](DividedPowers/README.md) for differential recurrences without division by the order of a coefficient, including [Euler addition](DividedPowers/CurveAdditionDerivation.lean) and [integer multiplication](DividedPowers/IntegerAction.lean) for the translated cubic.
 - **Matrix algebra:** Cayley–Hamilton theorem in fixed sizes and as an arbitrary-dimension schema (`CayleyHamilton`, `CayleyHamiltonGeneral`), adjugate inverses and polynomials (`AdjugateInverse`, `AdjugatePolynomial`), principal minors, and determinant laws (`DeterminantLaws`).
 - **Polynomials, radicals, and impossibility:** irrationality of $\sqrt[3]{2}$ (`CubeRootTwo`) and straightedge-and-compass impossibilities, Lagrange inversion (`LagrangeInversion`), Bring radicals and quintic reductions, Abel–Ruffini obstruction certificates, Puiseux/observation-algebra identities, and stable spectral observables.
