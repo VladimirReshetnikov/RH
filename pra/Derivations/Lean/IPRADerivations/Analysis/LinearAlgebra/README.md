@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **179 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **180 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -29,7 +29,7 @@ where this calculation is needed.
 | `Determinants/` | 81 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `Gram/` | 34 | Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, and dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`). |
 | `Local/` | 15 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, local defect / quotient stacks, exceptional-prime exact inclusion, layer counting, sandwich integrality, focused lifting defect, lattice intersections, multilevel colength drops, Cholesky metric-transform invariance, and row-menu/Cholesky/multilevel Gram determinant bridges (`RationalLocalGramBridge`). |
-| `Matrices/` | 32 | Gaussian rational matrix finite sums, dot products, matrix norms, [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean), matrix subtraction, rational trace & rectangular cyclicity, `G`-metric orthogonal projectors, metric Pythagoras/energy contraction, and `G`-self-adjoint square trace positivity (`RationalMatrixTraceAndProjectors`). |
+| `Matrices/` | 33 | Gaussian rational matrix finite sums, dot products, matrix norms, [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean), matrix subtraction, rational trace & rectangular cyclicity, `G`-metric orthogonal projectors, metric Pythagoras/energy contraction, `G`-self-adjoint square trace positivity (`RationalMatrixTraceAndProjectors`), and rectangular metric adjoints, Hilbert–Schmidt contraction/Pythagoras, self-adjoint trace Cauchy–Schwarz, compression/quadratic projector majorant, matrix orbit step gain, and root-free `199/200` greedy rank step (`RationalMetricTraceInequalities`). |
 | `StandardModel/` | 4 | Standard-model matrix/determinant helper evaluations. |
 
 ## Determinant valuations
