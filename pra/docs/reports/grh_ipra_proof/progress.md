@@ -477,3 +477,24 @@ A global comparison must identify the forms and the coefficient
 before reduction, account for any separate dilated factor and
 establish which degrees occur. Neither the rank condition nor the
 two height inequalities follows from this identity alone.
+
+## Including the residual table at three
+
+[three_fixed_source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean)
+now applies to the complete commonSource expression for the computed
+curve at three, with precision 2d, (b·m)·H forms and multiplicity
+r = c·u². Write W for the packed residual table, D for dilation by
+three and Z for rescaling by the packet element z, where z⁴ = 28.
+Then for each retained word e of degree t = 4j ≤ d,
+
+    28ʲ · [e] (D(W) · Pʳ) = [e] (D(Z(W)) · Qʳ).
+
+The hypotheses are positive d, the network prime set to the numeral
+three, and supported homogeneous linear forms. There is no restriction
+on W. [The test](tests/inert_curve_taylor.py) includes mixed terms
+of residual degrees 2, 4, 8 and 10 and compares the eight coordinates
+separately. Only the curve part supplies powers of the packet variable.
+
+To use this at the global comparison, we still need to choose W and
+justify its transformed coefficients, lift the linear forms and the
+product to rational coefficients, and treat the required degrees.

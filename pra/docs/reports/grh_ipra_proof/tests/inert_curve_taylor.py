@@ -170,6 +170,23 @@ class InertCurveTest(unittest.TestCase):
                         coeff = Fraction(target.get((t, u), 0)) * 3**t * Fraction(-3, 2)**(t//8)
                         self.assertEqual(actual.get((t, u), 0)*28**(t//4) % q, residue(coeff, q))
 
+                # For a dilated residual table, X only comes from the
+                # curve factors. Combine contributions in the same X slot.
+                residual = [(2, 1, 5), (4, 3, -1), (8, 1, 7), (10, 4, -2)]
+                for t in range(4, d+1, 4):
+                    for u in range(t+1):
+                        left, right = [0]*8, [0]*8
+                        for a, j, val in residual:
+                            if a > t:
+                                continue
+                            i = t-a
+                            row = (i, u-j)
+                            w = val * 3**a
+                            left[i % 8] += w * actual.get(row, 0)
+                            coeff = Fraction(target.get(row, 0)) * 3**i * Fraction(-3, 2)**(i//8)
+                            right[i % 8] += w * pow(2*s, a//2, q) * residue(coeff, q)
+                        self.assertEqual([v*28**(t//4) % q for v in left], [v % q for v in right])
+
     def test_sign_matters(self):
         q = 3**12
         c = -3 * root(12)
