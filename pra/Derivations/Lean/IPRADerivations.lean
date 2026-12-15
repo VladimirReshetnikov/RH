@@ -18086,5 +18086,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
