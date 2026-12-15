@@ -18134,5 +18134,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
