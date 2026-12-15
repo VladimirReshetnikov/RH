@@ -1764,3 +1764,22 @@ the rational comparison divides the raw read by 28^j. In any degree
 there is also a branch for two zero values. The global rational
 comparison and the expression of the exponent as a perturbed coupling
 are still required.
+
+## Quartic comparison from a rational grid
+
+For any fixed prime congruent to 5, 13 or 17 modulo 28,
+[septic_square_grid_comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareOriginalJet.lean)
+takes the rational grid match at positive degree below p^r. The input
+is one table integral at p, chosen before the word. For every word
+the target is the grid value divided by 28^j when d = 4j, or both
+values vanish. At degree zero only scalar integrality is required.
+
+The proof uses the width 4D algebra with D = p²−1 and projects all
+4D coordinates to compute the error. The root and perturbation still
+have degree D. This supplies the original jet without a separate
+compatibility assumption on the exponential.
+[septic_square_grid_floor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareGridFloor.lean)
+applies the comparison at the trace height computed from the changed
+row. It assumes the rational match, the cutoff, the column and counting
+conditions, the charge bound and the selector inequality. Identifying
+the actual global coefficients and proving these bounds remain open.
