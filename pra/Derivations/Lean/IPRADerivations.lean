@@ -1009,6 +1009,8 @@ import IPRADerivations.Algebra.DividedPowers.KummerSpeeds
 import IPRADerivations.Algebra.DividedPowers.KummerSeries
 import IPRADerivations.Algebra.DividedPowers.KummerAddition
 import IPRADerivations.Algebra.DividedPowers.KummerMultiples
+import IPRADerivations.Algebra.DividedPowers.KummerHomogeneous
+import IPRADerivations.Algebra.DividedPowers.KummerCoprime
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap

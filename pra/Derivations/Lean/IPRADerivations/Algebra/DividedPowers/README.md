@@ -648,6 +648,11 @@ uses this test to recover the sum from the known difference.
 multiples as formal series and proves the doubling and odd-step
 identities for any representatives with the required speeds.
 
+[KummerHomogeneous](KummerHomogeneous.lean) clears the addition
+relation for two fractions. [KummerCoprime](KummerCoprime.lean)
+proves that both binary steps preserve coprimality when the
+discriminant factor is a unit, by testing in residue fields.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
