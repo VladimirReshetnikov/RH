@@ -560,6 +560,8 @@ to recover index divisibility from divisibility by total degree.
 
 [RationalTraceSum](RationalTraceSum.lean) takes one normalized trace after a coordinatewise sum. [RationalTraceWords](RationalTraceWords.lean) combines vector weights scaled by rational word reads, preserving the common normalization.
 
+[RationalTraceExpansion](RationalTraceExpansion.lean) expands the trace as a weighted sum with one repeated coordinate. [RationalCoordinatePrefactor](RationalCoordinatePrefactor.lean) builds a single integral prefactor when every coordinate starts with a different one.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
