@@ -1135,3 +1135,26 @@ representing P² must start at one and that for V at zero. The result
 covers arbitrary precision terms, with fixed p and ν = p^ℓ identified
 by numeral equalities in the context. It still assumes the multiplier
 can be represented by a scalar in the projected coefficient algebra.
+
+## A signed inert action without a separate derivative test
+
+[translated_inert_action](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedInertAction.lean)
+starts with two commuting integral coordinates on a good model, of
+speeds p and a lift of 2 + α respectively, where α² = −δ is nonsquare
+over the prime field. The first coordinate has degree p². Reduction
+to a domain of characteristic p must detect divisibility by p.
+Suppose the reduced curve parameter a is nonzero and (a²)^(p²) = a².
+[The sign calculation](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapSign.lean)
+then gives a multiplier represented by 1 or p−1.
+
+For compatible coded rows and a projection homomorphism, the result
+is the iPRA scalar action accepted by the symmetry argument, including
+the projected order and leading row. The integral velocity and sign
+are chosen before the precision and coefficient tables. This bypasses
+the raw derivative test for this choice of action. It does not prove
+that congruence for the separately computed integer action.
+
+The model, commutation, table realization and the separate symmetry
+and twist inputs remain to be supplied. The prime and polynomial
+degrees here are external naturals. The exceptional parameter and
+residue algebras with more general multipliers need separate treatment.

@@ -545,6 +545,11 @@ evaluating the curve equation at one. [OddMapInertSign](OddMapInertSign.lean)
 obtains a numeral representative for the multiplier when the reduced
 parameter is nonzero and its square is fixed by the second Frobenius.
 
+[TranslatedInertAction](TranslatedInertAction.lean) chooses the
+velocity and sign on the integral model. For compatible tables it
+then proves the action and its residue in iPRA, using
+[projection of multiples of p](../FiniteSeries/ProjectDivisibleScale.lean).
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
