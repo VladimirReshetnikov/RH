@@ -45,7 +45,7 @@ def reducedMatrix (s : CurveBranch) (Ω : Set (Fm PTm 1)) (a : FamilyNetwork 1)
   let q := pw a.p (d+d)
   let F := paddedDegree a.p H I
   let L := volume z.Q b a.m
-  let U := fieldForms a.p I T H z.Q b a.m (TerminalVacuumCyclotomicPrimitiveLabels.labels H) B k
+  let U := fieldForms a.p I T H z.Q b a.m (ReducedResidues.labels H) B k
   ∀ i : PTm 1, lt i ((b*a.m)*H) ∈ Ω →
     reducedProducts a.p I F (polynomial a.p F) T d L
       (networkForm q D R S d L P i) (networkForm a.p F (polynomial a.p F) T d L U i)

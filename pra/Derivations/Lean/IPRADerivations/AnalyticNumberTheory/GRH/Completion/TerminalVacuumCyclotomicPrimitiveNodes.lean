@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPrimitiveLabels
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPairSeparation
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianVandermondeSeparationReciprocal
 import IPRADerivations.Core.LogicTactics
@@ -24,7 +24,7 @@ open GaussianRationalSeparatedDeflation (separation separationFrom)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open TerminalVacuumCyclotomicPairSeparation (clock denominator denominator_positive sample_gap)
 open TerminalVacuumCyclotomicPowers (generator cap)
-open TerminalVacuumCyclotomicPrimitiveLabels (label subst_label below increasing)
+open ReducedResidues (label subst_label below increasing)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

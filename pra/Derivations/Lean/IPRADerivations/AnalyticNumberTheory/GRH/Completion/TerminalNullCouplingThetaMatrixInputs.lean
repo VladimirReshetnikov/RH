@@ -47,7 +47,7 @@ def reducedRows (s : CurveBranch) (Ω : Set (Fm PTm 1)) (f : PTm 2) (a : FamilyN
   let F := paddedDegree a.p H I
   let L := volume z.Q b a.m
   let N := wordLength d L
-  let U := fieldForms a.p I T H z.Q b a.m (TerminalVacuumCyclotomicPrimitiveLabels.labels H) B k
+  let U := fieldForms a.p I T H z.Q b a.m (ReducedResidues.labels H) B k
   ∀ i : PTm 1, lt i ((b*a.m)*H) ∈ Ω →
     let A := taylorAt f q D R S N (succ d) (networkForm q D R S d L P i) u
     ∃ Y E : PTm 1, s.equations a.p F (polynomial a.p F) T d L U i C X Y E ∈ Ω ∧

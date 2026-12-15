@@ -13,7 +13,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {p q i j k x y : PTm n}
 
 open LeanProofs.IPRA.Analysis
 open SpreadNeighborCyclotomic (offset subst_offset powerBasis form)
-open TerminalVacuumCyclotomicPrimitiveLabels (label subst_label below increasing)
+open ReducedResidues (label subst_label below increasing)
 open SourceCoefficientReductionSignedScalar (signed signed_congr_parts)
 open GaussianPolynomialDeterminantTerms (cell)
 open Totient (phi)

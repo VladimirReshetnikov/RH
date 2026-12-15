@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPrimitiveLabels
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicExactDegree
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
@@ -20,7 +20,7 @@ open GaussianRationalBlockSums (filteredData selectedBody maskBody filtered_sum 
 open GaussianRationalHorner (qadd qzero)
 open GaussianRationalNaturalScale (natScale natScale_congr natScale_one_canonical natScale_zero)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qadd_sub_cancel)
-open TerminalVacuumCyclotomicPrimitiveLabels (label labels subst_label count_exact)
+open ReducedResidues (label labels subst_label count_exact)
 open TerminalVacuumRamanujanMobius (data subst_data trace unitBody unit_at)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (list_length)

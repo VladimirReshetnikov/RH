@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank rank_zero rank_succ)
 open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (listed list_length)
 open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases)
 open LeanProofs.IPRA.Signum (sg_zero sg_succ)
-open TerminalVacuumCyclotomicPrimitiveLabels (label subst_label count_exact)
+open ReducedResidues (label subst_label count_exact)
 open Totient (totBody inst2_tot phi)
 
 def compactBody : PTm 2 := pw (sndT (var 1)) (label (fstT (var 1)) (var 0))

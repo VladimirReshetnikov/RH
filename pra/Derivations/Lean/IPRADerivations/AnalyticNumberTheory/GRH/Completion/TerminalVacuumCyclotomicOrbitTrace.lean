@@ -28,7 +28,7 @@ open TerminalVacuumCyclotomicEmbeddingTrace (coefficients subst_coefficients deg
 open TerminalVacuumCyclotomicHornerTrace (sampled horner_at hornerTerm exactTrace)
 open TerminalVacuumCyclotomicMultiplicationTrace (matrixTrace arithmeticTrace)
 open TerminalVacuumCyclotomicOrbit (rows subst_rows error subst_error)
-open TerminalVacuumCyclotomicPrimitiveLabels (label unit_label)
+open ReducedResidues (label unit_label)
 open TerminalVacuumCyclotomicPrimitiveNodes (nodes generator_at)
 open TerminalVacuumCyclotomicResidualClock (clock)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

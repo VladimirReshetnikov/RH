@@ -36,7 +36,7 @@ open TerminalVacuumCyclotomicAffineRows (affineRows affine_shape subst_affineRow
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open GaussianRationalSumAlgebra (qadd_associative shuffle_four)
 open GaussianRationalCoefficientScaling (qmul_add)
-open TerminalVacuumCyclotomicPrimitiveLabels (label)
+open ReducedResidues (label)
 open SpreadNeighborCyclotomic (binaryClock fieldFrame subst_fieldFrame)
 
 open GaussianRationalHorner (subst_qadd)

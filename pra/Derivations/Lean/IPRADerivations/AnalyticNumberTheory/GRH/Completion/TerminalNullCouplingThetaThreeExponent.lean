@@ -34,7 +34,7 @@ def threeExponent (a : FamilyNetwork n) (b d S : PTm n) :=
   let q := pw p (d+d)
   let D := inertDegree p
   let z := threeNetwork a
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   let u := pred q * primePowerInverse p (d+d) two
   tracedSum slopeProgram q D (weightedRoot q p u) S d (volume z.Q b z.m) z.Q H K
     (frameInverse p H one) (b*z.m) (H*(one*one)) (threeCoefficients d S zero).1
@@ -48,7 +48,7 @@ theorem three_exponent (a : FamilyNetwork n) (b d S s t : PTm n)
   let D := inertDegree p
   let F := two*(two*D)
   let z := threeNetwork a
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   let u := pred q * primePowerInverse p (d+d) two
   let x := quarticData q p D s t u
   let y := quarticReturn q p D S s u

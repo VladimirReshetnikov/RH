@@ -46,7 +46,7 @@ def matchedRows (s : CurveBranch) (Ω : Set (Fm PTm 1)) (f : PTm 2) (a : FamilyN
   let q := pw a.p (d+d)
   let F := paddedDegree a.p H I
   let L := volume z.Q b a.m
-  let U := fieldForms a.p I T H z.Q b a.m (TerminalVacuumCyclotomicPrimitiveLabels.labels H) B k
+  let U := fieldForms a.p I T H z.Q b a.m (ReducedResidues.labels H) B k
   ∀ i : PTm 1, lt i ((b*a.m)*H) ∈ Ω →
     projectedEntries f a.p I q D R S F (polynomial a.p F) T d L
       (networkForm q D R S d L P i) (networkForm a.p F (polynomial a.p F) T d L U i)
@@ -63,7 +63,7 @@ theorem reduced_rows_iff_matched (s : CurveBranch) (f : PTm 2) (a : FamilyNetwor
   let v := curveNetwork s a H d
   let L := volume v.Q b a.m
   let F := paddedDegree a.p H I
-  let M₀ := fieldForms a.p I T H v.Q b a.m (TerminalVacuumCyclotomicPrimitiveLabels.labels H) B k
+  let M₀ := fieldForms a.p I T H v.Q b a.m (ReducedResidues.labels H) B k
   have base := prepend hp (prepend hd (prepend guard (prepend sq (prepend hB (prepend packet
     (by simp [Uses] : Uses (theory M x) []))))))
   have prime := item base 0

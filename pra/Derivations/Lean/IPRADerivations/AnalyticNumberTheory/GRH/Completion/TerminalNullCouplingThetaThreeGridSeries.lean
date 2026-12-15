@@ -36,7 +36,7 @@ def threeGridPacket (v : FamilyNetwork n) (b d i : PTm n) :=
   let p : PTm n := num 3
   let H : PTm n := num 5
   let z := threeNetwork v
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   let Y := series p d (integerTheta 56 septicLinear d) (pairT (num 6) zero)
   let q := pw p (d+d)
   entry (cyclicGrid scaledRationalBody q d (volume z.Q b z.m) z.Q H K (frameInverse p H one)
@@ -58,7 +58,7 @@ theorem three_grid_series (v : FamilyNetwork n) (b d s t i : PTm n)
     let F := two*(two*D)
     let z := threeNetwork v
     let L := volume z.Q b z.m
-    let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+    let K := ReducedResidues.labels H
     let u := pred q * primePowerInverse p k two
     let T := quarticRelation q p D s u
     let X := quarticParameter q p D s t u
@@ -92,7 +92,7 @@ theorem three_grid_trace (v : FamilyNetwork n) (b d s t i B : PTm n)
     let F := two*(two*D)
     let z := threeNetwork v
     let L := volume z.Q b z.m
-    let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+    let K := ReducedResidues.labels H
     let u := pred q * primePowerInverse p k two
     let T := quarticRelation q p D s u
     let X := quarticParameter q p D s t u

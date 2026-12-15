@@ -54,7 +54,7 @@ def curveRows (s : CurveBranch) (Ω : Set (Fm PTm 1)) (f : PTm 2) (a : FamilyNet
     (H b D I d S C X B k y : PTm 1) : Prop :=
   let z := curveNetwork s a H d
   let F := paddedDegree a.p H I
-  let U := fieldForms a.p I S H z.Q b a.m (TerminalVacuumCyclotomicPrimitiveLabels.labels H) B k
+  let U := fieldForms a.p I S H z.Q b a.m (ReducedResidues.labels H) B k
   curveInputs s Ω f (pw a.p (d+d)) D a.p I F (polynomial a.p F) S d (volume z.Q b a.m)
     U ((b*a.m)*H) C X y
 

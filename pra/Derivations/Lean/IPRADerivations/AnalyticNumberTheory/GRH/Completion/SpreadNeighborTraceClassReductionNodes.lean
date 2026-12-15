@@ -47,7 +47,7 @@ open GaussianRationalVariableHornerBudget (denominator denominator_positive)
 open TerminalVacuumCyclotomicPowers (generator cap)
 open TerminalVacuumCyclotomicResidualClock (clock)
 
-open TerminalVacuumCyclotomicPrimitiveLabels (label unit_label)
+open ReducedResidues (label unit_label)
 open TerminalVacuumCyclotomicPrimitiveNodes (nodes generator_at)
 open TerminalVacuumCyclotomicHornerTrace (sampled hornerTerm horner_at exactTrace arithmetic)
 open TerminalVacuumCyclotomicCompactTrace (powerTrace compactTerm compact_at power_trace_eq)

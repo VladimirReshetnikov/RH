@@ -48,7 +48,7 @@ open GaussianRationalVariableHornerBudget (denominator denominator_positive)
 open TerminalVacuumCyclotomicPowers (generator cap)
 open TerminalVacuumCyclotomicResidualClock (clock)
 
-open TerminalVacuumCyclotomicPrimitiveLabels (label unit_label)
+open ReducedResidues (label unit_label)
 open TerminalVacuumCyclotomicPrimitiveNodes (nodes generator_at)
 open TerminalVacuumCyclotomicHornerTrace (sampled hornerTerm horner_at exactTrace arithmetic)
 open TerminalVacuumCyclotomicCompactTrace (powerTrace compactTerm compact_at power_trace_eq)
@@ -64,7 +64,7 @@ open TerminalVacuumRamanujanPolynomialEvaluation (scaledPolynomial subst_scaledP
 open CharacterRootSeparation (separationPrecision)
 open GaussianRationalPowerDifference (bounded_power_integer)
 open TerminalVacuumCyclotomicCofactorCap (coefficientCap subst_coefficientCap)
-open TerminalVacuumCyclotomicPrimitiveLabels (below)
+open ReducedResidues (below)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open TerminalVacuumRamanujanSchedule (phase)
 

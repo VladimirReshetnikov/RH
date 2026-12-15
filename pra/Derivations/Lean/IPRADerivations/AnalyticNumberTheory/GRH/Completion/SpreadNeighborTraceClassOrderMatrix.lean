@@ -30,7 +30,7 @@ open GaussianPolynomialMonicCompanion (rowShape)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q a p r t : PTm n}
 
-open TerminalVacuumCyclotomicPrimitiveLabels (label)
+open ReducedResidues (label)
 open SpreadNeighborCyclotomic (binaryClock embeddingCap)
 open GaussianRootSchedule (binaryLength)
 

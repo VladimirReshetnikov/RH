@@ -43,7 +43,7 @@ def threeResult (a : FamilyNetwork n) (b d S s t : PTm n) : PTm n × PTm n :=
   let F := two*(two*D)
   let z := threeNetwork a
   let L := volume z.Q b z.m
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   let u := pred q * primePowerInverse p k two
   let P := quarticRelation q p D s u
   let r := residueRelation q p F P
@@ -81,7 +81,7 @@ theorem three_network (a : FamilyNetwork n) (b d S s t : PTm n)
   let h := threeCoefficients d S s
   let C := inst2 (coeffChain quarticEmbedding projectBody) h.2 (pairT x (pairT p F))
   let Z := quarticFifth q p D (d+d) s t
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   have hp : Γ ⊢[PRAAx] prime p := prime_num 3 1 (by decide) (by decide) (by decide)
   have hH : Γ ⊢[PRAAx] le one H := num_le (a := 1) (b := 5) (by decide)
   have h5 : Γ ⊢[PRAAx] neg (dvd p H) :=

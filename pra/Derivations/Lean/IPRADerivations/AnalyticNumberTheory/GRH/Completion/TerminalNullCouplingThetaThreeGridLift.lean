@@ -32,7 +32,7 @@ def threeGridVector (v : FamilyNetwork n) (b d i : PTm n) :=
   let p : PTm n := num 3
   let H : PTm n := num 5
   let z := threeNetwork v
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   let Y := series p d (integerTheta 56 septicLinear d) (pairT (num 6) zero)
   entry (coordinateFourierGrid H d (volume z.Q b z.m) z.Q K (frameInverse p H one)
     (b*z.m) Y) i
@@ -56,7 +56,7 @@ theorem three_grid_vector (v : FamilyNetwork n) (b d i : PTm n)
   have hm := num_le (Γ := Γ) (a := 2) (b := 5) (by decide)
   have fit : Γ ⊢[PRAAx] le L (z.Q*(b*z.m)) :=
     le_congr (mul_assoc _ _ _).eqSymm (.eqRefl _) (le_refl _)
-  let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+  let K := ReducedResidues.labels H
   let Y := series p d (integerTheta 56 septicLinear d) (pairT (num 6) zero)
   exact cleared_words_at (cyclic_grid_lift p (d+d) H d L z.Q K (frameInverse p H one)
     (b*z.m) Y hp hq hm fit (three_grid_prefix (d+d) d)) hi
@@ -72,7 +72,7 @@ theorem three_grid_rational_entry (v : FamilyNetwork n) (b d s t i : PTm n)
     let F := two*(two*D)
     let z := threeNetwork v
     let L := volume z.Q b z.m
-    let K := TerminalVacuumCyclotomicPrimitiveLabels.labels H
+    let K := ReducedResidues.labels H
     let u := pred q * primePowerInverse p k two
     let T := quarticRelation q p D s u
     let X := quarticParameter q p D s t u

@@ -24,7 +24,7 @@ open GaussianRationalReciprocal (bound_congr)
 open TerminalVacuumCyclotomicCompositeRemainder (remainder cost subst_remainder)
 open TerminalVacuumCyclotomicNativeResidual (subst_factorDenominator)
 open TerminalVacuumCyclotomicPrimitiveCramer (coefficientCap)
-open TerminalVacuumCyclotomicPrimitiveLabels (label unit_label)
+open ReducedResidues (label unit_label)
 open TerminalVacuumCyclotomicPrimitiveNodes (nodes subst_nodes generator_at)
 open TerminalVacuumCyclotomicVandermondeEval (valuesBounded)
 

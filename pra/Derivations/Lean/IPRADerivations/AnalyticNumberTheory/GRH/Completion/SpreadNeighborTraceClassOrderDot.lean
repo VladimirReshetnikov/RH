@@ -32,7 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {q a p r t : PTm n}
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_length subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr append append_left append_right)
 open TerminalVacuumCyclotomicMultiplication (coefficients)
-open TerminalVacuumCyclotomicPrimitiveLabels (label subst_label)
+open ReducedResidues (label subst_label)
 open TerminalVacuumCyclotomicEvaluation (data body body_at subst_data)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianRationalHorner (subst_qmul subst_qadd)

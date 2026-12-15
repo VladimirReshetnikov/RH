@@ -32,7 +32,7 @@ open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
 open TerminalVacuumCyclotomicPowers (cap)
 open TerminalVacuumCyclotomicPrimitiveInverse (matrix)
 open TerminalVacuumCyclotomicPrimitiveNodes (nodes subst_nodes nodes_length generator_at node_bound)
-open TerminalVacuumCyclotomicPrimitiveLabels (label unit_label)
+open ReducedResidues (label unit_label)
 open TerminalVacuumCyclotomicResidualClock (clock)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

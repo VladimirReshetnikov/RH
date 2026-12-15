@@ -34,7 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {q a p r t : PTm n}
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open TerminalVacuumQuadraticProductRows (constantRows basisRows negativePrime)
 open TerminalVacuumCyclotomicMultiplication (coefficients)
-open TerminalVacuumCyclotomicPrimitiveLabels (label unit_label)
+open ReducedResidues (label unit_label)
 open RationalGaussianEmbedding (subst_embed subst_scalarZero subst_scalarOne)
 
 ipra_subst remainder [RationalMonicSplitProduct.subst_productRemainder,
