@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnscaledIsogeny
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedAction
-import IPRADerivations.Algebra.FiniteSeries.OffsetRescaleCoefficient
-import IPRADerivations.Algebra.FiniteSeries.MapLeadingUnit
+import IPRADerivations.Algebra.FiniteSeries.RescaledAction
 
 /-! # The rescaled action only needs an inverse in the quotient
 
@@ -17,16 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open HeckeColengthResidueAdd (sumVector subst_sumVector)
+open HeckeColengthResidueSums (scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -40,12 +30,11 @@ theorem project_scaled_endomorphism (q p D I R S U V P J B N b W : PTm n)
   ipra_rcases signed as ⟨packet,_,_,norm,inv,_⟩
   have hom := packet_hom _ _ _ _ _ _ _ _ packet
   unfold parameterPacket at packet
-  ipra_rcases packet as ⟨hp,hq,div,lo,hi,dim,hR,low,root,_⟩
-  have expansion := rescaled_tail_coefficient q D R S N (MonicBasis.basis q D one) J
-    (succ I) I b W hq (le_trans Common.one_le_two dim) hR norm gap
-  refine (project_kernel_jet _ _ _ _ _ _ _ _ _ _ _ hp hq div lo hi dim hR low root expansion).eqTrans ?_
-  refine jet_map_leading_unit projectBody q D R S p I zero zero (pairT p I) N (succ I) J B b hom inv ?_
-  exact .impI ((project_body _ _ _).eqTrans ((row.wk.impE .hyp0).eqTrans (project_body _ _ _).eqSymm))
+  ipra_rcases packet as ⟨hp,hq,div,_,hi,dim,hR,_,root,_⟩
+  have kill := MonicCoefficients.project_generator_power p q D I R S U hp hq div hi dim hR root
+  exact project_scaled_endomorphism_at q p D I R S I zero zero (MonicBasis.basis q D one)
+    J B N (succ I) b W (le_trans Common.one_le_two hp) hq (le_trans Common.one_le_two dim)
+    hR hom kill norm inv gap row
 
 #print axioms project_scaled_endomorphism
 

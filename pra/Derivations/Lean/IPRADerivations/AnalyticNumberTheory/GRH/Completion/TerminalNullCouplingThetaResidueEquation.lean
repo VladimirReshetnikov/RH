@@ -17,14 +17,8 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open HeckeColengthResidueAdd (sumVector subst_sumVector)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthResidueSums (scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -40,34 +34,12 @@ theorem signed_isogeny_equation (q p D I R S U V P J B d T g : PTm n)
     let A := shiftRescale q D R S N (MonicBasis.basis q D one) T
     let E := scaledEndomorphism q D R S N J (succ I) (entry g (succ I)) (congruenceTail q D N I g)
     Γ ⊢[PRAAx] isogenyEquation q p D R S d P A E := by
-  intro N A E
-  let m := succ I
-  let b := entry g m
-  let W := congruenceTail q D N I g
-  let H := endomorphismTail q D N m b W
-  let X := MonicBasis.basis q D one
   unfold signedAction at signed
   ipra_rcases signed as ⟨packet,width,fixed,_,_,root⟩
   unfold parameterPacket at packet
-  ipra_rcases packet as ⟨_,hq,_,lo,_,dim,hR,_,_,_⟩
-  have hD := le_trans Common.one_le_two dim
-  have hm : Γ ⊢[PRAAx] le two m := Common.succ_le_succ lo
-  have sparse := congruence_rescale_divisible q D R S p d N I P T g b hq hD hR hd
-    (Common.succ_le_succ hd) width start tan div supp (.impI (.eqRefl _)) eq
-  have size : Γ ⊢[PRAAx] I ≐ monus m one :=
-    ((congrMonus (succ_eq_add_one I) (.eqRefl one)).eqTrans (add_monus I one)).eqSymm
-  ipra_rw [size] at root using [subst_sumVector,subst_generatorPower]
-  have order : Γ ⊢[PRAAx] jetVanish q D N H m :=
-    jet_vanish_add _ _ _ _ _ _ (jet_monomial_vanish _ _ _ _ _)
-      (jet_vanish_weaken _ _ _ _ _ _ (congruence_tail_vanish q D N I g) (le_add_left _ _))
-  have split := rescaled_tail_split q D R S N X P J m H (endomorphismSeries q D N P m b W)
-    hq hD hR (le_trans Common.one_le_two hm) order root fixed (.eqRefl _)
-  have rel := shift_rescale_split q D R S d X P T (endomorphismSeries q D N P m b W) E
-    hq hD hR start sparse split
-  exact .andI (offset_rescale_normal _ _ _ _ _ _ _ _ hq hD hR)
-    (.andI (offset_rescale_vanish _ _ _ _ _ _ _ _ _ start)
-    (.andI (offset_rescale_initial _ _ _ _ _ _ _ _ _ hq hD hR (Common.succ_le_succ hd) tan)
-    (.andI (jet_vanish_weaken _ _ _ _ _ _ (rescaled_tail_vanish _ _ _ _ _ _ _ _ _ order) hm) rel)))
+  ipra_rcases packet as ⟨_,hq,_,_,_,dim,hR,_,_,_⟩
+  exact signed_isogeny_equation_at q p D I R S d (MonicBasis.basis q D one) P J T g
+    hd hq (le_trans Common.one_le_two dim) hR width fixed root start tan div supp eq
 
 theorem residue_equation (p d D I R S U V P J B T g : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)

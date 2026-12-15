@@ -69,6 +69,12 @@ parameter satisfies `B = z + B^m`. This includes `m` above the cutoff.
 an endomorphism and a specified parameter. Its vanishing exponent
 and the projected width can differ.
 
+[RescaledAction](RescaledAction.lean) treats a leading coefficient
+that agrees with a chosen unit only after projection. The equation
+before projection uses the actual coefficient.
+[IsogenyCongruence](IsogenyCongruence.lean) compares the projections
+of the two integral series before computing a quotient in the kernel.
+
 ## Choosing a result
 
 | Task | Modules |

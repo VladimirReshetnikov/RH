@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIsogenyResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIsogenyStep
+import IPRADerivations.Algebra.FiniteSeries.IsogenyCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFunctionalSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelJet
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
@@ -18,14 +19,6 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open HeckeColengthResidueAdd (sumVector subst_sumVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,18 +39,14 @@ theorem isogeny_parameter (p d D I R S U V P K A E m : PTm n)
     Γ ⊢[PRAAx] parameterEquation q D I R S d Y (isogenyError q p D I R S V d Y m) m := by
   intro q Y
   let Z := jetAdd q D (succ d) (indeterminateJet q D R S (succ d)) (jetPower q D R S (succ d) Y m)
-  have answer := isogeny_residue _ _ _ _ _ _ _ _ _ _ _ _ _ hp hd packet factor eq hm red
-  have hom := packet_hom _ _ _ _ _ _ _ _ packet
-  have same : Γ ⊢[PRAAx] projectJet p I (succ d) Y ≐ projectJet p I (succ d) Z := by
-    refine answer.andE₂.eqTrans (Prf.eqTrans ?_ (jet_map_add _ _ _ _ _ _ _ _ _ _ _ _ _ hom).eqSymm)
-    exact jet_add_congr _ _ _ (jet_map_indeterminate _ _ _ _ _ _ _ _ _ _ _ hom).eqSymm
-      (jet_map_power _ _ _ _ _ _ _ _ _ _ _ _ _ hom).eqSymm
+  have data := packet_isogeny_reduction _ _ _ _ _ _ _ _ _ _ packet factor
+  have answer := isogeny_parameter_congruence _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp hd data eq hm red
   unfold parameterPacket at packet
   ipra_rcases packet as ⟨pos,hq,div,lo,hi,dim,hR,low,root,inv⟩
   have h := le_trans Common.one_le_two hq
   have norm := divided_parameter_normal q p D d A h
   have lift := kernel_jet q p D I R S U V (succ d) Y Z hq (le_trans Common.one_le_two pos)
-    div dim hi hR root inv same
+    div dim hi hR root inv answer.andE₂
   refine .andI answer.andE₁ (norm.eqSymm.eqTrans (Prf.eqTrans ?_ lift))
   exact (jet_scale_succ q D (succ d) zero Y h).eqTrans
     (jet_add_congr _ _ _ (jet_scale_zero _ _ _ _ h) norm)
