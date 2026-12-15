@@ -1793,3 +1793,11 @@ handles every vanishing slice. The general
 [trace lemmas](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordSliceTrace.lean)
 allow a normalized sum with vector or matrix weights as input.
 Construction of the samples for the global coefficients remains open.
+
+[cyclic_grid_prime_product](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicPrimeSelector.lean)
+recovers the modular Fourier grid at an internal period m ≥ 2.
+Bounded induction tracks the shifts annihilated by i! through stage i.
+At a nonprimitive frequency h the factor for the least prime dividing
+gcd(h,m) kills the product. Neither the period nor a list of its prime
+divisors is external. The rational read and the construction of the
+septic curve data still use fixed primes.

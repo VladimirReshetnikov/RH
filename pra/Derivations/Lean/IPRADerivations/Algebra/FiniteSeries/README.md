@@ -261,6 +261,15 @@ identifies each update on a monomial as a difference of two shifts.
 [FactorialSteps](../../AnalyticNumberTheory/ModularArithmetic/FactorialSteps.lean)
 separates the new shift from the subgroup killed by the previous factorial.
 
+[CyclicShiftSupport](CyclicShiftSupport.lean) proves that the
+prime difference product has constant coefficient one by bounded
+induction on the cutoff. [PrimeDifferenceMap](PrimeDifferenceMap.lean)
+commutes the product with evaluation. [PrimeDifferenceZero](PrimeDifferenceZero.lean)
+proves vanishing as soon as one factor is zero.
+[CyclicPrimeSelector](CyclicPrimeSelector.lean) uses the least prime
+divisor of a nontrivial gcd to eliminate nonprimitive roots, and
+recovers every Fourier grid entry at an internal period.
+
 [CyclicDifferences](CyclicDifferences.lean) proves vanishing on unwanted
 powers. [CyclicSteps](CyclicSteps.lean) and [CyclicConstant](CyclicConstant.lean)
 show that only the empty subset contributes to the constant term.
