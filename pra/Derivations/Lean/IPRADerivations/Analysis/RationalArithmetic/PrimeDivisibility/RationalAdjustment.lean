@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralSum
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ValuationBounds
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeFactors
 import IPRADerivations.Core.RewriteTactics
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalArithmetic (multiply multiply_guard represents)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalNormalForm (normalize_well_formed denominator_positive)
@@ -26,6 +27,9 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq subst_zabs)
 open RationalAlgebra (multiply_congr multiply_associative multiply_commutative)
 open RationalPrimeValuation (value_multiply val_prime_power subst_value)
 local notation "ν" => RationalPrimeValuation.value
+
+open PolynomialBisection (zle_add zle_congr zle_refl)
+open RationalDeterminantPrimeIntegral (integral)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -87,5 +91,23 @@ theorem adjusted_valuation (p u x r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 
 #print axioms adjusted_product
 #print axioms adjusted_valuation
+
+def covers (p u x r : PTm n) :=
+  nonzero x ⟶ zle (ν p r) (ZT.ofNat u + ν p x)
+ipra_subst covers [subst_nonzero,subst_value]
+
+theorem adjusted_integral (p u x r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hr : Γ ⊢[PRAAx] nonzero r) (h : Γ ⊢[PRAAx] covers p u x r) :
+    Γ ⊢[PRAAx] integral p (multiply x (adjust (pw p u) r)) := by
+  refine RationalPrimeIntegralSum.integral_of_nonnegative _ _ hp (multiply_guard _ _) ?_
+  ipra_enter [hy] with [hp,hr,h]
+  have v := adjusted_valuation _ _ _ _ hp hr hy
+  have price := h.impE (RationalPrimeFactors.factors _ _ hy).andE₁
+  refine zle_congr ?_ ?_ (zle_add price (zle_refl (-(ν p r))))
+  · simp [ZT.toZ_add,ZT.toZ_neg,ZT.toZ_ofNat,Q.mk_zero]
+  · rw [ZT.toZ_add,ZT.toZ_neg,← ZT.toZ_eq v,ZT.toZ_add]
+    ring
+
+#print axioms adjusted_integral
 
 end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
