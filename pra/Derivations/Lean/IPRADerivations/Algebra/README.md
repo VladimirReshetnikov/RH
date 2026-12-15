@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **1,517 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **1,519 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -17,6 +17,8 @@ This directory contains **1,517 Lean modules** deriving algebraic theorems in `P
 - **Polynomials, radicals, and impossibility:** irrationality of $\sqrt[3]{2}$ (`CubeRootTwo`) and straightedge-and-compass impossibilities, Lagrange inversion (`LagrangeInversion`), Bring radicals and quintic reductions, Abel–Ruffini obstruction certificates, Puiseux/observation-algebra identities, and stable spectral observables.
 
 [SimpleResidueKernel](SimpleResidueKernel.lean) computes the kernel at a simple residue root. [PrincipalLocalDomain](PrincipalLocalDomain.lean) supplies the Noetherian and integral closure arguments for [simple local presentations](SimpleResidueLocal.lean) and their [ramified quadratic extensions](RamifiedQuadraticLocal.lean).
+
+[RamifiedRoot](RamifiedRoot.lean) constructs the domain obtained by adjoining a square root of −p, using the same norm calculation as the independence proof. [LocalResidueUnits](LocalResidueUnits.lean) detects units at other primes.
 
 [QuadraticSpanLift](QuadraticSpanLift.lean) extends ring maps along a quadratic basis. [RamifiedQuadraticBasis](RamifiedQuadraticBasis.lean) deduces independence and computes the new residue kernel for a square root of −p.
 

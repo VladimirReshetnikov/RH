@@ -2019,6 +2019,8 @@ import IPRADerivations.Algebra.SimpleResidueKernel
 import IPRADerivations.Algebra.PrincipalLocalDomain
 import IPRADerivations.Algebra.SimpleResidueLocal
 import IPRADerivations.Algebra.RamifiedQuadraticLocal
+import IPRADerivations.Algebra.RamifiedRoot
+import IPRADerivations.Algebra.LocalResidueUnits
 import IPRADerivations.Algebra.DividedPowers.TableQuadraticLift
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
