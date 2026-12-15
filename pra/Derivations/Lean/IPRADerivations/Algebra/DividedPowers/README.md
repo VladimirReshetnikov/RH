@@ -397,6 +397,12 @@ single map with degree δ, speed squared −δ and denominator slope δβ
 then gives the shift (n − z²)β at every commuting map of degree n
 and speed z for which this equality holds. The slope vanishes at n = z².
 
+[OddMapCommuting](OddMapCommuting.lean) derives equality of squares
+from the polynomial cross product alone, using
+[coprimality](../PolynomialHomogeneousCoprime.lean) and
+[degree control](../PolynomialHomogeneousTop.lean) for homogeneous
+substitution. `exists_common_shift` chooses one β for all such maps.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

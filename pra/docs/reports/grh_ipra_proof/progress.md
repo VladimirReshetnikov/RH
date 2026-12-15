@@ -978,3 +978,20 @@ The theorem still needs the map data and their rows, the initial
 entries, these comparisons and the derivative residue when p² ≤ d.
 The polynomial bounds are external. The result does not identify
 the local coefficients with the global source.
+
+## Coordinating shifts of commuting maps
+
+[exists_common_shift](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapCommuting.lean)
+chooses one β from a map of degree δ and invertible speed y with
+y² = −δ. Every odd map in the same chart of degree n and speed z
+whose rational coordinate commutes with it then has shift (n − z²)β.
+Commutation is a cross product of explicit homogeneous polynomials.
+Coprimality, the top row and the value at zero determine the squared
+denominators. The unit 2 fixes their signs, and the
+[linear comparison](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapComposition.lean)
+uses the tangent coefficient from the Jacobian equation.
+
+This is a commutative ring theorem, applicable to the ring of coded
+tables at a fixed external polynomial degree. It leaves the maps and
+their commutation to be constructed, and does not compare β with the
+vacuum normalization.
