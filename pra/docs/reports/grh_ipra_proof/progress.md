@@ -1472,3 +1472,20 @@ quartic algebra as the correction, for any multiplier. This holds for
 each fixed prime in classes 5, 13 and 17 modulo 28, including at
 precisions given by terms. Matching the resulting Fourier sum with
 the global coefficient family remains open.
+
+## Quartic network and word reads
+
+[septic_square_network](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
+uses the unit labels of period p²−1, all odd gaps below the cutoff,
+and the return from width 4(p²−1) to width p²−1. For each fixed
+prime p in classes 5, 13 and 17 modulo 28, the multiplier is chosen
+before the order. At positive order d the same separated root and
+program give the permutation and network projection for every copy
+count and every r with d < p^r.
+
+[septic_square_read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareRead.lean)
+then gives simultaneous decoder equalities in a generated model for
+all valid words and coordinates, with an arbitrary prefactor. These
+are identities for the computed local source. They leave open the
+comparison with one global coefficient family, integrality of its
+target and treatment of an arbitrary prime term in the model.
