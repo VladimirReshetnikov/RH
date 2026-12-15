@@ -50,7 +50,7 @@ theorem septic_square_original_jet {p₀ : ℕ} (hp : p₀.Prime)
     let L := volume z.Q b z.m
     coefficients p I (FiniteSeries.wordBlock d L) ∈ theory M x →
     (∀ e : PTm 1, degreeWord d L e d ∈ theory M x →
-      let raw := squareGridRead a p₀ b d I e
+      let raw := squareGridRead a p b d I e
       let y := inst2 G e (var 0)
       ∃ j : PTm 1, ((d ≐ num 4*j ⋏ y ≐ unitWeight raw (pw (num 28) j)) ⋎
         (raw ≐ scalarZero ⋏ y ≐ scalarZero)) ∈ theory M x) →
@@ -96,14 +96,13 @@ theorem septic_square_original_jet {p₀ : ℕ} (hp : p₀.Prime)
     fun e l w _ => (reads e w).2 l⟩
 
 /-- One integral table, selected before the word, and one rational comparison per word. -/
-def squareGridMatch (a : FamilyNetwork 1) (p₀ : ℕ) (Ω : Set (Fm PTm 1)) (b d : PTm 1)
+def squareGridMatch (a : FamilyNetwork 1) (p : PTm 1) (Ω : Set (Fm PTm 1)) (b d : PTm 1)
     (G : PTm 2) : Prop :=
-  let p := (num p₀ : PTm 1)
   let z := squareNetwork a p
   let L := volume z.Q b z.m
   ∃ I : PTm 1, coefficients p I (FiniteSeries.wordBlock d L) ∈ Ω ∧
     (∀ e : PTm 1, degreeWord d L e d ∈ Ω →
-      let raw := squareGridRead a p₀ b d I e
+      let raw := squareGridRead a p b d I e
       let y := inst2 G e (var 0)
       ∃ j : PTm 1, ((d ≐ num 4*j ⋏ y ≐ unitWeight raw (pw (num 28) j)) ⋎
         (raw ≐ scalarZero ⋏ y ≐ scalarZero)) ∈ Ω)
@@ -117,7 +116,7 @@ theorem septic_square_grid_comparison {p₀ : ℕ} (hp : p₀.Prime)
     let D := inertDegree p
     let z := squareNetwork a p
     let L := volume z.Q b z.m
-    (le one d ∈ theory M x → squareGridMatch a p₀ (theory M x) b d G) →
+    (le one d ∈ theory M x → squareGridMatch a p (theory M x) b d G) →
     (le one d ∉ theory M x → ∀ e : PTm 1, degreeWord d L e d ∈ theory M x →
       integral p (multiply (natCode (pw p (d+d))) (inst2 G e (var 0))) ∈ theory M x) →
     comparison z (theory M x) b D d G := by

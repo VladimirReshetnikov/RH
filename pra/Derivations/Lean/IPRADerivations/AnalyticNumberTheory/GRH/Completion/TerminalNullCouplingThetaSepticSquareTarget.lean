@@ -65,7 +65,7 @@ theorem septic_square_target {p₀ : ℕ} (hp : p₀.Prime)
     ∃ W : PTm n, ∀ e j G : PTm n,
       let B := extendedSource p d L F P t X (wordTable d L q F W) T
       let i := FiniteSeries.wordIndex d L e d
-      let raw := squareGridRead a p₀ b d I e
+      let raw := squareGridRead a p b d I e
       Γ ⊢[PRAAx] degreeWord d L e d ⟶
         ((d ≐ num 4*j ⋏ G ≐ unitWeight raw (pw (num 28) j)) ⋎ (raw ≐ scalarZero ⋏ G ≐ scalarZero)) ⟶
         (integral p (multiply (natCode q) G) ⋏

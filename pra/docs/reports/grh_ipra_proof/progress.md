@@ -1732,7 +1732,7 @@ For the quartic grid one takes M = p²−1 at each external prime p.
 The result computes a scalar read in the residue algebra. A lift of
 that read to rationals is still needed.
 
-## A rational Fourier product at each fixed period
+## A rational Fourier product at a variable period
 
 [rational_cyclic_grid](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalCyclicGrid.lean)
 compares a single rational word table with the matrix product at any
@@ -1799,5 +1799,11 @@ recovers the modular Fourier grid at an internal period m ≥ 2.
 Bounded induction tracks the shifts annihilated by i! through stage i.
 At a nonprimitive frequency h the factor for the least prime dividing
 gcd(h,m) kills the product. Neither the period nor a list of its prime
-divisors is external. The rational read and the construction of the
-septic curve data still use fixed primes.
+divisors is external. The rational version
+ [cleared_prime_product](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalPrimeDifferences.lean)
+ uses cyclic shifts by basis vectors and clears with denominator one.
+ The period in the rational grid and the prime in
+ [septic_grid_power](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticGridPower.lean)
+ are internal terms. The latter assumes primality, p ≥ 3 and an orbit
+ seed. Constructing the orbit and the septic curve data for an arbitrary
+ prime of the model remains open.

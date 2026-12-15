@@ -5,8 +5,8 @@ import IPRADerivations.Foundations.NumeralParity
 
 /-! # A rational Fourier table of period p² − 1
 
-The prime determines the external list of differences. Keep the
-period expression in all of the matrix dimensions. -/
+Both the prime and the period are arithmetic terms. Use the orbit
+seed to supply the inverse of the period at the requested precision. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -21,7 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot)
-open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_square_of_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree inert_square_of_pos)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_mul num_le num_prime)
 
@@ -37,10 +37,9 @@ theorem inert_degree_num {p : ℕ} (hp : 1 ≤ p) :
 variable [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
   [PackedMonicCoefficients] [UnitReduction]
 
-theorem inert_cyclic_grid {p₀ : ℕ} (hp : p₀.Prime) (k F R S Z X d L t K a w Y : PTm n)
-    (hk : Γ ⊢[PRAAx] le one k) (hF : Γ ⊢[PRAAx] le one F)
-    (hR : Γ ⊢[PRAAx] lt R (pw (pw (num p₀) k) F)) (fit : Γ ⊢[PRAAx] le L (t*w)) :
-    let p := (num p₀ : PTm n)
+theorem inert_cyclic_grid (p k F R S Z X d L t K a w Y : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) (fit : Γ ⊢[PRAAx] le L (t*w)) :
     let q := pw p k
     let m := inertDegree p
     let r := weightedRoot q one one
@@ -49,15 +48,11 @@ theorem inert_cyclic_grid {p₀ : ℕ} (hp : p₀.Prime) (k F R S Z X d L t K a 
     let B := matrixProduct q F R S d L (w*m) V (scaledRationalSeries p k F R S X d Y)
     (Γ ⊢[PRAAx] orbitSeed p k F R S Z m) →
     (Γ ⊢[PRAAx] scaledPrefix p k m r zero U (succ d) Y (scaledRationalSeries p k m r zero U d Y)) →
-    (Γ ⊢[PRAAx] scaledWords p k F R S X d L (rationalCyclicGrid (p₀*p₀-1) m d L t K a w Y) B) := by
-  intro p q m r U V B orbit hy
-  have prime := num_prime (Γ := Γ) hp
-  have size : 2 ≤ p₀*p₀-1 := by
-    have := Nat.mul_le_mul hp.two_le hp.two_le
-    omega
+    (Γ ⊢[PRAAx] scaledWords p k F R S X d L (rationalCyclicGrid m d L t K a w Y) B) := by
+  intro q m r U V B orbit hy
   have inv := (congrAp2 remF (mul_comm m _) (.eqRefl _)).eqTrans orbit.andE₂.andE₂
-  exact rational_cyclic_grid p k F R S Z X d L t m K a w Y _ size prime
-    (le_trans prime.andE₁ (le_base_pw hk)) hF hR (inert_degree_num hp.pos) fit orbit.andE₂.andE₁ inv hy
+  exact rational_cyclic_grid p k F R S Z X d L t m K a w Y _ hp
+    (le_trans hp.andE₁ (le_base_pw hk)) hF hR (inert_degree p hp.andE₁) fit orbit.andE₂.andE₁ inv hy
 
 #print axioms inert_degree_num
 #print axioms inert_cyclic_grid

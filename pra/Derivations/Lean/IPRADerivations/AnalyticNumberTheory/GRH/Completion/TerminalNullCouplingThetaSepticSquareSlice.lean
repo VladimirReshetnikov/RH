@@ -41,27 +41,25 @@ open GradeBudget (enough histogram)
 
 variable {M : PRAModel} {x : M.V}
 
-def squareSliceSource (a : FamilyNetwork 1) (p₀ : ℕ) (Ω : Set (Fm PTm 1)) (b d : PTm 1)
+def squareSliceSource (a : FamilyNetwork 1) (p : PTm 1) (Ω : Set (Fm PTm 1)) (b d : PTm 1)
     (G : PTm 2) : Prop :=
-  let p : PTm 1 := num p₀
   let z := squareNetwork a p
   let L := volume z.Q b z.m
   let D := inertDegree p
-  let B := septicGrid p₀ d L z.Q (ReducedResidues.labels D) (frameInverse p D one) (b*z.m)
+  let B := septicGrid p d L z.Q (ReducedResidues.labels D) (frameInverse p D one) (b*z.m)
   wordSliceSource Ω p d L B D (num 4) (num 28) (fun e => inst2 G e (var 0))
 
-theorem septic_square_slice_conditions {p₀ : ℕ} (hp : p₀.Prime)
+theorem septic_square_slice_conditions {p : PTm 1}
+    (prime : ([] : List (Fm PTm 1)) ⊢[PRAAx] Primes.prime p)
     (a : FamilyNetwork 1) (b d : PTm 1) (G : PTm 2)
-    (source : squareSliceSource a p₀ (theory M x) b d G) :
-    let p : PTm 1 := num p₀
+    (source : squareSliceSource a p (theory M x) b d G) :
     let z := squareNetwork a p
     let L := volume z.Q b z.m
-    (le one d ∈ theory M x → squareGridMatch a p₀ (theory M x) b d G) ∧
+    (le one d ∈ theory M x → squareGridMatch a p (theory M x) b d G) ∧
     (le one d ∉ theory M x → ∀ e, degreeWord d L e d ∈ theory M x →
       integral p (RationalArithmetic.multiply (natCode (pw p (d+d))) (inst2 G e (var 0))) ∈ theory M x) := by
-  intro p z L
+  intro z L
   let D := inertDegree p
-  have prime := num_prime (Γ := ([] : List (Fm PTm 1))) hp
   refine ⟨?_,integral_constant_slice (maximal M x) G p _ d L (var 0) prime source.1⟩
   intro hd
   obtain ⟨A,j,ha,read⟩ := word_slice_of_live (maximal M x) p d L _ D (D*(one*one))
@@ -92,13 +90,13 @@ theorem septic_square_slice_floor {p₀ : ℕ} (hp : p₀.Prime)
     le (MinorBudget.total MinorBudget.chargeBody A.records W V A.Q) w ∈ theory M x →
     lt d (pw p a.r) ∈ theory M x →
     let R := A.changedRow (fillings T A.records A.Q) r d U L
-    squareSliceSource a p₀ (theory M x) b d L →
+    squareSliceSource a p (theory M x) b d L →
     (nonzero c ∈ theory M x → nonzero (entry R i) ∈ theory M x →
       selectorTariff p A.J D D (p+one) d (slotCost p A.Q b d) w A.fees
         (k - RationalPrimeValuation.value p c) ∈ theory M x) →
     atLeast p k (RationalArithmetic.multiply c (entry R i)) ∈ theory M x := by
   intro p z D A W E T Y r d U hi fits count charge cut R source tariff
-  obtain ⟨pos,initial⟩ := septic_square_slice_conditions hp a b d L source
+  obtain ⟨pos,initial⟩ := septic_square_slice_conditions (num_prime hp) a b d L source
   exact septic_square_grid_floor hp residue a g hJ b hb i V G Z w L c k columns hi fits count charge
     cut pos initial tariff
 

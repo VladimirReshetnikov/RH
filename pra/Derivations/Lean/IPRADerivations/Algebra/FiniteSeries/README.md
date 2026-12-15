@@ -281,6 +281,10 @@ matrix product to prime-power precision.
 
 [RationalCyclicDifferences](RationalCyclicDifferences.lean) lifts the
 selector and the constant coordinate of its product with a vector.
+[RationalPrimeDifferences](RationalPrimeDifferences.lean) lifts the
+internal prime difference product by cyclic multiplication with basis
+vectors. Each stage uses denominator one.
+
 [RationalCyclicGrid](RationalCyclicGrid.lean) assembles a rational table
 on word support from the Fourier copies. The same table works at all
 precisions and for all separated roots of the given period.

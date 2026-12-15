@@ -66,7 +66,7 @@ theorem septic_square_grid_floor {p₀ : ℕ} (hp : p₀.Prime)
     le (MinorBudget.total MinorBudget.chargeBody A.records W V A.Q) w ∈ theory M x →
     lt d (pw p a.r) ∈ theory M x →
     let R := A.changedRow (fillings T A.records A.Q) r d U L
-    (le one d ∈ theory M x → squareGridMatch a p₀ (theory M x) b d L) →
+    (le one d ∈ theory M x → squareGridMatch a p (theory M x) b d L) →
     (le one d ∉ theory M x → ∀ e : PTm 1, degreeWord d U e d ∈ theory M x →
       integral p (RationalArithmetic.multiply (natCode (pw p (d+d))) (inst2 L e (var 0))) ∈ theory M x) →
     (nonzero c ∈ theory M x → nonzero (entry R i) ∈ theory M x →

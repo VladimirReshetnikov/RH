@@ -36,12 +36,11 @@ open Coefficients
 
 open LeanProofs.IPRA.Analysis.RationalPolynomialPrimeIntegral (coefficients)
 
-def squareGridRead (a : FamilyNetwork n) (p₀ : ℕ) (b d A e : PTm n) :=
-  let p := (num p₀ : PTm n)
+def squareGridRead (a : FamilyNetwork n) (p b d A e : PTm n) :=
   let z := squareNetwork a p
   let L := volume z.Q b z.m
   let D := inertDegree p
-  let G := septicGrid p₀ d L z.Q (ReducedResidues.labels D) (frameInverse p D one) (b*z.m)
+  let G := septicGrid p d L z.Q (ReducedResidues.labels D) (frameInverse p D one) (b*z.m)
   wordPowerRead d L (rationalWordTable d L A) G (D*(one*one)) e d
 
 theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
@@ -84,7 +83,7 @@ theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
       ∀ e : PTm n,
         let i := FiniteSeries.wordIndex d L e d
         Γ ⊢[PRAAx] degreeWord d L e d ⟶
-          scaledEntry p k F P t X d (squareGridRead a p₀ b d I e)
+          scaledEntry p k F P t X d (squareGridRead a p b d I e)
           (entry (wordRescale q F P t d L v B) i) := by
   intro p D F k q δ P X A Y
   have prime := num_prime (Γ := Γ) hp
@@ -108,8 +107,8 @@ theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
   refine .impI ?_
   have word : degreeWord d L e d :: Γ ⊢[PRAAx] degreeWord d L e d := .hyp0
   exact scaled_entry_congr (.eqRefl _) ((grid.2 e).wk.impE word)
-    (septic_grid_power hp h3 k F P t Z X d L z.Q K c (b*z.m) I r e d hk.wk hF.wk ht.wk fit.wk hI.wk hr.wk word
-      (le_refl d) orbit.wk)
+    (septic_grid_power p k F P t Z X d L z.Q K c (b*z.m) I r e d prime.wk (LeanProofs.IPRA.Foundations.NumeralPrimes.num_le h3)
+      hk.wk hF.wk ht.wk fit.wk hI.wk hr.wk word (le_refl d) orbit.wk)
 
 #print axioms septic_square_grid_read
 
