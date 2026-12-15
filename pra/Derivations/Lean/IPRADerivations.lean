@@ -416,6 +416,7 @@ import IPRADerivations.Algebra.FiniteSeries.SumActionScale
 import IPRADerivations.Algebra.FiniteSeries.LogWeightRescale
 import IPRADerivations.Algebra.FiniteSeries.ScalarNilpotence
 import IPRADerivations.Algebra.FiniteSeries.RootPowerBlocks
+import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit

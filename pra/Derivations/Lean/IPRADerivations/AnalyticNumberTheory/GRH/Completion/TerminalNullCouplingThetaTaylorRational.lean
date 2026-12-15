@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorCurve
 
 /-! # Read a rational coefficient at an independent prime-power precision
@@ -36,12 +37,7 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def scaledRationalAt (p k F R S X m y : PTm n) :=
-  let q := pw p k
-  let r := scalarResidue p k (multiply (natCode (pw p m)) y)
-  scalarVector q F r (monicPower q F R S X m)
-ipra_subst scaledRationalAt [pw,subst_scalarResidue,subst_multiply,subst_natCode,subst_scalarVector,
-  subst_monicPower]
+export LeanProofs.IPRA.Algebra.FiniteSeries (scaledRationalAt subst_scaledRationalAt)
 
 theorem taylor_rational_at (p k F R S X m A h y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)

@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorRational
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticSeries
-import IPRADerivations.Algebra.FiniteSeries.ScalarPowerSeries
 
 /-! # One scaled rational series for all coefficients of a corrected curve
 
@@ -37,24 +36,8 @@ open RationalQuadraticExponential (series series_at subst_series)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def scaledRationalBody : PTm 2 :=
-  let p := fstT (fstT (var 1))
-  let k := sndT (fstT (var 1))
-  let y := entry (sndT (var 1)) (var 0)
-  scalarResidue p k (multiply (natCode (pw p (var 0))) y)
-
-def scaledRationalSeries (p k F R S X d Y : PTm n) :=
-  scalarPowerSeries scaledRationalBody (pw p k) F R S X (succ d) (pairT (pairT p k) Y)
-ipra_subst scaledRationalSeries [subst_scalarPowerSeries,pw]
-
-theorem scaled_rational_at (p k F R S X d Y m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
-    Γ ⊢[PRAAx] entry (scaledRationalSeries p k F R S X d Y) m ≐
-      scaledRationalAt p k F R S X m (entry Y m) := by
-  refine (scalar_power_at scaledRationalBody _ _ _ _ _ _ _ _ (Common.lt_succ_of_le hm)).eqTrans ?_
-  have e : Γ ⊢[PRAAx] inst2 scaledRationalBody m (pairT (pairT p k) Y) ≐
-      scalarResidue p k (multiply (natCode (pw p m)) (entry Y m)) := by
-    ipra_eval [scaledRationalBody,subst_scalarResidue,subst_multiply,subst_natCode,pw,subst_entry]
-  ipra_rw [e] using [subst_coeffScale]
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (scaledRationalBody scaledRationalSeries subst_scaledRationalSeries scaled_rational_at)
 
 theorem weighted_rational_series (p k F R S X d T A h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -87,7 +70,6 @@ theorem curve_rational_series (p k F R S X d a A h : PTm n)
     (weighted_rows_of_raw _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) rows)
 
 #print axioms weighted_rational_series
-#print axioms scaled_rational_at
 #print axioms curve_rational_series
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

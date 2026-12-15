@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContributionResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalarDrop
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedJet
@@ -55,6 +56,23 @@ def rescaledCoefficient (p D d R S U y : PTm n) :=
   let c := scalarResidue p (d+d) (multiply (natCode (pw p (d+t))) y)
   scalarVector q D c (parameterPart q D R S X U t (rem d D))
 
+/-- For inputs already integral after clearing by p^d, the ordinary
+scaled power and the block form compute exactly the same code. -/
+theorem rescaled_of_power (p D I d R S U V y : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (packet : Γ ⊢[PRAAx] parameterPacket (pw p (d+d)) p D I R S U V)
+    (hi : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p d)) y)) :
+    let q := pw p (d+d)
+    let X := MonicBasis.basis q D one
+    Γ ⊢[PRAAx] integral p (multiply (natCode (pw p (d+quo d D))) y) ⋏
+      scaledRationalAt p (d+d) D R S X d y ≐ rescaledCoefficient p D d R S U y := by
+  intro q X
+  have params := packet.andE₂.andE₂.andE₂.andE₂.andE₂
+  have hD := le_trans Common.one_le_two params.andE₁
+  exact scaled_rational_split p (d+d) D R S D X U d (quo d D) (rem d D) y hp
+    packet.andE₂.andE₁ hD params.andE₂.andE₁ (div_mod_at (Common.pos_of_one_le hD)).andE₁
+    params.andE₂.andE₂.andE₂.andE₁ hi
+
 theorem rescaled_target (p D I d R S U V y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (packet : Γ ⊢[PRAAx] parameterPacket (pw p (d+d)) p D I R S U V)
@@ -87,6 +105,7 @@ theorem rescaled_read (p D I d L R S U V Y j l y : PTm n)
   entry_congr ((product_congr _ _ _ (.eqRefl _) top).eqTrans
     (rescaled_target p D I d R S U V y hp packet hi)) (.eqRefl _)
 
+#print axioms rescaled_of_power
 #print axioms rescaled_target
 #print axioms rescaled_read
 
