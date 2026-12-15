@@ -1006,6 +1006,7 @@ sums. [RationalRootConvolution](RationalRootConvolution.lean) compares
 the stored rational polynomial product with modular jet multiplication.
 [RationalRootDescent](RationalRootDescent.lean) retracts a scaled entry
 when the forward map preserves powers and natural scalars.
+[RationalRootUnscale](RationalRootUnscale.lean) reverses an invertible change of variable at a single word, including zero reads in arbitrary degrees.
 [RationalRootUnit](RationalRootUnit.lean) and
 [RationalRootWindow](RationalRootWindow.lean) handle zero extension,
 including the singleton polynomial 1.
