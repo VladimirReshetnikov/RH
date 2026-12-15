@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.InverseStep
 
 /-!
@@ -65,11 +66,7 @@ theorem subst_coef (p w j : PTm k) :
     Syn.subst σ (coef p w j) = coef (Syn.subst σ p) (Syn.subst σ w) (Syn.subst σ j) := by
   simp only [coef, rem, quo, pw, subst_ap2]
 
-theorem subst_inv (c q : PTm k) :
-    Syn.subst σ (PowerResidue.inv c q) = PowerResidue.inv (Syn.subst σ c) (Syn.subst σ q) := by
-  simp only [PowerResidue.inv, PowerResidue.bS, PowerResidue.bT, PowerResidue.bC, Bezout.subst_cur, subst_eqb, gcd,
-    subst_ex2, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, PTm.subst_pred, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+export ModularArithmetic (subst_inv)
 
 theorem subst_scl (p e α : PTm k) :
     Syn.subst σ (scl p e α) = scl (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ α) := by
