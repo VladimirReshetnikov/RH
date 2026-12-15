@@ -14,6 +14,12 @@ open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)} {q p t : PTm n}
 
+theorem scaled_action_congr (F a A B : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (eq : Γ ⊢[PRAAx] coeffScale q F t A ≐ coeffScale q F t B) :
+    Γ ⊢[PRAAx] coeffScale q F t (coeffScale q F a A) ≐ coeffScale q F t (coeffScale q F a B) :=
+  (scale_interchange _ _ _ _ _ hq).eqTrans
+    ((scalar_right_congr _ _ _ eq).eqTrans (scale_interchange _ _ _ _ _ hq))
+
 theorem scaled_product_congr (F R S A B X Y : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hF : Γ ⊢[PRAAx] le one F)
     (left : Γ ⊢[PRAAx] coeffScale q F t A ≐ coeffScale q F t X)
@@ -53,6 +59,7 @@ theorem scaled_residue (F a A : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   refine (scalar_right_congr _ _ _ add).eqTrans ((scalar_sum_vec _ _ _ _ _ hq).eqTrans ?_)
   exact (sum_congr _ _ z (.eqRefl _)).eqTrans (zero_scalar _ _ _ _ hq)
 
+#print axioms scaled_action_congr
 #print axioms scaled_product_congr
 #print axioms scaled_sum_congr
 #print axioms scaled_residue

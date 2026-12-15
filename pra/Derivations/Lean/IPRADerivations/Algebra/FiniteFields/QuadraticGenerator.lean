@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.FiniteFields.Quadratic
 import IPRADerivations.Algebra.FiniteFields.GeneratorPowers
+import IPRADerivations.Algebra.FiniteFields.Words.ScalarAction
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorDigits
 
 /-! Both coordinates of a primitive quadratic word are positive.
@@ -23,6 +24,21 @@ theorem coordinates (h : Γ ⊢[PRAAx] valid p two c) (hg : Γ ⊢[PRAAx] lt g (
   unfold Annihilator.trunc at read
   ipra_rw [pw_one_eq,basis_word] at read using [subst_plus,subst_mul]
   exact read.eqTrans (Division.div_mod_of_lt (Common.pos_of_one_le (pw_one_le (pos h) two)) hg).andE₂
+
+theorem quadratic_product_expansion (x y : PTm n)
+    (h : Γ ⊢[PRAAx] valid p two c) (hx : Γ ⊢[PRAAx] lt x (pw p two))
+    (hy : Γ ⊢[PRAAx] lt y (pw p two)) :
+    let M := mul p two c
+    Γ ⊢[PRAAx] M x y ≐ plus p two (M (coef p x zero) y) (M (coef p x one) (M p y)) := by
+  have a := lt_of_lt_of_le (coef_lt p x one (pos h)) (le_base_pw le_one_two)
+  have b := lt_congr (basis_word p) (.eqRefl _) (full_lt (base h) (zero_lt_pw (pos h) one))
+  dsimp only
+  refine (comm h x y).eqTrans ?_
+  have e := coordinates h hx
+  have expand := distribute h y (rem x p) (mul p two c (coef p x one) p)
+  ipra_rw [e,comm h y (rem x p),comm h y (mul p two c (coef p x one) p),
+    assoc h a b hy,← constant_digit (pos h) x] at expand using [subst_mul,subst_plus]
+  exact expand
 
 theorem square_basis_multiple (h : Γ ⊢[PRAAx] valid p two c) (hb : Γ ⊢[PRAAx] lt b p) :
     Γ ⊢[PRAAx] mul p two c (mul p two c b p) (mul p two c b p) ≐
@@ -70,6 +86,7 @@ theorem primitive_word (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p)
   .andI (cyclic v) (positive_coordinates v (rem_lt _ _ (pos v)) (cyclic v))
 
 #print axioms coordinates
+#print axioms quadratic_product_expansion
 #print axioms imaginary_square
 #print axioms positive_coordinates
 #print axioms primitive_word
