@@ -696,6 +696,8 @@ degree-seven map.
 
 [SepticTangent](SepticTangent.lean) proves the complete tangent-coordinate conditions at degree seven over any commutative ring with k² = 7 and a² = 3k. The explicit Bézout identity and pullback use no square root of −1.
 
+[FourthRootLift](FourthRootLift.lean) corrects a fourth power across a nilpotent error using two quadratic corrections. [PrimePowerFourthRoot](PrimePowerFourthRoot.lean) reads the corrected identity on coefficient codes at an arbitrary positive prime-power precision.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
