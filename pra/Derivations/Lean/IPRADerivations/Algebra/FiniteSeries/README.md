@@ -598,6 +598,11 @@ normalized trace of the selected input vector from the transform values.
 single integral prefactor for the selected trace when each frequency
 has a vector prefactor for the same power of the right factor.
 
+[Translation of rational traces](RationalTraceTranslation.lean) cancels a common
+offset on all live coordinates. [Cyclic trace comparison](RationalCyclotomicTrace.lean)
+tests the difference against its value at zero. Every phase has the same trace on
+the two inputs when they differ by a multiple of the all-ones vector.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

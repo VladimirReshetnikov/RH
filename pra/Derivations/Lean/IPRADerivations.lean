@@ -321,6 +321,8 @@ import IPRADerivations.Algebra.FiniteAlgebra.CyclicRotation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalCyclicShift
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicAction
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseOrbit
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceTranslation
+import IPRADerivations.Algebra.FiniteSeries.RationalCyclotomicTrace
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalUnitPermutation
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseFrequency
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseKernel
