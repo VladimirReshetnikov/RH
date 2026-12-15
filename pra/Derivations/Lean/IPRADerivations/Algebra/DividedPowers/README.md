@@ -672,6 +672,8 @@ any modular coefficient system. [DescendedSepticData](DescendedSepticData.lean)
 obtains such a certificate from the four arrays of the marked
 degree-seven map.
 
+[RamifiedActionExistence](RamifiedActionExistence.lean) chooses the leading multiplier of a prime-degree odd coordinate in the prime residue field. At any precision where projection kills the speed, a realization of the integral model supplies the iPRA scalar action.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
