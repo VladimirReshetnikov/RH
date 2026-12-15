@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoicesSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoicesDegree
 
@@ -39,11 +40,7 @@ open RationalSumLinearity (scaled_term sum_homogeneous scaledBody scaledSum)
 open TerminalJetExponential (residue subst_residue subst_scalar summand series)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem rectangle_bounds (a b t : PTm n) (ht : Γ ⊢[PRAAx] lt t (a*b)) :
-    Γ ⊢[PRAAx] lt (quo t b) a ⋏ lt (rem t b) b := by
-  have pos := OrderTactics.one_le_of_mul_right (le_trans (Common.one_le_succ _) ht)
-  exact .andI (Division.quo_lt_of_lt_mul (Common.pos_of_one_le pos)
-    (lt_congr (.eqRefl _) (mul_comm _ _) ht)) (rem_lt _ _ pos)
+export LeanProofs.IPRA.Foundations.DivisionBounds (rectangle_bounds)
 
 theorem series_cell_code (p D I M x W N R k r i t : PTm n) :
     let w := mixWidth M R i
@@ -89,7 +86,6 @@ theorem mixed_live (p N A J B m W R i k d t : PTm n)
   exact .andI low (.andI (multiply_congr (select_one _ _ _ (eqb_of_eq low)) (.eqRefl _))
     (.impI (h.wk.impE ((multiply_congr (.eqRefl _) Prf.hyp0).eqTrans (multiply_zero_right _)))))
 
-#print axioms rectangle_bounds
 #print axioms series_cell_code
 #print axioms series_cell_live
 #print axioms mixed_live

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.SumAlgebra
 
 /-!
@@ -40,8 +41,7 @@ theorem pmod_eq_rem (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     Γ ⊢[PRAAx] pmod x p ≐ rem x p :=
   mod_eq_at x (Common.pos_of_one_le hp)
 
-theorem rem_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (rem x p) p :=
-  Prf.andE₂ (div_mod_at (x := x) (Common.pos_of_one_le hp))
+export LeanProofs.IPRA.Foundations.DivisionBounds (rem_lt)
 
 theorem pmod_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (pmod x p) p :=
   lt_congr (pmod_eq_rem x p hp).eqSymm (.eqRefl _) (rem_lt x p hp)
