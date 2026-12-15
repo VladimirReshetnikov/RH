@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLiftedTable
+import IPRADerivations.Algebra.FiniteSeries.ProjectedTable
+import IPRADerivations.Algebra.FiniteSeries.QuadraticFrobenius
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReducedProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaResidueEmbedding
 
 /-! # Lift the univariate test from a parameter packet

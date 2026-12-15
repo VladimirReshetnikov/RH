@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ProjectedTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedEntry
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectRow
 
@@ -23,12 +24,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def projectedTable (f : PTm 2) (p I d x A : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift (succ d)) ⟶
-    scalarVector (Syn.shift p) (Syn.shift I) one (inst2 f (var 0) (Syn.shift x)) ≐
-      entry (Syn.shift A) (var 0))
-ipra_subst projectedTable [Syn.subst_shift,Syn.shift_subst,subst_scalarVector,subst_inst2,subst_entry]
 
 def reducedProducts (p I F r t d L Z B A E : PTm n) :=
   let N := wordLength (Syn.shift d) (Syn.shift L)
@@ -89,7 +84,6 @@ theorem entries_of_products (f : PTm 2) (p I q D R S U V F r t d L Z B x A E : P
   ipra_scope i sh Δ shifting [Z]
   exact (projected_product_at f _ _ _ _ _ _ _ _ _ _ Z' _ _ i packet table hi).eqTrans (eq.allOpen.wk.impE hi)
 
-#print axioms subst_projectedTable
 #print axioms subst_reducedProducts
 #print axioms projected_product_at
 #print axioms products_of_entries

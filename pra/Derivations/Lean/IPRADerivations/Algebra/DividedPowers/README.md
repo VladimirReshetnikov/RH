@@ -802,6 +802,16 @@ and the rows above degree two, including the shift of the degree class.
 slope coefficients at arbitrary rescaling element and positive period.
 The inert specialization reads all degrees above p in one formula.
 
+## The correction program at quartic primes
+
+[LogCorrectionProgram](LogCorrectionProgram.lean) packages a bounded
+coefficient proof as a single program. The output supplies the order
+bound, the [slope equations](TranslatedSlopeRows.lean) and the
+[projected table](../FiniteSeries/ProjectedTable.lean).
+[SepticSquareCorrection](SepticSquareCorrection.lean) constructs this
+program and the twist for the same quartic parameter at each fixed
+prime in the classes 5, 13 and 17 modulo 28.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

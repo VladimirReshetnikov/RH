@@ -50,7 +50,7 @@ theorem slope_tests_of_rows (f : PTm 2) (p d D I R S U V a h m x : PTm n)
     subst_slopeTarget,subst_slopeData,pw]
   ipra_scope j sh Δ shifting [x]
   have row := rows.allOpen.wk2.impE hi
-  simp only [Syn.shift,subst_monicPower,MonicBasis.subst_basis,subst_slopeData,subst_pairT,pw,
+  simp only [Syn.shift,subst_coeffPower,MonicBasis.subst_basis,subst_slopeData,subst_pairT,pw,
     subst_ap2,PTm.subst_add,PTm.subst_succ,one,PTm.subst_zero] at row
   exact slope_necessary _ _ _ _ _ _ _ _ _ (inst2 f j x') _ hp hj pkt row
 

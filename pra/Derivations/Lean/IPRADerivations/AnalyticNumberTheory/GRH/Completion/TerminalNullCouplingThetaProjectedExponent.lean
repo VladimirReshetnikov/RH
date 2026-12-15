@@ -1,5 +1,4 @@
-import IPRADerivations.Algebra.FiniteSeries.FrobeniusProjection
-import IPRADerivations.Algebra.FiniteSeries.FrobeniusProducts
+import IPRADerivations.Algebra.FiniteSeries.QuadraticFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCancellation
@@ -24,16 +23,6 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem inert_exponent (p F R S N A Y L E T a : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F))
-    (hA : Γ ⊢[PRAAx] jetVanish p F N A a) (hY : Γ ⊢[PRAAx] jetVanish p F N Y a)
-    (endAt : Γ ⊢[PRAAx] le N (a*pw p T))
-    (eqn : Γ ⊢[PRAAx] Y ≐ jetAdd p F N (jetPower p F R S N A one) (jetPower p F R S N Y (pw p two)))
-    (factor : Γ ⊢[PRAAx] E ≐ jetAct p F R S N L (jetPower p F R S N Y (succ p))) :
-    Γ ⊢[PRAAx] E ≐ jetAct p F R S N L (gapRows p F R S N A p two T) :=
-  factor.eqTrans (jet_act_congr _ _ _ _ _ (.eqRefl _)
-    (frobenius_odd_gaps _ _ _ _ _ _ _ _ _ hp hF hR hA hY endAt eqn))
-
 theorem ramified_exponent (p F R S N A Y L E t a : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F))
     (hA : Γ ⊢[PRAAx] jetVanish p F N A a) (hY : Γ ⊢[PRAAx] jetVanish p F N Y a)
@@ -55,7 +44,6 @@ theorem ramified_exponent (p F R S N A Y L E t a : PTm n)
   exact recover.eqTrans ((jet_act_congr _ _ _ _ _ (.eqRefl _) square).eqTrans
     (jet_act_add _ _ _ _ _ _ _ _ pos))
 
-#print axioms inert_exponent
 #print axioms ramified_exponent
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

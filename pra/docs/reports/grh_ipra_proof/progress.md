@@ -1435,3 +1435,20 @@ key inequality is j p^j p(j−1) < p^(2d). It allows the error to be
 written as c p H for the derivative weight c, and the correction
 uses X^(p²−1−(p+1)) U⁻¹ H. The program for all rows and the quartic
 specialization still have to be assembled.
+
+## Quartic correction program and twist
+
+[septic_square_correction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareCorrection.lean)
+chooses b before the truncation order d for each fixed prime in classes
+5, 13 and 17 modulo 28. For every positive d the same X, curve
+coefficient and quadratic correction give the integral twist, the
+correction order, every exact slope equation and the full projected
+coefficient table. The proof uses X = Z⁴ − 63 at width 4(p²−1).
+The projection uses the actual reduced relation and the horizontal
+derivative at p−1.
+
+The [matrix-row substitution](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticFrobeniusForms.lean)
+and [change of coefficient table](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ProjectedTable.lean)
+are available separately. Identification with the common global
+coefficients, uniformity in the prime and the two determinant bounds
+remain open.

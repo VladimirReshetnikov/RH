@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReducedInert
+import IPRADerivations.Algebra.FiniteSeries.QuadraticFrobeniusForms
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedForm
 import IPRADerivations.Algebra.FiniteSeries.EvaluationHalf
 

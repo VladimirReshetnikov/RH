@@ -230,7 +230,7 @@ total degree.
 Put \texttt{m\ =\ p−1} in the odd ramified case and \texttt{m\ =\ p²−1} in the inert
 case. Use the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSlope.lean}{coefficient formula} (\code{slope_coefficient}) to set
 \texttt{u₀\ =\ 0} and \texttt{uⱼ\ =\ −p\ V\_\allowbreak{}\{j−1\}\ +\ {[}j=2{]}\ 2ph} for \texttt{j\ \textgreater{}\ 0}.
-\adecl{TerminalNullCouplingThetaSlopeRows}{slopeRows} asks for the following equalities
+\amod{Algebra/DividedPowers/TranslatedSlopeRows}{TranslatedSlopeRows.slopeRows} asks for the following equalities
 in the original coefficient algebra through degree \texttt{d}.
 
 \begin{verbatim}
@@ -321,7 +321,7 @@ y(t) = ∑_{0 ≤ i < d} (αt)^(u^i)  mod t^(d+1).
 \end{verbatim}
 
 The next power has degree greater than \texttt{d}, so this solves
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusMonomial.lean}{\texttt{y\ =\ αt\ +\ y\^{}u}} (\code{linear_frobenius_series}). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedInert.lean}{inert
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FrobeniusMonomial.lean}{\texttt{y\ =\ αt\ +\ y\^{}u}} (\code{linear_frobenius_series}). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticFrobenius.lean}{inert
 exponent} (\code{inertSeries}) is \texttt{λ\ y\^{}(p+1)}.
 At an \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedRamified.lean}{odd ramified prime} (\code{ramifiedExponentSeries}) use \texttt{λ\ y²}
 and halve its quadratic coefficient. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationHalf.lean}{halved prefix} (\code{eval_half_square})
