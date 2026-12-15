@@ -79,11 +79,9 @@ theorem ramified_realization {L : Type*} [CommRing L] [IsDomain L] [IsIntegrally
   have div := ModularArithmetic.base_divides_power _ _ hp.andE₁ hk
   have hi : Γ ⊢[PRAAx] le one I := Common.one_le_monus_of_lt one p hp.andE₁
   have size : Γ ⊢[PRAAx] succ I ≐ p := by
-    have period : Γ ⊢[PRAAx] I ≐ pred p :=
-      (monus_succ p zero).eqTrans (congrPred (monus_zero p))
+    have period : Γ ⊢[PRAAx] I ≐ pred p := PhiLower.monus_one_eq_pred p
     exact (congrSucc period).eqTrans (Common.pos_of_two_le hp.andE₁).eqSymm
-  have width : Γ ⊢[PRAAx] le two I := Common.le_of_lt_succ
-    (le_congr (.eqRefl _) size.eqSymm (PhiLower.three_le_of_odd_prime hp odd))
+  have width := PhiLower.two_le_odd_prime_sub_one hp odd
   have signed := ramified_signed_action q p I S j b hp.andE₁ hq div width
     (ModularArithmetic.prime_power_inverse p (d+d) b hp hk hb)
   have hom := packet_hom _ _ _ _ _ _ _ _ signed.andE₁.andE₁

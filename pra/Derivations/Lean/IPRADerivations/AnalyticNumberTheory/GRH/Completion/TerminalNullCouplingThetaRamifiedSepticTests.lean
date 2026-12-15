@@ -71,11 +71,9 @@ theorem ramified_septic_tests (d S w : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   have odd : Γ ⊢[PRAAx] rem p two ≐ one := (div_mod_unique (z := succ (succ (succ (succ (succ two))))) (q := succ two)
       (r := one) (K' := one) (by ipra_ring) (le_refl two)).andE₂
   have idx := Common.pos_of_two_le hp.andE₁
-  have period : Γ ⊢[PRAAx] I ≐ pred p := by
-    ipra_lc natEq idx - natEq (eq_add_of_le (le_trans Common.one_le_two hp.andE₁))
+  have period : Γ ⊢[PRAAx] I ≐ pred p := PhiLower.monus_one_eq_pred p
   have index := (congrSucc period).eqTrans idx.eqSymm
-  have width : Γ ⊢[PRAAx] le two I := Common.le_of_lt_succ
-    (le_congr (.eqRefl _) index.eqSymm (PhiLower.three_le_of_odd_prime hp odd))
+  have width := PhiLower.two_le_odd_prime_sub_one hp odd
   have dim : Γ ⊢[PRAAx] D ≐ I*two := by unfold D; ipra_ring
   have pack := ramified_unit_packet p k I S hp (le_trans hd (le_add_right d d)) width
   have act := ramified_septic_action k D I R S (L u) V d hd pack.andE₁ index dim pack.andE₂

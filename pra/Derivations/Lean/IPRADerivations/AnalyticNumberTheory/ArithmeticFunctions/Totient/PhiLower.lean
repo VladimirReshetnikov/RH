@@ -64,6 +64,18 @@ theorem three_le_of_odd_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : �
     (congrAp2 remF Prf.hyp0.eqSymm (.eqRefl _)).eqTrans (dvd_self' two_pos')
   exact succ_ne_zero' _ (hodd.wk.eqSymm.eqTrans r)
 
+theorem monus_one_eq_pred (p : PTm n) : Γ ⊢[PRAAx] monus p one ≐ pred p :=
+  (monus_succ p zero).eqTrans (congrPred (monus_zero p))
+
+theorem two_le_odd_prime_sub_one {p : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (odd : Γ ⊢[PRAAx] rem p two ≐ one) : Γ ⊢[PRAAx] le two (monus p one) :=
+  Common.le_of_lt_succ
+    (le_congr (.eqRefl _) ((Common.pos_of_two_le hp.andE₁).eqTrans
+      (congrSucc (monus_one_eq_pred p).eqSymm)) (three_le_of_odd_prime hp odd))
+
+#print axioms monus_one_eq_pred
+#print axioms two_le_odd_prime_sub_one
+
 /-- `2` is prime. -/
 theorem prime_two : Γ ⊢[PRAAx] prime (two : PTm n) := by
   have d := lpf_dvd (Γ := Γ) (zero : PTm n)

@@ -74,12 +74,8 @@ theorem ramified_prime_tests (p d S a b f A m P Q : PTm n)
   obtain ⟨rows,test⟩ := data
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans hp.andE₁ (le_base_pw hk)
-  have idx := Common.pos_of_two_le hp.andE₁
-  have period : Γ ⊢[PRAAx] I ≐ pred p :=
-    (monus_succ p zero).eqTrans (congrPred (monus_zero p))
-  have width : Γ ⊢[PRAAx] le two I := Common.le_of_lt_succ
-    (le_congr (.eqRefl _) (idx.eqTrans (congrSucc period.eqSymm))
-      (PhiLower.three_le_of_odd_prime hp odd))
+  have period : Γ ⊢[PRAAx] I ≐ pred p := PhiLower.monus_one_eq_pred p
+  have width := PhiLower.two_le_odd_prime_sub_one hp odd
   have hD := le_trans Common.one_le_two (le_trans width (le_add_right I I))
   have hR := weighted_root_lt q p D u (le_trans Common.one_le_two hq) hD
   have seed := primitive_scalar_lift p (d+d) D R S hp hk hD hR

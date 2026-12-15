@@ -57,12 +57,8 @@ theorem ramified_scalar_tests (p d S a b f w h A : PTm n)
         (curveSeries p (d+d) D R S X d a h) ⋏
       ramifiedLogResult p d D I R S V a h A := by
   intro q j I D u R L P V X
-  have h₃ := PhiLower.three_le_of_odd_prime hp odd
-  have idx := Common.pos_of_two_le hp.andE₁
-  have period : Γ ⊢[PRAAx] I ≐ pred p := by
-    ipra_lc natEq idx - natEq (eq_add_of_le (le_trans Common.one_le_two hp.andE₁))
-  have width : Γ ⊢[PRAAx] le two I :=
-    Common.le_of_lt_succ (le_congr (.eqRefl _) (idx.eqTrans (congrSucc period.eqSymm)) h₃)
+  have period : Γ ⊢[PRAAx] I ≐ pred p := PhiLower.monus_one_eq_pred p
+  have width := PhiLower.two_le_odd_prime_sub_one hp odd
   have both := ramified_scalar_twist p d S a b f w h hp hd hb width hw (.andI data.andE₁ data.andE₂.andE₁)
   have dim : Γ ⊢[PRAAx] D ≐ I*two := by unfold D; ipra_ring
   have third := ramified_seed_log p d D I R S (L u) V a w h A hp odd hd both.andE₁ period dim

@@ -75,11 +75,7 @@ theorem ramified_bounded_model {L : Type*} [CommRing L] [IsDomain L] [IsIntegral
   have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd ⟨r, degree.symm⟩
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans hp.andE₁ (le_base_pw hk)
-  have period : Γ ⊢[PRAAx] I ≐ pred p :=
-    (monus_succ p zero).eqTrans (congrPred (monus_zero p))
-  have width : Γ ⊢[PRAAx] le two I := Common.le_of_lt_succ
-    (le_congr (.eqRefl _) ((Common.pos_of_two_le hp.andE₁).eqTrans (congrSucc period.eqSymm))
-      (PhiLower.three_le_of_odd_prime hp odd))
+  have width := PhiLower.two_le_odd_prime_sub_one hp odd
   have signed := ramified_signed_action q p I S j b hp.andE₁ hq
     (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk) width
     (ModularArithmetic.prime_power_inverse p (d+d) b hp hk hb)
