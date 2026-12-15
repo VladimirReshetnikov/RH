@@ -71,7 +71,7 @@ theorem three_grid_target (v : FamilyNetwork n) (b d S s t A W r e j G : PTm n)
     P e d j raw G hp hk hD hR (num_le (a := 1) (b := 28) (by decide))
     (.impI (not_dvd_num 28 3 (by decide) (by decide) (.eqRefl _) .hyp0)) w (le_refl d) ?_
     (septic_three_inverse _ _ _ _ hk hD hR) (septic_three_fourth_power _ _ _ _ hk hD hR) ?_ value
-  · exact (jet_mul_comm _ _ _ _ _ _ _ pos hD).eqTrans (monic_jet_mul_unit _ _ _ _ _ _ _ hq hD hR)
+  · exact (jet_mul_comm _ _ _ _ _ _ _ pos hD).eqTrans (jet_product_unit_right _ _ _ _ _ _ _ hq hD hR)
   · exact scaled_entry_congr (.eqRefl _) matchAt
       (three_grid_descent v b d S s t A r e d hd hr w (le_refl d) ha)
 

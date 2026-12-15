@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIntegralTwist
+import IPRADerivations.Algebra.FiniteSeries.IntegralTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMap
 
 /-! # Evaluate the computed witness in either coefficient algebra -/
@@ -21,8 +22,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def witnessAt (p k F R S d L z g Y Z : PTm n) :=
-  evalJet (pw p k) F R S d (wordLength d L) Z (twistWitness p k F R S d z g Y)
-ipra_subst witnessAt [pw,subst_evalJet,subst_wordLength,subst_twistWitness]
+  evalJet (pw p k) F R S d (wordLength d L) Z (integralTwistWitness p k F R S d z g Y)
+ipra_subst witnessAt [pw,subst_evalJet,subst_wordLength,subst_integralTwistWitness]
 
 theorem relation_of_integral_twist (p k F R S d L e z g Y Z A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))

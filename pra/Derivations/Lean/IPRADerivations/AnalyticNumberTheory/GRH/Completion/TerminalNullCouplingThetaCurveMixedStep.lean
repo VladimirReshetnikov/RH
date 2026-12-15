@@ -52,7 +52,7 @@ theorem curve_mixed_iff (p k F R S X d a h α δ l m : PTm n)
   · exact fun eq => ⟨indexQuotient p F (succ d) U, of_jet_congr c eq⟩
   · intro hit
     have div := (index_divisible_iff_dilation p k F R S d U hp hd hk hF hR hu).mpr hit
-    have norm := (monic_jet_mul_unit_as_scale_one q F R S (succ d) U hq hF hR).eqSymm.eqTrans hu.fixed
+    have norm := (jet_mul_unit_as_scale_one q F R S (succ d) U hq hF hR).eqSymm.eqTrans hu.fixed
     exact jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) norm div
 
 theorem curve_mixed_horizontal_step (p k F R S X d a h α δ l m : PTm n)

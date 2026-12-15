@@ -37,7 +37,7 @@ theorem index_divisible_iff_dilation (p k F R S d T : PTm n)
   intro q hq c ht
   constructor
   · intro div
-    have norm := (monic_jet_mul_unit_as_scale_one q F R S (succ d) T hq hF hR).eqSymm.eqTrans ht.fixed
+    have norm := (jet_mul_unit_as_scale_one q F R S (succ d) T hq hF hR).eqSymm.eqTrans ht.fixed
     exact ⟨indexQuotient p F (succ d) T, of_jet_congr c
       (jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) norm div)⟩
   · intro h
@@ -64,7 +64,7 @@ theorem translated_x_dilation (p k F R S X d a : PTm n)
     IsDilation c p (ofJet c (jetRescale q F R S (succ d) X (translatedX p k F R S d a))) := by
   intro q hq c
   let y := jetRescale q F R S (succ d) X (translatedCoordinate p k F R S d a)
-  have fixed := (monic_jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
+  have fixed := (jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
     (jet_rescale_fixed _ _ _ _ _ _ _ hq hF hR)
   have lift := jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) fixed div
   refine ⟨evalJet q F R S d (succ d) (indexQuotient p F (succ d) y)

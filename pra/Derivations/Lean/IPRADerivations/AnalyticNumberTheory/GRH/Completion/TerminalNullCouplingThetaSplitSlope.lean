@@ -47,8 +47,8 @@ theorem split_slope_unit (p k F R S d L a h Z : PTm n)
     let U := splitSlope p k F R S d L a h Z
     Γ ⊢[PRAAx] jetMul q F R S N U (jetUnit q F R S N) ≐ U := by
   have pos := le_trans Common.one_le_two hq
-  exact jet_add_unit _ _ _ _ _ _ _ pos (monic_jet_mul_unit _ _ _ _ _ _ _ hq hF hR)
-    (jet_scale_unit _ _ _ _ _ _ _ pos (monic_jet_act_unit _ _ _ _ _ _ _ hq hF hR))
+  exact jet_add_unit _ _ _ _ _ _ _ pos (jet_product_unit_right _ _ _ _ _ _ _ hq hF hR)
+    (jet_scale_unit _ _ _ _ _ _ _ pos (jet_action_unit_right _ _ _ _ _ _ _ hq hF hR))
 
 theorem log_euler_split (p k F R S d L a h Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))

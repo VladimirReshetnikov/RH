@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIntegralTwist
+import IPRADerivations.Algebra.FiniteSeries.IntegralTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
 import IPRADerivations.Algebra.FiniteSeries.TwistQuotientFactor
 
 /-! # Integral twist from a factor of the rescaled series

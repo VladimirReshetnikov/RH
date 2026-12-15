@@ -59,7 +59,7 @@ theorem quadratic_derivative (p k F R S d L h Z : PTm n)
   refine (jet_act_congr _ _ _ _ _ (coeff_unit_power _ _ _ _ _ hq hF hR) e).eqTrans ?_
   refine (jet_act_scale _ _ _ _ _ _ _ _ pos hF).eqTrans (jet_scale_congr _ _ _ (.eqRefl _) ?_)
   exact (jet_const_mul _ _ _ _ _ _ _ pos).eqSymm.eqTrans
-    ((jet_mul_comm _ _ _ _ _ _ _ pos hF).eqTrans (monic_jet_act_unit _ _ _ _ _ _ _ hq hF hR))
+    ((jet_mul_comm _ _ _ _ _ _ _ pos hF).eqTrans (jet_action_unit_right _ _ _ _ _ _ _ hq hF hR))
 
 #print axioms euler_quadratic
 #print axioms quadratic_derivative

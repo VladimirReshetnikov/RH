@@ -1,7 +1,8 @@
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalarTwist
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRatioFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveMixedGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIntegralTwist
+import IPRADerivations.Algebra.FiniteSeries.IntegralTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
 
 /-! # Integral twists at prime-field scalar speeds
 

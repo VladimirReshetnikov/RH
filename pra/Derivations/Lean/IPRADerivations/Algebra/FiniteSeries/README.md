@@ -535,6 +535,11 @@ for the evaluation of one series on each row of a matrix.
 divisibility of normalized series through a change of coefficients
 that preserves natural scaling.
 
+[UnitReduction](UnitReduction.lean) identifies multiplication by the
+unit with scaling by one when that identity holds on coefficients.
+[IntegralTwist](IntegralTwist.lean) computes a witness from exact
+quotients and proves the converse under a precision bound.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

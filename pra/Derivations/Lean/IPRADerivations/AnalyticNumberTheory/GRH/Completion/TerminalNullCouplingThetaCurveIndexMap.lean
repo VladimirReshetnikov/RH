@@ -42,7 +42,7 @@ theorem jet_map_curve_index (φ : PTm 2) (p k D R S J r s x X d a : PTm n)
   let Y := jetRescale q D R S (succ d) X (translatedCoordinate p k D R S d a)
   have pos := le_trans Common.one_le_two hq
   have fixed := jet_rescale_fixed q D R S (succ d) X (translatedCoordinate p k D R S d a) hq hD hR
-  have norm := (monic_jet_mul_unit_as_scale_one q D R S (succ d) Y hq hD hR).eqSymm.eqTrans fixed
+  have norm := (jet_mul_unit_as_scale_one q D R S (succ d) Y hq hD hR).eqSymm.eqTrans fixed
   have lift := jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) norm div
   have act := (jet_const_mul q D R S (succ d) (coeffUnit q D R S) Y pos).eqSymm.eqTrans
     ((jet_mul_comm _ _ _ _ _ _ _ pos hD).eqTrans fixed)

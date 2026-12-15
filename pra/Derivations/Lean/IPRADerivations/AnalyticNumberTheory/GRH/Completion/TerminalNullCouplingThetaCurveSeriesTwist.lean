@@ -43,7 +43,7 @@ theorem translated_factor_dilation (p k F R S X d a m P : PTm n)
     let E t := evalJet q F R S m (succ d) t P
     Γ ⊢[PRAAx] jetDilation q F (succ d) p (E x₀) ≐ E x := by
   intro q D x y y₀ x₀ E
-  have fixed := (monic_jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
+  have fixed := (jet_mul_unit_as_scale_one q F R S (succ d) y hq hF hR).eqSymm.eqTrans
     (jet_rescale_fixed _ _ _ _ _ _ _ hq hF hR)
   have lift := jet_dilation_quotient _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) fixed div
   refine (jet_dilation_eval _ _ _ _ _ _ _ _ _ hq hF hR).eqTrans ?_
