@@ -660,3 +660,17 @@ For period five at three the denominator is four. This method allows
 a product to be scalar even when its individual Fourier rows are not.
 The specialization of the intended factors, the rational lift of the
 result and the identification with the original vacuum still need proof.
+
+## Five Fourier factors at three
+
+[three_orbit_scalar](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeOrbit.lean)
+proves the formula for a whole copy at modulus 3ᵏ for every k ≥ 1.
+Use the same scalar sequence for the five factors, evaluating each
+on row one with generator Zʰ, for 0 ≤ h < 5. In the calculation of the
+scalar, replace the degree-32 packet by the width-five packet X⁵ = 1.
+If A is one entry computed there, the entry in the extension is
+(5 A₀ − A(1))/4 times its unit. The product is already normalized.
+
+This removes the common-table hypothesis for these factors.
+The comparison with the indexed rows of the full matrix, the rational
+lift, and the original vacuum identification remain open.

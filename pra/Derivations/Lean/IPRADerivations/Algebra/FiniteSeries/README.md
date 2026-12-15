@@ -886,6 +886,9 @@ transports a product over powers by checking one factor.
 [FourierOrbit](FourierOrbit.lean) supplies that check for a series
 evaluated on a copied Fourier row.
 
+[FourierProduct](FourierProduct.lean) transports the product over an
+entire orbit when the input series is given by a scalar program.
+
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.

@@ -1,13 +1,14 @@
 import IPRADerivations.Algebra.FiniteSeries.PackedTrace
 import IPRADerivations.Algebra.FiniteSeries.UnitReindex
 import IPRADerivations.Algebra.FiniteSeries.JetMap
+import IPRADerivations.Algebra.FiniteSeries.ProductNormalization
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
 
 /-! # Descending an orbit product of prime period
 
 Suppose one polynomial table specializes to the orbit product for
 each nonidentity power of a separated root of prime period m.
-Each resulting entry is scalar after normalization, provided that
+Each resulting entry is scalar, provided that
 m−1 is invertible. No invariance of individual factors is required. -/
 
 set_option autoImplicit false
@@ -25,6 +26,15 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (prime_inverse_of_lt)
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem jet_product_entry_normalized (f : PTm 2) (q F R S N t x i : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] coeffScale q F one (entry (jetProduct f q F R S N (succ t) x) i) ≐
+      entry (jetProduct f q F R S N (succ t) x) i := by
+  have e := (entry_congr (jet_product_succ f q F R S N t x) (.eqRefl i)).eqTrans
+    (jet_mul_at _ _ _ _ _ _ _ _ hi)
+  exact (scalar_right_congr _ _ _ e).eqTrans
+    ((cauchy_scale_one _ _ _ _ _ _ _ _ _ hq).eqTrans e.eqSymm)
 
 theorem orbit_product_prime (f : PTm 2) (q F R S N m Z a x : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
@@ -50,8 +60,9 @@ theorem orbit_product_descent [ModularCoefficients] (f : PTm 2) (q F R S N t Z A
     (hm : Γ ⊢[PRAAx] prime (succ t)) (hz : Γ ⊢[PRAAx] separatedPowers q F R S Z (succ t))
     (inv : Γ ⊢[PRAAx] rem (t*u) q ≐ one) (hi : Γ ⊢[PRAAx] lt i N)
     (images : Γ ⊢[PRAAx] orbitImages f q F R S N t Z A x) :
-    Γ ⊢[PRAAx] coeffScale q F one (entry (orbitProduct f q F R S N (succ t) Z x) i) ≐
+    Γ ⊢[PRAAx] entry (orbitProduct f q F R S N (succ t) Z x) i ≐
       coeffScale q F (traceScalar q t u (entry A i)) (coeffUnit q F R S) := by
+  refine (jet_product_entry_normalized _ _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) hi).eqSymm.eqTrans ?_
   refine packed_trace_descent q F R S Z _ t u _ hq hF hR hz inv ?_
   unfold orbitImages at images
   ipra_enter [ha] with [hq,hF,hR,hm,hz,hi] using
@@ -61,6 +72,7 @@ theorem orbit_product_descent [ModularCoefficients] (f : PTm 2) (q F R S N t Z A
   exact orbit_product_prime _ _ _ _ _ _ _ _ _ _ hq hF hR hm (Common.one_le_succ _)
     (Common.succ_le_succ ha) hz.andE₁
 
+#print axioms jet_product_entry_normalized
 #print axioms orbit_product_prime
 #print axioms orbit_product_descent
 
