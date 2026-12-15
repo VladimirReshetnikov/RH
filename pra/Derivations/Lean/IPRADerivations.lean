@@ -820,6 +820,9 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryFrobeniusAction
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFrobeniusLeading
 import IPRADerivations.Algebra.DividedPowers.OrdinaryModulus
 import IPRADerivations.Algebra.DividedPowers.TranslatedFrobeniusAction
+import IPRADerivations.Algebra.PolynomialResidueTransfer
+import IPRADerivations.Algebra.DividedPowers.OddMapResidue
+import IPRADerivations.Algebra.DividedPowers.TranslatedResidueAction
 import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
 import IPRADerivations.Algebra.DividedPowers.OddMapTests
 import IPRADerivations.Algebra.DividedPowers.CurveThetaGaussian

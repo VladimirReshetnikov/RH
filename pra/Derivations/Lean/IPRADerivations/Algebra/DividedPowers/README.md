@@ -533,6 +533,13 @@ of three tables. The result is the iPRA action test for a translated
 coordinate. [OrdinaryModulus](OrdinaryModulus.lean) identifies the
 characteristic relation in the target jet ring.
 
+[TranslatedResidueAction](TranslatedResidueAction.lean) transports
+the three polynomial shapes to the projected jet ring using
+[coefficient divisibility](../PolynomialResidueTransfer.lean).
+This requires that the projection kill the speed, that the first
+reduction detect divisibility by it, and that its velocity multiplier
+have a numeral representative.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
