@@ -497,6 +497,7 @@ import IPRADerivations.Algebra.FiniteSeries.CoefficientFrobenius
 import IPRADerivations.Algebra.FiniteSeries.PrimitiveLift
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.FourierEntries
+import IPRADerivations.Algebra.FiniteSeries.RationalFourierCopies
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicEntry
 import IPRADerivations.Algebra.FiniteSeries.MapFourier
 import IPRADerivations.Algebra.FiniteSeries.FourierSpecialize
