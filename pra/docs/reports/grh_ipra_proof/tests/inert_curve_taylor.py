@@ -80,6 +80,16 @@ class InertCurveTest(unittest.TestCase):
             t = sum(comb(d, i)*g[i]*a[d-i] for i in range(d+1))
             self.assertEqual(weighted(a, h, 3, k, d), residue(Fraction(3**d*t, factorial(d)), q))
 
+    def test_other_signed_representatives(self):
+        for d in range(1, 17):
+            q = 3**(2*d)
+            h = 3*root(2*d)*pow(7, -1, q) % q
+            a = scalar_rows(-7*h, d)
+            for z in (h-q, h+2*q):
+                b = scalar_rows(-7*z, d)
+                self.assertEqual([x % q for x in a], [x % q for x in b])
+                self.assertEqual(weighted(a, h, 3, 2*d, d), weighted(b, z, 3, 2*d, d))
+
     def test_sign_matters(self):
         q = 3**12
         c = -3 * root(12)

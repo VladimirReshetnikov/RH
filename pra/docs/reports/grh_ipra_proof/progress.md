@@ -307,8 +307,38 @@ satisfying the balance 7r = −3K. The [arithmetic tests](tests/inert_curve_tayl
 compare the root with digit lifting through k = 52, compare both
 differential systems through degree 26 and check the corrected series.
 
-The signed solution of the displayed system still has to be supplied.
+The following section supplies the signed solution of this system.
 A residue r alone gives no characteristic-zero identity with a
 prescribed global coefficient. Passing from a single curve to the
 full product with its linear substitutions, identifying the global
 coefficient and proving the estimates at N and 2N remain open.
+
+## An integer solution for the derivative tables at three
+
+[three_integer_taylor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeSignedHistory.lean) now computes the
+degree-d coefficient of this curve for every positive d. The only
+inputs are d and the packet parameter S. The preceding section's
+hypothesis on four derivative tables has been proved.
+
+An [integer history](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedHistory.lean) stores the four derivatives
+of each order as pairs of naturals. It computes products by
+[binomial convolution](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedConvolution.lean). For fixed signed C
+this computation is independent of the modulus. The
+[reduction theorem](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedConvolutionImage.lean) needs agreement only
+through the current order, which the [prefix proof](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedRows.lean)
+supplies. [integer_second_order](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedTheta.lean) establishes all
+four initial conditions and differential equations at every length.
+
+[The residue comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedColumn.lean) shows that taking the
+rational residue after normalizing an integer gives the same
+coefficient as reducing the difference of its two components.
+For any signed h, [signed_solution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSignedSolution.lean) uses C = −7h.
+Thus [three_signed_history](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeSignedHistory.lean) only requires
+the balance 7h = −3K in the local algebra besides positive degree.
+The computed correction satisfies this balance at precision 3^(2d).
+
+The computed h depends on d. This calculation alone does not
+provide one characteristic-zero coefficient family. It remains to
+identify its full product under the linear substitutions, prove
+the global coefficient comparison and close the determinant
+estimates at both ordinary cutoffs.
