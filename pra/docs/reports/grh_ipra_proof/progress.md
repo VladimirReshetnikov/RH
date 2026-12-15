@@ -1783,3 +1783,13 @@ applies the comparison at the trace height computed from the changed
 row. It assumes the rational match, the cutoff, the column and counting
 conditions, the charge bound and the selector inequality. Identifying
 the actual global coefficients and proving these bounds remain open.
+
+[septic_square_slice_floor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareSlice.lean)
+reduces the rational comparison to one integral constant at degree zero
+and a common prefactor only for a positive degree having a nonzero value.
+For the latter case the degree must be four times an exponent shared by
+the slice. The denominator is 28 to this exponent. The zero prefactor
+handles every vanishing slice. The general
+[trace lemmas](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordSliceTrace.lean)
+allow a normalized sum with vector or matrix weights as input.
+Construction of the samples for the global coefficients remains open.
