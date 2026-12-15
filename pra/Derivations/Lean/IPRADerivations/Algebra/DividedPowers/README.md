@@ -522,6 +522,11 @@ possible nonzero coefficient of a reduced jet in iPRA. An arbitrary
 multiple of X^ν is harmless at degree ν > 0 when X has order at
 least two, as [the cubic iteration does](../FiniteSeries/CubicOrder.lean).
 
+[OrdinaryFrobeniusAction](OrdinaryFrobeniusAction.lean) specializes
+the action of the three coded polynomials V, P² and PD when V, P
+and D have the Frobenius shape. [OrdinaryFrobeniusLeading](OrdinaryFrobeniusLeading.lean)
+recovers the rows below and at the Frobenius degree in iPRA.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

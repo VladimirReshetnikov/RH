@@ -816,6 +816,8 @@ import IPRADerivations.Algebra.DividedPowers.PolynomialRows
 import IPRADerivations.Algebra.DividedPowers.OrdinaryPolynomialRows
 import IPRADerivations.Algebra.FiniteSeries.CubicOrder
 import IPRADerivations.Algebra.DividedPowers.OrdinaryLeadingPower
+import IPRADerivations.Algebra.DividedPowers.OrdinaryFrobeniusAction
+import IPRADerivations.Algebra.DividedPowers.OrdinaryFrobeniusLeading
 import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
 import IPRADerivations.Algebra.DividedPowers.OddMapTests
 import IPRADerivations.Algebra.DividedPowers.CurveThetaGaussian

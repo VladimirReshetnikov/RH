@@ -1105,3 +1105,21 @@ By [Euler's criterion](../../../Derivations/Lean/IPRADerivations/Algebra/Quadrat
 there is no separate test of row p of the degree-p² coordinate.
 The two integral coordinates and their commutation still need to be
 constructed. These ordinary Lean lemmas precede the transfer to iPRA.
+
+## The outer action through the Frobenius degree
+
+For a fixed ν = p^ℓ the theorem
+[frobenius_leading](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryFrobeniusLeading.lean)
+gives iPRA derivations of vanishing below ν and equality to b at
+ν when the row is present. The precision is an iPRA term. The three
+tables represent V, P² and PD in the source table ring. Assume a
+coefficient projection with p zero in the target, the unit conditions
+and the Frobenius shape of the three polynomials after projection.
+
+[Evaluating in the outer variable](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryFrobeniusAction.lean)
+gives b y^ν plus a multiple of x(y)^ν. The latter starts in degree
+at least 2ν. Thus the full vertical action need not be a monomial
+to obtain the leading-row test. This is a way to use the specialized
+map directly, without a derivative comparison for an independently
+computed multiplication action. Matching the integral model to the
+coefficient projection and treating variable degrees remain separate.
