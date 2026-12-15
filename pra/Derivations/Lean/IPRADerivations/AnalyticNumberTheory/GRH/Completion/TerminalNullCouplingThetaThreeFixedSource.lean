@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.SepticThreeInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCommonSource
 import IPRADerivations.Algebra.FiniteSeries.RescaleDilation
@@ -66,9 +67,7 @@ theorem three_fixed_source (l : PTm 2) (v : FamilyNetwork 1) (H c b S d C u x e 
   let hq := le_trans (num_le (a := 2) (b := 3) (by decide)) (le_base_pw hk)
   let hD := le_trans Common.one_le_two (inert_three_width (Γ := Γ) (n := 1))
   let hR := weighted_root_lt q p D (pred q * primePowerInverse p k two) (le_trans Common.one_le_two hq) hD
-  let ctx : TableContext Γ := ⟨q,D,R,S,one,hq,hD,hR⟩
-  have hz : Γ ⊢[PRAAx] coeffPower q D R S z (num 4) ≐ coeffScale q D (num 28) (coeffUnit q D R S) := by
-    exact constant_power_natural ctx z 4 28 (le_refl one) (septic_three_scale ctx k rfl hk).1
+  have hz := septic_three_fourth_power k D R S hk hD hR
   have prod := curve_program_product l p k D R S X d L a V m x hp hq hD hR forms
   have read := rescale_dilated_forms_degree l q D R S d L z m x _ _ (c*(u*u)) p C _ _ e t j
     hq hD hR forms (three_fixed_series k S d hk) hz w ht degree

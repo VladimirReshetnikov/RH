@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.SepticThreeInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProductRescale
 import IPRADerivations.Algebra.FiniteSeries.RescaleScalarDegree
@@ -58,9 +59,7 @@ theorem three_fixed_product (l : PTm 2) (k S d L m x r e t j : PTm 1)
   let hq := le_trans (num_le (a := 2) (b := 3) (by decide)) (le_base_pw hk)
   let hD := le_trans Common.one_le_two (inert_three_width (Γ := Γ) (n := 1))
   let hR := weighted_root_lt q p D (pred q * primePowerInverse p k two) (le_trans Common.one_le_two hq) hD
-  let c : TableContext Γ := ⟨q,D,R,S,one,hq,hD,hR⟩
-  have hz : Γ ⊢[PRAAx] coeffPower q D R S z (num 4) ≐ coeffScale q D (num 28) (coeffUnit q D R S) := by
-    exact constant_power_natural c z 4 28 (le_refl one) (septic_three_scale c k rfl hk).1
+  have hz := septic_three_fourth_power k D R S hk hD hR
   have prod := curve_product_rescale l p k D R S X d L a V m x z _ r hp hq hD hR forms
     (three_fixed_series k S d hk)
   exact (rescale_scalar_degree q D R S d L z (num 4) (num 28) P r e t j hq hD hR hz w ht degree).eqSymm.eqTrans

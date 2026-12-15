@@ -726,6 +726,7 @@ import IPRADerivations.Algebra.DividedPowers.SecondOrderRescale
 import IPRADerivations.Algebra.DividedPowers.CurveIntegerRescale
 import IPRADerivations.Algebra.DividedPowers.IntegerRescaleEntry
 import IPRADerivations.Algebra.DividedPowers.SepticThreeInteger
+import IPRADerivations.Algebra.DividedPowers.SepticThreeInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedHistory
 import IPRADerivations.Algebra.DividedPowers.SignedParameter
 import IPRADerivations.Algebra.DividedPowers.InitialMap
