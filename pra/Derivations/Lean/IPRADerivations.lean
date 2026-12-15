@@ -425,6 +425,9 @@ import IPRADerivations.Algebra.FiniteSeries.RationalRootAddition
 import IPRADerivations.Algebra.FiniteSeries.RationalRootFold
 import IPRADerivations.Algebra.FiniteSeries.RationalRootPrefix
 import IPRADerivations.Algebra.FiniteSeries.RationalRootConvolution
+import IPRADerivations.Algebra.FiniteSeries.RationalRootUnit
+import IPRADerivations.Algebra.FiniteSeries.RationalRootWindow
+import IPRADerivations.Algebra.FiniteSeries.RationalRootPower
 import IPRADerivations.Algebra.FiniteSeries.CoefficientRemainder
 import IPRADerivations.Algebra.FiniteSeries.ModulusError
 import IPRADerivations.Algebra.FiniteSeries.NilpotentUnit

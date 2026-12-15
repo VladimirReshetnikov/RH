@@ -890,3 +890,26 @@ supported factors under one rescaling. [RescaleForms](RescaleForms.lean)
 specializes this to linear forms. If zᵃ is a natural scalar b,
 [RescaleScalarDegree](RescaleScalarDegree.lean) reads the factor bʲ
 at degree aj without division.
+
+## Rational inputs at a scaled root
+
+[RationalRootSeries](RationalRootSeries.lean) maps a rational coefficient
+in degree i to the residue of pⁱ times that coefficient, multiplied by
+Xⁱ in the coefficient algebra. The precision k in the modulus pᵏ is
+independent of i. [RationalRootPrefix](RationalRootPrefix.lean) records
+both integrality after clearing and equality with the proposed output.
+
+[RationalRootAddition](RationalRootAddition.lean),
+[RationalRootProduct](RationalRootProduct.lean) and
+[RationalRootFold](RationalRootFold.lean) transport arithmetic and bounded
+sums. [RationalRootConvolution](RationalRootConvolution.lean) compares
+the stored rational polynomial product with modular jet multiplication.
+[RationalRootUnit](RationalRootUnit.lean) and
+[RationalRootWindow](RationalRootWindow.lean) handle zero extension,
+including the singleton polynomial 1.
+
+Use [RationalRootPower](RationalRootPower.lean) for a variable exponent K.
+`scaled_power_window` covers every intermediate power, including exponent
+zero. For K positive, `scaled_prefix_power` gives the comparison directly
+on the stored output. Both use bounded induction inside iPRA and require
+only that the common prefix fits the original input polynomial.
