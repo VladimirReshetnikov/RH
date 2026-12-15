@@ -2,9 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **374 Lean modules** (355 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **375 Lean modules** (356 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
+
+- [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.
 
 - [Digits of powers](PowerDigit.lean) identifies the single nonzero digit of a power of the radix.
 

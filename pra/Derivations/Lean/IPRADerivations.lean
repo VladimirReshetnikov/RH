@@ -980,6 +980,8 @@ import IPRADerivations.Algebra.FiniteSeries.FourierRows
 import IPRADerivations.Algebra.FiniteSeries.FourierStrides
 import IPRADerivations.Algebra.FiniteSeries.MatrixRowProgram
 import IPRADerivations.Algebra.FiniteSeries.FourierGrid
+import IPRADerivations.Foundations.PermutationTables
+import IPRADerivations.Algebra.FiniteSeries.FourierRoutes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeOrbit

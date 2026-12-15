@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceRead
+import IPRADerivations.Foundations.PermutationTables
 
 /-! The two addresses of one directed edge use the same exponent and the
 same ordered pair of endpoint diagrams. The address in the opposite
@@ -14,36 +15,19 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
 open TerminalNullChoice (deduction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def siteMap (A B Q : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift Q) ⟶
-    (lt (entry (Syn.shift A) (var 0)) (Syn.shift Q) ⋏
-      entry (Syn.shift B) (entry (Syn.shift A) (var 0)) ≐ var 0))
+abbrev siteMap (A B Q : PTm n) := Foundations.PermutationTables.siteMap A B Q
+abbrev sitePermutation (A B Q : PTm n) := Foundations.PermutationTables.sitePermutation A B Q
+abbrev routes (A B Q r : PTm n) := Foundations.PermutationTables.routes A B Q r
 
-def sitePermutation (A B Q : PTm n) := siteMap A B Q ⋏ siteMap B A Q
+ipra_subst siteMap [Foundations.PermutationTables.subst_siteMap]
+ipra_subst sitePermutation [Foundations.PermutationTables.subst_sitePermutation]
+ipra_subst routes [Foundations.PermutationTables.subst_routes]
 
-ipra_subst siteMap [subst_up_shift', Syn.up]
-ipra_subst sitePermutation [subst_siteMap]
-
-def routes (A B Q r : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift r) ⟶
-    sitePermutation (entry (Syn.shift A) (var 0)) (entry (Syn.shift B) (var 0)) (Syn.shift Q))
-
-ipra_subst routes [subst_up_shift', Syn.up,subst_sitePermutation]
-
-theorem route_at (A B Q r a : PTm n) (perm : Γ ⊢[PRAAx] routes A B Q r)
-    (ha : Γ ⊢[PRAAx] lt a r) :
-    Γ ⊢[PRAAx] sitePermutation (entry A a) (entry B a) Q := by
-  ipra_elim perm at a with [ha] using [routes,subst_sitePermutation,subst_entry]
-
-theorem site_map_at (A B Q s : PTm n) (perm : Γ ⊢[PRAAx] siteMap A B Q)
-    (hs : Γ ⊢[PRAAx] lt s Q) :
-    Γ ⊢[PRAAx] lt (entry A s) Q ⋏ entry B (entry A s) ≐ s := by
-  ipra_elim perm at s with [hs] using [siteMap,subst_entry]
+export LeanProofs.IPRA.Foundations.PermutationTables (route_at site_map_at)
 
 theorem source_record (M K A B E s r a t : PTm n) (ha : Γ ⊢[PRAAx] lt a r)
     (forward : Γ ⊢[PRAAx] entry (entry A a) s ≐ t) :
@@ -82,8 +66,6 @@ theorem site_pair (p J M K A B E N r s a Q : PTm n)
     (source_record M K A B E s r a _ ha (.eqRefl _)) (source_flag r a ha)
     (partner_record M K A B E _ r a s ha back) (partner_flag r a ha)
 
-#print axioms route_at
-#print axioms site_map_at
 #print axioms source_record
 #print axioms partner_record
 #print axioms site_pair

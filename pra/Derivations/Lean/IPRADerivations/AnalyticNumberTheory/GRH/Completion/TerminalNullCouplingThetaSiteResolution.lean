@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRouteCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaNetworkResolution
-import IPRADerivations.Algebra.FiniteSeries.ColumnPartners
+import IPRADerivations.Algebra.FiniteSeries.FourierRoutes
 
 /-! Copy the site frame over the b*m coordinates at each site.
 
@@ -41,11 +41,9 @@ theorem gram_route_of_sites (p I R S Q b m T B e M Y W H : PTm n)
   ipra_rw [size.eqSymm] at row using [subst_gramRow]
   exact row
 
-def sitePartners (p I R S Q M Y H E T r : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift r) ⟶
-    columnPartners (Syn.shift p) (Syn.shift I) (Syn.shift R) (Syn.shift S) (Syn.shift Q)
-      (Syn.shift M) (Syn.shift Y) (entry (Syn.shift E) (var 0)) (Syn.shift H) (entry (Syn.shift T) (var 0)))
-ipra_subst sitePartners [subst_columnPartners,subst_entry,Syn.subst_shift,Syn.shift_subst]
+abbrev sitePartners (p I R S Q M Y H E T r : PTm n) :=
+  columnPartnerFamily p I R S Q M Y H E T r
+ipra_subst sitePartners [subst_columnPartnerFamily]
 
 theorem gram_routes_of_sites (p I R S Q b m E T B r M Y W H : PTm n)
     (hp : Γ ⊢[PRAAx] le one p) (perm : Γ ⊢[PRAAx] routes T B Q r)
@@ -54,7 +52,7 @@ theorem gram_routes_of_sites (p I R S Q b m E T B r M Y W H : PTm n)
     Γ ⊢[PRAAx] gramRoutes p I R S Q b m E T r
       (copyMatrix p I Q H (b*m) M) (copyWeights H (b*m) W) ((b*m)*H) := by
   unfold gramRoutes
-  unfold sitePartners at cols
+  unfold sitePartners columnPartnerFamily at cols
   ipra_enter [hi] with [hp,perm,frame] using [subst_routes,subst_dualFrame,subst_copyMatrix,subst_copyWeights]
   exact gram_route_of_sites _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp (route_at _ _ _ _ _ perm hi).andE₁ frame
     (cols.allOpen.wk.impE hi)
