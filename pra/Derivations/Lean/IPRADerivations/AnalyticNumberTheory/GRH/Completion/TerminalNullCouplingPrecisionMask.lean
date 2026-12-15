@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingPrecision
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentAlive
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSumMask
 
@@ -13,6 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+
+export RationalPrimeDivisibility (coupling_precision)
+
 open Primes (prime)
 open GaussianRationalSyntheticBounds (natCode natCode_congr)
 open RationalArithmetic (multiply)

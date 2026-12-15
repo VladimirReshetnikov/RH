@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesMixedClear
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesLiftLocal
+import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalEulerDivisibility
 
 /-! Group together the contributions at each fixed source degree
 before testing divisibility. This preserves cancellation across sites. -/
@@ -17,6 +18,11 @@ open RationalPolynomialProductGaussianEmbedding (contribution subst_contribution
 open RationalPolynomialPowers (power subst_power)
 open RationalFiniteFubini (rowFirst columnFirst column subst_column row_sum_at)
 open GaussianRationalFubini (row_body_at column_body_at row_entry column_entry)
+
+export RationalPrimeDivisibility (natural_multiple_value clears subst_clears clears_iff clears_sum clears_product
+  clears_zero clears_congr nonzero_code)
+export RationalEulerProduct (mixed_power_clears)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def degreeCell (p e N X Y k i d : PTm n) :=

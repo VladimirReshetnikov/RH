@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentAlive
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMomentColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendLive
 

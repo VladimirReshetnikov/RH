@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetGradedSelectors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripPowers
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayResidualClear
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetPrices
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedAgreement
 
 /-! Test a powered expansion at the same clearing order used for the transposed jet. -/
 
@@ -12,6 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+
+export RationalPrimeDivisibility (integral_of_cleared_agreement)
+
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)

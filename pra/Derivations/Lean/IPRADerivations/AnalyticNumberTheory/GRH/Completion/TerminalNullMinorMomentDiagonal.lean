@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftNormalize
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearDegreeMonomial
 
 /-! The padded single monomial has exactly one unit coefficient.

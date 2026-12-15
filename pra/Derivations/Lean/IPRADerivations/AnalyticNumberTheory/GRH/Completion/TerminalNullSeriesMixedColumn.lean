@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesMixedMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesMixedDivisibility
 
 /-! All off-lattice source degrees in a coupling are automatically
 divisible by p. This holds after summing over any number of sites. -/
@@ -21,16 +20,7 @@ open GaussianRationalFubini (row_body_at column_body_at row_entry column_entry)
 open RationalArithmetic (multiply subst_multiply)
 open RationalGaussianEmbedding (scalarZero)
 open TerminalJetExponential (coefficients subst_coefficients)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem clears_congr {p c x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) (a : Γ ⊢[PRAAx] clears p c y) :
-    Γ ⊢[PRAAx] clears p c x :=
-  integral_congr p (RationalAlgebra.multiply_congr (.eqRefl _) h) a
-
-theorem clears_zero (p c : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] clears p c scalarZero :=
-  integral_congr _ (TerminalJetExponential.multiply_zero_right _) (TerminalJetExponential.zero_integral _ hp)
 
 def degreeColumn (p e N X Y h k d : PTm n) :=
   RationalFiniteFubini.column degreeMatrix d h (pairT (linkData p e N X Y) k)
@@ -59,8 +49,6 @@ theorem mixed_column (p e N X Y h k d : PTm n)
       (integral_variable _ _ _ _ _ hx hi) (le_trans early hk) bad)
       (TerminalJetExponential.padded_integral _ _ _ _ hp (integral_variable _ _ _ _ _ hy hi)))
 
-#print axioms clears_congr
-#print axioms clears_zero
 #print axioms mixed_column
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftNormalize
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftTarget
 
 /-! Each site contributes its interpolation kernel times a power of
 one grid coordinate. Keep the two families of parameters separate. -/

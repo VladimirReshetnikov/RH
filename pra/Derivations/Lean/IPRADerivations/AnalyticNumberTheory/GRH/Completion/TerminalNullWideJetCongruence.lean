@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetMultiple
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetPrices
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetFactorial
 
 /-! Across all live rows it suffices to recover an integral multiple at precision νₚ(d!). -/
@@ -11,6 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+
+export RationalPrimeDivisibility (price_of_residue price_of_multiple)
+
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalModelGuard (theory maximal)

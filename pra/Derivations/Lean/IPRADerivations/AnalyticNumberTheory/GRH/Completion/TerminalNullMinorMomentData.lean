@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftNormalize
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableDigit
 
 /-! Evaluate the common interpolation weights on a monomial.

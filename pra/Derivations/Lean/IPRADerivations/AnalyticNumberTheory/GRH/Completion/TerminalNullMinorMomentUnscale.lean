@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentDetection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMomentValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftTarget
 
 /-! Reflect the surviving cleared column back to the actual rational
 column. Nonzero is needed on the original rational numerator. -/
@@ -29,13 +29,7 @@ open HeckeColengthResidueUnitSearch (coordinateVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem natural_nonzero (p k z x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (h : Γ ⊢[PRAAx] z ≐ natCode x) (live : Γ ⊢[PRAAx] neg (sDivisible p k z)) :
-    Γ ⊢[PRAAx] nonzero z := by
-  have hz := sDivisible_congr p zero ((natural_real x).eqTrans h.eqSymm)
-    (visible_integral p x hp).andE₁
-  apply OrderTactics.one_le_of_ne_zero
-  exact .impI (live.wk.impE (.andI hz.andE₁.wk (dvd_congr Prf.hyp0.eqSymm (rem_zero _))))
+export RationalPrimeDivisibility (natural_nonzero)
 
 variable {Δ : List (Fm PTm 1)} (a : FamilyNetwork 1)
 
@@ -50,7 +44,6 @@ theorem unscale (T P k l c b j K : PTm 1) (E : PTm 2)
   have q := natural_nonzero a.p K _ _ hp (cleared_value a T P k l c b j E hp nz h) live
   exact (TerminalIndexedFactors.factors (Blend.mass a T) (column (first W A) j (Blend.size a) (var 0)) q).andE₂
 
-#print axioms natural_nonzero
 #print axioms unscale
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorMoment

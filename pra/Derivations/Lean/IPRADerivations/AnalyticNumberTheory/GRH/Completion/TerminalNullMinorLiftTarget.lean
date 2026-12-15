@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalAdjustment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftBandProof
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftColumn
@@ -13,6 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorLift
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+
+export RationalPrimeDivisibility (adjust subst_adjust adjust_mul)
+
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
