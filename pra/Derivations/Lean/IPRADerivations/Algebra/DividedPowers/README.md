@@ -361,6 +361,10 @@ Given γ² = X − δ with X nilpotent, it applies the same correction to
 δ⁻¹X. On a nonempty table the resulting coefficient is fixed by the unit
 and its square is exactly the coefficient representing −δ.
 
+[PrimePowerRootLift](PrimePowerRootLift.lean) computes both inverses
+modulo an odd prime power pᵏ. The relation Xᴰ = pU gives the finite bound
+Dk for the correction.
+
 ## The degree-seven map at three
 
 [TableBinomialNumeral](TableBinomialNumeral.lean) expands a finite

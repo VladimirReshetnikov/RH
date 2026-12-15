@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.DividedPowers.ConstantPowerTest
 import IPRADerivations.Algebra.DividedPowers.EighthLift
 import IPRADerivations.Foundations.NumeralPrimes
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerInverse
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicInverse
 
 /-! # Roots in a quadratic extension of the parameter algebra
 
@@ -19,10 +19,10 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.TableRing
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse prime_power_inverse odd_power)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse dyadic_inverse odd_power)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
-open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num)
 open LeanProofs.IPRA.PTm (num)
 open Coefficients
 
@@ -43,16 +43,13 @@ theorem imaginary_of_parameter_power (γ X p D U j k : PTm n)
   exact coeff_parameter_nilpotent _ _ _ _ _ _ _ _ h c.hF hr root
 
 omit [Coefficients] [ModularCoefficients] in
-private theorem lift_parameters (p : ℕ) (k : PTm n)
-    (hq : c.q = pw (num p) k) (hk : Γ ⊢[PRAAx] le one k)
-    (hp : Γ ⊢[PRAAx] prime (num p : PTm n))
-    (odd : Γ ⊢[PRAAx] rem (num p : PTm n) two ≐ one)
-    (pos : 1 ≤ p) (nd : 32 % p ≠ 0) :
+theorem lift_parameters (p k : PTm n)
+    (hq : c.q = pw p k) (hk : Γ ⊢[PRAAx] le one k)
+    (hp : Γ ⊢[PRAAx] prime p) (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
     (Γ ⊢[PRAAx] rem c.q two ≐ one) ∧
-    (Γ ⊢[PRAAx] rem (primePowerInverse (num p) k (num 32) * num 32) c.q ≐ one) := by
+    (Γ ⊢[PRAAx] rem (primePowerInverse p k (num 32) * num 32) c.q ≐ one) := by
   rw [hq]
-  exact ⟨odd_power _ _ odd,prime_power_inverse _ _ _ hp hk
-    (.impI (not_dvd_num 32 p pos nd (.eqRefl _) .hyp0))⟩
+  exact ⟨odd_power _ _ odd, dyadic_inverse p k 5 hp hk odd⟩
 
 theorem seven_extension_roots (γ X k : PTm n)
     (hq : c.q = pw (num 7) k) (hk : Γ ⊢[PRAAx] le one k) (hn : Γ ⊢[PRAAx] le one c.N)
@@ -69,10 +66,10 @@ theorem seven_extension_roots (γ X k : PTm n)
     constantTable c η ^ 4 = -1 ∧ constantTable c i ^ 2 = -1 ∧
     constantTable c η ^ 2 = constantTable c i := by
   intro P T ρ j i η
-  obtain ⟨odd,inv⟩ := lift_parameters c 7 k hq hk
+  obtain ⟨odd,inv⟩ := lift_parameters c (num 7) k hq hk
     (prime_num 7 2 (by decide) (by decide) (by decide))
     (div_mod_unique (z := succ (succ (succ (succ (succ two))))) (q := succ two)
-      (r := one) (K' := one) (by ipra_ring) (le_refl two)).andE₂ (by decide) (by decide)
+      (r := one) (K' := one) (by ipra_ring) (le_refl two)).andE₂
   have root := constant_power_negative c X 12 7 hn (by simpa using hx)
   have hi : constantTable c i ^ 2 = -1 :=
     imaginary_of_parameter_power c γ X _ _ _ j k hq odd inv hγ root
@@ -93,13 +90,14 @@ theorem three_extension_roots (γ X k : PTm n)
     let i := imaginaryLift c.q c.F c.R c.S γ X j (num 8*k)
     constantTable c i ^ 2 = -1 := by
   intro j i
-  obtain ⟨odd,inv⟩ := lift_parameters c 3 k hq hk
+  obtain ⟨odd,inv⟩ := lift_parameters c (num 3) k hq hk
     (prime_num 3 1 (by decide) (by decide) (by decide))
     (div_mod_unique (z := succ two) (q := one) (r := one) (K' := one)
-      (by ipra_ring) (le_refl two)).andE₂ (by decide) (by decide)
+      (by ipra_ring) (le_refl two)).andE₂
   have root := constant_power_negative_half c X 8 3 hn odd (by simpa using hx)
   exact imaginary_of_parameter_power c γ X _ _ _ j k hq odd inv hγ root
 
+#print axioms lift_parameters
 #print axioms imaginary_of_parameter_power
 #print axioms seven_extension_roots
 #print axioms three_extension_roots

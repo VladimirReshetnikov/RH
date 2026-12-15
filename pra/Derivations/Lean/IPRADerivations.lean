@@ -847,6 +847,8 @@ import IPRADerivations.Algebra.DividedPowers.ScalarSquareLift
 import IPRADerivations.Algebra.DividedPowers.NilpotentSquareRoot
 import IPRADerivations.Algebra.DividedPowers.ImaginaryLift
 import IPRADerivations.Algebra.DividedPowers.ScalarRootLift
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicInverse
+import IPRADerivations.Algebra.DividedPowers.PrimePowerRootLift
 import IPRADerivations.Algebra.DividedPowers.SquarePerturbation
 import IPRADerivations.Algebra.DividedPowers.ShiftedSquareUnits
 import IPRADerivations.Algebra.DividedPowers.FifthTrace
