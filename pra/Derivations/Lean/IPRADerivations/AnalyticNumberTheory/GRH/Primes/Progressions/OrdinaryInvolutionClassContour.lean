@@ -37,9 +37,6 @@ open TwistThetaOrdinaryReportSchedule (startingWidth)
 open TwistThetaOrdinarySelectedRow (phaseClock)
 open TwistThetaReportCrossing (empty_rectangle)
 
-open private positive_cover from
-  IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionClassReport
-
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- No right-side guard on the twisted list is needed. -/
@@ -60,7 +57,7 @@ theorem selected_empty (r : Report n) (k S X U : PTm n)
   unfold source at src
   ipra_rcases src as ⟨hm, prime, odd, cop⟩
   exact empty_rectangle modulus r.prime r.Q r.J r.L r.H r.C r.ks k S X U prime odd hm cop
-    (positive_cover r hW) hL (mul_le_mul_left modulus inRange) (margin_positive modulus r.U r.h)
+    (r.positive_cover hW) hL (mul_le_mul_left modulus inRange) (margin_positive modulus r.U r.h)
     hH late phase hS hX hU passes
 
 private theorem mesh_two (N M : PTm n) (h : Γ ⊢[PRAAx] le one (meshDenominator N M)) :
