@@ -11,6 +11,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -25,8 +27,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable (a : FamilyNetwork n)
 
-def wordProduct (p J Z m : PTm n) := gradeInput (blockMap blockProduct p J Z m) m
-ipra_subst wordProduct [subst_gradeInput,subst_blockMap]
+def wordProduct (p J Z m : PTm n) := entryProduct (blockMap blockProduct p J Z m) m
+ipra_subst wordProduct [subst_entryProduct,subst_blockMap]
 
 theorem live_factor (H b d J T m i v : PTm n)
     (room : Γ ⊢[PRAAx] le (wordDegree a.p J T m a.edges) d)
@@ -35,7 +37,7 @@ theorem live_factor (H b d J T m i v : PTm n)
     let z := occurrence T i v
     Γ ⊢[PRAAx] degreeWord d (slotCount a.Q b) (atomJ z) (succ (pw a.p (entry a.edges (atomE z)))) := by
   intro z
-  have hit := live_entry a.p J (factorValues a H b d J T m) m i v live hi hv
+  have hit := block_entry_nonzero a.p J (factorValues a H b d J T m) m i v live hi hv
   have bound := factor_room a.p J T m a.edges d i v room hi hv
   ipra_by_cases h : degreeWord d (slotCount a.Q b) (atomJ z)
     (succ (pw a.p (entry a.edges (atomE z)))) with *

@@ -11,6 +11,7 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open RationalArithmetic (multiply subst_multiply select_zero select_one)
@@ -40,7 +41,7 @@ ipra_subst ratioFactors [Syn.subst_shift,Syn.shift_subst]
 def ratioPrefix (p W D I G Z C U M u x i : PTm n) :=
   le (totalDegree G i) (seriesBudget W D I i (totalDegree C i)) ⋏
     pickProduct lastRows M i u x ≐
-      multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (gradeInput Z i))
+      multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (entryProduct Z i))
 ipra_subst ratioPrefix [totalDegree]
 
 theorem ratio_prefix_next (p W D I G Z C U M u x i : PTm n)
@@ -61,8 +62,8 @@ theorem ratio_prefix (p W D I G Z C U M u x i : PTm n)
     Γ ⊢[PRAAx] ratioPrefix p W D I G Z C U M u x i := by
   ipra_induct_upto i using [subst_ratioPrefix]
   · refine .andI (le_congr (sum_zero _ _).eqSymm (.eqRefl _) (zero_le _)) ?_
-    have e : Γ ⊢[PRAAx] powerMultiple p (totalDegree C zero) (gradeInput Z zero) ≐ scalarOne := by
-      unfold totalDegree gradeInput
+    have e : Γ ⊢[PRAAx] powerMultiple p (totalDegree C zero) (entryProduct Z zero) ≐ scalarOne := by
+      unfold totalDegree entryProduct
       ipra_rw [sum_zero,prod_zero] using [subst_powerMultiple]
       exact RationalNaturalFractions.power_multiple_zero _ _
     exact (product_zero _ _).eqTrans

@@ -10,6 +10,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -24,7 +26,6 @@ open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalDeterminantPrimeIntegral (integral_multiply)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,7 +44,7 @@ ipra_subst matchesFactors [Syn.subst_shift,Syn.shift_subst,subst_matchesRow]
 theorem weight_step (p F J T X w i : PTm n)
     (h : Γ ⊢[PRAAx] matchesRow p F J T X w i) :
     Γ ⊢[PRAAx] wordWeight F T (repeatedCount p J (succ i)) w ≐
-      wordWeight F T (repeatedCount p J i) w * gradeInput (entry X i) (pw p (entry J i)) := by
+      wordWeight F T (repeatedCount p J i) w * entryProduct (entry X i) (pw p (entry J i)) := by
   refine (SumTactics.prod_split_of_eq wordWeightBody (repeated_count_succ _ _ _)).eqTrans
     (congrMul (.eqRefl _) ?_)
   refine prod_congr_bounded (offB wordWeightBody) degreeBody _ _ _ ?_
@@ -55,20 +56,20 @@ theorem weight_step (p F J T X w i : PTm n)
 theorem weights_regroup (p F J T X w L : PTm n)
     (h : Γ ⊢[PRAAx] matchesFactors p F J T X w L) :
     Γ ⊢[PRAAx] wordWeight F T (repeatedCount p J L) w ≐
-      gradeInput (blockMap blockProduct p J X L) L := by
+      entryProduct (blockMap blockProduct p J X L) L := by
   let Z := blockMap blockProduct p J X L
   suffices aux : ∀ (m : PTm n), (Γ ⊢[PRAAx] le m L) →
-      (Γ ⊢[PRAAx] wordWeight F T (repeatedCount p J m) w ≐ gradeInput Z m) from aux L (le_refl _)
+      (Γ ⊢[PRAAx] wordWeight F T (repeatedCount p J m) w ≐ entryProduct Z m) from aux L (le_refl _)
   intro m hm
   unfold Z
-  ipra_induct_upto m using [subst_wordWeight,subst_repeatedCount,subst_gradeInput,subst_blockMap]
-  · unfold repeatedCount wordWeight gradeInput
+  ipra_induct_upto m using [subst_wordWeight,subst_repeatedCount,subst_entryProduct,subst_blockMap]
+  · unfold repeatedCount wordWeight entryProduct
     ipra_rw [sum_zero,prod_zero,prod_zero]
-  · ipra_step [ih,hi] with [hm] using [subst_wordWeight,subst_repeatedCount,subst_gradeInput,
+  · ipra_step [ih,hi] with [hm] using [subst_wordWeight,subst_repeatedCount,subst_entryProduct,
       subst_blockMap,subst_matchesFactors]
     have pos := le_trans hi hm
     have row := h.allOpen.wk.wk.impE pos
-    ipra_rw [input_next,block_product_at _ _ _ _ _ pos,← ih]
+    ipra_rw [entry_product_succ,block_product_at _ _ _ _ _ pos,← ih]
     exact weight_step _ _ _ _ _ _ _ row
 
 #print axioms weight_step

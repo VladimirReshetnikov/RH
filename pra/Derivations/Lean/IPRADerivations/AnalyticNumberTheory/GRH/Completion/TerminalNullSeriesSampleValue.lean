@@ -11,6 +11,7 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
 open RationalPrimeValuation (nonzero subst_nonzero value_multiply value_of_representation subst_value)
 open RationalArithmetic (multiply subst_multiply)
@@ -23,7 +24,6 @@ open ValuationMul (val_one val_congr)
 local notation "ν" => RationalPrimeValuation.value
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalFillingKronecker (totalDegree)
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 open RationalIntegerNormalization (normalize subst_normalize)
 open TerminalJetExponential (scalar scalar_value)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,7 +36,7 @@ theorem charged_value (p V D I J G Z C i : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] ZT.eq (ν p (blendFactor p V D (sharedPack p V D I J i G Z C)))
       (orderCost p D I i) := by
   let c := totalDegree C i
-  let y := pw p c * gradeInput Z i
+  let y := pw p c * entryProduct Z i
   have q := charged_prefix _ _ _ _ _ _ _ _ hp h
   have eq := (pack_factor p V D J i (endList p J zero G i) (endList p J one Z i)
     (seriesExtra V D I G i c)).eqTrans (series_power_fraction _ _ _ _ _ _ _ _ _ hp hV hD q.andE₁)

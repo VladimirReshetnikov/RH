@@ -9,6 +9,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open RationalArithmetic (multiply)
@@ -24,7 +26,7 @@ open RationalIntegerNormalization (normalize_preserves_value)
 open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
 
 def shiftedFraction (p u v J X m : PTm n) :=
-  normalize (ZT.ofNat (pw p u * gradeInput (blockMap blockProduct p J X m) m))
+  normalize (ZT.ofNat (pw p u * entryProduct (blockMap blockProduct p J X m) m))
     (pw p v * divisor p m)
 ipra_subst shiftedFraction [subst_normalize,ZT.subst_ofNat,subst_divisor]
 

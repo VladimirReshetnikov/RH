@@ -10,6 +10,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -34,10 +36,10 @@ def networkCatalogue (a : FamilyNetwork n) (b d A J L R c Y : PTm n) :=
 
 theorem raw_record (p X J T L R c : PTm n) :
     Γ ⊢[PRAAx] rawProduct p X (wordRecord J T L R c) ≐
-      gradeInput (blockMap blockProduct p J (mapBlocks atomValue p J T L X) L) L := by
+      entryProduct (blockMap blockProduct p J (mapBlocks atomValue p J T L X) L) L := by
   dsimp only [rawProduct]
   ipra_rw [recJ_wordRecord,recLen_wordRecord,recT_wordRecord]
-    using [subst_gradeInput,subst_blockMap,subst_mapBlocks]
+    using [subst_entryProduct,subst_blockMap,subst_mapBlocks]
 
 theorem raw_network_cell (a : FamilyNetwork n) (H b d A J L R c Y t w : PTm n)
     (ha : Γ ⊢[PRAAx] labelRange A L a.r)

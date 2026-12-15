@@ -10,6 +10,8 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -20,7 +22,6 @@ open TerminalJetExponential (multiply_zero_left multiply_zero_right)
 open Primes (prime)
 open TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,7 +55,7 @@ theorem end_list_degree (p J G i : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   exact (congrAp2 (sumF degreeBody) pos (end_list_at _ _ _ _ _ _ hj)).eqTrans (end_block_degree _ _)
 
 theorem end_list_input (p J Z i : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] gradeInput (blockMap blockProduct p J (endList p J one Z i) i) i ≐ gradeInput Z i := by
+    Γ ⊢[PRAAx] entryProduct (blockMap blockProduct p J (endList p J one Z i) i) i ≐ entryProduct Z i := by
   apply prod_congr_bounded degreeBody degreeBody
   ipra_enter [hj] with [hp] using [Fermat.subst_prime,subst_blockMap,subst_endList]
   rw [degree_body_at,degree_body_at]

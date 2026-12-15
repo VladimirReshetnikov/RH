@@ -10,6 +10,7 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
 open RationalPrimeValuation (nonzero subst_nonzero value_multiply value_of_representation subst_value)
 open RationalArithmetic (multiply subst_multiply)
@@ -22,7 +23,6 @@ open ValuationMul (val_one val_congr)
 local notation "ν" => RationalPrimeValuation.value
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalFillingKronecker (totalDegree)
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 open RationalIntegerNormalization (normalize subst_normalize)
 open TerminalJetExponential (scalar scalar_value)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -33,7 +33,7 @@ ipra_subst chargedSlot [FactorVector.subst_val]
 
 def chargedPrefix (p V D I G Z C i : PTm n) :=
   let c := totalDegree C i
-  let y := pw p c * gradeInput Z i
+  let y := pw p c * entryProduct Z i
   le (totalDegree G i) (seriesBudget V D I i c) ⋏ le one y ⋏ val p y ≐ i
 ipra_subst chargedPrefix [totalDegree,FactorVector.subst_val]
 
@@ -43,9 +43,9 @@ theorem charged_next (p V D I G Z C i : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] chargedPrefix p V D I G Z C (succ i) := by
   refine .andI (le_congr (series_degree_succ _ _).eqSymm (series_budget_next _ _ _ _ _).eqSymm
     (add_le_add₂ ih.andE₁ slot.andE₁)) ?_
-  have e : Γ ⊢[PRAAx] pw p (totalDegree C (succ i)) * gradeInput Z (succ i) ≐
-      pw p (totalDegree C i) * gradeInput Z i * (pw p (entry C i) * entry Z i) := by
-    ipra_rw [series_degree_succ,input_next,pw_add]
+  have e : Γ ⊢[PRAAx] pw p (totalDegree C (succ i)) * entryProduct Z (succ i) ≐
+      pw p (totalDegree C i) * entryProduct Z i * (pw p (entry C i) * entry Z i) := by
+    ipra_rw [series_degree_succ,entry_product_succ,pw_add]
     ipra_ring
   ipra_rw [e] using [FactorVector.subst_val]
   refine .andI (Common.one_le_mul _ _ ih.andE₂.andE₁ slot.andE₂.andE₁) ?_
@@ -64,7 +64,7 @@ theorem charged_prefix (p V D I G Z C i : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] chargedPrefix p V D I G Z C i := by
   ipra_induct_upto i using [subst_chargedPrefix]
   · refine .andI (le_congr (sum_zero _ _).eqSymm (.eqRefl _) (zero_le _)) ?_
-    unfold totalDegree gradeInput
+    unfold totalDegree entryProduct
     ipra_rw [sum_zero,pw_zero,prod_zero,one_mul] using [FactorVector.subst_val]
     exact .andI (le_refl _) (val_one hp.andE₁)
   · ipra_step [ih,hj] with [hp,h] using [subst_chargedPrefix,subst_chargedSpots,Fermat.subst_prime]

@@ -9,6 +9,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -27,8 +29,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def rawProduct (p X z : PTm n) :=
   let J := recJ z
   let L := recLen z
-  gradeInput (blockMap blockProduct p J (mapBlocks atomValue p J (recT z) L X) L) L
-ipra_subst rawProduct [subst_gradeInput,subst_blockMap,subst_mapBlocks,subst_recJ,subst_recLen,subst_recT]
+  entryProduct (blockMap blockProduct p J (mapBlocks atomValue p J (recT z) L X) L) L
+ipra_subst rawProduct [subst_entryProduct,subst_blockMap,subst_mapBlocks,subst_recJ,subst_recLen,subst_recT]
 
 def rawCell : PTm 2 :=
   let x := fstT (fstT (var 1))

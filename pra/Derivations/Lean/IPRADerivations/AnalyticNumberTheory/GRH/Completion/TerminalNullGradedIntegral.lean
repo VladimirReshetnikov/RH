@@ -12,6 +12,7 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalIntegerNormalization (normalize subst_normalize)
@@ -23,7 +24,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 export RationalPrimeDivisibility (graded_fraction_integral)
 
 def gradedExponentialTerm (p W D A Z m : PTm n) :=
-  normalize (ZT.ofNat (pw p (exponentialWhole p W D A m) * gradeInput Z m)) (divisor p m)
+  normalize (ZT.ofNat (pw p (exponentialWhole p W D A m) * entryProduct Z m)) (divisor p m)
 ipra_subst gradedExponentialTerm [subst_normalize,ZT.subst_ofNat,subst_divisor]
 
 theorem graded_exponential_integral (p W D I C A Z m : PTm n)

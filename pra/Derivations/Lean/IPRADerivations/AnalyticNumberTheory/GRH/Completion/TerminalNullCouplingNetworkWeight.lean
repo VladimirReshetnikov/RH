@@ -10,6 +10,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -31,7 +33,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def networkProduct (a : FamilyNetwork n) (H b d A J L t w : PTm n) :=
   let X := factorValues a H b d J (networkChoices a b d A J L t w) L
-  gradeInput (blockMap blockProduct a.p J X L) L
+  entryProduct (blockMap blockProduct a.p J X L) L
 
 theorem network_weight (a : FamilyNetwork n) (H b d A J L t w : PTm n)
     (ha : Γ ⊢[PRAAx] labelRange A L a.r)

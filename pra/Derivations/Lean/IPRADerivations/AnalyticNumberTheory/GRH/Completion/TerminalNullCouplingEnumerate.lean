@@ -10,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -35,7 +36,7 @@ theorem enumerated_valid (p Q b F W A J L t w r : PTm n)
   ipra_enter [hi] with [hp,ha,ht,hw] using [subst_prime,subst_labelRange,subst_repeatedCount,
     subst_enumerated,pw]
   ipra_scope i sh Δ shifting [p,Q,b,F,W,A,J,L,t,w,r]
-  have hv := block_last_lt p' (entry J' i) hp
+  have hv := block_last_lt p' (entry J' i) (le_trans Common.one_le_two hp.andE₁)
   exact choices_valid_at p' Q' r' b' F' W' A' J' _ _ L' i _ ha hi hv
     (address_digits_bound _ _ _ _ _ _ _ ht hi hv)
     (address_digits_bound _ _ _ _ _ _ _ hw hi hv)

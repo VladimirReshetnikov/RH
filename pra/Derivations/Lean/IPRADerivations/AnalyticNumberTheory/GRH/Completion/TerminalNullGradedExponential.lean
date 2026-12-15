@@ -13,6 +13,7 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Combinatorics.KummerDigits (ds)
 open TerminalFillingKronecker (totalDegree)
 open TerminalJetExponential (scales rootExponent factorialCost digit_surplus)
@@ -49,7 +50,7 @@ theorem graded_exponential_cover (p W D I C A m : PTm n) (hp : Γ ⊢[PRAAx] pri
 
 theorem graded_numerator (p W D I A Z m : PTm n)
     (h : Γ ⊢[PRAAx] gradedList p W D I A Z m) :
-    Γ ⊢[PRAAx] pw p (exponentialWhole p W D A m) * gradeInput Z m ≐
+    Γ ⊢[PRAAx] pw p (exponentialWhole p W D A m) * entryProduct Z m ≐
       pw p (exponentialOrder p W D I A m) * gradeOutput p W I A Z m := by
   unfold exponentialOrder
   ipra_rw [graded_product p W D I A Z m h,pw_add]

@@ -10,6 +10,7 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -20,7 +21,6 @@ open TerminalJetExponential (multiply_zero_left multiply_zero_right)
 open Primes (prime)
 open TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 open Primes (prime)
 open TerminalJetExponential (coefficients subst_coefficients)
 open RationalDeterminantPrimeIntegral (integral integral_multiply subst_integral)
@@ -53,7 +53,7 @@ def seriesPrefix (p W D I G Z C U M u x i : PTm n) :=
   integral p (seriesUnits U i) ⋏
     le (totalDegree G i) (seriesBudget W D I i (totalDegree C i)) ⋏
     pickProduct lastRows M i u x ≐
-      multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (gradeInput Z i))
+      multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (entryProduct Z i))
 ipra_subst seriesPrefix [totalDegree]
 
 theorem series_budget_next (W D I C i : PTm n) :
@@ -64,10 +64,10 @@ theorem series_budget_next (W D I C i : PTm n) :
   ipra_ring
 
 theorem series_number_next (p C Z i : PTm n) :
-    Γ ⊢[PRAAx] powerMultiple p (totalDegree C (succ i)) (gradeInput Z (succ i)) ≐
-      multiply (powerMultiple p (totalDegree C i) (gradeInput Z i))
+    Γ ⊢[PRAAx] powerMultiple p (totalDegree C (succ i)) (entryProduct Z (succ i)) ≐
+      multiply (powerMultiple p (totalDegree C i) (entryProduct Z i))
         (powerMultiple p (entry C i) (entry Z i)) := by
-  ipra_rw [series_degree_succ,input_next] using [subst_powerMultiple]
+  ipra_rw [series_degree_succ,entry_product_succ] using [subst_powerMultiple]
   exact RationalNaturalFractions.power_multiple_mul _ _ _ _ _
 
 theorem series_prefix_next (p W D I G Z C U M u x i : PTm n)
@@ -91,8 +91,8 @@ theorem series_prefix (p W D I G Z C U M u x i : PTm n)
   ipra_induct_upto i using [subst_seriesPrefix]
   · refine .andI (integral_congr p (product_zero _ _) (integral_one p hp))
       (.andI (le_congr (sum_zero _ _).eqSymm (.eqRefl _) (zero_le _)) ?_)
-    have e : Γ ⊢[PRAAx] powerMultiple p (totalDegree C zero) (gradeInput Z zero) ≐ scalarOne := by
-      unfold totalDegree gradeInput
+    have e : Γ ⊢[PRAAx] powerMultiple p (totalDegree C zero) (entryProduct Z zero) ≐ scalarOne := by
+      unfold totalDegree entryProduct
       ipra_rw [sum_zero,prod_zero] using [subst_powerMultiple]
       exact RationalNaturalFractions.power_multiple_zero _ _
     exact (product_zero _ _).eqTrans

@@ -12,6 +12,7 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -22,7 +23,6 @@ open TerminalJetExponential (multiply_zero_left multiply_zero_right)
 open Primes (prime)
 open TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 open TerminalJetExponential (divisor divisor_positive subst_divisor whole rootExponent)
 open RationalIntegerNormalization (normalize subst_normalize)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -58,9 +58,9 @@ theorem series_power_fraction (p W D I J G Z i c : PTm n)
     (h : Γ ⊢[PRAAx] le (totalDegree G i) (seriesBudget W D I i c)) :
     Γ ⊢[PRAAx] powerFraction p W D J (endList p J zero G i) (endList p J one Z i)
       i (seriesExtra W D I G i c) ≐
-      multiply (powerMultiple p c (gradeInput Z i)) (TerminalJetExponential.scalar p D I i) := by
-  have eq : Γ ⊢[PRAAx] pw p (whole p D I i + c) * gradeInput Z i ≐
-      pw p c * gradeInput Z i * pw p (whole p D I i) := by
+      multiply (powerMultiple p c (entryProduct Z i)) (TerminalJetExponential.scalar p D I i) := by
+  have eq : Γ ⊢[PRAAx] pw p (whole p D I i + c) * entryProduct Z i ≐
+      pw p c * entryProduct Z i * pw p (whole p D I i) := by
     ipra_rw [pw_add]
     ipra_ring
   unfold powerFraction

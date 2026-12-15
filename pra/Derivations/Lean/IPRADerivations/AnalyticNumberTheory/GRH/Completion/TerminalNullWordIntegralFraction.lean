@@ -9,6 +9,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open RationalArithmetic (multiply)
@@ -19,7 +21,7 @@ open TerminalJetExponential (scales divisor subst_divisor divisor_positive)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def paidFraction (p u J X m : PTm n) :=
-  normalize (ZT.ofNat (pw p u * gradeInput (blockMap blockProduct p J X m) m)) (divisor p m)
+  normalize (ZT.ofNat (pw p u * entryProduct (blockMap blockProduct p J X m) m)) (divisor p m)
 ipra_subst paidFraction [subst_normalize,ZT.subst_ofNat,subst_divisor]
 
 theorem paid_fraction_split (p W D u J A X m t : PTm n)

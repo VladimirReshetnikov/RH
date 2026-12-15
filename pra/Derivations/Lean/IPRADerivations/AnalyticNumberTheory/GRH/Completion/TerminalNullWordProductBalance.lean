@@ -12,6 +12,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -32,7 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 open RationalPrimeDivisibility (zero_normalized)
 
 theorem shifted_zero (p u v J Z m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (h : Γ ⊢[PRAAx] gradeInput (blockMap blockProduct p J Z m) m ≐ zero) :
+    (h : Γ ⊢[PRAAx] entryProduct (blockMap blockProduct p J Z m) m ≐ zero) :
     Γ ⊢[PRAAx] integral p (shiftedFraction p u v J Z m) := by
   unfold shiftedFraction
   ipra_rw [h,mul_zero] using [subst_integral,subst_normalize,ZT.subst_ofNat]

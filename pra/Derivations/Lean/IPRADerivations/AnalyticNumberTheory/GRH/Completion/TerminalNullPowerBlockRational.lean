@@ -12,6 +12,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -32,7 +34,7 @@ export RationalNaturalFractions (scale_fraction)
 
 def powerFraction (p W D J A X m t : PTm n) :=
   normalize (ZT.ofNat (pw p (powerWhole p W D J A m t) *
-    gradeInput (blockMap blockProduct p J X m) m)) (divisor p m)
+    entryProduct (blockMap blockProduct p J X m) m)) (divisor p m)
 ipra_subst powerFraction [subst_normalize,ZT.subst_ofNat,subst_divisor]
 
 def powerWeight (p W D J A X m t w : PTm n) :=

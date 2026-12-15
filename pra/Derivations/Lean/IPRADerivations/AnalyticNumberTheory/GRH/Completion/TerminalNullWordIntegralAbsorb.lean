@@ -9,6 +9,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open RationalArithmetic (multiply)
@@ -36,7 +38,7 @@ theorem shifted_fraction_absorb (p u v u' v' J Z m e : PTm n) (hp : Γ ⊢[PRAAx
   refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (normalize_well_formed _ _ a)
     (normalize_well_formed _ _ b) (normalize_preserves_value _ _ a)
     (normalize_preserves_value _ _ b) a b ?_
-  ipra_lc 𝔞 (gradeInput (blockMap blockProduct p J Z m) m) * 𝔞 (divisor p m) * natEq cross
+  ipra_lc 𝔞 (entryProduct (blockMap blockProduct p J Z m) m) * 𝔞 (divisor p m) * natEq cross
 
 #print axioms shifted_fraction_absorb
 

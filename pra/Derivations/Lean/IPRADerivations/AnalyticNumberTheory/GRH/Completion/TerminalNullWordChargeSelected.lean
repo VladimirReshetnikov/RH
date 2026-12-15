@@ -11,6 +11,7 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Primes (prime)
@@ -65,7 +66,7 @@ theorem selected_equations (a : FamilyNetwork n) (H b D I d J T m : PTm n)
       subst_radixNetwork,subst_tupleRadices,pw,subst_validPicks,subst_wordDegree,subst_blockMap,
       subst_factorGrades,factorValues,subst_mapBlocks,subst_valueData]
   ipra_scope i sh Δ shifting [H,b,D,I,d,J,T,m]
-  have hv := block_last_lt _ (entry J' i) hp
+  have hv := block_last_lt _ (entry J' i) (le_trans Common.one_le_two hp.andE₁)
   refine last_transfer _ _ _ _ _ _ _ _ _ hi ?_
   exact factor_equations (ReplayLinear.extend a) H' b' D' I' d' J' T' m' i _ hp hI hb perm lim hi hv
     (valid_pick_at _ _ _ _ _ _ _ _ _ valid hi) (factor_room _ _ _ _ _ _ _ _ room hi hv)

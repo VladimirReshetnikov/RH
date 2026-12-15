@@ -18,7 +18,6 @@ open Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode)
 open TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

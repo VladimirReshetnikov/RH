@@ -9,6 +9,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Fermat (subst_prime)
@@ -39,7 +40,7 @@ theorem last_degree_at (p J B m i : PTm n) (h : Γ ⊢[PRAAx] lastDegrees p J B 
 theorem mass_lower (p J B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] lastDegrees p J B m) :
     Γ ⊢[PRAAx] le ((p+one)*m) (mass p J B m) := by
-  refine le_trans ?_ (block_grade_sum _ _ _ _ hp)
+  refine le_trans ?_ (block_grade_sum _ _ _ _ (le_trans Common.one_le_two hp.andE₁))
   refine le_congr (mul_comm m (p+one)) (.eqRefl _) (uniform_bound_le_sum degreeBody ?_)
   ipra_enter [hi] with [h] using [subst_lastDegrees,subst_blockMap]
   rw [degree_body_at]

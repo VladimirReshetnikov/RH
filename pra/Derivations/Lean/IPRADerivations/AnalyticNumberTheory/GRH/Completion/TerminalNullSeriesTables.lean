@@ -20,7 +20,6 @@ open TerminalJetExponential (multiply_zero_left multiply_zero_right)
 open Primes (prime)
 open TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

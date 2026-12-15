@@ -9,6 +9,8 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SequenceProducts
+open LeanProofs.IPRA.Foundations.PowerBlocks
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open RationalArithmetic (multiply subst_multiply)
@@ -35,7 +37,7 @@ private theorem collect_natural (a D x y : PTm n) (hD : Γ ⊢[PRAAx] le one D) 
 
 theorem weighted_raw (p D d J Z L c y : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] weighted p D d J Z L (multiply c (natCode y)) ≐
-      multiply (unitScale p D d L c) (natCode (gradeInput (blockMap blockProduct p J Z L) L * y)) := by
+      multiply (unitScale p D d L c) (natCode (entryProduct (blockMap blockProduct p J Z L) L * y)) := by
   have h := pw_one_le (le_trans Common.one_le_two hp.andE₁) (scaleCredit p D d L)
   unfold weighted shiftedFraction unitScale
   refine (multiply_associative _ _ _).eqTrans (Prf.eqTrans ?_ (multiply_associative _ _ _).eqSymm)
