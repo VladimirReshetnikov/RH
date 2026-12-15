@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **174 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **175 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -28,7 +28,7 @@ where this calculation is needed.
 | `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
 | `Determinants/` | 81 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `Gram/` | 33 | Gram determinants, Hadamard bounds, pivot schedules, and weighted covolumes. |
-| `Local/` | 12 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, and local defect / quotient stacks. |
+| `Local/` | 13 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, local defect / quotient stacks, exceptional-prime exact inclusion, layer counting, and sandwich integrality. |
 | `Matrices/` | 31 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
 | `StandardModel/` | 4 | Standard-model matrix/determinant helper evaluations. |
 
@@ -129,6 +129,7 @@ For a symmetric metric with positive pivots, the
 - [`Local/RationalLocalOptimalCarry.lean`](Local/RationalLocalOptimalCarry.lean) — rectangular transpose laws, quadratic form floor (`determinant_quadForm_ge_two_rowLatticeVal`), metric coordinate-change invariance, single-block dominance, and filtered optimal carry (`optCarryMat`, `filteredCarryMat`, `filteredStackGain_monotone`).
 - [`Local/RationalBlockTriangular.lean`](Local/RationalBlockTriangular.lean) — `zeroMat`, `matNeg`, `matAdd`, `blockLowerTri`/`blockUpperTri`, unconditional block-triangular determinant factorization (`determinant_blockLowerTri`, `determinant_blockUpperTri`), shift-permutation unimodularity, and upper-right-zero valuation floor (`determinant_blockUpperRight_zero_floor`).
 - [`Local/RationalLocalDefect.lean`](Local/RationalLocalDefect.lean) — `subMat` algebra, shift-permutation `rowLatticeVal` invariance, optimal-carry gain (`optCarryGain`, `stabilizeExp`), stabilized filtered-stack gain, raw/filtered local defect identities and monotonicity, and exact valuation identities for quotient and fixed-gain augmented stacks (`quotientStackMat_val_eq`, `fixedGainStackMat_val_eq`, `fixedGainStackMat_stabilized_ceiling`).
+- [`Local/RationalLocalExceptional.lean`](Local/RationalLocalExceptional.lean) — matrix ring distributivity and inverse uniqueness, `p`-unit perturbation & near-identity unimodularity (`exact_factor_of_near_inverse`), elementary-divisor retraction & exceptional-prime exact inclusion (`retract_smith_decompose`, `exceptional_prime_exact_inclusion`), Smith layer-counting & truncated torsion-length equivalence (`rowLatticeVal_eq_smith_layerCount`, `rowLatticeVal_le_iff_layerCount`), and adjugates & sandwich integrality criteria (`integralRect_adjMat`, `inv_sandwich_integral_iff`, `symmProj_den_iff_adj_div`).
 
 ## Catalog and related ledgers
 
