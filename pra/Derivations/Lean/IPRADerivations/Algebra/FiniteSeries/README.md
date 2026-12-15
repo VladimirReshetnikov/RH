@@ -523,6 +523,11 @@ test when the Euler derivative vanishes at double precision.
 when multiplication by a supported inverse gives a product
 divisible by the clearing power in each degree.
 
+[EvaluationWeights](EvaluationWeights.lean) shows that weighting
+coefficients by index before a linear substitution agrees with
+weighting by total degree afterwards. [EvaluationDivisibility](EvaluationDivisibility.lean)
+transfers an index divisibility test to every supported linear form.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

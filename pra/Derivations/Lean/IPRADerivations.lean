@@ -576,6 +576,8 @@ import IPRADerivations.Algebra.FiniteSeries.TowerProduct
 import IPRADerivations.Algebra.FiniteSeries.TowerResidue
 import IPRADerivations.Algebra.FiniteSeries.LinearTail
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDilation
+import IPRADerivations.Algebra.FiniteSeries.EvaluationWeights
+import IPRADerivations.Algebra.FiniteSeries.EvaluationDivisibility
 import IPRADerivations.Algebra.FiniteSeries.EvaluationRescale
 import IPRADerivations.Algebra.FiniteSeries.EvaluationArgument
 import IPRADerivations.Algebra.FiniteSeries.EvaluationTwist
