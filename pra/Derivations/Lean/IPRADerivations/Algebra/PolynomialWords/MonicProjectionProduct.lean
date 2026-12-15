@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.MonicProjection
+import IPRADerivations.Algebra.PolynomialWords.MonicProjection
 import IPRADerivations.Algebra.PolynomialWords.ResidueMod
 
 /-! # Products in the quotient by p and X^I

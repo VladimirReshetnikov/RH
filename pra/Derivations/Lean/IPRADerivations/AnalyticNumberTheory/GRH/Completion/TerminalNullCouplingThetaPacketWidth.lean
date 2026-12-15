@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedPacket
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.MonicRemainder
+import IPRADerivations.Algebra.PolynomialWords.MonicRemainder
 
 /-! # Changing the projection width of a parameter packet
 

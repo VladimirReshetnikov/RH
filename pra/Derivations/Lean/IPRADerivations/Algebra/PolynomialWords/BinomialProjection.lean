@@ -1,6 +1,6 @@
 import IPRADerivations.Core.InductTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.MonicProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialReduction
+import IPRADerivations.Algebra.PolynomialWords.MonicProjection
+import IPRADerivations.Algebra.PolynomialWords.BinomialReduction
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DivisorReduction
 
 /-! The defining relations for X^D = p and X^D = −p vanish in characteristic p. -/

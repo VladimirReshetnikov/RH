@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTwistPower
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicUnitDigits
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialReduction
+import IPRADerivations.Algebra.PolynomialWords.BinomialReduction
 
 /-! The searched unit and the action of the generator in a monic packet. -/
 

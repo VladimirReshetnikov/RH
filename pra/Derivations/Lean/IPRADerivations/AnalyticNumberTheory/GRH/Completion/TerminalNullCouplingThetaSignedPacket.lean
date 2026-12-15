@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialProjection
+import IPRADerivations.Algebra.PolynomialWords.BinomialProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingRamifiedRoot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaShiftBasis
 

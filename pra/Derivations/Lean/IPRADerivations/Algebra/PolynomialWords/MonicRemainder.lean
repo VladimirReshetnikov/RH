@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.BinomialReduction
+import IPRADerivations.Algebra.PolynomialWords.BinomialReduction
 import IPRADerivations.Core.InductTactics
 
 /-! # The defining relation of a monic packet

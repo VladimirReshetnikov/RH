@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeUpper
+import IPRADerivations.Algebra.FiniteFields.RootDegreeUpper
 import IPRADerivations.Algebra.FiniteFields.FormalDerivative
 import IPRADerivations.Algebra.FiniteFields.FrobeniusDegree
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorIrreducible
