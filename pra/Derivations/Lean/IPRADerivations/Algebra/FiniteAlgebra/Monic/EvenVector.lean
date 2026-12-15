@@ -1,6 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingMonicBasis
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.PowerBasis
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.Core.Parity
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
 
 /-! Even coefficients of a packed polynomial in the quadratic extension. -/
 
@@ -8,9 +10,11 @@ set_option autoImplicit false
 set_option maxHeartbeats 1200000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis subst_basis)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
 open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at)
@@ -22,6 +26,10 @@ open HeckeColengthMonicUnitReading (power_digit)
 open HeckeColengthSelectedDeterminant (residue_word_vector_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem doubled_degree (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] le two (two*D) :=
+  le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left two hD)
 
 def evenRows : PTm 2 := entry (var 1) (two * var 0)
 def evenVector (D A : PTm n) := sequence evenRows D A
@@ -65,14 +73,14 @@ theorem even_vector_scale (q D a A : PTm n) :
 
 private theorem even_basis_at (q D i j : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hj : Γ ⊢[PRAAx] lt j D) :
-    Γ ⊢[PRAAx] entry (evenVector D (MonicBasis.basis q (two*D) i)) j ≐ eqb (two*j) i :=
+    Γ ⊢[PRAAx] entry (evenVector D (basis q (two*D) i)) j ≐ eqb (two*j) i :=
   (even_vector_at _ _ _ hj).eqTrans ((residue_word_vector_at _ _ _ _
     (Order.mul_lt_mul_left Common.one_le_two hj)).eqTrans (power_digit _ _ _ hq))
 
 theorem even_vector_basis (q D i : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
-    Γ ⊢[PRAAx] evenVector D (MonicBasis.basis q (two*D) (two*i)) ≐ MonicBasis.basis q D i := by
+    Γ ⊢[PRAAx] evenVector D (basis q (two*D) (two*i)) ≐ basis q D i := by
   refine packed_vectors_eq_of_entries D _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hj] with [hq] using [subst_evenVector,MonicBasis.subst_basis,subst_entry]
+  ipra_enter [hj] with [hq] using [subst_evenVector,subst_basis,subst_entry]
   ipra_scope j sh Δ shifting [i]
   refine (even_basis_at _ _ _ _ hq hj).eqTrans (Prf.eqTrans ?_
     ((residue_word_vector_at _ _ _ _ hj).eqTrans (power_digit _ _ _ hq)).eqSymm)
@@ -82,14 +90,15 @@ theorem even_vector_basis (q D i : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     exact .impI (no.wk.impE (Common.two_mul_cancel .hyp0))
 
 theorem even_vector_odd (q D i : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
-    Γ ⊢[PRAAx] evenVector D (MonicBasis.basis q (two*D) (two*i+one)) ≐ digitRows q D zero := by
+    Γ ⊢[PRAAx] evenVector D (basis q (two*D) (two*i+one)) ≐ digitRows q D zero := by
   refine packed_vectors_eq_of_entries D _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hj] with [hq] using [subst_evenVector,MonicBasis.subst_basis,subst_digitRows,subst_entry]
+  ipra_enter [hj] with [hq] using [subst_evenVector,subst_basis,subst_digitRows,subst_entry]
   ipra_scope j sh Δ shifting [q,D]
   refine (even_basis_at _ _ _ _ hq hj).eqTrans
     (Prf.eqTrans ?_ (zero_coordinates_at _ _ _ (packed_zero_coordinates q' D') hj).eqSymm)
   exact eqb_of_ne (.impI (even_ne_odd _ .hyp0))
 
+#print axioms doubled_degree
 #print axioms even_vector_at
 #print axioms even_vector_zero
 #print axioms even_vector_add
@@ -97,4 +106,4 @@ theorem even_vector_odd (q D i : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
 #print axioms even_vector_basis
 #print axioms even_vector_odd
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteAlgebra

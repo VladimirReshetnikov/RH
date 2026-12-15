@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.EvenVector
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaGeneratorVector
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedRoot
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareRoot
@@ -15,6 +16,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
 open MonicBasis (generator_power unit_basis)
@@ -40,10 +42,6 @@ ipra_subst shiftedParameter [subst_shiftedSquare,subst_shiftedRelation,MonicBasi
 theorem shifted_relation_lt (q p D u : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (shiftedRelation q p D u) (pw q (two*D)) :=
   generator_relation_lt q (two*D) (shiftedVector q p D u) hq
-
-theorem doubled_degree (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] le two (two*D) :=
-  le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left two hD)
 
 theorem monic_even_agreement (q D R S r s : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)

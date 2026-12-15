@@ -23,6 +23,10 @@ whose modulus and width agree provably with those used to build the tensor.
 The proofs use [readback on bounded words](Monic/MonicResidueReadback.lean)
 before reducing arbitrary vector entries.
 
+[PowerBasis](Monic/PowerBasis.lean) gives the basis products and constant words.
+[UnitDigits](Monic/UnitDigits.lean) identifies every certified unit with one.
+[EvenVector](Monic/EvenVector.lean) projects the even coordinates and kills odd basis vectors.
+
 ## Exact evaluation
 
 [BasisEmbedding](BasisEmbedding.lean) proves that the double sum for a

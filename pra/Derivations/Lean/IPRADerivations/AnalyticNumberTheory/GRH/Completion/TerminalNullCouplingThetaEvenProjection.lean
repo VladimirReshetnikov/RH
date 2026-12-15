@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvenVector
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.EvenVector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingMonicBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicEvalBasis
 import IPRADerivations.Algebra.FiniteSeries.ShiftedRetraction
 
@@ -15,6 +17,8 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (evenRows evenVector subst_evenVector even_vector_at even_vector_zero
+  even_vector_add even_vector_scale even_vector_basis even_vector_odd)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
 open TerminalRowMultiplicity (digitRows)
