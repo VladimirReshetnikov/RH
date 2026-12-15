@@ -927,6 +927,13 @@ with a variable exponent. The intermediate result includes exponent zero
 by padding the singleton constant. For positive exponents use
 `scaled_words_power` on the stored coefficients.
 
+For a varying family use [RationalTupleProduct](../../Analysis/Polynomials/Products/RationalTupleProduct.lean)
+to multiply the rational polynomials through a fixed degree.
+[RationalRootWordFold](RationalRootWordFold.lean) proves that comparing
+each factor suffices to compare the entire product, including the
+empty family. With `scaled_form_product` each input comparison is a
+single substitution into the univariate series.
+
 [RationalRootWordRead](RationalRootWordRead.lean) reads one coefficient
 of a prefactor times a positive power. The rational expression is
 independent of the prime, precision and root. To divide a coefficient by
