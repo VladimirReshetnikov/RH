@@ -973,6 +973,9 @@ import IPRADerivations.Algebra.FiniteSeries.OrbitProductTrace
 import IPRADerivations.Algebra.FiniteSeries.MapOrbitProduct
 import IPRADerivations.Algebra.FiniteSeries.MapMatrixRows
 import IPRADerivations.Algebra.FiniteSeries.FourierOrbit
+import IPRADerivations.Foundations.PowerDigit
+import IPRADerivations.Algebra.FiniteSeries.MapScalarPowerSeries
+import IPRADerivations.Algebra.FiniteSeries.PackedBasis
 import IPRADerivations.Algebra.FiniteSeries.ProductFactors
 import IPRADerivations.Algebra.FiniteSeries.WeightedProduct
 import IPRADerivations.Algebra.FiniteSeries.WeightedFactors

@@ -2,9 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **373 Lean modules** (354 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **374 Lean modules** (355 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
+
+- [Digits of powers](PowerDigit.lean) identifies the single nonzero digit of a power of the radix.
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.
 - [Block complements](BlockComplement.lean) compute the remaining multiples of a block size after division with remainder.

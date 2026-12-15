@@ -31,6 +31,14 @@ theorem coeff_power_unit (p F R S A k : PTm n)
     exact (coeff_mul_assoc _ _ _ _ _ _ _ hp hF hR).eqSymm.eqTrans
       (mul_pair_congr _ _ _ _ ih (.eqRefl _))
 
+theorem one_fixes_power (q F R S V i : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
+    Γ ⊢[PRAAx] coeffScale q F one (coeffPower q F R S V i) ≐ coeffPower q F R S V i := by
+  have norm := coeff_power_unit q F R S V i hq hF hR
+  exact (scalar_right_congr _ _ _ norm.eqSymm).eqTrans
+    ((one_product _ _ _ _ _ _ (le_trans Common.one_le_two hq)).eqTrans norm)
+
 theorem coeff_power_add (p F R S A a b : PTm n)
     (hp : Γ ⊢[PRAAx] le two p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F)) :
     Γ ⊢[PRAAx] coeffPower p F R S A (a+b) ≐
@@ -69,6 +77,7 @@ theorem coeff_power_product (p F R S A B k : PTm n)
 
 #print axioms coeff_power_congr
 #print axioms coeff_power_unit
+#print axioms one_fixes_power
 #print axioms coeff_power_add
 #print axioms coeff_power_mul
 #print axioms coeff_power_product

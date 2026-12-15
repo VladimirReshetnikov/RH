@@ -15,14 +15,6 @@ open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem one_fixes_power (q F R S V i : PTm n)
-    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
-    (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
-    Γ ⊢[PRAAx] coeffScale q F one (coeffPower q F R S V i) ≐ coeffPower q F R S V i := by
-  have norm := coeff_power_unit q F R S V i hq hF hR
-  exact (scalar_right_congr _ _ _ norm.eqSymm).eqTrans
-    ((one_product _ _ _ _ _ _ (le_trans Common.one_le_two hq)).eqTrans norm)
-
 variable [ModularCoefficients]
 
 theorem map_shifted_minus_one (f : PTm 2) (q F R S J r s X Y x : PTm n)
@@ -61,7 +53,6 @@ theorem map_shifted_even_power (f : PTm 2) (q F R S J r s X Y x i : PTm n)
   exact (coeff_map_power f _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans
     ((coeff_power_congr _ _ _ _ base (.eqRefl _)).eqTrans (coeff_power_mul _ _ _ _ _ _ _ hq hJ hr).eqSymm)
 
-#print axioms one_fixes_power
 #print axioms map_shifted_minus_one
 #print axioms map_shifted_even_power
 

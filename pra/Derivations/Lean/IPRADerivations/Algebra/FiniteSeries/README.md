@@ -867,6 +867,7 @@ root appears in that scalar.
 [PackedEvaluation](PackedEvaluation.lean) evaluates an array of natural
 coefficients in an arbitrary coefficient algebra. It preserves zero,
 sums and scaling given the corresponding entry equations modulo q.
+[PackedBasis](PackedBasis.lean) evaluates a basis vector as a power.
 [PackedTrace](PackedTrace.lean) provides the trace and scalar recovery
 theorems for this representation.
 
@@ -911,6 +912,8 @@ In particular, a monomial above that degree contributes zero.
 [ScalarPowerSeries](ScalarPowerSeries.lean) stores aᵢ Xⁱ for any
 scalar program and parameter X. For modular coefficients one can
 replace the program by another with the same residues.
+[MapScalarPowerSeries](MapScalarPowerSeries.lean) transports the series
+along a coefficient map that preserves natural scaling.
 
 [JetRescaleWeights](JetRescaleWeights.lean) commutes two scalar
 substitutions and transports weighted powers. For multivariate series,
