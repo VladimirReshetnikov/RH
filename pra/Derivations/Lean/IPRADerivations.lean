@@ -482,6 +482,10 @@ import IPRADerivations.Algebra.FiniteSeries.UnivariateDivision
 import IPRADerivations.Algebra.FiniteSeries.ParameterQuotient
 import IPRADerivations.Algebra.FiniteSeries.DividedParameter
 import IPRADerivations.Algebra.FiniteSeries.ProjectedInverse
+import IPRADerivations.Algebra.FiniteSeries.IsogenyEquation
+import IPRADerivations.Algebra.FiniteSeries.IsogenyFactor
+import IPRADerivations.Algebra.FiniteSeries.IsogenyCoefficient
+import IPRADerivations.Algebra.FiniteSeries.IsogenyStep
 import IPRADerivations.Algebra.FiniteSeries.UnitReduction
 import IPRADerivations.Algebra.FiniteSeries.WordVariable
 import IPRADerivations.Algebra.FiniteSeries.VariableDivisibility

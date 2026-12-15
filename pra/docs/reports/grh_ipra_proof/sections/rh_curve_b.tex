@@ -556,7 +556,7 @@ Use the preceding parameter packet, including \texttt{X\^{}D\ =\ pU} and
 \texttt{π\ =\ X\^{}I\ L} and \texttt{L\ L′\ =\ 1}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyUnit.lean}{take}
 \texttt{K\ =\ X\^{}(D−I)\ V\ L′} (\code{isogeny_factor_of_unit}). Here \texttt{L} denotes the unit in the factorization.
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyEquation.lean}{finite equation} (\code{isogenyEquation}) for a normalized series
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/IsogenyEquation.lean}{finite equation} (\code{isogenyEquation}) for a normalized series
 \texttt{A} with constant term zero and tangent \texttt{p} is
 
 \begin{verbatim}
@@ -569,7 +569,7 @@ This condition is unnecessary for the divisibility calculation.
 
 \subsubsection{Why the precision suffices}\label{rh:acct:why-the-precision-suffices}
 
-Compute \texttt{Yⱼ} by \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyDivision.lean}{integer quotient} (\code{dividedParameter}) of each
+Compute \texttt{Yⱼ} by \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/DividedParameter.lean}{integer quotient} (\code{dividedParameter}) of each
 coordinate of \texttt{Aⱼ} by \texttt{p\^{}j}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyStep.lean}{induction} (\code{isogeny_dilation})
 proves \texttt{A(z)\ =\ Y(pz)}. Suppose equality holds below degree \texttt{j\ ≥\ 2}.
 Because \texttt{E} has no constant or linear term, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationPrefix.lean}{next coefficient} (\code{eval_jet_next})
@@ -577,10 +577,10 @@ of \texttt{E(A)} agrees with that of \texttt{E(Y(pz))}. By \href{\AmendURL/pra/D
 it is \texttt{p\^{}j\ Hⱼ} for \texttt{H\ =\ E(Y)}. Put \texttt{N\ =\ π\^{}(j−1)}.
 The equation becomes \texttt{π\ Aⱼ\ =\ π\ p\^{}j\ Hⱼ\ +\ N\ π\ Aⱼ}.
 
-Since \texttt{ρ(N)\ =\ 0}, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIsogenyCoefficient.lean}{finite geometric inverse} (\code{isogeny_coefficient})
+Since \texttt{ρ(N)\ =\ 0}, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/IsogenyCoefficient.lean}{finite geometric inverse} (\code{isogeny_coefficient})
 \texttt{G} of \texttt{1−N} projects to one. Multiplication by \texttt{K} gives
 \texttt{p\ Aⱼ\ =\ p\^{}(j+1)\ G\ Hⱼ}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ScaledDivisibility.lean}{scalar divisibility lemma} (\code{power_dvd_of_scaled_residue})
-gives \texttt{p\^{}j\ ∣\ Aⱼ} coordinatewise. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaParameterQuotient.lean}{One further digit} (\code{parameter_quotient})
+gives \texttt{p\^{}j\ ∣\ Aⱼ} coordinatewise. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ParameterQuotient.lean}{One further digit} (\code{parameter_quotient})
 gives \texttt{ρ(Yⱼ)\ =\ ρ(Hⱼ)} because \texttt{j+1\ \textless{}\ 2d}. Each row starts again at
 precision \texttt{q}. The losses do not accumulate with the induction.
 

@@ -51,6 +51,15 @@ precision digit. [ProjectedInverse](ProjectedInverse.lean) reduces
 geometric inverses through a coefficient homomorphism and transports
 halves between odd moduli.
 
+[IsogenyEquation](IsogenyEquation.lean) states the integral recurrence
+for a rescaled parameter. [IsogenyFactor](IsogenyFactor.lean) uses a
+complementary factor to handle zero divisors. Given a nilpotence bound
+and a projection that kills the factor,
+[IsogenyCoefficient](IsogenyCoefficient.lean) recovers each quotient
+modulo the residue characteristic. [IsogenyStep](IsogenyStep.lean)
+proves the exact dilation identity by induction on prefixes.
+The projected relation may be nonzero.
+
 ## Choosing a result
 
 | Task | Modules |
