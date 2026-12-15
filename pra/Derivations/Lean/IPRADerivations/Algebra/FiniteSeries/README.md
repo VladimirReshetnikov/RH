@@ -937,6 +937,10 @@ the sum of the original rows must belong to the image of the base.
 
 ## Quadratic extensions
 
+[ScalarShift](ScalarShift.lean) expands (Y² + δ)^D for an arbitrary scalar.
+[ScalarShiftRoot](ScalarShiftRoot.lean) computes the relation in degree 2D
+from the lower even powers and compares the translated powers below D.
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).

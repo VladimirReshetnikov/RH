@@ -30,11 +30,13 @@ def shiftedLower (q F R S Y D : PTm n) :=
 omit [Coefficients] in
 ipra_subst shiftedLower [subst_row,subst_coeffPower,subst_coeffUnit]
 
-theorem shifted_square_power (q F R S Y D : PTm n)
+/-- The leading power is independent of the second summand. -/
+theorem square_sum_power (q F R S Y A D : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
     (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
-    Γ ⊢[PRAAx] coeffPower q F R S (shiftedSquare q F R S Y) D ≐
-      coeffAdd q F (shiftedLower q F R S Y D) (coeffPower q F R S Y (two*D)) := by
+    Γ ⊢[PRAAx] coeffPower q F R S (coeffAdd q F (coeffPower q F R S Y two) A) D ≐
+      coeffAdd q F (row q F R S (coeffPower q F R S Y two) A D D)
+        (coeffPower q F R S Y (two*D)) := by
   have pos := le_trans Common.one_le_two hq
   refine (binomial _ _ _ _ _ _ _ hq hF hR).eqTrans ((row_succ _ _ _ _ _ _ _ _).eqTrans ?_)
   refine sum_congr _ _ (.eqRefl _) ?_
@@ -43,6 +45,13 @@ theorem shifted_square_power (q F R S Y D : PTm n)
     using [subst_coeffMul,subst_coeffPower,subst_coeffScale]
   exact (coeff_mul_comm _ _ _ _ _ _ pos hF).eqTrans
     ((coeff_power_unit _ _ _ _ _ _ hq hF hR).eqTrans (coeff_power_mul _ _ _ _ _ _ _ hq hF hR).eqSymm)
+
+theorem shifted_square_power (q F R S Y D : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
+    Γ ⊢[PRAAx] coeffPower q F R S (shiftedSquare q F R S Y) D ≐
+      coeffAdd q F (shiftedLower q F R S Y D) (coeffPower q F R S Y (two*D)) :=
+  square_sum_power q F R S Y _ D hq hF hR
 
 theorem shifted_cell (q F R S Y D i : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
@@ -78,6 +87,7 @@ theorem shifted_row_congr (q F R S r s Y y D d : PTm n)
       (Prf.eqTrans ?_ (shifted_cell _ _ _ _ _ _ _ hq hF hr).eqSymm)
     exact scalar_right_congr _ _ _ (low.allOpen.wk2.impE hi)
 
+#print axioms square_sum_power
 #print axioms shifted_square_power
 #print axioms shifted_cell
 #print axioms shifted_row_congr
