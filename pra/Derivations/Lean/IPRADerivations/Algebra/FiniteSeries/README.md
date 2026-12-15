@@ -974,6 +974,9 @@ base allows the same product rule for integral powers and scaled inputs.
 vectors into a packed linear form. [CoordinateMatrixProduct](CoordinateMatrixProduct.lean)
 evaluates one rational series on these rows and multiplies the results.
 
+[CoordinateFourierGrid](CoordinateFourierGrid.lean) uses the cyclic tensor
+and disjoint Fourier copies to give a single rational product for all precisions.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 

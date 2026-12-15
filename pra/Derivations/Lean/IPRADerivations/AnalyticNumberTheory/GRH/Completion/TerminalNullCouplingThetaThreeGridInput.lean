@@ -26,6 +26,20 @@ open Coefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem three_grid_prefix (k d : PTm n) :
+    let p : PTm n := num 3
+    let H : PTm n := num 5
+    let q := pw p k
+    let R := weightedRoot q one one
+    let X := coeffUnit q H R zero
+    let Y := series p d (integerTheta 56 septicLinear d) (pairT (num 6) zero)
+    Γ ⊢[PRAAx] scaledPrefix p k H R zero X (succ d) Y
+      (scaledRationalSeries p k H R zero X d Y) := by
+  intro p H q R X Y
+  have hp : Γ ⊢[PRAAx] Primes.prime p := prime_num 3 1 (by decide) (by decide) (by decide)
+  exact Analysis.RationalQuadraticExponential.series_prefix p k H R zero X d (integerTheta 56 septicLinear d)
+    (pairT (num 6) zero) _ hp (le_refl _) (.eqRefl _)
+
 theorem three_grid_input (k d i : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (hi : Γ ⊢[PRAAx] le i d) :
     let p : PTm n := num 3
@@ -43,9 +57,9 @@ theorem three_grid_input (k d i : PTm n)
   have hr := weighted_root_lt q one H one (le_trans Common.one_le_two hq) hm
   refine cleared_rational_input p k H R zero d Y _ i hp hq hm hr
     (MonicBasis.unit_basis q H R zero hq hm hr) (fun _ _ => rfl) hi ?_
-  exact Analysis.RationalQuadraticExponential.series_prefix p k H R zero X d (integerTheta 56 septicLinear d)
-    (pairT (num 6) zero) _ hp (le_refl _) (.eqRefl _)
+  exact three_grid_prefix k d
 
+#print axioms three_grid_prefix
 #print axioms three_grid_input
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
