@@ -1308,3 +1308,11 @@ Both [inert_base_realization](../../../Derivations/Lean/IPRADerivations/Analytic
 and [inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean)
 now construct multiplication and use this sign test. Both require
 the discriminant factor to be a unit in the integral model.
+
+## Ramified prime tests from one integral realization
+
+`ramified_realization` in the theta namespace treats a fixed prime p of degree 2r+1 and arbitrary positive precision term d. It assumes a normalized odd coordinate over an integrally closed domain, with nonzero speed y, 2 invertible and good reduction to the prime field with kernel (y). A realization in the weighted table must carry the curve parameter and speed to the specified constants.
+
+Reduction selects a single nonzero residue multiplier before d is chosen. The projection kills the signed speed. The denominator reduces to 1, so dividing its tail by y gives both the coded sum and the correction with −4ρA = 2P′(0). The same realization supplies the scalar action, dilation, integral twist and ramified logarithm. The action, denominator, context change and theta lemmas are in Algebra.
+
+This still requires an integral model and realizations for the desired parameters. The theorem fixes p externally and does not supply an iPRA derivation uniform in the prime or the global determinant argument.
