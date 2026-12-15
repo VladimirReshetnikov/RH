@@ -713,6 +713,8 @@ import IPRADerivations.Algebra.DividedPowers.SignedScalar
 import IPRADerivations.Algebra.DividedPowers.SignedScalarLaws
 import IPRADerivations.Algebra.DividedPowers.SignedConvolution
 import IPRADerivations.Algebra.DividedPowers.SignedConvolutionImage
+import IPRADerivations.Algebra.DividedPowers.SignedHistory
+import IPRADerivations.Algebra.DividedPowers.SignedRows
 import IPRADerivations.Algebra.DividedPowers.InitialMap
 import IPRADerivations.Algebra.DividedPowers.SepticThreeTransport
 import IPRADerivations.Algebra.DividedPowers.TableSquareRoot
