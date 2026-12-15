@@ -764,3 +764,12 @@ row factorizations for the curve in the extension and identify the
 rational vacuum coefficient using an integral prefactor and the
 fifth power of the grid table. The row hypothesis does not involve
 the choice of that rational prefactor.
+
+The row task now has a univariate sufficient condition.
+[three_source_of_test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridTest.lean)
+uses the explicit series `threeGridTest d S s t`. For each i from
+zero through d, show that every coordinate of coefficient i is
+divisible by 3ⁱ at precision 3²ᵈ. There are no network parameters
+in this test. [correction_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionFactors.lean)
+constructs the row prefactors from the quotients for any matrix.
+The index divisibility and the rational value condition remain open.
