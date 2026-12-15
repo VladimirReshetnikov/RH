@@ -1741,3 +1741,14 @@ uses neither the lifted Fourier root nor the target algebra in the
 rational definition. Subtraction in the selector adds no new clearing
 factor. The rational table is masked off word support, which allows
 the product and power lemmas to apply directly.
+
+## Top-degree reads for the quartic source
+
+[septic_square_grid_read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareGridRead.lean)
+combines the rescaled correction with the rational Fourier calculation.
+For each integral residual table it computes one prefactor before any
+top-degree word is chosen. The value is a rational power read with no
+dependence on the extension or the chosen root. It gives scaled entries
+in the extension and separately returns the exponent. The comparison
+with the global coefficients and the passage to a network source with
+an admissible error remain open.
