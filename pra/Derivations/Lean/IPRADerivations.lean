@@ -430,6 +430,9 @@ import IPRADerivations.Algebra.FiniteSeries.PackedEvaluation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
 import IPRADerivations.Algebra.FiniteSeries.MonicCoefficients
 import IPRADerivations.Algebra.FiniteSeries.MonicRelations
+import IPRADerivations.Algebra.FiniteSeries.MonicShift
+import IPRADerivations.Algebra.FiniteSeries.MonicTranslation
+import IPRADerivations.Algebra.DividedPowers.MonicRoot
 import IPRADerivations.Algebra.FiniteAlgebra.ExactDivision
 import IPRADerivations.Algebra.FiniteSeries.ExactQuotient
 import IPRADerivations.Algebra.FiniteSeries.DegreeQuotient

@@ -941,6 +941,10 @@ the sum of the original rows must belong to the image of the base.
 [ScalarShiftRoot](ScalarShiftRoot.lean) computes the relation in degree 2D
 from the lower even powers and compares the translated powers below D.
 
+[MonicShift](MonicShift.lean) and [MonicTranslation](MonicTranslation.lean)
+construct a monic algebra of degree 2D with X = Y² + δ and X^D = pu.
+The original translation by one uses the same calculation of the top power.
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).

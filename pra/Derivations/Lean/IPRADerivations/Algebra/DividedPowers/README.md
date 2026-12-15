@@ -365,6 +365,10 @@ and its square is exactly the coefficient representing −δ.
 modulo an odd prime power pᵏ. The relation Xᴰ = pU gives the finite bound
 Dk for the correction.
 
+[MonicRoot](MonicRoot.lean) constructs both the monic relation and the corrected root.
+For any δ prime to the odd prime p, the root squares to −δ in the degree 2D
+extension modulo pᵏ and is fixed by multiplication by one.
+
 ## The degree-seven map at three
 
 [TableBinomialNumeral](TableBinomialNumeral.lean) expands a finite
