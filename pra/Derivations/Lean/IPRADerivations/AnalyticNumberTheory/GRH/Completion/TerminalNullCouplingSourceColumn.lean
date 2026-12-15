@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingPairFubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourceContraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSumNatural
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSumScale
 
 /-! Read each column after the exchange of sums as a single rational multiple of a natural contraction. -/
 

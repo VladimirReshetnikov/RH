@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaledNaturalSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingCatalogueSum
 
 /-! A mask shared by a whole row can be put on the scalar before summing. The inner sum can then be computed in the naturals. -/
@@ -7,6 +8,9 @@ set_option maxHeartbeats 1600000
 set_option maxRecDepth 7200
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
+
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
+  (sum_scaled_natural scaled_natural_sum)
 
 open_ipra
 open LeanProofs.IPRA.Analysis
@@ -18,7 +22,7 @@ open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_add add_congr)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_add natCode_congr)
 open RationalFiniteSum (subst_sum)
-open TerminalJetExponential (multiply_zero_left multiply_zero_right)
+open RationalDivision (multiply_zero_left)
 
 theorem onTarget_product (d k j i c a : PTm n) :
     Γ ⊢[PRAAx] onTarget d k j i (multiply c a) ≐ multiply (onTarget d k j i c) a := by
@@ -38,15 +42,9 @@ theorem sum_scaled_target (f g : PTm 2) (x y m d k j i c : PTm n)
     Γ ⊢[PRAAx] RationalFiniteSum.sum f m x ≐
       onTarget d k j i (multiply c (natCode (ap2 (sumF g) m y))) := by
   refine Prf.eqTrans ?_ (onTarget_product _ _ _ _ _ _).eqSymm
-  ipra_induct_upto m using [subst_sum,subst_multiply,subst_onTarget,subst_natCode]
-  · refine (RationalGaussianRealPart.rational_sum_zero f x).eqTrans ?_
-    exact (multiply_zero_right _).eqSymm.eqTrans
-      (multiply_congr (.eqRefl _) (natCode_congr (sum_zero g y).eqSymm))
-  · ipra_step [ih,hr] using [subst_sum,subst_multiply,subst_onTarget,subst_natCode]
-    have last := (h.allOpen.wk.wk.impE hr).eqTrans (onTarget_product _ _ _ _ _ _)
-    refine (RationalFiniteSum.sum_succ _ _ _).eqTrans ((add_congr ih last).eqTrans ?_)
-    refine (multiply_add _ _ _).eqSymm.eqTrans (multiply_congr (.eqRefl _) ?_)
-    exact (natCode_add _ _).eqTrans (natCode_congr (sum_succ' g _ _).eqSymm)
+  refine sum_scaled_natural _ _ _ _ _ _ ?_
+  ipra_enter [hi] using [subst_onTarget,subst_multiply,subst_natCode]
+  exact (h.allOpen.wk.impE hi).eqTrans (onTarget_product _ _ _ _ _ _)
 
 #print axioms onTarget_product
 #print axioms sum_scaled_target

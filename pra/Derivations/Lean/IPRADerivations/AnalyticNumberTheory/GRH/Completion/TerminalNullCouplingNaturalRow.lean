@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourcePlanResidues
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingNaturalSum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyCross
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSumScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingNaturalWeight
 
 /-! Express the cleared coefficient as a linear sum over the bounded natural source scalars. -/
