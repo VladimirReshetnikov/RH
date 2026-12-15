@@ -570,3 +570,20 @@ constructs the modular input and proves the first comparison in
 and word are chosen. The rational prefactor itself must still be chosen
 for the global identity. The comparison for the product of substituted
 rows and its relation to G remain open.
+
+## Full-precision target for a matrix entry at three
+
+[three_scaled_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeTarget.lean)
+uses the weighted root with parameter −1/2 and inverse −2. From a
+comparison after clearing by 3ᵈ it derives integrality after clearing
+by 3²ᵈ and the scalar target equality after multiplication by the degree
+factor. [three_matrix_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixTarget.lean)
+applies this to the selected common source entry for positive d = 4j
+and positive exponent c u². It assumes a prefactor integral at three,
+a rational comparison for the substituted row product, and the equality
+of the proposed global coefficient G to the rational read.
+
+To use this for the complete network one still needs the actual reduced
+matrix, the row product comparison, the identity for G, and the match
+between the matrix source and the network source. Other degrees and the
+determinant estimates remain separate obligations.
