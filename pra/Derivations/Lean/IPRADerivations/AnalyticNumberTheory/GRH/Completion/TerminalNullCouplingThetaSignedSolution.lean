@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedColumn
-import IPRADerivations.Algebra.DividedPowers.TableDerivativeFactor
-import IPRADerivations.Algebra.DividedPowers.TableActionSlope
+import IPRADerivations.Algebra.DividedPowers.SignedParameter
 
 /-! # Supply the derivative tables for an arbitrary signed correction
 
@@ -30,8 +29,8 @@ open ModularArithmetic (primePowerInverse prime_power_inverse)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def thetaParameter (h : PTm n) := pairT (num 7 * sndT h) (num 7 * fstT h)
-ipra_subst thetaParameter [num]
+def thetaParameter (h : PTm n) := pairNegativeMultiple (num 7) h
+ipra_subst thetaParameter [subst_pairNegativeMultiple,num]
 
 theorem signed_parameter (c : TableContext Γ) (p k h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : c.q = pw p k) :
@@ -42,9 +41,8 @@ theorem signed_parameter (c : TableContext Γ) (p k h : PTm n)
     apply constant_table_congr
     rw [hq]
     exact signed_pair_image _ _ _ _ _ _ hp
-  unfold thetaParameter
-  rw [pair_image_value,e,pair_image_difference,scalar_times,scalar_times,table_scalar_num]
-  ring
+  rw [e]
+  simpa only [thetaParameter,Nat.cast_ofNat] using pair_negative_numeral c 7 h
 
 theorem signed_solution (c : TableContext Γ) (p k h : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : c.q = pw p k) :
@@ -59,10 +57,7 @@ theorem signed_solution (c : TableContext Γ) (p k h : PTm n)
     rw [hq]
     exact signed_integer_column _ _ _ _ _ _ _ hp
   rw [← signed_parameter c p k h hp hq]
-  have s := integer_second_order c C
-  refine ⟨s.ix,s.iu,s.iv,(entry_congr eq (.eqRefl _)).eqTrans s.it,s.sx,s.su,s.sv,?_⟩
-  rw [slope_congr c eq,of_table_congr c eq]
-  exact s.st
+  exact integer_second_order_of_column c C _ eq
 
 #print axioms signed_parameter
 #print axioms signed_solution

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeScalarCurve
-import IPRADerivations.Algebra.DividedPowers.SignedTheta
+import IPRADerivations.Algebra.DividedPowers.SignedThetaColumn
 
 /-! # Read signed derivatives through the rational residue program
 
@@ -45,9 +45,6 @@ theorem signed_pair_image (p k F R S z : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   refine scalar_residue_congr _ _ _ _ _ pos (eq.eqSymm.eqTrans ?_)
   unfold basisWeight
   ipra_rw [monus_succ _ zero,monus_zero] using [rem]
-
-def integerTheta (C d : PTm n) := sequence readT (succ d) (integerHistory C d)
-ipra_subst integerTheta [subst_sequence,subst_integerHistory]
 
 theorem signed_integer_column (p k F R S d C : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] signedTable p k F R S d (integerTheta C d) ≐

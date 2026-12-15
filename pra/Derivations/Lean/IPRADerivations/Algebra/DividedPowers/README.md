@@ -399,3 +399,9 @@ zero and T initially one. The modulus is chosen only when reading
 the [columns](SignedRows.lean). The [linear](SignedLinearRows.lean)
 and [product](SignedProductRows.lean) equations give
 [integer_second_order](SignedTheta.lean) at every truncation.
+
+[SignedThetaColumn](SignedThetaColumn.lean) proves that extending
+ the derivative history preserves the signed theta sequence and that
+ an equal stored column can replace the final component.
+ [SignedParameter](SignedParameter.lean) interprets negative multiples
+ of an integer pair in any modular coefficient algebra.

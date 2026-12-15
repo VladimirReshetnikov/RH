@@ -718,6 +718,8 @@ import IPRADerivations.Algebra.DividedPowers.SignedRows
 import IPRADerivations.Algebra.DividedPowers.SignedLinearRows
 import IPRADerivations.Algebra.DividedPowers.SignedProductRows
 import IPRADerivations.Algebra.DividedPowers.SignedTheta
+import IPRADerivations.Algebra.DividedPowers.SignedThetaColumn
+import IPRADerivations.Algebra.DividedPowers.SignedParameter
 import IPRADerivations.Algebra.DividedPowers.InitialMap
 import IPRADerivations.Algebra.DividedPowers.SepticThreeTransport
 import IPRADerivations.Algebra.DividedPowers.TableSquareRoot
