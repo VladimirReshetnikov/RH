@@ -61,7 +61,7 @@ theorem three_rational_series (k d S : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
     exact (inert_three_curve k S d hk).2.1
   ipra_rw [weight] using [subst_curveSeries]
   refine curve_rational_series p k D R S X d a _ h hp hq hD hR ?_
-  refine raw_taylor_of_reduction _ _ _ _ _ _ _ _ hq hD hR ?_
+  refine Cleared.raw_taylor_of_reduction _ _ _ _ _ _ _ _ hq hD hR ?_
   have system := signed_solution c p k h hp rfl
   refine curve_theta_of_second_order c a (coeffZero q D)
     (x := integerColumn 2 readX q D R S d (thetaParameter h))

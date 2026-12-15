@@ -284,7 +284,7 @@ w″ = (6(x₁+x₂) + a²)w. The [linear system on w and w′](../../../Derivat
 has zero initial data. [Uniqueness](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaSecondOrder.lean) then gives
 equality of the logarithmic derivatives and theta tables too.
 [Apply this to the stored curve](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveSecondOrder.lean) and
-[recover the exact packed entries](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorReduction.lean) by normalization.
+[recover the exact packed entries](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedTaylorReduction.lean) by normalization.
 
 At q = 3ᵏ the selected square root s of seven is 2 modulo 3.
 The [scalar iteration](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarQuadraticIteration.lean) starts at U = 0.

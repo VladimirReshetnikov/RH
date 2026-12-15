@@ -504,6 +504,13 @@ coordinate of reduced speed 2 + α, with α² a nonsquare in the prime
 field. [QuadraticFrobenius](../QuadraticFrobenius.lean) shows why
 Frobenius moves its tangent.
 
+For arbitrary coefficient algebras,
+[SignedTaylorRows](SignedTaylorRows.lean) passes a signed comparison
+of raw derivatives to the rows weighted by p^i / i!, including after
+a common rescaling of the variable. If the unit acts by reduction,
+[SignedTaylorReduction](SignedTaylorReduction.lean) derives the raw
+comparison from equality in the divided-power table ring.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

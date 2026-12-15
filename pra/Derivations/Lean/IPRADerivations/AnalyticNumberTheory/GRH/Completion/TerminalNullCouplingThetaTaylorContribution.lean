@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorMonomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorRow
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedPacket
+import IPRADerivations.Algebra.DividedPowers.SignedTaylorRows
 import IPRADerivations.Algebra.FiniteSeries.ScalarProductSum
 
 /-! # One coefficient of a cleared curve times a quadratic summand -/
@@ -22,19 +24,11 @@ open LeanProofs.IPRA.Algebra.DividedPowers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def weightedRows (p k F R S T A d : PTm n) :=
-  Fm.all (le (var 0) (Syn.shift d) ⟶
-    entry (Syn.shift T) (var 0) ≐ actionScalar (pw (Syn.shift p) (Syn.shift k)) (Syn.shift F) (Syn.shift R)
-      (Syn.shift S) (signedWeight (Syn.shift p) (Syn.shift k) (var 0) (entry (Syn.shift A) (var 0))))
-ipra_subst weightedRows [subst_entry,subst_actionScalar,subst_signedWeight,pw,Syn.subst_shift,Syn.shift_subst]
-
-theorem weighted_rows_of_raw (p k F R S H A d : PTm n)
-    (hq : Γ ⊢[PRAAx] le one (pw p k))
-    (rows : Γ ⊢[PRAAx] rawTaylorRows p k F R S H A d) :
-    Γ ⊢[PRAAx] weightedRows p k F R S (sequence readT (succ d) (derivativeRows p k F d H)) A d := by
-  unfold weightedRows
-  ipra_enter [hi] with [hq,rows] using [pw,subst_sequence,subst_derivativeRows,subst_rawTaylorRows]
-  exact taylor_row _ _ _ _ _ _ _ _ _ hq hi rows
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (rawTaylorRow subst_rawTaylorRow rawTaylorRows subst_rawTaylorRows taylor_row
+   weightedRows subst_weightedRows weighted_rows_of_raw
+   scaledRawRow subst_scaledRawRow weighted_after_rescale
+   signedTableBody signedTable subst_signedTable signed_table_at)
 
 theorem weighted_contribution_at (p k F R S T A d h m j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -54,10 +48,10 @@ theorem weighted_contribution_at (p k F R S T A d h m j : PTm n)
     (Common.lt_succ_of_le hm) he).eqTrans ?_
   refine (coeff_mul_comm _ _ _ _ _ _ pos hF).eqTrans ?_
   let i := monus m (j+j)
-  have row : Γ ⊢[PRAAx] entry T i ≐ actionScalar q F R S (signedWeight p k i (entry A i)) := by
+  have row : Γ ⊢[PRAAx] entry T i ≐ Cleared.scalarImage (pw p k) F R S (signedWeight p k i (entry A i)) := by
     unfold weightedRows at rows
     refine Prf.impE ?_ (le_trans (Common.monus_le_self m (j+j)) hm)
-    ipra_elims rows at [i] using [subst_entry,subst_actionScalar,subst_signedWeight,pw]
+    ipra_elims rows at [i] using [subst_entry,Cleared.subst_scalarImage,subst_signedWeight,pw]
   exact (mul_pair_congr q F R S row (.eqRefl _)).eqTrans
     (scalar_unit_product _ _ _ _ _ _ hq hF hR)
 
@@ -86,7 +80,6 @@ theorem taylor_contribution (p k F R S H A d h j : PTm n)
       actionScalar q F R S (taylorWeight p k d A h j) :=
   taylor_contribution_at p k F R S H A d h d j hp hq hF hR rows (le_refl d) hj
 
-#print axioms weighted_rows_of_raw
 #print axioms weighted_contribution_at
 #print axioms taylor_contribution_at
 #print axioms taylor_contribution

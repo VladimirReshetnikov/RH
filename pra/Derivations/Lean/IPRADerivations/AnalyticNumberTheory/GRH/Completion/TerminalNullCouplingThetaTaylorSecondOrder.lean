@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorReduction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTaylorCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
+import IPRADerivations.Algebra.DividedPowers.CurveSecondOrder
+import IPRADerivations.Algebra.DividedPowers.SignedTaylorReduction
 
 /-! # A scalar differential test for a theta coefficient
 
@@ -39,7 +42,7 @@ theorem second_order_taylor (p F R S d a A h x u v : PTm n)
     (Γ ⊢[PRAAx] entry (curveSeries p k F R S X d a V) d ≐ taylorVector p F d R S A h) := by
   intro k q c X r V t sq system
   refine curve_taylor_vector _ _ _ _ _ _ _ _ hp hq hF hR ?_
-  refine raw_taylor_of_reduction _ _ _ _ _ _ _ _ hq hF hR ?_
+  refine Cleared.raw_taylor_of_reduction _ _ _ _ _ _ _ _ hq hF hR ?_
   refine curve_theta_of_second_order c a (coeffZero q F) (x := x) (u := u) (v := v) ?_
   rw [sq,constant_table_zero]
   exact system
