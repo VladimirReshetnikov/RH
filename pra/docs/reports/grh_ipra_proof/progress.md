@@ -520,3 +520,18 @@ algebra, transforms the residual table and removes the degree scalar.
 The remaining comparison is between this value and the rescaled
 coefficient of the global rational input G. The result does not assert
 that an arbitrary matrix supplies the required reduced rows.
+
+## Prescribed residual coefficients at three
+
+[three_rational_entry](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean)
+chooses one source table for all words of degree d = 4j. Given any
+desired word coefficients C, it rescales them backwards by the cube
+of the fourth root divided by 28 and projects to exponent words.
+The forward rescaling recovers their contribution to the product
+exactly. The [general argument](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RescalePreimage.lean)
+also covers coefficients represented by unreduced codes.
+
+The remaining comparison at three now uses an arbitrary prescribed
+table C and the fixed rational series directly. The matrix, the
+reduced rows, and the equality to the rescaled global input G still
+have to be supplied.
