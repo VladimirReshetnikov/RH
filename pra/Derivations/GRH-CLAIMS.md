@@ -11232,6 +11232,31 @@ be found by a search.
  the wider check. The result is pending. Details are in the section "How this
 addendum was checked" of the [blueprint](../docs/reports/grh_ipra_proof/README.md).
 
+**General content still inside `GRH` (15 December 2026).** The one statement
+that was proved three times, a bound for an embedded rational cleared to
+`V·|num q| ≤ U·den q`, is now proved once in
+[`RationalEmbeddedBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound.lean),
+outside `GRH`; the copy in
+[`DeterminantTenRootCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/DeterminantTenRootCap.lean)
+and the private one in
+[`RationalMonicArchimedeanBound`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicArchimedeanBound.lean)
+call it and keep their names.
+
+One general chain is left inside `GRH` for whoever continues the extraction:
+`top`, `bottom`, `under`, `paid`, `ceiling`, `below`, `exact_fraction` and
+`fits` of
+[`TerminalRateCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCeiling.lean),
+with `product`, `power` and `change_scale` of
+[`TerminalRateProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProduct.lean),
+say that `D·log(A/B) ≤ a` for positive rationals and give its product, power
+and rescaling rules. They are general, and 64 modules name them. They were
+not moved because they rest on `numerator`, `denominator` and `ceilingClock`
+of `TerminalCrossCeiling` and `TerminalCompletionCeilingHeight`, which hold
+general definitions together with the source and completion estimates and
+import further `GRH` modules; the general core has to be extracted from those
+first. With them outside, the size bounds `under_weaken`, `framed_under`,
+`gram_under`, `certified_under` and `factored_under` can leave `GRH` as well.
+
 **Reports merged (14 December 2026).** The directories
 `pra/docs/reports/rh_ipra_last_mile` and `pra/docs/reports/rh_ipra_frontier`
 no longer exist. Their text, their running accounts, the standalone Lean

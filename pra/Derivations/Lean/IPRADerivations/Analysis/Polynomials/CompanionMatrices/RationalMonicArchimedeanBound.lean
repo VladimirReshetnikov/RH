@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Characteristic.GaussianCharacteristicDeterminantProduct
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicScalarNorm
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalEmbeddedBound
 
 /-!
 # Archimedean bounds for the actual rational monic norm
@@ -36,19 +37,8 @@ theorem norm_root_product (F G m t : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ �
 
 private theorem cleared_bound (q U V : PTm n) (hv : Γ ⊢[PRAAx] le one V)
     (h : Γ ⊢[PRAAx] bounded (embed q) U V) : Γ ⊢[PRAAx]
-    le (V*zabs (numeratorOf q)) (U*denominatorOf q) := by
-  have e : Γ ⊢[PRAAx] normSq (native (numeratorOf q)) ≐ zabs (numeratorOf q)*zabs (numeratorOf q) := by
-    apply deriveNat
-    rw [normSq_eval,zabs_sq]
-    simp only [native,ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,
-      ZT.toZ_ofNat,Q.mk_zero,map_zero]
-    ring
-  have hs := GaussianRationalMetric.bounded_to_cleared _ _ _ _ _ (RationalArgmin.denominator_positive q)
-    hv (embed_represents q) h
-  have lhs : Γ ⊢[PRAAx] (V*V)*normSq (native (numeratorOf q)) ≐
-      (V*zabs (numeratorOf q))*(V*zabs (numeratorOf q)) :=
-    (congrMul (.eqRefl _) e).eqTrans (by ipra_ring)
-  exact Common.le_of_sq_le (le_congr lhs (by ipra_ring) hs)
+    le (V*zabs (numeratorOf q)) (U*denominatorOf q) :=
+  RationalEmbeddedBound.cleared_bound q U V hv h
 
 theorem norm_power_bound (F G m S U V K : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hv : Γ ⊢[PRAAx] le one V)
     (h : Γ ⊢[PRAAx] rootProductBounds (embeddedMatrix F G m) m U V K) : Γ ⊢[PRAAx]

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionNormHeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ScalarElevenProducer
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalEmbeddedBound
 
 /-!
 # One finite root-product query for the determinant and height consumers
@@ -100,23 +101,13 @@ theorem single_query_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
   closeUniv 5 (.impI (.impI (.impI
     (determinant_bound_of_single_cap _ _ _ _ _ hyp2 Prf.hyp1 Prf.hyp0))))
 
-/-- Clear a rational norm bound. The proof is copied from the source's
-private `RationalMonicArchimedeanBound.cleared_bound`. -/
+/-- Clear a rational norm bound. This is
+`Analysis.RationalEmbeddedBound.cleared_bound`, which states it for an
+embedded rational in general; the name is kept here for the consumers. -/
 theorem cleared_bound (q U V : PTm n) (hv : Γ ⊢[PRAAx] le one V)
     (h : Γ ⊢[PRAAx] bounded (embed q) U V) :
-    Γ ⊢[PRAAx] le (V*zabs (numeratorOf q)) (U*denominatorOf q) := by
-  have e : Γ ⊢[PRAAx] normSq (native (numeratorOf q)) ≐
-      zabs (numeratorOf q)*zabs (numeratorOf q) := by
-    apply deriveNat
-    rw [normSq_eval,zabs_sq]
-    simp only [native,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat,Q.mk_zero,map_zero]
-    ring
-  have hs := bounded_to_cleared _ _ _ _ _ (RationalArgmin.denominator_positive q)
-    hv (embed_represents q) h
-  apply Common.le_of_sq_le
-  ipra_rw [e] at hs
-  ipra_le! with [hs]
+    Γ ⊢[PRAAx] le (V*zabs (numeratorOf q)) (U*denominatorOf q) :=
+  RationalEmbeddedBound.cleared_bound q U V hv h
 
 /-- The one-query determinant bound supplies the exact norm-power cap. -/
 theorem norm_power_bound_of_single_cap (F G m S U V K : PTm n)
