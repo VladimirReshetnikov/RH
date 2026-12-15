@@ -187,18 +187,18 @@ auxiliary root Z by a symbol X with Xᵐ = 1. At a fixed copy c,
 [specialize row one](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/FourierSpecialize.lean) by evaluating X at Zʰ.
 This gives row h of the target matrix. The same
 [evaluation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicPoint.lean) transports [every power of the
-form](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicFourier.lean). For each word address, summing the m
+form](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicPowerTrace.lean). For each word address, summing the m
 evaluations of the resulting polynomial gives m times its
 [constant coefficient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CharacterTrace.lean). This uses the
 separation of the powers of Z and requires no division by m.
 
-[cyclic_descent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicDescent.lean) gives a base table for each
+[cyclic_descent](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicPowerTrace.lean) gives a base table for each
 sum of powers. [Exchange the sums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TaylorTrace.lean) over the
-Fourier points and the Taylor indices to [descend a copy](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicTaylor.lean).
+Fourier points and the Taylor indices to [descend a copy](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicTaylor.lean).
 Then [regroup the rows](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SumStrides.lean) by their copy index and
-apply the common weight once. [cyclic_weighted](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicWeighted.lean)
+apply the common weight once. [cyclic_weighted](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicWeighted.lean)
 proves that the lift of this explicit table is the full weighted
-sum. [observed_trace](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCyclicReturn.lean) proves that the earlier
+sum. [observed_trace](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicWeighted.lean) proves that the earlier
 linear return recovers this same table.
 
 [threeSource](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeComparison.lean) now asks for S and W in positive

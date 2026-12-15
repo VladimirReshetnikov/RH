@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicReturn
+import IPRADerivations.Algebra.FiniteSeries.CyclicWeighted
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeNetwork
 
 /-! # The exponent at three in the base packet

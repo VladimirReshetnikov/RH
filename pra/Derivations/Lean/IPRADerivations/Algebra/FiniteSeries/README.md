@@ -218,6 +218,16 @@ a witness `D` satisfying `D = 1 + A D` in the coefficient ring.
 [CoefficientPowers](CoefficientPowers.lean) transport a congruence
 of the points to every character power.
 
+### Cyclic sums
+
+[CyclicPowerTrace](CyclicPowerTrace.lean) computes the trace of each
+power using the constant coordinate of a single symbolic row.
+[CyclicTaylor](CyclicTaylor.lean) sums the powers for a Taylor program.
+[CyclicWeighted](CyclicWeighted.lean) handles all copies and the return
+to the base when the program lifts from there.
+[CyclicEvaluation](CyclicEvaluation.lean) removes the choice of root
+even when the program uses the entire extension algebra.
+
 ## Solving an additive Frobenius equation
 
 For a prime `p`, the extra class `ModularCoefficients` requires a scalar

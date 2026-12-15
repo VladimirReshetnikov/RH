@@ -62,16 +62,6 @@ def threeSource (a : FamilyNetwork 1) (Ω : Set (Fm PTm 1)) (b d : PTm 1) (G : P
       (monicMul q D R S H (entry A (FiniteSeries.wordIndex d N j d)) ≐
         target p d D R S (inst2 G j (var 0))) ∈ Ω)
 
-private theorem replace_exponent (a : FamilyNetwork n) (b d D R S W A B i H : PTm n)
-    (eq : Γ ⊢[PRAAx] A ≐ B) :
-    let q := pw a.p (d+d)
-    Γ ⊢[PRAAx] monicMul q D R S H (entry (sourceJet a b d D R S W A) i) ≐
-      monicMul q D R S H (entry (sourceJet a b d D R S W B) i) := by
-  intro q
-  refine mul_pair_congr q D R S (.eqRefl H) (entry_congr ?_ (.eqRefl i))
-  refine jet_mul_congr _ _ _ _ _ (.eqRefl _) ?_
-  ipra_rw [eq] using [subst_jetExponential]
-
 theorem comparison_of_three_source (a : FamilyNetwork 1) (gen : Generated M x)
     (b d : PTm 1) (G : PTm 2)
     (cut : lt d (pw (num 3) a.r) ∈ theory M x)
@@ -89,7 +79,8 @@ theorem comparison_of_three_source (a : FamilyNetwork 1) (gen : Generated M x)
     intro j l word _
     have ctx := prepend hd (prepend (read j word) (by simp [Uses] : Uses (theory M x) []))
     refine close (maximal M x) ctx (entry_congr (Prf.eqTrans ?_ (item ctx 1)) (.eqRefl l))
-    exact replace_exponent z b d D _ S W _ _ _ _ (three_exponent a b d S zero zero (item ctx 0))
+    refine mul_pair_congr (pw p (d+d)) D _ S (.eqRefl _) (entry_congr ?_ (.eqRefl _))
+    exact source_congr _ _ _ _ _ _ _ _ _ _ (three_exponent a b d S zero zero (item ctx 0))
   · exact ⟨src.1,fun h => (hd h).elim⟩
 
 #print axioms comparison_of_three_source

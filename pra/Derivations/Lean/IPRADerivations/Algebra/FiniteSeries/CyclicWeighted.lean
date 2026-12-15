@@ -1,5 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTaylor
+import IPRADerivations.Algebra.FiniteSeries.CyclicTaylor
 import IPRADerivations.Algebra.FiniteSeries.MapStrides
+import IPRADerivations.Algebra.FiniteSeries.ObservedTaylor
+import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
+import IPRADerivations.Algebra.FiniteSeries.TwistDescent
 
 /-! # Descend the full constant-weight Fourier sum
 
@@ -7,20 +10,17 @@ Compute one Taylor sum per copy in the base algebra. The lift
 equals the original weighted sum before reduction. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1950000
+set_option maxHeartbeats 2800000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open Coefficients MonicCoefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueVectorSumFold (residueVectorSumFold subst_residueVectorSumFold)
-open Coefficients
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def traceTaylorBody (u : PTm 2) : PTm 2 :=
   let f := fstT (fstT (var 1))
@@ -41,9 +41,11 @@ theorem trace_taylor_at (u : PTm 2) (q D B T d L t m K a w c U : PTm n) :
 def tracedSum (u : PTm 2) (q D B T d L t m K a w l U : PTm n) :=
   let N := wordLength d L
   jetScale q D N l (jetSum (traceTaylorBody u) q D N w (traceData q D B T d L t m K a w U))
+omit [Coefficients] in
 ipra_subst tracedSum [subst_jetScale,subst_jetSum,subst_wordLength,subst_traceData]
 
-theorem cyclic_weighted (g u : PTm 2) (q D B T F R S Z d L t m K a w l y U : PTm n)
+theorem cyclic_weighted [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
+    (g u : PTm 2) (q D B T F R S Z d L t m K a w l y U : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hm : Γ ⊢[PRAAx] le two m) (hL : Γ ⊢[PRAAx] le L (t*w))
     (hz : Γ ⊢[PRAAx] separatedPowers q F R S Z m)
@@ -69,4 +71,24 @@ theorem cyclic_weighted (g u : PTm 2) (q D B T F R S Z d L t m K a w l y U : PTm
 #print axioms trace_taylor_at
 #print axioms cyclic_weighted
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+theorem observed_trace [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
+    (g v u : PTm 2) (q D B T F R S Z d L t m K a w l y z U : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) (hL : Γ ⊢[PRAAx] le L (t*w))
+    (hz : Γ ⊢[PRAAx] separatedPowers q F R S Z m)
+    (split : Γ ⊢[PRAAx] splitCoeffMap g v q D B T F R S y z)
+    (sca : Γ ⊢[PRAAx] homNatScale g q D q F y) :
+    let P := copyMatrix q F t m w (fourierTable q F R S t m Z K a)
+    let W := copyWeights m w (constantWeights m l)
+    Γ ⊢[PRAAx] observedSum v (coeffChain u g) q F R S d L P (w*m) W z (pairT U y) ≐
+      tracedSum u q D B T d L t m K a w l U := by
+  intro P W
+  have eq := cyclic_weighted g u q D B T F R S Z d L t m K a w l y U hq split.andE₁
+    split.andE₂.andE₁ hm hL hz split.andE₂.andE₂.andE₁ sca
+  refine (jet_map_congr v (wordLength d L) z eq.eqSymm).eqTrans ?_
+  refine jet_map_retraction g v q D y z _ _ split.andE₂.andE₂.andE₂.andE₁ ?_
+  exact (jet_scale_comp q D _ one l _ (le_trans Common.one_le_two hq)).eqTrans
+    (jet_scale_congr _ _ _ (one_mul l) (.eqRefl _))
+
+#print axioms observed_trace
+
+end LeanProofs.IPRA.Algebra.FiniteSeries
