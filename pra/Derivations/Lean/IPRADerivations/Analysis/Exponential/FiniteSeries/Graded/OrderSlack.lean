@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ShiftReserve
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.OrderMultiplier
 
 /-! Split a scaled valuation allowance exactly and use the remainder to cover
@@ -40,6 +41,16 @@ theorem read_slack (V D I m g t w a y : PTm n)
   unfold remaining slack
   ipra_le sl pay with -natEq (eq_add_of_le h)
 
+/-- Combine a scaled cost estimate and an unscaled estimate with a common allowance. -/
+theorem charge_reserve (V D I t c W w l e y : PTm n)
+    (cost : Γ ⊢[PRAAx] le (V*D*c) (I*t))
+    (charge : Γ ⊢[PRAAx] le W w)
+    (raw : Γ ⊢[PRAAx] le (I*l + D*W) (e + D*(w+y))) :
+    Γ ⊢[PRAAx] remaining V D I l e t w (c+W) y := by
+  refine read_slack _ _ _ _ _ _ _ _ _ (combined_bound _ _ _ _ _ _ _ cost charge) ?_
+  unfold RawOrder.budget
+  ipra_le 𝔞 V * sl raw + sl cost
+
 theorem covered (p J D I K d l s q r g t w a y R X : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (scale : Γ ⊢[PRAAx] ExponentialScales.scales p D I K)
     (mass : Γ ⊢[PRAAx] zle (ν p R) (ZT.ofNat a))
@@ -56,6 +67,7 @@ theorem covered (p J D I K d l s q r g t w a y R X : PTm n)
 
 #print axioms apply_slack
 #print axioms read_slack
+#print axioms charge_reserve
 #print axioms covered
 
 end LeanProofs.IPRA.Analysis.GradedExponential.OrderSlack

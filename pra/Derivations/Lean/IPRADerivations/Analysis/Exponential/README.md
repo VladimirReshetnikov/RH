@@ -27,7 +27,8 @@ recovers a signed lower bound, including for a product with a possibly zero fact
 degree available. [OrderBudget](FiniteSeries/Graded/OrderBudget.lean) and
 [OrderMultiplier](FiniteSeries/Graded/OrderMultiplier.lean) account for the
 factorial denominator, while [OrderSlack](FiniteSeries/Graded/OrderSlack.lean)
-splits the remaining allowance exactly.
+splits the remaining allowance exactly. Its `charge_reserve` lemma combines a scaled cost
+with an upper bound on a second term before this split.
 
 [PaddedFraction](FiniteSeries/Graded/PaddedFraction.lean) computes the exact
 power of the base carried by padded blocks. [PaddedRecords](FiniteSeries/Graded/PaddedRecords.lean)

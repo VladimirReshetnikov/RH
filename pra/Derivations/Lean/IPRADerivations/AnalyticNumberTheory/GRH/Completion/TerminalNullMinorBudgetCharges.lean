@@ -28,17 +28,6 @@ open RationalPrimeValuation (nonzero subst_nonzero subst_value)
 open Blend (realNonzero subst_realNonzero)
 local notation "ν" => RationalPrimeValuation.value
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem charge_reserve (V D I t c W w l e y : PTm n)
-    (cost : Γ ⊢[PRAAx] le (V*D*c) (I*t))
-    (charge : Γ ⊢[PRAAx] le W w)
-    (raw : Γ ⊢[PRAAx] le (I*l + D*W) (e + D*(w+y))) :
-    Γ ⊢[PRAAx] remaining V D I l e t w (c+W) y := by
-  refine read_slack _ _ _ _ _ _ _ _ _ (bill _ _ _ _ _ _ _ cost charge) ?_
-  unfold RawOrder.budget
-  ipra_le 𝔞 V * sl raw + sl cost
-
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 theorem frame_reserve (g : Generated M x) (E V A m b D I W w : PTm 1)
@@ -52,7 +41,7 @@ theorem frame_reserve (g : Generated M x) (E V A m b D I W w : PTm 1)
   have cost := determinant_bound a g E V (matrices a D I A) (powers a.p W a.Q b) m b D I
     (fees a D I) hb shape (frame_rates a D I hp hd) num
   have ctx := prepend cost (prepend charge (prepend raw (by simp [Uses] : Uses (theory M x) [])))
-  exact close (maximal M x) ctx (charge_reserve _ _ _ _ _ _ _ _ _ _ (item ctx 0) (item ctx 1) (item ctx 2))
+  exact close (maximal M x) ctx (GradedExponential.OrderSlack.charge_reserve _ _ _ _ _ _ _ _ _ _ (item ctx 0) (item ctx 1) (item ctx 2))
 
 theorem covered_with_charges (g : Generated M x) (E V A B m b D I W w : PTm 1)
     (hp : prime a.p ∈ theory M x) (hb : le b a.N ∈ theory M x)
@@ -75,7 +64,6 @@ theorem covered_with_charges (g : Generated M x) (E V A B m b D I W w : PTm 1)
   covered_frames a g E V A B m b D I W w hp hb shape base charge num K d l s q r e y X
     scale degree order (frame_reserve a g E V A m b D I W w hp hb shape charge num scale.1 l e y raw) price
 
-#print axioms charge_reserve
 #print axioms frame_reserve
 #print axioms covered_with_charges
 
