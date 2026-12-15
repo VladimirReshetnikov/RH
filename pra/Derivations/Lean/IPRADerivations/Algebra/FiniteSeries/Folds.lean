@@ -13,7 +13,7 @@ open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem interchange (q F A B C D : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+theorem coeff_add_interchange (q F A B C D : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] coeffAdd q F (coeffAdd q F A B) (coeffAdd q F C D) ≐
       coeffAdd q F (coeffAdd q F A C) (coeffAdd q F B D) := by
   refine (add_assoc_vec _ _ _ _ _ hq).eqTrans (Prf.eqTrans ?_ (add_assoc_vec _ _ _ _ _ hq).eqSymm)
@@ -34,7 +34,7 @@ theorem fold_add (f g u : PTm 2) (q F N x y z : PTm n) (hq : Γ ⊢[PRAAx] le on
   · ipra_step [ih,hi] with [hq] using [subst_coeffAdd,subst_coeffSum]
     ipra_rw [coeff_sum_succ u,coeff_sum_succ f,
       coeff_sum_succ g] using [subst_coeffAdd]
-    exact (sum_congr _ _ ih (h.allOpen.wk2.impE hi)).eqTrans (interchange _ _ _ _ _ _ hq)
+    exact (sum_congr _ _ ih (h.allOpen.wk2.impE hi)).eqTrans (coeff_add_interchange _ _ _ _ _ _ hq)
 
 theorem fold_product (f g : PTm 2) (q F R S A N x y : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
@@ -167,6 +167,7 @@ theorem fold_reverse (f g : PTm 2) (q F m x y : PTm n) (hq : Γ ⊢[PRAAx] le on
   ipra_rw [monus_self,coeff_sum_zero] at eq using [subst_coeffAdd,subst_coeffSum]
   exact (empty_add_fold f q F (succ m) x hq).eqSymm.eqTrans ((add_comm_vec _ _ _ _).eqTrans eq)
 
+#print axioms coeff_add_interchange
 #print axioms fold_add
 #print axioms fold_product
 #print axioms fold_scale

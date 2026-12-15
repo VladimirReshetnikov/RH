@@ -888,6 +888,7 @@ the bound for a fixed pair of numerals and applies it to 3 modulo 7.
 
 [PrimitiveScalarLift](PrimitiveScalarLift.lean) computes a scalar of
 maximal order at any prime. For general coefficients,
+[ScaledResidues](ScaledResidues.lean) gives arithmetic modulo a factor of the precision. [TwoDigitEvaluation](TwoDigitEvaluation.lean) applies this to a pair of field digits.
 [ResidueError](ResidueError.lean) turns equality after scaling by t into an explicit multiple of p for coordinate algebras modulo tp.
 [ScaledSeeds](ScaledSeeds.lean) applies this to the separation and inverse norm tests at prime-power precision.
 [PowerSeparator](PowerSeparator.lean) and
