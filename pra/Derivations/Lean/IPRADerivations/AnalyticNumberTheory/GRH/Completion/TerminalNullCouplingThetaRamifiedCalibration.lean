@@ -1,7 +1,10 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedVelocity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveScalarInput
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingVectorQuotient
+import IPRADerivations.Algebra.FiniteAlgebra.PacketPowerQuotient
 
 /-! # The exceptional inverse-velocity digit in the ramified branch
 
@@ -16,6 +19,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (packet_power_quotient)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)

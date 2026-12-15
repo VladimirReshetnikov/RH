@@ -1,8 +1,9 @@
 import IPRADerivations.Algebra.FiniteSeries.CongruenceZeroLeading
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDifferentials
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSignedPacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDilation
+import IPRADerivations.Algebra.DividedPowers.ProjectedLeading
 
 /-! # The signed differential for period p−1
 
@@ -25,16 +26,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem projected_chi_initial (q p D I R S d a E : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (he : Γ ⊢[PRAAx] jetVanish q D (succ d) E two) :
-    Γ ⊢[PRAAx] entry (projectedChi q p D I R S d a E) zero ≐ coeffZero q D := by
-  let X := projectedX q D R S d a E
-  let W := projectedOmega q D I R S d a E
-  have start := jet_vanish_of_constant q D (succ d) X (projected_x_initial _ _ _ _ _ _ _ hq he)
-  have low := congruence_part_vanish q D (succ d) I (pred p) X one start
-  have prod := jet_vanish_mul q D R S (succ d) _ W one zero low (jet_vanish_trivial _ _ _ _)
-  exact jet_vanish_at _ _ _ _ _ _ (jet_vanish_scale _ _ _ (pred q) _ _ prod)
-    (Common.one_le_succ d) (le_congr (.eqRefl _) (add_zero one).eqSymm (le_refl one))
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projected_chi_initial)
 
 theorem ramified_chi_support (q p D I R S d a E : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
@@ -87,7 +79,6 @@ theorem project_ramified_chi_leading (q p D I R S U V d a E : PTm n)
   ipra_rw [Common.mul_one_right] using [subst_scalarVector]
   exact coeff_scale_residue _ _ _ _ _ pos (rem_pred_multiple _ _ pos big hdiv)
 
-#print axioms projected_chi_initial
 #print axioms ramified_chi_support
 #print axioms ramified_chi_vanish
 #print axioms ramified_chi_leading

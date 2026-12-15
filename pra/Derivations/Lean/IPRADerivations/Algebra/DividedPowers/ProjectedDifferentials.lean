@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedVelocity
+import IPRADerivations.Algebra.DividedPowers.ProjectedVelocity
 import IPRADerivations.Algebra.DividedPowers.OrdinaryInverseSupport
 import IPRADerivations.Algebra.FiniteSeries.CongruenceAction
 import IPRADerivations.Algebra.FiniteSeries.EvaluationFixed
@@ -15,27 +15,31 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra.DividedPowers
 open OrdinaryRing
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def projectedOmega (q D I R S d a E : PTm n) :=
   inverseUnit q D R S (succ d) (projectedVelocity q D I R S d a E)
+omit [Coefficients] in
 ipra_subst projectedOmega [subst_inverseUnit,subst_projectedVelocity]
 
 def projectedChi (q p D I R S d a E : PTm n) :=
   jetScale q D (succ d) (pred q) (jetMul q D R S (succ d)
     (congruencePart q D (succ d) I (pred p) (projectedX q D R S d a E))
     (projectedOmega q D I R S d a E))
+omit [Coefficients] in
 ipra_subst projectedChi [subst_jetScale,subst_jetMul,subst_congruencePart,subst_projectedX,subst_projectedOmega]
 
+variable [ModularCoefficients]
+
+omit [ModularCoefficients] in
 theorem projected_omega_initial (q D I R S d a E : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
     (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hd : Γ ⊢[PRAAx] le one d)
@@ -53,12 +57,14 @@ theorem projected_omega_mul (q D I R S d a E : PTm n)
   inverse_unit_mul ⟨q,D,R,S,succ d,hq,hD,hR⟩ _ (Common.one_le_succ d)
     (projected_velocity_initial _ _ _ _ _ _ _ _ hq hD hR hd he)
 
+omit [ModularCoefficients] in
 theorem projected_omega_support (q D I R S d a E : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
     (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hI : Γ ⊢[PRAAx] le one I) :
     Γ ⊢[PRAAx] congruenceSupport q D (succ d) I zero (projectedOmega q D I R S d a E) :=
   inverse_unit_support ⟨q,D,R,S,succ d,hq,hD,hR⟩ _ _ hI (congruence_part_support _ _ _ _ _ _)
 
+omit [ModularCoefficients] in
 theorem projected_chi_support (q p D I R S d a E : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
     (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hI : Γ ⊢[PRAAx] le one I) :
@@ -92,4 +98,4 @@ theorem projected_chi_mul (q p D I R S d a E : PTm n)
 #print axioms projected_chi_support
 #print axioms projected_chi_mul
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

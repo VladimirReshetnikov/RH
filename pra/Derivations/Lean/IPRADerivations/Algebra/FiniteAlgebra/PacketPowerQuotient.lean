@@ -1,5 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInverseDigit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.Algebra.FiniteAlgebra.ExactDigitQuotient
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjectionScale
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-! # Calibrating a quotient from two cleared packets
 
@@ -10,14 +13,13 @@ projection only reads the first I. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open Primes (prime)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
+open ModularArithmetic (scalarVector subst_scalarVector scalar_vector_multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -45,10 +47,11 @@ theorem packet_power_quotient (p k D I j A B : PTm n)
     (scalar_vector_dvd _ _ _ _ pos (dvd_self' (Common.pos_of_one_le pos))))
   have quot := exact_digit_quotient q p D A pos z
   refine .andI quot (packet_scalar_cancel _ _ _ _ _ _ _ hp (pw_one_le pos _) last hI ?_)
-  refine (raised _).eqSymm.eqTrans ((scalar_right_congr _ _ _ quot).eqTrans ?_)
+  refine (raised _).eqSymm.eqTrans ?_
+  ipra_rw [quot] using [subst_scalarVector]
   refine (scalar_vector_multiply _ _ _ _ _ hq).eqTrans (Prf.eqTrans ?_ eq)
   ipra_rw [Common.mul_one_right] using [subst_scalarVector]
 
 #print axioms packet_power_quotient
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteAlgebra

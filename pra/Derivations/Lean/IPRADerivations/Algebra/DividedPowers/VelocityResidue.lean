@@ -1,6 +1,10 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveScalarInput
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponential
+import IPRADerivations.Algebra.DividedPowers.TranslatedScalarInput
 import IPRADerivations.Algebra.FiniteSeries.VelocityTest
+import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjectionScale
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ExponentialScales
 
 /-! # Vanishing of the first velocity coefficient modulo p
 
@@ -12,17 +16,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1450000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
-open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open Primes (prime)
-open TerminalJetExponential (inertDegree inert_square)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open TerminalRowMultiplicity (digitRows)
+open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (scalarVector subst_scalarVector scalar_vector_multiply scalar_residue_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open TerminalRowMultiplicity (digitRows subst_digitRows)
+open Coefficients CoordinateCoefficients
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (scalar_zero_vec project_scale project_zero)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (packet_scalar_cancel)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open Primes (prime)
+open ExponentialScales (inertDegree inert_square)
+
+variable [Coefficients] [ModularCoefficients] [CoordinateCoefficients]
+  {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem velocity_residue (p d D I R S a C B : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le (succ I) d)
@@ -37,12 +49,15 @@ theorem velocity_residue (p d D I R S a C B : PTm n)
   have hk := le_trans hd (le_add_right d d)
   have room : Γ ⊢[PRAAx] lt d k := le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add (le_refl d) hd)
   have pos := le_trans Common.one_le_two hp.andE₁
+  dsimp only at row
+  rw [← coordinate_scale, ← coordinate_scale] at row
   have vanish := scalar_input_velocity p k D (succ I) _ C B pos (lt_of_le_of_lt hm room)
     (test.impE (Common.lt_succ_of_le hm)) row
+  rw [coordinate_scale, coordinate_zero] at vanish
   have small := WeightedMangoldt.pw_lt_exp hp.andE₁ (Common.pred_lt (Common.pos_of_one_le hk))
   refine Prf.eqTrans ?_ (project_zero p q D D (le_refl D))
   refine packet_scalar_cancel p k D D (pw p (pred k)) _ _ hp (pw_one_le pos _) small (le_refl D) ?_
-  exact vanish.eqTrans (scalar_zero_vec _ _ _).eqSymm
+  exact vanish.eqTrans (FiniteAlgebra.scalar_zero_vec _ _ _).eqSymm
 
 theorem inert_velocity_residue (p d D R S a C B : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le (p*p) d)
@@ -60,4 +75,4 @@ theorem inert_velocity_residue (p d D R S a C B : PTm n)
 #print axioms velocity_residue
 #print axioms inert_velocity_residue
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

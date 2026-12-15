@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedOmegaResidue
+import IPRADerivations.Algebra.FiniteAlgebra.ExactDigitQuotient
+import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
+import IPRADerivations.Algebra.FiniteSeries.LogDifferentialLaw
 
 /-! # The divided coefficient table for the inverse velocity
 
@@ -10,23 +12,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (scalarVector subst_scalarVector scalar_vector_at)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
-open LeanProofs.IPRA.Foundations.ChineseRemainder (gcd_pos)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open TerminalJetExponential (inertDegree inert_square)
-open TerminalRowMultiplicity (digitRows)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open TerminalRowMultiplicity (digitRows subst_digitRows)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (quotientVector subst_quotientVector exact_digit_quotient)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select select_one select_zero)
+open Coefficients CoordinateCoefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,7 +49,7 @@ theorem omega_digits_row (q p D I d W s : PTm n)
     (live : Γ ⊢[PRAAx] lt (s*I) d) :
     Γ ⊢[PRAAx] scalarVector q D (pw p (eqb s one)) (entry (omegaDigits p D I d W) (s*I)) ≐
       scalarVector q D one (entry W (s*I)) := by
-  refine (scalar_right_congr _ _ _ (omega_digits_at p D I d W _ live)).eqTrans ?_
+  ipra_rw [omega_digits_at p D I d W _ live] using [subst_scalarVector]
   ipra_cases (eq_or_ne s one) as [hit,miss] with [hp,hI,exception,live]
   · have eq := (congrMul hit (.eqRefl I)).eqTrans (one_mul _)
     have test := exception.impE (lt_congr eq (.eqRefl _) live)
@@ -66,7 +62,27 @@ theorem omega_digits_row (q p D I d W s : PTm n)
     ipra_rw [eqb_of_ne miss,pw_zero,select_zero _ _ _ (eqb_of_ne ne)]
       using [subst_scalarVector,pw]
 
+variable [Coefficients] [CoordinateCoefficients]
+
+theorem omega_digits_law (p h D I d W : PTm n)
+    (hp : Γ ⊢[PRAAx] le one p) (hI : Γ ⊢[PRAAx] le one I)
+    (period : Γ ⊢[PRAAx] I ≐ pred (pw p two))
+    (exception : Γ ⊢[PRAAx] lt I d ⟶ scalarVector p D one (entry W I) ≐ digitRows p D zero) :
+    Γ ⊢[PRAAx] logDifferentialLaw p h D d W (omegaDigits p D I d W) := by
+  unfold logDifferentialLaw
+  ipra_enter [live] with [hp,hI,period,exception] using [subst_scalarVector,subst_entry,
+    subst_digitRows,subst_omegaDigits,subst_coeffScale,subst_eqb,pw]
+  ipra_scope s sh Δ shifting [p,h,D,I,d,W]
+  have index := congrMul (.eqRefl s) period
+  have row := omega_digits_row (pw p' h') p' D' I' d' W' s hp hI exception
+    (lt_congr index.eqSymm (.eqRefl _) live)
+  rw [← coordinate_scale, ← coordinate_scale] at row
+  exact (scalar_right_congr _ _ _ (entry_congr (.eqRefl _) index.eqSymm)).eqTrans
+    (row.eqTrans (scalar_right_congr _ _ _ (entry_congr (.eqRefl _) index)))
+
+#print axioms subst_omegaDigits
 #print axioms omega_digits_at
 #print axioms omega_digits_row
+#print axioms omega_digits_law
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

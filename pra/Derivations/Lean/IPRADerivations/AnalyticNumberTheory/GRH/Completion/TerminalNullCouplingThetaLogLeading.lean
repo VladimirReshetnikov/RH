@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.LogWeightLeading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOmegaDigits
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedLeading
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDilation
+import IPRADerivations.Algebra.DividedPowers.ProjectedLeading
 
 /-! # The projected leading logarithmic coefficient
 
@@ -27,11 +27,7 @@ open LeanProofs.IPRA.Analysis.RationalArithmetic (select_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem omega_digits_initial (p D I d W : PTm n)
-    (hI : Γ ⊢[PRAAx] le one I) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] entry (omegaDigits p D I d W) zero ≐ entry W zero :=
-  (omega_digits_at _ _ _ _ _ _ hd).eqTrans
-    (select_zero _ _ _ (eqb_of_ne (Common.ne_of_lt hI)))
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projected_chi_leading omega_digits_initial)
 
 theorem projected_log_leading (p h D I R S U V d a E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hh : Γ ⊢[PRAAx] le one h)
@@ -79,7 +75,6 @@ theorem project_log_outer_leading (p h D I R S U V d a E Y W : PTm n)
   exact jet_act_congr _ _ _ _ _ (projected_log_leading _ _ _ _ _ _ _ _ _ _ _
     hp hh packet hd he gap live) (.eqRefl _)
 
-#print axioms omega_digits_initial
 #print axioms projected_log_leading
 #print axioms project_log_outer_leading
 

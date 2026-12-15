@@ -2,9 +2,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedDifferential
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedLogRowsSecond
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDilation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvaluatedDifferentials
 import IPRADerivations.Algebra.FiniteSeries.CongruencePeriod
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRamifiedLog
+import IPRADerivations.Algebra.DividedPowers.EvaluatedDifferentials
 
 /-! # The ramified double primitive satisfies the full curve equation
 
@@ -19,6 +19,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (evaluated_omega_mul evaluated_chi_mul)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)

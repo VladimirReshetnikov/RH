@@ -1,6 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedEuler
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveResidueEquation
 import IPRADerivations.Algebra.FiniteSeries.ShiftDilationAction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedCoordinate
+import IPRADerivations.Algebra.DividedPowers.ProjectedDilation
+import IPRADerivations.Algebra.DividedPowers.ProjectedDifferentials
 
 /-! # Evaluate projected coordinates at the dilated parameter
 
@@ -16,6 +18,12 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (dilated_parameter_rescale_at dilated_parameter_euler_at dilated_parameter_x_part_at)
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (projectedVelocity subst_projectedVelocity projected_velocity_initial projected_velocity_step
+   projectedOmega subst_projectedOmega projectedChi subst_projectedChi projected_omega_initial
+   projected_omega_support projected_omega_mul projected_chi_support)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
@@ -45,10 +53,9 @@ theorem dilated_parameter_rescale (p d D I R S V a : PTm n)
     let X := MonicBasis.basis q D one
     let J := dilatedCurveParameter p d D I R S a
     Γ ⊢[PRAAx] jetAct q D R S (succ d) X J ≐
-      jetRescale q D R S (succ d) X (curveParameter p (d+d) D I R S d a) := by
-  have hq := le_trans hp.andE₁ (le_base_pw (le_trans hd (le_add_right d d)))
-  have low := (curve_parameter_initial p (d+d) D I R S d a hp hq hD hR hd).andE₁
-  exact jet_act_of_shift_dilation _ _ _ _ _ _ _ _ _ hq hD hR low dil.andE₁
+      jetRescale q D R S (succ d) X (curveParameter p (d+d) D I R S d a) :=
+  dilated_parameter_rescale_at p (d+d) d D I R S (MonicBasis.basis (pw p (d+d)) D one)
+    (dividedCurveParameter p d D I R S a) a hp hd (le_add_right d d) hD hR dil.andE₁
 
 theorem dilated_parameter_euler (p d D I R S V a E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -65,12 +72,9 @@ theorem dilated_parameter_euler (p d D I R S V a E : PTm n)
     let XJ := jetAct q D R S (succ d) X (dilatedCurveParameter p d D I R S a)
     let B := projectedVelocity q D I R S d a E
     Γ ⊢[PRAAx] jetEuler q D (succ d) XJ ≐
-      jetMul q D R S (succ d) (jetScale q D (succ d) p Z) (evalJet q D R S d (succ d) XJ B) := by
-  have hq := le_trans hp.andE₁ (le_base_pw (le_trans hd (le_add_right d d)))
-  have eq := dilated_parameter_rescale _ _ _ _ _ _ _ _ hp hd hD hR dil
-  refine (jet_euler_congr _ _ _ eq).eqTrans ?_
-  refine (projected_velocity_rescale _ _ _ _ _ _ _ _ _ _ hp hq hD hR hd hI he change).eqTrans ?_
-  exact jet_mul_congr _ _ _ _ _ (.eqRefl _) (eval_jet_congr _ _ _ _ _ _ eq.eqSymm (.eqRefl _))
+      jetMul q D R S (succ d) (jetScale q D (succ d) p Z) (evalJet q D R S d (succ d) XJ B) :=
+  dilated_parameter_euler_at p (d+d) d D I R S (MonicBasis.basis (pw p (d+d)) D one)
+    (dividedCurveParameter p d D I R S a) a E hp hd (le_add_right d d) hD hR hI dil.andE₁ he change
 
 theorem dilated_parameter_x_part (p d D I R S V a E j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -86,13 +90,9 @@ theorem dilated_parameter_x_part (p d D I R S V a E j : PTm n)
     let XJ := jetAct q D R S (succ d) X (dilatedCurveParameter p d D I R S a)
     let G := congruencePart q D (succ d) I j (projectedX q D R S d a E)
     Γ ⊢[PRAAx] evalJet q D R S d (succ d) XJ G ≐ jetRescale q D R S (succ d) X
-      (congruencePart q D (succ d) I j (translatedX p (d+d) D R S d a)) := by
-  have hq := le_trans hp.andE₁ (le_base_pw (le_trans hd (le_add_right d d)))
-  have eq := dilated_parameter_rescale _ _ _ _ _ _ _ _ hp hd hD hR dil
-  have part := projected_x_part p (d+d) D I R S d a E j hp hq hD hR hd hI he change
-  refine (eval_jet_congr _ _ _ _ _ _ eq (.eqRefl _)).eqTrans ?_
-  exact (jet_rescale_eval _ _ _ _ _ _ _ _ _ hq hD hR).eqSymm.eqTrans
-    (jet_rescale_congr _ _ _ _ _ (.eqRefl _) part.eqSymm)
+      (congruencePart q D (succ d) I j (translatedX p (d+d) D R S d a)) :=
+  dilated_parameter_x_part_at p (d+d) d D I R S (MonicBasis.basis (pw p (d+d)) D one)
+    (dividedCurveParameter p d D I R S a) a E j hp hd (le_add_right d d) hD hR hI dil.andE₁ he change
 
 #print axioms subst_dividedCurveParameter
 #print axioms subst_dilatedCurveParameter

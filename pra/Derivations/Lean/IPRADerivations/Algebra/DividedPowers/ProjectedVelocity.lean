@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedCoordinate
+import IPRADerivations.Algebra.DividedPowers.ProjectedCoordinate
 import IPRADerivations.Algebra.DividedPowers.OrdinaryVelocity
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
 import IPRADerivations.Algebra.FiniteSeries.CongruenceStep
@@ -15,22 +15,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1700000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra.DividedPowers
-open Primes (prime)
-open Fermat (subst_prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def projectedVelocity (q D I R S d a E : PTm n) :=
   congruencePart q D (succ d) I zero
     (yVelocity q D R S (succ d) a (projectedX q D R S d a E) (projectedY q D R S d E))
+omit [Coefficients] in
 ipra_subst projectedVelocity [subst_congruencePart,subst_yVelocity,subst_projectedX,subst_projectedY]
 
 theorem projected_velocity_initial (q D I R S d a E : PTm n)
@@ -44,6 +44,8 @@ theorem projected_velocity_initial (q D I R S d a E : PTm n)
   exact y_velocity_initial _ _ _ _ _ _ _ _ hq hD hR hn
     (projected_x_initial _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) he)
     (jet_vanish_at _ _ _ _ _ zero low hn (le_refl one))
+
+variable [ModularCoefficients]
 
 theorem translated_velocity_step (p k D R S d a i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -61,6 +63,8 @@ theorem translated_velocity_step (p k D R S d a i : PTm n)
   refine (scalar_right_congr _ _ _ (sequence_decode readY next)).eqTrans ?_
   exact ((fst_pair _ _).sndE.eqSymm.eqTrans step.fstE.sndE).eqTrans
     (scalar_right_congr _ _ _ (y_velocity_at _ _ _ _ _ _ _ _ live).eqSymm)
+
+variable [MonicCoefficients] [CoordinateCoefficients]
 
 theorem projected_velocity_eval (p k D I R S d a E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -128,4 +132,4 @@ theorem projected_velocity_derivative (p k D I R S d a E : PTm n)
 #print axioms projected_velocity_step
 #print axioms projected_velocity_derivative
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

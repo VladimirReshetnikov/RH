@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.EvaluationIdentities
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDifferentials
+import IPRADerivations.Algebra.DividedPowers.ProjectedDifferentials
 
 /-! # Evaluate the two projected differentials
 
@@ -11,12 +11,14 @@ set_option autoImplicit false
 set_option maxHeartbeats 1100000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+variable [ModularCoefficients]
 
 theorem evaluated_omega_mul (q D I R S d a E Y : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D)
@@ -44,4 +46,4 @@ theorem evaluated_chi_mul (q p D I R S d a E Y : PTm n)
 #print axioms evaluated_omega_mul
 #print axioms evaluated_chi_mul
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

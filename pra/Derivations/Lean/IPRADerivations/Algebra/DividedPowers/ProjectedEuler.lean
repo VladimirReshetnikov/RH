@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedVelocity
+import IPRADerivations.Algebra.DividedPowers.ProjectedVelocity
 import IPRADerivations.Algebra.DividedPowers.OrdinaryEulerVelocity
 import IPRADerivations.Algebra.FiniteSeries.JetEulerRescale
 
@@ -11,14 +11,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra.DividedPowers
-open Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+variable [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
 
 theorem projected_velocity_euler (p k D I R S d a E : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -56,4 +57,4 @@ theorem projected_velocity_rescale (p k D I R S d a E X : PTm n)
 #print axioms projected_velocity_euler
 #print axioms projected_velocity_rescale
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

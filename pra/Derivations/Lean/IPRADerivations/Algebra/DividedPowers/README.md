@@ -758,6 +758,18 @@ of a principal series by index divisibility. For a translated cubic
 it transfers divisibility of the rescaled Y coordinate to a
 dilation witness for X.
 
+## Projected logarithmic differentials
+
+[ProjectedVelocity](ProjectedVelocity.lean) derives the velocity from the
+coordinate change. [ProjectedDifferentials](ProjectedDifferentials.lean)
+constructs its reciprocal and the signed horizontal differential.
+[ProjectedOmegaLaw](ProjectedOmegaLaw.lean) uses the input coefficient
+test to divide the exceptional reciprocal coefficient by p.
+
+[ProjectedLogSecond](ProjectedLogSecond.lean) gives the second derivative
+equation with a free coefficient width and a parameter satisfying
+X^(p²−1) = pU. The projection period is independent of that width.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
