@@ -590,6 +590,12 @@ over a characteristic-zero domain. It uses the general
 [Euler equation](../PowerSeries/EulerUniqueness.lean) for the difference
 of two solutions.
 
+[OddMapSeriesAction](OddMapSeriesAction.lean) acts on the formal
+horizontal series by evaluating the two polynomials and cancelling
+the denominator unit. [OddMapCommutation](OddMapCommutation.lean)
+deduces the polynomial commutation identity for two odd coordinates
+with nonzero speeds in a characteristic-zero domain.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
