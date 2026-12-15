@@ -489,6 +489,12 @@ Then for each retained word e of degree t = 4j ≤ d,
 
     28ʲ · [e] (D(W) · Pʳ) = [e] (D(Z(W)) · Qʳ).
 
+The second conclusion recovers [e] commonSource by applying the
+inverse of 28ʲ modulo 3^(2d) to the right side. Since 3 does not
+divide 28, this step loses no precision. The [general cancellation
+rule](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PrimePowerUnscale.lean)
+uses the fact that the unit acts exactly on the packed entry.
+
 The hypotheses are positive d, the network prime set to the numeral
 three, and supported homogeneous linear forms. There is no restriction
 on W. [The test](tests/inert_curve_taylor.py) includes mixed terms

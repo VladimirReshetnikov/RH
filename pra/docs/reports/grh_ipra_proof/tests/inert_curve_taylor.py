@@ -186,6 +186,8 @@ class InertCurveTest(unittest.TestCase):
                             coeff = Fraction(target.get(row, 0)) * 3**i * Fraction(-3, 2)**(i//8)
                             right[i % 8] += w * pow(2*s, a//2, q) * residue(coeff, q)
                         self.assertEqual([v*28**(t//4) % q for v in left], [v % q for v in right])
+                        inv = pow(28**(t//4), -1, q)
+                        self.assertEqual([v % q for v in left], [v*inv % q for v in right])
 
     def test_sign_matters(self):
         q = 3**12

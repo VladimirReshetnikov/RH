@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCommonSource
 import IPRADerivations.Algebra.FiniteSeries.RescaleDilation
+import IPRADerivations.Algebra.FiniteSeries.PrimePowerUnscale
 
 /-! # The complete common source at three in degrees divisible by four
 
@@ -22,7 +23,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Analysis.RationalQuadraticExponential (series)
 open LeanProofs.IPRA.PTm (num)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num num_le)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num num_le not_dvd_num)
 open TerminalJetExponential (inertDegree)
 open ModularArithmetic (primePowerInverse)
 open MinorSubst (volume degreeWord)
@@ -56,9 +57,10 @@ theorem three_fixed_source (l : PTm 2) (v : FamilyNetwork 1) (H c b S d C u x e 
     let Q := formProduct l q D R S d L m x (scaledRationalSeries p k D R S X d Y)
     let W := wordRescale q D R S d L z (wordTable d L q D C)
     let i := LeanProofs.IPRA.Algebra.FiniteSeries.wordIndex d L e t
-    Γ ⊢[PRAAx] coeffScale q D (pw (num 28) j) (entry P i) ≐
-      entry (jetMul q D R S N (wordDilation q D d L p W) (jetPower q D R S N Q (c*(u*u)))) i := by
-  intro k L m p q D R X y a K V z Y N U P Q W i
+    let T := jetMul q D R S N (wordDilation q D d L p W) (jetPower q D R S N Q (c*(u*u)))
+    (Γ ⊢[PRAAx] coeffScale q D (pw (num 28) j) (entry P i) ≐ entry T i) ∧
+    (Γ ⊢[PRAAx] entry P i ≐ coeffScale q D (primePowerInverse p k (pw (num 28) j)) (entry T i)) := by
+  intro k L m p q D R X y a K V z Y N U P Q W i T
   have hk : Γ ⊢[PRAAx] le one k := le_trans hd (le_add_left d d)
   have hp : Γ ⊢[PRAAx] Primes.prime p := prime_num 3 1 (by decide) (by decide) (by decide)
   let hq := le_trans (num_le (a := 2) (b := 3) (by decide)) (le_base_pw hk)
@@ -70,11 +72,19 @@ theorem three_fixed_source (l : PTm 2) (v : FamilyNetwork 1) (H c b S d C u x e 
   have prod := curve_program_product l p k D R S X d L a V m x hp hq hD hR forms
   have read := rescale_dilated_forms_degree l q D R S d L z m x _ _ (c*(u*u)) p C _ _ e t j
     hq hD hR forms (three_fixed_series k S d hk) hz w ht degree
+  have scaled : Γ ⊢[PRAAx] coeffScale q D (pw (num 28) j) (entry P i) ≐ entry T i := by
+    unfold P commonSource
+    rw [atThree]
+    refine Prf.eqTrans ?_ read
+    exact scalar_right_congr _ _ _ (entry_congr (jet_mul_congr _ _ _ _ _ (.eqRefl _)
+      (jet_power_congr _ _ _ _ _ prod (.eqRefl _))) (.eqRefl i))
+  have hb : Γ ⊢[PRAAx] neg (dvd p (num 28)) :=
+    .impI (not_dvd_num 28 3 (by decide) (by decide) (.eqRefl (num 3)) .hyp0)
+  refine ⟨scaled,unscale_prime_power_entry p k D R S N (num 28) j P i (entry T i) hp hk hb ?_
+    (word_index_lt d L e t w ht) scaled⟩
   unfold P commonSource
   rw [atThree]
-  refine Prf.eqTrans ?_ read
-  exact scalar_right_congr _ _ _ (entry_congr (jet_mul_congr _ _ _ _ _ (.eqRefl _)
-    (jet_power_congr _ _ _ _ _ prod (.eqRefl _))) (.eqRefl i))
+  exact jet_unit_mul_power _ _ _ _ _ _ _ _ hq hD hR
 
 #print axioms three_fixed_source
 
