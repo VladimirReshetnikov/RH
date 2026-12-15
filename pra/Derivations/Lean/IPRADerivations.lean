@@ -16954,6 +16954,8 @@ import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialOr
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.ZeroTerms
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.ZeroPadding
 import IPRADerivations.Analysis.Polynomials.Products.RationalConvolutionShift
+import IPRADerivations.Analysis.Polynomials.Products.RationalConvolutionLinear
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedPolynomial
 import IPRADerivations.Analysis.Polynomials.Products.RationalEulerProduct
 import IPRADerivations.Analysis.Polynomials.Products.RationalConvolutionWindow
 import IPRADerivations.Analysis.Polynomials.Products.RationalConvolutionSwap
