@@ -583,6 +583,10 @@ prime-integral scalar prefactor for the normalized trace average.
 [cyclic reindexing](../../Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCyclicShift.lean)
 to prove that a complete cycle of phases has zero trace.
 
+[RationalPhaseFrequency](RationalPhaseFrequency.lean) evaluates the
+sum of phase traces at zero and at each unit frequency using
+[reindexing by multiplication](../../Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalUnitPermutation.lean).
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

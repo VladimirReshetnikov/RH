@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **371 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **372 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -15,7 +15,7 @@ This directory contains **371 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Embeddings/` | 6 | Natural/integer/rational/Gaussian embeddings. |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
 | `FiniteProducts/` | 24 | Factor operations, polynomial factors, and product estimates. |
-| `FiniteSums/` | 68 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), Gaussian reindexing/Fubini, and weighted sums. |
+| `FiniteSums/` | 69 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), Gaussian reindexing/Fubini, and weighted sums. |
 | `GoldenRatio/` | 9 | Rational approximations to the golden ratio. |
 | `Grids/` | 12 | Finite rational grids and cube minimization. |
 | `Intervals/` | 7 | Interval arithmetic and enclosures. |
