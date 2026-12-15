@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueDifference
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingVectorQuotient
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueDivision
+import IPRADerivations.Foundations.DivisionBounds
 
 /-! Split the difference of two arbitrary packed vectors by division by p.
 Agreement at precision p through the first I coordinates forces the
@@ -10,9 +10,12 @@ set_option autoImplicit false
 set_option maxHeartbeats 950000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
+open LeanProofs.IPRA.Foundations.DivisionBounds (rem_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -96,4 +99,4 @@ theorem kernel_tail_reduced (Q p D A B : PTm n)
 #print axioms kernel_tail_zero
 #print axioms kernel_tail_lt
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteAlgebra

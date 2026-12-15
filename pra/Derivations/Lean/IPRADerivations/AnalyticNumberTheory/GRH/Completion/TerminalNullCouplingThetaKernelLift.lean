@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernel
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueKernel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaShiftBasis
 
 /-! Construct a quotient by X^I of a difference that vanishes after projection. -/
@@ -11,6 +11,8 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (kernelQuotient subst_kernelQuotient kernelTail
+  subst_kernelTail kernel_tail_reduced kernel_tail_zero kernel_decomposition)
 open HeckeColengthResidueAdd (sumVector subst_sumVector sum_congr)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open HeckeColengthResidueAlgebra (product_congr)

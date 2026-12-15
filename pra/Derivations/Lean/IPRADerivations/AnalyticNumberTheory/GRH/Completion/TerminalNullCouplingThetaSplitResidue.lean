@@ -1,6 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.LinearResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernel
 import IPRADerivations.Algebra.FiniteSeries.SplitChain
 
 /-! # A split extension gives the residue return
