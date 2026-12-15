@@ -16,15 +16,12 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
 open Coefficients
-open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem jet_map_identity_scale (q F N a A x : PTm n) :
-    Γ ⊢[PRAAx] jetMap (var 0) N x (jetScale q F N a A) ≐ jetScale q F N a A := by
-  refine sequence_eq_of_entries _ _ _ _ _ ?_
-  ipra_enter [hi] using [subst_jetMap,subst_jetScale]
-  exact jet_map_at (var 0) _ _ _ _ hi
+    Γ ⊢[PRAAx] jetMap (var 0) N x (jetScale q F N a A) ≐ jetScale q F N a A :=
+  jet_map_identity_sequence _ _ _ _
 
 theorem matrix_taylor_chain_identity (u : PTm 2) (q F R S d L P H W U y : PTm n) :
     let N := wordLength d L

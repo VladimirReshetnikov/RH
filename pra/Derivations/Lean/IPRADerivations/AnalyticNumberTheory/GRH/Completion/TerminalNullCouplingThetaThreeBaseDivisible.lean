@@ -47,7 +47,7 @@ theorem three_base_divisible (d S : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   have low : Γ ⊢[PRAAx] correctionOrder slopeProgram q D c := slope_program_order _ _ _ _ _ _ _ _
   have rows := slope_rows_of_tests _ _ _ _ _ _ _ _ _ _ _ hp (ExponentialScales.inert_width p hp)
     packet logData.andE₁
-  exact inert_correction_index _ _ p D R S X d _ _ _ _ _ _ _ _ two _ c hp hd
+  exact inert_correction_index _ _ slopeProgram p D R S X d _ _ _ _ _ _ _ _ two _ c hp hd
     (le_trans Common.one_le_two bounds.andE₁) bounds.andE₂.andE₁ maps hg res low rows twist
 
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)

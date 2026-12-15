@@ -34,6 +34,13 @@ theorem jet_map_at (f : PTm 2) (N x A i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] entry (jetMap f N x A) i ≐ inst2 f (entry A i) x :=
   (sequence_decode (jetMapBody f) hi).eqTrans (jet_map_body f x A i)
 
+/-- The identity reads a table of the same length back exactly. -/
+theorem jet_map_identity_sequence (f : PTm 2) (N x y : PTm n) :
+    Γ ⊢[PRAAx] jetMap (var 0) N x (sequence f N y) ≐ sequence f N y := by
+  apply sequence_congr_bounded (jetMapBody (var 0)) f
+  ipra_enter [hi] using [subst_sequence,subst_pairT]
+  exact (jet_map_body (var 0) _ _ _).eqTrans (sequence_decode f hi)
+
 theorem jet_map_congr (f : PTm 2) (N x : PTm n) {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] jetMap f N x A ≐ jetMap f N x B := by
   ipra_rw [h] using [subst_jetMap]
@@ -122,6 +129,7 @@ theorem jet_map_power (f : PTm 2) (Q D R S p I r s x N A m : PTm n)
 #print axioms jet_map_body
 #print axioms subst_jetMap
 #print axioms jet_map_at
+#print axioms jet_map_identity_sequence
 #print axioms jet_map_congr
 #print axioms jet_map_zero
 #print axioms jet_map_const

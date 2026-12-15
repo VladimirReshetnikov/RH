@@ -458,6 +458,11 @@ degree `j` of the product of two series. In the quadratic case the
 test can take place in a split extension. The divisibility conclusion
 holds in the base algebra.
 
+[SquareTwistIndex](SquareTwistIndex.lean) uses the projected slopes
+and an integral twist in an extension to prove index divisibility
+in the base. It suffices to factor the corrected series at one
+word variable. Its pure powers recover each coefficient.
+
 ## Checking weighted identities on all linear forms
 
 To prove a weighted identity uniformly on linear forms, use
