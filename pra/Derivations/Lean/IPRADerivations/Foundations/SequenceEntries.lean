@@ -26,6 +26,19 @@ theorem sequence_eq_of_entries (f g : PTm 2) (N x y : PTm n)
   simp only [Syn.shift,subst_sequence] at eq
   exact (sequence_decode f hi).eqSymm.eqTrans (eq.eqTrans (sequence_decode g hi))
 
+/-- Two vectors constructed at the same width have equal codes when
+their live entries agree. -/
+theorem packed_vectors_eq_of_entries (D A B : PTm n)
+    (hA : ∃ (f : PTm 2) (x : PTm n), A = sequence f D x)
+    (hB : ∃ (g : PTm 2) (y : PTm n), B = sequence g D y)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
+    Γ ⊢[PRAAx] A ≐ B := by
+  obtain ⟨f, x, rfl⟩ := hA
+  obtain ⟨g, y, rfl⟩ := hB
+  exact sequence_eq_of_entries f g D x y h
+
 #print axioms sequence_eq_of_entries
+#print axioms packed_vectors_eq_of_entries
 
 end LeanProofs.IPRA.Foundations.SequenceComposition

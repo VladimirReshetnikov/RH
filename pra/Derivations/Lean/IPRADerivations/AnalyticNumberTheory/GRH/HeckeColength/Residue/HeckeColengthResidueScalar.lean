@@ -57,25 +57,7 @@ theorem product_vector_scale_left (q T D a A B : PTm k) (hq : Γ ⊢[PRAAx] le o
       scalarVector q D a (productVector q T D A B) :=
   product_vector_scale_left_of_coordinates q T D a A (scalarVector q D a A) B hq (scalar_vector_coordinates q D a A)
 
-/-- Scalar multiplication composes at the same packet precision. -/
-theorem scalar_vector_multiply (q D a b A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] scalarVector q D a (scalarVector q D b A) ≐ scalarVector q D (a*b) A := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let a' := Syn.shift a
-  let b' := Syn.shift b
-  let A' := Syn.shift A
-  let l : PTm (k+1) := var 0
-  let Δ := lt l D' :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have pos := Common.pos_of_one_le ((Order.shift_one_le hq).wk : Δ ⊢[PRAAx] le one q')
-  have inner := scalar_vector_at q' D' b' A' l live
-  have lhs := (scalar_vector_at q' D' a' (scalarVector q' D' b' A') l live).eqTrans
-    (rem_mul_congr pos (.eqRefl (rem a' q')) (rem_eq_of_eq_rem pos inner))
-  have rhs := (scalar_vector_at q' D' (a'*b') A' l live).eqTrans
-    (congrAp2 remF (mul_assoc a' b' (entry A' l)) (.eqRefl q'))
-  simpa only [Δ, q', D', a', b', A', l, Syn.shift, subst_scalarVector, PTm.subst_mul] using lhs.eqTrans rhs.eqSymm
+export LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (scalar_vector_multiply)
 
 /-- A scalar equal to the packet modulus kills all live entries. -/
 theorem scalar_vector_modulus_zero (q D A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :

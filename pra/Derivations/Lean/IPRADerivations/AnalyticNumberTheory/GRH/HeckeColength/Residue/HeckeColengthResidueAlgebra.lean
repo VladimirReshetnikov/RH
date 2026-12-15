@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedProducts
 
 /-!
@@ -37,24 +38,7 @@ private theorem subst_productCoordinate {n : ℕ} (σ : Fin k → PTm n) (q T D 
     pairT (subst σ T) (pairT (subst σ A) (pairT (subst σ B) (subst σ l)))
   simp only [subst_pairT]
 
-/-- Two vectors constructed at the same width have equal codes when
-their live entries agree. -/
-theorem packed_vectors_eq_of_entries (D A B : PTm k)
-    (hA : ∃ (f : PTm 2) (x : PTm k), A = sequence f D x)
-    (hB : ∃ (g : PTm 2) (y : PTm k), B = sequence g D y)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
-      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
-    Γ ⊢[PRAAx] A ≐ B := by
-  obtain ⟨f, x, rfl⟩ := hA
-  obtain ⟨g, y, rfl⟩ := hB
-  refine sequence_congr_bounded f g D x y (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D) := Prf.hyp0
-  have atEntry : Δ ⊢[PRAAx] entry (sequence f (Syn.shift D) (Syn.shift x)) (var 0) ≐
-      entry (sequence g (Syn.shift D) (Syn.shift y)) (var 0) := by
-    simpa only [Δ, Syn.shift, subst_sequence] using h.allOpen.wk.impE live
-  exact (sequence_decode f (x := Syn.shift x) live).eqSymm.eqTrans
-    (atEntry.eqTrans (sequence_decode g (x := Syn.shift y) live))
+export LeanProofs.IPRA.Foundations.SequenceComposition (packed_vectors_eq_of_entries)
 
 private def vectorData (q T D A B : PTm k) : PTm k := pairT (pairT q T) (pairT D (pairT A B))
 

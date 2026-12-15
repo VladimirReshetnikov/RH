@@ -1592,6 +1592,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyDivide
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.Convolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyOps
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyRing
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyLaws

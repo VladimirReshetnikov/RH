@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAdd
 
 /-!
@@ -72,21 +73,13 @@ theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
   ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair x l, .eqRefl j, snd_pair x l]
 
-private def scalarVectorBody : PTm 2 :=
-  rem (fstT (sndT (var 1)) * entry (sndT (sndT (var 1))) (var 0)) (fstT (var 1))
+/-- Use the ordinary modular vector action for the Hecke coefficients. -/
+abbrev scalarVector (q D a B : PTm k) :=
+  LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.scalarVector q D a B
 
-/-- Reduce a scalar multiple of every coordinate in the same basis. -/
-def scalarVector (q D a B : PTm k) : PTm k := sequence scalarVectorBody D (pairT q (pairT a B))
+ipra_subst scalarVector [LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.subst_scalarVector]
 
-ipra_subst scalarVector [subst_sequence, subst_pairT]
-
-theorem scalar_vector_at (q D a B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
-    Γ ⊢[PRAAx] entry (scalarVector q D a B) l ≐ rem (a * entry B l) q := by
-  refine (sequence_decode scalarVectorBody hl).eqTrans ?_
-  simp only [scalarVectorBody, inst2, rem, subst_ap2, PTm.subst_mul, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have ab := snd_pair (Γ := Γ) q (pairT a B)
-  exact congrAp2 remF (congrMul ab.fstE (entry_congr ab.sndE (.eqRefl l))) (fst_pair q (pairT a B))
+export LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (scalar_vector_at)
 
 theorem scalar_vector_coordinates (q D a B : PTm k) :
     Γ ⊢[PRAAx] scaledCoordinates q D a B (scalarVector q D a B) := by
