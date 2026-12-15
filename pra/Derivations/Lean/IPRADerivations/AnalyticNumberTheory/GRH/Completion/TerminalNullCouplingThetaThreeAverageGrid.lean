@@ -6,7 +6,8 @@ import IPRADerivations.Algebra.FiniteSeries.RationalWordAverage
 Use the common denominator (h²)^r of an inversion formula. It is
 enough that h is positive and prime to three. At degree zero the
 sample values alone suffice. At positive degrees the same unnormalized
-weights must work for every word in the slice. -/
+weights must work for every word in the slice. The input to the
+sample program may depend on the word. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2200000
@@ -51,7 +52,7 @@ theorem three_source_of_average_grid (v : FamilyNetwork 1) (b d h r : PTm 1) (G 
         (d ≐ num 4*j) ∈ Ω ∧ coefficients p W T ∈ Ω ∧
         integralFamily f p A T (Algebra.FiniteSeries.wordBlock d L) ∈ Ω ∧
         ∀ e, word e →
-          let u := pairT e (var 0)
+          ∃ u : PTm 1,
           (y e ≐ unitWeight (RationalFiniteSum.sum g T u) N) ∈ Ω ∧
           wordPowerTerms f g d L W A T (threeGridTable v b d) (num 5) e d (pw (num 28) j) u ∈ Ω) →
     threeSource v Ω b d G := by
@@ -76,10 +77,10 @@ theorem three_source_of_average_grid (v : FamilyNetwork 1) (b d h r : PTm 1) (G 
         (integral_inverse_square_power _ _ _ hp.wk.wk.wk.wk (item ctx 2) (item ctx 3)) (item ctx 0))
       (item ctx 1))
   intro e w
-  obtain ⟨value,terms⟩ := read e w
+  obtain ⟨u,value,terms⟩ := read e w
   have ctx := prepend w (prepend value (prepend terms nil))
   exact close (maximal M x) ctx ((item ctx 1).eqTrans
-    (averaged_word_sum f g d L W A T _ _ e d _ _ N (item ctx 0) (le_refl d) (item ctx 2)))
+    (averaged_word_sum f g d L W A T _ _ e d _ u N (item ctx 0) (le_refl d) (item ctx 2)))
 
 #print axioms three_source_of_average_grid
 

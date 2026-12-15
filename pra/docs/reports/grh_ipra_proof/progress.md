@@ -840,3 +840,24 @@ absorbs the common divisor into a single prefactor. This handles the
 normalization of a rational expansion. Producing the expansion,
 including descent from the phase factors and the identification of the
 translated products, remains open.
+
+## One trace for the entire period-five sum
+
+[three_source_of_trace_average](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeTraceAverage.lean)
+allows each sample weight to be a vector of five rational coordinates.
+The comparison to the source uses the normalized trace of their sum.
+For a vector Y the trace is (5Y₀ − Σ Yᵢ)/4. Its denominator is a unit
+at three. The independent denominator (h²)ʳ still requires h positive
+and prime to three.
+
+[Finite interchange](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalTraceSum.lean)
+takes the trace through the sum. [Scalar linearity](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalTraceScaling.lean)
+then separates the rational word read from each weight.
+[Trace weights](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalTraceWeights.lean)
+are integral at three whenever the coordinate rows are integral.
+[Vector word terms](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalTraceWords.lean)
+still require the same rational word read across the coordinates of
+each sample. No identification of those vectors with the actual
+vacuum phases or of the prefactors with translated theta products
+is assumed by the general trace identities. Both identifications
+remain to be made in the application.
