@@ -390,6 +390,13 @@ derivatives to coded tables. [OddMapEvaluation](OddMapEvaluation.lean) and
 modulus is odd and the speed has square −δ for invertible δ. It compares
 the linear coefficient of P with δβ to determine the shift.
 
+[OddMapComposition](OddMapComposition.lean) compares both orders of
+composition using the [first two homogeneous rows](../PolynomialHomogeneousRows.lean).
+Equality of the squared denominators fixes their signs at zero. A
+single map with degree δ, speed squared −δ and denominator slope δβ
+then gives the shift (n − z²)β at every commuting map of degree n
+and speed z for which this equality holds. The slope vanishes at n = z².
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
