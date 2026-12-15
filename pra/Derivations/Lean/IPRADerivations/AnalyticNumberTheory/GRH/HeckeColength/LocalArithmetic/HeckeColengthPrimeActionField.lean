@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimeWordProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimePolynomialInverse
+import IPRADerivations.Algebra.PolynomialWords.PrimePolynomialInverse
 
 /-!
 # The original prime action cancels for a nonzero normalized row

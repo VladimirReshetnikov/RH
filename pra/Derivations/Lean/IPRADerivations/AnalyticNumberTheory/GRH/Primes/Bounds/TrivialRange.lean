@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.Riemann.CallReading
-import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
+import IPRADerivations.Algebra.PolynomialWords.RootDegreeReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeProductReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.SignedEndpoint
 
 /-!
@@ -43,38 +43,6 @@ open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 
-/-! ## The compiled prime product -/
-
-/-- The factor `p^{e}` of the prime power `p^{j+1} ≤ x`, or `1`. -/
-abbrev innerBody : E ["j", "p", "d", "H", "u", "v", "x"] :=
-  iteE (leB (powE (v "p") (v "j" + 1)) (v "x"))
-    (powE (v "p") (call PacketPolynomial.rootDegree [v "d", v "H", v "u", v "v", v "p", v "j" + 1])) 1
-
-/-- The factor of `p`: the product over its powers if `p` is prime, else `1`. -/
-abbrev outerBody : E ["p", "d", "H", "u", "v", "x"] :=
-  iteE (call primeCode [v "p"]) (prodTo "j" (call logCode [v "x"]) innerBody) 1
-
-theorem readPrimeProduct (w : Fin 5 → PTm k) :
-    Γ ⊢[PRAAx] app primeProduct w ≐ aggAt .product outerBody (w 4 + num 1) w :=
-  readAgg .product "p" outerBody (readAdd (readVar _ _) (readNum _ _))
-
-theorem readOuter (p : PTm k) (w : Fin 5 → PTm k) :
-    Γ ⊢[PRAAx] bodyAt outerBody p w ≐
-      sg (ap1 primeCode p) * aggAt .product innerBody (blog (w 4)) (Fin.cases p w) +
-        monus (succ zero) (ap1 primeCode p) * num 1 :=
-  readIte (readCall1 primeCode (readVar _ _))
-    (readAgg .product "j" innerBody (readCall1 logCode (readVar _ _))) (readNum 1 _)
-
-theorem readInner (i : PTm k) (e : Fin 6 → PTm k) :
-    Γ ⊢[PRAAx] bodyAt innerBody i e ≐
-      sg (leBit (pw (e 0) (i + num 1)) (e 5)) *
-          pw (e 0) (app PacketPolynomial.rootDegree (six (e 1) (e 2) (e 3) (e 4) (e 0) (i + num 1))) +
-        monus (succ zero) (leBit (pw (e 0) (i + num 1)) (e 5)) * num 1 :=
-  readIte (readLeB (readPow (readVar _ _) (readAdd (readVar _ _) (readNum _ _))) (readVar _ _))
-    (readPow (readVar _ _) (readCall6 _ (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _)
-      (readVar _ _) (readAdd (readVar _ _) (readNum _ _))))
-    (readNum _ _)
-
 /-- `b(A_m(x))` is the binary logarithm of the compiled product. -/
 theorem readLogProduct (M X : PTm k) :
     Γ ⊢[PRAAx] bitsTm M X ≐ blog (app primeProduct (five M zero zero (succ zero) X)) :=
@@ -107,25 +75,6 @@ theorem allowance_poly (m n : PTm k) : Γ ⊢[PRAAx] allowTm m n ≐ allowPoly m
     1000 * 𝔞 (m + num 1) ^ 4 * 𝔞 (pw (num 1 + blog (num 2 * n)) (num 2)) * natEq e2 +
     4000 * 𝔞 (m + num 1) ^ 4 * natEq eR
 
-/-! ## The exponent bound (part of F2) -/
-
-/-- `primeCode(p) ≥ 1` gives `rootDegree(m, 0, 0, 1, p, j) ≤ m`; variables `2 = m`, `1 = p`,
-`0 = j`. The prime test is needed: over `Z/8` the four divisors `X − 1, X − 3, X − 5, X − 7` of
-`X² − 1` are monic, of degree one and pairwise distinct, so the count would exceed `m = 2`. The
-compiled product reads the exponent only at primes, so the restriction costs nothing. -/
-abbrev degreeBound : Fm PTm 3 :=
-  le (succ zero) (ap1 primeCode (var 1)) ⟶
-    le (app PacketPolynomial.rootDegree (six (var 2) zero zero (succ zero) (var 1) (var 0))) (var 2)
-
-theorem degree_inst (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (m p j : PTm k)
-    (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
-    Γ ⊢[PRAAx] le (app PacketPolynomial.rootDegree (six m zero zero (succ zero) p j)) m := by
-  have h := inst (Γ := Γ) hdeg ![j, p, m]
-  simp only [degreeBound, Fm.subst_imp, subst_le, subst_ap1, subst_six, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h
-  exact .impE h hpc
-
 /-! ## Factor and product bounds -/
 
 theorem inner_factor_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (i : PTm k)
@@ -147,30 +96,6 @@ theorem inner_factor_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (
       le_trans (le_base_pw (le_add_left (succ zero) i)) hle
     exact le_congr (ite_of_succ (leBit_of_le hle)).eqSymm (.eqRefl _)
       (le_trans (pw_le_pw _ hp) (pw_le_pw_exp hx.wk hrd.wk))
-
-/-- Bound the product over powers of `p`, with factor `1` when the prime test fails. -/
-theorem prime_power_product_le (body : E ["j", "p", "d", "H", "u", "v", "x"])
-    (p : PTm k) (w : Fin 5 → PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) (w 4))
-    (hfactor : ∀ {Δ : List (Fm PTm (k + 1))},
-      (Δ ⊢[PRAAx] le (succ zero) (Syn.shift (w 4))) →
-      (Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p))) →
-      (Δ ⊢[PRAAx] le (bodyAt body (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i)))
-        (pw (Syn.shift (w 4)) (Syn.shift (w 0))))) :
-    Γ ⊢[PRAAx] le (sg (ap1 primeCode p) * aggAt .product body (blog (w 4)) (Fin.cases p w) +
-      monus (succ zero) (ap1 primeCode p) * num 1) (pw (pw (w 4) (w 0)) (blog (w 4))) := by
-  refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
-  · exact le_congr (ite_of_zero Prf.hyp0).eqSymm (.eqRefl _)
-      (pw_one_le (pw_one_le hx.wk (w 0)) (blog (w 4)))
-  · let Δ : List (Fm PTm k) := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
-    have hq : Δ ⊢[PRAAx] ap1 primeCode p ≐ succ (pred (ap1 primeCode p)) := Prf.hyp0
-    have hp : Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) :=
-      le_congr (.eqRefl _) hq.eqSymm (Order.succ_le_succ (zero_le _))
-    have hps : Δ.map Fm.shift ⊢[PRAAx] le (succ zero) (ap1 primeCode (Syn.shift p)) := by
-      simpa only [Syn.shift, subst_ap1] using Order.shift_one_le hp
-    exact le_congr (ite_of_succ hq).eqSymm (.eqRefl _)
-      (agg_prod_le (Γ := Δ) body (Fin.cases p w) (blog (w 4)) (pw (w 4) (w 0))
-        (pw (Syn.shift (w 4)) (Syn.shift (w 0))) (by simp only [Syn.shift, pw, subst_ap2])
-        (hfactor (Order.shift_one_le (hx.weaken (List.subset_cons_self _ _))).wk hps.wk))
 
 theorem outer_factor_le (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (p : PTm k)
     (w : Fin 5 → PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) (w 4))

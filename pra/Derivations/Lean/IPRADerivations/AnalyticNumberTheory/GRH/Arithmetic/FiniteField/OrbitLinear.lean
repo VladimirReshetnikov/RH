@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrbitPadding
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
+import IPRADerivations.Algebra.PolynomialWords.RootCount
 
 /-! The scan of the top k digits is linear over the constant
 field. In particular the scan annihilates any constant multiple

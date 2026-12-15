@@ -12,7 +12,7 @@ where `P(x; r)` is the product of the primes `p ≤ x` with `p ≡ 1 (mod r)` (`
 prime powers `p^k ≤ x` with `k ≥ 2` (`higherLayers`). This is the arithmetic form used by the analytic route:
 the first layer of `A_m` is a product over the progressions `1 mod r`, `r ∣ m`, with the totient weights
 (`prime_product_phi`). It combines `GRH/Evaluators/Shared/LayerSplit.prime_product_split` (the first layer, through
-`GRH/Arithmetic/Polynomials/RootCount.root_degree_one`) with `GRH/Evaluators/Shared/FirstLayerPhi.first_layer_phi` (`gcd(m, p − 1) = Σ_{r ∣ m, r ∣ p − 1} φ(r)`).
+`Algebra/PolynomialWords/RootCount.root_degree_one`) with `GRH/Evaluators/Shared/FirstLayerPhi.first_layer_phi` (`gcd(m, p − 1) = Σ_{r ∣ m, r ∣ p − 1} φ(r)`).
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorRemainder
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
+import IPRADerivations.Algebra.PolynomialWords.RootCount
 
 /-! For the quotient by X^m−1 the selected irreducible
 factor has a root whose m-th power is one. No restriction on

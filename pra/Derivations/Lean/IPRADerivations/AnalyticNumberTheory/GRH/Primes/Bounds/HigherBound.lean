@@ -1,13 +1,12 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.LayerSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
-import IPRADerivations.Foundations.FiniteObservations.MetricKernel
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeProductReading
 
 /-!
 # GRH in iPRA, step 50: the higher layers are small
 
-The exponent bound `degreeBound` of `GRH/Primes/Bounds/TrivialRange` is now closed (`degree_bound_closed`): it is
-`GRH/Arithmetic/Polynomials/DegreeReduction.degree_of_factor` applied to `GRH/Arithmetic/Residue/ResidueWord.factor_of_word` applied to the
-derived `GRH/Arithmetic/Polynomials/FactorBudget.factor_word_bound`. So the trivial-range bounds hold without premise
+The exponent bound is proved in `Algebra/PolynomialWords/CyclotomicWord` (`degree_bound_closed`).
+It discharges the hypothesis on the product bounds
 (`primeProduct_le_closed`, `bits_le_closed`).
 
 The higher layers of the compiled product (`GRH/Evaluators/Shared/LayerSplit.higherLayers`)
@@ -45,10 +44,6 @@ variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 
 /-! ## The exponent bound, closed -/
 
-/-- `degreeBound`, derived in the empty context. -/
-theorem degree_bound_closed : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound :=
-  degree_of_factor (factor_of_word factor_word_bound)
-
 /-- `A_m(X) ≤ ((X^m)^{b(X)})^{X+1}`, without premise. -/
 theorem primeProduct_le_closed (M X : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) X) :
     Γ ⊢[PRAAx] le (app primeProduct (five M zero zero (succ zero) X))
@@ -59,45 +54,6 @@ theorem primeProduct_le_closed (M X : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) 
 theorem bits_le_closed (M X : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) X) :
     Γ ⊢[PRAAx] le (bitsTm M X) (bitsBound M X) :=
   bits_le degree_bound_closed M X hx
-
-/-! ## A shift and a cut product bound -/
-
-theorem shift_lt_mul {a b c : PTm k} (h : Γ ⊢[PRAAx] lt a (b * c)) :
-    Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (Syn.shift b * Syn.shift c) := by
-  simpa only [Syn.shift, PTm.subst_mul] using Order.shift_lt h
-
-/-- A compiled product over `N` indices whose factors are at most `C ≥ 1`, and at most `1` from the
-index `S` on, is at most `C^S`. -/
-theorem agg_prod_le_cut {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
-    (N C S : PTm k) (C' : PTm (k + 1)) (hC : Syn.shift C = C')
-    (hC1 : Γ ⊢[PRAAx] le (succ zero) C)
-    (hlo : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (bodyAt body (var 0) (fun i => Syn.shift (w i))) C')
-    (hhi : (le (Syn.shift S) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (bodyAt body (var 0) (fun i => Syn.shift (w i))) (succ zero)) :
-    Γ ⊢[PRAAx] le (aggAt .product body N w) (pw C S) := by
-  subst hC
-  let I : Fm PTm ((k + 1) + 1) :=
-    le (var 0) (pw (Syn.shift (Syn.shift C)) (meet (var 1) (Syn.shift (Syn.shift S))))
-  suffices h : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) by
-    exact le_trans (by simpa [I, pw, meet, Syn.subst_up_shift] using h) (pw_le_pw_exp hC1 (meet_le_right N S))
-  refine agg_prod_ind body w N I (le_QF _ _) ?_ ?_
-  · simpa [I, pw, meet, Syn.subst_up_shift] using
-      le_congr (.eqRefl _) ((congrAp2 powF (meet_left (zero_le (Γ := Γ) S)) (.eqRefl C)).eqTrans (pw_zero C)).eqSymm (le_refl (succ zero))
-  · let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
-    let P := le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (meet (var 0) (Syn.shift S)))
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-    suffices hstep : Δ ⊢[PRAAx] le (aggAt .product body (var 0) ws * bodyAt body (var 0) ws)
-        (pw (Syn.shift C) (meet (succ (var 0)) (Syn.shift S))) by
-      simpa [I, Δ, P, ws, pw, meet, Syn.subst_up_shift] using hstep
-    exact .orE (lt_or_le (var 0) (Syn.shift S))
-      (le_congr (.eqRefl _) ((pw_succ _ _).eqSymm.eqTrans (congrAp2 powF (meet_left Prf.hyp0) (.eqRefl (Syn.shift C))).eqSymm)
-        (Common.mul_le_mul (le_congr (.eqRefl _) (congrAp2 powF (meet_left (le_of_lt Prf.hyp0)) (.eqRefl (Syn.shift C))) (Prf.hyp1 : Δ ⊢[PRAAx] P).wk)
-          (hlo.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))).wk))
-      (le_congr (.eqRefl _) ((Common.mul_one_right _).eqTrans
-          (congrAp2 powF (meet_right (le_trans Prf.hyp0 (le_succ_self _))) (.eqRefl (Syn.shift C))).eqSymm)
-        (Common.mul_le_mul (le_congr (.eqRefl _) (congrAp2 powF (meet_right Prf.hyp0) (.eqRefl (Syn.shift C))) (Prf.hyp1 : Δ ⊢[PRAAx] P).wk)
-          (hhi.weaken (List.cons_subset_cons _ (List.cons_subset_cons _ (List.subset_cons_self _ _))))))
 
 /-! ## The higher factors are at most `x^m` -/
 

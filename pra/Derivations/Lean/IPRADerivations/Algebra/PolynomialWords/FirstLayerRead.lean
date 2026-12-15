@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
+import IPRADerivations.Algebra.PolynomialWords.CyclotomicWord
 
 /-!
-# GRH in iPRA, step 45: the packet's factor count at the first layer
+# The packet's factor count at the first layer
 
 At `j = 1` the packet's factor count `factorSum(p, 1, d, w)` keeps only its row `t = 0`. The row
 `t` carries the mask `[1 mod (t + 1) = 0]`, and for `t ≥ 1` the packet's quotient

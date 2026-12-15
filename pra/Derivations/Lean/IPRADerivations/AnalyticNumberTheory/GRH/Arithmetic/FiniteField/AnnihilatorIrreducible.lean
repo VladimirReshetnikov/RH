@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.AnnihilatorFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthIrreducibleCertificate
+import IPRADerivations.Algebra.PolynomialWords.IrreducibleCertificate
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 
 /-! Apply the packet test at each proper positive degree.

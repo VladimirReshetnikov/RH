@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.Generator
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerRead
+import IPRADerivations.Algebra.PolynomialWords.FirstLayerRead
 import IPRADerivations.Algebra.PolynomialWords.MonoConv
 
 /-! The constant words form the field presented by X.

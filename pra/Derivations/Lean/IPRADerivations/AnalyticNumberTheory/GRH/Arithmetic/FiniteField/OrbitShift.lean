@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.FiniteField.OrbitPadding
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
+import IPRADerivations.Algebra.PolynomialWords.RootCount
 
 /-! Reading the product with X shifts the digit stream and
 appends one final zero. This accounts for the unreduced product

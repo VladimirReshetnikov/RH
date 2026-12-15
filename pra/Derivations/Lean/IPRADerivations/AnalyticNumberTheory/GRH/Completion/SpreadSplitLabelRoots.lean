@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
+import IPRADerivations.Algebra.PolynomialWords.RootCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularEnumeration
 
 /-! Enumerate the linear factors of X^M - 1 by their constant

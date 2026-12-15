@@ -14,7 +14,7 @@ The trivial range (`GRH/Primes/Bounds/TrivialRange`) uses the open-formula premi
 
 `Algebra/PolynomialWords/RootDegreeReading` reads that branching inside iPRA (`readRootDegree`) and settles the first two
 branches, so `degreeBound` follows from the single remaining finite-field statement
-`factorBound` (`degree_of_factor`): for `p` passing the prime test, `p ≥ 2` and `j ≥ 1`,
+`factorBound` (`Algebra/PolynomialWords/RootDegreeReading.degree_of_factor`): for `p` passing the prime test, `p ≥ 2` and `j ≥ 1`,
 `factorSum(p, j, m, w) ≤ m`. That is
 the counting half of obligation F2: distinct monic irreducible divisors of a monic polynomial of
 degree `m` have total degree at most `m`. `grh_of_factor_and_ratio_bounds` restates the endpoint
@@ -35,11 +35,6 @@ open LeanProofs.IPRA.PTm (monus num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
-
-/-- The exponent bound from the factor count. -/
-theorem degree_of_factor (hf : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorBound) :
-    ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound :=
-  .impI (degree_core hf.wk Prf.hyp0)
 
 /-- The closed judgment from the factor count and the two ratio bounds for `m ≤ n`. -/
 theorem grh_of_factor_and_ratio_bounds (hf : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorBound)

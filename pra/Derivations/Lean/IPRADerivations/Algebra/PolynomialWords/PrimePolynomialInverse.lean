@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.PolynomialWords.InverseSearch
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordMultiplication
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthIrreducibleSearch
+import IPRADerivations.Algebra.PolynomialWords.ReducedProduct
+import IPRADerivations.Algebra.PolynomialWords.IrreducibleSearch
 
 /-!
 # The original bounded inverse search on any nonzero prime word

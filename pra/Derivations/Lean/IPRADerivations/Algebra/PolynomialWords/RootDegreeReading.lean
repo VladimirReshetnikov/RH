@@ -151,4 +151,28 @@ theorem residue_eq (m p : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) (hp : Γ 
       (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hp'))).eqTrans
       ((readResBody zero e5).eqTrans (res_term_zero e5 rfl rfl rfl hp)))
 
+/-! ## The exponent bound (part of F2) -/
+
+/-- `primeCode(p) ≥ 1` gives `rootDegree(m, 0, 0, 1, p, j) ≤ m`; variables `2 = m`, `1 = p`,
+`0 = j`. The prime test is needed: over `Z/8` the four divisors `X − 1, X − 3, X − 5, X − 7` of
+`X² − 1` are monic, of degree one and pairwise distinct, so the count would exceed `m = 2`. The
+compiled product reads the exponent only at primes, so the restriction costs nothing. -/
+abbrev degreeBound : Fm PTm 3 :=
+  le (succ zero) (ap1 primeCode (var 1)) ⟶
+    le (app PacketPolynomial.rootDegree (six (var 2) zero zero (succ zero) (var 1) (var 0))) (var 2)
+
+theorem degree_inst (hdeg : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound) (m p j : PTm k)
+    (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p)) :
+    Γ ⊢[PRAAx] le (app PacketPolynomial.rootDegree (six m zero zero (succ zero) p j)) m := by
+  have h := inst (Γ := Γ) hdeg ![j, p, m]
+  simp only [degreeBound, Fm.subst_imp, subst_le, subst_ap1, subst_six, ConciseIPRA.PTm.subst_zero,
+    ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h
+  exact .impE h hpc
+
+/-- The exponent bound from the factor count. -/
+theorem degree_of_factor (hf : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorBound) :
+    ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound :=
+  .impI (degree_core hf.wk Prf.hyp0)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
+import IPRADerivations.Algebra.PolynomialWords.RootCount
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdPhiSum
 import IPRADerivations.Foundations.ProductPowers
 import IPRADerivations.Core.Fubini

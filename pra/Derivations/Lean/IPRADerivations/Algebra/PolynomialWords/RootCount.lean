@@ -1,18 +1,18 @@
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Algebra.PolynomialWords.LinearRoots
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerRead
+import IPRADerivations.Algebra.PolynomialWords.FirstLayerRead
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeTest
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
-# GRH in iPRA, step 46: the first-layer exponent is `gcd(m, p − 1)`
+# The first-layer exponent is `gcd(m, p − 1)`
 
 For a prime `p` (the packet's test), `p ≥ 2` and `m ≥ 1`, with `g = gcd(m, p − 1)`,
 
     factorSum(p, 1, m, p ∸ 1) = g                                      (`first_layer_gcd`),
 
 and so `rootDegree(m, 0, 0, 1, p, 1) = g` (`root_degree_one`, through `GRH/Arithmetic/Polynomials/DegreeReduction`'s
-reading of `rootDegree` and `Algebra/PolynomialWords/RootDegreeReading.residue_eq`). By `GRH/Evaluators/Shared/FirstLayerRead` the count is
+reading of `rootDegree` and `Algebra/PolynomialWords/RootDegreeReading.residue_eq`). By `Algebra/PolynomialWords/FirstLayerRead` the count is
 `S(d, w) = Σ_{a<p} divides(p, 1, a, d, w)` (`rootCount`), the number of roots of the monic `(d, w)`.
 
 1. Exponents. For a residue `x`, `x^m ≡ 1` and `x^{p−1} ≡ 1` give `x^g ≡ 1` through Bézout's

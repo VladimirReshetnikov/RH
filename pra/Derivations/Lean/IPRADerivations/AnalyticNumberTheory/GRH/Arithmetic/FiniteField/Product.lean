@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimePolynomialInverse
+import IPRADerivations.Algebra.PolynomialWords.PrimePolynomialInverse
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.OrderTactics

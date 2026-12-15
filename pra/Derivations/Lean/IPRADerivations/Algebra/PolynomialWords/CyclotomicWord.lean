@@ -51,4 +51,8 @@ theorem factor_word_bound : ([] : List (Fm PTm 3)) ⊢[PRAAx] factorWordBound :=
     (lt_of_lt_of_le (Common.monus_succ_lt (var 1) zero (Order.zero_lt_of_eq_succ (Common.pos_of_one_le (le_trans le_one_two hyp2))))
       (le_base_pw Prf.hyp0))))))
 
+/-- `degreeBound`, derived in the empty context. -/
+theorem degree_bound_closed : ([] : List (Fm PTm 3)) ⊢[PRAAx] degreeBound :=
+  degree_of_factor (factor_of_word factor_word_bound)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
