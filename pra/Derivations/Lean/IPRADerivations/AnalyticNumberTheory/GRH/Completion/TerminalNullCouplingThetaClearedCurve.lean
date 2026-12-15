@@ -4,6 +4,8 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedRationalAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
+import IPRADerivations.Algebra.DividedPowers.TranslatedTaylorSlope
+import IPRADerivations.Algebra.DividedPowers.TranslatedCurveProgram
 
 /-! # The cleared derivative equations in the monic residue algebra
 
@@ -36,5 +38,19 @@ export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
    jet_map_translated_y jet_map_translated_x
    translated_rational_action
    translated_linear_action translated_linear_lift)
+
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (splitSeries subst_splitSeries curveSeries subst_curveSeries split_series_initial)
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (thetaTaylor subst_thetaTaylor theta_taylor_at parameterTaylor subst_parameterTaylor
+   parameter_taylor_at cleared_equations_at cleared_log_step cleared_log_scalar)
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (velocityTaylor subst_velocityTaylor taylorSlope subst_taylorSlope cleared_taylor_log_rows
+   log_euler_theta_taylor taylor_slope_support)
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (splitCurve subst_splitCurve split_curve_support split_curve_unit curveAtForm
+   subst_curveAtForm eval_split_series eval_curve_series)
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (curveProgram prefactorProgram curve_program_at prefactor_program_at curve_at_form_factor)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

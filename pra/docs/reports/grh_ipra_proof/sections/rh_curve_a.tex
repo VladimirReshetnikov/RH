@@ -602,7 +602,7 @@ normalization of \texttt{b}, with no hypothesis of an ordinary Taylor solution.
 There is no uniqueness claim for the cleared equations. When ordinary
 data are available, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeRows.lean}{entry}
 (\code{cleared_curve_agreement}) and
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSubstitution.lean}{substitution}
+\amod{Algebra/DividedPowers/TranslatedTaylor}{substitution}
 (\code{theta_taylor_at}, \code{parameter_taylor_at}) lemmas identify this
 specific solution with degree clearing.
 The solution is the table \code{clearedCurve}, the computed derivative of order \(i\) multiplied by \(w_i\), and the cleared equations are the formula \code{clearedEquations}: the initial row, and \((i+1)\) times the row of order \(i+1\) equal to \(p\) times the right hand sides evaluated on the table. The ring bounds are \(p\) prime, \(p^k\ge2\), \(F\ge1\) and \(R<(p^k)^F\).
@@ -611,7 +611,7 @@ The solution is the table \code{clearedCurve}, the computed derivative of order 
 
 Use the translated recurrence with \texttt{b\ =\ 0}. Write \texttt{Z} for the local
 parameter times a linear form, and supply the integral parameter
-\texttt{h\ =\ −p\ b/2} separately. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitCurve.lean}{split program}
+\texttt{h\ =\ −p\ b/2} separately. The \amod{Algebra/DividedPowers/TranslatedSplitCurve}{split program}
 (\code{splitCurve}) multiplies
 the cleared polynomial for the zero-parameter theta by the cleared
 exponential of \texttt{h\ Z²/\allowbreak{}p}. This formulation permits the input \texttt{h} to be
@@ -626,7 +626,7 @@ of the proposed correction at the local parameter. For each form
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProgram.lean}{Compute} \texttt{P\ =\ Y\ E(−A)}
+  \amod{Algebra/DividedPowers/TranslatedCurveProgram}{Compute} \texttt{P\ =\ Y\ E(−A)}
   (\code{curveAtForm} for \texttt{Y}, \code{removeExponential} for \texttt{P}). The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ClearedExponentialPowers.lean}{inverse law}
   (\code{cleared_exp_inverse}: \(E((p^k-1)A)\,E(A)=1\))
   follows from \texttt{E(A)\^{}(p\^{}k)\ =\ E(0)\ =\ 1} under the support and order bounds.

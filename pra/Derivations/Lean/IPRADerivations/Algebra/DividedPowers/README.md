@@ -793,6 +793,14 @@ X^(p²−1) = pU. The projection period is independent of that width.
 
 ## Quadratic corrections and integral twists
 
+[TranslatedTaylor](TranslatedTaylor.lean) compares substitution in the
+cleared and ordinary curve histories. [TranslatedTaylorSlope](TranslatedTaylorSlope.lean)
+uses the velocity to compute the logarithmic derivative after substitution.
+[TranslatedSplitCurve](TranslatedSplitCurve.lean) separates the quadratic
+term and evaluates the resulting series on a linear form.
+[TranslatedCurveProgram](TranslatedCurveProgram.lean) computes the corresponding
+prefactor from a correction and proves the factorization under degree divisibility.
+
 [TranslatedSeries](TranslatedSeries.lean) constructs the corrected curve
 series. [TranslatedTheta](TranslatedTheta.lean) proves the addition and
 quotient laws. [TranslatedFactor](TranslatedFactor.lean) identifies the

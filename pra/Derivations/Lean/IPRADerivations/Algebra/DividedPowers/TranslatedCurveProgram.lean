@@ -1,33 +1,23 @@
+import IPRADerivations.Algebra.DividedPowers.TranslatedSplitCurve
 import IPRADerivations.Algebra.FiniteSeries.ClearedFactorDivision
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSplitCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
 
-/-! # Compute both sides of a single factor comparison
-
-The input program supplies the high precision linear forms. The
-univariate curve and the quadratic coefficient are shared. The second
-program computes the prefactor from the first and the correction. -/
+/-! # Read a translated curve program and its prefactor at a form -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2190000
-set_option maxRecDepth 7400
+set_option maxHeartbeats 3700000
+set_option maxRecDepth 8400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open Coefficients
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def curveAtForm (p k F R S X d L a h B : PTm n) :=
-  splitCurve p k F R S d L a h (jetAct (pw p k) F R S (wordLength d L) X B)
-ipra_subst curveAtForm [subst_splitCurve,subst_jetAct,subst_wordLength,pw]
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def curveProgram (l : PTm 2) (p k F R S X d L a h z : PTm 1) : PTm 2 :=
   curveAtForm (Syn.shift p) (Syn.shift k) (Syn.shift F) (Syn.shift R) (Syn.shift S)
@@ -45,7 +35,7 @@ theorem curve_program_at (l : PTm 2) (p k F R S X d L a h z i : PTm 1) :
     inst2 (curveProgram l p k F R S X d L a h z) i (var 0) =
       curveAtForm p k F R S X d L a h (inst2 l i z) := by
   change Syn.subst ![i,var 0] (curveProgram l p k F R S X d L a h z) = _
-  simp only [curveProgram,subst_curveAtForm,subst_inst2,sample_read_shift,Syn.subst_var,Matrix.cons_val_zero]
+  simp only [curveProgram,subst_curveAtForm,subst_inst2,subst_shift_unary,Syn.subst_var,Matrix.cons_val_zero]
 
 theorem prefactor_program_at (l f : PTm 2) (p k F R S X d L a h z u i : PTm 1) :
     let Y := curveAtForm p k F R S X d L a h (inst2 l i z)
@@ -53,9 +43,9 @@ theorem prefactor_program_at (l f : PTm 2) (p k F R S X d L a h z u i : PTm 1) :
       quotientWords p F d L (removeExponential p k F R S X d L Y (inst2 f i u)) := by
   change Syn.subst ![i,var 0] (prefactorProgram l f p k F R S X d L a h z u) = _
   simp only [prefactorProgram,curveProgram,subst_quotientWords,subst_removeExponential,subst_curveAtForm,
-    subst_inst2,sample_read_shift,Syn.subst_var,Matrix.cons_val_zero]
+    subst_inst2,subst_shift_unary,Syn.subst_var,Matrix.cons_val_zero]
 
-theorem curve_at_form_factor (p k F R S X d L a h B A : PTm n)
+theorem curve_at_form_factor [ModularCoefficients] [CoordinateCoefficients] (p k F R S X d L a h B A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) A)
@@ -77,4 +67,4 @@ theorem curve_at_form_factor (p k F R S X d L a h B A : PTm n)
 #print axioms prefactor_program_at
 #print axioms curve_at_form_factor
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

@@ -1,6 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.RescaleForms
 import IPRADerivations.Algebra.FiniteSeries.PowerComposition
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnivariateCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
 
 /-! # Pass one curve identity to a whole family of linear forms
 
