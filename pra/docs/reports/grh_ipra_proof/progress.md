@@ -1189,3 +1189,20 @@ derivative congruence for an arbitrary action.
 
 The two maps, extension data, generator, theta shift and balance
 conditions are still arguments of this theorem.
+
+## Applying the two model realizations
+
+[inert_model_action](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertModelAction.lean)
+chooses a sign independent of the precision and constructs the projection
+homomorphism from the weighted relation. Its conclusion supplies the
+scalar action for [inert_model_weight](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertModelWeight.lean).
+This latter theorem constructs the quadratic extension, primitive
+generator and twist corrections from the nonsquare and common slope.
+The action in the extension and the theta identity come from one
+odd map by [inert_model_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertModelTests.lean).
+
+These local conclusions require a good integral model at a fixed prime,
+the two commuting coordinates for the base calculation, and an
+odd map with the required speed, degree and denominator slope in the
+extension. Realization homomorphisms are inputs. The result does not
+construct the maps uniformly or settle the global determinant estimate.
