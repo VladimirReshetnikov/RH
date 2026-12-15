@@ -385,3 +385,5 @@ when the differences of two solutions satisfy a homogeneous linear
 system. [ThetaSecondOrder](ThetaSecondOrder.lean) applies it to the
 horizontal coordinate and velocity. [CurveSecondOrder](CurveSecondOrder.lean)
 shows that the theta table for the translated curve depends on a² and b.
+
+[ScalarQuadraticIteration](ScalarQuadraticIteration.lean) evaluates the quadratic iteration on natural residues. [ScalarSquareLift](ScalarSquareLift.lean) recovers the selected square root of seven from this scalar program.

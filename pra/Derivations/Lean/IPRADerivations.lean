@@ -614,6 +614,8 @@ import IPRADerivations.Algebra.DividedPowers.CurveThetaLog
 import IPRADerivations.Algebra.DividedPowers.CurvePrimeTheta
 import IPRADerivations.Algebra.DividedPowers.TableDerivativeFactor
 import IPRADerivations.Algebra.DividedPowers.QuadraticIteration
+import IPRADerivations.Algebra.DividedPowers.ScalarQuadraticIteration
+import IPRADerivations.Algebra.DividedPowers.ScalarSquareLift
 import IPRADerivations.Algebra.DividedPowers.NilpotentSquareRoot
 import IPRADerivations.Algebra.DividedPowers.ImaginaryLift
 import IPRADerivations.Algebra.DividedPowers.SquarePerturbation
