@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialPowers
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialScalar
+import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialPrimeIntegral
 
 /-! Finite exponential in powers of T with T^D=p. For the normalized
 input A, the original coupling is T^I A. The entry at root degree r and
@@ -11,6 +12,10 @@ set_option maxHeartbeats 950000
 set_option maxRecDepth 7000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetExponential
+
+export LeanProofs.IPRA.Analysis.RationalPolynomialPrimeIntegral
+  (coefficients subst_coefficients read zero_integral padded_integral convolution_integral
+   integral_product columnBit subst_columnBit column_test integral_prefix integral_power)
 
 open_ipra
 open LeanProofs.IPRA.Analysis

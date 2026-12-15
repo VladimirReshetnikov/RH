@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialPowerOrder
+import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialOrder
 
 /-! Exact coefficient stabilization of the finite exponential. The
 coefficient of degree k receives no further contributions after m=k
@@ -10,6 +10,11 @@ set_option maxHeartbeats 850000
 set_option maxRecDepth 7200
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetExponential
+
+export LeanProofs.IPRA.Analysis.RationalPolynomialOrder
+  (add_zero_right multiply_zero_left multiply_zero_right starts subst_starts starts_at
+   padded_zero coefficient_vanishes product_starts orderBit subst_orderBit order_test
+   starts_zero starts_one prefix_starts power_starts)
 
 open_ipra
 open LeanProofs.IPRA.Analysis
