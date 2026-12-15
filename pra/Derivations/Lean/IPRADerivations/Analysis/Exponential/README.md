@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **147 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **148 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 For a product of graded factors, [Factors](FiniteSeries/Graded/Factors.lean)
 and [Products](FiniteSeries/Graded/Products.lean) extract the powers of
@@ -43,7 +43,7 @@ in any generated PRA model from the grade equations on the selected entries.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Estimates/` | 19 | Lipschitz and magnitude bounds for the exponential function. |
-| `FiniteSeries/` | 47 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
+| `FiniteSeries/` | 48 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `Names/` | 25 | Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |
 | `Polynomials/` | 18 | Polynomial exponential coefficients and recomposition. |
@@ -61,6 +61,10 @@ in any generated PRA model from the grade equations on the selected entries.
 of a signed Taylor series times exp(h Z²/p) and prove that p^d clears
 the degree-d coefficient at every odd prime. [Splitting the scaling](FiniteSeries/RationalQuadraticScaling.lean)
 gives the two factorial weights before reduction to residues.
+
+[RationalQuadraticRatio](FiniteSeries/RationalQuadraticRatio.lean) cancels any positive common
+factor of the quadratic numerator and denominator when the resulting
+coefficient is a natural number. The entire rational table is unchanged.
 
 [RationalQuadraticSeries](FiniteSeries/RationalQuadraticSeries.lean)
  packages this calculation through a variable order. For a fixed signed

@@ -1580,3 +1580,12 @@ divide the ratio by seven, lift a square root of that ratio and
 multiply by K. The resulting w satisfies 3w² = −2. Thus z = wa
 has fourth power 28, the linear coefficient becomes −42 and the
 quadratic numerator becomes 2p. No larger extension is needed.
+
+## One rational series for the quartic classes and three
+
+[SepticSquareSeries](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareSeries.lean)
+gives a fourth root of 28, its inverse and a full univariate table identity
+at arbitrary positive precision and truncation order. The signed history has
+forcing 56 and linear term −42. Cancelling the clearing factor identifies the
+quadratic exponential with the one presented by 6/3 at three. This leaves
+the passage through the Fourier rows and the return to the base algebra.

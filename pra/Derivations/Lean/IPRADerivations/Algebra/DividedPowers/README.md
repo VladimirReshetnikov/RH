@@ -942,6 +942,10 @@ by z² changes the forcing to bz⁴ and the linear coefficient to Cz².
 column with an integer history when these parameters come from integers.
 The proof uses no inverse of z.
 
+[SepticSquareSeries](SepticSquareSeries.lean) identifies the rescaled
+quartic curve for primes congruent to 5, 13 or 17 modulo 28 with the
+same rational table used at three. Its exponential factor is exp(2Z²).
+
 [SepticThreeInteger](SepticThreeInteger.lean) rescales by a fourth
 root of 28. This gives forcing 56 and linear coefficient −42.
 [IntegerRescaleEntry](IntegerRescaleEntry.lean) and
