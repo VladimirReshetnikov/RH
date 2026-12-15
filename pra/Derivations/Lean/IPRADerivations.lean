@@ -327,6 +327,9 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.Rationa
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseFrequency
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseKernel
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseSum
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisExpansion
+import IPRADerivations.Algebra.FiniteSeries.RationalBasisSums
+import IPRADerivations.Algebra.FiniteSeries.RationalWeightedPhase
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseTransform
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseInversion
 import IPRADerivations.Algebra.FiniteSeries.RationalFourierPrefactor

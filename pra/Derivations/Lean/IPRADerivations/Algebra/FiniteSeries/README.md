@@ -608,6 +608,12 @@ modulo the all-ones vector at each frequency. The constant difference may depend
 on the frequency and the word. [Fourier comparison](RationalFourierComparison.lean)
 derives this condition from exact coordinate reads.
 
+[Basis expansion](../FiniteAlgebra/RationalBasisExpansion.lean) and
+[basis sums](RationalBasisSums.lean) write a rational product as the
+sum of scaled basis actions. [Weighted phases](RationalWeightedPhase.lean)
+use this formula to absorb a fixed cyclic vector multiplier into one
+integral prefactor for the trace of every word.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
