@@ -564,6 +564,10 @@ to obtain the scalar action without taking coefficient tables as inputs.
 and theta identity of an odd map in one coefficient system. It
 constructs the denominator table with a literal unit at its origin.
 
+[SignedSquareAction](SignedSquareAction.lean) chooses a nonzero
+residue term that works for every precision and every realization
+of the model at full projection width p²−1.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
