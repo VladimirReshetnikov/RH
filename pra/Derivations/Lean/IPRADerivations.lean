@@ -172,6 +172,7 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.Exponentia
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.FactorialPowerBound
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.WeierstrassProduct
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
+import IPRADerivations.Analysis.Inequalities.Weighted.SecondMomentSelection
 import IPRADerivations.Analysis.Exponential.FiniteSeries.BinomialComparison.BinomialExponentialGap
 import IPRADerivations.Analysis.Stirling.Bounds.StirlingElimination
 import IPRADerivations.Analysis.FiniteOperations.FiniteDifferences.FiniteDifferenceIdentities
@@ -1495,6 +1496,7 @@ import IPRADerivations.Foundations.AdjacentCollapse
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleTerm
 import IPRADerivations.Foundations.SignedRounding
 import IPRADerivations.Foundations.SignedFloor
+import IPRADerivations.Foundations.TwoPrecisionDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantLocalTest
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicBasisTest
@@ -17566,6 +17568,8 @@ import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonne
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.BinomialCubicLower
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricDecayBase
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricDecayPower
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricSequenceDecay
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RootFreeGreedyRank
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianTranslationCoefficientBound
 
 -- Actual nonmonic shrinking-step bound from original coefficient apartness.
