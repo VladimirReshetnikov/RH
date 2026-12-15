@@ -18,6 +18,8 @@ See the [module catalog](MODULES.md) for the derivations and their source packet
 
 ## Monic quotients
 
+[MonicWordProjection](Monic/MonicWordProjection.lean) proves that packed multiplication commutes with reduction modulo (p, X^I) when the defining relation vanishes there.
+
 [Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.
 The [unit test](Monic/MonicUnitReading.lean) accepts the constant polynomial one.
 [Commutativity](Monic/MonicCommutative.lean), [associativity](Monic/MonicResidueRepack.lean)

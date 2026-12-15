@@ -34,6 +34,8 @@ to the parameter equation, a scaled power and a doubled equation with
 one exceptional row. It also reads the first power coefficient after
 projection.
 
+[MonicProjectionHom](MonicProjectionHom.lean) proves that truncation gives a coefficient homomorphism once it preserves multiplication. The power basis and coordinate laws supply the unit and additive parts.
+
 ## Choosing a result
 
 | Task | Modules |
