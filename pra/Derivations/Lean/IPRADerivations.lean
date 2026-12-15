@@ -297,6 +297,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumFold
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumReading
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 import IPRADerivations.Algebra.FiniteAlgebra.ClearedCoordinates
+import IPRADerivations.Algebra.FiniteAlgebra.RationalLinear
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
