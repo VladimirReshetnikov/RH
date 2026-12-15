@@ -908,6 +908,7 @@ import IPRADerivations.Algebra.DividedPowers.MixedRatioStep
 import IPRADerivations.Algebra.DividedPowers.MixedRatioSpecial
 import IPRADerivations.Algebra.DividedPowers.MixedRatioRecovery
 import IPRADerivations.Algebra.DividedPowers.OrdinaryDilationWitness
+import IPRADerivations.Algebra.DividedPowers.TranslatedDilation
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFactor
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
 import IPRADerivations.Algebra.DividedPowers.TableMonomial

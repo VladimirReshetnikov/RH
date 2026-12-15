@@ -753,6 +753,11 @@ divisibility before the coordinate change at any scale X. Use a
 given change, a symmetry at the same width or a symmetry over a
 split extension.
 
+[TranslatedDilation](TranslatedDilation.lean) characterizes dilation
+of a principal series by index divisibility. For a translated cubic
+it transfers divisibility of the rescaled Y coordinate to a
+dilation witness for X.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
