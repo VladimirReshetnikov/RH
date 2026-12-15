@@ -485,6 +485,10 @@ combines these steps.
 
 If the symmetry is only available in an extension, [map the selected
 class](CongruenceMap.lean), then use a [linear retraction](LinearRetraction.lean).
+[LinearConvolution](LinearConvolution.lean) returns products in which
+only the right factor comes from the base. [LinearWordRescale](LinearWordRescale.lean)
+allows the left factor to be an arbitrary word table in the extension
+and the product to be rescaled by the image of a base parameter.
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

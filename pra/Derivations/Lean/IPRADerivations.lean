@@ -1220,6 +1220,9 @@ import IPRADerivations.Algebra.FiniteSeries.UnitAction
 import IPRADerivations.Algebra.FiniteSeries.DilationDescent
 import IPRADerivations.Algebra.FiniteSeries.ScalarCoordinates
 import IPRADerivations.Algebra.FiniteSeries.LinearRetraction
+import IPRADerivations.Algebra.FiniteSeries.LinearConvolution
+import IPRADerivations.Algebra.FiniteSeries.LinearWordRescale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridPrefactor
 import IPRADerivations.Algebra.FiniteSeries.LinearEvaluation
 import IPRADerivations.Algebra.FiniteSeries.JetMapGaps
 import IPRADerivations.Algebra.FiniteSeries.JetMapDouble
