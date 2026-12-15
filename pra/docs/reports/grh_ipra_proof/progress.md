@@ -1175,3 +1175,17 @@ This removes the three table hypotheses and both initial-row hypotheses
 from the commuting-coordinate criterion. The model, coefficient ring
 map, good reduction and commuting coordinates remain hypotheses.
 The polynomial degrees and the prime are still external naturals.
+
+## Two actions suffice for the inert logarithm and twist
+
+[inert_action_tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertActionTests.lean)
+uses a symmetry over the extension and an action of p over the base.
+Its [input test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertActionInput.lean)
+comes from projecting the action at full width. The dilation and the
+logarithm both use this row, and the integral twist uses the same
+lifted generator. The older derivative criterion still suffices by
+conversion to this input test. The new argument does not establish the
+derivative congruence for an arbitrary action.
+
+The two maps, extension data, generator, theta shift and balance
+conditions are still arguments of this theorem.
