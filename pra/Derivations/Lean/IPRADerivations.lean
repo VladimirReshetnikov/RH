@@ -9891,6 +9891,8 @@ import IPRADerivations.Algebra.DividedPowers.OddMapCommutation
 import IPRADerivations.Algebra.ResidueCharacteristic
 import IPRADerivations.Algebra.DividedPowers.OddMapRegular
 import IPRADerivations.Algebra.DividedPowers.OddMapVelocityAction
+import IPRADerivations.Algebra.PowerSeries.SubstitutionOrder
+import IPRADerivations.Algebra.DividedPowers.OddMapInertVelocity
 import IPRADerivations.Algebra.PolynomialScalarDivisibility
 import IPRADerivations.Algebra.DividedPowers.OddMapIntegral
 import IPRADerivations.Algebra.DividedPowers.OddMapReduction

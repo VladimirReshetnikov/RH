@@ -11,7 +11,7 @@ set_option maxHeartbeats 1600000
 
 namespace LeanProofs.IPRA.Algebra.DividedPowers.RationalMap
 
-open PowerSeries
+open PowerSeries FormalSeries
 open Polynomial (aeval)
 
 variable {R : Type*} [CommRing R] [IsDomain R] [CharZero R] {a z y : R}

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.PowerSeries.SubstitutionOrder
 import IPRADerivations.Algebra.DividedPowers.OddMapSeries
 import IPRADerivations.Algebra.DividedPowers.OddMapInput
 
@@ -12,20 +13,11 @@ set_option maxHeartbeats 1800000
 
 namespace LeanProofs.IPRA.Algebra.DividedPowers.RationalMap
 
-open PowerSeries
+open PowerSeries FormalSeries
 open Polynomial (aeval)
 
 variable {R : Type*} [CommRing R] {a z t : R} {V P : Polynomial R} {d : ℕ}
   {f : PowerSeries R}
-
-theorem constant_aeval_origin (hf : constantCoeff f = 0) (p : Polynomial R) :
-    constantCoeff (aeval f p) = p.coeff 0 := by
-  rw [Polynomial.aeval_def, Polynomial.hom_eval₂, hf, Polynomial.coeff_zero_eq_eval_zero]
-  have h : (constantCoeff (R := R)).comp (algebraMap R (PowerSeries R)) = RingHom.id R := by
-    ext r
-    exact constantCoeff_C r
-  rw [h]
-  rfl
 
 theorem series_chain {g : PowerSeries R} (hg : aeval f V = g * aeval f P ^ 2) :
     derivative R g * aeval f P ^ 3 = derivative R f * aeval f (jacobian V P) := by

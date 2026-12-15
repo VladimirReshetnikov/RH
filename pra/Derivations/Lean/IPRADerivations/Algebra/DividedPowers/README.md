@@ -609,6 +609,12 @@ two orders of composition and cancels the first speed over the source
 domain. The normalized velocity transforms by factors with the same
 constant term, the square of the second speed.
 
+[OddMapInertVelocity](OddMapInertVelocity.lean) shows that the
+contracted velocity vanishes at zero when Frobenius moves the speed
+of the second map. Its square may be fixed. The argument uses
+[leading terms under substitution](../PowerSeries/SubstitutionOrder.lean)
+after reducing the formal identity.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
