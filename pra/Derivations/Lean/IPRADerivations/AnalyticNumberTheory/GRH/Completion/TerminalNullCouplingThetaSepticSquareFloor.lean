@@ -67,7 +67,7 @@ theorem septic_square_product_floor {p₀ : ℕ} (hp : p₀.Prime)
     ∃ m v : PTm 1, neg (dvd p m) ∈ theory M x ∧
       ∀ L : PTm 2,
         let R := A.changedRow (fillings T A.records A.Q) r d U L
-        weightedSource z (theory M x) b d m (squareExponent a p b d s t m v) L →
+        weightedSource z (theory M x) b d m (squareExponent a p b d s m v) L →
         (nonzero c ∈ theory M x → nonzero (entry R i) ∈ theory M x →
           selectorTariff p A.J D D (p+one) d (slotCost p A.Q b d) w A.fees
             (k - RationalPrimeValuation.value p c) ∈ theory M x) →

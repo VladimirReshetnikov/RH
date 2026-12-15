@@ -472,6 +472,7 @@ import IPRADerivations.Algebra.FiniteSeries.CyclicPowerTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicTaylor
 import IPRADerivations.Algebra.FiniteSeries.CyclicWeighted
 import IPRADerivations.Algebra.FiniteSeries.CyclicEvaluation
+import IPRADerivations.Algebra.FiniteSeries.CyclicLinearReturn
 import IPRADerivations.Algebra.FiniteSeries.CyclicGrid
 import IPRADerivations.Algebra.FiniteSeries.CyclicOrbit
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridLift

@@ -1496,7 +1496,7 @@ target and treatment of an arbitrary prime term in the model.
 uses the identity on the coefficient algebra to compute the whole
 weighted Taylor sum by a cyclic trace. Its coefficients can lie in
 the full extension. The [quartic exponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
-applies the linear return to this trace. Neither the exponent nor
+can apply the linear return to this trace. Neither the exponent nor
 the gap table takes a Fourier root as an argument.
 
 [septic_square_comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareComparison.lean)
@@ -1511,3 +1511,17 @@ No such global family is supplied here.
 ## A changed-row estimate at the quartic primes
 
 [septic_square_product_floor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareFloor.lean) chooses a multiplier coprime to the fixed prime and an exponent program independently of the target vector. For positive trace height below the cutoff it feeds the quartic comparison to the selector estimate. At height zero the integral part of the source hypothesis suffices. Matching the target with the weighted source, paying the selector tariff and assembling the global family remain open.
+
+## Returning the quartic coefficients before the cyclic sum
+
+[observed_linear_trace](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CyclicLinearReturn.lean)
+moves the return through the cyclic sum and the Taylor expansion.
+Each moment lifts from the base, so a coefficient in the full extension
+can be returned before acting on that moment. This uses linearity over
+the base and does not assert that the return preserves products.
+
+[squareTrace](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
+now computes the sum at width D instead of 4D. The final extension
+presentation is still used to construct the program but is absent
+from the trace, edge table and target test. Identifying a simultaneous
+prefactor and a global rational source remains open.

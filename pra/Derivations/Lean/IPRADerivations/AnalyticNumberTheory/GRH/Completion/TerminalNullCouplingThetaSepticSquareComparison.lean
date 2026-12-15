@@ -33,10 +33,10 @@ open Coefficients
 
 variable {M : PRAModel} {x : M.V}
 
-def squareExponent (a : FamilyNetwork 1) (p b d s t m v S : PTm 1) :=
+def squareExponent (a : FamilyNetwork 1) (p b d s m v S : PTm 1) :=
   let q := pw p (d+d)
   let u := pred q * primePowerInverse p (d+d) m
-  squareTrace a p b d S s t u v
+  squareTrace a p b d S s u v
 
 theorem septic_square_comparison {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
@@ -61,11 +61,11 @@ theorem septic_square_comparison {p₀ : ℕ} (hp : p₀.Prime)
       (∀ b S : PTm 1,
         let L := actionScalar q D R S
         let V := scalarVector q D (pred q) (L m)
-        let data := squareResult a p b d S s t u v C
-        networkProjection z b D D d R S (L u) V data.1 (squareExponent a p b d s t m v S)
+        let data := squareResult a p b d S s u v C
+        networkProjection z b D D d R S (L u) V data.1 (squareExponent a p b d s m v S)
           ∈ theory M x) ∧
       ∀ (b : PTm 1) (G : PTm 2),
-        weightedSource z (theory M x) b d m (squareExponent a p b d s t m v) G →
+        weightedSource z (theory M x) b d m (squareExponent a p b d s m v) G →
         comparison z (theory M x) b D d G := by
   intro p D F z k q δ
   have ctx := prepend hd (prepend cut (by simp [Uses] : Uses (theory M x) []))
@@ -80,12 +80,12 @@ theorem septic_square_comparison {p₀ : ℕ} (hp : p₀.Prime)
   · intro b S L V data
     exact close (maximal M x) ctx (realize a b S (item ctx 1)).andE₂
   · intro b G src
-    refine comparison_of_weighted_source z gen b d m (squareExponent a p b d s t m v) G src ?_
+    refine comparison_of_weighted_source z gen b d m (squareExponent a p b d s m v) G src ?_
     intro _ S
     have pack := realize a b S (item ctx 1)
     exact ⟨close (maximal M x) ctx prime, perm,
       close (maximal M x) ctx (ExponentialScales.inert p prime),
-      (squareResult a p b d S s t u v C).1, close (maximal M x) ctx pack.andE₂⟩
+      (squareResult a p b d S s u v C).1, close (maximal M x) ctx pack.andE₂⟩
 
 #print axioms septic_square_comparison
 

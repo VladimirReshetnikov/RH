@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.DividedPowers.SepticSquareCorrection
 import IPRADerivations.Algebra.DividedPowers.SepticSquareOrbit
 import IPRADerivations.Algebra.FiniteSeries.QuarticReturn
-import IPRADerivations.Algebra.FiniteSeries.CyclicEvaluation
+import IPRADerivations.Algebra.FiniteSeries.CyclicLinearReturn
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaObservedNetwork
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclotomicSites
@@ -12,8 +12,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 /-! # The quartic network at period p²−1
 
 Choose the multiplier before the order. At each positive order,
-one root and one program serve every number of copies. The sum
-and the gap table are returned to the same weighted base algebra.
+one root and one program serve every number of copies. Return each Taylor
+coefficient to the weighted base before summing the cyclic powers.
 Matching the global coefficient family is a separate condition. -/
 
 set_option autoImplicit false
@@ -35,27 +35,25 @@ open MinorSubst (volume)
 open HeckeColengthResidueSums (scalarVector)
 open Coefficients
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
-open MonicCoefficients (quarticRetraction fourthRelation fourthReturn fourth_relation_lt fourth_linear_reduction)
+open MonicCoefficients (quarticEmbedding quarticRetraction fourthRelation fourthReturn fourth_relation_lt
+  fourth_linear_reduction fourthData fourth_split_linear)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def squareNetwork (a : FamilyNetwork n) (p : PTm n) :=
   cyclotomicNetwork { a with p := p, edges := positiveGaps two a.r } (inertDegree p)
 
-def squareTrace (a : FamilyNetwork n) (p b d S s t u x : PTm n) : PTm n :=
+def squareTrace (a : FamilyNetwork n) (p b d S s u x : PTm n) : PTm n :=
   let q := pw p (d+d)
   let D := inertDegree p
-  let F := two*(two*D)
   let z := squareNetwork a p
   let L := volume z.Q b z.m
-  let δ := pred q * num 63
-  let P := fourthRelation q p D s u δ
-  let y := fourthReturn q p D S s u δ
-  let T := tracedSum logProgram q F P t d L z.Q D (ReducedResidues.labels D)
-    (frameInverse p D one) (b*z.m) (D*(one*one)) x
-  jetMap quarticRetraction (wordLength d L) y T
+  let R := weightedRoot q p u
+  let y := fourthReturn q p D S s u (pred q * num 63)
+  tracedSum (coeffChain logProgram quarticRetraction) q D R S d L z.Q D (ReducedResidues.labels D)
+    (frameInverse p D one) (b*z.m) (D*(one*one)) (pairT x y)
 
-def squareResult (a : FamilyNetwork n) (p b d S s t u x C : PTm n) : PTm n × PTm n :=
+def squareResult (a : FamilyNetwork n) (p b d S s u x C : PTm n) : PTm n × PTm n :=
   let q := pw p (d+d)
   let D := inertDegree p
   let F := two*(two*D)
@@ -66,7 +64,7 @@ def squareResult (a : FamilyNetwork n) (p b d S s t u x C : PTm n) : PTm n × PT
   let y := fourthReturn q p D S s u δ
   let Λ := returnedTable (coeffChain quarticRetraction projectBody) p F d z.r (pairT y (pairT p D))
     (inertTable p F r zero z.r C (coeffUnit p F r zero))
-  (Λ, squareTrace a p b d S s t u x)
+  (Λ, squareTrace a p b d S s u x)
 
 theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
@@ -88,7 +86,7 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
         ∀ (a : FamilyNetwork n) (b S : PTm n), (Γ ⊢[PRAAx] lt d (pw p a.r)) →
           let L := actionScalar q D R S
           let V := scalarVector q D (pred q) (L m)
-          let data := squareResult a p b d S s t u x C
+          let data := squareResult a p b d S s u x C
           Γ ⊢[PRAAx] (squareNetwork a p).permutation ⋏
             networkProjection (squareNetwork a p) b D D d R S (L u) V data.1 data.2 := by
   intro p D F
@@ -126,11 +124,12 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
   let z := squareNetwork a p
   have fit : Γ ⊢[PRAAx] le (volume z.Q b z.m) (z.Q*(b*z.m)) :=
     le_congr (mul_assoc _ _ _).eqSymm (.eqRefl _) (le_refl _)
-  have tr := cyclic_evaluation logProgram q F P t Z d (volume z.Q b z.m) z.Q D
-    (ReducedResidues.labels D) (frameInverse p D one) (b*z.m) (D*(one*one)) x
-    hq hF ht hD fit orbit.andE₂.andE₁
-  exact network_projection_congr z b D D d R S (L u) V data.1 _ data.2
-    (jet_map_congr quarticRetraction _ y tr) observed
+  have ext := fourth_split_linear q p D S s t u δ hq hD
+  have tr := observed_linear_trace quarticEmbedding quarticRetraction logProgram
+    q D R S F P t Z d (volume z.Q b z.m) z.Q D (ReducedResidues.labels D)
+    (frameInverse p D one) (b*z.m) (D*(one*one)) (fourthData q p D s t u δ) y x
+    hq hD fit orbit.andE₂.andE₁ ext.andE₁ ext.andE₂.andE₁ ext.andE₂.andE₂
+  exact network_projection_congr z b D D d R S (L u) V data.1 _ data.2 tr observed
 
 #print axioms septic_square_network
 

@@ -228,6 +228,11 @@ to the base when the program lifts from there.
 [CyclicEvaluation](CyclicEvaluation.lean) removes the choice of root
 even when the program uses the entire extension algebra.
 
+[CyclicLinearReturn](CyclicLinearReturn.lean) proves that a return
+linear over the base can act directly on the Taylor coefficients.
+The trace moments already lift from the base. The map only needs to
+respect the scalar used to weight the copies.
+
 ### Cyclic products
 
 [CyclicOrbit](CyclicOrbit.lean) computes a product over one prime orbit.

@@ -56,7 +56,7 @@ theorem septic_square_read {p₀ : ℕ} (hp : p₀.Prime)
       ∀ (b S W : PTm 1),
         let L := actionScalar q D R S
         let V := scalarVector q D (pred q) (L m)
-        let data := squareResult a p b d S s t u v C
+        let data := squareResult a p b d S s u v C
         let X := MonicBasis.basis q D one
         let Y := sourceJet z b d D R S W data.2
         let W' := networkWords z b D D (p+one) d R S (L u) V W data.1 data.2
