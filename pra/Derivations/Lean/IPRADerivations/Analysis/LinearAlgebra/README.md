@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **147 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **151 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This directory contains **147 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 |---|---:|---|
 | `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
 | `Determinants/` | 80 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
-| `Matrices/` | 20 | Gaussian rational matrix finite sums, dot products, and matrix norms. |
+| `Matrices/` | 22 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
 
 ## Determinant valuations
 
