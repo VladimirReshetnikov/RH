@@ -1033,6 +1033,7 @@ import IPRADerivations.Algebra.DividedPowers.KummerRecursion
 import IPRADerivations.Algebra.DividedPowers.KummerCoordinate
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
+import IPRADerivations.Algebra.DividedPowers.SepticTangent
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticCertificate
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticThetaValues

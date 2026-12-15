@@ -692,6 +692,8 @@ degree-seven map.
 
 [TableQuadraticLift](TableQuadraticLift.lean) extends a simple presentation to a ramified quadratic basis at arbitrary positive precision using a prescribed coded square root of −p.
 
+[SepticTangent](SepticTangent.lean) proves the complete tangent-coordinate conditions at degree seven over any commutative ring with k² = 7 and a² = 3k. The explicit Bézout identity and pullback use no square root of −1.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
