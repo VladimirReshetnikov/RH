@@ -5383,8 +5383,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaGaussianRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGaussianRows.lean) | With −e = 2u, clearing the Gaussian produces exactly the quadratic series at pu. Compare the even rows and prove the odd rows zero. |
 | [`GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean) | A pair of differential identities and the initial data give a polynomial action on the translated parameter at an odd prime. |
 | [`GRH/Completion/TerminalNullCouplingThetaTranslatedMap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMap.lean) | Carries both translated coordinates across the coefficient homomorphism at fixed modulus. |
-| [`GRH/Completion/TerminalNullCouplingThetaClearedCubic`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean) | The cleared X and Y coefficients satisfy the translated cubic with ordinary products through the entire requested degree. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedCubic`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedCubic.lean) | Realize translated X as evaluation of the computed cubic iteration at translated Y without inverting its tangent. |
+| [`Algebra/DividedPowers/ClearedCubic`](Lean/IPRADerivations/Algebra/DividedPowers/ClearedCubic.lean) | The cleared X and Y coefficients satisfy the translated cubic with ordinary products through the entire requested degree. |
+| [`Algebra/DividedPowers/TranslatedCubic`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCubic.lean) | Realize translated X as evaluation of the computed cubic iteration at translated Y without inverting its tangent. |
 | [`GRH/Completion/TerminalNullCouplingThetaProjectedCoordinate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedCoordinate.lean) | Invert the outer change once to express both coordinates in the degree-one part of the translated parameter. Project X before substitution. |
 | [`GRH/Completion/TerminalNullCouplingThetaProjectedVelocity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedVelocity.lean) | Represent the derivative of the selected parameter by the degree-zero part of the cubic velocity evaluated on the inverse coordinate. |
 | [`GRH/Completion/TerminalNullCouplingThetaProjectedEuler`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedEuler.lean) | Compute the Euler derivative of the selected curve parameter and of its rescaling by any packet coefficient. |
@@ -5420,11 +5420,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaTranslatedMultiples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMultiples.lean) | One iPRA induction gives both coordinates at every positive integer multiple, using the recovered polynomial for X and the indeterminate for Y. |
 | [`GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction.lean) | The second polynomial implements rescaling by any positive scalar, including the prime and the Teichmüller lift of a nonzero residue. |
 | [`GRH/Completion/TerminalNullCouplingThetaClearedCurve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCurve.lean) | Build a solution of the four differential equations after substitution of p times the variable. The construction uses no unscaled Taylor solution. Uses the general rules for [solving the equations after substituting pz](Lean/IPRADerivations/Algebra/DividedPowers/ClearedCurve.lean). |
-| [`GRH/Completion/TerminalNullCouplingThetaClearedTangent`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedTangent.lean) | Read the coefficient p of the translated Y coordinate from the cleared differential recurrence at degree zero. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveParameter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveParameter.lean) | Select degrees congruent to one modulo I from the computed translated coordinate and prove the zero constant and tangent p. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveDivisibility`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDivisibility.lean) | Each retained coefficient of the cleared parameter is a multiple of `p`. The constant term vanishes by the initial row. Positive rows use the explicit quotient of the derivative weight. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedInitial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedInitial.lean) | `translated_coordinate_initial` and `translated_coordinate_divisible` verify the tangent and divisibility for the full translated table. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveCoordinate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinate.lean) | Use the unfiltered cleared Y table, its action polynomial and a change of coordinate to compute an action on the filtered parameter. The monic algebra unit fixes each stored original coefficient. |
+| [`Algebra/DividedPowers/ClearedTangent`](Lean/IPRADerivations/Algebra/DividedPowers/ClearedTangent.lean) | Read the coefficient p of the translated Y coordinate from the cleared differential recurrence at degree zero. |
+| [`Algebra/DividedPowers/CurveParameter`](Lean/IPRADerivations/Algebra/DividedPowers/CurveParameter.lean) | Select degrees congruent to one modulo I from the computed translated coordinate and prove the zero constant and tangent p. |
+| [`Algebra/DividedPowers/CurveDivisibility`](Lean/IPRADerivations/Algebra/DividedPowers/CurveDivisibility.lean) | Each retained coefficient of the cleared parameter is a multiple of `p`. The constant term vanishes by the initial row. Positive rows use the explicit quotient of the derivative weight. |
+| [`Algebra/DividedPowers/TranslatedInitial`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedInitial.lean) | `translated_coordinate_initial` and `translated_coordinate_divisible` verify the tangent and divisibility for the full translated table. |
+| [`Algebra/DividedPowers/CurveCoordinate`](Lean/IPRADerivations/Algebra/DividedPowers/CurveCoordinate.lean) | Use the unfiltered cleared Y table, its action polynomial and a change of coordinate to compute an action on the filtered parameter. The monic algebra unit fixes each stored original coefficient. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveAction.lean) | From an arbitrary outer polynomial realizing the filtered rescaling, compute a sparse representative with prescribed tangent and a tail of order at least `2I+1`. Test the coefficient at `I+1` only when present. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation.lean) | `curve_coordinate_equation` derives dilation and the parameter equation from the full translated curve action, an integral coordinate change, the first nonlinear row and the signed unit data. These arithmetic inputs remain hypotheses. |
 | [`GRH/Completion/TerminalNullCouplingThetaClearedLogStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedLogStep.lean) | Read the signed recurrence for the theta component of the cleared curve. |
@@ -12997,18 +12997,18 @@ uses precision `p^(2d)` anew at each degree. The
 the slope rows for the same curve, reduced products, the integral
 twist and arithmetic reads.
 
-The [curve parameter](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveParameter.lean) is computed from the
+The [curve parameter](Lean/IPRADerivations/Algebra/DividedPowers/CurveParameter.lean) is computed from the
 cleared translated coordinate by selecting degrees congruent to one
-modulo `I`. The [tangent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedTangent.lean) is `p`.
+modulo `I`. The [tangent](Lean/IPRADerivations/Algebra/DividedPowers/ClearedTangent.lean) is `p`.
 [`curve_parameter_equation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveEndomorphism.lean) proves the
 dilation and lifted equation for this table under the remaining
 endomorphism hypotheses.
 
 [`curve_coordinate_equation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation.lean) obtains the
-same conclusion from an action on the [full translated table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinate.lean)
+same conclusion from an action on the [full translated table](Lean/IPRADerivations/Algebra/DividedPowers/CurveCoordinate.lean)
 and a change of coordinate tangent to the identity. It computes the
 inverse by iteration and [extracts the sparse equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveAction.lean)
-at finite precision. [Divisibility](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDivisibility.lean) permits
+at finite precision. [Divisibility](Lean/IPRADerivations/Algebra/DividedPowers/CurveDivisibility.lean) permits
 linear replacement without cancelling the tangent. The CM inputs,
 signed unit and first nonlinear row still need proofs.
 
@@ -13030,8 +13030,8 @@ Inert descent requires a retraction linear over the base.
 The two actions and residue tests remain arithmetic inputs.
 
 The [cubic](Lean/IPRADerivations/Algebra/DividedPowers/CurveCubic.lean) holds for the computed derivatives.
-[Clearing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean) and [finite iteration](Lean/IPRADerivations/Algebra/FiniteSeries/CubicEvaluation.lean)
-express [translated X](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedCubic.lean) as a polynomial in
+[Clearing](Lean/IPRADerivations/Algebra/DividedPowers/ClearedCubic.lean) and [finite iteration](Lean/IPRADerivations/Algebra/FiniteSeries/CubicEvaluation.lean)
+express [translated X](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCubic.lean) as a polynomial in
 translated Y over the given packet. This supplies the second
 coordinate for the action problem.
 

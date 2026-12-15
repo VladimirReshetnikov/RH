@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.DividedPowers.ClearedCurve
+import IPRADerivations.Algebra.DividedPowers.TranslatedCubic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
@@ -19,6 +19,13 @@ export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
    derivative_X_through derivative_T_through derivative_V_through derivative_Y_through derivative_XX
    derivative_TV derivative_XXX derivative_next_X derivative_next_Y derivative_next_V derivative_next_T
    cleared_curve_initial clearedStep subst_clearedStep cleared_curve_step clearedEquations
-   subst_clearedEquations cleared_curve_equations)
+   subst_clearedEquations cleared_curve_equations
+   cleared_y_normal cleared_y_tangent
+   curveParameter subst_curveParameter curve_parameter_initial
+   cleared_x_normal cleared_cubic
+   translatedCoordinate subst_translatedCoordinate translated_coordinate_fixed curve_coordinate_action
+   cleared_y_divisible curve_parameter_divisible
+   translated_coordinate_initial translated_coordinate_divisible
+   translatedX subst_translatedX translated_cubic_step translated_x_polynomial)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

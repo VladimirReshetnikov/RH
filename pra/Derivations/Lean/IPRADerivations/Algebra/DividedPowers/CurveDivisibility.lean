@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveParameter
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
+import IPRADerivations.Algebra.DividedPowers.CurveParameter
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ExponentialWeightFactorial
 import IPRADerivations.Algebra.FiniteSeries.CongruenceDivisibility
 
 /-! # Divisibility of the computed parameter
@@ -13,20 +12,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1550000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.Analysis.ExponentialScalar
 open Primes (prime)
 open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem cleared_y_divisible (p k D R S a b d j : PTm n)
+theorem cleared_y_divisible [ModularCoefficients] (p k D R S a b d j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le one j) (hd : Γ ⊢[PRAAx] le j d) :
     Γ ⊢[PRAAx] coeffDivisible (pw p k) D p (inst2 readY j (clearedCurve p k D R S a b d)) := by
   let q := pw p k
@@ -35,9 +35,9 @@ theorem cleared_y_divisible (p k D R S a b d j : PTm n)
   have row := readY_row (derivative_row_at p k D d H j hd)
   refine coeff_divisible_of_scale _ _ _ _ (coeffScale q D (weightQuotient p k j) (inst2 readY j H))
     (row.eqTrans ?_)
-  exact (scalar_residue_congr _ _ _ _ _ pos (weight_factor p k j hp hj)).eqTrans (scale_mul _ _ _ _ _ pos).eqSymm
+  exact (coeff_scale_residue _ _ _ _ _ pos (weight_factor p k j hp hj)).eqTrans (scale_mul _ _ _ _ _ pos).eqSymm
 
-theorem curve_parameter_divisible (p k D I R S d a : PTm n)
+theorem curve_parameter_divisible [ModularCoefficients] (p k D I R S d a : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D)) :
     Γ ⊢[PRAAx] jetDivisible (pw p k) D p (succ d) (curveParameter p k D I R S d a) := by
@@ -53,4 +53,4 @@ theorem curve_parameter_divisible (p k D I R S d a : PTm n)
 #print axioms cleared_y_divisible
 #print axioms curve_parameter_divisible
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

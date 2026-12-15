@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTranslatedCubic
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
 import IPRADerivations.Algebra.FiniteSeries.CongruenceEvaluation
 import IPRADerivations.Algebra.FiniteSeries.CubicInitial
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOrigin

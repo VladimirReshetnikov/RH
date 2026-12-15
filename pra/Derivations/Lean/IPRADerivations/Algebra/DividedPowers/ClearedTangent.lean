@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.Algebra.DividedPowers.ClearedCurve
 import IPRADerivations.Algebra.DividedPowers.CurveTangent
 
 /-! # The cleared translated coordinate has tangent p
@@ -10,18 +10,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
+open LeanProofs.IPRA.AnalyticNumberTheory
+open Primes (prime)
+open LeanProofs.IPRA.Analysis.ExponentialScalar
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem cleared_y_normal (p k F R S a b N i : PTm n)
     (hq : Γ ⊢[PRAAx] le one (pw p k)) (hi : Γ ⊢[PRAAx] le i N) :
@@ -32,7 +32,7 @@ theorem cleared_y_normal (p k F R S a b N i : PTm n)
   refine (scale_mul _ _ _ _ _ hq).eqTrans ?_
   ipra_rw [one_mul] using [subst_coeffScale]
 
-theorem cleared_y_tangent (p k F R S a b N : PTm n)
+theorem cleared_y_tangent [ModularCoefficients] (p k F R S a b N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (hb : Γ ⊢[PRAAx] coeffScale (pw p k) F one b ≐ b) (hN : Γ ⊢[PRAAx] le one N) :
@@ -49,4 +49,4 @@ theorem cleared_y_tangent (p k F R S a b N : PTm n)
 #print axioms cleared_y_normal
 #print axioms cleared_y_tangent
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

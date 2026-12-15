@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveParameter
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
+import IPRADerivations.Algebra.DividedPowers.CurveParameter
+import IPRADerivations.Algebra.FiniteSeries.MonicUnitAction
 import IPRADerivations.Algebra.FiniteSeries.FilteredCoordinate
 
 /-! # Compute the outer rescaling polynomial in the filtered coordinate
@@ -13,25 +13,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1800000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.Analysis.ExponentialScalar
 open Primes (prime)
 open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def translatedCoordinate (p k D R S d a : PTm n) :=
   sequence readY (succ d) (clearedCurve p k D R S a (coeffZero (pw p k) D) d)
+omit [Coefficients] in
 ipra_subst translatedCoordinate [subst_sequence,subst_clearedCurve,subst_coeffZero,pw]
 
-theorem translated_coordinate_fixed (p k D R S d a : PTm n)
+theorem translated_coordinate_fixed [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] (p k D R S d a : PTm n)
     (hq : Γ ⊢[PRAAx] le two (pw p k)) (hD : Γ ⊢[PRAAx] le one D)
     (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D)) :
     let q := pw p k
@@ -46,11 +48,11 @@ theorem translated_coordinate_fixed (p k D R S d a : PTm n)
   have norm := cleared_y_normal p' k' D' R' S' a' (coeffZero q D') d' i
     (le_trans Common.one_le_two hq) (Common.le_of_lt_succ hi)
   refine (jet_act_at _ _ _ _ _ _ _ _ hi).eqTrans ?_
-  refine (monic_unit_action q D' R' S' (entry Y i) hq hD hR).eqTrans ?_
+  refine (MonicCoefficients.monic_unit_action q D' R' S' (entry Y i) hq hD hR).eqTrans ?_
   exact (scalar_right_congr _ _ _ (sequence_decode readY hi)).eqTrans
     (norm.eqTrans (sequence_decode readY hi).eqSymm)
 
-theorem curve_coordinate_action (p k D I R S d a E P f : PTm n)
+theorem curve_coordinate_action [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] (p k D I R S d a E P f : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D))
     (hd : Γ ⊢[PRAAx] le one d) (he : Γ ⊢[PRAAx] jetVanish (pw p k) D (succ d) E two)
@@ -73,4 +75,4 @@ theorem curve_coordinate_action (p k D I R S d a E P f : PTm n)
 #print axioms translated_coordinate_fixed
 #print axioms curve_coordinate_action
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

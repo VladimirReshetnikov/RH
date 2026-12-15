@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
+import IPRADerivations.Algebra.DividedPowers.ClearedCurve
+import IPRADerivations.Algebra.FiniteSeries.MonicUnitAction
 import IPRADerivations.Algebra.DividedPowers.CurveCubic
 
 /-! # The translated cubic after factorial clearing
@@ -12,18 +12,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 2100000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
+open LeanProofs.IPRA.AnalyticNumberTheory
+open Primes (prime)
+open LeanProofs.IPRA.Analysis.ExponentialScalar
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem cleared_x_normal (p k F R S a b N i : PTm n)
     (hq : Γ ⊢[PRAAx] le one (pw p k)) (hi : Γ ⊢[PRAAx] le i N) :
@@ -34,7 +34,7 @@ theorem cleared_x_normal (p k F R S a b N i : PTm n)
   refine (scale_mul _ _ _ _ _ hq).eqTrans ?_
   ipra_rw [one_mul] using [subst_coeffScale]
 
-theorem cleared_cubic (p k F R S a b N i : PTm n)
+theorem cleared_cubic [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] (p k F R S a b N i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (hi : Γ ⊢[PRAAx] le i N) :
@@ -62,9 +62,9 @@ theorem cleared_cubic (p k F R S a b N i : PTm n)
   refine (scalar_sum_vec _ _ _ _ _ pos).eqTrans (sum_congr _ _ ?_ (derivative_XXX _ _ _ _ _ _ _ _ hp hF hi))
   refine (coeff_scalar_right _ _ _ _ _ _ _ pos hF).eqSymm.eqTrans ?_
   refine (mul_pair_congr _ _ _ _ (.eqRefl _) (readX_row (derivative_row_at p k F N H i hi)).eqSymm).eqTrans ?_
-  exact (monic_unit_action q F R S _ hq hF hR).eqTrans (cleared_x_normal _ _ _ _ _ _ _ _ _ pos hi)
+  exact (MonicCoefficients.monic_unit_action q F R S _ hq hF hR).eqTrans (cleared_x_normal _ _ _ _ _ _ _ _ _ pos hi)
 
 #print axioms cleared_x_normal
 #print axioms cleared_cubic
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

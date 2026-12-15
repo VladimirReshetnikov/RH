@@ -133,6 +133,14 @@ and [successor equations](DerivativeStep.lean) give a
 [solution after substituting pz](ClearedCurve.lean) even when the
 ordinary equations have no known solution in that ring.
 
+The cleared coordinates still satisfy the [cubic](ClearedCubic.lean).
+The [tangent](ClearedTangent.lean) of Y is p. [Extract the terms](CurveParameter.lean)
+of Y of degree one modulo I. Both the [filtered parameter](CurveDivisibility.lean)
+and [Y itself](TranslatedInitial.lean) are divisible by p.
+[Transport rescaling](CurveCoordinate.lean) through an integral
+coordinate change and [compute X as a polynomial of Y](TranslatedCubic.lean)
+without dividing by p.
+
 Use the following construction with a parameter `Y` of zero constant
 term and a polynomial `U` satisfying `X = U(Y)`. Let `T` be the outer
 indeterminate. Start at `(U,T)` and [add this point on the left](PointIteration.lean)
