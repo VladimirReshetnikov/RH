@@ -38,6 +38,8 @@ projection.
 
 [ProjectedScalars](ProjectedScalars.lean) transports scaling across a projection whenever the scalar codes agree at the lower modulus. This includes the two representatives of one half at odd moduli.
 
+[PackedMonicProjection](PackedMonicProjection.lean) proves full-width reduction and truncation for any coefficient implementation whose product is read by packed monic division. Each construction gives both the product equation and a coefficient homomorphism.
+
 ## Choosing a result
 
 | Task | Modules |
