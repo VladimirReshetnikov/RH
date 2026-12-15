@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesUnits
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
 
 /-! # Check the two curve identities with additional coefficient roots

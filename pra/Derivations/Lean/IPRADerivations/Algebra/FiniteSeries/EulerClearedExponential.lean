@@ -1,33 +1,35 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOrderEuler
+import IPRADerivations.Algebra.FiniteSeries.EulerOrderExponential
 import IPRADerivations.Algebra.FiniteSeries.ExponentialDilation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTwistSource
+import IPRADerivations.Algebra.FiniteSeries.FactorActions
 
-/-! # Euler equations for a cleared exponential and its inverse
-
-Apply the order derivative after the quadratic offset dilation.
-Negating the original argument negates the logarithmic derivative
-at the same precision. -/
+/-! # Euler derivatives of the cleared exponential and its inverse -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1950000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+def inverseCorrection (p k F R S X d L A : PTm n) :=
+  clearedExp p k F R S X d L (jetScale (pw p k) F (wordLength d L) (pred (pw p k)) A) (quo d two)
+omit [Coefficients] in
+ipra_subst inverseCorrection [subst_clearedExp,subst_jetScale,subst_wordLength,pw,quo]
 
 def clearedDerivative (p k F R S X d L A : PTm n) :=
   orderDerivative p k F R S X d L (offsetDilation (pw p k) F d L p two A)
+omit [Coefficients] in
 ipra_subst clearedDerivative [subst_orderDerivative,subst_offsetDilation,pw]
+
+variable [ModularCoefficients]
 
 theorem cleared_derivative_scale (p k F R S X d L A c : PTm n)
     (hq : Γ ⊢[PRAAx] le one (pw p k)) (hF : Γ ⊢[PRAAx] le one F) :
@@ -45,7 +47,7 @@ theorem log_euler_cleared_exp (p k F R S X d L A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) A)
-    (low : Γ ⊢[PRAAx] jetVanish (pw p k) F (wordLength d L) A (FiniteSeries.wordBlock d L * two)) :
+    (low : Γ ⊢[PRAAx] jetVanish (pw p k) F (wordLength d L) A (wordBlock d L * two)) :
     Γ ⊢[PRAAx] logEuler (pw p k) F R S d L (clearedExp p k F R S X d L A (quo d two))
       (clearedDerivative p k F R S X d L A) := by
   have eq := cleared_order p k F R S X d L A (quo d two) hp hq hF hR supp low
@@ -58,7 +60,7 @@ theorem log_euler_inverse (p k F R S X d L A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) A)
-    (low : Γ ⊢[PRAAx] jetVanish (pw p k) F (wordLength d L) A (FiniteSeries.wordBlock d L * two)) :
+    (low : Γ ⊢[PRAAx] jetVanish (pw p k) F (wordLength d L) A (wordBlock d L * two)) :
     let q := pw p k
     Γ ⊢[PRAAx] logEuler q F R S d L (inverseCorrection p k F R S X d L A)
       (jetScale q F (wordLength d L) (pred q) (clearedDerivative p k F R S X d L A)) := by
@@ -71,4 +73,4 @@ theorem log_euler_inverse (p k F R S X d L A : PTm n)
 #print axioms log_euler_cleared_exp
 #print axioms log_euler_inverse
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

@@ -801,6 +801,17 @@ term and evaluates the resulting series on a linear form.
 [TranslatedCurveProgram](TranslatedCurveProgram.lean) computes the corresponding
 prefactor from a correction and proves the factorization under degree divisibility.
 
+[TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
+curve and the two exponential factors have unit constant coefficient.
+[TranslatedSplitSlope](TranslatedSplitSlope.lean) and
+[TranslatedFormSlope](TranslatedFormSlope.lean) compare their Euler
+derivatives after evaluation on a linear form.
+[TranslatedCorrectionIndex](TranslatedCorrectionIndex.lean) extracts the
+correction index from these equations.
+[TranslatedEulerProduct](TranslatedEulerProduct.lean) handles the prime
+and prime-square dilations. [TranslatedTwistDivisibility](TranslatedTwistDivisibility.lean)
+cancels the unit in the twisted product.
+
 [TranslatedSeries](TranslatedSeries.lean) constructs the corrected curve
 series. [TranslatedTheta](TranslatedTheta.lean) proves the addition and
 quotient laws. [TranslatedFactor](TranslatedFactor.lean) identifies the

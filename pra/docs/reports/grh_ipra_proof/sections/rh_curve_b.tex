@@ -43,7 +43,7 @@ The conclusion of the theorem is \code{degreeDivisible} applied to \code{correct
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistCycle.lean}{Rotate the factors} (\code{twist_norm_cycle}) to prove \texttt{T(N(Y))\ =\ N(Y)}.
   The exponential starts at one. Since \texttt{p\ ∤\ m}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistNormRoot.lean}{recover it} (\code{twist_norm_root})
   from \texttt{E\^{}m} and conclude \texttt{T(E)\ =\ E}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistInverse.lean}{inverse} (\code{twist_fixed_inverse})
-  is fixed too. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistSource.lean}{Cancel} (\code{twist_source_divisible}) to get \texttt{N(P)\ =\ 1}
+  is fixed too. \amod{Algebra/DividedPowers/TranslatedTwistDivisibility}{Cancel} (\code{twist_source_divisible}) to get \texttt{N(P)\ =\ 1}
   and \texttt{P\ =\ T(P)\ D(W)}.
 \item
   Put \texttt{C₀\ =\ 1} and \texttt{Cᵢ₊₁\ =\ T(Cᵢ)\ W}. Since \texttt{T} respects
@@ -132,7 +132,7 @@ These conditions form the predicate \code{splitCoeffMap}. Under it, \code{curve_
 draws the degree test from the twist equations of the mapped curve and exponential.
 
 Write \texttt{Y} for the curve, \texttt{E} for its correction exponential and
-\texttt{H\ =\ E(−A)} for the inverse exponential. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesUnits.lean}{Normalization} (\code{curve_unit_series})
+\texttt{H\ =\ E(−A)} for the inverse exponential. \amod{Algebra/DividedPowers/TranslatedCurveUnits}{Normalization} (\code{curve_unit_series})
 and \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistComposition.lean}{iteration} (\code{twist_orbit_power}) give
 \texttt{T\^{}i(Y)\ =\ Y(z\^{}i\ X)\^{}(s\^{}i)} and \texttt{T\^{}m(Y)\ =\ Y} (\code{twist_orbit_lift}).
 \adecl{TerminalNullCouplingThetaSeedJet}{comparison_of_seed_jet} therefore asks for
@@ -169,7 +169,7 @@ it follows that \texttt{p\^{}j\ ∣\ x}. Degree zero is automatic. Thus
 \texttt{Q\ =\ D(C)}. Multiplying the iterated twist relations gives
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistFactor.lean}{\texttt{(Y\ H)\^{}m\ =\ Q\ D(B)}} (\code{twist_factor_power}). The same coprime root
 argument as before \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EulerDilation.lean}{recovers a dilation of \texttt{Y\ H}} (\code{dilation_of_euler_twist})
-from \texttt{D(C\ B)}. In the inert case \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean}{descend this dilation} (\code{curve_square_euler_divisible}).
+from \texttt{D(C\ B)}. In the inert case \amod{Algebra/DividedPowers/TranslatedEulerProduct}{descend this dilation} (\code{curve_square_euler_divisible}).
 Only the final product needs to descend.
 \adecl{TerminalNullCouplingThetaEulerJet}{comparison_of_euler_jet} applies this at each form.
 
@@ -214,13 +214,13 @@ total degree.
   of its cleared core with the second constant set to zero.
   The \amod{Algebra/DividedPowers/TranslatedTaylor}{core recurrence} (\code{cleared_log_step}) gives the
   \amod{Algebra/DividedPowers/TranslatedTaylorSlope}{Taylor contribution} (\code{log_euler_theta_taylor}) and the isolated
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSlope.lean}{quadratic term} (\code{quadratic_derivative}) contributes \texttt{2ph\ Z²}.
-  Thus \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitSlope.lean}{\texttt{δY\ =\ Y\ U}} (\code{log_euler_split}) with \texttt{U\ =\ −p\ Z\ V(Z)\ +\ 2ph\ Z²}.
+  \amod{Algebra/FiniteSeries/EulerQuadraticTerm}{quadratic term} (\code{quadratic_derivative}) contributes \texttt{2ph\ Z²}.
+  Thus \amod{Algebra/DividedPowers/TranslatedSplitSlope}{\texttt{δY\ =\ Y\ U}} (\code{log_euler_split}) with \texttt{U\ =\ −p\ Z\ V(Z)\ +\ 2ph\ Z²}.
 \item
   Let \texttt{A\ =\ f(B)}, with \texttt{f₀\ =\ f₁\ =\ 0}. For the inverse exponential \texttt{H},
-  the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderEuler.lean}{order expansion} (\code{log_euler_order_exp}) gives
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedEuler.lean}{\texttt{δH\ =\ −H\ D(A)}} (\code{log_euler_inverse}). On degree \texttt{j} the
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeAction.lean}{operator D} (\code{cleared_derivative_at}) multiplies by
+  the \amod{Algebra/FiniteSeries/EulerOrderExponential}{order expansion} (\code{log_euler_order_exp}) gives
+  \amod{Algebra/FiniteSeries/EulerClearedExponential}{\texttt{δH\ =\ −H\ D(A)}} (\code{log_euler_inverse}). On degree \texttt{j} the
+  \amod{Algebra/FiniteSeries/EulerDerivativeWeights}{operator D} (\code{cleared_derivative_at}) multiplies by
   \texttt{p\ j\ p\^{}max(j−2,0)\ X\^{}(p+1)}. This uses the first cleared
   exponential weight and avoids dividing by the degree.
 \end{itemize}
@@ -242,7 +242,7 @@ weight constant on every surviving term of \texttt{B\^{}j}.
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TaylorWeights.lean}{Weighted Taylor comparison} (\code{taylor_weights}) then proves
 \texttt{D(A)\ =\ ΠU} simultaneously for all supported homogeneous forms
 (\code{slope_agreement_of_rows}).
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSlope.lean}{two logarithmic equations} (\code{curve_projected_slopes}) can be
+The \amod{Algebra/DividedPowers/TranslatedSplitSlope}{two logarithmic equations} (\code{curve_projected_slopes}) can be
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SlopeMatch.lean}{transported together} (\code{projected_slopes_map}) in the inert case.
 The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MatrixPrograms.lean}{matrix programs} (\code{matrixProgram}, \code{correctionProgram}) compute both \texttt{B} and
 \texttt{A} and supply support and order. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixInputs.lean}{matrix reduction} (\code{slope_inputs_of_matrix}, \code{curve_rows_of_reduced})

@@ -1,34 +1,34 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuadraticSlope
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.Algebra.DividedPowers.TranslatedTaylorSlope
+import IPRADerivations.Algebra.DividedPowers.TranslatedSplitCurve
+import IPRADerivations.Algebra.FiniteSeries.EulerQuadraticTerm
 import IPRADerivations.Algebra.FiniteSeries.LogPower
+import IPRADerivations.Algebra.FiniteSeries.SlopeMatch
+import IPRADerivations.Algebra.FiniteSeries.LinearOrder
 
-/-! # The Euler multiplier of the split curve
-
-With Z homogeneous of degree one the two factors contribute
-−p Z V(Z) and 2p h Z². Both are computed from the cleared input. -/
+/-! # Euler identity of a translated curve with the quadratic term separated -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 7400
+set_option maxHeartbeats 3700000
+set_option maxRecDepth 8400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open Coefficients
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def splitSlope (p k F R S d L a h Z : PTm n) :=
   let q := pw p k
   let N := wordLength d L
   jetAdd q F N (taylorSlope p k F R S d L a (coeffZero q F) Z)
     (jetScale q F N (p * two) (quadraticTerm q F R S N h Z))
+omit [Coefficients] in
 ipra_subst splitSlope [pw,subst_wordLength,subst_jetAdd,subst_taylorSlope,subst_coeffZero,
   subst_jetScale,subst_quadraticTerm]
 
@@ -39,7 +39,7 @@ theorem split_slope_support (p k F R S d L a h Z : PTm n)
   jet_support_add _ _ _ _ _ _ _ (taylor_slope_support _ _ _ _ _ _ _ _ _ _ supp)
     (jet_support_scale _ _ _ _ _ _ _ (quadratic_support _ _ _ _ _ _ _ _ supp))
 
-theorem split_slope_unit (p k F R S d L a h Z : PTm n)
+theorem split_slope_unit [UnitReduction] (p k F R S d L a h Z : PTm n)
     (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) :
     let q := pw p k
@@ -50,7 +50,7 @@ theorem split_slope_unit (p k F R S d L a h Z : PTm n)
   exact jet_add_unit _ _ _ _ _ _ _ pos (jet_product_unit_right _ _ _ _ _ _ _ hq hF hR)
     (jet_scale_unit _ _ _ _ _ _ _ pos (jet_action_unit_right _ _ _ _ _ _ _ hq hF hR))
 
-theorem log_euler_split (p k F R S d L a h Z : PTm n)
+theorem log_euler_split [ModularCoefficients] [UnitReduction] (p k F R S d L a h Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) Z)
@@ -71,8 +71,41 @@ theorem log_euler_split (p k F R S d L a h Z : PTm n)
   exact exp.eqTrans (jet_mul_congr _ _ _ _ _ (.eqRefl _)
     (quadratic_derivative _ _ _ _ _ _ _ _ _ hp hq hF hR supp linear hom))
 
+def curveSlope (p k F R S X d L a h B : PTm n) :=
+  splitSlope p k F R S d L a h (jetAct (pw p k) F R S (wordLength d L) X B)
+omit [Coefficients] in
+ipra_subst curveSlope [subst_splitSlope,subst_jetAct,pw,subst_wordLength]
+
+def slopeAgreement (p k F R S X d L a h B A m : PTm n) :=
+  clearedDerivative p k F R S X d L A ≐
+    degreeClass (pw p k) F d L m (succ p) (curveSlope p k F R S X d L a h B)
+omit [Coefficients] in
+ipra_subst slopeAgreement [subst_clearedDerivative,subst_degreeClass,pw,subst_curveSlope]
+
+theorem curve_projected_slopes [ModularCoefficients] [UnitReduction] (p k F R S X d L a h B A m : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
+    (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) A)
+    (low : Γ ⊢[PRAAx] jetVanish (pw p k) F (wordLength d L) A (FiniteSeries.wordBlock d L * two))
+    (form : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) B)
+    (hom : Γ ⊢[PRAAx] wordHomogeneous (pw p k) F d L one B)
+    (eq : Γ ⊢[PRAAx] slopeAgreement p k F R S X d L a h B A m) :
+    Γ ⊢[PRAAx] projectedSlopes (pw p k) F R S d L m (succ p)
+      (curveAtForm p k F R S X d L a h B) (inverseCorrection p k F R S X d L A)
+      (curveSlope p k F R S X d L a h B) := by
+  have supported := jet_support_act _ _ _ _ R S _ X _ form
+  have linear := word_linear_act_of_homogeneous _ _ R S _ _ X _ (le_trans Common.one_le_two hq) hom
+  have deg := word_homogeneous_act _ _ R S _ _ _ X _ hom
+  have src := log_euler_split p k F R S _ _ a h _ hp hq hF hR supported linear deg
+    (word_linear_vanish _ _ _ _ _ deg)
+  have inv := log_euler_inverse p k F R S X _ _ _ hp hq hF hR supp low
+  exact .andI (split_slope_support _ _ _ _ _ _ _ _ _ _ supported)
+    (.andI (split_slope_unit _ _ _ _ _ _ _ _ _ _ hq hF hR) (.andI src
+      (inv.eqTrans (jet_mul_congr _ _ _ _ _ (.eqRefl _) (jet_scale_congr _ _ _ (.eqRefl _) eq)))))
+
 #print axioms split_slope_support
 #print axioms split_slope_unit
 #print axioms log_euler_split
+#print axioms curve_projected_slopes
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

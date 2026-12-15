@@ -504,6 +504,13 @@ reduce the desired dilation to a dilation of the residual norm.
 For the arithmetic at twice the degree cutoff see
 [DegreeAnnihilation](../../AnalyticNumberTheory/ModularArithmetic/DegreeAnnihilation.lean).
 
+[EulerOrderExponential](EulerOrderExponential.lean) and
+[EulerClearedExponential](EulerClearedExponential.lean) compute the
+logarithmic Euler derivative of a finite exponential and its inverse.
+[EulerDerivativeWeights](EulerDerivativeWeights.lean) identifies the
+diagonal weights and proves cancellation.
+[EulerQuadraticTerm](EulerQuadraticTerm.lean) evaluates the quadratic correction.
+
 [EulerProductDivisibility](EulerProductDivisibility.lean) turns the
 prime or quadratic Euler test into divisibility by `p^j` at every
 degree `j` of the product of two series. In the quadratic case the

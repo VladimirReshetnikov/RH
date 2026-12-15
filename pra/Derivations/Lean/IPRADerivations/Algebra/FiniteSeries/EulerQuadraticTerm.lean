@@ -1,33 +1,27 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.Algebra.FiniteSeries.EulerDerivativeWeights
+import IPRADerivations.Algebra.FiniteSeries.UnitReduction
+import IPRADerivations.Algebra.FiniteSeries.QuadraticSeriesEvaluation
 import IPRADerivations.Algebra.FiniteSeries.WordHomogeneous
 import IPRADerivations.Algebra.FiniteSeries.Indeterminate
 
-/-! # Differentiate the isolated quadratic term
-
-If Z is linear, the quadratic offset leaves h Z² unchanged.
-Taking an Euler derivative multiplies it by two. The remaining
-weight of the first exponential term contributes p. -/
+/-! # The Euler multiplier on a quadratic term in a linear form -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1850000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
 open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem euler_quadratic (q F R S d L h Z : PTm n)
+theorem euler_quadratic [ModularCoefficients] (q F R S d L h Z : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hZ : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) q F (wordLength d L) Z)
     (linear : Γ ⊢[PRAAx] wordLinear q F d L Z) :
@@ -39,7 +33,7 @@ theorem euler_quadratic (q F R S d L h Z : PTm n)
   exact (jet_act_congr _ _ _ _ _ (.eqRefl _) (word_linear_power _ _ _ _ _ _ _ _ hq hF hR hZ linear)).eqTrans
     (jet_act_scale _ _ _ _ _ _ _ _ pos hF)
 
-theorem quadratic_derivative (p k F R S d L h Z : PTm n)
+theorem quadratic_derivative [ModularCoefficients] [UnitReduction] (p k F R S d L h Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) Z)
@@ -64,4 +58,4 @@ theorem quadratic_derivative (p k F R S d L h Z : PTm n)
 #print axioms euler_quadratic
 #print axioms quadratic_derivative
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

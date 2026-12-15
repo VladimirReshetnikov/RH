@@ -775,7 +775,7 @@ longer needed. [jet_map_corrected_series](../../../Derivations/Lean/IPRADerivati
 maps the entire corrected series, and the explicit quotient witness
 passes to the extension.
 
-[inert_correction_index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertCorrectionIndex.lean)
+[inert_correction_index](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCorrectionIndex.lean)
 proves the divisibility from the slope and twist tests. Evaluate at
 one packed variable, transport the projected slopes to the quadratic
 extension and apply the Euler identity there. After descent,

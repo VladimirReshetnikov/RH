@@ -3,7 +3,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.Algebra.FiniteSeries.TwistDescent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveConstant
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
 
 /-! # From the quotient test to the twist of any matrix row -/

@@ -1,34 +1,30 @@
+import IPRADerivations.Algebra.DividedPowers.TranslatedFormSlope
+import IPRADerivations.Algebra.DividedPowers.TranslatedCurveUnits
 import IPRADerivations.Algebra.FiniteSeries.CorrectedSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEulerCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesTwist
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeReconstruction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSlope
 import IPRADerivations.Algebra.FiniteSeries.SquareTwistIndex
 import IPRADerivations.Algebra.FiniteSeries.SquareIntegralTwist
 import IPRADerivations.Algebra.FiniteSeries.IdentityRetraction
 
-/-! # Index divisibility of the corrected series in the inert case
+/-! # Index divisibility of a corrected curve from an integral twist and derivative equations
 
-Evaluate at one packed variable. The mapped twist and the projected
-slopes give the Euler identity in the extension. Recover divisibility
-in the base at the addresses of the pure powers of that variable. -/
+Evaluate at a single variable and recover the divisibility statement
+at the addresses of its pure powers. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 5300000
-set_option maxRecDepth 9500
+set_option maxHeartbeats 3700000
+set_option maxRecDepth 8400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open Coefficients
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] [UnitReduction] [CoordinateCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem inert_correction_index (φ ψ f : PTm 2) (p F R S X d a h J r t x y Z g V c : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -87,7 +83,7 @@ theorem internal_correction_index (f : PTm 2) (p F R S X d a h Z g c : PTm n)
   ipra_rw [jet_map_identity_sequence] using [subst_integralTwist]
   exact twist.andE₂.andE₂
 
-#print axioms internal_correction_index
 #print axioms inert_correction_index
+#print axioms internal_correction_index
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

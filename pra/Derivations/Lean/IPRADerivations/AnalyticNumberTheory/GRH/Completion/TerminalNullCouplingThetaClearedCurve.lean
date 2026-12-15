@@ -6,6 +6,10 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
 import IPRADerivations.Algebra.DividedPowers.TranslatedTaylorSlope
 import IPRADerivations.Algebra.DividedPowers.TranslatedCurveProgram
+import IPRADerivations.Algebra.DividedPowers.TranslatedCorrectionIndex
+import IPRADerivations.Algebra.DividedPowers.TranslatedEulerProduct
+import IPRADerivations.Algebra.DividedPowers.TranslatedTwistDivisibility
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaUnitAction
 
 /-! # The cleared derivative equations in the monic residue algebra
 
@@ -52,5 +56,23 @@ export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
    subst_curveAtForm eval_split_series eval_curve_series)
 export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
   (curveProgram prefactorProgram curve_program_at prefactor_program_at curve_at_form_factor)
+
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (derivativeWeight derivative_weight_at derivative_weight_mul derivative_weight_pos
+   slope_cancel orderDerivative subst_orderDerivative euler_jet_piece euler_main_step
+   euler_order_steps log_euler_order_exp inverseCorrection subst_inverseCorrection
+   clearedDerivative subst_clearedDerivative cleared_derivative_scale log_euler_cleared_exp
+   log_euler_inverse order_derivative_eq cleared_derivative_at cleared_derivative_weights
+   euler_quadratic quadratic_derivative)
+
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (slopeData subst_slopeData slopeBody slope_coefficient slopeRowTest subst_slopeRowTest slopeRows subst_slopeRows
+   slope_weights_of_rows split_curve_constant correctedCurve subst_correctedCurve
+   corrected_curve_constant curve_unit_series exponential_unit_series inverse_unit_series
+   splitSlope subst_splitSlope split_slope_support split_slope_unit log_euler_split curveSlope
+   subst_curveSlope slopeAgreement subst_slopeAgreement curve_projected_slopes
+   curve_slope_taylor slope_agreement_of_rows inert_correction_index internal_correction_index
+   curve_prime_euler_divisible curve_square_euler_divisible corrected_curve_support
+   corrected_curve_unit corrected_curve_divisible twist_source_divisible)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

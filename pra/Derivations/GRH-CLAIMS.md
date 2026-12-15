@@ -5384,7 +5384,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/CurveCoordinate`](Lean/IPRADerivations/Algebra/DividedPowers/CurveCoordinate.lean) | Use the unfiltered cleared Y table, its action polynomial and a change of coordinate to compute an action on the filtered parameter. The monic algebra unit fixes each stored original coefficient. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveAction.lean) | From an arbitrary outer polynomial realizing the filtered rescaling, compute a sparse representative with prescribed tangent and a tail of order at least `2I+1`. Test the coefficient at `I+1` only when present. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinateEquation.lean) | `curve_coordinate_equation` derives dilation and the parameter equation from the full translated curve action, an integral coordinate change, the first nonlinear row and the signed unit data. These arithmetic inputs remain hypotheses. |
-| [`GRH/Completion/TerminalNullCouplingThetaEulerCurve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean) | Apply the derivative test at a curve form, allowing the inert test in a split extension. Uses the general rules for [Euler divisibility of a twist](Lean/IPRADerivations/Algebra/FiniteSeries/EulerDilation.lean). |
 | [`GRH/Completion/TerminalNullCouplingThetaUnitAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnitAction.lean) | Identify the unit action with reduction by scalar one on packed residue tables. Uses the general rules for [unit reduction](Lean/IPRADerivations/Algebra/FiniteSeries/UnitReduction.lean). |
 | [`GRH/Completion/TerminalNullCouplingThetaEulerInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerInputs.lean) | Use the negative degree projection for the inverse correction at every form. |
 | [`GRH/Completion/TerminalNullCouplingThetaEulerJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean) | Derive the comparison from the logarithmic equations and one integral relation per form. |
@@ -5403,26 +5402,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaComputedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComputedJet.lean) | Use the computed programs and the same rescaled product test in the comparison for the original coefficients. |
 | [`GRH/Completion/TerminalNullCouplingThetaTwistedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedJet.lean) | Use the cyclic criterion in the generated model to obtain the original comparison, with the same denominator and rescaled read. |
 | [`GRH/Completion/TerminalNullCouplingThetaSeedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedJet.lean) | Feed the two computed twists into the generated-model comparison with the same arithmetic read and denominator bound. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveConstant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveConstant.lean) | Prove that the computed curve times the inverse correction has constant term one. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveUnit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveUnit.lean) | Prove word support and right multiplication by the unit for the corrected curve from its two input series. |
-| [`GRH/Completion/TerminalNullCouplingThetaTwistDivisibility`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistDivisibility.lean) | Derive all the degree divisibilities of the corrected curve from a single twist relation and a norm of one, with length p^e − 1. |
-| [`GRH/Completion/TerminalNullCouplingThetaTwistSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistSource.lean) | Reduce the corrected norm to a power identity for the original curve and a fixed inverse exponential. |
-| [`GRH/Completion/TerminalNullCouplingThetaSeriesUnits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesUnits.lean) | Group the support, unit action and constant term of the original curve and both correction exponentials. |
 | [`GRH/Completion/TerminalNullCouplingThetaTwistExtension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistExtension.lean) | Recover the corrected degree test from two twist equations in the original algebra or after a split extension. |
 | [`GRH/Completion/TerminalNullCouplingThetaTwistCycle`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistCycle.lean) | Infer invariance of both correction exponentials from a cyclic norm identity, leaving three conditions on the original series. |
-| [`GRH/Completion/TerminalNullCouplingThetaInertCorrectionIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertCorrectionIndex.lean) | For any coefficient program with the required order and slope rows, [the quadratic Euler test](Lean/IPRADerivations/Algebra/FiniteSeries/SquareTwistIndex.lean) gives index divisibility of the corrected curve. An internal twist uses the identity as the split map. Use one packed variable and [reflect divisibility from its pure powers](Lean/IPRADerivations/Algebra/FiniteSeries/VariableDivisibility.lean). Uses the general rules for [scalar preservation on coordinate algebras](Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateScalarMap.lean). |
 | [`GRH/Completion/TerminalNullCouplingThetaSourceRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSourceRetraction.lean) | Recovers the normalized source coordinate by applying a left inverse after evaluating the series and multiplying by the mapped degree factor. Assumes a coefficient homomorphism, a retraction on normalized elements and the sum identity. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveProductRescale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProductRescale.lean) | Pass one change of variable for the stored series to a power of the product of the actual curve programs evaluated on supported homogeneous linear forms. |
-| [`GRH/Completion/TerminalNullCouplingThetaOrderDerivative`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderDerivative.lean) | Apply the power rule and the first binomial coefficient to split off one differentiated exponential term. |
-| [`GRH/Completion/TerminalNullCouplingThetaOrderEuler`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderEuler.lean) | Sum the differentiated exponential terms, killing the final product by its order of vanishing. |
-| [`GRH/Completion/TerminalNullCouplingThetaClearedEuler`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedEuler.lean) | Prove the two signed logarithmic derivative equations for the cleared exponentials and their inverses. |
-| [`GRH/Completion/TerminalNullCouplingThetaDerivativeAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeAction.lean) | Read the first exponential weight and the parameter action at an individual degree. |
-| [`GRH/Completion/TerminalNullCouplingThetaDerivativeWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeWeights.lean) | Express the derivative of the clearing argument as a weighted series with the fixed factor X^(p+1). |
-| [`GRH/Completion/TerminalNullCouplingThetaQuadraticSlope`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSlope.lean) | Compute the isolated quadratic contribution as twice p times the quadratic term. |
-| [`GRH/Completion/TerminalNullCouplingThetaSplitSlope`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitSlope.lean) | Derive the full logarithmic equation of the split curve after a linear substitution. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveSlope`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSlope.lean) | Prove both logarithmic equations on homogeneous forms from agreement with the projected slope. |
-| [`GRH/Completion/TerminalNullCouplingThetaSlopeTaylor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean) | Compute the common list of slope coefficients directly from the cleared velocity and the quadratic input. |
-| [`GRH/Completion/TerminalNullCouplingThetaSlopeRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeRows.lean) | Derive the slope identity at every supported homogeneous linear form from one univariate coefficient test. |
 | [`GRH/Completion/TerminalNullCouplingThetaSlopeInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeInputs.lean) | Separate the integral twist over the extension from the two slope equations in the base. |
 | [`GRH/Completion/TerminalNullCouplingThetaSlopeJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeJet.lean) | Deduce the comparison from the explicit slope test and the twist at each form. |
 | [`GRH/Completion/TerminalNullCouplingThetaFactorSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorSource.lean) | Identify the residual times the product over the Fourier family with the cleared source on its field exponent and calculated integral prefactor. |
@@ -12841,15 +12824,15 @@ This test still needs the divisibility proofs for the actual curve
 and the rescaled read of its product with the residual.
 
 **Cyclic twist criterion.** The [constant coefficient of the exponential](Lean/IPRADerivations/Algebra/FiniteSeries/ClearedExponentialLaws.lean)
-gives [the corrected constant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveConstant.lean), and the
-[unit and support laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveUnit.lean) allow finite root recovery.
+gives [the corrected constant](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveUnits.lean), and the
+[unit and support laws](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedTwistDivisibility.lean) allow finite root recovery.
 For the original curve `Y` at a form, let `T(Y) = Y(zX)^s`, let
 `D` multiply degree `j` by `p^j` and take `m = p^e − 1` with `e ≥ 1`.
 Suppose `Y = T(Y) D(W)`, `T^m(Y) = Y` and the product of the first
 `m` iterates is `E^m`, where `E` is the prescribed cleared exponential.
 [The cycle](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistCycle.lean) forces `E` and its inverse to be
-fixed. [Removing the exponential](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistSource.lean) leaves a
-series of norm one. [Coprime root recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistDivisibility.lean)
+fixed. [Removing the exponential](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedTwistDivisibility.lean) leaves a
+series of norm one. [Coprime root recovery](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedTwistDivisibility.lean)
 and [degree divisibility of dilations](Lean/IPRADerivations/Algebra/FiniteSeries/DivisibleDilation.lean) then
 supply the computed test. [At each form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedInputs.lean)
 these conditions suffice for [`comparison_of_twisted_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistedJet.lean)
@@ -12859,7 +12842,7 @@ these hypotheses further.
 **Computed twists and the Euler test.** For a scalar unit at an
 odd ramified prime or an inverse norm residue in the inert case,
 the [per-form tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedInputs.lean) compute the rescaling and
-exponent. [Unit series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesUnits.lean) and the [extension
+exponent. [Unit series](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveUnits.lean) and the [extension
 argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistExtension.lean) allow the inert test in a larger
 coefficient algebra. [The resulting comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeedJet.lean)
 uses one twist relation and the exact norm identity.
@@ -12870,15 +12853,15 @@ The character sum selects degrees congruent to `p+1`. The Euler
 derivative of the norm times the inverse exponential to the orbit
 length then vanishes. At precision `p^(2d)` this implies
 [degree divisibility](Lean/IPRADerivations/Algebra/FiniteSeries/EulerDivisibility.lean). [Recover a dilation](Lean/IPRADerivations/Algebra/FiniteSeries/EulerDilation.lean)
-and [descend it at the form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean) to obtain
+and [descend it at the form](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedEulerProduct.lean) to obtain
 [`comparison_of_euler_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerJet.lean). The following
 matrix criterion computes both derivatives.
 
-**One slope check for the matrix.** The [split derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitSlope.lean)
+**One slope check for the matrix.** The [split derivative](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSplitSlope.lean)
 gives `δY = Y U` with `U = −p Z V(Z) + 2ph Z²`. The [inverse
-derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedEuler.lean) gives `δH = −H D(A)`. Check the
-[univariate rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeRows.lean) against the
-[velocity coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean) in the original
+derivative](Lean/IPRADerivations/Algebra/FiniteSeries/EulerClearedExponential.lean) gives `δH = −H D(A)`. Check the
+[univariate rows](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFormSlope.lean) against the
+[velocity coefficients](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFormSlope.lean) in the original
 coefficient algebra. By [weighted Taylor evaluation](Lean/IPRADerivations/Algebra/FiniteSeries/TaylorWeights.lean)
 this suffices for `D(A) = ΠU` on every linear form. The
 [form and correction programs](Lean/IPRADerivations/Algebra/FiniteSeries/MatrixPrograms.lean) give support

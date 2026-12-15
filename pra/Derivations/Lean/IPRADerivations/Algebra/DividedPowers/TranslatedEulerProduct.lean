@@ -1,28 +1,24 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesUnits
-import IPRADerivations.Algebra.FiniteSeries.EulerProductDivisibility
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Algebra.DividedPowers.TranslatedCurveUnits
+import IPRADerivations.Algebra.FiniteSeries.EulerProductDivisibility
 
-/-! # Apply the projected logarithmic derivative test at one form
-
-The inert branch may use extra coefficient roots. Only the final
-dilation descends along the additive retraction. -/
+/-! # Apply the logarithmic derivative tests to a translated curve at one form -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2350000
-set_option maxRecDepth 7400
+set_option maxHeartbeats 3700000
+set_option maxRecDepth 8400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
-open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open Coefficients
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] [CoordinateCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem curve_prime_euler_divisible (p F R S X d L a h B A w W U : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -41,7 +37,7 @@ theorem curve_prime_euler_divisible (p F R S X d L a h B A w W U : PTm n)
   have src := curve_unit_series p (d+d) F R S X d L a h B hp hq hF hR form ord
   have inv := inverse_unit_series p (d+d) F R S X d L A hp hq hF hR supp low
   exact prime_euler_product_divisible p F R S d L _ _ w W U hp hd hF hR src inv
-    (PhiLower.three_le_of_odd_prime hp odd) hw tests
+    (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.three_le_of_odd_prime hp odd) hw tests
 
 theorem curve_square_euler_divisible (φ ψ : PTm 2) (p F R S X d L a h B A J r t x y Z g V W U : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -66,4 +62,4 @@ theorem curve_square_euler_divisible (φ ψ : PTm 2) (p F R S X d L a h B A J r 
 #print axioms curve_prime_euler_divisible
 #print axioms curve_square_euler_divisible
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

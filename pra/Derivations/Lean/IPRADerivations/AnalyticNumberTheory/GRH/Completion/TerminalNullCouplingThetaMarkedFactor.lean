@@ -2,7 +2,6 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryRecovery
 import IPRADerivations.Algebra.FiniteSeries.JetRescaleInitial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveConstant
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
 
 /-! # Removing the square from a marked theta comparison
