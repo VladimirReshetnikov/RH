@@ -316,6 +316,8 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateWordProduct
 import IPRADerivations.Algebra.FiniteSeries.CoordinateWordConstant
 import IPRADerivations.Algebra.FiniteSeries.CoordinateWordFold
 import IPRADerivations.Algebra.FiniteSeries.CoordinateLinearEvaluation
+import IPRADerivations.Algebra.FiniteSeries.CoordinateMatrixRow
+import IPRADerivations.Algebra.FiniteSeries.CoordinateMatrixProduct
 import IPRADerivations.Algebra.FiniteSeries.Folds
 import IPRADerivations.Algebra.FiniteSeries.CoefficientBinomial
 import IPRADerivations.Algebra.FiniteSeries.CoefficientPowers

@@ -970,6 +970,10 @@ comparison to powers and indexed products of arbitrary finite length.
 integral linear form into a rational vector series. A separate clearing
 base allows the same product rule for integral powers and scaled inputs.
 
+[CoordinateMatrixRow](CoordinateMatrixRow.lean) turns each integral row of
+vectors into a packed linear form. [CoordinateMatrixProduct](CoordinateMatrixProduct.lean)
+evaluates one rational series on these rows and multiplies the results.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 
