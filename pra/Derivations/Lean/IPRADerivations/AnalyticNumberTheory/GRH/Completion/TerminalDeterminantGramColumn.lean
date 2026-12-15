@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramColumnBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramLogBound
 
 /-! # Logarithmic bounds from per-column Gram caps
 
@@ -45,10 +46,8 @@ theorem framed_column_under (w a d : PTm 2) (A H Y b m x y D : PTm n) (α : ZT n
     (hCaps : Γ ⊢[PRAAx] columnCaps w (ratioBody a d) (framed A Y b m) b m x y)
     (rate : Γ ⊢[PRAAx] under (natProd a m y) (natProd d m y) D α) :
     let Q := determinant (gramMatrix H Y m) m
-    Γ ⊢[PRAAx] under (zabs (numeratorOf Q)) (denominatorOf Q) D α := by
-  intro Q
-  exact rational_under Q (natProd a m y) (natProd d m y) D α hQ
-    (framed_column_bounded w a d A H Y b m x y hb hH hd hCaps) rate
+    Γ ⊢[PRAAx] under (zabs (numeratorOf Q)) (denominatorOf Q) D α :=
+  RationalGramLogBound.framed_column_under w a d A H Y b m x y D α hb hH hQ hd hCaps rate
 
 /-- Certified logarithmic size bound for `Q = det(Yᵀ (Lᵀ D₀ L) Y)` from per-column
 caps bounding the columns of `L Y`. -/
@@ -61,12 +60,8 @@ theorem certified_column_under (w a d : PTm 2) (L Y m x y D : PTm n) (α γ : ZT
     (rate : Γ ⊢[PRAAx] under (natProd a m y) (natProd d m y) D α)
     (hγ : Γ ⊢[PRAAx] zle α γ) :
     let Q := determinant (gramMatrix (certified w L m x) Y m) m
-    Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
-  intro Q
-  have hH := certified_nonzero w L m x pos hL
-  have hQ := (gram_matrix_value two (certified w L m x) Y m PhiLower.prime_two hH hY).andE₁
-  exact .andI hQ (under_weaken hD (framed_column_under w a d (matrix L m m)
-    (certified w L m x) Y m m x y D α hm (certified_frame w L m x) hQ hd hCaps rate) hγ)
+    Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ :=
+  RationalGramLogBound.certified_column_under w a d L Y m x y D α γ hm hD pos hL hY hd hCaps rate hγ
 
 /-- Factored logarithmic size bound for `Q = det(Yᵀ H Y)` with cellwise
 certificate `H = Lᵀ D₀ L`. -/
@@ -80,12 +75,8 @@ theorem factored_column_under (w a d : PTm 2) (H L Y m x y D : PTm n) (α γ : Z
     (rate : Γ ⊢[PRAAx] under (natProd a m y) (natProd d m y) D α)
     (hγ : Γ ⊢[PRAAx] zle α γ) :
     let Q := determinant (gramMatrix H Y m) m
-    Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
-  intro Q
-  have hH := factored_nonzero w H L m x cert pos hL
-  have hQ := (gram_matrix_value two H Y m PhiLower.prime_two hH hY).andE₁
-  exact .andI hQ (under_weaken hD (framed_column_under w a d (matrix L m m)
-    H Y m m x y D α hm (factored_frame w H L m x cert) hQ hd hCaps rate) hγ)
+    Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ :=
+  RationalGramLogBound.factored_column_under w a d H L Y m x y D α γ hm hD cert pos hL hY hd hCaps rate hγ
 
 #print axioms framed_column_under
 #print axioms certified_column_under

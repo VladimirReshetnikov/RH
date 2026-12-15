@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionNormHeight
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.NamedValues.GaussianNamedPositiveLogarithmScale
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmRate
 
 /-! # Separate the archimedean and finite-place norm logarithms
 
@@ -34,58 +35,12 @@ open TerminalLongFormBudget (heightBudget)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "logData" => GaussianPositiveRationalLogarithm.data
 
-private theorem fraction_multiply (a b c d : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] qmul (fraction a b) (fraction c d) ≐ fraction (a*c) (b*d) := by
-  let u := ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode
-  let v := ComplexLogarithmRemainder.scale c ComplexLogarithmRemainder.oneCode
-  let w := ComplexLogarithmRemainder.scale (a*c) ComplexLogarithmRemainder.oneCode
-  have denom := positive_product (Γ := Γ) b d hb hd
-  have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul u v) w := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [u, v, w, GaussianRootAlgebra.re_mul, GaussianRootAlgebra.im_mul, GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale, GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
-  have product := qmul_represents (fraction a b) (fraction c d) u v b d hb hd
-    (ofGaussian_represents u b hb) (ofGaussian_represents v d hd)
-  exact canonical_unique _ _ w (b*d) (qmul_canonical _ _) (ofGaussian_canonical _ _ denom) denom
-    (represents_congr (.eqRefl _) eq (.eqRefl _) product) (ofGaussian_represents w (b*d) denom)
-
 /-- The two original rational logarithms add to the original logarithm
 of the literal product. -/
 theorem rational_logarithm_product (a b c d : PTm n)
     (ha : Γ ⊢[PRAAx] source a b) (hc : Γ ⊢[PRAAx] source c d) :
-    Γ ⊢[PRAAx] crossEquivalent logF (addF logF logF) (logData (a*c) (b*d)) (addData (logData a b) (logData c d)) := by
-  let x := logData a b
-  let y := logData c d
-  let z := logData (a*c) (b*d)
-  let A := radius a b
-  let B := radius c d
-  let C := radius (a*c) (b*d)
-  let R := A+B
-  have hprod : Γ ⊢[PRAAx] source (a*c) (b*d) :=
-    .andI (positive_product _ _ ha.andE₁ hc.andE₁) (positive_product _ _ ha.andE₂ hc.andE₂)
-  have lhs := exponential_input a b ha
-  have rhs := exponential_input c d hc
-  have whole := exponential_input (a*c) (b*d) hprod
-  have wl := GaussianExponentialRadiusIndependence.input_widen logF A R x lhs (le_add_right _ _)
-  have wr := GaussianExponentialRadiusIndependence.input_widen logF B R y rhs (le_add_left _ _)
-  have sumInput := GaussianExponentialReference.add_input logF logF R x y wl wr
-  have product := GaussianGammaFoldedApproximantBalance.exponential_product_equivalent logF logF (addF logF logF)
-    A B (R+R) x y (addData x y) lhs rhs sumInput
-    (cross_refl _ _ (add_fast _ _ _ _ lhs.andE₁ rhs.andE₁))
-  have pair := GaussianGammaAdjacentCutoff.multiply_cross expF constantF expF constantF
-    (expData a b) (fraction a b) (expData c d) (fraction c d)
-    (exponential_regular a b ha) (constant_regular _) (exponential_regular c d hc) (constant_regular _)
-    (exponential_fraction a b ha) (exponential_fraction c d hc)
-  have constant := cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_product_cross
-    (Γ := Γ) (fraction a b) (fraction c d))
-    (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ (fraction_multiply a b c d ha.andE₂ hc.andE₂))
-  have recover := cross_trans _ _ _ _ _ _ pair constant
-  have joined := cross_trans _ _ _ _ _ _ (exponential_fraction (a*c) (b*d) hprod)
-    (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ recover) product)
-  exact GaussianRealNameExponentialInjectivity.independent_radii_injective logF (addF logF logF) C (R+R) z
-    (addData x y) whole sumInput (exact_rational_axis _ _) (sum_axis _ _ _ _
-      (exact_rational_axis a b) (exact_rational_axis c d)) joined
+    Γ ⊢[PRAAx] crossEquivalent logF (addF logF logF) (logData (a*c) (b*d)) (addData (logData a b) (logData c d)) :=
+  RationalLogarithmRate.rational_logarithm_product a b c d ha hc
 
 /-- Split the full-rank comparison's actual logarithm into the root
 product and the computed finite-place product. -/

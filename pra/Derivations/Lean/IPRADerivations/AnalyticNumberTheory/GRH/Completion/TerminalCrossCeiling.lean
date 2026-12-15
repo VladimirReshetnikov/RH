@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceCrossArchimedeanCeiling
 import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.Endpoints.Order.GaussianEulerPowerChartTimeOrder
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmRate
 
 /-! A paired completion may use any upper exponent above the sum
 of the selected and auxiliary row exponents. The ceiling is taken
@@ -31,13 +32,9 @@ open TerminalSourceShortNorm (stackedRows)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def numerator (D p : PTm n) (v : ZT n) :=
-  let x := embed (normalize v D)
-  ceilingNumerator constantF (U constantF x) x p
+abbrev numerator (D p : PTm n) (v : ZT n) : PTm n := RationalLogarithmRate.numerator D p v
 
-def denominator (D p : PTm n) (v : ZT n) :=
-  let x := embed (normalize v D)
-  ceilingDenominator constantF (U constantF x) x p
+abbrev denominator (D p : PTm n) (v : ZT n) : PTm n := RationalLogarithmRate.denominator D p v
 
 def caps (F X c b N k r D : PTm n) (a e : ZT n) :=
   let y := embed (normalize a D)
@@ -55,21 +52,9 @@ ipra_subst crossed [GaussianScalarDeterminant.subst_scalarDet,crossGram,
   GaussianScalarRectangularDeterminant.subst_rectangularProduct,TerminalRowWeightedGram.subst_weightedAdjoint,
   TerminalSourceShortNorm.subst_stackedRows]
 
-private theorem real (a : PTm n) : Γ ⊢[PRAAx] realSamples constantF (embed a) := by
-  refine .allI ?_
-  let b := embed (Syn.shift a)
-  have read := constant_at (Γ := Γ.map Fm.shift) (var 0) b
-  simpa only [b,Syn.shift,subst_embed] using
-    Prf.andI (GaussianRationalHorner.canonical_congr read (embed_canonical _))
-      (RationalGaussianEmbedding.axis_congr read.eqSymm (embed_axis _))
-
 theorem ordered (D : PTm n) (a v : ZT n) (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] zle a v) :
-    Γ ⊢[PRAAx] rationalLE (normalize a D) (normalize v D) := by
-  refine RationalValueBounds.order_of_upper_zero (le_refl one)
-    (RationalRepresentedUpper.from_signed _ _ _ _ _ _ _ _ hD hD
-      (normalize_preserves_value _ _ hD) (normalize_preserves_value _ _ hD) ?_)
-  unfold RationalRepresentedUpper.left RationalRepresentedUpper.right
-  ipra_zle 𝔞 D*zsl h
+    Γ ⊢[PRAAx] rationalLE (normalize a D) (normalize v D) :=
+  RationalLogarithmRate.ordered D a v hD h
 
 theorem bound (F X X' c b N k r D p : PTm n) (a e v : ZT n)
     (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c)
@@ -82,7 +67,7 @@ theorem bound (F X X' c b N k r D p : PTm n) (a e v : ZT n)
   let y := embed (normalize a D)
   let z := embed (normalize e D)
   have ceil := exponential_ceiling_order (Γ := Γ) constantF (U constantF x) x p
-    (exponential_input _ _ (constant_regular x)) (real _)
+    (exponential_input _ _ (constant_regular x)) (RationalLogarithmRate.constant_real _)
   have mono := GaussianSignedRealExponentialOrder.original_signed_exponential_order _ _
     (ordered D _ _ hD hv)
   have price := GaussianEulerPowerChartTimeOrder.order_trans _ _ _ _ _ _ mono ceil.andE₂
@@ -93,7 +78,7 @@ theorem bound (F X X' c b N k r D p : PTm n) (a e v : ZT n)
   exact source_cross_completion_covolume constantF constantF F X X' c b N k r
     (U constantF y) y (U constantF z) z _ _ hb hc hr ceil.andE₁.andE₂
     (exponential_input _ _ (constant_regular y)) (exponential_input _ _ (constant_regular z))
-    (real _) (real _) left right arch
+    (RationalLogarithmRate.constant_real _) (RationalLogarithmRate.constant_real _) left right arch
 
 #print axioms ordered
 #print axioms bound

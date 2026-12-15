@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCertificate
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramLogBound
 
 /-! The logarithmic size bound for a metric given by a table of its own.
 The metric `H` has a certificate when each of its cells equals the
@@ -46,12 +47,8 @@ theorem factored_under (w : PTm 2) (H L Y m s x a b c e D : PTm n) (α β γ : Z
     (left : Γ ⊢[PRAAx] under a b D α) (right : Γ ⊢[PRAAx] under c e D β)
     (sum : Γ ⊢[PRAAx] zle (ZT.ofNat s*α+ZT.ofNat (monus m s)*β) γ) :
     let Q := determinant (gramMatrix H Y m) m
-    Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
-  intro Q
-  have hH := factored_nonzero w H L m x cert pos hL
-  have hQ := (gram_matrix_value two H Y m PhiLower.prime_two hH hY).andE₁
-  exact .andI hQ (under_weaken hD (framed_under w (matrix L m m) H Y m m s x
-    a b c e D α β hm hD (factored_frame w H L m x cert) hs hQ short aux left right) sum)
+    Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ :=
+  RationalGramLogBound.factored_under w H L Y m s x a b c e D α β γ hm hD hs cert pos hL hY short aux left right sum
 
 #print axioms factored_under
 

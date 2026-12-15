@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionCeilingLogarithm
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionHeightLogarithm
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmRate
 
 /-! # The computed archimedean cap in the full-rank height comparison
 
@@ -39,13 +40,12 @@ local notation "logData" => GaussianPositiveRationalLogarithm.data
 def archimedeanCharge (m S E : PTm n) (a : ZT n) : ZT n :=
   ZT.ofNat S*(ZT.ofNat m*(a+ZT.ofNat E))
 
-def ceilingClock (D : PTm n) (a : ZT n) : PTm n :=
-  GaussianRootSchedule.binaryLength (ceilingLogCost D a*D)
+abbrev ceilingClock (D : PTm n) (a : ZT n) : PTm n := RationalLogarithmRate.ceilingClock D a
 
 /-- One original numerator unit is sufficient at this explicit clock. -/
 theorem ceiling_clock_paid (D : PTm n) (a : ZT n) :
     Γ ⊢[PRAAx] le (ceilingLogCost D a*D) (one*unit (ceilingClock D a)) :=
-  le_congr (.eqRefl _) (one_mul _).eqSymm (GaussianRootSchedule.binary_length_correct _).andE₁
+  RationalLogarithmRate.ceiling_clock_paid D a
 
 private theorem sum_with_remaining_charge (D : PTm n) (a b : ZT n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] add (normalize a D) (normalize (b-a) D) ≐ normalize b D := by

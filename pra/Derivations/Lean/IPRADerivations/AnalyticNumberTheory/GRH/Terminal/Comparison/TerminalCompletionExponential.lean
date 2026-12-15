@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalStagedShortCovolumeComparison
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmRate
 
 /-! # The exponential of the two completion charges
 
@@ -40,41 +41,6 @@ def completionData (k r D : PTm n) (a b : ZT n) : PTm n :=
   let y := embed (normalize b D)
   multiplyData stage stage (volumeData r (U constantF x) x) (volumeData (monus k r) (U constantF y) y)
 
-private theorem normalize_add (D : PTm n) (a b : ZT n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] add (normalize a D) (normalize b D) ≐ normalize (a+b) D := by
-  have h := RationalRepresentations.represents_add _ _ _ _ _ _
-    (normalize_preserves_value a D hD) (normalize_preserves_value b D hD)
-  apply RationalFiniteSum.canonical_equal _ _ _ _ (D*D) D (add_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ hD) h
-    (normalize_preserves_value (a+b) D hD) (positive_product D D hD hD) hD
-  apply ZT.derive
-  simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
-  ipra_simps
-  ring
-
-private theorem constant_sum (D : PTm n) (a b : ZT n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] crossEquivalent (addF constantF constantF) constantF
-      (addData (embed (normalize a D)) (embed (normalize b D))) (embed (normalize (a+b) D)) := by
-  apply GaussianNameConjugation.equal_samples_cross _ _ _ _
-    (add_fast _ _ _ _ (constant_regular _) (constant_regular _)) (constant_regular _)
-  refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  let d := Syn.shift D
-  let a' := a.subst (fun i => var i.succ)
-  let b' := b.subst (fun i => var i.succ)
-  let p : PTm (n+1) := var 0
-  let x := embed (normalize a' d)
-  let y := embed (normalize b' d)
-  let z := embed (normalize (a'+b') d)
-  have read : Δ ⊢[PRAAx] ap2 (addF constantF constantF) p (addData x y) ≐ ap2 constantF p z :=
-    (GaussianExponentialReference.add_sample constantF constantF x y p).eqTrans
-      ((GaussianRationalSyntheticDivision.qadd_congr (constant_at _ _) (constant_at _ _)).eqTrans
-        ((embed_add _ _).eqSymm.eqTrans
-          ((embed_congr (normalize_add d a' b' (Order.shift_one_le hD))).eqTrans (constant_at _ z).eqSymm)))
-  simpa only [Δ, x, y, z, d, a', b', p, GaussianNameConjugation.pointwiseEqual, Syn.shift,
-    GaussianNameArithmetic.subst_addData, RationalGaussianEmbedding.subst_embed,
-    RationalIntegerNormalization.subst_normalize, ZT.subst_add] using read
-
 /-- The two actual cohort stages represent the exponential of their
 original signed sum, including a possibly empty auxiliary cohort. -/
 theorem completion_exponential_readback (k r D : PTm n) (a b : ZT n) (hD : Γ ⊢[PRAAx] le one D) :
@@ -103,7 +69,7 @@ theorem completion_exponential_readback (k r D : PTm n) (a b : ZT n) (hD : Γ �
     (cross_to_diagonal _ _ _ _ first) (cross_to_diagonal _ _ _ _ second)
   have sum := GaussianGammaFoldedApproximantBalance.exponential_product_equivalent constantF constantF constantF
     (U constantF (embed s)) (U constantF (embed t)) (U constantF z) (embed s) (embed t) z
-    (input (embed s)) (input (embed t)) (input z) (constant_sum D (ZT.ofNat r*a) (ZT.ofNat m*b) hD)
+    (input (embed s)) (input (embed t)) (input z) (RationalLogarithmRate.constant_sum D (ZT.ofNat r*a) (ZT.ofNat m*b) hD)
   exact cross_trans _ _ _ _ _ _ separate sum
 
 /-- Transfer a bound on the two original cohort stages to the exponent

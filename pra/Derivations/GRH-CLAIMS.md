@@ -11182,20 +11182,27 @@ and the private one in
 [`RationalMonicArchimedeanBound`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicArchimedeanBound.lean)
 call it and keep their names.
 
-One general chain is left inside `GRH` for whoever continues the extraction:
-`top`, `bottom`, `under`, `paid`, `ceiling`, `below`, `exact_fraction` and
-`fits` of
-[`TerminalRateCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCeiling.lean),
-with `product`, `power` and `change_scale` of
-[`TerminalRateProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProduct.lean),
-say that `D·log(A/B) ≤ a` for positive rationals and give its product, power
-and rescaling rules. They are general, and 64 modules name them. They were
-not moved because they rest on `numerator`, `denominator` and `ceilingClock`
-of `TerminalCrossCeiling` and `TerminalCompletionCeilingHeight`, which hold
-general definitions together with the source and completion estimates and
-import further `GRH` modules; the general core has to be extracted from those
-first. With them outside, the size bounds `under_weaken`, `framed_under`,
-`gram_under`, `certified_under` and `factored_under` can leave `GRH` as well.
+The rational-rate logarithm chain (`capRadius`, `ceilingLogCost`, `ceilingClock`,
+`numerator`, `denominator`, `top`, `bottom`, `under`, `paid`, `ceiling`, `below`,
+`exact_fraction`, `fits`, `rate_order`, `under_weaken`, `under_of_ceiling`,
+`product`, `power`, `change_scale`, `rational_under`, plus the general `under`
+algebra, finite-product sum `under_natProd`, and binary-range-reduced artanh
+enclosures `robin_log_upper` / `robin_log_lower` / `under_of_robin_enclosure`)
+and the general Gram logarithmic determinant bounds (`framed_under`, `gram_under`,
+`certified_under`, `factored_under`, `framed_column_under`, `certified_column_under`,
+`factored_column_under`, `symmetric_positive_gram_under`,
+`symmetric_positive_gram_sum_under`, `certified_column_sum_under`, and
+`factored_column_sum_under`) have now been extracted outside `GRH/` into
+[`RationalLogarithmRate`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmRate.lean)
+and
+[`RationalGramLogBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramLogBound.lean).
+The ten `GRH` modules (`TerminalCompletionCeilingLogarithm`,
+`TerminalCompletionHeightLogarithm`, `TerminalCompletionExponential`,
+`TerminalCompletionCeilingHeight`, `TerminalCrossCeiling`, `TerminalRateCeiling`,
+`TerminalRateProduct`, `TerminalDeterminantGramCap`,
+`TerminalDeterminantGramFactored`, and `TerminalDeterminantGramColumn`) retain
+`@[reducible] abbrev` wrappers for downstream `.olean` compatibility and
+delegate all general theorems there cleanly.
 
 **Reports merged (14 December 2026).** The directories
 `pra/docs/reports/rh_ipra_last_mile` and `pra/docs/reports/rh_ipra_frontier`
