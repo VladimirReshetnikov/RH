@@ -507,6 +507,8 @@ import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.UnitDivisio
 import IPRADerivations.Algebra.FiniteSeries.RationalTrace
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceScaling
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceWeights
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceSum
+import IPRADerivations.Algebra.FiniteSeries.RationalTraceWords
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceEntry
 import IPRADerivations.Algebra.FiniteSeries.RationalRootPrefix
 import IPRADerivations.Algebra.FiniteSeries.RationalRootConvolution
