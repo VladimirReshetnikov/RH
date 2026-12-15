@@ -356,6 +356,11 @@ pass between scalar powers and table identities.
 [ExtensionRoots](ExtensionRoots.lean) construct the required roots from
 a generator whose square is X − 1.
 
+[ScalarRootLift](ScalarRootLift.lean) treats any invertible scalar δ.
+Given γ² = X − δ with X nilpotent, it applies the same correction to
+δ⁻¹X. On a nonempty table the resulting coefficient is fixed by the unit
+and its square is exactly the coefficient representing −δ.
+
 ## The degree-seven map at three
 
 [TableBinomialNumeral](TableBinomialNumeral.lean) expands a finite

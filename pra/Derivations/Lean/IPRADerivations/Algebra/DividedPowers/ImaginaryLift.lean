@@ -40,23 +40,25 @@ theorem constant_geometric (X N : PTm n)
   rw [constant_table_add,constant_table_one,constant_table_mul] at h
   linear_combination -h
 
-theorem imaginary_lift (γ X j N : PTm n)
+/-- The same correction factor lifts a square root of `a * (X - 1)` to one
+of `-a`. Only the error term X needs to be nilpotent. -/
+theorem imaginary_lift_scaled (a : Carrier c) (γ X j N : PTm n)
     (odd : Γ ⊢[PRAAx] rem c.q two ≐ one)
     (inv : Γ ⊢[PRAAx] rem (j * num 32) c.q ≐ one)
     (nil : Γ ⊢[PRAAx] coeffPower c.q c.F c.R c.S X N ≐ coeffZero c.q c.F)
-    (hγ : constantTable c γ ^ 2 = constantTable c X - 1) :
-    constantTable c (imaginaryLift c.q c.F c.R c.S γ X j N) ^ 2 = -1 := by
+    (hγ : constantTable c γ ^ 2 = a * (constantTable c X - 1)) :
+    constantTable c (imaginaryLift c.q c.F c.R c.S γ X j N) ^ 2 = -a := by
   let z := coeffScale c.q c.F (num 8) (coeffUnit c.q c.F c.R c.S)
-  let a := squareLift c.q c.F c.R c.S X z j N
-  let v := coeffScale c.q c.F (halfUnit c.q) a
+  let lift := squareLift c.q c.F c.R c.S X z j N
+  let v := coeffScale c.q c.F (halfUnit c.q) lift
   have hv : constantTable c v ^ 2 = 1 - constantTable c X := by
     have hz : constantTable c z = 8 := by
       unfold z
       rw [constant_table_scale,table_scalar_num,constant_table_one]
       norm_num
-    have eq : 2 * constantTable c a ^ 2 = 8 - constantTable c X * constantTable c z :=
+    have eq : 2 * constantTable c lift ^ 2 = 8 - constantTable c X * constantTable c z :=
       constant_square_lift c X z j N inv nil
-    rw [← table_double_half c odd a,hz] at eq
+    rw [← table_double_half c odd lift,hz] at eq
     apply table_two_cancel c odd
     apply table_two_cancel c odd
     apply table_two_cancel c odd
@@ -66,10 +68,19 @@ theorem imaginary_lift (γ X j N : PTm n)
   change constantTable c (coeffMul c.q c.F c.R c.S (coeffMul c.q c.F c.R c.S γ v) g) ^ 2 = _
   rw [constant_table_mul,constant_table_mul,mul_pow,mul_pow,hγ,hv]
   have hg : (1 - constantTable c X) * constantTable c g = 1 := constant_geometric c X N nil
-  linear_combination -((1 - constantTable c X) * constantTable c g + 1) * hg
+  linear_combination -a * ((1 - constantTable c X) * constantTable c g + 1) * hg
+
+theorem imaginary_lift (γ X j N : PTm n)
+    (odd : Γ ⊢[PRAAx] rem c.q two ≐ one)
+    (inv : Γ ⊢[PRAAx] rem (j * num 32) c.q ≐ one)
+    (nil : Γ ⊢[PRAAx] coeffPower c.q c.F c.R c.S X N ≐ coeffZero c.q c.F)
+    (hγ : constantTable c γ ^ 2 = constantTable c X - 1) :
+    constantTable c (imaginaryLift c.q c.F c.R c.S γ X j N) ^ 2 = -1 := by
+  exact imaginary_lift_scaled c 1 γ X j N odd inv nil (by rw [_root_.one_mul, hγ])
 
 #print axioms subst_imaginaryLift
 #print axioms constant_geometric
+#print axioms imaginary_lift_scaled
 #print axioms imaginary_lift
 
 end LeanProofs.IPRA.Algebra.DividedPowers.TableRing

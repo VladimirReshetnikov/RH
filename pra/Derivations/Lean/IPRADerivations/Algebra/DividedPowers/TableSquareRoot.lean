@@ -18,12 +18,12 @@ open Coefficients
 
 variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem coeff_square_of_table (c : TableContext Γ) (α : PTm n) (m : ℕ)
+theorem coeff_scalar_square_of_table (c : TableContext Γ) (α δ : PTm n)
     (hN : Γ ⊢[PRAAx] le one c.N)
     (fix : Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) α ≐ α)
-    (sq : constantTable c α ^ 2 = -(m : Carrier c)) :
+    (sq : constantTable c α ^ 2 = -tableScalar c δ) :
     Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S α α ≐ coeffScale c.q c.F (pred c.q)
-      (coeffScalar c.q c.F c.R c.S (num m)) := by
+      (coeffScalar c.q c.F c.R c.S δ) := by
   refine of_table_const_exact c hN ?_ ?_ ?_
   · exact (coeff_mul_assoc _ _ _ _ _ _ _ c.hq c.hF c.hR).eqSymm.eqTrans
       (mul_pair_congr _ _ _ _ fix (.eqRefl _))
@@ -31,10 +31,18 @@ theorem coeff_square_of_table (c : TableContext Γ) (α : PTm n) (m : ℕ)
       (scalar_right_congr _ _ _ (scalar_unit_fixed _ _ _ _ _ c.hq c.hF c.hR))
   · refine (constant_table_mul c α α).trans ?_
     rw [← _root_.pow_two, sq]
-    refine Eq.symm ((of_table_const_neg c _).trans ?_)
-    change -constantTable c (coeffScale c.q c.F (num m) (coeffUnit c.q c.F c.R c.S)) = _
-    rw [constant_table_scale_num, constant_table_one, _root_.mul_one]
+    exact (of_table_const_neg c _).symm
 
+theorem coeff_square_of_table (c : TableContext Γ) (α : PTm n) (m : ℕ)
+    (hN : Γ ⊢[PRAAx] le one c.N)
+    (fix : Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) α ≐ α)
+    (sq : constantTable c α ^ 2 = -(m : Carrier c)) :
+    Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S α α ≐ coeffScale c.q c.F (pred c.q)
+      (coeffScalar c.q c.F c.R c.S (num m)) := by
+  refine coeff_scalar_square_of_table c α (num m) hN fix ?_
+  rw [sq, tableScalar, constant_table_scale_num, constant_table_one, _root_.mul_one]
+
+#print axioms coeff_scalar_square_of_table
 #print axioms coeff_square_of_table
 
 end LeanProofs.IPRA.Algebra.DividedPowers.TableRing
