@@ -709,6 +709,8 @@ import IPRADerivations.Algebra.DividedPowers.DescendedSepticExplicit
 import IPRADerivations.Algebra.DividedPowers.NumeralNorm
 import IPRADerivations.Algebra.DividedPowers.SepticNorm
 import IPRADerivations.Algebra.DividedPowers.FixedCoefficient
+import IPRADerivations.Algebra.DividedPowers.SignedScalar
+import IPRADerivations.Algebra.DividedPowers.SignedScalarLaws
 import IPRADerivations.Algebra.DividedPowers.InitialMap
 import IPRADerivations.Algebra.DividedPowers.SepticThreeTransport
 import IPRADerivations.Algebra.DividedPowers.TableSquareRoot
