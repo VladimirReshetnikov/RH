@@ -57,6 +57,13 @@ def coeffLift (p k F R S Z : PTm n) :=
 omit [Coefficients] in
 ipra_subst coeffLift [subst_coeffPower,pw]
 
+theorem coeff_lift_power (p k F R S Z i : PTm n)
+    (hq : Γ ⊢[PRAAx] le two (pw p k)) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F)) :
+    Γ ⊢[PRAAx] coeffPower (pw p k) F R S (coeffLift p k F R S Z) i ≐
+      coeffLift p k F R S (coeffPower (pw p k) F R S Z i) :=
+  coeff_power_commute _ _ _ _ Z _ i hq hF hR
+
 variable [ModularCoefficients]
 
 theorem coeff_lift_period (p k F R S Z m V : PTm n)
@@ -72,6 +79,7 @@ theorem coeff_lift_period (p k F R S Z m V : PTm n)
 
 #print axioms coeff_power_near_unit
 #print axioms coeff_principal_period
+#print axioms coeff_lift_power
 #print axioms coeff_lift_period
 
 end LeanProofs.IPRA.Algebra.FiniteSeries

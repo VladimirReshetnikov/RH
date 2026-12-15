@@ -42,6 +42,28 @@ theorem coeff_inverse_at_predecessor (q F R S A B m : PTm n)
 
 variable [ModularCoefficients]
 
+theorem coeff_lift_inverse_norm (p k F R S Z c V : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
+    (hc : Γ ⊢[PRAAx] neg (dvd p c))
+    (seed : Γ ⊢[PRAAx] inverseNormResidue p k F R S Z c V) :
+    let q := pw p k
+    let A := coeffPower q F R S (coeffLift p k F R S Z) (succ p)
+    Γ ⊢[PRAAx] coeffPower q F R S A (pred (pred (pw p two))) ≐ primeLift p k F R S c := by
+  intro q A
+  let m := pred (pw p two)
+  have hq := le_trans hp.andE₁ (le_base_pw hk)
+  have pos := le_trans Common.one_le_two hq
+  have period := root_power_period _ _ _ _ _ _ (succ p) hq hF hR
+    (coeff_lift_square_period _ _ _ _ _ _ _ _ hp hk hF hR hc seed)
+  have pair : Γ ⊢[PRAAx] coeffMul q F R S A (primeLift p k F R S c) ≐ coeffUnit q F R S := by
+    refine Prf.eqTrans ?_ (coeff_lift_character _ _ _ _ _ _ _ _ zero hp hk hF hR hc seed)
+    exact mul_pair_congr _ _ _ _ (.eqRefl _)
+      (coeff_scalar_congr _ _ _ _ _ _ pos (twist_exponent_reduce _ _ _ _ hp hk hc).eqSymm)
+  exact coeff_inverse_at_predecessor _ _ _ _ _ _ _ hq hF hR
+    (character_order_pos _ _ hp.andE₁ Common.one_le_two) period
+    (scalar_unit_fixed _ _ _ _ _ hq hF hR) pair
+
 theorem coeff_lift_norm_separation (p k F R S Z c V : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
@@ -52,17 +74,7 @@ theorem coeff_lift_norm_separation (p k F R S Z c V : PTm n)
   let q := pw p k
   let A := coeffPower q F R S (coeffLift p k F R S Z) (succ p)
   let m := pred (pw p two)
-  have hq := le_trans hp.andE₁ (le_base_pw hk)
-  have pos := le_trans Common.one_le_two hq
-  have period := root_power_period _ _ _ _ _ _ (succ p) hq hF hR
-    (coeff_lift_square_period _ _ _ _ _ _ _ _ hp hk hF hR hc seed)
-  have pair : Γ ⊢[PRAAx] coeffMul q F R S A (primeLift p k F R S c) ≐ coeffUnit q F R S := by
-    refine Prf.eqTrans ?_ (coeff_lift_character _ _ _ _ _ _ _ _ zero hp hk hF hR hc seed)
-    exact mul_pair_congr _ _ _ _ (.eqRefl _)
-      (coeff_scalar_congr _ _ _ _ _ _ pos (twist_exponent_reduce _ _ _ _ hp hk hc).eqSymm)
-  have back := coeff_inverse_at_predecessor _ _ _ _ _ _ _ hq hF hR
-    (character_order_pos _ _ hp.andE₁ Common.one_le_two) period
-    (scalar_unit_fixed _ _ _ _ _ hq hF hR) pair
+  have back := coeff_lift_inverse_norm p k F R S Z c V hp hk hF hR hc seed
   refine separation_error_of_power _ _ _ _ _ A (pred m) hp.andE₁ hk hF hR ?_
   ipra_rw [back] using [subst_separationError]
   have red := teichmuller_residue p k c hp
@@ -92,6 +104,7 @@ theorem coeff_lift_primitive_three (k F R S Z V : PTm n)
     (coeff_lift_norm_separation _ _ _ _ _ _ _ _ hp hk hF hR hc ne seed)
 
 #print axioms coeff_inverse_at_predecessor
+#print axioms coeff_lift_inverse_norm
 #print axioms coeff_lift_norm_separation
 #print axioms coeff_lift_primitive_three
 

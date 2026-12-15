@@ -896,6 +896,8 @@ the lift. [NumeralSeparator](NumeralSeparator.lean) and
 [LiftNormSeparator](LiftNormSeparator.lean) handle the small powers
 needed for an inverse norm at three.
 
+[PrimitiveProduct](PrimitiveProduct.lean) reduces the generator test at a product of two periods to the two complementary powers. [PrimitiveNorm](PrimitiveNorm.lean) applies this to a quadratic lift. A scalar test for the inverse norm accounts for the factor p−1, leaving the order p+1 test on the original coefficient raised to p−1.
+
 ## Coefficients in a tower
 
 [TowerEvaluation](TowerEvaluation.lean) and [TowerLinear](TowerLinear.lean)

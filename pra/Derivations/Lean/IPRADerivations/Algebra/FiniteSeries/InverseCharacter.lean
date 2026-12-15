@@ -30,21 +30,28 @@ theorem coeff_inverse_period (q F R S Z V m j : PTm n)
   refine (coeff_power_product _ _ _ _ _ _ _ hq hF hR).eqSymm.eqTrans ?_
   exact (coeff_power_congr _ _ _ _ pair (.eqRefl _)).eqTrans (coeff_unit_power _ _ _ _ _ hq hF hR)
 
+omit [Coefficients] in
+theorem pred_square_factor (p : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
+    Γ ⊢[PRAAx] pred (pw p two) ≐ succ p * pred p := by
+  have pos := Common.pos_of_one_le hp
+  have sq : Γ ⊢[PRAAx] pw p two ≐ succ (succ p * pred p) := by
+    refine (Common.pw_two _).eqTrans ((congrMul pos pos).eqTrans ?_)
+    refine Prf.eqTrans ?_ (congrSucc (congrMul (congrSucc pos) (.eqRefl _))).eqSymm
+    ipra_ring
+  exact (congrPred sq).eqTrans (pred_succ _)
+
 theorem coeff_square_period (p q F R S Z V : PTm n)
     (hp : Γ ⊢[PRAAx] le two p)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hV : Γ ⊢[PRAAx] coeffPower q F R S V (pred p) ≐ coeffUnit q F R S)
     (pair : Γ ⊢[PRAAx] coeffMul q F R S (coeffPower q F R S Z (succ p)) V ≐ coeffUnit q F R S) :
     Γ ⊢[PRAAx] coeffPower q F R S Z (pred (pw p two)) ≐ coeffUnit q F R S := by
-  have pos := Common.pos_of_one_le (le_trans Common.one_le_two hp)
-  have sq : Γ ⊢[PRAAx] pw p two ≐ succ (succ p * pred p) := by
-    refine (Common.pw_two _).eqTrans ((congrMul pos pos).eqTrans ?_)
-    refine Prf.eqTrans ?_ (congrSucc (congrMul (congrSucc pos) (.eqRefl _))).eqSymm
-    ipra_ring
-  refine (coeff_power_congr _ _ _ _ (.eqRefl _) ((congrPred sq).eqTrans (pred_succ _))).eqTrans ?_
+  refine (coeff_power_congr _ _ _ _ (.eqRefl _)
+    (pred_square_factor p (le_trans Common.one_le_two hp))).eqTrans ?_
   exact coeff_inverse_period _ _ _ _ _ _ _ _ hq hF hR hV pair
 
 #print axioms coeff_inverse_period
+#print axioms pred_square_factor
 #print axioms coeff_square_period
 
 end LeanProofs.IPRA.Algebra.FiniteSeries

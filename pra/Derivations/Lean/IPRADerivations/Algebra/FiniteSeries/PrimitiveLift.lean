@@ -59,9 +59,7 @@ theorem separation_error_lift_power (p k F R S Z i : PTm n)
   let q := pw p k
   have eq : Γ ⊢[PRAAx] coeffPower q F R S (coeffLift p k F R S Z) i ≐
       coeffPower q F R S (coeffPower q F R S Z i) (pw p (k*k)) := by
-    refine (coeff_power_mul _ _ _ _ _ _ _ hq hF hR).eqSymm.eqTrans ?_
-    refine (coeff_power_congr _ _ _ _ (.eqRefl _) (mul_comm _ _)).eqTrans ?_
-    exact (coeff_power_mul _ _ _ _ _ _ _ hq hF hR).eqTrans
+    exact (coeff_lift_power _ _ _ _ _ _ _ hq hF hR).eqTrans
       (coeff_power_congr _ _ _ _ (.eqRefl _) (pw_pow _ _ _))
   ipra_rw [eq] using [subst_separationError]
   exact separation_error_frobenius _ _ _ _ _ _ _ hp hk hF hR sep
