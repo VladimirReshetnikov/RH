@@ -1066,3 +1066,25 @@ coordinate. The theorem does not identify b with a prescribed
 packet scalar or remove that correction. The model construction,
 choice of chart, match to global data, variable-degree implementation
 and inert p² case remain separate.
+
+## The inert shape by comparing the coefficient of order p
+
+[OddCover.inert_shape](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapInert.lean)
+treats a normalized degree-p² map of a smooth translated cubic over
+an integral domain of characteristic p, for p odd. Assume zero
+Jacobian and commutation of the coordinate with a second normalized
+coordinate of tangent t with t^p ≠ t. Then for a unit b with b⁴ = 1
+the polynomials V, P and D are b² X^(p²), 1 and b H^((p²−1)/2).
+
+[Contracting once](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapContraction.lean)
+leaves a map of degree p with source parameter a^p. Its tangent is
+row p of V. The [two orders of composition](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapCommutingOrder.lean)
+force that row times t^p − t to vanish. The second Jacobian is
+therefore zero and another contraction leaves degree one. This
+route uses no classification of a geometric kernel of order p.
+
+The maps, commutation and the second tangent must still be supplied.
+This is a theorem over a domain before any extension by nilpotents.
+It does not give the required p-adic derivative congruence on the
+raw curve history, the global model comparison or variable-degree
+iPRA constructions.

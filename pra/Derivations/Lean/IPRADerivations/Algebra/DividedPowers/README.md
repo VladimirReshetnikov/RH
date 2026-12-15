@@ -491,6 +491,12 @@ The source parameter becomes u^p, and the target stays fixed.
 of a composition in either order. At order k, a second tangent t
 with t^k ≠ t forces that row to vanish over a domain.
 
+[OddMapInert](OddMapInert.lean) removes two Frobenius factors
+from a degree-p² map in a domain of characteristic p. The first
+Jacobian vanishes by hypothesis. Commutation with a tangent moved by
+Frobenius forces the second to vanish. The [linear case](OddMapLinear.lean)
+determines the resulting multipliers.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
