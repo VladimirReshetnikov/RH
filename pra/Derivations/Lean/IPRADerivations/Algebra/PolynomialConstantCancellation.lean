@@ -36,6 +36,15 @@ theorem cancel_mul_of_unit_constant (unit : IsUnit (P.coeff 0)) (eq : P * A = P 
   apply sub_eq_zero.mp
   exact zero_of_mul_of_unit_constant unit (by rw [mul_sub, eq, sub_self])
 
+/-- A square determines its root if the sum of the constant rows is a unit. -/
+theorem eq_of_sq_eq_of_unit_sum (unit : IsUnit (P.coeff 0 + Q.coeff 0))
+    (eq : P ^ 2 = Q ^ 2) : P = Q := by
+  rw [← coeff_add] at unit
+  apply sub_eq_zero.mp
+  apply zero_of_mul_of_unit_constant unit
+  rw [← sq_sub_sq, eq, sub_self]
+
+#print axioms eq_of_sq_eq_of_unit_sum
 #print axioms zero_of_mul_of_unit_constant
 #print axioms cancel_mul_of_unit_constant
 

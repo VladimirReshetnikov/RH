@@ -438,6 +438,13 @@ then pass along any ring homomorphism. The speed may become zero.
 equations to four coded tables. The theorem reads the shift from
 row one and does not require a unit speed after reduction.
 
+For the [denominator of a monomial](../PolynomialMonomialQuotient.lean),
+the degree bound on V and the identity V = c X^ν P² force P = 1
+when c and 2 are units and P(0) = 1. This also works over rings
+with nilpotents if the identity holds there. The same
+[sign test](../PolynomialConstantCancellation.lean) is used to
+compare denominators of commuting maps.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

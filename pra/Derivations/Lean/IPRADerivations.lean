@@ -809,6 +809,7 @@ import IPRADerivations.Algebra.PolynomialTop
 import IPRADerivations.Algebra.DividedPowers.ThetaInfinity
 import IPRADerivations.Algebra.DividedPowers.ThetaConstant
 import IPRADerivations.Algebra.PolynomialConstantCancellation
+import IPRADerivations.Algebra.PolynomialMonomialQuotient
 import IPRADerivations.Algebra.DividedPowers.OddMapDifferential
 import IPRADerivations.Algebra.DividedPowers.OddMap
 import IPRADerivations.Algebra.DividedPowers.PolynomialRows

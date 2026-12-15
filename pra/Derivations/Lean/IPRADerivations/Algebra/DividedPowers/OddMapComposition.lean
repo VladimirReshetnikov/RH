@@ -53,13 +53,9 @@ theorem compare_linear (f : OddMapData a z V P D d) (g : OddMapData a y U Q E e)
 theorem composition_eq_of_sq_eq (f : OddMapData a z V P D d) (g : OddMap a y U Q E e)
     (comm : composedDenominator P U Q d ^ 2 = composedDenominator Q V P e ^ 2) :
     composedDenominator P U Q d = composedDenominator Q V P e := by
-  have unit : IsUnit ((composedDenominator P U Q d + composedDenominator Q V P e).coeff 0) := by
-    rw [coeff_add, f.composition_zero g.toOddMapData, g.toOddMapData.composition_zero f,
-      one_add_one_eq_two]
-    exact g.two
-  apply sub_eq_zero.mp
-  apply zero_of_mul_of_unit_constant unit
-  linear_combination comm
+  apply eq_of_sq_eq_of_unit_sum _ comm
+  rw [f.composition_zero g.toOddMapData, g.toOddMapData.composition_zero f, one_add_one_eq_two]
+  exact g.two
 
 theorem calibrated_shift (f : OddMapData a z V P D d) (g : OddMap a y U Q E e)
     (comm : composedDenominator P U Q d ^ 2 = composedDenominator Q V P e ^ 2)
