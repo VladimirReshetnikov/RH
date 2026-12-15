@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponential
 import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialPrimeIntegral
 
 /-! Finite exponential in powers of T with T^D=p. For the normalized

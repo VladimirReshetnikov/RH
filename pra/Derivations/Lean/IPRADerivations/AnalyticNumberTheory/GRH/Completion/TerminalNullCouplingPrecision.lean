@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesMixedNatural
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCharge
 
 /-! Multiplication by a scalar made integral by p^v consumes at most v digits
 of agreement. At order zero we still have to prove integrality of the error. -/
@@ -30,7 +30,7 @@ theorem cancel_divisible_power (p k v z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hz : Γ ⊢[PRAAx] wellFormed z)
     (h : Γ ⊢[PRAAx] sDivisible p (k+v) (multiply (natCode (pw p v)) z)) :
     Γ ⊢[PRAAx] sDivisible p k z := by
-  refine .andI (TerminalIndexedValuation.integral_of_nonnegative _ _ hp hz ?_) ?_
+  refine .andI (RationalPrimeIntegralSum.integral_of_nonnegative _ _ hp hz ?_) ?_
   · ipra_enter [nz] with [hp,h]
     let y := multiply (natCode (pw p v)) z
     have e := natural_multiple_value p (pw p v) z hp

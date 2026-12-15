@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftNormalize
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesMixedNatural
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCharge
 
 /-! Read the exact valuation after correcting a coefficient by the real source factor. -/
 

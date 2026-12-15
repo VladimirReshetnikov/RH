@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesLiftPowered
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCharge
 
 /-! An integral rational admits exact division by any positive integer
 whose p-adic valuation is bounded by that of the reduced numerator. -/
@@ -34,7 +34,7 @@ theorem quotient_integral (p y s : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hy : Γ ⊢[PRAAx] integral p y) (hs : Γ ⊢[PRAAx] le one s)
     (hv : Γ ⊢[PRAAx] le (val p s) (val p (zabs (numeratorOf y)))) :
     Γ ⊢[PRAAx] integral p (unitWeight y s) := by
-  apply TerminalIndexedValuation.integral_of_nonnegative _ _ hp (multiply_guard _ _)
+  apply RationalPrimeIntegralSum.integral_of_nonnegative _ _ hp (multiply_guard _ _)
   ipra_enter [h] with [hp,hy,hs,hv]
   let t := normalize (ZT.ofNat one) s
   have h₁ := value_of_representation p t s (ZT.ofNat one) hp

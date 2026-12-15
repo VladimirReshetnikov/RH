@@ -90,17 +90,8 @@ theorem parameter (p d D S : PTm n) (hp : Γ ⊢[PRAAx] le two p)
   exact .andI pos (.andI rel (.andI (binomial_root q D S p hq hD live)
     (monic_residue_unit_square q D R S hq pos rel)))
 
-theorem inert_degree (p : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
-    Γ ⊢[PRAAx] le two (inertDegree p) :=
-  le_congr (one_mul _) (.eqRefl _) (Common.mul_le_mul
-    (Common.one_le_monus_of_lt one p hp) (le_trans hp (le_add_right p one)))
+export LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inert_degree ramified_degree)
 
-theorem ramified_degree (p : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
-    Γ ⊢[PRAAx] le two (ramifiedDegree p) :=
-  le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right two (Common.one_le_monus_of_lt one p hp))
-
-#print axioms inert_degree
-#print axioms ramified_degree
 #print axioms parameter
 #print axioms generator_power
 #print axioms binomial_root

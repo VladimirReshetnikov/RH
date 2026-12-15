@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedFactors
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeFactors
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedClearing
 
 /-! In the monic quotient, test the changed determinant and the
 clearing quotient at independent powers. Each test allows its own
@@ -7,6 +8,12 @@ may be of either sign. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 580000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedFactors
+
+export LeanProofs.IPRA.Analysis.RationalPrimeFactors (factors values)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedFactors
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedPrice
 

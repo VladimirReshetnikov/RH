@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCharge
 
 /-! Homogenize one rational monic relation. At prime p the j-th
 lower coefficient picks up the factor p^((m−j)(a−b)).

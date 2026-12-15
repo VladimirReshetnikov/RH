@@ -22,22 +22,14 @@ open Primes (prime)
 open Coefficients
 open LeanProofs.IPRA.Algebra.DividedPowers
 open TableRing
-open TerminalJetExponential (inertDegree inert_square)
+open TerminalJetExponential (inertDegree)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num not_dvd_num num_le)
 open ModularArithmetic (primePowerInverse prime_power_inverse odd_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem inert_three_degree :
-    Γ ⊢[PRAAx] inertDegree (num 3 : PTm n) ≐ num 8 := by
-  have hp : Γ ⊢[PRAAx] prime (num 3 : PTm n) := prime_num 3 1 (by decide) (by decide) (by decide)
-  exact succ_inj ((inert_square _ hp).eqTrans
-    (Foundations.NumeralPrimes.num_mul 3 3))
-
-theorem inert_three_width :
-    Γ ⊢[PRAAx] le two (inertDegree (num 3 : PTm n)) :=
-  le_congr (.eqRefl _) inert_three_degree.eqSymm (num_le (a := 2) (b := 8) (by decide))
+export LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inert_three_degree inert_three_width)
 
 theorem inert_three_curve (k S N : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
     let p : PTm n := num 3
@@ -82,8 +74,6 @@ theorem inert_three_curve (k S N : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
   norm_num
   linear_combination 3 * hj
 
-#print axioms inert_three_degree
-#print axioms inert_three_width
 #print axioms inert_three_curve
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

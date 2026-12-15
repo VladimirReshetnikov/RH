@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponentialScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponential
 
 /-! An m-fold coupling term of the exponential. Divide the sum of
 the grades, including the common root factor, by W D only once.

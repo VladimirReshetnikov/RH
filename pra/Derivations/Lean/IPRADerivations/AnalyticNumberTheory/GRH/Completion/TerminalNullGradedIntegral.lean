@@ -49,7 +49,7 @@ theorem graded_fraction_integral (p d k x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have v := value_of_representation p _ d _ hp a hd (normalize_preserves_value _ d hd)
     have num := (val_congr p (zabs_ofNat _)).eqTrans
       ((val_mul hp (Common.pos_of_one_le u) pos).eqTrans (congrAdd (val_prime_power _ _ hp) (.eqRefl _)))
-    apply TerminalIndexedValuation.integral_of_nonnegative _ _ hp (normalize_well_formed _ _ hd)
+    apply RationalPrimeIntegralSum.integral_of_nonnegative _ _ hp (normalize_well_formed _ _ hd)
     refine .impI (Prf.wk ?_)
     refine PolynomialBisection.zle_congr rfl (ZT.toZ_eq v.andE₂).symm ?_
     exact le_congr (zero_add _).eqSymm (num.eqSymm.eqTrans (add_zero _).eqSymm)

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalFees
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedValuation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedCharge
 
 /-! Left multiplication by the signed local diagonal divides
 each rational entry by the prime power for its own row. The
@@ -72,7 +72,7 @@ theorem integral_at (D : ZB) (p m y Y i j : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] nonzero (cell Y i j) ⟶ zle (D.val i y) (value p (cell Y i j))) :
     Γ ⊢[PRAAx] integral p (cell (product (diagonal D p m y) Y m) i j) := by
   refine TerminalLocalCoefficient.transfer _ (entry _ _ _ _ _ _ _ hi hj) ?_
-  apply TerminalIndexedValuation.integral_of_nonnegative _ _ hp (multiply_guard _ _)
+  apply RationalPrimeIntegralSum.integral_of_nonnegative _ _ hp (multiply_guard _ _)
   ipra_enter [hn] with [hp,h]
   have right := (TerminalIndexedFactors.factors _ _ hn).andE₂
   have rate := value_ratio p (inst2 D.neg i y) (inst2 D.pos i y) hp

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PowerWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedSolver
 
 /-! Passing from X to p^(a−b) X multiplies the j-th power column
@@ -6,6 +7,13 @@ two at every place. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 280000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedValuation
+
+export LeanProofs.IPRA.Analysis.RationalPrimeIntegralSum (integral_of_nonnegative)
+export LeanProofs.IPRA.Analysis.RationalPowerWeights (pays subst_pays scaled)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedValuation
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexedCharge
 
@@ -30,12 +38,12 @@ open TerminalIndexedRelation (term)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def weight (p a b j : PTm n) := ratio p (j*a) (j*b)
+export LeanProofs.IPRA.Analysis.RationalPowerWeights (weight subst_weight)
+
 def neutral (F G m S j : PTm n) := term two F G m S zero zero zero j
 def source (F G m S : PTm n) := lift (basis two F G m S zero zero zero) m
 def charged (p F G m S a b : PTm n) := lift (basis p F G m S a b zero) m
 
-ipra_subst weight
 ipra_subst neutral
 ipra_subst source
 ipra_subst charged
