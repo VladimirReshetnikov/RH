@@ -1470,6 +1470,7 @@ import IPRADerivations.AnalyticNumberTheory.Riemann.RiemannIPRA
 import IPRADerivations.AnalyticNumberTheory.Riemann.ExcessReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.SignedEndpoint
 import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LogReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
@@ -1520,6 +1521,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeUpper
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerPhi
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.LayerSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductPhi
@@ -14183,6 +14185,9 @@ import IPRADerivations.Topology.Carriers
 import IPRADerivations.Topology.CarrierComposition
 
 import IPRADerivations.Algebra.PolynomialFiniteRoots
+import IPRADerivations.Algebra.FiniteFields.CyclotomicRoots
+import IPRADerivations.Algebra.FiniteFields.FormalDerivative
+import IPRADerivations.Algebra.FiniteFields.FrobeniusDegree
 import IPRADerivations.Analysis.Names.LogisticName
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixClearingBounds

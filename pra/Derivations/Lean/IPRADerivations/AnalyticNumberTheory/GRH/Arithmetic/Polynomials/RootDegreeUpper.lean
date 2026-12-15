@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.RootDegreeBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.DegreeReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.DivisionReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateOrder
 
 /-!
 # `rootDegree` for `k ≥ 2`, part 2: the upper bound `rootDegree(m, 0, 0, 1, p, k) ≤ gcd(m, p^k − 1)`
@@ -18,12 +19,12 @@ The packet's sum runs over `t < d` and `a < p^{t+1}` with the term
   for `X^m − 1` is a `valid` label, so it divides `X^g − 1` (`WordField.RootDegree.divides_gcd`,
   previous module). Hence each term for `m` is at most the term for `g` (`label_le`, `row_le`).
 * The terms for `g` with `t ≥ g` vanish, because `divides` tests `t + 1 ≤ g` first (`row_vanish`).
-  So the sum for `g` up to `m ≥ g` equals the sum up to `g` (`agg_extend`).
+  So the sum for `g` up to `m ≥ g` equals the sum up to `g` (`Riemann.agg_extend`).
 * `factorSum(p, k, g, p ∸ 1) ≤ g` is `GRH/Arithmetic/Polynomials/FactorBudget.factor_budget`.
 
-The generic running-sum lemmas `agg_le_agg` (termwise comparison) and `agg_extend` (vanishing
-tail) are proved here by bounded induction. The matching lower bound (equality, as for `k = 1` in
-`GRH/Arithmetic/Polynomials/RootCount.root_degree_one`) is open.
+The generic running-sum lemmas `agg_le_agg`, `agg_extend`, and `agg_mono` live in
+`AnalyticNumberTheory/Riemann/AggregateOrder.lean`. The matching lower bound (equality) is proved
+in `RootDegreeLower`.
 -/
 
 set_option autoImplicit false
@@ -44,55 +45,6 @@ open LeanProofs.IPRA.PTm (monus num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
-
-/-! ## Running sums: termwise comparison and a vanishing tail -/
-
-/-- Termwise comparison of two running sums, the terms compared at a fresh counter below `J`. -/
-theorem agg_le_agg {ctx ctx' : List String} {nm nm' : String} (b : E (nm :: ctx)) (b' : E (nm' :: ctx'))
-    (w : Fin ctx.length → PTm k) (w' : Fin ctx'.length → PTm k) (J : PTm k)
-    {ws : Fin ctx.length → PTm (k + 1)} {ws' : Fin ctx'.length → PTm (k + 1)}
-    (hws : (fun i => Syn.shift (w i)) = ws) (hws' : (fun i => Syn.shift (w' i)) = ws')
-    (h : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift J) ⟶
-      le (bodyAt b (var 0) ws) (bodyAt b' (var 0) ws')) :
-    Γ ⊢[PRAAx] le (aggAt .total b J w) (aggAt .total b' J w') := by
-  subst hws hws'
-  let P : Fm PTm (k + 1) := le (aggAt .total b (var 0) (fun i => Syn.shift (w i)))
-    (aggAt .total b' (var 0) (fun i => Syn.shift (w' i)))
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, subst_le, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact le_congr (agg_zero_total _ _).eqSymm (agg_zero_total _ _).eqSymm (le_refl zero)
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, subst_le, subst_aggAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    exact .impI (le_congr (agg_sum_succ _ _ _).eqSymm (agg_sum_succ _ _ _).eqSymm
-      (Common.add_le_add Prf.hyp1 (.impE h.wk.wk Prf.hyp0)))
-  have hJ := qfIndUpTo (P := P) J (le_QF _ _) base step
-  simpa only [P, subst_le, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hJ
-
-/-- Terms vanishing from `g` on leave the running sum at its value at `g`. -/
-theorem agg_extend {ctx : List String} {nm : String} (b : E (nm :: ctx)) (w : Fin ctx.length → PTm k)
-    (g : PTm k) {J : PTm k} (hgJ : Γ ⊢[PRAAx] le g J) {ws : Fin ctx.length → PTm (k + 1)}
-    (hws : (fun i => Syn.shift (w i)) = ws)
-    (h : Γ.map Fm.shift ⊢[PRAAx] bodyAt b (Syn.shift g + var 0) ws ≐ zero) :
-    Γ ⊢[PRAAx] aggAt .total b J w ≐ aggAt .total b g w := by
-  subst hws
-  let P : Fm PTm (k + 1) := aggAt .total b (Syn.shift g + var 0) (fun i => Syn.shift (w i)) ≐
-    aggAt .total b (Syn.shift g) (fun i => Syn.shift (w i))
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, Fm.subst_eq, subst_aggAt, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift]
-    exact aggAt_bound_congr .total b w (add_zero g)
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift (monus J g)) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, Fm.subst_eq, subst_aggAt, PTm.subst_add, Syn.subst_var, Syn.repl_zero,
-      subst_repl_shift]
-    refine .impI ?_
-    exact (aggAt_bound_congr .total b _ (add_succ _ _)).eqTrans ((agg_sum_succ b _ _).eqTrans
-      ((congrAdd Prf.hyp1 h.wk.wk).eqTrans (add_zero _)))
-  have hJ := qfIndUpTo (P := P) (monus J g) trivial base step
-  simp only [P, Fm.subst_eq, subst_aggAt, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at hJ
-  exact (aggAt_bound_congr .total b w (eq_add_of_le hgJ)).eqTrans hJ
 
 /-! ## The mask and the labels -/
 
