@@ -812,6 +812,7 @@ import IPRADerivations.Algebra.FiniteSeries.RescalePower
 import IPRADerivations.Algebra.FiniteSeries.RescaleFamily
 import IPRADerivations.Algebra.FiniteSeries.RescaleForms
 import IPRADerivations.Algebra.FiniteSeries.RescaleScalarDegree
+import IPRADerivations.Algebra.FiniteSeries.RescaleDilation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProductRescale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedProduct
 import IPRADerivations.Algebra.FiniteSeries.WordTwist
