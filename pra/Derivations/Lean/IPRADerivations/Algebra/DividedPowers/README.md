@@ -481,6 +481,11 @@ by evaluating the differentiated curve equation at zero. The linear
 coefficient of V is its square. Over a reduced ring a zero linear
 coefficient forces the full Jacobian to vanish.
 
+[OddMapContraction](OddMapContraction.lean) removes a Frobenius
+factor in characteristic p over an integral domain. It contracts
+both coordinate polynomials and the [remaining velocity](../PolynomialFrobeniusFactors.lean).
+The source parameter becomes u^p, and the target stays fixed.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
