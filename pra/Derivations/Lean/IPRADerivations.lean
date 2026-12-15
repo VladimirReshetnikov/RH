@@ -658,7 +658,6 @@ import IPRADerivations.Algebra.FiniteSeries.RootPowerBlocks
 import IPRADerivations.Algebra.FiniteSeries.RationalRootSeries
 import IPRADerivations.Algebra.FiniteSeries.QuadraticTaylorResidue
 import IPRADerivations.Algebra.FiniteSeries.RationalInput
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridInput
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueProducts
 import IPRADerivations.Algebra.FiniteSeries.RationalRootProduct
@@ -16958,6 +16957,10 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticExpone
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticSeries
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticRatio
 import IPRADerivations.Algebra.DividedPowers.SepticSquareSeries
+import IPRADerivations.Algebra.DividedPowers.SepticGridInput
+import IPRADerivations.Algebra.FiniteSeries.RationalPrefactorPower
+import IPRADerivations.Algebra.FiniteSeries.InertCyclicGrid
+import IPRADerivations.Algebra.DividedPowers.SepticGridPower
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalThetaSeries
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticScaling
 

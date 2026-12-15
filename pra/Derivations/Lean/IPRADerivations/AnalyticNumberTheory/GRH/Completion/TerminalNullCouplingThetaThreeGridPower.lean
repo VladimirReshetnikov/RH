@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridTable
-import IPRADerivations.Algebra.FiniteSeries.RationalRootWordRead
-import IPRADerivations.Algebra.FiniteSeries.RationalWordDilation
+import IPRADerivations.Algebra.FiniteSeries.RationalPrefactorPower
 
 /-! # Read any power of the period-five grid with an integral prefactor
 
@@ -62,8 +61,7 @@ theorem three_grid_power (v : FamilyNetwork n) (b d s t A r e j : PTm n)
   intro p H k q D F z L K u T X Z M Y E B C W N P value ha
   have hp : Γ ⊢[PRAAx] Primes.prime p := prime_num 3 1 (by decide) (by decide) (by decide)
   obtain ⟨hq,hF,hT,_⟩ := three_trace_inputs k s t (le_trans hd (le_add_left d d))
-  exact scaled_word_power_read p k F T t X d L _ _ W B r e j hp hq hF hT
-    (integral_word_dilation _ _ _ _ _ _ _ _ _ hp ha)
+  exact integral_word_power_read p k F T t X d L A _ B r e j hp hq hF hT ha
     (three_grid_rational_words v b d s t hd) hr w hj
 
 #print axioms three_grid_power

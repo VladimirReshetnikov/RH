@@ -1444,7 +1444,10 @@ separates taking the residue from multiplying by the clearing power.
 [RationalWordTable](RationalWordTable.lean) constructs the rational
 polynomial and the modular input from a single table indexed by exponent
 words. [RationalWordDilation](RationalWordDilation.lean) proves their
-comparison under dilation by p.
+comparison under dilation by p. [RationalPrefactorPower](RationalPrefactorPower.lean)
+uses the same integral prefactor for every retained word of a power.
+[InertCyclicGrid](InertCyclicGrid.lean) specializes the rational Fourier
+table to an orbit of period p²−1.
 
 [ScalarResidueInput](ScalarResidueInput.lean) recovers the scalar input
 test from a single projected row. The two directions use the same

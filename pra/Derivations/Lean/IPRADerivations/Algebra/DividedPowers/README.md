@@ -942,6 +942,11 @@ by z² changes the forcing to bz⁴ and the linear coefficient to Cz².
 column with an integer history when these parameters come from integers.
 The proof uses no inverse of z.
 
+[SepticGridInput](SepticGridInput.lean) proves the input comparison
+at every prime at least three. [SepticGridPower](SepticGridPower.lean)
+uses it to read positive powers of the period p²−1 product with a
+common integral prefactor.
+
 [SepticSquareSeries](SepticSquareSeries.lean) identifies the rescaled
 quartic curve for primes congruent to 5, 13 or 17 modulo 28 with the
 same rational table used at three. Its exponential factor is exp(2Z²).

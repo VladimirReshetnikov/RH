@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridInput
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridSeries
+import IPRADerivations.Algebra.DividedPowers.SepticGridInput
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridLift
 
 /-! # An explicit rational coefficient for the five-row product at three
@@ -59,7 +60,7 @@ theorem three_grid_vector (v : FamilyNetwork n) (b d i : PTm n)
   let K := ReducedResidues.labels H
   let Y := series p d (integerTheta 56 septicLinear d) (pairT (num 6) zero)
   exact cleared_words_at (cyclic_grid_lift p (d+d) H d L z.Q K (frameInverse p H one)
-    (b*z.m) Y hp hq hm fit (three_grid_prefix (d+d) d)) hi
+    (b*z.m) Y hp hq hm fit (Cleared.septic_grid_prefix p (d+d) H _ _ _ d hp (le_refl _))) hi
 
 theorem three_grid_rational_entry (v : FamilyNetwork n) (b d s t i : PTm n)
     (hd : Γ ⊢[PRAAx] le one d)
