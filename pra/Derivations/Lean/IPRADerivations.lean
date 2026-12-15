@@ -964,6 +964,9 @@ import IPRADerivations.Algebra.FiniteSeries.WordResidual
 import IPRADerivations.Algebra.FiniteSeries.WordSums
 import IPRADerivations.Algebra.FiniteSeries.WordIndicator
 import IPRADerivations.Algebra.FiniteSeries.TupleProduct
+import IPRADerivations.Foundations.RuntimePermutationInvariant
+import IPRADerivations.Algebra.FiniteSeries.ProductSwap
+import IPRADerivations.Algebra.FiniteSeries.ProductPermutation
 import IPRADerivations.Algebra.FiniteSeries.ProductFactors
 import IPRADerivations.Algebra.FiniteSeries.WeightedProduct
 import IPRADerivations.Algebra.FiniteSeries.WeightedFactors

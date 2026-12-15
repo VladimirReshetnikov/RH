@@ -2,12 +2,13 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **372 Lean modules** (353 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **373 Lean modules** (354 at the top level plus 5 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.
 - [Block complements](BlockComplement.lean) compute the remaining multiples of a block size after division with remainder.
+- [Permutation invariance](RuntimePermutationInvariant.lean) extends a proof for adjacent swaps to every checked permutation word.
 - [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.
 - [Sequence histories](SequenceHistory.lean) allow an update to read all previous entries. [Prefix induction](SequencePrefix.lean) proves agreement through a variable cutoff. [Truncation](SequenceTruncation.lean) represents this agreement by a code equality.
 - [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries. The same criterion works for packed vectors whose entry programs are given by existence proofs.

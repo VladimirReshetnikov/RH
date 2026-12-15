@@ -35,6 +35,7 @@ itself has no GRH imports.
 | Sum the outer convolution through order `m` | [IteratedProducts](IteratedProducts.lean), [TotalOrder](TotalOrder.lean) |
 | Extend sums by zero terms and replace the triangle with a full product | [Extend](Extend.lean), [Rectangle](Rectangle.lean), [GradedProduct](GradedProduct.lean) |
 | Split sums into equal blocks and flatten a product of two sums | [Blocks](Blocks.lean), [CartesianSums](CartesianSums.lean) |
+| Reindex a product by a checked permutation | [ProductSwap](ProductSwap.lean), [ProductPermutation](ProductPermutation.lean) |
 | Expand a product of sums or a power as a sum over ordered tuples | [TupleProduct](TupleProduct.lean), [TupleChoices](TupleChoices.lean), [TupleSums](TupleSums.lean), [TupleExpansion](TupleExpansion.lean) |
 | Multiply single monomials and handle truncation | [Monomial](Monomial.lean), [MonomialShift](MonomialShift.lean), [MonomialProduct](MonomialProduct.lean) |
 | Read a sum of monomials and count equal addresses | [OccurrenceList](OccurrenceList.lean), [OccurrenceCount](OccurrenceCount.lean) |
