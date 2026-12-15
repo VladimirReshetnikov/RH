@@ -578,8 +578,8 @@ uses the weighted root with parameter −1/2 and inverse −2. From a
 comparison after clearing by 3ᵈ it derives integrality after clearing
 by 3²ᵈ and the scalar target equality after multiplication by the degree
 factor. [three_matrix_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixTarget.lean)
-applies this to the selected common source entry for positive d = 4j
-and positive exponent c u². It assumes a prefactor integral at three,
+originally applied this to the selected common source entry for positive d = 4j
+and positive exponent c u². It assumed a prefactor integral at three,
 a rational comparison for the substituted row product, and the equality
 of the proposed global coefficient G to the rational read.
 
@@ -587,3 +587,23 @@ To use this for the complete network one still needs the actual reduced
 matrix, the row product comparison, the identity for G, and the match
 between the matrix source and the network source. Other degrees and the
 determinant estimates remain separate obligations.
+
+## Constructing the substituted product at three
+
+[three_matrix_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixTarget.lean)
+now takes a rational table Z of linear forms. On the packed prefix,
+each row must agree with the corresponding modular matrix form at
+precision 3²ᵈ with clearing exponent zero. The fixed univariate
+series automatically satisfies its own clearing bound.
+
+For a position of degree j, the [single-row calculation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalLinearEvaluation.lean)
+multiplies the j-th series coefficient by the entry in the j-th
+power of the form. It writes exact zeros at excluded positions.
+[Multiplying these evaluations](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalFormProduct.lean)
+constructs B and proves the product comparison inside iPRA. The
+number of rows and the exponent are both variable.
+
+The rational prefactor, the matrix and matching rational rows still
+need to be chosen for the network. The source identification, the
+identity for G, the other degrees and the determinant estimates at
+N and 2N remain open.

@@ -941,6 +941,8 @@ to multiply the rational polynomials through a fixed degree.
 each factor suffices to compare the entire product, including the
 empty family. With `scaled_form_product` each input comparison is a
 single substitution into the univariate series.
+[RationalFormProduct](RationalFormProduct.lean) reduces this to one
+series comparison and the integral linear forms.
 
 [RationalRootWordRead](RationalRootWordRead.lean) reads one coefficient
 of a prefactor times a positive power. The rational expression is

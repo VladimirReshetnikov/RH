@@ -1,10 +1,13 @@
+import IPRADerivations.Algebra.FiniteSeries.RationalFormProduct
+import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeIntegralRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeTarget
 
 /-! # Matrix read and full-precision integrality for a rational target at three
 
-The rational value can be identified with a proposed global coefficient
-inside iPRA. Its two required conclusions then hold for that coefficient. -/
+Given a rational table of integral linear forms Z matching the modular
+matrix rows, construct the rational product B. Identifying the selected
+coefficient with G gives both required conclusions. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000
@@ -19,6 +22,8 @@ open TableRing
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Analysis.RationalQuadraticExponential (series)
 open LeanProofs.IPRA.PTm (num)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num)
+open Primes (prime)
 open TerminalJetExponential (inertDegree)
 open ModularArithmetic (primePowerInverse)
 open MinorSubst (volume degreeWord)
@@ -30,7 +35,7 @@ open LeanProofs.IPRA.Analysis.RationalPolynomialPrimeIntegral (coefficients)
 
 variable {Γ : List (Fm PTm 1)}
 
-theorem three_matrix_target (v : FamilyNetwork 1) (H c b S d u M e j A B G : PTm 1)
+theorem three_matrix_target (v : FamilyNetwork 1) (H c b S d u M e j A Z G : PTm 1)
     (atThree : v.p = num 3) (hd : Γ ⊢[PRAAx] le one d)
     (w : Γ ⊢[PRAAx] degreeWord d (volume v.Q b v.m) e d)
     (degree : Γ ⊢[PRAAx] d ≐ num 4*j) (hr : Γ ⊢[PRAAx] le one (c*(u*u))) :
@@ -51,15 +56,24 @@ theorem three_matrix_target (v : FamilyNetwork 1) (H c b S d u M e j A B G : PTm
     let P := commonSource U v H c b D d R S (threeSourceTable S d L C) u (var 0)
     let i := LeanProofs.IPRA.Algebra.FiniteSeries.wordIndex d L e d
     let Y := series p d (integerTheta 56 septicLinear d) (pairT (num 6) zero)
-    let Q := formProduct l q D R S d L (b*v.m*H) (var 0) (scaledRationalSeries p k D R S X d Y)
+    let B := rationalFormProduct d L (b*v.m*H) Z Y
     let T := scalarVector q D (pred q) (actionScalar q D R S two)
     let value := threeWordRead d L (rationalWordTable d L A) B c u e j
     (Γ ⊢[PRAAx] coefficients p A (Algebra.FiniteSeries.wordBlock d L)) →
-    (Γ ⊢[PRAAx] scaledWords p k D R S X d L B Q) →
+    (Γ ⊢[PRAAx] integralForms l p k D R S X d L (b*v.m*H) Z (var 0)) →
     (Γ ⊢[PRAAx] G ≐ value) →
     (Γ ⊢[PRAAx] integral p (multiply (natCode q) G) ⋏
       monicMul q D R S (degreeFactor q D R S X T D d) (entry P i) ≐ target p d D R S G) := by
-  intro k L p q D R X y a K V l U C P i Y Q T value ha hb eq
+  intro k L p q D R X y a K V l U C P i Y B T value ha hz eq
+  have hp : Γ ⊢[PRAAx] prime p := prime_num 3 1 (by decide) (by decide) (by decide)
+  have hk : Γ ⊢[PRAAx] le one k := le_trans hd (le_add_left d d)
+  have hq := le_trans hp.andE₁ (le_base_pw hk)
+  have hD := le_trans Common.one_le_two (inert_three_width (Γ := Γ) (n := 1))
+  have hR := weighted_root_lt q p D (pred q * primePowerInverse p k two) (le_trans Common.one_le_two hq) hD
+  have hs := Analysis.RationalQuadraticExponential.series_prefix p k D R S X d
+    (integerTheta 56 septicLinear d) (pairT (num 6) zero) _ hp (le_refl _) (.eqRefl _)
+  have hb := scaled_linear_product l _ _ _ _ _ _ _ _ _ _ _ _ _ hp hq hD hR hz hs
+    (matrix_linear_forms q D R S d L M (b*v.m*H))
   apply three_scaled_target d S G (entry P i) hd
   exact scaled_entry_congr eq (.eqRefl _) (three_integral_read v H c b S d u M e j A B atThree hd w degree hr ha hb)
 
