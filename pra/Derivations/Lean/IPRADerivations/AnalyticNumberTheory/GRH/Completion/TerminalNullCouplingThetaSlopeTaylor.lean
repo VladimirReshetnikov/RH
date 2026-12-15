@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveSlope
-import IPRADerivations.Algebra.FiniteSeries.TaylorLinearQuadratic
+import IPRADerivations.Algebra.DividedPowers.TranslatedSlope
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
 
 /-! # One coefficient list for every slope evaluation
@@ -26,21 +26,7 @@ open LeanProofs.IPRA.Algebra.DividedPowers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def slopeData (p k F R S d a h : PTm n) :=
-  let q := pw p k
-  linearQuadraticData q F (clearedCurve p k F R S a (coeffZero q F) d)
-    (p * pred q) (coeffScale q F (p * two) h)
-ipra_subst slopeData [pw,subst_linearQuadraticData,subst_clearedCurve,subst_coeffZero,subst_coeffScale]
-
-def slopeBody : PTm 2 := linearQuadraticBody readV
-
-theorem slope_coefficient (p k F R S d a h j : PTm n) :
-    let q := pw p k
-    let C := clearedCurve p k F R S a (coeffZero q F) d
-    Γ ⊢[PRAAx] inst2 slopeBody j (slopeData p k F R S d a h) ≐
-      coeffAdd q F (select (eqb j zero) (coeffScale q F (p * pred q) (inst2 readV (pred j) C))
-        (coeffZero q F)) (select (eqb j two) (coeffZero q F) (coeffScale q F (p * two) h)) :=
-  linear_quadratic_at _ _ _ _ _ _ _
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared (slopeData subst_slopeData slopeBody slope_coefficient)
 
 theorem curve_slope_taylor (p k F R S X d L a h B : PTm n)
     (hq : Γ ⊢[PRAAx] le two (pw p k)) (hF : Γ ⊢[PRAAx] le one F)
@@ -56,7 +42,6 @@ theorem curve_slope_taylor (p k F R S X d L a h B : PTm n)
     (jet_act_scaled_coeff _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hq)).eqSymm).eqTrans ?_
   exact taylor_linear_quadratic _ _ _ _ _ _ _ _ _ _ _ _ hq hF hR low (le_refl _)
 
-#print axioms slope_coefficient
 #print axioms curve_slope_taylor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

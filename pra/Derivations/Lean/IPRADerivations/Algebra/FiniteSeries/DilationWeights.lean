@@ -1,20 +1,23 @@
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeWeights
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjection
 
-/-! # Cancelling the derivative weight at double precision
+/-! # Derivative weights for dilation by a prime
 
-From degree two on, the weight multiplied by p is j·p^j.
-Cancelling this scalar in each retained coordinate recovers the
-projected coefficient, including when p divides j. -/
+For j ≥ 2 the positive weight w satisfies p w = j p^j.
+At precision p^(2d), j ≤ d, the product p w can be cancelled
+before projecting to any initial segment modulo p. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (project_at)
 open Primes (prime)
 open Fermat (subst_prime)
 open PrimePowerCancellation (cancel_index_power)
@@ -24,6 +27,12 @@ open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def derivativeWeight : PTm 2 := var 1 * (var 0 * pw (var 1) (monus (var 0) two))
+
+theorem derivative_weight_at (i p : PTm n) :
+    Γ ⊢[PRAAx] inst2 derivativeWeight i p ≐ p * (i * pw p (monus i two)) := by
+  ipra_eval [derivativeWeight,pw,monus]
 
 theorem derivative_weight_mul (p j : PTm n) (hj : Γ ⊢[PRAAx] le two j) :
     Γ ⊢[PRAAx] inst2 derivativeWeight j p * p ≐ j * pw p j := by
@@ -55,8 +64,9 @@ theorem slope_cancel (p d j D I A B : PTm n)
   exact (scalar_vector_at _ _ _ _ _ high).eqSymm.eqTrans
     ((entry_congr eq (.eqRefl _)).eqTrans (scalar_vector_at _ _ _ _ _ high))
 
+#print axioms derivative_weight_at
 #print axioms derivative_weight_mul
 #print axioms derivative_weight_pos
 #print axioms slope_cancel
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

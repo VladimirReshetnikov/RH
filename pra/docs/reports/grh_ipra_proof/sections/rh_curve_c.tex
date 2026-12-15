@@ -792,10 +792,10 @@ The declarations are the following. The coordinate change is \adecl{TerminalNull
 
 \subsubsection{Reading the two outputs}\label{rh:acct:reading-the-two-outputs}
 
-For j \textgreater{} p the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTargetHigh.lean}{shifted curve recurrence}
+For j \textgreater{} p the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSlope.lean}{shifted curve recurrence}
 identifies the right side at j with p(j−1) times the slope target.
 The left side has the same multiplier on the weighted coefficient
-of the outer sum at Y. This proves the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogRowsSecond.lean}{comparison for all rows}
+of the outer sum at Y. This proves the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ProjectedLogRows.lean}{comparison for all rows}
 required by the preceding section.
 
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLogProjection.lean}{Projection}
@@ -807,7 +807,7 @@ cover every d ≥ 1. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/An
 and the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertPolynomialTests.lean}{polynomial version}
 supply the same coefficient to the projected correction.
 
-The declarations are \adecl{TerminalNullCouplingThetaSlopeTargetHigh}{slope_target_high} for the right side, and \adecl{TerminalNullCouplingThetaLogRowsSecond}{log_rows_second} for the rows: from the equation \code{logSecondEquation p k D R S d a H}, which is the second derivative identity for \(L=X^{p+1}H(pz)\) with \texttt{G} the class \(p-1\) part of the translated \texttt{x} column, it derives \code{logRows} for \texttt{H}. The projection is \code{project_log_outer_sum} and \code{project_log_outer_raw} (the latter uses \code{parameterEquation} with exponent \(p^2\)), the scalar is \code{projected_log_leading}, and \code{inert_log_projection} applies them to the series \code{inertLogSeries}, the outer sum at the divided curve parameter.
+The declarations are \amod{Algebra/DividedPowers/TranslatedSlope}{TranslatedSlope.slope_target_high} for the right side, and \amod{Algebra/DividedPowers/ProjectedLogRows}{ProjectedLogRows.projected_log_rows_second} for the rows: from the equation \code{projectedLogSecond p k D R S X d a H}, which is the second derivative identity for \(L=X^{p+1}H(pz)\) with \texttt{G} the class \(p-1\) part of the translated \texttt{x} column, it derives \code{logRows} for \texttt{H}. The projection is \code{project_log_outer_sum} and \code{project_log_outer_raw} (the latter uses \code{parameterEquation} with exponent \(p^2\)), the scalar is \code{projected_log_leading}, and \code{inert_log_projection} applies them to the series \code{inertLogSeries}, the outer sum at the divided curve parameter.
 
 The statement of \code{inert_log_data} is: for \texttt{p} prime, \(p\ge3\), \(d\ge1\), the inert packet (\(D=I=p^2-1\)), \code{curveDilation p d D D R S V a}, a series \texttt{E} of order at least two with \texttt{T\ =\ H(y)}, and the input test \code{curveInputTest p d D D R S a C} for some \texttt{C}, the formula \code{inertLogResult p d R S V a h (inertLogCoefficient p d R S U a E)} holds. The symmetry and derivative version \adecl{TerminalNullCouplingThetaInertDerivativeLog}{inert_derivative_log} has the hypotheses of \code{inert_derivative_equation} (Section~\ref{rh:acct:one-derivative-in-the-inert-case}) with \texttt{p} odd, and adds \code{inertLogResult} to its conclusion. The polynomial version \adecl{TerminalNullCouplingThetaInertPolynomialTests}{inert_polynomial_tests} has the hypotheses of \code{inert_polynomial_twist} (Section~\ref{rh:acct:the-two-inert-tests}) and adds \code{inertLogResult} to its conclusion, which then consists of the packet, the dilation, the integral twist, the slope tests and the projected correction table.
 

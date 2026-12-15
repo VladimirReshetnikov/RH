@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogRowsSecond
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogRemainders
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedDilation
 import IPRADerivations.Algebra.FiniteSeries.CongruencePeriod
 import IPRADerivations.Algebra.DividedPowers.OrdinaryLogDilation
@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 
 open_ipra
 open LeanProofs.IPRA.Algebra.DividedPowers.Cleared
-  (projectedLogSeries subst_projectedLogSeries projected_log_second)
+  (projectedLogSeries subst_projectedLogSeries projectedLogSecond projected_log_second)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
@@ -50,7 +50,8 @@ theorem inert_log_second (p d R S U V a C E : PTm n)
           (coordinateGenerator q D R S d E))
     (test : let D := inertDegree p
       Γ ⊢[PRAAx] curveInputTest p d D D R S a C) :
-    Γ ⊢[PRAAx] logSecondEquation p (d+d) (inertDegree p) R S d a (inertLogSeries p d R S U a E) := by
+    Γ ⊢[PRAAx] projectedLogSecond p (d+d) (inertDegree p) R S
+      (MonicBasis.basis (pw p (d+d)) (inertDegree p) one) d a (inertLogSeries p d R S U a E) := by
   let D := inertDegree p
   unfold parameterPacket at packet
   ipra_rcases packet as ⟨_,_,_,hD,_,_,hR,_,root,_⟩

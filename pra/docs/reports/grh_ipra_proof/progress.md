@@ -1413,3 +1413,13 @@ then hold together at width 4(p²−1). The logarithm reduces to the
 horizontal derivative at p−1 acting on the (p+1)st power of the linear
 Frobenius series. Its short truncations vanish by order. Comparing the
 result with the slope correction in this same algebra remains necessary.
+
+## A common high-degree comparison
+
+[projected_log_row_at](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ProjectedLogRows.lean)
+proves the slope comparison above degree two for any positive period,
+any rescaling element X and any coefficient width. Both the inert
+and ramified comparisons use this result. At the quartic parameter,
+the second derivative now gives the required comparison above p,
+with p(j−1) still multiplying both sides. Removing the multiplier
+while preserving the projection requires a correction at full width.

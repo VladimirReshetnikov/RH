@@ -228,7 +228,7 @@ total degree.
 \subsubsection{The common coefficient test}\label{rh:acct:the-common-coefficient-test}
 
 Put \texttt{m\ =\ p−1} in the odd ramified case and \texttt{m\ =\ p²−1} in the inert
-case. Use the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean}{coefficient formula} (\code{slope_coefficient}) to set
+case. Use the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSlope.lean}{coefficient formula} (\code{slope_coefficient}) to set
 \texttt{u₀\ =\ 0} and \texttt{uⱼ\ =\ −p\ V\_\allowbreak{}\{j−1\}\ +\ {[}j=2{]}\ 2ph} for \texttt{j\ \textgreater{}\ 0}.
 \adecl{TerminalNullCouplingThetaSlopeRows}{slopeRows} asks for the following equalities
 in the original coefficient algebra through degree \texttt{d}.
@@ -382,7 +382,7 @@ is \texttt{−R}. The root equation forces all coordinates of \texttt{R} to vani
 modulo \texttt{p}. We may therefore \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPacketWidth.lean}{change the projection width} (\code{packet_width})
 from \texttt{I} to \texttt{b} for this calculation.
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeInitial.lean}{initial velocity} (\code{slope_initial}) makes degrees zero and
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedSlope.lean}{initial velocity} (\code{slope_initial}) makes degrees zero and
 one automatic. For each \texttt{2\ ≤\ j\ ≤\ d} put
 
 \begin{verbatim}
@@ -419,7 +419,7 @@ For a reduced target and \(2\le j\le d\) the two checks are also sufficient (\co
   The first gcd check gives a \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaVectorCriteria.lean}{simultaneous solution} (\code{vector_sufficient}).
 \item
   On the first \texttt{b} coordinates the stronger gcd gives solutions
-  divisible by \texttt{p}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeZero.lean}{Every solution} (\code{slope_zero_sufficient}) vanishes
+  divisible by \texttt{p}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/DilationVanishing.lean}{Every solution} (\code{slope_zero_sufficient}) vanishes
   there modulo \texttt{p}. Indeed \texttt{0\ \textless{}\ cp\ =\ j\ p\^{}j\ \textless{}\ q}, so even
   multiplication by \texttt{cp} modulo \texttt{q} \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerCancellation.lean}{determines the input modulo p} (\code{cancel_index_power}).
 \item

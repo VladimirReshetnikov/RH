@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeProgram
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeZero
+import IPRADerivations.Algebra.FiniteSeries.DilationVanishing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaVectorCriteria
 
 /-! # Two divisibility checks for a single slope

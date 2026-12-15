@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeDivisibility
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeInitial
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 
 /-! # The bounded test through degree d
 
@@ -13,6 +13,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (translated_slope_target_zero translated_slope_target_reduced)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
@@ -58,15 +59,12 @@ theorem slope_target_zero (p d D R S a h m j : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p (d+d)) D))
     (hj : Γ ⊢[PRAAx] lt j two) :
     let q := pw p (d+d)
-    Γ ⊢[PRAAx] slopeTarget q p D R S m (slopeData p (d+d) D R S d a h) j ≐ digitRows q D zero := by
-  have z := slope_initial p (d+d) D R S d a h j hp hq hD hR hj
-  refine (scalar_right_congr _ _ _ (mul_pair_congr _ _ _ _ z (.eqRefl _))).eqTrans ?_
-  exact (scalar_right_congr _ _ _ (empty_left_product _ _ _ _ _)).eqTrans (scalar_zero_vec _ _ _)
+    Γ ⊢[PRAAx] slopeTarget q p D R S m (slopeData p (d+d) D R S d a h) j ≐ digitRows q D zero :=
+  translated_slope_target_zero p d D R S (MonicBasis.basis (pw p (d+d)) D one) a h m j hp hq hD hR hj
 
 theorem slope_target_reduced (q p D R S m y j : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] scalarVector q D one (slopeTarget q p D R S m y j) ≐ slopeTarget q p D R S m y j := by
-  unfold slopeTarget
-  ipra_rw [scalar_vector_multiply _ _ _ _ _ hq,one_mul] using [subst_scalarVector]
+    Γ ⊢[PRAAx] scalarVector q D one (slopeTarget q p D R S m y j) ≐ slopeTarget q p D R S m y j :=
+  translated_slope_target_reduced q p D R S (MonicBasis.basis q D one) m y j hq
 
 #print axioms slope_tests_of_rows
 #print axioms slope_target_zero

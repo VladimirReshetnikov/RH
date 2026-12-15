@@ -1,7 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedLogRow
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeTargetHigh
-import IPRADerivations.Algebra.FiniteSeries.JetEulerDilation
-import IPRADerivations.Algebra.FiniteSeries.LogSecondTarget
+import IPRADerivations.Algebra.DividedPowers.ProjectedLogRows
 
 /-! # High ramified rows from the second derivative
 
@@ -16,6 +14,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projected_log_row_at)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -66,23 +65,10 @@ theorem ramified_log_row_second_at (p k D R S d a h H j : PTm n)
   let q := pw p k
   let X := MonicBasis.basis q D one
   let I := CurveBranch.ramified.period p
-  let A := congruencePart q D (succ d) I (pred p) (translatedX p k D R S d a)
-  have pos := le_trans Common.one_le_two hq
   have base := le_trans hp.andE₁ (le_base_pw (le_refl one))
   have hI : Γ ⊢[PRAAx] le one I :=
     Common.le_of_lt_succ (le_congr (.eqRefl _) (Common.pos_of_two_le base) base)
-  have hj₂ := le_of_lt high
-  have left := jet_euler_second_factored q D R S (succ d) p (generatorPower q D R S (p+one))
-    H j _ pos hD hj (derivative_weight_mul p j hj₂)
-  have right := log_second_target_at q D R S (succ d) p X A j hq hD hR hj₂ hj
-  have row := slope_coefficient_high p k D R S d a h j hp hq hD hR high (Common.le_of_lt_succ hj)
-  have index := (eq_add_of_le hj₂).eqTrans (add_comm _ _)
-  have shift : Γ ⊢[PRAAx] succ p ≐ pred p + two :=
-    (congrSucc (prime_eq_succ_pred hp)).eqTrans (by ipra_ring)
-  have live := lt_of_le_of_lt (Common.monus_le_self j two) hj
-  have target := degree_class_product_transfer q D R S (succ d) I (monus j two) (pred p) two j
-    (succ p) (generatorPower q D R S j) _ _ _ _ pos hD hI live index shift row
-  exact left.eqSymm.eqTrans (eq.eqTrans (right.eqTrans ((scale_mul _ _ _ _ _ pos).eqTrans target.eqSymm)))
+  exact projected_log_row_at p k D I R S X d a h H j hp hq hD hR hI hj high eq
 
 theorem ramified_log_rows_second_high (p k D R S d a h H : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))

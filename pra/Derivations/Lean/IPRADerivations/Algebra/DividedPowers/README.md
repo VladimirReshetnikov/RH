@@ -794,6 +794,14 @@ to contain that derivative. [SepticSquareLog](SepticSquareLog.lean)
 combines this projection with the second derivative and integral twist
 in one quartic algebra.
 
+## From the second derivative to slope coefficients
+
+[TranslatedSlope](TranslatedSlope.lean) computes the two initial rows
+and the rows above degree two, including the shift of the degree class.
+[ProjectedLogRows](ProjectedLogRows.lean) compares the logarithmic and
+slope coefficients at arbitrary rescaling element and positive period.
+The inert specialization reads all degrees above p in one formula.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.DilationWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDerivativeAction
 
 /-! # The degree weight in the derivative of the clearing argument
@@ -22,11 +23,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def derivativeWeight : PTm 2 := var 1 * (var 0 * pw (var 1) (monus (var 0) two))
-
-theorem derivative_weight_at (i p : PTm n) :
-    Γ ⊢[PRAAx] inst2 derivativeWeight i p ≐ p * (i * pw p (monus i two)) := by
-  ipra_eval [derivativeWeight,pw,monus]
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (derivativeWeight derivative_weight_at derivative_weight_mul derivative_weight_pos slope_cancel)
 
 theorem cleared_derivative_weights (p k F R S X d L A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) :
@@ -49,7 +47,6 @@ theorem cleared_derivative_weights (p k F R S X d L A : PTm n)
   refine Prf.eqTrans ?_ (scalar_right_congr _ _ _ act).eqSymm
   ipra_rw [derivative_weight_at] using [subst_coeffScale]
 
-#print axioms derivative_weight_at
 #print axioms cleared_derivative_weights
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.ProjectedLogRows
 import IPRADerivations.Algebra.DividedPowers.FilteredLogProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertLogSecond
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLogData
@@ -17,10 +18,13 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
-open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (projectedLogCoefficient subst_projectedLogCoefficient)
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+  (projectedLogCoefficient subst_projectedLogCoefficient projectedLogSecond
+    subst_projectedLogSecond projected_log_row_second)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
+open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalJetExponential (inertDegree inert_square subst_inertDegree)
@@ -82,8 +86,16 @@ theorem inert_log_data (p d R S U V a h C E : PTm n)
   let D := inertDegree p
   have second := inert_log_second p d R S U V a C E hp h₃ hd packet dil he change test
   have dim := packet.andE₂.andE₂.andE₂.andE₂.andE₂
-  have rows := log_rows_second p (d+d) D R S d a h _ hp packet.andE₂.andE₁
-    (le_trans Common.one_le_two dim.andE₁) dim.andE₂.andE₁ second
+  have hq := packet.andE₂.andE₁
+  have hD := le_trans Common.one_le_two dim.andE₁
+  have hR := dim.andE₂.andE₁
+  have rows : Γ ⊢[PRAAx] logRows (pw p (d+d)) p D R S
+      (slopeData p (d+d) D R S d a h) d (inertLogSeries p d R S U a E) := by
+    dsimp only [D]
+    unfold logRows
+    ipra_enter [hj,high] with [hp,hq,hD,hR,second] using [subst_prime,pw,subst_slopeData,
+      subst_projectedLogSecond,MonicBasis.subst_basis,subst_inertDegree,subst_inertLogSeries]
+    exact projected_log_row_second _ _ _ _ _ _ _ _ _ _ _ hp hq hD hR hj high second
   exact log_data p d D D R S U V a h _ _ _ hp (inert_width p hp) packet h₃
     (inert_log_projection p d R S U V a E hp packet dil) rows
 

@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceCriteria
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceMultiples
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeCancellation
+import IPRADerivations.Algebra.FiniteSeries.DilationWeights
 
 /-! # Vanishing of the projected slope
 
@@ -12,9 +12,12 @@ set_option autoImplicit false
 set_option maxHeartbeats 1450000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (project_at)
 open Primes (prime)
 open Fermat (subst_prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
@@ -72,4 +75,4 @@ theorem slope_zero_sufficient (p d j D b A B : PTm n)
 #print axioms slope_zero_necessary
 #print axioms slope_zero_sufficient
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries
