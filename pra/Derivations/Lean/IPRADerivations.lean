@@ -16485,6 +16485,7 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.FiniteExponential
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalSignedPower
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticExponential
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticSeries
+import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalThetaSeries
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticScaling
 
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.FiniteLogarithm
