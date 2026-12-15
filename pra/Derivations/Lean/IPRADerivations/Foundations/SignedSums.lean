@@ -74,6 +74,17 @@ def val (b : ZB) (i x : PTm n) : ZT n := ⟨inst2 b.pos i x, inst2 b.neg i x⟩
 /-- The bounded sum `Σ_{i<N} b(i, x)`. -/
 def sum (b : ZB) (N x : PTm n) : ZT n := ⟨ap2 (sumF b.pos) N x, ap2 (sumF b.neg) N x⟩
 
+theorem subst_val {k m : ℕ} (σ : Fin k → PTm m) (f : ZB) (j y : PTm k) :
+    (f.val j y).subst σ = f.val (Syn.subst σ j) (Syn.subst σ y) := by
+  simp only [ZT.subst,ZB.val,subst_inst2]
+
+theorem subst_sum {k : ℕ} (σ : Fin n → PTm k) (b : ZB) (N x : PTm n) :
+    (b.sum N x).subst σ = b.sum (Syn.subst σ N) (Syn.subst σ x) := by
+  simp only [ZB.sum,ZT.subst,subst_ap2]
+
+#print axioms subst_val
+#print axioms subst_sum
+
 instance : Add ZB := ⟨fun b c => ⟨addBody b.pos c.pos, addBody b.neg c.neg⟩⟩
 instance : Neg ZB := ⟨fun b => ⟨b.neg, b.pos⟩⟩
 instance : Zero ZB := ⟨⟨zero, zero⟩⟩
