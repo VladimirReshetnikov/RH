@@ -837,6 +837,7 @@ import IPRADerivations.Algebra.FiniteSeries.ProjectedCoordinateLeading
 import IPRADerivations.Algebra.DividedPowers.ProjectedCoordinate
 import IPRADerivations.Algebra.FiniteSeries.ScalarInputProjection
 import IPRADerivations.Algebra.DividedPowers.TranslatedActionInput
+import IPRADerivations.Algebra.DividedPowers.DescendedActionInput
 import IPRADerivations.Algebra.PolynomialResidueTransfer
 import IPRADerivations.Algebra.PrincipalResidueDigits
 import IPRADerivations.Algebra.PrincipalResidueLift

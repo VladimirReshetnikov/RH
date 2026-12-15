@@ -725,6 +725,11 @@ denominator inverses for [SepticUnramifiedModel](SepticUnramifiedModel.lean).
 action for the three quartic classes at −7, with one sign for all
 precisions and all weights.
 
+[DescendedActionInput](DescendedActionInput.lean) passes the signed
+action through a descended orbit to the parameter coefficient test.
+The leading index p² is independent of both the coefficient dimension
+and the monic relation in the full reduction.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

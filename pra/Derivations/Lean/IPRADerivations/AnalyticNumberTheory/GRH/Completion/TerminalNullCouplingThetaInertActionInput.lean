@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.DividedPowers.TranslatedActionInput
+import IPRADerivations.Algebra.DividedPowers.DescendedActionInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertInput
 
 /-! # The inert coefficient test from the action of p
@@ -21,7 +21,7 @@ open Coefficients
 open ModularArithmetic (primePowerInverse prime_power_inverse)
 open TerminalJetExponential (inertDegree inert_square)
 open DividedPowers.OrdinaryRing
-open DividedPowers.Cleared (scalarCurveAction translated_input_of_action)
+open DividedPowers.Cleared (scalarCurveAction descended_action_input)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,19 +54,12 @@ theorem inert_input_of_action (φ ψ : PTm 2) (p d S a b J r s x y l m α c W g 
   have hq := le_trans hp.andE₁ (le_base_pw hk)
   have hD := le_trans Common.one_le_two (MonicBasis.inert_degree p hp.andE₁)
   have hR := weighted_root_lt q p D u (le_trans Common.one_le_two hq) hD
-  ipra_rcases data as ⟨split,lin,norm,gen,sym,act⟩
-  have change := inert_coordinate_change φ ψ p (d+d) D D R S d a J r s x y l m α c W g
-    hp hk hD hR hd (inert_square p hp) hc hl hm
-    (.andI split (.andI lin (.andI norm (.andI gen sym))))
   have signed := inert_signed_action q p D S j b hp.andE₁ hq
     (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk) (MonicBasis.inert_degree p hp.andE₁)
     (prime_power_inverse p (d+d) b hp hk hb)
-  let E := inertCoordinate φ ψ p (d+d) D D d a J r s x y l m α g
-  have room : Γ ⊢[PRAAx] lt d (d+d) :=
-    le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add (le_refl d) hd)
-  exact translated_input_of_action p (d+d) D R S d a b E f hp hq (MonicBasis.inert_degree p hp.andE₁)
-    hR hd room (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk)
-    (packet_hom _ _ _ _ _ _ _ _ signed.andE₁) (.andI change.andE₁ (.andI change.andE₂ act))
+  exact descended_action_input φ ψ p d D R S zero zero a b J r s x y l m α c W g f
+    hp hd hD hR (pw_one_le (le_trans Common.one_le_two hp.andE₁) D)
+    (packet_hom _ _ _ _ _ _ _ _ signed.andE₁) hc hl hm data
 
 #print axioms inert_input_of_action
 
