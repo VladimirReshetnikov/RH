@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.RationalVectorScaling
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Algebra.FiniteAlgebra.ClearedCoordinates
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
@@ -66,16 +67,12 @@ theorem rational_add_at (m X Y l : PTm n) (hl : Γ ⊢[PRAAx] lt l m) :
   refine (sequence_decode addBody hl).eqTrans ?_
   ipra_eval [addBody,subst_add,subst_entry]
 
-private def scaleBody : PTm 2 :=
-  multiply (fstT (var 1)) (entry (sndT (var 1)) (var 0))
-
-def rationalScale (m x Y : PTm n) := sequence scaleBody m (pairT x Y)
-ipra_subst rationalScale [subst_sequence]
+def rationalScale (m x Y : PTm n) := RationalVectorScaling.scale m x Y
+ipra_subst rationalScale [RationalVectorScaling.subst_scale]
 
 theorem rational_scale_at (m x Y l : PTm n) (hl : Γ ⊢[PRAAx] lt l m) :
-    Γ ⊢[PRAAx] entry (rationalScale m x Y) l ≐ multiply x (entry Y l) := by
-  refine (sequence_decode scaleBody hl).eqTrans ?_
-  ipra_eval [scaleBody,subst_multiply,subst_entry]
+    Γ ⊢[PRAAx] entry (rationalScale m x Y) l ≐ multiply x (entry Y l) :=
+  RationalVectorScaling.scale_at _ _ _ _ hl
 
 theorem cleared_add_at {p k c m X Y A B l : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hl : Γ ⊢[PRAAx] lt l m)

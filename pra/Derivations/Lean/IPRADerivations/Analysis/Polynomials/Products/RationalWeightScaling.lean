@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.RationalVectorScaling
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedPolynomial
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.PowerMultiples
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.TeichmullerCharacter
@@ -14,9 +15,9 @@ namespace LeanProofs.IPRA.Analysis.RationalConvolutionLinear
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Primes (prime)
-open RationalArithmetic (multiply subst_multiply)
+open RationalArithmetic (multiply)
 open RationalNaturalFractions (inverseNat unitWeight)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply integral_normalize
   integral_sum integralTerms)
@@ -26,16 +27,12 @@ open private integral_congr from
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def scaleBody : PTm 2 :=
-  multiply (fstT (var 1)) (entry (sndT (var 1)) (var 0))
-
-def scaleWeights (z W T : PTm n) := sequence scaleBody T (pairT z W)
-ipra_subst scaleWeights [subst_sequence]
+def scaleWeights (z W T : PTm n) := RationalVectorScaling.scale T z W
+ipra_subst scaleWeights [RationalVectorScaling.subst_scale]
 
 theorem scale_weight_at (z W T i : PTm n) (hi : Γ ⊢[PRAAx] lt i T) :
-    Γ ⊢[PRAAx] entry (scaleWeights z W T) i ≐ multiply z (entry W i) := by
-  refine (sequence_decode scaleBody hi).eqTrans ?_
-  ipra_eval [scaleBody,subst_multiply,subst_entry]
+    Γ ⊢[PRAAx] entry (scaleWeights z W T) i ≐ multiply z (entry W i) :=
+  RationalVectorScaling.scale_at _ _ _ _ hi
 
 theorem integral_scale_weights (p z W T : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hz : Γ ⊢[PRAAx] integral p z) (hw : Γ ⊢[PRAAx] coefficients p W T) :
