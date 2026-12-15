@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ResidueReturn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearAtom
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaNetworkResolution
 
@@ -22,18 +23,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def linearEdges (f : PTm 2) (p F I x A Λ r j : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift r) ⟶
-    inst2 f (scalarVector (Syn.shift p) (Syn.shift F) one
-      (entry (entry (Syn.shift A) (var 0)) (Syn.shift j))) (Syn.shift x) ≐
-    scalarVector (Syn.shift p) (Syn.shift I) one (entry (entry (Syn.shift Λ) (var 0)) (Syn.shift j)))
-ipra_subst linearEdges [subst_inst2,subst_scalarVector,subst_entry,Syn.subst_shift,Syn.shift_subst]
-
-def linearTable (f : PTm 2) (p F I x A Λ r d : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift d) ⟶ linearEdges f (Syn.shift p) (Syn.shift F) (Syn.shift I)
-    (Syn.shift x) (Syn.shift A) (Syn.shift Λ) (Syn.shift r) (var 0))
-ipra_subst linearTable [subst_linearEdges,Syn.subst_shift,Syn.shift_subst]
 
 theorem linear_row (f : PTm 2) (p d Q b m E T B A Λ F I x r j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (perm : Γ ⊢[PRAAx] routes T B Q r)

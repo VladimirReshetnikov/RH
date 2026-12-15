@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearTable
+import IPRADerivations.Algebra.FiniteSeries.SplitResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearNetwork
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaExtendedProjection
 
 /-! # Reduce the rows at full width and return after resolving them
@@ -25,22 +26,6 @@ open Coefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem project_linear (q D p I : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p) (hq : Γ ⊢[PRAAx] le one q)
-    (hd : Γ ⊢[PRAAx] dvd p q) (hi : Γ ⊢[PRAAx] le I D) :
-    Γ ⊢[PRAAx] linearReduction projectBody q D p I (pairT p I) := by
-  refine .andI (.andI ((project_body _ _ _).eqTrans (project_zero _ _ _ _ hi)) ?_) ?_
-  · ipra_enter with [hp,hq,hd,hi] using [subst_homAdd,dvd]
-    unfold homAdd
-    refine (project_body _ _ _).eqTrans ?_
-    exact (project_sum _ _ _ _ _ _ hp hq hd hi).eqTrans
-      (sum_congr _ _ (project_body _ _ _).eqSymm (project_body _ _ _).eqSymm)
-  · unfold homNatScale homScale
-    ipra_enter with [hp,hq,hd,hi] using [subst_inst2,subst_coeffScale,dvd]
-    refine (project_body _ _ _).eqTrans ?_
-    exact (project_scale _ _ _ _ _ _ hp hq hd hi).eqTrans
-      (FiniteSeries.scalar_right_congr _ _ _ (project_body _ _ _).eqSymm)
-
 theorem linear_projection (f g u : PTm 2) (p q F I P T d Q b m E A B Λ r M W H x y v Z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] dvd p q)
     (hi : Γ ⊢[PRAAx] le one I) (hF : Γ ⊢[PRAAx] le one F) (hP : Γ ⊢[PRAAx] lt P (pw p F))
@@ -65,7 +50,6 @@ theorem linear_projection (f g u : PTm 2) (p q F I P T d Q b m E A B Λ r M W H 
   refine (jet_map_congr g N y ((jet_map_congr projectBody N (pairT p F) sum).eqTrans eq)).eqTrans ?_
   exact linear_resolution g p F I P T d Q b m E A B C Λ r M W H y hp hi hF hP perm res lin lift
 
-#print axioms project_linear
 #print axioms linear_projection
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

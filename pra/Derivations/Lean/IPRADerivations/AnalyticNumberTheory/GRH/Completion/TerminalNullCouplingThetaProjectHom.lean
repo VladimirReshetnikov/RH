@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicProjection
 import IPRADerivations.Algebra.FiniteSeries.JetMapSums
+import IPRADerivations.Algebra.FiniteSeries.ProjectCoordinates
 
 /-! Realize the coefficient homomorphism to the truncated characteristic-p packet. -/
 
@@ -18,12 +19,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def projectBody : PTm 2 :=
-  scalarVector (fstT (var 1)) (sndT (var 1)) one (var 0)
-
-theorem project_body (p I A : PTm n) :
-    Γ ⊢[PRAAx] inst2 projectBody A (pairT p I) ≐ scalarVector p I one A := by
-  ipra_eval [projectBody,subst_scalarVector]
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (projectBody project_body projectJet subst_projectJet project_jet_at shrink_scalar)
 
 theorem projection_hom (p Q D I R S s : PTm n)
     (hp : Γ ⊢[PRAAx] le two p) (hQ : Γ ⊢[PRAAx] le two Q) (hd : Γ ⊢[PRAAx] dvd p Q)
@@ -46,15 +43,6 @@ theorem projection_hom (p Q D I R S s : PTm n)
     exact (project_monic_mul _ _ _ _ _ _ _ _ _ hp hQ hd hi hD hR low).eqTrans
       (mul_pair_congr _ _ _ _ (project_body _ _ _).eqSymm (project_body _ _ _).eqSymm)
 
-def projectJet (p I N A : PTm n) := jetMap projectBody N (pairT p I) A
-ipra_subst projectJet [subst_jetMap]
-
-theorem project_jet_at (p I N A j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] entry (projectJet p I N A) j ≐ scalarVector p I one (entry A j) :=
-  (jet_map_at _ _ _ _ _ hj).eqTrans (project_body _ _ _)
-
-#print axioms project_body
 #print axioms projection_hom
-#print axioms project_jet_at
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

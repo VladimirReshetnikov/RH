@@ -28,14 +28,6 @@ theorem shrink_hom (p F I : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   exact projection_hom _ _ _ _ _ _ _ hp.andE₁ hp.andE₁ (dvd_self' (Common.pos_of_one_le pos))
     hi hF (pw_one_le pos F) (MonicProjection.low_zero_word _ _ _ pos)
 
-theorem shrink_scalar (p F I V : PTm n) (hp : Γ ⊢[PRAAx] le one p)
-    (hF : Γ ⊢[PRAAx] le I F) :
-    Γ ⊢[PRAAx] scalarVector p I one (scalarVector p F one V) ≐ scalarVector p I one V := by
-  refine packed_vectors_eq_of_entries I _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hj] with [hp,hF] using [subst_scalarVector,subst_entry]
-  refine (project_at _ _ _ _ hj).eqTrans (Prf.eqTrans ?_ (project_at _ _ _ _ hj).eqSymm)
-  exact rem_eq_of_eq_rem (Common.pos_of_one_le hp) (project_at _ _ _ _ (lt_of_lt_of_le hj hF))
-
 theorem projected_atom_list (p d Q b m T B e j F V : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (perm : Γ ⊢[PRAAx] siteMap T B Q)
     (hF : Γ ⊢[PRAAx] le one F) :
@@ -60,7 +52,6 @@ theorem shrink_atom (p d Q b m T B e j F I V : PTm n) (hp : Γ ⊢[PRAAx] prime 
   exact (projected_atom_list _ _ _ _ _ _ _ _ _ _ _ hp perm hi).eqSymm
 
 #print axioms shrink_hom
-#print axioms shrink_scalar
 #print axioms projected_atom_list
 #print axioms shrink_atom
 

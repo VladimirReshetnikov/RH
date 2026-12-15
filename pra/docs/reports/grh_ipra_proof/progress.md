@@ -85,11 +85,11 @@ identities even though the algebra contains nilpotents.
 
 [Expand each routed atom](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearAtom.lean) as a list of occurrences
 before applying the linear map. This gives [the network identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearNetwork.lean)
-after summing. [Extend the coefficient table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearTable.lean) by f
+after summing. [Extend the coefficient table](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ResidueReturn.lean) by f
 and use [linear_projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLinearProjection.lean) to read the sum.
 The [linear observation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearResidue.lean) into characteristic p
 annihilates multiples of p. This gives [linearity on residues](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearResidue.lean)
-and [a return map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSplitResidue.lean) from a split extension.
+and [a return map](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SplitResidue.lean) from a split extension.
 [quartic_return](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuarticReturn.lean) uses the two even projections
 in reverse order and reduces the answer to the requested prefix.
 

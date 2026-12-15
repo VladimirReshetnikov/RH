@@ -825,6 +825,12 @@ when the period is prime.
 programs. [LinearResidue](LinearResidue.lean) shows that a normalized linear
 map factors through coordinatewise reduction at its output modulus.
 
+[ProjectCoordinates](ProjectCoordinates.lean) reduces a series to a shorter
+prefix of residue coordinates. [ResidueReturn](ResidueReturn.lean) lifts a
+coefficient identity to rectangular tables and whole series.
+[SplitResidue](SplitResidue.lean) constructs the return from a linear
+retraction followed by projection.
+
 [LinearReduction](LinearReduction.lean) composes maps that preserve zero,
 addition and natural scalar multiplication across different moduli.
 [AdditiveOccurrences](AdditiveOccurrences.lean) transports monomial
