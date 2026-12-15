@@ -1156,6 +1156,13 @@ X − δ as a preimage of Y².
 [QuarticParameter](QuarticParameter.lean) computes the image of X.
 [CyclicPoint](CyclicPoint.lean) evaluates a cyclic algebra at any power of a root of unity.
 
+[MonicParameter](MonicParameter.lean) bundles the projection and unit
+conditions and constructs the positive binomial case at arbitrary width.
+[MonicParameterJet](MonicParameterJet.lean) lifts projected equality
+to an explicit quotient with any required initial zeros.
+[MonicWordResidual](MonicWordResidual.lean) returns that quotient on
+the plain word addresses.
+
 [MonicShiftBasis](MonicShiftBasis.lean) divides a vector with vanishing low coordinates by Xⁱ.
 [MonicKernelLift](MonicKernelLift.lean) uses this shift and the factorization of p to divide differences that vanish after projection.
 [MonicCancellation](MonicCancellation.lean) replaces a factor Xⁱ by p in an equality when Xᴰ = pU, U is invertible and i ≤ D.

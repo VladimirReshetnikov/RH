@@ -14,32 +14,12 @@ open_ipra
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open TerminalJetExponential (inertDegree ramifiedDegree)
 open MonicProjection (lowZero subst_lowZero low_signed_powers)
-open ModularArithmetic (base_divides_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The common hypotheses for projection and divisibility by X^I. -/
-def parameterPacket (Q p D I R S U V : PTm n) :=
-  le two p ⋏ le two Q ⋏ dvd p Q ⋏ le one I ⋏ le I D ⋏ le two D ⋏
-    lt R (pw Q D) ⋏ lowZero p Q I R ⋏
-    generatorPower Q D R S D ≐ scalarVector Q D p U ⋏
-    monicMul Q D R S U V ≐ unit (monicPacket Q D R S)
-ipra_subst parameterPacket [FactorVector.subst_dvd,subst_lowZero,subst_generatorPower,
-  subst_scalarVector,subst_monicMul,subst_unit,subst_monicPacket]
+export LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients (parameterPacket subst_parameterPacket)
 
-private theorem packet_of_parameter (p k D I R S U : PTm n)
-    (hp : Γ ⊢[PRAAx] le two p) (hk : Γ ⊢[PRAAx] le one k)
-    (hi : Γ ⊢[PRAAx] le one I) (hI : Γ ⊢[PRAAx] le I D) (hD : Γ ⊢[PRAAx] le two D)
-    (low : Γ ⊢[PRAAx] lowZero p (pw p k) I R)
-    (data : let Q := pw p k
-      Γ ⊢[PRAAx] le one D ⋏ lt R (pw Q D) ⋏
-        generatorPower Q D R S D ≐ scalarVector Q D p U ⋏
-        monicMul Q D R S U U ≐ unit (monicPacket Q D R S)) :
-    Γ ⊢[PRAAx] parameterPacket (pw p k) p D I R S U U := by
-  have hQ := le_trans hp (le_base_pw hk)
-  refine .andI hp (.andI hQ (.andI (base_divides_power _ _ hp hk) ?_))
-  refine .andI hi (.andI hI (.andI hD ?_))
-  exact .andI data.andE₂.andE₁ (.andI low data.andE₂.andE₂)
+open LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients (packet_of_parameter positive_packet)
 
 /-- In the inert presentation X^D = p and the full width survives. -/
 theorem inert_packet (p d S : PTm n) (hp : Γ ⊢[PRAAx] le two p)
@@ -49,11 +29,7 @@ theorem inert_packet (p d S : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     let R := rootOf Q p
     let U := unit (monicPacket Q D R S)
     Γ ⊢[PRAAx] parameterPacket Q p D D R S U U := by
-  intro Q D R U
-  have hk := le_trans hd (le_add_right d d)
-  have hD := MonicBasis.inert_degree p hp
-  exact packet_of_parameter p (d+d) D D R S U hp hk (le_trans Common.one_le_two hD) (le_refl D) hD
-    (low_signed_powers p (d+d) D hp hk).andE₁ (MonicBasis.parameter p d D S hp hd hD)
+  exact positive_packet p d _ S hp hd (MonicBasis.inert_degree p hp)
 
 /-- In the ramified presentation X^D = −p and we keep the first p−1 coordinates. -/
 theorem ramified_packet (p d S : PTm n) (hp : Γ ⊢[PRAAx] le two p)

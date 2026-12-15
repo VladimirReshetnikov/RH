@@ -1,28 +1,27 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveLift
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWordRead
+import IPRADerivations.Algebra.FiniteSeries.MonicParameterJet
 import IPRADerivations.Algebra.FiniteSeries.WordResidual
 
-/-! Recover an error term on plain words from a projected equality of graded series. -/
+/-! # Recover a word residual from equality of the first I residue coordinates -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1400000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
 
 open_ipra
-open LeanProofs.IPRA.Algebra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open Coefficients
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 def wordResidual (Q p D I R S V d L A B : PTm n) :=
-  wordProjection d L (residualJet Q p D I R S V (wordLength d L) A B (FiniteSeries.wordBlock d L * two))
+  wordProjection d L (residualJet Q p D I R S V (wordLength d L) A B (wordBlock d L * two))
 
-theorem packet_word_residual (Q p D I R S U V d L A B : PTm n)
+theorem packet_word_residual [MonicCoefficients] [CoordinateCoefficients] (Q p D I R S U V d L A B : PTm n)
     (packet : Γ ⊢[PRAAx] parameterPacket Q p D I R S U V)
     (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) Q D (wordLength d L) A)
-    (low : Γ ⊢[PRAAx] jetVanish Q D (wordLength d L) A (FiniteSeries.wordBlock d L * two))
+    (low : Γ ⊢[PRAAx] jetVanish Q D (wordLength d L) A (wordBlock d L * two))
     (norm : Γ ⊢[PRAAx] jetAdd Q D (wordLength d L) (jetZero Q D (wordLength d L)) A ≐ A)
     (other : Γ ⊢[PRAAx] wordLow d L Q D B two)
     (same : Γ ⊢[PRAAx] projectJet p I (wordLength d L) A ≐
@@ -39,4 +38,4 @@ theorem packet_word_residual (Q p D I R S U V d L A B : PTm n)
 
 #print axioms packet_word_residual
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients

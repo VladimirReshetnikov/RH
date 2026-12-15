@@ -21,19 +21,6 @@ open ModularArithmetic (halfUnit subst_halfUnit odd_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem packet_residual (Q p D I R S U V N A B a : PTm n)
-    (packet : Γ ⊢[PRAAx] parameterPacket Q p D I R S U V)
-    (same : Γ ⊢[PRAAx] projectJet p I N A ≐ projectJet p I N B)
-    (norm : Γ ⊢[PRAAx] jetAdd Q D N (jetZero Q D N) A ≐ A)
-    (hA : Γ ⊢[PRAAx] jetVanish Q D N A a) (hB : Γ ⊢[PRAAx] jetVanish Q D N B a) :
-    let E := residualJet Q p D I R S V N A B a
-    Γ ⊢[PRAAx] jetVanish Q D N E a ⋏
-      (A ≐ jetAdd Q D N B (jetAct Q D R S N (generatorPower Q D R S I) E)) := by
-  unfold parameterPacket at packet
-  ipra_rcases packet as ⟨hp,hQ,hd,_,hD,big,hR,_,root,inv⟩
-  exact residual_jet _ _ _ _ _ _ _ _ _ _ _ _ hQ (le_trans Common.one_le_two hp)
-    hd big hD hR root inv same norm hA hB
-
 theorem inert_curve_lift (p Q D I R S U V d Y L A Z W : PTm n)
     (packet : Γ ⊢[PRAAx] parameterPacket Q p D I R S U V)
     (primeP : Γ ⊢[PRAAx] prime p) (ord : Γ ⊢[PRAAx] jetVanish Q D (succ d) Y one)
@@ -76,7 +63,6 @@ theorem ramified_curve_lift (p Q D I R S U V d Y L A Z W : PTm n)
   exact packet_residual _ _ _ _ _ _ _ _ _ _ _ _ packet same norm hA
     (ramified_main_order _ _ _ _ _ _ _ pos)
 
-#print axioms packet_residual
 #print axioms inert_curve_lift
 #print axioms ramified_curve_lift
 

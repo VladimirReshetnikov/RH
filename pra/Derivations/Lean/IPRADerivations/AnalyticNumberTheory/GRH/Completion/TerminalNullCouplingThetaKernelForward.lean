@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.ProjectedKernel
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelJet
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectHom
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelPower
 
 /-! The quotient map annihilates every parameter multiple. This is the converse of the explicit lift. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.FiniteSeries.MonicKernelLift
+import IPRADerivations.Algebra.FiniteSeries.MonicParameterJet
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaShiftBasis
 
@@ -8,6 +8,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 
 open LeanProofs.IPRA.Algebra.FiniteSeries
 
-export MonicCoefficients (parameterQuotient subst_parameterQuotient kernel_lift)
+export MonicCoefficients (parameterQuotient subst_parameterQuotient kernel_lift
+  quotientData subst_quotientData parameterBody parameterJet subst_parameterJet parameter_jet_at
+  kernel_jet residualJet subst_residualJet residual_jet packet_residual)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

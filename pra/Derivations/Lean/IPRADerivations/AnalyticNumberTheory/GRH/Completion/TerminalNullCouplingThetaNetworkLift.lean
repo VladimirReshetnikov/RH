@@ -1,5 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.SourceMap
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWordLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWordRead
+import IPRADerivations.Algebra.FiniteSeries.MonicWordResidual
 
 /-! Compute the exponent correction for a routed network at precision p^(2d).
 
@@ -15,6 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
+export MonicCoefficients (wordResidual packet_word_residual)
 open Primes (prime)
 open MinorSubst (volume)
 open HeckeColengthResidueSums (scalarVector)
