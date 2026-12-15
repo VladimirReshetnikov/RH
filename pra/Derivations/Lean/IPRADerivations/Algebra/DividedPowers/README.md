@@ -374,6 +374,14 @@ from a single β and a speed with square −δ at odd modulus.
 [PackedQuadraticWeight](PackedQuadraticWeight.lean) transports the identities
 by polynomial evaluation, including for unreduced input codes.
 
+## Odd maps of the translated cubic
+
+[OddMap](OddMap.lean) records the polynomials V, P, D for the coordinate
+V/P² and velocity multiplier D/P³. The two equations of the curve and
+Jacobian give the [differential identities](OddMapDifferential.lean) by
+[cancelling a polynomial with invertible constant term](../PolynomialConstantCancellation.lean).
+Under the degree and normalization assumptions the same data determine the theta identity.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
