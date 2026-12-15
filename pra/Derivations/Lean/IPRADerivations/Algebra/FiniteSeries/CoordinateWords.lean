@@ -4,6 +4,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordDegreeBounds
 
 /-! # Denominator clearing on a diagonal of a packed word product
 
+Use b^j as the clearing factor at degree j. The base b is independent
+of the prime p, so b = 1 also covers integral series.
 The degree of a valid term is the quotient by the block width. Mask the
 two input addresses before multiplying. A pair outside the support gives
 zero even when addition would carry across a block boundary. -/
@@ -33,27 +35,27 @@ ipra_subst rationalWordPair [subst_select,subst_eqb,subst_inst2,subst_rationalZe
 
 variable [Coefficients]
 
-def clearedWords (p k m d L X A : PTm n) :=
+def clearedWords (p k b m d L X A : PTm n) :=
   jetSupport wordMask (pairT d L) (pw p k) m (wordLength d L) A ⋏
   Fm.all (lt (var 0) (wordLength (Syn.shift d) (Syn.shift L)) ⟶
     clearedTable (Syn.shift p) (Syn.shift k)
-      (pw (Syn.shift p) (quo (var 0) (wordBlock (Syn.shift d) (Syn.shift L))))
+      (pw (Syn.shift b) (quo (var 0) (wordBlock (Syn.shift d) (Syn.shift L))))
       (Syn.shift m) (entry (Syn.shift X) (var 0)) (entry (Syn.shift A) (var 0)))
 omit [Coefficients] in
 ipra_subst clearedWords [subst_jetSupport,subst_wordLength,subst_clearedTable,subst_entry,
   subst_wordBlock,quo,pw,Syn.subst_shift,Syn.shift_subst]
 
-theorem cleared_words_at {p k m d L X A i : PTm n}
-    (h : Γ ⊢[PRAAx] clearedWords p k m d L X A) (hi : Γ ⊢[PRAAx] lt i (wordLength d L)) :
-    Γ ⊢[PRAAx] clearedTable p k (pw p (quo i (wordBlock d L))) m (entry X i) (entry A i) := by
+theorem cleared_words_at {p k b m d L X A i : PTm n}
+    (h : Γ ⊢[PRAAx] clearedWords p k b m d L X A) (hi : Γ ⊢[PRAAx] lt i (wordLength d L)) :
+    Γ ⊢[PRAAx] clearedTable p k (pw b (quo i (wordBlock d L))) m (entry X i) (entry A i) := by
   ipra_elim h.andE₂ at i with [hi] using [subst_wordLength,subst_clearedTable,subst_entry,subst_wordBlock,quo,pw]
 
-theorem cleared_word_pair [CoordinateCoefficients] {p k m R S T d L X Y A B j i : PTm n}
+theorem cleared_word_pair [CoordinateCoefficients] {p k b m R S T d L X Y A B j i : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] tensorModel (pw p k) m R S T)
-    (hx : Γ ⊢[PRAAx] clearedWords p k m d L X A)
-    (hy : Γ ⊢[PRAAx] clearedWords p k m d L Y B)
+    (hx : Γ ⊢[PRAAx] clearedWords p k b m d L X A)
+    (hy : Γ ⊢[PRAAx] clearedWords p k b m d L Y B)
     (hj : Γ ⊢[PRAAx] lt j (wordLength d L)) (hi : Γ ⊢[PRAAx] lt i (succ j)) :
-    Γ ⊢[PRAAx] clearedTable p k (pw p (quo j (wordBlock d L))) m
+    Γ ⊢[PRAAx] clearedTable p k (pw b (quo j (wordBlock d L))) m
       (rationalWordPair T m d L X Y j i) (convolutionPair (pw p k) m R S A B j i) := by
   have left := lt_of_le_of_lt (Common.le_of_lt_succ hi) hj
   have right := lt_of_le_of_lt (Common.monus_le_self j i) hj

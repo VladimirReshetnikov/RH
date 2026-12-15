@@ -58,13 +58,13 @@ theorem rational_word_fold_succ (f : PTm 2) (T m d L N x : PTm n) :
 
 variable [Coefficients] [CoordinateCoefficients]
 
-theorem cleared_word_fold (f g : PTm 2) (p k m R S T d L N x y : PTm n)
+theorem cleared_word_fold (f g : PTm 2) (p k b m R S T d L N x y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] tensorModel (pw p k) m R S T)
     (hu : Γ ⊢[PRAAx] clearedTable p k one m (rationalBasis m zero) (coeffUnit (pw p k) m R S))
     (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      clearedWords (Syn.shift p) (Syn.shift k) (Syn.shift m) (Syn.shift d) (Syn.shift L)
+      clearedWords (Syn.shift p) (Syn.shift k) (Syn.shift b) (Syn.shift m) (Syn.shift d) (Syn.shift L)
         (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] clearedWords p k m d L (rationalWordFold f T m d L N x)
+    Γ ⊢[PRAAx] clearedWords p k b m d L (rationalWordFold f T m d L N x)
       (jetProduct g (pw p k) m R S (wordLength d L) N y) := by
   ipra_binduct_upto N using [subst_clearedWords,subst_rationalWordFold,subst_jetProduct,subst_wordLength,pw]
   · ipra_rw [rational_word_fold_zero,jet_product_zero] using [subst_clearedWords]
@@ -74,14 +74,14 @@ theorem cleared_word_fold (f g : PTm 2) (p k m R S T d L N x y : PTm n)
     ipra_rw [rational_word_fold_succ,jet_product_succ] using [subst_clearedWords]
     exact cleared_word_product hp ht ih (rows.allOpen.wk2.impE hi)
 
-theorem cleared_word_power (p k m R S T d L N X A : PTm n)
+theorem cleared_word_power (p k b m R S T d L N X A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] tensorModel (pw p k) m R S T)
     (hu : Γ ⊢[PRAAx] clearedTable p k one m (rationalBasis m zero) (coeffUnit (pw p k) m R S))
-    (ha : Γ ⊢[PRAAx] clearedWords p k m d L X A) :
-    Γ ⊢[PRAAx] clearedWords p k m d L (rationalWordFold (var 1) T m d L N X)
+    (ha : Γ ⊢[PRAAx] clearedWords p k b m d L X A) :
+    Γ ⊢[PRAAx] clearedWords p k b m d L (rationalWordFold (var 1) T m d L N X)
       (jetPower (pw p k) m R S (wordLength d L) A N) := by
   ipra_rw [(jet_product_constant (pw p k) m R S (wordLength d L) N A).eqSymm] using [subst_clearedWords]
-  refine cleared_word_fold _ _ _ _ _ _ _ _ _ _ _ _ _ hp ht hu ?_
+  refine cleared_word_fold _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp ht hu ?_
   ipra_enter [_hi] with [ha] using [subst_clearedWords]
   exact ha
 

@@ -37,10 +37,10 @@ theorem rational_word_const_at (m d L X i : PTm n) (hi : Γ ⊢[PRAAx] lt i (wor
 
 variable [Coefficients] [CoordinateCoefficients]
 
-theorem cleared_word_const_at {p k m d L X A i : PTm n}
+theorem cleared_word_const_at {p k b m d L X A i : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] clearedTable p k one m X A)
     (hi : Γ ⊢[PRAAx] lt i (wordLength d L)) :
-    Γ ⊢[PRAAx] clearedTable p k (pw p (quo i (wordBlock d L))) m (entry (rationalWordConst m d L X) i)
+    Γ ⊢[PRAAx] clearedTable p k (pw b (quo i (wordBlock d L))) m (entry (rationalWordConst m d L X) i)
       (entry (jetConst (pw p k) m (wordLength d L) A) i) := by
   refine cleared_table_congr (rational_word_const_at _ _ _ _ _ hi) (sequence_decode constantBody hi) ?_
   ipra_cases (zero_or_succ i) as [z,s] with [hp,hx]
@@ -51,9 +51,9 @@ theorem cleared_word_const_at {p k m d L X A i : PTm n}
     rw [coordinate_zero]
     exact cleared_table_congr (select_one _ _ _ (.eqRefl _)) (.eqRefl _) (cleared_zero _ _ _ _ _ hp)
 
-theorem cleared_word_const (d L : PTm n) {p k m X A : PTm n}
+theorem cleared_word_const (d L : PTm n) {p k b m X A : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] clearedTable p k one m X A) :
-    Γ ⊢[PRAAx] clearedWords p k m d L (rationalWordConst m d L X)
+    Γ ⊢[PRAAx] clearedWords p k b m d L (rationalWordConst m d L X)
       (jetConst (pw p k) m (wordLength d L) A) := by
   refine .andI (jet_support_const _ _ _ _ _ _ (word_mask_zero d L)) ?_
   ipra_enter [hi] with [hp,hx] using [subst_prime,subst_clearedTable,subst_rationalWordConst,

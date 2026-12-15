@@ -4,7 +4,7 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateWords
 
 The exact product uses the tensor, the two rational inputs and the
 truncation parameters. It is independent of the prime and precision.
-Each output of total degree j is cleared by the single factor p^j. -/
+Each output of total degree j is cleared by the single factor b^j. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2100000
@@ -53,11 +53,11 @@ theorem rational_word_product_at (T m d L X Y j : PTm n) (hj : Γ ⊢[PRAAx] lt 
 
 variable [Coefficients] [CoordinateCoefficients]
 
-theorem cleared_word_product_at {p k m R S T d L X Y A B j : PTm n}
+theorem cleared_word_product_at {p k b m R S T d L X Y A B j : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] tensorModel (pw p k) m R S T)
-    (hx : Γ ⊢[PRAAx] clearedWords p k m d L X A)
-    (hy : Γ ⊢[PRAAx] clearedWords p k m d L Y B) (hj : Γ ⊢[PRAAx] lt j (wordLength d L)) :
-    Γ ⊢[PRAAx] clearedTable p k (pw p (quo j (wordBlock d L))) m
+    (hx : Γ ⊢[PRAAx] clearedWords p k b m d L X A)
+    (hy : Γ ⊢[PRAAx] clearedWords p k b m d L Y B) (hj : Γ ⊢[PRAAx] lt j (wordLength d L)) :
+    Γ ⊢[PRAAx] clearedTable p k (pw b (quo j (wordBlock d L))) m
       (entry (rationalWordProduct T m d L X Y) j)
       (entry (jetMul (pw p k) m R S (wordLength d L) A B) j) := by
   refine cleared_table_congr (rational_word_product_at _ _ _ _ _ _ _ hj)
@@ -71,11 +71,11 @@ theorem cleared_word_product_at {p k m R S T d L X Y A B j : PTm n}
   refine cleared_table_congr (pair_at _ _ _ _ _ _ _ _) (convolution_pair_at _ _ _ _ _ _ _ _) ?_
   exact cleared_word_pair hp ht hx hy hj hi
 
-theorem cleared_word_product {p k m R S T d L X Y A B : PTm n}
+theorem cleared_word_product {p k b m R S T d L X Y A B : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] tensorModel (pw p k) m R S T)
-    (hx : Γ ⊢[PRAAx] clearedWords p k m d L X A)
-    (hy : Γ ⊢[PRAAx] clearedWords p k m d L Y B) :
-    Γ ⊢[PRAAx] clearedWords p k m d L (rationalWordProduct T m d L X Y)
+    (hx : Γ ⊢[PRAAx] clearedWords p k b m d L X A)
+    (hy : Γ ⊢[PRAAx] clearedWords p k b m d L Y B) :
+    Γ ⊢[PRAAx] clearedWords p k b m d L (rationalWordProduct T m d L X Y)
       (jetMul (pw p k) m R S (wordLength d L) A B) := by
   refine .andI (jet_support_mul _ _ _ _ _ _ _ _ _ (word_support_closed d L) hx.andE₁ hy.andE₁) ?_
   ipra_enter [hj] with [hp,ht,hx,hy] using [subst_prime,subst_tensorModel,subst_clearedWords,

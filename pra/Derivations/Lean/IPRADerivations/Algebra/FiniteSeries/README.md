@@ -966,6 +966,10 @@ sums these terms to give a rational product independent of precision.
 series. [CoordinateWordFold](CoordinateWordFold.lean) extends the product
 comparison to powers and indexed products of arbitrary finite length.
 
+[CoordinateLinearEvaluation](CoordinateLinearEvaluation.lean) substitutes an
+integral linear form into a rational vector series. A separate clearing
+base allows the same product rule for integral powers and scaled inputs.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 
