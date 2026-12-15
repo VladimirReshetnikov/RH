@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **139 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **142 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
@@ -72,6 +72,16 @@ a matrix `L` and weights such that each cell of `H` equals the
 corresponding cell of `Lᵀ D L`. Tables with equal rational cells have the
 same determinant, so `H` has the frame `L`, and the bounds hold for
 `det(Yᵀ H Y)` with the code of `H` and every other matrix unchanged.
+
+The bound can be used [without a logarithm](Gram/RationalGramCeiling.lean).
+Write `U/V` for the product of the two caps with their column counts. If
+`U · bot ≤ top · V` for natural terms `bot` and `top`, then the determinant
+`Q` satisfies `|num Q| · bot ≤ top · den Q`, and `Q` is not zero when the
+weights are positive and `L` and `Y` are nonsingular. This holds for the
+metric `Lᵀ D L` and for a metric with a factorization certificate. It rests
+on a statement about one rational: a code whose embedding is bounded by
+`U/V` has `V · |num q| ≤ U · den q`
+([`RationalEmbeddedBound`](../RationalArithmetic/Embeddings/RationalEmbeddedBound.lean)).
 
 ## Catalog and related ledgers
 

@@ -3053,8 +3053,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Gram/RationalGramFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFrame.lean) | Proves the same identification and both bounds for a metric presented by a weighted frame of rows, with caps on the weighted squared norms of the framed columns. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramCertificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCertificate.lean) | Shows that tables with equal rational cells have the same determinant, and applies the bounds to a metric whose cells equal those of `Lᵀ D L`, leaving its code unchanged. |
 | [`GRH/Completion/TerminalDeterminantGramCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCap.lean) | Prices the logarithm of the Gram determinant by the prices of two column caps with their column counts, allows every larger exponent, and proves the determinant nonzero for the metric `Lᵀ D L`. |
-| [`GRH/Completion/TerminalDeterminantGramCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) | Shows that a rational bounded by a natural fraction passes every product test that the fraction passes, and applies it to the Gram determinant with the product of two column caps: the comparison of `ceilingNorms` follows from one inequality between natural numbers. |
-| [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | States the logarithmic bound and the product comparison for the Gram determinant of a metric given by its own table, from a cellwise certificate against `Lᵀ D L`; the code of the metric is unchanged. |
+| [`Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound.lean) | Clears a bound for an embedded rational to `V·|num q| ≤ U·den q`, and shows that such a rational passes every product test that the fraction `U/V` passes. General; outside `GRH`. |
+| [`Analysis/LinearAlgebra/Gram/RationalGramCeiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCeiling.lean) | Applies the product test to the Gram determinant with the product of two column caps, for the metric `Lᵀ D L` and for a metric given by its own table with a cellwise certificate: one inequality between natural numbers gives the comparison of `ceilingNorms`. General; outside `GRH`. |
+| [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | States the logarithmic bound `under` for the Gram determinant of a metric given by its own table, from a cellwise certificate against `Lᵀ D L`; the code of the metric is unchanged. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -13273,14 +13274,17 @@ and `β`, then `under` holds for the determinant at every exponent above
 `s·α + (m-s)·β`, and the determinant is not zero. This is the first
 of the two routes from a length bound to the comparison in the
 [blueprint](../docs/reports/grh_ipra_proof/README.md), section "The common global family".
-[`certified_ceiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramCeiling.lean) is the second
+[`certified_ceiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCeiling.lean) is the second
 route. Write `U/V` for the product of the caps with their column counts.
 If `U·bot ≤ top·V` for natural numbers `bot` and `top`, then
 `|num Q|·bot ≤ top·den Q`. This is the comparison of `ceilingNorms` when
 `bot` and `top` are its `bottom` and `top` at the height, and it takes
 no logarithm of the caps. For a metric given by its own table with a
-cellwise certificate, [`factored_under` and `factored_ceiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean)
-state the same two conclusions. The two criteria that feed these theorems into
+cellwise certificate, [`factored_under`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) and
+[`factored_ceiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCeiling.lean) state the same two conclusions.
+The product test rests on a general lemma about a bounded rational
+([`cross_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound.lean)), so it and its two
+consequences are outside `GRH`. The two criteria that feed these theorems into
 `gramNorms` and `ceilingNorms` are not written. No `L` has been
 produced for the metric of an actual family, and the column norms of an
 actual family are not bounded.

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DeterminantTenRootCap
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalEmbeddedBound
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmOrder
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsLog
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDiagonal
@@ -67,7 +67,7 @@ private theorem rational_under (q U V D : PTm n) (b : ZT n)
     Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D b := by
   have src : Γ ⊢[PRAAx] source (zabs (numeratorOf q)) (denominatorOf q) :=
     .andI hq (RationalArgmin.denominator_positive q)
-  have e := DeterminantTenRootCap.cleared_bound q U V rate.andE₁.andE₂ cap
+  have e := RationalEmbeddedBound.cleared_bound q U V rate.andE₁.andE₂ cap
   have cmp := logarithm_order _ _ _ _ src rate.andE₁ (le_congr (mul_comm _ _) (mul_comm _ _) e)
   exact .andI src (order_trans _ _ _ _ _ _ cmp rate.andE₂)
 
