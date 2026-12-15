@@ -5381,8 +5381,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaThreeRationalSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeRationalSeries.lean) | For k ≥ 1 and arbitrary d, the entire inert curve at three is the scaled reduction of one rational theta series through d. The signed parameter depends on k and the theorem does not yet identify the global family. |
 | [`GRH/Completion/TerminalNullCouplingThetaTaylorTarget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorTarget.lean) | The weighted Taylor sum times X^d gives the normalized target after applying the degree factor, for a rational code identified with the original corrected Taylor coefficient and a valid parameter packet. Uses the general rules for [cleared Taylor sums](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticResidues.lean). |
 | [`GRH/Completion/TerminalNullCouplingThetaGaussianRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGaussianRows.lean) | With −e = 2u, clearing the Gaussian produces exactly the quadratic series at pu. Compare the even rows and prove the odd rows zero. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean) | A pair of differential identities and the initial data give a polynomial action on the translated parameter at an odd prime. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedMap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMap.lean) | Carries both translated coordinates across the coefficient homomorphism at fixed modulus. |
+| [`Algebra/DividedPowers/TranslatedRationalAction`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedRationalAction.lean) | A pair of differential identities and the initial data give a polynomial action on the translated parameter at an odd prime. |
+| [`Algebra/DividedPowers/TranslatedMap`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedMap.lean) | Carries both translated coordinates across the coefficient homomorphism at fixed modulus. |
 | [`Algebra/DividedPowers/ClearedCubic`](Lean/IPRADerivations/Algebra/DividedPowers/ClearedCubic.lean) | The cleared X and Y coefficients satisfy the translated cubic with ordinary products through the entire requested degree. |
 | [`Algebra/DividedPowers/TranslatedCubic`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCubic.lean) | Realize translated X as evaluation of the computed cubic iteration at translated Y without inverting its tangent. |
 | [`GRH/Completion/TerminalNullCouplingThetaProjectedCoordinate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedCoordinate.lean) | Invert the outer change once to express both coordinates in the degree-one part of the translated parameter. Project X before substitution. |
@@ -5398,7 +5398,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaVelocityResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaVelocityResidue.lean) | Given the cleared first velocity row, deduce vanishing modulo p from the scalar input test. Specialize the index to p²−1. |
 | [`GRH/Completion/TerminalNullCouplingThetaInverseDigit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInverseDigit.lean) | Transport the exceptional residue to an inverse series and recover a digitwise quotient modulo the full packet precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaProjectedVelocityResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedVelocityResidue.lean) | Apply the translated velocity equation at the first positive index of B. The curve input test forces B at p²−1 to vanish in every coordinate modulo p. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedAddition`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedAddition.lean) | Euler addition for the actual ordinary coordinates at pz. Both identities hold after linear substitution at the two speeds and their sum. |
+| [`Algebra/DividedPowers/TranslatedAddition`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedAddition.lean) | Euler addition for the actual ordinary coordinates at pz. Both identities hold after linear substitution at the two speeds and their sum. |
 | [`GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean) | Theta addition at r+s and r−s on the cleared history uses one common b, including the b = 0 chart. |
 | [`GRH/Completion/TerminalNullCouplingThetaTranslatedThetaQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaQuotient.lean) | The polynomial test gives a quotient identity on cleared tables with the Gaussian correction still explicit. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveSeriesFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSeriesFactor.lean) | The balance pu + z²h = jh absorbs the correction into the full series. Its rescaling is the j-th power times the polynomial evaluated at the rescaled x-coordinate. |
@@ -5415,10 +5415,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaCurveDilationTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDilationTwist.lean) | Derive the integral twist on the actual curve series from the dilation, orbit, polynomial test, and scalar seed hypotheses. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveTwistMap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveTwistMap.lean) | Prove the integral twist on the image of the original curve series using extension symmetry and a theta test at the generator. |
 | [`GRH/Completion/TerminalNullCouplingThetaLiftedCurveTwistMap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLiftedCurveTwistMap.lean) | Apply the unlifted polynomial criterion to the mapped series and descend the parameter symmetry from the coefficient lift. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedActionSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedActionSum.lean) | Adds polynomial actions on the translated second coordinate using the cubic for both first coordinates. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedLinearAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedLinearAction.lean) | Computes the polynomial for a positive integral linear combination and for its coefficient lift. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedMultiples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMultiples.lean) | One iPRA induction gives both coordinates at every positive integer multiple, using the recovered polynomial for X and the indeterminate for Y. |
-| [`GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction.lean) | The second polynomial implements rescaling by any positive scalar, including the prime and the Teichmüller lift of a nonzero residue. |
+| [`Algebra/DividedPowers/TranslatedActionSum`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedActionSum.lean) | Adds polynomial actions on the translated second coordinate using the cubic for both first coordinates. |
+| [`Algebra/DividedPowers/TranslatedLinearAction`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedLinearAction.lean) | Computes the polynomial for a positive integral linear combination and for its coefficient lift. |
+| [`Algebra/DividedPowers/TranslatedMultiples`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedMultiples.lean) | One iPRA induction gives both coordinates at every positive integer multiple, using the recovered polynomial for X and the indeterminate for Y. |
+| [`Algebra/DividedPowers/TranslatedScalarAction`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedScalarAction.lean) | The second polynomial implements rescaling by any positive scalar, including the prime and the Teichmüller lift of a nonzero residue. |
 | [`GRH/Completion/TerminalNullCouplingThetaClearedCurve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCurve.lean) | Build a solution of the four differential equations after substitution of p times the variable. The construction uses no unscaled Taylor solution. Uses the general rules for [solving the equations after substituting pz](Lean/IPRADerivations/Algebra/DividedPowers/ClearedCurve.lean). |
 | [`Algebra/DividedPowers/ClearedTangent`](Lean/IPRADerivations/Algebra/DividedPowers/ClearedTangent.lean) | Read the coefficient p of the translated Y coordinate from the cleared differential recurrence at degree zero. |
 | [`Algebra/DividedPowers/CurveParameter`](Lean/IPRADerivations/Algebra/DividedPowers/CurveParameter.lean) | Select degrees congruent to one modulo I from the computed translated coordinate and prove the zero constant and tangent p. |
@@ -13041,16 +13041,16 @@ their sum. [One iPRA derivation](Lean/IPRADerivations/Algebra/DividedPowers/Curv
 proves both cleared identities. The input speeds can coincide.
 The CM actions on the ordinary parameter are still required.
 
-The [ordinary addition law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedAddition.lean)
+The [ordinary addition law](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedAddition.lean)
 and the [integer iteration](Lean/IPRADerivations/Algebra/DividedPowers/IntegerAction.lean) give
-[a polynomial for every positive scalar](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedScalarAction.lean).
+[a polynomial for every positive scalar](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedScalarAction.lean).
 The [inert criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertScalar.lean) now computes the
 multiplication-by-p polynomial. The [ramified criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedScalar.lean)
 computes the symmetry polynomial. Each retains a non-scalar
 action and arithmetic tests.
 
-For an inert seed of the form ℓ + mα the [lifted action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedLinearAction.lean)
-is now computed from the action of α. [Change of coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMap.lean)
+For an inert seed of the form ℓ + mα the [lifted action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedLinearAction.lean)
+is now computed from the action of α. [Change of coefficients](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedMap.lean)
 identifies the extension curve with the image of the base curve.
 [The resulting criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertLinear.lean) still needs the maps,
 the action at α and the residue tests.
@@ -13065,7 +13065,7 @@ The congruence for the intended CM data remains open.
 
 The [frontier report](../docs/reports/grh_ipra_proof/README.md)
 explains why the scalar comparison can fail before summing over
-the residue field. The [rational action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean)
+the residue field. The [rational action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedRationalAction.lean)
 and [theta addition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedThetaAddition.lean)
 are now available on the cleared history. The coefficient extension,
 uniform CM input and global bounds remain open.

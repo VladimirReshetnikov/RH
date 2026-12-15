@@ -1,6 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
+import IPRADerivations.Algebra.DividedPowers.TranslatedCubic
 import IPRADerivations.Algebra.DividedPowers.CurveWeightsMap
 
 /-! # Change of coefficients on the translated curve
@@ -12,19 +10,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1280000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
 open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem jet_map_translated_y (φ : PTm 2) (p k D R S J r s x d a : PTm n)
     (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -57,4 +55,4 @@ theorem jet_map_translated_x (φ : PTm 2) (p k D R S J r s x d a : PTm n)
 #print axioms jet_map_translated_y
 #print axioms jet_map_translated_x
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

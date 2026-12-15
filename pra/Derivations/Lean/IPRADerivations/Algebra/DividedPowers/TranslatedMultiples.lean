@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTranslatedAddition
+import IPRADerivations.Algebra.DividedPowers.TranslatedAddition
 import IPRADerivations.Algebra.DividedPowers.IntegerAction
 
 /-! # A polynomial in the translated parameter for every positive integer multiple
@@ -11,20 +11,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
 open Fermat (subst_prime)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Algebra.DividedPowers
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
 open DividedPowers.OrdinaryRing DividedPowers.Euler
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem translated_multiples (p k D R S d a i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -58,4 +58,4 @@ theorem translated_multiples (p k D R S d a i : PTm n)
 
 #print axioms translated_multiples
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

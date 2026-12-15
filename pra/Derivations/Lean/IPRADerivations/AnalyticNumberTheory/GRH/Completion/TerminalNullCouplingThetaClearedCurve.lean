@@ -1,4 +1,6 @@
-import IPRADerivations.Algebra.DividedPowers.TranslatedCubic
+import IPRADerivations.Algebra.DividedPowers.TranslatedLinearAction
+import IPRADerivations.Algebra.DividedPowers.TranslatedMap
+import IPRADerivations.Algebra.DividedPowers.TranslatedRationalAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaScalar
@@ -26,6 +28,13 @@ export LeanProofs.IPRA.Algebra.DividedPowers.Cleared
    translatedCoordinate subst_translatedCoordinate translated_coordinate_fixed curve_coordinate_action
    cleared_y_divisible curve_parameter_divisible
    translated_coordinate_initial translated_coordinate_divisible
-   translatedX subst_translatedX translated_cubic_step translated_x_polynomial)
+   translatedX subst_translatedX translated_cubic_step translated_x_polynomial
+   translated_addition
+   translated_multiples
+   translated_scalar_action translated_prime_lift
+   translated_action_sum
+   jet_map_translated_y jet_map_translated_x
+   translated_rational_action
+   translated_linear_action translated_linear_lift)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -164,6 +164,13 @@ speed. [IntegerAction](IntegerAction.lean) applies this to the cubic
 iteration. [ScalarAction](ScalarAction.lean) extracts the polynomial
 for the second coordinate.
 
+For the translated coordinates the [addition law](TranslatedAddition.lean)
+yields [multiples](TranslatedMultiples.lean), [scalar actions](TranslatedScalarAction.lean)
+and [sums of two actions](TranslatedActionSum.lean). A single action
+therefore gives [lifted linear combinations](TranslatedLinearAction.lean).
+[Transport both coordinates](TranslatedMap.lean) or
+[apply a rational map](TranslatedRationalAction.lean) by its polynomial certificate.
+
 ## Change the coefficient ring or the speed
 
 A homomorphism carries the [table product](TableMap.lean) to the
