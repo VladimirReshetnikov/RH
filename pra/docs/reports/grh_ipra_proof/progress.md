@@ -212,3 +212,52 @@ convolution with direct Horner evaluation for a sample polynomial
 of degree eight, at precision 3, 9 and 6561, with 0, 1 and 3 copies.
 All four primitive fifth roots give the same result. Repeating the
 point 1 instead would give the wrong trace already for X.
+
+## Clearing the Taylor coefficients of a quadratic correction
+
+For a table of signed integers A and a signed integer h, form the
+[rational coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticExponential.lean) of degree d in
+the product of the Taylor series with derivatives A and exp(h Z²/p).
+With i = d − 2j, the summand is
+
+    (Aᵢ / i!) (hʲ / (pʲ j!)),     0 ≤ j ≤ floor(d/2).
+
+The [factorial bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalFactorialIntegral.lean) clears an ordinary
+Taylor denominator. The quadratic term requires care even in degree
+two, where exp(Z²/3) has coefficient 1/3. Each [signed summand](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalQuadraticFactorialTerms.lean)
+becomes integral after multiplication by F = p^floor(d/2) d!.
+This bound is closed under [products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalQuadraticFactorialProduct.lean)
+and [Cauchy sums](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalQuadraticFactorialSeries.lean). At odd primes the
+[digit sum identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalQuadraticFactorial.lean) gives vₚ(F) ≤ d,
+so p^d also clears the coefficient.
+
+There are two ways to compute a representative modulo p^k.
+
+* Given a representative of a·y for a positive a with vₚ(a) ≤ d,
+  [remove the common power](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClearingResidue.lean) over the
+  natural numbers. [Invert the prime-free cofactor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearingResidue.lean)
+  to recover p^d·y for k ≥ 1. This works even if p^k divides a.
+  [Normalize the vector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeTarget.lean) obtained by multiplying
+  this representative by X^d. At three, [the derivative criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeDerivatives.lean)
+  uses a = F.
+* For the displayed coefficient, [split the scaling](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticScaling.lean)
+  over the rationals into p^i and p^(2j). This leaves the two
+  [weights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorWeight.lean) p^i/i! and p^j/j! acting on Aᵢ and
+  hʲ. [Sum the residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorSum.lean) at the same precision
+  and [apply the degree factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorTarget.lean). This second proof
+  works also at p = 2.
+
+[three_source_of_taylor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeTaylor.lean) gives
+[threeSource](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeComparison.lean) for prescribed G under two hypotheses.
+For every word, G must be the displayed rational coefficient of the
+specified table and parameter. In positive degree the source jet
+for a common S and W must agree, before normalization, with the
+weighted sum times X^d at every word. The theorem derives the
+integrality clause, including in degree zero. The two identifications
+with actual global data remain open. This result neither constructs
+the common family nor proves the determinant bounds at N and 2N.
+
+[Exact arithmetic tests](tests/quadratic_taylor.py) compare the sum
+with the differential recurrence for exp(b Z + h Z²/p), test the
+two weights through degree 24 at 2, 3, 5 and 7, and exercise recovery
+from representatives outside the standard residue range.

@@ -2,14 +2,14 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **142 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
+This directory contains **147 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, and matrix finite sums/estimates.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 75 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 80 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `Matrices/` | 20 | Gaussian rational matrix finite sums, dot products, and matrix norms. |
 
 ## Determinant valuations
@@ -26,6 +26,12 @@ of a scaled sum follows from a [signed valuation bound](Determinants/RationalPri
 on each nonzero term. [Transport through rational equality](Determinants/RationalPrimeIntegralTransfer.lean)
 requires a reduced destination. [Matrix product entries](Matrices/RationalMatrixProductGuard.lean)
 satisfy this condition automatically.
+
+For Taylor coefficients, [change the clearing factor](Determinants/RationalFactorialIntegral.lean)
+using its valuation. An odd prime allows [one extra factor per two degrees](Determinants/RationalQuadraticFactorial.lean).
+The bound covers [signed fractions](Determinants/RationalQuadraticFactorialTerms.lean),
+[products](Determinants/RationalQuadraticFactorialProduct.lean) and
+[Cauchy sums](Determinants/RationalQuadraticFactorialSeries.lean).
 
 ## An upper bound for a Gram determinant
 
