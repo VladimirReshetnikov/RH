@@ -1018,3 +1018,15 @@ to z dividing J. This does not use invertibility of z.
 This is a Lean theorem on polynomials before reduction. It still
 requires the coordinate and the integral model. A bounded iPRA
 construction of the coefficients for variable map degree is open.
+
+## Passing the integral identities to coded tables
+
+The [fraction field argument](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapDescent.lean)
+proves the motion and theta identities for the integral velocity.
+[odd_map_reduced_tests](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapReducedTests.lean)
+applies them along a coefficient homomorphism into the ring of
+derivative tables. The reduced speed can vanish. The four tables
+must represent V, P², PD and P, with the stated initial entries
+and degree comparison. Their bounds are external. Neither the
+coefficient homomorphism for the intended model nor the projected
+Frobenius congruence follows from this argument.

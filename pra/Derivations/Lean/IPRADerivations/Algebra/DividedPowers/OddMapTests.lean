@@ -24,8 +24,8 @@ open RationalMap Coefficients
 variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
   {c : TableContext Γ} {a z A B C T : PTm n} {m t d : ℕ} {V P D : Polynomial (Carrier c)}
 
-theorem odd_map_certificate
-    (map : OddMap (constantTable c a) (constantTable c z) V P D d)
+theorem odd_identity_certificate
+    (map : OddIdentities (constantTable c a) (constantTable c z) V P D d)
     (ra : PolynomialRows c A (m+1) V) (rb : PolynomialRows c B (m+1) (P ^ 2))
     (rc : PolynomialRows c C (m+1) (P * D)) :
     curvePolynomialCertificate c a (coeffZero c.q c.F) z (num m) A B C := by
@@ -38,8 +38,8 @@ theorem odd_map_certificate
     ra.eval x, rb.eval x, rc.eval x]
   exact map.eval_motion (ofTable c x)
 
-theorem odd_map_tests (k : PTm n) (e : Carrier c)
-    (map : OddMap (constantTable c a) (constantTable c z) V P D d)
+theorem odd_identity_tests (k : PTm n) (e : Carrier c)
+    (map : OddIdentities (constantTable c a) (constantTable c z) V P D d)
     (ra : PolynomialRows c A (m+1) V) (rb : PolynomialRows c B (m+1) (P ^ 2))
     (rc : PolynomialRows c C (m+1) (P * D)) (rp : PolynomialRows c T (t+2) P)
     (hA : Γ ⊢[PRAAx] entry A zero ≐ coeffZero c.q c.F)
@@ -48,7 +48,7 @@ theorem odd_map_tests (k : PTm n) (e : Carrier c)
     (shift : e = 2 * P.coeff 1) :
     curvePolynomialCertificate c a (coeffZero c.q c.F) z (num m) A B C ∧
     curveThetaTest c a (coeffZero c.q c.F) z k (num t) T e := by
-  have cert := odd_map_certificate map ra rb rc
+  have cert := odd_identity_certificate map ra rb rc
   refine ⟨cert, curve_theta_of_map c _ _ _ _ _ A B C _ T e hA hB cert ?_⟩
   let hist := curveHistory c.q c.F c.R c.S a (coeffZero c.q c.F) c.N
   let x := sequence readX (succ c.N) hist
@@ -67,7 +67,27 @@ theorem odd_map_tests (k : PTm n) (e : Carrier c)
   rw [first, second]
   exact map.eval_theta (ofTable c x)
 
-#print axioms odd_map_certificate
+theorem odd_map_certificate
+    (map : OddMap (constantTable c a) (constantTable c z) V P D d)
+    (ra : PolynomialRows c A (m+1) V) (rb : PolynomialRows c B (m+1) (P ^ 2))
+    (rc : PolynomialRows c C (m+1) (P * D)) :
+    curvePolynomialCertificate c a (coeffZero c.q c.F) z (num m) A B C :=
+  odd_identity_certificate map.identities ra rb rc
+
+theorem odd_map_tests (k : PTm n) (e : Carrier c)
+    (map : OddMap (constantTable c a) (constantTable c z) V P D d)
+    (ra : PolynomialRows c A (m+1) V) (rb : PolynomialRows c B (m+1) (P ^ 2))
+    (rc : PolynomialRows c C (m+1) (P * D)) (rp : PolynomialRows c T (t+2) P)
+    (hA : Γ ⊢[PRAAx] entry A zero ≐ coeffZero c.q c.F)
+    (hB : Γ ⊢[PRAAx] entry B zero ≐ coeffUnit c.q c.F c.R c.S)
+    (exponent : tableScalar c k = 2 * (d : Carrier c) + 1)
+    (shift : e = 2 * P.coeff 1) :
+    curvePolynomialCertificate c a (coeffZero c.q c.F) z (num m) A B C ∧
+    curveThetaTest c a (coeffZero c.q c.F) z k (num t) T e :=
+  odd_identity_tests k e map.identities ra rb rc rp hA hB exponent shift
+
 #print axioms odd_map_tests
+#print axioms odd_identity_certificate
+#print axioms odd_identity_tests
 
 end LeanProofs.IPRA.Algebra.DividedPowers.TableRing

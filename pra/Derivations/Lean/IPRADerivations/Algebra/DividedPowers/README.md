@@ -434,6 +434,10 @@ equations over the fraction field and reflects them back to the
 integral model. The three [cleared identities](OddMapReduction.lean)
 then pass along any ring homomorphism. The speed may become zero.
 
+[OddMapReducedTests](OddMapReducedTests.lean) applies the descended
+equations to four coded tables. The theorem reads the shift from
+row one and does not require a unit speed after reduction.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
