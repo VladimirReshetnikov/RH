@@ -18127,5 +18127,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
