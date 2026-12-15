@@ -892,6 +892,11 @@ entire orbit when the input series is given by a scalar program.
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.
+[FourierRows](FourierRows.lean) identifies the resulting linear forms.
+[ProductSplit](ProductSplit.lean) cuts an indexed product at any offset.
+[ProductStrides](ProductStrides.lean) then groups the factors by their
+index modulo the width. [FourierStrides](FourierStrides.lean) shows that
+one such group of matrix substitutions is the Fourier orbit product.
 
 [ScalarCoordinates](ScalarCoordinates.lean) transports an entire table of
 scaled initial coordinates along a coefficient map preserving natural scalars.

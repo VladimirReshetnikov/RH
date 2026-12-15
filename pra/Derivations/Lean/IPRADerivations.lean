@@ -974,6 +974,10 @@ import IPRADerivations.Algebra.FiniteSeries.MapOrbitProduct
 import IPRADerivations.Algebra.FiniteSeries.MapMatrixRows
 import IPRADerivations.Algebra.FiniteSeries.FourierOrbit
 import IPRADerivations.Algebra.FiniteSeries.FourierProduct
+import IPRADerivations.Algebra.FiniteSeries.ProductSplit
+import IPRADerivations.Algebra.FiniteSeries.ProductStrides
+import IPRADerivations.Algebra.FiniteSeries.FourierRows
+import IPRADerivations.Algebra.FiniteSeries.FourierStrides
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeOrbit
 import IPRADerivations.Foundations.PowerDigit
