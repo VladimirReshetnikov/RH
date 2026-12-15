@@ -1011,6 +1011,7 @@ import IPRADerivations.Algebra.FiniteSeries.ProductNormalization
 import IPRADerivations.Algebra.FiniteSeries.WordTopProduct
 import IPRADerivations.Algebra.FiniteSeries.BalancedProduct
 import IPRADerivations.Algebra.FiniteSeries.WeightedPrefactor
+import IPRADerivations.Algebra.FiniteSeries.ResidualRescale
 import IPRADerivations.Algebra.FiniteSeries.WordOrder
 import IPRADerivations.Algebra.FiniteSeries.WordTable
 import IPRADerivations.Algebra.FiniteSeries.WordProjection

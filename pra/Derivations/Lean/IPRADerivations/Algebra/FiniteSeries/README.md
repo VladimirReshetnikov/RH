@@ -494,6 +494,10 @@ powers of a scalar to a word table and recovers the top coefficients.
 [WeightedPrefactor](WeightedPrefactor.lean) combines the dilated tables
 in a family of products and includes one extra table with weight one.
 
+[ResidualRescale](ResidualRescale.lean) constructs the residual table
+before a change of scale. With equal multiplicities, one univariate
+rescaling identity determines the entire product of linear substitutions.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

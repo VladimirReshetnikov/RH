@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorSource
-import IPRADerivations.Algebra.FiniteSeries.CommonPower
+import IPRADerivations.Algebra.FiniteSeries.ResidualRescale
 import IPRADerivations.Algebra.FiniteSeries.CopyConstant
 
 /-! The Fourier multiplicities give one common power.
@@ -52,8 +52,7 @@ theorem factor_source_common (h : PTm 2) (a : FamilyNetwork n)
     Γ ⊢[PRAAx] factorSource h a H c b D d R S C k z ≐ commonSource h a H c b D d R S C k z := by
   have hq := packet.andE₂.andE₁
   have bounds := packet.andE₂.andE₂.andE₂.andE₂.andE₂
-  refine jet_mul_congr _ _ _ _ _ (.eqRefl _) ?_
-  exact weighted_product_constant h _ _ _ _ _ _ _ _ _ hq (le_trans Common.one_le_two bounds.andE₁)
+  exact residual_product_constant h _ _ _ _ _ _ _ _ _ _ _ _ hq (le_trans Common.one_le_two bounds.andE₁)
     bounds.andE₂.andE₁ (copy_constant_weights H (b*a.m) (c*(k*k)))
 
 #print axioms factor_source_common
