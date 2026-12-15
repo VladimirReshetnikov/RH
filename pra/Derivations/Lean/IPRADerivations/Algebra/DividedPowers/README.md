@@ -560,6 +560,10 @@ sequences with prescribed constant rows.
 [InertActionExistence](InertActionExistence.lean) uses these sequences
 to obtain the scalar action without taking coefficient tables as inputs.
 
+[OddActionExistence](OddActionExistence.lean) realizes the action
+and theta identity of an odd map in one coefficient system. It
+constructs the denominator table with a literal unit at its origin.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
