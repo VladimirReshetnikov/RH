@@ -733,9 +733,7 @@ given common data for the words of degree d and two identities.
 
 [three_grid_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridTarget.lean)
 deduces integrality at precision 3²ᵈ and the base target equation
-from those hypotheses. Finding the data for the vacuum and proving
-the two identities remain open. This does not settle the zero-degree
-integrality condition or either determinant query.
+from those hypotheses. The first identity is proved below for r = 5.
 
 The first identity can now be checked before projection.
 [three_grid_sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridExtension.lean)
@@ -747,8 +745,7 @@ The exponential is in the image of the base, so projection commutes
 with multiplication by this factor.
 [three_source_of_expansion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridMatch.lean)
 therefore reduces the modular comparison to agreement on degree-d
-words in one quartic extension. The factorization proving this
-agreement and the rational value identity still need proofs.
+words in one quartic extension.
 
 [three_grid_rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridRows.lean)
 uses the inverse fourth root of 28 to prescribe the residual factor
@@ -759,11 +756,9 @@ deduces agreement for all degree-d entries from factorizations of
 the individual rows. The slope program supplies the order condition
 on each correction.
 [three_source_of_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridReduction.lean)
-therefore leaves two concrete tasks for positive degree. Prove the
-row factorizations for the curve in the extension and identify the
-rational vacuum coefficient using an integral prefactor and the
-fifth power of the grid table. The row hypothesis does not involve
-the choice of that rational prefactor.
+separates the row factorizations from the identification of the
+rational vacuum coefficient. The row hypothesis is independent of
+the rational prefactor.
 
 The row task now has a univariate sufficient condition.
 [three_source_of_test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeGridTest.lean)
@@ -772,12 +767,28 @@ zero through d, show that every coordinate of coefficient i is
 divisible by 3ⁱ at precision 3²ᵈ. There are no network parameters
 in this test. [correction_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionFactors.lean)
 constructs the row prefactors from the quotients for any matrix.
-The index divisibility and the rational value condition remain open.
 
 [three_source_of_base_test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeBaseTest.lean)
 reduces the test further to `threeBaseTest d S` in the original
 eight-coordinate algebra. The extension parameters s and t are no
 longer needed. [jet_map_corrected_series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionMap.lean)
 maps the entire corrected series, and the explicit quotient witness
-passes to the extension. The divisibility by 3ⁱ in the base is still
-a hypothesis.
+passes to the extension.
+
+[inert_correction_index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertCorrectionIndex.lean)
+proves the divisibility from the slope and twist tests. Evaluate at
+one packed variable, transport the projected slopes to the quadratic
+extension and apply the Euler identity there. After descent,
+[reading the pure powers](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/VariableDivisibility.lean)
+recovers every coefficient of the original univariate series.
+[three_base_divisible](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeBaseDivisible.lean)
+supplies all the tests from the computed inert data at three for
+every d ≥ 1 and every base parameter S.
+
+**Remaining input at three.** For positive d,
+[three_source_of_rational_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeBaseDivisible.lean)
+requires only a rational table A integral at three and the value
+identity in item 2 with r = 5. It has no modular factorization or
+divisibility hypothesis. The vacuum still needs to be identified
+with this rational expression. The degree-zero integrality condition
+and the two determinant queries are separate obligations.
