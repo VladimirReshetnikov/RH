@@ -445,6 +445,13 @@ with nilpotents if the identity holds there. The same
 [sign test](../PolynomialConstantCancellation.lean) is used to
 compare denominators of commuting maps.
 
+In prime degree the monomial identity itself follows from the
+[first motion equation](OddMapFrobenius.lean) when the speed
+reduces to zero. [Triangular induction](../PolynomialPrimeDerivative.lean)
+kills numerator rows 1 through p−1, then the unit top row kills
+the derivative of the denominator. This works in characteristic p
+without a reducedness assumption.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

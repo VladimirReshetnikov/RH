@@ -1030,3 +1030,20 @@ must represent V, P², PD and P, with the stated initial entries
 and degree comparison. Their bounds are external. Neither the
 coefficient homomorphism for the intended model nor the projected
 Frobenius congruence follows from this argument.
+
+## The coordinate at a ramified prime
+
+[OddCoordinate.prime_reduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapFrobenius.lean)
+starts with a normalized degree-p coordinate over an integrally
+closed domain, with 2 invertible, nonzero speed and unit numerator
+row p. Along any map to a characteristic-p ring killing the speed,
+the numerator becomes c X^p for a unit c and P becomes 1. The
+motion equation kills the intermediate rows and then forces the
+denominator derivative to vanish. This works even with nilpotents.
+
+[The separate denominator test](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialMonomialQuotient.lean)
+works at any degree ν when the full monomial identity is known in
+the reduction ring. In particular the characteristic-p argument
+alone does not prove the degree-p² shape at inert primes. The
+velocity, the choice of sign and the identification of the intended
+model and its coefficients are separate obligations.
