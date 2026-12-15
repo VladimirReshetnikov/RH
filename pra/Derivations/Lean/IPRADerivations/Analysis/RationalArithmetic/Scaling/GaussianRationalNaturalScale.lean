@@ -79,6 +79,18 @@ theorem natural_point_add (a b : PTm n) : Γ ⊢[PRAAx]
     (qadd_represents _ _ _ _ _ (le_refl _) (natural_point_represents a) (natural_point_represents b))
   apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
 
+/-- A natural sum can be split before subtracting in the Gaussian rationals. -/
+theorem natural_point_difference {p a b : PTm n} (h : Γ ⊢[PRAAx] p ≐ a+b) :
+    Γ ⊢[PRAAx] GaussianRationalMetric.qsub (naturalPoint p) (naturalPoint a) ≐ naturalPoint b := by
+  have e : Γ ⊢[PRAAx] naturalPoint p ≐ naturalPoint (a+b) := by
+    ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
+  refine (GaussianRationalSyntheticDivision.qsub_congr (e.eqTrans (natural_point_add _ _).eqSymm)
+    (.eqRefl _)).eqTrans ?_
+  exact GaussianRationalSyntheticDivision.qadd_sub_cancel _ _
+    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl _))
+
+#print axioms natural_point_difference
+
 theorem natural_point_mul (a b : PTm n) : Γ ⊢[PRAAx]
     qmul (naturalPoint a) (naturalPoint b) ≐ naturalPoint (a*b) := by
   have e : Γ ⊢[PRAAx] equal (mul (scale a oneCode) (scale b oneCode)) (scale (a*b) oneCode) := by

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedCyclotomicGramInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedHenselConvergence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedLatticeGeometry
@@ -929,24 +930,8 @@ theorem coded_hensel_of_scaled_inverse_at_precision {p d m G' A G F N : PTm n}
 
 /-! ## Section 4: Conductor & Room-Guarded Tower Hensel Lifts -/
 
-private theorem prime_not_dvd_mul {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (ha : Γ ⊢[PRAAx] neg (rem a p ≐ zero)) (hb : Γ ⊢[PRAAx] neg (rem b p ≐ zero)) :
-    Γ ⊢[PRAAx] neg (rem (a * b) p ≐ zero) := by
-  have h2 : Γ ⊢[PRAAx] le two p := hp.andE₁
-  have hq := prime_eq_succ_pred hp
-  refine .impI ?_
-  have hc := DiophantineNumberTheory.Coprime.coprime_mul hq (gcd_prime hp ha) (gcd_prime hp hb)
-  have pe : (rem (a * b) p ≐ zero) :: Γ ⊢[PRAAx] p ≐ one :=
-    DiophantineNumberTheory.Coprime.eq_one_of_coprime_dvd hq.wk hc.wk Prf.hyp0
-  exact lt_irrefl one _ (le_congr (.eqRefl two) pe h2.wk)
-
-private theorem not_dvd_of_lt {c p : PTm n} (hc : Γ ⊢[PRAAx] le one c) (hlt : Γ ⊢[PRAAx] lt c p) :
-    Γ ⊢[PRAAx] neg (rem c p ≐ zero) := by
-  refine .impI ?_
-  have hpPos := Common.pos_of_one_le (le_trans hc (le_of_lt hlt))
-  have hRem := (Division.div_mod_of_lt hpPos hlt).andE₂
-  have hc0 : (rem c p ≐ zero) :: Γ ⊢[PRAAx] c ≐ zero := hRem.wk.eqSymm.eqTrans Prf.hyp0
-  exact lt_irrefl zero _ (le_congr (.eqRefl (succ zero)) hc0 hc.wk)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
+  (prime_not_dvd_mul not_dvd_of_lt)
 
 private theorem one_le_pw {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) (e : PTm n) :
     Γ ⊢[PRAAx] le one (pw a e) :=

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedKroneckerDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryConductor
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
@@ -582,23 +583,6 @@ private theorem primeBlock_mul_inv_s2 {p i j : PTm n}
     ((sum_delta_canonical mulInvF2 (pred p) i p hi
       (canonical_congr (mulInvF2_at i p) (natural_point_canonical p))).eqTrans (mulInvF2_at i p))
 
-private theorem prime_sub_pred_one {p : PTm n} (hPos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
-    Γ ⊢[PRAAx] qadd (naturalPoint p) (qnegative (naturalPoint (pred p))) ≐ qone := by
-  refine (qadd_congr (natural_signed p)
-    ((qnegative_congr (natural_signed (pred p))).eqTrans (signed_neg _ _))).eqTrans ?_
-  refine (signed_add p zero zero (pred p)).eqTrans ?_
-  have hBal : Γ ⊢[PRAAx] (p + zero) + zero ≐ one + (zero + pred p) :=
-    (add_zero _).eqTrans ((add_zero p).eqTrans ((hPos.eqTrans (succ_eq_add_one (pred p))).eqTrans
-      ((add_comm (pred p) one).eqTrans (congrAdd (.eqRefl one) (zero_add _).eqSymm))))
-  exact (signed_congr hBal).eqTrans signed_one
-
-private theorem qneg_one_add_one :
-    Γ ⊢[PRAAx] qadd (qnegative qone) qone ≐ qzero :=
-  (qadd_congr ((qnegative_congr signed_one.eqSymm).eqTrans (signed_neg one zero))
-    signed_one.eqSymm).eqTrans ((signed_add zero one one zero).eqTrans
-      ((signed_congr_parts (zero_add one) (add_zero one)).eqTrans
-        ((signed_congr ((add_zero one).eqTrans (zero_add one).eqSymm)).eqTrans signed_zero)))
-
 theorem primeBlock_mul_inv {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (primeBlock p) (primeInv p) (pred p))
       (diagonal (naturalPoint p) (pred p) (pred p)) (pred p) := by
@@ -618,10 +602,16 @@ theorem primeBlock_mul_inv {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) :
     (qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_add mulInvT2 mulInvT3 (pred p') x0))).eqTrans ?_
   have hS1 := primeBlock_mul_inv_s1 hi hj
   have hS2 := primeBlock_mul_inv_s2 hi (j := var 0)
-  have hDiffOne := prime_sub_pred_one hPos
+  have hDiffOne := (GaussianRationalNaturalScale.natural_point_difference
+    (hPos.eqTrans (succ_eq_add_one _))).eqTrans natural_point_one
+  ipra_scope [_,_] _ Δ
+  have hCancel : Δ ⊢[PRAAx] qadd (qnegative qone) qone ≐ qzero :=
+    (qadd_commutative _ _).eqTrans
+    ((qadd_congr (qzero_add qone qone_canonical).eqSymm (.eqRefl _)).eqTrans
+      (GaussianReciprocalHorner.qsub_add_cancel qzero qone qzero_canonical))
   have hFinal := ((qadd_congr (primeBlock_cell_eq_sub hp hi hj) (.eqRefl qone)).eqTrans
     (qadd_associative (qmul (naturalPoint p') (delta (var 1) (var 0))) (qnegative qone) qone)).eqTrans
-    ((qadd_congr (.eqRefl _) qneg_one_add_one).eqTrans
+    ((qadd_congr (.eqRefl _) hCancel).eqTrans
       (qadd_zero_right _ (qmul_canonical _ _)))
   exact (qadd_congr hS1 ((qadd_congr hS2 (sum_const_neg_one (pred p') x0)).eqTrans hDiffOne)).eqTrans
     (hFinal.eqTrans hDiag.eqSymm)
@@ -974,28 +964,8 @@ private theorem detDisc_congr {K m1 m2 : PTm n} (h : Γ ⊢[PRAAx] m1 ≐ m2) :
   ipra_congr (detDisc (var 0) (var 1) : PTm 2) with [.eqRefl K, h]
     using [detDisc, subst_detPos, subst_detNeg, PTm.subst_monus]
 
-private theorem rem_congr_left {a1 a2 p : PTm n} (h : Γ ⊢[PRAAx] a1 ≐ a2) :
-    Γ ⊢[PRAAx] rem a1 p ≐ rem a2 p :=
-  congrAp2 remF h (.eqRefl p)
-
-private theorem prime_not_dvd_mul {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (ha : Γ ⊢[PRAAx] neg (rem a p ≐ zero)) (hb : Γ ⊢[PRAAx] neg (rem b p ≐ zero)) :
-    Γ ⊢[PRAAx] neg (rem (a * b) p ≐ zero) := by
-  have h2 : Γ ⊢[PRAAx] le two p := hp.andE₁
-  have hq := prime_eq_succ_pred hp
-  refine .impI ?_
-  have hc := DiophantineNumberTheory.Coprime.coprime_mul hq (gcd_prime hp ha) (gcd_prime hp hb)
-  have pe : (rem (a * b) p ≐ zero) :: Γ ⊢[PRAAx] p ≐ one :=
-    DiophantineNumberTheory.Coprime.eq_one_of_coprime_dvd hq.wk hc.wk Prf.hyp0
-  exact lt_irrefl one _ (le_congr (.eqRefl two) pe h2.wk)
-
-private theorem not_dvd_of_lt {c p : PTm n} (hc : Γ ⊢[PRAAx] le one c) (hlt : Γ ⊢[PRAAx] lt c p) :
-    Γ ⊢[PRAAx] neg (rem c p ≐ zero) := by
-  refine .impI ?_
-  have hpPos := Common.pos_of_one_le (le_trans hc (le_of_lt hlt))
-  have hRem := (Division.div_mod_of_lt hpPos hlt).andE₂
-  have hc0 : (rem c p ≐ zero) :: Γ ⊢[PRAAx] c ≐ zero := hRem.wk.eqSymm.eqTrans Prf.hyp0
-  exact lt_irrefl zero _ (le_congr (.eqRefl (succ zero)) hc0 hc.wk)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
+  (rem_congr_left prime_not_dvd_mul not_dvd_of_lt)
 
 theorem ordinary_conductor_discriminant_coprime (α β : PTm 1) (x p : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
