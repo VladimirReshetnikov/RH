@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullZero
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthCarryClearance
 
 /-! The selected shear clears a new evaluation wherever the pivot quotient exists. It keeps an older zero whenever either the target has no new contribution or the pivot itself vanishes on the older form. -/
 
@@ -10,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (negative_quotient_zero)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)

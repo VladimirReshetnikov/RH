@@ -305,6 +305,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.ColumnReading
 import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.SymmetricPowerFromExponents
 import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotQuotient
 import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.NegativeWord
 import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotPermutation
 import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotPermutationProduct
 import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotIdentity
@@ -7910,7 +7911,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetFillingCoe
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullZeroProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceCost

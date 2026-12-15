@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthCarryPrefixCells
-import IPRADerivations.Foundations.ChineseRemainder
+import IPRADerivations.Algebra.FiniteAlgebra.Pivot.NegativeWord
 
 /-!
 # The chosen source column is cleared by the actual residue shears
@@ -13,17 +13,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryClearance
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (negative_word_is_scaled add_negative_remainder)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthPivotMatrix (sourceColumn source_column_at negativeWord negative_word_at rowQuotient)
+open HeckeColengthPivotMatrix (sourceColumn source_column_at negativeWord rowQuotient)
 open HeckeColengthPivotSelection (choosePivot choose_pivot_eligible eligible_quotient_at carryColumn)
 open HeckeColengthPivotQuotient (findQuotient quotient_coordinate_at)
 open HeckeColengthQuotientSearch (quotientBound)
-open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
+open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthCarryShear (chosen_carry_shear_coefficient)
 open HeckeColengthCarryPrefix (carryShearPrefix)
 open HeckeColengthCarryPrefixCells (carry_shear_nonpivot_cell_at)
@@ -33,67 +32,12 @@ open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra (productVector product_vector_at)
 open HeckeColengthResidueAdd (sum_vector_at)
-open TerminalJetResidueProducts (scaledCoordinates product_coordinate_scale_left)
+open TerminalJetResidueProducts (product_coordinate_scale_left)
 
 set_option autoImplicit false
 set_option maxHeartbeats 550000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem remainder_multiple (q x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] rem (q*x) q ≐ zero := by
-  have hq' := Common.pos_of_one_le hq
-  exact (congrAp2 remF (zero_add (q*x)).eqSymm (.eqRefl q)).eqTrans
-    ((rem_add_mul' hq').eqTrans (rem_zero q))
-
-private theorem neg_scale_add (q x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] monus q one*x+x ≐ q*x :=
-  (congrAdd (.eqRefl _) (one_mul x).eqSymm).eqTrans
-    ((add_mul _ _ _).eqSymm.eqTrans
-      (congrMul ((add_comm _ _).eqTrans (eq_add_of_le hq).eqSymm) (.eqRefl x)))
-
-private theorem neg_residue_scale (q x : PTm k)
-    (hq : Γ ⊢[PRAAx] le one q) (hx : Γ ⊢[PRAAx] le x q) :
-    Γ ⊢[PRAAx] rem (monus q x) q ≐ rem (monus q one*x) q :=
-  rem_of_balanced_add (Common.pos_of_one_le hq)
-    ((add_comm _ _).eqTrans (eq_add_of_le hx).eqSymm) (neg_scale_add q x hq)
-    (.eqRefl _) ((congrAp2 remF ((mul_comm q one).eqTrans (one_mul q)).eqSymm (.eqRefl q)).eqTrans
-      ((remainder_multiple q one hq).eqTrans (remainder_multiple q x hq).eqSymm))
-
-/-- The literal negative quotient word is multiplication by minus one
-in every coordinate of the original decoded quotient basis. -/
-theorem negative_word_is_scaled (P W : PTm k) (hq : Γ ⊢[PRAAx] le one (modulus P)) :
-    Γ ⊢[PRAAx] scaledCoordinates (modulus P) (width P) (monus (modulus P) one)
-      (residueWordVector (modulus P) (width P) W) (negativeWord P W) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let W' := Syn.shift W
-  let l : PTm (k+1) := var 0
-  let q := modulus P'
-  let D := width P'
-  let x := digit q W' l
-  have live : Δ ⊢[PRAAx] lt l D := by
-    simpa only [Δ, D, P', l, Syn.shift, width, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (width P)))
-  have positive : Δ ⊢[PRAAx] le one q := by
-    simpa only [q, P', Syn.shift, modulus, subst_fstT] using (Order.shift_one_le hq).wk
-  have hx : Δ ⊢[PRAAx] le x q := le_of_lt (rem_lt _ _ positive)
-  have read := negative_word_at (Γ := Δ) P' W' l live
-  have word := residue_word_vector_at q D W' l live
-  have result := read.eqTrans ((neg_residue_scale q x positive hx).eqTrans
-    (congrAp2 remF (congrMul (.eqRefl (monus q one)) word.eqSymm) (.eqRefl q)))
-  simpa only [Δ, P', W', l, q, D, Syn.shift, modulus, width, subst_fstT, subst_sndT,
-    HeckeColengthPivotMatrix.subst_negativeWord, residueWordVector, TerminalRowMultiplicity.subst_digitRows,
-    PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using result
-
-/-- The two opposite residues sum to zero in the same packet. -/
-theorem add_negative_remainder (q x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] rem (x + rem (monus q one*x) q) q ≐ zero := by
-  have positive := Common.pos_of_one_le hq
-  exact (rem_add_congr positive (.eqRefl (rem x q)) (rem_rem' _ positive)).eqTrans
-    ((congrAp2 remF ((add_comm _ _).eqTrans (neg_scale_add q x hq)) (.eqRefl q)).eqTrans
-      (remainder_multiple q x hq))
 
 /-- Applying the negative of a successful quotient to its divisor
 cancels the target residue in every live coordinate. -/

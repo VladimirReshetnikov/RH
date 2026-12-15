@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullZero
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixProduct
 
 /-! The live cells of a product matrix are reduced. At precision one,

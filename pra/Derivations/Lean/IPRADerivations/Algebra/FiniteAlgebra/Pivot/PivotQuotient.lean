@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientSearch
 import IPRADerivations.Foundations.BooleanizationCorollaries
 import IPRADerivations.AnalyticNumberTheory.Sieve.Counting.SievePeriod
@@ -13,6 +14,10 @@ minor quotient. Its product with the pivot is checked coordinatewise.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPivotQuotient
 
 open_ipra exports
+open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive)
+open HeckeColengthQuotientWitness (vector_agreement_reflect)
+open HeckeColengthResidueZeroFold (packed_zero_coordinates product_vector_zero)
+open TerminalJetResidueProducts (zeroCoordinates)
 open LeanProofs.IPRA.Foundations.BooleanizationCorollaries (first first_found inst2_nf nf)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -72,15 +77,39 @@ theorem find_quotient_accepted (P C X Y : PTm k)
   exact eq.eqSymm.eqTrans (first_found candidateBody
     (.orE cases (.orI₁ (eq.wk.eqTrans Prf.hyp0)) (.orI₂ (eq.wk.eqTrans Prf.hyp0))) h)
 
-/-- A bounded quotient witness forces the same search to succeed. -/
-theorem find_quotient_of_witness (P C X Y W : PTm k)
+/-- The selected quotient is at most any accepted candidate in range. -/
+theorem find_quotient_le_of_witness (P C X Y W : PTm k)
     (hW : Γ ⊢[PRAAx] lt W (quotientBound P)) (h : Γ ⊢[PRAAx] quotientBit P C X Y W ≐ one) :
-    Γ ⊢[PRAAx] lt (findQuotient P C X Y) (quotientBound P) := by
+    Γ ⊢[PRAAx] le (findQuotient P C X Y) W := by
   have chosen := (candidate_body_at P C X Y W).eqTrans h
   have nf0 : Γ ⊢[PRAAx] inst2 (nf candidateBody) W (searchData P C X Y) ≐ zero := by
     rw [inst2_nf]
     exact (congrMonus (.eqRefl one) chosen).eqTrans (monus_self one)
-  exact (Search.search_found nf0 hW).andE₁
+  exact (Search.search_found nf0 hW).andE₂.andE₂
+
+/-- A bounded quotient witness forces the same search to succeed. -/
+theorem find_quotient_of_witness (P C X Y W : PTm k)
+    (hW : Γ ⊢[PRAAx] lt W (quotientBound P)) (h : Γ ⊢[PRAAx] quotientBit P C X Y W ≐ one) :
+    Γ ⊢[PRAAx] lt (findQuotient P C X Y) (quotientBound P) := by
+  exact lt_of_le_of_lt (find_quotient_le_of_witness P C X Y W hW h) hW
+
+/-- A zero right side passes at the very first quotient candidate. -/
+theorem quotient_zero (P C X Y : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus P)) (hy : Γ ⊢[PRAAx] zeroCoordinates Y (width P)) :
+    Γ ⊢[PRAAx] findQuotient P C X Y ≐ zero := by
+  let Q := modulus P
+  let d := width P
+  have prod : Γ ⊢[PRAAx] zeroCoordinates (quotientProduct P C X zero) d :=
+    product_vector_zero Q (productTable P C) d X _ (.orI₂ (packed_zero_coordinates Q d))
+  have yes : Γ ⊢[PRAAx] quotientBit P C X Y zero ≐ one := by
+    refine (vector_agreement_reflect (quotientProduct P C X zero) Y d).iffMpr ?_
+    exact .allI (.impI ((prod.allOpen.wk.impE Prf.hyp0).eqTrans
+      (hy.allOpen.wk.impE Prf.hyp0).eqSymm))
+  have bound : Γ ⊢[PRAAx] lt zero (quotientBound P) := power_positive Q d hq
+  exact le_antisymm (find_quotient_le_of_witness P C X Y zero bound yes) (zero_le _)
+
+#print axioms find_quotient_le_of_witness
+#print axioms quotient_zero
 
 /-- The selected quotient multiplies the pivot to the target at each
 live basis coordinate. -/
