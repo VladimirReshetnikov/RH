@@ -888,6 +888,7 @@ the bound for a fixed pair of numerals and applies it to 3 modulo 7.
 
 [PrimitiveScalarLift](PrimitiveScalarLift.lean) computes a scalar of
 maximal order at any prime. For general coefficients,
+[ResidueError](ResidueError.lean) turns equality after scaling by t into an explicit multiple of p for coordinate algebras modulo tp.
 [PowerSeparator](PowerSeparator.lean) and
 [CoefficientFrobenius](CoefficientFrobenius.lean) control the error
 after raising a separator to a prime power.

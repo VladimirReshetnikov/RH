@@ -292,6 +292,8 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueFoldLinearity
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueUnitFold
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorEquation
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorAnnihilator
+import IPRADerivations.Algebra.FiniteSeries.ResidueError
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumFold
