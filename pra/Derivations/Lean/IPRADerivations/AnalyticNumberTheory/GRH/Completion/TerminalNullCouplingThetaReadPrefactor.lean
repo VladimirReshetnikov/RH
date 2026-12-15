@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaWeightedTag
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBoxTrim
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaJetReadModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBoxTail
 
 /-! Sum the exact tag identity over all prefactor words at one selected ordered coupling product. -/

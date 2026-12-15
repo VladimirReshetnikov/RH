@@ -15,6 +15,8 @@ open LeanProofs.IPRA.Algebra
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.BlockedSum (offset_block_at block_body_at)
+open LeanProofs.IPRA.Foundations.GeneratedModels
+  (model_sum_trim model_length_bound model_span_bound)
 open TerminalModelGuard (theory maximal)
 open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)
@@ -64,7 +66,7 @@ theorem read_powers (L : PTm 1) (hL : lt L (succ (quo d two)) ∈ theory M y) :
     (xiWordData a.p d a.Q b a.m a.edges a.forward Λ q F a.r))
   have read : (jetRead q F R S H t l (jetMul q F R S N P (jetPiece a.p (d+d) F R S X d N L Y))
       ≐ rem (ap2 (sumF (offB f)) s i) q) ∈ theory M y := by
-    refine model_sum_trim gen (offB f) q i (pw d L) s (model_span_bound d d L hL) ?_ ?_
+    refine model_sum_trim gen (offB f) q i (pw d L) s (model_span_bound d d L (model_length_bound hL)) ?_ ?_
     · exact fun J => box_powers_tail a b D d F R S X V W Λ j l gen L J
     refine model_read_mul_piece_sum gen (gridBody xiEdgeBody) (offB f) a.p (d+d) F R S N H t l
       (pw d L) _ i P X d L (read_modulus h) (read_index h) h.hl ?_

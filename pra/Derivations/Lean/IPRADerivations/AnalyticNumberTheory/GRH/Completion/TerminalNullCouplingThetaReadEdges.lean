@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.MaximalContexts.SumPadding
+import IPRADerivations.Foundations.MaximalContexts.WordBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReadPrefactor
 
 /-! Read the edge sum with its true length-dependent bound, then add back its zero tail. -/
@@ -15,6 +17,8 @@ open LeanProofs.IPRA.Algebra
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.BlockedSum (offset_block_at block_body_at)
+open LeanProofs.IPRA.Foundations.GeneratedModels
+  (model_sum_trim model_length_bound model_span_bound model_fits_span)
 open TerminalModelGuard (theory maximal)
 open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)
@@ -56,10 +60,10 @@ theorem read_edges (L J : PTm 1)
   have step := close (maximal M y) nil (grid_body_at xiEdgeBody d U q F R S L d a.r A J)
   refine model_read_mul_piece_congr a.p (d+d) F R S N H t l P X d L step ?_
   refine read_offset_block (C g) q e (pairT w x) (s*L) J ?_
-  refine model_sum_trim gen (offB (C g)) q _ (pw a.r L) e (model_span_bound a.r d L hL) ?_ ?_
+  refine model_sum_trim gen (offB (C g)) q _ (pw a.r L) e (model_span_bound a.r d L (model_length_bound hL)) ?_ ?_
   · intro E hE high
     exact box_labels_tail a b D d F R S X V W Λ j l gen L J E
-      (model_fits_span d d L J hL hJ) hE high
+      (model_fits_span d d L J (model_length_bound hL) hJ) hE high
   refine model_read_mul_piece_sum gen (FiniteSeries.tupleBody (FiniteSeries.rowChoice xiEdgeBody))
     (offB (C g)) a.p (d+d) F R S N H t l (pw a.r L)
     (FiniteSeries.tupleData q F R S N L a.r (rowChoiceData d U q F d J A)) _ P X d L

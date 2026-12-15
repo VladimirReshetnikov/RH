@@ -16,6 +16,8 @@ open LeanProofs.IPRA.Algebra
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.BlockedSum (offset_block_at block_body_at)
+open LeanProofs.IPRA.Foundations.GeneratedModels
+  (model_sum_trim model_half_bound)
 open TerminalModelGuard (theory maximal)
 open TerminalModelNumerals (Generated)
 open TerminalContext (Uses close)

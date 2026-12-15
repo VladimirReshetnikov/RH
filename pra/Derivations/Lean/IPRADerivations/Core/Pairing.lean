@@ -230,6 +230,11 @@ theorem _root_.LeanProofs.ConciseIPRA.Prf.fstE {z a b : PTm n} (h : Γ ⊢[PRAAx
 theorem _root_.LeanProofs.ConciseIPRA.Prf.sndE {z a b : PTm n} (h : Γ ⊢[PRAAx] z ≐ pairT a b) :
     Γ ⊢[PRAAx] sndT z ≐ b := (congrSnd h).eqTrans (snd_pair a b)
 
+/-- Equality of two encoded pairs gives both component equalities in iPRA. -/
+theorem pair_components {x y v w : PTm n} (e : Γ ⊢[PRAAx] pairT x y ≐ pairT v w) :
+    Γ ⊢[PRAAx] (x ≐ v) ⋏ (y ≐ w) :=
+  .andI ((fst_pair x y).eqSymm.eqTrans e.fstE) ((snd_pair x y).eqSymm.eqTrans e.sndE)
+
 /-- Store a nonempty vector as right-nested pairs, with its last entry unpaired. -/
 def pairVector : (k : ℕ) → (Fin (k + 1) → PTm n) → PTm n
   | 0, entries => entries 0

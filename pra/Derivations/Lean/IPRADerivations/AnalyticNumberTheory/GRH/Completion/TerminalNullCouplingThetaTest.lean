@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCode
+import IPRADerivations.Foundations.PairedWords
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingDegreeTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingDigitList
 
@@ -17,6 +17,11 @@ open Fermat (subst_prime)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
 
+export LeanProofs.IPRA.Foundations.PairedWords
+  (span horizon tag letter labels powers blocks subst_span subst_horizon subst_tag subst_letter
+   subst_labels subst_powers subst_blocks span_positive fits_span tag_bound blocks_bound
+   untag tag_decode letter_bound)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def cost (p r d U M L E J z : PTm n) :=
@@ -32,16 +37,11 @@ def test (p r d U M L E J z : PTm n) :=
     (pairT zero (pairT zero d))
 ipra_subst test [subst_cost]
 
-private theorem unpack {x y v w : PTm n} (e : Γ ⊢[PRAAx] pairT x y ≐ pairT v w) :
-    Γ ⊢[PRAAx] (x ≐ v) ⋏ (y ≐ w) :=
-  .andI ((fst_pair x y).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair v w)))
-    ((snd_pair x y).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair v w)))
-
 theorem valid_of_test (p r d U M L E J z : PTm n)
     (h : Γ ⊢[PRAAx] neg (test p r d U M L E J z ≐ zero)) :
     Γ ⊢[PRAAx] valid p r d U M L E J z := by
-  have e := unpack (Valuation.eq_of_eqb_ne h)
-  exact .andI e.andE₁ (unpack e.andE₂)
+  have e := pair_components (Valuation.eq_of_eqb_ne h)
+  exact .andI e.andE₁ (pair_components e.andE₂)
 
 theorem test_of_valid (p r d U M L E J z : PTm n)
     (h : Γ ⊢[PRAAx] valid p r d U M L E J z) :

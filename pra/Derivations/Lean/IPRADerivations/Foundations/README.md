@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **396 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **399 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -20,6 +20,7 @@ This directory contains **396 Lean modules** providing cross-domain iPRA infrast
 - [Permutation invariance](RuntimePermutationInvariant.lean) extends a proof for adjacent swaps to every checked permutation word.
 - [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.
 - [Sequence histories](SequenceHistory.lean) allow an update to read all previous entries. [Prefix induction](SequencePrefix.lean) proves agreement through a variable cutoff. [Truncation](SequenceTruncation.lean) represents this agreement by a code equality.
+- [Paired words](PairedWords.lean) encode and recover two words of common length, their length and an auxiliary index. [Model bounds](MaximalContexts/WordBounds.lean) cover shorter words. [Sum padding](MaximalContexts/SumPadding.lean) extends a sum in a generated model when its tail vanishes.
 - [Power block padding](PowerBlockPadding.lean) places the selected entry last and preserves sums or products by padding with zeros or ones for any positive base.
 - [Sequence divisibility](SequenceDivisibility.lean) tests divisibility at every live index.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
@@ -37,7 +38,7 @@ This directory contains **396 Lean modules** providing cross-domain iPRA infrast
 |---|---:|---|
 | `Category/` | 3 | Finite categorical density, local Yoneda, and representability (`Density`, `LocalYoneda`, `Representability`). |
 | `FiniteObservations/` | 4 | Complex/metric/topological finite-observation objects and uniform minima. |
-| `MaximalContexts/` | 6 | Consistency, closure, bounded search and model truth sets. |
+| `MaximalContexts/` | 8 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
 | `StandardModel/` | 6 | Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
