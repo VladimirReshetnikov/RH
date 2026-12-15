@@ -686,6 +686,8 @@ degree-seven map.
 
 [TablePolynomialScalar](TablePolynomialScalar.lean) interprets an integer polynomial on scalar codes. The [contractive iteration](../../AnalyticNumberTheory/ModularArithmetic/ContractiveIteration.lean) then gives a solution of x = b + pH(x) modulo p^k for a variable precision term k.
 
+[TableHensel](TableHensel.lean) lifts a simple root of an integer polynomial modulo a fixed prime to a scalar at every positive precision term. [HenselContraction](../HenselContraction.lean) proves the Taylor identity over any commutative target ring where the chosen derivative inverse is a unit.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

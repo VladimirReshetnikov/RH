@@ -32,7 +32,7 @@ theorem digits [NeZero p] (π : L →+* ZMod p) (kernel : ∀ x, π x = 0 → y 
         rw [← sub_sub, sub_right_comm, hr, mul_sub]]
     exact mul_dvd_mul_left y hA
 
-private theorem split (x : T) (A : ℤ[X]) :
+theorem split_eval (x : T) (A : ℤ[X]) :
     aeval x A = x * aeval x A.divX + (A.coeff 0 : T) := by
   have eq := congrArg (aeval x) (X_mul_divX_add A)
   rw [map_add, map_mul, aeval_X, aeval_C] at eq
@@ -41,7 +41,7 @@ private theorem split (x : T) (A : ℤ[X]) :
 private theorem remove_digit (x : T) (F A : ℤ[X]) (h : x * aeval x F = p)
     (b : ℤ) (hb : A.coeff 0 = p*b) :
     aeval x A = x * aeval x (A.divX + F * (b : ℤ[X])) := by
-  rw [split x A, hb, Int.cast_mul, Int.cast_natCast, ← h,
+  rw [split_eval x A, hb, Int.cast_mul, Int.cast_natCast, ← h,
     map_add, map_mul, map_intCast, mul_add, mul_assoc]
 
 theorem transfer [IsDomain L] (π : L →+* ZMod p) (zero : π y = 0) (nz : y ≠ 0)
@@ -54,12 +54,13 @@ theorem transfer [IsDomain L] (π : L →+* ZMod p) (zero : π y = 0) (nz : y �
     have vanish : π (aeval y A) = 0 := by
       obtain ⟨w, hw⟩ := h
       rw [hw, map_mul, map_mul, zero, zero_mul, zero_mul]
-    rw [split y A, map_add, map_mul, zero, zero_mul, zero_add, map_intCast] at vanish
+    rw [split_eval y A, map_add, map_mul, zero, zero_mul, zero_add, map_intCast] at vanish
     obtain ⟨b, hb⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp vanish
     rw [remove_digit y F A src b hb, mul_dvd_mul_iff_left nz] at h
     rw [remove_digit z F A dst b hb]
     exact mul_dvd_mul_left z (ih _ h)
 
+#print axioms split_eval
 #print axioms digits
 #print axioms transfer
 
