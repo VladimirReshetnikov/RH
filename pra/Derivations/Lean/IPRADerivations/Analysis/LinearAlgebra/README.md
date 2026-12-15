@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **172 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **174 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -16,6 +16,11 @@ the coefficients are prime-integral.
 solved column by column. [Iteration](Matrices/RationalIntegralMatrixIteration.lean)
 preserves integrality at a prime through matrix products and first-column reads.
 
+[Determinant iteration](Matrices/RationalDeterminantIteration.lean) computes
+the valuation of a matrix power with a scalar factor. The
+[local test](Matrices/RationalDeterminantLocalTest.lean) restricts the primes
+where this calculation is needed.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
@@ -24,7 +29,7 @@ preserves integrality at a prime through matrix products and first-column reads.
 | `Determinants/` | 81 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `Gram/` | 33 | Gram determinants, Hadamard bounds, pivot schedules, and weighted covolumes. |
 | `Local/` | 12 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, and local defect / quotient stacks. |
-| `Matrices/` | 29 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
+| `Matrices/` | 31 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
 | `StandardModel/` | 4 | Standard-model matrix/determinant helper evaluations. |
 
 ## Determinant valuations

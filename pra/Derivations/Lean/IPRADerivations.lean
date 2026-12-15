@@ -1380,6 +1380,11 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandGrowth
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandCertificate
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
 import IPRADerivations.Foundations.SignedSums
+import IPRADerivations.Foundations.SignedRounding
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantLocalTest
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicBasisTest
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicIndexBound
 import IPRADerivations.Foundations.SignedCone
 import IPRADerivations.Foundations.SignedNorms
 import IPRADerivations.Foundations.TupleRecursion
