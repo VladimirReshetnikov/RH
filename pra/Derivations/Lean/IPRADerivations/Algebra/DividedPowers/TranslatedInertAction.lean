@@ -44,15 +44,16 @@ theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
     (top : V.coeff (p₀*p₀) = 1) :
     ∃ (W : Polynomial L) (j : ℕ), jacobian V P = Polynomial.C (p₀ : L) * W ∧
       (j = 1 ∨ j = p₀-1) ∧
-      ∀ (m : ℕ) (p k D I R S d a b A B C : PTm n)
+      ∀ (m : ℕ) (p k D I J R S U T d a b A B C : PTm n)
         (_hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
         (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D))
         (_hd : Γ ⊢[PRAAx] le one d) (_odd : Γ ⊢[PRAAx] rem p two ≐ one)
-        (_hi : Γ ⊢[PRAAx] le one I) (_short : Γ ⊢[PRAAx] le I D)
+        (_hJ : Γ ⊢[PRAAx] le one J) (_hU : Γ ⊢[PRAAx] lt U (pw p J))
+        (_short : Γ ⊢[PRAAx] le J D)
         (_hk : Γ ⊢[PRAAx] le one k)
         (_mod : Γ ⊢[PRAAx] num p₀ ≐ p) (_index : Γ ⊢[PRAAx] num (p₀*p₀) ≐ succ I)
         (_lift : Γ ⊢[PRAAx] num j ≐ b)
-        (_hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p k) D R S p I zero zero (pairT p I))
+        (_hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p k) D R S p J U T (pairT p J))
         (_hA : Γ ⊢[PRAAx] entry A zero ≐ coeffZero (pw p k) D)
         (_hB : Γ ⊢[PRAAx] entry B zero ≐ coeffUnit (pw p k) D R S),
       let q := pw p k
@@ -61,21 +62,21 @@ theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
         PolynomialRows c A (m+1) (V.map φ) → PolynomialRows c B (m+1) ((P^2).map φ) →
         PolynomialRows c C (m+1) ((P*W).map φ) →
-        (Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b
+        (Γ ⊢[PRAAx] projectedCurveAction p k D I J R S U T d a z b
           (polynomialMapAction q D R S d a (num m) A B C)) := by
   have zeroSpeed : ρ (p₀ : L) = 0 := by rw [map_natCast, CharP.cast_eq_zero K p₀]
   obtain ⟨W, j, jac, ids, sign, numV, den, vel⟩ :=
     first.inert_sign_of_tangent aux prime₀ degree twoUnit nz zeroSpeed good top
   refine ⟨W, j, jac, sign, ?_⟩
-  intro m p k D I R S d a b A B C hp hq hD hR hd odd hi short hk modulus index lift hom hA hB
+  intro m p k D I J R S U T d a b A B C hp hq hD hR hd odd hJ hU short hk modulus index lift hom hA hB
     q c z φ base ra rb rc
-  have killed := project_modulus_scale p q D I (coeffUnit q D R S)
+  have killed := project_modulus_scale p q D J (coeffUnit q D R S)
     (le_trans Common.one_le_two hp.andE₁) (le_trans Common.one_le_two hq)
     (ModularArithmetic.base_divides_power p k hp.andE₁ hk) short
   have speed : φ (p₀ : L) = constantTable c z := by
     rw [map_natCast, ← table_scalar_num c]
     exact constant_table_congr c (by unfold z; ipra_rw [modulus] using [subst_coeffScale])
-  exact translated_residue_action ρ kernel m p k D I R S d a z b A B C hp hq hD hR hd odd hi
+  exact translated_residue_action ρ kernel m p k D I J R S U T d a z b A B C hp hq hD hR hd odd hJ hU
     prime₀ modulus index degree (sq p₀).symm lift killed hom hA hB φ base speed ids ra rb rc
     numV den vel
 

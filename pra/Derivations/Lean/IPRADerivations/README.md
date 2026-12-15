@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **18,559 Lean modules** on 14 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **18,560 Lean modules** on 14 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -25,7 +25,7 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 |---|---:|---|
 | [`Core/`](Core/README.md) | 67 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
 | [`Foundations/`](Foundations/README.md) | 403 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 5 subdirectories. |
-| [`Algebra/`](Algebra/README.md) | 1,538 | [Finite series](Algebra/FiniteSeries/README.md), [divided powers](Algebra/DividedPowers/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
+| [`Algebra/`](Algebra/README.md) | 1,539 | [Finite series](Algebra/FiniteSeries/README.md), [divided powers](Algebra/DividedPowers/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
 | [`Analysis/`](Analysis/README.md) | 4,105 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
 | [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 11,730 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
 | [`Combinatorics/`](Combinatorics/README.md) | 137 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |

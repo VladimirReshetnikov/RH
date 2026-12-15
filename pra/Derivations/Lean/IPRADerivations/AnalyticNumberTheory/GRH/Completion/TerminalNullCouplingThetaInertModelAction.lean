@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.DividedPowers.SignedSquareAction
+import IPRADerivations.Algebra.DividedPowers.MonicSquareAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertInput
 
 /-! # The base action in the inert criterion from an integral model
@@ -16,12 +16,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers
-open Cleared (exists_signed_square_action scalarCurveAction)
+open Cleared (exists_weighted_square_action scalarCurveAction)
 open TableRing RationalMap
 open LeanProofs.IPRA.PTm (num)
 open Primes (prime)
-open ModularArithmetic (primePowerInverse prime_power_inverse)
-open TerminalJetExponential (inertDegree inert_square)
+open ModularArithmetic (primePowerInverse)
+open TerminalJetExponential (inertDegree)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,17 +49,8 @@ theorem inert_model_action {L M K : Type*} [CommRing L] [IsDomain L]
       let hR := weighted_root_lt q p D u (le_trans Common.one_le_two hq) hD
       let ctx : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
       ∀ φ : L →+* Carrier ctx, φ v = constantTable ctx a →
-        ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p (d+d) D D R S d a (actionScalar q D R S p) b f := by
-  obtain ⟨b, hb, action⟩ := exists_signed_square_action ρ kernel first aux prime₀ degree
-    twoUnit nz good top p hp modulus odd
-  refine ⟨b, hb, ?_⟩
-  intro d S a hd q j D u R hq hD hR ctx
-  have hk := le_trans hd (le_add_right d d)
-  have signed := inert_signed_action q p D S j b hp.andE₁ hq
-    (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk) (MonicBasis.inert_degree p hp.andE₁)
-    (prime_power_inverse p (d+d) b hp hk hb)
-  exact action (d+d) D R S d a hq hD hR hd hk (inert_square p hp)
-    (packet_hom _ _ _ _ _ _ _ _ signed.andE₁)
+        ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p (d+d) D D R S d a (actionScalar q D R S p) b f :=
+  exists_weighted_square_action ρ kernel first aux prime₀ degree twoUnit nz good top p hp modulus odd
 
 #print axioms inert_model_action
 

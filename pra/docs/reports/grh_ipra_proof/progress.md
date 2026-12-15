@@ -1342,3 +1342,17 @@ The [base ring](../../../Derivations/Lean/IPRADerivations/Algebra/SimpleResidueL
 [The family theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSevenFamily.lean) gives all three inert tests for each fixed prime p > 3 in the classes 3, 19, 27 modulo 28. It chooses the multiplier before the arbitrary positive precision term. [Quadratic reciprocity](../../../Derivations/Lean/IPRADerivations/Algebra/NegativeSevenResidue.lean) identifies those classes. The [local construction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticLocalTangent.lean) lifts a fourth root of 63 and recovers k with k² = 7, v² = 3k. A [Bézout identity and squared pullback](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticTangent.lean) supply the tangent.
 
 This result takes no auxiliary ring, root, coordinate or table as input. It does not cover the inert primes congruent to 1 modulo 4, where 7 has no square root in the prime field. The earlier tests at 3 use a separate construction. The prime is still a Lean natural number, and the parameter has not been identified with the global source.
+
+## Keeping the extra coefficients in the square action
+
+[SepticUnitExtension](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticUnitExtension.lean)
+constructs the two septic coefficients at variable odd prime p away from
+3 and 7, even when 7 has no square root in the prime field. The construction
+uses the degree 4D algebra and proves smoothness and the tangent identities.
+
+[MonicSquareAction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/MonicSquareAction.lean)
+allows that larger algebra in the translated action. Full reduction preserves
+all 4D coordinates with the reduced relation while the leading row remains
+p². The sign is chosen once on an integral model. An integral model mapping
+to these coefficients is still needed for the extra residue classes, along
+with the subsequent parameter and determinant arguments.

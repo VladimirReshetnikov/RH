@@ -4,7 +4,7 @@ import IPRADerivations.Foundations.NumeralPrimes
 
 /-! # One nonzero sign at every precision
 
-For a full projection of width p²−1, fix the sign as a term before
+For a projection of any full width, fix the sign as a term before
 the coefficient system or precision is chosen. Its residue is nonzero
 by the numeral bounds for 1 and p−1. -/
 
@@ -47,17 +47,17 @@ theorem exists_signed_square_action {L M K : Type*} [CommRing L] [IsDomain L]
     (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (modulus : Γ ⊢[PRAAx] num p₀ ≐ p)
     (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
-      ∀ (k D R S d a : PTm n)
+      ∀ (k D I R S U T d a : PTm n)
         (hq : Γ ⊢[PRAAx] le two (pw p k))
         (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D))
         (_hd : Γ ⊢[PRAAx] le one d) (_hk : Γ ⊢[PRAAx] le one k)
-        (_size : Γ ⊢[PRAAx] succ D ≐ p*p)
-        (_hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p k) D R S p D zero zero (pairT p D)),
+        (_hU : Γ ⊢[PRAAx] lt U (pw p D)) (_size : Γ ⊢[PRAAx] succ I ≐ p*p)
+        (_hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p k) D R S p D U T (pairT p D)),
       let q := pw p k
       let c : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
       let z := coeffScale q D p (coeffUnit q D R S)
       ∀ φ : L →+* Carrier c, φ v = constantTable c a →
-        ∃ f : PTm n, Γ ⊢[PRAAx] scalarCurveAction p k D D R S d a z b f := by
+        ∃ f : PTm n, Γ ⊢[PRAAx] projectedCurveAction p k D I D R S U T d a z b f := by
   obtain ⟨j, sign, act⟩ :=
     exists_translated_inert_action (Γ := Γ) ρ kernel first aux prime₀ degree twoUnit nz good top
   refine ⟨num j, ?_, ?_⟩
@@ -65,12 +65,13 @@ theorem exists_signed_square_action {L M K : Type*} [CommRing L] [IsDomain L]
     have small := CrtBijection.rem_small (Γ := Γ) (num_pos prime₀.pos) (num_lt (a := j) (by omega))
     ipra_rw [modulus.eqSymm, small] using [rem]
     exact OrderTactics.ne_zero_of_one_le (num_le (a := 1) (b := j) (by omega))
-  · intro k D R S d a hq hD hR hd hk size hom
-    have index : Γ ⊢[PRAAx] num (p₀*p₀) ≐ succ D := by
+  · intro k D I R S U T d a hq hD hR hd hk hU size hom
+    have index : Γ ⊢[PRAAx] num (p₀*p₀) ≐ succ I := by
       refine (num_mul p₀ p₀).eqSymm.eqTrans ?_
       ipra_rw [modulus]
       exact size.eqSymm
-    exact act p k D D R S d a (num j) hp hq hD hR hd odd hD (le_refl D) hk modulus index (.eqRefl _) hom
+    exact act p k D I D R S U T d a (num j) hp hq hD hR hd odd hD
+      hU (le_refl D) hk modulus index (.eqRefl _) hom
 
 #print axioms exists_signed_square_action
 

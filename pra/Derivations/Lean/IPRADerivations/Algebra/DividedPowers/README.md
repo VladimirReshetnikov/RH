@@ -712,6 +712,13 @@ z = v²/3 gives z² = 7 and v² = 3z without another adjunction.
 For every odd prime term away from 3 and 7, the resulting coefficients
 work at all positive prime-power precisions and all table lengths.
 
+[MonicSquareAction](MonicSquareAction.lean) chooses the sign of the
+square action before the precision or the coefficient ring. The
+Frobenius index p² is independent of the residue algebra's width.
+Full reduction works with any admissible packed monic relation.
+The weighted degree p²−1 case also gives the original projection
+to the truncated polynomial ring.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

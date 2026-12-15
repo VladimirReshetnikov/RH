@@ -36,16 +36,17 @@ theorem translated_residue_action {L K : Type*} [CommRing L] [CommRing K]
     {v y : L} {V P W : Polynomial L} (ρ : L →+* K)
     (kernel : ∀ x, ρ x = 0 → y ∣ x) {b₀ : ℕ}
     {p₀ ν r ℓ : ℕ} (m : ℕ)
-    (p k D I R S d a z b A B C : PTm n)
+    (p k D I J R S U T d a z b A B C : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
     (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D))
     (hd : Γ ⊢[PRAAx] le one d) (odd : Γ ⊢[PRAAx] rem p two ≐ one)
-    (hi : Γ ⊢[PRAAx] le one I) (prime₀ : p₀.Prime)
+    (hJ : Γ ⊢[PRAAx] le one J) (hU : Γ ⊢[PRAAx] lt U (pw p J))
+    (prime₀ : p₀.Prime)
     (modulus : Γ ⊢[PRAAx] num p₀ ≐ p) (index : Γ ⊢[PRAAx] num ν ≐ succ I)
     (degree : 2*r+1 = ν) (power : ν = p₀^ℓ)
     (lift : Γ ⊢[PRAAx] num b₀ ≐ b)
-    (killed : Γ ⊢[PRAAx] inst2 projectBody z (pairT p I) ≐ coeffZero p I)
-    (hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p k) D R S p I zero zero (pairT p I))
+    (killed : Γ ⊢[PRAAx] inst2 projectBody z (pairT p J) ≐ coeffZero p J)
+    (hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p k) D R S p J U T (pairT p J))
     (hA : Γ ⊢[PRAAx] entry A zero ≐ coeffZero (pw p k) D)
     (hB : Γ ⊢[PRAAx] entry B zero ≐ coeffUnit (pw p k) D R S) :
     let q := pw p k
@@ -56,15 +57,14 @@ theorem translated_residue_action {L K : Type*} [CommRing L] [CommRing K]
       PolynomialRows c C (m+1) ((P*W).map φ) →
       V.map ρ = Polynomial.C ((b₀ : K)^2) * Polynomial.X^ν → P.map ρ = 1 →
       W.map ρ = Polynomial.C (b₀ : K) * H (Polynomial.C (ρ v)) Polynomial.X ^ r →
-      (Γ ⊢[PRAAx] scalarCurveAction p k D I R S d a z b
+      (Γ ⊢[PRAAx] projectedCurveAction p k D I J R S U T d a z b
         (polynomialMapAction q D R S d a (num m) A B C)) := by
   intro q c φ base speed ids ra rb rc numV den vel
-  let hr := pw_one_le (le_trans Common.one_le_two hp.andE₁) I
-  let t : TableContext Γ := ⟨p,I,zero,zero,d,hp.andE₁,hi,hr⟩
+  let t : TableContext Γ := ⟨p,J,U,T,d,hp.andE₁,hJ,hU⟩
   let N := succ d
   let s := atLength c N
   let u := atLength t N
-  let F := jetMapHom s t projectBody (pairT p I) hom
+  let F := jetMapHom s t projectBody (pairT p J) hom
   let G := F.comp (initialJet c N hd)
   let ψ := G.comp φ
   have reduce (r : L) (w : PTm n) (h : φ r = constantTable c w) :
@@ -74,7 +74,7 @@ theorem translated_residue_action {L K : Type*} [CommRing L] [CommRing K]
   have hy : ψ y = 0 := by
     rw [reduce y z speed, jetMapHom_constant]
     exact (constant_congr u killed).trans (constant_empty u)
-  have hb : ψ (b₀ : L) = constant u (coeffScale p I b (coeffUnit p I zero zero)) := by
+  have hb : ψ (b₀ : L) = constant u (coeffScale p J b (coeffUnit p J U T)) := by
     rw [map_natCast]
     have eq := congrArg (initialJet t N hd) (table_scalar_num t b₀)
     rw [map_natCast, tableScalar, initialJet_constant] at eq
@@ -87,7 +87,7 @@ theorem translated_residue_action {L K : Type*} [CommRing L] [CommRing K]
   rw [base, speed] at motion
   rw [Polynomial.map_pow] at rb
   rw [Polynomial.map_mul] at rc
-  refine translated_frobenius_action m p k D I R S d a z b A B C hp hq hD hR hd odd hi
+  refine translated_frobenius_action m p k D I J R S U T d a z b A B C hp hq hD hR hd odd hJ hU
     prime₀ modulus index degree power hom hA hB _ _ _ motion ra rb rc ?_ ?_ ?_
   · rw [Polynomial.map_map]
     exact va

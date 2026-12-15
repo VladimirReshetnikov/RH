@@ -859,6 +859,7 @@ import IPRADerivations.Algebra.DividedPowers.RamifiedThetaExistence
 import IPRADerivations.Algebra.DividedPowers.TableScaledDifference
 import IPRADerivations.Algebra.FiniteSeries.ProjectedScalars
 import IPRADerivations.Algebra.DividedPowers.SignedSquareAction
+import IPRADerivations.Algebra.DividedPowers.MonicSquareAction
 import IPRADerivations.Algebra.DividedPowers.OddActionExistence
 import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
 import IPRADerivations.Algebra.DividedPowers.OddMapTests

@@ -69,8 +69,9 @@ theorem exists_ramified_action {L : Type*} [CommRing L] [IsDomain L] [IsIntegral
     exact OrderTactics.ne_zero_of_one_le (num_le pos)
   · intro k D I R S d a z hq hD hR hd hi size killed hom q c φ base speed
     obtain ⟨m, A, B, C, ha, hb, ra, rb, rc⟩ := initial_action_rows c hd φ V P W first.v0 first.p0
-    refine ⟨_, translated_residue_action (ℓ := 1) ρ kernel (b₀ := j.val) m p k D I R S d a z
-      (num j.val) A B C hp hq hD hR hd odd hi prime₀ modulus (modulus.eqTrans size.eqSymm)
+    refine ⟨_, translated_residue_action (ℓ := 1) ρ kernel (b₀ := j.val) m p k D I I R S zero zero d a z
+      (num j.val) A B C hp hq hD hR hd odd hi
+      (pw_one_le (le_trans Common.one_le_two hp.andE₁) I) prime₀ modulus (modulus.eqTrans size.eqSymm)
       degree (pow_one p₀).symm (.eqRefl _) killed hom ha hb ((initialHom c hd).comp φ)
       ?_ ?_ ids ra rb rc ?_ den ?_⟩
     · rw [RingHom.comp_apply, base]
