@@ -773,3 +773,11 @@ divisible by 3ⁱ at precision 3²ᵈ. There are no network parameters
 in this test. [correction_factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionFactors.lean)
 constructs the row prefactors from the quotients for any matrix.
 The index divisibility and the rational value condition remain open.
+
+[three_source_of_base_test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeBaseTest.lean)
+reduces the test further to `threeBaseTest d S` in the original
+eight-coordinate algebra. The extension parameters s and t are no
+longer needed. [jet_map_corrected_series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCorrectionMap.lean)
+maps the entire corrected series, and the explicit quotient witness
+passes to the extension. The divisibility by 3ⁱ in the base is still
+a hypothesis.

@@ -27,7 +27,7 @@ open LeanProofs.IPRA.Analysis.RationalPolynomialPrimeIntegral (coefficients)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def threeGridCurve (k S s t d : PTm n) :=
+def threeBaseCurve (k S d : PTm n) :=
   let p : PTm n := num 3
   let q := pw p k
   let D := inertDegree p
@@ -38,7 +38,13 @@ def threeGridCurve (k S s t d : PTm n) :=
   let a := septicThreeCoefficient q D R S X j k
   let K := septicThreeRadical q D R S j k
   let V := septicThreeWeight q D R S K k
-  jetMap quarticEmbedding (succ d) (quarticData q p D s t u) (curveSeries p k D R S X d a V)
+  curveSeries p k D R S X d a V
+
+def threeGridCurve (k S s t d : PTm n) :=
+  let p : PTm n := num 3
+  let q := pw p k
+  let u := pred q * primePowerInverse p k two
+  jetMap quarticEmbedding (succ d) (quarticData q p (inertDegree p) s t u) (threeBaseCurve k S d)
 
 theorem three_grid_curve (k S s t d : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
     let p : PTm n := num 3
