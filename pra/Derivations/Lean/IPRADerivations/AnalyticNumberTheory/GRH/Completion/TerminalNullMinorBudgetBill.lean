@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetReserve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetEntries
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ShiftReserve
 
 /-! The scaled network cost and the total charge together cover
 the actual source mass. No quotient is taken at this stage. -/
@@ -8,6 +9,9 @@ set_option maxHeartbeats 2000000
 set_option maxRecDepth 7200
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
+
+export LeanProofs.IPRA.Analysis.GradedExponential
+  (reserve reserve_value use_reserve)
 
 open_ipra
 open LeanProofs.IPRA.Analysis
@@ -28,18 +32,6 @@ open RationalPrimeValuation (nonzero subst_nonzero subst_value)
 open Blend (realNonzero subst_realNonzero)
 local notation "ν" => RationalPrimeValuation.value
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem bill (V D I t c W w : PTm n)
-    (cost : Γ ⊢[PRAAx] le (V * D * t) (I * c))
-    (charge : Γ ⊢[PRAAx] le W w) :
-    Γ ⊢[PRAAx] le (V * D * (t + W)) (I * c + V * D * w) :=
-  le_congr (mul_add _ _ _).eqSymm (.eqRefl _) (Common.add_le_add cost (mul_le_mul_left _ charge))
-
-theorem upper_value (p z k : PTm n) (ord : Γ ⊢[PRAAx] ZT.eq (ν p z) (ZT.ofNat k)) :
-    Γ ⊢[PRAAx] zle (ν p z) (ZT.ofNat k) :=
-  PolynomialBisection.zle_congr (ZT.toZ_eq ord).symm rfl (PolynomialBisection.zle_refl _)
-
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 def fee (t W V : PTm 1) := detCost a t V + fillingCharge a W V
@@ -58,11 +50,9 @@ theorem mass_bill (g : Generated M x) (E V G C m b D I t W w : PTm 1)
   have cost := determinant_bound a g E V G C m b D I t hb shape rate num
   have ctx := prepend value (prepend cost (prepend charge (by simp [Uses] : Uses (theory M x) [])))
   exact ⟨value.1,close (maximal M x) ctx
-    (upper_value a.p (Blend.mass a T) (fee a t W V) (item ctx 0).andE₂),
-    close (maximal M x) ctx (bill _ _ _ _ _ _ _ (item ctx 1) (item ctx 2))⟩
+    (le_congr (.eqRefl _) (item ctx 0).andE₂ (le_refl _)),
+    close (maximal M x) ctx (GradedExponential.combined_bound _ _ _ _ _ _ _ (item ctx 1) (item ctx 2))⟩
 
-#print axioms bill
-#print axioms upper_value
 #print axioms mass_bill
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget

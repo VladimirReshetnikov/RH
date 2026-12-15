@@ -1,24 +1,24 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetEntries
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ShiftPrice
 
-/-! A single integer division pays for both the order of the
-determinant mass and an additional reserve q whenever D*q fits in d. -/
+/-! Reserve part of a quotient for an additional factor in a valuation bound. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 7200
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open Primes (prime)
-open RationalPrimeValuation (nonzero subst_nonzero subst_value)
-open Blend (realNonzero subst_realNonzero)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 local notation "ν" => RationalPrimeValuation.value
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem combined_bound (V D I t c W w : PTm n)
+    (cost : Γ ⊢[PRAAx] le (V * D * t) (I * c))
+    (charge : Γ ⊢[PRAAx] le W w) :
+    Γ ⊢[PRAAx] le (V * D * (t + W)) (I * c + V * D * w) :=
+  le_congr (mul_add _ _ _).eqSymm (.eqRefl _) (Common.add_le_add cost (mul_le_mul_left _ charge))
 
 theorem reserve (p J D I d w t c q W : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one D)
@@ -47,8 +47,9 @@ theorem use_reserve (p z u q i y : PTm n)
     Γ ⊢[PRAAx] zle (ν p z + ZT.ofNat i) (ZT.ofNat u + ν p y) := by
   ipra_zle zsl h + zsl pay
 
+#print axioms combined_bound
 #print axioms reserve
 #print axioms reserve_value
 #print axioms use_reserve
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
+end LeanProofs.IPRA.Analysis.GradedExponential

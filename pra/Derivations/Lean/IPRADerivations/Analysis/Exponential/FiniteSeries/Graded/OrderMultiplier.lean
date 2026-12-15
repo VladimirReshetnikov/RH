@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRawOrderBudget
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.OrderBudget
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ExponentialScalar
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalAdjustment
+import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
 
 /-! Include the original exponential denominator and undo the integral part of the source scaling. The remaining price is the raw coefficient valuation. -/
 
@@ -6,13 +9,13 @@ set_option autoImplicit false
 set_option maxHeartbeats 2300000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.RawOrder
+namespace LeanProofs.IPRA.Analysis.GradedExponential.RawOrder
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open TerminalJetExponential (scales rootExponent factorialCost)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open ExponentialScales (scales rootExponent factorialCost)
 open Primes (prime)
-open TerminalJetExponential (divisor divisor_value divisor_positive)
+open ExponentialScalar (divisor divisor_value divisor_positive)
 open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
 open RationalPrimeValuation (nonzero value_of_representation val_prime_power value_multiply)
@@ -26,7 +29,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def multiplier (p m s q : PTm n) :=
   normalize (ZT.ofNat (pw p q)) (pw p s * divisor p m)
-ipra_subst multiplier [subst_normalize,ZT.subst_ofNat,TerminalJetExponential.subst_divisor,pw,subst_ap2]
+ipra_subst multiplier [subst_normalize,ZT.subst_ofNat,ExponentialScalar.subst_divisor,pw,subst_ap2]
 
 theorem multiplier_value (p m s q : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (multiplier p m s q) ⋏
@@ -48,10 +51,10 @@ theorem covered (p u m s q a y R X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (mass : Γ ⊢[PRAAx] zle (ν p R) (ZT.ofNat a))
     (cost : Γ ⊢[PRAAx] le (s+factorialCost p m+a) (u+q+y))
     (price : Γ ⊢[PRAAx] nonzero X ⟶ zle (ZT.ofNat y) (ν p X)) :
-    Γ ⊢[PRAAx] Blend.covers p u (multiply (multiplier p m s q) X) R := by
-  unfold Blend.covers
+    Γ ⊢[PRAAx] RationalPrimeDivisibility.covers p u (multiply (multiplier p m s q) X) R := by
+  unfold RationalPrimeDivisibility.covers
   refine .impI ?_
-  have factors := TerminalIndexedFactors.factors _ _ (Prf.hyp0 (Γ := Γ)
+  have factors := RationalPrimeFactors.factors _ _ (Prf.hyp0 (Γ := Γ)
     (φ := nonzero (multiply (multiplier p m s q) X)))
   have prod := (value_multiply _ _ _ hp.wk factors.andE₁ factors.andE₂).andE₂
   have coeff := price.wk.impE factors.andE₂
@@ -68,4 +71,4 @@ theorem covered (p u m s q a y R X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms multiplier_value
 #print axioms covered
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.RawOrder
+end LeanProofs.IPRA.Analysis.GradedExponential.RawOrder

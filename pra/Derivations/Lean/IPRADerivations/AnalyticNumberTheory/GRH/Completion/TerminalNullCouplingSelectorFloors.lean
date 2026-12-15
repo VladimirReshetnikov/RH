@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingFiniteSelector
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSelector
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetFloor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetPrice
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeSumFloor
 
 /-! # Product floors from a theta comparison or a finite source
@@ -25,37 +25,16 @@ open TerminalFillingTraceLabelCounts (traceHeightSum)
 open SourceEvaluation (fillings)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
 open RationalPrimeSumFloor (atLeast)
-open TerminalRateAccount (prepend item)
 open ReplayLinear (gridWidth tariffsAt)
 open SiteRead (tableBounds fullNetwork fullLabels)
 open GradeBudget (enough histogram)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
-
-private theorem priced_product_floor (p J D I C d cost w fees c y : PTm 1) (k : ZT 1)
-    (hp : prime p ∈ theory M x) (hs : scales p D I C ∈ theory M x)
-    (est : nonzero y ∈ theory M x → clearedEstimate p J D I C d cost w fees y ∈ theory M x)
-    (tariff : nonzero c ∈ theory M x → nonzero y ∈ theory M x →
-      selectorTariff p J D I C d cost w fees (k - RationalPrimeValuation.value p c) ∈ theory M x) :
-    atLeast p k (RationalArithmetic.multiply c y) ∈ theory M x := by
-  intro nz
-  change nonzero (RationalArithmetic.multiply c y) ∈ theory M x at nz
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have factors := close (maximal M x) (prepend nz nil)
-    (RationalPrimeFactors.factors c y Prf.hyp0)
-  have hc : nonzero c ∈ theory M x := factors.1
-  have hn : nonzero y ∈ theory M x := factors.2
-  have ctx := prepend hp (prepend hs (prepend hc (prepend hn (prepend (tariff hc hn)
-    (prepend (est hn) nil)))))
-  exact close (maximal M x) ctx
-    (selector_product_floor p J D I C d cost w fees c y k
-      (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3) (item ctx 4) (item ctx 5)).andE₂
 
 theorem comparison_product_floor (g : Generated M x) (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
@@ -82,7 +61,8 @@ theorem comparison_product_floor (g : Generated M x) (hp : prime a.p ∈ theory 
         (k - RationalPrimeValuation.value A.p c) ∈ theory M x) →
     atLeast A.p k (RationalArithmetic.multiply c (entry R i)) ∈ theory M x := by
   intro A W E T Y r d U R hi fits num charge compare tariff
-  exact priced_product_floor A.p A.J D I C d (slotCost A.p A.Q b d) w A.fees c (entry R i) k hp hs
+  exact M.sound (Γ := []) (GradedExponential.priced_product_floor A.p A.J D I C d
+    (slotCost A.p A.Q b d) w A.fees c (entry R i) k) ![x] (by simp) hp hs
     (fun hn => theta_selector a g hp D I C hI hs perm lim b hb i V G Z w L columns
       hi fits num charge hn compare) tariff
 
@@ -111,7 +91,8 @@ theorem finite_product_floor (g : Generated M x) (hp : prime a.p ∈ theory M x)
         (k - RationalPrimeValuation.value A.p c) ∈ theory M x) →
     atLeast A.p k (RationalArithmetic.multiply c (entry R i)) ∈ theory M x := by
   intro A W E T Y r d U R hi fits num charge src tariff
-  exact priced_product_floor A.p A.J D I C d (slotCost A.p A.Q b d) w A.fees c (entry R i) k hp hs
+  exact M.sound (Γ := []) (GradedExponential.priced_product_floor A.p A.J D I C d
+    (slotCost A.p A.Q b d) w A.fees c (entry R i) k) ![x] (by simp) hp hs
     (fun hn => finite_selector a g hp D I C hI hs perm lim b hb i V G Z w L columns
       hi fits num charge hn src) tariff
 

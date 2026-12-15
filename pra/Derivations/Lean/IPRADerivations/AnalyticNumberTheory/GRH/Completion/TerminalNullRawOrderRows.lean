@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRawOrderValue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGridProductScalar
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Constants
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockCoefficient
 

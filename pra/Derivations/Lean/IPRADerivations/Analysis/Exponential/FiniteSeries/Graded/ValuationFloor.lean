@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetPrice
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ShiftPrice
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeSumFloor
 
 /-! Convert the cleared selector estimate to a signed lower bound on the
 prime valuation of the same entry, or of a rational multiple of it. -/
@@ -7,12 +8,12 @@ prime valuation of the same entry, or of a rational multiple of it. -/
 set_option autoImplicit false
 set_option maxHeartbeats 750000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
-open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
-open TerminalJetExponential (scales)
+open ExponentialScales (scales)
 open RationalPrimeValuation (value nonzero value_multiply)
 open RationalArithmetic (multiply)
 open PolynomialBisection (zle_scale_cancel)
@@ -65,9 +66,23 @@ theorem selector_product_floor (p J D I C d cost w fees c x : PTm n) (k : ZT n)
   refine .andI mul.andE₁ ?_
   ipra_zle zsl lower with ZT.toZ_eq mul.andE₂
 
+/-- A zero product requires no comparison. The estimate and tariff may
+both be established after excluding zero factors. -/
+theorem priced_product_floor (p J D I C d cost w fees c y : PTm n) (k : ZT n) :
+    Γ ⊢[PRAAx] prime p ⟶ scales p D I C ⟶
+      (nonzero y ⟶ clearedEstimate p J D I C d cost w fees y) ⟶
+      (nonzero c ⟶ nonzero y ⟶ selectorTariff p J D I C d cost w fees (k - value p c)) ⟶
+      RationalPrimeSumFloor.atLeast p k (multiply c y) := by
+  unfold RationalPrimeSumFloor.atLeast
+  ipra_enter [hp,hs,est,tariff,nz]
+  have factors := RationalPrimeFactors.factors _ _ nz
+  exact (selector_product_floor _ _ _ _ _ _ _ _ _ _ _ _ hp hs factors.andE₁ factors.andE₂
+    ((tariff.impE factors.andE₁).impE factors.andE₂) (est.impE factors.andE₂)).andE₂
+
+#print axioms priced_product_floor
 #print axioms subst_selectorTariff
 #print axioms selector_floor
 #print axioms selector_strict_floor
 #print axioms selector_product_floor
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.GradedExponential

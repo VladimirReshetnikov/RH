@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOriginalJet
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSelector
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetFloor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetPrice
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeSumFloor
 
 /-! Price a rational multiple of a changed row at its computed trace height.
@@ -22,13 +22,11 @@ open TerminalFillingTraceLabelCounts (traceHeightSum)
 open SourceEvaluation (fillings)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
 open RationalPrimeSumFloor (atLeast)
-open TerminalRateAccount (prepend item)
 open ReplayLinear (gridWidth tariffsAt)
 open SiteRead (tableBounds fullNetwork fullLabels)
 open GradeBudget (enough histogram)
@@ -61,21 +59,12 @@ theorem theta_product_floor (g : Generated M x) (hp : prime a.p ∈ theory M x)
       selectorTariff A.p A.J D I C d (slotCost A.p A.Q b d) w A.fees
         (k - RationalPrimeValuation.value A.p c) ∈ theory M x) →
     atLeast A.p k (RationalArithmetic.multiply c (entry R i)) ∈ theory M x := by
-  intro A W E T Y r d U R hi fits num charge jet tariff nz
-  change nonzero (RationalArithmetic.multiply c (entry R i)) ∈ theory M x at nz
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have factors := close (maximal M x) (prepend nz nil)
-    (RationalPrimeFactors.factors c (entry R i) Prf.hyp0)
-  have hc : nonzero c ∈ theory M x := factors.1
-  have hn : nonzero (entry R i) ∈ theory M x := factors.2
+  intro A W E T Y r d U R hi fits num charge jet tariff
   have compare := LiftSubst.Theta.comparison_of_original_jet a g b D I C d L hp perm hs jet
-  have est := theta_selector a g hp D I C hI hs perm lim b hb i V G Z w L columns
-    hi fits num charge hn compare
-  have ctx := prepend hp (prepend hs (prepend hc (prepend hn (prepend (tariff hc hn)
-    (prepend est nil)))))
-  exact close (maximal M x) ctx
-    (selector_product_floor A.p A.J D I C d (slotCost A.p A.Q b d) w A.fees c (entry R i) k
-      (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3) (item ctx 4) (item ctx 5)).andE₂
+  exact M.sound (Γ := []) (GradedExponential.priced_product_floor A.p A.J D I C d
+    (slotCost A.p A.Q b d) w A.fees c (entry R i) k) ![x] (by simp) hp hs
+    (fun hn => theta_selector a g hp D I C hI hs perm lim b hb i V G Z w L columns
+      hi fits num charge hn compare) tariff
 
 #print axioms theta_product_floor
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGridProductScalar
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ShiftPrice
 
 /-! Retain the common root residue of the degree and the raw exponential order. Charge the entire shift before integer division. -/
 
@@ -6,11 +6,11 @@ set_option autoImplicit false
 set_option maxHeartbeats 2300000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.RawOrder
+namespace LeanProofs.IPRA.Analysis.GradedExponential.RawOrder
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open TerminalJetExponential (scales rootExponent factorialCost)
+open LeanProofs.IPRA.AnalyticNumberTheory
+open ExponentialScales (scales rootExponent factorialCost)
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -25,7 +25,7 @@ theorem scaled_bound (p V D I C d m s q r g t w a y : PTm n)
     (order : Γ ⊢[PRAAx] D*q + r ≐ (p+one)*m + g)
     (h : Γ ⊢[PRAAx] budget V D I m g t w a y) :
     Γ ⊢[PRAAx] le (V*D*(s+factorialCost p m+a)) (V*d + I*t + V*D*(w+q+y)) := by
-  have cost := TerminalJetExponential.covers p D I C m hp scale
+  have cost := ExponentialScales.covers p D I C m hp scale
   unfold rootExponent at cost
   unfold budget at h
   ipra_le sl h + 𝔞 V * sl cost with 𝔞 V * natEq degree + 𝔞 V * natEq order
@@ -47,4 +47,4 @@ theorem rounded_bound (p J D I C d m s q r g t w a y : PTm n)
 #print axioms scaled_bound
 #print axioms rounded_bound
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.RawOrder
+end LeanProofs.IPRA.Analysis.GradedExponential.RawOrder
