@@ -1636,3 +1636,78 @@ the composition `gram_of_definite_norms` performs. The modules
 `TerminalRateCeiling`, `TerminalRateProduct` and
 `TerminalDeterminantGram{Cap,Factored,Column}` keep the old names as
 abbreviations, so the criteria compile unchanged.
+
+## General linear algebra for the global family
+
+Thirteen general modules under `Analysis/LinearAlgebra` supply exact
+algebra that the section on the common global family lists as missing.
+No module under `GRH` imports any of them, directly or through other
+modules.
+
+The Hermitian calculation made rational.
+[RationalStarAlgebraTraceForm](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalStarAlgebraTraceForm.lean)
+presents a commutative rational \*-algebra K of dimension h by its regular
+representation, defines the basis trace Gram matrix T with entries
+tr(L(C_i)E_j), and the block trace metric `traceForm T G v h` = (I_v ⊗ T)G
+of a block matrix G. `determinant_traceForm` gives
+det(traceForm T G) = det(T)^v · det(G).
+[RationalBlockAlgebraDeterminant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockAlgebraDeterminant.lean)
+eliminates block by block (iterated block Schur complements, with a
+primitive-recursive pivot search) when K is a field, and proves
+`determinant_eq_algNorm_blockAlgDet`: the rational determinant of a
+K-linear block matrix is the norm N_{K/ℚ} of its determinant over K.
+With `determinant_traceForm_blockAlgMat` this gives the two displayed
+identities det H₀ = Δ^v N(det G) and det Y = N(det B), with Δ = det T,
+for metrics and maps given in the regular representation. The
+archimedean bound at each embedding of K, with its combination of
+conjugates, is still not in the library.
+
+The local consequence.
+[RationalLocalSmith](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalSmith.lean) proves a p-local
+Smith normal form for every p-integral rectangular rational matrix
+(`local_smith_normal_form`: unimodular L, R, diagonal with a divisibility
+chain), and [RationalLocalInversion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalInversion.lean)
+extends it to matrices that are not p-integral, inverts p-locally, and
+shows that a matrix with determinant of valuation zero is in GL_m(ℤ_(p)).
+[RationalLocalLifting](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalLifting.lean) has the
+intersection of two full lattices with
+v_p(det(A ∩ B)) + colength(A + B) = v_p(det A) + v_p(det B)
+(`latticeInter_val_add_sum_eq`), the colength drop of a stack whose last
+elementary divisors are divisible by p^d, and
+`symmetric_cholesky_det_shift`: for a symmetric metric H with positive
+pivots, v_p(det H) = v_p(det D) − 2·(the summed pivot denominator
+valuations), where D is the diagonal of pivots. The other modules of
+`Local` (`RationalMatrixAlgebra`, `RationalBlockMatrices`,
+`RationalElementaryMatrices`, `RationalPrimeValuationOrder`,
+`RationalPivotElimination`) are the matrix calculus beneath these.
+
+The lift chain.
+[RationalLiftChainExchange](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftChainExchange.lean)
+takes a triangle of finite rational spaces with metrics, forward lifts,
+descents, adjoint partners and cleared scalars (`LiftTriangle`, valid by
+`LiftTriangleValid`). `gram_triangle_exchange` identifies the node Gram
+matrix M(0, m), up to the products of the cleared scalars, with the
+transposed product of the stems times the base metric G₀. So
+`determinant_lift_chain_exchange` and its valuation form express
+det M(0, m) through det G₀ and the stem determinants.
+`good_subspace_lift_chain_exchange` restricts this to a subspace E that
+every stem maps into itself.
+[RationalBlockAlgebraLiftExchange](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockAlgebraLiftExchange.lean)
+repeats the exchange over K with norm determinants. For p-integral G and
+T it also gives the floor v_p(N(det_K(B*GB))) ≥ 2·colength(B) − w·v_p(det T)
+(`val_algNorm_traceForm_ge_two_rowLatticeVal`).
+[RationalBlockSchur](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockSchur.lean) has the 2×2 block
+Schur determinant and uniform h×h block grids.
+
+A root-free energy bound.
+`metricProjector_quadEnvelope_rank_lower_bound` (same module): for the
+metric adjoint A† of A, D = s·AA† and the projector P onto the image of
+A, tr(Q₀(2D − D²)) ≤ tr(Q₀P) for every orthogonal projector Q₀, and
+tr(2D − D²) = N − tr((s·A†A − I)²) exactly. This has the form of the
+energy steps in the proof of the root-free greedy lemma. It uses no
+square root, but the moment inequalities and the gain 199/200 remain
+open.
+
+These are general statements. They do not construct the spaces, the
+lifts, the metric of an actual family or its short columns, and none of
+them is applied to one. `Prf PRAAx [] RiemannIPRA.RH` is not proved.
