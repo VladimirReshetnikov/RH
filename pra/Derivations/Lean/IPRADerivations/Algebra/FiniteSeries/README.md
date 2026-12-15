@@ -927,6 +927,14 @@ with a variable exponent. The intermediate result includes exponent zero
 by padding the singleton constant. For positive exponents use
 `scaled_words_power` on the stored coefficients.
 
+For a common clearing exponent, [RationalUniformPrefix](RationalUniformPrefix.lean)
+adds the exponents in a product. [RationalUniformPower](RationalUniformPower.lean)
+therefore keeps exponent zero through every power of an integral form.
+[RationalLinearEvaluation](RationalLinearEvaluation.lean) uses that fact
+at a position of degree j. Only the j-th series coefficient and the j-th
+power of the form enter the product. Off the support, the rational program
+writes an exact zero.
+
 For a varying family use [RationalTupleProduct](../../Analysis/Polynomials/Products/RationalTupleProduct.lean)
 to multiply the rational polynomials through a fixed degree.
 [RationalRootWordFold](RationalRootWordFold.lean) proves that comparing
