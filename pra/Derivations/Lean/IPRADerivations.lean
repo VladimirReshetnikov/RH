@@ -526,6 +526,7 @@ import IPRADerivations.Algebra.FiniteSeries.RationalMatrixProgram
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ResidueWeight
 import IPRADerivations.Algebra.FiniteSeries.RationalRootDivision
 import IPRADerivations.Algebra.FiniteSeries.RationalRootWordRead
+import IPRADerivations.Algebra.FiniteSeries.RationalWordOrder
 import IPRADerivations.Algebra.FiniteSeries.RationalRescale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGeneralRead
 import IPRADerivations.Algebra.FiniteSeries.RationalRootIntegral

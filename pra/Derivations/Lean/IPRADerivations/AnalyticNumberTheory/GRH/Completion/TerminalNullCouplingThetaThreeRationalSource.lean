@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeBaseDivisible
-import IPRADerivations.Algebra.FiniteSeries.RationalWordTable
+import IPRADerivations.Algebra.FiniteSeries.RationalWordOrder
 
 /-! # A rational source criterion covering every degree at three
 
@@ -60,6 +60,49 @@ theorem three_source_of_rational (v : FamilyNetwork 1) (b d : PTm 1) (G : PTm 2)
   exact close (maximal M x) ctx (integral_word_constant G (num 3) _ _ _ _ _ _
     (prime_num 3 1 (by decide) (by decide) (by decide)) (item ctx 0) (item ctx 1) (item ctx 2))
 
+/-- A nonzero positive-degree slice must supply just one table and
+one degree equation. Zero slices use a constant zero prefactor. -/
+theorem three_source_of_live_grid (v : FamilyNetwork 1) (b d : PTm 1) (G : PTm 2) :
+    let Ω := theory M x
+    let p : PTm 1 := num 3
+    let z := threeNetwork v
+    let L := volume z.Q b z.m
+    let word := fun e => degreeWord d L e d ∈ Ω
+    let y := fun e => inst2 G e (var 0)
+    ((d ≐ zero) ∈ Ω → integral p (y zero) ∈ Ω) →
+    (le one d ∈ Ω → (∃ e, word e ∧ (y e ≐ scalarZero) ∉ Ω) →
+      ∃ A j : PTm 1, (d ≐ num 4*j) ∈ Ω ∧
+        coefficients p A (Algebra.FiniteSeries.wordBlock d L) ∈ Ω ∧
+        ∀ e, word e →
+          let u := wordPowerRead d L (rationalWordTable d L A) (threeGridTable v b d) (num 5) e d
+          (y e ≐ unitWeight u (pw (num 28) j)) ∈ Ω) →
+    threeSource v Ω b d G := by
+  intro Ω p z L word y constant grid
+  have nil : Uses Ω [] := by simp [Uses]
+  refine three_source_of_rational v b d G ⟨constant,?_⟩
+  intro hd
+  by_cases live : ∃ e, word e ∧ (y e ≐ scalarZero) ∉ Ω
+  · obtain ⟨A,j,deg,ha,read⟩ := grid hd live
+    refine ⟨A,j,ha,?_⟩
+    intro e w
+    have ctx := prepend deg (prepend (read e w) nil)
+    refine close (maximal M x) ctx (.orI₁ (.andI (item ctx 0) ?_))
+    have five {Δ : List (Fm PTm 1)} : Δ ⊢[PRAAx] num 5*(one*one) ≐ num 5 := by ipra_ring
+    dsimp only
+    ipra_rw [five] using [subst_wordPowerRead,RationalNaturalFractions.subst_unitWeight]
+    exact item ctx 1
+  have hp : ([] : List (Fm PTm 1)) ⊢[PRAAx] Primes.prime p :=
+    prime_num 3 1 (by decide) (by decide) (by decide)
+  refine ⟨_,zero,close (maximal M x) nil (zero_weights_integral p _ hp),?_⟩
+  intro e w
+  have van : (y e ≐ scalarZero) ∈ Ω := by
+    by_contra ne
+    exact live ⟨e,w,ne⟩
+  have ctx := prepend w (prepend van nil)
+  exact close (maximal M x) ctx (.orI₂ (.andI
+    (zero_word_power_read _ _ _ _ _ _ (item ctx 0) (le_refl d)) (item ctx 1)))
+
 #print axioms three_source_of_rational
+#print axioms three_source_of_live_grid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -550,6 +550,8 @@ to recover index divisibility from divisibility by total degree.
 
 [QuadraticTaylorResidue](QuadraticTaylorResidue.lean) identifies the action of a cleared quadratic Taylor sum on a power of a root with the action of its rational residue at arbitrary precision.
 
+[RationalWordOrder](RationalWordOrder.lean) bounds the first possible packed coefficient of a rational prefactor times a power and proves vanishing for the all-zero prefactor.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

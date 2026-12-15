@@ -797,3 +797,11 @@ then has address zero and [natural scaling preserves integrality](../../../Deriv
 For the actual vacuum it remains to prove the constant coefficient
 condition and the rational identity with an integral prefactor.
 Both determinant queries remain open.
+
+[three_source_of_live_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeRationalSource.lean)
+only requires a grid identity when some requested coefficient in a
+positive degree is nonzero. In that case exhibit one j with d = 4j
+and one integral prefactor A. Every requested coefficient must equal
+the matching coefficient of A B⁵ divided by 28ʲ. On an identically
+zero slice the [zero prefactor](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordOrder.lean)
+works in every degree without any hypothesis on B.
