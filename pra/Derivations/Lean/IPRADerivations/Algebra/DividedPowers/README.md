@@ -706,6 +706,12 @@ coefficient operations. [SepticThreeResidue](SepticThreeResidue.lean)
 turns the fourth-power identity into the prime-square residue for the
 computed ordinate in any admissible monic quotient.
 
+[SepticUnitExtension](SepticUnitExtension.lean) gives the degree-seven
+tangent over the extension by a fourth root of 63. The identity
+z = v²/3 gives z² = 7 and v² = 3z without another adjunction.
+For every odd prime term away from 3 and 7, the resulting coefficients
+work at all positive prime-power precisions and all table lengths.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
