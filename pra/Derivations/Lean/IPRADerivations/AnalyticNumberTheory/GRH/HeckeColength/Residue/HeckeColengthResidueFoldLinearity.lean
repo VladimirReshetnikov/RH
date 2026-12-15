@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAdd
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
 
 /-!
 # One-factor linearity of the literal residue product fold

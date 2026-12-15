@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAlgebra
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAlgebra
 import IPRADerivations.Foundations.GuardedTotalization
 
 /-!

@@ -1,8 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAdd
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
 
 /-!
-# Weighted vector sums at Hecke residue precision
+# Weighted vector sums at residue precision
 
 Add vectors over the same finite scalar ring. The weights used for the
 determinant are the natural residues of the retained permutation signs.
@@ -73,7 +73,7 @@ theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
   ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair x l, .eqRefl j, snd_pair x l]
 
-/-- Use the ordinary modular vector action for the Hecke coefficients. -/
+/-- Use the ordinary modular vector action on the coefficients. -/
 abbrev scalarVector (q D a B : PTm k) :=
   LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.scalarVector q D a B
 

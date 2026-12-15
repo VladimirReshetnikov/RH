@@ -1,9 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAlgebra
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMultiplicity
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
-# Zero absorption in the actual Hecke residue product fold
+# Zero absorption in the actual residue product fold
 
 The induction uses the bounded test for all coordinates to vanish.
 Every multiplication and residue coordinate uses the original tensor.

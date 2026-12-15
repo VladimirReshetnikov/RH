@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicCommutative
 
 /-!

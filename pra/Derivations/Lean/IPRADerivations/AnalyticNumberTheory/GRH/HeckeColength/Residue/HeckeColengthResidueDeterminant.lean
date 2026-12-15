@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueFoldLinearity
 import IPRADerivations.Foundations.RuntimePermutationInverse
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitFold
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 

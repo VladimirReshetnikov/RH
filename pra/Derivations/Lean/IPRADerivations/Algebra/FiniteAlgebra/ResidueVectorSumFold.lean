@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAdd
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 
 /-! Finite additive folding and distribution in the packet's residue algebra. -/
 

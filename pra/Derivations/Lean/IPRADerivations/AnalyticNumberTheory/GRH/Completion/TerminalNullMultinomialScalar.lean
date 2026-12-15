@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftRead
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 
 /-! Multiplication by a multinomial coefficient at the full lifted
 precision. A mixed term dies modulo p in every basis coordinate. -/

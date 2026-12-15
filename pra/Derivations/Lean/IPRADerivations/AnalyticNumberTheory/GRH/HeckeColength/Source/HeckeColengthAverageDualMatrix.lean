@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitWords
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageMomentWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 
 /-! The original dual Schur operator on one monomial, using the
 computed orbit incidence and exact one-copy moment weight. -/

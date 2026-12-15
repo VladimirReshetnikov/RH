@@ -22,7 +22,7 @@ open VectorJet (rowVector factors fixedRow fixed_row_at fixedColumn fixed_column
 open HeckeColengthResidueSums (scalarVector scalar_vector_at subst_scalarVector coordinateBody coordinate_body_at)
 open TerminalJetResidueProducts (rem_sum_factor)
 open private weightedTerm from
-  IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
+  IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

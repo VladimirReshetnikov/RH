@@ -19,7 +19,7 @@ open private degreeBody degree_body_at from IPRADerivations.Foundations.Kronecke
 open HeckeColengthResidueSums (scalarVector scalar_vector_at subst_scalarVector)
 open HeckeColengthResidueAdd (sum_vector_at)
 open private packed_zero_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
+  IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem lifted_pair_bound (p F S H e X Y i j m l : PTm n)

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionSum
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueVectorSumFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumFold
 
 /-! Reassociate residue sums and remove the empty sum in front of a reduced scalar multiple. -/
 

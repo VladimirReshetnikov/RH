@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionSum
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAdd
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdd
 
 /-! Distribute products and scalar sums in the monic residue algebra.
 Only positivity of the modulus is needed for these identities. -/

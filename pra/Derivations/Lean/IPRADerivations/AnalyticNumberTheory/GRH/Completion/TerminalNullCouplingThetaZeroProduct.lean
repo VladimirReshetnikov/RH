@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCorrectionSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaDistribute
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueVectorSumFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumFold
 
 /-! Multiplying by the empty sum produces the packed zero. Adding it to
 a product preserves the code because all product coordinates are reduced. -/
@@ -20,7 +20,7 @@ open HeckeColengthResidueZeroFold (packed_zero_coordinates product_vector_zero)
 open TerminalJetResidueProducts (zero_coordinates_at)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 open private multiply_packed_zero from
-  IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueVectorSumFold
+  IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumFold
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

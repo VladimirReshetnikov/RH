@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthCarryClearance
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueZeroFold
 import IPRADerivations.Core.BinderTactics
 
 /-! A row on which the new linear form vanishes receives the zero

@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueAlgebra
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueAlgebra
 import IPRADerivations.Foundations.SequenceComposition
 
 /-!
-# Addition and distributivity of the coded Hecke residue vectors
+# Addition and distributivity of the coded residue vectors
 
 Every sum is reduced coordinate by coordinate using the same modulus
 as the multiplication tensor. The object equalities identify complete

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMultiplicity
 

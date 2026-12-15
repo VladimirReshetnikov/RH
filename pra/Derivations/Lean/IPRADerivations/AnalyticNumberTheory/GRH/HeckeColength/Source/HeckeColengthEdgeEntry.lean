@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedProducts
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 
 /-!
 # The actual origin-filtered edge contraction in residue coordinates

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **305 Lean modules**. Local residue algebras, original source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations.
+This family contains **299 Lean modules**. Local residue algebras, original source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This family contains **305 Lean modules**. Local residue algebras, original sour
 |---|---:|---|
 | `Carry/` | 57 | Carrying matrices and local carry-propagation bounds. |
 | `LocalArithmetic/` | 32 | Local p-adic / modular arithmetic for Hecke-colength computations. |
-| `Residue/` | 66 | Local residue-algebra structures and coordinate reductions. |
+| `Residue/` | 60 | Local residue-algebra structures and coordinate reductions. |
 | `Smith/` | 89 | Bounded Smith normal form: elimination (`Elimination/`), inverses (`Inverse/`), and projections (`Projection/`). |
 | `Source/` | 61 | Original source-coordinate packing and local realizations. |
 

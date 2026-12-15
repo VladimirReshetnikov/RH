@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceVector
 import IPRADerivations.Core.LogicTactics
 

@@ -1,8 +1,8 @@
 import IPRADerivations.Foundations.SequenceEntries
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedProducts
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 
 /-!
-# Finite algebra vector products at Hecke residue precision
+# Finite algebra vector products at residue precision
 
 The coded vector product reads the same literal multiplication tensor.
 The fold stores every intermediate vector at the same residue

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectVector
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingMonicBasis
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueVectorSumReading
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumReading
 
 /-! Reconstruct a normalized monic vector as a sum of its scaled basis vectors. -/
 
