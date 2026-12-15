@@ -12,16 +12,16 @@ The statements are derivations in iPRA from an arbitrary context (in Lean \textt
 \subsection{The computed curve parameter}\label{rh:acct:the-computed-curve-parameter}
 
 \textbf{Item 6.} \adecl{TerminalNullCouplingThetaCurveEndomorphism}{curve_parameter_equation}
-uses the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveParameter.lean}{parameter} obtained from the
+uses the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveParameter.lean}{parameter} obtained from the
 same cleared table as the theta and slope calculations. If \texttt{y} is
 the translated coordinate, retain the terms of \texttt{y(pz)} of degree
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CongruencePart.lean}{congruent to one} modulo \texttt{I}. This defines
 \texttt{T} without an auxiliary ordinary Taylor table. In the recurrence
 \texttt{y′\ =\ 1\ +\ 3x²\ −\ a\ y} we have \texttt{x(0)\ =\ y(0)\ =\ 0}. The
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedTangent.lean}{first cleared step} therefore gives tangent
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ClearedTangent.lean}{first cleared step} therefore gives tangent
 \texttt{p}, and the selection preserves it.
 
-In the library \texttt{T} is \adecl{TerminalNullCouplingThetaCurveParameter}{curveParameter}, the selection \code{congruencePart} in the class of one modulo \texttt{I} of the \texttt{y} column of \code{clearedCurve p k D R S a (coeffZero q D) d}, through degree \texttt{d}. For \texttt{p} prime, \(p^k\ge2\), \(D\ge1\), \(R<(p^k)^D\) and \(d\ge1\), \code{curve_parameter_initial} proves that \texttt{T} has constant term zero and tangent \texttt{p} times the unit.
+In the library \texttt{T} is \amod{Algebra/DividedPowers/CurveParameter}{CurveParameter.curveParameter}, the selection \code{congruencePart} in the class of one modulo \texttt{I} of the \texttt{y} column of \code{clearedCurve p k D R S a (coeffZero q D) d}, through degree \texttt{d}. For \texttt{p} prime, \(p^k\ge2\), \(D\ge1\), \(R<(p^k)^D\) and \(d\ge1\), \code{curve_parameter_initial} proves that \texttt{T} has constant term zero and tangent \texttt{p} times the unit.
 
 The theorem \code{curve_parameter_equation} is conditional. Its hypotheses are: \texttt{p} prime, \(d\ge1\), the packet \code{parameterPacket (pw p (d+d)) p D I R S U V}, and the conjunction \adecl{TerminalNullCouplingThetaCurveEndomorphism}{curveEndomorphism} at precision \(q=p^{2d}\). The conjunction says: \(I=m-1\); the multiplier \(P\) is normalized (fixed by the unit); \(Jb=1\); \(PJ+X^I=0\); the series \(W\) vanishes below degree \(I+m\); and \(T(Pz)=g(T)\) through degree \(d\) for \(g(z)=Pz+bz^m+W(z)\) (\code{endomorphismSeries}). The conclusion is the dilation \(A(z)=Y(pz)\) and \code{parameterEquation q D I R S d Y (isogenyError q p D I R S V d Y m) m}, with \(A\) and \(Y\) formed from \(T\) as in \code{curveDilation}. The proof passes through \code{curve_unscaled_isogeny}, which supplies the hypothesis \code{unscaledIsogeny} of \code{endomorphism_parameter} (Section~\ref{rh:acct:starting-with-the-original-endomorphism}). This closes the first task left there, to build \texttt{T} from the cleared curve. The endomorphism data for that curve are still a hypothesis; the following subsections reduce them.
 
@@ -45,7 +45,7 @@ the signed unit, gaps and identity at every required degree is still needed. The
 \textbf{Item 6.} \adecl{TerminalNullCouplingThetaCurveCoordinateEquation}{curve_coordinate_equation}
 proves the dilation and lifted parameter equation using two
 polynomials over the finite coefficient algebra. Write \texttt{y} for the
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveCoordinate.lean}{full translated coordinate at pz} and \texttt{T}
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveCoordinate.lean}{full translated coordinate at pz} and \texttt{T}
 for its part in degrees congruent to one modulo \texttt{I}. At cutoff
 \texttt{d\ ≥\ 1} and precision \texttt{p\^{}(2d)}, the coordinate inputs are
 
@@ -80,8 +80,8 @@ The following steps take place in iPRA.
 \item
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Combinatorics/FactorialValuationBound.lean}{Legendre\textquotesingle s formula} gives
   \texttt{v\_\allowbreak{}p(j!)\ \textless{}\ j} for positive \texttt{j}. Thus every positive
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightFactor.lean}{clearing weight} contains a factor of
-  \texttt{p}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDivisibility.lean}{whole parameter} is divisible
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ExponentialWeightFactorial.lean}{clearing weight} contains a factor of
+  \texttt{p}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveDivisibility.lean}{whole parameter} is divisible
   by \texttt{p} and has tangent \texttt{p}. Comparing degree one allows
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RescaleTangent.lean}{replacement of the linear term} by \texttt{Pz}
   after substitution. This proves the
@@ -191,7 +191,7 @@ table \texttt{y}, at the same precision as above.
   identity can be taken in an extension in the inert case.
 \end{itemize}
 
-The first input with its test is the conjunction \adecl{TerminalNullCouplingThetaCurveSymmetry}{scalarCurveAction}. The hypotheses of \code{ramified_symmetry_equation} are: \texttt{p} prime, \(d\ge1\), \(b\not\equiv0\) modulo \texttt{p}, \(p-1\ge2\), a scalar \texttt{w} with \(p\nmid w\), and, for the ramified data of Section~\ref{rh:acct:choosing-the-lift-from-a-residue} and the lift \texttt{Z} of \texttt{w} (\code{primeLift p (d+d) D R S w}), the separation test \code{primitiveResidue} on the powers \(Z^i\), \(0<i<p-1\), the identity \texttt{y(Zz)\ =\ g(y)}, and \code{scalarCurveAction} for \(P=-bX^I\). The conclusion is that of \code{ramified_curve_equation}. The hypotheses of \code{inert_symmetry_equation} are: \texttt{p} prime, \(d\ge1\), \(b\not\equiv0\) modulo \texttt{p}, a scalar \texttt{c} with \(p\nmid c\), and, for the inert data: a coefficient algebra of degree \texttt{J} over the same modulus with maps \texttt{φ} (forward) and \texttt{ψ} (back) satisfying \code{splitCoeffMap} and \code{coeffLinear}; an element \texttt{Z} of it with \(Z^{p+1}c=1+pW\) (\code{inverseNormResidue}); the test \code{primitiveResidue} of order \(p^2-1\) for the lift \(z=Z^{q^{2d}}\), \(q=p^{2d}\) (\code{coeffLift}); the identity \(Y(zt)=g(Y)\) for the image \(Y=\varphi(y)\) of the translated table; and \code{scalarCurveAction} for \(P=p\). The conclusion is that of \code{inert_curve_equation}.
+The first input with its test is the conjunction \amod{Algebra/DividedPowers/TranslatedFrobeniusAction}{TranslatedFrobeniusAction.scalarCurveAction}. The hypotheses of \code{ramified_symmetry_equation} are: \texttt{p} prime, \(d\ge1\), \(b\not\equiv0\) modulo \texttt{p}, \(p-1\ge2\), a scalar \texttt{w} with \(p\nmid w\), and, for the ramified data of Section~\ref{rh:acct:choosing-the-lift-from-a-residue} and the lift \texttt{Z} of \texttt{w} (\code{primeLift p (d+d) D R S w}), the separation test \code{primitiveResidue} on the powers \(Z^i\), \(0<i<p-1\), the identity \texttt{y(Zz)\ =\ g(y)}, and \code{scalarCurveAction} for \(P=-bX^I\). The conclusion is that of \code{ramified_curve_equation}. The hypotheses of \code{inert_symmetry_equation} are: \texttt{p} prime, \(d\ge1\), \(b\not\equiv0\) modulo \texttt{p}, a scalar \texttt{c} with \(p\nmid c\), and, for the inert data: a coefficient algebra of degree \texttt{J} over the same modulus with maps \texttt{φ} (forward) and \texttt{ψ} (back) satisfying \code{splitCoeffMap} and \code{coeffLinear}; an element \texttt{Z} of it with \(Z^{p+1}c=1+pW\) (\code{inverseNormResidue}); the test \code{primitiveResidue} of order \(p^2-1\) for the lift \(z=Z^{q^{2d}}\), \(q=p^{2d}\) (\code{coeffLift}); the identity \(Y(zt)=g(Y)\) for the image \(Y=\varphi(y)\) of the translated table; and \code{scalarCurveAction} for \(P=p\). The conclusion is that of \code{inert_curve_equation}.
 
 The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/OrbitSeed.lean}{averaging seeds} use the same lifted scalar
 or inverse norm residue as the twist calculation. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RescaleIteration.lean}{Iteration}
@@ -209,7 +209,7 @@ must be a retraction on normalized elements and
 This suffices to \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LinearEvaluation.lean}{descend evaluation}
 since each power of the argument comes from the base.
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedInitial.lean}{translated coordinate} is divisible
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedInitial.lean}{translated coordinate} is divisible
 by \texttt{p} with tangent \texttt{p}. Since \texttt{T} has the same constant and
 linear terms as \texttt{y}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateNormalization.lean}{normalization}
 replaces the first two coefficients of the outer polynomial by
@@ -252,9 +252,9 @@ The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/P
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/BinomialProduct.lean}{associativity} hold even at orders divisible
 by the modulus.
 
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeCube.lean}{Clearing the cube} requires applying the
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeProducts.lean}{Clearing the cube} requires applying the
 factorial weight product rule twice. This gives the
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean}{ordinary cubic} for the computed series at
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ClearedCubic.lean}{ordinary cubic} for the computed series at
 \texttt{pz} modulo \texttt{p\^{}k}. Apply the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicIteration.lean}{iteration}
 
 \begin{verbatim}
@@ -265,7 +265,7 @@ Rᵢ₊₁(t) = t² + at Rᵢ(t) − Rᵢ(t)³  mod t^(d+1)
 to the cleared table. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicPrefix.lean}{Each step} gains one
 coefficient, so \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicEvaluation.lean}{the final evaluation}
 recovers \texttt{X}. In particular,
-\adecl{TerminalNullCouplingThetaTranslatedCubic}{translated_x_polynomial} proves
+\amod{Algebra/DividedPowers/TranslatedCubic}{TranslatedCubic.translated_x_polynomial} proves
 \texttt{X(pz)\ =\ R\_\allowbreak{}d(Y(pz))} through degree \texttt{d\ ≥\ 1}. The tangent of \texttt{Y(pz)}
 is \texttt{p}, which need not be invertible. The same construction works
 at \texttt{p\ =\ 2}.
@@ -326,7 +326,7 @@ and the global estimates remain to be proved. For the logarithmic identity see S
 
 \textbf{Item 6.} Let \texttt{Y(z)} be the second translated coordinate and write
 \texttt{T\ =\ Y(pz)}. At any precision \texttt{q\ =\ p\^{}k\ ≥\ 2}, through degree \texttt{d\ ≥\ 1},
-\adecl{TerminalNullCouplingThetaTranslatedScalarAction}{translated_scalar_action}
+\amod{Algebra/DividedPowers/TranslatedScalarAction}{TranslatedScalarAction.translated_scalar_action}
 gives the following equation in iPRA for every positive integer \texttt{m}.
 
 \begin{verbatim}
@@ -343,10 +343,10 @@ Repeatedly add this same point by \href{\AmendURL/pra/Derivations/Lean/IPRADeriv
 The denominator has constant term one at every iteration. Its inverse
 is computed by \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryInverse.lean}{a power} in the finite ring.
 
-The proof \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeMap.lean}{transfers the product} by the
-weights \texttt{p\^{}i/\allowbreak{}i!}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeMapRows.lean}{identifies the two columns}
-and obtains the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedAddition.lean}{ordinary addition law}
-without cancelling \texttt{p}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMultiples.lean}{One induction}
+The proof \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeMap.lean}{transfers the product} by the
+weights \texttt{p\^{}i/\allowbreak{}i!}, \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeRows.lean}{identifies the two columns}
+and obtains the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedAddition.lean}{ordinary addition law}
+without cancelling \texttt{p}. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedMultiples.lean}{One induction}
 keeps both coordinates and proves the statement for a multiplier
 given by an iPRA term.
 
@@ -396,21 +396,21 @@ constructs the action at the lift of \texttt{Z} from \texttt{g}.
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ActionComposition.lean}{Compose} to obtain \texttt{g(F\_\allowbreak{}m(t))} at
   speed \texttt{mα}, where \texttt{F\_\allowbreak{}m} is the integer multiplication polynomial.
 \item
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedActionSum.lean}{Add} the action \texttt{F\_\allowbreak{}ℓ} at speed ℓ.
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedActionSum.lean}{Add} the action \texttt{F\_\allowbreak{}ℓ} at speed ℓ.
   The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/PointActionSum.lean}{two first coordinates} are obtained
   by evaluating the same cubic recovery polynomial. Call the new
   second coordinate \texttt{h}.
 \item
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedLinearAction.lean}{Iterate} the substitution by \texttt{h}
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedLinearAction.lean}{Iterate} the substitution by \texttt{h}
   exactly \texttt{q\^{}k} times. The iterate acts at speed \texttt{Z\^{}(q\^{}k)}.
 \end{enumerate}
 
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedMap.lean}{Changing the coefficient ring} before
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedMap.lean}{Changing the coefficient ring} before
 forming the curve gives the same parameter as mapping the base
 parameter. This uses the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveMap.lean}{raw recurrence} and
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveWeightsMap.lean}{the weights on each derivative}.
 
-The general statements are \adecl{TerminalNullCouplingThetaTranslatedLinearAction}{translated_linear_action} and \code{translated_linear_lift}. For \texttt{p} prime, \(p^k\ge2\), \(D\ge1\), \(R<(p^k)^D\), \(d\ge1\), positive \texttt{u} and \texttt{v}, and an action \(Y(zt)=g(Y)\) of an arbitrary coefficient \texttt{z} on the translated table, they give the action of \(u+vz\) (\code{linearSpeed}) by the computed polynomial \(h\), which is \code{linearAction q D R S d a u v g}, and the action of the lift \((u+vz)^{q^k}\) (\code{coeffLift}) by the iterate \code{rescaleIteration q D R S d h (pw q k)}. Steps 1 and 2 are \code{rescale_action_composition}, \code{translated_action_sum} and \code{sum_action}. The transport is \code{jet_map_translated_y} and \code{jet_map_translated_x}, for a coefficient homomorphism \code{coeffHom} between algebras over the same modulus; the raw recurrence is transported by \code{jet_map_curve_pair} and the weights by \code{jet_map_curve_weights_y} and \code{jet_map_curve_weights_x}.
+The general statements are \amod{Algebra/DividedPowers/TranslatedLinearAction}{TranslatedLinearAction.translated_linear_action} and \code{translated_linear_lift}. For \texttt{p} prime, \(p^k\ge2\), \(D\ge1\), \(R<(p^k)^D\), \(d\ge1\), positive \texttt{u} and \texttt{v}, and an action \(Y(zt)=g(Y)\) of an arbitrary coefficient \texttt{z} on the translated table, they give the action of \(u+vz\) (\code{linearSpeed}) by the computed polynomial \(h\), which is \code{linearAction q D R S d a u v g}, and the action of the lift \((u+vz)^{q^k}\) (\code{coeffLift}) by the iterate \code{rescaleIteration q D R S d h (pw q k)}. Steps 1 and 2 are \code{rescale_action_composition}, \code{translated_action_sum} and \code{sum_action}. The transport is \code{jet_map_translated_y} and \code{jet_map_translated_x}, for a coefficient homomorphism \code{coeffHom} between algebras over the same modulus; the raw recurrence is transported by \code{jet_map_curve_pair} and the weights by \code{jet_map_curve_weights_y} and \code{jet_map_curve_weights_x}.
 
 The criterion \code{inert_linear_equation} assumes \texttt{p} prime, \(d\ge1\), \(b\not\equiv0\) modulo \texttt{p}, \(p\nmid c\), \(\ell\ge1\), \(m\ge1\), and at precision \(p^{2d}\): \code{splitCoeffMap} and \code{coeffLinear} for the extension; \(Z^{p+1}c=1+pW\) for \(Z=\ell+m\alpha\); \code{primitiveResidue} of order \(p^2-1\) for the lift of \texttt{Z}; the action \(Y(\alpha t)=g(Y)\) on the translated table \texttt{Y} of the curve with parameter \(\varphi(a)\) over the extension; and the projected test on \texttt{F\_p} of \code{inert_scalar_equation}. Its conclusion is that of \code{inert_curve_equation}.
 
@@ -492,7 +492,7 @@ assumption still needs justification for the chosen model. For the model of disc
 
 \textbf{Items 6 and 7.} Section~\ref{fr:sec:cm}
 proposes using the same map for the action and the theta quotient.
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedRationalAction.lean}{translated action} \adecl{TerminalNullCouplingThetaTranslatedRationalAction}{translated_rational_action}
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedRationalAction.lean}{translated action} \amod{Algebra/DividedPowers/TranslatedRationalAction}{TranslatedRationalAction.translated_rational_action}
 takes polynomial tables for the numerator, denominator and
 velocity multiplier. It supplies the symmetry used by the
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertPolynomial.lean}{inert criterion} \adecl{TerminalNullCouplingThetaInertPolynomial}{inert_polynomial_equation}.
@@ -564,7 +564,7 @@ then uses an inverse of j modulo q\^{}(d+1). The required generator,
 inverse, scalar identities, polynomial test and dilation are
 hypotheses. A uniform family of such data remains to be constructed.
 
-In full, \adecl{TerminalNullCouplingThetaCurveDilationTwist}{curve_dilation_twist} assumes, at precision \(q=p^{2d}\) with \texttt{p} prime, \(d\ge1\), \(D\ge1\), \(R<q^D\): the dilation \code{curveDilation p d D I R S V a}; a seed \code{orbitSeed} of order \texttt{I} for the speed \texttt{z} and the action \(y(zt)=f(y)\) on the translated table; the test \code{primitiveResidue} of order \(p^l-1\) for \texttt{z}; a number \texttt{g} such that the product of \code{twistExponent p (d+d) d g} and \texttt{j} is congruent to one modulo \(q^{d+1}\); and the hypotheses of \code{curve_series_factor} at the same speed \texttt{z} (\(P(0)=1\), \texttt{h} normalized, \(-e=2u\), the balance, and \code{curveThetaTest}). It concludes \adecl{TerminalNullCouplingThetaIntegralTwist}{integralTwist} for the series \code{curveSeries p (d+d) D R S X d a h} with \texttt{X} the generator: the residue test on \texttt{z} and the divisibility of coefficient \texttt{i} of the computed quotient \code{twistQuotient} by \(p^i\) (\code{indexDivisible}). The index divisibility of the translated coordinate is \code{curve_dilation_index} (from the dilation and a coordinate change) and \code{curve_symmetry_index} (from the dilation, the seed and the action); the quotient calculation is \code{twist_quotient_of_dilation}.
+In full, \adecl{TerminalNullCouplingThetaCurveDilationTwist}{curve_dilation_twist} assumes, at precision \(q=p^{2d}\) with \texttt{p} prime, \(d\ge1\), \(D\ge1\), \(R<q^D\): the dilation \code{curveDilation p d D I R S V a}; a seed \code{orbitSeed} of order \texttt{I} for the speed \texttt{z} and the action \(y(zt)=f(y)\) on the translated table; the test \code{primitiveResidue} of order \(p^l-1\) for \texttt{z}; a number \texttt{g} such that the product of \code{twistExponent p (d+d) d g} and \texttt{j} is congruent to one modulo \(q^{d+1}\); and the hypotheses of \code{curve_series_factor} at the same speed \texttt{z} (\(P(0)=1\), \texttt{h} normalized, \(-e=2u\), the balance, and \code{curveThetaTest}). It concludes \amod{Algebra/FiniteSeries/IntegralTwist}{IntegralTwist.integralTwist} for the series \code{curveSeries p (d+d) D R S X d a h} with \texttt{X} the generator: the residue test on \texttt{z} and the divisibility of coefficient \texttt{i} of the computed quotient \code{twistQuotient} by \(p^i\) (\code{indexDivisible}). The index divisibility of the translated coordinate is \code{curve_dilation_index} (from the dilation and a coordinate change) and \code{curve_symmetry_index} (from the dilation, the seed and the action); the quotient calculation is \code{twist_quotient_of_dilation}.
 
 \subsection{The two inert tests}\label{rh:acct:the-two-inert-tests}
 
@@ -1290,12 +1290,12 @@ both packets. This proves the prescribed relation on Y.
 
 The construction is \adecl{TerminalNullCouplingThetaShiftedParameter}{shiftedRelation}, for arbitrary terms \texttt{q}, \texttt{p}, \texttt{D}, \texttt{u}. The packet has degree \(2D\) modulo \texttt{q} and generator \(\gamma\). The vector \code{shiftedVector q p D u} is \(pu\) times the unit minus the terms of \((\gamma^2+1)^D\) below degree \(2D\) (\code{shiftedLower}), computed in the auxiliary packet of the same degree with the relation \code{weightedRoot q p u}. The relation \code{shiftedRelation q p D u} is the code that makes \(\gamma^{2D}\) equal to this vector (\code{generatorRelation}), and \code{shiftedParameter} is the element \(\gamma^2+1\) of the packet (\code{shiftedSquare}). The theorem \code{monic_even_agreement} proves, for \(2\le q\), \(1\le D\) and any two relation codes below \(q^{2D}\), that the powers \(\gamma^{2j}\) with \(j<D\) are the same vectors in the two packets, and \code{shifted_parameter_power} proves, for \(2\le q\) and \(1\le D\), that \((\gamma^2+1)^D=pu\) in the packet with the relation \code{shiftedRelation q p D u}. Neither statement is specific to the prime 3.
 
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMonicEvalHom.lean}{Evaluation} sends X to Y. To return to the base,
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationHom.lean}{Evaluation} sends X to Y. To return to the base,
 evaluate the even coefficients at X − 1 and discard odd powers.
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEvenLinear.lean}{module law} holds for multiplication by the image of
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvenLinear.lean}{module law} holds for multiplication by the image of
 every base element. No inverse of 2 is used in this projection.
 
-The evaluation is \adecl{TerminalNullCouplingThetaMonicEvalHom}{monic_eval_hom}. For two packets \((q,F,R,S)\) and \((q,J,r,s)\) over the same modulus, with \(2\le q\), \(2\le F\), \(1\le J\) and both relation codes in range, and for an element \(X\) of the second packet at which the relation of the first holds, evaluation at \(X\) (\code{monicEvalBody} with the data \code{monicEvalData}) is a coefficient homomorphism \code{coeffHom} from the first packet to the second. In \code{monic_eval_weighted_hom} the first packet is a weighted packet with \(X^F=pu\), and the hypothesis on the element is the identity \(X^F=pu\) in the second packet. \adecl{TerminalNullCouplingThetaShiftedEmbedding}{shifted_hom} applies it to the element \(\gamma^2+1\) of the packet of degree \(2D\), for \(2\le q\) and \(2\le D\), and \code{shifted_generator} proves that the image of the generator of the base is \(\gamma^2+1\). The map back is \code{evenRetraction} with the data \code{evenShiftData q D R S}: it reads the coefficients of the even powers \(\gamma^{2j}\), \(j<D\), of a vector of the extension as a polynomial and evaluates it at \(X-1\) (\code{generatorMinusOne}) in the base. \adecl{TerminalNullCouplingThetaEvenLinear}{even_linear} proves \code{coeffLinear} for it. Let \(f\) be a coefficient homomorphism from a packet of degree \(D\ge2\) to a packet of degree \(2D\) over the same modulus \(q\ge2\) that sends the generator to \(\gamma^2+1\). Then the map back sends zero to zero, is additive, and satisfies \(\psi(B\cdot f(A))=\psi(B)\cdot A\) for every vector \(B\) of the extension and every vector \(A\) of the base. The theorem \code{even_split_linear} adds \code{splitCoeffMap}, and \code{shifted_split_linear} states both for the weighted packet, for all terms \texttt{q}, \texttt{p}, \texttt{D}, \texttt{S}, \texttt{u}, \texttt{s} with \(2\le q\) and \(2\le D\). So the two coefficient maps that the inert criteria assume (Section~\ref{rh:acct:computing-the-coordinate-by-a-cyclic-action}) are constructed for this quadratic extension of every weighted packet. The extension adjoins a square root of \(X-1\); the library produces a speed \(\alpha\) with \(\alpha^2=-\delta\) in it only at the prime 3, for \(\delta=7\).
+The evaluation is \amod{Algebra/FiniteSeries/EvaluationHom}{EvaluationHom.monic_eval_hom}. For two packets \((q,F,R,S)\) and \((q,J,r,s)\) over the same modulus, with \(2\le q\), \(2\le F\), \(1\le J\) and both relation codes in range, and for an element \(X\) of the second packet at which the relation of the first holds, evaluation at \(X\) (\code{monicEvalBody} with the data \code{monicEvalData}) is a coefficient homomorphism \code{coeffHom} from the first packet to the second. In \code{monic_eval_weighted_hom} the first packet is a weighted packet with \(X^F=pu\), and the hypothesis on the element is the identity \(X^F=pu\) in the second packet. \adecl{TerminalNullCouplingThetaShiftedEmbedding}{shifted_hom} applies it to the element \(\gamma^2+1\) of the packet of degree \(2D\), for \(2\le q\) and \(2\le D\), and \code{shifted_generator} proves that the image of the generator of the base is \(\gamma^2+1\). The map back is \code{evenRetraction} with the data \code{evenShiftData q D R S}: it reads the coefficients of the even powers \(\gamma^{2j}\), \(j<D\), of a vector of the extension as a polynomial and evaluates it at \(X-1\) (\code{generatorMinusOne}) in the base. \amod{Algebra/FiniteSeries/EvenLinear}{EvenLinear.even_linear} proves \code{coeffLinear} for it. Let \(f\) be a coefficient homomorphism from a packet of degree \(D\ge2\) to a packet of degree \(2D\) over the same modulus \(q\ge2\) that sends the generator to \(\gamma^2+1\). Then the map back sends zero to zero, is additive, and satisfies \(\psi(B\cdot f(A))=\psi(B)\cdot A\) for every vector \(B\) of the extension and every vector \(A\) of the base. The theorem \code{even_split_linear} adds \code{splitCoeffMap}, and \code{shifted_split_linear} states both for the weighted packet, for all terms \texttt{q}, \texttt{p}, \texttt{D}, \texttt{S}, \texttt{u}, \texttt{s} with \(2\le q\) and \(2\le D\). So the two coefficient maps that the inert criteria assume (Section~\ref{rh:acct:computing-the-coordinate-by-a-cyclic-action}) are constructed for this quadratic extension of every weighted packet. The extension adjoins a square root of \(X-1\); the library produces a speed \(\alpha\) with \(\alpha^2=-\delta\) in it only at the prime 3, for \(\delta=7\).
 
 At 3 and D = 8 the new packet has degree 16. The
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaShiftedThree.lean}{lift} gives i² = −1, and the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThreeTransport.lean}{correction}

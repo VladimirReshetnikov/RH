@@ -3056,6 +3056,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound.lean) | Clears a bound for an embedded rational to `V·|num q| ≤ U·den q`, and shows that such a rational passes every product test that the fraction `U/V` passes. General; outside `GRH`. |
 | [`Analysis/LinearAlgebra/Gram/RationalGramCeiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCeiling.lean) | Applies the product test to the Gram determinant with the product of two column caps, for the metric `Lᵀ D L` and for a metric given by its own table with a cellwise certificate: one inequality between natural numbers gives the comparison of `ceilingNorms`. General; outside `GRH`. |
 | [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | States the logarithmic bound `under` for the Gram determinant of a metric given by its own table, from a cellwise certificate against `Lᵀ D L`; the code of the metric is unchanged. |
+| [`GRH/Completion/OrdinaryQueryColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnNorms.lean) | Reduces both ordinary queries to caps on the columns of one frame: `columnNorms` gives `gramNorms` through the logarithmic prices of the two caps, and `columnCeilings` gives `ceilingNorms y true` through one comparison of natural numbers. The frame, the basis, the caps and the stack estimates are inputs; neither query is discharged. |
+| [`GRH/Completion/OrdinaryQueryPerColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPerColumnNorms.lean) | The same two reductions with a cap for each column instead of two: the price, or the comparison, is that of the single fraction formed by the products of the numerators and of the denominators of the caps. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -13202,10 +13204,35 @@ cellwise certificate, [`factored_under`](Lean/IPRADerivations/AnalyticNumberTheo
 [`factored_ceiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCeiling.lean) state the same two conclusions.
 The product test rests on a general lemma about a bounded rational
 ([`cross_bound`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/RationalEmbeddedBound.lean)), so it and its two
-consequences are outside `GRH`. The two criteria that feed these theorems into
-`gramNorms` and `ceilingNorms` are not written. No `L` has been
-produced for the metric of an actual family, and the column norms of an
-actual family are not bounded.
+consequences are outside `GRH`.
+
+[`columnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnNorms.lean) and
+[`columnCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnNorms.lean) feed these theorems into
+the two queries. Each asks, in every generated model, for a frame `L`, a
+basis `Y`, positive weights, nonzero determinants of `L` and `Y`, the two
+caps on the columns of `L Y`, and then the two logarithmic prices with one
+comparison against `h·arch`, or the single comparison of natural numbers at
+the reserved height. The first gives `gramNorms`, the second
+`ceilingNorms y true`, so each of them closes a query when its own data is
+supplied. Nothing supplies that data: no `L` and no `Y` is produced for an
+actual family, the caps are the shortness estimate, and the stack estimates
+are the local side. Neither query is discharged.
+
+A cap for each column separately, rather than one for the selected and one
+for the auxiliary columns, is also available:
+[`column_weighted_gram_hadamard`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramColumnHadamard.lean) bounds the
+weighted Gram determinant by the product of per-column caps `c(i, y)`, and
+[`certified_column_bounded`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramColumnBound.lean) states it as one
+natural fraction, the quotient of the products of the numerators and of the
+denominators. From there
+[`certified_column_under`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramColumn.lean) gives the
+size bound and [`certified_column_ceiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramColumnBound.lean) the
+product test, each also for a metric with a cellwise certificate. The
+criteria that feed these per-column theorems into the two queries are
+[`perColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPerColumnNorms.lean) and
+[`perColumnCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPerColumnNorms.lean), which ask for the price,
+or the comparison, of that single fraction. They are reductions of the same
+kind and discharge nothing.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove

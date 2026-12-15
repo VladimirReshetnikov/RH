@@ -81,7 +81,7 @@ They hold for the two signed binomial examples above.
 Thus for the ramified example the projected coefficient algebra still
 has nilpotents. Dropping all positive powers of \texttt{X} would lose data.
 
-The parameter hypotheses form one formula, \code{parameterPacket}, with arguments \(Q,p,D,I,R,S,U,V\). In full it says \(p\ge2\), \(Q\ge2\), \(p\mid Q\), \(1\le I\le D\), \(D\ge2\), \(R<Q^D\) for the code \(R\) of the monic relation, the condition \amod{AnalyticNumberTheory/GRH/Arithmetic/Residue/MonicProjection}{MonicProjection.lowZero} that \(p\) divides each of the first \(I\) coefficients of the relation, \(X^D=pU\) and \(UV=1\). It is proved for the two examples by \code{inert_packet} (\(I=D=p^2-1\), \(U=V=1\)) and \code{ramified_packet} (\(D=2(p-1)\), \(I=p-1\), \(U=V=-1\)), for \(p\ge2\) and \(d\ge1\). Every later criterion of this section takes a packet as a hypothesis. A packet does not relate \(X^I\) to the parameter of a curve. The projection of a series is \code{projectJet}, and \code{projection_hom} proves, from the conditions of the packet that do not involve \(U\) and \(V\), that the projection is a homomorphism of coefficient algebras to the algebra of width \(I\) modulo \(p\) whose relation code is zero, that is to \(\Fp[X]/(X^I)\).
+The parameter hypotheses form one formula, \code{parameterPacket}, with arguments \(Q,p,D,I,R,S,U,V\). In full it says \(p\ge2\), \(Q\ge2\), \(p\mid Q\), \(1\le I\le D\), \(D\ge2\), \(R<Q^D\) for the code \(R\) of the monic relation, the condition \amod{Algebra/PolynomialWords/MonicProjection}{MonicProjection.lowZero} that \(p\) divides each of the first \(I\) coefficients of the relation, \(X^D=pU\) and \(UV=1\). It is proved for the two examples by \code{inert_packet} (\(I=D=p^2-1\), \(U=V=1\)) and \code{ramified_packet} (\(D=2(p-1)\), \(I=p-1\), \(U=V=-1\)), for \(p\ge2\) and \(d\ge1\). Every later criterion of this section takes a packet as a hypothesis. A packet does not relate \(X^I\) to the parameter of a curve. The projection of a series is \code{projectJet}, and \code{projection_hom} proves, from the conditions of the packet that do not involve \(U\) and \(V\), that the projection is a homomorphism of coefficient algebras to the algebra of width \(I\) modulo \(p\) whose relation code is zero, that is to \(\Fp[X]/(X^I)\).
 
 Given equal projections of two vectors, write their coordinatewise
 difference modulo \texttt{Q} as \texttt{pH\ +\ T} with \texttt{0\ ≤\ Tᵢ\ \textless{}\ p}. The first \texttt{I}
@@ -286,18 +286,18 @@ It works for every list of gaps. The network \id{cyclotomicNetwork a H} keeps th
 \item
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FramePeriod.lean}{The square relation}
   (\code{period_of_square})
-  gives \texttt{H\ ≥\ 1} and \texttt{p\ ∤\ H}. Choose \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/PaddedDegree.lean}{\texttt{F\ =\ ord\_\allowbreak{}H(p)\ I}}
+  gives \texttt{H\ ≥\ 1} and \texttt{p\ ∤\ H}. Choose \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PaddedDegree.lean}{\texttt{F\ =\ ord\_\allowbreak{}H(p)\ I}}
   (\code{paddedDegree}).
   Then \texttt{F\ ≥\ I} and \texttt{H} divides \texttt{p\^{}F\ −\ 1}. Raise a generator of the
-  searched field to \texttt{(p\^{}F\ −\ 1)/\allowbreak{}H}. Its \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/FiniteField/OrderRoot.lean}{order is H}
+  searched field to \texttt{(p\^{}F\ −\ 1)/\allowbreak{}H}. Its \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/OrderRoot.lean}{order is H}
   (\code{order_root}).
   For every nontrivial power \texttt{A}, computing \texttt{D\ =\ (1−A)⁻¹} gives
   \texttt{D\ =\ 1\ +\ A\ D}. Both facts pass to the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldRoot.lean}{packed coefficients}
   (\code{field_root}: the term \code{fieldRoot} satisfies \code{separatedPowers}).
 \item
-  Label the sites by the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSiteRank.lean}{units in increasing order}
+  Label the sites by the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitRank.lean}{units in increasing order}
   modulo \texttt{H} (\code{siteRank}, \code{distinct_labels}). At gap \texttt{e} multiply each label by \texttt{−p\^{}e} and return
-  the rank of the resulting residue. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSitePartners.lean}{The inverse}
+  the rank of the resulting residue. \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/NegativePowerRoutes.lean}{The inverse}
   uses \texttt{−p\^{}(e(φ(H)−1))}. This includes \texttt{e\ =\ 0} and the one site
   for \texttt{H\ =\ 1}. The labels satisfy the congruence required for the
   copied Fourier rows with scale \texttt{1/(Bk)} and weight \texttt{c\ k²}.
@@ -444,7 +444,7 @@ The cleared version of a factor is the term \code{clearedProduct}: the word tabl
   \adecl{TerminalNullCouplingThetaClearedOrder}{cleared_order} proves equality of the
   resulting tables.
 \item
-  The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaWeightProduct.lean}{binomial identity for the first weight}
+  The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ExponentialWeightShift.lean}{binomial identity for the first weight}
   (\code{weight_product})
   converts the triangular sum into a \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOrderProduct.lean}{product}
   (\code{order_exp_product}).
@@ -529,7 +529,7 @@ Yα = Res_(p^(2d))(p^(d+t) Gα) · X^r U^t
   This is the form of \texttt{p\^{}d\ X\^{}d\ Gα} obtained from \texttt{X\^{}D\ =\ p\ U}.
   The integrality assumption can be stronger than in the first test.
   To see why it works, \texttt{(D−1)d+r\ =\ D(d−t)} and \texttt{U\ V\ =\ 1} imply
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDegreeRemainder.lean}{the identity}
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RootPowerBlocks.lean}{the identity}
   \texttt{(X\^{}((D−1)d)\ V\^{}d)(X\^{}r\ U\^{}t)\ =\ p\^{}(d−t)\ ·\ 1}
   (\code{degree_factor_split}). The
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarClearing.lean}{scalar calculation}
@@ -591,16 +591,16 @@ this precision, including when \texttt{i!} is a zero divisor.
 binom(i,j) wᵢ = wⱼ wᵢ₋ⱼ
 \end{verbatim}
 
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeWeight.lean}{first law}
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeWeights.lean}{first law}
 (\code{derivative_weight_step}) handles differentiation.
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeConvolution.lean}{second}
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeConvolution.lean}{second}
 (\code{derivative_pair}, \code{derivative_convolution}) turns the two products
 back into Cauchy products. Hence \adecl{TerminalNullCouplingThetaClearedCurve}{cleared_curve_equations}
 constructs a solution with each right hand side multiplied by \texttt{p},
 as for substitution of \texttt{p\ z}. It requires the ring bounds and
 normalization of \texttt{b}, with no hypothesis of an ordinary Taylor solution.
 There is no uniqueness claim for the cleared equations. When ordinary
-data are available, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDerivativeRows.lean}{entry}
+data are available, the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/DerivativeRows.lean}{entry}
 (\code{cleared_curve_agreement}) and
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSubstitution.lean}{substitution}
 (\code{theta_taylor_at}, \code{parameter_taylor_at}) lemmas identify this
@@ -631,11 +631,11 @@ of the proposed correction at the local parameter. For each form
   (\code{cleared_exp_inverse}: \(E((p^k-1)A)\,E(A)=1\))
   follows from \texttt{E(A)\^{}(p\^{}k)\ =\ E(0)\ =\ 1} under the support and order bounds.
 \item
-  Check \adecl{TerminalNullCouplingThetaDegreeQuotient}{degreeDivisible} on \texttt{P}. In degree \texttt{j}
+  Check \amod{Algebra/FiniteSeries/DegreeQuotient}{DegreeQuotient.degreeDivisible} on \texttt{P}. In degree \texttt{j}
   every residue coordinate must be divisible by \texttt{p\^{}j}.
 \item
   Take integer quotients and project the resulting layers onto
-  exponent words (\code{quotientWords}). \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRedilation.lean}{Redilation}
+  exponent words (\code{quotientWords}). \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/Redilation.lean}{Redilation}
   (\code{redilation}) recovers the original
   table, also off the word mask. It follows that the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorDivision.lean}{factor
   equation} holds for the computed prefactor

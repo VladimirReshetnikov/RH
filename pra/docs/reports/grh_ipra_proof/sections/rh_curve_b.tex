@@ -60,7 +60,7 @@ The conclusion of the theorem is \code{degreeDivisible} applied to \code{correct
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerRecovery.lean}{Invert} (\code{recovery_exponent})
   \texttt{m} modulo \texttt{q\^{}t}. With the resulting inverse \texttt{r} we have
   \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistRoot.lean}{\texttt{P\ =\ D(B\^{}r)}} (\code{word_twist_root}). The theorem takes \texttt{t\ =\ d+1}.
-  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaDivisibleDilation.lean}{Each coordinate} (\code{degree_divisible_dilation}) in degree \texttt{j} is
+  \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/DivisibleDilation.lean}{Each coordinate} (\code{degree_divisible_dilation}) in degree \texttt{j} is
   therefore divisible by \texttt{p\^{}j}.
 \end{enumerate}
 
@@ -165,10 +165,10 @@ so \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/Log
 \texttt{p\^{}(2d−1)} and have zero Euler derivative. For each coordinate \texttt{x} at
 degree \texttt{0\ \textless{}\ j\ ≤\ d}, we have \texttt{p\^{}(2d)\ ∣\ j\ x}. Since \texttt{v\_\allowbreak{}p(j)\ ≤\ j},
 it follows that \texttt{p\^{}j\ ∣\ x}. Degree zero is automatic. Thus
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDivisibility.lean}{the degree test} (\code{degree_divisible_of_euler}) holds and we can write
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EulerDivisibility.lean}{the degree test} (\code{degree_divisible_of_euler}) holds and we can write
 \texttt{Q\ =\ D(C)}. Multiplying the iterated twist relations gives
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistFactor.lean}{\texttt{(Y\ H)\^{}m\ =\ Q\ D(B)}} (\code{twist_factor_power}). The same coprime root
-argument as before \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerDilation.lean}{recovers a dilation of \texttt{Y\ H}} (\code{dilation_of_euler_twist})
+argument as before \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EulerDilation.lean}{recovers a dilation of \texttt{Y\ H}} (\code{dilation_of_euler_twist})
 from \texttt{D(C\ B)}. In the inert case \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEulerCurve.lean}{descend this dilation} (\code{curve_square_euler_divisible}).
 Only the final product needs to descend.
 \adecl{TerminalNullCouplingThetaEulerJet}{comparison_of_euler_jet} applies this at each form.
@@ -298,9 +298,9 @@ The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GR
 The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnitQuotient.lean}{inverse power} (\code{jetQuotient}) computes the quotient
 in the finite algebra, including when the algebra has zero divisors.
 At each index \texttt{j} require every coordinate of \texttt{Qⱼ} to be divisible
-by \texttt{p\^{}j}. Then \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaUnivariateDivision.lean}{divide the coordinates} (\code{jet_dilation_quotient})
+by \texttt{p\^{}j}. Then \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnivariateDivision.lean}{divide the coordinates} (\code{jet_dilation_quotient})
 to obtain \texttt{W} with \texttt{Y(t)\ =\ T(t)\ W(pt)}.
-\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIntegralTwist.lean}{Both implications} (\code{univariate_of_integral_twist}, \code{integral_twist_of_univariate}) hold at the working
+\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/IntegralTwist.lean}{Both implications} (\code{univariate_of_integral_twist}, \code{integral_twist_of_univariate}) hold at the working
 precision. The separate primitive residue test is unchanged.
 
 For a linear form \texttt{B} the \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/JetEvaluation.lean}{substitution} (\code{evalJet}) of
@@ -377,7 +377,7 @@ Here \texttt{b} denotes the exponent of the generator, independently of
 the matrix size. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeWidth.lean}{width bound} (\code{inert_width}, \code{ramified_width}) \texttt{b\ ≤\ D} holds
 for \texttt{D\ =\ p²−1} and for \texttt{D\ =\ 2(p−1)} at an odd prime.
 In the monic presentation the defining polynomial is \texttt{X\^{}D\ +\ R},
-so \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/MonicRemainder.lean}{the remainder of the leading monomial} (\code{monic_remainder})
+so \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/MonicRemainder.lean}{the remainder of the leading monomial} (\code{monic_remainder})
 is \texttt{−R}. The root equation forces all coordinates of \texttt{R} to vanish
 modulo \texttt{p}. We may therefore \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPacketWidth.lean}{change the projection width} (\code{packet_width})
 from \texttt{I} to \texttt{b} for this calculation.

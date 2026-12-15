@@ -3,7 +3,7 @@
 This section leads from the local coefficient identities of Section~\ref{sec:rh-theta} to the integrality of one transformed matrix at each prime. The entries of a fixed matrix are expressed by changed rows, each changed-row entry is priced by the selector at the trace height that the selector itself computes, and the priced entries are replayed into the determinant bound of Section~\ref{lm:sec:stack}. This is item 7 of the plan in Section~\ref{lm:sec:plan}.
 
 \subsection{What the library proves and what stays an input}\label{rh:carry:state}
-\textbf{Item 7 has a conditional integrality argument.} \adecl{TerminalNullJetFloor}{selector_floor} proves the signed price test. \adecl{TerminalNullCouplingThetaProductFloor}{theta_product_floor} applies it to a multiplier and a changed-row entry at the actual trace height. \adecl{TerminalDeterminantReplay}{replay_matrix} uses the bounded sums to prove integrality for one common matrix. \adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay} passes that result to the determinant bound. The restriction identities, exceptional entries, numerical prices and determinant costs of the changes of basis still have to be proved for the chosen family.
+\textbf{Item 7 has a conditional integrality argument.} \amod{Analysis/Exponential/FiniteSeries/Graded/ValuationFloor}{ValuationFloor.selector_floor} proves the signed price test. \adecl{TerminalNullCouplingThetaProductFloor}{theta_product_floor} applies it to a multiplier and a changed-row entry at the actual trace height. \adecl{TerminalDeterminantReplay}{replay_matrix} uses the bounded sums to prove integrality for one common matrix. \adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay} passes that result to the determinant bound. The restriction identities, exceptional entries, numerical prices and determinant costs of the changes of basis still have to be proved for the chosen family.
 
 The two product floor theorems \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor} and \code{finite_product_floor} take either a comparison or a finite source at the changed row's trace height. Both require a tariff after subtracting the valuation of the multiplying coefficient.
 
@@ -15,7 +15,7 @@ The chain of implications in the library is therefore complete from a priced cha
 Library theorem & What it leaves as a hypothesis\\
 \midrule
 \adecl{TerminalNullCouplingThetaSelector}{theta_selector}, \adecl{TerminalNullCouplingFiniteSelector}{finite_selector} & The comparison or the finite source at the computed trace height, the table bounds, the fit of the tuple, the histogram inequality, the budget \(w\), and that the entry is not zero.\\[3pt]
-\adecl{TerminalNullJetFloor}{selector_floor}, \code{selector_strict_floor}, \code{selector_product_floor} & The numerical tariff \id{selectorTariff} at the computed height, width and fees.\\[3pt]
+\amod{Analysis/Exponential/FiniteSeries/Graded/ValuationFloor}{ValuationFloor.selector_floor}, \code{selector_strict_floor}, \code{selector_product_floor} & The numerical tariff \id{selectorTariff} at the computed height, width and fees.\\[3pt]
 \adecl{TerminalNullCouplingThetaProductFloor}{theta_product_floor}, \adecl{TerminalNullCouplingSelectorFloors}{comparison_product_floor}, \code{finite_product_floor} & The original jet, the comparison or the finite source, and the tariff at the target lowered by the valuation of the multiplier.\\[3pt]
 \adecl{TerminalDeterminantReplay}{replay_matrix} & For every cell of the selected block an equality with a scaled bounded sum of terms that vanish or have valuation at least \(k\) (the restriction identity), and integrality of every auxiliary cell.\\[3pt]
 \adecl{TerminalDeterminantGramReplay}{local_stacks_of_replay} & At each prime the two changes of basis with nonzero determinants, upper bounds for the valuations of both determinants, a lower bound for the valuation of the determinant of the metric, and the inequality between \id{stackFee} and the common upper row.\\
@@ -75,7 +75,7 @@ For any signed target \(l\), the sufficient test
 \begin{equation}\label{lm:eq:tariff}
  p^JD(l+w+\sigma)+I\,\mathrm{fees}\le p^J(C-1)d
 \end{equation}
-implies \(\vord(q)\ge l\) by transitivity and positive cancellation. The library has this step. The formula \eqref{lm:eq:tariff} is the definition \adecl{TerminalNullJetFloor}{selectorTariff}, applied to \(p,J,D,I,C,d,\sigma,w,\mathrm{fees}\) and a signed term \(l\). The theorem \code{selector_floor} holds in an arbitrary context \(\Gamma\) and for an arbitrary rational code \(x\):
+implies \(\vord(q)\ge l\) by transitivity and positive cancellation. The library has this step. The formula \eqref{lm:eq:tariff} is the definition \amod{Analysis/Exponential/FiniteSeries/Graded/ValuationFloor}{ValuationFloor.selectorTariff}, applied to \(p,J,D,I,C,d,\sigma,w,\mathrm{fees}\) and a signed term \(l\). The theorem \code{selector_floor} holds in an arbitrary context \(\Gamma\) and for an arbitrary rational code \(x\):
 \begin{gather*}
  \Gamma\vdash \id{prime}\ p,\quad \Gamma\vdash\id{scales}\ p\ D\ I\ C,\quad
  \Gamma\vdash\id{selectorTariff}\ \dots\ l,\quad \Gamma\vdash\id{clearedEstimate}\ \dots\ x\\
