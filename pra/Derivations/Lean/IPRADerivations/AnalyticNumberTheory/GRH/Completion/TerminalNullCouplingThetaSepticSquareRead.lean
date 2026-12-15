@@ -69,7 +69,7 @@ theorem septic_square_read {p₀ : ℕ} (hp : p₀.Prime)
   let Δ := [le one d, lt d (pw p a.r)]
   have prime := num_prime (Γ := Δ) hp
   obtain ⟨m, hm, choose⟩ := septic_square_network (Γ := Δ) hp residue
-  obtain ⟨Z, v, orbit, realize⟩ := choose d s t (item ctx 0)
+  obtain ⟨Z, v, _, orbit, _, realize⟩ := choose d s t (item ctx 0)
   refine ⟨m, Z, v, ?_⟩
   intro u R P A H C
   refine ⟨close (maximal M x) ctx hm, close (maximal M x) ctx orbit, ?_⟩

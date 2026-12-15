@@ -84,7 +84,7 @@ theorem septic_square_product_floor {p₀ : ℕ} (hp : p₀.Prime)
         (le_congr (.eqRefl _) (by ipra_ring) (item ctx 0))))
       b hb i V G Z w L c k columns hi fits count charge test
   by_cases hd : le one d ∈ theory M x
-  · obtain ⟨m, _, v, hm, _, perm, _, compare⟩ :=
+  · obtain ⟨m, _, v, _, hm, _, _, perm, _, compare⟩ :=
       septic_square_comparison hp residue a g d s t hd cut
     refine ⟨m, v, hm, ?_⟩
     intro L R src

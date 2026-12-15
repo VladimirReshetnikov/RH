@@ -1,4 +1,5 @@
 import IPRADerivations.Algebra.DividedPowers.SepticSquareCorrection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertCorrectionIndex
 import IPRADerivations.Algebra.DividedPowers.SepticSquareOrbit
 import IPRADerivations.Algebra.FiniteSeries.QuarticReturn
 import IPRADerivations.Algebra.FiniteSeries.CyclicLinearReturn
@@ -66,6 +67,21 @@ def squareResult (a : FamilyNetwork n) (p b d S s u x C : PTm n) : PTm n × PTm 
     (inertTable p F r zero z.r C (coeffUnit p F r zero))
   (Λ, squareTrace a p b d S s u x)
 
+/-- Divisibility is tested on the curve in the full extension, before returning
+the Taylor coefficients to the base. -/
+def squareIndex (p d s t u β x : PTm n) :=
+  let D := inertDegree p
+  let F := two*(two*D)
+  let k := d+d
+  let q := pw p k
+  let δ := pred q * num 63
+  let P := fourthRelation q p D s u δ
+  let X := MonicCoefficients.fourthParameter q p D s t u δ
+  let a := TableRing.monicFourthRoot p k D s t u δ
+  let Y := curveSeries p k F P t X d a (TableRing.quadraticWeight q F p β)
+  correctionOrder logProgram q F x ⋏
+    indexDivisible p F (succ d) (correctedSeries logProgram p k F P t X d Y x)
+
 theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
     let p := (num p₀ : PTm n)
@@ -82,7 +98,8 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
       let A := TableRing.monicFourthRoot p k D s t u δ
       let H := curveHistory q F P t A (coeffZero q F) d
       let C := coeffScale p F one (inst2 readX (pred p) H)
-      ∃ Z x : PTm n, (Γ ⊢[PRAAx] orbitSeed p k F P t Z D) ∧
+      ∃ Z x β : PTm n, (Γ ⊢[PRAAx] orbitSeed p k F P t Z D) ∧
+        (Γ ⊢[PRAAx] squareIndex p d s t u β x) ∧
         ∀ (a : FamilyNetwork n) (b S : PTm n), (Γ ⊢[PRAAx] lt d (pw p a.r)) →
           let L := actionScalar q D R S
           let V := scalarVector q D (pred q) (L m)
@@ -101,8 +118,13 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
   obtain ⟨Z, orbit⟩ := septic_square_orbit hp residue k s t u hk
-  obtain ⟨_, _, _, x, tests⟩ := cor d s t hd
-  refine ⟨Z, x, orbit, ?_⟩
+  obtain ⟨β, z₀, g, x, tests⟩ := cor d s t hd
+  have twist := tests.andE₂.andE₂.andE₂.andE₁
+  have rows := tests.andE₂.andE₂.andE₂.andE₂
+  have div := internal_correction_index logProgram p F P t
+    (MonicCoefficients.fourthParameter q p D s t u δ) d A (TableRing.quadraticWeight q F p β) z₀ g x
+    prime hd hF ht rows.andE₁ rows.andE₂.andE₁ twist
+  refine ⟨Z, x, β, orbit, .andI rows.andE₁ div, ?_⟩
   intro a b S cut L V data
   let y := fourthReturn q p D S s u δ
   let r := residueRelation q p F P
@@ -115,7 +137,6 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
   have packet := (inert_signed_action q p D S (primePowerInverse p k m) m prime.andE₁ hq
     (base_divides_power p k prime.andE₁ hk) hD (prime_power_inverse p k m prime hk hm)).andE₁
   have lin := fourth_linear_reduction q p D S s u δ hq hD
-  have rows := tests.andE₂.andE₂.andE₂.andE₂
   refine .andI routes.andE₁ ?_
   have observed := observed_network quarticRetraction logProgram (squareNetwork a p) b d D D R S (L u) V
     F P t zero Z D (ReducedResidues.labels D) (frameInverse p D one) (D*(one*one)) y x C

@@ -49,7 +49,7 @@ theorem septic_square_comparison {p₀ : ℕ} (hp : p₀.Prime)
     let k := d+d
     let q := pw p k
     let δ := pred q * num 63
-    ∃ m Z v : PTm 1,
+    ∃ m Z v β : PTm 1,
       let u := pred q * primePowerInverse p k m
       let R := weightedRoot q p u
       let P := fourthRelation q p D s u δ
@@ -57,7 +57,7 @@ theorem septic_square_comparison {p₀ : ℕ} (hp : p₀.Prime)
       let H := curveHistory q F P t A (coeffZero q F) d
       let C := coeffScale p F one (inst2 readX (pred p) H)
       neg (rem m p ≐ zero) ∈ theory M x ∧ orbitSeed p k F P t Z D ∈ theory M x ∧
-      z.permutation ∈ theory M x ∧
+      squareIndex p d s t u β v ∈ theory M x ∧ z.permutation ∈ theory M x ∧
       (∀ b S : PTm 1,
         let L := actionScalar q D R S
         let V := scalarVector q D (pred q) (L m)
@@ -72,11 +72,12 @@ theorem septic_square_comparison {p₀ : ℕ} (hp : p₀.Prime)
   let Δ := [le one d, lt d (pw p a.r)]
   have prime := num_prime (Γ := Δ) hp
   obtain ⟨m, hm, choose⟩ := septic_square_network (Γ := Δ) hp residue
-  obtain ⟨Z, v, orbit, realize⟩ := choose d s t (item ctx 0)
-  refine ⟨m, Z, v, ?_⟩
+  obtain ⟨Z, v, β, orbit, index, realize⟩ := choose d s t (item ctx 0)
+  refine ⟨m, Z, v, β, ?_⟩
   intro u R P A H C
   have perm := close (maximal M x) ctx (realize a zero zero (item ctx 1)).andE₁
-  refine ⟨close (maximal M x) ctx hm, close (maximal M x) ctx orbit, perm, ?_, ?_⟩
+  refine ⟨close (maximal M x) ctx hm, close (maximal M x) ctx orbit,
+    close (maximal M x) ctx index, perm, ?_, ?_⟩
   · intro b S L V data
     exact close (maximal M x) ctx (realize a b S (item ctx 1)).andE₂
   · intro b G src

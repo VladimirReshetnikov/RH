@@ -1525,3 +1525,18 @@ now computes the sum at width D instead of 4D. The final extension
 presentation is still used to construct the program but is absent
 from the trace, edge table and target test. Identifying a simultaneous
 prefactor and a global rational source remains open.
+
+## Index divisibility in the quartic extension
+
+[septic_square_network](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
+now supplies the quadratic parameter and a proof of `squareIndex`.
+For each fixed prime in the classes 5, 13 and 17 modulo 28, each
+positive order and arbitrary extension parameters, the corrected
+curve in width 4D has coefficient j divisible by p^j for every
+j through the order. The logarithm program is exactly the one used
+by the network. The proof uses the internal twist with its inverse
+norm and the projected slope rows at the same precision.
+
+This is divisibility before applying the linear return. The returned
+Taylor program still needs to give a simultaneous match to the
+global source after multiplication by a prefactor.
