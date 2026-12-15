@@ -310,6 +310,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
 import IPRADerivations.Algebra.FiniteSeries.Coefficients
+import IPRADerivations.Algebra.FiniteSeries.CoordinateTensor
 import IPRADerivations.Algebra.FiniteSeries.Folds
 import IPRADerivations.Algebra.FiniteSeries.CoefficientBinomial
 import IPRADerivations.Algebra.FiniteSeries.CoefficientPowers

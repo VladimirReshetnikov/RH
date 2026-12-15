@@ -954,6 +954,10 @@ from a polynomial table cleared by a common multiplier when p does
 not divide t. [RationalTraceEntry](RationalTraceEntry.lean) applies
 this calculation to a coefficient of specified degree.
 
+[CoordinateTensor](CoordinateTensor.lean) compares a product program with a
+fixed multiplication tensor on every coordinate. The resulting clearing
+factor is the product of the two input factors.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.CoordinateTensor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicPoint
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
 
@@ -23,6 +24,7 @@ open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthSelectedDeterminant (residue_word_vector_at)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry subst_basisProductEntry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Coefficients
 open TerminalJetResidueProducts (equalResidueSlice)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
@@ -94,22 +96,39 @@ theorem cyclic_packet_slice (q m l : PTm n)
   ipra_enter [hi,hj] with [hq,hm,hl] using [subst_cyclicPacketTable,subst_cyclicTensor]
   exact congrAp2 remF (cyclic_packet_entry _ _ _ _ _ hq hm hi hj hl) (.eqRefl _)
 
+scoped instance packetCoordinates : CoordinateCoefficients where
+  coordinate_zero _ _ := rfl
+  coordinate_scale _ _ _ _ := rfl
+  coordinate_add _ _ _ _ := rfl
+  coordinate_sum _ _ _ _ _ := rfl
+
+private theorem cyclic_coordinate (q m A B l : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) (hl : Γ ⊢[PRAAx] lt l m) :
+    Γ ⊢[PRAAx] entry (monicMul q m (weightedRoot q one one) zero A B) l ≐
+      entry (productVector q (cyclicTensor m) m A B) l := by
+  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q m
+    (monicProductWord q m (weightedRoot q one one)) zero
+  dsimp only [monicMul,monicPacket]
+  ipra_rw [fields.andE₁,fields.andE₂.andE₁] using [subst_entry,subst_productVector]
+  exact product_vector_entry_of_slice _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) hl
+    (cyclic_packet_slice _ _ _ hq hm hl)
+
+theorem cyclic_tensor_model (q m : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) :
+    Γ ⊢[PRAAx] tensorModel q m (weightedRoot q one one) zero (cyclicTensor m) := by
+  unfold tensorModel tensorLeft tensorRow
+  ipra_enter [hl] with [hq,hm] using [subst_weightedRoot,subst_cyclicTensor]
+  exact cyclic_coordinate _ _ _ _ _ hq hm hl
+
 theorem cleared_cyclic_product (p k c d m X Y A B : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k)) (hm : Γ ⊢[PRAAx] le two m)
     (hx : Γ ⊢[PRAAx] clearedTable p k c m X A) (hy : Γ ⊢[PRAAx] clearedTable p k d m Y B) :
     let q := pw p k
     Γ ⊢[PRAAx] clearedTable p k (c*d) m (rationalProduct (cyclicTensor m) m X Y)
       (monicMul q m (weightedRoot q one one) zero A B) := by
-  intro q
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q m
-    (monicProductWord q m (weightedRoot q one one)) zero
-  dsimp only [monicMul,monicPacket]
-  ipra_rw [fields.andE₁,fields.andE₂.andE₁] using [subst_clearedTable,subst_productVector]
-  refine cyclic_product_table p k c d m (cyclicPacketTable q m) _ _ _ _ hp hx hy ?_
-  unfold q
-  ipra_enter [hl] with [hq,hm] using [subst_cyclicPacketTable,subst_cyclicTensor]
-  exact cyclic_packet_slice _ _ _ hq hm hl
+  exact cleared_tensor_mul hp (cyclic_tensor_model _ _ hq hm) hx hy
 
+#print axioms cyclic_tensor_model
 #print axioms cyclic_packet_root
 #print axioms cyclic_packet_entry
 #print axioms cleared_cyclic_product
