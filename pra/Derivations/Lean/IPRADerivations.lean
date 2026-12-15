@@ -9837,6 +9837,8 @@ import IPRADerivations.Algebra.PolynomialHomogeneousTop
 import IPRADerivations.Algebra.DividedPowers.OddMapCommuting
 import IPRADerivations.Algebra.DividedPowers.OddMapInfinity
 import IPRADerivations.Algebra.DividedPowers.OddMapInput
+import IPRADerivations.Algebra.PolynomialScalarDivisibility
+import IPRADerivations.Algebra.DividedPowers.OddMapIntegral
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertOddMap
 import IPRADerivations.Algebra.DividedPowers.OddMapCalibration
 import IPRADerivations.Algebra.DividedPowers.OddMapFamily

@@ -1005,3 +1005,16 @@ calibrating denominator is the image of a base coefficient b₁,
 uses β = δ⁻¹ b₁ in the base, and h = −pβ/2. The row comparison
 and the odd map, degree, initial entries and derivative residue
 are still inputs. The global source must have this normalization.
+
+## The integral derivative quotient
+
+[OddCoordinate.integral_velocity](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapIntegral.lean)
+recovers a unique integral polynomial D satisfying J = zD, D(0) = z
+and the curve equation, for nonzero z over an integrally closed
+domain with 2 invertible. Since H/X has constant term 4, cancel it
+modulo z² and use integral closedness to pass from z² dividing J²
+to z dividing J. This does not use invertibility of z.
+
+This is a Lean theorem on polynomials before reduction. It still
+requires the coordinate and the integral model. A bounded iPRA
+construction of the coefficients for variable map degree is open.

@@ -423,6 +423,12 @@ by comparing the top rows of the two sides of the curve equation.
 of V. At unit speed `OddCoordinate.toOddMap` recovers the velocity
 from the Jacobian using a scalar inverse.
 
+[OddMapIntegral](OddMapIntegral.lean) also constructs the unique
+velocity for nonzero speed over an integrally closed domain with
+2 invertible. [Scalar divisibility](../PolynomialScalarDivisibility.lean)
+cancels a polynomial with invertible constant coefficient modulo
+the square of the speed. This calculation precedes reduction.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
