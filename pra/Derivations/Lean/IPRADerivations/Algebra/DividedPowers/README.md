@@ -476,6 +476,11 @@ the curve equation and the degree bounds for a map between possibly
 different cubics. Separability of the target gives divisibility by D.
 The top coefficient of the numerator gives a unit at the top of D.
 
+[OddMapTangent](OddMapTangent.lean) identifies that speed with D(0)
+by evaluating the differentiated curve equation at zero. The linear
+coefficient of V is its square. Over a reduced ring a zero linear
+coefficient forces the full Jacobian to vanish.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
