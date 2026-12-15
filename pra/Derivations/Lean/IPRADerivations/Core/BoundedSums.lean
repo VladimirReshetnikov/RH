@@ -78,6 +78,16 @@ theorem inst2_shift_var (body : PTm 2) : inst2 body (var 0) (Syn.shift (var 0)) 
 
 theorem inst2_vars (body : PTm 2) : inst2 body (var 0) (var 1) = body := inst2_shift_var body
 
+theorem subst_shift_unary (x i : PTm 1) : Syn.subst ![i,var 0] (Syn.shift x) = x := by
+  simp only [Syn.shift,Syn.subst_subst]
+  have e : (fun j : Fin 1 => Syn.subst ![i,var 0] (var j.succ)) = var := by
+    funext j
+    fin_cases j
+    simp [Syn.subst_var]
+  rw [e,Syn.subst_id]
+
+#print axioms subst_shift_unary
+
 theorem congrInst2 (body : PTm 2) {i i' x x' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i')
     (h₂ : Γ ⊢[PRAAx] x ≐ x') : Γ ⊢[PRAAx] inst2 body i x ≐ inst2 body i' x' :=
   Prf.eqCongr body fun j => by fin_cases j <;> assumption

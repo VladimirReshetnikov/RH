@@ -355,6 +355,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordHomogeneous
 import IPRADerivations.Algebra.FiniteSeries.HomogeneousProduct
 import IPRADerivations.Algebra.FiniteSeries.HomogeneousPower
 import IPRADerivations.Algebra.FiniteSeries.HomogeneousForms
+import IPRADerivations.Algebra.FiniteSeries.MatrixForms
+import IPRADerivations.Algebra.FiniteSeries.MatrixPrograms
 import IPRADerivations.Algebra.FiniteSeries.EulerSums
 import IPRADerivations.Algebra.FiniteSeries.EulerMap
 import IPRADerivations.Algebra.FiniteSeries.LinearOrder

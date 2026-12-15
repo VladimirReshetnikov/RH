@@ -28,13 +28,7 @@ def sharedBasis (p V D I N J m R k H G Z C : PTm 1) :=
     (Syn.shift N) (Syn.shift J) (Syn.shift m) (Syn.shift R) (Syn.shift k) (Syn.shift H)
     (Syn.shift G) (Syn.shift Z) (Syn.shift C) (var 0)) (seriesCount p N J m R H) (var 0)
 
-theorem sample_read_shift (x i : PTm 1) : Syn.subst ![i,var 0] (Syn.shift x) = x := by
-  simp only [Syn.shift,Syn.subst_subst]
-  have e : (fun j : Fin 1 => Syn.subst ![i,var 0] (var j.succ)) = var := by
-    funext j
-    fin_cases j
-    simp [Syn.subst_var]
-  rw [e,Syn.subst_id]
+alias sample_read_shift := subst_shift_unary
 
 theorem shared_basis_at {Δ : List (Fm PTm 1)} (p V D I N J m R k H G Z C s : PTm 1)
     (hs : Δ ⊢[PRAAx] lt s (seriesCount p N J m R H)) :

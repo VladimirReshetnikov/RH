@@ -1,3 +1,5 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Foundations.KroneckerDegrees
 
 /-! # Single letters in the Kronecker encoding
@@ -55,5 +57,34 @@ theorem word_letter (T U i : PTm n) (room : Γ ⊢[PRAAx] le one T)
     (label_counts_total_degree _ _ _ _ h) room
 
 #print axioms word_letter
+
+def letterIndex (d u v k : PTm n) := k * pw (succ d) u + pw (succ d) v
+ipra_subst letterIndex
+
+theorem letter_power_degree (d U u k : PTm n)
+    (hu : Γ ⊢[PRAAx] lt u U) (room : Γ ⊢[PRAAx] le k d) :
+    Γ ⊢[PRAAx] word d U (k * pw (succ d) u) k := by
+  ipra_induct_upto k using [subst_word,pw]
+  · ipra_rw [zero_mul] using [subst_word]
+    exact word_zero _ _
+  · ipra_step [ih,hi] with [hu,room] using [subst_word,pw]
+    ipra_scope i sh Δ shifting [d,U,u]
+    have bound := le_trans hi room
+    have last := word_letter d' U' u' (le_trans (Common.one_le_succ _) bound) hu
+    ipra_rw [succ_mul,succ_eq_add_one i] using [subst_word]
+    exact word_add _ _ _ _ _ _ ih last (le_congr (succ_eq_add_one _) (.eqRefl _) bound)
+
+theorem letter_degree (d U u v k : PTm n)
+    (hu : Γ ⊢[PRAAx] lt u U) (hv : Γ ⊢[PRAAx] lt v U)
+    (room : Γ ⊢[PRAAx] le (succ k) d) :
+    Γ ⊢[PRAAx] word d U (letterIndex d u v k) (succ k) := by
+  have first := letter_power_degree d U u k hu (le_trans (le_succ_self _) room)
+  have last := word_letter d U v (le_trans (Common.one_le_succ _) room) hv
+  ipra_rw [succ_eq_add_one k] using [subst_word]
+  exact word_add _ _ _ _ _ _ first last (le_congr (succ_eq_add_one _) (.eqRefl _) room)
+
+#print axioms subst_letterIndex
+#print axioms letter_power_degree
+#print axioms letter_degree
 
 end LeanProofs.IPRA.Foundations.KroneckerDegrees
