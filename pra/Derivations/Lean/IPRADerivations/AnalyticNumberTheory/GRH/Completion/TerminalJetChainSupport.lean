@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.ZeroTerms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainTransfer
 
 /-! The full transpose sum is supported in the degree of the original
@@ -24,16 +25,7 @@ open TerminalJetDivisibility (homogeneous)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem sum_of_zero (P : PTm 2) (N y : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      inst2 P (var 0) (Syn.shift y) ≐ scalarZero)) :
-    Γ ⊢[PRAAx] sum P N y ≐ scalarZero := by
-  ipra_induct_upto N using [subst_sum,subst_scalarZero]
-  · exact rational_sum_zero _ _
-  · ipra_step [ih,hi] using [subst_sum,subst_scalarZero]
-    exact (RationalFiniteSum.sum_succ _ _ _).eqTrans
-      ((RationalAlgebra.add_congr (.eqRefl _) (h.allOpen.wk.wk.impE hi)).eqTrans
-        ((add_zero_right _ (RationalFiniteSum.sum_well_formed _ _ _)).eqTrans ih))
+export RationalSumZero (sum_of_zero)
 
 variable (A B : PTm 2) (a b M v : PTm 1) (V : ZB)
 
@@ -68,7 +60,6 @@ theorem transpose_off (d N j y : PTm n)
   simp only [Syn.shift,subst_inst1] at e
   exact degree_zero A B a b M v V _ _ _ _ e ne
 
-#print axioms sum_of_zero
 #print axioms polynomial_zero
 #print axioms degree_zero
 #print axioms transpose_off

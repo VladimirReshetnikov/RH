@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFlattenPad
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.ZeroPadding
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFlattenPower
 
 /-! Each index of the flattened weighted power sum resolves into a
 coupling choice and a cumulative-degree word by division and remainder. -/
@@ -34,6 +35,8 @@ open RationalSumLinearity (scaled_term sum_homogeneous scaledBody)
 open GaussianRationalFiniteProduct (offset_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+export RationalSumPadding (keepPath subst_keepPath paddedBody padded_body_at padded_body_tail padded_body_sum)
 
 def pathRadix (N L : PTm n) := succ (L*N)
 def pathWidth (N L : PTm n) := pw (pathRadix N L) L

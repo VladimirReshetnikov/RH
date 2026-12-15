@@ -42,16 +42,6 @@ theorem path_slice (A N B i k d : PTm n) (hb : Γ ⊢[PRAAx] le one B)
   refine (path_append A' N' B' w i' d' k' hb hw hd hk).eqTrans ((multiply_commutative _ _).eqTrans ?_)
   exact multiply_congr (.eqRefl _) (path_body_at _ _ _ _ _ _).eqSymm
 
-theorem contribution_jump (P A N k d : PTm n) :
-    Γ ⊢[PRAAx] RationalPolynomialProductGaussianEmbedding.contribution P A N k d ≐
-      multiply (entry P d) (jumpValue A N d k) := by
-  ipra_cases (lt_or_le k d) as [late,early]
-  · exact (contribution_outside _ _ _ _ _ late).eqTrans
-      ((multiply_congr (.eqRefl _) (jump_back _ _ _ _ late)).eqTrans (multiply_zero_right _)).eqSymm
-  exact (contribution_inside _ _ _ _ _ early).eqTrans
-    (multiply_congr (.eqRefl _) (jump_live _ _ _ _ early).eqSymm)
-
 #print axioms path_slice
-#print axioms contribution_jump
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
