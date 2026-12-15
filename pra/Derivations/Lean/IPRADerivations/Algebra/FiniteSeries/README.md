@@ -568,6 +568,11 @@ to recover index divisibility from divisibility by total degree.
 element to every vector coefficient and groups the outputs by coordinate.
 It preserves integrality at a prime, including for cyclic basis elements.
 
+[RationalPhaseRows](RationalPhaseRows.lean) proves that cyclic shifts
+permute whole prefactor rows, using [equality of constructed rows](../../Analysis/Polynomials/Elimination/Vandermonde/RationalTableRows.lean).
+[RationalPhaseWords](RationalPhaseWords.lean) transports every
+coordinate word read from the unshifted matrix to any cyclic phase.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

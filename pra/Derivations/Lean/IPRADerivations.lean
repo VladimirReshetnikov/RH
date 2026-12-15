@@ -307,6 +307,9 @@ import IPRADerivations.Algebra.FiniteAlgebra.RationalVectorSum
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProductIntegral
 import IPRADerivations.Algebra.FiniteSeries.RationalProductRows
+import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.RationalTableRows
+import IPRADerivations.Algebra.FiniteSeries.RationalPhaseRows
+import IPRADerivations.Algebra.FiniteSeries.RationalPhaseWords
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.SingleTerm
 import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisProduct
