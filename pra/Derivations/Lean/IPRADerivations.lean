@@ -454,6 +454,9 @@ import IPRADerivations.Algebra.FiniteSeries.DoubleRelation
 import IPRADerivations.Algebra.FiniteSeries.DoubleEmbedding
 import IPRADerivations.Algebra.FiniteSeries.QuadraticSubstitution
 import IPRADerivations.Algebra.FiniteSeries.QuadraticEmbedding
+import IPRADerivations.Algebra.FiniteSeries.FourthPowerExtension
+import IPRADerivations.Algebra.FiniteSeries.FourthPowerParameter
+import IPRADerivations.Algebra.DividedPowers.MonicFourthRoot
 import IPRADerivations.Algebra.FiniteSeries.QuarticEmbedding
 import IPRADerivations.Algebra.FiniteSeries.CyclicPoint
 import IPRADerivations.Algebra.FiniteSeries.QuarticParameter

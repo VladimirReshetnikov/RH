@@ -42,6 +42,8 @@ projection.
 
 [QuadraticSubstitution](QuadraticSubstitution.lean) and [QuadraticEmbedding](QuadraticEmbedding.lean) substitute X = Y² + δ in an arbitrary monic relation. The computed homomorphism has a linear retraction for any scalar term δ, including zero.
 
+[FourthPowerExtension](FourthPowerExtension.lean) and [FourthPowerParameter](FourthPowerParameter.lean) realize X = Z⁴ + δ with a linear retraction. The image of X still satisfies the degree-D power relation in the degree-4D algebra.
+
 ## Choosing a result
 
 | Task | Modules |
