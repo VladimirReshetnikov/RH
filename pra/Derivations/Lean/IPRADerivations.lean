@@ -327,6 +327,8 @@ import IPRADerivations.Algebra.FiniteSeries.RationalPhaseKernel
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseSum
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseTransform
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseInversion
+import IPRADerivations.Algebra.FiniteSeries.RationalFourierPrefactor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFourierSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums

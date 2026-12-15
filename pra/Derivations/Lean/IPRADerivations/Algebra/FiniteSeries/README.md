@@ -594,6 +594,10 @@ uses that rule to shift frequencies in a cyclic Fourier transform.
 [RationalPhaseInversion](RationalPhaseInversion.lean) recovers the
 normalized trace of the selected input vector from the transform values.
 
+[RationalFourierPrefactor](RationalFourierPrefactor.lean) computes a
+single integral prefactor for the selected trace when each frequency
+has a vector prefactor for the same power of the right factor.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
