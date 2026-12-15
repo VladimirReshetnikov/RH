@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.SingleIndexSums
+import IPRADerivations.Foundations.AdjacentCollapse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotDigits
 import IPRADerivations.Foundations.RuntimeAdjacentPermutationSwap
 
@@ -16,15 +18,10 @@ by the column `k`.
 
 Proved, for arbitrary terms in an arbitrary context:
 
-* `sum_single_change`: two bounded sums whose summands agree except at one index `j` below the
-  bound differ by the two summands at `j`;
 * `address_low`: for `k + 1 < m` and `s = R[w_{k+1}]`,
   `termAddress E b m w m + b ^ pairT s k = lowAddress R b m w k + b ^ pairT s (k + 1)`;
 * `low_swap`: for `k + 1 < m` the lowered address of the word with the positions `k` and `k + 1`
   exchanged is the lowered address of the word;
-* `label_powers_ordered`: at a positive radix `b ^ pairT a k ≤ b ^ pairT a (k + 1)`, so the shift
-  `b ^ pairT a (k + 1) - b ^ pairT a k` of the column-raising derivation is the difference of the
-  two degrees;
 * `low_of_shifted`, `shifted_of_low`: for `k + 1 < m` at a positive radix,
   `termAddress E b m w m = d + (b ^ pairT s (k + 1) - b ^ pairT s k)` if and only if
   `lowAddress R b m w k = d`;
@@ -56,80 +53,8 @@ open TerminalFillingPolynomialMinor
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Two sums that differ at one index -/
-
-/-- The summands `f` with the data `x` and `g` with the data `y` agree at every index below `m`
-other than `j`. -/
-def agreeExcept (f g : PTm 2) (x y m j : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
-    inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y))
-
-ipra_subst agreeExcept [subst_up_shift', Syn.subst_shift, Syn.shift_subst]
-
-theorem agree_except_at (f g : PTm 2) (x y m j i : PTm n) (h : Γ ⊢[PRAAx] agreeExcept f g x y m j)
-    (hi : Γ ⊢[PRAAx] lt i m) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) : Γ ⊢[PRAAx] inst2 f i x ≐ inst2 g i y := by ipra_elim h at i with [hi, hne] using [agreeExcept]
-
-private theorem middle_term (f : PTm 2) (x j : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (offB f)) one (pairT j x) ≐ inst2 f j x :=
-  (sum_singleton (offB f) (pairT j x)).eqTrans
-    ((inst2_offB_pair f zero j x).eqTrans (congrInst2 f (add_zero j) (.eqRefl x)))
-
-/-- Two bounded sums whose summands agree at every index below the bound other than `j < m`:
-exchanging the two summands at `j` makes them equal. -/
-theorem sum_single_change (f g : PTm 2) (x y m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m)
-    (h : Γ ⊢[PRAAx] agreeExcept f g x y m j) :
-    Γ ⊢[PRAAx] ap2 (sumF f) m x + inst2 g j y ≐ ap2 (sumF g) m y + inst2 f j x := by
-  let t := monus m (succ j)
-  have span : Γ ⊢[PRAAx] m ≐ j + one + t := (eq_add_of_le hj).eqTrans (by ipra_ring)
-  have left : Γ ⊢[PRAAx] ap2 (sumF f) m x ≐
-      ap2 (sumF f) j x + inst2 f j x + ap2 (sumF (offB f)) t (pairT (j + one) x) :=
-    (congrAp2 (sumF f) span (.eqRefl _)).eqTrans
-      ((sum_split₃ f j one t x).eqTrans (congrAdd (congrAdd (.eqRefl _) (middle_term f x j)) (.eqRefl _)))
-  have right : Γ ⊢[PRAAx] ap2 (sumF g) m y ≐
-      ap2 (sumF f) j x + inst2 g j y + ap2 (sumF (offB f)) t (pairT (j + one) x) := by
-    refine (congrAp2 (sumF g) span (.eqRefl _)).eqTrans
-      ((sum_split₃ g j one t y).eqTrans (congrAdd (congrAdd ?_ (middle_term g y j)) ?_))
-    · refine (sum_congr_bounded _ _ _ _ _ ?_).eqSymm
-      ipra_enter [hi] with [hj, h]
-      exact agree_except_at f g _ _ _ _ (var 0) h (lt_of_lt_of_le hi (le_of_lt hj)) (Common.ne_of_lt hi)
-    · refine (sum_congr_bounded _ _ _ _ _ ?_).eqSymm
-      ipra_enter [hi] with [span, h] using [one]
-      exact (inst2_offB_pair f (var 0) _ _).eqTrans
-        ((agree_except_at f g _ _ _ _ (Syn.shift j + one + var 0) h
-          (lt_congr (.eqRefl _) span.eqSymm
-            (le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add (le_refl (Syn.shift j + one)) hi)))
-          (Order.ne_symm (Common.ne_of_lt (le_congr (.eqRefl _) (by ipra_ring)
-            (le_add_right (succ (Syn.shift j)) (var 0)))))).eqTrans
-          (inst2_offB_pair g (var 0) _ _).eqSymm)
-  ipra_lc natEq left - natEq right
-
-/-! ## The lowered column ordinal -/
-
-/-- The column ordinal `j` with `k + 1` replaced by `k`. -/
-def lower (k j : PTm n) : PTm n := sel (eqb j (succ k)) k j
-
-ipra_subst lower [sel]
-
-theorem lower_congr {k k' j j' : PTm n} (hk : Γ ⊢[PRAAx] k ≐ k') (hj : Γ ⊢[PRAAx] j ≐ j') :
-    Γ ⊢[PRAAx] lower k j ≐ lower k' j' := by ipra_congr (lower (var 0) (var 1) : PTm 2) with [hk, hj]
-
-theorem lower_at (k : PTm n) : Γ ⊢[PRAAx] lower k (succ k) ≐ k := sel_one (eqb_of_eq (.eqRefl _))
-
-theorem lower_other (k j : PTm n) (h : Γ ⊢[PRAAx] neg (j ≐ succ k)) : Γ ⊢[PRAAx] lower k j ≐ j :=
-  sel_zero (eqb_of_ne h)
-
-/-- Exchanging `k` and `k + 1` before lowering does not change the lowered ordinal. -/
-theorem lower_tau (k i : PTm n) : Γ ⊢[PRAAx] lower k (tau k i) ≐ lower k i :=
-  let below : Γ ⊢[PRAAx] neg (k ≐ succ k) := Common.ne_of_lt (le_refl (succ k))
-  .orE (eq_or_ne i k)
-    ((lower_congr (.eqRefl k) ((tau_congr (.eqRefl k) Prf.hyp0).eqTrans (tau_left k))).eqTrans
-      ((lower_at k).eqTrans ((lower_other k k below.wk).eqSymm.eqTrans
-        (lower_congr (.eqRefl k) Prf.hyp0.eqSymm))))
-    (.orE (eq_or_ne i (succ k))
-      ((lower_congr (.eqRefl k) ((tau_congr (.eqRefl k) Prf.hyp0).eqTrans (tau_right k))).eqTrans
-        ((lower_other k k below.wk.wk).eqTrans ((lower_at k).eqSymm.eqTrans
-          (lower_congr (.eqRefl k) Prf.hyp0.eqSymm))))
-      (lower_congr (.eqRefl k) (tau_other k i Prf.hyp1 Prf.hyp0)))
+open LeanProofs.IPRA.Foundations.SingleIndexSums (agreeExcept sum_single_change)
+open LeanProofs.IPRA.Foundations.AdjacentCollapse
 
 /-! ## The two address sums -/
 
@@ -222,13 +147,6 @@ theorem low_swap (R b m w k : PTm n) (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     (congrPairT (entry_congr (.eqRefl _) (swapped_digit _ _ _ (var 0) hk hi)) (lower_tau _ (var 0)).eqSymm)
 
 /-! ## The shift of the column-raising derivation and the lowered address -/
-
-/-- At a positive radix the power of the label `pairT a k` is at most the power of the label
-`pairT a (k + 1)`. -/
-theorem label_powers_ordered (b a k : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
-    Γ ⊢[PRAAx] le (pw b (pairT a k)) (pw b (pairT a (succ k))) :=
-  pw_le_pw_exp (le_congr (.eqRefl _) hb.eqSymm (Common.one_le_succ (pred b)))
-    (pairT_mono (le_refl a) (le_succ_self k))
 
 /-- For `k + 1 < m` at a positive radix: if the address of the word is `d` plus the shift of the row
 `R[w_{k+1}]`, the lowered address is `d`. -/

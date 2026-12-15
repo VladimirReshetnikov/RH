@@ -1390,6 +1390,9 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandGrowth
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandCertificate
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
 import IPRADerivations.Foundations.SignedSums
+import IPRADerivations.Foundations.SingleIndexSums
+import IPRADerivations.Foundations.AdjacentCollapse
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleTerm
 import IPRADerivations.Foundations.SignedRounding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantLocalTest

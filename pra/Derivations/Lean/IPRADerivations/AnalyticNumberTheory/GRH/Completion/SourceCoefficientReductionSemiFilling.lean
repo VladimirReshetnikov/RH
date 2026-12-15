@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.AdjacentCollapse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiFillingSplits
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.BoundedInductTactic
@@ -49,7 +50,7 @@ open SourceCoefficientReductionSemiEuler (digit_congr)
 open SourceCoefficientReductionSemiFillingSplits
   (colouredFilling coloured_column_at heightSum column_height_le fold_splits_of_layout)
 open SourceCoefficientReductionSemiFold (column_raising_kills_fold_step)
-open SourceCoefficientReductionSemiLowAddress (label_powers_ordered)
+open LeanProofs.IPRA.Foundations.AdjacentCollapse (label_powers_ordered)
 open SourceCoefficientReductionSemiMinor (column_raising_kills_column)
 open SourceCoefficientReductionSignedScalar (signed_congr_parts signed_zero)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon empty_filling_supported_degree)

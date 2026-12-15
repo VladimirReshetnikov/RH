@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSlotEvaluationAddress
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSlotEvaluationRows
 
@@ -35,17 +36,7 @@ open TerminalJetResidueProducts (rem_sum_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem single_sum (f : PTm 2) (N a u x : PTm n) (ha : Γ ⊢[PRAAx] lt a N)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      inst2 f (var 0) (Syn.shift x) ≐ eqb (Syn.shift a) (var 0) * Syn.shift u)) :
-    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ u := by
-  refine Prf.eqTrans ?_ (sum_delta (var 1) (x := u) ha)
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hi]
-  rw [inst2_dB]
-  simp only [inst2,Syn.subst_var,Matrix.cons_val_one]
-  refine (h.allOpen.wk.impE hi).eqTrans ?_
-  ipra_rw [fst_pair,snd_pair]
+open LeanProofs.IPRA.Foundations.SingleIndexSums (single_sum)
 
 theorem signed_column (p F S H X b N E m l s : PTm n) :
     let v := termAddress E b m (wordCode m s) m
@@ -72,7 +63,6 @@ theorem signed_column (p F S H X b N E m l s : PTm n) :
   · exact (mul_eq_zero_of_left (mul_eq_zero_of_right (eqb_of_ne diff))).eqTrans
       (mul_eq_zero_of_left (eqb_of_ne diff)).eqSymm
 
-#print axioms single_sum
 #print axioms signed_column
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SlotEvaluation

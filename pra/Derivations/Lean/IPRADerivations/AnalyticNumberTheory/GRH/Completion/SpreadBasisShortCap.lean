@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleTerm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortExpand
 
 /-! A per-word contribution is bounded by the incoming coefficient
@@ -18,7 +19,7 @@ open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count)
-open SourceCoefficientReductionUniqueInterlacing (othersZero sum_single)
+open LeanProofs.IPRA.Analysis.GaussianRationalSingleTerm (othersZero sum_single)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

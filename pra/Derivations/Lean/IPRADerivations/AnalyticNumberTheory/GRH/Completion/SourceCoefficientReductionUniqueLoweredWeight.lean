@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueMoveCells
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueFilling
 
@@ -43,7 +44,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponen
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiLowAddress (agreeExcept sum_single_change)
+open LeanProofs.IPRA.Foundations.SingleIndexSums (agreeExcept sum_single_change)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueLowering
 open SourceCoefficientReductionUniqueMoveCells (shiftOf label_ne lowering_term_digit_zero)

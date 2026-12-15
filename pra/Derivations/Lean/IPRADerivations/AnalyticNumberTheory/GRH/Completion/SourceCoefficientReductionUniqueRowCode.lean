@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueMoveCells
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiLowAddress
 import IPRADerivations.Core.OrderTactics
@@ -39,7 +40,7 @@ open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiLowAddress (agreeExcept sum_single_change)
+open LeanProofs.IPRA.Foundations.SingleIndexSums (agreeExcept sum_single_change)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueMoveCells (shiftOf label_ne)
 
