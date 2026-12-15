@@ -28,13 +28,7 @@ theorem quotient_ratio (p V D I g z c y : PTm n)
     (hz : Γ ⊢[PRAAx] le one z) (hg : Γ ⊢[PRAAx] le g (V*I + V*D*c)) :
     Γ ⊢[PRAAx] ratioFactor p V D I g z c (unitWeight y (pw p c * z)) y := by
   have pos := pw_one_le (le_trans Common.one_le_two hp.andE₁) c
-  have h := series_cancel_unit p (pw p c * z) (Common.one_le_mul _ _ pos hz)
-  unfold seriesNumber at h
-  ipra_rw [pw_zero,one_mul] at h using [subst_normalize,ZT.subst_ofNat,subst_multiply]
-  refine .andI hg ?_
-  exact ((multiply_associative _ _ _).eqTrans
-    ((multiply_congr (.eqRefl _) h).eqTrans
-      (RationalSumConstants.multiply_one_right _ form))).eqSymm
+  exact .andI hg (RationalNaturalFractions.unit_weight_cancel y _ (Common.one_le_mul _ _ pos hz) form)
 
 theorem quotient_input_ratio {Δ : List (Fm PTm 1)} (p V D I N A m G Z C b z : PTm 1)
     (hp : Δ ⊢[PRAAx] prime p)

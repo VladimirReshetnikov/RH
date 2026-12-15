@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesLiftQuotient
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.IntegralWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesLiftPowered
 
 /-! Reading the p-adic price of a single coefficient suffices to
 construct a quotient paying the charge, even for a nonunit pairing. -/
@@ -37,13 +38,8 @@ theorem priced_series_factor (p V D I g z c y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hy : Γ ⊢[PRAAx] integral p y)
     (form : Γ ⊢[PRAAx] wellFormed y) (fit : Γ ⊢[PRAAx] priceFits p V D I g z c y) :
     Γ ⊢[PRAAx] seriesFactor p V D I g z c (unitWeight y (pw p c * z)) y := by
-  have h := series_cancel_unit p (pw p c * z) fit.andE₁
-  unfold seriesNumber at h
-  ipra_rw [pw_zero,one_mul] at h using [subst_normalize,ZT.subst_ofNat,subst_multiply]
-  refine .andI (quotient_integral p y _ hp hy fit.andE₁ fit.andE₂.andE₂) (.andI fit.andE₂.andE₁ ?_)
-  exact ((multiply_associative _ _ _).eqTrans
-    ((multiply_congr (.eqRefl _) h).eqTrans
-      (RationalSumConstants.multiply_one_right _ form))).eqSymm
+  exact .andI (RationalPrimeDivisibility.unit_weight_integral p y _ hp form hy fit.andE₁ fit.andE₂.andE₂)
+    (.andI fit.andE₂.andE₁ (RationalNaturalFractions.unit_weight_cancel y _ fit.andE₁ form))
 
 #print axioms priced_series_factor
 

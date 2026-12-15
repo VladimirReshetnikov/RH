@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.PowerMultiples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesBlocks
 
 /-! Match the whole root exponent exactly, including the p-powers
@@ -50,28 +51,14 @@ theorem series_power_whole (p W D I J G i c : PTm n)
   ipra_rw [end_list_degree p J G i hp,add_assoc,(eq_add_of_le h).eqSymm]
   exact series_scale_quotient _ _ _ _ _ _ hW hD
 
-def seriesNumber (p c z : PTm n) := normalize (ZT.ofNat (pw p c*z)) one
-ipra_subst seriesNumber [ZT.subst_ofNat]
-
-theorem series_number_one (p : PTm n) : Γ ⊢[PRAAx] seriesNumber p zero one ≐ scalarOne := by
-  unfold seriesNumber
-  ipra_rw [pw_zero,one_mul] using [subst_normalize,ZT.subst_ofNat]
-
-theorem series_number_mul (p a b x y : PTm n) :
-    Γ ⊢[PRAAx] seriesNumber p (a+b) (x*y) ≐ multiply (seriesNumber p a x) (seriesNumber p b y) := by
-  have e : Γ ⊢[PRAAx] pw p (a+b)*(x*y) ≐ pw p a*x*(pw p b*y) := by
-    ipra_rw [pw_add]
-    ipra_ring
-  unfold seriesNumber
-  ipra_rw [e] using [subst_normalize,ZT.subst_ofNat]
-  exact scale_fraction _ _ _ (le_refl _)
+export RationalNaturalFractions (powerMultiple subst_powerMultiple)
 
 theorem series_power_fraction (p W D I J G Z i c : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hW : Γ ⊢[PRAAx] le one W) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] le (totalDegree G i) (seriesBudget W D I i c)) :
     Γ ⊢[PRAAx] powerFraction p W D J (endList p J zero G i) (endList p J one Z i)
       i (seriesExtra W D I G i c) ≐
-      multiply (seriesNumber p c (gradeInput Z i)) (TerminalJetExponential.scalar p D I i) := by
+      multiply (powerMultiple p c (gradeInput Z i)) (TerminalJetExponential.scalar p D I i) := by
   have eq : Γ ⊢[PRAAx] pw p (whole p D I i + c) * gradeInput Z i ≐
       pw p c * gradeInput Z i * pw p (whole p D I i) := by
     ipra_rw [pw_add]
@@ -83,8 +70,6 @@ theorem series_power_fraction (p W D I J G Z i c : PTm n)
 
 #print axioms series_scale_quotient
 #print axioms series_power_whole
-#print axioms series_number_one
-#print axioms series_number_mul
 #print axioms series_power_fraction
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

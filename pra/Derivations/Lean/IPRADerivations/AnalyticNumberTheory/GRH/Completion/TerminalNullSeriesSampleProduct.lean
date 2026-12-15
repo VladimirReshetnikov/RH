@@ -26,7 +26,7 @@ open TerminalJetExponential (coefficients)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def ratioFactor (p W D I g z c a y : PTm n) :=
-  le g (W*I + W*D*c) ⋏ y ≐ multiply a (seriesNumber p c z)
+  le g (W*I + W*D*c) ⋏ y ≐ multiply a (powerMultiple p c z)
 ipra_subst ratioFactor
 
 def ratioFactors (p W D I G Z C U M u x i : PTm n) :=
@@ -40,7 +40,7 @@ ipra_subst ratioFactors [Syn.subst_shift,Syn.shift_subst]
 def ratioPrefix (p W D I G Z C U M u x i : PTm n) :=
   le (totalDegree G i) (seriesBudget W D I i (totalDegree C i)) ⋏
     pickProduct lastRows M i u x ≐
-      multiply (seriesUnits U i) (seriesNumber p (totalDegree C i) (gradeInput Z i))
+      multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (gradeInput Z i))
 ipra_subst ratioPrefix [totalDegree]
 
 theorem ratio_prefix_next (p W D I G Z C U M u x i : PTm n)
@@ -61,10 +61,10 @@ theorem ratio_prefix (p W D I G Z C U M u x i : PTm n)
     Γ ⊢[PRAAx] ratioPrefix p W D I G Z C U M u x i := by
   ipra_induct_upto i using [subst_ratioPrefix]
   · refine .andI (le_congr (sum_zero _ _).eqSymm (.eqRefl _) (zero_le _)) ?_
-    have e : Γ ⊢[PRAAx] seriesNumber p (totalDegree C zero) (gradeInput Z zero) ≐ scalarOne := by
+    have e : Γ ⊢[PRAAx] powerMultiple p (totalDegree C zero) (gradeInput Z zero) ≐ scalarOne := by
       unfold totalDegree gradeInput
-      ipra_rw [sum_zero,prod_zero] using [subst_seriesNumber]
-      exact series_number_one _
+      ipra_rw [sum_zero,prod_zero] using [subst_powerMultiple]
+      exact RationalNaturalFractions.power_multiple_zero _ _
     exact (product_zero _ _).eqTrans
       ((RationalSumConstants.multiply_one_right scalarOne
         (RationalNormalForm.normalize_well_formed _ _ (le_refl one))).eqSymm.eqTrans

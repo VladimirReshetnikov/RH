@@ -12,27 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalArithmetic (select subst_select select_zero select_one multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open TerminalJetExponential (multiply_zero_left multiply_zero_right)
 open Primes (prime)
-open TerminalFillingKronecker (totalDegree)
-open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open private input_next from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
-open Primes (prime)
-open TerminalJetExponential (coefficients subst_coefficients)
-open RationalDeterminantPrimeIntegral (integral integral_multiply subst_integral)
-open private integral_one integral_congr from
-  IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open RationalScalarDeterminantGaussianEmbedding (product_zero product_succ)
-open RationalIntegerNormalization (normalize subst_normalize normalize_preserves_value)
-open RationalNormalForm (wellFormed normalize_well_formed)
-open RationalRepresentations (represents_multiply)
-open RationalDeterminantPrimeIntegral (integral_normalize)
+open RationalAlgebra (multiply_congr)
+open RationalDeterminantPrimeIntegral (integral integral_multiply integral_normalize)
+open RationalIntegerNormalization (normalize)
+open RationalNormalForm (wellFormed)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem fraction_series_factor (p V D I g z c b : PTm n) (a : ZT n)
@@ -41,25 +26,9 @@ theorem fraction_series_factor (p V D I g z c b : PTm n) (a : ZT n)
     Γ ⊢[PRAAx] seriesFactor p V D I g z c (normalize a b)
       (normalize (a * ZT.ofNat (pw p c * z)) b) := by
   refine .andI (integral_normalize _ _ _ hp hb hu) (.andI hg ?_)
-  refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (normalize_well_formed _ _ hb)
-    (RationalArithmetic.multiply_guard _ _) (normalize_preserves_value _ _ hb)
-    (represents_multiply _ _ _ _ _ _ (normalize_preserves_value _ _ hb)
-      (normalize_preserves_value _ _ (le_refl one))) hb (Common.one_le_mul _ _ hb (le_refl one)) ?_
-  ipra_lc
+  exact RationalNaturalFractions.multiply_normalized_nat _ _ _ hb
 
-def unitWeight (y z : PTm n) := multiply y (normalize (ZT.ofNat one) z)
-ipra_subst unitWeight [ZT.subst_ofNat]
-
-theorem series_cancel_unit (p z : PTm n) (hz : Γ ⊢[PRAAx] le one z) :
-    Γ ⊢[PRAAx] multiply (normalize (ZT.ofNat one) z) (seriesNumber p zero z) ≐ scalarOne := by
-  unfold seriesNumber
-  ipra_rw [pw_zero,one_mul] using [subst_normalize,ZT.subst_ofNat,subst_multiply]
-  refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
-    (normalize_well_formed _ _ (le_refl one))
-    (represents_multiply _ _ _ _ _ _ (normalize_preserves_value _ _ hz)
-      (normalize_preserves_value _ _ (le_refl one))) (normalize_preserves_value _ _ (le_refl one))
-    (Common.one_le_mul _ _ hz (le_refl one)) (le_refl one) ?_
-  ipra_lc
+export RationalNaturalFractions (unitWeight subst_unitWeight)
 
 theorem unit_series_factor (p V D I g z y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hz : Γ ⊢[PRAAx] le one z) (hu : Γ ⊢[PRAAx] neg (dvd p z))
@@ -68,12 +37,10 @@ theorem unit_series_factor (p V D I g z y : PTm n)
     Γ ⊢[PRAAx] seriesFactor p V D I g z zero (unitWeight y z) y := by
   refine .andI (integral_multiply _ _ _ hp hy (integral_normalize _ _ _ hp hz hu))
     (.andI (le_trans hg (le_add_right _ _)) ?_)
-  exact ((multiply_associative _ _ _).eqTrans
-    ((multiply_congr (.eqRefl _) (series_cancel_unit p z hz)).eqTrans
-      (RationalSumConstants.multiply_one_right _ form))).eqSymm
+  exact (RationalNaturalFractions.unit_weight_cancel y z hz form).eqTrans
+    (multiply_congr (.eqRefl _) (RationalNaturalFractions.power_multiple_zero p z).eqSymm)
 
 #print axioms fraction_series_factor
-#print axioms series_cancel_unit
 #print axioms unit_series_factor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

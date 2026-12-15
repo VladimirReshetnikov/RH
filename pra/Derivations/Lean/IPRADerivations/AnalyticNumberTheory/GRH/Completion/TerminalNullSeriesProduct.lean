@@ -38,7 +38,7 @@ theorem series_units_next (U i : PTm n) :
   simpa only [seriesUnits,degree_body_at] using product_succ (Γ := Γ) degreeBody i U
 
 def seriesFactor (p W D I g z c a y : PTm n) :=
-  integral p a ⋏ le g (W*I + W*D*c) ⋏ y ≐ multiply a (seriesNumber p c z)
+  integral p a ⋏ le g (W*I + W*D*c) ⋏ y ≐ multiply a (powerMultiple p c z)
 ipra_subst seriesFactor
 
 def seriesFactors (p W D I G Z C U M u x i : PTm n) :=
@@ -53,7 +53,7 @@ def seriesPrefix (p W D I G Z C U M u x i : PTm n) :=
   integral p (seriesUnits U i) ⋏
     le (totalDegree G i) (seriesBudget W D I i (totalDegree C i)) ⋏
     pickProduct lastRows M i u x ≐
-      multiply (seriesUnits U i) (seriesNumber p (totalDegree C i) (gradeInput Z i))
+      multiply (seriesUnits U i) (powerMultiple p (totalDegree C i) (gradeInput Z i))
 ipra_subst seriesPrefix [totalDegree]
 
 theorem series_budget_next (W D I C i : PTm n) :
@@ -64,11 +64,11 @@ theorem series_budget_next (W D I C i : PTm n) :
   ipra_ring
 
 theorem series_number_next (p C Z i : PTm n) :
-    Γ ⊢[PRAAx] seriesNumber p (totalDegree C (succ i)) (gradeInput Z (succ i)) ≐
-      multiply (seriesNumber p (totalDegree C i) (gradeInput Z i))
-        (seriesNumber p (entry C i) (entry Z i)) := by
-  ipra_rw [series_degree_succ,input_next] using [subst_seriesNumber]
-  exact series_number_mul _ _ _ _ _
+    Γ ⊢[PRAAx] powerMultiple p (totalDegree C (succ i)) (gradeInput Z (succ i)) ≐
+      multiply (powerMultiple p (totalDegree C i) (gradeInput Z i))
+        (powerMultiple p (entry C i) (entry Z i)) := by
+  ipra_rw [series_degree_succ,input_next] using [subst_powerMultiple]
+  exact RationalNaturalFractions.power_multiple_mul _ _ _ _ _
 
 theorem series_prefix_next (p W D I G Z C U M u x i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (ih : Γ ⊢[PRAAx] seriesPrefix p W D I G Z C U M u x i)
@@ -91,10 +91,10 @@ theorem series_prefix (p W D I G Z C U M u x i : PTm n)
   ipra_induct_upto i using [subst_seriesPrefix]
   · refine .andI (integral_congr p (product_zero _ _) (integral_one p hp))
       (.andI (le_congr (sum_zero _ _).eqSymm (.eqRefl _) (zero_le _)) ?_)
-    have e : Γ ⊢[PRAAx] seriesNumber p (totalDegree C zero) (gradeInput Z zero) ≐ scalarOne := by
+    have e : Γ ⊢[PRAAx] powerMultiple p (totalDegree C zero) (gradeInput Z zero) ≐ scalarOne := by
       unfold totalDegree gradeInput
-      ipra_rw [sum_zero,prod_zero] using [subst_seriesNumber]
-      exact series_number_one _
+      ipra_rw [sum_zero,prod_zero] using [subst_powerMultiple]
+      exact RationalNaturalFractions.power_multiple_zero _ _
     exact (product_zero _ _).eqTrans
       ((RationalSumConstants.multiply_one_right scalarOne
         (RationalNormalForm.normalize_well_formed _ _ (le_refl one))).eqSymm.eqTrans
