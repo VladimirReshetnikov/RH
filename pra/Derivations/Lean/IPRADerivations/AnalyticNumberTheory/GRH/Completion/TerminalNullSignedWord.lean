@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedMatch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedPadding
 
 /-! When a padded numerator is nonzero, every site index is valid.
@@ -22,7 +22,6 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_mul')
 open RationalSupMetric (denominatorOf)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat subst_zabs)
-open private dvd_zabs_add from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

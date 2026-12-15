@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedDifference
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NumeratorPairing
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedCoordinate
 
 /-! Move a cleared cross product comparison from a signed integer sum
 to its detected natural coordinate. No cancellation of the clearing factor
@@ -21,7 +22,9 @@ open Primes (prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_mul')
 open RationalSupMetric (denominatorOf)
-open private dvd_zabs_add from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (dvd_zabs_add)
+
+export RationalNumeratorPairing (liftedRow liftedCoordinate lifted_row_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

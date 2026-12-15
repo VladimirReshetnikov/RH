@@ -35,7 +35,6 @@ open TerminalFillingTraceLabelCounts (traceHeightSum)
 open RationalSupMetric (rowDenominator)
 open TerminalModelInstances (all_iff)
 open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
-open private dvd_zabs_add from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 
 variable {Γ : List (Fm PTm 1)}
 

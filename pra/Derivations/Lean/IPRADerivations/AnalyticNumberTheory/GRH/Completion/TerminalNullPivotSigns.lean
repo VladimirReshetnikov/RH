@@ -1,3 +1,4 @@
+import IPRADerivations.DiophantineNumberTheory.Divisibility.SignedResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotFamily
 
 /-! Represent a signed numerator by its positive part plus q−1 times its negative part before reduction. The same modulus detects the scaled absolute numerator, without requiring normalized signs. -/
@@ -26,22 +27,10 @@ open Valuation (val val_not_dvd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def signedWeight (q c : PTm n) (z : ZT n) := c*(z.pos+monus q one*z.neg)
-ipra_subst signedWeight
-
-theorem weight_divisible (q c : PTm n) (z : ZT n)
-    (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] dvd q (signedWeight q c z)) :
-    Γ ⊢[PRAAx] dvd q (c*zabs z) := by
-  have pos := Common.pos_of_one_le hq
-  have other := dvd_of_eq' pos (.eqRefl (q*(c*z.neg)))
-  have eq := eq_add_of_le hq
-  unfold signedWeight at h
-  change Γ ⊢[PRAAx] dvd q (c*(monus z.pos z.neg+monus z.neg z.pos))
-  ipra_cases (le_total z.pos z.neg) as [minus,plus] with [h,other,pos,eq]
-  · refine dvd_sub' pos (dvd_congr ?_ other) h
-    ipra_lc 𝔞 (c*z.neg)*natEq eq + 𝔞 c*natEq (eq_add_of_le minus) - 𝔞 c*natEq minus
-  · refine dvd_sub' pos (dvd_congr ?_ h) other
-    ipra_lc -𝔞 (c*z.neg)*natEq eq + 𝔞 c*natEq (eq_add_of_le plus) - 𝔞 c*natEq plus
+export LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility
+  (signedWeight subst_signedWeight weight_divisible signedCorrection signed_correction
+   signed_difference extra_signed_difference signed_live signed_dvd_mul compose_signed_difference
+   signed_sum_congruence)
 
 def rowWeightBody : PTm 2 :=
   signedWeight (fstT (var 1)) (fstT (sndT (var 1)))
@@ -70,7 +59,6 @@ theorem row_weights_live (p u R N i : PTm n)
   exact .impI (ne.wk.impE (weight_divisible _ _ _ (pw_one_le hpos (succ H)).wk
     (dvd_congr a.wk Prf.hyp0)))
 
-#print axioms weight_divisible
 #print axioms row_weights_at
 #print axioms row_weights_live
 

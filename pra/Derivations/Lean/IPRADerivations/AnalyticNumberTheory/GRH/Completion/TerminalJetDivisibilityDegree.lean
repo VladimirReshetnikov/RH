@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetDivisibilityTerms
+import IPRADerivations.DiophantineNumberTheory.Divisibility.SignedProducts
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianDescentClockArithmetic
 
 /-! A least common integer exponent for the homogeneous jet. Upward
@@ -12,6 +13,9 @@ set_option maxRecDepth 6400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetDivisibility
 
 open_ipra
+export LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility
+  (dvd_natural_sum dvd_signed_sum dvd_signed_mul jetBody jet subst_jet jet_body_at dvd_jet_term
+   factorSupport subst_factorSupport dvd_jet dvd_jet_power jet_valuation)
 open LeanProofs.IPRA.Analysis.GaussianDescentClockArithmetic (ceiling ceiling_least ceiling_lower)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Valuation (val)

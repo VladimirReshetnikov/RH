@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetDivisibilitySum
+import IPRADerivations.DiophantineNumberTheory.Divisibility.SignedSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionModel
 
 /-! Summing any number of coefficients at the same grade preserves the
@@ -36,7 +36,7 @@ private theorem sum_low (f : PTm 2) (p V D I G N y : PTm n)
     (rows : Γ ⊢[PRAAx] gradedSummands f p V D I G N y) :
     Γ ⊢[PRAAx] dvd p (ap2 (sumF f) N y) := by
   have pos := Common.pos_of_two_le hp.andE₁
-  refine TerminalJetDivisibility.dvd_natural_sum f p N y (le_trans Common.one_le_two hp.andE₁) ?_
+  refine DiophantineNumberTheory.SignedDivisibility.dvd_natural_sum f p N y (le_trans Common.one_le_two hp.andE₁) ?_
   ipra_enter [hi] with [pos,low]
   have e := (rows.allOpen.wk.impE hi).andE₂
   ipra_rw [graded_factor_low _ _ _ low,Common.pw_one] at e

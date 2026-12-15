@@ -26,7 +26,7 @@ open RationalPrimeCongruence (modulus_coprime_of_prime_power)
 open TerminalJetDivisibility (degreeExponent)
 open SpreadCodedPAdicIntegrality (sDivisible)
 open Valuation (val)
-open private dvd_zabs_add from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (dvd_zabs_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedRepresentative
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedCompose
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedMatch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRealEstimate
 
 /-! At each output coordinate choose signed lifts of the individual

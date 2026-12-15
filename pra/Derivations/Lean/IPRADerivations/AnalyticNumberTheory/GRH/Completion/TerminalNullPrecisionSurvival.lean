@@ -25,7 +25,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalModelNumerals (Generated)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_neg zabs_ofNat zabs_congr zabs_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
-open private dvd_zabs_add from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (dvd_zabs_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

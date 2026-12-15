@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedCongruence
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSignedMatch
 
 /-! Termwise comparisons in a generated model suffice for signed sums,
 including sums of nonstandard length. -/
@@ -32,19 +32,14 @@ open TerminalFillingTraceLabelCounts (traceHeightSum)
 open RationalSupMetric (rowDenominator)
 open TerminalModelInstances (all_iff)
 open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
-open private dvd_zabs_add from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 
 variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
-private theorem val_subst {k m : ℕ} (σ : Fin k → PTm m) (f : ZB) (j y : PTm k) :
-    (f.val j y).subst σ = f.val (Syn.subst σ j) (Syn.subst σ y) := by
-  simp only [ZT.subst,ZB.val,subst_inst2]
-
 private def termDiv (f g : ZB) {k : ℕ} (q i y z : PTm k) :=
   dvd q (zabs (f.val i y - g.val i z))
-ipra_subst termDiv [dvd,subst_zabs,val_subst]
+ipra_subst termDiv [dvd,subst_zabs,ZB.subst_val]
 
 theorem sum_congruence_model (gen : Generated M x) (f g : ZB) (q N y z : PTm 1)
     (hq : le one q ∈ theory M x)
