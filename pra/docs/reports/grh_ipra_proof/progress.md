@@ -1206,3 +1206,17 @@ the two commuting coordinates for the base calculation, and an
 odd map with the required speed, degree and denominator slope in the
 extension. Realization homomorphisms are inputs. The result does not
 construct the maps uniformly or settle the global determinant estimate.
+
+## Realizations with one base coefficient
+
+[inert_realizations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertRealizations.lean)
+combines the integral base criterion and the odd map over the extension.
+The degree of the symmetry fixes δ. If its denominator slope is the
+image of b₁, [normalize_mapped_slope](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/MappedSlope.lean)
+takes β = δ⁻¹ b₁ over the base. This fixes the weight −pβ/2.
+
+The result chooses a sign for all precisions and then constructs a
+witness to the local conclusions in the given iPRA context. The chosen
+action does not require an independent derivative test at p². The
+model equations, realizations and slope preimage remain assumptions,
+and the prime and degrees are fixed in Lean.

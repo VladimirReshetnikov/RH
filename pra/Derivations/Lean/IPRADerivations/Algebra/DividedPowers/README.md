@@ -580,6 +580,10 @@ lifted symmetry with speed l + mα through a coefficient map. Its
 orbit of length p²−1 determines a change of coordinate over the base
 when a linear retraction is available.
 
+[MappedSlope](MappedSlope.lean) normalizes an element of the target ring
+from a base preimage and an inverse scalar. It does not require a coded
+denominator polynomial.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
