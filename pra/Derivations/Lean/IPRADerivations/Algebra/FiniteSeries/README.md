@@ -896,6 +896,8 @@ The same statement holds in any fixed copy.
 permutations satisfying the label congruences.
 [NegativePowerRoutes](NegativePowerRoutes.lean) constructs these
 permutations by multiplication by −pᵉ on the reduced residues.
+[FourierEntries](FourierEntries.lean) reduces a row and column to a single
+exponent and constructs its rational vector for the cyclic algebra.
 [FourierRows](FourierRows.lean) identifies the resulting linear forms.
 [ProductSplit](ProductSplit.lean) cuts an indexed product at any offset.
 [ProductStrides](ProductStrides.lean) then groups the factors by their

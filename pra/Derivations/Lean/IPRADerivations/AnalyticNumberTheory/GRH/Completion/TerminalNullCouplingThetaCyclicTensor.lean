@@ -30,6 +30,17 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem cyclic_packet_root (q m : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) :
+    let R := weightedRoot q one one
+    Γ ⊢[PRAAx] monicPower q m R zero (MonicBasis.basis q m one) m ≐ unit (monicPacket q m R zero) := by
+  intro R
+  have pos := le_trans Common.one_le_two hm
+  have rel := weighted_root_lt q one m one (le_trans Common.one_le_two hq) pos
+  have norm := coeff_unit_one q m R zero hq pos rel
+  exact (weighted_root_power q one m zero one hq hm).eqTrans
+    ((scalar_right_congr q m one norm).eqTrans norm)
+
 private theorem cyclic_multiply_basis (q m i j : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
@@ -39,9 +50,7 @@ private theorem cyclic_multiply_basis (q m i j : PTm n)
   let Z := MonicBasis.basis q m one
   have pos := le_trans Common.one_le_two hm
   have rel := weighted_root_lt q one m one (le_trans Common.one_le_two hq) pos
-  have norm := coeff_unit_one q m R zero hq pos rel
-  have root := (weighted_root_power q one m zero one hq hm).eqTrans
-    ((scalar_right_congr q m one norm).eqTrans norm)
+  have root := cyclic_packet_root q m hq hm
   refine (mul_pair_congr q m R zero (MonicBasis.generator_power q m R zero i hq hm rel hi).eqSymm
     (MonicBasis.generator_power q m R zero j hq hm rel hj).eqSymm).eqTrans ?_
   refine (coeff_power_add q m R zero Z i j hq pos rel).eqSymm.eqTrans ?_
@@ -101,6 +110,7 @@ theorem cleared_cyclic_product (p k c d m X Y A B : PTm n)
   ipra_enter [hl] with [hq,hm] using [subst_cyclicPacketTable,subst_cyclicTensor]
   exact cyclic_packet_slice _ _ _ hq hm hl
 
+#print axioms cyclic_packet_root
 #print axioms cyclic_packet_entry
 #print axioms cleared_cyclic_product
 
