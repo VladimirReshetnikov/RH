@@ -518,6 +518,7 @@ import IPRADerivations.Algebra.FiniteSeries.TwistSubstitution
 import IPRADerivations.Algebra.FiniteSeries.EulerDilation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateEvaluation
 import IPRADerivations.Algebra.FiniteSeries.PackedTrace
+import IPRADerivations.Algebra.FiniteSeries.CyclicWeightedTrace
 import IPRADerivations.Algebra.FiniteSeries.ShiftedCharacter
 import IPRADerivations.Algebra.FiniteSeries.CharacterAverage
 import IPRADerivations.Algebra.FiniteSeries.OrbitAverage

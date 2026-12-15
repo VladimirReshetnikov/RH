@@ -236,8 +236,12 @@ respect the scalar used to weight the copies.
 ### Cyclic products
 
 [CyclicOrbit](CyclicOrbit.lean) computes a product over one prime orbit.
-[CyclicGrid](CyclicGrid.lean) applies a single trace after multiplying all
-copies, assuming the period minus one is invertible.
+[CyclicGrid](CyclicGrid.lean) proves that the product over all copies
+is unchanged by any invertible exponent at arbitrary period. For prime
+period it also applies a single trace when the period minus one is invertible.
+[CyclicWeightedTrace](CyclicWeightedTrace.lean) recovers a common value
+at arbitrary invertible period when multiplication by a polynomial with
+constant coefficient one kills every discrepancy.
 [CyclicTensorModel](CyclicTensorModel.lean) proves that the quotient by
 `X^m − 1` has the cyclic multiplication table. Its packet uses only the
 modulus and width. [CyclicEntry](CyclicEntry.lean) and
