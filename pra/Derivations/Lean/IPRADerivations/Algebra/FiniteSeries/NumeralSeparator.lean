@@ -1,12 +1,11 @@
-import IPRADerivations.Algebra.FiniteSeries.SeedProjection
-import IPRADerivations.Algebra.FiniteSeries.PowerSeparator
+import IPRADerivations.Algebra.FiniteSeries.PrimitivePowerDivisor
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NumeralOrder
 
 /-! # A single separator for a finite period
 
 It suffices to test a power Zᵗ if every nonzero index i below
-the period m has a multiple congruent to t. The finite certificate
-for m = 8, t = 4 is independent of the coefficient algebra. -/
+the period m has a multiple congruent to t. The order-eight instance
+uses the uniform power-of-two argument with no enumeration. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
@@ -74,8 +73,15 @@ theorem primitive_residue_order_eight (p k F R S Z : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
     (period : Γ ⊢[PRAAx] coeffPower (pw p k) F R S Z (num 8) ≐ coeffUnit (pw p k) F R S)
     (sep : Γ ⊢[PRAAx] separationError p k F R S (coeffPower (pw p k) F R S Z (num 4))) :
-    Γ ⊢[PRAAx] primitiveResidue p k F R S Z (num 8) :=
-  primitive_residue_via_multiples _ _ _ _ _ _ 8 4 hp hk hF hR period sep (by decide) (by decide)
+    Γ ⊢[PRAAx] primitiveResidue p k F R S Z (num 8) := by
+  have four : Γ ⊢[PRAAx] dvd (num 4 : PTm n) (pw two two) :=
+    dvd_of_eq (d' := num 3)
+      ((pw_numeral 2 2).eqTrans (Common.mul_one_right (num 4)).eqSymm)
+  have eight := num_mul (Γ := Γ) (n := n) 2 4
+  ipra_rw [eight.eqSymm] using [subst_primitiveResidue]
+  exact primitive_residue_half _ _ _ _ _ _ (num 4) two hp hk hF hR
+    (Common.one_le_succ (num 3)) four
+    ((coeff_power_congr _ _ _ _ (.eqRefl _) eight).eqTrans period) sep
 
 #print axioms separator_of_multiple
 #print axioms primitive_residue_via_multiples

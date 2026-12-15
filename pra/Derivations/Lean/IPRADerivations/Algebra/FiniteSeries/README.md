@@ -892,9 +892,7 @@ maximal order at any prime. For general coefficients,
 [CoefficientFrobenius](CoefficientFrobenius.lean) control the error
 after raising a separator to a prime power.
 [PrimitiveLift](PrimitiveLift.lean) transfers the residue test to
-the lift. [NumeralSeparator](NumeralSeparator.lean) and
-[LiftNormSeparator](LiftNormSeparator.lean) handle the small powers
-needed for an inverse norm at three.
+the lift. For a power-of-two period, separation at the halfway exponent suffices. [NumeralSeparator](NumeralSeparator.lean) specializes this to order eight and [LiftNormSeparator](LiftNormSeparator.lean) applies the inverse norm at three.
 
 [PrimitiveProduct](PrimitiveProduct.lean) reduces the generator test at a product of two periods to the two complementary powers. [PrimitiveNorm](PrimitiveNorm.lean) applies this to a quadratic lift. A scalar test for the inverse norm accounts for the factor p−1, leaving the order p+1 test on the original coefficient raised to p−1.
 

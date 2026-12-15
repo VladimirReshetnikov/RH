@@ -64,6 +64,30 @@ theorem primitive_residue_factored (p k F R S Z a b u t : PTm n)
     using [subst_primitiveResidue,subst_coeffPower]
   exact gen
 
+/-- If b divides a power of two, a root of period 2b needs just
+one separation test, at the halfway exponent b. -/
+theorem primitive_residue_half (p k F R S Z b t : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (hk : Γ ⊢[PRAAx] le one k)
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
+    (hb : Γ ⊢[PRAAx] le one b) (cover : Γ ⊢[PRAAx] dvd b (pw two t))
+    (period : Γ ⊢[PRAAx] coeffPower (pw p k) F R S Z (two*b) ≐ coeffUnit (pw p k) F R S)
+    (sep : Γ ⊢[PRAAx] separationError p k F R S (coeffPower (pw p k) F R S Z b)) :
+    Γ ⊢[PRAAx] primitiveResidue p k F R S Z (two*b) := by
+  refine primitive_residue_power_divisor _ _ _ _ _ _ _ _ t hp hk hF hR Common.one_le_two hb
+    cover period ?_
+  unfold primitiveResidue
+  ipra_enter [hi,ne] with [hp,hk,hF,hR,sep] using
+    [pw,subst_separationError,subst_coeffPower,two,one]
+  ipra_scope i sh Δ shifting [Z,b]
+  have hq := le_trans hp (le_base_pw hk)
+  have idx := le_antisymm (Common.le_of_lt_succ hi) (OrderTactics.one_le_of_ne_zero ne)
+  have eq := (coeff_power_mul _ _ _ (sh S) Z' b' i hq hF hR).eqSymm.eqTrans
+    (coeff_power_congr _ _ _ _ (.eqRefl _)
+      ((congrMul (.eqRefl b') idx).eqTrans (Common.mul_one_right _)))
+  ipra_rw [eq] using [subst_separationError]
+  exact sep
+
+#print axioms primitive_residue_half
 #print axioms primitive_residue_factored
 #print axioms primitive_residue_power_divisor
 

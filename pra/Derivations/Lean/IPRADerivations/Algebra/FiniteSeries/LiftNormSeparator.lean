@@ -90,8 +90,7 @@ theorem coeff_lift_primitive_three (k F R S Z V : PTm n)
   have red : Γ ⊢[PRAAx] rem two (num 3 : PTm n) ≐ two :=
     Euler.rem_small hp.andE₁ (num_lt (a := 2) (b := 3) (by decide))
   have hc : Γ ⊢[PRAAx] neg (dvd (num 3 : PTm n) two) :=
-    .impI ((Common.ne_of_lt (num_lt (a := 0) (b := 2) (by decide))).impE
-      (red.wk.eqSymm.eqTrans .hyp0).eqSymm)
+    .impI (succ_ne_zero (red.wk.eqSymm.eqTrans .hyp0))
   have ne : Γ ⊢[PRAAx] neg (rem two (num 3 : PTm n) ≐ one) :=
     .impI ((Common.ne_of_lt (num_lt (a := 1) (b := 2) (by decide))).impE
       (red.wk.eqSymm.eqTrans .hyp0).eqSymm)
