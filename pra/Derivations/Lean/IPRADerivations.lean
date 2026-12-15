@@ -1098,6 +1098,7 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedActionSum
 import IPRADerivations.Algebra.DividedPowers.TranslatedMap
 import IPRADerivations.Algebra.DividedPowers.TranslatedRationalAction
 import IPRADerivations.Algebra.DividedPowers.TranslatedLinearAction
+import IPRADerivations.Algebra.DividedPowers.DescendedLinearOrbit
 import IPRADerivations.Algebra.FiniteSeries.PrefixProduct
 import IPRADerivations.Algebra.FiniteSeries.Triangles
 import IPRADerivations.Algebra.FiniteSeries.Associativity

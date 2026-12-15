@@ -575,6 +575,11 @@ parameter test from a full projected row, and
 [TranslatedActionInput](TranslatedActionInput.lean) obtains that
 row before conjugating the action.
 
+[DescendedLinearOrbit](DescendedLinearOrbit.lean) transports the
+lifted symmetry with speed l + mα through a coefficient map. Its
+orbit of length p²−1 determines a change of coordinate over the base
+when a linear retraction is available.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

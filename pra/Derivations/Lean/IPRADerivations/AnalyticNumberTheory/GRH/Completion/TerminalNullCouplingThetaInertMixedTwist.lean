@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.DescendedLinearOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveMixedTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveTwistMap
@@ -96,14 +97,9 @@ theorem inert_mixed_twist (φ ψ : PTm 2) (p d S a b J r s x y l m α c W g h δ
   let G := rescaleIteration q J r s d f (pw q (d+d))
   have hJ := split.andE₁
   have hr := split.andE₂.andE₁
-  have map := jet_map_translated_y φ p (d+d) D R S J r s x d a hq hD hR hJ hr split.andE₂.andE₂.andE₁
-  have act := translated_linear_lift p (d+d) J r s d A l m α g hp hq hJ hr hd hl hm sym
   let z := coeffLift p (d+d) J r s Z
-  let Y := translatedCoordinate p (d+d) D R S d a
-  have sym' : Γ ⊢[PRAAx] jetRescale q J r s (succ d) z (jetMap φ (succ d) x Y) ≐
-      evalJet q J r s d (succ d) (jetMap φ (succ d) x Y) G :=
-    (jet_rescale_congr _ _ _ _ _ (.eqRefl _) map).eqTrans
-      (act.eqTrans (eval_jet_congr _ _ _ _ _ _ map.eqSymm (.eqRefl _)))
+  have sym' := DividedPowers.Cleared.jet_map_linear_lift φ p (d+d) D R S d a J r s x l m α g
+    hp hq hD hR hJ hr hd hl hm split.andE₂.andE₂.andE₁ sym
   have seed := square_orbit_seed p (d+d) J r s Z c W D hp hk hJ hr (inert_square p hp) hc residue gen
   have base := curve_index_descent φ ψ p d D D R S V a J r s x y z G hp hd hD hR both.andE₂
     split lin seed sym'

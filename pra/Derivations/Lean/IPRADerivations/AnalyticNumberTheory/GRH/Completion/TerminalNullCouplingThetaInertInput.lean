@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertCoordinate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertLinear
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveScalarInput
 
@@ -63,31 +64,13 @@ theorem inert_input_equation (φ ψ : PTm 2) (p d S a b J r s x y l m α c W g :
   have hD := le_trans Common.one_le_two (MonicBasis.inert_degree p hp.andE₁)
   have hR := weighted_root_lt q p D u (le_trans Common.one_le_two hq) hD
   ipra_rcases data as ⟨split,lin,norm,gen,sym,test⟩
-  let A := inst2 φ a x
-  let Z := linearSpeed q J r s l m α
-  let h := linearAction q J r s d A l m g
-  let G := rescaleIteration q J r s d h (pw q (d+d))
-  have hJ := split.andE₁
-  have hr := split.andE₂.andE₁
-  have map := jet_map_translated_y φ p (d+d) D R S J r s x d a hq hD hR hJ hr split.andE₂.andE₂.andE₁
-  have act := translated_linear_lift p (d+d) J r s d A l m α g hp hq hJ hr hd hl hm sym
-  let z := coeffLift p (d+d) J r s Z
-  let Y := translatedCoordinate p (d+d) D R S d a
-  have sym' : Γ ⊢[PRAAx] jetRescale q J r s (succ d) z (jetMap φ (succ d) x Y) ≐
-      evalJet q J r s d (succ d) (jetMap φ (succ d) x Y) G :=
-    (jet_rescale_congr _ _ _ _ _ (.eqRefl _) map).eqTrans
-      (act.eqTrans (eval_jet_congr _ _ _ _ _ _ map.eqSymm (.eqRefl _)))
-  have seed := square_orbit_seed p (d+d) J r s Z c W D hp hk hJ hr (inert_square p hp) hc norm gen
-  have init := translated_coordinate_initial p (d+d) D R S d a hp hq hD hR hd
-  have div := translated_coordinate_divisible p (d+d) D R S d a hp hq hD hR
-  have fix := translated_coordinate_fixed p (d+d) D R S d a hq hD hR
-  have change := orbit_descent φ ψ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hJ hr hD hR
-    split.andE₂.andE₂.andE₁ split.andE₂.andE₂.andE₂.andE₁ lin hd
-    seed.andE₁ seed.andE₂.andE₁ seed.andE₂.andE₂ init.andE₁ init.andE₂ div fix sym'
+  have change := inert_coordinate_change φ ψ p (d+d) D D R S d a J r s x y l m α c W g
+    hp hk hD hR hd (inert_square p hp) hc hl hm
+    (.andI split (.andI lin (.andI norm (.andI gen sym))))
   have signed := inert_signed_action q p D S j b hp.andE₁ hq
     (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk) (MonicBasis.inert_degree p hp.andE₁)
     (prime_power_inverse p (d+d) b hp hk hb)
-  let E := descendedOrbit ψ q D J r s y d z G D (primePowerInverse p (d+d) D)
+  let E := inertCoordinate φ ψ p (d+d) D D d a J r s x y l m α g
   exact .andI signed.andE₁ (curve_scalar_input p d D D R S (L u) V a (L j) (L b) E hp hd signed
     change.andE₁ change.andE₂ test)
 

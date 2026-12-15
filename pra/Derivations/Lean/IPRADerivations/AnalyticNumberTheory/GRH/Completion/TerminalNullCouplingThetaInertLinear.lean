@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.DescendedLinearOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaInertScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
@@ -73,12 +74,10 @@ theorem inert_linear_equation (φ ψ : PTm 2) (p d S a b J r s x y l m α c W g 
   let G := rescaleIteration q J r s d h (pw q (d+d))
   have hJ := split.andE₁
   have hr := split.andE₂.andE₁
-  have map := jet_map_translated_y φ p (d+d) D R S J r s x d a hq hD hR hJ hr split.andE₂.andE₂.andE₁
-  have act := translated_linear_lift p (d+d) J r s d A l m α g hp hq hJ hr hd hl hm sym
   refine inert_scalar_equation φ ψ p d S a b J r s x y Z c W G hp hd hb hc
     (.andI split (.andI lin (.andI norm (.andI gen (.andI ?_ test)))))
-  exact (jet_rescale_congr _ _ _ _ _ (.eqRefl _) map).eqTrans
-    (act.eqTrans (eval_jet_congr _ _ _ _ _ _ map.eqSymm (.eqRefl _)))
+  exact DividedPowers.Cleared.jet_map_linear_lift φ p (d+d) D R S d a J r s x l m α g
+    hp hq hD hR hJ hr hd hl hm split.andE₂.andE₂.andE₁ sym
 
 #print axioms inert_linear_equation
 
