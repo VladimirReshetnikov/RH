@@ -497,6 +497,13 @@ Jacobian vanishes by hypothesis. Commutation with a tangent moved by
 Frobenius forces the second to vanish. The [linear case](OddMapLinear.lean)
 determines the resulting multipliers.
 
+[OddMapBaseChange](OddMapBaseChange.lean) specializes the integral
+cover and the cleared commutation identity along a ring map.
+[OddMapInertReduction](OddMapInertReduction.lean) uses a commuting
+coordinate of reduced speed 2 + α, with α² a nonsquare in the prime
+field. [QuadraticFrobenius](../QuadraticFrobenius.lean) shows why
+Frobenius moves its tangent.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

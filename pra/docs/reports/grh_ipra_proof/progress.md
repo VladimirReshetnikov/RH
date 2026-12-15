@@ -1088,3 +1088,20 @@ This is a theorem over a domain before any extension by nilpotents.
 It does not give the required p-adic derivative congruence on the
 raw curve history, the global model comparison or variable-degree
 iPRA constructions.
+
+## The inert tangent from quadratic arithmetic
+
+[OddCoordinate.inert_reduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OddMapInertReduction.lean)
+starts with two commuting integral coordinates over an integrally
+closed domain with 2 invertible. The first has degree p² and nonzero
+speed specializing to zero. The second has speed specializing to
+2 + α, where α² = −δ and −δ is a nonsquare modulo p. Assume a smooth
+specialization to a domain of characteristic p. Then a single integral
+velocity satisfies the motion and theta identities and specializes
+with the two coordinate polynomials to the Frobenius shape above.
+
+By [Euler's criterion](../../../Derivations/Lean/IPRADerivations/Algebra/QuadraticFrobenius.lean)
+α^p = −α and the tangent difference is −8α, a unit. In particular
+there is no separate test of row p of the degree-p² coordinate.
+The two integral coordinates and their commutation still need to be
+constructed. These ordinary Lean lemmas precede the transfer to iPRA.

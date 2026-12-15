@@ -9841,6 +9841,9 @@ import IPRADerivations.Algebra.PolynomialHomogeneousOrder
 import IPRADerivations.Algebra.DividedPowers.OddMapCommutingOrder
 import IPRADerivations.Algebra.DividedPowers.OddMapLinear
 import IPRADerivations.Algebra.DividedPowers.OddMapInert
+import IPRADerivations.Algebra.QuadraticFrobenius
+import IPRADerivations.Algebra.DividedPowers.OddMapBaseChange
+import IPRADerivations.Algebra.DividedPowers.OddMapInertReduction
 import IPRADerivations.Algebra.DividedPowers.OddMapInfinity
 import IPRADerivations.Algebra.DividedPowers.OddMapInput
 import IPRADerivations.Algebra.PolynomialScalarDivisibility
