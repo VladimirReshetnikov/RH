@@ -50,7 +50,7 @@ theorem scalar_curve_equation (p d D I R S U V a P J b E f : PTm n)
     (data : Γ ⊢[PRAAx] scalarCurveData p (d+d) D I R S d a P b E f) :
     Γ ⊢[PRAAx] curveDilation p d D I R S V a := by
   have scalar := project_action_scalar _ _ _ _ _ _ _ _ b signed.andE₁
-  unfold scalarCurveData scalarCurveAction at data
+  unfold scalarCurveData scalarCurveAction DividedPowers.Cleared.projectedCurveAction at data
   ipra_rcases data as ⟨he,change,act,row⟩
   refine curve_residue_equation _ _ _ _ _ _ _ _ _ _ _ _ E f hp hd signed ?_
   refine .andI he (.andI change (.andI act (.impI ?_)))
