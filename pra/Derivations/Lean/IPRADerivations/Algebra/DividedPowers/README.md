@@ -748,6 +748,11 @@ curve action to a dilation and an integral parameter equation.
 result in the quartic algebra at every fixed prime congruent to
 5, 13 or 17 modulo 28.
 
+[CurveDilationIndex](CurveDilationIndex.lean) restores index
+divisibility before the coordinate change at any scale X. Use a
+given change, a symmetry at the same width or a symmetry over a
+split extension.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

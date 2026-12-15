@@ -38,16 +38,8 @@ theorem curve_index_descent (φ ψ : PTm 2) (p d D I R S V a J r s x y Z f : PTm
     let X := MonicBasis.basis q D one
     Γ ⊢[PRAAx] indexDivisible p D (succ d)
       (jetRescale q D R S (succ d) X (translatedCoordinate p (d+d) D R S d a)) := by
-  have hk := le_trans hd (le_add_right d d)
-  have hq := le_trans hp.andE₁ (le_base_pw hk)
-  have init := translated_coordinate_initial p (d+d) D R S d a hp hq hD hR hd
-  have div := translated_coordinate_divisible p (d+d) D R S d a hp hq hD hR
-  have fix := translated_coordinate_fixed p (d+d) D R S d a hq hD hR
-  unfold splitCoeffMap at split
-  ipra_rcases split as ⟨hJ,hr,hom,ret,_⟩
-  have change := orbit_descent φ ψ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hJ hr hD hR hom ret lin
-    hd seed.andE₁ seed.andE₂.andE₁ seed.andE₂.andE₂ init.andE₁ init.andE₂ div fix sym
-  exact curve_dilation_index p d D I R S V a _ hp hd hD hR dil change.andE₁ change.andE₂
+  exact DividedPowers.Cleared.curve_index_descent_at φ ψ p (d+d) d D I R S _ _ a J r s x y Z f
+    hp hd (le_add_right d d) hD hR dil.andE₁ split lin seed sym
 
 #print axioms curve_index_descent
 

@@ -27,14 +27,16 @@ variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoe
 
 /-- Keep the action on the filtered parameter along with the input
 test so that subsequent rescaling needs no second descent. -/
-def filteredCurveInput (p d D I R S a b H : PTm n) :=
+def filteredCurveInput (p d D I R S a b E H : PTm n) :=
   let q := pw p (d+d)
   let Y := curveParameter p (d+d) D I R S d a
   curveInputTest p d D I R S a (coeffScalar q D R S b) ⋏
-    jetRescale q D R S (succ d) (coeffScalar q D R S p) Y ≐ evalJet q D R S d (succ d) Y H
+    (jetRescale q D R S (succ d) (coeffScalar q D R S p) Y ≐ evalJet q D R S d (succ d) Y H) ⋏
+    jetVanish q D (succ d) E two ⋏ Y ≐ evalJet q D R S d (succ d)
+      (translatedCoordinate p (d+d) D R S d a) (coordinateGenerator q D R S d E)
 omit [Coefficients] in
 ipra_subst filteredCurveInput [subst_curveInputTest,subst_coeffScalar,subst_curveParameter,
-  subst_jetRescale,subst_evalJet,pw]
+  subst_jetRescale,subst_evalJet,subst_jetVanish,subst_translatedCoordinate,subst_coordinateGenerator,pw]
 
 theorem descended_action_input (φ ψ : PTm 2) (p d D R S U T a b J r s x y l m α c W g f : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
@@ -52,9 +54,9 @@ theorem descended_action_input (φ ψ : PTm 2) (p d D R S U T a b J r s x y l m 
         inverseNormResidue p (d+d) J r s Z c W ⋏ primitiveResidue p (d+d) J r s z (pred (pw p two)) ⋏
         jetRescale q J r s (succ d) α Y ≐ evalJet q J r s d (succ d) Y g ⋏
         projectedCurveAction p (d+d) D (inertDegree p) D R S U T d a (coeffScalar q D R S p) b f) :
-    ∃ H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d D (inertDegree p) R S a b H := by
+    ∃ E H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d D (inertDegree p) R S a b E H := by
   let E := inertCoordinate φ ψ p (d+d) D (inertDegree p) d a J r s x y l m α g
-  refine ⟨coordinateAction (pw p (d+d)) D R S d E f, ?_⟩
+  refine ⟨E, coordinateAction (pw p (d+d)) D R S d E f, ?_⟩
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans hp.andE₁ (le_base_pw hk)
   ipra_rcases data as ⟨split,lin,norm,gen,sym,act⟩
@@ -63,8 +65,8 @@ theorem descended_action_input (φ ψ : PTm 2) (p d D R S U T a b J r s x y l m 
     (.andI split (.andI lin (.andI norm (.andI gen sym))))
   have room : Γ ⊢[PRAAx] lt d (d+d) :=
     le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add (le_refl d) hd)
-  refine .andI ?_ (curve_coordinate_action _ _ _ _ _ _ _ _ _ _ _ hp hq hD hR hd
-    change.andE₁ change.andE₂ act.andE₁)
+  refine .andI ?_ (.andI (curve_coordinate_action _ _ _ _ _ _ _ _ _ _ _ hp hq hD hR hd
+    change.andE₁ change.andE₂ act.andE₁) change)
   exact translated_input_of_projected_action p (d+d) D (inertDegree p) R S U T d a b _ f hp hq
     (inert_degree p hp.andE₁) hD hR hd room (ModularArithmetic.base_divides_power _ _ hp.andE₁ hk)
     hU hom change.andE₁ change.andE₂ act

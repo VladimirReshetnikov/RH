@@ -1156,6 +1156,7 @@ import IPRADerivations.Algebra.DividedPowers.ClearedTangent
 import IPRADerivations.Algebra.DividedPowers.CurveParameter
 import IPRADerivations.Algebra.DividedPowers.ClearedCubic
 import IPRADerivations.Algebra.DividedPowers.CurveCoordinate
+import IPRADerivations.Algebra.DividedPowers.CurveDilationIndex
 import IPRADerivations.Algebra.DividedPowers.CurveDivisibility
 import IPRADerivations.Algebra.DividedPowers.TranslatedInitial
 import IPRADerivations.Algebra.DividedPowers.TranslatedCubic

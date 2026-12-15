@@ -38,7 +38,7 @@ theorem septic_square_motion {p₀ : ℕ} (hp : p₀.Prime)
       let δ := pred q * num 63
       let T := fourthRelation q p D s u δ
       let a := monicFourthRoot p k D s t u δ
-      ∃ H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d F D T t a b H := by
+      ∃ E H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d F D T t a b E H := by
   intro p D F
   haveI : Fact p₀.Prime := ⟨hp⟩
   obtain ⟨mod4, ns⟩ := nonsquare_neg_seven_one.mpr residue
@@ -76,7 +76,7 @@ theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
   obtain ⟨b, hb, motion⟩ := septic_square_motion (Γ := Γ) hp residue
   refine ⟨b, hb, ?_⟩
   intro d s t u hd
-  obtain ⟨_, test⟩ := motion d s t u hd
+  obtain ⟨_, _, test⟩ := motion d s t u hd
   exact test.andE₁
 
 #print axioms septic_square_motion

@@ -40,7 +40,9 @@ theorem septic_square_parameter {p₀ : ℕ} (hp : p₀.Prime)
       let T := fourthRelation q p D s u δ
       let a := TableRing.monicFourthRoot p k D s t u δ
       let X := fourthParameter q p D s t u δ
-      Γ ⊢[PRAAx] filteredParameterEquation p d F D T t a X := by
+      Γ ⊢[PRAAx] filteredParameterEquation p d F D T t a X ⋏
+        indexDivisible p F (succ d)
+          (jetRescale q F T t (succ d) X (translatedCoordinate p k F T t d a)) := by
   intro p D F
   obtain ⟨b,hb,motion⟩ := septic_square_motion (Γ := Γ) hp residue
   refine ⟨b, hb, ?_⟩
@@ -51,9 +53,10 @@ theorem septic_square_parameter {p₀ : ℕ} (hp : p₀.Prime)
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  obtain ⟨H,act⟩ := motion d s t u hd
-  exact filtered_parameter_equation p d F D T t a X b H prime hd hF ht hD hb
+  obtain ⟨E,H,act⟩ := motion d s t u hd
+  have eq := filtered_parameter_equation p d F D T t a X b E H prime hd hF ht hD hb
     (fourth_parameter_power q p D s t u δ hq hD) act
+  exact .andI eq (filtered_parameter_index _ _ _ _ _ _ _ _ _ _ _ prime hd hF ht act eq)
 
 #print axioms septic_square_parameter
 

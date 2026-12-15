@@ -42,7 +42,7 @@ theorem internal_quadratic_input (p d D R S a b δ α g f : PTm n)
       let U := residueRelation q p D R
       Γ ⊢[PRAAx] projectedCurveAction p (d+d) D (inertDegree p) D R S U zero d a
         (coeffScalar q D R S p) b f) :
-    ∃ H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d D (inertDegree p) R S a b H := by
+    ∃ E H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d D (inertDegree p) R S a b E H := by
   let q := pw p (d+d)
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans hp.andE₁ (le_base_pw hk)

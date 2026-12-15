@@ -1396,3 +1396,9 @@ The residue equation uses the reduction of the actual monic relation.
 This gives the dilation and lifted parameter equation. The logarithm
 and twist identities still need to be transported to this algebra,
 followed by the determinant argument.
+
+The same theorem now also proves index divisibility of the rescaled
+translated coordinate. The proof keeps the coordinate change from
+the original orbit descent.
+[CurveDilationIndex](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveDilationIndex.lean)
+transfers divisibility back through this change at arbitrary X.
