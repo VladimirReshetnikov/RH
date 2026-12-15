@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.PackedTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicFourier
 
 /-! # Trace one power of one copied form

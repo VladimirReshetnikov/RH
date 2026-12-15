@@ -863,6 +863,12 @@ the evaluation at 1 as the sum of the coefficients.
 when m−1 is invertible modulo the coefficient modulus. No choice of
 root appears in that scalar.
 
+[PackedEvaluation](PackedEvaluation.lean) evaluates an array of natural
+coefficients in an arbitrary coefficient algebra. It preserves zero,
+sums and scaling given the corresponding entry equations modulo q.
+[PackedTrace](PackedTrace.lean) provides the trace and scalar recovery
+theorems for this representation.
+
 [FourierSpecialize](FourierSpecialize.lean) obtains row h by mapping
 the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.
