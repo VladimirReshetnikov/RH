@@ -547,7 +547,7 @@ parameter is nonzero and its square is fixed by the second Frobenius.
 
 [TranslatedInertAction](TranslatedInertAction.lean) chooses the
 velocity and sign on the integral model. It uses the [velocity comparison](OddMapVelocityAction.lean)
-over an extension with a speed moved by Frobenius. For compatible tables it
+with a nonzero tangent whose half-power differs from one. For compatible tables it
 then proves the action and its residue in iPRA, using
 [projection of multiples of p](../FiniteSeries/ProjectDivisibleScale.lean).
 
@@ -623,6 +623,12 @@ numeral sign for the action.
 [OddMapQuadraticSpeed](OddMapQuadraticSpeed.lean) uses the nontrivial
 Frobenius action on a quadratic generator to supply both the inert
 speed and the symmetry identities from one odd coordinate.
+
+[TangentCoordinate](TangentCoordinate.lean) stores the pullback
+using just the tangent. [InertTangent.of_nonsquare](OddMapQuadraticSpeed.lean)
+applies the [nonresidue power test](../QuadraticFrobenius.lean) before
+adjoining a square root. A symmetry over the base ring suffices even
+when its speed exists only after extension.
 
 ## Computing the theta constant
 

@@ -96,7 +96,7 @@ theorem inert_realizations {L L₀ K : Type*} [CommRing L] [IsDomain L]
       inertLogResult p d R S V a h (inertLogCoefficient p d R S (L u) a E) := by
   intro p hp
   have odd : Γ ⊢[PRAAx] rem p two ≐ one := num_odd_of_square degree
-  obtain ⟨nz, aux, W₀, ids⟩ := symmetry.inert_data ι π prime₀ degree twoUnit square nonsquare
+  obtain ⟨nz, aux, W₀, ids⟩ := symmetry.inert_data ι π prime₀ twoUnit square nonsquare
   have miss := PolynomialWords.noRoot_numeral (Γ := Γ) prime₀.pos nonsquare
   obtain ⟨b, hb, action⟩ := inert_model_action (π.comp ι) kernel first aux prime₀
     degree twoUnit nz good ne fixed p hp (.eqRefl _) odd

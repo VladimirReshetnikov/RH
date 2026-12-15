@@ -9884,6 +9884,7 @@ import IPRADerivations.Algebra.DividedPowers.OddMapSign
 import IPRADerivations.Algebra.DividedPowers.OddMapInertSign
 import IPRADerivations.Algebra.DividedPowers.OddMapInfinity
 import IPRADerivations.Algebra.DividedPowers.OddMapInput
+import IPRADerivations.Algebra.DividedPowers.TangentCoordinate
 import IPRADerivations.Algebra.PowerSeries.EulerUniqueness
 import IPRADerivations.Algebra.DividedPowers.OddMapSeries
 import IPRADerivations.Algebra.DividedPowers.OddMapSeriesAction

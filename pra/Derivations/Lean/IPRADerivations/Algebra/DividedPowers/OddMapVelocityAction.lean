@@ -14,21 +14,21 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.RationalMap
 open PowerSeries FormalSeries
 open Polynomial (aeval)
 
-variable {R : Type*} [CommRing R] [IsDomain R] [CharZero R] {a z y : R}
+variable {R : Type*} [CommRing R] [IsDomain R] [CharZero R] {a z t : R}
   {V P U Q D : Polynomial R} {d e : ℕ}
 
-theorem OddCoordinate.velocity_action (h : OddCoordinate a z V P d) (k : OddCoordinate a y U Q e)
+theorem OddCoordinate.velocity_action (h : OddCoordinate a z V P d) (k : TangentCoordinate a t U Q e) (nt : t ≠ 0)
     (jac : jacobian V P = Polynomial.C z * D) :
-    ∃ g A B : PowerSeries R, HorizontalSeries a (y^2) g ∧
-      constantCoeff A = y^2 ∧ constantCoeff B = y^2 ∧
+    ∃ g A B : PowerSeries R, HorizontalSeries a t g ∧
+      constantCoeff A = t ∧ constantCoeff B = t ∧
       aeval X D * A = aeval g D * B := by
   obtain ⟨f, hf, sf⟩ := h.series_action (horizontal_identity a)
   obtain ⟨g, hg, sg⟩ := k.series_action (horizontal_identity a)
   rw [one_mul] at sf sg
   obtain ⟨m, hm, sm⟩ := k.series_action sf
   obtain ⟨n, hn, sn⟩ := h.series_action sg
-  rw [mul_comm (y^2)] at sn
-  have eq := sm.unique sn (mul_ne_zero (pow_ne_zero _ h.speed_ne_zero) (pow_ne_zero _ k.speed_ne_zero))
+  rw [mul_comm t] at sn
+  have eq := sm.unique sn (mul_ne_zero (pow_ne_zero _ h.speed_ne_zero) nt)
   subst n
   let L := aeval X P * aeval f Q
   let T := aeval X Q * aeval g P

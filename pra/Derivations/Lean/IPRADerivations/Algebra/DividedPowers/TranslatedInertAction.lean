@@ -37,7 +37,7 @@ theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
     [IsIntegrallyClosed L] [CommRing K] [IsDomain K] {p₀ r : ℕ} [CharP K p₀]
     {v : L} {V P : Polynomial L}
     (ρ : L →+* K) (kernel : ∀ x, ρ x = 0 → (p₀ : L) ∣ x)
-    (first : OddCoordinate v (p₀ : L) V P r) (aux : InertSpeed M v ρ p₀)
+    (first : OddCoordinate v (p₀ : L) V P r) (aux : InertTangent M v ρ p₀)
     (prime₀ : p₀.Prime) (degree : 2*r+1 = p₀*p₀)
     (twoUnit : IsUnit (2 : L)) (nz : (p₀ : L) ≠ 0)
     (good : IsUnit ((ρ v)^4 - 64))
@@ -65,7 +65,7 @@ theorem translated_inert_action {L M K : Type*} [CommRing L] [IsDomain L]
           (polynomialMapAction q D R S d a (num m) A B C)) := by
   have zeroSpeed : ρ (p₀ : L) = 0 := by rw [map_natCast, CharP.cast_eq_zero K p₀]
   obtain ⟨W, j, jac, ids, sign, numV, den, vel⟩ :=
-    first.inert_sign_of_speed aux prime₀ degree twoUnit nz zeroSpeed good ne fixed
+    first.inert_sign_of_tangent aux prime₀ degree twoUnit nz zeroSpeed good ne fixed
   refine ⟨W, j, jac, sign, ?_⟩
   intro m p k D I R S d a b A B C hp hq hD hR hd odd hi short hk modulus index lift hom hA hB
     q c z φ base ra rb rc
