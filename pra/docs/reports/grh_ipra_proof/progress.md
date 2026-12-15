@@ -535,3 +535,27 @@ The remaining comparison at three now uses an arbitrary prescribed
 table C and the fixed rational series directly. The matrix, the
 reduced rows, and the equality to the rescaled global input G still
 have to be supplied.
+
+## Rational coefficient of the powered matrix product at three
+
+For d = 4j positive, let A be a rational polynomial for the dilated
+prefactor and B a rational polynomial for the product over the matrix
+rows. Suppose both match their modular tables after clearing by total
+degree and have exact rational zeros at unused addresses. For any positive
+r = c u², [three_word_read](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeWordRead.lean)
+identifies the selected entry of the original common source with the
+scaled image of the rational coefficient of the requested word in
+A Bʳ divided by 28ʲ. It also proves integrality after clearing by 3ᵈ.
+
+The [packed power comparison](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalRootWordPower.lean)
+is an iPRA induction on the exponent. [Coefficient extraction](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalRootWordRead.lean)
+uses only A, B, the exponent, the word and the layout. The final
+[division](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalRootDivision.lean)
+uses that 28 is prime to three. [three_fixed_power](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedPower.lean)
+separately supplies a univariate power comparison for the fixed curve.
+
+The two input comparisons remain hypotheses. In particular the
+univariate comparison alone does not construct B for a matrix of
+linear substitutions. One must still supply the reduced rows and
+identify the resulting rational coefficient with the required input G.
+The determinant estimates at N and 2N remain open.
