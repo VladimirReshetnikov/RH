@@ -511,6 +511,12 @@ a common rescaling of the variable. If the unit acts by reduction,
 [SignedTaylorReduction](SignedTaylorReduction.lean) derives the raw
 comparison from equality in the divided-power table ring.
 
+[OrdinaryPolynomialRows](OrdinaryPolynomialRows.lean) evaluates
+the same certified rows on ordinary jets under a ring homomorphism.
+The [vertical coordinate formula](CubicFrobenius.lean) retains the
+horizontal correction for every power of a prime vanishing in the
+target ring.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

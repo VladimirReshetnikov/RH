@@ -813,6 +813,7 @@ import IPRADerivations.Algebra.PolynomialMonomialQuotient
 import IPRADerivations.Algebra.DividedPowers.OddMapDifferential
 import IPRADerivations.Algebra.DividedPowers.OddMap
 import IPRADerivations.Algebra.DividedPowers.PolynomialRows
+import IPRADerivations.Algebra.DividedPowers.OrdinaryPolynomialRows
 import IPRADerivations.Algebra.DividedPowers.OddMapEvaluation
 import IPRADerivations.Algebra.DividedPowers.OddMapTests
 import IPRADerivations.Algebra.DividedPowers.CurveThetaGaussian

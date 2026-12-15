@@ -52,20 +52,30 @@ theorem frobenius_multipliers (hp : p.Prime) (degree : 2*d+1 = p)
   rw [eq] at high
   linear_combination -(four.mul_right_inj.mp high)
 
+omit [CharP R p] in
+/-- The target may be a quotient of a truncated series ring. It
+suffices that p vanishes, even if this ring is trivial. -/
+theorem prime_power_second_coordinate {ℓ ν : ℕ} (hp : p.Prime) (zero : (p : R) = 0)
+    (degree : 2*d+1 = ν) (power : ν = p^ℓ)
+    {a b c x y : R} (curve : y^2 + a*x*y = x + x^3) :
+    b * H a x ^ d * (2*y + a*x) - a * (c * x^ν) =
+      2*b * y^ν + (b * a^ν - a*c) * x^ν := by
+  have add (u v : R) : (u+v)^ν = u^ν + v^ν := by
+    obtain ⟨r, eq⟩ := exists_add_pow_prime_pow_eq hp u v ℓ
+    simpa only [zero, zero_mul, add_zero, power] using eq
+  have two : (2 : R)^ν = 2 := by simpa only [one_pow, one_add_one_eq_two] using add 1 1
+  have vel : H a x ^ d * (2*y + a*x) = (2*y + a*x)^ν := by
+    rw [← velocity_sq a x y curve, ← pow_mul, ← degree, pow_succ]
+  rw [mul_assoc b, vel, add, mul_pow, two, mul_pow]
+  ring
+
 theorem frobenius_second_coordinate (hp : p.Prime) (degree : 2*d+1 = p)
     {a b c x y : R} (curve : y^2 + a*x*y = x + x^3) :
     b * H a x ^ d * (2*y + a*x) - a * (c * x^p) =
-      2*b * y^p + (b * a^p - a*c) * x^p := by
-  letI : Fact p.Prime := ⟨hp⟩
-  have power : H a x ^ d * (2*y + a*x) = (2*y + a*x)^p := by
-    rw [← velocity_sq a x y curve, ← pow_mul, ← degree, pow_succ]
-  have row : (2*y + a*x)^p = 2*y^p + a^p*x^p := by
-    change frobenius R p (2*y + a*x) =
-      2 * frobenius R p y + frobenius R p a * frobenius R p x
-    rw [map_add, map_mul, map_mul, map_ofNat]
-  rw [mul_assoc b, power, row]
-  ring
+      2*b * y^p + (b * a^p - a*c) * x^p :=
+  prime_power_second_coordinate hp (CharP.cast_eq_zero R p) degree (pow_one p).symm curve
 
+#print axioms prime_power_second_coordinate
 #print axioms frobenius_second_coordinate
 #print axioms frobenius_multipliers
 
