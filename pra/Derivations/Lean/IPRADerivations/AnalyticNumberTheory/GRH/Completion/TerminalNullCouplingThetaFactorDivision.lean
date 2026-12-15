@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedProduct
-import IPRADerivations.Algebra.FiniteSeries.Redilation
+import IPRADerivations.Algebra.FiniteSeries.QuotientFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedInverse
 
 /-! # Construct a prefactor by testing the corrected coefficients
@@ -40,8 +40,8 @@ theorem exponential_removed (p k F R S X d L Y A : PTm n)
       (jetUnit (pw p k) F R S (wordLength d L)) ≐ Y) :
     Γ ⊢[PRAAx] jetMul (pw p k) F R S (wordLength d L) (removeExponential p k F R S X d L Y A)
       (clearedExp p k F R S X d L A (quo d two)) ≐ Y :=
-  (jet_mul_assoc _ _ _ _ _ _ _ _ hq hF hR).eqTrans
-    ((jet_mul_congr _ _ _ _ _ (.eqRefl _) (cleared_exp_inverse _ _ _ _ _ _ _ _ _ hp hq hF hR supp low)).eqTrans unit)
+  jet_cancel_inverse _ _ _ _ _ _ _ _ hq hF hR unit
+    (cleared_exp_inverse _ _ _ _ _ _ _ _ _ hp hq hF hR supp low)
 
 theorem factor_of_divisibility (p k F R S X d L Y A : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -54,18 +54,9 @@ theorem factor_of_divisibility (p k F R S X d L Y A : PTm n)
     (div : Γ ⊢[PRAAx] degreeDivisible p F d L (removeExponential p k F R S X d L Y A)) :
     let W := quotientWords p F d L (removeExponential p k F R S X d L Y A)
     Γ ⊢[PRAAx] Y ≐ clearedProduct p k F R S X d L W A (quo d two) := by
-  intro W
-  have pos := le_trans Common.one_le_two hq
-  have fix := (jet_scale_congr _ _ _ (.eqRefl one) unit.eqSymm).eqTrans
-    ((jet_mul_scaled _ _ _ _ _ _ _ _ pos hF).eqTrans
-      ((jet_mul_congr _ _ _ _ _ (.eqRefl _) (jet_unit_one _ _ _ _ _ hq hF hR)).eqTrans unit))
-  refine (exponential_removed p k F R S X d L Y A hp hq hF hR supp low unit).eqSymm.eqTrans ?_
-  refine jet_mul_congr _ _ _ _ _ (Prf.eqSymm ?_) (.eqRefl _)
-  refine redilation _ _ _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) ?_ ?_ div
-  · exact jet_support_mul _ _ _ _ _ _ _ _ _ (word_support_closed _ _) supportY
-      (cleared_exp_support _ _ _ _ _ _ _ _ _ _ (jet_support_scale _ _ _ _ _ _ _ supp))
-  · exact (jet_scale_mul _ _ _ _ _ _ _ _ pos).eqSymm.eqTrans
-      (jet_mul_congr _ _ _ _ _ fix (.eqRefl _))
+  exact quotient_factor _ _ _ _ _ _ _ _ _ _ (le_trans Common.one_le_two hp.andE₁) hq hF hR supportY
+    (cleared_exp_support _ _ _ _ _ _ _ _ _ _ (jet_support_scale _ _ _ _ _ _ _ supp))
+    unit (cleared_exp_inverse _ _ _ _ _ _ _ _ _ hp hq hF hR supp low) div
 
 #print axioms exponential_removed
 #print axioms factor_of_divisibility

@@ -519,6 +519,10 @@ does the same calculation with a single index.
 test when the Euler derivative vanishes at double precision.
 [EulerDilation](EulerDilation.lean) applies the test to a twisted norm.
 
+[QuotientFactor](QuotientFactor.lean) recovers a dilated factor
+when multiplication by a supported inverse gives a product
+divisible by the clearing power in each degree.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.
