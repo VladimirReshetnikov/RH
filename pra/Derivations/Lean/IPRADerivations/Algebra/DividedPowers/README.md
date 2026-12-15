@@ -635,6 +635,12 @@ coordinate over a ground ring along an initial-row map. A square root
 in the target tables gives the motion and theta identities. The
 denominator slope has a source code by construction.
 
+[KummerRelation](KummerRelation.lean) gives the symmetric equation
+relating the horizontal coordinates of two points and their sum or
+difference. [KummerSpeeds](KummerSpeeds.lean) compares the squares of
+the three differential terms by the discriminant identity and proves
+that the third speed is determined up to the choice of sign.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
