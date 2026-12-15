@@ -874,3 +874,7 @@ from the coefficient program and the sums of individual powers.
 weighted sum with constant weight.
 
 [ScalarProductSum](ScalarProductSum.lean) reads a coefficient of a product with a finite sum. When the contributions at that index are multiples of a common vector, it suffices to sum their weights.
+
+[ProductSumPrefix](ProductSumPrefix.lean) truncates a sum inside a
+product when the omitted summands vanish at one requested degree.
+In particular, a monomial above that degree contributes zero.
