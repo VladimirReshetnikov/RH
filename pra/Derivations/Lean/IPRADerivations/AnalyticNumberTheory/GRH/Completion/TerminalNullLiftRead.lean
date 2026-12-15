@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceDivisibility
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPairCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPackLiftAdd
 
@@ -38,9 +39,8 @@ theorem lift_pairing_read (p D S H e X Y i j m : PTm n)
     exact (pack_lift_add p' D' S' H' _ _ hp hD).eqTrans
       (WordField.congr_plus p' D' ih (lift_paired_term p' D' S' H' e' X' Y' i' j' k hp hD))
 
-def multiple (p D Z : PTm n) :=
-  Fm.all (lt (var 0) (Syn.shift D) ⟶ rem (entry (Syn.shift Z) (var 0)) (Syn.shift p) ≐ zero)
-ipra_subst multiple [Syn.subst_shift,Syn.shift_subst]
+export LeanProofs.IPRA.Foundations.SequenceDivisibility
+  (multiple subst_multiple multiple_at_entry)
 
 theorem multiple_of_pack (p D Z : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (z : Γ ⊢[PRAAx] packResidueVector p D Z ≐ zero) :

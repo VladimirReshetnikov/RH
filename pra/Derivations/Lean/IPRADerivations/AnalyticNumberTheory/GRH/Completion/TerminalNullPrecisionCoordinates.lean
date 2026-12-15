@@ -20,7 +20,7 @@ open TerminalJetResidueProducts (equalResidues subst_equalResidues equal_residue
 open private quotient_of_mixed_remainder from
   IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotient
 open private scalarBodyG from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
+  IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Products
 open Valuation (pw_pos')
 open Primes (prime)
 

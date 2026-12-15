@@ -1,5 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeCongruence
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedIntegral
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedCoupling
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Integral
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponential
 
 /-! Losing the valuation of a common denominator suffices for
 congruence of the normalized fractions. The cancellation removes a
@@ -12,6 +14,16 @@ set_option maxRecDepth 7300
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+export LeanProofs.IPRA.Analysis.GradedExponential
+  (gradedList subst_gradedList graded_list_at gradedFactors gradedShifts gradeOutput
+   subst_gradedFactors subst_gradedShifts subst_gradeOutput graded_product graded_product_shift
+   exponentialGrade exponentialWhole exponentialOrder subst_exponentialGrade
+   subst_exponentialWhole subst_exponentialOrder graded_surplus graded_exponential_cover
+   graded_numerator gradedExponentialTerm subst_gradedExponentialTerm expansionTerm
+   subst_expansionTerm graded_exponential_integral)
+
+export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (graded_fraction_integral)
+
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_mul')

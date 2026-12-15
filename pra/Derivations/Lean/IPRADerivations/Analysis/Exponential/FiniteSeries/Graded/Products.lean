@@ -1,8 +1,10 @@
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Combinatorics.Multinomial.Basic
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Factors
 import IPRADerivations.Foundations.SequenceProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedCoupling
-import IPRADerivations.Core.SumTactics
+import IPRADerivations.Core.EvalTactics
 
-/-! Products of scalar coordinates occurring in a coupling power.
+/-! Products of graded scalar coordinates.
 The grade and the number of p factors are added before any reduction
 of the root exponent. This includes the empty product. -/
 
@@ -10,12 +12,14 @@ set_option autoImplicit false
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 7300
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.Multinomial (degree_zero degree_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalFillingKronecker (totalDegree)
+open GRH.TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -108,4 +112,4 @@ theorem graded_product_shift (W D I A m : PTm n) (hI : Γ ⊢[PRAAx] le I D) :
 #print axioms graded_product
 #print axioms graded_product_shift
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.GradedExponential

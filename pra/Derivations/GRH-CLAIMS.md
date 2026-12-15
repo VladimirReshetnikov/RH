@@ -3586,9 +3586,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullRadixNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixNetwork.lean) | Read the raw rectangular direction matrix for any site with its own diagram radix and shifted starting power. |
 | [`GRH/Completion/TerminalNullRadixFamily`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixFamily.lean) | Restrict an arbitrary site of the shared replay network to the local family at its own spacing. |
 | [`GRH/Completion/TerminalNullRadixTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixTransfer.lean) | Evaluate each transported row and the whole local combination in the exponent range assigned to that site. |
-| [`GRH/Completion/TerminalNullGradedFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedFactor.lean) | Extract a factor of p exactly when the current grade falls short of the required shift. |
 | [`GRH/Completion/TerminalNullGradedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedPrice.lean) | Separate frame charges and neighbor charges at the degree of the monomial. |
-| [`GRH/Completion/TerminalNullGradedCoupling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedCoupling.lean) | Derive the exact scalar and degree equations for every coordinate of the replayed coupling, assuming I ≤ D. |
+| [`GRH/Completion/TerminalNullGradedCoupling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedCoupling.lean) | Derive the exact scalar and degree equations for every coordinate of the replayed coupling, assuming I ≤ D. Uses the general rules for [graded factors](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/Factors.lean). |
 | [`GRH/Completion/TerminalNullOuterDegrees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOuterDegrees.lean) | Apply the prime-power multinomial dichotomy to the vector of total degrees at all source heights. |
 | [`GRH/Completion/TerminalNullOuterFold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOuterFold.lean) | Select the only active height in the product of factors indexed by height. |
 | [`GRH/Completion/TerminalNullOuterFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOuterFactors.lean) | Recover the inner multinomial and monomial at the unique active height. |
@@ -3599,9 +3598,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullRadixCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixCoordinates.lean) | Obtain triangular pivot entries and zero padding for the actual replayed determinant products. |
 | [`GRH/Completion/TerminalNullRadixWidth`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixWidth.lean) | Choose a common digit width from sums of the site extents and radices and the ambient stride. |
 | [`GRH/Completion/TerminalNullOuterPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOuterPrice.lean) | Bound the full mixed-height coupling by one sum of source costs and one partner cost, or obtain divisibility by p. |
-| [`GRH/Completion/TerminalNullGradedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedProduct.lean) | Collect scalar factors of p and residual grades over any internally finite list. Uses the general rules for [products of sequence entries](Lean/IPRADerivations/Foundations/SequenceProducts.lean). |
-| [`GRH/Completion/TerminalNullGradedExponential`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedExponential.lean) | Compare the combined grade and extracted powers with the factorial loss, retaining the exact digit surplus. |
-| [`GRH/Completion/TerminalNullGradedIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedIntegral.lean) | Prove prime-integrality for the rational scalar with the whole power of p and the full exponential denominator. Uses the general rules for [clearing a rational denominator](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ClearedFraction.lean). |
 | [`GRH/Completion/TerminalNullBandShift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandShift.lean) | Copy a prefix of coefficients to a consecutive block by a weighted sum of basis vectors. |
 | [`GRH/Completion/TerminalNullBandSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandSeparation.lean) | Separate blocks by their quotient and bound the output degree by the product of the two lengths. |
 | [`GRH/Completion/TerminalNullBandTranslate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandTranslate.lean) | Implement the shift as multiplication by a basis vector below the monic relation. |
@@ -3627,7 +3623,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullBandScalar`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandScalar.lean) | Evaluate the selected scalar product when every entry is one or some entry is zero. |
 | [`GRH/Completion/TerminalNullBandScalarModel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullBandScalarModel.lean) | Allow the diagonal and vanishing tests to be supplied one site at a time in a generated model. |
 | [`GRH/Completion/TerminalNullTupleSite`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleSite.lean) | Use the two row numbers at a site to read its selected entry under the triangular order. |
-| [`GRH/Completion/TerminalNullPrecisionFraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrecisionFraction.lean) | Retain congruence modulo p^k after normalizing two fractions with the same denominator when the input precision includes its valuation. |
+| [`GRH/Completion/TerminalNullPrecisionFraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrecisionFraction.lean) | Retain congruence modulo p^k after normalizing two fractions with the same denominator when the input precision includes its valuation. Uses the general rules for [graded exponential terms](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/Integral.lean). |
 | [`GRH/Completion/TerminalNullTupleDigitOrder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleDigitOrder.lean) | Find a strictly smaller digit of an earlier word by bounded search and reconstruction of both words. |
 | [`GRH/Completion/TerminalNullTupleScalar`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleScalar.lean) | Show that a single smaller digit kills the scalar product and equal words give product one. |
 | [`GRH/Completion/TerminalNullTupleDigit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullTupleDigit.lean) | Produce the separating digit as a named witness in the arithmetic model. |
@@ -11684,9 +11680,9 @@ coordinate `z` of grade `a` admits `z = p^k z'` and
 `a + WD k = WI + a'` for `k` equal to zero or one and `a' ≥ 0`.
 
 For an internal list satisfying these equations and the scale
-conditions, [`graded_exponential_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedIntegral.lean) proves that
+conditions, [`graded_exponential_integral`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/Integral.lean) proves that
 `p^floor((W(p+1)m + sum a)/(WD)) (product z) / (p^m m!)` is
-integral at `p`. The [digit surplus](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradedExponential.lean)
+integral at `p`. The [digit surplus](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/Valuation.lean)
 accounts for the loss to the factorial. Applying this calculation
 to a congruence requires enough precision **before** division.
 

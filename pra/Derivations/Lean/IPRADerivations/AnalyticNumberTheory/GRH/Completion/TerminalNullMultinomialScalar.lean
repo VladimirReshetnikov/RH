@@ -36,10 +36,6 @@ theorem scalar_residue (p D H a X l : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   exact (congrAp2 remF (scalar_vector_at _ _ _ _ _ hl) (.eqRefl p)).eqTrans
     (rem_of_multiple_precision _ _ _ _ (pw_one_le h _) h ((pw_succ p H).eqTrans (mul_comm _ _)))
 
-theorem multiple_at_entry (p D X l : PTm n) (h : Γ ⊢[PRAAx] multiple p D X)
-    (hl : Γ ⊢[PRAAx] lt l D) : Γ ⊢[PRAAx] dvd p (entry X l) := by
-  ipra_elim h at l with [hl] using [multiple,subst_entry,dvd]
-
 theorem scalar_multiple (p D H a X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] dvd p a ⋎ multiple p D X) :
     Γ ⊢[PRAAx] multiple p D (scalarVector (pw p (succ H)) D a X) := by

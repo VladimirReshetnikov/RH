@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponential
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Products
+import IPRADerivations.Core.LinearCombination
 
-/-! An m-fold coupling term of the exponential. Divide the sum of
+/-! An m-fold product term of the exponential. Divide the sum of
 the grades, including the common root factor, by W D only once.
 The extracted p factors and this quotient cover p^m m!, with the
 exact digit surplus and the individual residual grades left over. -/
@@ -10,13 +10,14 @@ set_option autoImplicit false
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 7300
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Combinatorics.KummerDigits (ds)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetExponential (scales rootExponent factorialCost digit_surplus)
+open GRH.TerminalFillingKronecker (totalDegree)
+open ExponentialScales (scales rootExponent factorialCost digit_surplus)
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -60,4 +61,4 @@ theorem graded_numerator (p W D I A Z m : PTm n)
 #print axioms graded_exponential_cover
 #print axioms graded_numerator
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.GradedExponential

@@ -27,11 +27,6 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def expansionTerm (p W D l x : PTm n) :=
-  RationalArithmetic.multiply (fstT x)
-    (gradedExponentialTerm p W D (fstT l) (sndT x) (sndT l))
-ipra_subst expansionTerm [RationalArithmetic.subst_multiply]
-
 def expansionMatch (p k W D I l x y : PTm n) :=
   sameResidueModulo p (pw p k) (fstT x) (fstT y) ⋏
   gradedList p W D I (fstT l) (sndT x) (sndT l) ⋏
