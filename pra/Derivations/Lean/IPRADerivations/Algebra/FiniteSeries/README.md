@@ -22,6 +22,11 @@ For example, the [monic residue instance](../../AnalyticNumberTheory/GRH/Complet
 selects the operations with a scoped instance. The finite-series library
 itself has no GRH imports.
 
+[GeneratorProjection](GeneratorProjection.lean) kills the power at
+the truncation width. It uses the power basis below the defining
+degree and [the factor of the new modulus](ProjectDivisibleScale.lean)
+at full width.
+
 ## Choosing a result
 
 | Task | Modules |

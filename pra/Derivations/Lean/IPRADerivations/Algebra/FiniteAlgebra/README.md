@@ -5,6 +5,9 @@ Back to [Algebra](../README.md).
 A multiplication table gives the coefficients of each product of two
 basis vectors. The width and the entries can be terms of iPRA.
 
+[BasisOutside](Monic/BasisOutside.lean) proves that every power-basis
+vector beyond the retained coordinates has the zero code.
+
 ## Packed determinants and symmetric powers
 
 - [Packed minors](Packed/PackedMinor.lean) read columns of a matrix augmented by a scalar identity block. Compute the [selected determinant](Packed/SelectedDeterminant.lean), [search for a quotient](Packed/QuotientSearch.lean) and [recover a unit](Packed/ResidueUnitSearch.lean) from the multiplication tensor.
