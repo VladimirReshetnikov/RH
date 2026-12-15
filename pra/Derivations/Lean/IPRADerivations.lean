@@ -1510,6 +1510,7 @@ import IPRADerivations.Algebra.FiniteSeries.LinearResidue
 import IPRADerivations.Algebra.FiniteSeries.ProjectCoordinates
 import IPRADerivations.Algebra.FiniteSeries.ResidueReturn
 import IPRADerivations.Algebra.FiniteSeries.SplitResidue
+import IPRADerivations.Algebra.FiniteSeries.ProjectReturn
 import IPRADerivations.Algebra.FiniteSeries.AdditiveOccurrences
 import IPRADerivations.Algebra.FiniteSeries.ReductionComposite
 import IPRADerivations.Algebra.FiniteSeries.WeightedSupport

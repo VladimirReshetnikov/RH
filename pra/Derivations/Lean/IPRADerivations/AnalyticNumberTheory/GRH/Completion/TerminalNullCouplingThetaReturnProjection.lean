@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.ProjectReturn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReturnedTable
 
 /-! # Project the result of a linear observation
@@ -16,29 +17,11 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra
 open Primes (prime)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open MinorSubst (volume)
-open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem project_return (g : PTm 2) (q p F D I y N A : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hp : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] dvd p q)
-    (hI : Γ ⊢[PRAAx] le I D) (lin : Γ ⊢[PRAAx] linearReduction g q F q D y) :
-    Γ ⊢[PRAAx] projectJet p I N (jetMap g N y A) ≐
-      jetMap (coeffChain g projectBody) N (pairT y (pairT p I)) (projectJet p F N A) := by
-  have h := linear_reduction_chain g projectBody q F q D p I y (pairT p I) lin
-    (project_linear _ _ _ _ hp hq hd hI)
-  have red := projected_output g p I y hp
-  refine sequence_congr_bounded (jetMapBody projectBody) (jetMapBody (coeffChain g projectBody)) _ _ _ ?_
-  ipra_enter [hi] with [hq,hp,h,red] using [subst_linearReduction,subst_reducedOutput,
-    subst_projectJet,subst_jetMap]
-  refine (jet_map_body projectBody _ _ _).eqTrans (Prf.eqTrans ?_ (jet_map_body _ _ _ _).eqSymm)
-  refine (congrInst2 projectBody (jet_map_at g _ _ _ _ hi) (.eqRefl _)).eqTrans ?_
-  refine (coeff_chain_at g projectBody _ _ _).eqSymm.eqTrans ?_
-  refine (linear_residue _ _ _ _ _ _ _ hq hp h red).eqSymm.eqTrans ?_
-  exact congrInst2 _ (project_jet_at _ _ _ _ _ hi).eqSymm (.eqRefl _)
+export LeanProofs.IPRA.Algebra.FiniteSeries (project_return)
 
 theorem project_return_sum (g u : PTm 2) (p q F D I P S d Q b m E A B Λ r M W H y v : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] dvd p q)
@@ -68,7 +51,6 @@ theorem project_return_sum (g u : PTm 2) (p q F D I P S d Q b m E A B Λ r M W H
   refine (jet_map_congr (coeffChain g projectBody) N z eq).eqTrans ?_
   exact linear_resolution _ p F I P S d Q b m E A B Λ C r M W H z hp hi hF hP perm res obs lift
 
-#print axioms project_return
 #print axioms project_return_sum
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

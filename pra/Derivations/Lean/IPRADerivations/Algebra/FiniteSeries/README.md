@@ -1192,6 +1192,8 @@ map factors through coordinatewise reduction at its output modulus.
 [ProjectCoordinates](ProjectCoordinates.lean) reduces a series to a shorter
 prefix of residue coordinates. [ResidueReturn](ResidueReturn.lean) lifts a
 coefficient identity to rectangular tables and whole series.
+[ProjectReturn](ProjectReturn.lean) factors projection of a linear map on jets
+through the full residue of the input.
 [SplitResidue](SplitResidue.lean) constructs the return from a linear
 retraction followed by projection.
 
