@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicEvalBasis
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicEval
 import IPRADerivations.Algebra.FiniteSeries.MonomialScaleMap
 import IPRADerivations.Algebra.FiniteSeries.MapActionSum
 import IPRADerivations.Algebra.FiniteSeries.DilationDescent

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicEvalBasis
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicEval
 import IPRADerivations.Algebra.FiniteSeries.MapActionSum
 
 /-! # Reducing an action identity to the monic basis

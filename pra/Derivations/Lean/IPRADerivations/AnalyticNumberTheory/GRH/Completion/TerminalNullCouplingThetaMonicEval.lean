@@ -1,3 +1,5 @@
+import IPRADerivations.Algebra.FiniteSeries.MonicEvaluation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernelScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaShiftBasis
 import IPRADerivations.Algebra.FiniteSeries.CoordinateEvaluation
 
@@ -13,6 +15,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients (monic_eval_basis monic_eval_unit monic_eval_generator monic_eval_self)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 variable {n : ℕ}
 

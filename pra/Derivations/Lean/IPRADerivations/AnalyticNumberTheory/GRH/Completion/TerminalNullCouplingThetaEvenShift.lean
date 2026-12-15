@@ -1,4 +1,10 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaEvenProjection
+import IPRADerivations.Algebra.FiniteSeries.EvenProjection
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.EvenVector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingMonicBasis
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicEval
+import IPRADerivations.Algebra.FiniteSeries.ShiftedRetraction
+
 import IPRADerivations.Algebra.FiniteSeries.CoefficientPeriodic
 
 /-! # Reading the translated generator
@@ -13,6 +19,10 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (evenRows evenVector subst_evenVector even_vector_at even_vector_zero
+  even_vector_add even_vector_scale even_vector_basis even_vector_odd)
+export LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
+  (evenData subst_evenData evenRetraction even_retraction_at even_additive even_scale even_power odd_power)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
 
