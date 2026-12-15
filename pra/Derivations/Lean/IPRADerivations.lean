@@ -433,6 +433,9 @@ import IPRADerivations.Algebra.FiniteSeries.MonicCoefficients
 import IPRADerivations.Algebra.FiniteSeries.MonicRelations
 import IPRADerivations.Algebra.FiniteSeries.MonicUnitAction
 import IPRADerivations.Algebra.FiniteSeries.MonicFactorization
+import IPRADerivations.Algebra.FiniteSeries.MonicShiftBasis
+import IPRADerivations.Algebra.FiniteSeries.MonicKernelLift
+import IPRADerivations.Algebra.FiniteSeries.MonicCancellation
 import IPRADerivations.Algebra.FiniteSeries.MonicEvaluation
 import IPRADerivations.Algebra.FiniteSeries.EvenProjection
 import IPRADerivations.Algebra.FiniteSeries.EvaluationRetraction

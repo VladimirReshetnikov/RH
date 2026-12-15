@@ -975,6 +975,10 @@ X − δ as a preimage of Y².
 [QuarticParameter](QuarticParameter.lean) computes the image of X.
 [CyclicPoint](CyclicPoint.lean) evaluates a cyclic algebra at any power of a root of unity.
 
+[MonicShiftBasis](MonicShiftBasis.lean) divides a vector with vanishing low coordinates by Xⁱ.
+[MonicKernelLift](MonicKernelLift.lean) uses this shift and the factorization of p to divide differences that vanish after projection.
+[MonicCancellation](MonicCancellation.lean) replaces a factor Xⁱ by p in an equality when Xᴰ = pU, U is invertible and i ≤ D.
+
 [ShiftedSquare](ShiftedSquare.lean) separates the lower terms in
 (1 + Y²)^D. [ShiftedSquareRoot](ShiftedSquareRoot.lean) uses them
 to prescribe this power by a relation on Y^(2D).
