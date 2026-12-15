@@ -25,21 +25,6 @@ open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem monic_eval_output (q J r s X F : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] reducedOutput monicEvalBody q J (monicEvalData q J r s X F) := by
-  unfold reducedOutput
-  ipra_enter with [hq] using [subst_scalarVector,subst_inst2,subst_monicEvalData]
-  exact (FiniteSeries.scalar_right_congr _ _ _ (monic_eval_at _ _ _ _ _ _ _)).eqTrans
-    ((monic_eval_reduced _ _ _ _ _ _ _ hq).eqTrans (monic_eval_at _ _ _ _ _ _ _).eqSymm)
-
-theorem reduced_chain (f g : PTm 2) (q F x y : PTm n)
-    (red : Γ ⊢[PRAAx] reducedOutput g q F y) :
-    Γ ⊢[PRAAx] reducedOutput (coeffChain f g) q F (pairT x y) := by
-  unfold reducedOutput
-  ipra_enter with [red] using [subst_scalarVector,subst_inst2,subst_reducedOutput]
-  exact (FiniteSeries.scalar_right_congr _ _ _ (coeff_chain_at _ _ _ _ _)).eqTrans
-    ((reduced_output_at _ _ _ _ _ red).eqTrans (coeff_chain_at _ _ _ _ _).eqSymm)
-
 theorem quartic_return (q p D I S s t u : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] dvd p q)
     (hD : Γ ⊢[PRAAx] le two D) (hi : Γ ⊢[PRAAx] le I D) :
@@ -56,8 +41,6 @@ theorem quartic_return (q p D I S s t u : PTm n)
   refine split_residue _ _ _ _ _ _ _ _ _ pos hp hd hi back.andE₁ a.andE₂.andE₂ ?_ lin
   exact reduced_chain _ _ _ _ _ _ (monic_eval_output _ _ _ _ _ _ pos)
 
-#print axioms monic_eval_output
-#print axioms reduced_chain
 #print axioms quartic_return
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

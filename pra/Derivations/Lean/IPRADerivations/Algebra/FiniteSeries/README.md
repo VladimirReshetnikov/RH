@@ -821,6 +821,10 @@ a normalized separator. [PrimeRootSeparation](PrimeRootSeparation.lean)
 uses this one inverse to separate every nontrivial power of Z
 when the period is prime.
 
+[ReducedOutput](ReducedOutput.lean) tracks normalization of coefficient
+programs. [LinearResidue](LinearResidue.lean) shows that a normalized linear
+map factors through coordinatewise reduction at its output modulus.
+
 [LinearReduction](LinearReduction.lean) composes maps that preserve zero,
 addition and natural scalar multiplication across different moduli.
 [AdditiveOccurrences](AdditiveOccurrences.lean) transports monomial

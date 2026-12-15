@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueDivision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingPrimitive
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTwistPower
 
@@ -24,15 +25,7 @@ open private scalar_unit_one from
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def quotientBody : PTm 2 := quo (entry (sndT (var 1)) (var 0)) (fstT (var 1))
-
-def quotientVector (p F T : PTm n) := sequence quotientBody F (pairT p T)
-ipra_subst quotientVector [subst_sequence]
-
-theorem quotient_vector_at (p F T l : PTm n) (hl : Γ ⊢[PRAAx] lt l F) :
-    Γ ⊢[PRAAx] entry (quotientVector p F T) l ≐ quo (entry T l) p := by
-  refine (sequence_decode quotientBody hl).eqTrans ?_
-  ipra_eval [quotientBody,subst_entry]
+export LeanProofs.IPRA.Algebra.FiniteAlgebra (quotientBody quotientVector subst_quotientVector quotient_vector_at)
 
 theorem imprimitive_at (p F T l : PTm n) (h : Γ ⊢[PRAAx] neg (primitiveVector p F T))
     (hl : Γ ⊢[PRAAx] lt l F) : Γ ⊢[PRAAx] dvd p (entry T l) := by
@@ -73,8 +66,6 @@ theorem power_of_imprimitive (q F R S p X i : PTm n)
   exact congrAp2 remF ((one_mul _).eqTrans (factor.eqTrans
     (congrMul (.eqRefl _) (quotient_vector_at _ _ _ _ hl).eqSymm))) (.eqRefl _)
 
-#print axioms subst_quotientVector
-#print axioms quotient_vector_at
 #print axioms imprimitive_at
 #print axioms monic_power_reduced
 #print axioms power_of_imprimitive

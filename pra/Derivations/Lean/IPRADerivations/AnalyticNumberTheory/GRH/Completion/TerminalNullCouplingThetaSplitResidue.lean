@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaResidueLinearity
+import IPRADerivations.Algebra.FiniteSeries.LinearResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaKernel
 import IPRADerivations.Algebra.FiniteSeries.SplitChain
 
 /-! # A split extension gives the residue return
@@ -29,7 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem projected_output (g : PTm 2) (p I y : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
     Γ ⊢[PRAAx] reducedOutput (coeffChain g projectBody) p I (pairT y (pairT p I)) := by
   unfold reducedOutput
-  ipra_enter with [hp] using [subst_scalarVector,subst_inst2]
+  ipra_enter with [hp] using [subst_coeffScale,subst_inst2]
   ipra_scope A sh Δ shifting [p,I,y]
   have eq := (coeff_chain_at (Γ := Δ) g projectBody A y' (pairT p' I')).eqTrans (project_body _ _ _)
   exact (FiniteSeries.scalar_right_congr _ _ _ eq).eqTrans
