@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.ZeroTerms
 import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialPowers
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Core.LogicTactics
@@ -34,9 +35,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 export RationalDivision (multiply_zero_left multiply_zero_right)
 
-theorem add_zero_right (x : PTm n) (hx : Γ ⊢[PRAAx] wellFormed x) :
-    Γ ⊢[PRAAx] add x scalarZero ≐ x :=
-  (RationalDivision.add_zero_right x).eqTrans (RationalNormalForm.normalize_fixed_point x hx)
+export RationalSumZero (add_zero_right)
 
 def starts (A N u : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (var 0) (Syn.shift u) ⟶ entry (Syn.shift A) (var 0) ≐ scalarZero)
