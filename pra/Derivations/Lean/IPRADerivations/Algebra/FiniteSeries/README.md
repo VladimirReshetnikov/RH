@@ -913,3 +913,11 @@ Use [RationalRootPower](RationalRootPower.lean) for a variable exponent K.
 zero. For K positive, `scaled_prefix_power` gives the comparison directly
 on the stored output. Both use bounded induction inside iPRA and require
 only that the common prefix fits the original input polynomial.
+
+For a multivariable series packed in degree blocks, the clearing exponent
+is the quotient of the address by the block size. [RationalRootSlot](RationalRootSlot.lean)
+records exact rational zeros at unused addresses, including under finite
+sums. [RationalRootWords](RationalRootWords.lean) proves the multiplication
+rule for a pair of positions. [RationalRootWordProduct](RationalRootWordProduct.lean)
+compares whole polynomial products, with zero extension on the left when
+needed.
