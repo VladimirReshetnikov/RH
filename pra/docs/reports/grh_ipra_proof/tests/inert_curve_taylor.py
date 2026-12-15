@@ -17,15 +17,15 @@ def root(k):
     return (2 - 12*u) % q
 
 
-def scalar_rows(c, d):
-    """Exact derivatives from x'' = 2 + 6x² + cx and T' = -vT."""
+def scalar_rows(c, d, forcing=2):
+    """Exact derivatives from x'' = forcing + 6x² + cx and T' = -vT."""
     x, u, v, t = [0], [0], [0], [1]
     for i in range(d):
         def conv(f, g):
             return sum(comb(i, j)*f[j]*g[i-j] for j in range(i+1))
 
         x.append(u[i])
-        u.append(2*(i == 0) + 6*conv(x, x) + c*x[i])
+        u.append(forcing*(i == 0) + 6*conv(x, x) + c*x[i])
         v.append(x[i])
         t.append(-conv(v, t))
     return t
@@ -103,6 +103,28 @@ class InertCurveTest(unittest.TestCase):
                 z = sum(comb(m, j)*g[j]*t[m-j] for j in range(m+1))
                 expected = residue(Fraction(3**m*z, factorial(m)), q)
                 self.assertEqual(weighted(t, h, 3, k, m), expected)
+
+    def test_fixed_integer_scale(self):
+        # The same signed derivative table is used for every precision.
+        fixed = scalar_rows(-42, 36, forcing=56)
+        self.assertEqual(fixed[:7], [1, 0, 0, 0, -56, 0, 2352])
+        for k in (1, 2, 3, 6, 12, 30, 48):
+            q = 3**k
+            s = root(k)
+            h = 3*s*pow(7, -1, q) % q
+            self.assertEqual(2*s*h % q, 6 % q)
+            local = curve_rows(-3*s, 36, q)
+            for i, (t, imag) in enumerate(local):
+                self.assertEqual(imag, 0)
+                if i % 2:
+                    self.assertEqual((t, fixed[i]), (0, 0))
+                scale = pow(2*s, i//2, q)
+                self.assertEqual(t*scale % q, fixed[i] % q)
+                # Compare the entire corrected coefficient after clearing.
+                coeff = weighted([a for a, _ in local], h, 3, k, i)
+                self.assertEqual(coeff*scale % q, weighted(fixed, 6, 3, k, i))
+                if i % 4 == 0:
+                    self.assertEqual(scale, pow(28, i//4, q))
 
     def test_sign_matters(self):
         q = 3**12

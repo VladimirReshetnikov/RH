@@ -392,3 +392,33 @@ This gives a sufficient condition. A basis with a large diagonal
 product can fail the test even when its determinant is small.
 Constructing the witnesses and meeting the inequalities at N and 2N
 remain open.
+
+## One integer history at every precision above three
+
+[three_fixed_history](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedHistory.lean)
+identifies the stored derivatives of the uncorrected curve after
+a change of variable. In the packet let K² = 7 and z² = −2K, with
+the chosen lift z. Write T for the original uncorrected column.
+The signed derivatives of T(zZ) are computed once over the integers
+by the system
+
+    X″ = 56 + 6X² − 42X,    V′ = X,    Y′ = −VY
+    X(0) = X′(0) = V(0) = 0,    Y(0) = 1.
+
+For every k ≥ 1 and i ≤ N, the actual code for zⁱ times derivative i
+of T equals the image of entry i of the integer table modulo 3ᵏ.
+The recurrence involves neither the precision nor a choice of lift.
+[Entry extraction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/IntegerRescaleEntry.lean)
+uses the fact that multiplication by the unit fixes both representatives.
+
+The [same scale](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticThreeInteger.lean)
+gives z⁴ = 28 and z²h = 6 for the stored quadratic numerator h.
+The latter calculation uses the inverse of 7 and never cancels 3.
+In characteristic zero the corresponding correction is exp(2Z²).
+[Tests](tests/inert_curve_taylor.py) compare the corrected coefficients
+through degree 36 at seven precisions. The Lean identity at this step
+is for the derivatives and the correction parameter separately.
+
+It remains to transport the factorial and exponential weights, account
+for the common scale through products and linear substitutions, and
+establish the global comparison and both determinant estimates.
