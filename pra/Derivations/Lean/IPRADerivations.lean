@@ -2005,6 +2005,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.DegreeRed
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.WideRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ResidueWord
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ContractiveIteration
+import IPRADerivations.Algebra.DividedPowers.TablePolynomialScalar
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.FactorBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerPhi
