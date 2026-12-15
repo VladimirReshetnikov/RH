@@ -517,6 +517,11 @@ The [vertical coordinate formula](CubicFrobenius.lean) retains the
 horizontal correction for every power of a prime vanishing in the
 target ring.
 
+[OrdinaryLeadingPower](OrdinaryLeadingPower.lean) reads the first
+possible nonzero coefficient of a reduced jet in iPRA. An arbitrary
+multiple of X^ν is harmless at degree ν > 0 when X has order at
+least two, as [the cubic iteration does](../FiniteSeries/CubicOrder.lean).
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
