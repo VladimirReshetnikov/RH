@@ -417,6 +417,12 @@ commutes with coefficient maps preserving natural scaling.
 [OddMapFamily](OddMapFamily.lean) uses the resulting single table
 entry to set the shift for all commuting maps in the chart.
 
+[OddMapInfinity](OddMapInfinity.lean) obtains the leading relation
+by comparing the top rows of the two sides of the curve equation.
+[OddMapInput](OddMapInput.lean) therefore needs only a leading unit
+of V. At unit speed `OddCoordinate.toOddMap` recovers the velocity
+from the Jacobian using a scalar inverse.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
