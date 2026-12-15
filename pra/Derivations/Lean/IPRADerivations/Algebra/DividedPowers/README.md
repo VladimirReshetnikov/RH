@@ -604,6 +604,11 @@ nonconstant reduced coordinate in characteristic zero. A
 with p nonzero in the source domain supplies characteristic zero
 and hence commutation of any two odd coordinates.
 
+[OddMapVelocityAction](OddMapVelocityAction.lean) differentiates the
+two orders of composition and cancels the first speed over the source
+domain. The normalized velocity transforms by factors with the same
+constant term, the square of the second speed.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve
