@@ -894,6 +894,8 @@ the parameter in row one to the h-th power of the target parameter.
 The same statement holds in any fixed copy.
 [FourierRoutes](FourierRoutes.lean) matches columns along a family of
 permutations satisfying the label congruences.
+[NegativePowerRoutes](NegativePowerRoutes.lean) constructs these
+permutations by multiplication by −pᵉ on the reduced residues.
 [FourierRows](FourierRows.lean) identifies the resulting linear forms.
 [ProductSplit](ProductSplit.lean) cuts an indexed product at any offset.
 [ProductStrides](ProductStrides.lean) then groups the factors by their

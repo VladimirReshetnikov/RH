@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSitePartners
+import IPRADerivations.Algebra.FiniteSeries.NegativePowerRoutes
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPrimitiveLabels
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFourierRoutes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFieldProjection
 
 /-! Use the actual group of unit labels and the signed power permutations.
@@ -23,14 +25,15 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open ModularArithmetic (frameInverse subst_frameInverse period_of_square)
 open WordField (paddedDegree subst_paddedDegree)
 open Totient (phi)
+open ReducedResidues (forwardTable inverseTable partner_labels partner_permutations distinct_labels)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def cyclotomicNetwork (a : FamilyNetwork n) (H : PTm n) : FamilyNetwork n :=
   { a with
     Q := phi H
-    forward := forwardSites a.p H a.edges a.r
-    inverse := inverseSites a.p H a.edges a.r }
+    forward := forwardTable a.p H a.edges a.r
+    inverse := inverseTable a.p H a.edges a.r }
 
 theorem cyclotomic_routes (a : FamilyNetwork n) (H c B : PTm n)
     (hp : Γ ⊢[PRAAx] prime a.p) (sq : Γ ⊢[PRAAx] H*c ≐ B*B) (hB : Γ ⊢[PRAAx] neg (dvd a.p B)) :
