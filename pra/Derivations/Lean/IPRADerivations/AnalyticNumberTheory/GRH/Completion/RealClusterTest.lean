@@ -70,7 +70,7 @@ open GaussianRationalRootLogDerivative (rootSum)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open GaussianPositiveRealArithmetic (sign positive numerator natural_representation)
 open RealSignTest (modelAt window_plus_pole)
-open RealClusterSign (zle_witness axis_imaginary real_part_ceiling)
+open GaussianReciprocalSign (zle_witness axis_imaginary real_part_ceiling)
 open RealClusterCone (realPositive inCone realWithin norm_numerator_value)
 open RealClusterDominance (rightCount rightSeparated allLeft cluster_real_dominant
   cluster_real_dominant_left)

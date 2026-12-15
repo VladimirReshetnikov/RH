@@ -43,7 +43,7 @@ open GaussianRationalReciprocal (normNumerator)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianPositiveRealArithmetic (positive numerator)
-open RealClusterSign (axis_imaginary)
+open GaussianReciprocalSign (axis_imaginary)
 open RealClusterCone (norm_numerator_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

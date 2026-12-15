@@ -6,11 +6,9 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProdu
 /-!
 # Real parts of Gaussian rationals: the sign of `re (1/q)`
 
-In the reference proof the residue at a real point `a` is read off on real `x > a`
-(`Lib/Analytic/Landau.lean`, lines 194–199): `(x − a)·Ψ(x) ≥ 0`. For a finite root sum
-`Σ 1/(x − r)` the corresponding fact is about real parts: for a real point `x` and a root `r` with
-`re r ≤ x`, `re (1/(x − r)) = (x − re r)/|x − r|² ≥ 0`, whatever the imaginary part of `r` and
-whatever its distance to `x`.
+For Gaussian rational codes `x` and `r` with
+`re r ≤ re x`, the identity `re (1/(x − r)) = (re x − re r)/|x − r|²` gives a
+nonnegative real part. This also holds at `x = r` with totalized division.
 
 A Gaussian rational `q` is a pair of rational codes; its real part is the code `fstT q`, and
 `GaussianPositiveRealArithmetic.sign (fstT q)` says `re q ≥ 0` (the decoded numerator is
@@ -34,10 +32,9 @@ here.
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RealClusterSign
+namespace LeanProofs.IPRA.Analysis.GaussianReciprocalSign
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArgmin (rationalLE)
@@ -149,4 +146,4 @@ theorem real_part_helpful_of_order (x r : PTm n) (h : Γ ⊢[PRAAx] rationalLE (
 #print axioms real_part_helpful_of_order
 #print axioms axis_imaginary
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RealClusterSign
+end LeanProofs.IPRA.Analysis.GaussianReciprocalSign

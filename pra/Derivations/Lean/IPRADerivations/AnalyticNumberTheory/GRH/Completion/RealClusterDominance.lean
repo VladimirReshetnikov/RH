@@ -14,7 +14,7 @@ approximate splitting as a cluster of nearby roots, violates this. Here the sepa
 only of the roots to the RIGHT of `x`:
 
 * a root with `re (x − R_i) ≥ 0` (to the left of `x`, or at the abscissa of `x`) contributes
-  `re (1/(x − R_i)) ≥ 0`, whatever its distance to `x` (`RealClusterSign.real_part_helpful`);
+  `re (1/(x − R_i)) ≥ 0`, whatever its distance to `x` (`GaussianReciprocalSign.real_part_helpful`);
 * a root with `re (x − R_i) < 0` and `|x − R_i| ≥ D/E` contributes at least `−E/D`;
 * the root `R_k` with `re (x − R_k) > 0`, `|im (x − R_k)| ≤ re (x − R_k)` and
   `2·G·re (x − R_k) ≤ 1` contributes at least `G` (`RealClusterCone.cone_reciprocal_lower`).
@@ -57,7 +57,7 @@ open GaussianRationalLowerBounds (lower)
 open GaussianRationalRootLogDerivative (rootBody rootSum term_at)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianPositiveRealArithmetic (sign subst_sign sign_congr)
-open RealClusterSign (real_part_helpful zero_le_of_sign real_part_floor)
+open GaussianReciprocalSign (real_part_helpful zero_le_of_sign real_part_floor)
 open RealClusterCone (realPositive inCone realWithin cone_reciprocal_lower)
 open RealClusterSum (realRows sum_real_lower)
 open scoped Fm

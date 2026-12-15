@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PositivityBoundOrder
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalPositiveUpper
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterTest
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
@@ -31,7 +32,7 @@ as `RationalValueBounds.upper (fstT Su) (fstT St) Num Den` with, for `E₁ = E1n
     `Num = (E1n·ld·βd + βn·E1d·ll)·kv`,     `Den = E1d·ll·βd·kl`      (`upperNum`, `upperDen`).
 
 Proof: `0 ≤ re W ≤ re(lam·F) + E₁`, `F = G − Hp + Hm`; `re(lam·F) = re F·re lam` and
-`re lam ≥ ll/ld` give `0 ≤ re F + E₁·ld/ll` (`PositivityBoundOrder.upper_divide`);
+`re lam ≥ ll/ld` give `0 ≤ re F + E₁·ld/ll` (`RationalPositiveUpper.upper_divide`);
 `re F ≤ re(F + Hp)`; `|(F + Hp) − k·(St − Su)| = |(G − (C − k(Su − St))) + C + Hm| ≤ β`; hence
 `0 ≤ re(k·(St − Su)) + E₁·ld/ll + β`, and division by `k` again. No upper bound of `lam` or `k` is
 used, and nothing about `Hp` beyond the sign of its real part.
@@ -57,9 +58,9 @@ open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_sum)
 open GaussianRationalLowerBounds (lower)
 open GaussianPositiveRealArithmetic (sign positive)
-open RealClusterSign (real_part_ceiling)
+open GaussianReciprocalSign (real_part_ceiling)
 open RealClusterTest (axis_real_lower axis_product_real)
-open PositivityBoundOrder (upper_of_sign upper_add_nonneg upper_divide upper_move upper_scale)
+open RationalPositiveUpper (upper_of_sign upper_add_nonneg upper_divide upper_move upper_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

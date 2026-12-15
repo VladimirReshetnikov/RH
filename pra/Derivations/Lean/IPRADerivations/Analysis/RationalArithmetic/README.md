@@ -2,17 +2,17 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **319 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **321 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Complex/` | 20 | Right-half-plane arguments and circle parametrizations. |
+| `Complex/` | 21 | Right-half-plane arguments and circle parametrizations. |
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 18 | Scalar and Gaussian rational metrics and sup distances. |
-| `Embeddings/` | 3 | Natural/integer/rational/Gaussian embeddings. |
+| `Embeddings/` | 4 | Natural/integer/rational/Gaussian embeddings. |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
 | `FiniteProducts/` | 24 | Factor operations, polynomial factors, and product estimates. |
 | `FiniteSums/` | 55 | Rational identities, Gaussian reindexing/Fubini, and weighted sums. |
@@ -20,7 +20,7 @@ This directory contains **319 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Grids/` | 12 | Finite rational grids and cube minimization. |
 | `Intervals/` | 7 | Interval arithmetic and enclosures. |
 | `Norms/` | 23 | Polynomial norms and Gaussian-rational norm bounds. |
-| `OrderBounds/` | 20 | Slack removal and Gaussian term/division budgets. |
+| `OrderBounds/` | 21 | Slack removal and Gaussian term/division budgets. |
 | `Powers/` | 28 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
 | `PrimeDivisibility/` | 4 | Prime powers in [rational](PrimeDivisibility/Scalar.lean) and [Gaussian rational](PrimeDivisibility/Gaussian.lean) arithmetic, [agreement](PrimeDivisibility/Agreement.lean) of rational codes and [integer representatives](PrimeDivisibility/IntegerAgreement.lean). |
 | `Representations/` | 15 | Canonical rational/Gaussian encodings and [nonzero rational factors](Representations/RationalPrimeFactors.lean). |

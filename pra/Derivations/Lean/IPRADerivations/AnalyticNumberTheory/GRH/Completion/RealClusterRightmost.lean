@@ -16,7 +16,7 @@ is no pole in `re s > a`), followed by real `x > a` near `a` (lines 194–199).
 * `rightmost_bound`: `rightmost R K ≤ K`.
 * `rightmost_point`: `re R_i ≤ re R_(rightmost R K)` for every `i ≤ K`.
 * `order_of_difference_sign`: `re (x − r) ≥ 0` gives `re r ≤ re x` (the converse of
-  `RealClusterSign.difference_sign`).
+  `GaussianReciprocalSign.difference_sign`).
 * `all_left_of_rightmost`: if `N ≤ K + 1` and `re R_(rightmost R K) ≤ re x`, then every root
   `R_i`, `i < N`, is to the left of `x` (`RealClusterDominance.allLeft`).
 * `real_sign_rightmost`: the real sign test at such a point. For a list `Ru` with `K + 1` entries
@@ -49,7 +49,7 @@ open GaussianRationalLowerBounds (lower)
 open GaussianRationalRootLogDerivative (rootSum)
 open GaussianPositiveRealArithmetic (sign positive numerator sign_congr)
 open RealSignTest (modelAt)
-open RealClusterSign (numerator_value difference_sign)
+open GaussianReciprocalSign (numerator_value difference_sign)
 open RealClusterCone (realPositive inCone realWithin sign_of_positive)
 open RealClusterDominance (allLeft)
 open RealClusterTest (real_sign_cluster_left)

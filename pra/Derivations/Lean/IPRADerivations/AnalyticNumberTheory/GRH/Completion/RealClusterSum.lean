@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterSign
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianReciprocalSign
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalUpperAddition
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 

@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterTest
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianReciprocalSign
+import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
@@ -12,7 +14,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 * `upper_of_sign`: `a ≥ 0` gives `0 ≤ a + 0/1`;
 * `upper_add_nonneg`: `p ≥ 0` gives `y ≤ (y + p) + 0/1`;
 * `upper_divide`: **division by a positive real.** If `0 ≤ f·c + A/B`, `c ≥ 0` and `c ≥ ll/ld` with
-  `ll ≥ 1` (in the cleared form `ll·den c ≤ ld·num c` of `RealClusterTest.axis_real_lower`), then
+  `ll ≥ 1` (in the cleared form `ll·den c ≤ ld·num c`), then
   `0 ≤ f + (A·ld)/(B·ll)`;
 * `upper_move`: `0 ≤ (t − s) + N/D` gives `s ≤ t + N/D`;
 * `upper_scale`: **multiplication by a nonnegative real with an upper bound.** If `s ≤ 0 + N/D`,
@@ -26,16 +28,15 @@ Not proved here: nothing beyond the displayed hypotheses.
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PositivityBoundOrder
+namespace LeanProofs.IPRA.Analysis.RationalPositiveUpper
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalValueBounds (upper)
 open RationalArithmetic (represents)
 open RationalRepresentedUpper (to_signed from_signed)
 open GaussianPositiveRealArithmetic (sign numerator natural_representation)
-open RealClusterSign (zle_witness)
+open GaussianReciprocalSign (zle_witness)
 open PolynomialBisection (zle_scale_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -116,4 +117,4 @@ theorem upper_scale (z s h0 N D A E : PTm n)
 #print axioms upper_move
 #print axioms upper_scale
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PositivityBoundOrder
+end LeanProofs.IPRA.Analysis.RationalPositiveUpper

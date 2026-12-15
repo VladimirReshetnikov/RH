@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterSign
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianReciprocalSign
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
 
 /-!
@@ -47,7 +47,7 @@ open GaussianRationalReciprocal (reciprocal inverseNumerator normNumerator)
 open GaussianRationalL1 (rawDen rawGaussian)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open GaussianPositiveRealArithmetic (sign numerator)
-open RealClusterSign (numerator_value axis_imaginary)
+open GaussianReciprocalSign (numerator_value axis_imaginary)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

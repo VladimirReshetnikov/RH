@@ -18,7 +18,7 @@ then (`margin_step`)
 
 that is `|S(x − h)| ≥ |S(x)|·(1 − Gn/Gd) − 8·Dc²·M·(A/E)²` with `m/D` in place of `|S(x)|`. Only an
 UPPER bound of the REAL PART of `h·S'/S` is used (`RationalValueBounds.upper … (fstT qzero) Gn Gd`,
-the format of `RealClusterSign.real_part_ceiling`); the two-sided form with `|S'/S| ≤ A` is
+the format of `GaussianReciprocalSign.real_part_ceiling`); the two-sided form with `|S'/S| ≤ A` is
 `LargeValueStep.step_lower`. The numerator is a truncated difference: when it vanishes the
 statement is empty.
 

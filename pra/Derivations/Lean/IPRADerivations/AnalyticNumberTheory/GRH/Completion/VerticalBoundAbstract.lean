@@ -58,7 +58,7 @@ open GaussianRationalHorner (qzero qadd qmul canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded qsub_canonical)
 open GaussianRationalReciprocal (bound_congr bounded_sum bounded_difference bounded_product)
 open GaussianRationalLowerBounds (lower)
-open RealClusterSign (real_part_ceiling)
+open GaussianReciprocalSign (real_part_ceiling)
 open ScheduleGuardsUnit (cancel_lower)
 open scoped Fm
 

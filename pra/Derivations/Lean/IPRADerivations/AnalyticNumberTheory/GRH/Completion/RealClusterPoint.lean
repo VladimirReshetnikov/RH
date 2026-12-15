@@ -44,7 +44,7 @@ open GaussianRationalLowerBounds (lower)
 open GaussianRationalRootLogDerivative (rootSum)
 open GaussianPositiveRealArithmetic (sign positive numerator)
 open RealSignTest (modelAt)
-open RealClusterSign (numerator_value sign_of_value axis_imaginary)
+open GaussianReciprocalSign (numerator_value sign_of_value axis_imaginary)
 open RealClusterCone (realPositive inCone realWithin)
 open RealClusterRightmost (rightmost real_sign_rightmost)
 open scoped Fm
