@@ -18083,5 +18083,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
