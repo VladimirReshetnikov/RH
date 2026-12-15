@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **176 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **177 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -28,7 +28,7 @@ where this calculation is needed.
 | `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
 | `Determinants/` | 81 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `Gram/` | 33 | Gram determinants, Hadamard bounds, pivot schedules, and weighted covolumes. |
-| `Local/` | 14 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, local defect / quotient stacks, exceptional-prime exact inclusion, layer counting, sandwich integrality, focused lifting defect, lattice intersections, multilevel colength drops, and Cholesky metric-transform invariance. |
+| `Local/` | 15 | `p`-local valuation order, rectangular matrix algebra, Smith normal form, clearing, lattices, optimal carry, block-triangular determinants, local defect / quotient stacks, exceptional-prime exact inclusion, layer counting, sandwich integrality, focused lifting defect, lattice intersections, multilevel colength drops, Cholesky metric-transform invariance, and row-menu/Cholesky/multilevel Gram determinant bridges (`RationalLocalGramBridge`). |
 | `Matrices/` | 31 | Gaussian rational matrix finite sums, dot products, matrix norms and [entrywise prime-power divisibility](Matrices/GaussianPrimeDivisibility.lean). |
 | `StandardModel/` | 4 | Standard-model matrix/determinant helper evaluations. |
 

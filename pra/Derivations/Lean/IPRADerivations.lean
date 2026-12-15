@@ -1471,6 +1471,7 @@ import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Foundations.AdjacentCollapse
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleTerm
 import IPRADerivations.Foundations.SignedRounding
+import IPRADerivations.Foundations.SignedFloor
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantLocalTest
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicBasisTest
@@ -18318,5 +18319,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramFactored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
