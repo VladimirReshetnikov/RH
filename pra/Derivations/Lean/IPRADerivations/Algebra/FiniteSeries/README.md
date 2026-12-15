@@ -603,6 +603,11 @@ offset on all live coordinates. [Cyclic trace comparison](RationalCyclotomicTrac
 tests the difference against its value at zero. Every phase has the same trace on
 the two inputs when they differ by a multiple of the all-ones vector.
 
+[Cyclotomic Fourier inversion](RationalCyclotomicFourier.lean) needs only equality
+modulo the all-ones vector at each frequency. The constant difference may depend
+on the frequency and the word. [Fourier comparison](RationalFourierComparison.lean)
+derives this condition from exact coordinate reads.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

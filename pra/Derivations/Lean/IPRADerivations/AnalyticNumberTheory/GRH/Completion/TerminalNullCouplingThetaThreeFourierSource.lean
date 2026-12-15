@@ -1,12 +1,14 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeTraceAverage
-import IPRADerivations.Algebra.FiniteSeries.RationalFourierPrefactor
+import IPRADerivations.Algebra.FiniteSeries.RationalCyclotomicFourier
 
 /-! # A period-five Fourier test for the rational source at three
 
 The source must be the trace of one fixed input channel. It suffices
 to identify the five Fourier transforms of the channels with word
 coefficients from integral prefactors shared across the whole slice.
-The inverse phases and normalization are computed internally. -/
+A common offset in the five coordinates is allowed independently at
+each frequency and each word. The inverse phases and normalization
+are computed internally. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1750000
@@ -47,7 +49,8 @@ theorem three_source_of_fourier_reads (v : FamilyNetwork 1) (b d : PTm 1) (G : P
         ∀ e, word e →
           let Y := inst2 F e (var 0)
           (y e ≐ rationalTrace (entry Y a) s) ∈ Ω ∧
-          fourierWordReads s d L V (threeGridTable v b d) (num 5) e d (pw (num 28) j) Y ∈ Ω) →
+          cyclotomicReads (succ s) N V Y
+            (readParams d L (threeGridTable v b d) (num 5) e d (pw (num 28) j)) ∈ Ω) →
     threeSource v Ω b d G := by
   intro Ω p z L N word y s constant grid
   have nil : Uses Ω [] := by simp [Uses]
@@ -66,7 +69,7 @@ theorem three_source_of_fourier_reads (v : FamilyNetwork 1) (b d : PTm 1) (G : P
   obtain ⟨value,terms⟩ := read e w
   have ctx := prepend value (prepend terms (prepend w (prepend ha nil)))
   exact close (maximal M x) ctx ((item ctx 0).eqTrans
-    (fourier_prefactor_read s d L a V _ _ e d _ _ period.wk.wk.wk.wk
+    (cyclotomic_prefactor_read s d L a V _ _ e d _ _ period.wk.wk.wk.wk
       (item ctx 3) (item ctx 2) (le_refl d) (item ctx 1)))
 
 #print axioms three_source_of_fourier_reads
