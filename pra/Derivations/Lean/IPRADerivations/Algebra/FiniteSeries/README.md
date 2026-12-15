@@ -962,6 +962,10 @@ factor is the product of the two input factors.
 convolution pair before adding their degrees. [CoordinateWordProduct](CoordinateWordProduct.lean)
 sums these terms to give a rational product independent of precision.
 
+[CoordinateWordConstant](CoordinateWordConstant.lean) supplies the constant
+series. [CoordinateWordFold](CoordinateWordFold.lean) extends the product
+comparison to powers and indexed products of arbitrary finite length.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 
