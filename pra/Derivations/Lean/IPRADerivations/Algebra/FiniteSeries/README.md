@@ -977,6 +977,10 @@ evaluates one rational series on these rows and multiplies the results.
 [CoordinateFourierGrid](CoordinateFourierGrid.lean) uses the cyclic tensor
 and disjoint Fourier copies to give a single rational product for all precisions.
 
+[CoordinateTraceTable](CoordinateTraceTable.lean) takes the normalized trace at each
+valid address and inserts rational zeros elsewhere. A residue comparison then
+gives the support and scaling conditions used for multiplication.
+
 [RationalInput](RationalInput.lean) puts each rational coefficient into the
 unit coordinate. A scaled prefix at the unit clears degree i by pⁱ.
 

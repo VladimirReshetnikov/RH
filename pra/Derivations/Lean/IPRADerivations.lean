@@ -319,6 +319,7 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateLinearEvaluation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateMatrixRow
 import IPRADerivations.Algebra.FiniteSeries.CoordinateMatrixProduct
 import IPRADerivations.Algebra.FiniteSeries.CoordinateFourierGrid
+import IPRADerivations.Algebra.FiniteSeries.CoordinateTraceTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicGridLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridLift
 import IPRADerivations.Algebra.FiniteSeries.Folds
