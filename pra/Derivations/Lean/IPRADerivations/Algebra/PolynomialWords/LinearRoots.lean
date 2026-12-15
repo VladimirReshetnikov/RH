@@ -406,41 +406,52 @@ theorem cyc_coef {p m D j : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ �
   exact (coef_congr (.eqRefl _) (congrAdd hr.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
     ((full_add_constant_coef hp2 hm hp hD).eqTrans (congrAp2 remF (add_comm _ _) (.eqRefl _)))
 
-/-- The word of `X^m − 1` is `X^m + (p − 1)`, for `m ≥ 1` and `m + 1 ≤ N`. -/
-theorem cyc_word {p N m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ ⊢[PRAAx] le (succ zero) m)
-    (hN : Γ ⊢[PRAAx] le (succ m) N) :
-    Γ ⊢[PRAAx] fullWord p m (monus p (succ zero)) ≐ padd p N (xw p m) (monus p (succ zero)) := by
+/-- Add a constant digit to a positive power without a carry. -/
+theorem binomial_word {p N m c : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ ⊢[PRAAx] le (succ zero) m)
+    (hN : Γ ⊢[PRAAx] le (succ m) N) (hc : Γ ⊢[PRAAx] lt c p) :
+    Γ ⊢[PRAAx] fullWord p m c ≐ padd p N (xw p m) c := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hc := pred_word_lt hp
   refine word_ext hp (lt_of_lt_of_le (full_lt hp2 (lt_of_lt_of_le hc (le_base_pw hm))) (pw_le_pw_exp hp hN))
     (padd_lt _ _ _ _ hp) ?_
-  simp only [shf_fullWord, shf_padd, sh_monus, shift_succ'', shf_zero]
+  simp only [shf_fullWord, shf_padd, shf_zero]
   let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk
   have hms : Δ ⊢[PRAAx] le (succ zero) (Syn.shift m) := (Order.shift_one_le hm).wk
   have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  exact (cyc_coef (j := var 0) hp2s hms (pred_word_lt hps)).eqTrans (padd_coef _ _ _ _ hps hj).eqSymm
+  exact (cyc_coef (j := var 0) hp2s hms (Order.shift_lt hc).wk).eqTrans (padd_coef _ _ _ _ hps hj).eqSymm
 
-/-- `X^m − 1` has residue `(rootOf^m + p − 1) rem p`, for `m ≥ 1` and `m + 2 ≤ N`. -/
-theorem res_cyclo {p N a m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
-    (hm : Γ ⊢[PRAAx] le (succ zero) m) (hN : Γ ⊢[PRAAx] le (succ (succ m)) N) :
-    Γ ⊢[PRAAx] resL p N a (fullWord p m (monus p (succ zero))) ≐
-      rem (pw (rootOf p a) m + monus p (succ zero)) p := by
+/-- Evaluation of `X^m + c` modulo `X + a`, for any digit `c`. -/
+theorem res_binomial {p N a m c : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
+    (hm : Γ ⊢[PRAAx] le (succ zero) m) (hN : Γ ⊢[PRAAx] le (succ (succ m)) N) (hc : Γ ⊢[PRAAx] lt c p) :
+    Γ ⊢[PRAAx] resL p N a (fullWord p m c) ≐
+      rem (pw (rootOf p a) m + c) p := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hM := Common.pos_of_one_le hp
   have ha1 := lin_lt ha
   have hSN : Γ ⊢[PRAAx] le (succ m) N := le_trans (le_succ_self _) hN
   have hN1 : Γ ⊢[PRAAx] le (succ zero) N := le_trans (Order.succ_le_succ (zero_le m)) hSN
-  have hc := pred_word_lt hp
   have hXN : Γ ⊢[PRAAx] lt (xw p m) (pw p N) :=
     lt_of_lt_of_le (full_lt hp2 (zero_lt_pw hp m)) (pw_le_pw_exp hp hSN)
-  have hcN : Γ ⊢[PRAAx] lt (monus p (succ zero)) (pw p N) := lt_of_lt_of_le hc (le_base_pw hN1)
-  refine (rmod_congr_arg (cyc_word hp2 hm hSN)).eqTrans ?_
+  have hcN : Γ ⊢[PRAAx] lt c (pw p N) := lt_of_lt_of_le hc (le_base_pw hN1)
+  refine (rmod_congr_arg (binomial_word hp2 hm hSN hc)).eqTrans ?_
   refine (red_add hp2 ha1 hN1 hXN hcN).eqTrans ?_
   refine (four_congr addProg (.eqRefl _) (.eqRefl _) (res_pow hp2 ha hN) (res_const hp2 ha hN1 hc)).eqTrans ?_
   refine (padd_low_word hp (rem_lt _ p hp) hc hN1).eqTrans ?_
   exact rem_add_congr hM (rem_rem' _ hM) (.eqRefl _)
+
+/-- The word of `X^m − 1` is `X^m + (p − 1)`, for `m ≥ 1` and `m + 1 ≤ N`. -/
+theorem cyc_word {p N m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hm : Γ ⊢[PRAAx] le (succ zero) m)
+    (hN : Γ ⊢[PRAAx] le (succ m) N) :
+    Γ ⊢[PRAAx] fullWord p m (monus p (succ zero)) ≐ padd p N (xw p m) (monus p (succ zero)) :=
+  binomial_word hp2 hm hN (pred_word_lt (le_trans le_one_two hp2))
+
+/-- `X^m − 1` has residue `(rootOf^m + p − 1) rem p`, for `m ≥ 1` and `m + 2 ≤ N`. -/
+theorem res_cyclo {p N a m : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PRAAx] lt a p)
+    (hm : Γ ⊢[PRAAx] le (succ zero) m) (hN : Γ ⊢[PRAAx] le (succ (succ m)) N) :
+    Γ ⊢[PRAAx] resL p N a (fullWord p m (monus p (succ zero))) ≐
+      rem (pw (rootOf p a) m + monus p (succ zero)) p :=
+  res_binomial hp2 ha hm hN (pred_word_lt (le_trans le_one_two hp2))
 
 /-! ## The linear factor test -/
 

@@ -11,6 +11,7 @@ A word encodes coefficients as digits, with the constant coefficient first. At w
 - [Power-basis products](MonicPower.lean) and [multiplication in a monic quotient](ReducedProduct.lean) give an associative product independent of excess working width.
 - [Excluding proper divisors](IrreducibleCertificate.lean) verifies the [irreducibility test and bounded search](IrreducibleSearch.lean). [Inversion](PrimePolynomialInverse.lean) gives cancellation by a nonzero element.
 - [Linear factors](FirstLayerRead.lean) give the [root count](RootCount.lean). Over a prime field, the number of roots of `X^m − 1` for positive `m` is `gcd(m, p − 1)`.
+- [Quadratic irreducibility](QuadraticIrreducible.lean) follows by excluding residue roots of `X² + c`. The test works with `c` reduced modulo the base.
 
 The programs use the [Riemann packet arithmetic](../../AnalyticNumberTheory/Riemann/README.md#packet-arithmetic). These files retain the packet proofs’ namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH` for existing callers. They import no modules from the GRH proof.
 

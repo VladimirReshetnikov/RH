@@ -1783,6 +1783,7 @@ import IPRADerivations.AnalyticNumberTheory.Riemann.ProductTest
 import IPRADerivations.Algebra.PolynomialWords.Convolution
 import IPRADerivations.Algebra.PolynomialWords.MonoConv
 import IPRADerivations.Algebra.PolynomialWords.LinearRoots
+import IPRADerivations.Algebra.PolynomialWords.QuadraticIrreducible
 import IPRADerivations.Algebra.PolynomialWords.MonicDegree
 import IPRADerivations.Algebra.PolynomialWords.PolyAddLaws
 import IPRADerivations.Algebra.PolynomialWords.PolyAssoc
