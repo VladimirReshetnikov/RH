@@ -833,6 +833,7 @@ import IPRADerivations.Algebra.FiniteSeries.EvenMonomialSum
 import IPRADerivations.Algebra.FiniteSeries.EvenMonomialRead
 import IPRADerivations.Algebra.FiniteSeries.OrderPower
 import IPRADerivations.Algebra.FiniteSeries.Rectangle
+import IPRADerivations.Algebra.FiniteSeries.ScalarProductSum
 import IPRADerivations.Algebra.FiniteSeries.TotalOrder
 import IPRADerivations.Algebra.FiniteSeries.GradedProduct
 import IPRADerivations.Algebra.FiniteSeries.Support

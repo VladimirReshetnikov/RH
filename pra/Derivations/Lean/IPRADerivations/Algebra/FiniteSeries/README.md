@@ -872,3 +872,5 @@ from the coefficient program and the sums of individual powers.
 [SumStrides](SumStrides.lean) regroups terms with the same remainder.
 [MapStrides](MapStrides.lean) uses one lift per remainder to descend a
 weighted sum with constant weight.
+
+[ScalarProductSum](ScalarProductSum.lean) reads a coefficient of a product with a finite sum. When the contributions at that index are multiples of a common vector, it suffices to sum their weights.
