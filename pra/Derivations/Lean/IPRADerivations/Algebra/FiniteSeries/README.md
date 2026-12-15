@@ -540,6 +540,11 @@ unit with scaling by one when that identity holds on coefficients.
 [IntegralTwist](IntegralTwist.lean) computes a witness from exact
 quotients and proves the converse under a precision bound.
 
+[WordVariable](WordVariable.lean) evaluates a normalized series at
+one packed variable and recovers the coefficient of each pure power.
+[VariableDivisibility](VariableDivisibility.lean) uses these addresses
+to recover index divisibility from divisibility by total degree.
+
 [Substitution](LinearEvaluation.lean) descends because all powers of
 the argument lie in the image of the forward map. [OrbitDescent](OrbitDescent.lean)
 applies the normalization after returning to the base algebra.

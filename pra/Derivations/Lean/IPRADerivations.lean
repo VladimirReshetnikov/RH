@@ -359,6 +359,8 @@ import IPRADerivations.Algebra.FiniteSeries.Redilation
 import IPRADerivations.Algebra.FiniteSeries.QuotientFactor
 import IPRADerivations.Algebra.FiniteSeries.UnivariateDivision
 import IPRADerivations.Algebra.FiniteSeries.UnitReduction
+import IPRADerivations.Algebra.FiniteSeries.WordVariable
+import IPRADerivations.Algebra.FiniteSeries.VariableDivisibility
 import IPRADerivations.Algebra.FiniteSeries.IntegralTwist
 import IPRADerivations.Algebra.FiniteSeries.EulerDilation
 import IPRADerivations.Algebra.FiniteSeries.CoordinateEvaluation
