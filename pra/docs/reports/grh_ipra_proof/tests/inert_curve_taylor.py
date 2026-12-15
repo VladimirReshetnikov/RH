@@ -90,6 +90,20 @@ class InertCurveTest(unittest.TestCase):
                 self.assertEqual([x % q for x in a], [x % q for x in b])
                 self.assertEqual(weighted(a, h, 3, 2*d, d), weighted(b, z, 3, 2*d, d))
 
+    def test_fixed_precision_all_orders(self):
+        for k in (1, 2, 3, 7, 18):
+            q = 3**k
+            h = 3*root(k)*pow(7, -1, q) % q - q
+            t = scalar_rows(-7*h, 19)
+            g = [1, 0]
+            for i in range(2, 20):
+                g.append(2*(h//3)*(i-1)*g[i-2])
+            for m in range(20):
+                self.assertEqual(t[:m+1], scalar_rows(-7*h, m))
+                z = sum(comb(m, j)*g[j]*t[m-j] for j in range(m+1))
+                expected = residue(Fraction(3**m*z, factorial(m)), q)
+                self.assertEqual(weighted(t, h, 3, k, m), expected)
+
     def test_sign_matters(self):
         q = 3**12
         c = -3 * root(12)

@@ -342,3 +342,33 @@ provide one characteristic-zero coefficient family. It remains to
 identify its full product under the linear substitutions, prove
 the global coefficient comparison and close the determinant
 estimates at both ordinary cutoffs.
+
+## All coefficients through one order at a common precision
+
+[three_rational_series](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeRationalSeries.lean) proves equality of
+the entire stored curve at three with the scaled reduction of one
+rational table. The precision k is positive and the order d is
+arbitrary, including zero. For each m ≤ d, multiply the rational
+coefficient by 3^m, take its residue modulo 3^k and multiply the
+result by X^m in the coefficient algebra.
+
+The [general truncation lemma](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ProductSumPrefix.lean) drops summands
+that vanish at the requested coefficient even when they contribute
+later. In the [quadratic exponential](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorCurve.lean) this cuts the
+sum at floor(m/2) while retaining the full derivative history.
+[Scalar power tables](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerSeries.lean) need only the scalar
+residues at the indices used. The [local calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorRational.lean)
+identifies those residues and the [series comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTaylorSeries.lean)
+uses one table for the entire curve.
+
+For a fixed signed h and C = −7h the
+[integer derivatives](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SignedThetaColumn.lean) and the
+[rational theta series](../../../Derivations/Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalThetaSeries.lean)
+are stable under extension of the order. The rational calculation
+has no modulus argument. The concrete choice of h at three still
+depends on k. Identifying the global source and its full product
+after substitution remains open, along with both determinant estimates.
+
+[Tests](tests/inert_curve_taylor.py) compare the initial coefficients
+of long and short tables for independently chosen precisions, including
+a correction with a negative representative.
