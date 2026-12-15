@@ -18573,3 +18573,4 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGr
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGramColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryColumnNorms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPerColumnNorms
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDefiniteNorms

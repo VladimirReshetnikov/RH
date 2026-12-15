@@ -3058,6 +3058,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantGramFactored`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramFactored.lean) | States the logarithmic bound `under` for the Gram determinant of a metric given by its own table, from a cellwise certificate against `Lᵀ D L`; the code of the metric is unchanged. |
 | [`GRH/Completion/OrdinaryQueryColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnNorms.lean) | Reduces both ordinary queries to caps on the columns of one frame: `columnNorms` gives `gramNorms` through the logarithmic prices of the two caps, and `columnCeilings` gives `ceilingNorms y true` through one comparison of natural numbers. The frame, the basis, the caps and the stack estimates are inputs; neither query is discharged. |
 | [`GRH/Completion/OrdinaryQueryPerColumnNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPerColumnNorms.lean) | The same two reductions with a cap for each column instead of two: the price, or the comparison, is that of the single fraction formed by the products of the numerators and of the denominators of the caps. |
+| [`GRH/Completion/OrdinaryQueryDefiniteNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefiniteNorms.lean) | The same two reductions with no frame and no weights: a symmetric metric with positive Schur pivots, a nonsingular basis, and a cap on each diagonal cell of `Yᵀ H Y`, which is a squared column length. Nothing is discharged. |
 | [`Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramCauchySchwarz.lean) | Bounds the original cross Gram determinant by the two self Gram determinants through the once-counted exterior minors. |
 | [`Analysis/LinearAlgebra/Gram/RowGramChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramChange.lean) | Derives exact weighted Gram determinant transport for the original row table under the actual square column map. |
 | [`Analysis/LinearAlgebra/Gram/RowGramProjection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramProjection.lean) | Derives the exact division-free orthogonal projection and weighted norm additivity for the actual selected terminal Gram columns. Computes the exact squared-norm loss of the cleared residual in terms of the two original diagonal cells and the original mixed cell. |
@@ -13219,6 +13220,15 @@ criteria that feed these per-column theorems into the two queries are
 [`perColumnCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPerColumnNorms.lean), which ask for the price,
 or the comparison, of that single fraction. They are reductions of the same
 kind and discharge nothing.
+
+With the Schur-complement factorization of another session
+([`symmetric_positive_certificate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSymmetricFactorization.lean))
+the frame is no longer needed:
+[`definiteNorms` and `definiteCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefiniteNorms.lean)
+ask only for a symmetric metric with positive pivots, a basis with nonzero
+determinant, and a cap on each diagonal cell of `Yᵀ H Y`, the squared length
+of a column of `Y` in the metric, besides the price or the one comparison and
+the stack estimates. This is the least a query asks for on this side so far.
 
 **Remaining application to RH.** Construct the actual local algebra,
 integral factors and reduced curve equations at these forms. Prove
