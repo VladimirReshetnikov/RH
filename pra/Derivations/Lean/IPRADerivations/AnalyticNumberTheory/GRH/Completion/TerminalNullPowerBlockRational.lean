@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockNumerator
 
 /-! Split the original normalized coefficient as an exact rational
@@ -27,15 +28,7 @@ open ValuationMul (not_dvd_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem scale_fraction (z x d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] normalize (ZT.ofNat (z*x)) d ≐
-      multiply (normalize (ZT.ofNat z) one) (normalize (ZT.ofNat x) d) := by
-  have h := represents_multiply _ _ _ _ _ _
-    (normalize_preserves_value (Γ := Γ) (ZT.ofNat z) one (le_refl _))
-    (normalize_preserves_value (ZT.ofNat x) d hd)
-  refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (normalize_well_formed _ _ hd)
-    (multiply_guard _ _) (normalize_preserves_value _ _ hd) h hd (Common.one_le_mul _ _ (le_refl _) hd) ?_
-  ipra_lc
+export RationalNaturalFractions (scale_fraction)
 
 def powerFraction (p W D J A X m t : PTm n) :=
   normalize (ZT.ofNat (pw p (powerWhole p W D J A m t) *
@@ -62,7 +55,6 @@ theorem power_fraction_split (p W D J A X m t w : PTm n)
   ipra_rw [power_numerator p W D J A X m t hp hW hD] using [subst_normalize,ZT.subst_ofNat]
   exact scale_fraction _ _ _ (divisor_positive p m hp)
 
-#print axioms scale_fraction
 #print axioms power_weight_integral
 #print axioms power_fraction_split
 

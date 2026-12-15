@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetDivision
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NaturalQuotient
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetEstimate
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRawOrderRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMomentIntegral
 
 /-! Only the factorial valuation of each live row is required for the ordinary action at any precision. -/
 
@@ -10,6 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open RationalNaturalFractions (undivided)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalModelGuard (theory maximal)
@@ -66,7 +71,7 @@ theorem action_of_prices (D I b S V r P : PTm 1) (F : PTm 2) (Z : PTm 3) (J : PT
   have eq := undivided c t pos (RationalFiniteSum.sum_well_formed _ _ _)
   refine ⟨y,a.integral_powered D I P y ?_ ?_,close (maximal M x) nil eq.eqSymm⟩
   · exact close (maximal M x) nil (multiply_guard _ _)
-  · exact close (maximal M x) ctx (quotient_integral a.p c t y (item ctx 0) pos.wk.wk
+  · exact close (maximal M x) ctx (RationalPrimeDivisibility.quotient_integral a.p c t y (item ctx 0) pos.wk.wk
       (multiply_guard _ _) eq.wk.wk (item ctx 1))
 
 #print axioms action_of_prices

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionDerivative
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetChainPower
 
@@ -53,23 +54,8 @@ theorem multi_factorial_positive (A N : PTm n) :
   · ipra_step [ih,_hi] using [subst_multiFact]
     exact le_congr (.eqRefl _) (multiFact_succ _ _).eqSymm (Common.one_le_mul _ _ ih (fact_pos _))
 
-def inverseNat (d : PTm n) := normalize (ZT.ofNat one) d
-ipra_subst inverseNat [subst_normalize,ZT.subst_ofNat]
-
-theorem inverse_nat (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] multiply (natCode d) (inverseNat d) ≐ scalarOne := by
-  refine (scale_fraction d one d hd).eqSymm.eqTrans ?_
-  exact (normalize_integer _ (ZT.ofNat one) _ hd (by ipra_lc)).eqTrans
-    (normalize_integer _ _ _ (le_refl _) (by ipra_lc)).eqSymm
-
-theorem cancel_scalar_pair (d x y : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] multiply (multiply (natCode d) x) (multiply (inverseNat d) y) ≐ multiply x y :=
-  (TerminalJetChain.shuffle _ _ _ _).eqTrans
-    ((multiply_congr (inverse_nat d hd) (.eqRefl _)).eqTrans
-      ((multiply_commutative _ _).eqTrans (multiply_one_right _ (multiply_guard _ _))))
+export RationalNaturalFractions (inverseNat subst_inverseNat inverse_nat cancel_scalar_pair)
 
 #print axioms multi_factorial_positive
-#print axioms inverse_nat
-#print axioms cancel_scalar_pair
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

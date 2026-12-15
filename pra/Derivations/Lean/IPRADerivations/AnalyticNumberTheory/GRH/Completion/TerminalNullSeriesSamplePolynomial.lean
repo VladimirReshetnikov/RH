@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSampleScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSamplePrice
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSampleLive
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMomentIntegral
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.InverseValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMomentShared
 
 /-! Transport a polynomial for the original cells to the sampled
@@ -14,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open RationalPrimeDivisibility (cellPrice cell_price_covers)
 open RationalPrimeValuation (nonzero)
 open RationalAlgebra (multiply_congr multiply_associative multiply_commutative)
 open RationalArithmetic (multiply)

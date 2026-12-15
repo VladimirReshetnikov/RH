@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSampleCost
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSamplePrice
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSampleLive
 
 /-! In a column paying one prime factor per slot, the valuation of
 the shared fraction depends only on the exponential order. -/
