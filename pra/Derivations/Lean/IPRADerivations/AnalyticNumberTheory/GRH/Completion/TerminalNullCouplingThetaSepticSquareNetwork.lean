@@ -108,11 +108,8 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
   intro a b S cut L V data
   let y := fourthReturn q p D S s u δ
   let r := residueRelation q p F P
-  have eq := succ_inj ((inert_square p prime).eqTrans ((Common.pw_two p).eqSymm.eqTrans
-    (Euler.N_pos (le_trans prime.andE₁ (le_base_pw Common.one_le_two)))))
-  have unit : Γ ⊢[PRAAx] neg (dvd p D) := by
-    ipra_rw [eq] using [dvd]
-    exact ModularArithmetic.prime_not_dvd_pred_power p two prime Common.one_le_two
+  have unit := ModularArithmetic.prime_not_dvd_of_succ_power p two D prime Common.one_le_two
+    ((inert_square p prime).eqTrans (Common.pw_two p).eqSymm)
   have norm := ModularArithmetic.frame_normalization p D D D one prime (.eqRefl _) unit
     (ValuationMul.not_dvd_one prime.andE₁)
   have routes := cyclotomic_routes { a with p := p, edges := positiveGaps two a.r }

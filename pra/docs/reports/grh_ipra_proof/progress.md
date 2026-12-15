@@ -1507,3 +1507,7 @@ This asks for integrality of the scaled target and a single choice
 of presentation and prefactor matching its whole normalized vector
 at every valid word. It is the same comparison used at three.
 No such global family is supplied here.
+
+## A changed-row estimate at the quartic primes
+
+[septic_square_product_floor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareFloor.lean) chooses a multiplier coprime to the fixed prime and an exponent program independently of the target vector. For positive trace height below the cutoff it feeds the quartic comparison to the selector estimate. At height zero the integral part of the source hypothesis suffices. Matching the target with the weighted source, paying the selector tariff and assembling the global family remain open.

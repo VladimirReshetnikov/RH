@@ -52,6 +52,15 @@ theorem prime_not_dvd_pred_power (p e : PTm n)
   have small := Euler.rem_small hp.andE₁ hp.andE₁
   exact .impI (succ_ne_zero' _ (small.wk.eqSymm.eqTrans (dvd_sub' pos.wk div.wk Prf.hyp0)))
 
+/-- A period given by m + 1 = p^e is prime to p. -/
+theorem prime_not_dvd_of_succ_power (p e m : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (he : Γ ⊢[PRAAx] le one e)
+    (size : Γ ⊢[PRAAx] succ m ≐ pw p e) :
+    Γ ⊢[PRAAx] neg (dvd p m) := by
+  have eq := succ_inj (size.eqTrans (Euler.N_pos (le_trans hp.andE₁ (le_base_pw he))))
+  exact .impI ((prime_not_dvd_pred_power p e hp he).wk.impE (dvd_congr eq.wk Prf.hyp0))
+
+#print axioms prime_not_dvd_of_succ_power
 #print axioms subst_recoveryExponent
 #print axioms recovery_exponent
 #print axioms prime_not_dvd_pred_power
