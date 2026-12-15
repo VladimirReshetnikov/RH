@@ -789,6 +789,11 @@ every d ≥ 1 and every base parameter S.
 [three_source_of_rational_grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeBaseDivisible.lean)
 requires only a rational table A integral at three and the value
 identity in item 2 with r = 5. It has no modular factorization or
-divisibility hypothesis. The vacuum still needs to be identified
-with this rational expression. The degree-zero integrality condition
-and the two determinant queries are separate obligations.
+divisibility hypothesis. [three_source_of_rational](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeRationalSource.lean)
+extends the result to every degree. At degree zero the only input
+is integrality at three of the constant coefficient G(0). Every word
+then has address zero and [natural scaling preserves integrality](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalWordTable.lean).
+
+For the actual vacuum it remains to prove the constant coefficient
+condition and the rational identity with an integral prefactor.
+Both determinant queries remain open.
