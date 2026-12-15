@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaBinPower
 
@@ -37,9 +38,7 @@ def errorPiece (p k F R S X U C j B : PTm n) :=
   monicMul (pw p k) F R S (correction p k F R S X U C j) B
 ipra_subst errorPiece [subst_monicMul,subst_correction]
 
-theorem scalar_right_congr (q F a : PTm n) {A B : PTm n} (e : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] scalarVector q F a A ≐ scalarVector q F a B := by
-  ipra_rw [e] using [subst_scalarVector]
+export LeanProofs.IPRA.Algebra.FiniteSeries (scalar_right_congr)
 
 /-- First take out the binomial multiplicity. The fixed parameter
 power can then be split between the two factors. -/
@@ -58,7 +57,6 @@ theorem piece_pair (p k F R S X d I i j A B : PTm n)
     (le_trans Common.one_le_two hq) hF).eqTrans ?_)
   exact scalar_right_congr _ _ _ (bin_power q F R S X p I i j A B hq hF hR)
 
-#print axioms scalar_right_congr
 #print axioms piece_pair
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
