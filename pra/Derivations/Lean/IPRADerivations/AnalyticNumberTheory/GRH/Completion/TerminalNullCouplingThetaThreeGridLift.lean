@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridInput
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicGridLift
+import IPRADerivations.Algebra.FiniteSeries.CyclicGridLift
 
 /-! # An explicit rational coefficient for the five-row product at three
 

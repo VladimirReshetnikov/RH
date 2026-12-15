@@ -54,6 +54,21 @@ theorem monic_packet_product (P R A B : PTm n) (hq : Γ ⊢[PRAAx] le two (modul
   exact monic_residue_word_product P (D+D) R (W A) (W B) hq hD hR (le_refl _)
     (pack_residue_vector_lt _ _ _ pos) (pack_residue_vector_lt _ _ _ pos)
 
+/-- Read the product of arbitrary vectors by packing the two inputs separately. -/
+theorem monic_product_of_dimensions (q D R P A B : PTm n)
+    (eq : Γ ⊢[PRAAx] modulus P ≐ q) (ed : Γ ⊢[PRAAx] width P ≐ D)
+    (hq : Γ ⊢[PRAAx] le two q)
+    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw q D)) :
+    Γ ⊢[PRAAx] productVector q (productTable P (monicProductWord q D R)) D A B ≐ residueWordVector q D (monicProductCode q D R A B) := by
+  have e := monic_packet_product P R A B (le_congr (.eqRefl _) eq.eqSymm hq)
+    (le_congr (.eqRefl _) ed.eqSymm hD) (lt_congr (.eqRefl _) (congrAp2 powF ed eq).eqSymm hR)
+  dsimp only at e
+  ipra_rw [eq,ed] at e using [subst_productVector,subst_productTable,subst_monicProductWord,
+    residueWordVector,subst_digitRows,subst_monicProductCode]
+  exact e
+
+#print axioms monic_product_of_dimensions
+
 open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement)
 
 theorem pack_project (p Q D I A : PTm n)

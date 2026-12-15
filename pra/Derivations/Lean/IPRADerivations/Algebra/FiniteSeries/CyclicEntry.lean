@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
+import IPRADerivations.Algebra.FiniteSeries.CyclicTensorModel
 import IPRADerivations.Algebra.FiniteSeries.RationalFourierCopies
 
 /-! # Exact rational representatives of all entries of the cyclic Fourier table -/
@@ -7,16 +7,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1250000
 set_option maxRecDepth 7800
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open MonicCoefficients
+open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot subst_weightedRoot weighted_root_lt)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Coefficients
-open Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
+  {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem cyclic_fourier_entry (p k m t K a h u : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -31,7 +33,7 @@ theorem cyclic_fourier_entry (p k m t K a h u : PTm n)
   have rel := weighted_root_lt q one m one (le_trans Common.one_le_two hq) pos
   have root := cyclic_packet_root q m hq hm
   exact cleared_power_basis_entry p k m R zero t Z K a h u hp hq pos rel root
-    (fun j hj => MonicBasis.generator_power q m R zero j hq hm rel hj) (fun _ => rfl) hh hu
+    (fun j hj => generator_power q m R zero j hq hm rel hj) (CoordinateCoefficients.coordinate_scale _ _ _) hh hu
 
 theorem cyclic_fourier_copy (p k m t K a w i j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -43,10 +45,10 @@ theorem cyclic_fourier_copy (p k m t K a w i j : PTm n)
       (entry (entry (rationalFourierCopies m t K a w) i) j)
       (entry (entry (copyMatrix q m t m w M) i) j) := by
   intro q M
-  exact cleared_fourier_copies p k m t K a w M i j hp rfl
+  exact cleared_fourier_copies p k m t K a w M i j hp (CoordinateCoefficients.coordinate_zero _ _)
     (fun h u => cyclic_fourier_entry p k m t K a h u hp hq hm) hi hj
 
 #print axioms cyclic_fourier_entry
 #print axioms cyclic_fourier_copy
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

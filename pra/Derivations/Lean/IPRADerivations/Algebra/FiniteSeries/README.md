@@ -228,6 +228,17 @@ to the base when the program lifts from there.
 [CyclicEvaluation](CyclicEvaluation.lean) removes the choice of root
 even when the program uses the entire extension algebra.
 
+### Cyclic products
+
+[CyclicOrbit](CyclicOrbit.lean) computes a product over one prime orbit.
+[CyclicGrid](CyclicGrid.lean) applies a single trace after multiplying all
+copies, assuming the period minus one is invertible.
+[CyclicTensorModel](CyclicTensorModel.lean) proves that the quotient by
+`X^m − 1` has the cyclic multiplication table. Its packet uses only the
+modulus and width. [CyclicEntry](CyclicEntry.lean) and
+[CyclicGridLift](CyclicGridLift.lean) use that table to lift a rational
+matrix product to prime-power precision.
+
 ## Solving an additive Frobenius equation
 
 For a prime `p`, the extra class `ModularCoefficients` requires a scalar

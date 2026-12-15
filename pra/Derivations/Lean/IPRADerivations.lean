@@ -385,7 +385,6 @@ import IPRADerivations.Algebra.FiniteSeries.RationalFourierPrefactor
 import IPRADerivations.Algebra.FiniteSeries.RationalCyclotomicFourier
 import IPRADerivations.Algebra.FiniteSeries.RationalFourierComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFourierSource
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicTensor
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
@@ -400,7 +399,6 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateMatrixRow
 import IPRADerivations.Algebra.FiniteSeries.CoordinateMatrixProduct
 import IPRADerivations.Algebra.FiniteSeries.CoordinateFourierGrid
 import IPRADerivations.Algebra.FiniteSeries.CoordinateTraceTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicGridLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridPower
@@ -474,6 +472,11 @@ import IPRADerivations.Algebra.FiniteSeries.CyclicPowerTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicTaylor
 import IPRADerivations.Algebra.FiniteSeries.CyclicWeighted
 import IPRADerivations.Algebra.FiniteSeries.CyclicEvaluation
+import IPRADerivations.Algebra.FiniteSeries.CyclicGrid
+import IPRADerivations.Algebra.FiniteSeries.CyclicOrbit
+import IPRADerivations.Algebra.FiniteSeries.CyclicGridLift
+import IPRADerivations.Algebra.FiniteSeries.CyclicTensorModel
+import IPRADerivations.Algebra.FiniteSeries.CyclicEntry
 import IPRADerivations.Algebra.FiniteSeries.QuarticParameter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
 import IPRADerivations.Algebra.FiniteSeries.MonicShift
@@ -704,7 +707,6 @@ import IPRADerivations.Algebra.FiniteSeries.PrimitiveLift
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.FourierEntries
 import IPRADerivations.Algebra.FiniteSeries.RationalFourierCopies
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicEntry
 import IPRADerivations.Algebra.FiniteSeries.MapFourier
 import IPRADerivations.Algebra.FiniteSeries.FourierSpecialize
 import IPRADerivations.Algebra.FiniteSeries.Convolution
@@ -1412,8 +1414,6 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidues
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitRank
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitPermutation
 import IPRADerivations.Algebra.FiniteSeries.NegativePowerRoutes
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeOrbit
 import IPRADerivations.Foundations.PowerDigit
 import IPRADerivations.Algebra.FiniteSeries.MapScalarPowerSeries

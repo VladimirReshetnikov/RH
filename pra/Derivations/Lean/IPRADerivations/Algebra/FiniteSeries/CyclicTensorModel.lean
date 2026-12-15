@@ -1,5 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.CoordinateTensor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
+import IPRADerivations.Algebra.FiniteSeries.PackedMonicProjection
+import IPRADerivations.Algebra.FiniteSeries.MonicRelations
+import IPRADerivations.Algebra.FiniteSeries.RootPowers
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
 
 /-! # The structure constants in the cyclic monic packet
@@ -11,31 +13,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 set_option maxRecDepth 7800
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open MonicCoefficients
+open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot subst_weightedRoot weighted_root_lt)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (power_digit subst_digit)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord monic_product_table_at subst_monicPowerWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthSelectedDeterminant (residue_word_vector_at)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry subst_basisProductEntry)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Coefficients
 open TerminalJetResidueProducts (equalResidueSlice)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
-open Primes (prime)
+open HeckeColengthResidueAlgebra (productVector)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
+  {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem cyclic_packet_root (q m : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) :
     let R := weightedRoot q one one
-    Γ ⊢[PRAAx] monicPower q m R zero (MonicBasis.basis q m one) m ≐ unit (monicPacket q m R zero) := by
+    Γ ⊢[PRAAx] coeffPower q m R zero (MonicBasis.basis q m one) m ≐ coeffUnit q m R zero := by
   intro R
   have pos := le_trans Common.one_le_two hm
   have rel := weighted_root_lt q one m one (le_trans Common.one_le_two hq) pos
@@ -46,23 +50,24 @@ theorem cyclic_packet_root (q m : PTm n)
 private theorem cyclic_multiply_basis (q m i j : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] monicMul q m (weightedRoot q one one) zero (MonicBasis.basis q m i) (MonicBasis.basis q m j) ≐
+    Γ ⊢[PRAAx] coeffMul q m (weightedRoot q one one) zero (MonicBasis.basis q m i) (MonicBasis.basis q m j) ≐
       MonicBasis.basis q m (rem (i+j) m) := by
   let R := weightedRoot q one one
   let Z := MonicBasis.basis q m one
   have pos := le_trans Common.one_le_two hm
   have rel := weighted_root_lt q one m one (le_trans Common.one_le_two hq) pos
   have root := cyclic_packet_root q m hq hm
-  refine (mul_pair_congr q m R zero (MonicBasis.generator_power q m R zero i hq hm rel hi).eqSymm
-    (MonicBasis.generator_power q m R zero j hq hm rel hj).eqSymm).eqTrans ?_
+  refine (mul_pair_congr q m R zero (generator_power q m R zero i hq hm rel hi).eqSymm
+    (generator_power q m R zero j hq hm rel hj).eqSymm).eqTrans ?_
   refine (coeff_power_add q m R zero Z i j hq pos rel).eqSymm.eqTrans ?_
   exact (root_power_rem q m R zero Z m (i+j) root).eqTrans
-    (MonicBasis.generator_power q m R zero _ hq hm rel (rem_lt _ _ pos))
+    (generator_power q m R zero _ hq hm rel (rem_lt _ _ pos))
 
 def cyclicPacketTable (q m : PTm n) :=
   let R := weightedRoot q one one
-  productTable (monicPacket q m R zero) (monicProductWord q m R)
-ipra_subst cyclicPacketTable [subst_productTable,subst_monicPacket,subst_monicProductWord,subst_weightedRoot]
+  productTable (pairT (pairT q m) zero) (monicProductWord q m R)
+omit [Coefficients] [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients] in
+ipra_subst cyclicPacketTable [subst_productTable,subst_pairT,subst_monicProductWord,subst_weightedRoot]
 
 theorem cyclic_packet_entry (q m i j l : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m)
@@ -70,19 +75,19 @@ theorem cyclic_packet_entry (q m i j l : PTm n)
     Γ ⊢[PRAAx] basisProductEntry (cyclicPacketTable q m) i j l ≐
       basisProductEntry (cyclicTensor m) i j l := by
   let R := weightedRoot q one one
-  let P := monicPacket q m R zero
+  let P := pairT (pairT q m) zero
   have pos := le_trans Common.one_le_two hm
   have h := le_trans Common.one_le_two hq
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q m (monicProductWord q m R) zero
-  have eq : Γ ⊢[PRAAx] modulus P ≐ q := fields.andE₁
-  have em : Γ ⊢[PRAAx] width P ≐ m := fields.andE₂.andE₁
+  have dims := fst_pair (Γ := Γ) (pairT q m) zero
+  have eq : Γ ⊢[PRAAx] modulus P ≐ q := (congrFst dims).eqTrans (fst_pair q m)
+  have em : Γ ⊢[PRAAx] width P ≐ m := (congrSnd dims).eqTrans (snd_pair q m)
   have e := monic_product_table_at P R i j l (le_congr (.eqRefl _) eq.eqSymm h)
     (le_congr (.eqRefl _) em.eqSymm pos) (lt_congr (.eqRefl _) em.eqSymm hi)
     (lt_congr (.eqRefl _) em.eqSymm hj) (lt_congr (.eqRefl _) em.eqSymm hl)
   dsimp only at e
   ipra_rw [eq,em] at e using [subst_basisProductEntry,subst_productTable,subst_monicProductWord,
     subst_digit,subst_monicPowerWord]
-  have prod := (MonicBasis.basis_product q m R zero i j hq pos (weighted_root_lt _ _ _ _ h pos) hi hj).eqSymm.eqTrans
+  have prod := (basis_product q m R zero i j hq pos (weighted_root_lt _ _ _ _ h pos) hi hj).eqSymm.eqTrans
     (cyclic_multiply_basis q m i j hq hm hi hj)
   refine e.eqTrans ((residue_word_vector_at q m _ l hl).eqSymm.eqTrans ?_)
   refine (entry_congr prod (.eqRefl _)).eqTrans ?_
@@ -96,15 +101,23 @@ theorem cyclic_packet_slice (q m l : PTm n)
   ipra_enter [hi,hj] with [hq,hm,hl] using [subst_cyclicPacketTable,subst_cyclicTensor]
   exact congrAp2 remF (cyclic_packet_entry _ _ _ _ _ hq hm hi hj hl) (.eqRefl _)
 
+variable [PackedMonicCoefficients]
+
 private theorem cyclic_coordinate (q m A B l : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hm : Γ ⊢[PRAAx] le two m) (hl : Γ ⊢[PRAAx] lt l m) :
-    Γ ⊢[PRAAx] entry (monicMul q m (weightedRoot q one one) zero A B) l ≐
+    Γ ⊢[PRAAx] entry (coeffMul q m (weightedRoot q one one) zero A B) l ≐
       entry (productVector q (cyclicTensor m) m A B) l := by
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q m
-    (monicProductWord q m (weightedRoot q one one)) zero
-  dsimp only [monicMul,monicPacket]
-  ipra_rw [fields.andE₁,fields.andE₂.andE₁] using [subst_entry,subst_productVector]
-  exact product_vector_entry_of_slice _ _ _ _ _ _ _ (le_trans Common.one_le_two hq) hl
+  let R := weightedRoot q one one
+  let P := pairT (pairT q m) zero
+  have dims := fst_pair (Γ := Γ) (pairT q m) zero
+  have pos := le_trans Common.one_le_two hm
+  have h := le_trans Common.one_le_two hq
+  have rel := weighted_root_lt q one m one h pos
+  have eq := monic_product_of_dimensions q m R P A B ((congrFst dims).eqTrans (fst_pair q m))
+    ((congrSnd dims).eqTrans (snd_pair q m)) hq pos rel
+  have prod := (PackedMonicCoefficients.read_product q m R zero A B hq pos rel).eqTrans eq.eqSymm
+  refine (entry_congr prod (.eqRefl _)).eqTrans ?_
+  exact product_vector_entry_of_slice _ _ _ _ _ _ _ h hl
     (cyclic_packet_slice _ _ _ hq hm hl)
 
 theorem cyclic_tensor_model (q m : PTm n)
@@ -119,7 +132,7 @@ theorem cleared_cyclic_product (p k c d m X Y A B : PTm n)
     (hx : Γ ⊢[PRAAx] clearedTable p k c m X A) (hy : Γ ⊢[PRAAx] clearedTable p k d m Y B) :
     let q := pw p k
     Γ ⊢[PRAAx] clearedTable p k (c*d) m (rationalProduct (cyclicTensor m) m X Y)
-      (monicMul q m (weightedRoot q one one) zero A B) := by
+      (coeffMul q m (weightedRoot q one one) zero A B) := by
   exact cleared_tensor_mul hp (cyclic_tensor_model _ _ hq hm) hx hy
 
 #print axioms cyclic_tensor_model
@@ -127,4 +140,4 @@ theorem cleared_cyclic_product (p k c d m X Y A B : PTm n)
 #print axioms cyclic_packet_entry
 #print axioms cleared_cyclic_product
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

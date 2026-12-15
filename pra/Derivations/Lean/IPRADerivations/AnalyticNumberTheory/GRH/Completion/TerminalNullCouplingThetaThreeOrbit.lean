@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCyclicGrid
+import IPRADerivations.Algebra.FiniteSeries.CyclicOrbit
+import IPRADerivations.Algebra.FiniteSeries.CyclicGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaQuarticSeparation
 
 /-! # Scalar recovery for the five Fourier rows at three

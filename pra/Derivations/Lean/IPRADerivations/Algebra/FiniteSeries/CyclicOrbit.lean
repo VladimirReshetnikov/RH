@@ -1,7 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaMonicExtensions
-import IPRADerivations.Algebra.FiniteSeries.MonicMatrixProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLinearProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
+import IPRADerivations.Algebra.FiniteSeries.CyclicPoint
+import IPRADerivations.Algebra.FiniteSeries.MonicVariables
+import IPRADerivations.Algebra.PolynomialWords.WeightedBinomial
 import IPRADerivations.Algebra.FiniteSeries.FourierProduct
 import IPRADerivations.Algebra.FiniteSeries.OrbitProductTrace
 
@@ -16,33 +15,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 2800000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
+open MonicCoefficients
+open LeanProofs.IPRA.Algebra.FiniteAlgebra
+open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot subst_weightedRoot weighted_root_lt)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueVectorSumFold (residueVectorSumFold subst_residueVectorSumFold)
 open Coefficients
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients]
+  {n : ℕ} {Γ : List (Fm PTm n)}
 
 def cyclicProduct (f : PTm 2) (q d L t m K a w c y : PTm n) :=
   fourierProduct f q m (weightedRoot q one one) zero (MonicBasis.basis q m one) d L t m K a w c y
+omit [Coefficients] [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients] in
 ipra_subst cyclicProduct [subst_fourierProduct,subst_weightedRoot,MonicBasis.subst_basis]
 
 theorem cyclic_product_image (f : PTm 2) (q F R S Z d L t m K a w c y h : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hm : Γ ⊢[PRAAx] le two m) (hc : Γ ⊢[PRAAx] lt c w) (hL : Γ ⊢[PRAAx] le L (t*w))
-    (root : Γ ⊢[PRAAx] monicPower q F R S Z m ≐ unit (monicPacket q F R S)) :
-    Γ ⊢[PRAAx] jetMap monicEvalBody (wordLength d L) (cyclicPoint q F R S Z m h)
+    (root : Γ ⊢[PRAAx] coeffPower q F R S Z m ≐ coeffUnit q F R S) :
+    Γ ⊢[PRAAx] jetMap packedEvalBody (wordLength d L) (cyclicPoint q F R S Z m h)
       (cyclicProduct f q d L t m K a w c y) ≐
-      fourierProduct f q F R S (monicPower q F R S Z h) d L t m K a w c y := by
+      fourierProduct f q F R S (coeffPower q F R S Z h) d L t m K a w c y := by
   have pos := le_trans Common.one_le_two hq
   have base := le_trans Common.one_le_two hm
   have bound := weighted_root_lt q one m one pos base
-  exact map_fourier_product monicEvalBody f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  exact map_fourier_product packedEvalBody f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     (monic_same_unit _ _ _ _ hq base bound) (monic_same_unit _ _ _ _ hq hF hR)
     (cyclic_hom q F R S Z m h hq hF hR hm root) (monic_eval_scales _ _ _ _ _ _ pos)
     (cyclic_generator q F R S Z m h hq hF hR hm) hm hc hL
@@ -53,8 +54,8 @@ theorem cyclic_fourier_product (f : PTm 2) (q F R S Z d L t b K a w c y u i : PT
     (hz : Γ ⊢[PRAAx] separatedPowers q F R S Z (succ b))
     (inv : Γ ⊢[PRAAx] rem (b*u) q ≐ one) (hi : Γ ⊢[PRAAx] lt i (wordLength d L)) :
     Γ ⊢[PRAAx] entry (fourierProduct f q F R S Z d L t (succ b) K a w c y) i ≐
-      scalarVector q F (traceScalar q b u (entry (cyclicProduct f q d L t (succ b) K a w c y) i))
-        (unit (monicPacket q F R S)) := by
+      coeffScale q F (traceScalar q b u (entry (cyclicProduct f q d L t (succ b) K a w c y) i))
+        (coeffUnit q F R S) := by
   refine orbit_product_descent fourierFactor _ _ _ _ _ _ _ _ _ _ _ hq hF hR hm hz inv hi ?_
   have root := hz.andE₁
   have size := hm.andE₁
@@ -66,4 +67,4 @@ theorem cyclic_fourier_product (f : PTm 2) (q F R S Z d L t b K a w c y u i : PT
 #print axioms cyclic_product_image
 #print axioms cyclic_fourier_product
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries
