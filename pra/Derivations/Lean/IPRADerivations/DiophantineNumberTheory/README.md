@@ -2,12 +2,12 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **229 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **230 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 ## Signed divisibility
 
-[Addition](Divisibility/Signed.lean), [finite sums](Divisibility/SignedSum.lean)
-and [weighted products](Divisibility/SignedProducts.lean) use a common
+[Addition](Divisibility/Signed.lean), [finite sums](Divisibility/SignedSum.lean),
+[weighted products](Divisibility/SignedProducts.lean) and [signed residues](Divisibility/SignedResidue.lean) use a common
 positive modulus. The product criterion checks only indices with a
 nonzero first factor.
 
