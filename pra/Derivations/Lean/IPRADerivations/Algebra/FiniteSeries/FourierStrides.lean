@@ -1,4 +1,4 @@
-import IPRADerivations.Algebra.FiniteSeries.MatrixPrograms
+import IPRADerivations.Algebra.FiniteSeries.MatrixRowProgram
 import IPRADerivations.Algebra.FiniteSeries.ProductStrides
 import IPRADerivations.Algebra.FiniteSeries.FourierRows
 
@@ -17,24 +17,6 @@ open_ipra
 open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
-
-def representsMatrix (g : PTm 2) (q F R S d L M x : PTm n) :=
-  Fm.all (inst2 g (var 0) (Syn.shift x) ≐ networkForm (Syn.shift q) (Syn.shift F)
-    (Syn.shift R) (Syn.shift S) (Syn.shift d) (Syn.shift L) (Syn.shift M) (var 0))
-omit [Coefficients] in
-ipra_subst representsMatrix [subst_inst2,subst_networkForm,Syn.subst_shift,Syn.shift_subst]
-
-theorem represents_matrix_at (g : PTm 2) (q F R S d L M x i : PTm n)
-    (rows : Γ ⊢[PRAAx] representsMatrix g q F R S d L M x) :
-    Γ ⊢[PRAAx] inst2 g i x ≐ networkForm q F R S d L M i := by
-  ipra_elim rows at i using [representsMatrix,subst_inst2,subst_networkForm]
-
-theorem matrix_program_rows {Δ : List (Fm PTm 1)} (q F R S d L M : PTm 1) :
-    Δ ⊢[PRAAx] representsMatrix (matrixProgram q F R S d L M) q F R S d L M (var 0) := by
-  unfold representsMatrix
-  ipra_enter
-  rw [inst2_vars]
-  exact .eqRefl _
 
 def formStrideData (q F R S d L w m x A : PTm n) :=
   strideProductData q F R S (wordLength d L) w m (tripleData q F R S d L A x)
@@ -68,8 +50,6 @@ theorem fourier_product_stride (f g : PTm 2) (q F R S Z d L t m K a w c y x : PT
     ((represents_matrix_at _ _ _ _ _ _ _ _ _ _ rows).eqTrans
       (fourier_argument_row _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hF hR hm hh hc hL).eqSymm) (.eqRefl _)
 
-#print axioms represents_matrix_at
-#print axioms matrix_program_rows
 #print axioms form_product_strides
 #print axioms fourier_product_stride
 

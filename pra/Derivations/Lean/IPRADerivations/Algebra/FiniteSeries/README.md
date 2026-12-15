@@ -897,6 +897,10 @@ The same statement holds in any fixed copy.
 [ProductStrides](ProductStrides.lean) then groups the factors by their
 index modulo the width. [FourierStrides](FourierStrides.lean) shows that
 one such group of matrix substitutions is the Fourier orbit product.
+[MatrixRowProgram](MatrixRowProgram.lean) packs matrix parameters so
+the program works under additional binders. [FourierGrid](FourierGrid.lean)
+transports the complete matrix product when the generator maps to any
+nonidentity power of a root of prime period.
 
 [ScalarCoordinates](ScalarCoordinates.lean) transports an entire table of
 scaled initial coordinates along a coefficient map preserving natural scalars.

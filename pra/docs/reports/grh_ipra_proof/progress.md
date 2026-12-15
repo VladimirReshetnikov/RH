@@ -672,5 +672,14 @@ If A is one entry computed there, the entry in the extension is
 (5 A₀ − A(1))/4 times its unit. The product is already normalized.
 
 This removes the common-table hypothesis for these factors.
-The comparison with the indexed rows of the full matrix, the rational
-lift, and the original vacuum identification remain open.
+
+[three_grid_scalar](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeOrbit.lean)
+now gives the same formula for the full product in matrix order.
+Group the factors by the remainder of the row index modulo the
+number of copies. Evaluation at each nonidentity power of the root
+permutes the factors in each group. This yields the same full product
+each time, so a single trace suffices, including for an empty family.
+
+The computation uses a scalar input sequence times the coefficient
+unit. The rational lift, the change of scale to the required parameter,
+and the identification with the original vacuum remain open.
