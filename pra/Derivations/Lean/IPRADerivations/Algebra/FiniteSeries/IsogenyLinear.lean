@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIsogenyDivision
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIsogenyEquation
+import IPRADerivations.Algebra.FiniteSeries.IsogenyEquation
+import IPRADerivations.Algebra.FiniteSeries.DividedParameter
 import IPRADerivations.Algebra.FiniteSeries.MonomialOrder
 
 /-! # Recovering the tangent after division
@@ -11,22 +11,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
+open Coefficients CoordinateCoefficients
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open HeckeColengthResidueAdd (sumVector subst_sumVector)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (packet_scalar_cancel)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem divided_vanish (q p D d A Y : PTm n)
     (low : Γ ⊢[PRAAx] jetVanish q D (succ d) A one)
@@ -42,26 +37,27 @@ theorem divided_vanish (q p D d A Y : PTm n)
   refine Prf.eqTrans ?_ (row.eqSymm.eqTrans (jet_vanish_at _ _ _ _ _ _ low hi early))
   ipra_rw [z,pw_zero] using [subst_coeffScale,subst_entry,pw]
 
-theorem divided_linear (p d D I R S U V P A E Y : PTm n)
+theorem divided_linear [CoordinateCoefficients] (p d D I R S r s P A E Y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one d)
-    (packet : Γ ⊢[PRAAx] parameterPacket (pw p (d+d)) p D I R S U V)
+    (bound : Γ ⊢[PRAAx] le I D)
+    (hom : Γ ⊢[PRAAx] coeffHom projectBody (pw p (d+d)) D R S p I r s (pairT p I))
     (eq : Γ ⊢[PRAAx] isogenyEquation (pw p (d+d)) p D R S d P A E)
     (dil : Γ ⊢[PRAAx] A ≐ jetDilation (pw p (d+d)) D (succ d) p Y) :
-    Γ ⊢[PRAAx] entry (projectJet p I (succ d) Y) one ≐ unit (monicPacket p I zero zero) := by
+    Γ ⊢[PRAAx] entry (projectJet p I (succ d) Y) one ≐ coeffUnit p I r s := by
   have hi := Common.lt_succ_of_le hd
   have read := (entry_congr dil (.eqRefl one)).eqTrans (jet_dilation_at _ _ _ _ _ _ hi)
   ipra_rw [Common.pw_one] at read using [subst_coeffScale]
   have hsmall : Γ ⊢[PRAAx] lt p (pw p (d+d)) :=
     lt_congr (Common.pw_one p) (.eqRefl _) (WeightedMangoldt.pw_lt_exp hp.andE₁
       (le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add hd hd)))
-  have bound := packet.andE₂.andE₂.andE₂.andE₂
+  have scale := read.eqSymm.eqTrans eq.andE₂.andE₂.andE₁
+  rw [coordinate_scale,coordinate_scale] at scale
   have tangent := packet_scalar_cancel p (d+d) D I p _ _ hp (le_trans Common.one_le_two hp.andE₁)
-    hsmall bound.andE₁ (read.eqSymm.eqTrans eq.andE₂.andE₂.andE₁)
+    hsmall bound scale
   refine (project_jet_at _ _ _ _ _ hi).eqTrans (tangent.eqTrans ?_)
-  exact project_unit _ _ _ _ _ _ _ hp.andE₁ packet.andE₂.andE₁
-    packet.andE₂.andE₂.andE₂.andE₁ bound.andE₁ bound.andE₂.andE₂.andE₁
+  exact (project_body _ _ _).eqSymm.eqTrans hom.andE₂.andE₁
 
 #print axioms divided_vanish
 #print axioms divided_linear
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

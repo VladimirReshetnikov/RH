@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIsogenyStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaIsogenyLinear
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectRow
+import IPRADerivations.Algebra.FiniteSeries.IsogenyStep
+import IPRADerivations.Algebra.FiniteSeries.IsogenyLinear
 import IPRADerivations.Algebra.FiniteSeries.EvaluationMap
 import IPRADerivations.Algebra.FiniteSeries.EvaluationTruncatedPower
 
@@ -14,42 +13,36 @@ set_option autoImplicit false
 set_option maxHeartbeats 2200000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Algebra
+open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
-open Fermat (subst_prime)
-open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector)
-open HeckeColengthResidueScalar (scalar_vector_multiply)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open HeckeColengthResidueAdd (sumVector subst_sumVector)
-open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough same_through_induct same_through_at)
+open Coefficients CoordinateCoefficients
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
+open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem project_parameter_power (q p D I R S U V d Y E m : PTm n)
-    (packet : Γ ⊢[PRAAx] parameterPacket q p D I R S U V)
+theorem project_parameter_power (q p D I R S r s d Y E m : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (lo : Γ ⊢[PRAAx] le one I)
+    (hr : Γ ⊢[PRAAx] lt r (pw p I))
+    (hom : Γ ⊢[PRAAx] coeffHom projectBody q D R S p I r s (pairT p I))
     (low : Γ ⊢[PRAAx] jetVanish q D (succ d) Y one)
     (red : Γ ⊢[PRAAx] projectJet p I (succ d) E ≐
-      jetMonomial p I (succ d) m (unit (monicPacket p I zero zero))) :
+      jetMonomial p I (succ d) m (coeffUnit p I r s)) :
     Γ ⊢[PRAAx] projectJet p I (succ d) (evalJet q D R S d (succ d) Y E) ≐
-      jetPower p I zero zero (succ d) (projectJet p I (succ d) Y) m := by
-  have hom := packet_hom _ _ _ _ _ _ _ _ packet
+      jetPower p I r s (succ d) (projectJet p I (succ d) Y) m := by
   refine (jet_map_eval _ _ _ _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans ?_
   refine (eval_jet_congr _ _ _ _ _ _ (.eqRefl _) red).eqTrans ?_
-  exact eval_jet_monomial_truncated _ _ _ _ _ _ _ packet.andE₁ packet.andE₂.andE₂.andE₂.andE₁
-    (pw_one_le (le_trans Common.one_le_two packet.andE₁) I)
+  exact eval_jet_monomial_truncated _ _ _ _ _ _ _ hp lo hr
     (jet_map_vanish _ _ _ _ _ _ _ _ _ _ _ _ _ hom low)
 
-theorem isogeny_project_at (p d D I R S U V P K A E Y j : PTm n)
+theorem isogeny_project_at [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
+    (p d D I R S r s P K t A E Y j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
-    (packet : Γ ⊢[PRAAx] parameterPacket (pw p (d+d)) p D I R S U V)
-    (factor : Γ ⊢[PRAAx] isogenyFactor (pw p (d+d)) p D I R S P K)
+    (data : Γ ⊢[PRAAx] isogenyReduction (pw p (d+d)) p D I R S r s P K t)
     (eq : Γ ⊢[PRAAx] isogenyEquation (pw p (d+d)) p D R S d P A E)
     (dil : Γ ⊢[PRAAx] A ≐ jetDilation (pw p (d+d)) D (succ d) p Y)
     (y : Γ ⊢[PRAAx] Y ≐ dividedParameter (pw p (d+d)) p D d A)
@@ -66,9 +59,9 @@ theorem isogeny_project_at (p d D I R S U V P K A E Y j : PTm n)
   have prev := Common.le_of_lt_succ (a := one) (le_congr (.eqRefl _) pos high)
   have room := Common.le_of_lt_succ (lt_congr pos (.eqRefl _) hj)
   ipra_rw [y,pos] using [subst_projectJet,subst_evalJet,subst_entry]
-  exact (isogeny_step _ _ _ _ _ _ _ _ _ _ _ _ _ hp packet factor eq prev room prior).andE₂
+  exact (isogeny_step_of_reduction _ _ _ _ _ _ _ _ _ _ _ _ _ _ hp data eq prev room prior).andE₂
 
-theorem project_zero_add (p I N A : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
+theorem project_zero_add [CoordinateCoefficients] (p I N A : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
     let B := projectJet p I N A
     Γ ⊢[PRAAx] jetAdd p I N (jetZero p I N) B ≐ B := by
   intro B
@@ -77,10 +70,14 @@ theorem project_zero_add (p I N A : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
   ipra_enter [hi] with [hp] using [subst_jetAdd,subst_jetZero,subst_projectJet]
   refine (jet_add_at _ _ _ _ _ _ hi).eqTrans ?_
   refine (sum_congr _ _ (jet_zero_at _ _ _ _ hi) (project_jet_at _ _ _ _ _ hi)).eqTrans ?_
-  exact (zero_scalar _ _ _ _ hp).eqTrans (project_jet_at _ _ _ _ _ hi).eqSymm
+  refine Prf.eqTrans ?_ (project_jet_at _ _ _ _ _ hi).eqSymm
+  ipra_scope i sh Δ shifting [p,I,A]
+  have add := zero_scalar p' I' one (entry A' i) hp
+  rw [coordinate_scale] at add
+  exact add
 
 #print axioms project_parameter_power
 #print axioms isogeny_project_at
 #print axioms project_zero_add
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.FiniteSeries

@@ -60,6 +60,15 @@ modulo the residue characteristic. [IsogenyStep](IsogenyStep.lean)
 proves the exact dilation identity by induction on prefixes.
 The projected relation may be nonzero.
 
+[IsogenyLinear](IsogenyLinear.lean) recovers the tangent of the
+divided parameter. [IsogenyProjection](IsogenyProjection.lean)
+and [IsogenyResidue](IsogenyResidue.lean) prove that if the nonlinear
+part reduces to a unit monomial of degree `m ≥ 2`, the reduced
+parameter satisfies `B = z + B^m`. This includes `m` above the cutoff.
+[UnscaledIsogeny](UnscaledIsogeny.lean) derives the recurrence from
+an endomorphism and a specified parameter. Its vanishing exponent
+and the projected width can differ.
+
 ## Choosing a result
 
 | Task | Modules |
