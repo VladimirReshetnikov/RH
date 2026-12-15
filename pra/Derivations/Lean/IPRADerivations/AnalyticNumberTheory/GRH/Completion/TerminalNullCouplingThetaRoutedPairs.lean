@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.MatrixForms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectAtom
 
 /-! Each occurrence in the routed sum pairs a powered source variable
@@ -18,26 +19,8 @@ open HeckeColengthResidueProductUnits (monic_residue_unit_square)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def packedVariable (p I d L u : PTm n) :=
-  jetMonomial p I (wordLength d L) (FiniteSeries.wordIndex d L (pw (succ d) u) one)
-    (unit (monicPacket p I zero zero))
-ipra_subst packedVariable [subst_jetMonomial,subst_wordLength,subst_wordIndex,pw,subst_unit,subst_monicPacket]
-
-theorem packed_variable_pair (p I d L u v k : PTm n)
-    (hp : Γ ⊢[PRAAx] le two p) (hI : Γ ⊢[PRAAx] le one I) :
-    let N := wordLength d L
-    Γ ⊢[PRAAx] jetMul p I zero zero N (jetPower p I zero zero N (packedVariable p I d L u) k)
-      (packedVariable p I d L v) ≐ jetMonomial p I N
-      (FiniteSeries.wordIndex d L (letterIndex d u v k) (k+one)) (unit (monicPacket p I zero zero)) := by
-  have pos := le_trans Common.one_le_two hp
-  have hR := pw_one_le pos I
-  unfold packedVariable
-  refine (jet_mul_congr _ _ _ _ _ (jet_monomial_power _ _ _ _ _ _ _ _ pos) (.eqRefl _)).eqTrans ?_
-  refine (jet_monomial_mul _ _ _ _ _ _ _ _ _ pos).eqTrans (jet_monomial_congr _ _ _ ?_ ?_)
-  · unfold FiniteSeries.wordIndex letterIndex
-    ipra_ring
-  · exact (product_congr _ _ _ (monic_unit_power p I zero zero k hp hI hR) (.eqRefl _)).eqTrans
-      (monic_residue_unit_square p I zero zero hp hI hR)
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (packedVariable subst_packedVariable packed_variable_pair)
 
 def routedPairsData (p d Q b m T e I : PTm n) :=
   pairT (pairT (pairT p I) (pairT d (volume Q b m))) (pairT (pairT (b*m) T) e)
@@ -86,8 +69,6 @@ theorem routed_sum_pairs (p d Q b m T e I : PTm n)
     exact (monic_unit_action p' I' zero zero _ hp hI hR).eqSymm.eqTrans
       (monic_residue_unit_square _ _ _ _ hp hI hR)
 
-#print axioms subst_packedVariable
-#print axioms packed_variable_pair
 #print axioms subst_routedPairsData
 #print axioms routed_pair_at
 #print axioms routed_sum_pairs

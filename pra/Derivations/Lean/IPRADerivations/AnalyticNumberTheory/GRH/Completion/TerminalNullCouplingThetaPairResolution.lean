@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteSeries.MatrixPrograms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaGramRoute
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFrobenius
 import IPRADerivations.Algebra.FiniteSeries.PairingColumns
@@ -24,9 +25,11 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def networkForm (p I R S d L M h : PTm n) :=
-  linearForm p I R S (wordLength d L) L (entry M h) (variableTable p I d L)
-ipra_subst networkForm [subst_linearForm,subst_wordLength,subst_variableTable,subst_entry]
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (networkForm subst_networkForm packed_variable_support packed_variable_homogeneous
+   network_form_support network_form_homogeneous network_form_vanish matrixProgram
+   correctionProgram matrix_program_at correction_program_at correctionOrder
+   subst_correctionOrder matrix_correction_order)
 
 theorem pair_resolution (p I R S d Q b m T B e M W H : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hI : Γ ⊢[PRAAx] le one I) (hR : Γ ⊢[PRAAx] lt R (pw p I))

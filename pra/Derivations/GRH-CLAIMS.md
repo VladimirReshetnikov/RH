@@ -5631,9 +5631,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaPairAlgebra`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPairAlgebra.lean) | Show that a pair of packed variables gives the same series for every valid monic relation at fixed modulus and width. |
 | [`GRH/Completion/TerminalNullCouplingThetaGramRoute`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGramRoute.lean) | Resolve each packed variable to its partner using a row of the weighted Frobenius Gram matrix, allowing a residue field extension. |
 | [`GRH/Completion/TerminalNullCouplingThetaPairResolution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPairResolution.lean) | Derive the routed coupling as a sum of powers of linear forms times the original forms, with integer multiplicities, given the scalar resolution and site permutation. |
-| [`GRH/Completion/TerminalNullCouplingThetaFormOrder`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormOrder.lean) | Prove that each network form has zero constant block, regardless of its matrix or the truncation degree. |
-| [`GRH/Completion/TerminalNullCouplingThetaFormHomogeneous`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormHomogeneous.lean) | Prove that every packed network form is supported and homogeneous of degree one. |
-| [`GRH/Completion/TerminalNullCouplingThetaMatrixPrograms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixPrograms.lean) | Generate the form and its correction from one matrix and an order-two coefficient list. |
 | [`GRH/Completion/TerminalNullCouplingThetaMatrixInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixInputs.lean) | Obtain the support, vanishing and projected slope identities for the whole matrix from a common coefficient list. |
 | [`GRH/Completion/TerminalNullCouplingThetaMatrixJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixJet.lean) | Prove the comparison with computed network forms and one univariate slope test for the matrix. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean) | Use the least digit count from the factorial estimate for the cutoff in both positive-degree curve expansions. |
@@ -12934,7 +12931,7 @@ under the arithmetic, scale and source hypotheses.
 
 **Using the local recurrence on each form.** For positive degree take
 [the least digit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean) `T` with `d < p^T`.
-The [order of a packed form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormOrder.lean) and the
+The [order of a packed form](Lean/IPRADerivations/Algebra/FiniteSeries/MatrixForms.lean) and the
 [upper bound on its square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormSquare.lean) give the support
 conditions for the expansion on the scaled form. The
 [inert](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertForm.lean) and [ramified](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedForm.lean)
@@ -13050,7 +13047,7 @@ derivative](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNul
 [velocity coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean) in the original
 coefficient algebra. By [weighted Taylor evaluation](Lean/IPRADerivations/Algebra/FiniteSeries/TaylorWeights.lean)
 this suffices for `D(A) = ΠU` on every linear form. The
-[form and correction programs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixPrograms.lean) give support
+[form and correction programs](Lean/IPRADerivations/Algebra/FiniteSeries/MatrixPrograms.lean) give support
 and order from the matrix and two initial zeros.
 [`comparison_of_matrix_jet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixJet.lean) requires one such
 coefficient list, the matrix, the curve constants, the projected

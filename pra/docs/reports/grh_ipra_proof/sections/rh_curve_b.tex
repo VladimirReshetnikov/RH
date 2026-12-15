@@ -202,7 +202,7 @@ at each form. The predicate \code{matrixJet} of the theorem asks, besides the co
 
 Work at precision \texttt{q\ =\ p\^{}(2d)}, for positive cutoff \texttt{d}. Write \texttt{B} for
 a linear form given by one row of the matrix, \texttt{X} for the parameter
-in the coefficient algebra and \texttt{Z\ =\ X\ B}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormHomogeneous.lean}{packed variables
+in the coefficient algebra and \texttt{Z\ =\ X\ B}. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MatrixForms.lean}{packed variables
 and their linear combinations} (\code{packed_variable_homogeneous}, \code{network_form_homogeneous}) are supported
 and homogeneous of degree one. Let \texttt{δ} multiply each term by its
 total degree.
@@ -244,7 +244,7 @@ weight constant on every surviving term of \texttt{B\^{}j}.
 (\code{slope_agreement_of_rows}).
 The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSlope.lean}{two logarithmic equations} (\code{curve_projected_slopes}) can be
 \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SlopeMatch.lean}{transported together} (\code{projected_slopes_map}) in the inert case.
-The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixPrograms.lean}{matrix programs} (\code{matrixProgram}, \code{correctionProgram}) compute both \texttt{B} and
+The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MatrixPrograms.lean}{matrix programs} (\code{matrixProgram}, \code{correctionProgram}) compute both \texttt{B} and
 \texttt{A} and supply support and order. The \href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaMatrixInputs.lean}{matrix reduction} (\code{slope_inputs_of_matrix}, \code{curve_rows_of_reduced})
 keeps the reduced equations, the projection of \texttt{A} and the integral
 twist relation as separate per-form obligations.

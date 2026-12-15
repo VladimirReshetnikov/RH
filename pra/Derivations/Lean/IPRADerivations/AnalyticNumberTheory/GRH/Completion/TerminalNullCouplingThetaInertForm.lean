@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.GapPrecision
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFormOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.Algebra.FiniteSeries.GapProgression
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedExponent
 import IPRADerivations.Algebra.FiniteSeries.GapCutoff

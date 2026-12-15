@@ -25,19 +25,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequ
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def variableBody : PTm 2 :=
-  let x := fstT (var 1)
-  let y := sndT (var 1)
-  packedVariable (fstT x) (sndT x) (fstT y) (sndT y) (var 0)
-
-def variableTable (p I d L : PTm n) :=
-  sequence variableBody L (pairT (pairT p I) (pairT d L))
-ipra_subst variableTable [subst_sequence]
-
-theorem variable_at (p I d L u : PTm n) (hu : Γ ⊢[PRAAx] lt u L) :
-    Γ ⊢[PRAAx] entry (variableTable p I d L) u ≐ packedVariable p I d L u := by
-  refine (sequence_decode variableBody hu).eqTrans ?_
-  ipra_eval [variableBody,subst_packedVariable]
+export LeanProofs.IPRA.Algebra.FiniteSeries
+  (variableBody variableTable subst_variableTable variable_at)
 
 /-- The only matrix input for one edge. There is no dependence on
 the degree of the jet or on its word addresses. -/
@@ -72,7 +61,6 @@ theorem resolved_variable (p I R S d Q b m T B e M W H u : PTm n)
   refine (jet_act_congr _ _ _ _ _ (.eqRefl _) ((variable_at p I d L _ hv).eqTrans full)).eqTrans ?_
   exact (jet_act_unit_monomial _ _ _ _ _ _ hp hI hR).eqTrans full.eqSymm
 
-#print axioms variable_at
 #print axioms gram_route_at
 #print axioms resolved_variable
 
