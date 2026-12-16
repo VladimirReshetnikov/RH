@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitPrograms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDimension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicRankCases
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitDualAction
@@ -7,7 +8,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitDualAction
 The supply guard fixes the residue prime and the numerical range.
 The marked chart and its counts supply the dimension comparison.
 Only the two transports and their adjoint law concern the action
-on residue coordinates. -/
+on residue coordinates. A finite listing computes the scalar test
+and its labels. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1450000
@@ -17,13 +19,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Slots
-  (readCount state space transports adjointOn)
+  (space transports adjointOn)
+open LeanProofs.IPRA.Combinatorics.WeightedTests
 open LeanProofs.IPRA.Analysis.RationalProjectedEnergy (OrbitTests)
 open LeanProofs.IPRA.Analysis.RationalSymmetricFactorization (symmetric positivePivots)
-open LeanProofs.IPRA.Analysis.RationalProjectedEnergy.OrbitTests.Assignment (matrices matrixLaws_of_adjoint)
-open SpreadLinkLabels (labels)
+open LeanProofs.IPRA.Analysis.RationalProjectedEnergy.OrbitTests.Assignment (matrixLaws_of_adjoint)
 open SpreadLinkFilling (bessel range)
-open SpreadRamifiedOrbit (atPrime check_from_matrices)
+open SpreadRamifiedOrbit (check_from_matrices)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
@@ -36,8 +38,8 @@ open SpreadLinkChosenPrime (rank)
 open SpreadLinkPrincipal (first second)
 open FinalLevelPlaceCount (fullCount)
 
-theorem orbit_of_supply (r : Request) (t : PTm 1) (c : Charts) (O : OrbitTests 1)
-    (C E L P U inv F save load : PTm 2) (G H A N m s v y u K w x D J z t₀ : PTm 1)
+theorem orbit_of_supply (r : Request) (t : PTm 1) (c : Charts)
+    (C E L P U inv F Q : PTm 2) (G H A N m s v y u K w x h J z : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
@@ -49,35 +51,40 @@ theorem orbit_of_supply (r : Request) (t : PTm 1) (c : Charts) (O : OrbitTests 1
     let p := second σ.twist M b W
     let f := fullCount (num 18480) X
     let ρ := rank (nearRank X)
-    let T := { O with level := sourceRank X }
-    let R := atPrime T q ρ
-    let B := matrices C E
-    let a := space q R.dimension z
-    let S := R.assigned B U G H A N m s b y q ρ f (state q R.dimension (pw q ρ) a) t₀
-    let i := S.selected U G H A N m s b y
-    let J₀ := bessel q p T.level f ρ D
+    let k := sourceRank X
+    let d := k+(two*ρ+one)
+    let D := succ h
+    let J₀ := bessel q p k f ρ D
+    let Z := pw (q*p) f*J₀
+    let T := OrbitTests.programs C E U F Q G H A N m s b y K w k q ρ f d z Z x
+    let a := space q d z
     let step := dimensionStep σ j c N s v D J
-    [r.supplyGuard t] ⊢[PRAAx] step.geometry ⟶ step.counts ⟶ symmetric H s ⟶ positivePivots H s ⟶
-      transports inv C L N q R.dimension f u a ⟶ transports inv E P N q R.dimension f u a ⟶
-      adjointOn L P N q R.dimension f a ⟶
-      (S.screened B.tests readCount).rankCases U F G H A N m s v b y K w (J₀*s) q ρ f
-        (labels save load S.fixer S.scalar (pw (q*p) f*J₀) N
-          (pairT i S.fixerArg) S.testArg x) ⟶
-      ((S.screened B.tests readCount).withPieces F s K w).check U inv G H A N m s v b y u := by
-  intro σ X j b M W q p f ρ T R B a S i J₀ step
+    [r.supplyGuard t] ⊢[PRAAx] step.geometry ⟶ step.counts ⟶ le one N ⟶
+      symmetric H s ⟶ positivePivots H s ⟶
+      transports inv C L N q d f u a ⟶ transports inv E P N q d f u a ⟶
+      adjointOn L P N q d f a ⟶
+      T.rankMoments U F G H A N m s v b y K w (J₀*s) q ρ f ⟶ T.check U inv G H A N m s v b y u := by
+  intro σ X j b M W q p f ρ k d D J₀ Z T a step
   have clocks := clocks_of_supply r t hN
-  have field := (fields_of_supply r t hN).andE₁
-  have bounds : [r.supplyGuard t] ⊢[PRAAx] range b q p (fieldPrime σ j) T.level f ρ := by
+  have fields := fields_of_supply r t hN
+  have field := fields.andE₁
+  have bounds : [r.supplyGuard t] ⊢[PRAAx] range b q p (fieldPrime σ j) k f ρ := by
     unfold f
     rw [← query_modulus r]
     exact clocks.andE₁.andE₁
   have dim := dimension_of_clocks σ j c N s v D J (query_modulus r) clocks
-  ipra_enter [geom,counts,hs,hp,left,right,adj,cases] with [field,bounds,dim]
+  have hM := Common.one_le_mul q p (le_trans Common.one_le_two field.andE₁)
+    (le_trans Common.one_le_two fields.andE₂.andE₁)
+  have hZ : [r.supplyGuard t] ⊢[PRAAx] le one Z :=
+    Common.one_le_mul _ _ (pw_one_le hM f) (Common.one_le_mul _ _ (Common.one_le_succ h) (pw_one_le hM _))
+  ipra_enter [geom,counts,order,hs,hp,left,right,adj,cases] with [field,bounds,dim,hZ]
+  have lab := OrbitTests.programs_labels C E U F Q G H A m s b y K w k q ρ f d z x hZ order
+  let t₀ := Listing.data Z N x
   exact check_from_matrices (T := T) (U := U) (inv := inv) (C := C) (E := E) (F := F)
-    (save := save) (load := load) (x := x) (z := z) (t := t₀) (G := G) (A := A)
+    (save := Listing.save Q) (load := Listing.load Q) (x := t₀) (z := z) (t := t₀) (G := G) (A := A)
     (m := m) (y := y) (K := K) (w := w) (u := u) (N := N) (v := v) (D := D) (J := J)
     hs hp field bounds ((dim.impE geom).impE counts)
-    (matrixLaws_of_adjoint field.andE₁ left right adj) cases
+    (matrixLaws_of_adjoint field.andE₁ left right adj) (.andI (.impI lab.wk) cases)
 
 #print axioms orbit_of_supply
 

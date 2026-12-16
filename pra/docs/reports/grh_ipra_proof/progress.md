@@ -3128,3 +3128,18 @@ ordinary modulus and the same place count as the dual actions.
 The resulting iPRA implication still needs the marked geometry and
 counts, positivity of the metric, two transports, their adjoint law
 and the moment estimates at the selected rank.
+
+## Compute the labels of the exceptional elements
+
+[labels_of_list](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadImageLabels.lean)
+uses the first matching index. Repetitions are allowed. Every listed
+element passes the test, and for a positive list length and group order
+every accepted element is recovered from a bounded label.
+
+[orbit_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRankCases.lean)
+now constructs the orbit programs and uses the two selected primes to
+prove the label capacity positive for a positive Levi order. The remaining
+terminal estimate is on the complement of the supplied list. We still
+need a list covering the scalar cosets and the weighted estimates.
+[fixer_read_of_full](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentFull.lean)
+gives equality of the actual readings at every place in the full case.
