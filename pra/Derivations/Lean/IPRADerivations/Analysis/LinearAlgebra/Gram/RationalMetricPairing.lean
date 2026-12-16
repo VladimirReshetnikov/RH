@@ -18,21 +18,29 @@ def pairing (G X Y b m : PTm n) := matMul (matMul (transpose X b m) G m b b) Y m
 
 ipra_subst pairing [subst_matMul,subst_transpose]
 
+/-- An isometry preserves the pairing between two column families. -/
+theorem pairing_isometry (G H U X Y a b m : PTm n)
+    (hu : Γ ⊢[PRAAx] matEq (metricGram G U a b) H b b) :
+    Γ ⊢[PRAAx] matEq (pairing H X Y b m)
+      (pairing G (matMul U X a b m) (matMul U Y a b m) a m) m m := by
+  let T := transpose X b m
+  let S := transpose U a b
+  have left := matEq_trans (matMul_congr_right T m b b (matEq_symm hu))
+    (matEq_symm (matMul_assoc T (matMul S G b a a) U m b a b))
+  have adj := matEq_trans (matMul_congr_left G m a a (transpose_matMul (Γ := Γ) U X a b m))
+    (matMul_assoc T S G m b a a)
+  exact matEq_trans (matMul_congr_left Y m b m left)
+    (matEq_trans (matMul_assoc _ U Y m a b m)
+      (matMul_congr_left _ m a m (matEq_symm adj)))
+
 /-- Apply the same factor L to both families of columns when G = Lᵀ H L. -/
 theorem pairing_factor (G L H X Y b m : PTm n)
     (fac : Γ ⊢[PRAAx] matEq G (metricGram H L b b) b b) :
     Γ ⊢[PRAAx] matEq (pairing G X Y b m)
-      (pairing H (matMul L X b b m) (matMul L Y b b m) b m) m m := by
-  let T := transpose X b m
-  let S := transpose L b b
-  have left := matEq_trans (matMul_congr_right T m b b fac)
-    (matEq_symm (matMul_assoc T (matMul S H b b b) L m b b b))
-  have adj := matEq_trans (matMul_congr_left H m b b (transpose_matMul (Γ := Γ) L X b b m))
-    (matMul_assoc T S H m b b b)
-  exact matEq_trans (matMul_congr_left Y m b m left)
-    (matEq_trans (matMul_assoc _ L Y m b b m)
-      (matMul_congr_left _ m b m (matEq_symm adj)))
+      (pairing H (matMul L X b b m) (matMul L Y b b m) b m) m m :=
+  pairing_isometry H G L X Y b b m (matEq_symm fac)
 
+#print axioms pairing_isometry
 #print axioms pairing_factor
 
 end LeanProofs.IPRA.Analysis.RationalMetricPairing

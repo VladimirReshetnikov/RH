@@ -3678,3 +3678,18 @@ uses the two local inequalities alone.
 
 Constructing these matrices and local restrictions from the
 lattice programs and proving their discriminant splittings remain open.
+
+## Compute the transported columns and both sets of pair rates
+
+[transport_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometricTransport.lean)
+computes the transported family as U⁻¹ V Y. Its Gram matrix agrees
+with that of Y, and pairing against the difference subtracts the
+two image pairings. The matrix calculation uses a common positive
+source form and square isometries.
+
+[PairPrograms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairPrograms.lean)
+computes the corank label and both types of rates from the equalizers
+and the common parameters. The gain and size tests for each row
+refer to those rates, including the separate moment at corank zero.
+The equalizer inputs, identification of the two classes, projections,
+local norm estimates and actual tables remain to be supplied.
