@@ -4903,3 +4903,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## Apply the second move in both frame counts
 
 [FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) uses a separate shortness bound at each row. Agreement on the padding data transports the other row's bound. The kernel residue now supplies a second level transformation fixing the reference and aligning the complement projections. The remaining identification implication takes this action and the isotropic congruence. This reduction still needs actual data for the row tests and the last implication, including the final isotropic comparison.
+
+## The integral skew equation for the isotropic correction
+
+[solve_integral](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSkewSystem.lean) constructs an integral skew matrix S with S P = Dᵀ X K when Pᵀ X is skew, D P = P K and X A P = X K, for integral P, X, A and D. The two actions allow separate rational coordinates on the domain and codomain. This is the algebraic step for the third comparison. Its use on frames still requires the residue quotient, the Gram identity and the adjugate relation on the relevant columns.
