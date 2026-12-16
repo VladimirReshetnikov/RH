@@ -3492,3 +3492,18 @@ lower estimate. The supply guard also gives the size bound needed
 to price the factorial and coordinate factors at a = x b.
 The cardinality of the coordinate set and the reverse estimates
 for the mass and degree remain to be proved.
+
+## Upper moment ratio from the two rank totals
+
+[bessel_product_lower](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadBesselLower.lean)
+bounds the first k−1 entries of each new column by the place weight
+from below. Later entries are at least one. This pays for the degree
+with just one missing weight per column and place.
+
+[ratio_of_totals](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadReverseTotals.lean)
+uses the same cleared masses and factorial product as the lower
+ratio. [upper_ratio_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUpperRatio.lean)
+applies it with the computed level and half gap. The remaining inputs
+are the coordinate count, the two reverse cardinality bounds with a
+positive common denominator and the reverse volume estimate with an
+extra exponent at most kf/2.

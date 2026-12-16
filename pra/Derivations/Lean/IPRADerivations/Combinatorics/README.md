@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **286 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **289 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -58,6 +58,9 @@ moment and gain denominators in both the square and count bounds.
 [The upper moment inequality](WeightedTests/SpreadUpperMoment.lean) uses the
 [coordinate and factorial bound](WeightedTests/SpreadCoordinatePrice.lean).
 [The rounded upper endpoint](WeightedTests/SpreadUpperClock.lean) absorbs the prime window and root error together.
+[Lower bounds on the Bessel columns](WeightedTests/SpreadBesselLower.lean) and
+[factorial cancellation](WeightedTests/SpreadReverseMass.lean) give the
+[upper ratio from two mass totals](WeightedTests/SpreadReverseTotals.lean).
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
 [The first block](WeightedTests/SpreadFirstBlock.lean) detects scalar
