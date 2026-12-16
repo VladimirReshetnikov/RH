@@ -3116,3 +3116,15 @@ reduces the action hypotheses to two transport identities and DᵀE = I.
 Pairing with the coordinate vectors proves EᵀD = I and hence cancellation
 for the other action. This still requires a realization of the transports
 and a proof of the weighted moment bounds.
+
+## Specialize the matrix test to the ordinary query
+
+[orbit_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRankCases.lean)
+fixes the level, places, rank, Bessel factor and both residue primes
+from a single request. The guard gives the numerical range and the
+first prime certificate. The dimension calculation uses the same
+ordinary modulus and the same place count as the dual actions.
+
+The resulting iPRA implication still needs the marked geometry and
+counts, positivity of the metric, two transports, their adjoint law
+and the moment estimates at the selected rank.
