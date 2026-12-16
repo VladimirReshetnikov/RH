@@ -1956,3 +1956,57 @@ This sufficient condition requires no local row witnesses or local fee
 inequalities. A different row system may give a better bound. The
 metric, short columns, rank, caps and joint estimates on the computed
 sum at both cutoffs remain open.
+
+## The local price calculus
+
+Seven more general modules under `Analysis/LinearAlgebra/Local` compute
+the quantities of the section on the price of the Gram determinant from
+a rectangular row matrix, instead of taking exhibited square matrices.
+[RationalLocalLattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalLattice.lean)
+defines the row lattice valuation μ_p(T) from the Smith form, the
+auxiliary cost β_p(T, Z), the filtered cost t_p(T, Z) = μ_p(T) + β_p(T, Z)
+and explicit bases of L(T) and L^Z(T). It proves the lemma on the exact
+cost of auxiliary integrality and the stack theorem (`stack_det_floor`,
+`stack_gram_floor`), in which only the rows and the carry of the
+selected block are inputs.
+[RationalLocalClearing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalClearing.lean)
+has the least clearing cost of a matrix.
+[RationalLocalOptimalCarry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalOptimalCarry.lean)
+has the least carry e_min(k) and its optimality, the single-block
+dominance comparison, the invariance of 2t_p − v_p(det H) under a change
+of target coordinates, and the monotonicity of the filtered gain in the
+row menu.
+[RationalLocalDefect](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalDefect.lean)
+has the two defect identities, the quotient identity for J and the
+identity for J_k(T) with its stabilized ceiling.
+[RationalLocalExceptional](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalExceptional.lean)
+has the exact inclusion at exceptional primes, the layer count of the
+Smith exponents and the truncated length test.
+[RationalBlockTriangular](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockTriangular.lean)
+has block triangular determinants.
+[RationalLocalGramBridge](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalGramBridge.lean)
+states the resulting bounds g + 2(uk − e − t) ≤ v_p(det(BᵀHB)) for one
+m × m basis B split into u selected and c auxiliary columns.
+
+The price section now names, after each finite argument, the theorem
+that proves it. Its list of results on paper keeps only the proposition
+on the loss of the split form, the edge conditions and the count at
+exceptional primes, which concern the family, and the cancellation
+identity of the joint estimate. Each Gram bound concludes the first
+clause of `localStacks` at u = hr. No module makes that substitution:
+no module under `GRH` imports the local modules, directly or through
+other modules.
+
+An independent check. The twenty-two modules of this entry and of the
+entry on general linear algebra for the global family (fifteen under
+`Local`, five under `Matrices`, `RationalDeterminantGramMatrix` and
+`RationalPositiveDefiniteHadamard`) compile, with the 619 modules beneath
+them that were out of date in a local cache. None failed. Every
+declaration of the twenty-two modules was traced through its type, its
+value and the constructors of its inductive types. The 1,474 theorems
+reach no axiom other than `propext`, `Classical.choice` and
+`Quot.sound`: no `sorryAx` and no new axiom.
+
+These are general statements about arbitrary coded matrices. They do
+not construct a row menu, a common carry or uniform bounds for t, e and
+g for the actual family. `Prf PRAAx [] RiemannIPRA.RH` is not proved.
