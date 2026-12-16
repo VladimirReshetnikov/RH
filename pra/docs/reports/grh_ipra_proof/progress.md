@@ -2231,3 +2231,14 @@ cost of the input itself.
 give the same optimality for the actual matrix product T P A on the
 grid and extend an equality there to every solution of the line equations.
 The value of this maximum for the arithmetic lift still needs an estimate.
+
+## Ramification for a cyclic action without a freeness hypothesis
+
+[cyclic_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicPrimitive.lean)
+proves the rational matrix version of the single-generator identity in
+ShortColumns.lean. For T of period dividing i > 0, the sum S of its
+first i powers kills Y exactly when (I − T)(B / i)Y = Y, with B the sum
+of all proper prefixes. The identity (I − T)B + S = i I also records
+the numerator before division. The result applies to actions with
+stabilizers. It does not identify the level action or give local
+integrality at primes dividing the period.
