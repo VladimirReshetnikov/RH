@@ -18993,3 +18993,4 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedCommutation
 import IPRADerivations.Algebra.DividedPowers.ProjectedCommutation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitiveFrobenius
 import IPRADerivations.Algebra.FiniteSeries.PrimeSquareVanishing
+import IPRADerivations.Algebra.FiniteSeries.SepticFrobenius

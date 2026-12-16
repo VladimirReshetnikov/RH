@@ -2879,10 +2879,40 @@ unit, so T d/dT kills the multiplication series of p, and
 `prime_rows` shows that its reduced rows at indices prime to p are
 zero. The prime is a term throughout.
 
-Still needed for `septicLeading`: the rows at p, 2p, …, (p−1)p vanish
-(the second contraction, which the numeral proof obtains from the
-commutation with the √−7 map, moved by Frobenius to −√−7), and the row
-at p² is a scalar prime to p. The last needs a global degree bound: in
+The rows at p, 2p, …, (p−1)p are handled by commutation, in four steps,
+all with term prime, precision and degree:
+
+1. Descent. The commutation identities hold only after evaluation at the
+   translated coordinate Y, whose rows are all divisible by p.
+   [CoordinateQuotient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoordinateQuotient.lean)
+   divides Y by p coordinatewise (Y = (p·1)·Y₁). Row one of Y₁ is only
+   1 modulo p^(k−1), not invertible, but it fixes p·1, which is enough
+   for injectivity on rescaled series.
+   [eval_descent](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationDescent.lean)
+   then turns A(Y) = B(Y) into equality of the rows m ≤ d < k of A and
+   B modulo p.
+2. Commutation.
+   [translated_commute](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCommutation.lean)
+   composes two actions realized on Y in both orders
+   (`rescale_action_composition`) and descends.
+   [projected_commute](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ProjectedCommutation.lean)
+   carries this to the reduction modulo p (`full_hom`, `jet_map_eval`),
+   where the two compositions agree exactly.
+3. Lowest row.
+   [commuting_lowest_row](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/LowestRow.lean):
+   if f vanishes below m ≥ 1 and commutes with g, then f_m·g₁^m = g₁·f_m.
+4. Iteration.
+   [prime_square_vanish](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PrimeSquareVanishing.lean)
+   runs a bounded induction over the rows below p². Rows prime to p are
+   stage one. Row jp with 2 ≤ j < p uses the primitive residue g
+   (`primitive_frobenius_ne`: g^(jp) ≢ g). Row p uses √−7 with
+   α^p = −α (Euler's criterion for −7,
+   [SepticFrobenius](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SepticFrobenius.lean)).
+
+Still needed for `septicLeading`: the assembly at the algebra of
+x⁴ = 63, and the row at p² being a scalar prime to p. Commutation
+cannot give the latter, since g^(p²) ≡ g and α^(p²) = α. It is the
+finite height of the formal group and needs a global degree bound: in
 the read-only reference it is the statement that θ(pz)/θ(z)^{p²} is a
 polynomial in x of degree below p²/2
 (`New/Derivatives/FormalGroup/FrobeniusCongruence`), in the numeral
