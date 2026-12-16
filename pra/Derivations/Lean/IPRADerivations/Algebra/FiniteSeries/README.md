@@ -1669,3 +1669,8 @@ weighted packet X^D = p·u the reduced generator has X^m = 0 for m ≥ D
 series with vanishing constant and linear rows that commutes row by row
 with a series whose linear row is the primitive residue vanishes below q
 (`seed_row_zero`, `seed_vanish_below_prime`).
+
+[UnitCompositionVanishing](UnitCompositionVanishing.lean): if A(G) vanishes
+below M and G has no constant term and linear row an invertible scalar,
+the normalized series A vanishes below M (`vanish_of_unit_composition`,
+`zero_of_unit_power_scale`).

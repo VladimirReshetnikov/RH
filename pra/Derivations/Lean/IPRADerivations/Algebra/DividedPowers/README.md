@@ -1156,3 +1156,9 @@ linear row the projection of its multiplier
 (`projected_width_realization`), and if that projection is zero the
 projected series vanishes below p (`projected_null_speed_vanish`). This is
 the vanishing part of the residue test of the ramified case.
+
+[ProjectedCompositions](ProjectedCompositions.lean): two compositions of
+realized actions whose multipliers have equal products agree modulo p row
+by row (`translated_compositions_agree`), also for the projected series
+at any width (`projected_width_compositions`), and one vanishes below M
+when the other does (`projected_composition_vanish`).
