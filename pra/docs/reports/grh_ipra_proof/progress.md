@@ -5217,3 +5217,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Extract the two changes before identifying the contexts
 
 [Collision transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetCollision.lean) reads both source forms independently, with the two context tags still distinct. [The catalogue criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetSources.lean) asks that inverse integral isometries between listed source types fixing the columns and respecting scalars reduce into the membership test. It makes no reference to a search or to the equality of two scores.
+
+## Supply the two residue searches by a mark on each retained row
+
+[The list theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetSelection.lean) now derives collision labels from individual geometric data and the position of each representative in the translated residue list. This is a sufficient criterion for the existing checks. The concrete source catalogue, finite coset data, row geometry and ordering proofs remain to be supplied.
