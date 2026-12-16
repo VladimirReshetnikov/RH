@@ -5319,3 +5319,7 @@ The steps: `weighted_generator_nilpotent` ([WeightedNilpotence](../../../Derivat
 ## Compute the least positive label range in iPRA
 
 [LabelRange](../../../Derivations/Lean/IPRADerivations/Foundations/LabelRange.lean) computes the successor of the finite maximum, proves positivity and strict containment, and compares it with every positive bound on the entries. This applies to retained rows even when a filter selects no pairs.
+
+## Remove the free label bound from the ordinary query
+
+[The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) takes the maximum of the two least positive label ranges. Both cost tests use this number and neither list asks for a bound on the chart count. [The comparison theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairChartRange.lean) recovers the uniform chart estimate as a sufficient condition for bounding either range. Support, projection, geometry, order, moments and costs are still conditional.

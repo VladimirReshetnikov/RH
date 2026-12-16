@@ -18601,6 +18601,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermCompatibi
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermLists
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermSelection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairChartRange
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameSelection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedSelection
 
-/-! # Apply the modular stabilizer count at both pair masks -/
+/-! # Use marked list tests for each retained pair -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -32,8 +32,7 @@ def markedRow (D : MarkChoices n) (C : FrameLattices) (F : FrameList) (S : Refer
   let t := inst2 (term K (row K)) w a
   let h := inst2 F.project w a
   let ctx := FrameList.context (inst2 F.mark t a) h a
-  frameChecks F S K X P label d w a H s y B N Y
-    (le (C.chartCount D.chart D.formCode D.actionCode r) R) ⋏
+  frameFields F S K X P label d w a H s y B N Y R ⋏
     C.markedTests D.formCode D.actionCode (inst2 F.mark t a) D.chart D.representative
       F.keep (M*B) ctx G b r (inst2 S.label h Y) f
 
@@ -52,12 +51,9 @@ theorem chosen_of_marked
   refine .allI (.impI ?_)
   have entry := ok.allOpen.wk.impE Prf.hyp0
   have fields := entry.andE₁
-  have tail := fields.andE₂.andE₂.andE₂
-  have terms := tail.andE₂.andE₂
-  have tests := FrameLattices.keyed_of_markedTests entry.andE₂ (term_bounds Prf.hyp0).andE₁ terms.andE₁
-  have small := lt_of_lt_of_le tests.andE₁ tail.andE₂.andE₁
-  exact .andI (.andI fields.andE₁ (.andI fields.andE₂.andE₁
-    (.andI fields.andE₂.andE₂.andE₁ (.andI tail.andE₁ (.andI small terms))))) tests.andE₂
+  have active := fields.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have tests := FrameLattices.keyed_of_markedTests entry.andE₂ (term_bounds Prf.hyp0).andE₁ active
+  exact .andI fields tests.andE₂
 
 #print axioms chosen_of_marked
 

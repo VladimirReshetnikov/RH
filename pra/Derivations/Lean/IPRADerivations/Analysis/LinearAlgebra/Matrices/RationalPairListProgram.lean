@@ -44,10 +44,8 @@ def choices (D : FrameProgram) (K : PTm 2) (w a : PTm (n+1)) : MarkChoices n :=
 
 def check (D : FrameProgram) (C : FrameLattices) (S : Reference)
     (K X P label d : PTm 2) (w a H s y M B N Y R G b r f : PTm (n+1)) :=
-  let E := D.choices K w a
   let h := inst2 D.project w a
-  frameChecks (D.list C) S K X P label d w a H s y B N Y
-    (le (C.chartCount E.chart E.formCode E.actionCode r) R) ⋏
+  frameFields (D.list C) S K X P label d w a H s y B N Y R ⋏
     D.source.checks C (M*B) (D.context K w a) G b r (inst2 S.label h Y) f
 
 theorem marked_of_check {D : FrameProgram} {w a H s y M B N Y R G b r f : PTm (n+1)}

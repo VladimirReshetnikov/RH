@@ -35,8 +35,8 @@ The two normalization moves and the central correction preserve
 scalars by the row equations, for every choice of partner and anchors.
 Each list uses a fixed form code and scalar action code. The first term
 witnesses that the list is nonempty, so the common mark lies below the
-modular stabilizer count. A bound on this count is still required for each
-chart. On exact frame collisions the common mark forces equal matrix
+modular stabilizer count. For the cost tests we use the least positive
+bound on the marks of both retained tables. On exact frame collisions the common mark forces equal matrix
 residues, giving the two residue searches and a common decoded reduction.
 The two-sided factorization gives a marked integral isomorphism
 between the source lattices. Each retained term uses one lift program in
@@ -72,6 +72,7 @@ open FinalLevelPlaceCount (fullCount)
 open LeanProofs.IPRA.Analysis.RationalMatrixFamilies
 open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow)
 
+open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
 
 open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
@@ -81,7 +82,7 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
-    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes e₁ e₂ : PTm 1)
+    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
@@ -118,6 +119,9 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     let J₂ := count I' N B (PairScan.payload H s l w₀ ν (pairT c₂ e₂))
     let u₁ := PairScan.parameters N B H s l w₀ μ c₁ e₁
     let u₂ := PairScan.parameters N B H s l w₀ ν c₂ e₂
+    let R₁ := A₁.spanSize D₁ I J₁ u₁
+    let R₂ := A₂.spanSize D₂ I' J₂ u₂
+    let R := maximum R₁ R₂
     let err := low.programs PairScan.config (out I) (PairScan.piece I tag) (row I) (col I)
     let diag := high.programs PairScan.config (out I') (PairScan.piece I' tag) (row I') (col I')
     [r.supplyGuard t] ⊢[PRAAx] step.geometry ⟶ step.counts ⟶ le one N ⟶
@@ -130,15 +134,15 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
       low.mixedFlags J₁ u₁ (q*p) ⟶
       low.sized X₀ (out I) (row I) (col I) H s J₁ u₁ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
       high.sized X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
-      le one R ⟶ allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
+      allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
-        H s N B l w₀ μ (pairT c₁ e₁) M₀ Y R W₀ b (succ ρ) f ⟶
+        H s N B l w₀ μ (pairT c₁ e₁) M₀ Y W₀ b (succ ρ) f ⟶
       A₂.checks D₂ S false tag X₀ mask' diag.diagonal.label diag.diagonal.rates.d
-        H s N B l w₀ ν (pairT c₂ e₂) M₀ Y R W₀ b (succ ρ) f ⟶
+        H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
-    mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ err diag
+    mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ R₁ R₂ R err diag
   let left := (A₁.program D₁ I).list D₁
   let right := (A₂.program D₂ I').list D₂
   have target := orbit_from_pair_programs r t c S low high PairScan.config PairScan.config
@@ -146,13 +150,13 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     C E C' E' L P U inv Q tag X₀ left.project (left.pairCode I).decoder right.project (right.pairCode I').decoder
     G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes J₁ u₁ (pairT J₁ u₁) J₂ u₂ (pairT J₂ u₂) hN
   have base := frame_base_of_supply r t hN
-  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,hr,labels,mom,
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,labels,mom,
     sw,pw₀,iw,firstWords,secondWords] with [target,base]
   ipra_rcases base as ⟨hb,hf,fp,rb⟩
   have oneRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
-    (PairScan.TermTable.realized_of_checks firstWords)
+    (PairScan.TermTable.realized_of_checks firstWords (maximum_left R₁ R₂))
   have twoRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
-    (PairScan.TermTable.realized_of_checks secondWords)
+    (PairScan.TermTable.realized_of_checks secondWords (maximum_right R₁ R₂))
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rate := (orbit.impE (PairScan.config_at N B H s l w₀ μ c₁ e₁)).impE
@@ -160,7 +164,8 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
   refine (((((rate.impE lo).impE hi).impE flags).impE ls).impE ds).impE ?_
   exact (((((OrbitTests.frame_locations S err.mixed diag.diagonal left right zero zero
     tag X₀ C E C' E' Q H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost
-    (pairT c₁ e₁) (pairT c₂ e₂)).impE hr).impE labels).impE mom).impE oneRow).impE twoRow
+    (pairT c₁ e₁) (pairT c₂ e₂)).impE
+      (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂))).impE labels).impE mom).impE oneRow).impE twoRow
 
 #print axioms orbit_from_frame_lists
 
