@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **382 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **385 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -53,6 +53,7 @@ moment and gain denominators in both the square and count bounds.
 [A ninth-power comparison](WeightedTests/SpreadNinthPower.lean) supplies room for the
 [frame exponent and the number of labels](WeightedTests/SpreadPreimagePowers.lean).
 [Three indices](WeightedTests/SpreadFrameAddress.lean) suffice to decode a pair in a fiber.
+[Pack the projection and frame indices](WeightedTests/SpreadFrameKeys.lean) and [invert the key by search](WeightedTests/SpreadFrameDecoder.lean). [Obtain the projection estimate](WeightedTests/SpreadFrameProjection.lean) from separation and the individual frame bounds.
 [Reference counts](WeightedTests/SpreadReferenceCounts.lean) share a target moment across source families.
 [Cleared gains](WeightedTests/SpreadClearedGains.lean) use half powers of squared discriminants.
 [The upper moment inequality](WeightedTests/SpreadUpperMoment.lean) uses the

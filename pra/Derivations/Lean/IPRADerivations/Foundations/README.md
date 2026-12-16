@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **423 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **424 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -22,6 +22,7 @@ This directory contains **423 Lean modules** providing cross-domain iPRA infrast
 - [Grid digits](GridDigit.lean) and [one-coordinate sums](GridStep.lean) separate [coordinate weights](GridFactors.lean). The [sum over the grid](GridProduct.lean) factors into individual sums, yielding [scaled product bounds](GridTotals.lean).
 - [Two-block products](TwoBlockProduct.lean) allow one change of value at a variable cutoff, including empty blocks.
 - [Triple indices](TripleIndex.lean) encode a family of square arrays. [Filtered triples](FilteredTriples.lean) compute the retained count, locate triples by rank and recover their coordinates.
+- [Bounded key lookup](FiniteKeyLookup.lean) finds a row for each key in the image, allowing duplicates.
 - [Digit insertion](RadixInsert.lean) overwrites a position of a bounded word while preserving every other retained digit.
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.

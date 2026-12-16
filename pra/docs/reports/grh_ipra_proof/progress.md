@@ -4777,3 +4777,9 @@ For either orbit test, [compute the location](../../../Derivations/Lean/IPRADeri
 ## Specialize the two scans to their output masks
 
 [The orbit location theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitScans.lean) uses the unlisted mask for the mixed terms and the threshold mask for the diagonal terms. The two projections now take the computed table lengths and parameters. Their decoders and multiplicity bounds, the shared reference moments and the row estimates remain to be supplied.
+
+## Compute the projection decoder and identify disjoint matrix blocks
+
+[Bounded key lookup](../../../Derivations/Lean/IPRADerivations/Foundations/FiniteKeyLookup.lean) constructs the inverse needed for the frame count. [A projection, a mark and two frame numbers](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameProjection.lean) suffice if the projection preserves the label and divisor comparison, the indices fit their bounds and the four coordinates separate the rows.
+
+Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. Thus matrices separated by a block projector cannot give a positive contribution. The application still needs the geometric frames, their bounds and separation on each reference fiber.
