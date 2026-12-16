@@ -4891,3 +4891,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## Short columns and padded products
 
 [truncate_short](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedTruncation.lean) proves that if A − B = M Z Y with Z integral and Y invertible, we can replace Y by any matrix agreeing on the initial rows whenever the remaining columns of both A Y⁻¹ and B Y⁻¹ have squared norm at most T in the same positive definite integral form and 4T < M². Each corresponding column of Z vanishes. The frame application still needs the factorization, the metric bounds and the agreement on the initial rows.
+
+## From field-scalar divisibility to a product with the original lower block
+
+[reduce_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedReduction.lean) extends the integral quotient V by the regular representation and multiplies the extension by an integral D satisfying D Y = I ⊗ δ. When the original scalar is M δ, the extended difference factors through Y. Truncation and evaluation at the algebra unit yield A − B = Z (M J) on the original columns with integral Z. The lemma takes the padding, scalar identity, invertibility and metric bounds as inputs. The next step is to act by this correction in the ambient lattice.

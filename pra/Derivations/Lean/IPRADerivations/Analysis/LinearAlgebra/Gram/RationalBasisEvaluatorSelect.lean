@@ -35,11 +35,10 @@ private theorem unit_at {i k : PTm n} (Q : PTm n)
     (rationalEq_trans (rationalEq_of_eq (RationalDivision.multiply_one_right _))
       (RationalDivision.rationalEq_recode _))
 
-theorem pick_product (Q r m h j : PTm n) :
+theorem tensor_product (Q r m h e : PTm n) :
     Γ ⊢[PRAAx] matEq
-      (matMul (matKron Q (identityMat h) r m h h) (pick m h j) (r*h) (m*h) m)
-      (matMul (pick r h j) Q (r*h) r m) (r*h) m := by
-  let e := stdCol h j
+      (matMul (matKron Q (identityMat h) r m h h) (matKron (identityMat m) e m m h one) (r*h) (m*h) m)
+      (matMul (matKron (identityMat r) e r r h one) Q (r*h) r m) (r*h) m := by
   have left := matEq_trans (matMul_matKron (Γ := Γ) Q (identityMat h) (identityMat m) e r m m h h one)
     (matKron_congr_matEq (matMul_id_right Q r m) (matMul_id_left e h one))
   have right := matEq_trans (matMul_matKron (Γ := Γ) (identityMat r) e Q (identityMat one) r r m h one one)
@@ -52,6 +51,12 @@ theorem pick_product (Q r m h j : PTm n) :
   unfold matEq matEqRow
   ipra_enter [hi,hk] using [subst_cell,subst_rationalEq,subst_matKron,subst_identityMat]
   exact unit_at _ hi hk
+
+theorem pick_product (Q r m h j : PTm n) :
+    Γ ⊢[PRAAx] matEq
+      (matMul (matKron Q (identityMat h) r m h h) (pick m h j) (r*h) (m*h) m)
+      (matMul (pick r h j) Q (r*h) r m) (r*h) m :=
+  tensor_product Q r m h (stdCol h j)
 
 theorem evaluator_pick (E u : PTm n) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] matEq (matMul (evaluator E u h) (pick (u*h) h j) (u*h) ((u*h)*h) (u*h))
