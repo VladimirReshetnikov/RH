@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueMean
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueAxes
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueMean
 
 /-! A singular matrix has at least q vectors in its left kernel.
 Exchange the order of summation in the resulting weighted count,

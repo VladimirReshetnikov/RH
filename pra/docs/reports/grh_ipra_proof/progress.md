@@ -2685,3 +2685,16 @@ The [entry computation](../../../Derivations/Lean/IPRADerivations/Combinatorics/
 is shared by this argument and the earlier proof with an integer
 factorization. Applying the bound to the maximizing assignment still
 requires the restrictions and the arithmetic action on residue labels.
+
+## The mean of the pairing tests
+
+[line_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidueMean.lean)
+combines the scaled Gram inequality with the stabilizer bounds off
+the axes. Summing over the second test vector yields the bound for
+a fixed first vector. The regularity of the linear form and the
+off-axis stabilizer estimates are explicit hypotheses.
+
+The original integral argument uses the same
+[mass estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueMass.lean),
+[axis bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAxisBound.lean)
+and [mean](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueMean.lean).

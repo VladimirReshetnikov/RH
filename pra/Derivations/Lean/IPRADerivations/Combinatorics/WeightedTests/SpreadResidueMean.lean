@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueAxes
+import IPRADerivations.Combinatorics.WeightedTests.SpreadAxisBound
 import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 
 /-! Average over the second test vector at fixed first test vector y.
