@@ -4767,3 +4767,9 @@ The local conclusions now have the precise rates used by the pair programs. Appl
 The [ordinary orbit test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairPrograms.lean) now takes the actual pair sizes at each entry of the mixed and diagonal tables. [Verification](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentRows.lean) reads the matrices at the recorded output, left and right indices. It uses the same level and exponents throughout. A contributing pair only needs a row with the correct indices. The second term determines the piece. Nonpositive pairings need no row.
 
 The proof derives the two selection predicates, including the mask bounds. The remaining location data include reference counts, both projections and the combinatorial assignment of contributing pairs. Actual table realizations, cut geometry, analytic bounds and the other orbit estimates are still required.
+
+## Compute the contributing pairs
+
+[Filtered triples](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredTriples.lean) enumerate a decidable subset of an array of square blocks, including empty dimensions. Each retained address has a rank and each rank recovers its address.
+
+For either orbit test, [compute the location](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairScanRouting.lean) of every positive required pairing at an enabled output. [Every row](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairScanRows.lean) has bounded indices, an enabled output, the correct label relation and positive pairing. The size, reference count and projection estimates still require geometric input.
