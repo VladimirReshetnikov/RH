@@ -4427,3 +4427,10 @@ gives positivity and the inverse diagonal estimate from a bounded
 dual frame. The witnesses tensor and are explicit for the scalar and
 prime-power factors. The equality of the actual trace matrix to the
 chosen factorization still needs proof.
+
+## Selecting the real basis
+
+[TracePair.select_real](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRealColumns.lean)
+derives the real column hypothesis of the integral norm argument
+from a star algebra and a scalar i with square −1 and conjugate −i.
+The rank computation supplies the half dimension.

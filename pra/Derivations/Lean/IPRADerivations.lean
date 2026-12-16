@@ -17895,6 +17895,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPrimeGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPrimeDual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPrimePower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrderBounds
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealSplit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealRead
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealDimension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealScalar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
