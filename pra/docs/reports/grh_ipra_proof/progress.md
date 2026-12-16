@@ -3186,3 +3186,19 @@ therefore reduces the terminal diagonal to the sum over **all** elements
 with norm at least q^f. This is the threshold used in the reference
 link estimate. Its arithmetic bound, the mixed terms and the cutoff
 error remain open.
+
+## Use a common error estimate on the complement of the exceptional list
+
+[first_image](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFirstBlock.lean)
+identifies the width-one block on the unit input with the first pairing.
+When the reference pairing vanishes, scaling the second column preserves
+that zero. For positive maximum width this excludes the sample from the
+open set. [open_le_unlisted](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFirstBlockList.lean)
+applies this test to the actual lookup index.
+
+[moments_of_common](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitCommonBounds.lean)
+uses a zero first pairing for the listed elements at every place. It
+reduces the estimates to the mixed and cutoff bounds on the complement
+of the list, the diagonal above the norm threshold and the open diagonal
+at a partial assignment. These are still hypotheses. Only the last
+inequality depends on the maximizing assignment.
