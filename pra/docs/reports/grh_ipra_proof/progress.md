@@ -5069,3 +5069,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Reusing row checks under a pair of binders
 
 [preferred_pair](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedPairMinima.lean) derives both conditional score bounds from equality with the computed minima at each retained row. [onRows_compare](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowPairs.lean) supplies the same row check in both positions, preserving the per-row data and the pair-specific premises.
+
+## Ranking frame classes and terms by one row check
+
+[ranked_of_chosen](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMinima.lean) uses the class program for the first score and the row index for the second. The predicates may use both rows. [comparison_of_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameComparisonTable.lean) adds the geometric premises and recovers all four order implications required for frame separation.

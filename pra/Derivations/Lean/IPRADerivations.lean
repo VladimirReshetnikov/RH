@@ -18417,6 +18417,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMatrixBits
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedBits
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameActionBits
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameOrderBits
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameBallot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMinima
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameComparisonData
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameComparisonTable
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
