@@ -2116,3 +2116,13 @@ cap s·2^f. For any rectangular stack of tests T, clearing TPAX costs
 at most the cost of clearing TPA, hence at most the costs for TP and A
 combined. The cost comparison alone requires no isometry hypothesis.
 The actual RH maps and the rank of the projected family are still open.
+
+## Dimension loss for the actual grid at the arithmetic parameters
+
+[The short grid theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedSource.lean)
+uses the ordinary base b, f ≤ b and b^9 ≤ z+1. With d = c(z+1)^f,
+s = c z^f and K the ordinary rank factor, it proves
+2(K+1)d ≤ 2(K+1)s+d. Thus the same s integral columns with squared
+length cap 2^f satisfy rankFraction relative to d. This calculation
+is before projection. The rank comparison in the final target and the
+size and local estimates after projection and lifting remain open.

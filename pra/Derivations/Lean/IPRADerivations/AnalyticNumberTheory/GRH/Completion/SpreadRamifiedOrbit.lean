@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedDimension
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexBound
 
 /-! On a free product of cyclic orbits, count the full grid and
@@ -14,20 +14,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedOrbit
 
 open_ipra
 open SpreadRamifiedBudget (accuracy)
-open SpreadRamifiedDimension (ratio estimates index)
+open LeanProofs.IPRA.Analysis.SpreadRamifiedDimension (ratio estimates index)
 open SourceIndexEffectiveProduct (effectiveProduct)
 open EffectiveIndexBound (scaleCost effective_product_pow_le_budget)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def count (c Z f : PTm n) := c*pw Z f
-
-ipra_subst count
-
-theorem exact_ratio (c z f : PTm n) :
-    Γ ⊢[PRAAx] ratio z f (count c (succ z) f) (count c z f) := by
-  unfold ratio count
-  ipra_ring
+export LeanProofs.IPRA.Analysis.SpreadRamifiedDimension (count subst_count exact_ratio)
 
 theorem small (b f : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hf : Γ ⊢[PRAAx] le f b) :
     Γ ⊢[PRAAx] le (accuracy b*f) (pw b (num 9)) := by

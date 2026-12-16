@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDimension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadWeightLogLevel
 
 /-! Dimension loss from restriction of the domain at the actual
@@ -17,18 +18,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def accuracy (b : PTm n) := num 8*b*b
 
-theorem loss (A d s f Z : PTm n)
-    (hZ : Γ ⊢[PRAAx] le one Z)
-    (small : Γ ⊢[PRAAx] le (A*f) Z)
-    (dim : Γ ⊢[PRAAx] le (Z*d) (Z*s+f*d)) :
-    Γ ⊢[PRAAx] le (A*d) (A*s+d) :=
-  Common.mul_cancel_le hZ (by ipra_le 𝔞 A * sl dim + 𝔞 d * sl small)
-
-theorem positive (A d s : PTm n)
-    (hA : Γ ⊢[PRAAx] le two A) (hd : Γ ⊢[PRAAx] le one d)
-    (dim : Γ ⊢[PRAAx] le (A*d) (A*s+d)) : Γ ⊢[PRAAx] le one s :=
-  SpreadSelectionDecay.one_le_right_factor (a := A)
-    (by ipra_le sl dim + 𝔞 d * sl hA + sl hd)
+export LeanProofs.IPRA.Analysis.SpreadRamifiedDimension (loss positive)
 
 theorem ratio (E A d s : PTm n)
     (room : Γ ⊢[PRAAx] le (num 80*(E+one)+num 3) (num 3*A))
