@@ -18371,6 +18371,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitFrameRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitFrameLevel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitFrameGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitFrameRigid
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFactorMetric
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFactorDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFactorLevel
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

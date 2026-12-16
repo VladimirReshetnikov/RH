@@ -5005,3 +5005,7 @@ For U = I + M A preserving a positive definite integral form, [contraction](../.
 ## Determining the split stabilizer from the middle action
 
 [fixed_level_shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitFrameRigid.lean) identifies every level isometry fixing the first coordinate frame as a specific shear when the middle lattice is positive definite and integral and M > 2. For two different middle forms the projected block still transports the forms and retains the congruence. The comparison of representatives must justify the level, fixed frame and source class hypotheses.
+
+## The right factor of two congruent representatives
+
+Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameFactorLevel.lean) proves B = I + M X⁻¹ L⁻¹ (A − D X) if Y − X = M A. The increment is integral when X, X⁻¹ and A are integral and L is special at the given level. The metric comparison needs no congruence hypothesis.
