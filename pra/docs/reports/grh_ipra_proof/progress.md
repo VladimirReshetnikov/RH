@@ -5025,3 +5025,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Marked middle spaces
 
 [padded_marked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMiddleMarked.lean) gives the induced map between middle spaces at the prescribed level, including scalar compatibility and the fixed mark. This uses the inclusion and projection equations for the scalar actions, and reads the mark from the fixed source columns. The projection of a pair of inverse maps fixing the first summand again gives inverse maps.
+
+## An integral inverse for the induced map on the marked lattices
+
+[padded_iso](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameClassTransport.lean) produces a scalar-linear isometry with an integral inverse and the required congruence and marked columns. The inverse comes from reversing the two representatives, using the same padding equations. The statement still requires the original congruence, the scalar actions and the integral lift data.
