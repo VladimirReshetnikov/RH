@@ -19701,6 +19701,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalModuleLength
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalEigenvalueCount
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDuality
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantFeeGap
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGramDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedColumns
