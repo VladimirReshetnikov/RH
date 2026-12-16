@@ -17815,6 +17815,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphSubtract
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedStack
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphDefect
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphBalance
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphChange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphPullback
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphRelation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphBasis
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphModel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphFrames
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

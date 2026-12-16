@@ -4322,3 +4322,11 @@ For a single frame the ambient contributions cancel. For a pair
 they give the ambient pairing difference used for divisibility.
 This leaves the original coordinate decompositions and the
 mixed pairing after changing frame to be supplied.
+
+## The two identities in a common ambient coordinate chart
+
+[Coordinates.frame_balance and Coordinates.frame_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphFrames.lean)
+recover the separate pairing decompositions from a presentation of
+the ambient form and an ambient isometry. The mixed identity uses
+the same transition equation as the frame comparison. A concrete
+chart, ambient maps, and constrained lifts are still needed.
