@@ -1,5 +1,8 @@
 import IPRADerivations.Algebra.DividedPowers.OrdinaryMultipleIteration
 import IPRADerivations.Algebra.DividedPowers.OrdinaryInverse
+import IPRADerivations.Algebra.FiniteSeries.WeightedInput
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 
 /-! # Multiplication by the prime modulus has Euler derivative zero
 
@@ -19,7 +22,10 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
+open LeanProofs.IPRA.AnalyticNumberTheory.RSA (fermat_unit_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open TableRing (atLength)
 open Coefficients
@@ -115,6 +121,41 @@ theorem prime_euler_zero (a : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) :
   exact unit.mul_left_cancel gy'
 
 #print axioms prime_euler_zero
+
+/-- In characteristic `p`, the rows of the multiplication series of `p` at indices
+prime to `p` are zero: the reduced entry of `scalarAction … p` at such an index vanishes. -/
+theorem prime_rows (a i : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) (hi : Γ ⊢[PRAAx] lt i (succ c.N))
+    (hnd : Γ ⊢[PRAAx] neg (dvd c.q i)) :
+    Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S)
+      (entry (sndT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+        (indeterminateJet c.q c.F c.R c.S (succ c.N)) (pred c.q))) i) ≐ coeffZero c.q c.F := by
+  let t := atLength c (succ c.N)
+  let Z := sndT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+    (indeterminateJet c.q c.F c.R c.S (succ c.N)) (pred c.q))
+  let u := coeffUnit c.q c.F c.R c.S
+  have pos := table_modulus_pos c
+  have h0 : ofJet t (jetEuler c.q c.F (succ c.N) Z) = ofJet t (jetZero c.q c.F (succ c.N)) :=
+    prime_euler_zero c a hp
+  have e := entry_congr ((of_jet_eq t).mp h0) (.eqRefl i)
+  -- `u · (i · z_i) = 0`
+  have hz : Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S u (coeffScale c.q c.F i (entry Z i)) ≐ coeffZero c.q c.F :=
+    (mul_pair_congr _ _ _ _ (.eqRefl u) (jet_euler_at _ _ _ _ _ hi).eqSymm).eqTrans
+      ((jet_act_at _ _ _ _ _ _ _ _ hi).eqSymm.eqTrans (e.eqTrans ((jet_act_at _ _ _ _ _ _ _ _ hi).eqTrans
+        ((mul_pair_congr _ _ _ _ (.eqRefl u) (jet_zero_at _ _ _ _ hi)).eqTrans (empty_product _ _ _ _ _)))))
+  have hz' : Γ ⊢[PRAAx] coeffScale c.q c.F i (coeffMul c.q c.F c.R c.S u (entry Z i)) ≐ coeffZero c.q c.F :=
+    (coeff_scalar_right _ _ _ _ _ _ _ pos c.hF).eqSymm.eqTrans hz
+  -- `i^(p−2)` inverts `i` modulo `p`
+  have hc := prime_eq_succ_succ hp
+  have hpred : Γ ⊢[PRAAx] pred c.q ≐ succ (monus c.q two) := (congrPred hc).eqTrans (pred_succ _)
+  have hone : Γ ⊢[PRAAx] rem one c.q ≐ one :=
+    rem_small (prime_eq_succ_pred hp) (le_trans (Common.succ_le_succ (Common.one_le_succ zero)) hp.andE₁)
+  have inv : Γ ⊢[PRAAx] rem (pw i (monus c.q two) * i) c.q ≐ one := by
+    refine Prf.eqTrans ?_ ((fermat_unit_at hp hnd).eqTrans hone)
+    refine congrAp2 remF ((pw_succ _ _).eqSymm.eqTrans ?_) (.eqRefl _)
+    exact congrAp2 powF hpred.eqSymm (.eqRefl i)
+  exact coeff_zero_of_unit_scale c.q c.F i _ _ pos inv (one_product _ _ _ _ _ _ pos) hz'
+
+#print axioms prime_rows
 
 #print axioms constant_coeff_zero
 #print axioms scalar_jet_modulus
