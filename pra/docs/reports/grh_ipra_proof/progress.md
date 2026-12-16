@@ -4839,3 +4839,9 @@ The frame application still needs to instantiate the three families of lattices 
 [The kernel label](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScalarLabel.lean) uses fewer than or exactly d^r possible values, where d is the absolute determinant of the represented scalar and r the field corank of the constraint matrix. A collision on the same affine fiber computes an integral kernel vector whose scalar multiple is the original difference.
 
 This proves the complement calculation for an integral ambient basis. The frame application needs the ambient coordinate map, the constraint matrix and the norm estimate on the scalar coming from the leading minor.
+
+## Compute the complement lattice in both frame counts
+
+[The complement programs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelFamily.lean) take ambient columns, a constraint matrix and a scalar. [The frame tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now use the scalar norm and field corank to bound every label. For columns with equal constraint values the comparison returns the original difference as a scalar multiple of an integral kernel vector.
+
+The geometric argument must supply the actual constraint, the ambient columns after aligning the lifts, the norm estimate for the scalar and the move realizing this difference. The lift and isotropic lattice inputs and short-vector estimates also remain open.

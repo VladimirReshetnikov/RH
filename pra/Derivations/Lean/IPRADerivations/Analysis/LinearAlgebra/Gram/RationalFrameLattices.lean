@@ -1,12 +1,11 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeAgreement
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelFamilyDifferences
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWordCount
-
 
 /-! # Lattices for the three residue comparisons
 
 The lifts and the isotropic entries use the same index bound. The
-complement uses its corank power. All three label programs are
-computed from integral columns and the respective lattice bases. -/
+complement lattice is computed from the constraint and a field
+scalar. Its index is bounded using the field corank. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 820000
@@ -15,6 +14,7 @@ set_option maxRecDepth 9800
 namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
+open RationalBlockRank (KernelFamily)
 open RationalCosetCode (Family)
 open FrameWords (index subst_index)
 
@@ -23,7 +23,7 @@ structure FrameLattices where
   products : PTm 2
   shared : PTm 2
   lift : Family
-  complement : Family
+  complement : KernelFamily
   isotropic : Family
 
 namespace FrameLattices
@@ -32,17 +32,17 @@ variable {q : ℕ} {Γ : List (Fm PTm q)} {C : FrameLattices} {K : PTm 2}
 variable {N i k x y z G b n j f : PTm q}
 
 def words (C : FrameLattices) : FrameWords :=
-  ⟨C.cellRank,C.products,C.lift.labels,C.complement.labels,C.shared,C.isotropic.labels⟩
+  ⟨C.cellRank,C.products,C.lift.labels,C.complement.family.labels,C.shared,C.isotropic.labels⟩
 
 def regular (C : FrameLattices) (z b n j f : PTm q) :=
   let Q := index b n f
-  C.lift.regular n z Q ⋏ C.complement.regular n z (pw Q j) ⋏ C.isotropic.regular (n*n) z Q
+  C.lift.regular n z Q ⋏ C.complement.checks n z Q j ⋏ C.isotropic.regular (n*n) z Q
 
 def aligned (C : FrameLattices) (z y : PTm q) :=
-  C.lift.aligned z y ⋏ C.complement.aligned z y ⋏ C.isotropic.aligned z y
+  C.lift.aligned z y ⋏ C.complement.sameInput z y ⋏ C.isotropic.aligned z y
 
 def equivalent (C : FrameLattices) (z y n : PTm q) :=
-  C.lift.equivalent n z y ⋏ C.complement.equivalent n z y ⋏ C.isotropic.equivalent (n*n) z y
+  C.lift.equivalent n z y ⋏ C.complement.differences n z y ⋏ C.isotropic.equivalent (n*n) z y
 
 def identify (C : FrameLattices) (i k x n f : PTm q) :=
   let z := pairT i x
@@ -51,9 +51,9 @@ def identify (C : FrameLattices) (i k x n f : PTm q) :=
     C.aligned z y ⋏
       (same C.shared (n*n) z y (two*f) ⟶ C.equivalent z y n ⟶ i ≐ k)
 
-ipra_subst regular [Family.subst_regular,subst_index]
-ipra_subst aligned [Family.subst_aligned]
-ipra_subst equivalent [Family.subst_equivalent]
+ipra_subst regular [Family.subst_regular,KernelFamily.subst_checks,subst_index]
+ipra_subst aligned [Family.subst_aligned,KernelFamily.subst_sameInput]
+ipra_subst equivalent [Family.subst_equivalent,KernelFamily.subst_differences]
 ipra_subst identify [subst_same,subst_aligned,subst_equivalent]
 
 theorem unique (hi : Γ ⊢[PRAAx] C.regular (pairT i x) b n j f)
@@ -66,7 +66,12 @@ theorem unique (hi : Γ ⊢[PRAAx] C.regular (pairT i x) b n j f)
   have a := step.andE₁
   refine (step.andE₂.impE shared).impE (.andI ?_ (.andI ?_ ?_))
   · exact Family.equivalent_of_agree hi.andE₁ hk.andE₁ a.andE₁ lift
-  · exact Family.equivalent_of_agree hi.andE₂.andE₁ hk.andE₂.andE₁ a.andE₂.andE₁ comp
+  · have left := hi.andE₂.andE₁
+    have right := hk.andE₂.andE₁
+    have basis := a.andE₂.andE₁
+    exact KernelFamily.differences_of_labels left basis (Family.equivalent_of_agree
+      (KernelFamily.regular_of_checks left) (KernelFamily.regular_of_checks right)
+      (KernelFamily.aligned_of_same basis) comp)
   · exact Family.equivalent_of_agree hi.andE₂.andE₂ hk.andE₂.andE₂ a.andE₂.andE₂ iso
 
 #print axioms unique
