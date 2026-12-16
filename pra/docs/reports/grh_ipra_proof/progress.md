@@ -5089,3 +5089,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Scalar compatibility for arbitrary columns
 
 [respects_extend](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarTensorMap.lean) reduces compatibility of an extended correction to the single source map. It applies to every choice of columns. [respects_linear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarRegularMaps.lean) derives the corresponding result for a regular representation by testing each basis scalar.
+
+## Computing the two scalar-compatible columns
+
+[Motion.respects_correction and Padding.respects_second](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarMovement.lean) reduce the two column equations to the source map, the embedding and the adjugate. [respects_adjugate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarAdjugate.lean) derives the last equation from the regular blocks of the padded matrix, its nonsingularity and the scaled inverse relation.

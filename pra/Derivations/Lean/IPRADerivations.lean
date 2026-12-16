@@ -18436,6 +18436,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarBasisTest
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarRegularMaps
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarTensorMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarRightCancel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarExtension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarAdjugate
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarMovement
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
