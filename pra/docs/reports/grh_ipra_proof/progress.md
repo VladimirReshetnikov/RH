@@ -4313,3 +4313,12 @@ give the graph equation everywhere, including its correction through
 the constraints. Field linearity of the three maps suffices even for
 a rational section. Instantiating these hypotheses on the actual
 frame and constructing the integral lifts remain open.
+
+## Balance and the difference identity by exchanging coordinates
+
+[Coordinates.balanced and Coordinates.difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphBalance.lean)
+exchange the negative coordinates between two indefinite spaces.
+For a single frame the ambient contributions cancel. For a pair
+they give the ambient pairing difference used for divisibility.
+This leaves the original coordinate decompositions and the
+mixed pairing after changing frame to be supplied.

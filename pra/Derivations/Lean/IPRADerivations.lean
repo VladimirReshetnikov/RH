@@ -17809,6 +17809,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphCommute
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphScalar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphSubtract
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphDefect
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphBalance
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
