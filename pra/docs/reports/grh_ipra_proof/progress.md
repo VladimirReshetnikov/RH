@@ -2246,3 +2246,14 @@ of all proper prefixes. The identity (I − T)B + S = i I also records
 the numerator before division. The result applies to actions with
 stabilizers. It does not identify the level action or give local
 integrality at primes dividing the period.
+
+## Joint cyclic ramification over the rationals
+
+[kernel_eq_image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicKernel.lean)
+proves the rational matrix analogue of ramifiedSourceForms_eq_range
+in iPRA. The number of generators, common period and input width
+are variable. Every column in the image satisfies every orbit equation.
+For the converse the computed preimage applies the sections in reverse
+product order. Even this direction alone needs only commutation and
+a positive summation length. No free action is assumed. Connecting the
+operators to the level and controlling the integral source remain open.
