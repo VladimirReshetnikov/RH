@@ -792,6 +792,7 @@ import IPRADerivations.Algebra.FiniteSeries.MonicSubstitution
 import IPRADerivations.Algebra.FiniteSeries.CharFrobenius
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusScalars
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusEval
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusRoot
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
 import IPRADerivations.Algebra.FiniteSeries.TowerResidue

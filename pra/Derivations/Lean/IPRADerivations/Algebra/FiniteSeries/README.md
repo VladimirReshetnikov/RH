@@ -1176,6 +1176,8 @@ c·basis 0 depends only on c mod p, and by Fermat it is fixed by every
 power p^m.
 [FrobeniusEval](FrobeniusEval.lean): the p^m-power of the evaluation of a
 polynomial over 𝔽_p at Z is its evaluation at Z^(p^m).
+[FrobeniusRoot](FrobeniusRoot.lean): in the tower packet of prime modulus p
+with X^D = 0, the element Y^(p^m) with p^m ≥ D is an exact root of f₀.
 
 ## Mapping a scaled action and returning a product
 
