@@ -18915,3 +18915,4 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryMultipleVelocity
 import IPRADerivations.Algebra.DividedPowers.OrdinaryMultipleIteration
 import IPRADerivations.Algebra.DividedPowers.OrdinaryPrimeVelocity
 import IPRADerivations.Algebra.FiniteSeries.RescaleDescent
+import IPRADerivations.Algebra.FiniteSeries.EvaluationInjective
