@@ -17628,6 +17628,8 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadResiduePivot
 import IPRADerivations.Combinatorics.WeightedTests.SpreadPivotSearch
 import IPRADerivations.Combinatorics.WeightedTests.SpreadPivotTable
 import IPRADerivations.Combinatorics.WeightedTests.SpreadPivotKernel
+import IPRADerivations.Combinatorics.WeightedTests.SpreadPrimeKernel
+import IPRADerivations.Combinatorics.WeightedTests.SpreadPrimeBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalResidueForms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitForms
 import IPRADerivations.Combinatorics.WeightedTests.SpreadKernelCover

@@ -2939,3 +2939,16 @@ now computes the failure program for every leading block. It still
 requires stability under scalar multiplication and the form tests.
 Identifying the passing set with the arithmetic open condition also
 needs the fact that a nontrivial kernel admits a normalized vector.
+
+## Identify the passing rows over a prime field
+
+[trivial_kernel](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPrimeKernel.lean)
+normalizes any nonzero digit by multiplying the kernel vector by its
+inverse. If the search passes, all digits vanish and bounded radix
+uniqueness forces the vector to be zero.
+
+[regular_of_open and open_of_regular](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPrimeBlocks.lean)
+give both implications for the mask at a chosen place. Only the
+forward implication uses primality and closure under scaling. The
+arithmetic application still has to identify these kernels with its
+leading block tests.
