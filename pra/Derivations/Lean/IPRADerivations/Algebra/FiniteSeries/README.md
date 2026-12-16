@@ -1592,3 +1592,30 @@ with multiplicativity and separated powers (`hensel_root_of_unity`,
 `parameter_root_of_unity`, `parameter_root_of_unity_separated`), and
 `p`-adic/parameter square roots (`padic_square_root`,
 `parameter_square_root`).
+
+* **[HenselIdempotentsAndTowers](HenselIdempotentsAndTowers.lean)** —
+  General characteristic-free Hensel idempotent lifting, Peirce
+  decompositions, and ramified-tower unramified lifts building on
+  `HenselRootsAndUnits` and `TowerKernel` with zero `GRH` dependencies. Section
+  1 (`IdempotentLifting`) formalizes cubic idempotent Newton lifting
+  `idemNext e = e + (e^2 - e)(1 - 2e) = 3e^2 - 2e^3` (`idem_hensel_lift`, valid
+  in every commutative ring including characteristic `2`), uniqueness modulo
+  nilpotent ideals (`idem_hensel_unique`), nilpotent-product orthogonality
+  (`idem_orthogonal_of_nilpotent_prod`), complements and Peirce splitting
+  (`idem_complement`, `idem_peirce_split`), complete finite orthogonal
+  idempotent sums and simultaneous family lifting (`idem_finite_sum_idem`,
+  `idem_finite_sum_complete`, `idem_lift_family`, `idem_peirce_decompose_family`),
+  `coeffHom` preservation (`hom_preserves_idem_lift`), and `p`-adic/parameter
+  specializations (`padic_idem_lift`, `parameter_idem_lift`). Section 2
+  (`TowerUnramifiedLift`) derives unramified root lifts and uniqueness inside
+  ramified towers `X^D = p • U0` from mod-`(p, X)` derivative inverses
+  (`parameter_deriv_inv_of_mod_p_X`, `tower_unramified_root_lift`,
+  `tower_unramified_monic_power`, `tower_unramified_root_unique`), Frobenius
+  compatibility under mod-`p` homomorphisms (`tower_root_hom_eval`,
+  `tower_root_mod_p_eq_frobenius`), polynomial uniformizer normalization and
+  `TowerKernel` descent (`tower_poly_uniformizer_normalize`,
+  `tower_kernel_of_normalized_uniformizer`), Cauchy scalar polynomial
+  multiplication and modulo-root evaluation (`scalarPolyMul`,
+  `packed_eval_scalarPolyMul`, `packed_eval_mod_root`), and `coeffHom`
+  transport of `H`-th roots of unity and separated powers (`hom_push_root_of_unity`,
+  `hom_push_root_of_unity_separated`, `tower_root_of_unity_via_hom`).
