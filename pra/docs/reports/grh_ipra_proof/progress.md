@@ -2586,3 +2586,12 @@ uses no numerical Gram-error hypothesis.
 exhibits the remaining inputs for each place. The arithmetic realization,
 averaged character and restricted moments, the full orbit estimate,
 rank and action data, and the local test estimates remain open.
+
+## Full orbit estimate with exact natural weights
+
+[single_of_weights](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitWeights.lean)
+reduces the rational orbit average to the integer inequality used in
+the weighted fixer comparison. For the product D of the N denominators,
+the weight at g is D times the squared norm of A* U_g A. The natural
+main term is D N s². No extra divisibility or clearing assumptions are
+needed. The estimate of the sum of those weights is still required.
