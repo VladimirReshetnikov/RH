@@ -2393,3 +2393,15 @@ greedy_199_200_subspace_selection_of_budget only needs the upper bound
 on source projector traces, in addition to the moment and other
 hypotheses. This keeps the original step count. The previous statements
 follow by deriving the upper bound from the near-isometry estimate.
+
+## Use the Gram estimate before either projection
+
+[projected_budget](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedEnergy.lean)
+proves the selector's one-sided energy bound for P A Q from the
+near-identity estimate on A* A, for arbitrary orthogonal P and Q.
+The error of Q A* A Q + (I − Q) is the compression of the original error.
+The complementary term contributes nonnegative trace on each test
+projector, and left projection contracts the Hilbert–Schmidt norm.
+The argument allows a kernel and keeps all constants. The translated
+moment estimates and the identification with the arithmetic maps
+are separate obligations.
