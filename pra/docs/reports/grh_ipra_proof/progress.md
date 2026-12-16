@@ -5085,3 +5085,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Scalar compatibility of both frame products
 
 [full_compatible and normal_compatible](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitActionMoves.lean) compute the scalar actions on the summands by inclusion and projection. [comparison_of_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameComparisonTable.lean) now derives scalar compatibility of both products using the component equations. The remaining checks concern the projections, each correction and its dual and Gram block, and the final central correction.
+
+## Scalar compatibility for arbitrary columns
+
+[respects_extend](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarTensorMap.lean) reduces compatibility of an extended correction to the single source map. It applies to every choice of columns. [respects_linear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarRegularMaps.lean) derives the corresponding result for a regular representation by testing each basis scalar.

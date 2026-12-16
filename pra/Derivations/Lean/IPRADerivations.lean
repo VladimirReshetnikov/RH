@@ -18432,6 +18432,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionShear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionCentre
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionMoves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionProducts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarBasisTest
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarRegularMaps
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarTensorMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarRightCancel
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
