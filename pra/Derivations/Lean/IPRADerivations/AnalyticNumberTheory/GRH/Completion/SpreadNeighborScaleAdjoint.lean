@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPullAdjoint
 
 /-! Scaling commutes with the adjoint up to conjugation of the scalar.

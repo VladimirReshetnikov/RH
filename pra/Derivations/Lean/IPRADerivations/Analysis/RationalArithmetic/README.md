@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **403 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **404 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -12,7 +12,7 @@ This directory contains **403 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 18 | Scalar and Gaussian rational metrics and sup distances. |
-| `Embeddings/` | 7 | Natural/integer/rational/Gaussian embeddings. |
+| `Embeddings/` | 8 | Natural/integer/rational/Gaussian embeddings. |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
 | `FiniteProducts/` | 24 | Factor operations, polynomial factors, and product estimates. |
 | `FiniteSums/` | 86 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), [rational permutations](FiniteSums/Reindexing/RationalPermutationSum.lean) with [equivalent representatives](FiniteSums/Reindexing/RationalReindexedValues.lean), [invariant pairings](FiniteSums/Reindexing/RationalInvariantPairing.lean), [orbit sums](FiniteSums/Reindexing/RationalOrbitPairing.lean) and [means](FiniteSums/Reindexing/RationalMeanPairing.lean), [signed Cauchy–Schwarz](FiniteSums/RationalIdentities/RationalSignedPairing.lean), [paired budgets](FiniteSums/RationalIdentities/RationalDotBound.lean), [cleared averages](FiniteSums/RationalIdentities/RationalClearedAverage.lean) and [natural weights](FiniteSums/RationalIdentities/RationalNaturalWeights.lean), Gaussian reindexing/Fubini, and weighted sums. |

@@ -1,5 +1,9 @@
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.GcdSubstitution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussStackPair
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
+import IPRADerivations.Core.EuclidLemma
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Foundations.GuardedTotalization
 
 /-! A modular Bézout step valid for arbitrary natural
 arguments. Choosing the sign by testing the first identity
@@ -11,15 +15,8 @@ set_option maxHeartbeats 250000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSeries.Rank
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open SpreadNeighborScalar (residue subst_residue)
-open SpreadNeighborSquareShell (trace subst_trace)
-open SpreadNeighborDiscriminantDual (coprime subst_coprime)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open PowerResidue (bC bS bT)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 namespace Cofactor
@@ -27,6 +24,10 @@ namespace Cofactor
 namespace Stack
 
 namespace BezoutWord
+
+private abbrev bS (a b : PTm n) := Bezout.cur one zero (succ b) a b
+private abbrev bT (a b : PTm n) := Bezout.cur zero one (succ b) a b
+private abbrev bC (a b : PTm n) := eqb (gcd a b + bT a b*b) (bS a b*a)
 
 def first (q a b : PTm n) := sel (bC a b) (bS a b) (pred q*bS a b)
 def second (q a b : PTm n) := sel (bC a b) (pred q*bT a b) (bT a b)

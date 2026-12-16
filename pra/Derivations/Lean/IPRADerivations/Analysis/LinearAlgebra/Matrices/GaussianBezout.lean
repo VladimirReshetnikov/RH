@@ -1,5 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceScale
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
+import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianVandermondeCompletionElimination
+import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 
 /-! Matrix Bézout identity for clearing an inverse denominator.

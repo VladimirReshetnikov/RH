@@ -3962,3 +3962,11 @@ the initial family, it suffices to express its restricted columns integrally
 in the chosen basis. The coordinate determinant is automatically nonzero.
 The geometric origin of the tests, their number and the containment still
 have to be justified for the link.
+
+## Share the arithmetic of Gaussian pullbacks
+
+Extract the signed scalar embedding, pullback forms, their scaling law,
+Gaussian Bézout recovery and finite gcd combinations from the neighbor
+and source calculations. The declarations retain their namespaces for
+compatibility. The extracted modules have no GRH imports. Only the
+identification with the certificate reader stays in the source module.

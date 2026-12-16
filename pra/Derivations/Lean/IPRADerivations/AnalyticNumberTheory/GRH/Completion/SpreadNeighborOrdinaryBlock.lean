@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceForm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCancellation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Core.LogicTactics
 

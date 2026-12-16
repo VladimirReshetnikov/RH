@@ -1,9 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceForm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
 
-/-! The trace forms of a lattice can carry a common scalar on each
-coordinate. This accounts for the different squared-prime scales
-used in the two neighboring ranks. Scaling both forms by the same
-factor preserves a given isometry, without division in the proof. -/
+/-! # Pulling back a common scalar multiple of two forms
+
+Scaling both forms preserves a given isometry without division. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 270000

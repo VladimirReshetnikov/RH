@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceForm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCancellation
 
 /-! The adjoint of a pulled back form is the pull back of the adjoint.
 A double adjoint recodes each entry, and a product absorbs that

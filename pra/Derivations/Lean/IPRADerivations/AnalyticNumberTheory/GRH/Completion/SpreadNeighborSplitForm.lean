@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPaddingIsometry
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
 
 /-! Reading an isometry of lower-rank lattices in the split form at
 the next rank. The old ambient forms may already include a squared

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussGcdStep
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.BezoutCombination
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussStackPair
 
 /-! Fold the gcd of the modulus and the first t frequency
 digits. Simultaneously update one packed probe by scaling

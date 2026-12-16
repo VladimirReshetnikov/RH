@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBezout
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianBezout
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborRowTests
 
 /-! Cancel the source trace form on integral columns.

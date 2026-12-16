@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPartMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
 
 /-! The forward map supplies all dual lifts for the coordinate
 reader S G. Here S is the ordinary source trace form. If

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussGcdStep
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.BezoutCombination
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussStackPair
 import IPRADerivations.Foundations.RadixInsert
 
 /-! Scaling a packed probe modulo q scales its contraction

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCongruence
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceForm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSignedScalar
 
 /-! The integral image of a marked lattice in its split coordinates.

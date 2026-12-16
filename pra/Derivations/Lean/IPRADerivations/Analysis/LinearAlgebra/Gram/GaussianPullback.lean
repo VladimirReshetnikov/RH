@@ -1,4 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCancellation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
+import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapComposition
+import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
+import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianTranslatedNonconstant
 
 /-! A transition between two rational charts of a fixed form
 preserves the two original trace forms. The change of coordinates
