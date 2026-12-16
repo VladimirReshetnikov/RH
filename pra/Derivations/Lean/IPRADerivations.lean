@@ -18395,6 +18395,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameReverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameReverseLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMiddleInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameClassTransport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameClassTest
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameTermOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDoubleCoset
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

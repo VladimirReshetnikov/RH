@@ -5029,3 +5029,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## An integral inverse for the induced map on the marked lattices
 
 [padded_iso](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameClassTransport.lean) produces a scalar-linear isometry with an integral inverse and the required congruence and marked columns. The inverse comes from reversing the two representatives, using the same padding equations. The statement still requires the original congruence, the scalar actions and the integral lift data.
+
+## Class and term order comparisons
+
+[term_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDoubleCoset.lean) derives equality of term indices from a factorization of scalar-compatible padded lifts. Two class order tests at the computed marked isomorphisms give equality of the class indices, hence a common form. Two term order tests at the resulting scalar-linear double actions then give equality of the term indices. The tests are hypotheses to be verified by the choice of representatives.
