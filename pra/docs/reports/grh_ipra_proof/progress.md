@@ -3316,3 +3316,17 @@ most one cell of the double sum.
 expand the Hilbert–Schmidt products of matrix sums. An individual
 pairing may be bounded by a single matching weight via from_member.
 The matrix decompositions and individual estimates remain hypotheses.
+
+## Construct the two matrix decompositions by grouping terms
+
+[partition_sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixPartition.lean)
+sums one piece for each label. Interchanging the two sums leaves a
+single supported matrix in each column when the labels are in range.
+Recoding before summing allows arbitrary rational entries. A second
+mask keeps the entire family for label zero and removes the specified
+piece for every other label. Its sum is the required complement.
+
+[grouped_square and grouped_signed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupedPairing.lean)
+now use these computed sums for both factors. They require estimates
+on individual pairings. The construction of the underlying arithmetic
+matrices, their labels and the pairing bounds is still open.
