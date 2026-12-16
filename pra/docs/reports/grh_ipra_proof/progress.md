@@ -2962,6 +2962,31 @@ formal point. The steps, all with term prime:
 Open for this thread: `squareModel` for a prime term p, i.e. an internal
 version of the Kummer multiplication of degree p² (in the numeral proof
 `KummerCoordinate.odd_multiplication`, a Lean-level recursion per odd n).
+
+Toward it, the point iteration of the formal point is now additive for
+term multiples, inside the theory:
+[additive](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/FormalAdditivityInduction.lean)
+shows that [m+1]P + [k+1]P has the same first coordinate as [m+k+2]P,
+and second coordinate differing by a jet killed by T. No certificate for
+associativity in the second coordinate is needed. In any commutative
+ring, the first coordinate of the explicit addition is associative
+([add_assoc_x](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerAssociativity.lean),
+a certificate modulo the curve equations). The cancellation law
+(P₁ + P₂) − P₂ = P₁ holds
+([add_cancel](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerCancellation.lean)).
+Together with the sum and difference formulas they give
+η(R)·η(C) = η(R')·η(C) for the two bracketings, with η = 2y + ax
+([add_assoc_eta](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerSecondCoordinate.lean)).
+For the formal point η(P) = T·unit, so the bracketings are near: equal
+x, and T·(y − y') = 0
+([near_assoc](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerNear.lean)).
+Nearness is preserved by adding P, and that drives the induction
+([near_step](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerNearStep.lean)).
+Kummer's relation for x(Q ± S) and the doubling formula hold for the
+explicit law
+([EulerKummer](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerKummer.lean)).
+Remaining: the binary recursion for the numerator and denominator as
+polynomial jets with their top coefficients, evaluated at the formal x.
 `Prf PRAAx [] RiemannIPRA.RH` is not proved.
 
 ## Share the mass calculation between the neighbor and orbit estimates
