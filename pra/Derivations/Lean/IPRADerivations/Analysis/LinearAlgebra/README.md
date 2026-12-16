@@ -280,6 +280,7 @@ bounds on the squared norms of the two individual terms.
 [Coverage](Matrices/RationalPairCoverage.lean) and [selection](Matrices/RationalPairSelection.lean)
 turn these bounds into [both weighted tests](Matrices/RationalComputedPairTests.lean).
 [The orbit estimate](Matrices/RationalComputedOrbit.lean) combines these tests for a single grouping.
+For a count scale P/L, the individual bounds use u/(v L). This keeps P and L exact.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)

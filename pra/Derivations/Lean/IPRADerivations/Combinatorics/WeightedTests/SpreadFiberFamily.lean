@@ -6,7 +6,9 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadReciprocalWeights
 
 Each input has an output and a label. Use the output fibers to
 dominate the selected terms and the label fibers to count reciprocal
-weights. A separate multiplier clears the denominators of the inputs. -/
+weights. The size can be rational. Multiply the reciprocal weights by
+its denominator before both the count and the row comparison.
+A separate multiplier clears the denominators of the inputs. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 900000
@@ -44,6 +46,7 @@ structure Family (n : ℕ) where
   input : PTm n
   labels : PTm n
   size : PTm n
+  normalizer : PTm n
   factor : PTm n
   tagArg : PTm n
   outArg : PTm n
@@ -54,8 +57,8 @@ namespace Family
 
 def test (a : Family n) (U g : PTm 2) (M y u t A B : PTm n) :=
   let Y := denominator a.divisor a.input a.divisorArg
-  let V := reciprocal a.divisor
-  let w := pairT a.input a.divisorArg
+  let V := scaled (reciprocal a.divisor)
+  let w := pairT a.normalizer (pairT a.input a.divisorArg)
   le one a.factor ⋏ le one a.size ⋏ le one a.labels ⋏
   (Fm.all (lt (var 0) (Syn.shift a.input) ⟶
     le one (inst2 a.divisor (var 0) (Syn.shift a.divisorArg)))) ⋏

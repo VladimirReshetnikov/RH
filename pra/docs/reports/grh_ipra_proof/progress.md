@@ -3399,3 +3399,20 @@ allow each mixed pair to use either the low estimate or its own
 positive rank. For the diagonal they use a common gain with corank
 at most one. These are sufficient criteria for the budget component
 of the two tests. The individual moment bounds and counts remain open.
+
+## Clear a rational count scale in both tests
+
+The pair count in the reference proof has a level power in its
+denominator. Rounding up the count scale could make the individual
+norm tests too strong. For scale P/L write the moment as u/(v L).
+The product v P in the norm tests is unchanged. Multiply every
+reciprocal by L in the count, and multiply the target by L in the
+local budget. [computed_rows](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadComputedRates.lean)
+moves this factor into the reference weight. The final orbit bound
+has no extra L.
+
+[transport_mass](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadReciprocalTransport.lean)
+compares cleared reciprocal sums for a label-preserving map with
+a multiplicity bound specific to that label.
+[transfer_fourth](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadTransferFourth.lean)
+absorbs the two multiplicity factors U given U⁸ ≤ t.

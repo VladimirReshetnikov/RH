@@ -3,7 +3,8 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadFiberFamily
 
 /-! # Compute the cleared weights of a finite family
 
-For each input record a divisor d, gain e/R and moment u/v.
+For each input record a divisor d, gain e/R and moment u/(v L)
+where P/L is the count scale.
 One product of the factors v P d e clears all weights. Each
 weight uses the complementary product omitting its own factor. -/
 
@@ -71,7 +72,7 @@ theorem weights_at (r : Rates) (i N P Q t x : PTm n) :
   unfold data other
   ipra_pair_simp using [subst_allowance,subst_inst2]
 
-def family (r : Rates) (tag out : PTm 2) (N J P Q t x : PTm n) : Family n where
+def family (r : Rates) (tag out : PTm 2) (N J P L Q t x : PTm n) : Family n where
   tag := tag
   out := out
   weight := r.weights
@@ -79,6 +80,7 @@ def family (r : Rates) (tag out : PTm 2) (N J P Q t x : PTm n) : Family n where
   input := N
   labels := J
   size := P
+  normalizer := L
   factor := r.multiplier N P x
   tagArg := x
   outArg := x

@@ -45,8 +45,8 @@ theorem assigned_of_pieces (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx
     exact pairs_of_covered hs hp _ (h.allOpen.wk.impE hj)
 
 theorem allocations_of_selection (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
-    (Q D : PTm n) (h : Γ ⊢[PRAAx] p.selection mixed tag X g H s N M K J P t x z y v) :
-    Γ ⊢[PRAAx] allocations (p.rates.family p.label p.out J D P Q t x)
+    (Q D L : PTm n) (h : Γ ⊢[PRAAx] p.selection mixed tag X g H s N M K J P t x z y v) :
+    Γ ⊢[PRAAx] allocations (p.rates.family p.label p.out J D P L Q t x)
       mixed tag X p.left p.right p.piece g H s N M K x x x z y v Q := by
   unfold allocations
   dsimp only [LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Rates.family]
