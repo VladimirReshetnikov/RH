@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
 import IPRADerivations.Foundations.GapDecision
 
@@ -30,9 +31,6 @@ private abbrev pairProduct (f : ZB3) := SignedGridProduct.body (inputRow f) (inp
 def gram (f : ZB3) : ZB3 :=
   ⟨inst2 (pairProduct f).pos (var 1) (pairParam (fstT (var 2)) (var 0) (sndT (var 2))),
     inst2 (pairProduct f).neg (var 1) (pairParam (fstT (var 2)) (var 0) (sndT (var 2)))⟩
-
-/-- A signed matrix entry at a literal row and column. -/
-def entry (f : ZB3) (u j x : PTm n) : ZT n := ⟨inst3 f.pos u j x, inst3 f.neg u j x⟩
 
 private theorem gram_at (f : ZB3) (u j L x : PTm n) :
     Γ ⊢[PRAAx] (inst3 (gram f).pos u j (pairT L x) ≐ inst2 (pairProduct f).pos j (pairParam L u x)) ⋏

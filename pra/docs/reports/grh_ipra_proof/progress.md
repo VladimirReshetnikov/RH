@@ -2660,3 +2660,15 @@ maximizing set also suffices when the stronger count is available.
 The finite tests, maximizer, and absorption arguments are now in
 [WeightedTests](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests).
 The earlier declaration names are preserved.
+
+## Signed vector tests on the scaled Gram matrix
+
+[tests_nonnegative](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTests.lean)
+sums the scalar inequality over all coordinates. The test vectors
+can have arbitrary signed integer entries. The representation of the
+weight kernel uses the rational metric directly.
+
+[relative_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRelativeTests.lean)
+uses the row permutations and transposition to bound twice the sum
+of debits by the sum of credits. To apply it to the residue tests we
+still need the entry identity and the two stabilizer bounds.
