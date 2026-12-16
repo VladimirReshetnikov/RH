@@ -107,7 +107,7 @@ theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   have l := at_row h hi on
   have r := at_row h hk yes
-  refine unique l.andE₁ r.andE₁.andE₁ (compare l.andE₂.andE₂ hk yes)
+  refine unique l.andE₁ r.andE₁ (compare l.andE₂.andE₂ hk yes)
     (move_to_second sg pg ig hb hf hn h hi on) ?_ eq
   ipra_rw [FrameWords.same_anchor N on yes colors,FrameWords.second_anchor_same N on yes colors]
     using [subst_settled]

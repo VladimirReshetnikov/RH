@@ -185,6 +185,7 @@ The [frame coordinate programs](Gram/RationalFrameMotion.lean) compute the [leve
 [Return to the original columns](Gram/RationalCentralRestriction.lean) after checking [commutation](Gram/RationalCentralAlgebra.lean) and [nonsingularity](Gram/RationalCentralScalars.lean). The [fourth label](Gram/RationalFrameSecondPrefix.lean) selects a [second representative](Gram/RationalFrameSecondAnchor.lean). The [closing tests](Gram/RationalFrameCentralData.lean) and the final residue give a [central transformation](Gram/RationalFrameCentralStep.lean).
 [Read the two normalized frames](Gram/RationalFrameAfterMoves.lean) and [match all their blocks](Gram/RationalFrameMeeting.lean).
 [Reconstruct from two coordinate maps](Matrices/RationalJointCoordinates.lean) and [arrange products in columns](Gram/RationalFrameProductGrid.lean). The [first](Gram/RationalFrameAxis.lean) and [second](Gram/RationalFrameAxisMotion.lean) moves preserve the pairings with the reference. The [common complement projection](Gram/RationalFrameSharedProjection.lean) and [decoded products](Gram/RationalFrameDecoder.lean) then [determine the middle block](Gram/RationalFrameAxisAgreement.lean).
+[Frame separation](Gram/RationalFrameLattices.lean) applies the reconstruction to each pair before computing the central move.
 For Gaussian matrices see [pullback forms](Gram/GaussianPullback.lean),
 [scaling](Gram/GaussianPullbackScale.lean) and
 [Bézout recovery](Matrices/GaussianBezout.lean).

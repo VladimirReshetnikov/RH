@@ -4933,3 +4933,7 @@ The reduction is conditional. The remaining tests include the actual lattice and
 ## Recover the lower and middle blocks from products
 
 [ProductCoordinates.lower](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDecoder.lean) reads the lower block from the matrix of products. [ProductCoordinates.middle](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameAxisAgreement.lean) combines the remaining pairings with the complement projection. Both corrections preserve the reference pairings by orthogonality. The complement projections coincide because both frames use the same second representative. A left inverse for the two coordinate maps recovers the middle block. This needs common reading maps and one reconstruction identity at each row.
+
+## Apply product reconstruction in the two pair counts
+
+[FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now derives agreement of the middle and lower blocks. The per-row checks specify the product maps and a joint left inverse. The remaining pairwise comparison includes the extended Gram equation, the rank or shared-vector test, the upper residue array and orbit uniqueness.

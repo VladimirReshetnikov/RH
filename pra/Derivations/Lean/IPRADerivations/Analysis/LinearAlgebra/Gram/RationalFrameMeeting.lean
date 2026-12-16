@@ -40,15 +40,10 @@ variable {T Q j U V B : PTm n}
 variable {a c : PTm n}
 open RationalBlockTriangular (matEq_vcatMat)
 
-def geometry (Z : Closing) (C : Motion) (W : GramFamily) (P : Padding) (F : KernelFamily)
+def comparison (Z : Closing) (C : Motion) (W : GramFamily) (P : Padding) (F : KernelFamily)
     (I : Family) (N x y a c : PTm n) :=
-  let r := N*inst1 F.degree x
-  let d := inst1 C.dimension x
-  let R := P.upperAfter C W F N x a c
-  let S := P.upperAfter C W F N y a c
-  let A := P.middleAfter C W F N x a c
-  let B := P.middleAfter C W F N y a c
-  matEq A B d N ⋏ matEq (inst1 C.lower x) (inst1 C.lower y) r N ⋏ Z.compare C P F I R S A N x y
+  Z.compare C P F I (P.upperAfter C W F N x a c) (P.upperAfter C W F N y a c)
+    (P.middleAfter C W F N x a c) N x y
 
 def meeting (Z : Closing) (C : Motion) (W : GramFamily) (P : Padding) (F : KernelFamily)
     (I : Family) (N x y a c : PTm n) :=
@@ -66,19 +61,22 @@ def meeting (Z : Closing) (C : Motion) (W : GramFamily) (P : Padding) (F : Kerne
     matEq (matMul (centre D M r d) (stack R A (inst1 C.lower x) r d N) q q N)
       (stack S B (inst1 C.lower y) r d N) q N
 
-ipra_subst geometry [subst_inst1,Padding.subst_upperAfter,Padding.subst_middleAfter,subst_matEq,subst_compare]
+ipra_subst comparison [Padding.subst_upperAfter,Padding.subst_middleAfter,subst_compare]
 ipra_subst meeting [subst_inst1,Padding.subst_upperAfter,Padding.subst_middleAfter,subst_correction,
   subst_centreFixed,subst_matEq,subst_matMul,subst_centre,subst_stack]
 
 theorem meet (base : Γ ⊢[PRAAx] P.checks C F T N x)
     (field : Γ ⊢[PRAAx] F.checks N x Q j)
     (given : Γ ⊢[PRAAx] Z.data C P F I N x)
-    (pair : Γ ⊢[PRAAx] Z.geometry C W P F I N x y a c)
+    (mid : Γ ⊢[PRAAx] matEq (P.middleAfter C W F N x a c) (P.middleAfter C W F N y a c)
+      (inst1 C.dimension x) N)
+    (low : Γ ⊢[PRAAx] matEq (inst1 C.lower x) (inst1 C.lower y) (N*inst1 F.degree x) N)
+    (pair : Γ ⊢[PRAAx] Z.comparison C W P F I N x y a c)
     (same : Γ ⊢[PRAAx] I.equivalent (N*N) x y) :
     Γ ⊢[PRAAx] Z.meeting C W P F I N x y a c := by
-  have m := move base field given pair.andE₂.andE₂ same
+  have m := move base field given pair same
   exact .andI m.andE₁ (matEq_trans m.andE₂
-    (matEq_vcatMat (matEq_refl _ _ N) (matEq_vcatMat pair.andE₁ pair.andE₂.andE₁)))
+    (matEq_vcatMat (matEq_refl _ _ N) (matEq_vcatMat mid low)))
 
 #print axioms meet
 

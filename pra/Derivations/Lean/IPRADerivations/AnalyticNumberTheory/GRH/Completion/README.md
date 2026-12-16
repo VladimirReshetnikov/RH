@@ -34,6 +34,7 @@ Matching lifts are moved to one selected representative by [explicit transformat
 Their [projected difference](../../../Analysis/LinearAlgebra/Gram/RationalFrameDivisibility.lean) is a scalar multiple of a computed integral matrix.
 The padding and shortness tests now give a [second transformation](../../../Analysis/LinearAlgebra/Gram/RationalFrameRealignment.lean) fixing the reference and matching the complement projections.
 A [second representative](../../../Analysis/LinearAlgebra/Gram/RationalFrameSecondAnchor.lean) makes the two normalizations depend on each row alone. The third residue then supplies a [central transformation matching all blocks](../../../Analysis/LinearAlgebra/Gram/RationalFrameMeeting.lean) under the remaining geometry tests.
+The [product coordinates](../../../Analysis/LinearAlgebra/Gram/RationalFrameDecoder.lean) and common representative now determine both lower and middle blocks in each pair count.
 [Bound the rank and the place count](OrdinaryQueryFrameBase.lean) by the selected base, so short columns and residue lists suffice for both row tests.
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
