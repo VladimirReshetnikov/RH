@@ -234,6 +234,7 @@ The [restricted actions](Gram/RationalScalarRestriction.lean) agree with the [ac
 [Transport along an invertible map](Gram/RationalScalarFrameBase.lean) and [stability of its middle projection](Gram/RationalScalarFrameLift.lean) compute both lifted actions. [Span pullback](Gram/RationalScalarSpanPullback.lean) gives [admissibility](Gram/RationalScalarModelData.lean) from equations in the original coordinates.
 A [common chart](Gram/RationalScalarActionRows.lean) supplies the scalar action for [one row](Gram/RationalScalarActionLift.lean) and [the entire retained list](Gram/RationalScalarActionPair.lean).
 [Packed residues](Gram/RationalLatticeRectDigits.lean) determine an [integral quotient](Gram/RationalLatticeRectQuotient.lean) for arbitrary rectangles. [Reduction by the column key](Gram/RationalFrameDecodedMatrix.lean) then gives the [lift increment](Gram/RationalFrameDecodedLift.lean).
+[Representative](Gram/RationalScalarModelData.lean) stores the class index and matrix. The common decoder and the level determine the remaining fields of the lift.
 For Gaussian matrices see [pullback forms](Gram/GaussianPullback.lean),
 [scaling](Gram/GaussianPullbackScale.lean) and
 [Bézout recovery](Matrices/GaussianBezout.lean).

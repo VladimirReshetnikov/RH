@@ -5149,3 +5149,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Read the matrix increment from the frame residue
 
 [rectKey_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectQuotient.lean) recovers an integral quotient for any two integral rectangles with equal packed residues. [lift_of_decoded](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDecodedLift.lean) uses the matrix returned by the decoder on the image columns. It requires the decoder to return an integral matrix with the right residue.
+
+## Only the class and matrix vary in a representative
+
+[Representative.lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarModelData.lean) computes the reduction and level increment as well as both scalar actions. Both lists at the ordinary query use the computed lifts in the class and term comparisons. The chart still needs a decoder with the correct matrix residues, and the representatives must satisfy the image and minimum tests.

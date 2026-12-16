@@ -29,7 +29,7 @@ variable {R : Coordinates q} {V : Representative q}
 
 def rowLift (C : FrameLattices) (D : Data q) (V : Representative q) (N x : PTm q) :=
   let h := inst1 C.complement.degree x
-  V.lift D (N*h) (inst1 C.motion.dimension x) h
+  V.lift D (inst1 C.motion.level x) (N*h) (inst1 C.motion.dimension x) N h
 
 def chartEntry (C : FrameLattices) (D : Data q) (V : Representative q) (R : Coordinates q)
     (J N x z b j f : PTm q) :=
@@ -55,8 +55,8 @@ theorem single_of_chart
   have eq := action_at_row e same field
   have scalars := OrbitMap.scalarData_of_coordinates eq coord
   exact .andI row (.andI scalars (.andI same
-    (.andI (.andI img.andE₁.andE₁ img.andE₂.andE₂.andE₁)
-      (.andI level (.andI pos (.andI ref (admissible_of_image img)))))))
+    (.andI (.andI img.andE₁.andE₁ img.andE₂.andE₁)
+      (.andI level (.andI pos (.andI ref (admissible_of_image level ref img)))))))
 
 #print axioms single_of_chart
 
