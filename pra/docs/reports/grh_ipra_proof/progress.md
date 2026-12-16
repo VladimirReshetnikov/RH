@@ -2370,3 +2370,16 @@ incoming block.
 iterates the bound for any prime and any rectangular test. No local
 charge for the pivot indices or the discarded columns is required.
 A uniform bound on each translated block is still needed.
+
+## Length and clearing on the selected translates
+
+[greedy_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyCyclicTests.lean)
+applies to the greedy basis obtained from a prefix of the selected
+cyclic pivots, including the full rank used in cyclic_selection.
+For each translate the tested pool must agree with a simpler matrix
+times the product of f differences. If those matrices have squared
+column lengths at most a, invariant pulled back forms and local cost
+at most b, the final bounds are 4^f times a and j times b for j steps.
+The reduced tests can vary with the translate and the prime. The
+basis depends on neither. Constructing such matrices for the arithmetic
+tests and proving the second moment remain open.
