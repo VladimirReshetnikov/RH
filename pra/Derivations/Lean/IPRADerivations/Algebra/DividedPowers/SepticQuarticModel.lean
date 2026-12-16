@@ -2,6 +2,7 @@ import IPRADerivations.Algebra.DividedPowers.SepticSquareUnit
 import IPRADerivations.Algebra.DividedPowers.SepticSquareLeading
 import IPRADerivations.Algebra.DividedPowers.SepticScalarLeading
 import IPRADerivations.Algebra.DividedPowers.ScalarActionMap
+import IPRADerivations.Algebra.DividedPowers.QuarticPrime
 
 /-! # The quartic action from the degree-`p²` model
 
@@ -73,7 +74,18 @@ theorem quartic_action_of_model (p Φ Ψ e : PTm n)
   have h := septic_leading_of_model p Φ Ψ e hp residue model
   exact quartic_action_of_leading p _ hp residue h.andE₂ h.andE₁
 
+/-- The test formula of the model route. -/
+def quarticModelTest (p Φ Ψ e : PTm n) : Fm PTm n :=
+  prime p ⋏ septicSquareClass p ⋏ squareModel p Φ Ψ e
+
+/-- `QuarticPrime` from the model test, in place of the leading-row test. -/
+theorem QuarticPrime.of_model {Ω : Set (Fm PTm n)} {p Φ Ψ e : PTm n}
+    (h : quarticModelTest p Φ Ψ e ∈ Ω) : QuarticPrime Ω p :=
+  ⟨_, h, fun _ t => ⟨t.andE₁, t.andE₂.andE₁,
+    quartic_action_of_model p Φ Ψ e t.andE₁ t.andE₂.andE₁ t.andE₂.andE₂⟩⟩
+
 #print axioms septic_leading_of_model
 #print axioms quartic_action_of_model
+#print axioms QuarticPrime.of_model
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
