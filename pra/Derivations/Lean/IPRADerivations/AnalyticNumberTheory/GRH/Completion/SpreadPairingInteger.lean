@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingFlat
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadComplexChannels
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRealTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
 
 /-! A Gaussian trace pairing is the ordinary dot product of two
 real integer columns, after squaring the common denominator. -/

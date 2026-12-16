@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramHeight
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTransposeRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalSquareInverse
 

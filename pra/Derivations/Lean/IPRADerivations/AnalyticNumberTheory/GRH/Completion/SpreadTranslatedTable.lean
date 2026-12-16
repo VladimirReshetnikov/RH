@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramEntries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadAdjoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
 
 /-! An unrestricted translate and the corresponding block of the
 cleared coordinate array. The coefficient denominator is shared

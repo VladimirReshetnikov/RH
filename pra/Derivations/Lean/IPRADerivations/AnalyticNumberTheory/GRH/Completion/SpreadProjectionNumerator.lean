@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionColumn
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSize
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedTable

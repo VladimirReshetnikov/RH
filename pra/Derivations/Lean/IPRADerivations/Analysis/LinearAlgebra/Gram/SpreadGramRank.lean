@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadAdjoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
 
 /-! Gram multiplication preserves the right kernel. This is derived
 over the raw scalar codes, so the original coefficient vector does

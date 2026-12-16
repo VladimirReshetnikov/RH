@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedCovariance
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixEquality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 
 /-! Simultaneous left translation by an isometry preserves every
 cross Gram entry, including the self Gram table of each block. -/

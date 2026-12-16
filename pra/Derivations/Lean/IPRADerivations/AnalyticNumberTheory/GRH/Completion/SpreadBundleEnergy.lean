@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBundleCompression
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramSquares
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedMoment
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRealTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
 
 /-! The signed coordinates read the Frobenius norm of the full
 Gram table at the fourth power of the common denominator. -/

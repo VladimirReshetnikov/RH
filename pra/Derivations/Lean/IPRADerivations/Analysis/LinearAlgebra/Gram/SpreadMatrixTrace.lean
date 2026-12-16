@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorDual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorDual
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.BoundedInductTactic
 

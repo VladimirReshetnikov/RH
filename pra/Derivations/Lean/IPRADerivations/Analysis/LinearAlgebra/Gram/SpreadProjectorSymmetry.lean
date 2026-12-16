@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorDual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorDual
 
 /-! The adjoint of the projector has all its columns in the original
 frame. Hence P P* = P*. Taking adjoints gives P = P*, without asking

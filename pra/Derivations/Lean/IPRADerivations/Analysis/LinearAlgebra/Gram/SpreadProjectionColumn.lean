@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRealTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorTrace
 
 /-! Flatten one diagonal entry of Y* P Y. The inner row index
 varies first, in the same order as the two cleared projector

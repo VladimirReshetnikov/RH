@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadAmbientProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixEquality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 
 /-! The two projections agree on the image of the translated
 preimage frame. This packages the bounded pointwise calculation

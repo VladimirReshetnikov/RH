@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRealTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
 
 /-! Cancel a common multiplicity in two squared norms, even when
 the two matrices were cleared at different positive denominators. -/

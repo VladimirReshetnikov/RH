@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionDifference
 
 /-! Orthogonal compression on both sides cannot increase the squared
 Frobenius norm. The difference is a sum of squares over the rectangle. -/

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSymmetry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSymmetry
 
 /-! Bounded matrix equalities for the two projections. Equality on
 the indicated rectangle suffices for multiplication and trace, even

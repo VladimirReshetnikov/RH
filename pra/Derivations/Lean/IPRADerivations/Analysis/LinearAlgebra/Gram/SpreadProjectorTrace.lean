@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSymmetry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSymmetry
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 import IPRADerivations.Core.BlockSum
 

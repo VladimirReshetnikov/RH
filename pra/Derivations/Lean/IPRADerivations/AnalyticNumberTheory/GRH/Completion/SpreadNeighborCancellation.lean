@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixEquality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 
 /-! Cancellation in the rational coordinate matrices of marked
 isometries. Products are compared literally but the factors need

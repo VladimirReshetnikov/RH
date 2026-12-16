@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGramGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCodeBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRealTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
 
 /-! Read the two Gram inequalities on integral scalar codes. -/
 

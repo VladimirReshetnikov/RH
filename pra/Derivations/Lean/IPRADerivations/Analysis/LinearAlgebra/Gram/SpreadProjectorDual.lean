@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramRank
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantFullRank
 
 /-! Compute the dual frame by applying the inverse Gram table to

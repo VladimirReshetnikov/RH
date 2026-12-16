@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixEquality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 
 /-! In the Frobenius pairing, both left and right multiplication by
 orthogonal projectors are self-adjoint. If P Y Q = Y Q, the two

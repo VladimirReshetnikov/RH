@@ -1,5 +1,5 @@
 import IPRADerivations.Core.LogicTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianFour
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGaussianFour
 
 /-! P Y Q = Y Q implies that the mass in P is at least the mass
 captured by Q. The excess is the sum of the entrywise squares

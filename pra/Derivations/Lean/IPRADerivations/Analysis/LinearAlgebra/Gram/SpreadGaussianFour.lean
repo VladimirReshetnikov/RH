@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionPairing
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! Sum the four terms in a squared difference with independent

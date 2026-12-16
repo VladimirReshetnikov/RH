@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit

@@ -2512,3 +2512,11 @@ need not be a representation for this step. The theorem uses the two
 bounds on these explicit sums, without assuming a separate decomposition
 of the Gram operator. A rational realization and arithmetic bounds for
 the actual place data remain open.
+
+## Gaussian frame and projector lemmas
+
+The Gaussian adjoint, Gram kernel criterion, dual frames, rectangular
+trace and projector comparison now live in
+[LinearAlgebra/Gram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram).
+The existing declaration names are preserved. These results can be used
+without importing the arithmetic selection construction.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionDifference
 
 /-! The two signs of the elementary Gram inequality.
 Taking sums of |x−y|² and |x+y|² bounds both signs of a real

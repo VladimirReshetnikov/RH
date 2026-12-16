@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedArray
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixEquality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 
 /-! A single rectangular matrix for all translates. Its column
 g d + j is column j of translate g. -/
