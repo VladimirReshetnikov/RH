@@ -19045,3 +19045,4 @@ import IPRADerivations.Algebra.FiniteSeries.PrimeSquareVanishing
 import IPRADerivations.Algebra.FiniteSeries.SepticFrobenius
 import IPRADerivations.Algebra.DividedPowers.ProjectedSeptic
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.WeightedRootReduction
+import IPRADerivations.Algebra.DividedPowers.ProjectedPrimeSquare
