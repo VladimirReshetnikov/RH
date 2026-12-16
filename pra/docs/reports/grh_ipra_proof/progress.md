@@ -2408,3 +2408,12 @@ projector, and left projection contracts the Hilbert–Schmidt norm.
 The argument allows a kernel and keeps all constants. The translated
 moment estimates and the identification with the arithmetic maps
 are separate obligations.
+
+## Second moment under source restriction
+
+[restricted_moment](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedAverage.lean)
+bounds the trace of the squared average after replacing A by A Q
+for an orthogonal source projector Q. The pairwise trace for two
+blocks X and Y is the squared Hilbert–Schmidt norm of X* Y. Projecting
+on the right in each block contracts this norm. The comparison then
+passes through both finite averages. No group law is required.
