@@ -1106,3 +1106,13 @@ as a `projectedCurveAction` at the index `inertDegree p` with c nonzero
 modulo p. ReducedRowDescent now also has the descent for arbitrary
 reductions modulo p (`reduced_row_descent_hom`,
 `reduced_vanish_descent_hom`).
+
+[InertWeightedAction](InertWeightedAction.lean) states it for the packet of
+the inert criterion: `inertLeadingScalar p D a` is the scalar b, defined
+before the packet; in the weighted packet with unit −1/b,
+`inert_weighted_action` proves b nonzero modulo p and `scalarCurveAction`
+with scalar b from the action of the square root of −δ. The rows up to p²
+do not depend on the length of the series (`scalar_action_rows`,
+`scalar_vanish_length`), so `inert_action_at_length` gives the same at
+every length from the reduced vanishing at one length ≥ 2p² + 2p
+(`weighted_reduced_vanish`, `weighted_action_of_vanish`).
