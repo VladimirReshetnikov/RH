@@ -4941,3 +4941,7 @@ The reduction is conditional. The remaining tests include the actual lattice and
 ## Read the upper coordinates of a pair
 
 The [rank split](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameTopProjection.lean) now follows from one condition per row and equality of two decoded arrays. In full rank, the transpose fixes the difference because it fixes each row. In lower rank the tail columns agree through their common labels. A third representative gives an origin that is independent of the last residue.
+
+## Use the fifth label in both frame counts
+
+The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) transports the third representative using the first five labels. [Closing.from_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkedTail.lean) supplies both the rank alternative and the difference equation. The extended Gram equality and three restrictions are still inputs, as is identification of representatives after a meeting.

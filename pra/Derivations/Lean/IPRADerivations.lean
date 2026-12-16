@@ -18320,6 +18320,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameTopProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameUpperResidue
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameArrayAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameThirdAnchor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedData
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedTail
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedPair
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

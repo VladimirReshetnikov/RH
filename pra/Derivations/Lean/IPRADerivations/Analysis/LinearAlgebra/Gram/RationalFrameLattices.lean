@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedPair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameAxisAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameShortTransport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelFamilyDifferences
@@ -39,7 +40,7 @@ structure FrameLattices where
 namespace FrameLattices
 
 variable {q : ℕ} {Γ : List (Fm PTm q)} {C : FrameLattices} {K : PTm 2}
-variable {N i k a c x y z G b n j f : PTm q}
+variable {N i k a c t x y z G b n j f : PTm q}
 
 def words (C : FrameLattices) : FrameWords :=
   ⟨C.cellRank,C.products,C.lift.family.labels,C.complement.family.labels,C.shared,C.isotropic.labels⟩
@@ -69,13 +70,17 @@ def settled (C : FrameLattices) (z a c n : PTm q) :=
     C.padding.realigned C.motion C.lift C.complement (inst1 C.coordinates z)
       (C.complement.multipliers n z c) n z c a
 
+def upper (C : FrameLattices) (i x n f t : PTm q) :=
+  C.closing.row C.motion C.padding C.complement C.isotropic C.shared
+    (inst2 C.cellRank i x) n (two*f) (pairT i x) (pairT t x)
+
 def finalPair (C : FrameLattices) (i k x a c n : PTm q) :=
   let z := pairT i x
   let y := pairT k x
   let u := pairT a x
   let v := pairT c x
   C.settled z u v n ⟶ C.settled y u v n ⟶
-    C.closing.comparison C.motion C.lift C.padding C.complement C.isotropic n z y u v ⋏
+    C.closing.fixed C.padding z y ⋏ C.closing.views C.motion C.lift C.padding C.complement n z y u v ⋏
       (C.closing.meeting C.motion C.lift C.padding C.complement C.isotropic n z y u v ⟶ i ≐ k)
 
 def identify (C : FrameLattices) (i k x a c n f : PTm q) :=
@@ -92,7 +97,8 @@ ipra_subst ready [subst_regular,Motion.subst_setup,Motion.subst_realizes,Padding
   Closing.subst_data,ProductCoordinates.subst_reads,subst_inst1]
 ipra_subst recorded [Motion.subst_moved,Motion.subst_read,Padding.subst_short,subst_inst1]
 ipra_subst settled [Motion.subst_moved,Padding.subst_realigned,KernelFamily.subst_multipliers,subst_inst1]
-ipra_subst finalPair [subst_settled,Closing.subst_comparison,Closing.subst_meeting]
+ipra_subst upper [Closing.subst_row,subst_inst2]
+ipra_subst finalPair [subst_settled,Closing.subst_fixed,Closing.subst_views,Closing.subst_meeting]
 ipra_subst identify [subst_same,subst_aligned,Motion.subst_realizes,subst_finalPair]
 
 theorem move (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
@@ -138,6 +144,7 @@ theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (geom : Γ ⊢[PRAAx] C.identify i k x a c n f)
     (mi : Γ ⊢[PRAAx] C.settled (pairT i x) (pairT a x) (pairT c x) n)
     (mk : Γ ⊢[PRAAx] C.settled (pairT k x) (pairT a x) (pairT c x) n)
+    (ui : Γ ⊢[PRAAx] C.upper i x n f t) (uk : Γ ⊢[PRAAx] C.upper k x n f t)
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   unfold FrameWords.matchesFrame at eq
   ipra_rcases eq as ⟨rank,prod,_,_,shared,iso⟩
@@ -145,7 +152,7 @@ theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
   have endPair := ((step.andE₂.andE₂.impE shared).impE mi).impE mk
   have basis := step.andE₁
   unfold aligned at basis
-  ipra_rcases basis as ⟨_,common,labels,coord,dim,_,decoder⟩
+  ipra_rcases basis as ⟨_,common,labels,coord,dim,pad,decoder⟩
   have left := hi.andE₂.andE₂.andE₂
   have right := hk.andE₂.andE₂.andE₂
   ipra_rcases left as ⟨px,data,l⟩
@@ -153,7 +160,8 @@ theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
   have mid := ProductCoordinates.middle l r hi.andE₂.andE₁ hk.andE₂.andE₁ px py mi.andE₂ mk.andE₂
     decoder common coord dim prod
   have low := ProductCoordinates.lower l r decoder common prod
-  refine endPair.andE₂.impE (Closing.meet px hi.andE₁.andE₂.andE₁ data mid low endPair.andE₁ ?_)
+  have pair := Closing.combine ui uk endPair.andE₁ pad rank shared endPair.andE₂.andE₁
+  refine endPair.andE₂.andE₂.impE (Closing.meet px hi.andE₁.andE₂.andE₁ data mid low pair ?_)
   exact Family.equivalent_of_agree hi.andE₁.andE₂.andE₂ hk.andE₁.andE₂.andE₂ labels iso
 
 #print axioms move
