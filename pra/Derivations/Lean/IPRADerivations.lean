@@ -18130,6 +18130,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairLocatedRows
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairLocatedSelection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCalibration
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentSizeOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitLocations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitVerification
 import IPRADerivations.Foundations.TripleIndex

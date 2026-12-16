@@ -131,9 +131,8 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
-      low.mixedFlags J₁ u₁ (q*p) ⟶
-      low.sized X₀ (out I) (row I) (col I) H s J₁ u₁ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
-      high.sized X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
+      low.mixedSizes X₀ (out I) (row I) (col I) H s J₁ u₁ w₀ (R*classes) b cost (J₀*s) (q*p) k f ⟶
+      high.diagonalSizes X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost N v k f ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
@@ -150,7 +149,7 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     C E C' E' L P U inv Q tag X₀ left.project (left.pairCode I).decoder right.project (right.pairCode I').decoder
     G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes J₁ u₁ (pairT J₁ u₁) J₂ u₂ (pairT J₂ u₂) hN
   have base := frame_base_of_supply r t hN
-  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,labels,mom,
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,ls,ds,labels,mom,
     sw,pw₀,iw,firstWords,secondWords] with [target,base]
   ipra_rcases base as ⟨hb,hf,fp,rb⟩
   have oneRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
@@ -161,7 +160,7 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rate := (orbit.impE (PairScan.config_at N B H s l w₀ μ c₁ e₁)).impE
     (PairScan.config_at N B H s l w₀ ν c₂ e₂)
-  refine (((((rate.impE lo).impE hi).impE flags).impE ls).impE ds).impE ?_
+  refine ((((rate.impE lo).impE hi).impE ls).impE ds).impE ?_
   exact (((((OrbitTests.frame_locations S err.mixed diag.diagonal left right zero zero
     tag X₀ C E C' E' Q H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost
     (pairT c₁ e₁) (pairT c₂ e₂)).impE

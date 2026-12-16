@@ -28,6 +28,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Both local size bounds](OrdinaryQueryOpenMeasure.lean) now use the computed degree and covolume at the ordinary query.
 [The gauge parameters](OrdinaryQueryGauge.lean) use the same prime.
 [The pair programs](OrdinaryQueryPairPrograms.lean) read both rate tests from the lattice cuts.
+[Separate size tests](../../../Analysis/LinearAlgebra/Gram/RationalMomentRows.lean) use just the rate of the selected mask on each term. The mixed test uses the rank to select the rate directly, with no separate vanishing premise. [Monotonicity](../../../Analysis/LinearAlgebra/Gram/RationalMomentSizeOrder.lean) allows a larger positive multiplicity in an upper estimate.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.

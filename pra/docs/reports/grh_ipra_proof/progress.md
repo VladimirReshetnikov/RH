@@ -5323,3 +5323,7 @@ The steps: `weighted_generator_nilpotent` ([WeightedNilpotence](../../../Derivat
 ## Remove the free label bound from the ordinary query
 
 [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) takes the maximum of the two least positive label ranges. Both cost tests use this number and neither list asks for a bound on the chart count. [The comparison theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairChartRange.lean) recovers the uniform chart estimate as a sufficient condition for bounding either range. Support, projection, geometry, order, moments and costs are still conditional.
+
+## Separate the mixed and diagonal matrix costs
+
+[The two row verifications](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentRows.lean) check one rate per term on the active mask. Both ordinary query theorems drop the unused cross estimates and the rank-zero vanishing premise. The mixed rows still need agreement with the chosen level product and the correct rank-dependent rate. [Smaller positive multiplicities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentSizeOrder.lean) preserve either test, so coarser uniform chart estimates can still be used.

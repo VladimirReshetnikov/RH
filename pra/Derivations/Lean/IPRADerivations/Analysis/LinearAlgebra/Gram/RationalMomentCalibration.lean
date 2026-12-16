@@ -34,14 +34,13 @@ theorem mixed_calibrated (p : PairRow 2)
     (even : Γ ⊢[PRAAx] k ≐ two*quo k two) :
     let r := p.read w u
     (Γ ⊢[PRAAx] r.k ≐ k) → (Γ ⊢[PRAAx] r.f ≐ f) → (Γ ⊢[PRAAx] r.M ≐ M) →
-    (Γ ⊢[PRAAx] r.rank ≐ zero ⟶ (r.x.cut.term ≐ zero ⋏ r.y.cut.term ≐ zero)) →
-    (Γ ⊢[PRAAx] r.pairSize r.x.cut H A s P b W I R L) →
-    (Γ ⊢[PRAAx] r.pairSize r.y.cut H B s P b W I R L) →
+    (Γ ⊢[PRAAx] r.mixedSize r.x.cut H A s P b W I) →
+    (Γ ⊢[PRAAx] r.mixedSize r.y.cut H B s P b W I) →
     (Γ ⊢[PRAAx] (p.programs cfg out piece left right).mixed.matchesPair H A B s P
       (pw b (k*f)) N u i j l a w) := by
-  intro r hk hf hm vanish hx hy
+  intro r hk hf hm hx hy
   ipra_rw [←hk,←hf] using [subst_matchesPair]
-  refine p.mixed_witness h hw ho hp hl hr (config.eqTrans ?_) ?_ vanish hx hy
+  refine p.mixed_match h hw ho hp hl hr (config.eqTrans ?_) ?_ hx hy
   · ipra_rw* [←hk,←hf,←hm] using [subst_mixedData]
   · exact even_of_eq hk even
 
@@ -53,13 +52,13 @@ theorem diagonal_calibrated (p : PairRow 2)
     (even : Γ ⊢[PRAAx] k ≐ two*quo k two) :
     let r := p.read w u
     (Γ ⊢[PRAAx] r.k ≐ k) → (Γ ⊢[PRAAx] r.f ≐ f) →
-    (Γ ⊢[PRAAx] r.pairSize r.x.cut H A s P b W I R L) →
-    (Γ ⊢[PRAAx] r.pairSize r.y.cut H B s P b W I R L) →
+    (Γ ⊢[PRAAx] r.localSize r.x.cut H A s P L (pw b (r.k*r.f)) (W*(R*(s*s)))) →
+    (Γ ⊢[PRAAx] r.localSize r.y.cut H B s P L (pw b (r.k*r.f)) (W*(R*(s*s)))) →
     (Γ ⊢[PRAAx] (p.programs cfg out piece left right).diagonal.matchesPair H A B s P
       (pw b (k*f)) N u i j l a w) := by
   intro r hk hf hx hy
   ipra_rw [←hk,←hf] using [subst_matchesPair]
-  refine p.diagonal_witness h hw ho hp hl hr (config.eqTrans ?_) ?_ hx hy
+  refine p.same_match h hw ho hp hl hr (config.eqTrans ?_) ?_ hx hy
   · ipra_rw [←hk] using [subst_sameData]
   · exact even_of_eq hk even
 
