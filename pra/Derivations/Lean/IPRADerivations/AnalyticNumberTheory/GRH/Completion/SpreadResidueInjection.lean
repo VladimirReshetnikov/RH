@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueSingular
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueSingular
 
 /-! Count a line inside a finite kernel. The line program produces
 a vector for each scalar, and an inverse recovers the scalar on

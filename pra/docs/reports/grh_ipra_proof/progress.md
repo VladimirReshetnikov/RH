@@ -2731,3 +2731,23 @@ and the new set must contain the corresponding stabilizer. Both
 costs are then bounded by the same integer allowance. The argument
 also uses the coset labels and the regularity of the linear form.
 It requires no separate numerical stabilizer bounds.
+
+## Direct basis selection with the minor estimates included
+
+[tested_from_orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean)
+uses the same action, source map and enumeration in the two restricted
+moments, the orbit bound and the tested basis. It takes no full-orbit
+inequality or closed-mass bound as a separate input.
+
+[OrbitTests.check](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitTests.lean)
+requires an empty assignment and a case split at the computed maximizer.
+In the proper case the inverse translations act on the labels. A
+[covered minor](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadKernelCover.lean)
+has the kernel count and the fixed-vector estimates needed to bound
+its contribution. In the terminal case only the scalar subset is counted.
+
+The arithmetic realization is still missing. In particular we need the
+two restricted moment estimates, the finite action and rank data,
+the scalar count, cosets, kernel witnesses and rank extensions,
+the approximating family and its error estimates, and the actual
+pool factorization and local tests. This is a conditional basis theorem.

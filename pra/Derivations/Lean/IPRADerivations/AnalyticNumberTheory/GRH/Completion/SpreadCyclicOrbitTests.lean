@@ -1,0 +1,88 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicDirect
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
+
+/-! # Direct selection from two restricted moments and finite orbit tests
+
+The same enumeration and inverse translations occur in the residue
+bounds and in the spanning argument. The first restricted estimate
+supplies the near-identity term used by the scalar count. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 2400000
+set_option maxRecDepth 7500
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedOrbit
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open PrimeRemainderCenterName (source)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
+open PrimeRemainderPairedSourceConfiguration (Inputs)
+open TerminalJoinNearBound (rankFraction base)
+open GaussianRationalSyntheticBounds (natCode)
+open RationalMatrixAlgebra (matEq matMul)
+open RationalMatrixTraceAndProjectors (metricGram matTrace)
+open RationalMetricTraceInequalities (orthProjector)
+open RationalSymmetricFactorization (symmetric positivePivots)
+open TerminalJoinNearBound (baseLogNum baseLogDen translateCount)
+open RationalIndependentColumns (isometries)
+open RationalGreedySubspaceSelection (greedyRank greedyBasis greedy199Param translateBlockBody)
+open RootFreeGreedyRank (greedyStepCount199)
+variable {Γ : List (Fm PTm 1)} (S : Inputs) (n t M : PTm 1)
+
+open RationalCyclicAction (sourceProjection retained traceBound commuting periodic)
+open RationalProjectedEnergy (leftAction preserves)
+open Primes (prime)
+open RationalProjectedEnergy (ProjectionData)
+open RationalLocalClearing (clearCost localBudget)
+open RationalIndependentColumns (columnCap imageCaps inside)
+
+open RationalProjectedEnergy (OrbitTests)
+
+theorem tested_from_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests 1)
+    (G H E F A T N m s v y w z f ℓ J R L α β Y C k : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source S.leftModulus S.twist)
+    (srcG : Γ ⊢[PRAAx] source S.rightModulus S.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) n)
+    (hM : Γ ⊢[PRAAx] le one M) (width : Γ ⊢[PRAAx] le one s)
+    (hf : Γ ⊢[PRAAx] le f (base S n t))
+    (level : Γ ⊢[PRAAx] le (pw (base S n t) (num 9)) (succ z))
+    (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
+    (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
+    (pr : Γ ⊢[PRAAx] orthProjector G (matMul E F m m m) m) (tr : Γ ⊢[PRAAx] matTrace (matMul E F m m m) m ≐ natCode v)
+    (hN : Γ ⊢[PRAAx] le one N) (iso : Γ ⊢[PRAAx] isometries U G N m y)
+    (comm : Γ ⊢[PRAAx] preserves U (matMul E F m m m) N m y)
+    (action : Γ ⊢[PRAAx] leftAction U p q N m y w)
+    (e : Γ ⊢[PRAAx] commuting T s f) (per : Γ ⊢[PRAAx] periodic T s (succ z) f)
+    (trace : Γ ⊢[PRAAx] traceBound T s (succ z) f s)
+    (firstPlace : Γ ⊢[PRAAx] D.estimates U G H E A m s (base S n t) N y)
+    (otherPlace : Γ ⊢[PRAAx] D'.estimates U G H F A m s (base S n t) N y)
+    (ref : Γ ⊢[PRAAx] D.reference U G H A m s y)
+    (orbit : Γ ⊢[PRAAx] O.check U q G H A N m s v (base S n t) y w)
+    (sub : Γ ⊢[PRAAx] inside U (matMul E F m m m) Y N m k y)
+    (factor : Γ ⊢[PRAAx] matEq (matMul Y C m k s)
+      (matMul (matMul E F m m m) (matMul A (sourceProjection H T s f) m s s) m m s) m s)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    (caps : Γ ⊢[PRAAx] imageCaps (translateBlockBody U) J R L N m k (greedy199Param G zero Y m k y) α)
+    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m k (greedy199Param G zero Y m k y) β) :
+    let P := matMul E F m m m
+    let x := greedy199Param G zero Y m k y
+    let a := retained H T s f
+    let j := greedyStepCount199 v a (baseLogNum S n t M) (baseLogDen S n t M)
+    let r := greedyRank (translateBlockBody U) G N m k x j
+    let B := greedyBasis (translateBlockBody U) G N m k x j
+    let W := matMul R B L m r
+    Γ ⊢[PRAAx] rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
+      columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
+  have hb := (numerical_bounds S n t srcF srcG large).andE₁
+  have big : Γ ⊢[PRAAx] le (num 3) (base S n t) := by ipra_le! with [hb]
+  have near := ProjectionData.near gs hs hp firstPlace ref
+  have second := OrbitTests.bound gs gp hs hp hN iso action big near orbit
+  exact tested_direct S n t M U p q D D' G H E F A T N m s v y w z f ℓ J R L α β Y C k
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref second sub factor primeℓ caps cost
+
+#print axioms tested_from_orbit
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedOrbit

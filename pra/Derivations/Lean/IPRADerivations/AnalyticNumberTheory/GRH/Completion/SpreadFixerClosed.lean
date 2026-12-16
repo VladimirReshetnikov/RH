@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerTests
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMinorUnion
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorUnion
 
 /-! The non-open mass costs at most one part in b⁴ of the mass of
 the maximizing fixer. This is the proper-fixer case, at a place

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMinorUnion
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDeterminant
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorUnion
 
 /-! Leading-minor and non-open contributions to the reference
 second moment of a unitary translate family. The integer allowance

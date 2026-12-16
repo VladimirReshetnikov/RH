@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueSingular
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueAxes
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueMean
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueSingular
 
 /-! Weighted singular-matrix estimate from the finite residue data.
 
