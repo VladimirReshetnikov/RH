@@ -30,7 +30,7 @@ open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
 
 theorem integral_constant_slice (max : Maximal Consistent Ω) (G : PTm 2) (p q d L x : PTm n)
-    (hp : ([] : List (Fm PTm n)) ⊢[PRAAx] prime p)
+    (hp : prime p ∈ Ω)
     (constant : (d ≐ zero) ∈ Ω → integral p (inst2 G zero x) ∈ Ω)
     (hd : le one d ∉ Ω) (e : PTm n) (w : word d L e d ∈ Ω) :
     integral p (multiply (natCode q) (inst2 G e x)) ∈ Ω := by
@@ -39,8 +39,8 @@ theorem integral_constant_slice (max : Maximal Consistent Ω) (G : PTm 2) (p q d
     rcases LeanProofs.IPRA.Foundations.MaximalContexts.split max (close max nil (zero_or_succ d)) with z | s
     · exact z
     exact (hd (close max (prepend s nil) (Common.one_le_of_pos Prf.hyp0))).elim
-  have ctx := prepend w (prepend hz (prepend (constant hz) nil))
-  exact close max ctx (integral_word_constant G p q d L e d x hp.wk.wk.wk
+  have ctx := prepend w (prepend hz (prepend (constant hz) (prepend hp nil)))
+  exact close max ctx (integral_word_constant G p q d L e d x (item ctx 3)
     (item ctx 0) (item ctx 1) (item ctx 2))
 
 /-- The degree step and the base of the denominator are independent. -/
@@ -53,7 +53,7 @@ def liveWordSlice (Ω : Set (Fm PTm n)) (p d L B r s c : PTm n) (y : PTm n → P
 
 theorem word_slice_of_live (max : Maximal Consistent Ω) (p d L B r r' s c : PTm n) (y : PTm n → PTm n)
     (hr : ([] : List (Fm PTm n)) ⊢[PRAAx] r' ≐ r)
-    (hp : ([] : List (Fm PTm n)) ⊢[PRAAx] prime p)
+    (hp : prime p ∈ Ω)
     (grid : liveWordSlice Ω p d L B r s c y) :
     ∃ A j : PTm n, coefficients p A (wordBlock d L) ∈ Ω ∧
       ∀ e, word d L e d ∈ Ω →
@@ -69,7 +69,7 @@ theorem word_slice_of_live (max : Maximal Consistent Ω) (p d L B r r' s c : PTm
     refine close max ctx (.orI₁ (.andI (item ctx 0) ?_))
     ipra_rw [hr.wk.wk] using [subst_wordPowerRead,RationalNaturalFractions.subst_unitWeight]
     exact item ctx 1
-  refine ⟨_,zero,close max nil (zero_weights_integral p _ hp),?_⟩
+  refine ⟨_,zero,close max (prepend hp nil) (zero_weights_integral p _ .hyp0),?_⟩
   intro e w
   have van : (y e ≐ scalarZero) ∈ Ω := by
     by_contra ne

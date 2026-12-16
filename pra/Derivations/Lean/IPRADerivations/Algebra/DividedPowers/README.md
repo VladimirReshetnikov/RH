@@ -177,6 +177,12 @@ iteration stabilizes at the requested order. [PointRestriction](PointRestriction
 and [ScalarActionPrefix](ScalarActionPrefix.lean) then show that a
 leading row verified at its own order holds at every longer truncation.
 
+[QuarticPrime](QuarticPrime.lean) brings the single coefficient test
+into a maximal theory. It also supplies the action for prime numerals
+in the three residue classes without an additional hypothesis.
+
+
+
 For the translated coordinates the [addition law](TranslatedAddition.lean)
 yields [multiples](TranslatedMultiples.lean), [scalar actions](TranslatedScalarAction.lean)
 and [sums of two actions](TranslatedActionSum.lean). A single action

@@ -28,6 +28,10 @@ open RationalNaturalFractions (unitWeight)
 
 variable {M : PRAModel} {x : M.V}
 
+private theorem prime_three_mem : Primes.prime (num 3) ∈ theory M x :=
+  TerminalContext.close (maximal M x) (by simp [TerminalContext.Uses] : TerminalContext.Uses (theory M x) [])
+    (prime_num 3 1 (by decide) (by decide) (by decide))
+
 def threeRationalSource (v : FamilyNetwork 1) (Ω : Set (Fm PTm 1)) (b d : PTm 1) (G : PTm 2) : Prop :=
   let p : PTm 1 := num 3
   let z := threeNetwork v
@@ -48,7 +52,7 @@ theorem three_source_of_rational (v : FamilyNetwork 1) (b d : PTm 1) (G : PTm 2)
   · obtain ⟨A,j,ha,read⟩ := h.2 hd
     exact three_source_of_rational_grid v b d A j G hd ha read
   exact ⟨integral_constant_slice (maximal M x) G (num 3) _ d _ (var 0)
-    (prime_num 3 1 (by decide) (by decide) (by decide)) h.1 hd,fun pos => (hd pos).elim⟩
+    (prime_three_mem (x := x)) h.1 hd,fun pos => (hd pos).elim⟩
 
 /-- A nonzero positive-degree slice must supply just one table and
 one degree equation. Zero slices use a constant zero prefactor. -/
@@ -70,7 +74,7 @@ theorem three_source_of_live_grid (v : FamilyNetwork 1) (b d : PTm 1) (G : PTm 2
   intro Ω p z L word y constant grid
   refine three_source_of_rational v b d G ⟨constant,fun hd => ?_⟩
   exact word_slice_of_live (maximal M x) p d L (threeGridTable v b d) (num 5) (num 5*(one*one))
-    (num 4) (num 28) y (by ipra_ring) (prime_num 3 1 (by decide) (by decide) (by decide)) (grid hd)
+    (num 4) (num 28) y (by ipra_ring) (prime_three_mem (x := x)) (grid hd)
 
 #print axioms three_source_of_rational
 #print axioms three_source_of_live_grid

@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.DividedPowers.QuarticPrime
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSepticSquareTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaOriginalJet
 
@@ -18,7 +19,7 @@ open LeanProofs.IPRA.Algebra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (QuarticPrime)
 open LeanProofs.IPRA.PTm (num)
 open TerminalModelGuard (theory maximal)
 open TerminalContext (Uses close)
@@ -40,11 +41,9 @@ open RationalNaturalFractions (unitWeight)
 
 variable {M : PRAModel} {x : M.V}
 
-theorem septic_square_original_jet {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+theorem septic_square_original_jet (p : PTm 1) (good : QuarticPrime (theory M x) p)
     (a : FamilyNetwork 1) (b d I : PTm 1) (G : PTm 2)
-    (hd : le one d ∈ theory M x) (cut : lt d (pw (num p₀) a.r) ∈ theory M x) :
-    let p := (num p₀ : PTm 1)
+    (hd : le one d ∈ theory M x) (cut : lt d (pw p a.r) ∈ theory M x) :
     let D := inertDegree p
     let z := squareNetwork a p
     let L := volume z.Q b z.m
@@ -55,21 +54,20 @@ theorem septic_square_original_jet {p₀ : ℕ} (hp : p₀.Prime)
       ∃ j : PTm 1, ((d ≐ num 4*j ⋏ y ≐ unitWeight raw (pw (num 28) j)) ⋎
         (raw ≐ scalarZero ⋏ y ≐ scalarZero)) ∈ theory M x) →
     z.permutation ∈ theory M x ∧ originalJet z (theory M x) b D D d G := by
-  intro p D z L hI value
+  intro D z L hI value
   let k := d+d
   let q := pw p k
   let F := two*(two*D)
   let δ := pred q * num 63
-  let Δ := [le one d, lt d (pw p a.r), coefficients p I (FiniteSeries.wordBlock d L)]
-  have ctx : Uses (theory M x) Δ := prepend hd (prepend cut (prepend hI (by simp [Uses])))
-  have prime := num_prime (Γ := Δ) hp
+  obtain ⟨φ,hφ,data⟩ := good
+  let Δ := [le one d, lt d (pw p a.r), coefficients p I (FiniteSeries.wordBlock d L), φ]
+  have ctx : Uses (theory M x) Δ := prepend hd (prepend cut (prepend hI (prepend hφ (by simp [Uses]))))
+  obtain ⟨prime,cls,action⟩ := data Δ (item ctx 3)
   have hq := le_trans prime.andE₁ (le_base_pw (le_trans (item ctx 0) (le_add_right d d)))
   have hD := le_trans Common.one_le_two (inert_degree p prime.andE₁)
   have hJ := le_trans Common.one_le_two (doubled_degree D hD)
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
-  have cls := LeanProofs.IPRA.Algebra.PolynomialWords.septic_square_class_num (Γ := Δ) residue
-  obtain ⟨m,_,choose⟩ := septic_square_presentations p prime cls
-    (LeanProofs.IPRA.Algebra.DividedPowers.Cleared.septic_square_action_classes hp residue)
+  obtain ⟨m,_,choose⟩ := septic_square_presentations p prime cls action
   let u := pred q * primePowerInverse p k m
   let P := fourthRelation q p D zero u δ
   let X := fourthParameter q p D zero zero u δ
@@ -111,11 +109,9 @@ def squareGridMatch (a : FamilyNetwork 1) (p : PTm 1) (Ω : Set (Fm PTm 1)) (b d
         (raw ≐ scalarZero ⋏ y ≐ scalarZero)) ∈ Ω)
 
 /-- At zero degree only scalar integrality is needed. -/
-theorem septic_square_grid_comparison {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+theorem septic_square_grid_comparison (p : PTm 1) (good : QuarticPrime (theory M x) p)
     (a : FamilyNetwork 1) (gen : Generated M x) (b d : PTm 1) (G : PTm 2)
-    (cut : lt d (pw (num p₀) a.r) ∈ theory M x) :
-    let p := (num p₀ : PTm 1)
+    (cut : lt d (pw p a.r) ∈ theory M x) :
     let D := inertDegree p
     let z := squareNetwork a p
     let L := volume z.Q b z.m
@@ -123,13 +119,14 @@ theorem septic_square_grid_comparison {p₀ : ℕ} (hp : p₀.Prime)
     (le one d ∉ theory M x → ∀ e : PTm 1, degreeWord d L e d ∈ theory M x →
       integral p (multiply (natCode (pw p (d+d))) (inst2 G e (var 0))) ∈ theory M x) →
     comparison z (theory M x) b D d G := by
-  intro p D z L pos initial
+  intro D z L pos initial
   by_cases hd : le one d ∈ theory M x
   · obtain ⟨I,hI,matchAt⟩ := pos hd
-    obtain ⟨perm,jet⟩ := septic_square_original_jet hp residue a b d I G hd cut hI matchAt
-    have ctx : Uses (theory M x) [] := by simp [Uses]
-    have prime := num_prime (Γ := ([] : List (Fm PTm 1))) hp
-    exact comparison_of_original_jet z gen b D D (p+one) d G (close (maximal M x) ctx prime)
+    obtain ⟨perm,jet⟩ := septic_square_original_jet p good a b d I G hd cut hI matchAt
+    have hp := good.primality (maximal M x)
+    have ctx := prepend hp (show Uses (theory M x) [] from by simp [Uses])
+    have prime : [Primes.prime p] ⊢[PRAAx] Primes.prime p := .hyp0
+    exact comparison_of_original_jet z gen b D D (p+one) d G hp
       perm (close (maximal M x) ctx (ExponentialScales.inert p prime)) jet
   · exact ⟨initial hd, fun h => (hd h).elim⟩
 

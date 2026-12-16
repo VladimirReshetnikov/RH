@@ -1882,3 +1882,15 @@ It remains to prove that its first term is bT^(p²) with b a scalar
 unit. [scalar_leading_extend](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarActionPrefix.lean)
 transfers this one test to every truncation. The proof uses the cubic
 equation to show that further iterations preserve the shorter result.
+
+## A quartic estimate for a prime term
+
+[septic_square_slice_floor_at](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareSlice.lean)
+allows the prime to vary with the model. The proof uses
+[QuarticPrime.of_test](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuarticPrime.lean)
+to accept one formula asserting primality, the residue class and a
+leading term bT^(p²) with p ∤ b. For a prime numeral the previous
+unconditional action still applies. The zero and constant slices
+use primality in the maximal theory alone. The uniform leading
+coefficient proof, the live rational slice comparison, the column
+and count bounds, the cutoff and the tariff estimate remain inputs.

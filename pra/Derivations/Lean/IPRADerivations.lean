@@ -1207,6 +1207,7 @@ import IPRADerivations.Algebra.DividedPowers.ScalarActionMap
 import IPRADerivations.Algebra.DividedPowers.ScalarActionLeading
 import IPRADerivations.Algebra.DividedPowers.ProjectedScalarAction
 import IPRADerivations.Algebra.DividedPowers.SepticSquareLeading
+import IPRADerivations.Algebra.DividedPowers.QuarticPrime
 import IPRADerivations.Algebra.DividedPowers.CoordinateAction
 import IPRADerivations.Algebra.DividedPowers.PointActionSum
 import IPRADerivations.Algebra.DividedPowers.LinearAction
