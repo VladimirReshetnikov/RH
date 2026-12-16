@@ -4223,3 +4223,14 @@ original one forces proportionality. For consecutive minors a vector
 with specified image and last coordinate gives the cofactor equation.
 The frame construction of this vector, the invariant-kernel condition
 and the remaining metric and norm hypotheses still require work.
+
+## Constructing the vector for a factored frame map
+
+[TracePair.of_frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairFrame.lean)
+uses two matrix equations on the whole frame to construct the required
+vector. The last coordinate of the scaled solution has field norm equal
+to the determinant of the preceding rational principal block, even when
+that block is singular. The difference in the term hypothesis uses this
+particular coordinate. Identifying it with the preceding field minor
+would require more than equality of norms. The metric, frame equations
+and norm data remain assumptions.
