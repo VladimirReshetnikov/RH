@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameRealization
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoiceSeparation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChosenRows
 
 /-! # Frame counts using explicit choices of class and term representatives -/
 
@@ -20,12 +20,11 @@ variable {mixed : Bool} {tag X g P label d : PTm 2} {F : FrameList} {S : Referen
 variable {H s M B z y v x w N Y R G b r f : PTm n}
 variable {C : FrameLattices} {a : PTm n} {K : PTm 2}
 
-/-- Inputs are under three binders for the pair row and the two retained
-term indices. The lift programs can read the same row and label data. -/
+/-- The common comparison data may use both indices. Each term has one
+lift and one class index, independent of the other term. -/
 structure Choices (n : ℕ) where
   common : Data (n+3)
-  left : Lift (n+3)
-  right : Lift (n+3)
+  lift : Lift (n+2)
 
 variable {D : Choices n}
 
@@ -35,7 +34,7 @@ def chosenRow (D : Choices n) (C : FrameLattices) (F : FrameList) (S : Reference
   let h := inst2 F.project w a
   let ctx := FrameList.context (inst2 F.mark t a) h a
   frameFields F S K X P label d w a H s y B N Y R ⋏
-    C.selectedTests D.common D.left D.right F.keep (M*B) ctx G b r (inst2 S.label h Y) f
+    C.minimumTests D.common D.lift F.keep (M*B) ctx G b r (inst2 S.label h Y) f
 
 def chosenRows (D : Choices n) (C : FrameLattices) (F : FrameList) (S : Reference) (mixed : Bool) (tag X g P label d : PTm 2)
     (H s M B z y v x N Y R G b r f : PTm n) :=
@@ -51,7 +50,7 @@ theorem realized_of_chosen
     Γ ⊢[PRAAx] realizedRows C F S mixed tag X g P label d H s M B z y v x N Y R G b r f := by
   refine .allI (.impI ?_)
   have rw := ok.allOpen.wk.impE Prf.hyp0
-  exact .andI rw.andE₁ (FrameLattices.tests_of_selected rw.andE₂)
+  exact .andI rw.andE₁ (FrameLattices.tests_of_minimum rw.andE₂)
 
 #print axioms realized_of_chosen
 

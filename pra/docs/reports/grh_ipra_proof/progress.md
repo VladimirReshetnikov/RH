@@ -5073,3 +5073,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Ranking frame classes and terms by one row check
 
 [ranked_of_chosen](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMinima.lean) uses the class program for the first score and the row index for the second. The predicates may use both rows. [comparison_of_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameComparisonTable.lean) adds the geometric premises and recovers all four order implications required for frame separation.
+
+## One lift per row in both frame lists
+
+[orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now uses [minimumTests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameChosenRows.lean) for each of the two masks. The two positions read one lift program, with one class score per term. The quantified order implications are derived from equality with the four search results at every retained row. Constructing the retained tables and proving that each retained term passes these checks remain open.

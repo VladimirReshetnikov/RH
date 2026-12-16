@@ -18421,6 +18421,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameBallot
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMinima
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameComparisonData
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameComparisonTable
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChosenClasses
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChosenRows
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

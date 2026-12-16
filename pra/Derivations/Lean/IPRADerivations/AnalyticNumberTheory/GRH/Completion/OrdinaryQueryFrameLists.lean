@@ -25,8 +25,10 @@ extensions gives the equality of forms used by the last residue to
 match all three blocks by a central level transformation. The products
 of three moves and two moves send the original frames to equal images.
 The packed residue decoder and the two-sided factorization then give a
-marked integral isomorphism between the source lattices. The order tests
-first identify the source classes and then the two term indices. -/
+marked integral isomorphism between the source lattices. Each retained
+term uses one lift program in both positions. Equality with the computed
+class and term minima gives the four order comparisons that first
+identify the source classes and then the two term indices. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000
