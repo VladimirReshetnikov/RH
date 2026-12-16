@@ -5141,3 +5141,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Computing the actions on a lifted frame
 
 [admissible_of_image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarModelData.lean) constructs both scalar tables of a representative from its matrix. The checks on the original space include commutation with the conjugated middle projection and a spanning equation for the image of the first summand.
+
+## Compute scalar actions in both frame lists
+
+[PairScan.Choices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairFrameSelection.lean) supplies one chart per pair and one matrix representative per retained term. [tests_of_chart](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarActionPair.lean) builds both scalar actions of each lift and uses the common action computed at a fixed address. Both masks in [orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) use this construction. Concrete charts, representatives, their image checks, and the required minima remain open.
