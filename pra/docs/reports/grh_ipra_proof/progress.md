@@ -3584,3 +3584,19 @@ uses this estimate at the two moments. Inputs still include a
 matrix decomposition, individual bounds on both pieces, and the
 cleared comparison between their common local bound and the frame
 expression.
+
+## Common lattice bounds from a pair of gauges
+
+[level_bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadGaugeLevel.lean)
+deduces N ≤ b^(60n) for n = ρ+1 from the selected level comparison.
+Each gauge is bounded using the local maximum of the term discriminant
+and the scaled leading minor. The two numerator estimates can use
+different ranks, indices and maxima.
+
+[pair_bounds](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadGaugePair.lean)
+deduces the cubic corank bound and the bound on the squared
+discriminant from these local data, the rank comparison and the
+gain. The gain itself still needs a geometric proof.
+[raised_gain](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadGaugePair.lean)
+takes the same hypothesis to the exact integer powers in the mixed
+matrix test.

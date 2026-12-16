@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **311 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **316 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -83,6 +83,11 @@ The [same-class program](WeightedTests/SpreadSameProgram.lean) uses one common g
 [cardinality transfer](WeightedTests/SpreadFrameCounts.lean) control
 [the frame expression against the main moment](WeightedTests/SpreadFrameMain.lean).
 [Absorbing the loss](WeightedTests/SpreadFrameAbsorption.lean) leaves room for local errors.
+The [level bound](WeightedTests/SpreadGaugeLevel.lean) and
+[gauge arithmetic](WeightedTests/SpreadGaugeBound.lean) give
+[common bounds](WeightedTests/SpreadGaugeParameters.lean) for both terms.
+[Corank control](WeightedTests/SpreadGaugeCorank.lean) and
+[the integer gain](WeightedTests/SpreadGaugePair.lean) use the same local inequality.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
 [The first block](WeightedTests/SpreadFirstBlock.lean) detects scalar

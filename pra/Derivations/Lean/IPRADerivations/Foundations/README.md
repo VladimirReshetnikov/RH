@@ -2,12 +2,13 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **411 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **412 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
 - [Row bounds](RowLabelBounds.lean) and [direction labels](DirectionLabels.lean) give disjoint intervals for bounded pairs in different blocks.
 - [Even differences](EvenDifference.lean) and half exponents allow exact squaring of powers.
+- [Exponent order](ExponentOrder.lean) recovers the order of exponents for any base at least two.
 
 - [Consistent contexts](MaximalContexts/Consistent.lean) admit maximal extensions. [Closure](MaximalContexts/Closure.lean) recovers quantifier-free derivations from all such extensions. [Search](MaximalContexts/Search.lean) and [bounded quantifiers](MaximalContexts/Bounded.lean) give term witnesses at internal bounds.
 - [Model truth sets](MaximalContexts/Model.lean) are maximal. At a generator, [term instances](MaximalContexts/Instances.lean) suffice for arbitrary quantifiers.
