@@ -5201,3 +5201,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Compare labels across different finite presentations
 
 [Filtered rank transport](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredRankTransport.lean) proves that enlarging a list can only move the item at a fixed position to the left. Two inclusions and a common position identify the item even when the two filters use different parameters. This supplies the counting part of comparing two residue labels.
+
+## Transport relative keys for a finite coset search
+
+[Changing the base matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRelativeResidue.lean) transports every relative residue by the same right factor. The argument works for arbitrary integral candidate representatives and uses the equality of residue keys in place of an equality of integral matrices.
