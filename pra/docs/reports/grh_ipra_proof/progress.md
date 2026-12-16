@@ -5101,3 +5101,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Dual actions in rational coordinates
 
 [respectsRect_transpose](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarAdjointMap.lean) transports compatibility through the transpose. The dual matrix is computed by evaluating the action on conjugated basis columns and transposing each result. [dualActions_reverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarDualInvolution.lean) proves the reverse relation for an involution by bounded induction on the scalar vector.
+
+## Scalar compatibility from the half form
+
+[correction_of_column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarCorrection.lean) derives the dual and Gram block equations from a compatible column, a balanced half form and the symmetrization identity. [respects_solution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarSolution.lean) handles the alternating central correction by transposition and composition.

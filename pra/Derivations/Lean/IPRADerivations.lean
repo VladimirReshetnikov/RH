@@ -18446,6 +18446,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarAdjointTable
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarBasisDuality
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarDualInvolution
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarAdjointMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarDualForms
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarCorrection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarSolution
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
