@@ -3431,3 +3431,20 @@ therefore allows U = b^(2000 n⁶ (j+1) f) for j ≤ n³. The same rank
 also pays for the n³ + 1 labels when n ≤ b, b ≥ 2 and f ≥ 1.
 Constructing the projection, bounding its actual fibers and proving
 the target moment are separate tasks.
+
+## Recover a pair from a label and two frame indices
+
+[multiplicity_of_triples](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameAddress.lean)
+uses a decoder on R U² addresses for each target. Every input in
+the fiber needs only one valid address. The decoder may repeat
+values or return out-of-range indices elsewhere.
+[Reference.bounds](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadReferenceCounts.lean)
+combines this with the shared target moment and the local budgets.
+The decoder and geometric bounds still have to be constructed.
+
+[even_rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPairCofinal.lean)
+proves that the actual source rank k is even for x ≥ 2. Thus the
+kth power of a discriminant with natural square D can be represented
+by D^(k/2). This [power identity](../../../Derivations/Lean/IPRADerivations/Foundations/EvenDifference.lean)
+does not require evaluating a square root. Integrality of D for the
+lattice data remains a separate requirement.

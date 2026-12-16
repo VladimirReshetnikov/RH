@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.EvenDifference
 import IPRADerivations.Combinatorics.WeightedTests.SpreadNinthPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselCofinal
 
@@ -20,6 +21,12 @@ open PrimeRemainderAdmissibleRanks (nearRank admissible_rank_bounds)
 open SpreadBesselScale (sourceRank)
 open SpreadLinkChosenPrime (rank near_rank)
 
+theorem even_rank {n : ℕ} {Γ : List (Fm PTm n)} {x : PTm n}
+    (hx : Γ ⊢[PRAAx] le two x) :
+    Γ ⊢[PRAAx] sourceRank x ≐ two * quo (sourceRank x) two := by
+  unfold sourceRank PrimeRemainderAdmissibleRanks.auxiliaryRank
+  exact LeanProofs.IPRA.Foundations.EvenDifference.three_power_sub _ (near_rank x hx)
+
 theorem capacity {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
     Γ ⊢[PRAAx] le (num 32000 * pw (succ (rank (nearRank x))) (num 9)) (sourceRank x) := by
@@ -34,6 +41,7 @@ theorem capacity {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
   have bounds := admissible_rank_bounds x (le_trans Common.one_le_two hx)
   exact ninth_power square bounds.andE₂.andE₁ (near_rank x hx) bounds.andE₂.andE₂.andE₁
 
+#print axioms even_rank
 #print axioms capacity
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadPairCofinal
