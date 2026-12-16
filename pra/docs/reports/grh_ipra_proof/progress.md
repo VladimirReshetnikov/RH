@@ -2417,3 +2417,16 @@ for an orthogonal source projector Q. The pairwise trace for two
 blocks X and Y is the squared Hilbert–Schmidt norm of X* Y. Projecting
 on the right in each block contracts this norm. The comparison then
 passes through both finite averages. No group law is required.
+
+## Projected selection with the original second moment
+
+[projected_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedSelection.lean)
+works on translates of P A Q in the target P, assuming isometries
+commuting with P. It takes the squared Gram error and the second
+moment of A, and a lower bound on the squared norm of P A Q at the
+identity. The trace of the squared average contracts under both
+projections. Each translated block has the original projected norm.
+The selector now gives the rank fraction and step count in these
+parameters. The single group sum in the guide must still give the
+second moment, and the projected range must be realized by the
+short integral columns.
