@@ -104,6 +104,11 @@ program `addX`, `addY`, for any derivation that kills the parameter.
 formal point `(U, T)` velocity exactly `T` for the weighted derivation
 `(1 + 3U² − aT)·T d/dT`, with no inverse, and shows that one more
 addition of the formal point raises the speed from `m T` to `(m+1) T`.
+[OrdinaryMultipleIteration](OrdinaryMultipleIteration.lean) carries this
+through the point iteration by one iPRA induction on the index: the
+`j`-th iterate is on the curve and has weighted Euler velocity
+`(j+1) T` (`multiple_motion`). The index is a term, so the statement
+holds at a prime term `p`.
 
 [The expressions](EulerExpressions.lean) have [initial value zero](EulerInitial.lean).
 The [tangent equations](EulerStep.lean) give the [next coefficient](EulerTableStep.lean).
