@@ -28,6 +28,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Both local size bounds](OrdinaryQueryOpenMeasure.lean) now use the computed degree and covolume at the ordinary query.
 [The gauge parameters](OrdinaryQueryGauge.lean) use the same prime.
 [The pair programs](OrdinaryQueryPairPrograms.lean) read both rate tests from the lattice cuts.
+The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
 [Compare the diagonal and identity amounts](OrdinaryQueryMomentSpace.lean) and [apply the gauge split](OrdinaryQueryPairSize.lean) to get the two size tests from one set of data.
 

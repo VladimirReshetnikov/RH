@@ -4758,6 +4758,12 @@ The [minor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberThe
 
 ## Split on the local gauge inside the ordinary query
 
-[pair_size_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairSize.lean) uses a single cut, matrix and ratio of labels to classes. Compare the term with the level times the minor inside iPRA. On the strict side use the computed place table and explicit principal and error bounds. On the complementary side, including equality, apply the two signed quadratures. The coordinate estimate and shared dimension step supply both transfers of scale.
+[pair_size_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairSize.lean) uses a single cut, matrix and product of the label and class counts. Compare the term with the level times the minor inside iPRA. On the strict side use the computed place table and explicit principal and error bounds. On the complementary side, including equality, apply the two signed quadratures. The coordinate estimate and shared dimension step supply both transfers of scale.
 
 The local conclusions now have the precise rates used by the pair programs. Applying them to whole tables requires realizing the cuts and matrices, proving the branch-specific bounds and accounting for every contributing pair.
+
+## Separate row estimates from locating a contributing pair
+
+The [ordinary orbit test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairPrograms.lean) now takes the actual pair sizes at each entry of the mixed and diagonal tables. [Verification](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentRows.lean) reads the matrices at the recorded output, left and right indices. It uses the same level and exponents throughout. A contributing pair only needs a row with the correct indices. The second term determines the piece. Nonpositive pairings need no row.
+
+The proof derives the two selection predicates, including the mask bounds. The remaining location data include reference counts, both projections and the combinatorial assignment of contributing pairs. Actual table realizations, cut geometry, analytic bounds and the other orbit estimates are still required.

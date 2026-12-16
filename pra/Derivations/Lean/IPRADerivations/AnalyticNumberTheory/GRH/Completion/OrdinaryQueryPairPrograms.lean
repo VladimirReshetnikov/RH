@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitVerification
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutInputs
 
@@ -5,12 +7,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutInputs
 
 At positive rank use the largest amount allowed by the rate inequality.
 It depends only on the base, level and identity amount.
-The reference table, its two projections and selection
-of the pairs are still geometric inputs. -/
+Verify the estimates at each row once. Only the reference data and
+index locations remain in the projection argument. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1450000
-set_option maxRecDepth 9200
+set_option maxHeartbeats 2750000
+set_option maxRecDepth 15500
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
@@ -77,10 +79,15 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
       inst1 cfg u₁ ≐ Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀ ⟶
       inst1 cfg' u₂ ≐ Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s))) ⟶
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
-      OrbitTests.projectionData S err.mixed diag.diagonal π back π' back' tag X₀ C E C' E' Q
+      low.mixedFlags J₁ u₁ (q*p) ⟶
+      low.sized X₀ out leftRow rightRow H s J₁ u₁ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
+      high.sized X₀ out' leftRow' rightRow' H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
+      OrbitTests.locations S err.mixed diag.diagonal π back π' back' tag X₀ C E C' E' Q
         H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost J₁ u₁ V₁ J₂ u₂ V₂ ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step err diag
+  have even := SpreadPairCofinal.even_rank
+    (le_trans (by ipra_le!) (SpreadPairCofinal.floor_square σ X j (r.supply_large t)))
   have guards := SpreadLinkFilling.guards _ _ _ _ _ _ _ (clocks_of_supply r t hN).andE₁.andE₁
   have hb : [r.supplyGuard t] ⊢[PRAAx] le one b := le_trans (by ipra_le!) guards.andE₁
   have bound : [r.supplyGuard t] ⊢[PRAAx] le one v₀ ⋏
@@ -90,10 +97,12 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
   have test := orbit_from_projections r t c S err.mixed diag.diagonal
     C E C' E' L P U inv Q tag X₀ π back π' back' G H A N m s v y u K x h J z z'
     B l w₀ M₀ Y R classes J₁ u₁ V₁ J₂ u₂ V₂ hN
-  ipra_enter [geom,counts,order,hs,hp,left,right,adj,other,hv,lc,hc,lo,hi,raw]
-    with [test,hb,bound]
+  ipra_enter [geom,counts,order,hs,hp,left,right,adj,other,hv,lc,hc,lo,hi,flags,lowSize,highSize,paths]
+    with [test,hb,bound,even]
   have start := (((test.impE geom).impE counts).impE order).impE hs
   have last := ((((start.impE hp).impE left).impE right).impE adj).impE other
+  have raw := OrbitTests.projection_of_locations paths
+    (low.verify_mixed lo lc even flags lowSize) (high.verify_diagonal hi hc even highSize)
   exact last.impE (.andI (err.mixed_rows hb bound (low.mixed_inputs lc lo))
     (.andI (diag.diagonal_rows hv (high.same_inputs hc hi)) raw))
 
