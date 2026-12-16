@@ -28,8 +28,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors
 open RationalMetricTraceInequalities
-open private le_of_natCode_le from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (le_of_natCode_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

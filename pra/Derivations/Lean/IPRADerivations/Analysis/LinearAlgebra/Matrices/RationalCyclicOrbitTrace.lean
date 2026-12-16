@@ -33,7 +33,8 @@ open RationalLocalExceptional (scaleMat_add)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr)
 open GaussianRationalSyntheticBounds (natCode_multiply)
-open private matSub_add_cancel le_of_natCode_le from
+open RationalOrthogonalBasis (le_of_natCode_le)
+open private matSub_add_cancel from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 theorem orbit_complement (A m i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :

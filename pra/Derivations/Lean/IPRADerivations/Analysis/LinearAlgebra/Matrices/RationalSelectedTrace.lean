@@ -20,8 +20,7 @@ open RationalAlgebra (multiply_commutative)
 open RationalDivision (positive)
 open private cancel_positive_rationalLE from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
-open private le_of_natCode_le from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (le_of_natCode_le)
 open RationalDivision (rationalEq_of_eq rationalEq_multiply_congr rationalEq_refl)
 open RationalPositiveDefiniteInverse (rationalLE_of_rationalEq)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
