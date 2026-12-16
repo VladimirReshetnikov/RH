@@ -4945,3 +4945,7 @@ The [rank split](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Use the fifth label in both frame counts
 
 The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) transports the third representative using the first five labels. [Closing.from_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkedTail.lean) supplies both the rank alternative and the difference equation. The extended Gram equality and three restrictions are still inputs, as is identification of representatives after a meeting.
+
+## Recover the restricted columns and compare extended forms
+
+[FrameExtension.views](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCommonGram.lean) proves all three restrictions and the pairwise Gram identity from individual extensions, their common target and agreement of the normalized middle and lower blocks. The extension maps need only act by the identity when evaluated at the unit.
