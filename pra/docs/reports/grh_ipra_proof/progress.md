@@ -4857,3 +4857,9 @@ The geometric argument must supply the actual constraint, the ambient columns af
 [Recover the correction matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCorrection.lean) from a list of Gram residue collisions with a variable number of columns. Both frame counts now supply its integrality and the equation P E = U − V.
 
 [The common fiber theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFiberAlignment.lean) moves A to A − E J when P A = U J and P B = V J. The difference from B is then in the kernel of P. The application must still realize the change by a permissible group action and justify the complement comparisons for the moved columns.
+
+## Construct the level transformation in split coordinates
+
+[An integral Eichler map](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerMap.lean) is now available over a rational split metric with integral middle form G = Hᵀ + H. The map has determinant one, preserves the metric, and differs from the identity by M times an explicitly computed integral matrix. An integral trace-one operator supplies H without division by two.
+
+The [action on stacked columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitColumnAction.lean) changes the middle coordinates by −M E J. The application still has to specialize the split coordinates, verify the frame stabilizer conditions and use the resulting alignment in the complement comparison.
