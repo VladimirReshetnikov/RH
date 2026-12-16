@@ -4330,3 +4330,11 @@ recover the separate pairing decompositions from a presentation of
 the ambient form and an ambient isometry. The mixed identity uses
 the same transition equation as the frame comparison. A concrete
 chart, ambient maps, and constrained lifts are still needed.
+
+## The two frame equations on image columns
+
+[Coordinates.frame_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameColumns.lean)
+derives both required equations by applying the graph identity to the
+scaled image frame. The final coordinate is read by a fixed projection.
+It remains to construct the image in the chosen chart, justify integrality,
+and verify the trace metric and lattice hypotheses.
