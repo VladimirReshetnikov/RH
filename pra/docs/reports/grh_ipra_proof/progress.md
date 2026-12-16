@@ -2106,3 +2106,13 @@ increases the sum of absolute values by at most twofold. The entry
 bound by one turns that estimate into a bound on the sum of squares.
 This is a source estimate. The metric, translations and lifts of the
 ordinary queries still need their own estimates.
+
+## Projecting the grid source
+
+[The projected grid](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/ProjectedDifference.lean)
+uses a map A with pulled-back metric sI followed by a metric projector P.
+For the integral difference matrix X the output PAX has squared length
+cap s·2^f. For any rectangular stack of tests T, clearing TPAX costs
+at most the cost of clearing TPA, hence at most the costs for TP and A
+combined. The cost comparison alone requires no isometry hypothesis.
+The actual RH maps and the rank of the projected family are still open.
