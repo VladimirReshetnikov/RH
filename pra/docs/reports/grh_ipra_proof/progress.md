@@ -3017,3 +3017,15 @@ the orbit check without an independent choice of prime.
 constructs a bounded word and proves the two digit rules for
 overwriting one position. The zero-digit calculation used by the
 Gaussian probe and scaling proofs now lives here too.
+
+## Compute stabilizers and their refinements
+
+[child_of_records](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentChild.lean)
+computes a higher-rank assignment from a nonzero label that records
+a vector stabilizer. The first vacant position is found by bounded
+search. Insertion preserves every other condition.
+
+[cosets_of_equivariant](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentCosets.lean)
+packs the translated values and proves the coset law from its
+coordinate versions. The orbit application needs bounded equivariant
+action data and labels for each nonzero vector and dual vector.
