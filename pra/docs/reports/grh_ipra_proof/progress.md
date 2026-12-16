@@ -4741,3 +4741,9 @@ The remaining geometric estimates include the principal pairing with the compute
 The odd frame interval gives an exact product of factorials and a common power of the root clock. The [sphere bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadOpenSphere.lean) cancels that product, allowing a factor two per place for rounding. The [ordinary conductor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOpenClock.lean) supplies the fourth-power inequality from the supply guard.
 
 The remaining inputs include the degree and coordinate comparisons for the actual table, the geometric pair count, the principal pairing with this computed constant and the cutoff error.
+
+## Compute the degree at the ordinary query
+
+[open_measure_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOpenMeasure.lean) applies the volume calculation at the query with the same rank, primes, root clock and π sample as the dimension proof. The degree numerator at a place uses the large weight in the marked block and the off weight elsewhere. A [two-block product](../../../Derivations/Lean/IPRADerivations/Foundations/TwoBlockProduct.lean) evaluates the numerator product, including an empty block. The unit denominator is constant. This discharges the degree comparison and positivity for the specified rational table.
+
+It remains to realize the geometric inputs and prove the principal and cutoff bounds with these constants. The theorem takes the separate class and label counts, scale estimates and dimensions explicitly. Both local conclusions use the same principal matrix and error.

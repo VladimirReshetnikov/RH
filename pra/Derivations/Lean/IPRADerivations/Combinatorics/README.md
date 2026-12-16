@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **379 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **382 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -123,6 +123,7 @@ For the open cell, [bound each place](WeightedTests/SpreadOpenPlace.lean), [mult
 [Bound the frame denominator](WeightedTests/SpreadOpenDenominator.lean) and [combine its cost with the degree](WeightedTests/SpreadOpenClock.lean). This proves the [cutoff allowance](WeightedTests/SpreadOpenAllowance.lean) and [the two moment comparisons](WeightedTests/SpreadOpenBudgets.lean) from the original volume and cardinality data.
 [Bound weighted frame products](WeightedTests/SpreadOpenFactors.lean) using [rational columns](WeightedTests/SpreadOpenColumns.lean). [Compute the local constant](WeightedTests/SpreadOpenGeometry.lean), [tabulate it](WeightedTests/SpreadOpenTable.lean) and [verify the bounds](WeightedTests/SpreadOpenConstants.lean) at the [specified parameters](WeightedTests/SpreadOpenOrder.lean).
 Compute the [numerator](WeightedTests/SpreadOpenProducts.lean) and [denominator](WeightedTests/SpreadOpenPowers.lean) of the frame product. The [clock estimate](WeightedTests/SpreadOpenClockBound.lean) pays for the residual [sphere factors](WeightedTests/SpreadOpenSphere.lean). Combine the [degree estimate](WeightedTests/SpreadOpenDegree.lean) and [class counts](WeightedTests/SpreadOpenCounts.lean) to [cancel the covolume factors](WeightedTests/SpreadOpenCovolume.lean) for [the computed place table](WeightedTests/SpreadOpenMeasure.lean).
+Build [the two blocks of weights](WeightedTests/SpreadOpenWeightsTable.lean), [evaluate the degree product](WeightedTests/SpreadOpenDegreeProduct.lean) and [obtain the table inputs](WeightedTests/SpreadOpenData.lean) from bounds on the individual scales.
 [The squared maximum](WeightedTests/SpreadGaugeMaximum.lean) computes the scaled gauge.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
