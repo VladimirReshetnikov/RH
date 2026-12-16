@@ -3172,3 +3172,17 @@ The residue and selection estimates live with
 [weighted tests](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueEstimate.lean).
 The 56 relocated modules retain their declaration names and have no
 transitive import from the GRH directory.
+
+## Apply the norm bound at full rank
+
+[witness_of_full](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentWitness.lean)
+extracts a nonzero fixed label on the vector or dual side of every place.
+[meet_of_pair](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentMeet.lean)
+tests for an intersection by two bounded sums. [norm_of_full](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMeetNorm.lean)
+gives the lower bound q^f for the product of moduli over the intersections.
+
+[full_diagonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitMeetDiagonal.lean)
+therefore reduces the terminal diagonal to the sum over **all** elements
+with norm at least q^f. This is the threshold used in the reference
+link estimate. Its arithmetic bound, the mixed terms and the cutoff
+error remain open.
