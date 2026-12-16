@@ -217,6 +217,9 @@ The [mass comparison](../../Combinatorics/WeightedTests/SpreadLinkRescale.lean)
 clears the two rank totals using the same product of factorials.
 [Kernel witnesses](Matrices/RationalResidueForms.lean) derive the
 minor counts from normalized pivots and translations of the forms.
+[Pivot search](../../Combinatorics/WeightedTests/SpreadPivotKernel.lean)
+constructs the failed-block indicator and the scalar injection from
+one bounded search.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)

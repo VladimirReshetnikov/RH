@@ -2925,3 +2925,17 @@ and verifies the coordinate and vector bounds on every success.
 The arithmetic proof must still identify the relevant kernels,
 establish scaling and translation laws, and provide stabilizer
 refinements, cosets and the moment bounds.
+
+## Search for the pivot in every block
+
+[searched_drop](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPivotKernel.lean)
+uses the result of the bounded search as both the failure indicator
+and the witness for the scalar injection. The table reads the width
+from the block index and the modulus from the common parameters.
+There is no pivot-selection assumption.
+
+[decay_of_forms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitForms.lean)
+now computes the failure program for every leading block. It still
+requires stability under scalar multiplication and the form tests.
+Identifying the passing set with the arithmetic open condition also
+needs the fact that a nontrivial kernel admits a normalized vector.
