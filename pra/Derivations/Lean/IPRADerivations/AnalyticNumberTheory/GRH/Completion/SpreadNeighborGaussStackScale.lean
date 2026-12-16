@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussGcdStep
+import IPRADerivations.Foundations.RadixInsert
 
 /-! Scaling a packed probe modulo q scales its contraction
 against the full frequency matrix. Only digits below the
@@ -10,6 +11,7 @@ set_option maxHeartbeats 250000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSeries.Rank
 
 open_ipra
+open LeanProofs.IPRA.Foundations.RadixInsert (digit_zero)
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
@@ -36,7 +38,7 @@ theorem forward_zero (T : PTm 2) (q d f b z j : PTm n) :
   refine (forward T q d f b zero z j).eqSymm.eqTrans ?_
   apply sum_zero_of_bounded
   ipra_enter [_hk] using [subst_bundle]
-  ipra_rw [column,zero_digit,zero_mul]
+  ipra_rw [column,digit_zero,zero_mul]
 
 theorem scale (T : PTm 2) (q d f b a v z j : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] rem (Doubled.forward T q d f b (vector q d a zero v) z j) q ≐
@@ -48,7 +50,7 @@ theorem scale (T : PTm 2) (q d f b a v z j : PTm n) (hq : Γ ⊢[PRAAx] le two q
   ipra_enter [hk] with [hq] using [subst_vector,subst_bundle]
   ipra_rw [column,column,vector_digit _ _ _ _ _ _ hq hk]
   unfold move
-  ipra_rw [zero_digit,zero_add]
+  ipra_rw [digit_zero,zero_add]
   have p := Common.pos_of_two_le hq
   exact (rem_mul_congr p (rem_rem' _ p) (.eqRefl _)).eqTrans
     (congrAp2 remF (mul_assoc _ _ _) (.eqRefl _))

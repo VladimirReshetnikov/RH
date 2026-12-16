@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **407 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **408 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -15,6 +15,7 @@ This directory contains **407 Lean modules** providing cross-domain iPRA infrast
 - [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.
 
 - [Digits of powers](PowerDigit.lean) identifies the single nonzero digit of a power of the radix.
+- [Digit insertion](RadixInsert.lean) overwrites a position of a bounded word while preserving every other retained digit.
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.
 - [Block complements](BlockComplement.lean) compute the remaining multiples of a block size after division with remainder.

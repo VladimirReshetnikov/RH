@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussPrefix
+import IPRADerivations.Foundations.RadixInsert
 
 /-! Extend a block of polar probes by zero rows. This permits a
 test indexed only by the 2f+7 omitted coordinates, with no probe
@@ -10,22 +11,20 @@ set_option maxHeartbeats 250000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSeries.Rank
 
 open_ipra
+open LeanProofs.IPRA.Foundations.RadixInsert (digit_zero)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem zero_digit (q i : PTm n) : Γ ⊢[PRAAx] digit q zero i ≐ zero :=
-  (congrAp2 remF (quo_zero _) (.eqRefl _)).eqTrans (rem_zero _)
-
 theorem both_zero (A q d i : PTm n) : Γ ⊢[PRAAx] both A q d zero i ≐ zero := by
   refine Prf.eqTrans (congrAdd ?_ ?_) (zero_add zero)
   · apply sum_zero_of_bounded
     ipra_enter [_hj] using [subst_rowData]
-    ipra_rw [coefficient_at,zero_digit,mul_zero]
+    ipra_rw [coefficient_at,digit_zero,mul_zero]
   · apply sum_zero_of_bounded
     ipra_enter [_hj] using [subst_rowData]
-    ipra_rw [transposed_at,zero_digit,mul_zero]
+    ipra_rw [transposed_at,digit_zero,mul_zero]
 
 theorem field_zero (T : PTm 2) (q d f b x j : PTm n) :
     Γ ⊢[PRAAx] field T q d f b zero x j ≐ zero := by

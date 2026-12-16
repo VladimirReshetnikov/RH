@@ -3010,3 +3010,10 @@ returns both primality proofs alongside the link estimates. The
 two numbers are the actual outputs of the class collision. Reading
 their trial division tests supplies the first field hypothesis in
 the orbit check without an independent choice of prime.
+
+## Record a condition at one place
+
+[RadixInsert](../../../Derivations/Lean/IPRADerivations/Foundations/RadixInsert.lean)
+constructs a bounded word and proves the two digit rules for
+overwriting one position. The zero-digit calculation used by the
+Gaussian probe and scaling proofs now lives here too.
