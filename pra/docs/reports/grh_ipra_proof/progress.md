@@ -2672,3 +2672,16 @@ weight kernel uses the rational metric directly.
 uses the row permutations and transposition to bound twice the sum
 of debits by the sum of credits. To apply it to the residue tests we
 still need the entry identity and the two stabilizer bounds.
+
+## The residue inequality for a rational Gram kernel
+
+[residue_positive](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidueTests.lean)
+proves the credit and debit comparison from the relative Gram identity,
+row permutations and the pairing geometry. Symmetry of the two relative
+weights follows from the Gram identity. The permutation parameters are
+independent of the weight parameters.
+
+The [entry computation](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueValues.lean)
+is shared by this argument and the earlier proof with an integer
+factorization. Applying the bound to the maximizing assignment still
+requires the restrictions and the arithmetic action on residue labels.

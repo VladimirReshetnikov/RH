@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! Expand the column scalar products after subtracting two

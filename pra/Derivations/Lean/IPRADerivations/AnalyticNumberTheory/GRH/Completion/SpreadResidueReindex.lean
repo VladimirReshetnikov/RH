@@ -15,17 +15,6 @@ open SpreadPositiveGram (pairing witness nonnegative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem form_at (p a b : PTm 2) (g h u y : PTm n) :
-    let s := inst2 p h (pairT g u)
-    let t := inst2 p g (pairT h u)
-    ZT.toZ Γ (FiniteGramEnergy.entry (form p a b) g h (pairT u y)) =
-      ZT.toZ Γ ⟨inst2 a s y,inst2 b s y + inst2 b t y⟩ := by
-  dsimp only [form,FiniteGramEnergy.entry]
-  rw [table_at,both_at]
-  apply ZT.toZ_eq
-  unfold ZT.eq move
-  ipra_rw [fst_pair _ _,snd_pair _ _]
-
 theorem cancel (p inv a b : PTm 2) (A B : ZB3) (G L K u x y z : PTm n)
     (hG : Γ ⊢[PRAAx] le one G) (hL : Γ ⊢[PRAAx] le one L)
     (perm : Γ ⊢[PRAAx] translations p inv G u)

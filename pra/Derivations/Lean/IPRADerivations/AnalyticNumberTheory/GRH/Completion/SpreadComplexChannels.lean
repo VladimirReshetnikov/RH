@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.GuardedTotalization
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveDifference
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
 
 /-! Interleave real and imaginary coordinates into a single integer
 column. Its dot product is the sum of the two channel products. -/

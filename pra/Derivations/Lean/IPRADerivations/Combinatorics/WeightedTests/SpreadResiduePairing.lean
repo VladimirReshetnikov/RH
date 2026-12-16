@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueGram
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDifference
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveDifference
 
 /-! The residue test as an integer Gram matrix. Two diagonal terms
 measure the stabilizers. Each of the cross terms counts a zero

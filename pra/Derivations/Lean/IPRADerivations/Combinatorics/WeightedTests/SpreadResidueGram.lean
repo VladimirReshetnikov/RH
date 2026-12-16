@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueWave
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
 
 /-! Gram entries of two families indexed by the same finite group.
 The label programs X and Y are the orbits in the two vector spaces.

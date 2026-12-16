@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
 import IPRADerivations.Combinatorics.WeightedTests.SpreadGramPermutationEquality
 import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueKernel
 
@@ -45,6 +46,17 @@ theorem both_at (p f : PTm 2) (g h z : PTm n) :
   change Syn.subst ![g,h,z] (both p f) = _
   simp only [both,table,subst_move,PTm.subst_add,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
     Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+
+theorem form_at (p a b : PTm 2) (g h u y : PTm n) :
+    let s := inst2 p h (pairT g u)
+    let t := inst2 p g (pairT h u)
+    ZT.toZ Γ (FiniteGramEnergy.entry (form p a b) g h (pairT u y)) =
+      ZT.toZ Γ ⟨inst2 a s y,inst2 b s y + inst2 b t y⟩ := by
+  dsimp only [form,FiniteGramEnergy.entry]
+  rw [table_at,both_at]
+  apply ZT.toZ_eq
+  unfold ZT.eq move
+  ipra_rw [fst_pair _ _,snd_pair _ _]
 
 private theorem row_eq (p inv f : PTm 2) (G g u y : PTm n)
     (h : Γ ⊢[PRAAx] boundedLeftInverse p inv G (pairT g u)) :
