@@ -18569,6 +18569,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeMarkTest
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkFilter
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkBit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkProgram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectUniqueness
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectEnumeration
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRelativeInjection
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
