@@ -32,18 +32,23 @@ open SpreadRamifiedTensor (unitVector tensor subst_tensor subst_unitVector subst
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem signed_column (c z f j : PTm n) (hj : Γ ⊢[PRAAx] lt j (c*pw z f)) :
+    let m := c*pw (succ z) f
+    let x := tensor c z f (unitVector (c*pw z f) j)
+    Γ ⊢[PRAAx] signedColumn unpack (colVec (rational c z f) m j) m x := by
+  intro m x
+  unfold signedColumn x m
+  ipra_enter [hi] with [hj] using [subst_cell,subst_colVec,subst_rational,subst_normalize,
+    subst_val,subst_tensor,subst_unitVector]
+  exact (colVec_at _ _ _ _ hi).eqTrans (signed_entry _ _ _ _ _ hi hj)
+
 theorem column_bound (c z f j : PTm n)
     (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PRAAx] le one z) (hj : Γ ⊢[PRAAx] lt j (c*pw z f)) :
     let m := c*pw (succ z) f
     Γ ⊢[PRAAx] rationalLE (quadForm (identityMat m) (colVec (rational c z f) m j) m)
       (natCode (pw two f)) := by
   intro m
-  let x := tensor c z f (unitVector (c*pw z f) j)
-  have signed : Γ ⊢[PRAAx] signedColumn unpack (colVec (rational c z f) m j) m x := by
-    unfold signedColumn x m
-    ipra_enter [hi] with [hj] using [subst_cell,subst_colVec,subst_rational,subst_normalize,
-      subst_val,subst_tensor,subst_unitVector]
-    exact (colVec_at _ _ _ _ hi).eqTrans (signed_entry _ _ _ _ _ hi hj)
+  have signed := signed_column c z f j hj
   exact rationalLE_of_rationalEq_left (rationalEq_symm (signed_norm unpack _ _ _ signed))
     (natCode_order _ _ (tensor_energy c z f j hc hz hj))
 

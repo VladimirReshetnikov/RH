@@ -2153,3 +2153,17 @@ The cost is bounded by that of U, and an integral U gives an integral
 output. The equality composes across lines. This is a sufficient
 cancellation rule. Identifying the terms in the actual local expansions
 and bounding the remainder are still necessary.
+
+## Squared lengths on a lifted grid
+
+[Signed combinations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCombinationCap.lean)
+of columns of squared length at most a have squared length at most
+a times the square of the sum of absolute coefficients. This uses
+metric Cauchy–Schwarz on the entries of the Gram matrix.
+
+For [the lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/DifferenceLiftCap.lean)
+T of the projected columns Y = PAX, an equality TY = UX on the grid
+and a squared column bound a on U give a·4^f on TY. This uses the
+same restriction as the local test and imposes no isometry condition
+on U. The upper and lower chain identity for the actual lift, the size
+of U, and the comparison with the scheduled budget remain open.

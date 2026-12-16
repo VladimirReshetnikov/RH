@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **372 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **374 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -15,18 +15,21 @@ This directory contains **372 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Embeddings/` | 6 | Natural/integer/rational/Gaussian embeddings. |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
 | `FiniteProducts/` | 24 | Factor operations, polynomial factors, and product estimates. |
-| `FiniteSums/` | 69 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), Gaussian reindexing/Fubini, and weighted sums. |
+| `FiniteSums/` | 70 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), Gaussian reindexing/Fubini, and weighted sums. |
 | `GoldenRatio/` | 9 | Rational approximations to the golden ratio. |
 | `Grids/` | 12 | Finite rational grids and cube minimization. |
 | `Intervals/` | 7 | Interval arithmetic and enclosures. |
 | `Norms/` | 23 | Polynomial norms and Gaussian-rational norm bounds. |
-| `OrderBounds/` | 21 | Slack removal and Gaussian term/division budgets. |
+| `OrderBounds/` | 22 | Slack removal and Gaussian term/division budgets. |
 | `Powers/` | 29 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
 | `PrimeDivisibility/` | 38 | Prime powers in [rational](PrimeDivisibility/Scalar.lean) and [Gaussian rational](PrimeDivisibility/Gaussian.lean) arithmetic, [agreement](PrimeDivisibility/Agreement.lean) of rational codes, [integer representatives](PrimeDivisibility/IntegerAgreement.lean), [negation](PrimeDivisibility/NegativeAgreement.lean), [division by units](PrimeDivisibility/UnitDivisionAgreement.lean), [Gaussian congruence](PrimeDivisibility/GaussianAgreement.lean), [finite sums and products](PrimeDivisibility/GaussianAgreementSums.lean), [real-axis embedding](PrimeDivisibility/GaussianAgreementEmbedding.lean), [scaled fractions](PrimeDivisibility/ScaledNaturalFraction.lean), [denominator loss](PrimeDivisibility/DenominatorLoss.lean), [scaled natural sums](PrimeDivisibility/ScaledNaturalSums.lean) and [integrality after reduction](PrimeDivisibility/IntegralReduction.lean). |
 | `Representations/` | 15 | Canonical rational/Gaussian encodings and [nonzero rational factors](Representations/RationalPrimeFactors.lean). |
 | `Scaling/` | 3 | Dyadic and rational scaling lemmas. |
 | `Spans/` | 42 | Row-span pivoting, membership, minors, rank, and annihilators. |
 | `Translations/` | 4 | Translation invariance and shift lemmas. |
+
+[Squared magnitude bounds](OrderBounds/RationalSquaredBounds.lean) give a
+[weighted sum estimate](FiniteSums/RationalIdentities/RationalWeightedMagnitude.lean) for signed terms.
 
 ## Catalog and related ledgers
 

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
-/-! # Positive Gram pivots on every initial block of columns -/
+/-! # Gram blocks and positive pivots on every initial block of columns -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -21,16 +21,24 @@ open private subMat_matMul transpose_subMat positivePivots_prefix_of_sum from
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem metric_gram_block (G V m r i j u v : PTm n)
+    (hi : Γ ⊢[PRAAx] le (i+u) r) (hj : Γ ⊢[PRAAx] le (j+v) r) :
+    let X := subMat V zero i m u
+    let Y := subMat V zero j m v
+    Γ ⊢[PRAAx] matEq (subMat (metricGram G V m r) i j u v)
+      (matMul (matMul (transpose X m u) G u m m) Y u m v) u v := by
+  intro X Y
+  let A := transpose V m r
+  have left := matEq_trans (matEq_symm (matMul_subMat_rows A G i u r m m hi))
+    (matMul_congr_left G u m m (transpose_subMat V m r i u hi))
+  exact matEq_trans (subMat_matMul (matMul A G r m m) V i j u v r m r hi hj)
+    (matMul_congr_left Y u m v left)
+
 theorem metric_gram_prefix (G V m r u : PTm n) (hu : Γ ⊢[PRAAx] le u r) :
     Γ ⊢[PRAAx] matEq (subMat (metricGram G V m r) zero zero u u)
       (metricGram G (subMat V zero zero m u) m u) u u := by
-  let A := transpose V m r
-  let Y := subMat V zero zero m u
   have h := le_congr (zero_add u).eqSymm (.eqRefl r) hu
-  have left := matEq_trans (matEq_symm (matMul_subMat_rows A G zero u r m m h))
-    (matMul_congr_left G u m m (transpose_subMat V m r zero u h))
-  exact matEq_trans (subMat_matMul (matMul A G r m m) V zero zero u u r m r h h)
-    (matMul_congr_left Y u m u left)
+  exact metric_gram_block G V m r zero zero u u h h
 
 theorem positive_prefix (G V m r u : PTm n) (hu : Γ ⊢[PRAAx] le u r)
     (piv : Γ ⊢[PRAAx] positivePivots (metricGram G V m r) r) :
@@ -39,6 +47,7 @@ theorem positive_prefix (G V m r u : PTm n) (hu : Γ ⊢[PRAAx] le u r)
     (positivePivots_prefix_of_sum _ u (PTm.monus r u)
       (positivePivots_congr (.eqRefl _) (eq_add_of_le hu) piv))
 
+#print axioms metric_gram_block
 #print axioms positive_prefix
 
 end LeanProofs.IPRA.Analysis.RationalGramPrefix
