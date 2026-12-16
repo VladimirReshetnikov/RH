@@ -28,10 +28,12 @@ open OrbitMap (padded splitAction)
 namespace FrameChoice
 
 /-- Coordinate data common to candidates for one label. The two decoding
-programs take the class index and the residue key respectively. -/
+programs take the class index and the residue key respectively, each
+with the same context for the query and label. -/
 structure Data (n : ℕ) where
-  forms : PTm 1
-  decode : PTm 1
+  forms : PTm 2
+  decode : PTm 2
+  context : PTm n
   action : PTm n
   columns : PTm n
   pad : PTm n
@@ -52,12 +54,12 @@ structure Lift (n : ℕ) where
   action : PTm n
   middle : PTm n
 
-def formAt (D : Data n) (X : Lift n) := inst1 D.forms X.index
+def formAt (D : Data n) (X : Lift n) := inst2 D.forms X.index D.context
 
 def admissible (D : Data n) (X : Lift n) (W M p b t h : PTm n) :=
   let q := p+(b+p)
   matrixLift (metric W p b) (metric (formAt D X) p b) X.reduction X.matrix X.step M q ⋏
-    reducedAt D.decode X.reduction D.columns M q t ⋏
+    reducedAt D.decode D.context X.reduction D.columns M q t ⋏
     padded D.action X.action X.matrix D.columns D.pad D.padImage D.frameCoeff D.padCoeff p b t D.padWidth h ⋏
     splitAction X.action X.middle p b h
 
@@ -76,7 +78,7 @@ theorem same_form (D : Data n) (X Y : Lift n) :
   refine .impI ?_
   have e : (X.index ≐ Y.index) :: Γ ⊢[PRAAx] X.index ≐ Y.index := Prf.hyp0
   unfold formAt
-  ipra_rw [e] using [subst_inst1]
+  ipra_rw [e] using [subst_inst2]
 
 #print axioms same_form
 

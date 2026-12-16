@@ -5049,3 +5049,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Representative selection at both ordinary frame counts
 
 [orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now takes choices under the pair and two term binders for each mask. The mixed and diagonal frame tests use the derived separation implication. Construction of the actual representative programs and their checks, including scalar compatibility and the two orders, remains open.
+
+## Context for selecting lifts
+
+[ReductionTable.reduced](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameReductionTable.lean) implements the residue decoder with finite key lookup. Repeated keys are allowed when their matrices agree. The decoder and the class form program receive the shared context in addition to their key, so residues and class indices can be reused across levels, labels and queries. The table itself and the proof of agreement for the ordinary data are still needed.
