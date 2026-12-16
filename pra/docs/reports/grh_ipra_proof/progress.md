@@ -4915,3 +4915,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## Recover the adjugate equation in the two rank cases
 
 [central_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCentralPair.lean) replaces the equation on the quotient with two alternatives. On the shared columns the top differences vanish after multiplication by the adjugate, so the extra rows can be discarded. At the top rank a projection selects the lower rows and its transpose fixes the top difference. Skew symmetry transfers the kernel relation to that difference. In both cases cancellation of the nonsingular weight gives the needed equation on the integral quotient. The actual comparison still has to furnish the rank data, the scalar congruence and the matching blocks.
+
+## The matrix quotient from the third residue comparison
+
+[RationalGrid.factor_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGridWitnessProduct.lean) turns N² congruences on h-dimensional columns into a single difference M Kᵀ X K with integral X and K the repeated minor action. Each block of X comes from an explicit residue witness in the regular representation, multiplied by a fixed integral matrix L. It suffices to check the compatibility of the modulus with L and the minor action on one block. The application still has to identify the differences in the residue array with the top blocks of frames normalized to a common representative.
