@@ -1199,6 +1199,10 @@ Y² = −δ + X with X nilpotent, the square-root lift from Y is an exact α wit
 α² = −δ, normalized and congruent to Y modulo X (`translated_speed`, from
 inverses of 2 and δ modulo p and of u modulo p^k; `translated_speed_prime`
 computes the two inverses at a prime not dividing 2δ).
+[ScalarSquareRoot](ScalarSquareRoot.lean): a square root of one of the form
+s·1 + m, with s² ≡ 1, 2s invertible modulo q and m nilpotent, equals s·1
+(`scalar_square_root`, `square_root_is_scalar`); the expansion gives
+m = N·m for a nilpotent N and the finite Nakayama lemma concludes.
 [AdditiveScale](AdditiveScale.lean) derives `scaleFamily` (f(a·A) = a·f(A)
 for every natural a), assumed by WeightedMap, from additivity and the
 instance a = 1.
