@@ -4833,3 +4833,9 @@ The frame application still needs to instantiate the three families of lattices 
 [The frame lattice tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) use a basis, a dimension and a list of columns for each family. When the cell rank and product array agree, the bases must agree. Label equality then supplies integral difference witnesses in the lift, complement and isotropic lattices.
 
 [Both pair selections](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now use these computed labels. The remaining geometric inputs include the choice of bases and columns, determinant and length bounds and the moves recovering equality from the differences.
+
+## Compute the scalar index on a saturated complement
+
+[The kernel label](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelScalarLabel.lean) uses fewer than or exactly d^r possible values, where d is the absolute determinant of the represented scalar and r the field corank of the constraint matrix. A collision on the same affine fiber computes an integral kernel vector whose scalar multiple is the original difference.
+
+This proves the complement calculation for an integral ambient basis. The frame application needs the ambient coordinate map, the constraint matrix and the norm estimate on the scalar coming from the leading minor.
