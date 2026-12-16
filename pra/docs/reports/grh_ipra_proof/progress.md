@@ -2198,3 +2198,15 @@ common denominator D works, and solveAt_integral preserves integrality
 at each prime avoiding D. The default solver clears the transposed input
 to compute a common scale. No bound for the intended RH maps follows
 from this factorization alone.
+
+## Exact cost on the source lattice
+
+[Source saturation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/DifferenceSaturation.lean)
+proves that X B has exactly the clearing cost of B at each prime.
+The computed numerator scale avoids every prime of integrality of the
+original entries. Full column rank makes the recovered coefficients
+unique as rational values. This permits pulling an integral right
+clearing matrix back through X without increasing its determinant
+valuation. In particular solve_cost identifies the price of each
+array in the line kernel with the price of its coordinates. It makes
+no such assertion for a projected image.
