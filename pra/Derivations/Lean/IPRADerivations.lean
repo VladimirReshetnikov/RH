@@ -19301,3 +19301,4 @@ import IPRADerivations.Algebra.DividedPowers.FormalAdditivity
 import IPRADerivations.Algebra.DividedPowers.FormalAdditivityInduction
 import IPRADerivations.Algebra.DividedPowers.FormalKummer
 import IPRADerivations.Algebra.DividedPowers.EulerLadder
+import IPRADerivations.Algebra.FiniteSeries.ProductTop
