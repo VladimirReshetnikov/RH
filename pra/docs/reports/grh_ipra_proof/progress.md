@@ -4491,3 +4491,17 @@ when the metric factors through such a scalar and both pairings are
 integral. Applying this to the trace discriminant requires the
 factorization of the trace form and the field span of the actual
 columns.
+
+## Normalization by the discriminant of a power basis
+
+[RationalMetricGraph.power_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPowerTrace.lean)
+extracts the exact power of the absolute trace discriminant from
+an integral trace pairing. It uses an integral power basis stable
+under the involution and an independent rational family spanning
+a field image. The highest coefficient of a product defines an
+integral pairing. Reversing rows proves unimodularity, and the
+adjoint identities identify the change to the trace pairing as a
+field scalar. The determinant of the coefficient pairing on the
+chosen columns computes the normalized positive integer directly.
+Application to the actual common and complementary lattices still
+requires their span and integrality data.
