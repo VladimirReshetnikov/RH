@@ -2466,3 +2466,16 @@ required source loss.
 [greedy_pool_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolTests.lean)
 applies to that same greedy basis without first taking pivots or
 charging the section. Arithmetic moments and reductions remain open.
+
+## Ordinary cyclic selection from the three estimates of the guide
+
+[cyclic_moments](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicMoments.lean)
+derives the ordinary rank fraction, full-width translate count, positive
+rank, independence and target containment on one greedy basis of
+difference columns. It takes neither a dimension rate nor a projected
+rank assumption. Testing the energy budget on the kernel complement
+gives an upper bound in terms of the target dimension. Together with
+retained energy and the source width estimate, this implies 199 a ≤ 200 v.
+The original Gram estimate, projected retained energy and one orbit
+sum still need arithmetic proofs, as do the representation and local
+tests. This does not discharge either ordinary query.
