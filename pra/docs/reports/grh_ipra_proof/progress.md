@@ -4997,3 +4997,7 @@ For U = I + M A preserving a positive definite integral form, [contraction](../.
 ## Triviality of a definite lattice stabilizer at level greater than two
 
 [RationalLatticeBox.level_free](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelFreeness.lean) proves in iPRA that U = I + M A preserving a positive definite integral form is the identity for integral A and M > 2. Bounded induction on the starting squared length suffices. The application to frame separation still needs the induced change of the definite middle space.
+
+## Recovering coordinates of split isometries
+
+[fixed_foot](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitFramePairing.lean) reads the last block of every image of an isometry fixing the first coordinate frame, even when the two middle forms differ. The three coordinate inclusions determine a matrix, and their images under a shear are explicit.
