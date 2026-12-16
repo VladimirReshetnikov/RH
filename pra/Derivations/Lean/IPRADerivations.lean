@@ -18789,3 +18789,4 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantGr
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryColumnNorms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPerColumnNorms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDefiniteNorms
+import IPRADerivations.Algebra.DividedPowers.EulerVelocityAddition

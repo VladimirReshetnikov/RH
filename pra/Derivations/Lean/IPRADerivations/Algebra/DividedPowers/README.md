@@ -91,6 +91,11 @@ the two polynomial errors of Euler addition, with denominators cleared.
 [eliminate the output coordinates](EulerErrors.lean) using vanishing of
 the errors at the current length. The algebra takes place over an
 arbitrary commutative ring.
+The forward direction is [velocity addition](EulerVelocityAddition.lean):
+for any map with the sum and product rules that kills the parameter,
+the cleared sum of points with velocities `r,s` has velocity `r+s`.
+No division is needed, so it holds in characteristic `p`, where
+multiplication by `p` gets velocity zero.
 
 [The expressions](EulerExpressions.lean) have [initial value zero](EulerInitial.lean).
 The [tangent equations](EulerStep.lean) give the [next coefficient](EulerTableStep.lean).
