@@ -1814,3 +1814,12 @@ precision. Primality, p ≡ 1 mod 4 and the absence of a square root
 of −7 modulo p are internal hypotheses. The remaining work includes
 deriving that last test from the progression and making the scale,
 curve action and correction uniform.
+
+[primitive_log](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveLog.lean)
+computes a bounded discrete logarithm for every unit at an internal prime.
+[QuadraticLog](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/QuadraticLog.lean)
+shows that excluding roots of X²+c forces the logarithm of −c to be odd.
+[primitive_log_lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveLogLift.lean)
+lifts the equality up to a square at every positive precision for odd p.
+These are the scalar identities for constructing the quartic change
+of scale uniformly.
