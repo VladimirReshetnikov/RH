@@ -19496,3 +19496,4 @@ import IPRADerivations.Algebra.FiniteSeries.CutAbove
 import IPRADerivations.Algebra.DividedPowers.KummerLadderTopStep
 import IPRADerivations.Algebra.DividedPowers.TorsionRows
 import IPRADerivations.Algebra.DividedPowers.KummerSquareModel
+import IPRADerivations.Algebra.DividedPowers.KummerLadderDegree

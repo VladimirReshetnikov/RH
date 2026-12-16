@@ -4356,3 +4356,18 @@ builds the regular Hermitian pair and its motion for the scalar border.
 deduces the minor and term formulas using the graph equation. They still
 require a chart, a trace basis with inverse diagonal bounds, real columns,
 and a nonsingular integral frame with an integral adjoint.
+
+## The degree bound for multiplication by an odd number
+
+The Kummer ladder was built for the septic model, but its two invariants
+hold for every packet of odd modulus and every curve parameter a of
+y² + axy = x + x³.
+[multiplication_degree](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerLadderDegree.lean)
+reads them at the last step for any term m < 2^K. The pair (B, V)
+satisfies T^(2K)·(V(x) − x_m·B(x)) = 0, and both vanish above degree m².
+For odd m, `multiplication_degree_odd` adds that V has coefficient 1 at
+m² and B has none there. So the first coordinate of [m] has a monic
+numerator of degree m². The numeral form was `Kummer.odd_multiplication`,
+a Lean-level recursion for each odd n; this one is a single statement
+about a term. The inert criteria do not use the bound. Nothing in this
+section bears on the global comparison, which remains open.

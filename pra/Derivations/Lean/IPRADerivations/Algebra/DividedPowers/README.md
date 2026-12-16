@@ -947,6 +947,11 @@ construction from the unramified model supplies it for a numeral prime.
 supplies it for every prime term in the classes 5, 13 and 17 modulo 28,
 from the numerator of degree p² of the multiplication map built by the
 binary Kummer recursion inside the theory.
+[KummerLadderDegree](KummerLadderDegree.lean) states the degree bound for
+multiplication by any m < 2^K on the curve y² + axy = x + x³, for every
+packet of odd modulus and every parameter a: the last pair (B, V) of the
+ladder satisfies T^(2K)·(V(x) − x_m·B(x)) = 0, both vanish above m², and for
+odd m the numerator V is monic of degree m² while B has no term there.
 The parameter, twist, logarithm, correction and Fourier arguments use
 only this hypothesis and the internal primality and class tests.
 
