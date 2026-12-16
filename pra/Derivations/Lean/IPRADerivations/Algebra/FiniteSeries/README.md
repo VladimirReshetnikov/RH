@@ -1184,6 +1184,15 @@ images feed the homomorphism of EvaluationHom.monic_eval_hom.
 [ResidueInclusion](ResidueInclusion.lean) maps the field packet of
 k = 𝔽_p[w]/(f₀) into the tower packet 𝔽_p[Y]/(f₀(Y)^D) by evaluation at
 Y^(p^m): the inclusion of constants k → k[X]/(X^D).
+[TowerRoot](TowerRoot.lean) lifts the root to ℤ/q, q = p^k: in the tower packet
+(ℤ/q)[Y]/(f₀(Y)^D − pU₀) the element X = f₀(Y) has X^D = pU₀
+(`tower_parameter_power`), and Newton's iteration from Y, given an inverse of
+f₀'(Y) modulo X, reaches an exact root W of f₀ with W ≡ Y modulo X
+(`tower_root`, by HenselNewtonLift.parameter_hensel_exact_root with the unit
+law of MonicUnitAction). A root of f₀ in any monic packet satisfies the
+relation of E = (ℤ/q)[w]/(f₀) (`relation_of_root`), so evaluation at it is a
+coefficient homomorphism from E (`root_inclusion`); at W this embeds E into
+the tower packet (`tower_inclusion`).
 [AdditiveScale](AdditiveScale.lean) derives `scaleFamily` (f(a·A) = a·f(A)
 for every natural a), assumed by WeightedMap, from additivity and the
 instance a = 1.
