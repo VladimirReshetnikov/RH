@@ -182,7 +182,7 @@ theorem ladder_initial (q F R S N A p K k : PTm n) (hq : Γ ⊢[PRAAx] le two q)
   · exact state_initial_congr q F R S (kummer_ladder_zero _ _ _ _ _ _ _ _) base
   · ipra_step [ih] with [hq,hF,hR,hN] using [subst_stateInitialFm,subst_kummerLadder]
     exact state_initial_congr _ _ _ _ (kummer_ladder_succ _ _ _ _ _ _ _ _ _)
-      (step_initial _ _ _ _ _ _ _ _ hq hF hR hN (par_cases _) ih)
+      (step_initial _ _ _ _ _ _ _ _ hq hF hR hN (rem_two_cases _) ih)
 
 #print axioms leading_at_zero
 #print axioms trailing_at_zero

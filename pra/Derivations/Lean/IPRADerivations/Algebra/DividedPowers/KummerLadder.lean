@@ -95,9 +95,15 @@ omit [Coefficients] in
 ipra_subst ladderStep [subst_pick,subst_doublePair,subst_oddPair]
 
 /-- The digit of `p` used at step `k + 1` of a ladder of `K` steps. -/
-def ladderDigit (p K k : PTm n) : PTm n := par (quo p (pw two (monus K (succ k))))
+def ladderDigit (p K k : PTm n) : PTm n := rem (quo p (pw two (monus K (succ k)))) two
 omit [Coefficients] in
-ipra_subst ladderDigit [quo,pw]
+ipra_subst ladderDigit [rem,quo,pw]
+
+omit [Coefficients] in
+/-- A remainder modulo two is `0` or `1`. -/
+theorem rem_two_cases (x : PTm n) : Γ ⊢[PRAAx] (rem x two ≐ zero) ⋎ (rem x two ≐ one) :=
+  .orE (lt_or_eq_of_le (Common.le_of_lt_succ (div_mod_at (x := x) (y := two) (c := one) (.eqRefl _)).andE₂))
+    (.orI₁ (le_antisymm (Common.le_of_lt_succ Prf.hyp0) (zero_le _))) (.orI₂ Prf.hyp0)
 
 /-- The start `((1, 0), (1, Y))`. -/
 def ladderStart (q F R S N : PTm n) : PTm n :=
