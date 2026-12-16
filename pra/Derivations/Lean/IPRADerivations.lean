@@ -18516,6 +18516,11 @@ import IPRADerivations.Foundations.PackedRowTerms
 import IPRADerivations.Foundations.PackedRowLookup
 import IPRADerivations.Foundations.PackedRowSelection
 import IPRADerivations.Foundations.PackedRowAgreement
+import IPRADerivations.Foundations.BoundedScoreOptimality
+import IPRADerivations.Foundations.BoundedPairOptimality
+import IPRADerivations.Foundations.BoundedRowReversal
+import IPRADerivations.Foundations.BoundedRowOptimality
+import IPRADerivations.Foundations.BoundedScoreEquality
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource
