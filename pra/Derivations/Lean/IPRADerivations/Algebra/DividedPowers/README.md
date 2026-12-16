@@ -1133,3 +1133,11 @@ so the action of w over the quadratic packet gives the action of α at the
 image of the parameter (`quadratic_action_transport`,
 `quadratic_action_at`), and scalar parameters are such images
 (`scalar_parameter_image`).
+
+[InertScalarInputs](InertScalarInputs.lean): for a scalar parameter,
+`inert_scalar_inputs` derives every hypothesis of the action form of the
+inert criterion other than the theta data from the action of w = √−δ over
+the quadratic packet (ℤ/p^k)[w]/(w² + δ), given at precision p^(e+e) and
+length e ≥ 2p² + 2p and at precision p^(d+d) and length d;
+`scalar_reduction`: the reduction of a scalar vector does not depend on
+the modulus.
