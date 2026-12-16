@@ -2850,3 +2850,41 @@ gives admissibility and the forty-power threshold.
 inserts the corresponding diagonal bound in the terminal case.
 The raw saving at the level prime, the open diagonal, the mixed
 and cutoff bounds, and the group and dimension data remain inputs.
+
+## Multiplication by a prime term has no rows prime to the prime
+
+The quartic route needs `septicLeading p (p*p) b` with `p ∤ b` for a
+prime term `p` in the classes 5, 13 and 17 modulo 28 (the input of
+[QuarticPrime.of_test](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/QuarticPrime.lean)).
+For prime numerals it follows from an argument in Lean's own logic;
+for a prime term it has to be derived in iPRA. The first half of that
+derivation is now in the library.
+
+[velocity_add](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerVelocityAddition.lean)
+shows over any commutative ring with a derivation that the cleared sum
+of two points of y² + a x y = x + x³ moves with the sum of their
+velocities, and `curve_add` that it is on the curve. The certificate
+for `curve_add` is an explicit combination of the two curve equations.
+[OrdinaryVelocity](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryVelocity.lean)
+applies both to the ordinary addition program. With the weighted Euler
+derivation (1 + 3x² − aT)·T d/dT the formal point (x(T), T) has
+velocity exactly T
+([formal_point_velocity](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryMultipleVelocity.lean)),
+so no inverse occurs. One iPRA induction on the iteration index
+([multiple_motion](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryMultipleIteration.lean))
+gives m times the formal point velocity m·T for a term m.
+[prime_euler_zero](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryPrimeVelocity.lean)
+takes m = p at the modulus p: the speed vanishes and the weight is a
+unit, so T d/dT kills the multiplication series of p, and
+`prime_rows` shows that its reduced rows at indices prime to p are
+zero. The prime is a term throughout.
+
+Still needed for `septicLeading`: the rows at p, 2p, …, (p−1)p vanish
+(the second contraction, which the numeral proof obtains from the
+commutation with the √−7 map, moved by Frobenius to −√−7), and the row
+at p² is a scalar prime to p. The last needs a global degree bound: in
+the read-only reference it is the statement that θ(pz)/θ(z)^{p²} is a
+polynomial in x of degree below p²/2
+(`New/Derivatives/FormalGroup/FrobeniusCongruence`), in the numeral
+proof the monic numerator of degree p² of the multiplication map.
+`Prf PRAAx [] RiemannIPRA.RH` is not proved.
