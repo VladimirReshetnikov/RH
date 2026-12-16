@@ -54,6 +54,12 @@ def synchronized (t : PTm 1) :=
   result s cutoffCoordinate t D j W ⋏ le one D ⋏
     clocks (numerator D f W j) (denominator W j) (top D f W a) (bottom W a) a
 
+theorem fields_of_supply (r : Request) (t : PTm 1)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    [r.supplyGuard t] ⊢[PRAAx] SpreadLinkCofinal.fields r.movingInputs cutoffCoordinate (movingOrder t) :=
+  (link_with_fields r t (piStep r.movingInputs) (rootScale r.movingInputs) hN
+    (le_add_right _ _) (Common.one_le_succ _)).andE₁
+
 theorem clocks_of_supply (r : Request) (t : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     [r.supplyGuard t] ⊢[PRAAx] synchronized r.movingInputs (movingOrder t) := by
@@ -73,6 +79,7 @@ theorem dominates.synchronize {M : PRAModel} {x : M.V} (h : dominates M x) (y : 
   exact close (maximal M x) (prepend (h.ordinary_supply y) (by simp [Uses] : Uses (theory M x) []))
     (clocks_of_supply r _ (le_add_left _ _))
 
+#print axioms fields_of_supply
 #print axioms clocks_of_supply
 #print axioms dominates.synchronize
 

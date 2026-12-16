@@ -3091,3 +3091,12 @@ all leading widths. The calculation works for any positive modulus.
 and [orbit_of_relative](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentInvariance.lean)
 reduce the remaining action tests to the two individual matrix actions
 and their relative pairing identity.
+
+## Retain the prime certificates at the ordinary query
+
+[link_with_fields](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLink.lean)
+keeps the primality of both window choices alongside the numerical
+tests. [fields_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClocks.lean)
+specializes the proof to the precision already used for the dimension
+comparison. The first of these two primes determines the residue field
+for the orbit tests.

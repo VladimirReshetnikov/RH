@@ -48,12 +48,13 @@ theorem bracket_of_supply (j : PTm 1)
   exact CoprimeStagesLevel.selected_level_at_cyclotomic s _ _ j src.andE₁ src.andE₂
     Prf.hyp0.andE₂.andE₂ (selected_query r hN).andE₂.andE₁.wk Prf.hyp0.andE₂.andE₁ late
 
-theorem link_of_supply (j W : PTm 1)
+theorem link_with_fields (j W : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (late : [r.supplyGuard t] ⊢[PRAAx] le (piPrecision r.movingInputs cutoffCoordinate) j)
     (pos : [r.supplyGuard t] ⊢[PRAAx] le one W) :
     let s := r.movingInputs
-    [r.supplyGuard t] ⊢[PRAAx] result s cutoffCoordinate (movingOrder t) (fieldDiscriminant s) j W := by
+    [r.supplyGuard t] ⊢[PRAAx] SpreadLinkCofinal.fields s cutoffCoordinate (movingOrder t) ⋏
+      result s cutoffCoordinate (movingOrder t) (fieldDiscriminant s) j W := by
   intro s
   have src := r.supply_sources t
   have bounds := field_of_supply r t hN
@@ -63,9 +64,19 @@ theorem link_of_supply (j W : PTm 1)
   have all := cofinal_all_available_of_tower supplyThreshold tower_supply s _ _
     src.andE₁ src.andE₂ large (sixteen_of_orig _ orig.wk) Prf.hyp0.andE₂.andE₁
     (le_trans (le_add_left _ _) Prf.hyp0.andE₂.andE₂)
-  exact SpreadLinkCofinal.of_windows s _ _ _ j W src.andE₁ src.andE₂ large orig.wk Prf.hyp0.andE₂.andE₁
+  exact SpreadLinkCofinal.certified s _ _ _ j W src.andE₁ src.andE₂ large orig.wk Prf.hyp0.andE₂.andE₁
     bounds.andE₁ bounds.andE₂.andE₁ late pos all (bracket_of_supply r t j hN late)
 
+theorem link_of_supply (j W : PTm 1)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (late : [r.supplyGuard t] ⊢[PRAAx] le (piPrecision r.movingInputs cutoffCoordinate) j)
+    (pos : [r.supplyGuard t] ⊢[PRAAx] le one W) :
+    let s := r.movingInputs
+    [r.supplyGuard t] ⊢[PRAAx] result s cutoffCoordinate (movingOrder t) (fieldDiscriminant s) j W := by
+  intro s
+  exact (link_with_fields r t j W hN late pos).andE₂
+
+#print axioms link_with_fields
 #print axioms bracket_of_supply
 #print axioms link_of_supply
 
