@@ -3078,3 +3078,16 @@ reads the corresponding leading block from a single table.
 [pair_value](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentPairing.lean)
 computes the orbit reading as a reduced dot product of the two
 matrix images, including when either input is zero.
+
+## Compute the matrix used in every evaluation
+
+[dot_transpose](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadCoordinateTranspose.lean)
+moves a packed matrix to the other side of a pairing using finite
+Fubini. [product_evaluations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentEvaluation.lean)
+then supplies the matrix tests from the rows of B(s)ᵀ A(0), for
+all leading widths. The calculation works for any positive modulus.
+
+[table_laws](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentLaws.lean)
+and [orbit_of_relative](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentInvariance.lean)
+reduce the remaining action tests to the two individual matrix actions
+and their relative pairing identity.
