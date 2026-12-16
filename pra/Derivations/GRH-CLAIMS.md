@@ -10952,18 +10952,17 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
-**Taken (15 December 2026, evening): the uniform leading coefficient of
-the quartic action.** One session is now proving `septicLeading p (p*p) b`
-with `p ∤ b` inside iPRA for a prime term `p` in the classes 5, 13 and 17
-modulo 28, the input of
-[`QuarticPrime.of_test`](Lean/IPRADerivations/Algebra/DividedPowers/QuarticPrime.lean).
-The plan carries the fixed-prime argument of
-[`OddMapInert`](Lean/IPRADerivations/Algebra/DividedPowers/OddMapInert.lean)
-into the jet calculus: multiplication by p is a jet in T^p, the
-commutation with the speed 2 + α, moved by Frobenius to 2 − α, kills
-row p, and a second contraction leaves the scalar row at p². New modules
-go to `Algebra/DividedPowers`. Please note here if you are already
-working on this.
+**Done (17 December 2026): the quartic action at every prime term in the
+classes 5, 13 and 17 modulo 28.**
+[`quartic_action_of_prime`](Lean/IPRADerivations/Algebra/DividedPowers/KummerSquareModel.lean)
+gives `QuarticAction Γ p` for a prime term `p` in these classes with no
+further hypothesis. `quartic_prime_of_class` gives `QuarticPrime Ω p` from
+`prime p ⋏ septicSquareClass p ∈ Ω`. The consumers that take
+`QuarticPrime (theory M x) p` for a term `p` (the septic-square grid floor,
+slice and original-jet modules in `GRH/Completion`) can use it in place of
+`QuarticPrime.numeral`. The proof internalizes the binary Kummer recursion
+for the numerator of the multiplication map. Its route is in `progress.md`,
+section on the quartic leading row.
 
 **Build from source (14 December 2026).**
 [`GeneratedRealReciprocalPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedRealReciprocalPrefix.lean)
