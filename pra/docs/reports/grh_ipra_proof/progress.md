@@ -2559,3 +2559,16 @@ Cyclicity and M² = M give ∑ ⟨Yᵢ,Xᵢ⟩ = ∑ ‖Yᵢ‖². Positivity on
 difference Xᵢ − Yᵢ then bounds this sum by ∑ ‖Xᵢ‖². Application to the
 weighted defect needs the action and the values on the Bessel subgroup,
 plus the arithmetic energy estimate for the restricted family.
+
+## Common projector for the two one-place estimates
+
+[discarded_of_moments](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiscardedMoments.lean)
+uses one symmetric idempotent on the index set for both the character
+and error calculations. The first J indices give isometric copies of
+the weighted error. The contraction inequality divides the original
+restricted moment by J. [supported_translation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslationRule.lean)
+allows zero coefficients off the chosen factor. Thus one may work over
+the full group, extend the place coefficients by zero, and truncate
+the model trace to the factor. The clipping must also respect the
+translation hypotheses. The arithmetic group realization, character
+mean bound and restricted moment are still to be supplied.
