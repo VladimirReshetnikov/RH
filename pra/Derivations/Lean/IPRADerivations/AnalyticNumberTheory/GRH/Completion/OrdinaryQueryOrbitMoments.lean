@@ -1,12 +1,13 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTableCosts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentMasks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
 
 /-! # Verify the ordinary orbit tests from local matrix estimates
 
 Use the common dimension comparison once, then shift its consequences
-to each retained row. Each term uses its own cut to choose
-one of two explicit norm bounds. The reference moments supply positivity
+to each retained row. Check the norm of each nonzero term
+once over the union of both masks. The pair rows match the four
+fields of the term cut that enter the norm. The reference moments supply positivity
 of the class count and the computed ranges supply positivity of the
 mark count even if both masks are empty. -/
 
@@ -37,7 +38,7 @@ open SpreadLinkPrincipal (first second)
 open FinalLevelPlaceCount (fullCount)
 
 open LeanProofs.IPRA.Analysis.RationalMatrixFamilies
-open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow MomentParameters)
+open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow Cut MomentParameters)
 
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
@@ -46,7 +47,7 @@ open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
 open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
-    (S : Fibers.Reference) (low high : PairRow 2)
+    (S : Fibers.Reference) (low high : PairRow 2) (cuts : Cut 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ : PTm 1)
@@ -100,8 +101,9 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       le one v ⟶
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
-      params.tableChecks true low X₀ (out I) (row I) (col I) H J₁ u₁ w₀ ⟶
-      params.tableChecks false high X₀ (out I') (row I') (col I') H J₂ u₂ w₀ ⟶
+      params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
+      params.scanMatches true cuts low I J₁ u₁ w₀ ⟶
+      params.scanMatches false cuts high I' J₂ u₂ w₀ ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
@@ -116,7 +118,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have bound := moment_ready_of_supply r t c hN N s v D J (R*classes) H
   have places : fullCount σ.leftModulus X = f :=
     congrArg (fun a => fullCount a X) (query_modulus r)
-  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,cap,coord,l,d,labels,mom,
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,cap,coord,prices,leftMatch,rightMatch,labels,mom,
     sw,pw₀,iw,firstWords,secondWords] with [target,bound]
   have pos := Common.one_le_mul R classes
     (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
@@ -128,8 +130,10 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       change _ ⊢[PRAAx] le J (pw (k+X*b) (k*fullCount σ.leftModulus X))
       rw [places]
       exact coord)
-  have ls := MomentParameters.mixed_sizes ready l
-  have ds := MomentParameters.diagonal_sizes ready d
+  have ls := MomentParameters.mixed_sizes ready (MomentParameters.table_of_matches
+    (mix := true) (tag := tag) (z := l) (x := pairT c₁ e₁) prices leftMatch)
+  have ds := MomentParameters.diagonal_sizes ready (MomentParameters.table_of_matches
+    (mix := false) (tag := tag) (z := l) (x := pairT c₂ e₂) prices rightMatch)
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rates := (orbit.impE lo).impE hi
