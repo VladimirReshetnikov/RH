@@ -2,13 +2,13 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **405 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **406 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Complex/` | 21 | Right-half-plane arguments and circle parametrizations. |
+| `Complex/` | 22 | Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). |
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 18 | Scalar and Gaussian rational metrics and sup distances. |

@@ -4397,3 +4397,9 @@ equation, the trace basis estimates and real columns, and evaluated
 integral rows with a nonsingular product and integral adjoint. The
 rational graph, frame, and section are all computed internally.
 The integral lift index and counting estimates remain open.
+
+## Sharing integer arithmetic and Gaussian trace
+
+Moved the general scalar, polynomial and Gaussian trace proofs under
+Analysis. The old module paths re-export the shared results for existing
+cyclotomic and vacuum calculations.

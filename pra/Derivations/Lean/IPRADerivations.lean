@@ -17863,6 +17863,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartSizes
+import IPRADerivations.Analysis.Polynomials.Products.RationalIntegerCoefficients
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianIntegerOperations
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
