@@ -2011,6 +2011,15 @@ axiom other than `propext`, `Classical.choice` and `Quot.sound`: no
 `sorryAx` and no new axiom. The modules under `GRH` that use them were
 not compiled here.
 
+Thirty-one more general modules had never been compiled here, most of
+them added or moved out of `GRH` later on 15 December: nine under
+`Local`, thirteen under `Matrices`, four under `DifferenceTensor`, three
+under `RationalArithmetic`, `RationalGramLogBound` and
+`RationalLogarithmRate`. They compile against the cached objects of
+their imports, which were not rebuilt. Together with the
+other `Local` modules (fifty-one modules, 1,288 theorems) they reach no
+axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+
 These are general statements about arbitrary coded matrices. They do
 not construct a row menu, a common carry or uniform bounds for t, e and
 g for the actual family. `Prf PRAAx [] RiemannIPRA.RH` is not proved.
