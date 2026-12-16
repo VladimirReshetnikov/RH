@@ -5315,3 +5315,7 @@ The steps: `weighted_generator_nilpotent` ([WeightedNilpotence](../../../Derivat
 ## Use generated term tables at the ordinary query
 
 [The term table criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairTermLists.lean) separates the individual nonzero terms from the reference projection and the chart and list checks. [The reduction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairTermSelection.lean) uses the zero program for both separators because every retained pair already has equal marks. [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now computes both lists from term tables. The application still needs the tables, compatible row support and output residues, projection bounds, list geometry, orders and the numerical count estimate.
+
+## Compute the least positive label range in iPRA
+
+[LabelRange](../../../Derivations/Lean/IPRADerivations/Foundations/LabelRange.lean) computes the successor of the finite maximum, proves positivity and strict containment, and compares it with every positive bound on the entries. This applies to retained rows even when a filter selects no pairs.
