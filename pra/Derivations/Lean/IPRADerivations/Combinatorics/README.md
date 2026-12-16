@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **263 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **267 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -31,6 +31,11 @@ reading. [Bounded search](WeightedTests/SpreadImageSearch.lean) supplies
 [positive normalization](WeightedTests/SpreadPowerComparison.lean) give
 [a sum estimate](WeightedTests/SpreadFiberEstimate.lean) from a bound
 on a power of the reference mass in each class.
+[Square bounds](WeightedTests/SpreadPairProduct.lean) and
+[fourth-power budgets](WeightedTests/SpreadFourthBudgets.lean) supply
+the [fourth-power comparison](WeightedTests/SpreadFourthSum.lean).
+[Output fibers](WeightedTests/SpreadPortionFibers.lean) transfer the
+result to a selected total.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
 [The first block](WeightedTests/SpreadFirstBlock.lean) detects scalar

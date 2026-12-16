@@ -3225,3 +3225,19 @@ mass by one keeps the normalization positive even on empty classes.
 This permits a fourth-power comparison in the corank sum without
 introducing a real fourth root. The class counts and pointwise
 bounds for the actual pairs still have to be proved.
+
+## Keep the corank comparison integral
+
+[fourth_rate and fourth_sum](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFourthSum.lean)
+use t for the fourth power of the tail scale. At label j the fourth
+power of the cleared reference mass must be at most (P Y)⁴ t^(j+2).
+A label range of length J with J⁴ ≤ t uses one more power. The pair
+product uses four. This gives the exponent j+7 in the comparison,
+without any rounding of a fourth root.
+
+[budget_ratio](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFourthBudgets.lean)
+treats positive intersection codimension by spending one growth factor
+on the sixth-power moment ratio. The other cases use a bounded label.
+[portion_le_sum](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPortionFibers.lean)
+allows a second partition by output. These results still require
+the reference counts, term estimates and output domination.
