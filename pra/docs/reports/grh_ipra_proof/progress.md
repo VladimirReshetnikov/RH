@@ -5061,3 +5061,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Searching the scores of bounded predicates
 
 [BoundedSyntax.minScore_le](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedScoreSearch.lean) bounds the computed minimum by the score of any admissible index. The predicate and the score have the same variables. All parameters except the index can be instantiated in a new context. A strict improvement over the cap yields a witness for the new score.
+
+## Selecting in either direction
+
+[BoundedPairSelection](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedPairSelection.lean) computes a capped minimum along either coordinate of a bounded relation. The two comparison theorems apply inside the same context with both indices present. The coordinate swap fixes all trailing parameters.

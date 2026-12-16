@@ -18419,6 +18419,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameActionBits
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameOrderBits
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
+import IPRADerivations.Foundations.BoundedPairSelection
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource
