@@ -4693,3 +4693,13 @@ distributed before summing, so each scaled isometry contributes the
 trace of the projector times its scalar square. The left projector
 still acts by contraction. This does not yet exhibit the projections
 for the determinant application.
+
+## Combine the two cutoff tables in the minor branch
+
+[PairRow.minor_program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSchurAssembly.lean)
+applies the rank estimate to the two computed cutoff tables. The
+products of all frame denominators cancel. Only the two denominators
+belonging to an individual coefficient occur in its scalar test.
+The directional bounds are in the form returned by Direction.directional.
+The projected representation, local coefficient and kernel estimates,
+and the open cell argument remain to be supplied.

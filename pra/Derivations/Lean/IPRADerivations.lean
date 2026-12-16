@@ -18049,6 +18049,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurRead
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurRankSum
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurProject
+import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurCancellation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurProgram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSchurAssembly
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTransportScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurCrossBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurTriangle

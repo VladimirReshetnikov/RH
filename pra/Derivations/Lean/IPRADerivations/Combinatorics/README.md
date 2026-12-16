@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **344 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **345 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -115,6 +115,8 @@ Pack [coordinate digits](WeightedTests/SpreadSchurDigits.lean) into
 The [dimension bound](WeightedTests/SpreadSchurSpace.lean) pays for
 [the frame count](WeightedTests/SpreadSchurCost.lean) in
 [one directional estimate](WeightedTests/SpreadSchurGridCost.lean).
+The [common denominators cancel](WeightedTests/SpreadSchurCancellation.lean)
+when comparing two directions.
 [The squared maximum](WeightedTests/SpreadGaugeMaximum.lean) computes the scaled gauge.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
