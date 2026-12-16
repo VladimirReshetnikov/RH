@@ -2595,3 +2595,12 @@ the weighted fixer comparison. For the product D of the N denominators,
 the weight at g is D times the squared norm of A* U_g A. The natural
 main term is D N s². No extra divisibility or clearing assumptions are
 needed. The estimate of the sum of those weights is still required.
+
+## Peak of the original orbit
+
+[weight_peak](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPeak.lean)
+shows that every cleared weight is at most 2Ds, for D the product of
+the denominators. The proof uses the inner product of A A* with
+its isometric translate. Its maximum is at the identity, where the
+near-identity estimate bounds the squared mass by 2s. This is the
+pointwise input to the terminal fixer argument.
