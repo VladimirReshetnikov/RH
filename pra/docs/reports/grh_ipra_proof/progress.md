@@ -4703,3 +4703,9 @@ belonging to an individual coefficient occur in its scalar test.
 The directional bounds are in the form returned by Direction.directional.
 The projected representation, local coefficient and kernel estimates,
 and the open cell argument remain to be supplied.
+
+## Signed samples for the two directional sums
+
+[Samples.computed_prices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurRowBound.lean) constructs the rational coefficients in the finite Schur estimate. A bound on the absolute value of each signed sample and a comparison of the forward and reverse weights imply the squared entry estimate by finite Cauchy–Schwarz. Reciprocal weights satisfy the comparison identically after clearing denominators, even at zero.
+
+The application still needs to construct the sample tables, control the two weighted sums by the frame tables, and match the resulting operator to the orbit data.
