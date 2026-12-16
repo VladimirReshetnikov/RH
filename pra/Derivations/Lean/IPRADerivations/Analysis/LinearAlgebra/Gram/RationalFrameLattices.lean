@@ -88,13 +88,6 @@ def separated (C : FrameLattices) (i k x a c n : PTm q) :=
   OrbitMap.collision C.closing C.motion C.lift C.padding C.complement C.isotropic
     n (pairT i x) (pairT k x) (pairT a x) (pairT c x) ⟶ i ≐ k
 
-def identify (C : FrameLattices) (i k x a c n f : PTm q) :=
-  let z := pairT i x
-  let y := pairT k x
-  C.separated i k x a c n ⋏
-    (inst2 C.cellRank i x ≐ inst2 C.cellRank k x ⟶ same C.products (n*n) z y (two*f) ⟶
-      C.aligned z y)
-
 ipra_subst regular [Family.subst_regular,GramFamily.subst_checks,KernelFamily.subst_checks,subst_index]
 ipra_subst aligned [subst_inst1,Family.subst_aligned,GramFamily.subst_sameInput,KernelFamily.subst_sameInput,
   Padding.subst_same,ProductCoordinates.subst_common,Closing.subst_fixed,FrameExtension.subst_common,
@@ -106,16 +99,14 @@ ipra_subst settled [Motion.subst_moved,Padding.subst_realigned,KernelFamily.subs
 ipra_subst upper [Closing.subst_row,subst_inst2]
 ipra_subst extended [FrameExtension.subst_reads]
 ipra_subst separated [OrbitMap.subst_collision]
-ipra_subst identify [subst_same,subst_aligned,subst_separated]
 
 theorem move (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (hk : Γ ⊢[PRAAx] C.ready (pairT k x) b n j f)
     (ri : Γ ⊢[PRAAx] C.motion.read C.lift C.complement (inst1 C.coordinates (pairT i x)) n (pairT i x) z)
     (rk : Γ ⊢[PRAAx] C.motion.read C.lift C.complement (inst1 C.coordinates (pairT k x)) n (pairT k x) y)
-    (geom : Γ ⊢[PRAAx] C.identify i k x a c n f)
+    (step : Γ ⊢[PRAAx] C.aligned (pairT i x) (pairT k x))
     (eq : Γ ⊢[PRAAx] C.words.initial i k x b n f) :
     Γ ⊢[PRAAx] C.motion.moved C.lift n (pairT i x) (pairT k x) := by
-  have step := (geom.andE₂.impE eq.andE₁).impE eq.andE₂.andE₁
   unfold aligned at step
   ipra_rcases step as ⟨lift,basis,_,coord,dim,_,decoder,_,_,target⟩
   have l := hi.andE₂.andE₂.andE₂
@@ -132,14 +123,12 @@ theorem move (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
 
 theorem settle (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (hk : Γ ⊢[PRAAx] C.regular (pairT k x) b n j f)
-    (geom : Γ ⊢[PRAAx] C.identify i k x a c n f)
+    (align : Γ ⊢[PRAAx] C.aligned (pairT i x) (pairT k x))
     (mi : Γ ⊢[PRAAx] C.recorded (pairT i x) (pairT a x) n)
     (mk : Γ ⊢[PRAAx] C.recorded (pairT k x) (pairT a x) n)
-    (eq : Γ ⊢[PRAAx] C.words.initial i k x b n f)
     (comp : Γ ⊢[PRAAx] LeanProofs.IPRA.Foundations.ResidueWords.agree C.words.residue n
       (pairT i x) (pairT k x) (pw (index b n f) j)) :
     Γ ⊢[PRAAx] C.settled (pairT i x) (pairT a x) (pairT k x) n := by
-  have align := (geom.andE₂.impE eq.andE₁).impE eq.andE₂.andE₁
   have basis := align.andE₂.andE₁
   have rest := align.andE₂.andE₂
   ipra_rcases rest as ⟨_,coord,dim,pad,_⟩
@@ -157,7 +146,8 @@ theorem settle (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
 
 theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (hk : Γ ⊢[PRAAx] C.ready (pairT k x) b n j f)
-    (geom : Γ ⊢[PRAAx] C.identify i k x a c n f)
+    (basis : Γ ⊢[PRAAx] C.aligned (pairT i x) (pairT k x))
+    (sep : Γ ⊢[PRAAx] C.separated i k x a c n)
     (mi : Γ ⊢[PRAAx] C.settled (pairT i x) (pairT a x) (pairT c x) n)
     (mk : Γ ⊢[PRAAx] C.settled (pairT k x) (pairT a x) (pairT c x) n)
     (ei : Γ ⊢[PRAAx] C.extended i x n a c) (ek : Γ ⊢[PRAAx] C.extended k x n a c)
@@ -165,7 +155,6 @@ theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   unfold FrameWords.matchesFrame at eq
   ipra_rcases eq as ⟨rank,prod,_,_,shared,iso⟩
-  have basis := (geom.andE₂.impE rank).impE prod
   unfold aligned at basis
   ipra_rcases basis as ⟨_,common,labels,coord,dim,pad,decoder,fix,ext,_⟩
   have left := hi.andE₂.andE₂.andE₂
@@ -178,7 +167,7 @@ theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
   have deg := common.andE₂.andE₂.andE₂.andE₂
   have views := FrameExtension.views ei ek ext deg dim mid pad.andE₁ low
   have pair := Closing.combine ui uk fix pad rank shared views
-  refine geom.andE₁.impE (OrbitMap.collide mi.andE₁ mi.andE₂ mk.andE₁ mk.andE₂ deg dim ?_)
+  refine sep.impE (OrbitMap.collide mi.andE₁ mi.andE₂ mk.andE₁ mk.andE₂ deg dim ?_)
   refine Closing.meet px hi.andE₁.andE₂.andE₁ data mid low pair ?_
   exact Family.equivalent_of_agree hi.andE₁.andE₂.andE₂ hk.andE₁.andE₂.andE₂ labels iso
 

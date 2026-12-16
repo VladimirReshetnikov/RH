@@ -4973,3 +4973,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Remove a pairwise target equation
 
 [FrameLattices.move](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) recovers equality of the lower blocks from the product grid. The representative now needs only its own constraint reading and target equation, with a common level and target map.
+
+## Reduce the coordinate checks to one comparison per retained row
+
+[FrameLattices.common_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) derives alignment from two comparisons with a common first representative. Equality of that representative holds at both uses, for the second move and for the final comparison. The remaining pair test concerns separation of the original frames under the computed products.

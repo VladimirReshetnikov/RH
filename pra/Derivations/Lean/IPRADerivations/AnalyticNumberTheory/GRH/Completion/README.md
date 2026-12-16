@@ -39,6 +39,7 @@ The fifth label selects the origin for the [upper coordinates](../../../Analysis
 [Unital extensions](../../../Analysis/LinearAlgebra/Gram/RationalFrameExtension.lean) now supply the individual restrictions, with the pairwise equality of forms deduced from the common Gram target.
 [Frame-set separation](../../../Analysis/LinearAlgebra/Gram/RationalFrameOrbitPair.lean) is now tested on two level shears applied to the original columns.
 The [first normalization](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) derives the second row's target equation from its own readings and the shared lower block.
+Each retained row checks alignment with its own first representative. [Transitivity](../../../Analysis/LinearAlgebra/Gram/RationalFrameAnchorAlignment.lean) supplies all the coordinate comparisons of two rows with that representative.
 [Bound the rank and the place count](OrdinaryQueryFrameBase.lean) by the selected base, so short columns and residue lists suffice for both row tests.
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
