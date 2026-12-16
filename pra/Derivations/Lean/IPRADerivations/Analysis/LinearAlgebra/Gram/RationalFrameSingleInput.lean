@@ -25,7 +25,7 @@ open FrameChoice (definite admissible reference)
 def overRow (D : Data q) := D.reindex (fun i => var i.succ)
 def overPair (D : Data q) := overRow (overRow D)
 
-private theorem overRow_hold (D : Data q) :
+theorem overRow_hold (D : Data q) :
     (overRow D).reindex holdSecond = overPair D := by
   simp only [overPair,overRow,Data.reindex,Syn.subst_subst,Syn.subst_var]
   rfl

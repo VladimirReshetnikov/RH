@@ -5169,3 +5169,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Construct the shared matrix decoder
 
 [commonData](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarActionRows.lean) builds the decoder and packs the list parameters. [minimum_of_chart](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarActionPair.lean) recovers integrality of each decoded matrix from the selected row. The remaining residue test compares the full matrix key with that of the selected matrix at the same column key. Both masks use this construction.
+
+## Restrict the residue comparison to exact collisions
+
+The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/grh/src/New/Spanning/RemainingTerms/FrameCount.lean) uses equality of transformed frames. [checks_of_scored](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameResidueOrders.lean) lets each row carry its own label. Only exact collisions force these labels to agree. A forward and a reverse search use the same bounded predicate even though the two frame moves differ.
