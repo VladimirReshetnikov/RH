@@ -1,0 +1,121 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairPrograms
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitFrameLists
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanConfig
+
+/-! # Compute the two pair tables at the ordinary query
+
+The two masks fix the retained pairs. Compute both table lengths, the
+inputs for the rate programs, the four indices of each pair and the
+decoders for both projections. Each lattice count in the frame tests
+is a count of individual terms. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 3800000
+set_option maxRecDepth 15500
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
+
+open_ipra
+open LeanProofs.IPRA.Combinatorics.WeightedTests.Slots
+  (space transports adjointOn)
+open LeanProofs.IPRA.Combinatorics.WeightedTests
+open LeanProofs.IPRA.Analysis.RationalProjectedEnergy (OrbitTests)
+open LeanProofs.IPRA.Analysis.RationalSymmetricFactorization (symmetric positivePivots)
+open SpreadLinkFilling (bessel)
+open NearRowsCofinal (cutoffCoordinate)
+open OrdinaryInvolutionQueryRule (Request)
+open OrdinaryInvolutionQueryRule.Request (movingOrder)
+open SpreadNeighborQuarter (Charts)
+open PrimeRemainderCofinalPrincipalLevel (cofinalBase windowWidth)
+open PrincipalLevelModulus (progressionModulus)
+open PrimeRemainderAdmissibleRanks (nearRank)
+open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
+open SpreadBesselScale (sourceRank)
+open SpreadLinkChosenPrime (rank)
+open SpreadLinkPrincipal (first second)
+open FinalLevelPlaceCount (fullCount)
+
+open LeanProofs.IPRA.Analysis.RationalMatrixFamilies
+open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow)
+
+open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
+
+theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
+    (S : Fibers.Reference) (low high : PairRow 2)
+    (left right : FrameList) (Z₁ Z₂ : PTm 2)
+    (C E C' E' L P U inv Q tag X₀ : PTm 2)
+    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes e₁ e₂ : PTm 1)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    let σ := r.movingInputs
+    let X := cutoffCoordinate
+    let j := movingOrder t
+    let b := cofinalBase σ X j
+    let M := progressionModulus σ.leftModulus σ.twist X
+    let W := windowWidth σ X j
+    let q := first σ.twist M b W
+    let p := second σ.twist M b W
+    let f := fullCount (num 18480) X
+    let ρ := rank (nearRank X)
+    let k := sourceRank X
+    let d := k+(two*ρ+one)
+    let D := succ h
+    let J₀ := bessel q p k f ρ D
+    let cost := pw (fieldPrime σ j) (k*f)
+    let v₀ := pw (pw b (num 5)) (k*f)
+    let A₀ := pw (q*p) (k*f)*(J₀*s)
+    let Z := pw (q*p) f*J₀
+    let F := byOutput tag X₀
+    let w := groupData B s l w₀
+    let T := OrbitTests.programs C E U F Q G H A N m s b y K w k q ρ f d z Z x
+    let a := space q d z
+    let step := dimensionStep σ j c N s v D J
+    let mask := Listing.unlisted Q
+    let mask' := Slots.threshold C E C' E'
+    let I := PairScan.filter true tag X₀ mask
+    let I' := PairScan.filter false tag X₀ mask'
+    let μ := Listing.data Z N x
+    let ν := Slots.normData q p d (pw q (succ ρ)) (pw p (succ ρ)) f a (space p d z') (pw q f)
+    let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
+    let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
+    let J₁ := count I N B (PairScan.payload H s l w₀ μ (pairT c₁ e₁))
+    let J₂ := count I' N B (PairScan.payload H s l w₀ ν (pairT c₂ e₂))
+    let u₁ := PairScan.parameters N B H s l w₀ μ c₁ e₁
+    let u₂ := PairScan.parameters N B H s l w₀ ν c₂ e₂
+    let err := low.programs PairScan.config (out I) (PairScan.piece I tag) (row I) (col I)
+    let diag := high.programs PairScan.config (out I') (PairScan.piece I' tag) (row I') (col I')
+    [r.supplyGuard t] ⊢[PRAAx] step.geometry ⟶ step.counts ⟶ le one N ⟶
+      symmetric H s ⟶ positivePivots H s ⟶
+      transports inv C L N q d f u a ⟶ transports inv E P N q d f u a ⟶
+      adjointOn L P N q d f a ⟶
+      OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
+      le one v ⟶
+      low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
+      low.mixedFlags J₁ u₁ (q*p) ⟶
+      low.sized X₀ (out I) (row I) (col I) H s J₁ u₁ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
+      high.sized X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
+      le one R ⟶ allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
+      PairScan.frameTests left S true tag X₀ mask Z₁ err.mixed.label err.mixed.rates.d
+        H s N B l w₀ μ (pairT c₁ e₁) M₀ Y R b (succ ρ) f ⟶
+      PairScan.frameTests right S false tag X₀ mask' Z₂ diag.diagonal.label diag.diagonal.rates.d
+        H s N B l w₀ ν (pairT c₂ e₂) M₀ Y R b (succ ρ) f ⟶
+      T.check U inv G H A N m s v b y u := by
+  intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
+    mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ err diag
+  have target := orbit_from_pair_programs r t c S low high PairScan.config PairScan.config
+    (out I) (PairScan.piece I tag) (row I) (col I) (out I') (PairScan.piece I' tag) (row I') (col I')
+    C E C' E' L P U inv Q tag X₀ left.project (left.pairCode I).decoder right.project (right.pairCode I').decoder
+    G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes J₁ u₁ (pairT J₁ u₁) J₂ u₂ (pairT J₂ u₂) hN
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,hr,labels,mom,oneRow,twoRow]
+    with [target]
+  have start := (((target.impE geom).impE counts).impE order).impE hs
+  have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
+  have rate := (orbit.impE (PairScan.config_at N B H s l w₀ μ c₁ e₁)).impE
+    (PairScan.config_at N B H s l w₀ ν c₂ e₂)
+  refine (((((rate.impE lo).impE hi).impE flags).impE ls).impE ds).impE ?_
+  exact (((((OrbitTests.frame_locations S err.mixed diag.diagonal left right Z₁ Z₂
+    tag X₀ C E C' E' Q H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost
+    (pairT c₁ e₁) (pairT c₂ e₂)).impE hr).impE labels).impE mom).impE oneRow).impE twoRow
+
+#print axioms orbit_from_frame_lists
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

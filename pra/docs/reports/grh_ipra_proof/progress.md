@@ -4789,3 +4789,7 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 [Pair projection by ranks](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFramePairs.lean) implements the injection used in the reference pair count. The output and each matrix index form a term index below the product of the two dimensions. Their ranks in the list over the common mark and reference row suffice to decode the pair.
 
 [Both orbit locations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitFrameLists.lean) follow from the reference moments, tag range and row tests. Each row needs the projection comparison, block separation for distinct marks, membership of both terms and a bound on the number of individual terms. The geometric construction of those lists and the reference moment estimates are still open.
+
+## Instantiate the finite frame lists at the ordinary query
+
+[The query theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) chooses both filters, lengths, index programs, configuration terms and decoders. Its remaining frame premises are the shared reference moments and checks on individual retained rows. The mixed and diagonal rate tables, size tests, matrix model and geometric comparisons still need proofs from the underlying data.
