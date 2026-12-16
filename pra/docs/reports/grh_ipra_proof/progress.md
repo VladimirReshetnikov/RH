@@ -4244,3 +4244,13 @@ Each off-diagonal block is zero except for the final scalar block
 `−N I`. This bypasses identification of the previous field minor when
 computing the term norm. Integrality and the square-root calculation
 are separate issues.
+
+## The integer square root of the term determinant
+
+[TracePair.frame_root](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRoot.lean)
+computes the term by integer square root when the determinant has
+denominator one. A fixed basis and its multiple by a field element
+give two copies of the same matrix for the action of the solved
+difference. The proof also accepts any integral representative of
+the norm. The normalized minor uses a quotient under a separate
+divisibility condition.

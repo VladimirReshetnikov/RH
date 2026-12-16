@@ -17784,6 +17784,13 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTrailingValue
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledCorner
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledNorm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarFixed
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRepeatedDet
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegerRoot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameRoot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNormalizedMinor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
