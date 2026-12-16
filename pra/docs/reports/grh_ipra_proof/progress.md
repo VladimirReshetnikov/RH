@@ -2269,3 +2269,15 @@ Away from divisors of i the integral difference columns realize the
 maximum. At the remaining primes this gives an upper bound. The
 stronger grid theorem still gives exactness at every prime in the
 free grid model. No identification with an arithmetic level is used.
+
+## Squared lengths for cyclic difference columns
+
+[product_cap and reduced_cap](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicColumns.lean)
+bound the squared lengths after a rectangular map U by 4^f times
+the cap on the columns of U. Each generator must preserve the form
+pulled back from the target by U. Only the target form needs to be
+positive definite. Equality on the product of differences suffices
+to transfer the bound to another map. The local and metric estimates
+now concern the same product. Applying them to the level still needs
+a concrete action, its compatibility with the metric and a bound
+on the original columns.
