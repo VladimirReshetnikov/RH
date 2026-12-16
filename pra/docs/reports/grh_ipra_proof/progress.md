@@ -2073,3 +2073,15 @@ is at least ub − e if clearing the pool scaled by p^(−b) costs at most e.
 [The local fee comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPoolFee.lean)
 uses this bound at any prime. It leaves the construction of the pool
 and the estimates on its cost, norms, rank and weighted budget open.
+
+## Clearing a variable number of translates
+
+[Two blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearingSum.lean)
+can be cleared by the block diagonal of their individual clearings.
+[Internal induction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearingBlocks.lean)
+combines t blocks of width k with allowance e per block into a bound et.
+[The image theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearingImages.lean)
+applies the same bound after a common rectangular map and column selection.
+For scalar maps, carryCost_images supplies the cost hypothesis of
+coordinate_le_pool_fee. Estimating the cost on each actual translate
+remains necessary.
