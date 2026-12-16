@@ -3996,3 +3996,13 @@ applies this to the stacked first blocks of the constraint and image maps.
 Replacing X S by M Y preserves both the zero constraints and the image V S.
 The lower block Z S stays integral. The application to the link still
 requires identifying these maps and bounding their joint rank.
+
+## Extend the kernel basis to a full integral basis
+
+[construct](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralSplitting.lean)
+computes integral matrices K, H, A, B such that [K H] and [A; B]
+are mutual inverses and P K = 0. Since B factors through P, every
+integral solution X of P X = 0 has integral coordinates A X in K.
+This gives a basis adapted to a rational kernel with no index cost.
+A second splitting can refine its first block. The selected rank is
+unchanged by invertible right multiplication or choice of positive metric.
