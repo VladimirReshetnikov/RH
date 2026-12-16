@@ -5133,3 +5133,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Constructing the middle scalar action
 
 [retract_inclusion and retract_projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLatticeCoordinates.lean) construct the action on a retract of a free module. Its coordinate dimension can differ from the dimension of the surrounding space. [balanced_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLatticeForms.lean) transfers a trace form with regular coefficient blocks to those coordinates.
+
+## Computing frame actions from coefficients
+
+[scalarData_of_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarModelInputs.lean) obtains the single-frame scalar equations from algebra coordinates, including the half form and a weighted trace pairing. The input still checks the source and padding in free coordinates.
