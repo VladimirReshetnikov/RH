@@ -1171,6 +1171,9 @@ packet (ℤ/q)[Y]/(f₀(Y)^D − pU).
 a packet of prime modulus p: it is additive (the error of the binomial
 expansion is a multiple of p) and powers of products are products of
 powers.
+[FrobeniusScalars](FrobeniusScalars.lean) shows that it fixes the scalars:
+c·basis 0 depends only on c mod p, and by Fermat it is fixed by every
+power p^m.
 
 ## Mapping a scaled action and returning a product
 
