@@ -71,17 +71,18 @@ theorem one_add_unit (V : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
   exact ⟨⟨1 + ofJet c V, ofJet c (inverseUnit c.q c.F c.R c.S c.N t),
     by rw [_root_.mul_comm]; exact inv, inv⟩, rfl⟩
 
-/-- Multiplication by the prime modulus `p` has Euler derivative zero: the second
-coordinate of `p` times the formal point is killed by `T d/dT`. This is `scalarAction … p`. -/
+/-- Multiplication by the prime modulus `p` has Euler derivative zero: both coordinates
+of `p` times the formal point are killed by `T d/dT`. The second is `scalarAction … p`. -/
 theorem prime_euler_zero (a : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) :
     let t := atLength c (succ c.N)
     let U := cubicIteration c.q c.F c.R c.S c.N a c.N
     let Y := indeterminateJet c.q c.F c.R c.S (succ c.N)
+    eulerD t (ofJet t (fstT (pointIteration c.q c.F c.R c.S (succ c.N) a U Y (pred c.q)))) = 0 ∧
     eulerD t (ofJet t (sndT (pointIteration c.q c.F c.R c.S (succ c.N) a U Y (pred c.q)))) = 0 := by
   intro t U Y
   have pos := table_modulus_pos c
   have hn : Γ ⊢[PRAAx] le one (succ c.N) := Common.one_le_succ c.N
-  obtain ⟨_, _, gy⟩ := (motion_iff t a U Y _ _ (pred c.q)).mp (multiple_motion c a (pred c.q))
+  obtain ⟨_, gx, gy⟩ := (motion_iff t a U Y _ _ (pred c.q)).mp (multiple_motion c a (pred c.q))
   -- the speed `succ (pred p) = p` vanishes
   have res : Γ ⊢[PRAAx] rem (succ (pred c.q)) c.q ≐ rem c.q c.q :=
     congrAp2 remF (prime_eq_succ_pred hp).eqSymm (.eqRefl _)
@@ -112,31 +113,30 @@ theorem prime_euler_zero (a : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) :
     unfold constant
     ring
   rw [hw] at unit
-  beta_reduce at gy
+  beta_reduce at gx gy
+  have gx' : (1 + 3 * ofJet t U ^ 2 - constant t a * ofJet t Y) *
+      eulerD t (ofJet t (fstT (pointIteration c.q c.F c.R c.S (succ c.N) a U Y (pred c.q)))) =
+      (1 + 3 * ofJet t U ^ 2 - constant t a * ofJet t Y) * 0 := by
+    rw [gx, hs]
+    ring
   have gy' : (1 + 3 * ofJet t U ^ 2 - constant t a * ofJet t Y) *
       eulerD t (ofJet t (sndT (pointIteration c.q c.F c.R c.S (succ c.N) a U Y (pred c.q)))) =
       (1 + 3 * ofJet t U ^ 2 - constant t a * ofJet t Y) * 0 := by
     rw [gy, hs]
     ring
-  exact unit.mul_left_cancel gy'
+  exact ⟨unit.mul_left_cancel gx', unit.mul_left_cancel gy'⟩
 
 #print axioms prime_euler_zero
 
-/-- In characteristic `p`, the rows of the multiplication series of `p` at indices
-prime to `p` are zero: the reduced entry of `scalarAction … p` at such an index vanishes. -/
-theorem prime_rows (a i : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) (hi : Γ ⊢[PRAAx] lt i (succ c.N))
-    (hnd : Γ ⊢[PRAAx] neg (dvd c.q i)) :
-    Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S)
-      (entry (sndT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
-        (indeterminateJet c.q c.F c.R c.S (succ c.N)) (pred c.q))) i) ≐ coeffZero c.q c.F := by
-  let t := atLength c (succ c.N)
-  let Z := sndT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
-    (indeterminateJet c.q c.F c.R c.S (succ c.N)) (pred c.q))
+/-- At a prime modulus, a jet killed by `T d/dT` has zero reduced rows at indices prime
+to the modulus. -/
+theorem rows_of_euler_zero (Z i : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) (hi : Γ ⊢[PRAAx] lt i c.N)
+    (hnd : Γ ⊢[PRAAx] neg (dvd c.q i))
+    (h0 : ofJet c (jetEuler c.q c.F c.N Z) = ofJet c (jetZero c.q c.F c.N)) :
+    Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) (entry Z i) ≐ coeffZero c.q c.F := by
   let u := coeffUnit c.q c.F c.R c.S
   have pos := table_modulus_pos c
-  have h0 : ofJet t (jetEuler c.q c.F (succ c.N) Z) = ofJet t (jetZero c.q c.F (succ c.N)) :=
-    prime_euler_zero c a hp
-  have e := entry_congr ((of_jet_eq t).mp h0) (.eqRefl i)
+  have e := entry_congr ((of_jet_eq c).mp h0) (.eqRefl i)
   -- `u · (i · z_i) = 0`
   have hz : Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S u (coeffScale c.q c.F i (entry Z i)) ≐ coeffZero c.q c.F :=
     (mul_pair_congr _ _ _ _ (.eqRefl u) (jet_euler_at _ _ _ _ _ hi).eqSymm).eqTrans
@@ -155,7 +155,26 @@ theorem prime_rows (a i : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) (hi : Γ ⊢[PRA
     exact congrAp2 powF hpred.eqSymm (.eqRefl i)
   exact coeff_zero_of_unit_scale c.q c.F i _ _ pos inv (one_product _ _ _ _ _ _ pos) hz'
 
+/-- In characteristic `p`, the rows of the multiplication series of `p` at indices
+prime to `p` are zero: the reduced entry of `scalarAction … p` at such an index vanishes. -/
+theorem prime_rows (a i : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) (hi : Γ ⊢[PRAAx] lt i (succ c.N))
+    (hnd : Γ ⊢[PRAAx] neg (dvd c.q i)) :
+    Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S)
+      (entry (sndT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+        (indeterminateJet c.q c.F c.R c.S (succ c.N)) (pred c.q))) i) ≐ coeffZero c.q c.F :=
+  rows_of_euler_zero (atLength c (succ c.N)) _ i hp hi hnd (prime_euler_zero c a hp).2
+
+/-- The same for the first coordinate of `p` times the formal point. -/
+theorem prime_rows_fst (a i : PTm n) (hp : Γ ⊢[PRAAx] prime c.q) (hi : Γ ⊢[PRAAx] lt i (succ c.N))
+    (hnd : Γ ⊢[PRAAx] neg (dvd c.q i)) :
+    Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S)
+      (entry (fstT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+        (indeterminateJet c.q c.F c.R c.S (succ c.N)) (pred c.q))) i) ≐ coeffZero c.q c.F :=
+  rows_of_euler_zero (atLength c (succ c.N)) _ i hp hi hnd (prime_euler_zero c a hp).1
+
+#print axioms rows_of_euler_zero
 #print axioms prime_rows
+#print axioms prime_rows_fst
 
 #print axioms constant_coeff_zero
 #print axioms scalar_jet_modulus
