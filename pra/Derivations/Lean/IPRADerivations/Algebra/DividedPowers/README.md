@@ -1148,3 +1148,11 @@ h = (p·w/(2δ))·1 satisfy the normalization, −e = 2w and the balance
 p·w + α²·H = δ·H of the inert criterion (`theta_scalar_balance`,
 `inert_theta_scalars`); `scale_of_rem`: scalars with equal remainders
 scale alike.
+
+[NullSpeedVanishing](NullSpeedVanishing.lean): the projections at any
+width I ≤ D of two actions realized on the translated coordinate commute
+(`projected_width_commute`), the projected series has no constant term and
+linear row the projection of its multiplier
+(`projected_width_realization`), and if that projection is zero the
+projected series vanishes below p (`projected_null_speed_vanish`). This is
+the vanishing part of the residue test of the ramified case.
