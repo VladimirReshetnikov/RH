@@ -3212,3 +3212,16 @@ bound on the coordinate. Thus the first block is tested. The theorem
 the common estimates and the chart, metric and action hypotheses.
 Both moduli, the number of places and the positive list capacity are
 computed from the same guard.
+
+## Sum a comparison normalized separately in each class
+
+[sum_of_rates](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFiberEstimate.lean)
+partitions a finite weighted sum into J classes. Suppose the kth power
+of the total reference weight in each class is at most its positive
+scale T, and T times (J A W)ᵏ is at most (B V)ᵏ term by term. For
+positive J and k this gives A ∑ W ≤ B. Replacing an empty reference
+mass by one keeps the normalization positive even on empty classes.
+
+This permits a fourth-power comparison in the corank sum without
+introducing a real fourth root. The class counts and pointwise
+bounds for the actual pairs still have to be proved.
