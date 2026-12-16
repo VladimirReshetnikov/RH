@@ -5245,3 +5245,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Use a common nonzero convention for compiled tests
 
 [Bounded retention](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRetention.lean) gives the nonzero form of bounded reflection used by filters. It also supplies general equality-bit and positive-index lemmas previously local to a prime-window character proof. The latter now uses the existing common lemma to recover equality from a zero complement.
+
+## Compute the stabilizer and catalogue from one frame
+
+[The table readiness proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeStabilizerTable.lean) now takes only integrality of the reference matrices and a positive level. Its program decodes the candidate, tests for a modular inverse, then checks the column, Gram and scalar equations. The source catalogue tests integrality and two equalities of residue keys.
