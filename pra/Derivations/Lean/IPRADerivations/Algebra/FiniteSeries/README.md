@@ -1193,6 +1193,12 @@ law of MonicUnitAction). A root of f₀ in any monic packet satisfies the
 relation of E = (ℤ/q)[w]/(f₀) (`relation_of_root`), so evaluation at it is a
 coefficient homomorphism from E (`root_inclusion`); at W this embeds E into
 the tower packet (`tower_inclusion`).
+[TranslatedSpeed](TranslatedSpeed.lean) gives the speed of the inert tests in
+the translated extension X = Y² + δ of a weighted packet modulo p^k: since
+Y² = −δ + X with X nilpotent, the square-root lift from Y is an exact α with
+α² = −δ, normalized and congruent to Y modulo X (`translated_speed`, from
+inverses of 2 and δ modulo p and of u modulo p^k; `translated_speed_prime`
+computes the two inverses at a prime not dividing 2δ).
 [AdditiveScale](AdditiveScale.lean) derives `scaleFamily` (f(a·A) = a·f(A)
 for every natural a), assumed by WeightedMap, from additivity and the
 instance a = 1.
