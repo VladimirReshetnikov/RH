@@ -4615,3 +4615,16 @@ totals, including when some weights vanish.
 applies the estimate to scalar multiples of metric isometries with an
 orthogonal projection on either side. The actual representation of an
 orbit, its coefficient bounds and the two counting estimates remain open.
+
+## From projected sums to the local tests on pair rows
+
+[SchurSum.of_prices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurCoefficients.lean)
+reduces the coefficient test to a comparison of natural products of
+squared numerators and denominators. The local estimate uses the
+discriminant branch only above the scaled minor.
+[PairRow.schur_split](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSchurSplit.lean)
+supplies both local tests from the same two projected sums. This
+keeps the original index of each cut and allows separate projections
+and denominators for the main and error terms. The representations,
+weight totals and the corresponding arithmetic bounds on each branch
+still have to be supplied for the actual orbit terms.
