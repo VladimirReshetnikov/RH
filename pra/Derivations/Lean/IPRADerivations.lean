@@ -1199,6 +1199,10 @@ import IPRADerivations.Algebra.DividedPowers.IntegerAction
 import IPRADerivations.Algebra.DividedPowers.ScalarAction
 import IPRADerivations.Algebra.DividedPowers.CubicIterationMap
 import IPRADerivations.Algebra.DividedPowers.PointIterationMap
+import IPRADerivations.Algebra.DividedPowers.OrdinaryRestriction
+import IPRADerivations.Algebra.DividedPowers.CubicRestriction
+import IPRADerivations.Algebra.DividedPowers.PointRestriction
+import IPRADerivations.Algebra.DividedPowers.ScalarActionPrefix
 import IPRADerivations.Algebra.DividedPowers.ScalarActionMap
 import IPRADerivations.Algebra.DividedPowers.ScalarActionLeading
 import IPRADerivations.Algebra.DividedPowers.ProjectedScalarAction

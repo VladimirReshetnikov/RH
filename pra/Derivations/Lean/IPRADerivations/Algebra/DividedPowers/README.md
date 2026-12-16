@@ -171,6 +171,12 @@ programs may use different exponents. They invert the same denominator
 in the target ring. [ScalarActionMap](ScalarActionMap.lean) proves
 exact equality of the second-coordinate polynomials after transport.
 
+[OrdinaryRestriction](OrdinaryRestriction.lean) shortens ordinary jets.
+[CubicRestriction](CubicRestriction.lean) proves that the cubic
+iteration stabilizes at the requested order. [PointRestriction](PointRestriction.lean)
+and [ScalarActionPrefix](ScalarActionPrefix.lean) then show that a
+leading row verified at its own order holds at every longer truncation.
+
 For the translated coordinates the [addition law](TranslatedAddition.lean)
 yields [multiples](TranslatedMultiples.lean), [scalar actions](TranslatedScalarAction.lean)
 and [sums of two actions](TranslatedActionSum.lean). A single action

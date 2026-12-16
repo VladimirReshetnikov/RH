@@ -21,18 +21,35 @@ variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
   (c b : TableContext Γ) (f : PTm 2) (x : PTm n)
   (hom : Γ ⊢[PRAAx] coeffHom f c.q c.F c.R c.S b.q b.F b.R b.S x)
 
-include hom in
-theorem map_inverse_product (X Z A C : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
+theorem map_inverse_product (g : Jet c →+* Jet b) (X Z A C : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
+    (hn' : Γ ⊢[PRAAx] le one b.N)
     (hx : Γ ⊢[PRAAx] entry X zero ≐ coeffZero c.q c.F)
     (ha : Γ ⊢[PRAAx] entry A zero ≐ coeffZero b.q b.F)
-    (ex : jetMapHom c b f x hom (ofJet c X) = ofJet (atLength b c.N) A)
-    (ez : jetMapHom c b f x hom (ofJet c Z) = ofJet (atLength b c.N) C) :
-    jetMapHom c b f x hom (ofJet c (inverseProduct c.q c.F c.R c.S c.N X Z)) =
-      ofJet (atLength b c.N) (inverseProduct b.q b.F b.R b.S c.N A C) := by
-  have l := congrArg (jetMapHom c b f x hom) (inverse_product c X Z hn hx)
+    (ex : g (ofJet c X) = ofJet b A)
+    (ez : g (ofJet c Z) = ofJet b C) :
+    g (ofJet c (inverseProduct c.q c.F c.R c.S c.N X Z)) =
+      ofJet b (inverseProduct b.q b.F b.R b.S b.N A C) := by
+  have l := congrArg g (inverse_product c X Z hn hx)
   rw [map_mul, map_sub, map_one, map_mul, ex, ez] at l
-  have r := inverse_product (atLength b c.N) A C hn ha
+  have r := inverse_product b A C hn' ha
   exact left_inv_eq_right_inv l ((_root_.mul_comm _ _).trans r)
+
+theorem map_point_addition (g : Jet c →+* Jet b) (a u X Y Z W A B C D : PTm n)
+    (hn : Γ ⊢[PRAAx] le one c.N) (hn' : Γ ⊢[PRAAx] le one b.N)
+    (hx : Γ ⊢[PRAAx] entry X zero ≐ coeffZero c.q c.F)
+    (ha : Γ ⊢[PRAAx] entry A zero ≐ coeffZero b.q b.F)
+    (ec : g (constant c a) = constant b u)
+    (ex : g (ofJet c X) = ofJet b A) (ey : g (ofJet c Y) = ofJet b B)
+    (ez : g (ofJet c Z) = ofJet b C) (ew : g (ofJet c W) = ofJet b D) :
+    g (ofJet c (addX c.q c.F c.R c.S c.N a X Y Z W)) = ofJet b (addX b.q b.F b.R b.S b.N u A B C D) ∧
+    g (ofJet c (addY c.q c.F c.R c.S c.N a X Y Z W)) = ofJet b (addY b.q b.F b.R b.S b.N u A B C D) := by
+  have ei := map_inverse_product c b g X Z A C hn hn' hx ha ex ez
+  unfold constant at ec
+  constructor
+  · rw [of_jet_addX, of_jet_addX]
+    simp only [Euler.numX, map_add, map_mul, map_one, map_ofNat, map_pow, ei, ec, ex, ey, ez, ew]
+  · rw [of_jet_addY, of_jet_addY]
+    simp only [Euler.numY, Euler.den, map_add, map_sub, map_mul, map_one, map_ofNat, map_pow, ei, ec, ex, ey, ez, ew]
 
 include hom in
 theorem transport_add (a X Y Z W A B C D : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
@@ -51,14 +68,9 @@ theorem transport_add (a X Y Z W A B C D : PTm n) (hn : Γ ⊢[PRAAx] le one c.N
   have ey := (jet_transport_iff c b f x hom _ _).mp ty
   have ez := (jet_transport_iff c b f x hom _ _).mp tz
   have ew := (jet_transport_iff c b f x hom _ _).mp tw
-  have ei := map_inverse_product c b f x hom X Z A C hn hx ha ex ez
-  have ec := jetMapHom_constant c b f x hom a
-  unfold constant at ec
-  refine .andI ((jet_transport_iff c b f x hom _ _).mpr ?_) ((jet_transport_iff c b f x hom _ _).mpr ?_)
-  · rw [of_jet_addX, of_jet_addX]
-    simp only [u, Euler.numX, map_add, map_mul, map_one, map_ofNat, map_pow, ei, ec, ex, ey, ez, ew]
-  · rw [of_jet_addY, of_jet_addY]
-    simp only [u, Euler.numY, Euler.den, map_add, map_sub, map_mul, map_one, map_ofNat, map_pow, ei, ec, ex, ey, ez, ew]
+  have pair := map_point_addition c (atLength b c.N) (jetMapHom c b f x hom) a u X Y Z W A B C D
+    hn hn hx ha (jetMapHom_constant c b f x hom a) ex ey ez ew
+  exact .andI ((jet_transport_iff c b f x hom _ _).mpr pair.1) ((jet_transport_iff c b f x hom _ _).mpr pair.2)
 
 include hom in
 theorem transport_iteration (a X Y A B i : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)

@@ -1,4 +1,5 @@
 import IPRADerivations.Algebra.DividedPowers.ProjectedScalarAction
+import IPRADerivations.Algebra.DividedPowers.ScalarActionPrefix
 import IPRADerivations.Algebra.DividedPowers.SepticSquareAction
 import IPRADerivations.Algebra.DividedPowers.ConstantPowerTest
 
@@ -34,7 +35,7 @@ variable [ModularCoefficients] [CoordinateCoefficients] [MonicCoefficients] [Pac
 
 theorem quartic_action_of_leading (p b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (residue : Γ ⊢[PRAAx] septicSquareClass p) (hb : Γ ⊢[PRAAx] neg (dvd p b))
-    (lead : ∀ d : PTm n, (Γ ⊢[PRAAx] le one d) → (Γ ⊢[PRAAx] septicLeading p d b)) :
+    (lead : Γ ⊢[PRAAx] septicLeading p (p*p) b) :
     QuarticAction Γ p := by
   unfold QuarticAction
   intro D F
@@ -53,7 +54,9 @@ theorem quartic_action_of_leading (p b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   refine ⟨_, projected_action_of_leading p k F T t d a D b (num 4) (num 63) hp hk hF ht hd
     (num_le (a := 2) (b := 4) (by decide)) power ?_⟩
   ipra_rw [inert_square p hp] using [subst_scalarLeading]
-  exact lead d hd
+  have four := num_le (Γ := Γ) (a := 1) (b := 4) (by decide)
+  exact scalar_leading_extend _ _ _ _ d _ _ _ _ hp.andE₁ four
+    (PolynomialWords.weighted_root_lt _ _ _ _ (le_trans Common.one_le_two hp.andE₁) four) lead
 
 #print axioms quartic_action_of_leading
 

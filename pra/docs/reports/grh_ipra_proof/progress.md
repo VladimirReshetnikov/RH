@@ -1874,3 +1874,11 @@ The remaining test asks for the multiplication-by-p polynomial to
 vanish below p² and have the same nonzero scalar coefficient at p²
 whenever that row is present. The projection, evaluation into width
 4(p²−1) and the full translated action at precision 2d are proved.
+
+[quartic_action_of_leading](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareLeading.lean)
+now needs only one order. In the width-four ring with A⁴ = 63
+modulo p, compute the polynomial of multiplication by p through p².
+It remains to prove that its first term is bT^(p²) with b a scalar
+unit. [scalar_leading_extend](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarActionPrefix.lean)
+transfers this one test to every truncation. The proof uses the cubic
+equation to show that further iterations preserve the shorter result.
