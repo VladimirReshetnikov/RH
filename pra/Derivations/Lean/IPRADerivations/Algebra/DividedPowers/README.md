@@ -1088,3 +1088,10 @@ coefficient at p² squares to one (`prime_leading_square`, from the
 ladder model `square_rows_of_ladder` and `leading_square_of_rows`).
 `speed_leading_square` joins it with ProjectedSpeedSquare: an action of
 a square root of −δ gives both the vanishing below p² and the square.
+
+[ReducedRowDescent](ReducedRowDescent.lean) moves these statements from a
+coefficient extension to the base packet: a vanishing row of the reduced
+multiplication series of p over the extension is a vanishing row over the
+base (`reduced_row_descent`, `reduced_vanish_descent`, by
+FiniteSeries/DivisibleDescent), and `base_leading_square` concludes for
+the base packet from an action of a square root of −δ over the extension.
