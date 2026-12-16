@@ -19205,3 +19205,4 @@ import IPRADerivations.Algebra.DividedPowers.SepticScalarRoot
 import IPRADerivations.Algebra.DividedPowers.SepticZeta
 import IPRADerivations.Algebra.DividedPowers.SepticScalarLeading
 import IPRADerivations.Algebra.DividedPowers.SepticQuarticModel
+import IPRADerivations.Algebra.DividedPowers.EulerAssociativity
