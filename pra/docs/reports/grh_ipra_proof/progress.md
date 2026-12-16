@@ -5009,3 +5009,7 @@ For U = I + M A preserving a positive definite integral form, [contraction](../.
 ## The right factor of two congruent representatives
 
 Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameFactorLevel.lean) proves B = I + M X⁻¹ L⁻¹ (A − D X) if Y − X = M A. The increment is integral when X, X⁻¹ and A are integral and L is special at the given level. The metric comparison needs no congruence hypothesis.
+
+## Two admissible factors within a source class
+
+[double_of_factored](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDoubleAction.lean) turns the computed factorization into a pair of allowed maps, assuming congruent integral lifts, a definite common source form at level above two, a fixed first block and a source reference in the span of the fixed columns. The shear formula implies determinant one. Before identifying the classes, the middle block still gives an explicit transport between the source forms at the specified level.
