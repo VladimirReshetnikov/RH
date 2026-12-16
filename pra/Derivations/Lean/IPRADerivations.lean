@@ -17795,6 +17795,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealBasis
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScaledRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledRepresentative
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegralFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStackDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTwoMetric
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMotionRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStackLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualCompatibility
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

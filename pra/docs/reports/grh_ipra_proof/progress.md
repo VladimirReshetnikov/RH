@@ -4263,3 +4263,12 @@ matrices. The hypotheses include a nonsingular frame, the last-row scale
 factorization, an integral representative of the adjoint, columns adapted
 to conjugation, the trace conditions and the two frame map equations.
 No independent numerical minor or term hypothesis is needed here.
+
+## Compatibility of the moving test families
+
+[TracePair.compatible](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDualCompatibility.lean)
+derives the compatibility used in the comparison of the two sides.
+The trace factors cancel, leaving a scaled coordinate and the same
+coordinate after applying the map. The difference between the two
+stacks factors through the difference of the maps. A constrained lift
+can use the source and target coordinate rows.
