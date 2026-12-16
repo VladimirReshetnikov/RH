@@ -943,6 +943,10 @@ The hypothesis [QuarticAction](SepticSquareAction.lean) asks for one
 unit multiplier independent of the truncation order. At each positive
 order d it requires the projected action only at precision 2d. The
 construction from the unramified model supplies it for a numeral prime.
+[KummerSquareModel](KummerSquareModel.lean) (`quartic_action_of_prime`)
+supplies it for every prime term in the classes 5, 13 and 17 modulo 28,
+from the numerator of degree p² of the multiplication map built by the
+binary Kummer recursion inside the theory.
 The parameter, twist, logarithm, correction and Fourier arguments use
 only this hypothesis and the internal primality and class tests.
 
