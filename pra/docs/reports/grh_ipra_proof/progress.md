@@ -5001,3 +5001,7 @@ For U = I + M A preserving a positive definite integral form, [contraction](../.
 ## Recovering coordinates of split isometries
 
 [fixed_foot](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitFramePairing.lean) reads the last block of every image of an isometry fixing the first coordinate frame, even when the two middle forms differ. The three coordinate inclusions determine a matrix, and their images under a shear are explicit.
+
+## Determining the split stabilizer from the middle action
+
+[fixed_level_shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitFrameRigid.lean) identifies every level isometry fixing the first coordinate frame as a specific shear when the middle lattice is positive definite and integral and M > 2. For two different middle forms the projected block still transports the forms and retains the congruence. The comparison of representatives must justify the level, fixed frame and source class hypotheses.
