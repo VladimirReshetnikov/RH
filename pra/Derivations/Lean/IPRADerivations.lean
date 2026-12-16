@@ -18961,3 +18961,4 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationInjective
 import IPRADerivations.Algebra.FiniteSeries.CoordinateQuotient
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDescent
 import IPRADerivations.Algebra.FiniteSeries.LowestRow
+import IPRADerivations.Algebra.DividedPowers.TranslatedCommutation
