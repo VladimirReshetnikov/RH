@@ -5237,3 +5237,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Check invertibility and the three stabilizer equations over the level
 
 [The inverse program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeInverseSearch.lean) tests the entire packed key range. Every integral inverse modulo the level supplies a candidate in this range. The unit, fixed-column, form and scalar tests now each accept the identity and compose. The form and scalar comparisons allow a change between two integral presentations with the same residues.
+
+## Recognize the two source maps by congruences
+
+[Both directions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeSourceInverse.lean) of an inverse pair of scalar-compatible isometries fixing the columns pass the modular stabilizer equations whenever the two source forms and actions have the prescribed integral residues. This is a sufficient finite stabilizer test. Identification with the reduced adelic image and cardinality estimates are separate questions.
