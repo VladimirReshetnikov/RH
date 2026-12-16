@@ -2126,3 +2126,19 @@ s = c z^f and K the ordinary rank factor, it proves
 length cap 2^f satisfy rankFraction relative to d. This calculation
 is before projection. The rank comparison in the final target and the
 size and local estimates after projection and lifting remain open.
+
+## Rank after one projection
+
+[Projected rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedRank.lean)
+bounds k+r by q+L, where q is the actual pivot count after projecting
+k independent columns onto an r-dimensional subspace of dimension-L
+ambient space. The proof bounds the two parts of the squared
+Hilbert–Schmidt norm of the source projector separately.
+
+[Projected grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadProjectedSource.lean)
+combines that count with the local clearing and squared length bounds
+on one matrix. For the ordinary parameters it proves rankFraction
+relative to r when 2(K+1)L+d ≤ 2(K+1)d+2r. For L = d this requires
+only d ≤ 2r. No such dimension inequality has been established for
+the intended RH spaces. A sparse target may still need many translates.
+The actual map and the required local expansions remain open.

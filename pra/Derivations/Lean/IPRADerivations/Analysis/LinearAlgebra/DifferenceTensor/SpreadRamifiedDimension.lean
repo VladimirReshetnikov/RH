@@ -92,4 +92,15 @@ theorem index (z f d s : PTm n) (dims : Γ ⊢[PRAAx] ratio z f d s)
 #print axioms estimates
 #print axioms index
 
+/-- The residual dimension loss allowed after restricting the source. -/
+theorem projected_fraction (K d k L r q : PTm n)
+    (src : Γ ⊢[PRAAx] le (two*(K+one)*d) (two*(K+one)*k+d))
+    (room : Γ ⊢[PRAAx] le (two*(K+one)*L+d) (two*(K+one)*d+two*r))
+    (bound : Γ ⊢[PRAAx] le (k+r) (q+L)) :
+    Γ ⊢[PRAAx] le (K*r) ((K+one)*q) := by
+  apply Common.mul_cancel_le Common.one_le_two
+  ipra_le sl src + sl room + 2 * (𝔞 K + 1) * sl bound
+
+#print axioms projected_fraction
+
 end LeanProofs.IPRA.Analysis.SpreadRamifiedDimension
