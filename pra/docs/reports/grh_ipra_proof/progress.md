@@ -5021,3 +5021,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Generating the fixed first summand
 
 [fixed_head_of_padded](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameScalarSpan.lean) eliminates the fixed-head hypothesis given the scalar action on each map and two linear expressions of the first summand in the extended source columns and padding. These are individual matrix equations. The middle comparison still works before the two source classes are identified.
+
+## Marked middle spaces
+
+[padded_marked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMiddleMarked.lean) gives the induced map between middle spaces at the prescribed level, including scalar compatibility and the fixed mark. This uses the inclusion and projection equations for the scalar actions, and reads the mark from the fixed source columns. The projection of a pair of inverse maps fixing the first summand again gives inverse maps.
