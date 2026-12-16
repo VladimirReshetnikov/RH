@@ -2751,3 +2751,17 @@ two restricted moment estimates, the finite action and rank data,
 the scalar count, cosets, kernel witnesses and rank extensions,
 the approximating family and its error estimates, and the actual
 pool factorization and local tests. This is a conditional basis theorem.
+
+## Distinguish the squared cut sum from the contribution of matching links
+
+[approximation_of_links](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitMixedTerms.lean)
+allows the squared norm of the cut sum to exceed its diagonal
+contribution. In units of the target at the maximizing assignment,
+both that excess and the squared norm of the cut error can be as
+large as b⁻⁴⁰. The diagonal contribution may use its own denominator.
+
+The earlier comparison required the whole cut sum to fit the bound
+for matching links. [Weighted square bounds](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadComparisonSlack.lean)
+leave room for the mixed contribution while preserving the final
+factor 1 + 9/b⁴. Establishing the link and error estimates for the
+arithmetic data is a separate problem.

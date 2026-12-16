@@ -33,7 +33,7 @@ def approximation (U B f h : PTm 2) (G H A N m s y r z u P b a c : PTm n) :=
   let L := portion squares f h N (squareData B H s N r) z u
   let R := portion squares f h N (squareData Z H s N w) z u
   let budget := N*(s*s)
-  le (a*(P*L)) (c*(scaleOf B H s N r*budget)) ⋏
+  le (two*(a*(P*L))) ((two*c+one)*(scaleOf B H s N r*budget)) ⋏
     le (pw b (num 30)*(P*R)) (scaleOf Z H s N w*budget)
 
 variable {U B f h rank : PTm 2} {G H A N m s v b y r z i u k : PTm n}
@@ -64,7 +64,7 @@ theorem terminal_of_approximation
   refine terminal_of_split (weights_capped gs gp hs hp iso hb near) size ?_
   have h2 : Γ ⊢[PRAAx] le two b := by ipra_le! with [hb]
   exact terminal_scaled h2 (scale_positive _ _ _ _ _) (scale_positive _ _ _ _ _) sq
-    (le_congr (.eqRefl _) (one_mul _) test.andE₁) test.andE₂
+    test.andE₁ test.andE₂
 
 #print axioms opened_of_approximation
 #print axioms terminal_of_approximation
