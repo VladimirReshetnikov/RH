@@ -4783,3 +4783,9 @@ For either orbit test, [compute the location](../../../Derivations/Lean/IPRADeri
 [Bounded key lookup](../../../Derivations/Lean/IPRADerivations/Foundations/FiniteKeyLookup.lean) constructs the inverse needed for the frame count. [A projection, a mark and two frame numbers](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameProjection.lean) suffice if the projection preserves the label and divisor comparison, the indices fit their bounds and the four coordinates separate the rows.
 
 Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. Thus matrices separated by a block projector cannot give a positive contribution. The application still needs the geometric frames, their bounds and separation on each reference fiber.
+
+## Recover both projections from lists of individual terms
+
+[Pair projection by ranks](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFramePairs.lean) implements the injection used in the reference pair count. The output and each matrix index form a term index below the product of the two dimensions. Their ranks in the list over the common mark and reference row suffice to decode the pair.
+
+[Both orbit locations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitFrameLists.lean) follow from the reference moments, tag range and row tests. Each row needs the projection comparison, block separation for distinct marks, membership of both terms and a bound on the number of individual terms. The geometric construction of those lists and the reference moment estimates are still open.
