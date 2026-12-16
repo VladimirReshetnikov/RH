@@ -4604,3 +4604,14 @@ total weight. For [isometries](../../../Derivations/Lean/IPRADerivations/Analysi
 the metric contributes just the dimension. The input estimates then
 involve only the rational coefficients. We still need the decomposition
 of the actual orbit terms and bounds on their coefficients and total weights.
+
+## Keep the two orbit masses separate
+
+The finite [Schur estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurOperatorSum.lean)
+accepts squared bounds proportional to the product of a direct and
+an inverse weight. The bound on the sum uses the product of the two
+totals, including when some weights vanish.
+[SchurSum.projected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurMass.lean)
+applies the estimate to scalar multiples of metric isometries with an
+orthogonal projection on either side. The actual representation of an
+orbit, its coefficient bounds and the two counting estimates remain open.
