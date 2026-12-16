@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockEqualizer
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutRates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedGain
@@ -6,8 +7,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiagonalGain
 /-! # Pair entries from frame comparisons
 
 Compute the rank by dividing the equalizer width by the block size.
-A proof that the nullity is a whole number of blocks suffices, with
-no rank input in the program. Equal maps need no division hypothesis. -/
+Field linearity ensures that the division is exact. Equal maps
+need no field or division hypothesis. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1100000
@@ -18,14 +19,14 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.PairRow
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Gauges (gain)
 open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalIndependentColumns (nullity)
+open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
 open RationalMatrixAlgebra (matEq)
-open RationalMatrixTraceAndProjectors (matSub metricGram)
+open RationalMatrixTraceAndProjectors (metricGram)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open Side (Frame)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {P H U V O e τ σ K E F F' d i z : PTm n}
+variable {P H U V O e τ σ K E F F' d z : PTm n}
 variable {A B R S r s G L W : PTm n}
 
 def cleared (a : PairRow n) :=
@@ -48,7 +49,7 @@ def mixedEntry (a : PairRow n) :=
 def sameEntry (a : PairRow n) (z : PTm n) :=
   le one a.disc ⋏ a.cleared ⋏ le a.tag one ⋏ gain a.disc a.first a.second a.T z one
 
-theorem mixed_entry (a : PairRow n) (v w : Frame n)
+theorem mixed_entry (a : PairRow n) (v w : Frame n) {B₀ c : PTm n}
     (hf : Γ ⊢[PRAAx] le one a.f) (hl : Γ ⊢[PRAAx] le one a.l)
     (hm : Γ ⊢[PRAAx] le one a.M) (hn : Γ ⊢[PRAAx] le one a.N)
     (ht : Γ ⊢[PRAAx] le one a.T) (rows : Γ ⊢[PRAAx] e ≐ two*(two*a.f))
@@ -62,16 +63,19 @@ theorem mixed_entry (a : PairRow n) (v w : Frame n)
     (Γ ⊢[PRAAx] symmetric H b) → (Γ ⊢[PRAAx] positivePivots H b) →
     (Γ ⊢[PRAAx] matEq (metricGram P U b b) H b b) →
     (Γ ⊢[PRAAx] matEq (metricGram P V b b) H b b) →
-    (Γ ⊢[PRAAx] nullity P (matSub U V b b) b b ≐ two*a.f*i) →
+    (Γ ⊢[PRAAx] isRatField B₀ c (two*a.f)) →
+    (Γ ⊢[PRAAx] isBlockAlgMat B₀ c a.l a.l (two*a.f) U) →
+    (Γ ⊢[PRAAx] isBlockAlgMat B₀ c a.l a.l (two*a.f) V) →
     (Γ ⊢[PRAAx] a.x.lifted P H U V a.J O b a.j a.t e τ a.T a.M a.N a.f R A r d) →
     (Γ ⊢[PRAAx] a.y.lifted P H U V a.J O b a.j a.t e σ a.T a.M a.N a.f S B s d) →
     (Γ ⊢[PRAAx] a.x.compatible a.y H U V K b e) →
     (Γ ⊢[PRAAx] differenceIdentity P H U V A B G w.move R S L W d b r s) →
     (Γ ⊢[PRAAx] matEq U V b b ⟶ (a.x.cut.term ≐ zero ⋎ a.y.cut.term ≐ zero)) →
     (Γ ⊢[PRAAx] a.mixedEntry) := by
-  intro b sp pp sh ph hu hv ker left right eq link off
+  intro b sp pp sh ph hu hv field ulin vlin left right eq link off
+  have ker := RationalBlockRank.equalizer field ulin vlin sp pp
   have width := left.andE₁.andE₁.andE₂.andE₁.eqSymm.eqTrans ker
-  have idx : Γ ⊢[PRAAx] a.index ≐ i :=
+  have idx :=
     Division.quo_eq_mul (Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two hf)) width
   have full := ker.eqTrans (congrMul (.eqRefl _) idx.eqSymm)
   have labels := a.x.mixed_labels a.y hf sp pp sh ph left.andE₁ right.andE₁ eq rows full off

@@ -4164,3 +4164,15 @@ rational projector and this retraction have the same trace. Thus both
 rank and nullity are multiples of h for any positive definite metric.
 The field law and block linearity of the concrete maps remain inputs.
 The proof uses bounded induction with the field law outside the invariant.
+
+## Deriving both dimension conditions of the cut
+
+[The mixed entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCutEntries.lean)
+now uses field linearity of both maps. The rational nullity is computed
+from the block scan. For the tests, stack the field difference and the
+field rows. The common columns span the resulting kernel even when the
+rational rows are given in different coordinates. Its width is a whole
+number of blocks. Subtracting it from the equalizer width gives the
+[width dichotomy](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFieldTests.lean)
+for free given the test minor. A diagonal bound and the normalized
+determinant identity are still required, as is the field representation.

@@ -17731,6 +17731,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockScan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockInvariant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockEqualizer
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockKernel
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockStack
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStackedKernel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFieldCut
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFieldTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
