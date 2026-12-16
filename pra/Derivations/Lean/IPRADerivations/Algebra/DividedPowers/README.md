@@ -1095,3 +1095,14 @@ multiplication series of p over the extension is a vanishing row over the
 base (`reduced_row_descent`, `reduced_vanish_descent`, by
 FiniteSeries/DivisibleDescent), and `base_leading_square` concludes for
 the base packet from an action of a square root of −δ over the extension.
+
+[WeightedLeadingScalar](WeightedLeadingScalar.lean) makes that coefficient a
+scalar: with a nilpotent generator, the coefficient at p² is c·1 for its
+constant coordinate c, and c² ≡ 1 modulo p (`prime_leading_scalar`). For a
+weighted packet and an extension carrying a square root of −δ,
+`weighted_leading_scalar` gives the vanishing below p² and the scalar
+coefficient of the reduced series, and `weighted_curve_action` states it
+as a `projectedCurveAction` at the index `inertDegree p` with c nonzero
+modulo p. ReducedRowDescent now also has the descent for arbitrary
+reductions modulo p (`reduced_row_descent_hom`,
+`reduced_vanish_descent_hom`).

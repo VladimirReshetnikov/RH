@@ -1652,3 +1652,9 @@ with multiplicativity and separated powers (`hensel_root_of_unity`,
   `hom_push_root_of_unity_separated`, `tower_root_of_unity_via_hom`).
 
 - **[`HenselFactorization`](HenselFactorization.lean)**: Develops truncated polynomial arithmetic in $R[T]/(T^N)$ over `[Coefficients]`, `[ModularCoefficients]`, `[UnitalCoefficients]` with zero `GRH` dependencies: **Section 1 (`PolyRingAndDivision`)** constructs `polyTrunc`, `polyMonomial`, `polyMonic`, product degree bounds, uniqueness of monic Euclidean division (`poly_div_unique`), constructive monic quotient/remainder (`polyDivQ`, `polyDivR`, `poly_div_spec`), and action linearity (`poly_divQ_act`); **Section 2 (`HenselFactorLift`)** constructs quadratic Newton–Hensel factorization (`henselFactorG`, `henselFactorH`, `henselFactorU`, `henselFactorV`, `hensel_factor_lift`) and uniqueness (`hensel_factor_unique_at`, `hensel_factor_unique`); **Section 3 (`HenselFactorApplications`)** derives monic cofactors, `coeffHom`/`jetMap` transport (`hom_preserves_hensel_factor`, `hom_hensel_factor_eq_unique`), `p`-adic and parameter Hensel factorization lifts, bounded multiplicativity of `towerEval` (`poly_eval_mul`), linear remainder theorem (`poly_eval_eq_rem_linear`), and root extraction from linear Hensel factors (`hensel_root_of_linear_factor`).
+
+[WeightedNilpotence](WeightedNilpotence.lean): if the generator of a monic
+packet has a power that is a multiple of p, the same power of the generator
+of any reduction modulo p is zero (`projected_generator_power`); for the
+weighted packet X^D = p·u the reduced generator has X^m = 0 for m ≥ D
+(`weighted_generator_nilpotent`).

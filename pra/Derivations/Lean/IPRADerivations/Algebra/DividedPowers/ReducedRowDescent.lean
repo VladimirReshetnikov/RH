@@ -13,6 +13,10 @@ extension vanishes, so does row `i` of the reduced series over the base
 (`reduced_row_descent`): the row over the extension is a multiple of `p`
 (`divisible_of_project_zero`), so the row over the base is one
 (`divisible_descent`), and its reduction is zero (`project_divisible_zero`).
+The reductions modulo `p` of the two packets may be any coefficient
+homomorphisms given by `projectBody` (`reduced_row_descent_hom`,
+`reduced_vanish_descent_hom`), for example the one with relation zero of a
+weighted packet.
 
 So the vanishing below `p²` that `projected_prime_square_of_speed` proves in
 an extension containing the speed holds in the base packet
@@ -57,36 +61,28 @@ theorem scalar_action_entry_reduced (c : TableContext Γ) (a m i : PTm n)
   exact (scalar_right_congr c.q c.F one ue.eqSymm).eqTrans
     ((one_product c.q c.F c.R c.S _ _ (table_modulus_pos c)).eqTrans ue)
 
+omit [MonicCoefficients] [PackedMonicCoefficients] in
 /-- A vanishing row of the reduced multiplication series of `p` over an extension is a vanishing
-row over the base packet. -/
-theorem reduced_row_descent (f g : PTm 2) (p k D R S J r s x y d a i : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
-    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D))
-    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw (pw p k) J))
-    (hom : Γ ⊢[PRAAx] coeffHom f (pw p k) D R S (pw p k) J r s x)
-    (ret : Γ ⊢[PRAAx] coeffRetraction f g (pw p k) D x y)
-    (scal : Γ ⊢[PRAAx] homNatScale g (pw p k) J (pw p k) D y)
+row over the base packet, for any reductions modulo `p` of the two packets. -/
+theorem reduced_row_descent_hom (f g : PTm 2) (p q D R S J r s U T V W x y d a i : PTm n)
+    (h2 : Γ ⊢[PRAAx] le two p) (hq : Γ ⊢[PRAAx] le two q) (dvdq : Γ ⊢[PRAAx] dvd p q)
+    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hU : Γ ⊢[PRAAx] lt U (pw p D))
+    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw q J)) (hV : Γ ⊢[PRAAx] lt V (pw p J))
+    (homD : Γ ⊢[PRAAx] coeffHom projectBody q D R S p D U T (pairT p D))
+    (homJ : Γ ⊢[PRAAx] coeffHom projectBody q J r s p J V W (pairT p J))
+    (hom : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x)
+    (ret : Γ ⊢[PRAAx] coeffRetraction f g q D x y)
+    (scal : Γ ⊢[PRAAx] homNatScale g q J q D y)
     (hi : Γ ⊢[PRAAx] lt i (succ d))
-    (rowJ : Γ ⊢[PRAAx] entry (scalarAction p J (residueRelation (pw p k) p J r) zero d
+    (rowJ : Γ ⊢[PRAAx] entry (scalarAction p J V W d
       (inst2 projectBody (inst2 f a x) (pairT p J)) p) i ≐ coeffZero p J) :
-    Γ ⊢[PRAAx] entry (scalarAction p D (residueRelation (pw p k) p D R) zero d
-      (inst2 projectBody a (pairT p D)) p) i ≐ coeffZero p D := by
-  let q := pw p k
-  let U := residueRelation q p D R
-  let V := residueRelation q p J r
-  have h2 := hp.andE₁
+    Γ ⊢[PRAAx] entry (scalarAction p D U T d (inst2 projectBody a (pairT p D)) p) i ≐ coeffZero p D := by
   have pos := le_trans Common.one_le_two h2
-  have hq : Γ ⊢[PRAAx] le two q := le_trans h2 (le_base_pw hk)
   have qpos := le_trans Common.one_le_two hq
-  have hu := residue_relation_lt q p D R pos
-  have hv := residue_relation_lt q p J r pos
-  have dvdq := base_divides_power p k h2 hk
-  have homD := full_hom q p D R S zero hq h2 dvdq hD hR
-  have homJ := full_hom q p J r s zero hq h2 dvdq hJ hr
   let c0 : TableContext Γ := ⟨q,D,R,S,d,hq,hD,hR⟩
   let c1 : TableContext Γ := ⟨q,J,r,s,d,hq,hJ,hr⟩
-  let tD : TableContext Γ := ⟨p,D,U,zero,d,h2,hD,hu⟩
-  let tJ : TableContext Γ := ⟨p,J,V,zero,d,h2,hJ,hv⟩
+  let tD : TableContext Γ := ⟨p,D,U,T,d,h2,hD,hU⟩
+  let tJ : TableContext Γ := ⟨p,J,V,W,d,h2,hJ,hV⟩
   let f0 := scalarAction q D R S d a p
   let f1 := scalarAction q J r s d (inst2 f a x) p
   have m01 := scalar_action_map c0 c1 f x a p hom
@@ -112,6 +108,53 @@ theorem reduced_row_descent (f g : PTm 2) (p k D R S J r s x y d a i : PTm n)
   exact (entry_congr mD.eqSymm (.eqRefl i)).eqTrans
     ((jet_map_at projectBody (succ d) (pairT p D) f0 i hi).eqTrans zD)
 
+omit [MonicCoefficients] [PackedMonicCoefficients] in
+/-- Vanishing below `m` of the reduced multiplication series of `p` descends from the extension
+to the base packet, for any reductions modulo `p` of the two packets. -/
+theorem reduced_vanish_descent_hom (f g : PTm 2) (p q D R S J r s U T V W x y d a m : PTm n)
+    (h2 : Γ ⊢[PRAAx] le two p) (hq : Γ ⊢[PRAAx] le two q) (dvdq : Γ ⊢[PRAAx] dvd p q)
+    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw q D)) (hU : Γ ⊢[PRAAx] lt U (pw p D))
+    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw q J)) (hV : Γ ⊢[PRAAx] lt V (pw p J))
+    (homD : Γ ⊢[PRAAx] coeffHom projectBody q D R S p D U T (pairT p D))
+    (homJ : Γ ⊢[PRAAx] coeffHom projectBody q J r s p J V W (pairT p J))
+    (hom : Γ ⊢[PRAAx] coeffHom f q D R S q J r s x)
+    (ret : Γ ⊢[PRAAx] coeffRetraction f g q D x y)
+    (scal : Γ ⊢[PRAAx] homNatScale g q J q D y)
+    (van : Γ ⊢[PRAAx] jetVanish p J (succ d) (scalarAction p J V W d
+      (inst2 projectBody (inst2 f a x) (pairT p J)) p) m) :
+    Γ ⊢[PRAAx] jetVanish p D (succ d) (scalarAction p D U T d (inst2 projectBody a (pairT p D)) p) m := by
+  unfold jetVanish
+  ipra_enter [hi,hm] with [h2,hq,dvdq,hD,hR,hU,hJ,hr,hV,homD,homJ,hom,ret,scal,van] using
+    [subst_scalarAction,subst_coeffZero,
+    LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry,subst_inst2,
+    subst_coeffHom,subst_coeffRetraction,subst_homNatScale,subst_jetVanish,dvd,rem,pw]
+  ipra_scope i sh Δ shifting [p,q,D,R,S,J,r,s,U,T,V,W,x,y,d,a,m]
+  exact reduced_row_descent_hom f g p' q' D' R' S' J' r' s' U' T' V' W' x' y' d' a' i h2 hq dvdq hD hR hU
+    hJ hr hV homD homJ hom ret scal hi (jet_vanish_at _ _ _ _ _ i van hi hm)
+
+/-- A vanishing row of the reduced multiplication series of `p` over an extension is a vanishing
+row over the base packet. -/
+theorem reduced_row_descent (f g : PTm 2) (p k D R S J r s x y d a i : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
+    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) D))
+    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw (pw p k) J))
+    (hom : Γ ⊢[PRAAx] coeffHom f (pw p k) D R S (pw p k) J r s x)
+    (ret : Γ ⊢[PRAAx] coeffRetraction f g (pw p k) D x y)
+    (scal : Γ ⊢[PRAAx] homNatScale g (pw p k) J (pw p k) D y)
+    (hi : Γ ⊢[PRAAx] lt i (succ d))
+    (rowJ : Γ ⊢[PRAAx] entry (scalarAction p J (residueRelation (pw p k) p J r) zero d
+      (inst2 projectBody (inst2 f a x) (pairT p J)) p) i ≐ coeffZero p J) :
+    Γ ⊢[PRAAx] entry (scalarAction p D (residueRelation (pw p k) p D R) zero d
+      (inst2 projectBody a (pairT p D)) p) i ≐ coeffZero p D := by
+  have h2 := hp.andE₁
+  have pos := le_trans Common.one_le_two h2
+  have hq : Γ ⊢[PRAAx] le two (pw p k) := le_trans h2 (le_base_pw hk)
+  have dvdq := base_divides_power p k h2 hk
+  exact reduced_row_descent_hom f g p (pw p k) D R S J r s _ zero _ zero x y d a i h2 hq dvdq hD hR
+    (residue_relation_lt _ p D R pos) hJ hr (residue_relation_lt _ p J r pos)
+    (full_hom _ p D R S zero hq h2 dvdq hD hR) (full_hom _ p J r s zero hq h2 dvdq hJ hr)
+    hom ret scal hi rowJ
+
 /-- Vanishing below `m` of the reduced multiplication series of `p` descends from the extension
 to the base packet. -/
 theorem reduced_vanish_descent (f g : PTm 2) (p k D R S J r s x y d a m : PTm n)
@@ -125,13 +168,14 @@ theorem reduced_vanish_descent (f g : PTm 2) (p k D R S J r s x y d a m : PTm n)
       (inst2 projectBody (inst2 f a x) (pairT p J)) p) m) :
     Γ ⊢[PRAAx] jetVanish p D (succ d) (scalarAction p D (residueRelation (pw p k) p D R) zero d
       (inst2 projectBody a (pairT p D)) p) m := by
-  unfold jetVanish
-  ipra_enter [hi,hm] with [hp,hk,hD,hR,hJ,hr,hom,ret,scal,van] using [subst_scalarAction,subst_coeffZero,
-    LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry,subst_residueRelation,subst_inst2,
-    subst_coeffHom,subst_coeffRetraction,subst_homNatScale,subst_jetVanish,Fermat.subst_prime,pw]
-  ipra_scope i sh Δ shifting [p,k,D,R,S,J,r,s,x,y,d,a,m]
-  exact reduced_row_descent f g p' k' D' R' S' J' r' s' x' y' d' a' i hp hk hD hR hJ hr hom ret scal hi
-    (jet_vanish_at _ _ _ _ _ i van hi hm)
+  have h2 := hp.andE₁
+  have pos := le_trans Common.one_le_two h2
+  have hq : Γ ⊢[PRAAx] le two (pw p k) := le_trans h2 (le_base_pw hk)
+  have dvdq := base_divides_power p k h2 hk
+  exact reduced_vanish_descent_hom f g p (pw p k) D R S J r s _ zero _ zero x y d a m h2 hq dvdq hD hR
+    (residue_relation_lt _ p D R pos) hJ hr (residue_relation_lt _ p J r pos)
+    (full_hom _ p D R S zero hq h2 dvdq hD hR) (full_hom _ p J r s zero hq h2 dvdq hJ hr)
+    hom ret scal van
 
 /-- From an action of a square root of `−δ` over an extension with split coefficient maps: the
 multiplication series of `p` of the base packet, reduced modulo `p`, vanishes below `p²` and its
@@ -171,6 +215,8 @@ theorem base_leading_square (f g : PTm 2) (p k D R S J r s x y a δ α G : PTm n
 #print axioms scalar_action_entry_reduced
 #print axioms base_leading_square
 #print axioms reduced_vanish_descent
+#print axioms reduced_vanish_descent_hom
+#print axioms reduced_row_descent_hom
 #print axioms reduced_row_descent
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
