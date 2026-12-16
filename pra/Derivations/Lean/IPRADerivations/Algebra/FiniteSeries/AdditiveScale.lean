@@ -65,6 +65,20 @@ theorem scale_family_of_additive (f : PTm 2) (Q D p I x : PTm n)
   ipra_enter [] with [hQ,hp,add,one1] using [subst_additiveReduction,subst_homScale]
   exact additive_scale_at _ _ _ _ _ _ (var 1) (var 0) hQ hp add one1
 
+/-- A coefficient homomorphism is additive. -/
+theorem additive_of_coeff_hom (f : PTm 2) (Q D R S p I r s x : PTm n)
+    (h : Γ ⊢[PRAAx] coeffHom f Q D R S p I r s x) :
+    Γ ⊢[PRAAx] additiveReduction f Q D p I x :=
+  .andI h.andE₁ h.andE₂.andE₂.andE₁
+
+/-- A coefficient homomorphism compatible with `1·` commutes with every natural scalar. -/
+theorem scale_family_of_coeff_hom (f : PTm 2) (Q D R S p I r s x : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hp : Γ ⊢[PRAAx] le one p)
+    (h : Γ ⊢[PRAAx] coeffHom f Q D R S p I r s x) (one1 : Γ ⊢[PRAAx] homScale f Q D p I x one one) :
+    Γ ⊢[PRAAx] scaleFamily f Q D p I x :=
+  scale_family_of_additive f Q D p I x hQ hp (additive_of_coeff_hom f Q D R S p I r s x h) one1
+
 #print axioms scale_family_of_additive
+#print axioms additive_of_coeff_hom
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
