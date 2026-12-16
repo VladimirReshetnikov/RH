@@ -1,0 +1,39 @@
+import IPRADerivations.Combinatorics.WeightedTests.SpreadNinthPower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselCofinal
+
+/-! # The near cutoff pays for the frame multiplicity exponent
+
+The power comparison only needs the square of the minimum near
+base. The cofinal guard supplies its 2500th power. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 520000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadPairCofinal
+
+open_ipra
+open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers (ninth_power)
+open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
+open PrimeRemainderPairedSourceConfiguration (Inputs)
+open PrimeRemainderAdmissibleRanks (nearRank admissible_rank_bounds)
+open SpreadBesselScale (sourceRank)
+open SpreadLinkChosenPrime (rank near_rank)
+
+theorem capacity {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
+    Γ ⊢[PRAAx] le (num 32000 * pw (succ (rank (nearRank x))) (num 9)) (sourceRank x) := by
+  let a := (atNear s x t).geometry.scale
+  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
+  ipra_rcases cofinal_guards s x t floor as ⟨_,_,_,_,ax,ha,_⟩
+  have pos : Γ ⊢[PRAAx] le one a := le_trans (by ipra_le!) ha
+  have square := le_trans (Common.mul_le_mul ha ha) (le_trans
+    (le_congr (Common.pw_two a) (.eqRefl _) (pw_le_pw_exp pos (by ipra_le!))) ax)
+  have hx : Γ ⊢[PRAAx] le two x :=
+    le_trans (le_trans (by ipra_le!) ha) (le_trans (le_base_pw (Common.one_le_succ (num 2499))) ax)
+  have bounds := admissible_rank_bounds x (le_trans Common.one_le_two hx)
+  exact ninth_power square bounds.andE₂.andE₁ (near_rank x hx) bounds.andE₂.andE₂.andE₁
+
+#print axioms capacity
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadPairCofinal

@@ -3416,3 +3416,18 @@ compares cleared reciprocal sums for a label-preserving map with
 a multiplicity bound specific to that label.
 [transfer_fourth](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadTransferFourth.lean)
 absorbs the two multiplicity factors U given U⁸ ≤ t.
+
+## Fit the frame count into the ordinary rank
+
+[projected_counts](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadProjectedCounts.lean)
+proves the normalized count from a projection preserving labels,
+a multiplicity bound and a fourth moment on its targets. For label j
+the allowed multiplicity is R U² with U⁸ ≤ b^(kf).
+
+[capacity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPairCofinal.lean)
+proves 32000 n⁹ ≤ k at the near cutoff, where n = ρ + 1.
+[frame_exponent_le](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPreimagePowers.lean)
+therefore allows U = b^(2000 n⁶ (j+1) f) for j ≤ n³. The same rank
+also pays for the n³ + 1 labels when n ≤ b, b ≥ 2 and f ≥ 1.
+Constructing the projection, bounding its actual fibers and proving
+the target moment are separate tasks.

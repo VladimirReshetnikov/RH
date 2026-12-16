@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,346 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,347 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -17,6 +17,7 @@ initial columns, local row choices and joint estimates remain open.
 [The coordinate criterion](OrdinaryQueryCoordinateNorms.lean) fixes
 the rows to the identity at every prime and computes the price directly
 from the initial block and the metric.
+[The near cutoff](SpreadPairCofinal.lean) gives the ninth-power rank bound used in the pair count.
 
 ## Module groups (by filename prefix)
 
