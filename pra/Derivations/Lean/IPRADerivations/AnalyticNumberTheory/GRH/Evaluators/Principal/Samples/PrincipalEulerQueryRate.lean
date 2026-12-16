@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.ExponentOrder
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalQueryGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalEulerRateReport
 
 /-! Compute a rate from each rational query with Re(s)>1. The rate
@@ -15,37 +17,15 @@ open CountedDiskPrincipalMeshBudget (meshExponent)
 open CountedDiskPrincipalMeshComparator (rawSample floorDenominator)
 open PrincipalTaylorPrescribedBudget (majorant_caps)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianExponentialReference (unit_monotone)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalLowerBounds (lower)
 open PrincipalEulerReportBudget (bits)
-open RawCharacterDyadicRate (gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The least positive integer R with a/b ≥ 1+1/R when a>b>0. -/
-def rate (a b : PTm n) : PTm n := succ (quo (pred b) (monus a b))
+export RationalQueryGap (rate query_gap)
 
-theorem query_gap (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) :
-    Γ ⊢[PRAAx] gap (rate a b) a b := by
-  let x := monus a b
-  have raw := Division.lt_mul_succ_quo (x := pred b) (Common.pos_of_one_le (Common.one_le_monus_of_lt b a ha))
-  have pay : Γ ⊢[PRAAx] le b (rate a b*x) :=
-    le_congr (Common.pos_of_one_le hb).eqSymm (mul_comm x (rate a b)) raw
-  have real := le_of_lt ha
-  let r := rate a b
-  have split : Γ ⊢[PRAAx] r*a ≐ r*b+r*x := (congrMul (.eqRefl r) (eq_add_of_le real)).eqTrans (by ipra_ring)
-  exact .andI real (le_congr (by ipra_ring) split.eqSymm (add_le_add_left (r*b) pay))
-
-theorem exponent_le_of_unit_le {a b : PTm n} (h : Γ ⊢[PRAAx] le (unit a) (unit b)) : Γ ⊢[PRAAx] le a b := by
-  refine (lt_or_le b a).orE ?_ Prf.hyp0
-  have back := le_trans (unit_monotone (Prf.hyp0 : lt b a :: Γ ⊢[PRAAx] le (succ b) a)) h.wk
-  have next : lt b a :: Γ ⊢[PRAAx] lt (unit b) (unit (succ b)) := by
-    have pos := unit_positive (Γ := lt b a :: Γ) b
-    have e : lt b a :: Γ ⊢[PRAAx] unit (succ b) ≐ unit b*two := pw_succ two b
-    apply le_congr (.eqRefl _) e.eqSymm
-    ipra_le sl pos
-  exact le_lt_absurd _ back next
+export LeanProofs.IPRA.Foundations.ExponentOrder (exponent_le_of_unit_le)
 
 /-- For each fixed rate, this explicit lower bound for L pays its full
 original mesh budget. -/

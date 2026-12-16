@@ -3600,3 +3600,12 @@ gain. The gain itself still needs a geometric proof.
 [raised_gain](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadGaugePair.lean)
 takes the same hypothesis to the exact integer powers in the mixed
 matrix test.
+
+## Share exponent, rational margin and signed degree proofs
+
+The principal and character evaluators share
+[the rational gap and its rate](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalQueryGap.lean).
+The rate and changed-level arguments reuse
+[order reflection for powers](../../../Derivations/Lean/IPRADerivations/Foundations/ExponentOrder.lean).
+The [signed degree bound](../../../Derivations/Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedDegree.lean)
+now needs only the divisibility and ceiling arithmetic.

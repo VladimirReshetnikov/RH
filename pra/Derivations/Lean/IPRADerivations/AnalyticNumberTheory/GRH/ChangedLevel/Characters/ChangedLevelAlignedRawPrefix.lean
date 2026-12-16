@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
+import IPRADerivations.Foundations.ExponentOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimePrefix
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
@@ -17,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelAlignedRawPrefix
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (pw_two_lt)
+open LeanProofs.IPRA.Foundations.ExponentOrder (exponent_le_of_unit_le)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -35,7 +37,8 @@ open GaussianRationalDistanceOrder
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRootScheduleOrder (binary_length_mono)
 open GeneratedExponentTables (block)
 open NonprincipalExponentCoefficient (valueTable)
 open RawCharacterPrunedSampling
@@ -78,17 +81,6 @@ theorem shared_root_guards (s q d t stride : PTm n) :
       (sharedRootClock s q d t stride) ⋏
       le (cycleSamplePrecision q ((two*stride+one)*t)) (sharedRootClock s q d t stride) :=
   .andI (le_add_right _ _) (le_add_left _ _)
-
-private theorem exponent_le (r s : PTm n) (h : Γ ⊢[PRAAx] le (unit r) (unit s)) :
-    Γ ⊢[PRAAx] le r s := by
-  refine .orE (lt_or_le s r) ?_ Prf.hyp0
-  exact le_lt_absurd _ h.wk (pw_two_lt Prf.hyp0)
-
-private theorem binary_length_mono {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
-    Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) := by
-  refine .orE (lt_or_le (binaryLength y) (binaryLength x)) ?_ Prf.hyp0
-  exact .botE _ (.impE (binary_length_minimal x (binaryLength y) Prf.hyp0)
-    (le_trans h.wk (binary_length_correct y).andE₁))
 
 private theorem short_prefix_congr (q ordinal c K p a b tpos tneg den : PTm n) {N M : PTm n}
     (e : Γ ⊢[PRAAx] N ≐ M) :
@@ -162,11 +154,9 @@ theorem source_name_against_aligned_prefix (s t q d ordinal c K p a b tpos tneg 
   have base : Γ ⊢[PRAAx] unit (D*t) ≐ J :=
     congrAp2 powF (by dsimp only [D]; ipra_ring) (.eqRefl two)
   have e : Γ ⊢[PRAAx] le (D*t) B := by
-    refine exponent_le _ _ (le_trans ?_ (binary_length_correct N).andE₁)
-    dsimp only [N]
-    dsimp only [J] at base
-    dsimp only [shortCutoff] at increase
-    ipra_le! with [base, mul_le_mul_right (dyadic (stride*t)) h.andE₁, increase]
+    refine exponent_le_of_unit_le (le_trans ?_ (binary_length_correct N).andE₁)
+    exact le_trans (le_congr ((one_mul J).eqTrans base.eqSymm) (.eqRefl _)
+      (mul_le_mul_right J h.andE₁)) increase
   have ext := source_prefix_extension t q d ordinal c K p a b tpos tneg den R stride h hd hStart hRoot
     (le_trans (le_trans e (le_add_left B s)) hp)
   have far := distance_radius_mono_den (unit_positive s) (GaussianExponentialReference.unit_monotone hst)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerScheduleClassSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerModelDefect
 
@@ -27,7 +28,7 @@ open LeanProofs.IPRA.Foundations.DemandClosure (maximum_le maximum_left maximum_
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (positive_product)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeWindowTowerGuardStage (uniformStage)
 open PrimeWindowTowerModelDefect (scheduledRadius)
 open PrimeWindowTowerScheduleClassSum (beta precision precision_mesh sigma tableStage)
@@ -39,9 +40,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The binary length is monotone. -/
 theorem binary_length_monotone {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
     Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) :=
-  .orE (lt_or_le (binaryLength y) (binaryLength x))
-    (.botE _ (.impE (binary_length_minimal x (binaryLength y) Prf.hyp0)
-      (le_trans h.wk (binary_length_correct y).andE₁))) Prf.hyp0
+  GaussianRootScheduleOrder.binary_length_mono h
 
 /-- **The uniform stage is monotone in the mesh.** -/
 theorem uniform_stage_monotone (M e J S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :

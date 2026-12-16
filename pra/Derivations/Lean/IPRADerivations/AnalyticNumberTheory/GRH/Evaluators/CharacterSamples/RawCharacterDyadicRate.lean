@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalQueryGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
 
 /-! Dyadic decay of the original root weight in terms of its margin
@@ -12,11 +13,7 @@ open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- A denominator-independent margin. For ratio at least 3/2, rate two
-works on every presentation a/b. -/
-def gap (rate a b : PTm n) : Fm PTm n := le b a ⋏ le (succ rate*b) (rate*a)
-ipra_subst gap [subst_le,PTm.subst_mul,PTm.subst_succ]
-
+export RationalQueryGap (gap subst_gap)
 
 theorem weight (r rate K a b N : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hgap : Γ ⊢[PRAAx] gap rate a b) (hN : Γ ⊢[PRAAx] le (unit (r*rate)) N) :

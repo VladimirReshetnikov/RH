@@ -1,6 +1,6 @@
 import IPRADerivations.Core.Descent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetPrimePower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetDivisibilityDegree
+import IPRADerivations.DiophantineNumberTheory.Divisibility.SignedDegree
 
 /-! Integral homogeneous jets. Every active exponent vector has degree d. The signed jet is divisible by the full rounded prime power, for arbitrary signed series coefficients and including a zero sum. -/
 

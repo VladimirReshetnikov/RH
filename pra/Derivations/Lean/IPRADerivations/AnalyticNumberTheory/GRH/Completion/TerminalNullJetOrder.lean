@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetDivisibilityDegree
+import IPRADerivations.DiophantineNumberTheory.Divisibility.SignedDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftProduct
 
 /-! Below the homogeneous degree threshold the jet vanishes modulo one

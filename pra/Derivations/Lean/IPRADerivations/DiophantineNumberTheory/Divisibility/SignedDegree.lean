@@ -1,5 +1,4 @@
 import IPRADerivations.DiophantineNumberTheory.Divisibility.SignedProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedPAdicIntegrality
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianDescentClockArithmetic
 
 /-! A least common integer exponent for the homogeneous jet. Upward
