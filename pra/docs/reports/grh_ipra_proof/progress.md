@@ -4827,3 +4827,9 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 [The two label theorems](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeLabel.lean) give a primitive recursive key below |det A| and recover an integral column z with X − Y = A z when keys agree. This handles either sign of the determinant. The proof computes the congruence lattice of the absolute determinant times the inverse modulo the absolute determinant, then proves containment both ways.
 
 The frame application still needs to instantiate the three families of lattices and columns, prove their index bounds, and derive frame separation from the recovered differences.
+
+## Compute all three families of frame residues
+
+[The frame lattice tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) use a basis, a dimension and a list of columns for each family. When the cell rank and product array agree, the bases must agree. Label equality then supplies integral difference witnesses in the lift, complement and isotropic lattices.
+
+[Both pair selections](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now use these computed labels. The remaining geometric inputs include the choice of bases and columns, determinant and length bounds and the moves recovering equality from the differences.

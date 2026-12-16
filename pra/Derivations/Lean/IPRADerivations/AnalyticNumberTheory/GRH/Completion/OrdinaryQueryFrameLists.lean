@@ -11,7 +11,7 @@ The two masks fix the retained pairs. Compute both table lengths, the
 inputs for the rate programs, the four indices of each pair and the
 decoders for both projections. Each lattice count in the frame tests
 is a count of individual terms, bounded by recovering short
-columns and residue lists in a common integral form. -/
+columns in a common integral form and differences in three lattices. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000
@@ -44,12 +44,12 @@ open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow)
 
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
 
-open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameWords)
+open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
 open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
-    (left right : FrameList) (D₁ D₂ : FrameWords) (W₀ : PTm 1) (Z₁ Z₂ : PTm 2)
+    (left right : FrameList) (D₁ D₂ : FrameLattices) (W₀ : PTm 1) (Z₁ Z₂ : PTm 2)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes e₁ e₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :

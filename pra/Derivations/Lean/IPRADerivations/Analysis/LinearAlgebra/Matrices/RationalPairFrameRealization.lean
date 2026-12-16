@@ -1,10 +1,10 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameTest
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWordCount
-
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameLatticeTests
 
 /-! # Count the individual terms of both pair selections by lattice words
 
 A single positive definite integral form serves all the retained rows.
+Each residue comes from a lattice basis and a list of columns.
 The label determining the radix is read at the projected reference. -/
 
 set_option autoImplicit false
@@ -29,21 +29,21 @@ open FrameList (subst_member subst_number subst_over)
 variable {mixed : Bool} {tag X g P label d : PTm 2} {F : FrameList} {S : Reference}
 variable {H s M B z y v x w N Y R G b r f : PTm n}
 
-open RationalLatticeBox (FrameWords)
+open RationalLatticeBox (FrameWords FrameLattices)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
 open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
 
-variable {C : FrameWords} {a : PTm n} {K : PTm 2}
+variable {C : FrameLattices} {a : PTm n} {K : PTm 2}
 
-def realizedRow (C : FrameWords) (F : FrameList) (S : Reference) (K X P label d : PTm 2)
+def realizedRow (C : FrameLattices) (F : FrameList) (S : Reference) (K X P label d : PTm 2)
     (w a H s y M B N Y R G b r f : PTm n) :=
   let t := inst2 (term K (row K)) w a
   let h := inst2 F.project w a
   let ctx := FrameList.context (inst2 F.mark t a) h a
   frameFields F S K X P label d w a H s y B N Y R ⋏
-    C.realized F.keep (M*B) ctx G b r (inst2 S.label h Y) f
+    C.tests F.keep (M*B) ctx G b r (inst2 S.label h Y) f
 
-ipra_subst realizedRow [subst_frameFields,FrameList.subst_context,FrameWords.subst_realized]
+ipra_subst realizedRow [subst_frameFields,FrameList.subst_context,FrameLattices.subst_tests]
 
 theorem frame_of_words (sg : Γ ⊢[PRAAx] symmetric G (two*f)) (pg : Γ ⊢[PRAAx] positivePivots G (two*f))
     (ig : Γ ⊢[PRAAx] integerMatrix G (two*f)) (hb : Γ ⊢[PRAAx] le (num 9) b)
@@ -55,9 +55,9 @@ theorem frame_of_words (sg : Γ ⊢[PRAAx] symmetric G (two*f)) (pg : Γ ⊢[PRA
   ipra_rcases ok as ⟨fields,words⟩
   refine .andI fields ?_
   ipra_rw [fields.andE₂.andE₁] using [frameExponent]
-  exact FrameWords.count sg pg ig hb hf hr fp rb words
+  exact FrameWords.count sg pg ig hb hf hr fp rb (FrameLattices.realize words)
 
-def realizedRows (C : FrameWords) (F : FrameList) (S : Reference) (mixed : Bool) (tag X g P label d : PTm 2)
+def realizedRows (C : FrameLattices) (F : FrameList) (S : Reference) (mixed : Bool) (tag X g P label d : PTm 2)
     (H s M B z y v x N Y R G b r f : PTm n) :=
   let K := filter mixed tag X g
   let A := payload (Syn.shift H) (Syn.shift s) (Syn.shift z) (Syn.shift y) (Syn.shift v) (Syn.shift x)
