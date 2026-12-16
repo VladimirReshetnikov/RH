@@ -4338,3 +4338,12 @@ derives both required equations by applying the graph identity to the
 scaled image frame. The final coordinate is read by a fixed projection.
 It remains to construct the image in the chosen chart, justify integrality,
 and verify the trace metric and lattice hypotheses.
+
+## Inverse images and the integral product matrix
+
+[Coordinates.frame_pull](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFramePull.lean)
+transports a fixed frame through an ambient isometry. The last summand
+and its inverse image realize the two tests. Integrality of the evaluated
+rows suffices for the product and its descaled representative, even for
+rational charts. The integral adjoint representative, nonvanishing and
+concrete chart still require lattice arguments.
