@@ -5041,3 +5041,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## A residue key for the whole frame
 
 [pair_of_frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameResidueReduction.lean) derives the common lift congruence from individual matrix lifts and an integral frame. The explicit quotient forces equality of the packed frame keys, including for signed entries. Each reduced matrix is checked against a common decoder at its own key. A choice of the decoder for each fixed label is still needed.
+
+## Discharging the frame separation implication from explicit lifts
+
+[tests_of_selected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameChoiceSeparation.lean) derives the full frame lattice tests from the individual lift data and order tests on retained pairs. It uses the actual three-move and two-move products, the residue decoder, marked middle isomorphism and two admissible factors. The input has no implication from equality of the moved frames to equality of indices. It still needs representative programs, compatibility of the scalar actions, decoding and the order tests in both directions. The two ordinary pair lists have yet to be specialized to this input.
