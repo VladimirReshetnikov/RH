@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitFrameLists
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanConfig
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameRealization
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameBase
 
 
@@ -23,8 +23,10 @@ projection then control the difference of the upper blocks. Unital extension
 maps recover the restricted columns. A common Gram matrix for these
 extensions gives the equality of forms used by the last residue to
 match all three blocks by a central level transformation. The products
-of three moves and two moves send the original frames to equal images,
-so the frame-set separation test applies to the original terms. -/
+of three moves and two moves send the original frames to equal images.
+The packed residue decoder and the two-sided factorization then give a
+marked integral isomorphism between the source lattices. The order tests
+first identify the source classes and then the two term indices. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000
@@ -62,7 +64,8 @@ open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
-    (left right : FrameList) (D₁ D₂ : FrameLattices) (W₀ : PTm 1) (Z₁ Z₂ : PTm 2)
+    (left right : FrameList) (D₁ D₂ : FrameLattices) (A₁ A₂ : PairScan.Choices 1)
+    (W₀ : PTm 1) (Z₁ Z₂ : PTm 2)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes e₁ e₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
@@ -115,9 +118,9 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
       high.sized X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
       le one R ⟶ allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
-      PairScan.realizedRows D₁ left S true tag X₀ mask Z₁ err.mixed.label err.mixed.rates.d
+      PairScan.chosenRows A₁ D₁ left S true tag X₀ mask Z₁ err.mixed.label err.mixed.rates.d
         H s N B l w₀ μ (pairT c₁ e₁) M₀ Y R W₀ b (succ ρ) f ⟶
-      PairScan.realizedRows D₂ right S false tag X₀ mask' Z₂ diag.diagonal.label diag.diagonal.rates.d
+      PairScan.chosenRows A₂ D₂ right S false tag X₀ mask' Z₂ diag.diagonal.label diag.diagonal.rates.d
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y R W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
@@ -130,8 +133,10 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
   ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,hr,labels,mom,
     sw,pw₀,iw,firstWords,secondWords] with [target,base]
   ipra_rcases base as ⟨hb,hf,fp,rb⟩
-  have oneRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb firstWords
-  have twoRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb secondWords
+  have oneRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
+    (PairScan.realized_of_chosen firstWords)
+  have twoRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
+    (PairScan.realized_of_chosen secondWords)
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rate := (orbit.impE (PairScan.config_at N B H s l w₀ μ c₁ e₁)).impE

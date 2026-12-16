@@ -18411,6 +18411,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoiceData
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoicePair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoiceCollision
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoiceSeparation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameSelection
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

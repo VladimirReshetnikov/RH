@@ -5045,3 +5045,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Discharging the frame separation implication from explicit lifts
 
 [tests_of_selected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameChoiceSeparation.lean) derives the full frame lattice tests from the individual lift data and order tests on retained pairs. It uses the actual three-move and two-move products, the residue decoder, marked middle isomorphism and two admissible factors. The input has no implication from equality of the moved frames to equality of indices. It still needs representative programs, compatibility of the scalar actions, decoding and the order tests in both directions. The two ordinary pair lists have yet to be specialized to this input.
+
+## Representative selection at both ordinary frame counts
+
+[orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now takes choices under the pair and two term binders for each mask. The mixed and diagonal frame tests use the derived separation implication. Construction of the actual representative programs and their checks, including scalar compatibility and the two orders, remains open.
