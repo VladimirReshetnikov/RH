@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Foundations.ApproximateWitness
@@ -3205,12 +3206,10 @@ private theorem scaleMat_natCode_represents (a d : PTm n) (hd : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] represents (divide (natCode a) (natCode d)) (ZT.ofNat a) d :=
   nat_ratio_represents a d hd
 
-/-- **Single-step `199/200` greedy gain for near-isometric translates (`fr:thm:greedy`)**:
-combines `trace_Z_sq_bound`, `matrix_greedy_complement_lower`,
-`source_kernel_complement_projector`, `translate_energy_le_source_projector`,
-`matrix_greedy_energy_upper`, `greedyPick_maximal_gain`, and `greedy_gain_199_200`
-to obtain `199 · (v ∸ r₀) · s ≤ 200 · v · gain` and `199 · (v ∸ r₀) · a₀ ≤ 200 · v · gain`. -/
-theorem greedy_199_200_step_gain (U : PTm 2)
+open RationalProjectedEnergy (energyBudget subst_energyBudget budget_of_near energy_at)
+
+/-- The single-step bound needs only an upper estimate on each source projector. -/
+theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
     (G G0 Pamb V0 P0 N m r0 s v a₀ b K y : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hG0sym : Γ ⊢[PRAAx] symmetric G0 s) (hG0pos : Γ ⊢[PRAAx] positivePivots G0 s)
@@ -3226,12 +3225,7 @@ theorem greedy_199_200_step_gain (U : PTm 2)
         (Syn.shift m) (Syn.shift m) (Syn.shift s)) (Syn.shift m) (Syn.shift m) (Syn.shift s))
         (matMul (inst2 U (var 0) (Syn.shift y)) (Syn.shift P0) (Syn.shift m) (Syn.shift m) (Syn.shift s))
         (Syn.shift m) (Syn.shift s)))
-    (hNearIso : let Asrc := matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s
-      Γ ⊢[PRAAx] rationalLE
-        (multiply (natCode (pw b (num 12)))
-          (matTrace (matMul (matSub Asrc (identityMat s) s s)
-                            (matSub Asrc (identityMat s) s s) s s s) s))
-        (natCode s))
+    (hBudget : Γ ⊢[PRAAx] energyBudget G0 (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s b)
     (hb : Γ ⊢[PRAAx] le (num 1000) b)
     (hv : Γ ⊢[PRAAx] le one v)
     (hs : Γ ⊢[PRAAx] le one s)
@@ -3520,21 +3514,11 @@ theorem greedy_199_200_step_gain (U : PTm 2)
       have hTrLe := translate_energy_le_source_projector G₁ G0₁ Pamb₁ V0₁ (inst2 U g y₁) P0₁ m₁ r0₁ s₁
         hGsym1 hGpos1 hG0sym1 hG0pos1 hPos01 hPamb1 hPambV01 hUgIso hPambWg
       let Asrc1 := matMul (rectMetricAdjoint G₁ G0₁ P0₁ m₁ s₁) P0₁ s₁ m₁ s₁
-      have hAsrc_sa : Δ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G0₁ Asrc1 s₁ :=
-        selfAdjoint_mul_adjoint_left G₁ G0₁ P0₁ m₁ s₁ hGsym1 hG0sym1
-          (symmetric_positive_nonzero G0₁ s₁ hG0sym1 hG0pos1)
-      have hNear1 : Δ ⊢[PRAAx] rationalLE
-          (multiply (natCode (pw b₁ (num 12)))
-            (matTrace (matMul (matSub Asrc1 (identityMat s₁) s₁ s₁)
-                              (matSub Asrc1 (identityMat s₁) s₁ s₁) s₁ s₁ s₁) s₁))
-          (natCode s₁) := liftΔ (by
-        simpa only [Asrc1, G₁, G0₁, P0₁, m₁, s₁, b₁, Fm.shift, subst_rationalLE, subst_multiply,
-          subst_natCode, subst_ap2, subst_matTrace, subst_matMul, subst_matSub, subst_rectMetricAdjoint,
-          subst_identityMat, PTm.subst_num, subst_shift_fn] using hNearIso.shift)
+      have hBound : Δ ⊢[PRAAx] energyBudget G0₁ Asrc1 s₁ b₁ := liftΔ (by
+        simpa only [Asrc1, G₁, G0₁, P0₁, m₁, s₁, b₁, Fm.shift, subst_energyBudget,
+          subst_matMul, subst_rectMetricAdjoint, subst_shift_fn] using hBudget.shift)
       have hb1Δ : Δ ⊢[PRAAx] le one b₁ := liftΔ (shift_le_one hb1)
-      have hUp := matrix_greedy_energy_upper G0₁ Asrc1 Ckg (identityMat s₁) b₁ k_src s₁ s₁
-        hG0sym1 hG0pos1 hAsrc_sa hCkg_orth (orthProjector_id G0₁ s₁)
-        (matMul_id_right Ckg s₁ s₁) hb1Δ hk_s hTrCkg hNear1
+      have hUp := energy_at hBound hk_s hCkg_orth hTrCkg
       have hCkg_band := transitive hTrLe (by
         have hP6 : Δ ⊢[PRAAx] nonzero (natCode (pw b₁ (num 6))) :=
           natCode_nonzero_of_one_le (pw_one_le hb1Δ (num 6))
@@ -3672,15 +3656,18 @@ private theorem inPamb_translateBlock (U : PTm 2) (G G0 Pamb P0 N m s y : PTm n)
   rw [hPShift]
   exact hRes
 
-/-- **Full iterated `199/200` greedy selection (`fr:thm:greedy`)**:
-at `j = greedyStepCount199 v a₀ logB logDen`, achieves both the rank fraction
-`(K ∸ 1) · v ≤ K · greedyRank (translateBlockBody U) G N m s param j` and the explicit step
-budget `199 · j · a₀ · logDen ≤ 240 · v · logB`. -/
-theorem greedy_199_200_subspace_selection (U : PTm 2)
-    (G G0 Pamb P0 N m s v a₀ b K logB logDen y : PTm n)
+/-- **Single-step `199/200` greedy gain for near-isometric translates (`fr:thm:greedy`)**:
+combines `trace_Z_sq_bound`, `matrix_greedy_complement_lower`,
+`source_kernel_complement_projector`, `translate_energy_le_source_projector`,
+`matrix_greedy_energy_upper`, `greedyPick_maximal_gain`, and `greedy_gain_199_200`
+to obtain `199 · (v ∸ r₀) · s ≤ 200 · v · gain` and `199 · (v ∸ r₀) · a₀ ≤ 200 · v · gain`. -/
+theorem greedy_199_200_step_gain (U : PTm 2)
+    (G G0 Pamb V0 P0 N m r0 s v a₀ b K y : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hG0sym : Γ ⊢[PRAAx] symmetric G0 s) (hG0pos : Γ ⊢[PRAAx] positivePivots G0 s)
+    (hPos0 : Γ ⊢[PRAAx] positivePivots (metricGram G V0 m r0) r0)
     (hPamb : Γ ⊢[PRAAx] orthProjector G Pamb m)
+    (hPambV0 : Γ ⊢[PRAAx] matEq (matMul Pamb V0 m m r0) V0 m r0)
     (hTrPamb : Γ ⊢[PRAAx] rationalEq (matTrace Pamb m) (natCode v))
     (hN : Γ ⊢[PRAAx] le one N)
     (hIsoU : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
@@ -3696,6 +3683,51 @@ theorem greedy_199_200_subspace_selection (U : PTm 2)
           (matTrace (matMul (matSub Asrc (identityMat s) s s)
                             (matSub Asrc (identityMat s) s s) s s s) s))
         (natCode s))
+    (hb : Γ ⊢[PRAAx] le (num 1000) b)
+    (hv : Γ ⊢[PRAAx] le one v)
+    (hs : Γ ⊢[PRAAx] le one s)
+    (ha0_le : Γ ⊢[PRAAx] le a₀ s)
+    (h_a0 : Γ ⊢[PRAAx] le (monus (pw b (num 8)) one * s) (pw b (num 8) * a₀))
+    (hK : Γ ⊢[PRAAx] le K (pw b two))
+    (hl : Γ ⊢[PRAAx] le v (K * monus v r0))
+    (hE2 : let Eavg := matAvg (translateEnergyBody U) N (greedy199Param G G0 P0 m s y) m
+      Γ ⊢[PRAAx] rationalLE
+        (multiply (natCode (v * pw b (num 4))) (matTrace (matMul Eavg Eavg m m m) m))
+        (natCode ((pw b (num 4) + num 9) * s * s)))
+    (hE1 : let Eavg := matAvg (translateEnergyBody U) N (greedy199Param G G0 P0 m s y) m
+      Γ ⊢[PRAAx] rationalLE
+        (subtract (natCode (pw b (num 4) * a₀)) (natCode (num 5 * s)))
+        (multiply (natCode (pw b (num 4))) (matTrace Eavg m))) :
+    let param := greedy199Param G G0 P0 m s y
+    let g_pick := greedyPick (translateBlockBody U) G V0 r0 N m s param
+    let k_pick := absorbGain G V0 (inst2 (translateBlockBody U) g_pick param) m r0 s
+    let l := monus v r0
+    Γ ⊢[PRAAx] le (num 199 * l * s) (num 200 * v * k_pick) ⋏
+      le (num 199 * l * a₀) (num 200 * v * k_pick) := by
+  have hb1 : Γ ⊢[PRAAx] le one b := le_trans (OrderTactics.one_le_num (by decide)) hb
+  have sa := selfAdjoint_mul_adjoint_left G G0 P0 m s hGsym hG0sym
+    (symmetric_positive_nonzero G0 s hG0sym hG0pos)
+  have h := budget_of_near hG0sym hG0pos sa hb1 hNearIso
+  exact greedy_199_200_step_gain_of_budget U G G0 Pamb V0 P0 N m r0 s v a₀ b K y
+    hGsym hGpos hG0sym hG0pos hPos0 hPamb hPambV0 hTrPamb hN hIsoU hInPambU h
+    hb hv hs ha0_le h_a0 hK hl hE2 hE1
+
+/-- Iterate the one-sided estimate on source projectors. -/
+theorem greedy_199_200_subspace_selection_of_budget (U : PTm 2)
+    (G G0 Pamb P0 N m s v a₀ b K logB logDen y : PTm n)
+    (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
+    (hG0sym : Γ ⊢[PRAAx] symmetric G0 s) (hG0pos : Γ ⊢[PRAAx] positivePivots G0 s)
+    (hPamb : Γ ⊢[PRAAx] orthProjector G Pamb m)
+    (hTrPamb : Γ ⊢[PRAAx] rationalEq (matTrace Pamb m) (natCode v))
+    (hN : Γ ⊢[PRAAx] le one N)
+    (hIsoU : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      isMetricIsometry (Syn.shift G) (inst2 U (var 0) (Syn.shift y)) (Syn.shift m)))
+    (hInPambU : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      matEq (matMul (Syn.shift Pamb) (matMul (inst2 U (var 0) (Syn.shift y)) (Syn.shift P0)
+        (Syn.shift m) (Syn.shift m) (Syn.shift s)) (Syn.shift m) (Syn.shift m) (Syn.shift s))
+        (matMul (inst2 U (var 0) (Syn.shift y)) (Syn.shift P0) (Syn.shift m) (Syn.shift m) (Syn.shift s))
+        (Syn.shift m) (Syn.shift s)))
+    (hBudget : Γ ⊢[PRAAx] energyBudget G0 (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s b)
     (hb : Γ ⊢[PRAAx] le (num 1000) b)
     (hv : Γ ⊢[PRAAx] le one v)
     (hs : Γ ⊢[PRAAx] le one s)
@@ -3824,16 +3856,10 @@ theorem greedy_199_200_subspace_selection (U : PTm 2)
       simpa only [Pamb₁, N₁, y₁, P0₁, m₁, s₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
         subst_matEq, subst_matMul, subst_inst2, subst_up_shift, subst_shift_fn, Syn.subst_var,
         Syn.up_zero] using hInPambU.shift)
-    have hNearΔ : Δ ⊢[PRAAx] rationalLE
-        (multiply (natCode (pw b₁ (num 12)))
-          (matTrace (matMul (matSub (matMul (rectMetricAdjoint G₁ G0₁ P0₁ m₁ s₁) P0₁ s₁ m₁ s₁)
-            (identityMat s₁) s₁ s₁)
-            (matSub (matMul (rectMetricAdjoint G₁ G0₁ P0₁ m₁ s₁) P0₁ s₁ m₁ s₁)
-            (identityMat s₁) s₁ s₁) s₁ s₁ s₁) s₁))
-        (natCode s₁) := liftΔ (by
-      simpa only [G₁, G0₁, P0₁, m₁, s₁, b₁, Fm.shift, subst_rationalLE, subst_multiply,
-        subst_natCode, subst_ap2, subst_matTrace, subst_matMul, subst_matSub, subst_rectMetricAdjoint,
-        subst_identityMat, PTm.subst_num, subst_shift_fn] using hNearIso.shift)
+    have hBound : Δ ⊢[PRAAx] energyBudget G0₁
+        (matMul (rectMetricAdjoint G₁ G0₁ P0₁ m₁ s₁) P0₁ s₁ m₁ s₁) s₁ b₁ := liftΔ (by
+      simpa only [G₁, G0₁, P0₁, m₁, s₁, b₁, Fm.shift, subst_energyBudget,
+        subst_matMul, subst_rectMetricAdjoint, subst_shift_fn] using hBudget.shift)
     have hbΔ : Δ ⊢[PRAAx] le (num 1000) b₁ := liftΔ (by
       simpa only [b₁, Fm.shift, subst_le, PTm.subst_num, subst_shift_fn] using hb.shift)
     have hvΔ : Δ ⊢[PRAAx] le one v₁ := liftΔ (shift_le_one hv)
@@ -3860,8 +3886,8 @@ theorem greedy_199_200_subspace_selection (U : PTm 2)
       simpa only [param₁, G₁, G0₁, P0₁, N₁, m₁, s₁, y₁, a₀₁, b₁, Fm.shift, subst_rationalLE,
         subst_subtract, subst_natCode, PTm.subst_mul, subst_ap2, subst_multiply, subst_matTrace,
         subst_matAvg, subst_greedy199Param, PTm.subst_num, subst_shift_fn] using hE1.shift)
-    have hStepGain := greedy_199_200_step_gain U G₁ G0₁ Pamb₁ Vt P0₁ N₁ m₁ rt s₁ v₁ a₀₁ b₁ K₁ y₁
-      hGsymΔ hGposΔ hG0symΔ hG0posΔ hPosT hPambΔ hPambVt hTrPambΔ hNΔ hIsoΔ hInPambUΔ hNearΔ
+    have hStepGain := greedy_199_200_step_gain_of_budget U G₁ G0₁ Pamb₁ Vt P0₁ N₁ m₁ rt s₁ v₁ a₀₁ b₁ K₁ y₁
+      hGsymΔ hGposΔ hG0symΔ hG0posΔ hPosT hPambΔ hPambVt hTrPambΔ hNΔ hIsoΔ hInPambUΔ hBound
       hbΔ hvΔ hsΔ ha0_leΔ h_a0Δ hKΔ hl_bound hE2Δ hE1Δ
     have hAbsPick := absorbCols_kernel_complement G₁ Vt
       (inst2 W (greedyPick W G₁ Vt rt N₁ m₁ s₁ param₁) param₁) m₁ rt s₁
@@ -3912,6 +3938,61 @@ theorem greedy_199_200_subspace_selection (U : PTm 2)
   exact .andI
     (le_congr (.eqRefl _) (congrMul (.eqRefl K) (inst2_greedyRankBody W G N m s param j)) hFrac.andE₁)
     hFrac.andE₂
+
+/-- **Full iterated `199/200` greedy selection (`fr:thm:greedy`)**:
+at `j = greedyStepCount199 v a₀ logB logDen`, achieves both the rank fraction
+`(K ∸ 1) · v ≤ K · greedyRank (translateBlockBody U) G N m s param j` and the explicit step
+budget `199 · j · a₀ · logDen ≤ 240 · v · logB`. -/
+theorem greedy_199_200_subspace_selection (U : PTm 2)
+    (G G0 Pamb P0 N m s v a₀ b K logB logDen y : PTm n)
+    (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
+    (hG0sym : Γ ⊢[PRAAx] symmetric G0 s) (hG0pos : Γ ⊢[PRAAx] positivePivots G0 s)
+    (hPamb : Γ ⊢[PRAAx] orthProjector G Pamb m)
+    (hTrPamb : Γ ⊢[PRAAx] rationalEq (matTrace Pamb m) (natCode v))
+    (hN : Γ ⊢[PRAAx] le one N)
+    (hIsoU : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      isMetricIsometry (Syn.shift G) (inst2 U (var 0) (Syn.shift y)) (Syn.shift m)))
+    (hInPambU : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      matEq (matMul (Syn.shift Pamb) (matMul (inst2 U (var 0) (Syn.shift y)) (Syn.shift P0)
+        (Syn.shift m) (Syn.shift m) (Syn.shift s)) (Syn.shift m) (Syn.shift m) (Syn.shift s))
+        (matMul (inst2 U (var 0) (Syn.shift y)) (Syn.shift P0) (Syn.shift m) (Syn.shift m) (Syn.shift s))
+        (Syn.shift m) (Syn.shift s)))
+    (hNearIso : let Asrc := matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s
+      Γ ⊢[PRAAx] rationalLE
+        (multiply (natCode (pw b (num 12)))
+          (matTrace (matMul (matSub Asrc (identityMat s) s s)
+                            (matSub Asrc (identityMat s) s s) s s s) s))
+        (natCode s))
+    (hb : Γ ⊢[PRAAx] le (num 1000) b)
+    (hv : Γ ⊢[PRAAx] le one v)
+    (hs : Γ ⊢[PRAAx] le one s)
+    (ha₀ : Γ ⊢[PRAAx] le one a₀)
+    (ha0_le : Γ ⊢[PRAAx] le a₀ s)
+    (h_a0 : Γ ⊢[PRAAx] le (monus (pw b (num 8)) one * s) (pw b (num 8) * a₀))
+    (hK1 : Γ ⊢[PRAAx] le one K)
+    (hK : Γ ⊢[PRAAx] le K (pw b two))
+    (hD_log : Γ ⊢[PRAAx] le one logDen)
+    (hRate : Γ ⊢[PRAAx] le (num 199 * a₀) (num 200 * v))
+    (hLog : Γ ⊢[PRAAx] logEnough199 K logB logDen)
+    (hE2 : let Eavg := matAvg (translateEnergyBody U) N (greedy199Param G G0 P0 m s y) m
+      Γ ⊢[PRAAx] rationalLE
+        (multiply (natCode (v * pw b (num 4))) (matTrace (matMul Eavg Eavg m m m) m))
+        (natCode ((pw b (num 4) + num 9) * s * s)))
+    (hE1 : let Eavg := matAvg (translateEnergyBody U) N (greedy199Param G G0 P0 m s y) m
+      Γ ⊢[PRAAx] rationalLE
+        (subtract (natCode (pw b (num 4) * a₀)) (natCode (num 5 * s)))
+        (multiply (natCode (pw b (num 4))) (matTrace Eavg m))) :
+    let param := greedy199Param G G0 P0 m s y
+    let j := greedyStepCount199 v a₀ logB logDen
+    Γ ⊢[PRAAx] le (monus K one * v) (K * greedyRank (translateBlockBody U) G N m s param j) ⋏
+      le (num 199 * j * a₀ * logDen) (num 240 * v * logB) := by
+  have hb1 : Γ ⊢[PRAAx] le one b := le_trans (OrderTactics.one_le_num (by decide)) hb
+  have sa := selfAdjoint_mul_adjoint_left G G0 P0 m s hGsym hG0sym
+    (symmetric_positive_nonzero G0 s hG0sym hG0pos)
+  have h := budget_of_near hG0sym hG0pos sa hb1 hNearIso
+  exact greedy_199_200_subspace_selection_of_budget U G G0 Pamb P0 N m s v a₀ b K logB logDen y
+    hGsym hGpos hG0sym hG0pos hPamb hTrPamb hN hIsoU hInPambU h
+    hb hv hs ha₀ ha0_le h_a0 hK1 hK hD_log hRate hLog hE2 hE1
 
 /-- **`199/200` greedy selection + two-cohort Gram log-determinant bound (`fr:thm:greedy`)**:
 selects `V_j = greedyBasis (translateBlockBody U) G N m s param j` at

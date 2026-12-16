@@ -2383,3 +2383,13 @@ at most b, the final bounds are 4^f times a and j times b for j steps.
 The reduced tests can vary with the translate and the prime. The
 basis depends on neither. Constructing such matrices for the arithmetic
 tests and proving the second moment remain open.
+
+## One-sided energy input for the greedy selector
+
+The unprojected Gram estimate from the guide does not by itself assert
+that the projected map is a near-isometry. In
+[the selector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedySubspaceSelection.lean),
+greedy_199_200_subspace_selection_of_budget only needs the upper bound
+on source projector traces, in addition to the moment and other
+hypotheses. This keeps the original step count. The previous statements
+follow by deriving the upper bound from the near-isometry estimate.
