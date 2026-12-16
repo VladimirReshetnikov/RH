@@ -5137,3 +5137,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Computing frame actions from coefficients
 
 [scalarData_of_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarModelInputs.lean) obtains the single-frame scalar equations from algebra coordinates, including the half form and a weighted trace pairing. The input still checks the source and padding in free coordinates.
+
+## Computing the actions on a lifted frame
+
+[admissible_of_image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarModelData.lean) constructs both scalar tables of a representative from its matrix. The checks on the original space include commutation with the conjugated middle projection and a spanning equation for the image of the first summand.

@@ -18478,6 +18478,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLinearRegularBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarLatticeParameters
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarModel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarModelInputs
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarFrameBase
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarFrameLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarSpanPullback
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarModelData
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
