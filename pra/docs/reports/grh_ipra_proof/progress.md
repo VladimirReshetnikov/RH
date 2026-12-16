@@ -5241,3 +5241,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Recognize the two source maps by congruences
 
 [Both directions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeSourceInverse.lean) of an inverse pair of scalar-compatible isometries fixing the columns pass the modular stabilizer equations whenever the two source forms and actions have the prescribed integral residues. This is a sufficient finite stabilizer test. Identification with the reduced adelic image and cardinality estimates are separate questions.
+
+## Use a common nonzero convention for compiled tests
+
+[Bounded retention](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRetention.lean) gives the nonzero form of bounded reflection used by filters. It also supplies general equality-bit and positive-index lemmas previously local to a prime-window character proof. The latter now uses the existing common lemma to recover equality from a zero complement.

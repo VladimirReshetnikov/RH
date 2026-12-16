@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **444 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **445 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -10,6 +10,7 @@ This directory contains **444 Lean modules** providing cross-domain iPRA infrast
   [Pair minima](BoundedPairMinima.lean) and [filtered rows](BoundedRowPairs.lean) turn checks at single rows into comparisons between rows.
   Conversely, a [lower bound](BoundedScoreOptimality.lean) certifies a [pair of searches](BoundedPairOptimality.lean). [Exchanging indices](BoundedRowReversal.lean) gives [equivalence with pairwise comparisons](BoundedRowOptimality.lean) and the [equal score criterion](BoundedScoreEquality.lean).
   [Rank transport](FilteredRankTransport.lean) compares positions in lists with different predicates and parameters using inclusions of their prefixes.
+  [Retention tests](BoundedRetention.lean) reflect a nonzero compiled bit and distinguish positive scaled indices.
 
 - [Row bounds](RowLabelBounds.lean) and [direction labels](DirectionLabels.lean) give disjoint intervals for bounded pairs in different blocks.
 - [Even differences](EvenDifference.lean) and half exponents allow exact squaring of powers.

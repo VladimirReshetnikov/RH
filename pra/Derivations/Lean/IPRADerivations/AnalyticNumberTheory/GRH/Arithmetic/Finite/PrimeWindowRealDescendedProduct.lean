@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedRetention
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowRealDescendedDigit
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowPeriodicCharacter
 import IPRADerivations.Core.LogicTactics
@@ -12,6 +13,7 @@ set_option maxHeartbeats 900000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealDescendedProduct
 
 open_ipra
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ne_of_complement scaled_index_injective)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (pos_of_cop)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (cop_left)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (phi_pos)
@@ -84,23 +86,6 @@ theorem support_at (M k o r : PTm n) (hM : Γ ⊢[PRAAx] le two M) (hk : Γ ⊢[
   · have hne : _ ⊢[PRAAx] neg (gcd r P ≐ one) := .impI (.impE hnu.wk (unit_down M k r hM.wk hk.wk hr.wk Prf.hyp0))
     exact (eqb_of_ne hne).eqTrans (eqb_of_ne hnu).eqSymm
 
-private theorem nonzero_of_bit {u : PTm n} (h : Γ ⊢[PRAAx] nonzeroT u ≐ one) :
-    Γ ⊢[PRAAx] neg (u ≐ zero) :=
-  .impI (succ_ne_zero' _ (h.wk.eqSymm.eqTrans (Common.eqb_compl_zero_of_eq Prf.hyp0)))
-
-private theorem zero_of_bit {u : PTm n} (h : Γ ⊢[PRAAx] nonzeroT u ≐ zero) :
-    Γ ⊢[PRAAx] u ≐ zero := by
-  refine .orE (eq_or_ne u zero) Prf.hyp0 ?_
-  exact .botE _ (succ_ne_zero' _ ((Common.eqb_compl_one_of_ne Prf.hyp0).eqSymm.eqTrans h.wk))
-
-private theorem scale_injective (v a b : PTm n) (hv : Γ ⊢[PRAAx] le one v)
-    (ha : Γ ⊢[PRAAx] neg (a ≐ zero)) (hb : Γ ⊢[PRAAx] neg (b ≐ zero))
-    (equal : Γ ⊢[PRAAx] scaleDigit v a ≐ scaleDigit v b) :
-    Γ ⊢[PRAAx] a ≐ b := by
-  have hExp := Common.mul_cancel_eq (Common.pos_of_one_le hv)
-    ((mul_comm v (monus a one)).eqTrans ((succ_inj equal).eqTrans (mul_comm (monus b one) v)))
-  ipra_rw [eq_monus_one_add_one ha, eq_monus_one_add_one hb, hExp]
-
 /-- A live low unit digit rescales exactly to the original table digit. -/
 theorem uplift_at (M k o r : PTm n) (hM : Γ ⊢[PRAAx] le two M) (hk : Γ ⊢[PRAAx] le two k)
     (ho : Γ ⊢[PRAAx] lt o (count (pw M k))) (h : Γ ⊢[PRAAx] squarePrincipal (pw M k) o)
@@ -115,7 +100,7 @@ theorem uplift_at (M k o r : PTm n) (hM : Γ ⊢[PRAAx] le two M) (hk : Γ ⊢[P
   have hrP := lt_of_lt_of_le hr (quotient_le M k hM' hk)
   exact unit_uplift (totientT P) (totientT Q) (quo (totientT P) (totientT Q)) (digit P o r)
     (totient_half_turn Q (square_three_le M hM)) (totient_scale Q P hQ hP (quotient_divides M k hM' hk)).andE₂
-    (nonzero_of_bit ((source_support_at P o r ho hrP).eqTrans (eqb_of_eq (unit_lift M k r hM hu))))
+    (ne_of_complement ((source_support_at P o r ho hrP).eqTrans (eqb_of_eq (unit_lift M k r hM hu))))
     (digit_exponent P o r hP ho hrP h)
 
 private theorem product_units (M k o r s : PTm n)
@@ -147,7 +132,7 @@ private theorem product_units (M k o r s : PTm n)
       ((source_product_at P o r s ho (lt_of_lt_of_le hr order) (lt_of_lt_of_le hs order)).eqTrans
         ((digitMul_congr H (uplift_at M k o r hM hk ho h hr ur) (uplift_at M k o s hM hk ho h hs us)).eqTrans
           (digitMul_scale L H v (f r) (f s) (phi_pos hQ) (phi_pos hP) scale.andE₁ scale.andE₂ br bs))))
-  exact scale_injective v _ _ scale.andE₁ (nonzero_of_bit bt)
+  exact scaled_index_injective v _ _ scale.andE₁ (ne_of_complement bt)
     (.impI (succ_ne_zero' _ ((digitMul_units L (f r) (f s) br bs).wk.eqSymm.eqTrans Prf.hyp0))) exact
 
 theorem product_at (M k o r s : PTm n)
@@ -169,10 +154,10 @@ theorem product_at (M k o r s : PTm n)
     · exact product_units M k o r s hM h4 hk ho h hr hs ur us
     · have ht0 : _ ⊢[PRAAx] neg (gcd t Q ≐ one) := .impI (.impE ns.wk (prod.andE₁.wk.impE Prf.hyp0).andE₂)
       have bs := (support_at M k o s hM hk ho hs).eqTrans (eqb_of_ne ns)
-      exact (zero_of_bit (hb.eqTrans (eqb_of_ne ht0))).eqTrans (digitMul_zero_right L (f r) (f s) bs).eqSymm
+      exact (Common.eq_of_eqb_compl_zero (hb.eqTrans (eqb_of_ne ht0))).eqTrans (digitMul_zero_right L (f r) (f s) bs).eqSymm
   · have ht0 : _ ⊢[PRAAx] neg (gcd t Q ≐ one) := .impI (.impE nr.wk (prod.andE₁.wk.impE Prf.hyp0).andE₁)
     have br := (support_at M k o r hM hk ho hr).eqTrans (eqb_of_ne nr)
-    exact (zero_of_bit (hb.eqTrans (eqb_of_ne ht0))).eqTrans (digitMul_zero_left L (f r) (f s) br).eqSymm
+    exact (Common.eq_of_eqb_compl_zero (hb.eqTrans (eqb_of_ne ht0))).eqTrans (digitMul_zero_left L (f r) (f s) br).eqSymm
 
 theorem identity_at (M k o : PTm n)
     (hM : Γ ⊢[PRAAx] le one M) (h4 : Γ ⊢[PRAAx] dvd four M) (hk : Γ ⊢[PRAAx] le two k)
