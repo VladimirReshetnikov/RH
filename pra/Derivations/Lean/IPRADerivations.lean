@@ -17661,6 +17661,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageIntersection
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFixedSpan
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntersectionValues
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonLattice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedLevel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonPrefix
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedCut
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedEstimates
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectorIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelContainment

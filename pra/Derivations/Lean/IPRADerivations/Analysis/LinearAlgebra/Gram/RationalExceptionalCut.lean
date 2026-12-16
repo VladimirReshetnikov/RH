@@ -28,6 +28,26 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {H b m D I τ T M N f F W A B E R U V P e : PTm n}
 
+theorem from_selected (c : Cut n)
+    (hb : Γ ⊢[PRAAx] le one b)
+    (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
+    (hd : Γ ⊢[PRAAx] le one c.minor) (hi : Γ ⊢[PRAAx] le one c.index)
+    (scale : Γ ⊢[PRAAx] T ≐ c.index*c.weight)
+    (data : Γ ⊢[PRAAx] c.prepared P H U V (forms H E b e) b e m τ M f)
+    (common : Γ ⊢[PRAAx] le (D*denominatorOf (disc H c.common b c.p))
+      (pw I two*magnitude (disc H c.common b c.p)))
+    (hn : Γ ⊢[PRAAx] le one N)
+    (budget : Γ ⊢[PRAAx] testBound (metricGram H E b e) e c.q N f c.term c.minor)
+    (minor : Γ ⊢[PRAAx] certificate (values H E c.extra b e c.q) R e c.q) :
+    Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f one := by
+  unfold prepared at data
+  ipra_rcases data as ⟨_,_,_,_,orth,inv,total⟩
+  have selected := RationalSelectedTests.restrict (C := c.common) (p := c.p) orth budget minor
+  dsimp only at selected
+  unfold valid at selected
+  ipra_rcases selected as ⟨kill,ir,nr,pair,tests⟩
+  exact combine c hb sh ph hd hi scale inv common kill ir nr pair hn tests total
+
 theorem selected_estimates (c : Cut n)
     (hb : Γ ⊢[PRAAx] le one b)
     (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
@@ -44,13 +64,9 @@ theorem selected_estimates (c : Cut n)
     (budget : Γ ⊢[PRAAx] testBound (metricGram H E b e) e c.q N f c.term c.minor)
     (minor : Γ ⊢[PRAAx] certificate (values H E c.extra b e c.q) R e c.q) :
     Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f one := by
-  unfold prepared at data
-  ipra_rcases data as ⟨_,_,_,_,orth,inv,total⟩
-  have selected := RationalSelectedTests.restrict (C := c.common) (p := c.p) orth budget minor
-  dsimp only at selected
-  unfold valid at selected
-  ipra_rcases selected as ⟨kill,ir,nr,pair,tests⟩
-  exact from_full c hb sh ph hd hi scale inv fx fw ia ib idx low kill ir nr pair hn tests total
+  have inv := data.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  exact c.from_selected hb sh ph hd hi scale data
+    (c.common_estimate inv fx fw ia ib idx low) hn budget minor
 
 #print axioms selected_estimates
 
