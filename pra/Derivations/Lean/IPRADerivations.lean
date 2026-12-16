@@ -19057,3 +19057,4 @@ import IPRADerivations.Algebra.DividedPowers.ProjectedSeptic
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.WeightedRootReduction
 import IPRADerivations.Algebra.DividedPowers.ProjectedPrimeSquare
 import IPRADerivations.Algebra.DividedPowers.SepticPrimeSquare
+import IPRADerivations.Algebra.FiniteSeries.EvaluationLeadingOrder
