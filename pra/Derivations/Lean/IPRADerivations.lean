@@ -9842,6 +9842,9 @@ import IPRADerivations.Algebra.FiniteSeries.HenselNewtonLift
 import IPRADerivations.Algebra.FiniteSeries.HenselRootsAndUnits
 import IPRADerivations.Algebra.FiniteSeries.HenselIdempotentsAndTowers
 import IPRADerivations.Algebra.FiniteSeries.HenselFactorization
+import IPRADerivations.Algebra.FiniteSeries.PolyQuotientRing
+import IPRADerivations.Algebra.FiniteSeries.HenselQuotientCRT
+import IPRADerivations.Algebra.FiniteSeries.PolyAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquare
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.ScalarShift

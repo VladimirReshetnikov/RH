@@ -1658,3 +1658,9 @@ packet has a power that is a multiple of p, the same power of the generator
 of any reduction modulo p is zero (`projected_generator_power`); for the
 weighted packet X^D = p·u the reduced generator has X^m = 0 for m ≥ D
 (`weighted_generator_nilpotent`).
+
+- **[`PolyQuotientRing`](PolyQuotientRing.lean)**: Formalizes the polynomial quotient ring $(R[T]/(T^N))/(G)$ modulo a monic polynomial `G` of positive degree (`polyMod`, `polyModQuot`, `poly_mod_spec`, `poly_mod_eq_iff`), quotient-ring multiplication (`polyModMul`, `poly_modMul_spec`, associativity, commutativity, and distributivity modulo `G`), quotient-ring evaluation homomorphism (`poly_eval_mod`, `poly_eval_modMul`), `coeffHom`/`jetMap` transport, and divisibility/CRT ideal lifting (`poly_divides_trans`, `poly_mod_crt_unique`), with zero `GRH` dependencies.
+
+- **[`HenselQuotientCRT`](HenselQuotientCRT.lean)**: Derives the constructive Chinese Remainder Theorem in $R[T]/(T^N)$ via Hensel-lifted Bezout cofactors (`hensel_crt_bezout`, `polyCRT`, `hensel_crt_lift_mod`, `hensel_crt_split`), quotient/remainder and multiplicative/power compatibility (`poly_crt_mul`, `poly_crt_pow`), `coeffHom`/`jetMap` transport, and `p`-adic and parameter CRT splitting (`padic_hensel_crt_split`, `parameter_hensel_crt_split`), with zero `GRH` dependencies.
+
+- **[`PolyAdicExpansion`](PolyAdicExpansion.lean)**: Constructs `G`-adic polynomial decomposition (`polyAdicState`, `polyAdicDigit`, `polyAdicPrefix`), full reconstruction and uniqueness (`poly_adic_reconstruct`, `poly_adic_mod_power`, `poly_adic_complete`, `poly_adic_eval_unique`, `poly_adic_eval_digit`, `poly_adic_digits_zero_of_mod_power_zero`), `jetMap` functoriality, ramified scalar evaluation (`poly_eval_monic_power`, `poly_adic_eval_at_coeff`), tower kernel reduction (`poly_tower_kernel_of_root_power`, `poly_tower_kernel_lift`), and linear factor extraction from roots (`poly_factor_of_root`), with zero `GRH` dependencies.
