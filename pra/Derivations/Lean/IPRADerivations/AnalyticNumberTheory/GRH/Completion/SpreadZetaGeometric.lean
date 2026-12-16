@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassLocalDensity
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassLocalDensity
 
 /-! Cleared geometric factors for bounded prime-ideal exponents. At base A, the sum of inverse powers through h is represented by geom A h divided by A^h. -/
 

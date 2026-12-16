@@ -2,11 +2,13 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **188 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **191 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
 - **Finite weighted tests** include [score maximization](WeightedTests/SpreadFixerChoice.lean), [absorption](WeightedTests/SpreadFixerScore.lean) and [counting a labelled subset](WeightedTests/SpreadFixerSplit.lean).
+  The [minor mask](WeightedTests/SpreadMinorMask.lean) selects rows passing every test at a place.
+  The [local product](WeightedTests/SpreadMassLocalDensity.lean) and [neighbor label count](WeightedTests/SpreadMassNeighbors.lean) bound finite density losses.
 
 - **Multi-index factorials and multinomial coefficients** use [Legendre bounds](LegendreBounds.lean) to estimate [products of factorials](MultiIndexFactorial.lean) and prove [prime-power divisibility](Multinomial/PrimePower.lean). The [exact quotient](Multinomial/Basic.lean), [one-coordinate decrement](Multinomial/Decrement.lean), [point exponents](Multinomial/Point.lean), [weighted degrees](Multinomial/WeightedDegree.lean), [last-letter counts](Multinomial/Predecessors.lean), [carry](Multinomial/Carry.lean), [last positive index](Multinomial/Axis.lean), [split](Multinomial/Split.lean) and [pure-index](Multinomial/Pure.lean) arguments lead to [multinomial valuations](Multinomial/Valuation.lean) and [rational weights](Multinomial/RationalWeights.lean).
 

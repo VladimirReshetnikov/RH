@@ -2900,3 +2900,12 @@ target numerator even for a nonintegral degree envelope.
 accepts the original two rank totals and uses the same comparison as
 the neighbor program. It still needs the arithmetic volume estimate,
 cardinality bounds, level data, orbit geometry and the three sums.
+
+## Compute a mask for the open test at a chosen place
+
+[mask_covers](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMinorMask.lean)
+constructs a mask from the test count and the failure program.
+The complement is one on rows that pass every block. Every row
+with nonzero complementary weight passes all the tests. This
+supplies the cover for a fixed place, leaving the choice of an
+available place and the individual failure tests to the application.

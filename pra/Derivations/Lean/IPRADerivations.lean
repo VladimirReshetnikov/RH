@@ -4190,7 +4190,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassFibers
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassTransports
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassFormula
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassLocalDensity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassEuler
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassCofinal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadZetaGeometric
@@ -4308,7 +4307,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableUnique
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableCanonical
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableScreen
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassNeighbors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquareSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborLines
@@ -17622,6 +17620,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyPoolDirect
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicDirect
 import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueSingular
 import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorUnion
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassLocalDensity
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassNeighbors
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorMask
 import IPRADerivations.Combinatorics.WeightedTests.SpreadKernelCover
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalResidueMinors
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitMinors

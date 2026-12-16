@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassLocalDensity
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassLocalDensity
 
 /-! The finite density product needs no ideal-zeta limit. A slot at
 p=i+2 is allowed to be 1, so composite indices and unused places

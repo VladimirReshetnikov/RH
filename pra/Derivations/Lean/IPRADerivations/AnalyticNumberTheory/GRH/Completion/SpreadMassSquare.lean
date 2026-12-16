@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassFormula
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassNeighbors
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassNeighbors
 import IPRADerivations.Core.BlockRepeat
 
 /-!

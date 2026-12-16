@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassNeighbors
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassNeighbors
 
 /-! A projective line over the residue field is normalized at the
 last nonzero coordinate j. There are p^j choices for the lower
