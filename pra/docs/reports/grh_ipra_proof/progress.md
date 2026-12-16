@@ -2453,3 +2453,16 @@ so the choices for the two maps need not agree at any step.
 The witness C is absent from the selector. Its denominators do not
 enter the tested columns. The original constants and translate count
 survive even for a redundant candidate pool.
+
+## The cyclic pool itself supplies the greedy basis
+
+[cyclic_pool_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicPoolSelection.lean)
+uses the orthogonal projector onto the range of the difference product
+for retained energy. A section factors this comparison map through
+the candidate pool. Each orbit sum trace is bounded by the source
+width, and the period must be at least the number of generators
+times the eighth power of the base. These hypotheses give the
+required source loss.
+[greedy_pool_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolTests.lean)
+applies to that same greedy basis without first taking pivots or
+charging the section. Arithmetic moments and reductions remain open.
