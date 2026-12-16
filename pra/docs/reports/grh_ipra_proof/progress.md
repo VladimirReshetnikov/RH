@@ -4434,3 +4434,15 @@ chosen factorization still needs proof.
 derives the real column hypothesis of the integral norm argument
 from a star algebra and a scalar i with square −1 and conjugate −i.
 The rank computation supplies the half dimension.
+
+## The volume of the constraint and target rows
+
+[Coordinates.chart_volume](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartVolume.lean)
+computes the absolute determinant of the stacked constraint and target
+rows from a nonsingular frame product and the ambient chart. The factor
+from the frame is its minor after removing the row scaling. The full
+constraint now supplies an integral kernel basis and a complementary
+section. In this basis both diagonal blocks have nonzero determinant.
+On a balanced graph the source discriminant equals the target determinant
+squared times the metric determinant. The arithmetic lower bound for
+the section index and the torsion estimate still need proof.
