@@ -2304,3 +2304,16 @@ exactly the trace of the orbit sum divided by i. Thus b = m gives
 the same loss estimate as for the grid even if mixed products have
 fixed vectors. The individual trace bounds still need verification
 for a proposed family.
+
+## Induced metric for the greedy selector
+
+[greedy_independent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyIndependentBlock.lean)
+specializes the new matrix selector from 9c8b46bc to an independent
+block A with the Gram matrix of A as source metric. It takes the
+effective width equal to the full block width. The adjoint is a
+left inverse, the squared Gram error vanishes, and each translate
+contributes its width to the first moment. The translate energy is
+the orthogonal projector onto the translated block. The remaining
+second moment concerns the average of these projectors with this
+specific metric. A bound for another normalization requires a separate
+comparison. No second moment estimate for an arithmetic orbit is asserted.
