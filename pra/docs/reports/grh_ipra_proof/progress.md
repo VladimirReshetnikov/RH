@@ -2985,8 +2985,39 @@ Nearness is preserved by adding P, and that drives the induction
 Kummer's relation for x(Q ± S) and the doubling formula hold for the
 explicit law
 ([EulerKummer](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerKummer.lean)).
-Remaining: the binary recursion for the numerator and denominator as
-polynomial jets with their top coefficients, evaluated at the formal x.
+The binary recursion is now internal and the model is proved.
+[quartic_action_of_prime](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerSquareModel.lean)
+gives `QuarticAction Γ p` for every prime term p ≡ 5, 13, 17 (mod 28)
+with no further hypothesis. `quartic_prime_of_class` gives
+`QuarticPrime Ω p` from `prime p ⋏ septicSquareClass p ∈ Ω` alone.
+
+The ladder runs over the binary digits of p, from the pair for 0 and 1
+([KummerLadder](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerLadder.lean)).
+It tracks pairs (B, V) of polynomial jets with x_n = V/B:
+- doubling: (leading(B,V,B,V)², center);
+- odd step: (leading², trailing²/Y).
+
+Three invariants are proved inside the theory, each by an induction over
+the steps:
+- Evaluation. T^(2k)·(ev V − x·ev B) = 0, with ev the evaluation at the
+  formal x
+  ([ladder_eval](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerLadderStep.lean)).
+  It comes from Kummer's relations for the internal point iteration
+  ([FormalKummer](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/FormalKummer.lean)).
+  Each odd step divides by X = U, which is T² times a unit, and costs
+  two rows.
+- Constant terms. B₀ = 1 and V₀ = 0
+  ([ladder_initial](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerLadderConstant.lean)).
+- Degree and top coefficients. Both jets vanish above n². Their tops at
+  n² are (1, 0) for even n and (0, 1) for odd n
+  ([ladder_top](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/KummerLadderTopStep.lean)).
+  The degree bounds are cut equations, so they are quantifier-free.
+
+With K = p steps at length 2p² + 2p + 1, the torsion T^(2p) leaves the
+rows up to 2p² intact
+([torsion_rows](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TorsionRows.lean)).
+Those are the only rows the model's consumer reads
+([square_leading_of_rows_at](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SquareLeadingRows.lean)).
 `Prf PRAAx [] RiemannIPRA.RH` is not proved.
 
 ## Share the mass calculation between the neighbor and orbit estimates
