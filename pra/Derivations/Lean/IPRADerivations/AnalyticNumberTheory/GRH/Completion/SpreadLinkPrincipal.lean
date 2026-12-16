@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCofinalPrincipalLevel
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkRange
 
-/-! Recover the individual b^10 to b^11 windows for the same
+/-! Recover primality and the individual b^10 to b^11 windows for the same
 class collision used by the norm and the principal product. -/
 
 set_option autoImplicit false
@@ -9,6 +11,7 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkPrincipal
 
 open_ipra
+open Primes (prime)
 open PrincipalLevelComputedNorm (classCount class_count_eq principalProduct)
 open PrincipalLevelComputedRows (computedRows)
 open PrincipalLevelPrimeWindowScan (allAvailable parameters seedTerm windowPrime window_rows_of_availability)
@@ -35,7 +38,13 @@ def second (d Q b W : PTm n) :=
   let x := parameters Q b W d
   inst2 windowPrime (Pigeonhole.phpJ classes (classCount d Q b W) x) x
 
-def interval (b p : PTm n) := le (pw b (num 10)) p ⋏ le p (pw b (num 11))
+open SpreadLinkFilling (interval)
+
+def fields (d Q b W : PTm n) :=
+  prime (first d Q b W) ⋏ prime (second d Q b W)
+
+def selected (d Q b W : PTm n) :=
+  fields d Q b W ⋏ interval b (first d Q b W) ⋏ interval b (second d Q b W)
 
 theorem product (d Q b W : PTm n) :
     Γ ⊢[PRAAx] principalProduct d Q b W ≐ first d Q b W*second d Q b W :=
@@ -45,11 +54,12 @@ theorem member (p : PTm 2) (x Q b W h i : PTm n)
     (hi : Γ ⊢[PRAAx] le i h)
     (room : Γ ⊢[PRAAx] le (pw two ((two*h+two)*W)) b)
     (rows : Γ ⊢[PRAAx] windowRows p x Q b W h) :
-    Γ ⊢[PRAAx] interval b (inst2 p i x) := by
+    Γ ⊢[PRAAx] prime (inst2 p i x) ⋏ interval b (inst2 p i x) := by
   have row : Γ ⊢[PRAAx] windowRow (inst2 p i x) Q b W i := by
     ipra_elim rows at i with [hi] using [windowRows,windowRow,subst_inst2,
       PrimeRemainderPrincipalPrimeWindows.subst_lower,PrimeRemainderPrincipalPrimeWindows.subst_upper]
   have win := window_bounds b W h i hi room
+  refine .andI (prime_of_test row.andE₁) ?_
   exact .andI (le_trans win.andE₁ row.andE₂.andE₂.andE₁)
     (le_trans row.andE₂.andE₂.andE₂ win.andE₂)
 
@@ -57,7 +67,7 @@ theorem intervals (d Q b W : PTm n)
     (cong : Γ ⊢[PRAAx] rem d (num 8) ≐ num 7)
     (room : Γ ⊢[PRAAx] le (pw two ((two*classCount d Q b W+two)*W)) b)
     (supply : Γ ⊢[PRAAx] allAvailable Q b W (classCount d Q b W)) :
-    Γ ⊢[PRAAx] interval b (first d Q b W) ⋏ interval b (second d Q b W) := by
+    Γ ⊢[PRAAx] selected d Q b W := by
   let x := parameters Q b W d
   let D := formConstant seedTerm
   let r := computedRows windowPrime seedTerm
@@ -71,7 +81,9 @@ theorem intervals (d Q b W : PTm n)
   have rows := window_rows_of_availability Q b W d _ supply
   have right := collision.andE₂.andE₁
   have left := le_trans (le_of_lt collision.andE₁) right
-  exact .andI (member _ _ _ _ _ _ _ left room rows) (member _ _ _ _ _ _ _ right room rows)
+  have a := member _ _ _ _ _ _ _ left room rows
+  have b' := member _ _ _ _ _ _ _ right room rows
+  exact .andI (.andI a.andE₁ b'.andE₁) (.andI a.andE₂ b'.andE₂)
 
 theorem cofinal {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
@@ -86,7 +98,7 @@ theorem cofinal {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
     let Q := progressionModulus s.leftModulus s.twist x
     let b := cofinalBase s x t
     let W := windowWidth s x t
-    Γ ⊢[PRAAx] interval b (first s.twist Q b W) ⋏ interval b (second s.twist Q b W) := by
+    Γ ⊢[PRAAx] selected s.twist Q b W := by
   intro Q b W
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) large
   have cong := twist_residue s.leftModulus s.twist srcF.andE₁ sixteen divides

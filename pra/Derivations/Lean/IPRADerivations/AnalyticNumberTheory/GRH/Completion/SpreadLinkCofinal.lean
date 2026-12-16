@@ -49,7 +49,11 @@ def result (s : Inputs) (x t D j W : PTm 1) :=
     (selected s x t D) (sourceRank x) f (rank (nearRank x)) w u
     (halfGap x) (numerator D f W j) (denominator W j)
 
-theorem of_windows (s : Inputs) (x t D j W : PTm 1)
+def fields (s : Inputs) (x t : PTm 1) :=
+  SpreadLinkPrincipal.fields s.twist (progressionModulus s.leftModulus s.twist x)
+    (cofinalBase s x t) (windowWidth s x t)
+
+variable (s : Inputs) (x t D j W : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x)
@@ -64,8 +68,12 @@ theorem of_windows (s : Inputs) (x t D j W : PTm 1)
       let b := cofinalBase s x t
       let width := windowWidth s x t
       Γ ⊢[PRAAx] allAvailable Q b width (classCount s.twist Q b width))
-    (clock : Γ ⊢[PRAAx] piBracketConclusion s x t D j) :
-    Γ ⊢[PRAAx] result s x t D j W := by
+    (clock : Γ ⊢[PRAAx] piBracketConclusion s x t D j)
+
+include srcF srcG large orig twistDivides hd cap later hw supply clock
+
+theorem certified :
+    Γ ⊢[PRAAx] fields s x t ⋏ result s x t D j W := by
   let f := fullCount s.leftModulus x
   let b := cofinalBase s x t
   let w := offWeight x (farCutoff s x t) b
@@ -84,10 +92,15 @@ theorem of_windows (s : Inputs) (x t D j W : PTm 1)
   have size := SpreadLinkFactors.ratio D f W b (piPrecision s x) j hf hd
     (le_trans cap (pw_le_pw (two*f) cb)) hw p later
   have bound := SpreadLinkFactors.weight b w u f wb uf
-  refine .andI (.andI binary (.andI rho (.andI wide (.andI hf (.andI prime.andE₁ pair))))) ?_
+  refine .andI pair.andE₁ ?_
+  refine .andI (.andI binary (.andI rho (.andI wide (.andI hf (.andI prime.andE₁ pair.andE₂))))) ?_
   exact .andI value (.andI size.andE₂.andE₁ (.andI size.andE₂.andE₂
     (.andI bound (.andI hk (.andI pos (.andI wb (.andI uf cost)))))))
 
+theorem of_windows : Γ ⊢[PRAAx] result s x t D j W :=
+  (certified s x t D j W srcF srcG large orig twistDivides hd cap later hw supply clock).andE₂
+
+#print axioms certified
 #print axioms of_windows
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkCofinal

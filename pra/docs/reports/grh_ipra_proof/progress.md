@@ -3002,3 +3002,11 @@ kernel at every tested width. The converse only needs modulus at least two.
 feeds the matrix version of the orbit estimates into the dimension
 comparison. The matrix entries, pairing and refinements, the estimates
 on the open and terminal sums and the level data remain inputs.
+
+## Retain primality for both selected windows
+
+[certified](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLinkCofinal.lean)
+returns both primality proofs alongside the link estimates. The
+two numbers are the actual outputs of the class collision. Reading
+their trial division tests supplies the first field hypothesis in
+the orbit check without an independent choice of prime.
