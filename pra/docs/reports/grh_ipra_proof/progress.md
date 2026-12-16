@@ -4379,3 +4379,11 @@ gives the projection and its reader once the integral positive block
 and its level equation are known. The symmetric correction is supported
 only on the first test. The proof also derives positivity of the bordered
 metric from the trace metric and the positive integer scale.
+
+## A rational section from the product determinant
+
+[Coordinates.chart_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartSection.lean)
+constructs the initial frame, its transport and a lift with invertible
+source image in the constraint kernel. The same nonzero product
+determinant as in the integral frame argument suffices. Integral lifts
+with the required index bound remain to be derived separately.

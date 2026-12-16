@@ -17850,6 +17850,16 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestCoordinate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoordinateCut
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalUnstackImage
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphReverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionUpdate
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameAdjust
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFree
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionSolve
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
