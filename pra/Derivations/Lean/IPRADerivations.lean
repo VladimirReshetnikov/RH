@@ -19130,3 +19130,4 @@ import IPRADerivations.Algebra.DividedPowers.SepticSquareUnit
 import IPRADerivations.Algebra.FiniteSeries.MonicFrobenius
 import IPRADerivations.Algebra.DividedPowers.SepticScalarRoot
 import IPRADerivations.Algebra.DividedPowers.SepticZeta
+import IPRADerivations.Algebra.DividedPowers.SepticScalarLeading
