@@ -2038,7 +2038,10 @@ two modules they need that `cf225a17d` changed
 `OrdinaryQueryGramNorms` were recompiled. The eleven modules of this
 paragraph have 252 theorems, including `rh_of_completed_norms`, and
 reach no axiom other than `propext`, `Classical.choice` and
-`Quot.sound`.
+`Quot.sound`. Ten more new or changed general modules (the greedy,
+absorbed and translated cyclic tests, `RationalEnergyBudget` and the
+changed `RationalGreedySubspaceSelection`, 116 theorems) compile in the
+same way with the same three axioms.
 
 These are general statements about arbitrary coded matrices. They do
 not construct a row menu, a common carry or uniform bounds for t, e and
