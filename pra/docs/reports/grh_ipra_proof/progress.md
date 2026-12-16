@@ -5197,3 +5197,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Transport the full residue before comparing labels
 
 [The two directed maps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameFactorReverse.lean) relate the source lattices of a collision. The level changes on the left disappear on reduction. No equality between the original matrix residues is needed to prove integrality, transport of the forms or the two inverse identities. The label argument still has to identify positions in a common finite set.
+
+## Compare labels across different finite presentations
+
+[Filtered rank transport](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredRankTransport.lean) proves that enlarging a list can only move the item at a fixed position to the left. Two inclusions and a common position identify the item even when the two filters use different parameters. This supplies the counting part of comparing two residue labels.
