@@ -17635,6 +17635,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdaptedRefinement
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCoordinateInverse
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalChangeNullity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalAdaptedCut
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalAdaptedCost
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPreparedCut
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTransportLevel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelCut
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectorIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelContainment

@@ -4017,3 +4017,17 @@ last columns, a left inverse, and integral coordinates for W. Agreement
 on the first two blocks and the rank and nullity identities are proved
 for every positive metric. The second family of equations and the
 arithmetic estimates on its two blocks remain application data.
+
+## Preserve the level lifts through the two kernel splittings
+
+[CutData.with_lifts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelCut.lean)
+combines the rank bound, adjustment of integral lifts and both changes
+of basis. It assumes an initial family with integral lifts, a left inverse,
+a bound on its discriminant and a rank bound on the two stacked maps.
+It supplies both the full discriminant bound and integral level lifts for
+the columns that enter the cut.
+
+[Cut.prepared_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeCut.lean)
+then only needs the common and exceptional block data and the scalar
+normalizations. The exceptional pairing must still be shown to have
+the right width, integral entries and nonzero determinant.
