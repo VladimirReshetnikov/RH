@@ -1,11 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairTests
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutInputs
 
 /-! # Supply both sets of pair rates at the ordinary RH query
 
-Use the frame bound with the coordinate count from the dimension
-comparison. Read the rate fields from the two tables of lattice cuts.
+At positive rank use the largest amount allowed by the rate inequality.
+It depends only on the base, level and identity amount.
 The reference table, its two projections and selection
 of the pairs are still geometric inputs. -/
 
@@ -29,13 +28,8 @@ open SpreadNeighborQuarter (Charts)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase windowWidth)
 open PrincipalLevelModulus (progressionModulus)
 open PrimeRemainderAdmissibleRanks (nearRank)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
-open SpreadBesselScale (sourceRank halfGap)
-open SpreadLinkFactors (numerator denominator)
-open PrimeRemainderCofinalPlaces (fixedPlaces)
-open PrimeRemainderCofinalPrincipalLevel (farCutoff)
-open PrimeRemainderPlaceWeights (offWeight)
+open SpreadBesselScale (sourceRank)
 open SpreadLinkChosenPrime (rank)
 open SpreadLinkPrincipal (first second)
 open FinalLevelPlaceCount (fullCount)
@@ -64,12 +58,8 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
     let D := succ h
     let J₀ := bessel q p k f ρ D
     let cost := pw (fieldPrime σ j) (k*f)
-    let P₀ := numerator (fieldDiscriminant σ) f (rootScale σ) (piStep σ)
-    let Q₀ := denominator (rootScale σ) (piStep σ)
-    let β := offWeight X (farCutoff σ X j) b
-    let δ := length (fixedPlaces σ X j)
-    let v₀ := Frame.divisor P₀ Q₀ b β (halfGap X) δ k f ρ
-    let A₀ := Frame.amount D s J (fieldPrime σ j) P₀ Q₀ b k f ρ
+    let v₀ := pw (pw b (num 5)) (k*f)
+    let A₀ := pw (q*p) (k*f)*(J₀*s)
     let Z := pw (q*p) f*J₀
     let F := byOutput tag X₀
     let w := groupData B s l w₀
@@ -83,29 +73,28 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
       transports inv C L N q d f u a ⟶ transports inv E P N q d f u a ⟶
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
-      le one v ⟶ le J (pw (k+X*b) (k*f)) ⟶
+      le one v ⟶
       inst1 cfg u₁ ≐ Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀ ⟶
       inst1 cfg' u₂ ≐ Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s))) ⟶
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
       OrbitTests.projectionData S err.mixed diag.diagonal π back π' back' tag X₀ C E C' E' Q
         H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost J₁ u₁ V₁ J₂ u₂ V₂ ⟶
       T.check U inv G H A N m s v b y u := by
-  intro σ X j b M W q p f ρ k d D J₀ cost P₀ Q₀ β δ v₀ A₀ Z F w T a step err diag
-  have frame := frame_bound_of_supply r t hN D s J
-  dsimp only at frame
-  have places : fullCount σ.leftModulus X = f :=
-    congrArg (fun a => fullCount a X) (query_modulus r)
-  rw [places] at frame
+  intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step err diag
   have guards := SpreadLinkFilling.guards _ _ _ _ _ _ _ (clocks_of_supply r t hN).andE₁.andE₁
   have hb : [r.supplyGuard t] ⊢[PRAAx] le one b := le_trans (by ipra_le!) guards.andE₁
+  have bound : [r.supplyGuard t] ⊢[PRAAx] le one v₀ ⋏
+      le (pw (pw b (num 5)) (k*f)*A₀) (pw (q*p) (k*f)*(v₀*(J₀*s))) := by
+    unfold v₀ A₀
+    exact .andI (pw_one_le (pw_one_le hb _) _) (by ipra_le!)
   have test := orbit_from_projections r t c S err.mixed diag.diagonal
     C E C' E' L P U inv Q tag X₀ π back π' back' G H A N m s v y u K x h J z z'
     B l w₀ M₀ Y R classes J₁ u₁ V₁ J₂ u₂ V₂ hN
-  ipra_enter [geom,counts,order,hs,hp,left,right,adj,other,hv,coord,lc,hc,lo,hi,raw]
-    with [test,hb,frame]
+  ipra_enter [geom,counts,order,hs,hp,left,right,adj,other,hv,lc,hc,lo,hi,raw]
+    with [test,hb,bound]
   have start := (((test.impE geom).impE counts).impE order).impE hs
   have last := ((((start.impE hp).impE left).impE right).impE adj).impE other
-  exact last.impE (.andI (err.mixed_rows hb (frame.impE coord) (low.mixed_inputs lc lo))
+  exact last.impE (.andI (err.mixed_rows hb bound (low.mixed_inputs lc lo))
     (.andI (diag.diagonal_rows hv (high.same_inputs hc hi)) raw))
 
 #print axioms orbit_from_pair_programs

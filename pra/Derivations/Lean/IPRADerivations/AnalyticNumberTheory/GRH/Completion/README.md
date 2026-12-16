@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,344 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,345 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -28,6 +28,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Both local size bounds](OrdinaryQueryOpenMeasure.lean) now use the computed degree and covolume at the ordinary query.
 [The gauge parameters](OrdinaryQueryGauge.lean) use the same prime.
 [The pair programs](OrdinaryQueryPairPrograms.lean) read both rate tests from the lattice cuts.
+The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
 
 ## Module groups (by filename prefix)
 
@@ -62,7 +63,7 @@ Census of 14 December 2026, by filename prefix. The subjects are taken from the 
 | `RHContour*`, `WeightedContour*` | 291 | 9–13 Dec | The contour form of the root exclusion, ending in `WeightedContourChartPrincipal.rh_of_chart_frontier_principal`. |
 | `TerminalIndex*` | 147 | 11–12 Dec | Index and price tests in the monic quotient. |
 | `TerminalRate*` | 83 | 12–13 Dec | The rate account of a sample: ceilings, margins and the balance. |
-| `Ordinary*` | 106 | 12–13 Dec | Criteria for the RH judgment (samples, generated models, determinant witnesses and cases) and the equivalences `OrdinaryDerivability`, `OrdinaryModelDerivability`, `OrdinaryDominantDerivability`, `OrdinaryHypothesisDerivability`. |
+| `Ordinary*` | 107 | 12–13 Dec | Criteria for the RH judgment (samples, generated models, determinant witnesses and cases) and the equivalences `OrdinaryDerivability`, `OrdinaryModelDerivability`, `OrdinaryDominantDerivability`, `OrdinaryHypothesisDerivability`. |
 | `TerminalJet*` | 41 | 13 Dec | Divisibility of integral homogeneous jets (the factorial estimate). |
 | `TerminalModel*` | 46 | 12–13 Dec | Countable models of the axioms applied to the terminal bounds: `TerminalModelScalar.rh_of_models`, hulls, generated models. |
 | `TerminalDeterminant*` | 65 | 13 Dec | The determinant claim: the product inequality, the dimensions, the schedule and the norm test. |
