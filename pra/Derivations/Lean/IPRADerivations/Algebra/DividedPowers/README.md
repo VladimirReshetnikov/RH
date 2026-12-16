@@ -109,6 +109,10 @@ through the point iteration by one iPRA induction on the index: the
 `j`-th iterate is on the curve and has weighted Euler velocity
 `(j+1) T` (`multiple_motion`). The index is a term, so the statement
 holds at a prime term `p`.
+[OrdinaryPrimeVelocity](OrdinaryPrimeVelocity.lean) takes the prime
+modulus: the speed `p` vanishes, the weight starts with the unit, so
+`T d/dT` kills the multiplication series of `p` (`prime_euler_zero`).
+In characteristic `p` that series is a series in `T^p`.
 
 [The expressions](EulerExpressions.lean) have [initial value zero](EulerInitial.lean).
 The [tangent equations](EulerStep.lean) give the [next coefficient](EulerTableStep.lean).
