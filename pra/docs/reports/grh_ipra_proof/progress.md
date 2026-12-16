@@ -3934,3 +3934,17 @@ and a positive pivot to their positive gcd and zero. This works for every sign,
 including a zero coefficient. The [tail lemma](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelTail.lean)
 extracts the integral retraction from a full row reduction. Iterating the step
 over an arbitrary row and bounding its index are separate obligations.
+
+## Construct the one-row kernel and prove the composition law
+
+[reduction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowReduction.lean)
+tracks a forward product and its integral inverse by bounded induction.
+[solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSingleRestriction.lean)
+therefore constructs the change of basis, integral quotient and retraction
+for any integral row modulo a positive integer. The
+[composition lemma](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCombineRestriction.lean)
+lets the next row act on the new coordinates. The new quotient stacks
+the old quotient multiplied by the next change of basis above the quotient
+of the new test. A second bounded induction proves
+[solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelReduction.lean)
+for any number of tests, including zero.
