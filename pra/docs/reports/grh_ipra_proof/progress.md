@@ -4981,3 +4981,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Start the double-coset calculation
 
 [transition_factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameTransitionFactor.lean) writes Y as (V⁻¹ U) X ((U X)⁻¹ (V Y)). The right factor fixes any columns on which U X and V Y agree. The left factor preserves the metric, determinant and level when U and V do. The source class and right subgroup tests are still needed.
+
+## Certify the left factor of the two-sided equation
+
+[OrbitMap.factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitFactors.lean) computes a left factor that is itself a level shear fixing the reference frame. The right factor fixes the source columns. To conclude double-coset equality one still needs to identify the source class and prove the right factor belongs to its level subgroup.
