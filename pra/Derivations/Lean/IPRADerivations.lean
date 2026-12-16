@@ -800,6 +800,7 @@ import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertData
 import IPRADerivations.Algebra.DividedPowers.ProjectedSpeedSquare
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertSeeds
+import IPRADerivations.Algebra.DividedPowers.KummerHeightTwo
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct

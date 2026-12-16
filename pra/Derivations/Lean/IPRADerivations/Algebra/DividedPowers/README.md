@@ -1080,3 +1080,11 @@ QuadraticSeeds.quadratic_seeds gives Z = l + m·α with its inverse norm
 and both residue tests. The conclusion lists, in the form of the
 hypotheses of the inert criterion, the first four conjuncts of `data`
 and `hα`, `sqα`, `hl`, `hm`, `hc`, `inv`.
+
+[KummerHeightTwo](KummerHeightTwo.lean) states the leading coefficient of
+multiplication by an odd prime for any packet of modulus p and any
+parameter: if the multiplication series of p vanishes below p², its
+coefficient at p² squares to one (`prime_leading_square`, from the
+ladder model `square_rows_of_ladder` and `leading_square_of_rows`).
+`speed_leading_square` joins it with ProjectedSpeedSquare: an action of
+a square root of −δ gives both the vanishing below p² and the square.
