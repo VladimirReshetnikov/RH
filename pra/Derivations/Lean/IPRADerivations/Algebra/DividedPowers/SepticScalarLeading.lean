@@ -2,6 +2,7 @@ import IPRADerivations.Algebra.DividedPowers.SepticScalarRoot
 import IPRADerivations.Algebra.DividedPowers.SepticZeta
 import IPRADerivations.Algebra.FiniteSeries.PrimeSquareVanishing
 import IPRADerivations.DiophantineNumberTheory.FermatTwoSquares
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.BasisProjection
 
 /-! # A square root of one in the algebra of `x⁴ = 63` is `±1`
 
@@ -127,6 +128,8 @@ section Scalar
 open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (septic_zeta_square twist_fixed_zero)
 open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
+open LeanProofs.IPRA.Foundations.SequenceComposition (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (subst_basis)
 
 /-- A number `p ≥ 2` with `p ≡ 1 (mod 4)` exceeds `3`. -/
 theorem quarter_big (p : PTm n) (h2 : Γ ⊢[PRAAx] le two p) (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) :
@@ -169,9 +172,87 @@ theorem septic_root_coordinate_zero (p b l : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   exact twist_fixed_zero p _ (entry b l) l hp big hz2 hl1 hl4
     (septic_root_coordinates p b l hp mod4 fix sq hl4)
 
+/-- The entry zero of `b` against the scalar `b_0·1`. -/
+theorem scalar_entry_zero (p b : PTm n) (h2 : Γ ⊢[PRAAx] le two p) :
+    Γ ⊢[PRAAx] rem (one * entry b zero) p ≐
+      rem (entry b zero * entry (basis p (num 4) zero) zero) p := by
+  have read := LeanProofs.IPRA.Algebra.FiniteAlgebra.basis_at p (num 4) zero zero h2
+    (num_lt (a := 0) (b := 4) (by decide))
+  have r1 : Γ ⊢[PRAAx] entry (basis p (num 4) zero) zero ≐ one := read.eqTrans (eqb_of_eq (.eqRefl _))
+  exact congrAp2 remF ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) r1.eqSymm)) (.eqRefl _)
+
+/-- A positive entry of `b` divisible by `p` against the scalar `b_0·1`. -/
+theorem scalar_entry_pos (p b k : PTm n) (h2 : Γ ⊢[PRAAx] le two p) (hk : Γ ⊢[PRAAx] lt k (num 4))
+    (h0 : Γ ⊢[PRAAx] lt zero k) (d : Γ ⊢[PRAAx] dvd p (entry b k)) :
+    Γ ⊢[PRAAx] rem (one * entry b k) p ≐
+      rem (entry b zero * entry (basis p (num 4) zero) k) p := by
+  have read := LeanProofs.IPRA.Algebra.FiniteAlgebra.basis_at p (num 4) zero k h2 hk
+  have r0 : Γ ⊢[PRAAx] entry (basis p (num 4) zero) k ≐ zero := read.eqTrans (eqb_zero_of_gt h0)
+  have z : Γ ⊢[PRAAx] entry b zero * entry (basis p (num 4) zero) k ≐ zero :=
+    (congrMul (.eqRefl _) r0).eqTrans (by ipra_ring)
+  exact (congrAp2 remF (one_mul _) (.eqRefl _)).eqTrans
+    (d.eqTrans ((congrAp2 remF z (.eqRefl _)).eqTrans (rem_zero p)).eqSymm)
+
+/-- A square root of one in the algebra of `X⁴ = 63` is the scalar `b_0`. -/
+theorem septic_root_scalar (p b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (miss : Γ ⊢[PRAAx] noRoot p (num 7))
+    (fix : Γ ⊢[PRAAx] coeffMul p (num 4) (weightedRoot p (num 63) one) zero
+      (coeffUnit p (num 4) (weightedRoot p (num 63) one) zero) b ≐ b)
+    (sq : Γ ⊢[PRAAx] coeffMul p (num 4) (weightedRoot p (num 63) one) zero
+      (coeffUnit p (num 4) (weightedRoot p (num 63) one) zero)
+      (coeffMul p (num 4) (weightedRoot p (num 63) one) zero b b) ≐
+        coeffUnit p (num 4) (weightedRoot p (num 63) one) zero) :
+    Γ ⊢[PRAAx] b ≐ coeffScalar p (num 4) (weightedRoot p (num 63) one) zero (entry b zero) := by
+  have h2 := hp.andE₁
+  have pos := le_trans Common.one_le_two h2
+  have hF : Γ ⊢[PRAAx] le one (num 4) := num_le (a := 1) (b := 4) (by decide)
+  have hW := weighted_root_lt p (num 63) (num 4) one pos hF
+  have bv : Γ ⊢[PRAAx] b ≐ scalarVector p (num 4) one b := by
+    have e := scale_one_of_fixed p (num 4) _ zero b pos fix
+    rw [CoordinateCoefficients.coordinate_scale] at e
+    exact e.eqSymm
+  have cv : Γ ⊢[PRAAx] coeffScalar p (num 4) (weightedRoot p (num 63) one) zero (entry b zero) ≐
+      scalarVector p (num 4) (entry b zero) (basis p (num 4) zero) := by
+    have e := scalar_right_congr p (num 4) (entry b zero)
+      (MonicCoefficients.unit_basis p (num 4) (weightedRoot p (num 63) one) zero h2 hF hW)
+    rw [CoordinateCoefficients.coordinate_scale p (num 4) (entry b zero) (basis p (num 4) zero)] at e
+    exact e
+  have E : ∀ k : ℕ, k < 4 → (Γ ⊢[PRAAx] rem (one * entry b (num k)) p ≐
+      rem (entry b zero * entry (basis p (num 4) zero) (num k)) p) := by
+    intro k hk
+    rcases k with _ | k
+    · exact scalar_entry_zero p b h2
+    · have h0 : Γ ⊢[PRAAx] lt zero (num (k + 1)) := num_lt (a := 0) (b := k + 1) (by omega)
+      exact scalar_entry_pos p b _ h2 (num_lt hk) h0
+        (septic_root_coordinate_zero p b _ hp mod4 miss fix sq h0 (num_lt hk))
+  have E0 := E 0 (by decide)
+  have E1 := E 1 (by decide)
+  have E2 := E 2 (by decide)
+  have E3 := E 3 (by decide)
+  refine bv.eqTrans (Prf.eqTrans ?_ cv.eqSymm)
+  refine packed_vectors_eq_of_entries (num 4) _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
+  ipra_enter [hl] with [h2,E0,E1,E2,E3] using [subst_scalarVector,subst_basis,subst_entry]
+  ipra_scope l sh Δ shifting [p,b]
+  refine (scalar_vector_at _ _ _ _ _ hl).eqTrans (Prf.eqTrans ?_ (scalar_vector_at _ _ _ _ _ hl).eqSymm)
+  ipra_cases (lt_or_eq_of_le (Common.le_of_lt_succ hl)) as [a3,e3] with [E0,E1,E2,E3]
+  · ipra_cases (lt_or_eq_of_le (Common.le_of_lt_succ a3)) as [a2,e2] with [E0,E1,E2]
+    · ipra_cases (lt_or_eq_of_le (Common.le_of_lt_succ a2)) as [a1,e1] with [E0,E1]
+      · have e0 := le_antisymm (Common.le_of_lt_succ a1) (zero_le _)
+        ipra_rw [e0] using [subst_entry,subst_basis]
+        exact E0
+      · ipra_rw [e1] using [subst_entry,subst_basis]
+        exact E1
+    · ipra_rw [e2] using [subst_entry,subst_basis]
+      exact E2
+  · ipra_rw [e3] using [subst_entry,subst_basis]
+    exact E3
+
 end Scalar
 
 #print axioms quarter_big
 #print axioms septic_root_coordinate_zero
+#print axioms scalar_entry_zero
+#print axioms scalar_entry_pos
+#print axioms septic_root_scalar
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
