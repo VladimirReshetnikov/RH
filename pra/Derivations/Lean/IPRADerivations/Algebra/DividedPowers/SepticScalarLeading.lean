@@ -247,6 +247,60 @@ theorem septic_root_scalar (p b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   · ipra_rw [e3] using [subst_entry,subst_basis]
     exact E3
 
+/-- The entry zero of the scalar `c·1` is `c mod p`. -/
+theorem septic_scalar_entry (p c : PTm n) (h2 : Γ ⊢[PRAAx] le two p) :
+    Γ ⊢[PRAAx] entry (coeffScalar p (num 4) (weightedRoot p (num 63) one) zero c) zero ≐ rem c p := by
+  have pos := le_trans Common.one_le_two h2
+  have hF : Γ ⊢[PRAAx] le one (num 4) := num_le (a := 1) (b := 4) (by decide)
+  have hW := weighted_root_lt p (num 63) (num 4) one pos hF
+  have h04 : Γ ⊢[PRAAx] lt zero (num 4) := num_lt (a := 0) (b := 4) (by decide)
+  have e := scalar_right_congr p (num 4) c
+    (MonicCoefficients.unit_basis p (num 4) (weightedRoot p (num 63) one) zero h2 hF hW)
+  rw [CoordinateCoefficients.coordinate_scale p (num 4) c (basis p (num 4) zero)] at e
+  have read := LeanProofs.IPRA.Algebra.FiniteAlgebra.basis_at p (num 4) zero zero h2 h04
+  have r1 : Γ ⊢[PRAAx] entry (basis p (num 4) zero) zero ≐ one := read.eqTrans (eqb_of_eq (.eqRefl _))
+  exact (entry_congr e (.eqRefl zero)).eqTrans ((scalar_vector_at _ _ _ _ _ h04).eqTrans
+    (congrAp2 remF ((congrMul (.eqRefl c) r1).eqTrans ((mul_comm _ _).eqTrans (one_mul _))) (.eqRefl _)))
+
+/-- The scalar of a square root of one squares to one, so `p ∤ b_0`. -/
+theorem septic_root_unit (p b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (miss : Γ ⊢[PRAAx] noRoot p (num 7))
+    (fix : Γ ⊢[PRAAx] coeffMul p (num 4) (weightedRoot p (num 63) one) zero
+      (coeffUnit p (num 4) (weightedRoot p (num 63) one) zero) b ≐ b)
+    (sq : Γ ⊢[PRAAx] coeffMul p (num 4) (weightedRoot p (num 63) one) zero
+      (coeffUnit p (num 4) (weightedRoot p (num 63) one) zero)
+      (coeffMul p (num 4) (weightedRoot p (num 63) one) zero b b) ≐
+        coeffUnit p (num 4) (weightedRoot p (num 63) one) zero) :
+    Γ ⊢[PRAAx] rem (entry b zero * entry b zero) p ≐ one ⋏ neg (dvd p (entry b zero)) := by
+  let W := weightedRoot p (num 63) one
+  let b0 := entry b zero
+  have h2 := hp.andE₁
+  have hM := prime_eq_succ_pred hp
+  have pos := le_trans Common.one_le_two h2
+  have hF : Γ ⊢[PRAAx] le one (num 4) := num_le (a := 1) (b := 4) (by decide)
+  have hW : Γ ⊢[PRAAx] lt W (pw p (num 4)) := weighted_root_lt p (num 63) (num 4) one pos hF
+  have one_small : Γ ⊢[PRAAx] rem one p ≐ one := Euler.rem_small h2 h2
+  have bs := septic_root_scalar p b hp mod4 miss fix sq
+  have u1 : Γ ⊢[PRAAx] coeffScalar p (num 4) W zero one ≐ coeffUnit p (num 4) W zero :=
+    coeff_scalar_of_one p (num 4) W zero one h2 hF hW one_small
+  have bb : Γ ⊢[PRAAx] coeffMul p (num 4) W zero b b ≐ coeffScalar p (num 4) W zero (b0 * b0) :=
+    (mul_pair_congr _ _ _ _ bs bs).eqTrans (coeff_scalar_mul p (num 4) W zero b0 b0 h2 hF hW)
+  have left : Γ ⊢[PRAAx] coeffMul p (num 4) W zero (coeffUnit p (num 4) W zero)
+      (coeffScalar p (num 4) W zero (b0 * b0)) ≐ coeffScalar p (num 4) W zero (one * (b0 * b0)) :=
+    (mul_pair_congr _ _ _ _ u1.eqSymm (.eqRefl _)).eqTrans (coeff_scalar_mul p (num 4) W zero _ _ h2 hF hW)
+  have chain : Γ ⊢[PRAAx] coeffScalar p (num 4) W zero (one * (b0 * b0)) ≐ coeffScalar p (num 4) W zero one :=
+    left.eqSymm.eqTrans ((mul_pair_congr _ _ _ _ (.eqRefl _) bb).eqSymm.eqTrans (sq.eqTrans u1.eqSymm))
+  have ent := (septic_scalar_entry p _ h2).eqSymm.eqTrans
+    ((entry_congr chain (.eqRefl zero)).eqTrans (septic_scalar_entry p one h2))
+  have sq1 : Γ ⊢[PRAAx] rem (b0 * b0) p ≐ one :=
+    (congrAp2 remF (one_mul _).eqSymm (.eqRefl _)).eqTrans (ent.eqTrans one_small)
+  refine .andI sq1 (.impI ?_)
+  have z : ((dvd p b0) :: Γ) ⊢[PRAAx] rem (b0 * b0) p ≐ zero :=
+    (LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate.rem_mul_congr2 hM.wk
+      (Prf.hyp0.eqTrans (rem_zero p).eqSymm) (.eqRefl _)).eqTrans
+      ((congrAp2 remF (by ipra_ring) (.eqRefl _)).eqTrans (rem_zero p))
+  exact succ_ne_zero (sq1.wk.eqSymm.eqTrans z)
+
 end Scalar
 
 #print axioms quarter_big
@@ -254,5 +308,7 @@ end Scalar
 #print axioms scalar_entry_zero
 #print axioms scalar_entry_pos
 #print axioms septic_root_scalar
+#print axioms septic_scalar_entry
+#print axioms septic_root_unit
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
