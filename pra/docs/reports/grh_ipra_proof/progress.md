@@ -1866,3 +1866,11 @@ coefficient homomorphism. The second-coordinate polynomial is fixed by
 unit reduction. This allows the leading row to be computed directly in
 the residue algebra, even though the action itself is used at precision
 2d. The leading row calculation is still required.
+
+[quartic_action_of_leading](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareLeading.lean)
+reduces the uniform action to a calculation in the fixed-width
+algebra over the residues modulo p with generator A and A⁴ = 63.
+The remaining test asks for the multiplication-by-p polynomial to
+vanish below p² and have the same nonzero scalar coefficient at p²
+whenever that row is present. The projection, evaluation into width
+4(p²−1) and the full translated action at precision 2d are proved.

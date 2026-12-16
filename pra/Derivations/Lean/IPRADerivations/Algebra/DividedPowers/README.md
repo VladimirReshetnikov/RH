@@ -898,6 +898,13 @@ and the inverse-norm residue required by the quadratic Euler test.
 [SepticSquareCorrection](SepticSquareCorrection.lean) carries all
 three facts alongside the slope rows for the same curve.
 
+[ScalarActionLeading](ScalarActionLeading.lean) transfers the leading
+row from the generator of a binomial algebra to a root of the same
+relation. [ProjectedScalarAction](ProjectedScalarAction.lean) reduces
+the projected action to this calculation in characteristic p.
+[SepticSquareLeading](SepticSquareLeading.lean) specializes the source
+to the four coordinates of the ring with A⁴ = 63.
+
 The hypothesis [QuarticAction](SepticSquareAction.lean) asks for one
 unit multiplier independent of the truncation order. At each positive
 order d it requires the projected action only at precision 2d. The
