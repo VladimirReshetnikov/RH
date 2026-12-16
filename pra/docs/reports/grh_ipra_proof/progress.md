@@ -5233,3 +5233,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Evaluate form and scalar tests on matrix keys
 
 [Gram congruence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectGram.lean) and [extension congruence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectExtension.lean) allow the form and the scalar tests to use the canonical matrix reader. Both the action and the candidate may be replaced by integral representatives of their residues.
+
+## Check invertibility and the three stabilizer equations over the level
+
+[The inverse program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeInverseSearch.lean) tests the entire packed key range. Every integral inverse modulo the level supplies a candidate in this range. The unit, fixed-column, form and scalar tests now each accept the identity and compose. The form and scalar comparisons allow a change between two integral presentations with the same residues.
