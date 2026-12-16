@@ -1209,6 +1209,12 @@ constant coordinate (`frobenius_power_scalar`, from MonicEvaluation.
 monic_eval_self, FrobeniusEval.frobenius_eval and `tower_eval_origin`); a
 square root of one is therefore that scalar when p^m is odd
 (`square_root_scalar`).
+[DivisibleDescent](DivisibleDescent.lean): if the image of a reduced
+coefficient under a coefficient map is a multiple of p, and the map has a
+retraction respecting natural scaling, the coefficient is a multiple of p
+(`divisible_descent`); a multiple of p reduces to zero modulo p
+(`project_divisible_zero`), and a reduced coefficient with zero reduction
+is p times its coordinate quotient (`divisible_of_project_zero`).
 [AdditiveScale](AdditiveScale.lean) derives `scaleFamily` (f(a·A) = a·f(A)
 for every natural a), assumed by WeightedMap, from additivity and the
 instance a = 1.

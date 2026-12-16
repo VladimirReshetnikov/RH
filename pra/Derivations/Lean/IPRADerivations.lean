@@ -799,6 +799,7 @@ import IPRADerivations.Algebra.FiniteSeries.TowerRoot
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
 import IPRADerivations.Algebra.FiniteSeries.ScalarSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusConstant
+import IPRADerivations.Algebra.FiniteSeries.DivisibleDescent
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertData
 import IPRADerivations.Algebra.DividedPowers.ProjectedSpeedSquare
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertSeeds
