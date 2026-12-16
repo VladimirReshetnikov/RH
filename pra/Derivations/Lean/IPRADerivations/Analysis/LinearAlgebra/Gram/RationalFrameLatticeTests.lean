@@ -83,7 +83,8 @@ theorem move_to_anchor (sg : Γ ⊢[PRAAx] symmetric G (two*f))
   have l := at_row h hi on
   have a := at_row h r.andE₁ r.andE₂.andE₁
   refine .andI ?_ l.andE₂.andE₁.andE₂.andE₂
-  exact move l.andE₁ a.andE₁ (compare l.andE₂.andE₂ r.andE₁ r.andE₂.andE₁) r.andE₂.andE₂
+  exact move l.andE₁ a.andE₁ l.andE₂.andE₁.andE₂.andE₂.andE₁ a.andE₂.andE₁.andE₂.andE₂.andE₁
+    (compare l.andE₂.andE₂ r.andE₁ r.andE₂.andE₁) r.andE₂.andE₂
 
 theorem move_to_second (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))

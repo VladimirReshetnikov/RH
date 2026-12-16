@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameRealizationTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameOrbitPair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCommonGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedPair
@@ -57,7 +58,7 @@ def aligned (C : FrameLattices) (z y : PTm q) :=
     inst1 C.coordinates y ≐ inst1 C.coordinates z ⋏
     inst1 C.motion.dimension y ≐ inst1 C.motion.dimension z ⋏ C.padding.same C.complement z y ⋏
     C.decoder.common C.motion z y ⋏ C.closing.fixed C.padding z y ⋏
-    C.extension.common C.motion C.complement z y
+    C.extension.common C.motion C.complement z y ⋏ C.motion.common z y
 
 def ready (C : FrameLattices) (z b n j f : PTm q) :=
   C.regular z b n j f ⋏ C.motion.setup C.lift z ⋏ C.motion.realizes C.lift n z z ⋏
@@ -92,11 +93,12 @@ def identify (C : FrameLattices) (i k x a c n f : PTm q) :=
   let y := pairT k x
   C.separated i k x a c n ⋏
     (inst2 C.cellRank i x ≐ inst2 C.cellRank k x ⟶ same C.products (n*n) z y (two*f) ⟶
-      C.aligned z y ⋏ C.motion.realizes C.lift n z y)
+      C.aligned z y)
 
 ipra_subst regular [Family.subst_regular,GramFamily.subst_checks,KernelFamily.subst_checks,subst_index]
 ipra_subst aligned [subst_inst1,Family.subst_aligned,GramFamily.subst_sameInput,KernelFamily.subst_sameInput,
-  Padding.subst_same,ProductCoordinates.subst_common,Closing.subst_fixed,FrameExtension.subst_common]
+  Padding.subst_same,ProductCoordinates.subst_common,Closing.subst_fixed,FrameExtension.subst_common,
+  Motion.subst_common]
 ipra_subst ready [subst_regular,Motion.subst_setup,Motion.subst_realizes,Padding.subst_checks,
   Closing.subst_data,ProductCoordinates.subst_reads,subst_inst1]
 ipra_subst recorded [Motion.subst_moved,Motion.subst_read,Padding.subst_short,subst_inst1]
@@ -104,20 +106,29 @@ ipra_subst settled [Motion.subst_moved,Padding.subst_realigned,KernelFamily.subs
 ipra_subst upper [Closing.subst_row,subst_inst2]
 ipra_subst extended [FrameExtension.subst_reads]
 ipra_subst separated [OrbitMap.subst_collision]
-ipra_subst identify [subst_same,subst_aligned,Motion.subst_realizes,subst_separated]
+ipra_subst identify [subst_same,subst_aligned,subst_separated]
 
 theorem move (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (hk : Γ ⊢[PRAAx] C.ready (pairT k x) b n j f)
+    (ri : Γ ⊢[PRAAx] C.motion.read C.lift C.complement (inst1 C.coordinates (pairT i x)) n (pairT i x) z)
+    (rk : Γ ⊢[PRAAx] C.motion.read C.lift C.complement (inst1 C.coordinates (pairT k x)) n (pairT k x) y)
     (geom : Γ ⊢[PRAAx] C.identify i k x a c n f)
     (eq : Γ ⊢[PRAAx] C.words.initial i k x b n f) :
     Γ ⊢[PRAAx] C.motion.moved C.lift n (pairT i x) (pairT k x) := by
   have step := (geom.andE₂.impE eq.andE₁).impE eq.andE₂.andE₁
+  unfold aligned at step
+  ipra_rcases step as ⟨lift,basis,_,coord,dim,_,decoder,_,_,target⟩
+  have l := hi.andE₂.andE₂.andE₂
+  have r := hk.andE₂.andE₂.andE₂
+  have low := ProductCoordinates.lower l.andE₂.andE₂ r.andE₂.andE₂ decoder basis eq.andE₂.andE₁
+  have other := Motion.realize_other hk.andE₂.andE₂.andE₁ target lift basis coord dim ri rk
+    l.andE₁ r.andE₁ low
   have left := hi.andE₁.andE₁
   have right := hk.andE₁.andE₁
   have residues := Family.equivalent_of_agree (GramFamily.regular left)
-    (GramFamily.regular right) (GramFamily.aligned step.andE₁.andE₁) eq.andE₂.andE₂
+    (GramFamily.regular right) (GramFamily.aligned lift) eq.andE₂.andE₂
   exact Motion.act hi.andE₂.andE₁ (GramFamily.recover (GramFamily.differences_of_labels left residues))
-    hi.andE₂.andE₂.andE₁ step.andE₂
+    hi.andE₂.andE₂.andE₁ other
 
 theorem settle (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (hk : Γ ⊢[PRAAx] C.regular (pairT k x) b n j f)
@@ -128,7 +139,7 @@ theorem settle (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (comp : Γ ⊢[PRAAx] LeanProofs.IPRA.Foundations.ResidueWords.agree C.words.residue n
       (pairT i x) (pairT k x) (pw (index b n f) j)) :
     Γ ⊢[PRAAx] C.settled (pairT i x) (pairT a x) (pairT k x) n := by
-  have align := ((geom.andE₂.impE eq.andE₁).impE eq.andE₂.andE₁).andE₁
+  have align := (geom.andE₂.impE eq.andE₁).impE eq.andE₂.andE₁
   have basis := align.andE₂.andE₁
   have rest := align.andE₂.andE₂
   ipra_rcases rest as ⟨_,coord,dim,pad,_⟩
@@ -154,10 +165,9 @@ theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   unfold FrameWords.matchesFrame at eq
   ipra_rcases eq as ⟨rank,prod,_,_,shared,iso⟩
-  have step := (geom.andE₂.impE rank).impE prod
-  have basis := step.andE₁
+  have basis := (geom.andE₂.impE rank).impE prod
   unfold aligned at basis
-  ipra_rcases basis as ⟨_,common,labels,coord,dim,pad,decoder,fix,ext⟩
+  ipra_rcases basis as ⟨_,common,labels,coord,dim,pad,decoder,fix,ext,_⟩
   have left := hi.andE₂.andE₂.andE₂
   have right := hk.andE₂.andE₂.andE₂
   ipra_rcases left as ⟨px,data,l⟩

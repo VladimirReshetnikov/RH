@@ -194,6 +194,7 @@ The [individual upper readings](Gram/RationalFrameMarkedData.lean) [recover both
 The [two-stage product](Gram/RationalFrameOrbitStages.lean) [normalizes each frame](Gram/RationalFrameOrbitAction.lean). [Appending the central move](Gram/RationalFrameOrbitFinal.lean) on one side gives [equal images of the original frames](Gram/RationalFrameOrbitPair.lean).
 [The frame count](Gram/RationalFrameLattices.lean) uses separation of the original terms on these explicit products.
 [Common constraints](Gram/RationalFrameCommonConstraint.lean) and the [common degree](Gram/RationalFrameCommonDegree.lean) allow the [target calculation](Gram/RationalFrameCommonTarget.lean) to be [transported to the other row](Gram/RationalFrameRealizationTransport.lean).
+The [first move](Gram/RationalFrameLattices.lean) uses this transport for the selected representative.
 For Gaussian matrices see [pullback forms](Gram/GaussianPullback.lean),
 [scaling](Gram/GaussianPullbackScale.lean) and
 [Bézout recovery](Matrices/GaussianBezout.lean).

@@ -4969,3 +4969,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Transport the first target calculation
 
 [Motion.realize_other](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRealizationTransport.lean) uses the two complement readings and the common lower coordinates to move one row's target equation into the other row's basis. The readings may use different representatives.
+
+## Remove a pairwise target equation
+
+[FrameLattices.move](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) recovers equality of the lower blocks from the product grid. The representative now needs only its own constraint reading and target equation, with a common level and target map.
