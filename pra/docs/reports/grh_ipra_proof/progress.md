@@ -2548,3 +2548,14 @@ diagonal identity for a row of a symmetric idempotent. For coefficients
 in this row the only numerical coefficient hypothesis is the bound on
 the entry at its own index. The averaged character estimate, weighted
 defect estimate, and arithmetic realization are still required.
+
+## Contraction on operator-valued functions
+
+[contraction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyContraction.lean)
+proves the norm estimate for the convolution step when the action on
+the indices is a rational symmetric idempotent. For Y = M X, compute
+the cross Gram matrices of X and Y in the Hilbert–Schmidt pairing.
+Cyclicity and M² = M give ∑ ⟨Yᵢ,Xᵢ⟩ = ∑ ‖Yᵢ‖². Positivity on each
+difference Xᵢ − Yᵢ then bounds this sum by ∑ ‖Xᵢ‖². Application to the
+weighted defect needs the action and the values on the Bessel subgroup,
+plus the arithmetic energy estimate for the restricted family.

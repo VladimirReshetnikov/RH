@@ -35,11 +35,12 @@ open RationalDivision (add_zero_left rationalEq_symm rationalEq_recode rationalE
 open GaussianRationalSyntheticBounds (add_monotone natCode_multiply natCode_congr)
 open RationalEnergyComparison (cancel_double relax_upper)
 
-theorem inner_bound {G H X Y m s : PTm n}
+theorem twice_inner {G H X Y m s : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
-    (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
-    (h : Γ ⊢[PRAAx] rationalLE (hsNormSq G H X m s) (hsNormSq G H Y m s)) :
-    Γ ⊢[PRAAx] rationalLE (hsInner G H Y X m s) (hsNormSq G H Y m s) := by
+    (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s) :
+    Γ ⊢[PRAAx] rationalLE
+      (RationalArithmetic.add (hsInner G H Y X m s) (hsInner G H Y X m s))
+      (RationalArithmetic.add (hsNormSq G H Y m s) (hsNormSq G H X m s)) := by
   let D := matSub Y X m s
   let B (U V : PTm n) := hsInner G H U V m s
   have eq := matAdd_sub_cancel (Γ := Γ) Y X m s
@@ -57,7 +58,17 @@ theorem inner_bound {G H X Y m s : PTm n}
     (add_monotone _ _ _ _ dx (reflexive _))
   have sum := (add_congr (add_commutative _ (B Y X)) (.eqRefl (B X X))).eqTrans
     ((add_associative _ _ _).eqTrans (add_congr (.eqRefl _) (left X)))
-  exact cancel_double (rationalLE_congr sum (.eqRefl _) (add_monotone _ _ _ _ pair h))
+  exact rationalLE_congr sum (.eqRefl _) (add_monotone _ _ _ _ pair (reflexive _))
+
+theorem inner_bound {G H X Y m s : PTm n}
+    (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
+    (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
+    (h : Γ ⊢[PRAAx] rationalLE (hsNormSq G H X m s) (hsNormSq G H Y m s)) :
+    Γ ⊢[PRAAx] rationalLE (hsInner G H Y X m s) (hsNormSq G H Y m s) := by
+  exact cancel_double (transitive (twice_inner gs gp hs hp)
+    (add_monotone _ _ _ _ (reflexive _) h))
+
+#print axioms twice_inner
 
 #print axioms inner_bound
 
