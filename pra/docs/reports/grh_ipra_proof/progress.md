@@ -2442,3 +2442,14 @@ multiplication must give permutations of the finite index set compatible
 with the action. The proof transports an arbitrary row to the original
 block and then bounds the outer average. The constant stays 9.
 This leaves the numerical bound on that single sum to prove.
+
+## Select actual columns using moments of a comparison map
+
+[pool_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolSelection.lean)
+separates the reference operator P A Q from the candidate matrix Y.
+It suffices to give C with Y C = P A Q and target containment for
+the candidates. Each rank comparison uses the same current subspace,
+so the choices for the two maps need not agree at any step.
+The witness C is absent from the selector. Its denominators do not
+enter the tested columns. The original constants and translate count
+survive even for a redundant candidate pool.
