@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkRatio
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkRatio
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 
 /-! Clear the mass and degree denominators in the source and
@@ -34,16 +35,6 @@ ipra_subst unipotent
 ipra_subst source
 ipra_subst scale [fact]
 ipra_subst dimensions
-
-theorem cancel (G d L B P H U V Y W : PTm n)
-    (hw : Γ ⊢[PRAAx] le one W)
-    (bessel : Γ ⊢[PRAAx] le B (H*U))
-    (src : Γ ⊢[PRAAx] le (H*V) (d*W))
-    (tgt : Γ ⊢[PRAAx] le (L*W) (G*Y))
-    (ratio : Γ ⊢[PRAAx] le (P*(U*Y)) V) :
-    Γ ⊢[PRAAx] le (P*(B*L)) (G*d) := by
-  apply Common.mul_cancel_le hw
-  ipra_le 𝔞 P*𝔞 B*sl tgt + 𝔞 P*𝔞 G*𝔞 Y*sl bessel + 𝔞 H*𝔞 G*sl ratio + 𝔞 G*sl src
 
 theorem room (G d L B b M N k f ρ H C X Y W : PTm n)
     (hb : Γ ⊢[PRAAx] le one b)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkCardinal
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkCardinal
 
 /-! The arithmetic of the lower moment ratio. A quarter of a power
 of b allows clearing the 15/2 main exponent and its error together.
@@ -48,6 +48,17 @@ theorem lower (b M w X Y Z : PTm n)
       (mul_le_mul_right _ (exponent b M w hb hm))
   exact Common.le_of_sq_le (Common.le_of_sq_le (le_congr (four _) (four _) t))
 
+theorem cancel (G d L B P H U V Y W : PTm n)
+    (hw : Γ ⊢[PRAAx] le one W)
+    (bessel : Γ ⊢[PRAAx] le B (H*U))
+    (src : Γ ⊢[PRAAx] le (H*V) (d*W))
+    (tgt : Γ ⊢[PRAAx] le (L*W) (G*Y))
+    (ratio : Γ ⊢[PRAAx] le (P*(U*Y)) V) :
+    Γ ⊢[PRAAx] le (P*(B*L)) (G*d) := by
+  apply Common.mul_cancel_le hw
+  ipra_le 𝔞 P*𝔞 B*sl tgt + 𝔞 P*𝔞 G*𝔞 Y*sl bessel + 𝔞 H*𝔞 G*sl ratio + 𝔞 G*sl src
+
 #print axioms lower
+#print axioms cancel
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkRatio

@@ -2778,3 +2778,20 @@ columns enter the local cost and size tests.
 also permits a rectangular change of source coordinates intertwining
 the two difference maps. A rational realization of the arithmetic
 normalization or an appropriate change of coordinates is still needed.
+
+## Use the dimension estimates twice in the orbit bound
+
+[check_from_links](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicLinkTests.lean)
+derives the orbit test used by the basis selection theorem. The
+dimension comparison bounds the full capacity of the scalar labels
+before any counting. That pays for the identity term in both cases.
+The terminal case also uses a decoder to count scalar elements.
+
+[charge_identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLinkMoments.lean)
+uses the saving of k f powers on mixed pairs and forty powers on
+the cutoff error. It needs k f at least forty. Both losses are
+relative to the same identity contribution B s.
+
+The dimension comparison, rank bounds, labels, minor tests and
+arithmetic moment estimates remain inputs. In particular the
+diagonal contribution must count only eligible links.

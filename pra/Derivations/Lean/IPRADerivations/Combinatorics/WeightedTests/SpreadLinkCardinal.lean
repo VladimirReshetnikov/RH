@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkLabels
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkLabels
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerScore
 
 /-! Price the labels of the scalar cosets. The label consists of
@@ -35,6 +35,17 @@ def space (b k f G d L B : PTm n) := le (pw b (num 11*(k*f))*(B*L)) (G*d)
 
 ipra_subst space
 
+theorem capacity (rank : PTm 2) (G d L b k f M B i z : PTm n)
+    (hb : Γ ⊢[PRAAx] le (num 9) b) (hk : Γ ⊢[PRAAx] le (num 5) k)
+    (hf : Γ ⊢[PRAAx] le one f) (hr : Γ ⊢[PRAAx] le (inst2 rank i z) f)
+    (hm : Γ ⊢[PRAAx] le M (pw b (num 23)))
+    (room : Γ ⊢[PRAAx] space b k f G d L B) :
+    Γ ⊢[PRAAx] le (num 4*multiplier rank b k z i L*(pw M f*B)) (G*d) := by
+  have h := reserve b k f _ M hb hk hf hr hm
+  refine le_trans ?_ room
+  unfold multiplier
+  exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (B*L) h)
+
 theorem price (save load fixer scalar rank : PTm 2) (G d L b k f M B i z u x : PTm n)
     (hb : Γ ⊢[PRAAx] le (num 9) b) (hk : Γ ⊢[PRAAx] le (num 5) k)
     (hf : Γ ⊢[PRAAx] le one f) (hr : Γ ⊢[PRAAx] le (inst2 rank i z) f)
@@ -42,11 +53,18 @@ theorem price (save load fixer scalar rank : PTm 2) (G d L b k f M B i z u x : P
     (room : Γ ⊢[PRAAx] space b k f G d L B)
     (lab : Γ ⊢[PRAAx] labels save load fixer scalar (pw M f*B) G (pairT i z) u x) :
     Γ ⊢[PRAAx] le (num 4*multiplier rank b k z i L*total fixer scalar G (pairT i z) u) (G*d) := by
-  have h := reserve b k f _ M hb hk hf hr hm
-  refine le_trans (mul_le_mul_left _ (count _ _ _ _ _ _ _ _ _ lab)) (le_trans ?_ room)
-  unfold multiplier
-  exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (B*L) h)
+  exact le_trans (mul_le_mul_left _ (count _ _ _ _ _ _ _ _ _ lab))
+    (capacity rank G d L b k f M B i z hb hk hf hr hm room)
 
+theorem identity_cost {P M f B G d : PTm n}
+    (hm : Γ ⊢[PRAAx] le one M)
+    (cap : Γ ⊢[PRAAx] le (num 4*P*(pw M f*B)) (G*d)) :
+    Γ ⊢[PRAAx] le (P*(B*d)) (G*(d*d)) := by
+  have h := pw_one_le hm f
+  ipra_le 𝔞 d*sl cap + 4*𝔞 P*𝔞 B*𝔞 d*sl h + 3*𝔞 P*𝔞 B*𝔞 d
+
+#print axioms capacity
 #print axioms price
+#print axioms identity_cost
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkLabels

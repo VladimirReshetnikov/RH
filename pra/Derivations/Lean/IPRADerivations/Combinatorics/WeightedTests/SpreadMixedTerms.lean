@@ -14,6 +14,14 @@ open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem mixed_charge {T D I P L Q F C A : PTm n}
+    (ht : Γ ⊢[PRAAx] le one T) (hd : Γ ⊢[PRAAx] le D T)
+    (size : Γ ⊢[PRAAx] le (P*I) A)
+    (pairs : Γ ⊢[PRAAx] le (T*(Q*L)) (T*(F*C)+Q*(F*I))) :
+    Γ ⊢[PRAAx] le (D*(Q*(P*L))) (D*(F*(P*C))+Q*(F*A)) := by
+  apply Common.mul_cancel_le ht
+  ipra_le 𝔞 D*𝔞 P*sl pairs + 𝔞 D*𝔞 Q*𝔞 F*sl size + 𝔞 Q*𝔞 F*𝔞 A*sl hd
+
 theorem mixed_terms {a c P L F B Q A T : PTm n}
     (ht : Γ ⊢[PRAAx] le one T) (hq : Γ ⊢[PRAAx] le one Q)
     (room : Γ ⊢[PRAAx] le (two*a) T)
@@ -44,6 +52,7 @@ theorem mixed_budget {a c P L R F E B Q A b : PTm n}
   exact .andI (mixed_terms (pw_one_le pos _) hq room main mixed)
     (le_trans (mul_le_mul_right _ (pw_le_pw_exp pos (by ipra_le!))) cut)
 
+#print axioms mixed_charge
 #print axioms mixed_room
 #print axioms mixed_budget
 

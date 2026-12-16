@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjection
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueKernel
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 
 /-! A finite bound for the number of scalar elements in a fixer.
 A selected element is recovered from its label, encoding the tuple
