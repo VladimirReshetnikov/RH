@@ -5129,3 +5129,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Constructing the full split action
 
 [frameScalars](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitScalarBlocks.lean) stacks the action on the conjugate dual, the middle summand and the free module. Both the projection equations and the compatibility of the middle inclusion follow for the computed action in iPRA.
+
+## Constructing the middle scalar action
+
+[retract_inclusion and retract_projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLatticeCoordinates.lean) construct the action on a retract of a free module. Its coordinate dimension can differ from the dimension of the surrounding space. [balanced_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLatticeForms.lean) transfers a trace form with regular coefficient blocks to those coordinates.
