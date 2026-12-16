@@ -2052,7 +2052,7 @@ The estimates for an actual W and the joint budget remain open.
 
 ## The auxiliary lifting lemma and its converse
 
-[The lift bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLift.lean)
+[The lift bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalLifting.lean)
 applies to p-integral combinations W = CT of the given rows with WY = 0
 and WZ integral and nonsingular. The filtered defect is at most the
 valuation of det(WZ). [The minimizing coefficients](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOptimalKernelLift.lean)

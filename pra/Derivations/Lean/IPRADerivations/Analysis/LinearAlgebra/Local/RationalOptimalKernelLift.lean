@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelLift
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGramDefect
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 
 /-! # An auxiliary lift attaining the filtered defect
 
@@ -86,8 +87,8 @@ theorem kernel_lift_minimum (p T C Y Z M u c : PTm n)
       (liftCost p T C Z M u c) := by
   have best := optimal_kernel_lift p T Y Z M u c hp size rank basis
   exact PolynomialBisection.zle_congr (ZT.toZ_eq best.andE₂).symm rfl
-    (filtered_kernel_lift p T C Y Z M u c hp size rank basis test.andE₁ test.andE₂.andE₁
-      test.andE₂.andE₂.andE₁ test.andE₂.andE₂.andE₂)
+    (RationalLocalLifting.focused_lifting_defect_le p T Y Z C M u c hp size rank basis
+      test.andE₁ test.andE₂.andE₂.andE₁ test.andE₂.andE₁ test.andE₂.andE₂.andE₂)
 
 #print axioms optimal_kernel_lift
 #print axioms kernel_lift_minimum
