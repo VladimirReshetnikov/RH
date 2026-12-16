@@ -2187,3 +2187,14 @@ Conversely tensor_constraints proves that every such combination
 satisfies all the line conditions. This settles the integral spanning
 claim on a product grid. Identifying the actual ramified source with
 such coordinates, including any stabilizers, is a separate obligation.
+
+## Exact rational kernel and factorization
+
+[The matrix solver](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/RationalDifferenceRecovery.lean)
+proves kernel_iff_solved in iPRA. Write X for the short difference
+matrix. All line tests on a rectangular matrix Y vanish precisely when
+X times the computed coefficient matrix equals Y. An arbitrary supplied
+common denominator D works, and solveAt_integral preserves integrality
+at each prime avoiding D. The default solver clears the transposed input
+to compute a common scale. No bound for the intended RH maps follows
+from this factorization alone.
