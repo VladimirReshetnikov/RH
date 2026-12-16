@@ -2765,3 +2765,16 @@ for matching links. [Weighted square bounds](../../../Derivations/Lean/IPRADeriv
 leave room for the mixed contribution while preserving the final
 factor 1 + 9/b⁴. Establishing the link and error estimates for the
 arithmetic data is a separate problem.
+
+## Account for a separate analytic normalization
+
+[tested_scaled](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean)
+selects translates of the actual projected differences of Z. If the
+analytic map A is a rational scalar multiple of Z, the section and
+the containment of the pool are proved internally. Only the actual
+columns enter the local cost and size tests.
+
+[comparison_span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicComparison.lean)
+also permits a rectangular change of source coordinates intertwining
+the two difference maps. A rational realization of the arithmetic
+normalization or an appropriate change of coordinates is still needed.

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicDirect
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
 
@@ -39,7 +40,11 @@ open RationalIndependentColumns (columnCap imageCaps inside)
 
 open RationalProjectedEnergy (OrbitTests)
 
-theorem tested_from_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests 1)
+open RationalCyclicAction (candidates product comparisonSection comparison_span scaled_columns)
+open RationalProjectedEnergy (projected_inside)
+open RationalLocalInversion (scaleMat scalarMat)
+
+variable (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests 1)
     (G H E F A T N m s v y w z f ℓ J R L α β Y C k : PTm 1)
     (srcF : Γ ⊢[PRAAx] source S.leftModulus S.twist)
     (srcG : Γ ⊢[PRAAx] source S.rightModulus S.twist)
@@ -59,6 +64,11 @@ theorem tested_from_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTe
     (otherPlace : Γ ⊢[PRAAx] D'.estimates U G H F A m s (base S n t) N y)
     (ref : Γ ⊢[PRAAx] D.reference U G H A m s y)
     (orbit : Γ ⊢[PRAAx] O.check U q G H A N m s v (base S n t) y w)
+
+include srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+  firstPlace otherPlace ref orbit
+
+theorem tested_from_orbit
     (sub : Γ ⊢[PRAAx] inside U (matMul E F m m m) Y N m k y)
     (factor : Γ ⊢[PRAAx] matEq (matMul Y C m k s)
       (matMul (matMul E F m m m) (matMul A (sourceProjection H T s f) m s s) m m s) m s)
@@ -83,6 +93,35 @@ theorem tested_from_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTe
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
     firstPlace otherPlace ref second sub factor primeℓ caps cost
 
+/-- Take the translated differences of the unnormalized map Z as the actual pool. -/
+theorem tested_scaled (Z ρ : PTm 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    (caps : Γ ⊢[PRAAx] imageCaps (translateBlockBody U) J R L N m s
+      (greedy199Param G zero (candidates (matMul E F m m m) Z T m s f) m s y) α)
+    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m s
+      (greedy199Param G zero (candidates (matMul E F m m m) Z T m s f) m s y) β) :
+    let P := matMul E F m m m
+    let Y := candidates P Z T m s f
+    let x := greedy199Param G zero Y m s y
+    let a := retained H T s f
+    let j := greedyStepCount199 v a (baseLogNum S n t M) (baseLogDen S n t M)
+    let r := greedyRank (translateBlockBody U) G N m s x j
+    let B := greedyBasis (translateBlockBody U) G N m s x j
+    let W := matMul R B L m r
+    Γ ⊢[PRAAx] rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
+      columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
+  let P := matMul E F m m m
+  let pool := candidates P Z T m s f
+  let change := comparisonSection H T (scalarMat ρ s) s s (succ z) f
+  have sub := projected_inside U (matMul Z (product T s f) m s s) s pr comm
+  have factor := comparison_span P hs hp (Common.one_le_succ z) e per (scaled_columns T f eq)
+  exact tested_from_orbit S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L α β pool change s
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref orbit sub factor primeℓ caps cost
+
 #print axioms tested_from_orbit
+#print axioms tested_scaled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedOrbit

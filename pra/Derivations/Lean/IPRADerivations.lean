@@ -17526,6 +17526,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySpan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyPoolStep
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyPoolSelection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPool
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicComparison
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicLoss
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPoolSelection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyDimension
