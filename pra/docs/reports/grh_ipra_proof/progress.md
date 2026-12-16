@@ -3635,3 +3635,17 @@ cancels both torsion factors. This gives the integer inequality used to
 bound a pair's contribution. The two discriminant splittings, the upper
 bounds on the self determinants and the lower bound on the cross
 determinant remain inputs.
+
+## Bound a scaled integral pairing and compare positive Gram forms
+
+[scaled_det_square](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalScaledIntegerDeterminant.lean)
+gives the lower bound M^(2m) in dimension m for a pairing matrix
+that is M times a nonsingular integer matrix. The square becomes
+the squared modulus after embedding into the Gaussian rationals.
+
+[determinant_le_of_gram_add](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMetricGramOrder.lean)
+compares two positive forms whose difference is a Gram matrix.
+Diagonalizing the upper form makes Hadamard's bound exact on that
+side. The matrix parallelogram identity expresses four times a common
+Gram matrix as the sum of the Grams of the difference and the sum.
+These results still need to be applied to the actual pairing data.
