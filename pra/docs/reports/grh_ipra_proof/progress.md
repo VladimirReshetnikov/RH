@@ -4117,3 +4117,7 @@ lattice data. Deriving these geometric inputs remains separate.
 ## Preserve the exceptional determinant factor on the diagonal
 
 [Side.diagonal_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDiagonalGain.lean) handles equal isometries by reducing the empty tail determinant to one and keeping a lower bound z for each selected determinant throughout the Cauchy–Schwarz and splitting estimates. It gives the gain at z with no tail divisibility premise. [rows_lower](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMeetRows.lean) supplies a determinant bound from a congruence between two row blocks at full width. The congruence and full width still require justification for the intended geometric data.
+
+## Obtain the diagonal gain factor before making either lattice cut
+
+[CutData.diagonal_side](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDiagonalSide.lean) accepts a left factorization of the integral test map on the original lift. For equal maps the tail is empty. A positive scaled Gram determinant supplies the test map with a right inverse, so its rank on the exceptional block is exactly the number of rows. The factor survives both integral changes and full selection, giving the required determinant lower bound without a premise on the selected minor. The original factorization and the scaled Gram identity remain geometric inputs.

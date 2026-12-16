@@ -17705,6 +17705,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmptyTail
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMeetRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonLabel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiagonalGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFullCut
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestSurjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedFactors
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedMinor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiagonalSide
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
