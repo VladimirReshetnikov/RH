@@ -5277,3 +5277,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Counting by injection between filtered lists
 
 [FilteredImageBound](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredImageBound.lean) proves a general iPRA comparison of two finite counts. Only retained rows need bounded, distinct images passing the second test. Ranking those images gives an injection into the target count, including when the source is empty.
+
+## Computed upper bound for the frame mark
+
+[The relative program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetImage.lean) maps each retained matrix key into the member list. [Injection into that list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetCount.lean) bounds the position of a basis lift strictly by its length. [The resulting mark bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeMarkBound.lean) uses only the fixed form and action codes, columns and dimensions. A separate estimate of the modular stabilizer count is still needed.
