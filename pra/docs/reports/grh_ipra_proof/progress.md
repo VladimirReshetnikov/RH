@@ -2811,3 +2811,17 @@ sums the resulting inequalities over the selected group elements,
 using separate denominators for the diagonal and error. The input
 still includes the split into pieces, bounds on cross pairings,
 denominator data and arithmetic estimates for the three sums.
+
+## Construct the link weights from one family
+
+[computed_pieces](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLinkCharges.lean)
+builds the cut family by summing the pieces. It computes both sets
+of natural weights with positive denominators. Each residual costs
+the positive part of the pairing with the other pieces. At index
+zero the pairing uses the whole sum.
+
+[check_from_sums](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicLinkTests.lean)
+now takes the matrices and the three scalar tests in the applicable
+branch. The branch determines the portion on which the diagonal,
+mixed terms and cutoff error are measured. All three bounds and
+the arithmetic construction of the pieces are still needed.
