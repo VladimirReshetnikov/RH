@@ -5213,3 +5213,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Compare coset labels by position
 
 [The finite coset test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetMatch.lean) requires integral representatives, membership of the identity and closure under products. The two matrix changes must belong to the reduced stabilizer. These hypotheses and equal positions now give equal residues. Constructing the particular table and proving its membership tests for the orbit calculation remain open.
+
+## Extract the two changes before identifying the contexts
+
+[Collision transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetCollision.lean) reads both source forms independently, with the two context tags still distinct. [The catalogue criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetSources.lean) asks that inverse integral isometries between listed source types fixing the columns and respecting scalars reduce into the membership test. It makes no reference to a search or to the equality of two scores.
