@@ -12,7 +12,7 @@ A word encodes coefficients as digits, with the constant coefficient first. At w
 - [Power-basis products](MonicPower.lean) and [multiplication in a monic quotient](ReducedProduct.lean) give an associative product independent of excess working width.
 - [Excluding proper divisors](IrreducibleCertificate.lean) verifies the [irreducibility test and bounded search](IrreducibleSearch.lean). [Inversion](PrimePolynomialInverse.lean) gives cancellation by a nonzero element.
 - [Linear factors](FirstLayerRead.lean) give the [root count](RootCount.lean). Over a prime field, the number of roots of `X^m − 1` for positive `m` is `gcd(m, p − 1)`.
-- [Quadratic irreducibility](QuadraticIrreducible.lean) follows by excluding residue roots of `X² + c`. The test works with `c` reduced modulo the base. Over a prime field, [the logarithm of −c](QuadraticLog.lean) is odd when the test excludes all roots.
+- [Quadratic irreducibility](QuadraticIrreducible.lean) follows by excluding residue roots of `X² + c`. The test works with `c` reduced modulo the base. Over a prime field, [the logarithm of −c](QuadraticLog.lean) is odd when the test excludes all roots. [NegativeSeven](NegativeSeven.lean) supplies the test for c = 7 at numeral primes in three classes modulo 28.
 - [Weighted binomials](WeightedBinomial.lean) encode X^D − pu and show that the low coefficients vanish modulo p. [Double negation](DivUnique.lean) recovers every word within its width.
 - [Binomial reduction](BinomialReduction.lean) computes the [defining monic remainder](MonicRemainder.lean). [Projection to a smaller modulus](MonicProjection.lean) preserves [products](MonicProjectionProduct.lean) and kills the constant of the [signed binomial](BinomialProjection.lean) in characteristic p.
 

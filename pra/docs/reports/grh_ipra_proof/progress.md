@@ -1823,3 +1823,14 @@ shows that excluding roots of X²+c forces the logarithm of −c to be odd.
 lifts the equality up to a square at every positive precision for odd p.
 These are the scalar identities for constructing the quartic change
 of scale uniformly.
+
+[RepresentedSquare.all_units](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarSquareClass.lean)
+constructs a fixed coefficient squaring to an arbitrary scalar unit
+when a root of a nonsquare is available. The prime, scalar and
+precision are iPRA terms. The argument first recovers a square root
+of the primitive lift from an odd logarithm.
+[septic_square_integer_at](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareInteger.lean)
+now gives the scale, its inverse and the weighted integer rows under
+internal primality, p ≡ 1 mod 4, the root exclusion for X²+7, and
+the curve and weight equations. The action giving the correction
+program still uses an external prime.

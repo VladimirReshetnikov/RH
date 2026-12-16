@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.DividedPowers.SepticInternalTests
-import IPRADerivations.Algebra.NegativeSevenResidue
+import IPRADerivations.Algebra.PolynomialWords.NegativeSeven
 import IPRADerivations.Algebra.FiniteSeries.QuadraticOrbit
 
 /-! # A separated Fourier root in the quartic algebra
@@ -20,8 +20,8 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (quarter_prime_bounds not_dvd_of_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree inert_square)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_le num_remainder)
-open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot noRoot_numeral noRoot_not_dvd)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_le)
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot septic_square_conditions noRoot_not_dvd)
 open TableRing
 open Coefficients MonicCoefficients
 open LeanProofs.IPRA.PTm (num)
@@ -63,12 +63,8 @@ theorem septic_square_orbit {p₀ : ℕ} (hp : p₀.Prime)
     let δ := pred q * num 63
     let T := fourthRelation q p D s u δ
     ∃ Z : PTm n, Γ ⊢[PRAAx] orbitSeed p k F T t Z D := by
-  haveI : Fact p₀.Prime := ⟨hp⟩
-  obtain ⟨mod4,ns⟩ := nonsquare_neg_seven_one.mpr residue
-  have h4 := num_remainder (Γ := Γ) p₀ 4 (by decide)
-  rw [mod4] at h4
-  exact septic_square_orbit_at (num p₀) k s t u (num_prime hp) h4
-    (noRoot_numeral (c := 7) hp.pos (by simpa using ns)) hk
+  have tests := septic_square_conditions (Γ := Γ) hp residue
+  exact septic_square_orbit_at (num p₀) k s t u (num_prime hp) tests.andE₁ tests.andE₂ hk
 
 #print axioms septic_square_orbit_at
 #print axioms septic_square_orbit

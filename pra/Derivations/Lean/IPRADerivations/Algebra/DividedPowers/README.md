@@ -697,6 +697,14 @@ degree-seven map.
 
 [TablePolynomialScalar](TablePolynomialScalar.lean) interprets an integer polynomial on scalar codes. The [contractive iteration](../../AnalyticNumberTheory/ModularArithmetic/ContractiveIteration.lean) then gives a solution of x = b + pH(x) modulo p^k for a variable precision term k.
 
+[ScalarSquareClass](ScalarSquareClass.lean) constructs a square root of
+every scalar unit in a positive-length table containing a square root
+of a nonsquare. At an odd internal prime it first recovers a root of
+the primitive lift, then raises that root to a bounded logarithm and
+cancels an explicit square factor. [SepticSquareInteger](SepticSquareInteger.lean)
+uses this construction at every positive precision for the change of
+scale and the rescaled integer recurrence.
+
 [ScalarSquareExtension](ScalarSquareExtension.lean) takes square roots
 of unit ratios at an odd prime in an algebra containing a square root
 of a nonsquare residue. [SepticSquareScale](SepticSquareScale.lean)

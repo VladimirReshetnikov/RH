@@ -2206,6 +2206,8 @@ import IPRADerivations.Algebra.DividedPowers.TablePolynomialScalar
 import IPRADerivations.Algebra.HenselContraction
 import IPRADerivations.Algebra.DividedPowers.TableHensel
 import IPRADerivations.Algebra.DividedPowers.ScalarSquareExtension
+import IPRADerivations.Algebra.DividedPowers.ScalarSquareClass
+import IPRADerivations.Algebra.PolynomialWords.NegativeSeven
 import IPRADerivations.Algebra.DividedPowers.SepticSquareScale
 import IPRADerivations.Algebra.FractionLift
 import IPRADerivations.Algebra.DividedPowers.TableScalarUnits
