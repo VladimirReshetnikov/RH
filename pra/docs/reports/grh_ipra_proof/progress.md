@@ -2990,3 +2990,15 @@ and its converse identify the zero form with a zero matrix product.
 now computes the form from the rows and proves its linearity.
 The application must identify the orbit pairing with the reduced
 coordinate pairing and verify the two stabilizer refinements.
+
+## Use the computed matrix tests at a chosen place
+
+[openRow_of_mask and mask_of_openRow](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMatrixOpen.lean)
+prove both implications for the computed weight. Over the prime field
+the rows of nonzero weight are precisely the ones with trivial matrix
+kernel at every tested width. The converse only needs modulus at least two.
+
+[check_from_forms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicLinkForms.lean)
+feeds the matrix version of the orbit estimates into the dimension
+comparison. The matrix entries, pairing and refinements, the estimates
+on the open and terminal sums and the level data remain inputs.

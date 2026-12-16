@@ -228,6 +228,8 @@ gives the required closure.
 come from the first input with nonzero value and its normalization.
 [Packed matrix evaluation](../../Combinatorics/WeightedTests/SpreadMatrixForm.lean)
 supplies the linearity laws directly from the matrix rows.
+[Open rows](../../Combinatorics/WeightedTests/SpreadMatrixOpen.lean)
+have trivial kernel at every tested width.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)
