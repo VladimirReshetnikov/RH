@@ -18982,3 +18982,6 @@ import IPRADerivations.Algebra.FiniteSeries.CoordinateQuotient
 import IPRADerivations.Algebra.FiniteSeries.EvaluationDescent
 import IPRADerivations.Algebra.FiniteSeries.LowestRow
 import IPRADerivations.Algebra.DividedPowers.TranslatedCommutation
+import IPRADerivations.Algebra.DividedPowers.ProjectedCommutation
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitiveFrobenius
+import IPRADerivations.Algebra.FiniteSeries.PrimeSquareVanishing
