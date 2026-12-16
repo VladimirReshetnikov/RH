@@ -44,17 +44,13 @@ theorem at_row {mix : Bool} {r : PairRow n} {x : Cut n}
     ipra_rw* [hk,hf,hm,hn] using [PairData.subst_sizeTest,Gauges.subst_peak]
     exact test
 
-theorem row_costs {mix : Bool} {r : PairRow n} {e e' : MomentEvidence n}
-    (h : Γ ⊢[PRAAx] s.ready H) (clear : Γ ⊢[PRAAx] r.cleared)
+theorem row_costs {mix : Bool} {r : PairRow n}
+    (h : Γ ⊢[PRAAx] s.ready H)
     (cal : Γ ⊢[PRAAx] s.calibrated r)
-    (left : Γ ⊢[PRAAx] s.termChecks mix e r r.x.cut H A)
-    (right : Γ ⊢[PRAAx] s.termChecks mix e' r r.y.cut H E) :
+    (left : Γ ⊢[PRAAx] s.termChecks mix r r.x.cut H A)
+    (right : Γ ⊢[PRAAx] s.termChecks mix r r.y.cut H E) :
     Γ ⊢[PRAAx] s.rate mix r r.x.cut H A ⋏ s.rate mix r r.y.cut H E := by
-  unfold PairRow.cleared at clear
-  ipra_rcases clear as ⟨ht,x,y⟩
-  have ix := OrderTactics.one_le_of_mul_left (le_congr (.eqRefl _) x ht)
-  have iy := OrderTactics.one_le_of_mul_left (le_congr (.eqRefl _) y ht)
-  exact .andI (at_row cal (rate_of_checks h ix left)) (at_row cal (rate_of_checks h iy right))
+  exact .andI (at_row cal (rate_of_checks h left)) (at_row cal (rate_of_checks h right))
 
 #print axioms row_costs
 

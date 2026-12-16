@@ -5,8 +5,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLis
 /-! # Verify the ordinary orbit tests from local matrix estimates
 
 Use the common dimension comparison once, then shift its consequences
-to each retained row. The two terms may use different decompositions,
-place data, and quadratures. The reference moments supply positivity
+to each retained row. Each term uses its own cut to choose
+one of two explicit norm bounds. The reference moments supply positivity
 of the class count and the computed ranges supply positivity of the
 mark count even if both masks are empty. -/
 
@@ -37,7 +37,7 @@ open SpreadLinkPrincipal (first second)
 open FinalLevelPlaceCount (fullCount)
 
 open LeanProofs.IPRA.Analysis.RationalMatrixFamilies
-open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow MomentEvidence MomentParameters)
+open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow MomentParameters)
 
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
@@ -47,7 +47,6 @@ open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
-    (eL eR eL' eR' : MomentEvidence 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ : PTm 1)
@@ -101,8 +100,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       le one v ⟶
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
-      params.tableChecks true low eL eR X₀ (out I) (row I) (col I) H J₁ u₁ w₀ ⟶
-      params.tableChecks false high eL' eR' X₀ (out I') (row I') (col I') H J₂ u₂ w₀ ⟶
+      params.tableChecks true low X₀ (out I) (row I) (col I) H J₁ u₁ w₀ ⟶
+      params.tableChecks false high X₀ (out I') (row I') (col I') H J₂ u₂ w₀ ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
@@ -129,8 +128,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       change _ ⊢[PRAAx] le J (pw (k+X*b) (k*fullCount σ.leftModulus X))
       rw [places]
       exact coord)
-  have ls := MomentParameters.mixed_sizes ready lo l
-  have ds := MomentParameters.diagonal_sizes ready hi d
+  have ls := MomentParameters.mixed_sizes ready l
+  have ds := MomentParameters.diagonal_sizes ready d
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rates := (orbit.impE lo).impE hi

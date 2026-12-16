@@ -18134,6 +18134,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentSizeOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentParameters
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentMinor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentHalfPower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpenPrice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpenSum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpen
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCases
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTransport
