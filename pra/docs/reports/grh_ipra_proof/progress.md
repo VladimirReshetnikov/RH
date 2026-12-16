@@ -4851,3 +4851,9 @@ The geometric argument must supply the actual constraint, the ambient columns af
 [The lift family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramResidueFamily.lean) now computes its matrix as Xᵀ G X. [A collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramResidueLift.lean) supplies an integral vector in the span of the columns of X whose pairing against X is the original difference. This is the linear equation needed for the move aligning lifts.
 
 [The index estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramResidueBound.lean) factors out the field discriminant from a trace determinant bound. Its application still needs the order data and the actual column family with that bound. The unipotent move using the resulting vector remains to be constructed.
+
+## Assemble integral corrections for the frame comparison
+
+[Recover the correction matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramCorrection.lean) from a list of Gram residue collisions with a variable number of columns. Both frame counts now supply its integrality and the equation P E = U − V.
+
+[The common fiber theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFiberAlignment.lean) moves A to A − E J when P A = U J and P B = V J. The difference from B is then in the kernel of P. The application must still realize the change by a permissible group action and justify the complement comparisons for the moved columns.
