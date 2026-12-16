@@ -4477,3 +4477,17 @@ uses `minor * L`. Multiplying both inputs of the trace norm identity by
 `L` preserves it. The cost of that scaling in the counting estimates,
 the actual integral frames and the reduction by the common isotropic
 subspace still need to be handled.
+
+## Counting a scalar norm on each field subspace
+
+[RationalBlockRank.image_volume](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockImageVolume.lean)
+uses the block rank scan to evaluate the determinant of multiplication
+by a field element in any rational basis spanning the same image.
+The rational dimension is the field degree times the pivot count.
+The determinant is the scalar norm raised to that count.
+[image_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockImageIndex.lean)
+computes the positive integral quotient of a nonsingular pairing
+when the metric factors through such a scalar and both pairings are
+integral. Applying this to the trace discriminant requires the
+factorization of the trace form and the field span of the actual
+columns.
