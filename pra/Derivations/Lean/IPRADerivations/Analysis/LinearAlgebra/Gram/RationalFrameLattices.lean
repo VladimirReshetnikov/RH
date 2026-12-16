@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDivisibility
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameShortTransport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelFamilyDifferences
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameAnchor
 
@@ -18,7 +18,7 @@ open_ipra
 open RationalBlockRank (KernelFamily)
 open RationalCosetCode (Family)
 open RationalMetricPairing (GramFamily)
-open RationalSplitColumn (Motion)
+open RationalSplitColumn (Motion Padding)
 open FrameWords (index subst_index)
 
 structure FrameLattices where
@@ -27,6 +27,7 @@ structure FrameLattices where
   shared : PTm 2
   lift : GramFamily
   motion : Motion
+  padding : Padding
   coordinates : PTm 1
   complement : KernelFamily
   isotropic : Family
@@ -46,17 +47,20 @@ def regular (C : FrameLattices) (z b n j f : PTm q) :=
 def aligned (C : FrameLattices) (z y : PTm q) :=
   C.lift.sameInput z y ⋏ C.complement.sameInput z y ⋏ C.isotropic.aligned z y ⋏
     inst1 C.coordinates y ≐ inst1 C.coordinates z ⋏
-    inst1 C.motion.dimension y ≐ inst1 C.motion.dimension z
+    inst1 C.motion.dimension y ≐ inst1 C.motion.dimension z ⋏ C.padding.same C.complement z y
 
 def ready (C : FrameLattices) (z b n j f : PTm q) :=
-  C.regular z b n j f ⋏ C.motion.setup C.lift z ⋏ C.motion.realizes C.lift n z z
+  C.regular z b n j f ⋏ C.motion.setup C.lift z ⋏ C.motion.realizes C.lift n z z ⋏
+    C.padding.checks C.motion C.complement (inst1 C.coordinates z) n z
 
 def recorded (C : FrameLattices) (z a n : PTm q) :=
-  C.motion.moved C.lift n z a ⋏ C.motion.read C.lift C.complement (inst1 C.coordinates z) n z a
+  C.motion.moved C.lift n z a ⋏ C.motion.read C.lift C.complement (inst1 C.coordinates z) n z a ⋏
+    C.padding.short C.motion C.lift C.complement (inst1 C.coordinates z) n z z a
 
 def joined (C : FrameLattices) (z y a n : PTm q) :=
   C.motion.moved C.lift n z a ⋏ C.motion.moved C.lift n y a ⋏
-    C.motion.divided C.lift C.complement (inst1 C.coordinates z) (C.complement.multipliers n z y) n z y a ⋏
+    C.padding.realigned C.motion C.lift C.complement (inst1 C.coordinates z)
+      (C.complement.multipliers n z y) n z y a ⋏
     C.isotropic.equivalent (n*n) z y
 
 def identify (C : FrameLattices) (i k x a n f : PTm q) :=
@@ -67,10 +71,11 @@ def identify (C : FrameLattices) (i k x a n f : PTm q) :=
       (same C.shared (n*n) z y (two*f) ⟶ C.joined z y (pairT a x) n ⟶ i ≐ k)
 
 ipra_subst regular [Family.subst_regular,GramFamily.subst_checks,KernelFamily.subst_checks,subst_index]
-ipra_subst aligned [subst_inst1,Family.subst_aligned,GramFamily.subst_sameInput,KernelFamily.subst_sameInput]
-ipra_subst ready [subst_regular,Motion.subst_setup,Motion.subst_realizes]
-ipra_subst recorded [Motion.subst_moved,Motion.subst_read,subst_inst1]
-ipra_subst joined [Family.subst_equivalent,Motion.subst_moved,Motion.subst_divided,
+ipra_subst aligned [subst_inst1,Family.subst_aligned,GramFamily.subst_sameInput,KernelFamily.subst_sameInput,
+  Padding.subst_same]
+ipra_subst ready [subst_regular,Motion.subst_setup,Motion.subst_realizes,Padding.subst_checks,subst_inst1]
+ipra_subst recorded [Motion.subst_moved,Motion.subst_read,Padding.subst_short,subst_inst1]
+ipra_subst joined [Family.subst_equivalent,Motion.subst_moved,Padding.subst_realigned,
   KernelFamily.subst_multipliers,subst_inst1]
 ipra_subst identify [subst_same,subst_aligned,Motion.subst_realizes,subst_joined]
 
@@ -85,9 +90,9 @@ theorem move (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
   have residues := Family.equivalent_of_agree (GramFamily.regular left)
     (GramFamily.regular right) (GramFamily.aligned step.andE₁.andE₁) eq.andE₂.andE₂
   exact Motion.act hi.andE₂.andE₁ (GramFamily.recover (GramFamily.differences_of_labels left residues))
-    hi.andE₂.andE₂ step.andE₂.andE₁
+    hi.andE₂.andE₂.andE₁ step.andE₂.andE₁
 
-theorem unique (hi : Γ ⊢[PRAAx] C.regular (pairT i x) b n j f)
+theorem unique (hi : Γ ⊢[PRAAx] C.ready (pairT i x) b n j f)
     (hk : Γ ⊢[PRAAx] C.regular (pairT k x) b n j f)
     (geom : Γ ⊢[PRAAx] C.identify i k x a n f)
     (mi : Γ ⊢[PRAAx] C.recorded (pairT i x) (pairT a x) n)
@@ -98,18 +103,20 @@ theorem unique (hi : Γ ⊢[PRAAx] C.regular (pairT i x) b n j f)
   have step := (geom.impE rank).impE prod
   have a := step.andE₁
   have aligned := a.andE₂.andE₂
-  ipra_rcases aligned as ⟨isoBasis,coord,dim⟩
+  ipra_rcases aligned as ⟨isoBasis,coord,dim,pad⟩
   refine (step.andE₂.andE₂.impE shared).impE (.andI mi.andE₁ (.andI mk.andE₁ (.andI ?_ ?_)))
-  · have left := hi.andE₂.andE₁
+  · have left := hi.andE₁.andE₂.andE₁
     have right := hk.andE₂.andE₁
     have basis := a.andE₂.andE₁
     have ry := mk.andE₂
-    ipra_rw [coord] at ry using [Motion.subst_read,subst_inst1]
-    refine Motion.divide mi.andE₂ ry dim mi.andE₁ mk.andE₁ basis ?_
+    ipra_rw [coord] at ry using [Motion.subst_read,Padding.subst_short,subst_inst1]
+    refine Padding.realign hi.andE₂.andE₁ mi.andE₂.andE₁ hi.andE₂.andE₂.andE₂ left mi.andE₂.andE₂
+      (Padding.transport pad basis dim ry.andE₂) ?_
+    refine Motion.divide mi.andE₂.andE₁ ry.andE₁ dim mi.andE₁ mk.andE₁ basis ?_
     exact KernelFamily.differences_of_labels left basis (Family.equivalent_of_agree
       (KernelFamily.regular_of_checks left) (KernelFamily.regular_of_checks right)
       (KernelFamily.aligned_of_same basis) comp)
-  · exact Family.equivalent_of_agree hi.andE₂.andE₂ hk.andE₂.andE₂ isoBasis iso
+  · exact Family.equivalent_of_agree hi.andE₁.andE₂.andE₂ hk.andE₂.andE₂ isoBasis iso
 
 #print axioms move
 #print axioms unique

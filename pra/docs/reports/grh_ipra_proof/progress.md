@@ -4899,3 +4899,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## A second level transformation on normalized frames
 
 [Padding.realign](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRealignment.lean) embeds the recovered multiplier in the middle lattice and acts on the first transformed frame. It proves that the resulting transformation fixes the reference and that the two projections agree. This uses an integral embedding orthogonal to the reference with the projection as left inverse. It also requires the padding data, the two metric bounds and the projected difference from the kernel calculation. Equality of the isotropic parts remains separate.
+
+## Apply the second move in both frame counts
+
+[FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) uses a separate shortness bound at each row. Agreement on the padding data transports the other row's bound. The kernel residue now supplies a second level transformation fixing the reference and aligning the complement projections. The remaining identification implication takes this action and the isotropic congruence. This reduction still needs actual data for the row tests and the last implication, including the final isotropic comparison.

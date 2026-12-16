@@ -32,7 +32,8 @@ def comparisons (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
 def coordinatesAt (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
   let z := pairT i x
   let a := pairT (C.words.anchor K N x b n j f i) x
-  C.motion.read C.lift C.complement (inst1 C.coordinates z) n z a
+  C.motion.read C.lift C.complement (inst1 C.coordinates z) n z a ⋏
+    C.padding.short C.motion C.lift C.complement (inst1 C.coordinates z) n z z a
 
 def checks (C : FrameLattices) (K : PTm 2) (N x b n j f : PTm q) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (inst2 K (var 0) (Syn.shift x) ≐ zero) ⟶
@@ -46,7 +47,7 @@ def tests (C : FrameLattices) (K : PTm 2) (N x G b n j f : PTm q) :=
   C.words.ranks K N x n ⋏ C.words.bounded K N x G b n f ⋏ C.checks K N x b n j f
 
 ipra_subst comparisons [Syn.shift_subst,Syn.subst_shift,subst_identify,FrameWords.subst_anchor]
-ipra_subst coordinatesAt [Motion.subst_read,subst_inst1,FrameWords.subst_anchor]
+ipra_subst coordinatesAt [Motion.subst_read,RationalSplitColumn.Padding.subst_short,subst_inst1,FrameWords.subst_anchor]
 ipra_subst checks [Syn.shift_subst,Syn.subst_shift,subst_ready,subst_coordinatesAt,subst_comparisons]
 ipra_subst tests [FrameWords.subst_ranks,FrameWords.subst_bounded,subst_checks]
 
@@ -85,7 +86,7 @@ theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   have l := at_row h hi on
   have r := at_row h hk yes
-  refine unique l.andE₁.andE₁ r.andE₁.andE₁ (compare l.andE₂.andE₂ hk yes)
+  refine unique l.andE₁ r.andE₁.andE₁ (compare l.andE₂.andE₂ hk yes)
     (move_to_anchor sg pg ig hb hf hn h hi on) ?_ eq
   ipra_rw [FrameWords.same_anchor N on yes colors] using [subst_recorded]
   exact move_to_anchor sg pg ig hb hf hn h hk yes
