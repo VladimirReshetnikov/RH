@@ -3609,3 +3609,19 @@ The rate and changed-level arguments reuse
 [order reflection for powers](../../../Derivations/Lean/IPRADerivations/Foundations/ExponentOrder.lean).
 The [signed degree bound](../../../Derivations/Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedDegree.lean)
 now needs only the divisibility and ceiling arithmetic.
+
+## Restrict the difference of two rational maps
+
+[full_equalizer](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerRank.lean)
+detects agreement of the maps by the rank of their difference.
+[label_cases](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEqualizerLabels.lean)
+derives the mixed label alternatives from the two nullities and
+the restriction matrix, allowing dimensions in blocks of any
+positive width. For equal maps, the label is at most one. Getting
+label zero in the mixed test also uses the full domain on agreement.
+
+[restriction_dvd](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClearingRestriction.lean)
+proves divisibility of the restricted congruence index by the clearing
+determinant index from local matrix data. The rational link maps,
+their dimensions and the local integral factorizations must still
+be realized for the lattice programs.
