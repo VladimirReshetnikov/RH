@@ -4582,3 +4582,15 @@ the integral side and frame data and a bound on the square of the scaled
 minor by the corresponding trace power times the original square.
 The pair programs must read these normalized quantities, and concrete
 frames, representations and counts remain to be constructed.
+
+## Normalized entries for the orbit tables
+
+[TracePair.mixed_entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMixedEntry.lean)
+and [TracePair.same_entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSameEntry.lean)
+produce the entries expected by the two existing table tests.
+The rank comes from exact division of the equalizer width.
+The gauges use the original term sizes and the joint determinant
+uses the coefficient pairing. Reading the normalized row commutes
+with substitution, so the existing orbit criterion can consume the
+tables once the frames, row enumeration, and remaining per-term
+norm and projection estimates have been supplied.

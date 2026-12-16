@@ -18033,6 +18033,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullSplit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonalGain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLabels
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMixedEntry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSameEntry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntryRead
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFirstMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSecondMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestBlockVolume
