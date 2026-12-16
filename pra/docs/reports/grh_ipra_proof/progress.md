@@ -4254,3 +4254,12 @@ give two copies of the same matrix for the action of the solved
 difference. The proof also accepts any integral representative of
 the norm. The normalized minor uses a quotient under a separate
 divisibility condition.
+
+## Computing both numerical test inputs
+
+[TracePair.of_integral](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIntegralFrame.lean)
+derives the test estimates with the minor and term computed from the
+matrices. The hypotheses include a nonsingular frame, the last-row scale
+factorization, an integral representative of the adjoint, columns adapted
+to conjugation, the trace conditions and the two frame map equations.
+No independent numerical minor or term hypothesis is needed here.
