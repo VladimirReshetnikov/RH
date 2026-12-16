@@ -2029,3 +2029,13 @@ The global basis in the ordinary query stays fixed.
 Thus improving the gain over the coordinate criterion requires a
 finer estimate, for example the filtered cost on the actual auxiliary
 columns. The joint price estimate for the RH family remains open.
+
+## Selecting columns from a redundant list
+
+[The selection criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedNorms.lean)
+uses the least integer r satisfying the fraction K/(K+1) of dimension v.
+Given a list of short columns, it takes the first h·r independent
+columns accepted by orthogonalization. The proof transfers the squared
+length cap to this block and supplies positive Gram pivots. It still
+requires a lower bound on the number accepted, the metric and size
+estimates, and the joint budget for this particular completion.
