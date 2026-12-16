@@ -18257,6 +18257,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedRight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedReduction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameEmbedding
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameSecondAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFramePadding
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameRemainder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameRealignment
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

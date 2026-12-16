@@ -4895,3 +4895,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## From field-scalar divisibility to a product with the original lower block
 
 [reduce_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedReduction.lean) extends the integral quotient V by the regular representation and multiplies the extension by an integral D satisfying D Y = I ⊗ δ. When the original scalar is M δ, the extended difference factors through Y. Truncation and evaluation at the algebra unit yield A − B = Z (M J) on the original columns with integral Z. The lemma takes the padding, scalar identity, invertibility and metric bounds as inputs. The next step is to act by this correction in the ambient lattice.
+
+## A second level transformation on normalized frames
+
+[Padding.realign](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRealignment.lean) embeds the recovered multiplier in the middle lattice and acts on the first transformed frame. It proves that the resulting transformation fixes the reference and that the two projections agree. This uses an integral embedding orthogonal to the reference with the projection as left inverse. It also requires the padding data, the two metric bounds and the projected difference from the kernel calculation. Equality of the isotropic parts remains separate.
