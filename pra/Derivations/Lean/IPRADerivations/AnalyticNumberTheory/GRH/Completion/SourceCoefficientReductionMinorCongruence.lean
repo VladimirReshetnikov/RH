@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.RationalTableRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
 
 /-!
@@ -9,7 +10,7 @@ determinant of the `m × m` matrix of monomials whose exponents are `b ^ E[r][j]
 
 Statements, for arbitrary terms in an arbitrary context:
 
-* `table_congr_cells`: two tables built by the same cell program from two data terms have the same
+* `row_congr_cells` and `table_congr_rows`: two tables built by the same cell program from two data terms have the same
   code if the program gives equal cells at every position of the table;
 * `polynomial_minor_congr`: if `E` and `E'` have equal cells below `m` (`cellsEqual E E' m`), then
   `polynomialMinor E b m L` and `polynomialMinor E' b m L` are the same code;
@@ -42,45 +43,9 @@ open private coefficients degree fold_zero fold_succ from
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Tables with equal cells -/
-
-/-- Two rows built by the same cell program from two data terms are the same code if the program
-gives equal cells below the row length. The cell hypothesis is a derivation under the column
-binder. -/
-theorem row_congr_cells (f : PTm 3) (b x y r : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift b) ⟶
-      Syn.subst ![Syn.shift r, var 0, Syn.shift x] f ≐ Syn.subst ![Syn.shift r, var 0, Syn.shift y] f)) :
-    Γ ⊢[PRAAx] row f b x r ≐ row f b y r := by
-  refine sequence_congr_bounded (rowBody f) (rowBody f) b (pairT r x) (pairT r y) (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT]; exact (row_body_at f _ _ (var 0)).eqTrans ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (row_body_at f _ _ (var 0)).eqSymm)
-
-/-- Two tables built by the same cell program from two data terms are the same code if their rows
-are. The row hypothesis is a derivation under the row binder. -/
-theorem table_congr_rows (f : PTm 3) (a b x y : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift a) ⟶
-      row f (Syn.shift b) (Syn.shift x) (var 0) ≐ row f (Syn.shift b) (Syn.shift y) (var 0))) :
-    Γ ⊢[PRAAx] table f a b x ≐ table f a b y := by
-  refine sequence_congr_bounded (tableBody f) (tableBody f) a (pairT b x) (pairT b y) (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT]; exact (table_body_at f _ _ (var 0)).eqTrans ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (table_body_at f _ _ (var 0)).eqSymm)
-
-/-! ## Label matrices with equal cells -/
-
-/-- Row `r` of `E` and of `E'` have equal cells in the first `m` columns. -/
-def rowCellsEqual (E E' m r : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶
-    cell (Syn.shift E) (Syn.shift r) (var 0) ≐ cell (Syn.shift E') (Syn.shift r) (var 0))
-
-/-- `E` and `E'` have equal cells in the first `m` rows and columns. -/
-def cellsEqual (E E' m : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ rowCellsEqual (Syn.shift E) (Syn.shift E') (Syn.shift m) (var 0))
-
-ipra_subst rowCellsEqual [subst_up_shift']
-ipra_subst cellsEqual [subst_up_shift']
-
-theorem cells_equal_at (E E' m r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
-    (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] cell E r j ≐ cell E' r j := by
-  have rowEq : Γ ⊢[PRAAx] rowCellsEqual E E' m r := by ipra_elim h at r with [hr] using [cellsEqual]
-  ipra_elim rowEq at j with [hj] using [rowCellsEqual]
+export LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
+  (row_congr_cells table_congr_rows rowCellsEqual cellsEqual subst_rowCellsEqual subst_cellsEqual
+    cells_equal_at)
 
 theorem exponent_congr (E E' b m r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :

@@ -2085,3 +2085,13 @@ applies the same bound after a common rectangular map and column selection.
 For scalar maps, carryCost_images supplies the cost hypothesis of
 coordinate_le_pool_fee. Estimating the cost on each actual translate
 remains necessary.
+
+## A rational integral source on the difference grid
+
+[The rational grid matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/RationalDifferenceMatrix.lean)
+has c z^f independent columns in c (z+1)^f rows. Its real-axis embedding
+equals the Gaussian tensor table as a code. The entries are integral at
+every prime. [A computed left inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLeftInverse.lean)
+gives positive Gram pivots for any positive definite rational metric.
+This concerns the grid source. Projection to the target and estimates
+after the lifts remain to be proved.
