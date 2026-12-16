@@ -5033,3 +5033,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Class and term order comparisons
 
 [term_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDoubleCoset.lean) derives equality of term indices from a factorization of scalar-compatible padded lifts. Two class order tests at the computed marked isomorphisms give equality of the class indices, hence a common form. Two term order tests at the resulting scalar-linear double actions then give equality of the term indices. The tests are hypotheses to be verified by the choice of representatives.
+
+## Comparing frame reductions before identifying the lifts
+
+[frame_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLiftLabel.lean) computes a quotient of the difference of the reduced frame images by M from the factored collision and individual lift equations. The two reduction matrices can differ. Once they are identified, subtracting their two increments gives the level witness needed in the class comparison.
