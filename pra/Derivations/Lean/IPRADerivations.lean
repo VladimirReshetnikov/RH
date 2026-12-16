@@ -18167,6 +18167,13 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetVolume
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetRemainder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetDifference
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetIteration
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCofactorScale
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralAdjugate
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetInvariant
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetAppend
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetCode
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetBasis
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeLabel
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

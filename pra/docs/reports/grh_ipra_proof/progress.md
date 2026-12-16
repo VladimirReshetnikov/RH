@@ -4821,3 +4821,9 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 [Decompose an integral column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicLift.lean) as a multiple of one generator plus a vector in the kernel basis. Reduce its signed coefficient modulo the absolute determinant of the basis. The scaled inverse transfers the excess multiple to the next coordinates.
 
 [The label program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetIteration.lean) runs alongside the existing kernel solver. The next steps are to prove integrality of the scaled inverse, carry the bound and the difference invariant through the recursion, and apply this to the three residue lists.
+
+## Construct determinant-bounded labels for an arbitrary integral lattice
+
+[The two label theorems](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeLabel.lean) give a primitive recursive key below |det A| and recover an integral column z with X − Y = A z when keys agree. This handles either sign of the determinant. The proof computes the congruence lattice of the absolute determinant times the inverse modulo the absolute determinant, then proves containment both ways.
+
+The frame application still needs to instantiate the three families of lattices and columns, prove their index bounds, and derive frame separation from the recovered differences.
