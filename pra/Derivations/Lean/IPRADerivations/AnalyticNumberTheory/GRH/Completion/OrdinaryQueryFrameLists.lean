@@ -15,9 +15,10 @@ columns in a common integral form and differences in three lattices.
 Within a lift class both frames move to the same selected representative
 under explicit level transformations fixing the reference frame.
 The complement comparison recovers one integral matrix multiplying
-the scalar across all the projected difference columns. Under the
-padding and shortness tests a second level transformation aligns their
-complement projections, again fixing the reference frame. -/
+the scalar across all the projected difference columns. The first four
+labels then select a second representative for the complement. Under
+the coordinate and rank tests, the last residue supplies a central level
+transformation matching all three blocks after the first two moves. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000

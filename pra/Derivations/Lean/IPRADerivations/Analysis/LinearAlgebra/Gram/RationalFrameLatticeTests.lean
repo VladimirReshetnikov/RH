@@ -27,6 +27,8 @@ def comparisons (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (inst2 K (var 0) (Syn.shift x) ≐ zero) ⟶
     C.identify (Syn.shift i) (var 0) (Syn.shift x)
       (C.words.anchor K (Syn.shift N) (Syn.shift x) (Syn.shift b) (Syn.shift n)
+        (Syn.shift j) (Syn.shift f) (Syn.shift i))
+      (C.words.secondAnchor K (Syn.shift N) (Syn.shift x) (Syn.shift b) (Syn.shift n)
         (Syn.shift j) (Syn.shift f) (Syn.shift i)) (Syn.shift n) (Syn.shift f))
 
 def coordinatesAt (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
@@ -46,7 +48,8 @@ def checks (C : FrameLattices) (K : PTm 2) (N x b n j f : PTm q) :=
 def tests (C : FrameLattices) (K : PTm 2) (N x G b n j f : PTm q) :=
   C.words.ranks K N x n ⋏ C.words.bounded K N x G b n f ⋏ C.checks K N x b n j f
 
-ipra_subst comparisons [Syn.shift_subst,Syn.subst_shift,subst_identify,FrameWords.subst_anchor]
+ipra_subst comparisons [Syn.shift_subst,Syn.subst_shift,subst_identify,FrameWords.subst_anchor,
+  FrameWords.subst_secondAnchor]
 ipra_subst coordinatesAt [Motion.subst_read,RationalSplitColumn.Padding.subst_short,subst_inst1,FrameWords.subst_anchor]
 ipra_subst checks [Syn.shift_subst,Syn.subst_shift,subst_ready,subst_coordinatesAt,subst_comparisons]
 ipra_subst tests [FrameWords.subst_ranks,FrameWords.subst_bounded,subst_checks]
@@ -60,8 +63,9 @@ theorem at_row (h : Γ ⊢[PRAAx] C.tests K N x G b n j f)
 
 theorem compare (h : Γ ⊢[PRAAx] C.comparisons K N x b n j f i)
     (hk : Γ ⊢[PRAAx] lt k N) (yes : Γ ⊢[PRAAx] neg (inst2 K k x ≐ zero)) :
-    Γ ⊢[PRAAx] C.identify i k x (C.words.anchor K N x b n j f i) n f := by
-  ipra_elim h at k with [hk,yes] using [comparisons,subst_identify,FrameWords.subst_anchor]
+    Γ ⊢[PRAAx] C.identify i k x (C.words.anchor K N x b n j f i) (C.words.secondAnchor K N x b n j f i) n f := by
+  ipra_elim h at k with [hk,yes] using [comparisons,subst_identify,FrameWords.subst_anchor,
+    FrameWords.subst_secondAnchor]
 
 theorem move_to_anchor (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))
@@ -76,6 +80,23 @@ theorem move_to_anchor (sg : Γ ⊢[PRAAx] symmetric G (two*f))
   refine .andI ?_ l.andE₂.andE₁
   exact move l.andE₁ a.andE₁ (compare l.andE₂.andE₂ r.andE₁ r.andE₂.andE₁) r.andE₂.andE₂
 
+theorem move_to_second (sg : Γ ⊢[PRAAx] symmetric G (two*f))
+    (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))
+    (hb : Γ ⊢[PRAAx] le (num 9) b) (hf : Γ ⊢[PRAAx] le f b) (hn : Γ ⊢[PRAAx] le one n)
+    (h : Γ ⊢[PRAAx] C.tests K N x G b n j f)
+    (hi : Γ ⊢[PRAAx] lt i N) (on : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero)) :
+    let a := C.words.anchor K N x b n j f i
+    let c := C.words.secondAnchor K N x b n j f i
+    Γ ⊢[PRAAx] C.settled (pairT i x) (pairT a x) (pairT c x) n := by
+  have r := FrameWords.second_representative (j := j) sg pg ig hb hf hn h.andE₂.andE₁ hi on
+  have l := at_row h hi on
+  have c := at_row h r.andE₁ r.andE₂.andE₁
+  have tail := r.andE₂.andE₂
+  refine settle l.andE₁ c.andE₁.andE₁ (compare l.andE₂.andE₂ r.andE₁ r.andE₂.andE₁)
+    (move_to_anchor sg pg ig hb hf hn h hi on) ?_ tail.andE₂.andE₁ tail.andE₂.andE₂
+  ipra_rw [tail.andE₁] using [subst_recorded]
+  exact move_to_anchor sg pg ig hb hf hn h r.andE₁ r.andE₂.andE₁
+
 theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))
     (hb : Γ ⊢[PRAAx] le (num 9) b) (hf : Γ ⊢[PRAAx] le f b) (hn : Γ ⊢[PRAAx] le one n)
@@ -87,9 +108,10 @@ theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
   have l := at_row h hi on
   have r := at_row h hk yes
   refine unique l.andE₁ r.andE₁.andE₁ (compare l.andE₂.andE₂ hk yes)
-    (move_to_anchor sg pg ig hb hf hn h hi on) ?_ eq
-  ipra_rw [FrameWords.same_anchor N on yes colors] using [subst_recorded]
-  exact move_to_anchor sg pg ig hb hf hn h hk yes
+    (move_to_second sg pg ig hb hf hn h hi on) ?_ eq
+  ipra_rw [FrameWords.same_anchor N on yes colors,FrameWords.second_anchor_same N on yes colors]
+    using [subst_settled]
+  exact move_to_second sg pg ig hb hf hn h hk yes
 
 theorem separate (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))
@@ -112,6 +134,7 @@ theorem realize (sg : Γ ⊢[PRAAx] symmetric G (two*f))
   .andI h.andE₁ (.andI h.andE₂.andE₁ (separate sg pg ig hb hf hn h))
 
 #print axioms move_to_anchor
+#print axioms move_to_second
 #print axioms separate
 #print axioms realize
 

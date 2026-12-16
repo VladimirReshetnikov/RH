@@ -4923,3 +4923,9 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## Return the central transformation to the original frame columns
 
 [Closing.move](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCentralStep.lean) combines the grid of witnesses with the central shear and restricts the extended matrix equation to the unit columns. It reuses the field and padding hypotheses from the second comparison. The fourth label now refines the choice of representative while retaining the first representative, so the upper blocks for the final residue can be chosen separately at each row. Constructing the actual coordinate and rank data remains necessary.
+
+## Apply all three movements in both ordinary frame counts
+
+[move_to_second](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) normalizes each row against representatives chosen by the first three and first four labels. Both choices agree on rows with the same full color. The final residue then gives a [central transformation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMeeting.lean) carrying one normalized frame to the other. [FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now invokes the identification implication only after this matrix equation has been proved.
+
+The reduction is conditional. The remaining tests include the actual lattice and padding data, the equality of the middle and lower blocks, the extended Gram equation, the rank and shared-column data, the identification of the residue array with top differences, and uniqueness of the chosen orbit representatives. Both ordinary pair selections use the strengthened proof.
