@@ -19366,3 +19366,4 @@ import IPRADerivations.Algebra.DividedPowers.KummerLadderEval
 import IPRADerivations.Algebra.DividedPowers.KummerLadderInvariant
 import IPRADerivations.Algebra.DividedPowers.KummerLadderStep
 import IPRADerivations.Algebra.FiniteSeries.SquareLeadingRows
+import IPRADerivations.Algebra.DividedPowers.SepticSquareRows
