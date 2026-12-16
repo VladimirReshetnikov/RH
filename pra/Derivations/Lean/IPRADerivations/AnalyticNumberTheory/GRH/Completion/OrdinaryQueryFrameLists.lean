@@ -19,9 +19,10 @@ the scalar across all the projected difference columns. The first four
 labels then select a second representative for the complement. Together
 with the products, this determines the middle and lower blocks. The fifth
 label selects a common origin. The shared columns or the full-rank
-projection then control the difference of the upper blocks. Under the
-restriction and Gram tests, the last residue supplies a central level
-transformation matching all three blocks after the first two moves. -/
+projection then control the difference of the upper blocks. Unital extension
+maps recover the restricted columns. A common Gram matrix for these
+extensions gives the equality of forms used by the last residue to
+match all three blocks by a central level transformation. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000

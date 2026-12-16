@@ -189,6 +189,7 @@ The [frame coordinate programs](Gram/RationalFrameMotion.lean) compute the [leve
 [Tail columns](Gram/RationalFrameSharedColumns.lean) or a [full-rank projection](Gram/RationalFrameTopProjection.lean) control the adjugate test. [Block assembly](Gram/RationalFrameArrayAgreement.lean) respects entry equality. The [fifth label](Gram/RationalFrameThirdAnchor.lean) selects a [common offset](Gram/RationalFrameUpperResidue.lean) for the last residue.
 The [individual upper readings](Gram/RationalFrameMarkedData.lean) [recover both tests](Gram/RationalFrameMarkedTail.lean) on the upper difference, leaving [restriction and the Gram equality](Gram/RationalFrameMarkedPair.lean).
 [Individual extensions](Gram/RationalFrameExtension.lean) give the [restrictions](Gram/RationalFrameRestriction.lean) by evaluation at the unit. [Congruence in two blocks](Gram/RationalSplitFormAgreement.lean) transfers the [common Gram matrix](Gram/RationalFrameCommonGram.lean) to the pair.
+[Both pair counts](Gram/RationalFrameLatticeTests.lean) transport the extensions to the two common representatives before applying this comparison.
 For Gaussian matrices see [pullback forms](Gram/GaussianPullback.lean),
 [scaling](Gram/GaussianPullbackScale.lean) and
 [Bézout recovery](Matrices/GaussianBezout.lean).

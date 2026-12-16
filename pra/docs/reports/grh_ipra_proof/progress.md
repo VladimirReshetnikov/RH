@@ -4949,3 +4949,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Recover the restricted columns and compare extended forms
 
 [FrameExtension.views](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCommonGram.lean) proves all three restrictions and the pairwise Gram identity from individual extensions, their common target and agreement of the normalized middle and lower blocks. The extension maps need only act by the identity when evaluated at the unit.
+
+## Use individual Gram tests for both pair counts
+
+[FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now proves the three restrictions and extended equality using the same two representatives on both sides. The data for each row must still supply its extension maps and realize the common Gram matrix. The final implication from a meeting to equality of indices is still a hypothesis.

@@ -35,7 +35,8 @@ def comparisons (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
 def coordinatesAt (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
   let z := pairT i x
   let a := pairT (C.words.anchor K N x b n j f i) x
-  C.upper i x n f (C.words.thirdAnchor K N x b n j f i) ⋏
+  C.extended i x n (C.words.anchor K N x b n j f i) (C.words.secondAnchor K N x b n j f i) ⋏
+    C.upper i x n f (C.words.thirdAnchor K N x b n j f i) ⋏
     C.motion.read C.lift C.complement (inst1 C.coordinates z) n z a ⋏
     C.padding.short C.motion C.lift C.complement (inst1 C.coordinates z) n z z a
 
@@ -52,7 +53,8 @@ def tests (C : FrameLattices) (K : PTm 2) (N x G b n j f : PTm q) :=
 
 ipra_subst comparisons [Syn.shift_subst,Syn.subst_shift,subst_identify,FrameWords.subst_anchor,
   FrameWords.subst_secondAnchor]
-ipra_subst coordinatesAt [subst_upper,FrameWords.subst_thirdAnchor,Motion.subst_read,
+ipra_subst coordinatesAt [subst_extended,FrameWords.subst_secondAnchor,subst_upper,FrameWords.subst_thirdAnchor,
+  Motion.subst_read,
   RationalSplitColumn.Padding.subst_short,subst_inst1,FrameWords.subst_anchor]
 ipra_subst checks [Syn.shift_subst,Syn.subst_shift,subst_ready,subst_coordinatesAt,subst_comparisons]
 ipra_subst tests [FrameWords.subst_ranks,FrameWords.subst_bounded,subst_checks]
@@ -80,7 +82,7 @@ theorem move_to_anchor (sg : Γ ⊢[PRAAx] symmetric G (two*f))
   have r := FrameWords.representative (j := j) sg pg ig hb hf hn h.andE₂.andE₁ hi on
   have l := at_row h hi on
   have a := at_row h r.andE₁ r.andE₂.andE₁
-  refine .andI ?_ l.andE₂.andE₁.andE₂
+  refine .andI ?_ l.andE₂.andE₁.andE₂.andE₂
   exact move l.andE₁ a.andE₁ (compare l.andE₂.andE₂ r.andE₁ r.andE₂.andE₁) r.andE₂.andE₂
 
 theorem move_to_second (sg : Γ ⊢[PRAAx] symmetric G (two*f))
@@ -110,13 +112,18 @@ theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   have l := at_row h hi on
   have r := at_row h hk yes
+  have first := FrameWords.same_anchor N on yes colors
+  have second := FrameWords.second_anchor_same N on yes colors
+  have li := l.andE₂.andE₁
+  have rk := r.andE₂.andE₁
   refine unique l.andE₁ r.andE₁ (compare l.andE₂.andE₂ hk yes)
-    (move_to_second sg pg ig hb hf hn h hi on) ?_ l.andE₂.andE₁.andE₁ ?_ eq
-  · ipra_rw [FrameWords.same_anchor N on yes colors,FrameWords.second_anchor_same N on yes colors]
-      using [subst_settled]
+    (move_to_second sg pg ig hb hf hn h hi on) ?_ li.andE₁ ?_ li.andE₂.andE₁ ?_ eq
+  · ipra_rw [first,second] using [subst_settled]
     exact move_to_second sg pg ig hb hf hn h hk yes
+  · ipra_rw [first,second] using [subst_extended]
+    exact rk.andE₁
   ipra_rw [FrameWords.third_anchor_same N on yes colors] using [subst_upper]
-  exact r.andE₂.andE₁.andE₁
+  exact rk.andE₂.andE₁
 
 theorem separate (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))
