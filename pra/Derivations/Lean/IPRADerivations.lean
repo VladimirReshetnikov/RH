@@ -18495,6 +18495,10 @@ import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
 import IPRADerivations.Foundations.BoundedPairMinima
 import IPRADerivations.Foundations.BoundedRowPairs
+import IPRADerivations.Foundations.PackedRowTerms
+import IPRADerivations.Foundations.PackedRowLookup
+import IPRADerivations.Foundations.PackedRowSelection
+import IPRADerivations.Foundations.PackedRowAgreement
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource
