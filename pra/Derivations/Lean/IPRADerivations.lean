@@ -18025,6 +18025,14 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSideDim
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSideMiddle
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSideTraceBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCheckedTraceGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePairInput
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScaleCap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePairJoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePairGauges
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullSplit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonalGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftGain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFirstMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSecondMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestBlockVolume

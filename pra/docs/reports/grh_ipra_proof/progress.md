@@ -4569,3 +4569,16 @@ is integral, so the second quotient is integral as well.
 reads the remaining exponent from the rational rank.
 The next application must identify both gauges and the normalized joint
 determinant for the same two lifted sides.
+
+## Both gains in the original field scale
+
+[TracePair.lift_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftGain.lean)
+and [TracePair.diagonal_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagonalGain.lean)
+use the coefficient form on the joint lattice and the unscaled field
+term and minor for the two gauges. The mixed estimate obtains the
+complementary determinant divisor from the lifts. The equal-map estimate
+uses positive terms and retains the meeting minor. Both estimates assume
+the integral side and frame data and a bound on the square of the scaled
+minor by the corresponding trace power times the original square.
+The pair programs must read these normalized quantities, and concrete
+frames, representations and counts remain to be constructed.
