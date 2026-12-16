@@ -12,6 +12,9 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIndependentColumns (right_of_equal_width)
 open RationalIntegralBlocks (integerRect subst_integerRect)
 open RationalMatrixAlgebra
+open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
+open RationalPrimeValuation (nonzero)
+open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {L W V Q m a s : PTm n}
 
@@ -29,6 +32,18 @@ theorem integral_square (iq : Γ ⊢[PRAAx] integerRect Q s m) (size : Γ ⊢[PR
   ipra_rw [size] at iq using [subst_integerRect]
   exact iq
 
+variable {F S b p : PTm n}
+
+theorem after_change (inv : Γ ⊢[PRAAx] matEq (matMul L F p b p) (identityMat p) p p)
+    (ns : Γ ⊢[PRAAx] nonzero (determinant S p)) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul (ratInv S p) L p p b) (matMul F S b p p) p b p)
+      (identityMat p) p p := by
+  have read := matEq_trans (matEq_symm (matMul_assoc L F S p b p p))
+    (matEq_trans (matMul_congr_left S p p p inv) (matMul_id_left S p p))
+  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
+    (matEq_trans (matMul_congr_right _ p p p read) (ratInv_mul_left S p ns))
+
+#print axioms after_change
 #print axioms coordinate_inverse
 #print axioms integral_square
 

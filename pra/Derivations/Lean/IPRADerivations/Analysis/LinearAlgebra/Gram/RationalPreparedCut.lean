@@ -14,7 +14,7 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalGramFactors (disc)
 open RationalIndependentColumns (nullity selectedRank)
 open RationalIntegralBlocks (integerRect)
-open RationalIntegralSplitting (Adapted)
+open RationalIntegralSplitting (Adapted after_change)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
 open RationalPositiveDefiniteInverse (ratInv)

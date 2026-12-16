@@ -24,29 +24,58 @@ open RationalDivision (rationalEq_refl rationalEq_trans)
 open RationalGramFactors (disc)
 open RationalLiftChainExchange (metricGram_congr_matEq determinant_metricGram_right_factor)
 open RationalMatrixAlgebra (matEq matMul matEq_refl determinant_congr_matEq)
+open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem change (H F W A b p : PTm n)
-    (eq : Γ ⊢[PRAAx] matEq W (matMul F A b p p) b p)
+theorem change_gram (H G F W A b a p : PTm n)
+    (gram : Γ ⊢[PRAAx] matEq (metricGram G W a p) (metricGram H (matMul F A b p p) b p) p p)
     (int : Γ ⊢[PRAAx] integerMatrix A p) :
-    Γ ⊢[PRAAx] magnitude (disc H W b p)*denominatorOf (disc H F b p) ≐
+    Γ ⊢[PRAAx] magnitude (disc G W a p)*denominatorOf (disc H F b p) ≐
       magnitude (determinant A p)*magnitude (determinant A p)*magnitude (disc H F b p)*
-        denominatorOf (disc H W b p) := by
-  have gram := metricGram_congr_matEq (matEq_refl H b b) eq
+        denominatorOf (disc G W a p) := by
   have factor := rationalEq_trans (determinant_congr_matEq _ _ p gram)
     (determinant_metricGram_right_factor H F A b p)
   have den := determinant_denominator_one A p int
   have cleared := RationalSplitFractions.split_eq (denominator_positive (determinant A p))
     (denominator_positive (determinant A p)) (denominator_positive (disc H F b p))
-    (denominator_positive (disc H W b p)) (abs_split factor)
+    (denominator_positive (disc G W a p)) (abs_split factor)
     (rationalEq_refl (scalarAbs _)) (rationalEq_refl (scalarAbs _))
     (rationalEq_refl (scalarAbs _)) (rationalEq_refl (scalarAbs _))
   have unit := (congrMul den den).eqTrans (one_mul one)
   exact (congrMul (.eqRefl _) ((congrMul unit (.eqRefl _)).eqTrans (one_mul _)).eqSymm).eqTrans cleared
+
+theorem change (H F W A b p : PTm n)
+    (eq : Γ ⊢[PRAAx] matEq W (matMul F A b p p) b p)
+    (int : Γ ⊢[PRAAx] integerMatrix A p) :
+    Γ ⊢[PRAAx] magnitude (disc H W b p)*denominatorOf (disc H F b p) ≐
+      magnitude (determinant A p)*magnitude (determinant A p)*magnitude (disc H F b p)*
+        denominatorOf (disc H W b p) :=
+  change_gram H H F W A b b p (metricGram_congr_matEq (matEq_refl H b b) eq) int
+
+/-- The metrics and the ambient dimensions on the two sides
+may differ. Only the Gram identity on the chosen columns is needed. -/
+theorem sublattice (H G F W A b a p : PTm n) {D u : PTm n}
+    (gram : Γ ⊢[PRAAx] matEq (metricGram G W a p) (metricGram H (matMul F A b p p) b p) p p)
+    (int : Γ ⊢[PRAAx] integerMatrix A p) (nz : Γ ⊢[PRAAx] nonzero (determinant A p))
+    (low : Γ ⊢[PRAAx] le (D*denominatorOf (disc H F b p)) (u*magnitude (disc H F b p))) :
+    Γ ⊢[PRAAx] le (D*denominatorOf (disc G W a p)) (u*magnitude (disc G W a p)) := by
+  let x := magnitude (disc G W a p)
+  let y := magnitude (disc H F b p)
+  let v := denominatorOf (disc H F b p)
+  let w := denominatorOf (disc G W a p)
+  let j := magnitude (determinant A p)
+  have eq := change_gram H G F W A b a p gram int
+  have upper : Γ ⊢[PRAAx] le (y*w) (x*v) :=
+    le_congr (one_mul _) ((mul_assoc _ _ _).eqSymm.eqTrans eq.eqSymm)
+      (mul_le_mul_right (y*w) (Common.one_le_mul j j nz nz))
+  apply Common.mul_cancel_le (denominator_positive (disc H F b p))
+  ipra_le 𝔞 w * sl low + 𝔞 u * sl upper
+
+#print axioms sublattice
 
 private theorem compare {x y z u v w i j D : PTm n}
     (hv : Γ ⊢[PRAAx] le one v) (hw : Γ ⊢[PRAAx] le one w)

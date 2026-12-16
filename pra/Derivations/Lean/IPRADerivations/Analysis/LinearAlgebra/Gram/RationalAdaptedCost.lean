@@ -17,7 +17,6 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalGramFactors (disc subst_disc)
 open RationalIntegralBlocks (integerRect subst_integerRect)
 open RationalMatrixAlgebra
-open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (denominatorOf subst_denominatorOf)
@@ -42,16 +41,6 @@ theorem adapted_cost
   exact level_containment H F W S Q b p t d g change iq (regular_coordinates inv ns change)
     is cap base
 
-theorem after_change (inv : Γ ⊢[PRAAx] matEq (matMul L F p b p) (identityMat p) p p)
-    (ns : Γ ⊢[PRAAx] nonzero (determinant S p)) :
-    Γ ⊢[PRAAx] matEq (matMul (matMul (ratInv S p) L p p b) (matMul F S b p p) p b p)
-      (identityMat p) p p := by
-  have read := matEq_trans (matEq_symm (matMul_assoc L F S p b p p))
-    (matEq_trans (matMul_congr_left S p p p inv) (matMul_id_left S p p))
-  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right _ p p p read) (ratInv_mul_left S p ns))
-
 #print axioms adapted_cost
-#print axioms after_change
 
 end LeanProofs.IPRA.Analysis.PairedDiscriminants

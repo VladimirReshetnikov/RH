@@ -4081,3 +4081,7 @@ preserves the entire Gram determinant.
 [Cut.selected_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalExceptionalCut.lean)
 uses this minor with a scalar or full-width test bound and common
 lattice data. Deriving these geometric inputs remains separate.
+
+## Compute a lattice containing the projected common columns
+
+[RationalCommonIndex.projected_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCommonLattice.lean) transfers a lower discriminant estimate from the integral columns in a rational span satisfying G X ∈ M im(P) to the common block, given an integral projection with equal Gram matrix. The proof derives independence from that matrix. [RationalImageIntersection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageIntersection.lean) constructs a basis by saturating the span, reading integral coordinates in the image of P, and clearing denominators before solving the congruence. It also recovers integral coordinates for any qualifying family. The geometric projection and the estimate on the computed lattice remain to be supplied.
