@@ -18066,6 +18066,12 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurPlace
 import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurNormalization
 import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurWeights
 import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurKernel
+import IPRADerivations.Foundations.GridDigit
+import IPRADerivations.Foundations.GridStep
+import IPRADerivations.Foundations.GridFactors
+import IPRADerivations.Foundations.GridProduct
+import IPRADerivations.Foundations.GridTotals
+import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurSum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSchurMinor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSchurLow
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFirstMetric

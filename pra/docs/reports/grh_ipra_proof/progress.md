@@ -4651,3 +4651,13 @@ combines this count with local kernel inequalities and a comparison
 with the product of local integrals. Only a lower bound for the product
 of squared minor norms is used. The local inequalities, the actual
 packing and the lattice sum comparison are inputs.
+
+## Factor the kernel sum on finite product grids
+
+[Grid.sum_product](../../../Derivations/Lean/IPRADerivations/Foundations/GridProduct.lean)
+allows a different function at each digit of a radix word.
+[Schur.grid_weights](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurSum.lean)
+uses this identity to replace the global product-grid estimate with
+individual bounds at each place. This applies when the address weights
+are a product on that grid. Constructing the packing, the product
+majorant and the local estimates for the actual terms remains open.
