@@ -19084,3 +19084,4 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationLeadingOrder
 import IPRADerivations.Algebra.FiniteSeries.CubicSquareOrder
 import IPRADerivations.Algebra.FiniteSeries.SquareLeadingModel
 import IPRADerivations.Algebra.DividedPowers.MultipleOrigin
+import IPRADerivations.Algebra.FiniteSeries.CubicFixed
