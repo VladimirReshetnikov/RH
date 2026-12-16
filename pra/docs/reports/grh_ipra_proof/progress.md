@@ -4887,3 +4887,7 @@ This leaves the input geometry, matching the complement columns with the normali
 [Read the complement list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDifference.lean) in the coordinates of the normalized block relative to the selected representative. Compatibility of the two projections and the verified moves imply that the packed columns are in the kernel. [Cancel the representative](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDivisibility.lean) to obtain an integral multiplier matrix for the difference between the two projected blocks.
 
 The separation step now receives the scalar divisibility equation directly. It remains to specialize the scalar to the level times the leading minor, clear the inverse of the padded matrix, remove the short tail and compare the final isotropic entries.
+
+## Short columns and padded products
+
+[truncate_short](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedTruncation.lean) proves that if A − B = M Z Y with Z integral and Y invertible, we can replace Y by any matrix agreeing on the initial rows whenever the remaining columns of both A Y⁻¹ and B Y⁻¹ have squared norm at most T in the same positive definite integral form and 4T < M². Each corresponding column of Z vanishes. The frame application still needs the factorization, the metric bounds and the agreement on the initial rows.
