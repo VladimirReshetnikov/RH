@@ -3925,3 +3925,12 @@ is M^q.
 The lattice estimate now reads the row equations and their integral
 retraction. It still requires the construction of this retraction
 for the chosen lattice and the geometric data of the two terms.
+
+## Reduce two consecutive entries of a congruence row
+
+[turn_pair and reduce](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBezoutStep.lean)
+give explicit mutually inverse integral matrices. They take a signed coefficient
+and a positive pivot to their positive gcd and zero. This works for every sign,
+including a zero coefficient. The [tail lemma](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelTail.lean)
+extracts the integral retraction from a full row reduction. Iterating the step
+over an arbitrary row and bounding its index are separate obligations.
