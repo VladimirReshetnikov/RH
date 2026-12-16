@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestTransfer
 
 /-! # A right inverse from the full test determinant
@@ -36,15 +37,20 @@ theorem nonzero_of_scaled_abs {x : PTm n} (hc : Γ ⊢[PRAAx] le one c)
     (rationalEq_trans (rationalEq_multiply_congr (abs_natCode d) (rationalEq_refl _)) eq)
   exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_abs hc clear)).andE₂
 
+theorem right_inverse_of_nonzero
+    (nz : Γ ⊢[PRAAx] nonzero (determinant (metricGram H E b e) e)) :
+    let T := matMul E (ratInv (metricGram H E b e) e) b e e
+    Γ ⊢[PRAAx] matEq (matMul (forms H E b e) T e b e) (identityMat e) e e := by
+  exact matEq_trans (matEq_symm (matMul_assoc (forms H E b e) E _ e b e e))
+    (ratInv_mul_right (metricGram H E b e) e nz)
+
 theorem right_inverse (hc : Γ ⊢[PRAAx] le one c)
     (eq : Γ ⊢[PRAAx] rationalEq
       (multiply (natCode (pw d two)) (scalarAbs (determinant (metricGram H E b e) e)))
       (natCode (pw c two))) :
     let T := matMul E (ratInv (metricGram H E b e) e) b e e
     Γ ⊢[PRAAx] matEq (matMul (forms H E b e) T e b e) (identityMat e) e e := by
-  have nz := nonzero_of_scaled_abs (pw_one_le hc two) eq
-  exact matEq_trans (matEq_symm (matMul_assoc (forms H E b e) E _ e b e e))
-    (ratInv_mul_right (metricGram H E b e) e nz)
+  exact right_inverse_of_nonzero (nonzero_of_scaled_abs (pw_one_le hc two) eq)
 
 #print axioms right_inverse
 

@@ -4176,3 +4176,12 @@ number of blocks. Subtracting it from the equalizer width gives the
 [width dichotomy](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFieldTests.lean)
 for free given the test minor. A diagonal bound and the normalized
 determinant identity are still required, as is the field representation.
+
+## The full determinant bound in trace-dual coordinates
+
+[The dual test calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDualBound.lean)
+shows how to clear the square of the trace determinant from a two-block
+field norm identity. An upper bound suffices in the full test case. A
+positive term also gives the nonsingularity used for the diagonal case.
+The field norm identity, the single-block diagonal bounds, the integral
+nonsingular trace matrix and concrete test geometry remain inputs.

@@ -17737,6 +17737,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockStack
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStackedKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFieldCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFieldTests
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTests
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFieldGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualTests
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFactor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

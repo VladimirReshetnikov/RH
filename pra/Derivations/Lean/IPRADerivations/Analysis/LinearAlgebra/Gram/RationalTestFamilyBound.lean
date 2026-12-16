@@ -1,14 +1,14 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHadamardCap
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderScale
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiscriminantBounds
 import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeMaximum
 
 /-! # The two bounds for an exceptional test family
 
 A Gram matrix of width at most 2f with bounded diagonal uses the level term
-of the maximum. A full pair with known determinant after clearing
+of the maximum. A full pair with an upper bound on the determinant after clearing
 the minor uses the other term. The diagonal bound includes width zero. -/
 
 set_option autoImplicit false
@@ -26,10 +26,12 @@ open RationalAbsoluteProduct (le_abs)
 open RationalDeterminantOrder (diagLe hadamard_cap)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalArithmetic (multiply)
-open RationalBorderScale (abs_natCode border)
-open RationalDivision (rationalEq_trans rationalEq_of_eq)
+open RationalBorderScale (border)
+open RationalDivision (rationalEq_of_eq)
+open private cancel_positive_rationalLE positive_natCode_of_pos from
+  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalArgmin (rationalEq rationalLE eq_le transitive)
+open RationalArgmin (rationalLE eq_le transitive)
 open RationalIntegerNormalization (normalize normalize_preserves_value normalize_integer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -48,19 +50,19 @@ theorem small_cap (c : PTm n) (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] 
     (pw_le_pw two (maximum_right c (pw N f*d))))
 
 theorem full_cap (N f : PTm n) (hd : Γ ⊢[PRAAx] le one d)
-    (value : Γ ⊢[PRAAx] rationalEq (scalarAbs a) (normalize (ZT.ofNat (pw c two)) (pw d two))) :
+    (value : Γ ⊢[PRAAx] rationalLE (scalarAbs a) (normalize (ZT.ofNat (pw c two)) (pw d two))) :
     Γ ⊢[PRAAx] rationalLE a (normalize (ZT.ofNat (pw (peak N f c d) two)) (pw d two)) := by
-  refine transitive (le_abs a) (transitive (eq_le value) ?_)
+  refine transitive (le_abs a) (transitive value ?_)
   have den := pw_one_le hd two
   exact comparison_of_cleared _ _ _ _ _ _ den den (normalize_preserves_value _ _ den)
     (normalize_preserves_value _ _ den) (le_congr (mul_comm _ _) (.eqRefl _)
       (mul_le_mul_right _ (pw_le_pw two (maximum_left c (pw N f*d)))))
 
-/-- The full case keeps the minor on the left of a rational equality.
+/-- The full case keeps the minor on the left of a rational inequality.
 In particular no division operation on the term norm is required. -/
 def testFamily (U q N f c d : PTm n) :=
   (le q (two*f) ⋏ diagLe U (border N q) q) ⋎
-  rationalEq (multiply (natCode (pw d two)) (scalarAbs (determinant U q))) (natCode (pw c two))
+  rationalLE (multiply (natCode (pw d two)) (scalarAbs (determinant U q))) (natCode (pw c two))
 
 private theorem clear_fraction (x D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] natCode x ≐ multiply (natCode D) (normalize (ZT.ofNat x) D) := by
@@ -77,9 +79,8 @@ theorem test_cap {U : PTm n} (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] l
   ipra_rcases data as ⟨width,diag⟩ | value with [hn,hd,su,pu]
   · exact small_cap c hn hd width (hadamard_cap su pu diag)
   have pos := pw_one_le hd two
-  exact full_cap N f hd (RationalJacobiScalar.cancel_left
-    (RationalBorderMetric.nonzero_of_abs pos (abs_natCode _))
-    (rationalEq_trans value (rationalEq_of_eq (clear_fraction _ _ pos))))
+  exact full_cap N f hd (cancel_positive_rationalLE (positive_natCode_of_pos _ pos)
+    (transitive value (eq_le (rationalEq_of_eq (clear_fraction _ _ pos)))))
 
 #print axioms test_cap
 

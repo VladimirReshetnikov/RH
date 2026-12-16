@@ -18,7 +18,8 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants
 open_ipra
 open GaussianRationalL1 (scalarAbs)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalArgmin (rationalEq)
+open RationalArgmin (rationalLE)
+open RationalPrimeValuation (nonzero)
 open RationalArithmetic (multiply)
 open RationalBlockMatrices (vcatMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
@@ -29,14 +30,14 @@ open RationalIntegralSplitting.Adapted (extra_contains)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub metricGram)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalSelectedTests (forms values right_inverse testBound)
+open RationalSelectedTests (forms values right_inverse_of_nonzero testBound)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {P H U V E b e m τ M f R : PTm n}
 
 def Cut.fullTest (x : Cut n) (H E b e : PTm n) :=
-  le one x.term ⋏ rationalEq
+  nonzero (determinant (metricGram H E b e) e) ⋏ rationalLE
     (multiply (natCode (pw x.minor two)) (scalarAbs (determinant (metricGram H E b e) e)))
     (natCode (pw x.term two))
 
@@ -47,7 +48,7 @@ theorem Cut.full_test (x : Cut n) (N : PTm n)
     (same : Γ ⊢[PRAAx] matEq U V b b)
     (full : Γ ⊢[PRAAx] x.fullTest H E b e) :
     Γ ⊢[PRAAx] e ≐ x.q ⋏ testBound (metricGram H E b e) e x.q N f x.term x.minor := by
-  have size := x.full_width sp pp data h same (right_inverse full.andE₁ full.andE₂)
+  have size := x.full_width sp pp data h same (right_inverse_of_nonzero full.andE₁)
   exact .andI size (.orI₂ (.andI size full.andE₂))
 
 variable {A C X Z L F W G Y a k j B D : PTm n}

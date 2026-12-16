@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveVectorUnique (mul_of_add)
 open GaussianRationalL1 (scalarAbs)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalArgmin (rationalEq)
+open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat isBlockAlgMat_sub)
 open RationalBorderScale (border)
@@ -52,7 +52,7 @@ theorem field_tests (x : Cut n) {Y N : PTm n}
     (read : Γ ⊢[PRAAx] matEq G (matMul D B e e b) e b)
     (back : Γ ⊢[PRAAx] matEq B (matMul L G e e b) e b)
     (diag : Γ ⊢[PRAAx] diagLe Y (border N e) e)
-    (det : Γ ⊢[PRAAx] rationalEq (multiply (natCode (pw x.minor two))
+    (det : Γ ⊢[PRAAx] rationalLE (multiply (natCode (pw x.minor two))
       (scalarAbs (determinant Y e))) (natCode (pw x.term two))) :
     Γ ⊢[PRAAx] testBound Y e x.q N f x.term x.minor := by
   have common := x.field_width sp pp data cert field hu hv hb cols rows read back

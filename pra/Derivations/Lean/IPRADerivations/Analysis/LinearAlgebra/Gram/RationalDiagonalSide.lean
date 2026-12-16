@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedMinor
 
 /-! # A diagonal side from a factorization on the original lift
 
-A positive scaled Gram determinant forces the full family of tests.
+A nonsingular test Gram matrix forces the full family of tests.
 The integral row map factors before either basis change. Its determinant
 bound therefore applies to the actual selected minor. -/
 
@@ -19,7 +19,8 @@ open RationalGramFactors (disc)
 open RationalIntegralBlocks (integerRect integer_mul)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianRationalL1 (scalarAbs)
-open RationalArgmin (rationalEq)
+open RationalArgmin (rationalLE)
+open RationalPrimeValuation (nonzero)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -51,8 +52,8 @@ theorem diagonal_side (z : CutData n) (N : PTm n) {I Y K K' L'' : PTm n}
       (matAdd (matMul I Y e e (m+k)) (matMul K (hcatMat A B a m k) e a (m+k)) e (m+k)) e (m+k))
     (hr : Γ ⊢[PRAAx] le (RationalIntegralProjection.rank (vcatMat A C a b m) (a+b) m) (two*z.rank*f))
     (same : Γ ⊢[PRAAx] matEq U V b b)
-    (positive : Γ ⊢[PRAAx] le one z.term)
-    (det : Γ ⊢[PRAAx] rationalEq
+    (nz : Γ ⊢[PRAAx] nonzero (determinant (metricGram H E b e) e))
+    (det : Γ ⊢[PRAAx] rationalLE
       (multiply (natCode (pw z.minor two)) (scalarAbs (determinant (metricGram H E b e) e)))
       (natCode (pw z.term two)))
     (base : Γ ⊢[PRAAx] le (pw (τ*z.index) two*magnitude (disc H F b b))
@@ -64,7 +65,7 @@ theorem diagonal_side (z : CutData n) (N : PTm n) {I Y K K' L'' : PTm n}
   intro R s
   have ir := integer_mul ii iy
   have res := z.with_tests U V (forms H E b e) e sp pp inv ix iz hm src ir eq hr base
-  have tests := s.cut.full_test N sp pp res.andE₁ res.andE₂.andE₁ same (.andI positive det)
+  have tests := s.cut.full_test N sp pp res.andE₁ res.andE₂.andE₁ same (.andI nz det)
   have h := z.side (U := U) (V := V) hd hi scale proj read sp pp inv ix iz hm src ir eq hr base tests.andE₂
   exact .andI h.andE₁ (z.factored H U V A C L F E W G Y' a j hm ix iz ii iy
     (matEq_refl R e (m+k)) res.andE₂.andE₁ tests.andE₁)

@@ -19,12 +19,12 @@ open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode)
 open PairedDiscriminants (testFamily)
 open RationalAbsoluteProduct (abs_congr)
-open RationalArgmin (rationalEq)
+open RationalArgmin (rationalLE eq_le transitive)
 open RationalArithmetic (multiply)
 open RationalBlockTriangular (zeroMat)
 open RationalBorderScale (border)
 open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalDivision (rationalEq_trans rationalEq_multiply_congr rationalEq_refl)
+open RationalDivision (rationalEq_multiply_congr rationalEq_refl)
 open RationalExceptionalImage (selector minor certificate)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -37,7 +37,7 @@ variable {C H E J R X b p q e N f c d : PTm n}
 
 def testBound (U e q N f c d : PTm n) :=
   (le q (two*f) ⋏ RationalDeterminantOrder.diagLe U (border N e) e) ⋎
-  (e ≐ q ⋏ rationalEq (multiply (natCode (pw d two)) (scalarAbs (determinant U e)))
+  (e ≐ q ⋏ rationalLE (multiply (natCode (pw d two)) (scalarAbs (determinant U e)))
     (natCode (pw c two)))
 
 theorem transfer {A : PTm n}
@@ -49,7 +49,7 @@ theorem transfer {A : PTm n}
   · exact .orI₁ (.andI small (select_diagonal rk diag))
   have orth := preserve rk
   have eq := abs_congr (full_gram H E b full orth)
-  exact .orI₂ (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) eq) det)
+  exact .orI₂ (transitive (eq_le (rationalEq_multiply_congr (rationalEq_refl _) eq)) det)
 
 def valid (H E C X R b p q N f c d : PTm n) :=
   matEq (values H E C b q p) (zeroMat q p) q p ⋏

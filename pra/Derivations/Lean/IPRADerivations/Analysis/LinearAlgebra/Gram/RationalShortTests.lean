@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiscriminantCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestTransfer
@@ -17,7 +18,7 @@ open GaussianRationalL1 (scalarAbs)
 open GaussianRationalMetric (comparison_to_cleared)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open RationalAbsoluteProduct (abs_mul)
-open RationalArgmin (rationalEq eq_le denominator_positive)
+open RationalArgmin (rationalLE eq_le transitive denominator_positive)
 open RationalArithmetic (multiply)
 open RationalBlockTriangular (zeroMat)
 open RationalBorderMetric (nonzero_of_abs)
@@ -40,15 +41,15 @@ variable {H E R b e N f c d : PTm n}
 
 theorem positive_scaled_abs {y : PTm n}
     (hd : Γ ⊢[PRAAx] le one d) (nz : Γ ⊢[PRAAx] nonzero y)
-    (eq : Γ ⊢[PRAAx] rationalEq (multiply (natCode d) (scalarAbs y)) (natCode c)) :
+    (eq : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) (scalarAbs y)) (natCode c)) :
     Γ ⊢[PRAAx] le one c := by
   let u := multiply (natCode d) y
   have pos := (nonzero_multiply_iff (natCode d) y).iffMpr
     (.andI (nonzero_of_abs hd (abs_natCode _)) nz)
   have clear := rationalEq_trans (abs_mul (Γ := Γ) (natCode d) y)
-    (rationalEq_trans (rationalEq_multiply_congr (abs_natCode d) (rationalEq_refl _)) eq)
+    (rationalEq_multiply_congr (abs_natCode d) (rationalEq_refl _))
   have le := comparison_to_cleared _ _ (magnitude u) c (denominatorOf u) one
-    (normalize_preserves_value _ _ (denominator_positive u)) (natCode_represents c) (eq_le clear)
+    (normalize_preserves_value _ _ (denominator_positive u)) (natCode_represents c) (transitive (eq_le clear) eq)
   exact OrderTactics.one_le_of_mul_left (le_trans pos (le_congr (one_mul _) (.eqRefl _) le))
 
 theorem short_of_zero {A q : PTm n}
