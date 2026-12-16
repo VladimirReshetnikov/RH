@@ -4727,3 +4727,9 @@ The principal and cutoff norm estimates are still inputs, as are the real-place 
 [frame_budgets_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBudgets.lean) derives the main moment comparison and the cutoff normalization under the existing supply, geometry and cardinality hypotheses. The dimension proof now retains its forward volume estimate and positivity of the denominator through the descent to the marked chart. The same estimate serves both proofs. The existing at_coordinate theorem still returns the dimension comparison alone.
 
 The cutoff normalization uses the explicit degree numerator, unipotent order, and a bound for each factorial in the frame denominator. No new upper bound on the rank is required. The geometric and cardinality hypotheses themselves remain open.
+
+## Compute the place constants in the discriminant branch
+
+[PairRow.open_table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOpenTable.lean) combines the two comparisons from the dimension argument with explicit rational frame columns. At a place with scale M/D the column at position i has squared scale (M/D)^(2(ρ−i))/N. The calculation keeps the denominator, bounds the weighted product, and uses the maximal radius. Positivity and the local comparisons follow directly from bounds on the scale and degree programs.
+
+The remaining geometric estimates include the principal pairing with the computed constant, the cutoff error and the comparison of volumes. The scale and degree programs still have to be matched to the actual action.
