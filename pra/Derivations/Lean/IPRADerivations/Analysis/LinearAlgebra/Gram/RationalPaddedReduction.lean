@@ -48,7 +48,7 @@ theorem reduce_difference (alg : Γ ⊢[PRAAx] isCommRatAlg E a h)
     (top : Γ ⊢[PRAAx] agreeTop Y (linear E J N N h) p (N*h))
     (eq : Γ ⊢[PRAAx] matEq (matSub A B (v*h) N)
       (matMul (blockMetric W v h) V (v*h) (v*h) N) (v*h) N) :
-    let Z := factor E V D v N h
+    let Z := paddedFactor E V D v N h
     Γ ⊢[PRAAx] integerRect Z (v*h) (N*h) ⋏ matEq (matSub A B (v*h) N)
       (matMul Z (scaleMat (natCode M) J (N*h) N) (v*h) (N*h) N) (v*h) N := by
   have iz := factor_integer basis iv id'
