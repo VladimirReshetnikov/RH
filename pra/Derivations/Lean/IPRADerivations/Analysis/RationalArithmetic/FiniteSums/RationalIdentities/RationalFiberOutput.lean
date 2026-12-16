@@ -1,4 +1,4 @@
-import IPRADerivations.Combinatorics.WeightedTests.SpreadFiberFamily
+import IPRADerivations.Combinatorics.WeightedTests.SpreadPartialPartition
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalScaledTermBound
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalClearedComparison
 
@@ -16,12 +16,11 @@ namespace LeanProofs.IPRA.Analysis.RationalClearedSums
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMassFibers (covers)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_congr natCode_multiply)
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_congr natCode_order natCode_multiply)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_associative)
 open RationalDivision (multiply_rationalEq_congr rationalEq_refl)
-open RationalArgmin (rationalLE rationalEq rationalLE_congr subst_rationalLE)
+open RationalArgmin (rationalLE rationalEq rationalLE_congr subst_rationalLE transitive)
 open RationalOrthogonalBasis (le_of_natCode_le)
 open RationalFiniteSum (sum)
 
@@ -39,6 +38,29 @@ theorem cleared_output {D z w c g M : PTm n}
   exact rationalLE_congr ((multiply_congr (natCode_congr (mul_assoc _ _ _).eqSymm)
     (.eqRefl _)).eqTrans (scaled.eqTrans (natCode_congr (mul_assoc _ _ _)))) (.eqRefl _) p
 
+section
+
+variable {L W F : PTm 2} {N I a y r x : PTm n}
+
+def allocated (L W F : PTm 2) (N I a y r x : PTm n) :=
+  Fm.all (lt (var 0) (Syn.shift I) ⟶ rationalLE
+    (multiply (natCode (Syn.shift r)) (inst2 F (var 0) (Syn.shift x)))
+    (natCode (mass L W (Syn.shift N) (var 0) (Syn.shift a) (Syn.shift y))))
+
+ipra_subst allocated [Syn.subst_shift,Syn.shift_subst]
+
+theorem allocated_sum (h : Γ ⊢[PRAAx] allocated L W F N I a y r x) :
+    Γ ⊢[PRAAx] rationalLE (multiply (natCode r) (sum F I x)) (natCode (ap2 (sumF W) N y)) := by
+  refine transitive ?_ (natCode_order _ _ (partial_partition L W N I a y))
+  apply scaled_sum_le
+  ipra_enter [hi] using [subst_rationalLE,subst_multiply,subst_natCode,subst_inst2,subst_pairT]
+  exact rationalLE_congr (.eqRefl _) (natCode_congr (body_at _ _ _ _ _ _).eqSymm)
+    (h.allOpen.wk.impE hi)
+
+#print axioms allocated_sum
+
+end
+
 def splitMass (out link W : PTm 2) (N i j a l y : PTm n) :=
   mass link (cell out W) N j l (pairT i (pairT a y))
 
@@ -55,17 +77,13 @@ ipra_subst termBounds [Syn.shift_subst,Syn.subst_shift]
 theorem output_le {out link W F : PTm 2} {D z w c g N K i a l y x : PTm n}
     (h : Γ ⊢[PRAAx] rationalEq (multiply (natCode D) z) (natCode w))
     (e : Γ ⊢[PRAAx] z ≐ sum F K x)
-    (cover : Γ ⊢[PRAAx] covers link N K l)
     (p : Γ ⊢[PRAAx] termBounds out link W F N K i a l y (g * (c * D)) x) :
     Γ ⊢[PRAAx] le (g * (c * w)) (mass out W N i a y) := by
   apply cleared_output h
-  let v := pairT i (pairT a y)
-  refine rationalLE_congr (multiply_congr (.eqRefl _) e.eqSymm)
-    (natCode_congr (partition link (cell out W) N K l v cover)) ?_
-  apply scaled_sum_le
-  ipra_enter [hj] using [subst_rationalLE,subst_multiply,subst_natCode,subst_inst2,subst_pairT]
-  refine rationalLE_congr (.eqRefl _) (natCode_congr (body_at _ _ _ _ _ _).eqSymm) ?_
-  simpa only [v,splitMass,Syn.shift,PTm.subst_mul,subst_pairT] using p.allOpen.wk.impE hj
+  refine rationalLE_congr (multiply_congr (.eqRefl _) e.eqSymm) (.eqRefl _) ?_
+  unfold mass
+  apply allocated_sum (L := link) (a := l)
+  simpa only [allocated,termBounds,Syn.shift,subst_pairT,splitMass] using p
 
 #print axioms cleared_output
 #print axioms output_le

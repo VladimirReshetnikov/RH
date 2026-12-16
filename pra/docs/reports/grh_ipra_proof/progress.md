@@ -3302,3 +3302,17 @@ a bound on the signed pairing suffices because its upper bound is
 nonnegative. At zero the pairing uses the whole sum, elsewhere it
 uses the complement of the piece. These pairing estimates and their
 allocation to pairs remain to be constructed.
+
+## Expand the matrix pairings against a single family of weights
+
+[partial_partition](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPartialPartition.lean)
+drops inputs whose labels fall outside the range. This removes a
+coverage hypothesis from the bounds on individual outputs.
+[rectangle_bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDoubleFiber.lean)
+uses the partial partition twice. Each weight can contribute to at
+most one cell of the double sum.
+
+[square_of_pairs and signed_of_pairs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPiecePairing.lean)
+expand the Hilbert–Schmidt products of matrix sums. An individual
+pairing may be bounded by a single matching weight via from_member.
+The matrix decompositions and individual estimates remain hypotheses.

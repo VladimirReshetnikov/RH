@@ -15,7 +15,6 @@ set_option maxRecDepth 9000
 namespace LeanProofs.IPRA.Analysis.RationalMatrixFamilies
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMassFibers (covers)
 open LeanProofs.IPRA.Combinatorics.WeightedTests
 open RationalClearedSums
 open RationalArithmetic (multiply subst_multiply)
@@ -90,7 +89,7 @@ private theorem signed_terms (h : Γ ⊢[PRAAx] signedBounds out link W B X N K 
   exact mixed_term (h.allOpen.wk.impE hj)
 
 theorem diagonal_output (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
-    (hi : Γ ⊢[PRAAx] lt i M) (cover : Γ ⊢[PRAAx] covers link N K l) :
+    (hi : Γ ⊢[PRAAx] lt i M) :
     let Z := diagonalBody X
     let v := pieceData H s K x
     let d := g * (c * denominator Z M v)
@@ -98,10 +97,9 @@ theorem diagonal_output (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] p
     (Γ ⊢[PRAAx] le (g * (c * inst2 (weights Z) i (params Z M v))) (Fibers.mass out W N i a y)) := by
   intro Z v d h
   have clear := cleared Z M v (diagonal_nonnegative X M K x hs hp)
-  refine output_le (clears_at clear hi) (diagonal_at _ _ _ _ _ _) cover ?_
-  exact eligible_terms h
+  exact output_le (clears_at clear hi) (diagonal_at _ _ _ _ _ _) (eligible_terms h)
 
-theorem mixed_output (hi : Γ ⊢[PRAAx] lt i M) (cover : Γ ⊢[PRAAx] covers link N K l) :
+theorem mixed_output (hi : Γ ⊢[PRAAx] lt i M) :
     let Z := errorBody (crossError B X)
     let v := errorData H H s u x
     let d := g * (c * denominator Z M (pairT K v))
@@ -109,8 +107,7 @@ theorem mixed_output (hi : Γ ⊢[PRAAx] lt i M) (cover : Γ ⊢[PRAAx] covers l
     (Γ ⊢[PRAAx] le (g * (c * inst2 (weights Z) i (params Z M (pairT K v)))) (Fibers.mass out W N i a y)) := by
   intro Z v d h
   have clear := cleared (Γ := Γ) Z M (pairT K v) (error_nonnegative B X H s M K u x)
-  refine output_le (clears_at clear hi) (error_at _ _ _ _) cover ?_
-  exact signed_terms h
+  exact output_le (clears_at clear hi) (error_at _ _ _ _) (signed_terms h)
 
 #print axioms eligible_term
 #print axioms mixed_term
