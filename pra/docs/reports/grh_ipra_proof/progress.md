@@ -4919,3 +4919,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## The matrix quotient from the third residue comparison
 
 [RationalGrid.factor_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGridWitnessProduct.lean) turns N² congruences on h-dimensional columns into a single difference M Kᵀ X K with integral X and K the repeated minor action. Each block of X comes from an explicit residue witness in the regular representation, multiplied by a fixed integral matrix L. It suffices to check the compatibility of the modulus with L and the minor action on one block. The application still has to identify the differences in the residue array with the top blocks of frames normalized to a common representative.
+
+## Return the central transformation to the original frame columns
+
+[Closing.move](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCentralStep.lean) combines the grid of witnesses with the central shear and restricts the extended matrix equation to the unit columns. It reuses the field and padding hypotheses from the second comparison. The fourth label now refines the choice of representative while retaining the first representative, so the upper blocks for the final residue can be chosen separately at each row. Constructing the actual coordinate and rank data remains necessary.
