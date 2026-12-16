@@ -4403,3 +4403,12 @@ The integral lift index and counting estimates remain open.
 Moved the general scalar, polynomial and Gaussian trace proofs under
 Analysis. The old module paths re-export the shared results for existing
 cyclotomic and vacuum calculations.
+
+## Computing the adjoint over an integral basis
+
+[TracePair.order_sizes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartOrder.lean)
+uses the actual trace adjoint in the term formula. Integrality of the
+multiplication operators and involution gives the trace form and
+adjoint integrality. The two evaluated row matrices, product
+nonvanishing, real columns and metric estimates still need to be
+verified for the arithmetic instance.
