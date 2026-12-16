@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedOrbit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBundleEnergy
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMomentOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedPayment

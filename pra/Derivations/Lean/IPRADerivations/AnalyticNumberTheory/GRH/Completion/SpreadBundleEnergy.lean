@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBundleCompression
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramSquares
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedMoment
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramSquares
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedMoment
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
 
 /-! The signed coordinates read the Frobenius norm of the full

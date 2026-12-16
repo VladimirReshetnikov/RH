@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotExtension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotExtension
 import IPRADerivations.Foundations.FilteredEnumeration
 
 /-! Enumerate exactly the unpivoted coordinates in the suffix. The

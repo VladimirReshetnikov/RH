@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLiftedFrame
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapComposition
 

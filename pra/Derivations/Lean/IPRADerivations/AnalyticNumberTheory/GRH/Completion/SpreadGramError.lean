@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNearIsometry
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramCompression
 
 /-! A Hermitian error matrix of squared Frobenius norm at most d
 has trace against any orthogonal projector at most d. Keep the

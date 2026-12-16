@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionLower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadAmbientProjectionMatrix
 
 /-! One near-isometry hypothesis at the identity translate suffices

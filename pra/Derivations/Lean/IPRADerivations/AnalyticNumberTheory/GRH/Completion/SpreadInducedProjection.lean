@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedUnitary
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedUnitary
 
 /-! A table with orthonormal rows identifies a stable subspace
 with its coordinates. The compressed operator is again an isometry

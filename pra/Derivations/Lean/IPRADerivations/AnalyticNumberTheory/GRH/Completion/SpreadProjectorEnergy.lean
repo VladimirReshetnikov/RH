@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorGram
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianFold
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugation
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedArray
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedArray
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 
 /-! A single rectangular matrix for all translates. Its column

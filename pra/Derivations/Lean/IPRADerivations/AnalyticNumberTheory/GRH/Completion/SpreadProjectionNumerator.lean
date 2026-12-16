@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSize
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorWindow
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedTable
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorWindow
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedTable
 
 /-! The real part of the triple product Y(k,j) conj(Y(i,j)) P(i,k)
 is precisely the sum of the two signed channels in the corresponding

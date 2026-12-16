@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotHistory
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotHistory
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalSpanRankBound
 import IPRADerivations.Core.InductTactics
 

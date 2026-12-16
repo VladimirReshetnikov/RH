@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkScalar
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerReduction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadFixerReduction
 
 /-! Link bounds at one fixer. The terminal alternative counts scalar
 cosets by the identity coefficient. The proper alternative uses the

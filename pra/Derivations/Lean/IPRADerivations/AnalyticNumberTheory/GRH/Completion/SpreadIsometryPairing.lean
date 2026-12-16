@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMatrixCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixCompression
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPullAdjoint
 
 /-! The Frobenius pairing tr(A* B) is unchanged when both tables are

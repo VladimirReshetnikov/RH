@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorCode
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyStack
 
 /-! The actual projector programs at an arbitrary greedy history.
 The two integer channels and their denominator are calculated from

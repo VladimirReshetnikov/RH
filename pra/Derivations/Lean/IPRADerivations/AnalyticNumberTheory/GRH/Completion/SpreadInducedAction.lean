@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedLayout
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedAction
 
 /-! The isometric action on all translates descends to the
 retained coordinates when the projector commutes with translation.

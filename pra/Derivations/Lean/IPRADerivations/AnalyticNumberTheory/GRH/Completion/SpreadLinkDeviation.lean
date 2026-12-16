@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkYoung
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTraceUnit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingFlat
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPairingFlat
 
 /-! Sum the weighted deviation inequality over the complete square.
 The identity matrix contributes exactly its dimension. -/

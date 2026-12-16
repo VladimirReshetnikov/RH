@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslateStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPreimageFrame
 
 /-! The frame consists of genuine preimages of the span of the

@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedySequence
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateTuple
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedySequence
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslateTuple
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslateStack
 
 /-! The greedy choice stays in the advertised translate range
 for every score. This also fixes the size of the stack before

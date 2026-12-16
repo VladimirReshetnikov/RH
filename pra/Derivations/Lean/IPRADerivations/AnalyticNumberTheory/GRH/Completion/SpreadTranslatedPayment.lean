@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedMoment
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedMoment
 
 /-! Pay the integer reference moment from a rational bound on the
 actual Gaussian translates. With the unscaled hypothesis, the common

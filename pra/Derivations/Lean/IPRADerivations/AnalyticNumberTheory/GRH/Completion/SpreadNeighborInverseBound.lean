@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGramFrame
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramCompression
 
 /-! A bounded inverse for a product isometry.
 An inverse supplied as an arbitrary code may contain irrelevant

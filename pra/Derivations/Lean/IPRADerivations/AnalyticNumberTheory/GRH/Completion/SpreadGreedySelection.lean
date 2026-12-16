@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedySequence
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedySequence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadWeightLogEnough
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadWeightLogRate

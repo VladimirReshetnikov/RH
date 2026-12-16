@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDistance
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveInteger
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveInteger
 
 /-! The identity coefficient bounds every translate coefficient.
 The two diagonal products agree by unitarity of the action. -/

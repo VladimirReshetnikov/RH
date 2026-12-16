@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerReduction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadFixerReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedPayment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBudget
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestrictedEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingFlat
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPairingFlat
 
 /-! On the selected rows the projected error is a unitary translate
 of the same square matrix. Store one flattened matrix per row. -/

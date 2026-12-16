@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingFlat
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPairingFlat
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
 import IPRADerivations.Core.SumOrder
 

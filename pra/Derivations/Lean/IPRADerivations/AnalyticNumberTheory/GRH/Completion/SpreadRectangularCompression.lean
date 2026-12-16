@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramCompression
 
 /-! A compressed table may use fewer rows. If R*R is the projector
 onto the retained coordinates, then R and R*R give the same column

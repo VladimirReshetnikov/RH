@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionCount
+import IPRADerivations.Combinatorics.WeightedTests.SpreadSelectionCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalLongFormBudget
 
 /-!

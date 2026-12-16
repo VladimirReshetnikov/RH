@@ -3163,3 +3163,12 @@ shows that the residual weight vanishes for any element obtained
 from this map, including repeated values. The scalar application
 requires an arithmetic map sending these data to the corresponding
 group element.
+
+## Separate general spread calculations from the RH application
+
+The Gram calculations, positivity, projection, translation and pivot
+arguments now live with [linear algebra](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadGramProjection.lean).
+The residue and selection estimates live with
+[weighted tests](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueEstimate.lean).
+The 56 relocated modules retain their declaration names and have no
+transitive import from the GRH directory.

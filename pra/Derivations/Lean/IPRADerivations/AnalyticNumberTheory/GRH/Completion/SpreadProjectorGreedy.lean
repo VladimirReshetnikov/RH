@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorWindow
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorWindow
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyStack
 
 /-! Greedy selection using a rational projector in fixed coordinates.
 The width and target dimension are decoded from the stack data.

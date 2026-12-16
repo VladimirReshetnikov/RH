@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNearIsometry
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedCode
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedCode
 
 /-! Pay every translated window of the actual selection program
 using the near-isometry estimate at the identity. The signed data

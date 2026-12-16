@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyStack
 
 /-! Feed the actual stacked translate matrices to the ramified
 comparison, eliminating all separate rank and count observations. -/

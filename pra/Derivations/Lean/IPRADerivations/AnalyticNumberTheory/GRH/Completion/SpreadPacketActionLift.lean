@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestriction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedAction
 
 /-! Lift a finite permutation of classes to the ambient row set. Each retained coordinate inside a class is unchanged, even when the class count and the number of coordinates are variable terms. -/
 

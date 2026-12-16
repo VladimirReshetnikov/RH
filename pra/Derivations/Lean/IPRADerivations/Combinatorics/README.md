@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **242 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **252 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -25,6 +25,8 @@ the tested matrix directly from the two action tables.
 [Full assignments](WeightedTests/SpreadAssignmentFull.lean) fix every
 reading. [Bounded search](WeightedTests/SpreadImageSearch.lean) supplies
 [labels](WeightedTests/SpreadImageLabels.lean) for a list with repetitions.
+[Residue orbits](WeightedTests/SpreadResidueOrbit.lean) and
+[selection bounds](WeightedTests/SpreadSelectionCount.lean) use only finite weighted sums.
 
 - **Multi-index factorials and multinomial coefficients** use [Legendre bounds](LegendreBounds.lean) to estimate [products of factorials](MultiIndexFactorial.lean) and prove [prime-power divisibility](Multinomial/PrimePower.lean). The [exact quotient](Multinomial/Basic.lean), [one-coordinate decrement](Multinomial/Decrement.lean), [point exponents](Multinomial/Point.lean), [weighted degrees](Multinomial/WeightedDegree.lean), [last-letter counts](Multinomial/Predecessors.lean), [carry](Multinomial/Carry.lean), [last positive index](Multinomial/Axis.lean), [split](Multinomial/Split.lean) and [pure-index](Multinomial/Pure.lean) arguments lead to [multinomial valuations](Multinomial/Valuation.lean) and [rational weights](Multinomial/RationalWeights.lean).
 

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyScalar
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyStack
 
 /-! The rank in the scalar budget is exactly the boundary in the
 computed frame. On its two sides read the actual translate and the

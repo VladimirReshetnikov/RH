@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionFamily
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionShare
+import IPRADerivations.Combinatorics.WeightedTests.SpreadSelectionShare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexPayment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalScalarReduction
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedOrbitData
 
 /-! The orbit comparison can use the actual Gram table sum and

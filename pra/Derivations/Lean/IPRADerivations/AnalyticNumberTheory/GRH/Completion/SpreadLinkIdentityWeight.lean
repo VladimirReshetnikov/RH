@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveInteger
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveInteger
 
 /-! Recover a uniform integer upper bound on the identity translate
 directly from the same deviation test used by the first moment. -/
