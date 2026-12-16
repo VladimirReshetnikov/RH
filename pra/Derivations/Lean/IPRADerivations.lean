@@ -789,6 +789,7 @@ import IPRADerivations.Algebra.FiniteSeries.ScalarJetProduct
 import IPRADerivations.Algebra.FiniteSeries.ScalarJetPower
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerTop
 import IPRADerivations.Algebra.FiniteSeries.MonicSubstitution
+import IPRADerivations.Algebra.FiniteSeries.CharFrobenius
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
 import IPRADerivations.Algebra.FiniteSeries.TowerResidue

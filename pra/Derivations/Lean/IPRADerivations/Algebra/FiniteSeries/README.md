@@ -1167,6 +1167,10 @@ f₀ of degree a into a monic presentation: with F = D·a and the relation
 Y^F = Z − Low, where Low is the part of f₀(Y)^D below degree F (the same in
 every packet), X = f₀(Y) satisfies X^D = Z. With Z = pU this is the tower
 packet (ℤ/q)[Y]/(f₀(Y)^D − pU).
+[CharFrobenius](CharFrobenius.lean) makes A ↦ A^(p^e) a ring endomorphism of
+a packet of prime modulus p: it is additive (the error of the binomial
+expansion is a multiple of p) and powers of products are products of
+powers.
 
 ## Mapping a scaled action and returning a product
 
