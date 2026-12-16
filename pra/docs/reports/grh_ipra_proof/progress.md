@@ -2026,6 +2026,20 @@ difference tensor moved from `GRH` to
 `RationalCyclic*` under `Matrices`, and the selected-range and
 idempotent-trace modules.
 
+`RationalCyclicOrbitTrace` did not compile at `8055ddc5f`: it opened
+`le_of_natCode_le` of `RationalOrthogonalBasis` as a private name after
+a merge had made it public. `01542520c` fixed it within minutes. At
+that commit the changed `RationalOrthogonalBasis`, the new cyclic,
+greedy-selection and selected-trace modules, and their direct
+importers compile. So do `TerminalDeterminantFeeGap`,
+`TerminalDeterminantMenu` and `OrdinaryQueryCompletedNorms`, after the
+two modules they need that `cf225a17d` changed
+(`TerminalDeterminantValuationNet`, `OrdinaryQueryCeilings`) and
+`OrdinaryQueryGramNorms` were recompiled. The eleven modules of this
+paragraph have 252 theorems, including `rh_of_completed_norms`, and
+reach no axiom other than `propext`, `Classical.choice` and
+`Quot.sound`.
+
 These are general statements about arbitrary coded matrices. They do
 not construct a row menu, a common carry or uniform bounds for t, e and
 g for the actual family. `Prf PRAAx [] RiemannIPRA.RH` is not proved.
