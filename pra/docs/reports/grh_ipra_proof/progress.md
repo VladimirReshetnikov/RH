@@ -3827,3 +3827,16 @@ uses the larger of the discriminant norm and the level-weighted minor.
 preserves independence modulo it and the pairing difference.
 The lift tests can therefore be conducted on the original columns.
 The computation still needs bounds on the common, exceptional and full determinants.
+
+## Derive the pair gain from ordered bases
+
+[cut_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCutGain.lean)
+uses the computed gauges and the unprojected columns for both terms.
+There is no independent complement witness. The first two blocks
+have the computed nullity and lie in the equalizer. The last rows
+of the basis inverse recover the difference from the last block.
+A [retraction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageRetraction.lean)
+of its image then gives independence at the computed rank.
+
+The input still includes an ordered basis on each side, estimates on
+its three discriminants, the two index bounds and the local lift tests.
