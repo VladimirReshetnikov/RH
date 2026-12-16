@@ -1,9 +1,11 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEqualTermRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftGain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLabels
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRank
 
-/-! # A mixed table entry from the normalized lift -/
+/-! # A mixed table entry and its rank-zero bound from the normalized lift -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1950000
@@ -66,7 +68,7 @@ theorem mixed_entry (s : TracePair n) (x y : Side n) (Y k : PTm n) (v w : Side.F
     (Γ ⊢[PRAAx] X.compatible X' H U V K b e) →
     (Γ ⊢[PRAAx] differenceIdentity P H U V A B G w.move R S L W a b r (g*h)) →
     (Γ ⊢[PRAAx] matEq U V b b ⟶ (x.cut.term ≐ zero ⋎ y.cut.term ≐ zero)) →
-    (Γ ⊢[PRAAx] (s.row x y J₀ l t M N T f k c d c' d').mixedEntry) := by
+    (Γ ⊢[PRAAx] (s.row x y J₀ l t M N T f k c d c' d').rankedEntry) := by
   intro h b e j J X X' a P G ic basis pow hj ij hu hv ho hp hg ig hB hw hs hb sp pp sh ph sj pj
     forward back iso iso' left right eq link off
   have rk := X.trace_rank hf price.andE₁.andE₁ hu hv sp pp left.andE₁
@@ -74,7 +76,10 @@ theorem mixed_entry (s : TracePair n) (x y : Side n) (Y k : PTm n) (v w : Side.F
   have gain := s.lift_gain x y Y v w hf hm hn price price' ic basis pow hj ij hu hv ho
     hp hg ig hB hw hs hb sp pp sh ph sj pj forward back iso iso' rk.andE₂ left right eq link
   have clear := Prf.andI ht (.andI (X.clearing left.andE₁) (X'.clearing right.andE₁))
-  exact .andI gain.andE₁ (.andI clear (.andI labels gain.andE₂))
+  have vanishing := s.equal_term_flags x y Y hf price price' hu hv sp pp sh ph
+    left.andE₁ right.andE₁ eq off
+  exact PairRow.ranked_of_vanishing (.andI gain.andE₁ (.andI clear (.andI labels gain.andE₂)))
+    vanishing
 
 #print axioms mixed_entry
 

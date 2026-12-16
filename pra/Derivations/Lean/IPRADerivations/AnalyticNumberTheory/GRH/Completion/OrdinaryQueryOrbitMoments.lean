@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentSelection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
 
@@ -104,10 +104,9 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
+      low.rankedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
-      params.rankGuard low J₁ u₁ ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
@@ -122,7 +121,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have bound := moment_ready_of_supply r t c hN N s v D J (R*classes) H
   have places : fullCount σ.leftModulus X = f :=
     congrArg (fun a => fullCount a X) (query_modulus r)
-  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,cap,coord,prices,guards,labels,mom,
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,ranked,hi,cap,coord,prices,labels,mom,
     sw,pw₀,iw,firstWords,secondWords] with [target,bound]
   have pos := Common.one_le_mul R classes
     (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
@@ -134,6 +133,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       change _ ⊢[PRAAx] le J (pw (k+X*b) (k*fullCount σ.leftModulus X))
       rw [places]
       exact coord)
+  have lo := PairRow.mixed_of_ranked ranked
+  have guards := params.rank_guard cuts I p₁ J₁ N B H l w₀ μ c₁ extra₁ ranked
   have leftMatch := params.scan_mixed cuts I p₁ J₁ N B H l w₀ μ c₁ extra₁ guards
   have ls := MomentParameters.mixed_sizes ready (MomentParameters.table_of_matches
     (mix := true) (tag := tag) (z := l) (x := pairT c₁ e₁) prices leftMatch)

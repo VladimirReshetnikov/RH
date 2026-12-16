@@ -5361,3 +5361,7 @@ The second condition, the length, is moved to the hypothesis. `scalar_action_row
 ## Generate the shared numerical fields of both pair rows
 
 [The ordinary orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now fills both cut gauges from the source term programs. The order, number of places, level and auxiliary prime travel in the shared payload with the extra row data. The two row matching hypotheses disappear. The open-cell rank condition on mixed rows, the actual pair gains, term estimates and geometric inputs are still required.
+
+## Supply the rank condition with the normalized trace entry
+
+[TracePair.mixed_entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMixedEntry.lean) now also proves the two rank-zero inequalities from the same lift, using vanishing of the two normalized terms. [The generated rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentRankTable.lean) transport those inequalities to the open-cell test. The orbit theorem uses one ranked mixed table. Its concrete lifts and the diagonal table are still needed.
