@@ -1148,6 +1148,9 @@ I rows modulo p preserves the product.
 [TowerPower](TowerPower.lean) cuts an evaluation to the support of the jet
 and, with the sharp degree bound of a product, evaluates one more factor of
 a power as one more product in the packet.
+[TowerPowerEval](TowerPowerEval.lean) completes the induction: a jet of
+degree at most a, raised to D with D·a + 1 < N, has degree at most D·a and
+evaluates to the D-th power of its evaluation.
 
 ## Mapping a scaled action and returning a product
 
