@@ -1927,3 +1927,16 @@ uses exactly that basis at every prime on the schedule of its Gram
 determinant. The metric, initial columns, rank fraction, caps, local
 full-rank row systems and budget inequalities remain to be supplied.
 Neither query has been proved.
+
+## A local estimate before completion
+
+[completed_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortBlock.lean)
+bounds the optimal gain for a completed basis below by
+μ(TV) − μ(T) − cb. Here V is the original short block, T a full-rank
+matrix of rows with p^b T integral, c the number of added columns,
+and μ the valuation of the row lattice. The estimate uses
+[column selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedColumns.lean)
+to clear the auxiliary columns, and the
+[filtered lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompletionGain.lean)
+to compare gains. The bound still needs suitable V and T and a
+weighted estimate of their contributions.
