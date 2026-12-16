@@ -3358,3 +3358,19 @@ supply the output domination part of the family test. Allocate each
 weight first by output and piece and then by the two term indices.
 The input estimates still have to give enough weight to each pairing
 after multiplying by the selection mask and clearing denominators.
+
+## Use one integer allowance for the pairing and the count
+
+[hs_cauchy_schwarz](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHilbertSchmidtBound.lean)
+applies to arbitrary rectangular rational matrices with positive
+definite metrics. When both squared norms vanish the test vector
+−⟨A,B⟩A + B gives −2⟨A,B⟩² ≥ 0, so no division is required.
+
+[inner_allowance](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairAllowance.lean)
+combines the two squared norm bounds and the gauge product bound.
+Write the moment bound as u/v and the gain as e/R. Factor the common
+multiplier c as v P d e O. The pairing multiplied by the mask and c Q
+is bounded by O Q R t u.
+[allowance_rate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPairAllowance.lean)
+uses this same integer in the fourth-power comparison. The actual
+norm estimates, gains, budgets and count remain to be supplied.
