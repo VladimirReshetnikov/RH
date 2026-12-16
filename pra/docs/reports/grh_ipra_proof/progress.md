@@ -3344,3 +3344,17 @@ uses canonical rational sums and extensionality to get equality
 of matrix codes from entrywise equivalence of the summands.
 [total_at](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOutputGroups.lean)
 applies this to the computed sum over all pieces at a given output.
+
+## Restrict the pair tests to contributing labels
+
+[active_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActivePair.lean)
+uses the two zero-pairing identities. The square test keeps pairs with
+the same nonzero label. The mixed test keeps pairs with different labels
+and all pairs whose second term has label zero. Only the original
+matrix terms appear in the bounds for these contributing pairs.
+
+[squares_dominate and mixed_dominate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairDomination.lean)
+supply the output domination part of the family test. Allocate each
+weight first by output and piece and then by the two term indices.
+The input estimates still have to give enough weight to each pairing
+after multiplying by the selection mask and clearing denominators.
