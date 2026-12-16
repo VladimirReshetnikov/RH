@@ -46,7 +46,9 @@ open RationalGramDefect (bestShift)
 open RationalLogarithmRate (under)
 open TerminalRateClearing (denominator)
 
-def completedNorms (y : PTm 1) : Prop :=
+def completionTest (y : PTm 1)
+    (rows : PTm 1 → PTm 1 → PTm 1 → PTm 1 → PTm 1 → Set (Fm PTm 1) →
+      TerminalOriginalPrimeExponent.SourceData → PTm 1 → ZB → Prop) : Prop :=
   let a := (ordinary y).actual cutoff y
   let t := a.tailOrder
   let s := a.movingInputs
@@ -57,7 +59,6 @@ def completedNorms (y : PTm 1) : Prop :=
       let m := h*v
       let u := h*r
       let Y := completeBasis H V m u
-      let c := completeBasisGain H V m u
       let Q := determinant (gramMatrix H Y m) m
       let z := principalData a t B
       let A := valuationClearing z h
@@ -73,10 +74,16 @@ def completedNorms (y : PTm 1) : Prop :=
         rationalLE (cell (Syn.shift H) (var 0) (var 0)) (Syn.shift (ratio a₂ d₂))) ∈ Ω ∧
       under a₁ d₁ D α ∈ Ω ∧ under a₂ d₂ D β ∈ Ω ∧
       zle (ZT.ofNat u*α + ZT.ofNat (PTm.monus m u)*β) (ZT.ofNat h*arch) ∈ Ω ∧
-      stackBudget s T B (fieldDiscriminant s) Q h r v arch Ω (fun source N U =>
-        ∀ p : PTm 1, lt p N ∈ Ω → prime p ∈ Ω →
-          ∃ R L : PTm 1, le (u+c) L ∈ Ω ∧ hasFullColRank p R L (u+c) ∈ Ω ∧
-            zle (menuFee source p H Y R L h r c (bestShift p R Y L u c)) (U.val p (var 0)) ∈ Ω)
+      stackBudget s T B (fieldDiscriminant s) Q h r v arch Ω (rows H V m h r Ω)
+
+def completedNorms (y : PTm 1) : Prop :=
+  completionTest y fun H V m h r Ω source N U =>
+    let u := h*r
+    let Y := completeBasis H V m u
+    let c := completeBasisGain H V m u
+    ∀ p : PTm 1, lt p N ∈ Ω → prime p ∈ Ω →
+      ∃ R L : PTm 1, le (u+c) L ∈ Ω ∧ hasFullColRank p R L (u+c) ∈ Ω ∧
+        zle (menuFee source p H Y R L h r c (bestShift p R Y L u c)) (U.val p (var 0)) ∈ Ω
 
 theorem gram_of_completed_norms (y : PTm 1) (bound : completedNorms y) : gramNorms y := by
   intro M x gen dom guard

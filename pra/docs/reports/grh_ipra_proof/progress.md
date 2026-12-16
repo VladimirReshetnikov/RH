@@ -1940,3 +1940,19 @@ to clear the auxiliary columns, and the
 [filtered lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCompletionGain.lean)
 to compare gains. The bound still needs suitable V and T and a
 weighted estimate of their contributions.
+
+## A computed price without local choices
+
+[rh_of_coordinate_norms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoordinateNorms.lean)
+uses the [identity rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoordinateGain.lean)
+at every prime. For a positive definite metric H and initial columns V
+with positive Gram pivots, the
+[price program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCoordinateRow.lean)
+uses v_p(det H) + 2μ_p(V) as the lower bound on the Gram valuation.
+Here μ_p(V) is the valuation of the lattice spanned by the rows of V.
+The actual Gram determinant still fixes the mesh and horizon.
+
+This sufficient condition requires no local row witnesses or local fee
+inequalities. A different row system may give a better bound. The
+metric, short columns, rank, caps and joint estimates on the computed
+sum at both cutoffs remain open.
