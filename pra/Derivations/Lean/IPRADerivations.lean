@@ -794,6 +794,7 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusScalars
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusEval
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusRoot
 import IPRADerivations.Algebra.FiniteSeries.ScalarPackedEval
+import IPRADerivations.Algebra.FiniteSeries.ResidueInclusion
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
 import IPRADerivations.Algebra.FiniteSeries.TowerResidue

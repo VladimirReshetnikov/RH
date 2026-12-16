@@ -1181,6 +1181,9 @@ with X^D = 0, the element Y^(p^m) with p^m ≥ D is an exact root of f₀.
 [ScalarPackedEval](ScalarPackedEval.lean): the evaluation of the scalar image
 of a sequence equals its packed evaluation, so results stated for scalar
 images feed the homomorphism of EvaluationHom.monic_eval_hom.
+[ResidueInclusion](ResidueInclusion.lean) maps the field packet of
+k = 𝔽_p[w]/(f₀) into the tower packet 𝔽_p[Y]/(f₀(Y)^D) by evaluation at
+Y^(p^m): the inclusion of constants k → k[X]/(X^D).
 
 ## Mapping a scaled action and returning a product
 
