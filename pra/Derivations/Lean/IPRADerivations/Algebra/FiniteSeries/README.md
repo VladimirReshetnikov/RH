@@ -1565,3 +1565,13 @@ scalar multiples using [basis projection](../FiniteAlgebra/Monic/BasisProjection
 the leading projected term under a coordinate change tangent to one.
 [ScalarInputProjection](ScalarInputProjection.lean) reads the first
 nonlinear term from the input test at any precision above the degree.
+
+[HenselNewtonLift](HenselNewtonLift.lean) introduces `UnitalCoefficients`,
+formal derivatives (`packedDeriv`) with exact first- and second-order Taylor
+expansions (`packed_eval_add_first`, `packed_eval_taylor`, `packed_deriv_add_first`),
+and division-free joint Newton–Schulz lifting (`newtonRoot`, `newtonInv`) with
+exact quadratic convergence modulo any nilpotent ideal (`hensel_exact_root`,
+`hensel_root_unique`), monic evaluation power reduction (`packed_eval_monic_power_eq`),
+and specialized `p`-adic and parameter/uniformizer Hensel lifts
+(`padic_hensel_exact_root`, `padic_hensel_root_unique`,
+`parameter_hensel_exact_root`, `parameter_hensel_root_unique`).
