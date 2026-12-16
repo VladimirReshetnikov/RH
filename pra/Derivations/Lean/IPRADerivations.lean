@@ -17988,6 +17988,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScaledPairLower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalExactTestCap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedFullGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFullTestBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFirstMetric
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSecondMetric
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestBlockVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualExact
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrderedDetSquare
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameIntegral

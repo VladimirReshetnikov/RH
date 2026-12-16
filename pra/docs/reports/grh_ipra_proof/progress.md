@@ -4520,3 +4520,14 @@ retains the reciprocal factor from the two dual tests. The scaled
 pairing estimate now accepts any proved lower bound on the absolute
 determinant of the divided matrix. The analogous factor on the
 complement and the cancellation in the final gain remain open.
+
+## Trace factors on the exceptional columns
+
+[TracePair.full_middle](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFullTestBound.lean)
+proves the projected discriminant estimate with the square of the
+trace discriminant on the lower side when both field tests contribute.
+The lower bound on the selected integral minor is still available,
+including the stronger bound for a meet. For one field test we now have
+the exact diagonal Gram block and its determinant. Its use requires
+selecting an entire independent block, since an arbitrary selection of
+individual rows does not preserve this determinant.
