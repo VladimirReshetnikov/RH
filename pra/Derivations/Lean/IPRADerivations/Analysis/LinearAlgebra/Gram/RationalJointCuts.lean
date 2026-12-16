@@ -17,6 +17,8 @@ open_ipra
 open RationalBlockTriangular (matAdd)
 open RationalCommonIndex (pairValue transition)
 open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalGramFactors (disc)
+open RationalSupMetric (denominatorOf)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
 open RationalSelectedTests (forms)
@@ -50,6 +52,32 @@ def Frame.valid (z : Frame n) (x y : Side n) (E F F' j t d M I : PTm n) :=
 
 variable {K E F F' d : PTm n}
 
+theorem costs (x y : Side n) (z w : Frame n)
+    (sp : Γ ⊢[PRAAx] symmetric P b) (pp : Γ ⊢[PRAAx] positivePivots P b)
+    (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
+    (ij : Γ ⊢[PRAAx] integerMatrix J j)
+    (sj : Γ ⊢[PRAAx] symmetric J j) (pj : Γ ⊢[PRAAx] positivePivots J j)
+    (hm : Γ ⊢[PRAAx] le one M)
+    (left : Γ ⊢[PRAAx] x.valid P H U V J O b j t e τ T M N f)
+    (right : Γ ⊢[PRAAx] y.valid P H U V J O b j t e σ T M N f)
+    (eq : Γ ⊢[PRAAx] x.compatible y H U V K b e)
+    (forward : Γ ⊢[PRAAx] z.valid x y E F F' j t d M I)
+    (back : Γ ⊢[PRAAx] w.valid y x E F' F j t d M I') :
+    let D := x.value y J j t M
+    let X := x.lattice j t M
+    let Y := y.lattice j t M
+    Γ ⊢[PRAAx] le one D ⋏
+      le (D*denominatorOf (disc J X j x.cut.p)) (pw I two*magnitude (disc J X j x.cut.p)) ⋏
+      le (D*denominatorOf (disc J Y j y.cut.p)) (pw I' two*magnitude (disc J Y j y.cut.p)) := by
+  have lx := x.independent sh ph left
+  have ly := y.independent sh ph right
+  have span := x.cut.projected_span y.cut sp pp left.andE₁ right.andE₁ left.andE₂.andE₁
+    right.andE₂.andE₁ eq left.andE₂.andE₂.andE₂.andE₁ right.andE₂.andE₂.andE₂.andE₁
+  ipra_rcases span as ⟨size,xy,yx⟩
+  have hx := left.andE₂.andE₂.andE₁.andE₂.andE₂.andE₂
+  have hy := right.andE₂.andE₂.andE₁.andE₂.andE₂.andE₂
+  exact RationalCommonIndex.pair_bounds ij sj pj lx ly size xy yx hm hx hy forward back
+
 theorem joint (x y : Side n) (z w : Frame n)
     (hb : Γ ⊢[PRAAx] le one b)
     (sp : Γ ⊢[PRAAx] symmetric P b) (pp : Γ ⊢[PRAAx] positivePivots P b)
@@ -65,14 +93,7 @@ theorem joint (x y : Side n) (z w : Frame n)
     let D := x.value y J j t M
     Γ ⊢[PRAAx] le one D ⋏ x.cut.checked P H U V b x.tail D I τ T M N f ⋏
       y.cut.checked P H U V b y.tail D I' σ T M N f := by
-  have lx := x.independent sh ph left
-  have ly := y.independent sh ph right
-  have span := x.cut.projected_span y.cut sp pp left.andE₁ right.andE₁ left.andE₂.andE₁
-    right.andE₂.andE₁ eq left.andE₂.andE₂.andE₂.andE₁ right.andE₂.andE₂.andE₂.andE₁
-  ipra_rcases span as ⟨size,xy,yx⟩
-  have hx := left.andE₂.andE₂.andE₁.andE₂.andE₂.andE₂
-  have hy := right.andE₂.andE₂.andE₁.andE₂.andE₂.andE₂
-  have h := RationalCommonIndex.pair_bounds ij sj pj lx ly size xy yx hm hx hy forward back
+  have h := costs x y z w sp pp sh ph ij sj pj hm left right eq forward back
   exact .andI h.andE₁ (.andI (x.checked hb sh ph hm hn left h.andE₂.andE₁)
     (y.checked hb sh ph hm hn right h.andE₂.andE₂))
 

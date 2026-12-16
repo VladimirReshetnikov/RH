@@ -69,6 +69,29 @@ theorem independent (s : Side n)
   have inv := s.cut.first_inverse h.andE₁.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   exact projected_left sh ph inv h.andE₂.andE₂.andE₁.andE₂.andE₂.andE₁
 
+def minorValue (s : Side n) (H b e : PTm n) :=
+  let W := values H s.tests s.cut.extra b e s.cut.q
+  magnitude (RationalScalarDeterminantGaussianEmbedding.determinant
+    (RationalExceptionalImage.minor W s.entries e s.cut.q) s.cut.q)
+
+theorem estimates_at (s : Side n) {z : PTm n}
+    (hb : Γ ⊢[PRAAx] le one b)
+    (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
+    (hm : Γ ⊢[PRAAx] le one M) (hn : Γ ⊢[PRAAx] le one N)
+    (h : Γ ⊢[PRAAx] s.valid P H U V J O b j t e τ T M N f)
+    (meet : Γ ⊢[PRAAx] le z (s.minorValue H b e))
+    (low : let X := s.lattice j t M
+      Γ ⊢[PRAAx] le (D*denominatorOf (disc J X j s.cut.p)) (pw I two*magnitude (disc J X j s.cut.p))) :
+    Γ ⊢[PRAAx] s.cut.estimates H b s.tail D I τ T M N f z := by
+  unfold valid at h
+  dsimp only at h
+  ipra_rcases h as ⟨prep,cert,img,_,hd,hi,scale,budget⟩
+  unfold Cut.imageData at img
+  ipra_rcases img as ⟨ix,iy,gram,eq⟩
+  have inv := s.cut.first_inverse prep.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have bound := projected_bound sh ph inv gram hm ix iy eq low
+  exact s.cut.from_selected_at hb sh ph hd hi scale prep bound hn budget cert meet
+
 theorem checked (s : Side n)
     (hb : Γ ⊢[PRAAx] le one b)
     (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
@@ -77,14 +100,9 @@ theorem checked (s : Side n)
     (low : let X := s.lattice j t M
       Γ ⊢[PRAAx] le (D*denominatorOf (disc J X j s.cut.p)) (pw I two*magnitude (disc J X j s.cut.p))) :
     Γ ⊢[PRAAx] s.cut.checked P H U V b s.tail D I τ T M N f := by
-  unfold valid at h
-  dsimp only at h
-  ipra_rcases h as ⟨prep,cert,img,_,hd,hi,scale,budget⟩
-  unfold Cut.imageData at img
-  ipra_rcases img as ⟨ix,iy,gram,eq⟩
-  have inv := s.cut.first_inverse prep.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have bound := projected_bound sh ph inv gram hm ix iy eq low
-  have est := s.cut.from_selected hb sh ph hd hi scale prep bound hn budget cert
+  have prep := h.andE₁
+  have est := s.estimates_at hb sh ph hm hn h (z := one)
+    h.andE₂.andE₁.andE₂.andE₂.andE₁ low
   unfold Cut.prepared at prep
   ipra_rcases prep as ⟨_,ker,rk,agree,_,_,_⟩
   exact .andI ker (.andI rk (.andI agree est))

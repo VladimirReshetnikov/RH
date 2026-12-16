@@ -34,7 +34,7 @@ open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalMetricPairing (pairing nonzero_det_of_left_inverse)
 open RationalPrimeValuation (nonzero)
-open RationalResidualBlock (residual_integer_pairing)
+open RationalResidualBlock (residual_pairing)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (denominatorOf)
 open RationalSymmetricFactorization (symmetric positivePivots)
@@ -66,7 +66,7 @@ theorem common_estimate (c : Cut n)
   have nz := nonzero_det_of_left_inverse _ B c.p left
   exact common_index H F c.common W A B b c.p I D fx fw ia ib nz idx low
 
-theorem combine (c : Cut n)
+theorem combine (c : Cut n) {z : PTm n}
     (hb : Γ ⊢[PRAAx] le one b)
     (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
     (hd : Γ ⊢[PRAAx] le one c.minor) (hi : Γ ⊢[PRAAx] le one c.index)
@@ -79,14 +79,15 @@ theorem combine (c : Cut n)
       c.common c.q b c.p) (zeroMat c.q c.p) c.q c.p)
     (ir : Γ ⊢[PRAAx] integerMatrix R c.q)
     (nr : Γ ⊢[PRAAx] nonzero (determinant R c.q))
+    (low : Γ ⊢[PRAAx] le z (magnitude (determinant R c.q)))
     (pair : Γ ⊢[PRAAx] matEq (pairing H E c.extra b c.q) R c.q c.q)
     (hn : Γ ⊢[PRAAx] le one N)
     (tests : Γ ⊢[PRAAx] testFamily (metricGram H E b c.q) c.q N f c.term c.minor)
     (total : Γ ⊢[PRAAx] c.full H b m τ M f) :
-    Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f one := by
-  have r := residual_integer_pairing H E c.common c.extra R b c.p c.q orth ir nr pair
-  have mid := minor_bound H E (c.middle H b) b c.q (c.maximum N f) c.minor
-    hb sh ph r.andE₁ r.andE₂ hd (test_cap hn hd (RationalMatrixTraceAndProjectors.metricGram_symmetric _ _ _ _ sh)
+    Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f z := by
+  have r := matEq_trans (RationalResidualBlock.residual_pairing H E c.common c.extra b c.p c.q orth) pair
+  have mid := minor_bound_at H E (c.middle H b) b c.q (c.maximum N f) c.minor
+    hb sh ph ir r low hd (test_cap hn hd (RationalMatrixTraceAndProjectors.metricGram_symmetric _ _ _ _ sh)
       (RationalMetricPairing.minor_pivots sh ph pair nr) tests)
   exact .andI hd (.andI hi (.andI scale (.andI inv (.andI common (.andI mid total)))))
 
@@ -113,7 +114,7 @@ theorem from_full (c : Cut n)
     (total : Γ ⊢[PRAAx] c.full H b m τ M f) :
     Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f one := by
   exact c.combine hb sh ph hd hi scale inv (c.common_estimate inv fx fw ia ib idx low)
-    orth ir nr pair hn tests total
+    orth ir nr nr pair hn tests total
 
 theorem prepared_estimates (c : Cut n) {U : PTm n}
     (hb : Γ ⊢[PRAAx] le one b)

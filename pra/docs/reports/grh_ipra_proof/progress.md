@@ -4113,3 +4113,7 @@ lattice data. Deriving these geometric inputs remains separate.
 ## Derive the integral pairing quotient from the opposite frame transition
 
 [Side.lifted_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLiftedGain.lean) uses the integral tail lifts produced by the two cuts and the existing reverse frame congruence. A difference identity on the generator matrices suffices modulo the two constraint systems. [Side.tail_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailQuotient.lean) proves the quotient integral at the computed rank. The frame bounds now feed the gain directly, and their positivity follows from nonsingularity. Separate local index witnesses and prime-dependent lifts are no longer hypotheses here. The geometric identities on the original maps still need proof.
+
+## Preserve the exceptional determinant factor on the diagonal
+
+[Side.diagonal_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDiagonalGain.lean) handles equal isometries by reducing the empty tail determinant to one and keeping a lower bound z for each selected determinant throughout the Cauchy–Schwarz and splitting estimates. It gives the gain at z with no tail divisibility premise. [rows_lower](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMeetRows.lean) supplies a determinant bound from a congruence between two row blocks at full width. The congruence and full width still require justification for the intended geometric data.

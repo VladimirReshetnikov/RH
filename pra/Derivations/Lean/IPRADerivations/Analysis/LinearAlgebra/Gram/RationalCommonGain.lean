@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Gauges
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {D G F T I J τ σ z r s c r' s' c' : PTm n}
+variable {D G F T I J τ σ z : PTm n}
 
 def commonBound (D G T z I τ : PTm n) := le (D*pw (τ*z*T) two) (pw I two*G)
 
@@ -26,13 +26,13 @@ theorem empty_split (h : Γ ⊢[PRAAx] commonBound D G T z I τ) :
   .andI (le_refl _) (le_congr (by ipra_ring) (by ipra_ring) h)
 
 theorem common_gain
-    (first : Γ ⊢[PRAAx] localIndex r s c I σ)
-    (second : Γ ⊢[PRAAx] localIndex r' s' c' J τ)
+    (first : Γ ⊢[PRAAx] indexBound I σ)
+    (second : Γ ⊢[PRAAx] indexBound J τ)
     (left : Γ ⊢[PRAAx] commonBound D G T z I τ)
     (right : Γ ⊢[PRAAx] commonBound D F T z J σ) :
     Γ ⊢[PRAAx] gain D G F T z one := by
-  have h := split_product (index_le first) (index_le second) second.andE₂.andE₁
-    first.andE₂.andE₁ (empty_split left) (empty_split right)
+  have h := split_product first.andE₁ second.andE₁ second.andE₂
+    first.andE₂ (empty_split left) (empty_split right)
   exact le_congr (by ipra_ring) (by ipra_pow_eq) h
 
 #print axioms common_gain
