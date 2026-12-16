@@ -5065,3 +5065,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Selecting in either direction
 
 [BoundedPairSelection](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedPairSelection.lean) computes a capped minimum along either coordinate of a bounded relation. The two comparison theorems apply inside the same context with both indices present. The coordinate swap fixes all trailing parameters.
+
+## Reusing row checks under a pair of binders
+
+[preferred_pair](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedPairMinima.lean) derives both conditional score bounds from equality with the computed minima at each retained row. [onRows_compare](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowPairs.lean) supplies the same row check in both positions, preserving the per-row data and the pair-specific premises.
