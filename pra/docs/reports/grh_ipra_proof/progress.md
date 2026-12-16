@@ -5331,3 +5331,7 @@ The steps: `weighted_generator_nilpotent` ([WeightedNilpotence](../../../Derivat
 ## Select one local calculation for each term of a retained pair
 
 [The rate theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentCases.lean) uses the discriminant comparison separately for each term. At and below the threshold both masks follow from the two quadratures for any pair rank. Above it use the projected main term and error with place bounds. Only the mixed estimate above the threshold needs nonzero rank. The arithmetic assumptions can be shifted to the context of a table row.
+
+## Derive the two size tables under their actual row binders
+
+[The table verification](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentTableCosts.lean) allows separate samples, place tables and decompositions for the left and right terms at every retained row. It derives the positive cut indices from the clearing equations and transports the rate tests through the row equalities for the order, number of places, level and auxiliary prime.
