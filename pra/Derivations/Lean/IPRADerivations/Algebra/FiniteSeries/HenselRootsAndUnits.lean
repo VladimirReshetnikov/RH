@@ -60,7 +60,7 @@ variable [Coefficients] [ModularCoefficients] [UnitalCoefficients]
 
 /-- Any `coeffHom` between modular unital coefficient algebras commutes with scalar multiplication
 by any natural scalar `c`. -/
-theorem coeff_map_scale (φ : PTm 2) (q F R S q' F' R' S' x c A : PTm n)
+theorem coeff_map_scale_of_hom (φ : PTm 2) (q F R S q' F' R' S' x c A : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hq' : Γ ⊢[PRAAx] le two q') (hF' : Γ ⊢[PRAAx] le one F') (hR' : Γ ⊢[PRAAx] lt R' (pw q' F'))
     (hom : Γ ⊢[PRAAx] coeffHom φ q F R S q' F' R' S' x) :
@@ -159,7 +159,7 @@ theorem coeff_map_packedEval (φ : PTm 2) (q F R S q' F' R' S' x X M A : PTm n)
   ipra_scope i sh Δ shifting [q1 := q, F1 := F, R1 := R, S1 := S,
     q'1 := q', F'1 := F', R'1 := R', S'1 := S', x1 := x, X1 := X, M1 := M, A1 := A]
   refine (congrInst2 φ (monic_eval_term q1 F1 R1 S1 X1 A1 i) (.eqRefl x1)).eqTrans ?_
-  refine (coeff_map_scale φ q1 F1 R1 S1 q'1 F'1 R'1 S'1 x1 (entry A1 i)
+  refine (coeff_map_scale_of_hom φ q1 F1 R1 S1 q'1 F'1 R'1 S'1 x1 (entry A1 i)
     (coeffPower q1 F1 R1 S1 X1 i) hq hF hR hq' hF' hR' hom).eqTrans ?_
   exact (scalar_right_congr q'1 F'1 (entry A1 i)
       (coeff_map_power φ q1 F1 R1 S1 q'1 F'1 R'1 S'1 x1 X1 i hom)).eqTrans
@@ -179,7 +179,7 @@ theorem coeff_map_packedDeriv (φ : PTm 2) (q F R S q' F' R' S' x X M A : PTm n)
   ipra_scope i sh Δ shifting [q1 := q, F1 := F, R1 := R, S1 := S,
     q'1 := q', F'1 := F', R'1 := R', S'1 := S', x1 := x, X1 := X, M1 := M, A1 := A]
   refine (congrInst2 φ (packed_deriv_term q1 F1 R1 S1 X1 A1 i) (.eqRefl x1)).eqTrans ?_
-  refine (coeff_map_scale φ q1 F1 R1 S1 q'1 F'1 R'1 S'1 x1 (i * entry A1 i)
+  refine (coeff_map_scale_of_hom φ q1 F1 R1 S1 q'1 F'1 R'1 S'1 x1 (i * entry A1 i)
     (coeffPower q1 F1 R1 S1 X1 (pred i)) hq hF hR hq' hF' hR' hom).eqTrans ?_
   exact (scalar_right_congr q'1 F'1 (i * entry A1 i)
       (coeff_map_power φ q1 F1 R1 S1 q'1 F'1 R'1 S'1 x1 X1 (pred i) hom)).eqTrans
@@ -212,7 +212,7 @@ theorem coeff_map_newtonNextInv (φ : PTm 2) (q F R S q' F' R' S' x M A w u : PT
   refine mul_pair_congr q' F' R' S' (.eqRefl (inst2 φ u x)) ?_
   refine (coeff_map_sub φ q F R S q' F' R' S' x _ _ hq hF hR hq' hF' hR' hom).eqTrans ?_
   refine coeffSub_congr q' F' ?_ ?_
-  · exact (coeff_map_scale φ q F R S q' F' R' S' x two (coeffUnit q F R S)
+  · exact (coeff_map_scale_of_hom φ q F R S q' F' R' S' x two (coeffUnit q F R S)
         hq hF hR hq' hF' hR' hom).eqTrans
       (scalar_right_congr q' F' two hom.andE₂.andE₁)
   · refine (coeff_map_mul φ q F R S q' F' R' S' x (packedDeriv q F R S w' M A) u hom).eqTrans ?_
@@ -1134,13 +1134,13 @@ theorem nth_root_hensel_exact (q F R S C d z K w0 u0 a0 b0 : PTm n)
   have hSubF0 : Γ ⊢[PRAAx] coeffSub q F (coeffPower q F R S W d) C ≐ coeffZero q F :=
     hfa.eqTrans ((mul_pair_congr q F R S hzk0 (.eqRefl _)).eqTrans (empty_left_product q F R S _))
   have hWdC : Γ ⊢[PRAAx] coeffPower q F R S W d ≐ C :=
-    coeff_eq_of_sub_zero q F (coeffPower q F R S W d) C pos (one_fixes_power q F R S W d hq hF hR) hC hSubF0
+    coeff_eq_of_sub_zero_of_red q F (coeffPower q F R S W d) C pos (one_fixes_power q F R S W d hq hF hR) hC hSubF0
   have hSubI0 : Γ ⊢[PRAAx] coeffSub q F (coeffUnit q F R S)
       (coeffMul q F R S (coeffScale q F d (coeffPower q F R S W (pred d))) U) ≐ coeffZero q F :=
     hinvb.eqTrans ((mul_pair_congr q F R S hzk0 (.eqRefl _)).eqTrans (empty_left_product q F R S _))
   have hDerivU : Γ ⊢[PRAAx] coeffMul q F R S (coeffScale q F d (coeffPower q F R S W (pred d))) U ≐
       coeffUnit q F R S :=
-    (coeff_eq_of_sub_zero q F (coeffUnit q F R S) _ pos
+    (coeff_eq_of_sub_zero_of_red q F (coeffUnit q F R S) _ pos
       (coeff_unit_one q F R S hq hF hR) (one_product q F R S _ _ pos) hSubI0).eqSymm
   exact .andI hW_red (.andI hU_red (.andI hWdC (.andI hDerivU hwc)))
 
@@ -1232,7 +1232,7 @@ theorem nth_root_hensel_unique_at (q F R S C d z K v w u diff b : PTm n)
     exact (coeff_power_congr q F R S hNz (.eqRefl K)).eqTrans
       ((coeff_power_product q F R S z (coeffSub q F b P) K hq hF hR).eqTrans
         ((mul_pair_congr q F R S hzK (.eqRefl _)).eqTrans (empty_left_product q F R S _)))
-  exact coeff_eq_of_sub_zero q F v w pos hv hw
+  exact coeff_eq_of_sub_zero_of_red q F v w pos hv hw
     (nakayama_zero_of_mul_sub q F R S N K h hq hF hR hh_red hNK h1N_h)
 
 /-- Uniqueness of reduced `d`-th roots sharing the same base point `(w0, u0)` modulo `(z)` with
@@ -1314,12 +1314,12 @@ theorem coeff_map_nthRootNextU (φ : PTm 2) (q F R S q' F' R' S' x C d w u : PTm
   refine mul_pair_congr q' F' R' S' (.eqRefl _) ?_
   refine (coeff_map_sub φ q F R S q' F' R' S' x _ _ hq hF hR hq' hF' hR' hom).eqTrans ?_
   refine coeffSub_congr q' F' ?_ ?_
-  · exact (coeff_map_scale φ q F R S q' F' R' S' x two (coeffUnit q F R S)
+  · exact (coeff_map_scale_of_hom φ q F R S q' F' R' S' x two (coeffUnit q F R S)
         hq hF hR hq' hF' hR' hom).eqTrans
       (scalar_right_congr q' F' two hom.andE₂.andE₁)
   · refine (coeff_map_mul φ q F R S q' F' R' S' x _ u hom).eqTrans ?_
     refine mul_pair_congr q' F' R' S' ?_ (.eqRefl _)
-    exact (coeff_map_scale φ q F R S q' F' R' S' x d (coeffPower q F R S w' (pred d))
+    exact (coeff_map_scale_of_hom φ q F R S q' F' R' S' x d (coeffPower q F R S w' (pred d))
         hq hF hR hq' hF' hR' hom).eqTrans
       (scalar_right_congr q' F' d
         ((coeff_map_power φ q F R S q' F' R' S' x w' (pred d) hom).eqTrans
