@@ -2539,3 +2539,12 @@ changing the pairing. The bound b⁴ ∑ cᵢ tr Bᵢ ≤ s follows from
 2 b⁸ ∑ cᵢ² ≤ 1 and a squared sum of the averaged traces at most
 2s². This step uses no group structure. Applications still require
 permutations, invariance and both squared mass bounds.
+
+## Projector row identity in the one-place bound
+
+[discarded_of_invariant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantDiscard.lean)
+combines the weighted decomposition, the permutation average and the
+diagonal identity for a row of a symmetric idempotent. For coefficients
+in this row the only numerical coefficient hypothesis is the bound on
+the entry at its own index. The averaged character estimate, weighted
+defect estimate, and arithmetic realization are still required.
