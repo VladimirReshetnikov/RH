@@ -3970,3 +3970,15 @@ Gaussian Bézout recovery and finite gcd combinations from the neighbor
 and source calculations. The declarations retain their namespaces for
 compatibility. The extracted modules have no GRH imports. Only the
 identification with the certificate reader stays in the source module.
+
+## Reduce the number of congruences using dual coordinates
+
+Given a rational coordinate map C on an image and an integral section J,
+[construct](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralProjection.lean)
+uses the lattice on which the transpose of C is integral. Its basis produces
+integral tests B and an integral section H preserving P H B = P. In this way
+the denominator used in the construction does not enter the level cost.
+
+[image_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageTest.lean)
+imposes congruences on B X and produces an integral preimage of the divided
+columns under P. The determinant cost depends on the number of rows of B.
