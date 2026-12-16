@@ -3982,3 +3982,17 @@ the denominator used in the construction does not enter the level cost.
 [image_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageTest.lean)
 imposes congruences on B X and produces an integral preimage of the divided
 columns under P. The determinant cost depends on the number of rows of B.
+
+## Prove the image bound and adjust the lift
+
+[solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageLattice.lean)
+constructs integral S and Y with P X S = M P Y and
+0 < |det S| ≤ M^rank(P) for every integral X and rational P.
+The selector and coordinates are computed in the identity metric.
+A factorization through r coordinates suffices to use exponent r.
+
+[construct](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelColumns.lean)
+applies this to the stacked first blocks of the constraint and image maps.
+Replacing X S by M Y preserves both the zero constraints and the image V S.
+The lower block Z S stays integral. The application to the link still
+requires identifying these maps and bounding their joint rank.
