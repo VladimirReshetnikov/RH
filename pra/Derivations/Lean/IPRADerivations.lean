@@ -18123,6 +18123,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFilter
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanRouting
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitScans
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairSize
 import IPRADerivations.Foundations.TwoBlockProduct
 import IPRADerivations.Combinatorics.WeightedTests.SpreadOpenWeightsTable

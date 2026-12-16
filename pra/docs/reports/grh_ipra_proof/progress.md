@@ -4773,3 +4773,7 @@ The proof derives the two selection predicates, including the mask bounds. The r
 [Filtered triples](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredTriples.lean) enumerate a decidable subset of an array of square blocks, including empty dimensions. Each retained address has a rank and each rank recovers its address.
 
 For either orbit test, [compute the location](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairScanRouting.lean) of every positive required pairing at an enabled output. [Every row](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairScanRows.lean) has bounded indices, an enabled output, the correct label relation and positive pairing. The size, reference count and projection estimates still require geometric input.
+
+## Specialize the two scans to their output masks
+
+[The orbit location theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitScans.lean) uses the unlisted mask for the mixed terms and the threshold mask for the diagonal terms. The two projections now take the computed table lengths and parameters. Their decoders and multiplicity bounds, the shared reference moments and the row estimates remain to be supplied.
