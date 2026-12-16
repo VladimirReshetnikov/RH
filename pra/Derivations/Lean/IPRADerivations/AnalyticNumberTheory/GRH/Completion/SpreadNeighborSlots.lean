@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassTransports
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassTransports
 
 /-! Reversible slot arithmetic for an oriented mark. A group of
 order a and weight s has a·s=K. In a block of K copies of a mark

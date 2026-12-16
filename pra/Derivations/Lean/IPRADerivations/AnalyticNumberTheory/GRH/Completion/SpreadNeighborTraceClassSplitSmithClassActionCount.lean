@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithClassActionBody
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjection
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueInjection
 
 /-! Count isometries with a fixed second endpoint. A chosen
 isometry induces injections in both directions by left multiplication.

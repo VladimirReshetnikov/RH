@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithZeroMass
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassFibers
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassFibers
 
 /-! Sample all ranks from zero through the half-rank, before
 identifying isometries. Each sample has a computed class label.

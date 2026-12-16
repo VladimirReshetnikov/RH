@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassFibers
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassFibers
 
 /-! For each marked vector p with complement j the a automorphisms
 of j give distinct transports in the b automorphisms of the

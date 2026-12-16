@@ -2909,3 +2909,19 @@ The complement is one on rows that pass every block. Every row
 with nonzero complementary weight passes all the tests. This
 supplies the cover for a fixed place, leaving the choice of an
 available place and the individual failure tests to the application.
+
+## Count failed minors using coordinate recovery and translation
+
+[decay_of_forms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitForms.lean)
+uses a computed mask at the tested place. The zero row case and
+the translation case together give the exact form count. A
+normalized pivot supplies an injection of the scalars into a failed
+block's kernel. Scalar multiplication is computed digit by digit,
+and a modular additive inverse picks the shift into the zero set.
+
+[Bounded pivot search](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPivotSearch.lean)
+finds a normalized vector if supplied with evidence that one exists,
+and verifies the coordinate and vector bounds on every success.
+The arithmetic proof must still identify the relevant kernels,
+establish scaling and translation laws, and provide stabilizer
+refinements, cosets and the moment bounds.

@@ -22,8 +22,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkRatio (terminal_diagonal
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def decay (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : PTm n)
-    (terminal : Fm PTm n) :=
+def decayWith (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : PTm n)
+    (terminal : Fm PTm n) (test : PTm n → Fm PTm n) :=
   let i := T.selected U G H A N m s b y
   let P := multiplier T.rank b T.level T.fixerArg i v
   let z := pairT i T.fixerArg
@@ -35,9 +35,14 @@ def decay (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : 
   (pieceTests U X T.fixer (remainder T.closed) G H A N m s K y
     x z T.testArg P b (pw b (num 4)) (pw b (num 4)+one) I (T.level*f) ⋏
     le one T.cosetCount ⋏ cosets inv T.fixer T.coset N T.cosetCount u z ⋏
+    test i)
+
+def decay (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : PTm n)
+    (terminal : Fm PTm n) :=
+  T.decayWith U inv X G H A N m s v b y u K x I q f terminal fun i =>
     covers T.bad T.closed N T.minorCount T.testArg ⋏
     minors inv T.fixer T.rank T.vectorChild T.dualChild T.pairing T.vector T.dual
-      T.kernel T.bad T.lastIndex N T.fieldSize T.minorCount T.dimension u T.fixerArg i T.testArg)
+      T.kernel T.bad T.lastIndex N T.fieldSize T.minorCount T.dimension u T.fixerArg i T.testArg
 
 theorem sums_of_decay {T : OrbitTests n} {U inv X : PTm 2} {G H A N m s v b y u K x I q f : PTm n}
     {terminal : Fm PTm n}

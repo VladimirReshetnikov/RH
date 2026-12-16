@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueTiling
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueInjection
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueTiling
 
 /-! Linear-form inputs to the residue determinant bound. A zero
 form vanishes everywhere, and a nonzero form admits translations

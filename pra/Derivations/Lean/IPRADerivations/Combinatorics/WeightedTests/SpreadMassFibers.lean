@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjection
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueInjection
 
 /-! Count the fibers of a finite labelling. The sum of the fiber
 sizes is at most the domain size. An exact equality holds when
