@@ -5145,3 +5145,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Compute scalar actions in both frame lists
 
 [PairScan.Choices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairFrameSelection.lean) supplies one chart per pair and one matrix representative per retained term. [tests_of_chart](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarActionPair.lean) builds both scalar actions of each lift and uses the common action computed at a fixed address. Both masks in [orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) use this construction. Concrete charts, representatives, their image checks, and the required minima remain open.
+
+## Read the matrix increment from the frame residue
+
+[rectKey_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectQuotient.lean) recovers an integral quotient for any two integral rectangles with equal packed residues. [lift_of_decoded](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDecodedLift.lean) uses the matrix returned by the decoder on the image columns. It requires the decoder to return an integral matrix with the right residue.

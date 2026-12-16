@@ -18485,6 +18485,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarModelData
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarActionRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarActionLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarActionPair
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectDigits
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedMatrix
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedLift
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

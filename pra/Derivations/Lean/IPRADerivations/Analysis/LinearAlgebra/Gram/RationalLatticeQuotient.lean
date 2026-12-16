@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeResidue
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 
-/-! # Exact quotient column for two integral columns in one residue class -/
+/-! # Exact quotient for integral rectangles in one residue class -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 560000
@@ -29,21 +29,32 @@ private def body : PTm 3 :=
   let z := sndT (var 2)
   step (fstT (var 2)) (cell (fstT z) (var 0) (var 1)) (cell (sndT z) (var 0) (var 1))
 
-def quotient (q X Y m : PTm n) := table body m one (pairT q (pairT X Y))
+def rectQuotient (q X Y m t : PTm n) := table body m t (pairT q (pairT X Y))
 
-ipra_subst quotient [subst_table]
+ipra_subst rectQuotient [subst_table]
 
-theorem quotient_at (q X Y m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j one) :
-    Γ ⊢[PRAAx] cell (quotient q X Y m) i j ≐ step q (cell X i j) (cell Y i j) := by
-  refine (table_lookup body m one (pairT q (pairT X Y)) i j hi hj).eqTrans ?_
+theorem rectQuotient_at (q X Y m t i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j t) :
+    Γ ⊢[PRAAx] cell (rectQuotient q X Y m t) i j ≐ step q (cell X i j) (cell Y i j) := by
+  refine (table_lookup body m t (pairT q (pairT X Y)) i j hi hj).eqTrans ?_
   simp only [body,subst_step,subst_cell,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
   ipra_rw* [fst_pair,snd_pair] using [subst_cell,subst_step]
 
-theorem quotient_integer (q X Y m : PTm n) : Γ ⊢[PRAAx] integerRect (quotient q X Y m) m one := by
+theorem rectQuotient_integer (q X Y m t : PTm n) : Γ ⊢[PRAAx] integerRect (rectQuotient q X Y m t) m t := by
   unfold integerRect integerRow
-  ipra_enter [hi,hj] using [subst_quotient,subst_cell,subst_denominatorOf]
-  exact (denominatorOf_congr (quotient_at _ _ _ _ _ _ hi hj)).eqTrans (step_integral _ _ _)
+  ipra_enter [hi,hj] using [subst_rectQuotient,subst_cell,subst_denominatorOf]
+  exact (denominatorOf_congr (rectQuotient_at _ _ _ _ _ _ _ hi hj)).eqTrans (step_integral _ _ _)
+
+def quotient (q X Y m : PTm n) := rectQuotient q X Y m one
+
+ipra_subst quotient [subst_rectQuotient]
+
+theorem quotient_at (q X Y m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j one) :
+    Γ ⊢[PRAAx] cell (quotient q X Y m) i j ≐ step q (cell X i j) (cell Y i j) :=
+  rectQuotient_at q X Y m one i j hi hj
+
+theorem quotient_integer (q X Y m : PTm n) : Γ ⊢[PRAAx] integerRect (quotient q X Y m) m one :=
+  rectQuotient_integer q X Y m one
 
 private def agree (q X Y m : PTm n) := Fm.all (lt (var 0) (Syn.shift m) ⟶
   digit (Syn.shift q) (cell (Syn.shift X) (var 0) zero) ≐
