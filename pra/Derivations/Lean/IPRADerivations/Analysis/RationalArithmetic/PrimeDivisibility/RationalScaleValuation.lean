@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGaussMultiple
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
+import IPRADerivations.Core.InductTactics
 
 /-! Read valuation inequalities from divisibility after a rational change of scale. -/
 
@@ -6,11 +8,10 @@ set_option autoImplicit false
 set_option maxHeartbeats 850000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGauss
+namespace LeanProofs.IPRA.Analysis.RationalScaleValuation
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm (denominator_positive)
@@ -20,7 +21,6 @@ open ValuationAdd (val_mono)
 open FactorVector (subst_val)
 open Fermat (subst_prime)
 open Primes (prime)
-open TerminalIndexedValuation (pays subst_pays)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -55,4 +55,4 @@ theorem compare (p T S x k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms val_power
 #print axioms compare
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGauss
+end LeanProofs.IPRA.Analysis.RationalScaleValuation

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGaussScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGaussMultiple
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalScaleValuation
 
 /-! A single rational rescaling can cover many primes, including primes of negative net price. -/
 
@@ -24,6 +25,8 @@ open TerminalIndexedValuation (pays subst_pays)
 open RationalPolynomialProductGaussianEmbedding (product subst_product)
 open TerminalIndexedHomogeneous (prices)
 open TerminalPrimeRecurrence (pays_iff)
+
+export RationalScaleValuation (clears subst_clears compare val_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -2257,3 +2257,15 @@ For the converse the computed preimage applies the sections in reverse
 product order. Even this direction alone needs only commutation and
 a positive summation length. No free action is assumed. Connecting the
 operators to the level and controlling the integral source remain open.
+
+## Integral difference columns for arbitrary cyclic actions
+
+[The local bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicCost.lean)
+applies to f commuting integral generators of common period i > 0.
+For k integral columns in their joint kernel, the clearing cost after
+a test exceeds that of the tested product of differences by at most
+k f v_p(i). The proof clears the reversed product of sections by i^f.
+Away from divisors of i the integral difference columns realize the
+maximum. At the remaining primes this gives an upper bound. The
+stronger grid theorem still gives exactness at every prime in the
+free grid model. No identification with an arithmetic level is used.
