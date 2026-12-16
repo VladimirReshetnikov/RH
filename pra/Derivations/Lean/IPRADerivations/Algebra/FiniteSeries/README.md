@@ -1575,3 +1575,20 @@ exact quadratic convergence modulo any nilpotent ideal (`hensel_exact_root`,
 and specialized `p`-adic and parameter/uniformizer Hensel lifts
 (`padic_hensel_exact_root`, `padic_hensel_root_unique`,
 `parameter_hensel_exact_root`, `parameter_hensel_root_unique`).
+
+[HenselRootsAndUnits](HenselRootsAndUnits.lean) extends
+[HenselNewtonLift](HenselNewtonLift.lean) with homomorphism functoriality
+for `coeffHom` across scalar/negation/subtraction, packed polynomial
+evaluation, derivatives, Newton–Schulz iterates, and Hensel lifts
+(`hom_preserves_hensel_root`, `hom_hensel_root_eq_unique`), geometric unit
+lifting and the finite Nakayama lemma (`nakayama_zero_of_mul_sub`,
+`unit_lift_of_nilpotent_defect`), division-free `d`-th root Newton/Hensel
+lifting and uniqueness (`nth_root_hensel_exact`, `nth_root_hensel_unique`),
+and arithmetic applications including `d`-th roots of `1 + z · a0` with
+explicit inverse (`hensel_nth_root_of_one_add`), uniformizer normalization
+(`parameter_uniformizer_normalize`), Teichmüller / `H`-th roots of unity
+with multiplicativity and separated powers (`hensel_root_of_unity`,
+`hensel_root_of_unity_separated`, `padic_root_of_unity`,
+`parameter_root_of_unity`, `parameter_root_of_unity_separated`), and
+`p`-adic/parameter square roots (`padic_square_root`,
+`parameter_square_root`).
