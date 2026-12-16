@@ -1184,6 +1184,9 @@ images feed the homomorphism of EvaluationHom.monic_eval_hom.
 [ResidueInclusion](ResidueInclusion.lean) maps the field packet of
 k = 𝔽_p[w]/(f₀) into the tower packet 𝔽_p[Y]/(f₀(Y)^D) by evaluation at
 Y^(p^m): the inclusion of constants k → k[X]/(X^D).
+[AdditiveScale](AdditiveScale.lean) derives `scaleFamily` (f(a·A) = a·f(A)
+for every natural a), assumed by WeightedMap, from additivity and the
+instance a = 1.
 
 ## Mapping a scaled action and returning a product
 
