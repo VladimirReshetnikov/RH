@@ -2041,7 +2041,9 @@ reach no axiom other than `propext`, `Classical.choice` and
 `Quot.sound`. Ten more new or changed general modules (the greedy,
 absorbed and translated cyclic tests, `RationalEnergyBudget` and the
 changed `RationalGreedySubspaceSelection`, 116 theorems) compile in the
-same way with the same three axioms.
+same way with the same three axioms, and so do fourteen more on
+averaged, compressed and projected energy, induced metrics and block
+moments (75 theorems).
 
 These are general statements about arbitrary coded matrices. They do
 not construct a row menu, a common carry or uniform bounds for t, e and
