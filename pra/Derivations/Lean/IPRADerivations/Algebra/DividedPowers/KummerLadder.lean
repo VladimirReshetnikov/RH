@@ -95,9 +95,9 @@ omit [Coefficients] in
 ipra_subst ladderStep [subst_pick,subst_doublePair,subst_oddPair]
 
 /-- The digit of `p` used at step `k + 1` of a ladder of `K` steps. -/
-def ladderDigit (p K k : PTm n) : PTm n := rem (quo p (pw two (monus K (succ k)))) two
+def ladderDigit (p K k : PTm n) : PTm n := par (quo p (pw two (monus K (succ k))))
 omit [Coefficients] in
-ipra_subst ladderDigit [rem,quo,pw]
+ipra_subst ladderDigit [quo,pw]
 
 /-- The start `((1, 0), (1, Y))`. -/
 def ladderStart (q F R S N : PTm n) : PTm n :=
