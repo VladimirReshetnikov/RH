@@ -2282,3 +2282,13 @@ to transfer the bound to another map. The local and metric estimates
 now concern the same product. Applying them to the level still needs
 a concrete action, its compatibility with the metric and a bound
 on the original columns.
+
+## Rank of a retraction
+
+[trace_of_retraction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedRange.lean)
+identifies the trace of W B with the number of selected columns
+of W whenever W B W = W. The proof transfers fixation of each
+column to the computed range projector. Neither W B nor the commuting
+idempotents in [loss_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentLoss.lean)
+need to be self-adjoint. This allows counting the independent columns
+of redundant difference products by the traces of their sections.
