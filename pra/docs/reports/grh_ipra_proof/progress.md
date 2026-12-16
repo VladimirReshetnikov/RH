@@ -5109,3 +5109,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Scalar action on residue witnesses
 
 [quotient_factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarGridFactor.lean) splits the quotient into a repeated pairing and regular blocks. [respects_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarGridAction.lean) proves compatibility with the conjugate dual action. The pairing hypothesis holds for the basis trace Gram matrix of a star algebra.
+
+## Checking scalar compatibility before choosing anchors
+
+[full_of_data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLocalMoves.lean) works for every second frame and both anchor addresses. Its [scalar data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLocalData.lean) refer to the individual frame only. The proof also uses the setup, padding checks and central data already included in a ready row.
