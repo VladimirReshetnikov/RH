@@ -4531,3 +4531,15 @@ including the stronger bound for a meet. For one field test we now have
 the exact diagonal Gram block and its determinant. Its use requires
 selecting an entire independent block, since an arbitrary selection of
 individual rows does not preserve this determinant.
+
+## All exceptional widths in trace coordinates
+
+[TracePair.middle](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSingleMiddle.lean)
+keeps a trace discriminant for each exceptional field dimension.
+At width one over the field, the image of the projected tests has
+a rational basis consisting of their values on the extra columns.
+If both square blocks of that basis were singular, both field rows
+would vanish. Thus an entire independent block can be selected.
+Its Gram determinant has the prescribed inverse trace factor.
+The computed side now provides integral coordinates before selection.
+The complementary pairing still needs a determinant divisor of its own.
