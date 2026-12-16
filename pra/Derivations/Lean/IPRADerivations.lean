@@ -18449,6 +18449,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarAdjointMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarDualForms
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarSolution
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarGridFactor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarGridPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarGridQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarGridAction
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

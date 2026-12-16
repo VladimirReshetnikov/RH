@@ -5105,3 +5105,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Scalar compatibility from the half form
 
 [correction_of_column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarCorrection.lean) derives the dual and Gram block equations from a compatible column, a balanced half form and the symmetrization identity. [respects_solution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarSolution.lean) handles the alternating central correction by transposition and composition.
+
+## Scalar action on residue witnesses
+
+[quotient_factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarGridFactor.lean) splits the quotient into a repeated pairing and regular blocks. [respects_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarGridAction.lean) proves compatibility with the conjugate dual action. The pairing hypothesis holds for the basis trace Gram matrix of a star algebra.
