@@ -2142,3 +2142,14 @@ relative to r when 2(K+1)L+d ≤ 2(K+1)d+2r. For L = d this requires
 only d ≤ 2r. No such dimension inequality has been established for
 the intended RH spaces. A sparse target may still need many translates.
 The actual map and the required local expansions remain open.
+
+## Exact cancellation on grid lines
+
+[Each incidence row](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/RationalDifferenceLine.lean)
+B for a grid line satisfies BX = 0 on the rational source X. Thus for
+a [test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/ProjectedDifferenceTests.lean)
+TPA = U + HB, one has T(PAX) = UX even when H has denominators.
+The cost is bounded by that of U, and an integral U gives an integral
+output. The equality composes across lines. This is a sufficient
+cancellation rule. Identifying the terms in the actual local expansions
+and bounding the remainder are still necessary.

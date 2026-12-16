@@ -38,6 +38,45 @@ def projected (G V A L r c z f : PTm n) :=
   let k := c*pw z f
   matMul (metricProjector G V L r) (matMul A (rational c z f) L m k) L L k
 
+/-- The test on the projected grid has the same values as U on the source. -/
+def reduces (T G V A U N L r c z f : PTm n) : Fm PTm n :=
+  let m := c*pw (succ z) f
+  let k := c*pw z f
+  let X := rational c z f
+  let F := matMul (matMul T (metricProjector G V L r) N L L) A N L m
+  matEq (matMul F X N m k) (matMul U X N m k) N k
+
+theorem reduced_test (T G V A U N L r c z f : PTm n)
+    (eq : Γ ⊢[PRAAx] reduces T G V A U N L r c z f) :
+    let m := c*pw (succ z) f
+    let k := c*pw z f
+    let Y := projected G V A L r c z f
+    Γ ⊢[PRAAx] matEq (matMul T Y N L k) (matMul U (rational c z f) N m k) N k := by
+  intro m k Y
+  let P := metricProjector G V L r
+  let X := rational c z f
+  exact matEq_trans (matEq_symm (matEq_trans (matMul_assoc (matMul T P N L L) A X N L m k)
+    (matMul_assoc T P (matMul A X L m k) N L L k))) eq
+
+theorem reduced_cost (p T G V A U N L r c z f : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (eq : Γ ⊢[PRAAx] reduces T G V A U N L r c z f) :
+    let m := c*pw (succ z) f
+    let k := c*pw z f
+    let Y := projected G V A L r c z f
+    Γ ⊢[PRAAx] le (clearCost p (matMul T Y N L k) N k) (clearCost p U N m) := by
+  intro m k Y
+  have h := reduced_test T G V A U N L r c z f eq
+  exact le_congr (clearCost_congr_matEq p _ _ N k hp h).eqSymm (.eqRefl _)
+    (cost_integral_right p U _ N m k hp (rational_integral p c z f hp))
+
+theorem reduced_integral (p T G V A U N L r c z f : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (eq : Γ ⊢[PRAAx] reduces T G V A U N L r c z f)
+    (int : Γ ⊢[PRAAx] integralRect p U N (c*pw (succ z) f)) :
+    Γ ⊢[PRAAx] integralRect p (matMul T (projected G V A L r c z f) N L (c*pw z f)) N (c*pw z f) :=
+  integralRect_congr_matEq p _ _ _ _ hp (wellFormedRect_matMul _ _ _ _ _)
+    (reduced_test T G V A U N L r c z f eq)
+    (integralRect_matMul p U _ _ _ _ hp int (rational_integral p c z f hp))
+
 theorem projected_cost (p T G V A N L r c z f : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     let m := c*pw (succ z) f
     let k := c*pw z f
@@ -45,13 +84,8 @@ theorem projected_cost (p T G V A N L r c z f : PTm n) (hp : Γ ⊢[PRAAx] prime
     let U := matMul T P N L L
     let Y := projected G V A L r c z f
     Γ ⊢[PRAAx] le (clearCost p (matMul T Y N L k) N k)
-      (clearCost p (matMul U A N L m) N m) := by
-  intro m k P U Y
-  let X := rational c z f
-  have eq : Γ ⊢[PRAAx] matEq (matMul (matMul U A N L m) X N m k) (matMul T Y N L k) N k :=
-    matEq_trans (matMul_assoc U A X N L m k) (matMul_assoc T P (matMul A X L m k) N L L k)
-  exact le_congr (clearCost_congr_matEq p _ _ N k hp eq) (.eqRefl _)
-    (cost_integral_right p _ X N m k hp (rational_integral p c z f hp))
+      (clearCost p (matMul U A N L m) N m) :=
+  reduced_cost p T G V A _ N L r c z f hp (matEq_refl _ _ _)
 
 theorem projected_bounds (p T G V A s N L r c z f : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
@@ -75,6 +109,8 @@ theorem projected_bounds (p T G V A s N L r c z f : PTm n)
     (scaled_cap G A _ _ s _ L m k sim pos cap))
     (le_trans (projected_cost p T G V A N L r c z f hp) (cost_product p _ A N L m hp))
 
+#print axioms reduced_cost
+#print axioms reduced_integral
 #print axioms projected_cost
 #print axioms projected_bounds
 
