@@ -60,7 +60,7 @@ def squareModel (p Φ Ψ e : PTm n) : Fm PTm n :=
       evalJet p F R zero (p * p) N U Φ)
 
 /-- `b² = 1` for the leading row of `septicLeading`, given the degree-`p²` model. -/
-theorem septic_square_unit (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+theorem septic_leading_square (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (residue : Γ ⊢[PRAAx] septicSquareClass p) (model : Γ ⊢[PRAAx] squareModel p Φ Ψ e) :
     let W := weightedRoot p (num 63) one
     let u := coeffUnit p (num 4) W zero
@@ -104,6 +104,6 @@ theorem septic_square_unit (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have same := same_through_at (scalar_action_prefix c a p m hmd) (le_refl m)
   exact (mul_pair_congr _ _ _ _ (.eqRefl _) (mul_pair_congr _ _ _ _ same.eqSymm same.eqSymm)).eqTrans long
 
-#print axioms septic_square_unit
+#print axioms septic_leading_square
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
