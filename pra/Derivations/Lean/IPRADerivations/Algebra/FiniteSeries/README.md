@@ -1145,6 +1145,9 @@ cover the product diagonals. [TowerProduct](TowerProduct.lean) folds
 the upper diagonals down with multiplier pU.
 [TowerResidue](TowerResidue.lean) proves that reduction to the first
 I rows modulo p preserves the product.
+[TowerPower](TowerPower.lean) cuts an evaluation to the support of the jet
+and, with the sharp degree bound of a product, evaluates one more factor of
+a power as one more product in the packet.
 
 ## Mapping a scaled action and returning a product
 
