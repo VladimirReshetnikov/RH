@@ -3573,3 +3573,14 @@ explicit frame factors, proved in Frame.volume.
 combines this loss with the square root of b^(kf) in a local estimate.
 It leaves a factor four for errors in the squared norms at both moments.
 The local estimate and error control still need to be supplied.
+
+## Apply the frame estimate to rational matrix sums
+
+[sum_of_quarter_bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuarterNorm.lean)
+bounds the two cross terms by Cauchy–Schwarz and adds all four
+contributions to the squared Hilbert–Schmidt norm.
+[frame_size_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFrameNorm.lean)
+uses this estimate at the two moments. Inputs still include a
+matrix decomposition, individual bounds on both pieces, and the
+cleared comparison between their common local bound and the frame
+expression.
