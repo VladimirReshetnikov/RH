@@ -1178,6 +1178,9 @@ power p^m.
 polynomial over 𝔽_p at Z is its evaluation at Z^(p^m).
 [FrobeniusRoot](FrobeniusRoot.lean): in the tower packet of prime modulus p
 with X^D = 0, the element Y^(p^m) with p^m ≥ D is an exact root of f₀.
+[ScalarPackedEval](ScalarPackedEval.lean): the evaluation of the scalar image
+of a sequence equals its packed evaluation, so results stated for scalar
+images feed the homomorphism of EvaluationHom.monic_eval_hom.
 
 ## Mapping a scaled action and returning a product
 
