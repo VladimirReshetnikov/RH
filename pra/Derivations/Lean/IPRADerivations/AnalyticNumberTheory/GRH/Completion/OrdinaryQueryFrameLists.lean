@@ -24,6 +24,8 @@ maps recover the restricted columns. A common Gram matrix for these
 extensions gives the equality of forms used by the last residue to
 match all three blocks by a central level transformation. The products
 of three moves and two moves send the original frames to equal images.
+The scalar actions on the three summands are obtained by inclusion and
+projection. The block equations imply scalar compatibility of both products.
 The packed residue decoder and the two-sided factorization then give a
 marked integral isomorphism between the source lattices. Each retained
 term uses one lift program in both positions. Equality with the computed

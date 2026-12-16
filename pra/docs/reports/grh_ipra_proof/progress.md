@@ -5081,3 +5081,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Checking scalar actions by rows
 
 [respectsRect_stack](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitActionStack.lean) reduces compatibility with the coordinate action to the three projected blocks. Source and target may have different dimensions. The proof uses the actual Kronecker extension by an identity of variable size.
+
+## Scalar compatibility of both frame products
+
+[full_compatible and normal_compatible](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitActionMoves.lean) compute the scalar actions on the summands by inclusion and projection. [comparison_of_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameComparisonTable.lean) now derives scalar compatibility of both products using the component equations. The remaining checks concern the projections, each correction and its dual and Gram block, and the final central correction.

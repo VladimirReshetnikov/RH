@@ -29,18 +29,18 @@ namespace FrameChoice
 variable {D : Data n} {X Y : Lift n} {U V : OrbitMap n}
 variable {W M R T p b s t h m k : PTm n}
 
-def inputs (D : Data n) (X Y : Lift n) (U V : OrbitMap n) (W M p b t h : PTm n) :=
-  let q := p+(b+p)
+def inputs (D : Data n) (X Y : Lift n) (W M p b t h : PTm n) :=
   lt two M ⋏ definite D X b ⋏ reference D p b t ⋏
-    admissible D X W M p b t h ⋏ admissible D Y W M p b t h ⋏
-    respects D.action D.action U.matrix q h ⋏ respects D.action D.action V.matrix q h
+    admissible D X W M p b t h ⋏ admissible D Y W M p b t h
 
 theorem tests_of_ranked
-    (data : Γ ⊢[PRAAx] inputs D X Y U V W M p b t h)
+    (data : Γ ⊢[PRAAx] inputs D X Y W M p b t h)
+    (u : Γ ⊢[PRAAx] respects D.action D.action U.matrix (p+(b+p)) h)
+    (v : Γ ⊢[PRAAx] respects D.action D.action V.matrix (p+(b+p)) h)
     (rank : Γ ⊢[PRAAx] (ballot D X Y U V W M R T p b s h).ranked X.index Y.index m k) :
     Γ ⊢[PRAAx] tests D X Y U V W M R T p b s t h m k := by
   unfold inputs at data
-  ipra_rcases data as ⟨level,pos,ref,left,right,u,v⟩
+  ipra_rcases data as ⟨level,pos,ref,left,right⟩
   exact .andI level (.andI pos (.andI ref (.andI left (.andI right
     (.andI u (.andI v (order_of_ranked rank)))))))
 

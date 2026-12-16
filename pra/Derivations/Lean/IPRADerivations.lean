@@ -18428,6 +18428,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRectangularAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRectangularActionScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionStack
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionShear
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionCentre
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionMoves
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionProducts
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

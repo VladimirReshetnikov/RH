@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoiceCollision
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitActionProducts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameComparisonData
 
 /-! # Evaluate bounded comparisons at the two computed products -/
@@ -34,7 +34,9 @@ variable {D : Data n} {X Y : Lift n} {m k : PTm n}
 def geometry (D : Data n) (X Y : Lift n) (Z : Closing) (C : Motion) (W : GramFamily)
     (P : Padding) (F : KernelFamily) (I : Family) (N x y a c : PTm n) :=
   shared C F x y ⋏ source C F N x X.matrix D.columns ⋏ source C F N y Y.matrix D.columns ⋏
-    inputs D X Y (full Z C W P F I N x y a c) (normal C W P F N y a c)
+    OrbitMap.fullBlocks D.action Z C W P F I N x y a c ⋏
+    OrbitMap.normalBlocks D.action C W P F N y a c ⋏
+    inputs D X Y
       (inst1 C.metric x) (inst1 C.level x)
       (N*inst1 F.degree x) (inst1 C.dimension x) N (inst1 F.degree x)
 
@@ -49,8 +51,9 @@ theorem comparison_of_ranked
     (rank : Γ ⊢[PRAAx] (ballotAt D X Y Z C W P F I N x y a c).ranked X.index Y.index m k) :
     Γ ⊢[PRAAx] comparison D X Y Z C W P F I N x y a c m k := by
   unfold geometry at data
-  ipra_rcases data as ⟨ref,l,r,test⟩
-  exact .andI ref (.andI l (.andI r (tests_of_ranked test rank)))
+  ipra_rcases data as ⟨ref,l,r,u,v,test⟩
+  exact .andI ref (.andI l (.andI r (tests_of_ranked test
+    (OrbitMap.full_compatible u) (OrbitMap.compatible_at_source ref v) rank)))
 
 #print axioms comparison_of_ranked
 
