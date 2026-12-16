@@ -1073,3 +1073,10 @@ x² + δ rootless modulo p, a unit-fixed α with α² = −δ at precision p^k a
 a series realizing the speed α on the translated coordinate.
 [ProjectedPrimeSquare](ProjectedPrimeSquare.lean) is the case of the
 fourth root of 63 with δ = 7, where the speed is constructed.
+
+[TranslatedInertSeeds](TranslatedInertSeeds.lean) adds the generator
+(`translated_inert_seeds`): with the speed of TranslatedInertData,
+QuadraticSeeds.quadratic_seeds gives Z = l + m·α with its inverse norm
+and both residue tests. The conclusion lists, in the form of the
+hypotheses of the inert criterion, the first four conjuncts of `data`
+and `hα`, `sqα`, `hl`, `hm`, `hc`, `inv`.
