@@ -1664,3 +1664,8 @@ weighted packet X^D = p·u the reduced generator has X^m = 0 for m ≥ D
 - **[`HenselQuotientCRT`](HenselQuotientCRT.lean)**: Derives the constructive Chinese Remainder Theorem in $R[T]/(T^N)$ via Hensel-lifted Bezout cofactors (`hensel_crt_bezout`, `polyCRT`, `hensel_crt_lift_mod`, `hensel_crt_split`), quotient/remainder and multiplicative/power compatibility (`poly_crt_mul`, `poly_crt_pow`), `coeffHom`/`jetMap` transport, and `p`-adic and parameter CRT splitting (`padic_hensel_crt_split`, `parameter_hensel_crt_split`), with zero `GRH` dependencies.
 
 - **[`PolyAdicExpansion`](PolyAdicExpansion.lean)**: Constructs `G`-adic polynomial decomposition (`polyAdicState`, `polyAdicDigit`, `polyAdicPrefix`), full reconstruction and uniqueness (`poly_adic_reconstruct`, `poly_adic_mod_power`, `poly_adic_complete`, `poly_adic_eval_unique`, `poly_adic_eval_digit`, `poly_adic_digits_zero_of_mod_power_zero`), `jetMap` functoriality, ramified scalar evaluation (`poly_eval_monic_power`, `poly_adic_eval_at_coeff`), tower kernel reduction (`poly_tower_kernel_of_root_power`, `poly_tower_kernel_lift`), and linear factor extraction from roots (`poly_factor_of_root`), with zero `GRH` dependencies.
+
+[SeedVanishing](SeedVanishing.lean): over a prime modulus q, a normalized
+series with vanishing constant and linear rows that commutes row by row
+with a series whose linear row is the primitive residue vanishes below q
+(`seed_row_zero`, `seed_vanish_below_prime`).

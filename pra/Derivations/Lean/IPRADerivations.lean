@@ -20329,7 +20329,9 @@ import IPRADerivations.Algebra.FiniteSeries.LowestRow
 import IPRADerivations.Algebra.DividedPowers.TranslatedCommutation
 import IPRADerivations.Algebra.DividedPowers.ProjectedCommutation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitiveFrobenius
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitivePower
 import IPRADerivations.Algebra.FiniteSeries.PrimeSquareVanishing
+import IPRADerivations.Algebra.FiniteSeries.SeedVanishing
 import IPRADerivations.Algebra.FiniteSeries.SepticFrobenius
 import IPRADerivations.Algebra.DividedPowers.ProjectedSeptic
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.WeightedRootReduction
