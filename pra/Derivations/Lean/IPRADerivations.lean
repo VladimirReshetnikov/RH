@@ -17860,6 +17860,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartSection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

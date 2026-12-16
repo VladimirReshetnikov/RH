@@ -4387,3 +4387,13 @@ constructs the initial frame, its transport and a lift with invertible
 source image in the constraint kernel. The same nonzero product
 determinant as in the integral frame argument suffices. Integral lifts
 with the required index bound remain to be derived separately.
+
+## Determinant bounds from the chart and arithmetic data
+
+[TracePair.chart_sizes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartSizes.lean)
+constructs the graph, the moving tests and the two determinant
+invariants from one ambient isometry. It requires the chart metric
+equation, the trace basis estimates and real columns, and evaluated
+integral rows with a nonsingular product and integral adjoint. The
+rational graph, frame, and section are all computed internally.
+The integral lift index and counting estimates remain open.
