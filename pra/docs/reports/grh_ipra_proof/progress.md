@@ -3840,3 +3840,16 @@ of its image then gives independence at the computed rank.
 
 The input still includes an ordered basis on each side, estimates on
 its three discriminants, the two index bounds and the local lift tests.
+
+## Obtain the three estimates from lattice coordinates
+
+[lattice_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeCut.lean)
+bounds the common block by comparing two integral column changes.
+For the middle block a test family annihilates the first block, so
+its integer pairing matrix can be checked before projection.
+Cauchy–Schwarz and the nonzero integer determinant give the required
+lower bound. For the full basis an integral column change costs the
+square of its index.
+
+This still needs the lattice coordinates, a bound on the test
+family, the index cost and the initial full discriminant estimate.

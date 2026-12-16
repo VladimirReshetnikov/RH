@@ -17548,6 +17548,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiscriminantCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeCut
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairRates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairProgramSize
