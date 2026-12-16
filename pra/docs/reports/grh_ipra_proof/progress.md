@@ -3067,3 +3067,14 @@ comparison still needs the mass and cardinality estimates. In the
 proper-assignment branch the geometric inputs are the action laws,
 bounded readings, invariance and matrix evaluation. The estimates
 on the sums in both branches remain to be proved.
+
+## Use the same matrix at every leading width
+
+[matrix_prefix](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadCoordinatePrefix.lean)
+proves exact equality of the unreduced pairing after zero padding.
+[leading_pair](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentRows.lean)
+reads the corresponding leading block from a single table.
+
+[pair_value](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentPairing.lean)
+computes the orbit reading as a reduced dot product of the two
+matrix images, including when either input is zero.
