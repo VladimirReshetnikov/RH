@@ -18230,6 +18230,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBasisEvaluatorLift
 import IPRADerivations.Foundations.FilteredKeyLookup
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFramePrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameAnchor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMotion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMotionAction
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

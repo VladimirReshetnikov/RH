@@ -55,7 +55,7 @@ theorem frame_of_words (sg : Γ ⊢[PRAAx] symmetric G (two*f)) (pg : Γ ⊢[PRA
   ipra_rcases ok as ⟨fields,words⟩
   refine .andI fields ?_
   ipra_rw [fields.andE₂.andE₁] using [frameExponent]
-  exact FrameWords.count sg pg ig hb hf hr fp rb (FrameLattices.realize words)
+  exact FrameWords.count sg pg ig hb hf hr fp rb (FrameLattices.realize sg pg ig hb hf hr words)
 
 def realizedRows (C : FrameLattices) (F : FrameList) (S : Reference) (mixed : Bool) (tag X g P label d : PTm 2)
     (H s M B z y v x N Y R G b r f : PTm n) :=

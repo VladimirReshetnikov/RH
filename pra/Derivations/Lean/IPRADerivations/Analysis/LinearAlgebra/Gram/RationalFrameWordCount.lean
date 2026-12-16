@@ -5,7 +5,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWordRead
 /-! # Count a filtered list by short columns and residue agreement
 
 The separation hypothesis compares actual columns and individual
-congruences. It makes no reference to the packed code. -/
+congruences. Keep the equality of the colors for selecting a common
+representative by bounded search. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 920000
@@ -34,6 +35,8 @@ def bounded (C : FrameWords) (K : PTm 2) (N x G b n f : PTm q) :=
 
 def isolated (C : FrameWords) (K : PTm 2) (N x b n j f i : PTm q) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (inst2 K (var 0) (Syn.shift x) ≐ zero) ⟶
+    C.colors.same (Syn.shift i) (var 0) (args (Syn.shift x) (Syn.shift b) (Syn.shift n)
+      (Syn.shift j) (Syn.shift f)) ⟶
     C.matchesFrame (Syn.shift i) (var 0) (Syn.shift x) (Syn.shift b) (Syn.shift n)
       (Syn.shift j) (Syn.shift f) ⟶ Syn.shift i ≐ var 0)
 
@@ -46,7 +49,7 @@ def realized (C : FrameWords) (K : PTm 2) (N x G b n j f : PTm q) :=
   C.ranks K N x n ⋏ C.bounded K N x G b n f ⋏ C.separates K N x b n j f
 
 ipra_subst bounded [Syn.shift_subst,Syn.subst_shift,subst_near]
-ipra_subst isolated [Syn.shift_subst,Syn.subst_shift,subst_matchesFrame]
+ipra_subst isolated [Syn.shift_subst,Syn.subst_shift,FrameColors.subst_same,subst_args,subst_matchesFrame]
 ipra_subst separates [Syn.shift_subst,Syn.subst_shift,subst_isolated]
 ipra_subst realized [subst_ranks,subst_bounded,subst_separates]
 
@@ -58,9 +61,10 @@ theorem near_at (ok : Γ ⊢[PRAAx] C.bounded K N x G b n f)
 theorem unique (sep : Γ ⊢[PRAAx] C.separates K N x b n j f)
     (hi : Γ ⊢[PRAAx] lt i N) (on : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero))
     (hk : Γ ⊢[PRAAx] lt k N) (yes : Γ ⊢[PRAAx] neg (inst2 K k x ≐ zero))
+    (colors : Γ ⊢[PRAAx] C.colors.same i k (args x b n j f))
     (e : Γ ⊢[PRAAx] C.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   ipra_specialize sep at i as u with [hi,on] using [separates,subst_isolated]
-  ipra_elim u at k with [hk,yes,e] using [isolated,subst_matchesFrame]
+  ipra_elim u at k with [hk,yes,colors,e] using [isolated,FrameColors.subst_same,subst_args,subst_matchesFrame]
 
 theorem separate (sg : Γ ⊢[PRAAx] symmetric G (two*f)) (pg : Γ ⊢[PRAAx] positivePivots G (two*f))
     (ig : Γ ⊢[PRAAx] integerMatrix G (two*f)) (hb : Γ ⊢[PRAAx] le (num 9) b)
@@ -76,7 +80,7 @@ theorem separate (sg : Γ ⊢[PRAAx] symmetric G (two*f)) (pg : Γ ⊢[PRAAx] po
     subst_args,subst_symmetric,subst_positivePivots,subst_integerMatrix,subst_bounded,subst_separates]
   ipra_rw [mask_at] at on
   ipra_rw [mask_at] at yes
-  exact unique sep hi on hk yes (read sg pg ig hb hf hn (near_at ok hi on) (near_at ok hk yes) e)
+  exact unique sep hi on hk yes e (read sg pg ig hb hf hn (near_at ok hi on) (near_at ok hk yes) e)
 
 theorem count (sg : Γ ⊢[PRAAx] symmetric G (two*f)) (pg : Γ ⊢[PRAAx] positivePivots G (two*f))
     (ig : Γ ⊢[PRAAx] integerMatrix G (two*f)) (hb : Γ ⊢[PRAAx] le (num 9) b)

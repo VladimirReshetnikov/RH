@@ -4875,3 +4875,9 @@ The [action on stacked columns](../../../Derivations/Lean/IPRADerivations/Analys
 [The evaluator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBasisEvaluatorAction.lean) is built from the multiplication table and intertwines every block-linear map. [Factoring through the lattice projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBasisEvaluatorLift.lean) now reduces compatibility to matrix identities.
 
 [Bounded search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameAnchor.lean) finds an enabled term with the same rank, products and lift residues. Frames with all colors equal choose the same term. The next comparison must use this common target when forming the two moved middle blocks.
+
+## Move both retained terms to the selected lift
+
+[The two frame counts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) now use the same bounded-search representative for both terms of a matching pair. The search depends only on the filter and the first three colors. From the individual lift equations and split metric data, [each move](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) fixes the reference frame, preserves the metric and gives the representative's projected middle block.
+
+This leaves the input geometry, matching the complement columns with the normalized differences, the last isotropic comparison and separation of the resulting frame orbits.

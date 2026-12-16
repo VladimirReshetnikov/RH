@@ -30,6 +30,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [The pair programs](OrdinaryQueryPairPrograms.lean) read both rate tests from the lattice cuts.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
+Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.
 [Bound the rank and the place count](OrdinaryQueryFrameBase.lean) by the selected base, so short columns and residue lists suffice for both row tests.
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
