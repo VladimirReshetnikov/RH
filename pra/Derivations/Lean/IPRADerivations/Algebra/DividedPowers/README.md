@@ -747,6 +747,11 @@ action through a descended orbit to the parameter coefficient test.
 The leading index p² is independent of both the coefficient dimension
 and the monic relation in the full reduction.
 
+[PrimitiveQuarter](../../AnalyticNumberTheory/ModularArithmetic/PrimitiveQuarter.lean)
+computes a fourth root of unity for a variable prime congruent to one
+modulo four. [SepticSquareOrbit](SepticSquareOrbit.lean) uses it to
+construct the separated orbit given the internal nonsquare test for −7.
+
 [ScalarImaginaryUnit](ScalarImaginaryUnit.lean) negates a represented
 square at prime powers with p congruent to 1 modulo 4. When the speed
 is already present, [InternalTangent](InternalTangent.lean) constructs

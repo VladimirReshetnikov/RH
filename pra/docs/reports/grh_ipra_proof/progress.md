@@ -1807,3 +1807,10 @@ divisors is external. The rational version
  are internal terms. The latter assumes primality, p ≥ 3 and an orbit
  seed. Constructing the orbit and the septic curve data for an arbitrary
  prime of the model remains open.
+
+[septic_square_orbit_at](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareOrbit.lean)
+constructs the separated orbit of length p²−1 at arbitrary positive
+precision. Primality, p ≡ 1 mod 4 and the absence of a square root
+of −7 modulo p are internal hypotheses. The remaining work includes
+deriving that last test from the progression and making the scale,
+curve action and correction uniform.
