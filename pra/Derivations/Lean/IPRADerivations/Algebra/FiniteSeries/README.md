@@ -1151,6 +1151,10 @@ a power as one more product in the packet.
 [TowerPowerEval](TowerPowerEval.lean) completes the induction: a jet of
 degree at most a, raised to D with D·a + 1 < N, has degree at most D·a and
 evaluates to the D-th power of its evaluation.
+[ScalarJets](ScalarJets.lean) shows that jets with scalar coefficients do not
+see the relation: in every monic packet the unit is basis 0, scalar
+multiples of it multiply as scalars, and the partial Cauchy sums of two
+such jets are the scalar multiples given by the natural convolution.
 
 ## Mapping a scaled action and returning a product
 

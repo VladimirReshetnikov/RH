@@ -784,6 +784,7 @@ import IPRADerivations.Algebra.FiniteSeries.BoundedTriangleProduct
 import IPRADerivations.Algebra.FiniteSeries.TowerConvolution
 import IPRADerivations.Algebra.FiniteSeries.TowerPower
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerEval
+import IPRADerivations.Algebra.FiniteSeries.ScalarJets
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
 import IPRADerivations.Algebra.FiniteSeries.TowerResidue
