@@ -442,14 +442,14 @@ theorem symmetric_congr_matEq {A B m : PTm n}
     (matEq_trans (transpose_congr_matEq (matEq_symm hAB))
       (matEq_trans (symmetric_to_matEq_transpose hSym) hAB))
 
-private def rationalEqB {k : ℕ} (a b : PTm k) : BFm k := .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
+def rationalEqB {k : ℕ} (a b : PTm k) : BFm k := .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
 
-private def matEqB {k : ℕ} (A B M N : PTm k) : BFm k :=
+def matEqB {k : ℕ} (A B M N : PTm k) : BFm k :=
   .all M (.all (Syn.shift N)
     (rationalEqB (cell (Syn.shift (Syn.shift A)) (Syn.shift (var 0)) (var 0))
       (cell (Syn.shift (Syn.shift B)) (Syn.shift (var 0)) (var 0))))
 
-private theorem formula_matEqB {k : ℕ} (A B M N : PTm k) :
+theorem formula_matEqB {k : ℕ} (A B M N : PTm k) :
     formula (matEqB A B M N) = matEq A B M N := rfl
 
 theorem rationalLE_of_rationalEq {a a' b b' : PTm n}
@@ -564,7 +564,7 @@ private theorem positive_natCode_one : Γ ⊢[PRAAx] positive (natCode (one : PT
     ring
   exact positive_of_nonneg_nonzero hnn hnz
 
-private theorem le_of_natCode_le {r m : PTm n}
+theorem le_of_natCode_le {r m : PTm n}
     (h : Γ ⊢[PRAAx] rationalLE (natCode r) (natCode m)) : Γ ⊢[PRAAx] le r m := by
   refine .orE (lt_or_le m r) ?_ Prf.hyp0
   let Δ := lt m r :: Γ
@@ -3287,6 +3287,46 @@ private theorem absorbGain_succ (G V₀ W m r₀ t : PTm n) :
   unfold absorbGain
   exact (congrSnd (congrFst (congrSnd (absorbCols_succ_pair G V₀ W m r₀ t)))).eqTrans
     ((congrSnd (congrFst (snd_pair _ _))).eqTrans ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)))
+
+/-- Primitive-recursive column absorption adds at most `k` columns when scanning `k` candidates. -/
+theorem absorbGain_le_cols (G V₀ W m r₀ k : PTm n) :
+    Γ ⊢[PRAAx] le (absorbGain G V₀ W m r₀ k) k := by
+  let G₁ := Syn.shift G
+  let V₀₁ := Syn.shift V₀
+  let W₁ := Syn.shift W
+  let m₁ := Syn.shift m
+  let r₀₁ := Syn.shift r₀
+  let P : Fm PTm (n + 1) := le (absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (var 0)
+  have hMain : Γ ⊢[PRAAx] P.subst (Syn.inst k) := by
+    refine (PRA.qfInd P (le_QF _ _) ?_ ?_).allE k
+    · simp only [P, G₁, V₀₁, W₁, m₁, r₀₁, subst_le, subst_absorbGain, Syn.subst_var,
+        Syn.inst_zero, subst_inst_shift]
+      exact le_congr (absorbGain_zero G V₀ W m r₀).eqSymm (.eqRefl zero) (le_refl zero)
+    · simp only [P, G₁, V₀₁, W₁, m₁, r₀₁, subst_le, subst_absorbGain, Syn.subst_var,
+        Syn.repl_zero, subst_repl_shift]
+      let t : PTm (n + 1) := var 0
+      let Δ := P :: Γ.map Fm.shift
+      have ih : Δ ⊢[PRAAx] le (absorbGain G₁ V₀₁ W₁ m₁ r₀₁ t) t := Prf.hyp0
+      let V := absorbBasis G₁ V₀₁ W₁ m₁ r₀₁ t
+      let r := absorbRank G₁ V₀₁ W₁ m₁ r₀₁ t
+      let gain := absorbGain G₁ V₀₁ W₁ m₁ r₀₁ t
+      let x := orthResidualNormSq G₁ V (colVec W₁ m₁ t) m₁ r
+      have hSucc := absorbGain_succ (Γ := Δ) G₁ V₀₁ W₁ m₁ r₀₁ t
+      change Δ ⊢[PRAAx] absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐
+          condVal (isPos x) (succ gain) gain at hSucc
+      refine .orE (lt_or_le (numeratorOf x).neg (numeratorOf x).pos) ?_ ?_
+      · have hFlag : (lt (numeratorOf x).neg (numeratorOf x).pos :: Δ) ⊢[PRAAx] isPos x ≐ one :=
+          isPos_of_positive Prf.hyp0
+        have hEq := hSucc.wk.eqTrans ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans
+          (condVal_one (.eqRefl one)))
+        exact le_congr hEq.eqSymm (.eqRefl (succ t)) (Order.succ_le_succ ih.wk)
+      · have hFlag : (le (numeratorOf x).pos (numeratorOf x).neg :: Δ) ⊢[PRAAx] isPos x ≐ zero :=
+          isPos_of_nonpos Prf.hyp0
+        have hEq := hSucc.wk.eqTrans ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans
+          (condVal_zero (.eqRefl zero)))
+        exact le_congr hEq.eqSymm (.eqRefl (succ t)) (le_trans ih.wk (le_of_lt (le_refl (succ t))))
+  simpa only [P, G₁, V₀₁, W₁, m₁, r₀₁, subst_le, subst_absorbGain, Syn.subst_var,
+    Syn.inst_zero, subst_inst_shift] using hMain
 
 private theorem absorbIdx_succ (G V₀ W m r₀ t : PTm n) :
     let V := absorbBasis G V₀ W m r₀ t
