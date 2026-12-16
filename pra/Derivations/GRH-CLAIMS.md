@@ -11082,6 +11082,19 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## The RH milestone
 
+**Taken (15 December 2026, evening): the uniform leading coefficient of
+the quartic action.** One session is now proving `septicLeading p (p*p) b`
+with `p ∤ b` inside iPRA for a prime term `p` in the classes 5, 13 and 17
+modulo 28, the input of
+[`QuarticPrime.of_test`](Lean/IPRADerivations/Algebra/DividedPowers/QuarticPrime.lean).
+The plan carries the fixed-prime argument of
+[`OddMapInert`](Lean/IPRADerivations/Algebra/DividedPowers/OddMapInert.lean)
+into the jet calculus: multiplication by p is a jet in T^p, the
+commutation with the speed 2 + α, moved by Frobenius to 2 − α, kills
+row p, and a second contraction leaves the scalar row at p². New modules
+go to `Algebra/DividedPowers`. Please note here if you are already
+working on this.
+
 **Build from source (14 December 2026).**
 [`GeneratedRealReciprocalPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedRealReciprocalPrefix.lean)
 could not be compiled from its source between `fec6249b6` (12 December, 10:55)
