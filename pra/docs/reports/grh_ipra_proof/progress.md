@@ -4461,3 +4461,19 @@ This isolates the arithmetic issue. A trace lattice can have a
 nonunit ambient discriminant. Its contribution has to be accounted
 for when comparing the rational estimate with the field estimate.
 The torsion and row indices have yet to be related to this section.
+
+## Indices from the two isotropic families
+
+[Coordinates.frame_estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLoss.lean)
+identifies the stacked constraint with pairing against columns of the
+initial and transported frames. Given an integral frame spanning those
+columns with integral coefficients and rank at most their number,
+the proof computes two positive indices. Their product is bounded by
+the absolute determinant of the section image. The first is the
+saturation index used for frame transport. The second is the absolute
+determinant of the chosen columns in image coordinates.
+When the ambient absolute discriminant is at most `L²`, the estimate
+uses `minor * L`. Multiplying both inputs of the trace norm identity by
+`L` preserves it. The cost of that scaling in the counting estimates,
+the actual integral frames and the reduction by the common isotropic
+subspace still need to be handled.
