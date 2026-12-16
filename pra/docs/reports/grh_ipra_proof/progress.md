@@ -2062,3 +2062,14 @@ the same test and attain the defect exactly.
 transfers both results to the ordinary determinant price. This identifies
 the optimum for fixed rows. Its weighted sum for the intended rows still
 needs an upper bound.
+
+## Paying for a subfamily before selecting it
+
+[The clearing cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedClearing.lean)
+of the image of the selected columns under a rectangular matrix is
+bounded by the cost for the whole pool. For u selected independent
+columns, [their row lattice valuation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPoolValuation.lean)
+is at least ub − e if clearing the pool scaled by p^(−b) costs at most e.
+[The local fee comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPoolFee.lean)
+uses this bound at any prime. It leaves the construction of the pool
+and the estimates on its cost, norms, rank and weighted budget open.
