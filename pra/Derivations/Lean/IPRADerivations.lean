@@ -17684,6 +17684,13 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameSpan
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameColumns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalJointIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairLattice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCheckedGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonDimension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSameKernel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHadamardCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedDiagonal
