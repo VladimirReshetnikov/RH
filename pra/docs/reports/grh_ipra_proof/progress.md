@@ -2219,3 +2219,15 @@ clearing matrix back through X without increasing its determinant
 valuation. In particular solve_cost identifies the price of each
 array in the line kernel with the price of its coordinates. It makes
 no such assertion for a projected image.
+
+## Exact testing of the full line kernel
+
+[Restricted costs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/DifferenceRestrictedCost.lean)
+quantify in iPRA over every integral input matrix of arbitrary width
+in the line kernel. The short basis attains the largest local clearing
+cost after any test. For rational inputs the excess is at most the
+cost of the input itself.
+[Projected tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/ProjectedKernelTests.lean)
+give the same optimality for the actual matrix product T P A on the
+grid and extend an equality there to every solution of the line equations.
+The value of this maximum for the arithmetic lift still needs an estimate.
