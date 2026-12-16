@@ -4347,3 +4347,12 @@ and its inverse image realize the two tests. Integrality of the evaluated
 rows suffices for the product and its descaled representative, even for
 rational charts. The integral adjoint representative, nonvanishing and
 concrete chart still require lattice arguments.
+
+## Realizing the metric and evaluating the graph
+
+[TracePair.moving_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMovingPair.lean)
+builds the regular Hermitian pair and its motion for the scalar border.
+[TracePair.graph_sizes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphSizes.lean)
+deduces the minor and term formulas using the graph equation. They still
+require a chart, a trace basis with inverse diagonal bounds, real columns,
+and a nonsingular integral frame with an integral adjoint.
