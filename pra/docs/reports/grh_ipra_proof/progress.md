@@ -1996,9 +1996,9 @@ identity of the joint estimate. Each Gram bound concludes the first
 clause of `localStacks` at u = hr. `TerminalDeterminantMenu`, of the
 entry on the minimum fee of a rectangular system of rows, makes that
 substitution through
-`optimal_gram_gain`. Under `GRH` it is the only module that imports the
-local modules directly, and `OrdinaryQueryCompletedNorms`, of the entry
-on one computed basis, is the only one that imports them through it.
+`optimal_gram_gain`. It was the first module under `GRH` to import the
+local modules. The query modules of the entries after that one build
+on it.
 
 An independent check. Twenty-three general modules compile, with the
 619 modules beneath them that were out of date in a local cache. They
