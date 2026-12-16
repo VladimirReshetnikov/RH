@@ -4957,3 +4957,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Compose transformations fixing the reference frame
 
 [OrbitMap.compose_allowed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitComposition.lean) computes the integral level correction and all three off-diagonal blocks. It proves that a product is a shear of determinant one preserving the metric and the reference columns. The action on any input matrix composes by the same product.
+
+## Compare the original frames by two products
+
+[OrbitMap.collide](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitPair.lean) takes the two normalizations and the central meeting. It produces admissible transformations of the original columns and proves equality of their images. This is the instance used by the reference proof of frame-set separation. The transformations are explicit, so the test needs no unbounded search for group elements.
