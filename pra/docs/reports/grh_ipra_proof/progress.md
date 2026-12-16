@@ -4446,3 +4446,18 @@ section. In this basis both diagonal blocks have nonzero determinant.
 On a balanced graph the source discriminant equals the target determinant
 squared times the metric determinant. The arithmetic lower bound for
 the section index and the torsion estimate still need proof.
+
+## The ambient discriminant in the integral lift
+
+[Coordinates.frame_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameIndex.lean)
+constructs the integral kernel basis and proves the identity
+`|det(section image)|² |disc(lift)| = minor² |det(ambient metric)|`
+for a square chart with integral frame products. All denominators
+are retained. For a positive minor,
+[lift_criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLiftEstimate.lean)
+proves that the required discriminant inequality is equivalent to
+`T² |det(ambient metric)| ≤ |det(section image)|²`.
+This isolates the arithmetic issue. A trace lattice can have a
+nonunit ambient discriminant. Its contribution has to be accounted
+for when comparing the rational estimate with the field estimate.
+The torsion and row indices have yet to be related to this section.
