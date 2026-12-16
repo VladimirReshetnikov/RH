@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedRankNumerals
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingRankReading
@@ -19,7 +20,7 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry drop subst_drop drop_zero drop_succ)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
 open TerminalFillingSelectedSpecialization (selectLabels selected_label_at)
@@ -101,35 +102,8 @@ theorem marking_degree_read (F d : PTm k) (e : Fin k → ℕ) :
       Matrix.cons_val_zero,Matrix.cons_val_one]
   rw [← eq, eval_inst2, eval_numeral]
 
-/-- The first component of a pair code is at most the code. -/
-theorem first_projection_le (x : PTm k) : Γ ⊢[PRAAx] le (fstT x) x :=
-  Common.monus_le_self _ _
-
-private theorem self_le_square (x : PTm k) : Γ ⊢[PRAAx] le x (x*x) := by
-  refine .orE (zero_or_succ x) ?_ ?_
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
-  · have ge : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] le one x :=
-      le_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le (pred x)))
-    exact le_congr (Common.mul_one_right x) (.eqRefl _) (mul_le_mul_left x ge)
-
-/-- The second component of a pair code is at most the code. -/
-theorem second_projection_le (x : PTm k) : Γ ⊢[PRAAx] le (sndT x) x :=
-  le_trans (Common.monus_le_self _ _) (le_trans (self_le_square _) (isqrt_le x))
-
-private theorem drop_le_code (i x : PTm k) : Γ ⊢[PRAAx] le (drop i x) x := by
-  let P : Fm PTm (k+1) := le (drop (var 0) (Syn.shift x)) (Syn.shift x)
-  suffices e : Γ ⊢[PRAAx] P.subst (Syn.inst i) by
-    simpa only [P,subst_le,subst_drop,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using e
-  refine qfIndUpTo i trivial ?_ ?_
-  · simpa only [P,subst_le,subst_drop,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (le_congr (drop_zero (Γ := Γ) x).eqSymm (.eqRefl x) (le_refl x))
-  · simp only [P,subst_le,subst_drop,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-    refine .impI (le_congr (drop_succ _ _).eqSymm (.eqRefl _) ?_)
-    exact le_trans (second_projection_le _) Prf.hyp1
-
-/-- A numerical sequence entry is at most the sequence code. -/
-theorem entry_le_code (A i : PTm k) : Γ ⊢[PRAAx] le (entry A i) A :=
-  le_trans (first_projection_le _) (le_trans (drop_le_code _ _) (second_projection_le A))
+export LeanProofs.IPRA.Foundations.SequenceBounds
+  (first_projection_le second_projection_le entry_le_code)
 
 /-- A bound on all variable labels decoded from the original diagram code. -/
 def diagramLabelCount (D : PTm k) : PTm k := succ D

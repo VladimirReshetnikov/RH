@@ -3738,3 +3738,17 @@ uses the computed nullity in blocks of width 2f. The two independent
 families may be chosen separately for the two lattices. Spanning and
 nonsingularity no longer require additional certificates. The integral
 pairing multiple and the discriminant and local index data are still inputs.
+
+## Obtain the integral quotient from local lifts
+
+[integer_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalPairing.lean)
+computes the rational quotient once. At each tested prime, the congruence
+I − K = M S and integral lifts identify it with Nᵀ J S N′ in local
+coordinates. Testing primes up to one more than the code of the quotient
+suffices since each cell denominator is at most that large.
+The sequence bounds used here are now in Foundations.
+
+[equalizer_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEqualizerGain.lean)
+now takes local lift data in place of a supplied global integer matrix.
+The local identification of the difference, the lifts and the congruence
+still need to be realized for the relevant classes.

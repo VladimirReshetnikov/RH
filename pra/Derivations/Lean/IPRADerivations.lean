@@ -17521,6 +17521,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedFactoriza
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullImage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerComplement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEqualizerGain
+import IPRADerivations.Foundations.SequenceBounds
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralPairing
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralPrimes
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalPairing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairRates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairProgramSize

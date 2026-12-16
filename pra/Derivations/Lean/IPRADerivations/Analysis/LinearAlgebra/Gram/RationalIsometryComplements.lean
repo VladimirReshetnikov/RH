@@ -34,13 +34,15 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {G H U V X Y b m C L Z M A K B J : PTm n}
 
-def pairingMultiple (G H U V X Y b m M Z : PTm n) :=
-  matEq (scaleMat (natCode M) Z m m)
-    (matSub (pairing H X Y b m)
-      (pairing G (matMul U X b b m) (matMul V Y b b m) b m) m m) m m
+def pairingDifference (G H U V X Y b m : PTm n) :=
+  matSub (pairing H X Y b m)
+    (pairing G (matMul U X b b m) (matMul V Y b b m) b m) m m
 
-ipra_subst pairingMultiple [subst_matEq,subst_matMul,subst_scaleMat,subst_natCode,
-  subst_pairing,subst_matSub]
+def pairingMultiple (G H U V X Y b m M Z : PTm n) :=
+  matEq (scaleMat (natCode M) Z m m) (pairingDifference G H U V X Y b m) m m
+
+ipra_subst pairingDifference [subst_matMul,subst_matSub,subst_pairing]
+ipra_subst pairingMultiple [subst_matEq,subst_scaleMat,subst_natCode,subst_pairingDifference]
 
 theorem isometry_complements
     (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
