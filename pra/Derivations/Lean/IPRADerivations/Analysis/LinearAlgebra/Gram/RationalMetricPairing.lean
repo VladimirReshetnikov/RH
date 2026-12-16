@@ -19,19 +19,25 @@ def pairing (G X Y b m : PTm n) := matMul (matMul (transpose X b m) G m b b) Y m
 ipra_subst pairing [subst_matMul,subst_transpose]
 
 /-- An isometry preserves the pairing between two column families. -/
+theorem pairing_isometry_rect (G H U X Y a b r m : PTm n)
+    (hu : Γ ⊢[PRAAx] matEq (metricGram G U a b) H b b) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X b r) H r b b) Y r b m)
+      (matMul (matMul (transpose (matMul U X a b r) a r) G r a a) (matMul U Y a b m) r a m) r m := by
+  let T := transpose X b r
+  let S := transpose U a b
+  have left := matEq_trans (matMul_congr_right T r b b (matEq_symm hu))
+    (matEq_symm (matMul_assoc T (matMul S G b a a) U r b a b))
+  have adj := matEq_trans (matMul_congr_left G r a a (transpose_matMul (Γ := Γ) U X a b r))
+    (matMul_assoc T S G r b a a)
+  exact matEq_trans (matMul_congr_left Y r b m left)
+    (matEq_trans (matMul_assoc _ U Y r a b m)
+      (matMul_congr_left _ r a m (matEq_symm adj)))
+
 theorem pairing_isometry (G H U X Y a b m : PTm n)
     (hu : Γ ⊢[PRAAx] matEq (metricGram G U a b) H b b) :
     Γ ⊢[PRAAx] matEq (pairing H X Y b m)
-      (pairing G (matMul U X a b m) (matMul U Y a b m) a m) m m := by
-  let T := transpose X b m
-  let S := transpose U a b
-  have left := matEq_trans (matMul_congr_right T m b b (matEq_symm hu))
-    (matEq_symm (matMul_assoc T (matMul S G b a a) U m b a b))
-  have adj := matEq_trans (matMul_congr_left G m a a (transpose_matMul (Γ := Γ) U X a b m))
-    (matMul_assoc T S G m b a a)
-  exact matEq_trans (matMul_congr_left Y m b m left)
-    (matEq_trans (matMul_assoc _ U Y m a b m)
-      (matMul_congr_left _ m a m (matEq_symm adj)))
+      (pairing G (matMul U X a b m) (matMul U Y a b m) a m) m m :=
+  pairing_isometry_rect G H U X Y a b m m hu
 
 /-- Apply the same factor L to both families of columns when G = Lᵀ H L. -/
 theorem pairing_factor (G L H X Y b m : PTm n)

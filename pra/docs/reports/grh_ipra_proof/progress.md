@@ -3708,3 +3708,18 @@ The orbit conclusion remains conditional on the geometry, counts,
 coordinate and rank data, matrix transports, remaining orbit estimates,
 and the reference moment, projections and selection in projectionData.
 It does not yet imply the closed RH sentence.
+
+## Derive nonsingularity of the complementary pairing
+
+[difference_nondegenerate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairingNondegenerate.lean)
+uses a matrix C such that U and V agree on I − X C, and a left
+inverse L of (U − V) Y. These express spanning and independence
+modulo the common space. If U W = V Y then L U is a left inverse of
+Y − W. Orthogonality of the common space recovers H (Y − W) by
+applying Cᵀ to the pairing, so the pairing is nonsingular.
+
+[isometry_complements](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsometryComplements.lean)
+uses square isometries to compute W and proves that the integral
+quotient has nonzero determinant. This leaves the actual complement
+bases, divisibility of the original pairing and the two discriminant
+estimates to be constructed from the lattice data.
