@@ -17978,6 +17978,17 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalReverseUnit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalAntiTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPowerPair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPowerTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFieldKernel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEqualImage
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonKernel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointPower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairPower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScaledPairLower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualExact
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrderedDetSquare
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalConstraintPair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSeedIsotropic

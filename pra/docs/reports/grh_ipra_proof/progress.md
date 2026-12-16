@@ -4505,3 +4505,18 @@ field scalar. The determinant of the coefficient pairing on the
 chosen columns computes the normalized positive integer directly.
 Application to the actual common and complementary lattices still
 requires their span and integrality data.
+
+## The discriminant on the joint lattice
+
+[Side.pair_power](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairPower.lean)
+applies the power basis calculation to the joint lattice in the
+pair estimate. The kernel of the stacked field equations supplies
+generators. The two image restrictions preserve their rational span.
+Replacing the trace metric in the joint determinant by the twisted
+coefficient form removes precisely one absolute trace discriminant
+per common field dimension and gives a positive integer.
+[TracePair.exact_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairField.lean)
+retains the reciprocal factor from the two dual tests. The scaled
+pairing estimate now accepts any proved lower bound on the absolute
+determinant of the divided matrix. The analogous factor on the
+complement and the cancellation in the final gain remain open.
