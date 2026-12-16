@@ -2479,3 +2479,15 @@ retained energy and the source width estimate, this implies 199 a ≤ 200 v.
 The original Gram estimate, projected retained energy and one orbit
 sum still need arithmetic proofs, as do the representation and local
 tests. This does not discharge either ordinary query.
+
+## Two place losses and one tested basis
+
+[retained_two](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiscardedProduct.lean)
+recovers the projected lower bound for every source projector from
+the original Gram error and two discarded components. The loss is
+one unit from the Gram error and two from each place, all in units of
+source dimension divided by the fourth power of the base.
+[tested_two_places](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicTwoPlaces.lean)
+combines this with ordinary selection and tested bounds for the very
+same basis. This is conditional on the individual place estimates,
+Gram and orbit bounds, arithmetic action and reduction data.
