@@ -3780,3 +3780,17 @@ uses the common and exceptional lower bounds, the full determinant upper bound
 and the exact gauge scaling. The squared minor and row indices cancel.
 Computing the orthogonal factors and proving those geometric estimates for
 the two terms are separate steps.
+
+## Compute the orthogonal factors before applying the gain
+
+[Successive residuals](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramFactors.lean)
+give the three Gram factors of the supplied columns. Restricting one
+left inverse proves positivity of both leading Gram matrices.
+Taking absolute values gives natural numerators for the gauge
+calculation without any sign hypotheses. The [squared gauge](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadGaugeMaximum.lean)
+uses the larger of the discriminant norm and the level-weighted minor.
+
+[Projection along an equalizer](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalResidualEqualizer.lean)
+preserves independence modulo it and the pairing difference.
+The lift tests can therefore be conducted on the original columns.
+The computation still needs bounds on the common, exceptional and full determinants.
