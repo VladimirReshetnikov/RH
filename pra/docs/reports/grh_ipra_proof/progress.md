@@ -2929,6 +2929,39 @@ the read-only reference it is the statement that θ(pz)/θ(z)^{p²} is a
 polynomial in x of degree below p²/2
 (`New/Derivatives/FormalGroup/FrobeniusCongruence`), in the numeral
 proof the monic numerator of degree p² of the multiplication map.
+
+The row at p² is now reduced to that degree bound alone.
+[quartic_action_of_model](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticQuarticModel.lean)
+gives `QuarticAction Γ p` for a prime term p in the classes 5, 13, 17
+modulo 28 from one hypothesis, `squareModel p Φ Ψ e`: a series Φ fixed
+by the unit with Φ_{p²} = 1 and degree at most p², a series Ψ with
+Ψ(0) = 1, and x_p·Ψ(x)² = Φ(x) with x_p the x-coordinate of [p] on the
+formal point. The steps, all with term prime:
+
+1. b² = 1 for the row b at p²
+   ([septic_leading_square](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareUnit.lean)).
+   The curve equation gives x_p vanishing below 2p² with row 2p² equal
+   to b²
+   ([cubic_square_order](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CubicSquareOrder.lean)).
+   Comparing the lowest rows of x_p·Ψ² = Φ, evaluated at the
+   x-coordinate of the formal point (order two, row two equal to 1),
+   gives b² = Φ_{p²} = 1
+   ([square_leading_of_model](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SquareLeadingModel.lean),
+   [eval_jet_leading_order](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationLeadingOrder.lean)).
+2. b is a scalar
+   ([septic_root_scalar](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticScalarLeading.lean)).
+   b² = 1 gives b^p = b. In the algebra of X⁴ = 63 modulo p = 4j + 1,
+   X^p = ζ·X with ζ = 63^j
+   ([generator_frobenius](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticScalarRoot.lean)),
+   so b_i·ζ^i ≡ b_i for the coordinates of b. Since
+   63 ≡ ((p−1)·7)·((p−1)·9), Euler's criterion for −7 gives ζ² ≡ −1
+   ([septic_zeta_square](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticZeta.lean)),
+   hence ζ, ζ², ζ³ ≢ 1 and b_1 = b_2 = b_3 = 0.
+3. b = b_0·1 with b_0² ≡ 1, so p ∤ b_0 (`septic_root_unit`).
+
+Open for this thread: `squareModel` for a prime term p, i.e. an internal
+version of the Kummer multiplication of degree p² (in the numeral proof
+`KummerCoordinate.odd_multiplication`, a Lean-level recursion per odd n).
 `Prf PRAAx [] RiemannIPRA.RH` is not proved.
 
 ## Share the mass calculation between the neighbor and orbit estimates
