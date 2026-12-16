@@ -2617,3 +2617,17 @@ positivity estimate for weighted tests to be proved.
 [clear_comparison](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalClearedComparison.lean)
 also allows three rational quantities in an upper bound to use
 independently computed denominators.
+
+## Test the actual candidate pool
+
+[tested_direct](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicDirect.lean)
+allows the tested pool Y to have arbitrary width k. The factorization
+Y C = P A Q transfers the estimate for the comparison map A. The proof
+charges each translate at the original source dimension s. The size and
+local cost tests apply to the actual translates of Y, so they need no
+extension to a larger family with invariant tested Gram matrix.
+
+The two restricted moments, full orbit bound, arithmetic data and
+the factorization and local tests for Y still have to be supplied.
+[pool_direct](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolDirect.lean)
+contains the reusable selection argument.
