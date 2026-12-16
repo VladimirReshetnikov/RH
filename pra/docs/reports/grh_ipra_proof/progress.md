@@ -3895,3 +3895,19 @@ determinant at most d².
 This proof requires a unimodular completion, orthogonality of W and V,
 the bordered minor computation, identification of the reduced matrix
 and the comparison of t with the pairing index.
+
+## Read the bordered determinant from one isotropic half
+
+[isotropic_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsotropicBorder.lean)
+uses orthonormal coordinates X,Y of equal width. Only X must be
+isotropic for the bordered metric. Reading the rows as X,Y and the
+columns as Y,X gives a block triangular matrix with transpose diagonal
+blocks. The absolute determinant of the cross pairing therefore supplies
+the full determinant after squaring.
+
+The [exceptional tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestFamilyBound.lean)
+use either a scalar Gram matrix of width at most 2f or the full
+determinant relation after clearing the minor. The common basis
+change has nonzero determinant by restriction of the original inverse.
+The arithmetic identification of the minor, the integral completion
+and the lattice data are still required.
