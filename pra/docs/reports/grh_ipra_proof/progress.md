@@ -2432,3 +2432,13 @@ The selector now gives the rank fraction and step count in these
 parameters. The single group sum in the guide must still give the
 second moment, and the projected range must be realized by the
 short integral columns.
+
+## The single group sum in the second-moment estimate
+
+[orbit_term and second_of_single](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSingleOrbitSum.lean)
+reduce the upper bound for the squared matrix average to the guide's
+one average of squared Hilbert–Schmidt norms of A* U_g A. Left
+multiplication must give permutations of the finite index set compatible
+with the action. The proof transports an arbitrary row to the original
+block and then bounds the outer average. The constant stays 9.
+This leaves the numerical bound on that single sum to prove.
