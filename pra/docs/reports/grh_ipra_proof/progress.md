@@ -4006,3 +4006,14 @@ integral solution X of P X = 0 has integral coordinates A X in K.
 This gives a basis adapted to a rational kernel with no index cost.
 A second splitting can refine its first block. The selected rank is
 unchanged by invertible right multiplication or choice of positive metric.
+
+## Construct the three blocks of the equalizer cut
+
+[CutData.choose](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalAdaptedCut.lean)
+starts with a square family W with a left inverse. It splits first
+along the difference of the two maps and then along a second family of
+equations inside the equalizer. It computes the common, exceptional and
+last columns, a left inverse, and integral coordinates for W. Agreement
+on the first two blocks and the rank and nullity identities are proved
+for every positive metric. The second family of equations and the
+arithmetic estimates on its two blocks remain application data.

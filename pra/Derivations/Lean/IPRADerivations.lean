@@ -17630,6 +17630,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelSplitting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSplitTransport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRightRank
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSplitRefinement
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdaptedBasis
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdaptedRefinement
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCoordinateInverse
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalChangeNullity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalAdaptedCut
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectorIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelContainment
