@@ -4640,3 +4640,14 @@ coordinate count and the low moment denominator.
 now gives the local test for positive rank with zero discriminant from
 a projected representation, two mass estimates and a scale inequality.
 The finite kernel bounds themselves and the open cell still need proofs.
+
+## Split an orbit mass into cosets and lattice addresses
+
+[Translate sums](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurTranslate.lean)
+handle both distinct and repeated addresses. In the latter case the
+packing estimate must control the total in each fiber.
+[Schur.kernel_weights](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurKernel.lean)
+combines this count with local kernel inequalities and a comparison
+with the product of local integrals. Only a lower bound for the product
+of squared minor norms is used. The local inequalities, the actual
+packing and the lattice sum comparison are inputs.
