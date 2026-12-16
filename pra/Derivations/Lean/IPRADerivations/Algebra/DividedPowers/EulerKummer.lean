@@ -1,62 +1,77 @@
 import IPRADerivations.Algebra.DividedPowers.EulerIdentity
+import IPRADerivations.Algebra.DividedPowers.KummerHomogeneous
 
-/-! # Kummer addition and doubling for the translated cubic
+/-! # Kummer's relation for the explicit addition law
 
-The opposite of (z,w) is (z,−w−az). Multiply the first-coordinate
-formulas for the sum and the difference to eliminate both second
-coordinates. The numerator identities are polynomial identities
-over any commutative ring. -/
+For points `Q = (x, y)` and `S = (z, w)` of the translated cubic
+`y² + a x y = x + x³` in a commutative ring, with `L = 1 − x z` a unit, the first
+coordinates `X₊` of `Q + S` and `X₋` of `Q + (−S)`, `−(z, w) = (z, −w − a z)`,
+satisfy
+
+  `L² (X₊ + X₋) = middle a x z`,   `L² X₊ X₋ = (x − z)²`,
+
+so `X₊` is a root of `relation a x z` (`Kummer.relation`). For `S = Q` the second
+root is `X₋ = 0`, which gives the doubling formula `L² X₊ = middle a x x`. These
+are the inputs of the binary Kummer recursion for the numerator of the
+multiplication map. Any characteristic. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 850000
 
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Euler
 
+open LeanProofs.IPRA.Algebra.DividedPowers.RationalMap.Kummer (middle relation)
+
 variable {A : Type*} [CommRing A]
 
-theorem kummer_product_error (a x y z w : A) :
-    numX a x y z w * numX a x y z (-w - a * z) - (x - z) ^ 2 * den x z ^ 2 =
-      -(2 * w + a * z) ^ 2 * (y ^ 2 + a * x * y - (x + x ^ 3)) -
-        (a ^ 2 * x ^ 2 + 4 * x + 4 * x ^ 3) * (w ^ 2 + a * z * w - (z + z ^ 3)) := by
-  unfold numX den
-  linear_combination
+/-- The sum formula: a ring identity of the numerators. -/
+theorem kummer_sum (a x y z w : A) :
+    numX a x y z w + numX a x y z (-w - a * z) = middle a x z := by
+  unfold numX middle; ring
 
-theorem kummer_double_error (a x y : A) :
-    numX a x y x y - (4 * x * (1 + x ^ 2) + a ^ 2 * x ^ 2) =
-      2 * (y ^ 2 + a * x * y - (x + x ^ 3)) := by
-  unfold numX
-  linear_combination
-
+/-- The product formula, modulo the two curve equations. -/
 theorem kummer_product (a x y z w : A)
-    (h : y ^ 2 + a * x * y = x + x ^ 3) (k : w ^ 2 + a * z * w = z + z ^ 3) :
-    numX a x y z w * numX a x y z (-w - a * z) = (x - z) ^ 2 * den x z ^ 2 := by
-  apply sub_eq_zero.mp
-  rw [kummer_product_error, h, k, sub_self, sub_self, mul_zero, mul_zero, sub_self]
+    (h1 : y ^ 2 + a * x * y = x + x ^ 3) (h2 : w ^ 2 + a * z * w = z + z ^ 3) :
+    numX a x y z w * numX a x y z (-w - a * z) = den x z ^ 2 * (x - z) ^ 2 := by
+  unfold numX den
+  linear_combination (-(a ^ 2 * z ^ 2 + 4 * a * w * z + 4 * w ^ 2)) * h1 +
+    (-(a ^ 2 * x ^ 2 + 4 * x ^ 3 + 4 * x)) * h2
 
-theorem kummer_double (a x y : A) (h : y ^ 2 + a * x * y = x + x ^ 3) :
-    numX a x y x y = 4 * x * (1 + x ^ 2) + a ^ 2 * x ^ 2 := by
-  apply sub_eq_zero.mp
-  rw [kummer_double_error, h, sub_self, mul_zero]
+/-- `Q + (−Q)` has first coordinate zero. -/
+theorem numX_opposite (a x y : A) (h : y ^ 2 + a * x * y = x + x ^ 3) :
+    numX a x y x (-y - a * x) = 0 := by
+  unfold numX
+  linear_combination (-2 : A) * h
 
-/-- If U and V are the first coordinates of the sum and the difference,
-their product satisfies a relation involving only x and z. -/
-theorem kummer_addition (a x y z w u U V : A)
-    (h : y ^ 2 + a * x * y = x + x ^ 3) (k : w ^ 2 + a * z * w = z + z ^ 3)
-    (inv : den x z * u = 1)
-    (plus : den x z ^ 2 * U = numX a x y z w)
-    (minus : den x z ^ 2 * V = numX a x y z (-w - a * z)) :
-    den x z ^ 2 * (U * V) = (x - z) ^ 2 := by
-  have prod := kummer_product a x y z w h k
-  rw [← plus, ← minus] at prod
-  calc
-    _ = (den x z * u) ^ 2 * (den x z ^ 2 * (U * V)) := by rw [inv, one_pow, one_mul]
-    _ = (den x z * u) ^ 2 * (x - z) ^ 2 := by linear_combination u ^ 2 * prod
-    _ = _ := by rw [inv, one_pow, one_mul]
+/-- The first coordinates of `Q + S` and `Q − S` are the two roots of Kummer's relation. -/
+theorem kummer_roots {a x y z w Xp Xm : A}
+    (h1 : y ^ 2 + a * x * y = x + x ^ 3) (h2 : w ^ 2 + a * z * w = z + z ^ 3)
+    (u : IsUnit (den x z))
+    (hp : den x z ^ 2 * Xp = numX a x y z w) (hm : den x z ^ 2 * Xm = numX a x y z (-w - a * z)) :
+    den x z ^ 2 * (Xp + Xm) = middle a x z ∧ den x z ^ 2 * (Xp * Xm) = (x - z) ^ 2 := by
+  refine ⟨by rw [mul_add, hp, hm]; exact kummer_sum a x y z w, ?_⟩
+  refine (u.pow 2).mul_left_cancel ?_
+  calc den x z ^ 2 * (den x z ^ 2 * (Xp * Xm)) = (den x z ^ 2 * Xp) * (den x z ^ 2 * Xm) := by ring
+    _ = den x z ^ 2 * (x - z) ^ 2 := by rw [hp, hm]; exact kummer_product a x y z w h1 h2
 
-#print axioms kummer_product_error
-#print axioms kummer_double_error
-#print axioms kummer_product
+/-- `X₊` is a root of `relation a x z`. -/
+theorem kummer_relation_root {a x y z w Xp Xm : A}
+    (h1 : y ^ 2 + a * x * y = x + x ^ 3) (h2 : w ^ 2 + a * z * w = z + z ^ 3)
+    (u : IsUnit (den x z))
+    (hp : den x z ^ 2 * Xp = numX a x y z w) (hm : den x z ^ 2 * Xm = numX a x y z (-w - a * z)) :
+    relation a x z Xp = 0 := by
+  obtain ⟨s, t⟩ := kummer_roots h1 h2 u hp hm
+  unfold relation
+  unfold den at s t
+  linear_combination Xp * s - t
+
+/-- The doubling formula: `L² X₊ = middle a x x` for `X₊` the first coordinate of `Q + Q`. -/
+theorem kummer_double {a x y Xp : A} (h : y ^ 2 + a * x * y = x + x ^ 3)
+    (hp : den x x ^ 2 * Xp = numX a x y x y) :
+    den x x ^ 2 * Xp = middle a x x := by
+  rw [hp, ← kummer_sum a x y x y, numX_opposite a x y h, add_zero]
+
+#print axioms kummer_roots
+#print axioms kummer_relation_root
 #print axioms kummer_double
-#print axioms kummer_addition
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Euler
