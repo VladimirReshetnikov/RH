@@ -17553,6 +17553,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeCut
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiProduct
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalJacobiScalar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiIndex
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairRates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairProgramSize

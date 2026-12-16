@@ -3853,3 +3853,16 @@ square of its index.
 
 This still needs the lattice coordinates, a bound on the test
 family, the index cost and the initial full discriminant estimate.
+
+## Prove the complementary determinant identity for symmetric metrics
+
+[complementary](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJacobiIdentity.lean)
+works with a right inverse for [B Y] and with Z orthogonal to Y.
+Writing Z = B T + Y K shows that det T occurs once in the pairing
+calculation and twice in the change of Gram determinant. Cancelling
+the nonzero Gram determinant of Z gives the identity for indefinite
+forms as well.
+
+[index_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJacobiIndex.lean)
+cancels the two copies of a positive border factor from that identity.
+The bordered matrix construction and its index data remain to be supplied.
