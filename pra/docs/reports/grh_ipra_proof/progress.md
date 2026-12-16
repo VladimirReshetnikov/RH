@@ -3723,3 +3723,18 @@ uses square isometries to compute W and proves that the integral
 quotient has nonzero determinant. This leaves the actual complement
 bases, divisibility of the original pairing and the two discriminant
 estimates to be constructed from the lattice data.
+
+## Compute an equalizer complement and allow arithmetic changes of basis
+
+[selected_factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedFactorization.lean)
+returns a column selection, a metric left inverse and reconstruction
+coordinates for every input matrix. Applied to U − V it computes a
+complement of the equalizer. Any independent family of the same
+width also spans modulo agreement. Inverting its coordinate matrix
+gives the required retraction.
+
+[equalizer_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEqualizerGain.lean)
+uses the computed nullity in blocks of width 2f. The two independent
+families may be chosen separately for the two lattices. Spanning and
+nonsingularity no longer require additional certificates. The integral
+pairing multiple and the discriminant and local index data are still inputs.
