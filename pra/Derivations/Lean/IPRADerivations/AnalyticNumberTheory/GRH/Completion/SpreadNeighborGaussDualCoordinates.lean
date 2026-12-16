@@ -39,9 +39,7 @@ open Rank.Doubled (selfAdjoint)
 open Rank.Cofactor.Stack (stack subst_stack cellAt read_cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_zero)
 
-open SourceCoefficientReductionSignedScalar (signed_congr_parts)
 open GaussianRationalFiberVandermonde (subst_delta)
-open Rank.Cofactor.Stack (address)
 
 def dualRow (T : PTm 2) (m f z i : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift f*Syn.shift m) ⟶
@@ -57,24 +55,8 @@ def dualCoordinates (T : PTm 2) (m f z : PTm n) :=
 ipra_subst dualRow [Syn.subst_shift,Syn.shift_subst,subst_trace,subst_cell,subst_signed]
 ipra_subst dualCoordinates [Syn.subst_shift,Syn.shift_subst,subst_dualRow]
 
-theorem coordinate (i m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] i ≐ quo i m*m+rem i m :=
-  (div_mod_at (Common.pos_of_one_le hm)).andE₁.eqTrans (congrAdd (mul_comm _ _) (.eqRefl _))
-
-theorem coordinates (i j m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] eqb i j ≐ eqb (quo i m) (quo j m)*eqb (rem i m) (rem j m) := by
-  have p := Common.pos_of_one_le hm
-  refine Prf.eqTrans ?_ (address (quo i m) (quo j m) m (rem i m) (rem j m)
-    (div_mod_at p).andE₂ (div_mod_at p).andE₂)
-  exact Common.congrEqb (coordinate _ _ hm) (coordinate _ _ hm)
-
-theorem unit_entry (i j m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] signed (eqb (quo i m) (quo j m)*eqb (rem i m) (rem j m)) zero ≐
-      GaussianRationalFiberVandermonde.delta i j := by
-  refine (signed_congr_parts (coordinates i j m hm).eqSymm (.eqRefl _)).eqTrans ?_
-  have e := axis (Γ := Γ) j i zero
-  change Γ ⊢[PRAAx] signed (Syn.subst ![j,i,zero] axes) zero ≐ _ at e
-  simpa only [axes,subst_eqb,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero] using e
+export LeanProofs.IPRA.Foundations.BlockCoordinates (coordinate coordinates)
+export GaussianBlockDelta (unit_entry)
 
 theorem pivot_row (T : PTm 2) (m f z i : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hi : Γ ⊢[PRAAx] lt i (f*m)) (u : Γ ⊢[PRAAx] dualRow T m f z i) :

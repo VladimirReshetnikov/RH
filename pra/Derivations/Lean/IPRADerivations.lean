@@ -17721,6 +17721,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutInputs
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProgramGains
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGaugeSize
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProgramNorms
+import IPRADerivations.Foundations.BlockCoordinates
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianBlockDelta
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

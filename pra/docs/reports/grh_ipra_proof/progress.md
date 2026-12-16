@@ -4145,3 +4145,10 @@ and matching configuration at even exponent, the [two match lemmas](../../../Der
 reduce a positive contribution to two single-term norm tests with their
 own indices. The geometry providing these tests, the enumeration of
 rows, the reference moment and the projections are still required.
+
+## Shared block coordinates
+
+The [address calculation](../../../Derivations/Lean/IPRADerivations/Foundations/BlockCoordinates.lean)
+uses Euclidean uniqueness. The [Gaussian delta](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBlockDelta.lean)
+then splits over quotient and remainder. The trace probe and the leading
+minor argument import the general results and re-export the existing names.

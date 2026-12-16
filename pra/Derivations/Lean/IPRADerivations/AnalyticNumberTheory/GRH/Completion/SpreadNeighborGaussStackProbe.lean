@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.BlockCoordinates
+
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussStack
 
 /-! One adjugate word now pairs against all f trace components,
@@ -57,20 +59,7 @@ theorem scale_hit (T : PTm 2) (C : PTm 3) (q d m f z u a ℓ j : PTm n)
     (Prf.eqTrans ?_ (congrAp2 remF (congrMul (.eqRefl _) (term_at _ _ _ _ _ _)) (.eqRefl _)).eqSymm)
   exact slot hq hk (stacked T C _ _ _ _ _ _ _ room hk hl hj)
 
-theorem address (t ℓ m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] eqb (t*m+i) (ℓ*m+j) ≐ eqb t ℓ*eqb i j := by
-  ipra_rcases eq_or_ne (t*m+i) (ℓ*m+j) as hit | miss with [hi,hj]
-  · have a := euclid_unique ((congrAdd (mul_comm _ t) (.eqRefl _)).eqTrans
-      (hit.eqTrans (congrAdd (mul_comm ℓ _) (.eqRefl _)))) hi hj
-    ipra_rw [eqb_of_eq hit,eqb_of_eq a.andE₁,eqb_of_eq a.andE₂,one_mul]
-  · ipra_rw [eqb_of_ne miss]
-    ipra_rcases eq_or_ne t ℓ as yes | no with [miss]
-    · have v : (t ≐ ℓ) :: neg (t*m+i ≐ ℓ*m+j) :: Γ ⊢[PRAAx] neg (i ≐ j) :=
-        .impI (miss.wk.impE (congrAdd (congrMul yes.wk (.eqRefl _)) Prf.hyp0))
-      ipra_rw [eqb_of_ne v,mul_zero]
-    · ipra_rw [eqb_of_ne no,zero_mul]
-
-#print axioms address
+export LeanProofs.IPRA.Foundations.BlockCoordinates (address)
 
 end Stack
 
