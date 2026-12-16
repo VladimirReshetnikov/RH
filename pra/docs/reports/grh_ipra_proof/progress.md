@@ -2167,3 +2167,12 @@ and a squared column bound a on U give a·4^f on TY. This uses the
 same restriction as the local test and imposes no isometry condition
 on U. The upper and lower chain identity for the actual lift, the size
 of U, and the comparison with the scheduled budget remain open.
+
+## Recovering a grid one axis at a time
+
+[Prefix sums](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/DifferencePrefix.lean)
+invert a transposed difference on a row with zero sum. The
+[descent lemma](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/DifferenceTraceDescent.lean)
+shows that each remaining zero line sum survives the inverse. The proof
+starts at the zero boundary and computes the next line sum from its
+predecessor. All entries stay signed integers.
