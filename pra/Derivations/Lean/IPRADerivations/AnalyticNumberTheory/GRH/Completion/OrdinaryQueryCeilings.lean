@@ -48,7 +48,7 @@ def ceilingNorms (y : PTm 1) (reserve : Bool) : Prop :=
       nonzero Q ∈ Ω ∧ rankFraction s cutoffCoordinate T r v ∈ Ω ∧
       le (zabs (numeratorOf Q)*bottom D num) (top D num*denominatorOf Q) ∈ Ω
 
-private theorem scale_pos {M : PRAModel} {x : M.V} (y B : PTm 1)
+theorem ordinary_scale_pos {M : PRAModel} {x : M.V} (y B : PTm 1)
     (dom : dominates M x) (pos : le one B ∈ theory M x) :
     let a := (ordinary y).actual cutoff y
     le one (denominator a.movingInputs cutoffCoordinate (movingOrder a.tailOrder) B) ∈
@@ -64,7 +64,7 @@ theorem ceiling_of_maximum (y : PTm 1) (bound : maximumNorms y) : ceilingNorms y
   intro M x gen dom guard
   obtain ⟨B,Q,h,r,v,pos,rep,nz,fit,rate⟩ := bound M x gen dom guard
   refine ⟨B,Q,h,r,v,pos,rep,nz,fit,?_⟩
-  have ctx := prepend (scale_pos y B dom pos) (prepend rate (by simp [Uses] : Uses (theory M x) []))
+  have ctx := prepend (ordinary_scale_pos y B dom pos) (prepend rate (by simp [Uses] : Uses (theory M x) []))
   exact close (maximal M x) ctx (fits _ _ _ _ Prf.hyp0 Prf.hyp1)
 
 theorem maximum_of_reserved_ceiling (y : PTm 1) (bound : ceilingNorms y true) :
@@ -73,7 +73,7 @@ theorem maximum_of_reserved_ceiling (y : PTm 1) (bound : ceilingNorms y true) :
   obtain ⟨B,Q,h,r,v,pos,rep,nz,fit,test⟩ := bound M x gen dom guard
   let a := (ordinary y).actual cutoff y
   refine ⟨B,Q,h,r,v,pos,rep,nz,fit,?_⟩
-  have ctx := prepend (scale_pos y B dom pos) (prepend nz (prepend test
+  have ctx := prepend (ordinary_scale_pos y B dom pos) (prepend nz (prepend test
     (by simp [Uses] : Uses (theory M x) [])))
   exact close (maximal M x) ctx (under_of_ceiling _ _ _
     (ZT.ofNat h*maximumHeight a a.tailOrder B Q h r v) (item ctx 0)

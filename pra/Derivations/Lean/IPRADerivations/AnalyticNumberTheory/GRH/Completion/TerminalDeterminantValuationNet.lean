@@ -39,7 +39,8 @@ variable (s : Inputs) (t B I Q h r v : PTm 1) (arch : ZT 1)
 
 /-- The actual height exponent, the weighted majorant, their joint budget,
 and the lower estimate for the period use one common mesh and horizon. -/
-def stackEstimates (Ω : Set (Fm PTm 1)) : Prop :=
+def stackBudget (Ω : Set (Fm PTm 1))
+    (rows : TerminalOriginalPrimeExponent.SourceData → PTm 1 → ZB → Prop) : Prop :=
   let x := cutoffCoordinate
   let p := TerminalGainArchCofinal.level s x t I
   let z := data s x t B p
@@ -55,13 +56,16 @@ def stackEstimates (Ω : Set (Fm PTm 1)) : Prop :=
   let D := denominator s x t B
   let c := totalPlaceCount x
   ∃ (U : ZB) (a b g : ZT 1),
-    localStacks z Q h r N U Ω ∧
+    rows z N U ∧
     zle arch a ∈ Ω ∧
     zle (ZT.ofNat D*(weighted U (column M L)).sum N (var 0))
       (ZT.ofNat (clearing z A*fact L)*b) ∈ Ω ∧
     zle (ZT.ofNat E*(a+b-ZT.ofNat (perCopy r v (level s x t B) (loss s x t B)))) g ∈ Ω ∧
     zle (ZT.ofNat (fact L)*g) (ZT.ofNat (D*r)*
       (ZT.ofNat (z.lifts*c*H)-ZT.ofNat (E*(x*z.base)*c*logNum M (fact L) p))) ∈ Ω
+
+def stackEstimates (Ω : Set (Fm PTm 1)) : Prop :=
+  stackBudget s t B I Q h r v arch Ω (fun z N U => localStacks z Q h r N U Ω)
 
 theorem principal_net_of_stacks {M : PRAModel} {y : M.V} (gen : Generated M y)
     (bounds : stackEstimates s t B I Q h r v arch (theory M y)) :

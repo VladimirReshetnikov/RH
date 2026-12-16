@@ -1910,3 +1910,20 @@ base log denominator and S the far factorial. The metric and basis
 must be nonsingular. For each prime, local_stacks_of_menus needs a
 full-column-rank row matrix and a bound on that minimum fee. The
 choice of rows and a joint bound across primes are open.
+
+## One computed basis for both bounds in an ordinary query
+
+[rh_of_completed_norms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompletedNorms.lean)
+reduces the iPRA judgment to completedNorms at the cutoff and twice
+the cutoff. Start with a positive definite symmetric metric of size
+hv and hr columns with positive Gram pivots. The
+[basis completion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrthogonalBasis.lean)
+adjoins coordinate vectors. A squared length cap for the initial
+columns and a diagonal cap for the metric give the size estimate with
+multiplicities hr and hv − hr. The completed basis is nonsingular.
+
+The [minimum fee calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMenu.lean)
+uses exactly that basis at every prime on the schedule of its Gram
+determinant. The metric, initial columns, rank fraction, caps, local
+full-rank row systems and budget inequalities remain to be supplied.
+Neither query has been proved.
