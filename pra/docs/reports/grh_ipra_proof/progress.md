@@ -4989,3 +4989,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Apply the factorization to the actual frame collision
 
 [OrbitMap.collision_factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitWitness.lean) transports both products to the same reference data. For nonsingular representatives carrying the specified source columns to the two frames, it computes a level shear on the left and a matrix fixing the source on the right. Identification of the source class and right level subgroup remains open.
+
+## A contraction for the positive definite part of a level isometry
+
+For U = I + M A preserving a positive definite integral form, [contraction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelContraction.lean) bounds M² times the squared length of A X by four times that of X. If A² X vanishes, A X is already zero by orthogonality. These results give a finite descent argument for the definite part of a source stabilizer.
