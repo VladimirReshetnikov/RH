@@ -33,18 +33,18 @@ open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   {n : ℕ} {Γ : List (Fm PTm n)}
 
-def twistBody : PTm 2 := entry (sndT (var 1)) (var 0) * pw (fstT (var 1)) (var 0)
+def coordTwistBody : PTm 2 := entry (sndT (var 1)) (var 0) * pw (fstT (var 1)) (var 0)
 
 /-- The coordinates `b_i·z^i`. -/
-def twistVector (F z b : PTm n) : PTm n := sequence twistBody F (pairT z b)
+def twistVector (F z b : PTm n) : PTm n := sequence coordTwistBody F (pairT z b)
 omit [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] in
 ipra_subst twistVector [subst_sequence,subst_pairT]
 
 omit [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients] in
 theorem twist_at (F z b l : PTm n) (hl : Γ ⊢[PRAAx] lt l F) :
     Γ ⊢[PRAAx] entry (twistVector F z b) l ≐ entry b l * pw z l := by
-  refine (sequence_decode twistBody hl).eqTrans ?_
-  ipra_eval [twistBody,subst_entry]
+  refine (sequence_decode coordTwistBody hl).eqTrans ?_
+  ipra_eval [coordTwistBody,subst_entry]
 
 /-- Evaluation at a scaled generator twists the coordinates. -/
 theorem packed_eval_twist (q F R S X K z b : PTm n)
