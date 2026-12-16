@@ -3029,3 +3029,16 @@ search. Insertion preserves every other condition.
 packs the translated values and proves the coset law from its
 coordinate versions. The orbit application needs bounded equivariant
 action data and labels for each nonzero vector and dual vector.
+
+## Derive the finite-field balance law and both assignment labels
+
+[coordinate_balance](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadCoordinateBalance.lean)
+proves that distinct dual vectors agree on exactly one input in q.
+Subtract the columns, normalize an input where the difference is
+nonzero, then use the computed translations to count the zero set.
+
+[The label programs](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentTags.lean)
+read the two test vectors and tag their nonzero coordinates in
+disjoint ranges. [The action laws](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentAction.lean)
+now suffice for all assignment cosets. The arithmetic application
+still needs the action and its invariant pairing.
