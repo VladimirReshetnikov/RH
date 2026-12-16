@@ -1155,6 +1155,9 @@ evaluates to the D-th power of its evaluation.
 see the relation: in every monic packet the unit is basis 0, scalar
 multiples of it multiply as scalars, and the partial Cauchy sums of two
 such jets are the scalar multiples given by the natural convolution.
+[ScalarJetProduct](ScalarJetProduct.lean) completes the product: the
+product of two scalar images is the scalar image of the convolution, the
+same jet for every relation.
 
 ## Mapping a scaled action and returning a product
 
