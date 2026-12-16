@@ -1141,3 +1141,10 @@ the quadratic packet (ℤ/p^k)[w]/(w² + δ), given at precision p^(e+e) and
 length e ≥ 2p² + 2p and at precision p^(d+d) and length d;
 `scalar_reduction`: the reduction of a scalar vector does not depend on
 the modulus.
+
+[InertThetaScalars](InertThetaScalars.lean): when the constant of the theta
+test is a scalar e₀·1, the scalar w = (−e₀/2)·1 and the coefficient
+h = (p·w/(2δ))·1 satisfy the normalization, −e = 2w and the balance
+p·w + α²·H = δ·H of the inert criterion (`theta_scalar_balance`,
+`inert_theta_scalars`); `scale_of_rem`: scalars with equal remainders
+scale alike.
