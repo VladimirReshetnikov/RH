@@ -4031,3 +4031,16 @@ the columns that enter the cut.
 then only needs the common and exceptional block data and the scalar
 normalizations. The exceptional pairing must still be shown to have
 the right width, integral entries and nonzero determinant.
+
+## Select independent tests on the exceptional columns
+
+The [second image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLastImage.lean)
+always has a left inverse. It is square if arbitrary values can be
+prescribed on the equalizer. In general select independent rows of
+its transpose factorization. Integrality of the values on the initial
+lattice gives an integral minor with nonzero determinant.
+
+The [coordinate selector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectorIsometry.lean)
+has orthonormal columns. Thus [select](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectedPairing.lean)
+preserves scalar Gram and orthogonality to the common part even when
+some of the original tests are redundant.
