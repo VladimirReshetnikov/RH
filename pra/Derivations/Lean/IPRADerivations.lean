@@ -17666,6 +17666,13 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedEstimates
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphColumns
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIndexDivisor
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePreimage
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPreimageCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPreimageCost
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageObstruction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHadamardCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedDiagonal

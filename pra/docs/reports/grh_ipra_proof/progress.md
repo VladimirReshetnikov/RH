@@ -4093,3 +4093,7 @@ lattice data. Deriving these geometric inputs remains separate.
 ## Allow nonorthogonal short test families
 
 [RationalSelectedTests.select_diagonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectedDiagonal.lean) preserves individual upper bounds on squared norms when extracting a pairing minor. The nonsingular pairing gives [positive Gram pivots](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMinorPivots.lean) for those columns. Hence a diagonal bound N suffices in the branch of width at most 2f. The other branch still uses the exact full determinant. The lifted estimates theorem was rechecked with the weaker hypothesis.
+
+## Control the index of a second lattice condition
+
+[RationalLatticePreimage.spec](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticePreimage.lean) computes S, Y with X S = A Y for integral X and nonsingular integral A. Saturation of the graph of A⁻¹ X gives an integral retraction. Stacking it above the graph equations factors det A as an integral determinant times det S. This proves exact divisibility, including the bound needed for the discriminant. [Recovery](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageCoordinates.lean) gives integral coordinates for every solution and [image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageObstruction.lean) imposes the new condition given a factorization through A.
