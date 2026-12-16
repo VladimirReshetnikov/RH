@@ -4371,3 +4371,11 @@ numerator of degree m². The numeral form was `Kummer.odd_multiplication`,
 a Lean-level recursion for each odd n; this one is a single statement
 about a term. The inert criteria do not use the bound. Nothing in this
 section bears on the global comparison, which remains open.
+
+## Projecting to the positive coordinates
+
+[TracePair.coordinate_cut](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoordinateCut.lean)
+gives the projection and its reader once the integral positive block
+and its level equation are known. The symmetric correction is supported
+only on the first test. The proof also derives positivity of the bordered
+metric from the trace metric and the positive integer scale.

@@ -17843,6 +17843,13 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBorderDet
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMovingPair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBlockPositive
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBorderPositive
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHalfGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestCoordinate
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoordinateCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
