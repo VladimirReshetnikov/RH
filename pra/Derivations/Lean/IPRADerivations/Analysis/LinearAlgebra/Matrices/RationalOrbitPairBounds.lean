@@ -25,18 +25,13 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadFixerScore (multiplier)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def offList (a : Fibers.Family n) (U F L : PTm 2) (G H A N m s K y w R x b I t : PTm n) :=
+def cutoffBound (U F L : PTm 2) (G H A N m s K y w R x b I : PTm n) :=
   let B := pieceSum F
-  let r := sumData s K w
-  let Z := errorBody (crossError B F)
-  let e := pairT K (errorData H H s r w)
   let V := defectBody U B
-  let u := gapData G H A m s y r
-  let g := Listing.unlisted L
-  let p := Listing.data R N x
-  a.test (weights Z) g N (params Z N e) p t t (denominator Z N e * I) ⋏
-    le (pw b (num 40) * LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadResidueCount.total
-      squares g N (squareData V H s N u) p) (scaleOf V H s N u * I)
+  let u := gapData G H A m s y (sumData s K w)
+  le (pw b (num 40) * LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadResidueCount.total
+    squares (Listing.unlisted L) N (squareData V H s N u) (Listing.data R N x))
+    (scaleOf V H s N u * I)
 
 def highMeet (a : Fibers.Family n) (C E C' E' F : PTm 2)
     (H N s v b K w k q r ρ f d z z' : PTm n) :=
@@ -46,7 +41,7 @@ def highMeet (a : Fibers.Family n) (C E C' E' F : PTm 2)
   let Q := denominator Z N (pieceData H s K w)
   let t := pw b (k*f)
   a.test (weights Z) (threshold C E C' E') N (params Z N (pieceData H s K w)) u
-    t (pw h k*v) (t*t*(Q*(N*(s*s))))
+    t (pw h k*v) (Q*(t*t*(N*(s*s))))
 
 theorem above_of_highMeet {a : Fibers.Family n} {C E C' E' F : PTm 2}
     {H N s v b K w k q r ρ f d z z' : PTm n}
@@ -58,29 +53,36 @@ theorem above_of_highMeet {a : Fibers.Family n} {C E C' E' F : PTm 2}
   intro Q
   have e : Γ ⊢[PRAAx] pw b (k*f)*pw b (k*f) ≐ pw (pw b (two*f)) k := by ipra_pow_eq
   unfold highMeet at h
-  exact le_congr (mul_assoc _ _ _) (congrMul e (.eqRefl _)) (Fibers.Family.bound (pw_one_le hb _) h)
+  refine le_congr (mul_assoc _ _ _) ?_ (Fibers.Family.bound (pw_one_le hb _) h)
+  ipra_rw [← e]
+  ipra_ring
 
-def pairBounds (a c : Fibers.Family n) (C E C' E' U F L : PTm 2)
-    (G H A N m s v b y K w k q r ρ f d z z' R x I : PTm n) :=
+def remaining (C E U F L : PTm 2)
+    (G H A N m s v b y K w k q ρ f d z R x I : PTm n) :=
   let S := programs C E U F L G H A N m s b y K w k q ρ f d z R x
   let i := S.selected U G H A N m s b y
   let Q := denominator (diagonalBody F) N (pieceData H s K w)
   let P := multiplier S.rank b k S.fixerArg i v
   let O := diagonal F S.fixer (remainder S.closed) H N s K w (pairT i S.fixerArg) S.testArg
   firstZeros C E L q d f z R N x ⋏
-  offList a U F L G H A N m s K y w R x b I (pw b (k*f)) ⋏
-  highMeet c C E C' E' F H N s v b K w k q r ρ f d z z' ⋏
+  cutoffBound U F L G H A N m s K y w R x b I ⋏
   (lt (size (radix (pw q ρ)) f i) f ⟶
     le (pw b (num 4)*(P*O)) ((pw b (num 4)+one)*(Q*(N*(s*s)))))
 
 theorem common_of_pairs {a c : Fibers.Family n} {C E C' E' U F L : PTm 2}
     {G H A N m s v b y K w k q r ρ f d z z' R x I : PTm n} (hb : Γ ⊢[PRAAx] le one b)
-    (h : Γ ⊢[PRAAx] pairBounds a c C E C' E' U F L G H A N m s v b y K w k q r ρ f d z z' R x I) :
+    (h : Γ ⊢[PRAAx] remaining C E U F L G H A N m s v b y K w k q ρ f d z R x I)
+    (err :
+      let Z := errorBody (crossError (pieceSum F) F)
+      let u := pairT K (errorData H H s (sumData s K w) w)
+      let t := pw b (k*f)
+      Γ ⊢[PRAAx] a.test (weights Z) (Listing.unlisted L) N (params Z N u) (Listing.data R N x)
+        t t (denominator Z N u * I))
+    (high : Γ ⊢[PRAAx] highMeet c C E C' E' F H N s v b K w k q r ρ f d z z') :
     Γ ⊢[PRAAx] commonBounds C E C' E' U F L G H A N m s v b y K w k q r ρ f d z z' R x I := by
-  unfold pairBounds at h
-  ipra_rcases h as ⟨zeros,err,high,partialBound⟩
-  unfold offList at err
-  exact .andI zeros (.andI (.andI (Fibers.Family.bound (pw_one_le hb _) err.andE₁) err.andE₂)
+  unfold remaining at h
+  ipra_rcases h as ⟨zeros,cut,partialBound⟩
+  exact .andI zeros (.andI (.andI (Fibers.Family.bound (pw_one_le hb _) err) cut)
     (.andI (above_of_highMeet hb high) partialBound))
 
 #print axioms above_of_highMeet

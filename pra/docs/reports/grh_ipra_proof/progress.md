@@ -3385,3 +3385,17 @@ product inequality. The proof sums over pieces and outputs and constructs
 the multiplier and denominator. It applies to both squares and mixed
 terms. The witnesses, the reciprocal counts and the local budgets are
 still hypotheses.
+
+## Use local pair estimates in the orbit bound
+
+[common_of_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalComputedOrbit.lean)
+applies both tests to the same grouped matrix family. The mixed and
+diagonal tests can have different pair inputs and use different masks.
+The first zeros, the cutoff defect and the open diagonal are separate
+in the remaining hypotheses.
+
+[The local cost proofs](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLocalBudgets.lean)
+allow each mixed pair to use either the low estimate or its own
+positive rank. For the diagonal they use a common gain with corank
+at most one. These are sufficient criteria for the budget component
+of the two tests. The individual moment bounds and counts remain open.

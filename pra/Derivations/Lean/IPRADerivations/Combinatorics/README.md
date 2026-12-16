@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **274 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **275 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -46,6 +46,7 @@ out-of-range inputs and bounds the weight of any member by its fiber.
 moment and gain denominators in both the square and count bounds.
 [Computed weights](WeightedTests/SpreadComputedAllowance.lean) use complementary products.
 [Local costs](WeightedTests/SpreadComputedRates.lean) and reciprocal counts suffice for the test.
+[Local budgets](WeightedTests/SpreadLocalBudgets.lean) handle a common gain or a choice of ranks.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
 [The first block](WeightedTests/SpreadFirstBlock.lean) detects scalar
