@@ -19282,3 +19282,4 @@ import IPRADerivations.Algebra.DividedPowers.IndeterminateFactor
 import IPRADerivations.Algebra.DividedPowers.EulerNearStep
 import IPRADerivations.Algebra.DividedPowers.FormalAdditivityFacts
 import IPRADerivations.Algebra.DividedPowers.FormalAdditivity
+import IPRADerivations.Algebra.DividedPowers.FormalAdditivityInduction
