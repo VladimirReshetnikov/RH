@@ -2014,3 +2014,18 @@ not compiled here.
 These are general statements about arbitrary coded matrices. They do
 not construct a row menu, a common carry or uniform bounds for t, e and
 g for the actual family. `Prf PRAAx [] RiemannIPRA.RH` is not proved.
+
+## Optimality with a uniform denominator on the auxiliary columns
+
+[short_gain_le and short_gain_identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortGainOptimal.lean)
+show that the greatest possible value of μ(TV) − μ(T) − cb over all
+full-column-rank T with p^b T integral is μ(V). The identity attains it
+with b = 0. The proof uses a
+[Smith completion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSmithCompletion.lean)
+at the test prime. Its auxiliary columns are integral there and its
+determinant has valuation μ(V). This test completion can vary by prime.
+The global basis in the ordinary query stays fixed.
+
+Thus improving the gain over the coordinate criterion requires a
+finer estimate, for example the filtered cost on the actual auxiliary
+columns. The joint price estimate for the RH family remains open.
