@@ -1160,6 +1160,8 @@ product of two scalar images is the scalar image of the convolution, the
 same jet for every relation.
 [ScalarJetPower](ScalarJetPower.lean) extends this to powers: the power of
 a scalar image is the scalar image of the convolution power `scalarPow`.
+[TowerPowerTop](TowerPowerTop.lean) shows that a power of a jet whose top
+coefficient is the unit has the unit as its top coefficient.
 
 ## Mapping a scaled action and returning a product
 
