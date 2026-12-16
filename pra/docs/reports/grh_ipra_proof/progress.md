@@ -4911,3 +4911,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## A central level transformation matching the top blocks
 
 [central_solution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCentralSolution.lean) constructs a level transformation carrying one split frame to another and fixing the reference. The proof cancels the positive level and nonsingular scalar action from the mixed Gram product to obtain the skew hypothesis on the quotient. The action has determinant one. The application still needs the top-block congruence, the adjugate identity on the quotient, and agreement on the lower and middle blocks.
+
+## Recover the adjugate equation in the two rank cases
+
+[central_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCentralPair.lean) replaces the equation on the quotient with two alternatives. On the shared columns the top differences vanish after multiplication by the adjugate, so the extra rows can be discarded. At the top rank a projection selects the lower rows and its transpose fixes the top difference. Skew symmetry transfers the kernel relation to that difference. In both cases cancellation of the nonsingular weight gives the needed equation on the integral quotient. The actual comparison still has to furnish the rank data, the scalar congruence and the matching blocks.
