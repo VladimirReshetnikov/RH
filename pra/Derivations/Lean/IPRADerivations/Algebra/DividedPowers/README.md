@@ -1116,3 +1116,11 @@ do not depend on the length of the series (`scalar_action_rows`,
 `scalar_vanish_length`), so `inert_action_at_length` gives the same at
 every length from the reduced vanishing at one length ≥ 2p² + 2p
 (`weighted_reduced_vanish`, `weighted_action_of_vanish`).
+
+[InertActionInputs](InertActionInputs.lean): from one statement on the
+reduced curve (the multiplication series of p vanishes below p² over the
+truncated polynomial algebra, at one length ≥ 2p² + 2p),
+`inert_action_inputs` derives every hypothesis of the action form of the
+inert criterion other than the action of the speed and the theta data:
+the scalar, the packet, the translated extension with its maps, the speed,
+the generator with its residue tests, and the action of p.
