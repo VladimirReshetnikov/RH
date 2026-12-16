@@ -19115,3 +19115,4 @@ import IPRADerivations.Algebra.DividedPowers.MultipleOrigin
 import IPRADerivations.Algebra.FiniteSeries.CubicFixed
 import IPRADerivations.Algebra.DividedPowers.FormalPointLead
 import IPRADerivations.Algebra.DividedPowers.SepticSquareUnit
+import IPRADerivations.Algebra.FiniteSeries.MonicFrobenius
