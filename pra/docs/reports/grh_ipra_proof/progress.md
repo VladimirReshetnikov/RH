@@ -3559,3 +3559,17 @@ compute all rates except the divisors from the rank, common parameters
 and per-pair integer multipliers. Inputs still include the correct
 program parameters, positive divisors and multipliers, and the
 label restriction for each rank.
+
+## Use the frame estimate on both sides of the pair test
+
+[Frame.main_bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameMain.lean)
+compares the explicit frame expression to the main moment with a
+loss of at most b^⌊kf/3⌋. It uses the forward volume and cardinality
+bounds of the dimension comparison. Neither genus mass has to be
+cancelled. The reverse volume inequality used here is for the
+explicit frame factors, proved in Frame.volume.
+
+[Frame.both](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameAbsorption.lean)
+combines this loss with the square root of b^(kf) in a local estimate.
+It leaves a factor four for errors in the squared norms at both moments.
+The local estimate and error control still need to be supplied.
