@@ -4985,3 +4985,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Certify the left factor of the two-sided equation
 
 [OrbitMap.factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitFactors.lean) computes a left factor that is itself a level shear fixing the reference frame. The right factor fixes the source columns. To conclude double-coset equality one still needs to identify the source class and prove the right factor belongs to its level subgroup.
+
+## Apply the factorization to the actual frame collision
+
+[OrbitMap.collision_factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitWitness.lean) transports both products to the same reference data. For nonsingular representatives carrying the specified source columns to the two frames, it computes a level shear on the left and a matrix fixing the source on the right. Identification of the source class and right level subgroup remains open.
