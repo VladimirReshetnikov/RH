@@ -4185,3 +4185,12 @@ field norm identity. An upper bound suffices in the full test case. A
 positive term also gives the nonsingularity used for the diagonal case.
 The field norm identity, the single-block diagonal bounds, the integral
 nonsingular trace matrix and concrete test geometry remain inputs.
+
+## Both test regimes on the computed side
+
+[CutData.field_side](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDualSide.lean)
+discharges the selected-width bound using two field tests. It also forces
+full width for equal maps at a positive term. The remaining test conditions
+include a scalar block diagonal, a norm identity and a bound for the inverse
+trace metric. The last follows for a positive definite matrix of the form
+`I + BᵀB`, or more generally from a short dual family.

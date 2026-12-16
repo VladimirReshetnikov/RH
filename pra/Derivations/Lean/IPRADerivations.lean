@@ -17743,6 +17743,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBlockDiagonalCap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalInverseDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualBudget
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualSide
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
