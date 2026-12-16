@@ -18005,6 +18005,16 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSingleBlockValue
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmptyMiddle
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMiddleWidths
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSingleMiddle
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeTraceFactors
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeTraceGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSplitGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCutBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTailSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDifferenceRight
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuotientRight
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelCancel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelTwist
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarTail
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFirstMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSecondMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestBlockVolume

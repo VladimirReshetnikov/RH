@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **319 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **321 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -90,6 +90,8 @@ The [level bound](WeightedTests/SpreadGaugeLevel.lean) and
 [the integer gain](WeightedTests/SpreadGaugePair.lean) use the same local inequality.
 [Complementary discriminants](WeightedTests/SpreadGaugeSplitting.lean) give the gain by cancellation.
 [Three determinant factors](WeightedTests/SpreadGaugeFactors.lean) suffice for each side.
+[Trace factors](WeightedTests/SpreadGaugeTraceFactors.lean) leave one power per complementary
+dimension, cancelled by the [pairing determinant](WeightedTests/SpreadGaugeTraceGain.lean).
 [The squared maximum](WeightedTests/SpreadGaugeMaximum.lean) computes the scaled gauge.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.

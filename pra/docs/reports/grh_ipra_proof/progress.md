@@ -4543,3 +4543,16 @@ would vanish. Thus an entire independent block can be selected.
 Its Gram determinant has the prescribed inverse trace factor.
 The computed side now provides integral coordinates before selection.
 The complementary pairing still needs a determinant divisor of its own.
+
+## Trace normalization on the complementary columns
+
+[Cut.trace_bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCutBound.lean)
+reduces the trace power in the full determinant to that of the complementary
+dimension. [Cut.tail_power](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarTail.lean)
+computes exactly this power in the determinant of the divided pairing,
+provided both versions of the pairing are integral after division by the level.
+The argument restricts a scalar to the image of the difference of the two
+isometries. The chosen lattice lifts need no field structure.
+The gain inequality now cancels this power given a determinant lower bound.
+The remaining application needs the twisted integral quotient and the two
+normalized cut estimates for the same frames.
