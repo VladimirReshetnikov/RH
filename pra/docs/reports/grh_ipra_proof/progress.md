@@ -1993,15 +1993,17 @@ that proves it. Its list of results on paper keeps only the proposition
 on the loss of the split form, the edge conditions and the count at
 exceptional primes, which concern the family, and the cancellation
 identity of the joint estimate. Each Gram bound concludes the first
-clause of `localStacks` at u = hr. The module of the previous entry,
-`TerminalDeterminantMenu`, makes that substitution through
-`optimal_gram_gain`. It is the only module under `GRH` that imports the
-local modules, directly or through other modules.
+clause of `localStacks` at u = hr. `TerminalDeterminantMenu`, of the
+entry on the minimum fee of a rectangular system of rows, makes that
+substitution through
+`optimal_gram_gain`. Under `GRH` it is the only module that imports the
+local modules directly, and `OrdinaryQueryCompletedNorms`, of the entry
+on one computed basis, is the only one that imports them through it.
 
 An independent check. Twenty-three general modules compile, with the
 619 modules beneath them that were out of date in a local cache. They
 are sixteen under `Local` (including `RationalGramDefect` of the
-previous entry), five under `Matrices`, `RationalDeterminantGramMatrix`
+entry on the minimum fee), five under `Matrices`, `RationalDeterminantGramMatrix`
 and `RationalPositiveDefiniteHadamard`. None failed. Every declaration
 of the twenty-three modules was traced through its type, its value and
 the constructors of its inductive types. The 1,475 theorems reach no

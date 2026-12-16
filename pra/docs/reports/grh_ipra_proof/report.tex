@@ -34,8 +34,8 @@
 \newcommand{\cmod}[1]{\href{\CompletionURL/#1.lean}{\code{#1}}}
 \newcommand{\cdecl}[2]{\href{\CompletionURL/#1.lean}{\code{#1.#2}}}
 % Second pin, used by the addendum (sections/addendum.tex) and by the sections sections/rh_*.tex.
-\newcommand{\AmendPin}{ea85083f001d0bfff129333d5540b69feede8539}
-\newcommand{\AmendShortPin}{ea85083f0}
+\newcommand{\AmendPin}{cf225a17d3b9f952c3517d174348faed3b8990a2}
+\newcommand{\AmendShortPin}{cf225a17d}
 \newcommand{\AmendURL}{https://github.com/VladimirReshetnikov/RH/blob/\AmendPin}
 \newcommand{\amod}[2]{\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/#1.lean}{\code{#2}}}
 \newcommand{\adecl}[2]{\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/#1.lean}{\code{#1.#2}}}
@@ -177,7 +177,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}Dirichlet GRH in iPRA}
 \fancyhead[R]{\small\sffamily\color{muted}Architecture, derivations, and roadmap}
-\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (8 December 2026); addendum pin: \AmendShortPin{} (14 December 2026)}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (8 December 2026); addendum pin: \AmendShortPin{} (15 December 2026)}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -205,7 +205,7 @@
 \vspace{0.15in}
 \textbf{Revision of the addendum and of the sections on the ordinary Riemann hypothesis} (Sections~\ref{sec:addendum} to~\ref{sec:rh-checks})\par
 {\small\ttfamily\AmendPin}\par
-14 December 2026\par
+15 December 2026\par
 \vfill
 \begin{minipage}{0.95\textwidth}
 \textbf{Scope.} This document gives a unified technical account of the formalization of Dirichlet's Generalized Riemann Hypothesis in intuitionistic primitive recursive arithmetic (\IPRA{}) under \code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}. For each subsystem it documents both what is already proved in Lean and what remains open, keeping uniform object derivations, conditional proof constructors, fixed-input generators, and standard-model theorems explicitly distinguished.

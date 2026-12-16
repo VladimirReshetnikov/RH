@@ -18,9 +18,9 @@ This unified document describes both the existing Lean formalization under [`pra
 
 For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.md`](../../../Derivations/GRH-CLAIMS.md).
 
-## Addendum of 12 to 14 December 2026
+## Addendum of 12 to 15 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. The addendum, [`sections/addendum.tex`](sections/addendum.tex), and the thirteen sections on the ordinary Riemann hypothesis described below are pinned to commit `ea85083f0` and have their own links to that commit. The addendum records:
+The body of the report is still pinned to `22f696fb31ca`. The addendum, [`sections/addendum.tex`](sections/addendum.tex), and the thirteen sections on the ordinary Riemann hypothesis described below are pinned to commit `cf225a17d` and have their own links to that commit. The addendum records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - the state of the RH milestone in one table (sentence, means of existence, exactness of the reduction, criteria, the open step of each route, truth in the natural numbers, the judgment), and what the sentence means: it is true in the natural numbers exactly when Mathlib's `RiemannHypothesis` holds (`SemanticEquivalenceOrdinary.literal_rh_iff_riemannHypothesis`), and the judgment holds exactly when that hypothesis holds and the matrix holds at every nonstandard element of every countable model (`OrdinaryHypothesisDerivability.derivable_iff_riemannHypothesis`);
