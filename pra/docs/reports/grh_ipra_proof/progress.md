@@ -4953,3 +4953,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Use individual Gram tests for both pair counts
 
 [FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now proves the three restrictions and extended equality using the same two representatives on both sides. The data for each row must still supply its extension maps and realize the common Gram matrix. The final implication from a meeting to equality of indices is still a hypothesis.
+
+## Compose transformations fixing the reference frame
+
+[OrbitMap.compose_allowed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitComposition.lean) computes the integral level correction and all three off-diagonal blocks. It proves that a product is a shear of determinant one preserving the metric and the reference columns. The action on any input matrix composes by the same product.
