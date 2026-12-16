@@ -5077,3 +5077,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## One lift per row in both frame lists
 
 [orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now uses [minimumTests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameChosenRows.lean) for each of the two masks. The two positions read one lift program, with one class score per term. The quantified order implications are derived from equality with the four search results at every retained row. Constructing the retained tables and proving that each retained term passes these checks remain open.
+
+## Checking scalar actions by rows
+
+[respectsRect_stack](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitActionStack.lean) reduces compatibility with the coordinate action to the three projected blocks. Source and target may have different dimensions. The proof uses the actual Kronecker extension by an identity of variable size.
