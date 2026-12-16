@@ -2330,3 +2330,18 @@ squared column cap when the pulled back metric is invariant.
 This is conditional on the action, individual traces, ambient room,
 metric data and the test identity and estimates. The level data
 and the arithmetic lift are still to be constructed.
+
+## Greedy rank and translate count at the ordinary parameters
+
+[select_independent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadGreedyIndependent.lean)
+checks the selector's numerical hypotheses at the weight base and
+harmonic logarithm. It uses K = rankFactor + 1. The full original
+source width can be charged because the selected block retains at
+least half the width and the selector costs at most 240/199 per
+retained unit.
+[cyclic_selection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicSelection.lean)
+uses the cyclic pivots as that block and returns one computed basis
+with the ordinary rank fraction, translate count, independence and
+target containment. The action, orbit traces, containment, initial
+projection room and second moment remain hypotheses. Bounds on the
+tested pivots must still follow through the translated selections.
