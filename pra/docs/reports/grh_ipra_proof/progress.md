@@ -5221,3 +5221,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Supply the two residue searches by a mark on each retained row
 
 [The list theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetSelection.lean) now derives collision labels from individual geometric data and the position of each representative in the translated residue list. This is a sufficient criterion for the existing checks. The concrete source catalogue, finite coset data, row geometry and ordering proofs remain to be supplied.
+
+## Compute the representatives of the finite coset table
+
+[The canonical decoder](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCosetDecoder.lean) reads a nonnegative integral square matrix from any candidate key. It recovers the original key when given the key of a matrix. This discharges integrality and coverage, leaving the reduced stabilizer membership program, its closure and its compatibility with the listed source types to construct.
