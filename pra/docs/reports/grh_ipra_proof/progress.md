@@ -4594,3 +4594,13 @@ uses the coefficient pairing. Reading the normalized row commutes
 with substitution, so the existing orbit criterion can consume the
 tables once the frames, row enumeration, and remaining per-term
 norm and projection estimates have been supplied.
+
+## Finite sums in the orbit size estimate
+
+[Weighted sums](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedOperatorSum.lean)
+now take one squared norm bound per summand with a common scale and
+natural weights. The squared cost of the sum uses the square of the
+total weight. For [isometries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalUnitarySize.lean)
+the metric contributes just the dimension. The input estimates then
+involve only the rational coefficients. We still need the decomposition
+of the actual orbit terms and bounds on their coefficients and total weights.

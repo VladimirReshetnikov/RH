@@ -18039,6 +18039,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMixedEntry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSameEntry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntryRead
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedCrossBound
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedTriangle
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedOperatorSum
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalUnitaryScale
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalUnitarySize
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFirstMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSecondMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestBlockVolume
