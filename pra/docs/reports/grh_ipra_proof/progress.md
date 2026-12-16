@@ -4556,3 +4556,16 @@ isometries. The chosen lattice lifts need no field structure.
 The gain inequality now cancels this power given a determinant lower bound.
 The remaining application needs the twisted integral quotient and the two
 normalized cut estimates for the same frames.
+
+## The determinant divisor from the original lifts
+
+[Side.trace_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceQuotient.lean)
+derives the determinant lower bound for the complementary pairing in
+power coordinates. It uses the same integral lifts twice. Field linearity
+of the frame transition, right generator and right constraint lets
+the scalar pass through the generator identity. The coefficient form
+is integral, so the second quotient is integral as well.
+[TracePair.side_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSideTraceBound.lean)
+reads the remaining exponent from the rational rank.
+The next application must identify both gauges and the normalized joint
+determinant for the same two lifted sides.
