@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **388 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **392 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -55,6 +55,7 @@ moment and gain denominators in both the square and count bounds.
 [Three indices](WeightedTests/SpreadFrameAddress.lean) suffice to decode a pair in a fiber.
 [Pack the projection and frame indices](WeightedTests/SpreadFrameKeys.lean) and [invert the key by search](WeightedTests/SpreadFrameDecoder.lean). [Obtain the projection estimate](WeightedTests/SpreadFrameProjection.lean) from separation and the individual frame bounds.
 [Rank each term](WeightedTests/SpreadFrameList.lean) in a list over the reference and mark. The [two ranks recover both terms](WeightedTests/SpreadFrameMembers.lean), giving the [pair projection](WeightedTests/SpreadFramePairs.lean) from a count of single terms.
+[Combine the six frame factors](WeightedTests/SpreadFrameExponent.lean), [pack their coordinates](WeightedTests/SpreadFrameColors.lean) and [read the resulting key](WeightedTests/SpreadFrameColorKeys.lean) to [count terms by color](WeightedTests/SpreadFrameColorCount.lean).
 [Reference counts](WeightedTests/SpreadReferenceCounts.lean) share a target moment across source families.
 [Cleared gains](WeightedTests/SpreadClearedGains.lean) use half powers of squared discriminants.
 [The upper moment inequality](WeightedTests/SpreadUpperMoment.lean) uses the

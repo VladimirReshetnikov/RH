@@ -4793,3 +4793,9 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 ## Instantiate the finite frame lists at the ordinary query
 
 [The query theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) chooses both filters, lengths, index programs, configuration terms and decoders. Its remaining frame premises are the shared reference moments and checks on individual retained rows. The mixed and diagonal rate tables, size tests, matrix model and geometric comparisons still need proofs from the underlying data.
+
+## Count terms by six frame coordinates
+
+[Bound a filtered count](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredInjection.lean) by the range of a key that separates retained terms. [The six-color estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameColorCount.lean) combines the cell rank, product matrix, lift, definite residue, short vector and isotropic residue. Their product fits the single-term exponent even when both occurrences of the isotropic dimension are bounded by the frame length.
+
+[Apply the estimate to the pair tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairFrameColors.lean) using the label of the projected reference row. The geometric constructions of the colors, their range and separation, the lattice data and the reference moments remain open.

@@ -29,8 +29,8 @@ open FrameList (subst_member subst_number subst_over)
 variable {mixed : Bool} {tag X g P label d : PTm 2} {F : FrameList} {S : Reference}
 variable {H s M B z y v x w N Y R b r f : PTm n}
 
-def frameTest (F : FrameList) (S : Reference) (K X P label d : PTm 2)
-    (w a H s y M B N Y R b r f : PTm n) :=
+def frameFields (F : FrameList) (S : Reference) (K X P label d : PTm 2)
+    (w a H s y B N Y R : PTm n) :=
   let i := inst2 (out K) w a
   let k := inst2 (row K) w a
   let m := inst2 (col K) w a
@@ -42,10 +42,19 @@ def frameTest (F : FrameList) (S : Reference) (K X P label d : PTm 2)
     (neg (inst2 F.mark (i*B+k) a ≐ inst2 F.mark (i*B+m) a) ⟶
       separates H (inst2 X k (pairT i y)) (inst2 X m (pairT i y)) s (inst2 P w a)) ⋏
     lt (inst2 F.mark t a) R ⋏
-    F.member t (inst2 F.mark t a) h a ⋏ F.member u (inst2 F.mark u a) h a ⋏
+    F.member t (inst2 F.mark t a) h a ⋏ F.member u (inst2 F.mark u a) h a
+
+ipra_subst frameFields [subst_separates,subst_member]
+
+def frameTest (F : FrameList) (S : Reference) (K X P label d : PTm 2)
+    (w a H s y M B N Y R b r f : PTm n) :=
+  let t := inst2 (term K (row K)) w a
+  let h := inst2 F.project w a
+  let j := inst2 label w a
+  frameFields F S K X P label d w a H s y B N Y R ⋏
     le (F.number (M*B) (inst2 F.mark t a) h a) (pw b (frameExponent r j f))
 
-ipra_subst frameTest [subst_separates,subst_member,subst_number,frameExponent]
+ipra_subst frameTest [subst_frameFields,subst_number,frameExponent]
 
 def frameTests (F : FrameList) (S : Reference) (mixed : Bool) (tag X g P label d : PTm 2)
     (H s M B z y v x N Y R b r f : PTm n) :=
@@ -70,10 +79,11 @@ theorem frame_listed
     Γ ⊢[PRAAx] F.listed (filter mixed tag X g) label M B (payload H s z y v x) R b r f := by
   unfold FrameList.listed
   ipra_enter [hw] with [ok] using [subst_frameTests,subst_count,subst_data,subst_payload,subst_over,frameExponent]
-  have test := (frame_at ok hw).andE₂.andE₂.andE₂
+  have entry := frame_at ok hw
+  have test := entry.andE₁.andE₂.andE₂.andE₂
   have same := retained_mark F.mark hw test.andE₁
-  ipra_rcases test.andE₂ as ⟨small,left,right,cap⟩
-  exact FrameList.over_of_agree _ _ same small left right cap
+  ipra_rcases test.andE₂ as ⟨small,left,right⟩
+  exact FrameList.over_of_agree _ _ same small left right entry.andE₂
 
 theorem frame_projection
     (ok : Γ ⊢[PRAAx] frameTests F S mixed tag X g P label d H s M B z y v x N Y R b r f) :
@@ -85,7 +95,7 @@ theorem frame_projection
   refine FrameList.projection (frame_listed ok) ?_
   unfold projects
   ipra_enter [hw] with [ok] using [subst_frameTests,subst_count,subst_data,subst_payload]
-  have test := frame_at ok hw
+  have test := (frame_at ok hw).andE₁
   exact .andI test.andE₁ (.andI test.andE₂.andE₁ test.andE₂.andE₂.andE₁)
 
 #print axioms frame_listed
