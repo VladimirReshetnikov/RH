@@ -2176,3 +2176,14 @@ invert a transposed difference on a row with zero sum. The
 shows that each remaining zero line sum survives the inverse. The proof
 starts at the zero boundary and computes the next line sum from its
 predecessor. All entries stay signed integers.
+
+## Integral span on the full product grid
+
+[The recovery program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/DifferenceRecovery.lean)
+now works for variable f. Given zero sums along each axis, integral_span
+expresses every signed entry as a linear combination of the original
+short columns with one common vector of signed integer coefficients.
+Conversely tensor_constraints proves that every such combination
+satisfies all the line conditions. This settles the integral spanning
+claim on a product grid. Identifying the actual ramified source with
+such coordinates, including any stabilizers, is a separate obligation.
