@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSeries
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassSeries
 
 /-! A factor four of extra slack per rank pays for the reverse
 neighbor labels and the finite-precision square count. Multiply

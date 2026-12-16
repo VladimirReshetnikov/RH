@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassStep
-import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkReserve
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassStep
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! Telescope the one-step estimates at ranks k through r−1.
 No intermediate mass is divided out. M holds the numerators for
@@ -25,7 +25,6 @@ def rows (M : PTm 2) (x U V k f s : PTm n) :=
     (Syn.shift f) (Syn.shift k+var 0))
 
 def partialBound (M : PTm 2) (x P Q k m f s : PTm n) :=
-
   le (inst2 M (k+s) x*pw (pw Q (f*(k+m))) s)
     (inst2 M k x*pw (cost f m*pw P (f*(k+m))) s*pw (series k s) f)
 

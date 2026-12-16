@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTransports
+import IPRADerivations.Combinatorics.WeightedTests.SpreadNeighborTransports
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquare
 
 /-! Orientation replication preserves the previous mass bound.

@@ -1,4 +1,4 @@
-import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselLift
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassComparison
 import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkRoot
 
 /-! # Upper endpoint of a rounded level
@@ -33,9 +33,7 @@ theorem rounded (D r W a b H f : PTm n)
     (width : Γ ⊢[PRAAx] le (pw (pw two (succ (succ H))*two) two) b) :
     Γ ⊢[PRAAx] le (pw (D*pw W (two*f)) a * pw (pw two (succ (succ H))) (two*f))
       (pw r (two*f*a)*pw b f) := by
-  have step : Γ ⊢[PRAAx] le (pw (succ r) a) (pw r a*two) :=
-    le_congr (congrAp2 powF (.eqRefl _) (by ipra_ring)) (.eqRefl _)
-      (SpreadBesselLift.lifted r one a hr (by ipra_le! with [cost]))
+  have step := SpreadMassClocks.increment r a hr cost
   have h := le_trans (pw_le_pw a cut)
     (le_congr (by ipra_pow_eq) (.eqRefl _) (pw_le_pw (two*f) step))
   refine le_trans (mul_le_mul_right _ h) ?_

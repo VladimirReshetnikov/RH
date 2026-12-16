@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborSlots
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassOrbit
+import IPRADerivations.Combinatorics.WeightedTests.SpreadNeighborSlots
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassOrbit
 
 /-!
 # Oriented reverse labels

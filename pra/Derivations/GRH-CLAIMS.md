@@ -9028,9 +9028,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadLinkPrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLinkPrincipal.lean) | Read the two individual prime windows from the selected principal pair. |
 | [`GRH/Completion/SpreadLinkCofinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLinkCofinal.lean) | Derive the numerical tests at the computed level from the cofinal guards, prime windows and π bracket. |
 | [`GRH/Completion/SpreadMassClocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassClocks.lean) | Compare the two rational approximations to the root discriminant divided by twice π through the largest exponent. |
-| [`GRH/Completion/SpreadMassStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassStep.lean) | Move a one-step mass inequality to the common rank exponent at a cost of 2^(7 f m). |
-| [`GRH/Completion/SpreadMassSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSeries.lean) | Multiply the one-step mass inequalities through all ranks to obtain the volume bound with the reserved factor. |
-| [`GRH/Completion/SpreadMassOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassOrbit.lean) | Bound the weighted marked mass by the mass at the preceding rank using bounded double counting. |
 | [`GRH/Completion/SpreadMassFormula`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassFormula.lean) | Combine an integer lower density estimate on the marked classes with finite transports to prove the one-step mass bound. |
 | [`GRH/Completion/SpreadMassEuler`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassEuler.lean) | Prove a uniform lower bound of one half for every finite product of these local densities. |
 | [`GRH/Completion/SpreadMassCofinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassCofinal.lean) | Supply the local degree bound for the finite density product at every rank starting at the chosen cofinal rank. |
@@ -9150,7 +9147,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalStableBasis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableBasis.lean) | In a generated model choose only a nonsingular basis per unresolved prime and test prices on the computed coordinates. |
 | [`GRH/Completion/TerminalStableScreen`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableScreen.lean) | Route individual basis choices through the ordinary local tests at every observation precision. |
 | [`GRH/Completion/SpreadMassSquare`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquare.lean) | Obtain a per-rank bound from finite transports labeled by neighbors and a lower estimate on vectors of norm p². |
-| [`GRH/Completion/SpreadMassSquareSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquareSeries.lean) | Absorb a factor of four at each rank into the existing reserve by rescaling the mass table before telescoping. |
 | [`GRH/Completion/SpreadNeighborLines`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLines.lean) | Prove the size and uniqueness of a pivot tag for the projective and lifted neighbor labels. |
 | [`GRH/Completion/SpreadNeighborLabels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLabels.lean) | Separate the types of local labels and recover each tag from the bounded code over all places. |
 | [`GRH/Completion/SpreadNeighborDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDigits.lean) | Recover the two digit blocks of a normalized functional from its bounded label. |
@@ -10156,10 +10152,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborIsometries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIsometries.lean) | Read back the mark and complement orientation from a rational isometry with the prescribed coordinate images. |
 | [`GRH/Completion/SpreadNeighborUniqueness`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborUniqueness.lean) | Recover the original mark and orientation from equality of the relative isometries. |
 | [`GRH/Completion/SpreadNeighborMatched`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMatched.lean) | Derive the oriented bound using ambient representative equality and membership of the relative isometry in its group. |
-| [`GRH/Completion/SpreadNeighborSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSlots.lean) | Encode the orientation, residual slot and automorphism index in reversible blocks of equal size. |
-| [`GRH/Completion/SpreadNeighborOrientation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrientation.lean) | Index reverse labels by a choice of complement isometry and encode both transport directions. |
-| [`GRH/Completion/SpreadNeighborCharts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborCharts.lean) | State the local chart conditions for a label that can vary across orientations of one mark. |
-| [`GRH/Completion/SpreadNeighborTransports`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTransports.lean) | Convert the oriented charts into injections with a label fixed before the transport index is chosen. |
 | [`GRH/Completion/SpreadNeighborBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBound.lean) | Cancel the common copy count and recover the square-shell bound with its original density allowance. |
 | [`GRH/Completion/SpreadLinkFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLinkFactors.lean) | Bound the positive rational discriminant and pi factors used by the moment ratio. |
 | [`GRH/Completion/SpreadBesselScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBesselScale.lean) | Verify the rank interval and the half-gap and weight estimates at the far cutoff. |
@@ -15323,7 +15315,7 @@ embeddings, and a logarithm scale. The prime programs are computed.
 * **Second moment.** One [sufficient mass estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquare.lean)
   uses vectors of norm `p²` as marks. The finite transport bound allows
   repeated labels for each lower-rank class. A lower count at half the
-  predicted density suffices with the [available allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadMassSquareSeries.lean).
+  predicted density suffices with the [available allowance](Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMassSquareSeries.lean).
   The [orientation count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBound.lean)
   allows the reverse label to depend on the chosen isometry of the
   complement. Constructing the actual lattice transports and proving

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborRankWeights
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassSquareSeries
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassSquareSeries
 
 /-! One rank of the mass inequality, on the actual finite programs.
 Use the weakest allowed density cut 1/2 directly. The previous

@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassStep
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassClocks
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassOrbit
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassStep
 
 /-! A sufficient one-sided density estimate stated entirely in
 integers. M and J are the marked and unmarked class sums in rank

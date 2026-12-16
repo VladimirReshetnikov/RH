@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCharts
+import IPRADerivations.Combinatorics.WeightedTests.SpreadNeighborCharts
 
 /-! Convert orientation-dependent charts into the ordinary
 transport table. The extra label of a mark is decided before

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassClocks
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMassComparison
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkReserve
 
 /-! A per-rank inequality with the one-sided error two furnished
 by a normalized density of at least one half. The upper cut U/V

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrientation
+import IPRADerivations.Combinatorics.WeightedTests.SpreadNeighborOrientation
 
 /-! The geometric input for the orientation count. For each mark p
 and each orientation r, the transported reverse submodule determines

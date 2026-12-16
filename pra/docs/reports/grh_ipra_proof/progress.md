@@ -3519,3 +3519,11 @@ applies it with the computed level and half gap. The remaining inputs
 are the coordinate count, the two reverse cardinality bounds with a
 positive common denominator and the reverse volume estimate with an
 extra exponent at most kf/2.
+
+## Reusable mass comparisons and orbit counts
+
+The [rational comparison](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMassComparison.lean)
+now supplies a single increment estimate for both rounded endpoints.
+The rank product and the finite orientation and transport lemmas
+also live in Combinatorics. These results need no assumptions about
+the particular discriminant, primes or analytic density.
