@@ -4303,3 +4303,13 @@ The trace factors cancel, leaving a scaled coordinate and the same
 coordinate after applying the map. The difference between the two
 stacks factors through the difference of the maps. A constrained lift
 can use the source and target coordinate rows.
+
+## The induced map needs only a rational section
+
+[RationalMetricGraph.field_map](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphField.lean)
+constructs an isometry from the two coordinate maps on a constrained
+space. A balance equation and a lift of an invertible source matrix
+give the graph equation everywhere, including its correction through
+the constraints. Field linearity of the three maps suffices even for
+a rational section. Instantiating these hypotheses on the actual
+frame and constructing the integral lifts remain open.

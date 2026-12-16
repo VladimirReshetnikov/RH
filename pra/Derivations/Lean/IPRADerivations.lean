@@ -17800,6 +17800,15 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTwoMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMotionRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStackLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualCompatibility
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphSection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphCommute
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphScalar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
