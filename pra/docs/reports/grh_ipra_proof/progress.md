@@ -4977,3 +4977,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Reduce the coordinate checks to one comparison per retained row
 
 [FrameLattices.common_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) derives alignment from two comparisons with a common first representative. Equality of that representative holds at both uses, for the second move and for the final comparison. The remaining pair test concerns separation of the original frames under the computed products.
+
+## Start the double-coset calculation
+
+[transition_factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameTransitionFactor.lean) writes Y as (V⁻¹ U) X ((U X)⁻¹ (V Y)). The right factor fixes any columns on which U X and V Y agree. The left factor preserves the metric, determinant and level when U and V do. The source class and right subgroup tests are still needed.
