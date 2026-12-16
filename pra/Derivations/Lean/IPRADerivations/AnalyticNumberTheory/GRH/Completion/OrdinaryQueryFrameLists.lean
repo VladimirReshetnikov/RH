@@ -25,7 +25,9 @@ extensions gives the equality of forms used by the last residue to
 match all three blocks by a central level transformation. The products
 of three moves and two moves send the original frames to equal images.
 The scalar actions on the three summands are obtained by inclusion and
-projection. The block equations imply scalar compatibility of both products.
+projection. Each term checks its own lift and scalar data against a shared
+reference. The two normalization moves and the central correction preserve
+scalars by the row equations, for every choice of partner and anchors.
 The packed residue decoder and the two-sided factorization then give a
 marked integral isomorphism between the source lattices. Each retained
 term uses one lift program in both positions. Equality with the computed

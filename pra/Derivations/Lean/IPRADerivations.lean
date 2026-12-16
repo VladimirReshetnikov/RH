@@ -18462,6 +18462,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarLocalMoves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChoiceVariables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCommonFields
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameSingleChecks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameSingleLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameSingleInput
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCommonGeometry
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

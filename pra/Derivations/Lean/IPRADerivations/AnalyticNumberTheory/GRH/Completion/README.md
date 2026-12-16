@@ -43,6 +43,7 @@ Each retained row checks alignment with its own first representative. [Transitiv
 Both masks now derive frame separation from [representative choices](../../../Analysis/LinearAlgebra/Matrices/RationalPairFrameSelection.lean). These require the individual lifts, residue decoding and order comparisons for the marked lattices and double cosets.
 The comparisons now follow from [one minimum check per retained term](../../../Analysis/LinearAlgebra/Gram/RationalFrameChosenRows.lean) using the same lift program in both positions. The row checks and geometric conditions still require proofs for the actual tables.
 The [block action tests](../../../Analysis/LinearAlgebra/Gram/RationalSplitActionMoves.lean) imply scalar compatibility for both matrix products. They use the computed restrictions of the ambient action.
+Both masks now use [individual lift data](../../../Analysis/LinearAlgebra/Gram/RationalFrameSingleLift.lean) and a single common reference for the whole list. [Pairwise geometry](../../../Analysis/LinearAlgebra/Gram/RationalFrameCommonGeometry.lean) follows from the two rows. The minimum predicates still search the retained list.
 [Bound the rank and the place count](OrdinaryQueryFrameBase.lean) by the selected base, so short columns and residue lists suffice for both row tests.
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.

@@ -5117,3 +5117,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## A common reference for selected lifts
 
 [shared_via](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCommonFields.lean) and [admissible_at_source](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameSingleChecks.lean) transfer the degree, dimension, metric and level of a selected lift via its reference address. The [row comparison](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowPairs.lean) now has a specialization with one premise for each row and no pair-specific premise.
+
+## Individual row checks in both frame lists
+
+[minimumChecks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameChosenRows.lean) now quantifies once over retained terms, checking each term against one common reference. [geometry_of_single](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCommonGeometry.lean) combines the rows, reusing their setup, padding and closing data. [orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) uses this derivation for both masks. The actual retained lists, their scalar structures, lifts and minimum checks remain to be constructed and verified.

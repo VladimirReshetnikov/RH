@@ -20,10 +20,12 @@ variable {mixed : Bool} {tag X g P label d : PTm 2} {F : FrameList} {S : Referen
 variable {H s M B z y v x w N Y R G b r f : PTm n}
 variable {C : FrameLattices} {a : PTm n} {K : PTm 2}
 
-/-- The common comparison data may use both indices. Each term has one
-lift and one class index, independent of the other term. -/
+/-- Common data, conjugation and a reference address are fixed at the
+pair-table row. Only the individual lift reads the retained term index. -/
 structure Choices (n : ℕ) where
-  common : Data (n+3)
+  common : Data (n+1)
+  conjugation : PTm (n+1)
+  reference : PTm (n+1)
   lift : Lift (n+2)
 
 variable {D : Choices n}
@@ -34,7 +36,7 @@ def chosenRow (D : Choices n) (C : FrameLattices) (F : FrameList) (S : Reference
   let h := inst2 F.project w a
   let ctx := FrameList.context (inst2 F.mark t a) h a
   frameFields F S K X P label d w a H s y B N Y R ⋏
-    C.minimumTests D.common D.lift F.keep (M*B) ctx G b r (inst2 S.label h Y) f
+    C.minimumTests D.common D.lift D.conjugation D.reference F.keep (M*B) ctx G b r (inst2 S.label h Y) f
 
 def chosenRows (D : Choices n) (C : FrameLattices) (F : FrameList) (S : Reference) (mixed : Bool) (tag X g P label d : PTm 2)
     (H s M B z y v x N Y R G b r f : PTm n) :=
