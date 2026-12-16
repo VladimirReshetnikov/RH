@@ -2520,3 +2520,11 @@ trace and projector comparison now live in
 [LinearAlgebra/Gram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram).
 The existing declaration names are preserved. These results can be used
 without importing the arithmetic selection construction.
+
+## Scalar estimate for the averaged character
+
+[dot_bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDotBound.lean)
+derives d ∑ aᵢ bᵢ ≤ s from k d² ∑ aᵢ² ≤ 1 and ∑ bᵢ² ≤ k s²
+for any k ≥ 1. At the two places take k = 2 and d = b⁴. This
+handles the signed rational Cauchy–Schwarz step. It does not bound
+the squared mass of the arithmetic character.
