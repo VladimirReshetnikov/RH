@@ -18507,6 +18507,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScoreDecoder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameKeyedChart
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameKeyedLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameKeyedSelection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameKeyedTests
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameKeyedList
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

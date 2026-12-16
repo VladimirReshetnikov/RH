@@ -5185,3 +5185,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Certifying the minimum searches
 
 [preferred_iff_bounds](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowOptimality.lean) proves that both searches succeed exactly when all eligible pairs obey the two score bounds. [preferred_iff_equal](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedScoreEquality.lean) specializes this to a single relation, including asymmetric relations such as the exact frame comparison.
+
+## Exact conditions for all six searches
+
+[keyed_iff_comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameKeyedList.lean) separates the individual row checks from two pair conditions. The residue labels agree on exact frame collisions, and the class and term scores obey the applicable inequalities. The theorem goes in both directions, so a construction proving these properties supplies the searches directly. Proving them on the RH lists remains open.
