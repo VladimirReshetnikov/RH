@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **379 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **380 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -20,7 +20,7 @@ This directory contains **379 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Grids/` | 12 | Finite rational grids and cube minimization. |
 | `Intervals/` | 7 | Interval arithmetic and enclosures. |
 | `Norms/` | 23 | Polynomial norms and Gaussian-rational norm bounds. |
-| `OrderBounds/` | 25 | [Eliminating a rational between natural bounds](OrderBounds/RationalEnergyComparison.lean), [complementary trace bounds](OrderBounds/RationalTraceBounds.lean), [scale relaxation](OrderBounds/RationalScaledLower.lean), slack removal and Gaussian term/division budgets. |
+| `OrderBounds/` | 26 | [Eliminating a rational between natural bounds](OrderBounds/RationalEnergyComparison.lean), [complementary trace bounds](OrderBounds/RationalTraceBounds.lean), [scale relaxation](OrderBounds/RationalScaledLower.lean), slack removal and Gaussian term/division budgets. |
 | `Powers/` | 29 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
 | `PrimeDivisibility/` | 39 | [Valuations under rescaling](PrimeDivisibility/RationalScaleValuation.lean), prime powers in [rational](PrimeDivisibility/Scalar.lean) and [Gaussian rational](PrimeDivisibility/Gaussian.lean) arithmetic, [agreement](PrimeDivisibility/Agreement.lean) of rational codes, [integer representatives](PrimeDivisibility/IntegerAgreement.lean), [negation](PrimeDivisibility/NegativeAgreement.lean), [division by units](PrimeDivisibility/UnitDivisionAgreement.lean), [Gaussian congruence](PrimeDivisibility/GaussianAgreement.lean), [finite sums and products](PrimeDivisibility/GaussianAgreementSums.lean), [real-axis embedding](PrimeDivisibility/GaussianAgreementEmbedding.lean), [scaled fractions](PrimeDivisibility/ScaledNaturalFraction.lean), [denominator loss](PrimeDivisibility/DenominatorLoss.lean), [scaled natural sums](PrimeDivisibility/ScaledNaturalSums.lean) and [integrality after reduction](PrimeDivisibility/IntegralReduction.lean). |
 | `Representations/` | 15 | Canonical rational/Gaussian encodings and [nonzero rational factors](Representations/RationalPrimeFactors.lean). |

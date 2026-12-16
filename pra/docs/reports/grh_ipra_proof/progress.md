@@ -2491,3 +2491,13 @@ source dimension divided by the fourth power of the base.
 combines this with ordinary selection and tested bounds for the very
 same basis. This is conditional on the individual place estimates,
 Gram and orbit bounds, arithmetic action and reduction data.
+
+## Discarded energy from a model trace and a squared error
+
+[discarded_of_model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiscardedTrace.lean)
+bounds each place loss by 2s / b⁴ from a model of trace at most s / b⁴
+and squared Hilbert–Schmidt error at most s / b¹², with s the source
+dimension. [scaled_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceError.lean)
+applies to arbitrary errors, including nonsymmetric matrices. It compares
+the sixth power times the error directly to the identity. The arithmetic
+model trace and squared error estimates are still needed.
