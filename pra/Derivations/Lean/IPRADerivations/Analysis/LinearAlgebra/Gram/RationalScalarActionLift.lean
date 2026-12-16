@@ -43,11 +43,15 @@ def chartEntry (C : FrameLattices) (D : Data q) (V : Representative q) (R : Coor
     OrbitMap.shared C.motion C.complement x z ⋏
     inst1 C.complement.fieldData z ≐ inst1 C.complement.fieldData x ⋏
     lt two M ⋏ definite D (C.rowLift D V N x) d ⋏ reference D p d N ⋏
-    imageChecks D V (inst1 C.motion.metric x) Y M p d N h
+    imageChecks D V (inst1 C.motion.metric x) Y p d N h
 
 theorem single_of_chart
     (e : Γ ⊢[PRAAx] D.action ≐ coordinateAction R (inst1 C.complement.fieldData z) J N
       (inst1 C.motion.dimension z) (inst1 C.complement.degree z))
+    (check : let s := C.frameSize N x
+             let M := inst1 C.motion.level x
+             Γ ⊢[PRAAx] correctResidue V.matrix
+               (readReduction D.decode D.context V.matrix D.columns M s N) M s)
     (ok : Γ ⊢[PRAAx] C.chartEntry D V R J N x z b j f) :
     Γ ⊢[PRAAx] C.singleData D (C.rowLift D V N x) J N x z b j f := by
   unfold chartEntry at ok
@@ -56,7 +60,7 @@ theorem single_of_chart
   have scalars := OrbitMap.scalarData_of_coordinates eq coord
   exact .andI row (.andI scalars (.andI same
     (.andI (.andI img.andE₁.andE₁ img.andE₂.andE₁)
-      (.andI level (.andI pos (.andI ref (admissible_of_image level ref img)))))))
+      (.andI level (.andI pos (.andI ref (admissible_of_image level ref check img)))))))
 
 #print axioms single_of_chart
 

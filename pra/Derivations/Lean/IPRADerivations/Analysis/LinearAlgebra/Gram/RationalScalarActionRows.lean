@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarModelInputs
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarModelData
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameSingleInput
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedEntry
 
 /-! # Build the common frame action at one reference address -/
 
@@ -32,9 +33,8 @@ structure Chart (n : ℕ) where
   coords : Coordinates n
   conjugation : PTm n
   address : PTm n
+  /-- Class index and packed list context determine the form. -/
   forms : PTm 2
-  decode : PTm 2
-  context : PTm n
   columns : PTm n
   pad : PTm n
   padImage : PTm n
@@ -46,22 +46,36 @@ structure Chart (n : ℕ) where
   mark : PTm n
   width : PTm n
 
+open LeanProofs.IPRA.Foundations.PackedRows (context rowDecoder)
+open FrameChoice (Representative)
 
-def commonData (C : FrameLattices) (T : Chart q) (N : PTm q) : Data q :=
-  let K := coordinateAction T.coords (inst1 C.complement.fieldData T.address)
-    T.conjugation N (inst1 C.motion.dimension T.address) (inst1 C.complement.degree T.address)
-  ⟨T.forms, T.decode, T.context, K, T.columns, T.pad, T.padImage, T.padWidth,
+def frameSize (C : FrameLattices) (n x : PTm q) :=
+  let p := n * inst1 C.complement.degree x
+  p + (inst1 C.motion.dimension x + p)
+
+def imageKey (C : FrameLattices) (T : Chart q) (U : Representative (q+1)) (n x : PTm q) :=
+  let y := pairT (var 0) (Syn.shift x)
+  columnKey U.matrix (Syn.shift T.columns) (inst1 C.motion.level y)
+    (C.frameSize (Syn.shift n) y) (Syn.shift n)
+
+def commonData (C : FrameLattices) (T : Chart q) (U : Representative (q+1)) (K : PTm 2)
+    (N x n : PTm q) : Data q :=
+  let decode := rowDecoder K x (C.imageKey T U n x) U.matrix
+  let action := coordinateAction T.coords (inst1 C.complement.fieldData T.address)
+    T.conjugation n (inst1 C.motion.dimension T.address) (inst1 C.complement.degree T.address)
+  ⟨T.forms, decode, context N, action, T.columns, T.pad, T.padImage, T.padWidth,
     T.frameCoeff, T.padCoeff, T.selector, T.top, T.mark, T.width⟩
 
 def rowCoordinates (R : Coordinates q) : Coordinates (q+1) :=
   ⟨Syn.shift R.rank, Syn.shift R.embedding, Syn.shift R.projection,
     Syn.shift R.coefficients, Syn.shift R.twist⟩
 
-theorem common_action (T : Chart q) (N : PTm q) (C : FrameLattices) :
-    (overRow (C.commonData T N)).action =
+theorem common_action (T : Chart q) (U : Representative (q+1)) (K : PTm 2)
+    (N x n : PTm q) (C : FrameLattices) :
+    (overRow (C.commonData T U K N x n)).action =
       coordinateAction (rowCoordinates T.coords)
         (inst1 C.complement.fieldData (Syn.shift T.address)) (Syn.shift T.conjugation)
-        (Syn.shift N) (inst1 C.motion.dimension (Syn.shift T.address))
+        (Syn.shift n) (inst1 C.motion.dimension (Syn.shift T.address))
         (inst1 C.complement.degree (Syn.shift T.address)) := by
   simp only [overRow,Data.reindex,commonData,coordinateAction,Coordinates.action,subst_frameScalars,
     subst_restrictAction,subst_evaluator,PTm.subst_mul,subst_inst1]

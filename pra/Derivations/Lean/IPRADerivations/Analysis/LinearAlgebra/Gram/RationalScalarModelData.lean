@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedImage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScalarSpanPullback
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedLift
 
 /-! # Recover a lift and its two actions from a matrix and its class index -/
 
@@ -51,12 +51,12 @@ variable {D : Data n} {V : Representative n} {W M t : PTm n}
 
 /-- All span and projection equations are checked in the original coordinates.
 Y lists the unextended source columns. -/
-def imageChecks (D : Data n) (V : Representative n) (W Y M p b t h : PTm n) :=
+def imageChecks (D : Data n) (V : Representative n) (W Y p b t h : PTm n) :=
   let q := p+(b+p)
   let d := D.padWidth
   let O := stack D.padImage (zeroMat b d) (zeroMat p d) p b d
-  decodedLift D.decode D.context (metric W p b) (metric (inst2 D.forms V.index D.context) p b)
-      V.matrix D.columns M q t ⋏
+  basisLift (metric W p b) (metric (inst2 D.forms V.index D.context) p b)
+      V.matrix q ⋏
     matEq Y (matMul V.matrix D.columns q q t) q t ⋏
     stableMiddle D.action V.matrix p b h ⋏
     matEq (matMul V.matrix D.pad q q d) O q d ⋏
@@ -64,12 +64,16 @@ def imageChecks (D : Data n) (V : Representative n) (W Y M p b t h : PTm n) :=
       (matMul O D.padCoeff q d p) q p) (matMul V.matrix (headIn p b) q q p) q p
 
 theorem admissible_of_image (level : Γ ⊢[PRAAx] lt two M)
-    (ref : Γ ⊢[PRAAx] reference D p b t) (ok : Γ ⊢[PRAAx] imageChecks D V W Y M p b t h) :
+    (ref : Γ ⊢[PRAAx] reference D p b t)
+    (check : let q := p+(b+p)
+             Γ ⊢[PRAAx] correctResidue V.matrix
+               (readReduction D.decode D.context V.matrix D.columns M q t) M q)
+    (ok : Γ ⊢[PRAAx] imageChecks D V W Y p b t h) :
     Γ ⊢[PRAAx] admissible D (V.lift D M p b t h) W M p b t h := by
   unfold imageChecks at ok
-  ipra_rcases ok as ⟨dec,src,stable,pad,span⟩
+  ipra_rcases ok as ⟨basis,src,stable,pad,span⟩
   have hm : Γ ⊢[PRAAx] le one M := by ipra_le! with [level]
-  have pair := lift_of_decoded hm ref.andE₁ dec
+  have pair := lift_of_decoded hm ref.andE₁ (decoded_of_basis basis check)
   ipra_rcases pair as ⟨lift,red⟩
   have nz := lift.andE₁
   exact .andI lift (.andI red (.andI

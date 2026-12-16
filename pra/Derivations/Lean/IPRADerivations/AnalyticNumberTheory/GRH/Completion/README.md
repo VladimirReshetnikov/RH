@@ -46,6 +46,7 @@ The [block action tests](../../../Analysis/LinearAlgebra/Gram/RationalSplitActio
 Both masks now use [individual lift data](../../../Analysis/LinearAlgebra/Gram/RationalFrameSingleLift.lean) and a single common reference for the whole list. [Pairwise geometry](../../../Analysis/LinearAlgebra/Gram/RationalFrameCommonGeometry.lean) follows from the two rows. The minimum predicates still search the retained list.
 [Frame choices](../../../Analysis/LinearAlgebra/Matrices/RationalPairFrameSelection.lean) now supply one chart and a matrix representative. The [chart tests](../../../Analysis/LinearAlgebra/Gram/RationalScalarActionPair.lean) construct the common and lifted scalar actions for both masks.
 Each [representative](../../../Analysis/LinearAlgebra/Gram/RationalScalarModelData.lean) supplies just its class index and matrix. Its reduction is read from the residue of the image columns. The level increment is computed entry by entry.
+The [row decoder](../../../Analysis/LinearAlgebra/Gram/RationalFrameDecodedList.lean) searches the actual retained list. Each representative must have the same residue as the first enabled matrix with its column key.
 [Bound the rank and the place count](OrdinaryQueryFrameBase.lean) by the selected base, so short columns and residue lists suffice for both row tests.
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.

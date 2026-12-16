@@ -18491,6 +18491,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectDigits
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedMatrix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedImage
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedEntry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedChoice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDecodedList
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
