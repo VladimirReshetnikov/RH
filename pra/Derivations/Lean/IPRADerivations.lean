@@ -18575,6 +18575,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRelativeInject
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetImage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetCount
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeMarkBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameChartMarkCount
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkedSelection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameMarks
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

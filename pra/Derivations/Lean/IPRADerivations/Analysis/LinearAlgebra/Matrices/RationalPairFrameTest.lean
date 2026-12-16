@@ -29,8 +29,8 @@ open FrameList (subst_member subst_number subst_over)
 variable {mixed : Bool} {tag X g P label d : PTm 2} {F : FrameList} {S : Reference}
 variable {H s M B z y v x w N Y R b r f : PTm n}
 
-def frameFields (F : FrameList) (S : Reference) (K X P label d : PTm 2)
-    (w a H s y B N Y R : PTm n) :=
+def frameChecks (F : FrameList) (S : Reference) (K X P label d : PTm 2)
+    (w a H s y B N Y : PTm n) (bound : Fm PTm n) :=
   let i := inst2 (out K) w a
   let k := inst2 (row K) w a
   let m := inst2 (col K) w a
@@ -41,10 +41,15 @@ def frameFields (F : FrameList) (S : Reference) (K X P label d : PTm 2)
   lt h N ⋏ j ≐ inst2 S.label h Y ⋏ le (inst2 S.divisor h Y) (inst2 d w a) ⋏
     (neg (inst2 F.mark (i*B+k) a ≐ inst2 F.mark (i*B+m) a) ⟶
       separates H (inst2 X k (pairT i y)) (inst2 X m (pairT i y)) s (inst2 P w a)) ⋏
-    lt (inst2 F.mark t a) R ⋏
+    bound ⋏
     F.member t (inst2 F.mark t a) h a ⋏ F.member u (inst2 F.mark u a) h a
 
-ipra_subst frameFields [subst_separates,subst_member]
+def frameFields (F : FrameList) (S : Reference) (K X P label d : PTm 2)
+    (w a H s y B N Y R : PTm n) :=
+  let t := inst2 (term K (row K)) w a
+  frameChecks F S K X P label d w a H s y B N Y (lt (inst2 F.mark t a) R)
+
+ipra_subst frameFields [frameChecks,subst_separates,subst_member]
 
 def frameTest (F : FrameList) (S : Reference) (K X P label d : PTm 2)
     (w a H s y M B N Y R b r f : PTm n) :=
