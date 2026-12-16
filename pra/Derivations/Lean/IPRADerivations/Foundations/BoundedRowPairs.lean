@@ -51,6 +51,29 @@ theorem onRows_compare {P Q : Fm PTm (n+1)} {R S : Fm PTm (n+2)}
   simp only [Fm.shift, subst_neg, Fm.subst_eq, subst_inst2, PTm.subst_zero] at on
   exact on.wk2
 
+theorem onRows_square {P : Fm PTm (n+1)} {S : Fm PTm (n+2)}
+    (h : Γ ⊢[PRAAx] onRows K N x P)
+    (f : ∀ {Δ : List (Fm PTm (n+2))},
+      (Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift N))) →
+      (Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift N))) →
+      (Δ ⊢[PRAAx] neg (inst2 K (var 1) (Syn.shift (Syn.shift x)) ≐ zero)) →
+      (Δ ⊢[PRAAx] neg (inst2 K (var 0) (Syn.shift (Syn.shift x)) ≐ zero)) →
+      (Δ ⊢[PRAAx] Fm.shift P) → (Δ ⊢[PRAAx] P.subst holdSecond) →
+      (Δ ⊢[PRAAx] S)) :
+    Γ ⊢[PRAAx] onRows K N x (P ⋏ onRows K (Syn.shift N) (Syn.shift x) S) := by
+  have both := step_of_all (onRows_pair h)
+  have row := step_of_all h
+  unfold onRows
+  ipra_enter [hi,ki]
+  refine .andI row ?_
+  have terms := step_of_all both
+  refine .allI (.impI (.impI (f (Order.shift_lt hi).wk2 .hyp1 ?_ .hyp0
+    terms.andE₁ terms.andE₂)))
+  have on := ki.shift
+  simp only [Fm.shift, subst_neg, Fm.subst_eq, subst_inst2, PTm.subst_zero] at on
+  exact on.wk2
+
+#print axioms onRows_square
 #print axioms onRows_pair
 #print axioms onRows_compare
 

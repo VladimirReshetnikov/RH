@@ -5113,3 +5113,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Checking scalar compatibility before choosing anchors
 
 [full_of_data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLocalMoves.lean) works for every second frame and both anchor addresses. Its [scalar data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalScalarLocalData.lean) refer to the individual frame only. The proof also uses the setup, padding checks and central data already included in a ready row.
+
+## A common reference for selected lifts
+
+[shared_via](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCommonFields.lean) and [admissible_at_source](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameSingleChecks.lean) transfer the degree, dimension, metric and level of a selected lift via its reference address. The [row comparison](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowPairs.lean) now has a specialization with one premise for each row and no pair-specific premise.
