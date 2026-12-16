@@ -1,6 +1,7 @@
 import IPRADerivations.Algebra.DividedPowers.OrdinaryMultipleIteration
 import IPRADerivations.Algebra.DividedPowers.OrdinarySum
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRestriction
+import IPRADerivations.Algebra.FiniteSeries.UnitAction
 
 /-! # Multiples of the formal point stay at the origin
 
@@ -96,5 +97,51 @@ theorem multiple_origin (c : TableContext Γ) (a j : PTm n) :
 #print axioms origin_iff
 #print axioms zero_at_one
 #print axioms multiple_origin
+
+/-- The first coordinate of a sum is fixed by the unit. -/
+theorem addX_fixed (c : TableContext Γ) (a X Y Z W : PTm n) :
+    let A := addX c.q c.F c.R c.S c.N a X Y Z W
+    Γ ⊢[PRAAx] reduceTable c A ≐ A := by
+  have pos := table_modulus_pos c
+  refine (jet_const_mul _ _ _ _ _ _ _ pos).eqSymm.eqTrans ?_
+  refine (jet_mul_comm _ _ _ _ _ _ _ pos c.hF).eqTrans ?_
+  unfold addX
+  refine jet_mul_unit_left _ _ _ _ _ _ _ c.hq c.hF c.hR ?_
+  refine jet_mul_unit_left _ _ _ _ _ _ _ c.hq c.hF c.hR ?_
+  exact (jet_mul_comm _ _ _ _ _ _ _ pos c.hF).eqTrans
+    (jet_power_unit _ _ _ _ _ _ _ c.hq c.hF c.hR)
+
+/-- A multiple `[succ j]P` of the formal point has first coordinate fixed by the unit and with
+zero constant term. -/
+theorem multiple_x_origin (c : TableContext Γ) (a j : PTm n) :
+    let P := pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+      (indeterminateJet c.q c.F c.R c.S (succ c.N)) (succ j)
+    (Γ ⊢[PRAAx] jetAct c.q c.F c.R c.S (succ c.N) (coeffUnit c.q c.F c.R c.S) (fstT P) ≐ fstT P) ∧
+      (Γ ⊢[PRAAx] entry (fstT P) zero ≐ coeffZero c.q c.F) := by
+  intro P
+  let b := atLength c (succ c.N)
+  have split : Γ ⊢[PRAAx] fstT P ≐ addX c.q c.F c.R c.S (succ c.N) a
+      (cubicIteration c.q c.F c.R c.S c.N a c.N) (indeterminateJet c.q c.F c.R c.S (succ c.N))
+      (fstT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+        (indeterminateJet c.q c.F c.R c.S (succ c.N)) j))
+      (sndT (pointIteration c.q c.F c.R c.S (succ c.N) a (cubicIteration c.q c.F c.R c.S c.N a c.N)
+        (indeterminateJet c.q c.F c.R c.S (succ c.N)) j)) :=
+    (congrFst (point_iteration_succ _ _ _ _ _ _ _ _ _)).eqTrans (fst_pair _ _)
+  have fix : Γ ⊢[PRAAx] jetAct c.q c.F c.R c.S (succ c.N) (coeffUnit c.q c.F c.R c.S) (fstT P) ≐ fstT P :=
+    (jet_act_congr _ _ _ _ _ (.eqRefl _) split).eqTrans ((addX_fixed b a _ _ _ _).eqTrans split.eqSymm)
+  refine ⟨fix, ?_⟩
+  have o := (origin_iff b P).mp (multiple_origin c a (succ j))
+  have r := (of_jet_eq (atLength b one)).1 (o.1.trans (of_jet_zero (atLength b one)).symm)
+  have h0 : Γ ⊢[PRAAx] lt zero one := le_refl _
+  have hN : Γ ⊢[PRAAx] lt zero (succ c.N) := Common.lt_succ_of_le (zero_le _)
+  have reduced : Γ ⊢[PRAAx] coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) (entry (fstT P) zero) ≐
+      coeffZero c.q c.F :=
+    (jet_act_at _ _ _ _ _ _ _ _ h0).eqSymm.eqTrans ((entry_congr r (.eqRefl _)).eqTrans
+      ((jet_act_at _ _ _ _ _ _ _ _ h0).eqTrans ((mul_pair_congr _ _ _ _ (.eqRefl _)
+        (jet_zero_at _ _ _ _ h0)).eqTrans (empty_product _ _ _ _ _))))
+  exact (jet_act_at _ _ _ _ _ _ _ _ hN).eqSymm.eqTrans (entry_congr fix (.eqRefl _)) |>.eqSymm.eqTrans reduced
+
+#print axioms addX_fixed
+#print axioms multiple_x_origin
 
 end LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
