@@ -19452,3 +19452,4 @@ import IPRADerivations.Algebra.DividedPowers.KummerLadderTop
 import IPRADerivations.Algebra.FiniteSeries.CutAbove
 import IPRADerivations.Algebra.DividedPowers.KummerLadderTopStep
 import IPRADerivations.Algebra.DividedPowers.TorsionRows
+import IPRADerivations.Algebra.DividedPowers.KummerSquareModel
