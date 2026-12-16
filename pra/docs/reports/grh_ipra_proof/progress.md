@@ -5327,3 +5327,7 @@ The steps: `weighted_generator_nilpotent` ([WeightedNilpotence](../../../Derivat
 ## Separate the mixed and diagonal matrix costs
 
 [The two row verifications](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentRows.lean) check one rate per term on the active mask. Both ordinary query theorems drop the unused cross estimates and the rank-zero vanishing premise. The mixed rows still need agreement with the chosen level product and the correct rank-dependent rate. [Smaller positive multiplicities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentSizeOrder.lean) preserve either test, so coarser uniform chart estimates can still be used.
+
+## Select one local calculation for each term of a retained pair
+
+[The rate theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentCases.lean) uses the discriminant comparison separately for each term. At and below the threshold both masks follow from the two quadratures for any pair rank. Above it use the projected main term and error with place bounds. Only the mixed estimate above the threshold needs nonzero rank. The arithmetic assumptions can be shifted to the context of a table row.
