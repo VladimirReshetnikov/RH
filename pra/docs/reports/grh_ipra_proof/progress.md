@@ -5053,3 +5053,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Context for selecting lifts
 
 [ReductionTable.reduced](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameReductionTable.lean) implements the residue decoder with finite key lookup. Repeated keys are allowed when their matrices agree. The decoder and the class form program receive the shared context in addition to their key, so residues and class indices can be reused across levels, labels and queries. The table itself and the proof of agreement for the ordinary data are still needed.
+
+## Deciding the two representative comparisons
+
+[classTest_spec](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkedBits.lean) and [termTest_spec](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrderBits.lean) reflect the actual isomorphism and double action conditions into primitive-recursive bits. The formulas include the inverse, integrality, fixed columns and scalar equations. These supply predicates for the two minimum searches.
