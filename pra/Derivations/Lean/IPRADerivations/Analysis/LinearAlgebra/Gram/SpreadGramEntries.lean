@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.FiniteGramEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.FiniteGramEnergy
 import IPRADerivations.Core.SubstCommand
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.RewriteTactics

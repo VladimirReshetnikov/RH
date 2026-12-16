@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramEntries
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramEntries
 
 /-! The sum of squared magnitudes of all entries of `X X*` equals
 that of `X* X` for rectangular matrices of Gaussian integers. Both

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramEntries
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramEntries
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
 
 /-! An unrestricted translate and the corresponding block of the

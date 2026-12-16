@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveDifference
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveGram
 import IPRADerivations.Core.IntOrder
 
 /-! Two real column vectors of the same squared norm have inner

@@ -2292,8 +2292,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicChar
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueAssociated
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.FiniteGramEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
@@ -3975,8 +3973,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionShare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionFamily
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMomentShare
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramEntries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramExchange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramDiagonal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCovariance
@@ -4157,8 +4153,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedRequest
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveType
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueTiling
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTensorEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueWeight
@@ -5422,7 +5416,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueInjectio
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueLine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMinorUnion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLeadingMinor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerTranslation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerExtension
@@ -17614,6 +17607,14 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitPairing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitPositive
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
+import IPRADerivations.Foundations.RectangularProduct
+import IPRADerivations.Foundations.SignedGridProduct
+import IPRADerivations.Analysis.LinearAlgebra.Gram.FiniteGramEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramEntries
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTensorEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadFixerGram
 import IPRADerivations.Combinatorics.WeightedTests.SpreadRelativeSums
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRelativeTests

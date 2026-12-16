@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerGram
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveInteger
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadFixerGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerTranslation
 
 /-! Apply the positive-type restriction to residue orbits. The

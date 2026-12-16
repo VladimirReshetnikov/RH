@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.WeightedTests.SpreadRelativeSums
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTensorEnergy
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTensorEnergy
 
 /-! Reduction of an integer Gram sum to one orbit sum. Only the
 left translations need inverses. The transpose has the same total

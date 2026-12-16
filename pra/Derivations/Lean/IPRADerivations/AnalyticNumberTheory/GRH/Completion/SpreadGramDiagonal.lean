@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramExchange
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
 import IPRADerivations.Core.SumSplit
 

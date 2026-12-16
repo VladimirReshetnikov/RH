@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueMarker
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveInteger
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTensorEnergy
 import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 
 /-! Restriction to a fixer preserves positive type. Tensor the

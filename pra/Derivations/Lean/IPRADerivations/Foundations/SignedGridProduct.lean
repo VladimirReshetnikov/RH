@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
+import IPRADerivations.Foundations.RectangularProduct
 import IPRADerivations.Foundations.SignedSums
 
 /-!

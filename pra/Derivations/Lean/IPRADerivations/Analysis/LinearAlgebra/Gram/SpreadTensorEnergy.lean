@@ -1,5 +1,5 @@
 import IPRADerivations.Core.BlockSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveGram
 
 /-! Nonnegative pairing of two integer Gram matrices. The witness
 is an ordinary sum of squared signed coordinates. -/

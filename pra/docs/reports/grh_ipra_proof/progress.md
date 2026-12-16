@@ -2698,3 +2698,13 @@ The original integral argument uses the same
 [mass estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueMass.lean),
 [axis bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAxisBound.lean)
 and [mean](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueMean.lean).
+
+## Tensor products and coset labels
+
+The [coset restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadFixerGram.lean)
+represents equality of coset labels by an inner product of basis vectors.
+The [tensor product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadTensorEnergy.lean)
+can use these label vectors on either side of the Gram pairing. The
+underlying [signed rectangle](../../../Derivations/Lean/IPRADerivations/Foundations/SignedGridProduct.lean)
+needs no coprimality or residue reindexing. The CRT specialization
+imports the ordinary [product rule](../../../Derivations/Lean/IPRADerivations/Foundations/RectangularProduct.lean).

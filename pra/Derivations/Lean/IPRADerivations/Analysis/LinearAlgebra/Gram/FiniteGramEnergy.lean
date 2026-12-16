@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
+import IPRADerivations.Foundations.SignedGridProduct
 import IPRADerivations.Foundations.GapDecision
 
 /-!
