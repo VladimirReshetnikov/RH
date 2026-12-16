@@ -1124,3 +1124,12 @@ truncated polynomial algebra, at one length ≥ 2p² + 2p),
 inert criterion other than the action of the speed and the theta data:
 the scalar, the packet, the translated extension with its maps, the speed,
 the generator with its residue tests, and the action of p.
+
+[QuadraticActionTransport](QuadraticActionTransport.lean): an action on
+the translated coordinate passes through every coefficient homomorphism
+(`speed_action_map`); the quadratic packet w² = −δ maps into any packet
+with a normalized square root α of −δ, with w ↦ α (`quadratic_inclusion`);
+so the action of w over the quadratic packet gives the action of α at the
+image of the parameter (`quadratic_action_transport`,
+`quadratic_action_at`), and scalar parameters are such images
+(`scalar_parameter_image`).

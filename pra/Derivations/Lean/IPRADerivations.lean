@@ -809,6 +809,7 @@ import IPRADerivations.Algebra.DividedPowers.ReducedRowDescent
 import IPRADerivations.Algebra.DividedPowers.WeightedLeadingScalar
 import IPRADerivations.Algebra.DividedPowers.InertWeightedAction
 import IPRADerivations.Algebra.DividedPowers.InertActionInputs
+import IPRADerivations.Algebra.DividedPowers.QuadraticActionTransport
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
