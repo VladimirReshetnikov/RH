@@ -99,7 +99,11 @@ multiplication by `p` gets velocity zero. The same module proves that
 the cleared sum is again on the curve (`curve_add`), by an explicit
 combination of the two curve equations. In the ordinary jet ring,
 [OrdinaryVelocity](OrdinaryVelocity.lean) applies both to the addition
-program `addX`, `addY` with the Euler derivation T d/dT.
+program `addX`, `addY`, for any derivation that kills the parameter.
+[OrdinaryMultipleVelocity](OrdinaryMultipleVelocity.lean) gives the
+formal point `(U, T)` velocity exactly `T` for the weighted derivation
+`(1 + 3U² − aT)·T d/dT`, with no inverse, and shows that one more
+addition of the formal point raises the speed from `m T` to `(m+1) T`.
 
 [The expressions](EulerExpressions.lean) have [initial value zero](EulerInitial.lean).
 The [tangent equations](EulerStep.lean) give the [next coefficient](EulerTableStep.lean).

@@ -154,4 +154,26 @@ theorem curve_add {a x y z w X Y : A}
 
 #print axioms curve_add
 
+/-- The parameter of the curve moves with velocity `y` for the weighted derivation
+`w · D₀`, where `w = 1 + 3 x² − a y` and `D₀ y = y`. No inverse of `w` is needed. -/
+theorem velocity_of_parameter {D₀ : A → A} {a x y : A} (hD : IsDerivationAt D₀ a)
+    (hy : D₀ y = y) (h : y ^ 2 + a * x * y = x + x ^ 3) :
+    Velocity (fun t => (1 + 3 * x ^ 2 - a * y) * D₀ t) a x y y := by
+  have e := congrArg D₀ h
+  simp only [hD.add, hD.mul, hD.sq, hD.cube, hD.const, hy] at e
+  constructor
+  · show (1 + 3 * x ^ 2 - a * y) * D₀ x = y * (2 * y + a * x)
+    linear_combination -e
+  · show (1 + 3 * x ^ 2 - a * y) * D₀ y = y * (1 + 3 * x ^ 2 - a * y)
+    rw [hy]
+    ring
+
+/-- A derivation multiplied by a fixed element is a derivation. -/
+theorem IsDerivationAt.weighted {D : A → A} {a : A} (hD : IsDerivationAt D a) (w : A) :
+    IsDerivationAt (fun t => w * D t) a :=
+  ⟨fun x y => by simp only [hD.add]; ring, fun x y => by simp only [hD.mul]; ring,
+    by simp only [hD.const, mul_zero]⟩
+
+#print axioms velocity_of_parameter
+
 end LeanProofs.IPRA.Algebra.DividedPowers.Euler

@@ -31,22 +31,24 @@ theorem euler_derivation (a : PTm n) :
   ⟨eulerD_add c, eulerD_mul c, eulerD_const c a⟩
 
 /-- The ordinary sum of two points of the cubic is on the cubic and moves with the
-sum of their velocities. The first coordinate of the first point must start at zero,
-so that `1 − x z` is a unit. -/
-theorem add_velocity (a x y z w : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
+sum of their velocities, for any derivation `D` that kills the parameter (for example
+`eulerD`, or `eulerD` times a fixed jet). The first coordinate of the first point must
+start at zero, so that `1 − x z` is a unit. -/
+theorem add_velocity (D : Jet c → Jet c) (a x y z w : PTm n)
+    (hD : IsDerivationAt D (ofJet c (jetConst c.q c.F c.N a))) (hn : Γ ⊢[PRAAx] le one c.N)
     (hx : Γ ⊢[PRAAx] entry x zero ≐ coeffZero c.q c.F) {r s : Jet c}
     (h : ofJet c y ^ 2 + ofJet c (jetConst c.q c.F c.N a) * ofJet c x * ofJet c y =
       ofJet c x + ofJet c x ^ 3)
     (k : ofJet c w ^ 2 + ofJet c (jetConst c.q c.F c.N a) * ofJet c z * ofJet c w =
       ofJet c z + ofJet c z ^ 3)
-    (u : Velocity (eulerD c) (ofJet c (jetConst c.q c.F c.N a)) (ofJet c x) (ofJet c y) r)
-    (v : Velocity (eulerD c) (ofJet c (jetConst c.q c.F c.N a)) (ofJet c z) (ofJet c w) s) :
+    (u : Velocity D (ofJet c (jetConst c.q c.F c.N a)) (ofJet c x) (ofJet c y) r)
+    (v : Velocity D (ofJet c (jetConst c.q c.F c.N a)) (ofJet c z) (ofJet c w) s) :
     ofJet c (addY c.q c.F c.R c.S c.N a x y z w) ^ 2 +
         ofJet c (jetConst c.q c.F c.N a) * ofJet c (addX c.q c.F c.R c.S c.N a x y z w) *
           ofJet c (addY c.q c.F c.R c.S c.N a x y z w) =
       ofJet c (addX c.q c.F c.R c.S c.N a x y z w) +
         ofJet c (addX c.q c.F c.R c.S c.N a x y z w) ^ 3 ∧
-    Velocity (eulerD c) (ofJet c (jetConst c.q c.F c.N a))
+    Velocity D (ofJet c (jetConst c.q c.F c.N a))
       (ofJet c (addX c.q c.F c.R c.S c.N a x y z w))
       (ofJet c (addY c.q c.F c.R c.S c.N a x y z w)) (r + s) := by
   have inv : ofJet c (inverseProduct c.q c.F c.R c.S c.N x z) * den (ofJet c x) (ofJet c z) = 1 :=
@@ -72,7 +74,7 @@ theorem add_velocity (a x y z w : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
             numY (ofJet c (jetConst c.q c.F c.N a)) (ofJet c x) (ofJet c y) (ofJet c z) (ofJet c w) := by
           ring
       _ = _ := by rw [inv, _root_.one_pow, _root_.one_mul]
-  exact ⟨curve_add h k unit hX hY, velocity_add (euler_derivation c a) h k u v unit hX hY⟩
+  exact ⟨curve_add h k unit hX hY, velocity_add hD h k u v unit hX hY⟩
 
 #print axioms euler_derivation
 #print axioms add_velocity

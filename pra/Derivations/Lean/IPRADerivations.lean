@@ -18831,3 +18831,4 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPerColum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDefiniteNorms
 import IPRADerivations.Algebra.DividedPowers.EulerVelocityAddition
 import IPRADerivations.Algebra.DividedPowers.OrdinaryVelocity
+import IPRADerivations.Algebra.DividedPowers.OrdinaryMultipleVelocity
