@@ -23,12 +23,12 @@ open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem annihilate (W C S R p q : PTm n)
-    (eq : Γ ⊢[PRAAx] matEq (matMul W S q p p) (matMul C R q q p) q p) :
-    Γ ⊢[PRAAx] matEq (matMul (hcatMat W C q p q) (vcatMat S (matNeg R q p) p q p)
-      q (p+q) p) (zeroMat q p) q p :=
-  matEq_trans (matMul_hcat_vcat _ _ _ _ q p q p)
-    (matEq_trans (matAdd_congr_matEq eq (matMul_neg_right C R q q p)) (matAdd_neg_cancel _ _ _))
+theorem annihilate (W C S R p q : PTm n) {k : PTm n}
+    (eq : Γ ⊢[PRAAx] matEq (matMul W S q p k) (matMul C R q q k) q k) :
+    Γ ⊢[PRAAx] matEq (matMul (hcatMat W C q p q) (vcatMat S (matNeg R q k) p q k)
+      q (p+q) k) (zeroMat q k) q k :=
+  matEq_trans (matMul_hcat_vcat _ _ _ _ q p q k)
+    (matEq_trans (matAdd_congr_matEq eq (matMul_neg_right C R q q k)) (matAdd_neg_cancel _ _ _))
 
 theorem recover_last (W C p q : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (hcatMat W C q p q) (vcatMat (zeroMat p q) (identityMat q) p q q)

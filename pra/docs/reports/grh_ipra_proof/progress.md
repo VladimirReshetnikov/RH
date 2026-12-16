@@ -3948,3 +3948,17 @@ the old quotient multiplied by the next change of basis above the quotient
 of the new test. A second bounded induction proves
 [solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelReduction.lean)
 for any number of tests, including zero.
+
+## Pass the computed kernel bound to the lattice cut
+
+[recover and generate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBasis.lean)
+show that the columns generate all integral solutions, with explicit
+coordinates for rectangular families. Their absolute determinant divides
+the modulus raised to the number of rows and is nonzero for positive modulus.
+
+[Cut.lattice_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeCut.lean)
+now uses an integral test matrix and a row budget. Given a left inverse for
+the initial family, it suffices to express its restricted columns integrally
+in the chosen basis. The coordinate determinant is automatically nonzero.
+The geometric origin of the tests, their number and the containment still
+have to be justified for the link.

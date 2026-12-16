@@ -1,11 +1,10 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelLattice
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestFamilyBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiscriminantCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualPairing
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelIndex
 
 /-! # Discriminant estimates from lattice coordinates
 
@@ -24,10 +23,10 @@ open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockLeftInverse (prefix_inverse)
 open RationalBlockTriangular (zeroMat)
-open RationalCommonIndex (common_index level_index)
+open RationalCommonIndex (common_index level_lattice)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalGramFactors (disc)
-open RationalKernelProduct (levelRestriction restriction_bound)
+open RationalIntegralBlocks (integerRect)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalMetricPairing (pairing nonzero_det_of_left_inverse)
@@ -38,7 +37,7 @@ open RationalSupMetric (denominatorOf)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {H b m D I τ T M N f F W A B E R V S P Q U q : PTm n}
+variable {H b m D I τ T M N f F W A B E R V L P Q q : PTm n}
 
 theorem lattice_estimates (c : Cut n)
     (hb : Γ ⊢[PRAAx] le one b)
@@ -60,9 +59,13 @@ theorem lattice_estimates (c : Cut n)
     (pair : Γ ⊢[PRAAx] matEq (pairing H E c.extra b c.q) R c.q c.q)
     (hn : Γ ⊢[PRAAx] le one N)
     (tests : Γ ⊢[PRAAx] testFamily (metricGram H E b c.q) c.q N f c.term c.minor)
-    (level : Γ ⊢[PRAAx] matEq (c.basis b m) (matMul V S b (c.width+m) (c.width+m)) b (c.width+m))
-    (hm : Γ ⊢[PRAAx] le one M)
-    (rows : Γ ⊢[PRAAx] levelRestriction M S (c.width+m) (two*c.rank*f) P Q U q)
+    (hm : Γ ⊢[PRAAx] le one M) (hq : Γ ⊢[PRAAx] le q (two*c.rank*f))
+    (ip : Γ ⊢[PRAAx] integerRect P q (c.width+m))
+    (lv : Γ ⊢[PRAAx] matEq (matMul L V (c.width+m) b (c.width+m))
+      (identityMat (c.width+m)) (c.width+m) (c.width+m))
+    (iq : Γ ⊢[PRAAx] integerMatrix Q (c.width+m))
+    (level : Γ ⊢[PRAAx] matEq (matMul V (RationalLevelBasis.basis P (c.width+m) q M) b (c.width+m) (c.width+m))
+      (matMul (c.basis b m) Q b (c.width+m) (c.width+m)) b (c.width+m))
     (base : Γ ⊢[PRAAx] le (pw (τ*c.index) two*magnitude (disc H V b (c.width+m)))
       (pw c.minor two*denominatorOf (disc H V b (c.width+m)))) :
     Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f one := by
@@ -75,9 +78,7 @@ theorem lattice_estimates (c : Cut n)
   have r := residual_integer_pairing H E c.common c.extra R b c.p c.q orth ir nr pair
   have mid := minor_bound H E (c.middle H b) b c.q (c.maximum N f) c.minor
     hb sh ph r.andE₁ r.andE₂ hd (test_cap hn hd tests)
-  ipra_rcases restriction_bound hm rows as ⟨is,cost⟩
-  have full := level_index H V (c.basis b m) S b (c.width+m) (τ*c.index) c.minor
-    (pw M (two*c.rank*f)) level is cost base
+  have full := level_lattice H hm hq ip lv iq level base
   exact .andI hd (.andI hi (.andI scale (.andI inv (.andI common (.andI mid full)))))
 
 #print axioms lattice_estimates
