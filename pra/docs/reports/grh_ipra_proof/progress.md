@@ -4993,3 +4993,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## A contraction for the positive definite part of a level isometry
 
 For U = I + M A preserving a positive definite integral form, [contraction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelContraction.lean) bounds M² times the squared length of A X by four times that of X. If A² X vanishes, A X is already zero by orthogonality. These results give a finite descent argument for the definite part of a source stabilizer.
+
+## Triviality of a definite lattice stabilizer at level greater than two
+
+[RationalLatticeBox.level_free](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLevelFreeness.lean) proves in iPRA that U = I + M A preserving a positive definite integral form is the identity for integral A and M > 2. Bounded induction on the starting squared length suffices. The application to frame separation still needs the induced change of the definite middle space.
