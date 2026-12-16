@@ -3479,3 +3479,16 @@ and mass estimate. [coordinate_price](../../../Derivations/Lean/IPRADerivations/
 bounds this product if the coordinate count fits (k+a)^(kf) and four
 times the extra exponent fits 3kf. The reverse mass and dimension
 estimates are still required.
+
+## Upper bound at the same auxiliary prime
+
+[The upper rounding argument](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadUpperClock.lean)
+uses one power of b per place to cover the window and root rounding.
+[The selected prime](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadLinkUpperClock.lean)
+therefore satisfies the upper inequality with exponent 14f.
+[upper_level_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUpperClock.lean)
+uses the same precision for π and the same root denominator as the
+lower estimate. The supply guard also gives the size bound needed
+to price the factorial and coordinate factors at a = x b.
+The cardinality of the coordinate set and the reverse estimates
+for the mass and degree remain to be proved.
