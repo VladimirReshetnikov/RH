@@ -2345,3 +2345,14 @@ with the ordinary rank fraction, translate count, independence and
 target containment. The action, orbit traces, containment, initial
 projection room and second moment remain hypotheses. Bounds on the
 tested pivots must still follow through the translated selections.
+
+## Local clearing through greedy selection
+
+[absorbed_cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAbsorbedClearing.lean)
+splits a basis extension into its old prefix and the chosen columns.
+The tested image of the latter costs at most the image of the whole
+incoming block.
+[greedy_cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyClearing.lean)
+iterates the bound for any prime and any rectangular test. No local
+charge for the pivot indices or the discarded columns is required.
+A uniform bound on each translated block is still needed.

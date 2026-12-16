@@ -10514,6 +10514,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSmithCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShortGainOptimal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantCoordinateRow
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedClearing
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAbsorbedClearing
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGreedyClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingSum
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingImages
