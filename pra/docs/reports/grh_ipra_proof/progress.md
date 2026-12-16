@@ -2317,3 +2317,16 @@ the orthogonal projector onto the translated block. The remaining
 second moment concerns the average of these projectors with this
 specific metric. A bound for another normalization requires a separate
 comparison. No second moment estimate for an arithmetic orbit is asserted.
+
+## A common projected block at the ordinary rank threshold
+
+[cyclic_block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicSource.lean)
+uses the ordinary weight and level hypotheses to turn individual
+orbit traces into rankFraction after projection. It chooses independent
+original columns of the projected product before the prime or test
+enters. On that same block a test agreeing with a simpler map on the
+difference product inherits its local cost and at most 4^f times its
+squared column cap when the pulled back metric is invariant.
+This is conditional on the action, individual traces, ambient room,
+metric data and the test identity and estimates. The level data
+and the arithmetic lift are still to be constructed.
