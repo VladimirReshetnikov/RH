@@ -56,7 +56,8 @@ theorem required_rank_least (s : PrimeRemainderPairedSourceConfiguration.Inputs)
     Γ ⊢[PRAAx] le (requiredRank s t v) r :=
   ceiling_least _ _ _ (le_add_left one _) fit
 
-def selectedNorms (y : PTm 1) : Prop :=
+def poolNorms (y : PTm 1)
+    (test : Set (Fm PTm 1) → PTm 1 → PTm 1 → PTm 1 → PTm 1 → PTm 1 → Prop) : Prop :=
   let a := (ordinary y).actual cutoff y
   let t := a.tailOrder
   let s := a.movingInputs
@@ -75,7 +76,7 @@ def selectedNorms (y : PTm 1) : Prop :=
       let D := denominator s cutoffCoordinate T B
       let Ω := theory M x
       le one B ∈ Ω ∧ le one (clearing z A*h*r) ∈ Ω ∧
-      symmetric H m ∈ Ω ∧ positivePivots H m ∈ Ω ∧ le u (selectedRank H W m k) ∈ Ω ∧
+      symmetric H m ∈ Ω ∧ positivePivots H m ∈ Ω ∧ test Ω H W m k u ∧
       columnCap H W m k (ratio a₁ d₁) ∈ Ω ∧
       Fm.all (lt (var 0) (Syn.shift m) ⟶
         rationalLE (cell (Syn.shift H) (var 0) (var 0)) (Syn.shift (ratio a₂ d₂))) ∈ Ω ∧
@@ -83,6 +84,9 @@ def selectedNorms (y : PTm 1) : Prop :=
       zle (ZT.ofNat u*α + ZT.ofNat (PTm.monus m u)*β) (ZT.ofNat h*arch) ∈ Ω ∧
       stackBudget s T B (fieldDiscriminant s) Q h r v arch Ω
         (fun z _ U => U = coordinateRow z H V m h r)
+
+def selectedNorms (y : PTm 1) : Prop :=
+  poolNorms y fun Ω H W m k u => le u (selectedRank H W m k) ∈ Ω
 
 theorem coordinate_of_selected_norms (y : PTm 1) (bound : selectedNorms y) :
     coordinateNorms y := by

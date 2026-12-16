@@ -2039,3 +2039,13 @@ columns accepted by orthogonalization. The proof transfers the squared
 length cap to this block and supplies positive Gram pivots. It still
 requires a lower bound on the number accepted, the metric and size
 estimates, and the joint budget for this particular completion.
+
+## Two trace tests for ordinary column pools
+
+[The trace criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceNorms.lean)
+admits two tests for u independent columns of a possibly redundant W.
+For a self-adjoint D = WB, it suffices to show tr(D²) > 0 and
+u tr(D²) ≤ tr(D)². Alternatively, with k source columns, a nonsingular
+symmetric source form and E = s W† W − I, it suffices to show
+u ≤ k − tr(E²). Both tests use the projector on the accepted columns.
+The estimates for an actual W and the joint budget remain open.
