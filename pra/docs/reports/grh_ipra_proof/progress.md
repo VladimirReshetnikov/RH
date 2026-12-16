@@ -4628,3 +4628,15 @@ keeps the original index of each cut and allows separate projections
 and denominators for the main and error terms. The representations,
 weight totals and the corresponding arithmetic bounds on each branch
 still have to be supplied for the actual orbit terms.
+
+## Arithmetic of the minor branch
+
+[Schur.minor_price](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurPrice.lean)
+multiplies two estimates with half the even exponent on the leading
+minor. It accounts for the count denominator and retains both row
+indices. The level absorbs the two kernel factors, the second
+coordinate count and the low moment denominator.
+[PairRow.low_size](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSchurLow.lean)
+now gives the local test for positive rank with zero discriminant from
+a projected representation, two mass estimates and a scale inequality.
+The finite kernel bounds themselves and the open cell still need proofs.
