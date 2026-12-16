@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselDegree
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFilling
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselDegree
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkRange
 
 /-! Separate the arithmetic of the selected primes from the two
 mass inputs. The Bessel factor uses the actual product of the

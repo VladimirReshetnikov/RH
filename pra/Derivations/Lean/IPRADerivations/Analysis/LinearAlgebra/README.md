@@ -213,6 +213,8 @@ The [orbit test](Matrices/RationalOrbitPieces.lean) applies those
 weights separately to the open and terminal portions.
 [Terminal decay](Matrices/RationalOrbitDecay.lean) uses the
 unscaled level-prime estimate on the eligible diagonal.
+The [mass comparison](../../Combinatorics/WeightedTests/SpreadLinkRescale.lean)
+clears the two rank totals using the same product of factorials.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselDegree
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkChosenPrime
 
 /-! The rank interval and the actual half gap r^8 fit the weight

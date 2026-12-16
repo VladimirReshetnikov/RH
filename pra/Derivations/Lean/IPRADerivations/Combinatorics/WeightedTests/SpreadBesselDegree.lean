@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselColumns
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselFactorials
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkRoot
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselColumns
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselFactorials
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkRoot
 
 /-! Compare the two-weight Bessel degree with the envelope used in
 the link estimate. Each place contributes m columns of differences

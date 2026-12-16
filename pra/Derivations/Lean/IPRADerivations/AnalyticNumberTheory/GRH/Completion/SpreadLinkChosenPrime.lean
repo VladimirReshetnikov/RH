@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkRoot
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkRoot
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelCofinalPower
 
 /-! The concrete arithmetic inputs of the link estimate. All later

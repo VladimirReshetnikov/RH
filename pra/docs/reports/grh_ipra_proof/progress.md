@@ -2888,3 +2888,15 @@ polynomial in x of degree below p²/2
 (`New/Derivatives/FormalGroup/FrobeniusCongruence`), in the numeral
 proof the monic numerator of degree p² of the multiplication map.
 `Prf PRAAx [] RiemannIPRA.RH` is not proved.
+
+## Share the mass calculation between the neighbor and orbit estimates
+
+[dimension_of_totals](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLinkRescale.lean)
+uses the reserved volume estimate to compare the source and target
+dimensions after clearing the factorial product. This gives the
+target numerator even for a nonintegral degree envelope.
+
+[check_from_totals](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicLinkTotals.lean)
+accepts the original two rank totals and uses the same comparison as
+the neighbor program. It still needs the arithmetic volume estimate,
+cardinality bounds, level data, orbit geometry and the three sums.

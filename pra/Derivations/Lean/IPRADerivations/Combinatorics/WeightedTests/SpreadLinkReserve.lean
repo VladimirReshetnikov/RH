@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkConditions
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkConditions
 
 /-! Reserve a factor of 2^(7 f m²) for the local mass evaluations.
 This includes replacing a power of the root discriminant divided

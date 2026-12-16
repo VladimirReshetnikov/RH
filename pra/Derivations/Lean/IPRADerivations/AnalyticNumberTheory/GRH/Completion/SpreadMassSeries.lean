@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkReserve
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkReserve
 
 /-! Telescope the one-step estimates at ranks k through r−1.
 No intermediate mass is divided out. M holds the numerators for

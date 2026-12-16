@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselCofinal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkConditions
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkConditions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkPrincipal
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeReading

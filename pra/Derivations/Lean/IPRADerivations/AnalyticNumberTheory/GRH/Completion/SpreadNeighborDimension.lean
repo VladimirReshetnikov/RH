@@ -48,10 +48,9 @@ theorem dimension (A : Program) (split : PTm 1)
   have hk : Γ ⊢[PRAAx] le one k := arith.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hf := arith.andE₁.andE₂.andE₂.andE₂.andE₁
   have v := volume_of_candidates W h hk ht hf hd clock c
-  have mass := rescale b k f ρ w u H P Q (A.initial k x) (A.finalMass k ρ x) (total_positive h ht ha) v
   have hw : Γ ⊢[PRAAx] le one (A.clearing k x) :=
     denominator_positive (A := A.install) k (compact_frames h)
-  exact SpreadLinkReserve.scale G d L b q r N k f ρ w u H P Q _ _ _ B C _ arith (cleared hw card) mass
+  exact dimension_of_totals arith hw (total_positive h ht ha) v card
 
 #print axioms dimension
 
