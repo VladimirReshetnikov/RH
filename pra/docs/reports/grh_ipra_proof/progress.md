@@ -3448,3 +3448,18 @@ kth power of a discriminant with natural square D can be represented
 by D^(k/2). This [power identity](../../../Derivations/Lean/IPRADerivations/Foundations/EvenDifference.lean)
 does not require evaluating a square root. Integrality of D for the
 lattice data remains a separate requirement.
+
+## Apply both projections at the ordinary query
+
+[common_of_projections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReferenceOrbit.lean)
+uses the same target moment for the mixed and diagonal terms.
+Each projection has its own decoder and matrix witnesses.
+[Local budgets](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLocalBudgets.lean)
+allow each pair to multiply the gain numerator and moment numerator
+by a common positive factor for the gauge denominators.
+
+[orbit_from_projections](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairTests.lean)
+sets the count denominator to the auxiliary prime raised to kf.
+The ordinary supply conditions imply the rank and window inequalities.
+The shared moment, actual projections and individual bounds, first
+zeros, cutoff, open diagonal, chart and action data remain inputs.
