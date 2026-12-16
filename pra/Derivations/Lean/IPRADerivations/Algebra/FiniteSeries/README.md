@@ -1203,6 +1203,12 @@ computes the two inverses at a prime not dividing 2δ).
 s·1 + m, with s² ≡ 1, 2s invertible modulo q and m nilpotent, equals s·1
 (`scalar_square_root`, `square_root_is_scalar`); the expansion gives
 m = N·m for a nilpotent N and the finite Nakayama lemma concludes.
+[FrobeniusConstant](FrobeniusConstant.lean): in a packet of prime modulus p
+whose generator Y has Y^(p^m) = 0, the power p^m of a reduced vector is its
+constant coordinate (`frobenius_power_scalar`, from MonicEvaluation.
+monic_eval_self, FrobeniusEval.frobenius_eval and `tower_eval_origin`); a
+square root of one is therefore that scalar when p^m is odd
+(`square_root_scalar`).
 [AdditiveScale](AdditiveScale.lean) derives `scaleFamily` (f(a·A) = a·f(A)
 for every natural a), assumed by WeightedMap, from additivity and the
 instance a = 1.
