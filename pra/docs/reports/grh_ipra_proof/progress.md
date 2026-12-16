@@ -5335,3 +5335,7 @@ The steps: `weighted_generator_nilpotent` ([WeightedNilpotence](../../../Derivat
 ## Derive the two size tables under their actual row binders
 
 [The table verification](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentTableCosts.lean) allows separate samples, place tables and decompositions for the left and right terms at every retained row. It derives the positive cut indices from the clearing equations and transports the rate tests through the row equalities for the order, number of places, level and auxiliary prime.
+
+## Route the ordinary orbit check through the local matrix calculations
+
+[The new orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) uses the same multiplicity, auxiliary prime and geometry for both masks. The supply guard and dimension comparison provide the arithmetic for both tables. The remaining numerical counts bound multiplicity times coordinates by the identity amount and control the coordinate count. The two local calculations and actual geometric data are still required.

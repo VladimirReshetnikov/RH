@@ -1,0 +1,148 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTableCosts
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
+
+/-! # Verify the ordinary orbit tests from local matrix estimates
+
+Use the common dimension comparison once, then shift its consequences
+to each retained row. The two terms may use different decompositions,
+place data, and quadratures. The reference moments supply positivity
+of the class count and the computed ranges supply positivity of the
+mark count even if both masks are empty. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 4900000
+set_option maxRecDepth 23000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
+
+open_ipra
+open LeanProofs.IPRA.Combinatorics.WeightedTests.Slots
+  (space transports adjointOn)
+open LeanProofs.IPRA.Combinatorics.WeightedTests
+open LeanProofs.IPRA.Analysis.RationalProjectedEnergy (OrbitTests)
+open LeanProofs.IPRA.Analysis.RationalSymmetricFactorization (symmetric positivePivots)
+open SpreadLinkFilling (bessel)
+open NearRowsCofinal (cutoffCoordinate)
+open OrdinaryInvolutionQueryRule (Request)
+open OrdinaryInvolutionQueryRule.Request (movingOrder)
+open SpreadNeighborQuarter (Charts)
+open PrimeRemainderCofinalPrincipalLevel (cofinalBase windowWidth)
+open PrincipalLevelModulus (progressionModulus)
+open PrimeRemainderAdmissibleRanks (nearRank)
+open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
+open SpreadBesselScale (sourceRank)
+open SpreadLinkChosenPrime (rank)
+open SpreadLinkPrincipal (first second)
+open FinalLevelPlaceCount (fullCount)
+
+open LeanProofs.IPRA.Analysis.RationalMatrixFamilies
+open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow MomentEvidence MomentParameters)
+
+open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
+open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
+
+open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
+open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
+
+theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
+    (S : Fibers.Reference) (low high : PairRow 2)
+    (eL eR eL' eR' : MomentEvidence 2)
+    (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
+    (C E C' E' L P U inv Q tag X₀ : PTm 2)
+    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ : PTm 1)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    let σ := r.movingInputs
+    let X := cutoffCoordinate
+    let j := movingOrder t
+    let b := cofinalBase σ X j
+    let M := progressionModulus σ.leftModulus σ.twist X
+    let W := windowWidth σ X j
+    let q := first σ.twist M b W
+    let p := second σ.twist M b W
+    let f := fullCount (num 18480) X
+    let ρ := rank (nearRank X)
+    let k := sourceRank X
+    let d := k+(two*ρ+one)
+    let D := succ h
+    let J₀ := bessel q p k f ρ D
+    let cost := pw (fieldPrime σ j) (k*f)
+    let v₀ := pw (pw b (num 5)) (k*f)
+    let A₀ := pw (q*p) (k*f)*(J₀*s)
+    let Z := pw (q*p) f*J₀
+    let F := byOutput tag X₀
+    let w := groupData B s l w₀
+    let T := OrbitTests.programs C E U F Q G H A N m s b y K w k q ρ f d z Z x
+    let a := space q d z
+    let step := dimensionStep σ j c N s v D J
+    let mask := Listing.unlisted Q
+    let mask' := Slots.threshold C E C' E'
+    let I := PairScan.filter true tag X₀ mask
+    let I' := PairScan.filter false tag X₀ mask'
+    let μ := Listing.data Z N x
+    let ν := Slots.normData q p d (pw q (succ ρ)) (pw p (succ ρ)) f a (space p d z') (pw q f)
+    let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
+    let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
+    let J₁ := count I N B (PairScan.payload H s l w₀ μ (pairT c₁ e₁))
+    let J₂ := count I' N B (PairScan.payload H s l w₀ ν (pairT c₂ e₂))
+    let u₁ := PairScan.parameters N B H s l w₀ μ c₁ e₁
+    let u₂ := PairScan.parameters N B H s l w₀ ν c₂ e₂
+    let R₁ := A₁.spanSize D₁ I J₁ u₁
+    let R₂ := A₂.spanSize D₂ I' J₂ u₂
+    let R := maximum R₁ R₂
+    let params := momentParameters r t N s v D J (R*classes)
+    let err := low.programs PairScan.config (out I) (PairScan.piece I tag) (row I) (col I)
+    let diag := high.programs PairScan.config (out I') (PairScan.piece I' tag) (row I') (col I')
+    [r.supplyGuard t] ⊢[PRAAx] step.geometry ⟶ step.counts ⟶ le one N ⟶
+      symmetric H s ⟶ positivePivots H s ⟶
+      transports inv C L N q d f u a ⟶ transports inv E P N q d f u a ⟶
+      adjointOn L P N q d f a ⟶
+      OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
+      le one v ⟶
+      low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
+      le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
+      params.tableChecks true low eL eR X₀ (out I) (row I) (col I) H J₁ u₁ w₀ ⟶
+      params.tableChecks false high eL' eR' X₀ (out I') (row I') (col I') H J₂ u₂ w₀ ⟶
+      allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
+      symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
+      A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
+        H s N B l w₀ μ (pairT c₁ e₁) M₀ Y W₀ b (succ ρ) f ⟶
+      A₂.checks D₂ S false tag X₀ mask' diag.diagonal.label diag.diagonal.rates.d
+        H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
+      T.check U inv G H A N m s v b y u := by
+  intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
+    mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
+  have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
+    tag X₀ G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ hN
+  have bound := moment_ready_of_supply r t c hN N s v D J (R*classes) H
+  have places : fullCount σ.leftModulus X = f :=
+    congrArg (fun a => fullCount a X) (query_modulus r)
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,cap,coord,l,d,labels,mom,
+    sw,pw₀,iw,firstWords,secondWords] with [target,bound]
+  have pos := Common.one_le_mul R classes
+    (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
+  have arithmetic := (((((bound.impE geom).impE counts).impE hs).impE hp).impE pos).impE hv
+  have ready := (arithmetic.impE (by
+    change _ ⊢[PRAAx] le (R*classes*J) (bessel q p k (fullCount σ.leftModulus X) ρ D*s)
+    rw [places]
+    exact cap)).impE (by
+      change _ ⊢[PRAAx] le J (pw (k+X*b) (k*fullCount σ.leftModulus X))
+      rw [places]
+      exact coord)
+  have ls := MomentParameters.mixed_sizes ready lo l
+  have ds := MomentParameters.diagonal_sizes ready hi d
+  have start := (((target.impE geom).impE counts).impE order).impE hs
+  have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
+  have rates := (orbit.impE lo).impE hi
+  refine ((((((((rates.impE ?_).impE ?_).impE labels).impE mom).impE sw).impE pw₀).impE iw).impE
+    firstWords).impE secondWords
+  · unfold MomentParameters.identityAmount MomentParameters.cost at ls
+    rw [show (momentParameters r t N s v D J (R*classes)).f = f from places] at ls
+    exact ls
+  · unfold MomentParameters.cost at ds
+    rw [show (momentParameters r t N s v D J (R*classes)).f = f from places] at ds
+    exact ds
+
+#print axioms orbit_from_local_costs
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
