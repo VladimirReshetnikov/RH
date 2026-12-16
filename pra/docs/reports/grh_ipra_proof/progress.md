@@ -5257,3 +5257,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Remove external coset data from the frame comparison
 
 [The marked-row criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkSelection.lean) takes an integral form and scalar action in every retained row, fixed residue codes for both, and a common computed position. It derives the pairwise label condition with no external filters or closure proofs. Actual row construction must still realize these conditions and give the right count of marks, as well as the geometric and ordering tests.
+
+## Restrict a list by a bounded predicate
+
+[Filter refinement](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowFilter.lean) proves both directions of the membership rule for a refined row list, and supplies the test on every retained row. It applies to arbitrary numerical parameters and preserves the old filter value on passing rows.
