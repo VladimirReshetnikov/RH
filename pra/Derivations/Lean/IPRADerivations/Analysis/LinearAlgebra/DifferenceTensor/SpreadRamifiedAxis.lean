@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedTraceStep
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedTraceStep
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! Every coordinate of the output grid has zero line sum. Choose
@@ -9,7 +9,7 @@ from the innermost expanded axis outwards. -/
 set_option autoImplicit false
 set_option maxHeartbeats 650000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTrace
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTrace
 
 open_ipra
 open SpreadRamifiedArray (transform subst_transform)
@@ -82,4 +82,4 @@ theorem axis (c z f x a : PTm n)
 
 #print axioms axis
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTrace
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTrace

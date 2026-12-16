@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTensorMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedLinear
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadTensorMatrix
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedLinear
 
 /-! Injectivity of the ramified tensor over the Gaussian rationals.
 The integer energy inequality is applied twice after clearing a
@@ -8,10 +8,9 @@ single common denominator. -/
 set_option autoImplicit false
 set_option maxHeartbeats 360000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTensorMatrix
+namespace LeanProofs.IPRA.Analysis.SpreadTensorMatrix
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianRationalRowElimination (nullRows null_at subst_nullRows)
 open GaussianRationalRankNullityCriterion (rank rank_bound zeroVector zero_nonzero_absurd)
 open GaussianRationalHorner (qzero)
@@ -67,4 +66,4 @@ theorem full_rank (c z f : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PRA
 
 #print axioms full_rank
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTensorMatrix
+end LeanProofs.IPRA.Analysis.SpreadTensorMatrix

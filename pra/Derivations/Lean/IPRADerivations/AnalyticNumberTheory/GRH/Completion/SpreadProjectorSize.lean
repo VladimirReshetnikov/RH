@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPivotCoordinates
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! Exact cleared size of the orthogonal projection onto the columns
 of an arbitrary Gaussian table, including the empty initial stack. -/
@@ -23,7 +23,7 @@ open SpreadProjectorEnergy (square_represents read_size numerator)
 open SpreadProjectorTrace (entryAt subst_entryAt body body_at squares)
 open SpreadOrthogonalProjector (projector subst_projector)
 open SpreadPivotCoordinates (frame frame_shape frame_rank subst_frame)
-open SpreadRamifiedTensor (subst_val)
+open LeanProofs.IPRA.Analysis.SpreadRamifiedTensor (subst_val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,7 +46,7 @@ theorem full (P : Projector) (A L r N x D : PTm n)
     Γ ⊢[PRAAx] size P L N x ≐ D*D*r := by
   apply read_size
   refine represents_congr (squares A L r hA hr hL) (equal_refl _) (.eqRefl _)
-    (SpreadGaussianFold.accumulate body (numerator P) 0 _ _ _ _ _ (Common.one_le_mul _ _ hD hD) ?_)
+    (LeanProofs.IPRA.Analysis.SpreadGaussianFold.accumulate body (numerator P) 0 _ _ _ _ _ (Common.one_le_mul _ _ hD hD) ?_)
   ipra_enter [hi] with [hD] using [subst_projector,subst_parameter]
   have e := h.allOpen.wk.impE hi
   simp only [Syn.shift,subst_projector] at e

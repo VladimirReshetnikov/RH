@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Foundations.SignedSumScale (sum_scale)
 open FiniteGramEnergy (entry)
 open SpreadGramEntries (Coordinates channel)
 open SpreadGramExchange (row row_entry row_sum)
-open SpreadSignedCauchy (dot product product_at)
+open LeanProofs.IPRA.Analysis.SpreadSignedCauchy (dot product product_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

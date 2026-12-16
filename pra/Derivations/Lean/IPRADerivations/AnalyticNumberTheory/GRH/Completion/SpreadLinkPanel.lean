@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! The Gaussian table in the link estimate is the integer pair
 read off the panel itself. Its row sum of squares is exactly the
@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (normSq subst_normSq subst_code)
 open SpreadGramEntries (Coordinates)
 open SpreadGramCovariance (data subst_data)
-open SpreadRamifiedTensor (subst_val)
+open LeanProofs.IPRA.Analysis.SpreadRamifiedTensor (subst_val)
 open SpreadGreedyStack (target subst_target)
 open SpreadTranslatedTable (index subst_index packed reference_at numerator_at)
 open SpreadPositiveWeight (entries entries_at regroup)

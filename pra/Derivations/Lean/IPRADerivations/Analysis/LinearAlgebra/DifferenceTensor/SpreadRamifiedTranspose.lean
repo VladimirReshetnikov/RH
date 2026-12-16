@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedArray
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedArray
 
 /-! Squared norm after one transposed difference step. Both sides
 are sums over the decoded signed vector. The order of the output
@@ -7,7 +7,7 @@ indices is exchanged by finite Fubini before applying the fibre bound. -/
 set_option autoImplicit false
 set_option maxHeartbeats 650000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedArray
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedArray
 
 open_ipra
 open LeanProofs.IPRA.BlockSum (blkB blk_at block_sum flatB flat_at flatten)
@@ -70,4 +70,4 @@ theorem step (K z x : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
 #print axioms transpose
 #print axioms step
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedArray
+end LeanProofs.IPRA.Analysis.SpreadRamifiedArray

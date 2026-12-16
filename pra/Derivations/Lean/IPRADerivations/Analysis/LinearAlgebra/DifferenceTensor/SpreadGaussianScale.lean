@@ -11,10 +11,9 @@ numerators. -/
 set_option autoImplicit false
 set_option maxHeartbeats 400000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGaussianScale
+namespace LeanProofs.IPRA.Analysis.SpreadGaussianScale
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents subst_rawDen subst_rawGaussian)
 open GaussianRationalHorner
   (represents represents_congr represents_rescale canonical_unique qzero zero_represents)
@@ -72,4 +71,4 @@ theorem zero_of_numerator (N x j : PTm n) (hj : Γ ⊢[PRAAx] lt j N)
 #print axioms value
 #print axioms zero_of_numerator
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGaussianScale
+end LeanProofs.IPRA.Analysis.SpreadGaussianScale

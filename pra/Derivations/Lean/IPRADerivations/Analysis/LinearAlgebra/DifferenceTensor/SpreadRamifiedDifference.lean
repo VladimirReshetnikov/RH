@@ -10,7 +10,7 @@ every signed column of sum zero has this explicit representation. -/
 set_option autoImplicit false
 set_option maxHeartbeats 470000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedDifference
 
 open_ipra
 open LeanProofs.IPRA.SumTactics (inst2_ap2)
@@ -78,4 +78,4 @@ theorem represent (a : ZB) (Z x : PTm n) (h : Γ ⊢[PRAAx] ZT.eq (a.sum Z x) (Z
 #print axioms recover
 #print axioms represent
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+end LeanProofs.IPRA.Analysis.SpreadRamifiedDifference

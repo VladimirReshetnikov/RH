@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedColumn
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedColumn
 
 /-! Each output entry is bounded by the total absolute mass of
 the input fibre. Only the two adjacent entries can contribute. -/
@@ -6,7 +6,7 @@ the input fibre. Only the two adjacent entries can contribute. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedDifference
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri zabs_ofNat zabs_neg)
@@ -63,4 +63,4 @@ theorem point (a : ZB) (z i x : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ z)) :
 
 #print axioms point
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+end LeanProofs.IPRA.Analysis.SpreadRamifiedDifference

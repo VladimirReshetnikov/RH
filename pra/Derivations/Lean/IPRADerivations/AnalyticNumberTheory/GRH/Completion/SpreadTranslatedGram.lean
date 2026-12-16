@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianFold
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCovariance
 
 /-! Read the exact Gaussian matrix product of two translates from
@@ -25,7 +25,7 @@ open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open SpreadGramEntries (Coordinates channel dotCell product atIndex subst_dotCell)
 open SpreadGramExchange (row_entry row_sum)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
-open SpreadGaussianFold (accumulate sums)
+open LeanProofs.IPRA.Analysis.SpreadGaussianFold (accumulate sums)
 open SpreadGramCovariance (data)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

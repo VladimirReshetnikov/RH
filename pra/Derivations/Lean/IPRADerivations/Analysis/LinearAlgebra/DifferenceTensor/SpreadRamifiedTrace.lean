@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedMatrix
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedMatrix
 
 /-! Sums on a single coordinate of a product grid. R indexes
 the outer blocks, Z is the chosen side and N the stride. Each line
@@ -7,7 +7,7 @@ has indices (p·Z+l)·N+b for 0 ≤ l < Z. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTrace
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTrace
 
 open_ipra
 open SpreadRamifiedDifference (column column_zero)
@@ -90,4 +90,4 @@ theorem first (z K x : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
 
 #print axioms first
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTrace
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTrace

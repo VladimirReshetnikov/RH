@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! Write a transposed difference as a fixed two-term linear
 combination of signed coordinates. The endpoint masks let the same
@@ -7,7 +7,7 @@ identity cover both endpoints and the interior. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open LeanProofs.IPRA.Signum (sg sg_zero)
@@ -56,4 +56,4 @@ theorem inactive (z i : PTm n) (u : ZT n) (h : Γ ⊢[PRAAx] le z (pred i)) :
 
 #print axioms difference
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedDifference
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDifference
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
 import IPRADerivations.Foundations.GapDecision
 
@@ -9,7 +9,7 @@ most Z². All sums are literal finite sums of signed coordinates. -/
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedDifference
 
 open_ipra
 open LeanProofs.IPRA.Probability.Variance (ad)
@@ -76,4 +76,4 @@ theorem frame (a : ZB) (Z x : PTm n) (ends : Γ ⊢[PRAAx] endpoints a Z x) :
 #print axioms cauchy
 #print axioms frame
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+end LeanProofs.IPRA.Analysis.SpreadRamifiedDifference

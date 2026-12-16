@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTensorRank
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadTensorRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPreimageFrame
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapRank
 
@@ -17,7 +17,7 @@ open GaussianRationalRankNullityCriterion (rank rank_bound zeroVector zero_vecto
   full_count_null_zero zero_nonzero_absurd)
 open GaussianRationalRightMapRank (rightMap right_map_shape right_map_null_iff pullback pullback_at)
 open GaussianTranslatedNonconstant (recode_eq recode_congr)
-open SpreadTensorMatrix (matrix shape_matrix subst_matrix)
+open LeanProofs.IPRA.Analysis.SpreadTensorMatrix (matrix shape_matrix subst_matrix)
 open SpreadPreimageFrame (frame frame_shape subst_frame)
 open SpreadPivotExtension (freeCount subst_freeCount)
 
@@ -57,7 +57,7 @@ theorem full_rank (c z f A R M : PTm n)
     Γ ⊢[PRAAx] rank (lift c z f A R M) (c*pw (succ z) f) (freeCount A R M (c*pw z f)) ≐
       freeCount A R M (c*pw z f) :=
   full_product _ _ _ _ _ (shape_matrix c z f) (frame_shape A R M _)
-    (SpreadTensorMatrix.full_rank c z f hc hz) (SpreadPreimageFrame.full_rank _ _ _ _)
+    (LeanProofs.IPRA.Analysis.SpreadTensorMatrix.full_rank c z f hc hz) (SpreadPreimageFrame.full_rank _ _ _ _)
 
 #print axioms full_rank
 

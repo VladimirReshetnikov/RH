@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSignedCauchy
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadSignedCauchy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCovariance
 
 /-! The projection estimate in fixed coordinates. Pair a cleared
@@ -15,8 +15,8 @@ open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open SpreadGramEntries (Coordinates channel)
 open SpreadGramExchange (mass exchange)
-open SpreadRamifiedDifference (energy subst_energy)
-open SpreadSignedCauchy (dot complex)
+open LeanProofs.IPRA.Analysis.SpreadRamifiedDifference (energy subst_energy)
+open LeanProofs.IPRA.Analysis.SpreadSignedCauchy (dot complex)
 open SpreadGramCovariance (covariance mass_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedInitial
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedInitial
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! The matrix formed by the unit inputs acts on any signed vector
@@ -7,7 +7,7 @@ by exactly the same program as the iterated difference transform. -/
 set_option autoImplicit false
 set_option maxHeartbeats 650000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open SpreadRamifiedArray (unpack)
@@ -98,4 +98,4 @@ theorem expand_at (c z f i x : PTm n)
 
 #print axioms expand_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

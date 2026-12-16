@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedTrace
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedTrace
 
 /-! Differencing another coordinate preserves a zero line sum.
 The new line is the difference of two old lines, with padding
@@ -7,7 +7,7 @@ at either endpoint. -/
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTrace
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTrace
 
 open_ipra
 open SpreadRamifiedArray (unpack transform subst_transform)
@@ -96,4 +96,4 @@ theorem preserve (z R N x : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 
 #print axioms preserve
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTrace
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTrace

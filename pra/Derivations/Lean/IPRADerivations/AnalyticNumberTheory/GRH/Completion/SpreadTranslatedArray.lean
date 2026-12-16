@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedReference
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianScale
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianScale
 
 /-! Pack every raw translate into a single list of scalar codes.
 The order is translate, column, row, with the row varying fastest.
@@ -17,7 +17,7 @@ open GaussianRootAlgebra (equal_refl)
 open GaussianRationalFiberVandermonde (table_lookup)
 open GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode subst_sequence entry)
-open SpreadGaussianScale (numerator denominator subst_numerator subst_denominator positive value)
+open LeanProofs.IPRA.Analysis.SpreadGaussianScale (numerator denominator subst_numerator subst_denominator positive value)
 open SpreadTranslatedTable (translate)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

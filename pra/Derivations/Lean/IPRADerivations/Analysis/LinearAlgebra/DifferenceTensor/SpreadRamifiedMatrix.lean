@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedEdge
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedEdge
 
 /-! The two-term coordinate formula also holds for an arbitrary
 weighted sum of columns. Prove the identity for each summand first,
@@ -7,7 +7,7 @@ then use quantifier-free induction on the length of the sum. -/
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open SpreadRamifiedArray (unpack transform)
@@ -72,4 +72,4 @@ theorem matrix_update (c z f k i j x N : PTm n)
 
 #print axioms matrix_update
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

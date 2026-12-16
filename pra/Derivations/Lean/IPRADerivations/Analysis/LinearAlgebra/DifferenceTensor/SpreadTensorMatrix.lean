@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTensorInjective
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianFold
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadTensorInjective
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRankRowBound
 
 /-! The real signed difference matrix as an actual Gaussian-rational
@@ -10,10 +10,9 @@ imaginary signed integer lists with one common denominator. -/
 set_option autoImplicit false
 set_option maxHeartbeats 460000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTensorMatrix
+namespace LeanProofs.IPRA.Analysis.SpreadTensorMatrix
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (table table_length table_lookup table_row_length subst_table)
 open GaussianRationalRowElimination (shape dotBody dotData dot_body_at)
@@ -112,4 +111,4 @@ theorem dot_zero (imag : Bool) (c z f x i : PTm n) (hi : Γ ⊢[PRAAx] lt i (c*p
 
 #print axioms dot_zero
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTensorMatrix
+end LeanProofs.IPRA.Analysis.SpreadTensorMatrix

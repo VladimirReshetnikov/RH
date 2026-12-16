@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedTensor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedVariation
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedTensor
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedVariation
 
 /-! Absolute masses on the unexpanded axes. Each old block of length
 N·z gives z+1 new blocks of length N. Every one of those new blocks
@@ -8,7 +8,7 @@ has mass at most that of the old block, with no factor of two. -/
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedArray
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedArray
 
 open_ipra
 open LeanProofs.IPRA.BlockSum (blkB blk_at block_sum)
@@ -63,4 +63,4 @@ theorem block_step (x p R N z i : PTm n)
 
 #print axioms block_step
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedArray
+end LeanProofs.IPRA.Analysis.SpreadRamifiedArray

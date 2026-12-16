@@ -25,7 +25,7 @@ private theorem subst_signed_sum {m : ℕ} (σ : Fin n → PTm m) (a : ZB) (N x 
     ZT.subst σ (a.sum N x) = a.sum (Syn.subst σ N) (Syn.subst σ x) := by
   simp only [ZB.sum,ZT.subst,subst_ap2]
 
-ipra_subst realFrobenius [SpreadSignedCauchy.dot,subst_signed_sum]
+ipra_subst realFrobenius [LeanProofs.IPRA.Analysis.SpreadSignedCauchy.dot,subst_signed_sum]
 ipra_subst amount [zabs,ad]
 
 def numerator (P : Projector) (X : Coordinates) (D : PTm 2) : PTm 2 :=

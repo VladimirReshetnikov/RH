@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedColumn
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedColumn
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Core.BlockSum
 
@@ -9,7 +9,7 @@ the result in transposed order, so the next free index varies fastest. -/
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedArray
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedArray
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
@@ -84,4 +84,4 @@ theorem transform_at (K z x i j : PTm n)
 
 #print axioms transform_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedArray
+end LeanProofs.IPRA.Analysis.SpreadRamifiedArray

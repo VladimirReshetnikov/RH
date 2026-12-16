@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorGram
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianFold
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianFold
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugation
 
 /-! Clearing a common denominator in a Gaussian squared norm. The
@@ -21,8 +21,8 @@ open GaussianRootAlgebra (equal_of_values equal_re equal_refl re_scale re_one re
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_sq)
 open SpreadProjectorGram (Projector parameter size)
-open SpreadRamifiedDifference (square square_at energy)
-open SpreadGaussianFold (sums)
+open LeanProofs.IPRA.Analysis.SpreadRamifiedDifference (square square_at energy)
+open LeanProofs.IPRA.Analysis.SpreadGaussianFold (sums)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

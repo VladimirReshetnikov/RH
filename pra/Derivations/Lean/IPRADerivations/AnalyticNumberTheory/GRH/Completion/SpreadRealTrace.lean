@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionDifference
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianFold
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianFold
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
 
 /-! Read just the real part of a Gaussian sum at a common positive

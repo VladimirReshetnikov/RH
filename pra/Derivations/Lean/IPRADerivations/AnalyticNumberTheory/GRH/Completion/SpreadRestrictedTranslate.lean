@@ -19,7 +19,7 @@ open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open SpreadGreedyStack (datum subst_datum target)
-open SpreadTensorMatrix (matrix subst_matrix)
+open LeanProofs.IPRA.Analysis.SpreadTensorMatrix (matrix subst_matrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedEnergy
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedEnergy
 
 /-! Finite real and complex Cauchy inequalities for signed arrays.
 Both channels are kept over a common denominator. The scalar read
@@ -7,7 +7,7 @@ by the complex estimate is the real part of the Hermitian pairing. -/
 set_option autoImplicit false
 set_option maxHeartbeats 550000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSignedCauchy
+namespace LeanProofs.IPRA.Analysis.SpreadSignedCauchy
 
 open_ipra
 open LeanProofs.IPRA.Analysis.WeightedCauchySchwarz (cs_alg)
@@ -68,4 +68,4 @@ theorem complex (a b u v : ZB) (N x : PTm n) :
 
 #print axioms complex
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSignedCauchy
+end LeanProofs.IPRA.Analysis.SpreadSignedCauchy

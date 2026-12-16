@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBlockBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedBlockBound
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! The tensor basis has entries of absolute value at most one.
 Each unit input has total absolute mass one. The block inequality
@@ -8,7 +8,7 @@ transports this to every final block and hence to every coordinate. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
@@ -73,4 +73,4 @@ theorem short (c z f i j : PTm n)
 
 #print axioms short
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

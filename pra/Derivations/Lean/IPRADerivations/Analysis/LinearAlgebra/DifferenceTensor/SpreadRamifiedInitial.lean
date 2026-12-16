@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.SingleIndexSums
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedMatrix
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedMatrix
 
 /-! At stage zero the matrix of unit inputs is the identity.
 Read each signed coordinate by the finite delta sum. -/
@@ -7,7 +7,7 @@ Read each signed coordinate by the finite delta sum. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open SpreadRamifiedArray (unpack)
@@ -32,4 +32,4 @@ theorem initial_sum (c z f i x : PTm n) (hi : Γ ⊢[PRAAx] lt i (c*pw z f)) :
 
 #print axioms initial_sum
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

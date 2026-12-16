@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramExchange
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! Signed scalar products of actual columns. The entrywise product
 of two Gram matrices is again a Gram matrix, by taking the tensor

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianScale
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianScale
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianReciprocalHorner
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 import IPRADerivations.Foundations.SignedSums
@@ -11,10 +11,9 @@ integer sums to vanish, regardless of the normalization of the terms. -/
 set_option autoImplicit false
 set_option maxHeartbeats 420000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGaussianFold
+namespace LeanProofs.IPRA.Analysis.SpreadGaussianFold
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qzero qmul represents represents_congr subst_represents
   ofGaussian ofGaussian_represents zero_represents qadd_represents qmul_represents)
 open GaussianRationalFiniteSum (sum subst_sum)
@@ -74,4 +73,4 @@ theorem zero_sums (t : PTm 2) (a b : ZB) (N x y z D : PTm n)
 
 #print axioms zero_sums
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGaussianFold
+end LeanProofs.IPRA.Analysis.SpreadGaussianFold

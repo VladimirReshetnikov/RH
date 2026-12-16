@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedTensor
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedTensor
 
 /-! Standard basis inputs and the signed matrix of the iterated
 difference transform. The same decoder reads coefficients and output. -/
@@ -6,7 +6,7 @@ difference transform. The same decoder reads coefficients and output. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode)
@@ -89,4 +89,4 @@ theorem combination_at (c z f i x j : PTm n) :
 #print axioms unit_at
 #print axioms combination_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

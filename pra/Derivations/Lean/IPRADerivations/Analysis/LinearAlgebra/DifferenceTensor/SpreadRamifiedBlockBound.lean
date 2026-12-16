@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBlocks
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedBlocks
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! At any stage, fixing the expanded coordinates leaves a block
@@ -7,7 +7,7 @@ of free coordinates. Each such block has at most the original mass. -/
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open SpreadRamifiedArray (block subst_block block_step transform subst_transform)
@@ -81,4 +81,4 @@ theorem bound (c z f x t A : PTm n)
 
 #print axioms bound
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

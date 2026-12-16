@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedTranspose
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedTranspose
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.OrderTactics
 
@@ -9,7 +9,7 @@ i expanded axes of length z+1 and f−i free axes of length z. -/
 set_option autoImplicit false
 set_option maxHeartbeats 650000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedTensor
 
 open_ipra
 open SpreadRamifiedArray (transform subst_transform norm subst_norm step)
@@ -102,4 +102,4 @@ theorem lower (c z f x : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PRAAx
 
 #print axioms lower
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedTensor
+end LeanProofs.IPRA.Analysis.SpreadRamifiedTensor

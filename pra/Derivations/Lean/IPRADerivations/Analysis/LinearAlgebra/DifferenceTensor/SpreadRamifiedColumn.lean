@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedEnergy
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedEnergy
 
 /-! The z free coefficients of a length z+1 fibre. Store them at
 positions 1 through z, including zero padding in the actual term.
@@ -7,7 +7,7 @@ Taking differences now needs no side conditions on the input. -/
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+namespace LeanProofs.IPRA.Analysis.SpreadRamifiedDifference
 
 open_ipra
 open LeanProofs.IPRA.Signum (sg sg_succ sg_zero)
@@ -91,4 +91,4 @@ theorem lower (a : ZB) (z x : PTm n) :
 #print axioms inverse
 #print axioms lower
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedDifference
+end LeanProofs.IPRA.Analysis.SpreadRamifiedDifference

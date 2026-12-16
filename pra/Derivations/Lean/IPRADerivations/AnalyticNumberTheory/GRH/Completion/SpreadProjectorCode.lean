@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectorSize
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGaussianScale
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianScale
 
 /-! Encode a square Gaussian-rational table as two signed integer
 programs. The common denominator depends on the table and its order
@@ -16,7 +16,7 @@ open GaussianRationalHorner (represents represents_congr subst_represents)
 open GaussianRootAlgebra (equal_of_values equal_refl)
 open ComplexLogarithmRemainder (re im code subst_code eval_re_code eval_im_code)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode subst_sequence entry)
-open SpreadGaussianScale (numerator denominator subst_numerator subst_denominator positive value)
+open LeanProofs.IPRA.Analysis.SpreadGaussianScale (numerator denominator subst_numerator subst_denominator positive value)
 open SpreadProjectorGram (Projector parameter subst_parameter size)
 open SpreadProjectorTrace (entryAt subst_entryAt)
 open SpreadProjectorSize (clears onto exact_size)

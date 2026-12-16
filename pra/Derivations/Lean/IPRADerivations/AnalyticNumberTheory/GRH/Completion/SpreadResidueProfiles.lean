@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedUnit
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueProduct
 import IPRADerivations.Core.SubstCommand
 

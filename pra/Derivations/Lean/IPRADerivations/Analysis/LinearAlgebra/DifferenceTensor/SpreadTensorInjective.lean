@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedTensor
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedTensor
 
 /-! The signed tensor transform has trivial kernel. The conclusion
 uses equality of signed values, so it applies to unreduced integer
@@ -7,7 +7,7 @@ codes as well as the canonical vectors. -/
 set_option autoImplicit false
 set_option maxHeartbeats 320000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTensorInjective
+namespace LeanProofs.IPRA.Analysis.SpreadTensorInjective
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
@@ -52,4 +52,4 @@ theorem kernel (c z f x j : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PR
 
 #print axioms kernel
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTensorInjective
+end LeanProofs.IPRA.Analysis.SpreadTensorInjective
