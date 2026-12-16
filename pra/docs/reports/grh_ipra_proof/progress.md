@@ -2837,3 +2837,16 @@ The arithmetic estimate for that raw sum is still needed.
 The general dimension and power comparisons now live in WeightedTests.
 [SpreadLinkRange](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLinkRange.lean)
 includes the extraction of k f ≥ 40 from the same size conditions.
+
+## Use a common level in the two orbit cases
+
+[check_from_filling](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicLinkFilling.lean)
+computes the minor count and dimension from the frame parameter
+and the source rank. The first residue prime controls both the
+minor tests and the terminal diagonal. The prime and rank range
+gives admissibility and the forty-power threshold.
+
+[sums_of_decay](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitDecay.lean)
+inserts the corresponding diagonal bound in the terminal case.
+The raw saving at the level prime, the open diagonal, the mixed
+and cutoff bounds, and the group and dimension data remain inputs.

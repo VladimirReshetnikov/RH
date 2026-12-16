@@ -26,17 +26,20 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def diagonal (X f h : PTm 2) (H N s K x z u : PTm n) :=
   portion (weights (diagonalBody X)) f h N (params (diagonalBody X) N (pieceData H s K x)) z u
 
-def pieceTests (U X f h : PTm 2) (G H A N m s K y x z u P b a c I t : PTm n) :=
+def residualTests (U X f h : PTm 2) (G H A N m s K y x z u b I t : PTm n) :=
   let B := pieceSum X
   let r := sumData s K x
   let Z := errorBody (crossError B X)
   let e := pairT K (errorData H H s r x)
-  let Q := denominator (diagonalBody X) N (pieceData H s K x)
   let V := defectBody U B
   let w := gapData G H A m s y r
-  le (a*(P*diagonal X f h H N s K x z u)) (c*(Q*(N*(s*s)))) ⋏
-    le (pw b t*portion (weights Z) f h N (params Z N e) z u) (denominator Z N e*I) ⋏
+  le (pw b t*portion (weights Z) f h N (params Z N e) z u) (denominator Z N e*I) ⋏
     le (pw b (num 40)*portion squares f h N (squareData V H s N w) z u) (scaleOf V H s N w*I)
+
+def pieceTests (U X f h : PTm 2) (G H A N m s K y x z u P b a c I t : PTm n) :=
+  let Q := denominator (diagonalBody X) N (pieceData H s K x)
+  le (a*(P*diagonal X f h H N s K x z u)) (c*(Q*(N*(s*s)))) ⋏
+    residualTests U X f h G H A N m s K y x z u b I t
 
 theorem moments_of_sums {U X f h : PTm 2} {G H A N m s K y x z u P b a c I t : PTm n}
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
