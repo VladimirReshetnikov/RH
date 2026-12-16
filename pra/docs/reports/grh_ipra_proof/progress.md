@@ -3527,3 +3527,20 @@ now supplies a single increment estimate for both rounded endpoints.
 The rank product and the finite orientation and transport lemmas
 also live in Combinatorics. These results need no assumptions about
 the particular discriminant, primes or analytic density.
+
+## An upper bound for mixed terms using the frame product
+
+The reference proof of scaledSiegelConst_le first expresses the
+quantity in terms of frame factors and then enlarges it to a main
+moment. Keep the frame expression for the positive rank mixed terms.
+The class count occurs on both sides of this comparison.
+
+[Frame.volume](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameFactors.lean)
+bounds the product of the explicit rational factors
+b^f (Q/P)^(f(i+1)) / (i!)^f over k ≤ i < k+2ρ+1.
+[frame_ratio](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameRatio.lean)
+uses the full N^(kf) and the same factorial and degree products as
+the comparison of dimensions. There is no reverse count assumption.
+This is a bound for the rational majorant. Applying it to matrix
+entries still requires the frame estimate for the entries. The
+same-class and open diagonal tests remain separate.
