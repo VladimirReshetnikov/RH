@@ -2528,3 +2528,14 @@ derives d ∑ aᵢ bᵢ ≤ s from k d² ∑ aᵢ² ≤ 1 and ∑ bᵢ² ≤ k s
 for any k ≥ 1. At the two places take k = 2 and d = b⁴. This
 handles the signed rational Cauchy–Schwarz step. It does not bound
 the squared mass of the arithmetic character.
+
+## Conjugation averaging for a rational model trace
+
+[trace_from_mean](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeanTrace.lean)
+takes a nonempty family of permutations preserving the coefficients.
+[dot_mean](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalMeanPairing.lean)
+replaces the trace function by its average over this family without
+changing the pairing. The bound b⁴ ∑ cᵢ tr Bᵢ ≤ s follows from
+2 b⁸ ∑ cᵢ² ≤ 1 and a squared sum of the averaged traces at most
+2s². This step uses no group structure. Applications still require
+permutations, invariance and both squared mass bounds.
