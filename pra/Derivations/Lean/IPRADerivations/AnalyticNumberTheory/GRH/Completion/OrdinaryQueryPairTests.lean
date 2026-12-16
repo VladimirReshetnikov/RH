@@ -39,7 +39,7 @@ open LeanProofs.IPRA.Analysis.RationalMatrixFamilies (PairData byOutput groupDat
 theorem orbit_from_projections (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (err diag : PairData)
     (C E C' E' L P U inv Q tag X₀ π back π' back' : PTm 2)
-    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R J₁ u₁ V₁ J₂ u₂ V₂ : PTm 1)
+    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes J₁ u₁ V₁ J₂ u₂ V₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
@@ -67,7 +67,7 @@ theorem orbit_from_projections (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       OrbitTests.projectedTests S err diag π back π' back' tag X₀ C E C' E' Q
-        H N s v b K k q p ρ f d z z' Z x (J₀*s) B l w₀ M₀ Y R
+        H N s v b K k q p ρ f d z z' Z x (J₀*s) B l w₀ M₀ Y R classes
         (pw (fieldPrime σ j) (k*f)) J₁ u₁ V₁ J₂ u₂ V₂ ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ Z F w T a step

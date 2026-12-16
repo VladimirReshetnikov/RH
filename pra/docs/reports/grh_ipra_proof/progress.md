@@ -4733,3 +4733,11 @@ The cutoff normalization uses the explicit degree numerator, unipotent order, an
 [PairRow.open_table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOpenTable.lean) combines the two comparisons from the dimension argument with explicit rational frame columns. At a place with scale M/D the column at position i has squared scale (M/D)^(2(ρ−i))/N. The calculation keeps the denominator, bounds the weighted product, and uses the maximal radius. Positivity and the local comparisons follow directly from bounds on the scale and degree programs.
 
 The remaining geometric estimates include the principal pairing with the computed constant, the cutoff error and the comparison of volumes. The scale and degree programs still have to be matched to the actual action.
+
+## Cancel the open-cell volume factors
+
+[PairRow.open_measure](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOpenMeasure.lean) derives both local size bounds with an explicit rational normalization. Count classes separately from the matrix dimension in the reference moment and the two selection tests. For D classes of C coordinates each, the dimension covers D C. This saves one factor C in the pair count. The two unipotent factors in the squared covolume pay for the labels and the truncated level rank.
+
+The odd frame interval gives an exact product of factorials and a common power of the root clock. The [sphere bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadOpenSphere.lean) cancels that product, allowing a factor two per place for rounding. The [ordinary conductor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOpenClock.lean) supplies the fourth-power inequality from the supply guard.
+
+The remaining inputs include the degree and coordinate comparisons for the actual table, the geometric pair count, the principal pairing with this computed constant and the cutoff error.

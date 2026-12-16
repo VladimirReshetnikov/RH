@@ -47,7 +47,7 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
     (cfg cfg' : PTm 1) (out piece leftRow rightRow out' piece' leftRow' rightRow' : PTm 2)
     (C E C' E' L P U inv Q tag X₀ π back π' back' : PTm 2)
-    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R J₁ u₁ V₁ J₂ u₂ V₂ : PTm 1)
+    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes J₁ u₁ V₁ J₂ u₂ V₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
@@ -88,7 +88,7 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
       inst1 cfg' u₂ ≐ Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s))) ⟶
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
       OrbitTests.projectionData S err.mixed diag.diagonal π back π' back' tag X₀ C E C' E' Q
-        H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R cost J₁ u₁ V₁ J₂ u₂ V₂ ⟶
+        H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost J₁ u₁ V₁ J₂ u₂ V₂ ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost P₀ Q₀ β δ v₀ A₀ Z F w T a step err diag
   have frame := frame_bound_of_supply r t hN D s J
@@ -100,7 +100,7 @@ theorem orbit_from_pair_programs (r : Request) (t : PTm 1) (c : Charts)
   have hb : [r.supplyGuard t] ⊢[PRAAx] le one b := le_trans (by ipra_le!) guards.andE₁
   have test := orbit_from_projections r t c S err.mixed diag.diagonal
     C E C' E' L P U inv Q tag X₀ π back π' back' G H A N m s v y u K x h J z z'
-    B l w₀ M₀ Y R J₁ u₁ V₁ J₂ u₂ V₂ hN
+    B l w₀ M₀ Y R classes J₁ u₁ V₁ J₂ u₂ V₂ hN
   ipra_enter [geom,counts,order,hs,hp,left,right,adj,other,hv,coord,lc,hc,lo,hi,raw]
     with [test,hb,frame]
   have start := (((test.impE geom).impE counts).impE order).impE hs

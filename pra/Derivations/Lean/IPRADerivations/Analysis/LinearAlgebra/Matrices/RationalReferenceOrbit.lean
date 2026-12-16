@@ -4,7 +4,9 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadReferenceCounts
 /-! # One reference moment for the two orbit tests
 
 Both projections use the same labelled table. They need separate
-decoders, output maps and estimates for the individual pairs. -/
+decoders, output maps and estimates for the individual pairs.
+The reference count D counts classes. The matrix dimension s can
+also include all the coordinates of each class. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 470000
@@ -31,30 +33,30 @@ private theorem same_cost {c : PairData} {J u t W e v F : PTm n}
 
 def projectionData (S : Fibers.Reference) (a c : PairData)
     (p back p' back' tag X C E C' E' L : PTm 2)
-    (H N s b K k q r ρ f d z z' R x B l w M Y T W J u V J' u' V' : PTm n) :=
+    (H N s b K k q r ρ f d z z' R x B l w M Y T D W J u V J' u' V' : PTm n) :=
   let e := pw q f
   let idx := normData q r d (pw q (succ ρ)) (pw r (succ ρ)) f (space q d z) (space r d z') e
   le one T ⋏ allLabels tag N B K l ⋏
-  S.moments M Y (succ ρ) (pw b (k*f)) W s ⋏
+  S.moments M Y (succ ρ) (pw b (k*f)) W D ⋏
   (S.projection a.label a.rates.d p back J M u Y V T (succ ρ) b f ⋏
     covers a.out J N u ⋏
-    a.selection true tag X (Listing.unlisted L) H s B N K J (T*s)
+    a.selection true tag X (Listing.unlisted L) H s B N K J (T*D)
       (pw b (k*f)) u l w (Listing.data R N x)) ⋏
   (S.projection c.label c.rates.d p' back' J' M u' Y V' T (succ ρ) b f ⋏
     covers c.out J' N u' ⋏
-    c.selection false tag X (threshold C E C' E') H s B N K J' (T*s) (pw b (k*f)) u' l w idx)
+    c.selection false tag X (threshold C E C' E') H s B N K J' (T*D) (pw b (k*f)) u' l w idx)
 
 def projectedTests (S : Fibers.Reference) (a c : PairData)
     (p back p' back' tag X C E C' E' L : PTm 2)
-    (H N s v b K k q r ρ f d z z' R x I B l w M Y T W J u V J' u' V' : PTm n) :=
+    (H N s v b K k q r ρ f d z z' R x I B l w M Y T D W J u V J' u' V' : PTm n) :=
   a.rates.mixedRows a.label J u b (k*f) (q*r) (W*I) ⋏
   c.rates.sameRows c.label J' u' (pw (pw q f) k) v (W*(N*(s*s))) ⋏
   projectionData S a c p back p' back' tag X C E C' E' L
-    H N s b K k q r ρ f d z z' R x B l w M Y T W J u V J' u' V'
+    H N s b K k q r ρ f d z z' R x B l w M Y T D W J u V J' u' V'
 
 theorem common_of_projections {a c : PairData} {S : Fibers.Reference}
     {C E C' E' U tag X L p p' back back' : PTm 2}
-    {G H A N m s v b y K k q r ρ f d z z' R x I B J J' W u u' l w M Y T V V' : PTm n}
+    {G H A N m s v b y K k q r ρ f d z z' R x I B J J' W u u' l w M Y T D V V' : PTm n}
     (hb : Γ ⊢[PRAAx] le two b) (hnb : Γ ⊢[PRAAx] le (succ ρ) b)
     (hk : Γ ⊢[PRAAx] le (num 32000 * pw (succ ρ) (num 9)) k)
     (hf : Γ ⊢[PRAAx] le one f) (hq : Γ ⊢[PRAAx] le one q)
@@ -63,7 +65,7 @@ theorem common_of_projections {a c : PairData} {S : Fibers.Reference}
     (h : Γ ⊢[PRAAx] remaining C E U (byOutput tag X) L G H A N m s v b y K
       (groupData B s l w) k q ρ f d z R x I)
     (pairs : Γ ⊢[PRAAx] projectedTests S a c p back p' back' tag X C E C' E' L
-      H N s v b K k q r ρ f d z z' R x I B l w M Y T W J u V J' u' V') :
+      H N s v b K k q r ρ f d z z' R x I B l w M Y T D W J u V J' u' V') :
     Γ ⊢[PRAAx] commonBounds C E C' E' U (byOutput tag X) L G H A N m s v b y K
       (groupData B s l w) k q r ρ f d z z' R x I := by
   unfold projectedTests at pairs
