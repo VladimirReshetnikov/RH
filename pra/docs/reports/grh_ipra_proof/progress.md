@@ -4809,3 +4809,9 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 ## Compute the six frame colors from lattice columns and residues
 
 [Count a filtered list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameWordCount.lean) from a rank, two short arrays and three residue lists. Use the same integral form for the two arrays and the corank of the reference row for the complement radix. [Both pair selections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairFrameRealization.lean) now admit this test. The geometric application still needs the actual columns and residue labels, their length bounds and the proof that agreement identifies the retained term.
+
+## Supply the frame encoding arithmetic at the ordinary query
+
+[Bound the number of places](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBase.lean) by the base through the conductor estimate and the off-place weight. The same conductor bound serves the Euler and zeta comparisons.
+
+[The two pair selections](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now use the calculated frame counts. Both take the same positive definite integral form. Construction and separation of the frame data, the pair size tests and the moment and orbit estimates remain open.

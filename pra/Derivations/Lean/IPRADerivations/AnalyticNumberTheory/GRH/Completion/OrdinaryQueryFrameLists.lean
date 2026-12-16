@@ -1,13 +1,17 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitFrameLists
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanConfig
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameRealization
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameBase
+
 
 /-! # Compute the two pair tables at the ordinary query
 
 The two masks fix the retained pairs. Compute both table lengths, the
 inputs for the rate programs, the four indices of each pair and the
 decoders for both projections. Each lattice count in the frame tests
-is a count of individual terms. -/
+is a count of individual terms, bounded by recovering short
+columns and residue lists in a common integral form. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000
@@ -40,9 +44,12 @@ open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow)
 
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
 
+open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameWords)
+open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
+
 theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
-    (left right : FrameList) (Z₁ Z₂ : PTm 2)
+    (left right : FrameList) (D₁ D₂ : FrameWords) (W₀ : PTm 1) (Z₁ Z₂ : PTm 2)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes e₁ e₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
@@ -94,10 +101,11 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
       low.sized X₀ (out I) (row I) (col I) H s J₁ u₁ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
       high.sized X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
       le one R ⟶ allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
-      PairScan.frameTests left S true tag X₀ mask Z₁ err.mixed.label err.mixed.rates.d
-        H s N B l w₀ μ (pairT c₁ e₁) M₀ Y R b (succ ρ) f ⟶
-      PairScan.frameTests right S false tag X₀ mask' Z₂ diag.diagonal.label diag.diagonal.rates.d
-        H s N B l w₀ ν (pairT c₂ e₂) M₀ Y R b (succ ρ) f ⟶
+      symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
+      PairScan.realizedRows D₁ left S true tag X₀ mask Z₁ err.mixed.label err.mixed.rates.d
+        H s N B l w₀ μ (pairT c₁ e₁) M₀ Y R W₀ b (succ ρ) f ⟶
+      PairScan.realizedRows D₂ right S false tag X₀ mask' Z₂ diag.diagonal.label diag.diagonal.rates.d
+        H s N B l w₀ ν (pairT c₂ e₂) M₀ Y R W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
     mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ err diag
@@ -105,8 +113,12 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     (out I) (PairScan.piece I tag) (row I) (col I) (out I') (PairScan.piece I' tag) (row I') (col I')
     C E C' E' L P U inv Q tag X₀ left.project (left.pairCode I).decoder right.project (right.pairCode I').decoder
     G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes J₁ u₁ (pairT J₁ u₁) J₂ u₂ (pairT J₂ u₂) hN
-  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,hr,labels,mom,oneRow,twoRow]
-    with [target]
+  have base := frame_base_of_supply r t hN
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,flags,ls,ds,hr,labels,mom,
+    sw,pw₀,iw,firstWords,secondWords] with [target,base]
+  ipra_rcases base as ⟨hb,hf,fp,rb⟩
+  have oneRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb firstWords
+  have twoRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb secondWords
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rate := (orbit.impE (PairScan.config_at N B H s l w₀ μ c₁ e₁)).impE

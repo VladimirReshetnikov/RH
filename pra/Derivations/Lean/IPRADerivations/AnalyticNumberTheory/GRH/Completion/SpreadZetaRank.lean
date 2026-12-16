@@ -13,7 +13,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
 open FinalLevelPlaceCount (fullCount)
-open PrimeRemainderAdmissibleConductor (conductor_power)
 open PrimeRemainderAdmissibleRanks (nearRank admissible_rank_bounds)
 open SpreadBesselScale (sourceRank)
 
@@ -29,9 +28,7 @@ theorem budget (q x : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (modulus : Γ ⊢[PRAAx] le q x)
     (hx : Γ ⊢[PRAAx] le (num 243) x) :
     Γ ⊢[PRAAx] le (two*fullCount q x*pw two x*pw two x) (pw two (degree x)) := by
-  have radius := conductor_power q x hq modulus hx
-  have phi := SieveWeightFacts.phi_le (Common.pos_of_one_le radius.andE₁)
-  have cap := le_trans (le_trans phi radius.andE₂) (pw_le_pw (num 46) (amplitude_absorb x))
+  have cap := le_trans (SpreadMassCofinal.place_bound q x hq modulus hx) (pw_le_pw (num 46) (amplitude_absorb x))
   refine le_congr (.eqRefl _) ?_
     (mul_le_mul_right (pw two x) (mul_le_mul_right (pw two x) (mul_le_mul_left two cap)))
   unfold degree
