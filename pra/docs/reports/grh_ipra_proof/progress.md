@@ -3374,3 +3374,14 @@ is bounded by O Q R t u.
 [allowance_rate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPairAllowance.lean)
 uses this same integer in the fourth-power comparison. The actual
 norm estimates, gains, budgets and count remain to be supplied.
+
+## Compute the two test families from local estimates
+
+[PairData.estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalComputedPairTests.lean)
+uses one set of weights for the individual pair bounds and the counts.
+A nonpositive pairing needs no witness. A positive pairing under an active
+mask needs a matching input, two individual norm bounds and the gauge
+product inequality. The proof sums over pieces and outputs and constructs
+the multiplier and denominator. It applies to both squares and mixed
+terms. The witnesses, the reciprocal counts and the local budgets are
+still hypotheses.
