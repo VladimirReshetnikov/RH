@@ -3257,3 +3257,18 @@ above the meet threshold. In the second application the square of
 b^(kf) gives exactly (b^(2f))^k. The families, their counts, row tests
 and output domination must still be supplied. First pairings, the cutoff
 defect and the open diagonal remain separate hypotheses.
+
+## Bound each output one matrix piece at a time
+
+[output_le](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalFiberOutput.lean)
+partitions the pairs over a fixed output by the piece of the second
+factor. Sum natural bounds for the corresponding rational summands
+and use the clearing identity to recover the selected output weight.
+
+[diagonal_output and mixed_output](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLinkOutput.lean)
+apply this argument to the actual piece definitions. The diagonal
+only requires squared norms at nonzero indices. For the mixed sum
+a bound on the signed pairing suffices because its upper bound is
+nonnegative. At zero the pairing uses the whole sum, elsewhere it
+uses the complement of the piece. These pairing estimates and their
+allocation to pairs remain to be constructed.
