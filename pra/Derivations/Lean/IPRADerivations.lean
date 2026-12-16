@@ -19261,3 +19261,4 @@ import IPRADerivations.Algebra.DividedPowers.EulerSecondCoordinate
 import IPRADerivations.Algebra.DividedPowers.EulerKummer
 import IPRADerivations.Algebra.DividedPowers.EulerNear
 import IPRADerivations.Algebra.DividedPowers.IndeterminateFactor
+import IPRADerivations.Algebra.DividedPowers.EulerNearStep
