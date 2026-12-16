@@ -19229,3 +19229,4 @@ import IPRADerivations.Algebra.DividedPowers.SepticScalarLeading
 import IPRADerivations.Algebra.DividedPowers.SepticQuarticModel
 import IPRADerivations.Algebra.DividedPowers.EulerAssociativity
 import IPRADerivations.Algebra.DividedPowers.EulerCancellation
+import IPRADerivations.Algebra.DividedPowers.EulerSecondCoordinate
