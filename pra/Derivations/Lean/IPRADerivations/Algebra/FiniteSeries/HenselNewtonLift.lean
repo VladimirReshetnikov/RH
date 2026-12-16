@@ -257,7 +257,7 @@ theorem coeff_add_sub_cancel_of_red (q F A B : PTm n) (hq : Γ ⊢[PRAAx] le one
   exact (sum_congr q F (.eqRefl _) (coeff_add_inverse q F B hq hB)).eqTrans
     (coeff_add_zero_of_red q F A hq hA)
 
-theorem coeff_eq_of_sub_zero (q F A B : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem coeff_eq_of_sub_zero_of_red (q F A B : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hA : Γ ⊢[PRAAx] coeffScale q F one A ≐ A)
     (hB : Γ ⊢[PRAAx] coeffScale q F one B ≐ B)
     (h : Γ ⊢[PRAAx] coeffSub q F A B ≐ coeffZero q F) :
@@ -1390,7 +1390,7 @@ theorem hensel_exact_root [ModularCoefficients] [UnitalCoefficients]
       (coeffMul q F R S (packedDeriv q F R S W M A) U) ≐ coeffZero q F :=
     hinvb.eqTrans ((mul_pair_congr q F R S hzk0 (.eqRefl _)).eqTrans (empty_left_product q F R S _))
   have hDerivU : Γ ⊢[PRAAx] coeffMul q F R S (packedDeriv q F R S W M A) U ≐ coeffUnit q F R S :=
-    (coeff_eq_of_sub_zero q F (coeffUnit q F R S)
+    (coeff_eq_of_sub_zero_of_red q F (coeffUnit q F R S)
       (coeffMul q F R S (packedDeriv q F R S W M A) U) pos
       (coeff_unit_one q F R S hq hF hR) (one_product q F R S _ _ pos) hSub0).eqSymm
   exact .andI hW_red (.andI hU_red (.andI hfW (.andI hDerivU hwc)))
@@ -1495,7 +1495,7 @@ theorem hensel_root_unique_at [ModularCoefficients] [UnitalCoefficients]
     refine (mul_pair_congr q F R S (.eqRefl _) (coeff_mul_comm q F R S G h pos hF)).eqTrans ?_
     refine (coeff_mul_assoc q F R S (coeffSub q F unit N) h G hq hF hR).eqSymm.eqTrans ?_
     exact (mul_pair_congr q F R S h1N_h (.eqRefl G)).eqTrans (empty_left_product q F R S G)
-  exact coeff_eq_of_sub_zero q F v w pos hv hw hh0
+  exact coeff_eq_of_sub_zero_of_red q F v w pos hv hw hh0
 
 /-- Uniqueness of Hensel lifts sharing the same base point `(w0, u0)` modulo `(z)` with `z^K = 0`. -/
 theorem hensel_root_unique [ModularCoefficients] [UnitalCoefficients]
