@@ -19878,6 +19878,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDuality
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSharpMinors
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobiRetraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantFeeGap
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGramDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedColumns
