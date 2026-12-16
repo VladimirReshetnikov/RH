@@ -19339,3 +19339,4 @@ import IPRADerivations.Algebra.DividedPowers.EulerLadder
 import IPRADerivations.Algebra.FiniteSeries.ProductTop
 import IPRADerivations.Algebra.DividedPowers.KummerLadder
 import IPRADerivations.Algebra.DividedPowers.KummerLadderConstant
+import IPRADerivations.Algebra.DividedPowers.KummerLadderFacts
