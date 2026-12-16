@@ -124,4 +124,34 @@ theorem velocity_add {D : A → A} {a x y z w X Y r s : A} (hD : IsDerivationAt 
 
 #print axioms velocity_add
 
+/-- Cleared closure of the addition law: the polynomial that must vanish is a
+combination of the two curve equations. -/
+theorem closure_polynomial (a x y z w : A) :
+    numY a x y z w ^ 2 + a * den x z * numX a x y z w * numY a x y z w -
+        den x z ^ 4 * numX a x y z w - numX a x y z w ^ 3 =
+      (-a^4*x*z^3 - a^3*w*x^2*z^3 - 7*a^3*w*x*z^2 - a^3*w*z - a^3*y*z^3 - a^2*w^2*x^2*z^2 - 10*a^2*w^2*x*z - a^2*w^2 - 6*a^2*w*y*z^2 + a^2*x^2*z^5 + a^2*x*z^4 + a^2*x*z^2 + a^2*z - 4*a*w^3*x - 12*a*w^2*y*z - 12*a*w*x^2*z^2 - 12*a*w*x*z^3 - 12*a*w*x*z - 12*a*w*z^2 - 8*w^3*y - 12*w^2*x^2*z - 12*w^2*x*z^2 - 12*w^2*x - 12*w^2*z + x^2*z^6 + 6*x^2*z^4 + 9*x^2*z^2 + 6*x*z^5 + 20*x*z^3 + 6*x*z + 9*z^4 + 6*z^2 + 1) * (y ^ 2 + a * x * y - x - x ^ 3) +
+      (-a^4*x^3*z - a^3*w*x^3 - a^3*x^2*y*z - 2*a^2*w*x^2*y - 5*a^2*x^4*z - a^2*x^3*z^2 - a^2*x^3 - 5*a^2*x^2*z - 4*a*w*x^4 - 4*a*w*x^2 - 4*a*x^3*y*z - 4*a*x*y*z - 8*w*x^3*y - 8*w*x*y + x^6*z^2 - 6*x^5*z - 6*x^4*z^2 - 3*x^4 - 4*x^3*z - 3*x^2*z^2 - 6*x^2 - 6*x*z + 1) * (w ^ 2 + a * z * w - z - z ^ 3) := by
+  unfold numX numY den
+  ring
+
+/-- The cleared sum of two points of the curve is on the curve. -/
+theorem curve_add {a x y z w X Y : A}
+    (h : y ^ 2 + a * x * y = x + x ^ 3) (k : w ^ 2 + a * z * w = z + z ^ 3)
+    (unit : IsUnit (den x z))
+    (hX : den x z ^ 2 * X = numX a x y z w) (hY : den x z ^ 3 * Y = numY a x y z w) :
+    Y ^ 2 + a * X * Y = X + X ^ 3 := by
+  have c := closure_polynomial a x y z w
+  rw [show y ^ 2 + a * x * y - x - x ^ 3 = 0 by linear_combination h,
+    show w ^ 2 + a * z * w - z - z ^ 3 = 0 by linear_combination k,
+    mul_zero, mul_zero, add_zero] at c
+  set L := den x z
+  set U := numX a x y z w
+  set V := numY a x y z w
+  have key : L ^ 6 * (Y ^ 2 + a * X * Y) = L ^ 6 * (X + X ^ 3) := by
+    linear_combination c + (a * L * (L ^ 3 * Y) - L ^ 4 - ((L ^ 2 * X) ^ 2 + L ^ 2 * X * U + U ^ 2)) * hX
+      + (L ^ 3 * Y + V + a * L * U) * hY
+  exact (unit.pow 6).mul_left_cancel key
+
+#print axioms curve_add
+
 end LeanProofs.IPRA.Algebra.DividedPowers.Euler

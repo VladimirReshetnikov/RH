@@ -95,7 +95,11 @@ The forward direction is [velocity addition](EulerVelocityAddition.lean):
 for any map with the sum and product rules that kills the parameter,
 the cleared sum of points with velocities `r,s` has velocity `r+s`.
 No division is needed, so it holds in characteristic `p`, where
-multiplication by `p` gets velocity zero.
+multiplication by `p` gets velocity zero. The same module proves that
+the cleared sum is again on the curve (`curve_add`), by an explicit
+combination of the two curve equations. In the ordinary jet ring,
+[OrdinaryVelocity](OrdinaryVelocity.lean) applies both to the addition
+program `addX`, `addY` with the Euler derivation T d/dT.
 
 [The expressions](EulerExpressions.lean) have [initial value zero](EulerInitial.lean).
 The [tangent equations](EulerStep.lean) give the [next coefficient](EulerTableStep.lean).
