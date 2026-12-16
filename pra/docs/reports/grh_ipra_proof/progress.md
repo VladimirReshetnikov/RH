@@ -3866,3 +3866,17 @@ forms as well.
 [index_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJacobiIndex.lean)
 cancels the two copies of a positive border factor from that identity.
 The bordered matrix construction and its index data remain to be supplied.
+
+## Realize the border by adjoining extra coordinates
+
+The [lift and graph columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderColumns.lean)
+add a symmetric border C to the last Gram block. The triangular
+pairing contributes det C to the pairing determinant. The
+[correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderResidual.lean)
+uses the inverse of C to kill the cross term with the graph columns.
+
+The [ambient determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderAmbient.lean)
+still has absolute value |det C| when the original metric and
+uncorrected basis are unimodular. This works even when the bottom
+correction has denominators, because every pure border column is in
+the frame.
