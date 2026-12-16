@@ -192,4 +192,15 @@ private example [UniformOperation] {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) 
       neg (.all (lt (var 0) (op (Syn.shift N)) ⟶ var 0 ≐ var 0)) := by
   ipra_bdec using [Syn.shift, subst_op]
 
+-- Unfolding a formula can expose nested lets above and below a bounded binder.
+private def nestedLet {n : ℕ} (N : PTm n) :=
+  let k := succ N
+  Fm.all (let b := Syn.shift k
+          lt (var 0) b ⟶ (let i := var 0 + b
+                          i ≐ i))
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] nestedLet N ⋎ neg (nestedLet N) := by
+  ipra_bdec
+
 end LeanProofs.IPRA.Checks.BoundedInductTacticTests

@@ -200,6 +200,9 @@ private def shiftFm (e : Expr) : MetaM Expr :=
   mkAppM ``LeanProofs.ConciseIPRA.Fm.shift #[e]
 
 private def unfoldLocalLet? (e : Expr) : MetaM (Option Expr) := do
+  -- Unfolding a formula definition can expose a let directly in the expression.
+  if let .letE _ _ val body _ := e then
+    return some (body.instantiate1 val)
   if e.isFVar then
     if let some ldecl := (← getLCtx).find? e.fvarId! then
       return ldecl.value?

@@ -4152,3 +4152,15 @@ The [address calculation](../../../Derivations/Lean/IPRADerivations/Foundations/
 uses Euclidean uniqueness. The [Gaussian delta](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBlockDelta.lean)
 then splits over quotient and remainder. The trace probe and the leading
 minor argument import the general results and re-export the existing names.
+
+## Counting rational rank in field blocks
+
+[The block rank theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockRank.lean)
+counts the pivots of a primitive recursive scan. For a field of rational
+dimension h, a nonzero residual column contains an invertible h by h block.
+Correct the retraction by the residual so that it continues to fix the
+previous columns and its trace increases by h. At the end the computed
+rational projector and this retraction have the same trace. Thus both
+rank and nullity are multiples of h for any positive definite metric.
+The field law and block linearity of the concrete maps remain inputs.
+The proof uses bounded induction with the field law outside the invariant.

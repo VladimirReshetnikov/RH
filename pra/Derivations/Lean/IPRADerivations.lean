@@ -17723,6 +17723,14 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGaugeSize
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProgramNorms
 import IPRADerivations.Foundations.BlockCoordinates
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianBlockDelta
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSelector
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPivotLeft
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockUpdate
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockCorrection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockScan
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPrefix
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockInvariant
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
