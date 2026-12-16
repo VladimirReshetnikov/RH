@@ -123,4 +123,55 @@ theorem septic_root_coordinates (p b l : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms quarter_split
 #print axioms septic_root_coordinates
 
+section Scalar
+open LeanProofs.IPRA.Algebra.DividedPowers.Cleared (septic_zeta_square twist_fixed_zero)
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
+
+/-- A number `p ≥ 2` with `p ≡ 1 (mod 4)` exceeds `3`. -/
+theorem quarter_big (p : PTm n) (h2 : Γ ⊢[PRAAx] le two p) (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) :
+    Γ ⊢[PRAAx] lt (num 3) p := by
+  have split := quarter_split p mod4
+  refine .orE (zero_or_succ (quo p (num 4))) ?_ ?_
+  · let Δ := (quo p (num 4) ≐ zero) :: Γ
+    have e : Δ ⊢[PRAAx] num 4 * quo p (num 4) + one ≐ num 4 * zero + one :=
+      congrAdd (congrMul (.eqRefl _) Prf.hyp0) (.eqRefl _)
+    have e' : Δ ⊢[PRAAx] num 4 * zero + one ≐ one := by ipra_ring
+    have p1 : Δ ⊢[PRAAx] p ≐ one := split.wk.eqTrans (e.eqTrans e')
+    exact le_lt_absurd _ h2.wk (lt_congr p1.eqSymm (.eqRefl _) (num_lt (a := 1) (b := 2) (by decide)))
+  · let Δ := (quo p (num 4) ≐ succ (pred (quo p (num 4)))) :: Γ
+    have e : Δ ⊢[PRAAx] num 4 * quo p (num 4) + one ≐ num 4 * succ (pred (quo p (num 4))) + one :=
+      congrAdd (congrMul (.eqRefl _) Prf.hyp0) (.eqRefl _)
+    have r : Δ ⊢[PRAAx] num 4 * succ (pred (quo p (num 4))) + one ≐
+        num 4 + (num 4 * pred (quo p (num 4)) + one) := by
+      apply deriveNat; ipra_simps; ring
+    have l : Δ ⊢[PRAAx] lt (num 3) (num 4 * succ (pred (quo p (num 4))) + one) :=
+      le_congr (.eqRefl _) r.eqSymm (le_add_right (num 4) _)
+    exact lt_congr (.eqRefl _) (split.wk.eqTrans e).eqSymm l
+
+/-- The coordinates `1, 2, 3` of a square root of one vanish. -/
+theorem septic_root_coordinate_zero (p b l : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (miss : Γ ⊢[PRAAx] noRoot p (num 7))
+    (fix : Γ ⊢[PRAAx] coeffMul p (num 4) (weightedRoot p (num 63) one) zero
+      (coeffUnit p (num 4) (weightedRoot p (num 63) one) zero) b ≐ b)
+    (sq : Γ ⊢[PRAAx] coeffMul p (num 4) (weightedRoot p (num 63) one) zero
+      (coeffUnit p (num 4) (weightedRoot p (num 63) one) zero)
+      (coeffMul p (num 4) (weightedRoot p (num 63) one) zero b b) ≐
+        coeffUnit p (num 4) (weightedRoot p (num 63) one) zero)
+    (hl1 : Γ ⊢[PRAAx] le one l) (hl4 : Γ ⊢[PRAAx] lt l (num 4)) :
+    Γ ⊢[PRAAx] dvd p (entry b l) := by
+  have big := quarter_big p hp.andE₁ mod4
+  have e4 : Γ ⊢[PRAAx] two * two ≐ num 4 := by ipra_ring
+  have hodd : Γ ⊢[PRAAx] par p ≐ one :=
+    (LeanProofs.IPRA.DiophantineNumberTheory.FermatTwoSquares.mod4_parities
+      ((congrAp2 remF (.eqRefl p) e4).eqTrans mod4)).andE₁
+  have hz2 := septic_zeta_square p (quo p (num 4)) hp hodd miss big (quarter_split p mod4)
+  exact twist_fixed_zero p _ (entry b l) l hp big hz2 hl1 hl4
+    (septic_root_coordinates p b l hp mod4 fix sq hl4)
+
+end Scalar
+
+#print axioms quarter_big
+#print axioms septic_root_coordinate_zero
+
 end LeanProofs.IPRA.Algebra.FiniteSeries
