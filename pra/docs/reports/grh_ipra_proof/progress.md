@@ -4683,3 +4683,13 @@ frame separation hypothesis this gives a valid count.
 accounts for its cost in the local grid bound and computes the cutoff
 normalization. Coordinate ranges, separation, local sums and kernel
 estimates for the concrete tables are still inputs.
+
+## Pay only for the rank of the right projection
+
+[SchurSum.projected_rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurProject.lean)
+uses the number of independent columns selected in the right projector
+in place of the ambient dimension. Multiplication on the right is
+distributed before summing, so each scaled isometry contributes the
+trace of the projector times its scalar square. The left projector
+still acts by contraction. This does not yet exhibit the projections
+for the determinant application.
