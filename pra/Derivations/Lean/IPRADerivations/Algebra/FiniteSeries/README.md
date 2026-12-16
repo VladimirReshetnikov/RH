@@ -1158,6 +1158,8 @@ such jets are the scalar multiples given by the natural convolution.
 [ScalarJetProduct](ScalarJetProduct.lean) completes the product: the
 product of two scalar images is the scalar image of the convolution, the
 same jet for every relation.
+[ScalarJetPower](ScalarJetPower.lean) extends this to powers: the power of
+a scalar image is the scalar image of the convolution power `scalarPow`.
 
 ## Mapping a scaled action and returning a product
 
