@@ -1162,3 +1162,11 @@ realized actions whose multipliers have equal products agree modulo p row
 by row (`translated_compositions_agree`), also for the projected series
 at any width (`projected_width_compositions`), and one vanishes below M
 when the other does (`projected_composition_vanish`).
+
+[RamifiedLeading](RamifiedLeading.lean): for a multiplier s with s·s = −p
+whose projection at a width I vanishes, acting by a series f:
+`ramified_leading_product` proves that the projected series vanishes below
+p, that the projected multiplication by p has the scalar coefficient c·1
+at p² with c² ≡ 1, and that the coefficient β of the projected series at
+p satisfies β·β^p = ((q − 1)·c)·1; `ramified_scalar_nonzero`: a scalar
+β = b·1 then has b nonzero modulo p.

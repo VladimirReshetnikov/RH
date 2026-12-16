@@ -814,6 +814,7 @@ import IPRADerivations.Algebra.DividedPowers.InertScalarInputs
 import IPRADerivations.Algebra.DividedPowers.InertThetaScalars
 import IPRADerivations.Algebra.DividedPowers.NullSpeedVanishing
 import IPRADerivations.Algebra.DividedPowers.ProjectedCompositions
+import IPRADerivations.Algebra.DividedPowers.RamifiedLeading
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
