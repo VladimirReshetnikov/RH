@@ -5057,3 +5057,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Deciding the two representative comparisons
 
 [classTest_spec](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkedBits.lean) and [termTest_spec](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrderBits.lean) reflect the actual isomorphism and double action conditions into primitive-recursive bits. The formulas include the inverse, integrality, fixed columns and scalar equations. These supply predicates for the two minimum searches.
+
+## Searching the scores of bounded predicates
+
+[BoundedSyntax.minScore_le](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedScoreSearch.lean) bounds the computed minimum by the score of any admissible index. The predicate and the score have the same variables. All parameters except the index can be instantiated in a new context. A strict improvement over the cap yields a witness for the new score.
