@@ -4661,3 +4661,14 @@ uses this identity to replace the global product-grid estimate with
 individual bounds at each place. This applies when the address weights
 are a product on that grid. Constructing the packing, the product
 majorant and the local estimates for the actual terms remains open.
+
+## Normalize cutoff weights within a frame
+
+[Schur.normalized_shares](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurReduction.lean)
+constructs integer weights with a common positive denominator, including
+when a frame has zero total cutoff. After scaling, the weights sum to
+at most one kernel value per frame at a given coset and lattice address.
+[Schur.frame_count](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurFrameCount.lean)
+allows any bounded code distinguishing the frames in each such fiber.
+Realizing the separation and bounding the actual coefficients by these
+weights are still required.
