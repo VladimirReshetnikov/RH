@@ -22,7 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkRatio (terminal_diagonal
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def decayWith (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : PTm n)
+def decayCases (T : OrbitTests n) (U X : PTm 2) (G H A N m s v b y K x I q f : PTm n)
     (terminal : Fm PTm n) (test : PTm n → Fm PTm n) :=
   let i := T.selected U G H A N m s b y
   let P := multiplier T.rank b T.level T.fixerArg i v
@@ -34,8 +34,12 @@ def decayWith (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q 
       x z T.testArg b I (T.level*f)) ⋎
   (pieceTests U X T.fixer (remainder T.closed) G H A N m s K y
     x z T.testArg P b (pw b (num 4)) (pw b (num 4)+one) I (T.level*f) ⋏
-    le one T.cosetCount ⋏ cosets inv T.fixer T.coset N T.cosetCount u z ⋏
     test i)
+
+def decayWith (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : PTm n)
+    (terminal : Fm PTm n) (test : PTm n → Fm PTm n) :=
+  T.decayCases U X G H A N m s v b y K x I q f terminal fun i =>
+    le one T.cosetCount ⋏ cosets inv T.fixer T.coset N T.cosetCount u (pairT i T.fixerArg) ⋏ test i
 
 def decay (T : OrbitTests n) (U inv X : PTm 2) (G H A N m s v b y u K x I q f : PTm n)
     (terminal : Fm PTm n) :=

@@ -3053,3 +3053,17 @@ and the individual action laws supply the stabilizer identities.
 applies this to all widths up to the rank bound. This needs the
 bounded coordinate readings, invariance and the matrix evaluation
 at the vacant place. No separate extension tables are required.
+
+## Apply the computed assignment to the orbit estimate
+
+[forms_of_assignment](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitAssignment.lean)
+builds the coset bound, reads the modulus and width count, and uses
+the first vacancy for all the tests on the open branch. The assignment
+alphabet is determined by the field size and the largest width.
+
+[check_from_assignment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicAssignment.lean)
+also supplies the rank and initial-assignment bounds. The dimension
+comparison still needs the mass and cardinality estimates. In the
+proper-assignment branch the geometric inputs are the action laws,
+bounded readings, invariance and matrix evaluation. The estimates
+on the sums in both branches remain to be proved.

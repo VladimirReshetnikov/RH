@@ -38,7 +38,7 @@ theorem decay_of_forms {T : OrbitTests n} {W : KernelWitness} {length U inv X : 
     (hq : Γ ⊢[PRAAx] LeanProofs.IPRA.AnalyticNumberTheory.Primes.prime T.fieldSize)
     (h : Γ ⊢[PRAAx] T.formTests W length U inv X G H A N m s v b y u K x I q f terminal) :
     Γ ⊢[PRAAx] (T.screened W length).decay U inv X G H A N m s v b y u K x I q f terminal := by
-  dsimp only [formTests,decayWith] at h
+  dsimp only [formTests,decayWith,decayCases] at h
   ipra_rcases h as full | ⟨openSum,nonempty,cosets,size,read,blocks⟩ with [hq]
   · exact .orI₁ full
   · exact .orI₂ (.andI openSum (.andI nonempty (.andI cosets
