@@ -2049,3 +2049,16 @@ u tr(D²) ≤ tr(D)². Alternatively, with k source columns, a nonsingular
 symmetric source form and E = s W† W − I, it suffices to show
 u ≤ k − tr(E²). Both tests use the projector on the accepted columns.
 The estimates for an actual W and the joint budget remain open.
+
+## The auxiliary lifting lemma and its converse
+
+[The lift bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelLift.lean)
+applies to p-integral combinations W = CT of the given rows with WY = 0
+and WZ integral and nonsingular. The filtered defect is at most the
+valuation of det(WZ). [The minimizing coefficients](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOptimalKernelLift.lean)
+use the last c rows of a Smith transform after filtering. They satisfy
+the same test and attain the defect exactly.
+[The fee comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantKernelLift.lean)
+transfers both results to the ordinary determinant price. This identifies
+the optimum for fixed rows. Its weighted sum for the intended rows still
+needs an upper bound.
