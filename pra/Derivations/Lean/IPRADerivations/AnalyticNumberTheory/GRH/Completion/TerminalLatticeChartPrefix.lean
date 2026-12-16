@@ -10,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeChart
 
 open_ipra
+open LeanProofs.IPRA.Analysis.RationalRectangularProduct (table_ext)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Signum (sg)
@@ -33,25 +34,8 @@ open TerminalLatticeDescent (hankel_rank hankel_integral loss subst_loss)
 open RationalDeterminantPrimeIntegral (integral integral_sum integralTerms integral_multiply)
 local notation "vp" => RationalPrimeValuation.value
 local notation "prod" => RationalArithmetic.multiply
-open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded entry_congr)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_decode)
-open GaussianRationalFiberVandermonde (rowBody tableBody table_body_at table_row)
 open TerminalTraceRecovery (hankelBody tail tailBody recover)
 open TerminalIndexedMatrix (sameRow)
-
-theorem table_ext (f : PTm 3) (m K x y : PTm n)
-    (h : Γ ⊢[PRAAx] same (table f m K x) (table f m K y) m K) :
-    Γ ⊢[PRAAx] table f m K x ≐ table f m K y := by
-  apply sequence_congr_bounded
-  ipra_enter [hi] with [h] using [subst_same,GaussianRationalFiberVandermonde.subst_table]
-  ipra_scope i sh Δ shifting [m,K,x,y]
-  refine (table_body_at f K' x' i).eqTrans (Prf.eqTrans ?_ (table_body_at f K' y' i).eqSymm)
-  apply sequence_congr_bounded
-  ipra_enter [hj] with [hi,h] using [subst_same,GaussianRationalFiberVandermonde.subst_table]
-  have r := get h hi hj
-  exact (sequence_decode (rowBody f) hj).eqSymm.eqTrans
-    ((entry_congr (table_row f _ _ _ _ hi).eqSymm (.eqRefl _)).eqTrans
-      (r.eqTrans ((entry_congr (table_row f _ _ _ _ hi) (.eqRefl _)).eqTrans (sequence_decode _ hj))))
 
 def extendsTrace (T U m : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift m + Syn.shift m) ⟶
