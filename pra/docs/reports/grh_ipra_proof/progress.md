@@ -3100,3 +3100,19 @@ tests. [fields_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumb
 specializes the proof to the precision already used for the dimension
 comparison. The first of these two primes determines the residue field
 for the orbit tests.
+
+## Reduce the orbit test to transport and two moment estimates
+
+[check_from_matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicRankCases.lean)
+uses the dimension comparison, the first prime, and two ambient
+matrix actions. [cases_of_matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitRankCases.lean)
+splits at the rank of the maximizing assignment. A full assignment
+needs the scalar labels, diagonal bound and residual sum. A partial
+one needs the open sum. The calculations at its first vacant place
+now supply every minor test.
+
+[matrixLaws_of_adjoint](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitDualAction.lean)
+reduces the action hypotheses to two transport identities and DᵀE = I.
+Pairing with the coordinate vectors proves EᵀD = I and hence cancellation
+for the other action. This still requires a realization of the transports
+and a proof of the weighted moment bounds.
