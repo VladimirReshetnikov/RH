@@ -1,4 +1,4 @@
-import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurCancellation
+import IPRADerivations.Combinatorics.WeightedTests.SpreadSchurVarying
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurCoefficients
 
 /-! # A projected operator sum with two frame cutoffs
@@ -26,9 +26,7 @@ variable {H m L Q Z N f w x D R : PTm n} {c F : PTm 2}
 def program (s t : Direction n) (c F : PTm 2) (N f w x D R : PTm n) : SchurSum n :=
   ⟨c,F,s.body,t.body,N,w,x,s.args N f,t.args N f,s.den N*t.den N*D,R⟩
 
-def liftDir (s : Direction n) : Direction (n+1) :=
-  ⟨s.tag,s.addr,s.frame,s.cutoff,s.kernel,Syn.shift s.z,Syn.shift s.a,
-    Syn.shift s.h,Syn.shift s.v,Syn.shift s.m,Syn.shift s.q⟩
+abbrev liftDir (s : Direction n) := s.up
 
 def localPrices (s t : Direction n) (c : PTm 2) (N f w D R : PTm n) :=
   let i := var (n := n+1) 0

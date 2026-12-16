@@ -26,6 +26,31 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {m b P v d U V I J a N w y D R H L Q Z : PTm n} {c F : PTm 2}
 
+theorem minor_operator (r : PairRow n) (x : Cut n) (p : SchurSum n)
+    (sh : Γ ⊢[PRAAx] symmetric H m) (ph : Γ ⊢[PRAAx] positivePivots H m)
+    (left : Γ ⊢[PRAAx] orthProjector H L m) (right : Γ ⊢[PRAAx] orthProjector H Q m)
+    (rep : Γ ⊢[PRAAx] p.represents H m L Q Z)
+    (hp : Γ ⊢[PRAAx] le one P) (hn : Γ ⊢[PRAAx] le one r.N)
+    (hx : Γ ⊢[PRAAx] le one x.minor) (hv : Γ ⊢[PRAAx] le one v)
+    (par : Γ ⊢[PRAAx] parameters b r.M r.N a r.f)
+    (hj : Γ ⊢[PRAAx] le one x.rank)
+    (even : Γ ⊢[PRAAx] r.k ≐ two*quo r.k two)
+    (small : Γ ⊢[PRAAx] le x.term (pw r.N r.f*x.minor))
+    (index : Γ ⊢[PRAAx] x.index ≐ I*J)
+    (dim : Γ ⊢[PRAAx] le d (pw b (two*(r.k*r.f))))
+    (low : Γ ⊢[PRAAx] le v (pw b (num 4*(r.k*r.f))))
+    (scale : Γ ⊢[PRAAx] le (U*V*(p.R*selectedRank H Q m m)) (pw b (num 3*(r.k*r.f))*p.D))
+    (direct : Γ ⊢[PRAAx] massBound r.M b x.rank r.k r.f x.minor d U I p.forward)
+    (inverse : Γ ⊢[PRAAx] massBound r.M b x.rank r.k r.f x.minor d V J p.reverse) :
+    Γ ⊢[PRAAx] r.localSize x H Z m P v (pw b (r.k*r.f)) (pw r.N (r.k*r.f)*(P*d)) := by
+  have hm := le_trans (pw_one_le (le_trans Common.one_le_two par.andE₁) _) par.andE₂.andE₂.andE₂.andE₁
+  have charge := r.minor_charge x p P par hj even small index dim low scale direct inverse
+  have cost := r.peak_price x charge.andE₂.andE₂.andE₁ charge.andE₂.andE₂.andE₂
+  refine .andI (le_congr (.eqRefl _) (mul_assoc v P _).eqSymm
+    (Common.one_le_mul _ _ hv (r.gauge_pos x hp hm hn hx))) ?_
+  unfold localGauge at cost
+  exact p.projected_rank sh ph left right rep (le_congr (by ipra_ring) (.eqRefl _) cost)
+
 theorem minor_program (r : PairRow n) (x : Cut n) (s t : Direction n)
     (sh : Γ ⊢[PRAAx] symmetric H m) (ph : Γ ⊢[PRAAx] positivePivots H m)
     (left : Γ ⊢[PRAAx] orthProjector H L m) (right : Γ ⊢[PRAAx] orthProjector H Q m)
@@ -47,14 +72,10 @@ theorem minor_program (r : PairRow n) (x : Cut n) (s t : Direction n)
     Γ ⊢[PRAAx] r.localSize x H Z m P v (pw b (r.k*r.f)) (pw r.N (r.k*r.f)*(P*d)) := by
   let p := SchurSum.program s t c F N r.f w y D R
   have rep : Γ ⊢[PRAAx] p.represents H m L Q Z := SchurSum.from_local s t pos iso coeff eq
-  have hm := le_trans (pw_one_le (le_trans Common.one_le_two par.andE₁) _) par.andE₂.andE₂.andE₂.andE₁
-  have charge := r.minor_charge x p P par hj even small index dim low (s.scale t N scale) direct inverse
-  have cost := r.peak_price x charge.andE₂.andE₂.andE₁ charge.andE₂.andE₂.andE₂
-  refine .andI (le_congr (.eqRefl _) (mul_assoc v P _).eqSymm
-    (Common.one_le_mul _ _ hv (r.gauge_pos x hp hm hn hx))) ?_
-  unfold localGauge at cost
-  exact p.projected_rank sh ph left right rep (le_congr (by ipra_ring) (.eqRefl _) cost)
+  exact r.minor_operator x p sh ph left right rep hp hn hx hv par hj even small index dim low
+    (s.scale t N scale) direct inverse
 
+#print axioms minor_operator
 #print axioms minor_program
 
 end LeanProofs.IPRA.Analysis.PairedDiscriminants.PairRow

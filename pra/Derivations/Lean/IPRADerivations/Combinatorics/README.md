@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **350 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **354 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -118,6 +118,7 @@ The [dimension bound](WeightedTests/SpreadSchurSpace.lean) pays for
 The [common denominators cancel](WeightedTests/SpreadSchurCancellation.lean)
 when comparing two directions.
 A [scalar inequality](WeightedTests/SpreadSchurScalar.lean) gives [Cauchy–Schwarz for majorants](WeightedTests/SpreadSchurMajorant.lean). Apply it to [two cutoffs](WeightedTests/SpreadSchurCutPair.lean) with [reciprocal weights](WeightedTests/SpreadSchurReciprocal.lean) and [clear the denominators](WeightedTests/SpreadSchurBalance.lean).
+Reindex [positive terms](WeightedTests/SpreadSchurPullback.lean) into a [scaled row](WeightedTests/SpreadSchurAlign.lean). [Exchange the sums](WeightedTests/SpreadSchurSlices.lean) to use [a separate frame grid at each node](WeightedTests/SpreadSchurVarying.lean).
 [The squared maximum](WeightedTests/SpreadGaugeMaximum.lean) computes the scaled gauge.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.

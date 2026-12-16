@@ -4709,3 +4709,9 @@ and the open cell argument remain to be supplied.
 [Samples.computed_prices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurRowBound.lean) constructs the rational coefficients in the finite Schur estimate. A bound on the absolute value of each signed sample and a comparison of the forward and reverse weights imply the squared entry estimate by finite Cauchy–Schwarz. Reciprocal weights satisfy the comparison identically after clearing denominators, even at zero.
 
 The application still needs to construct the sample tables, control the two weighted sums by the frame tables, and match the resulting operator to the orbit data.
+
+## Schur estimates with changing grids
+
+[PairRow.minor_mixture](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSchurMixture.lean) estimates the minor-dominated branch for a signed matrix quadrature. Reindex the positive terms of each of its two energies separately, then sum first over orbit terms at a fixed node. The two lists of nodes can differ in size. Each node may use its own lattice frame and normalized cutoff. The bound uses the sum of their individual costs.
+
+Clamped phases with reciprocal weights satisfy both pointwise comparisons. Their values agree with the given phases in range. The orbit application still needs concrete grids, the maps on the positive supports, a bound on total cost, and the comparison of the projected operator with the required orbit sum.
