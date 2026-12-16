@@ -3152,3 +3152,14 @@ give the queries and disjoint block encoding for arbitrary lists.
 [ColumnLabelBounds](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/ColumnLabelBounds.lean)
 supplies the corresponding square matrix bounds. The proof for
 bordering a filling still lives with the determinant construction.
+
+## Enumerate the exceptional images at the stated capacity
+
+[hit_of_tables](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadImageProduct.lean)
+packs two arbitrary length-f tables with moduli q and r and a group
+index below B into a list of length (qr)^f B. Integer division reads
+the three inputs back. [off_image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitExceptions.lean)
+shows that the residual weight vanishes for any element obtained
+from this map, including repeated values. The scalar application
+requires an arithmetic map sending these data to the corresponding
+group element.
