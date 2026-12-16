@@ -109,8 +109,72 @@ theorem double_top_core (q F R S N A P s β ν lam0 : PTm n) (hq : Γ ⊢[PRAAx]
   refine ⟨vanish_above_jet_congr q F N _ fB Lsq.1, (entry_congr fB (.eqRefl _)).eqTrans (Lsq.2.eqTrans lamsq),
     vanish_above_jet_congr q F N _ fV tot.1, (entry_congr fV (.eqRefl _)).eqTrans (tot.2.eqTrans (empty_add_empty _ _))⟩
 
+/-- Tops of the odd pair at `o = 2k + 1`, from the tops at `s` and `s'` with `s + s' = k + 1`. -/
+theorem odd_top_core (q F R S N P P' s s' β ν β' ν' τ0 k : PTm n) (hq : Γ ⊢[PRAAx] le two q)
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
+    (hB : Γ ⊢[PRAAx] jetVanishAbove q F N (fstT P) s) (hV : Γ ⊢[PRAAx] jetVanishAbove q F N (sndT P) s)
+    (hB' : Γ ⊢[PRAAx] jetVanishAbove q F N (fstT P') s') (hV' : Γ ⊢[PRAAx] jetVanishAbove q F N (sndT P') s')
+    (bt : Γ ⊢[PRAAx] entry (fstT P) s ≐ β) (vt : Γ ⊢[PRAAx] entry (sndT P) s ≐ ν)
+    (bt' : Γ ⊢[PRAAx] entry (fstT P') s' ≐ β') (vt' : Γ ⊢[PRAAx] entry (sndT P') s' ≐ ν')
+    (lead0 : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S β β')
+      (coeffScale q F (pred q) (coeffMul q F R S ν ν')) ≐ coeffZero q F)
+    (trail : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S ν β')
+      (coeffScale q F (pred q) (coeffMul q F R S ν' β)) ≐ τ0)
+    (trsq : Γ ⊢[PRAAx] coeffMul q F R S τ0 τ0 ≐ coeffUnit q F R S)
+    (hk : Γ ⊢[PRAAx] s + s' ≐ succ k)
+    (range : Γ ⊢[PRAAx] lt (succ (succ (succ (k + k)))) N) :
+    (Γ ⊢[PRAAx] jetVanishAbove q F N (fstT (oddPair q F R S N P P')) (succ (k + k))) ∧
+    (Γ ⊢[PRAAx] entry (fstT (oddPair q F R S N P P')) (succ (k + k)) ≐ coeffZero q F) ∧
+    (Γ ⊢[PRAAx] jetVanishAbove q F N (sndT (oddPair q F R S N P P')) (succ (k + k))) ∧
+    (Γ ⊢[PRAAx] entry (sndT (oddPair q F R S N P P')) (succ (k + k)) ≐ coeffUnit q F R S) := by
+  have q1 := le_trans Common.one_le_two hq
+  let B := fstT P
+  let V := sndT P
+  let D := fstT P'
+  let U := sndT P'
+  let o := succ (k + k)
+  have ro : Γ ⊢[PRAAx] lt o N := le_trans (le_succ_self _) (le_trans (le_succ_self _) range)
+  have ro1 : Γ ⊢[PRAAx] lt (succ o) N := le_trans (le_succ_self _) range
+  have twice : Γ ⊢[PRAAx] (s + s') + (s + s') ≐ succ (succ (k + k)) :=
+    (congrAdd hk hk).eqTrans (by ipra_ring)
+  have rss : Γ ⊢[PRAAx] lt (s + s') N :=
+    lt_of_le_of_lt (le_add_right _ _) (lt_congr twice.eqSymm (.eqRefl _) ro1)
+  have comm : Γ ⊢[PRAAx] s' + s ≐ s + s' := add_comm _ _
+  -- leading jet
+  have BD := mul_top q F R S N q1 hB hB' bt bt' rss
+  have VU := mul_top q F R S N q1 hV hV' vt vt' rss
+  have sVU := scale_top q F N (pred q) VU.1 VU.2 rss
+  have L := add_top q F N BD.1 sVU.1 BD.2 sVU.2 rss
+  have Lk : Γ ⊢[PRAAx] jetVanishAbove q F N (leadingJet q F R S N B V D U) k :=
+    vanish_above_pred q F N _ k (vanish_above_congr q F N _ hk L.1)
+      ((entry_congr (.eqRefl _) hk.eqSymm).eqTrans (L.2.eqTrans lead0))
+  have rkk : Γ ⊢[PRAAx] lt (k + k) N := le_trans (le_succ_self _) ro
+  have Lsq := mul_top q F R S N q1 Lk Lk (.eqRefl _) (.eqRefl _) rkk
+  have fB : Γ ⊢[PRAAx] fstT (oddPair q F R S N P P') ≐
+      jetMul q F R S N (leadingJet q F R S N B V D U) (leadingJet q F R S N B V D U) := fst_pair _ _
+  -- trailing jet
+  have VD := mul_top q F R S N q1 hV hB' vt bt' rss
+  have UB := mul_top q F R S N q1 hV' hB vt' bt (lt_congr comm.eqSymm (.eqRefl _) rss)
+  have UB1 := vanish_above_congr q F N _ comm UB.1
+  have UB2 := (entry_congr (.eqRefl _) comm.eqSymm).eqTrans UB.2
+  have sUB := scale_top q F N (pred q) UB1 UB2 rss
+  have Tr := add_top q F N VD.1 sUB.1 VD.2 sUB.2 rss
+  have Trsq := mul_top q F R S N q1 Tr.1 Tr.1 (Tr.2.eqTrans trail) (Tr.2.eqTrans trail)
+    (lt_congr twice.eqSymm (.eqRefl _) ro1)
+  have T1 := vanish_above_congr q F N _ twice Trsq.1
+  have T2 := (entry_congr (.eqRefl _) twice.eqSymm).eqTrans (Trsq.2.eqTrans trsq)
+  have fV : Γ ⊢[PRAAx] sndT (oddPair q F R S N P P') ≐
+      lowerJet N (jetMul q F R S N (trailingJet q F R S N B V D U) (trailingJet q F R S N B V D U)) :=
+    snd_pair _ _
+  have W1 := lower_vanish_above q F N _ o _ T1 range
+  have W2 := (lower_jet_at N _ o ro).eqTrans T2
+  refine ⟨vanish_above_jet_congr q F N _ fB (jet_vanish_above_mono q F N _ Lsq.1 (le_succ_self _)),
+    (entry_congr fB (.eqRefl _)).eqTrans (jet_vanish_above_at _ _ _ _ _ _ Lsq.1 ro (le_refl _)),
+    vanish_above_jet_congr q F N _ fV W1, (entry_congr fV (.eqRefl _)).eqTrans W2⟩
+
 #print axioms mul_top
 #print axioms add_top
 #print axioms double_top_core
+#print axioms odd_top_core
 
 end LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
