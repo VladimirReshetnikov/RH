@@ -4234,3 +4234,13 @@ that block is singular. The difference in the term hypothesis uses this
 particular coordinate. Identifying it with the preceding field minor
 would require more than equality of norms. The metric, frame equations
 and norm data remain assumptions.
+
+## A rational determinant for the solved difference
+
+[TracePair.coupled_norm](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoupledNorm.lean)
+writes the norm of the solved difference as a determinant of twice
+the frame dimension. The diagonal blocks are the frame and its adjoint.
+Each off-diagonal block is zero except for the final scalar block
+`−N I`. This bypasses identification of the previous field minor when
+computing the term norm. Integrality and the square-root calculation
+are separate issues.

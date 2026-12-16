@@ -17775,6 +17775,15 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTrailingColumn
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTrailingSolution
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTrailingAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledTrailing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalAdjointInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTrailingProduct
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledStar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTrailingValue
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledCorner
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledNorm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
