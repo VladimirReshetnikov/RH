@@ -4907,3 +4907,7 @@ The separation step now receives the scalar divisibility equation directly. It r
 ## The integral skew equation for the isotropic correction
 
 [solve_integral](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSkewSystem.lean) constructs an integral skew matrix S with S P = Dᵀ X K when Pᵀ X is skew, D P = P K and X A P = X K, for integral P, X, A and D. The two actions allow separate rational coordinates on the domain and codomain. This is the algebraic step for the third comparison. Its use on frames still requires the residue quotient, the Gram identity and the adjugate relation on the relevant columns.
+
+## A central level transformation matching the top blocks
+
+[central_solution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCentralSolution.lean) constructs a level transformation carrying one split frame to another and fixing the reference. The proof cancels the positive level and nonsingular scalar action from the mixed Gram product to obtain the skew hypothesis on the quotient. The action has determinant one. The application still needs the top-block congruence, the adjugate identity on the quotient, and agreement on the lower and middle blocks.

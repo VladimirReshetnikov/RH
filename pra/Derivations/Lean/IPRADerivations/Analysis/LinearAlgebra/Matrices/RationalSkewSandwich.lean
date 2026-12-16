@@ -27,17 +27,20 @@ theorem cross_mul (P X A p r k : PTm n) :
   exact matEq_trans (matEq_symm (matMul_assoc _ X A k p r k))
     (matMul_congr_left A k r k (matMul_assoc T _ X k r p r))
 
-theorem sandwich (A : PTm n) (h : Γ ⊢[PRAAx] skew (cross P X p r) r) :
-    Γ ⊢[PRAAx] skew (cross (matMul P A p r p) (matMul X A p r p) p p) p := by
-  let T := transpose A r p
+theorem sandwich_rect (A k : PTm n) (h : Γ ⊢[PRAAx] skew (cross P X p r) r) :
+    Γ ⊢[PRAAx] skew (cross (matMul P A p r k) (matMul X A p r k) p k) k := by
   have zero := matEq_trans (matAdd_congr_matEq (matEq_symm (flip P X p r))
     (matEq_refl (cross P X p r) r r)) h
-  refine matEq_trans (matAdd_congr_matEq (matEq_trans (flip _ _ p p) (cross_mul X P A p r p))
-    (cross_mul P X A p r p)) ?_
-  refine matEq_trans (matEq_symm (matMul_add_left _ _ A p r p)) ?_
-  have inner := matEq_trans (matEq_symm (matMul_add_right T _ _ p r r))
-    (matEq_trans (matMul_congr_right T p r r zero) (matMul_zero_right p r r T))
-  exact matEq_trans (matMul_congr_left A p r p inner) (matMul_zero_left p r p A)
+  refine matEq_trans (matAdd_congr_matEq (matEq_trans (flip _ _ p k) (cross_mul X P A p r k))
+    (cross_mul P X A p r k)) ?_
+  refine matEq_trans (matEq_symm (matMul_add_left _ _ A k r k)) ?_
+  refine matEq_trans (matMul_congr_left A k r k ?_) (matMul_zero_left k r k A)
+  exact matEq_trans (matEq_symm (matMul_add_right _ _ _ k r r))
+    (matEq_trans (matMul_congr_right _ k r r zero) (matMul_zero_right k r r _))
+
+theorem sandwich (A : PTm n) (h : Γ ⊢[PRAAx] skew (cross P X p r) r) :
+    Γ ⊢[PRAAx] skew (cross (matMul P A p r p) (matMul X A p r p) p p) p :=
+  sandwich_rect A p h
 
 #print axioms sandwich
 
