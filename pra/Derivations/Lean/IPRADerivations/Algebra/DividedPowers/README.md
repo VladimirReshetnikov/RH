@@ -1170,3 +1170,13 @@ p, that the projected multiplication by p has the scalar coefficient c·1
 at p² with c² ≡ 1, and that the coefficient β of the projected series at
 p satisfies β·β^p = ((q − 1)·c)·1; `ramified_scalar_nonzero`: a scalar
 β = b·1 then has b nonzero modulo p.
+
+[RamifiedMultiplier](RamifiedMultiplier.lean): in the weighted packet
+X^(2I) = p·u with u = −j², j·b ≡ 1, the element (−b)·X^I is fixed by the
+unit, squares to −p and projects to zero at the width I, and the
+generator of the projected packet is nilpotent (`ramified_multiplier`).
+[RamifiedQuadratic](RamifiedQuadratic.lean): `ramified_quadratic_action`
+derives the first input of the ramified criterion, `scalarCurveAction`
+with its scalar b nonzero modulo p, from the action of w = √−p over the
+quadratic packet (ℤ/q)[w]/(w² + p) at a scalar parameter; b is the
+constant coordinate of the coefficient at p of that action.

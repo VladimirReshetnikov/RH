@@ -815,6 +815,8 @@ import IPRADerivations.Algebra.DividedPowers.InertThetaScalars
 import IPRADerivations.Algebra.DividedPowers.NullSpeedVanishing
 import IPRADerivations.Algebra.DividedPowers.ProjectedCompositions
 import IPRADerivations.Algebra.DividedPowers.RamifiedLeading
+import IPRADerivations.Algebra.DividedPowers.RamifiedMultiplier
+import IPRADerivations.Algebra.DividedPowers.RamifiedQuadratic
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
@@ -20336,6 +20338,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitivePower
 import IPRADerivations.Algebra.FiniteSeries.PrimeSquareVanishing
 import IPRADerivations.Algebra.FiniteSeries.SeedVanishing
 import IPRADerivations.Algebra.FiniteSeries.UnitCompositionVanishing
+import IPRADerivations.Algebra.FiniteSeries.EvaluationKernel
 import IPRADerivations.Algebra.FiniteSeries.SepticFrobenius
 import IPRADerivations.Algebra.DividedPowers.ProjectedSeptic
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.WeightedRootReduction

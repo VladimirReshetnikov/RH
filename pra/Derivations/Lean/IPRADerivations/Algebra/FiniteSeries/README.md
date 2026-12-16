@@ -1674,3 +1674,10 @@ with a series whose linear row is the primitive residue vanishes below q
 below M and G has no constant term and linear row an invertible scalar,
 the normalized series A vanishes below M (`vanish_of_unit_composition`,
 `zero_of_unit_power_scale`).
+
+[EvaluationKernel](EvaluationKernel.lean): a coefficient homomorphism
+commutes with the evaluation of integer coefficients at a point
+(`coeff_map_packed_eval`); the evaluation of two coefficients at zero is
+the scalar of the first (`packed_eval_two_origin`); a homomorphism that
+sends the point to zero sends a₀ + a₁·X to a₀·1 (`null_point_constant`,
+`null_point_image`).
