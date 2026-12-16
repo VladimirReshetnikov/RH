@@ -172,9 +172,142 @@ theorem odd_top_core (q F R S N P P' s s' β ν β' ν' τ0 k : PTm n) (hq : Γ 
     (entry_congr fB (.eqRefl _)).eqTrans (jet_vanish_above_at _ _ _ _ _ _ Lsq.1 ro (le_refl _)),
     vanish_above_jet_congr q F N _ fV W1, (entry_congr fV (.eqRefl _)).eqTrans W2⟩
 
+section Parity
+
+omit [Coefficients] in
+theorem rem_double (m : PTm n) : Γ ⊢[PRAAx] rem (m + m) two ≐ zero :=
+  (div_mod_unique_at (x := m + m) (d := two) (c := one) (q := m) (r := zero) (.eqRefl _) (by ipra_ring)
+    (le_trans Common.one_le_two (le_refl two))).andE₂
+
+omit [Coefficients] in
+theorem rem_double_succ (m : PTm n) : Γ ⊢[PRAAx] rem (succ (m + m)) two ≐ one :=
+  (div_mod_unique_at (x := succ (m + m)) (d := two) (c := one) (q := m) (r := one) (.eqRefl _) (by ipra_ring)
+    (le_refl two)).andE₂
+
+omit [Coefficients] in
+theorem rem_succ_of_zero {m : PTm n} (h : Γ ⊢[PRAAx] rem m two ≐ zero) : Γ ⊢[PRAAx] rem (succ m) two ≐ one := by
+  have dm := (div_mod_at (Γ := Γ) (x := m) (y := two) (c := one) (.eqRefl _)).andE₁
+  refine (div_mod_unique_at (x := succ m) (d := two) (c := one) (q := quo m two) (r := one) (.eqRefl _) ?_
+    (le_refl two)).andE₂
+  exact (congrSucc (dm.eqTrans (congrAdd (.eqRefl _) h))).eqTrans (by ipra_ring)
+
+omit [Coefficients] in
+theorem rem_succ_of_one {m : PTm n} (h : Γ ⊢[PRAAx] rem m two ≐ one) : Γ ⊢[PRAAx] rem (succ m) two ≐ zero := by
+  have dm := (div_mod_at (Γ := Γ) (x := m) (y := two) (c := one) (.eqRefl _)).andE₁
+  refine (div_mod_unique_at (x := succ m) (d := two) (c := one) (q := succ (quo m two)) (r := zero) (.eqRefl _) ?_
+    (le_trans Common.one_le_two (le_refl two))).andE₂
+  exact (congrSucc (dm.eqTrans (congrAdd (.eqRefl _) h))).eqTrans (by ipra_ring)
+
+end Parity
+
+section Steps
+variable [ModularCoefficients]
+
+theorem top_double (q F R S N a P m : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw q F)) (h : Γ ⊢[PRAAx] topFm q F R S N P m)
+    (range : Γ ⊢[PRAAx] lt ((m * m + m * m) + (m * m + m * m)) N) :
+    Γ ⊢[PRAAx] topFm q F R S N (doublePair q F R S N (jetConst q F N a) P) (m + m) := by
+  have q1 := le_trans Common.one_le_two hq
+  have hAc := jet_const_vanish_above (Γ := Γ) q F N a
+  have idx : Γ ⊢[PRAAx] (m * m + m * m) + (m * m + m * m) ≐ (m + m) * (m + m) := by ipra_ring
+  have ev := rem_double (Γ := Γ) m
+  have tB := pick_zero (coeffUnit q F R S) (coeffZero q F) ev
+  have tV := pick_zero (coeffZero q F) (coeffUnit q F R S) ev
+  unfold topFm at h ⊢
+  have hB := h.andE₁
+  have hV := h.andE₂.andE₁
+  have bt := h.andE₂.andE₂.andE₁
+  have vt := h.andE₂.andE₂.andE₂
+  have lamE : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S (coeffUnit q F R S) (coeffUnit q F R S))
+      (coeffScale q F (pred q) (coeffMul q F R S (coeffZero q F) (coeffZero q F))) ≐ coeffUnit q F R S :=
+    (sum_congr _ _ (unit_square _ _ _ _ hq hF hR) ((scalar_right_congr _ _ _ (empty_left_product _ _ _ _ _)).eqTrans
+      (scalar_zero_vec _ _ _))).eqTrans (add_unit_zero q F R S hq hF hR)
+  have lamO : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S (coeffZero q F) (coeffZero q F))
+      (coeffScale q F (pred q) (coeffMul q F R S (coeffUnit q F R S) (coeffUnit q F R S))) ≐
+        coeffScale q F (pred q) (coeffUnit q F R S) :=
+    (sum_congr _ _ (empty_left_product _ _ _ _ _) (scalar_right_congr _ _ _ (unit_square _ _ _ _ hq hF hR))).eqTrans
+      (zero_scalar _ _ _ _ q1)
+  have nsq := neg_unit_square q F R S hq hF hR
+  ipra_cases (rem_two_cases (Γ := Γ) m) as [z,o] with [hB,hV,bt,vt,hAc,range,idx,tB,tV,lamE,lamO,nsq,hq,hF,hR]
+  · have core := double_top_core q F R S N (jetConst q F N a) P (m * m) _ _ _ hq hF hR hAc hB hV
+      (bt.eqTrans (pick_zero _ _ z)) (vt.eqTrans (pick_zero _ _ z)) (empty_left_product _ _ _ _ _) lamE
+      (unit_square _ _ _ _ hq hF hR) range
+    exact .andI (vanish_above_congr q F N _ idx core.1) (.andI (vanish_above_congr q F N _ idx core.2.2.1)
+      (.andI ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.1.eqTrans tB.eqSymm))
+        ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.2.2.eqTrans tV.eqSymm))))
+  · have core := double_top_core q F R S N (jetConst q F N a) P (m * m) _ _ _ hq hF hR hAc hB hV
+      (bt.eqTrans (pick_one _ _ o)) (vt.eqTrans (pick_one _ _ o)) (empty_product _ _ _ _ _) lamO nsq range
+    exact .andI (vanish_above_congr q F N _ idx core.1) (.andI (vanish_above_congr q F N _ idx core.2.2.1)
+      (.andI ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.1.eqTrans tB.eqSymm))
+        ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.2.2.eqTrans tV.eqSymm))))
+
+theorem top_odd (q F R S N P P' m : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F)
+    (hR : Γ ⊢[PRAAx] lt R (pw q F)) (h : Γ ⊢[PRAAx] topFm q F R S N P m)
+    (h' : Γ ⊢[PRAAx] topFm q F R S N P' (succ m))
+    (range : Γ ⊢[PRAAx] lt (succ (succ (succ ((m * m + m * m + m + m) + (m * m + m * m + m + m))))) N) :
+    Γ ⊢[PRAAx] topFm q F R S N (oddPair q F R S N P P') (succ (m + m)) := by
+  have q1 := le_trans Common.one_le_two hq
+  let k := m * m + m * m + m + m
+  have hk : Γ ⊢[PRAAx] m * m + succ m * succ m ≐ succ (m * m + m * m + m + m) := by ipra_ring
+  have idx : Γ ⊢[PRAAx] succ ((m * m + m * m + m + m) + (m * m + m * m + m + m)) ≐
+      succ (m + m) * succ (m + m) := by ipra_ring
+  have od := rem_double_succ (Γ := Γ) m
+  have tB := pick_one (coeffUnit q F R S) (coeffZero q F) od
+  have tV := pick_one (coeffZero q F) (coeffUnit q F R S) od
+  unfold topFm at h h' ⊢
+  have hB := h.andE₁
+  have hV := h.andE₂.andE₁
+  have bt := h.andE₂.andE₂.andE₁
+  have vt := h.andE₂.andE₂.andE₂
+  have hB' := h'.andE₁
+  have hV' := h'.andE₂.andE₁
+  have bt' := h'.andE₂.andE₂.andE₁
+  have vt' := h'.andE₂.andE₂.andE₂
+  -- `m` even: tops `(1, 0)` and `(0, 1)`
+  have leadE : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S (coeffUnit q F R S) (coeffZero q F))
+      (coeffScale q F (pred q) (coeffMul q F R S (coeffZero q F) (coeffUnit q F R S))) ≐ coeffZero q F :=
+    (sum_congr _ _ (empty_product _ _ _ _ _) ((scalar_right_congr _ _ _ (empty_left_product _ _ _ _ _)).eqTrans
+      (scalar_zero_vec _ _ _))).eqTrans (empty_add_empty _ _)
+  have trailE : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S (coeffZero q F) (coeffZero q F))
+      (coeffScale q F (pred q) (coeffMul q F R S (coeffUnit q F R S) (coeffUnit q F R S))) ≐
+        coeffScale q F (pred q) (coeffUnit q F R S) :=
+    (sum_congr _ _ (empty_left_product _ _ _ _ _) (scalar_right_congr _ _ _ (unit_square _ _ _ _ hq hF hR))).eqTrans
+      (zero_scalar _ _ _ _ q1)
+  -- `m` odd: tops `(0, 1)` and `(1, 0)`
+  have leadO : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S (coeffZero q F) (coeffUnit q F R S))
+      (coeffScale q F (pred q) (coeffMul q F R S (coeffUnit q F R S) (coeffZero q F))) ≐ coeffZero q F :=
+    (sum_congr _ _ (empty_left_product _ _ _ _ _) ((scalar_right_congr _ _ _ (empty_product _ _ _ _ _)).eqTrans
+      (scalar_zero_vec _ _ _))).eqTrans (empty_add_empty _ _)
+  have trailO : Γ ⊢[PRAAx] coeffAdd q F (coeffMul q F R S (coeffUnit q F R S) (coeffUnit q F R S))
+      (coeffScale q F (pred q) (coeffMul q F R S (coeffZero q F) (coeffZero q F))) ≐ coeffUnit q F R S :=
+    (sum_congr _ _ (unit_square _ _ _ _ hq hF hR) ((scalar_right_congr _ _ _ (empty_left_product _ _ _ _ _)).eqTrans
+      (scalar_zero_vec _ _ _))).eqTrans (add_unit_zero q F R S hq hF hR)
+  have nsq := neg_unit_square q F R S hq hF hR
+  have usq := unit_square q F R S hq hF hR
+  ipra_cases (rem_two_cases (Γ := Γ) m) as [z,o] with [hB,hV,bt,vt,hB',hV',bt',vt',range,hk,idx,tB,tV,
+    leadE,trailE,leadO,trailO,nsq,usq,hq,hF,hR]
+  · have z' := rem_succ_of_zero z
+    have core := odd_top_core q F R S N P P' (m * m) (succ m * succ m) _ _ _ _ _ k hq hF hR hB hV hB' hV'
+      (bt.eqTrans (pick_zero _ _ z)) (vt.eqTrans (pick_zero _ _ z)) (bt'.eqTrans (pick_one _ _ z'))
+      (vt'.eqTrans (pick_one _ _ z')) leadE trailE nsq hk range
+    exact .andI (vanish_above_congr q F N _ idx core.1) (.andI (vanish_above_congr q F N _ idx core.2.2.1)
+      (.andI ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.1.eqTrans tB.eqSymm))
+        ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.2.2.eqTrans tV.eqSymm))))
+  · have o' := rem_succ_of_one o
+    have core := odd_top_core q F R S N P P' (m * m) (succ m * succ m) _ _ _ _ _ k hq hF hR hB hV hB' hV'
+      (bt.eqTrans (pick_one _ _ o)) (vt.eqTrans (pick_one _ _ o)) (bt'.eqTrans (pick_zero _ _ o'))
+      (vt'.eqTrans (pick_zero _ _ o')) leadO trailO usq hk range
+    exact .andI (vanish_above_congr q F N _ idx core.1) (.andI (vanish_above_congr q F N _ idx core.2.2.1)
+      (.andI ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.1.eqTrans tB.eqSymm))
+        ((entry_congr (.eqRefl _) idx.eqSymm).eqTrans (core.2.2.2.eqTrans tV.eqSymm))))
+
+end Steps
+
 #print axioms mul_top
 #print axioms add_top
 #print axioms double_top_core
 #print axioms odd_top_core
+#print axioms top_double
+#print axioms top_odd
 
 end LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
