@@ -2909,8 +2909,20 @@ all with term prime, precision and degree:
    α^p = −α (Euler's criterion for −7,
    [SepticFrobenius](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SepticFrobenius.lean)).
 
-Still needed for `septicLeading`: the assembly at the algebra of
-x⁴ = 63, and the row at p² being a scalar prime to p. Commutation
+The assembly is
+[septic_prime_square](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticPrimeSquare.lean).
+In the algebra of `septicLeading` (x⁴ = 63 modulo p, parameter the
+generator x), the multiplication series of a prime term p in the
+classes 5, 13, 17 modulo 28 vanishes below p². This is the vanishing
+conjunct of `scalarLeading` at the index p². The commutation partners
+are the reductions of actions realized on Y
+([projected_realization](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ProjectedSeptic.lean)).
+The algebra of x⁴ = 63 at precision p^(p²+1) reduces to that of
+`septicLeading`
+([residue_weighted_root](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/WeightedRootReduction.lean)).
+
+Still needed for `septicLeading`: the row at p² being a scalar prime to
+p. Commutation
 cannot give the latter, since g^(p²) ≡ g and α^(p²) = α. It is the
 finite height of the formal group and needs a global degree bound: in
 the read-only reference it is the statement that θ(pz)/θ(z)^{p²} is a
