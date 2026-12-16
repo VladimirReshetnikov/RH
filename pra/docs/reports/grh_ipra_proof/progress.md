@@ -4134,3 +4134,14 @@ compute the two labels, joint discriminant power and two gauge powers from
 the sides. The original equalizer route still supplies the same rate inputs.
 The RH instance still needs valid cuts and integral block dimensions, as
 well as the pair selection and matrix norm estimates.
+
+## Reading both pair tables in the ordinary query
+
+[The orbit criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairPrograms.lean)
+takes two cut programs and uses their computed labels and powers at the
+selected level. The [individual entries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCutEntries.lean)
+follow from the lifted and diagonal comparisons. Given the row address
+and matching configuration at even exponent, the [two match lemmas](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProgramNorms.lean)
+reduce a positive contribution to two single-term norm tests with their
+own indices. The geometry providing these tests, the enumeration of
+rows, the reference moment and the projections are still required.

@@ -17716,6 +17716,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNearGauges
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairSubst
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutRates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutPrograms
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutEntries
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCutInputs
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProgramGains
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGaugeSize
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProgramNorms
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

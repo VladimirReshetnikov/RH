@@ -24,7 +24,7 @@ uses [the ordinary query precision](OrdinaryQueryUpperClock.lean).
 [The upper ratio](OrdinaryQueryUpperRatio.lean) reduces to the reverse volume and counts.
 [The direct frame bound](OrdinaryQueryFrameBound.lean) uses the coordinate count.
 [The gauge parameters](OrdinaryQueryGauge.lean) use the same prime.
-[The pair programs](OrdinaryQueryPairPrograms.lean) supply the two rate tests from equalizer data.
+[The pair programs](OrdinaryQueryPairPrograms.lean) read both rate tests from the lattice cuts.
 
 ## Module groups (by filename prefix)
 
