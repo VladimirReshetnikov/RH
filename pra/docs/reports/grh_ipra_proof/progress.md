@@ -5261,3 +5261,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Restrict a list by a bounded predicate
 
 [Filter refinement](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedRowFilter.lean) proves both directions of the membership rule for a refined row list, and supplies the test on every retained row. It applies to arbitrary numerical parameters and preserves the old filter value on passing rows.
+
+## Compute a filtered list without circular dependence on the decoder
+
+[The candidate formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkFilter.lean) uses the chart, the original term and the query. It does not refer to the final filter or the selected matrix decoder. [Filtering a list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMarkProgram.lean) therefore leaves only geometry and ordering for the six tests in a common parameter. In an ambient query the compiled test must specialize to the correct row formula. Showing that the ordinary pair tables provide such parameters and retain the required terms is still open.
