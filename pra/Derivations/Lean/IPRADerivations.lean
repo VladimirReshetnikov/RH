@@ -18517,6 +18517,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFactorReverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameInverseResidue
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameRelativeResidue
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetFilter
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetLabel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetMatch
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
