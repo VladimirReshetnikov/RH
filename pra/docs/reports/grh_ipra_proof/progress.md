@@ -4863,3 +4863,9 @@ The geometric argument must supply the actual constraint, the ambient columns af
 [An integral Eichler map](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerMap.lean) is now available over a rational split metric with integral middle form G = Hᵀ + H. The map has determinant one, preserves the metric, and differs from the identity by M times an explicitly computed integral matrix. An integral trace-one operator supplies H without division by two.
 
 The [action on stacked columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitColumnAction.lean) changes the middle coordinates by −M E J. The application still has to specialize the split coordinates, verify the frame stabilizer conditions and use the resulting alignment in the complement comparison.
+
+## Fix the reference frame and preserve its products
+
+[The split action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerFrame.lean) realizes the change of middle coordinates by a level transformation fixing every perpendicular reference frame with zero bottom block. The products with such a frame are unchanged.
+
+[Extend a Gram correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerTransport.lean) along a pair of coordinate maps intertwining the two projections. This retains one label per original column. [The stabilizer calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerTraceFrame.lean) works with the regular representation of an integral trace-one scalar. The arithmetic application must supply the scalar, the coordinate maps and a common choice of lift in each class.
