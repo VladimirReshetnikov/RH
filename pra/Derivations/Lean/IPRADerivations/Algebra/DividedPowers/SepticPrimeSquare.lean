@@ -44,22 +44,21 @@ variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoe
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The multiplication series of a prime in the classes 5, 13, 17 modulo 28 vanishes below `p²`
-in the algebra of `septicLeading`. -/
-theorem septic_prime_square (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (residue : Γ ⊢[PRAAx] septicSquareClass p) :
+in the algebra of `septicLeading`, at any length `d + 1 ≥ p²`. -/
+theorem septic_prime_square_at (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (hd : Γ ⊢[PRAAx] le one d)
+    (size : Γ ⊢[PRAAx] le (p * p) (succ d)) :
     let W := weightedRoot p (num 63) one
-    Γ ⊢[PRAAx] jetVanish p (num 4) (succ (p*p))
-      (scalarAction p (num 4) W zero (p*p) (basis p (num 4) one) p) (p*p) := by
+    Γ ⊢[PRAAx] jetVanish p (num 4) (succ d)
+      (scalarAction p (num 4) W zero d (basis p (num 4) one) p) (p*p) := by
   intro W
   have tests := septic_square_conditions_at hp residue
   have h2 := hp.andE₁
   have pos := le_trans Common.one_le_two h2
-  let d := p * p
   let k := succ d
   let q := pw p k
   let D : PTm n := num 4
   let R := weightedRoot q (num 63) one
-  have hd : Γ ⊢[PRAAx] le one d := Common.one_le_mul _ _ pos pos
   have hk : Γ ⊢[PRAAx] le one k := Common.one_le_succ d
   have hdk : Γ ⊢[PRAAx] lt d k := Common.lt_succ_of_le (le_refl d)
   have hq : Γ ⊢[PRAAx] le two q := le_trans h2 (le_base_pw hk)
@@ -80,7 +79,6 @@ theorem septic_prime_square (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       simpa using table_scalar_num c 1
     rw [one]
     ring
-  have size : Γ ⊢[PRAAx] le (p * p) (succ d) := le_succ_self _
   have main := projected_prime_square p k D R zero d a hp tests.andE₁ tests.andE₂ hk hd hdk hD hR root size
   -- align the reduced algebra and parameter with those of `septicLeading`
   have factor : Γ ⊢[PRAAx] q ≐ p * pw p (pred k) :=
@@ -93,6 +91,16 @@ theorem septic_prime_square (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_rw [eqU,eqA] at main using [subst_jetVanish,subst_scalarAction]
   exact main
 
+/-- The case `d = p²`: the vanishing conjunct of `septicLeading p (p*p) b`. -/
+theorem septic_prime_square (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) :
+    let W := weightedRoot p (num 63) one
+    Γ ⊢[PRAAx] jetVanish p (num 4) (succ (p*p))
+      (scalarAction p (num 4) W zero (p*p) (basis p (num 4) one) p) (p*p) := by
+  have pos := le_trans Common.one_le_two hp.andE₁
+  exact septic_prime_square_at p (p*p) hp residue (Common.one_le_mul _ _ pos pos) (le_succ_self _)
+
+#print axioms septic_prime_square_at
 #print axioms septic_prime_square
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
