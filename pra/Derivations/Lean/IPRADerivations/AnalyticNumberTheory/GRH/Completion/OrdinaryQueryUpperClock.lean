@@ -34,6 +34,13 @@ open SpreadLinkFactors (numerator denominator)
 open SpreadLinkRoot (weights)
 open SpreadLinkRatio (combined places lifts scale)
 
+theorem source_le_gap {n : ℕ} {Γ : List (Fm PTm n)} (x : PTm n) :
+    Γ ⊢[PRAAx] le (sourceRank x) (SpreadBesselScale.halfGap x) := by
+  have pos : Γ ⊢[PRAAx] le one (nearRank x) := pw_one_le Common.one_le_two _
+  have small : Γ ⊢[PRAAx] le (sourceRank x) (auxiliaryRank x) :=
+    Order.monus_le_of_le_add (by ipra_le! with [pos])
+  exact le_trans small (le_base_pw (Common.one_le_succ (num 7)))
+
 variable (r : Request) (t : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
 

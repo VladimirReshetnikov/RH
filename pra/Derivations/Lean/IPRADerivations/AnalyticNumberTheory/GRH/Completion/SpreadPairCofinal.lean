@@ -27,17 +27,21 @@ theorem even_rank {n : ℕ} {Γ : List (Fm PTm n)} {x : PTm n}
   unfold sourceRank PrimeRemainderAdmissibleRanks.auxiliaryRank
   exact LeanProofs.IPRA.Foundations.EvenDifference.three_power_sub _ (near_rank x hx)
 
-theorem capacity {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
+theorem floor_square {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
-    Γ ⊢[PRAAx] le (num 32000 * pw (succ (rank (nearRank x))) (num 9)) (sourceRank x) := by
+    Γ ⊢[PRAAx] le (num 62501 * num 62501) x := by
   let a := (atNear s x t).geometry.scale
   have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
   ipra_rcases cofinal_guards s x t floor as ⟨_,_,_,_,ax,ha,_⟩
   have pos : Γ ⊢[PRAAx] le one a := le_trans (by ipra_le!) ha
-  have square := le_trans (Common.mul_le_mul ha ha) (le_trans
+  exact le_trans (Common.mul_le_mul ha ha) (le_trans
     (le_congr (Common.pw_two a) (.eqRefl _) (pw_le_pw_exp pos (by ipra_le!))) ax)
-  have hx : Γ ⊢[PRAAx] le two x :=
-    le_trans (le_trans (by ipra_le!) ha) (le_trans (le_base_pw (Common.one_le_succ (num 2499))) ax)
+
+theorem capacity {Γ : List (Fm PTm 1)} (s : Inputs) (x t : PTm 1)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
+    Γ ⊢[PRAAx] le (num 32000 * pw (succ (rank (nearRank x))) (num 9)) (sourceRank x) := by
+  have square := floor_square s x t large
+  have hx : Γ ⊢[PRAAx] le two x := le_trans (by ipra_le!) square
   have bounds := admissible_rank_bounds x (le_trans Common.one_le_two hx)
   exact ninth_power square bounds.andE₂.andE₁ (near_rank x hx) bounds.andE₂.andE₂.andE₁
 

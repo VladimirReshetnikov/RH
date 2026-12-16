@@ -29,20 +29,28 @@ private theorem same_cost {c : PairData} {J u t W e v F : PTm n}
   ipra_rw [swap] using [Fibers.Rates.subst_localCosts]
   exact Fibers.Rates.localCosts_same ht he rows
 
-def projectedTests (S : Fibers.Reference) (a c : PairData)
+def projectionData (S : Fibers.Reference) (a c : PairData)
     (p back p' back' tag X C E C' E' L : PTm 2)
-    (H N s v b K k q r ρ f d z z' R x I B l w M Y T W J u V J' u' V' : PTm n) :=
+    (H N s b K k q r ρ f d z z' R x B l w M Y T W J u V J' u' V' : PTm n) :=
   let e := pw q f
   let idx := normData q r d (pw q (succ ρ)) (pw r (succ ρ)) f (space q d z) (space r d z') e
   le one T ⋏ allLabels tag N B K l ⋏
   S.moments M Y (succ ρ) (pw b (k*f)) W s ⋏
   (S.projection a.label a.rates.d p back J M u Y V T (succ ρ) b f ⋏
-    covers a.out J N u ⋏ a.rates.mixedRows a.label J u b (k*f) (q*r) (W*I) ⋏
+    covers a.out J N u ⋏
     a.selection true tag X (Listing.unlisted L) H s B N K J (T*s)
       (pw b (k*f)) u l w (Listing.data R N x)) ⋏
   (S.projection c.label c.rates.d p' back' J' M u' Y V' T (succ ρ) b f ⋏
-    covers c.out J' N u' ⋏ c.rates.sameRows c.label J' u' (pw e k) v (W*(N*(s*s))) ⋏
+    covers c.out J' N u' ⋏
     c.selection false tag X (threshold C E C' E') H s B N K J' (T*s) (pw b (k*f)) u' l w idx)
+
+def projectedTests (S : Fibers.Reference) (a c : PairData)
+    (p back p' back' tag X C E C' E' L : PTm 2)
+    (H N s v b K k q r ρ f d z z' R x I B l w M Y T W J u V J' u' V' : PTm n) :=
+  a.rates.mixedRows a.label J u b (k*f) (q*r) (W*I) ⋏
+  c.rates.sameRows c.label J' u' (pw (pw q f) k) v (W*(N*(s*s))) ⋏
+  projectionData S a c p back p' back' tag X C E C' E' L
+    H N s b K k q r ρ f d z z' R x B l w M Y T W J u V J' u' V'
 
 theorem common_of_projections {a c : PairData} {S : Fibers.Reference}
     {C E C' E' U tag X L p p' back back' : PTm 2}
@@ -59,16 +67,17 @@ theorem common_of_projections {a c : PairData} {S : Fibers.Reference}
     Γ ⊢[PRAAx] commonBounds C E C' E' U (byOutput tag X) L G H A N m s v b y K
       (groupData B s l w) k q r ρ f d z z' R x I := by
   unfold projectedTests at pairs
-  ipra_rcases pairs as ⟨hT,cover,mom,err,high⟩
+  ipra_rcases pairs as ⟨lowRows,highRows,raw⟩
+  unfold projectionData at raw
+  ipra_rcases raw as ⟨hT,cover,mom,err,high⟩
   have pos := le_trans Common.one_le_two hb
   have hn := Common.one_le_succ (Γ := Γ) ρ
-  have lo := Fibers.Rates.localCosts_mixed hb hM err.andE₂.andE₂.andE₁
-  have hi := same_cost (c := c) (pw_one_le pos (k*f)) (pw_one_le (pw_one_le hq f) k)
-    high.andE₂.andE₂.andE₁
+  have lo := Fibers.Rates.localCosts_mixed hb hM lowRows
+  have hi := same_cost (c := c) (pw_one_le pos (k*f)) (pw_one_le (pw_one_le hq f) k) highRows
   have mixed := Fibers.Reference.bounds hn hnb hk hb hf hT mom err.andE₁ err.andE₂.andE₁ lo
   have diag := Fibers.Reference.bounds hn hnb hk hb hf hT mom high.andE₁ high.andE₂.andE₁ hi
   exact common_of_estimates (a := a) (c := c) pos hs hp cover h
-    (.andI mixed err.andE₂.andE₂.andE₂) (.andI diag high.andE₂.andE₂.andE₂)
+    (.andI mixed err.andE₂.andE₂) (.andI diag high.andE₂.andE₂)
 
 #print axioms common_of_projections
 

@@ -3693,3 +3693,18 @@ and the common parameters. The gain and size tests for each row
 refer to those rates, including the separate moment at corank zero.
 The equalizer inputs, identification of the two classes, projections,
 local norm estimates and actual tables remain to be supplied.
+
+## Apply the frame ratio and computed pair programs at the ordinary query
+
+[orbit_from_pair_programs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairPrograms.lean)
+derives the two row estimates from the equalizer programs and the
+[explicit frame bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBound.lean).
+The coordinate count is the one used in the forward dimension comparison.
+The mixed estimate no longer calls for a reverse cardinality bound.
+[gauge_parameters_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGauge.lean)
+gives the gauge parameters from the same query and prime windows.
+
+The orbit conclusion remains conditional on the geometry, counts,
+coordinate and rank data, matrix transports, remaining orbit estimates,
+and the reference moment, projections and selection in projectionData.
+It does not yet imply the closed RH sentence.

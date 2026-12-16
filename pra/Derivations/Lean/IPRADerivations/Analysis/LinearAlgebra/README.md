@@ -311,6 +311,7 @@ turn these bounds into [both weighted tests](Matrices/RationalComputedPairTests.
 [The orbit estimate](Matrices/RationalComputedOrbit.lean) combines these tests for a single grouping.
 For a count scale P/L, the individual bounds use u/(v L). This keeps P and L exact.
 [Both projections](Matrices/RationalReferenceOrbit.lean) use the same reference table and fourth moment.
+Their geometric inputs are grouped in `projectionData`, separately from the two rate tests.
 [Common norm bounds](Matrices/RationalQuarterNorm.lean) control the cross terms in a sum.
 [The two size tests](Matrices/RationalFrameNorm.lean) accept a principal matrix and an error.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the

@@ -21,7 +21,7 @@ open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open FinalLevelPlaceCount (fullCount)
-open PrimeRemainderAdmissibleRanks (nearRank auxiliaryRank admissible_rank_bounds)
+open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCofinalPlaces (fixedPlaces)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase farCutoff windowWidth)
 open PrimeRemainderPlaceWeights (offWeight)
@@ -61,10 +61,7 @@ theorem upper_ratio_of_supply (r : Request) (t : PTm 1)
   have cap := upper_level_of_supply r t hN
   have price := coordinate_price_of_supply r t C (a + lifts ρ * f)
   have tests := (clocks_of_supply r t hN).andE₁
-  have pos : [r.supplyGuard t] ⊢[PRAAx] le one (nearRank x) := pw_one_le Common.one_le_two _
-  have small : [r.supplyGuard t] ⊢[PRAAx] le k (auxiliaryRank x) :=
-    Order.monus_le_of_le_add (by ipra_le! with [pos])
-  have gap := le_trans small (le_base_pw (Common.one_le_succ (num 7)))
+  have gap := source_le_gap (Γ := [r.supplyGuard t]) x
   ipra_enter [coord,room,vol,card] with [cap,price,tests,gap]
   have cost := (price.impE coord).impE (reverse_room tests.andE₁.andE₂.andE₂.andE₁ room)
   exact ratio_of_totals tests gap cap cost vol card
