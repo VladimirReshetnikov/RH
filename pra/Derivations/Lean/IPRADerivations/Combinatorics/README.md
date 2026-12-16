@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **303 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **306 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -75,6 +75,9 @@ moment and gain denominators in both the square and count bounds.
 [a volume estimate](WeightedTests/SpreadFrameVolume.lean) for
 [explicit frame factors](WeightedTests/SpreadFrameFactors.lean).
 [The frame ratio](WeightedTests/SpreadFrameRatio.lean) uses the full level power.
+[The computed frame bound](WeightedTests/SpreadFrameBound.lean) supplies the positive rank
+branch of the [mixed program](WeightedTests/SpreadMixedProgram.lean).
+The [same-class program](WeightedTests/SpreadSameProgram.lean) uses one common gain.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.
 [The first block](WeightedTests/SpreadFirstBlock.lean) detects scalar

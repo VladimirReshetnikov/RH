@@ -3544,3 +3544,18 @@ the comparison of dimensions. There is no reverse count assumption.
 This is a bound for the rational majorant. Applying it to matrix
 entries still requires the frame estimate for the entries. The
 same-class and open diagonal tests remain separate.
+
+## Compute the rates of both families of pairs
+
+[Frame.bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameBound.lean)
+proves the denominator positive and the explicit frame numerator
+small enough for the positive rank mixed branch. The identity term
+contains the actual unipotent order. The frame product is computed
+from the two clock terms, the base, the ranks and the place count.
+
+[mixedRows_scaled](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMixedProgram.lean)
+and [sameRows_program](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSameProgram.lean)
+compute all rates except the divisors from the rank, common parameters
+and per-pair integer multipliers. Inputs still include the correct
+program parameters, positive divisors and multipliers, and the
+label restriction for each rank.
