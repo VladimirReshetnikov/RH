@@ -5013,3 +5013,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Two admissible factors within a source class
 
 [double_of_factored](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDoubleAction.lean) turns the computed factorization into a pair of allowed maps, assuming congruent integral lifts, a definite common source form at level above two, a fixed first block and a source reference in the span of the fixed columns. The shear formula implies determinant one. Before identifying the classes, the middle block still gives an explicit transport between the source forms at the specified level.
+
+## Extending a fixed frame across different scalar actions
+
+[right_respects](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameScalarFactor.lean) proves scalar compatibility of the computed right factor when the transformations and representatives respect their respective actions. Thus a fixed frame gives a map between the two extended frames. Padding columns sent to the same top coordinates are fixed separately by the right factor.
