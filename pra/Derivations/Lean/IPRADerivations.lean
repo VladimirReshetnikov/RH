@@ -18599,6 +18599,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairingNonzero
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameTermLift
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermCompatibility
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanSupport
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermLists
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermSelection
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection

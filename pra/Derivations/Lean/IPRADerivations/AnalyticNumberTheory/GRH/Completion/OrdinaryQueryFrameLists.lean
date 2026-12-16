@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPairPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitFrameLists
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanConfig
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameMarks
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameBase
 
 
@@ -9,7 +9,11 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameBas
 
 The two masks fix the retained pairs. Compute both table lengths, the
 inputs for the rate programs, the four indices of each pair and the
-decoders for both projections. Each lattice count in the frame tests
+decoders for both projections. For each nonzero term, check its target
+row class and its lift at the residue specified by the output and that
+class. The block diagonal metric makes distinct classes orthogonal.
+A retained pair has positive pairing, hence two nonzero terms in a
+common class, with the same reduction and computed mark. Each lattice count in the frame tests
 is a count of individual terms, bounded by recovering short
 columns in a common integral form and differences in three lattices.
 Within a lift class both frames move to the same selected representative
@@ -33,7 +37,8 @@ Each list uses a fixed form code and scalar action code. The first term
 witnesses that the list is nonempty, so the common mark lies below the
 modular stabilizer count. A bound on this count is still required for each
 chart. On exact frame collisions the common mark forces equal matrix
-residues, giving the two residue searches and a common decoded reduction. The two-sided factorization gives a marked integral isomorphism
+residues, giving the two residue searches and a common decoded reduction.
+The two-sided factorization gives a marked integral isomorphism
 between the source lattices. Each retained term uses one lift program in
 both positions. The class and term minima first identify the source
 classes and then the two term indices. -/
@@ -74,8 +79,7 @@ open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (low high : PairRow 2)
-    (left right : FrameList) (D₁ D₂ : FrameLattices) (A₁ A₂ : PairScan.MarkChoices 1)
-    (W₀ : PTm 1) (Z₁ Z₂ : PTm 2)
+    (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y R classes e₁ e₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
@@ -128,13 +132,15 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
       high.sized X₀ (out I') (row I') (col I') H s J₂ u₂ w₀ (R*classes) b cost (J₀*s) N v k f ⟶
       le one R ⟶ allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
-      PairScan.markedRows A₁ D₁ left S true tag X₀ mask Z₁ err.mixed.label err.mixed.rates.d
+      A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
         H s N B l w₀ μ (pairT c₁ e₁) M₀ Y R W₀ b (succ ρ) f ⟶
-      PairScan.markedRows A₂ D₂ right S false tag X₀ mask' Z₂ diag.diagonal.label diag.diagonal.rates.d
+      A₂.checks D₂ S false tag X₀ mask' diag.diagonal.label diag.diagonal.rates.d
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y R W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
     mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ err diag
+  let left := (A₁.program D₁ I).list D₁
+  let right := (A₂.program D₂ I').list D₂
   have target := orbit_from_pair_programs r t c S low high PairScan.config PairScan.config
     (out I) (PairScan.piece I tag) (row I) (col I) (out I') (PairScan.piece I' tag) (row I') (col I')
     C E C' E' L P U inv Q tag X₀ left.project (left.pairCode I).decoder right.project (right.pairCode I').decoder
@@ -144,15 +150,15 @@ theorem orbit_from_frame_lists (r : Request) (t : PTm 1) (c : Charts)
     sw,pw₀,iw,firstWords,secondWords] with [target,base]
   ipra_rcases base as ⟨hb,hf,fp,rb⟩
   have oneRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
-    (PairScan.realized_of_chosen (PairScan.chosen_of_marked firstWords))
+    (PairScan.TermTable.realized_of_checks firstWords)
   have twoRow := PairScan.frame_tests_of_words sw pw₀ iw hb hf (Common.one_le_succ _) fp rb
-    (PairScan.realized_of_chosen (PairScan.chosen_of_marked secondWords))
+    (PairScan.TermTable.realized_of_checks secondWords)
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rate := (orbit.impE (PairScan.config_at N B H s l w₀ μ c₁ e₁)).impE
     (PairScan.config_at N B H s l w₀ ν c₂ e₂)
   refine (((((rate.impE lo).impE hi).impE flags).impE ls).impE ds).impE ?_
-  exact (((((OrbitTests.frame_locations S err.mixed diag.diagonal left right Z₁ Z₂
+  exact (((((OrbitTests.frame_locations S err.mixed diag.diagonal left right zero zero
     tag X₀ C E C' E' Q H N s b K k q p ρ f d z z' Z x B l w₀ M₀ Y R classes cost
     (pairT c₁ e₁) (pairT c₂ e₂)).impE hr).impE labels).impE mom).impE oneRow).impE twoRow
 
