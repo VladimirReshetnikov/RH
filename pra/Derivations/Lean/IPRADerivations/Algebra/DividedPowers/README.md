@@ -164,6 +164,13 @@ speed. [IntegerAction](IntegerAction.lean) applies this to the cubic
 iteration. [ScalarAction](ScalarAction.lean) extracts the polynomial
 for the second coordinate.
 
+[CubicIterationMap](CubicIterationMap.lean) and
+[PointIterationMap](PointIterationMap.lean) transport the iterates
+through an arbitrary coefficient homomorphism. The two inverse
+programs may use different exponents. They invert the same denominator
+in the target ring. [ScalarActionMap](ScalarActionMap.lean) proves
+exact equality of the second-coordinate polynomials after transport.
+
 For the translated coordinates the [addition law](TranslatedAddition.lean)
 yields [multiples](TranslatedMultiples.lean), [scalar actions](TranslatedScalarAction.lean)
 and [sums of two actions](TranslatedActionSum.lean). A single action

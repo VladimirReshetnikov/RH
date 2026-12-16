@@ -1859,3 +1859,10 @@ The multiplier is chosen before the monic parameters.
 now works at an internal prime in the three classes given this action.
 The numeral-prime construction discharges that hypothesis in the
 original jet. Constructing the action at an internal prime is still open.
+
+[scalar_action_map](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ScalarActionMap.lean)
+shows that forming the multiplication polynomial commutes with any
+coefficient homomorphism. The second-coordinate polynomial is fixed by
+unit reduction. This allows the leading row to be computed directly in
+the residue algebra, even though the action itself is used at precision
+2d. The leading row calculation is still required.
