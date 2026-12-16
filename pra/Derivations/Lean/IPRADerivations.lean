@@ -19071,3 +19071,4 @@ import IPRADerivations.Algebra.DividedPowers.SepticPrimeSquare
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLeadingOrder
 import IPRADerivations.Algebra.FiniteSeries.CubicSquareOrder
 import IPRADerivations.Algebra.FiniteSeries.SquareLeadingModel
+import IPRADerivations.Algebra.DividedPowers.MultipleOrigin
