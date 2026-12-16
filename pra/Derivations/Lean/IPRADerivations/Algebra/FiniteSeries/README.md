@@ -1174,6 +1174,8 @@ powers.
 [FrobeniusScalars](FrobeniusScalars.lean) shows that it fixes the scalars:
 c·basis 0 depends only on c mod p, and by Fermat it is fixed by every
 power p^m.
+[FrobeniusEval](FrobeniusEval.lean): the p^m-power of the evaluation of a
+polynomial over 𝔽_p at Z is its evaluation at Z^(p^m).
 
 ## Mapping a scaled action and returning a product
 
