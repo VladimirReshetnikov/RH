@@ -1065,3 +1065,11 @@ packet of degree `inertDegree p` with the unit (q−1)·b⁻¹, the translated
 extension has the split forward map and the linear retraction, and
 `translatedSpeed` is normalized with square −δ. The statement has the
 form of the hypotheses `data`, `hα`, `sqα` of the inert criteria.
+
+[ProjectedSpeedSquare](ProjectedSpeedSquare.lean) states the vanishing of
+the multiplication series of p below p², modulo p, for every discriminant
+(`projected_prime_square_of_speed`): the hypotheses are an odd prime p,
+x² + δ rootless modulo p, a unit-fixed α with α² = −δ at precision p^k and
+a series realizing the speed α on the translated coordinate.
+[ProjectedPrimeSquare](ProjectedPrimeSquare.lean) is the case of the
+fourth root of 63 with δ = 7, where the speed is constructed.

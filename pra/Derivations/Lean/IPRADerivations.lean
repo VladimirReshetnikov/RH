@@ -798,6 +798,7 @@ import IPRADerivations.Algebra.FiniteSeries.ResidueInclusion
 import IPRADerivations.Algebra.FiniteSeries.TowerRoot
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertData
+import IPRADerivations.Algebra.DividedPowers.ProjectedSpeedSquare
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
