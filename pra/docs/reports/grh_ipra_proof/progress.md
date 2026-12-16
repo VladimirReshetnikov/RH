@@ -2095,3 +2095,14 @@ every prime. [A computed left inverse](../../../Derivations/Lean/IPRADerivations
 gives positive Gram pivots for any positive definite rational metric.
 This concerns the grid source. Projection to the target and estimates
 after the lifts remain to be proved.
+
+## Width-independent length of the integral grid columns
+
+[The simultaneous result](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/DifferenceTensor/RationalDifferenceCap.lean)
+proves full column rank, integrality at every prime and a squared
+Euclidean length cap of 2^f. The estimate is independent of both
+the side length and the number of copies. Each zero-padded difference
+increases the sum of absolute values by at most twofold. The entry
+bound by one turns that estimate into a bound on the sum of squares.
+This is a source estimate. The metric, translations and lifts of the
+ordinary queries still need their own estimates.
