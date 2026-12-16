@@ -3241,3 +3241,19 @@ on the sixth-power moment ratio. The other cases use a bounded label.
 [portion_le_sum](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadPortionFibers.lean)
 allows a second partition by output. These results still require
 the reference counts, term estimates and output domination.
+
+## Reduce the mixed and threshold terms to weighted families
+
+[Family.bound](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFiberFamily.lean)
+uses two partitions of the same finite inputs. One bounds the selected
+terms by their output fibers. The other applies the fourth-power bound
+by label, using products with a single divisor omitted for reciprocal
+weights. A positive extra factor allows finer denominators for the
+pair terms than for their outputs.
+
+[common_of_pairs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPairBounds.lean)
+applies this estimate to the mixed sum off the list and to the diagonal
+above the meet threshold. In the second application the square of
+b^(kf) gives exactly (b^(2f))^k. The families, their counts, row tests
+and output domination must still be supplied. First pairings, the cutoff
+defect and the open diagonal remain separate hypotheses.
