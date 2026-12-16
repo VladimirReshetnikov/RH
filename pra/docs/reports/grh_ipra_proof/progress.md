@@ -2604,3 +2604,16 @@ the denominators. The proof uses the inner product of A A* with
 its isometric translate. Its maximum is at the identity, where the
 near-identity estimate bounds the squared mass by 2s. This is the
 pointwise input to the terminal fixer argument.
+
+## Relative weights as a Gram matrix
+
+[weight_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPairing.lean)
+identifies the weight at the inverse translation of h by i with the
+scaled Hilbert–Schmidt pairing of the two translates. In particular
+the two orders of the relative weight agree. The proof needs only
+the action permutations and the invariant metric. It leaves the
+positivity estimate for weighted tests to be proved.
+
+[clear_comparison](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalClearedComparison.lean)
+also allows three rational quantities in an upper bound to use
+independently computed denominators.
