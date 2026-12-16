@@ -4203,3 +4203,13 @@ reduces the full determinant identity to three pairing blocks and
 `k c = N^h c` handles both choices of normalization, including a zero term.
 The input data still include the field identity, the scalar norms,
 the pairing entries and an inverse trace bound.
+
+## From a coordinate summand and two minors to the test bounds
+
+[TracePair.isometry_entries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairMotion.lean)
+computes the three pairing blocks from the inverse image of a coordinate
+summand. [The two minor formulas](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairMinors.lean)
+use either the cofactor equation or a norm-one coordinate. In the latter
+case the estimate holds for every minor value. Concrete isometries, the
+coordinate relations, the nonzero term norms and the trace data remain to
+be supplied.

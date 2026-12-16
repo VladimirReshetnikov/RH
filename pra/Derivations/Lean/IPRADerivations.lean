@@ -17754,6 +17754,14 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarNormProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairNorm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarZero
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairMinors
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairCross
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairRead
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairMotion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
