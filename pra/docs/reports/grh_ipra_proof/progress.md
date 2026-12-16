@@ -4937,3 +4937,7 @@ The reduction is conditional. The remaining tests include the actual lattice and
 ## Apply product reconstruction in the two pair counts
 
 [FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now derives agreement of the middle and lower blocks. The per-row checks specify the product maps and a joint left inverse. The remaining pairwise comparison includes the extended Gram equation, the rank or shared-vector test, the upper residue array and orbit uniqueness.
+
+## Read the upper coordinates of a pair
+
+The [rank split](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameTopProjection.lean) now follows from one condition per row and equality of two decoded arrays. In full rank, the transpose fixes the difference because it fixes each row. In lower rank the tail columns agree through their common labels. A third representative gives an origin that is independent of the last residue.
