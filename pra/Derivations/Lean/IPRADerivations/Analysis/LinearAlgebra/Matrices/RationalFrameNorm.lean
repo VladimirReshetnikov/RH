@@ -1,7 +1,5 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalNormTransfer
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalQuarterNorm
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparateCosts
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameAbsorption
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairWitness
 
 /-! # Use the same local norm bounds at two moments
 
@@ -16,14 +14,12 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixFamilies.PairData
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
-open RationalMetricTraceInequalities (hsNormSq hsInner_congr_matEq sum_of_quarter_bounds)
-open RationalEnergyComparison (transfer_bound)
+open RationalMetricTraceInequalities (hsNormSq)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalMatrixAlgebra (matEq)
-open RationalAlgebra (multiply_congr)
 open RationalBlockTriangular (matAdd)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalArgmin (rationalLE rationalLE_congr)
+open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -45,9 +41,8 @@ theorem size_of_parts (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] pos
   have pos := le_congr (.eqRefl _) (mul_assoc V P G).eqSymm (Common.one_le_mul _ _ hv hg)
   have paid : Γ ⊢[PRAAx] le (num 4*(L*P*G)*(U*(W*T))) (t*(W*Y*T)*(V*P*G)) :=
     le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (P*G*W*T) price)
-  exact .andI (le_congr (.eqRefl _) (mul_assoc L P G).eqSymm (Common.one_le_mul _ _ hl hg))
-    (rationalLE_congr (multiply_congr (.eqRefl _) (hsInner_congr_matEq sum sum)) (.eqRefl _)
-      (sum_of_quarter_bounds hs hp (transfer_bound pos a paid) (transfer_bound pos e paid)))
+  have scale := le_congr (.eqRefl _) (mul_assoc L P G).eqSymm (Common.one_le_mul _ _ hl hg)
+  exact separate_costs hs hp sum scale pos pos a e paid paid
 
 theorem frame_size_tests (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
     (hg : Γ ⊢[PRAAx] le one (P*G)) (hv : Γ ⊢[PRAAx] le one V)

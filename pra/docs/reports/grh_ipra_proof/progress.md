@@ -4715,3 +4715,9 @@ The application still needs to construct the sample tables, control the two weig
 [PairRow.minor_mixture](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSchurMixture.lean) estimates the minor-dominated branch for a signed matrix quadrature. Reindex the positive terms of each of its two energies separately, then sum first over orbit terms at a fixed node. The two lists of nodes can differ in size. Each node may use its own lattice frame and normalized cutoff. The bound uses the sum of their individual costs.
 
 Clamped phases with reciprocal weights satisfy both pointwise comparisons. Their values agree with the given phases in range. The orbit application still needs concrete grids, the maps on the positive supports, a bound on total cost, and the comparison of the projected operator with the required orbit sum.
+
+## The discriminant branch at both moments
+
+[PairRow.open_moments](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOpenMoments.lean) handles strict dominance of the term discriminant over the scaled leading minor. The proof uses positivity of the original index and does not need an index-one calculation or a positive minor. It bounds the change in exponent from the frame scales, combines the place estimates, and pays for the cutoff error separately using cubic decay.
+
+The principal and cutoff norm estimates are still inputs, as are the real-place comparisons, the volume normalization and bounds on the surrounding arithmetic data. The statement is a conditional local estimate for the two orbit tests.
