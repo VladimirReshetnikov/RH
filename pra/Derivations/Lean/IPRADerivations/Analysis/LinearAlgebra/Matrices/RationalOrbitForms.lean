@@ -35,7 +35,7 @@ def formTests (T : OrbitTests n) (W : KernelWitness) (length U inv X : PTm 2)
 
 theorem decay_of_forms {T : OrbitTests n} {W : KernelWitness} {length U inv X : PTm 2}
     {G H A N m s v b y u K x I q f : PTm n} {terminal : Fm PTm n}
-    (hq : Γ ⊢[PRAAx] le one T.fieldSize)
+    (hq : Γ ⊢[PRAAx] LeanProofs.IPRA.AnalyticNumberTheory.Primes.prime T.fieldSize)
     (h : Γ ⊢[PRAAx] T.formTests W length U inv X G H A N m s v b y u K x I q f terminal) :
     Γ ⊢[PRAAx] (T.screened W length).decay U inv X G H A N m s v b y u K x I q f terminal := by
   dsimp only [formTests,decayWith] at h

@@ -2964,3 +2964,16 @@ derives the pivot bound from the scalar law in the vector argument.
 now uses this computed predicate and a single modulus reader. The
 application still needs translations for nonzero forms, agreement
 with the pairing test and the two stabilizer refinements.
+
+## Produce the translations from linearity over a prime field
+
+[unitVector_spec](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueUnit.lean)
+searches for the first nonzero residue and normalizes the input.
+[direction_of_linear](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResiduePermute.lean)
+translates by the appropriate multiple of this vector. Digitwise
+subtraction recovers the original input.
+
+[minors_of_forms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidueForms.lean)
+now requires primality, the two linearity laws in the test argument,
+scalar homogeneity in the vector argument and the application-specific
+pairing and refinement tests. The shift and inverse are computed.
