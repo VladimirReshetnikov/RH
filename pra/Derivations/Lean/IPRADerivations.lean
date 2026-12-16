@@ -17762,6 +17762,13 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairCross
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairRead
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairMotion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairProportional
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoordinateCofactor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairCoordinate
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairLine
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairCases
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

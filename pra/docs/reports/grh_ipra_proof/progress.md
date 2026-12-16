@@ -4213,3 +4213,13 @@ use either the cofactor equation or a norm-one coordinate. In the latter
 case the estimate holds for every minor value. Concrete isometries, the
 coordinate relations, the nonzero term norms and the trace data remain to
 be supplied.
+
+## Computing the coordinate and reducing the two cases to the map action
+
+[TracePair.of_vector and TracePair.of_invariant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairCases.lean)
+read the field element from the second block of the coordinate matrix.
+For the zero term, factoring the transported coordinate through the
+original one forces proportionality. For consecutive minors a vector
+with specified image and last coordinate gives the cofactor equation.
+The frame construction of this vector, the invariant-kernel condition
+and the remaining metric and norm hypotheses still require work.
