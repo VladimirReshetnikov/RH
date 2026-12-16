@@ -1,3 +1,5 @@
+import IPRADerivations.Algebra.PolynomialWords.NegativeSeven
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitiveQuarter
 import IPRADerivations.Algebra.DividedPowers.SepticUnramifiedModel
 import IPRADerivations.Algebra.DividedPowers.PolynomialResidueUnit
 import IPRADerivations.Algebra.DividedPowers.MonicSquareAction
@@ -20,8 +22,11 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (residueRelation)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_odd_of_square num_odd not_dvd_num)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_odd_of_square num_le)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (quarter_prime_bounds not_dvd_of_lt)
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot noRoot_not_dvd septic_square_conditions)
 open MonicCoefficients
 open Coefficients TableRing RationalMap
 open LeanProofs.IPRA.PTm (num)
@@ -57,48 +62,53 @@ theorem septic_square_action {p₀ : ℕ} (hp : p₀.Prime) (mod4 : p₀ % 4 = 1
   exact act k D R S d a hq hD hR hd hk φ base
 
 omit [PackedMonicCoefficients] in
-theorem septic_extension_root {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
-    (k D s t u d : PTm n) (hk : Γ ⊢[PRAAx] le one k) (hD : Γ ⊢[PRAAx] le two D) :
-    let p := (num p₀ : PTm n)
+theorem septic_extension_root (p k D s t u d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (ns : Γ ⊢[PRAAx] noRoot p (num 7))
+    (hk : Γ ⊢[PRAAx] le one k) (hD : Γ ⊢[PRAAx] le two D) :
     let q := pw p k
     let δ := pred q * num 63
     let F := two*(two*D)
     let T := fourthRelation q p D s u δ
     let a := monicFourthRoot p k D s t u δ
-    let hq := le_trans (num_prime hp).andE₁ (le_base_pw hk)
+    let hq := le_trans hp.andE₁ (le_base_pw hk)
     let hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
     let hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
     let ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
     let c : TableContext Γ := ⟨q,F,T,t,d,hq,hF,ht⟩
     constantTable c a ^ 4 = 63 := by
-  intro p
-  have miss (j : ℕ) (hj : j.Prime) (ne : p₀ ≠ j) : Γ ⊢[PRAAx] neg (dvd p (num j)) :=
-    .impI (not_dvd_num j p₀ hp.pos (mt Nat.dvd_of_mod_eq_zero
-      (mt (Nat.prime_dvd_prime_iff_eq hp hj).mp ne)) (.eqRefl _) .hyp0)
-  have prime := num_prime (Γ := Γ) hp
-  exact (septic_extension_tangent p k D s t u d prime hk hD (num_odd (hp.odd_of_ne_two (by omega)))
-    (miss 3 (by decide) (by omega)) (miss 7 (by decide) (by omega))).1
+  have bounds := quarter_prime_bounds p hp mod4
+  have three := not_dvd_of_lt (num_le (a := 1) (b := 3) (by decide)) bounds.andE₂
+  have seven := noRoot_not_dvd (le_trans Common.one_le_two hp.andE₁) ns
+  exact (septic_extension_tangent p k D s t u d hp hk hD bounds.andE₁ three seven).1
 
-theorem septic_square_action_classes {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+/-- One unit multiplier, chosen before the order and the monic relation.
+Only precision 2d is used in the construction of the correction. -/
+def QuarticAction (Γ : List (Fm PTm n)) (p : PTm n) : Prop :=
     let D := inertDegree p
     let F := two*(two*D)
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
-      ∀ (k d s t u : PTm n), (Γ ⊢[PRAAx] le one k) → (Γ ⊢[PRAAx] le one d) →
+      ∀ (d s t u : PTm n), (Γ ⊢[PRAAx] le one d) →
+      let k := d+d
       let q := pw p k
       let δ := pred q * num 63
       let T := fourthRelation q p D s u δ
       let U := residueRelation q p F T
       let a := monicFourthRoot p k D s t u δ
-      ∃ f : PTm n, Γ ⊢[PRAAx] projectedCurveAction p k F D F T t U zero d a (coeffScalar q F T t p) b f := by
-  intro p D F
+      ∃ f : PTm n, Γ ⊢[PRAAx] projectedCurveAction p k F D F T t U zero d a (coeffScalar q F T t p) b f
+
+theorem septic_square_action_classes {p₀ : ℕ} (hp : p₀.Prime)
+    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
+    QuarticAction Γ (num p₀) := by
+  let p := (num p₀ : PTm n)
+  unfold QuarticAction
+  intro D F
   haveI : Fact p₀.Prime := ⟨hp⟩
   obtain ⟨mod4, ns⟩ := nonsquare_neg_seven_one.mpr residue
   obtain ⟨b, hb, act⟩ := septic_square_action (Γ := Γ) hp mod4 ns
   refine ⟨b, hb, ?_⟩
-  intro k d s t u hk hd q δ T U a
+  intro d s t u hd k q δ T U a
+  have hk := le_trans hd (le_add_right d d)
+  have tests := septic_square_conditions (Γ := Γ) hp residue
   have prime := num_prime (Γ := Γ) hp
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
@@ -106,7 +116,7 @@ theorem septic_square_action_classes {p₀ : ℕ} (hp : p₀.Prime)
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
   exact act k F T t d a hq hF ht hd hk
-    (septic_extension_root hp residue k D s t u d hk hD)
+    (septic_extension_root p k D s t u d prime tests.andE₁ tests.andE₂ hk hD)
 
 #print axioms septic_extension_root
 #print axioms septic_square_action

@@ -33,15 +33,19 @@ theorem septic_square_conditions_at {p : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   exact noRoot_progression (r := 17) seven odd (by decide)
     (fun i hi => (show ∀ j : Fin 7, j.val*j.val % 7 ≠ 17 % 7 by decide) ⟨i,hi⟩) hp seventeen
 
-theorem septic_square_conditions {p₀ : ℕ} (hp : p₀.Prime)
+theorem septic_square_class_num {p₀ : ℕ}
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    Γ ⊢[PRAAx] rem (num p₀) (num 4) ≐ one ⋏ noRoot (num p₀) (num 7) := by
-  apply septic_square_conditions_at (num_prime hp)
+    Γ ⊢[PRAAx] septicSquareClass (num p₀) := by
   have h := num_remainder (Γ := Γ) p₀ 28 (by decide)
   rcases residue with r | r | r <;> rw [r] at h
   · exact .orI₁ h
   · exact .orI₂ (.orI₁ h)
   · exact .orI₂ (.orI₂ h)
+
+theorem septic_square_conditions {p₀ : ℕ} (hp : p₀.Prime)
+    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
+    Γ ⊢[PRAAx] rem (num p₀) (num 4) ≐ one ⋏ noRoot (num p₀) (num 7) :=
+  septic_square_conditions_at (num_prime hp) (septic_square_class_num residue)
 
 #print axioms septic_square_conditions_at
 #print axioms septic_square_conditions

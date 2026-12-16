@@ -69,9 +69,8 @@ def squareResult (a : FamilyNetwork n) (p b d S s u x C : PTm n) : PTm n × PTm 
     (inertTable p F r zero z.r C (coeffUnit p F r zero))
   (Λ, squareTrace a p b d S s u x)
 
-theorem septic_square_presentations {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_presentations (p : PTm n) (prime : Γ ⊢[PRAAx] Primes.prime p)
+    (residue : Γ ⊢[PRAAx] PolynomialWords.septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ m : PTm n, (Γ ⊢[PRAAx] neg (rem m p ≐ zero)) ∧
@@ -104,11 +103,10 @@ theorem septic_square_presentations {p₀ : ℕ} (hp : p₀.Prime)
           ∃ Λ E : PTm n, (Γ ⊢[PRAAx] wordLow d N q F E two) ∧ ∀ W : PTm n,
             Γ ⊢[PRAAx] perturbedJet z b D d F P t X W Λ E ≐
               extendedSource p d N F P t X (wordTable d N q F W) Y := by
-  intro p D F
-  obtain ⟨m, hm, cor⟩ := septic_square_index (Γ := Γ) hp residue
+  intro D F
+  obtain ⟨m, hm, cor⟩ := septic_square_index p prime residue action
   refine ⟨m, hm, ?_⟩
   intro d s t hd k q u δ R P A H C X U V
-  have prime := num_prime (Γ := Γ) hp
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
@@ -172,7 +170,8 @@ theorem septic_square_network {p₀ : ℕ} (hp : p₀.Prime)
           Γ ⊢[PRAAx] (squareNetwork a p).permutation ⋏
             networkProjection (squareNetwork a p) b D D d R S (L u) V data.1 data.2 := by
   intro p D F
-  obtain ⟨m,hm,choose⟩ := septic_square_presentations (Γ := Γ) hp residue
+  obtain ⟨m,hm,choose⟩ := septic_square_presentations p (num_prime (Γ := Γ) hp)
+    (PolynomialWords.septic_square_class_num residue) (septic_square_action_classes hp residue)
   refine ⟨m,hm,?_⟩
   intro d s t hd k q u δ R P A H C
   obtain ⟨Z,x,β,orbit,index,_,_,both⟩ := choose d s t hd

@@ -15,20 +15,20 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Algebra.PolynomialWords (septicSquareClass septic_square_conditions_at)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
 open Coefficients MonicCoefficients
 open LeanProofs.IPRA.PTm (num)
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem septic_square_parameter {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_parameter (p : PTm n) (prime : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -43,11 +43,10 @@ theorem septic_square_parameter {p₀ : ℕ} (hp : p₀.Prime)
       Γ ⊢[PRAAx] filteredParameterEquation p d F D T t a X ⋏
         indexDivisible p F (succ d)
           (jetRescale q F T t (succ d) X (translatedCoordinate p k F T t d a)) := by
-  intro p D F
-  obtain ⟨b,hb,motion⟩ := septic_square_motion (Γ := Γ) hp residue
+  intro D F
+  obtain ⟨b,hb,motion⟩ := septic_square_motion p prime residue action
   refine ⟨b, hb, ?_⟩
   intro d s t hd k q u δ T a X
-  have prime := num_prime (Γ := Γ) hp
   have hq := le_trans prime.andE₁ (le_base_pw (le_trans hd (le_add_right d d)))
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))

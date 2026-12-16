@@ -1849,3 +1849,13 @@ the internal disjunction p ≡ 5, 13 or 17 modulo 28 and primality.
 Quadratic reciprocity reduces the calculation to the seven possible
 roots modulo 7. Only this small modulus is fixed. The signed action
 on the translated curve still requires a separate argument.
+
+[QuarticAction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareAction.lean)
+isolates the remaining external input to the quartic correction. At
+each order d and precision 2d the curve must admit an action whose
+reduction starts at p² with the same unit multiplier for all orders.
+The multiplier is chosen before the monic parameters.
+[septic_square_presentations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareNetwork.lean)
+now works at an internal prime in the three classes given this action.
+The numeral-prime construction discharges that hypothesis in the
+original jet. Constructing the action at an internal prime is still open.

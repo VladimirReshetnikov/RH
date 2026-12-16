@@ -16,18 +16,19 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Algebra.PolynomialWords (septicSquareClass septic_square_conditions_at)
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree residueRelation)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
 open LeanProofs.IPRA.PTm (num)
 open Coefficients MonicCoefficients
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
-  [UnitReduction] [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+  [PackedMonicCoefficients] [UnitReduction] {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Divisibility is tested on the curve in the full extension, before returning
 the Taylor coefficients to the base. -/
@@ -45,9 +46,8 @@ def squareIndex (p d s t u β x : PTm n) :=
     correctionOrder logProgram q F x ⋏
     indexDivisible p F (succ d) (correctedSeries logProgram p k F P t X d Y x)
 
-theorem septic_square_index {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_index (p : PTm n) (prime : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ m : PTm n, (Γ ⊢[PRAAx] neg (rem m p ≐ zero)) ∧
@@ -69,18 +69,18 @@ theorem septic_square_index {p₀ : ℕ} (hp : p₀.Prime)
         (Γ ⊢[PRAAx] coeffMul q F P t U V ≐ coeffUnit q F P t) ∧
         (Γ ⊢[PRAAx] projectedTable logProgram p F d x (inertSeries p F (residueRelation q p F P)
           zero d C (coeffUnit p F (residueRelation q p F P) zero))) := by
-  intro p D F
-  obtain ⟨m, hm, cor⟩ := septic_square_correction (Γ := Γ) hp residue
+  intro D F
+  obtain ⟨m, hm, cor⟩ := septic_square_correction p prime residue action
   refine ⟨m, hm, ?_⟩
   intro d s t hd k q u δ P A H C X U V
-  have prime := num_prime (Γ := Γ) hp
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  obtain ⟨Z, orbit⟩ := septic_square_orbit hp residue k s t u hk
+  have bounds := septic_square_conditions_at prime residue
+  obtain ⟨Z, orbit⟩ := septic_square_orbit_at p k s t u prime bounds.andE₁ bounds.andE₂ hk
   obtain ⟨β, z₀, g, x, tests⟩ := cor d s t hd
   have twist := tests.andE₂.andE₂.andE₂.andE₁
   have rows := tests.andE₂.andE₂.andE₂.andE₂
@@ -117,11 +117,7 @@ theorem septic_square_index_rescale (p : PTm n) (prime : Γ ⊢[PRAAx] Primes.pr
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  have bounds := ModularArithmetic.quarter_prime_bounds p prime mod4
-  have three := ModularArithmetic.not_dvd_of_lt
-    (LeanProofs.IPRA.Foundations.NumeralPrimes.num_le (a := 1) (b := 3) (by decide)) bounds.andE₂
-  have seven := PolynomialWords.noRoot_not_dvd (le_trans Common.one_le_two prime.andE₁) ns
-  have root := (TableRing.septic_extension_tangent p k D s t u d prime hk hD bounds.andE₁ three seven).1
+  have root := septic_extension_root p k D s t u d prime mod4 ns hk hD
   exact septic_square_series p prime mod4 ns k F P t X d A _ hk hd hF ht index.andE₁ root
 
 #print axioms septic_square_index_rescale

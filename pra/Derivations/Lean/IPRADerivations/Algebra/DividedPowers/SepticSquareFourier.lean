@@ -16,11 +16,12 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Algebra.PolynomialWords (septicSquareClass septic_square_conditions_at)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree residueRelation residue_relation_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse base_divides_power)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
 open TableRing
 open Coefficients MonicCoefficients
 open LeanProofs.IPRA.PTm (num)
@@ -28,9 +29,8 @@ open LeanProofs.IPRA.PTm (num)
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem septic_square_fourier {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_fourier (p : PTm n) (prime : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -65,14 +65,13 @@ theorem septic_square_fourier {p₀ : ℕ} (hp : p₀.Prime)
           Γ ⊢[PRAAx] wordOrders (matrixTaylorBody logProgram) q F d L (wordBlock d L * two) (w*J) arg ⋏
             extendedRows projectBody (matrixTaylorBody logProgram) p F r zero d L (positiveGaps two B)
               (inertTable p F r zero B C (coeffUnit p F r zero)) B M (w*J) (pairT p F) arg := by
-  intro p D F
-  obtain ⟨b, hb, cor⟩ := septic_square_correction (Γ := Γ) hp residue
+  intro D F
+  obtain ⟨b, hb, cor⟩ := septic_square_correction p prime residue action
   refine ⟨b, hb, ?_⟩
   intro d s t hd k q u δ T a X U V r H C
   obtain ⟨β, z, g, x, tests⟩ := cor d s t hd
   refine ⟨β, z, g, x, tests, ?_⟩
   intro Z J Q w K c B cut L P y M arg
-  have prime := num_prime (Γ := Γ) hp
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁

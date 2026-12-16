@@ -15,11 +15,12 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Algebra.PolynomialWords (septicSquareClass septic_square_conditions_at)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree residueRelation)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_le)
 open TableRing
 open Coefficients MonicCoefficients
 open LeanProofs.IPRA.PTm (num)
@@ -27,9 +28,8 @@ open LeanProofs.IPRA.PTm (num)
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem septic_square_log {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_log (p : PTm n) (prime : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -56,20 +56,21 @@ theorem septic_square_log {p₀ : ℕ} (hp : p₀.Prime)
           projectedLogSecond p k F T t X d a (projectedLogSeries p d F T t U Y a E) ⋏
           projectJet p F (succ d) (projectedLogSeries p d F T t U Y a E) ≐
             jetAct p F r zero (succ d) C (jetPower p F r zero (succ d) L (succ p)) := by
-  intro p D F
+  intro D F
   letI : UnitReduction := ⟨monic_unit_action⟩
-  obtain ⟨b, hb, twist⟩ := septic_square_twist (Γ := Γ) hp residue
-  obtain ⟨_, _, motion⟩ := septic_square_motion (Γ := Γ) hp residue
+  obtain ⟨b, hb, twist⟩ := septic_square_twist p prime residue action
+  obtain ⟨_, _, motion⟩ := septic_square_motion p prime residue action
   refine ⟨b, hb, ?_⟩
   intro d s t hd k q u δ T a X Y U r L H C
-  have prime := num_prime (Γ := Γ) hp
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  have three : Γ ⊢[PRAAx] le (succ two) p := num_le (a := 3) (b := p₀) (by omega)
+  have mod4 := (septic_square_conditions_at prime residue).andE₁
+  have three := le_of_lt
+    (LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.quarter_prime_bounds p prime mod4).andE₂
   obtain ⟨β, z, g, data⟩ := twist d s t hd
   obtain ⟨E, _, change⟩ := motion d s t u hd
   have eq := data.andE₁

@@ -891,6 +891,13 @@ and the inverse-norm residue required by the quadratic Euler test.
 [SepticSquareCorrection](SepticSquareCorrection.lean) carries all
 three facts alongside the slope rows for the same curve.
 
+The hypothesis [QuarticAction](SepticSquareAction.lean) asks for one
+unit multiplier independent of the truncation order. At each positive
+order d it requires the projected action only at precision 2d. The
+construction from the unramified model supplies it for a numeral prime.
+The parameter, twist, logarithm, correction and Fourier arguments use
+only this hypothesis and the internal primality and class tests.
+
 [SepticSquareIndex](SepticSquareIndex.lean) packages the orbit,
 divisibility, parameter power, inverse and projected table before any
 network is chosen. Given the index and the internal prime tests, it

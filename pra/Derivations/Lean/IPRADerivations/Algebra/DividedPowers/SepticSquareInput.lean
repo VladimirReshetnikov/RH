@@ -15,20 +15,19 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.Algebra.PolynomialWords (septicSquareClass septic_square_conditions_at)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
-open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot_numeral)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales (inertDegree inert_degree)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
 open Coefficients MonicCoefficients TableRing
 open LeanProofs.IPRA.PTm (num)
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem septic_square_motion {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_motion (p : PTm n) (prime : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -39,29 +38,28 @@ theorem septic_square_motion {p₀ : ℕ} (hp : p₀.Prime)
       let T := fourthRelation q p D s u δ
       let a := monicFourthRoot p k D s t u δ
       ∃ E H : PTm n, Γ ⊢[PRAAx] filteredCurveInput p d F D T t a b E H := by
-  intro p D F
-  haveI : Fact p₀.Prime := ⟨hp⟩
-  obtain ⟨mod4, ns⟩ := nonsquare_neg_seven_one.mpr residue
-  obtain ⟨b, hb, act⟩ := septic_square_action_classes (Γ := Γ) hp residue
+  intro D F
+  have tests := septic_square_conditions_at prime residue
+  have mod4 := tests.andE₁
+  have ns := tests.andE₂
+  obtain ⟨b, hb, act⟩ := action
   refine ⟨b, hb, ?_⟩
   intro d s t u hd k q δ T a
-  have prime := num_prime (Γ := Γ) hp
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  have root := septic_extension_root hp residue k D s t u d hk hD
+  have root := septic_extension_root p k D s t u d prime mod4 ns hk hD
   obtain ⟨α, _, g, _, _, fixed, sq, _, _, sym, _, _⟩ :=
-    septic_internal_tests hp mod4 ns k F T t d a hk hd hF ht root
-  obtain ⟨f, action⟩ := act k d s t u hk hd
+    septic_internal_tests_at p k F T t d a prime mod4 ns hk hd hF ht root
+  obtain ⟨f, action⟩ := act d s t u hd
   exact internal_quadratic_input p d F T t a b (num 7) α g f prime hd hF ht
-    (noRoot_numeral (c := 7) hp.pos (by simpa using ns)) fixed sq sym action
+    ns fixed sq sym action
 
-theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
-    let p := (num p₀ : PTm n)
+theorem septic_square_input (p : PTm n) (prime : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (action : QuarticAction Γ p) :
     let D := inertDegree p
     let F := two*(two*D)
     ∃ b : PTm n, (Γ ⊢[PRAAx] neg (rem b p ≐ zero)) ∧
@@ -72,8 +70,8 @@ theorem septic_square_input {p₀ : ℕ} (hp : p₀.Prime)
       let T := fourthRelation q p D s u δ
       let a := monicFourthRoot p k D s t u δ
       Γ ⊢[PRAAx] curveInputTest p d F D T t a (coeffScalar q F T t b) := by
-  intro p D F
-  obtain ⟨b, hb, motion⟩ := septic_square_motion (Γ := Γ) hp residue
+  intro D F
+  obtain ⟨b, hb, motion⟩ := septic_square_motion p prime residue action
   refine ⟨b, hb, ?_⟩
   intro d s t u hd
   obtain ⟨_, _, test⟩ := motion d s t u hd
