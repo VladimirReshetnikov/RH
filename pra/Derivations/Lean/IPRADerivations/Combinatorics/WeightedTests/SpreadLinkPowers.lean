@@ -1,32 +1,18 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkDimensions
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkCardinal
 import IPRADerivations.Foundations.PowerTactics
 
-/-! The lower endpoint of the auxiliary prime interval, cleared of
-roots and denominators. P/Q estimates the product of the m-th powers
-of the weights and the normalized discriminant contribution. -/
+/-! # Power estimates for weighted counts and terminal decay -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 430000
+set_option maxHeartbeats 620000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkRatio
 
 open_ipra
+open SpreadMinorBudget (scale)
+open SpreadFixerScore (multiplier)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def places (ρ f : PTm n) := (two*ρ+one)*f
-
-def level (b M N f ρ P Q : PTm n) :=
-  le (pw (pw M (places ρ f)*P) two) (pw N (two*f)*pw b (num 15*f)*pw Q two)
-
-ipra_subst places
-ipra_subst level
-
-theorem fourth (b M N k f ρ P Q : PTm n) (e : Γ ⊢[PRAAx] level b M N f ρ P Q) :
-    Γ ⊢[PRAAx] le (pw (pw (pw M (places ρ f)*P) k) (num 4))
-      (pw (pw (pw N k) f*pw Q k) (num 4)*pw b (num 30*(k*f))) := by
-  unfold level at e
-  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) (pw_le_pw (two*k) e)
 
 theorem predecessor (b N k f : PTm n)
     (hb : Γ ⊢[PRAAx] le two b) (hn : Γ ⊢[PRAAx] le two N) (hk : Γ ⊢[PRAAx] le one k) :
@@ -38,13 +24,6 @@ theorem predecessor (b N k f : PTm n)
     refine le_congr e.eqSymm (.eqRefl _) ?_
     ipra_le 𝔞 (pred (pw N k))*sl hb + sl q
   exact le_congr (.eqRefl _) (pw_mul_bases _ _ _) (pw_le_pw f step)
-
-theorem unipotent_price (b M k f ρ : PTm n) (hm : Γ ⊢[PRAAx] le M (pw b (num 23))) :
-    Γ ⊢[PRAAx] le (pw M (k*f)*unipotent M f ρ k)
-      (pw (pw M (places ρ f)) k*pw b (num 23*(ρ*places ρ f))) := by
-  unfold unipotent places
-  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq)
-    (mul_le_mul_left (pw M ((two*ρ+one)*f*k)) (pw_le_pw (ρ*((two*ρ+one)*f)) hm))
 
 theorem assemble (b w T Q J V F X s f : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hq : Γ ⊢[PRAAx] le one Q)
@@ -63,8 +42,34 @@ theorem assemble (b w T Q J V F X s f : PTm n)
   exact le_congr (by ipra_pow_eq) (by ipra_pow_eq)
     (mul_le_mul_right (pw (Q*F*X) (num 4)) (pw_le_pw_exp hb exp))
 
-#print axioms fourth
-#print axioms unipotent_price
+/-- A saving of ten powers per place pays for two powers of
+loss, six powers per fixed vector and the terminal factor eight. -/
+theorem terminal_factor {b k f q r : PTm n}
+    (hb : Γ ⊢[PRAAx] le (num 8) b) (hk : Γ ⊢[PRAAx] le one k)
+    (hf : Γ ⊢[PRAAx] le one f) (hr : Γ ⊢[PRAAx] le r f)
+    (hq : Γ ⊢[PRAAx] le (pw b (num 10)) q) :
+    Γ ⊢[PRAAx] le (num 8*pw (scale b k) r*pw (pw b (two*f)) k) (pw (pw q f) k) := by
+  have pos : Γ ⊢[PRAAx] le one b := by ipra_le! with [hb]
+  have cost : Γ ⊢[PRAAx] le (one+num 6*k*r+two*f*k) (num 10*f*k) := by
+    ipra_le 6*𝔞 k*sl hr + 2*𝔞 f*sl hk + 2*sl hf + 1
+  unfold scale
+  refine le_trans (mul_le_mul_right _ (mul_le_mul_right _ hb)) ?_
+  refine le_trans ?_ (pw_le_pw k (pw_le_pw f hq))
+  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) (pw_le_pw_exp pos cost)
+
+theorem terminal_diagonal {rank : PTm 2} {b k z i v f q C A : PTm n}
+    (hb : Γ ⊢[PRAAx] le (num 8) b) (hk : Γ ⊢[PRAAx] le one k)
+    (hf : Γ ⊢[PRAAx] le one f) (hr : Γ ⊢[PRAAx] le (inst2 rank i z) f)
+    (hq : Γ ⊢[PRAAx] le (pw b (num 10)) q)
+    (bound : Γ ⊢[PRAAx] le (pw (pw q f) k*(v*C)) (pw (pw b (two*f)) k*A)) :
+    Γ ⊢[PRAAx] le (num 8*(multiplier rank b k z i v*C)) (one*A) := by
+  have cost := terminal_factor hb hk hf hr hq
+  have pos : Γ ⊢[PRAAx] le one b := by ipra_le! with [hb]
+  apply Common.mul_cancel_le (pw_one_le (pw_one_le pos (two*f)) k)
+  unfold multiplier
+  ipra_le 𝔞 v*𝔞 C*sl cost + sl bound
+
 #print axioms assemble
+#print axioms terminal_diagonal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadLinkRatio

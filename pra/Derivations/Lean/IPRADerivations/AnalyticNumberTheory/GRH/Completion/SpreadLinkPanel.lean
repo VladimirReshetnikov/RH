@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkEnergy
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkEnergy
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDomination
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 
 /-! The Gaussian table in the link estimate is the integer pair

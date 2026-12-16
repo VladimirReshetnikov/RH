@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkDimensions
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkDimensions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitPieces
 
 /-! # Use the same dimension comparison for the scalar and error terms

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselLift
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselLift
 
 /-! The nontrivial columns of the Bessel degree. The entry at index
 i is k/2 minus its natural offset. In column k−1+h the new entry is

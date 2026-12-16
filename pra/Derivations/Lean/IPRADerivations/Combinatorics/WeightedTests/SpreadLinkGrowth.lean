@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkLevel
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkLevel
 
 /-! Combine the level lower bound with an upper bound for mass
 times degree. The two estimates use the same rational height P/Q,

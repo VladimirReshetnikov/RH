@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkMass
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkMass
 import IPRADerivations.Core.SelectedProductMargin
 
 /-! The cumulative error in the m lifted weights costs a single

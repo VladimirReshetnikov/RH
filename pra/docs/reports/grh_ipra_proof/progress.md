@@ -2825,3 +2825,15 @@ now takes the matrices and the three scalar tests in the applicable
 branch. The branch determines the portion on which the diagonal,
 mixed terms and cutoff error are measured. All three bounds and
 the arithmetic construction of the pieces are still needed.
+
+## Account for the terminal exponent using the level prime
+
+[terminal_diagonal](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLinkPowers.lean)
+shows that the level-prime saving pays for the terminal factor eight
+even when the tested rank is only bounded by the place count. The
+hypothesis is the raw bound with loss b^(2 f k) and saving q^(f k).
+The arithmetic estimate for that raw sum is still needed.
+
+The general dimension and power comparisons now live in WeightedTests.
+[SpreadLinkRange](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLinkRange.lean)
+includes the extraction of k f ≥ 40 from the same size conditions.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkMass
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkMass
 import IPRADerivations.Foundations.RationalRootCutoff
 
 /-! Transfer the powered discriminant estimate at the selected

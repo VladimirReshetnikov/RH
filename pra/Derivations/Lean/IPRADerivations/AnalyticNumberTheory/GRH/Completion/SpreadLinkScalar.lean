@@ -1,3 +1,4 @@
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerAbsorption
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkPanel
 
 /-! Separate the scalar cosets inside the full fixer. Their cost is

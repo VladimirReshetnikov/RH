@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselLift
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselLift
 
 /-!
 # Finite neighbor route to the one-sided mass estimate

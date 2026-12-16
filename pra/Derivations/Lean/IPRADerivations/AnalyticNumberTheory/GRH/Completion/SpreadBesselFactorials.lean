@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselLift
+import IPRADerivations.Combinatorics.WeightedTests.SpreadBesselLift
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 
 /-! Split off (k−1)! in the product of the m Bessel denominators.

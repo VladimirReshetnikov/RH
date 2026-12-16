@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkGrowth
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkGrowth
 
 /-! The volume and degree estimates use the larger exponent k+m
 where m = 2ρ+2. Pay the surplus m powers and an independent

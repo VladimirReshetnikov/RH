@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDomination
-import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerScore
+import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.ComplexLogarithmRemainder
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 
 /-! Squared energy of a table of Gaussian integers, indexed as
 the two source columns of a translate. The link approximation and

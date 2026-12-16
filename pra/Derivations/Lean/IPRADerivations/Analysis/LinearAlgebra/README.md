@@ -209,6 +209,8 @@ identity term for the mixed pairs and the cutoff error.
 the eligible diagonal from the residual pairings.
 [Computed pieces](Matrices/RationalLinkCharges.lean) build the cut
 matrix and clear the diagonal and positive residuals separately.
+The [orbit test](Matrices/RationalOrbitPieces.lean) applies those
+weights separately to the open and terminal portions.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)

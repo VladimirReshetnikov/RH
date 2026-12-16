@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkIdentityWeight
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkDimensions
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkDimensions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkReduction
 
 /-! The scalar-coset charge for all places from the source and

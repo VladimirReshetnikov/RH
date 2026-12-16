@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkExponent
+import IPRADerivations.Combinatorics.WeightedTests.SpreadLinkExponent
 
 /-! Separate the mass ratio from the degree estimate. F stands for
 the common product of factorials in ranks k through r−1. It cancels,
