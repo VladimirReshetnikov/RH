@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentMasks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
 
@@ -6,8 +6,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLis
 
 Use the common dimension comparison once, then shift its consequences
 to each retained row. Check the norm of each nonzero term
-once over the union of both masks. The pair rows match the four
-fields of the term cut that enter the norm. The reference moments supply positivity
+once over the union of both masks. Both pair rows read the term
+cut fields directly, with the level and order shared by all rows. The reference moments supply positivity
 of the class count and the computed ranges supply positivity of the
 mark count even if both masks are empty. -/
 
@@ -47,10 +47,10 @@ open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
 open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
-    (S : Fibers.Reference) (low high : PairRow 2) (cuts : Cut 2)
+    (S : Fibers.Reference) (p₁ p₂ : PairRow 2) (cuts : Cut 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
-    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ : PTm 1)
+    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes extra₁ extra₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
@@ -83,6 +83,11 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let ν := Slots.normData q p d (pw q (succ ρ)) (pw p (succ ρ)) f a (space p d z') (pw q f)
     let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
+    let low := MomentParameters.fill cuts I p₁
+    let high := MomentParameters.fill cuts I' p₂
+    let pack := MomentParameters.rowValues k (fullCount σ.leftModulus X) (q*p) (fieldPrime σ j)
+    let e₁ := pack extra₁
+    let e₂ := pack extra₂
     let J₁ := count I N B (PairScan.payload H s l w₀ μ (pairT c₁ e₁))
     let J₂ := count I' N B (PairScan.payload H s l w₀ ν (pairT c₂ e₂))
     let u₁ := PairScan.parameters N B H s l w₀ μ c₁ e₁
@@ -102,8 +107,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       low.mixedTable J₁ u₁ ⟶ high.sameTable J₂ u₂ (pw q f) ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
-      params.scanMatches true cuts low I J₁ u₁ w₀ ⟶
-      params.scanMatches false cuts high I' J₂ u₂ w₀ ⟶
+      params.rankGuard low J₁ u₁ ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
       symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
@@ -112,13 +116,13 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
-    mask mask' I I' μ ν c₁ c₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
+    mask mask' I I' μ ν c₁ c₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
   have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
     tag X₀ G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ hN
   have bound := moment_ready_of_supply r t c hN N s v D J (R*classes) H
   have places : fullCount σ.leftModulus X = f :=
     congrArg (fun a => fullCount a X) (query_modulus r)
-  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,cap,coord,prices,leftMatch,rightMatch,labels,mom,
+  ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,lo,hi,cap,coord,prices,guards,labels,mom,
     sw,pw₀,iw,firstWords,secondWords] with [target,bound]
   have pos := Common.one_le_mul R classes
     (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
@@ -130,10 +134,12 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       change _ ⊢[PRAAx] le J (pw (k+X*b) (k*fullCount σ.leftModulus X))
       rw [places]
       exact coord)
+  have leftMatch := params.scan_mixed cuts I p₁ J₁ N B H l w₀ μ c₁ extra₁ guards
   have ls := MomentParameters.mixed_sizes ready (MomentParameters.table_of_matches
     (mix := true) (tag := tag) (z := l) (x := pairT c₁ e₁) prices leftMatch)
   have ds := MomentParameters.diagonal_sizes ready (MomentParameters.table_of_matches
-    (mix := false) (tag := tag) (z := l) (x := pairT c₂ e₂) prices rightMatch)
+    (mix := false) (tag := tag) (z := l) (x := pairT c₂ e₂) prices
+    (params.scan_diagonal cuts I' p₂ J₂ N B H l w₀ ν c₂ extra₂))
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rates := (orbit.impE lo).impE hi

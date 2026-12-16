@@ -5357,3 +5357,7 @@ The second condition, the length, is moved to the hypothesis. `scalar_action_row
 ## Check each term once for both ordinary masks
 
 [The orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) uses one cut program per term, evaluated at the term index and the output with its matrix parameter. Positivity of a retained pairing ensures that both terms qualified for the norm estimate. [The table comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMomentMasks.lean) requires equal rank, term, minor and index on the individual and paired cuts. It permits different auxiliary bases.
+
+## Generate the shared numerical fields of both pair rows
+
+[The ordinary orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now fills both cut gauges from the source term programs. The order, number of places, level and auxiliary prime travel in the shared payload with the extra row data. The two row matching hypotheses disappear. The open-cell rank condition on mixed rows, the actual pair gains, term estimates and geometric inputs are still required.
