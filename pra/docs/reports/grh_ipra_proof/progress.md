@@ -4412,3 +4412,10 @@ multiplication operators and involution gives the trace form and
 adjoint integrality. The two evaluated row matrices, product
 nonvanishing, real columns and metric estimates still need to be
 verified for the arithmetic instance.
+
+## Shared matrix and cyclotomic identities
+
+Separated the Gaussian matrix operations, lattice geometry and the
+general cyclotomic inverse construction from the particular ordinary
+block and conductor calculations. The former module paths still
+provide the declarations to existing clients.
