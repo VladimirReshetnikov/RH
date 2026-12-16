@@ -2501,3 +2501,14 @@ dimension. [scaled_trace](../../../Derivations/Lean/IPRADerivations/Analysis/Lin
 applies to arbitrary errors, including nonsymmetric matrices. It compares
 the sixth power times the error directly to the identity. The arithmetic
 model trace and squared error estimates are still needed.
+
+## A place projector expressed as a linear combination
+
+[discarded_of_sums](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedDiscard.lean)
+implements the trace step of the one-place estimate for rational matrices.
+If the discarded projector is ∑ cᵢ Uᵢ, its energy on A is the sum of
+∑ cᵢ tr Bᵢ and the trace of ∑ cᵢ (A* Uᵢ A − Bᵢ). The model family B
+need not be a representation for this step. The theorem uses the two
+bounds on these explicit sums, without assuming a separate decomposition
+of the Gram operator. A rational realization and arithmetic bounds for
+the actual place data remain open.
