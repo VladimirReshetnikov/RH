@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **338 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **344 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -109,6 +109,12 @@ A [refinement](WeightedTests/SpreadSchurRefine.lean) suffices for
 [counting frames](WeightedTests/SpreadSchurFrameCount.lean).
 Use [group divisors](WeightedTests/SpreadSchurGroup.lean) to
 [compute the shares exactly](WeightedTests/SpreadSchurReduction.lean).
+Pack [coordinate digits](WeightedTests/SpreadSchurDigits.lean) into
+[buckets](WeightedTests/SpreadSchurBuckets.lean) to
+[count separated frames](WeightedTests/SpreadSchurCells.lean).
+The [dimension bound](WeightedTests/SpreadSchurSpace.lean) pays for
+[the frame count](WeightedTests/SpreadSchurCost.lean) in
+[one directional estimate](WeightedTests/SpreadSchurGridCost.lean).
 [The squared maximum](WeightedTests/SpreadGaugeMaximum.lean) computes the scaled gauge.
 [Frame intersections](WeightedTests/SpreadAssignmentMeet.lean) give a
 [norm threshold](WeightedTests/SpreadMeetThreshold.lean) on full stabilizers.

@@ -4672,3 +4672,14 @@ at most one kernel value per frame at a given coset and lattice address.
 allows any bounded code distinguishing the frames in each such fiber.
 Realizing the separation and bounding the actual coefficients by these
 weights are still required.
+
+## Use frame coordinates to bound a directional sum
+
+[Schur.cells](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurCells.lean)
+packs coordinate quotients into a single radix word. Equal codes force
+all coordinates to differ by less than the bucket width. Under the
+frame separation hypothesis this gives a valid count.
+[Direction.directional](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadSchurGridCost.lean)
+accounts for its cost in the local grid bound and computes the cutoff
+normalization. Coordinate ranges, separation, local sums and kernel
+estimates for the concrete tables are still inputs.
