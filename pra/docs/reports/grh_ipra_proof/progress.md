@@ -1842,3 +1842,10 @@ index, the quartic rescaling, rational grid read and
 now accept an internal prime p with p ≡ 1 modulo 4 and X²+7 rootless.
 The choice of multiplier and correction index still depends on
 a fixed prime. The original jet uses the three numeral classes there.
+
+[septic_square_conditions_at](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/NegativeSeven.lean)
+derives both p ≡ 1 modulo 4 and the root exclusion for X²+7 from
+the internal disjunction p ≡ 5, 13 or 17 modulo 28 and primality.
+Quadratic reciprocity reduces the calculation to the seven possible
+roots modulo 7. Only this small modulus is fixed. The signed action
+on the translated curve still requires a separate argument.
