@@ -17673,6 +17673,17 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePreimage
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPreimageCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPreimageCost
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageObstruction
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalJointImage
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointDiscriminant
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSecondCondition
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameIndex
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameObstruction
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameTransport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCost
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameSpan
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFrameColumns
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalJointIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairLattice
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHadamardCap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedDiagonal
