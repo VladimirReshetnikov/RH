@@ -5273,3 +5273,7 @@ The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/g
 ## Inject coset candidates into the relative residues
 
 [Every bounded key](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRectEnumeration.lean) is recovered by decoding and packing. [Left multiplication by the lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRelativeInjection.lean) recovers the original key from the relative residue. Thus two different positions in the candidate range cannot give the same stabilizer residue. The label-count comparison with the filtered stabilizer size remains to be made.
+
+## Counting by injection between filtered lists
+
+[FilteredImageBound](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredImageBound.lean) proves a general iPRA comparison of two finite counts. Only retained rows need bounded, distinct images passing the second test. Ranking those images gives an injection into the target count, including when the source is empty.

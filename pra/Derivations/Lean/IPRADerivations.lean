@@ -18589,6 +18589,7 @@ import IPRADerivations.Foundations.BoundedScoreEquality
 import IPRADerivations.Foundations.FilteredRankTransport
 import IPRADerivations.Foundations.BoundedRetention
 import IPRADerivations.Foundations.BoundedRowFilter
+import IPRADerivations.Foundations.FilteredImageBound
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource
