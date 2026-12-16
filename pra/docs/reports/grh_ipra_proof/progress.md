@@ -3202,3 +3202,13 @@ reduces the estimates to the mixed and cutoff bounds on the complement
 of the list, the diagonal above the norm threshold and the open diagonal
 at a partial assignment. These are still hypotheses. Only the last
 inequality depends on the maximizing assignment.
+
+## Specialize the common bounds at the ordinary query
+
+[width_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCommonBounds.lean)
+rules out zero width using the near-rank square bound and the lower
+bound on the coordinate. Thus the first block is tested. The theorem
+`orbit_from_common` in the same module obtains the orbit check from
+the common estimates and the chart, metric and action hypotheses.
+Both moduli, the number of places and the positive list capacity are
+computed from the same guard.
