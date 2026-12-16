@@ -2292,3 +2292,14 @@ column to the computed range projector. Neither W B nor the commuting
 idempotents in [loss_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentLoss.lean)
 need to be self-adjoint. This allows counting the independent columns
 of redundant difference products by the traces of their sections.
+
+## Codimension without a free product action
+
+[retained_rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicRank.lean)
+proves i m ≤ i r + f b for the computed rank r of the product of
+differences on m coordinates. It suffices that each i-term orbit
+sum has trace at most b. The complementary projector has trace
+exactly the trace of the orbit sum divided by i. Thus b = m gives
+the same loss estimate as for the grid even if mixed products have
+fixed vectors. The individual trace bounds still need verification
+for a proposed family.
