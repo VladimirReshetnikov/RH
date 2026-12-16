@@ -5037,3 +5037,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Comparing frame reductions before identifying the lifts
 
 [frame_quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLiftLabel.lean) computes a quotient of the difference of the reduced frame images by M from the factored collision and individual lift equations. The two reduction matrices can differ. Once they are identified, subtracting their two increments gives the level witness needed in the class comparison.
+
+## A residue key for the whole frame
+
+[pair_of_frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameResidueReduction.lean) derives the common lift congruence from individual matrix lifts and an integral frame. The explicit quotient forces equality of the packed frame keys, including for signed entries. Each reduced matrix is checked against a common decoder at its own key. A choice of the decoder for each fixed label is still needed.

@@ -112,4 +112,17 @@ theorem packed_digit (d : PTm 2) (N x B i : PTm n)
   exact (congrAp2 remF (congrAp2 quoF hc (constant_places i x B)) (radix_body_at i x B)).eqSymm.eqTrans
     (hread.eqTrans (digit_body_at d i x B))
 
+/-- Equal digits throughout the packing range give equal sums, even with different digit programs. -/
+theorem packed_same {d e : PTm 2} {N x y B : PTm n}
+    (eq : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      inst2 d (var 0) (Syn.shift x) ≐ inst2 e (var 0) (Syn.shift y))) :
+    Γ ⊢[PRAAx] packed d N x B ≐ packed e N y B := by
+  refine sum_congr_bounded _ _ _ _ N (.allI (.impI ?_))
+  rw [shift_pairT,shift_pairT]
+  exact (weighted_digit_body_at d _ _ _).eqTrans
+    ((congrMul (.impE eq.allOpen.wk Prf.hyp0) (.eqRefl _)).eqTrans
+      (weighted_digit_body_at e _ _ _).eqSymm)
+
+#print axioms packed_same
+
 end LeanProofs.IPRA.Foundations.ConstantRadixPacking
