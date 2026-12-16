@@ -29,11 +29,12 @@ coefficients. Each representative transports that action through its
 matrix. Stability of the middle projection gives the restricted action.
 The two normalization moves and the central correction preserve
 scalars by the row equations, for every choice of partner and anchors.
-The packed residue decoder and the two-sided factorization then give a
-marked integral isomorphism between the source lattices. Each retained
-term uses one lift program in both positions. Equality with the computed
-class and term minima gives the four order comparisons that first
-identify the source classes and then the two term indices. -/
+The two residue searches compare matrix labels only when the transformed
+frames coincide. Equality of labels then supplies a common decoded
+reduction. The two-sided factorization gives a marked integral isomorphism
+between the source lattices. Each retained term uses one lift program in
+both positions. The class and term minima first identify the source
+classes and then the two term indices. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000

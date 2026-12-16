@@ -5173,3 +5173,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Restrict the residue comparison to exact collisions
 
 The reference proof of [IsNearTermAt.eq_of_frameImage_eq](../../../../grh/Lean/grh/src/New/Spanning/RemainingTerms/FrameCount.lean) uses equality of transformed frames. [checks_of_scored](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameResidueOrders.lean) lets each row carry its own label. Only exact collisions force these labels to agree. A forward and a reverse search use the same bounded predicate even though the two frame moves differ.
+
+## Use full matrix residues for both masks
+
+[score_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMatchedKeys.lean) returns an integral representative in the right residue class. [tests_of_keyed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameKeyedSelection.lean) supplies the comparison for both masks of [orbit_from_frame_lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean). This removes the column-key agreement premise. The actual rows must still pass the two exact-collision searches and the four class and term searches.

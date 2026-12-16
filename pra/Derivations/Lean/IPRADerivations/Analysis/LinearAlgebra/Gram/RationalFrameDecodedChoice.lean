@@ -46,22 +46,36 @@ theorem frameSize_shared (n : PTm q)
   simp only [frameSize]
   ipra_rw [deg,dim]
 
-theorem chartSize (ok : Δ ⊢[PRAAx] C.chartInput T U K N x n b j f) :
-    Δ ⊢[PRAAx] Syn.shift (C.frameSize n T.address) ≐
+variable {D' : Data (q+1)} {R' : Coordinates (q+1)} {J' b' j' f' : PTm (q+1)}
+
+theorem entry_size (ok : Δ ⊢[PRAAx] C.chartEntry D' U R' J' (Syn.shift n)
+      (pairT (var 0) (Syn.shift x)) (Syn.shift z) b' j' f') :
+    Δ ⊢[PRAAx] Syn.shift (C.frameSize n z) ≐
       C.frameSize (Syn.shift n) (pairT (var 0) (Syn.shift x)) := by
   have e := frameSize_shared (Syn.shift n) (C := C) (x := pairT (var 0) (Syn.shift x))
-    (z := Syn.shift T.address) ok.andE₂.andE₂.andE₁
+    (z := Syn.shift z) ok.andE₂.andE₂.andE₁
   simpa only [Syn.shift,frameSize,PTm.subst_add,PTm.subst_mul,subst_inst1] using e
 
-theorem chart_integer (ok : Δ ⊢[PRAAx] C.chartInput T U K N x n b j f) :
-    Δ ⊢[PRAAx] integerMatrix U.matrix (Syn.shift (C.frameSize n T.address)) := by
-  have e := chartSize ok
+theorem entry_integer (ok : Δ ⊢[PRAAx] C.chartEntry D' U R' J' (Syn.shift n)
+      (pairT (var 0) (Syn.shift x)) (Syn.shift z) b' j' f') :
+    Δ ⊢[PRAAx] integerMatrix U.matrix (Syn.shift (C.frameSize n z)) := by
+  have e := entry_size ok
   ipra_rw [e] using [subst_integerMatrix]
-  unfold chartInput chartEntry at ok
+  unfold chartEntry at ok
   ipra_rcases ok as ⟨_,_,_,_,_,_,_,img⟩
   exact img.andE₁.andE₂.andE₁
 
-#print axioms chartSize
-#print axioms chart_integer
+theorem chartSize (ok : Δ ⊢[PRAAx] C.chartInput T U K N x n b j f) :
+    Δ ⊢[PRAAx] Syn.shift (C.frameSize n T.address) ≐
+      C.frameSize (Syn.shift n) (pairT (var 0) (Syn.shift x)) := by
+  unfold chartInput at ok
+  exact entry_size ok
+
+theorem chart_integer (ok : Δ ⊢[PRAAx] C.chartInput T U K N x n b j f) :
+    Δ ⊢[PRAAx] integerMatrix U.matrix (Syn.shift (C.frameSize n T.address)) := by
+  unfold chartInput at ok
+  exact entry_integer ok
+
+#print axioms entry_integer
 
 end LeanProofs.IPRA.Analysis.RationalLatticeBox.FrameLattices
