@@ -29,9 +29,16 @@ def comparisons (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
       (C.words.anchor K (Syn.shift N) (Syn.shift x) (Syn.shift b) (Syn.shift n)
         (Syn.shift j) (Syn.shift f) (Syn.shift i)) (Syn.shift n) (Syn.shift f))
 
+def coordinatesAt (C : FrameLattices) (K : PTm 2) (N x b n j f i : PTm q) :=
+  let z := pairT i x
+  let a := pairT (C.words.anchor K N x b n j f i) x
+  C.motion.read C.lift C.complement (inst1 C.coordinates z) n z a
+
 def checks (C : FrameLattices) (K : PTm 2) (N x b n j f : PTm q) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (inst2 K (var 0) (Syn.shift x) ≐ zero) ⟶
     C.ready (pairT (var 0) (Syn.shift x)) (Syn.shift b) (Syn.shift n) (Syn.shift j) (Syn.shift f) ⋏
+    C.coordinatesAt K (Syn.shift N) (Syn.shift x) (Syn.shift b) (Syn.shift n)
+      (Syn.shift j) (Syn.shift f) (var 0) ⋏
     C.comparisons K (Syn.shift N) (Syn.shift x) (Syn.shift b) (Syn.shift n)
       (Syn.shift j) (Syn.shift f) (var 0))
 
@@ -39,14 +46,16 @@ def tests (C : FrameLattices) (K : PTm 2) (N x G b n j f : PTm q) :=
   C.words.ranks K N x n ⋏ C.words.bounded K N x G b n f ⋏ C.checks K N x b n j f
 
 ipra_subst comparisons [Syn.shift_subst,Syn.subst_shift,subst_identify,FrameWords.subst_anchor]
-ipra_subst checks [Syn.shift_subst,Syn.subst_shift,subst_ready,subst_comparisons]
+ipra_subst coordinatesAt [Motion.subst_read,subst_inst1,FrameWords.subst_anchor]
+ipra_subst checks [Syn.shift_subst,Syn.subst_shift,subst_ready,subst_coordinatesAt,subst_comparisons]
 ipra_subst tests [FrameWords.subst_ranks,FrameWords.subst_bounded,subst_checks]
 
 theorem at_row (h : Γ ⊢[PRAAx] C.tests K N x G b n j f)
     (hi : Γ ⊢[PRAAx] lt i N) (on : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero)) :
-    Γ ⊢[PRAAx] C.ready (pairT i x) b n j f ⋏ C.comparisons K N x b n j f i := by
+    Γ ⊢[PRAAx] C.ready (pairT i x) b n j f ⋏ C.coordinatesAt K N x b n j f i ⋏
+      C.comparisons K N x b n j f i := by
   have c := h.andE₂.andE₂
-  ipra_elim c at i with [hi,on] using [checks,subst_ready,subst_comparisons]
+  ipra_elim c at i with [hi,on] using [checks,subst_ready,subst_coordinatesAt,subst_comparisons]
 
 theorem compare (h : Γ ⊢[PRAAx] C.comparisons K N x b n j f i)
     (hk : Γ ⊢[PRAAx] lt k N) (yes : Γ ⊢[PRAAx] neg (inst2 K k x ≐ zero)) :
@@ -59,11 +68,12 @@ theorem move_to_anchor (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (h : Γ ⊢[PRAAx] C.tests K N x G b n j f)
     (hi : Γ ⊢[PRAAx] lt i N) (on : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero)) :
     let a := C.words.anchor K N x b n j f i
-    Γ ⊢[PRAAx] C.motion.moved C.lift n (pairT i x) (pairT a x) := by
+    Γ ⊢[PRAAx] C.recorded (pairT i x) (pairT a x) n := by
   have r := FrameWords.representative (j := j) sg pg ig hb hf hn h.andE₂.andE₁ hi on
   have l := at_row h hi on
   have a := at_row h r.andE₁ r.andE₂.andE₁
-  exact move l.andE₁ a.andE₁ (compare l.andE₂ r.andE₁ r.andE₂.andE₁) r.andE₂.andE₂
+  refine .andI ?_ l.andE₂.andE₁
+  exact move l.andE₁ a.andE₁ (compare l.andE₂.andE₂ r.andE₁ r.andE₂.andE₁) r.andE₂.andE₂
 
 theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (pg : Γ ⊢[PRAAx] positivePivots G (two*f)) (ig : Γ ⊢[PRAAx] integerMatrix G (two*f))
@@ -75,9 +85,9 @@ theorem at_pair (sg : Γ ⊢[PRAAx] symmetric G (two*f))
     (eq : Γ ⊢[PRAAx] C.words.matchesFrame i k x b n j f) : Γ ⊢[PRAAx] i ≐ k := by
   have l := at_row h hi on
   have r := at_row h hk yes
-  refine unique l.andE₁.andE₁ r.andE₁.andE₁ (compare l.andE₂ hk yes)
+  refine unique l.andE₁.andE₁ r.andE₁.andE₁ (compare l.andE₂.andE₂ hk yes)
     (move_to_anchor sg pg ig hb hf hn h hi on) ?_ eq
-  ipra_rw [FrameWords.same_anchor N on yes colors] using [Motion.subst_moved]
+  ipra_rw [FrameWords.same_anchor N on yes colors] using [subst_recorded]
   exact move_to_anchor sg pg ig hb hf hn h hk yes
 
 theorem separate (sg : Γ ⊢[PRAAx] symmetric G (two*f))

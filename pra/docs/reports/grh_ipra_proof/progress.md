@@ -4881,3 +4881,9 @@ The [action on stacked columns](../../../Derivations/Lean/IPRADerivations/Analys
 [The two frame counts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLatticeTests.lean) now use the same bounded-search representative for both terms of a matching pair. The search depends only on the filter and the first three colors. From the individual lift equations and split metric data, [each move](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) fixes the reference frame, preserves the metric and gives the representative's projected middle block.
 
 This leaves the input geometry, matching the complement columns with the normalized differences, the last isotropic comparison and separation of the resulting frame orbits.
+
+## Recover divisibility on the complement for both moved frames
+
+[Read the complement list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDifference.lean) in the coordinates of the normalized block relative to the selected representative. Compatibility of the two projections and the verified moves imply that the packed columns are in the kernel. [Cancel the representative](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameDivisibility.lean) to obtain an integral multiplier matrix for the difference between the two projected blocks.
+
+The separation step now receives the scalar divisibility equation directly. It remains to specialize the scalar to the level times the leading minor, clear the inverse of the padded matrix, remove the short tail and compare the final isotropic entries.
