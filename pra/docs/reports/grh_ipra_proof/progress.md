@@ -4845,3 +4845,9 @@ This proves the complement calculation for an integral ambient basis. The frame 
 [The complement programs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelFamily.lean) take ambient columns, a constraint matrix and a scalar. [The frame tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) now use the scalar norm and field corank to bound every label. For columns with equal constraint values the comparison returns the original difference as a scalar multiple of an integral kernel vector.
 
 The geometric argument must supply the actual constraint, the ambient columns after aligning the lifts, the norm estimate for the scalar and the move realizing this difference. The lift and isotropic lattice inputs and short-vector estimates also remain open.
+
+## Recover integral vectors for the lift comparison
+
+[The lift family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramResidueFamily.lean) now computes its matrix as Xᵀ G X. [A collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramResidueLift.lean) supplies an integral vector in the span of the columns of X whose pairing against X is the original difference. This is the linear equation needed for the move aligning lifts.
+
+[The index estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramResidueBound.lean) factors out the field discriminant from a trace determinant bound. Its application still needs the order data and the actual column family with that bound. The unipotent move using the resulting vector remains to be constructed.
