@@ -17689,6 +17689,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonDimension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSameKernel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedSide
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedSide
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointCuts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointGain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

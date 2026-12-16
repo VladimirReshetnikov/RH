@@ -50,9 +50,29 @@ def projection (A B C F H J W G S X K L a b e h k j t : PTm n) :=
     (matAdd (metricGram J X j d) (matAdd (matMul (transpose Q (a+e) d) L d (a+e) d)
       (matMul (transpose L (a+e) d) Q d (a+e) d) d d) d d) d d
 
-def projectedBasis (c : Cut n) (X Y Z G S h k j t m M : PTm n) :=
+def projectedColumns (c : Cut n) (X Y Z h k j m M : PTm n) :=
   let W := vcatMat (scaleMat (natCode M) (c.commonPart Y h m) h c.p) (c.commonPart Z k m) h k c.p
-  RationalImageIntersection.basis (matMul X W j (h+k) c.p) G S j t h c.p M
+  matMul X W j (h+k) c.p
+
+def projectedBasis (c : Cut n) (X Y Z G S h k j t m M : PTm n) :=
+  RationalImageIntersection.basis (c.projectedColumns X Y Z h k j m M) G S j t h c.p M
+
+def imageData (c : Cut n) (H J G S W Q b h j t M : PTm n) :=
+  integerRect W j c.p ⋏ integerRect Q h c.p ⋏
+  matEq (metricGram H c.common b c.p) (metricGram J W j c.p) c.p c.p ⋏
+  matEq (matMul G W t j c.p) (scaleMat (natCode M) (matMul S Q t h c.p) t c.p) t c.p
+
+theorem image_data (c : Cut n) {T : PTm n}
+    (tw : Γ ⊢[PRAAx] matEq (matMul T c.common e b c.p) (zeroMat e c.p) e c.p)
+    (src : Γ ⊢[PRAAx] level A B C F (c.basis b m) Y Z a b h k (c.width+m) M)
+    (proj : Γ ⊢[PRAAx] projection A B C F H J T G S X K L a b e h k j t) :
+    Γ ⊢[PRAAx] c.imageData H J G S (c.projectedColumns X Y Z h k j m M)
+      (c.commonPart Y h m) b h j t M := by
+  have lv := c.common_level src
+  have img := projected lv tw proj.andE₁ proj.andE₂.andE₁
+  have ker := vanishing lv.andE₂.andE₂ tw
+  have gram := kernel_gram lv.andE₂.andE₂.andE₂ ker proj.andE₂.andE₂
+  exact .andI img.andE₁ (.andI lv.andE₁ (.andI gram img.andE₂))
 
 theorem projected_estimates (c : Cut n)
     (hb : Γ ⊢[PRAAx] le one b)
@@ -72,11 +92,9 @@ theorem projected_estimates (c : Cut n)
   refine c.from_selected hb sh ph hd hi scale data ?_ hn budget minor
   unfold prepared at data
   ipra_rcases data as ⟨_,_,_,_,tw,inv,_⟩
-  have lv := c.common_level src
-  have img := projected lv tw proj.andE₁ proj.andE₂.andE₁
-  have ker := vanishing lv.andE₂.andE₂ tw
-  have gram := kernel_gram lv.andE₂.andE₂.andE₂ ker proj.andE₂.andE₂
-  exact projected_bound sh ph (c.first_inverse inv) gram hm img.andE₁ lv.andE₁ img.andE₂ low
+  have img := c.image_data tw src proj
+  exact projected_bound sh ph (c.first_inverse inv) img.andE₂.andE₂.andE₁ hm img.andE₁
+    img.andE₂.andE₁ img.andE₂.andE₂.andE₂ low
 
 #print axioms projected_estimates
 
