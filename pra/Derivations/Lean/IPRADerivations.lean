@@ -18152,6 +18152,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticScaling
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeBall
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeWord
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeList
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWords
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWordBounds
+import IPRADerivations.Foundations.ResidueAgreement
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWordRead
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameWordCount
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairFrameRealization
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource
