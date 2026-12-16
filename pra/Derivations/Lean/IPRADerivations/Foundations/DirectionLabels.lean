@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerSupport
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftPower
+import IPRADerivations.Foundations.RowLabelBounds
+import IPRADerivations.Foundations.KroneckerWeights
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-! Reserve a block for each place, keeping the existing pair of
 a row and a column ordinal inside each block. All formulas below are
@@ -12,6 +13,7 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.KroneckerEncoding (kroneckerWeight)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (pair_fst pair_snd)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)

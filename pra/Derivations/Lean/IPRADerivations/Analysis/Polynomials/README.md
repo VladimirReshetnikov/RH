@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **466 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, and translation.
+This directory contains **467 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, and translation.
 
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
 coefficient test for polynomial powers. [Scalar rows](Horner/MonicDivision/RationalScalarRows.lean)
@@ -31,7 +31,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
 | `CompanionMatrices/` | 65 | Companion matrix constructions and bounds. |
-| `Determinants/` | 18 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
+| `Determinants/` | 19 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
 | `Evaluation/` | 18 | Named polynomial evaluations, majorants, and Lipschitz bounds. |

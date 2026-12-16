@@ -3143,3 +3143,12 @@ terminal estimate is on the complement of the supplied list. We still
 need a list covering the scalar cosets and the weighted estimates.
 [fixer_read_of_full](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentFull.lean)
 gives equality of the actual readings at every place in the full case.
+
+## Share the bounds for row, column and direction labels
+
+[RowLabelBounds](../../../Derivations/Lean/IPRADerivations/Foundations/RowLabelBounds.lean)
+and [DirectionLabels](../../../Derivations/Lean/IPRADerivations/Foundations/DirectionLabels.lean)
+give the queries and disjoint block encoding for arbitrary lists.
+[ColumnLabelBounds](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/ColumnLabelBounds.lean)
+supplies the corresponding square matrix bounds. The proof for
+bordering a filling still lives with the determinant construction.

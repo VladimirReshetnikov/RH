@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerLabels
+import IPRADerivations.Foundations.DirectionLabels
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerSupport
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftPower
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.ResidueUnitSearch
 
 /-! The raw network input is a list of N by m matrices. Its first h

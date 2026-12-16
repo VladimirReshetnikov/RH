@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerLabels
+import IPRADerivations.Foundations.DirectionLabels
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullKroneckerSupport
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftPower
 
 /-! Give each site a digit of base p^c. The site uses exponent J+c*s
 in its own direction matrix while the edge tests retain exponent J. -/
