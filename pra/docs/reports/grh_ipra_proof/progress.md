@@ -2795,3 +2795,19 @@ relative to the same identity contribution B s.
 The dimension comparison, rank bounds, labels, minor tests and
 arithmetic moment estimates remain inputs. In particular the
 diagonal contribution must count only eligible links.
+
+## Expand a cut matrix family before summing over a selected subset
+
+[norm_sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitExpansion.lean)
+expands the squared Hilbert–Schmidt norm of a matrix sum into a
+double sum, including the empty case.
+[cross_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitCross.lean)
+also gives a one-sided estimate. Piece zero can contain all terms
+with zero discriminant. Its self-pairing stays in the error, and
+each other piece contributes just its own square to the diagonal.
+
+[moments_of_pieces](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLinkDecomposition.lean)
+sums the resulting inequalities over the selected group elements,
+using separate denominators for the diagonal and error. The input
+still includes the split into pieces, bounds on cross pairings,
+denominator data and arithmetic estimates for the three sums.
