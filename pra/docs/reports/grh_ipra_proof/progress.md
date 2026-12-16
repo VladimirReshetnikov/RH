@@ -3911,3 +3911,17 @@ determinant relation after clearing the minor. The common basis
 change has nonzero determinant by restriction of the original inverse.
 The arithmetic identification of the minor, the integral completion
 and the lattice data are still required.
+
+## Bound the cost of the level congruences by a block determinant
+
+[kernel_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelIndex.lean)
+uses W S = C R and an integral retraction U of the columns [S; −R].
+Stack U above [W C] and multiply by the block lower triangular matrix
+with first column block [S; −R] and second block [0; I]. The product
+is upper triangular with diagonal I and C. Taking determinants shows
+that |det S| divides |det C|. For q congruences modulo M the latter
+is M^q.
+
+The lattice estimate now reads the row equations and their integral
+retraction. It still requires the construction of this retraction
+for the chosen lattice and the geometric data of the two terms.

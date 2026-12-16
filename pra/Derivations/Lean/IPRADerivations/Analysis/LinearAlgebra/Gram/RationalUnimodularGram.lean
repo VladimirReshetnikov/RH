@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonIndex
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
@@ -13,9 +14,9 @@ set_option maxHeartbeats 560000
 namespace LeanProofs.IPRA.Analysis.RationalUnimodularGram
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
-open GaussianRationalL1 (scalarAbs scalar_abs_represents)
-open GaussianRationalSyntheticBounds (natCode natCode_congr natCode_multiply natCode_represents)
+open RationalBorderScale (abs_natCode)
+open GaussianRationalL1 (scalarAbs)
+open GaussianRationalSyntheticBounds (natCode natCode_congr natCode_multiply)
 open PairedDiscriminants (magnitude)
 open RationalAbsoluteProduct (abs_mul abs_congr abs_split)
 open RationalArgmin (rationalEq)
@@ -29,15 +30,8 @@ open RationalMatrixAlgebra
 open RationalOrthogonalBasis (natCode_inj)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (denominatorOf)
-open private same_fraction from
-  IPRADerivations.Analysis.RationalArithmetic.Representations.RationalAbsoluteProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem abs_one : Γ ⊢[PRAAx] rationalEq (scalarAbs (natCode one)) (natCode one) :=
-  rationalEq_trans (same_fraction (le_refl one)
-    (scalar_abs_represents _ _ _ (natCode_represents one))
-    (natCode_represents (zabs (ZT.ofNat one)))) (rationalEq_of_eq (natCode_congr (zabs_ofNat one)))
 
 private theorem abs_integer (x : PTm n) (den : Γ ⊢[PRAAx] denominatorOf x ≐ one) :
     Γ ⊢[PRAAx] rationalEq (scalarAbs x) (natCode (magnitude x)) := by
@@ -62,7 +56,7 @@ theorem abs_det (W L b : PTm n)
   have prod := rationalEq_trans (abs_mul (Γ := Γ) (determinant W b) (determinant L b))
     (rationalEq_trans (rationalEq_multiply_congr w l) (rationalEq_of_eq (natCode_multiply _ _)))
   have eq := natCode_inj (rationalEq_trans (rationalEq_symm prod)
-    (rationalEq_trans (abs_congr unit) abs_one))
+    (rationalEq_trans (abs_congr unit) (abs_natCode one)))
   exact rationalEq_trans w (rationalEq_of_eq (natCode_congr (left_unit eq)))
 
 theorem abs_gram (H W L b : PTm n)

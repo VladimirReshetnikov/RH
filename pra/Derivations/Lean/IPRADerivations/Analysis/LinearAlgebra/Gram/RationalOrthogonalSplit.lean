@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 
@@ -13,14 +14,13 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Analysis.RationalOrthogonalSplit
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose)
-open RationalArgmin (rationalEq subst_rationalEq)
+open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalBlockMatrices
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at transpose_zeroMat
+open RationalBlockTriangular (zeroMat transpose_zeroMat
   matEq_hcatMat matEq_vcatMat transpose_hcatMat matMul_vcat_left)
-open RationalDivision (rationalEq_of_eq rationalEq_trans)
+open RationalDivision (rationalEq_trans)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul transpose_transpose)
 open RationalMatrixAlgebra
@@ -30,36 +30,6 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem tail_lt {i r m : PTm n} (lo : Γ ⊢[PRAAx] le r i) (hi : Γ ⊢[PRAAx] lt i (r+m)) :
-    Γ ⊢[PRAAx] lt (monus i r) m := by
-  have e := eq_add_of_le lo
-  ipra_le! with [e,hi]
-
-private theorem block_at (A B : PTm n) {r m i j : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i (r+m)) (hj : Γ ⊢[PRAAx] lt j (r+m)) :
-    Γ ⊢[PRAAx] cell (vcatMat (hcatMat A (zeroMat r m) r r m)
-      (hcatMat (zeroMat m r) B m r m) r m (r+m)) i j ≐ cell (blockDiagMat A B r m) i j := by
-  ipra_rcases lt_or_le i r as a | a with [hi,hj]
-  · refine (vcatMat_top _ _ _ _ _ _ _ a hj).eqTrans ?_
-    ipra_rcases lt_or_le j r as c | c with [a,hj]
-    · exact (hcatMat_left _ _ _ _ _ _ _ a c).eqTrans (blockDiagMat_tl _ _ _ _ _ _ a c).eqSymm
-    exact (hcatMat_right _ _ _ _ _ _ _ a c hj).eqTrans
-      ((zeroMat_at _ _ _ _ a (tail_lt c hj)).eqTrans (blockDiagMat_tr _ _ _ _ _ _ a c hj).eqSymm)
-  refine (vcatMat_bot _ _ _ _ _ _ _ a hi hj).eqTrans ?_
-  have h := tail_lt a hi
-  ipra_rcases lt_or_le j r as c | c with [a,h,hi,hj]
-  · exact (hcatMat_left _ _ _ _ _ _ _ h c).eqTrans
-      ((zeroMat_at _ _ _ _ h c).eqTrans (blockDiagMat_bl _ _ _ _ _ _ a hi c).eqSymm)
-  exact (hcatMat_right _ _ _ _ _ _ _ h c hj).eqTrans (blockDiagMat_br _ _ _ _ _ _ a hi c hj).eqSymm
-
-theorem block_of_zero_cross (A B r m : PTm n) :
-    Γ ⊢[PRAAx] matEq (vcatMat (hcatMat A (zeroMat r m) r r m)
-      (hcatMat (zeroMat m r) B m r m) r m (r+m)) (blockDiagMat A B r m) (r+m) (r+m) := by
-  unfold matEq matEqRow
-  ipra_enter [hi,hj] using [subst_cell,subst_rationalEq,subst_hcatMat,subst_vcatMat,
-    subst_zeroMat,subst_blockDiagMat]
-  exact rationalEq_of_eq (block_at _ _ hi hj)
 
 theorem gram_split (H X Y b r m : PTm n)
     (hxy : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X b r) H r b b) Y r b m) (zeroMat r m) r m)
@@ -71,7 +41,7 @@ theorem gram_split (H X Y b r m : PTm n)
     (matMul_vcat_left _ _ H r m b b)
   have rows := matEq_trans (matMul_congr_left Z (r+m) b (r+m) adj)
     (matMul_vcat_left _ _ Z r m b (r+m))
-  refine matEq_trans rows (matEq_trans (matEq_vcatMat ?_ ?_) (block_of_zero_cross _ _ r m))
+  refine matEq_trans rows (matEq_trans (matEq_vcatMat ?_ ?_) (matEq_symm (RationalBlockPartitions.block_rows _ _ r m)))
   · exact matEq_trans (matMul_hcat_right _ X Y r b r m) (matEq_hcatMat (matEq_refl _ r r) hxy)
   exact matEq_trans (matMul_hcat_right _ X Y m b r m) (matEq_hcatMat hyx (matEq_refl _ m m))
 

@@ -17576,6 +17576,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestFamilyBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsotropicMinor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsotropicBorder
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegerDivisor
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCongruenceRows
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelIndex
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairRates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairProgramSize
