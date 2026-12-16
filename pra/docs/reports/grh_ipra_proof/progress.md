@@ -5017,3 +5017,7 @@ Given L X B = Y and L = I + M D, [factor_level](../../../Derivations/Lean/IPRADe
 ## Extending a fixed frame across different scalar actions
 
 [right_respects](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameScalarFactor.lean) proves scalar compatibility of the computed right factor when the transformations and representatives respect their respective actions. Thus a fixed frame gives a map between the two extended frames. Padding columns sent to the same top coordinates are fixed separately by the right factor.
+
+## Generating the fixed first summand
+
+[fixed_head_of_padded](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameScalarSpan.lean) eliminates the fixed-head hypothesis given the scalar action on each map and two linear expressions of the first summand in the extended source columns and padding. These are individual matrix equations. The middle comparison still works before the two source classes are identified.

@@ -18383,6 +18383,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScalarCancel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFixedSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScalarFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFixedPadding
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScalarSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScalarClass
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScalarDouble
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedPair
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeparatedSource

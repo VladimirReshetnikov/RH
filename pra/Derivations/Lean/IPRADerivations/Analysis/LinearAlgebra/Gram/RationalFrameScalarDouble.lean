@@ -1,0 +1,58 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameScalarSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameDoubleAction
+
+/-! # Recover both transformations directly from a padded lift in one class -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 1250000
+set_option maxRecDepth 12000
+
+namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
+
+open_ipra
+open GaussianRationalSyntheticBounds (natCode subst_natCode)
+open RationalBlockTriangular (matAdd subst_matAdd zeroMat subst_zeroMat)
+open RationalLocalInversion (scaleMat subst_scaleMat)
+open RationalMatrixAlgebra
+open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
+open RationalIntegralBlocks (integer_mul integer_neg integer_add)
+open RationalMatrixTraceAndProjectors (matSub subst_matSub)
+open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left)
+open RationalPrimeValuation (nonzero subst_nonzero)
+open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
+
+variable {W G H L X Y D A B M q p b : PTm n}
+
+open RationalSymmetricFactorization (symmetric positivePivots)
+
+namespace OrbitMap
+
+variable {U V : OrbitMap n} {R T s Z t J K r : PTm n}
+
+variable {S E F P O C h d : PTm n}
+
+theorem padded_double {Q : PTm n}
+    (sg : Γ ⊢[PRAAx] symmetric G b) (pg : Γ ⊢[PRAAx] positivePivots G b)
+    (ig : Γ ⊢[PRAAx] integerMatrix G b) (hm : Γ ⊢[PRAAx] lt two M)
+    (u : Γ ⊢[PRAAx] U.allowed W M R T p b s) (v : Γ ⊢[PRAAx] V.allowed W M R T p b s)
+    (lu : Γ ⊢[PRAAx] respects S S U.matrix (p+(b+p)) h)
+    (lv : Γ ⊢[PRAAx] respects S S V.matrix (p+(b+p)) h)
+    (x : Γ ⊢[PRAAx] padded S E X Z P O C D p b t d h)
+    (y : Γ ⊢[PRAAx] padded S F Y Z P O C D p b t d h)
+    (pair : Γ ⊢[PRAAx] liftedPair (metric W p b) (metric G p b) (metric G p b) X Y A M (p+(b+p)))
+    (f : Γ ⊢[PRAAx] U.factored V W M R T p b s X Y Z t)
+    (ref : Γ ⊢[PRAAx] matEq (matMul Z Q (p+(b+p)) t r)
+      (stack J K (zeroMat p r) p b r) (p+(b+p)) r) :
+    Γ ⊢[PRAAx] (V.quotient U p b).doubleAction (U.rightMap V X Y A p b) W G M R T s J K r p b X Y :=
+  double_of_factored sg pg ig hm pair f
+    (fixed_head_of_padded u v lu lv x y pair.andE₁ f.andE₂.andE₁) ref
+
+#print axioms padded_double
+
+end OrbitMap
+
+end LeanProofs.IPRA.Analysis.RationalSplitColumn
