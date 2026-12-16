@@ -2631,3 +2631,13 @@ The two restricted moments, full orbit bound, arithmetic data and
 the factorization and local tests for Y still have to be supplied.
 [pool_direct](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolDirect.lean)
 contains the reusable selection argument.
+
+## Positivity of the relative weights
+
+[orbit_positive](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPositive.lean)
+bounds the sum of both mixed terms of the quadratic form by the two
+diagonal terms. The two natural test vectors represent the positive and
+negative parts of a signed vector. The proof applies to any scaled Gram
+matrix of rational operators, without an integral factorization of the
+metric. The finite vector tests and residue counting argument still
+have to be connected to this scalar inequality.
