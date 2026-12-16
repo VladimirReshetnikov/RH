@@ -19385,3 +19385,4 @@ import IPRADerivations.Algebra.FiniteSeries.SquareLeadingRows
 import IPRADerivations.Algebra.DividedPowers.SepticSquareRows
 import IPRADerivations.Algebra.FiniteSeries.TopVanishing
 import IPRADerivations.Algebra.DividedPowers.KummerLadderTopFacts
+import IPRADerivations.Algebra.DividedPowers.KummerLadderTop
