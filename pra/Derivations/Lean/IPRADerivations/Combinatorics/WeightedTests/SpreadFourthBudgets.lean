@@ -55,19 +55,18 @@ theorem budget_growing (ht : Γ ⊢[PRAAx] le one t) (hi : Γ ⊢[PRAAx] le one 
 
 #print axioms budget_growing
 
-/-- The sixth-power ratio pays for both the scale and the factor two. -/
+/-- The fifth-power ratio pays for both the scale and the factor two. -/
 theorem budget_ratio (hb : Γ ⊢[PRAAx] le two b) (hM : Γ ⊢[PRAAx] le (b * b) M)
-    (hr : Γ ⊢[PRAAx] le (pw (pw b (num 6)) m * D) (pw M m * C))
+    (hr : Γ ⊢[PRAAx] le (pw (pw b (num 5)) m * D) (pw M m * C))
     (hi : Γ ⊢[PRAAx] le one i) (hj : Γ ⊢[PRAAx] le j (i + one)) :
     Γ ⊢[PRAAx] budget (pw b m) j (pw b m) (pw (pw two m) i * D) C (pw (pw M m) i) := by
   have pos := le_trans Common.one_le_two hb
   refine budget_growing (pw_one_le pos m) hi hj ?_ ?_
   · have step := le_trans (mul_le_mul_left b hb) hM
     exact le_congr (pw_mul_bases _ _ _) (.eqRefl _) (pw_le_pw m step)
-  · have step : Γ ⊢[PRAAx] le two (b * b) := by ipra_le! with [hb,pos]
-    refine le_trans (mul_le_mul_right D ?_) hr
+  · refine le_trans (mul_le_mul_right D ?_) hr
     exact le_congr (by ipra_pow_eq) (by ipra_pow_eq)
-      (pw_le_pw m (mul_le_mul_left (pw b (num 4)) step))
+      (pw_le_pw m (mul_le_mul_left (pw b (num 4)) hb))
 
 #print axioms budget_ratio
 

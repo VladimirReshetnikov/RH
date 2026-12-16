@@ -3463,3 +3463,19 @@ sets the count denominator to the auxiliary prime raised to kf.
 The ordinary supply conditions imply the rank and window inequalities.
 The shared moment, actual projections and individual bounds, first
 zeros, cutoff, open diagonal, chart and action data remain inputs.
+
+## Use five powers for positive rank
+
+[budget_ratio](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFourthBudgets.lean)
+uses 2 ≤ b directly. With m = k f the rank step costs b^(4m) 2^m ≤ b^(5m).
+This improves the sufficient hypothesis on the ratio of the main and
+identity moments from (M/b⁶)^m to (M/b⁵)^m.
+[Cleared gains](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadClearedGains.lean)
+use the rank parity and a common gauge denominator in each pair.
+
+[upper_ratio](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadUpperMoment.lean)
+leaves two powers per place and rank for the coordinate count, factorial
+and mass estimate. [coordinate_price](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadCoordinatePrice.lean)
+bounds this product if the coordinate count fits (k+a)^(kf) and four
+times the extra exponent fits 3kf. The reverse mass and dimension
+estimates are still required.

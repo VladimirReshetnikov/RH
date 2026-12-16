@@ -4,7 +4,7 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadFourthSum
 
 Each case combines the two square bounds with its gain inequality.
 In the growing case the powers of two stay in the denominator of
-the gain until the sixth-power ratio absorbs them. -/
+the gain until the fifth-power ratio absorbs them. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 480000
@@ -41,7 +41,7 @@ theorem low_case (hj : Γ ⊢[PRAAx] j ≐ zero)
     (budget_low (pw_one_le (le_trans Common.one_le_two hb) m) hj h)
 
 theorem growing_case (hM : Γ ⊢[PRAAx] le (b * b) M)
-    (hr : Γ ⊢[PRAAx] le (pw (pw b (num 6)) m * D) (pw M m * C))
+    (hr : Γ ⊢[PRAAx] le (pw (pw b (num 5)) m * D) (pw M m * C))
     (hi : Γ ⊢[PRAAx] le one i) (hj : Γ ⊢[PRAAx] le j (i + one))
     (gain : Γ ⊢[PRAAx] le (d * pw (pw M m) i * (d * pw (pw M m) i))
       (pw (pw two m) i * pw (pw two m) i * (G * H))) :

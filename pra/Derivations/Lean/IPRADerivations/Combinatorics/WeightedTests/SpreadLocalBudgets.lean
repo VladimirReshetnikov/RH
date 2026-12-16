@@ -5,7 +5,7 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadComputedRates
 
 In the same class all entries share a gain and labels are at most
 one. Mixed entries use the low estimate or supply a positive rank
-for the sixth-power estimate. Each pair may multiply its gain and
+for the fifth-power estimate. Each pair may multiply its gain and
 moment by the same positive integer to clear both rational gauges. -/
 
 set_option autoImplicit false
@@ -72,7 +72,7 @@ theorem localCosts_same (ht : Γ ⊢[PRAAx] le one t) (he : Γ ⊢[PRAAx] le one
   exact .andI row.andE₁ (.andI row.andE₂.andE₁ (same_budget ht he row.andE₂.andE₂))
 
 def growingScale (b m M e u C i T : PTm n) :=
-  le one T ⋏ e ≐ pw (pw M m) i * T ⋏ le (pw (pw b (num 6)) m * u) (pw M m * (C * T))
+  le one T ⋏ e ≐ pw (pw M m) i * T ⋏ le (pw (pw b (num 5)) m * u) (pw M m * (C * T))
 
 def growingAt (b m M j R e u C i : PTm n) :=
   le one i ⋏ le j (i + one) ⋏ R ≐ pw (pw two m) i ⋏
@@ -105,7 +105,7 @@ theorem mixedAt_low {C : PTm n} (hj : Γ ⊢[PRAAx] j ≐ zero) (hR : Γ ⊢[PRA
 theorem mixedAt_growing {C i T : PTm n} (hi : Γ ⊢[PRAAx] le one i)
     (hj : Γ ⊢[PRAAx] le j (i + one)) (hR : Γ ⊢[PRAAx] R ≐ pw (pw two m) i)
     (hT : Γ ⊢[PRAAx] le one T) (he : Γ ⊢[PRAAx] e ≐ pw (pw M m) i * T)
-    (ratio : Γ ⊢[PRAAx] le (pw (pw b (num 6)) m * u) (pw M m * (C * T))) :
+    (ratio : Γ ⊢[PRAAx] le (pw (pw b (num 5)) m * u) (pw M m * (C * T))) :
     Γ ⊢[PRAAx] mixedAt b m M j R e u C := by
   refine .orI₂ (.exI i ?_)
   simp only [subst_growingAt,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
