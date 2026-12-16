@@ -3649,3 +3649,17 @@ Diagonalizing the upper form makes Hadamard's bound exact on that
 side. The matrix parallelogram identity expresses four times a common
 Gram matrix as the sum of the Grams of the difference and the sum.
 These results still need to be applied to the actual pairing data.
+
+## Transfer the two Gram estimates to rational matrices
+
+[cauchy_schwarz](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairingDeterminant.lean)
+proves det(Xᵀ G Y)² ≤ det(Xᵀ G X) det(Yᵀ G Y) for a symmetric
+rational metric with positive pivots in positive ambient dimension.
+The two families may have dependent columns. Both use the same
+factorization of G and the same weighted Cauchy–Schwarz theorem.
+
+[difference_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramDifferenceBound.lean)
+proves that for two equal Gram matrices with determinant at most A/K,
+the Gram determinant of the difference is at most 4^m A/K in m columns,
+assuming positive pivots for the common and difference Gram matrices.
+This accounts for the loss in the second family of a complementary pairing.
