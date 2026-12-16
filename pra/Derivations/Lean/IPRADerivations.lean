@@ -17500,6 +17500,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingCells
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalScaledGramOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDifferenceBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingPivots
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingBounds
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalComplementaryGain
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonGain
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySpan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyPoolStep

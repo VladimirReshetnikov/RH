@@ -3663,3 +3663,18 @@ proves that for two equal Gram matrices with determinant at most A/K,
 the Gram determinant of the difference is at most 4^m A/K in m columns,
 assuming positive pivots for the common and difference Gram matrices.
 This accounts for the loss in the second family of a complementary pairing.
+
+## Recover the fourth powers in the complementary gain
+
+[complementary_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalComplementaryGain.lean)
+takes a rational positive metric and an integral pairing
+Xᵀ H (Y − V) = M Z, with Z nonsingular and V isometric to Y.
+The inverse of Z constructs a left inverse for Y − V. In 2u columns
+the lower and upper determinant estimates give M^(4u) and 2^(4u),
+respectively. The local restrictions and discriminant splittings
+then yield the gain. When the complement is empty,
+[common_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCommonGain.lean)
+uses the two local inequalities alone.
+
+Constructing these matrices and local restrictions from the
+lattice programs and proving their discriminant splittings remain open.
