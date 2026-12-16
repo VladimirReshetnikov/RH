@@ -4419,3 +4419,11 @@ Separated the Gaussian matrix operations, lattice geometry and the
 general cyclotomic inverse construction from the particular ordinary
 block and conductor calculations. The former module paths still
 provide the declarations to existing clients.
+
+## Dual Gram bounds for the trace metric
+
+[TracePair.order_bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrderBounds.lean)
+gives positivity and the inverse diagonal estimate from a bounded
+dual frame. The witnesses tensor and are explicit for the scalar and
+prime-power factors. The equality of the actual trace matrix to the
+chosen factorization still needs proof.
