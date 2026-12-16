@@ -4815,3 +4815,9 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 [Bound the number of places](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBase.lean) by the base through the conductor estimate and the off-place weight. The same conductor bound serves the Euler and zeta comparisons.
 
 [The two pair selections](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameLists.lean) now use the calculated frame counts. Both take the same positive definite integral form. Construction and separation of the frame data, the pair size tests and the moment and orbit estimates remain open.
+
+## Program the quotient labels along the congruence solver
+
+[Decompose an integral column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicLift.lean) as a multiple of one generator plus a vector in the kernel basis. Reduce its signed coefficient modulo the absolute determinant of the basis. The scaled inverse transfers the excess multiple to the next coordinates.
+
+[The label program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetIteration.lean) runs alongside the existing kernel solver. The next steps are to prove integrality of the scaled inverse, carry the bound and the difference invariant through the recursion, and apply this to the three residue lists.
