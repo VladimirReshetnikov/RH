@@ -1057,3 +1057,11 @@ root of 28. This gives forcing 56 and linear coefficient −42.
 [IntegerRescaleEntry](IntegerRescaleEntry.lean) and
 [SepticThreeCorrectionCode](SepticThreeCorrectionCode.lean) extract
 the stored derivatives and the transformed quadratic numerator.
+
+[TranslatedInertData](TranslatedInertData.lean) supplies the coefficient
+extension and the speed of the inert tests at every odd prime p with
+x² + δ rootless modulo p (`translated_inert_data`): over the weighted
+packet of degree `inertDegree p` with the unit (q−1)·b⁻¹, the translated
+extension has the split forward map and the linear retraction, and
+`translatedSpeed` is normalized with square −δ. The statement has the
+form of the hypotheses `data`, `hα`, `sqα` of the inert criteria.
