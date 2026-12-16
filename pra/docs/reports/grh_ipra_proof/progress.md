@@ -3880,3 +3880,18 @@ still has absolute value |det C| when the original metric and
 uncorrected basis are unimodular. This works even when the bottom
 correction has denominators, because every pure border column is in
 the frame.
+
+## Derive the initial discriminant estimate from the bordered minor
+
+[border_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderBound.lean)
+gives the input to the level change with index t and minor d.
+Lift W by zero and extend P by the identity. Correct the complement
+V by the negative inverse of the border applied to its pairing with P.
+The extended Gram determinant is the bordered minor and the corrected
+Gram determinant is the reduced one. Jacobi's identity and cancellation
+of the positive border determinant give t² times the absolute reduced
+determinant at most d².
+
+This proof requires a unimodular completion, orthogonality of W and V,
+the bordered minor computation, identification of the reduced matrix
+and the comparison of t with the pairing index.

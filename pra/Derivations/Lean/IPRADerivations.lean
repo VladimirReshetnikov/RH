@@ -17568,6 +17568,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalShearInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderShift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderAmbient
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairRates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairProgramSize
