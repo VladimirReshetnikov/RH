@@ -41,10 +41,18 @@ theorem index_le (h : Γ ⊢[PRAAx] localIndex r s c I τ) :
   dvd_le' (Common.pos_of_one_le h.andE₁)
     (restriction_dvd h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂) (Common.pos_of_one_le h.andE₂.andE₁)
 
+def indexBound (I τ : PTm n) := le I τ ⋏ le one τ
+
+ipra_subst indexBound
+
+theorem index_bound (h : Γ ⊢[PRAAx] localIndex r s c I τ) :
+    Γ ⊢[PRAAx] indexBound I τ :=
+  .andI (index_le h) h.andE₂.andE₁
+
 theorem pairing_gain (w : PTm 2) (X Y b N x : PTm n)
     (hb : Γ ⊢[PRAAx] le one b)
-    (first : Γ ⊢[PRAAx] localIndex r s c I σ)
-    (second : Γ ⊢[PRAAx] localIndex r' s' c' J τ)
+    (first : Γ ⊢[PRAAx] indexBound I σ)
+    (second : Γ ⊢[PRAAx] indexBound J τ)
     (left : Γ ⊢[PRAAx] splitBound D G T z I τ A K)
     (right : Γ ⊢[PRAAx] splitBound D F T z J σ B L)
     (hX : Γ ⊢[PRAAx] rationalLE (determinantValue w X b N x) (normalize (ZT.ofNat A) K))
@@ -55,8 +63,8 @@ theorem pairing_gain (w : PTm 2) (X Y b N x : PTm n)
     Γ ⊢[PRAAx] gain D G F T (e*z) R := by
   have gram := cross_gram_cleared w X Y b N x _ _ _ _ _ _ hb
     left.andE₁ right.andE₁ (le_refl one) hX hY low
-  exact gain_of_splitting (index_le first) (index_le second) second.andE₂.andE₁
-    first.andE₂.andE₁ left right (le_congr (.eqRefl _) (by ipra_ring) gram)
+  exact gain_of_splitting first.andE₁ second.andE₁ second.andE₂
+    first.andE₂ left right (le_congr (.eqRefl _) (by ipra_ring) gram)
 
 #print axioms index_le
 #print axioms pairing_gain

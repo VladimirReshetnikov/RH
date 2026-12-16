@@ -18,15 +18,16 @@ open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Gauges
 open RationalBlockMatrices (hcatMat subst_hcatMat)
 open RationalGramFactors (disc subst_disc)
 open RationalIndependentColumns (nullity rank_from_nullity selectedRank)
-open RationalLocalQuotient (Lifts)
+open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalLocalQuotient (quotient)
 open RationalMatrixAlgebra (matEq matMul identityMat subst_matEq subst_matMul subst_identityMat)
 open RationalMatrixTraceAndProjectors (matSub metricGram)
 open RationalSupMetric (denominatorOf subst_denominatorOf)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {D T I J τ σ r s c r' s' c' : PTm n}
-variable {P H U V f k j M N a x b m m' m'' : PTm n}
+variable {D T I J τ σ : PTm n}
+variable {P H U V f k j M N b m m' m'' : PTm n}
 
 private theorem tail_width {X Y L t A B : PTm n}
     (size : Γ ⊢[PRAAx] m' ≐ m)
@@ -53,10 +54,10 @@ theorem Cut.estimates_at_rank (d : Cut n)
   have t := tail_width size inv hz
   exact .andI hd (.andI hi (.andI scale (.andI t.andE₁ (.andI hc (.andI hu t.andE₂)))))
 
-theorem checked_gain (lifts : Lifts) (d e : Cut n)
+theorem checked_gain (d e : Cut n)
     (hf : Γ ⊢[PRAAx] le one f) (hk : Γ ⊢[PRAAx] le one k) (hm : Γ ⊢[PRAAx] le one M)
-    (first : Γ ⊢[PRAAx] localIndex r s c I σ)
-    (second : Γ ⊢[PRAAx] localIndex r' s' c' J τ) :
+    (first : Γ ⊢[PRAAx] indexBound I σ)
+    (second : Γ ⊢[PRAAx] indexBound J τ) :
     let b := two*f*k
     let u := monus k j*f
     let m := two*u
@@ -67,14 +68,14 @@ theorem checked_gain (lifts : Lifts) (d e : Cut n)
     (Γ ⊢[PRAAx] nullity P (matSub U V b b) b b ≐ two*f*j) →
     (Γ ⊢[PRAAx] d.checked P H U V b m' D I τ T M N f) →
     (Γ ⊢[PRAAx] e.checked P H U V b m'' D J σ T M N f) →
-    (Γ ⊢[PRAAx] lifts.valid (pairingDifference P H U V d.last e.last b m) a m M x) →
+    (Γ ⊢[PRAAx] integerMatrix (quotient M (pairingDifference P H U V d.last e.last b m) m) m) →
     (Γ ⊢[PRAAx] gain D (d.gauge M N f) (e.gauge M N f) T (pw M u) (pw two u)) := by
   intro b u m sp pp sh ph hu hv ker left right localData
   have rank : Γ ⊢[PRAAx] selectedRank P (matSub U V b b) b b ≐ m := by
     refine (rank_from_nullity sp pp (Common.one_le_mul _ _ Common.one_le_two hf) ker).eqTrans ?_
     unfold m u
     ipra_ring
-  exact cut_gain lifts d e hf hk hm first second sp pp sh ph hu hv ker
+  exact cut_gain d e hf hk hm first second sp pp sh ph hu hv ker
     (d.estimates_at_rank left rank) (e.estimates_at_rank right rank)
     left.andE₂.andE₂.andE₁ right.andE₂.andE₂.andE₁
     (ker.eqSymm.eqTrans left.andE₁) (ker.eqSymm.eqTrans right.andE₁) localData

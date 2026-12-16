@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTailLevel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedSide
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 
@@ -48,7 +49,7 @@ def computeSide (z : CutData n) (H U V A C X Z L F R E W G Y' a b m k M e j : PT
   let Y₁ := matMul Y Q m b w
   let Z₁ := matMul (matMul Z S k b b) Q k b w
   ⟨x, E, matMul values aux e b x.q, x.projectedColumns W Y₁ Z₁ m k j c.q M,
-    x.commonPart Y₁ m c.q, G, Y', c.q, m⟩
+    x.commonPart Y₁ m c.q, G, Y', c.q, m, x.tailLift Y₁ Z₁ m k c.q M⟩
 
 theorem side (z : CutData n) {R K K' L'' : PTm n}
     (hd : Γ ⊢[PRAAx] le one z.minor) (hi : Γ ⊢[PRAAx] le one z.index)
@@ -69,7 +70,8 @@ theorem side (z : CutData n) {R K K' L'' : PTm n}
       (pw z.minor two*denominatorOf (disc H F b b))) :
     let s := z.computeSide H U V A C X Z L F R E W G Y' a b m k M e j
     (Γ ⊢[PRAAx] testBound (metricGram H E b e) e s.cut.q N f z.term z.minor) →
-    (Γ ⊢[PRAAx] s.valid P H U V J' O b j t e τ T M N f) := by
+    (Γ ⊢[PRAAx] s.lifted P H U V J' O b j t e τ T M N f
+      (hcatMat A B a m k) (hcatMat C D b m k) a (m+k)) := by
   intro s budget
   have res := z.with_tests U V (forms H E b e) e sp pp inv ix iz hm src ir eq hr base
   dsimp only at res
@@ -77,6 +79,7 @@ theorem side (z : CutData n) {R K K' L'' : PTm n}
   have tw := prep.andE₂.andE₂.andE₂.andE₂.andE₁
   have img := s.cut.image_data tw lv proj
   have val := RationalProjectedLevel.read (s.cut.common_level lv).andE₂.andE₂ tw read
+  refine .andI ?_ (s.cut.tail_lift lv)
   exact .andI prep (.andI minor (.andI img (.andI val (.andI hd (.andI hi (.andI scale budget))))))
 
 #print axioms side

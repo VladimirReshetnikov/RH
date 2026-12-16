@@ -30,7 +30,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric positivePivots pivotWeight subst_positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {D G F T I J τ σ A B K L z r s c r' s' c' : PTm n}
+variable {D G F T I J τ σ A B K L z : PTm n}
 variable {H X Y V Z b M u : PTm n}
 
 def complements (H X Y V Z b m M A K B L : PTm n) :=
@@ -47,8 +47,8 @@ ipra_subst complements [subst_positivePivots,subst_metricGram,subst_matEq,subst_
 
 theorem complementary_gain (hb : Γ ⊢[PRAAx] le one b) (hm : Γ ⊢[PRAAx] le one M)
     (sg : Γ ⊢[PRAAx] symmetric H b) (pg : Γ ⊢[PRAAx] positivePivots H b)
-    (first : Γ ⊢[PRAAx] localIndex r s c I σ)
-    (second : Γ ⊢[PRAAx] localIndex r' s' c' J τ)
+    (first : Γ ⊢[PRAAx] indexBound I σ)
+    (second : Γ ⊢[PRAAx] indexBound J τ)
     (left : Γ ⊢[PRAAx] splitBound D G T z I τ A K)
     (right : Γ ⊢[PRAAx] splitBound D F T z J σ B L)
     (data : Γ ⊢[PRAAx] complements H X Y V Z b (two*u) M A K B L) :

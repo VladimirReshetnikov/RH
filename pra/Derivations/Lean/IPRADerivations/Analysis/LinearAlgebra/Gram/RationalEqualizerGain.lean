@@ -10,7 +10,7 @@ number of complementary columns. Both column families may be
 chosen for their arithmetic properties. Independence modulo the
 equalizer suffices for the rank calculation on each side. The
 integral quotient is computed from the difference of the original
-pairings and tested with the local lifts. A matrix equality lets
+pairings. Local or global lifts can certify integrality. A matrix equality lets
 those tests use the original integral columns before projection. -/
 
 set_option autoImplicit false
@@ -22,7 +22,8 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Gauges
 open RationalArgmin (rationalLE)
-open RationalLocalQuotient (Lifts recover)
+open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalLocalQuotient (quotient recover)
 open RationalIndependentColumns (nullity rank_from_nullity spans_of_independent)
 open RationalIntegerNormalization (normalize)
 open RationalMatrixAlgebra (matEq)
@@ -32,13 +33,13 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {D G F T I J τ σ A B K L r s c r' s' c' : PTm n}
-variable {P H U V X Y O Q f k j M a x B₀ : PTm n}
+variable {D G F T I J τ σ A B K L : PTm n}
+variable {P H U V X Y O Q f k j M B₀ : PTm n}
 
-theorem equalizer_gain (lifts : Lifts)
+theorem equalizer_gain
     (hf : Γ ⊢[PRAAx] le one f) (hk : Γ ⊢[PRAAx] le one k) (hm : Γ ⊢[PRAAx] le one M)
-    (first : Γ ⊢[PRAAx] localIndex r s c I σ)
-    (second : Γ ⊢[PRAAx] localIndex r' s' c' J τ)
+    (first : Γ ⊢[PRAAx] indexBound I σ)
+    (second : Γ ⊢[PRAAx] indexBound J τ)
     (left : Γ ⊢[PRAAx] splitBound D G T one I τ A K)
     (right : Γ ⊢[PRAAx] splitBound D F T one J σ B L) :
     let b := two*f*k
@@ -52,7 +53,7 @@ theorem equalizer_gain (lifts : Lifts)
     (Γ ⊢[PRAAx] independentModulo U V X O b b m) →
     (Γ ⊢[PRAAx] independentModulo U V Y Q b b m) →
     (Γ ⊢[PRAAx] matEq (pairingDifference P H U V X Y b m) B₀ m m) →
-    (Γ ⊢[PRAAx] lifts.valid B₀ a m M x) →
+    (Γ ⊢[PRAAx] integerMatrix (quotient M B₀ m) m) →
     (Γ ⊢[PRAAx] rationalLE (determinant (metricGram H X b m) m) (normalize (ZT.ofNat A) K)) →
     (Γ ⊢[PRAAx] rationalLE (determinant (metricGram H Y b m) m) (normalize (ZT.ofNat B) L)) →
     (Γ ⊢[PRAAx] gain D G F T (pw M u) (pw two u)) := by
@@ -63,10 +64,9 @@ theorem equalizer_gain (lifts : Lifts)
     unfold m u
     ipra_ring
   have span := spans_of_independent sp pp (rank.eqTrans size) ix
-  have int := lifts.integer_quotient hm localData
   have div := RationalMatrixAlgebra.matEq_trans (recover M B₀ m hm)
     (RationalMatrixAlgebra.matEq_symm eq)
-  have data := isometry_complements sh ph hu hv span iy int div hx hy
+  have data := isometry_complements sh ph hu hv span iy localData div hx hy
   have g := complementary_gain (Common.one_le_mul _ _ width hk) hm sh ph first second left right data
   ipra_rw [Common.mul_one_right] at g using [subst_gain]
   exact g

@@ -17693,6 +17693,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedSide
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedSide
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointCuts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointGain
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGlobalQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTailLevel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTailQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedGain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots

@@ -14,6 +14,8 @@ set_option maxRecDepth 10500
 namespace LeanProofs.IPRA.Analysis.PairedDiscriminants
 
 open_ipra
+open RationalBlockTriangular (zeroMat)
+open RationalIntegralBlocks (integerRect)
 open RationalCommonIndex (projected_bound projected_left)
 open RationalExceptionalImage (certificate)
 open RationalGramFactors (disc)
@@ -34,6 +36,7 @@ structure Side (n : ℕ) where
   target : PTm n
   tail : PTm n
   generators : PTm n
+  lift : PTm n
 
 namespace Side
 
@@ -48,6 +51,12 @@ def valid (s : Side n) (P H U V J O b j t e τ T M N f : PTm n) :=
   matEq s.columns (matMul O x.common j b x.p) j x.p ⋏
   le one x.minor ⋏ le one x.index ⋏ T ≐ x.index*x.weight ⋏
   testBound (metricGram H s.tests b e) e x.q N f x.term x.minor
+
+def lifted (s : Side n) (P H U V J O b j t e τ T M N f R A r d : PTm n) :=
+  s.valid P H U V J O b j t e τ T M N f ⋏
+  integerRect s.lift d s.tail ⋏
+  matEq (matMul R s.lift r d s.tail) (zeroMat r s.tail) r s.tail ⋏
+  matEq (matMul A s.lift b d s.tail) s.cut.last b s.tail
 
 def lattice (s : Side n) (j t M : PTm n) :=
   RationalImageIntersection.basis s.columns s.map s.target j t s.generators s.cut.p M

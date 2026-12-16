@@ -17,7 +17,8 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Gauges
-open RationalLocalQuotient (Lifts)
+open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalLocalQuotient (quotient)
 open RationalIndependentColumns (nullity rank_from_nullity selectedRank
   imageLeft independent_of_image right_of_rank_nullity tail_span)
 open RationalMatrixAlgebra (matEq matMul)
@@ -26,8 +27,8 @@ open RationalMetricPairing (independentModulo)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {D T I J τ σ r s c r' s' c' : PTm n}
-variable {P H U V f k j M N a x b m : PTm n}
+variable {D T I J τ σ : PTm n}
+variable {P H U V f k j M N b m : PTm n}
 
 def Cut.agrees (d : Cut n) (U V b : PTm n) :=
   matEq (matMul U (d.head b) b b d.width) (matMul V (d.head b) b b d.width) b d.width
@@ -44,10 +45,10 @@ theorem Cut.tail_independent (d : Cut n)
   have span := tail_span U V (d.head b) d.last d.inverse b b d.width m eq right
   exact independent_of_image P _ d.last _ b b m sp pp rank span
 
-theorem cut_gain (lifts : Lifts) (d e : Cut n)
+theorem cut_gain (d e : Cut n)
     (hf : Γ ⊢[PRAAx] le one f) (hk : Γ ⊢[PRAAx] le one k) (hm : Γ ⊢[PRAAx] le one M)
-    (first : Γ ⊢[PRAAx] localIndex r s c I σ)
-    (second : Γ ⊢[PRAAx] localIndex r' s' c' J τ) :
+    (first : Γ ⊢[PRAAx] indexBound I σ)
+    (second : Γ ⊢[PRAAx] indexBound J τ) :
     let b := two*f*k
     let u := monus k j*f
     let m := two*u
@@ -60,7 +61,7 @@ theorem cut_gain (lifts : Lifts) (d e : Cut n)
     (Γ ⊢[PRAAx] e.estimates H b m D J σ T M N f one) →
     (Γ ⊢[PRAAx] d.agrees U V b) → (Γ ⊢[PRAAx] e.agrees U V b) →
     (Γ ⊢[PRAAx] two*f*j ≐ d.width) → (Γ ⊢[PRAAx] two*f*j ≐ e.width) →
-    (Γ ⊢[PRAAx] lifts.valid (pairingDifference P H U V d.last e.last b m) a m M x) →
+    (Γ ⊢[PRAAx] integerMatrix (quotient M (pairingDifference P H U V d.last e.last b m) m) m) →
     (Γ ⊢[PRAAx] gain D (d.gauge M N f) (e.gauge M N f) T (pw M u) (pw two u)) := by
   intro b u m sp pp sh ph hu hv ker left right ad ae wd we localData
   have dl := d.bounds sh ph left
@@ -75,7 +76,7 @@ theorem cut_gain (lifts : Lifts) (d e : Cut n)
   have ey := residual_independent H U V _ _ _ b e.width m ae iy
   have pair := residual_pairing P H U V (d.head b) (e.head b) d.last e.last b
     d.width e.width m ad ae hu hv
-  exact equalizer_gain lifts hf hk hm first second dl.andE₁ er.andE₁
+  exact equalizer_gain hf hk hm first second dl.andE₁ er.andE₁
     sp pp sh ph hu hv ker dx ey pair localData dl.andE₂ er.andE₂
 
 #print axioms cut_gain
