@@ -4755,3 +4755,9 @@ It remains to realize the geometric inputs and prove the principal and cutoff bo
 For a mixed pair, [equal_term_flags](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEqualTermRank.lean) proves both normalized terms vanish at corank zero. The off-diagonal hypothesis only gives one original vanishing. It forces a short exceptional block on both sides, incompatible with a positive normalized term at equal maps.
 
 The [minor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMinorMixture.lean) now uses the ordinary prime, level, even rank and coordinate estimate. Constructing the actual quadrature, its operator representation, and the geometric bounds on both families of slices remains necessary.
+
+## Split on the local gauge inside the ordinary query
+
+[pair_size_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairSize.lean) uses a single cut, matrix and ratio of labels to classes. Compare the term with the level times the minor inside iPRA. On the strict side use the computed place table and explicit principal and error bounds. On the complementary side, including equality, apply the two signed quadratures. The coordinate estimate and shared dimension step supply both transfers of scale.
+
+The local conclusions now have the precise rates used by the pair programs. Applying them to whole tables requires realizing the cuts and matrices, proving the branch-specific bounds and accounting for every contributing pair.
