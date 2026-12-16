@@ -3752,3 +3752,16 @@ The sequence bounds used here are now in Foundations.
 now takes local lift data in place of a supplied global integer matrix.
 The local identification of the difference, the lifts and the congruence
 still need to be realized for the relevant classes.
+
+## Change columns in the local lift identity
+
+[lift_from_generators](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLevelLifts.lean)
+uses two representatives of a common reduction and an integral right
+inverse. The relative transformation differs from the identity by
+the level times an integral matrix. Restricting the difference identity
+to two independent sets of columns preserves it. Adding columns in the
+equalizer to either side has no effect on the pairing difference.
+
+The remaining geometric hypotheses include the difference identity
+on the generators, the integral lifts with their common-space additions,
+and the common reduction of the two representatives.

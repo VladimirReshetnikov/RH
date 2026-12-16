@@ -17526,6 +17526,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralPairing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralPrimes
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingShear
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelDifference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingGenerators
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLevelLifts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairRates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairProgramSize
