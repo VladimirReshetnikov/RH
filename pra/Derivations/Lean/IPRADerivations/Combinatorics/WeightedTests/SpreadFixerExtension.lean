@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerChoice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueEstimate
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueMass
 
 /-! A vector stabilizer inside the selected fixer lies in a
 refinement assigning one further place. Pointwise containment and

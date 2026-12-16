@@ -60,6 +60,39 @@ theorem compatible_at {p D X Y : PTm 2} {G N q u r i j : PTm n}
     ipra_elim h at i with [hi] using [conditions,subst_rowCondition]
   ipra_elim row at j with [hj] using [rowCondition,subst_compatible,subst_inst2]
 
+def symmetricRow (K : PTm 3) (G y i : PTm n) :=
+  Fm.all (lt (var 0) (Syn.shift G) ⟶
+    inst3 K (Syn.shift i) (var 0) (Syn.shift y) ≐ inst3 K (var 0) (Syn.shift i) (Syn.shift y))
+
+def symmetricEntries (K : PTm 3) (G y : PTm n) :=
+  Fm.all (lt (var 0) (Syn.shift G) ⟶ symmetricRow K (Syn.shift G) (Syn.shift y) (var 0))
+
+ipra_subst symmetricRow [Syn.shift_subst,Syn.subst_shift]
+ipra_subst symmetricEntries [Syn.shift_subst,Syn.subst_shift]
+
+theorem symmetric_at {K : PTm 3} {G y i j : PTm n}
+    (h : Γ ⊢[PRAAx] symmetricEntries K G y) (hi : Γ ⊢[PRAAx] lt i G) (hj : Γ ⊢[PRAAx] lt j G) :
+    Γ ⊢[PRAAx] inst3 K i j y ≐ inst3 K j i y := by
+  have row : Γ ⊢[PRAAx] symmetricRow K G y i := by
+    ipra_elim h at i with [hi] using [symmetricEntries,subst_symmetricRow]
+  ipra_elim row at j with [hj] using [symmetricRow,subst_inst3]
+
+theorem residue_pairing_of_symmetry (R : PTm n) {w p D X Y : PTm 2} {G N q u y r : PTm n}
+    (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] symmetricEntries (relative p w) G (pairT u y))
+    (a : Γ ⊢[PRAAx] conditions p D X Y G N q u r) :
+    Γ ⊢[PRAAx] tests (matrix D X Y)
+      (LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadResidueReindex.form p (credits w X Y) (debits w D X Y))
+      (relative p w) G (N*q) (pairT u y) (pairT R (pairT q r)) (pairT u (data N q R y r)) := by
+  unfold tests testRow
+  ipra_enter [hi,hj] with [hq,h,a] using [subst_testEntry,subst_symmetricEntries,subst_conditions,subst_data]
+  have e := (relative_at p w _ _ _ _).eqSymm.eqTrans
+    ((symmetric_at h hi hj).eqTrans (relative_at _ _ _ _ _ _))
+  unfold testEntry
+  apply ZT.derive
+  rw [form_at,ZT.toZ_mul,ZT.toZ_ofNat,natEq (relative_at p w _ _ _ _),← ZT.toZ_ofNat,← ZT.toZ_mul]
+  exact pair_values _ _ _ _ _ _ _ _ _ _ _ _ _ hq e (compatible_at a hi hj) (compatible_at a hj hi)
+
 theorem residue_pairing (R : PTm n) {F w p D X Y : PTm 2} {H m d G N q x u y r : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric H m) (gp : Γ ⊢[PRAAx] positivePivots H m)
     (hq : Γ ⊢[PRAAx] le one q)
@@ -68,15 +101,10 @@ theorem residue_pairing (R : PTm n) {F w p D X Y : PTm 2} {H m d G N q x u y r :
     Γ ⊢[PRAAx] tests (matrix D X Y)
       (LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadResidueReindex.form p (credits w X Y) (debits w D X Y))
       (relative p w) G (N*q) (pairT u y) (pairT R (pairT q r)) (pairT u (data N q R y r)) := by
-  unfold tests testRow
-  ipra_enter [hi,hj] with [gs,gp,hq,h,a] using [subst_testEntry,subst_symmetric,subst_positivePivots,
-    subst_gram,subst_conditions,subst_data]
-  have e := (relative_at p w _ _ _ _).eqSymm.eqTrans
-    ((gram_symmetric gs gp h hi hj).eqTrans (relative_at _ _ _ _ _ _))
-  unfold testEntry
-  apply ZT.derive
-  rw [form_at,ZT.toZ_mul,ZT.toZ_ofNat,natEq (relative_at p w _ _ _ _),← ZT.toZ_ofNat,← ZT.toZ_mul]
-  exact pair_values _ _ _ _ _ _ _ _ _ _ _ _ _ hq e (compatible_at a hi hj) (compatible_at a hj hi)
+  refine residue_pairing_of_symmetry R hq ?_ a
+  unfold symmetricEntries symmetricRow
+  ipra_enter [hi,hj] with [gs,gp,h] using [subst_symmetric,subst_positivePivots,subst_gram]
+  exact gram_symmetric gs gp h hi hj
 
 theorem residue_positive (R : PTm n) {F w p inv D X Y : PTm 2} {H m d G N q x u y r : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric H m) (gp : Γ ⊢[PRAAx] positivePivots H m)

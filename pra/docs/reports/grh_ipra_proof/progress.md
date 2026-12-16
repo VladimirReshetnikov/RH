@@ -2708,3 +2708,16 @@ can use these label vectors on either side of the Gram pairing. The
 underlying [signed rectangle](../../../Derivations/Lean/IPRADerivations/Foundations/SignedGridProduct.lean)
 needs no coprimality or residue reindexing. The CRT specialization
 imports the ordinary [product rule](../../../Derivations/Lean/IPRADerivations/Foundations/RectangularProduct.lean).
+
+## Restrict the residue test to a stabilizer
+
+[restricted_positive](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedResidue.lean)
+uses a label for each coset. Two labels agree precisely when the
+relative element lies in the stabilizer. This supplies the second
+Gram factor. Absorbing it into the signed test vectors preserves
+the original rational metric and group enumeration.
+
+The [extension estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFixerExtension.lean)
+prices a vector stabilizer at the maximizing assignment using only
+containment and a strict increase in rank. It applies equally to the
+cleared rational weights.

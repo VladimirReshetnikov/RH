@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerExtension
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerExtension
 
 /-! Verify all residue tests at a maximizing fixer. On the two
 axes no stabilizer information is needed. Elsewhere use the two
