@@ -226,6 +226,8 @@ is determined by summing the residues of the form over all inputs.
 gives the required closure.
 [Translation permutations](../../Combinatorics/WeightedTests/SpreadResiduePermute.lean)
 come from the first input with nonzero value and its normalization.
+[Packed matrix evaluation](../../Combinatorics/WeightedTests/SpreadMatrixForm.lean)
+supplies the linearity laws directly from the matrix rows.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)

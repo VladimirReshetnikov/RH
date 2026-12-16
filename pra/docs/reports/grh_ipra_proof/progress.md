@@ -2977,3 +2977,16 @@ subtraction recovers the original input.
 now requires primality, the two linearity laws in the test argument,
 scalar homogeneity in the vector argument and the application-specific
 pairing and refinement tests. The shift and inverse are computed.
+
+## Evaluate the form from the rows of the residue matrix
+
+[matVec](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueMatrix.lean)
+packs the row pairings of a bounded word. Testing the output against
+coordinate vectors reads every digit, so
+[image_zero_of_kernel](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadMatrixKernel.lean)
+and its converse identify the zero form with a zero matrix product.
+
+[minors_of_forms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidueForms.lean)
+now computes the form from the rows and proves its linearity.
+The application must identify the orbit pairing with the reduced
+coordinate pairing and verify the two stabilizer refinements.
