@@ -44,8 +44,8 @@ theorem dimension_of_congruences (A : Program) (Z : Family) (rows primal seed : 
       (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
   intro f m J T S arith hd clock ints g ht ha v card
   have u₀ := A.box_of_modular Z rows primal seed F G E radius x D a k (two*ρ+one) v
-  exact dimension_of_box A Z rows primal seed F G E radius
-    R d L b q r N k ρ w u H P Q B C x D W a arith hd clock ints g ht ha u₀ card
+  exact (dimension_of_box A Z rows primal seed F G E radius
+    R d L b q r N k ρ w u H P Q B C x D W a arith hd clock ints g ht ha u₀ card).andE₁
 
 #print axioms dimension_of_congruences
 

@@ -29,7 +29,6 @@ theorem dimension_of_compiled (A : Program) (Z : Family) (rows primal seed : PTm
     let m := Z.width x
     let J := A.compiledProgram Z rows primal seed F G
     let T := (J.installTurns seed F G E).descend seed
-    let S := factorials k f ρ
     (Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q) →
     (Γ ⊢[PRAAx] le one D) →
     (Γ ⊢[PRAAx] clocks P Q (top D f W a) (bottom W a) (f*(k+lifts ρ))) →
@@ -40,9 +39,8 @@ theorem dimension_of_compiled (A : Program) (Z : Family) (rows primal seed : PTm
     (Γ ⊢[PRAAx] J.geometry Z.measured seed F G E x D a k (two*ρ+one)) →
     (Γ ⊢[PRAAx] cardinalities R d L k N f ρ B C (T.initial k x)
       (T.targetSize b w H u k f ρ x) (T.clearing k x)) →
-    (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
-  intro f m J T S arith hd clock ints g ht ha v card
+    (Γ ⊢[PRAAx] T.compared R d L b q r N k f ρ w u H P Q B C x) := by
+  intro f m J T arith hd clock ints g ht ha v card
   have hf : Γ ⊢[PRAAx] le one f := arith.andE₁.andE₂.andE₂.andE₂.andE₁
   have hm : Γ ⊢[PRAAx] le one (two*f) := by ipra_le! with [hf]
   let Y := Z.measured.compiled

@@ -92,9 +92,9 @@ theorem dimension_of_duals (A : Program) (seed split places scale : PTm 1)
     (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
       (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
   intro f J T S arith hd clock h ht ha v card
-  exact dimension_of_lines (A.withDual seed split places G V) seed split places scale F G E
+  exact (dimension_of_lines (A.withDual seed split places G V) seed split places scale F G E
     R d L b q r N k ρ w u H P Q B C x D W a arith hd clock h ht ha
-    (lines_of_duals A seed split places scale F G V E x D f a k (two*ρ+one) v) card
+    (lines_of_duals A seed split places scale F G V E x D f a k (two*ρ+one) v) card).andE₁
 
 #print axioms dimension_of_duals
 

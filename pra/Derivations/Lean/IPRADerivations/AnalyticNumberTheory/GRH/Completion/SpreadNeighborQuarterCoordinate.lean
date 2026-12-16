@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborQuarterDimension
+import IPRADerivations.Combinatorics.WeightedTests.SpreadOpenBudgets
 
 /-! Fix the remaining channel, height and seed guards by construction at the unary coordinate. -/
 
@@ -9,6 +10,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborQuarter
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
 open LeanProofs.IPRA.Analysis
 open SpreadNeighborRankWeights (Program)
 open SpreadNeighborRankWeights.Program (cardinalities factorials dimension_of_quarter)
@@ -67,6 +69,25 @@ def comparison (c : Charts) (R d L b q r N k ρ w u H B C X D a : PTm 1) : Compa
     conclusion := dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
       (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S) }
 
+theorem bounds_at_coordinate (c : Charts) (R d L b q r N k ρ w u H P Q B C X D W a : PTm 1) :
+    let f := fullCount (num 18480) X
+    let m := comparison c R d L b q r N k ρ w u H B C X D a
+    (Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q) →
+    (Γ ⊢[PRAAx] le one D) →
+    (Γ ⊢[PRAAx] clocks P Q (top D f W a) (bottom W a) (f*(k+lifts ρ))) →
+    (Γ ⊢[PRAAx] m.geometry) → (Γ ⊢[PRAAx] m.counts) → (Γ ⊢[PRAAx] m.conclusion) ∧
+    ((Γ ⊢[PRAAx] le one P) → (Γ ⊢[PRAAx] le Q (num 16*P)) → (Γ ⊢[PRAAx] le k H) →
+      (Γ ⊢[PRAAx] Frame.budgets R d L b q r N k f ρ w u H P Q B C)) := by
+  intro f m arith hd clock geom card
+  let A₀ := {c.atlas with height := succ (k+(two*ρ+one))}
+  let Y₀ := {c.traces with places := f}
+  have step := dimension_of_quarter (Γ := Γ) A₀ Y₀ X (succ c.seed) c.window c.chart
+    c.forward c.inverse c.clearing c.radius R d L b q r N k ρ w u H P Q B C (var 0) D W a
+  simp only [inst1_var] at step
+  have cmp := step (.eqRefl _) arith hd clock (.eqRefl _) (Common.one_le_succ _) geom card
+  exact ⟨cmp.andE₁, fun hp hq gap =>
+    Frame.budgets_of_volume arith hp hq gap cmp.andE₂.andE₁ cmp.andE₂.andE₂ card⟩
+
 theorem at_coordinate (c : Charts) (R d L b q r N k ρ w u H P Q B C X D W a : PTm 1) :
     let f := fullCount (num 18480) X
     let m := comparison c R d L b q r N k ρ w u H B C X D a
@@ -74,14 +95,11 @@ theorem at_coordinate (c : Charts) (R d L b q r N k ρ w u H P Q B C X D W a : P
     (Γ ⊢[PRAAx] le one D) →
     (Γ ⊢[PRAAx] clocks P Q (top D f W a) (bottom W a) (f*(k+lifts ρ))) →
     (Γ ⊢[PRAAx] m.geometry) → (Γ ⊢[PRAAx] m.counts) → (Γ ⊢[PRAAx] m.conclusion) := by
-  intro f m arith hd clock
-  let A₀ := {c.atlas with height := succ (k+(two*ρ+one))}
-  let Y₀ := {c.traces with places := f}
-  have step := dimension_of_quarter (Γ := Γ) A₀ Y₀ X (succ c.seed) c.window c.chart
-    c.forward c.inverse c.clearing c.radius R d L b q r N k ρ w u H P Q B C (var 0) D W a
-  simp only [inst1_var] at step
-  exact step (.eqRefl _) arith hd clock (.eqRefl _) (Common.one_le_succ _)
+  intro f m arith hd clock geom card
+  exact (bounds_at_coordinate c R d L b q r N k ρ w u H P Q B C X D W a
+    arith hd clock geom card).1
 
+#print axioms bounds_at_coordinate
 #print axioms at_coordinate
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborQuarter

@@ -30,7 +30,6 @@ theorem dimension_of_metric (A : Program) (Z : Family) (rows primal seed : PTm 1
     let K := chart Z.measured rows primal
     let J := (K.install Z.measured A).installedFamily Z.measured.generated seed F G
     let T := (J.installTurns seed F G E).descend seed
-    let S := factorials k f ρ
     (Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q) →
     (Γ ⊢[PRAAx] le one D) →
     (Γ ⊢[PRAAx] clocks P Q (top D f W a) (bottom W a) (f*(k+lifts ρ))) →
@@ -42,9 +41,8 @@ theorem dimension_of_metric (A : Program) (Z : Family) (rows primal seed : PTm 1
     (Γ ⊢[PRAAx] J.localRows Z.measured.generated seed F G E x D a k (two*ρ+one)) →
     (Γ ⊢[PRAAx] cardinalities R d L k N f ρ B C (T.initial k x)
       (T.targetSize b w H u k f ρ x) (T.clearing k x)) →
-    (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
-  intro f m K J T S arith hd clock ints g caps ht ha v card
+    (Γ ⊢[PRAAx] T.compared R d L b q r N k f ρ w u H P Q B C x) := by
+  intro f m K J T arith hd clock ints g caps ht ha v card
   have hf : Γ ⊢[PRAAx] le one f := arith.andE₁.andE₂.andE₂.andE₂.andE₁
   have hm : Γ ⊢[PRAAx] le one (two*f) := by ipra_le! with [hf]
   have y := measured_descent A Z rows primal seed F G E x D a k (two*ρ+one)

@@ -40,7 +40,6 @@ theorem dimension_of_quarter (A₀ : Program) (Y₀ : Family) (X seed W₀ : PTm
     let U₀ := SpreadNeighborSplitChart.install A Y X H₀ rows primal seed F G
     let J := (U₀.marked Z).compiledProgram Z rows primal seed F G
     let T := (J.installTurns seed F G E).descend seed
-    let S := factorials k f ρ
     (Γ ⊢[PRAAx] f ≐ fullCount (num 18480) (inst1 X x)) →
     (Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q) →
     (Γ ⊢[PRAAx] le one D) →
@@ -50,9 +49,8 @@ theorem dimension_of_quarter (A₀ : Program) (Y₀ : Family) (X seed W₀ : PTm
     (Γ ⊢[PRAAx] SpreadNeighborSplitChart.funded A Y X H₀ rows primal seed F G E radius x D a k (two*ρ+one)) →
     (Γ ⊢[PRAAx] cardinalities R d L k N f ρ B C (T.initial k x)
       (T.targetSize b w H u k f ρ x) (T.clearing k x)) →
-    (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
-  intro Y A Q₁ z U V l Z f rows primal U₀ J T S count arith hd clock ht ha v card
+    (Γ ⊢[PRAAx] T.compared R d L b q r N k f ρ w u H P Q B C x) := by
+  intro Y A Q₁ z U V l Z f rows primal U₀ J T count arith hd clock ht ha v card
   have hk := arith.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hf : Γ ⊢[PRAAx] le one f := arith.andE₁.andE₂.andE₂.andE₂.andE₁
   have boxes := box_of_funded A Y X H₀ rows primal seed F G W₀ E radius

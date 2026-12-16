@@ -41,9 +41,7 @@ theorem dimension_of_descent (A : Program) (seed split : PTm 1)
     (card : Γ ⊢[PRAAx] cardinalities G d L k N f ρ B C ((A.descend seed).initial k x)
       ((A.descend seed).targetSize b w H u k f ρ x) ((A.descend seed).clearing k x)) :
     let F := A.descend seed
-    let S := factorials k f ρ
-    Γ ⊢[PRAAx] dimensions G d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (F.initial k x*S) (F.targetSize b w H u k f ρ x) (F.clearing k x*S) := by
+    Γ ⊢[PRAAx] F.compared G d L b q r N k f ρ w u H P Q B C x := by
   have hi : Γ ⊢[PRAAx] lt (k+(two*ρ+one)) (inst1 A.height x) :=
     le_congr (.eqRefl _) ht.eqSymm (le_refl _)
   have z := le_congr (.eqRefl _) (top_count A seed _ x ht).eqSymm ha

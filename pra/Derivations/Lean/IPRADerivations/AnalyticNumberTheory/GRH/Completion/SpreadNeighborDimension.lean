@@ -30,6 +30,16 @@ ipra_subst finalMass [subst_initial]
 ipra_subst clearing [subst_inst1]
 ipra_subst targetSize [subst_numerator,subst_finalMass]
 
+/-- Preserve the forward volume comparison made in the dimension proof.
+The local pairing bound uses the same mass at each end of the rank interval. -/
+def compared (A : Program) (G d L b q r N k f ρ w u H P Q B C x : PTm n) :=
+  let S := factorials k f ρ
+  dimensions G d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
+    (A.initial k x*S) (A.targetSize b w H u k f ρ x) (A.clearing k x*S) ⋏
+  le one (A.clearing k x) ⋏
+  SpreadLinkRatio.volume P Q k f ρ (A.initial k x*SpreadLinkReserve.reserve f (lifts ρ))
+    (A.finalMass k ρ x) (SpreadBesselFactorials.series k (pred (lifts ρ)))
+
 theorem dimension (A : Program) (split : PTm 1)
     (G d L b q r N k f ρ w u H P Q B C x D W a : PTm n)
     (arith : Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q)
@@ -41,16 +51,13 @@ theorem dimension (A : Program) (split : PTm 1)
     (c : Γ ⊢[PRAAx] A.candidates split x D f a k (two*ρ+one))
     (card : Γ ⊢[PRAAx] cardinalities G d L k N f ρ B C (A.initial k x)
       (A.targetSize b w H u k f ρ x) (A.clearing k x)) :
-    let S := factorials k f ρ
-    Γ ⊢[PRAAx] dimensions G d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (A.initial k x*S) (A.targetSize b w H u k f ρ x) (A.clearing k x*S) := by
-  intro S
+    Γ ⊢[PRAAx] A.compared G d L b q r N k f ρ w u H P Q B C x := by
   have hk : Γ ⊢[PRAAx] le one k := arith.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hf := arith.andE₁.andE₂.andE₂.andE₂.andE₁
   have v := volume_of_candidates W h hk ht hf hd clock c
   have hw : Γ ⊢[PRAAx] le one (A.clearing k x) :=
     denominator_positive (A := A.install) k (compact_frames h)
-  exact dimension_of_totals arith hw (total_positive h ht ha) v card
+  exact .andI (dimension_of_totals arith hw (total_positive h ht ha) v card) (.andI hw v)
 
 #print axioms dimension
 

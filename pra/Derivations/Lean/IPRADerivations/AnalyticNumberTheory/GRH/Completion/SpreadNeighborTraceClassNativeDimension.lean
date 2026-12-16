@@ -48,8 +48,8 @@ theorem dimension_of_native (A : Program) (Z : Family) (rows primal seed : PTm 1
   have hf : Γ ⊢[PRAAx] le one f := arith.andE₁.andE₂.andE₂.andE₂.andE₁
   have u₀ := box_of_native A Z basis rows primal seed F G E radius K x D a k (two*ρ+one)
     eq hf hd rank v
-  exact dimension_of_box (A.marked Z) Z rows primal seed F G E radius
-    R d L b q r N k ρ w u H P Q B C x D W a arith hd clock ints g ht ha u₀ card
+  exact (dimension_of_box (A.marked Z) Z rows primal seed F G E radius
+    R d L b q r N k ρ w u H P Q B C x D W a arith hd clock ints g ht ha u₀ card).andE₁
 
 #print axioms dimension_of_native
 

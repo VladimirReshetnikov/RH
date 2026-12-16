@@ -54,12 +54,10 @@ theorem dimension_of_splits (A : Program) (seed split scale : PTm 1) (F G : PTm 
     (ha : Γ ⊢[PRAAx] le one (inst1 seed x))
     (v : Γ ⊢[PRAAx] A.rawDescent seed split scale F G E x D f a k (two*ρ+one)) :
     let T := (A.installTurns seed F G E).descend seed
-    let S := factorials k f ρ
     (Γ ⊢[PRAAx] cardinalities R d L k N f ρ B C (T.initial k x)
       (T.targetSize b w H u k f ρ x) (T.clearing k x)) →
-    (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
-  intro T S card
+    (Γ ⊢[PRAAx] T.compared R d L b q r N k f ρ w u H P Q B C x) := by
+  intro T card
   have hi : Γ ⊢[PRAAx] lt (k+(two*ρ+one)) (inst1 A.height x) :=
     le_congr (.eqRefl _) ht.eqSymm (le_refl _)
   have g : Γ ⊢[PRAAx] ((A.installTurns seed F G E).sized seed).frames x := by

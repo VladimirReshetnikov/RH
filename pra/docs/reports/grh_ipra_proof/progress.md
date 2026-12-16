@@ -4721,3 +4721,9 @@ Clamped phases with reciprocal weights satisfy both pointwise comparisons. Their
 [PairRow.open_moments](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOpenMoments.lean) handles strict dominance of the term discriminant over the scaled leading minor. The proof uses positivity of the original index and does not need an index-one calculation or a positive minor. It bounds the change in exponent from the frame scales, combines the place estimates, and pays for the cutoff error separately using cubic decay.
 
 The principal and cutoff norm estimates are still inputs, as are the real-place comparisons, the volume normalization and bounds on the surrounding arithmetic data. The statement is a conditional local estimate for the two orbit tests.
+
+## Recover the volume bound from the dimension proof
+
+[frame_budgets_of_supply](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFrameBudgets.lean) derives the main moment comparison and the cutoff normalization under the existing supply, geometry and cardinality hypotheses. The dimension proof now retains its forward volume estimate and positivity of the denominator through the descent to the marked chart. The same estimate serves both proofs. The existing at_coordinate theorem still returns the dimension comparison alone.
+
+The cutoff normalization uses the explicit degree numerator, unipotent order, and a bound for each factorial in the frame denominator. No new upper bound on the rank is required. The geometric and cardinality hypotheses themselves remain open.

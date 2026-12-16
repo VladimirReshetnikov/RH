@@ -53,7 +53,6 @@ theorem dimension_of_generated (A : Program) (Z : Family) (seed : PTm 1)
     let f := inst1 Z.places x
     let J := A.installedFamily Z.generated seed F G
     let T := (J.installTurns seed F G E).descend seed
-    let S := factorials k f ρ
     (Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q) →
     (Γ ⊢[PRAAx] le one D) →
     (Γ ⊢[PRAAx] clocks P Q (top D f W a) (bottom W a) (f*(k+lifts ρ))) →
@@ -63,9 +62,8 @@ theorem dimension_of_generated (A : Program) (Z : Family) (seed : PTm 1)
     (Γ ⊢[PRAAx] J.familyDescent Z.generated seed F G E x D a k (two*ρ+one)) →
     (Γ ⊢[PRAAx] cardinalities R d L k N f ρ B C (T.initial k x)
       (T.targetSize b w H u k f ρ x) (T.clearing k x)) →
-    (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
-  intro f J T S arith hd clock h ht ha v card
+    (Γ ⊢[PRAAx] T.compared R d L b q r N k f ρ w u H P Q B C x) := by
+  intro f J T arith hd clock h ht ha v card
   exact dimension_of_family A Z.generated seed F G E R d L b q r N k ρ w u H P Q B C x D W a
     arith hd clock (frames_of_metrics (J.sized seed) Z.generated x h) ht ha v card
 

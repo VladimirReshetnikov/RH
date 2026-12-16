@@ -86,7 +86,6 @@ theorem dimension_of_source (A : Program) (seed split places scale : PTm 1)
     let f := inst1 places x
     let J := A.sourceProgram seed split places F G Z
     let T := (J.installTurns seed F G E).descend seed
-    let S := factorials k f ρ
     (Γ ⊢[PRAAx] tests b q r N k f ρ w u H P Q) →
     (Γ ⊢[PRAAx] le one D) →
     (Γ ⊢[PRAAx] clocks P Q (top D f W a) (bottom W a) (f*(k+lifts ρ))) →
@@ -96,9 +95,8 @@ theorem dimension_of_source (A : Program) (seed split places scale : PTm 1)
     (Γ ⊢[PRAAx] J.sourceDescent seed split places scale F G Z E x D a k (two*ρ+one)) →
     (Γ ⊢[PRAAx] cardinalities R d L k N f ρ B C (T.initial k x)
       (T.targetSize b w H u k f ρ x) (T.clearing k x)) →
-    (Γ ⊢[PRAAx] dimensions R d L (bessel q r k f ρ B) b (q*r) N k f ρ B C
-      (T.initial k x*S) (T.targetSize b w H u k f ρ x) (T.clearing k x*S)) := by
-  intro f J T S arith hd clock h ht ha v card
+    (Γ ⊢[PRAAx] T.compared R d L b q r N k f ρ w u H P Q B C x) := by
+  intro f J T arith hd clock h ht ha v card
   exact dimension_of_lines (A.withSource seed split places F G Z) seed split places scale F G E
     R d L b q r N k ρ w u H P Q B C x D W a arith hd clock h ht ha
     (lines_of_source_descent A seed split places scale F G Z E x D a k (two*ρ+one) h (le_congr (.eqRefl _) ht.eqSymm (le_refl _)) v) card
