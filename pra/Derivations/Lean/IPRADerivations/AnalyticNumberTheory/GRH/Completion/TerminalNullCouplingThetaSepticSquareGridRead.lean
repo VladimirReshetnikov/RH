@@ -14,6 +14,7 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
 open LeanProofs.IPRA.Algebra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers
@@ -29,7 +30,6 @@ open MonicCoefficients (quarticEmbedding quarticRetraction fourthRelation fourth
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open ModularArithmetic (primePowerInverse)
 open Coefficients
@@ -43,11 +43,10 @@ def squareGridRead (a : FamilyNetwork n) (p b d A e : PTm n) :=
   let G := septicGrid p d L z.Q (ReducedResidues.labels D) (frameInverse p D one) (b*z.m)
   wordPowerRead d L (rationalWordTable d L A) G (D*(one*one)) e d
 
-theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+theorem septic_square_grid_read (p : PTm n) (prime : Γ ⊢[PRAAx] Primes.prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (ns : Γ ⊢[PRAAx] noRoot p (num 7))
     (d s t u β x : PTm n) (hd : Γ ⊢[PRAAx] le one d)
-    (index : Γ ⊢[PRAAx] squareIndex (num p₀) d s t u β x) :
-    let p := (num p₀ : PTm n)
+    (index : Γ ⊢[PRAAx] squareIndex p d s t u β x) :
     let D := inertDegree p
     let F := two*(two*D)
     let k := d+d
@@ -85,21 +84,20 @@ theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
         Γ ⊢[PRAAx] degreeWord d L e d ⟶
           scaledEntry p k F P t X d (squareGridRead a p b d I e)
           (entry (wordRescale q F P t d L v B) i) := by
-  intro p D F k q δ P X A Y
-  have prime := num_prime (Γ := Γ) hp
+  intro D F k q δ P X A Y
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  obtain ⟨v,hv,rescale⟩ := septic_square_rescale hp residue d s t u β x hd index
+  obtain ⟨v,hv,rescale⟩ := septic_square_rescale p prime mod4 ns d s t u β x hd index
   refine ⟨v,hv,?_⟩
   intro a b S Z I orbit z L K c r H M W T y C J V U B N hI
   have grid := rescale a b S Z C orbit
   refine ⟨grid.1, ?_⟩
   intro e i
-  have h3 : 3 ≤ p₀ := by omega
+  have h3 := le_of_lt (ModularArithmetic.quarter_prime_bounds p prime mod4).andE₂
   have fit : Γ ⊢[PRAAx] le L (z.Q*(b*z.m)) :=
     le_congr (mul_assoc _ _ _).eqSymm (.eqRefl _) (le_refl _)
   have hr := Common.one_le_mul D (one*one) (le_trans Common.one_le_two hD)
@@ -107,7 +105,7 @@ theorem septic_square_grid_read {p₀ : ℕ} (hp : p₀.Prime)
   refine .impI ?_
   have word : degreeWord d L e d :: Γ ⊢[PRAAx] degreeWord d L e d := .hyp0
   exact scaled_entry_congr (.eqRefl _) ((grid.2 e).wk.impE word)
-    (septic_grid_power p k F P t Z X d L z.Q K c (b*z.m) I r e d prime.wk (LeanProofs.IPRA.Foundations.NumeralPrimes.num_le h3)
+    (septic_grid_power p k F P t Z X d L z.Q K c (b*z.m) I r e d prime.wk h3.wk
       hk.wk hF.wk ht.wk fit.wk hI.wk hr.wk word (le_refl d) orbit.wk)
 
 #print axioms septic_square_grid_read

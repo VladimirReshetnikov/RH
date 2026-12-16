@@ -15,9 +15,10 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_le)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open LeanProofs.IPRA.Analysis.RationalQuadraticExponential (series subst_series series_ratio)
 open LeanProofs.IPRA.PTm (num)
 open TableRing Coefficients
@@ -39,14 +40,13 @@ theorem septic_series_ratio (p d : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
 
 variable [Coefficients] [ModularCoefficients]
 
-theorem septic_square_series {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+theorem septic_square_series (p : PTm n) (prime : Γ ⊢[PRAAx] LeanProofs.IPRA.AnalyticNumberTheory.Primes.prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (ns : Γ ⊢[PRAAx] noRoot p (num 7))
     (k F R S X d a h : PTm n) (hk : Γ ⊢[PRAAx] le one k) (hd : Γ ⊢[PRAAx] le one d)
-    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw (num p₀) k) F))
-    (weight : Γ ⊢[PRAAx] septicWeightEquation (num p₀) k F R S a h) :
-    let p := (num p₀ : PTm n)
+    (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw (pw p k) F))
+    (weight : Γ ⊢[PRAAx] septicWeightEquation p k F R S a h) :
     let q := pw p k
-    let hq := le_trans (num_prime hp).andE₁ (le_base_pw hk)
+    let hq := le_trans prime.andE₁ (le_base_pw hk)
     let c : TableContext Γ := ⟨q,F,R,S,d,hq,hF,hR⟩
     constantTable c a ^ 4 = 63 →
     ∃ z : PTm n,
@@ -55,9 +55,8 @@ theorem septic_square_series {p₀ : ℕ} (hp : p₀.Prime)
         coeffMul q F R S w z ≐ coeffUnit q F R S ⋏
         jetRescale q F R S (succ d) z (curveSeries p k F R S X d a h) ≐
           scaledRationalSeries p k F R S X d (septicRationalSeries d) := by
-  intro p q hq c root
-  have prime := num_prime (Γ := Γ) hp
-  obtain ⟨z, data⟩ := septic_square_integer hp residue k F R S d a h hk hd hF hR weight root
+  intro q hq c root
+  obtain ⟨z, data⟩ := septic_square_integer_at p k F R S d a h prime mod4 ns hk hd hF hR weight root
   refine ⟨z, .andI data.andE₁ (.andI data.andE₂.andE₁ ?_)⟩
   refine (curve_rational_rescale p k F R S X d a h z (integerTheta 56 septicLinear d)
     (pairT (two*p) zero) prime hq hF hR data.andE₂.andE₂.andE₁ data.andE₂.andE₂.andE₂).eqTrans ?_

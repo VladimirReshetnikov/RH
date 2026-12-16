@@ -15,6 +15,7 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
 open LeanProofs.IPRA.Algebra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers
@@ -29,7 +30,7 @@ open MonicCoefficients (fourthRelation fourth_relation_lt fourthParameter)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime num_le)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open ModularArithmetic (primePowerInverse)
 open Coefficients
 
@@ -42,11 +43,10 @@ open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integral)
 open GaussianRationalSyntheticBounds (natCode)
 
-theorem septic_square_target {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+theorem septic_square_target (p : PTm n) (prime : Γ ⊢[PRAAx] Primes.prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (ns : Γ ⊢[PRAAx] noRoot p (num 7))
     (a : FamilyNetwork n) (b d s t u β x Z I U V : PTm n) (hd : Γ ⊢[PRAAx] le one d)
-    (index : Γ ⊢[PRAAx] squareIndex (num p₀) d s t u β x) :
-    let p := (num p₀ : PTm n)
+    (index : Γ ⊢[PRAAx] squareIndex p d s t u β x) :
     let D := inertDegree p
     let F := two*(two*D)
     let k := d+d
@@ -70,15 +70,14 @@ theorem septic_square_target {p₀ : ℕ} (hp : p₀.Prime)
         ((d ≐ num 4*j ⋏ G ≐ unitWeight raw (pw (num 28) j)) ⋎ (raw ≐ scalarZero ⋏ G ≐ scalarZero)) ⟶
         (integral p (multiply (natCode q) G) ⋏
           coeffMul q F P t (degreeFactor q F P t X V D d) (entry B i) ≐ clearedScalar p d F P t G) := by
-  intro p D F k q δ P X z L T root inv orbit hI
-  have prime := num_prime (Γ := Γ) hp
+  intro D F k q δ P X z L T root inv orbit hI
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  obtain ⟨v, hv, grid⟩ := septic_square_grid_read hp residue d s t u β x hd index
+  obtain ⟨v, hv, grid⟩ := septic_square_grid_read p prime mod4 ns d s t u β x hd index
   let w := coeffScale q F (primePowerInverse p k (num 28)) (coeffPower q F P t v (num 3))
   let A := TableRing.monicFourthRoot p k D s t u δ
   let Y := curveSeries p k F P t X d A (TableRing.quadraticWeight q F p β)
@@ -90,7 +89,7 @@ theorem septic_square_target {p₀ : ℕ} (hp : p₀.Prime)
   refine ⟨W, ?_⟩
   intro e j G B i raw
   have read := (grid a b zero Z I orbit hI).2 e
-  have cop := septic_square_unit (Γ := Γ) hp residue
+  have cop := septic_square_unit_at p prime mod4 ns
   have dim := le_trans Common.one_le_two hD
   ipra_enter [word,value] with [prime,hd,hF,ht,dim,cop,root,inv,hv,read]
   exact unscaled_product_target p F P t D X U V d L v w (num 4) (num 28) _ _ e j raw G

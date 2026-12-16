@@ -76,7 +76,8 @@ theorem septic_square_original_jet {p₀ : ℕ} (hp : p₀.Prime)
   have hP := fourth_relation_lt q p D zero u δ (le_trans Common.one_le_two hq)
   obtain ⟨Z,v,β,orbit,index,root,inv,both⟩ := choose d zero zero (item ctx 0)
   obtain ⟨network,Λ,E,low,eq⟩ := both a b zero (item ctx 1)
-  obtain ⟨W,read⟩ := septic_square_target hp residue a b d zero zero u β v Z I U V
+  have tests := LeanProofs.IPRA.Algebra.PolynomialWords.septic_square_conditions (Γ := Δ) hp residue
+  obtain ⟨W,read⟩ := septic_square_target p prime tests.andE₁ tests.andE₂ a b d zero zero u β v Z I U V
     (item ctx 0) index root inv orbit (item ctx 2)
   let Y := perturbedJet z b D d F P zero X W Λ E
   have reads (e : PTm 1) (word : degreeWord d L e d ∈ theory M x) :

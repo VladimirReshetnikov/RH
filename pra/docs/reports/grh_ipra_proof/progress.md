@@ -1834,3 +1834,11 @@ now gives the scale, its inverse and the weighted integer rows under
 internal primality, p ≡ 1 mod 4, the root exclusion for X²+7, and
 the curve and weight equations. The action giving the correction
 program still uses an external prime.
+
+[SepticSquareIndex](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticSquareIndex.lean)
+separates the curve calculation from the network. Given the correction
+index, the quartic rescaling, rational grid read and
+[septic_square_target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSepticSquareTarget.lean)
+now accept an internal prime p with p ≡ 1 modulo 4 and X²+7 rootless.
+The choice of multiplier and correction index still depends on
+a fixed prime. The original jet uses the three numeral classes there.

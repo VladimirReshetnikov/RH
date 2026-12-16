@@ -14,6 +14,7 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
 open LeanProofs.IPRA.Algebra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers
@@ -29,16 +30,14 @@ open MonicCoefficients (quarticEmbedding quarticRetraction fourthRelation fourth
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open ModularArithmetic (primePowerInverse)
 open Coefficients
 
-theorem septic_square_rescale {p₀ : ℕ} (hp : p₀.Prime)
-    (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17)
+theorem septic_square_rescale (p : PTm n) (prime : Γ ⊢[PRAAx] Primes.prime p)
+    (mod4 : Γ ⊢[PRAAx] rem p (num 4) ≐ one) (ns : Γ ⊢[PRAAx] noRoot p (num 7))
     (d s t u β x : PTm n) (hd : Γ ⊢[PRAAx] le one d)
-    (index : Γ ⊢[PRAAx] squareIndex (num p₀) d s t u β x) :
-    let p := (num p₀ : PTm n)
+    (index : Γ ⊢[PRAAx] squareIndex p d s t u β x) :
     let D := inertDegree p
     let F := two*(two*D)
     let k := d+d
@@ -76,16 +75,14 @@ theorem septic_square_rescale {p₀ : ℕ} (hp : p₀.Prime)
         let i := FiniteSeries.wordIndex d L e d
         Γ ⊢[PRAAx] degreeWord d L e d ⟶
           entry (wordRescale q F P t d L v B) i ≐ entry O i := by
-  intro p D F k q δ P X A Y E
-  have prime := num_prime (Γ := Γ) hp
+  intro D F k q δ P X A Y E
   have hk := le_trans hd (le_add_right d d)
   have hq := le_trans prime.andE₁ (le_base_pw hk)
   have hD := inert_degree p prime.andE₁
   have hJ := le_trans Common.one_le_two (doubled_degree D (le_trans Common.one_le_two hD))
   have hF := le_trans Common.one_le_two (doubled_degree (two*D) hJ)
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  have root := septic_extension_root hp residue k D s t u d hk hD
-  obtain ⟨v, hv⟩ := septic_square_series hp residue k F P t X d A _ hk hd hF ht index.andE₁ root
+  obtain ⟨v, hv⟩ := septic_square_index_rescale p prime mod4 ns d s t u β x hd index
   refine ⟨v, .andI hv.andE₁ hv.andE₂.andE₁, ?_⟩
   intro a b S Z C orbit z L K c r H M W T y J V U B N G O
   have grid := septic_square_grid a p b d S s t u β x Z V prime hd index orbit

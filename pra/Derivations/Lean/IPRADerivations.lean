@@ -1247,6 +1247,7 @@ import IPRADerivations.Algebra.DividedPowers.SepticThreeSigned
 import IPRADerivations.Algebra.DividedPowers.SecondOrderTaylor
 import IPRADerivations.Algebra.DividedPowers.IntegerRescaleRows
 import IPRADerivations.Algebra.DividedPowers.SepticSquareInteger
+import IPRADerivations.Algebra.DividedPowers.SepticSquareIndex
 import IPRADerivations.Algebra.DividedPowers.SecondOrderRescale
 import IPRADerivations.Algebra.DividedPowers.CurveIntegerRescale
 import IPRADerivations.Algebra.DividedPowers.IntegerRescaleEntry

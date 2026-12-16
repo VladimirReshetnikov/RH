@@ -17,6 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Algebra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.DividedPowers
+open DividedPowers.Cleared (squareIndex)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_prime)

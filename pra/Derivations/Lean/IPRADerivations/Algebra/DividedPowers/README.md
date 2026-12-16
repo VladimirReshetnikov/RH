@@ -891,6 +891,11 @@ and the inverse-norm residue required by the quadratic Euler test.
 [SepticSquareCorrection](SepticSquareCorrection.lean) carries all
 three facts alongside the slope rows for the same curve.
 
+[SepticSquareIndex](SepticSquareIndex.lean) packages the orbit,
+divisibility, parameter power, inverse and projected table before any
+network is chosen. Given the index and the internal prime tests, it
+also computes the rational rescaling and its inverse.
+
 ## Computing the theta constant
 
 [ThetaDenominator](ThetaDenominator.lean) uses the derivative of the curve

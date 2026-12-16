@@ -1,9 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullCyclicLift
-import IPRADerivations.Algebra.DividedPowers.SepticSquareCorrection
+import IPRADerivations.Algebra.DividedPowers.SepticSquareIndex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSeriesTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSlopeReconstruction
-import IPRADerivations.Algebra.DividedPowers.SepticSquareOrbit
 import IPRADerivations.Algebra.FiniteSeries.QuarticReturn
 import IPRADerivations.Algebra.FiniteSeries.CyclicLinearReturn
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
@@ -70,22 +69,6 @@ def squareResult (a : FamilyNetwork n) (p b d S s u x C : PTm n) : PTm n × PTm 
     (inertTable p F r zero z.r C (coeffUnit p F r zero))
   (Λ, squareTrace a p b d S s u x)
 
-/-- Divisibility is tested on the curve in the full extension, before returning
-the Taylor coefficients to the base. -/
-def squareIndex (p d s t u β x : PTm n) :=
-  let D := inertDegree p
-  let F := two*(two*D)
-  let k := d+d
-  let q := pw p k
-  let δ := pred q * num 63
-  let P := fourthRelation q p D s u δ
-  let X := MonicCoefficients.fourthParameter q p D s t u δ
-  let a := TableRing.monicFourthRoot p k D s t u δ
-  let Y := curveSeries p k F P t X d a (TableRing.quadraticWeight q F p β)
-  septicWeightEquation p k F P t a (TableRing.quadraticWeight q F p β) ⋏
-    correctionOrder logProgram q F x ⋏
-    indexDivisible p F (succ d) (correctedSeries logProgram p k F P t X d Y x)
-
 theorem septic_square_presentations {p₀ : ℕ} (hp : p₀.Prime)
     (residue : p₀ % 28 = 5 ∨ p₀ % 28 = 13 ∨ p₀ % 28 = 17) :
     let p := (num p₀ : PTm n)
@@ -122,7 +105,7 @@ theorem septic_square_presentations {p₀ : ℕ} (hp : p₀.Prime)
             Γ ⊢[PRAAx] perturbedJet z b D d F P t X W Λ E ≐
               extendedSource p d N F P t X (wordTable d N q F W) Y := by
   intro p D F
-  obtain ⟨m, hm, cor⟩ := septic_square_correction (Γ := Γ) hp residue
+  obtain ⟨m, hm, cor⟩ := septic_square_index (Γ := Γ) hp residue
   refine ⟨m, hm, ?_⟩
   intro d s t hd k q u δ R P A H C X U V
   have prime := num_prime (Γ := Γ) hp
@@ -133,15 +116,8 @@ theorem septic_square_presentations {p₀ : ℕ} (hp : p₀.Prime)
   have wide := doubled_degree (two*D) hJ
   have hF := le_trans Common.one_le_two wide
   have ht := fourth_relation_lt q p D s u δ (le_trans Common.one_le_two hq)
-  obtain ⟨Z, orbit⟩ := septic_square_orbit hp residue k s t u hk
-  obtain ⟨β, z₀, g, x, tests⟩ := cor d s t hd
-  have twist := tests.andE₂.andE₂.andE₂.andE₁
-  have rows := tests.andE₂.andE₂.andE₂.andE₂
-  have div := internal_correction_index logProgram p F P t
-    (MonicCoefficients.fourthParameter q p D s t u δ) d A (TableRing.quadraticWeight q F p β) z₀ g x
-    prime hd hF ht rows.andE₁ rows.andE₂.andE₁ twist
-  refine ⟨Z, x, β, orbit, .andI tests.andE₂.andE₂.andE₁.andE₁ (.andI rows.andE₁ div),
-    tests.andE₁, tests.andE₂.andE₁, ?_⟩
+  obtain ⟨Z, x, β, orbit, index, root, inv, proj⟩ := cor d s t hd
+  refine ⟨Z, x, β, orbit, index, root, inv, ?_⟩
   intro a b S cut L B data z N Y
   let y := fourthReturn q p D S s u δ
   let r := residueRelation q p F P
@@ -157,11 +133,11 @@ theorem septic_square_presentations {p₀ : ℕ} (hp : p₀.Prime)
   refine ⟨.andI routes.andE₁ ?_, full_cyclic_lift logProgram z b d F P t zero Z D (ReducedResidues.labels D)
       (frameInverse p D one) (D*(one*one)) x C (coeffUnit p F r zero) D D X U V rfl
       prime routes.andE₁ hd cut wide (le_refl _) hD routes.andE₂.andE₂ routes.andE₂.andE₁ norm
-      ht orbit.andE₂.andE₁ rows.andE₁ rows.andE₂.andE₂ tests.andE₁ tests.andE₂.andE₁⟩
+      ht orbit.andE₂.andE₁ index.andE₂.andE₁ proj root inv⟩
   have observed := observed_network quarticRetraction logProgram (squareNetwork a p) b d D D R S (L u) B
     F P t zero Z D (ReducedResidues.labels D) (frameInverse p D one) (D*(one*one)) y x C
     (coeffUnit p F r zero) rfl prime routes.andE₁ cut orbit.andE₁ routes.andE₂.andE₂
-    routes.andE₂.andE₁ norm packet hF ht orbit.andE₂.andE₁ lin rows.andE₁ rows.andE₂.andE₂
+    routes.andE₂.andE₁ norm packet hF ht orbit.andE₂.andE₁ lin index.andE₂.andE₁ proj
   have fit : Γ ⊢[PRAAx] le (volume z.Q b z.m) (z.Q*(b*z.m)) :=
     le_congr (mul_assoc _ _ _).eqSymm (.eqRefl _) (le_refl _)
   have ext := fourth_split_linear q p D S s t u δ hq hD
