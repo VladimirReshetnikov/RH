@@ -35,12 +35,6 @@ theorem difference_at (A B : ZB3) (i g r x : PTm n) :
 theorem dot_zero (A B : ZB3) (g h x y : PTm n) : ZT.toZ Γ (dot A B zero g h x y) = 0 :=
   ZB.toZ_sum_zero _ _
 
-theorem dot_succ (A B : ZB3) (N g h x y : PTm n) :
-    ZT.toZ Γ (dot A B (succ N) g h x y) =
-      ZT.toZ Γ (dot A B N g h x y)+ZT.toZ Γ (entry A N g x)*ZT.toZ Γ (entry B N h y) := by
-  unfold dot
-  rw [ZB.toZ_sum_succ,products_at]
-
 def expansion (A B : ZB3) (N g h r x : PTm n) :=
   ZT.ofNat (r*r)*dot A A N g h x x + dot B B N g h x x -
     ZT.ofNat r*(dot A B N g h x x + dot B A N g h x x)

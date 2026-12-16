@@ -71,9 +71,9 @@ theorem flip (A B : ZB3) (L g h x y : PTm n) :
   rw [products_at,products_at]
   ring
 
-theorem dot_succ (A B : ZB3) (L i j r s : PTm n) :
-    ZT.toZ Γ (dot A B (succ L) i j r s) = ZT.toZ Γ (dot A B L i j r s) +
-      ZT.toZ Γ (entry A L i r)*ZT.toZ Γ (entry B L j s) := by
+theorem dot_succ (A B : ZB3) (N g h x y : PTm n) :
+    ZT.toZ Γ (dot A B (succ N) g h x y) =
+      ZT.toZ Γ (dot A B N g h x y)+ZT.toZ Γ (entry A N g x)*ZT.toZ Γ (entry B N h y) := by
   unfold dot
   rw [ZB.toZ_sum_succ,products_at]
 
