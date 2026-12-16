@@ -17485,6 +17485,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankZero
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerLabels
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeSplitting
+import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramBounds
+import IPRADerivations.Analysis.LinearAlgebra.Gram.PairedDiscriminants
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySpan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyPoolStep

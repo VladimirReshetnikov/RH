@@ -3625,3 +3625,13 @@ proves divisibility of the restricted congruence index by the clearing
 determinant index from local matrix data. The rational link maps,
 their dimensions and the local integral factorizations must still
 be realized for the lattice programs.
+
+## Combine the two complementary discriminants
+
+[pairing_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/PairedDiscriminants.lean)
+uses local clearing restrictions to bound each index by the opposite torsion.
+It clears the denominators in the cross Gram determinant inequality and
+cancels both torsion factors. This gives the integer inequality used to
+bound a pair's contribution. The two discriminant splittings, the upper
+bounds on the self determinants and the lower bound on the cross
+determinant remain inputs.
