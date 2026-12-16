@@ -2952,3 +2952,15 @@ give both implications for the mask at a chosen place. Only the
 forward implication uses primality and closure under scaling. The
 arithmetic application still has to identify these kernels with its
 leading block tests.
+
+## Construct the kernel predicate from the modular value program
+
+[zeroKernel_one](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueZeroForm.lean)
+identifies kernel membership with vanishing on every bounded input.
+[homogeneous_drop](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadResidueHomogeneous.lean)
+derives the pivot bound from the scalar law in the vector argument.
+
+[decay_of_forms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitForms.lean)
+now uses this computed predicate and a single modulus reader. The
+application still needs translations for nonzero forms, agreement
+with the pairing test and the two stabilizer refinements.

@@ -220,6 +220,10 @@ minor counts from normalized pivots and translations of the forms.
 [Pivot search](../../Combinatorics/WeightedTests/SpreadPivotKernel.lean)
 constructs the failed-block indicator and the scalar injection from
 one bounded search.
+[Kernel membership](../../Combinatorics/WeightedTests/SpreadResidueZeroForm.lean)
+is determined by summing the residues of the form over all inputs.
+[Scalar homogeneity](../../Combinatorics/WeightedTests/SpreadResidueHomogeneous.lean)
+gives the required closure.
 [Positive kernels](Matrices/RationalOrbitPositive.lean) give the
 signed quadratic inequality for natural Gram entries, including the
 relative weights. [Family weights](Matrices/RationalFamilyWeights.lean)
