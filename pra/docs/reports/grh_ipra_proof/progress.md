@@ -3765,3 +3765,18 @@ equalizer to either side has no effect on the pairing difference.
 The remaining geometric hypotheses include the difference identity
 on the generators, the integral lifts with their common-space additions,
 and the common reduction of the two representatives.
+
+## Factor the determinant and cancel the row indices
+
+[Orthogonal splitting](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrthogonalSplit.lean)
+factors the Gram determinant of two rectangular column families.
+A [shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramShear.lean)
+preserves it even if the columns are dependent.
+[Clearing the fractions](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalSplitFractions.lean)
+allows separate denominators for three factors.
+
+[The gauge calculation](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadGaugeFactors.lean)
+uses the common and exceptional lower bounds, the full determinant upper bound
+and the exact gauge scaling. The squared minor and row indices cancel.
+Computing the orthogonal factors and proving those geometric estimates for
+the two terms are separate steps.
