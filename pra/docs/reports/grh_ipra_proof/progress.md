@@ -2721,3 +2721,13 @@ The [extension estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics
 prices a vector stabilizer at the maximizing assignment using only
 containment and a strict increase in rank. It applies equally to the
 cleared rational weights.
+
+## Stabilizer costs from strict rank increases
+
+[sample_bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalResidueExtensions.lean)
+prices the stabilizers of a nonzero pair by two extensions of the
+maximizing assignment. For each extension the rank must increase
+and the new set must contain the corresponding stabilizer. Both
+costs are then bounded by the same integer allowance. The argument
+also uses the coset labels and the regularity of the linear form.
+It requires no separate numerical stabilizer bounds.
