@@ -37,6 +37,7 @@ A [second representative](../../../Analysis/LinearAlgebra/Gram/RationalFrameSeco
 The [product coordinates](../../../Analysis/LinearAlgebra/Gram/RationalFrameDecoder.lean) and common representative now determine both lower and middle blocks in each pair count.
 The fifth label selects the origin for the [upper coordinates](../../../Analysis/LinearAlgebra/Gram/RationalFrameMarkedData.lean). Both counts derive the rank split and upper difference from these coordinates.
 [Unital extensions](../../../Analysis/LinearAlgebra/Gram/RationalFrameExtension.lean) now supply the individual restrictions, with the pairwise equality of forms deduced from the common Gram target.
+[Frame-set separation](../../../Analysis/LinearAlgebra/Gram/RationalFrameOrbitPair.lean) is now tested on two level shears applied to the original columns.
 [Bound the rank and the place count](OrdinaryQueryFrameBase.lean) by the selected base, so short columns and residue lists suffice for both row tests.
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.

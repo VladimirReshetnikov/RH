@@ -192,6 +192,7 @@ The [individual upper readings](Gram/RationalFrameMarkedData.lean) [recover both
 [Both pair counts](Gram/RationalFrameLatticeTests.lean) transport the extensions to the two common representatives before applying this comparison.
 [Level corrections](Gram/RationalLevelComposition.lean), [metric and determinant invariants](Gram/RationalSpecialComposition.lean) and the [shear multiplication law](Gram/RationalSplitShearProduct.lean) show that [frame stabilizers](Gram/RationalFrameOrbitMap.lean) are [closed under composition](Gram/RationalFrameOrbitComposition.lean).
 The [two-stage product](Gram/RationalFrameOrbitStages.lean) [normalizes each frame](Gram/RationalFrameOrbitAction.lean). [Appending the central move](Gram/RationalFrameOrbitFinal.lean) on one side gives [equal images of the original frames](Gram/RationalFrameOrbitPair.lean).
+[The frame count](Gram/RationalFrameLattices.lean) uses separation of the original terms on these explicit products.
 For Gaussian matrices see [pullback forms](Gram/GaussianPullback.lean),
 [scaling](Gram/GaussianPullbackScale.lean) and
 [Bézout recovery](Matrices/GaussianBezout.lean).

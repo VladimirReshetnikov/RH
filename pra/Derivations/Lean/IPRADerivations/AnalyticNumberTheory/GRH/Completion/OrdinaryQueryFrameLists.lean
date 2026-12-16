@@ -22,7 +22,9 @@ label selects a common origin. The shared columns or the full-rank
 projection then control the difference of the upper blocks. Unital extension
 maps recover the restricted columns. A common Gram matrix for these
 extensions gives the equality of forms used by the last residue to
-match all three blocks by a central level transformation. -/
+match all three blocks by a central level transformation. The products
+of three moves and two moves send the original frames to equal images,
+so the frame-set separation test applies to the original terms. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3800000

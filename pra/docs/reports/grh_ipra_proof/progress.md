@@ -4961,3 +4961,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Compare the original frames by two products
 
 [OrbitMap.collide](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrbitPair.lean) takes the two normalizations and the central meeting. It produces admissible transformations of the original columns and proves equality of their images. This is the instance used by the reference proof of frame-set separation. The transformations are explicit, so the test needs no unbounded search for group elements.
+
+## Apply frame-set separation to the original columns
+
+[FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) no longer assumes that a meeting after normalization identifies two indices. It composes the shears and uses separation on the resulting pair of images of the original frames. This instance of separation still has to be supplied by the construction of the retained list.
