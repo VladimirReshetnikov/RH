@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHadamardCap
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
@@ -6,9 +7,9 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeMaximum
 
 /-! # The two bounds for an exceptional test family
 
-A scalar Gram matrix of width at most 2f uses the level term
+A Gram matrix of width at most 2f with bounded diagonal uses the level term
 of the maximum. A full pair with known determinant after clearing
-the minor uses the other term. The scalar case includes width zero. -/
+the minor uses the other term. The diagonal bound includes width zero. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 520000
@@ -21,11 +22,12 @@ open LeanProofs.IPRA.Foundations.DemandClosure (maximum_left maximum_right)
 open GaussianRationalL1 (scalarAbs)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
-open RationalAbsoluteProduct (le_abs abs_congr)
+open RationalAbsoluteProduct (le_abs)
+open RationalDeterminantOrder (diagLe hadamard_cap)
+open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalArithmetic (multiply)
-open RationalBorderScale (abs_natCode border border_abs)
+open RationalBorderScale (abs_natCode border)
 open RationalDivision (rationalEq_trans rationalEq_of_eq)
-open RationalMatrixAlgebra (matEq determinant_congr_matEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalArgmin (rationalEq rationalLE eq_le transitive)
 open RationalIntegerNormalization (normalize normalize_preserves_value normalize_integer)
@@ -33,11 +35,11 @@ open RationalIntegerNormalization (normalize normalize_preserves_value normalize
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {N f q c d a : PTm n}
 
-theorem scalar_cap (c : PTm n) (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one d)
+theorem small_cap (c : PTm n) (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one d)
     (width : Γ ⊢[PRAAx] le q (two*f))
-    (value : Γ ⊢[PRAAx] rationalEq (scalarAbs a) (natCode (pw N q))) :
+    (value : Γ ⊢[PRAAx] rationalLE a (natCode (pw N q))) :
     Γ ⊢[PRAAx] rationalLE a (normalize (ZT.ofNat (pw (peak N f c d) two)) (pw d two)) := by
-  refine transitive (le_abs a) (transitive (eq_le value) ?_)
+  refine transitive value ?_
   have den := pw_one_le hd two
   refine comparison_of_cleared _ _ _ _ _ _ (le_refl one) den
     (natCode_represents _) (normalize_preserves_value _ _ den) ?_
@@ -57,7 +59,7 @@ theorem full_cap (N f : PTm n) (hd : Γ ⊢[PRAAx] le one d)
 /-- The full case keeps the minor on the left of a rational equality.
 In particular no division operation on the term norm is required. -/
 def testFamily (U q N f c d : PTm n) :=
-  (le q (two*f) ⋏ matEq U (border N q) q q) ⋎
+  (le q (two*f) ⋏ diagLe U (border N q) q) ⋎
   rationalEq (multiply (natCode (pw d two)) (scalarAbs (determinant U q))) (natCode (pw c two))
 
 private theorem clear_fraction (x D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
@@ -67,13 +69,13 @@ private theorem clear_fraction (x D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
   exact normalize_integer _ _ _ (le_refl _) (by ipra_lc)
 
 theorem test_cap {U : PTm n} (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one d)
+    (su : Γ ⊢[PRAAx] symmetric U q) (pu : Γ ⊢[PRAAx] positivePivots U q)
     (data : Γ ⊢[PRAAx] testFamily U q N f c d) :
     Γ ⊢[PRAAx] rationalLE (determinant U q)
       (normalize (ZT.ofNat (pw (peak N f c d) two)) (pw d two)) := by
   unfold testFamily at data
-  ipra_rcases data as ⟨width,eq⟩ | value with [hn,hd]
-  · exact scalar_cap c hn hd width
-      (rationalEq_trans (abs_congr (determinant_congr_matEq _ _ q eq)) (border_abs N q))
+  ipra_rcases data as ⟨width,diag⟩ | value with [hn,hd,su,pu]
+  · exact small_cap c hn hd width (hadamard_cap su pu diag)
   have pos := pw_one_le hd two
   exact full_cap N f hd (RationalJacobiScalar.cancel_left
     (RationalBorderMetric.nonzero_of_abs pos (abs_natCode _))

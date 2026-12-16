@@ -17666,6 +17666,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedEstimates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHadamardCap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectorIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelContainment

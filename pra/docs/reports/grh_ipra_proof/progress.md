@@ -4089,3 +4089,7 @@ lattice data. Deriving these geometric inputs remains separate.
 ## Derive all three cut estimates using the same lift
 
 [CutData.estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLiftedEstimates.lean) starts from one integral lift and produces a cut with the computed nullity, rank, equalizer equations and three discriminant inequalities. [Cut.projected_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedCut.lean) uses linear and Gram identities modulo the lift and test rows. Restricting to the common columns kills both corrections and yields the image condition and Gram equality needed by the intersection argument. The remaining inputs include the initial cost and rank, these identities, the test budget and a lower estimate on the computed intersection.
+
+## Allow nonorthogonal short test families
+
+[RationalSelectedTests.select_diagonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectedDiagonal.lean) preserves individual upper bounds on squared norms when extracting a pairing minor. The nonsingular pairing gives [positive Gram pivots](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMinorPivots.lean) for those columns. Hence a diagonal bound N suffices in the branch of width at most 2f. The other branch still uses the exact full determinant. The lifted estimates theorem was rechecked with the weaker hypothesis.

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPreparedCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelLattice
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingRetraction
@@ -85,7 +86,8 @@ theorem combine (c : Cut n)
     Γ ⊢[PRAAx] c.estimates H b m D I τ T M N f one := by
   have r := residual_integer_pairing H E c.common c.extra R b c.p c.q orth ir nr pair
   have mid := minor_bound H E (c.middle H b) b c.q (c.maximum N f) c.minor
-    hb sh ph r.andE₁ r.andE₂ hd (test_cap hn hd tests)
+    hb sh ph r.andE₁ r.andE₂ hd (test_cap hn hd (RationalMatrixTraceAndProjectors.metricGram_symmetric _ _ _ _ sh)
+      (RationalMetricPairing.minor_pivots sh ph pair nr) tests)
   exact .andI hd (.andI hi (.andI scale (.andI inv (.andI common (.andI mid total)))))
 
 theorem from_full (c : Cut n)

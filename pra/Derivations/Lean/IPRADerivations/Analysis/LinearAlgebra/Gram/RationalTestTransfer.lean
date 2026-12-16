@@ -1,10 +1,11 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestFamilyBound
 
 /-! # Transferring a discriminant test to an independent subfamily
 
-A scalar metric restricts to the same scalar metric. At full width
+A diagonal cap restricts to the same cap. At full width
 the selector changes the Gram determinant by the square of a unit. -/
 
 set_option autoImplicit false
@@ -35,16 +36,18 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {C H E J R X b p q e N f c d : PTm n}
 
 def testBound (U e q N f c d : PTm n) :=
-  (le q (two*f) ⋏ matEq U (border N e) e e) ⋎
+  (le q (two*f) ⋏ RationalDeterminantOrder.diagLe U (border N e) e) ⋎
   (e ≐ q ⋏ rationalEq (multiply (natCode (pw d two)) (scalarAbs (determinant U e)))
     (natCode (pw c two)))
 
-theorem transfer (orth : Γ ⊢[PRAAx] matEq (matMul (transpose J e q) J q e q) (identityMat q) q q)
+theorem transfer {A : PTm n}
+    (rk : Γ ⊢[PRAAx] RationalIntegralProjection.rank (transpose A e q) q e ≐ q)
     (budget : Γ ⊢[PRAAx] testBound (metricGram H E b e) e q N f c d) :
-    Γ ⊢[PRAAx] testFamily (metricGram H (matMul E J b e q) b q) q N f c d := by
+    Γ ⊢[PRAAx] testFamily (metricGram H (matMul E (selector A e q) b e q) b q) q N f c d := by
   unfold testBound at budget
-  ipra_rcases budget as ⟨small,gram⟩ | ⟨full,det⟩ with [orth]
-  · exact .orI₁ (.andI small (scalar_gram gram orth))
+  ipra_rcases budget as ⟨small,diag⟩ | ⟨full,det⟩ with [rk]
+  · exact .orI₁ (.andI small (select_diagonal rk diag))
+  have orth := preserve rk
   have eq := abs_congr (full_gram H E b full orth)
   exact .orI₂ (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) eq) det)
 
@@ -63,7 +66,7 @@ theorem restrict (orth : Γ ⊢[PRAAx] matEq (values H E C b e p) (zeroMat e p) 
   unfold certificate at data
   ipra_rcases data as ⟨rk,ir,nz,eq⟩
   exact .andI (kills J q orth) (.andI ir (.andI nz (.andI
-    (matEq_trans (evaluate H E J X b e q q) eq) (transfer (preserve rk) budget))))
+    (matEq_trans (evaluate H E J X b e q q) eq) (transfer rk budget))))
 
 #print axioms restrict
 
