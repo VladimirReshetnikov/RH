@@ -4121,3 +4121,16 @@ lattice data. Deriving these geometric inputs remains separate.
 ## Obtain the diagonal gain factor before making either lattice cut
 
 [CutData.diagonal_side](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDiagonalSide.lean) accepts a left factorization of the integral test map on the original lift. For equal maps the tail is empty. A positive scaled Gram determinant supplies the test map with a right inverse, so its rank on the exceptional block is exactly the number of rows. The factor survives both integral changes and full selection, giving the required determinant lower bound without a premise on the selected minor. The original factorization and the scaled Gram identity remain geometric inputs.
+
+## Computing rate labels from the actual cuts
+
+[Mixed labels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCutRates.lean)
+can use a vanishing term on either side of a pair of equal maps. A selected
+nonsingular minor forces positive Gram determinant, excluding the full test
+for that side. Both exceptional widths coincide, so the same bound holds
+on the first side. The diagonal label only needs equality of maps.
+The [programs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCutPrograms.lean)
+compute the two labels, joint discriminant power and two gauge powers from
+the sides. The original equalizer route still supplies the same rate inputs.
+The RH instance still needs valid cuts and integral block dimensions, as
+well as the pair selection and matrix norm estimates.
