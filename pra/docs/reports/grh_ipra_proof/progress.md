@@ -3042,3 +3042,14 @@ read the two test vectors and tag their nonzero coordinates in
 disjoint ranges. [The action laws](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadAssignmentAction.lean)
 now suffice for all assignment cosets. The arithmetic application
 still needs the action and its invariant pairing.
+
+## Use the first vacant place throughout the minor count
+
+[refinements_at_place](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssignmentPair.lean)
+builds the two children at a nonzero vector pair. Coordinate balance
+and the individual action laws supply the stabilizer identities.
+
+[blocks_of_place](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAssignmentBlocks.lean)
+applies this to all widths up to the rank bound. This needs the
+bounded coordinate readings, invariance and the matrix evaluation
+at the vacant place. No separate extension tables are required.
