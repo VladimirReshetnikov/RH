@@ -51,6 +51,12 @@ theorem evaluate (H E J X b e q p : PTm n) :
   matEq_trans (matMul_congr_left _ q b p (selected_rows H E J b e q))
     (matMul_assoc _ _ _ q e b p)
 
+theorem kills (J q : PTm n)
+    (orth : Γ ⊢[PRAAx] matEq (values H E C b e p) (zeroMat e p) e p) :
+    Γ ⊢[PRAAx] matEq (values H (matMul E J b e q) C b q p) (zeroMat q p) q p :=
+  matEq_trans (evaluate H E J C b e q p)
+    (matEq_trans (matMul_congr_right _ q e p orth) (matMul_zero_right q e p _))
+
 def good (H E C X R b p q N : PTm n) :=
   matEq (values H E C b q p) (zeroMat q p) q p ⋏
   integerMatrix R q ⋏ nonzero (determinant R q) ⋏ matEq (pairing H E X b q) R q q ⋏
@@ -65,9 +71,7 @@ theorem select (orth : Γ ⊢[PRAAx] matEq (values H E C b e p) (zeroMat e p) e 
   intro A J
   unfold certificate at data
   ipra_rcases data as ⟨rk,ir,nz,eq⟩
-  have zero := matEq_trans (evaluate H E J C b e q p)
-    (matEq_trans (matMul_congr_right _ q e p orth) (matMul_zero_right q e p _))
-  exact .andI zero (.andI ir (.andI nz (.andI
+  exact .andI (kills J q orth) (.andI ir (.andI nz (.andI
     (matEq_trans (evaluate H E J X b e q q) eq) (scalar_gram gram (preserve rk)))))
 
 #print axioms select

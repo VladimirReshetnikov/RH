@@ -4044,3 +4044,15 @@ The [coordinate selector](../../../Derivations/Lean/IPRADerivations/Analysis/Lin
 has orthonormal columns. Thus [select](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectedPairing.lean)
 preserves scalar Gram and orthogonality to the common part even when
 some of the original tests are redundant.
+
+## Obtain the pairing minor from the initial lift
+
+[CutData.with_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestedCut.lean)
+takes a test map that is integral up to a combination of the homogeneous
+lift equations. It computes the integral nonsingular pairing minor on
+the exceptional columns. At full width the orthonormal row selector
+preserves the entire Gram determinant.
+
+[Cut.selected_estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalExceptionalCut.lean)
+uses this minor with a scalar or full-width test bound and common
+lattice data. Deriving these geometric inputs remains separate.
