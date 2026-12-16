@@ -4965,3 +4965,7 @@ The [pair proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebr
 ## Apply frame-set separation to the original columns
 
 [FrameLattices.unique](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean) no longer assumes that a meeting after normalization identifies two indices. It composes the shears and uses separation on the resulting pair of images of the original frames. This instance of separation still has to be supplied by the construction of the retained list.
+
+## Transport the first target calculation
+
+[Motion.realize_other](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRealizationTransport.lean) uses the two complement readings and the common lower coordinates to move one row's target equation into the other row's basis. The readings may use different representatives.
