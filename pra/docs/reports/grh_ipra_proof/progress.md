@@ -4194,3 +4194,12 @@ full width for equal maps at a positive term. The remaining test conditions
 include a scalar block diagonal, a norm identity and a bound for the inverse
 trace metric. The last follows for a positive definite matrix of the form
 `I + BᵀB`, or more generally from a short dual family.
+
+## Computing the norm from the upper triangle
+
+[TracePair.of_entries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairNorm.lean)
+reduces the full determinant identity to three pairing blocks and
+`(1 − u* u) δ δ* = D` in the field. For a minor norm `k d`, the equation
+`k c = N^h c` handles both choices of normalization, including a zero term.
+The input data still include the field identity, the scalar norms,
+the pairing entries and an inverse trace bound.

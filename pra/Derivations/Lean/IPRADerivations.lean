@@ -17748,6 +17748,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalInverseDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualBudget
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualSide
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairDet
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarNormProduct
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairNorm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorPivots
