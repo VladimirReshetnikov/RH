@@ -83,6 +83,18 @@ theorem repeated_of_copies (H : PTm n) {Y U : PTm 2} {G A s J y u : PTm n}
   have r := copies_at h hi
   exact ((hsNormSq_congr_matEq r.andE₂).eqTrans (hsNormSq_unitary_left _ _ _ _ _ _ r.andE₁)).eqSymm
 
+theorem repeated_bound {Y : PTm 2} {G H A s N J y d v : PTm n}
+    (gs : Γ ⊢[PRAAx] symmetric G s) (gp : Γ ⊢[PRAAx] positivePivots G s)
+    (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
+    (pos : Γ ⊢[PRAAx] le one J) (hj : Γ ⊢[PRAAx] le J N)
+    (r : Γ ⊢[PRAAx] repeated Y G H A s J y)
+    (bound : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) (mass Y G H s N y)) (natCode (J*v))) :
+    Γ ⊢[PRAAx] rationalLE (multiply (natCode d) (hsNormSq G H A s s)) (natCode v) := by
+  have total := repeated_mass gs gp hs hp hj r
+  apply cancel_scale pos
+  exact rationalLE_congr (multiply_interchange _ _ _) (natCode_multiply J v).eqSymm
+    (transitive (multiply_monotone _ _ _ (natCode_nonnegative d) total) bound)
+
 theorem projected_bound {X Y : PTm 2} {G H M A s N J x y d v : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G s) (gp : Γ ⊢[PRAAx] positivePivots G s)
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
@@ -93,11 +105,11 @@ theorem projected_bound {X Y : PTm 2} {G H M A s N J x y d v : PTm n}
     (r : Γ ⊢[PRAAx] repeated Y G H A s J y)
     (bound : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) (mass X G H s N x)) (natCode (J*v))) :
     Γ ⊢[PRAAx] rationalLE (multiply (natCode d) (hsNormSq G H A s s)) (natCode v) := by
-  have total := transitive (repeated_mass gs gp hs hp hj r) (contraction gs gp hs hp sym idem h)
-  apply cancel_scale pos
-  exact rationalLE_congr (multiply_interchange _ _ _) (natCode_multiply J v).eqSymm
+  have total := contraction gs gp hs hp sym idem h
+  exact repeated_bound gs gp hs hp pos hj r
     (transitive (multiply_monotone _ _ _ (natCode_nonnegative d) total) bound)
 
+#print axioms repeated_bound
 #print axioms projected_bound
 #print axioms repeated_of_copies
 

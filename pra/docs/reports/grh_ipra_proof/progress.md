@@ -2572,3 +2572,17 @@ the full group, extend the place coefficients by zero, and truncate
 the model trace to the factor. The clipping must also respect the
 translation hypotheses. The arithmetic group realization, character
 mean bound and restricted moment are still to be supplied.
+
+## Tested selection with the original Gram error eliminated
+
+[tested_from_moments](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicProjectionMoments.lean)
+uses the same action, source matrix and enumeration in both place
+estimates and in the full orbit. The first restricted moment gives
+the near-identity estimate as well as the first place loss. On its
+reference rows the error is an isometric copy of A* A − I. This
+uses no numerical Gram-error hypothesis.
+
+[ProjectionData.estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionMoments.lean)
+exhibits the remaining inputs for each place. The arithmetic realization,
+averaged character and restricted moments, the full orbit estimate,
+rank and action data, and the local test estimates remain open.
