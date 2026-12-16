@@ -4799,3 +4799,9 @@ Self-adjoint maps can move across the Hilbert–Schmidt pairing on either side. 
 [Bound a filtered count](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredInjection.lean) by the range of a key that separates retained terms. [The six-color estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameColorCount.lean) combines the cell rank, product matrix, lift, definite residue, short vector and isotropic residue. Their product fits the single-term exponent even when both occurrences of the isotropic dimension are bounded by the frame length.
 
 [Apply the estimate to the pair tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairFrameColors.lean) using the label of the projected reference row. The geometric constructions of the colors, their range and separation, the lattice data and the reference moments remain open.
+
+## Recover short integral vectors from residue words
+
+[Quadratic separation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeBall.lean) holds for every positive definite integral metric. A difference divisible by q either vanishes or has squared length at least q². Two points of squared length at most T have difference of squared length at most 4T.
+
+[Encode a list of lattice vectors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeList.lean) with one residue per scalar coordinate. For the two frame radii, [the next exponent gives strict separation](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadFrameRadii.lean) when the base is at least nine and bounds the place count. The actual arrays, their norm estimates and the remaining frame coordinates still need to be supplied.
