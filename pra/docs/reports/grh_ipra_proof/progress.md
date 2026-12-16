@@ -1894,3 +1894,19 @@ unconditional action still applies. The zero and constant slices
 use primality in the maximal theory alone. The uniform leading
 coefficient proof, the live rational slice comparison, the column
 and count bounds, the cutoff and the tariff estimate remain inputs.
+
+## The minimum fee of a rectangular system of rows
+
+[optimal_gram_gain](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGramDefect.lean)
+computes a maximizing shift from the final Smith exponent. At that
+shift the filtered gain equals the difference of the quotient and row
+lattice valuations. The defect d is the valuation of the determinant
+of the kernel on the auxiliary columns and is nonnegative.
+[valuation_row_gap](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFeeGap.lean)
+and [minimum_menu_fee](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMenu.lean)
+identify the least fee over all shifts for this filtered construction
+with the exact valuation row plus 2HSd, where H is the square of the
+base log denominator and S the far factorial. The metric and basis
+must be nonsingular. For each prime, local_stacks_of_menus needs a
+full-column-rank row matrix and a bound on that minimum fee. The
+choice of rows and a joint bound across primes are open.
