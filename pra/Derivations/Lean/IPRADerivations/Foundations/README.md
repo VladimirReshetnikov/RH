@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **428 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **429 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 
@@ -23,6 +23,7 @@ This directory contains **428 Lean modules** providing cross-domain iPRA infrast
 - [Two-block products](TwoBlockProduct.lean) allow one change of value at a variable cutoff, including empty blocks.
 - [Triple indices](TripleIndex.lean) encode a family of square arrays. [Filtered triples](FilteredTriples.lean) compute the retained count, locate triples by rank and recover their coordinates.
 - [Bounded key lookup](FiniteKeyLookup.lean) finds a row for each key in the image, allowing duplicates.
+- [Filtered lookup](FilteredKeyLookup.lean) chooses a common enabled row for all enabled indices with the same key.
 - [Decode a pair of terms](FilteredTripleTerms.lean) into its unique row of a filtered array.
 - [Bound a filtered count by an injection](FilteredInjection.lean) using range and uniqueness only on the retained rows.
 - [Pack residue words](ResidueWords.lean) and recover all digits modulo the base, including exact readback on digits already in range.

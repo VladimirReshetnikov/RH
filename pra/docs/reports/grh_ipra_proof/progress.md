@@ -4869,3 +4869,9 @@ The [action on stacked columns](../../../Derivations/Lean/IPRADerivations/Analys
 [The split action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerFrame.lean) realizes the change of middle coordinates by a level transformation fixing every perpendicular reference frame with zero bottom block. The products with such a frame are unchanged.
 
 [Extend a Gram correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerTransport.lean) along a pair of coordinate maps intertwining the two projections. This retains one label per original column. [The stabilizer calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEichlerTraceFrame.lean) works with the regular representation of an integral trace-one scalar. The arithmetic application must supply the scalar, the coordinate maps and a common choice of lift in each class.
+
+## Evaluate scalar extensions and choose one lift per class
+
+[The evaluator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBasisEvaluatorAction.lean) is built from the multiplication table and intertwines every block-linear map. [Factoring through the lattice projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBasisEvaluatorLift.lean) now reduces compatibility to matrix identities.
+
+[Bounded search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameAnchor.lean) finds an enabled term with the same rank, products and lift residues. Frames with all colors equal choose the same term. The next comparison must use this common target when forming the two moved middle blocks.
