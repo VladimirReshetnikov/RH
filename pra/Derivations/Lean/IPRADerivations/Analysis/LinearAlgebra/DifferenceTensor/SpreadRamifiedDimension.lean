@@ -88,10 +88,6 @@ theorem index (z f d s : PTm n) (dims : Γ ⊢[PRAAx] ratio z f d s)
     (estimates z f d s dims).andE₂
   ipra_le sl paid
 
-#print axioms retained_fraction
-#print axioms estimates
-#print axioms index
-
 /-- The residual dimension loss allowed after restricting the source. -/
 theorem projected_fraction (K d k L r q : PTm n)
     (src : Γ ⊢[PRAAx] le (two*(K+one)*d) (two*(K+one)*k+d))
@@ -101,6 +97,50 @@ theorem projected_fraction (K d k L r q : PTm n)
   apply Common.mul_cancel_le Common.one_le_two
   ipra_le sl src + sl room + 2 * (𝔞 K + 1) * sl bound
 
+/-- Convert the dimension-loss estimate into a ratio with an
+arbitrary additive allowance B and multiplier R. -/
+theorem adjusted_ratio (R B A d s : PTm n)
+    (room : Γ ⊢[PRAAx] le (R*(B+two)+B) (B*A))
+    (dim : Γ ⊢[PRAAx] le (A*d) (A*s+d)) :
+    Γ ⊢[PRAAx] le (R*(two*A+B)*d) ((two*R+B)*A*s) := by
+  ipra_le (2 * 𝔞 R + 𝔞 B) * sl dim + 𝔞 d * sl room
+
+def accuracy (b : PTm n) := num 8*b*b
+
+theorem small (b f : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hf : Γ ⊢[PRAAx] le f b) :
+    Γ ⊢[PRAAx] le (accuracy b*f) (pw b (num 9)) := by
+  have pos := le_trans Common.one_le_two hb
+  have h8 : Γ ⊢[PRAAx] le (num 8) (pw b (num 6)) :=
+    le_trans (le_congr (pw_numeral 2 3) (.eqRefl _) (pw_le_pw _ hb))
+      (pw_le_pw_exp pos (by ipra_le!))
+  have power : Γ ⊢[PRAAx] pw b (num 9) ≐ pw b (num 6)*b*b*b :=
+    (pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans
+      (congrMul (pw_succ _ _) (.eqRefl _))) (.eqRefl _))
+  exact le_congr (.eqRefl _) power.eqSymm
+    (Common.mul_le_mul (mul_le_mul_right b (mul_le_mul_right b h8)) hf)
+
+theorem dimensions (c z f b : PTm n)
+    (hc : Γ ⊢[PRAAx] le one c) (hb : Γ ⊢[PRAAx] le two b)
+    (hf : Γ ⊢[PRAAx] le f b) (level : Γ ⊢[PRAAx] le (pw b (num 9)) (succ z)) :
+    let d := count c (succ z) f
+    let s := count c z f
+    Γ ⊢[PRAAx] le one d ⋏ le s d ⋏ le one (succ z) ⋏ le (accuracy b*f) (succ z) ⋏
+      le (succ z*d) (succ z*s+f*d) ⋏ le d (two*s) := by
+  intro d s
+  have h := exact_ratio (Γ := Γ) c z f
+  have loss := estimates z f d s h
+  have size := le_trans (small b f hb hf) level
+  have positive : Γ ⊢[PRAAx] le one d := by ipra_pos with [hc] using [d,count]
+  have hA : Γ ⊢[PRAAx] le two (accuracy b) :=
+    le_trans (by ipra_le!) (Common.mul_le_mul (mul_le_mul_left (num 8) hb) hb)
+  exact .andI positive (.andI loss.andE₁ (.andI (Common.one_le_succ _)
+    (.andI size (.andI loss.andE₂ (index z f d s h (le_trans (mul_le_mul_right _ hA) size))))))
+
+#print axioms adjusted_ratio
+#print axioms dimensions
+#print axioms retained_fraction
+#print axioms estimates
+#print axioms index
 #print axioms projected_fraction
 
 end LeanProofs.IPRA.Analysis.SpreadRamifiedDimension
