@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerChoice
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerChoice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueEstimate
 
 /-! A vector stabilizer inside the selected fixer lies in a

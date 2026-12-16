@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueProduct
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueProduct
 import IPRADerivations.Core.SubstCommand
 
 /-! A profile assigns a residue and a multiplicity to each of N

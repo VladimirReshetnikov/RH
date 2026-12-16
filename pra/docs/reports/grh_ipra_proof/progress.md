@@ -2641,3 +2641,22 @@ negative parts of a signed vector. The proof applies to any scaled Gram
 matrix of rational operators, without an integral factorization of the
 metric. The finite vector tests and residue counting argument still
 have to be connected to this scalar inequality.
+
+## Full orbit comparison at the maximizing assignment
+
+[single_of_approximation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitCases.lean)
+reduces the full orbit estimate to the two cases at the computed
+maximizer. In the terminal case count only the scalar subset and
+estimate the rest. At a proper assignment charge the closed part
+and estimate the open part. The comparison uses the squared norms
+of a single approximating matrix family B and the actual differences
+A* Uᵢ A − Bᵢ. All three denominators are computed separately.
+
+The remaining work here includes constructing the assignments,
+bounding the scalar labels and closed mass, and proving the cut-sum
+and error bounds for the relevant link data. Counting the entire
+maximizing set also suffices when the stronger count is available.
+
+The finite tests, maximizer, and absorption arguments are now in
+[WeightedTests](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests).
+The earlier declaration names are preserved.

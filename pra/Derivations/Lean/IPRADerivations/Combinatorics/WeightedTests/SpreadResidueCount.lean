@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueEstimate
+import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.SumTactics
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.SubstCommand
 
 /-! Finite Fubini for weighted tests. A column is either constant
 one or has one success per q trials. The count is recorded by

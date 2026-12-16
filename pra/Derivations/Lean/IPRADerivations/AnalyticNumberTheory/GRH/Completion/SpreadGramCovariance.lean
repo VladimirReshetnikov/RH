@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramPermutation
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGramPermutation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramProjection
 
 /-!

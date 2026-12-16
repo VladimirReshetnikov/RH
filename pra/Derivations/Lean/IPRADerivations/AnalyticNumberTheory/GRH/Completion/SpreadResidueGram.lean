@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueWave
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueWave
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveGram
 
 /-! Gram entries of two families indexed by the same finite group.

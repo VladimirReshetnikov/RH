@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerClosed
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerScore
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerScore
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLeadingMinor
 
 /-! Reduction of the Gaussian second moment to the maximal fixer's

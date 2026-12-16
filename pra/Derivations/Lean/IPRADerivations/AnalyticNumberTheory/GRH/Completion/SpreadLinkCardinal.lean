@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLinkLabels
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerScore
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerScore
 
 /-! Price the labels of the scalar cosets. The label consists of
 one residue at each chosen place and one reduced group element.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueMarker
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueMarker
 
 /-! For distinct linear forms over a finite field exactly one
 q-th of the vectors give equal readings. This balancing identity

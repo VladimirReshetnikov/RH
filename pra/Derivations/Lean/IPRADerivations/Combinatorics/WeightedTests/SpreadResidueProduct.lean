@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueKernel
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueKernel
 import IPRADerivations.Foundations.SignedSumScale
 import IPRADerivations.Core.BlockSum
 

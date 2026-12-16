@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramPermutationEquality
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueWave
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGramPermutationEquality
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueWave
 
 /-! A family of q permutations that hits a test exactly once per
 input proves that the test has density 1/q. For a nonzero linear

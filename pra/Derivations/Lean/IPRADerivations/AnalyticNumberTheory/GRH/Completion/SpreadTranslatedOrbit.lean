@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramPermutationEquality
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGramPermutationEquality
 
 /-! Each left translate gives exactly the same sum of squared
 correlations. The bounded inverse is only used on the translate

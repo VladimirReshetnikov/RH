@@ -1,5 +1,6 @@
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 import IPRADerivations.Probability.UnionUtility
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMinorBudget
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorBudget
 
 /-! Select a fixer maximizing its weighted mass times the
 stabilizer factor to the number of assigned places. Any refinement

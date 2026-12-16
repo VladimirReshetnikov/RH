@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMinorBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDeterminant
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorBudget
 
 /-! Union bound for the complement of the open locus. If every
 leading minor passes its test at a chosen place, the element is

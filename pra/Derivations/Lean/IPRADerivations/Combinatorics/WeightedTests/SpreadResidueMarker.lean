@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueContraction
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueContraction
 
 /-! A marker is supported on one point. Its scalar product with a
 wave is the centered residue test at that point. Two markers give

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueProfiles
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueProfiles
 
 /-! Contract an arbitrary product of two residue profiles to a sum
 over the original points. Both profile parameters stay fixed. -/

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBundleEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMomentOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMomentOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedPayment
 
 /-! A moment bound on the full family suffices for the compressed

@@ -1,5 +1,5 @@
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramPermutation
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGramPermutation
 
 /-! Exact versions of the window bounds when translating the pair
 of columns preserves the scalar product. -/

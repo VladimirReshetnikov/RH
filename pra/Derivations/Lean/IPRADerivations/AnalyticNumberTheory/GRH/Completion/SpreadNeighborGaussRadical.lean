@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussStationary
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueKernel
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueKernel
 
 /-! Count stationary shifts by a covering of the radical of the
 polar form. The decoder may have repetitions. Only a right inverse

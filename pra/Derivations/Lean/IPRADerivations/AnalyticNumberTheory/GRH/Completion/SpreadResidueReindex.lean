@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramPermutationEquality
+import IPRADerivations.Combinatorics.WeightedTests.SpreadGramPermutationEquality
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTensorEnergy
 
 /-! Reduction of an integer Gram sum to one orbit sum. Only the

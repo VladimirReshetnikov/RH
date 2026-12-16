@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueAxes
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueCount
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 
 /-! Average over the second test vector at fixed first test vector y.
 The column counts come from finite linear forms, and the row bounds

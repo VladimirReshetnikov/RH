@@ -1,5 +1,6 @@
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueMarker
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveInteger
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadResidueCount
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
 
 /-! Restriction to a fixer preserves positive type. Tensor the
 original column at g with the coordinate vector of its coset.

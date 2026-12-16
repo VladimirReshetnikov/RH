@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPositiveDeterminant
+import IPRADerivations.Core.CommonLemmas
+import IPRADerivations.Core.Division
+import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.SubstCommand
 import IPRADerivations.Core.Powers
 
 /-! Integer scale for the leading-minor estimate. The residue field

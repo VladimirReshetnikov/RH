@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerChoice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFixerAbsorption
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerChoice
+import IPRADerivations.Combinatorics.WeightedTests.SpreadFixerAbsorption
 
 /-! Final comparison for the finite maximizer. The empty assignment
 has the unrestricted mass. Either the selected fixer's entire score

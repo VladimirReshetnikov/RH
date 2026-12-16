@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMinorUnion
+import IPRADerivations.Combinatorics.WeightedTests.SpreadResidueCount
+import IPRADerivations.Combinatorics.WeightedTests.SpreadMinorBudget
 
 /-! Absorb the non-open mass into the open estimate. D is an
 arbitrary common multiplier, so no division or rounding of a
