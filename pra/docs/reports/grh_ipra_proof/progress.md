@@ -2019,10 +2019,11 @@ under `RationalArithmetic`, `RationalGramLogBound` and
 their imports, which were not rebuilt. Together with the
 other `Local` modules (fifty-one modules, 1,288 theorems) they reach no
 axiom other than `propext`, `Classical.choice` and `Quot.sound`. The same
-holds for forty general modules added or moved in the evening, most of
-them the finite difference tensor moved from `GRH` to
-`Analysis/LinearAlgebra/DifferenceTensor` (352 theorems), compiled in
-the same way.
+holds for fifty-five general modules added or moved in the evening
+(455 theorems), compiled in the same way: most of them the finite
+difference tensor moved from `GRH` to
+`Analysis/LinearAlgebra/DifferenceTensor`, and the cyclic recovery
+modules `RationalCyclic*` under `Matrices`.
 
 These are general statements about arbitrary coded matrices. They do
 not construct a row menu, a common carry or uniform bounds for t, e and
