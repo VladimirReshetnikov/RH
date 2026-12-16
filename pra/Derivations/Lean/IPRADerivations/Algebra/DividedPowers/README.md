@@ -1180,3 +1180,10 @@ derives the first input of the ramified criterion, `scalarCurveAction`
 with its scalar b nonzero modulo p, from the action of w = √−p over the
 quadratic packet (ℤ/q)[w]/(w² + p) at a scalar parameter; b is the
 constant coordinate of the coefficient at p of that action.
+
+[InertModelInputs](InertModelInputs.lean): `inert_scalar_inputs_of_model`
+composes `exists_translated_odd_tests` with `inert_scalar_inputs`: from an
+odd rational map (`OddIdentities`) over a ring with homomorphisms to the
+table rings of the quadratic packets at two precisions, every hypothesis
+of the action form of the inert criterion other than the theta data, and
+the theta test of the map over the quadratic packet.

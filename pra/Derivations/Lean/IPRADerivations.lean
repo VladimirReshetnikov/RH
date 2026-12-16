@@ -817,6 +817,7 @@ import IPRADerivations.Algebra.DividedPowers.ProjectedCompositions
 import IPRADerivations.Algebra.DividedPowers.RamifiedLeading
 import IPRADerivations.Algebra.DividedPowers.RamifiedMultiplier
 import IPRADerivations.Algebra.DividedPowers.RamifiedQuadratic
+import IPRADerivations.Algebra.DividedPowers.InertModelInputs
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
