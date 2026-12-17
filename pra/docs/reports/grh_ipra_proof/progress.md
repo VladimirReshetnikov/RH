@@ -6641,3 +6641,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use the computed cut on the inverse frame
 
 [transport_prefix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixTransport.lean) restricts the image equation to the shorter list. [CellSource.pull_disjoint and CellSource.pull_full_disjoint](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCutPull.lean) exclude relations for the inverse frame used in the product. In the smaller case, pull_tail also gives a single span equation through the final block.
+
+## Recover frame coefficients by positivity
+
+[front_of_exchange](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartKernelSpan.lean) uses equality of the exchanged Gram matrices on the common constraint kernel. [orthogonal_expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrthogonalKernel.lean) proves that a combination of the second frame orthogonal to the first belongs to the first frame. Its coefficients are given by the dual and negative rows.

@@ -18560,6 +18560,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagSupport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFlagSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPrefixTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCutPull
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartKernelSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameOrthogonalKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
