@@ -20,7 +20,9 @@ For each pair a common change of coordinates transports the two
 frame matrices. Extending the positive block by the computed negative correction
 fixes the columns required in the product calculation. The two basis
 changes have the same residue. The first represents this residue in
-both frame equations and the increments are computed by division. The positive rank and number of hyperbolic pairs
+both frame equations and the increments are computed by division.
+Each source matrix alone gives the isotropic pair and the matrix
+used for determinant nonvanishing. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
 line. The two-square representation of the selected prime

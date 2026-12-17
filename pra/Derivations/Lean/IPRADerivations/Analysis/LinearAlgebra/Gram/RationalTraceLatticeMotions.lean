@@ -9,7 +9,8 @@ The two matrices use a common chart computed from the stored similarity. The ran
 hyperbolic pairs and ordinary row values determine the metric. The transport
 extends a positive block with a computed correction in the negative coordinate.
 It fixes the inclusion columns. Its volume is that of the positive block,
-so one volume test supplies both integral inverses.
+so one volume test supplies both integral inverses. Each source matrix
+determines the two isotropic blocks and the product determinant test.
 -/
 
 set_option autoImplicit false
@@ -68,8 +69,8 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
   le one d.g ⋏ isBlockAlgMat d.E d.a d.g d.g h A ⋏
     isBlockAlgMat d.E d.a z.u z.u h z.X ⋏ isBlockAlgMat d.E d.a z.u z.u h z.Y ⋏
     unitVolume A (d.g*h) ⋏ sourceForms W z.transport z.X z.Y r.M (z.u*h) ⋏
-    p.motionTests d.left (keys r).left w.left w.firstModel w.pair.back d.U O z.u r.N r.f ⋏
-    p.motionTests d.right (keys r).right w.right w.secondModel w.pair.forward V O z.u r.N r.f ⋏
+    p.motionTests d.left (keys r).left w.left w.firstModel w.pair.back d.U O z.u r.N r.f z.X ⋏
+    p.motionTests d.right (keys r).right w.right w.secondModel w.pair.forward V O z.u r.N r.f z.Y ⋏
     t.jointEquations mix r w
 
 def latticeTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
@@ -105,12 +106,12 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
   have lifts := source_lifts nw vol src
   ipra_rcases s.toFrameInputs.reductions hm lifts as ⟨red,isoX,isoY⟩
   have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel)
-    (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
-    metric chart size field pos hn norm rfl nw cols
+    (B := A) (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
+    metric chart size field pos hn norm rfl transport red.andE₁.andE₁ nw cols
     red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX left
   have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel)
-    (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
-    metric chart size field pos hn norm rfl nw cols
+    (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
+    metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
     red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY right
   exact .andI l (.andI m (.andI red joint))
 
