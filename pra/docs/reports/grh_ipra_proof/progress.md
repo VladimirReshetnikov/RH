@@ -7615,3 +7615,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Keep the number of translates unchanged
 
 [The index fee at the scheduled chart](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFee.lean) is bounded by the charge for exactly the translates taken, with the same full source width in the selection and in the price. The translate count inequality pays this charge with three losses per target dimension.
+
+## Integral traces and inverse determinants
+
+[Integral image coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedTrace.lean) turn the trace of an integer action on a commuting rational summand into the trace of an integer matrix. The projector itself may have denominators. [The graph index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphRatio.lean) controls division by the determinant of the lattice change and its transpose at a chosen prime.

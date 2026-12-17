@@ -17911,6 +17911,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedEstimates
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphColumns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphIndex
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphDivisor
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGreedyDivisor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIndexDivisor
@@ -19976,6 +19977,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScaledClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedTranslates
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedTrace
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRamifiedClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRamifiedBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMinorRestriction
