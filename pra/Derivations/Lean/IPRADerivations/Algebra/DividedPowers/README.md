@@ -1285,3 +1285,8 @@ precision j (`realization_precision`).
 [CurveActionPrecision](CurveActionPrecision.lean): a curve action at precision p^k gives the
 action at precision p^j, 1 ≤ j ≤ k, for the reduced packet (`curve_action_precision`), and
 at a shorter length as well (`curve_action_shorter_precision`).
+
+[RamifiedPrecision](RamifiedPrecision.lean): the ramified action and its scalar at every length e
+and precision m below one long length and precision (`ramified_quadratic_action_at`), with
+`inverse_precision`, `pred_power_precision`, `ramified_unit_precision` and
+`weighted_root_precision` for the packet at two precisions.

@@ -7108,7 +7108,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 
 [curve_action_precision, curve_action_shorter_precision](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveActionPrecision.lean): let φ be the reduction of a packet modulo p^k to a packet modulo p^j, 1 ≤ j ≤ k, given by `projectBody` with data (p^j, D) and assumed to be a coefficient homomorphism. Then `projectedCurveAction p k D I J R S U T (d + t) a P b g` implies `projectedCurveAction p j D I J r s U T d φ(a) φ(P) b φ(g)`, for J ≤ D and 1 ≤ d. The identity Y(Pt) = g(Y) passes by `realization_precision`; the conditions on the series reduced modulo p pass because reducing modulo p^j first does not change a reduction modulo p ([shrink_scalar_modulus, project_jet_modulus_at](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ProjectModulus.lean)); the length is shortened by `curve_action_shorter`.
 
-So an action established at one long length and high precision gives the action at every shorter length and lower precision, in terms of the reduced packet, curve, multiplier and series. For the ramified criterion one more step is needed and is not written: identify the reduction of the weighted packet with unit −1/b² computed at precision k, and of its multiplier, with the ones the criterion forms at precision j (`residue_weighted_root` gives the relation; the inverse of b at two precisions must be compared).
+So an action established at one long length and high precision gives the action at every shorter length and lower precision, in terms of the reduced packet, curve, multiplier and series. For the ramified criterion the reduced packet and multiplier are identified in the next entry.
 
 Both modules elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
 
@@ -7131,3 +7131,13 @@ Move [rectangular compression](../../../Derivations/Lean/IPRADerivations/Analysi
 ## Construct a representation from a list of generators
 
 [An operator and its transpose preserving a column span commute with the orthogonal projector onto it](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutingRange.lean). [Compute the metric and the restricted action on a selected basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAction.lean). [Apply both facts to the rectangular relative kernel of the paired matrix group](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularSpan.lean). The entries can be arbitrary and redundant. The two modulus bounds suffice for all four metric and action tests. This still leaves the identification of the required space and estimates for the specific input columns.
+
+## The ramified action at every length
+
+[ramified_quadratic_action_at](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/RamifiedPrecision.lean) has the hypothesis of `ramified_quadratic_action`, the action of √−p over the quadratic packet with a series g₀, at one length e + t ≥ 2p² + 2p and precision k > e + t. It concludes b ≢ 0 modulo p and `scalarCurveAction p m D I R S e a P b f` for some series f, at the length e ≥ 1 and any precision m with 1 ≤ m ≤ k, where R, P, a are the weighted relation with unit −1/b², the multiplier (−b)X^I and the scalar curve parameter formed at precision m. So the restriction 2p² + 2p ≤ d of `ramified_quadratic_action` is no longer a restriction on the length at which the action is used, only on the length at which the action over the quadratic packet must be given.
+
+The proof reduces the action by `curve_action_shorter_precision` and identifies the reduced objects: `inverse_precision` (the computed inverse of b modulo p^k reduces to the one modulo p^m), `ramified_unit_precision`, `weighted_root_precision` (the weighted relation reduces to the weighted relation with any congruent unit), and the images of scalars and of powers of the generator under the reduction.
+
+The series f at precision m is the reduction of the one at precision k; the theorem gives its existence, which is what the criteria take. The action over the quadratic packet itself is still a hypothesis.
+
+Elaborated alone against cached imports at the first attempt, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the five theorems; no clash of names in the tree (`name_gate.py`).
