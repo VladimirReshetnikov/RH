@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,381 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,384 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -67,6 +67,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Evaluate constant matrix changes](SpreadIndexConstantMatrix.lean) at arbitrary padding widths and [construct the local preimage](SpreadIndexScalarUnit.lean) by dividing by the rational determinant.
 [Bound the selected graph divisor](SpreadIndexValues.lean) at every prime before taking the outer power.
 [Construct both determinant preimages](SpreadIndexGraphUnits.lean) from that divisor and [change the selected and auxiliary columns](SpreadIndexStacks.lean) at their common width.
+[Evaluate both mixed changes](SpreadIndexMixedChange.lean), [recover the determinant identity](SpreadIndexMixedIdentity.lean) from volume and gamma, and [apply the inverse tests in the power basis](SpreadIndexGraphLocal.lean).
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
