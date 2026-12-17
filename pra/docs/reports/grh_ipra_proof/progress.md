@@ -7674,3 +7674,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Keep the translate count fixed in the harmonic estimates
 
 [The volume estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean) take the actual number of translates in both the index charge and the residual allowance. [The chain comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountChain.lean) and [the cofinal reading](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCofinal.lean) carry this same count through to the signed estimate. The original schedule is a specialization.
+
+## Reduce the rate input to three geometric inequalities
+
+[The selected chart](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGeometry.lean) uses the graph fee at the measured translate count and the full source width. [The cutoff comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComparison.lean) now needs bounds for the covolume, the volume and the short columns with their gamma contribution. Source, selection, frame and finite-place hypotheses are still required.
