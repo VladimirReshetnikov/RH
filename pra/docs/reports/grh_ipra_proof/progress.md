@@ -6529,3 +6529,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Install the selected mixed scan in the ordinary orbit estimate
 
 [SelectedSections.ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedRows.lean) derives the rank estimate at every retained mixed address. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) accepts this scan via MixedSections.selected. The default weighted mode and the diagonal scan retain their original inputs. The selected mode still requires the two section programs, source geometry and proofs of the cell conditions on the mask. The global count, moment and transport hypotheses remain.
+
+## Compute both shared tails and the final block from image membership
+
+[solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailSystem.lean) solves A [U; I] = B X by applying an inner inverse to the trailing columns. [shared_of_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSharedTailSystems.lean) derives the three image tests from arbitrary witnesses. The reverse construction computes all seven coefficient matrices. The tests still need proofs from the particular source frames.
