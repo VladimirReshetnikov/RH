@@ -7753,3 +7753,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Realize an arbitrary volume in one column
 
 [Reduce the coefficient tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCompressed.lean) modulo the field equation. [Apply a diagonal change](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjusted.lean) to the right table and reduce again. With at least one column this [discharges both comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonical.lean) without dividing by the volume. For this choice of tables the local column bounds remain open. Distributing the volume across a frame is also possible.
+
+## Assemble the mixed column tests
+
+[The single-column adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonicalPlaces.lean) reduces the readings to column tests at exceptional primes. [The frame construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameProgram.lean) instead computes both coefficient maps from one measurement. Its hypotheses separate the original coordinates, local determinant comparison, estimates on the full frames and auxiliary weights.
