@@ -6509,3 +6509,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Recover the generator count from the reverse tail
 
 [plane_of_source](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneSource.lean) now takes the stored truncated count. The reverse tail bounds the projected rank by the leading width, which is the cell allowance. [cell_count](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellCount.lean) removes both truncations. [cell_checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChecks.lean) returns this rank bound along with the section and lift checks, so a mixed transition can use it directly. The shared tails and final columns are still required.
+
+## Supply the same lift facts from both section constructions
+
+[sectionReady](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionReady.lean) collects the section witness, projected rank bound, action and individual lift checks. The weighted graph supplies them via weighted_ready. The complementary branch [cell_checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChecks.lean) transfers its volume bound to the selected matrix before computing the action. Both branches accept an iPRA equality between the section program and the calculated matrix. The scan must still establish the appropriate branch hypotheses at each address.
