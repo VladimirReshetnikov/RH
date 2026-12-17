@@ -6969,3 +6969,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Separate unequal frequencies by a computed shift
 
 [Stop one step before a residue first vanishes under doubling](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicDisplacement.lean). For a nonzero residue modulo twice the half-period that step gives the half-period, provided a power of two covers the modulus. [Apply this to the difference of two frequencies](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicFrequency.lean) to compute the shift with the required relative sign on a dyadic grid. Choosing the grid and proving the invariances for the actual samples remain open.
+
+## Construct the phase action on a dyadic grid
+
+[Separate the two frequencies](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadic.lean) and [compute the motion programs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicPrograms.lean) from the common output parameters. For distinct frequencies modulo the sample count, the metric and two base matrices need just the unphased transport equations. The argument applies to this grid choice. It does not construct the underlying matrices or establish weight preservation.
