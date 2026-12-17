@@ -4068,6 +4068,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexLocalTests
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexVolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexCofinal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFee
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexPositive

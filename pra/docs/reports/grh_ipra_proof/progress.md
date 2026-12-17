@@ -7611,3 +7611,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 The two laws are the last two conjuncts of `FiniteSeries.monic_presentation_iso` (another session's theorem; I compared the statement, the instance is not written because that module is not compiled here). So a statement of the table ring over one monic presentation is equivalent to the transported statement over another.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.
+
+## Keep the number of translates unchanged
+
+[The index fee at the scheduled chart](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFee.lean) is bounded by the charge for exactly the translates taken, with the same full source width in the selection and in the price. The translate count inequality pays this charge with three losses per target dimension.
