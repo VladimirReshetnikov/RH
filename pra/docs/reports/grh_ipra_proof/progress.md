@@ -7741,3 +7741,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Compute shorter representatives in the power basis
 
 [Reduction and padding](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarCompression.lean) preserve the class of a polynomial modulo the defining monic polynomial. [The table construction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalCompressedTable.lean) applies this to each entry. The Euler constant, sample evaluation and local factor proofs now share the scalar row calculation.
+
+## Pass the two frame responses through one measurement
+
+[The rectangular frame maps](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameMaps.lean) use the same local measurement and the same selected columns for both polynomial products. Their integrality follows from two tests on the full basis. [The auxiliary split](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalSplitColumns.lean) uses weights on the two tails and on the gamma coefficients.

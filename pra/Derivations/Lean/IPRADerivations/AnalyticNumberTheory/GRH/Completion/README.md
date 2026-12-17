@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,401 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,402 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -77,6 +77,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use a common power basis](SpreadIndexExceptions.lean) at every prime and [verify the assigned charge table](SpreadIndexPlaces.lean) for the selected graph.
 [Compare the two frame determinants](SpreadIndexPaired.lean) and split the auxiliary scalar at a nonzero rational.
 [Use the normalized trace coefficients directly](SpreadIndexFixedPair.lean) for the frame and gamma equations.
+[Compute both families of coefficient maps](SpreadIndexFrameMaps.lean) from one recovery map and the two frame responses.
 [Recover the modulus test](SpreadIndexModulus.lean) at every prime from the original field input.
 [Derive the eleven-loss inequality for the same selection](SpreadIndexScalar.lean) from the source, frame, local coefficients and rate bounds.
 [Recover the rate reading from three geometric estimates](SpreadIndexGeometry.lean) and [use the same columns in the cutoff inequality](SpreadIndexComparison.lean).

@@ -4094,6 +4094,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMixedLocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexExceptions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPaired
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFixedPair
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFrameMaps
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalar
@@ -20228,6 +20229,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedConvolution
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralConstant
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedColumns
+import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
 import IPRADerivations.Analysis.Polynomials.Products.RationalProductEvaluation
