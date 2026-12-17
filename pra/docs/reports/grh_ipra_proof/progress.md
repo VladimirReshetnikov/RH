@@ -8004,3 +8004,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Character weights and rank on the selected space
 
 [The regular projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularProjection.lean) uses the rank of the product for the trace width. The orbit and prime tests follow from two central regular moment estimates, the diagonal test and the local source and lift tests. No character formula, commutation law or target measurement is needed as a further input.
+
+## The greedy orbit supplies the support columns
+
+[Append the selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaBasisPlaces.lean) to the input list once and compute the support addresses from the original length. [The orbit witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitBasis.lean) now derives its local theta checks from the same prime readouts used in selection. The dimensions and rank come from the orbit and trace tests. Bounds on the other coefficients, the lift, the trace frame and the final rates are still required.

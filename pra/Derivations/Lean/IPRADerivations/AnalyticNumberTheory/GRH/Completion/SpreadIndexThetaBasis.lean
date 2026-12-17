@@ -41,7 +41,7 @@ namespace TerminalIndexStack.ThetaCosts
 variable (u : ThetaCosts n) (a : Data 1) (cut r o : PTm 1)
 variable {U : PTm 2} {t : Readout n} {p q x B b R L order y : PTm n}
 
-def basisTests (p q x B b : PTm n) :=
+def basisPrices (p q x B b : PTm n) :=
   let X := scalarAt a.support x
   let M := scalarAt cut x
   let m := scalarAt a.degree x
@@ -49,10 +49,14 @@ def basisTests (p q x B b : PTm n) :=
     templates p v.response v.group M m (scalarAt P x) (scalarAt a.classes x)
       (scalarAt a.coordinates x) (scalarAt a.group x) X ⋏
     weightLe p (multiply v.filling (v.projectedWeight b)) q
-  stores M (scalarAt o x) (segment B X (scalarAt r x) (pred m)) ⋏
   integralRect p (scaleMat u.right.support B X one) X one ⋏
   weightLe p u.right.selected (divide q u.volume) ⋏
   side u.left a.conjugate ⋏ side u.right a.original
+
+def basisTests (p q x B b : PTm n) :=
+  stores (scalarAt cut x) (scalarAt o x)
+    (segment B (scalarAt a.support x) (scalarAt r x) (pred (scalarAt a.degree x))) ⋏
+  u.basisPrices a cut p q x B b
 
 theorem common_withBasis (src : Γ ⊢[PRAAx] u.common a cut r p x) :
     Γ ⊢[PRAAx] u.common (a.withBasis r o) cut r p x := by
@@ -71,7 +75,7 @@ theorem supports_of_basis (hp : Γ ⊢[PRAAx] prime p)
     (src : Γ ⊢[PRAAx] u.basisTests a cut r o p q x B b) :
     Γ ⊢[PRAAx] u.supports (a.withBasis r o) cut r p q
       (matMul R B L (scalarAt a.support x) (scalarAt r x)) L x b b := by
-  dsimp only [basisTests] at src
+  dsimp only [basisTests,basisPrices] at src
   ipra_rcases src as ⟨stored,first,ratio,⟨left,lprice⟩,right,rprice⟩
   refine .andI ?_ (.andI ratio (.andI (.andI lprice ?_) (.andI rprice ?_)))
   · simpa only [ThetaWeights.prefixBounds,Data.withBasis,scalarAt,subst_basisPackets] using
