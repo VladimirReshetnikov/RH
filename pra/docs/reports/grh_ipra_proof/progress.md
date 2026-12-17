@@ -6893,3 +6893,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 These are statements about the quadratic field only. The curve with this discriminant is not constructed.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the seven theorems.
+
+## Change the phases only on the support of an adapted row
+
+[A weight of rational value zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightReversal.lean) allows arbitrary sample matrices. [Testing that value](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightSupport.lean) instead of the raw code identifies the support. [Extend the inverse maps by the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedPermutation.lean) to change variables in the row sum. [The weighted phase calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseWeightedMoves.lean) now needs metric transport, inverse changes of sample and a relative half turn of the two columns only at nonzero weights. These conditions still need a realization for the trace family.
