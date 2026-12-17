@@ -6725,3 +6725,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use half turns for nonzero contributions in the mixed rank calculation
 
 [probes_of_signs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagSignTwist.lean) takes a nonzero rational matrix and the implication that a joint motion with trace difference one half sends that contribution to its negative while preserving its value. [CellSource.characters_of_signs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagMotion.lean) supplies the scalar tests under these hypotheses. The implication for the actual amplitude matrices remains open.
+
+## Derive the sign condition from permutations of individual summands
+
+[sum_zero_of_reversal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignPermutation.lean) cancels any finite rational matrix sum with a sign-reversing permutation. [twists_of_reversals](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagReversal.lean) permits a separate permutation witness for each common motion with half-integral trace difference. The required formula for the actual contributions and the construction of these permutations remain open.
