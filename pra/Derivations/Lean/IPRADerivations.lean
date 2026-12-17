@@ -827,6 +827,9 @@ import IPRADerivations.Algebra.FiniteSeries.TowerEBasis
 import IPRADerivations.Algebra.FiniteSeries.TowerEUniqueness
 import IPRADerivations.Algebra.FiniteSeries.TowerRingIso
 import IPRADerivations.Algebra.FiniteSeries.TowerModuleBasis
+import IPRADerivations.Algebra.FiniteSeries.TowerMatrixBridge
+import IPRADerivations.Algebra.FiniteSeries.TowerRetractMap
+import IPRADerivations.Algebra.FiniteSeries.TowerRamifiedBase
 import IPRADerivations.Algebra.FiniteSeries.ScalarAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.TowerRows
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
