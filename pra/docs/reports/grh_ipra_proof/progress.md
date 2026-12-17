@@ -7566,3 +7566,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Cover the local costs with the effective index product
 
 [The effective product for a translated family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexProduct.lean) has valuation at least the allowed clearing cost at every prime. Beyond the end of the scan the allowance vanishes. Using the same source dimension in the product and in the translate count gives a bound by three losses per target dimension under the bit cost comparison, with no factor of two for changing dimensions.
+
+## Read a single index from the integral graph
+
+[The determinant of the graph clearing matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphDivisor.lean) gives a positive natural number with valuations equal to the optimal local costs. It divides every positive integer meeting those costs. [The Gram determinant of the cleared columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphClearing.lean) is the original determinant times the square of that natural number, even when the metric has denominators.
