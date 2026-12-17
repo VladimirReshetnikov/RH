@@ -7729,3 +7729,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Share the polynomial matrix calculation
 
 [Polynomial dot products](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialDot.lean) and [rectangular multiplication](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialMatrix.lean) now live in the polynomial library. [Evaluation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalProductEvaluation.lean) commutes with rectangular multiplication and constant right changes. The crossed Gram and frame calculations use these shared definitions.
+
+## Transport the selected columns through both polynomial frames
+
+[Reversing the dot product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianScalarDotReverse.lean) handles transposed coordinates. [Finite interpolation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalGraphResponse.lean) identifies the individual coefficient matrices. [Associativity at each argument](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalProductResponse.lean) transports the same selection through any polynomial frame, leaving the auxiliary columns unrestricted.

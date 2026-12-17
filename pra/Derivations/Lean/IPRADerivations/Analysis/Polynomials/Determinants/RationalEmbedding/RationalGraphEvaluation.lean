@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphSlices
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalConstantMatrix
 import IPRADerivations.Core.InductTactics
@@ -36,9 +37,7 @@ open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h k t i d u : PTm n}
 
-def value (P d z : PTm n) := evaluate (coefficients P (succ d)) z
-
-ipra_subst value
+export RationalPolynomialDot (value subst_value)
 
 private theorem entries (P C d z : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
     (eq : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ d)) ⟶
