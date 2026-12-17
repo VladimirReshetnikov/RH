@@ -6149,3 +6149,7 @@ The [matrix decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/Li
 ## Eliminate the ten transition matrices from the ordinary orbit inputs
 
 [FrameMaps.computed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceCorrection.lean) solves both equations of one transition using a [shared correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointCorrection.lean). The first block uses the inclusion, and the second is restricted to the common kernel of the difference and the selected forms. Any solution passes the new test by `fits_of_tests`. Both directions in the mixed and diagonal scans now compute the five matrices from the row. The quotient must still carry the kernel of the projected family into the opposite frame span, and the projected generators must still agree with their targets.
+
+## Reconstruct linear and symmetric corrections from restricted identities
+
+[adjust](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelAgreement.lean) recovers the difference of two maps as KQ when they agree on the kernel of Q. For symmetric forms the corresponding difference is QᵀL + LᵀQ by [extend](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramKernelCorrection.lean). Both converse implications hold. The construction works for arbitrary constraint rank and does not require positive definiteness. The actual restricted identities on the two trace lifts still need to be established.
