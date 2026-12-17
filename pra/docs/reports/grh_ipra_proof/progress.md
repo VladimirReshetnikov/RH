@@ -7029,3 +7029,7 @@ When the origin is the identity and the action uses the same table, [each matrix
 ## Translate the complete tuple at one modulus
 
 [The origin stores an identity matrix in every slot](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTuple.lean). [Pack the forward or inverse product at every place](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTranslation.lean) and recover each product by reading the corresponding digit. Either translation undoes the other on valid tuples. It remains to pair the two moduli and enumerate their simultaneous codes.
+
+## Use the same relative index for the two moduli
+
+[The quotient and remainder store both matrix tuples below (qp)^(d²f)](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodePair.lean), the exact capacity in the ordinary query. [Translation on those simultaneous codes is invertible](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeSimultaneous.lean) and the same relative code gives the two transport identities on vectors at every slot. This result is on valid codes. The filtered list still needs to pass these laws to its ranks.
