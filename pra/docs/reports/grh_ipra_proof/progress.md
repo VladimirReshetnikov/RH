@@ -6741,3 +6741,7 @@ The `bySigns` option of [orbit_from_local_costs](../../../Derivations/Lean/IPRAD
 ## Compute both phase laws on a finite weighted sample
 
 [shift_isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicIsometry.lean) proves that a signed cyclic shift preserves the trace metric. [common_phase and opposite_phase](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicCorrelation.lean) give exact rational correlation identities after the same rectangular isometry of samples. Adding half a period to the first phase negates the matrix. The sample representation and its transformation under the flag motions still have to be supplied for the orbit calculation.
+
+## Prove the sign law for a sum of weighted correlations
+
+[reverses_products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseProducts.lean) reads the two matrices and the metric at each index. A permutation that transports these columns with a relative half-period makes the sum vanish. [twists_of_samples](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagPhaseSamples.lean) gives the sign law used by the mixed rank test. Only the whole sum needs to represent the contribution. The required representation and the transformations of its columns remain open for the ordinary orbit.
