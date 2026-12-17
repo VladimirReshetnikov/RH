@@ -5625,3 +5625,7 @@ A [regular idempotent](../../../Derivations/Lean/IPRADerivations/Analysis/Linear
 ## Rule out a nonzero solution to a local Sylvester equation
 
 [Signed entrywise bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMatrixValuation.lean) add under matrix multiplication and survive subtraction at a common lower bound. If A and B vanish modulo p, [X = AX − XB](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSylvesterContraction.lean) has only the zero solution. A nonzero entry of least valuation would have valuation at least one higher. This works even for a rectangular X with denominators divisible by p. It will be used to turn congruences for idempotents into exact commutation.
+
+## Lift commutation with an idempotent from one prime
+
+Suppose P² = P, AP = PA and P − A vanishes modulo p. For every M commuting with A, [the block X = PM(I − P)](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentContraction.lean) satisfies X = (P − A)X − X(P − A), so it vanishes. The complementary block vanishes by the same proof. Hence [M commutes with P](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentCommutation.lean) over the rationals. Applying this to an operator on one tensor factor still requires the congruence with an operator on the other factor.
