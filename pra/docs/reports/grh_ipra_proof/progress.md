@@ -5761,3 +5761,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Supply the common metric of the two frame lists
 
 [Every bounded trace order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrderMetric.lean) has a symmetric integral trace form with positive pivots. [The ordinary metric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceMetric.lean) is computed at twice the full place count. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now uses this matrix for both lists and discharges the three hypotheses on it. The two list checks still have to hold with this choice.
+
+## Read one algebra and dimension in every selected pair
+
+[stored_fields and read_count](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramStorage.lean) recover the three algebra tables and the place count from the shared scan parameters. [stored_orders](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramOrder.lean) transports the order proof to all selected rows. The remaining input slot is free for row-specific computations, and neither scan needs a positive length.
