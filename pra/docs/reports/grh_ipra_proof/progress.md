@@ -5433,3 +5433,7 @@ The second condition, the length, is moved to the hypothesis. `scalar_action_row
 ## Compute the diagonal power from rectangular row congruences
 
 [The row calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRowCongruence.lean) extracts a triangular factor when the final f rows are integral combinations of the other rows modulo q. The determinant magnitude is exactly q^f for any modulus q. [The index proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceEntryIndex.lean) also accepts a factor with a direct bound. The two sides can use different methods. The exponent in the ordinary trace table is obtained by reading the common place count. The actual row congruence or factor still has to be constructed on each side.
+
+## Construct a scaled cut from one set of integral lift matrices
+
+[TraceLift.price](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftData.lean) computes the integral entries, then bounds the minor rescaling by a power of the trace discriminant. [TraceLift.lifted](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftChecks.lean) uses the same norm identity, scaled on both sides, to prove the test bound on the integral cut and the two lift equations. The projection, rank and volume checks are on the original columns. The row programs still need to read these matrices and apply the construction to both sides.
