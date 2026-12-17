@@ -6729,3 +6729,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Derive the sign condition from permutations of individual summands
 
 [sum_zero_of_reversal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignPermutation.lean) cancels any finite rational matrix sum with a sign-reversing permutation. [twists_of_reversals](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagReversal.lean) permits a separate permutation witness for each common motion with half-integral trace difference. The required formula for the actual contributions and the construction of these permutations remain open.
+
+## Read the two nonzero matrices from the pair filter
+
+[nonzero_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairContributions.lean) reads both matrices at the original output and term indices. The positive pairing required by the filter rules out either matrix being zero. [CellSource.search_of_signs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSignCell.lean) uses this nonvanishing and the sign law to supply the character condition of a shared cell. The sign law still needs proof for the matrices at those indices.
