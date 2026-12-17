@@ -5541,3 +5541,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Read a pair of rows after extending the coordinates by zero
 
 [Row lookup](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowLookup.lean) at an in-range index commutes with a matrix product. [The difference matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowDifference.lean) subtracts two such readings after extending the input by zero. This supplies integral matrices for taking differences from the omitted coordinates in the odd prime-power factors. The index maps still have to be constructed.
+
+## Transport the images of the power vectors in reduced coordinates
+
+[Quotient coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowQuotient.lean) subtract one reference row per class. [Descent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowDescent.lean) gives an integral matrix for every compatible index map. [Its action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowOrbit.lean) transports a projected standard column when its index has a unique preimage. The odd prime-power factors still need the concrete reference rows, cyclic shifts and reflections.

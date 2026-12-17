@@ -18220,6 +18220,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicActions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBasisAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowLookup
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowDifference
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowDescent
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowOrbit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection
