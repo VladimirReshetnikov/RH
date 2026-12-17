@@ -18220,6 +18220,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameInput
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFramePair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameModel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSaturationPower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionPower
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceAmbientBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameDifference
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDifferenceCongr
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameTransition
