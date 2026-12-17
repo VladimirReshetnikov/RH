@@ -7976,3 +7976,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## One stored basis for both theta tables
 
 [The measured theta test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaBasis.lean) follows from the original common and auxiliary bounds, the templates for each side, scalar weight comparisons and the local frame bounds. The two changed supports share their addresses and inverse weight. The volume correction still uses the original first column.
+
+## A separate regular character for the weights
+
+[Central coefficients](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCentral.lean) give constant diagonals after regular translation. [Summing the diagonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiagonalCharacter.lean) and [dividing by the group order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCentralTrace.lean) recover the required weighted operator on any other representation. This avoids a multiplicity assumption on the selected span. Idempotence of the regular operator and the specific weighted identity are still needed.
