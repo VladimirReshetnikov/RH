@@ -18850,6 +18850,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageProjector
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularImage
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalConnectedField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrderField
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticAdjugate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticOrder
