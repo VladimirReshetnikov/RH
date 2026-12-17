@@ -34,6 +34,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [The mixed and diagonal masks](../../../Analysis/LinearAlgebra/Gram/RationalMomentMasks.lean) now share one cut and one norm estimate per nonzero term at an enabled output.
 [Generated pair rows](../../../Analysis/LinearAlgebra/Gram/RationalMomentSelection.lean) read rank, term, minor and index from the individual cut and all four shared parameters from the query.
 [Ranked entries](../../../Analysis/LinearAlgebra/Gram/RationalMomentRank.lean) combine the mixed gain with the two rank-zero inequalities. [Their trace proof](../../../Analysis/LinearAlgebra/Gram/RationalTraceMixedEntry.lean) uses the equal-link width comparison. [Calibrating the table](../../../Analysis/LinearAlgebra/Gram/RationalMomentRankTable.lean) supplies the rank condition for both terms.
+[The orbit estimate](OrdinaryQueryOrbitMoments.lean) now generates both [trace tables](../../../Analysis/LinearAlgebra/Gram/RationalTraceProgramTables.lean) from the two isometries and the integral comparison data. Only one action is needed on the diagonal.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.
