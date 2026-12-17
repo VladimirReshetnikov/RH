@@ -18540,6 +18540,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageAnnihilator
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailAnnihilator
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFlagSteps
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagOccurrence
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

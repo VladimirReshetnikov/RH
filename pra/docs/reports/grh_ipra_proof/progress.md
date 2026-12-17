@@ -6601,3 +6601,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Derive both mixed image tests from individual flag positions
 
 [tail_of_steps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagBlocks.lean) uses bounded induction on the number of blocks and one left annihilator. Each new block may use the opposite prefix up through that position. [tests_of_steps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagSteps.lean) takes the final block separately and converts the block count to the rational width used by the shared cell. Occurrences at the actual positions and the nonzero minor still require proofs.
+
+## Move common columns to the next flag position
+
+[occurrence_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagOccurrence.lean) solves for the free coordinates of a common column with prescribed coefficients on both sides. [advance_occurrence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagAgreement.lean) propagates these same coefficients if two computed maps agree on the kernel of the joint prefix. It does not assume or establish character agreement on the actual family.
