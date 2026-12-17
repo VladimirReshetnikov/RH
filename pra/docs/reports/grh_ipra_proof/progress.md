@@ -5637,3 +5637,7 @@ Take a linear functional L on the first algebra with L(a) = 1 at its unit a. [Pr
 ## A local criterion for adjoining a tensor factor
 
 Suppose B is a field and A has a linear functional taking the unit to one. If every regular idempotent in A ⊗ B is congruent modulo p to I ⊗ R(y) for some y in B, [exact commutation and restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorDescent.lean) express it as a repeated block, hence [as zero or one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorIdempotent.lean). For [bounded orders with first standard unit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorField.lean) this proves the field property from the one congruence condition. Producing these congruences remains open.
+
+## Reduce the ordinary trace field to five residue tests
+
+The [ordinary tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceOrder.lean) start with the quadratic factor and adjoin the cyclotomic parts for 11, 7, 5, 3 and 2 in that order. The dimension, unit, metric and scale proofs hold for this parenthesization. [field_of_residues and data_of_residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceField.lean) reduce the entire order input to five congruences for regular idempotents, one for each new prime. The congruences are open, including uniformity in the exponents of 3 and 2.

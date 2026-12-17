@@ -39,20 +39,44 @@ theorem quadratic_valid : Γ ⊢[PRAAx] (quadratic : TraceOrder n).valid := by
   · ipra_ring
   · ipra_le 4619
   · exact num_le (a := 2) (b := 9239) (by decide)
+/-- Adjoin each prime-power part to the factors of coprime conductor. -/
+def tail11 : TraceOrder n := (cyclotomic (num 11) (num 10) one).tensor quadratic
 
-def tables (a b : PTm n) := (OrdinaryCyclotomicOrder.tables a b).tensor quadratic
+def tail7 : TraceOrder n := (cyclotomic (num 7) (num 6) one).tensor tail11
 
-def unitColumn (a b : PTm n) :=
-  (OrdinaryCyclotomicOrder.tables a b).extend quadratic (OrdinaryCyclotomicOrder.unitColumn a b)
+def tail5 : TraceOrder n := (cyclotomic (num 5) (num 4) one).tensor tail7
+
+def tail3 (b : PTm n) := (cyclotomic (num 3) (num 2) (pw (num 3) b)).tensor tail5
+
+def tables (a b : PTm n) := (binary a).tensor (tail3 b)
+
+def unitColumn (a b : PTm n) := (binary a).extend (tail3 b) (binaryUnit a)
+
+theorem tail11_valid : Γ ⊢[PRAAx] (tail11 : TraceOrder n).valid :=
+  tensor_valid (cyclotomic_num 10 (by decide) (le_refl one)) quadratic_valid
+
+theorem tail7_valid : Γ ⊢[PRAAx] (tail7 : TraceOrder n).valid :=
+  tensor_valid (cyclotomic_num 6 (by decide) (le_refl one)) tail11_valid
+
+theorem tail5_valid : Γ ⊢[PRAAx] (tail5 : TraceOrder n).valid :=
+  tensor_valid (cyclotomic_num 4 (by decide) (le_refl one)) tail7_valid
+
+theorem ternary_valid (b : PTm n) :
+    Γ ⊢[PRAAx] (cyclotomic (num 3) (num 2) (pw (num 3) b)).valid :=
+  cyclotomic_num 2 (by decide) (pw_one_le (num_le (a := 1) (b := 3) (by decide)) b)
+
+theorem tail3_valid (b : PTm n) : Γ ⊢[PRAAx] (tail3 b).valid :=
+  tensor_valid (ternary_valid b) tail5_valid
 
 theorem marked_tables (a b : PTm n) :
     Γ ⊢[PRAAx] (tables a b).marked (unitColumn a b) :=
-  tensor_marked (OrdinaryCyclotomicOrder.marked_tables a b) quadratic_valid
+  tensor_marked (binary_marked a) (tail3_valid b)
 
 theorem dimension (a b : PTm n) :
     Γ ⊢[PRAAx] (tables a b).dim ≐ two * phi (conductor (succ a) b) := by
-  change Γ ⊢[PRAAx] (OrdinaryCyclotomicOrder.tables a b).dim * two ≐ _
-  ipra_rw [OrdinaryCyclotomicOrder.dimension a b]
+  change Γ ⊢[PRAAx] pw (num 2) (succ a) * (num 2 * pw (num 3) b *
+    (num 4 * one * (num 6 * one * (num 10 * one * two)))) ≐ _
+  ipra_rw [SpreadNeighborOrdinaryConductor.conductor_totient (succ a) b]
   ipra_ring
 
 theorem order (a b : PTm n) :
@@ -75,14 +99,18 @@ theorem metric_bounds (a b : PTm n) :
 
 theorem frame_rows (a b : PTm n) :
     Γ ⊢[PRAAx] (tables a b).rows ≐ num 3 * conductor (succ a) b := by
-  change Γ ⊢[PRAAx] (OrdinaryCyclotomicOrder.tables a b).rows * (two+two+two) ≐ _
-  ipra_rw [OrdinaryCyclotomicOrder.frame_rows a b,← OrdinaryCyclotomicOrder.scale a b]
+  change Γ ⊢[PRAAx] pw (num 2) (succ a) * ((num 2+one) * pw (num 3) b *
+    ((num 4+one) * one * ((num 6+one) * one * ((num 10+one) * one * (two+two+two))))) ≐ _
+  unfold conductor SpreadNeighborOrdinaryConductor.odd
+  ipra_rw [pw_succ (num 2) (succ a),pw_succ (num 3) b]
   ipra_ring
 
 theorem scale (a b : PTm n) :
     Γ ⊢[PRAAx] two * (tables a b).scale ≐ num 9239 * conductor (succ a) b := by
-  change Γ ⊢[PRAAx] two * ((OrdinaryCyclotomicOrder.tables a b).scale * num 9239) ≐ _
-  ipra_rw [← OrdinaryCyclotomicOrder.scale a b]
+  unfold conductor SpreadNeighborOrdinaryConductor.odd
+  change Γ ⊢[PRAAx] two * (pw (num 2) (succ a) * (num 3 * pw (num 3) b *
+    (num 5 * one * (num 7 * one * (num 11 * one * num 9239))))) ≐ _
+  ipra_rw [pw_succ (num 2) (succ a),pw_succ (num 3) b]
   ipra_ring
 
 #print axioms metric_bounds
