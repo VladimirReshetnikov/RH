@@ -5697,3 +5697,7 @@ In an integral basis, [the regular matrix](../../../Derivations/Lean/IPRADerivat
 ## Construct the repeated block using a single left-factor congruence
 
 Take a left multiplier S and an integral row L with S ≡ S(aL) modulo p, where a is the left unit. For any regular P of nonnegative valuation and integral tensor unit u, apply L ⊗ I to Pu to get y. [The action of I ⊗ R(y) on u](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorProjection.lean) gives exactly the projection of Pu onto the unit line. Hence [the desired approximation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProjectionApproximation.lean) holds for every P at once in integral bases. The congruence, the factorization of p and the nilpotence bound now need verification on the cyclotomic factors.
+
+## Test ramification on one factor at a time
+
+[Tensoring with an identity matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorPrime.lean) preserves powers, the factorization ST = pI and nilpotence modulo p. For trace orders with the standard first unit on the left, [residues_of_factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRamifiedFactor.lean) only requires a test on that order, plus reducedness and an integral unit on the right. Unit bounds compose under tensor products. The five factors can now be checked separately, without computing powers in the much larger product algebra.
