@@ -1701,3 +1701,11 @@ at the generator maps (ℤ/q)[Y]/(f₀(Y)^D) to (ℤ/q)[Y]/(f₀(Y)^I) for I ≤
 [CoefficientMapComposition](CoefficientMapComposition.lean): `composeBody`
 and `coeff_hom_comp`, the composite of two coefficient homomorphisms is one.
 - **[`PolyRamifiedTowerRing`](PolyRamifiedTowerRing.lean)**: Equips the $f_0$-adic coordinate vector space $E^D$ with constructive ring multiplication (`polyTowerVecMulE`, `polyTowerVecMulX`, `polyTowerVecMulPowX`, `polyTowerVecMulLoop`, `polyTowerVecMul`, `poly_towerEncode_mul`, `poly_towerDecode_mul`, `poly_towerVecMul_comm`, `poly_towerVecMul_assoc`, `poly_towerVecMul_add_left`, `poly_towerVecMul_unit_left`), constructs the residue quotient homomorphism onto $\mathcal{A}/I$ (`polyRamifiedResProj`, `poly_ramifiedResProj_add`, `poly_ramifiedResProj_mul`, `poly_ramifiedResProj_encode`, `poly_ramifiedResProj_decode`, `poly_ramifiedResProj_eq_iff_coords`, `poly_ramifiedResProj_eq_of_mul_pow`), and proves ideal nilpotence, unit lifting, Nakayama's lemma, and Hensel root lifting/uniqueness in $\mathcal{A}$ (`polyRamifiedIdealWitness`, `poly_ramified_ideal_pow_D`, `poly_ramified_ideal_nilpotent`, `polyRamifiedTailEncode`, `poly_ramified_nilpotent_of_coord0`, `polyRamifiedUnitInv`, `poly_ramified_unit_lift`, `poly_ramified_unit_lift_of_coord0`, `poly_ramified_nakayama`, `polyRamifiedPrincipalQuot`, `poly_ramified_ideal_principal_of_unit`, `poly_ramified_hensel_lift_of_ideal`, `poly_ramified_hensel_unique_of_ideal`), with zero `GRH` dependencies.
+
+[TowerResidueHom](TowerResidueHom.lean): the residue map of the tower packet
+(ℤ/q)[Y]/(f₀(Y)^D − pU), p ∣ q. `tower_residue_hom`: reduction modulo p
+followed by evaluation at the generator of (ℤ/p)[Y]/(f₀(Y)^I), I ≤ D, is a
+coefficient homomorphism (body `composeBody projectBody packedEvalBody`).
+`packed_eval_entries`: evaluation in a packet of modulus p sees entries
+modulo p. `relation_eval`: the relation vector over ℤ/q evaluates there as
+the relation vector over ℤ/p.

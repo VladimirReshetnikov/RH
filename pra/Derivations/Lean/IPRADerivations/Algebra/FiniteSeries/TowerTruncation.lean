@@ -29,8 +29,8 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis subst_basis generat
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Evaluation at the generator maps `(ℤ/q)[Y]/(f₀(Y)^D)` to `(ℤ/q)[Y]/(f₀(Y)^I)` for `I ≤ D`. -/
-theorem tower_truncation_hom (q F G N A D I E a S T : PTm n)
+/-- In `(ℤ/q)[Y]/(f₀(Y)^I)` the generator satisfies the relation of `(ℤ/q)[Y]/(f₀(Y)^D)`, `I ≤ D`. -/
+theorem tower_truncation_root (q F G N A D I E a S T : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F)
     (size : Γ ⊢[PRAAx] lt (succ F) N)
     (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
@@ -38,7 +38,8 @@ theorem tower_truncation_hom (q F G N A D I E a S T : PTm n)
     (top : Γ ⊢[PRAAx] entry (scalarImage q G N A) a ≐ basis q G zero) :
     let R := generatorRelation q F (substitutionVector q F N A D (coeffZero q F))
     let r := generatorRelation q G (substitutionVector q G N A I (coeffZero q G))
-    Γ ⊢[PRAAx] coeffHom packedEvalBody q F R S q G r T (packedEvalData q G r T (basis q G one) F) := by
+    Γ ⊢[PRAAx] packedEval q G r T (basis q G one) F (coeffPower q F R S (basis q F one) F) ≐
+      coeffPower q G r T (basis q G one) F := by
   intro R r
   have pos := le_trans Common.one_le_two hq
   have hG1 := le_trans Common.one_le_two hG
@@ -58,9 +59,26 @@ theorem tower_truncation_hom (q F G N A D I E a S T : PTm n)
         ((mul_pair_congr _ _ _ _ subI (.eqRefl _)).eqTrans (Coefficients.empty_left_product q G r T _)))
   have evZ : Γ ⊢[PRAAx] packedEval q G r T (basis q G one) F (coeffZero q F) ≐ coeffZero q G :=
     (monic_eval_at _ _ _ _ _ _ _).eqSymm.eqTrans (monic_eval_additive q G r T (basis q G one) F pos).andE₁
-  exact substitution_hom q F N A D a S (coeffZero q F) G r T (basis q G one) hq hF hFD size hG1 hr hA top
+  exact substitution_root q F N A D a S (coeffZero q F) G r T (basis q G one) hq hF hFD size hG1 hr hA top
     (powD.eqTrans evZ.eqSymm)
 
+/-- Evaluation at the generator maps `(ℤ/q)[Y]/(f₀(Y)^D)` to `(ℤ/q)[Y]/(f₀(Y)^I)` for `I ≤ D`. -/
+theorem tower_truncation_hom (q F G N A D I E a S T : PTm n)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F)
+    (size : Γ ⊢[PRAAx] lt (succ F) N)
+    (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
+    (hA : Γ ⊢[PRAAx] jetVanishAbove q G N (scalarImage q G N A) a)
+    (top : Γ ⊢[PRAAx] entry (scalarImage q G N A) a ≐ basis q G zero) :
+    let R := generatorRelation q F (substitutionVector q F N A D (coeffZero q F))
+    let r := generatorRelation q G (substitutionVector q G N A I (coeffZero q G))
+    Γ ⊢[PRAAx] coeffHom packedEvalBody q F R S q G r T (packedEvalData q G r T (basis q G one) F) := by
+  intro R r
+  have pos := le_trans Common.one_le_two hq
+  exact MonicCoefficients.monic_eval_hom q F R S G r T (basis q G one) hq hF (generator_relation_lt q F _ pos)
+    (le_trans Common.one_le_two hG) (generator_relation_lt q G _ pos)
+    (tower_truncation_root q F G N A D I E a S T hq hF hFD size hG hGI hIE hA top)
+
+#print axioms tower_truncation_root
 #print axioms tower_truncation_hom
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
