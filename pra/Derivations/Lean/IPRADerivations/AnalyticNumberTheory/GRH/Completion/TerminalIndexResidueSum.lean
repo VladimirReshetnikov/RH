@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexResidues
 
 /-! Monic reduction commutes with pointwise addition of coefficient
@@ -23,7 +24,7 @@ open GaussianRationalPolynomialBuffers (added added_length added_evaluation subs
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open RationalMonicExactEmbeddingCap (polynomial)
-open private constructed from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseConstant
+open RationalMonicConstantRows (constructed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -7627,3 +7627,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use one change of basis for every coefficient
 
 [The same graph change clears rectangular images](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphMap.lean) when the weighted coefficient map is integral at the test prime. [The selected graph divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexValues.lean) meets the local budget at exponent one, as needed by the inverse tests before the final power.
+
+## Read constant remainders in the polynomial library
+
+[Monic remainder uniqueness](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Reconstruction/MonicReduction/RationalConstantRemainder.lean) identifies a canonical candidate of the correct width from evaluation alone, using quotient zero. [Constructed sequences](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicConstantRows.lean) then give equality of codes for both the scalar rows and the computed remainder. The inverse column, cofactor identity and trace residue now share these proofs.

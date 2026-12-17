@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexFrameLocal
 
 /-! A scalar recovered in the power basis of the trace field is
@@ -13,17 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexStack
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialMonicCompanion (monic_length monic_head values_length)
-open GaussianRationalHorner (horner_canonical)
-open GaussianRationalMonicReduction (reducedQuotient reducedRemainder reduction_evaluation
-  remainder_succ remainder_length remainder_canonical quotient_length)
-open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)
-open GaussianRationalPolynomialBuffers (zeros zeros_length zeros_evaluation)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qmul_zero_right qzero_add)
+open GaussianRationalMonicReduction (remainder_succ)
 open RationalMonicExactEmbeddingCap (polynomial)
 open RationalMonicScalarRemainderSpecialization (scalarRows)
 open TerminalCrossScalar (rows)
 open TerminalIndexSplit (represents)
-open private constructed from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseConstant
+open RationalMonicConstantRows (constructed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -36,16 +32,10 @@ theorem trace_residue (F m A : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   apply Prf.eqSymm
   refine constructed GaussianRationalPolynomialBuffers.addBody _ _ X m m _ _
     (remainder_succ P X m (pred m)) (.eqRefl _) (.eqRefl _) ?_
-  refine remainder_coefficients_unique_lengths P (reducedQuotient P X m (pred m)) (zeros one)
-    (reducedRemainder P X m (pred m)) X m (succ (pred m)) zero
-    (monic_length _ _ _) (monic_head _ _ _) (quotient_length _ _ _ _) (zeros_length one)
-    (remainder_length _ _ _ _) len (remainder_canonical _ _ _ _) (canonical_rows A m) ?_
-  unfold sameDecomposition
-  ipra_enter with [hm,len] using [X,P,Foundations.SequenceComposition.subst_length]
-  refine (reduction_evaluation _ _ _ _ _ hm (monic_length _ _ _) (monic_head _ _ _)
-    (len.eqTrans (Common.pos_of_one_le hm))).eqSymm.eqTrans ?_
-  exact ((qadd_congr ((qmul_congr (.eqRefl _) (zeros_evaluation _ _)).eqTrans
-    (qmul_zero_right _)) (.eqRefl _)).eqTrans (qzero_add _ (horner_canonical _ _ _))).eqSymm
+  refine RationalConstantRemainder.remainder_of_evaluation P X X m (pred m) hm
+    (monic_length _ _ _) (monic_head _ _ _) (len.eqTrans (Common.pos_of_one_le hm))
+    len (canonical_rows A m) ?_
+  exact .allI (.eqRefl _)
 
 #print axioms trace_residue
 

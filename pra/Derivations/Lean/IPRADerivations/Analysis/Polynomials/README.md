@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **474 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **476 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -19,6 +19,9 @@ and [first column](CompanionMatrices/RationalMonicReadback.lean) recover
 [Iteration](CompanionMatrices/RationalMonicIteration.lean) gives the norm
 of a power and [prime integrality](CompanionMatrices/RationalIntegralPowerProduct.lean)
 for the action of D · Gᵘ · Z.
+[Identify a monic remainder](RootFinding/Reconstruction/MonicReduction/RationalConstantRemainder.lean)
+by matching its evaluations and [recover a constant buffer](CompanionMatrices/RationalMonicConstantRows.lean)
+from the scalar rows.
 
 The [power basis test](CompanionMatrices/RationalMonicBasisTest.lean)
 bounds signed valuations of a monic norm. An [index bound](CompanionMatrices/RationalMonicIndexBound.lean)
@@ -31,7 +34,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 65 | Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 66 | Companion matrix constructions and bounds. |
 | `Determinants/` | 20 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
@@ -42,7 +45,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
 | `Products/` | 43 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
-| `RootFinding/` | 154 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
+| `RootFinding/` | 155 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |
 | `Taylor/` | 12 | Gaussian-rational Taylor bounds and weighted tails. |
 | `Translation/` | 8 | Polynomial shift/translation identities. |

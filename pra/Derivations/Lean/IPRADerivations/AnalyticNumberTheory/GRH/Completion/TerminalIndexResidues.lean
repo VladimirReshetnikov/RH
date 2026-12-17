@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexFrame
 
 /-! Congruence modulo the defining polynomial is a quantifier-free
@@ -21,7 +22,7 @@ open GaussianRationalPolynomialBuffers (addBody)
 open GaussianRationalPolynomialProduct (product subst_product)
 open RationalMonicExactEmbeddingCap (polynomial subst_polynomial)
 open TerminalIndexSplit (agrees multiplies)
-open private constructed from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalInverseConstant
+open RationalMonicConstantRows (constructed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
