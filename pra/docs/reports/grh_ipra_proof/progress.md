@@ -7049,3 +7049,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Translate the ranks of the retained simultaneous tuples
 
 [The joint identity has rank zero and the list is nonempty](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeEnumeration.lean). Selection and ranking undo one another on the retained indices and valid codes. [Transport both multiplication directions through this correspondence](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeRanks.lean) to get bounded permutations on the list itself. The slot action must still read these codes and choose the two starting frames.
+
+## Allow distinct initial frames for the two actions
+
+[Verify the orbit permutation and relative range checks](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodePermutation.lean). [Read either factor of the simultaneous tuple as a table of rows](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeRows.lean). The identity fixes the [dual coordinates too](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualNeutral.lean). [Apply a fixed starting matrix before the action](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixSeedTransport.lean) to change the initial frame while preserving the transport equations. Using the first coordinate on both sides would give a nonzero pairing at the identity.
