@@ -6249,3 +6249,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Recover the representative modulo the standard columns
 
 [reads_representative](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceReadRepresentative.lean) computes the difference between an embedded original coordinate and any tested lift as standard columns times its dual coordinate. Applying add_representative gives the first displacement of the transition. Applying compare_representatives to the outputs still requires the original coordinates of the first moved column.
+
+## Read the original coordinates of the first moved column
+
+[reads_standard](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceStandardRead.lean) transfers the original coordinates from the second lift to any column differing by a standard combination. [read_motion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceReadMotion.lean) then computes the original coordinates of its image from the first action when both the constraint and the negative row vanish there. This is automatic on the kernel of the joint projection after the motion. The comparison must still remove the common transport.
