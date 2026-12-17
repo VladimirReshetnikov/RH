@@ -7518,3 +7518,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Clear the projection after the cyclic differences
 
 [Factoring through a target frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedClearing.lean) separates the local cost of projection from that of the map being projected. [The scalar transfer](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledClearing.lean) uses an equality on the image of the cyclic differences. If the scaled projection is integral, only the ramified input contributes to the cost.
+
+## Derive the source action from scalar coordinates
+
+[The scalar generators](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisRotations.lean) operate on a box of residues for each enlarged-level representative. The common dimension and metric equations give commutation, periodicity, the trace bound and invariance. The original short data at each base representative imply the local gauge laws for all the rotations. Identification of the arithmetic representatives with these coordinates remains a separate step.
