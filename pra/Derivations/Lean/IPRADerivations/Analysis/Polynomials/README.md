@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **490 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **491 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -29,6 +29,7 @@ commutes with evaluation.
 [Polynomial dot products](Products/RationalPolynomialDot.lean) give the entries of
 [rectangular products](Products/RationalPolynomialMatrix.lean). [Evaluate both factors](Products/RationalProductEvaluation.lean) before multiplying to get the same entries.
 [Recover a coefficient identity](Determinants/RationalEmbedding/RationalGraphResponse.lean) from evaluations and [transport it through a polynomial matrix](Products/RationalProductResponse.lean) in either orientation.
+[Append arbitrary auxiliary columns](Products/RationalSelectionTable.lean) without changing the prescribed selection.
 [Local coefficient weights](Products/RationalWeightedLocal.lean) multiply under
 [convolution](Products/RationalWeightedConvolution.lean) and pass through
 [the companion action](CompanionMatrices/RationalWeightedCompanion.lean).
@@ -57,7 +58,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 34 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 52 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 53 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 155 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |

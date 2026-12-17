@@ -7733,3 +7733,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Transport the selected columns through both polynomial frames
 
 [Reversing the dot product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianScalarDotReverse.lean) handles transposed coordinates. [Finite interpolation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalGraphResponse.lean) identifies the individual coefficient matrices. [Associativity at each argument](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalProductResponse.lean) transports the same selection through any polynomial frame, leaving the auxiliary columns unrestricted.
+
+## Fix the source coordinates before the local change of frame
+
+[The coordinate table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalSelectionTable.lean) appends arbitrary auxiliary columns to a selected matrix and gives the required evaluations in either orientation. [The frame equations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFixedPair.lean) now use the fixed normalized trace field, without a separate sampled field.
