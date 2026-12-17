@@ -18733,6 +18733,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicFrequency
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseFrequencies
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicPrograms
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicClasses
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

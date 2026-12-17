@@ -6973,3 +6973,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Construct the phase action on a dyadic grid
 
 [Separate the two frequencies](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadic.lean) and [compute the motion programs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicPrograms.lean) from the common output parameters. For distinct frequencies modulo the sample count, the metric and two base matrices need just the unphased transport equations. The argument applies to this grid choice. It does not construct the underlying matrices or establish weight preservation.
+
+## Cancel a collected row on the dyadic grid
+
+[The collected matrix sum vanishes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicClasses.lean) when each original contributor passes the class and weight comparison, the frequency inequality, and the three base matrix tests. In particular an empty row needs no frequency inequality. The tests concern the chosen sample data and must still be verified for the ordinary query.
