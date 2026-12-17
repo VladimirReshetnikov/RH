@@ -8050,3 +8050,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 Not done: the tower statement for a unit U₀ that is not a scalar.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Both numerical conditions for the regular coefficient bound
+
+[The root modulus and its square](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalModulus.lean) fit the cofinal base. The lower prime endpoint [pays for the level](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselLevel.lean) while the upper endpoint gives [the place count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselPlaces.lean). These results use the original supply guard. The remaining rank estimate concerns the retained columns.
