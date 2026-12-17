@@ -5737,3 +5737,7 @@ Three general modules toward the residue map of the tower packet 𝒜′ = (ℤ/
 ## Read the initial sum before the final cyclotomic power
 
 For h = ms and s positive, the first column of the sum of the first m powers of Uˢ is [zero away from multiples of s](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceStrideMiss.lean) and [one at each multiple of s](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceStrideHit.lean) in a cyclic power basis. Before a coordinate occurs it is zero, the corresponding power contributes one, and later powers preserve it. The final power still has to cancel this column in the cyclotomic quotient.
+
+## Prove the orbit relation for the odd conductor factors
+
+For h = ms ≥ 2 and positive s, [the power of degree h](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCyclotomicLast.lean) projects to the negative of the reference coordinate. That coordinate equals the sum of the earlier powers with exponents divisible by s. Their sum therefore vanishes on the unit, and [regularity gives the zero matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCyclotomicSum.lean) in every column. This covers all four odd factors, including every ternary exponent. The remaining calculation is the Frobenius congruence at the four primes.

@@ -18920,6 +18920,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBinaryFrobenius
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBinaryOrbit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStrideMiss
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStrideHit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCyclotomicLast
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCyclotomicSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceCycles
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticAdjugate
