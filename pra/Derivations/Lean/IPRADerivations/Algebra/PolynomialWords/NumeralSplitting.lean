@@ -9,9 +9,9 @@ two parities as hypotheses. For a numeral `q` these follow from `q.Prime` and
 `q % 4 = 3` (`numeral_class_three`), so the law reads, for an odd prime `p`
 given by a term and different from `q`:
 
-* `sign_numeral`: `signBit p ((p − 1) q) = signBit q p`;
-* `noRoot_numeral`: `X² + q` has no root modulo `p` if `p` is a nonsquare modulo `q`;
-* `root_numeral`: some `x < p` has `p ∣ x² + q` if `p` is a square modulo `q`.
+* `neg_sign_numeral`: `signBit p ((p − 1) q) = signBit q p`;
+* `noRoot_numeral_nonresidue`: `X² + q` has no root modulo `p` if `p` is a nonsquare modulo `q`;
+* `root_numeral_residue`: some `x < p` has `p ∣ x² + q` if `p` is a square modulo `q`.
 
 The three statements are instantiated at `q = 9239`, a prime `≡ 3 (mod 4)`. -/
 
@@ -41,7 +41,7 @@ theorem numeral_class_three {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3) :
   exact .andI (num_prime hq) (parities_three m4)
 
 /-- `(−q/p) = (p/q)` at a numeral prime `q ≡ 3 (mod 4)`. -/
-theorem sign_numeral {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
+theorem neg_sign_numeral {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
     (hp : Γ ⊢[PRAAx] prime p) (op : Γ ⊢[PRAAx] par p ≐ one) (ne : Γ ⊢[PRAAx] neg (p ≐ num q)) :
     Γ ⊢[PRAAx] signBit p (pred p * num q) ≐ signBit (num q) p :=
   have c := numeral_class_three (Γ := Γ) (n := n) hq q3
@@ -49,7 +49,7 @@ theorem sign_numeral {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
 
 /-- `X² + q` has no root modulo an odd prime `p ≠ q` that is a nonsquare modulo the numeral prime
 `q ≡ 3 (mod 4)`. -/
-theorem noRoot_numeral {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
+theorem noRoot_numeral_nonresidue {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
     (hp : Γ ⊢[PRAAx] prime p) (op : Γ ⊢[PRAAx] par p ≐ one) (ne : Γ ⊢[PRAAx] neg (p ≐ num q))
     (hs : Γ ⊢[PRAAx] signBit (num q) p ≐ one) : Γ ⊢[PRAAx] noRoot p (num q) :=
   have c := numeral_class_three (Γ := Γ) (n := n) hq q3
@@ -57,7 +57,7 @@ theorem noRoot_numeral {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
 
 /-- A root of `X² + q` modulo an odd prime `p ≠ q` that is a square modulo the numeral prime
 `q ≡ 3 (mod 4)`. -/
-theorem root_numeral {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
+theorem root_numeral_residue {p : PTm n} {q : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
     (hp : Γ ⊢[PRAAx] prime p) (op : Γ ⊢[PRAAx] par p ≐ one) (ne : Γ ⊢[PRAAx] neg (p ≐ num q))
     (hs : Γ ⊢[PRAAx] signBit (num q) p ≐ zero) :
     ∃ x : PTm n, Γ ⊢[PRAAx] lt x p ⋏ (rem (x * x + num q) p ≐ zero) :=
@@ -71,18 +71,18 @@ theorem nat_prime_9239 : Nat.Prime 9239 := by norm_num
 theorem noRoot_9239 {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (op : Γ ⊢[PRAAx] par p ≐ one)
     (ne : Γ ⊢[PRAAx] neg (p ≐ num 9239)) (hs : Γ ⊢[PRAAx] signBit (num 9239) p ≐ one) :
     Γ ⊢[PRAAx] noRoot p (num 9239) :=
-  noRoot_numeral nat_prime_9239 (by decide) hp op ne hs
+  noRoot_numeral_nonresidue nat_prime_9239 (by decide) hp op ne hs
 
 /-- At an odd prime `p ≠ 9239` that is a square modulo `9239`, some `x < p` has `p ∣ x² + 9239`. -/
 theorem root_9239 {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (op : Γ ⊢[PRAAx] par p ≐ one)
     (ne : Γ ⊢[PRAAx] neg (p ≐ num 9239)) (hs : Γ ⊢[PRAAx] signBit (num 9239) p ≐ zero) :
     ∃ x : PTm n, Γ ⊢[PRAAx] lt x p ⋏ (rem (x * x + num 9239) p ≐ zero) :=
-  root_numeral nat_prime_9239 (by decide) hp op ne hs
+  root_numeral_residue nat_prime_9239 (by decide) hp op ne hs
 
 #print axioms numeral_class_three
-#print axioms sign_numeral
-#print axioms noRoot_numeral
-#print axioms root_numeral
+#print axioms neg_sign_numeral
+#print axioms noRoot_numeral_nonresidue
+#print axioms root_numeral_residue
 #print axioms nat_prime_9239
 #print axioms noRoot_9239
 #print axioms root_9239

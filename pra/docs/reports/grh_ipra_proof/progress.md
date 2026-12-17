@@ -6888,7 +6888,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 
 ## The splitting law at a numeral discriminant
 
-[noRoot_numeral, root_numeral, sign_numeral](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/NumeralSplitting.lean) are the splitting law of X² + q for a numeral prime q with q % 4 = 3: the primality of `num q` and its two parities follow from the numeral (`numeral_class_three`), so the only hypotheses are on the prime p, which is a term: p is an odd prime, p ≠ q, and the sign of p modulo q. `nat_prime_9239` proves that 9239 is prime, and `noRoot_9239`, `root_9239` are the instances: X² + 9239 has no root modulo p when p is a nonsquare modulo 9239, and has an explicit root when p is a square.
+[noRoot_numeral_nonresidue, root_numeral_residue, neg_sign_numeral](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/NumeralSplitting.lean) are the splitting law of X² + q for a numeral prime q with q % 4 = 3: the primality of `num q` and its two parities follow from the numeral (`numeral_class_three`), so the only hypotheses are on the prime p, which is a term: p is an odd prime, p ≠ q, and the sign of p modulo q. `nat_prime_9239` proves that 9239 is prime, and `noRoot_9239`, `root_9239` are the instances: X² + 9239 has no root modulo p when p is a nonsquare modulo 9239, and has an explicit root when p is a square.
 
 These are statements about the quadratic field only. The curve with this discriminant is not constructed.
 
