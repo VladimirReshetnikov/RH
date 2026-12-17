@@ -1,5 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalConstraintPair
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricGramOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphDefect
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelGram
 
 /-! # The positive Gram matrix on a constraint kernel
 
@@ -12,29 +12,20 @@ set_option maxHeartbeats 580000
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
-open RationalBlockTriangular (zeroMat matAdd matAdd_congr_matEq matAdd_zero_right
-  matMul_zero_left matMul_zero_right)
+open RationalKernelGram (correction_zero)
+open RationalBlockTriangular (zeroMat matAdd matAdd_congr_matEq matAdd_zero_right)
 open RationalDeterminantOrder (metricGram_add_metric)
 open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram matAdd_sub_cancel)
-open private vanish from IPRADerivations.Analysis.LinearAlgebra.Gram.RationalConstraintPair
+
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {J C G p h d r V m : PTm n}
 
 theorem defect_on_kernel (x : Coordinates n)
     (ker : Γ ⊢[PRAAx] matEq (matMul x.constraint V r d m) (zeroMat r m) r m) :
-    Γ ⊢[PRAAx] matEq (metricGram (x.defect x d r) V d m) (zeroMat m m) m m := by
-  let T := transpose V d m
-  let D := transpose x.dual r d
-  have a := matEq_trans (matMul_congr_left V _ _ _ (vanish x.dual ker)) (matMul_zero_left m d m V)
-  have kill := matEq_trans (matMul_assoc D x.constraint V d r d m)
-    (matEq_trans (matMul_congr_right D _ _ _ ker) (matMul_zero_right d r m D))
-  have b := matEq_trans (matMul_assoc T _ V m d d m)
-    (matEq_trans (matMul_congr_right T _ _ _ kill) (matMul_zero_right m d m T))
-  exact matEq_trans (metricGram_add_metric _ _ V d m)
-    (matEq_trans (matAdd_congr_matEq a b) (matAdd_zero_right _ m m))
+    Γ ⊢[PRAAx] matEq (metricGram (x.defect x d r) V d m) (zeroMat m m) m m :=
+  correction_zero x.dual ker
 
 theorem split_kernel (x : Coordinates n)
     (split : Γ ⊢[PRAAx] x.split x J C G p h d r)

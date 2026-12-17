@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiLimit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftLimit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceListBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceIntegral
@@ -11,7 +11,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedFrame
 
 The leading minor alone determines the numerator on the right.
 The chart and border equations, integrality of the full product
-and the last-coordinate isometry follow from the source data. -/
+and the last-coordinate isometry follow from the source data.
+The same complementary columns realize the bound on the exchanged
+projection in the original joint kernel. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2300000
@@ -103,7 +105,8 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
       matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏
       matEq (cross J L V d (r+r) (l*h)) (zeroMat (r+r) (l*h)) (r+r) (l*h) ⋏ le one z ⋏
       pw (I*z) two*magnitude δ ≐ pw M two*pw Δ l*denominatorOf δ ⋏
-      le one I ⋏ nonzero δ ⋏ le (pw I two*magnitude δ) (pw M two*pw Δ l*denominatorOf δ)) := by
+      (le one I ⋏ nonzero δ ⋏ le (pw I two*magnitude δ) (pw M two*pw Δ l*denominatorOf δ)) ⋏
+      planeBound P₀ N T g s u h Y₀ V I M) := by
   intro d r T Δ b K G J p l x y F B L S U R P W Y O V z X Z M I δ hd norm iso tail rev last left right
   have st := basisTraceGram_symmetric E a C h star
   have it := integer_basis_trace star ic basis
@@ -124,7 +127,10 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
   have result := source_jacobi P₀ N field star ic basis pow hh hg ig unit dim size width cols lin nz int
     sk hw right border iso tail rev left right hd sj row gram
   ipra_rcases result as ⟨iv,uv,wv,lv,hz,eq⟩
-  exact .andI iv (.andI uv (.andI wv (.andI lv (.andI hz (.andI eq (RationalJacobi.index_limit right hd hz eq))))))
+  have lift := plane_limit width pos dim st hd hn norm nz sk (nonzero_of_abs hw border)
+    (M := M) right hz iso iv lv eq
+  have bound := RationalJacobi.index_limit right hd hz eq
+  exact .andI iv (.andI uv (.andI wv (.andI lv (.andI hz (.andI eq (.andI bound lift))))))
 
 #print axioms lattice_jacobi
 
