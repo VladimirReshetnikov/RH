@@ -7173,3 +7173,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Share the Gaussian pivot selection argument
 
 [Appending a spanning family preserves full row rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisSpan.lean). The [basis selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisChoice.lean), [projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisProjection.lean) and [lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisLift.lean) work with arbitrary input matrices. Move these results to linear algebra while retaining the specific coefficient comparison in the application.
+
+## Copy a spanning table over a finite group
+
+[The relative kernel supported at the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularDelta.lean) is the Kronecker product with the identity. [Its column lengths agree with the original lengths in the copied metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorBounds.lean), and an integral product remains integral at each prime. [Compute a rational right inverse from full row rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFullRows.lean) and preserve both row and column rank under this construction.
