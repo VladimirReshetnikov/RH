@@ -7956,3 +7956,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Recover constant columns with any local readout
 
 [The inverse frame estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalConstantReadout.lean) suffices for all constant tables. [The stored basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportBasis.lean) now uses the very same readout as the selection proof. The earlier class measurement is a specialization.
+
+## Compute the target measurement at every prime
+
+[The span of a regular kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularFrame.lean) now supplies the metric, isometries, action and row basis at all primes from just the lower bounds on the two moduli. [The remaining local checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularFrame.lean) concern the source lists and the restricted lift in those coordinates.
