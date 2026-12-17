@@ -4110,6 +4110,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisRationalSq
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalCap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisIntegralSection
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisClassAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortUpper
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAuxiliary
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCell
