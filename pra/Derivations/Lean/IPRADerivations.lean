@@ -20230,6 +20230,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralConstant
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
 import IPRADerivations.Analysis.Polynomials.Products.RationalProductEvaluation

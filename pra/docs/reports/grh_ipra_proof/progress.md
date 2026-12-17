@@ -7745,3 +7745,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Pass the two frame responses through one measurement
 
 [The rectangular frame maps](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameMaps.lean) use the same local measurement and the same selected columns for both polynomial products. Their integrality follows from two tests on the full basis. [The auxiliary split](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalSplitColumns.lean) uses weights on the two tails and on the gamma coefficients.
+
+## Distribute the weights before polynomial multiplication
+
+[Weighted polynomial products](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedDot.lean) preserve local coefficient bounds on a suffix of columns, in both ordinary and transposed orientation. The weights multiply, so a reciprocal pair gives an integral dot product. [The Gram test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedGram.lean) now uses the general dot product theorem. The input column estimates still require proof.
