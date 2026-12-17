@@ -655,6 +655,7 @@ gives the [exact criterion](Gram/RationalLiftEstimate.lean) and the
 [saturated basis](Gram/RationalFrameSection.lean) to recover the
 [product](Gram/RationalSectionProduct.lean) of two
 [positive indices](Gram/RationalSectionFactor.lean).
+The exact identity retains a third factor, the absolute determinant of the pairing of the saturated frame with the constraint section. [Cancellation](Gram/RationalScaledIndex.lean) allows its square in the ambient bound without increasing the cost of the lift.
 [Constraint pairing](Gram/RationalConstraintPair.lean) on the
 [isotropic columns](Gram/RationalSeedIsotropic.lean) gives the
 [stack of rows](Gram/RationalConstraintStack.lean) for the

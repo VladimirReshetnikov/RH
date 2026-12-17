@@ -52,6 +52,8 @@ def index (z : FrameModel n) (B d u h : PTm n) :=
   let r := z.blocks*h
   columnIndex B z.coords d u (r+r)
 
+/-- The pairing of the saturated columns with the constraint section
+contributes its square to the allowable ambient determinant. -/
 def checksAt (z : FrameModel n) (B J C p h d u N cap : PTm n) :=
   let x := z.chart
   let G := z.metric
@@ -60,7 +62,7 @@ def checksAt (z : FrameModel n) (B J C p h d u N cap : PTm n) :=
   let Y := x.pulled z.motion p h d r
   let M := x.products Y N h r d
   d ≐ p+h+a ⋏ integerMatrix G d ⋏ nonzero (determinant G d) ⋏
-    le (magnitude (determinant G d)) cap ⋏
+    le (magnitude (determinant G d)) (cap * pw (x.pairingIndex G z.motion B p h d r u) two) ⋏
     matEq (metricGram G z.motion d d) G d d ⋏
     matEq (metricGram (model J C p h r) (x.chart p h d r) (p+h+a) d) G d d ⋏
     integerRect z.coords u a ⋏ le (rank B d u) a ⋏
@@ -77,7 +79,8 @@ theorem checks_of_cap {z : FrameModel n} {cap : PTm n}
     Γ ⊢[PRAAx] z.checks B J C p h d u N L := by
   dsimp only [checksAt] at ok
   ipra_rcases ok as ⟨dim,ig,ng,bound,rest⟩
-  exact .andI dim (.andI ig (.andI ng (.andI (le_congr (.eqRefl _) eq.eqSymm bound) rest)))
+  have limit := le_congr (.eqRefl _) (congrMul eq.eqSymm (.eqRefl _)) bound
+  exact .andI dim (.andI ig (.andI ng (.andI limit rest)))
 
 theorem estimate {z : FrameModel n} (hn : Γ ⊢[PRAAx] le one N)
     (ib : Γ ⊢[PRAAx] integerRect B d u)
@@ -95,7 +98,7 @@ theorem estimate {z : FrameModel n} (hn : Γ ⊢[PRAAx] le one N)
   have den := determinant_denominator_one _ _ ig
   have limit := le_congr (.eqRefl _) ((Common.mul_one_right _).eqSymm.eqTrans
     (congrMul (.eqRefl _) den.eqSymm)) cap
-  have result := z.chart.frame_estimate ib ig limit hn dim ng iso iq upper cols nz chart prod top bot
+  have result := z.chart.frame_estimate_with_pair (L := L) ib ig (fun _ => limit) hn dim ng iso iq upper cols nz chart prod top bot
   exact .andI result.andE₂.andE₂.andE₁ result.andE₂.andE₂.andE₂.andE₂
 
 #print axioms checks_of_cap
