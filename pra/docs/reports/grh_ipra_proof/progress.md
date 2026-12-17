@@ -7694,3 +7694,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Connect the orbit test to both ordinary RH queries
 
 [One arithmetic test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexWitness.lean) computes the period, rank and measured columns from the proposed matrices, source and frame. [The ordinary queries](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbit.lean) supply the moduli, divisibility and discriminant estimates. `rh_of_supplied_orbits` takes two derivations of this test under their supply guards. `rh_of_orbit_models` instead permits the witnesses to depend on a generated model and dominating point. Both results are conditional. Constructing the witnesses and verifying the test remain open.
+
+## Use one projected trace expansion at all primes
+
+[The reciprocal scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedScale.lean) removes the projection factor from the lift before taking cyclic differences. [The trace calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceProjection.lean) proves both local tests at every prime given an integral action commuting with the idempotent and a normalized expansion. The action used for the weights can differ from the translations.
