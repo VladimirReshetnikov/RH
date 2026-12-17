@@ -13,7 +13,8 @@ The leading minor alone determines the numerator on the right.
 The chart and border equations, integrality of the full product
 and the last-coordinate isometry follow from the source data.
 The same complementary columns realize the bound on the exchanged
-projection in the original joint kernel. -/
+projection in the original joint kernel. Only the pulled columns
+need to be integral, allowing rational positive transport. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2300000
@@ -40,7 +41,6 @@ open RationalMetricGraph (unitTop topSection scale_symmetric trace_symmetric sca
 open RationalMetricGraph.Coordinates (lastPair listPair sharedTails chart_symmetric traceBorder)
 open RationalMetricPairing (inverse_image isometry_nonzero)
 open RationalLocalInversion (scaleMat)
-open RationalPositiveDefiniteInverse (ratInv)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -59,7 +59,7 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
     (hn : Γ ⊢[PRAAx] le one N)
     (width : Γ ⊢[PRAAx] j+k ≐ s*h) (cols : Γ ⊢[PRAAx] j ≐ t*h)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat E a u u h Y₀)
-    (int : Γ ⊢[PRAAx] integerMatrix (ratInv Y₀ (u*h)) (u*h)) :
+    (int : Γ ⊢[PRAAx] integerRect (sourceColumns Y₀ (g*h) h (j+k) (u*h)) (u*h) (j+k+h)) :
     let d := u*h
     let r := j+k
     let T := basisTraceGram E C h
@@ -119,7 +119,7 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
   have total : Γ ⊢[PRAAx] u*h ≐ g*h+h+(j+k+(j+k)) := by ipra_rw [dim,width]; ipra_ring
   have fr := inclusion_frame P₀ N size total
   have row := source_frame_rows pos dim width st hn norm
-  have im := source_product_integral P₀ pos dim hn width int
+  have im := plane_matrix_integral P₀ pos dim hn width int
   have finalIso := x.frame_last_isometry width fr row iso (inverse_image F (r+h) nz) last
   have gram := x.shared_border hh width cols it st sj fr row tail last im (scaled_nonzero hn hd) finalIso
   ipra_rcases repeated_border N it st as ⟨sk,border⟩

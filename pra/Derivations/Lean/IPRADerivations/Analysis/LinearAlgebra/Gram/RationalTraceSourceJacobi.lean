@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePulledIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceListJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceTorsion
@@ -35,7 +36,6 @@ open RationalMatrixAlgebra
 open RationalMetricGraph (unitTop topSection)
 open RationalMetricGraph.Coordinates (lastPair listPair sharedTails)
 open RationalMetricPairing (inverse_image)
-open RationalPositiveDefiniteInverse (ratInv)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -58,7 +58,7 @@ theorem source_jacobi (P₀ N : PTm n)
     (width : Γ ⊢[PRAAx] j+k ≐ s*h) (cols : Γ ⊢[PRAAx] j ≐ t*h)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat E a u u h Y₀)
     (nz : Γ ⊢[PRAAx] nonzero (determinant Y₀ (u*h)))
-    (int : Γ ⊢[PRAAx] integerMatrix (ratInv Y₀ (u*h)) (u*h))
+    (int : Γ ⊢[PRAAx] integerRect (sourceColumns Y₀ (g*h) h (j+k) (u*h)) (u*h) (j+k+h))
     (sk : Γ ⊢[PRAAx] symmetric K (h+h))
     (hw : Γ ⊢[PRAAx] le one w) (hm : Γ ⊢[PRAAx] le one M)
     (border : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant K (h+h))) (natCode w)) :
@@ -112,7 +112,7 @@ theorem source_jacobi (P₀ N : PTm n)
   have map := inverse_image F (r+h) nz
   have back := x.frame_compose front map
   have second := x.frame_row_transport p iso map first
-  have il := (source_integral total int).andE₂
+  have il := pair_of_pulled total int
   have hl := source_pair_field dim width field.andE₁ lin nz
   ipra_rcases standard_section total as ⟨ih,inv⟩
   exact x.list_jacobi y N field star ic basis pow hh hg ig unit size cols blocks sk hw hm border
