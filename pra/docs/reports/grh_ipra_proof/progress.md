@@ -5545,3 +5545,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Transport the images of the power vectors in reduced coordinates
 
 [Quotient coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowQuotient.lean) subtract one reference row per class. [Descent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowDescent.lean) gives an integral matrix for every compatible index map. [Its action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowOrbit.lean) transports a projected standard column when its index has a unique preimage. The odd prime-power factors still need the concrete reference rows, cyclic shifts and reflections.
+
+## Share modular cancellation between characters and power tables
+
+[Additive cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AdditiveCancellation.lean) works for every translation on reduced residues. Reflection in an upper bound respects congruences modulo any positive divisor. Both follow from balanced sums. [Character digit cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RetainedCharacterDigitCancellation.lean) now uses the first result without having to bound the translation.
