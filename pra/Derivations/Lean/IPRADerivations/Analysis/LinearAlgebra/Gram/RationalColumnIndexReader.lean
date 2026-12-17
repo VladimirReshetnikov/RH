@@ -31,12 +31,16 @@ theorem read_projection {C H r : PTm n} (proj : Γ ⊢[PRAAx] projection P C H d
     (matMul_assoc R _ C a d r u)
   exact matEq_trans recov (matEq_trans (matMul_congr_right R a d u proj.andE₂.andE₂.andE₂) read)
 
+theorem reader_bound (read : Γ ⊢[PRAAx] matEq (matMul R P a d u) T a u)
+    (split : Γ ⊢[PRAAx] matEq (matMul T S a u a) (identityMat a) a a) :
+    Γ ⊢[PRAAx] le a (rank P d u) :=
+  le_congr (surjective split).andE₁ (.eqRefl _) (rank_le (read_projection (selected P d u) read))
+
 theorem rank_of_reader (upper : Γ ⊢[PRAAx] le (rank P d u) a)
     (read : Γ ⊢[PRAAx] matEq (matMul R P a d u) T a u)
     (split : Γ ⊢[PRAAx] matEq (matMul T S a u a) (identityMat a) a a) :
     Γ ⊢[PRAAx] rank P d u ≐ a :=
-  le_antisymm upper (le_congr (surjective split).andE₁ (.eqRefl _)
-    (rank_le (read_projection (selected P d u) read)))
+  le_antisymm upper (reader_bound read split)
 
 theorem selected_at (size : Γ ⊢[PRAAx] rank P d u ≐ a) :
     Γ ⊢[PRAAx] projection P (RationalIntegralProjection.map P d u) (sectionOf P d u) d u a := by
@@ -64,6 +68,7 @@ theorem column_index_read (it : Γ ⊢[PRAAx] integerRect T a u)
     (matEq_trans (matEq_symm (matMul_assoc E C Q a a u a)) (matMul_congr_left Q _ _ _ eq))
   exact ((congrMul (pair_magnitude unit) (.eqRefl _)).eqTrans (one_mul _)).eqSymm.eqTrans prod
 
+#print axioms reader_bound
 #print axioms rank_of_reader
 #print axioms column_index_read
 
