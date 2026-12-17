@@ -98,42 +98,99 @@ structure OrbitWitness where
 
 namespace OrbitWitness
 
-def checks (w : OrbitWitness) (S : Inputs) (t D : PTm 1) :=
+variable (w : OrbitWitness) (S : Inputs) (t D : PTm 1)
+
+def scheduledSteps :=
   let b := w.maps
   let a := w.src
-  let e := w.frame
+  let n := cutoffCoordinate
+  let f := (data S n t w.M (level S n t D)).placeCount
+  let T := scalarMoves a.shape a.rows a.cell (interior S n t D) f a.classes
+  greedyStepCount199 w.frame.trace.columns (retained b.H T b.width f)
+    (baseLogNum S n t w.M) (baseLogDen S n t w.M)
+
+private def selectedParam :=
+  let b := w.maps
+  let a := w.src
+  let n := cutoffCoordinate
+  let f := (data S n t w.M (level S n t D)).placeCount
+  let proj := matMul b.E b.F b.target b.target b.target
+  let Y := pool a.shape a.rows a.cell a.Y a.X a.size f (interior S n t D)
+    a.classes proj b.Z b.target b.width
+  greedy199Param b.G zero Y b.target b.width b.actionCode
+
+def selectedRank :=
+  let b := w.maps
+  greedyRank (translateBlockBody b.translations) b.G b.order b.target b.width
+    (w.selectedParam S t D) (w.scheduledSteps S t D)
+
+def selectedW :=
+  let b := w.maps
+  let B := greedyBasis (translateBlockBody b.translations) b.G b.order b.target b.width
+    (w.selectedParam S t D) (w.scheduledSteps S t D)
+  matMul b.measurement B b.rows b.target (w.selectedRank S t D)
+
+def basicData :=
+  let b := w.maps
+  le one w.M ⋏ le one w.frame.power ⋏ symmetric b.G b.target ⋏ positivePivots b.G b.target ⋏
+    le one b.order ⋏ le one b.width
+
+def sourceShape :=
+  let a := w.src
+  let n := cutoffCoordinate
+  let f := (data S n t w.M (level S n t D)).placeCount
+  let z := interior S n t D
+  lt a.cell (tableSize a.shape) ⋏ le one (length (familyAt a.shape a.rows a.cell)) ⋏
+    le one a.size ⋏ le one a.height ⋏
+    (w.maps.width ≐ sumWidth a.shape a.rows a.cell (pw (succ z) f * a.classes)) ⋏
+    le a.rows (f*a.size) ⋏ boxesByColour a.shape a.cell f a.box
+
+def matrixData :=
+  let a := w.src
+  let b := w.maps
   let n := cutoffCoordinate
   let o := data S n t w.M (level S n t D)
   let z := interior S n t D
   let f := o.placeCount
-  let v := e.trace.columns
-  let T := scalarMoves a.shape a.rows a.cell z f a.classes
+  let v := w.frame.trace.columns
   let proj := matMul b.E b.F b.target b.target b.target
-  let Y := pool a.shape a.rows a.cell a.Y a.X a.size f z a.classes proj b.Z b.target b.width
-  let x := greedy199Param b.G zero Y b.target b.width b.actionCode
-  let τ := greedyStepCount199 v (retained b.H T b.width f) (baseLogNum S n t w.M) (baseLogDen S n t w.M)
-  let U := translateBlockBody b.translations
-  let r := greedyRank U b.G b.order b.target b.width x τ
-  let W := matMul b.measurement (greedyBasis U b.G b.order b.target b.width x τ) b.rows b.target r
-  let rate := rates e.arch (denominator S n t w.M) v
-  let C := chart e.trace e.cut r o e.power τ b.width b.width e.gamma e.volume
-  (le one w.M ⋏ le one e.power ⋏ symmetric b.G b.target ⋏ positivePivots b.G b.target ⋏
-    le one b.order ⋏ le one b.width) ⋏
-  (lt a.cell (tableSize a.shape) ⋏ le one (length (familyAt a.shape a.rows a.cell)) ⋏
-    le one a.size ⋏ le one a.height ⋏ (b.width ≐ sumWidth a.shape a.rows a.cell (pw (succ z) f * a.classes)) ⋏
-    le a.rows (f*a.size) ⋏ boxesByColour a.shape a.cell f a.box) ⋏
   (matEq (sumMetric a.shape a.rows a.cell (pw (succ z) f * a.classes))
       (metricGram b.G b.Z b.target b.width) b.width b.width ⋏
     orbitInputs S n t b.translations b.product b.inverse b.first b.second b.orbit b.G b.H b.E b.F b.Z
       b.scale b.order b.target b.width v b.actionCode b.groupCode ⋏
     everyPrime (sourceIndex o) b.translations a.shape a.rows a.cell a.Y a.X a.size f
       (sourceBase a.size f a.height) z a.classes b.measurement b.rows b.target b.order b.actionCode
-      proj b.Z b.width a.tests) ⋏
-  (fieldInput e.trace e.cut r ⋏ liveEntries e.trace e.cut r e.j e.l ⋏ dimensions e.trace r rate ⋏
+      proj b.Z b.width a.tests)
+
+def orbitData := w.basicData ⋏ w.sourceShape S t D ⋏ w.matrixData S t D
+
+def traceData :=
+  let e := w.frame
+  let r := w.selectedRank S t D
+  let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
+  fieldInput e.trace e.cut r ⋏ liveEntries e.trace e.cut r e.j e.l ⋏ dimensions e.trace r rate ⋏
     le (grid e.trace e.cut r rate e.margin) e.u ⋏ estimates e.trace e.cut r rate e.margin e.u ⋏
-    frameChecks e.trace e.cut r e.margin e.J e.V e.u e.i) ⋏
-  readings o e.power τ b.width b.width e.gamma e.volume (fixed e.trace e.cut r) W b.rows r e.change ⋏
-  geometry S t w.M D r v C e.arch
+    frameChecks e.trace e.cut r e.margin e.J e.V e.u e.i
+
+def localReadings :=
+  let b := w.maps
+  let e := w.frame
+  let r := w.selectedRank S t D
+  let o := data S cutoffCoordinate t w.M (level S cutoffCoordinate t D)
+  readings o e.power (w.scheduledSteps S t D) b.width b.width e.gamma e.volume
+    (fixed e.trace e.cut r) (w.selectedW S t D) b.rows r e.change
+
+def rateGeometry :=
+  let b := w.maps
+  let e := w.frame
+  let r := w.selectedRank S t D
+  let o := data S cutoffCoordinate t w.M (level S cutoffCoordinate t D)
+  let C := chart e.trace e.cut r o e.power (w.scheduledSteps S t D) b.width b.width e.gamma e.volume
+  geometry S t w.M D r e.trace.columns C e.arch
+
+def checks :=
+  w.basicData ⋏ w.sourceShape S t D ⋏ w.matrixData S t D ⋏
+  w.traceData S t D ⋏ w.localReadings S t D ⋏ w.rateGeometry S t D
 
 theorem scalar {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
@@ -146,7 +203,7 @@ theorem scalar {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D : PTm
   let b := w.maps
   let a := w.src
   let e := w.frame
-  dsimp only [checks] at h
+  dsimp only [checks,basicData,sourceShape,matrixData,traceData] at h
   ipra_rcases h as ⟨basic,shape,maps,frame,localData,pay⟩
   ipra_rcases basic as ⟨hM,hP,sym,piv,hN,width⟩
   ipra_rcases shape as ⟨cell,occupied,hk,hh,dim,rows,boxes⟩
