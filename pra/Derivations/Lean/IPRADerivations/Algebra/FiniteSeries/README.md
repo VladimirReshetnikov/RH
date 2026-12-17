@@ -1776,3 +1776,12 @@ that is zero below b (`towerResidualJet`, the cofactor jet cut below b).
 table of a low word, the quotient is the table of a low word
 (`towerWordResidual`). This is `packet_word_residual` for a residue field of
 any degree.
+
+[TowerScalarUnit](TowerScalarUnit.lean): the tower packet
+(ℤ/q)[Y]/(f₀(Y)^D − p·u) with a scalar unit u, uv ≡ 1 modulo q.
+`pred_rem_of_dvd`: q − 1 ≡ p − 1 modulo p for every positive multiple q of p.
+`scalar_unit_inverse`: the scalars u·1 and v·1 are inverse in every monic
+packet of modulus q. `tower_kernel_lift_scalar`, `tower_word_residual_scalar`:
+the kernel lift and the word residual with hypotheses on numbers only (p ∣ q,
+the degrees, the truncation order, the monic coefficient sequence of f₀
+modulo q, uv ≡ 1).
