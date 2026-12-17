@@ -810,6 +810,7 @@ import IPRADerivations.Algebra.FiniteSeries.TowerKernelJet
 import IPRADerivations.Algebra.FiniteSeries.TowerWordResidual
 import IPRADerivations.Algebra.FiniteSeries.TowerScalarUnit
 import IPRADerivations.Algebra.FiniteSeries.TowerSourceLift
+import IPRADerivations.Algebra.FiniteSeries.TowerSourcePacket
 import IPRADerivations.Algebra.FiniteSeries.TowerSeparable
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueExact
 import IPRADerivations.Algebra.FiniteSeries.SeparableCertificate

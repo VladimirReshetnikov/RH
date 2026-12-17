@@ -6749,3 +6749,11 @@ The `bySigns` option of [orbit_from_local_costs](../../../Derivations/Lean/IPRAD
 ## Search for the first failed field character test
 
 [The bounded search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagProbeSearch.lean) returns the length exactly when all tests hold. Otherwise it returns a failed position with every preceding test verified. [probes_of_first_sign](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagFirstFailure.lean) needs the sign action only at this computed position and only when the position is below the length. The sampled columns can therefore be chosen for one position. Their existence still has to be proved.
+
+## The tower packet at a prime power with its source lift
+
+[tower_source_packet](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerSourcePacket.lean) states, for q = p^k with 2 ≤ p and 1 ≤ k and a sequence f₀ that is monic of degree a as a statement on numbers, the six conditions in the order of the completion's `network_lift`: 1 ≤ F, the relation of (ℤ/q)[Y]/(f₀(Y)^D − pU₀) is below q^F, X^D = pU₀ for X = f₀(Y), U₀V = 1, the word residual is low, and W·exp(B + X^I·Ew) = W·exp(P). The divisibility p ∣ q and the residue of q − 1 are derived from 1 ≤ k. `tower_parameter_power_monic` is the part without the inverse and the words.
+
+The statement adds no mathematics to `tower_source_lift`; it removes the derived hypotheses, so that a wrapper for a routed network only substitutes k = 2d and the coupling exponent. That wrapper is not in the library: its imports in the completion are not yet compiled in the cache used here.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems.
