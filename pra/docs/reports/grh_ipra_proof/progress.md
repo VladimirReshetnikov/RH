@@ -6157,3 +6157,7 @@ The [matrix decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/Li
 ## Recover the eight lift corrections from restricted identities
 
 [recover_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftResidual.lean) reconstructs the test, image, metric and projection equations on a single lift from restrictions to two kernels. The converse holds by `restrict_lift`. [recover_motion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMotionResidual.lean) uses the already required symmetry of the two metrics. Both directions in both scans compute their multipliers. The integral test and projection representatives and the equalities on the constrained columns remain to be constructed.
+
+## Construct the moving test rows before the kernel splitting
+
+[transported_negative](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceNegativeTransport.lean) proves that the positive extension fixes the negative row, so the same level clears its denominators on both exchanged matrices. The [graph equation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceNegativeTests.lean) identifies these two integral rows with the selected forms modulo the original constraints. [restricted_test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTestRestriction.lean) gives the first two lift checks when the stored rows are these computed values. The remaining comparisons use the smaller common kernel.
