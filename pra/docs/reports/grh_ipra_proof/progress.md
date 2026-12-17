@@ -7996,3 +7996,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Complement both realizations of the same coefficients
 
 [The rank-zero coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularUnit.lean) is central and gives the identity kernel. [Taking its difference with a moment coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularComplement.lean) now produces an idempotent whenever the regular matrix in the estimate realizes that kernel.
+
+## A regular character for the product of both projections
+
+[The moment estimates and the two regular kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionCharacter.lean) give an idempotent on one copy of the regular space. Its character expands the product on the selected space with denominator the group order. This requires central coefficients and agreement of the regular matrices with their kernels. The two estimates themselves remain to be supplied.

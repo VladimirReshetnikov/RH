@@ -20119,6 +20119,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSumTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCentralAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularUnit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularComplement
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionCharacter
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedDifference
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedOrigin
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalActionOrigin
