@@ -18524,6 +18524,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRankPrograms
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRankRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedTailReversal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedTails
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLeadingPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightedSwap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

@@ -6557,3 +6557,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Remove the opposite tail test from the ordinary mixed cells
 
 [reverse_shared](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedTailReversal.lean) uses the product rows to kill the shared columns and the leading minor to recover them from the last coordinates. [share_of_inclusions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedTails.lean) supplies the dual for the standard frame. The mixed scan now requires one tail test and one final block test per shared cell. Both nonvanishing tests are still present.
+
+## Pass nonvanishing between weighted products in opposite orders
+
+[leading_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLeadingPairing.lean) restricts the product to the first block, assuming only that the weight splits. [weighted_swap](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalWeightedSwap.lean) proves nonvanishing of the opposite product using symmetry of the ambient form and nonsingularity of the common weight. Neither theorem requires an integral metric.
