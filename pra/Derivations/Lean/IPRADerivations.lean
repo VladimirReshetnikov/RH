@@ -982,6 +982,7 @@ import IPRADerivations.Algebra.DividedPowers.ThetaPower
 import IPRADerivations.Algebra.DividedPowers.ThetaQuotientSpeed
 import IPRADerivations.Algebra.DividedPowers.ThetaQuotientCorrection
 import IPRADerivations.Algebra.DividedPowers.ThetaPolynomialTest
+import IPRADerivations.Algebra.DividedPowers.ThetaPolynomialTestMap
 import IPRADerivations.Algebra.DividedPowers.CurveThetaQuotient
 import IPRADerivations.Algebra.DividedPowers.CurveThetaRestriction
 import IPRADerivations.Algebra.DividedPowers.CurveThetaTestMap

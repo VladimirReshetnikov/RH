@@ -1337,3 +1337,8 @@ shorter table; over a monic packet the certificate reduces modulo a divisor of t
 [PolynomialRowsMap](PolynomialRowsMap.lean): polynomial rows are carried by the ring homomorphism
 induced by a coefficient homomorphism, and over a monic packet they reduce modulo a divisor of the
 modulus (`polynomial_rows_coefficient_map`, `polynomial_rows_reduce`).
+
+[ThetaPolynomialTestMap](ThetaPolynomialTestMap.lean): the polynomial theta test for arbitrary tables and
+the theta motion pass along `coefficientMap` to any shorter table; the value rule for evaluations
+(`coefficientMap_eval`, `of_table_eval_long`, `theta_polynomial_test_coefficient_map`,
+`theta_polynomial_test_reduce`).

@@ -7490,3 +7490,15 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Simplify the source action for aligned representatives
 
 [Identity block maps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPurePermutation.lean) reduce the commutation and return tests to statements about the tags alone. A common positive period implies the tags are distinct. [Permuting copies of the same block](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPureBlocks.lean) preserves the direct sum metric and the local gauge, even if the individual bases have denominators.
+
+## The polynomial theta test for arbitrary tables under a change of coefficients
+
+[ThetaPolynomialTestMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaPolynomialTestMap.lean). `curve_theta_map` transports the theta test of a curve history; the identity behind it, `thetaPolynomialTest c a x X r k β m P e`, is stated for arbitrary tables.
+
+- `of_table_eval_long`: the class of `evalTable … d (succ M) Z A` at a context b with b.N ≤ M does not depend on M.
+- `coefficientMap_eval`: `coefficientMap (ofTable c (evalTable … d (succ c.N) Z A)) = ofTable b (evalTable … d (succ b.N) (σ Z) (jetMap f (succ d) x A))`, σ = `jetMap f (succ c.N) x`.
+- `theta_motion_coefficient_map`: the two differential equations `thetaMotion`.
+- `theta_polynomial_test_coefficient_map`: the test for the mapped tables and `jetMap f (m+3) x P`, with the constant `coefficientMap … e`, for b.N ≤ c.N. No relation between the two moduli is needed, because no curve history is recomputed (`curve_theta_map` needs `(q−1) mod Q = Q−1` for the history only).
+- `theta_polynomial_test_reduce`: over a monic packet, for Q | q and i ≤ N, with no homomorphism among the hypotheses.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the five theorems; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.
