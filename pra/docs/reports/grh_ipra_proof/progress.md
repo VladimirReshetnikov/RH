@@ -6713,3 +6713,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Obtain perpendicularity for both flag lists
 
 [lattice_flag](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagPerpendicular.lean) uses the product rows of the standard frame and the similarity at the chosen level. If DX is an isometry and D fixes the standard columns F, [perpendicular_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPerpendicularTransport.lean) gives both required orthogonality statements for XF and F in the metric pulled back along D. This avoids assuming that X itself preserves the original metric.
+
+## Apply the common isometry criterion to the original trace cell
+
+[probes_of_pullback](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagPullback.lean) recovers the correction's field linearity from X and DX and proves that the pulled-back Hermitian form is nonsingular. [CellSource.rank_of_motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagMotion.lean) supplies the mixed rank cell from the computed rank, term and minor and agreement on isometries in the shared case. Both perpendicularity tests follow from existing source data. The agreement still has to be proved for contributing terms.
