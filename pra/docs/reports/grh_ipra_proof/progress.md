@@ -7099,3 +7099,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Realize the ambient action for the simultaneous matrices
 
 [Prove the left action and isometry formulas](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularMatrixGroup.lean) for the actual list of simultaneous invertible residue matrices. The two modulus bounds suffice. The number of copies, dimensions and number of places can all vary. This gives the action on the full space of functions. Restriction to any proposed smaller space requires a proof of invariance.
+
+## Restrict operators to the image of a commuting projector
+
+[Right multiplication by a permutation reads the inverse column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationCommutation.lean). Consequently a matrix commutes with a permutation precisely when its entries are invariant under simultaneous reindexing. [For a projector factored as BL, the coordinate matrix of U is LUB](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantSubspace.lean). Show that it intertwines with the inclusion B, respects products and preserves the pullback of the ambient metric whenever U is an isometry. Orthogonality of the projector is unnecessary.
