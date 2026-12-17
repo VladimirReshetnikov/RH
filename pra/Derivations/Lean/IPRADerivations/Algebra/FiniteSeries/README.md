@@ -1755,3 +1755,15 @@ A_i ≡ 0 modulo q for a < i < N has, in every monic packet whose modulus p
 divides q, a scalar image that vanishes above a (`scalar_image_vanish`), has
 the unit at a (`scalar_image_top`), and is a monic polynomial jet of degree a
 (`scalar_image_monic`). `scalar_image_reduced`.
+
+[TowerKernelJet](TowerKernelJet.lean): the kernel lift of the tower packet for
+pairs and for jets. `tower_kernel_row`: two elements x, y with the same
+residue satisfy x = y + X^I·e, e = `towerCofactor` at x − y.
+`tower_kernel_jet`: two jets P, Q over the tower packet with the same residue
+jet satisfy 0 + P = Q + X^I·`towerCofactorJet`, the statement that `kernel_jet`
+gives for a residue field of degree one. `tower_kernel_jet_monic`: the same
+with f₀ monic as a sequence of numbers modulo q. General lemmas without
+normalization hypotheses: `coeff_add_one_scaled`, `coeff_zero_add_any`,
+`coeff_add_inverse_any`, `coeff_map_difference`. Substitution lemmas for
+`lowPower`, `substitutionVector`, `scalarQuotient`, `scalarRemainder`,
+`residueCofactor`, `towerCofactor`.

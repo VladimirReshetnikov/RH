@@ -5878,7 +5878,7 @@ Hypotheses: those of `tower_residue_hom` (2 ≤ p, 2 ≤ q, p ∣ q, `rem (pred 
 
 Proof. `residue_kernel` gives c = t(Y)·g(Y) + p·h(Y). Its two hypotheses on ρ hold: ρ(Y) = y (`tower_residue_generator`, from `project_basis` and `monic_eval_basis`) and g(y) = 0 (`tower_residue_nilpotent`, from `monic_substitution` with Z = 0). Then g(Y) = X^I by `packed_eval_scalar_power`, and p·H = X^I·(X^E·(V·H)) because X^D = pU₀ (`monic_substitution`) and U₀V = 1.
 
-What this does not yet give: the statement for jets (series with coefficients in 𝒜′) and for words, and the wrapper in `GRH/Completion` that would be the tower counterpart of `network_lift`. Those need a cofactor that is a term in the entry, which `towerCofactor` is.
+The statement for jets is the next section. Still missing: the form for words, and the wrapper in `GRH/Completion` that would be the tower counterpart of `network_lift`.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `packed_eval_scalar_power`, `tower_residue_generator`, `tower_residue_nilpotent`, `tower_kernel_lift`. `TowerResidueHom` was recompiled after its unused binding moved from the statement into the proof.
 
@@ -5897,3 +5897,19 @@ The [frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gra
 ## Use trace-weighted sections throughout the ordinary mixed scan
 
 [The motion pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedMotions.lean) transports an integral model and computes the transition in the mixed test. [weighted_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedRows.lean) applies the mixed calculation under the scan binder. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now uses this ranked table with the ordinary order and discriminant. The weighted row hypotheses, diagonal data, global estimates and other orbit inputs still require proofs.
+
+## The kernel lift of the tower packet for jets
+
+[tower_kernel_jet](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerKernelJet.lean) is the jet form of the kernel lift for 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀). For two jets P, Q of length M over 𝒜′ whose images under the residue map of `tower_residue_hom` agree (`jetMap` of the map, entry by entry),
+
+    jetAdd (jetZero) P = jetAdd Q (jetAct X^I (towerCofactorJet … M P Q)).
+
+This has the shape of `kernel_jet`, the statement used when the residue field has degree one (there the residue map is `projectJet` and the generator power is `generatorPower`). The cofactor jet is `jetMap towerCofactorBody` applied to the entrywise difference `towerDifference q F M P Q`, so its entry at j is `towerCofactor` at P_j − Q_j (`tower_cofactor_body`).
+
+The step for one pair is `tower_kernel_row`: if x, y have the same residue and c = x + (q − 1)·y, then `coeffScale q F one x = y + X^I·towerCofactor(c)`. The image of c is zero because q − 1 ≡ p − 1 modulo p (`coeff_map_difference`, hypothesis `rem (pred q) p ≐ pred p`), so `tower_kernel_lift` applies to c; the rest is associativity of addition. No normalization of x or y is assumed: `coeff_add_one_scaled` (addition does not see the normalization of an argument), `coeff_zero_add_any`, `coeff_add_inverse_any`.
+
+`tower_kernel_jet_monic` states the jet form with the single hypothesis on the coefficient sequence of f₀ modulo q (`lt a N`, `rem (entry A a) q ≐ one`, `dvd q (entry A i)` for a < i < N); the other hypotheses are those of `tower_residue_hom` and the inverse V of U₀.
+
+Not yet written: the form for words (the counterpart of `packet_word_residual`, with a cut below a row and the word projection), and the `GRH/Completion` wrapper. `kernel_jet` is followed by `residual_jet`, which zeroes an initial segment of the quotient; the tower counterpart of that step needs nothing about the tower beyond `tower_kernel_jet`.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_add_one_scaled`, `coeff_add_inverse_any`, `coeff_map_difference`, `tower_kernel_row`, `tower_kernel_jet`, `tower_kernel_jet_monic`.
