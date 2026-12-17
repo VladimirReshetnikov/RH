@@ -5521,3 +5521,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Verify the algebra of the signed power table
 
 [The shift product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicComposition.lean) adds exponents. It agrees with regular multiplication by the computed signed column even across the sign change. [The table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicAlgebra.lean) is a commutative unital rational algebra in a power basis at every positive dimension h. No field assumption is used. Conjugation and the trace metric need their own proofs.
+
+## Construct the imaginary unit on the binary factor
+
+[Conjugation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicStar.lean) acts on the multiplication operators by reflecting their exponents. Both tables are integral. [The middle power](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicImaginary.lean) squares to minus one and changes sign under conjugation in every positive even dimension. In particular the dimension 2^(e+1) case has an explicit unit for every e. The trace metric and field proof are separate.
