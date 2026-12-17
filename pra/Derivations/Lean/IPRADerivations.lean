@@ -18374,6 +18374,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJointTransition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTransitionWidths
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameTransitions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeTransitions
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellWidths
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

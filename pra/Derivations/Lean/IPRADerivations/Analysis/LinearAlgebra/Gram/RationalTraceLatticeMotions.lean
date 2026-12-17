@@ -78,7 +78,7 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
     unitVolume A (d.g*h) ⋏ sourceForms W z.transport z.X z.Y r.M (z.u*h) ⋏
     p.sourceTests (keys r).left w.firstModel d.U z.u r.N r.f z.X ⋏
     p.sourceTests (keys r).right w.secondModel V z.u r.N r.f z.Y ⋏
-    z.jointRanks d r
+    z.cellRanks d r
 
 def latticeTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
     (P A X q D i : PTm n) :=
@@ -101,7 +101,7 @@ theorem graph_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : Pai
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r P A X q D i) :
     Γ ⊢[PRAAx] d.graphData mix r ((z.weightedFrame (two*r.f) (z.attachments mix r d P)).witness X q D i) z.X z.Y := by
   dsimp only [latticeDataAt] at tests
-  ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,ranks⟩
+  ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,cells⟩
   let w := (z.weightedFrame (two*r.f) (z.attachments mix r d P)).witness X q D i
   let p := (z.installGraphs d (two*r.f)).atRow mix r
   have field := (TraceProgram.of_order r.N ord).andE₁
@@ -119,7 +119,8 @@ theorem graph_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : Pai
   let h := two*r.f
   let O := RationalIntegralPlane.retractPositive P (monus d.g one*h) h
   let J := traceForm (basisTraceGram d.E d.C h) d.form d.blocks h
-  obtain ⟨firstTest,secondTest,same,keep,blocks,stored,widthEq,images⟩ := values
+  obtain ⟨firstTest,secondTest,same,keep,blocks,stored,widthEq,counts,images⟩ := values
+  have ranks := ranks_of_cells widthEq counts cells
   have metricData : Γ ⊢[PRAAx] isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏
       integerMatrix d.form (d.blocks*h) ⋏ isBlockAlgMat d.E d.a d.blocks (d.g+one) h O ⋏
       symmetric J (d.blocks*h) ⋏ positivePivots J (d.blocks*h) ⋏

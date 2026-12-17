@@ -28,8 +28,8 @@ hence the cleared coordinate index is exactly N^h. Each transition
 still uses the opposite frame index. Both scans and the individual
 term estimates read the fixed index from the shared input.
 Both scans project to the first hyperbolic coordinate and the negative
-row. Both vanish on the standard columns. Each projected image of the
-standard columns must fit the generator allowance for its side.
+row. Both vanish on the standard columns. The projected image rank sets the
+generator count on each side and must fit that side's cell rank allowance.
 The weighted sections give a common representative in either direction.
 The two standard displacements prove that the quotient maps the restricted
 kernel into the opposite frame span. This computes both transitions.

@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTransitionWidths
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
@@ -78,6 +79,26 @@ def jointRanks (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) :=
   let P := jointProjection z.chart k h a
   let test := fun X m => le (rank (matMul (matMul P X d.width a a) S d.width a k) d.width k) m
   test z.X d.left.m ⋏ test z.Y d.right.m
+
+def cellRanks (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) :=
+  let h := two*r.f
+  le (z.imageCount d.g h z.X) (two*r.x.cut.rank*r.f) ⋏
+    le (z.imageCount d.g h z.Y) (two*r.y.cut.rank*r.f)
+
+theorem ranks_of_cells {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
+    (width : d.width = z.blocks*(two*r.f)+two*r.f)
+    (counts : z.hasCounts d r)
+    (ok : Γ ⊢[PRAAx] z.cellRanks d r) :
+    Γ ⊢[PRAAx] z.jointRanks d r := by
+  obtain ⟨l,k⟩ := counts
+  have left := TraceLift.image_width ok.andE₁
+  have right := TraceLift.image_width ok.andE₂
+  unfold jointRanks
+  rw [width,l,k]
+  exact .andI (le_congr (.eqRefl _) left.eqSymm (le_refl _))
+    (le_congr (.eqRefl _) right.eqSymm (le_refl _))
+
+#print axioms ranks_of_cells
 
 def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow n)
     (B₀ X q D i : PTm n) :=
