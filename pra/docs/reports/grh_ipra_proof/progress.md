@@ -6781,3 +6781,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Label terms by a weight and an exact key
 
 [product_code](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixProductCode.lean) shows that an induced action, a matrix product, has a canonical code. [The label program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairKeyLabels.lean) reserves zero for weight zero and uses positive labels at most the length of the term list otherwise. On the mixed mask, equal keys force a zero weight. On the diagonal mask, both weights are nonzero and the keys coincide. The keys still need to be computed on the same actions as the geometry.
+
+## The source lift of the tower packet from a residue inverse
+
+[tower_source_packet_residue](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerSourcePacket.lean) has the conclusion of `tower_source_packet` and takes, in place of an inverse of U₀ in the tower packet, an element w₀ whose residue in 𝔽_p[y]/(f₀) is inverse to the residue of U₀. The inverse is the term `towerParameterInverse`, by `tower_parameter_unit`. The residue field must have degree at least two, and E₁ with 1 + E₁ = D is a parameter.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.

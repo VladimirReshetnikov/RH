@@ -1953,4 +1953,6 @@ across `tower_source_lift` (`tower_weighted_source_lift`,
 [FourierRankObstruction](FourierRankObstruction.lean): single-form outer-product pairings and 2×2 minor vanishing in `𝒜̄` and modulo `p` (`singleFormMatrix`, `singleFormPairing`, `single_form_frobenius_gram`, `single_form_first_block_entry`, `rank_one_outer_minor_eq`, `rank_one_outer_minor_zero`, `rank_one_scalar_minor_mod_p`), `ℤ/p`-linear functionals and constant-term coordinate projection (`linearFunctionalModP`, `coordFuncBody`, `coord_functional_linear`, `coord_zero_on_unit`), rank-1 impossibility theorems for `frobenius_pairing_not_rank_one`, `functional_pairing_not_rank_one`, `fourier_row_not_single_form`, `hom_rank_one_not_unit_zero`, `fourier_row_not_hom_single_form`, `fourier_row_functional_not_rank_one`, and `fourier_row_coord0_not_rank_one`, together with unconditional 4-site `p = 3, H = 5` rank-1 obstructions (`four_site_not_single_form_p3_H5`, `four_site_not_hom_single_form_p3_H5`, `four_site_coord0_not_rank_one_p3_H5`, `four_site_row_not_rank_one_p3_H5`).
 
 [TowerSourcePacket](TowerSourcePacket.lean): the tower packet at a prime power with its
-source lift in one statement (`tower_parameter_power_monic`, `tower_source_packet`).
+source lift in one statement (`tower_parameter_power_monic`, `tower_source_packet`), and
+the form with an inverse of the unit's residue (`towerParameterInverse`,
+`tower_source_packet_residue`).

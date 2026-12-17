@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.TowerSourceLift
 import IPRADerivations.Algebra.FiniteSeries.TowerRoot
+import IPRADerivations.Algebra.FiniteSeries.TowerParameterUnit
 
 /-! # The tower packet at a prime power, with its source lift, in one statement
 
@@ -12,7 +13,12 @@ two). `tower_source_packet` joins them with the source lift
 Its hypotheses on `p` and `k` are `2 ≤ p` and `1 ≤ k` only: divisibility of
 `q` by `p` and the residue of `q − 1` are derived. This is the form that a
 wrapper for a routed network applies with `k = 2d` and the coupling exponent
-for `B`. -/
+for `B`.
+
+`tower_source_packet_residue` takes, in place of the inverse `V` of `U₀`, an
+element `w₀` whose residue in the field `𝔽_p[y]/(f₀)` is inverse to that of
+`U₀`; the inverse is then the term `towerParameterInverse`, by
+`tower_parameter_unit`. It needs a residue field of degree at least two. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -101,7 +107,66 @@ theorem tower_source_packet (p k F G N A D I E a S T U0 V S₂ d L P B W t m : P
   exact .andI (le_trans Common.one_le_two hF) (.andI par.andE₁ (.andI par.andE₂ (.andI inv
     (.andI lift.andE₁ lift.andE₂))))
 
+/-- The inverse of the unit `U₀` of the relation that `tower_parameter_unit` constructs from an
+element `w₀` whose residue in the field is inverse to that of `U₀`; here `1 + E₁ = D`. -/
+def towerParameterInverse (p k F N A D E₁ a S S₂ U0 w0 : PTm n) : PTm n :=
+  let q := pw p k
+  let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+  let Y := basis q F one
+  let d := coeffSub q F (coeffUnit q F R S) (coeffMul q F R S U0 w0)
+  let tY := packedEval q F R S Y (E₁ * a) (scalarQuotient q S₂ N A a d (E₁ * a))
+  let H := packedEval q F R S Y a (residueCofactor p q S₂ N A a d (E₁ * a))
+  let m := coeffMul q F R S tY (packedEval q F R S Y (succ a) A)
+  let G := geometric q F R S m D
+  let h₂ := coeffAdd q F (coeffMul q F R S H G) (coeffMul q F R S (coeffPower q F R S tY D) U0)
+  coeffMul q F R S (coeffMul q F R S w0 G) (geometric q F R S (coeffScale q F p h₂) k)
+
+theorem tower_source_packet_residue (p k F G N A D I E E₁ a S T T₁ U0 w0 S₂ d L P B W t m : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (hk : Γ ⊢[PRAAx] le one k)
+    (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) N)
+    (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
+    (ha : Γ ⊢[PRAAx] le two a) (hE₁ : Γ ⊢[PRAAx] one + E₁ ≐ D)
+    (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) (pw p k) ≐ one)
+    (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
+      dvd (Syn.shift (pw p k)) (entry (Syn.shift A) (var 0))))
+    (resid :
+      let r := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
+      let x := pairT (pairT p F) (packedEvalData p a r T₁ (basis p a one) F)
+      Γ ⊢[PRAAx] coeffMul p a r T₁ (inst2 (composeBody projectBody packedEvalBody) U0 x)
+          (inst2 (composeBody projectBody packedEvalBody) w0 x) ≐ coeffUnit p a r T₁)
+    (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d L) (pw p k) F (wordLength d L) P)
+    (low : Γ ⊢[PRAAx] jetVanish (pw p k) F (wordLength d L) P (wordBlock d L * two))
+    (norm : Γ ⊢[PRAAx] jetAdd (pw p k) F (wordLength d L) (jetZero (pw p k) F (wordLength d L)) P ≐ P)
+    (other : Γ ⊢[PRAAx] wordLow d L (pw p k) F B two)
+    (same : Γ ⊢[PRAAx] jetMap (composeBody projectBody packedEvalBody) (wordLength d L)
+      (pairT (pairT p F) (packedEvalData p G
+        (generatorRelation p G (substitutionVector p G N A I (coeffZero p G))) T (basis p G one) F)) P ≐
+        jetMap (composeBody projectBody packedEvalBody) (wordLength d L)
+      (pairT (pairT p F) (packedEvalData p G
+        (generatorRelation p G (substitutionVector p G N A I (coeffZero p G))) T (basis p G one) F))
+        (wordTable d L (pw p k) F B)) :
+    let q := pw p k
+    let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+    let X := packedEval q F R S (basis q F one) (succ a) A
+    let M := wordLength d L
+    let V := towerParameterInverse p k F N A D E₁ a S S₂ U0 w0
+    let Ew := towerWordResidual p q F R S S₂ N A a I E G V d L P (wordTable d L q F B)
+    Γ ⊢[PRAAx] le one F ⋏ lt R (pw q F) ⋏
+      (coeffPower q F R S X D ≐ coeffScale q F p U0) ⋏
+      (coeffMul q F R S U0 V ≐ coeffUnit q F R S) ⋏
+      wordLow d L q F Ew two ⋏
+      (jetMul q F R S M (wordTable d L q F W)
+          (jetExponential p t F R S X d M
+            (jetAdd q F M (wordTable d L q F B)
+              (jetAct q F R S M (coeffPower q F R S X I) (wordTable d L q F Ew))) m) ≐
+        jetMul q F R S M (wordTable d L q F W) (jetExponential p t F R S X d M P m)) := by
+  intro q R X M V Ew
+  have inv := tower_parameter_unit p k F N A D E₁ a S T₁ U0 S₂ w0 hp hk hF hFD size ha hE₁ haN lead high resid
+  exact tower_source_packet p k F G N A D I E a S T U0 V S₂ d L P B W t m hp hk hF hFD size hG hGI hIE haN
+    lead high inv supp low norm other same
+
 #print axioms tower_parameter_power_monic
 #print axioms tower_source_packet
+#print axioms tower_source_packet_residue
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
