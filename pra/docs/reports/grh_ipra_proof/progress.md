@@ -7439,3 +7439,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Preserve the metric under orthogonal fibre actions
 
 [Transposing the input matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingTranspose.lean) transposes the operator on fillings. Thus [orthogonal fibre inputs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingIsometry.lean) preserve the quadratic form on fillings. [The determinant part](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalOrthogonalWeights.lean) has square one. [Permuting blocks by isometries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockIsometry.lean) preserves their direct sum metric.
+
+## Use one supported transition per class
+
+[The indicated block permutation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassIsometry.lean) preserves the sum of the class metrics if its fibre and determinant matrices are orthogonal. [Only the block carrying the source class to its destination](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSupportedTransitions.lean) needs local tests at each prime. Thus the number of local transition tests per generator is linear in the number of classes.
