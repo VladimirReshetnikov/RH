@@ -5910,10 +5910,24 @@ The step for one pair is `tower_kernel_row`: if x, y have the same residue and c
 
 `tower_kernel_jet_monic` states the jet form with the single hypothesis on the coefficient sequence of f₀ modulo q (`lt a N`, `rem (entry A a) q ≐ one`, `dvd q (entry A i)` for a < i < N); the other hypotheses are those of `tower_residue_hom` and the inverse V of U₀.
 
-Not yet written: the form for words (the counterpart of `packet_word_residual`, with a cut below a row and the word projection), and the `GRH/Completion` wrapper. `kernel_jet` is followed by `residual_jet`, which zeroes an initial segment of the quotient; the tower counterpart of that step needs nothing about the tower beyond `tower_kernel_jet`.
+The forms with a zero initial segment and for words are the next section. Not yet written: the `GRH/Completion` wrapper.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_add_one_scaled`, `coeff_add_inverse_any`, `coeff_map_difference`, `tower_kernel_row`, `tower_kernel_jet`, `tower_kernel_jet_monic`.
 
 ## Construct the integral ambient matrix with its distinguished plane
 
 In the [reference lattice basis](../../../../grh/Lean/grh/src/New/Spanning/Bessel/Basic.lean) a single positive coordinate and the vector of norm −N span a plane with diagonal 0, −N and two off-diagonal entries −1. [The integral inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIntegralPlane.lean) works for an arbitrary integral last block. [lattice_data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticePlane.lean) adds all the unchanged positive coordinates and the hyperbolic pairs. It proves block linearity, integrality and determinant magnitude one for the ambient matrix before applying the trace. The rational coordinate change to the diagonal form and the motion checks still need proofs.
+
+## The word residual of the tower packet
+
+[tower_word_residual](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerWordResidual.lean) is `packet_word_residual` with a residue field of any degree. Data: the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀) with relation R and X = f₀(Y); a jet P of length `wordLength d L` supported on the word positions (`jetSupport wordMask`), zero below `wordBlock d L * two`, normalized (`jetAdd (jetZero) P ≐ P`); a low word B (`wordLow d L q F B two`); equal residue jets of P and `wordTable d L q F B` under the map of `tower_residue_hom`. Conclusion, with Ew = `towerWordResidual`:
+
+    wordLow d L q F Ew two   and   P = wordTable B + X^I · wordTable Ew.
+
+`tower_residual_jet` is the step before it, for jets: two jets with the same residue jet, both zero below b, differ by X^I times `towerResidualJet`, which is zero below b. Both proofs are the ones for degree one with `tower_kernel_jet_monic` in place of `kernel_jet`: `cut_below_vanish`, `cut_below_equation`, `word_table_vanish`, `word_projection_low`, `word_residual_equation` are stated for any packet and any multiplier.
+
+Hypotheses on the packet: those of `tower_residue_hom`, the inverse V of U₀, and f₀ monic of degree a as a sequence of numbers modulo q.
+
+With this the general-library side of the tower step is complete in the single presentation: the residue map is a coefficient homomorphism (`tower_residue_hom`), its kernel is (X^I) with a computed quotient (`tower_kernel_lift`), and the quotient exists for pairs, jets, jets with a zero initial segment, and words. What remains is in `GRH/Completion`: the wrapper that plays the part of `network_lift` for this packet, and the witnesses it needs (the packet as the coefficient packet of an original jet, the unit U₀ and its inverse from the trace calculation). Those are not written and depend on modules that do not yet compile in my cache.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `tower_residual_jet`, `tower_word_residual`.

@@ -1767,3 +1767,12 @@ normalization hypotheses: `coeff_add_one_scaled`, `coeff_zero_add_any`,
 `coeff_add_inverse_any`, `coeff_map_difference`. Substitution lemmas for
 `lowPower`, `substitutionVector`, `scalarQuotient`, `scalarRemainder`,
 `residueCofactor`, `towerCofactor`.
+
+[TowerWordResidual](TowerWordResidual.lean): the residual of the tower packet
+for jets with a zero initial segment and for words. `tower_residual_jet`: two
+jets with the same residue jet, both zero below b, differ by X^I times a jet
+that is zero below b (`towerResidualJet`, the cofactor jet cut below b).
+`tower_word_residual`: for a jet supported on the word positions and the
+table of a low word, the quotient is the table of a low word
+(`towerWordResidual`). This is `packet_word_residual` for a residue field of
+any degree.
