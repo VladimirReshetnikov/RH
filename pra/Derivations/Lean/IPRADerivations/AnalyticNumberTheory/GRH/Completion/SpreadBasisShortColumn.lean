@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortScalar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisShortSquared
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortDiagonal
 
 /-! Apply the coefficient bound to a complete column of the expanded matrix. -/
 

@@ -1,6 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Core.LogicTactics
 
-/-! Sum squared entry bounds over just one copy of the filling rows. -/
+/-! Bound a Gram diagonal entry by summing the squared bounds on its column entries. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 550000
@@ -12,15 +14,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at subst_scalarData)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalConjugation (point_congr point_bound)
+open GaussianRationalRightMapRank (right_map_cell)
+open GaussianRationalConjugation (point_bound)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open SpreadOrthogonalProjector (gram adjoint adjoint_at subst_adjoint)
-open SpreadNeighborRepeatedColumns (copies subst_copies pairing)
-open TerminalSourceShortNorm (stackedRows subst_stackedRows)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

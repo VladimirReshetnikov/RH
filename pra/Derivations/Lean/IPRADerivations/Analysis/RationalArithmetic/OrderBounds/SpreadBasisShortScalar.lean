@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortSquared
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
 
 /-! Recover a rational upper bound from a Gaussian estimate on an embedded scalar. -/
 

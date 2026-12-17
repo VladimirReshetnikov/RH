@@ -7153,3 +7153,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Use one basis for the metric and every local map
 
 [Transfer the local image tests from the identity columns to the full selected basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularIntegral.lean) whenever translations act integrally on the output. [For a local map given by a second relative kernel the action is automatic](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularReadout.lean). The theorem `short_integral` derives a uniform squared length bound and integrality of the local image on exactly the same basis. Only the input kernel determines the basis. The tests on its original generators remain hypotheses.
+
+## Transfer Gaussian size bounds to the general library
+
+[Bound the Gram diagonal of a column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisShortSquared.lean) and [pass from a Gaussian bound to a rational inequality](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SpreadBasisShortScalar.lean) in the analysis library. Both proofs use only the entries of the matrix or the individual scalar.

@@ -4108,8 +4108,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortIncre
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortBlock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortDiagonal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortSquared
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortUpper
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAuxiliary
@@ -13695,6 +13693,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixEquality
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadAdjoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisShortSquared
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRealTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSymmetry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionDifference
@@ -17203,6 +17202,7 @@ import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexLips
 import IPRADerivations.Analysis.Optimization.Convexity.Named.RationalPositiveNamedConvexity
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianDescentClock
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SpreadBasisShortScalar
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.GaussianRationalDeflation
 import IPRADerivations.Analysis.Names.Rates.GaussianRadiusBudget
 

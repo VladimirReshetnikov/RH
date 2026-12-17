@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortSquared
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortScalar
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisShortSquared
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SpreadBasisShortScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortDiagonal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorFilling
 
 /-! Charge the diagonal of a supplemental column only for the rows in its active class. -/
