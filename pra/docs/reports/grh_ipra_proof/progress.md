@@ -6629,3 +6629,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Detect shared cells by consecutive kernel tests
 
 [CellSource.first_of_collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCollisionRank.lean) applies the field projection to the standard columns and their images under the original action. [prefixRank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixSearch.lean) computes the number of independent blocks before the first dependence. The selected prefix is independent even when the search runs to its limit.
+
+## Compute the cut and reverse the common flag equations
+
+[cutRank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCutSearch.lean) includes the last block in the search. At full rank the two complete lists are jointly independent. At a smaller rank, the flag comparisons give the first common block. [CellSource.reverse_of_first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagReverse.lean) uses equality of Gram matrices to invert the opposite coefficient and propagate the reverse equations. This avoids assuming the leading minor is nonzero when deriving those equations. The proof of nonvanishing is still open.
