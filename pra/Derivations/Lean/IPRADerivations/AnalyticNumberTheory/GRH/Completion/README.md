@@ -56,6 +56,7 @@ The same calculation assigns each side the index of the opposite cut. This suppl
 The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean). Its two motions determine both correction matrices.
 [The mixed pair calculation](../../../Analysis/LinearAlgebra/Gram/RationalTraceMotionPair.lean) now derives the trace metric, transition equation, kernel and image matrices, and integral preimages from two transported lifts.
 [Diagonal pairs](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) compute their lift columns separately for the same action.
+Both scans compute [admissible widths](../../../Analysis/LinearAlgebra/Gram/RationalTraceWidth.lean) before the column split. This proves the local upper bound on the rank of the first block.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.

@@ -34,13 +34,14 @@ def sliceTests (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n)
 
 theorem lattice_of_slices {d : TraceDiagram n} {mix : Bool} {r : PairRow n} {w : Witness n}
     (hn : Γ ⊢[PRAAx] le one r.N)
+    (fit : Γ ⊢[PRAAx] d.fits r w.u)
     (ok : Γ ⊢[PRAAx] d.sliceTests mix r w) :
     let t := d.withCharts w.firstModel w.secondModel w.u (two*r.f)
     (Γ ⊢[PRAAx] (t.atRow mix r).fieldData (two*r.f)) →
     (Γ ⊢[PRAAx] t.latticeData mix r w) := by
   intro t field
-  exact .andI (TraceProgram.geometric_of_sliced hn field ok.andE₁)
-    (.andI (TraceProgram.geometric_of_sliced hn field ok.andE₂.andE₁) ok.andE₂.andE₂)
+  exact .andI (TraceProgram.geometric_of_sliced hn field fit.andE₁ ok.andE₁)
+    (.andI (TraceProgram.geometric_of_sliced hn field fit.andE₂ ok.andE₂.andE₁) ok.andE₂.andE₂)
 
 def readFrame (z : FrameModel 2) (w u : PTm n) : FrameModel n :=
   let get := fun a => inst2 a w u

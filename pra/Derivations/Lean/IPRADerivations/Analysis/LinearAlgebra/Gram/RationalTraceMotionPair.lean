@@ -77,6 +77,7 @@ def tests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
 
 theorem common_of_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
     {s : Attachments n} {X q D i : PTm n} (hn : Γ ⊢[PRAAx] le one r.N)
+    (fit : Γ ⊢[PRAAx] d.fits r z.u)
     (ok : Γ ⊢[PRAAx] z.tests d r s X q D i) :
     let h := two*r.f
     let p := z.install d h
@@ -86,9 +87,9 @@ theorem common_of_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
   intro h p c ord
   dsimp only [tests] at ok
   ipra_rcases ok as ⟨both,lin,ig,off⟩
-  have geo := lattice_of_slices hn both (TraceProgram.of_order r.N ord).andE₁
-  have dl := both.andE₁.andE₁
-  have dr := both.andE₂.andE₁.andE₁
+  have geo := lattice_of_slices hn fit both (TraceProgram.of_order r.N ord).andE₁
+  have dl := fit.andE₁.andE₁
+  have dr := fit.andE₂.andE₁
   have joint := both.andE₂.andE₂
   dsimp only [jointData] at joint
   ipra_rcases joint as ⟨_,_,_,_,_,pair⟩

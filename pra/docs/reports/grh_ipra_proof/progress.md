@@ -5821,3 +5821,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Limit the first block by the level rank allowance
 
 [read_limits](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWidth.lean) computes both widths at each selected cut. The first block is bounded by the requested width, ambient dimension and twice the cut rank times the place count. The remaining columns form the second block. The identity factorization bounds the rank of the stacked submatrix by this first width. Both widths are unchanged if the original split meets the bounds. This is an upper bound for the local level index. The global rank lower bound remains open.
+
+## Remove the width and local submatrix rank tests from both scans
+
+The [ordinary orbit calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) limits each first width before forming either set of chart columns. In [the geometric proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSlicedGeometry.lean) the width identity supplies the split and the number of columns bounds the rank. The remaining projection, integral test, frame and index conditions refer to the resulting matrices. A construction still has to satisfy those conditions at the computed widths.

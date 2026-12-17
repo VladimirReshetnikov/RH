@@ -71,21 +71,24 @@ def frame (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
 
 theorem mixed_rows (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u X q D i : PTm n) (s : Attachments (n+1)) :
-    let p := (z.program d).prepared c K
+    let d' := d.limited c K z.u
+    let p := (z.program d').prepared c K
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       TraceProgram.positive ((p.output true c K).read (var 0) (Syn.shift u)))) →
     (Γ ⊢[PRAAx] p.orders true c K J u X q D i) →
-    (Γ ⊢[PRAAx] z.rows d c K J u X q D i s) →
-    (Γ ⊢[PRAAx] p.mixedRows c K J u (p.commonRow c K u X q D i (z.frame d c K u s))) := by
-  intro p pos ord checks
+    (Γ ⊢[PRAAx] z.rows d' c K J u X q D i s) →
+    (Γ ⊢[PRAAx] p.mixedRows c K J u (p.commonRow c K u X q D i (z.frame d' c K u s))) := by
+  intro d' p pos ord checks
   refine mixed_from_common pos ord (.allI (.impI ?_))
   have row := checks.allOpen.wk.impE Prf.hyp0
   have hn := (pos.allOpen.wk.impE Prf.hyp0).andE₂.andE₂
   have data := (ord.allOpen.wk.impE Prf.hyp0).andE₁
-  have eq := z.read_program d c K (var 0) (Syn.shift u)
+  have fit := read_limits (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
+    d p true c K z.u (var 0) (Syn.shift u)
+  have eq := z.read_program d' c K (var 0) (Syn.shift u)
   dsimp only [p] at eq data ⊢
   rw [eq] at data ⊢
-  exact common_of_tests hn row data
+  exact common_of_tests hn fit row data
 
 #print axioms read_program
 #print axioms mixed_rows

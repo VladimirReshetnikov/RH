@@ -71,23 +71,26 @@ def rows (z : DiagonalCharts) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
 
 theorem diagonal_rows (z : DiagonalCharts) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u b X q D i : PTm n) (s : DiagonalData (n+1)) :
-    let p := (z.program d).prepared c K
+    let d' := d.limited c K z.u
+    let p := (z.program d').prepared c K
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       TraceProgram.positive ((p.output false c K).read (var 0) (Syn.shift u)))) →
     (Γ ⊢[PRAAx] p.orders false c K J u X q D i) →
-    (Γ ⊢[PRAAx] z.rows d c K J u b X q D i s) →
+    (Γ ⊢[PRAAx] z.rows d' c K J u b X q D i s) →
     (Γ ⊢[PRAAx] p.diagonalRows c K J u b (z.row u X q D i s)) := by
-  intro p pos ord checks
+  intro d' p pos ord checks
   refine .allI (.impI ?_)
   have test := checks.allOpen.wk.impE Prf.hyp0
   have hn := (pos.allOpen.wk.impE Prf.hyp0).andE₂.andE₂
   have data := ord.allOpen.wk.impE Prf.hyp0
-  have eq := z.read_program d c K (var 0) (Syn.shift u)
+  have fit := read_limits (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
+    d p false c K z.u (var 0) (Syn.shift u)
+  have eq := z.read_program d' c K (var 0) (Syn.shift u)
   dsimp only [p] at eq data ⊢
   rw [eq] at data ⊢
   ipra_rcases data as ⟨order,scale,weights⟩
   let r := (p.output false c K).read (var 0) (Syn.shift u)
-  have geo := lattice_of_slices hn test.andE₁ (TraceProgram.of_order r.N order).andE₁
+  have geo := lattice_of_slices hn fit test.andE₁ (TraceProgram.of_order r.N order).andE₁
   exact .andI (.andI order (.andI scale (.andI weights geo))) test.andE₂
 
 #print axioms read_program
