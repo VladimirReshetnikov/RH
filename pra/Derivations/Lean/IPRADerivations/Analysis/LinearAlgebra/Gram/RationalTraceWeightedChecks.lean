@@ -26,8 +26,8 @@ def liftGeometry (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : Tra
   let H := p.metric N h
   let y := p.moving U N h
   let t := l.fromWeighted z T p.g u h
-  U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ p.chartTerm z u N h ⋏
-    x.index ≐ z.index s.columns d s.width h ⋏ x.minor ≐ z.minor (p.g*h) h d N ⋏
+  U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ pw N h * p.chartTerm z u N h ⋏
+    x.index ≐ z.clearedIndex s.columns d s.width N h ⋏ x.minor ≐ z.fullMinor (p.g*h) h d N ⋏
     t.testEquation y H f c.test ⋏ t.projection y c H (p.joint h) O (p.blocks*h) p.width f
 
 def weightedTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)

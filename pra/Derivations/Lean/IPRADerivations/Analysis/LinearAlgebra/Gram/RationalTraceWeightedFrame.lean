@@ -71,6 +71,15 @@ theorem weighted_projection (z : FrameModel n) (T p h d : PTm n) :
     x.exchangeWith (x.compose z.motion p h d r) p h d = z.projected p h d := by
   simp only [Coordinates.weighted,Coordinates.exchangeWith,Coordinates.compose,projected]
 
+/-- The full minor represents the rational minor with denominator N^h.
+Use the same denominator for the term and the column index. -/
+def fullMinor (z : FrameModel n) (p h d N : PTm n) :=
+  let r := z.blocks*h
+  let Y := z.chart.pulled z.motion p h d r
+  TracePair.productMinor (z.chart.products Y N h r d) z.blocks h
+
+def clearedIndex (z : FrameModel n) (B d w N h : PTm n) := pw N h * z.index B d w h
+
 end FrameModel
 
 namespace TraceProgram
@@ -85,7 +94,7 @@ def columnGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :
   integerRect z.coords w a ⋏ le (rank B d w) a ⋏
     matEq (z.chart.isotropicPair z.motion k h d r) (matMul B z.coords d w a) d a ⋏
     nonzero (determinant M (r+h)) ⋏ integerRect (matMul z.chart.constraint Y r d (r+h)) r (r+h) ⋏
-    integerRect (matMul z.chart.negPart Y h d (r+h)) h (r+h)
+    integerRect (scaleMat (natCode N) (matMul z.chart.negPart Y h d (r+h)) h (r+h)) h (r+h)
 
 def frameGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
   let T := basisTraceGram p.E p.C h
@@ -127,10 +136,10 @@ def weightedVolume (p : TraceProgram n) (z : FrameModel n) (B u w N h L : PTm n)
   let X := z.traceHead T k h d
   let F := z.traceImage T k h d
   let D := disc (p.metric N h) F b b
-  let j := z.index B d w h
+  let j := z.clearedIndex B d w N h
   integerRect X d b ⋏ matEq (matMul (z.constraints k h d) X (r+r) d b) (zeroMat (r+r) b) (r+r) b ⋏
     matEq (matMul (ratInv F b) F b b b) (identityMat b) b b ⋏ le one j ⋏
-    le (pw (frameIndex B d w*j) two * magnitude D) (pw (z.minor k h d N*L) two * denominatorOf D)
+    le (pw (frameIndex B d w*j) two * magnitude D) (pw (z.fullMinor k h d N*L) two * denominatorOf D)
 
 theorem trace_nonsingular {T G u h : PTm n}
     (it : Γ ⊢[PRAAx] integerMatrix T h) (ig : Γ ⊢[PRAAx] integerMatrix G (u*h))

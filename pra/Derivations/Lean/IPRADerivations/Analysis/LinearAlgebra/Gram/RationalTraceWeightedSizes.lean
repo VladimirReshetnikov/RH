@@ -9,7 +9,9 @@ set_option maxRecDepth 21000
 namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
 
 open_ipra
-open RationalIntegralBlocks (integer_basis_trace)
+open RationalIntegralBlocks (integer_basis_trace integer_vcat integer_neg integer_adjoint)
+open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
+open RationalStarAlgebraTraceForm (starAdjoint)
 open RationalMatrixAlgebra
 open RationalMetricGraph
 open RationalPrimeValuation (nonzero)
@@ -35,9 +37,9 @@ theorem weighted_sizes (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one 
     let h := two*f
     let T := basisTraceGram p.E p.C h
     let U := z.traceAction T (p.g*h) h (u*h)
-    let m := z.minor (p.g*h) h (u*h) N
+    let m := z.fullMinor (p.g*h) h (u*h) N
     Γ ⊢[PRAAx] p.action N h U ⋏ le one m ⋏
-      (p.moving U N h).sizes h N (p.chartTerm z u N h) m := by
+      (p.moving U N h).sizes h N (pw N h * p.chartTerm z u N h) m := by
   intro h T U m
   let s := p.moving U N h
   let y := z.chart
@@ -68,15 +70,19 @@ theorem weighted_sizes (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one 
   have prod' : Γ ⊢[PRAAx] nonzero (determinant M ((z.blocks+one)*h)) := by
     ipra_rw [width] using [subst_nonzero,subst_determinant]
     exact prod
-  have val := TracePair.order_frame y star nt conj hc hn₀ hy top bot prod'
-  dsimp only [TracePair.evaluated] at val
-  ipra_rcases val as ⟨ic,ineg,ip,nz,adj⟩
-  have rep := s.frame_integer y ic ineg ip nz adj
+  have im : Γ ⊢[PRAAx] integerMatrix M ((z.blocks+one)*h) := by
+    ipra_rw [width] using [subst_integerMatrix]
+    exact integer_vcat top (integer_neg bot)
+  let P := starAdjoint T M (z.blocks+one) (z.blocks+one) h
+  have ip := integer_adjoint star nt conj (y.products_field N star.andE₁.andE₁ hc hn₀ hy) im
+  have rep : Γ ⊢[PRAAx] s.integralProduct M P z.blocks h :=
+    .andI im (.andI ip (.andI prod' (matEq_refl P _ _)))
   dsimp only [weightedGraph] at graph
   ipra_rcases graph as ⟨map,block⟩
   ipra_rcases TracePair.moving_pair hn alg star nt it block map.andE₁ as ⟨reg,herm,move⟩
-  have sizes := s.graph_sizes y (y.compose z.motion k h d r) hh hn (.eqRefl (p.g+one))
-    reg herm real.andE₁ (trace_border_nonzero p.g hn nt) (real_for U real) hc hn₀ hy rep move image map.andE₂
+  have sizes := s.graph_product_sizes y (y.compose z.motion k h d r) hh (le_refl one) (.eqRefl (p.g+one))
+    reg herm real.andE₁ (trace_border_nonzero p.g hn nt) (real_for U real) hc hn₀ hy rep
+    (one_mul _) (one_mul _) move image map.andE₂
   refine .andI (.andI block ?_) sizes
   have cols : Γ ⊢[PRAAx] (p.g+one)*h ≐ p.g*h+h := by ipra_ring
   ipra_rw [cols] using [subst_matEq,subst_metricGram]

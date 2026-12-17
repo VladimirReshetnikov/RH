@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceClearedVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSplitPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameLoss
 
@@ -5,7 +6,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameLoss
 
 The square of the section determinant pays both for the ambient
 trace form and for one trace factor per constraint block. The
-conclusion therefore uses only the unweighted minor m.
+conclusion uses the unweighted product determinant m and carries
+N^h on the column index.
 -/
 
 set_option autoImplicit false
@@ -25,7 +27,7 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralProjection (rank)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalSupMetric (denominatorOf)
-open PairedDiscriminants.TracePair (frameMinor)
+open PairedDiscriminants.TracePair (productMinor)
 open RationalBlockMatrices (blockDiagMat)
 open RationalBlockTriangular (zeroMat)
 open RationalGramFactors (disc)
@@ -66,7 +68,7 @@ theorem trace_frame_estimate (x : Coordinates n) (hn : Γ ⊢[PRAAx] le one N)
     let V := head R a d
     let X := liftImage (x.exchangeWith z p h d) R a b d
     let i := frameIndex B d w
-    let j := columnIndex B Q d w a
+    let j := pw N h * columnIndex B Q d w a
     let D := disc H X b b
     (Γ ⊢[PRAAx] symmetric W d) →
     (Γ ⊢[PRAAx] nonzero (determinant W d)) →
@@ -78,18 +80,17 @@ theorem trace_frame_estimate (x : Coordinates n) (hn : Γ ⊢[PRAAx] le one N)
     (Γ ⊢[PRAAx] nonzero (determinant H b)) →
     (Γ ⊢[PRAAx] matEq (metricGram (model J C p h r) (x.chart p h d r) (p+h+(r+r)) d) W d d) →
     (Γ ⊢[PRAAx] nonzero (determinant M (r+h))) →
-    (Γ ⊢[PRAAx] integerRect (matMul x.constraint Y r d (r+h)) r (r+h)) →
-    (Γ ⊢[PRAAx] integerRect (matMul x.negPart Y h d (r+h)) h (r+h)) →
+    (Γ ⊢[PRAAx] integerMatrix M (r+h)) →
     (Γ ⊢[PRAAx] pw L two ≐ pw Δ (g+one)) →
-    (Γ ⊢[PRAAx] le (frameMinor M N t h) (m*pw Δ t)) →
+    (Γ ⊢[PRAAx] le (productMinor M t h) (m*pw Δ t)) →
     (Γ ⊢[PRAAx] integerRect V d b ⋏ matEq (matMul R V a d b) (zeroMat a b) a b ⋏
       matEq (matMul (ratInv X b) X b b b) (identityMat b) b b ⋏ le one i ⋏ le one j ⋏
       le (pw (i*j) two * magnitude D) (pw (m*L) two * denominatorOf D)) := by
-  intro d p r T W Δ z Y M a b H R V X i j D sym nzW iso ha iq upper columns nh gram prod top bot scale minor
+  intro d p r T W Δ z Y M a b H R V X i j D sym nzW iso ha iq upper columns nh gram prod im scale minor
   have dim : Γ ⊢[PRAAx] u*h ≐ g*h+h+(t*h+t*h) := by ipra_rw [size]; ipra_ring
   have it := integer_basis_trace star ic basis
   have iw := integer_traceForm it ig
-  have data := x.frame_index hn dim nzW iso nh gram prod top bot
+  have data := x.product_index dim nzW iso nh gram prod im
   ipra_rcases data as ⟨iv,ker,inv,nz,eq⟩
   have rows := matEq_trans (x.system_pair dim gram nzW iso)
     (matMul_congr_left W a d d (transpose_congr_matEq columns))
@@ -97,8 +98,8 @@ theorem trace_frame_estimate (x : Coordinates n) (hn : Γ ⊢[PRAAx] le one N)
   have split : Γ ⊢[PRAAx] t*h+t*h ≐ (t+t)*h := by ipra_ring
   have gain := section_power_at split field star ic basis pow hh hg ig ib iq ha upper columns sym rows nz
   have cap := trace_minor_bound it ig size small scale gain minor
-  have bound := section_minor_bound nz eq fac cap
-  exact .andI iv (.andI ker (.andI inv (.andI hi (.andI hj bound))))
+  have bound := cleared_section_bound (pw_one_le hn h) nz eq fac cap
+  exact .andI iv (.andI ker (.andI inv (.andI hi (.andI (Common.one_le_mul _ _ (pw_one_le hn h) hj) bound))))
 
 #print axioms trace_frame_estimate
 

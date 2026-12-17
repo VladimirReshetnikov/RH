@@ -568,6 +568,7 @@ the [bordered trace](Gram/RationalTraceBorder.lean) and its
 [Transported columns](Gram/RationalFrameBlocks.lean) retain the block
 structure used by the [graph determinant bounds](Gram/RationalGraphSizes.lean).
 [Clearing the last rows](Gram/RationalTraceClearedVolume.lean) leaves the whole determinant on one side and puts the matching factor on the [section index](Gram/RationalTraceClearedIndex.lean).
+[The weighted product](Gram/RationalTraceWeightedProduct.lean) retains the full determinant. [The mixed lift](Gram/RationalTraceWeightedChecks.lean) multiplies the term and column index by the same N^h.
 [Positivity of sums](Gram/RationalBlockPositive.lean) yields
 [positivity of the bordered metric](Gram/RationalTraceBorderPositive.lean).
 [Pairing with half the trace rows](Gram/RationalHalfGram.lean),

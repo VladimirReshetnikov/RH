@@ -46,8 +46,8 @@ theorem weighted_lift (fit : Γ ⊢[PRAAx] l.fits (u*(two*f)) (two*x.rank*f))
     let y := l.fromWeighted z T p.g u h
     let b := (p.g+one)*h
     let d := u*h
-    (Γ ⊢[PRAAx] x.index ≐ z.index s.columns d s.width h) →
-    (Γ ⊢[PRAAx] x.minor ≐ z.minor (p.g*h) h d N) →
+    (Γ ⊢[PRAAx] x.index ≐ z.clearedIndex s.columns d s.width N h) →
+    (Γ ⊢[PRAAx] x.minor ≐ z.fullMinor (p.g*h) h d N) →
     (Γ ⊢[PRAAx] y.columns b ⋏ y.volume x (p.metric N h) b (s.index d) f ⋏ le one x.index) := by
   intro h T y b d idx minor
   dsimp only [weightedVolume] at vol
