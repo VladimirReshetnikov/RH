@@ -1187,3 +1187,12 @@ odd rational map (`OddIdentities`) over a ring with homomorphisms to the
 table rings of the quadratic packets at two precisions, every hypothesis
 of the action form of the inert criterion other than the theta data, and
 the theta test of the map over the quadratic packet.
+
+[InertModelTests](InertModelTests.lean): `inert_tests_of_model` adds the
+action of the speed and the theta test over the translated extension: the
+realization of the model over the quadratic packet is pushed forward by
+`initialMap` along the evaluation at the speed, and
+`exists_translated_odd_tests` applies there. From an odd rational map
+realized over the quadratic packet at two precisions it returns every
+hypothesis of the action form of the inert criterion except the three
+scalar conditions of the theta data.
