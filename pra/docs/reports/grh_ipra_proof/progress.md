@@ -5913,3 +5913,7 @@ The step for one pair is `tower_kernel_row`: if x, y have the same residue and c
 Not yet written: the form for words (the counterpart of `packet_word_residual`, with a cut below a row and the word projection), and the `GRH/Completion` wrapper. `kernel_jet` is followed by `residual_jet`, which zeroes an initial segment of the quotient; the tower counterpart of that step needs nothing about the tower beyond `tower_kernel_jet`.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_add_one_scaled`, `coeff_add_inverse_any`, `coeff_map_difference`, `tower_kernel_row`, `tower_kernel_jet`, `tower_kernel_jet_monic`.
+
+## Construct the integral ambient matrix with its distinguished plane
+
+In the [reference lattice basis](../../../../grh/Lean/grh/src/New/Spanning/Bessel/Basic.lean) a single positive coordinate and the vector of norm −N span a plane with diagonal 0, −N and two off-diagonal entries −1. [The integral inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIntegralPlane.lean) works for an arbitrary integral last block. [lattice_data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticePlane.lean) adds all the unchanged positive coordinates and the hyperbolic pairs. It proves block linearity, integrality and determinant magnitude one for the ambient matrix before applying the trace. The rational coordinate change to the diagonal form and the motion checks still need proofs.

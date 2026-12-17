@@ -18250,6 +18250,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRead
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedMixed
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedMotions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegralPlane
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticePlane
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedInvertible
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedEstimate
