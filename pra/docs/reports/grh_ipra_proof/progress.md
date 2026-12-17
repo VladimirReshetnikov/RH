@@ -5485,3 +5485,7 @@ The index and factor checks now take a rectangular matrix directly. [Column tran
 ## Read both ordinary actions from their volume charts
 
 [The lift proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) shares a real basis and inverse trace bound between its two sides. [The geometric checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameGeometry.lean) compute the actions and the normalized term bounds using the same charts and integral evaluations as the volume estimates. Both masks in the ordinary orbit theorem use a dimension in field blocks. Actual chart witnesses, the scale and rank bounds, the comparison identities, the moment estimates and global counts remain open.
+
+## Unimodular coefficient pairings for products of orders
+
+The ordinary conductor uses a product of bases. A single generator with consecutive powers in that order is unnecessary for the determinant calculation. [The tensor basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorBasis.lean) computes each multiplication matrix from the two factors. [The pairing formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorPair.lean) factors the coefficient at each mixed index. At the last index it gives absolute determinant one whenever both factors have that property, including products of power bases. This does not assert that the tensor algebra is a field.
