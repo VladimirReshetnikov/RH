@@ -18378,6 +18378,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellWidths
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTailRank
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFullColumnKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceIntersection
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalBorderedColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderedIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
