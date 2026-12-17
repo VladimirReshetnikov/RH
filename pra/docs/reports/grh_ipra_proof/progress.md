@@ -6565,3 +6565,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Remove the second nonvanishing test from the mixed orbit estimate
 
 [opposite_minor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOppositeMinor.lean) restricts the weighted pairing twice at a cut through complete trace blocks. [lattice_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeJacobi.lean) transports the row formula to the other frame and supplies its nonzero determinant. [sharedProducts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) now needs only the leading minor that also determines the stored size, together with the two image tests and the term and size equalities.
+
+## Read the leading determinant on the original source
+
+[source_minor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceMinor.lean) gives equality of the determinant codes between the transported product at the split width and the original product at the full width. [shared_congr](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMinorCongruence.lean) carries the two image tests under the same rational equality of columns.
