@@ -13,8 +13,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedPrice
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianRationalMonicReduction (singleton_lookup)
 open PolynomialBisection (zle_congr)
 open Primes (prime)
 open RationalArithmetic (multiply)
@@ -22,12 +20,12 @@ open RationalDeterminantPrimeIntegral (denominator_valuation_zero)
 open RationalPrimeValuation (nonzero value ratio value_ratio value_power value_multiply)
 open RationalScalarPowerGaussianEmbedding (power)
 open TerminalCrossGram (gram)
-open TerminalCrossScalar (row_at shaped ready)
+open TerminalCrossScalar (shaped ready)
 open TerminalLocalPair (element)
 open TerminalLocalPrime (rational)
 open TerminalWeightedCompanion (rows)
 open TerminalWeightedGram (columns gram_integral)
-open TerminalWeightedLocal (coefficients subst_coefficients congr get weighted)
+open TerminalWeightedLocal (weighted)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -37,13 +35,7 @@ def pair (p q r F m P Q h k d : PTm n) :=
 def test (p r F m P Q h k d S : PTm n) (u e : ZT n) :=
   pair p (ratio p u.pos u.neg) r F m P Q h k d ⋏ zle (ZT.ofNat (S*(r+r))*u) e
 
-theorem field (p c F m : PTm n) (h : Γ ⊢[PRAAx] coefficients p c F m) :
-    Γ ⊢[PRAAx] rows p c (TerminalCrossScalar.rows F m) m := by
-  unfold rows
-  ipra_enter [hi] with [h] using [subst_coefficients]
-  ipra_scope i sh Δ shifting [F,m]
-  exact congr _ (.eqRefl _) ((entry_congr (row_at F' m' i hi) (.eqRefl zero)).eqTrans (singleton_lookup _))
-    (get _ _ _ _ _ h hi)
+export LeanProofs.IPRA.Analysis.RationalWeightedCompanion (field)
 
 theorem reduced (p q r F m P Q h k d : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m) (hr : Γ ⊢[PRAAx] le r k)

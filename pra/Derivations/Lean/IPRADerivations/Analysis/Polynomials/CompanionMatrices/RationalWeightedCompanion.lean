@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalIntegralCompanion
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedConvolution
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRows
 
 /-! Only the moving vector carries the local multiplier. The coefficients
 of the monic relation stay unscaled throughout the companion action. -/
@@ -15,7 +16,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at subst_rowShape)
+open GaussianRationalMonicReduction (singleton_lookup)
 open Primes (prime)
+open RationalScalarRows (row_at)
 open RationalArithmetic (multiply)
 open RationalGaussianEmbedding (scalarOne)
 open RationalPolynomialBuffersGaussianEmbedding (zeros_lookup pad_lookup pad_coefficient_after)
@@ -24,7 +27,7 @@ open RationalPolynomialMonicCompanionGaussianEmbedding (normalizedRow subst_norm
   companion companion_lookup)
 open RationalPolynomialMultiplicationMatrixGaussianEmbedding (normalizedRows normalized_rows_lookup)
 open RationalIntegralBuffers (integer)
-open RationalWeightedLocal (weighted subst_weighted congr empty ordinary)
+open RationalWeightedLocal (weighted subst_weighted congr empty ordinary coefficients subst_coefficients)
 open RationalWeightedConvolution (scale single convolution)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -38,6 +41,14 @@ theorem get (p c F m r : PTm n) (h : Γ ⊢[PRAAx] rows p c F m) (hr : Γ ⊢[PR
     Γ ⊢[PRAAx] weighted p c (cell F r zero) := by
   ipra_specialize h at r as v with [hr] using [rows,subst_weighted,subst_cell]
   exact v
+
+theorem field (p c F m : PTm n) (h : Γ ⊢[PRAAx] coefficients p c F m) :
+    Γ ⊢[PRAAx] rows p c (RationalScalarRows.rows F m) m := by
+  unfold rows
+  ipra_enter [hi] with [h] using [subst_coefficients]
+  ipra_scope i sh Δ shifting [F,m]
+  exact congr _ (.eqRefl _) ((entry_congr (row_at F' m' i hi) (.eqRefl zero)).eqTrans (singleton_lookup _))
+    (RationalWeightedLocal.get _ _ _ _ _ h hi)
 
 theorem normalized (p c F m r : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] rowShape F m zero)
     (h : Γ ⊢[PRAAx] rows p c F m) (hr : Γ ⊢[PRAAx] lt r m) :
@@ -83,6 +94,7 @@ theorem advance (p c F G m : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PR
   exact congr _ (.eqRefl _) read (RationalWeightedLocal.sum _ _ _ _ hp (shifted p' c' G' m' r hp hG g)
     (RationalWeightedLocal.negate _ _ _ hp (strip _ _ _ prod)))
 
+#print axioms field
 #print axioms base
 #print axioms advance
 

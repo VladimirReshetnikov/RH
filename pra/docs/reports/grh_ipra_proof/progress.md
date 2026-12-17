@@ -7770,3 +7770,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Recover the readings with the measurement already used for selection
 
 [The frame test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFramePlaces.lean) reads the local measurement from the uniform prime tests. The fixed field input proves integrality of the modulus. It remains to give the common coordinates, rank bound and exceptional frame estimates. [Both orientations of a polynomial product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalSelectionWeights.lean) respect a weighted bound on the auxiliary columns regardless of the selected prefix.
+
+## Local tests before multiplying the coordinate tables
+
+[The polynomial map estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalFrameWeights.lean) combines a coefficient weight on the outer matrix with a weight on the coordinate map applied to the inverse basis. [The diagonal change](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalColumns.lean) needs a bound on the distinguished polynomial only if its prefix meets the columns being tested. The weighted row conversion now belongs to the [companion library](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedCompanion.lean).
