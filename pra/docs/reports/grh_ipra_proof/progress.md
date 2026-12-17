@@ -8000,3 +8000,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## A regular character for the product of both projections
 
 [The moment estimates and the two regular kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionCharacter.lean) give an idempotent on one copy of the regular space. Its character expands the product on the selected space with denominator the group order. This requires central coefficients and agreement of the regular matrices with their kernels. The two estimates themselves remain to be supplied.
+
+## Character weights and rank on the selected space
+
+[The regular projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularProjection.lean) uses the rank of the product for the trace width. The orbit and prime tests follow from two central regular moment estimates, the diagonal test and the local source and lift tests. No character formula, commutation law or target measurement is needed as a further input.

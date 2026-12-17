@@ -41,7 +41,7 @@ theorem central_delta (d f w : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢
   exact condVal_congr (isEq_ext (.impI (cyclic_zero hq.wk hp.wk hi.wk hj.wk Prf.hyp0))
     (.impI (cyclic_zero hq.wk hp.wk hj.wk hi.wk Prf.hyp0))) (.eqRefl _) (.eqRefl _)
 
-theorem kernel_delta_at (w : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
+theorem centralKernel_delta_at (w : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
     (hi : Γ ⊢[PRAAx] lt i (total q p d f)) (hj : Γ ⊢[PRAAx] lt j (total q p d f)) :
     let N := total q p d f
     Γ ⊢[PRAAx] cell (centralKernel delta N (args q p d f) w) i j ≐ cell (identityMat N) i j := by
@@ -51,17 +51,17 @@ theorem kernel_delta_at (w : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[P
     (.eqRefl _) (.eqRefl _)
   exact .impI ((congrInst2 _ Prf.hyp0.eqSymm (.eqRefl _)).eqTrans (relative_self hq.wk hp.wk hi.wk))
 
-theorem kernel_delta (d f w : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p) :
+theorem centralKernel_delta (d f w : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p) :
     let N := total q p d f
     Γ ⊢[PRAAx] matEq (centralKernel delta N (args q p d f) w) (identityMat N) N N := by
   dsimp only [matEq,matEqRow]
   ipra_enter [hi,hj] with [hq,hp] using [subst_total,subst_args,subst_rationalEq,subst_cell,
     subst_centralKernel,subst_identityMat]
-  exact rationalEq_of_eq (kernel_delta_at _ hq hp hi hj)
+  exact rationalEq_of_eq (centralKernel_delta_at _ hq hp hi hj)
 
 #print axioms isEq_ext
 #print axioms central_delta
-#print axioms kernel_delta
+#print axioms centralKernel_delta
 
 end RationalProjectedEnergy.Regular
 

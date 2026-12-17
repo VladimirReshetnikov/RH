@@ -55,7 +55,7 @@ theorem kernel_difference (c e : PTm 2) (N u w : PTm n) :
 
 end Regular
 
-open Regular (centralKernel kernel_delta kernel_difference)
+open Regular (centralKernel centralKernel_delta kernel_difference)
 
 namespace ProjectionData
 
@@ -72,7 +72,7 @@ theorem good_idempotent {D : ProjectionData n} {U : PTm 2} {G H E X m s b x : PT
   have idem : Γ ⊢[PRAAx] idempotent D.regular N := test.andE₂.andE₂.andE₂.andE₂.andE₁
   refine RationalIndependentColumns.idempotent_congr (matEq_symm ?_) (complement_idempotent idem)
   exact matEq_trans (kernel_difference _ _ _ _ _)
-    (matSub_congr_matEq (kernel_delta d f _ hq hp) (matEq_symm model))
+    (matSub_congr_matEq (centralKernel_delta d f _ hq hp) (matEq_symm model))
 
 #print axioms RationalIndependentColumns.idempotent_congr
 #print axioms Regular.central_difference

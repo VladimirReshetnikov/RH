@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,447 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,448 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -102,6 +102,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use a checked class measurement as a local readout](SpreadBasisReadout.lean) on a square frame.
 [Use a local readout in the prime tests](SpreadIndexLocalTests.lean) so that the action on measured rows can differ from the class action.
 [Derive the readout at every prime](SpreadIndexRegularFrame.lean) from the span of a regular kernel.
+[Compute the trace width and the prime programs](SpreadIndexRegularProjection.lean) from the selected span and the two projection estimates.
 [Read a support matrix](SpreadIndexSupport.lean) stored between two other segments of the common polynomial list.
 [Check one template per class](SpreadIndexSupportTemplate.lean) and [insert the measured basis on both sides](SpreadIndexSupportBasis.lean).
 [Read the original first support column](SpreadIndexSupportFirst.lean) for the volume correction.

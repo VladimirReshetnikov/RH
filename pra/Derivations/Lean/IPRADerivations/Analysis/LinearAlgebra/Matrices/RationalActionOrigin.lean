@@ -30,17 +30,21 @@ open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G A m N x u q p d f : PTm n} {U a b : PTm 2}
 
+theorem idempotent_fixes_metric (iso : Γ ⊢[PRAAx] isMetricIsometry G A m)
+    (idem : Γ ⊢[PRAAx] idempotent A m) :
+    Γ ⊢[PRAAx] matEq (matMul G A m m m) G m m := by
+  let B := matMul (transpose A m m) G m m m
+  exact matEq_trans (matMul_congr_left A m m m (matEq_symm iso))
+      (matEq_trans (matMul_assoc B A A m m m m)
+        (matEq_trans (matMul_congr_right B m m m idem) iso))
+
 theorem idempotent_isometry (gs : Γ ⊢[PRAAx] symmetric G m)
     (gp : Γ ⊢[PRAAx] positivePivots G m) (iso : Γ ⊢[PRAAx] isMetricIsometry G A m)
     (idem : Γ ⊢[PRAAx] idempotent A m) : Γ ⊢[PRAAx] matEq A (identityMat m) m m := by
-  let B := matMul (transpose A m m) G m m m
   let L := ratInv G m
   have split : Γ ⊢[PRAAx] matEq (matMul L G m m m) (identityMat m) m m :=
     ratInv_mul_left G m (symmetric_positive_nonzero _ _ gs gp)
-  have fixed : Γ ⊢[PRAAx] matEq (matMul G A m m m) G m m :=
-    matEq_trans (matMul_congr_left A m m m (matEq_symm iso))
-      (matEq_trans (matMul_assoc B A A m m m m)
-        (matEq_trans (matMul_congr_right B m m m idem) iso))
+  have fixed := idempotent_fixes_metric iso idem
   exact matEq_trans (matEq_symm (matMul_id_left A m m))
     (matEq_trans (matMul_congr_left A m m m (matEq_symm split))
       (matEq_trans (matMul_assoc L G A m m m m)
@@ -65,6 +69,7 @@ theorem ProjectionData.weighted_action {D : ProjectionData n} {H E X s r : PTm n
   exact weighted_complement pos (action_origin gs gp iso act pos (permutation_zero hq hp pos))
     test.andE₂.andE₁
 
+#print axioms idempotent_fixes_metric
 #print axioms idempotent_isometry
 #print axioms action_origin
 #print axioms ProjectionData.weighted_action
