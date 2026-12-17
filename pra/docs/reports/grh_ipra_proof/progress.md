@@ -5421,3 +5421,7 @@ The second condition, the length, is moved to the hypothesis. `scalar_action_row
 ## Derive the two ordinary trace tables from frame and lift data
 
 [The filtered comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProgramTables.lean) give the ranked mixed table and the diagonal table under the actual retained-row bounds. In the mixed case the difference of two isometries supplies the correction. In the diagonal case using the same action twice proves equality directly. [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) takes the geometric comparisons in place of both output tables. The source of the integral cuts, transitions, and local size estimates still needs a construction.
+
+## Derive the two diagonal minor bounds from integral factors
+
+[The full-width argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMinorFactors.lean) uses the positive normalized term and the repeated action to recover the full number of test rows. An integral left factor therefore contributes its whole determinant to the selected minor. [The diagonal comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSameChecks.lean) now accepts factorizations on the two sets of entries. Constructing these factors with determinant at least the required power of the prime remains open.

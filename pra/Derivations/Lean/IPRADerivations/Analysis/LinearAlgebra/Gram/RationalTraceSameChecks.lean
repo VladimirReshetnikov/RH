@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMinorFactors
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrames
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSameEntry
 
@@ -17,10 +18,15 @@ open RationalMetricGraph (powerBasis)
 open RationalStarAlgebraTraceForm (traceForm)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {r : PairRow n}
-variable {z : Frames n} {a t : PTm n}
+structure DiagonalFrames (n : ℕ) extends Frames n where
+  dimension : PTm n
+  left : EntryFactor n
+  right : EntryFactor n
 
-def diagonal (p : TraceProgram n) (r : PairRow n) (z : Frames n) (a t : PTm n) :=
+variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {r : PairRow n}
+variable {z : DiagonalFrames n} {t : PTm n}
+
+def diagonal (p : TraceProgram n) (r : PairRow n) (z : DiagonalFrames n) (t : PTm n) :=
   let h := two*r.f
   let b := (p.g+one)*h
   let e := two*h
@@ -30,14 +36,14 @@ def diagonal (p : TraceProgram n) (r : PairRow n) (z : Frames n) (a t : PTm n) :
   let Y := p.side p.right p.U r.N h
   let valid := fun (x : Side n) τ =>
     x.valid P H p.U p.U (p.joint h) z.O b (p.blocks*h) p.width e τ p.clearing r.M r.N r.f
-  p.frames r z p.U a ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
-    valid X z.τ ⋏ valid Y z.σ ⋏ le t (X.minorValue H b e) ⋏ le t (Y.minorValue H b e)
+  p.frames r z.toFrames p.U z.dimension ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
+    valid X z.τ ⋏ valid Y z.σ ⋏ z.left.check p.left e t ⋏ z.right.check p.right e t
 
 theorem same_of_diagonal (pos : Γ ⊢[PRAAx] positive r)
-    (data : Γ ⊢[PRAAx] p.diagonal r z a t) :
+    (data : Γ ⊢[PRAAx] p.diagonal r z t) :
     Γ ⊢[PRAAx] (p.normalized r).sameEntry t := by
   dsimp only [diagonal] at data
-  ipra_rcases data as ⟨core,hx,hy,left,right,mx,my⟩
+  ipra_rcases data as ⟨core,hx,hy,left,right,fx,fy⟩
   dsimp only [frames] at core
   ipra_rcases core as ⟨field,pow,first,a,b,hj,ij,ho,sj,pj,forward,back,weight⟩
   have hn := pos.andE₂.andE₂
@@ -51,6 +57,8 @@ theorem same_of_diagonal (pos : Γ ⊢[PRAAx] positive r)
   have hb := p.dimension pos.andE₁
   let s := p.moving p.U r.N (two*r.f)
   have cost' := priced hn field first b
+  have mx := s.minor_of_factor p.left pos.andE₁ hx cost sp pp left fx
+  have my := s.minor_of_factor p.right pos.andE₁ hy cost' sp pp right fy
   exact s.same_entry p.left p.right s.Y r.k z.forward z.back
     pos.andE₁ pos.andE₂.andE₁ hn hx hy ht cost cost' ic ib pow hj ij first.andE₁ first.andE₁
     ho hb sp pp sh ph sj pj forward back left right (compatible hn field first first)

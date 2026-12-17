@@ -24,10 +24,10 @@ def mixedRows (p : TraceProgram 2) (c : Cut 2) (K : PTm 2) (J u : PTm n) (z : Li
     q.mixed ((p.raw c K).read (var 0) (Syn.shift u)) z)
 
 def diagonalRows (p : TraceProgram 2) (c : Cut 2) (K : PTm 2) (J u t : PTm n)
-    (z : Frames (n+1)) (a : PTm (n+1)) :=
+    (z : DiagonalFrames (n+1)) :=
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let q := (p.source c K).read (var 0) (Syn.shift u)
-    q.diagonal ((p.raw c K).read (var 0) (Syn.shift u)) z a (Syn.shift t))
+    q.diagonal ((p.raw c K).read (var 0) (Syn.shift u)) z (Syn.shift t))
 
 theorem ranked_table (p : TraceProgram 2) (c : Cut 2) (K : PTm 2)
     (J M B l y v cfg x : PTm n) (z : Lifts (n+1)) (h : Γ ⊢[PRAAx] s.ready H) :
@@ -40,10 +40,10 @@ theorem ranked_table (p : TraceProgram 2) (c : Cut 2) (K : PTm 2)
   exact ranked_of_mixed (pos.allOpen.wk.impE Prf.hyp0) (rows.allOpen.wk.impE Prf.hyp0)
 
 theorem same_table (p : TraceProgram 2) (c : Cut 2) (K : PTm 2)
-    (J M B l y v cfg x t : PTm n) (z : Frames (n+1)) (a : PTm (n+1))
+    (J M B l y v cfg x t : PTm n) (z : DiagonalFrames (n+1))
     (h : Γ ⊢[PRAAx] s.ready H) :
     let u := parameters M B H s.m l y v cfg (rowValues s.k s.f s.level s.N x)
-    (Γ ⊢[PRAAx] p.diagonalRows c K J u t z a) → (Γ ⊢[PRAAx] (p.raw c K).sameTable J u t) := by
+    (Γ ⊢[PRAAx] p.diagonalRows c K J u t z) → (Γ ⊢[PRAAx] (p.raw c K).sameTable J u t) := by
   intro u rows
   have pos := p.positive_row c K J M B l y v cfg x h
   refine .allI (.impI ?_)
