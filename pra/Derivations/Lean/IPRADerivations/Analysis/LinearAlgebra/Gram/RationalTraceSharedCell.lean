@@ -5,8 +5,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedTails
 /-! # Cells with a common tail and a shared final block
 
 The cut rank fixes the leading width. Use all remaining standard
-columns in the two shared tails. Only the leading minors enter the
-nonvanishing tests. The inner inverses compute both tails and the
+columns in the two shared tails. Only one leading minor needs to
+be nonzero. The inner inverses compute both tails and the
 last block from two image tests and the leading minor. -/
 
 set_option autoImplicit false
@@ -43,12 +43,11 @@ def sharedProducts (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
   let F := inclusions j h w
   let B := sourceColumns z.motion j h w d
   let c := rows (middleChange P N (monus p.g one*h) h) j h w
-  let W := (c.compose z.motion j h d w).products F N h w d
   let Z := c.products B N h w d
   let M := magnitude (determinant (minorBlock Z m k h) m)
   x.term ≐ zero ⋏ x.minor ≐ pw N h*M ⋏
     sharedTests B F d m k h ⋏
-    nonzero (determinant (minorBlock W m k h) m) ⋏ nonzero (determinant (minorBlock Z m k h) m)
+    nonzero (determinant (minorBlock Z m k h) m)
 
 def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
     (P V u N f : PTm n) :=
@@ -80,13 +79,13 @@ theorem CellSource.shared_ready (a : p.CellSource Γ l x z s P A u N f X J i)
   rw [a.metric] at iso
   have facts := ok.andE₂.andE₂
   have parts := facts.andE₂.andE₂
-  have ends := parts.andE₂
-  have systems := share_of_inclusions P N _ a.pos dim width ends.andE₂ parts.andE₁
+  have lead := parts.andE₂
+  have systems := share_of_inclusions P N _ a.pos dim width lead parts.andE₁
   exact cell_checks a.hf a.hn a.field a.top a.nx a.inv a.chart a.motion a.pos dim a.ix a.sim.andE₁
     a.lin a.values a.kept image gens a.blocks a.rowWidth a.form width (.eqRefl _) a.clear facts.andE₁
     a.count ok.andE₂.andE₁ a.sim.andE₂ iso a.real.andE₁ a.idx facts.andE₂.andE₁ a.scale
     (solve_tail h systems.andE₁) (solve_tail h systems.andE₂.andE₁) (solve_last systems.andE₂.andE₂)
-    ends.andE₁ ends.andE₂
+    lead
 
 #print axioms CellSource.shared_ready
 

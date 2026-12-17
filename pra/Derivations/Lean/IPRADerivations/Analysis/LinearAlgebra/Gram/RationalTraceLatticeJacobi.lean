@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftLimit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOppositeMinor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceListBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceIntegral
@@ -10,6 +11,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedFrame
 /-! # The reduced determinant on the trace lattice with shared final columns
 
 The leading minor alone determines the numerator on the right.
+Symmetry of the trace pairing supplies the opposite minor.
 The chart and border equations, integrality of the full product
 and the last-coordinate isometry follow from the source data.
 The same complementary columns realize the bound on the exchanged
@@ -98,7 +100,6 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
       (matMul B (vcatMat D' (zeroMat h k) r h k) d (r+h) k) d k) →
     (Γ ⊢[PRAAx] matEq (matMul B (vcatMat L₁ (identityMat h) r h h) d (r+h) h)
       (matMul F (vcatMat L₂ V₀ r h h) d (r+h) h) d h) →
-    (Γ ⊢[PRAAx] nonzero (determinant (minorBlock X j k h) j)) →
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock Z j k h) j)) →
     (Γ ⊢[PRAAx] integerRect V d (l*h) ⋏
       matEq (cross J U V d k (l*h)) (zeroMat k (l*h)) k (l*h) ⋏
@@ -107,7 +108,7 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
       pw (I*z) two*magnitude δ ≐ pw M two*pw Δ l*denominatorOf δ ⋏
       (le one I ⋏ nonzero δ ⋏ le (pw I two*magnitude δ) (pw M two*pw Δ l*denominatorOf δ)) ⋏
       planeBound P₀ N T g s u h Y₀ V I M) := by
-  intro d r T Δ b K G J p l x y F B L S U R P W Y O V z X Z M I δ hd norm iso tail rev last left right
+  intro d r T Δ b K G J p l x y F B L S U R P W Y O V z X Z M I δ hd norm iso tail rev last right
   have st := basisTraceGram_symmetric E a C h star
   have it := integer_basis_trace star ic basis
   ipra_rcases lattice_data N field.andE₁.andE₁ pos dim as ⟨hg,ig,unit⟩
@@ -119,6 +120,8 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
   have total : Γ ⊢[PRAAx] u*h ≐ g*h+h+(j+k+(j+k)) := by ipra_rw [dim,width]; ipra_ring
   have fr := inclusion_frame P₀ N size total
   have row := source_frame_rows pos dim width st hn norm
+  have other := x.frame_row_transport p iso (inverse_image F (r+h) nz) row
+  have left := x.opposite_minor y sj hh width cols it hd row other right
   have im := plane_matrix_integral P₀ pos dim hn width int
   have finalIso := x.frame_last_isometry width fr row iso (inverse_image F (r+h) nz) last
   have gram := x.shared_border hh width cols it st sj fr row tail last im (scaled_nonzero hn hd) finalIso

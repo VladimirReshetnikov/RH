@@ -71,7 +71,6 @@ theorem cell_checks {V : PTm n} (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx
     let F := inclusions j h w
     let B := sourceColumns z.motion j h w d
     let c₀ := rows (middleChange P N (monus p.g one*h) h) j h w
-    let W := (c₀.compose z.motion j h d w).products F N h w d
     let Z := c₀.products B N h w d
     let M := magnitude (determinant (minorBlock Z m k h) m)
     let τ := sourceIndex X p.g z.blocks u h
@@ -89,13 +88,12 @@ theorem cell_checks {V : PTm n} (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx
       (matMul B (vcatMat D (zeroMat h k) w h k) (u*h) (w+h) k) (u*h) k) →
     (Γ ⊢[PRAAx] matEq (matMul B (vcatMat L₁ (identityMat h) w h h) (u*h) (w+h) h)
       (matMul F (vcatMat L₂ V₀ w h h) (u*h) (w+h) h) (u*h) h) →
-    (Γ ⊢[PRAAx] nonzero (determinant (minorBlock W m k h) m)) →
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock Z m k h) m)) →
     p.sectionReady Γ l x z V O u N f X τ := by
-  intro h T G d j w F B c₀ W Z M τ O code norm iso cap idx minor scale tail rev last left right
+  intro h T G d j w F B c₀ Z M τ O code norm iso cap idx minor scale tail rev last right
   have hh := Common.one_le_mul _ _ Common.one_le_two hf
   have calculated := cell_section P field pow hh size pos hn width cols lin motion nx inv
-    norm iso tail rev last left right
+    norm iso tail rev last right
   have bound : Γ ⊢[PRAAx] planeBound P N T p.g z.blocks u h z.motion V (τ*one) M :=
     liftBound_congr code calculated
   have data := plane_of_source hf hn field chart motion pos size ix sim lin values kept

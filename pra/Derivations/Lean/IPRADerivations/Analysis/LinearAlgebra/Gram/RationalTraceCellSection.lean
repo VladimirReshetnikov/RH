@@ -5,7 +5,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceProgramAction
 
 /-! # A bounded complementary section at the original frame index
 
-The two leading minors are computed at the split width. The returned
+One leading minor is computed at the split width. The returned
 index uses the original basis change, before positive transport,
 and the full width of the two standard lists. -/
 
@@ -71,10 +71,8 @@ theorem cell_section (P₀ : PTm n)
     let J := traceForm T (lattice N p.g s h) u h
     let a := p.g*h
     let x := rows (middleChange P₀ N (monus p.g one*h) h) a h r
-    let y := x.compose Y a h d r
     let F := inclusions a h r
     let B := sourceColumns Y a h r d
-    let W := y.products F N h r d
     let Z := x.products B N h r d
     let M := magnitude (determinant (minorBlock Z j k h) j)
     let V := cellSection J F B A A' d j k
@@ -86,10 +84,9 @@ theorem cell_section (P₀ : PTm n)
       (matMul B (vcatMat D' (zeroMat h k) r h k) d (r+h) k) d k) →
     (Γ ⊢[PRAAx] matEq (matMul B (vcatMat L₁ (identityMat h) r h h) d (r+h) h)
       (matMul F (vcatMat L₂ V₀ r h h) d (r+h) h) d h) →
-    (Γ ⊢[PRAAx] nonzero (determinant (minorBlock W j k h) j)) →
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock Z j k h) j)) →
     (Γ ⊢[PRAAx] planeBound P₀ N T p.g s u h Y V (sourceIndex X p.g s u h*one) M) := by
-  intro d r T J a x y F B W Z M V norm iso tail rev last left right
+  intro d r T J a x F B Z M V norm iso tail rev last right
   unfold TraceProgram.fieldData at field
   ipra_rcases field as ⟨alg,star,basis,ic,piv⟩
   have nt := symmetric_positive_nonzero T h (basisTraceGram_symmetric _ _ _ _ star) piv
@@ -98,7 +95,7 @@ theorem cell_section (P₀ : PTm n)
   have integral := pulled_integral dim width motion nx ny int
   have idx := source_index dim width motion nx ny int
   have result := lattice_jacobi P₀ alg star ic basis pow hh dim pos hn width cols lin integral
-    nt norm iso tail rev last left right
+    nt norm iso tail rev last right
   ipra_rcases result as ⟨_,_,_,_,_,_,_,lift⟩
   exact lift_index_of_product idx lift
 

@@ -6561,3 +6561,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Pass nonvanishing between weighted products in opposite orders
 
 [leading_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLeadingPairing.lean) restricts the product to the first block, assuming only that the weight splits. [weighted_swap](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalWeightedSwap.lean) proves nonvanishing of the opposite product using symmetry of the ambient form and nonsingularity of the common weight. Neither theorem requires an integral metric.
+
+## Remove the second nonvanishing test from the mixed orbit estimate
+
+[opposite_minor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOppositeMinor.lean) restricts the weighted pairing twice at a cut through complete trace blocks. [lattice_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeJacobi.lean) transports the row formula to the other frame and supplies its nonzero determinant. [sharedProducts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) now needs only the leading minor that also determines the stored size, together with the two image tests and the term and size equalities.
