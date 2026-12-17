@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstRead
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstLabels
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianLabelEvaluation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstKey
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstDecode
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstProduct
 

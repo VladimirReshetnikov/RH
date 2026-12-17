@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstLabels
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianLabelEvaluation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstKey
 
 /-! Apply column scaling to the transpose to extract the factors
 on the selected rows, then separate the determinant of G. -/

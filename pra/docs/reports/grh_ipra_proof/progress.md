@@ -7280,3 +7280,7 @@ The [product of minors formula](../../../Derivations/Lean/IPRADerivations/Analys
 This is the theta counterpart of `curve_action_shorter_precision`: for moduli p^k and p^j with j ≤ k it lowers the precision and the length of a theta test together. The coefficient homomorphism is still a hypothesis, as it is for the action. Not done: the restriction of the whole certificate of the inert criterion, which needs the statement on the completion side.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`).
+
+## Share labelled matrix evaluation
+
+The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianLabelEvaluation.lean) take an arbitrary assignment of values to variable labels. The application to the particular slot encoding uses this common definition, so a general substitution theorem can apply to the existing polynomial evaluations.
