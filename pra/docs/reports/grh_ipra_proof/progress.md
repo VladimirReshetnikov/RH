@@ -6257,3 +6257,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Recover both displacements for the joint projection
 
 [extension_standard and remove_transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceUntransport.lean) show that the common change fixes the signed standard columns and cancels from a standard displacement. [read_displacements](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceReadDisplacements.lean) obtains both required differences from the second frame read. It uses the kernel of the projection retaining the negative row. The ordinary scans still project only to the constraint.
+
+## Solve the transition image test in either direction
+
+[joint_transition](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceJointTransition.lean) applies the representative construction to the actual kernel in FrameMaps.fits. The two actions can be in either order in the difference row, so the same lemma serves both directions. It uses the source action, both weighted graphs and the target volume. The ordinary scans still have to adopt the joint projection and meet its generator bounds.

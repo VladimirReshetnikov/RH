@@ -18369,6 +18369,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStandardRead
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceReadMotion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceUntransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceReadDisplacements
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJointTransition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
