@@ -19,7 +19,7 @@ def rows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let r := (p.output true c K).read (var 0) (Syn.shift u)
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
-    (z.read (var 0) (Syn.shift u)).latticeTests t r s
+    (z.read (var 0) (Syn.shift u)).latticeTests t r s (inst2 v.P (var 0) (Syn.shift u))
       (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i))
 
 theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
@@ -39,7 +39,9 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   have eq := z.read_weighted_program d' c K (var 0) (Syn.shift u)
   dsimp only [p] at eq data
   rw [eq] at data
-  exact MotionPair.weighted_tests (v.read_metric d p c K (var 0) (Syn.shift u)) data.andE₁ row
+  have hn := (pos.allOpen.wk.impE Prf.hyp0).andE₂.andE₂
+  exact MotionPair.weighted_tests (v.read_metric d p c K (var 0) (Syn.shift u))
+    (v.read_chart d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u)) hn data.andE₁ row
 
 #print axioms ranked
 

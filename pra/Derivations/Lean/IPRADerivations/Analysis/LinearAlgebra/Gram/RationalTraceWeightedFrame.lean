@@ -75,6 +75,18 @@ end FrameModel
 
 namespace TraceProgram
 
+def columnGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
+  let d := u*h
+  let k := p.g*h
+  let r := z.blocks*h
+  let a := r+r
+  let Y := z.chart.pulled z.motion k h d r
+  let M := z.chart.products Y N h r d
+  integerRect z.coords w a ⋏ le (rank B d w) a ⋏
+    matEq (z.chart.isotropicPair z.motion k h d r) (matMul B z.coords d w a) d a ⋏
+    nonzero (determinant M (r+h)) ⋏ integerRect (matMul z.chart.constraint Y r d (r+h)) r (r+h) ⋏
+    integerRect (matMul z.chart.negPart Y h d (r+h)) h (r+h)
+
 def frameGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
   let T := basisTraceGram p.E p.C h
   let W := traceForm T z.metric u h
@@ -84,14 +96,9 @@ def frameGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
   let a := r+r
   let x := z.chart.weighted T z.blocks h d
   let D := Coordinates.model (blockMetric T p.g h) (scaleMat (natCode N) T h h) k h r
-  let Y := z.chart.pulled z.motion k h d r
-  let M := z.chart.products Y N h r d
   matEq (metricGram W z.motion d d) W d d ⋏
     matEq (metricGram D (x.chart k h d r) (k+h+a) d) W d d ⋏
-    integerRect z.coords w a ⋏ le (rank B d w) a ⋏
-    matEq (z.chart.isotropicPair z.motion k h d r) (matMul B z.coords d w a) d a ⋏
-    nonzero (determinant M (r+h)) ⋏ integerRect (matMul z.chart.constraint Y r d (r+h)) r (r+h) ⋏
-    integerRect (matMul z.chart.negPart Y h d (r+h)) h (r+h)
+    p.columnGeometry z B u w N h
 
 def weightedFrame (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
   let T := basisTraceGram p.E p.C h

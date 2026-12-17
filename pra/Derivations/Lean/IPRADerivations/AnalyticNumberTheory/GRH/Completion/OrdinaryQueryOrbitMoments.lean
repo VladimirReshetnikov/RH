@@ -20,7 +20,8 @@ For mixed pairs a common change of coordinates transports the two
 frame matrices. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
-line. The trace-weighted section supplies both the volume
+line. A single norm similarity supplies the four coordinate maps
+for both motions. The trace-weighted section supplies both the volume
 estimate and the field-linear graph action on the original rows.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
 two independent charts present the same action and compute the lifts
