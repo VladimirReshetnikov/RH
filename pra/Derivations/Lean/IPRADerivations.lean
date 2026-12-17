@@ -18182,6 +18182,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntryProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramLifts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramMixed
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpen
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCases
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTransport

@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceProgramTables
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
@@ -7,11 +7,11 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLis
 
 Use the common dimension comparison once, then shift its consequences
 to each retained row. Check the norm of each nonzero term
-once over the union of both masks. The two trace programs read the integral
-cuts and construct the normalized rows, sharing the level and order.
-The reference moments supply positivity
-of the class count and the computed ranges supply positivity of the
-mark count even if both masks are empty. -/
+once over the union of both masks. Both trace diagrams start from
+the original lift matrices. The selected terms determine the integral
+cuts, and the diagonal index can be checked before the basis changes.
+The reference moments supply positivity of the class count and the
+computed ranges supply positivity of the mark count for empty masks too. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4900000
@@ -40,7 +40,7 @@ open SpreadLinkPrincipal (first second)
 open FinalLevelPlaceCount (fullCount)
 
 open LeanProofs.IPRA.Analysis.RationalMatrixFamilies
-open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow Cut MomentParameters TraceProgram)
+open LeanProofs.IPRA.Analysis.PairedDiscriminants (PairRow Cut MomentParameters TraceDiagram)
 
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
@@ -49,8 +49,8 @@ open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
 open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
-    (S : Fibers.Reference) (p₁ p₂ : TraceProgram 2) (cuts : Cut 2)
-    (lifts : TraceProgram.Lifts 2) (frames : TraceProgram.DiagonalFrames 2)
+    (S : Fibers.Reference) (p₁ p₂ : TraceDiagram 2) (cuts : Cut 2)
+    (lifts : TraceDiagram.Mixed 2) (frames : TraceDiagram.Diagonal 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes extra₁ extra₂ : PTm 1)
@@ -86,8 +86,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let ν := Slots.normData q p d (pw q (succ ρ)) (pw p (succ ρ)) f a (space p d z') (pw q f)
     let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
-    let low := p₁.raw cuts I
-    let high := p₂.raw cuts I'
+    let low := p₁.output true cuts I
+    let high := p₂.output false cuts I'
     let pack := MomentParameters.rowValues k (fullCount σ.leftModulus X) (q*p) (fieldPrime σ j)
     let e₁ := pack extra₁
     let e₂ := pack extra₂

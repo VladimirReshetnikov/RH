@@ -1,0 +1,74 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrames
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftChecks
+
+/-! # Construct the two frame sides from the original block matrices -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 2500000
+set_option maxRecDepth 22000
+
+namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram
+
+open_ipra
+open RationalBlockAlgebraDeterminant (isBlockAlgMat)
+open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalMatrixAlgebra (matEq)
+open RationalMetricGraph (powerBasis)
+open RationalStarAlgebraTraceForm (traceForm basisTraceGram)
+open RationalSymmetricFactorization (symmetric positivePivots)
+open TraceProgram (positive)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {d : TraceDiagram n} {r : PairRow n}
+
+structure Witness (n : ℕ) where
+  frames : TraceProgram.Frames n
+  left : TraceLift.Corrections n
+  right : TraceLift.Corrections n
+
+def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (a : PTm n) :=
+  let h := two*r.f
+  let j := d.blocks*h
+  let V := if mix then d.V else d.U
+  let p := d.atRow mix r
+  let H := p.metric r.N h
+  let J := p.joint h
+  let z := w.frames
+  let X := p.side p.left d.U r.N h
+  let Y := p.side p.right V r.N h
+  p.fieldData h ⋏ powerBasis d.E h ⋏ p.action r.N h d.U ⋏
+    d.left.checks (keys r).left (p.moving d.U r.N h) w.left H J z.O j d.width z.τ p.clearing r.N r.f ⋏
+    d.right.checks (keys r).right (p.moving V r.N h) w.right H J z.O j d.width z.σ p.clearing r.N r.f ⋏
+    isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
+    isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
+    z.forward.valid X Y z.E z.F z.F' j d.width a r.M z.σ ⋏
+    z.back.valid Y X z.E z.F' z.F j d.width a r.M z.τ ⋏ le one d.left.weight
+
+theorem lifts {w : Witness n} {a : PTm n} {mix : Bool}
+    (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.geometry mix r w a) :
+    let h := two*r.f
+    let b := (d.g+one)*h
+    let V := if mix then d.V else d.U
+    let p := d.atRow mix r
+    let z := w.frames
+    let lifted := fun (l : TraceLift n) (x : Side n) τ =>
+      x.lifted (p.target r.N h) (p.metric r.N h) d.U V (p.joint h) z.O b (d.blocks*h)
+        d.width (two*h) τ p.clearing r.M r.N r.f l.kernel (l.image b) l.a (l.m+l.k)
+    (Γ ⊢[PRAAx] p.action r.N h V) →
+    (Γ ⊢[PRAAx] p.frames r z V a ⋏
+      lifted d.left (p.side p.left d.U r.N h) z.τ ⋏ lifted d.right (p.side p.right V r.N h) z.σ) := by
+  intro h b V p z lifted second
+  dsimp only [geometry] at ok
+  ipra_rcases ok as ⟨field,pow,first,left,right,rest⟩
+  have hn := pos.andE₂.andE₂
+  have metric := (TraceProgram.metrics hn field).andE₂.andE₂
+  have x := d.left.lifted (keys r).left (p.moving d.U r.N h) w.left pos.andE₁ pos.andE₂.andE₁
+    (TraceProgram.of_action hn field first).andE₁ first.andE₁ second.andE₁ left metric.andE₁ metric.andE₂
+  have y := d.right.lifted (keys r).right (p.moving V r.N h) w.right pos.andE₁ pos.andE₂.andE₁
+    (TraceProgram.of_action hn field second).andE₁ first.andE₁ second.andE₁ right metric.andE₁ metric.andE₂
+  exact .andI (.andI field (.andI pow (.andI first
+    (.andI x.andE₁.andE₂ (.andI y.andE₁.andE₂ rest))))) (.andI x.andE₂ y.andE₂)
+
+#print axioms lifts
+
+end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram
