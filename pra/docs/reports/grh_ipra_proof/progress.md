@@ -6553,3 +6553,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Recover the opposite tail relation from a kernel condition
 
 [graph_on_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelGraph.lean) recovers all kernel vectors from their final coordinates given a left inverse on the first columns. For k independent columns with k final coordinates the final block is invertible. [reverse_of_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReverseTail.lean) applies this to A [U; I] = B C when A has a left inverse and C lies in such a kernel. The result is solvability with B and A exchanged.
+
+## Remove the opposite tail test from the ordinary mixed cells
+
+[reverse_shared](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedTailReversal.lean) uses the product rows to kill the shared columns and the leading minor to recover them from the last coordinates. [share_of_inclusions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedTails.lean) supplies the dual for the standard frame. The mixed scan now requires one tail test and one final block test per shared cell. Both nonvanishing tests are still present.

@@ -1,13 +1,13 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellChecks
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSharedTailSystems
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedTails
 
 /-! # Cells with a common tail and a shared final block
 
 The cut rank fixes the leading width. Use all remaining standard
 columns in the two shared tails. Only the leading minors enter the
 nonvanishing tests. The inner inverses compute both tails and the
-last block from three image tests. -/
+last block from two image tests and the leading minor. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
@@ -47,7 +47,7 @@ def sharedProducts (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
   let Z := c.products B N h w d
   let M := magnitude (determinant (minorBlock Z m k h) m)
   x.term ≐ zero ⋏ x.minor ≐ pw N h*M ⋏
-    RationalTailSystem.shared B F d m k h ⋏
+    sharedTests B F d m k h ⋏
     nonzero (determinant (minorBlock W m k h) m) ⋏ nonzero (determinant (minorBlock Z m k h) m)
 
 def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
@@ -80,8 +80,8 @@ theorem CellSource.shared_ready (a : p.CellSource Γ l x z s P A u N f X J i)
   rw [a.metric] at iso
   have facts := ok.andE₂.andE₂
   have parts := facts.andE₂.andE₂
-  have systems := parts.andE₁
   have ends := parts.andE₂
+  have systems := share_of_inclusions P N _ a.pos dim width ends.andE₂ parts.andE₁
   exact cell_checks a.hf a.hn a.field a.top a.nx a.inv a.chart a.motion a.pos dim a.ix a.sim.andE₁
     a.lin a.values a.kept image gens a.blocks a.rowWidth a.form width (.eqRefl _) a.clear facts.andE₁
     a.count ok.andE₂.andE₁ a.sim.andE₂ iso a.real.andE₁ a.idx facts.andE₂.andE₁ a.scale
