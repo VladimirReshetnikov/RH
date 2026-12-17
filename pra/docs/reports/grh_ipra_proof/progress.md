@@ -5477,3 +5477,7 @@ The index and factor checks now take a rectangular matrix directly. [Column tran
 ## Supply both ordinary lift volumes from geometric data
 
 [The bordered calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameGeometry.lean) derives nonsingularity from positivity and reads integral frame columns from the span data. [Both lifts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) now use the resulting chart volume estimates in the mixed and diagonal comparisons. The metric, motion, chart and column equations still require actual witnesses. The size and scale estimates and the rank bound remain inputs.
+
+## Obtain the action and the magnitude of a term from the same chart
+
+[The order calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartSizes.lean) reuses the metric equation, the nonzero determinant and both integrality facts of the volume model. It supplies the isometry and block action, the positive minor and the normalized size identity. [The selection proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartRead.lean) transports those conclusions to the program. The input still includes field and real basis data, linearity and identification of the selected action and term, and the scale bound.
