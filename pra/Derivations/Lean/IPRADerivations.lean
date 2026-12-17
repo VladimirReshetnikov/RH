@@ -822,6 +822,11 @@ import IPRADerivations.Algebra.FiniteSeries.UnitLiftTwoStep
 import IPRADerivations.Algebra.FiniteSeries.TowerParameterUnit
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueSquare
 import IPRADerivations.Algebra.FiniteSeries.TowerFourierContract
+import IPRADerivations.Algebra.FiniteSeries.TowerAdicUniqueness
+import IPRADerivations.Algebra.FiniteSeries.TowerEBasis
+import IPRADerivations.Algebra.FiniteSeries.TowerEUniqueness
+import IPRADerivations.Algebra.FiniteSeries.TowerRingIso
+import IPRADerivations.Algebra.FiniteSeries.TowerModuleBasis
 import IPRADerivations.Algebra.FiniteSeries.ScalarAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.TowerRows
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed

@@ -1923,3 +1923,13 @@ Hensel-embedded `E`-coefficients with `residue_inclusion` images (`tower_residue
 and lifts weighted source-row exponential identities in `𝒜' = (ℤ/q)[Y]/(f₀(Y)^D − p U₀)`
 across `tower_source_lift` (`tower_weighted_source_lift`,
 `tower_weighted_source_lift_scalar`).
+
+[TowerAdicUniqueness](TowerAdicUniqueness.lean): coordinatewise `p`-divisibility/reduction bridge (`dvd_of_scale_one_zero`, `scale_one_zero_of_dvd`, `scale_one_eq_of_rem_eq`, `rem_eq_of_scale_one_eq`, `rem_eq_of_scale_basis_eq`, `dvd_of_scale_basis_zero`, `resid_zero_of_mod_p`, `packed_eval_coeff_add`), uniqueness and constructive recovery of `f₀(Y)`-adic digits in a monic packet of degree `D · a` (`packet_adic_digits_unique`, `adicDigitsTable`, `packet_adic_digits_recover`), and Hensel roots/embeddings for arbitrary units `U₀` (`tower_root_unit`, `tower_inclusion_unit`, `tower_root_unit_of_residue_inv`, `tower_inclusion_unit_of_residue_inv`).
+
+[TowerEBasis](TowerEBasis.lean): power-shift difference between `Y` and `W = Y + X · C` (`packedEvalShiftDiff`, `packed_eval_shift_diff`), `E`-linear tower evaluation (`towerEImages`, `towerEEval`, `tower_e_images_at`, `tower_e_eval_congr`, `tower_e_eval_reduced`, `tower_e_eval_zero`, `tower_e_eval_add`, `tower_e_eval_scale`, `tower_e_prefix_succ`), and constructive `k`-pass `D`-step `E`-basis coordinate extractor (`towerEDigits`, `tower_e_expansion`, `tower_e_digits_reduced`).
+
+[TowerEUniqueness](TowerEUniqueness.lean): residue transport of `E`-images (`tower_e_image_residue`), mod-`p` annihilation (`tower_e_zero_mod_p_of_res`, `tower_e_zero_mod_p`), and Hensel-lifted `ℤ/p^k` uniqueness and round-trip recovery of `E`-basis coordinates (`tower_e_unique_zero`, `tower_e_unique`, `tower_e_digits_eval`).
+
+[TowerRingIso](TowerRingIso.lean): coefficient-homomorphism transport of `towerMul` (`jet_map_tower_mul`), ring isomorphism `E[X]/(X^D − p u_E) ≅ 𝒜'` on `towerEEval` and `towerEDigits` (`tower_e_eval_act`, `tower_e_eval_mul`, `tower_e_digits_add`, `tower_e_digits_scale`, `tower_e_digits_act`, `tower_e_digits_mul`), and explicit `X`-carry shift rules (`towerShiftX`, `tower_e_eval_shift_X`, `tower_e_digits_mul_X`, `tower_e_digits_mul_X_general`).
+
+[TowerModuleBasis](TowerModuleBasis.lean): general-unit commutative residue square at arbitrary truncation `1 ≤ I ≤ D` (`tower_root_residue_unit`, `tower_inclusion_residue_square_unit`), truncation residue compatibility (`tower_e_digits_residue`, `tower_base_residue_hom`, `tower_e_digits_residue_mul`), and the general-`k` `E`-module base retraction (`towerBaseRetract`, `tower_base_retraction`).
