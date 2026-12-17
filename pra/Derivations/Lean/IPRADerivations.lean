@@ -18280,6 +18280,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceHyperChart
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceAmbientChart
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeChart
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceClearedPlane
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceIntegralCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests

@@ -6043,3 +6043,7 @@ Both new modules were elaborated alone against cached imports, exit 0, no warnin
 [tower_root_residue, tower_inclusion_residue](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerRootResidue.lean): the exact root W of f₀ in the tower packet (from `tower_root_separable`) has residue y in k = (ℤ/p)[y]/(f₀), because W = Y + X·C and the residue of X is zero (`tower_residue_shift`); hence the residue of e(W) is the reduced vector of e modulo p for every sequence e of length a. The composite E → 𝒜′ → k of `tower_inclusion_separable` with the residue map is the reduction of coefficients modulo p.
 
 Both modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `vector_multiple_of_residue_zero`, `packet_unit_lift`, `tower_root_residue`, `tower_inclusion_residue`.
+
+## Derive both integrality tests from integral columns
+
+The [last coordinate of the plane change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceClearedPlane.lean) has numerator x + Ny independently of the similarity. [integral_products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceIntegralCoordinates.lean) proves the two integrality conclusions used by the frame determinant for any integral column matrix. It remains to relate the inverse chart columns to the transported lattice.
