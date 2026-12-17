@@ -7482,3 +7482,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Prove the cyclic laws with separate labels for each generator
 
 [Iteration](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedIteration.lean) reads each destination and the product along its path. [A cyclic label](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedLabels.lean) advancing by one modulo the period forces every return time to be divisible by that period. Thus all the intermediate powers have trace zero. [The cyclic laws](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedCycles.lean) now follow from commuting squares, the final returns with identity products, and one labelling per generator. No mixed orbit length is needed.
+
+## Remove the three global cyclic hypotheses from selection
+
+[The computed transfer lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassActions.lean) use the same data and indexing as the class generators. [`tested_actions`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) now takes a local square for each pair, a return with identity product for each full period, and an advancing label per generator. It derives commutation, periodicity and the orbit trace bound. The class data, projection and orbit estimates and the initial local clearing bound still need to be instantiated.

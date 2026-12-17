@@ -284,19 +284,20 @@ theorem tested_source (Z ρ u : PTm 1)
     firstPlace otherPlace ref orbit Z ρ u eq inv sim pos primeℓ dim room inputs form
     (budget_before_translations primeℓ all.andE₂.andE₁ gauged translate cost)
 
-open SpreadColumnBasis (Measurement validActions classActions supportedFamily permutations_of_code
+open SpreadColumnBasis (Measurement validActions classActions actionCycles action_laws supportedFamily permutations_of_code
   permutation_invariant permutation_gauges ranks_of_inputs)
 open RationalIndependentColumns (measuredMetric measured_scaled)
 
-omit iso in
+omit iso e per trace in
 /-- The same class moves control the lengths and all local translates.
+Cyclic labels, local squares and returns supply the rank estimate.
 One projected cost remains per prime. The chosen metric on the measured
 space agrees with the scaled target metric on the image. -/
 theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
     (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
     (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
     (primeℓ : Γ ⊢[PRAAx] prime ℓ)
-    {shape rows c r k₀ h a Y X C Q tags K : PTm 1}
+    {shape rows c r k₀ h a Y X C Q tags K coordinates : PTm 1}
     (dim : Γ ⊢[PRAAx] s ≐ sumWidth shape rows c r)
     (cell : Γ ⊢[PRAAx] lt c (tableSize shape))
     (occupied : Γ ⊢[PRAAx] le one (length (familyAt shape rows c)))
@@ -306,6 +307,7 @@ theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
     (form : Γ ⊢[PRAAx] matEq (sumMetric shape rows c r) (metricGram G Z m s) s s)
     (valid : Γ ⊢[PRAAx] validActions shape rows c k₀ f r tags K f)
     (code : Γ ⊢[PRAAx] T ≐ classActions shape rows c k₀ f r tags K f)
+    (cycles : Γ ⊢[PRAAx] actionCycles shape rows c k₀ f r tags K f coordinates z)
     (checks : Γ ⊢[PRAAx] supportedFamily ℓ shape rows c C Q k₀ f r tags K f)
     (read : Γ ⊢[PRAAx] target.checks U ℓ R L m N y)
     (metric : Γ ⊢[PRAAx] matEq
@@ -320,6 +322,8 @@ theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
     (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L
       (multiply u price) β pool s) := by
   intro P test V pool price J cost
+  have laws := action_laws dim valid code cycles
+  ipra_rcases laws as ⟨e,per,trace⟩
   have g := permutations_of_code valid code
   have inv := permutation_invariant cell occupied dim g form
   have gauged := permutation_gauges cell occupied dim g primeℓ (ranks_of_inputs inputs) checks

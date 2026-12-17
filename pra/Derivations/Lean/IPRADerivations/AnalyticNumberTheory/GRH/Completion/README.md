@@ -51,6 +51,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Construct the class generator](SpreadBasisClassGenerator.lean) and [the entire generator list](SpreadBasisClassActions.lean) from tagged transfers. [Use the same family for metric and local tests](SpreadBasisPermutationFamily.lean).
 [Transport the class action to a rectangular measurement](SpreadBasisMeasurement.lean) using local integral maps both ways.
 [Select from the computed class actions](SpreadCyclicOrbitTests.lean) with a metric induced by the target measurement.
+[Read the cyclic laws from the small transfers](SpreadBasisClassActions.lean) and one residue label for each generator.
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
