@@ -7045,3 +7045,7 @@ When the origin is the identity and the action uses the same table, [each matrix
 This is the first ingredient of a change of precision for the cleared curve coordinate, whose entry of index i is the weight p^i/i! times a row of the curve history. The transport of the history along a reduction of the modulus is not written: the existing lemmas (`curve_map_prefix`, `jet_map_curve_y`) are stated for maps that keep the modulus.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`).
+
+## Translate the ranks of the retained simultaneous tuples
+
+[The joint identity has rank zero and the list is nonempty](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeEnumeration.lean). Selection and ranking undo one another on the retained indices and valid codes. [Transport both multiplication directions through this correspondence](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeRanks.lean) to get bounded permutations on the list itself. The slot action must still read these codes and choose the two starting frames.
