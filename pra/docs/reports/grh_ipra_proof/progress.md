@@ -6497,3 +6497,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Read two section programs and recover a ranked mixed entry
 
 [section_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionMixed.lean) accepts the two verified graph lifts with independent section and generator data. It derives the pairing corrections and returns the mixed rank estimate on the normalized row. [read_section_program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionProgram.lean) computes both section programs at the address used by the row. The joint lift checks, section witnesses, motion data and the implication for equal actions must still be supplied for each retained mixed pair.
+
+## Preserve the joint equations when installing different sections
+
+[section_equations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionJoint.lean) proves that the joint equations do not depend on the two section matrices. [maps_of_sections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeTransitions.lean) constructs the two transitions from any sections witnessing the actions. Together they give section_joint for separately chosen lifts, with the stored image tests, cell rank bounds, source reductions and trace similarity. The individual lift checks and the equal-action implication remain to be supplied in the mixed scan.
