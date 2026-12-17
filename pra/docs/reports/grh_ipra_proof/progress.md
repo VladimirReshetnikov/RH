@@ -6769,3 +6769,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Screen trace terms before forming pairs
 
 [The matrix screen](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixScreen.lean) keeps existing indices and labels. [surviving](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreen.lean) gives the character tests and the original amplitude code for each nonzero screened term. The header follows the shared index in the input. The [output equality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreen.lean) requires only cancellation of the discarded sum at that output and label. It does not establish this cancellation for the ordinary family.
+
+## Compute the three cut entries from one motion
+
+[read_character](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenRead.lean) supplies the character tests on either side of a retained pair using the two original term indices. [evaluated](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenCut.lean) calculates the rank, coupled term and minor size before pairing. The term payload now includes the level, multiplication table and conjugation. These values must agree with the common order of the scan.
