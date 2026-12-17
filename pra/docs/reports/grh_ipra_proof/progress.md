@@ -6637,3 +6637,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Exclude common columns supported below the cut on just one side
 
 [shorten_all](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagSupport.lean) removes all later blocks of a common family when vanishing of the right leading coefficient implies vanishing of the left. [CellSource.disjoint_at_cut](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagSupport.lean) derives this implication from the trace comparison. A standard prefix below the computed cut can meet the whole moving frame only with zero standard coefficients. To conclude minor nonvanishing we still need to turn a kernel family into such a relation.
+
+## Use the computed cut on the inverse frame
+
+[transport_prefix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixTransport.lean) restricts the image equation to the shorter list. [CellSource.pull_disjoint and CellSource.pull_full_disjoint](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCutPull.lean) exclude relations for the inverse frame used in the product. In the smaller case, pull_tail also gives a single span equation through the final block.
