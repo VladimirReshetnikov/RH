@@ -6693,3 +6693,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Construct isometries from mutually adjoint square-zero maps
 
 [isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayley.lean) uses the equal Gram matrices of the two Cayley factors. For M² = N² = NM = 0, [lift_inverse and transform_apply](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleySquareZero.lean) give a polynomial inverse and compute the action on every column killed by N. Application to the common field shear still requires the adjoint and isotropy calculations.
+
+## Extend a square-zero shear without doubling its action
+
+[adjoint_isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyAdjoint.lean) supplies the opposite map from a nonsingular symmetric form. [shear_isometry and shear_apply](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyShear.lean) apply this construction to M/2. When M² = 0 and its image is isotropic the isometry acts by X ↦ X + MX on columns perpendicular to that image. The common flag application still needs the two factorizations and field linearity.

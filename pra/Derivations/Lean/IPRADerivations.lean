@@ -18593,6 +18593,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFieldFlagComparis
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCharacterTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayley
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleySquareZero
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleyAdjoint
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleyShear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
