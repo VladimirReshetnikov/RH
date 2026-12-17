@@ -6417,3 +6417,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Move the weight to the retained coordinates
 
 [restrict_weight](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalWeightRestriction.lean) commutes the initial and final row selection past a weight respecting the three summands. [retained_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRetainedWeight.lean) uses the field width and the retained width to compute the omitted block count. The mixed pairing becomes the negative of the retained trace weight times the original subframe. This leaves the absolute determinant of that product and the subframe normalization.
+
+## Compute the original bordered determinant of the trace lists
+
+[repeated_border and retained_volume](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRetainedVolume.lean) compute the determinant magnitudes of the border and the mixed pairing. If the absolute subframe determinant is m N^h, [list_border](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceListBorder.lean) gives the full magnitude (N^h Δ)² m² Δ^(t+t), where Δ is the absolute trace determinant and t is the retained field width. In the case of shared final columns, shared_border obtains m from the leading minor assuming integrality and preservation of a nonsingular form on the last coordinates. Application to the source still requires the trace lattice and its motion.
