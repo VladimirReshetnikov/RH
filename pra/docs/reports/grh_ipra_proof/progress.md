@@ -6489,3 +6489,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Use either section in either frame transition
 
 [hasSection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceActionSection.lean) asks for an action equation and a matrix in the joint kernel with invertible projection. Both the weighted frame and complementary plane constructions provide this data. [frame_transitions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameTransitions.lean) now uses two such sections independently, with the same reduction, projection, and field hypotheses as before. The existing weighted scan specializes the new result. The mixed pairing identity and the choice of section in the scans still need to be generalized.
+
+## Compare mixed actions without a full product hypothesis
+
+[graph_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedDifference.lean) accepts the two graph equations, the trace chart identity, an isometry and the transition equation. The original weighted difference is a specialization. [section_comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionComparison.lean) uses independently chosen sections to recover the correction matrices and the field linearity tests of the mixed comparison on the original lattice. This still requires the source similarity, linearity and motion data, and the two lifts need to be installed in the scan.
