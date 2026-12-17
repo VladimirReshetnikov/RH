@@ -5581,3 +5581,7 @@ The [rotated reference rows](../../../Derivations/Lean/IPRADerivations/Analysis/
 ## Construct the ordinary five-factor cyclotomic order
 
 [Tensor products of trace orders](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrderTables.lean) give the [ordinary tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCyclotomicOrder.lean) for conductor q = 2^(a+2) · 3^(b+1) · 5 · 7 · 11. For arbitrary a,b the dimension is φ(q), both the dual row count and scale are q/2, and the binary factor gives an imaginary unit. This supplies the cyclotomic part of the proposed order. The quadratic factor and field proof for the enlarged algebra remain open.
+
+## Share the small matrix calculations used by the quadratic block
+
+The [four-entry equality test and three-row Gram formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianSmallTables.lean) and [integrality and multiplication tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianSmallProducts.lean) now live with the general linear algebra. The ordinary block and adjugate computations use them. These computations concern the target matrices. The multiplication table for the order still needs to produce that trace pairing.

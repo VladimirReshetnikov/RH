@@ -18829,6 +18829,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLevelLattice
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.BezoutCombination
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallTables
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallProducts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianBezout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms

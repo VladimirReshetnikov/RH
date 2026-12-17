@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallProducts
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianKroneckerDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborDeterminantDivisor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryBlock
@@ -122,27 +123,7 @@ private theorem adjBlock11 : Γ ⊢[PRAAx] cell adjBlock one one ≐ naturalPoin
     ((RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl one))).eqTrans
       (RationalArithmetic.select_one _ _ _ (.eqRefl one)))
 
-private theorem cellc (A : PTm n) {i j a b : PTm n} (hi : Γ ⊢[PRAAx] i ≐ a)
-    (hj : Γ ⊢[PRAAx] j ≐ b) : Γ ⊢[PRAAx] cell A i j ≐ cell A a b := by
-  ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl A, hi, hj]
-
-private theorem integerCells_two {A : PTm n}
-    (h00 : Γ ⊢[PRAAx] isIntCell (cell A zero zero))
-    (h01 : Γ ⊢[PRAAx] isIntCell (cell A zero one))
-    (h10 : Γ ⊢[PRAAx] isIntCell (cell A one zero))
-    (h11 : Γ ⊢[PRAAx] isIntCell (cell A one one)) :
-    Γ ⊢[PRAAx] integerCells A two := by
-  unfold integerCells
-  ipra_enter [hi] with [h00, h01, h10, h11] using [subst_integerRow, subst_cell, subst_isIntCell]
-  unfold integerRow
-  ipra_enter [hj] with [hi, h00, h01, h10, h11] using [subst_cell, subst_isIntCell]
-  ipra_rcases lt_two_cases hi as iz | io with [hj, h00, h01, h10, h11]
-  · ipra_rcases lt_two_cases hj as jz | jo with [iz, h00, h01, h10, h11]
-    · exact isIntCell_congr (cellc _ iz jz).eqSymm h00
-    · exact isIntCell_congr (cellc _ iz jo).eqSymm h01
-  · ipra_rcases lt_two_cases hj as jz | jo with [io, h00, h01, h10, h11]
-    · exact isIntCell_congr (cellc _ io jz).eqSymm h10
-    · exact isIntCell_congr (cellc _ io jo).eqSymm h11
+open GaussianSmallTables (integerCells_two prod_cell2)
 
 theorem integerCells_block : Γ ⊢[PRAAx] integerCells block two :=
   integerCells_two
@@ -157,17 +138,6 @@ theorem integerCells_adjBlock : Γ ⊢[PRAAx] integerCells adjBlock two :=
     (isIntCell_congr adjBlock01.eqSymm (isIntCell_qnegative (isIntCell_natural one)))
     (isIntCell_congr adjBlock10.eqSymm (isIntCell_qnegative (isIntCell_natural one)))
     (isIntCell_congr adjBlock11.eqSymm (isIntCell_natural two))
-
-private theorem prod_cell2 (A B a b : PTm n) (ha : Γ ⊢[PRAAx] lt a two) (hb : Γ ⊢[PRAAx] lt b two) :
-    Γ ⊢[PRAAx] cell (matrixProduct A B two) a b ≐
-      qadd (qadd qzero (qmul (cell A a zero) (cell B zero b))) (qmul (cell A a one) (cell B one b)) := by
-  refine (product_lookup A B two a b ha hb).eqTrans ?_
-  have e0 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody one (scalarData A B a b) ≐
-      qadd qzero (qmul (cell A a zero) (cell B zero b)) :=
-    (GaussianRationalFiniteSum.sum_succ scalarBody zero (scalarData A B a b)).eqTrans
-      (qadd_congr (GaussianRationalFiniteSum.sum_zero scalarBody _) (scalar_body_at A B a b zero))
-  exact (GaussianRationalFiniteSum.sum_succ scalarBody one (scalarData A B a b)).eqTrans
-    (qadd_congr e0 (scalar_body_at A B a b one))
 
 theorem block_mul_adjBlock :
     Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct block adjBlock two)

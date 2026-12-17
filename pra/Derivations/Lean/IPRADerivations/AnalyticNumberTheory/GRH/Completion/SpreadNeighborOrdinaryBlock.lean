@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCancellation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Core.LogicTactics
@@ -21,53 +21,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborOrdinaryBlock
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qmul qadd qzero ofGaussian subst_ofGaussian)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalConjugation (point point_congr)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
-open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at)
-open GaussianRationalRightMapRank (right_map_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open ComplexLogarithmRemainder (code subst_code)
-open SpreadOrthogonalProjector (adjoint adjoint_at gram)
-open SpreadMatrixTrace (same subst_same)
+open SpreadOrthogonalProjector (gram)
+open SpreadMatrixTrace (same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ### Small indices -/
-
-theorem lt_two_cases {i : PTm n} (h : Γ ⊢[PRAAx] lt i two) :
-    Γ ⊢[PRAAx] (i ≐ zero) ⋎ (i ≐ one) :=
-  .orE (lt_succ_cases h)
-    (.orE (lt_succ_cases (Prf.hyp0 : (lt i one) :: Γ ⊢[PRAAx] lt i one))
-      (lt_zero_absurd _ Prf.hyp0) (.orI₁ Prf.hyp0))
-    (.orI₂ Prf.hyp0)
-
-private theorem cellc (A : PTm n) {i j a b : PTm n} (hi : Γ ⊢[PRAAx] i ≐ a)
-    (hj : Γ ⊢[PRAAx] j ≐ b) : Γ ⊢[PRAAx] cell A i j ≐ cell A a b := by
-  ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl A, hi, hj]
-
-/-- A table equality on a two by two square follows from its four entries. -/
-theorem same_of_cells {A B : PTm n}
-    (h00 : Γ ⊢[PRAAx] cell A zero zero ≐ cell B zero zero)
-    (h01 : Γ ⊢[PRAAx] cell A zero one ≐ cell B zero one)
-    (h10 : Γ ⊢[PRAAx] cell A one zero ≐ cell B one zero)
-    (h11 : Γ ⊢[PRAAx] cell A one one ≐ cell B one one) :
-    Γ ⊢[PRAAx] same A B two two := by
-  unfold same
-  ipra_enter [hi] with [h00,h01,h10,h11] using [subst_cell]
-  unfold SpreadMatrixTrace.row
-  ipra_enter [hj] with [hi,h00,h01,h10,h11] using [subst_cell]
-  ipra_rcases lt_two_cases hi as iz | io with [hj,h00,h01,h10,h11]
-  · ipra_rcases lt_two_cases hj as jz | jo with [iz,h00,h01,h10,h11]
-    · exact (cellc _ iz jz).eqTrans (h00.eqTrans (cellc _ iz jz).eqSymm)
-    · exact (cellc _ iz jo).eqTrans (h01.eqTrans (cellc _ iz jo).eqSymm)
-  · ipra_rcases lt_two_cases hj as jz | jo with [io,h00,h01,h10,h11]
-    · exact (cellc _ io jz).eqTrans (h10.eqTrans (cellc _ io jz).eqSymm)
-    · exact (cellc _ io jo).eqTrans (h11.eqTrans (cellc _ io jo).eqSymm)
-
-/-! ### The Gram table of a frame with three rows -/
+alias lt_two_cases := LeanProofs.IPRA.Foundations.BackwardViability.bit_of_lt_two
+alias same_of_cells := GaussianSmallTables.same_of_cells
+alias gram_cell3 := GaussianSmallTables.gram_cell3
+alias gram_value := GaussianSmallTables.gram_value
 
 private theorem l02 : Γ ⊢[PRAAx] lt (zero : PTm n) two := by ipra_le!
 private theorem l12 : Γ ⊢[PRAAx] lt (one : PTm n) two := by ipra_le!
@@ -75,46 +40,10 @@ private theorem l03 : Γ ⊢[PRAAx] lt (zero : PTm n) (succ two) := by ipra_le!
 private theorem l13 : Γ ⊢[PRAAx] lt (one : PTm n) (succ two) := by ipra_le!
 private theorem l23 : Γ ⊢[PRAAx] lt (two : PTm n) (succ two) := by ipra_le!
 
-theorem gram_cell3 (A a b : PTm n) (ha : Γ ⊢[PRAAx] lt a two) (hb : Γ ⊢[PRAAx] lt b two) :
-    Γ ⊢[PRAAx] cell (gram A (succ two) two) a b ≐
-      qadd (qadd (qadd qzero (qmul (point (cell A zero a)) (cell A zero b)))
-        (qmul (point (cell A one a)) (cell A one b))) (qmul (point (cell A two a)) (cell A two b)) := by
-  have t : ∀ r : PTm n, (Γ ⊢[PRAAx] lt r (succ two)) →
-      (Γ ⊢[PRAAx] inst2 scalarBody r (scalarData (adjoint A (succ two) two) A a b) ≐
-        qmul (point (cell A r a)) (cell A r b)) :=
-    fun r hr => (scalar_body_at _ _ _ _ _).eqTrans
-      (qmul_congr (adjoint_at A (succ two) two r a hr ha) (.eqRefl _))
-  have e0 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody one (scalarData (adjoint A (succ two) two) A a b) ≐
-      qadd qzero (qmul (point (cell A zero a)) (cell A zero b)) :=
-    (GaussianRationalFiniteSum.sum_succ scalarBody zero _).eqTrans
-      (qadd_congr (GaussianRationalFiniteSum.sum_zero scalarBody _) (t zero l03))
-  have e1 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody two (scalarData (adjoint A (succ two) two) A a b) ≐
-      qadd (qadd qzero (qmul (point (cell A zero a)) (cell A zero b)))
-        (qmul (point (cell A one a)) (cell A one b)) :=
-    (GaussianRationalFiniteSum.sum_succ scalarBody one _).eqTrans (qadd_congr e0 (t one l13))
-  have e2 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody (succ two) (scalarData (adjoint A (succ two) two) A a b) ≐
-      qadd (qadd (qadd qzero (qmul (point (cell A zero a)) (cell A zero b)))
-        (qmul (point (cell A one a)) (cell A one b))) (qmul (point (cell A two a)) (cell A two b)) :=
-    (GaussianRationalFiniteSum.sum_succ scalarBody two _).eqTrans (qadd_congr e1 (t two l23))
-  exact (right_map_cell (adjoint A (succ two) two) A two (succ two) two a b ha hb).eqTrans e2
-
-theorem gram_value {A a b c0 c1 c2 d0 d1 d2 v : PTm n}
-    (ha : Γ ⊢[PRAAx] lt a two) (hb : Γ ⊢[PRAAx] lt b two)
-    (e0 : Γ ⊢[PRAAx] cell A zero a ≐ c0) (e1 : Γ ⊢[PRAAx] cell A one a ≐ c1)
-    (e2 : Γ ⊢[PRAAx] cell A two a ≐ c2)
-    (f0 : Γ ⊢[PRAAx] cell A zero b ≐ d0) (f1 : Γ ⊢[PRAAx] cell A one b ≐ d1)
-    (f2 : Γ ⊢[PRAAx] cell A two b ≐ d2)
-    (h : Γ ⊢[PRAAx] qadd (qadd (qadd qzero (qmul (point c0) d0)) (qmul (point c1) d1))
-      (qmul (point c2) d2) ≐ v) :
-    Γ ⊢[PRAAx] cell (gram A (succ two) two) a b ≐ v :=
-  (gram_cell3 A a b ha hb).eqTrans ((qadd_congr (qadd_congr (qadd_congr (.eqRefl _)
-    (qmul_congr (point_congr e0) f0)) (qmul_congr (point_congr e1) f1))
-    (qmul_congr (point_congr e2) f2)).eqTrans h)
-
 /-! ### The tables -/
 
 /-- The Gaussian integer `a + b i`. -/
-def gi (a b : PTm n) : PTm n := ofGaussian (code (ZT.ofNat a) (ZT.ofNat b)) one
+abbrev gi (a b : PTm n) := GaussianSmallTables.gi a b
 
 def reEntry (r j : PTm n) : PTm n :=
   monus one r + j*(num 9*(r*monus two r) + num 64*monus r one)
@@ -124,9 +53,7 @@ def imEntry (r j : PTm n) : PTm n :=
 
 def blockValue (i j : PTm n) : PTm n := one + monus one i*monus one j + num 4619*(i*j)
 
-theorem subst_gi {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (gi a b) = gi (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [gi,subst_ofGaussian,subst_code,ZT.subst,ZT.ofNat,one,PTm.subst_succ,PTm.subst_zero]
+alias subst_gi := GaussianSmallTables.subst_gi
 
 ipra_subst reEntry
 ipra_subst imEntry
@@ -145,14 +72,12 @@ def block : PTm n := table blockBody two two zero
 ipra_subst primal [subst_table]
 ipra_subst block [subst_table]
 
-theorem gi_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] gi a b ≐ gi a' b' := by
-  ipra_congr (gi (var 0) (var 1) : PTm 2) with [ha, hb] using [subst_gi]
+alias gi_congr := GaussianSmallTables.gi_congr
 
 theorem primal_at (r j : PTm n) (hr : Γ ⊢[PRAAx] lt r (succ two)) (hj : Γ ⊢[PRAAx] lt j two) :
     Γ ⊢[PRAAx] cell primal r j ≐ gi (reEntry r j) (imEntry r j) := by
   refine (table_lookup _ _ _ _ _ _ hr hj).eqTrans ?_
-  ipra_eval [inst3,primalBody,subst_gi,subst_reEntry,subst_imEntry]
+  ipra_eval [inst3,primalBody,gi,subst_gi,subst_reEntry,subst_imEntry]
 
 theorem block_at (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j two) :
     Γ ⊢[PRAAx] cell block i j ≐ naturalPoint (blockValue i j) := by
@@ -233,9 +158,7 @@ theorem primal11 : Γ ⊢[PRAAx] cell (primal : PTm n) one one ≐ gi (num 9) ze
 theorem primal21 : Γ ⊢[PRAAx] cell (primal : PTm n) two one ≐ gi (num 64) (num 19) :=
   (primal_at _ _ l23 l12).eqTrans (gi_congr re21 im21)
 
-private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
+open GaussianSmallTables (natural_congr)
 
 private theorem value00 : Γ ⊢[PRAAx] blockValue (zero : PTm n) zero ≐ two := by
   unfold blockValue
@@ -268,22 +191,22 @@ theorem block11 : Γ ⊢[PRAAx] cell (block : PTm n) one one ≐ naturalPoint (n
 theorem gram00 : Γ ⊢[PRAAx] cell (gram (primal : PTm n) (succ two) two) zero zero ≐
     naturalPoint two :=
   gram_value l02 l02 primal00 primal10 primal20 primal00 primal10 primal20
-    (by unfold gi naturalPoint; ipra_gauss_eq)
+    (by unfold gi GaussianSmallTables.gi naturalPoint; ipra_gauss_eq)
 
 theorem gram01 : Γ ⊢[PRAAx] cell (gram (primal : PTm n) (succ two) two) zero one ≐
     naturalPoint one :=
   gram_value l02 l12 primal00 primal10 primal20 primal01 primal11 primal21
-    (by unfold gi naturalPoint; ipra_gauss_eq)
+    (by unfold gi GaussianSmallTables.gi naturalPoint; ipra_gauss_eq)
 
 theorem gram10 : Γ ⊢[PRAAx] cell (gram (primal : PTm n) (succ two) two) one zero ≐
     naturalPoint one :=
   gram_value l12 l02 primal01 primal11 primal21 primal00 primal10 primal20
-    (by unfold gi naturalPoint; ipra_gauss_eq)
+    (by unfold gi GaussianSmallTables.gi naturalPoint; ipra_gauss_eq)
 
 theorem gram11 : Γ ⊢[PRAAx] cell (gram (primal : PTm n) (succ two) two) one one ≐
     naturalPoint (num 4620) :=
   gram_value l12 l12 primal01 primal11 primal21 primal01 primal11 primal21
-    (by unfold gi naturalPoint; ipra_gauss_eq)
+    (by unfold gi GaussianSmallTables.gi naturalPoint; ipra_gauss_eq)
 
 /-- **The trace block of the ordinary discriminant is the Gram table of the frame.** -/
 theorem block_gram :
