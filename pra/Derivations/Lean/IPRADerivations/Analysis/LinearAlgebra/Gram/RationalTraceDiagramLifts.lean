@@ -39,7 +39,7 @@ def frames (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let p := d.atRow mix r
   w.pair.frames (p.side p.left d.U r.N h) (p.side p.right V r.N h) ((d.g+one)*h) d.width (w.u*h)
 
-def jointData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
+def jointEquations (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let h := two*r.f
   let j := d.blocks*h
   let V := if mix then d.V else d.U
@@ -51,7 +51,10 @@ def jointData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) 
   let Y := p.side p.right V r.N h
   isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
-    w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) (w.u*h) r.M
+    w.pair.equations X Y H d.U V ((d.g+one)*h) j d.width (two*h) (w.u*h)
+
+def jointData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
+  w.pair.reductions r.M (w.u*(two*r.f)) ⋏ d.jointEquations mix r w
 
 def latticeData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let V := if mix then d.V else d.U
@@ -93,8 +96,8 @@ theorem lifts_of_checks {w : Witness n} {mix : Bool} (pos : Γ ⊢[PRAAx] positi
     (Γ ⊢[PRAAx] checked d.right (keys r).right w.right w.pair.forward V) →
     (Γ ⊢[PRAAx] d.bothLifted mix r w) := by
   intro h V p z checked field top left right
-  dsimp only [jointData] at joint
-  ipra_rcases joint as ⟨alg,int,embed,sym,piv,pair⟩
+  dsimp only [jointData,jointEquations] at joint
+  ipra_rcases joint as ⟨red,alg,int,embed,sym,piv,pair⟩
   have hn := pos.andE₂.andE₂
   have checks := right.andE₂
   unfold TraceLift.checks at checks
@@ -109,7 +112,7 @@ theorem lifts_of_checks {w : Witness n} {mix : Bool} (pos : Γ ⊢[PRAAx] positi
   have y := d.right.lifted (keys r).right (p.moving V r.N h) w.right pos.andE₁ pos.andE₂.andE₁
     (TraceProgram.of_action hn field second).andE₁ first.andE₁ second.andE₁ right.andE₂ metric.andE₁ metric.andE₂
   have moves := FramePair.valid (x := p.side p.left d.U r.N h) (y := p.side p.right V r.N h)
-    (p := w.pair) x.andE₂.andE₁ y.andE₂.andE₁ pair
+    (p := w.pair) x.andE₂.andE₁ y.andE₂.andE₁ (.andI red pair)
   have rest := Prf.andI alg (.andI int (.andI embed (.andI sym (.andI piv
     (.andI moves.andE₁ (.andI moves.andE₂ weight))))))
   refine .andI second ?_
@@ -121,7 +124,7 @@ theorem lifts {w : Witness n} {mix : Bool}
     Γ ⊢[PRAAx] d.bothLifted mix r w := by
   dsimp only [geometry,latticeData] at ok
   ipra_rcases ok as ⟨order,scale,weights,gl,gr,joint⟩
-  have pair := joint.andE₂.andE₂.andE₂.andE₂.andE₂
+  have pair := Prf.andI joint.andE₁ joint.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
   have data := TraceProgram.of_order r.N order
   ipra_rcases data as ⟨field,top,real⟩
   have hn := pos.andE₂.andE₂

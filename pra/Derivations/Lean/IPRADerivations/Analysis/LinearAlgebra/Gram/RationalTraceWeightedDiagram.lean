@@ -48,7 +48,7 @@ theorem weighted_lifts {w : Witness n} {mix : Bool}
   ipra_rcases ok as ⟨gl,gr,joint⟩
   ipra_rcases TraceProgram.of_order r.N order as ⟨field,top,real⟩
   have hn := pos.andE₂.andE₂
-  have pair := joint.andE₂.andE₂.andE₂.andE₂.andE₂
+  have pair := Prf.andI joint.andE₁ joint.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
   have cols := TraceProgram.frame_columns pair
   have left := TraceProgram.weighted_checks (x := (keys r).left) (l := d.left)
     pos.andE₁ hn field top real cols.andE₁ scale.andE₁ (.eqRefl _) fit.andE₁ gl

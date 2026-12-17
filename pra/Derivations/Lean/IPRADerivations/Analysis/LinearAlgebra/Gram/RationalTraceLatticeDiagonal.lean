@@ -17,13 +17,13 @@ open_ipra
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 structure DiagonalAttachments (n : ℕ) where
-  lifts : Attachments n
+  lifts : LatticeInputs n
   first : EntryIndex n
   second : EntryIndex n
 
 def MotionPair.diagonal (z : MotionPair n) (r : PairRow n)
     (X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
-  ⟨(z.weightedFrame (two*r.f) s.lifts).witness X q D i, s.first, s.second⟩
+  ⟨(z.weightedFrame (two*r.f) (s.lifts.attach z r)).witness X q D i, s.first, s.second⟩
 
 theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
     (X q D i b P : PTm n) (s : DiagonalAttachments n)
@@ -43,7 +43,7 @@ theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
   subst t
   ipra_rcases data as ⟨order,scale,weights⟩
   have rows := MotionPair.weighted_data (mix := false) (d := base)
-    metric chart transport size good.andE₂.andE₂ order norm test.andE₁
+    metric chart transport size good.andE₂.andE₁ good.andE₂.andE₂ order norm test.andE₁
   have lifted := weighted_lifts (w := a.toWitness) good fit rows order scale weights
   ipra_rcases lifted as ⟨_,_,left,right,both⟩
   exact diagonal_of_lifts (z := a) good both test.andE₂ left right

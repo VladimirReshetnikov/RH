@@ -31,12 +31,18 @@ def frames (p : FramePair n) (x y : Side n) (b t d : PTm n) : TraceProgram.Frame
   ⟨p.O, p.E, p.left.project p.projection t d, p.right.project p.projection t d, p.back.index d, p.forward.index d,
     (p.forward.assemble x b).build p.left p.right d, (p.back.assemble y b).build p.right p.left d⟩
 
-def checks (p : FramePair n) (x y : Side n) (H U V b j t e d M : PTm n) :=
+def equations (p : FramePair n) (x y : Side n) (H U V b j t e d : PTm n) :=
   let z := p.frames x y b t d
-  p.left.reduced p.reduction M d ⋏ p.right.reduced p.reduction M d ⋏ integerRect p.E d j ⋏
+  integerRect p.E d j ⋏
     matEq (matMul z.F p.E t d j) x.map t j ⋏ matEq (matMul z.F' p.E t d j) y.map t j ⋏
     p.forward.checks x y p.E z.F z.F' z.forward.quotient p.O H U V b j t e d ⋏
     p.back.checks y x p.E z.F' z.F z.back.quotient p.O H U V b j t e d
+
+def reductions (p : FramePair n) (M d : PTm n) :=
+  p.left.reduced p.reduction M d ⋏ p.right.reduced p.reduction M d
+
+def checks (p : FramePair n) (x y : Side n) (H U V b j t e d M : PTm n) :=
+  p.reductions M d ⋏ p.equations x y H U V b j t e d
 
 theorem valid {p : FramePair n} {P H U V J b e T N f : PTm n}
     (left : Γ ⊢[PRAAx] x.valid P H U V J p.O b j t e (p.back.index d) T M N f)
@@ -45,8 +51,8 @@ theorem valid {p : FramePair n} {P H U V J b e T N f : PTm n}
     let z := p.frames x y b t d
     Γ ⊢[PRAAx] z.forward.valid x y z.E z.F z.F' j t d M z.σ ⋏
       z.back.valid y x z.E z.F' z.F j t d M z.τ := by
-  dsimp only [checks] at ok
-  ipra_rcases ok as ⟨l,r,ie,ex,ey,fw,bk⟩
+  dsimp only [checks,reductions,equations] at ok
+  ipra_rcases ok as ⟨⟨l,r⟩,ie,ex,ey,fw,bk⟩
   exact .andI (FrameSpan.valid l r ie ex ey (FrameInput.span left fw))
     (FrameSpan.valid r l ie ey ex (FrameInput.span right bk))
 

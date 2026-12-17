@@ -91,9 +91,7 @@ theorem common_of_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
   have dl := fit.andE₁.andE₁
   have dr := fit.andE₂.andE₁
   have joint := both.andE₂.andE₂
-  dsimp only [jointData] at joint
-  ipra_rcases joint as ⟨_,_,_,_,_,pair⟩
-  have step := transported z.transport z.Y pair.andE₁.andE₁
+  have step := transported z.transport z.Y joint.andE₁.andE₁.andE₁
   have left := d.left.chart_maps c.base d.g z.u h dl
   have right := d.right.chart_maps (z.model d z.Y h s.second) d.g z.u h dr
   refine .andI geo ?_

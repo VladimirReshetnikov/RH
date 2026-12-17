@@ -48,9 +48,7 @@ theorem transported_mixed {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n
     (Γ ⊢[PRAAx] (t.atRow true r).mixed r (t.matrices r (a.weighted d r X q D i))) := by
   intro h t a data
   have joint := ok.andE₁.andE₂.andE₂
-  dsimp only [jointData] at joint
-  ipra_rcases joint as ⟨_,_,_,_,_,pair⟩
-  have step := transported z.transport z.Y pair.andE₁.andE₁
+  have step := transported z.transport z.Y joint.andE₁.andE₁.andE₁
   exact weighted_mixed (z := a) pos fit ok.andE₁ data.andE₁ data.andE₂.andE₁ data.andE₂.andE₂ step ok.andE₂
 
 theorem read_integral_model (z : MotionPair 2) (A h c : PTm 2) (w u : PTm n) :

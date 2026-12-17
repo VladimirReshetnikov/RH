@@ -63,8 +63,8 @@ theorem frame_columns {x y : Side n} {a : FramePair n} {H V b j t e M : PTm n}
     (ok : Γ ⊢[PRAAx] a.checks x y H U V b j t e d M) :
     Γ ⊢[PRAAx] integerRect a.back.columns d a.back.width ⋏
       integerRect a.forward.columns d a.forward.width := by
-  dsimp only [FramePair.checks] at ok
-  ipra_rcases ok as ⟨_,_,_,_,_,fw,bk⟩
+  dsimp only [FramePair.checks,FramePair.equations] at ok
+  ipra_rcases ok as ⟨_,_,_,_,fw,bk⟩
   exact .andI bk.andE₂.andE₂.andE₁ fw.andE₂.andE₂.andE₁
 
 #print axioms frame_columns

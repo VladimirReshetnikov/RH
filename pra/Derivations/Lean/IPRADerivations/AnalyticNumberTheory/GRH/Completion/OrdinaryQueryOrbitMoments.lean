@@ -18,7 +18,9 @@ to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
 For each pair a common change of coordinates transports the two
 frame matrices. Extending the positive block by the computed negative correction
-fixes the columns required in the product calculation. The positive rank and number of hyperbolic pairs
+fixes the columns required in the product calculation. The two basis
+changes have the same residue. The first represents this residue in
+both frame equations and the increments are computed by division. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
 line. The two-square representation of the selected prime
@@ -69,7 +71,7 @@ open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables level
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (cuts : Cut 2)
-    (pairs : TraceDiagram.LatticePair 2) (lifts : TraceDiagram.Attachments 2)
+    (pairs : TraceDiagram.LatticePair 2) (lifts : TraceDiagram.LatticeInputs 2)
     (diagonals : TraceDiagram.LatticePair 2) (frames : TraceDiagram.DiagonalAttachments 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
