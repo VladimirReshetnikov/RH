@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,365 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,366 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -31,6 +31,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Separate size tests](../../../Analysis/LinearAlgebra/Gram/RationalMomentRows.lean) use just the rate of the selected mask on each term. The mixed test uses the rank to select the rate directly, with no separate vanishing premise. [Monotonicity](../../../Analysis/LinearAlgebra/Gram/RationalMomentSizeOrder.lean) allows a larger positive multiplicity in an upper estimate.
 [Common moment clocks](OrdinaryQueryMomentClocks.lean) and [numerical comparisons](OrdinaryQueryMomentBounds.lean) supply the arithmetic of both masks. [The local estimate route](OrdinaryQueryOrbitMoments.lean) derives the orbit check from row calculations, two global count bounds and the remaining geometric, projection and transport inputs.
 [The screened orbit proof](OrdinaryQueryScreenedOrbit.lean) derives both scans from a single unpaired list of motions and the two diagonal index checks. It computes the action labels, cut schedule and common correction for each output.
+[The matrix orbit proof](OrdinaryQueryMatrixOrbit.lean) supplies the group enumeration, both split frames, their transports and the zero first pairings on a guarded list.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.
 Its index bounds use the integral projection on the original motion matrices, before the positive corrections.

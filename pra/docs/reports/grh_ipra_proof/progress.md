@@ -7079,3 +7079,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 With `curve_action_shorter` this changes the length and the precision of a realized action. Not done: the same for the whole of `projectedCurveAction` (its second half reads the series reduced modulo p), and the identification of the reduced packet and multiplier with those of the ramified criterion at the lower precision.
 
 Both modules elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the eight theorems; no clash of names in the tree (`name_gate.py`).
+
+## Install the simultaneous residue group in the ordinary query
+
+[Use the filtered group at the two actual primes and all places](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMatrixOrbit.lean). The order, relative index, four coordinate tables, transports, adjoint identity and first-pairing tests are derived. The list checks the proposed exceptional ranks before the mixed scan and cutoff. Geometry, counts, the open diagonal, cutoff, trace terms, indices, prices and moment certificates remain inputs. A rational representation acting on the ambient space is still required for the bound.
