@@ -7087,3 +7087,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Compose the permutations on retained indices
 
 [Matrix associativity holds on the simultaneous tuples](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleAssociativity.lean) by reading one place at a time. [Pass this identity to the retained ranks](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankAssociativity.lean). The inverse translation by a product gh reads a function first at the inverse translate by g, then by h.
+
+## Compute the rational matrices of index permutations
+
+[Build a matrix by selecting rows of the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationMatrix.lean). [Composition follows from the two index maps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationComposition.lean). [The transpose represents the inverse permutation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationIsometry.lean), giving an isometry for the identity metric. These calculations apply to an ambient function space before restricting to invariant subspaces.
