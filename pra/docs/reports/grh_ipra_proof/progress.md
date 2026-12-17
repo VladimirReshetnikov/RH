@@ -6657,3 +6657,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Prove nonvanishing of the leading product minor at a shared cut
 
 [CellSource.shared_determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedDeterminant.lean) derives nonvanishing from the source geometry, field linearity, the computed rank in the shared range and the flag comparisons. A kernel column would belong to both frames with one support strictly below the cut. [The two pairings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePrefixPairing.lean) use [extension by zeros](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderPrefixKernel.lean) to identify this column. The actual comparisons, stored sizes and integration into the mixed scan remain.
+
+## Recover both mixed cell checks from the computed ranks and sizes
+
+[rank_of_search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSearchCell.lean) uses the rank search, the stored term and size, and the flag comparisons in the shared case. [ranked_search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSearchCells.lean) supplies both cell checks for a mixed row. It requires the original geometry, order and lift data and the equal-action exclusion. The comparisons and stored values still have to be proved for the actual motions.
