@@ -7265,3 +7265,7 @@ The [product of minors formula](../../../Derivations/Lean/IPRADerivations/Analys
 ## Multiply evaluated polynomials using their two total degrees
 
 [Evaluate the packed coefficients at an arbitrary Gaussian vector](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianKroneckerEvaluation.lean). [The convolution theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianKroneckerConvolution.lean) takes separate homogeneity proofs for the two polynomials and a single bound on their combined degree. The filling proof supplies the two heights directly, so it no longer reasons about pairs of supported exponents.
+
+## Multiply the action matrices and transport a right inverse
+
+[The product of two matrices of minors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMatrix.lean) sums over the increasing fillings even with arbitrary valid outer selections. In the square case, [a right inverse in each column gives a right inverse on the entire action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingInverse.lean). The proof uses identity entries up to canonical recoding. It does not require equality of the underlying matrix codes.
