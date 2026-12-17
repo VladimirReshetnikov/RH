@@ -7478,3 +7478,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Read powers by following the block columns
 
 [Paths of tagged columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedPower.lean) compute both the final block row and the product in that row. Returning paths with identity products give an identity power. When none returns the trace is zero, regardless of the products. [Local commutation tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedFamily.lean) cover every pair of distinct generators once.
+
+## Prove the cyclic laws with separate labels for each generator
+
+[Iteration](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedIteration.lean) reads each destination and the product along its path. [A cyclic label](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedLabels.lean) advancing by one modulo the period forces every return time to be divisible by that period. Thus all the intermediate powers have trace zero. [The cyclic laws](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedCycles.lean) now follow from commuting squares, the final returns with identity products, and one labelling per generator. No mixed orbit length is needed.

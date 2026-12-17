@@ -17749,6 +17749,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSparseAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedFamily
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedPower
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedIteration
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedLabels
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedCycles
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockCaps
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedBlocks
