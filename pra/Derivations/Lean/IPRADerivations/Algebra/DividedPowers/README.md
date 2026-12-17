@@ -1381,3 +1381,9 @@ numeral power of Q, a table or an ordinary series is invertible exactly when its
 [OrdinaryUnitCriterion](OrdinaryUnitCriterion.lean): a series is a unit when its constant term has an inverse
 in the packet, or only in the packet modulo such a Q (`jet_unit_of_constant_inverse`,
 `jet_unit_of_residue_inverse`).
+
+[ResidueUnitLift](ResidueUnitLift.lean): an inverse in the packet modulo a divisor Q of q lifts to an
+inverse modulo q when q divides Q^k for a term k (`residue_unit_lift`).
+
+[OrdinaryUnitAnyPrecision](OrdinaryUnitAnyPrecision.lean): a series whose constant term is invertible modulo Q is
+a unit modulo q, with a term exponent (`jet_unit_of_residue_inverse_any`).

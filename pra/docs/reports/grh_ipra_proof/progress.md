@@ -7826,3 +7826,12 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Local weights from the original polynomial addresses
 
 [Normalization and padding](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedNormalization.lean) preserve each local weight. [The two tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaWeights.lean) inherit the bounds at just the addresses used in the input. [Both kinds of packets](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaStored.lean) now take their estimates directly from the list. The primary packet allows three different multipliers and the auxiliary packet needs only two.
+
+## An inverse modulo a divisor lifts at any precision
+
+- [ResidueUnitLift](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ResidueUnitLift.lean): `residue_unit_lift`. For a monic packet (q, F, R, S), Q | q and a term k with q | Q^k: if a·b = 1 in the packet modulo Q, there is w with a·w = 1 in the packet modulo q. The defect 1 − a·b reduces to zero modulo Q (`full_hom`), so it is Q·h with the cofactor of `kernel_vector`, and `unit_lift_scaled` inverts a by the geometric sum.
+- [OrdinaryUnitAnyPrecision](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryUnitAnyPrecision.lean): `jet_unit_of_residue_inverse_any`, the series criterion with a term exponent.
+
+This corrects what the previous section says about `jet_unit_of_residue_inverse`: the numeral exponent is needed by the equivalences `reduction_isUnit_iff` and `jet_reduction_isUnit_iff`, which go through a nilpotent ideal, but not by the criterion from the constant term.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`).
