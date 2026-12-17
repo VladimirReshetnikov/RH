@@ -6609,3 +6609,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Obtain a shared rank from the first block
 
 [steps_of_first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagClimb.lean) solves for the opposite leading coefficient at the initial position. The same pair occurs at every subsequent position by bounded induction. [rank_of_first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagRank.lean) supplies the mixed rank test from that first occurrence, the comparisons, the term and the nonzero minor with its value. Constructing the initial occurrence and proving the comparisons for the actual actions remain open.
+
+## Compare leading coefficients at every flag position
+
+[occurrence_gram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagGram.lean) carries an arbitrary common family to the final block, applies the positive transport there and compares the two leading Gram matrices. [Positivity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEqualGramKernel.lean) rules out a zero on just one side. This step uses the kernel comparisons. It neither supplies them nor proves the existence of a first nonzero pair.
