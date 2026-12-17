@@ -6701,3 +6701,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Act through either factorization of a shear
 
 [The factor calculations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyFactor.lean) use M = AU with UA = 0 and AᵀGA = 0. For another factorization M = BV the same transformation acts by X ↦ X + B(VX) whenever BᵀGX = 0. [shear_linear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleyBlocks.lean) proves linearity over the coefficient algebra for a trace form. Applying these results to the flags still requires perpendicularity of their initial columns.
+
+## Realize both actions by one isometry
+
+[common_action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCayleyAction.lean) takes a common shear and two column lists whose initial columns are perpendicular to the whole list. The output is a single isometry fixing those initial columns and acting by the two prescribed formulas on the respective perpendicular spaces. [Prefix restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPerpendicularColumns.lean) supplies isotropy at every shorter width. Character agreement on contributing terms is still needed.

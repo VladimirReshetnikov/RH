@@ -18597,6 +18597,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleyAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleyShear
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleyFactor
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCayleyBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPerpendicularColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCayleyAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
