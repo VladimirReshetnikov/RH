@@ -7888,3 +7888,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 The reduction of the modulus is the instance g = Q·1 (proved directly in `ReductionKernel`). The residue map of a ramified tower packet has the two vector laws in `tower_residue_section` and `tower_kernel_lift`, with g = X^I; that instance is not written.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` shows no axiom beyond `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
+
+## Choose the estimate separately at each exceptional prime
+
+[The selected address test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaBands.lean) can stop anywhere below the cutoff, in particular after [the first right column](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaFixed.lean). [The shared scalar and auxiliary tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaCosts.lean) then support either direct bounds on both blocks or graph bounds on the original pair with one direct correction. [The choice is inside the prime quantifier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaPlaces.lean).

@@ -30,6 +30,23 @@ open TerminalWeightedPair (atInput)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p w u v g : PTm n}
 variable (a : Data 1) (cut r : PTm 1)
 
+theorem prefix_fixed {l : PTm n} (P : PTm 1) (x : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
+    (hh : Γ ⊢[PRAAx] le one (scalarAt a.rows x))
+    (hf : Γ ⊢[PRAAx] integralRect p
+      (scaleMat w (scalarAt a.filling x) (scalarAt a.rows x) (scalarAt a.coordinates x))
+      (scalarAt a.rows x) (scalarAt a.coordinates x))
+    (hl : Γ ⊢[PRAAx] le l (scalarAt r x))
+    (hr : Γ ⊢[PRAAx] le (scalarAt r x) (scalarAt a.columns x))
+    (src : Γ ⊢[PRAAx] primaryBand p u v g (scalarAt cut x) (scalarAt a.degree x)
+      (scalarAt P x) (scalarAt a.classes x) (scalarAt a.coordinates x)
+      (scalarAt a.group x) (scalarAt a.support x) l) :
+    let b := atInput (fixed a cut r) x
+    Γ ⊢[PRAAx] weightedTail p (multiply w (multiply (multiply u v) g))
+      (scalarAt (fixedBlock a cut r P) x) b.rowCount zero l b.entryDegree := by
+  simpa only [atInput,fixed,fixedBlock,scalarAt,subst_polynomials,subst_algebraic,subst_width,
+    PTm.subst_mul,PTm.subst_pred] using weighted_band hp hh hf (selected_prefix hp hm hl hr src) (le_trans hl hr)
+
 theorem selected_fixed (P : PTm 1) (x : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
     (hh : Γ ⊢[PRAAx] le one (scalarAt a.rows x))
@@ -42,9 +59,8 @@ theorem selected_fixed (P : PTm 1) (x : PTm n)
       (scalarAt a.group x) (scalarAt a.support x) (scalarAt r x)) :
     let b := atInput (fixed a cut r) x
     Γ ⊢[PRAAx] weightedTail p (multiply w (multiply (multiply u v) g))
-      (scalarAt (fixedBlock a cut r P) x) b.rowCount zero (scalarAt r x) b.entryDegree := by
-  simpa only [atInput,fixed,fixedBlock,scalarAt,subst_polynomials,subst_algebraic,subst_width,
-    PTm.subst_mul,PTm.subst_pred] using weighted_band hp hh hf (selected_packets hp hm hr src) hr
+      (scalarAt (fixedBlock a cut r P) x) b.rowCount zero (scalarAt r x) b.entryDegree :=
+  prefix_fixed a cut r P x hp hm hh hf (le_refl _) hr src
 
 theorem auxiliary_fixed (P : PTm 1) (x : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
@@ -78,6 +94,7 @@ theorem fixed_volume (x : PTm n)
   simpa only [atInput,fixed,scalarAt,subst_normalized,subst_polynomial] using
     RationalWeightedLocal.normalized_coefficients src
 
+#print axioms prefix_fixed
 #print axioms selected_fixed
 #print axioms auxiliary_fixed
 #print axioms fixed_gamma

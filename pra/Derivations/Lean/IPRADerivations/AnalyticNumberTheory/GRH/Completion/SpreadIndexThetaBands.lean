@@ -52,16 +52,21 @@ ipra_subst primaryBand [subst_primaryRow,Syn.subst_shift,Syn.shift_subst]
 ipra_subst auxiliaryRow [subst_auxiliaryBounds,subst_cell,Syn.subst_shift,Syn.shift_subst]
 ipra_subst auxiliaryBand [subst_auxiliaryRow,Syn.subst_shift,Syn.shift_subst]
 
-theorem selected_packets (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
-    (hr : Γ ⊢[PRAAx] le r k) (src : Γ ⊢[PRAAx] primaryBand p a b g L m P c N G X r) :
-    Γ ⊢[PRAAx] packetBand p a b g (algebraic L m P c N k G X r) (pred m) c N G X zero r := by
+theorem selected_prefix {l : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
+    (hl : Γ ⊢[PRAAx] le l r) (hr : Γ ⊢[PRAAx] le r k) (src : Γ ⊢[PRAAx] primaryBand p a b g L m P c N G X l) :
+    Γ ⊢[PRAAx] packetBand p a b g (algebraic L m P c N k G X r) (pred m) c N G X zero l := by
   unfold packetBand packetRow
-  ipra_enter [ht,hj,_low] with [hp,hm,hr,src] using [subst_prime,subst_packetBounds,
+  ipra_enter [ht,hj,_low] with [hp,hm,hl,hr,src] using [subst_prime,subst_packetBounds,
     subst_cell,subst_algebraic,subst_primaryBand]
   ipra_specialize src at (var 1) as row with [ht] using [primaryBand,subst_primaryRow]
-  ipra_rw [selected_column _ _ _ _ _ _ _ _ _ _ _ ht hj hr] using [subst_packetBounds]
+  ipra_rw [selected_column _ _ _ _ _ _ _ _ _ _ _ ht (lt_of_lt_of_le hj hl) hr] using [subst_packetBounds]
   apply primary_packet hp hm
   ipra_elim row at (var 0) with [hj] using [primaryRow,subst_primaryBounds,subst_cell]
+
+theorem selected_packets (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
+    (hr : Γ ⊢[PRAAx] le r k) (src : Γ ⊢[PRAAx] primaryBand p a b g L m P c N G X r) :
+    Γ ⊢[PRAAx] packetBand p a b g (algebraic L m P c N k G X r) (pred m) c N G X zero r :=
+  selected_prefix hp hm (le_refl r) hr src
 
 theorem auxiliary_packets (X : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
     (src : Γ ⊢[PRAAx] auxiliaryBand p a g L m P c N k G r) :
@@ -74,6 +79,7 @@ theorem auxiliary_packets (X : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[
   apply auxiliary_packet _ hp hm
   ipra_elim row at (var 0) with [hj,low] using [auxiliaryRow,subst_auxiliaryBounds,subst_cell]
 
+#print axioms selected_prefix
 #print axioms selected_packets
 #print axioms auxiliary_packets
 
