@@ -7427,3 +7427,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Read the transition between two classes on the selected columns
 
 [The marked coordinate map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassTransport.lean) comes from the colour substitution. Its expression in the local row bases of two classes is integral if the changes on the small fibres and the scalar ratio are integral. [The scalar ratio for a list of determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantTransport.lean) can itself be checked on the matrix products in each original dimension.
+
+## Check changes of coordinates one block at a time
+
+[The block selectors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockProjection.lean) commute with the corresponding summands of a block diagonal basis. [The same holds for inverses](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionChange.lean). Thus [testing each block in the coordinates of two summands](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTransport.lean) suffices to test the entire matrix. [A common change of basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaugeTranslations.lean) also supplies the integral action on the target of a translation.
