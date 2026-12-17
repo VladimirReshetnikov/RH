@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.DividedPowers.ProjectedCoordinate
-import IPRADerivations.Algebra.DividedPowers.OrdinaryVelocity
+import IPRADerivations.Algebra.DividedPowers.TranslatedYVelocity
 import IPRADerivations.Algebra.DividedPowers.TableChainRule
 import IPRADerivations.Algebra.FiniteSeries.CongruenceStep
 
