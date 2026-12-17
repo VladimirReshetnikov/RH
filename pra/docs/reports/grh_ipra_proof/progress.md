@@ -6765,3 +6765,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Preserve an output when the removed terms cancel as a group
 
 [sum_code_of_matEq](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumCanonical.lean) proves equality of matrix sum codes from equality of the sums as rational matrices. [output_cancellation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupedCancellation.lean) applies this to the terms with one fixed label at one output. This allows the discarded terms to cancel together, as in the reference proof of amplitudeSum_eq_zero_of_not_charsAgree. The grouped vanishing still requires a proof for the actual contributions.
+
+## Screen trace terms before forming pairs
+
+[The matrix screen](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixScreen.lean) keeps existing indices and labels. [surviving](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreen.lean) gives the character tests and the original amplitude code for each nonzero screened term. The header follows the shared index in the input. The [output equality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreen.lean) requires only cancellation of the discarded sum at that output and label. It does not establish this cancellation for the ordinary family.
