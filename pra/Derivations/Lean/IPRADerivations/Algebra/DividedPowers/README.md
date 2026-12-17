@@ -1211,3 +1211,12 @@ adds the three scalar conditions of the theta data (the theta constant of
 the automorphism is zero), so that all hypotheses of the action form of
 the inert criterion hold for a = 0, δ = 1 at every odd prime with x² + 1
 rootless and every length, with no hypothesis on the curve.
+
+[SepticScalarInert](SepticScalarInert.lean): the inert criterion for the
+curve of discriminant −7 (a⁴ = 63) when the parameter is a scalar. The
+endomorphism √−7 of degree seven is realized over the quadratic packet
+w² = −7 with k = c²/3 (`septic_table_facts`). For an odd prime p not
+dividing 3 with x² + 7 rootless and a number c with c⁴ ≡ 63 modulo the two
+precisions, `septic_scalar_inert_hypotheses` returns all hypotheses of the
+action form of the inert criterion for a = c·1 and δ = 7; the constant of
+the theta test is the scalar 4k·1.
