@@ -1,0 +1,105 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneMotion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneChecks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
+
+/-! # Check a shared-column plane lift on the original source
+
+The retained metric and projection, the integral test rows, the
+generator map and all corrections are computed on the given chart.
+The same complementary section is used for the action and volume. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 2400000
+set_option maxRecDepth 30000
+
+namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
+
+open_ipra
+open RationalBlockMatrices (vcatMat)
+open RationalDeterminantOrder (diagLe)
+open RationalPositiveDefiniteInverse (ratInv)
+open RationalScalarDeterminantGaussianEmbedding (determinant)
+open GaussianRationalSyntheticBounds (natCode)
+open RationalBlockAlgebraDeterminant (isBlockAlgMat)
+open RationalIntegralBlocks (integerRect)
+open RationalIntegralPlane
+open RationalIntegralProjection (rank)
+open RationalLocalInversion (scaleMat)
+open RationalMatrixAlgebra
+open RationalMatrixTraceAndProjectors (metricGram)
+open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n} {l : TraceLift n}
+variable {x : CutData n} {N f u X P A V M τ i w L₁ L₂ V₀ : PTm n}
+
+theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.fieldData (two*f))
+    (chart : z.chart = coordinates P N p.g z.blocks (two*f))
+    (motion : let h := two*f
+              z.motion = matMul (positiveAction A N p.g z.blocks h) X (u*h) (u*h) (u*h))
+    (pos : Γ ⊢[PRAAx] le one p.g) (size : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks))
+    (ix : Γ ⊢[PRAAx] integerRect X (u*(two*f)) (u*(two*f)))
+    (sim : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a one one (two*f) P)
+    (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) z.motion)
+    (values : l.R = z.testValues p.g u (two*f) N)
+    (kept : let h := two*f
+            l.W = retain (monus p.g one*h) h (z.blocks*h+z.blocks*h))
+    (image : let h := two*f
+             l.G = positiveImage (jointProjection z.chart (z.blocks*h) h (u*h)) X N p.g z.blocks h (u*h) (p.g*h) (z.blocks*h+h))
+    (gens : let h := two*f
+            l.Y = frameImage (jointProjection z.chart (z.blocks*h) h (u*h)) X p.g z.blocks h (u*h) (z.blocks*h+h) l.m)
+    (blocks : p.blocks = p.g)
+    (form : p.form = retainedForm N (monus p.g one*(two*f)) (two*f))
+    (width : Γ ⊢[PRAAx] w ≐ z.blocks*(two*f))
+    (hm : Γ ⊢[PRAAx] le one M)
+    (fit : Γ ⊢[PRAAx] le l.m (two*x.rank*f))
+    (clear : Γ ⊢[PRAAx] p.clearing ≐ x.index*l.weight)
+    (term : Γ ⊢[PRAAx] x.term ≐ zero)
+    (bound : let h := two*f
+             let d := u*h
+             let r := z.blocks*h
+             let F := matMul (jointProjection z.chart r h d) X (r+h) d d
+             Γ ⊢[PRAAx] le (rank (matMul F (standardColumns (p.g*h) h r d) (r+h) d r) (r+h) r) l.m) :
+    let h := two*f
+    let T := basisTraceGram p.E p.C h
+    let G := traceForm T (lattice N p.g z.blocks h) u h
+    let U := planeAction P N p.g z.blocks u h z.motion V
+    let L := generatorMap z X p.g u h l.m
+    let y := p.planeGraph l P N z.blocks u h z.motion V L
+    let O := retractPositive P (monus p.g one*h) h
+    let j := p.g*h
+    let t := z.blocks*h+h
+    let a := p.moving U N h
+    let c := y.recoverCorrections a (p.metric N h) (p.joint h) O j t f
+    let F := inclusions j h w
+    let B := sourceColumns z.motion j h w (u*h)
+    (Γ ⊢[PRAAx] matEq (metricGram T P h h) (scaleMat (natCode N) T h h) h h) →
+    (Γ ⊢[PRAAx] matEq (metricGram G z.motion (u*h) (u*h)) G (u*h) (u*h)) →
+    (Γ ⊢[PRAAx] diagLe (ratInv T h) (identityMat h) h) →
+    (Γ ⊢[PRAAx] x.index ≐ pw N h*i) →
+    (Γ ⊢[PRAAx] x.minor ≐ pw N h*M) →
+    (Γ ⊢[PRAAx] le one l.scale ⋏ pw l.scale two ≐ pw (magnitude (determinant T h)) (p.g+one)) →
+    (Γ ⊢[PRAAx] planeBound P N T p.g z.blocks u h z.motion V (τ*i) M) →
+    (Γ ⊢[PRAAx] matEq (matMul B (vcatMat L₁ (identityMat h) w h h) (u*h) (w+h) h)
+      (matMul F (vcatMat L₂ V₀ w h h) (u*h) (w+h) h) (u*h) h) →
+    (Γ ⊢[PRAAx] p.action N h U ⋏ y.checks x a c (p.metric N h) (p.joint h) O j t τ p.clearing N f) := by
+  intro h T G U L y O j t a c F B norm iso cap idx minor scale sectionBound last
+  have hh := Common.one_le_mul _ _ Common.one_le_two hf
+  have sizes := plane_sizes x.minor hh field hn pos size width sim lin cap norm iso sectionBound last
+  have metric := FrameModel.compute_projection chart pos size field.andE₁.andE₁ hn
+    (basisTraceGram_symmetric _ _ _ _ field.andE₂.andE₁) field.andE₂.andE₂.andE₂.andE₂ sim norm
+  ipra_rcases metric as ⟨_,_,_,symm,_,shared⟩
+  have common : Γ ⊢[PRAAx] z.sharedProjection l.W (p.metric N h) (p.joint h) O p.g u h j := by
+    unfold joint
+    rw [kept,blocks,form]
+    exact shared
+  have rows := plane_motion hn field chart motion pos size ix sim lin values kept image gens common
+    bound norm iso sectionBound
+  refine .andI sizes.andE₁ (plane_checks hn hm field fit rows.andE₁ clear term idx minor scale
+    sectionBound sizes.andE₂ ?_ rows.andE₂)
+  unfold joint
+  rw [blocks,form]
+  exact symm
+
+#print axioms plane_of_source
+
+end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
