@@ -18213,6 +18213,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorImaginary
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicActions
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBasisAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBoundedOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpen
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCases

@@ -5517,3 +5517,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Compute the signed shifts for the power of two factor
 
 [The multiplication table and conjugation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicTables.lean) encode Xʰ = −1 using quotient parity and the remainder modulo h. [Their actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicActions.lean) on the first two periods of the power basis follow from the sign change after h steps. These formulas also work when h is not a power of two. The order and field conclusions are separate.
+
+## Verify the algebra of the signed power table
+
+[The shift product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicComposition.lean) adds exponents. It agrees with regular multiplication by the computed signed column even across the sign change. [The table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicAlgebra.lean) is a commutative unital rational algebra in a power basis at every positive dimension h. No field assumption is used. Conjugation and the trace metric need their own proofs.
