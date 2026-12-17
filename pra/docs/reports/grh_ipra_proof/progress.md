@@ -5721,3 +5721,7 @@ For h = (p−1)s ≥ 2, the multiplication matrix U of the degree-one basis vect
 ## Apply the two generator tests at the five ordinary primes
 
 [The power-basis specializations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceConductorFactor.lean) cover the odd cyclotomic and binary tables. [field_of_cycles and data_of_cycles](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceCycles.lean) verify the unit bounds at all five stages and use the reducedness proofs for the smaller orders. For each p and stride s, the remaining computations are the sum of p successive powers of Uˢ starting with the identity and divisibility of (I − U)^(ps) by p. Both calculations must be uniform in the ternary and binary exponents.
+
+## Derive the prime-power valuation test from one Frobenius step
+
+[Congruence of matrix powers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerCongruence.lean) uses only integrality and a bound on the difference. When (I − U)^p ≡ I − U^p for integral U, [bounded induction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDifferenceFrobenius.lean) gives the analogous congruence for every power of p. For s = p^e the geometric relation on Uˢ then implies divisibility of (I − U)^(ps). This leaves the single Frobenius step and the geometric sum for the actual generators.
