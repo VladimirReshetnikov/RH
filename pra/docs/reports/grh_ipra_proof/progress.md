@@ -5533,3 +5533,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Derive the algebra structure at every tensor step
 
 [The unit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorUnit.lean) is the tensor of the two given units. [The product laws](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorAlgebra.lean) use the individual regular representations. As a result [the order construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorImaginary.lean) needs only two bounded orders and an imaginary unit on the first factor. It can start at the binary order, with no algebra hypothesis on the product. Nonvanishing of norms for the final field remains open.
+
+## The condition p ≡ 3 mod 4 in its usual form
+
+[three_mod_four](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ThreeModFour.lean): from `rem p (num 4) ≐ num 3` it derives `rem p two ≐ one`, `lt two p` and `par (half p) ≐ one` (p = 4k+3 = 2(2k+1)+1, and half p = 2k+1 by `odd_of` and `two_mul_cancel`). `septic_inert_mod_four` in [SepticInertThreeModFour](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticInertThreeModFour.lean) is `septic_inert_three_mod_four` with the hypotheses on the prime reduced to: p prime, `rem p (num 4) ≐ num 3`, `neg (rem (num 3) p ≐ zero)`, `noRoot p (num 7)`. Compiled alone against stored objects of its imports; axioms propext, Classical.choice, Quot.sound.
