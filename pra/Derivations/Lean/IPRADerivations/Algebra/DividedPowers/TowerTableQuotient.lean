@@ -11,7 +11,7 @@ For the tower packet `𝒜' = (ℤ/q)[Y]/(f₀(Y)^D − pU₀)` with parameter
 `X = f₀(Y)` and its residue packet `𝒜̄ = (ℤ/p)[y]/(f₀(y)^I)`, with `f₀` given
 as a sequence of numbers that is monic of degree `a` modulo `q`:
 
-* `towerContext`, `towerResidueContext`: the two table contexts at a length `L`;
+* `towerTableContext`, `towerResidueTableContext`: the two table contexts at a length `L`;
 * `towerTableResidue`: the residue map of the table rings;
 * `tower_table_residue_power`: the constant `X^I` has zero residue;
 * `tower_table_residue_ker`: the kernel is the principal ideal of the constant `X^I`;
@@ -39,13 +39,13 @@ variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoe
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The table context of the tower packet `(ℤ/q)[Y]/(f₀(Y)^D − pU₀)` at the length `L`. -/
-abbrev towerContext (p q F N A D S U0 L : PTm n) (hq : Γ ⊢[PRAAx] le two q)
+abbrev towerTableContext (p q F N A D S U0 L : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (hF : Γ ⊢[PRAAx] le two F) : TableContext Γ :=
   ⟨q, F, generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0)), S, L, hq,
     le_trans Common.one_le_two hF, generator_relation_lt q F _ (le_trans Common.one_le_two hq)⟩
 
 /-- The table context of the residue packet `(ℤ/p)[y]/(f₀(y)^I)` at the length `L`. -/
-abbrev towerResidueContext (p G N A I T L : PTm n) (hp : Γ ⊢[PRAAx] le two p)
+abbrev towerResidueTableContext (p G N A I T L : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hG : Γ ⊢[PRAAx] le two G) : TableContext Γ :=
   ⟨p, G, generatorRelation p G (substitutionVector p G N A I (coeffZero p G)), T, L, hp,
     le_trans Common.one_le_two hG, generator_relation_lt p G _ (le_trans Common.one_le_two hp)⟩
@@ -64,8 +64,8 @@ abbrev towerTableResidue (p q F G N A D I E a S T U0 L : PTm n)
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0)))) :
-    Carrier (towerContext p q F N A D S U0 L hq hF) →+* Carrier (towerResidueContext p G N A I T L hp hG) :=
-  coefficientMap (towerContext p q F N A D S U0 L hq hF) (towerResidueContext p G N A I T L hp hG)
+    Carrier (towerTableContext p q F N A D S U0 L hq hF) →+* Carrier (towerResidueTableContext p G N A I T L hp hG) :=
+  coefficientMap (towerTableContext p q F N A D S U0 L hq hF) (towerResidueTableContext p G N A I T L hp hG)
     (composeBody projectBody packedEvalBody)
     (pairT (pairT p F) (packedEvalData p G (generatorRelation p G (substitutionVector p G N A I (coeffZero p G))) T
       (basis p G one) F))
@@ -92,20 +92,20 @@ theorem tower_table_residue_power (p q F G N A D I E a S T U0 L : PTm n)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0)))) :
     towerTableResidue p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high
-      (constantTable (towerContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)) = 0 := by
+      (constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)) = 0 := by
   have z := tower_residue_power_zero p q F G N A D I E a S T U0
     (coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S)
     hp hq hd hF hFD size hG hGI hIE haN lead high
-  have e1 : constantTable (towerContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I) =
-      constantTable (towerContext p q F N A D S U0 L hq hF)
+  have e1 : constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I) =
+      constantTable (towerTableContext p q F N A D S U0 L hq hF)
         (coeffMul q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S
           (towerParameterPower p q F N A D S U0 a I)
           (coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S)) :=
-    ((constant_table_mul (towerContext p q F N A D S U0 L hq hF) _ _).trans
-      ((congrArg (constantTable (towerContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I) * ·)
-        (constant_table_one (towerContext p q F N A D S U0 L hq hF))).trans (_root_.mul_one _))).symm
+    ((constant_table_mul (towerTableContext p q F N A D S U0 L hq hF) _ _).trans
+      ((congrArg (constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I) * ·)
+        (constant_table_one (towerTableContext p q F N A D S U0 L hq hF))).trans (_root_.mul_one _))).symm
   exact (congrArg _ e1).trans ((coefficientMap_constant _ _ _ _ _ _ _).trans
-    ((constant_table_congr (towerResidueContext p G N A I T L hp hG) z).trans (constant_table_zero _)))
+    ((constant_table_congr (towerResidueTableContext p G N A I T L hp hG) z).trans (constant_table_zero _)))
 
 /-- The kernel of the residue map is the principal ideal of the constant `X^I`. -/
 theorem tower_table_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
@@ -120,7 +120,7 @@ theorem tower_table_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S) :
     RingHom.ker (towerTableResidue p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high) =
-      Ideal.span {constantTable (towerContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)} := by
+      Ideal.span {constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)} := by
   have posq := le_trans Common.one_le_two hq
   have posp := le_trans Common.one_le_two hp
   have hF1 := le_trans Common.one_le_two hF
@@ -135,7 +135,7 @@ theorem tower_table_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
   rw [RingHom.mem_ker, Ideal.mem_span_singleton']
   constructor
   · intro h
-    induction e using table_ind (towerContext p q F N A D S U0 L hq hF) with
+    induction e using table_ind (towerTableContext p q F N A D S U0 L hq hF) with
     | _ Y =>
       exact ⟨_, (_root_.mul_comm _ _).trans
         (tower_table_kernel p q F G N A D I E a S T U0 V zero L Y hp hq hd hpred hF hFD size hG hGI
@@ -163,9 +163,9 @@ noncomputable def towerTableQuotientEquiv (p q F G N A D I E a S T U0 V L : PTm 
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S) :
-    (Carrier (towerContext p q F N A D S U0 L hq hF) ⧸
-      Ideal.span {constantTable (towerContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)}) ≃+*
-      Carrier (towerResidueContext p G N A I T L hp hG) :=
+    (Carrier (towerTableContext p q F N A D S U0 L hq hF) ⧸
+      Ideal.span {constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)}) ≃+*
+      Carrier (towerResidueTableContext p G N A I T L hp hG) :=
   (Ideal.quotEquivOfEq (tower_table_residue_ker p q F G N A D I E a S T U0 V L
     hp hq hd hF hFD size hG hGI hIE haN lead high hpred inv).symm).trans
     (RingHom.quotientKerEquivOfSurjective
@@ -183,7 +183,7 @@ theorem towerTableQuotientEquiv_mk (p q F G N A D I E a S T U0 V L : PTm n)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S)
-    (e : Carrier (towerContext p q F N A D S U0 L hq hF)) :
+    (e : Carrier (towerTableContext p q F N A D S U0 L hq hF)) :
     towerTableQuotientEquiv p q F G N A D I E a S T U0 V L
         hp hq hd hF hFD size hG hGI hIE haN lead high hpred inv (Ideal.Quotient.mk _ e) =
       towerTableResidue p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high e := rfl

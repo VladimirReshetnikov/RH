@@ -1195,6 +1195,7 @@ import IPRADerivations.Algebra.DividedPowers.TowerJetKernel
 import IPRADerivations.Algebra.DividedPowers.TowerTableSection
 import IPRADerivations.Algebra.DividedPowers.TowerTableQuotient
 import IPRADerivations.Algebra.DividedPowers.TowerJetQuotient
+import IPRADerivations.Algebra.DividedPowers.TowerJetUnit
 import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.ReductionKernel

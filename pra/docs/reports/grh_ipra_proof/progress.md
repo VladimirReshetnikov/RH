@@ -7960,3 +7960,11 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Compute the target measurement at every prime
 
 [The span of a regular kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularFrame.lean) now supplies the metric, isometries, action and row basis at all primes from just the lower bounds on the two moduli. [The remaining local checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularFrame.lean) concern the source lists and the restricted lift in those coordinates.
+
+## Units of the series ring over a tower packet
+
+[TowerJetUnit](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerJetUnit.lean), `tower_jet_unit`: for 𝒜′ = (ℤ/p^k)[Y]/(f₀(Y)^D − p·u) with a scalar unit u, a truncated series over 𝒜′ whose constant term has an invertible image in the residue field (ℤ/p)[y]/(f₀) is a unit of the series ring; k and D are terms. It composes `tower_unit_lift` with `jet_unit_of_constant_inverse`. The two table contexts of `TowerTableQuotient` are now named `towerTableContext` and `towerResidueTableContext`.
+
+Not done: a unit U₀ that is not a scalar; divided-power tables.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.

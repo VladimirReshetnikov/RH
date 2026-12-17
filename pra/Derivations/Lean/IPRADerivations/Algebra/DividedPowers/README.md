@@ -1401,3 +1401,6 @@ packet, a class of tables or of ordinary series with zero residue is X^I times a
 [TowerJetQuotient](TowerJetQuotient.lean): the residue map of a ramified tower packet is onto for tables
 and for ordinary series, its kernel is the principal ideal of the constant X^I, and the ring over the
 residue packet is the quotient by X^I (`towerTableQuotientEquiv`, `towerJetQuotientEquiv`).
+
+[TowerJetUnit](TowerJetUnit.lean): a series over a ramified tower packet with a scalar unit whose
+constant term is invertible in the residue field is a unit (`tower_jet_unit`).
