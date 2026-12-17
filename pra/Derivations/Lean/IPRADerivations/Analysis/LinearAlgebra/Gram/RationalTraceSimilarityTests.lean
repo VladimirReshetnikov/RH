@@ -58,7 +58,7 @@ theorem lattice_nonsingular {G t h : PTm n} (metric : G = lattice N p.g t h)
   have nt := symmetric_positive_nonzero _ h (basisTraceGram_symmetric p.E p.a p.C h star) piv
   exact trace_nonsingular (integer_basis_trace star conj basis) data.andE₂.andE₁ nt data.andE₂.andE₂
 
-theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*f))
+theorem frame_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*f))
     (chart : z.chart = coordinates P N p.g z.blocks (two*f))
     (size : u = p.g+one+(z.blocks+z.blocks))
     (field : Γ ⊢[PRAAx] p.fieldData (two*f)) (pos : Γ ⊢[PRAAx] le one p.g)
@@ -80,10 +80,14 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     (coords : z.coords = identityMat s.width)
     (idx : Γ ⊢[PRAAx] x.index ≐ pw N (two*f))
     (det : let h := two*f
-           Γ ⊢[PRAAx] nonzero (determinant (sourceProducts X N p.g z.blocks h (u*h)) (z.blocks*h+h)))
-    (build : (Γ ⊢[PRAAx] p.weightedGraph z u N (two*f)) →
-      (Γ ⊢[PRAAx] p.motionTests l x c z U O u N f X)) :
-    Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
+           Γ ⊢[PRAAx] nonzero (determinant (sourceProducts X N p.g z.blocks h (u*h)) (z.blocks*h+h))) :
+    let h := two*f
+    let r := z.blocks*h
+    let Y := z.chart.pulled z.motion (p.g*h) h (u*h) r
+    Γ ⊢[PRAAx] p.weightedFrame z s.columns u s.width N h ⋏ p.weightedGraph z u N h ⋏
+      x.index ≐ z.clearedIndex s.columns (u*h) s.width N h ⋏
+      matEq (z.chart.products Y N h r (u*h)) (sourceProducts X N p.g z.blocks h (u*h)) (r+h) (r+h) := by
+  dsimp only
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
   have star := field.andE₂.andE₁
   have T := basisTraceGram_symmetric p.E p.a p.C (two*f) star
@@ -128,10 +132,46 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   have linear : Γ ⊢[PRAAx] p.linear z u h := .andI dim (.andI rows lin)
   have geo : Γ ⊢[PRAAx] p.frameGeometry z s.columns u s.width N h :=
     .andI iso (.andI gram (.andI active tests))
-  have lift := (build (graph_of_geometry hn field nw linear geo)).andE₂
-  exact weighted_of_lattice metric field pos
-    (.andI linear (.andI geo (lift_of_product eq (idx.eqTrans index.eqSymm) lift)))
+  have sym := RationalMetricGraph.Coordinates.chart_symmetric
+    (RationalMetricGraph.trace_symmetric p.g T) (RationalMetricGraph.scale_symmetric _ T) gram
+  have data := lattice_data N star.andE₁.andE₁ pos dim
+  rw [← metric] at data
+  exact .andI (.andI linear (.andI data.andE₁ (.andI data.andE₂.andE₁
+    (.andI data.andE₂.andE₂ (.andI sym geo))))) (.andI (graph_of_geometry hn field nw linear geo)
+      (.andI (idx.eqTrans index.eqSymm) eq))
 
+theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*f))
+    (chart : z.chart = coordinates P N p.g z.blocks (two*f))
+    (size : u = p.g+one+(z.blocks+z.blocks))
+    (field : Γ ⊢[PRAAx] p.fieldData (two*f)) (pos : Γ ⊢[PRAAx] le one p.g)
+    (hn : Γ ⊢[PRAAx] le one N) (norm : Γ ⊢[PRAAx] p.similarity P N (two*f))
+    (motion : z.motion = matMul A X (u*(two*f)) (u*(two*f)) (u*(two*f)))
+    (shape : A = positiveAction B N p.g z.blocks (two*f))
+    (nx : Γ ⊢[PRAAx] nonzero (determinant X (u*(two*f))))
+    (nw : let h := two*f
+          Γ ⊢[PRAAx] nonzero (determinant (traceForm (basisTraceGram p.E p.C h) z.metric u h) (u*h)))
+    (pre : Γ ⊢[PRAAx] integralPreimage A p.g z.blocks u (two*f))
+    (inv : Γ ⊢[PRAAx] integerMatrix (ratInv X (u*(two*f))) (u*(two*f)))
+    (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) z.motion)
+    (iso : let h := two*f
+           let W := traceForm (basisTraceGram p.E p.C h) z.metric u h
+           let d := u*h
+           Γ ⊢[PRAAx] matEq (metricGram W z.motion d d) W d d)
+    (basis : s.columns = sourcePair X (p.g*(two*f)) (two*f) (z.blocks*(two*f)) (u*(two*f)))
+    (count : s.width = z.blocks*(two*f)+z.blocks*(two*f))
+    (coords : z.coords = identityMat s.width)
+    (idx : Γ ⊢[PRAAx] x.index ≐ pw N (two*f))
+    (det : let h := two*f
+           Γ ⊢[PRAAx] nonzero (determinant (sourceProducts X N p.g z.blocks h (u*h)) (z.blocks*h+h)))
+    (build : (Γ ⊢[PRAAx] p.weightedGraph z u N (two*f)) →
+      (Γ ⊢[PRAAx] p.motionTests l x c z U O u N f X)) :
+    Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
+  have facts := frame_of_similarity (x := x) (s := s) metric chart size field pos hn norm
+    motion shape nx nw pre inv lin iso basis count coords idx det
+  ipra_rcases facts as ⟨frame,graph,index,eq⟩
+  exact .andI frame (lift_of_product eq index (build graph).andE₂)
+
+#print axioms frame_of_similarity
 #print axioms lattice_nonsingular
 #print axioms weighted_of_similarity
 

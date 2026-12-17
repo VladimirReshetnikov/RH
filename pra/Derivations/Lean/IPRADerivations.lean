@@ -18342,6 +18342,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionCoordinate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphMotion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphTail
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
