@@ -18529,6 +18529,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightedSwap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOppositeMinor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceMinor
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailFlag
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceFlags
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

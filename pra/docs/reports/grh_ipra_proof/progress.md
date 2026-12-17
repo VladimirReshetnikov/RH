@@ -6573,3 +6573,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Use the same source product at all ranks
 
 The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) and the [full case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFullCell.lean) now use the same source product. The shared case reads the two image tests on the original columns. The [row conditions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankRows.lean) need no separate chart parameter. The proof still uses the similarity to construct the actions and compare their lifts.
+
+## Derive the two shared images from flag equations
+
+[of_flag](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailFlag.lean) normalizes an upper unitriangular matrix of leading coefficients. [shared_of_flags](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceFlags.lean) applies this to the standard tail and uses an invertible final coefficient on the other side. Both equalities concern the direct action. This is the matrix step of the flag argument in the reference proof. The occurrence of shared vectors on the actual terms remains open.
