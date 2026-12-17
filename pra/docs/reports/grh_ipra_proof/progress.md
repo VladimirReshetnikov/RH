@@ -7304,3 +7304,7 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 ## Test local integrality before taking the minors
 
 [Composition of rational actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingProduct.lean) agrees with the action of the fibre products. [The rational product of selected determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingIntegral.lean) is integral at a prime when its entries are. Thus [the test after an integral rectangular readout](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingTests.lean) only requires integrality of the small products. The separate factors may have denominators.
+
+## Construct a shared assignment for the colour matrices
+
+[A label decodes its colour and its position in that colour's list of rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFibreLabel.lean). [Applying the colour matrix at that address](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFibreAssignment.lean) implements every local row operation with one common assignment. [Specializing the input to successive powers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisPowerValue.lean) evaluates the common coefficient table directly.
