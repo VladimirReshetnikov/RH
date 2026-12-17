@@ -18396,6 +18396,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnIndexReader
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageDirectSum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSeparatedIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSeparatedRanks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorReader
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameProductRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsotropicListIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
