@@ -7005,3 +7005,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Reduce the orbit cutoff to pointwise rational errors
 
 [Sum bounds on selected indices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/UniformCutoff.lean) and [clear the matrix norms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyCutoff.lean) after the estimates. [The compression error](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPointwise.lean) needs a bound only at unlisted outputs. [At the ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPointwiseCutoff.lean) any filtered list of matrix codes fits the count. It remains to realize the intended group and bound the squared error of one output times b^(k³f) by the identity amount.
+
+## Compute the dual action at each place
+
+[Rows solving the coordinate equations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualBasis.lean) invert the transpose over packed residue vectors. [Search for these rows](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualSearch.lean) at each output and place. Injectivity of the original matrices then gives the adjoint test of the orbit argument. This works with the slot payload used for the first level prime.
