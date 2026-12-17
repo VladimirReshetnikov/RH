@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJacobi
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListRows
 
 /-! # The retracted trace determinant for two lists with common tails
 
@@ -29,7 +29,6 @@ open RationalFrameIndex (removeColumns projected_selection)
 open RationalIntegralBlocks (integerRect integerBasis)
 open RationalIntegralSplitting (rest)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (basisTraceGram traceForm isStarAlg)
@@ -37,7 +36,7 @@ open RationalSupMetric (denominatorOf)
 open RationalSymmetricFactorization (symmetric)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {E a C G u v h t l F B A D A' D' H p P K j k q M w : PTm n}
+variable {E a C G u v h t l F B A D A' D' H p D₁ D₂ K j k M w : PTm n}
 
 theorem list_jacobi (x y : Coordinates n) (N : PTm n)
     (field : Γ ⊢[PRAAx] isRatField E a h)
@@ -49,9 +48,9 @@ theorem list_jacobi (x y : Coordinates n) (N : PTm n)
     (unit : Γ ⊢[PRAAx] magnitude (determinant G (u*h)) ≐ one)
     (size : Γ ⊢[PRAAx] k+k+(j+j)+l*h ≐ u*h) (cols : Γ ⊢[PRAAx] j ≐ t*h)
     (width : Γ ⊢[PRAAx] j+k+(j+k) ≐ v*h)
-    (sk : Γ ⊢[PRAAx] symmetric K q)
+    (sk : Γ ⊢[PRAAx] symmetric K (h+h))
     (hw : Γ ⊢[PRAAx] le one w) (hm : Γ ⊢[PRAAx] le one M)
-    (border : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant K q)) (natCode w)) :
+    (border : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant K (h+h))) (natCode w)) :
     let d := u*h
     let r := j+k
     let T := basisTraceGram E C h
@@ -61,6 +60,7 @@ theorem list_jacobi (x y : Coordinates n) (N : PTm n)
     let S := sharedTails F B A A' d j k
     let U := RationalFrameIndex.basis S d (k+k)
     let R := RationalFrameIndex.reader S d (k+k)
+    let P := lastPair F B d r h
     let W := listPair F B d j k
     let Y := hcatMat U (removeColumns W U R d (j+j) k) d k (j+j)
     let O := pairRows J Y d (k+(j+j))
@@ -69,7 +69,7 @@ theorem list_jacobi (x y : Coordinates n) (N : PTm n)
     let X := y.products F N h r d
     let Z := x.products B N h r d
     let I := frameIndex L d (r+r) * (initialIndex X j k h * initialIndex Z j k h)
-    let δ := determinant (reduced J K P V d q (l*h)) (l*h)
+    let δ := determinant (reduced J K P V d (h+h) (l*h)) (l*h)
     (Γ ⊢[PRAAx] x.frame F p h r d) → (Γ ⊢[PRAAx] y.frame B p h r d) →
     (Γ ⊢[PRAAx] matEq (matMul B (vcatMat (tailBlock A j k) (zeroMat h k) r h k) d (r+h) k)
       (matMul F (vcatMat D (zeroMat h k) r h k) d (r+h) k) d k) →
@@ -81,19 +81,21 @@ theorem list_jacobi (x y : Coordinates n) (N : PTm n)
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock X j k h) j)) →
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock Z j k h) j)) →
     (Γ ⊢[PRAAx] le one Δ) → (Γ ⊢[PRAAx] symmetric J d) →
-    (Γ ⊢[PRAAx] matEq (metricGram J U d k) (zeroMat k k) k k) →
-    (Γ ⊢[PRAAx] matEq (cross J U W d k (j+j)) (zeroMat k (j+j)) k (j+j)) →
-    (Γ ⊢[PRAAx] matEq (cross J U P d k q) (zeroMat k q) k q) →
-    (Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant (bordered J K W P d (j+j) q) (j+j+q)))
+    (Γ ⊢[PRAAx] matEq (matMul D₁ (x.productRows N h r d) (r+h) (r+h) d)
+      (pairRows J F d (r+h)) (r+h) d) →
+    (Γ ⊢[PRAAx] matEq (matMul D₂ (y.productRows N h r d) (r+h) (r+h) d)
+      (pairRows J B d (r+h)) (r+h) d) →
+    (Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant (bordered J K W P d (j+j) (h+h)) (j+j+(h+h))))
       (natCode (w*pw M two*pw Δ (t+t)))) →
     (Γ ⊢[PRAAx] integerRect V d (l*h) ⋏
       matEq (cross J U V d k (l*h)) (zeroMat k (l*h)) k (l*h) ⋏
       matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏ le one z ⋏
       pw (I*z) two*magnitude δ ≐ pw M two*pw Δ l*denominatorOf δ) := by
-  intro d r T Δ J L S U R W Y O V z X Z I δ front back tail rev ih inv il hl left right
-    hd sj uu uw up gram
+  intro d r T Δ J L S U R P W Y O V z X Z I δ front back tail rev ih inv il hl left right
+    hd sj first second gram
   have rank := x.shared_rank y N front back tail rev inv left
-  ipra_rcases x.shared_basis y N front back tail rev inv left as ⟨iu,ir,ru,_⟩
+  ipra_rcases x.shared_basis y N front back tail rev inv left as ⟨iu,ir,ru,ker⟩
+  ipra_rcases x.list_orthogonal y sj first second rank ker as ⟨uu,uw,up⟩
   ipra_rcases x.original_list_index y N front back tail rev ih inv il left right as ⟨full,idx⟩
   ipra_rcases projected_selection rank il (integral_selection j k) full as ⟨iw,_,same⟩
   ipra_rcases list_field_width width (list_span tail inv rank) as ⟨ay,ya⟩

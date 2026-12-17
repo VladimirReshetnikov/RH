@@ -18437,6 +18437,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedSelection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceListJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel

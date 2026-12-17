@@ -6389,3 +6389,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Recover all three lattice indices in the determinant of the reduced form
 
 [list_span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListSpan.lean) computes both spanning matrices using the common tails and a left inverse for the first list. [list_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceListJacobi.lean) computes the complementary columns and the exact determinant with the original torsion index and both initial row indices. The trace application still has to supply the ambient form, the three orthogonality equations and the original bordered determinant evaluation.
+
+## Obtain all three orthogonality tests from the two frame row maps
+
+[list_orthogonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListRows.lean) applies the opposite product rows to the common basis. Symmetry gives orthogonality to both full frames, hence to their selected columns, last pair and the common basis itself. [list_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceListJacobi.lean) now computes the last pair from the frames and takes the two row relations. Identifying these rows and evaluating the original bordered determinant for the source metric remain open.
