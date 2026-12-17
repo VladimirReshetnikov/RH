@@ -821,6 +821,7 @@ import IPRADerivations.Algebra.FiniteSeries.SumCancellation
 import IPRADerivations.Algebra.FiniteSeries.UnitLiftTwoStep
 import IPRADerivations.Algebra.FiniteSeries.TowerParameterUnit
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueSquare
+import IPRADerivations.Algebra.FiniteSeries.TowerFourierContract
 import IPRADerivations.Algebra.FiniteSeries.ScalarAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.TowerRows
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed

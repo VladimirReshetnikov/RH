@@ -1909,3 +1909,17 @@ arbitrary truncation 1 ≤ I ≤ D (`tower_truncation_kernel_p`,
 in 𝒜̄ = (ℤ/p)[y]/(f₀(y)^I) that embedding e ∈ E at the Hensel root W and
 reducing modulo `(p, X^I)` equals evaluating e at `y^{p^m}` when `ȳ^{p^m} = ȳ`
 in k.
+
+[TowerFourierContract](TowerFourierContract.lean): lifts `weightedSum`
+coefficient-homomorphism transport (`jet_map_scale_monic`, `jet_map_weighted_sum`),
+arbitrary-nilpotent routed pair/gap contraction (`jet_mul_act_unit`, `routed_pair_at`,
+`coupled_edge_at`, `coupled_target_at`, `gram_route_pair_resolution`,
+`gap_family_coupled_resolution`), and characteristic-`p` `gapSeries` transport
+(`jet_map_gap_series`) to arbitrary-degree ramified towers: propagates `separatedPowers`
+from `k = (ℤ/p)[ȳ]/(f₀)` into `𝒜̄ = (ℤ/p)[y]/(f₀(y)^I)` via `residue_inclusion`
+(`tower_residue_fourier_data`, `tower_residue_fourier_gram`,
+`tower_residue_fourier_gram_copies`, `tower_residue_fourier_resolution`), bridges
+Hensel-embedded `E`-coefficients with `residue_inclusion` images (`tower_residue_coeff_from_E`),
+and lifts weighted source-row exponential identities in `𝒜' = (ℤ/q)[Y]/(f₀(Y)^D − p U₀)`
+across `tower_source_lift` (`tower_weighted_source_lift`,
+`tower_weighted_source_lift_scalar`).
