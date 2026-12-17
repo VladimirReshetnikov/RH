@@ -7095,3 +7095,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Repeat a permutation on an arbitrary number of copies
 
 [Separate the copy number from the index inside a block](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalBlockPermutation.lean) by division with remainder. [Use the resulting permutation as a rational matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularPermutation.lean). The product rule and preservation of squared length follow from the index laws for one copy.
+
+## Realize the ambient action for the simultaneous matrices
+
+[Prove the left action and isometry formulas](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularMatrixGroup.lean) for the actual list of simultaneous invertible residue matrices. The two modulus bounds suffice. The number of copies, dimensions and number of places can all vary. This gives the action on the full space of functions. Restriction to any proposed smaller space requires a proof of invariance.
