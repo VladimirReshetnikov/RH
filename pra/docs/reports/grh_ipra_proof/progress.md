@@ -7786,3 +7786,15 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Share polynomial matrix padding
 
 [Padding by a constant one](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialPadding.lean) doubles the declared degree while preserving all evaluations, even for raw input codes. The theta and mixed column calculations now reuse the same constant and lookup lemmas.
+
+## Units of table and series rings are detected modulo a nilpotent divisor
+
+For a monic packet (q, F, R, S) and Q | q with q | Q^N for a numeral N (for example Q = p, q = p^k, k ≤ N):
+
+- [ReductionUnits](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ReductionUnits.lean): `table_scalar_zero_of_dvd`, `table_scalar_pow`, `table_scalar_nilpotent`, `reductionQuotientEquiv_mk`, and `reduction_isUnit_iff` (a table is invertible exactly when its reduction modulo Q is; the kernel `Ideal.span {tableScalar c Q}` is nilpotent and `IsNilpotent.isUnit_quotient_mk_iff` applies through `reductionQuotientEquiv`).
+- [OrdinaryReductionUnits](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryReductionUnits.lean): `scalar_val`, `scalar_mul`, `scalar_pow`, `scalar_zero_of_dvd`, `jet_reduction_isUnit_iff` for the ring of ordinary truncated series.
+- [OrdinaryUnitCriterion](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryUnitCriterion.lean): `jet_unit_of_constant_inverse` (a series whose constant term has an inverse in the packet is a unit) and `jet_unit_of_residue_inverse` (an inverse of the constant term in the packet modulo Q suffices).
+
+The numeral N is needed because nilpotency has a fixed exponent; for a precision given by a term with no numeral bound these criteria do not apply. Before this the library had invertibility of 1 + V for V(0) = 0 (`one_add_unit`) and of some scalars.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the thirteen declarations; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.

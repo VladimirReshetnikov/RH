@@ -1373,3 +1373,11 @@ scalar Q, and the quotient isomorphism (`jetReductionMap`, `jet_reduction_ker_eq
 
 [OrdinaryRingEquiv](OrdinaryRingEquiv.lean): mutually inverse coefficient homomorphisms induce an isomorphism
 of the rings of ordinary truncated series (`jetMapHom_left_inverse`, `jetRingEquiv`).
+
+[ReductionUnits](ReductionUnits.lean), [OrdinaryReductionUnits](OrdinaryReductionUnits.lean): when q divides a
+numeral power of Q, a table or an ordinary series is invertible exactly when its reduction modulo Q is
+(`reduction_isUnit_iff`, `jet_reduction_isUnit_iff`); powers and vanishing of scalars.
+
+[OrdinaryUnitCriterion](OrdinaryUnitCriterion.lean): a series is a unit when its constant term has an inverse
+in the packet, or only in the packet modulo such a Q (`jet_unit_of_constant_inverse`,
+`jet_unit_of_residue_inverse`).

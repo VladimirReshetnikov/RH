@@ -1193,6 +1193,7 @@ import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.ReductionKernel
 import IPRADerivations.Algebra.DividedPowers.ReductionQuotient
+import IPRADerivations.Algebra.DividedPowers.ReductionUnits
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
@@ -1307,6 +1308,8 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryRationalMap
 import IPRADerivations.Algebra.DividedPowers.OrdinaryCubic
 import IPRADerivations.Algebra.DividedPowers.OrdinaryMap
 import IPRADerivations.Algebra.DividedPowers.OrdinaryReduction
+import IPRADerivations.Algebra.DividedPowers.OrdinaryReductionUnits
+import IPRADerivations.Algebra.DividedPowers.OrdinaryUnitCriterion
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRingEquiv
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFinite
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRationalResidue
