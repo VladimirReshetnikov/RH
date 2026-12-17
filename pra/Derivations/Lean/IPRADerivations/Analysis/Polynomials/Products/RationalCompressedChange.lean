@@ -56,20 +56,16 @@ theorem compress_linear (F A B C s e z : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   exact qadd_congr (compress_evaluation _ _ _ _ _ _ hm hd).eqSymm
     ((qmul_commutative _ _).eqTrans (qmul_congr (compress_evaluation _ _ _ _ _ _ hm hd).eqSymm (.eqRefl _)))
 
-theorem change_compression (F D B r e z : PTm n) (hm : Γ ⊢[PRAAx] le one m)
-    (hd : Γ ⊢[PRAAx] le m (succ d)) (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i k) :
+theorem change_compression_prefix (F D B e z : PTm n) {r l : PTm n} (hm : Γ ⊢[PRAAx] le one m)
+    (hd : Γ ⊢[PRAAx] le m (succ d)) (hj : Γ ⊢[PRAAx] le r l)
+    (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i k) :
     Γ ⊢[PRAAx] value (compress F m (cell (changeTable D B h r k e) t i) e d) d z ≐
-      value (cell (changeTable (compressedTable F m D h r e d) B h r k d) t i) d z := by
-  let T := compressedTable F m D h r e d
-  suffices aux : ∀ (j : PTm n), (Γ ⊢[PRAAx] le j r) →
-      (Γ ⊢[PRAAx] value (compress F m (cell (changeTable D B h j k e) t i) e d) d z ≐
-        value (cell (changeTable T B h j k d) t i) d z) from aux r (le_refl r)
-  intro j hj
-  ipra_induct_upto j
+      value (cell (changeTable (compressedTable F m D h l e d) B h r k d) t i) d z := by
+  ipra_induct_upto r
   · refine (compress_zero _ _ _ _ hm hd ?_).eqTrans (value_zero _ _ _ _ ht hi).eqSymm
     ipra_enter with [ht,hi]
     exact value_zero _ _ _ _ ht hi
-  · ipra_step [ih,hj'] with [hm,hd,ht,hi,hj] using [T]
+  · ipra_step [ih,hj'] with [hm,hd,ht,hi,hj]
     ipra_scope u sh Δ shifting [F,D,B,e,z,h,k,t,i]
     refine (compress_linear _ (cell (changeTable D' B' h' u k' e') t' i') (cell D' t' u)
       _ (embed (cell B' u i')) _ _ hm hd ?_).eqTrans (Prf.eqTrans ?_ (value_succ _ _ _ _ _ ht hi).eqSymm)
@@ -78,6 +74,13 @@ theorem change_compression (F D B r e z : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     exact qadd_congr ih (qmul_congr
       (RationalPolynomialDot.congr (compressed_at _ _ _ _ _ _ _ _ _ ht (le_trans hj' hj))).eqSymm (.eqRefl _))
 
+theorem change_compression (F D B r e z : PTm n) (hm : Γ ⊢[PRAAx] le one m)
+    (hd : Γ ⊢[PRAAx] le m (succ d)) (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i k) :
+    Γ ⊢[PRAAx] value (compress F m (cell (changeTable D B h r k e) t i) e d) d z ≐
+      value (cell (changeTable (compressedTable F m D h r e d) B h r k d) t i) d z :=
+  change_compression_prefix _ _ _ _ _ hm hd (le_refl r) ht hi
+
+#print axioms change_compression_prefix
 #print axioms change_compression
 
 end LeanProofs.IPRA.Analysis.RationalGraphColumns
