@@ -5497,3 +5497,7 @@ The ordinary conductor uses a product of bases. A single generator with consecut
 ## Admit tensor bases in the ordinary trace comparisons
 
 Both the joint discriminant and the divided complementary pairing use only the absolute determinant of the last coefficient form. The mixed and diagonal tables now accept [this condition](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTopUnit.lean) directly. A power basis implies it by `power_top`. A tensor product inherits it by `tensor_top`. The ordinary orbit theorem has been checked with this change. The field, involution and trace bounds on the actual order still need proofs.
+
+## Compute the trace form of a tensor basis
+
+[Regular multiplication by a column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorRegular.lean) can be computed one row at a time from coefficient pairings. On tensor bases this gives the Kronecker product for each column of a tensor matrix. [Taking traces](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorGram.lean) proves the product formula for the actual trace Gram matrix, without field or positivity assumptions. The individual factors and field proof still need to be supplied.
