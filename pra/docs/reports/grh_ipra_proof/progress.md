@@ -8024,3 +8024,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Only coefficient and model tests for the two moments
 
 [The single projection test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelMoments.lean) computes its regular matrix and its complementary projection from the coefficient family. [Both factors on the chosen span](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularMoments.lean) now follow from central convolution idempotence, the bound at zero and the model and reference estimates.
+
+## Two ordinary queries on the actual simultaneous groups
+
+[OrdinaryInvolutionBounded.rh_of_regular](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRegular.lean) applies the regular construction at the cutoff and twice the cutoff. The supply argument fixes the primes, group dimension, number of places and discriminant bounds. Each query still requires coefficient and model estimates, the diagonal test, the source and lift tests, and the determinant bounds. Neither witness is yet proved.

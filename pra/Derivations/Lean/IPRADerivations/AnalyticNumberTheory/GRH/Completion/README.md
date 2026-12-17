@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,452 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,453 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -65,6 +65,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Derive the projection and scaling tests](SpreadIndexProjection.lean) from the same orbit using a single trace expansion.
 [Deduce the cutoff comparison from the orbit estimates](SpreadIndexOrbitComparison.lean) with the selected period and the full place count.
 [Test a proposed orbit and frame](SpreadIndexWitness.lean) and [reduce ordinary RH to two instances](OrdinaryQueryOrbit.lean) with explicit or model-dependent witnesses.
+[Use the supplied primes and both computed projectors](OrdinaryQueryRegular.lean) for the two ordinary queries.
 [Obtain positive rank from the orbit](SpreadIndexOrbitRank.lean) and [construct the mixed data from theta weights](SpreadIndexOrbitTheta.lean) for that selection.
 [Compute the character scale](SpreadIndexMatrixData.lean) from the projection estimates and one trace expansion.
 [Recover the orbit projection and trace](SpreadIndexOrbitProjection.lean) from the two moment estimates, preservation and the projection rank.
