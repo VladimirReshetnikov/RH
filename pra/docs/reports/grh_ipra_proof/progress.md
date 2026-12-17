@@ -7021,3 +7021,7 @@ When the origin is the identity and the action uses the same table, [each matrix
 ## Compute products within the single-matrix budget
 
 [Pack the rows in radix q^d](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeAction.lean). Testing on basis vectors recovers every digit, so equal actions imply equal bounded codes. [Use the transpose pairing to compute matrix multiplication](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeProduct.lean) within the same bound and prove associativity. These formulas work over composite moduli as well.
+
+## Compute the relative product at a single place
+
+[Look up the pair of products at the identity pair](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeInverse.lean) to avoid storing a second matrix. [The accepted codes are closed under multiplication and inverse](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeRelative.lean), and multiplying by A undoes the relative product A⁻¹B in both orders. The vector transport now holds at a single matrix slot. The simultaneous list and its indexing are still needed.
