@@ -5753,3 +5753,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Prove the field and marked order properties of the ordinary tables
 
 [cyclotomic_cycles](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCyclotomicCycles.lean) combines the orbit sum with the iterated Frobenius congruence at a prime-power stride. [odd_cycles, tables_field and order_input](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceRealization.lean) check the rows at 11, 7, 5 and 3 and combine the results with the binary residue. This proves the field and marked trace order properties in iPRA for arbitrary exponents a and b. Installing these tables supplies the order part of a trace program. The action and lattice inputs for the two trace diagrams still need to be constructed.
+
+## Match both trace diagrams to the ordinary place count
+
+[OrdinaryTraceLevel](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceLevel.lean) takes the two exponents from the field and place-period functions. At the ordinary conductor q the resulting tables have dimension twice the place count, 3q dual rows and scale 9239q/2. For a row with this place count, row_order proves the first clause of the lift geometry for both the mixed and diagonal comparisons. This leaves the two geometric lifts, block form, embedding, positivity, frame comparisons and weight requirements.
