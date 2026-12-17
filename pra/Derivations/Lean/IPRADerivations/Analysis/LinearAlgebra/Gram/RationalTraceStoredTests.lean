@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNegativeTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 
-/-! # Install the moving test rows on both lifts before the scan -/
+/-! # Install the moving test rows and a shared projection before the scan -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1100000
@@ -24,12 +24,12 @@ def withTests (z : MotionPair 2) (d : TraceDiagram 2) :=
   let h := two*sndT (fstT shared)
   let N := sndT (sndT shared)
   let values := fun X => (z.integralModel X h zero).testValues d.g z.u h N
-  {d with left := {d.left with R := values z.X}, right := {d.right with R := values z.Y}}
+  {d with left := {d.left with R := values z.X}, right := {d.right with R := values z.Y, W := d.left.W}}
 
 def hasTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
   let h := two*r.f
   let values := fun X => (z.integralModel X h zero).testValues d.g z.u h r.N
-  d.left.R = values z.X ∧ d.right.R = values z.Y
+  d.left.R = values z.X ∧ d.right.R = values z.Y ∧ d.left.W = d.right.W
 
 private theorem read_values (z : FrameModel 2) (g m h N : PTm 2) (w u : PTm n) :
     inst2 (z.testValues g m h N) w u =
@@ -55,7 +55,7 @@ theorem read_tests (z : MotionPair 2) (mix : Bool) (d t : TraceDiagram 2)
       simp [inst2,two,one]
     rw [dim]
     rfl
-  exact ⟨eq z.X,eq z.Y⟩
+  exact ⟨eq z.X,eq z.Y,Eq.refl (inst2 d.left.W w u)⟩
 
 #print axioms read_tests
 
