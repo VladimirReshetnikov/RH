@@ -5845,3 +5845,15 @@ Multiplying the [constraint rows](../../../Derivations/Lean/IPRADerivations/Anal
 ## Recover the field action on the weighted isotropic columns
 
 [weighted_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedColumns.lean) computes the two sets of isotropic columns over the field before weighting and transfers linearity across the two matrix equalities. The [volume estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedEstimate.lean) uses the original chart and motion linearity conditions. It requires no field action on the trace-weighted constraint matrix itself. The mixed graph comparison and the actual lattice construction remain to be supplied.
+
+## The kernel of a residue map of a monic packet
+
+[residue_kernel](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ResidueKernel.lean) computes the kernel of a residue map for any monic packet, before any tower structure is used. Data: a monic packet (q, F, R, S) with generator Y; a monic packet (p, G, r, T) with generator y, 2 ≤ p, p ∣ q, 2 ≤ G, G + m = F; a sequence of numbers g that is monic of degree G over the dual numbers (ℤ/q)[ε]/(ε²) (`polyMonic` of its scalar image); a coefficient homomorphism ρ between the packets with ρ(Y) = y and g(y) = 0. Conclusion: for every c with ρ(c) = 0,
+
+    coeffScale q F one c = t(Y)·g(Y) + p·h(Y),
+
+where t = `scalarQuotient` and h = `residueCofactor` are explicit sequences of numbers (evaluated by `packedEval` at lengths m and G). So the kernel is the ideal (g(Y), p), with a computed witness. For the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU) and g = f₀^I this is the step before the kernel lift: there g(Y) = X^I and p = X^D·V, so the right side is X^I times an explicit element. That last substitution, and the two hypotheses ρ(Y) = y and g(y) = 0 for the map of `tower_residue_hom`, are not yet proved.
+
+Two general modules carry the proof. [scalar_division](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarDivision.lean): for sequences of numbers g (monic of degree d) and c there are sequences t, a with c(X) = t(X)·g(X) + a(X) at every element X of every monic packet of modulus q. The division is `poly_div_spec` for jets over the dual numbers, transported by evaluation at ε = 0 ([scalar_hom](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarInclusion.lean)), whose image is the scalars; so the transported quotient and remainder are scalar images of sequences of numbers and no coordinate of a packet is computed. `residue_zero_multiple`: a sequence that vanishes modulo p below G evaluates to p·h(X), by `exact_vector_quotient`.
+
+All three modules were elaborated alone against cached imports; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `scalar_hom`, `scalar_hom_value`, `jet_map_scalar_image`, `scalar_jet_image`, `scalar_jet_eval`, `scalar_division`, `residue_zero_multiple`, `residue_kernel`.

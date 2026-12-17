@@ -800,6 +800,9 @@ import IPRADerivations.Algebra.FiniteSeries.CoefficientMapComposition
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionHom
 import IPRADerivations.Algebra.FiniteSeries.TowerTruncation
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueHom
+import IPRADerivations.Algebra.FiniteSeries.ScalarInclusion
+import IPRADerivations.Algebra.FiniteSeries.ScalarDivision
+import IPRADerivations.Algebra.FiniteSeries.ResidueKernel
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
 import IPRADerivations.Algebra.FiniteSeries.ScalarSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusConstant

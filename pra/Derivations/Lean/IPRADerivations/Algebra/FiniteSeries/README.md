@@ -1710,3 +1710,30 @@ coefficient homomorphism (body `composeBody projectBody packedEvalBody`).
 modulo p. `relation_eval`: the relation vector over ℤ/q evaluates there as
 the relation vector over ℤ/p.
 - **[`PolyRamifiedTowerCRT`](PolyRamifiedTowerCRT.lean)**: Constructive primary Chinese Remainder Theorem splitting and ramified-tower ring compatibility across coprime moduli (`polyUnitAddActPowWit`, `poly_modPow_unit_add_act`, `polyBezoutPowLeftU/V`, `polyBezoutPowU/V`, `poly_bezout_pow_left`, `poly_bezout_pow`, `poly_bezout_pow_left_mod_act`, `poly_bezout_pow_mod_act`, `jet_map_polyBezoutPow*`), CRT compatibility with polynomial composition, nilpotence, unit projections, Newton root/inverse lifting, and tower evaluation (`poly_crt_compMod`, `poly_crt_compMod_zero_of_components`, `poly_crt_compMod_proj_left/right`, `poly_crt_nilpotent_of_components`, `poly_crt_nilpotent_proj_left/right`, `poly_crt_unit_proj_left/right`, `poly_crt_newtonRoot`, `poly_crt_newtonInv`, `poly_crt_eval_left/right`), primary Hensel splitting of ramified tower moduli with `p`-adic and power-difference witnesses (`polyPowSubActWit`, `poly_sub_power_of_sub_act`, `polyRamifiedSplitG/H/U/V/PertG/PertH`, `poly_ramified_primary_split`, `poly_ramified_primary_split_nilp_left/right`, `poly_ramifiedMod_crt_split`, `poly_padic_ramified_primary_split`), and compatibility with residual projections, simple root splitting/recombination, and tower embeddings (`poly_ramifiedResProj_crt_left/right`, `poly_ramifiedResProj_crt`, `poly_ramified_crt_root_split`, `poly_ramified_crt_root_combine`, `poly_towerEmbed_crt_proj_left/right`, `poly_towerEmbed_crt`), with zero `GRH` dependencies.
+
+[ScalarInclusion](ScalarInclusion.lean): the scalars of a packet as the image
+of the dual numbers (ℤ/q)[ε]/(ε²). `scalar_hom`: evaluation at the zero
+element of any monic packet of modulus q is a coefficient homomorphism from
+the dual numbers. `scalar_hom_value`: its value on a vector B is B₀·1.
+
+[ScalarDivision](ScalarDivision.lean): division with remainder of scalar
+polynomials, valid after evaluation in any packet. For sequences of numbers g
+(monic of degree d over ℤ/q) and c, `scalarQuotient` and `scalarRemainder` are
+sequences of numbers t, a with c(X) = t(X)·g(X) + a(X) at every element X of
+every monic packet of modulus q (`scalar_division`; c read below degree d + m,
+deg t < m, deg a < d). The division is carried out for jets over the dual
+numbers and transported by `scalar_hom`. `jet_map_scalar_image`: a coefficient
+homomorphism sends the scalar image of a sequence to the scalar image of the
+same sequence. `scalar_jet_image`, `scalar_jet_eval`: the transported jet is
+the scalar image of the constant coordinates (`constantCoordinates`).
+`tower_eval_poly_trunc`: evaluation below the truncation degree.
+
+[ResidueKernel](ResidueKernel.lean): the kernel of a residue map of a monic
+packet. Let ρ be a coefficient homomorphism from a monic packet of modulus q
+and degree F, with generator Y, to a monic packet of modulus p ∣ q and degree
+G ≤ F, with generator y, such that ρ(Y) = y and g(y) = 0 for a monic scalar
+polynomial g of degree G. `residue_kernel`: every c with ρ(c) = 0 is
+c = t(Y)·g(Y) + p·h(Y), with t = `scalarQuotient` and h = `residueCofactor`.
+`residue_zero_multiple`: a sequence that vanishes modulo p below G evaluates
+to p·h(X) at every element of every packet whose modulus is a multiple of p.
+`divisible_of_residue_zero`, `packed_eval_length_congr`.
