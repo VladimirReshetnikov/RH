@@ -14,13 +14,12 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram.MotionPair
 open_ipra
 open RationalIntegralPlane (coordinates positiveAction lattice)
 open RationalMatrixAlgebra (matEq)
-open TraceProgram (SharedColumns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {z : MotionPair n}
 variable {d : TraceDiagram n} {r : PairRow n} {P A X q D i : PTm n}
 
 def selectedCells (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
-    (P A L R : PTm n) (c e : SharedColumns n) :=
+    (P A L R : PTm n) :=
   let h := two*r.f
   let b := (d.g+one)*h
   let base := z.selectActions d L R h
@@ -30,11 +29,11 @@ def selectedCells (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
   let left := p.fullCell (keys r).left y L z.u r.N r.f z.X
   let right := p.fullCell (keys r).right v R z.u r.N r.f z.Y
   z.sourceGeometry d r A ⋏
-    (left ⋎ p.sharedCell (keys r).left y c P L z.u r.N r.f) ⋏
-    (right ⋎ p.sharedCell (keys r).right v e P R z.u r.N r.f) ⋏
+    (left ⋎ p.sharedCell (keys r).left y P L z.u r.N r.f) ⋏
+    (right ⋎ p.sharedCell (keys r).right v P R z.u r.N r.f) ⋏
     (left ⋏ right ⟶ matEq base.U base.V b b ⟶ (r.x.cut.term ≐ zero ⋎ r.y.cut.term ≐ zero))
 
-theorem ranked_selected (L R : PTm n) (c e : SharedColumns n)
+theorem ranked_selected (L R : PTm n)
     (metric : z.G = lattice r.N d.g z.blocks (two*r.f))
     (chart : z.chart = coordinates P r.N d.g z.blocks (two*r.f))
     (transport : z.transport = positiveAction A r.N d.g z.blocks (two*r.f))
@@ -44,7 +43,7 @@ theorem ranked_selected (L R : PTm n) (c e : SharedColumns n)
     (fit : Γ ⊢[PRAAx] d.fits r z.u)
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
-    (tests : Γ ⊢[PRAAx] z.selectedCells d r P A L R c e) :
+    (tests : Γ ⊢[PRAAx] z.selectedCells d r P A L R) :
     let h := two*r.f
     let t := z.installSections (z.selectActions d L R h) L R h
     let p := t.atRow true r
@@ -56,7 +55,7 @@ theorem ranked_selected (L R : PTm n) (c e : SharedColumns n)
   ipra_rcases first as l | l with [pos,fit,indices,norm,geom,data,second,off]
   all_goals ipra_rcases second as m | m with [pos,fit,indices,norm,geom,data,l,off]
   all_goals
-    refine ranked_of_choices L R c e metric chart transport size values pos fit indices norm geom
+    refine ranked_of_choices L R metric chart transport size values pos fit indices norm geom
       data ?_ ?_ off
   all_goals first | exact Or.inl l | exact Or.inr l | exact Or.inl m | exact Or.inr m
 

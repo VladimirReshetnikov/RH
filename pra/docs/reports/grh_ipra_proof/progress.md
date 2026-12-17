@@ -6533,3 +6533,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute both shared tails and the final block from image membership
 
 [solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailSystem.lean) solves A [U; I] = B X by applying an inner inverse to the trailing columns. [shared_of_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSharedTailSystems.lean) derives the three image tests from arbitrary witnesses. The reverse construction computes all seven coefficient matrices. The tests still need proofs from the particular source frames.
+
+## Remove fourteen coefficient programs from the mixed scan
+
+[sharedCell](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) now asks for three image memberships. The rational tail solver computes the two prefixes, their opposite coefficients and all three final blocks. [SelectedSections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedRows.lean) now stores only the two section programs. Rechecked the ordinary orbit estimate with this interface. The section programs still need to agree with the formulas in the appropriate branch.

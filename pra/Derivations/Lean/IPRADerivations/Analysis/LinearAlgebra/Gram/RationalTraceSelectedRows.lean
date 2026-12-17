@@ -9,12 +9,11 @@ set_option maxRecDepth 30000
 namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram
 
 open_ipra
-open TraceProgram (SharedColumns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem MotionPair.selected_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
-    (X q D i P L R : PTm n) (a b : SharedColumns n)
+    (X q D i P L R : PTm n)
     (metric : m.G = RationalIntegralPlane.lattice r.N base.g m.blocks (two*r.f))
     (chart : m.chart = RationalIntegralPlane.coordinates P r.N base.g m.blocks (two*r.f))
     (transport : m.transport = RationalIntegralPlane.positiveAction A r.N base.g m.blocks (two*r.f))
@@ -26,24 +25,18 @@ theorem MotionPair.selected_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
     (fit : Γ ⊢[PRAAx] base.fits r m.u)
     (data : Γ ⊢[PRAAx] (t.atRow true r).orderData r.f X q D i ⋏ t.scales r.f ⋏ t.weights r)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity t.E t.a t.C P r.N (two*r.f)) :
-    (Γ ⊢[PRAAx] m.selectedCells base r P A L R a b) →
+    (Γ ⊢[PRAAx] m.selectedCells base r P A L R) →
     (Γ ⊢[PRAAx] ((t.atRow true r).normalized r).rankedEntry) := by
   intro test
   subst t
-  exact MotionPair.ranked_selected L R a b metric chart transport size values good fit indices
+  exact MotionPair.ranked_selected L R metric chart transport size values good fit indices
     norm test data
 
 #print axioms MotionPair.selected_at
 
-def readColumns (a : SharedColumns 2) (w u : PTm n) : SharedColumns n :=
-  let get := fun y => inst2 y w u
-  ⟨get a.front,get a.forward,get a.back,get a.reverse,get a.last,get a.first,get a.change⟩
-
 structure SelectedSections where
   left : PTm 2
   right : PTm 2
-  first : SharedColumns 2
-  second : SharedColumns 2
 
 namespace SelectedSections
 
@@ -59,8 +52,7 @@ def rows (s : SelectedSections) (v : LatticePair 2) (d : TraceDiagram 2) (c : Cu
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
     (z.read (var 0) (Syn.shift u)).selectedCells t r (inst2 storedMatrix (var 0) (Syn.shift u))
       (inst2 v.positive (var 0) (Syn.shift u))
-      (inst2 s.left (var 0) (Syn.shift u)) (inst2 s.right (var 0) (Syn.shift u))
-      (readColumns s.first (var 0) (Syn.shift u)) (readColumns s.second (var 0) (Syn.shift u)))
+      (inst2 s.left (var 0) (Syn.shift u)) (inst2 s.right (var 0) (Syn.shift u)))
 
 theorem ranked (s : SelectedSections) (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u X q D i : PTm n) :
@@ -90,7 +82,6 @@ theorem ranked (s : SelectedSections) (v : LatticePair 2) (d : TraceDiagram 2) (
   exact m.selected_at base (p.read (var 0) (Syn.shift u)) r (Syn.shift X) (Syn.shift q) (Syn.shift D)
     (Syn.shift i) (inst2 storedMatrix (var 0) (Syn.shift u))
     (inst2 s.left (var 0) (Syn.shift u)) (inst2 s.right (var 0) (Syn.shift u))
-    (readColumns s.first (var 0) (Syn.shift u)) (readColumns s.second (var 0) (Syn.shift u))
     (v.read_metric true d p c K (var 0) (Syn.shift u))
     (v.read_chart true d p c K (var 0) (Syn.shift u))
     (v.read_transport true d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
