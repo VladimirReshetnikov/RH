@@ -7091,3 +7091,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Compute the rational matrices of index permutations
 
 [Build a matrix by selecting rows of the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationMatrix.lean). [Composition follows from the two index maps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationComposition.lean). [The transpose represents the inverse permutation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationIsometry.lean), giving an isometry for the identity metric. These calculations apply to an ambient function space before restricting to invariant subspaces.
+
+## Repeat a permutation on an arbitrary number of copies
+
+[Separate the copy number from the index inside a block](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalBlockPermutation.lean) by division with remainder. [Use the resulting permutation as a rational matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularPermutation.lean). The product rule and preservation of squared length follow from the index laws for one copy.
