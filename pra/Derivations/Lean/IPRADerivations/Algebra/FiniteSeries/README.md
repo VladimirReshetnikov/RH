@@ -1780,7 +1780,7 @@ any degree.
 [TowerScalarUnit](TowerScalarUnit.lean): the tower packet
 (ℤ/q)[Y]/(f₀(Y)^D − p·u) with a scalar unit u, uv ≡ 1 modulo q.
 `pred_rem_of_dvd`: q − 1 ≡ p − 1 modulo p for every positive multiple q of p.
-`scalar_unit_inverse`: the scalars u·1 and v·1 are inverse in every monic
+`monic_scalar_unit_inverse`: the scalars u·1 and v·1 are inverse in every monic
 packet of modulus q. `tower_kernel_lift_scalar`, `tower_word_residual_scalar`:
 the kernel lift and the word residual with hypotheses on numbers only (p ∣ q,
 the degrees, the truncation order, the monic coefficient sequence of f₀

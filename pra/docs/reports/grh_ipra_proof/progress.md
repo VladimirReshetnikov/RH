@@ -5969,3 +5969,7 @@ where Ew = `towerWordResidual`, exp is `jetExponential p k F R S X d N · m` for
 So the wrapper still to be written in `GRH/Completion` has no mathematical content left: it substitutes the coupling exponent (low by `coupling_exponent_low`), reads `coeffPower`, `coeffMul`, `coeffScale` through the scoped instances as `monicPower`, `monicMul`, `scalarVector`, and adds the four packet conditions (1 ≤ F, R < q^F, X^D = pU, UV = 1), which are `generator_relation_lt`, `monic_substitution` with `tower_eval_scalar`, and `scalar_unit_inverse`. It cannot be compiled here until the closure of that directory is in the cache.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `jet_exponential_congr`, `tower_source_lift`, `tower_source_lift_scalar`.
+
+## Import the scalar and tower inverse lemmas together
+
+The [tower lemma](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerScalarUnit.lean) on multiples of the zeroth basis vector is now `monic_scalar_unit_inverse`. The [lemma on multiples of the coefficient unit](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarUnits.lean) retains `scalar_unit_inverse`. Both coexist in the same namespace.

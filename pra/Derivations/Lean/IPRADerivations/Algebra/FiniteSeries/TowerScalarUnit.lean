@@ -8,7 +8,7 @@ For the tower packet `(ℤ/q)[Y]/(f₀(Y)^D − p·u)` with a scalar unit `u`,
 facts about numbers:
 
 * `pred_rem_of_dvd`: `q − 1 ≡ p − 1` modulo `p` whenever `p ∣ q`;
-* `scalar_unit_inverse`: the scalars `u·1` and `v·1` are inverse in every
+* `monic_scalar_unit_inverse`: the scalars `u·1` and `v·1` are inverse in every
   monic packet of modulus `q`.
 
 `tower_kernel_lift_scalar` and `tower_word_residual_scalar` are the kernel
@@ -54,7 +54,7 @@ theorem pred_rem_of_dvd (p q : PTm n) (hp : Γ ⊢[PRAAx] le one p) (hq : Γ ⊢
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients]
 
 /-- Scalars that are inverse modulo `q` are inverse in every monic packet of modulus `q`. -/
-theorem scalar_unit_inverse (q F R S u v : PTm n)
+theorem monic_scalar_unit_inverse (q F R S u v : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (huv : Γ ⊢[PRAAx] rem (u * v) q ≐ one) :
     Γ ⊢[PRAAx] coeffMul q F R S (coeffScale q F u (basis q F zero)) (coeffScale q F v (basis q F zero)) ≐
@@ -92,7 +92,7 @@ theorem tower_kernel_lift_scalar (p q F G N A D I E a S T u v S₂ c : PTm n)
     (substitutionVector q F N A D (coeffScale q F p (coeffScale q F u (basis q F zero)))) posq
   exact tower_kernel_lift_monic p q F G N A D I E a S T (coeffScale q F u (basis q F zero)) (coeffScale q F v (basis q F zero)) S₂ c
     hp hq hd (pred_rem_of_dvd p q posp posq hd) hF hFD size hG hGI hIE haN lead high
-    (scalar_unit_inverse q F _ S u v hq hF1 hR huv) hz
+    (monic_scalar_unit_inverse q F _ S u v hq hF1 hR huv) hz
 
 /-- The word residual for the tower packet `(ℤ/q)[Y]/(f₀(Y)^D − p·u)` with a scalar unit `u`. -/
 theorem tower_word_residual_scalar (p q F G N A D I E a S T u v S₂ d L P B : PTm n)
@@ -129,10 +129,10 @@ theorem tower_word_residual_scalar (p q F G N A D I E a S T u v S₂ d L P B : P
     (substitutionVector q F N A D (coeffScale q F p (coeffScale q F u (basis q F zero)))) posq
   exact tower_word_residual p q F G N A D I E a S T (coeffScale q F u (basis q F zero)) (coeffScale q F v (basis q F zero)) S₂ d L P B
     hp hq hd (pred_rem_of_dvd p q posp posq hd) hF hFD size hG hGI hIE haN lead high
-    (scalar_unit_inverse q F _ S u v hq hF1 hR huv) supp low norm other same
+    (monic_scalar_unit_inverse q F _ S u v hq hF1 hR huv) supp low norm other same
 
 #print axioms pred_rem_of_dvd
-#print axioms scalar_unit_inverse
+#print axioms monic_scalar_unit_inverse
 #print axioms tower_kernel_lift_scalar
 #print axioms tower_word_residual_scalar
 
