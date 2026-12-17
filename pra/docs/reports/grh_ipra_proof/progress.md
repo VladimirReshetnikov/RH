@@ -7292,3 +7292,7 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 ## Lift full rank from the individual matrices
 
 [Compute a left inverse in each original dimension](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingAction.lean) and use the composition law to prove full column rank for the projected rational action. [Bound each Gaussian entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBounds.lean) by $(MJ)^H$ for dimension bound $M$, entry bound $J$ and total height $H$. This includes empty diagrams, and a column taller than its dimension leaves no retained ordinal to check.
+
+## Reduce the class basis estimate to tests on the original fibres
+
+[The rational entry bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingBounds.lean) uses only the original entries. [For an occupied cell](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFillingAction.lean), the ambient dimensions are at most $q$ and the exponent is the cell height. The class basis theorem now computes the action, full rank and size bound from the small matrices. Substitution on the coefficient table and local integrality of the acted test rows remain hypotheses.
