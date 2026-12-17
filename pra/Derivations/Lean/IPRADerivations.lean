@@ -18318,6 +18318,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionResidual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNegativeTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNegativeTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTestRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGeometryGraph
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

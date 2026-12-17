@@ -27,7 +27,7 @@ open RationalSymmetricFactorization (symmetric)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {l : TraceLift n} {s : TracePair n}
 variable {H J O j t f : PTm n}
 
-def restricted (l : TraceLift n) (s : TracePair n) (H J O j t f : PTm n) :=
+def restrictedProjection (l : TraceLift n) (s : TracePair n) (H J O j t f : PTm n) :=
   let h := two*f
   let b := s.v*h
   let e := two*h
@@ -35,10 +35,18 @@ def restricted (l : TraceLift n) (s : TracePair n) (H J O j t f : PTm n) :=
   let E := forms H (s.tests h) b e
   let Q := constraints l.A l.B l.C l.D E l.a b e l.m l.k
   let Z := hcatMat l.Y (zeroMat t l.k) t l.m l.k
-  integerRect l.R e d ⋏ agrees (matMul E (l.image b) e b d) l.R l.kernel e l.a d ⋏
-    integerRect l.W j d ⋏ agrees (matMul l.G l.W t j d) Z Q t (l.a+e) d ⋏
+  integerRect l.W j d ⋏ agrees (matMul l.G l.W t j d) Z Q t (l.a+e) d ⋏
     sameRestriction (metricGram H (l.image b) b d) (metricGram J l.W j d) Q (l.a+e) d ⋏
     agrees l.W (matMul O (l.image b) j b d) Q j (l.a+e) d
+
+def restricted (l : TraceLift n) (s : TracePair n) (H J O j t f : PTm n) :=
+  let h := two*f
+  let b := s.v*h
+  let e := two*h
+  let d := l.m+l.k
+  let E := forms H (s.tests h) b e
+  integerRect l.R e d ⋏ agrees (matMul E (l.image b) e b d) l.R l.kernel e l.a d ⋏
+    l.restrictedProjection s H J O j t f
 
 def recoverCorrections (l : TraceLift n) (s : TracePair n) (H J O j t f : PTm n) : Corrections n :=
   let h := two*f
@@ -70,7 +78,7 @@ theorem recover_lift (sh : Γ ⊢[PRAAx] symmetric H (s.v*(two*f)))
     let c := l.recoverCorrections s H J O j t f
     Γ ⊢[PRAAx] l.testEquation s H f c.test ⋏ l.projection s c H J O j t f := by
   intro c
-  dsimp only [restricted] at ok
+  dsimp only [restricted,restrictedProjection] at ok
   ipra_rcases ok as ⟨ir,test,iw,img,gram,eq⟩
   have metric := RationalKernelGram.extend (metricGram_symmetric _ _ _ _ sh)
     (metricGram_symmetric _ _ _ _ sj) gram

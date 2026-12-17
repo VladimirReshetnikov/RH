@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGeometryGraph
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceProducts
@@ -78,7 +79,10 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     (count : s.width = z.blocks*(two*f)+z.blocks*(two*f))
     (coords : z.coords = identityMat s.width)
     (idx : Γ ⊢[PRAAx] x.index ≐ pw N (two*f))
-    (ok : Γ ⊢[PRAAx] p.motionTests l x c z U O u N f X) :
+    (det : let h := two*f
+           Γ ⊢[PRAAx] nonzero (determinant (sourceProducts X N p.g z.blocks h (u*h)) (z.blocks*h+h)))
+    (build : (Γ ⊢[PRAAx] p.weightedGraph z u N (two*f)) →
+      (Γ ⊢[PRAAx] p.motionTests l x c z U O u N f X)) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
   have star := field.andE₂.andE₁
@@ -87,8 +91,6 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   have gram := lattice_chart pos dim T hn norm.andE₂
   rw [← chart] at rows gram
   rw [← metric] at gram
-  dsimp only [motionTests] at ok
-  ipra_rcases ok as ⟨det,lift⟩
   let h := two*f
   let W := basisTraceGram p.E p.C h
   have width : Γ ⊢[PRAAx] u*h ≐ p.g*h+h+(z.blocks*h+z.blocks*h) := by
@@ -123,9 +125,12 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
       (u*h) (z.blocks*h+z.blocks*h)
     exact .andI (integer_identity _) (.andI (le_congr rank.eqSymm (.eqRefl _) (le_refl _))
       (.andI (matEq_trans src.andE₂ (matEq_symm span)) good))
+  have linear : Γ ⊢[PRAAx] p.linear z u h := .andI dim (.andI rows lin)
+  have geo : Γ ⊢[PRAAx] p.frameGeometry z s.columns u s.width N h :=
+    .andI iso (.andI gram (.andI active tests))
+  have lift := (build (graph_of_geometry hn field nw linear geo)).andE₂
   exact weighted_of_lattice metric field pos
-    (.andI (.andI dim (.andI rows lin))
-      (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq (idx.eqTrans index.eqSymm) lift)))
+    (.andI linear (.andI geo (lift_of_product eq (idx.eqTrans index.eqSymm) lift)))
 
 #print axioms lattice_nonsingular
 #print axioms weighted_of_similarity

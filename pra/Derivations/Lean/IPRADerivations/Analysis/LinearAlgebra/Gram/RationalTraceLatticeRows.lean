@@ -25,7 +25,7 @@ def rows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
 theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u X q D i : PTm n) (s : LatticeInputs (n+1)) :
     let z := v.motions d.g
-    let d' := d.limited c K z.u
+    let d' := (z.withTests d).limited c K z.u
     let p := (z.weightedProgram d').prepared c K
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       TraceProgram.positive ((p.output true c K).read (var 0) (Syn.shift u)))) →
@@ -37,7 +37,7 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   intro z d' p pos ord sims indices checks
   let r := (p.output true c K).read (var 0) (Syn.shift u)
   let m := z.read (var 0) (Syn.shift u)
-  refine z.weighted_ranked d c K J u X q D i (s.attach true m r ((d'.prepared c K).read (var 0) (Syn.shift u)))
+  refine z.weighted_ranked (z.withTests d) c K J u X q D i (s.attach true m r ((d'.prepared c K).read (var 0) (Syn.shift u)))
     pos ord (.allI (.impI ?_))
   have row := checks.allOpen.wk.impE Prf.hyp0
   have norm := sims.allOpen.wk.impE Prf.hyp0
@@ -46,10 +46,13 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   dsimp only [p] at eq data norm
   rw [eq] at data norm
   have good := (pos.allOpen.wk.impE Prf.hyp0).andE₂
+  have fit := read_limits (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
+    (z.withTests d) p true c K z.u (var 0) (Syn.shift u)
   exact MotionPair.weighted_tests (v.read_metric true d p c K (var 0) (Syn.shift u))
     (v.read_chart true d p c K (var 0) (Syn.shift u))
     (v.read_transport true d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
-    good.andE₁ good.andE₂ data.andE₁ norm (indices.allOpen.wk.impE Prf.hyp0) row
+    good.andE₁ good.andE₂ data.andE₁ norm fit (z.read_tests true d p c K (var 0) (Syn.shift u))
+    (indices.allOpen.wk.impE Prf.hyp0) row
 
 #print axioms ranked
 

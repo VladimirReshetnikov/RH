@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFixedIndices
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredSimilarity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneVolume
@@ -12,7 +13,8 @@ extends a positive block with a computed correction in the negative coordinate.
 It fixes the inclusion columns. Its volume is that of the positive block,
 so one volume test supplies both integral inverses. Use the two isotropic blocks
 themselves as the generators, with the identity coordinate matrix.
-The restricted tests on each lift determine all four corrections.
+Read the scaled negative rows on the exchanged columns. On each lift the
+remaining comparisons on the common kernel determine the corrections.
 The index of their lattice in its saturation remains in the joint estimate.
 -/
 
@@ -81,6 +83,7 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (hm : Γ ⊢[PRAAx] le one r.M) (hn : Γ ⊢[PRAAx] le one r.N)
     (ord : Γ ⊢[PRAAx] ((z.installWeighted d (two*r.f)).atRow mix r).orderData r.f X q D i)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
+    (fit : Γ ⊢[PRAAx] d.fits r z.u) (values : z.hasTests d r)
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r s A X q D i) :
     Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) (s.attach mix z r d)).witness X q D i) := by
@@ -101,16 +104,20 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
   have lifts := source_lifts nw vol src
   ipra_rcases (s.frames mix z r d).reductions hm lifts as ⟨red,isoX,isoY⟩
   have sym := joint.andE₂.andE₂.andE₂.andE₁
-  have first := TraceProgram.recover_motion hn field sym left
-  have second := TraceProgram.recover_motion hn field sym right
+  let a := z.u*(two*r.f)
+  have moved (Y : PTm n) := congrArg (fun M => RationalMatrixAlgebra.matMul M Y a a a) transport
+  have first := TraceProgram.recover_motion (p := p) (z := w.firstModel) (A := A) hn field sym
+    chart (moved z.X) pos dim src.andE₁ fit.andE₁.andE₁ values.1 left
+  have second := TraceProgram.recover_motion (p := p) (z := w.secondModel) (A := A) hn field sym
+    chart (moved z.Y) pos dim src.andE₂.andE₁ fit.andE₂.andE₁ values.2 right
   have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel) (s := w.pair.back)
     (B := A) (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₁.andE₁ nw cols
-    red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX rfl rfl rfl indices.andE₁ first
+    red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX rfl rfl rfl indices.andE₁ left.andE₁ first
   have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel) (s := w.pair.forward)
     (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
-    red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl indices.andE₂ second
+    red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl indices.andE₂ right.andE₁ second
   exact .andI l (.andI m (.andI red (joint_of_maps dim joint red)))
 
 theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
@@ -122,10 +129,11 @@ theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
     (hm : Γ ⊢[PRAAx] le one r.M) (hn : Γ ⊢[PRAAx] le one r.N)
     (ord : Γ ⊢[PRAAx] ((z.installWeighted d (two*r.f)).atRow true r).orderData r.f X q D i)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
+    (fit : Γ ⊢[PRAAx] d.fits r z.u) (values : z.hasTests d r)
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (tests : Γ ⊢[PRAAx] z.latticeTests d r s A X q D i) :
     Γ ⊢[PRAAx] z.weightedTests d r (s.attach true z r d) X q D i := by
-  exact .andI (weighted_data metric chart transport size hm hn ord norm indices tests.andE₁) tests.andE₂
+  exact .andI (weighted_data metric chart transport size hm hn ord norm fit values indices tests.andE₁) tests.andE₂
 
 end MotionPair
 

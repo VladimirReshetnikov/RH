@@ -31,6 +31,7 @@ theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
     (chart : m.chart = RationalIntegralPlane.coordinates P r.N base.g m.blocks (two*r.f))
     (transport : m.transport = RationalIntegralPlane.positiveAction A r.N base.g m.blocks (two*r.f))
     (size : m.u = base.g+one+(m.blocks+m.blocks))
+    (values : m.hasTests base r)
     (eq : t = m.installWeighted base (two*r.f))
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (good : Γ ⊢[PRAAx] TraceProgram.positive r)
@@ -44,7 +45,7 @@ theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
   subst t
   ipra_rcases data as ⟨order,scale,weights⟩
   have rows := MotionPair.weighted_data (mix := false) (d := base)
-    metric chart transport size good.andE₂.andE₁ good.andE₂.andE₂ order norm indices test.andE₁
+    metric chart transport size good.andE₂.andE₁ good.andE₂.andE₂ order norm fit values indices test.andE₁
   have lifted := weighted_lifts (w := a.toWitness) good fit rows order scale weights
   ipra_rcases lifted as ⟨_,_,left,right,both⟩
   exact diagonal_of_lifts (z := a) good both test.andE₂ left right
@@ -68,7 +69,7 @@ namespace LatticePair
 theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u b X q D i : PTm n) (s : DiagonalAttachments (n+1)) :
     let z := v.motions d.g
-    let d' := d.limited c K z.u
+    let d' := (z.withTests d).limited c K z.u
     let p := (z.weightedProgram d').prepared c K
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       TraceProgram.positive ((p.output false c K).read (var 0) (Syn.shift u)))) →
@@ -89,7 +90,7 @@ theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2
   have data := ord.allOpen.wk.impE Prf.hyp0
   have norm := sims.allOpen.wk.impE Prf.hyp0
   have fit := read_limits (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
-    d p false c K z.u (var 0) (Syn.shift u)
+    (z.withTests d) p false c K z.u (var 0) (Syn.shift u)
   let base := (d'.prepared c K).read (var 0) (Syn.shift u)
   rw [read_source]
   exact m.diagonal_at base t r (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i)
@@ -97,6 +98,7 @@ theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2
     (v.read_metric false d p c K (var 0) (Syn.shift u))
     (v.read_chart false d p c K (var 0) (Syn.shift u))
     (v.read_transport false d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
+    (z.read_tests false d p c K (var 0) (Syn.shift u))
     (z.read_weighted_program false d' c K (var 0) (Syn.shift u))
     (indices.allOpen.wk.impE Prf.hyp0) good fit data norm test
 

@@ -33,7 +33,9 @@ coefficients of both projected frames within the chosen widths.
 In each direction the quotient must map the kernel of the projected
 family into the opposite frame span. This test computes the correction
 and both sets of image coordinates for the transition.
-The selected forms are compared on the initial kernel. The lift
+The program reads the scaled negative coordinate on both exchanged
+matrices. The graph equation gives the test comparison on the initial
+kernel and the transport fixes the cleared negative row. The lift
 recovers the image, Gram and projection corrections by restricting to
 the further kernel of those forms.
 The same product matrix supplies the full minor and, with the trace
@@ -131,8 +133,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let O := levelTables X
     let motions := pairs.motions d₁.g
     let charts := diagonals.motions d₂.g
-    let t₁ := d₁.limited cuts I motions.u
-    let t₂ := d₂.limited cuts I' charts.u
+    let t₁ := (motions.withTests d₁).limited cuts I motions.u
+    let t₂ := (charts.withTests d₂).limited cuts I' charts.u
     let p₁ := (motions.weightedProgram t₁).prepared cuts I
     let p₂ := (charts.weightedProgram t₂).prepared cuts I'
     let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)

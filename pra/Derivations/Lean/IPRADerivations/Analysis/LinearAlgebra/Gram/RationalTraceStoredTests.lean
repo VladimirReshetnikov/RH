@@ -1,0 +1,62 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNegativeTests
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
+
+/-! # Install the moving test rows on both lifts before the scan -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 1100000
+set_option maxRecDepth 22000
+
+namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram.MotionPair
+
+open_ipra
+open GaussianRationalSyntheticBounds (subst_natCode)
+open MomentParameters (shared)
+open RationalBlockMatrices (subst_vcatMat)
+open RationalLocalInversion (subst_scaleMat)
+open RationalMatrixAlgebra (subst_matMul)
+open RationalMetricGraph (Coordinates subst_reader)
+open RationalSelectedTests (readRows)
+
+variable {n : ℕ}
+
+def withTests (z : MotionPair 2) (d : TraceDiagram 2) :=
+  let h := two*sndT (fstT shared)
+  let N := sndT (sndT shared)
+  let values := fun X => (z.integralModel X h zero).testValues d.g z.u h N
+  {d with left := {d.left with R := values z.X}, right := {d.right with R := values z.Y}}
+
+def hasTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
+  let h := two*r.f
+  let values := fun X => (z.integralModel X h zero).testValues d.g z.u h r.N
+  d.left.R = values z.X ∧ d.right.R = values z.Y
+
+private theorem read_values (z : FrameModel 2) (g m h N : PTm 2) (w u : PTm n) :
+    inst2 (z.testValues g m h N) w u =
+      (readFrame z w u).testValues (inst2 g w u) (inst2 m w u) (inst2 h w u) (inst2 N w u) := by
+  simp [FrameModel.testValues,FrameModel.scaledReader,readRows,readFrame,FrameModel.projected,
+    FrameModel.reversed,Coordinates.exchangeWith,Coordinates.compose,inst2,one,
+    subst_vcatMat,subst_matMul,subst_scaleMat,subst_natCode,subst_reader]
+
+theorem read_tests (z : MotionPair 2) (mix : Bool) (d t : TraceDiagram 2)
+    (c : Cut 2) (K : PTm 2) (w u : PTm n) :
+    let base := ((z.withTests d).limited c K z.u).prepared c K
+    let r := (t.output mix c K).read w u
+    (z.read w u).hasTests (base.read w u) r := by
+  intro base r
+  let h := two*sndT (fstT shared)
+  let N := sndT (sndT shared)
+  have eq (X : PTm 2) : inst2 ((z.integralModel X h zero).testValues d.g z.u h N) w u =
+      ((z.read w u).integralModel (inst2 X w u) (two*r.f) zero).testValues
+        (inst2 d.g w u) (inst2 z.u w u) (two*r.f) r.N := by
+    rw [read_values,read_integral_model]
+    have dim : inst2 h w u = two*r.f := by
+      change inst2 (two*sndT (fstT shared)) w u = two*inst2 (sndT (fstT shared)) w u
+      simp [inst2,two,one]
+    rw [dim]
+    rfl
+  exact ⟨eq z.X,eq z.Y⟩
+
+#print axioms read_tests
+
+end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram.MotionPair
