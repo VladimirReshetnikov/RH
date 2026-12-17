@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTransitionRepresentative
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceComparison
 
-/-! # Solve the transition image test from the two weighted frames
+/-! # Solve the transition image test from the two frame sections
 
 Both directions use the same ordered difference in the scan. The tests
 of the departing side and the section of the arriving side suffice. -/
@@ -24,11 +24,10 @@ open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matSub_congr_matEq
 open RationalMetricPairing (matEq_of_matSub_zero)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (basisTraceGram)
 open TraceDiagram.FrameMaps (fits fits_of_lifts)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z y : FrameModel n}
-variable {U V U₀ V₀ P N A u h H J O M C D m L : PTm n}
+variable {U V U₀ V₀ P N A u h H J O M C : PTm n}
 
 private theorem order_kernel {Z R b e w : PTm n}
     (order : (U₀ = U ∧ V₀ = V) ∨ (U₀ = V ∧ V₀ = U))
@@ -57,11 +56,7 @@ theorem joint_transition (s : Side n) {x v : FrameLift n}
     (hm : Γ ⊢[PRAAx] le one M)
     (left : Γ ⊢[PRAAx] x.reduced C M (u*h)) (right : Γ ⊢[PRAAx] v.reduced C M (u*h))
     (field : Γ ⊢[PRAAx] p.fieldData h) (action : Γ ⊢[PRAAx] p.action N h U)
-    (act : Γ ⊢[PRAAx] U ≐ z.traceAction (basisTraceGram p.E p.C h) (p.g*h) h (u*h))
-    (graph : Γ ⊢[PRAAx] p.weightedGraph z u N h)
-    (act' : Γ ⊢[PRAAx] V ≐ y.traceAction (basisTraceGram p.E p.C h) (p.g*h) h (u*h))
-    (graph' : Γ ⊢[PRAAx] p.weightedGraph y u N h)
-    (vol : Γ ⊢[PRAAx] p.weightedVolume y D u m N h L) :
+    (src : z.hasSection Γ U p.g u h) (tgt : y.hasSection Γ V p.g u h) :
     let r := z.blocks*h
     let d := u*h
     let b := (p.g+one)*h
@@ -72,11 +67,11 @@ theorem joint_transition (s : Side n) {x v : FrameLift n}
   intro r d b E F
   refine fits_of_lifts hm left right ?_
   intro S R₀ k W K Z ker kill split
-  obtain ⟨B, read⟩ := common_section hn field action act' graph' vol (order_kernel order kill)
+  obtain ⟨B, read⟩ := common_section hn field action tgt (order_kernel order kill)
   unfold FrameModel.reads FrameModel.original at read
   rw [blocks, same, other] at read
   obtain ⟨I, R, rep⟩ := read_displacements (Y := v.matrix) (B := B) chart motion rank hn size nz
-    common act graph read ker split
+    common src read ker split
   exact ⟨B, I, R, rep⟩
 
 #print axioms joint_transition

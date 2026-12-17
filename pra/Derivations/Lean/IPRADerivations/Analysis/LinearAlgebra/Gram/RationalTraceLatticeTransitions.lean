@@ -18,7 +18,7 @@ open RationalIntegralPlane (coordinates positiveAction retain source_integral)
 open RationalMatrixAlgebra (matMul)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open TraceProgram (of_order read_action weighted_section weighted_sizes frame_transitions)
+open TraceProgram (of_order read_action weighted_section weighted_sizes frame_transitions weighted_has_section)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {z : MotionPair n} {mix : Bool}
 variable {d : TraceDiagram n} {r : PairRow n} {P A X q D i H J : PTm n}
@@ -65,7 +65,7 @@ theorem joint_of_ranks
     (x := w.pair.left) (v := w.pair.right) (A := A) (T := z.transport) (P := P)
     (u := z.u) (h := h) (U := d.U) (V := V) (N := r.N) (O := O)
     chart rfl rfl transport rfl rfl cols width pos hn dim nz common hm red.andE₁ red.andE₂
-    field ux uy ax l.andE₁ l.andE₂ ay m.andE₁ m.andE₂
+    field ux uy (weighted_has_section ax l.andE₁ l.andE₂) (weighted_has_section ay m.andE₁ m.andE₂)
   exact .andI ranks.andE₁ (.andI ranks.andE₂ pair)
 
 #print axioms joint_of_ranks

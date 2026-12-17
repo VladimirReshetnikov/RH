@@ -17,17 +17,14 @@ open RationalBlockTriangular (zeroMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
 open RationalSelectedTests (forms)
-open RationalStarAlgebraTraceForm (basisTraceGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n}
-variable {U V Z N u h W m L w : PTm n}
+variable {U V Z N u h w : PTm n}
 
 theorem common_section
     (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.fieldData h)
     (first : Γ ⊢[PRAAx] p.action N h U)
-    (act : Γ ⊢[PRAAx] V ≐ z.traceAction (basisTraceGram p.E p.C h) (p.g*h) h (u*h))
-    (graph : Γ ⊢[PRAAx] p.weightedGraph z u N h)
-    (vol : Γ ⊢[PRAAx] p.weightedVolume z W u m N h L)
+    (sec : z.hasSection Γ V p.g u h)
     (kill : let b := (p.g+one)*h
             let e := two*h
             let R := forms (p.metric N h) ((p.moving U N h).tests h) b e
@@ -38,7 +35,7 @@ theorem common_section
     ∃ B : PTm n, Γ ⊢[PRAAx] z.reads B Z p.g u h w ⋏
       z.reads (matMul z.motion B d d w) (matMul U Z b b w) p.g u h w := by
   have eq := common_tests hn field first kill
-  obtain ⟨B, lift⟩ := read_section Z w act graph vol
+  obtain ⟨B, lift⟩ := read_section (p := p) Z w sec
   exact ⟨B, FrameModel.section_read (z := z) (g := p.g) (u := u) hn lift.andE₁
     lift.andE₂.andE₁ (matEq_trans lift.andE₂.andE₂ (matEq_symm eq.andE₁))
     eq.andE₂.andE₁ eq.andE₂.andE₂⟩

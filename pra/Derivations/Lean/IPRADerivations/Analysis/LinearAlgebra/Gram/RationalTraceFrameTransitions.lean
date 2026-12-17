@@ -14,12 +14,11 @@ open RationalIntegralPlane
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (basisTraceGram)
 open TraceDiagram.FrameMaps (fits fits_width)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z y : FrameModel n}
 variable {x v : FrameLift n}
-variable {U V P N A T u h H J O M C D B m w L K j t : PTm n}
+variable {U V P N A T u h H J O M C j t : PTm n}
 
 theorem frame_transitions
     (chart : z.chart = coordinates P N p.g z.blocks h)
@@ -37,12 +36,7 @@ theorem frame_transitions
     (left : Γ ⊢[PRAAx] x.reduced C M (u*h)) (right : Γ ⊢[PRAAx] v.reduced C M (u*h))
     (field : Γ ⊢[PRAAx] p.fieldData h)
     (first : Γ ⊢[PRAAx] p.action N h U) (second : Γ ⊢[PRAAx] p.action N h V)
-    (act : Γ ⊢[PRAAx] U ≐ z.traceAction (basisTraceGram p.E p.C h) (p.g*h) h (u*h))
-    (graph : Γ ⊢[PRAAx] p.weightedGraph z u N h)
-    (vol : Γ ⊢[PRAAx] p.weightedVolume z B u w N h K)
-    (act' : Γ ⊢[PRAAx] V ≐ y.traceAction (basisTraceGram p.E p.C h) (p.g*h) h (u*h))
-    (graph' : Γ ⊢[PRAAx] p.weightedGraph y u N h)
-    (vol' : Γ ⊢[PRAAx] p.weightedVolume y D u m N h L) :
+    (src : z.hasSection Γ U p.g u h) (tgt : y.hasSection Γ V p.g u h) :
     let r := z.blocks*h
     let d := u*h
     let b := (p.g+one)*h
@@ -56,7 +50,7 @@ theorem frame_transitions
   subst T
   have fwd := joint_transition (p := p) (z := z) (y := y) (x := x) (v := v) (U₀ := U) (V₀ := V)
     p.left (.inl ⟨rfl,rfl⟩) chart same blocks motion other rank hn size nz common hm left right
-    field first act graph act' graph' vol'
+    field first src tgt
   have back : y.chart = coordinates P N p.g y.blocks h := by rw [blocks,same,chart]
   have ret : Γ ⊢[PRAAx] y.sharedProjection (retain (monus p.g one*h) h (y.blocks*h+y.blocks*h))
       H J O p.g u h (p.g*h) := by
@@ -66,7 +60,7 @@ theorem frame_transitions
   have bwd := joint_transition (p := p) (z := y) (y := z) (x := v) (v := x) (U₀ := U) (V₀ := V) (A := A)
     p.right (.inr ⟨rfl,rfl⟩) back same.symm blocks.symm (by rw [blocks,other]) (by rw [blocks,motion])
     rank hn (by rw [blocks]; exact size) (by rw [blocks]; exact nz) ret hm right left
-    field second act' graph' act graph vol
+    field second tgt src
   dsimp only at bwd
   rw [blocks,same] at bwd
   exact .andI (fits_width cols width fwd) (fits_width cols width bwd)

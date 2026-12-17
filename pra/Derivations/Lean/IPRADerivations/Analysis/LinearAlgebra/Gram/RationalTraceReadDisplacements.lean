@@ -21,7 +21,6 @@ open RationalIntegralPlane
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (basisTraceGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n}
 variable {P N A u h X Y U H J O Z B W L w : PTm n}
@@ -34,8 +33,7 @@ theorem read_displacements
     (nz : Γ ⊢[PRAAx] nonzero (determinant (positiveAction A N p.g z.blocks h) (u*h)))
     (common : let r := z.blocks*h
               Γ ⊢[PRAAx] z.sharedProjection (retain (monus p.g one*h) h (r+r)) H J O p.g u h (p.g*h))
-    (act : Γ ⊢[PRAAx] U ≐ z.traceAction (basisTraceGram p.E p.C h) (p.g*h) h (u*h))
-    (graph : Γ ⊢[PRAAx] p.weightedGraph z u N h)
+    (sec : z.hasSection Γ U p.g u h)
     (read : let b := (p.g+one)*h
             let d := u*h
             let T := positiveAction A N p.g z.blocks h
@@ -70,7 +68,7 @@ theorem read_displacements
     exact fixed_joint P N A rank dim
   have moved := transported_kernel fix ker
   rw [← motion] at moved
-  have tgt := read_motion act graph src moved
+  have tgt := read_motion (p := p) sec src moved
   have after := FrameModel.compare_representatives
     (FrameModel.reads_representative chart rank hn size common read.andE₂)
     (FrameModel.reads_representative chart rank hn size common tgt)
