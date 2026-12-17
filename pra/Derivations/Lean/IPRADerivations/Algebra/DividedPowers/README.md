@@ -1266,3 +1266,8 @@ curves with a congruence on the prime in place of the rootlessness of X² + δ
 `translated_inert_seeds` for δ a numeral prime t ≡ 3 mod 4, at every odd prime p ≠ t that is
 a nonsquare modulo t (`inert_seeds_nonresidue`), and the instance t = 9239
 (`inert_seeds_9239`).
+
+[CurveActionRestriction](CurveActionRestriction.lean): the translated coordinate at a
+shorter length is a prefix (`translated_coordinate_at_length`,
+`translated_coordinate_through`); an action proved through the length d + t holds through
+the length d at the same modulus (`realization_shorter`, `curve_action_shorter`).

@@ -6993,3 +6993,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Pay for all residue matrices at the ordinary query
 
 [Bound the number of matrix codes](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeBudget.lean) and [apply the bound to the actual level primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutoffBudget.lean). Under the supply guard and the existing request bound, b^40 times (qp)^(d²f) is at most b^(k³f). This uses a single copy of the cubic power, even when singular matrices are included. One still needs a count or encoding of the outputs and the estimate for each output.
+
+## Restriction of a curve action to a shorter length
+
+[curve_action_shorter](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveActionRestriction.lean): `projectedCurveAction p k D I J R S U T (d + t) a P b f` implies `projectedCurveAction p k D I J R S U T d a P b f`, for a prime p, 2 ≤ p^k, 1 ≤ D, R below q^D and 1 ≤ d. The modulus p^k and the series f are unchanged. The three parts: the translated coordinate at the length d is the prefix of the one at the length d + t (`translated_coordinate_through`, from row i of the curve history, which does not depend on the length); the identity Y(Pt) = f(Y) restricts by `eval_jet_shorter`, since Y has no constant term (`realization_shorter`); the vanishing and the leading entry of the reduced series are entries of index at most the shorter length.
+
+With `ramified_quadratic_action`, which needs a length of at least 2p² + 2p below the precision k, this gives the ramified action at every shorter length for the same k. The criteria take the precision 2d for the length d, so the lengths d with d ≤ p² + p are still not covered: they need a reduction of the precision as well.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).

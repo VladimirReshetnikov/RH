@@ -936,6 +936,7 @@ import IPRADerivations.Algebra.DividedPowers.CurveRows
 import IPRADerivations.Algebra.DividedPowers.CurveHistory
 import IPRADerivations.Algebra.DividedPowers.CurvePrefix
 import IPRADerivations.Algebra.DividedPowers.CurveHistoryPrefix
+import IPRADerivations.Algebra.DividedPowers.CurveActionRestriction
 import IPRADerivations.Algebra.DividedPowers.CurveEquations
 import IPRADerivations.Algebra.DividedPowers.CurveNormalization
 import IPRADerivations.Algebra.DividedPowers.CurveMapStep
