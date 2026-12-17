@@ -1396,3 +1396,8 @@ with a principal kernel, and the target is the quotient (`coefficientMap_ker_eq_
 [TowerTableKernel](TowerTableKernel.lean), [TowerJetKernel](TowerJetKernel.lean): for the ramified tower
 packet, a class of tables or of ordinary series with zero residue is X^I times a class
 (`tower_table_kernel`, `tower_jet_kernel`).
+
+[TowerTableSection](TowerTableSection.lean), [TowerTableQuotient](TowerTableQuotient.lean),
+[TowerJetQuotient](TowerJetQuotient.lean): the residue map of a ramified tower packet is onto for tables
+and for ordinary series, its kernel is the principal ideal of the constant X^I, and the ring over the
+residue packet is the quotient by X^I (`towerTableQuotientEquiv`, `towerJetQuotientEquiv`).

@@ -7936,3 +7936,15 @@ When the selected packets in each class share an action and a projection, [the t
 ## A square frame computed from the measured rows
 
 [The local row basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredReadout.lean) supplies a full square frame and integral maps in both directions for a full-column measurement with integral translates. This gives the same translated action and local budget conclusions used by the selection. [The original class measurement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisReadout.lean) supplies the same conditions.
+
+## The residue packet's table and series rings as quotients by X^I
+
+[TowerTableSection](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerTableSection.lean), [TowerTableQuotient](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerTableQuotient.lean), [TowerJetQuotient](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerJetQuotient.lean): for the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀) with X = f₀(Y) and its residue packet 𝒜̄ = (ℤ/p)[y]/(f₀(y)^I), f₀ a sequence of numbers monic of degree a modulo q.
+
+- Onto: evaluation at the generator, entry by entry, is a section (`tower_table_section`, `towerJetResidue_section`), so the residue maps `towerTableResidue` and `towerJetResidue` are onto.
+- Kernel: the constant X^I has zero residue, and the kernel is its principal ideal (`tower_table_residue_ker`, `tower_jet_residue_ker`).
+- Quotient: `towerTableQuotientEquiv : Carrier 𝒜′ ⧸ (X^I) ≃+* Carrier 𝒜̄` and `towerJetQuotientEquiv : Jet 𝒜′ ⧸ (X^I) ≃+* Jet 𝒜̄`, each with its rule `…_mk`.
+
+Hypotheses of the kernel and the isomorphisms beyond the sizes: p | q, (q − 1) mod p = p − 1, and an inverse V of U₀ in 𝒜′. Onto-ness and the vanishing of X^I need neither of the last two.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
