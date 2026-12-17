@@ -6237,3 +6237,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Keep the negative coordinate in the frame projection
 
 [fixed_joint and joint_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceJointProjection.lean) show that adjoining the negative row to the constraint preserves both the positive transport identity and vanishing on the standard columns. [joint_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceJointCoordinates.lean) proves the level comparison with this projection when there are at least as many generator slots as standard columns. The ordinary scans still use the constraint alone. The larger projection is an alternative for the transition argument, subject to the available width.
+
+## Lift the common columns through a weighted frame
+
+[section_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphColumns.lean) lifts Z by the normalized section of a graph and evaluates both projections on the lift. [read_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionColumns.lean) supplies B in the constraint kernel with projected columns Z and reversed columns U Z using the weighted graph and volume. The comparison modulo the standard columns still needs the two negative coordinates and the restriction on the other motion.

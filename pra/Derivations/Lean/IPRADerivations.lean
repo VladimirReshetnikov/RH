@@ -18359,6 +18359,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTransitionBridge
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTransitionRepresentative
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJointProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJointCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
