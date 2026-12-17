@@ -22,7 +22,6 @@ open TraceProgram (positive)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {d : TraceDiagram n} {r : PairRow n}
 
 structure Diagonal (n : ℕ) extends Witness n where
-  dimension : PTm n
   first : EntryIndex n
   second : EntryIndex n
 
@@ -33,12 +32,12 @@ def indices (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :
   let H := p.metric r.N h
   let s := p.moving d.U r.N h
   let j := d.blocks*h
-  ⟨d.frames false r z.toWitness z.dimension, z.dimension,
+  ⟨d.frames false r z.toWitness, z.u*h,
     d.left.carry (keys r).left s H d.U d.U r.M r.f j q z.first,
     d.right.carry (keys r).right s H d.U d.U r.M r.f j q z.second⟩
 
 def diagonal (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :=
-  d.geometry false r z.toWitness z.dimension ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
+  d.geometry false r z.toWitness ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
     z.first.check d.left.R (d.left.m+d.left.k) r.f q ⋏
     z.second.check d.right.R (d.right.m+d.right.k) r.f q
 
@@ -47,7 +46,7 @@ theorem diagonal_checks {z : Diagonal n} {q : PTm n}
     Γ ⊢[PRAAx] (d.atRow false r).diagonal r (d.indices r z q) q := by
   unfold diagonal at ok
   ipra_rcases ok as ⟨geo,hx,hy,ix,iy⟩
-  have both := lifts pos geo geo.andE₂.andE₂.andE₁
+  have both := (lifts pos geo).andE₂
   have checks := geo.andE₂.andE₂.andE₂
   have left := checks.andE₁.andE₂.andE₁
   have right := checks.andE₂.andE₁.andE₂.andE₁

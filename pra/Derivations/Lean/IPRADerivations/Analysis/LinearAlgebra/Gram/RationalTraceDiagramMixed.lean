@@ -21,7 +21,6 @@ open TraceProgram (positive)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {d : TraceDiagram n} {r : PairRow n}
 
 structure Mixed (n : ℕ) extends Witness n where
-  u : PTm n
   g : PTm n
   G : PTm n
   L : PTm n
@@ -29,7 +28,7 @@ structure Mixed (n : ℕ) extends Witness n where
 
 def matrices (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) : TraceProgram.Lifts n :=
   let b := (d.g+one)*(two*r.f)
-  ⟨d.frames true r z.toWitness (z.u*(two*r.f)), d.V, z.u, z.g, d.left.a, z.G, d.left.image b, d.right.image b,
+  ⟨d.frames true r z.toWitness, d.V, z.u, z.g, d.left.a, z.G, d.left.image b, d.right.image b,
     d.left.kernel, d.right.kernel, z.L, z.W⟩
 
 def mixed (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) :=
@@ -38,8 +37,8 @@ def mixed (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) :=
   let a := z.u*h
   let p := d.atRow true r
   let G := traceForm (basisTraceGram d.E d.C h) z.G z.u h
-  let T := (d.frames true r z.toWitness a).back.move
-  d.geometry true r z.toWitness a ⋏ p.action r.N h d.V ⋏
+  let T := (d.frames true r z.toWitness).back.move
+  d.geometry true r z.toWitness ⋏
     d.left.m+d.left.k ≐ a ⋏ d.right.m+d.right.k ≐ a ⋏ d.right.a ≐ z.g*h ⋏
     isBlockAlgMat d.E d.a z.u z.u h z.G ⋏ integerMatrix z.G a ⋏
     isBlockAlgMat d.E d.a (d.g+one) z.u h (d.right.image b) ⋏
@@ -52,8 +51,10 @@ theorem mixed_checks {z : Mixed n} (pos : Γ ⊢[PRAAx] positive r)
     (ok : Γ ⊢[PRAAx] d.mixed r z) :
     Γ ⊢[PRAAx] (d.atRow true r).mixed r (d.matrices r z) := by
   dsimp only [mixed] at ok
-  ipra_rcases ok as ⟨geo,second,dl,dr,kr,hg,ig,hB,hw,hs,link,off⟩
-  have both := lifts pos geo second
+  ipra_rcases ok as ⟨geo,dl,dr,kr,hg,ig,hB,hw,hs,link,off⟩
+  have calcData := lifts pos geo
+  have second := calcData.andE₁
+  have both := calcData.andE₂
   have x := TraceLift.change_dimensions both.andE₂.andE₁ (.eqRefl _) dl
   have y := TraceLift.change_dimensions both.andE₂.andE₂ kr dr
   refine .andI both.andE₁ (.andI second (.andI hg (.andI ig (.andI hB (.andI hw

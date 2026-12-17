@@ -21,64 +21,69 @@ open TraceProgram (positive)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {d : TraceDiagram n} {r : PairRow n}
 
 structure Witness (n : ℕ) where
+  u : PTm n
+  realBasis : PTm n
+  imaginary : PTm n
   pair : FramePair n
   firstModel : FrameModel n
   secondModel : FrameModel n
   left : TraceLift.Corrections n
   right : TraceLift.Corrections n
 
-def frames (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (a : PTm n) :=
+def frames (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let h := two*r.f
   let V := if mix then d.V else d.U
   let p := d.atRow mix r
-  w.pair.frames (p.side p.left d.U r.N h) (p.side p.right V r.N h) ((d.g+one)*h) d.width a
+  w.pair.frames (p.side p.left d.U r.N h) (p.side p.right V r.N h) ((d.g+one)*h) d.width (w.u*h)
 
-def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (a : PTm n) :=
+def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let h := two*r.f
   let j := d.blocks*h
   let V := if mix then d.V else d.U
   let p := d.atRow mix r
   let H := p.metric r.N h
   let J := p.joint h
-  let z := d.frames mix r w a
+  let z := d.frames mix r w
   let X := p.side p.left d.U r.N h
   let Y := p.side p.right V r.N h
-  p.fieldData h ⋏ powerBasis d.E h ⋏ p.action r.N h d.U ⋏
-    p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O a r.N r.f ⋏
-    p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O a r.N r.f ⋏
+  p.fieldData h ⋏ powerBasis d.E h ⋏ p.realData r.N r.f w.realBasis w.imaginary ⋏
+    p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O w.u r.N r.f ⋏
+    p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O w.u r.N r.f ⋏
     isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
-    w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) a r.M ⋏ le one d.left.weight
+    w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) (w.u*h) r.M ⋏ le one d.left.weight
 
-theorem lifts {w : Witness n} {a : PTm n} {mix : Bool}
-    (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.geometry mix r w a) :
+theorem lifts {w : Witness n} {mix : Bool}
+    (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.geometry mix r w) :
     let h := two*r.f
     let b := (d.g+one)*h
     let V := if mix then d.V else d.U
     let p := d.atRow mix r
-    let z := d.frames mix r w a
+    let z := d.frames mix r w
     let lifted := fun (l : TraceLift n) (x : Side n) τ =>
       x.lifted (p.target r.N h) (p.metric r.N h) d.U V (p.joint h) z.O b (d.blocks*h)
         d.width (two*h) τ p.clearing r.M r.N r.f l.kernel (l.image b) l.a (l.m+l.k)
-    (Γ ⊢[PRAAx] p.action r.N h V) →
-    (Γ ⊢[PRAAx] p.frames r z V a ⋏
+    (Γ ⊢[PRAAx] p.action r.N h V ⋏ p.frames r z V (w.u*h) ⋏
       lifted d.left (p.side p.left d.U r.N h) z.τ ⋏ lifted d.right (p.side p.right V r.N h) z.σ) := by
-  intro h b V p z lifted second
+  intro h b V p z lifted
   dsimp only [geometry] at ok
-  ipra_rcases ok as ⟨field,pow,first,gl,gr,alg,int,embed,sym,piv,pair,weight⟩
+  ipra_rcases ok as ⟨field,pow,real,gl,gr,alg,int,embed,sym,piv,pair,weight⟩
   have hn := pos.andE₂.andE₂
   have cols := TraceProgram.frame_columns pair
-  have left := TraceProgram.lift_checks hn field cols.andE₁ gl
-  have right := TraceProgram.lift_checks hn field cols.andE₂ gr
+  have left := TraceProgram.lift_checks pos.andE₁ hn field real cols.andE₁ gl
+  have right := TraceProgram.lift_checks pos.andE₁ hn field real cols.andE₂ gr
+  have first := left.andE₁
+  have second := right.andE₁
   have metric := (TraceProgram.metrics hn field).andE₂.andE₂
   have x := d.left.lifted (keys r).left (p.moving d.U r.N h) w.left pos.andE₁ pos.andE₂.andE₁
-    (TraceProgram.of_action hn field first).andE₁ first.andE₁ second.andE₁ left metric.andE₁ metric.andE₂
+    (TraceProgram.of_action hn field first).andE₁ first.andE₁ second.andE₁ left.andE₂ metric.andE₁ metric.andE₂
   have y := d.right.lifted (keys r).right (p.moving V r.N h) w.right pos.andE₁ pos.andE₂.andE₁
-    (TraceProgram.of_action hn field second).andE₁ first.andE₁ second.andE₁ right metric.andE₁ metric.andE₂
+    (TraceProgram.of_action hn field second).andE₁ first.andE₁ second.andE₁ right.andE₂ metric.andE₁ metric.andE₂
   have moves := FramePair.valid (x := p.side p.left d.U r.N h) (y := p.side p.right V r.N h)
     (p := w.pair) x.andE₂.andE₁ y.andE₂.andE₁ pair
   have rest := Prf.andI alg (.andI int (.andI embed (.andI sym (.andI piv
     (.andI moves.andE₁ (.andI moves.andE₂ weight))))))
+  refine .andI second ?_
   exact .andI (.andI field (.andI pow (.andI first
     (.andI x.andE₁.andE₂ (.andI y.andE₁.andE₂ rest))))) (.andI x.andE₂ y.andE₂)
 

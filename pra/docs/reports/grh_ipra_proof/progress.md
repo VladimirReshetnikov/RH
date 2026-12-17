@@ -5481,3 +5481,7 @@ The index and factor checks now take a rectangular matrix directly. [Column tran
 ## Obtain the action and the magnitude of a term from the same chart
 
 [The order calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartSizes.lean) reuses the metric equation, the nonzero determinant and both integrality facts of the volume model. It supplies the isometry and block action, the positive minor and the normalized size identity. [The selection proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartRead.lean) transports those conclusions to the program. The input still includes field and real basis data, linearity and identification of the selected action and term, and the scale bound.
+
+## Read both ordinary actions from their volume charts
+
+[The lift proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) shares a real basis and inverse trace bound between its two sides. [The geometric checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameGeometry.lean) compute the actions and the normalized term bounds using the same charts and integral evaluations as the volume estimates. Both masks in the ordinary orbit theorem use a dimension in field blocks. Actual chart witnesses, the scale and rank bounds, the comparison identities, the moment estimates and global counts remain open.
