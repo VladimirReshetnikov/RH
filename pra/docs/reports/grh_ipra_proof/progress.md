@@ -6277,3 +6277,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute the determinant contributed by a common block
 
 [determinant_of_last](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalBorderedColumns.lean) uses a unit shear to factor the determinant from a prescribed last column block. Neither diagonal block needs to be invertible. [magnitude_of_isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderedIsometry.lean) gives the integral determinant magnitude as the initial magnitude times N^h when the last block acts by N times an isometry. For lower cells this will be applied after omitting the common isotropic columns and rows.
+
+## Restrict both rows and columns before computing the determinant
+
+[restrict_last and restrict_leading](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBorderRestriction.lean) extend any rectangular change of coordinates by the identity on the final block. [subframe_magnitude](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRestrictedMinor.lean) computes the absolute determinant on the first j and last h coordinates from the j-square leading minor of the original integral matrix. The shared final columns currently require zero coefficients on the omitted k coordinates.
