@@ -7514,3 +7514,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the entire family of cyclic matrices
 
 [The rotation family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationFamily.lean) computes one matrix per digit. From the dimension formula alone it has the required commutation, period and orbit trace bound. [The metric and local tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationBases.lean) need only agree within each box, so each base class can use its own basis.
+
+## Clear the projection after the cyclic differences
+
+[Factoring through a target frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedClearing.lean) separates the local cost of projection from that of the map being projected. [The scalar transfer](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledClearing.lean) uses an equality on the image of the cyclic differences. If the scaled projection is integral, only the ramified input contributes to the cost.
