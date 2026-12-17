@@ -14,13 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalCrossGram
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_dot_congr)
 open GaussianRationalMonicReduction (evaluate_congr)
 open GaussianScalarDeterminant (evaluatedTable evaluated_lookup)
 open GaussianScalarRectangularDeterminant (rectangular_product_lookup)
 open RationalPolynomialDeterminantTermsGaussianEmbedding (embeddedTable table_cell)
-open TerminalCrossPolynomial (dot evaluation value subst_dot)
+open TerminalCrossPolynomial (dot evaluation value)
 open TerminalCrossStack (stack adjoint at_stack at_adjoint subst_stack subst_adjoint)
 open TerminalRowMinorGram (crossGram)
 
@@ -29,17 +28,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 export RationalPolynomialMatrix (body)
 
 def gram (P Q d h k : PTm n) :=
-  table body k k (pairT (pairT P Q) (pairT d h))
+  RationalPolynomialMatrix.cross P Q d h k k
 
-ipra_subst gram [subst_table]
+ipra_subst gram [RationalPolynomialMatrix.subst_cross]
 
 theorem lookup (P Q d h k i j : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] cell (gram P Q d h k) i j ≐ dot P Q d i j h := by
-  have a := fst_pair (Γ := Γ) (pairT P Q) (pairT d h)
-  have b := snd_pair (Γ := Γ) (pairT P Q) (pairT d h)
-  refine (table_lookup body k k (pairT (pairT P Q) (pairT d h)) i j hi hj).eqTrans ?_
-  ipra_congr (dot (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [a.fstE,a.sndE,b.fstE,.eqRefl i,.eqRefl j,b.sndE] using [body,subst_dot]
+    Γ ⊢[PRAAx] cell (gram P Q d h k) i j ≐ dot P Q d i j h :=
+  RationalPolynomialMatrix.cross_lookup _ _ _ _ _ _ _ _ hi hj
 
 theorem at_dot (P Q d h k i j z : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] value (dot P Q d i j h) (d+d) z ≐

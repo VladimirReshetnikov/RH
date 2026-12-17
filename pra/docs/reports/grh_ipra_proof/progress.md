@@ -7802,3 +7802,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Compute with congruent polynomial matrices
 
 [Monic residue arithmetic](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueRing.lean) now includes [determinant actions](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueDeterminant.lean) and [rectangular products](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueTable.lean). [Padding and compression](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResiduePadding.lean) respect congruence, and [quotient identities](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueQuotient.lean) certify agreement on all entries. The general results use no trace input.
+
+## Insert the prescribed volume before selection
+
+[Frame adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameAdjustment.lean) realizes the determinant ratio on the original frames by changing one column and reducing the result modulo the monic equation. It needs positive degree, at least one column, and enough room for the field coefficients. The resulting columns still need local estimates. The terminal stack and quotient tests now use the shared residue library.

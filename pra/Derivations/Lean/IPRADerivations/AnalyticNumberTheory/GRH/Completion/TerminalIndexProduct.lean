@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueRing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexConvolution
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicProductRemainder
 
@@ -16,7 +17,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianPolynomialMonicCompanion (monic_length monic_head)
-open GaussianRationalHorner (evaluate qmul subst_evaluate subst_qmul)
 open GaussianRationalMonicProductRemainder (productDecomposition reduced_product_coefficients)
 open GaussianRationalMonicReduction (reducedRemainder reducedQuotient reduction_evaluation
   remainder_canonical remainder_length quotient_length)
@@ -44,11 +44,9 @@ theorem paired_of_witness (F m G H X A B C W a b c w : PTm n)
   exact reduced_product_coefficients _ _ _ _ _ m a b w hm (monic_length _ _ _) (monic_head _ _ _)
     ha hb hw (remainder_length _ _ _ _) (remainder_canonical _ _ _ _) e
 
-def multiplies (A B C : PTm n) : Fm PTm n := .all
-  (qmul (evaluate (Syn.shift A) (var 0)) (evaluate (Syn.shift B) (var 0)) ≐
-    evaluate (Syn.shift C) (var 0))
+def multiplies (A B C : PTm n) := RationalMonicResidues.multiplies A B C
 
-ipra_subst multiplies [Syn.subst_shift,Syn.shift_subst,subst_evaluate,subst_qmul]
+ipra_subst multiplies [RationalMonicResidues.subst_multiplies]
 
 theorem paired_of_product (F m G H X A B C a b c : PTm n)
     (hm : Γ ⊢[PRAAx] le one m)
