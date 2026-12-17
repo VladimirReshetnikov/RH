@@ -808,6 +808,7 @@ import IPRADerivations.Algebra.FiniteSeries.TowerKernelLift
 import IPRADerivations.Algebra.FiniteSeries.TowerKernelJet
 import IPRADerivations.Algebra.FiniteSeries.TowerWordResidual
 import IPRADerivations.Algebra.FiniteSeries.TowerScalarUnit
+import IPRADerivations.Algebra.FiniteSeries.TowerSourceLift
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
 import IPRADerivations.Algebra.FiniteSeries.ScalarSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusConstant

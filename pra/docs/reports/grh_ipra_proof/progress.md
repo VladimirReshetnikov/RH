@@ -5957,3 +5957,15 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use the computed chart in the mixed orbit estimate
 
 [The four projections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeLinear.lean) preserve algebra linearity. [weighted_of_similarity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSimilarityTests.lean) derives the linear chart and its Gram equation from a single block P with multiplier N. [Both motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) now share that test in [the orbit calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean). The input no longer includes a chart. Constructing P, the motions and the column data and proving the global estimates remain open.
+
+## The network lift for the tower packet, in the general library
+
+[tower_source_lift](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerSourceLift.lean) is the statement of `network_lift` (GRH/Completion, `TerminalNullCouplingThetaNetworkLift`) with every part that does not mention a network: for the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀), X = f₀(Y), a word table W, an exponent jet P on the word positions (zero below the second block, normalized) and a low word B whose table has the same residue jet as P,
+
+    wordLow d L q F Ew two   and   W · exp(B + X^I · Ew) = W · exp(P),
+
+where Ew = `towerWordResidual`, exp is `jetExponential p k F R S X d N · m` for arbitrary k and m, and the products are `jetMul`. With q = p^(2d), k = 2d, m = ⌊d/2⌋ and B the coupling exponent, the left side is `perturbedJet a b I d F R S X W Λ Ew` and the right side is `extendedSource` at X; `jetPerturbation` unfolds to `jetAct` by X^I. `tower_source_lift_scalar` is the case U₀ = u·1, with hypotheses on numbers only.
+
+So the wrapper still to be written in `GRH/Completion` has no mathematical content left: it substitutes the coupling exponent (low by `coupling_exponent_low`), reads `coeffPower`, `coeffMul`, `coeffScale` through the scoped instances as `monicPower`, `monicMul`, `scalarVector`, and adds the four packet conditions (1 ≤ F, R < q^F, X^D = pU, UV = 1), which are `generator_relation_lt`, `monic_substitution` with `tower_eval_scalar`, and `scalar_unit_inverse`. It cannot be compiled here until the closure of that directory is in the cache.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `jet_exponential_congr`, `tower_source_lift`, `tower_source_lift_scalar`.

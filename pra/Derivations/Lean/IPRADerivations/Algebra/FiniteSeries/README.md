@@ -1785,3 +1785,11 @@ packet of modulus q. `tower_kernel_lift_scalar`, `tower_word_residual_scalar`:
 the kernel lift and the word residual with hypotheses on numbers only (p ∣ q,
 the degrees, the truncation order, the monic coefficient sequence of f₀
 modulo q, uv ≡ 1).
+
+[TowerSourceLift](TowerSourceLift.lean): the source jet of the tower packet as
+a perturbed source jet. `tower_source_lift`: if the exponent jet P of a source
+jet W·exp(P) has the residue jet of the table of a low word B, then
+W·exp(B + X^I·Ew) = W·exp(P) with Ew = `towerWordResidual` a low word. This is
+the content of the network lift of the completion, for a residue field of any
+degree and X = f₀(Y). `tower_source_lift_scalar`: the same for a scalar unit,
+with hypotheses on numbers only. `jet_exponential_congr`.
