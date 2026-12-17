@@ -18427,6 +18427,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSplitCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJointComplement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderReader
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

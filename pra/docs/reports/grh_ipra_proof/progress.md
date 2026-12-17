@@ -6365,3 +6365,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute the complement in the retracted Jacobi identity
 
 [joint_completion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJointComplement.lean) combines the integral retraction with the pairing rows. [completed_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetractedJacobi.lean) constructs the integral complement and proves both orthogonality relations and the determinant identity. It uses the section determinant of the common and retained columns. The trace application still needs its positive value, the original bordered determinant and the concrete orthogonality data.
+
+## Derive nonvanishing from the original bordered determinant
+
+[border_reader](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderReader.lean) recovers the first columns by inverting the bordered matrix. [integral_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetractedSection.lean) applies this after removing the common columns. For an integral ambient metric and integral retained columns, it computes the section index and proves its positivity from the original determinant assumptions. The application still needs a quantitative lower bound on this index, including the lattice and trace factors.
