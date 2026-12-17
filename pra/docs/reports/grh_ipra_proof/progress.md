@@ -5931,3 +5931,7 @@ Hypotheses on the packet: those of `tower_residue_hom`, the inverse V of U₀, a
 With this the general-library side of the tower step is complete in the single presentation: the residue map is a coefficient homomorphism (`tower_residue_hom`), its kernel is (X^I) with a computed quotient (`tower_kernel_lift`), and the quotient exists for pairs, jets, jets with a zero initial segment, and words. What remains is in `GRH/Completion`: the wrapper that plays the part of `network_lift` for this packet, and the witnesses it needs (the packet as the coefficient packet of an original jet, the unit U₀ and its inverse from the trace calculation). Those are not written and depend on modules that do not yet compile in my cache.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `tower_residual_jet`, `tower_word_residual`.
+
+## Derive the metric tests for the distinguished plane
+
+[Symmetry of the split model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceModelSymmetry.lean) implies symmetry of the ambient trace pairing via the chart equation. [weighted_of_lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeTests.lean) supplies that fact and the three integral metric tests from the ordinary field data and the choice of the plane basis. The remaining frame geometry includes the chart equation, the motion isometry, coordinates on the saturated columns and the frame product tests.

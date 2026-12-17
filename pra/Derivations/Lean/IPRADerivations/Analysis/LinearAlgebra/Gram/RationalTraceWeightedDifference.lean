@@ -56,7 +56,7 @@ theorem weighted_difference (frame : Γ ⊢[PRAAx] p.weightedFrame z B u w N h)
       (z.projected k h d) (t.projected k h d) W K (z.constraints k h d) (t.constraints k h d)
       (z.traceFirst t T H k h d) (z.traceSecond t T H k h d) d (k+h) (r+r) (r+r) := by
   intro T H W k d r t
-  dsimp only [weightedFrame] at frame
+  dsimp only [weightedFrame,frameGeometry] at frame
   ipra_rcases frame as ⟨_,_,_,_,_,iso,gram,_⟩
   have dual := z.chart.dual_gram (T := T) (t := z.blocks) gram
   let y := z.chart.dualWeighted T z.blocks h d

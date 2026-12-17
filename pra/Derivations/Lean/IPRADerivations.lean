@@ -18253,6 +18253,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedMotions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegralPlane
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticePlane
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceModelSymmetry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedInvertible
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedEstimate

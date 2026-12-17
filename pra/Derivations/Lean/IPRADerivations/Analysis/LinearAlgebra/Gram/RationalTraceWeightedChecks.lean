@@ -18,7 +18,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n} {l : TraceLift n}
 variable {x : CutData n} {c : TraceLift.Corrections n} {u U O N f J i : PTm n}
 
-def weightedTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
+def liftGeometry (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
   let h := two*f
   let T := basisTraceGram p.E p.C h
@@ -26,10 +26,13 @@ def weightedTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : Tr
   let H := p.metric N h
   let y := p.moving U N h
   let t := l.fromWeighted z T p.g u h
-  p.weightedFrame z s.columns u s.width N h ⋏
-    U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ p.chartTerm z u N h ⋏
+  U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ p.chartTerm z u N h ⋏
     x.index ≐ z.index s.columns d s.width h ⋏ x.minor ≐ z.minor (p.g*h) h d N ⋏
     t.testEquation y H f c.test ⋏ t.projection y c H (p.joint h) O (p.blocks*h) p.width f
+
+def weightedTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
+    (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
+  p.weightedFrame z s.columns u s.width N (two*f) ⋏ p.liftGeometry l x c z s U O u N f
 
 theorem weighted_checks (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one N)
     (field : Γ ⊢[PRAAx] p.fieldData (two*f))
@@ -48,7 +51,7 @@ theorem weighted_checks (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
       t.checks x (p.moving U N h) c (p.metric N h) (p.joint h)
         O (p.blocks*h) p.width (s.index (u*h)) p.clearing N f := by
   intro h T t
-  dsimp only [weightedTests] at ok
+  dsimp only [weightedTests,liftGeometry] at ok
   ipra_rcases ok as ⟨frame,act,term,idx,minor,test,proj⟩
   have hh := Common.one_le_mul _ _ Common.one_le_two hf
   have both := weighted_section hh hn field pow ib scale.andE₂ frame

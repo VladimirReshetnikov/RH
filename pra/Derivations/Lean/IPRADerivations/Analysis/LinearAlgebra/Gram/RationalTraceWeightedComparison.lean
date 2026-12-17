@@ -58,7 +58,7 @@ theorem weighted_comparison (field : Γ ⊢[PRAAx] p.fieldData (two*f))
     maps.andE₂ maps'.andE₂ raw
   have frame := left.andE₁
   have motion := right.andE₁.andE₁.andE₂.andE₂
-  dsimp only [weightedFrame] at frame
+  dsimp only [weightedFrame,frameGeometry] at frame
   ipra_rcases frame as ⟨lin,_,ig,unit,_,iso,_⟩
   unfold fieldData at field
   ipra_rcases field as ⟨_,star,basis,conj,pos⟩

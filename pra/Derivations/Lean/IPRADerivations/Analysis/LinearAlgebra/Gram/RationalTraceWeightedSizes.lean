@@ -46,7 +46,7 @@ theorem weighted_sizes (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one 
   let d := u*h
   let Y := y.pulled z.motion k h d r
   let M := y.products Y N h r d
-  dsimp only [weightedFrame] at frame
+  dsimp only [weightedFrame,frameGeometry] at frame
   ipra_rcases frame as ⟨lin,_,ig,unit,_,iso,gram,_,_,_,prod,top,bot⟩
   unfold linear at lin
   ipra_rcases lin as ⟨dim,rows,motion⟩
