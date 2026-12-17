@@ -30,14 +30,18 @@ def representative (A B key count : PTm 2) : PTm 2 :=
   let F := augmented A B key
   lookup F (inst2 count (fstT (var 1)) (sndT (var 1))) (var 1) F
 
-theorem test_at (A B key : PTm 2) (k i z : PTm n) :
-    Γ ⊢[PRAAx] fstT (inst2 (augmented A B key) k (pairT i z)) ≐
-      eqb (inst2 A k z) (inst2 B k z) := by
-  change Γ ⊢[PRAAx] fstT (Syn.subst ![k,pairT i z] (augmented A B key)) ≐ _
+theorem augmented_at (A B key : PTm 2) (k i z : PTm n) :
+    Γ ⊢[PRAAx] inst2 (augmented A B key) k (pairT i z) ≐
+      pairT (eqb (inst2 A k z) (inst2 B k z)) (inst2 key k (pairT i z)) := by
+  change Γ ⊢[PRAAx] Syn.subst ![k,pairT i z] (augmented A B key) ≐ _
   simp only [augmented,subst_pairT,subst_eqb,subst_inst2,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact (fst_pair _ _).eqTrans (Common.congrEqb (congrInst2 _ (.eqRefl _) (snd_pair _ _))
-    (congrInst2 _ (.eqRefl _) (snd_pair _ _)))
+  ipra_rw [snd_pair i z] using [subst_eqb,subst_inst2]
+
+theorem test_at (A B key : PTm 2) (k i z : PTm n) :
+    Γ ⊢[PRAAx] fstT (inst2 (augmented A B key) k (pairT i z)) ≐
+      eqb (inst2 A k z) (inst2 B k z) :=
+  (congrFst (augmented_at A B key k i z)).eqTrans (fst_pair _ _)
 
 theorem read (A B key : PTm 2) (k : PTm n) (size : Γ ⊢[PRAAx] inst2 count i z ≐ N) :
     let F := augmented A B key

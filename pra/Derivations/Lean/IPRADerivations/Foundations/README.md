@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **451 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **452 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -33,6 +33,7 @@ This directory contains **451 Lean modules** providing cross-domain iPRA infrast
 - [Two-block products](TwoBlockProduct.lean) allow one change of value at a variable cutoff, including empty blocks.
 - [Triple indices](TripleIndex.lean) encode a family of square arrays. [Filtered triples](FilteredTriples.lean) compute the retained count, locate triples by rank and recover their coordinates.
 - [Bounded key lookup](FiniteKeyLookup.lean) finds a row for each key in the image, allowing duplicates.
+- [The first matching index](FiniteKeyFiber.lean) depends only on membership in the chosen fiber.
 - [Filtered lookup](FilteredKeyLookup.lean) chooses a common enabled row for all enabled indices with the same key.
 - [Packed row terms](PackedRowTerms.lean) and [key lookup](PackedRowLookup.lean) give a [decoder](PackedRowSelection.lean) for filtered tables with any number of parameters. [Row properties](PackedRowAgreement.lean) hold at the selected index.
 - [Decode a pair of terms](FilteredTripleTerms.lean) into its unique row of a filtered array.

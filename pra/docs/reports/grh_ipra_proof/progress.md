@@ -6941,3 +6941,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Construct both maps for cyclic changes of sample
 
 [Translate by any computed displacement](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCyclicPrograms.lean) modulo the length. The reverse program uses the complement of the reduced displacement. An index in range implies that the length is positive. [The phase action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseCyclicMoves.lean) therefore needs only the forward weight and phase equations at the nonzero weights. The application still needs a displacement satisfying them.
+
+## Track one class across samples
+
+[The first matching row](../../../Derivations/Lean/IPRADerivations/Foundations/FiniteKeyFiber.lean) depends only on the set of matching indices. If the class of one destination is preserved, [adding the screen bit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightTransfer.lean) still preserves which terms reach that destination. [Its collected weights agree as codes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightClassSum.lean) provided the discarded weights in that class agree as rationals. Labels can change, as can every other class. The application needs this comparison at the translates of the nonzero samples.
