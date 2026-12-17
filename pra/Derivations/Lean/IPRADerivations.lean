@@ -18533,6 +18533,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailFlag
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceFlags
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalForwardLastIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFlagLast
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedAdjoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedAdjointTerm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

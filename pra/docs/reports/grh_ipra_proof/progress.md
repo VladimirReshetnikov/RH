@@ -6585,3 +6585,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use forward flag tests in the ordinary mixed scan
 
 [tests_of_flags](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceFlags.lean) proves both image conditions from the forward flag equations with unit leading coefficients. [shared_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) recovers the required last block isometry and the reverse image conditions. These are now the hypotheses of the selected and rank-based scans. The actual occurrence of common columns, the leading minor, the stored values and the remaining orbit estimates are still required.
+
+## Vanishing for the full trace adjoint
+
+[shared_adjoint_term](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedAdjointTerm.lean) constructs a kernel of the coupled product using only the last shared columns. [signed_action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSignedAdjoint.lean) changes the sign on the other coordinates when passing from the signed weight to the repeated trace form. The coupling reads only the last coordinates.
