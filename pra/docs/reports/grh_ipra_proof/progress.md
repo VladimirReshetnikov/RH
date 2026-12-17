@@ -7451,3 +7451,14 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Transport a local measurement and its metric
 
 [Integral maps in both directions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedReadout.lean) transport a list of translated measurements from a square test to a rectangular one. For the length estimate [a rational injection admits a metric with prescribed pullback](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredMetric.lean). The extension is symmetric for a symmetric input. Positive pivots are obtained in the square case.
+
+## Polynomial rows under a change of coefficients
+
+[PolynomialRowsMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/PolynomialRowsMap.lean). `PolynomialRows c A d P` is the bridge from a polynomial over a commutative ring to a coded coefficient list.
+
+- `polynomial_rows_coefficient_map`: for a `coeffHom f` from the packet of c to that of b and b.N ≤ c.N, `PolynomialRows b (jetMap f (succ (num d)) x A) d (P.map (coefficientMap …))`.
+- `polynomial_rows_reduce`: over a monic packet, for Q | q and i ≤ N, `PolynomialRows (reducedContext c Q T i hQ) (projectJet Q c.F (succ (num d)) A) d (P.map (reductionMap …))`.
+
+With the reductions of `curveThetaTest`, `RamifiedThetaData`, `RationalMapData`, `onCurve` and `motion`, every table-ring statement used by the local criteria now passes to a lower precision and a shorter length. This does not remove the numeral bound of the realization theorems (`PrincipalTableLift`), which comes from the nilpotency of p.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.

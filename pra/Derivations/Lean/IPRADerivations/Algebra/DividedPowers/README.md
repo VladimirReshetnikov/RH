@@ -1333,3 +1333,7 @@ homomorphism among the hypotheses (`curve_action_reduce`).
 equations and the rational map certificate `RationalMapData` pass along `coefficientMap` to any
 shorter table; over a monic packet the certificate reduces modulo a divisor of the modulus
 (`rational_map_data_coefficient_map`, `rational_map_data_reduce`).
+
+[PolynomialRowsMap](PolynomialRowsMap.lean): polynomial rows are carried by the ring homomorphism
+induced by a coefficient homomorphism, and over a monic packet they reduce modulo a divisor of the
+modulus (`polynomial_rows_coefficient_map`, `polynomial_rows_reduce`).
