@@ -41,7 +41,7 @@ variable {Γ : List (Fm PTm 1)}
 def limit (s : Inputs) (x : PTm 1) :=
   pw (conductor s.leftModulus x*s.twist) (levelPower (fullCount s.leftModulus x))
 
-private theorem far_le_base (s : Inputs) (x t : PTm 1)
+theorem far_le_base (s : Inputs) (x t : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
@@ -62,14 +62,17 @@ def certified (s : Inputs) (x t B D : PTm 1) :=
   levelAvailable s x t D ⋏ le one (ap1 primeCode (level s x t D)) ⋏
   window (data s x t B (level s x t D))
 
-theorem selected (s : Inputs) (x t B D : PTm 1)
+/-- Keep the lower bound before weakening it to the far cutoff.
+The scalar action needs this power bound for its period. -/
+theorem selected_power (s : Inputs) (x t B D : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
     (orig : Γ ⊢[PRAAx] dvd (num 18480) s.leftModulus)
     (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
     (Dlo : Γ ⊢[PRAAx] le one D) (Dhi : Γ ⊢[PRAAx] le D (limit s x)) :
-    Γ ⊢[PRAAx] certified s x t B D := by
+    Γ ⊢[PRAAx] certified s x t B D ⋏
+      le (pw (cofinalBase s x t) (nearRank x)) (level s x t D) := by
   let k := piPrecision s x
   let P := FinalLevelPiBracket.numerator k
   let T := FinalLevelPiBracket.denominator k
@@ -93,9 +96,21 @@ theorem selected (s : Inputs) (x t B D : PTm 1)
   have lower := natural_power_order_reflect _ p _ powers.andE₂.andE₁
     (Common.mul_cancel_le powers.andE₁ (le_trans powers.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₁))
   have hm : Γ ⊢[PRAAx] le one (nearRank x) := pw_one_le Common.one_le_two _
+  refine .andI ?_ lower
   exact .andI pair (.andI supply (.andI h.andE₁.andE₁ (.andI
     (le_trans (far_le_base s x t srcF srcG places) (le_trans (le_base_pw hm) lower)) upper)))
 
+theorem selected (s : Inputs) (x t B D : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (orig : Γ ⊢[PRAAx] dvd (num 18480) s.leftModulus)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (Dlo : Γ ⊢[PRAAx] le one D) (Dhi : Γ ⊢[PRAAx] le D (limit s x)) :
+    Γ ⊢[PRAAx] certified s x t B D :=
+  (selected_power s x t B D srcF srcG large orig div Dlo Dhi).andE₁
+
+#print axioms selected_power
 #print axioms selected
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateSelected

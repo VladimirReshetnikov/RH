@@ -7594,3 +7594,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Share the elementary bounds for powers of two
 
 [Dyadic bounds](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) now supply the window clocks and the precision bound on a twisted source. The two copies of the bound of an integer by its own power of two use a single theorem. The source cutoff also uses the general totient bound.
+
+## Use the level chosen by the prime supply
+
+[The level proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSelected.lean) retains the lower bound by the weight base raised to the near rank. [The selected parameters](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCofinal.lean) give the ninth-power bound for the period and the full place count bound. The same cofinal source satisfies all five scalar charges for the full source dimension on both sides.
