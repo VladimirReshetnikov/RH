@@ -1965,3 +1965,8 @@ that is a square modulo q ≡ 3 mod 4 (`split_speed_of_residue`).
 sum and an evaluation are the same at every truncation length above j (`jet_power_length`,
 `taylor_at_length`, `eval_jet_length`), and the restriction of an evaluation to a shorter
 length and an argument agreeing through j (`eval_jet_restrict`).
+
+[EvaluationExtraTerms](EvaluationExtraTerms.lean): for an argument without constant term, the
+terms of degree above j do not change the entries of index at most j (`taylor_at_more`,
+`eval_jet_more`); restriction of an evaluation to a shorter length and a smaller degree
+bound at once (`eval_jet_shorter`).

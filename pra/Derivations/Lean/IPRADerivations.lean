@@ -1738,6 +1738,7 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryQuadratic
 import IPRADerivations.Algebra.FiniteSeries.ActionComposition
 import IPRADerivations.Algebra.FiniteSeries.SubstitutionPrefix
 import IPRADerivations.Algebra.FiniteSeries.EvaluationLength
+import IPRADerivations.Algebra.FiniteSeries.EvaluationExtraTerms
 import IPRADerivations.Algebra.FiniteSeries.InverseIteration
 import IPRADerivations.Algebra.FiniteSeries.CubicIteration
 import IPRADerivations.Algebra.FiniteSeries.CubicInitial

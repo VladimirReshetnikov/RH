@@ -6934,7 +6934,7 @@ Extend the maps by the identity outside a fiber. [The finite pigeonhole argument
 
 [jet_power_length, taylor_at_length, eval_jet_length](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationLength.lean): for two lengths N, M above j, the jets `jetPower … N A m` and `jetPower … M A m` agree through j, and likewise the Taylor sums and the evaluations `evalJet … d N Z E`, `evalJet … d M Z E`. The existing prefix lemmas compare two arguments at one length; these compare two lengths at one argument. `eval_jet_restrict` joins the two: E(Z) at length N and E(Z') at length M have the same entries of index at most j when Z and Z' agree through j.
 
-The statements need the `Coefficients` interface only, with no hypothesis on the packet. Independence of the degree bound d (for an argument without constant term) is not proved; it needs reducedness of the partial sums. The restriction of a curve action to a shorter length, which would extend `ramified_quadratic_action` below 2p² + 2p, is not written: it also needs a reduction of the precision.
+The statements need the `Coefficients` interface only, with no hypothesis on the packet. Independence of the degree bound d is in the next entry. The restriction of a curve action to a shorter length, which would extend `ramified_quadratic_action` below 2p² + 2p, is not written: it also needs a reduction of the precision.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
 
@@ -6949,3 +6949,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Read the phase conditions at the original contributing rows
 
 [Bounded search after embedding](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalNonzeroSummand.lean) finds a rationally nonzero summand. Hence a nonzero collected weight [identifies a discarded input](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightWitness.lean) with nonzero weight at the same sample. [The cyclic phase action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseClassMoves.lean) follows by checking the destination class, its discarded weights, and phase transport at such inputs. The class and phase checks still need proofs for the actual data.
+
+## Terms of high degree do not change the low entries of an evaluation
+
+[taylor_at_more, eval_jet_more](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationExtraTerms.lean): if Z has no constant term, the Taylor sums with m + 1 and with m + 1 + t terms agree through j ≤ m, and E(Z) computed with degree bounds d and d + t agrees through j ≤ d. The term of degree k vanishes below index k by `jet_vanish_power`, and adding a zero vector does not change an entry because every entry of a sum with at least one term is a reduced vector (`coeff_add_reduced_any`). The only hypothesis on the packet is 1 ≤ q.
+
+`eval_jet_shorter` combines this with the previous entry: E(Z) at length N and degree bound d + t, and E(Z') at length M and degree bound d, agree through j whenever j < N, j < M, j ≤ d and Z, Z' agree through j. This is the restriction of an identity between evaluations to a shorter length. Its use for a curve action still needs the same statement for the translated coordinate and the reduction of the precision.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
