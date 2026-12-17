@@ -57,14 +57,14 @@ theorem restrict_final (I R r j h m : PTm n) :
   exact matEq_trans (matAdd_congr_matEq (matMul_zero_right _ _ _ _) endCols)
     (matAdd_zero_left _ _ _)
 
-theorem restrict_last
+theorem restrict_last {Z : PTm n}
     (last : Γ ⊢[PRAAx] matEq (matMul M
-      (vcatMat (matMul I Y r j h) (identityMat h) r h h) (r+h) (r+h) h)
+      (vcatMat (matMul I Y r j h) Z r h h) (r+h) (r+h) h)
       (vcatMat (zeroMat r h) R r h h) (r+h) h) :
     Γ ⊢[PRAAx] matEq (matMul (restrictForm M I r j h)
-      (vcatMat Y (identityMat h) j h h) (j+h) (j+h) h)
+      (vcatMat Y Z j h h) (j+h) (j+h) h)
       (vcatMat (zeroMat j h) R j h h) (j+h) h := by
-  have act := matEq_trans (matMul_congr_right M _ _ _ (extend_columns I Y (identityMat h) r j h h)) last
+  have act := matEq_trans (matMul_congr_right M _ _ _ (extend_columns I Y Z r j h h)) last
   refine matEq_trans (matMul_assoc _ _ _ (j+h) (r+h) (j+h) h)
     (matEq_trans (matMul_assoc _ _ _ (j+h) (r+h) (r+h) h) ?_)
   exact matEq_trans (matMul_congr_right _ _ _ _ act) (restrict_final I R r j h h)

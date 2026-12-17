@@ -56,16 +56,16 @@ theorem shared_reduction (x : Coordinates n) (N : PTm n)
     (tail : Γ ⊢[PRAAx] matEq (matMul B
       (vcatMat (vcatMat A (identityMat k) j k k) (zeroMat h k) (j+k) h k) d (j+k+h) k)
       (matMul F (vcatMat C (zeroMat h k) (j+k) h k) d (j+k+h) k) d k)
-    (last : Γ ⊢[PRAAx] matEq (matMul B (vcatMat Y (identityMat h) (j+k) h h) d (j+k+h) h)
+    (last : Γ ⊢[PRAAx] matEq (matMul B (vcatMat Y Z (j+k) h h) d (j+k+h) h)
       (matMul F (vcatMat X V (j+k) h h) d (j+k+h) h) d h) :
     Γ ⊢[PRAAx] matEq (matMul (x.products B N h (j+k) d)
       (vcatMat (matMul (initial j k) (adjusted A Y j k h) (j+k) j h)
-        (identityMat h) (j+k) h h) (j+k+h) (j+k+h) h)
+        Z (j+k) h h) (j+k+h) (j+k+h) h)
       (vcatMat (zeroMat (j+k) h) (matMul (matNeg (border N h) h h) V h h h) (j+k) h h)
       (j+k+h) h := by
   have ker := matEq_trans (x.shared_product N frame tail)
     (matEq_trans (matEq_vcatMat (matEq_refl _ _ _) (matMul_zero_right _ _ _ _)) (vcat_zero _ _ _))
-  exact matEq_trans (adjust_middle Y (identityMat h) h ker) (x.shared_product N frame last)
+  exact matEq_trans (adjust_middle Y Z h ker) (x.shared_product N frame last)
 
 #print axioms shared_product
 #print axioms shared_reduction
