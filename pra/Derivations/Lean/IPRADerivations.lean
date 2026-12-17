@@ -18224,6 +18224,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowDifference
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowOrbit
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowFactor
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicIndices
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicPermutations
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicPreimages

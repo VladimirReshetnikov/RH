@@ -5565,3 +5565,7 @@ The [exponent identities](../../../Derivations/Lean/IPRADerivations/Analysis/Lin
 ## Align the prime-power dual frame with the actual power basis
 
 The power table enumerates exponents in increasing order, so the residue modulo s is the inner tensor coordinate. The [dual frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicFrame.lean) uses the prime block first and the scalar block second. For p = m+1 at least two and s positive, only the trace identification remains for the bounded order. The [target metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicMetric.lean) at i,j is p s times the indicator of equality minus s times the indicator of congruence modulo s. The trace identity and the field property are still open.
+
+## Compute a trace before eliminating redundant coordinates
+
+[Factor the induced row map](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowFactor.lean) as row differences followed on the right by zero extension. In the reverse order, the product subtracts the reference row at every coordinate. [The cyclic trace identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowTrace.lean) therefore gives the trace as the full trace less the reference trace. The formula only needs the reference and range conditions. The two terms still need to be evaluated on the cyclotomic rotations.
