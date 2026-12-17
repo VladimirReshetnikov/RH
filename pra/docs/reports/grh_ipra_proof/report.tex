@@ -36,6 +36,10 @@
 % Second pin, used by the addendum (sections/addendum.tex) and by the sections sections/rh_*.tex.
 \newcommand{\AmendPin}{cf225a17d3b9f952c3517d174348faed3b8990a2}
 \newcommand{\AmendShortPin}{cf225a17d}
+% The sections on the ordinary Riemann hypothesis are revised more often than the addendum and carry their own pin.
+\newcommand{\AddendumPin}{cf225a17d3b9f952c3517d174348faed3b8990a2}
+\newcommand{\SectionsPin}{6a0c8b651b65cf6098cfca4bae3368bc853409a7}
+\newcommand{\SectionsShortPin}{6a0c8b651}
 \newcommand{\AmendURL}{https://github.com/VladimirReshetnikov/RH/blob/\AmendPin}
 \newcommand{\amod}[2]{\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/#1.lean}{\code{#2}}}
 \newcommand{\adecl}[2]{\href{\AmendURL/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/#1.lean}{\code{#1.#2}}}
@@ -177,7 +181,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}Dirichlet GRH in iPRA}
 \fancyhead[R]{\small\sffamily\color{muted}Architecture, derivations, and roadmap}
-\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (8 December 2026); addendum pin: \AmendShortPin{} (15 December 2026)}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (8 Dec.\ 2026); addendum: \AmendShortPin{} (15 Dec.); RH sections: \SectionsShortPin{} (16 Dec.)}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -203,9 +207,11 @@
 {\small\ttfamily\RepoPin}\par
 8 December 2026\par
 \vspace{0.15in}
-\textbf{Revision of the addendum and of the sections on the ordinary Riemann hypothesis} (Sections~\ref{sec:addendum} to~\ref{sec:rh-checks})\par
-{\small\ttfamily\AmendPin}\par
-15 December 2026\par
+\textbf{Revision of the addendum} (Section~\ref{sec:addendum})\par
+{\small\ttfamily\AmendPin}\quad 15 December 2026\par
+\vspace{0.1in}
+\textbf{Revision of the sections on the ordinary Riemann hypothesis} (Sections~\ref{sec:rh-endpoint} to~\ref{sec:rh-checks})\par
+{\small\ttfamily\SectionsPin}\quad 16 December 2026\par
 \vfill
 \begin{minipage}{0.95\textwidth}
 \textbf{Scope.} This document gives a unified technical account of the formalization of Dirichlet's Generalized Riemann Hypothesis in intuitionistic primitive recursive arithmetic (\IPRA{}) under \code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}. For each subsystem it documents both what is already proved in Lean and what remains open, keeping uniform object derivations, conditional proof constructors, fixed-input generators, and standard-model theorems explicitly distinguished.
@@ -234,6 +240,8 @@
 \input{sections/addendum}
 % The ordinary Riemann hypothesis: what remains and what the library has.
 {\tolerance=3000\emergencystretch=6em
+% Links of these sections point to \SectionsPin; the addendum keeps its own pin. The redefinition ends with this group.
+\renewcommand{\AmendPin}{\SectionsPin}
 \input{sections/rh_endpoint}
 \input{sections/rh_reference}
 \input{sections/rh_price}
