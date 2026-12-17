@@ -7474,3 +7474,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Select with the computed class generators
 
 [The theorem `tested_actions`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) uses the tagged moves on both sides. [The target class test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisMeasurement.lean) gives integral translations, a left inverse and isometries in its class metric. The source test controls lengths and local gauges of the same generators. The measured metric is computed from the left inverse. Rank, length and clearing cost refer to one selection. The projection, orbit and cyclic conditions and the single projected cost remain hypotheses.
+
+## Read powers by following the block columns
+
+[Paths of tagged columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedPower.lean) compute both the final block row and the product in that row. Returning paths with identity products give an identity power. When none returns the trace is zero, regardless of the products. [Local commutation tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedFamily.lean) cover every pair of distinct generators once.
