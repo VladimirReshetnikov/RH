@@ -18248,6 +18248,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrderTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryCyclotomicOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection
