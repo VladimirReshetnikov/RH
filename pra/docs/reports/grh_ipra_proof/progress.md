@@ -6745,3 +6745,7 @@ The `bySigns` option of [orbit_from_local_costs](../../../Derivations/Lean/IPRAD
 ## Prove the sign law for a sum of weighted correlations
 
 [reverses_products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseProducts.lean) reads the two matrices and the metric at each index. A permutation that transports these columns with a relative half-period makes the sum vanish. [twists_of_samples](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagPhaseSamples.lean) gives the sign law used by the mixed rank test. Only the whole sum needs to represent the contribution. The required representation and the transformations of its columns remain open for the ordinary orbit.
+
+## Search for the first failed field character test
+
+[The bounded search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagProbeSearch.lean) returns the length exactly when all tests hold. Otherwise it returns a failed position with every preceding test verified. [probes_of_first_sign](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagFirstFailure.lean) needs the sign action only at this computed position and only when the position is below the length. The sampled columns can therefore be chosen for one position. Their existence still has to be proved.
