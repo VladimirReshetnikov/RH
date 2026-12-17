@@ -6681,3 +6681,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Replace the two rational projections in the flag test
 
 [agreement_of_block_projections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagProjectionChange.lean) recovers the rational kernel comparison using the two block elimination projections. [next_field and shear_field](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldFlagBlocks.lean) keep the adjacent columns and both shear matrices over the field. The trace test still has to be applied to these matrices.
+
+## Use one field-linear shear at each flag position
+
+[probe_shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagFieldCharacter.lean) verifies the computed shear over the coefficient field. Its weight is the [retraction of the difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagFieldTest.lean), and the final scale separates the rational arguments modulo integers. `agreement_of_field_probe` derives the kernel comparison from one denominator equality. This does not yet prove the equality for retained terms or construct the corresponding unitary transformations.

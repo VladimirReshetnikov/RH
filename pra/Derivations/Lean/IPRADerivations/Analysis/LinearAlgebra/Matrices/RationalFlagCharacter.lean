@@ -71,13 +71,22 @@ theorem character_at (ok : Γ ⊢[PRAAx] characterAgreement A B d j h)
   ipra_elim row at V with [same] using [characterAgainst,subst_commonShear,
     subst_denominatorOf,subst_subtract,subst_rootTrace]
 
+def characterTest (A B U V d j h : PTm n) :=
+  let s := testScale (subtract (rootTrace A U d j h) (rootTrace B V d j h))
+  let scaled := fun X Y => rootTrace X (scaleMat s Y (j+h) d) d j h
+  denominatorOf (subtract (scaled A U) (scaled B V)) ≐ one
+
+theorem traces_of_test (value : Γ ⊢[PRAAx] characterTest A B U V d j h) :
+    Γ ⊢[PRAAx] rationalEq (rootTrace A U d j h) (rootTrace B V d j h) := by
+  let s := testScale (subtract (rootTrace A U d j h) (rootTrace B V d j h))
+  have eq := subtract_congr (root_scale (Γ := Γ) s A U d j h) (root_scale s B V d j h)
+  exact equal_of_scaled_difference ((congrSucc (congrSnd eq)).eqSymm.eqTrans value)
+
 theorem traces_of_character (ok : Γ ⊢[PRAAx] characterAgreement A B d j h)
     (same : Γ ⊢[PRAAx] commonShear A B U V d (j+h)) :
     Γ ⊢[PRAAx] rationalEq (rootTrace A U d j h) (rootTrace B V d j h) := by
   let s := testScale (subtract (rootTrace A U d j h) (rootTrace B V d j h))
-  have value := character_at ok (scale_shear s same)
-  have eq := subtract_congr (root_scale (Γ := Γ) s A U d j h) (root_scale s B V d j h)
-  exact equal_of_scaled_difference ((congrSucc (congrSnd eq)).eqSymm.eqTrans value)
+  exact traces_of_test (character_at ok (scale_shear s same))
 
 theorem agreement_of_character (ok : Γ ⊢[PRAAx] characterAgreement A B d j h) :
     Γ ⊢[PRAAx] agreement A B d j h := by
@@ -89,6 +98,7 @@ theorem agreement_of_character (ok : Γ ⊢[PRAAx] characterAgreement A B d j h)
 
 #print axioms scale_shear
 #print axioms root_scale
+#print axioms traces_of_test
 #print axioms traces_of_character
 #print axioms agreement_of_character
 
