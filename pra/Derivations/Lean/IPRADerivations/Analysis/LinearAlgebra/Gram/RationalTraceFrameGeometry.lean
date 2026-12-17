@@ -30,9 +30,8 @@ def geometric (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceL
   let R := basisTraceGram p.E p.C h
   let y := p.moving U N h
   p.selectedChart z x U w N f ⋏ l.testRows y H f c.test ⋏ l.projection y c H (p.joint h) O j p.width f ⋏
-    z.realizes l x s.columns (blockMetric R p.g h) (scaleMat (natCode N) R h h)
-      (p.g*h) ((p.g+one)*h) (w*h) s.width N f ⋏
-    (le one l.scale ⋏ le (pw l.scale two) (pw (y.discriminant h) y.v)) ⋏ p.clearing ≐ x.index*l.weight
+    z.realizesAt l x s.columns (blockMetric R p.g h) (scaleMat (natCode N) R h h)
+      (p.g*h) ((p.g+one)*h) (w*h) s.width N f (pw (y.discriminant h) y.v)
 
 theorem lift_checks {l : TraceLift n} {x : CutData n} {c : TraceLift.Corrections n}
     {z : FrameModel n} {s : FrameInput n}
@@ -40,13 +39,18 @@ theorem lift_checks {l : TraceLift n} {x : CutData n} {c : TraceLift.Corrections
     (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.fieldData (two*f))
     (real : Γ ⊢[PRAAx] p.realData N f R i)
     (ib : Γ ⊢[PRAAx] integerRect s.columns (w*(two*f)) s.width)
+    (scale : Γ ⊢[PRAAx] le one l.scale ⋏
+      pw l.scale two ≐ pw ((p.moving U N (two*f)).discriminant (two*f)) (p.g+one))
+    (clear : Γ ⊢[PRAAx] p.clearing ≐ x.index*l.weight)
     (h : Γ ⊢[PRAAx] p.geometric l x c z s U O w N f) :
     let k := two*f
     Γ ⊢[PRAAx] p.action N k U ⋏ l.checks x (p.moving U N k) c (p.metric N k) (p.joint k)
       O (p.blocks*k) p.width (s.index (w*k)) p.clearing N f := by
   dsimp only [geometric] at h
-  ipra_rcases h as ⟨sel,rows,proj,geo,scale,clear⟩
-  have norm := chart_norm hf hn field real sel geo scale
+  ipra_rcases h as ⟨sel,rows,proj,model⟩
+  have geo := FrameModel.realizes_of_cap scale.andE₂ model
+  have norm := chart_norm hf hn field real sel geo
+    (.andI scale.andE₁ (le_congr (.eqRefl _) scale.andE₂ (le_refl _)))
   have good := metrics hn field
   have nz := symmetric_positive_nonzero _ _ good.andE₁ good.andE₂.andE₁
   have dim : Γ ⊢[PRAAx] (p.g+one)*(two*f) ≐ p.g*(two*f)+two*f := by ipra_ring

@@ -33,12 +33,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {B J C p b d u N f : PTm n}
 
 /-- Identify the selected term's data with the image, index and minor of the same chart. -/
-def realizes (z : FrameModel n) (l : TraceLift n) (x : CutData n) (B J C p b d u N f : PTm n) :=
+def realizesAt (z : FrameModel n) (l : TraceLift n) (x : CutData n) (B J C p b d u N f cap : PTm n) :=
   let h := two*f
-  z.checks B J C p h d u N l.scale ⋏
+  z.checksAt B J C p h d u N cap ⋏
     l.F ≐ z.image p h d ⋏ l.L ≐ ratInv l.F b ⋏
     x.index ≐ z.index B d u h ⋏ x.minor ≐ z.minor p h d N ⋏
     le (rank (vcatMat l.A l.C l.a b l.m) (l.a+b) l.m) (two*x.rank*f)
+
+def realizes (z : FrameModel n) (l : TraceLift n) (x : CutData n) (B J C p b d u N f : PTm n) :=
+  z.realizesAt l x B J C p b d u N f (pw l.scale two)
+
+theorem realizes_of_cap {z : FrameModel n} {l : TraceLift n} {x : CutData n} {cap : PTm n}
+    (eq : Γ ⊢[PRAAx] pw l.scale two ≐ cap)
+    (ok : Γ ⊢[PRAAx] z.realizesAt l x B J C p b d u N f cap) :
+    Γ ⊢[PRAAx] z.realizes l x B J C p b d u N f :=
+  .andI (checks_of_cap eq ok.andE₁) ok.andE₂
 
 theorem volume {z : FrameModel n} {l : TraceLift n} {x : CutData n}
     (hn : Γ ⊢[PRAAx] le one N) (ib : Γ ⊢[PRAAx] integerRect B d u)
@@ -46,7 +55,7 @@ theorem volume {z : FrameModel n} {l : TraceLift n} {x : CutData n}
     (nz : Γ ⊢[PRAAx] nonzero (determinant (blockDiagMat J C p (two*f)) (p+two*f)))
     (ok : Γ ⊢[PRAAx] z.realizes l x B J C p b d u N f) :
     Γ ⊢[PRAAx] l.volume x (blockDiagMat J C p (two*f)) b (frameIndex B d u) f ⋏ le one x.index := by
-  dsimp only [realizes] at ok
+  dsimp only [realizes,realizesAt] at ok
   ipra_rcases ok as ⟨modelData,im,inv,idx,minor,rk⟩
   have est := estimate hn ib nz modelData
   dsimp only [TraceLift.volume]
@@ -58,6 +67,7 @@ theorem volume {z : FrameModel n} {l : TraceLift n} {x : CutData n}
     exact est.andE₂.andE₂
   · exact le_congr (.eqRefl _) idx.eqSymm est.andE₂.andE₁
 
+#print axioms realizes_of_cap
 #print axioms volume
 
 end FrameModel

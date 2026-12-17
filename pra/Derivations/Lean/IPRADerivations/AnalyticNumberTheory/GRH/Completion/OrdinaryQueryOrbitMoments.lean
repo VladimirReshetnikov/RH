@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceMetric
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramLatticeRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
@@ -12,7 +12,8 @@ once over the union of both masks. Both trace diagrams start from
 the original lift matrices. The selected terms determine the integral
 cuts, and the diagonal index can be checked before the basis changes.
 Both lists use the same trace order and metric at the ordinary conductor.
-The shared scan data carry the algebra tables for each selected pair.
+Each lift uses the exact square root of the trace discriminant raised
+to the number of blocks. Both scans recover the same algebra tables.
 The reference moments supply positivity of the class count and the
 computed ranges supply positivity of the mark count for empty masks too. -/
 
@@ -49,7 +50,7 @@ open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_rig
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
 
 open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
-open OrdinaryTraceOrder (levelMetric level_metric levelTables levelUnit level_order_at)
+open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables levelUnit level_order_at)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (cuts : Cut 2)
@@ -91,8 +92,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
     let O := levelTables X
-    let p₁ := d₁.storedOrder
-    let p₂ := d₂.storedOrder
+    let p₁ := d₁.storedOrder.withScale
+    let p₂ := d₂.storedOrder.withScale
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C x₁
     let extra₂ := TraceDiagram.storeOrder O.E O.a O.C x₂
     let low := p₁.output true cuts I
@@ -135,8 +136,11 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have ord : [r.supplyGuard t] ⊢[PRAAx] TraceDiagram.orderAt O.E O.a O.C
       (fullCount σ.leftModulus X) O.frame O.rows O.scale (levelUnit X) :=
     level_order_at X (by rw [places]; exact .eqRefl _)
+  have sq : [r.supplyGuard t] ⊢[PRAAx] TraceDiagram.squareTrace O.E O.C (fullCount σ.leftModulus X) := by
+    rw [places]
+    exact level_square X
   ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,mix,same,cap,coord,prices,labels,mom,
-    firstWords,secondWords] with [target,bound,ord]
+    firstWords,secondWords] with [target,bound,ord,sq]
   have pos := Common.one_le_mul R classes
     (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
   have arithmetic := (((((bound.impE geom).impE counts).impE hs).impE hp).impE pos).impE hv
@@ -148,9 +152,9 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have mixed := TraceDiagram.mixed_from_lattices
-    (d₁.stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord) mix
+    (d₁.stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
   have diagonal := TraceDiagram.diagonal_from_lattices
-    (d₂.stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) (fieldPrime σ j) x₂ ord) same
+    (d₂.stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) (fieldPrime σ j) x₂ ord sq) same
   have ranked := p₁.ranked_table cuts I J₁ N B l w₀ μ c₁ extra₁ _ ready mixed
   have hi := p₂.same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
   change _ ⊢[PRAAx] high.sameTable J₂ u₂ (pw q params.f) at hi

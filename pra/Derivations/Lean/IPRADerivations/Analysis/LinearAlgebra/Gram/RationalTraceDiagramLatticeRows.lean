@@ -39,7 +39,8 @@ theorem mixed_from_lattices {z : Mixed (n+1)}
     Γ ⊢[PRAAx] d.mixedRows c K J u {z with toWitness := z.toWitness.withOrder X q D i} := by
   refine .allI (.impI ?_)
   have row := rows.allOpen.wk.impE Prf.hyp0
-  exact .andI (.andI (ord.allOpen.wk.impE Prf.hyp0) row.andE₁) row.andE₂
+  have data := ord.allOpen.wk.impE Prf.hyp0
+  exact .andI (.andI data.andE₁ (.andI data.andE₂ row.andE₁)) row.andE₂
 
 theorem diagonal_from_lattices {z : Diagonal (n+1)}
     (ord : Γ ⊢[PRAAx] d.orders false c K J u X q D i)
@@ -47,7 +48,8 @@ theorem diagonal_from_lattices {z : Diagonal (n+1)}
     Γ ⊢[PRAAx] d.diagonalRows c K J u b {z with toWitness := z.toWitness.withOrder X q D i} := by
   refine .allI (.impI ?_)
   have row := rows.allOpen.wk.impE Prf.hyp0
-  exact .andI (.andI (ord.allOpen.wk.impE Prf.hyp0) row.andE₁) row.andE₂
+  have data := ord.allOpen.wk.impE Prf.hyp0
+  exact .andI (.andI data.andE₁ (.andI data.andE₂ row.andE₁)) row.andE₂
 
 #print axioms mixed_from_lattices
 #print axioms diagonal_from_lattices

@@ -12,7 +12,7 @@ open_ipra
 
 open RationalBlockMatrices (blockDiagMat vcatMat)
 open RationalCommonIndex (frameIndex)
-open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalDeterminantPrimeIntegral (integerMatrix determinant_denominator_one)
 open RationalGramFactors (disc subst_disc)
 open RationalIntegralBlocks (integerRect)
 open RationalIntegralProjection (rank)
@@ -52,7 +52,7 @@ def index (z : FrameModel n) (B d u h : PTm n) :=
   let r := z.blocks*h
   columnIndex B z.coords d u (r+r)
 
-def checks (z : FrameModel n) (B J C p h d u N L : PTm n) :=
+def checksAt (z : FrameModel n) (B J C p h d u N cap : PTm n) :=
   let x := z.chart
   let G := z.metric
   let r := z.blocks*h
@@ -60,13 +60,24 @@ def checks (z : FrameModel n) (B J C p h d u N L : PTm n) :=
   let Y := x.pulled z.motion p h d r
   let M := x.products Y N h r d
   d ≐ p+h+a ⋏ integerMatrix G d ⋏ nonzero (determinant G d) ⋏
-    le (magnitude (determinant G d)) (pw L two * denominatorOf (determinant G d)) ⋏
+    le (magnitude (determinant G d)) cap ⋏
     matEq (metricGram G z.motion d d) G d d ⋏
     matEq (metricGram (model J C p h r) (x.chart p h d r) (p+h+a) d) G d d ⋏
     integerRect z.coords u a ⋏ le (rank B d u) a ⋏
     matEq (x.isotropicPair z.motion p h d r) (matMul B z.coords d u a) d a ⋏
     nonzero (determinant M (r+h)) ⋏ integerRect (matMul x.constraint Y r d (r+h)) r (r+h) ⋏
     integerRect (matMul x.negPart Y h d (r+h)) h (r+h)
+
+def checks (z : FrameModel n) (B J C p h d u N L : PTm n) :=
+  z.checksAt B J C p h d u N (pw L two)
+
+theorem checks_of_cap {z : FrameModel n} {cap : PTm n}
+    (eq : Γ ⊢[PRAAx] pw L two ≐ cap)
+    (ok : Γ ⊢[PRAAx] z.checksAt B J C p h d u N cap) :
+    Γ ⊢[PRAAx] z.checks B J C p h d u N L := by
+  dsimp only [checksAt] at ok
+  ipra_rcases ok as ⟨dim,ig,ng,bound,rest⟩
+  exact .andI dim (.andI ig (.andI ng (.andI (le_congr (.eqRefl _) eq.eqSymm bound) rest)))
 
 theorem estimate {z : FrameModel n} (hn : Γ ⊢[PRAAx] le one N)
     (ib : Γ ⊢[PRAAx] integerRect B d u)
@@ -79,11 +90,15 @@ theorem estimate {z : FrameModel n} (hn : Γ ⊢[PRAAx] le one N)
     Γ ⊢[PRAAx] matEq (matMul (ratInv X b) X b b b) (identityMat b) b b ⋏ le one i ⋏
       le (pw (frameIndex B d u*i) two*magnitude D)
         (pw (z.minor p h d N*L) two*denominatorOf D) := by
-  dsimp only [checks] at ok
+  dsimp only [checks,checksAt] at ok
   ipra_rcases ok as ⟨dim,ig,ng,cap,iso,chart,iq,upper,cols,prod,top,bot⟩
-  have result := z.chart.frame_estimate ib ig cap hn dim ng iso iq upper cols nz chart prod top bot
+  have den := determinant_denominator_one _ _ ig
+  have limit := le_congr (.eqRefl _) ((Common.mul_one_right _).eqSymm.eqTrans
+    (congrMul (.eqRefl _) den.eqSymm)) cap
+  have result := z.chart.frame_estimate ib ig limit hn dim ng iso iq upper cols nz chart prod top bot
   exact .andI result.andE₂.andE₂.andE₁ result.andE₂.andE₂.andE₂.andE₂
 
+#print axioms checks_of_cap
 #print axioms estimate
 
 end FrameModel

@@ -70,7 +70,7 @@ theorem chart_sizes (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one N)
       (p.moving U N h).sizes h N (p.chartTerm z w N h) m) := by
   intro h T U m geo
   have ok := geo.andE₁
-  dsimp only [FrameModel.checks] at ok
+  dsimp only [FrameModel.checksAt] at ok
   ipra_rcases ok as ⟨_,_,nz,_,iso,chart,_,_,_,prod,top,bot⟩
   unfold fieldData at field
   ipra_rcases field as ⟨alg,star,basis,ic,pos⟩

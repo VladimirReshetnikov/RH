@@ -50,7 +50,7 @@ theorem diagonal_checks {z : Diagonal n} {q : PTm n}
   ipra_rcases ok as ⟨geo,hx,hy,ix,iy⟩
   have both := (lifts pos geo).andE₂
   dsimp only [geometry,latticeData] at geo
-  ipra_rcases geo as ⟨_,leftChart,rightChart,_⟩
+  ipra_rcases geo as ⟨_,_,leftChart,rightChart,_⟩
   have left := leftChart.andE₂.andE₁
   have right := rightChart.andE₂.andE₁
   let s := (d.atRow false r).moving d.U r.N (two*r.f)
