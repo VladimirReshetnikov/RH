@@ -29,7 +29,7 @@ def withTests (z : MotionPair 2) (d : TraceDiagram 2) :=
   let k := monus d.g one*h
   let W := retain k h (z.blocks*h+z.blocks*h)
   {d with
-    blocks := d.g, form := retainedForm N k h,
+    blocks := d.g, form := retainedForm N k h, width := z.blocks*h,
     left := {d.left with R := values z.X, W := W}, right := {d.right with R := values z.Y, W := W}}
 
 def hasTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
@@ -38,7 +38,7 @@ def hasTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
   let k := monus d.g one*h
   d.left.R = values z.X ∧ d.right.R = values z.Y ∧ d.left.W = d.right.W ∧
     d.left.W = retain k h (z.blocks*h+z.blocks*h) ∧ d.blocks = d.g ∧
-    d.form = retainedForm r.N k h
+    d.form = retainedForm r.N k h ∧ d.width = z.blocks*h
 
 private theorem read_values (z : FrameModel 2) (g m h N : PTm 2) (w u : PTm n) :
     inst2 (z.testValues g m h N) w u =
@@ -74,7 +74,10 @@ theorem read_tests (z : MotionPair 2) (mix : Bool) (d t : TraceDiagram 2)
       retainedForm (inst2 N w u) (monus (inst2 d.g w u) one*(two*r.f)) (two*r.f) := by
     rw [←dim]
     simp [k,inst2,subst_retainedForm,one]
-  exact ⟨eq z.X,eq z.Y,Eq.refl (inst2 W w u),keep,Eq.refl (inst2 d.g w u),form⟩
+  have width : inst2 (z.blocks*h) w u = inst2 z.blocks w u*(two*r.f) := by
+    rw [←dim]
+    simp [inst2]
+  exact ⟨eq z.X,eq z.Y,Eq.refl (inst2 W w u),keep,Eq.refl (inst2 d.g w u),form,width⟩
 
 #print axioms read_tests
 

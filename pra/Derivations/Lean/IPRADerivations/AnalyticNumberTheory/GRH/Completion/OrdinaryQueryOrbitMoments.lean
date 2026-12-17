@@ -27,8 +27,8 @@ identity coordinates. Product nonvanishing forces full column rank,
 hence the cleared coordinate index is exactly N^h. Each transition
 still uses the opposite frame index. Both scans and the individual
 term estimates read the fixed index from the shared input.
-A zero final block makes the common projection vanish on the
-standard columns. Integral image sections give the generators and expansion
+Both scans project by the first hyperbolic coordinate already used in
+the chart constraints. It vanishes on the standard columns. Integral image sections give the generators and expansion
 coefficients of both projected frames within the chosen widths.
 In each direction the quotient must map the kernel of the projected
 family into the opposite frame span. This test computes the correction
@@ -95,7 +95,7 @@ open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables level
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (schedule : Cut 2)
-    (pairs : TraceDiagram.LatticePair 2) (lifts : TraceDiagram.LatticeInputs 2)
+    (pairs : TraceDiagram.LatticePair 2)
     (diagonals : TraceDiagram.LatticePair 2) (frames : TraceDiagram.DiagonalAttachments 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
@@ -166,7 +166,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      pairs.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
+      pairs.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) ⟶
       charts.sameRows diagonals.positive t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
@@ -204,7 +204,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
-  have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
+  have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) positive
     ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
     ((motions.weightedProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)

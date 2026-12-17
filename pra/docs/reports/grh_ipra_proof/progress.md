@@ -6189,3 +6189,7 @@ The [section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/G
 ## Use the integral section in the two frame transitions
 
 [Both transitions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceJoint.lean) now compute the embedding from the positive rank and the level. [The common calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) supplies the rank and number of blocks. The caller supplies just three row blocks in LatticeInputs. The actual images, generator widths and compatibility of each transition with its frame span remain to be checked.
+
+## Take the chart constraint as the frame projection
+
+The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceConstraintProjection.lean) vanishes on the standard columns and is fixed under the common transport. [latticeFrames](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceJoint.lean) uses this choice in both directions, and the stored diagram fixes the target width. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) no longer takes LatticeInputs. This specializes the sufficient condition. The selected family must still realize the prescribed images, transition tests and prices for this projection.

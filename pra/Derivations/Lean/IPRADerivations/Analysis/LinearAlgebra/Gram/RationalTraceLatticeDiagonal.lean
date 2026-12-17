@@ -17,13 +17,12 @@ open_ipra
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 structure DiagonalAttachments (n : ℕ) where
-  lifts : LatticeInputs n
   first : EntryIndex n
   second : EntryIndex n
 
 def MotionPair.diagonal (z : MotionPair n) (r : PairRow n)
     (d : TraceDiagram n) (P X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
-  ⟨(z.weightedFrame (two*r.f) (s.lifts.attach false z r d P)).witness X q D i, s.first, s.second⟩
+  ⟨(z.weightedFrame (two*r.f) (z.attachments false r d P)).witness X q D i, s.first, s.second⟩
 
 theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
     (X q D i b P : PTm n) (s : DiagonalAttachments n)
@@ -39,7 +38,7 @@ theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
     (data : Γ ⊢[PRAAx] (t.atRow false r).orderData r.f X q D i ⋏ t.scales r.f ⋏ t.weights r)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity t.E t.a t.C P r.N (two*r.f)) :
     let a := m.diagonal r base P X q D i s
-    (Γ ⊢[PRAAx] m.latticeDataAt false base r s.lifts P A X q D i ⋏ t.diagonalComparison r a b) →
+    (Γ ⊢[PRAAx] m.latticeDataAt false base r P A X q D i ⋏ t.diagonalComparison r a b) →
     (Γ ⊢[PRAAx] (t.atRow false r).diagonal r (t.indices r a b) b) := by
   intro a test
   subst t
@@ -61,7 +60,7 @@ def MotionPair.sameRows (z : MotionPair 2) (A : PTm 2) (d : TraceDiagram 2) (c :
     let m := z.read (var 0) (Syn.shift u)
     let a := m.diagonal r t (inst2 storedMatrix (var 0) (Syn.shift u))
       (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) s
-    m.latticeDataAt false t r s.lifts (inst2 storedMatrix (var 0) (Syn.shift u))
+    m.latticeDataAt false t r (inst2 storedMatrix (var 0) (Syn.shift u))
       (inst2 A (var 0) (Syn.shift u))
       (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) ⋏
       (p.read (var 0) (Syn.shift u)).diagonalComparison r a (Syn.shift b))

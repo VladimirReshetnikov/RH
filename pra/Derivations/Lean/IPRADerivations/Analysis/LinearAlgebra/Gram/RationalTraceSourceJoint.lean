@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionResidual
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceLifts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
@@ -23,28 +23,25 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect)
-open RationalIntegralPlane (insertPositive insert_dimensions retractPositive projection projection_kernel standardColumns)
+open RationalIntegralPlane (insertPositive insert_dimensions retractPositive constraint_kernel coordinates standardColumns)
 open RationalIntegralProjection (realizesTarget)
 open RationalMatrixAlgebra (matEq identityMat matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-structure LatticeInputs (n : ℕ) where
-  positiveRows : PTm n
-  negativeRows : PTm n
-  constraintRows : PTm n
+namespace MotionPair
 
 /-- The forward transition pays the index of the second pair.
 The reverse transition pays that of the first. -/
-def LatticeInputs.frames (s : LatticeInputs n) (mix : Bool) (z : MotionPair n) (r : PairRow n)
+def latticeFrames (z : MotionPair n) (mix : Bool) (r : PairRow n)
     (d : TraceDiagram n) (B₀ : PTm n) : FrameInputs n :=
   let h := two*r.f
   let O := retractPositive B₀ (monus d.g one*h) h
   let E := insertPositive r.N (monus d.g one*h) h (z.blocks*h+z.blocks*h)
   let a := z.u*h
   let k := z.blocks*h
-  let P := projection s.positiveRows s.negativeRows s.constraintRows d.width (d.g*h) h k
+  let P := z.chart.constraint
   let X := FrameLift.atResidue z.X z.X r.M a
   let Y := FrameLift.atResidue z.Y z.X r.M a
   let F := X.project P d.width a
@@ -60,7 +57,7 @@ def LatticeInputs.frames (s : LatticeInputs n) (mix : Bool) (z : MotionPair n) (
   ⟨O,E,P,input z.Y L R.generators F G (Y.quotient X a),
     input z.X R L.generators G F (X.quotient Y a)⟩
 
-def LatticeInputs.attach (s : LatticeInputs n) (mix : Bool) (z : MotionPair n)
+def attachments (z : MotionPair n) (mix : Bool)
     (r : PairRow n) (d : TraceDiagram n) (B₀ : PTm n) : Attachments n :=
   let h := two*r.f
   let O := retractPositive B₀ (monus d.g one*h) h
@@ -68,13 +65,11 @@ def LatticeInputs.attach (s : LatticeInputs n) (mix : Bool) (z : MotionPair n)
   let p := (z.installWeighted d h).atRow mix r
   let V := if mix then d.V else d.U
   let lift := fun l X U => p.correctionsFor l (z.integralModel X h (identityMat a)) U O z.u r.N r.f
-  ⟨(s.frames mix z r d B₀).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,
+  ⟨(z.latticeFrames mix r d B₀).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,
     lift d.left z.X d.U,lift d.right z.Y V⟩
 
-namespace MotionPair
-
 def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow n)
-    (s : LatticeInputs n) (B₀ X q D i : PTm n) :=
+    (B₀ X q D i : PTm n) :=
   let h := two*r.f
   let O := retractPositive B₀ (monus d.g one*h) h
   let j := d.blocks*h
@@ -82,7 +77,7 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
   let a := z.u*h
   let k := z.blocks*h
   let b := (d.g+one)*h
-  let w := (z.weightedFrame h (s.attach mix z r d B₀)).witness X q D i
+  let w := (z.weightedFrame h (z.attachments mix r d B₀)).witness X q D i
   let t := z.installWeighted d h
   let V := if mix then d.V else d.U
   let p := t.atRow mix r
@@ -99,13 +94,15 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
     FrameMaps.fits z.X (d.g*h) h k R E m.F' m.back.quotient O H d.U V b j d.width (two*h) a
 
 theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : PairRow n}
-    {s : LatticeInputs n} {B₀ X q D i : PTm n}
+    {B₀ X q D i : PTm n}
     (dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks))
     (posG : Γ ⊢[PRAAx] le one d.g) (blocks : d.blocks = d.g)
-    (ok : Γ ⊢[PRAAx] z.jointMaps mix d r s B₀ X q D i) :
+    (widthEq : d.width = z.blocks*(two*r.f))
+    (chartEq : z.chart = coordinates B₀ r.N d.g z.blocks (two*r.f))
+    (ok : Γ ⊢[PRAAx] z.jointMaps mix d r B₀ X q D i) :
     let h := two*r.f
     let O := retractPositive B₀ (monus d.g one*h) h
-    let w := (z.weightedFrame h (s.attach mix z r d B₀)).witness X q D i
+    let w := (z.weightedFrame h (z.attachments mix r d B₀)).witness X q D i
     let j := d.blocks*h
     let J := ((z.installWeighted d h).atRow mix r).joint h
     (Γ ⊢[PRAAx] isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
@@ -122,7 +119,11 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
   ipra_rcases ok as ⟨l,r',ltar,rtar,fwd,bwd⟩
   have width : Γ ⊢[PRAAx] z.u*h ≐ d.g*h+h+(z.blocks*h+z.blocks*h) := by
     ipra_rw [dim]; ipra_ring
-  have kill := projection_kernel s.positiveRows s.negativeRows s.constraintRows d.width width
+  have kill : Γ ⊢[PRAAx] matEq (matMul z.chart.constraint
+      (standardColumns (d.g*h) h (z.blocks*h) (z.u*h)) d.width (z.u*h) (z.blocks*h))
+      (RationalBlockTriangular.zeroMat d.width (z.blocks*h)) d.width (z.blocks*h) := by
+    rw [chartEq,widthEq]
+    exact constraint_kernel _ width
   have first := FrameMaps.checks width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill ltar rtar (FrameMaps.computed fwd)
   have second := FrameMaps.checks width red.andE₁.andE₁ red.andE₁.andE₂.andE₁ kill rtar ltar (FrameMaps.computed bwd)
   exact .andI lin (.andI int (.andI act (.andI sym (.andI pos
