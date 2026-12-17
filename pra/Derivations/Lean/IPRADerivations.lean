@@ -20272,6 +20272,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedShort
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialBasis
 import IPRADerivations.Analysis.Polynomials.Products.RationalMixedColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedMixedColumns
+import IPRADerivations.Analysis.Polynomials.Products.RationalMixedEvaluation
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalWeightedDeterminant
 import IPRADerivations.Analysis.Polynomials.Products.RationalConstantTranspose
 import IPRADerivations.Analysis.Polynomials.Products.RationalSelectionWeights

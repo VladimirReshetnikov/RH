@@ -7875,3 +7875,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## One column carries the volume before the graph change
 
 [The coefficient difference](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialCorrection.lean) vanishes off the modified interval of [a diagonal product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalCorrection.lean). [Both selected estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonicalCorrection.lean) can use the original stacks after the graph change. Only the first right column needs a separate direct estimate before that change. The two monic compressions preserve this conclusion.
+
+## Mixed products use just one evaluated row or column
+
+[The polynomial identities](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalMixedEvaluation.lean) require agreement on one row for the right product and one column for the left product. [The determinant application](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedChange.lean) supplies these two agreements by evaluating the corresponding stacks.
