@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,361 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,362 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -55,6 +55,7 @@ The same calculation assigns each side the index of the opposite cut. This suppl
 [The orbit estimate](OrdinaryQueryOrbitMoments.lean) stores this order once per scan. Both conditions on retained pairs now take only the lattice data and the respective comparison.
 For mixed pairs, [the orbit calculation](OrdinaryQueryOrbitMoments.lean) now uses the same trace-weighted section to bound the volume and to compute the action on the original rows.
 [The mixed scan](OrdinaryQueryOrbitMoments.lean) builds its integral ambient lattice from the positive rank, the number of hyperbolic pairs, the field degree and N.
+[The selected prime](OrdinaryQuerySimilarity.lean) supplies this matrix by multiplication by x + yi in the ordinary order.
 The four chart matrices are also computed, from one matrix P satisfying the norm similarity for the ordinary trace metric.
 The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean). Its two motions determine both correction matrices.
 [The mixed pair calculation](../../../Analysis/LinearAlgebra/Gram/RationalTraceMotionPair.lean) now derives the trace metric, transition equation, kernel and image matrices, and integral preimages from two transported lifts.

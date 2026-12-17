@@ -5973,3 +5973,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Import the scalar and tower inverse lemmas together
 
 The [tower lemma](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerScalarUnit.lean) on multiples of the zeroth basis vector is now `monic_scalar_unit_inverse`. The [lemma on multiples of the coefficient unit](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarUnits.lean) retains `scalar_unit_inverse`. Both coexist in the same namespace.
+
+## Construct the trace similarity for the selected level prime
+
+[The Gram calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceComplexGram.lean) cancels the two cross terms for any pair of matrices with opposite cross pairings. [Multiplication by the imaginary unit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceImaginaryNorm.lean) is skew-adjoint and preserves the trace form. Thus x + yi acts by a linear similarity of multiplier x² + y². [field_similarity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySimilarity.lean) uses the two coordinates from the existing prime interval theorem and the actual ordinary trace order. The scan still needs to read this matrix, and the motion and global size conditions remain open.
