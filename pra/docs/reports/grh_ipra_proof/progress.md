@@ -6613,3 +6613,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Compare leading coefficients at every flag position
 
 [occurrence_gram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagGram.lean) carries an arbitrary common family to the final block, applies the positive transport there and compares the two leading Gram matrices. [Positivity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEqualGramKernel.lean) rules out a zero on just one side. This step uses the kernel comparisons. It neither supplies them nor proves the existence of a first nonzero pair.
+
+## Normalize the first common family
+
+[row_right_inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldRowInverse.lean) proves that the inner inverse of a nonzero field row is a right inverse, even for a rectangular row. [CellSource.rank_of_common](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonRank.lean) uses the flag comparisons and positivity to rule out a zero on the first side only. The common family, its last occupied position, the comparisons and the nonzero leading minor must still be supplied at the actual cut.
