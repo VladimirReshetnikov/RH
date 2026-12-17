@@ -1233,3 +1233,20 @@ steps are in `AnalyticNumberTheory/ModularArithmetic/OddOrderFourthRoot`.
 inert criterion for the curve of discriminant −7 and δ = 7, at every odd
 prime p with (p−1)/2 odd, p ∤ 3 and x² + 7 rootless, at every length, with
 no hypothesis on the curve or on a root.
+
+[CubicTangent](CubicTangent.lean): the endomorphism √−3 of the curve with
+a² = 4k, k² = 3 (invariant j = 0) as a tangent coordinate of degree three:
+numerator −x(x + k)², denominator 1 + kx (`cubic_tangent`, over any ring
+with 2 invertible), and `cubic_of_fourth_root` from a fourth root of 48.
+
+[RootlessHalfPower](RootlessHalfPower.lean): for an odd prime p with
+(p−1)/2 odd, `rootless_half_power`: δ^((p−1)/2) ≡ 1 when x² + δ is rootless;
+`square_half_power`; `fourth_root_at_prime_power`: an explicit fourth root
+modulo p^K of a number whose half power is one modulo p.
+
+[CubicScalarInert](CubicScalarInert.lean),
+[CubicInertThreeModFour](CubicInertThreeModFour.lean): the inert criterion
+for the curve of discriminant −3 and δ = 3. `cubic_inert_mod_four`: all
+hypotheses of the action form of the criterion for every prime p ≡ 3 mod 4
+with x² + 3 rootless (p ≡ 11 mod 12), at every length, with no hypothesis
+on the curve or on a root.

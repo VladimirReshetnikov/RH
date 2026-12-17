@@ -824,6 +824,10 @@ import IPRADerivations.Algebra.DividedPowers.LemniscaticTheta
 import IPRADerivations.Algebra.DividedPowers.SepticScalarInert
 import IPRADerivations.Algebra.DividedPowers.SepticFourthRoot
 import IPRADerivations.Algebra.DividedPowers.SepticInertThreeModFour
+import IPRADerivations.Algebra.DividedPowers.RootlessHalfPower
+import IPRADerivations.Algebra.DividedPowers.CubicTangent
+import IPRADerivations.Algebra.DividedPowers.CubicScalarInert
+import IPRADerivations.Algebra.DividedPowers.CubicInertThreeModFour
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
