@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneMotion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneChecks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
@@ -6,6 +7,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 
 The retained metric and projection, the integral test rows, the
 generator map and all corrections are computed on the given chart.
+The reverse tail bounds the rank of the projected image.
 The same complementary section is used for the action and volume. -/
 
 set_option autoImplicit false
@@ -16,6 +18,11 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
 
 open_ipra
 open RationalBlockMatrices (vcatMat)
+open RationalBlockTriangular (zeroMat)
+open RationalBorderedColumns (tailBlock)
+open RationalIntegralBlocks (integer_basis_trace)
+open RationalMetricPairing (isometry_nonzero)
+open RationalSymmetricFactorization (symmetric_positive_nonzero)
 open RationalDeterminantOrder (diagLe)
 open RationalPositiveDefiniteInverse (ratInv)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -30,7 +37,7 @@ open RationalMatrixTraceAndProjectors (metricGram)
 open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n} {l : TraceLift n}
-variable {x : CutData n} {N f u X P A V M τ i w L₁ L₂ V₀ : PTm n}
+variable {x : CutData n} {N f u X P A V M τ i m k R D L₁ L₂ V₀ : PTm n}
 
 theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.fieldData (two*f))
     (chart : z.chart = coordinates P N p.g z.blocks (two*f))
@@ -49,16 +56,16 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
             l.Y = frameImage (jointProjection z.chart (z.blocks*h) h (u*h)) X p.g z.blocks h (u*h) (z.blocks*h+h) l.m)
     (blocks : p.blocks = p.g)
     (form : p.form = retainedForm N (monus p.g one*(two*f)) (two*f))
-    (width : Γ ⊢[PRAAx] w ≐ z.blocks*(two*f))
+    (width : Γ ⊢[PRAAx] m+k ≐ z.blocks*(two*f))
     (hm : Γ ⊢[PRAAx] le one M)
-    (fit : Γ ⊢[PRAAx] le l.m (two*x.rank*f))
+    (cols : Γ ⊢[PRAAx] m ≐ x.rank*(two*f))
     (clear : Γ ⊢[PRAAx] p.clearing ≐ x.index*l.weight)
     (term : Γ ⊢[PRAAx] x.term ≐ zero)
-    (bound : let h := two*f
+    (count : let h := two*f
              let d := u*h
              let r := z.blocks*h
              let F := matMul (jointProjection z.chart r h d) X (r+h) d d
-             Γ ⊢[PRAAx] le (rank (matMul F (standardColumns (p.g*h) h r d) (r+h) d r) (r+h) r) l.m) :
+             Γ ⊢[PRAAx] l.m ≐ rank (matMul F (standardColumns (p.g*h) h r d) (r+h) d r) (r+h) r) :
     let h := two*f
     let T := basisTraceGram p.E p.C h
     let G := traceForm T (lattice N p.g z.blocks h) u h
@@ -70,6 +77,7 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
     let t := z.blocks*h+h
     let a := p.moving U N h
     let c := y.recoverCorrections a (p.metric N h) (p.joint h) O j t f
+    let w := m+k
     let F := inclusions j h w
     let B := sourceColumns z.motion j h w (u*h)
     (Γ ⊢[PRAAx] matEq (metricGram T P h h) (scaleMat (natCode N) T h h) h h) →
@@ -79,10 +87,12 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
     (Γ ⊢[PRAAx] x.minor ≐ pw N h*M) →
     (Γ ⊢[PRAAx] le one l.scale ⋏ pw l.scale two ≐ pw (magnitude (determinant T h)) (p.g+one)) →
     (Γ ⊢[PRAAx] planeBound P N T p.g z.blocks u h z.motion V (τ*i) M) →
+    (Γ ⊢[PRAAx] matEq (matMul F (vcatMat (tailBlock R m k) (zeroMat h k) w h k) (u*h) (w+h) k)
+      (matMul B (vcatMat D (zeroMat h k) w h k) (u*h) (w+h) k) (u*h) k) →
     (Γ ⊢[PRAAx] matEq (matMul B (vcatMat L₁ (identityMat h) w h h) (u*h) (w+h) h)
       (matMul F (vcatMat L₂ V₀ w h h) (u*h) (w+h) h) (u*h) h) →
     (Γ ⊢[PRAAx] p.action N h U ⋏ y.checks x a c (p.metric N h) (p.joint h) O j t τ p.clearing N f) := by
-  intro h T G U L y O j t a c F B norm iso cap idx minor scale sectionBound last
+  intro h T G U L y O j t a c w F B norm iso cap idx minor scale sectionBound rev last
   have hh := Common.one_le_mul _ _ Common.one_le_two hf
   have sizes := plane_sizes x.minor hh field hn pos size width sim lin cap norm iso sectionBound last
   have metric := FrameModel.compute_projection chart pos size field.andE₁.andE₁ hn
@@ -92,6 +102,16 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
     unfold joint
     rw [kept,blocks,form]
     exact shared
+  have trace := integer_basis_trace field.andE₂.andE₁ field.andE₂.andE₂.andE₂.andE₁ field.andE₂.andE₂.andE₁
+  have nt := symmetric_positive_nonzero T h (basisTraceGram_symmetric _ _ _ _ field.andE₂.andE₁)
+    field.andE₂.andE₂.andE₂.andE₂
+  ipra_rcases lattice_data N field.andE₁.andE₁.andE₁ pos size as ⟨_,ig,unit⟩
+  have nz := isometry_nonzero (trace_nonsingular trace ig nt unit) iso
+  have small := plane_rank (P := P) A pos size width motion nz rev
+  rw [← chart] at small
+  have bound := le_congr (.eqRefl _) count.eqSymm (le_refl _)
+  have fit := le_congr count.eqSymm (cols.eqTrans (show Γ ⊢[PRAAx] x.rank*(two*f) ≐ two*x.rank*f by
+    ipra_ring)) small
   have rows := plane_motion hn field chart motion pos size ix sim lin values kept image gens common
     bound norm iso sectionBound
   refine .andI sizes.andE₁ (plane_checks hn hm field fit rows.andE₁ clear term idx minor scale
