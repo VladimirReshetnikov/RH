@@ -90,6 +90,11 @@ factors at fixed prime-power precision.
 [RationalProductLinearity](RationalProductLinearity.lean) proves
 bilinearity, right zero annihilation, scalar homogeneity, and finite
 linear-combination intertwining for `rationalCoordinate` and `rationalProduct`.
+[VectorValuationDescent](VectorValuationDescent.lean) proves `p`-adic
+vector valuation lower bounds (`vectorAtLeast`), left-multiplication
+preservation, one-power cancellation (`k ↦ k - 1`), linear-combination
+descent, lossless integral dot factorization, and coordinatewise
+half-precision (`2d -> d`) cleared congruences.
 [RationalProductIntegral](RationalProductIntegral.lean) proves closure
 of prime-integral vectors under these products.
 [CyclicTensor](CyclicTensor.lean)
