@@ -1894,3 +1894,18 @@ transported by the residue map; `tower_residue_row_at`: the transported row j
 is d_j(y), the digit read modulo p. `coeff_map_tower_eval`: a coefficient
 homomorphism commutes with `towerEval`. `tower_eval_nilpotent`: a tower
 evaluation at a point whose I-th power vanishes reads only the first I rows.
+
+[TowerResidueSquare](TowerResidueSquare.lean): unifies the I = 1 tower
+relation with `residueVector` (`scalarPow_one_at`,
+`coeffScale_one_scalarPow_one`, `substitutionVector_one_eq_residueVector`,
+`generatorRelation_one_eq_residue`), provides general `coeffHom` scalar and
+evaluation transport (`coeff_hom_scalar_basis`, `packed_eval_reduce_vec`),
+packages the ramified tower packet conditions `1 ≤ F`, `R < q^F`, `X^D = pU₀`,
+and `U₀V = 1` (`tower_packet_spec`, `tower_packet_spec_scalar`,
+`tower_packet_spec_of_residue_inv`), and proves the commutative residue square at
+arbitrary truncation 1 ≤ I ≤ D (`tower_truncation_kernel_p`,
+`tower_root_residue_I`, `tower_inclusion_residue_square`,
+`tower_inclusion_residue_square_certificate`), showing via `hensel_root_unique`
+in 𝒜̄ = (ℤ/p)[y]/(f₀(y)^I) that embedding e ∈ E at the Hensel root W and
+reducing modulo `(p, X^I)` equals evaluating e at `y^{p^m}` when `ȳ^{p^m} = ȳ`
+in k.
