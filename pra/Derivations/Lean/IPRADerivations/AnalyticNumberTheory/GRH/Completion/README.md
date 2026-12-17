@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,417 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,420 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -87,6 +87,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Multiply the three theta packet weights](SpreadIndexThetaPacket.lean) and [apply the filling map on each class](SpreadIndexThetaRows.lean) for any interval of columns.
 [Discharge the support bound](SpreadIndexThetaAuxiliary.lean) for the auxiliary packets with multiplier one.
 [Read the requested list entries](SpreadIndexThetaWeights.lean) and [bound both stored packets](SpreadIndexThetaStored.lean) directly from those coefficients.
+[Bound addresses](SpreadIndexThetaList.lean) in a nonempty list and [read both intervals](SpreadIndexThetaBands.lean) with [one optional common multiplier](SpreadIndexThetaUniform.lean).
 [Drop the volume estimate](SpreadIndexCanonicalTail.lean) on the auxiliary columns once the selected rank is positive.
 [Recover the modulus test](SpreadIndexModulus.lean) at every prime from the original field input.
 [Derive the eleven-loss inequality for the same selection](SpreadIndexScalar.lean) from the source, frame, local coefficients and rate bounds.

@@ -7839,3 +7839,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## The volume has no cost on the auxiliary columns
 
 [A diagonal product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalTail.lean) with unit entries after a prefix preserves the local weight there. Apply this between the two monic reductions of [the adjusted right table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonicalTail.lean). For a positive selected rank, the auxiliary tests now require the two original tails, the gamma coefficients and a scalar split. Estimates for the selected columns are still separate.
+
+## Separate tests or one list bound for all theta packets
+
+[The selected and auxiliary intervals](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaBands.lean) can use their own address bounds. [A single list test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaUniform.lean) also suffices for both intervals with no restrictions on the address tables. [The extra address](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaList.lean) allowed by the remainder convention reads the last polynomial, as does [any index beyond it](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedList.lean) for a nonempty list.
