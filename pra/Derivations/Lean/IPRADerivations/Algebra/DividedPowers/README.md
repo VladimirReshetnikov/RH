@@ -1250,3 +1250,9 @@ for the curve of discriminant −3 and δ = 3. `cubic_inert_mod_four`: all
 hypotheses of the action form of the criterion for every prime p ≡ 3 mod 4
 with x² + 3 rootless (p ≡ 11 mod 12), at every length, with no hypothesis
 on the curve or on a root.
+
+[TranslatedYVelocity](TranslatedYVelocity.lean): `yVelocity`, the jet
+1 + 3X² − aY of the translated Y coordinate, with `y_velocity_at`,
+`y_velocity_initial` and `eval_y_velocity`. These were in `OrdinaryVelocity`
+before that file received other content; `ProjectedVelocity` imports them
+from here.

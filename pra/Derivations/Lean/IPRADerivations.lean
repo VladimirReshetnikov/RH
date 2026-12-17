@@ -949,6 +949,7 @@ import IPRADerivations.Algebra.DividedPowers.TranslatedOrbit
 import IPRADerivations.Algebra.DividedPowers.TranslatedScalarInput
 import IPRADerivations.Algebra.FiniteSeries.ProjectedCoordinateLeading
 import IPRADerivations.Algebra.DividedPowers.ProjectedCoordinate
+import IPRADerivations.Algebra.DividedPowers.TranslatedYVelocity
 import IPRADerivations.Algebra.DividedPowers.ProjectedVelocity
 import IPRADerivations.Algebra.DividedPowers.ProjectedEuler
 import IPRADerivations.Algebra.DividedPowers.ProjectedDifferentials
