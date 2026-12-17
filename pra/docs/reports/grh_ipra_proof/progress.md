@@ -6313,3 +6313,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Factor the index of the projected isotropic lists
 
 [read_lists](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameProductRows.lean) applies the opposite product maps to the signed columns of the two original frames. [read_minor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMinorReader.lean) constructs left inverses from the leading minors. [retained_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIsotropicListIndex.lean) now gives full rank and the exact three factors for the retained lists after a projection that preserves both maps. The span after projection, the comparison of saturation indices and a choice of integral retraction are still required.
+
+## Construct an integral projection that clears both lists
+
+[project_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSaturationProjection.lean) forms the integral basis and integral reader of the saturation of a rational family, then subtracts that component. The projection kills the full family even with dependent generators. [recover_lists](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailSelection.lean) reconstructs both lists from the initial columns if their two prescribed tails are in the kernel.
