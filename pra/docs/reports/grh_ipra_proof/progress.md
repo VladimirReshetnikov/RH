@@ -7486,3 +7486,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Remove the three global cyclic hypotheses from selection
 
 [The computed transfer lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassActions.lean) use the same data and indexing as the class generators. [`tested_actions`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) now takes a local square for each pair, a return with identity product for each full period, and an advancing label per generator. It derives commutation, periodicity and the orbit trace bound. The class data, projection and orbit estimates and the initial local clearing bound still need to be instantiated.
+
+## Simplify the source action for aligned representatives
+
+[Identity block maps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPurePermutation.lean) reduce the commutation and return tests to statements about the tags alone. A common positive period implies the tags are distinct. [Permuting copies of the same block](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPureBlocks.lean) preserves the direct sum metric and the local gauge, even if the individual bases have denominators.
