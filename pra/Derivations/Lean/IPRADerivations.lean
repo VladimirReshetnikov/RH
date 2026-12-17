@@ -18331,6 +18331,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameImages
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

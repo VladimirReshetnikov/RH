@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
@@ -24,7 +25,7 @@ open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect)
 open RationalIntegralPlane (insertPositive insert_dimensions retractPositive constraint_kernel coordinates standardColumns)
-open RationalIntegralProjection (realizesTarget)
+open RationalIntegralProjection (rank)
 open RationalMatrixAlgebra (matEq identityMat matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
@@ -86,10 +87,8 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
   let S := standardColumns (d.g*h) h k a
   let L := p.side p.left d.U r.N h
   let R := p.side p.right V r.N h
-  matEq (matMul m.F E d.width a j) L.map d.width j ⋏
-    matEq (matMul m.F' E d.width a j) R.map d.width j ⋏
-    realizesTarget m.F S L.target d.width a k L.generators ⋏
-    realizesTarget m.F' S R.target d.width a k R.generators ⋏
+  le (rank (matMul m.F S d.width a k) d.width k) L.generators ⋏
+    le (rank (matMul m.F' S d.width a k) d.width k) R.generators ⋏
     FrameMaps.fits z.Y (d.g*h) h k L E m.F m.forward.quotient O H d.U V b j d.width (two*h) a ⋏
     FrameMaps.fits z.X (d.g*h) h k R E m.F' m.back.quotient O H d.U V b j d.width (two*h) a
 
@@ -99,6 +98,7 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
     (posG : Γ ⊢[PRAAx] le one d.g) (blocks : d.blocks = d.g)
     (widthEq : d.width = z.blocks*(two*r.f))
     (chartEq : z.chart = coordinates B₀ r.N d.g z.blocks (two*r.f))
+    (images : z.hasImages d r)
     (ok : Γ ⊢[PRAAx] z.jointMaps mix d r B₀ X q D i) :
     let h := two*r.f
     let O := retractPositive B₀ (monus d.g one*h) h
@@ -116,7 +116,10 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
       (z.blocks*h+z.blocks*h)) (z.u*h) (d.blocks*h) := by
     rw [blocks]
     exact insert_dimensions r.N posG dim
-  ipra_rcases ok as ⟨l,r',ltar,rtar,fwd,bwd⟩
+  ipra_rcases ok as ⟨left,right,fwd,bwd⟩
+  obtain ⟨⟨lg,ly⟩,⟨rg,ry⟩⟩ := images
+  ipra_rcases RationalIntegralPlane.computed_images lg ly left as ⟨l,ltar⟩
+  ipra_rcases RationalIntegralPlane.computed_images rg ry right as ⟨r',rtar⟩
   have width : Γ ⊢[PRAAx] z.u*h ≐ d.g*h+h+(z.blocks*h+z.blocks*h) := by
     ipra_rw [dim]; ipra_ring
   have kill : Γ ⊢[PRAAx] matEq (matMul z.chart.constraint
@@ -124,8 +127,11 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
       (RationalBlockTriangular.zeroMat d.width (z.blocks*h)) d.width (z.blocks*h) := by
     rw [chartEq,widthEq]
     exact constraint_kernel _ width
-  have first := FrameMaps.checks width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill ltar rtar (FrameMaps.computed fwd)
-  have second := FrameMaps.checks width red.andE₁.andE₁ red.andE₁.andE₂.andE₁ kill rtar ltar (FrameMaps.computed bwd)
+  let p := (z.installWeighted d h).atRow mix r
+  let L := p.side p.left d.U r.N h
+  let R := p.side p.right (if mix then d.V else d.U) r.N h
+  have first := FrameMaps.checks (x := L) (y := R) width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill ltar rtar (FrameMaps.computed fwd)
+  have second := FrameMaps.checks (x := R) (y := L) width red.andE₁.andE₁ red.andE₁.andE₂.andE₁ kill rtar ltar (FrameMaps.computed bwd)
   exact .andI lin (.andI int (.andI act (.andI sym (.andI pos
     (.andI ie (.andI l (.andI r' (.andI first second))))))))
 

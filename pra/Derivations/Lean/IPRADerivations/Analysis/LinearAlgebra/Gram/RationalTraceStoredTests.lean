@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameImages
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNegativeTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
@@ -14,7 +15,8 @@ open_ipra
 open GaussianRationalSyntheticBounds (subst_natCode)
 open MomentParameters (shared)
 open RationalBlockMatrices (subst_vcatMat)
-open RationalIntegralPlane (retain retainedForm subst_retain subst_retainedForm)
+open RationalIntegralPlane (positiveImage frameImage subst_positiveImage subst_frameImage
+  retain retainedForm subst_retain subst_retainedForm)
 open RationalLocalInversion (subst_scaleMat)
 open RationalMatrixAlgebra (subst_matMul)
 open RationalMetricGraph (Coordinates subst_reader)
@@ -22,15 +24,30 @@ open RationalSelectedTests (readRows)
 
 variable {n : ℕ}
 
-def withTests (z : MotionPair 2) (d : TraceDiagram 2) :=
+def hasImages (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
+  let h := two*r.f
+  let C := z.chart.constraint
+  let check := fun (l : TraceLift n) X =>
+    l.G = positiveImage C X r.N d.g z.blocks h (z.u*h) (d.blocks*h) d.width ∧
+    l.Y = frameImage C X d.g z.blocks h (z.u*h) d.width l.m
+  check d.left z.X ∧ check d.right z.Y
+
+def withTests (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2) :=
   let h := two*sndT (fstT shared)
   let N := sndT (sndT shared)
   let values := fun X => (z.integralModel X h zero).testValues d.g z.u h N
   let k := monus d.g one*h
   let W := retain k h (z.blocks*h+z.blocks*h)
+  let C := z.chart.constraint
+  let lim := d.limited c K z.u
+  let install := fun (l : TraceLift 2) X m =>
+    {l with
+      R := values X, W := W
+      G := positiveImage C X N d.g z.blocks h (z.u*h) (d.g*h) (z.blocks*h)
+      Y := frameImage C X d.g z.blocks h (z.u*h) (z.blocks*h) m}
   {d with
     blocks := d.g, form := retainedForm N k h, width := z.blocks*h,
-    left := {d.left with R := values z.X, W := W}, right := {d.right with R := values z.Y, W := W}}
+    left := install d.left z.X lim.left.m, right := install d.right z.Y lim.right.m}
 
 def hasTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
   let h := two*r.f
@@ -38,7 +55,7 @@ def hasTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) : Prop :=
   let k := monus d.g one*h
   d.left.R = values z.X ∧ d.right.R = values z.Y ∧ d.left.W = d.right.W ∧
     d.left.W = retain k h (z.blocks*h+z.blocks*h) ∧ d.blocks = d.g ∧
-    d.form = retainedForm r.N k h ∧ d.width = z.blocks*h
+    d.form = retainedForm r.N k h ∧ d.width = z.blocks*h ∧ z.hasImages d r
 
 private theorem read_values (z : FrameModel 2) (g m h N : PTm 2) (w u : PTm n) :
     inst2 (z.testValues g m h N) w u =
@@ -49,7 +66,7 @@ private theorem read_values (z : FrameModel 2) (g m h N : PTm 2) (w u : PTm n) :
 
 theorem read_tests (z : MotionPair 2) (mix : Bool) (d t : TraceDiagram 2)
     (c : Cut 2) (K : PTm 2) (w u : PTm n) :
-    let base := ((z.withTests d).limited c K z.u).prepared c K
+    let base := ((z.withTests d c K).limited c K z.u).prepared c K
     let r := (t.output mix c K).read w u
     (z.read w u).hasTests (base.read w u) r := by
   intro base r
@@ -77,7 +94,21 @@ theorem read_tests (z : MotionPair 2) (mix : Bool) (d t : TraceDiagram 2)
   have width : inst2 (z.blocks*h) w u = inst2 z.blocks w u*(two*r.f) := by
     rw [←dim]
     simp [inst2]
-  exact ⟨eq z.X,eq z.Y,Eq.refl (inst2 W w u),keep,Eq.refl (inst2 d.g w u),form,width⟩
+  let C := z.chart.constraint
+  let get := fun a => inst2 a w u
+  have pos (X : PTm 2) : get (positiveImage C X N d.g z.blocks h (z.u*h) (d.g*h) (z.blocks*h)) =
+      positiveImage (get C) (get X) (get N) (get d.g) (get z.blocks) (two*r.f)
+        (get z.u*(two*r.f)) (get d.g*(two*r.f)) (get (z.blocks*h)) := by
+    rw [←dim]
+    simp [get,inst2,subst_positiveImage]
+  have frame (X m : PTm 2) : get (frameImage C X d.g z.blocks h (z.u*h) (z.blocks*h) m) =
+      frameImage (get C) (get X) (get d.g) (get z.blocks) (two*r.f)
+        (get z.u*(two*r.f)) (get (z.blocks*h)) (get m) := by
+    rw [←dim]
+    simp [get,inst2,subst_frameImage]
+  let lim := d.limited c K z.u
+  exact ⟨eq z.X,eq z.Y,Eq.refl (get W),keep,Eq.refl (get d.g),form,width,
+    ⟨pos z.X,frame z.X lim.left.m⟩,⟨pos z.Y,frame z.Y lim.right.m⟩⟩
 
 #print axioms read_tests
 

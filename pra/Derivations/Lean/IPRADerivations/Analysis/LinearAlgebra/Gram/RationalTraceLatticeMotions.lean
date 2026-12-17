@@ -114,7 +114,7 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
   let h := two*r.f
   let O := RationalIntegralPlane.retractPositive P (monus d.g one*h) h
   let J := traceForm (basisTraceGram d.E d.C h) d.form d.blocks h
-  obtain ⟨firstTest,secondTest,same,keep,blocks,stored,widthEq⟩ := values
+  obtain ⟨firstTest,secondTest,same,keep,blocks,stored,widthEq,images⟩ := values
   have metricData : Γ ⊢[PRAAx] isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏
       integerMatrix d.form (d.blocks*h) ⋏ isBlockAlgMat d.E d.a d.blocks (d.g+one) h O ⋏
       symmetric J (d.blocks*h) ⋏ positivePivots J (d.blocks*h) ⋏
@@ -147,7 +147,7 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
     red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl indices.andE₂ right.andE₁ second
-  exact .andI l (.andI m (.andI red (joint_of_maps dim pos blocks widthEq chart joint geo red)))
+  exact .andI l (.andI m (.andI red (joint_of_maps dim pos blocks widthEq chart images joint geo red)))
 
 theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
     {P X q D i A : PTm n}

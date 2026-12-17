@@ -70,7 +70,7 @@ namespace LatticePair
 theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u b X q D i : PTm n) (s : DiagonalAttachments (n+1)) :
     let z := v.motions d.g
-    let d' := (z.withTests d).limited c K z.u
+    let d' := (z.withTests d c K).limited c K z.u
     let p := (z.weightedProgram d').prepared c K
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       TraceProgram.positive ((p.output false c K).read (var 0) (Syn.shift u)))) →
@@ -92,7 +92,7 @@ theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2
   have data := ord.allOpen.wk.impE Prf.hyp0
   have norm := sims.allOpen.wk.impE Prf.hyp0
   have fit := read_limits (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
-    (z.withTests d) p false c K z.u (var 0) (Syn.shift u)
+    (z.withTests d c K) p false c K z.u (var 0) (Syn.shift u)
   let base := (d'.prepared c K).read (var 0) (Syn.shift u)
   rw [read_source]
   exact m.diagonal_at base t r (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i)

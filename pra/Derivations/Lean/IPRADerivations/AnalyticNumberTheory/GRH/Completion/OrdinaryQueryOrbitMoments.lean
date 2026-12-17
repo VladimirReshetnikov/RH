@@ -28,8 +28,9 @@ hence the cleared coordinate index is exactly N^h. Each transition
 still uses the opposite frame index. Both scans and the individual
 term estimates read the fixed index from the shared input.
 Both scans project by the first hyperbolic coordinate already used in
-the chart constraints. It vanishes on the standard columns. Integral image sections give the generators and expansion
-coefficients of both projected frames within the chosen widths.
+the chart constraints. It vanishes on the standard columns. The scan stores both
+projected embeddings and both generator images. The rank of each
+projected frame must fit its chosen width.
 In each direction the quotient must map the kernel of the projected
 family into the opposite frame span. This test computes the correction
 and both sets of image coordinates for the transition.
@@ -138,8 +139,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let O := levelTables X
     let motions := pairs.motions d₁.g
     let charts := diagonals.motions d₂.g
-    let t₁ := (motions.withTests d₁).limited cuts I motions.u
-    let t₂ := (charts.withTests d₂).limited cuts I' charts.u
+    let t₁ := (motions.withTests d₁ cuts I).limited cuts I motions.u
+    let t₂ := (charts.withTests d₂ cuts I').limited cuts I' charts.u
     let p₁ := (motions.weightedProgram t₁).prepared cuts I
     let p₂ := (charts.weightedProgram t₂).prepared cuts I'
     let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)
