@@ -6761,3 +6761,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Apply the bounded search on both sides of each mixed pair
 
 [The selected sign test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagSelectedSign.lean) now supplies the character argument through the pullback. [selected_of_correlations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSignCell.lean) uses the two uncorrected flags for the search and the corrected metric for the motion. Both the formula for the amplitude and the transformation of the sampled columns are needed only if the search actually fails. These inputs remain open.
+
+## Preserve an output when the removed terms cancel as a group
+
+[sum_code_of_matEq](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumCanonical.lean) proves equality of matrix sum codes from equality of the sums as rational matrices. [output_cancellation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupedCancellation.lean) applies this to the terms with one fixed label at one output. This allows the discarded terms to cancel together, as in the reference proof of amplitudeSum_eq_zero_of_not_charsAgree. The grouped vanishing still requires a proof for the actual contributions.
