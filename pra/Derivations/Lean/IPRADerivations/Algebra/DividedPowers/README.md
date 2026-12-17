@@ -1314,3 +1314,8 @@ homomorphism to the theta test of the image curve, between two moduli (`curve_th
 test in one step, when the target modulus divides the source modulus (`curve_theta_map_shorter`);
 restriction after a change of coefficients is the change of coefficients into the shorter table
 (`restrict_coefficient_map`).
+
+[RamifiedThetaDataMap](RamifiedThetaDataMap.lean): a ramified theta certificate `RamifiedThetaData`
+restricts to every shorter table and is carried by a coefficient homomorphism whose target modulus
+divides the source modulus (`ramified_theta_data_restrict`, `ramified_theta_data_map`,
+`ramified_theta_data_map_shorter`).

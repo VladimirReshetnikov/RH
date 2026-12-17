@@ -7308,3 +7308,18 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 ## Construct a shared assignment for the colour matrices
 
 [A label decodes its colour and its position in that colour's list of rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFibreLabel.lean). [Applying the colour matrix at that address](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFibreAssignment.lean) implements every local row operation with one common assignment. [Specializing the input to successive powers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisPowerValue.lean) evaluates the common coefficient table directly.
+
+## A ramified theta certificate at a lower precision and a shorter length
+
+[RamifiedThetaDataMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/RamifiedThetaDataMap.lean). The structure `RamifiedThetaData c a p ρ α m P e A` (normalization of P, α² = −p, the factor ρ of α, the correction e = −4ρA, the theta test, the factor ρ of P′ at the x column) is the certificate that `ramified_curve_read_of_theta` and `ramified_prime_tests` take.
+
+- `ramified_theta_data_restrict`: the certificate at `atLength c i` for i ≤ c.N, same packet.
+- `ramified_theta_data_map`: for a `coeffHom f` from the packet of c to that of b with `dvd b.q c.q`, the certificate `RamifiedThetaData (atLength b c.N) (f a) p (f ρ) (f α) m (jetMap f (m+3) x P) (f e) (f A)`.
+- `ramified_theta_data_map_shorter`: both at once, at `atLength b i`.
+- `curve_theta_constant_congr`: the theta test depends on the constant of its history only up to derivable equality (used for f(0) = 0).
+
+`CurveThetaRestriction` now also states `curve_x_through` and `of_table_curve_eval_long` on their own (they were private steps of `curve_theta_restrict`).
+
+So a certificate proved once, at a high precision and a long table, serves every lower precision and shorter length, as `ramified_quadratic_action_at` does for the action. The coefficient homomorphism is a hypothesis; the certificate itself is still not produced for a curve other than the examples.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four new theorems and the two exported ones; no clash of names in the tree (`name_gate.py`). Six uncached imports (`CurveThetaLog`, `TablePrimeLog`, `CurvePrimeTheta`, `RamifiedThetaData`, `MarkedIdentity`, `MarkedBalance`) were compiled alone first, all OK.
