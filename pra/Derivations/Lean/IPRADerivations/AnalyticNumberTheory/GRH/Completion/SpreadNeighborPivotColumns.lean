@@ -1,3 +1,4 @@
+import IPRADerivations.Combinatorics.IndexSwap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBasisChange
 
 /-! Produce a sparse change of coordinates for a primitive row.
@@ -14,14 +15,13 @@ set_option maxHeartbeats 300000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborPivotColumns
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open SpreadNeighborTest (test data subst_data dot_at)
 open SpreadNeighborKernel (dot body_at)
 open SpreadNeighborNormalize (inverse subst_inverse two_square)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def swap (j k t : PTm n) := sel (eqb t j) k (sel (eqb t k) j t)
+export LeanProofs.IPRA.Combinatorics.IndexSwap (swap subst_swap swap_lt)
 
 def adjust (a b u q : PTm n) := rem (inverse u q * (b + pred q*a)) q
 
@@ -33,24 +33,10 @@ def matrix (w : PTm 2) (P J K : PTm 1) : PTm 2 :=
   let z := sndT (var 1)
   inst2 test (var 0) (column w (inst1 P z) (inst1 J z) (inst1 K z) z (fstT (var 1)))
 
-ipra_subst swap [sel]
 ipra_subst adjust [subst_inverse]
 ipra_subst column [subst_data,subst_swap,subst_adjust]
 
 variable {p i j k t z a b u q : PTm n}
-
-theorem swap_lt (hj : Γ ⊢[PRAAx] lt j (succ i)) (hk : Γ ⊢[PRAAx] lt k (succ i))
-    (ht : Γ ⊢[PRAAx] lt t (succ i)) : Γ ⊢[PRAAx] lt (swap j k t) (succ i) := by
-  unfold swap
-  ipra_rcases eq_or_ne t j as hit | miss with [hj,hk,ht]
-  · ipra_rw [sel_one (eqb_of_eq hit)]
-    exact hk
-  ipra_rw [sel_zero (eqb_of_ne miss)]
-  ipra_rcases eq_or_ne t k as hit | miss with [hj,ht]
-  · ipra_rw [sel_one (eqb_of_eq hit)]
-    exact hj
-  · ipra_rw [sel_zero (eqb_of_ne miss)]
-    exact ht
 
 theorem corrected (a b : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hu : Γ ⊢[PRAAx] gcd u q ≐ one) :
     Γ ⊢[PRAAx] rem (one*a + adjust a b u q*u) q ≐ rem b q := by

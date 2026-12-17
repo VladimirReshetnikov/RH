@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **408 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **411 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -29,6 +29,7 @@ the tested matrix directly from the two action tables.
 [Search for both inverse identities](WeightedTests/MatrixCodeInverse.lean) to [compute relative products](WeightedTests/MatrixCodeRelative.lean) on invertible codes.
 [Store a tuple of matrices](WeightedTests/MatrixCodeTuple.lean) and [translate all places at once](WeightedTests/MatrixCodeTranslation.lean).
 [Combine the two tuple codes](WeightedTests/MatrixCodePair.lean) and [translate both with a single index](WeightedTests/MatrixCodeSimultaneous.lean).
+[Exchange two indices](IndexSwap.lean) to [put the identity first](WeightedTests/MatrixCodeFilter.lean) and [test the matrix tuples](WeightedTests/MatrixCodeTest.lean).
 [Full assignments](WeightedTests/SpreadAssignmentFull.lean) fix every
 reading. [Bounded search](WeightedTests/SpreadImageSearch.lean) supplies
 [labels](WeightedTests/SpreadImageLabels.lean) for a list with repetitions.

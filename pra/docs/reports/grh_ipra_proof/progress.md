@@ -7033,3 +7033,7 @@ When the origin is the identity and the action uses the same table, [each matrix
 ## Use the same relative index for the two moduli
 
 [The quotient and remainder store both matrix tuples below (qp)^(d²f)](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodePair.lean), the exact capacity in the ordinary query. [Translation on those simultaneous codes is invertible](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeSimultaneous.lean) and the same relative code gives the two transport identities on vectors at every slot. This result is on valid codes. The filtered list still needs to pass these laws to its ranks.
+
+## Test all the slots and put the identity first
+
+[Move the transposition used in the neighbor basis calculation to Combinatorics](../../../Derivations/Lean/IPRADerivations/Combinatorics/IndexSwap.lean) and allow any upper bound. [Check the inverse identities at all slots by a bounded product](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTest.lean). [Exchange the identity with zero before filtering](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeFilter.lean). The test accepts precisely the indices whose exchanged codes are valid.
