@@ -6493,3 +6493,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compare mixed actions without a full product hypothesis
 
 [graph_difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedDifference.lean) accepts the two graph equations, the trace chart identity, an isometry and the transition equation. The original weighted difference is a specialization. [section_comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionComparison.lean) uses independently chosen sections to recover the correction matrices and the field linearity tests of the mixed comparison on the original lattice. This still requires the source similarity, linearity and motion data, and the two lifts need to be installed in the scan.
+
+## Read two section programs and recover a ranked mixed entry
+
+[section_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionMixed.lean) accepts the two verified graph lifts with independent section and generator data. It derives the pairing corrections and returns the mixed rank estimate on the normalized row. [read_section_program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionProgram.lean) computes both section programs at the address used by the row. The joint lift checks, section witnesses, motion data and the implication for equal actions must still be supplied for each retained mixed pair.
