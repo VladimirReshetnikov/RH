@@ -841,6 +841,7 @@ import IPRADerivations.Algebra.FiniteSeries.FourierRankObstruction
 import IPRADerivations.Algebra.FiniteSeries.FourierVisibleRank
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasis
 import IPRADerivations.Algebra.FiniteSeries.TowerFourSiteRead
+import IPRADerivations.Algebra.FiniteSeries.TowerFourSiteAllWords
 import IPRADerivations.Algebra.FiniteSeries.ScalarAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.TowerRows
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
