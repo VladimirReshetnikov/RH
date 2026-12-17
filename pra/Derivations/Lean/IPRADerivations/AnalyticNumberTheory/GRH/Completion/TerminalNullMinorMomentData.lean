@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftTarget
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableDigit
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerMonomial
 
 /-! Evaluate the common interpolation weights on a monomial.
 The exponent radix b and the number of interpolation nodes m are independent. -/

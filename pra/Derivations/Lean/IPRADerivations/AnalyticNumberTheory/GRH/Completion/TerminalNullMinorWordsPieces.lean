@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsLeft
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingCompactProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorCongruence
 
 /-! At a fixed retained ordinal the left factors depend only on X and
 the right factors only on Y. Both read the same increasing list. -/
@@ -53,13 +54,6 @@ def rightPiece (Y m S V r i j : PTm n) :=
   scalarDet (minorTable (entry Y (entry S j)) (selectedRows m V r i j)
     (initialRows h) m h) h
 ipra_subst rightPiece
-
-theorem minor_congr {A B P R I J m k h l : PTm n}
-    (a : Γ ⊢[PRAAx] A ≐ B) (p : Γ ⊢[PRAAx] P ≐ R) (q : Γ ⊢[PRAAx] I ≐ J)
-    (u : Γ ⊢[PRAAx] m ≐ k) (v : Γ ⊢[PRAAx] h ≐ l) :
-    Γ ⊢[PRAAx] scalarDet (minorTable A P I m h) h ≐ scalarDet (minorTable B R J k l) l := by
-  ipra_congr (scalarDet (minorTable (var 0) (var 1) (var 2) (var 3) (var 4)) (var 4) : PTm 5)
-    with [a,p,q,u,v] using [subst_minorTable,subst_scalarDet]
 
 theorem left_piece_at (X Y m S V r i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (wordCount m V r)) (hj : Γ ⊢[PRAAx] lt j r) :

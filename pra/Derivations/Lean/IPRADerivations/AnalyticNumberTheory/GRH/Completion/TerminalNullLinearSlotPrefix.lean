@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearSlotPowers
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableDigit
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerMonomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomial
 import IPRADerivations.Analysis.Polynomials.Products.Powers.GaussianRationalPolynomialPowers
 

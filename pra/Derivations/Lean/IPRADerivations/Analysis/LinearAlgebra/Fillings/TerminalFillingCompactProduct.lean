@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstIdentity
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
+import IPRADerivations.Core.LogicTactics
 
 /-! Filter the general filling action by the same retained word list
 as the identity action. Rejected columns make the left product zero. -/
@@ -12,23 +12,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qmul subst_qmul qzero)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open GaussianRationalMatrixFiniteSums (scalarFields)
+open GaussianScalarDeterminant (scalarDet)
+open TerminalRowMultiplicity (digitRows)
+open TerminalFillingMinorAction (minorTable)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open GaussianRationalFiniteProduct (qprod subst_qprod product_congr_bounded)
-open GaussianRationalMatrixFiniteSums (scalarData scalarFields subst_scalarData subst_scalarFields scalar_fields_at)
-open GaussianRationalTupleExpansion (choiceBody choiceData choiceProduct choice_body_at tupleData
-  subst_tupleData subst_choiceData)
-open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open TerminalFillingMinorAction (minorTable subst_minorTable minor_at selectionIn subst_selectionIn)
-open TerminalFillingProductAction (columnData subst_columnData columnValid subst_columnValid fillingValid
-  subst_fillingValid dimension subst_dimension height subst_height fillingProduct filling_action_mul
-  fillingRadix subst_fillingRadix actionSummand leftFillingTerm rightFillingTerm separated_read
-  retainedFillingCount subst_retainedFillingCount retainedFillingWord subst_retainedFillingWord
-  compactActionData subst_compactActionData compact_right_minor_at compact_rows_in_range)
+open GaussianRationalTupleExpansion (choiceBody choiceData choiceProduct choice_body_at)
+open TerminalFillingProductAction (dimension height fillingValid filling_action_mul fillingRadix subst_fillingRadix
+  actionSummand leftFillingTerm rightFillingTerm separated_read retainedFillingCount
+  retainedFillingWord compactActionData)
 open GaussianRationalBlockSums (selectedBody selected_body_at maskBody mask_zero mask_kept filtered_sum)
 open private wordMask retainedTerm word_mask_at retained_at left_at retained_bit_one from
   IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
@@ -78,10 +72,25 @@ theorem compact_action (F d : PTm n) (valid : Γ ⊢[PRAAx] fillingValid F d) :
   rw [← GaussianRationalBlockSums.mask_entry]
   ipra_scope u sh Δ shifting [F,d]
   let x := GaussianRationalTupleExpansion.tupleData (fillingRadix F' d') d' F'
-  ipra_cases (eq_or_ne (inst2 wordMask u x) zero) as [no,yes]
+  ipra_rcases eq_or_ne (inst2 wordMask u x) zero as no | yes
   · exact (rejected_action _ _ _ _ no).eqTrans (mask_zero wordMask actionSummand x x u no).eqSymm
   · exact (mask_kept wordMask actionSummand x x u yes).eqSymm
 
+theorem compact_left_minor_at (F d i k : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount F d)) (hk : Γ ⊢[PRAAx] lt k d) :
+    let m := fillingRadix F d
+    let w := retainedFillingWord F d i
+    let c := entry F k
+    let u := Foundations.RuntimePermutationWords.digit m w k
+    Γ ⊢[PRAAx] inst2 (choiceBody leftFillingTerm) k (choiceData m w F) ≐
+      scalarDet (minorTable (scalarFields (fstT c) 0) (scalarFields (fstT c) 2)
+        (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) := by
+  intro m w
+  have read := choice_body_at (Γ := Γ) leftFillingTerm m w F k
+  rw [left_at] at read
+  exact read.eqTrans (RationalArithmetic.select_one _ _ _ (retained_bit_one F d i k hi hk))
+
+#print axioms compact_left_minor_at
 #print axioms rejected_action
 #print axioms compact_read
 #print axioms compact_action

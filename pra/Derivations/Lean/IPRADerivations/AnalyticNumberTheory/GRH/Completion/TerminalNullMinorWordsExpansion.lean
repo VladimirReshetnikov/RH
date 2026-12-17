@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsShape
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsCompact
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingCompactProduct
 
 /-! Expand the original rectangular minor product over retained
 increasing words. The only size restriction is that each column fits

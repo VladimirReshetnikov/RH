@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableSingle
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerMonomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstSpecialization
 import IPRADerivations.Foundations.KroneckerLetters
 

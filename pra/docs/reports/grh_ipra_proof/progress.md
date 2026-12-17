@@ -7253,3 +7253,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Separate the algebra of selected minors from the arithmetic application
 
 The [product of minors formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingProductAction.lean) and [diagram rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingDiagramRows.lean) now live in the linear algebra library. Each column can have its own dimension and height. The nine modules use no GRH imports. The arithmetic applications keep the same statements.
+
+## Compose a family of matrices before taking the selected minors
+
+[Use arbitrary left and right selections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingRecords.lean) and [identify their product of minors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMinors.lean) with the input of the compact expansion. [Read that expansion as a dot product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingCompactDot.lean) when the matrix entries are known. [Increasing lists give a Kronecker delta](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingIdentityDelta.lean) for a single identity minor. The [monomial calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianKroneckerMonomial.lean) now separates carry-free evaluation from its degree bound.
