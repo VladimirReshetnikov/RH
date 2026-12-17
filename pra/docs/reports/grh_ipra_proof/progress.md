@@ -6633,3 +6633,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Compute the cut and reverse the common flag equations
 
 [cutRank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCutSearch.lean) includes the last block in the search. At full rank the two complete lists are jointly independent. At a smaller rank, the flag comparisons give the first common block. [CellSource.reverse_of_first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagReverse.lean) uses equality of Gram matrices to invert the opposite coefficient and propagate the reverse equations. This avoids assuming the leading minor is nonzero when deriving those equations. The proof of nonvanishing is still open.
+
+## Exclude common columns supported below the cut on just one side
+
+[shorten_all](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagSupport.lean) removes all later blocks of a common family when vanishing of the right leading coefficient implies vanishing of the left. [CellSource.disjoint_at_cut](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagSupport.lean) derives this implication from the trace comparison. A standard prefix below the computed cut can meet the whole moving frame only with zero standard coefficients. To conclude minor nonvanishing we still need to turn a kernel family into such a relation.
