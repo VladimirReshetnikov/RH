@@ -16,6 +16,20 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequenc
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- The decoder stops dropping entries at the end of the reversed
+list. All indices at or beyond the last position give the same value. -/
+theorem entry_at_end {A i j : PTm n} (hi : Γ ⊢[PRAAx] le (length A) (succ i))
+    (hj : Γ ⊢[PRAAx] le (length A) (succ j)) :
+    Γ ⊢[PRAAx] entry A i ≐ entry A j :=
+  congrFst (congrAp2 _ (Prf.eqTrans hi hj.eqSymm) (.eqRefl _))
+
+theorem entry_length_one {A : PTm n} (i : PTm n) (h : Γ ⊢[PRAAx] length A ≐ one) :
+    Γ ⊢[PRAAx] entry A i ≐ entry A zero :=
+  entry_at_end (le_congr h.eqSymm (.eqRefl _) (Common.one_le_succ i))
+    (le_congr h.eqSymm (.eqRefl _) (le_refl one))
+
+#print axioms entry_length_one
+
 theorem sequence_eq_of_entries (f g : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift (sequence f N x)) (var 0) ≐ entry (Syn.shift (sequence g N y)) (var 0))) :

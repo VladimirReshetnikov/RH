@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalThetaMetric
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalThetaPolynomial
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleSlotSum
@@ -15,12 +16,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalThetaAuxiliary
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr entry_length_one)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalHorner (qmul canonical horner_canonical)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
-open GaussianRationalMonicReduction (singleton singleton_lookup)
+open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length)
 open GaussianRationalRightMapRank (right_map_cell)
 open GaussianRationalSingleSlotSum (slot slotBody slot_at slot_hit slot_miss sum_slot)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
@@ -49,21 +50,30 @@ theorem group_at (P C d G X : PTm n) :
     Γ ⊢[PRAAx] group (packet P C d G X) ≐ C :=
   (snd_pair (sequence listBody G P) (pairT (unit d X) C)).sndE
 
-theorem direct (P C d G X t i : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
-    Γ ⊢[PRAAx] cell (response (packet P C d G X) t) zero i ≐ cell P t i := by
+theorem response_at (P C d G X t x i : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
+    Γ ⊢[PRAAx] cell (response (packet P C d G X) t) x i ≐ cell P t i := by
   have e : Γ ⊢[PRAAx] response (packet P C d G X) t ≐ singleton (entry P t) := by
     refine (entry_congr (fst_pair _ _) (.eqRefl t)).eqTrans ((sequence_decode listBody (x := P) ht).eqTrans ?_)
     ipra_eval [listBody]
-  exact (cell_congr e (.eqRefl zero) (.eqRefl i)).eqTrans (entry_congr (singleton_lookup _) (.eqRefl i))
+  have row := (entry_length_one (Γ := Γ) x (singleton_length (entry P t))).eqTrans (singleton_lookup _)
+  exact (cell_congr e (.eqRefl x) (.eqRefl i)).eqTrans (entry_congr row (.eqRefl i))
+
+theorem direct (P C d G X t i : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
+    Γ ⊢[PRAAx] cell (response (packet P C d G X) t) zero i ≐ cell P t i :=
+  response_at P C d G X t zero i ht
+
+theorem support_at (P C d G X x : PTm n) (hx : Γ ⊢[PRAAx] lt x X) :
+    Γ ⊢[PRAAx] cell (support (packet P C d G X)) x zero ≐ constant (bit x) d := by
+  have e := (snd_pair (Γ := Γ) (sequence listBody G P) (pairT (unit d X) C)).fstE
+  refine (cell_congr e (.eqRefl x) (.eqRefl zero)).eqTrans
+    ((table_lookup unitBody X one d x zero hx (le_refl one)).eqTrans ?_)
+  ipra_eval [unitBody]
 
 theorem weight (P C d G X z x : PTm n) (hx : Γ ⊢[PRAAx] lt x X) :
     Γ ⊢[PRAAx] cell (rows false (support (packet P C d G X)) d X one z) x zero ≐
       RationalGaussianEmbedding.embed (bit x) := by
-  have e := (snd_pair (Γ := Γ) (sequence listBody G P) (pairT (unit d X) C)).fstE
-  refine (at_row false _ _ _ _ _ _ _ hx (le_refl one)).eqTrans
-    ((TerminalCrossPolynomial.congr ((cell_congr e (.eqRefl x) (.eqRefl zero)).eqTrans
-      ((table_lookup unitBody X one d x zero hx (le_refl one)).eqTrans ?_))).eqTrans (at_constant _ _ _))
-  ipra_eval [unitBody]
+  exact (at_row false _ _ _ _ _ _ _ hx (le_refl one)).eqTrans
+    ((TerminalCrossPolynomial.congr (support_at P C d G X x hx)).eqTrans (at_constant _ _ _))
 
 theorem single (P C d N G X z t i x : PTm n)
     (ht : Γ ⊢[PRAAx] lt t G) (hi : Γ ⊢[PRAAx] lt i N) (hx : Γ ⊢[PRAAx] lt x X) :
@@ -98,6 +108,8 @@ theorem input (P C d N G X z t i : PTm n)
   exact (scalar_body_at _ _ _ _ _).eqTrans
     ((single P' C' d' N' G' X' z' t' i' x ht hi hx).eqTrans (slot_at _ _ _).eqSymm)
 
+#print axioms response_at
+#print axioms support_at
 #print axioms input
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalThetaAuxiliary

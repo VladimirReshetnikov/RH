@@ -7814,3 +7814,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Local bounds on the projected theta coefficients
 
 [Each coordinate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaPacket.lean) is bounded with the product of the response, support and group weights. [The actual theta rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaRows.lean) pick up the weight of the [rational filling map](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalConstantTranspose.lean). The bounds hold on arbitrary column intervals, so the selected and auxiliary parts can be treated separately. Bounds on the input packets still have to be supplied.
+
+## The auxiliary support adds no denominator
+
+[Auxiliary packets](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaAuxiliary.lean) need local weights only on the original response and group column. Their support entries are constant zero or one, and [the decoder](../../../Derivations/Lean/IPRADerivations/Foundations/SequenceEntries.lean) repeats the only response row for every support index. Both statements hold for the stored coefficients before evaluation.
