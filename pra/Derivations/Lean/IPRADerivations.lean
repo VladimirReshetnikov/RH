@@ -18740,6 +18740,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOmittedPermutatio
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicExchange
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicTable
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenDyadic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

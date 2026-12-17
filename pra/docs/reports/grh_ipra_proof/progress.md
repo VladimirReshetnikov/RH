@@ -6985,3 +6985,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Cancel the whole discarded sum by one shift of the samples
 
 [The matrix sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicExchange.lean) now vanishes under a row transfer and a phase shift where the total discarded weight is nonzero. [Compute all raw rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseRows.lean) and [choose the dyadic grid for each output separately](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicTable.lean). There is no common sample count to supply across outputs. The exchanges and unphased matrices are still inputs.
+
+## Use a different grid at every trace output
+
+[Prove the direct orbit cutoff test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenDyadic.lean) for a computed dyadic table from its raw estimate and the simultaneous exchanges. The table determines both the screened pieces and the original sum in this test. The other estimates of the ordinary orbit proof still concern those screened pieces. The raw estimate and the exchange tests remain to be proved for the intended data.
