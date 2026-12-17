@@ -6381,3 +6381,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Cancel the trace powers in the retracted determinant formula
 
 [jacobi_exponents and jacobi_scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJacobiScale.lean) use the width of the section and its field dimension to cancel the extra discriminant powers. [trace_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceJacobi.lean) computes the complementary columns and an exact identity with the squared retained index and positive coefficient factor. The only remaining discriminant power on the right is that of the complementary dimension. Application to the paired lists requires the two span equations, original bordered determinant, orthogonality and the ambient field and order data.
+
+## Relate the two orders of projection and selection
+
+[removal_span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalSpan.lean) gives both changes of generators between a full list and the common columns joined to a retracted selection. It takes a lift of the common columns and a recovery matrix after projection. [projected_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedSelection.lean) transfers the full rank and saturation index at the prescribed dimension. The two-list application must construct the lift and recovery matrices.
