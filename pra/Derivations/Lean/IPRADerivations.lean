@@ -18864,6 +18864,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGramReduction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitScale
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDualReduction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalReducedOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceIntegralFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGoodPrime
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceReduction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutation
