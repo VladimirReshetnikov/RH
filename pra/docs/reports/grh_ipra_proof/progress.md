@@ -7037,3 +7037,11 @@ When the origin is the identity and the action uses the same table, [each matrix
 ## Test all the slots and put the identity first
 
 [Move the transposition used in the neighbor basis calculation to Combinatorics](../../../Derivations/Lean/IPRADerivations/Combinatorics/IndexSwap.lean) and allow any upper bound. [Check the inverse identities at all slots by a bounded product](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTest.lean). [Exchange the identity with zero before filtering](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeFilter.lean). The test accepts precisely the indices whose exchanged codes are valid.
+
+## The exponential weights at two precisions
+
+[scalar_residue_precision, weight_precision](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ExponentialWeightPrecision.lean): for j ≤ k, the residue modulo p^k of a rational that is integral at p reduces modulo p^j to its residue modulo p^j, and so the weights `weight p k d m` and `weight p j d m` (the residues of p^d/(p^m m!)) are congruent modulo p^j when 2m ≤ d. Both residues agree with the rational to precision j (`scalar_residue`, `sDivisible_mono`).
+
+This is the first ingredient of a change of precision for the cleared curve coordinate, whose entry of index i is the weight p^i/i! times a row of the curve history. The transport of the history along a reduction of the modulus is not written: the existing lemmas (`curve_map_prefix`, `jet_map_curve_y`) are stated for maps that keep the modulus.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`).
