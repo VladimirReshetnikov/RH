@@ -6669,3 +6669,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Realize the dual tests on successive flag blocks
 
 [matEq_of_trace_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceTests.lean) recovers a rectangular matrix from its scalar traces against matrix units. [common_shear and shear_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagShear.lean) turn each test on the joint kernel into the trace on an adjacent block of a common square-zero transformation. This calculation uses rational matrices. Character agreement for the actual family remains to be proved.
+
+## Recover the flag comparison from rational characters
+
+[agreement_of_character](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagCharacter.lean) requires equality modulo integers of adjacent traces on common rational shears. [One computed multiplier](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalCharacterTest.lean) separates the two rational arguments. [Trace duality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagTraceAgreement.lean) gives the matrix comparison. The restriction to field-linear transformations and the proof of character agreement on retained terms remain.
