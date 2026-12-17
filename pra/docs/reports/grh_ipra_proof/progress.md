@@ -7185,3 +7185,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 Intended use: restricting an identity of the table ring that contains evaluations, such as the theta test of a curve, to a shorter table with `TableRing.restrict`. That restriction is not written.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the three theorems; no clash of names in the tree (`name_gate.py`).
+
+## Compare the two products entry by entry
+
+[Apply a rational map after integer reading](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerProduct.lean). Every entry of the result embeds as the original Gaussian product since multiplication ignores canonical recoding. Also [read signed pairs into a matrix of denominator one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedTable.lean) and [recover rank from a Gaussian left inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianLeftRank.lean). The filling application uses both general facts.
