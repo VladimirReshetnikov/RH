@@ -6521,3 +6521,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Read the original product or the shared leading minors
 
 [CellSource.full_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFullCell.lean) derives the section facts from a full product, a rank allowance, the selected matrix and the stored term and minor. [CellSource.shared_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) derives them from two shared tails and a shared final block. The cut rank fixes the split and the leading minors suffice in the latter case. Both the common frame hypotheses and the appropriate product or shared column data still need to be established for each retained row.
+
+## Allow each retained mixed row to select two cell types in iPRA
+
+[ranked_of_choices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChoices.lean) derives both source records from the original metric changes and the stored order, scale and index facts. Equal actions require a separate implication only when both cells use full products. [ranked_selected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedCells.lean) eliminates both disjunctions in iPRA. The scan must supply the original source geometry and the disjunctions for each pair.

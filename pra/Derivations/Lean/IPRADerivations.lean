@@ -18505,6 +18505,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSelectedActions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSelectedRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedCell
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellChoices
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSelectedCells
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
