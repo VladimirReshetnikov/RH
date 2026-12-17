@@ -6909,3 +6909,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Use the weights to discard rows
 
 [Apply a row test to each scalar weight](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOmittedWeights.lean). If the original rows agree entrywise with weighted sums, [the discarded part](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOmittedRows.lean) agrees with the sums using the filtered weights. Neither the samples nor the index bounds change. This removes the need for a separate representation of the discarded rows in the scalar balance argument. The representation of the original rows and the balance still need proofs.
+
+## Use a different motion for an adapted row
+
+[The position argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenSign.lean) uses linearity and the metric identity. Integrality, residue and volume need only be checked where other parts of the proof require them. At the first failed flag position, [an action on nonzero weights](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagWeightedAction.lean) forces [the adapted correlation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenPhaseAction.lean) to vanish. The adapted motion may differ from every motion of the original list. This result needs the isometry and sample action on each nonzero row that fails the test.

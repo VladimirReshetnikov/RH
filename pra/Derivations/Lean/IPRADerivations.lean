@@ -18705,6 +18705,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPermutati
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseWeightedMoves
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOmittedWeights
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOmittedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagWeightedAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhaseAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
