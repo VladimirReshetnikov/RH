@@ -7323,3 +7323,7 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 So a certificate proved once, at a high precision and a long table, serves every lower precision and shorter length, as `ramified_quadratic_action_at` does for the action. The coefficient homomorphism is a hypothesis; the certificate itself is still not produced for a curve other than the examples.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four new theorems and the two exported ones; no clash of names in the tree (`name_gate.py`). Six uncached imports (`CurveThetaLog`, `TablePrimeLog`, `CurvePrimeTheta`, `RamifiedThetaData`, `MarkedIdentity`, `MarkedBalance`) were compiled alone first, all OK.
+
+## Recover a rational substitution by testing the image on a grid
+
+[Matrix equality follows from equality on the power columns of the integer grid](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixGrid.lean). Given a section of the original matrix, [separate Gaussian witnesses at the grid points give a single rational substitution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGridSubstitution.lean). [The rational image of the marked generators](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisImageValue.lean) gives the required evaluations on powers and on arbitrary label assignments.
