@@ -796,6 +796,9 @@ import IPRADerivations.Algebra.FiniteSeries.FrobeniusRoot
 import IPRADerivations.Algebra.FiniteSeries.ScalarPackedEval
 import IPRADerivations.Algebra.FiniteSeries.ResidueInclusion
 import IPRADerivations.Algebra.FiniteSeries.TowerRoot
+import IPRADerivations.Algebra.FiniteSeries.CoefficientMapComposition
+import IPRADerivations.Algebra.FiniteSeries.SubstitutionHom
+import IPRADerivations.Algebra.FiniteSeries.TowerTruncation
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
 import IPRADerivations.Algebra.FiniteSeries.ScalarSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusConstant
