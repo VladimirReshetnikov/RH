@@ -18451,6 +18451,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairedBorderSquare
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalListHalves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProductPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetainedSelf
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRetainedWeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

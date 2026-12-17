@@ -6413,3 +6413,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Cancel the border on the retained first frame
 
 [retained_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProductPairing.lean) expresses the mixed pairing as the negative of the restriction of the weighted product. [retained_self](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetainedSelf.lean) uses the frame equations to cancel the entire self-pairing with the final block. It allows an arbitrary weight on the first coordinates. To compute the mixed determinant we still need to restrict the trace weight and evaluate its determinant.
+
+## Move the weight to the retained coordinates
+
+[restrict_weight](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalWeightRestriction.lean) commutes the initial and final row selection past a weight respecting the three summands. [retained_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRetainedWeight.lean) uses the field width and the retained width to compute the omitted block count. The mixed pairing becomes the negative of the retained trace weight times the original subframe. This leaves the absolute determinant of that product and the subframe normalization.
