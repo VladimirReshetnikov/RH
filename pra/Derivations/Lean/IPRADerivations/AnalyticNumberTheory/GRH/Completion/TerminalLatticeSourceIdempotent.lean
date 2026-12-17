@@ -11,20 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
-open RationalArithmetic (recode_guard guard_congr)
-open RationalNormalForm (normalize_fixed_point)
-open TerminalLatticeCyclic (normalized normalized_at subst_normalized)
+open TerminalLatticeCyclic (normalized)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem normalized_idempotent (F m : PTm n) :
-    Γ ⊢[PRAAx] normalized (normalized F m) m ≐ normalized F m := by
-  apply sequences_equal_of_entries
-  ipra_enter [hi] using [subst_normalized]
-  ipra_scope i sh Δ shifting [F,m]
-  refine (normalized_at (normalized F' m') m' i hi).eqTrans ?_
-  exact normalize_fixed_point _ (guard_congr (normalized_at F' m' i hi) (recode_guard _))
+export LeanProofs.IPRA.Analysis.RationalPolynomialBuffersGaussianEmbedding (normalized_idempotent)
 
 theorem canonical_input (F m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (int : Γ ⊢[PRAAx] integers F m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m) :

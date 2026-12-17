@@ -4112,6 +4112,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFrameWeigh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaPacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaAuxiliary
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaWeights
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaStored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalar
@@ -20243,6 +20245,7 @@ import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalDetermi
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarDiagonal
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralBuffers
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedLocal
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedNormalization
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedConvolution
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralConstant

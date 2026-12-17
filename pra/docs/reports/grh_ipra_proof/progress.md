@@ -7822,3 +7822,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Read the stored theta packets at the cutoff
 
 [The algebraic table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleAlgebraic.lean) returns the primary packet exactly on the selected columns and the auxiliary packet on the remaining columns. [The primary packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePacket.lean) reads the three normalized coefficient tables at their original addresses. These identities hold before the choice of a mesh or prime.
+
+## Local weights from the original polynomial addresses
+
+[Normalization and padding](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedNormalization.lean) preserve each local weight. [The two tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaWeights.lean) inherit the bounds at just the addresses used in the input. [Both kinds of packets](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaStored.lean) now take their estimates directly from the list. The primary packet allows three different multipliers and the auxiliary packet needs only two.

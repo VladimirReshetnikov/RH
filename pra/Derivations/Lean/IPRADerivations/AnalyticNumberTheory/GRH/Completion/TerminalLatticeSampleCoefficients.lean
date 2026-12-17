@@ -61,12 +61,16 @@ theorem faithful_pool (F m L D u : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     subst_integers,TerminalEulerRank.subst_test]
   exact (exact_at _ _ _ _ _ _ hm int rank hu).andE₂
 
+theorem raw_at (L m U h k i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
+    Γ ⊢[PRAAx] cell (coefficients L m U h k) i j ≐ raw L m U i j := by
+  refine (table_lookup rawBody h k (pairT L (pairT m U)) i j hi hj).eqTrans ?_
+  ipra_eval [rawBody]
+
 theorem coefficients_at (A W L m U h k i j : PTm n) (s : Γ ⊢[PRAAx] faithful A W L m)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (fields A m (matrix W U h k) h k) i j ≐ cell (coefficients L m U h k) i j := by
-  have e : Γ ⊢[PRAAx] cell (coefficients L m U h k) i j ≐ raw L m U i j := by
-    refine (table_lookup rawBody h k (pairT L (pairT m U)) i j hi hj).eqTrans ?_
-    ipra_eval [rawBody]
+  have e := raw_at L m U h k i j hi hj
   refine (at_fields _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_ e.eqSymm)
   ipra_rw [matrix_at W U h k i j hi hj]
   ipra_elim s at (cell U i j) using [faithful,raw]

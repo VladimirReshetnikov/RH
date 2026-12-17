@@ -42,12 +42,16 @@ def padBody : PTm 3 :=
 def padded (L m U G : PTm n) := table padBody G one (pairT L (pairT m U))
 ipra_subst padded
 
+theorem padded_at (L m U G i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i G) (hj : Γ ⊢[PRAAx] lt j one) :
+    Γ ⊢[PRAAx] cell (padded L m U G) i j ≐ leftPad (raw L m U i zero) (pred m) := by
+  refine (table_lookup padBody G one (pairT L (pairT m U)) i j hi hj).eqTrans ?_
+  ipra_eval [padBody]
+
 theorem pad_at (A W L m U G i j : PTm n) (s : Γ ⊢[PRAAx] faithful A W L m)
     (hi : Γ ⊢[PRAAx] lt i G) (hj : Γ ⊢[PRAAx] lt j one) :
     Γ ⊢[PRAAx] cell (weights A m (matrix W U G one) G) i j ≐ cell (padded L m U G) i j := by
-  have e : Γ ⊢[PRAAx] cell (padded L m U G) i j ≐ leftPad (raw L m U i zero) (pred m) := by
-    refine (table_lookup padBody G one (pairT L (pairT m U)) i j hi hj).eqTrans ?_
-    ipra_eval [padBody]
+  have e := padded_at L m U G i j hi hj
   have a : Γ ⊢[PRAAx] cell (weights A m (matrix W U G one) G) i j ≐
       TerminalTraceEvaluation.padded A m (cell (matrix W U G one) i zero) := by
     refine (table_lookup TerminalTracePacket.weightBody G one

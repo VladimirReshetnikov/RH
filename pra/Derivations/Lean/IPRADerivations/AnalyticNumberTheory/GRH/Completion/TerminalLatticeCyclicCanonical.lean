@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeCyclicColumns
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedNormalization
 
 /-! Compute the exact output of the trace solver. Each entry of
 the recovered polynomial is the canonical rational code for the
@@ -54,14 +55,13 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def canonicalBody : PTm 2 := recode (entry (var 1) (var 0))
-def normalized (F m : PTm n) := sequence canonicalBody m F
-ipra_subst normalized
+abbrev canonicalBody := RationalPolynomialBuffersGaussianEmbedding.canonicalBody
+abbrev normalized (F m : PTm n) := RationalPolynomialBuffersGaussianEmbedding.normalized F m
+ipra_subst normalized [RationalPolynomialBuffersGaussianEmbedding.subst_normalized]
 
 theorem normalized_at (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] entry (normalized F m) i ≐ recode (entry F i) := by
-  refine (sequence_decode canonicalBody (x := F) hi).eqTrans ?_
-  ipra_eval [canonicalBody]
+    Γ ⊢[PRAAx] entry (normalized F m) i ≐ recode (entry F i) :=
+  RationalPolynomialBuffersGaussianEmbedding.normalized_at F m i hi
 
 theorem modulus_guard (T m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] wellFormed (entry (modulus T m) i) := by
