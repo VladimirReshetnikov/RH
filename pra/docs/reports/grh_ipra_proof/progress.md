@@ -6777,3 +6777,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Generate the two mixed cut certificates at every retained row
 
 [read_entries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenValues.lean) identifies the individual payload with the row's shared order and level. [search_cells](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenCells.lean) combines these computations with the two character tests. [search_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenRows.lean) supplies the search predicate for the mixed scan from geometry and the equal-action comparison, using nonzero contributions derived from the scan. It still requires those two conditions, the other estimates, and a realization of the screened amplitudes.
+
+## Label terms by a weight and an exact key
+
+[product_code](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixProductCode.lean) shows that an induced action, a matrix product, has a canonical code. [The label program](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPairKeyLabels.lean) reserves zero for weight zero and uses positive labels at most the length of the term list otherwise. On the mixed mask, equal keys force a zero weight. On the diagonal mask, both weights are nonzero and the keys coincide. The keys still need to be computed on the same actions as the geometry.
