@@ -7650,3 +7650,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Recover the forward identity on the mixed stacks
 
 [Restrict the dot product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianScalarDotSupport.lean) to the selected prefix or a single auxiliary coordinate. This proves [both stack comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedChange.lean) for the mixed tables. [The forward identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedIdentity.lean) now follows from the volume and gamma factorizations. [The local conclusion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGraphLocal.lean) takes the original power basis at the prime.
+
+## Separate weighted coefficient algebra from the determinant proof
+
+[Weighted convolution](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedConvolution.lean) and [weighted companion steps](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedCompanion.lean) now live in the polynomial library. [Opposite weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedColumns.lean) on an auxiliary column and its scalar give integral coefficients after multiplication.
