@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **509 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **510 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -25,6 +25,7 @@ from the scalar rows.
 [Split a coefficient list](Horner/MonicDivision/RationalScalarSplit.lean) into a nonzero rational scalar and a scaled polynomial at any sufficient width.
 [Compress polynomial coefficients](Horner/MonicDivision/RationalScalarCompression.lean) or a [rectangular table](Horner/MonicDivision/RationalCompressedTable.lean) by monic reduction and padding.
 [Pad an arbitrary polynomial matrix](Products/RationalPolynomialPadding.lean) without changing any evaluation.
+[Lift a transposed rectangular matrix](Products/RationalConstantTranspose.lean) to constants with the same evaluation and local weight.
 [Monic remainder arithmetic](Horner/MonicDivision/RationalMonicResidueRing.lean) respects [determinants](Horner/MonicDivision/RationalMonicResidueDeterminant.lean), [rectangular products](Horner/MonicDivision/RationalMonicResidueTable.lean) and [padding](Horner/MonicDivision/RationalMonicResiduePadding.lean). A [polynomial quotient](Horner/MonicDivision/RationalMonicResidueQuotient.lean) certifies entrywise congruence.
 [Weighted monic reduction](Products/RationalWeightedReduction.lean) also gives [ordinary integrality](Products/RationalIntegralReduction.lean) and [bounds on compressed tables](Products/RationalWeightedCompression.lean).
 [Evaluate a polynomial diagonal determinant](Determinants/RationalEmbedding/RationalPolynomialDiagonal.lean) with a constant prefix.
@@ -68,7 +69,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 34 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 63 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 64 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 155 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |

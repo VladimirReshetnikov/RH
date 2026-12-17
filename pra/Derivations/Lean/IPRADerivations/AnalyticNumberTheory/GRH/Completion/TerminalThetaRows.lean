@@ -17,10 +17,10 @@ open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalRightMapRank (right_map_cell)
 open GaussianScalarColumnSelection (cell_congr)
 open RationalRowSpanGaussianEmbedding (matrix)
-open TerminalCrossPolynomial (value evaluation)
+open TerminalCrossPolynomial (value)
 open TerminalSourceProjectedCoordinates (projectedCoordinates)
 open TerminalSourceShortNorm (stackedRows stacked_row_at classRows)
-open TerminalThetaMetric (linear at_filling)
+open TerminalThetaMetric (linear linear_evaluation)
 open TerminalThetaProjection (classTable sample projected)
 open TerminalThetaPolynomial (degree)
 
@@ -63,18 +63,22 @@ theorem at_class (F P d c b N k G X z p r j : PTm n)
     Γ ⊢[PRAAx] value (coeff F P d b N k G X p r j) (width d) z ≐
       cell (classRows (matrix F b N) (classes P d c N k G X z) b N k p) r j := by
   refine Prf.eqTrans ?_ (right_map_cell _ _ b N k r j hr hj).eqSymm
-  refine evaluation _ _ _ _ _ _ _ _ _ ?_
-  ipra_enter [hi] with [hp,hr,hj]
-  exact .andI (at_filling _ _ _ _ _ _ _ hr hi) (projected _ _ _ _ _ _ _ _ _ _ _ hp hi hj)
+  refine linear_evaluation _ _ _ _ _ _ _ _ _ hr ?_
+  ipra_enter [hi] with [hp,hj]
+  exact projected _ _ _ _ _ _ _ _ _ _ _ hp hi hj
+
+theorem polynomials_at (F P d c b N k G X i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (b*c)) (hj : Γ ⊢[PRAAx] lt j k) :
+    Γ ⊢[PRAAx] cell (polynomials F P d c b N k G X) i j ≐
+      coeff F P d b N k G X (quo i b) (rem i b) j := by
+  refine (table_lookup body (b*c) k (data F P d b N k G X) i j hi hj).eqTrans ?_
+  ipra_eval [body,data]
 
 theorem at_row (F P d c b N k G X z i j : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hi : Γ ⊢[PRAAx] lt i (b*c)) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] value (cell (polynomials F P d c b N k G X) i j) (width d) z ≐
       cell (observed F P d c b N k G X z) i j := by
-  have e : Γ ⊢[PRAAx] cell (polynomials F P d c b N k G X) i j ≐
-      coeff F P d b N k G X (quo i b) (rem i b) j := by
-    refine (table_lookup body (b*c) k (data F P d b N k G X) i j hi hj).eqTrans ?_
-    ipra_eval [body,data]
+  have e := polynomials_at F P d c b N k G X i j hi hj
   have pos := Common.pos_of_one_le hb
   have qr := div_mod_at (x := i) pos
   have hp := Division.quo_lt_of_lt_mul pos hi
@@ -93,6 +97,7 @@ theorem at_stack (left : Bool) (F P d c b N k G X z i j : PTm n)
   · exact e
   · exact GaussianRationalConjugation.point_congr e
 
+#print axioms polynomials_at
 #print axioms at_row
 #print axioms at_stack
 

@@ -7810,3 +7810,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Bound the computed change before selection
 
 [The weighted adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameWeighted.lean) proves the frame comparison and all local column tests for every selection matrix of the prescribed size. The volume weight must clear both one and the volume coefficients. The remaining bounds concern the original frames, coordinates, gamma coefficients and auxiliary tables.
+
+## Local bounds on the projected theta coefficients
+
+[Each coordinate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaPacket.lean) is bounded with the product of the response, support and group weights. [The actual theta rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaRows.lean) pick up the weight of the [rational filling map](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalConstantTranspose.lean). The bounds hold on arbitrary column intervals, so the selected and auxiliary parts can be treated separately. Bounds on the input packets still have to be supplied.
