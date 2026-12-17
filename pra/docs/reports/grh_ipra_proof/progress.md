@@ -7145,3 +7145,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Transfer the bounds on the generators to a basis
 
 [The identity rank translates to each rank of the group](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankOrigin.lean). [An intertwining isometry preserves the length of the corresponding column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationLength.lean). [It therefore suffices to bound the identity column of each block of a relative kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularLength.lean). The same squared length bound holds on every column of the basis used for the restricted action. This step does not bound the original generators.
+
+## Transport a local condition on a column
+
+[Row selection preserves integrality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationEntries.lean) and the matrices of a permutation and its inverse form a unimodular pair at every prime. [A local map intertwining translation with an integral operator transports the original test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationIntegral.lean). [Check the resulting matrix one column at a time and select the basis over the rationals](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralBasis.lean).
