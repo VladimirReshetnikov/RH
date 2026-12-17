@@ -2,7 +2,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionResidual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphSource
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphProgram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceLifts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
@@ -47,7 +48,7 @@ def latticeFrames (z : MotionPair n) (mix : Bool) (r : PairRow n)
   let Y := FrameLift.atResidue z.Y z.X r.M a
   let F := X.project P d.width a
   let G := Y.project P d.width a
-  let p := (z.installWeighted d h).atRow mix r
+  let p := (z.installGraphs d h).atRow mix r
   let V := if mix then d.V else d.U
   let L := p.side p.left d.U r.N h
   let R := p.side p.right V r.N h
@@ -63,9 +64,9 @@ def attachments (z : MotionPair n) (mix : Bool)
   let h := two*r.f
   let O := retractPositive B₀ (monus d.g one*h) h
   let a := z.blocks*h+z.blocks*h
-  let p := (z.installWeighted d h).atRow mix r
+  let p := (z.installGraphs d h).atRow mix r
   let V := if mix then d.V else d.U
-  let lift := fun l X U => p.correctionsFor l (z.integralModel X h (identityMat a)) U O z.u r.N r.f
+  let lift := fun l X U => p.graphCorrections l (z.integralModel X h (identityMat a)) X U O z.u r.N r.f
   ⟨(z.latticeFrames mix r d B₀).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,
     lift d.left z.X d.U,lift d.right z.Y V⟩
 
@@ -79,7 +80,7 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
   let k := z.blocks*h
   let b := (d.g+one)*h
   let w := (z.weightedFrame h (z.attachments mix r d B₀)).witness X q D i
-  let t := z.installWeighted d h
+  let t := z.installGraphs d h
   let V := if mix then d.V else d.U
   let p := t.atRow mix r
   let H := p.metric r.N h
@@ -104,11 +105,11 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
     let O := retractPositive B₀ (monus d.g one*h) h
     let w := (z.weightedFrame h (z.attachments mix r d B₀)).witness X q D i
     let j := d.blocks*h
-    let J := ((z.installWeighted d h).atRow mix r).joint h
+    let J := ((z.installGraphs d h).atRow mix r).joint h
     (Γ ⊢[PRAAx] isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
       isBlockAlgMat d.E d.a d.blocks (d.g+one) h O ⋏ symmetric J j ⋏ positivePivots J j) →
     (Γ ⊢[PRAAx] w.pair.reductions r.M (z.u*h)) →
-    (Γ ⊢[PRAAx] (z.installWeighted d h).jointEquations mix r w) := by
+    (Γ ⊢[PRAAx] (z.installGraphs d h).jointEquations mix r w) := by
   intro h O w j J chart red
   ipra_rcases chart as ⟨lin,int,act,sym,pos⟩
   dsimp only [jointMaps] at ok
@@ -127,7 +128,7 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
       (RationalBlockTriangular.zeroMat d.width (z.blocks*h)) d.width (z.blocks*h) := by
     rw [chartEq,widthEq]
     exact constraint_kernel _ width
-  let p := (z.installWeighted d h).atRow mix r
+  let p := (z.installGraphs d h).atRow mix r
   let L := p.side p.left d.U r.N h
   let R := p.side p.right (if mix then d.V else d.U) r.N h
   have first := FrameMaps.checks (x := L) (y := R) width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill ltar rtar (FrameMaps.computed fwd)

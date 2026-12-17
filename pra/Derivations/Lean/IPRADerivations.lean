@@ -18351,6 +18351,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphSource
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphComparison
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphMixed
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphProgram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

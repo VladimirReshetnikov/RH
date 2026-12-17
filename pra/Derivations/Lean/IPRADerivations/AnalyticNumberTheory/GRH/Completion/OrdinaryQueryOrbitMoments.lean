@@ -43,7 +43,10 @@ On the original negative kernel the two lifts keep the unchanged positive
 coordinates and the negative of the last plane input. The similarity gives
 the retained metric and a field-linear inverse on the positive block.
 An integral section puts those coordinates back in the original lattice.
-Both transitions use this section. Each lift retains its level image test.
+Both transitions use this section. Each lift adjoins the computed
+generator coordinates. The two rank bounds on the standard images
+now give the level equations. The last columns return to the original
+ambient space for the mixed comparison.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
@@ -54,7 +57,7 @@ The trace-weighted section supplies both the volume estimate and the
 field-linear graph action on the original rows.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
 the two motions present the same action and compute the lifts
-without changing the original test rows. Both scans limit each first
+with zero padding of the test rows. Both scans limit each first
 block to the rank allowance before forming the lift.
 The reference moments supply positivity of the class count and the
 computed ranges supply positivity of the mark count for empty masks too. -/
@@ -141,8 +144,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let charts := diagonals.motions d₂.g
     let t₁ := (motions.withTests d₁ cuts I).limited cuts I motions.u
     let t₂ := (charts.withTests d₂ cuts I').limited cuts I' charts.u
-    let p₁ := (motions.weightedProgram t₁).prepared cuts I
-    let p₂ := (charts.weightedProgram t₂).prepared cuts I'
+    let p₁ := (motions.graphProgram t₁).prepared cuts I
+    let p₂ := (charts.graphProgram t₂).prepared cuts I'
     let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₁)
     let extra₂ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₂)
@@ -206,16 +209,16 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
   have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) positive
-    ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
+    ((motions.graphProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
-    ((motions.weightedProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
+    ((motions.graphProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
     (p₁.fixed_indices true schedule I J₁ N B H s l payload₀ μ c₁ k (fullCount σ.leftModulus X)
       (q*p) (fieldPrime σ j) extra₁) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
   have diagonal := diagonals.diagonal d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
-    positive' ((charts.weightedProgram t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
+    positive' ((charts.graphProgram t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
       (fieldPrime σ j) (pairT Ψ x₂) ord sq)
-    ((charts.weightedProgram t₂).stored_similarities false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) x₂ norm)
+    ((charts.graphProgram t₂).stored_similarities false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) x₂ norm)
     (p₂.fixed_indices false schedule I' J₂ N B H s l payload₀ ν c₂ k (fullCount σ.leftModulus X)
       (q*p) (fieldPrime σ j) extra₂) same
   have hi := (p₂.build false cuts I').same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
