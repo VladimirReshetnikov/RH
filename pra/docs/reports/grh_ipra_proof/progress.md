@@ -6441,3 +6441,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Recognize the reduced form on the lift
 
 [split_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitKernel.lean) removes the two hyperbolic terms on the constraint kernel. [exchange_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalReducedExchange.lean) applies this to the correction from both frames. For every perpendicular column family V it derives both the joint constraint equation and the equality of the reduced matrix with the Gram matrix of the positive coordinates of the first frame stacked above the negative coordinates of the second. This uses the split and pairing rows, with a symmetric invertible border. The trace specialization and the conversion back to the original constraints are still needed.
+
+## Pass from the weighted trace coordinates to the original joint kernel
+
+[plane_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneLift.lean) takes the signed-list orthogonality produced by the trace Jacobi calculation and derives the kernel equation in the original coordinates. It computes the reduced form as the Gram matrix on the exchanged columns for the same V. [The width change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceWidth.lean) allows the input lists to have width j+k while the output uses the natural field width s h. The source isometry, similarity and invertibility data are inputs.
