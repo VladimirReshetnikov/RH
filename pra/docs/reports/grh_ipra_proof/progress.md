@@ -5693,3 +5693,7 @@ Let T be regular and nilpotent modulo p, with complementary factor S ⊗ I multi
 ## Read a valuation bound on the unit image
 
 In an integral basis, [the regular matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRegularValuation.lean) inherits any signed valuation lower bound on its coordinate vector by evaluation on one block. For an operator B with Bu = D(Pu), [the error A(P − B)u](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectionValuation.lean) equals (A − AD)Pu. Thus a bound on A − AD suffices when Pu has nonnegative valuation. The tensor projection and its divisibility for the cyclotomic factors remain to be supplied.
+
+## Construct the repeated block using a single left-factor congruence
+
+Take a left multiplier S and an integral row L with S ≡ S(aL) modulo p, where a is the left unit. For any regular P of nonnegative valuation and integral tensor unit u, apply L ⊗ I to Pu to get y. [The action of I ⊗ R(y) on u](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorProjection.lean) gives exactly the projection of Pu onto the unit line. Hence [the desired approximation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProjectionApproximation.lean) holds for every P at once in integral bases. The congruence, the factorization of p and the nilpotence bound now need verification on the cyclotomic factors.
