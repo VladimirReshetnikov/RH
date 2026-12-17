@@ -5981,3 +5981,19 @@ The [tower lemma](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries
 ## Remove the similarity input from the ordinary mixed scan
 
 [The parameters](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceStoredSimilarity.lean) store the matrix alongside the field tables. Each row reads the same matrix, level and degree. [The motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) now use this matrix directly. [The ranked table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeRows.lean) separates the common similarity from the remaining row conditions. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) supplies the common proof from the selected prime. It still requires the motion isometries, column and lift data, counts, moment estimates and cost bounds. Neither ordinary determinant bound follows yet.
+
+## The root of f₀ in the tower packet from separability in the residue field
+
+[tower_root_separable](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerSeparable.lean) is the root lift `tower_root` with its hypothesis replaced. `tower_root` assumes two elements u₀, b₀ of the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀) with 1 − f₀′(Y)·u₀ = f₀(Y)·b₀. `tower_separable` constructs them from a sequence of numbers s with f₀′(y)·s(y) = 1 in the residue field k = (ℤ/p)[y]/(f₀): u₀ = s(Y), and the element 1 − f₀′(Y)·s(Y) has zero image in k, so the kernel lift with I = 1 writes it as X·b₀. The hypothesis is one equation in the packet of the field k (degree a, modulus p):
+
+    coeffMul p a r T (packedDeriv p a r T y (succ a) A) (packedEval p a r T y a s) = coeffUnit p a r T.
+
+Conclusions of `tower_root_separable`, for q = p^k and U₀ = u·1 with uv ≡ 1: X^D = pU₀; a reduced W with f₀(W) = 0; an inverse of f₀′(W); W = Y + X·C. `tower_inclusion_separable`: evaluation at W is a coefficient homomorphism from E = (ℤ/q)[w]/(f₀) to 𝒜′. The other hypotheses are facts about numbers (2 ≤ p, 1 ≤ k, F = D·a ≥ 2, 2 ≤ a, 1 + E = D, `lt (succ F) N`, the monic coefficient sequence of f₀, uv ≡ 1).
+
+This uses `coeff_map_packed_deriv` (new): a coefficient homomorphism commutes with `packedDeriv`.
+
+## Exactness of the residue sequence of the tower packet
+
+[tower_residue_power_zero, tower_residue_shift, tower_residue_section](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerResidueExact.lean): the residue map ρ of `tower_residue_hom` kills every multiple of X^I, is unchanged by adding one, and sends b(Y) to the reduced vector of b for every sequence of numbers b of length G = I·a. With `tower_kernel_lift` this is the exact sequence 0 → (X^I) → 𝒜′ → k[X]/(X^I) → 0: ρ is onto and its kernel is exactly (X^I). These statements do not take `rem (pred q) p ≐ pred p`; `tower_residue_parameter` derives it from p ∣ q.
+
+Both modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_map_packed_deriv`, `coeff_add_reduced_any`, `tower_separable`, `tower_root_separable`, `tower_inclusion_separable`, `tower_residue_parameter`, `tower_residue_power_zero`, `tower_residue_shift`, `tower_residue_section`.

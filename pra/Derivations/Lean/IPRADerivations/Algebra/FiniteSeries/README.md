@@ -1795,3 +1795,20 @@ degree and X = f₀(Y). `tower_source_lift_scalar`: the same for a scalar unit,
 with hypotheses on numbers only. `jet_exponential_congr`.
 
 - **[`PolyRamifiedTowerFrobenius`](PolyRamifiedTowerFrobenius.lean)**: Constructive characteristic-$p$ Frobenius theory, $p$-adic power lifting, Teichmüller lifts and roots of unity, primitive-element power-basis recovery ($\gamma = w + X$, Proposition `fr:prop:monic`), and exact Fourier orthogonality/contraction over monic quotient rings and ramified towers $\mathcal{A} = (R[T]/(T^N))/(f_0(T)^D - z U_0(T))$ (`polyModBinomPair/Cell/Row`, `poly_modPow_binomial`, `poly_modPow_frobenius_*`, `poly_compMod_frobenius_*`, `poly_ramified_frobenius_root(_eq_hensel)`, `polyModPrime*Wit`, `poly_modPow_add_prime_*`, `poly_modPow_congr_prime_power_*`, `poly_ramified_pow_congr_of_ideal`, `polyTeichmullerLift`, `poly_teichmuller_*`, `poly_modGeoSum_zero_of_root`, `poly_modGeoSum_dvd_of_root`, `polyRamifiedPrimElem`, `polyPrimRecoverW/X`, `poly_primElem_recover_W/X`, `polyFourierEntry/Gram/Form/Contract`, `poly_ramified_fourier_gram_diag*`, `poly_ramified_fourier_gram_off`, `poly_ramified_fourier_form_contraction*`, `poly_ramifiedResProj_fourierContract`, `poly_ramified_fourier_lift_contraction`), with zero `GRH` dependencies.
+
+[TowerSeparable](TowerSeparable.lean): the root lift of the tower packet from
+separability in the residue field. `tower_separable`: from a sequence of
+numbers s with f₀′(y)·s(y) = 1 in k = (ℤ/p)[y]/(f₀), the pair u₀ = s(Y), b₀
+with 1 − f₀′(Y)·u₀ = f₀(Y)·b₀ that `tower_root` assumes; b₀ is the cofactor of
+the kernel lift with I = 1. `tower_root_separable`, `tower_inclusion_separable`:
+the exact root of f₀ and the embedding of E = (ℤ/q)[w]/(f₀), for q = p^k and a
+scalar unit, with that inverse as the only hypothesis that is not a fact about
+numbers. `coeff_map_packed_deriv`: a coefficient homomorphism commutes with
+the evaluation of the formal derivative. `coeff_add_reduced_any`.
+
+[TowerResidueExact](TowerResidueExact.lean): exactness of the residue sequence
+of the tower packet. `tower_residue_power_zero`: ρ(X^I·e) = 0.
+`tower_residue_shift`: ρ(b + X^I·e) is the reduced vector of ρ(b).
+`tower_residue_section`: ρ(b(Y)) is the reduced vector of b, so ρ is onto.
+`tower_residue_parameter`: the homomorphism, ρ(Y) = y and f₀(y)^I = 0 in one
+statement, with q − 1 ≡ p − 1 derived from p ∣ q.
