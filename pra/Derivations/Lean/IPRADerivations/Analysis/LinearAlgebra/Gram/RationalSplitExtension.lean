@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSaturationProjection
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSplitBlocks
 
 /-! # Extending a split pair of rectangular matrices
 
@@ -13,10 +14,7 @@ namespace LeanProofs.IPRA.Analysis.RationalFrameIndex
 
 open_ipra
 open RationalBlockMatrices (hcatMat vcatMat)
-open RationalBlockPartitions (block_rows)
 open RationalBlockTriangular (zeroMat matMul_zero_right)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
-open RationalLocalJacobi (matMul_vcat_hcat_blocks matEq_blocks)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matMul_sub_right matSub_congr_matEq
   matSub_self matSub_zero_right)
@@ -30,9 +28,7 @@ theorem join_inverse
     (wz : Γ ⊢[PRAAx] matEq (matMul W Z a d a) (identityMat a) a a) :
     Γ ⊢[PRAAx] matEq (matMul (vcatMat X W l a d) (hcatMat Y Z d l a) (l+a) d (l+a))
       (identityMat (l+a)) (l+a) (l+a) :=
-  matEq_trans (matMul_vcat_hcat_blocks _ _ _ _ l a d l a)
-    (matEq_trans (matEq_blocks xy xz wy wz)
-      (matEq_symm (matEq_trans (matEq_identityMat_blockDiag l a) (block_rows _ _ l a))))
+  RationalSplitBlocks.left xy xz wy wz
 
 theorem kill_remove (Z a : PTm n)
     (xy : Γ ⊢[PRAAx] matEq (matMul X Y l d l) (identityMat l) l l) :

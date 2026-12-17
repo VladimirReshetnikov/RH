@@ -6357,3 +6357,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute the exact discriminant after retraction
 
 [index_identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJacobiIndex.lean) clears one border factor. [ambient_product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderAmbient.lean) and [border_identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderBound.lean) keep the ambient determinant. [retracted_identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetractedIdentity.lean) applies these results after adjoining the dual columns. With absolute ambient, border, original bordered and pairing determinants e, w, f and i, the smaller determinant D satisfies i² w |D| = f e. The integral completion and the evaluation of the smaller pairing remain inputs.
+
+## Complete an integral section with the border in the middle
+
+[rest_basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitCompletion.lean) selects a basis of the complementary kernel while keeping a prescribed section and reader. [complete_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderCompletion.lean) inserts the pure border between the section and the kernel and constructs both the integral matrix and its inverse. The application must choose the section so that the kernel obeys the two orthogonality conditions.

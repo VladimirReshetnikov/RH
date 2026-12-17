@@ -18423,6 +18423,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalReaderDual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStabilizedRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStabilizedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSplitCompletion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
