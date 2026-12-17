@@ -7061,3 +7061,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Construct the two action tables with their dual frames
 
 [The inverse of the identity preserves every vector](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixOriginLine.lean). [Build the dual table and its transport from the regular action](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixFrameLaws.lean) and then [supply the frame laws at the two moduli](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeFrames.lean) from the filtered enumeration. This includes the initial frame correction. The action on the rational ambient space is a separate input.
+
+## Filter a proposed exceptional list by a test of the original matrices
+
+[Compute the putative scalar as digit zero of the inverse image](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixLineFilter.lean) and [replace failures with the identity rank](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixLineListing.lean). [Any scalar witness suffices to preserve membership](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixLineWitness.lean). The test is equivalent to the preservation of the first line at every place. The estimates on unlisted entries must still be proved for this filtered list.
