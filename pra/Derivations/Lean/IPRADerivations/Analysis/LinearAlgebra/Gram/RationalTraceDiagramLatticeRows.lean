@@ -40,7 +40,8 @@ theorem mixed_from_lattices {z : Mixed (n+1)}
   refine .allI (.impI ?_)
   have row := rows.allOpen.wk.impE Prf.hyp0
   have data := ord.allOpen.wk.impE Prf.hyp0
-  exact .andI (.andI data.andE₁ (.andI data.andE₂ row.andE₁)) row.andE₂
+  ipra_rcases data as ⟨order,scale,weights⟩
+  exact .andI (.andI order (.andI scale (.andI weights row.andE₁))) row.andE₂
 
 theorem diagonal_from_lattices {z : Diagonal (n+1)}
     (ord : Γ ⊢[PRAAx] d.orders false c K J u X q D i)
@@ -49,7 +50,8 @@ theorem diagonal_from_lattices {z : Diagonal (n+1)}
   refine .allI (.impI ?_)
   have row := rows.allOpen.wk.impE Prf.hyp0
   have data := ord.allOpen.wk.impE Prf.hyp0
-  exact .andI (.andI data.andE₁ (.andI data.andE₂ row.andE₁)) row.andE₂
+  ipra_rcases data as ⟨order,scale,weights⟩
+  exact .andI (.andI order (.andI scale (.andI weights row.andE₁))) row.andE₂
 
 #print axioms mixed_from_lattices
 #print axioms diagonal_from_lattices

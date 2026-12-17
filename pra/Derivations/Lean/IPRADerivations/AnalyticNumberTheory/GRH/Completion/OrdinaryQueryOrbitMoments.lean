@@ -14,6 +14,7 @@ cuts, and the diagonal index can be checked before the basis changes.
 Both lists use the same trace order and metric at the ordinary conductor.
 Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
+The two selected indices supply the common clearing product.
 The reference moments supply positivity of the class count and the
 computed ranges supply positivity of the mark count for empty masks too. -/
 
@@ -92,8 +93,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
     let O := levelTables X
-    let p₁ := d₁.storedOrder.withScale
-    let p₂ := d₂.storedOrder.withScale
+    let p₁ := d₁.prepared cuts I
+    let p₂ := d₂.prepared cuts I'
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C x₁
     let extra₂ := TraceDiagram.storeOrder O.E O.a O.C x₂
     let low := p₁.output true cuts I

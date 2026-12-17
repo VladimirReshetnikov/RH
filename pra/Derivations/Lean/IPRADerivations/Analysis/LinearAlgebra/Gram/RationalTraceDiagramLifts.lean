@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramWeights
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBoundedOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameGeometry
@@ -50,14 +51,13 @@ def latticeData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n
   let Y := p.side p.right V r.N h
   p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O w.u r.N r.f ⋏
     p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O w.u r.N r.f ⋏
-    p.clearing ≐ (keys r).right.index*d.right.weight ⋏
     isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
-    w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) (w.u*h) r.M ⋏ le one d.left.weight
+    w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) (w.u*h) r.M
 
 def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   (d.atRow mix r).orderData r.f w.dualFrame w.dualRows w.dualScale w.imaginary ⋏
-    d.scales r.f ⋏ d.latticeData mix r w
+    d.scales r.f ⋏ d.weights r ⋏ d.latticeData mix r w
 
 theorem lifts {w : Witness n} {mix : Bool}
     (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.geometry mix r w) :
@@ -73,14 +73,20 @@ theorem lifts {w : Witness n} {mix : Bool}
       lifted d.left (p.side p.left d.U r.N h) z.τ ⋏ lifted d.right (p.side p.right V r.N h) z.σ) := by
   intro h b V p z lifted
   dsimp only [geometry,latticeData] at ok
-  ipra_rcases ok as ⟨order,scale,gl,gr,clear,alg,int,embed,sym,piv,pair,weight⟩
+  ipra_rcases ok as ⟨order,scale,weights,gl,gr,alg,int,embed,sym,piv,pair⟩
   have data := TraceProgram.of_order r.N order
   ipra_rcases data as ⟨field,top,real⟩
   have hn := pos.andE₂.andE₂
   have cols := TraceProgram.frame_columns pair
   have left := TraceProgram.lift_checks (x := (keys r).left) pos.andE₁ hn field real
     cols.andE₁ scale.andE₁ (.eqRefl _) gl
-  have right := TraceProgram.lift_checks pos.andE₁ hn field real cols.andE₂ scale.andE₂ clear gr
+  have right := TraceProgram.lift_checks pos.andE₁ hn field real
+    cols.andE₂ scale.andE₂ (right_clearing mix weights) gr
+  have checks := right.andE₂
+  unfold TraceLift.checks at checks
+  ipra_rcases checks as ⟨_,_,_,_,index,_⟩
+  have weight : Γ ⊢[PRAAx] le one d.left.weight :=
+    le_congr (.eqRefl _) weights.andE₁.eqSymm index
   have first := left.andE₁
   have second := right.andE₁
   have metric := (TraceProgram.metrics hn field).andE₂.andE₂
