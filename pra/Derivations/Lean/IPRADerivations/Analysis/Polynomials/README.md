@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **469 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **470 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -46,7 +46,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |
 | `Taylor/` | 12 | Gaussian-rational Taylor bounds and weighted tails. |
 | `Translation/` | 8 | Polynomial shift/translation identities. |
-| `Valuations/` | 1 | Extended nonnegative rational valuations `ℚ≥0 ∪ {∞}`, finite valuation sums, splitting/Fubini swap, and bounded search. |
+| `Valuations/` | 2 | Extended nonnegative rational valuations `ℚ≥0 ∪ {∞}`, finite valuation sums, bounded search, Gauss valuation, Newton polygon slopes, Gauss's Lemma, and $p$-adic specialization. |
 
 ## Catalog and related ledgers
 
