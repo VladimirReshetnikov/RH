@@ -7261,3 +7261,7 @@ The [product of minors formula](../../../Derivations/Lean/IPRADerivations/Analys
 ## Recover the identity on all increasing fillings
 
 [Search for a differing digit](../../../Derivations/Lean/IPRADerivations/Foundations/RadixMismatch.lean) twice to locate a differing row of two distinct retained fillings. [Their product of identity minors vanishes, while identical fillings contribute one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingDecodedDelta.lean). [Both factors of the compact expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingFactors.lean) use the original ordinal even when the diagram records different matrices and selections.
+
+## Multiply evaluated polynomials using their two total degrees
+
+[Evaluate the packed coefficients at an arbitrary Gaussian vector](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianKroneckerEvaluation.lean). [The convolution theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianKroneckerConvolution.lean) takes separate homogeneity proofs for the two polynomials and a single bound on their combined degree. The filling proof supplies the two heights directly, so it no longer reasons about pairs of supported exponents.

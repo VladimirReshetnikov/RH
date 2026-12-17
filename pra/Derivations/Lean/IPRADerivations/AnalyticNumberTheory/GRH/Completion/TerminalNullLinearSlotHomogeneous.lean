@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLinearSlotSource
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVariableValue
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerEvaluation
 
 /-! Retain exactly the rows of a prescribed total degree. This places
 every polynomial in the same width and leaves each supported contribution
