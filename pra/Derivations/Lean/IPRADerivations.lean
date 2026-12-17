@@ -18847,6 +18847,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoGram
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageProjector
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageCommutation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularImage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticAdjugate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticOrder

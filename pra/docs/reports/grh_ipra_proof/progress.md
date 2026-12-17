@@ -5609,3 +5609,7 @@ The [adjugate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/
 ## Construct the combined order and bound its actual trace metric
 
 The [ordinary trace order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceOrder.lean) uses 4619 = 1² + 9² + 21² + 64² in the six-row frame. For every conductor q = 2^(a+2) · 3^(b+1) · 5 · 7 · 11, the product has dimension 2φ(q), an imaginary unit, 3q dual rows and scale 9239q/2. Its trace metric has positive pivots and inverse diagonal bounded by one. The field condition in TraceProgram.orderData still requires a nonzero norm for each nonzero multiplication matrix. The global lattice and quantitative estimates remain open.
+
+## Realize a principal ideal by a regular idempotent
+
+The [orthogonal image projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageProjector.lean) factors through the original matrix, including when its columns are dependent. An operator [commutes with the projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageCommutation.lean) if it and its adjoint commute with that matrix. In a commutative star algebra with positive trace metric this puts the [projector onto the image of multiplication](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularImage.lean) in the regular algebra. To prove the field property it suffices to exclude nontrivial idempotents there.
