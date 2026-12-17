@@ -6653,3 +6653,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Extend the orthogonality test for shared frames
 
 [minor_perp](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMinorOrthogonality.lean) restricts both sides of a weighted pairing. [tail_perp](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailOrthogonality.lean) extends initial vanishing across a common tail. Applying this to the two trace frames remains.
+
+## Prove nonvanishing of the leading product minor at a shared cut
+
+[CellSource.shared_determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedDeterminant.lean) derives nonvanishing from the source geometry, field linearity, the computed rank in the shared range and the flag comparisons. A kernel column would belong to both frames with one support strictly below the cut. [The two pairings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePrefixPairing.lean) use [extension by zeros](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderPrefixKernel.lean) to identify this column. The actual comparisons, stored sizes and integration into the mixed scan remain.

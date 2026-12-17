@@ -26,6 +26,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n
 variable {l : TraceLift n} {x : CutData n} {s : FrameInput n}
 variable {P A u N f X J i V m : PTm n}
 
+theorem CellSource.pull_map (a : p.CellSource Γ l x z s P A u N f X J i) :
+    let h := two*f
+    let d := u*h
+    let r := z.blocks*h
+    let b := p.g*h
+    let F := inclusions b h r
+    let B := sourceColumns X b h r d
+    (Γ ⊢[PRAAx] d ≐ b+h+(r+r)) →
+    (Γ ⊢[PRAAx] matEq (matMul z.motion B d d (r+h)) F d (r+h)) := by
+  intro h d r b F B size
+  rw [a.motion]
+  unfold positiveAction
+  exact pull_inclusions (X := X) (p := b) (h := h) (r := r) (d := d) A
+    (RationalIntegralPlane.correction A N (monus p.g one*h) b h) size a.nx
+
 theorem CellSource.expand_perp (a : p.CellSource Γ l x z s P A u N f X J i) :
     let h := two*f
     let d := u*h
@@ -54,15 +69,12 @@ theorem CellSource.expand_perp (a : p.CellSource Γ l x z s P A u N f X J i) :
   rw [a.metric] at nz iso
   have base := inclusion_frame P N part size
   have dual := inclusion_dual (middleChange P N (monus p.g one*h) h) size
-  have map : Γ ⊢[PRAAx] matEq (matMul z.motion B d d (r+h)) F d (r+h) := by
-    rw [a.motion]
-    unfold positiveAction
-    exact pull_inclusions (X := X) (p := b) (h := h) (r := r) (d := d) A
-      (RationalIntegralPlane.correction A N (monus p.g one*h) b h) size a.nx
+  have map := a.pull_map size
   exact y.weighted_expansion (T := T) (V := V) (m := m) size
     (trace_symmetric p.g st) (trace_positive p.g st pt) (scale_symmetric (natCode N) st)
     (scale_positive a.hn st pt) nz iso base dual map chart perp
 
+#print axioms CellSource.pull_map
 #print axioms CellSource.expand_perp
 
 end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
