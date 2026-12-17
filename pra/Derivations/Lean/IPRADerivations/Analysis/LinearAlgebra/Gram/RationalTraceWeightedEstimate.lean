@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameAllowance
 
@@ -68,7 +69,8 @@ theorem weighted_frame_estimate (y : Coordinates n) (hn : Γ ⊢[PRAAx] le one N
     (Γ ⊢[PRAAx] symmetric W d) →
     (Γ ⊢[PRAAx] nonzero (determinant W d)) →
     (Γ ⊢[PRAAx] matEq (metricGram W F d d) W d d) →
-    (Γ ⊢[PRAAx] isBlockAlgMat E a₀ u (t+t) h (x.isotropicPair F p h d r)) →
+    (Γ ⊢[PRAAx] y.linear E a₀ g t u h) →
+    (Γ ⊢[PRAAx] isBlockAlgMat E a₀ u u h F) →
     (Γ ⊢[PRAAx] integerRect Q w a) →
     (Γ ⊢[PRAAx] le (rank B d w) a) →
     (Γ ⊢[PRAAx] matEq (x.isotropicPair F p h d r) (matMul B Q d w a) d a) →
@@ -81,10 +83,11 @@ theorem weighted_frame_estimate (y : Coordinates n) (hn : Γ ⊢[PRAAx] le one N
     (Γ ⊢[PRAAx] integerRect V d b ⋏ matEq (matMul R V a d b) (zeroMat a b) a b ⋏
       matEq (matMul (ratInv X b) X b b b) (identityMat b) b b ⋏ le one i ⋏ le one j ⋏
       le (pw (i*j) two * magnitude D) (pw (m*L) two * denominatorOf D)) := by
-  intro d p r T W Δ x Z m z Y M a b H R V X i j D sym nzW iso ha iq upper columns nh gram prod top bot scale
+  intro d p r T W Δ x Z m z Y M a b H R V X i j D sym nzW iso lin hf iq upper columns nh gram prod top bot scale
   have dim : Γ ⊢[PRAAx] u*h ≐ g*h+h+(t*h+t*h) := by ipra_rw [size]; ipra_ring
   have it := integer_basis_trace star ic basis
   have nz := x.chart_nonzero dim gram nzW
+  have ha := y.weighted_columns size star.andE₁ lin hf (RationalMetricPairing.isometry_nonzero nzW iso) nz
   ipra_rcases y.weighted_product F dim it hn nz top bot as ⟨wt,wb,minor⟩
   exact x.trace_frame_estimate hn size field star ic basis pow hh hg ig small ib sym nzW iso ha
     iq upper columns nh gram prod wt wb scale (le_congr (.eqRefl _) minor (le_refl _))

@@ -18228,6 +18228,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSplitPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameAllowance
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintWeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedSeed
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedEstimate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameDifference
