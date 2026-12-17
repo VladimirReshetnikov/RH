@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSylvester
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 
@@ -1158,10 +1159,12 @@ def borderedGram (J F P c π k ρ : PTm n) : PTm n :=
 ipra_subst borderedGram [subst_matAdd, subst_matMul, subst_transpose, subst_hcatMat,
   subst_blockDiagMat, subst_zeroMat, subst_scaleMat, subst_identityMat, PTm.subst_add]
 
-/-- Stabilization of the bordered Gram determinant by a dual isotropic pair `(U, D)` (`W := [U | D | F]`):
+open RationalBorderMetric (bordered)
+
+/-- Stabilization of a Gram determinant with arbitrary matrix border `C` by a dual isotropic pair `(U, D)` (`W := [U | D | F]`):
 if `J^T = J`, `U^T J U = 0`, `U^T J D = I_r`, `U^T J F = 0`, `U^T J P = 0`, then
-`det(shiftPermMat r r) * det(borderedGram J W P c π ((r + r) + k) ρ) = det(borderedGram J F P c π k ρ)`. -/
-theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
+`det(shiftPermMat r r) * det(bordered J C W P π ((r + r) + k) ρ) = det(bordered J C F P π k ρ)`. -/
+theorem det_wide_gram_matrix (J U D F P C π r k ρ : PTm n)
     (hJsym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π)
     (hUU : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) U r π r) (zeroMat r r) r r)
     (hUD : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) D r π r) (identityMat r) r r)
@@ -1170,11 +1173,11 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
     let W := hcatMat (hcatMat U D π r r) F π (r + r) k
     Γ ⊢[PRAAx] rationalEq
       (multiply (determinant (shiftPermMat r r) (r + r))
-        (determinant (borderedGram J W P c π ((r + r) + k) ρ) (((r + r) + k) + ρ)))
-      (determinant (borderedGram J F P c π k ρ) (k + ρ)) := by
+        (determinant (bordered J C W P π ((r + r) + k) ρ) (((r + r) + k) + ρ)))
+      (determinant (bordered J C F P π k ρ) (k + ρ)) := by
   intro W
   let Z := hcatMat F P π k ρ
-  let G := borderedGram J F P c π k ρ
+  let G := bordered J C F P π k ρ
   let H := matMul (matMul (transpose D π r) J r π π) D r π r
   let Y := matMul (matMul (transpose D π r) J r π π) Z r π (k + ρ)
   let Z' := matMul (matMul (transpose Z π (k + ρ)) J (k + ρ) π π) D (k + ρ) π r
@@ -1212,12 +1215,12 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
     have t3 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose Z π (k + ρ)) J U (k + ρ) π π r
     exact matEq_trans t3 (matEq_trans (matEq_symm t2) (matEq_trans t1 (transpose_zeroMat r (k + ρ))))
   have hDiagC : Γ ⊢[PRAAx] matEq
-      (blockDiagMat (zeroMat ((r + r) + k) ((r + r) + k)) (scaleMat c (identityMat ρ) ρ ρ) ((r + r) + k) ρ)
+      (blockDiagMat (zeroMat ((r + r) + k) ((r + r) + k)) C ((r + r) + k) ρ)
       (blocks (zeroMat r r) (zeroMat r (r + (k + ρ))) (zeroMat (r + (k + ρ)) r)
         (blocks (zeroMat r r) (zeroMat r (k + ρ)) (zeroMat (k + ρ) r)
-          (blockDiagMat (zeroMat k k) (scaleMat c (identityMat ρ) ρ ρ) k ρ) r (k + ρ) r (k + ρ))
+          (blockDiagMat (zeroMat k k) C k ρ) r (k + ρ) r (k + ρ))
         r (r + (k + ρ)) r (r + (k + ρ))) M_dim M_dim := by
-    let Cρ := scaleMat c (identityMat ρ) ρ ρ
+    let Cρ := C
     let Ckρ := blockDiagMat (zeroMat k k) Cρ k ρ
     have e1 : Γ ⊢[PRAAx] matEq (blockDiagMat (zeroMat ((r + r) + k) ((r + r) + k)) Cρ ((r + r) + k) ρ)
         (blockDiagMat (blockDiagMat (blockDiagMat (zeroMat r r) (zeroMat r r) r r) (zeroMat k k) (r + r) k)
@@ -1239,7 +1242,7 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
           (matEq_hcatMat (matEq_refl _ (r + (k + ρ)) r) (block_rows (zeroMat r r) Ckρ r (k + ρ))))
     exact matEq_trans (matEq_dim_congr hDim hDim e1)
       (matEq_trans (matEq_dim_congr hDim hDim e2) (matEq_trans e3 e4))
-  have hGramPattern : Γ ⊢[PRAAx] matEq (borderedGram J W P c π ((r + r) + k) ρ)
+  have hGramPattern : Γ ⊢[PRAAx] matEq (bordered J C W P π ((r + r) + k) ρ)
       (hypBorderMat H Y Z' G r (k + ρ)) M_dim M_dim := by
     let Qcol := hcatMat D Z π r (k + ρ)
     let UQ := hcatMat U Qcol π r (r + (k + ρ))
@@ -1311,17 +1314,17 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
       have q2 : Γ ⊢[PRAAx] _ := matMul_vcat_hcat_blocks (matMul (transpose U π r) J r π π)
         (matMul (transpose Qcol π (r + (k + ρ))) J (r + (k + ρ)) π π) U Qcol r (r + (k + ρ)) π r (r + (k + ρ))
       exact matEq_trans q1 (matEq_trans q2 (matEq_blocks hUU hUZQ hQZU hQQ))
-    have hAddDim : Γ ⊢[PRAAx] matEq (borderedGram J W P c π ((r + r) + k) ρ)
+    have hAddDim : Γ ⊢[PRAAx] matEq (bordered J C W P π ((r + r) + k) ρ)
         (matAdd
           (matMul (matMul (transpose (hcatMat W P π ((r + r) + k) ρ) π N) J N π π)
             (hcatMat W P π ((r + r) + k) ρ) N π N)
-          (blockDiagMat (zeroMat ((r + r) + k) ((r + r) + k)) (scaleMat c (identityMat ρ) ρ ρ) ((r + r) + k) ρ)
+          (blockDiagMat (zeroMat ((r + r) + k) ((r + r) + k)) C ((r + r) + k) ρ)
           M_dim M_dim) M_dim M_dim :=
       matEq_of_eq (by
-        dsimp only [borderedGram]
+        dsimp only [bordered, RationalMatrixTraceAndProjectors.metricGram]
         ipra_congr (matAdd (var 0) (var 1) (var 2) (var 3) : PTm 4) with
           [.eqRefl _, .eqRefl _, hDim, hDim])
-    have hSum : Γ ⊢[PRAAx] matEq (borderedGram J W P c π ((r + r) + k) ρ)
+    have hSum : Γ ⊢[PRAAx] matEq (bordered J C W P π ((r + r) + k) ρ)
         (blocks
           (matAdd (zeroMat r r) (zeroMat r r) r r)
           (matAdd (hcatMat (identityMat r) (zeroMat r (k + ρ)) r r (k + ρ)) (zeroMat r (r + (k + ρ))) r (r + (k + ρ)))
@@ -1330,7 +1333,7 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
             (blocks H Y Z' (matMul (matMul (transpose Z π (k + ρ)) J (k + ρ) π π) Z (k + ρ) π (k + ρ))
               r (k + ρ) r (k + ρ))
             (blocks (zeroMat r r) (zeroMat r (k + ρ)) (zeroMat (k + ρ) r)
-              (blockDiagMat (zeroMat k k) (scaleMat c (identityMat ρ) ρ ρ) k ρ) r (k + ρ) r (k + ρ))
+              (blockDiagMat (zeroMat k k) C k ρ) r (k + ρ) r (k + ρ))
             (r + (k + ρ)) (r + (k + ρ)))
           r (r + (k + ρ)) r (r + (k + ρ))) M_dim M_dim :=
       matEq_trans hAddDim
@@ -1342,7 +1345,7 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
           (blocks H Y Z' (matMul (matMul (transpose Z π (k + ρ)) J (k + ρ) π π) Z (k + ρ) π (k + ρ))
             r (k + ρ) r (k + ρ))
           (blocks (zeroMat r r) (zeroMat r (k + ρ)) (zeroMat (k + ρ) r)
-            (blockDiagMat (zeroMat k k) (scaleMat c (identityMat ρ) ρ ρ) k ρ) r (k + ρ) r (k + ρ))
+            (blockDiagMat (zeroMat k k) C k ρ) r (k + ρ) r (k + ρ))
           (r + (k + ρ)) (r + (k + ρ)))
         (blocks H Y Z' G r (k + ρ) r (k + ρ)) (r + (k + ρ)) (r + (k + ρ)) :=
       matEq_trans (blocks_add_blocks _ _ _ _ _ _ _ _ r (k + ρ) r (k + ρ))
@@ -1351,12 +1354,28 @@ theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
     exact matEq_trans hSum (matEq_blocks (matAdd_zero_right (zeroMat r r) r r)
       (matAdd_zero_right _ r (r + (k + ρ))) (matAdd_zero_right _ (r + (k + ρ)) r) hBR)
   have hDetDim : Γ ⊢[PRAAx] rationalEq
-      (determinant (borderedGram J W P c π ((r + r) + k) ρ) N)
+      (determinant (bordered J C W P π ((r + r) + k) ρ) N)
       (determinant (hypBorderMat H Y Z' G r (k + ρ)) M_dim) :=
     rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl _) hDim))
       (determinant_congr_matEq _ _ M_dim hGramPattern)
   exact rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDetDim)
     (det_swapped_hyperbolic_border H Y Z' G r (k + ρ)).andE₁
+
+/-- Stabilization of the bordered Gram determinant by a dual isotropic pair `(U, D)` (`W := [U | D | F]`):
+if `J^T = J`, `U^T J U = 0`, `U^T J D = I_r`, `U^T J F = 0`, `U^T J P = 0`, then
+`det(shiftPermMat r r) * det(borderedGram J W P c π ((r + r) + k) ρ) = det(borderedGram J F P c π k ρ)`. -/
+theorem det_wide_gram_border (J U D F P c π r k ρ : PTm n)
+    (hJsym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π)
+    (hUU : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) U r π r) (zeroMat r r) r r)
+    (hUD : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) D r π r) (identityMat r) r r)
+    (hUF : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) F r π k) (zeroMat r k) r k)
+    (hUP : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) P r π ρ) (zeroMat r ρ) r ρ) :
+    let W := hcatMat (hcatMat U D π r r) F π (r + r) k
+    Γ ⊢[PRAAx] rationalEq
+      (multiply (determinant (shiftPermMat r r) (r + r))
+        (determinant (borderedGram J W P c π ((r + r) + k) ρ) (((r + r) + k) + ρ)))
+      (determinant (borderedGram J F P c π k ρ) (k + ρ)) :=
+  det_wide_gram_matrix J U D F P (scaleMat c (identityMat ρ) ρ ρ) π r k ρ hJsym hUU hUD hUF hUP
 
 /-- `p`-adic valuation form of `det_wide_gram_border`. -/
 theorem det_wide_gram_border_val (p J U D F P c π r k ρ : PTm n) (hp : Γ ⊢[PRAAx] prime p)

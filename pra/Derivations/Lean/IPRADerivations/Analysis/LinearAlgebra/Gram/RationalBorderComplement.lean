@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderResidual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderAmbient
@@ -19,7 +20,7 @@ open GaussianRationalMetric (comparison_to_cleared)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open PairedDiscriminants (magnitude)
 open RationalArgmin (rationalEq denominator_positive eq_le)
-open RationalBlockMatrices (blockDiagMat hcatMat vcatMat)
+open RationalBlockMatrices (blockDiagMat vcatMat)
 open RationalBlockTriangular (zeroMat matAdd)
 open RationalBorderPairing (orthogonal_hcat_left)
 open RationalIntegerNormalization (normalize_preserves_value)
@@ -40,10 +41,6 @@ theorem nonzero_of_abs {x d : PTm n} (hd : Γ ⊢[PRAAx] le one d)
     (eq_le (RationalDivision.rationalEq_symm eq))
   exact le_trans (Common.one_le_mul _ _ den hd)
     (le_congr (.eqRefl _) (Common.mul_one_right _) cmp)
-
-def bordered (J C W P b p q : PTm n) :=
-  matAdd (metricGram J (hcatMat W P b p q) b (p+q))
-    (blockDiagMat (zeroMat p p) C p q) (p+q) (p+q)
 
 def reduced (J C P V b q m : PTm n) :=
   matAdd (metricGram J V b m) (metricGram (ratInv C q) (cross J P V b q m) q m) m m

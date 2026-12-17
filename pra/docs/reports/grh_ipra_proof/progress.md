@@ -6345,3 +6345,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Preserve the bordered and reduced Gram matrices
 
 [remove_cross](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalGram.lean) permits independent changes by isotropic columns in each argument. [remove_bordered and remove_reduced](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalBorder.lean) show that for a symmetric ambient form both matrices used in the bordered determinant comparison are unchanged on removal of the common isotropic columns. The comparison still needs the extra pair of blocks accounting for the lost dimensions.
+
+## Stabilize a matrix border by a dual pair
+
+[det_wide_gram_matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalJacobi.lean) extends the scalar stabilization argument to the [arbitrary matrix border](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderForm.lean) needed for a trace form. The scalar statement follows by specialization. [stabilized_abs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStabilizedBorder.lean) eliminates the sign of the permutation, so adjoining the dual pair has no cost in the absolute determinant.
