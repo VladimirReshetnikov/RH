@@ -12,7 +12,6 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalMatrixAlgebra (matEq matEq_refl)
-open RationalMetricGraph (powerBasis)
 open RationalStarAlgebraTraceForm (traceForm)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalStarAlgebraTraceForm (basisTraceGram)

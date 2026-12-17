@@ -13,7 +13,7 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalMatrixAlgebra (matEq)
-open RationalMetricGraph (powerBasis)
+open RationalMetricGraph (unitTop)
 open RationalStarAlgebraTraceForm (traceForm basisTraceGram)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open TraceProgram (positive)
@@ -46,7 +46,7 @@ def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :
   let z := d.frames mix r w
   let X := p.side p.left d.U r.N h
   let Y := p.side p.right V r.N h
-  p.fieldData h ⋏ powerBasis d.E h ⋏ p.realData r.N r.f w.realBasis w.imaginary ⋏
+  p.fieldData h ⋏ unitTop d.E h ⋏ p.realData r.N r.f w.realBasis w.imaginary ⋏
     p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O w.u r.N r.f ⋏
     p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O w.u r.N r.f ⋏
     isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏

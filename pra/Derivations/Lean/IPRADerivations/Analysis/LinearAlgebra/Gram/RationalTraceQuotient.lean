@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPreparedAtRank
 
 /-! # The discriminant divisor of the divided tail pairing
 
-In power coordinates the same field scalar changes both trace
+The same field scalar changes both trace
 forms to coefficient forms. Its determinant on the image of the
 difference supplies one discriminant per field dimension. -/
 
@@ -21,7 +21,7 @@ open RationalIntegralBlocks (integerBasis integer_basis_trace)
 open RationalLocalQuotient (quotient)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram matSub)
-open RationalMetricGraph (powerBasis power_factor integer_traceForm topForm)
+open RationalMetricGraph (unitTop power_factor integer_traceForm topForm)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (isStarAlg traceForm basisTraceGram)
@@ -36,7 +36,7 @@ theorem trace_quotient (x y : Side n) (w : Frame n)
     (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     (ic : Γ ⊢[PRAAx] integerMatrix C h)
     (basis : Γ ⊢[PRAAx] integerBasis E h)
-    (pow : Γ ⊢[PRAAx] powerBasis E h) (hh : Γ ⊢[PRAAx] le one h)
+    (pow : Γ ⊢[PRAAx] unitTop E h) (hh : Γ ⊢[PRAAx] le one h)
     (nz : Γ ⊢[PRAAx] nonzero (determinant (basisTraceGram E C h) h))
     (hp : Γ ⊢[PRAAx] isBlockAlgMat E a k k h P₀)
     (hg : Γ ⊢[PRAAx] isBlockAlgMat E a u u h G₀)

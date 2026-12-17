@@ -1,7 +1,6 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePairIndex
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPowerPair
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTopUnit
 
-/-! # The exact trace discriminant factor for a power basis
+/-! # The trace discriminant factor for a unimodular coefficient pairing
 
 Replace the trace by the top coefficient in the order. On an
 integral pairing with right image of field dimension r, this
@@ -33,7 +32,7 @@ def topForm (E C h : PTm n) := twist C (coefficientPair E (pred h) h) h
 theorem power_index (field : Γ ⊢[PRAAx] isRatField E a h)
     (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     (ic : Γ ⊢[PRAAx] integerMatrix C h) (basis : Γ ⊢[PRAAx] integerBasis E h)
-    (pow : Γ ⊢[PRAAx] powerBasis E h) (hh : Γ ⊢[PRAAx] le one h)
+    (pow : Γ ⊢[PRAAx] unitTop E h) (hh : Γ ⊢[PRAAx] le one h)
     (hg : Γ ⊢[PRAAx] isBlockAlgMat E a u u h G)
     (ig : Γ ⊢[PRAAx] integerMatrix G (u*h))
     (ix : Γ ⊢[PRAAx] integerRect X (u*h) q) (iy : Γ ⊢[PRAAx] integerRect Y (u*h) q)
@@ -53,7 +52,7 @@ theorem power_index (field : Γ ⊢[PRAAx] isRatField E a h)
   have size := Common.pos_of_one_le hh
   have top := Common.pred_lt size
   exact trace_pair_index field star (coefficient_pair star.andE₁ top)
-    ic (integer_coefficientPair basis top) (power_unit pow size)
+    ic (integer_coefficientPair basis top) pow
     (integer_basis_trace star ic basis) hg ig ix iy ha ay ya inv nz
 
 #print axioms power_index

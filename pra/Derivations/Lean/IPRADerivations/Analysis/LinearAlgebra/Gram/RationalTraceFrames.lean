@@ -12,7 +12,7 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalMatrixAlgebra (matEq matEq_refl)
-open RationalMetricGraph (powerBasis)
+open RationalMetricGraph (unitTop)
 open RationalStarAlgebraTraceForm (traceForm)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalStarAlgebraTraceForm (basisTraceGram)
@@ -54,7 +54,7 @@ def frames (p : TraceProgram n) (r : PairRow n) (z : Frames n) (V a : PTm n) :=
   let j := p.blocks*h
   let X := p.side p.left p.U r.N h
   let Y := p.side p.right V r.N h
-  p.fieldData h ⋏ powerBasis p.E h ⋏
+  p.fieldData h ⋏ unitTop p.E h ⋏
   p.action r.N h p.U ⋏
   p.testedMinor p.left p.U r.N h r.x.cut.term r.x.cut.minor ⋏
   p.testedMinor p.right V r.N h r.y.cut.term r.y.cut.minor ⋏

@@ -39,6 +39,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [A congruence on the final block](../../../Analysis/LinearAlgebra/Gram/RationalTraceRowCongruence.lean) also suffices for each diagonal term. The row calibration transports the exponent to the place count used in the query.
 [The orbit calculation](OrdinaryQueryOrbitMoments.lean) uses [lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramTables.lean) for both masks. The original test rows carry the diagonal congruence before the level and kernel basis changes.
 [The geometric hypotheses](../../../Analysis/LinearAlgebra/Gram/RationalTraceFrameGeometry.lean) now supply the action and norm of each selected term from its volume chart. The two comparisons share field data within each row.
+The discriminant calculations use [unimodularity of the last coefficient](../../../Analysis/LinearAlgebra/Gram/RationalTraceTopUnit.lean). [Tensor bases](../../../Analysis/LinearAlgebra/Gram/RationalTraceTensorPair.lean) preserve this condition.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.

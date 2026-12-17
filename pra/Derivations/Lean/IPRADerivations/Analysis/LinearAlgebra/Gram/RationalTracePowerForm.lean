@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPowerTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
 
-/-! # Scalar factor of a trace form in a power basis
+/-! # Scalar factor of a trace form from a unimodular coefficient pairing
 
 The top coefficient pairing is unimodular. Its twist therefore
 leaves exactly the trace discriminant in the regular scalar. -/
@@ -32,7 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {E a C h G u W Δ : PTm n}
 
 theorem power_factor (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     (ic : Γ ⊢[PRAAx] integerMatrix C h) (basis : Γ ⊢[PRAAx] integerBasis E h)
-    (pow : Γ ⊢[PRAAx] powerBasis E h) (hh : Γ ⊢[PRAAx] le one h)
+    (pow : Γ ⊢[PRAAx] unitTop E h) (hh : Γ ⊢[PRAAx] le one h)
     (hg : Γ ⊢[PRAAx] isBlockAlgMat E a u u h G) :
     let T := basisTraceGram E C h
     let R := topForm E C h
@@ -45,7 +45,7 @@ theorem power_factor (star : Γ ⊢[PRAAx] isStarAlg E a C h)
   have size := Common.pos_of_one_le hh
   have top := Common.pred_lt size
   exact trace_order star (coefficient_pair star.andE₁ top) ic
-    (integer_coefficientPair basis top) (power_unit pow size) (integer_basis_trace star ic basis) hg
+    (integer_coefficientPair basis top) pow (integer_basis_trace star ic basis) hg
 
 theorem blockMetric_nonzero (hΔ : Γ ⊢[PRAAx] le one Δ)
     (size : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant W h)) (natCode Δ)) :

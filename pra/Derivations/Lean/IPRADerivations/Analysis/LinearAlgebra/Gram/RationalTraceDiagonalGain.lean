@@ -19,7 +19,7 @@ open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerBasis integer_basis_trace)
 open RationalMatrixAlgebra (matEq)
-open RationalMetricGraph (topForm powerBasis integer_traceForm)
+open RationalMetricGraph (topForm unitTop integer_traceForm)
 open RationalStarAlgebraTraceForm (traceForm)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
@@ -41,7 +41,7 @@ theorem diagonal_gain (s : TracePair n) (x y : Side n) (Y : PTm n) (v w : Side.F
     let X := s.tested x h
     let X' := (s.replaceTests Y).tested y h
     (Γ ⊢[PRAAx] integerMatrix s.C h) → (Γ ⊢[PRAAx] integerBasis s.E h) →
-    (Γ ⊢[PRAAx] powerBasis s.E h) →
+    (Γ ⊢[PRAAx] unitTop s.E h) →
     (Γ ⊢[PRAAx] isBlockAlgMat s.E s.a l l h J₀) → (Γ ⊢[PRAAx] integerMatrix J₀ j) →
     (Γ ⊢[PRAAx] isBlockAlgMat s.E s.a s.v s.v h U) →
     (Γ ⊢[PRAAx] isBlockAlgMat s.E s.a s.v s.v h V) →
