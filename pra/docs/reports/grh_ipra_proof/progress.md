@@ -7189,3 +7189,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compare the two products entry by entry
 
 [Apply a rational map after integer reading](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerProduct.lean). Every entry of the result embeds as the original Gaussian product since multiplication ignores canonical recoding. Also [read signed pairs into a matrix of denominator one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSignedTable.lean) and [recover rank from a Gaussian left inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianLeftRank.lean). The filling application uses both general facts.
+
+## Select short columns once, or use a rectangular list
+
+[Select an independent square subfamily](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanningBasis.lean) by the original column indices. The same indices preserve every metric bound and every integral image. The selected matrix is nonsingular. Alternatively, [allow all the columns as inputs to the cyclic pool](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicSpanning.lean). A computed right inverse preserves the comparison factor, and integral input columns preserve a local clearing budget under right multiplication.
