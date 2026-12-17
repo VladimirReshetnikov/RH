@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **416 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **417 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -15,7 +15,7 @@ This directory contains **416 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Embeddings/` | 9 | Natural/integer/rational/Gaussian embeddings. |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
 | `FiniteProducts/` | 24 | Factor operations, polynomial factors, and product estimates. |
-| `FiniteSums/` | 92 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), [rational permutations](FiniteSums/Reindexing/RationalPermutationSum.lean), [permutations on one fiber](FiniteSums/Reindexing/RationalFiberPermutation.lean) and sums with [equivalent representatives](FiniteSums/Reindexing/RationalReindexedValues.lean), [invariant pairings](FiniteSums/Reindexing/RationalInvariantPairing.lean), [orbit sums](FiniteSums/Reindexing/RationalOrbitPairing.lean) and [means](FiniteSums/Reindexing/RationalMeanPairing.lean), [signed Cauchy–Schwarz](FiniteSums/RationalIdentities/RationalSignedPairing.lean), [paired budgets](FiniteSums/RationalIdentities/RationalDotBound.lean), [cleared averages](FiniteSums/RationalIdentities/RationalClearedAverage.lean) and [natural weights](FiniteSums/RationalIdentities/RationalNaturalWeights.lean), Gaussian reindexing/Fubini, weighted sums, [signed sums](FiniteSums/RationalSignedSize.lean) [absolute bounds](FiniteSums/RationalSignedBound.lean) and [clipped signed samples](FiniteSums/RationalPhaseClamp.lean). |
+| `FiniteSums/` | 93 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), [rational permutations](FiniteSums/Reindexing/RationalPermutationSum.lean), [permutations on one fiber](FiniteSums/Reindexing/RationalFiberPermutation.lean) and sums with [equivalent representatives](FiniteSums/Reindexing/RationalReindexedValues.lean), [invariant pairings](FiniteSums/Reindexing/RationalInvariantPairing.lean), [orbit sums](FiniteSums/Reindexing/RationalOrbitPairing.lean) and [means](FiniteSums/Reindexing/RationalMeanPairing.lean), [signed Cauchy–Schwarz](FiniteSums/RationalIdentities/RationalSignedPairing.lean), [paired budgets](FiniteSums/RationalIdentities/RationalDotBound.lean), [cleared averages](FiniteSums/RationalIdentities/RationalClearedAverage.lean) and [natural weights](FiniteSums/RationalIdentities/RationalNaturalWeights.lean), Gaussian reindexing/Fubini, weighted sums, [signed sums](FiniteSums/RationalSignedSize.lean) [absolute bounds](FiniteSums/RationalSignedBound.lean) and [clipped signed samples](FiniteSums/RationalPhaseClamp.lean). |
 | `GoldenRatio/` | 9 | Rational approximations to the golden ratio. |
 | `Grids/` | 12 | Finite rational grids and cube minimization. |
 | `Intervals/` | 7 | Interval arithmetic and enclosures. |
@@ -40,6 +40,7 @@ only one family of weights with two labels.
 can be evaluated up to rational equality for arbitrary codes.
 [Grouping by a bounded label](FiniteSums/Reindexing/RationalFiberSum.lean) preserves the sum of signed rational weights.
 [A left inverse on a finite fiber](FiniteSums/Reindexing/RationalFiberInverse.lean) is also a right inverse there.
+[Cyclic shifts](FiniteSums/Reindexing/RationalCyclicPrograms.lean) accept displacements larger than the period.
 [A scaled square comparison](FiniteSums/RationalIdentities/RationalScaledPairSquare.lean)
 clears two independent denominators in the pairing estimate.
 

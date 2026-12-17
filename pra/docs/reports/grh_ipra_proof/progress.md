@@ -6937,3 +6937,7 @@ Extend the maps by the identity outside a fiber. [The finite pigeonhole argument
 The statements need the `Coefficients` interface only, with no hypothesis on the packet. Independence of the degree bound d (for an argument without constant term) is not proved; it needs reducedness of the partial sums. The restriction of a curve action to a shorter length, which would extend `ramified_quadratic_action` below 2p² + 2p, is not written: it also needs a reduction of the precision.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
+
+## Construct both maps for cyclic changes of sample
+
+[Translate by any computed displacement](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalCyclicPrograms.lean) modulo the length. The reverse program uses the complement of the reduced displacement. An index in range implies that the length is positive. [The phase action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseCyclicMoves.lean) therefore needs only the forward weight and phase equations at the nonzero weights. The application still needs a displacement satisfying them.
