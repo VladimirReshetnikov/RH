@@ -6815,3 +6815,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use the single-motion checks in the ordinary orbit proof
 
 [orbit_from_terms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScreenedOrbit.lean) specializes the ordinary query to the computed scan programs. It uses one test on the original unpaired list and two index checks on the diagonal mask. The common order, square discriminant, similarity, positivity and label bound are proved internally. The theorem still needs the individual motion tests, index bounds, prices and counts, the reference and frame calculations, transports and the other orbit tests. Its output is the screened sum. Identifying that sum with the original one requires cancellation of the removed terms by output and label.
+
+## Compute the index on the original negative projection
+
+[FrameModel.source_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceTests.lean) identifies the scaled test rows with the vertical stack of B X and B for the integral negative projection B and original motion X. Neither the correction nor the similarity appears in the latter matrix. [projection_indices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProjectionIndex.lean) transfers both a direct factor and a congruence of rows from these matrices to the two original test values. This identity does not itself prove the index bounds.
