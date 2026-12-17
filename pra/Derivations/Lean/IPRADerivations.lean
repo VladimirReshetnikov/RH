@@ -13703,6 +13703,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingBounds
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingProduct
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingTests
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingTransport
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowWeightedCauchyBinet
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticDyadicTail
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowWeightedFiber
@@ -21239,6 +21240,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSquareTest
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowTransport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
