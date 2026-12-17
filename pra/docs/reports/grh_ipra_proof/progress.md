@@ -6705,3 +6705,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Realize both actions by one isometry
 
 [common_action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCayleyAction.lean) takes a common shear and two column lists whose initial columns are perpendicular to the whole list. The output is a single isometry fixing those initial columns and acting by the two prescribed formulas on the respective perpendicular spaces. [Prefix restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPerpendicularColumns.lean) supplies isotropy at every shorter width. Character agreement on contributing terms is still needed.
+
+## Obtain the scalar tests from character agreement on isometries
+
+[motion_of_shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagIsometry.lean) realizes each field shear by one field-linear isometry for two flags with perpendicular initial columns. [probes_of_motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagMotionCharacters.lean) deduces all the field probes used by the mixed search, assuming agreement of the two rational characters for common isometries. In the ordinary application the two perpendicularity conditions and character agreement still need to be supplied.
