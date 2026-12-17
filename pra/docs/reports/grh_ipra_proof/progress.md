@@ -7083,3 +7083,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Install the simultaneous residue group in the ordinary query
 
 [Use the filtered group at the two actual primes and all places](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMatrixOrbit.lean). The order, relative index, four coordinate tables, transports, adjoint identity and first-pairing tests are derived. The list checks the proposed exceptional ranks before the mixed scan and cutoff. Geometry, counts, the open diagonal, cutoff, trace terms, indices, prices and moment certificates remain inputs. A rational representation acting on the ambient space is still required for the bound.
+
+## Compose the permutations on retained indices
+
+[Matrix associativity holds on the simultaneous tuples](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleAssociativity.lean) by reading one place at a time. [Pass this identity to the retained ranks](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankAssociativity.lean). The inverse translation by a product gh reads a function first at the inverse translate by g, then by h.
