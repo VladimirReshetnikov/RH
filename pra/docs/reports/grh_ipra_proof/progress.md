@@ -6589,3 +6589,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Vanishing for the full trace adjoint
 
 [shared_adjoint_term](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedAdjointTerm.lean) constructs a kernel of the coupled product using only the last shared columns. [signed_action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSignedAdjoint.lean) changes the sign on the other coordinates when passing from the signed weight to the repeated trace form. The coupling reads only the last coordinates.
+
+## Use a single determinant term across the mixed scan
+
+[source_term_zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceVanishing.lean) reads the shared final block at the cut width and transports the coupled determinant back to the original matrix. [The rank test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankCell.lean) now uses a single term formula. The branches still require the leading minor and its nonvanishing, with flag tests at lower ranks. [The comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChoices.lean) uses the derived vanishing when either side has a shared final block. The actual family and joint count estimates remain open.

@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionReady
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceVanishing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphSource
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameImages
@@ -27,9 +28,9 @@ open RationalMetricGraph (unitTop)
 open RationalPositiveDefiniteInverse (ratInv)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric starAdjoint traceForm)
+open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
 open RationalSymmetricFactorization (symmetric)
-open TracePair (frameTerm productMinor)
+open TracePair (productMinor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -77,13 +78,17 @@ structure CellSource (p : TraceProgram n) (Γ : List (Fm PTm n)) (l : TraceLift 
   scale : Γ ⊢[PRAAx] le one l.scale ⋏
     pw l.scale two ≐ pw (TraceDiagram.traceMagnitude p.E p.C f) (p.g+one)
 
-def fullProduct (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X : PTm n) :=
+def termValue (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X : PTm n) :=
   let h := two*f
-  let T := basisTraceGram p.E p.C h
+  x.term ≐ sourceTerm (basisTraceGram p.E p.C h) X N p.g z.blocks h (u*h)
+
+def fullMinor (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X : PTm n) :=
+  let h := two*f
   let M := sourceProducts X N p.g z.blocks h (u*h)
-  let B := starAdjoint T M (z.blocks+one) (z.blocks+one) h
-  nonzero (determinant M (z.blocks*h+h)) ⋏
-    x.term ≐ pw N h * frameTerm M B N z.blocks h ⋏ x.minor ≐ productMinor M z.blocks h
+  nonzero (determinant M (z.blocks*h+h)) ⋏ x.minor ≐ productMinor M z.blocks h
+
+def fullProduct (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X : PTm n) :=
+  p.termValue x z u N f X ⋏ p.fullMinor x z u N f X
 
 def fullCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (V u N f X : PTm n) :=
   let h := two*f
@@ -108,9 +113,10 @@ theorem CellSource.full_ready (a : p.CellSource Γ l x z s P A u N f X J i)
         (mul_le_mul_right h ok.andE₁))
   have eq := (FrameModel.cell_count (l := l) (z := z) a.count room).andE₁
   have code := ok.andE₂.andE₁
-  have prod := ok.andE₂.andE₂
+  have value := ok.andE₂.andE₂.andE₁
+  have prod := ok.andE₂.andE₂.andE₂
   have tests : Γ ⊢[PRAAx] p.sourceTests x z U u N f X :=
-    .andI prod.andE₁ (.andI (z.sectionAction_congr p.g u h code) prod.andE₂)
+    .andI prod.andE₁ (.andI (z.sectionAction_congr p.g u h code) (.andI value prod.andE₂))
   have nw := lattice_nonsingular a.metric a.field a.pos dim
   have frame := frame_of_similarity (s := s) (x := x) a.metric a.chart a.size a.field a.pos a.hn
     a.sim a.motion rfl a.nx nw a.pre a.inv a.lin a.iso a.basis a.width a.coords a.idx prod.andE₁

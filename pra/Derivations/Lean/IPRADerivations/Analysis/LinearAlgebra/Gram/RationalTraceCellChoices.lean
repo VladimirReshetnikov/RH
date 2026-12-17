@@ -37,8 +37,12 @@ theorem CellSource.ready {p : TraceProgram n} {z : FrameModel n} {s : FrameInput
     (choice : p.cellCase Γ x z V u N f X) :
     let h := two*f
     let O := retractPositive P (monus p.g one*h) h
-    p.sectionReady Γ l x z V O u N f X (sourceIndex X p.g z.blocks u h) :=
-  choice.elim a.full_ready a.shared_ready
+    p.sectionReady Γ l x z V O u N f X (sourceIndex X p.g z.blocks u h) ∧
+      ((Γ ⊢[PRAAx] p.fullCell x z V u N f X) ∨ (Γ ⊢[PRAAx] x.term ≐ zero)) := by
+  rcases choice with full | shared
+  · exact ⟨a.full_ready full, .inl full⟩
+  obtain ⟨ready,term⟩ := a.shared_ready shared
+  exact ⟨ready, .inr term⟩
 
 end TraceProgram
 
@@ -112,13 +116,15 @@ theorem ranked_of_choices (L R : PTm n)
       images.2.1,images.2.2,blocks,width,form,counts.2,fit.andE₂,right_clearing true weights,
       indices.andE₂,scales.andE₂⟩
   rw [metric] at isoX
+  obtain ⟨leftReady,leftCase⟩ := a.ready first
+  obtain ⟨rightReady,rightCase⟩ := a'.ready second
   refine ranked_of_ready L R chart transport pos rank dim nz norm values ord weights red lx ly isoX
-    (a.ready first) (a'.ready second) ?_
-  rcases first with f | f
-  · rcases second with g | g
+    leftReady rightReady ?_
+  rcases leftCase with f | f
+  · rcases rightCase with g | g
     · exact off.impE (.andI f g)
-    exact .impI (.orI₂ g.andE₂.andE₂.andE₁.wk)
-  exact .impI (.orI₁ f.andE₂.andE₂.andE₁.wk)
+    exact .impI (.orI₂ g.wk)
+  exact .impI (.orI₁ f.wk)
 
 #print axioms TraceProgram.CellSource.ready
 #print axioms ranked_of_choices
