@@ -48,6 +48,7 @@ theorem canonical_needed (W L N x : PTm n) (c E F : PTm (n+1))
   unfold needed
   ipra_enter [hi,hp,bad] with [hm,hl] using [subst_scalarAt]
   have tests := ((src.allOpen.wk.wk.wk.impE hi).impE hp).impE bad
+  apply MixedData.clears_of_checks hp
   exact fixed_canonical_checks a cut r _ _ _ _ _ c E F hm hl tests.andE₁ tests.andE₂
 
 theorem canonical_readings {Γ : List (Fm PTm 1)} (W L k : PTm 1) (c E F : PTm 2)

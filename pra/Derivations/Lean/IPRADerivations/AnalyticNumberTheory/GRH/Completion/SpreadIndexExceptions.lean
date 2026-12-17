@@ -3,8 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMixedLocal
 /-! # A common power basis with tests only at exceptional primes
 
 The ordinary bounded test and the mixed graph proof both return the
-unit basis. Only primes that fail the bounded test require coefficient
-maps or scalar factorizations. -/
+unit basis. Only primes that fail the bounded test require bounds on
+changed columns and scalar factorizations. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 510000
@@ -41,6 +41,16 @@ def MixedData.checks (c : MixedData n) (a : Data n) (p q W L k : PTm n) :=
     comparisons a c.d c.left c.right c.gammaLeft c.gammaRight ⋏
     columnTests a p q W L k c.d c.left c.right c.gammaLeft c.gammaRight c.mapLeft c.mapRight
 
+def MixedData.clears (c : MixedData n) (a : Data n) (p q W L k : PTm n) :=
+  a.entryDegree ≐ c.d+c.d ⋏
+    comparisons a c.d c.left c.right c.gammaLeft c.gammaRight ⋏
+    graphTests a p q W L k c.d c.left c.right c.gammaLeft c.gammaRight
+
+theorem MixedData.clears_of_checks {c : MixedData n} {a : Data n} {p q W L k : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (t : Γ ⊢[PRAAx] c.checks a p q W L k) :
+    Γ ⊢[PRAAx] c.clears a p q W L k :=
+  .andI t.andE₁ (.andI t.andE₂.andE₁ (graph_of_columns hp t.andE₂.andE₂))
+
 def powerBasis (m : PTm 1) := unit (scalarAt m (var 1 : PTm 2))
 
 theorem powerBasis_at (m : PTm 1) (p x : PTm n) :
@@ -55,7 +65,7 @@ def needed (W L N x : PTm n) (c : MixedData (n+1)) :=
   Fm.all (lt p (Syn.shift N) ⟶ prime p ⟶
     neg (simple s P τ h r (a.auxiliary r) (ZB.ofNat G) (ZB.ofNat V) p z
       (scalarAt (a.A r) z) (scalarAt a.degree z)) ⟶
-    c.checks (atInput a z) p (scalar p (-s.rounded.val p z)) (Syn.shift W) (Syn.shift L) (scalarAt r z))
+    c.clears (atInput a z) p (scalar p (-s.rounded.val p z)) (Syn.shift W) (Syn.shift L) (scalarAt r z))
 
 theorem all_mixed (W L N x : PTm n) (c : MixedData (n+1))
     (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
@@ -76,8 +86,9 @@ theorem all_mixed (W L N x : PTm n) (c : MixedData (n+1))
   · exact standard _ _ _ _ _ _ _ _ _ _ _ _ _ hp ok
   · have t := ex.impE bad
     exact mixed_at_prime s P τ h r G V a p x' W' L' c.d c.left c.right c.gammaLeft
-      c.gammaRight c.mapLeft c.mapRight hp hm hk t.andE₁ price t.andE₂.andE₁ t.andE₂.andE₂
+      c.gammaRight hp hm hk t.andE₁ price t.andE₂.andE₁ t.andE₂.andE₂
 
+#print axioms MixedData.clears_of_checks
 #print axioms all_mixed
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexStack

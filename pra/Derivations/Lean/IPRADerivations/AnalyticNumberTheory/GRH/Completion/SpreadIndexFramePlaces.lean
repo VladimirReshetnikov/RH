@@ -93,6 +93,7 @@ theorem readings_of_tests {Γ : List (Fm PTm 1)} {I : Index 1} {U : PTm 2} {t : 
   unfold fixedOriginal at orig
   rw [shifted B,shifted m,shifted r] at orig
   rw [shifted r]
+  apply MixedData.clears_of_checks hp
   exact (f.atPoint x).checked v (atInput (fixed a cut r) x) hp
     (by
       change Δ ⊢[PRAAx] le (Syn.shift r) (scalarAt a.columns x)
