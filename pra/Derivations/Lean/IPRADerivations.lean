@@ -960,6 +960,7 @@ import IPRADerivations.Algebra.DividedPowers.CurveInvariant
 import IPRADerivations.Algebra.DividedPowers.CurveCubic
 import IPRADerivations.Algebra.DividedPowers.TableProduct
 import IPRADerivations.Algebra.DividedPowers.TableEvaluation
+import IPRADerivations.Algebra.DividedPowers.TableLength
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationLinear
 import IPRADerivations.Algebra.DividedPowers.TablePower
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationMonomial

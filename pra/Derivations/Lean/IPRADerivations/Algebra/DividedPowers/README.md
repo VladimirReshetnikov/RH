@@ -1290,3 +1290,7 @@ at a shorter length as well (`curve_action_shorter_precision`).
 and precision m below one long length and precision (`ramified_quadratic_action_at`), with
 `inverse_precision`, `pred_power_precision`, `ramified_unit_precision` and
 `weighted_root_precision` for the packet at two precisions.
+
+[TableLength](TableLength.lean): the entries of index at most j of a table power, a table
+Taylor sum and a table evaluation are the same at every length above j and depend only on
+the argument through j (`table_power_agree`, `table_taylor_agree`, `eval_table_agree`).

@@ -7177,3 +7177,11 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Copy a spanning table over a finite group
 
 [The relative kernel supported at the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularDelta.lean) is the Kronecker product with the identity. [Its column lengths agree with the original lengths in the copied metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorBounds.lean), and an integral product remains integral at each prime. [Compute a rational right inverse from full row rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFullRows.lean) and preserve both row and column rank under this construction.
+
+## Entries of table powers and table evaluations do not depend on the length
+
+[table_power_agree, table_taylor_agree, eval_table_agree](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableLength.lean) are the counterparts, for divided-power tables, of `jet_power_length` and `eval_jet_restrict`: if Z and Z' agree through j and j < N, j < M, then Z^m at length N and Z'^m at length M agree through j, and so do the Taylor sums and the evaluations A(Z), A(Z'). The product of tables is the binomial convolution, whose entry formula has no length in it (`table_mul_at`), and `binomial_convolution_congr` reads the factors through the index only.
+
+Intended use: restricting an identity of the table ring that contains evaluations, such as the theta test of a curve, to a shorter table with `TableRing.restrict`. That restriction is not written.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the three theorems; no clash of names in the tree (`name_gate.py`).
