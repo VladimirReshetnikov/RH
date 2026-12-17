@@ -9,6 +9,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicDirect
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMeasuredMetric
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMeasurement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisRotations
 
 /-! # Direct selection from two restricted moments and finite orbit tests
 
@@ -16,7 +17,8 @@ The same enumeration and inverse translations occur in the residue
 bounds and in the spanning argument. The first restricted estimate
 supplies the near-identity term used by the scalar count. The source
 version charges once for the measured projected map before the
-cyclic differences and the translations. -/
+cyclic differences and the translations. The residue version uses a
+restricted lift after the differences and charges the local index. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -334,6 +336,55 @@ theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
     firstPlace otherPlace ref orbit Z ρ u eq inv (measured_scaled u G hR.andE₁) pos primeℓ dim
     cell occupied hk places hh rowCount boxes inputs form hR.andE₂ gauged cost
 
+open SpreadColumnBasis (scalarMoves scalarTest scalarBasis scalar_laws scalar_gauges repeated_inputs)
+open RationalCyclicAction (weightedProjection ramifiedScale pricedRestriction onRamified)
+
+omit iso e per trace in
+/-- Selection with one box of scalar residues per enlarged-level class.
+All generator matrices, the short basis and the local tests are computed.
+The lift need only be integral on the restricted ramified subspace. -/
+theorem tested_residues (Z ρ u : PTm 1) (target : Measurement 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    {shape rows c B k₀ h a Y X C Q : PTm 1}
+    (dim : Γ ⊢[PRAAx] s ≐ sumWidth shape rows c (pw (succ z) f * B))
+    (cell : Γ ⊢[PRAAx] lt c (tableSize shape))
+    (occupied : Γ ⊢[PRAAx] le one (length (familyAt shape rows c)))
+    (hk : Γ ⊢[PRAAx] le one k₀) (places : Γ ⊢[PRAAx] le one f) (hh : Γ ⊢[PRAAx] le one h)
+    (rowCount : Γ ⊢[PRAAx] le rows (f*k₀)) (boxes : Γ ⊢[PRAAx] boxesByColour shape c f a)
+    (inputs : Γ ⊢[PRAAx] listInputs ℓ shape rows c Y X C Q k₀ f (sourceBase k₀ f h) B)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric shape rows c (pw (succ z) f * B)) (metricGram G Z m s) s s)
+    (read : Γ ⊢[PRAAx] target.checks U ℓ R L m N y)
+    (metric : Γ ⊢[PRAAx] matEq
+      (sumMetric target.shape target.rows target.cell target.classes) G m m)
+    {weights factor V K : PTm 1}
+    (proj : Γ ⊢[PRAAx] weightedProjection U ℓ (matMul E F m m m) weights factor m N y)
+    (price : Γ ⊢[PRAAx] pricedRestriction ℓ K s β) :
+    let T := scalarMoves shape rows c z f B
+    let test := scalarTest ℓ shape rows c C Q k₀ f z B
+    let basis := scalarBasis shape rows c Y X k₀ f z B
+    let pool := matMul (candidates (matMul E F m m m) Z T m s f) basis m s s
+    let J := measuredMetric (scaleMat u G m m) R L m
+    (Γ ⊢[PRAAx] ramifiedScale Z T factor V m s f) →
+    (Γ ⊢[PRAAx] onRamified ℓ (target.frame ℓ) V test K T m s (succ z) f) →
+    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L
+      (multiply u (bound (natCode (sourceBound k₀ f h a)) f)) β pool s) := by
+  intro T test basis pool J scale lift
+  have laws := scalar_laws dim (Prf.eqRefl T) form
+  ipra_rcases laws as ⟨e,per,trace,inv⟩
+  have source := scalar_gauges primeℓ cell occupied dim (Prf.eqRefl T) inputs
+  have cost := target.measured_budget (G := G) primeℓ read source.andE₁ source.andE₂ e per
+    proj scale price lift
+  have iso := target.measured_isometries read metric
+  have room := source_room cell occupied hk places hh rowCount boxes
+  have repeated := repeated_inputs (pw_one_le (Common.one_le_succ z) f) inputs
+  exact tested_twisted S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref orbit Z ρ u eq inv (measured_scaled u G cost.andE₁) pos primeℓ dim
+    room repeated form cost.andE₂
+
+#print axioms tested_residues
 #print axioms tested_actions
 #print axioms tested_source
 #print axioms tested_twisted

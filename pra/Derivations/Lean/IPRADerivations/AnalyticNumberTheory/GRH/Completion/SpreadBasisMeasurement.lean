@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisClassActions
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRamifiedBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTranslatedReadout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyInducedMetric
@@ -82,16 +83,50 @@ def checks (U : PTm 2) (p R L m N y : PTm n) :=
 
 variable {U : PTm 2} {p R L m N y : PTm n}
 
+theorem measured_frame (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] a.checks U p R L m N y) :
+    Γ ⊢[PRAAx] fullColumns (a.frame p) m m ⋏
+      integralTranslates U gaugeBody p (a.frame p) m m N y
+        (pairT (a.frame p) (pairT m (a.actions N))) := by
+  unfold checks at h
+  ipra_rcases h as ⟨hc,ht,dim,ranks,valid,supported,same,_⟩
+  have rank := full_sum_test hp hc ht dim ranks
+  have gauges := permutation_gauges hc ht dim (permutations_of_actions valid) hp ranks supported
+  exact .andI rank (translates_of_gauges_eq rank gauges same)
+
 theorem measured_translates (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] a.checks U p R L m N y) :
     Γ ⊢[PRAAx] fullColumns R L m ⋏
       integralTranslates U (readoutBody gaugeBody) p R L m N y (a.coordinates p m L N) := by
+  have r := a.measured_frame hp h
   unfold checks at h
-  ipra_rcases h as ⟨hc,ht,dim,ranks,valid,supported,same,ra,rb,ha,hb⟩
-  have rank := full_sum_test hp hc ht dim ranks
-  have gauges := permutation_gauges hc ht dim (permutations_of_actions valid) hp ranks supported
-  have tr := translates_of_gauges_eq rank gauges same
-  exact .andI (full_of_recovery rank rb) (integralTranslates_readout hp tr ra rb ha hb)
+  ipra_rcases h as ⟨_,_,_,_,_,_,_,ra,rb,ha,hb⟩
+  exact .andI (full_of_recovery r.andE₁ rb) (integralTranslates_readout hp r.andE₂ ra rb ha hb)
+
+open RationalCyclicAction (commuting periodic integralGauges candidates
+  weightedProjection ramifiedScale pricedRestriction onRamified budget_on_ramified)
+open RationalFullRankSolver (leftInverse)
+open RationalGreedySubspaceSelection (translateBlockBody greedy199Param)
+open RationalLocalClearing (localBudget)
+
+/-- The same target tests certify the weighted projection and all
+translations. Only the restriction in the source frame costs index. -/
+theorem measured_budget {F T s d f P v c Z V K β G : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] a.checks U p R L m N y)
+    (src : Γ ⊢[PRAAx] fullColumns F s s) (g : Γ ⊢[PRAAx] integralGauges p F T s f)
+    (e : Γ ⊢[PRAAx] commuting T s f) (per : Γ ⊢[PRAAx] periodic T s d f)
+    (proj : Γ ⊢[PRAAx] weightedProjection U p P v c m N y)
+    (scale : Γ ⊢[PRAAx] ramifiedScale Z T c V m s f)
+    (price : Γ ⊢[PRAAx] pricedRestriction p K s β)
+    (test : Γ ⊢[PRAAx] onRamified p (a.frame p) V F K T m s d f) :
+    Γ ⊢[PRAAx] fullColumns R L m ⋏ localBudget (translateBlockBody U) p R L N m s
+      (greedy199Param G zero (matMul (candidates P Z T m s f) (leftInverse F s s) m s s) m s y) β := by
+  have raw := a.measured_frame hp h
+  have read := a.measured_translates hp h
+  unfold checks at h
+  ipra_rcases h as ⟨_,_,_,_,_,_,_,ra,_,ha,_⟩
+  exact .andI read.andE₁ (budget_on_ramified hp src g e per raw.andE₁ ra ha raw.andE₂ read.andE₂
+    proj scale price test)
 
 theorem permutation_isometries {S q c k f r V tags K G : PTm n}
     (hc : Γ ⊢[PRAAx] lt c (tableSize S))
@@ -119,6 +154,7 @@ theorem measured_isometries {G : PTm n}
   ipra_rcases h as ⟨hc,ht,dim,_,valid,_,same,_⟩
   exact permutation_isometries hc ht dim (permutations_of_actions valid) same form
 
+#print axioms measured_budget
 #print axioms measured_isometries
 #print axioms measured_translates
 #print axioms permutations_of_code

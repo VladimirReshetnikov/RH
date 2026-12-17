@@ -7530,3 +7530,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Charge one source index after ramification
 
 [The restricted test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedClearing.lean) is applied to the cleared cyclic differences. They satisfy the orbit equations and have integral coordinates in the chosen sublattice. [The translated budget](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedBudget.lean) uses a scaled projection given by integral weights and a scalar identity only after the cyclic differences. It charges the determinant valuation of the source restriction to each selected translate.
+
+## Select short columns from the scalar rotations and a source index
+
+[`tested_residues`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) computes the cyclic generators, the common pool and the local tests from one list of short data at the enlarged level. The target [uses the same translations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisMeasurement.lean) for the weighted projection and the measured columns. One priced restriction and a mapping property on its ramified part suffice for the local estimate. The arithmetic model, short input construction, projection and orbit estimates, restriction and lift conditions still need proofs for the intended data.
