@@ -6549,3 +6549,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute both sections in the ordinary orbit estimate
 
 [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) accepts `sections := .byRank`. [select_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankRows.lean) uses the two ranks at each retained pair to compute both sections and their actions. No section or tail coefficient programs are inputs in this mode. The mixed source geometry, product cases, equal-action exclusion, diagonal rows and global estimates still require proofs for the actual family.
+
+## Recover the opposite tail relation from a kernel condition
+
+[graph_on_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelGraph.lean) recovers all kernel vectors from their final coordinates given a left inverse on the first columns. For k independent columns with k final coordinates the final block is invertible. [reverse_of_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReverseTail.lean) applies this to A [U; I] = B C when A has a left inverse and C lies in such a kernel. The result is solvability with B and A exchanged.

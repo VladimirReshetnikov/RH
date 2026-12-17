@@ -17618,6 +17618,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInnerInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDecomposition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSystem
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSharedTailSystems
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelGraph
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalReverseTail
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSymmetricCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramKernelCorrection
