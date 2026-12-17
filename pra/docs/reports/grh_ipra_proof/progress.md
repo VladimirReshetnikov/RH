@@ -7928,3 +7928,7 @@ When the selected packets in each class share an action and a projection, [the t
 ## Store the selected basis as actual support polynomials
 
 [Stored segments](../../../Derivations/Lean/IPRADerivations/Foundations/SequenceSegments.lean) remain readable after prepending or appending a list. [Row-major addressing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/TableAddress.lean) and [constant buffers](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalConstantSegment.lean) now encode any rational matrix in consecutive slots. [The theta decoder](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupport.lean) reads each entry as the exact normalized constant polynomial, with an arbitrary prefix and suffix.
+
+## The selected basis supplies the varying support columns
+
+[The first address packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportTemplate.lean) of each class supplies the shared action and projection. [Insert the stored rational basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportBasis.lean) into the selected columns. The measurement and an inverse frame estimate now give the entire changed support test. No auxiliary address needs to change.
