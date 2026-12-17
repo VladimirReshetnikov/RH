@@ -6173,3 +6173,7 @@ On the intersection of the constraints and the selected tests, [both negative co
 ## Give an integral projection on the original negative kernel
 
 The [plane calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelRows.lean) gives x/N = −y whenever the last row x/N + y vanishes. Thus one can retain the unchanged positive coordinates and −y. [retain_on_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelChart.lean) proves integrality and factors the whole original chart on any columns killed by the negative coordinate. The inclusion applies P to the last retained coordinate and appends zero. The metric and left inverse must still be matched to this inclusion.
+
+## Construct the metric and left inverse for the retained rows
+
+[include_metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelMetric.lean) gives the retained form with final scalar N. Positivity makes the positive block of the inclusion nonsingular. [retract_positive](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelInverse.lean) inverts that block over the field and ignores the final ambient coordinate. [compute_projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelProjection.lean) now proves all three shared projection conditions from the chart, dimensions and trace similarity. This does not give the level images or the estimates on the resulting family.
