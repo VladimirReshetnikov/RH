@@ -18482,6 +18482,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneMotion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneSource
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePulledIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameIndexCongruence
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBoundIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
