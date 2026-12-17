@@ -7635,3 +7635,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Evaluate a constant change of columns
 
 [The determinant action after monic reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScalarAction.lean) is scalar for every padding width. [Changing every coefficient slice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphSlices.lean) by the same matrix preserves the degree bound. [Evaluation of the resulting table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalGraphEvaluation.lean) is the matrix product in either orientation, including when the inner dimension is zero.
+
+## Eliminate the two inverse certificates
+
+[The two preimages](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGraphUnits.lean) are obtained by dividing by the determinants of the graph matrix and its transpose. The bound on the single graph divisor supplies the two local inverse tests. The weighted columns and the forward determinant identity remain hypotheses of `graph_tests`. [The mixed table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexStacks.lean) uses the graph matrix on the selected block and a scalar polynomial on the auxiliary block.
