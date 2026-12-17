@@ -18859,6 +18859,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSquareZeroDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSquareZeroTrace
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSquareZeroProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGramReduction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutation

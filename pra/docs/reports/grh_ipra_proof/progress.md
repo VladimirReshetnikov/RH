@@ -5649,3 +5649,7 @@ The [ordinary tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTh
 ## Trace vanishing modulo any prime for a square-zero reduction
 
 If A is locally integral and A² vanishes modulo p, [its trace vanishes modulo p](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroTrace.lean). In Smith coordinates D = U A V and W = V⁻¹ U⁻¹ the matrix D W is similar to A while D W D is divisible by p. Each [diagonal entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroDiagonal.lean) of D W therefore has square divisible by p and is itself divisible by p. This includes p = 2 and arbitrary dimensions. Applying this to regular products and inverting the trace pairing remain to be done.
+
+## Detect square-zero regular matrices with the trace pairing
+
+Given a locally integral regular multiplication matrix A with A² divisible by p, the trace of C A B vanishes modulo p for [integral B and C commuting with A](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroProduct.lean). Test on each basis operator and each conjugate basis operator. This proves that [the trace Gram matrix times A](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGramReduction.lean) vanishes modulo p without assuming any field property. Recovering A requires a dual form integral at the chosen prime.
