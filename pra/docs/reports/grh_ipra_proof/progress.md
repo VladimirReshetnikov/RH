@@ -5633,3 +5633,7 @@ Suppose P² = P, AP = PA and P − A vanishes modulo p. For every M commuting wi
 ## Read a regular operator from one tensor factor
 
 Take a linear functional L on the first algebra with L(a) = 1 at its unit a. [Projecting onto the line of a](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorLine.lean) in the first factor fixes the tensor unit. A regular operator P commuting with that projection therefore sends the unit to a ⊗ y. [Its entire multiplication matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorBlock.lean) is I ⊗ R(y), with y read from that image by L ⊗ I. The calculation is independent of the field test.
+
+## A local criterion for adjoining a tensor factor
+
+Suppose B is a field and A has a linear functional taking the unit to one. If every regular idempotent in A ⊗ B is congruent modulo p to I ⊗ R(y) for some y in B, [exact commutation and restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorDescent.lean) express it as a repeated block, hence [as zero or one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorIdempotent.lean). For [bounded orders with first standard unit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorField.lean) this proves the field property from the one congruence condition. Producing these congruences remains open.
