@@ -7057,3 +7057,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Transport both coordinate tables and start with a zero pairing
 
 [The retained ranks act at both moduli](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTransport.lean). [Extend the payload](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRowPayload.lean) for the frame width and the norm. [Use a dual frame with the first rows zero](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixSplitFrame.lean) so the first pairing vanishes at the identity. [Propagate that vanishing to each listed inverse preserving the first line](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixFirstLine.lean) by transporting the pairing. This gives a sufficient criterion on the list, independent of its size or injectivity.
+
+## Construct the two action tables with their dual frames
+
+[The inverse of the identity preserves every vector](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixOriginLine.lean). [Build the dual table and its transport from the regular action](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixFrameLaws.lean) and then [supply the frame laws at the two moduli](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeFrames.lean) from the filtered enumeration. This includes the initial frame correction. The action on the rational ambient space is a separate input.
