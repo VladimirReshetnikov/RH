@@ -7542,3 +7542,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the preimage restriction for a level operator
 
 [Clearing a power followed by a change of lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerClearing.lean) costs at most the common single-step bound times one more than the exponent. [The column clearing matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPreimageRestriction.lean) generates exactly the integral preimage. Thus the lift test on this preimage gives the required test on a square source restriction.
+
+## Match the per-prime restriction to the effective index program
+
+[The local selector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedIndex.lean) uses the level preimage, the augmented minor or the identity according to the same tests as the effective index product. At the level, the degree and size inequalities convert the two single-step cost bounds into the level exponent. At a marked prime the input bound is on the modular kernel length. The remaining primes have zero allowance. The appropriate lift test is required in each branch.

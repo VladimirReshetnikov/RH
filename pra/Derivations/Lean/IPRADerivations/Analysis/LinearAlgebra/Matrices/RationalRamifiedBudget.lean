@@ -23,14 +23,17 @@ open RationalLocalClearing (integralTranslates integralWeights weightedSum integ
   localBudget localBudget_intertwine)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (value nonzero)
-open RationalScalarDeterminantGaussianEmbedding (determinant)
+open RationalPrimeValuation (value nonzero subst_value subst_nonzero)
+open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {U D D' : PTm 2}
     {p T d f H V F K m s β R A L P Z N y z z' G c v : PTm n}
 
 def pricedRestriction (p K s β : PTm n) :=
   integralRect p K s s ⋏ nonzero (determinant K s) ⋏ zle (value p (determinant K s)) (ZT.ofNat β)
+
+ipra_subst pricedRestriction [subst_integralRect,subst_nonzero,subst_determinant,zle,
+  subst_value,ZT.subst_ofNat]
 
 def weightedProjection (U : PTm 2) (p P v c m N y : PTm n) :=
   integralWeights p v N ⋏ matEq (scaleMat c P m m) (weightedSum U v m N y) m m
