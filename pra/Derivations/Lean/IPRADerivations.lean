@@ -17716,6 +17716,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualEqualizer
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockBases
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTests
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockCaps
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedPool
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiscriminantCut

@@ -7399,3 +7399,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 `RationalMapData` is the certificate of the rational map on the inert side, as `RamifiedThetaData` is on the ramified side; both now pass to every lower precision and shorter length.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the five theorems; no clash of names in the tree (`name_gate.py`). Not yet cited in the blueprint sections.
+
+## Preserve the common column bound when summing over classes
+
+[The quadratic column bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCaps.lean) holds for a block sum with the same cap on every block, without a factor for the number of classes. [The rank and integrality conditions can be checked in the same blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTestedBlocks.lean). [The resulting basis provides the three inputs to selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTestedPool.lean) once the measurement metric agrees and the map in test coordinates meets its local budget.
