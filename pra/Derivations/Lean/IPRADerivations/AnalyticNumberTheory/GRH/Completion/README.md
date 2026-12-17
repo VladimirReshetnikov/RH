@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,371 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,372 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -59,6 +59,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use its computed allowance directly in selection](SpreadCyclicOrbitTests.lean) with level one greater than the scalar period.
 [Bound one global multiplier](SpreadIndexProduct.lean) for all primes and the exact source dimension.
 [Charge the graph determinant of the selected translates](SpreadIndexSelection.lean) at the actual terminal loss.
+[Derive the uniform block estimates](SpreadIndexLocalTests.lean) from local tests on one shared source and projection.
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.

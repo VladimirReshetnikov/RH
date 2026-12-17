@@ -7574,3 +7574,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Apply the terminal loss to the selected determinant
 
 [The determinant divisor of the measured greedy basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyDivisor.lean) divides the common multiplier raised to the step count. The block tests quantify over primes inside iPRA while keeping the selected columns fixed. [For the actual translate count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSelection.lean) this proves the power bounds at the index charge and at three losses per target dimension, assuming the uniform local tests and the comparison for the bit rate.
+
+## Establish the block estimates under the prime binder
+
+[The local matrix tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLocalTests.lean) suffice for the uniform budgets of the greedy selection. The frames, weighted projection identity, and lift and restriction witnesses may depend on the prime. The source list, action, projection, and measurement being estimated are fixed throughout.
