@@ -7867,3 +7867,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Reusable bounds on crossed Gram determinants
 
 [Permutation prefix counts](../../../Derivations/Lean/IPRADerivations/Foundations/RuntimePermutationPrefix.lean) now live in Foundations. The [crossed Gram matrix](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedGram.lean), [two ranges of column weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedShort.lean) and [weighted determinant](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalWeightedDeterminant.lean) are in Analysis. The existing terminal computations import these theorems.
+
+## Polynomial bases and mixed changes in Analysis
+
+[Scalar extensions](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialBasis.lean), [mixed right changes](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalMixedColumns.lean) and [the resulting coefficient tests](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedMixedColumns.lean) are independent of the trace and prime schedules. The RH argument specializes them to its chosen graph and scalar factors.
