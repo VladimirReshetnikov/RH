@@ -6091,3 +6091,13 @@ The general statement is `scalar_adic_expansion`: c(X′) = Σ_{j<D} g(X′)^j �
 Not proved here: uniqueness of the digits, and the description of the residue map and of multiplication by X on the rows (the carry X^D = pU₀). The digits are in Y, not in the root W of f₀; the basis W^i·X^j of the E-module structure is a different array.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `adic_rows_at`, `scalar_image_eval_monic`, `scalar_image_eval_trunc`, `scalar_adic_step`, `scalar_adic_prefix`, `scalar_adic_expansion`, `packet_adic_rows`. `PolyAdicExpansion` was compiled into my cache for the import.
+
+## The residue map on the rows of an element
+
+[tower_residue_rows, tower_residue_row_at](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerRows.lean): for c = Σ_{j<D} X^j·d_j(Y) in the tower packet (`packet_adic_rows`), the residue in (ℤ/p)[y]/(f₀(y)^I) is
+
+    Σ_{j<I} f₀(y)^j · d_j(y),
+
+`towerEval` at f₀(y) of the first I rows, each the digit d_j evaluated at y, that is read modulo p. In the two-level array at address i + a·j the residue map drops the rows j ≥ I and reduces the digits modulo p. The rows beyond I drop because f₀(y)^I = 0 (`tower_eval_nilpotent`), and the map passes through the tower evaluation by `coeff_map_tower_eval`, a statement for every coefficient homomorphism that the row modules did not have. This joins the residue map on elements (`tower_residue_hom`) to the residue on rows (`TowerResidue.towerResidue`, which is `jetMap` of the first I rows).
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_map_tower_eval`, `tower_eval_nilpotent`, `tower_residue_rows`, `tower_residue_row_at`.

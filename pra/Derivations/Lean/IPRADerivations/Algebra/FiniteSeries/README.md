@@ -1886,3 +1886,11 @@ is Σ_j g(Y)^j·d_j(Y), its rows in the basis Y^i·g(Y)^j. `scalar_adic_step`,
 `scalar_adic_prefix`: the induction. `scalar_image_eval_monic`,
 `scalar_image_eval_trunc`: evaluation of transported scalar images. The
 expansion is `polyAdicPrefix`, carried out over the dual numbers.
+
+[TowerRows](TowerRows.lean): the residue map of the tower packet on rows.
+`tower_residue_rows`: the residue of an element c = Σ_{j<D} X^j·d_j(Y) in
+(ℤ/p)[y]/(f₀(y)^I) is the tower evaluation at f₀(y) of the first I rows,
+transported by the residue map; `tower_residue_row_at`: the transported row j
+is d_j(y), the digit read modulo p. `coeff_map_tower_eval`: a coefficient
+homomorphism commutes with `towerEval`. `tower_eval_nilpotent`: a tower
+evaluation at a point whose I-th power vanishes reads only the first I rows.
