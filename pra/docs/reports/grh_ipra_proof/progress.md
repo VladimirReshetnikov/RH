@@ -6405,3 +6405,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Select the two halves of the bordered list
 
 [directSum_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDirectPairing.lean) splits a bilinear pairing of two rectangular direct sums. [signed_halves](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSignedHalves.lean) selects each list together with its own final block, reversing the sign only on the list. The two selections have identity inner products and zero mixed inner product. The form on their images and the determinant of the mixed pairing still need to be calculated.
+
+## Reduce the bordered determinant to one mixed minor
+
+[signed_border](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalHalfBorder.lean) reads the added border on the first half and proves its mixed contribution vanishes. [paired_border_square](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairedBorderSquare.lean) obtains the full determinant magnitude from one self-pairing cancelled by the border and one mixed determinant magnitude. [list_halves](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalListHalves.lean) identifies the selected columns with the restrictions used by the subframe minor. Both pairing calculations for those restrictions remain to be supplied.

@@ -18446,6 +18446,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartPairRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDirectPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedHalves
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHalfBorder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairedBorderSquare
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalListHalves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
