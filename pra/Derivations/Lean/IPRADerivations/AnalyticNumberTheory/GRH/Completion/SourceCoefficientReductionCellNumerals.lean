@@ -54,7 +54,7 @@ open TerminalSourceFamilyShapeReading
 open TerminalSourceFamilyTable (columns rowColours columnColours)
 
 open private vectorStack from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+  IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 open private prefixOrdinals labelMatrix codedFactor from
   IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagram
 open private fibreWord from

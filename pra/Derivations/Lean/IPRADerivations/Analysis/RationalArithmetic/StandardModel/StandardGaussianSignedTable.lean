@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalIntegralCoefficientCertificate
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSignedTable
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Foundations.NumeralPrimes
 

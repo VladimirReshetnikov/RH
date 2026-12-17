@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionVisible
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSignedScalar
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 
 /-! The stored permutation sign represents the Gaussian Leibniz sign at the full lift precision. -/
 

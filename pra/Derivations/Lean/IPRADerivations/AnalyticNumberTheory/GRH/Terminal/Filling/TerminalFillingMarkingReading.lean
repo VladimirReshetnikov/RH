@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 
 /-!
 # Compile finite filling families for the original diagram

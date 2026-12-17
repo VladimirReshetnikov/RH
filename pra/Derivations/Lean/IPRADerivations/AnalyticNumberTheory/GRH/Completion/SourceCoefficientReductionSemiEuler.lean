@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotConvolution
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSignedScalar
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 import IPRADerivations.Analysis.Polynomials.Elimination.RowReduction.GaussianRationalRowElimination
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 

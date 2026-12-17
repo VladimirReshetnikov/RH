@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalTargetMetricAction
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 
 /-!
 # The target metric pairing in the same finite algebra

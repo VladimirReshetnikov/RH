@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingFillingReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 
 /-!
 # The recursive family of bordered source filling words

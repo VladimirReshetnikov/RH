@@ -1,4 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantDivisors
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSignedScalar
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSignedTable
 
 /-! Compatibility import for the shared determinant divisibility results. -/

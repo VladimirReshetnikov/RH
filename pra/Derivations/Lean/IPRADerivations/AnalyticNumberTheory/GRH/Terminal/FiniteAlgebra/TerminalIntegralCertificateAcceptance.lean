@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalIntegralCoefficientCertificate
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianValueEquality
 
 /-!

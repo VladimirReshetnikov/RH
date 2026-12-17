@@ -7221,3 +7221,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Move the local test to the action on the filling rows
 
 [Apply a class change of coordinates to the actual marked columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassAction.lean). If the change has a right inverse, the columns still span. For a coordinate action A and a filling action E satisfying F A = E F, the length estimate uses only the entries of E and the filled polynomial bound. An integral composite L E suffices for the local test on the selected basis. This permits cancellation of denominators. The exact cost on the rectangular list reduces to the cost of the coordinate map composed with A. Constructing the required class actions and proving their bounds are still necessary.
+
+## Share the signed table reader and its interpretation
+
+[Encode a finite table of signed integers and recover its entries in the standard model](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/StandardModel/StandardGaussianSignedTable.lean). [The relation between scalar and signed pair readings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSignedTable.lean) now lives beside the object-language table. The certificate construction stays in the filling application.

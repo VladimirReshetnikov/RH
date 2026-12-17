@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalThetaCoordinateSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalThetaKernelBranch
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 
 /-!
 # Assemble the actual finite kernel paths of a target lift coordinate

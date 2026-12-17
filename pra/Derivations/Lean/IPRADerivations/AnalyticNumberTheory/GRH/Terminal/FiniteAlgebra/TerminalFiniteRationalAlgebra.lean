@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.Algebra.Algebra.Rat
 
