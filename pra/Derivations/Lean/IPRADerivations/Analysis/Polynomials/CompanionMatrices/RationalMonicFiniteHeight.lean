@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMonicFiniteHeight
 
 open_ipra
-open RationalMonicScalarNorm (norm multiplicationMatrix)
+open RationalMonicScalarNorm (norm multiplicationMatrix embeddedMatrix norm_nonzero_of_full_rank)
 open RationalMonicPlaceBudget (degree exponent localBound norm_place_budget)
 open RationalMonicBalancedPlaceProfile (profile positiveRamification profile_exponent_sum)
 open RationalMonicPlaceProfile (profileCheck exponentSum)
@@ -85,6 +85,25 @@ def primeCertificates (F G T W N S m : PTm n) : Fm PTm n := .all
     placeCertificate (Syn.shift F) (Syn.shift G) (entry (Syn.shift W) (var 0)) (var 0)
       (Syn.shift S) (Syn.shift m) (signedCap (Syn.shift T) (var 0)))
 
+/-- Full rank of the multiplication matrix gives a nonzero norm. -/
+theorem nonzero_of_rank (F G m : PTm n)
+    (rank : Γ ⊢[PRAAx] GaussianRationalRankNullityCriterion.rank (embeddedMatrix F G m) m m ≐ m) :
+    Γ ⊢[PRAAx] nonzero (norm F G m) :=
+  RationalDeterminantPrimeProduct.determinant_numerator_positive (multiplicationMatrix F G m) m
+    (norm_nonzero_of_full_rank F G m rank)
+
+#print axioms nonzero_of_rank
+
+/-- The valuation bound from the local certificates alone. -/
+theorem signed_of_certificates (F G T W N S m : PTm n)
+    (hl : Γ ⊢[PRAAx] primeCertificates F G T W N S m) :
+    Γ ⊢[PRAAx] signedBounds T N (norm F G m) S m := by
+  unfold signedBounds
+  ipra_enter [hi,hp] using [RationalMonicScalarNorm.subst_norm]
+  exact place_certificate_sound _ _ _ _ _ _ _ hp ((hl.allOpen.wk.wk.impE hi).impE hp)
+
+#print axioms signed_of_certificates
+
 /-- Aggregate the checked local place presentations and the supplied
 archimedean upper bound on the actual rational power of the monic norm. -/
 theorem norm_finite_height (F G T W N S m A B : PTm n)
@@ -95,14 +114,7 @@ theorem norm_finite_height (F G T W N S m A B : PTm n)
       (A * denominatorOf (power (norm F G m) S))) :
     Γ ⊢[PRAAx] le (B * denominatorProduct (powerCaps T N m) N)
       (A * numeratorProduct (powerCaps T N m) N) := by
-  apply signed_rational_height _ _ _ _ _ _ _ hx hc ?_ ha
-  refine .allI (.impI (.impI ?_))
-  let p : PTm (n+1) := var 0
-  let Δ := prime p :: lt p (Syn.shift N) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] placeCertificate (Syn.shift F) (Syn.shift G) (entry (Syn.shift W) p) p
-      (Syn.shift S) (Syn.shift m) (signedCap (Syn.shift T) p) := .impE (.impE hl.allOpen.wk.wk Prf.hyp1) Prf.hyp0
-  simpa only [Δ,p,Syn.shift,RationalMonicScalarNorm.subst_norm] using
-    place_certificate_sound _ _ _ _ _ _ _ Prf.hyp0 h
+  exact signed_rational_height _ _ _ _ _ _ _ hx hc (signed_of_certificates F G T W N S m hl) ha
 
 theorem norm_finite_height_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 9
     (nonzero (norm (var 0) (var 1) (var 6)) ⟶

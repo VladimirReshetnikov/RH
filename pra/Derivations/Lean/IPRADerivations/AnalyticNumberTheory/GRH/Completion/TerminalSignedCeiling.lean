@@ -76,8 +76,7 @@ open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianPositiveRationalLogarithm (source logF)
 open RationalGaussianEmbedding (embed)
 open RationalIntegerNormalization (normalize)
-open RationalMonicScalarNorm (norm multiplicationMatrix embeddedMatrix norm_nonzero_of_full_rank)
-open RationalPrimeValuation (nonzero)
+open RationalMonicScalarNorm (norm embeddedMatrix)
 open RationalValueBounds (upper_congr upper_mono upper_two_errors_same)
 open TerminalCompletionCeilingHeight (archimedeanCharge)
 open TerminalCompletionCeilingLogarithm
@@ -87,8 +86,6 @@ open TerminalCompletionHeightLogarithm (completion_height_logarithm_split)
 open TerminalSignedHeight (support clock archimedean reading)
 open private original_logarithm_charge_sum from
   IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionCeilingHeight
-open private place_certificate_sound from
-  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicFiniteHeight
 
 local notation "logData" => GaussianPositiveRationalLogarithm.data
 
@@ -106,22 +103,7 @@ def capDen (D k r pCap : PTm n) (a e : ZT n) : PTm n :=
   ceilingDenominator constantF (capRadius D (completionExponent k r a e))
     (embed (normalize (completionExponent k r a e) D)) pCap
 
-/-- Place certificates give the signed upper bounds for the valuations of the norm. This is the
-step of `RationalMonicFiniteHeight.norm_finite_height` that uses the certificates. -/
-theorem signed_of_certificates (F G T W N S m : PTm n)
-    (hl : Γ ⊢[PRAAx] RationalMonicFiniteHeight.primeCertificates F G T W N S m) :
-    Γ ⊢[PRAAx] signedBounds T N (norm F G m) S m := by
-  refine .allI (.impI (.impI ?_))
-  let p : PTm (n+1) := var 0
-  let Δ := LeanProofs.IPRA.AnalyticNumberTheory.Primes.prime p :: lt p (Syn.shift N) ::
-    Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] RationalMonicFiniteHeight.placeCertificate (Syn.shift F) (Syn.shift G)
-      (LeanProofs.IPRA.Foundations.MasterCertificate.entry (Syn.shift W) p) p (Syn.shift S)
-      (Syn.shift m)
-      (LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductHeight.signedCap (Syn.shift T) p) :=
-    .impE (.impE hl.allOpen.wk.wk Prf.hyp1) Prf.hyp0
-  simpa only [Δ,p,Syn.shift,RationalMonicScalarNorm.subst_norm] using
-    place_certificate_sound _ _ _ _ _ _ _ Prf.hyp0 h
+export RationalMonicFiniteHeight (signed_of_certificates nonzero_of_rank)
 
 /-- A root product bound is the archimedean bound of the norm. -/
 theorem archimedean_of_roots (F G m S U V K : PTm n)
@@ -129,13 +111,6 @@ theorem archimedean_of_roots (F G m S U V K : PTm n)
     (roots : Γ ⊢[PRAAx] rootProductBounds (embeddedMatrix F G m) m U V K) :
     Γ ⊢[PRAAx] archimedean (norm F G m) S U V :=
   RationalMonicArchimedeanBound.norm_power_bound F G m S U V K hm hv roots
-
-/-- Full rank of the multiplication matrix gives a nonzero norm. -/
-theorem nonzero_of_rank (F G m : PTm n)
-    (rank : Γ ⊢[PRAAx] GaussianRationalRankNullityCriterion.rank (embeddedMatrix F G m) m m ≐ m) :
-    Γ ⊢[PRAAx] nonzero (norm F G m) :=
-  RationalDeterminantPrimeProduct.determinant_numerator_positive (multiplicationMatrix F G m) m
-    (norm_nonzero_of_full_rank F G m rank)
 
 /-- **The sampled reading at the exponential ceiling.** The ceiling payment and the comparison of
 the named logarithm of the finite cap product with the signed budget, less the archimedean charge,

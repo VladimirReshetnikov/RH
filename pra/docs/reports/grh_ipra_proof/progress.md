@@ -7662,3 +7662,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Use one local basis for the signed table
 
 [The bounded ordinary test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexExceptions.lean) leaves only exceptional primes for the mixed proof. [The selected graph](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPlaces.lean) supplies the divisor bound at those primes. [The signed comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSignedFrame.lean) can now use any verified local basis, since the corrected norm, cutoff and fees do not depend on that choice.
+
+## Use the same local certificate proof for monic norms
+
+[The finite-height library](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFiniteHeight.lean) now supplies the signed valuation bounds separately from the Archimedean comparison. It also derives nonvanishing of the rational norm from full rank. The signed determinant argument reuses both results.
