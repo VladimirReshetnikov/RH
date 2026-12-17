@@ -5797,3 +5797,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Derive the mixed pairing and linearity from the two frame checks
 
 [chart_comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartComparison.lean) uses the two motions in one chart. Their individual volume bounds may differ. The first motion is an isometry for a nonsingular metric, so the transition equation implies that the transition is block linear. The proof also recovers linearity of the second image and kernel maps and supplies both corrections in the difference identity. The image, kernel and transition equations still need witnesses.
+
+## Use a common chart at each mixed pair in the ordinary orbit calculation
+
+[orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) uses [mixed_from_common](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean) to generate the comparison at every retained mixed pair. This specialization requires the two motions to use the same coordinates for the ambient space. The two sets of column coordinates may differ. The transition, trace metric, image and kernel equations together imply the required pairing identity and block linearity. The general theorem for independent charts is still available. Constructing the lattice maps and proving the count and cost bounds remain open.
