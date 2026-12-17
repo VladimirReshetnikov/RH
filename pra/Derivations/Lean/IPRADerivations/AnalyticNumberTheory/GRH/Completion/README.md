@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,359 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,360 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -48,6 +48,7 @@ The [two lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagra
 [The binary residue](OrdinaryTraceCycles.lean) is proved for every pair of exponents. The field and order proofs then reduce to four odd cycles.
 [The ordinary trace tables](OrdinaryTraceRealization.lean) form a field and supply the marked order data for every pair of exponents.
 [At the ordinary level](OrdinaryTraceLevel.lean) the dimension equals twice the full place count. Both choices of row have the required order data when the row count matches.
+[The common trace metric](OrdinaryTraceMetric.lean) supplies symmetry, positive pivots and integrality for both frame lists in [the orbit estimate](OrdinaryQueryOrbitMoments.lean).
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.

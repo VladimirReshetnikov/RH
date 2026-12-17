@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
@@ -10,6 +11,7 @@ to each retained row. Check the norm of each nonzero term
 once over the union of both masks. Both trace diagrams start from
 the original lift matrices. The selected terms determine the integral
 cuts, and the diagonal index can be checked before the basis changes.
+Both lists use the integral trace metric at the ordinary conductor.
 The reference moments supply positivity of the class count and the
 computed ranges supply positivity of the mark count for empty masks too. -/
 
@@ -46,17 +48,18 @@ open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_rig
 open LeanProofs.IPRA.Foundations.FilteredTriples (count out row col)
 
 open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
-open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral (integerMatrix)
+open OrdinaryTraceOrder (levelMetric level_metric)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (p₁ p₂ : TraceDiagram 2) (cuts : Cut 2)
     (lifts : TraceDiagram.Mixed 2) (frames : TraceDiagram.Diagonal 2)
-    (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices) (W₀ : PTm 1)
+    (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes extra₁ extra₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
+    let W₀ := levelMetric X
     let j := movingOrder t
     let b := cofinalBase σ X j
     let M := progressionModulus σ.leftModulus σ.twist X
@@ -111,13 +114,12 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
-      symmetric W₀ (two*f) ⟶ positivePivots W₀ (two*f) ⟶ integerMatrix W₀ (two*f) ⟶
       A₁.checks D₁ S true tag X₀ mask err.mixed.label err.mixed.rates.d
         H s N B l w₀ μ (pairT c₁ e₁) M₀ Y W₀ b (succ ρ) f ⟶
       A₂.checks D₂ S false tag X₀ mask' diag.diagonal.label diag.diagonal.rates.d
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
-  intro σ X j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
+  intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
     mask mask' I I' μ ν c₁ c₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
   have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
     tag X₀ G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ hN
@@ -125,7 +127,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have places : fullCount σ.leftModulus X = f :=
     congrArg (fun a => fullCount a X) (query_modulus r)
   ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,mix,same,cap,coord,prices,labels,mom,
-    sw,pw₀,iw,firstWords,secondWords] with [target,bound]
+    firstWords,secondWords] with [target,bound]
   have pos := Common.one_le_mul R classes
     (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
   have arithmetic := (((((bound.impE geom).impE counts).impE hs).impE hp).impE pos).impE hv
@@ -151,6 +153,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have start := (((target.impE geom).impE counts).impE order).impE hs
   have orbit := (((((start.impE hp).impE tr₁).impE tr₂).impE adj).impE other).impE hv
   have rates := (orbit.impE lo).impE hi
+  ipra_obtain ⟨sw,pw₀,iw⟩ := level_metric X
   refine ((((((((rates.impE ?_).impE ?_).impE labels).impE mom).impE sw).impE pw₀).impE iw).impE
     firstWords).impE secondWords
   · unfold MomentParameters.identityAmount MomentParameters.cost at ls

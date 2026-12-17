@@ -5757,3 +5757,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Match both trace diagrams to the ordinary place count
 
 [OrdinaryTraceLevel](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceLevel.lean) takes the two exponents from the field and place-period functions. At the ordinary conductor q the resulting tables have dimension twice the place count, 3q dual rows and scale 9239q/2. For a row with this place count, row_order proves the first clause of the lift geometry for both the mixed and diagonal comparisons. This leaves the two geometric lifts, block form, embedding, positivity, frame comparisons and weight requirements.
+
+## Supply the common metric of the two frame lists
+
+[Every bounded trace order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrderMetric.lean) has a symmetric integral trace form with positive pivots. [The ordinary metric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceMetric.lean) is computed at twice the full place count. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now uses this matrix for both lists and discharges the three hypotheses on it. The two list checks still have to hold with this choice.

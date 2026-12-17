@@ -18896,6 +18896,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutatio
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoFixedLine
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrderField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrderMetric
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorLine
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorIdempotent
