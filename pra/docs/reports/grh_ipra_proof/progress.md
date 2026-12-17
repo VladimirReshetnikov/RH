@@ -6861,3 +6861,11 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Use sign laws at the original indices without selecting representatives
 
 [Groups of matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupVanish.lean) vanish if each nonzero term forces its own group to vanish. [The trace specialization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenGroupSigns.lean) requires a sign law for the group sum at that term's first failed probe. Any bounded partition suffices for the total. Using the actual action labels gives equality on individual pieces as well. No representatives or extra geometry are needed. The sign law for the chosen groups remains an input.
+
+## The split primes of the same quadratic field
+
+[neg_sign_reciprocal](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/QuadraticSplitting.lean) is (−q/p) = (p/q) in the library's sign bits: for a prime q ≡ 3 (mod 4) and an odd prime p ≠ q, both terms, `signBit p ((p−1)q) = signBit q p`. The proof takes the sign of p − 1 from the first supplementary law and the sign of q from reciprocity in its two class forms, and multiplies them with `sign_mul_zz`, `sign_mul_zo`, `sign_mul_oz`, `sign_mul_oo`, which restate `ResidueCharacter.rb_mul` for the sign bit.
+
+`root_of_residue`: if p is a square modulo q, some x < p has p ∣ x² + q. The witness is the bounded search for a square root of (p−1)q. `nonresidue_of_noRoot` is the converse of `noRoot_of_nonresidue`. So for such q the primes p at which X² + q has a root are exactly the squares modulo q, as a statement about a prime given by a term. The statement gives a root modulo p only; the lift to a prime power and its use in the ordinary case are not part of it.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the seven theorems.
