@@ -7327,3 +7327,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Recover a rational substitution by testing the image on a grid
 
 [Matrix equality follows from equality on the power columns of the integer grid](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixGrid.lean). Given a section of the original matrix, [separate Gaussian witnesses at the grid points give a single rational substitution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGridSubstitution.lean). [The rational image of the marked generators](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisImageValue.lean) gives the required evaluations on powers and on arbitrary label assignments.
+
+## Obtain a common rational basis from a matrix per colour
+
+[The simultaneous assignment and the grid theorem construct the coefficient map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisColourSubstitution.lean). [The basis depends only on the source cell and the chosen colour matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisColourColumns.lean). Full rank and bounded entries in the fibres give full rank and bounded column lengths. At each prime it suffices to check the products of the original matrices with the local tests. This result concerns rational matrices. A uniformly short choice for the arithmetic application over a CM field still needs proof.

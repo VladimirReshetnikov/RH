@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,350 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,352 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -40,6 +40,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Evaluate all increasing rows with a common column of monomials](SpreadBasisIncreasingValue.lean).
 [Evaluate at powers of a single number](SpreadBasisPowerValue.lean). [Shared labels determine local coordinates](SpreadBasisFibreLabel.lean) and [one matrix per colour defines a simultaneous assignment](SpreadBasisFibreAssignment.lean).
 [Read the evaluations from the rational image of the marked generators](SpreadBasisImageValue.lean).
+[One rational matrix per colour induces a coefficient substitution](SpreadBasisColourSubstitution.lean). [The resulting common basis](SpreadBasisColourColumns.lean) has full rank, bounded column lengths and local tests in the original fibres.
 [The cyclic orbit test](SpreadCyclicOrbitTests.lean) accepts rectangular short spanning lists. For a scaled isometric measurement, one input length bound suffices for all translated images.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.
