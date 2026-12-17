@@ -6597,3 +6597,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Combine successive column tests in iPRA
 
 [image_iff_annihilator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageAnnihilator.lean) tests the image by the complementary projection of an inner inverse. [extend_kills and of_test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailAnnihilator.lean) let a fixed left annihilator follow a flag through different representations of shared columns. In particular the next block may use the earlier ones as free coordinates.
+
+## Derive both mixed image tests from individual flag positions
+
+[tail_of_steps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagBlocks.lean) uses bounded induction on the number of blocks and one left annihilator. Each new block may use the opposite prefix up through that position. [tests_of_steps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagSteps.lean) takes the final block separately and converts the block count to the rational width used by the shared cell. Occurrences at the actual positions and the nonzero minor still require proofs.
