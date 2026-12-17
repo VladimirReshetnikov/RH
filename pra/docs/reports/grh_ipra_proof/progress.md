@@ -7690,3 +7690,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Use the projected moments in the cutoff comparison
 
 [The orbit version of the cutoff inequality](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitComparison.lean) derives the degree bound and the greedy selection from the source shape, the two projected moments, the orbit tests and the prime tests. It uses the period of the chosen prime. The arithmetic source and orbit data, finite-place comparisons, frame estimates and three geometric inequalities remain to be constructed.
+
+## Connect the orbit test to both ordinary RH queries
+
+[One arithmetic test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexWitness.lean) computes the period, rank and measured columns from the proposed matrices, source and frame. [The ordinary queries](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbit.lean) supply the moduli, divisibility and discriminant estimates. `rh_of_supplied_orbits` takes two derivations of this test under their supply guards. `rh_of_orbit_models` instead permits the witnesses to depend on a generated model and dominating point. Both results are conditional. Constructing the witnesses and verifying the test remain open.
