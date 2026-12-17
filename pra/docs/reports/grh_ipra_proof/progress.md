@@ -6621,3 +6621,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Recover common columns at the first dependent prefix
 
 [zero_of_independent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixKernel.lean) tests independence of two prefixes by the kernel of their signed concatenation. [prefix_collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixCollision.lean) extracts a common pair from a nonzero family of kernel columns after adjoining a block. If both last rows vanished, the relation would already lie on the shorter independent prefix.
+
+## Supply field coefficients at the change in prefix independence
+
+[projection_nontrivial](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldKernelProjection.lean) transfers nontriviality from the rational kernel to the field projection. [field_collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPrefixCollision.lean) splits that projection at the first dependent prefix and reads a whole field row without choosing a nonzero column.

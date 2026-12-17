@@ -18550,6 +18550,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFieldRowInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPrefixKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPrefixCollision
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFieldKernelProjection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFieldPrefixCollision
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
