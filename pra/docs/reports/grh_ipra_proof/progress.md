@@ -7526,3 +7526,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Pay for a source restriction and an integral weighted projection
 
 [An integral combination of translated actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedTranslates.lean) preserves the target lattice. To impose a source restriction with basis U after an integral map W, [clear the columns of the product of the inverse of U with W](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictionCarry.lean). The new determinant valuation is at most that of U, and the restricted image comes with explicit integral coordinates.
+
+## Charge one source index after ramification
+
+[The restricted test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedClearing.lean) is applied to the cleared cyclic differences. They satisfy the orbit equations and have integral coordinates in the chosen sublattice. [The translated budget](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedBudget.lean) uses a scaled projection given by integral weights and a scalar identity only after the cyclic differences. It charges the determinant valuation of the source restriction to each selected translate.
