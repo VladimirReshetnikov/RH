@@ -7972,3 +7972,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## The volume uses just the first column
 
 [Read a bounded prefix](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalStoredWeight.lean) from the common polynomial list at its full row stride. [The first right support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportFirst.lean) needs the local bound on just one original column before the graph change.
+
+## One stored basis for both theta tables
+
+[The measured theta test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaBasis.lean) follows from the original common and auxiliary bounds, the templates for each side, scalar weight comparisons and the local frame bounds. The two changed supports share their addresses and inverse weight. The volume correction still uses the original first column.
