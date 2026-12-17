@@ -28,30 +28,49 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {p T d f H V F U m s X B β : PTm n}
 
-def restrictedAt (p H V F U m s X : PTm n) :=
-  Fm.all (integralRect (Syn.shift p) (var 0) (Syn.shift s) (Syn.shift s) ⟶
+def restrictedAt (p H V F U m s k X : PTm n) :=
+  Fm.all (integralRect (Syn.shift p) (var 0) (Syn.shift k) (Syn.shift s) ⟶
     matEq (matMul (Syn.shift F) (Syn.shift X) (Syn.shift s) (Syn.shift s) (Syn.shift s))
-      (matMul (Syn.shift U) (var 0) (Syn.shift s) (Syn.shift s) (Syn.shift s))
+      (matMul (Syn.shift U) (var 0) (Syn.shift s) (Syn.shift k) (Syn.shift s))
       (Syn.shift s) (Syn.shift s) ⟶
     integralRect (Syn.shift p) (matMul (matMul (Syn.shift H) (Syn.shift V) (Syn.shift m)
       (Syn.shift m) (Syn.shift s)) (Syn.shift X) (Syn.shift m) (Syn.shift s) (Syn.shift s))
       (Syn.shift m) (Syn.shift s))
 
-def onRamified (p H V F U T m s d f : PTm n) :=
+/-- The image of the k given columns contains the source coordinates
+of the ramified inputs on which the test is required. -/
+def onGenerated (p H V F U T m s d f k : PTm n) :=
   Fm.all (joint (Syn.shift T) (Syn.shift s) (Syn.shift d) (Syn.shift f) (var 0) (Syn.shift s) ⟶
     restrictedAt (Syn.shift p) (Syn.shift H) (Syn.shift V) (Syn.shift F) (Syn.shift U)
-      (Syn.shift m) (Syn.shift s) (var 0))
+      (Syn.shift m) (Syn.shift s) (Syn.shift k) (var 0))
+
+abbrev onRamified (p H V F U T m s d f : PTm n) :=
+  onGenerated p H V F U T m s d f s
 
 ipra_subst restrictedAt [Syn.shift_subst,Syn.subst_shift,subst_integralRect,subst_matEq,subst_matMul]
-ipra_subst onRamified [Syn.shift_subst,Syn.subst_shift,subst_joint,subst_restrictedAt]
+ipra_subst onGenerated [Syn.shift_subst,Syn.subst_shift,subst_joint,subst_restrictedAt]
 
-theorem ramified_at (h : Γ ⊢[PRAAx] onRamified p H V F U T m s d f)
+ipra_subst onRamified [subst_onGenerated]
+
+theorem ramified_at {k : PTm n} (h : Γ ⊢[PRAAx] onGenerated p H V F U T m s d f k)
     (hx : Γ ⊢[PRAAx] joint T s d f X s)
-    (hb : Γ ⊢[PRAAx] integralRect p B s s)
-    (he : Γ ⊢[PRAAx] matEq (matMul F X s s s) (matMul U B s s s) s s) :
+    (hb : Γ ⊢[PRAAx] integralRect p B k s)
+    (he : Γ ⊢[PRAAx] matEq (matMul F X s s s) (matMul U B s k s) s s) :
     Γ ⊢[PRAAx] integralRect p (matMul (matMul H V m m s) X m s s) m s := by
-  ipra_specialize h at X as good with [hx] using [onRamified,subst_joint,subst_restrictedAt]
+  ipra_specialize h at X as good with [hx] using [onGenerated,subst_joint,subst_restrictedAt]
   ipra_elim good at B with [hb,he] using [restrictedAt,subst_integralRect,subst_matEq,subst_matMul]
+
+theorem ramified_of_factor {k l K D : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] onGenerated p H V F U T m s d f k)
+    (hd : Γ ⊢[PRAAx] integralRect p D k l)
+    (eq : Γ ⊢[PRAAx] matEq K (matMul U D s k l) s l) :
+    Γ ⊢[PRAAx] onGenerated p H V F K T m s d f l := by
+  unfold onGenerated restrictedAt
+  ipra_enter [hx,hb,he] with [hp,h,hd,eq] using
+    [LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_prime,subst_onGenerated,
+      subst_integralRect,subst_joint,subst_matEq,subst_matMul]
+  have e := matEq_trans he (matEq_trans (matMul_congr_left _ _ _ _ eq) (matMul_assoc _ _ _ _ _ _ _))
+  exact ramified_at h hx (integralRect_matMul _ _ _ _ _ _ hp hd hb) e
 
 theorem localMap_apply (H V D F C m s : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (localMap H (matMul V D m s s) F m s) C m s s)
@@ -85,6 +104,7 @@ theorem ramified_cost (hp : Γ ⊢[PRAAx] prime p)
   exact integralRect_congr_matEq _ _ _ _ _ hp (wellFormedRect_matMul _ _ _ _ _)
     (localMap_apply H V D F C m s) ok
 
+#print axioms ramified_of_factor
 #print axioms ramified_at
 #print axioms ramified_cost
 
