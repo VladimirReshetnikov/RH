@@ -6297,3 +6297,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Apply the retained minor and zero term to the ordinary source tests
 
 [source_of_lower_cell](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLowerCell.lean) proves the exact sourceTests used on either side of [latticeDataAt](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean). The input cut has zero term and minor N^h times the original leading magnitude. The action, shared columns, initial nonvanishing, isometry, integrality and the identification of the reduced product and its adjoint are hypotheses. The construction of the reduced motion and its index comparison are still needed.
+
+## Split the retained index at an intermediate lattice
+
+[coordinate_magnitude](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameBasisChange.lean) compares two split integral bases using mutually inverse transition matrices. [index_of_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameIndexProduct.lean) factors the index of independent integral columns B = P Q in their saturation into the index of P in its saturation and the index of B in P. The columns of P may be redundant. This supplies the first separation needed for the retracted isotropic lists. The two row indices still need to be compared with the column selection factor.
