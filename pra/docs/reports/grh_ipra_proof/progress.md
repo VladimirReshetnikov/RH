@@ -7968,3 +7968,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 Not done: a unit U₀ that is not a scalar; divided-power tables.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## The volume uses just the first column
+
+[Read a bounded prefix](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalStoredWeight.lean) from the common polynomial list at its full row stride. [The first right support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportFirst.lean) needs the local bound on just one original column before the graph change.
