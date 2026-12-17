@@ -1298,3 +1298,14 @@ the argument through j (`table_power_agree`, `table_taylor_agree`, `eval_table_a
 [CurveThetaRestriction](CurveThetaRestriction.lean): the theta test of a curve at table length N
 restricts to every length i ≤ N, with the constant replaced by its restriction
 (`curve_theta_restrict`).
+
+[TableCoefficientMap](TableCoefficientMap.lean): a coefficient homomorphism from the packet of c to
+the packet of b, with b.N ≤ c.N, induces the ring homomorphism `coefficientMap : Carrier c →+* Carrier b`;
+its values on classes, constants and slopes.
+
+[TableEvaluationMap](TableEvaluationMap.lean): the entrywise map commutes with table powers, Taylor sums,
+table evaluations and the derivative of a coefficient list (`jet_map_table_power`, `jet_map_eval_table`,
+`jet_map_poly_derivative`).
+
+[CurveThetaTestMap](CurveThetaTestMap.lean): the theta test of a curve is carried by a coefficient
+homomorphism to the theta test of the image curve, between two moduli (`curve_theta_map`).

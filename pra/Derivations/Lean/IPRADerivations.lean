@@ -980,6 +980,7 @@ import IPRADerivations.Algebra.DividedPowers.ThetaQuotientCorrection
 import IPRADerivations.Algebra.DividedPowers.ThetaPolynomialTest
 import IPRADerivations.Algebra.DividedPowers.CurveThetaQuotient
 import IPRADerivations.Algebra.DividedPowers.CurveThetaRestriction
+import IPRADerivations.Algebra.DividedPowers.CurveThetaTestMap
 import IPRADerivations.Algebra.DividedPowers.ThetaRationalMap
 import IPRADerivations.Algebra.DividedPowers.ThetaDenominator
 import IPRADerivations.Algebra.PolynomialTop
@@ -1175,6 +1176,8 @@ import IPRADerivations.Algebra.DividedPowers.CurveNinthPolynomial
 import IPRADerivations.Algebra.DividedPowers.CurveNinth
 import IPRADerivations.Algebra.DividedPowers.SepticSquareResidue
 import IPRADerivations.Algebra.DividedPowers.TableMap
+import IPRADerivations.Algebra.DividedPowers.TableCoefficientMap
+import IPRADerivations.Algebra.DividedPowers.TableEvaluationMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
 import IPRADerivations.Algebra.DividedPowers.TableDerivative
