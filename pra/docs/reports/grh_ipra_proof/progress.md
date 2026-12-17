@@ -7658,3 +7658,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Obtain the power-basis test from the original column maps
 
 [Weighted integrality of a mixed stack](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedColumns.lean) uses a single graph matrix for all its selected columns. [The local theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedLocal.lean) applies to both stacks at once. The remaining column inputs are the integral modulus, the two weighted slice maps and integrality of the two families of auxiliary products. Volume, gamma and the single graph price are separate inputs.
+
+## Use one local basis for the signed table
+
+[The bounded ordinary test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexExceptions.lean) leaves only exceptional primes for the mixed proof. [The selected graph](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPlaces.lean) supplies the divisor bound at those primes. [The signed comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSignedFrame.lean) can now use any verified local basis, since the corrected norm, cutoff and fees do not depend on that choice.

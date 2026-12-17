@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,387 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,389 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -69,6 +69,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Construct both determinant preimages](SpreadIndexGraphUnits.lean) from that divisor and [change the selected and auxiliary columns](SpreadIndexStacks.lean) at their common width.
 [Evaluate both mixed changes](SpreadIndexMixedChange.lean), [recover the determinant identity](SpreadIndexMixedIdentity.lean) from volume and gamma, and [apply the inverse tests in the power basis](SpreadIndexGraphLocal.lean).
 [Control the auxiliary products](SpreadIndexAuxiliary.lean) and [map every selected coefficient slice](SpreadIndexMixedColumns.lean) to [verify the local test](SpreadIndexMixedLocal.lean) for the original corrected action.
+[Use a common power basis](SpreadIndexExceptions.lean) at every prime and [verify the assigned charge table](SpreadIndexPlaces.lean) for the selected graph.
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
