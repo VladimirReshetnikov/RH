@@ -5705,3 +5705,7 @@ Take a left multiplier S and an integral row L with S ≡ S(aL) modulo p, where 
 ## Construct a complementary factor from the orbit identity
 
 With V = Uˢ, let S be the geometric sum of U of length s times the sum of all proper prefixes of the geometric sum of V of length p. [The two telescoping identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitFactor.lean) give (I − U)S = pI whenever the latter geometric sum is zero. The construction preserves regularity and integrality. [Matrix difference symmetry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDifferenceSymmetry.lean) allows either sign in entrywise valuation estimates. The concrete orbit identity, a unit entry, the rank-one congruence and nilpotence are still required.
+
+## Force every column of the complementary factor to agree modulo p
+
+If the standard columns are successive powers of U applied to the first column, [subtracting the j-th column of S from the first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitColumns.lean) applies S(I − Uʲ) to the first column. When S(I − U) = pI this is divisible by p because U is integral. Thus [the rank-one congruence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitProjection.lean) holds for the row of ones. The concrete power action, orbit sum, unit entry and nilpotence remain.
