@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalCertifiedRowRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSignedTable
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
 import IPRADerivations.Foundations.BoundedSyntax
@@ -17,15 +18,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIntegralCoefficientCe
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalCertifiedRowRank (rank_of_right_inverse)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta subst_delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells identityRow)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence (transpose)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq)
-open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (embed subst_embed embed_canonical)
-open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode subst_integerCode)
+open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (embed_canonical)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open TerminalFillingDiagramGrid
   (increasingPolynomials subst_increasingPolynomials markedFullRank markedRowsValid valueRankIdentity diagram_value_rows_rank)
@@ -37,25 +37,6 @@ open TerminalWeylCoefficientSplit (coefficientAgreement equalRow fillingCoordina
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- Interpret the two fields as the positive and negative parts of an integer. -/
-def integerScalar (z : PTm n) : PTm n :=
-  embed (integerCode (⟨fstT z, sndT z⟩ : ZT n))
-
-ipra_subst integerScalar [subst_embed,subst_integerCode,ZT.subst,subst_fstT,subst_sndT]
-
-private def integerBody : PTm 3 := integerScalar (cell (var 2) (var 0) (var 1))
-
-/-- Embed a rectangular table of signed pairs into the actual Gaussian scalar domain. -/
-def integerTable (Z R N : PTm n) : PTm n := table integerBody R N Z
-
-ipra_subst integerTable [subst_table]
-
-theorem integer_at (Z R N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (integerTable Z R N) i j ≐ integerScalar (cell Z i j) := by
-  simpa only [integerTable,integerBody,subst_integerScalar,subst_cell,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-    table_lookup integerBody R N Z i j hi hj
 
 private def identitySyntax (A N : PTm n) : BFm n :=
   .all N (.all (Syn.shift N)

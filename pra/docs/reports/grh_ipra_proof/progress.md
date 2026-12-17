@@ -7209,3 +7209,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 This is the theta counterpart of `curve_action_shorter`. Not done: the change of modulus for the theta test (the action has it in `curve_action_precision`), and the combination of the two into a restriction of the whole certificate of the inert criterion.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`).
+
+## Reflect an integral section and its local tests
+
+[The table of Gaussian signed scalars](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSignedTable.lean) agrees entrywise with the embedding of its rational reading. [An identity in the signed certificate therefore gives an integral rational right inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerSection.lean). [An integral family admitting an integral right inverse preserves the exact local cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitClearing.lean). For a well-formed map, integrality on the family is equivalent to integrality on the full lattice.
