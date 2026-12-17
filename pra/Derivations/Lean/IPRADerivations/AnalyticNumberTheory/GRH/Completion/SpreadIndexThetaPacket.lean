@@ -27,13 +27,18 @@ open TerminalThetaProjection (classTable at_class subst_classTable)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {p a b g A d N G X i j P t k : PTm n}
 
-def packetBounds (p a b g A d N G X : PTm n) :=
-  column p b (support A) X d zero ⋏ column p g (group A) G (d+d) zero ⋏
+def actionBounds (p a g A d N G X : PTm n) :=
+  column p g (group A) G (d+d) zero ⋏
   Fm.all (lt (var 0) (Syn.shift G) ⟶ weightedTail (Syn.shift p) (Syn.shift a)
     (response (Syn.shift A) (var 0)) (Syn.shift X) zero (Syn.shift N) (Syn.shift d))
 
-ipra_subst packetBounds [subst_column,subst_support,subst_group,subst_response,
-  subst_weightedTail,Syn.subst_shift,Syn.shift_subst]
+ipra_subst actionBounds [subst_column,subst_group,subst_weightedTail,subst_response,
+  Syn.subst_shift,Syn.shift_subst]
+
+def packetBounds (p a b g A d N G X : PTm n) :=
+  column p b (support A) X d zero ⋏ actionBounds p a g A d N G X
+
+ipra_subst packetBounds [subst_column,subst_support,subst_actionBounds]
 
 theorem chain_column (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i N)
     (h : Γ ⊢[PRAAx] packetBounds p a b g A d N G X) :
