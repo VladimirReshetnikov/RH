@@ -6545,3 +6545,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Derive both section identities for a mixed pair
 
 [select_cell](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankCell.lean) takes only the rank test and the data of the appropriate product. [select_cells](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankCells.lean) supplies both sections of the mixed row. The exclusion of equal actions with nonzero terms is a separate joint hypothesis. The product and source conditions remain to be proved on the actual frames.
+
+## Compute both sections in the ordinary orbit estimate
+
+[orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) accepts `sections := .byRank`. [select_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankRows.lean) uses the two ranks at each retained pair to compute both sections and their actions. No section or tail coefficient programs are inputs in this mode. The mixed source geometry, product cases, equal-action exclusion, diagonal rows and global estimates still require proofs for the actual family.

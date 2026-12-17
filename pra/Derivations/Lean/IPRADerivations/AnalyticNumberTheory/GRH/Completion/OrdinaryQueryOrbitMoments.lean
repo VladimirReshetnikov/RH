@@ -51,7 +51,11 @@ A full product supplies the minor and, with the trace adjoint, the term.
 In a selected mixed scan each side can instead use two shared tails
 and a shared final block. In that case its term is zero and its
 minor comes from the leading block. The cut rank fixes the split.
-Only two full products require a separate test for equal actions. The positive rank and number of hyperbolic pairs
+In the rank-based scan both sections are computed from the cut
+ranks. A rank at most the number of hyperbolic pairs uses the shared
+columns, and a higher rank uses the full product. Equal actions
+must have at least one zero term, automatic for a shared cell.
+The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
 line. The two-square representation of the selected prime
@@ -149,7 +153,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let charts := diagonals.motions d₂.g
     let t₁ := (motions.withTests d₁ cuts I).limited cuts I motions.u
     let t₂ := (charts.withTests d₂ cuts I').limited cuts I' charts.u
-    let p₁ := (sections.program motions t₁).prepared cuts I
+    let p₁ := (sections.program motions t₁ cuts I).prepared cuts I
     let p₂ := (charts.graphProgram t₂).prepared cuts I'
     let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₁)
@@ -214,9 +218,9 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
   have ranked := sections.ranked pairs d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) positive
-    ((sections.program motions t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
+    ((sections.program motions t₁ cuts I).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
-    ((sections.program motions t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
+    ((sections.program motions t₁ cuts I).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
     (p₁.fixed_indices true schedule I J₁ N B H s l payload₀ μ c₁ k (fullCount σ.leftModulus X)
       (q*p) (fieldPrime σ j) extra₁) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
