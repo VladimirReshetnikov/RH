@@ -5437,3 +5437,7 @@ The second condition, the length, is moved to the hypothesis. `scalar_action_row
 ## Construct a scaled cut from one set of integral lift matrices
 
 [TraceLift.price](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftData.lean) computes the integral entries, then bounds the minor rescaling by a power of the trace discriminant. [TraceLift.lifted](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftChecks.lean) uses the same norm identity, scaled on both sides, to prove the test bound on the integral cut and the two lift equations. The projection, rank and volume checks are on the original columns. The row programs still need to read these matrices and apply the construction to both sides.
+
+## Evaluate the integral lift construction at a selected pair
+
+[The substitution proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftRead.lean) follows the level basis, both splittings and the projected columns. [The diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagram.lean) uses the two motions on mixed rows and repeats the first on diagonal rows. [The lookup identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramRows.lean) identifies the integral source under the row binder with the one built from the normalized output keys. These identities concern syntax. The matrix equations must still be verified inside the calculus.

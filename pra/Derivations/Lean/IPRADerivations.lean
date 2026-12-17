@@ -18176,6 +18176,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRowCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntryIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftData
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftChecks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftRead
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpen
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCases
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTransport
