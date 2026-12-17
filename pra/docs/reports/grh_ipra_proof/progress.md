@@ -7686,3 +7686,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Derive the selection from the orbit estimates and prime tests
 
 [The orbit comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbit.lean) works with a normalized map for the projected moments and the original map for the source columns. The common prime tests provide the spanning, length and local cost estimates. The comparison proves the rank fraction and translate count for the pool used by those tests.
+
+## Use the projected moments in the cutoff comparison
+
+[The orbit version of the cutoff inequality](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitComparison.lean) derives the degree bound and the greedy selection from the source shape, the two projected moments, the orbit tests and the prime tests. It uses the period of the chosen prime. The arithmetic source and orbit data, finite-place comparisons, frame estimates and three geometric inequalities remain to be constructed.
