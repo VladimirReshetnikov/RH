@@ -5785,3 +5785,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Clear the two lifts by the product of the selected indices
 
 [The two weights](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramWeights.lean) read the opposite index directly from the term table. The two products agree by commutativity, and [positivity of the second index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) from the volume calculation supplies the required positivity of the first weight. [Both ordinary scans](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now compute these weights. The remaining comparisons use the resulting product.
+
+## Compute the mixed correction matrices in a common frame chart
+
+[FrameModel.difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameDifference.lean) derives the two graph equations from the checked frames and computes the corrections from the coordinate maps. It uses the transition between the two motions and nonsingularity of the bordered metric. [difference_congr](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDifferenceCongr.lean) transports the identity through rational matrix equality, as needed when the image and kernel maps are supplied by block columns.
