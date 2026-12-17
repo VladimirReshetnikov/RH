@@ -18172,6 +18172,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMixedChecks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSameChecks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceProgramTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMinorFactors
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRowCongruence
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntryIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpen
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCases
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTransport

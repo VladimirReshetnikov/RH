@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMinorFactors
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceEntryIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrames
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSameEntry
 
@@ -20,13 +20,13 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 
 structure DiagonalFrames (n : ℕ) extends Frames n where
   dimension : PTm n
-  left : EntryFactor n
-  right : EntryFactor n
+  left : EntryIndex n
+  right : EntryIndex n
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {r : PairRow n}
-variable {z : DiagonalFrames n} {t : PTm n}
+variable {z : DiagonalFrames n} {q f : PTm n}
 
-def diagonal (p : TraceProgram n) (r : PairRow n) (z : DiagonalFrames n) (t : PTm n) :=
+def diagonal (p : TraceProgram n) (r : PairRow n) (z : DiagonalFrames n) (q : PTm n) :=
   let h := two*r.f
   let b := (p.g+one)*h
   let e := two*h
@@ -37,11 +37,11 @@ def diagonal (p : TraceProgram n) (r : PairRow n) (z : DiagonalFrames n) (t : PT
   let valid := fun (x : Side n) τ =>
     x.valid P H p.U p.U (p.joint h) z.O b (p.blocks*h) p.width e τ p.clearing r.M r.N r.f
   p.frames r z.toFrames p.U z.dimension ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
-    valid X z.τ ⋏ valid Y z.σ ⋏ z.left.check p.left e t ⋏ z.right.check p.right e t
+    valid X z.τ ⋏ valid Y z.σ ⋏ z.left.check p.left r.f q ⋏ z.right.check p.right r.f q
 
 theorem same_of_diagonal (pos : Γ ⊢[PRAAx] positive r)
-    (data : Γ ⊢[PRAAx] p.diagonal r z t) :
-    Γ ⊢[PRAAx] (p.normalized r).sameEntry t := by
+    (cal : Γ ⊢[PRAAx] r.f ≐ f) (data : Γ ⊢[PRAAx] p.diagonal r z q) :
+    Γ ⊢[PRAAx] (p.normalized r).sameEntry (pw q f) := by
   dsimp only [diagonal] at data
   ipra_rcases data as ⟨core,hx,hy,left,right,fx,fy⟩
   dsimp only [frames] at core
@@ -57,8 +57,8 @@ theorem same_of_diagonal (pos : Γ ⊢[PRAAx] positive r)
   have hb := p.dimension pos.andE₁
   let s := p.moving p.U r.N (two*r.f)
   have cost' := priced hn field first b
-  have mx := s.minor_of_factor p.left pos.andE₁ hx cost sp pp left fx
-  have my := s.minor_of_factor p.right pos.andE₁ hy cost' sp pp right fy
+  have mx := s.minor_of_index p.left pos.andE₁ cal hx cost sp pp left fx
+  have my := s.minor_of_index p.right pos.andE₁ cal hy cost' sp pp right fy
   exact s.same_entry p.left p.right s.Y r.k z.forward z.back
     pos.andE₁ pos.andE₂.andE₁ hn hx hy ht cost cost' ic ib pow hj ij first.andE₁ first.andE₁
     ho hb sp pp sh ph sj pj forward back left right (compatible hn field first first)

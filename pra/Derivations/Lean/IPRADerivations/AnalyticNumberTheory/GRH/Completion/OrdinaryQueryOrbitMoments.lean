@@ -107,7 +107,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      p₁.mixedRows cuts I J₁ u₁ lifts ⟶ p₂.diagonalRows cuts I' J₂ u₂ (pw q f) frames ⟶
+      p₁.mixedRows cuts I J₁ u₁ lifts ⟶ p₂.diagonalRows cuts I' J₂ u₂ q frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
@@ -137,7 +137,9 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have ranked := p₁.ranked_table cuts I J₁ N B l w₀ μ c₁ extra₁ lifts ready mix
-  have hi := p₂.same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ (pw q f) frames ready same
+  have hi := p₂.same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q frames ready same
+  change _ ⊢[PRAAx] high.sameTable J₂ u₂ (pw q params.f) at hi
+  rw [show params.f = f from places] at hi
   have lo := PairRow.mixed_of_ranked ranked
   have guards := params.rank_guard cuts I low J₁ N B H l w₀ μ c₁ extra₁ ranked
   have leftMatch := params.scan_mixed cuts I low J₁ N B H l w₀ μ c₁ extra₁ guards
