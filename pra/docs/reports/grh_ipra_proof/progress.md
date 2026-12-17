@@ -6241,3 +6241,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Lift the common columns through a weighted frame
 
 [section_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphColumns.lean) lifts Z by the normalized section of a graph and evaluates both projections on the lift. [read_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionColumns.lean) supplies B in the constraint kernel with projected columns Z and reversed columns U Z using the weighted graph and volume. The comparison modulo the standard columns still needs the two negative coordinates and the restriction on the other motion.
+
+## Read the first action on a lift through the second frame
+
+[common_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonTests.lean) gives U Z = V Z and both scaled reader equations. [section_read](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionRead.lean) recovers the original coordinates from the two exchanged projections. [common_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonSection.lean) constructs B through the second frame alone, with original coordinates Z before the motion and U Z afterwards. The remaining comparison must place both differences in the standard span.
