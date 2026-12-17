@@ -946,6 +946,7 @@ import IPRADerivations.Algebra.DividedPowers.CurveMapStep
 import IPRADerivations.Algebra.DividedPowers.CurveMap
 import IPRADerivations.Algebra.DividedPowers.CurveMapModulus
 import IPRADerivations.Algebra.DividedPowers.CurvePrecision
+import IPRADerivations.Algebra.DividedPowers.CurveActionPrecision
 import IPRADerivations.Algebra.DividedPowers.CurveWeightsMap
 import IPRADerivations.Algebra.DividedPowers.CurveThetaMap
 import IPRADerivations.Algebra.DividedPowers.CurveThetaWeightsMap
@@ -1654,6 +1655,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueKernel
 import IPRADerivations.Algebra.FiniteSeries.ReducedOutput
 import IPRADerivations.Algebra.FiniteSeries.LinearResidue
 import IPRADerivations.Algebra.FiniteSeries.ProjectCoordinates
+import IPRADerivations.Algebra.FiniteSeries.ProjectModulus
 import IPRADerivations.Algebra.FiniteSeries.ResidueReturn
 import IPRADerivations.Algebra.FiniteSeries.SplitResidue
 import IPRADerivations.Algebra.FiniteSeries.ProjectReturn

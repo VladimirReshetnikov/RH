@@ -1281,3 +1281,7 @@ along a coefficient map whose target has another modulus Q with (q − 1) mod Q 
 j ≤ k, sends the translated coordinate of a curve to that of the image curve
 (`translated_coordinate_precision`), and an action at precision k to the action at
 precision j (`realization_precision`).
+
+[CurveActionPrecision](CurveActionPrecision.lean): a curve action at precision p^k gives the
+action at precision p^j, 1 ≤ j ≤ k, for the reduced packet (`curve_action_precision`), and
+at a shorter length as well (`curve_action_shorter_precision`).
