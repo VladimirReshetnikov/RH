@@ -6325,3 +6325,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Read the saturation index from a split presentation
 
 [join_section and join_reader](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitExtension.lean) combine two rectangular splittings when one cross product vanishes. [presentation_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIndexPresentation.lean) computes the rank and index of K A J for an integral split injection K, an integral split surjection J and a nonsingular integral square matrix A. This allows a common summand to contribute an identity block to A.
+
+## Preserve the saturation index under removal of a split summand
+
+[joined_split and joined_recover](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitProjection.lean) combine the removed coordinates with those of the projected image. [removal_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalIndex.lean) proves that for integral L, U, R, Q with R U = I and L Q = U, the projection L − U R L has the same saturation index as L and loses precisely the width of U in rank. For the paired lists we still need integral lifts of the saturated shared columns.

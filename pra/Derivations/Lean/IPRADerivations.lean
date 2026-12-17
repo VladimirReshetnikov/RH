@@ -18405,6 +18405,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIndexPresentation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSplitProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
