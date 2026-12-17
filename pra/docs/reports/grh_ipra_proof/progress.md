@@ -6021,3 +6021,13 @@ The reference [minorNorm](../../../../grh/Lean/grh/src/New/Spanning/RemainingTer
 ## Use one normalization on both ordinary masks
 
 [The diagonal calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) now uses the same weighted lifts as the mixed one. The index certificates on the original rows pass through the two changes of basis using [diagonal_of_lifts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramDiagonal.lean). A term selected by both masks can use the full determinant and the same cleared term and column index. The [orbit estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) still assumes the diagonal chart data and the actual row and counting estimates.
+
+## Units of the tower packet
+
+[tower_unit_lift](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerUnitLift.lean): an element c of the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pu), q = p^k, is a unit as soon as its image in the residue field k = (ℤ/p)[y]/(f₀) is one. Given w with ρ(c)·ρ(w) = 1 in k (ρ the residue map with I = 1), `tower_unit_defect` writes 1 − c·w = X·b by the kernel lift, and the inverse of c is w·(1 + n + ⋯ + n^(Dk−1)) with n = X·b, a finite sum because X^(Dk) = (pu)^k = 0 (`coeff_parameter_nilpotent`). `tower_separable` is the case c = f₀′(Y). This is the unit lifting that an unramified unit outside the prime field needs (the element b_π of the ramified quadratic case): its inverse in 𝒜′ follows from an inverse of its residue.
+
+The general step is [unit_lift](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnitLift.lean), for any monic packet: if c·w = 1 − n and n^t = 0, then c·(w·`geometric` n t) = 1. `unit_lift_scaled` is the case n = p·h with q ∣ p^k, an element that is a unit modulo p.
+
+The four lemmas on sums with no normalization hypothesis (`coeff_add_one_scaled`, `coeff_zero_add_any`, `coeff_add_reduced_any`, `coeff_add_inverse_any`) are now in [SumNormalization](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SumNormalization.lean); they were in the tower modules.
+
+Both new modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `unit_lift`, `defect_of_difference`, `scaled_nilpotent`, `unit_lift_scaled`, `tower_unit_defect`, `tower_unit_lift`, and `propext`, `Quot.sound` for `unit_reduced`.

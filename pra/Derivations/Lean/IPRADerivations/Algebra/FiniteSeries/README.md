@@ -1830,3 +1830,17 @@ normalization hypothesis on the summands. `coeff_add_one_scaled`:
 (1·A) + B = A + B. `coeff_zero_add_any`: 0 + A = 1·A.
 `coeff_add_reduced_any`: 1·(A + B) = A + B. `coeff_add_inverse_any`:
 A + (q − 1)·A = 0.
+
+[UnitLift](UnitLift.lean): inverting an element that is a unit up to a
+nilpotent defect, in any monic packet. `unit_lift`: if c·w = 1 − n and
+n^t = 0, then c·(w·(1 + n + ⋯ + n^(t−1))) = 1 (the sum is `geometric`).
+`defect_of_difference`: from 1 − c·w = n to c·w = 1 − n. `scaled_nilpotent`:
+(p·h)^k = 0 when q ∣ p^k. `unit_lift_scaled`: an element that is a unit
+modulo p is a unit. `unit_reduced`: the unit is a reduced vector.
+
+[TowerUnitLift](TowerUnitLift.lean): units of the tower packet
+(ℤ/q)[Y]/(f₀(Y)^D − pU₀). `tower_unit_defect`: if the residues of c and w in
+the field k = (ℤ/p)[y]/(f₀) are inverse, then 1 − c·w = X·b with b the
+cofactor of the kernel lift for I = 1. `tower_unit_lift`: for q = p^k and a
+scalar unit, c·(w·(1 + n + ⋯ + n^(Dk−1))) = 1 with n = X·b; so an element
+whose residue in k is invertible is a unit, with an explicit inverse.
