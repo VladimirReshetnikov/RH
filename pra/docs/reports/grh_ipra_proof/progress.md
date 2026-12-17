@@ -5629,3 +5629,7 @@ A [regular idempotent](../../../Derivations/Lean/IPRADerivations/Analysis/Linear
 ## Lift commutation with an idempotent from one prime
 
 Suppose P² = P, AP = PA and P − A vanishes modulo p. For every M commuting with A, [the block X = PM(I − P)](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentContraction.lean) satisfies X = (P − A)X − X(P − A), so it vanishes. The complementary block vanishes by the same proof. Hence [M commutes with P](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdempotentCommutation.lean) over the rationals. Applying this to an operator on one tensor factor still requires the congruence with an operator on the other factor.
+
+## Read a regular operator from one tensor factor
+
+Take a linear functional L on the first algebra with L(a) = 1 at its unit a. [Projecting onto the line of a](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorLine.lean) in the first factor fixes the tensor unit. A regular operator P commuting with that projection therefore sends the unit to a ⊗ y. [Its entire multiplication matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorBlock.lean) is I ⊗ R(y), with y read from that image by L ⊗ I. The calculation is independent of the field test.
