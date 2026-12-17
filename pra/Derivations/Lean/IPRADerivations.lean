@@ -18720,6 +18720,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseCyclicMoves
 import IPRADerivations.Foundations.FiniteKeyFiber
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightClassSum
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalNonzeroSummand
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightWitness
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseClassMoves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
