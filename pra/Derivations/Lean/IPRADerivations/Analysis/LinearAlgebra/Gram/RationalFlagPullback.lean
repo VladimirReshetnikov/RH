@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagMotionCharacters
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPerpendicularTransport
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagSignTwist
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagSelectedSign
 
 /-! # Pull the flag character criterion back along a frame correction
 
@@ -73,7 +73,7 @@ theorem pullback_nonsingular (trace : Γ ⊢[PRAAx] nonzero (determinant T h))
 inductive MotionEvidence (Γ : List (Fm PTm n)) (E a H A B u s h : PTm n) : Prop where
   | characters (agree : Γ ⊢[PRAAx] motionCharacters E a H A B u s h)
   | signs {M m : PTm n} (kept : Γ ⊢[PRAAx] neg (matEq M (zeroMat m m) m m))
-      (laws : Γ ⊢[PRAAx] signTwists E a H A B u s h M m)
+      (laws : Γ ⊢[PRAAx] selectedSign E a H A B u s h M m)
 
 theorem probes_of_pullback (field : Γ ⊢[PRAAx] isRatField E a h)
     (star : Γ ⊢[PRAAx] isStarAlg E a C h)
@@ -105,7 +105,7 @@ theorem probes_of_pullback (field : Γ ⊢[PRAAx] isRatField E a h)
   have det := pullback_nonsingular trace nz iso
   cases agree with
   | characters ok => exact probes_of_motions field star trace herm det image std pair.andE₁ pair.andE₂ ok
-  | signs kept laws => exact probes_of_signs field star trace herm det image std kept pair.andE₁ pair.andE₂ laws
+  | signs kept laws => exact probes_of_first_sign field star trace herm det image std kept pair.andE₁ pair.andE₂ laws
 
 #print axioms correction_linear
 #print axioms pullback_nonsingular

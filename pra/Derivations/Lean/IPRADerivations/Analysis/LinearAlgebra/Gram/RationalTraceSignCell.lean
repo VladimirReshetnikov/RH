@@ -30,7 +30,7 @@ def signCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (A u N f X 
   let R := sourceProducts X N p.g z.blocks h d
   x.rank ≐ cutRank X (p.g*h) d z.blocks h ⋏
     p.termValue x z u N f X ⋏ x.minor ≐ cutSize R z.blocks h N x.rank ⋏
-    (le x.rank z.blocks ⟶ p.flagSignTwists A X N u z.blocks h M m)
+    (le x.rank z.blocks ⟶ p.flagSelectedSign A X N u z.blocks h M m)
 
 theorem twists_of_sum {F L R : PTm 2} {k y : PTm n}
     (value : Γ ⊢[PRAAx] matEq M (matSum F k y m) m m) :
@@ -41,6 +41,20 @@ theorem twists_of_sum {F L R : PTm 2} {k y : PTm n}
   intro B G laws
   exact twists_of_reversals value laws
 
+/-- The search is run on the original two flags, before the correction.
+The representation and its sample action can both use the resulting j. -/
+theorem selected_of_correlations {G L R T r P Q : PTm 2} {k b d y : PTm n} :
+    let F := inclusions (p.g*h) h (t*h)
+    let D := matMul X F (u*h) (u*h) (t*h+h)
+    let j := RationalTailSystem.failedProbe D F u t h
+    let H := p.flagMetric A N u t h
+    (Γ ⊢[PRAAx] lt j t ⟶ matEq M (RationalTailSystem.amplitude G L R k b d m y) m m) →
+    (Γ ⊢[PRAAx] lt j t ⟶ RationalTailSystem.sampleAction G L R T r P Q k b d m y
+      p.E p.a H D F u j h) →
+    (Γ ⊢[PRAAx] p.flagSelectedSign A X N u t h M m) := by
+  intro F D j H value action
+  exact RationalTailSystem.selected_of_samples value action
+
 theorem CellSource.search_of_signs (a : p.CellSource Γ l x z s P A u N f X J i)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) X)
     (kept : Γ ⊢[PRAAx] neg (matEq M (zeroMat m m) m m))
@@ -49,9 +63,10 @@ theorem CellSource.search_of_signs (a : p.CellSource Γ l x z s P A u N f X J i)
   dsimp only [signCell] at ok
   ipra_rcases ok as ⟨rank,value,size,laws⟩
   refine .andI rank (.andI value (.andI size (.impI ?_)))
-  exact a.wk.characters_of_signs lin.wk kept.wk (laws.wk.impE Prf.hyp0)
+  exact a.wk.characters_of_selected_sign lin.wk kept.wk (laws.wk.impE Prf.hyp0)
 
 #print axioms twists_of_sum
+#print axioms selected_of_correlations
 #print axioms CellSource.search_of_signs
 
 end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram

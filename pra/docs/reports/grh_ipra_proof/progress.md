@@ -6757,3 +6757,7 @@ The `bySigns` option of [orbit_from_local_costs](../../../Derivations/Lean/IPRAD
 The statement adds no mathematics to `tower_source_lift`; it removes the derived hypotheses, so that a wrapper for a routed network only substitutes k = 2d and the coupling exponent. That wrapper is not in the library: its imports in the completion are not yet compiled in the cache used here.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems.
+
+## Apply the bounded search on both sides of each mixed pair
+
+[The selected sign test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagSelectedSign.lean) now supplies the character argument through the pullback. [selected_of_correlations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSignCell.lean) uses the two uncorrected flags for the search and the corrected metric for the motion. Both the formula for the amplitude and the transformation of the sampled columns are needed only if the search actually fails. These inputs remain open.

@@ -25,7 +25,7 @@ open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
 open RationalSymmetricFactorization (symmetric_positive_nonzero)
-open RationalTailSystem (MotionEvidence motionCharacters signTwists pulledForm probes_of_pullback)
+open RationalTailSystem (MotionEvidence motionCharacters signTwists selectedSign selected_of_signs pulledForm probes_of_pullback)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n}
 variable {l : TraceLift n} {x : CutData n} {s : FrameInput n} {P A u N f X J i M m : PTm n}
@@ -42,6 +42,10 @@ def flagMotionCharacters (p : TraceProgram n) (A X N u t h : PTm n) :=
 def flagSignTwists (p : TraceProgram n) (A X N u t h M m : PTm n) :=
   let F := inclusions (p.g*h) h (t*h)
   signTwists p.E p.a (p.flagMetric A N u t h) (matMul X F (u*h) (u*h) (t*h+h)) F u t h M m
+
+def flagSelectedSign (p : TraceProgram n) (A X N u t h M m : PTm n) :=
+  let F := inclusions (p.g*h) h (t*h)
+  selectedSign p.E p.a (p.flagMetric A N u t h) (matMul X F (u*h) (u*h) (t*h+h)) F u t h M m
 
 private theorem CellSource.from_evidence (a : p.CellSource Γ l x z s P A u N f X J i)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) X)
@@ -75,12 +79,19 @@ theorem CellSource.characters_of_motions (a : p.CellSource Γ l x z s P A u N f 
     Γ ⊢[PRAAx] flagCharacters X p.g u z.blocks (two*f) :=
   a.from_evidence lin (.characters agree)
 
+theorem CellSource.characters_of_selected_sign (a : p.CellSource Γ l x z s P A u N f X J i)
+    (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) X)
+    (kept : Γ ⊢[PRAAx] neg (matEq M (zeroMat m m) m m))
+    (laws : Γ ⊢[PRAAx] p.flagSelectedSign A X N u z.blocks (two*f) M m) :
+    Γ ⊢[PRAAx] flagCharacters X p.g u z.blocks (two*f) :=
+  a.from_evidence lin (.signs kept laws)
+
 theorem CellSource.characters_of_signs (a : p.CellSource Γ l x z s P A u N f X J i)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) X)
     (kept : Γ ⊢[PRAAx] neg (matEq M (zeroMat m m) m m))
     (laws : Γ ⊢[PRAAx] p.flagSignTwists A X N u z.blocks (two*f) M m) :
     Γ ⊢[PRAAx] flagCharacters X p.g u z.blocks (two*f) :=
-  a.from_evidence lin (.signs kept laws)
+  a.characters_of_selected_sign lin kept (selected_of_signs laws)
 
 theorem CellSource.rank_of_motions (a : p.CellSource Γ l x z s P A u N f X J i)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) X)
@@ -95,6 +106,7 @@ theorem CellSource.rank_of_motions (a : p.CellSource Γ l x z s P A u N f X J i)
   exact .impI (a.wk.characters_of_motions lin.wk (agree.wk.impE (.hyp (by simp))))
 
 #print axioms CellSource.characters_of_motions
+#print axioms CellSource.characters_of_selected_sign
 #print axioms CellSource.characters_of_signs
 #print axioms CellSource.rank_of_motions
 
