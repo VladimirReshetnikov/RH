@@ -6385,3 +6385,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Relate the two orders of projection and selection
 
 [removal_span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalSpan.lean) gives both changes of generators between a full list and the common columns joined to a retracted selection. It takes a lift of the common columns and a recovery matrix after projection. [projected_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedSelection.lean) transfers the full rank and saturation index at the prescribed dimension. The two-list application must construct the lift and recovery matrices.
+
+## Recover all three lattice indices in the determinant of the reduced form
+
+[list_span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListSpan.lean) computes both spanning matrices using the common tails and a left inverse for the first list. [list_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceListJacobi.lean) computes the complementary columns and the exact determinant with the original torsion index and both initial row indices. The trace application still has to supply the ambient form, the three orthogonality equations and the original bordered determinant evaluation.
