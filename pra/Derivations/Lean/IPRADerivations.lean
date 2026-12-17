@@ -18874,6 +18874,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPowerContraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPowers
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalNilpotentClearing
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRadicalStep
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRadicalIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoFixedLine
