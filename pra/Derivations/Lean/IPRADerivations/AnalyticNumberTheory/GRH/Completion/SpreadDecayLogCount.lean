@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricDecayPower
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricDecayLogBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionFamily
 import IPRADerivations.Foundations.PowerTactics
 
@@ -7,8 +7,9 @@ import IPRADerivations.Foundations.PowerTactics
 
 `SpreadSelectionCount.decayEnough E dim dimR K` is `(E + 1) · (5 dim ∸ 2 dimR) ^ K ≤ (5 dim) ^ K`.
 The selection needs it at `K = stepCount dim dimR logB logDen = ⌊3 · dim · logB / (dimR · logDen)⌋`,
-where `logB / logDen` is the arithmetic logarithm `L` of the weight base. This module derives it
-from one inequality between `E` and the logarithm:
+where `logB / logDen` is the arithmetic logarithm `L` of the weight base. This module re-exports
+the general log-budget power inequalities from
+`LeanProofs.IPRA.Analysis.GeometricDecayLogBudget` and specializes them to `selected_family_of_log`:
 
 * `logEnough E logB logDen`:
   `(8 (E + 1)) ^ (5 · logDen) · 3 ^ (6 · logB) ≤ 8 ^ (6 · logB) · 3 ^ (5 · logDen)`,
@@ -56,83 +57,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadDecayLogCount
 
 open_ipra
-open SpreadDecayLogCore (decay_of_scaled_power one_le_eight one_le_three three_le_eight)
 open SpreadSelectionCount (decayEnough spreadDecay stepCount)
 open SpreadSelectionDecay (rankSequence)
 open SpreadSelectionFamily (selection selected_family_at_step_count)
 open TerminalLongFormBudget (rankFactor)
 
+export LeanProofs.IPRA.Analysis.GeometricDecayLogBudget
+  (logEnough rate_of_le transfer decay_enough_of_count decay_enough_at_step_count)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- **The logarithm inequality.**
-`(8 (E + 1)) ^ (5 · logDen) · 3 ^ (6 · logB) ≤ 8 ^ (6 · logB) · 3 ^ (5 · logDen)`: with
-`L = logB / logDen`, `((8/3) (E + 1)) ^ 5 ≤ (8/3) ^ (6 L)`. -/
-def logEnough (E logB logDen : PTm n) : Fm PTm n :=
-  le (pw (num 8 * (E + one)) (num 5 * logDen) * pw (num 3) (num 6 * logB))
-    (pw (num 8) (num 6 * logB) * pw (num 3) (num 5 * logDen))
-
-/-- The rate guard from `dimR ≤ dim`. -/
-theorem rate_of_le (dim dimR : PTm n) (h : Γ ⊢[PRAAx] le dimR dim) :
-    Γ ⊢[PRAAx] le (two * dimR) (num 5 * dim) := by
-  ipra_le!
-
-/-- Moving exponents: if `A + C = B + D` and `X · (8/3) ^ C ≤ (8/3) ^ B`, then
-`X ≤ (8/3) ^ A`. -/
-theorem transfer (X A B C D : PTm n)
-    (e : Γ ⊢[PRAAx] A + C ≐ B + D)
-    (h : Γ ⊢[PRAAx] le (pw (num 8) C * X * pw (num 3) B) (pw (num 8) B * pw (num 3) C)) :
-    Γ ⊢[PRAAx] le (X * pw (num 3) A) (pw (num 8) A) := by
-  have eq3 : Γ ⊢[PRAAx] pw (num 3) A * pw (num 3) C ≐ pw (num 3) B * pw (num 3) D := by
-    ipra_pow_eq with [e]
-  have eq8 : Γ ⊢[PRAAx] pw (num 8) A * pw (num 8) C ≐ pw (num 8) B * pw (num 8) D := by
-    ipra_pow_eq with [e]
-  have hd : Γ ⊢[PRAAx] le (pw (num 3) D) (pw (num 8) D) := by ipra_pow_le
-  ipra_cancel (pw (num 8) C * pw (num 3) B)
-  ipra_le 𝔞 (pw (num 3) B) * 𝔞 (pw (num 8) B) * sl hd + 𝔞 (pw (num 3) A) * sl h with
-    𝔞 (pw (num 3) B) * natEq eq8 - 𝔞 (pw (num 8) B) * natEq eq3
-
-/-- **The power inequality from the logarithm inequality, for a number of steps above the count.**
-`K` is any number of steps with `3 · dim · logB ≤ (K + 1) · dimR · logDen`. -/
-theorem decay_enough_of_count (E dim dimR logB logDen K : PTm n)
-    (hdim : Γ ⊢[PRAAx] le one dim) (hD : Γ ⊢[PRAAx] le one logDen)
-    (rate : Γ ⊢[PRAAx] le (two * dimR) (num 5 * dim))
-    (lower : Γ ⊢[PRAAx] le (num 3 * dim * logB) (K * dimR * logDen + dimR * logDen))
-    (log : Γ ⊢[PRAAx] logEnough E logB logDen) :
-    Γ ⊢[PRAAx] decayEnough E dim dimR K := by
-  have hq : Γ ⊢[PRAAx] le one (num 5 * dim) := by ipra_le!
-  have atDim : Γ ⊢[PRAAx] le
-      (pw (num 8) (num 5 * logDen * dim) * pw (E + one) (num 5 * dim * logDen) *
-        pw (num 3) (num 6 * logB * dim))
-      (pw (num 8) (num 6 * logB * dim) * pw (num 3) (num 5 * logDen * dim)) :=
-    le_congr (by ipra_pow_eq) (by ipra_pow_eq) (pw_le_pw dim log)
-  -- The count and the rate guard.
-  have fits : Γ ⊢[PRAAx] le (num 6 * logB * dim)
-      (two * dimR * (K * logDen) + num 5 * logDen * dim) := by
-    ipra_le 2 * sl lower + 𝔞 logDen * sl rate
-  have core : Γ ⊢[PRAAx] le
-      (pw (E + one) (num 5 * dim * logDen) * pw (num 3) (two * dimR * (K * logDen)))
-      (pw (num 8) (two * dimR * (K * logDen))) :=
-    transfer (pw (E + one) (num 5 * dim * logDen)) (two * dimR * (K * logDen))
-      (num 6 * logB * dim) (num 5 * logDen * dim)
-      (monus (two * dimR * (K * logDen) + num 5 * logDen * dim) (num 6 * logB * dim))
-      (eq_add_of_le fits) atDim
-  exact decay_of_scaled_power (num 5 * dim) (two * dimR) K (E + one) logDen hq hD core
-
-/-- **The power inequality at the number of translates allowed by the count.** -/
-theorem decay_enough_at_step_count (E dim dimR logB logDen : PTm n)
-    (hdim : Γ ⊢[PRAAx] le one dim)
-    (hR : Γ ⊢[PRAAx] le one dimR) (hD : Γ ⊢[PRAAx] le one logDen)
-    (rate : Γ ⊢[PRAAx] le (two * dimR) (num 5 * dim))
-    (log : Γ ⊢[PRAAx] logEnough E logB logDen) :
-    Γ ⊢[PRAAx] decayEnough E dim dimR (stepCount dim dimR logB logDen) := by
-  have above : Γ ⊢[PRAAx] lt (num 3 * dim * logB)
-      ((dimR * logDen) * succ (quo (num 3 * dim * logB) (dimR * logDen))) :=
-    Division.lt_mul_succ_quo (Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one (dimR * logDen)))
-  have lower : Γ ⊢[PRAAx] le (num 3 * dim * logB)
-      (stepCount dim dimR logB logDen * dimR * logDen + dimR * logDen) := by
-    unfold stepCount; ipra_le! with [above]
-  exact decay_enough_of_count E dim dimR logB logDen (stepCount dim dimR logB logDen)
-    hdim hD rate lower log
 
 /-- **The selected family from the logarithm inequality.** This is
 `SpreadSelectionFamily.selected_family_at_step_count` with `decayEnough` replaced by the rate guard
