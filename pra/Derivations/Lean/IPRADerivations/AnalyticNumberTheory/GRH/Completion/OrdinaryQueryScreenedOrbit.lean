@@ -1,14 +1,16 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryOrbitMoments
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenMixedTerms
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenProjectionRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenIndexSource
 
 /-! # The ordinary orbit check with computed trace actions
 
 Use one unpaired list of motions, raw amplitudes and output corrections.
 Both scans use the screened amplitudes and the same bounded action labels.
-The mixed scan has no pairwise geometric tests. The diagonal scan only
-needs the two index checks on the integral projection and its image under each original motion. The common order and similarity,
-including positivity and the square discriminant, come from the query.
+The mixed scan has no pairwise geometric tests. On the diagonal,
+one row congruence on a representative per enabled output suffices.
+Direct index witnesses on the projected motions are also accepted.
+The query supplies the common order and similarity, positivity and
+the square discriminant.
 
 The orbit conclusion concerns the screened output. Passing to an
 unscreened sum requires cancellation of the discarded amplitudes. -/
@@ -50,7 +52,7 @@ open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables level
 
 theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₀ d' : TraceDiagram 2) (template : Cut 2)
-    (frames : TraceDiagram.DiagonalAttachments 2)
+    (indexSource : TraceScreen.IndexSource 1)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q motion raw positive residue : PTm 2)
     (G H A N m s v y u x h J z z' B g t₀ extra M₀ Y classes x₁ x₂ : PTm 1)
@@ -135,7 +137,7 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
       le one v ⟶
       TraceScreen.terms motion raw positive residue N B s g t₀ f₀ (pairT Ψ extra) (q*p)
         prime O.E O.a O.C ⟶
-      TraceScreen.projected charts d₂.g J₂ u₂ q frames ⟶
+      indexSource.checks charts d₂.g mask' residue J₂ u₂ N w₀ ν g t₀ f₀ prime q p ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
       S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
@@ -147,6 +149,7 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
   intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z O f₀ prime Ψ payload₀ l K tag X₀ schedule F cuts w₀ w T a step
     mask mask' I I' μ ν c₁ c₂ d₁ d₂ pairs diagonals sections motions charts t₁ t₂ p₁ p₂ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂
     R₁ R₂ R params err diag
+  let frames := indexSource.frames I' motion u₂ w₀ q p
   have target := orbit_from_local_costs r t c S d₁ d₂ schedule pairs diagonals frames A₁ A₂ D₁ D₂
     C E C' E' L P U inv Q tag X₀ G H A N m s v y u K x h J z z' B l payload₀ M₀ Y classes x₁ x₂ hN sections
   have places : fullCount σ.leftModulus X = f :=
@@ -169,8 +172,11 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
     firstWords,secondWords] with [target,ord,sq,norm,pos]
   have mix := TraceScreen.mixed_of_terms t₁ template motion raw mask positive residue
     N B H s g t₀ f₀ extra μ c₁ k (q*p) prime O.E O.a O.C Ψ x₁ items
+  have projected := indexSource.indices d' tag motion raw mask' positive residue
+    N B H s l g t₀ f₀ (pairT Ψ extra) ν c₂ k q p prime O.E O.a O.C (pairT Ψ x₂)
+    items pos.andE₂.andE₁ indices
   have bounds := TraceScreen.indices_of_projected d' template motion raw mask' positive residue
-    N B H s g t₀ f₀ extra ν c₂ k (q*p) prime O.E O.a O.C Ψ x₂ q frames items pos indices
+    N B H s g t₀ f₀ extra ν c₂ k (q*p) prime O.E O.a O.C Ψ x₂ q frames items pos projected
   have same := TraceScreen.diagonal_of_terms d' template motion raw mask' positive residue
     N B H s g t₀ f₀ extra ν c₂ k (q*p) prime O.E O.a O.C Ψ x₂ O.frame O.rows O.scale
     (levelUnit X) q frames items pos ord sq norm bounds
