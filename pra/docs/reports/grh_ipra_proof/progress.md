@@ -6317,3 +6317,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Construct an integral projection that clears both lists
 
 [project_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSaturationProjection.lean) forms the integral basis and integral reader of the saturation of a rational family, then subtracts that component. The projection kills the full family even with dependent generators. [recover_lists](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailSelection.lean) reconstructs both lists from the initial columns if their two prescribed tails are in the kernel.
+
+## Compute the projection from both sets of shared columns
+
+[shared_zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListProjection.lean) proves that the two frame products vanish on the prescribed isotropic tails. [shared_list_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListIndex.lean) builds the projection from their saturated span. It derives the spanning relation, the full rank of the retained lists and their exact index in terms of the two original row indices and the saturation index after projection. The remaining comparison must relate the latter index to the original torsion index.

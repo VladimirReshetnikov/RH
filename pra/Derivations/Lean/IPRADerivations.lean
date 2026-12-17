@@ -18401,6 +18401,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameProductRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsotropicListIndex
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSelection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSaturationProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
