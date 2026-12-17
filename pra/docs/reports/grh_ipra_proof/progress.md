@@ -6137,3 +6137,7 @@ For the standard block S the pair has columns S and X⁻¹S. The [source image c
 ## Construct the common projection with the required kernel
 
 [projection_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceKernel.lean) computes the image of the full inclusion matrix under a projection with a zero final block. It is zero on the standard isotropic part and agrees with the supplied negative block on the last columns. [joint_of_maps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceJoint.lean) no longer takes the kernel condition as an input. The three remaining blocks must realize the two side maps and target equations.
+
+## Compute the integral coordinates of both projected frames
+
+[padded_image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedImage.lean) extends an integral section and its coordinate map by zero to the prescribed generator width. Both transitions now compute the expansion data from these maps. Each projection still needs the rank bound and equality to its prescribed target, and each transition needs the two corrected image equations.

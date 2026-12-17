@@ -28,8 +28,8 @@ hence the cleared coordinate index is exactly N^h. Each transition
 still uses the opposite frame index. Both scans and the individual
 term estimates read the fixed index from the shared input.
 A zero final block makes the common projection vanish on the
-standard columns. The two frames
-therefore require target expansions only on their first blocks.
+standard columns. Integral image sections give the generators and expansion
+coefficients of both projected frames within the chosen widths.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
