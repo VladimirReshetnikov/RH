@@ -5441,3 +5441,7 @@ The second condition, the length, is moved to the hypothesis. `scalar_action_row
 ## Evaluate the integral lift construction at a selected pair
 
 [The substitution proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftRead.lean) follows the level basis, both splittings and the projected columns. [The diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagram.lean) uses the two motions on mixed rows and repeats the first on diagonal rows. [The lookup identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramRows.lean) identifies the integral source under the row binder with the one built from the normalized output keys. These identities concern syntax. The matrix equations must still be verified inside the calculus.
+
+## Verify the diagonal index before the kernel splittings
+
+The index and factor checks now take a rectangular matrix directly. [Column transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceEntryProduct.lean) preserves the same left factor and its determinant. [TraceLift.index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftIndex.lean) applies this successively to the stacked lifts, the level basis and the coordinates of the exceptional directions. Either form of the original test equation now suffices to bound the computed minor.

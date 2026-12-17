@@ -28,9 +28,9 @@ structure EntryFactor (n : ℕ) where
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {P H U J O j t τ T M N f c d z : PTm n} {a : EntryFactor n}
 
-def EntryFactor.check (a : EntryFactor n) (x : Side n) (e z : PTm n) :=
-  integerMatrix a.matrix e ⋏ integerRect a.coordinates e x.cut.q ⋏
-    matEq x.entries (matMul a.matrix a.coordinates e e x.cut.q) e x.cut.q ⋏
+def EntryFactor.check (a : EntryFactor n) (R k e z : PTm n) :=
+  integerMatrix a.matrix e ⋏ integerRect a.coordinates e k ⋏
+    matEq R (matMul a.matrix a.coordinates e e k) e k ⋏
     le z (magnitude (determinant a.matrix e))
 
 theorem TracePair.minor_of_factor (s : TracePair n) (x : Side n)
@@ -41,7 +41,7 @@ theorem TracePair.minor_of_factor (s : TracePair n) (x : Side n)
     let X := s.tested x (two*f)
     (Γ ⊢[PRAAx] symmetric P b) → (Γ ⊢[PRAAx] positivePivots P b) →
     (Γ ⊢[PRAAx] X.valid P H U U J O b j t e τ T M N f) →
-    (Γ ⊢[PRAAx] a.check x e z) → (Γ ⊢[PRAAx] le z (X.minorValue H b e)) := by
+    (Γ ⊢[PRAAx] a.check x.entries x.cut.q e z) → (Γ ⊢[PRAAx] le z (X.minorValue H b e)) := by
   intro b e X sp pp valid factor
   have full := ((s.priced_width x hf price sp pp valid).impE hc).impE (matEq_refl U b b)
   unfold EntryFactor.check at factor

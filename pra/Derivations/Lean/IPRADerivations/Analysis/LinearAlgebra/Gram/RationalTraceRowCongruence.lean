@@ -42,11 +42,10 @@ def matrix (a : EntryCongruence n) (r f q : PTm n) :=
 def factor (a : EntryCongruence n) (r f q k : PTm n) : EntryFactor n :=
   ⟨a.matrix r f q, vcatMat a.top a.quotient r f k⟩
 
-def check (a : EntryCongruence n) (x : Side n) (r f q : PTm n) :=
-  let k := x.cut.q
+def check (a : EntryCongruence n) (R k r f q : PTm n) :=
   let Y := matAdd (matMul a.combination a.top f r k) (matMul (border q f) a.quotient f f k) f k
   integerRect a.top r k ⋏ integerRect a.combination f r ⋏ integerRect a.quotient f k ⋏
-    matEq x.entries (vcatMat a.top Y r f k) (r+f) k
+    matEq R (vcatMat a.top Y r f k) (r+f) k
 
 theorem index (a : EntryCongruence n) (q : PTm n)
     (ik : Γ ⊢[PRAAx] integerRect a.combination f r) :
@@ -63,9 +62,9 @@ theorem index (a : EntryCongruence n) (q : PTm n)
     (rationalEq_trans (rationalEq_multiply_congr (determinant_identityMat r) (rationalEq_refl _)) ?_)
   exact rationalEq_trans (rationalEq_of_eq (multiply_one_left _)) (rationalEq_recode _)
 
-theorem check_factor (a : EntryCongruence n) (x : Side n) (dim : Γ ⊢[PRAAx] e ≐ r+f)
-    (ok : Γ ⊢[PRAAx] a.check x r f q) :
-    Γ ⊢[PRAAx] (a.factor r f q x.cut.q).check x e (pw q f) := by
+theorem check_factor (a : EntryCongruence n) (R k : PTm n) (dim : Γ ⊢[PRAAx] e ≐ r+f)
+    (ok : Γ ⊢[PRAAx] a.check R k r f q) :
+    Γ ⊢[PRAAx] (a.factor r f q k).check R k e (pw q f) := by
   dsimp only [check] at ok
   ipra_rcases ok as ⟨ix,ik,iz,eq⟩
   have idx := a.index q ik

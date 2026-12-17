@@ -37,7 +37,8 @@ def diagonal (p : TraceProgram n) (r : PairRow n) (z : DiagonalFrames n) (q : PT
   let valid := fun (x : Side n) τ =>
     x.valid P H p.U p.U (p.joint h) z.O b (p.blocks*h) p.width e τ p.clearing r.M r.N r.f
   p.frames r z.toFrames p.U z.dimension ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
-    valid X z.τ ⋏ valid Y z.σ ⋏ z.left.check p.left r.f q ⋏ z.right.check p.right r.f q
+    valid X z.τ ⋏ valid Y z.σ ⋏
+    z.left.check p.left.entries p.left.cut.q r.f q ⋏ z.right.check p.right.entries p.right.cut.q r.f q
 
 theorem same_of_diagonal (pos : Γ ⊢[PRAAx] positive r)
     (cal : Γ ⊢[PRAAx] r.f ≐ f) (data : Γ ⊢[PRAAx] p.diagonal r z q) :
