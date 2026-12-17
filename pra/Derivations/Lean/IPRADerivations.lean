@@ -17639,6 +17639,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicColumns
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicOrbitTrace
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicTraceBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
@@ -17744,6 +17745,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSparseIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSparseAction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockCaps
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedBlocks

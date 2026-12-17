@@ -7466,3 +7466,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Recover the target measurement from class coordinates
 
 [A target measurement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisMeasurement.lean) has its own cell, class set and two rectangular change matrices. The local rank and supported transition tests give integral translations on these coordinates. [Recovering the square test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFullProduct.lean) from the measurement proves independence of its columns.
+
+## Test cyclic action conditions on smaller data
+
+[Commutation on the full space](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedCommutation.lean) follows from equality of the destination tags and the small matrices after two steps in either order. [The orbit trace inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicTraceBound.lean) follows when all positive powers before the period have nonpositive trace.
