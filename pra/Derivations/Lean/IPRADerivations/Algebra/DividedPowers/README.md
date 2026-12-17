@@ -1309,3 +1309,8 @@ table evaluations and the derivative of a coefficient list (`jet_map_table_power
 
 [CurveThetaTestMap](CurveThetaTestMap.lean): the theta test of a curve is carried by a coefficient
 homomorphism to the theta test of the image curve, between two moduli (`curve_theta_map`).
+
+[CurveThetaPrecision](CurveThetaPrecision.lean): change of coefficients and of length for a theta
+test in one step, when the target modulus divides the source modulus (`curve_theta_map_shorter`);
+restriction after a change of coefficients is the change of coefficients into the shorter table
+(`restrict_coefficient_map`).

@@ -7269,3 +7269,14 @@ The [product of minors formula](../../../Derivations/Lean/IPRADerivations/Analys
 ## Multiply the action matrices and transport a right inverse
 
 [The product of two matrices of minors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingMatrix.lean) sums over the increasing fillings even with arbitrary valid outer selections. In the square case, [a right inverse in each column gives a right inverse on the entire action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingInverse.lean). The proof uses identity entries up to canonical recoding. It does not require equality of the underlying matrix codes.
+
+## Change of coefficients and of length for the theta test in one step
+
+[CurveThetaPrecision](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaPrecision.lean).
+
+- `restrict_coefficient_map`: `restrict (atLength b c.N) i hi (coefficientMap c (atLength b c.N) f x hom _ e) = coefficientMap c (atLength b i) f x hom hi e`.
+- `curve_theta_map_shorter`: from `curveThetaTest c a β z k m P e`, a `coeffHom f` from the packet of `c` to that of `b`, `dvd b.q c.q` and `i ≤ c.N`, the test `curveThetaTest (atLength b i) (f a) (f β) (f z) k m (jetMap f (m+3) x P) (coefficientMap c (atLength b i) f x hom hi e)`. The relation `(q − 1) mod Q = Q − 1` comes from `pred_rem_of_dvd`.
+
+This is the theta counterpart of `curve_action_shorter_precision`: for moduli p^k and p^j with j ≤ k it lowers the precision and the length of a theta test together. The coefficient homomorphism is still a hypothesis, as it is for the action. Not done: the restriction of the whole certificate of the inert criterion, which needs the statement on the completion side.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`).
