@@ -6929,3 +6929,11 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Check only the forward change of sample
 
 Extend the maps by the identity outside a fiber. [The finite pigeonhole argument](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberInverse.lean) proves that the forward map reaches every index of that fiber when it stays inside and has a left inverse. Thus [the group test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupReversal.lean) needs only the forward law. For [phase samples](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseWeightedMoves.lean), a weight of nonzero rational value must be preserved in the forward direction, with an in-range image and a left inverse. No second weight comparison is required. The forward comparison and phase equations remain to be realized.
+
+## Entries of jets do not depend on the truncation length
+
+[jet_power_length, taylor_at_length, eval_jet_length](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationLength.lean): for two lengths N, M above j, the jets `jetPower … N A m` and `jetPower … M A m` agree through j, and likewise the Taylor sums and the evaluations `evalJet … d N Z E`, `evalJet … d M Z E`. The existing prefix lemmas compare two arguments at one length; these compare two lengths at one argument. `eval_jet_restrict` joins the two: E(Z) at length N and E(Z') at length M have the same entries of index at most j when Z and Z' agree through j.
+
+The statements need the `Coefficients` interface only, with no hypothesis on the packet. Independence of the degree bound d (for an argument without constant term) is not proved; it needs reducedness of the partial sums. The restriction of a curve action to a shorter length, which would extend `ramified_quadratic_action` below 2p² + 2p, is not written: it also needs a reduction of the precision.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).

@@ -1960,3 +1960,8 @@ the form with an inverse of the unit's residue (`towerParameterInverse`,
 [SplitSpeed](SplitSpeed.lean): a square root of −δ in every packet modulo p^k from a root
 of X² + δ modulo p (`splitSpeed`, `split_speed`), and from quadratic reciprocity at a prime
 that is a square modulo q ≡ 3 mod 4 (`split_speed_of_residue`).
+
+[EvaluationLength](EvaluationLength.lean): the entries of index at most j of a power, a Taylor
+sum and an evaluation are the same at every truncation length above j (`jet_power_length`,
+`taylor_at_length`, `eval_jet_length`), and the restriction of an evaluation to a shorter
+length and an argument agreeing through j (`eval_jet_restrict`).
