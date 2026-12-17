@@ -8008,3 +8008,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## The greedy orbit supplies the support columns
 
 [Append the selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaBasisPlaces.lean) to the input list once and compute the support addresses from the original length. [The orbit witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitBasis.lean) now derives its local theta checks from the same prime readouts used in selection. The dimensions and rank come from the orbit and trace tests. Bounds on the other coefficients, the lift, the trace frame and the final rates are still required.
+
+## Generate each regular matrix from its coefficient function
+
+[A normal rational idempotent is symmetric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalIdempotent.lean). [The kernel and its transpose](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelProjection.lean) commute for central coefficients. [The regular matrix tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelEstimates.lean) therefore follow from centrality and the convolution equation, including symmetry and recovery of the row at the identity.
