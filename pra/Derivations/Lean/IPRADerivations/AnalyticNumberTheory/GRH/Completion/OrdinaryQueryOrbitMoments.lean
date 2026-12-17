@@ -30,6 +30,9 @@ term estimates read the fixed index from the shared input.
 A zero final block makes the common projection vanish on the
 standard columns. Integral image sections give the generators and expansion
 coefficients of both projected frames within the chosen widths.
+In each direction the quotient must map the kernel of the projected
+family into the opposite frame span. This test computes the correction
+and both sets of image coordinates for the transition.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane

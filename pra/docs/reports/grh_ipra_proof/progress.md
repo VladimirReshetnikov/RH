@@ -6145,3 +6145,7 @@ For the standard block S the pair has columns S and X⁻¹S. The [source image c
 ## Solve for the correction and the image coordinates together
 
 The [matrix decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixDecomposition.lean) gives a necessary and sufficient image test for M = BW + KT in iPRA. The selected columns yield an [inner inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInnerInverse.lean) without a rank hypothesis. For M = QA and T = FA this gives a single correction K making (Q − KF)A take values in the image of B. Applying this test to both blocks of the frame transition still requires a common choice of A and verification of the test.
+
+## Eliminate the ten transition matrices from the ordinary orbit inputs
+
+[FrameMaps.computed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceCorrection.lean) solves both equations of one transition using a [shared correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalJointCorrection.lean). The first block uses the inclusion, and the second is restricted to the common kernel of the difference and the selected forms. Any solution passes the new test by `fits_of_tests`. Both directions in the mixed and diagonal scans now compute the five matrices from the row. The quotient must still carry the kernel of the projected family into the opposite frame span, and the projected generators must still agree with their targets.

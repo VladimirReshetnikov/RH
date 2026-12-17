@@ -23,7 +23,7 @@ structure DiagonalAttachments (n : ℕ) where
 
 def MotionPair.diagonal (z : MotionPair n) (r : PairRow n)
     (d : TraceDiagram n) (X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
-  ⟨(z.weightedFrame (two*r.f) (s.lifts.attach z r d)).witness X q D i, s.first, s.second⟩
+  ⟨(z.weightedFrame (two*r.f) (s.lifts.attach false z r d)).witness X q D i, s.first, s.second⟩
 
 theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
     (X q D i b P : PTm n) (s : DiagonalAttachments n)

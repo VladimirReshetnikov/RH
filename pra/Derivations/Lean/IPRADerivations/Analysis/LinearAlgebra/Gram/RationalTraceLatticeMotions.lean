@@ -53,7 +53,7 @@ namespace MotionPair
 def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow n)
     (s : LatticeInputs n) (A X q D i : PTm n) :=
   let h := two*r.f
-  let w := (z.weightedFrame h (s.attach z r d)).witness X q D i
+  let w := (z.weightedFrame h (s.attach mix z r d)).witness X q D i
   let t := z.installWeighted d h
   let p := t.atRow mix r
   let O := (t.frames mix r w).O
@@ -82,10 +82,10 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r s A X q D i) :
-    Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) (s.attach z r d)).witness X q D i) := by
+    Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) (s.attach mix z r d)).witness X q D i) := by
   dsimp only [latticeDataAt] at tests
   ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,joint⟩
-  let w := (z.weightedFrame (two*r.f) (s.attach z r d)).witness X q D i
+  let w := (z.weightedFrame (two*r.f) (s.attach mix z r d)).witness X q D i
   let p := (z.installWeighted d (two*r.f)).atRow mix r
   have field := (TraceProgram.of_order r.N ord).andE₁
   have dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
@@ -98,7 +98,7 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
   have nw := TraceProgram.lattice_nonsingular (p := p) (G := z.G) (N := r.N)
     (t := z.blocks) metric field pos dim
   have lifts := source_lifts nw vol src
-  ipra_rcases (s.frames z d (two*r.f)).reductions hm lifts as ⟨red,isoX,isoY⟩
+  ipra_rcases (s.frames mix z r d).reductions hm lifts as ⟨red,isoX,isoY⟩
   have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel) (s := w.pair.back)
     (B := A) (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₁.andE₁ nw cols
@@ -120,7 +120,7 @@ theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (tests : Γ ⊢[PRAAx] z.latticeTests d r s A X q D i) :
-    Γ ⊢[PRAAx] z.weightedTests d r (s.attach z r d) X q D i := by
+    Γ ⊢[PRAAx] z.weightedTests d r (s.attach true z r d) X q D i := by
   exact .andI (weighted_data metric chart transport size hm hn ord norm indices tests.andE₁) tests.andE₂
 
 end MotionPair

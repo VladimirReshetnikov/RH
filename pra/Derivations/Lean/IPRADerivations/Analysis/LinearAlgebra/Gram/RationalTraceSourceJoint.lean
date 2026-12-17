@@ -1,13 +1,14 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceLifts
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceMaps
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 
 /-! # Joint frame equations from one common projection
 
 Both lifts use the same projection, which vanishes on the fixed
 isotropic columns. The two projected images choose their own integral generators
-and expansion matrices within the prescribed widths. -/
+and expansion matrices within the prescribed widths. A kernel image test
+computes the five correction and coordinate matrices in each direction. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1350000
@@ -32,27 +33,37 @@ structure LatticeInputs (n : ℕ) where
   positiveRows : PTm n
   negativeRows : PTm n
   constraintRows : PTm n
-  forward : FrameMaps n
-  back : FrameMaps n
   left : TraceLift.Corrections n
   right : TraceLift.Corrections n
 
 /-- The forward transition pays the index of the second pair.
 The reverse transition pays that of the first. -/
-def LatticeInputs.frames (s : LatticeInputs n) (z : MotionPair n) (d : TraceDiagram n)
-    (h : PTm n) : FrameInputs n :=
-  let input := fun (f : FrameMaps n) X => f.input X (d.g*h) h (z.blocks*h) (z.u*h)
-  let P := projection s.positiveRows s.negativeRows s.constraintRows d.width (d.g*h) h (z.blocks*h)
-  let F := matMul P z.X d.width (z.u*h) (z.u*h)
-  let G := matMul P z.Y d.width (z.u*h) (z.u*h)
-  ⟨s.O,s.E,P,input s.forward z.Y d.left.m d.right.m F G d.width,
-    input s.back z.X d.right.m d.left.m G F d.width⟩
+def LatticeInputs.frames (s : LatticeInputs n) (mix : Bool) (z : MotionPair n) (r : PairRow n)
+    (d : TraceDiagram n) : FrameInputs n :=
+  let h := two*r.f
+  let a := z.u*h
+  let k := z.blocks*h
+  let P := projection s.positiveRows s.negativeRows s.constraintRows d.width (d.g*h) h k
+  let X := FrameLift.atResidue z.X z.X r.M a
+  let Y := FrameLift.atResidue z.Y z.X r.M a
+  let F := X.project P d.width a
+  let G := Y.project P d.width a
+  let p := (z.installWeighted d h).atRow mix r
+  let V := if mix then d.V else d.U
+  let L := p.side p.left d.U r.N h
+  let R := p.side p.right V r.N h
+  let input := fun Z (x : Side n) y A B Q =>
+    let f := FrameMaps.compute Z (d.g*h) h k x s.E A Q s.O (p.metric r.N h) d.U V
+      ((d.g+one)*h) (d.blocks*h) d.width (two*h) a
+    f.input Z (d.g*h) h k a x.generators y A B d.width
+  ⟨s.O,s.E,P,input z.Y L R.generators F G (Y.quotient X a),
+    input z.X R L.generators G F (X.quotient Y a)⟩
 
-def LatticeInputs.attach (s : LatticeInputs n) (z : MotionPair n) (r : PairRow n)
-    (d : TraceDiagram n) : Attachments n :=
+def LatticeInputs.attach (s : LatticeInputs n) (mix : Bool) (z : MotionPair n)
+    (r : PairRow n) (d : TraceDiagram n) : Attachments n :=
   let h := two*r.f
   let a := z.blocks*h+z.blocks*h
-  ⟨(s.frames z d h).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,s.left,s.right⟩
+  ⟨(s.frames mix z r d).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,s.left,s.right⟩
 
 namespace MotionPair
 
@@ -63,7 +74,7 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
   let a := z.u*h
   let k := z.blocks*h
   let b := (d.g+one)*h
-  let w := (z.weightedFrame h (s.attach z r d)).witness X q D i
+  let w := (z.weightedFrame h (s.attach mix z r d)).witness X q D i
   let t := z.installWeighted d h
   let V := if mix then d.V else d.U
   let p := t.atRow mix r
@@ -79,15 +90,15 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
     matEq (matMul m.F' s.E d.width a j) R.map d.width j ⋏
     realizesTarget m.F S L.target d.width a k L.generators ⋏
     realizesTarget m.F' S R.target d.width a k R.generators ⋏
-    s.forward.tests z.Y (d.g*h) h k L s.E m.F m.forward.quotient s.O H d.U V b j d.width (two*h) a ⋏
-    s.back.tests z.X (d.g*h) h k R s.E m.F' m.back.quotient s.O H d.U V b j d.width (two*h) a
+    FrameMaps.fits z.Y (d.g*h) h k L s.E m.F m.forward.quotient s.O H d.U V b j d.width (two*h) a ⋏
+    FrameMaps.fits z.X (d.g*h) h k R s.E m.F' m.back.quotient s.O H d.U V b j d.width (two*h) a
 
 theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : PairRow n}
     {s : LatticeInputs n} {X q D i : PTm n}
     (dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks))
     (ok : Γ ⊢[PRAAx] z.jointMaps mix d r s X q D i) :
     let h := two*r.f
-    let w := (z.weightedFrame h (s.attach z r d)).witness X q D i
+    let w := (z.weightedFrame h (s.attach mix z r d)).witness X q D i
     (Γ ⊢[PRAAx] w.pair.reductions r.M (z.u*h)) →
     (Γ ⊢[PRAAx] (z.installWeighted d h).jointEquations mix r w) := by
   intro h w red
@@ -96,8 +107,8 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
   have width : Γ ⊢[PRAAx] z.u*h ≐ d.g*h+h+(z.blocks*h+z.blocks*h) := by
     ipra_rw [dim]; ipra_ring
   have kill := projection_kernel s.positiveRows s.negativeRows s.constraintRows d.width width
-  have first := FrameMaps.checks width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill ltar rtar fwd
-  have second := FrameMaps.checks width red.andE₁.andE₁ red.andE₁.andE₂.andE₁ kill rtar ltar bwd
+  have first := FrameMaps.checks width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill ltar rtar (FrameMaps.computed fwd)
+  have second := FrameMaps.checks width red.andE₁.andE₁ red.andE₁.andE₂.andE₁ kill rtar ltar (FrameMaps.computed bwd)
   exact .andI lin (.andI int (.andI act (.andI sym (.andI pos
     (.andI ie (.andI l (.andI r' (.andI first second))))))))
 
