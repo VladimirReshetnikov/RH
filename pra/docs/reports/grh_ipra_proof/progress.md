@@ -6505,3 +6505,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Rank a mixed entry from two individual lift checks
 
 [ranked_of_section_checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionRank.lean) derives both joint transitions and both lifts before applying the mixed comparison. It takes the two action and lift checks at the original indices. It still requires the section witnesses, cell rank allowances, motion data and the implication from equal actions to a zero term. These inputs must be produced at every retained mixed address.
+
+## Recover the generator count from the reverse tail
+
+[plane_of_source](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneSource.lean) now takes the stored truncated count. The reverse tail bounds the projected rank by the leading width, which is the cell allowance. [cell_count](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellCount.lean) removes both truncations. [cell_checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChecks.lean) returns this rank bound along with the section and lift checks, so a mixed transition can use it directly. The shared tails and final columns are still required.

@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellCount
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneMotion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneChecks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
@@ -7,7 +7,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 
 The retained metric and projection, the integral test rows, the
 generator map and all corrections are computed on the given chart.
-The reverse tail bounds the rank of the projected image.
+The reverse tail proves that the stored generator count is exact.
 The same complementary section is used for the action and volume. -/
 
 set_option autoImplicit false
@@ -30,7 +30,6 @@ open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalIntegralBlocks (integerRect)
 open RationalIntegralPlane
-open RationalIntegralProjection (rank)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -61,11 +60,7 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
     (cols : Γ ⊢[PRAAx] m ≐ x.rank*(two*f))
     (clear : Γ ⊢[PRAAx] p.clearing ≐ x.index*l.weight)
     (term : Γ ⊢[PRAAx] x.term ≐ zero)
-    (count : let h := two*f
-             let d := u*h
-             let r := z.blocks*h
-             let F := matMul (jointProjection z.chart r h d) X (r+h) d d
-             Γ ⊢[PRAAx] l.m ≐ rank (matMul F (standardColumns (p.g*h) h r d) (r+h) d r) (r+h) r) :
+    (count : l.m = TraceLift.firstWidth (z.imageRank p.g u (two*f) X) (u*(two*f)) (two*x.rank*f)) :
     let h := two*f
     let T := basisTraceGram p.E p.C h
     let G := traceForm T (lattice N p.g z.blocks h) u h
@@ -91,7 +86,8 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
       (matMul B (vcatMat D (zeroMat h k) w h k) (u*h) (w+h) k) (u*h) k) →
     (Γ ⊢[PRAAx] matEq (matMul B (vcatMat L₁ (identityMat h) w h h) (u*h) (w+h) h)
       (matMul F (vcatMat L₂ V₀ w h h) (u*h) (w+h) h) (u*h) h) →
-    (Γ ⊢[PRAAx] p.action N h U ⋏ y.checks x a c (p.metric N h) (p.joint h) O j t τ p.clearing N f) := by
+    (Γ ⊢[PRAAx] le (z.imageRank p.g u h X) (two*x.rank*f) ⋏
+      p.action N h U ⋏ y.checks x a c (p.metric N h) (p.joint h) O j t τ p.clearing N f) := by
   intro h T G U L y O j t a c w F B norm iso cap idx minor scale sectionBound rev last
   have hh := Common.one_le_mul _ _ Common.one_le_two hf
   have sizes := plane_sizes x.minor hh field hn pos size width sim lin cap norm iso sectionBound last
@@ -109,13 +105,15 @@ theorem plane_of_source (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
   have nz := isometry_nonzero (trace_nonsingular trace ig nt unit) iso
   have small := plane_rank (P := P) A pos size width motion nz rev
   rw [← chart] at small
-  have bound := le_congr (.eqRefl _) count.eqSymm (le_refl _)
-  have fit := le_congr count.eqSymm (cols.eqTrans (show Γ ⊢[PRAAx] x.rank*(two*f) ≐ two*x.rank*f by
-    ipra_ring)) small
+  have room : Γ ⊢[PRAAx] le (z.imageRank p.g u h X) (two*x.rank*f) :=
+    le_congr (.eqRefl _) (cols.eqTrans (show Γ ⊢[PRAAx] x.rank*(two*f) ≐ two*x.rank*f by
+      ipra_ring)) small
+  have exactCount := FrameModel.cell_count (l := l) (z := z) count room
+  have bound := le_congr (.eqRefl _) exactCount.andE₁.eqSymm (le_refl _)
   have rows := plane_motion hn field chart motion pos size ix sim lin values kept image gens common
     bound norm iso sectionBound
-  refine .andI sizes.andE₁ (plane_checks hn hm field fit rows.andE₁ clear term idx minor scale
-    sectionBound sizes.andE₂ ?_ rows.andE₂)
+  refine .andI room (.andI sizes.andE₁ (plane_checks hn hm field exactCount.andE₂ rows.andE₁ clear term idx minor scale
+    sectionBound sizes.andE₂ ?_ rows.andE₂))
   unfold joint
   rw [blocks,form]
   exact symm

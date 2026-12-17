@@ -5,7 +5,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneSource
 
 Build the section from the two shared tails. Its action and lift
 use the original index and the cleared leading minor. Return the
-section bound as well for the opposite transition. -/
+section bound for the opposite transition and the image rank
+bound for the joint projection. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -27,7 +28,6 @@ open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalIntegralBlocks (integerRect)
 open RationalIntegralPlane
-open RationalIntegralProjection (rank)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -61,11 +61,7 @@ theorem cell_checks (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one N)
     (cols : Γ ⊢[PRAAx] m ≐ x.rank*(two*f))
     (clear : Γ ⊢[PRAAx] p.clearing ≐ x.index*l.weight)
     (term : Γ ⊢[PRAAx] x.term ≐ zero)
-    (count : let h := two*f
-             let d := u*h
-             let r := z.blocks*h
-             let F := matMul (jointProjection z.chart r h d) X (r+h) d d
-             Γ ⊢[PRAAx] l.m ≐ rank (matMul F (standardColumns (p.g*h) h r d) (r+h) d r) (r+h) r) :
+    (count : l.m = TraceLift.firstWidth (z.imageRank p.g u (two*f) X) (u*(two*f)) (two*x.rank*f)) :
     let h := two*f
     let T := basisTraceGram p.E p.C h
     let G := traceForm T (lattice N p.g z.blocks h) u h
@@ -102,6 +98,7 @@ theorem cell_checks (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one N)
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock W m k h) m)) →
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock Z m k h) m)) →
     (Γ ⊢[PRAAx] planeBound P N T p.g z.blocks u h z.motion V (τ*one) M ⋏
+      le (z.imageRank p.g u h X) (two*x.rank*f) ⋏
       p.action N h U ⋏ y.checks x a c (p.metric N h) (p.joint h) O j t τ p.clearing N f) := by
   intro h T G d j w F B c₀ W Z M τ V U L y O t a c norm iso cap idx minor scale tail rev last left right
   have hh := Common.one_le_mul _ _ Common.one_le_two hf

@@ -18498,6 +18498,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionMixed
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionProgram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellCount
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
