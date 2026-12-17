@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **393 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **394 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -87,6 +87,7 @@ The [same-class program](WeightedTests/SpreadSameProgram.lean) uses one common g
 [cardinality transfer](WeightedTests/SpreadFrameCounts.lean) control
 [the frame expression against the main moment](WeightedTests/SpreadFrameMain.lean).
 [Absorbing the loss](WeightedTests/SpreadFrameAbsorption.lean) leaves room for local errors.
+[Matrix table counts](WeightedTests/MatrixCodeBudget.lean) fit a cubic exponent with room for an extra power of the base.
 The [level bound](WeightedTests/SpreadGaugeLevel.lean) and
 [gauge arithmetic](WeightedTests/SpreadGaugeBound.lean) give
 [common bounds](WeightedTests/SpreadGaugeParameters.lean) for both terms.

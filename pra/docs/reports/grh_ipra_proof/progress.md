@@ -6989,3 +6989,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use a different grid at every trace output
 
 [Prove the direct orbit cutoff test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenDyadic.lean) for a computed dyadic table from its raw estimate and the simultaneous exchanges. The table determines both the screened pieces and the original sum in this test. The other estimates of the ordinary orbit proof still concern those screened pieces. The raw estimate and the exchange tests remain to be proved for the intended data.
+
+## Pay for all residue matrices at the ordinary query
+
+[Bound the number of matrix codes](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeBudget.lean) and [apply the bound to the actual level primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutoffBudget.lean). Under the supply guard and the existing request bound, b^40 times (qp)^(d²f) is at most b^(k³f). This uses a single copy of the cubic power, even when singular matrices are included. One still needs a count or encoding of the outputs and the estimate for each output.
