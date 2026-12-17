@@ -7932,3 +7932,7 @@ When the selected packets in each class share an action and a projection, [the t
 ## The selected basis supplies the varying support columns
 
 [The first address packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportTemplate.lean) of each class supplies the shared action and projection. [Insert the stored rational basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportBasis.lean) into the selected columns. The measurement and an inverse frame estimate now give the entire changed support test. No auxiliary address needs to change.
+
+## A square frame computed from the measured rows
+
+[The local row basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredReadout.lean) supplies a full square frame and integral maps in both directions for a full-column measurement with integral translates. This gives the same translated action and local budget conclusions used by the selection. [The original class measurement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisReadout.lean) supplies the same conditions.

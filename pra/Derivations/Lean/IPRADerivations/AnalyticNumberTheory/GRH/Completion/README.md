@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,443 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,444 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -99,6 +99,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Change the class coordinates before filling](SpreadIndexThetaChange.lean) and [derive the measured test on the fixed blocks](SpreadIndexThetaMeasured.lean).
 [Collect shared packets](SpreadIndexThetaShared.lean) as [two row products](SpreadIndexThetaProducts.lean), [read the support matrix](SpreadIndexThetaAddresses.lean) and [move the change through both sums](SpreadIndexThetaTransport.lean) to [the original addresses](SpreadIndexThetaSupports.lean).
 [Test both support matrices](SpreadIndexThetaInputs.lean), [assemble the packet table](SpreadIndexThetaAssemble.lean) and [reuse the measurement for constant supports](SpreadIndexSupportMeasurement.lean).
+[Use a checked class measurement as a local readout](SpreadBasisReadout.lean) on a square frame.
 [Read a support matrix](SpreadIndexSupport.lean) stored between two other segments of the common polynomial list.
 [Check one template per class](SpreadIndexSupportTemplate.lean) and [insert the measured basis on both sides](SpreadIndexSupportBasis.lean).
 [Recover the modulus test](SpreadIndexModulus.lean) at every prime from the original field input.
