@@ -18856,6 +18856,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalConnectedField
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixValuation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutation

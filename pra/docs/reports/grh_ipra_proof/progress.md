@@ -5641,3 +5641,7 @@ Suppose B is a field and A has a linear functional taking the unit to one. If ev
 ## Reduce the ordinary trace field to five residue tests
 
 The [ordinary tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceOrder.lean) start with the quadratic factor and adjoin the cyclotomic parts for 11, 7, 5, 3 and 2 in that order. The dimension, unit, metric and scale proofs hold for this parenthesization. [field_of_residues and data_of_residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceField.lean) reduce the entire order input to five congruences for regular idempotents, one for each new prime. The congruences are open, including uniformity in the exponents of 3 and 2.
+
+## Pass entrywise valuation bounds through Smith reduction
+
+[Integral multipliers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalValuationProduct.lean) on either side preserve any signed lower bound on the valuations of a rectangular matrix. The bound can be recovered for unimodular multipliers. Thus a locally integral matrix and its computed Smith diagonal have exactly the same entrywise lower bounds. This permits local changes of basis in the residue tests. The trace of a matrix whose square vanishes modulo the prime still needs a divisibility proof.
