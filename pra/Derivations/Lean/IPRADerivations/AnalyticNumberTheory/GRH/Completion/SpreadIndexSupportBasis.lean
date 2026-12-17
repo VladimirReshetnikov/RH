@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSupport
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSupportMeasurement
+import IPRADerivations.Analysis.Polynomials.Products.RationalConstantReadout
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSupportTemplate
 
 /-! # A common selected basis for all classes
@@ -22,11 +22,11 @@ open Primes (prime)
 open RationalConstantMatrix (segment)
 open RationalGraphColumns (S)
 open RationalMatrixAlgebra (matMul)
-open SpreadColumnBasis (Measurement)
+open RationalLocalClearing (Readout)
 open TableAddress (addresses addressBody)
 open TerminalThetaPolynomial (assemble)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {U : PTm 2} {t : Measurement n}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {U : PTm 2} {t : Readout n}
 variable {p a b g B R L X N y order P c k G m r M o : PTm n}
 
 def basisPackets (P c k X r o : PTm n) := assemble P (addresses o X r) c k X r
@@ -42,7 +42,7 @@ theorem basis_supports (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m
     Γ ⊢[PRAAx] supportTests p a b g M m (basisPackets P c k X r o) c N G X
       (S (matMul R B L X r) L r) r r :=
   assembled_supports (f := addressBody) hk hr src
-    (SpreadColumnBasis.Measurement.changed_support hp target inv (support_table hm stored))
+    (RationalLocalClearing.Readout.changed_support hp target inv (support_table hm stored))
 
 theorem basis_auxiliary (X o : PTm n)
     (src : Γ ⊢[PRAAx] auxiliaryBand p a g M m P c N k G r) :

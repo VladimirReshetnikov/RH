@@ -1,6 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMeasuredInverse
-import IPRADerivations.Analysis.Polynomials.Products.RationalConstantChange
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMeasurement
+import IPRADerivations.Analysis.Polynomials.Products.RationalConstantReadout
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisReadout
 
 /-! # Recover the selected supports from the orbit measurement
 
@@ -15,9 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis.Measurement
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open RationalConstantMatrix (constantTable constant_graph_of_left)
+open RationalConstantMatrix (constantTable)
 open RationalFullRankSolver (leftInverse)
-open RationalGraphColumns (changeTable S measured_inverse)
+open RationalGraphColumns (changeTable S)
 open RationalIntegralColumns (weightedTail)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matMul integralRect)
@@ -33,11 +32,7 @@ theorem changed_support (hp : Γ ⊢[PRAAx] prime p)
     (inv : Γ ⊢[PRAAx] g.inverseBound p b X)
     (eq : Γ ⊢[PRAAx] constantTable A B X r d) :
     Γ ⊢[PRAAx] weightedTail p b (changeTable A (S (matMul R B L X r) L r) X r r d) X zero r d := by
-  have full := (g.measured_frame hp target).andE₁
-  unfold checks at target
-  ipra_rcases target as ⟨_,_,_,_,_,_,_,_,back,_,int⟩
-  have e := measured_inverse hp full back int inv
-  exact constant_graph_of_left hp eq e.andE₁ e.andE₂
+  exact RationalLocalClearing.Readout.changed_support hp (g.readout_checks hp target) inv eq
 
 #print axioms changed_support
 

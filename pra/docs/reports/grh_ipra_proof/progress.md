@@ -7952,3 +7952,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Restrict an integral action to selected columns
 
 [Local prime tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLocalTests.lean) and all subsequent frame bounds now accept a square readout. [The restricted regular action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularTranslates.lean) supplies integral translates of a measurement without an integrality assumption on the subspace basis. The prime estimates and the arithmetic identification of the representation remain separate obligations.
+
+## Recover constant columns with any local readout
+
+[The inverse frame estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalConstantReadout.lean) suffices for all constant tables. [The stored basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupportBasis.lean) now uses the very same readout as the selection proof. The earlier class measurement is a specialization.
