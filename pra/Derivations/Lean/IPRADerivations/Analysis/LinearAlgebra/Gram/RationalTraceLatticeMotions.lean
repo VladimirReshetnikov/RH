@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredSimilarity
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePositiveAction
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceLifts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 
@@ -9,7 +8,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 The two matrices use a common chart computed from the stored similarity. The rank, number of
 hyperbolic pairs and ordinary row values determine the metric. The transport
 extends a positive block with a computed correction in the negative coordinate.
-It fixes the inclusion columns, so the two pullbacks are integral.
+It fixes the inclusion columns. Its volume is that of the positive block,
+so one volume test supplies both integral inverses.
 -/
 
 set_option autoImplicit false
@@ -23,7 +23,9 @@ open RationalMatrixAlgebra (matEq subst_matMul subst_identityMat)
 open RationalBlockPartitions (subst_upper subst_lower)
 open RationalBlockTriangular (subst_zeroMat)
 open RationalBlockMatrices (subst_hcatMat subst_blockDiagMat)
-open RationalIntegralPlane (positiveAction subst_positiveAction positive_preimage positive_linear
+open RationalBorderMetric (nonzero_of_abs)
+open RationalSplitColumn (unitVolume)
+open RationalIntegralPlane (positive_volume positiveAction subst_positiveAction positive_preimage positive_linear
   lattice subst_ambient coordinates subst_change middleChange)
 open RationalBlockAlgebraDeterminant (isBlockAlgMat isBlockAlgMat_matMul)
 open RationalStarAlgebraTraceForm (traceForm basisTraceGram)
@@ -65,7 +67,7 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
   let V := if mix then d.V else d.U
   le one d.g ⋏ isBlockAlgMat d.E d.a d.g d.g h A ⋏
     isBlockAlgMat d.E d.a z.u z.u h z.X ⋏ isBlockAlgMat d.E d.a z.u z.u h z.Y ⋏
-    sourceLifts W z.transport z.X z.Y r.M (z.u*h) ⋏
+    unitVolume A (d.g*h) ⋏ sourceForms W z.transport z.X z.Y r.M (z.u*h) ⋏
     p.motionTests d.left (keys r).left w.left w.firstModel w.pair.back d.U O z.u r.N r.f ⋏
     p.motionTests d.right (keys r).right w.right w.secondModel w.pair.forward V O z.u r.N r.f ⋏
     t.jointEquations mix r w
@@ -87,23 +89,28 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r s A X q D i) :
     Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) (s.attach z r)).witness X q D i) := by
   dsimp only [latticeDataAt] at tests
-  ipra_rcases tests as ⟨pos,lin,hx,hy,src,left,right,joint⟩
+  ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,joint⟩
   let w := (z.weightedFrame (two*r.f) (s.attach z r)).witness X q D i
   let p := (z.installWeighted d (two*r.f)).atRow mix r
-  ipra_rcases s.toFrameInputs.reductions hm src as ⟨red,isoX,isoY⟩
   have field := (TraceProgram.of_order r.N ord).andE₁
   have dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
   have alg := field.andE₂.andE₁.andE₁.andE₁
   have pre := positive_preimage (A := A) (N := r.N) (h := two*r.f) dim
   have ext := positive_linear r.N alg pos dim lin
-  rw [← transport] at pre ext
+  have vol := positive_volume r.N dim unit
+  rw [← transport] at pre ext vol
+  have cols := pre (nonzero_of_abs (le_refl one) vol)
+  have nw := TraceProgram.lattice_nonsingular (p := p) (G := z.G) (N := r.N)
+    (t := z.blocks) metric field pos dim
+  have lifts := source_lifts nw vol src
+  ipra_rcases s.toFrameInputs.reductions hm lifts as ⟨red,isoX,isoY⟩
   have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel)
     (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
-    metric chart size field pos hn norm rfl pre
+    metric chart size field pos hn norm rfl nw cols
     red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX left
   have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel)
     (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
-    metric chart size field pos hn norm rfl pre
+    metric chart size field pos hn norm rfl nw cols
     red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY right
   exact .andI l (.andI m (.andI red joint))
 

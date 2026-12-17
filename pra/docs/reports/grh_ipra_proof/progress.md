@@ -6105,3 +6105,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the frame reductions from the source basis matrices
 
 [FrameInputs.reductions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceLifts.lean) derives the two isometries from integral basis lifts into the pullback metric. One equality of residue codes supplies the common reduction and the exact matrix quotients. The [ordinary orbit estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) takes the two source matrices and no longer needs an independent representative or increments. It still requires actual basis lifts in one residue class, the projection and span equations, cost and counting estimates.
+
+## Recover both integral inverses from the positive block
+
+For nonsingular W, if (AX)ᵀ W (AX) = W and |det A| = 1 then |det X| = 1. [basis_of_transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTransportBasis.lean) obtains an integral inverse for integral X by the adjugate formula. The extension of A preserves its determinant. [The two scans](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) now use one volume condition on the positive block. They still need integral matrices for the two form equations in the same residue class and the volume proof for the chosen block.
