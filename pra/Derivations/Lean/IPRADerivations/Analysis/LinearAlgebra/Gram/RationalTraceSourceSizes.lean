@@ -26,7 +26,7 @@ def productGeometry (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : 
     (z : FrameModel n) (U O u N f M : PTm n) :=
   let h := two*f
   let P := starAdjoint (basisTraceGram p.E p.C h) M (z.blocks+one) (z.blocks+one) h
-  p.liftGeometryAt l x c z U O u N f (frameTerm M P N z.blocks h) (pw N h) (productMinor M z.blocks h)
+  p.liftGeometryAt l x c z U O u N f (frameTerm M P N z.blocks h) (productMinor M z.blocks h)
 
 theorem lift_of_product
     (eq : let h := two*f
@@ -34,7 +34,7 @@ theorem lift_of_product
           let Y := z.chart.pulled z.motion (p.g*h) h (u*h) r
           Γ ⊢[PRAAx] matEq (z.chart.products Y N h r (u*h)) M (r+h) (r+h))
     (index : let h := two*f
-             Γ ⊢[PRAAx] z.clearedIndex s.columns (u*h) s.width N h ≐ pw N h)
+             Γ ⊢[PRAAx] x.index ≐ z.clearedIndex s.columns (u*h) s.width N h)
     (lift : Γ ⊢[PRAAx] p.productGeometry l x c z U O u N f M) :
     Γ ⊢[PRAAx] p.liftGeometry l x c z s U O u N f := by
   let h := two*f
@@ -49,9 +49,9 @@ theorem lift_of_product
   have term := frameTerm_congr N same adj
   have minor := productMinor_congr same
   dsimp only [productGeometry,liftGeometryAt] at lift
-  ipra_rcases lift as ⟨act,size,idx,vol,test,proj⟩
-  exact .andI act (.andI (size.eqTrans (congrMul (.eqRefl _) term.eqSymm))
-    (.andI (idx.eqTrans index.eqSymm) (.andI (vol.eqTrans minor.eqSymm) (.andI test proj))))
+  ipra_rcases lift as ⟨act,size,vol,test,proj⟩
+  exact .andI index (.andI act (.andI (size.eqTrans (congrMul (.eqRefl _) term.eqSymm))
+    (.andI (vol.eqTrans minor.eqSymm) (.andI test proj))))
 
 #print axioms lift_of_product
 

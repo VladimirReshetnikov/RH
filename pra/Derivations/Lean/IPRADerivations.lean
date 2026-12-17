@@ -18303,6 +18303,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCoordinateIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFixedIndices
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests

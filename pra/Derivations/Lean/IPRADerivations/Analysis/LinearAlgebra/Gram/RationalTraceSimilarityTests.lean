@@ -77,6 +77,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     (basis : s.columns = sourcePair X (p.g*(two*f)) (two*f) (z.blocks*(two*f)) (u*(two*f)))
     (count : s.width = z.blocks*(two*f)+z.blocks*(two*f))
     (coords : z.coords = identityMat s.width)
+    (idx : Γ ⊢[PRAAx] x.index ≐ pw N (two*f))
     (ok : Γ ⊢[PRAAx] p.motionTests l x c z U O u N f X) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
@@ -124,7 +125,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
       (.andI (matEq_trans src.andE₂ (matEq_symm span)) good))
   exact weighted_of_lattice metric field pos
     (.andI (.andI dim (.andI rows lin))
-      (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq index lift)))
+      (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq (idx.eqTrans index.eqSymm) lift)))
 
 #print axioms lattice_nonsingular
 #print axioms weighted_of_similarity

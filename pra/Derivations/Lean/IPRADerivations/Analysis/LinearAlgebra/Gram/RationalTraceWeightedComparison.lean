@@ -51,8 +51,8 @@ theorem weighted_comparison (field : Γ ⊢[PRAAx] p.fieldData (two*f))
   have maps := l.weighted_maps z T p.g u h width
   have maps' := l'.weighted_maps t T p.g u h width'
   have raw := FrameModel.resize_difference cols rows (weighted_difference left.andE₁ first second step)
-  have act := left.andE₂.andE₁
-  have act' := right.andE₂.andE₁
+  have act := left.andE₂.andE₂.andE₁
+  have act' := right.andE₂.andE₂.andE₁
   have link := difference_congr (trace_border T N p.g h) (matEq_refl _ _ _) (matEq_of_eq act.eqSymm)
     (matEq_of_eq act'.eqSymm) maps.andE₁ maps'.andE₁ (matEq_refl _ _ _) (matEq_refl _ _ _)
     maps.andE₂ maps'.andE₂ raw

@@ -25,7 +25,8 @@ Each source matrix determines the isotropic pair and the product matrix.
 The two isotropic blocks themselves generate the frame lattice, with
 identity coordinates. Product nonvanishing forces full column rank,
 hence the cleared coordinate index is exactly N^h. Each transition
-still uses the opposite frame index.
+still uses the opposite frame index. Both scans and the individual
+term estimates read the fixed index from the shared input.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
@@ -77,12 +78,12 @@ open LeanProofs.IPRA.Analysis.RationalLatticeBox (FrameLattices)
 open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables levelUnit level_order_at)
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
-    (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (cuts : Cut 2)
+    (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (schedule : Cut 2)
     (pairs : TraceDiagram.LatticePair 2) (lifts : TraceDiagram.LatticeInputs 2)
     (diagonals : TraceDiagram.LatticePair 2) (frames : TraceDiagram.DiagonalAttachments 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
-    (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes x₁ x₂ : PTm 1)
+    (G H A N m s v y u K x h J z z' B l payload₀ M₀ Y classes x₁ x₂ : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
@@ -104,6 +105,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let A₀ := pw (q*p) (k*f)*(J₀*s)
     let Z := pw (q*p) f*J₀
     let F := byOutput tag X₀
+    let cuts := schedule.fixedIndex
+    let w₀ := TraceDiagram.termInput (fieldPrime σ j) (fullCount σ.leftModulus X) payload₀
     let w := groupData B s l w₀
     let T := OrbitTests.programs C E U F Q G H A N m s b y K w k q ρ f d z Z x
     let a := space q d z
@@ -157,7 +160,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       A₂.checks D₂ S false tag X₀ mask' diag.diagonal.label diag.diagonal.rates.d
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
-  intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
+  intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F cuts w₀ w T a step
     mask mask' I I' μ ν c₁ c₂ O motions charts t₁ t₂ p₁ p₂ Ψ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂
     R₁ R₂ R params err diag
   have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
@@ -188,12 +191,16 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
     ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
-    ((motions.weightedProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm) mix
+    ((motions.weightedProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
+    (p₁.fixed_indices true schedule I J₁ N B H s l payload₀ μ c₁ k (fullCount σ.leftModulus X)
+      (q*p) (fieldPrime σ j) extra₁) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
   have diagonal := diagonals.diagonal d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
     positive' ((charts.weightedProgram t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
       (fieldPrime σ j) (pairT Ψ x₂) ord sq)
-    ((charts.weightedProgram t₂).stored_similarities false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) x₂ norm) same
+    ((charts.weightedProgram t₂).stored_similarities false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) x₂ norm)
+    (p₂.fixed_indices false schedule I' J₂ N B H s l payload₀ ν c₂ k (fullCount σ.leftModulus X)
+      (q*p) (fieldPrime σ j) extra₂) same
   have hi := (p₂.build false cuts I').same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
   change _ ⊢[PRAAx] high.sameTable J₂ u₂ (pw q params.f) at hi
   rw [show params.f = f from places] at hi

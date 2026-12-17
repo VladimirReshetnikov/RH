@@ -31,9 +31,10 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
       TraceProgram.positive ((p.output true c K).read (var 0) (Syn.shift u)))) →
     (Γ ⊢[PRAAx] p.orders true c K J u X q D i) →
     (Γ ⊢[PRAAx] p.similarities true c K J u) →
+    (Γ ⊢[PRAAx] p.indexRows true c K J u) →
     (Γ ⊢[PRAAx] v.rows d' c K J u X q D i s) →
     (Γ ⊢[PRAAx] (p.output true c K).rankedTable J u) := by
-  intro z d' p pos ord sims checks
+  intro z d' p pos ord sims indices checks
   let r := (p.output true c K).read (var 0) (Syn.shift u)
   let m := z.read (var 0) (Syn.shift u)
   refine z.weighted_ranked d c K J u X q D i (s.attach m r (inst2 d.g (var 0) (Syn.shift u))) pos ord (.allI (.impI ?_))
@@ -47,7 +48,7 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   exact MotionPair.weighted_tests (v.read_metric true d p c K (var 0) (Syn.shift u))
     (v.read_chart true d p c K (var 0) (Syn.shift u))
     (v.read_transport true d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
-    good.andE₁ good.andE₂ data.andE₁ norm row
+    good.andE₁ good.andE₂ data.andE₁ norm (indices.allOpen.wk.impE Prf.hyp0) row
 
 #print axioms ranked
 
