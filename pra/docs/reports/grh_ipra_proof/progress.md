@@ -7725,3 +7725,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Reuse the orbit action at every prime
 
 [The uniform local tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexProjection.lean) take a single expansion of the projector in translations weighted by their projected traces. The orbit hypotheses supply integrality for free. It remains to verify the expansion and to construct the basis, measurement and restricted lift at each prime.
+
+## Share the polynomial matrix calculation
+
+[Polynomial dot products](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialDot.lean) and [rectangular multiplication](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialMatrix.lean) now live in the polynomial library. [Evaluation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalProductEvaluation.lean) commutes with rectangular multiplication and constant right changes. The crossed Gram and frame calculations use these shared definitions.

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEntries
 
@@ -25,10 +26,7 @@ open TerminalRowMinorGram (crossGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def body : PTm 3 :=
-  let a := fstT (var 2)
-  let b := sndT (var 2)
-  dot (fstT a) (sndT a) (fstT b) (var 0) (var 1) (sndT b)
+export RationalPolynomialMatrix (body)
 
 def gram (P Q d h k : PTm n) :=
   table body k k (pairT (pairT P Q) (pairT d h))

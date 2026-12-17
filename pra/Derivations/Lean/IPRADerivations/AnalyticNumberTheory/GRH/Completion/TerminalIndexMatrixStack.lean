@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexStack
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalMatrixFiniteSums (scalarDot)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open TerminalCrossPolynomial (value dot evaluation subst_dot subst_value)
@@ -22,22 +21,15 @@ open TerminalIndexSplit (tableAt subst_tableAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def product (A B d r s t : PTm n) :=
-  table TerminalCrossGram.body r t (pairT (pairT (transpose A r s) B) (pairT d s))
+export RationalPolynomialMatrix (product subst_product lookup)
 
 def left (P A d h k : PTm n) :=
   transpose (product A (transpose P h k) d k k h) k h
 
 def right (Q B d h k : PTm n) := product Q B d h k k
 
-ipra_subst product
 ipra_subst left [subst_product,subst_transpose]
 ipra_subst right [subst_product]
-
-theorem lookup (A B d r s t i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j t) :
-    Γ ⊢[PRAAx] cell (product A B d r s t) i j ≐ dot (transpose A r s) B d i j s := by
-  refine (table_lookup TerminalCrossGram.body r t (pairT (pairT (transpose A r s) B) (pairT d s)) i j hi hj).eqTrans ?_
-  ipra_eval [TerminalCrossGram.body]
 
 theorem left_dot (P A d h k z i j : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] value (cell (left P A d h k) j i) (d+d) z ≐
