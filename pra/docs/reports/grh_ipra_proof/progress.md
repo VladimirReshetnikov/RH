@@ -6645,3 +6645,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Recover frame coefficients by positivity
 
 [front_of_exchange](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartKernelSpan.lean) uses equality of the exchanged Gram matrices on the common constraint kernel. [orthogonal_expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameOrthogonalKernel.lean) proves that a combination of the second frame orthogonal to the first belongs to the first frame. Its coefficients are given by the dual and negative rows.
+
+## Prove nonvanishing of the full product at the upper cut
+
+[CellSource.full_determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFullDeterminant.lean) needs only the source geometry, equality with the computed rank and the strict upper branch. [The orthogonal expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProductSpan.lean) applied to the kernel projection yields a common family. Full independence kills its coefficients, giving a left inverse. The shared branch still needs the corresponding leading minor argument.
