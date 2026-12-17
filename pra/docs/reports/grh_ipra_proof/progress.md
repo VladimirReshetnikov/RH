@@ -7413,3 +7413,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Reduce the local budget to one map
 
 [Conjugating each cyclic generator into integral matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicGauge.lean) suffices for the product of differences. [A translation that acts integrally after measurement](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedBudget.lean) cannot increase clearing cost. Together these [reduce the budget for the entire translated pool](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicBudget.lean) to a single cost on the measured projected map in test coordinates.
+
+## Specialize to the source constant and a single local cost
+
+[Sum the height weights by colour](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/FiberMassBound.lean) to obtain at most `f*a` boxes with f colours of at most a boxes each. [The explicit constant and degree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSourceDegree.lean) are `6*h*(f*k)^2` and `k*f + f*a` when the rank is k and the number of rows is at most `f*k`. This matches the size calculation in the reference short-column argument.
+
+[`SpreadRamifiedOrbit.tested_source`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) uses this constant to bound the selected columns after the cyclic differences. With integral generators in local coordinates and integral actions after measurement, the cost hypothesis is a single bound before applying the differences or translations. The small input matrices, metric comparison, both local action laws, that single cost bound, and the orbit and projection hypotheses remain to be supplied.

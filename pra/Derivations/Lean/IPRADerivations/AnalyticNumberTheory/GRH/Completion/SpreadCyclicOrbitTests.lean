@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisSourceDegree
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisTwistedBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedCyclicCaps
@@ -10,7 +12,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
 
 The same enumeration and inverse translations occur in the residue
 bounds and in the spanning argument. The first restricted estimate
-supplies the near-identity term used by the scalar count. -/
+supplies the near-identity term used by the scalar count. The source
+version charges once for the measured projected map before the
+cyclic differences and the translations. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -237,6 +241,48 @@ theorem tested_twisted (Z ρ u : PTm 1)
     firstPlace otherPlace ref orbit Z ρ V (natCode B) u eq h.andE₁ h.andE₂.andE₁ inv sim
     pos primeℓ h.andE₂.andE₂
 
+open RationalCyclicAction (integralGauges localMap budget_before_translations)
+open RationalLocalClearing (integralTranslates)
+open SpreadColumnBasis (boxesByColour sourceBase sourceBound source_room)
+open TerminalSourceFamilyTable (tableSize familyAt)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+
+/-- The explicit source constant pays for all columns. At a prime it
+suffices to bound the original projected map in the local coordinates
+if the generators and the translated measurements preserve integrality. -/
+theorem tested_source (Z ρ u : PTm 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (inv : Γ ⊢[PRAAx] invariantFamily G Z T m s f)
+    (sim : Γ ⊢[PRAAx] matEq (metricGram J R L m) (scaleMat u G m m) m m)
+    (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    {shape rows c r k₀ h a Y X C Q y' : PTm 1} {U' : PTm 2}
+    (dim : Γ ⊢[PRAAx] s ≐ sumWidth shape rows c r)
+    (cell : Γ ⊢[PRAAx] lt c (tableSize shape))
+    (occupied : Γ ⊢[PRAAx] le one (length (familyAt shape rows c)))
+    (hk : Γ ⊢[PRAAx] le one k₀) (places : Γ ⊢[PRAAx] le one f) (hh : Γ ⊢[PRAAx] le one h)
+    (rowCount : Γ ⊢[PRAAx] le rows (f*k₀)) (boxes : Γ ⊢[PRAAx] boxesByColour shape c f a)
+    (inputs : Γ ⊢[PRAAx] listInputs ℓ shape rows c Y X C Q k₀ f (sourceBase k₀ f h) r)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric shape rows c r) (metricGram G Z m s) s s)
+    (translate : Γ ⊢[PRAAx] integralTranslates U U' ℓ R L m N y y') :
+    let P := matMul E F m m m
+    let test := sumTest ℓ shape rows c C Q k₀ f r
+    let V := sumBasis shape rows c Y X k₀ f r
+    let pool := matMul (candidates P Z T m s f) V m s s
+    let price := bound (natCode (sourceBound k₀ f h a)) f
+    (Γ ⊢[PRAAx] integralGauges ℓ test T s f) →
+    (Γ ⊢[PRAAx] le (clearCost ℓ (matMul R (localMap P Z test m s) L m s) L s) β) →
+    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L
+      (multiply u price) β pool s) := by
+  intro P test V pool price gauged cost
+  have room := source_room cell occupied hk places hh rowCount boxes
+  have all := tested_classes primeℓ dim room inputs
+  exact tested_twisted S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref orbit Z ρ u eq inv sim pos primeℓ dim room inputs form
+    (budget_before_translations primeℓ all.andE₂.andE₁ gauged translate cost)
+
+#print axioms tested_source
 #print axioms tested_twisted
 #print axioms tested_pool
 #print axioms tested_spanning
