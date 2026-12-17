@@ -6517,3 +6517,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute the two actions before ranking a mixed row
 
 [read_selected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedActions.lean) reads both section programs at the selected address and calculates both actions. [ranked_of_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedRank.lean) combines the two individual section results at their original source indices. It recovers both cell bounds, both actions and both correction systems from these results. It still needs the source geometry, the individual constructions and the equal-action implication.
+
+## Read the original product or the shared leading minors
+
+[CellSource.full_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFullCell.lean) derives the section facts from a full product, a rank allowance, the selected matrix and the stored term and minor. [CellSource.shared_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) derives them from two shared tails and a shared final block. The cut rank fixes the split and the leading minors suffice in the latter case. Both the common frame hypotheses and the appropriate product or shared column data still need to be established for each retained row.
