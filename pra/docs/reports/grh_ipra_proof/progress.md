@@ -5501,3 +5501,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Compute the trace form of a tensor basis
 
 [Regular multiplication by a column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorRegular.lean) can be computed one row at a time from coefficient pairings. On tensor bases this gives the Kronecker product for each column of a tensor matrix. [Taking traces](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorGram.lean) proves the product formula for the actual trace Gram matrix, without field or positivity assumptions. The individual factors and field proof still need to be supplied.
+
+## Build bounded dual frames on tensor orders
+
+[Conjugation of the basis actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorStar.lean) follows from the regular multiplication formula. [The product order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorOrder.lean) now inherits an integral basis, integral involution, unimodular top pairing and a bounded dual frame given the commutative algebra structure. The prime power case supplies the frame from the trace identity. That identity and the arithmetic of the factors still require proofs for the conductor.
