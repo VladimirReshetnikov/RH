@@ -46,11 +46,11 @@ theorem trace_weight_split (T : PTm n) (hh : Γ ⊢[PRAAx] le one h)
   ipra_rw [← sum] at result using [subst_matEq,subst_blockMetric]
   exact result
 
-private theorem reindex_weight {X U : PTm n}
-    (width : Γ ⊢[PRAAx] j+k ≐ s*h)
-    (eq : Γ ⊢[PRAAx] matEq (matMul (pairingWeight T s h) X (j+k+h) (j+k+h) d) U (j+k+h) d) :
-    Γ ⊢[PRAAx] matEq (matMul (blockDiagMat (blockMetric T s h) (matNeg T h h) (j+k) h)
-      X (j+k+h) (j+k+h) d) U (j+k+h) d := by
+theorem reindex_pairing_weight {r X U : PTm n}
+    (width : Γ ⊢[PRAAx] r ≐ s*h)
+    (eq : Γ ⊢[PRAAx] matEq (matMul (pairingWeight T s h) X (r+h) (r+h) d) U (r+h) d) :
+    Γ ⊢[PRAAx] matEq (matMul (blockDiagMat (blockMetric T s h) (matNeg T h h) r h)
+      X (r+h) (r+h) d) U (r+h) d := by
   unfold pairingWeight at eq
   ipra_rw [← width] at eq using [subst_matEq,subst_matMul,subst_blockDiagMat]
   exact eq
@@ -71,13 +71,14 @@ theorem retained_trace (x : Coordinates n) (B : PTm n)
       matEq (pairing J V Y d (j+h)) (matNeg (matMul D M (j+h) (j+h) (j+h)) (j+h) (j+h))
         (j+h) (j+h) := by
   intro V Y C D M
-  have full := reindex_weight width row
+  have full := reindex_pairing_weight width row
   have split := trace_weight_split T hh width cols
   have pull := restrict_weight (matNeg T h h) (x.products B N h (j+k) d) h split
   exact .andI (x.retained_self fr full)
     (matEq_trans (x.retained_pairing B full) (matNeg_congr_matEq pull))
 
 #print axioms trace_weight_split
+#print axioms reindex_pairing_weight
 #print axioms retained_trace
 
 end LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates

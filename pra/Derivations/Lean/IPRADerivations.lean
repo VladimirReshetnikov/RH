@@ -18455,6 +18455,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRetainedWeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRetainedVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceListBorder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedLastIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
