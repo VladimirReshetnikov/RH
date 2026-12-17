@@ -7344,3 +7344,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 The hypotheses are 2 ≤ Q, Q | q and i ≤ N only. For q = p^k and Q = p^j, j ≤ k, this lowers the precision of a theta certificate; with `ramified_quadratic_action_at` on the action side, both inputs of the ramified criterion that are indexed by precision and length now follow from one high precision and one long length. The certificate itself is still an input.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four declarations; no clash of names in the tree (`name_gate.py`).
+
+## Scale the rational action and its local tests
+
+[Nonzero scalar multiples preserve column independence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionScale.lean) and the entry bounds scale by an explicit factor. [The same scalar on both sides preserves a substitution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaleTests.lean). At each prime the two scalars on a test and a basis may cancel denominators. Only their product and the original matrix product need to be integral.
