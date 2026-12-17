@@ -17713,6 +17713,8 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeMaximum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBlockLeftInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualEqualizer
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockBases
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDiscriminantCut
@@ -21223,6 +21225,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSquareTest
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect

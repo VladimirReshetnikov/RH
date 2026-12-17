@@ -7382,3 +7382,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Let a full-rank local test control the translated columns
 
 [The clearing estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTestedBudget.lean) permits columns V with denominators at a prime. If FV is integral and F has independent columns, it suffices to bound the cost of the map composed with a computed left inverse of F. [The twisted test has the required rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisTwistedRank.lean) for independent local inputs. [The cyclic selection argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) accepts the resulting budget on the actual pool.
+
+## Use one square test for each class
+
+[The square basis of the local row lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareTest.lean) has full column rank for a full-rank rectangular test and preserves the integrality test in both directions. [Direct sums of square blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockBases.lean) retain full column rank and [the corresponding local tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTests.lean) use only the paired products at each index.
