@@ -33,6 +33,9 @@ coefficients of both projected frames within the chosen widths.
 In each direction the quotient must map the kernel of the projected
 family into the opposite frame span. This test computes the correction
 and both sets of image coordinates for the transition.
+The selected forms are compared on the initial kernel. The lift
+recovers the image, Gram and projection corrections by restricting to
+the further kernel of those forms.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionResidual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceLifts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceCorrection
@@ -33,8 +34,6 @@ structure LatticeInputs (n : ℕ) where
   positiveRows : PTm n
   negativeRows : PTm n
   constraintRows : PTm n
-  left : TraceLift.Corrections n
-  right : TraceLift.Corrections n
 
 /-- The forward transition pays the index of the second pair.
 The reverse transition pays that of the first. -/
@@ -63,7 +62,11 @@ def LatticeInputs.attach (s : LatticeInputs n) (mix : Bool) (z : MotionPair n)
     (r : PairRow n) (d : TraceDiagram n) : Attachments n :=
   let h := two*r.f
   let a := z.blocks*h+z.blocks*h
-  ⟨(s.frames mix z r d).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,s.left,s.right⟩
+  let p := (z.installWeighted d h).atRow mix r
+  let V := if mix then d.V else d.U
+  let lift := fun l X U => p.correctionsFor l (z.integralModel X h (identityMat a)) U s.O z.u r.N r.f
+  ⟨(s.frames mix z r d).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,
+    lift d.left z.X d.U,lift d.right z.Y V⟩
 
 namespace MotionPair
 

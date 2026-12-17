@@ -6153,3 +6153,7 @@ The [matrix decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/Li
 ## Reconstruct linear and symmetric corrections from restricted identities
 
 [adjust](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelAgreement.lean) recovers the difference of two maps as KQ when they agree on the kernel of Q. For symmetric forms the corresponding difference is QᵀL + LᵀQ by [extend](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramKernelCorrection.lean). Both converse implications hold. The construction works for arbitrary constraint rank and does not require positive definiteness. The actual restricted identities on the two trace lifts still need to be established.
+
+## Recover the eight lift corrections from restricted identities
+
+[recover_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLiftResidual.lean) reconstructs the test, image, metric and projection equations on a single lift from restrictions to two kernels. The converse holds by `restrict_lift`. [recover_motion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMotionResidual.lean) uses the already required symmetry of the two metrics. Both directions in both scans compute their multipliers. The integral test and projection representatives and the equalities on the constrained columns remain to be constructed.

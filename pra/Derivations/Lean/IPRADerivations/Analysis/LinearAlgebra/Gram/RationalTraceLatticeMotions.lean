@@ -12,6 +12,7 @@ extends a positive block with a computed correction in the negative coordinate.
 It fixes the inclusion columns. Its volume is that of the positive block,
 so one volume test supplies both integral inverses. Use the two isotropic blocks
 themselves as the generators, with the identity coordinate matrix.
+The restricted tests on each lift determine all four corrections.
 The index of their lattice in its saturation remains in the joint estimate.
 -/
 
@@ -62,8 +63,8 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
   le one d.g ⋏ isBlockAlgMat d.E d.a d.g d.g h A ⋏
     isBlockAlgMat d.E d.a z.u z.u h z.X ⋏ isBlockAlgMat d.E d.a z.u z.u h z.Y ⋏
     unitVolume A (d.g*h) ⋏ sourceForms W z.transport z.X z.Y r.M (z.u*h) ⋏
-    p.motionTests d.left (keys r).left w.left w.firstModel d.U O z.u r.N r.f z.X ⋏
-    p.motionTests d.right (keys r).right w.right w.secondModel V O z.u r.N r.f z.Y ⋏
+    p.motionRestrictions d.left (keys r).left w.firstModel d.U O z.u r.N r.f z.X ⋏
+    p.motionRestrictions d.right (keys r).right w.secondModel V O z.u r.N r.f z.Y ⋏
     z.jointMaps mix d r s X q D i
 
 def latticeTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
@@ -99,14 +100,17 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (t := z.blocks) metric field pos dim
   have lifts := source_lifts nw vol src
   ipra_rcases (s.frames mix z r d).reductions hm lifts as ⟨red,isoX,isoY⟩
+  have sym := joint.andE₂.andE₂.andE₂.andE₁
+  have first := TraceProgram.recover_motion hn field sym left
+  have second := TraceProgram.recover_motion hn field sym right
   have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel) (s := w.pair.back)
     (B := A) (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₁.andE₁ nw cols
-    red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX rfl rfl rfl indices.andE₁ left
+    red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX rfl rfl rfl indices.andE₁ first
   have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel) (s := w.pair.forward)
     (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
-    red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl indices.andE₂ right
+    red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl indices.andE₂ second
   exact .andI l (.andI m (.andI red (joint_of_maps dim joint red)))
 
 theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
