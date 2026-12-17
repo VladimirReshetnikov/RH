@@ -6689,3 +6689,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use scalar characters in the ordinary mixed scan
 
 [CellSource.comparisons_of_characters](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCharacterTests.lean) derives every shared flag comparison from the [list of field tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldFlagComparisons.lean) on the original motion. The `bySearch` branch of [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now takes these scalar tests. Constructing the corresponding isometries and proving the character values for actual retained terms remain open.
+
+## Construct isometries from mutually adjoint square-zero maps
+
+[isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayley.lean) uses the equal Gram matrices of the two Cayley factors. For M² = N² = NM = 0, [lift_inverse and transform_apply](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCayleySquareZero.lean) give a polynomial inverse and compute the action on every column killed by N. Application to the common field shear still requires the adjoint and isotropy calculations.
