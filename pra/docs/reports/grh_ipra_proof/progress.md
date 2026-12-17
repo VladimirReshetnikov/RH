@@ -6393,3 +6393,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Obtain all three orthogonality tests from the two frame row maps
 
 [list_orthogonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListRows.lean) applies the opposite product rows to the common basis. Symmetry gives orthogonality to both full frames, hence to their selected columns, last pair and the common basis itself. [list_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceListJacobi.lean) now computes the last pair from the frames and takes the two row relations. Identifying these rows and evaluating the original bordered determinant for the source metric remain open.
+
+## Specialize the reduced determinant to the source isometry
+
+[frame_row_transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameRowTransport.lean) transports the pairing equation to the second frame by isometry. [source_pair_field](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceField.lean) reads the field structure before any removal of columns. [source_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceJacobi.lean) supplies the integral reader, both frames and the dimension of the complementary lattice. Its inputs still include the first row equation, original bordered determinant, shared tails and leading minors, and the source isometry and order data.

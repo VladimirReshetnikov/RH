@@ -14,6 +14,8 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat subst_isBlockAlgMat isBlockAlgMat_id
   isBlockAlgMat_zero)
+open RationalBlockPartitions (lower upper)
+open RationalBlockTriangular (zeroMat)
 open RationalBlockMatrices (vcatMat subst_vcatMat subst_hcatMat)
 open RationalBlockRank (stack_field hcat_field)
 open RationalBlockTriangular (subst_zeroMat)
@@ -46,11 +48,15 @@ theorem chart_field (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ g+one+(t+t))
     Γ ⊢[PRAAx] isBlockAlgMat E a d d h (x.chart (g*h) h (d*h) (t*h)) :=
   four_rows_field dim hp hn hc hd
 
-theorem seed_field (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ g+one+(t+t))
-    (comm : Γ ⊢[PRAAx] isCommRatAlg E a h)
-    (block : Γ ⊢[PRAAx] isBlockAlgMat E a d d h (x.chart (g*h) h (d*h) (t*h)))
-    (nz : Γ ⊢[PRAAx] nonzero (determinant (x.chart (g*h) h (d*h) (t*h)) (d*h))) :
-    Γ ⊢[PRAAx] isBlockAlgMat E a d (t+one) h (x.seed (g*h) h (d*h) (t*h)) := by
+theorem seed_target_field (dim : Γ ⊢[PRAAx] d ≐ g+one+(t+t))
+    (comm : Γ ⊢[PRAAx] isCommRatAlg E a h) :
+    let r := t*h
+    let p := g*h
+    let w := r+h
+    Γ ⊢[PRAAx] isBlockAlgMat E a d (t+one) h
+      (vcatMat (vcatMat (zeroMat p w) (lower r h) p h w)
+        (vcatMat (zeroMat r w) (upper r h) r r w) (p+h) (r+r) w) := by
+  intro r p w
   have cols : Γ ⊢[PRAAx] (t+one)*h ≐ t*h+h := by ipra_ring
   have last := hcat_field (isBlockAlgMat_zero E a one t h) (isBlockAlgMat_id E a one h comm.andE₁)
   have first := hcat_field (isBlockAlgMat_id E a t h comm.andE₁) (isBlockAlgMat_zero E a t one h)
@@ -58,9 +64,17 @@ theorem seed_field (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ g+one+(t+t))
     (isBlockAlgMat_zero E a t (t+one) h) first
   ipra_rw [one_mul h,cols] at sel using [subst_isBlockAlgMat,subst_vcatMat,subst_hcatMat,
     subst_zeroMat,subst_identityMat]
-  exact pull_field comm block nz sel
+  exact sel
+
+theorem seed_field (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ g+one+(t+t))
+    (comm : Γ ⊢[PRAAx] isCommRatAlg E a h)
+    (block : Γ ⊢[PRAAx] isBlockAlgMat E a d d h (x.chart (g*h) h (d*h) (t*h)))
+    (nz : Γ ⊢[PRAAx] nonzero (determinant (x.chart (g*h) h (d*h) (t*h)) (d*h))) :
+    Γ ⊢[PRAAx] isBlockAlgMat E a d (t+one) h (x.seed (g*h) h (d*h) (t*h)) :=
+  pull_field comm block nz (seed_target_field dim comm)
 
 #print axioms chart_field
+#print axioms seed_target_field
 #print axioms seed_field
 
 end LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
