@@ -7165,3 +7165,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Attain all local denominator costs with one matrix
 
 [The first block of an integral basis of the graph](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphIndex.lean) clears the rational map over the integers. Every local clearing factors through that same first block by an integral map at the prime. Comparing determinants in both directions gives the exact valuation `clearCost` for each prime. This eliminates a choice of a different basis for each prime in this step.
+
+## Rational columns from Gaussian integer tables
+
+[Read a rational integer matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerTable.lean) and [compare the two transpose kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerSpan.lean). Recoding each Gaussian entry leaves row dot products unchanged. This proves that full row rank survives the conversion without requiring canonical input codes. For a rational map with b rows, [an entry bound H on its image gives squared length at most b H² in its induced metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEmbeddedLength.lean).
