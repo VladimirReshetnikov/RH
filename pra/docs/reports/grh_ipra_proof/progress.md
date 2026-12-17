@@ -7042,7 +7042,7 @@ When the origin is the identity and the action uses the same table, [each matrix
 
 [scalar_residue_precision, weight_precision](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ExponentialWeightPrecision.lean): for j ≤ k, the residue modulo p^k of a rational that is integral at p reduces modulo p^j to its residue modulo p^j, and so the weights `weight p k d m` and `weight p j d m` (the residues of p^d/(p^m m!)) are congruent modulo p^j when 2m ≤ d. Both residues agree with the rational to precision j (`scalar_residue`, `sDivisible_mono`).
 
-This is the first ingredient of a change of precision for the cleared curve coordinate, whose entry of index i is the weight p^i/i! times a row of the curve history. The transport of the history along a reduction of the modulus is not written: the existing lemmas (`curve_map_prefix`, `jet_map_curve_y`) are stated for maps that keep the modulus.
+This is the first ingredient of a change of precision for the cleared curve coordinate, whose entry of index i is the weight p^i/i! times a row of the curve history. The transport of the history along a reduction of the modulus is in the next entry.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`).
 
@@ -7069,3 +7069,13 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Discharge the exceptional first-pairing test
 
 [For any list and length, the guarded list gives the required zero first pairings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitMatrixList.lean) on the actual simultaneous matrix enumeration. [Separate the open diagonal inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPairBounds.lean) so it and the cutoff can be supplied independently. Guarding a list does not prove either estimate.
+
+## The cleared coordinate and a curve action at a lower precision
+
+[curve_map_prefix_modulus, jet_map_curve_y_modulus](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveMapModulus.lean) are `curve_map_prefix` and `jet_map_curve_y` for a coefficient homomorphism whose target packet has another modulus Q. The proofs are those of `CurveMapStep` and `CurveMap`, whose auxiliary lemmas already take two moduli; one hypothesis is new, (q − 1) mod Q = Q − 1, because the curve equation contains the scalar q − 1. It holds when Q divides q.
+
+[translated_coordinate_precision](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurvePrecision.lean): for a coefficient homomorphism f from a packet modulo p^k to a packet modulo p^j, j ≤ k, the image under f of the translated coordinate of the curve a at precision k is the translated coordinate of the curve f(a) at precision j. Entry i is the weight p^i/i! times row i of the history; the history is transported by the lemma above and the weights at the two precisions are congruent modulo p^j (`weight_precision`). `realization_precision`: an action Y(Pt) = g(Y) at precision k gives Y(f(P)t) = f(g)(Y) at precision j, by `jet_map_rescale` and `jet_map_eval`.
+
+With `curve_action_shorter` this changes the length and the precision of a realized action. Not done: the same for the whole of `projectedCurveAction` (its second half reads the series reduced modulo p), and the identification of the reduced packet and multiplier with those of the ramified criterion at the lower precision.
+
+Both modules elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the eight theorems; no clash of names in the tree (`name_gate.py`).

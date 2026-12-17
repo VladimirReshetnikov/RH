@@ -1271,3 +1271,13 @@ a nonsquare modulo t (`inert_seeds_nonresidue`), and the instance t = 9239
 shorter length is a prefix (`translated_coordinate_at_length`,
 `translated_coordinate_through`); an action proved through the length d + t holds through
 the length d at the same modulus (`realization_shorter`, `curve_action_shorter`).
+
+[CurveMapModulus](CurveMapModulus.lean): transport of the two coordinates of a curve history
+along a coefficient map whose target has another modulus Q with (q − 1) mod Q = Q − 1
+(`curve_map_step_modulus`, `curve_map_prefix_modulus`, `jet_map_curve_pair_modulus`,
+`jet_map_curve_y_modulus`, `coeff_map_scale_modulus`).
+
+[CurvePrecision](CurvePrecision.lean): a coefficient map from precision p^k to precision p^j,
+j ≤ k, sends the translated coordinate of a curve to that of the image curve
+(`translated_coordinate_precision`), and an action at precision k to the action at
+precision j (`realization_precision`).

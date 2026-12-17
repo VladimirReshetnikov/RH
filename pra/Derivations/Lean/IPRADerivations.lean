@@ -943,6 +943,8 @@ import IPRADerivations.Algebra.DividedPowers.CurveEquations
 import IPRADerivations.Algebra.DividedPowers.CurveNormalization
 import IPRADerivations.Algebra.DividedPowers.CurveMapStep
 import IPRADerivations.Algebra.DividedPowers.CurveMap
+import IPRADerivations.Algebra.DividedPowers.CurveMapModulus
+import IPRADerivations.Algebra.DividedPowers.CurvePrecision
 import IPRADerivations.Algebra.DividedPowers.CurveWeightsMap
 import IPRADerivations.Algebra.DividedPowers.CurveThetaMap
 import IPRADerivations.Algebra.DividedPowers.CurveThetaWeightsMap
