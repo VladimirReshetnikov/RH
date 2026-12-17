@@ -7666,3 +7666,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Use the same local certificate proof for monic norms
 
 [The finite-height library](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFiniteHeight.lean) now supplies the signed valuation bounds separately from the Archimedean comparison. It also derives nonvanishing of the rational norm from full rank. The signed determinant argument reuses both results.
+
+## Use the measured selection all the way to the scalar inequality
+
+[The counted comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSignedFrame.lean) accepts a proved rank fraction and translate count. [The selected graph](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalar.lean) supplies both from the same greedy run as the finite-place tests. The conclusion is `scalarAtCutoff11`, conditional on the source and selection inputs, frame estimates, exceptional-prime data and the rate reading.

@@ -4085,6 +4085,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMixedColum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMixedLocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexExceptions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPlaces
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexPositive
