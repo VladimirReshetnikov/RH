@@ -5713,3 +5713,7 @@ If the standard columns are successive powers of U applied to the first column, 
 ## Locate a unit entry in the complementary factor
 
 [Block regrouping](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicStride.lean) expresses the new summand at step j as the geometric sum of length js. For h = ms and p = m+1, [its coefficient at degree h−1](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitLeading.lean) is zero for j < m and one for j = m. This proves [the bottom entry of the first column of S is one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitUnit.lean) in every cyclic basis of this dimension. We still need to verify the power action, the orbit relation and nilpotence for the specific generators.
+
+## Reduce the power-basis case to a geometric sum and a power bound
+
+For h = (p−1)s ≥ 2, the multiplication matrix U of the degree-one basis vector [has the cyclic columns needed above](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePowerColumns.lean). [The ramified factor and the residue test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePowerFactor.lean) follow from two conditions. The sum of the first p powers of Uˢ must vanish, and (I − U)^(ps) must be divisible by p. The next step is to instantiate these tests at the five ordinary factors.
