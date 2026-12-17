@@ -7702,3 +7702,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Compute the coefficient maps in measured coordinates
 
 [For a local basis F recovered by HR](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMeasuredSlices.lean), each coefficient matrix D acts on the measured columns through D F⁻¹ H. The weighted integrality test now concerns the full basis, independently of the selected columns. [Integrality of the normalized modulus](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexModulus.lean) already follows from the field input for every prime.
+
+## Compute the auxiliary split and compare the two frames
+
+[The coefficient construction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarSplit.lean) multiplies back to the original value at every argument. [The local test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPaired.lean) then needs one determinant equation for the frames and the common original coordinate test. The integrality of the resulting columns must still be verified.

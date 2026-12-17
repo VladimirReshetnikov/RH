@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **484 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **485 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -22,6 +22,7 @@ for the action of D · Gᵘ · Z.
 [Identify a monic remainder](RootFinding/Reconstruction/MonicReduction/RationalConstantRemainder.lean)
 by matching its evaluations and [recover a constant buffer](CompanionMatrices/RationalMonicConstantRows.lean)
 from the scalar rows.
+[Split a coefficient list](Horner/MonicDivision/RationalScalarSplit.lean) into a nonzero rational scalar and a scaled polynomial at any sufficient width.
 [The determinant of a constant matrix](CompanionMatrices/RationalMonicScalarAction.lean)
 acts by scalar multiplication after monic reduction. A [constant change of columns](Determinants/RationalEmbedding/RationalGraphEvaluation.lean)
 commutes with evaluation.
