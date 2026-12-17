@@ -18321,6 +18321,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTestRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGeometryGraph
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelIntersections
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGraphKernel
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGraphAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonNegative
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelRows

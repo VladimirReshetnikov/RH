@@ -6205,3 +6205,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Compute the integral coefficients of the projected frame
 
 [read_generators and level_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLevelCoordinates.lean) project the kernel decomposition by F. The matrix L is the integral map expressing F S in the chosen generators Y, composed with the final hyperbolic row. [common_coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMotionCoordinates.lean) proves G W K = Y L K when the test rows agree on the frame constraints and the generator rank fits. It removes the positive transport using the fixed constraint. The current levelImage test reads the first coordinates of K. Using L K in their place still requires a change in the presentation of the lift.
+
+## Read a prescribed integral map in the first block of a larger presentation
+
+[graph_zero and read_graph](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGraphKernel.lean) pass between Q v = 0 and the equations x = L v, Q v = 0 in two blocks. [pad_test and leading_block](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGraphAgreement.lean) transport the test and the level equation to this presentation, so the latter now reads Y x. This requires no invertibility of L. The larger presentation still has to be used in the integral cuts and their comparison.
