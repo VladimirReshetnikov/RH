@@ -54,6 +54,25 @@ ipra_subst shifts
 ipra_subst primary
 ipra_subst auxiliary
 
+theorem shift_lookup (L m U N G X t : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
+    Γ ⊢[PRAAx] entry (shifts L m U N G X) t ≐ coefficients L m (response U t) X N := by
+  refine (sequence_decode shiftBody (x := pairT (pairT L m) (pairT U (pairT X N))) ht).eqTrans ?_
+  ipra_eval [shiftBody]
+
+theorem primary_response (L m U N G X t : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
+    Γ ⊢[PRAAx] response (primary L m U N G X) t ≐ coefficients L m (response U t) X N :=
+  (entry_congr (fst_pair _ _) (.eqRefl t)).eqTrans (shift_lookup L m U N G X t ht)
+
+theorem primary_support (L m U N G X : PTm n) :
+    Γ ⊢[PRAAx] support (primary L m U N G X) ≐ coefficients L m (support U) X one :=
+  (snd_pair (Γ := Γ) (shifts L m U N G X)
+    (pairT (coefficients L m (support U) X one) (padded L m (group U) G))).fstE
+
+theorem primary_group (L m U N G X : PTm n) :
+    Γ ⊢[PRAAx] group (primary L m U N G X) ≐ padded L m (group U) G :=
+  (snd_pair (Γ := Γ) (shifts L m U N G X)
+    (pairT (coefficients L m (support U) X one) (padded L m (group U) G))).sndE
+
 theorem shift_at (A W L m U N G X t : PTm n) (s : Γ ⊢[PRAAx] faithful A W L m)
     (ht : Γ ⊢[PRAAx] lt t G) :
     Γ ⊢[PRAAx] entry (TerminalTracePacket.translations A m (selected W U N G X) N G X) t ≐
@@ -64,9 +83,7 @@ theorem shift_at (A W L m U N G X t : PTm n) (s : Γ ⊢[PRAAx] faithful A W L m
     refine (sequence_decode TerminalTracePacket.translationBody
       (x := pairT (pairT A m) (pairT V (pairT X N))) ht).eqTrans ?_
     ipra_eval [TerminalTracePacket.translationBody]
-  have b : Γ ⊢[PRAAx] entry (shifts L m U N G X) t ≐ coefficients L m (response U t) X N := by
-    refine (sequence_decode shiftBody (x := pairT (pairT L m) (pairT U (pairT X N))) ht).eqTrans ?_
-    ipra_eval [shiftBody]
+  have b := shift_lookup L m U N G X t ht
   refine a.eqTrans (Prf.eqTrans ?_ b.eqSymm)
   unfold V
   ipra_rw [response_at W U N G X t ht]
@@ -92,6 +109,10 @@ theorem auxiliary_eq (A W L m U N G X : PTm n) (s : Γ ⊢[PRAAx] faithful A W L
     snd_pair (matrix W (fstT U) G N) (matrix W (sndT U) G one),
     coefficients_eq A W L m (fstT U) G N s,padded_eq A W L m (sndT U) G s]
 
+#print axioms shift_lookup
+#print axioms primary_response
+#print axioms primary_support
+#print axioms primary_group
 #print axioms shift_at
 #print axioms primary_eq
 #print axioms auxiliary_eq

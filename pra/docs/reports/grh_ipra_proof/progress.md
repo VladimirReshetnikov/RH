@@ -7818,3 +7818,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## The auxiliary support adds no denominator
 
 [Auxiliary packets](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaAuxiliary.lean) need local weights only on the original response and group column. Their support entries are constant zero or one, and [the decoder](../../../Derivations/Lean/IPRADerivations/Foundations/SequenceEntries.lean) repeats the only response row for every support index. Both statements hold for the stored coefficients before evaluation.
+
+## Read the stored theta packets at the cutoff
+
+[The algebraic table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleAlgebraic.lean) returns the primary packet exactly on the selected columns and the auxiliary packet on the remaining columns. [The primary packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePacket.lean) reads the three normalized coefficient tables at their original addresses. These identities hold before the choice of a mesh or prime.

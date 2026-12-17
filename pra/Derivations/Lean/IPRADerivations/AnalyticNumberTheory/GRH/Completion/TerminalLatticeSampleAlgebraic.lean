@@ -59,6 +59,18 @@ theorem algebraic_at (L m P c N k G X r p j : PTm n)
   refine (table_lookup algebraicBody c k (TerminalTraceFamily.data L m P N G X r) p j hp hj).eqTrans ?_
   ipra_eval [algebraicBody,TerminalTraceFamily.data]
 
+theorem selected_column (L m P c N k G X r t j : PTm n)
+    (ht : Γ ⊢[PRAAx] lt t c) (hj : Γ ⊢[PRAAx] lt j r) (hr : Γ ⊢[PRAAx] le r k) :
+    Γ ⊢[PRAAx] cell (algebraic L m P c N k G X r) t j ≐ primary L m (cell P t j) N G X :=
+  (algebraic_at _ _ _ _ _ _ _ _ _ _ _ ht (lt_of_lt_of_le hj hr)).eqTrans
+    (select_one _ _ _ (Common.sg_of_one_le (Common.one_le_monus_of_lt j r hj)))
+
+theorem auxiliary_column (L m P c N k G X r t j : PTm n)
+    (ht : Γ ⊢[PRAAx] lt t c) (hj : Γ ⊢[PRAAx] lt j k) (hr : Γ ⊢[PRAAx] le r j) :
+    Γ ⊢[PRAAx] cell (algebraic L m P c N k G X r) t j ≐ auxiliary L m (cell P t j) N G X :=
+  (algebraic_at _ _ _ _ _ _ _ _ _ _ _ ht hj).eqTrans
+    (select_zero _ _ _ ((Common.congrSg hr).eqTrans Signum.sg_zero))
+
 theorem column_eq (A W L m U N G X r j : PTm n) (s : Γ ⊢[PRAAx] faithful A W L m) :
     Γ ⊢[PRAAx] TerminalTraceFamily.column A m (column W U N G X r j) N G X r j ≐
       algebraicColumn L m U N G X r j := by
@@ -91,6 +103,8 @@ theorem family_eq (A W L m P c N k G X r : PTm n) (s : Γ ⊢[PRAAx] faithful A 
   exact family_cell _ _ _ _ _ _ _ _ _ _ _ _ _ s hp hj
 
 #print axioms algebraic_at
+#print axioms selected_column
+#print axioms auxiliary_column
 #print axioms column_eq
 #print axioms family_cell
 #print axioms family_eq
