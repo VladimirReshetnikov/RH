@@ -4089,6 +4089,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitCompa
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexWitness
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitTheta
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMatrixData
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexVolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRows
@@ -19759,6 +19760,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicTwoPlaces
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRepeatedGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalReferenceRows
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionMoments
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionWidth
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalClearedAverage
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalNaturalWeights
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitWeights
@@ -20059,6 +20061,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRamifiedClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRamifiedBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRamifiedScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTraceProjection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTraceNormalization
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPermutedBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalActionColumns
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalActionTrace

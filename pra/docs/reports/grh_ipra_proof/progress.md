@@ -7904,3 +7904,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 This is the kernel half of `TableExactness` for the tower, proved directly. Surjectivity from `tower_residue_section` is not written.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
+
+## The projection determines the trace normalization
+
+[The two projection estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionWidth.lean) applied to the full source imply that 199 times the source width is at most 200 times the target trace dimension. The trace is therefore nonzero. [Its ratio with the trace of the weighted sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceNormalization.lean) determines the normalization in [the orbit matrix tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMatrixData.lean). The character expansion itself remains a representation-specific obligation.

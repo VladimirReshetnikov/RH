@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,428 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,429 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -66,6 +66,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Deduce the cutoff comparison from the orbit estimates](SpreadIndexOrbitComparison.lean) with the selected period and the full place count.
 [Test a proposed orbit and frame](SpreadIndexWitness.lean) and [reduce ordinary RH to two instances](OrdinaryQueryOrbit.lean) with explicit or model-dependent witnesses.
 [Obtain positive rank from the orbit](SpreadIndexOrbitRank.lean) and [construct the mixed data from theta weights](SpreadIndexOrbitTheta.lean) for that selection.
+[Compute the character scale](SpreadIndexMatrixData.lean) from the projection estimates and one trace expansion.
 [Clear the selected columns](SpreadIndexVolume.lean) and pay the exact Gram factor with twice the index charge.
 [Read the powered determinant in the terminal prime rows](SpreadIndexRows.lean) using the existing lattice charges.
 [Supply the period, place count and scalar charges](SpreadIndexCofinal.lean) at the selected level.
