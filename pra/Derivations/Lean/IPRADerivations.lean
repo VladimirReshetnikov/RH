@@ -18335,6 +18335,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameImages
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMiddleRecovery
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDualColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelDecomposition
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLevelCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
